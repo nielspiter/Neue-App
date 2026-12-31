@@ -108,7 +108,7 @@ struct TrendView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: T("tab.trend")) {}
-                rangeTabs.padding(.top, 12)
+                rangeTabs().padding(.top, 12)
                 if isLocked {
                     lockedPreview.padding(.top, 24)
                 } else if facts.isEmpty {
@@ -139,7 +139,7 @@ struct TrendView: View {
 
     private var nightButton: some View { Button(T("diary.empty.go"), action: onNight).buttonStyle(MainButtonStyle()) }
 
-    private var rangeTabs: some View {
+    private func rangeTabs(fill: Color = Palette.card) -> some View {
         // Sehr große Schrift: untereinander, damit kein Wort gequetscht wird.
         let isBig = typeSize.isAccessibilitySize
         let layout = isBig ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
@@ -154,7 +154,7 @@ struct TrendView: View {
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: range)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func tabLabel(_ title: String, on: Bool, locked: Bool) -> some View {
@@ -491,7 +491,7 @@ struct TrendView: View {
 // MARK: Neue Gestaltung
 
 /// Die Woche als randloses Bild: der Satz am Himmel, darunter die Nächte als aufgehende Sonnen über dem Tal, nach der Bettzeit geordnet.
-/// Direkt unter dem Bild stehen die Zeiträume und die gewählte Nacht; der Schnitt der Woche ragt schon ins erste Bild. 30 Tage stehen im selben Bild mit den großen
+/// Ganz oben stehen die Zeiträume, direkt unter dem Bild die gewählte Nacht; der Schnitt der Woche ragt schon ins erste Bild. 30 Tage stehen im selben Bild mit den großen
 /// Durchschnittssonnen, gesperrt mit je einer Sonne pro Woche. Alle Monate, leere Seite und sehr große Schrift zeigen die bisherige Ansicht.
 extension TrendView {
     private var isBold: Bool { LookVariant.make(look) == .bold }
@@ -512,14 +512,14 @@ extension TrendView {
         let plan = DawnWeek.make(width: width, height: proxy.size.height, text: skyText, count: nights.count)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                skyTitle(facts, statement: statement, size: min(32, width * 0.076))
+                skyHead { skyTitle(facts, statement: statement, size: min(32, width * 0.076)) }
                     .readsHeight($skyText)
                     .frame(height: plan.horizon, alignment: .top)
                 groups(nights, plan: plan, width: width)
                     .padding(.top, plan.captionTop)
                 VStack(alignment: .leading, spacing: 0) {
-                    rangeTabs.padding(.top, plan.isCompact ? 8 : 14)
-                    if let shown = chosenNight(facts) { chosen(shown).padding(.top, plan.isCompact ? 2 : 6) }
+                    // Direkt unter ihren Sonnen: Zwischen der gewählten Nacht und ihrem Ergebnis steht nichts.
+                    if let shown = chosenNight(facts) { chosen(shown).padding(.top, plan.isCompact ? 6 : 10) }
                     values(facts).padding(.top, plan.valuesGap)
                     if statement.compared != nil, let proof = Self.proof(facts) { footnote(proof).padding(.top, 8) }
                     leftRow
@@ -545,6 +545,17 @@ extension TrendView {
         }
     }
 
+    /// Oben immer zuerst der Zeitraum, dann der Satz dazu.
+    private func skyHead<Title: View>(@ViewBuilder _ title: () -> Title) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            rangeTabs(fill: Palette.skyButton)
+                .padding(.horizontal, Metrics.side)
+                .padding(.top, 4)
+                .padding(.bottom, 12)
+            title()
+        }
+    }
+
     private func skyTitle(_ facts: [NightFacts], statement: TrendStatement, size: CGFloat) -> some View {
         let note: String? = statement.compared.map { T("trend.say.note", $0) } ?? Self.proof(facts)
         return skyTitle(Self.broken(statement.text), note: note, size: size)
@@ -564,31 +575,48 @@ extension TrendView {
     }
 
     private func weekPicture(_ nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat, top: CGFloat) -> some View {
-        let horizon = top + plan.horizon
+        let horizon: CGFloat = top + plan.horizon
         // Ohne Angabe zum Morgen bleibt der Platz leer.
-        let rated = nights.indices.filter { nights[$0].feeling > 0 }
-        func center(_ index: Int) -> CGPoint {
-            let lift = isRisen ? plan.lift(nights[index].feeling) : -plan.radius * 1.3
+        let rated: [Int] = nights.indices.filter { nights[$0].feeling > 0 }
+        let centers: [CGPoint] = nights.indices.map { index -> CGPoint in
+            let lift: CGFloat = isRisen ? plan.lift(nights[index].feeling) : -plan.radius * 1.3
             return CGPoint(x: plan.x(index), y: horizon - lift)
         }
-        let guides = plan.guides(scale(nights, plan: plan, width: width), width: width)
+        let guides: [DawnWeek.Guide] = plan.guides(scale(nights, plan: plan, width: width), width: width)
+        let middle: CGFloat? = plan.middle(nights)
         return DawnPicture(width: width, horizon: horizon, fadeStart: plan.fade.start, fadeLength: plan.fade.length) {
-            ForEach(guides) { guide in
-                Rectangle().fill(Palette.skyWord.opacity(0.22))
-                    .frame(width: max(0, guide.end - guide.start), height: 1)
-                    .position(x: (guide.start + guide.end) / 2, y: horizon - guide.lift)
-            }
-            ForEach(rated, id: \.self) { index in
-                let place = center(index)
-                DawnBeam(x: place.x, top: place.y, bottom: horizon + 30, width: plan.radius * 1.44)
-            }
-            ForEach(rated, id: \.self) { index in DawnSun(center: center(index), radius: plan.radius, glow: 0.45) }
-            if let middle = plan.middle(nights) {
-                Rectangle().fill(Palette.ink.opacity(0.28))
-                    .frame(width: 1, height: plan.lift(4) + plan.radius)
-                    .position(x: middle, y: horizon - (plan.lift(4) + plan.radius) / 2)
-            }
+            weekGuides(guides, horizon: horizon)
+            weekSuns(rated, centers: centers, radius: plan.radius, horizon: horizon)
+            if let middle { weekMiddle(middle, plan: plan, horizon: horizon) }
         }
+    }
+
+    private func weekGuides(_ guides: [DawnWeek.Guide], horizon: CGFloat) -> some View {
+        ForEach(guides) { guide in
+            let length: CGFloat = max(0, guide.end - guide.start)
+            let center: CGFloat = (guide.start + guide.end) / 2
+            Rectangle().fill(Palette.skyWord.opacity(0.22))
+                .frame(width: length, height: 1)
+                .position(x: center, y: horizon - guide.lift)
+        }
+    }
+
+    /// Erst alle Lichtsäulen, dann die Sonnen davor.
+    @ViewBuilder private func weekSuns(_ rated: [Int], centers: [CGPoint], radius: CGFloat, horizon: CGFloat) -> some View {
+        ForEach(rated, id: \.self) { index in
+            DawnBeam(x: centers[index].x, top: centers[index].y, bottom: horizon + 30, width: radius * 1.44)
+        }
+        ForEach(rated, id: \.self) { index in
+            DawnSun(center: centers[index], radius: radius, glow: 0.45)
+        }
+    }
+
+    /// Trennt die Nächte vor und nach Mitternacht.
+    private func weekMiddle(_ middle: CGFloat, plan: DawnWeek, horizon: CGFloat) -> some View {
+        let height: CGFloat = plan.lift(4) + plan.radius
+        return Rectangle().fill(Palette.ink.opacity(0.28))
+            .frame(width: 1, height: height)
+            .position(x: middle, y: horizon - height / 2)
     }
 
     private func scale(_ nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat) -> [DawnWeek.Level] {
@@ -616,30 +644,51 @@ extension TrendView {
 
     /// Je Nacht eine Spalte von der höchsten Sonne bis zur Bettzeit, ganz antippbar.
     private func columns(_ nights: [DawnWeek.Night], plan: DawnWeek) -> some View {
-        let sky = plan.lift(5) + plan.radius
+        let sky: CGFloat = plan.lift(5) + plan.radius
+        let chosenID: Date? = chosenNight(facts)?.id
+        let left: CGFloat = plan.first - plan.step / 2
         return HStack(spacing: 0) {
             ForEach(nights) { night in
-                let on = night.item.id == chosenNight(facts)?.id
-                Button { choose(night.item.id) } label: {
-                    Text(night.item.detail).font(Typo.scaled(14, weight: on || night.isEarly ? .semibold : .regular, limit: 17)).monospacedDigit()
-                        .foregroundStyle(on ? Palette.onPick : Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: DawnWeek.timeHeight, maxHeight: DawnWeek.timeHeight)
-                        .background(on ? Palette.pick : .clear, in: Capsule())
-                        .padding(.horizontal, 1)
-                        .frame(width: plan.step, height: sky + plan.timeTop + DawnWeek.timeHeight, alignment: .bottom)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(night.item.label + ", " + night.item.day.local(.dateTime.day().month(.wide)) + ", " + night.item.spoken)
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-                .accessibilityAction { choose(night.item.id) }
+                column(night, on: night.id == chosenID, plan: plan, sky: sky)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .offset(x: plan.first - plan.step / 2, y: plan.horizon - sky)
+        .offset(x: left, y: plan.horizon - sky)
+    }
+
+    private func column(_ night: DawnWeek.Night, on: Bool, plan: DawnWeek, sky: CGFloat) -> some View {
+        let height: CGFloat = sky + plan.timeTop + DawnWeek.timeHeight
+        let traits: AccessibilityTraits = on ? [.isButton, .isSelected] : .isButton
+        return Button { choose(night.id) } label: {
+            columnTime(night, on: on)
+                .frame(width: plan.step, height: height, alignment: .bottom)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(columnLabel(night))
+        .accessibilityAddTraits(traits)
+        .accessibilityAction { choose(night.id) }
+    }
+
+    /// Die Bettzeit unter der Sonne, gewählt als dunkle Pille.
+    private func columnTime(_ night: DawnWeek.Night, on: Bool) -> some View {
+        let weight: UIFont.Weight = on || night.isEarly ? .semibold : .regular
+        let ink: Color = on ? Palette.onPick : Palette.ink
+        let fill: Color = on ? Palette.pick : Color.clear
+        return Text(night.item.detail)
+            .font(Typo.scaled(14, weight: weight, limit: 17)).monospacedDigit()
+            .foregroundStyle(ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: DawnWeek.timeHeight, maxHeight: DawnWeek.timeHeight)
+            .background(fill, in: Capsule())
+            .padding(.horizontal, 1)
+    }
+
+    private func columnLabel(_ night: DawnWeek.Night) -> String {
+        let date: String = night.item.day.local(.dateTime.day().month(.wide))
+        return [night.item.label, date, night.item.spoken].joined(separator: ", ")
     }
 
     private func choose(_ id: Date) {
@@ -747,13 +796,12 @@ extension TrendView {
                                   best: month.best, isLocked: isLocked)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                skyTitle(month.title, note: month.note, size: min(32, width * 0.076))
+                skyHead { skyTitle(month.title, note: month.note, size: min(32, width * 0.076)) }
                     .readsHeight($skyText)
                     .frame(height: plan.horizon, alignment: .top)
                 monthCaptions(month.suns, plan: plan, width: width)
                     .padding(.top, plan.caption)
                 VStack(alignment: .leading, spacing: 0) {
-                    rangeTabs.padding(.top, plan.isCompact ? 10 : 18)
                     if !isLocked {
                         monthRest(lead: month.lead, width: width)
                     } else if !plan.isCompact {
@@ -836,12 +884,13 @@ extension TrendView {
     /// Das Wort über jeder Sonne, alle in derselben Farbe.
     private func monthWords(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat) -> some View {
         let isWide = suns.count < 3
+        let size: CGFloat = isWide ? 22 : 16, limit: CGFloat = isWide ? 25 : 19, inset: CGFloat = isWide ? 12 : 7
         return ZStack(alignment: .topLeading) {
             ForEach(suns) { sun in
-                Text(sun.word).font(Typo.scaled(isWide ? 22 : 16, weight: .semibold, limit: isWide ? 25 : 19))
+                Text(sun.word).font(Typo.scaled(size, weight: .semibold, limit: limit))
                     .foregroundStyle(Palette.skyWord)
                     .lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.horizontal, isWide ? 12 : 7)
+                    .padding(.horizontal, inset)
                     .frame(height: DawnMonth.word - 2)
                     .background { SkyWordPlate() }
                     .frame(width: plan.share, height: DawnMonth.word)
@@ -857,10 +906,13 @@ extension TrendView {
     /// Jede Unterschrift mittig unter ihrer Sonne; VoiceOver liest das Wort dazu.
     private func monthCaptions(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat) -> some View {
         let isWide = suns.count < 3
+        let size: CGFloat = isWide ? 16 : 14, limit: CGFloat = isWide ? 20 : 17
+        let weight: UIFont.Weight = isWide ? .semibold : .regular
+        let ink: Color = isWide ? Palette.ink : Palette.muted
         return ZStack(alignment: .topLeading) {
             ForEach(suns) { sun in
-                Text(sun.caption).font(Typo.scaled(isWide ? 16 : 14, weight: isWide ? .semibold : .regular, limit: isWide ? 20 : 17))
-                    .foregroundStyle(isWide ? Palette.ink : Palette.muted)
+                Text(sun.caption).font(Typo.scaled(size, weight: weight, limit: limit))
+                    .foregroundStyle(ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .padding(.horizontal, 2)
                     .frame(width: plan.share, height: 26)

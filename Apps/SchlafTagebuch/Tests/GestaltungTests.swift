@@ -125,17 +125,29 @@ final class GestaltungTests: XCTestCase {
         XCTAssertTrue(DawnWeek.order([], calendar: calendar).isEmpty)
     }
 
-    func testWordsInThePictureNeverCoverASun() {
-        let plan = DawnWeek.make(width: 420, height: 760, text: 110, count: 7)
-        let example = [4, 4, 5, 3, 4, 2, 2], reverse = [2, 2, 4, 3, 5, 4, 4], full = [5, 5, 5, 5, 5, 5, 5]
-        XCTAssertTrue(plan.isFree(3, trailing: true, feelings: example, width: 420))
-        XCTAssertFalse(plan.isFree(3, trailing: true, feelings: reverse, width: 420))
-        XCTAssertTrue(plan.isFree(3, trailing: false, feelings: reverse, width: 420))
-        XCTAssertFalse(plan.isFree(5, trailing: true, feelings: full, width: 420))
-        XCTAssertFalse(plan.isFree(5, trailing: false, feelings: full, width: 420), "Dann steht das Wort über einer Sonne")
+    /// Die Stufen liegen gleich weit auseinander, und jedes Wort steht auf der Höhe seiner Sonnen.
+    func testEveryWordStandsAtTheHeightOfItsSuns() throws {
+        for size in screens {
+            for text in [CGFloat(110), 170, 220] {
+                let plan = DawnWeek.make(width: size.width, height: size.height, text: text, count: 7)
+                XCTAssertGreaterThan(plan.rise, plan.radius + DawnWeek.Level.height / 2, "Kein Wort berührt eine Sonne der Nachbarstufe")
+                let words = plan.scale([4, 4, 5, 3, 4, 2, 2], width: size.width) { Feeling.title($0) }
+                for word in words { XCTAssertEqual(word.lift, plan.lift(word.feeling), accuracy: 0.01) }
+                let low = try XCTUnwrap(words.first { $0.feeling == 2 }), next = try XCTUnwrap(words.first { $0.feeling == 3 })
+                XCTAssertEqual(next.lift - low.lift, plan.rise, accuracy: 0.01)
+                XCTAssertLessThan(low.x + low.width / 2, plan.x(5) - plan.radius, "Neben seinen beiden Sonnen")
+            }
+        }
     }
 
-    /// Jede Stufe der Woche hat genau ein Wort, im Seitenrand, nie auf einem anderen und nie auf einer Sonne ihrer Stufe.
+    func testAFullRowStillNamesItsLevel() throws {
+        let plan = DawnWeek.make(width: 420, height: 760, text: 110, count: 7)
+        let words = plan.scale([5, 5, 5, 5, 5, 5, 5], width: 420) { Feeling.title($0) }
+        XCTAssertEqual(words.count, 1)
+        XCTAssertEqual(try XCTUnwrap(words.first).lift, plan.lift(5), accuracy: 0.01)
+    }
+
+    /// Jede Stufe der Woche hat genau ein Wort, im Seitenrand, nie auf einem anderen.
     func testTheScaleNamesEveryLevel() {
         let weeks = [[4, 4, 5, 3, 4, 2, 2], [5, 5, 5, 5, 5, 5, 5], [1, 2, 3, 4, 5, 2, 1], [2, 1, 2, 1, 2, 1, 2], [1, 1, 1, 2, 1, 2, 2], [1, 2, 1, 1, 1, 3, 3], [0, 3, 0, 4, 0, 0, 0], [3], [0]]
         for size in screens {
@@ -174,7 +186,9 @@ final class GestaltungTests: XCTestCase {
         let plan = DawnWeek.make(width: 420, height: 760, text: 110, count: 7)
         let levels = plan.scale([4, 4, 5, 3, 4, 2, 2], width: 420) { Feeling.title($0) }
         let guides = plan.guides(levels, width: 420)
-        XCTAssertEqual(Set(guides.map(\.feeling)), [3, 4, 5], "Unten ist der Kamm die Linie")
+        XCTAssertEqual(Set(guides.map(\.feeling)), [2, 3, 4, 5])
+        XCTAssertEqual(Set(guides.map(\.id)).count, guides.count)
+        XCTAssertTrue(plan.guides(plan.scale([1, 1], width: 420) { Feeling.title($0) }, width: 420).isEmpty, "Unten ist der Kamm die Linie")
         for guide in guides {
             XCTAssertLessThan(guide.start, guide.end)
             XCTAssertEqual(guide.lift, plan.lift(guide.feeling), accuracy: 0.01)
@@ -231,7 +245,7 @@ final class GestaltungTests: XCTestCase {
 
     func testPlusSunsKeepTheirDistance() {
         for width in [CGFloat(375), 393, 420, 440] {
-            for plan in [DawnPlus.large, .medium, .small, .compact, .tiny] {
+            for plan in DawnPlus.all {
                 let gap = (DawnPlus.centers[1] - DawnPlus.centers[0]) * width - 2 * plan.fitting(width: width)
                 XCTAssertGreaterThanOrEqual(gap, 11.9)
                 XCTAssertLessThan(plan.fade.start + plan.fade.length, plan.caption, "Die Unterschriften stehen unter dem Bild")

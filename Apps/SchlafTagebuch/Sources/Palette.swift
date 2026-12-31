@@ -138,12 +138,13 @@ struct BigClock: View {
     let text: String
     var size: CGFloat = 136
     var color: Color = Palette.ink
+    var weight: Font.Weight = .light
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let size = typeSize.isAccessibilitySize ? self.size * 1.24 : self.size
         Text(text)
-            .font(.system(size: size, weight: .light))
+            .font(.system(size: size, weight: weight))
             .monospacedDigit()
             .tracking(-size * 0.035)
             .foregroundStyle(color)

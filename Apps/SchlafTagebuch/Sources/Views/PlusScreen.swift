@@ -217,12 +217,18 @@ struct PlusScreen: View {
         }
     }
 
-    private func benefit(_ text: String, height: CGFloat, size: CGFloat = 16, inset: CGFloat = 4, color: Color = Palette.ink) -> some View {
-        Text(text).font(Typo.text(size)).foregroundStyle(color)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, inset)
-            .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
-            .overlay(alignment: .top) { Hairline() }
+    /// `air` = so viel darf die Zeile oben und unten wachsen, wenn auf der Seite Platz frei ist. Zur nötigen Höhe zählt es nicht.
+    private func benefit(_ text: String, height: CGFloat, air: CGFloat = 0, size: CGFloat = 16, inset: CGFloat = 4,
+                         color: Color = Palette.ink) -> some View {
+        VStack(spacing: 0) {
+            if air > 0 { Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: air) }
+            Text(text).font(Typo.text(size)).foregroundStyle(color)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, inset)
+                .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+            if air > 0 { Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: air) }
+        }
+        .overlay(alignment: .top) { Hairline() }
     }
 
     @ViewBuilder private var plans: some View {
@@ -453,9 +459,11 @@ extension PlusScreen {
             GeometryReader { proxy in
                 let width = proxy.size.width, top = proxy.safeAreaInsets.top
                 ViewThatFits(in: .vertical) {
+                    boldStill(.huge, pair: pair, width: width, top: top)
                     boldStill(.large, pair: pair, width: width, top: top)
                     boldStill(.medium, pair: pair, width: width, top: top)
                     boldStill(.small, pair: pair, width: width, top: top)
+                    boldStill(.slim, pair: pair, width: width, top: top)
                     boldStill(.compact, pair: pair, width: width, top: top)
                     boldStill(.tiny, pair: pair, width: width, top: top)
                     classicPage
@@ -490,11 +498,13 @@ extension PlusScreen {
 
     /// Was dazukommt und was gratis bleibt: dieselben drei Zeilen wie auf der bisherigen Seite.
     private func boldBenefits(_ plan: DawnPlus) -> some View {
-        let size: CGFloat = plan.isCompact ? 15 : 16, inset: CGFloat = plan.isCompact ? 2 : 4
+        let size: CGFloat = plan.isCompact ? 16 : 17, inset: CGFloat = plan.isCompact ? 2 : 4
+        // Bleibt Platz, werden die Zeilen höher statt der Lücke darunter.
+        let air: CGFloat = plan.isCompact ? 3 : 7
         return VStack(spacing: 0) {
-            benefit(T("paywall.b.history"), height: plan.row, size: size, inset: inset)
-            benefit(T("paywall.b.pdf"), height: plan.row, size: size, inset: inset)
-            benefit(T("plus.free"), height: plan.row, size: size, inset: inset, color: Palette.muted)
+            benefit(T("paywall.b.history"), height: plan.row, air: air, size: size, inset: inset)
+            benefit(T("paywall.b.pdf"), height: plan.row, air: air, size: size, inset: inset)
+            benefit(T("plus.free"), height: plan.row, air: air, size: size, inset: inset, color: Palette.muted)
         }
     }
 

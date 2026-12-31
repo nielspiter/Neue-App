@@ -211,6 +211,7 @@ struct MorningEntryView: View {
     @State private var confirmDecline = false
     @State private var confirmOpen: Night?
     @Query private var nights: [Night]
+    @AppStorage(LookVariant.key) private var look = ""
 
     enum Extra: String, Identifiable {
         case latency, wakeups, evening, memo
@@ -337,8 +338,13 @@ struct MorningEntryView: View {
             if usesList {
                 feelingList.padding(.top, 12)
             } else {
-                sun.padding(.top, 12)
-                feelingBar.padding(.top, 20)
+                if isBold {
+                    boldSun.padding(.top, 12)
+                    feelingBar.padding(.top, 12)
+                } else {
+                    sun.padding(.top, 12)
+                    feelingBar.padding(.top, 20)
+                }
             }
             rows.padding(.top, usesList ? 24 : 14)
             if !isNew, !draft.isFresh { deleteButton.padding(.top, 20) }
@@ -491,6 +497,63 @@ struct MorningEntryView: View {
             .padding(.horizontal, -Metrics.side)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+
+    private var isBold: Bool { LookVariant.make(look) == .bold }
+
+    /// Neue Gestaltung: dieselbe Sonne hinter dem Kamm des Tals wie auf den anderen Seiten statt auf einer geraden Linie, von Rand zu Rand.
+    /// Oben läuft der Himmel in den Grund aus, unten das Tal.
+    private var boldSun: some View {
+        let radius: CGFloat = Self.sunRadius(isCompact: isCompact, isSmall: UIScreen.main.bounds.height < 700) * 0.92
+        let isChosen = Feeling.range.contains(draft.feeling)
+        let lift: CGFloat = isChosen ? DawnPlus.lift(Double(draft.feeling)) * radius : -radius * 1.3
+        let height: CGFloat = radius * 2.1
+        // Der weiche Rand oben liegt hinter dem Abstand zur Frage, nicht auf der Sonne.
+        let edge: CGFloat = 30, hill: CGFloat = 30
+        return Color.clear
+            .frame(height: height + hill)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .bottom) {
+                GeometryReader { proxy in
+                    boldMorning(width: proxy.size.width, horizon: height + edge, edge: edge, radius: radius, lift: lift, isChosen: isChosen)
+                }
+                .frame(height: height + edge + hill)
+            }
+            .overlay(alignment: .bottom) {
+                if isChosen, !isCompact || draft.feeling > 2 {
+                    boldWord(radius: radius, lift: lift)
+                        .padding(.bottom, hill)
+                        .id(draft.feeling)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, -Metrics.side)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func boldMorning(width: CGFloat, horizon: CGFloat, edge: CGFloat, radius: CGFloat, lift: CGFloat, isChosen: Bool) -> some View {
+        // Nur der Rand über der höchsten Sonne läuft aus.
+        let soft: CGFloat = edge / (horizon + 30)
+        return DawnPicture(width: width, horizon: horizon, fadeStart: 6, fadeLength: 24, isDusk: !isChosen) {
+            // Vor der Wahl nur ein blasser Umriss, tief genug, dass der Kamm seine gerade Unterkante verdeckt.
+            SunOutline(radius: radius)
+                .opacity(isChosen ? 0 : 1)
+                .position(x: width / 2, y: horizon - radius + 12)
+            DawnSun(center: CGPoint(x: width / 2, y: horizon - lift), radius: radius, glow: isChosen ? 0.7 : 0)
+        }
+        .mask {
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: soft)], startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    /// Das Wort mittig im sichtbaren Teil der Sonne, vor dem Kamm.
+    private func boldWord(radius: CGFloat, lift: CGFloat) -> some View {
+        let visible: Double = min(1, Double((radius + lift) / (2 * radius)))
+        let rest: CGFloat = max(0, lift - radius)
+        return SunWord(text: Feeling.title(draft.feeling), visible: visible, radius: radius,
+                       size: isCompact ? 22 : Self.wordSize(draft.feeling))
+            .padding(.bottom, rest)
     }
 
     /// Die eine Bedienung: fünf Wörter, so breit wie ihr Text. Passen sie nicht in eine Reihe, brechen sie als Pillen um.

@@ -540,8 +540,9 @@ extension NightHomeView {
                         .foregroundStyle(Palette.ink)
                     }
                     .frame(minHeight: 44)
-                    // Grau heißt: noch nicht gestellt.
-                    BigClock(text: clock, size: isBig ? (isTight ? 90 : 113) : min(168, height * 0.215), color: isSet ? Palette.ink : Palette.skyIdle)
+                    // Grau und dünn heißt: noch nicht gestellt. Gestellt führt sie die Seite an.
+                    BigClock(text: clock, size: isBig ? (isTight ? 90 : 113) : min(168, height * 0.215), color: isSet ? Palette.ink : Palette.skyIdle,
+                             weight: isSet ? .regular : .light)
                         .padding(.top, isBig && !isTight ? 16 : 6)
                         .contentTransition(.numericText())
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: clock)
@@ -599,16 +600,54 @@ extension NightHomeView {
         }
     }
 
-    /// Gestellt, in drei Gruppen mit Luft dazwischen: Haken und Zeiten, der Schutzhinweis, „Bettzeit merken“ mit einem Nebenweg.
+    /// Gestellt führt die Weckzeit oben; hier stehen nur noch zwei Stufen. Zwei Gruppen, je eine kräftige Zeile mit einer ruhigen darunter: gestellt
+    /// und wann er klingelt, der Schutzhinweis mit der Sicherung. Dann „Bettzeit merken“ (sagt selbst, dass es auch ohne klingelt) und ein Nebenweg.
     /// „Wecker ausschalten“ steht hinter „Ändern“, wie bisher schon bei sehr großer Schrift.
     private func boldSet(isShort: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            setState(gap: isShort ? 14 : 20)
-            bedButton.padding(.top, isShort ? 16 : 26)
-            anywayText.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
-            if !isBig { eveningWays.frame(maxWidth: .infinity).padding(.top, isShort ? 2 : 8) }
+            if isBig {
+                setState(gap: 20)
+                bedButton.padding(.top, 26)
+                anywayText.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
+            } else {
+                boldState(gap: isShort ? 14 : 20)
+                boldBedButton.padding(.top, isShort ? 16 : 24)
+                eveningWays.frame(maxWidth: .infinity).padding(.top, isShort ? 2 : 8)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func boldState(gap: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                StateCircle(on: true, size: 22)
+                boldLine(T("night.set")).accessibilityAddTraits(.isHeader)
+            }
+            if let alarm = engine.currentAlarm {
+                quietLine(NightScreen.times(alarm: alarm, window: engine.currentWindow)).padding(.top, 4)
+            }
+            boldLine(T("night.keep")).padding(.top, gap)
+            if let backupText { quietLine(backupText.keepingEnd).padding(.top, 4) }
+            if !AlarmWarnings.texts(engine).isEmpty {
+                AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
+            }
+        }
+    }
+
+    private func boldLine(_ text: String) -> some View {
+        Text(text).font(Typo.scaled(17, weight: .semibold, limit: 26)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func quietLine(_ text: String) -> some View {
+        Text(text).font(Typo.scaled(15, weight: .regular, limit: 24)).monospacedDigit().foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var boldBedButton: some View {
+        Button(action: onNight) { TwoLineLabel(title: T("sleep.button"), detail: T("home.sun.anyway")) }
+            .buttonStyle(MainButtonStyle(height: Metrics.button, fill: Palette.ground, ink: Palette.ink, border: Palette.ink))
     }
 }
 
