@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import Wortlaut
 
-/// Neue Gestaltung (`LookVariant.bold`): der Schalter und die Lage der Röhre auf der Bezahlseite.
+/// Neue Gestaltung (`LookVariant.bold`): der Schalter und die Beispiele auf der Bezahlseite.
 final class LookVariantTests: XCTestCase {
     func testNewLookOnlyInTestBuilds() {
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
@@ -14,18 +14,31 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
     }
 
-    /// Auf jedem Bildschirm bleibt die Röhre im Seitenrand, und das graue Stück endet vor dem Bogen.
-    func testPipeStaysInsideTheMargins() {
-        for width in [320, 375, 393, 440] as [CGFloat] {
-            for (runs, lane, gap) in [(3, 44, 36), (3, 40, 28), (2, 44, 32), (2, 32, 14)] as [(Int, CGFloat, CGFloat)] {
-                let pipe = PipeLayout(runs: runs, lane: lane, gap: gap)
-                let outer = pipe.right(width) + pipe.bend + lane / 2
-                XCTAssertEqual(outer, width - AppRecipe.margin, accuracy: 0.01)
-                XCTAssertEqual(pipe.left() - pipe.bend - lane / 2, AppRecipe.margin, accuracy: 0.01)
-                XCTAssertLessThanOrEqual(pipe.freeEnd(width), pipe.right(width))
-                XCTAssertGreaterThan(pipe.right(width) - pipe.left(), 100, "Platz für „Mit Plus unbegrenzt“")
-                XCTAssertEqual(pipe.middle(runs - 1) + lane / 2, pipe.height, accuracy: 0.01)
-            }
+    /// Der Ausschnitt auf der Bezahlseite zeigt genau die Stelle, aus der die Aufgabe entsteht, auch wenn der Text sie nicht nennt.
+    @MainActor
+    func testTaskThreadStartsInsideTheExcerpt() {
+        let sample = DemoData.appointment()
+        XCTAssertFalse(sample.isEmpty)
+        let band = Band.make(segments: sample, duration: DemoData.appointmentLength)
+        let task = SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text
+        XCTAssertNotNil(task)
+        for wanted in [task, nil] {
+            let place = PlusView.spot(of: wanted, in: sample, band: band)
+            XCTAssertLessThan(place.band.duration, band.duration, "nur ein Ausschnitt, damit die Stücke groß sind")
+            XCTAssertGreaterThan(place.ring, 0)
+            XCTAssertLessThan(place.ring, place.band.duration)
+            XCTAssertNotNil(place.band.voice(at: place.ring))
+        }
+    }
+
+    /// Ohne Zusammenfassung stehen wirklich vier Gespräche da, jedes mit denselben zwei Reihen.
+    func testWeekShowsFourConversations() {
+        let week = DemoData.week()
+        XCTAssertEqual(week.count, 4, "wie im Text darüber")
+        XCTAssertGreaterThan(week.count, Allowance.freePerWeek, "mehr als ohne Abo")
+        for talk in week {
+            XCTAssertFalse(talk.band.spans.isEmpty, talk.title)
+            XCTAssertEqual(BandRows(talk.band, lane: 10).voices, [.first, .me], talk.title)
         }
     }
 }

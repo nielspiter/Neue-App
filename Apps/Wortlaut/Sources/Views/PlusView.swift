@@ -140,6 +140,8 @@ struct PlusView: View {
     @State private var reminder: Reminders.Promise = .none
     /// Das Beispielgespräch, als Beispiel beschriftet.
     @State private var sample = DemoData.appointment()
+    /// Neue Gestaltung ohne Zusammenfassung: vier Gespräche als Beispiel.
+    @State private var week = DemoData.week()
     /// Erst beim Blättern trennt eine Linie den festen Kopf vom Inhalt.
     @State private var isScrolled = false
 
@@ -148,6 +150,8 @@ struct PlusView: View {
     /// Bei großer Schrift bleibt unten nur der Knopf mit Betrag und Tag fest, der Rest scrollt mit.
     private var scrollsAll: Bool { typeSize >= .xxLarge }
     private static let space = "plus"
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    private static var isShortScreen: Bool { UIScreen.main.bounds.height < 700 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -163,15 +167,16 @@ struct PlusView: View {
                     .defaultScrollAnchor(shotAnchor)
             } else {
                 HStack(alignment: .top, spacing: 12) {
-                    PageTitle(text: titleText).frame(maxWidth: .infinity, alignment: .leading)
+                    PageTitle(text: titleText, size: isBold && Self.isShortScreen ? 28 : 34).frame(maxWidth: .infinity, alignment: .leading)
                     closeButton
                 }
                 .padding(.horizontal, AppRecipe.margin)
                 .padding(.top, 4)
                 Group {
-                    if LookVariant.shown(lookRaw) == .bold { boldPages } else { classicPages }
+                    if !isBold { classicPages } else if canSummarize { boldTaskPages } else { boldWeekPages }
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
+                // Neue Gestaltung: Was übrig ist, verteilt sich auf oben und unten, nie zwischen Bild und Häkchen.
+                .frame(maxHeight: .infinity, alignment: isBold ? .center : .top)
             }
             buyBar
         }
@@ -199,85 +204,200 @@ struct PlusView: View {
 
     // MARK: Neue Gestaltung (nur in Testversionen)
 
-    /// Welche Häkchen neben der Röhre noch nötig sind: Die Gespräche zeigt schon die Röhre, die Zusammenfassung schon das Beispiel.
-    private enum BoldRows { case all, withoutTalks, onlyRest }
+    /// Maße einer Stufe: Von oben nach unten wird das Bild kleiner, bis alles ohne Blättern passt.
+    private struct TaskStep {
+        /// Höhe einer Reihe des Streifens.
+        let lane: CGFloat
+        /// Schriftgröße der Aufgabe.
+        let size: CGFloat
+        let air: CGFloat
+        var depth: CGFloat = 14
+        var gap: CGFloat = 8
+        /// Die Aufgabe zeigt die Zusammenfassung schon: Auf kleinen Bildschirmen entfällt deren Häkchen, die Voraussetzung bleibt bei der Aufgabe.
+        var repeatsSummary = true
+        var isOneLine = false
+    }
 
-    /// Zuerst wird die Röhre schmaler, dann fallen die Häkchen weg, die sie oder das Beispiel wiederholen. Nur auf den kleinsten Geräten
-    /// weicht das Beispiel.
-    private var boldPages: some View {
+    /// Aus dem Gespräch wird die Aufgabe: ein Ausschnitt des Streifens, groß, und der Faden zum Kästchen. Gleich darunter die Häkchen.
+    private var boldTaskPages: some View {
         ViewThatFits(in: .vertical) {
-            boldPage(PipeLayout(runs: 3, lane: 44, gap: 36), rows: .all)
-            boldPage(PipeLayout(runs: 3, lane: 40, gap: 28), rows: .withoutTalks)
-            boldPage(PipeLayout(runs: 2, lane: 44, gap: 32), rows: .all)
-            boldPage(PipeLayout(runs: 2, lane: 44, gap: 32), rows: .onlyRest)
-            boldPage(PipeLayout(runs: 2, lane: 38, gap: 22), rows: .onlyRest, size: 20)
-            boldPage(PipeLayout(runs: 2, lane: 32, gap: 14), rows: .onlyRest, size: 20, air: 8)
-            boldPage(PipeLayout(runs: 2, lane: 32, gap: 14), rows: .withoutTalks, hasExample: false, air: 10)
-            ScrollView { boldPage(PipeLayout(runs: 2, lane: 38, gap: 22), rows: .all) }
+            boldTaskPage(TaskStep(lane: 34, size: 32, air: 16, depth: 20, gap: 10))
+            boldTaskPage(TaskStep(lane: 30, size: 30, air: 14, depth: 18))
+            boldTaskPage(TaskStep(lane: 28, size: 28, air: 12, depth: 16))
+            boldTaskPage(TaskStep(lane: 24, size: 26, air: 10))
+            boldTaskPage(TaskStep(lane: 20, size: 26, air: 8))
+            boldTaskPage(TaskStep(lane: 20, size: 24, air: 6, depth: 12, gap: 6))
+            boldTaskPage(TaskStep(lane: 18, size: 22, air: 6, depth: 12, gap: 6, repeatsSummary: false))
+            boldTaskPage(TaskStep(lane: 14, size: 19, air: 4, depth: 8, gap: 4, repeatsSummary: false, isOneLine: true))
+            // Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
+            boldPlainPage
+            ScrollView { boldTaskPage(TaskStep(lane: 20, size: 24, air: 8)) }
         }
     }
 
-    private func boldPage(_ pipe: PipeLayout, rows: BoldRows, hasExample: Bool = true, size: CGFloat = 22, air: CGFloat = 16) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PlusPipe(layout: pipe).padding(.horizontal, -AppRecipe.margin).padding(.top, air)
-            if hasExample { boldExample(size: size).padding(.top, air + 2) }
-            Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 40)
-            boldBenefits(rows, hasExample: hasExample).padding(.top, air)
+    private func boldTaskPage(_ step: TaskStep) -> some View {
+        let list = step.repeatsSummary ? advantages : advantages.filter { $0 != T("plus.f.ai") }
+        return boldColumn {
+            VStack(alignment: .leading, spacing: step.air > 6 ? 8 : 4) {
+                sampleNote
+                boldThread(step)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, step.air)
+            boldList(list, gap: step.gap, isShort: true).padding(.top, step.air + 6)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, AppRecipe.margin)
-        .padding(.bottom, 4)
     }
 
-    /// Dasselbe Beispiel wie in der bisherigen Gestaltung, ohne den Streifen: Die Röhre ist hier das Bild.
-    @ViewBuilder private func boldExample(size: CGFloat) -> some View {
-        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text : nil
-        let highlight = canSummarize ? nil : Highlight.make(from: sample)
-        VStack(alignment: .leading, spacing: 4) {
-            sampleNote
-            if let task {
-                TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: {
-                    if let need {
+    private var boldPlainPage: some View {
+        boldColumn {
+            if !canSummarize { boldNotice.padding(.top, 12) }
+            boldList(advantages, gap: 8, isShort: false).padding(.top, 16)
+        }
+    }
+
+    private func boldColumn(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0, content: content)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppRecipe.margin)
+            .padding(.bottom, 4)
+    }
+
+    private var sampleTask: String? { SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text }
+
+    /// Der Ausschnitt des Beispiels, in dem die Aufgabe entsteht, und ihre Stelle darin. Nennt der Text sie nicht eindeutig, gilt die zuletzt
+    /// markierte Stelle: Dort wird der nächste Termin besprochen.
+    static func spot(of task: String?, in sample: [Segment], band: Band) -> (band: Band, ring: Double) {
+        let found: Double? = task.flatMap { SummaryLine.time(of: $0, in: sample) }
+        let time: Double = found ?? sample.last(where: \.marked)?.start ?? 0
+        let middle: Double = band.middle(at: time)
+        guard let range = band.lens(at: time) else { return (band: band, ring: middle) }
+        return (band: band.excerpt(range), ring: middle - range.lowerBound)
+    }
+
+    private func boldThread(_ step: TaskStep) -> some View {
+        let task: String = sampleTask ?? ""
+        let place = Self.spot(of: sampleTask, in: sample, band: sampleBand)
+        return SoundThread(band: place.band, ring: place.ring, lane: step.lane, showsFlags: false, depth: step.depth, weight: 4) {
+            if step.isOneLine {
+                boldTaskLine(task, size: step.size)
+            } else {
+                TaskAtThread(text: task, size: step.size, weight: scrollsAll ? .regular : .semibold) { boldBox } detail: {
+                    // Bei großer Schrift steht sie schon bei den Vorteilen.
+                    if !scrollsAll, let need {
                         Text(need).font(.subheadline).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-            } else if let highlight {
-                ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
-                ThreadSentence(text: highlight.text, size: size)
             }
         }
+    }
+
+    /// Dasselbe Kästchen wie in der App, mit kräftigerem Rand.
+    private var boldBox: some View {
+        let side: CGFloat = TaskBox.side(typeSize)
+        return TaskBox()
+            .overlay { RoundedRectangle(cornerRadius: side * 0.28, style: .continuous).strokeBorder(P.ink, lineWidth: 2.8) }
+            .accessibilityHidden(true)
+    }
+
+    /// Kleinste Bildschirme: die Aufgabe in einer Zeile, darunter, was sie braucht.
+    private func boldTaskLine(_ task: String, size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: TaskBox.gap) {
+                boldBox.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
+                Text(task).typo(size, .semibold, relativeTo: .title).foregroundStyle(P.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            if let need {
+                Text(need).font(.footnote).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, TaskBox.side(typeSize) + TaskBox.gap)
+            }
+        }
+    }
+
+    /// Ohne Zusammenfassung: vier Gespräche untereinander, auf hohen Bildschirmen mit Titel. Der Hinweis hat zwischen Bild und Häkchen seinen
+    /// eigenen Platz.
+    private var boldWeekPages: some View {
+        ViewThatFits(in: .vertical) {
+            boldWeekPage(lane: 10, gap: 14, air: 14, hasTitles: true)
+            boldWeekPage(lane: 8, gap: 12, air: 10, hasTitles: true)
+            boldWeekPage(lane: 14, gap: 14, air: 12)
+            boldWeekPage(lane: 12, gap: 12, air: 10)
+            boldWeekPage(lane: 10, gap: 12, air: 8)
+            boldWeekPage(lane: 8, gap: 10, air: 8)
+            boldWeekPage(lane: 6, gap: 8, air: 6)
+            boldPlainPage
+            ScrollView { boldWeekPage(lane: 10, gap: 12, air: 8) }
+        }
+    }
+
+    private func boldWeekPage(lane: CGFloat, gap: CGFloat, air: CGFloat, hasTitles: Bool = false) -> some View {
+        boldColumn {
+            VStack(alignment: .leading, spacing: 8) {
+                weekNote
+                boldWeek(lane: lane, gap: gap, hasTitles: hasTitles)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, air)
+            boldNotice.padding(.top, 18)
+            boldList(advantages, gap: 8, isShort: true).padding(.top, 16)
+        }
+    }
+
+    private func boldWeek(lane: CGFloat, gap: CGFloat, hasTitles: Bool) -> some View {
+        VStack(alignment: .leading, spacing: gap) {
+            ForEach(week.indices, id: \.self) { index in
+                VStack(alignment: .leading, spacing: 4) {
+                    if hasTitles {
+                        Text(week[index].title).font(.footnote.weight(.semibold)).foregroundStyle(P.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    ConversationBand(band: week[index].band, lane: lane, showsFlags: false)
+                }
+            }
+        }
+    }
+
+    private var weekNote: some View {
+        FitText(text: T("plus.sample.week"), style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
+    }
+
+    private var boldNotice: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "info.circle").font(.system(size: 15, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
+            Text(noSummaryText).font(.footnote).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(P.ink)
         .accessibilityElement(children: .combine)
     }
 
-    private func boldList(_ rows: BoldRows) -> [String] {
-        let rest = advantages.filter { $0 != T("plus.f.talks.week", Allowance.freePerWeek) }
-        switch rows {
-        case .all: return advantages
-        case .withoutTalks: return rest
-        case .onlyRest: return rest.filter { $0 != T("plus.f.ai") }
+    private func boldList(_ list: [String], gap: CGFloat, isShort: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            boldChecks(list, .body, gap: gap, isShort: isShort)
+            boldChecks(list, .callout, gap: gap, isShort: isShort)
+            boldChecks(list, .subheadline, gap: gap, isShort: isShort)
         }
-    }
-
-    private func boldBenefits(_ rows: BoldRows, hasExample: Bool) -> some View {
-        let list = boldList(rows)
-        return VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                boldChecks(list, .body, isShort: hasExample)
-                boldChecks(list, .callout, isShort: hasExample)
-                boldChecks(list, .subheadline, isShort: hasExample)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            if !canSummarize {
-                FitText(text: noSummaryText, style: .footnote, isStyleSize: true).foregroundStyle(P.ink)
-            }
-        }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func boldChecks(_ list: [String], _ font: Font, isShort: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private func boldChecks(_ list: [String], _ font: Font, gap: CGFloat, isShort: Bool) -> some View {
+        VStack(alignment: .leading, spacing: gap) {
             ForEach(list, id: \.self) { checkRow($0, font: font, isShort: isShort) }
         }
+    }
+
+    /// Große Schrift: dasselbe Bild unter den Vorteilen, die Beschriftung darunter.
+    private var boldLargeExample: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if canSummarize {
+                boldThread(TaskStep(lane: 24, size: 25, air: 0, depth: 16))
+                sampleNote
+            } else {
+                boldWeek(lane: 12, gap: 14, hasTitles: false)
+                weekNote
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Teile
@@ -323,7 +443,10 @@ struct PlusView: View {
             // Bis hier wachsen die Karten: So steht jeder Preis in einer Zeile, und beide Tarife passen über den Knopf.
             planList.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 16)
             benefits(spacing: 22).padding(.top, 36)
-            example(size: 25).padding(.top, 40)
+            Group {
+                if isBold { boldLargeExample } else { example(size: 25) }
+            }
+            .padding(.top, 40)
             if let selected { dayRows(selected).padding(.top, 32) }
             finePrint.padding(.top, 28)
             links.padding(.top, 24)
@@ -623,7 +746,7 @@ struct PlusView: View {
     }
 
     /// Luft zwischen Karten, Zeitleiste und Knopf; kurze iPhones haben dafür keinen Platz.
-    private var buyGap: CGFloat { UIScreen.main.bounds.height < 700 ? 16 : 24 }
+    private var buyGap: CGFloat { Self.isShortScreen ? (isBold ? 10 : 16) : 24 }
 
     private var buyBar: some View {
         VStack(spacing: 0) {

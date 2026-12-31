@@ -11,6 +11,8 @@ struct SoundThread<Content: View>: View {
     var showsFlags = true
     /// So weit unter dem Streifen läuft der Faden nach links.
     var depth: CGFloat = 16
+    /// Dicke des Fadens.
+    var weight: CGFloat = 3
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -24,7 +26,7 @@ struct SoundThread<Content: View>: View {
         .overlayPreferenceValue(ThreadEnd.self) { box in
             if let ring {
                 GeometryReader { geo in
-                    ThreadCanvas(band: band, ring: ring, lane: lane, showsFlags: showsFlags, depth: depth, box: box.map { geo[$0] })
+                    ThreadCanvas(band: band, ring: ring, lane: lane, showsFlags: showsFlags, depth: depth, box: box.map { geo[$0] }, weight: weight)
                 }
                 .allowsHitTesting(false)
             }
@@ -51,6 +53,7 @@ struct ThreadCanvas: View {
     var box: CGPoint?
     /// So weit rechts beginnt der Streifen, wenn links davon Namen stehen.
     var inset: CGFloat = 0
+    var weight: CGFloat = 3
 
     var body: some View {
         Canvas { context, size in
@@ -62,7 +65,7 @@ struct ThreadCanvas: View {
             // In ein Stück, das zu schmal für den Punkt ist, läuft er ganz hinein: Sonst stünde seine Kante unten über.
             let start = CGPoint(x: inset + marker.dot.x, y: marker.radius > 0 ? marker.rect.maxY - 1 : min(marker.rect.minY + 1.5, marker.rect.maxY - 1))
             let path = ThreadPath.path(from: start, turn: top + rows.height + depth, to: runsOut ? size.height + 2 : size.height - 4, box: box)
-            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -170,9 +173,10 @@ struct ThreadSentence: View {
     var style: Font.TextStyle = .title
     /// Einzug zusätzlich zu dem des Fadens.
     var inset: CGFloat = 0
+    var weight: Font.Weight = .regular
 
     var body: some View {
-        FitText(text: text, size: size, style: style, inset: ThreadPath.indent + inset)
+        FitText(text: text, size: size, weight: weight, style: style, inset: ThreadPath.indent + inset)
             .foregroundStyle(AppRecipe.Palette.ink)
             .lineSpacing(spacing)
             .multilineTextAlignment(.leading)
@@ -184,6 +188,7 @@ struct ThreadSentence: View {
 struct TaskAtThread<Box: View, Detail: View>: View {
     let text: String
     let size: CGFloat
+    var weight: Font.Weight = .regular
     @ViewBuilder let box: Box
     @ViewBuilder let detail: Detail
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -208,7 +213,7 @@ struct TaskAtThread<Box: View, Detail: View>: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 3) {
-            ThreadSentence(text: text, size: size, inset: inset)
+            ThreadSentence(text: text, size: size, inset: inset, weight: weight)
             detail
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -405,8 +405,7 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
-"plus.pipe.free" = "%d rozmowy w tygodniu za darmo";
-"plus.pipe.plus" = "Z Plus bez limitu";
+"plus.sample.week" = "Przykład: cztery rozmowy w jednym tygodniu";
 "summary.open" = "Do zrobienia";
 "summary.done" = "Zrobione";
 "summary.listen" = "Posłuchaj fragmentu, %@";

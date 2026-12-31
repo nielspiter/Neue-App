@@ -82,8 +82,8 @@ Ton und Text werden von der App nie übertragen.
 - Entscheidung: Aufnahmen aus der iPhone-Sicherung ausnehmen? (zurzeit nicht).
 - CI baut Wortlaut erst, wenn die Steuerung es in `scripts/aktive_apps.txt` einträgt.
 - Zweite Gestaltung zum Testen (`LookVariant`, nur Debug und TestFlight, Profil ganz unten „Gestaltung zum Testen“): Bezahlseite
-  mit der Röhre „gratis gegen Plus“ (`PlusPipe.swift`), Beispiel, Tarife, Zeitstrahl und Pflichtangaben unverändert. Bei großer Schrift
-  gilt die bisherige Seite. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+  auf der bisherigen aufgebaut, der Ausschnitt um die Aufgabe groß mit kräftigem Faden; ohne Zusammenfassung vier Gesprächsstreifen untereinander (`DemoData.week`) und der
+  Hinweis mit eigenem Platz über den Häkchen. Tarife, Zeitstrahl und Pflichtangaben unverändert. Bei großer Schrift bleibt der Aufbau der bisherigen Seite, nur mit diesem Bild. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Wünsche an den Kern
 1. `CoreSettingsView` ohne Block „Fotos und KI-Dienst“ für Apps, die nichts übertragen (Wortlaut hat deshalb eine

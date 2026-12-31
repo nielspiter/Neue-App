@@ -405,8 +405,7 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
-"plus.pipe.free" = "%d gesprekken per week gratis";
-"plus.pipe.plus" = "Onbeperkt met Plus";
+"plus.sample.week" = "Voorbeeld: vier gesprekken in één week";
 "summary.open" = "Nog te doen";
 "summary.done" = "Gedaan";
 "summary.listen" = "Fragment beluisteren, %@";

@@ -405,8 +405,7 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
-"plus.pipe.free" = "%d conversazioni a settimana gratis";
-"plus.pipe.plus" = "Con Plus senza limiti";
+"plus.sample.week" = "Esempio: quattro conversazioni in una settimana";
 "summary.open" = "Ancora da fare";
 "summary.done" = "Fatto";
 "summary.listen" = "Ascolta il passaggio, %@";

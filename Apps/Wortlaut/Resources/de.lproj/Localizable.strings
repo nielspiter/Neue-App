@@ -405,8 +405,7 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
-"plus.pipe.free" = "%d Gespräche je Woche gratis";
-"plus.pipe.plus" = "Mit Plus unbegrenzt";
+"plus.sample.week" = "Beispiel: vier Gespräche in einer Woche";
 "summary.open" = "Noch zu erledigen";
 "summary.done" = "Erledigt";
 "summary.listen" = "Stelle anhören, %@";

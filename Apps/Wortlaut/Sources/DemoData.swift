@@ -108,6 +108,19 @@ enum DemoData {
         }
     }
 
+    /// Vier Gespräche einer Woche für die Bezahlseite ohne Zusammenfassung. Zwei Reihen in jedem Streifen: alle anderen und „Ich“.
+    static func week() -> [(title: String, band: Band)] {
+        let team = lines("demo.2"), parents = lines("demo.4"), lecture = lines("demo.3")
+        let meeting = spoken(team, marked: 0, length: 164)
+        let talks: [(title: String, segments: [Segment], length: Double)] = [
+            (T("demo.1.title"), appointment(), appointmentLength),
+            (T("demo.4.title"), talk(parents, at: [0, 712, 723], length: 1450, seed: 3), 1450),
+            (T("demo.3.title"), talk(lecture, at: [0, 7, 17, 29], length: 4865, isLecture: true, seed: 2), 4865),
+            (T("demo.2.title"), meeting, (meeting.last?.end ?? 0) + 2)
+        ]
+        return talks.map { (title: $0.title, band: Band.make(segments: $0.segments, duration: $0.length).meAndOthers) }
+    }
+
     /// Erster Satz des Einstiegs: der erste Absatz ohne seine Begrüßung („Guten Morgen.“).
     static var openingLine: (speaker: String, text: String)? {
         guard let first = lines("demo.1").first, let speaker = first.speaker else { return nil }
