@@ -699,16 +699,3 @@
 "lookup.check.again" = "Opnieuw zoeken";
 "save.failed.title" = "Niet opgeslagen";
 "save.failed.body" = "Waarschijnlijk is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
-"stair.up" = "In prijs gestegen sinds %@";
-"stair.down" = "In prijs gedaald sinds %@";
-"stair.moved" = "In prijs veranderd sinds %@";
-"stair.still" = "Sinds %@ is geen prijs veranderd.";
-"stair.notYet" = "De eerste trede komt zodra er prijzen van twee maanden zijn.";
-"stair.a11y" = "%1$@, eerst %2$@, nu %3$@, %4$@";
-"stair.history" = "Prijsverloop";
-"stair.history.line" = "%1$@ in %2$@, nu %3$@";
-"stair.paid.title" = "Aankoopprijs invullen";
-"stair.paid.body" = "%@: dan zie je het verschil met nu";
-"stair.rest.one" = "en nog %d";
-"stair.rest.few" = "en nog %d";
-"stair.rest.other" = "en nog %d";

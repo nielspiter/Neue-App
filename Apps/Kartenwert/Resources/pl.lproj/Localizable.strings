@@ -699,16 +699,3 @@
 "lookup.check.again" = "Sprawdź ponownie";
 "save.failed.title" = "Nie zapisano";
 "save.failed.body" = "Prawdopodobnie na iPhonie nie ma już wolnego miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
-"stair.up" = "Wzrost cen od: %@";
-"stair.down" = "Spadek cen od: %@";
-"stair.moved" = "Zmiana cen od: %@";
-"stair.still" = "Ceny bez zmian od: %@.";
-"stair.notYet" = "Pierwszy stopień pojawi się, gdy będą ceny z dwóch miesięcy.";
-"stair.a11y" = "%1$@, wcześniej %2$@, teraz %3$@, %4$@";
-"stair.history" = "Historia cen";
-"stair.history.line" = "%2$@: %1$@, teraz %3$@";
-"stair.paid.title" = "Wpisz cenę zakupu";
-"stair.paid.body" = "%@: zobaczysz różnicę względem dziś";
-"stair.rest.one" = "i jeszcze %d";
-"stair.rest.few" = "i jeszcze %d";
-"stair.rest.other" = "i jeszcze %d";

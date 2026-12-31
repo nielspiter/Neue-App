@@ -34,9 +34,6 @@ enum KWStyle {
     static let onAc = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Getönter Kartenrand beim Messen, auf jedem Foto gleich.
     static let margin = Color(uiColor: uiColor(0x7C86FF)).opacity(0.62)
-    /// Treppe der Wertseite: ihr heller Körper und der gestrichelte Umriss der Stufen, die noch kommen.
-    static let stairFloor = dynamic(0xE4E7FF, 0x23264A)
-    static let outline = dynamic(0x7D88A0, 0x7F879B)
     /// Zuwachs (nur die Zahl); Verluste bleiben grau.
     static let gain = dynamic(0x0B7A3B, 0x45CF86)
     /// Löschen.

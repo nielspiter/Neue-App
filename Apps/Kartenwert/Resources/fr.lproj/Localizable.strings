@@ -699,16 +699,3 @@
 "lookup.check.again" = "Chercher à nouveau";
 "save.failed.title" = "Non enregistré";
 "save.failed.body" = "Ton iPhone n’a sans doute plus d’espace libre. Libère de l’espace et réessaie.";
-"stair.up" = "En hausse depuis %@";
-"stair.down" = "En baisse depuis %@";
-"stair.moved" = "Prix en mouvement depuis %@";
-"stair.still" = "Aucun prix n’a bougé depuis %@.";
-"stair.notYet" = "La première marche arrive dès qu’il y a des prix sur deux mois.";
-"stair.a11y" = "%1$@, avant %2$@, maintenant %3$@, %4$@";
-"stair.history" = "Historique des prix";
-"stair.history.line" = "%1$@ en %2$@, maintenant %3$@";
-"stair.paid.title" = "Saisir le prix payé";
-"stair.paid.body" = "%@ : tu verras la différence avec aujourd’hui";
-"stair.rest.one" = "et %d autre";
-"stair.rest.few" = "et %d autres";
-"stair.rest.other" = "et %d autres";

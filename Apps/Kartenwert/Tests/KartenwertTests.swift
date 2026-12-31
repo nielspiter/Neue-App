@@ -760,7 +760,9 @@ final class KartenwertTests: XCTestCase {
         try context.save()
         XCTAssertFalse(AppData.deleteAll(context: context, defaults: defaults, save: { _ in throw Full() }))
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 1)
-        XCTAssertTrue(AppData.settingKeys.allSatisfy { defaults.string(forKey: $0) == "x" })
+        // Direkt aus dem Speicher gelesen: „AppleLanguages“ überdeckt sonst die Startsprache des Testgeräts.
+        let kept = try XCTUnwrap(defaults.persistentDomain(forName: "kartenwert.tests.full"))
+        for key in AppData.settingKeys { XCTAssertEqual(kept[key] as? String, "x", key) }
     }
 
     /// „Alle Daten löschen“ lässt auch das eben entfernte Stück nicht zurück.
