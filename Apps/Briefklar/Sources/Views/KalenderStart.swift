@@ -236,15 +236,20 @@ private struct FristKalenderView: View {
 
     private func face(_ day: Date, _ style: FristKalender.DayStyle, _ here: [KalenderBrief]) -> some View {
         let isStrong: Bool = style.hasRing || (!here.isEmpty && !style.isPast)
-        return VStack(spacing: -2) {
+        // Heute: Der Ring umschließt nur die Zahl, das Wort steht frei darunter. Um beides herum stieß „dzisiaj“ an den Rand.
+        let number: CGFloat = min(numberSize, 28)
+        return VStack(spacing: style.hasRing ? 0 : -2) {
             Text(String(TextLanguage.calendar.component(.day, from: day)))
-                .font(.post(fixed: min(numberSize, 28), strong: isStrong))
+                .font(.post(fixed: number, strong: isStrong))
                 .lineLimit(1)
+                .frame(height: style.hasRing ? number * 1.12 : nil)
+                .padding(.horizontal, style.hasRing ? 7 : 0)
+                .overlay { if style.hasRing { ring(style) } }
             if let small = word(day, here) {
                 Text(small).font(.post(fixed: min(wordSize, 18), strong: isStrong))
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, style.hasRing ? 1 : 4)
             }
         }
         .foregroundStyle(color(style, hasLetter: !here.isEmpty))
@@ -253,15 +258,12 @@ private struct FristKalenderView: View {
             if style.isFilled { MarkerBand(seed: 5).fill(Palette.marker).padding(.horizontal, 2).padding(.vertical, 4) }
         }
         .overlay(alignment: .bottom) { underline(style.line) }
-        .overlay {
-            if style.hasRing {
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .strokeBorder(style.isFilled || style.isOnBand ? Palette.markerInk : Palette.ink, lineWidth: 2)
-                    .padding(.horizontal, 1)
-                    .padding(.vertical, 2)
-            }
-        }
         .contentShape(Rectangle())
+    }
+
+    private func ring(_ style: FristKalender.DayStyle) -> some View {
+        RoundedRectangle(cornerRadius: 9, style: .continuous)
+            .strokeBorder(style.isFilled || style.isOnBand ? Palette.markerInk : Palette.ink, lineWidth: 2)
     }
 
     @ViewBuilder
