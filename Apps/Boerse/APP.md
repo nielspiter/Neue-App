@@ -55,3 +55,11 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 - `Depotauszug.swift` liest je ISIN Stück und Kurs. Sicher ist eine Zeile nur, wenn Stück × Kurs den gedruckten Wert ergibt; sonst bleibt das Feld in `AuszugBlatt` leer.
 - Übernommen wird die Buchungsart `bestand`, nie ein Kauf. Der Kaufpreis ist unbekannt (`einstandUnbekannt`) und zählt weder in Gewinn noch Steuer. Ergeben nachgetragene Käufe genau die Stücke des Auszugs, ist er wieder bekannt.
 - `Vorschlag.swift`: Land, Branche, Anbieter nur aus ISIN, Indexname und einer kleinen Tabelle; gekennzeichnet („Vorschlag“) und änderbar, Unbekanntes bleibt offen.
+
+## Neue Gestaltung des Depots (nur zum Testen)
+- `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Säule, Breite = bezahltes Geld, Höhe = heutiger Wert gegenüber dem Kaufpreis, die Fläche ist also der Wert heute. Linie „bezahlt“; hellblau darüber, gestrichelt darunter. Kein Rot und Grün, keine Prognose. Rechnung rein in `Depotflaeche`.
+- Tipp auf eine Säule hebt ihre Zeile hervor und nennt sie unter dem Diagramm; schmale Säulen haben kein Wort, aber die Farbmarke der Zeile. Ab der sechsten Position ein gemeinsamer Rest.
+- Ohne Kaufpreis (Depotauszug, fehlender Kaufbeleg): schraffiert, „Kaufpreis fehlt“, nie ein Gewinn. Beträge verborgen: alle Säulen gleich hoch, Breite nur Anteil am Depotwert, keine Linie.
+- Stand älter als 60 Tage (`Depotflaeche.altAb`): Datum und Alter in Magenta, dazu „Neueren Depotauszug erfassen“.
+- Eine Position ohne Änderung seit dem Kauf: kein Diagramm. Leeres Depot: wie bisher.
+- Umschalten: Ich, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

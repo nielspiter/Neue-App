@@ -106,6 +106,7 @@ struct RootView: View {
             DemoDaten.insert(into: context, heute: Foto.heute ?? .now, alsBeispiel: false)
             if Foto.an, defaults.bool(forKey: "seedFee") { DemoDaten.gebuehrOhneBestand(in: context, heute: Foto.heute ?? .now) }
             if Foto.an, defaults.bool(forKey: "seedSale") { DemoDaten.teilverkauf(in: context, heute: Foto.heute ?? .now) }
+            if Foto.an, let zustand = defaults.string(forKey: "seedZustand") { DemoDaten.zustand(zustand, in: context, heute: Foto.heute ?? .now) }
         }
         if Foto.schalter("seedBeispiel"), !Self.didSeed {
             Self.didSeed = true
@@ -114,6 +115,7 @@ struct RootView: View {
         if Foto.an, defaults.bool(forKey: "seedOne"), !Self.didSeed {
             Self.didSeed = true
             DemoDaten.ersterBeleg(in: context)
+            if let zustand = defaults.string(forKey: "seedZustand") { DemoDaten.zustand(zustand, in: context, heute: Foto.heute ?? .now) }
         }
         if defaults.bool(forKey: StartplanView.gleichErfassenKey) {
             defaults.removeObject(forKey: StartplanView.gleichErfassenKey)

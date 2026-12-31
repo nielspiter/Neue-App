@@ -420,6 +420,42 @@ enum DemoDaten {
         Verbuchung.speichere(b, name: "Musterbank AG", papierArt: .aktie, quelle: .hand, darfNeuePosition: true, in: context)
     }
 
+    /// Nur für Bildschirmfotos (`-seedZustand alt|viele|ohnepreis|eine`): besondere Zustände des Depots, nach `insert` oder `ersterBeleg`.
+    @MainActor
+    static func zustand(_ name: String, in context: ModelContext, heute: Date) {
+        let alle = (try? context.fetch(FetchDescriptor<Position>())) ?? []
+        func position(_ isin: String) -> Position? { alle.first { $0.isin == isin } }
+        switch name {
+        case "alt":
+            // Stand vor 84 Tagen, mit den Kursen von damals.
+            let stand = Calendar.app.date(from: DateComponents(year: 2026, month: 9, day: 30, hour: 12)) ?? heute
+            let kurse = ["IE00BK5BQT80": 92.10, "IE00B4L5Y983": 78.40, "DE0008404005": 262.00, "DE0007236101": 141.50, "DE0008430026": 398.00]
+            for p in alle {
+                p.letzterKurs = kurse[p.isin] ?? p.letzterKurs
+                p.kursStand = stand
+            }
+        case "viele":
+            let weitere: [(String, String, Double, Double, Double)] = [
+                ("DE0007164600", "SAP SE", 9, 1530, 212.40), ("DE000BASF111", "BASF SE", 30, 1410, 43.20), ("DE0005557508", "Deutsche Telekom AG", 40, 880, 29.60),
+                ("US0378331005", "Apple Inc.", 5, 790, 201.10), ("DE0005552004", "DHL Group", 20, 760, 39.90), ("DE000A1EWWW0", "adidas AG", 3, 590, 182.50),
+                ("DE0008232125", "Deutsche Lufthansa AG", 60, 450, 7.10)
+            ]
+            for w in weitere {
+                context.insert(Position(isin: w.0, name: w.1, art: .aktie, stueck: w.2, einstand: w.3, letzterKurs: w.4, kursStand: stand(heute)))
+            }
+        case "ohnepreis":
+            for p in [position("IE00B4L5Y983"), position("DE0007236101")].compactMap({ $0 }) {
+                p.einstandUnbekannt = true
+                p.einstand = 0
+            }
+        case "eine":
+            alle.first?.letzterKurs = 134.20
+            alle.first?.kursStand = stand(heute)
+        default: break
+        }
+        context.sichere()
+    }
+
     /// `alsBeispiel: false` nur für automatische Bildschirmfotos.
     @MainActor
     static func insert(into context: ModelContext, heute: Date = .now, alsBeispiel: Bool = true) {

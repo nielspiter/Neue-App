@@ -88,7 +88,7 @@ enum DepotEinstellung {
 
     /// Alle Einstellungen, die „Alle Daten löschen“ mit entfernt, dazu die zwei Merker des Kerns für die Bewertungsfrage. Es bleiben der Zähler
     /// der Gratis-Auslesungen im Schlüsselbund und `berichtigtKey` (sonst würde ein selbst eingetragener Freistellungsauftrag von 1 € geändert).
-    static let alleKeys = [Steuerland.key, gemeinsamKey, freistellungKey, depotgebuehrKey, AppSprache.key, AppSperre.key, BetraegeAusblenden.key,
+    static let alleKeys = [Steuerland.key, gemeinsamKey, freistellungKey, depotgebuehrKey, AppSprache.key, AppSperre.key, BetraegeAusblenden.key, LookVariant.storageKey,
                            "core.positiveMoments", "core.reviewAskedVersion"]
 
     /// Betrag aus einem Feld in „Ich“: leer heißt 0; `nil`, wenn es sich nicht lesen lässt (dann gilt der bisherige weiter).

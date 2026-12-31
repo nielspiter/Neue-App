@@ -118,7 +118,26 @@
 10-auswertung-gerollt-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen auswertung -shotRollen 0.3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-pruefen-gerollt-groesste-schrift -shotStage 2 -shotOpen pruefen -shotRollen 0.4 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung des Depots (`-lookVariant bold`). `-seedZustand alt|viele|ohnepreis|eine` stellt besondere Zustände her, `-shotSaeule 3` wählt eine Säule.
+3n-depot-neu -shotStage 2 -seedDemo YES -lookVariant bold
+3n-depot-neu-saeule -shotStage 2 -seedDemo YES -shotSaeule 3 -lookVariant bold
+3n-depot-neu-alter-stand -shotStage 2 -seedDemo YES -seedZustand alt -lookVariant bold
+3n-depot-neu-viele -shotStage 2 -seedDemo YES -seedZustand viele -lookVariant bold
+3n-depot-neu-viele-rest -shotStage 2 -seedDemo YES -seedZustand viele -shotSaeule 5 -lookVariant bold
+3n-depot-neu-ohne-kaufpreis -shotStage 2 -seedDemo YES -seedZustand ohnepreis -lookVariant bold
+3n-depot-neu-verborgen -shotStage 2 -seedDemo YES -hideAmounts YES -lookVariant bold
+3n-depot-neu-eine -shotStage 2 -seedOne YES -seedZustand eine -lookVariant bold
+3n-depot-neu-erster-beleg -shotStage 2 -seedOne YES -lookVariant bold
+3n-depot-neu-leer -shotStage 2 -startTab depot -lookVariant bold
+3n-depot-neu-nach-speichern -shotStage 2 -seedDemo YES -shotAnkunft YES -lookVariant bold
+3n-depot-neu-unten -shotStage 2 -seedDemo YES -shotUnten YES -lookVariant bold
+3n-depot-neu-pl -shotStage 2 -seedDemo YES -seedZustand alt -lookVariant bold -app.language pl
+3n-depot-neu-fr -shotStage 2 -seedDemo YES -seedZustand ohnepreis -lookVariant bold -app.language fr
+3n-depot-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+3n-depot-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+3n-depot-neu-alter-stand-dunkel -shotStage 2 -seedDemo YES -seedZustand alt -lookVariant bold
+3n-depot-neu-ohne-kaufpreis-dunkel -shotStage 2 -seedDemo YES -seedZustand ohnepreis -lookVariant bold
 1-begruessung-dunkel -shotStage 0
 2-startplan-dunkel -shotStage 1
 3-depot-dunkel -shotStage 2 -seedDemo YES
@@ -142,6 +161,9 @@ dark
 light
 # Kleines iPhone (375 × 667), mit -shotBreite 320 so schmal wie das kleinste, das es gibt
 klein
+11n-depot-neu -shotStage 2 -seedDemo YES -lookVariant bold
+11n-depot-neu-alter-stand -shotStage 2 -seedDemo YES -seedZustand alt -lookVariant bold
+12n-320-depot-neu -shotStage 2 -seedDemo YES -shotBreite 320 -lookVariant bold
 11-begruessung -shotStage 0
 11-startplan -shotStage 1
 11-depot -shotStage 2 -seedDemo YES

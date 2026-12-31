@@ -21,6 +21,7 @@ struct DepotView: View {
     @AppStorage(DepotEinstellung.gemeinsamKey) private var gemeinsam = false
     @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     @State private var herkunft: Herkunft?
     @Namespace private var raum
@@ -65,37 +66,7 @@ struct DepotView: View {
 
     var body: some View {
         NavigationStack {
-            HauptSeite(T("tab.depot"), summe: zahlWeg && !positionen.isEmpty ? Rechner.depotwert(daten).geld : nil) {
-                if !positionen.isEmpty { auge }
-            } inhalt: {
-                VStack(alignment: .leading, spacing: 0) {
-                    hinweise
-                    if positionen.isEmpty {
-                        leer
-                        verkauft
-                    } else {
-                        VStack(spacing: 16) {
-                            if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
-                            stapel
-                        }
-                        .padding(.trailing, bandlage?.platz ?? 0)
-                        .backgroundPreferenceValue(Depotanker.self) { anker in
-                            GeometryReader { geo in belegweg(anker, geo) }.accessibilityHidden(true)
-                        }
-                        zeilen
-                    }
-                }
-                .textGrenze()
-                .padding(.horizontal, stil.rand)
-                .padding(.top, beispiel ? 0 : 12)
-                .padding(.bottom, 24)
-                .background {
-                    // Rollen kürzt den Moment nach dem Speichern ab.
-                    GeometryReader { geo in
-                        Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY) { alt, neu in if abs(neu - alt) > 2 { beendeAnkunft() } }
-                    }
-                }
-            }
+            seite
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if naechsterFest { naechster.padding(.horizontal, stil.rand).padding(.vertical, 12).background(stil.grund).overlay(alignment: .top) { Linie() } }
             }
@@ -140,6 +111,113 @@ struct DepotView: View {
                 ankommen()
             }
         }
+    }
+
+    /// Neue Gestaltung zum Testen: das Depot als Flächen. Das leere Depot bleibt, wie es ist.
+    private var alsFlaechen: Bool { LookVariant.shown(lookRaw) == .bold && !positionen.isEmpty }
+
+    @ViewBuilder
+    private var seite: some View {
+        let summe: String? = zahlWeg && !positionen.isEmpty ? Rechner.depotwert(daten).geld : nil
+        if alsFlaechen {
+            FlaechenSeite(titel: T("tab.depot"), stand: Rechner.stand(daten), alt: zuAlt, summe: summe) { auge } inhalt: { inhalt }
+        } else {
+            HauptSeite(T("tab.depot"), summe: summe) {
+                if !positionen.isEmpty { auge }
+            } inhalt: {
+                inhalt
+            }
+        }
+    }
+
+    private var inhalt: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            hinweise
+            if positionen.isEmpty {
+                leer
+                verkauft
+            } else if alsFlaechen {
+                flaechen
+                zeilen
+                Text(T("flaeche.hinweis"))
+                    .font(stil.notiz).foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .nebenbei()
+                    .padding(.top, 14)
+            } else {
+                VStack(spacing: 16) {
+                    if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
+                    stapel
+                }
+                .padding(.trailing, bandlage?.platz ?? 0)
+                .backgroundPreferenceValue(Depotanker.self) { anker in
+                    GeometryReader { geo in belegweg(anker, geo) }.accessibilityHidden(true)
+                }
+                zeilen
+            }
+        }
+        .textGrenze()
+        .padding(.horizontal, stil.rand)
+        .padding(.top, beispiel || alsFlaechen ? 0 : 12)
+        .padding(.bottom, alsFlaechen ? 40 : 24)
+        .background {
+            // Rollen kürzt den Moment nach dem Speichern ab.
+            GeometryReader { geo in
+                Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY) { alt, neu in if abs(neu - alt) > 2 { beendeAnkunft() } }
+            }
+        }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Alter in Tagen, wenn der Stand zu alt ist; beim Beispiel nie.
+    private var zuAlt: Int? { beispiel ? nil : Depotflaeche.zuAlt(Rechner.stand(daten), jetzt: jetzt) }
+
+    private var flaechen: some View {
+        let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
+        return VStack(alignment: .leading, spacing: 0) {
+            wertTaste(mitStand: false, rand: 0)
+            if let streifen { neuerBeleg(streifen).padding(.top, 14).transition(.opacity) }
+            Flaechenblatt(sortiert: sortiert, namen: Depotblatt.namen(positionen), ohne: Set(Rechner.fehlendeKaeufe(buchungsDaten).keys), verborgen: betraegeAus,
+                          geaendert: streifen?.isin, bestand: streifen?.rechnung)
+                .padding(.top, 20)
+            // Bei wenigen Belegen steht unten schon „Nächsten Beleg erfassen“.
+            if zuAlt != nil, !zeigtNaechsten { neuererAuszug.padding(.vertical, 8) }
+            Linie().padding(.top, 6)
+        }
+    }
+
+    /// Der eben gespeicherte Beleg, kurz über den Flächen; seine Zeile ist so lange hinterlegt.
+    private func neuerBeleg(_ s: Streifen) -> some View {
+        HStack(spacing: 12) {
+            Text(s.links.festeStriche).font(stil.zeile).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let rechts = s.rechts { Text(rechts).font(stil.zeileStark).monospacedDigit().fixedSize() }
+        }
+        .foregroundStyle(stil.tinte)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: 44)
+        .background(stil.akzentHell, in: RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var neuererAuszug: some View {
+        Button(action: onErfassen) {
+            HStack(spacing: 8) {
+                Text(T("flaeche.neuer")).font(stil.reiheStark).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Pfeil(farbe: stil.pruefen)
+            }
+            .foregroundStyle(stil.pruefen)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(minHeight: 48)
+            .background(stil.pruefen.opacity(0.1), in: RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("neuererAuszug")
     }
 
     /// Nur für Bildschirmfotos: `-shotOpen auswertung|position|summe|belegzeile|belege` geht dieselben Wege wie ein Tipp.
@@ -373,7 +451,7 @@ struct DepotView: View {
         let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
         let gross = schriftgroesse.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            wertTaste
+            wertTaste()
             // Ein Balken mit nur einem Teil sagt nichts.
             if sortiert.count > 1 {
                 DepotBand(teile: Self.teile(sortiert.map(\.wert)), hoehe: gross ? 12 : 8)
@@ -393,13 +471,14 @@ struct DepotView: View {
     }
 
     /// Stand, Zahl und Unterschied sind eine Taste: Sie öffnet den Rechenweg.
-    private var wertTaste: some View {
+    /// `mitStand: false` in der neuen Gestaltung: Dort steht der Stand schon oben fest.
+    private func wertTaste(mitStand: Bool = true, rand: CGFloat = 17) -> some View {
         let wert = vorher?.wert ?? Rechner.depotwert(daten)
         let unterschied = vorher == nil ? Depotblatt.unterschiedZumKaufpreis(positionen: positionen, buchungen: buchungen).map { T("depot.diff", VerkaufteView.mitVorzeichen($0)) } : nil
         let stand = Rechner.stand(daten)
         return Button { herkunft = .summe(positionen) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                if let stand {
+                if mitStand, let stand {
                     Text(stand.stand)
                         .font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
                 }
@@ -421,7 +500,7 @@ struct DepotView: View {
                         .padding(.top, 6)
                 }
             }
-            .padding(.horizontal, 17)
+            .padding(.horizontal, rand)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }

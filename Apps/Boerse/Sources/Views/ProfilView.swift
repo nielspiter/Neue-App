@@ -18,6 +18,7 @@ struct ProfilView: View {
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
     @AppStorage(AppSprache.key) private var language = ""
     @AppStorage(AppSperre.key) private var sperre = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var freistellungText = ""
     @State private var depotgebuehrText = ""
     @State private var exportURL: URL?
@@ -130,6 +131,10 @@ struct ProfilView: View {
                 ShareLink(item: exportURL) { pfeilZeile(T("profile.export")) }.buttonStyle(.plain)
             } else {
                 Text(T("profile.export.empty")).font(stil.reihe).foregroundStyle(stil.gedaempft).frame(minHeight: 52)
+            }
+            // Nur in Testversionen: bisherige oder neue Gestaltung des Depots.
+            if LookVariant.isTestBuild {
+                auswahl(T("look.title"), $lookRaw, LookVariant.allCases.map(\.rawValue)) { LookVariant(rawValue: $0)?.title ?? $0 }
             }
         }
     }
