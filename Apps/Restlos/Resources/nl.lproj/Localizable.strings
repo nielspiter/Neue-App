@@ -470,3 +470,13 @@
 "rescue.first.eaten" = "Gegeten";
 "rescue.first.goal" = "Ingrediënten uit een afgemaakt recept tellen ook mee. Je doel per maand: %d.";
 "rescue.first.none" = "Maak een foto van je koelkast. Wat je op tijd opeet, telt hier.";
+"fridge.title.one" = "%@ * opmaken";
+"fridge.title.two" = "%@ moeten * op";
+"fridge.title.count" = "%d dingen moeten * op";
+"fridge.hint.days" = "Dagen geschat, de datum op de verpakking geldt.";
+"fridge.hint.allergy" = "Controleer bij een allergie zelf elke verpakking.";
+"fridge.expired.hint" = "Over de datum: eerst kijken en ruiken. Na „te gebruiken tot” niet meer eten.";
+"fridge.cook" = "%@ maken";
+"fridge.cook.plain" = "Maken: %@";
+"fridge.photoRecipes" = "Recepten via een foto";
+"fridge.all" = "Hele lijst";

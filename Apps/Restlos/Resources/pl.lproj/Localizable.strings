@@ -470,3 +470,13 @@
 "rescue.first.eaten" = "Zjedzone";
 "rescue.first.goal" = "Składniki z ugotowanego przepisu też się liczą. Twój cel na miesiąc: %d.";
 "rescue.first.none" = "Zrób zdjęcie lodówki. To, co zjesz na czas, liczy się tutaj.";
+"fridge.title.one" = "%@: do zużycia *";
+"fridge.title.two" = "%@: do zużycia *";
+"fridge.title.count" = "%d rzeczy do zużycia *";
+"fridge.hint.days" = "Dni szacunkowe, liczy się data na opakowaniu.";
+"fridge.hint.allergy" = "Przy alergii sprawdź samodzielnie każde opakowanie.";
+"fridge.expired.hint" = "Po terminie: najpierw obejrzyj i powąchaj. Po „należy spożyć do” już nie jedz.";
+"fridge.cook" = "Ugotuj: %@";
+"fridge.cook.plain" = "Ugotuj: %@";
+"fridge.photoRecipes" = "Przepisy ze zdjęcia";
+"fridge.all" = "Cała lista";

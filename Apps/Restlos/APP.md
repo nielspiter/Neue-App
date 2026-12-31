@@ -43,9 +43,12 @@ Monatskalender. Tag ändern per Tippen-Menü statt Ziehen, Rezept nur am Tag, vo
 Zeichen „gerettet“ (Blatt im Kreislauf). Einzelheiten: `UEBERGABE.md`, Abschnitt „Lauf 20“.
 
 ## Neue Gestaltung zum Testen
-„Start“ gibt es zusätzlich mit dem Vorrat auf Glasböden: „Heute“ oben und am größten, darunter Morgen, In 2 Tagen, Später; das
-Rezept direkt darunter (`BoldFridge.swift`). Die Menge steht immer unter dem Namen, „Beispieldaten“ und „Tage geschätzt“ in einer Zeile, das Beispiel am leeren ersten Tag im gestrichelten Rahmen. Passt nicht alles auf einen Boden, führt „+3“ zur ganzen Liste. Ab 21 Sachen und in den
-Bedienungshilfen-Schriftgrößen bleibt die bisherige Zeitleiste. Umschalten: Profil, letzter eigener Abschnitt, nur in Testversionen
+„Start“ gibt es zusätzlich als Seite, auf der das Nächste, was weg muss, groß auf einem Boden über die ganze Breite steht (`BoldFridge.swift`):
+die Überschrift sagt es als Satz („Reis und Spinat müssen heute weg“), alles Spätere steht klein auf einem einzigen Boden, darunter die Hinweise
+zu geschätzten Tagen und Allergie und ein Knopf mit dem passenden Rezept (ohne Rezept: Foto). Ist heute nichts fällig, rückt der nächste Tag auf.
+Abgelaufenes steht in einer eigenen roten Karte mit Rat und kommt nie in das vorgeschlagene Rezept. Menge, genaue Tage und „Ganze Liste“ stehen
+im Menü jeder Sache, „Etwas hinzufügen“ ist das Plus oben. In den Bedienungshilfen-Schriftgrößen folgt unter Überschrift, Rat und Knopf die
+bisherige Zeitleiste. Umschalten: Profil, letzter eigener Abschnitt, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Ebenfalls nur in der neuen Gestaltung (`BoldStates.swift`): Passt kein Rezept zum Profil, stehen Grund, Vorrat und „Andere Rezepte vorschlagen“ im ersten Bild; „Gerettet“ ohne Gerettetes zeigt das Dringendste mit „Schon gegessen“.
 

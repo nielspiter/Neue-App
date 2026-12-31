@@ -37,92 +37,59 @@ final class BoldFridgeTests: XCTestCase {
 
     // MARK: Böden
 
-    func testListForLargestTypeAndVeryMuchFood() {
-        XCTAssertTrue(BoldFridgeMath.showsShelves(count: 6, isAccessibilitySize: false))
-        XCTAssertFalse(BoldFridgeMath.showsShelves(count: 6, isAccessibilitySize: true))
-        XCTAssertFalse(BoldFridgeMath.showsShelves(count: BoldFridgeMath.listFrom, isAccessibilitySize: false))
-        XCTAssertFalse(BoldFridgeMath.showsShelves(count: 0, isAccessibilitySize: false))
-    }
-
-    /// Nichts verschwindet: gezeigt plus „+3“ ist immer alles, und die Namen behalten Platz.
+    /// Nichts verschwindet: gezeigt plus „+3“ ist immer alles, höchstens sechs Plätze groß.
     func testEveryThingIsShownOrCounted() {
-        for page in [CGFloat(335), 353, 380, 400] {
-            for rank in 0..<4 {
-                let width: CGFloat = BoldFridgeMath.shelfWidth(page: page) - 2 * BoldFridgeMath.inset(rank)
-                for count in 1...20 {
-                    let plan = BoldFridgeMath.plan(count: count, width: width)
-                    XCTAssertEqual(plan.shown + plan.hidden, count)
-                    XCTAssertGreaterThanOrEqual(plan.shown, min(count, 2))
-                    let more: CGFloat = plan.hidden > 0 ? BoldFridgeMath.moreWidth : 0
-                    XCTAssertGreaterThanOrEqual((width - more) / CGFloat(plan.shown), 66, "\(page) \(rank) \(count)")
-                }
+        for perRow in [2, 3] {
+            for count in 0...30 {
+                let plan = BoldFridgeMath.stage(count: count, perRow: perRow)
+                let shown: Int = plan.rows.reduce(0, +)
+                XCTAssertEqual(shown + plan.hidden, count)
+                XCTAssertLessThanOrEqual(shown, BoldFridgeMath.stageMost)
+                XCTAssertTrue(plan.rows.allSatisfy { $0 > 0 && $0 <= perRow }, "\(perRow) \(count)")
+                XCTAssertNotEqual(plan.hidden, 1, "„+1“ wäre genau der Platz, den die Sache selbst braucht")
             }
         }
-        let large = BoldFridgeMath.plan(count: 4, width: 257, textScale: 1.4)
-        XCTAssertEqual(large.shown, 2, "Große Schrift: weniger nebeneinander")
-        XCTAssertEqual(large.hidden, 2)
+        XCTAssertEqual(BoldFridgeMath.stage(count: 2, perRow: 3).rows, [2])
+        XCTAssertEqual(BoldFridgeMath.stage(count: 4, perRow: 3).rows, [2, 2])
+        XCTAssertEqual(BoldFridgeMath.stage(count: 5, perRow: 3).rows, [3, 2])
+        XCTAssertEqual(BoldFridgeMath.stage(count: 9, perRow: 3).rows, [3, 2])
+        XCTAssertEqual(BoldFridgeMath.stage(count: 9, perRow: 3).hidden, 4)
     }
 
-    /// „Heute“ ist am größten, jeder Boden darunter kleiner und schmaler.
-    func testTodayIsLargest() {
-        for rank in 1..<4 {
-            XCTAssertLessThan(BoldFridgeMath.picture(rank, scale: 1), BoldFridgeMath.picture(rank - 1, scale: 1))
-            XCTAssertLessThan(BoldFridgeMath.depth(rank, scale: 1), BoldFridgeMath.depth(rank - 1, scale: 1))
-            XCTAssertGreaterThan(BoldFridgeMath.inset(rank), BoldFridgeMath.inset(rank - 1))
+    /// Kleiner Boden: so viele Sachen, dass kein Name mitten im Wort bricht; lange Namen bekommen mehr Platz.
+    func testSmallShelfLeavesRoomForTheNames() {
+        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        let names: [String] = ["Frühlingszwiebeln", "Vollkornhaferflocken", "Feta", "Zucchini", "Eier", "Milch"]
+        for page in [CGFloat(375), 393, 420, 440] {
+            for count in 1...names.count {
+                let plan = BoldFridgeMath.small(count: count, width: page) { BoldName.widest(Array(names.prefix($0)), font: font) }
+                XCTAssertEqual(plan.shown + plan.hidden, count)
+                XCTAssertGreaterThanOrEqual(plan.shown, 1)
+                XCTAssertLessThanOrEqual(plan.shown, BoldFridgeMath.smallMost)
+                let room: CGFloat = BoldFridgeMath.smallSlot(shown: plan.shown, hidden: plan.hidden, width: page) - 2
+                let widest: CGFloat = BoldName.widest(Array(names.prefix(plan.shown)), font: font)
+                let scale: CGFloat = BoldName.scale(widest: widest, width: room, least: BoldName.least, canHyphenate: true)
+                XCTAssertFalse(BoldName.breaks(widest: widest * scale, width: room), "\(page) \(count)")
+            }
         }
-        XCTAssertEqual(BoldFridgeMath.crowd(2), 1)
-        XCTAssertLessThan(BoldFridgeMath.crowd(4), BoldFridgeMath.crowd(3))
+        let short = BoldFridgeMath.small(count: 4, width: 420) { _ in 60 }
+        XCTAssertEqual(short.shown, 4)
+        XCTAssertEqual(short.hidden, 0)
     }
 
-    /// Beispiel-Vorrat: auf dem Air fast in voller Größe, auf dem kleinsten iPhone verkleinert, aber nie winzig.
-    func testScaleFollowsTheScreen() {
-        let rest: CGFloat = BoldFridgeMath.frame(hasNote: false)
-            + BoldFridgeMath.rest(counts: [2, 2, 1, 1], hasEmptyToday: false, hasRecipe: true)
-        let ranks: [Int] = [0, 1, 2, 3]
-        XCTAssertGreaterThan(BoldFridgeMath.scale(available: 760, ranks: ranks, rest: rest), 0.9)
-        XCTAssertEqual(BoldFridgeMath.scale(available: 598, ranks: ranks, rest: rest), 0.62, accuracy: 0.001)
-        XCTAssertEqual(BoldFridgeMath.scale(available: 0, ranks: ranks, rest: rest), 1, "noch nicht vermessen")
-        XCTAssertEqual(BoldFridgeMath.scale(available: 2_000, ranks: ranks, rest: rest), 1)
-    }
-
-    /// iPhone SE: Kopf, alle vier Böden, Rezept und „Etwas hinzufügen“ stehen ganz über der Leiste, auch mit vollen Böden.
-    func testShortPhoneShowsAllShelvesAndTheButton() {
+    /// Die große Reihe wächst mit dem Bildschirm, bleibt aber auch auf dem SE deutlich größer als die kleine.
+    func testStageIsLargest() {
         XCTAssertTrue(BoldFridgeMath.isShort(598))
         XCTAssertFalse(BoldFridgeMath.isShort(679), "iPhone mini")
-        XCTAssertFalse(BoldFridgeMath.isShort(761), "iPhone Air")
         XCTAssertFalse(BoldFridgeMath.isShort(0), "noch nicht vermessen")
-        let ranks: [Int] = [0, 1, 2, 3]
-        for counts in [[2, 2, 1, 1], [3, 2, 1, 1], [4, 5, 3, 5]] {
-            for height in [CGFloat(583), 598] {
-                let rest: CGFloat = BoldFridgeMath.frame(hasNote: true, isShort: true)
-                    + BoldFridgeMath.rest(counts: counts, hasEmptyToday: false, hasRecipe: true, isShort: true)
-                let scale: CGFloat = BoldFridgeMath.scale(available: height, ranks: ranks, rest: rest, least: 0.5)
-                var pictures: CGFloat = 0
-                for rank in ranks { pictures += BoldFridgeMath.picture(rank, scale: scale) * (1 + BoldFridgeMath.lift) }
-                XCTAssertLessThanOrEqual(rest + pictures, height + 0.5, "\(counts) \(height)")
-                XCTAssertGreaterThan(BoldFridgeMath.picture(0, scale: scale), 54, "„Heute“ bleibt gut zu sehen")
+        for height in [CGFloat(0), 583, 598, 761, 850] {
+            for rows in 1...2 {
+                let stage = BoldFridgeMath.stageHeight(viewport: height, rows: rows)
+                XCTAssertGreaterThan(stage.low, 0)
+                XCTAssertGreaterThan(stage.high, stage.low)
             }
-        }
-    }
-
-    /// Volle Böden auf dem SE, unten mit Menge und Tagen in zwei Zeilen: Auch dann steht der Knopf ganz über der Leiste.
-    func testFullShelvesWithDaysStillFitTheShortPhone() {
-        let ranks: [Int] = [0, 1, 2, 3]
-        for height in [CGFloat(583), 598] {
-            let rest: CGFloat = BoldFridgeMath.frame(hasNote: true, isShort: true)
-                + BoldFridgeMath.rest(counts: [4, 4, 3, 5], hasEmptyToday: false, hasRecipe: true, isShort: true, hasDays: true)
-            let scale: CGFloat = BoldFridgeMath.scale(available: height, ranks: ranks, rest: rest, least: 0.5)
-            var pictures: CGFloat = 0
-            for rank in ranks { pictures += BoldFridgeMath.picture(rank, scale: scale) * (1 + BoldFridgeMath.lift) }
-            XCTAssertLessThanOrEqual(rest + pictures, height + 0.5)
-        }
-    }
-
-    /// Kein Boden ragt über den Textrand; Tag, Abstand und Boden füllen genau die Seite.
-    func testShelvesEndAtTheMargin() {
-        for page in [CGFloat(335), 353, 380, 400] {
-            let width: CGFloat = BoldFridgeMath.shelfWidth(page: page)
-            XCTAssertEqual(BoldFridgeMath.dayWidth + BoldFridgeMath.dayGap + width, page, accuracy: 0.01)
+            let small: CGFloat = BoldFridgeMath.rowHeight(picture: BoldFridgeMath.smallPicture(isShort: BoldFridgeMath.isShort(height)))
+            XCTAssertGreaterThan(BoldFridgeMath.stageHeight(viewport: height, rows: 1).low, small)
         }
     }
 
@@ -134,32 +101,35 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertEqual(BoldNote.lines(""), [])
     }
 
-    /// Namen werden nie gekürzt und nie einzeln verkleinert: Fehlt wenig, schrumpft der ganze Boden; sonst bricht das Wort um und
-    /// verliert keinen Buchstaben. Fachlich angepasst: Vorher schrumpfte „Champignons“ allein und stand kleiner als die Nachbarn.
+    /// Namen werden nie gekürzt und nie einzeln verkleinert: Der ganze Boden schrumpft gemeinsam; nur ein Wort, das auch dann nicht
+    /// passt, bricht mit Trennstrich um und verliert keinen Buchstaben.
     func testLongNamesAreNeverCut() {
-        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        let page: CGFloat = 335
-        let slot: CGFloat = (BoldFridgeMath.shelfWidth(page: page) - BoldFridgeMath.moreWidth) / 3
-        let room: CGFloat = BoldName.room(slot: slot, shown: 3, isShort: false)
-        XCTAssertEqual(room, slot - 2, accuracy: 0.01)
-        let champignons: CGFloat = BoldName.widest("Champignons", font: font)
-        XCTAssertGreaterThan(champignons, room)
-        XCTAssertEqual(BoldName.scale(widest: champignons, width: room, canHyphenate: true), 1, "umbrechen statt verkleinern")
-        XCTAssertTrue(BoldName.breaks(widest: champignons, width: room))
-        let together: CGFloat = BoldName.scale(widest: champignons, width: room, canHyphenate: false)
-        XCTAssertFalse(BoldName.breaks(widest: champignons * together, width: room), "ohne Wörterbuch: alle gemeinsam kleiner")
-        XCTAssertEqual(BoldName.scale(widest: 60, width: 64, canHyphenate: true), 1)
-        let slightly: CGFloat = BoldName.scale(widest: 68, width: 64, canHyphenate: true)
+        XCTAssertEqual(BoldName.scale(widest: 60, width: 64, least: BoldName.least, canHyphenate: true), 1)
+        let slightly: CGFloat = BoldName.scale(widest: 66, width: 64, least: BoldName.least, canHyphenate: true)
         XCTAssertLessThan(slightly, 1)
-        XCTAssertGreaterThanOrEqual(slightly, BoldName.least)
-        XCTAssertFalse(BoldName.breaks(widest: 68 * slightly, width: 64))
-        XCTAssertGreaterThanOrEqual(BoldName.scale(widest: 900, width: 64, canHyphenate: false), BoldName.leastUnbroken)
-        XCTAssertTrue(BoldName.breaks(widest: BoldName.widest("Frühlingszwiebeln", font: font), width: slot - 2))
+        XCTAssertLessThanOrEqual(66 * slightly * 1.05, 64, "mit Luft gemessen")
+        XCTAssertEqual(BoldName.scale(widest: 900, width: 64, least: BoldName.leastStage, canHyphenate: true), BoldName.leastStage)
+        XCTAssertGreaterThanOrEqual(BoldName.scale(widest: 900, width: 64, least: BoldName.leastStage, canHyphenate: false), 0.5)
+        // Drei lange Namen nebeneinander auf dem kleinsten iPhone.
+        let font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        let room: CGFloat = 375 / 3 - 2
+        let widest: CGFloat = BoldName.widest(["Frühlingszwiebeln", "Champignons", "Ei"], font: font)
+        let scale: CGFloat = BoldName.scale(widest: widest, width: room, least: BoldName.leastStage, canHyphenate: true)
+        XCTAssertFalse(BoldName.breaks(widest: widest * scale, width: room))
         XCTAssertEqual(BoldName.widest("Reis (gekocht)", font: font), BoldName.widest("(gekocht)", font: font), accuracy: 0.01)
         for name in ["Frühlingszwiebeln", "Rote Champignons", "Ei"] {
             let broken: String = BoldName.hyphenated(name, locale: Locale(identifier: "de_DE"))
             XCTAssertEqual(broken.replacingOccurrences(of: "\u{00AD}", with: ""), name)
         }
+    }
+
+    /// Die Überschrift wird kleiner, bevor ein Wort bricht.
+    func testHeadlineFitsItsLongestWord() {
+        XCTAssertEqual(BoldHeadline.size(base: 34, text: "Reis und Spinat müssen heute weg", width: 335), 34)
+        let size: CGFloat = BoldHeadline.size(base: 51, text: "Frühlingszwiebeln heute aufbrauchen", width: 335)
+        XCTAssertLessThan(size, 51)
+        let widest: CGFloat = BoldName.widest("Frühlingszwiebeln", font: UIFont.systemFont(ofSize: size, weight: .bold))
+        XCTAssertLessThanOrEqual(widest, 335)
     }
 
     /// Jede Zeichnung liegt in ihrem Bild und füllt den gewünschten Platz genau in einer Richtung aus.
@@ -172,16 +142,6 @@ final class BoldFridgeTests: XCTestCase {
             XCTAssertLessThanOrEqual(box.width * side, size.width + 0.01)
             XCTAssertLessThanOrEqual(box.height * side, size.height + 0.01)
         }
-    }
-
-    /// „noch ca. 10 Tage“ je Sache nur, solange nebeneinander Platz ist.
-    func testDaysLineOnlyForFewThings() {
-        XCTAssertTrue(BoldFridgeMath.showsDays(count: 2))
-        XCTAssertFalse(BoldFridgeMath.showsDays(count: 3))
-        XCTAssertFalse(BoldFridgeMath.showsDays(count: 6))
-        let plain: CGFloat = BoldFridgeMath.rest(counts: [2, 3], hasEmptyToday: false, hasRecipe: false)
-        let broken: CGFloat = BoldFridgeMath.rest(counts: [2, 3], hasEmptyToday: false, hasRecipe: false, broken: 1)
-        XCTAssertEqual(broken - plain, 16, accuracy: 0.01, "Platz für die zweite Zeile")
     }
 
     /// Leerer Start auf dem SE: Kopf und Vorschau reichen bis zum Foto-Knopf, „Milch“ und „Käse“ beginnen erst darunter.
@@ -214,25 +174,82 @@ final class BoldFridgeTests: XCTestCase {
 
     // MARK: Sonderfälle
 
-    func testExpiredStandsFirstAndRed() throws {
-        let days = TimelineDays.pantry([item("Reis", 0, amount: "1 Schale"), item("Joghurt", -2, amount: "1 Becher")], now: now)
-        let today = try XCTUnwrap(days.first)
-        XCTAssertEqual(today.items.map(\.name), ["Joghurt", "Reis"])
-        let over = try XCTUnwrap(TimelineNote.item(today.items[0], kind: .today, now: now))
+    /// Abgelaufenes steht nie neben dem, was heute gegessen werden soll.
+    func testExpiredIsSeparatedFromToday() throws {
+        let story = BoldStory.make([item("Reis", 0), item("Joghurt", -2, amount: "1 Becher"), item("Feta", 1)], now: now)
+        XCTAssertEqual(story.lead.map(\.name), ["Reis"])
+        XCTAssertEqual(story.kind, .today)
+        XCTAssertFalse(story.leadIsExpired)
+        XCTAssertEqual(story.expired.map(\.name), ["Joghurt"])
+        XCTAssertEqual(story.fresh.map(\.name), ["Reis", "Feta"])
+        let over = try XCTUnwrap(TimelineNote.item(story.expired[0], kind: .today, now: now))
         XCTAssertEqual(over.text, T("days.over"))
         XCTAssertTrue(over.isAlert)
     }
 
-    /// Voller Vorrat: „Reispfanne mit Spinat“ steht unter dem Boden, also stehen Reis und Spinat darauf und nicht hinter „+2“.
-    func testFoodOfTheShownRecipeStandsFirst() throws {
-        let all: [PantryItem] = [item("Brot", 0), item("Joghurt", -2), item("Milch", 0), item("Reis vom Vortag", 0), item("Spinat", 0)]
-        let day = try XCTUnwrap(TimelineDays.pantry(all, now: now).first)
-        XCTAssertEqual(day.items.map(\.name), ["Joghurt", "Brot", "Milch", "Reis vom Vortag", "Spinat"])
-        let sorted = BoldOrder.usedFirst(day, uses: ["Reis", "Spinat"], language: "de", now: now)
-        XCTAssertEqual(sorted.items.map(\.name), ["Joghurt", "Reis vom Vortag", "Spinat", "Brot", "Milch"])
-        XCTAssertEqual(sorted.title, day.title)
-        let plain = BoldOrder.usedFirst(day, uses: [], language: "de", now: now)
-        XCTAssertEqual(plain.items.map(\.name), day.items.map(\.name))
+    /// Drängt sonst nichts, ist das Abgelaufene die Seite, nicht „Alles hält noch“.
+    func testOnlyExpiredLeads() {
+        let story = BoldStory.make([item("Joghurt", -2), item("Eier", 13)], now: now)
+        XCTAssertTrue(story.leadIsExpired)
+        XCTAssertEqual(story.lead.map(\.name), ["Joghurt"])
+        XCTAssertTrue(story.expired.isEmpty)
+        XCTAssertEqual(story.fresh.map(\.name), ["Eier"])
+        XCTAssertEqual(BoldTitle.make(story).text, T("home.title.expired", "Joghurt"))
+        let alone = BoldStory.make([item("Joghurt", -2)], now: now)
+        XCTAssertTrue(alone.leadIsExpired)
+        XCTAssertTrue(alone.rest.isEmpty)
+    }
+
+    func testNextDayLeadsWhenNothingIsDueToday() {
+        let story = BoldStory.make([item("Eier", 13), item("Zucchini", 2), item("Feta", 1), item("Tomaten", 1)], now: now)
+        XCTAssertEqual(story.kind, .soon)
+        XCTAssertEqual(story.lead.map(\.name), ["Feta", "Tomaten"])
+        XCTAssertEqual(story.rest.map { $0.item.name }, ["Zucchini", "Eier"])
+        XCTAssertEqual(story.rest.map { $0.day }, [T("timeline.inTwo"), T("timeline.later")])
+        XCTAssertEqual(BoldTitle.make(story).day, T("timeline.word.tomorrow"))
+        // Alles hält noch: nur das Früheste steht groß.
+        let calm = BoldStory.make([item("Eier", 13), item("Äpfel", 6)], now: now)
+        XCTAssertEqual(calm.lead.map(\.name), ["Äpfel"])
+        XCTAssertEqual(calm.rest.map { $0.item.name }, ["Eier"])
+        XCTAssertEqual(BoldTitle.make(calm).text, T("home.title.fine"))
+        let eaten: PantryItem = item("Reis", 0)
+        eaten.usedAt = now
+        XCTAssertTrue(BoldStory.make([eaten], now: now).lead.isEmpty)
+    }
+
+    func testTitleNamesOneOrTwoThenCounts() {
+        func title(_ names: [String]) -> BoldTitle { BoldTitle.make(BoldStory.make(names.map { item($0, 0) }, now: now)) }
+        XCTAssertTrue(title(["Reis (gekocht)", "Spinat"]).before.contains("Reis"))
+        XCTAssertFalse(title(["Reis (gekocht)", "Spinat"]).text.contains("("))
+        XCTAssertTrue(title(["Reis", "Spinat"]).text.contains("Spinat"))
+        XCTAssertEqual(title(["Reis"]).day, T("days.today"))
+        XCTAssertTrue(title(["Reis", "Spinat", "Brot"]).text.contains("3"))
+        XCTAssertTrue(title(["Kirschtomaten vom Markt", "Vollkornhaferflocken"]).text.contains("2"), "zu lang für die Überschrift")
+        for names in [["Reis"], ["Reis", "Spinat"], ["Reis", "Spinat", "Brot"]] {
+            XCTAssertFalse(title(names).text.contains("*"))
+            XCTAssertFalse(title(names).text.contains("%"))
+        }
+        XCTAssertTrue(title(["100 % Saft*"]).text.contains("100 % Saft*"), "Sonderzeichen im Namen stören nicht")
+        XCTAssertEqual(BoldTitle.short("(ohne Namen)"), "(ohne Namen)")
+    }
+
+    func testRecipeUsesWhatIsDueAndNeverExpiredFood() {
+        func pick(_ lead: [String], _ stock: [String], _ expired: [String], _ uses: [[String]]) -> Int? {
+            BoldRecipe.pick(lead: lead, stock: stock, expired: expired, recipes: uses.map { (uses: $0, language: "de") })
+        }
+        let stock: [String] = ["Reis", "Spinat", "Feta", "Eier", "Zucchini"]
+        XCTAssertEqual(pick(["Reis", "Spinat"], stock, [], [["Eier", "Zucchini"], ["Reis", "Eier"], ["Reis", "Spinat"]]), 2)
+        XCTAssertNil(pick(["Reis"], stock, [], [["Eier", "Zucchini"]]), "nichts davon ist heute fällig")
+        XCTAssertNil(pick(["Reis"], stock, ["Joghurt"], [["Reis", "Eier", "Joghurt"]]), "Abgelaufenes wird nie verkocht")
+        XCTAssertNil(pick(["Reis"], ["Reis"], [], [["Reis", "Lachs"]]), "nur eine Sache da")
+        XCTAssertEqual(pick(["Feta"], stock, [], [["Feta", "Eier", "Lachs"], ["Feta", "Zucchini"]]), 1, "weniger, was fehlt")
+        XCTAssertNil(pick(["Reis"], stock, [], []))
+    }
+
+    func testCookLabelAvoidsWrongGrammar() {
+        XCTAssertEqual(BoldRecipe.label("Reispfanne mit Spinat", language: "de"), T("fridge.cook", "Reispfanne mit Spinat"))
+        XCTAssertEqual(BoldRecipe.label("Gebratener Reis mit Ei", language: "de"), T("fridge.cook.plain", "Gebratener Reis mit Ei"))
+        XCTAssertEqual(BoldRecipe.label("Eier mit Spinat", language: "de"), T("fridge.cook", "Eier mit Spinat"))
     }
 
     func testScreenshotStoriesSaveNothingAndCoverTheCases() throws {
@@ -242,8 +259,11 @@ final class BoldFridgeTests: XCTestCase {
         let over = BoldFridgeShot.items(real, story: "over", now: now)
         XCTAssertTrue(over.contains { $0.daysLeft(now: now) < 0 })
         let full = BoldFridgeShot.items(real, story: "full", now: now)
-        XCTAssertTrue(BoldFridgeMath.showsShelves(count: full.count, isAccessibilitySize: false))
-        XCTAssertTrue(TimelineDays.pantry(full, now: now).contains { $0.items.count > 4 }, "ein Boden mit „+n“")
+        XCTAssertGreaterThan(BoldStory.make(full, now: now).rest.count, BoldFridgeMath.smallMost, "ein Boden mit „+n“")
+        XCTAssertGreaterThan(BoldStory.make(BoldFridgeShot.items(real, story: "many", now: now), now: now).lead.count, 2)
+        XCTAssertTrue(BoldStory.make(BoldFridgeShot.items(real, story: "overonly", now: now), now: now).leadIsExpired)
+        XCTAssertEqual(BoldStory.make(BoldFridgeShot.items(real, story: "calm", now: now), now: now).kind, .later)
+        XCTAssertEqual(BoldStory.make(BoldFridgeShot.items(real, story: "long", now: now), now: now).lead.count, 2)
         XCTAssertTrue(full.allSatisfy { $0.modelContext == nil })
         XCTAssertEqual(Set(full.map(\.shelfID)).count, full.count)
 

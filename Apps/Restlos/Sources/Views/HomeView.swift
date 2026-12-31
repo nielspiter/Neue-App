@@ -358,18 +358,11 @@ struct HomeView: View {
     /// Sichtbare Fläche der Seite, danach richtet sich die Größe der Böden.
     @State private var viewport: CGSize = .zero
     @State private var showsAll = false
+    @State private var cooking: SavedRecipe?
 
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
-    /// Größte Schrift oder sehr viel Vorrat: die bisherige Liste.
-    private var showsShelves: Bool {
-        isBold && BoldFridgeMath.showsShelves(count: shelfItems.count, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
-    }
-    /// iPhone SE mit Böden: engerer Kopf, Datum und Titel stehen neben den Knöpfen.
-    private var isShortShelves: Bool { showsShelves && BoldFridgeMath.isShort(viewport.height) }
-    private var titleFont: Font {
-        if isShortShelves { return .title2.weight(.bold) }
-        return isBold ? Font.title.weight(.bold) : Kitchen.titleLarge
-    }
+    /// Mit Vorrat baut die neue Gestaltung die ganze Seite selbst (`BoldFridge`).
+    private var showsBold: Bool { isBold && !items.isEmpty }
     private var shelfItems: [PantryItem] { BoldFridgeShot.items(items) }
 
     @State private var editing: PantryItem?
@@ -396,59 +389,8 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                // Lauf 18 (V1): 14 pt. Lauf 21: Zahl direkt hier (`HomeLayout` entfällt).
-                VStack(alignment: .leading, spacing: isShortShelves ? BoldFridgeMath.shortPageGap : 14) {
-                    // Leer auf dem kleinen iPhone: Kopf und Vorschau füllen das erste Bild bis zum Foto-Knopf, „Schnell
-                    // eintragen“ beginnt darunter (vorher standen „Milch“ und „Käse“ halb hinter dem Knopf).
-                    VStack(alignment: .leading, spacing: 14) {
-                        header
-                        // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
-                        // Karte „So geht es weiter“ wie direkt davor auf der Plan-Seite. Jetzt eine kleine Vorschau, wie die
-                        // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
-                        if items.isEmpty {
-                            if isBold && !dynamicTypeSize.isAccessibilitySize {
-                                BoldStartPreview(viewport: viewport)
-                            } else {
-                                EmptyStartPreview()
-                            }
-                        }
-                    }
-                    .frame(minHeight: items.isEmpty ? EmptyStartLayout.firstScreen(viewport.height) : nil, alignment: .topLeading)
-                    if items.isEmpty {
-                        // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
-                        // Lauf 22 (AD13): „Etwas hinzufügen“ ist die letzte Kapsel von „Schnell eintragen“ (`onOther`)
-                        // statt eigener Zeile über dem Knopf: zwei Ebenen (Kapseln, Foto-Knopf) statt drei.
-                        EmptyQuickAdd(onAdd: quickAdd, onOther: { showAdd = true })
-                    } else if showsShelves {
-                        BoldFridge(items: shelfItems,
-                                   recipes: timelineRecipes,
-                                   viewport: viewport,
-                                   onAll: { showsAll = true },
-                                   onMove: move,
-                                   onUsed: { mark($0, used: true) },
-                                   onWasted: { mark($0, used: false) },
-                                   onEdit: { editing = $0 })
-                        shelfFooter
-                    } else {
-                        // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
-                        // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
-                        PantryTimeline(items: items,
-                                       recipes: timelineRecipes,
-                                       onMove: move,
-                                       onUsed: { mark($0, used: true) },
-                                       onWasted: { mark($0, used: false) },
-                                       onEdit: { editing = $0 })
-                            .padding(.top, 8)
-                        TimelineFootnote(text: T("timeline.hint"), info: HomeInfo.text)
-                        footer.padding(.top, 10)
-                    }
-                }
-                .padding(.horizontal, Kitchen.edge)
-                .padding(.top, EmptyStartLayout.topGap)
-                // Lauf 12 (M3): Die Leiste rückt das Scroll-Ende über die safeArea von iOS hoch; hier nur die Luft dazu.
-                .padding(.bottom, Kitchen.endPadding)
-                .id(day)
+            Group {
+                if showsBold { boldPage } else { classicPage }
             }
             .background(Kitchen.background.ignoresSafeArea())
             // Lauf 20: Der Foto-Knopf unten bleibt nur auf dem leeren Start; mit Vorrat steht die Kamera oben rechts.
@@ -463,6 +405,9 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showsAll) {
                 BoldPantryPage(recipes: timelineRecipes, onMove: move, onMark: { mark($0, used: $1) })
+            }
+            .navigationDestination(item: $cooking) { recipe in
+                RecipeDetailView(saved: recipe)
             }
             // Lauf 15 (P16): Hinter „Bearbeiten“ und „Hinzufügen“ deutlich abgedunkelt (iOS dimmt bei halber Höhe kaum),
             // damit sich das Blatt klar abhebt.
@@ -504,6 +449,72 @@ struct HomeView: View {
         }
     }
 
+    private var boldPage: some View {
+        BoldFridge(items: shelfItems,
+                   recipes: BoldFridgeShot.recipes(timelineRecipes),
+                   viewport: viewport,
+                   date: day,
+                   onAdd: { showAdd = true },
+                   onScan: onScan,
+                   onOpenProfile: onOpenProfile,
+                   onCook: { cooking = $0 },
+                   onAll: { showsAll = true },
+                   onMove: move,
+                   onUsed: { mark($0, used: true) },
+                   onWasted: { mark($0, used: false) },
+                   onEdit: { editing = $0 })
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .id(day)
+    }
+
+    /// Bisherige Gestaltung, und der leere Start in beiden.
+    private var classicPage: some View {
+        ScrollView {
+            // Lauf 18 (V1): 14 pt. Lauf 21: Zahl direkt hier (`HomeLayout` entfällt).
+            VStack(alignment: .leading, spacing: 14) {
+                // Leer auf dem kleinen iPhone: Kopf und Vorschau füllen das erste Bild bis zum Foto-Knopf, „Schnell
+                // eintragen“ beginnt darunter (vorher standen „Milch“ und „Käse“ halb hinter dem Knopf).
+                VStack(alignment: .leading, spacing: 14) {
+                    header
+                    // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
+                    // Karte „So geht es weiter“ wie direkt davor auf der Plan-Seite. Jetzt eine kleine Vorschau, wie die
+                    // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
+                    if items.isEmpty {
+                        if isBold && !dynamicTypeSize.isAccessibilitySize {
+                            BoldStartPreview(viewport: viewport)
+                        } else {
+                            EmptyStartPreview()
+                        }
+                    }
+                }
+                .frame(minHeight: items.isEmpty ? EmptyStartLayout.firstScreen(viewport.height) : nil, alignment: .topLeading)
+                if items.isEmpty {
+                    // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
+                    // Lauf 22 (AD13): „Etwas hinzufügen“ ist die letzte Kapsel von „Schnell eintragen“ (`onOther`)
+                    // statt eigener Zeile über dem Knopf: zwei Ebenen (Kapseln, Foto-Knopf) statt drei.
+                    EmptyQuickAdd(onAdd: quickAdd, onOther: { showAdd = true })
+                } else {
+                    // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
+                    // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
+                    PantryTimeline(items: items,
+                                   recipes: timelineRecipes,
+                                   onMove: move,
+                                   onUsed: { mark($0, used: true) },
+                                   onWasted: { mark($0, used: false) },
+                                   onEdit: { editing = $0 })
+                        .padding(.top, 8)
+                    TimelineFootnote(text: T("timeline.hint"), info: HomeInfo.text)
+                    footer.padding(.top, 10)
+                }
+            }
+            .padding(.horizontal, Kitchen.edge)
+            .padding(.top, EmptyStartLayout.topGap)
+            // Lauf 12 (M3): Die Leiste rückt das Scroll-Ende über die safeArea von iOS hoch; hier nur die Luft dazu.
+            .padding(.bottom, Kitchen.endPadding)
+            .id(day)
+        }
+    }
+
     /// Lauf 20 „Zeitleiste“: Oberzeile „Dienstag, 29. Dezember“ (15 mittel, Text 2), Titel „Was wann weg muss“ (28 fett
     /// gerundet, ohne Zahl), rechts der runde Kamera-Knopf 46 pt. Leer bleibt der Titel „Zeig uns deinen Kühlschrank“
     /// mit dem Satz darunter (Lauf 19).
@@ -516,27 +527,16 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: HomeHeadline.headerGap) {
-                    // Kleines iPhone mit Böden: Datum und Titel neben den Knöpfen, das spart eine ganze Zeile.
-                    if isShortShelves {
-                        ShortHeadline(date: dateText.font(.footnote.weight(.medium)), title: titleText)
-                    } else {
-                        dateText.font(.subheadline.weight(.medium))
-                    }
+                    dateText.font(.subheadline.weight(.medium))
                     Spacer(minLength: 8)
                     // Lauf 25 (AJ12): leer nur EIN Kamera-Knopf (der große „Kühlschrank fotografieren“ unten); vorher
                     // standen oben rechts und unten zwei Kameras gleichzeitig. Mit Vorrat bleibt die runde Kamera oben.
                     if HomeHeadline.showsHeaderCamera(isEmpty: items.isEmpty) { cameraButton }
                     ProfileButton(action: onOpenProfile)
                 }
-                if !isShortShelves {
-                    titleText
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // Mit Böden rückt der Titel unter das Datum: Die Zeile darüber ist wegen der Knöpfe 44 hoch.
-                        .padding(.top, showsShelves ? -12 : 0)
-                }
-                // Mit Böden stehen „geschätzt“ und „Beispieldaten“ in einer Zeile.
-                if showsShelves { BoldFridgeHint(hasNote: SampleDataNote.isShown).padding(.top, -2) }
+                titleText
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if items.isEmpty {
                 Text(subtitle)
@@ -544,7 +544,7 @@ struct HomeView: View {
                     .foregroundStyle(Kitchen.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !showsShelves { SampleDataNote() }
+            SampleDataNote()
         }
     }
 
@@ -555,7 +555,7 @@ struct HomeView: View {
 
     private var titleText: some View {
         Text(title)
-            .font(titleFont)
+            .font(isBold ? Font.title.weight(.bold) : Kitchen.titleLarge)
             .foregroundStyle(Kitchen.ink)
             .accessibilityAddTraits(.isHeader)
     }
@@ -607,12 +607,6 @@ struct HomeView: View {
 
     /// D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht (`Pantry.homeSubtitle`, getestet).
     private var subtitle: String { Pantry.homeSubtitle(items) }
-
-    /// Dieselbe Fußzeile unter den Regalböden der neuen Gestaltung.
-    private var shelfFooter: some View {
-        footer
-            .padding(.top, BoldFridgeMath.footerGap)
-    }
 
     @ViewBuilder
     private var footer: some View {

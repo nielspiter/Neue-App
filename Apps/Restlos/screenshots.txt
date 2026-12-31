@@ -20,13 +20,21 @@ dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 8n-start-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 8n-start-neu-voll-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
+8n-start-neu-abgelaufen-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over
 8n-start-neu-heute-nichts-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves later
 light
-# Neue Gestaltung zum Testen: Vorrat auf Böden, „Heute“ oben. Sonderzustände über `-shotShelves later|over|full`.
+# Neue Gestaltung zum Testen: Was als Nächstes weg muss, groß auf einem Boden. Zustände: `-shotShelves later|calm|over|overonly|many|full|norecipe|long`.
 3n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 3n-start-neu-heute-nichts -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves later
 3n-start-neu-abgelaufen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over
 3n-start-neu-voll -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
+3n-start-neu-alles-haelt -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves calm
+3n-start-neu-nur-abgelaufen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves overonly
+3n-start-neu-fuenf-heute -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves many
+3n-start-neu-kein-rezept -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves norecipe
+3n-start-neu-lange-namen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves long
+3n-start-neu-abgelaufen-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over -AppleLanguages (pl) -AppleLocale pl_PL
+3n-start-neu-abgelaufen-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 3n-start-neu-fr -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -AppleLanguages (fr) -AppleLocale fr_FR
 3n-start-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 3n-start-neu-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
@@ -35,8 +43,14 @@ light
 klein-3n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 klein-3n-start-neu-voll -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
 klein-3n-start-neu-abgelaufen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over
+klein-3n-start-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+klein-3n-start-neu-fuenf-heute -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves many
+klein-3n-start-neu-lange-namen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves long
+klein-3n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 klein-3cn-start-leer-neu -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
 3cn-start-leer-neu -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
+3cn-start-leer-neu-pl -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+3cn-start-leer-neu-groesste-schrift -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8cn-start-leer-neu-dunkel -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
 8h-kein-rezept-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten -lookVariant bold

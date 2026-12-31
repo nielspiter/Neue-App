@@ -470,3 +470,13 @@
 "rescue.first.eaten" = "Eaten";
 "rescue.first.goal" = "Ingredients from a recipe you finished cooking count too. Your monthly goal: %d.";
 "rescue.first.none" = "Take a photo of your fridge. What you eat in time counts here.";
+"fridge.title.one" = "%@: use up *";
+"fridge.title.two" = "%@ must go *";
+"fridge.title.count" = "%d things must go *";
+"fridge.hint.days" = "Days are estimates, the date on the pack counts.";
+"fridge.hint.allergy" = "With an allergy, please check every pack yourself.";
+"fridge.expired.hint" = "Past its date: look and smell first. Don’t eat anything after its “use by” date.";
+"fridge.cook" = "Make %@";
+"fridge.cook.plain" = "Make: %@";
+"fridge.photoRecipes" = "Get recipes from a photo";
+"fridge.all" = "Full list";

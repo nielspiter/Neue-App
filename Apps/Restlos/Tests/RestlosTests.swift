@@ -3627,7 +3627,9 @@ final class RestlosTests: XCTestCase {
         let code: String = try appSource("Sources/Views/HomeView.swift")
         // Lauf 20 Zeitleiste, fachlich angepasst: Der Knopf steht weiter per `safeAreaInset` unten am ScrollView, aber nur
         // auf dem leeren Start (mit Vorrat steht die Kamera oben rechts, `HomeHeadline.cameraSymbol`).
-        XCTAssertTrue(matches(#"Kitchen\.endPadding\)\s*\.id\(day\)\s*\}\s*\.background\(Kitchen\.background\.ignoresSafeArea\(\)\)\s*(//[^\n]*\n\s*)*\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{\s*if items\.isEmpty \{ scanButton \}"#,
+        // Runde 21, fachlich angepasst: Die bisherige Seite steht in `classicPage`, Grund und Knopf hängen weiter an der ganzen Seite.
+        XCTAssertTrue(matches(#"Kitchen\.endPadding\)\s*\.id\(day\)\s*\}"#, in: code))
+        XCTAssertTrue(matches(#"if showsBold \{ boldPage \} else \{ classicPage \}\s*\}\s*\.background\(Kitchen\.background\.ignoresSafeArea\(\)\)\s*(//[^\n]*\n\s*)*\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{\s*if items\.isEmpty \{ scanButton \}"#,
                               in: code))
         XCTAssertTrue(code.contains("KitchenPrimaryButtonStyle(compact: true)"))
         // Lauf 14 (Kern-Befund), fachlich angepasst: Die steile 12-pt-Kante (92 % deckend) sah in Ruhelage wie ein

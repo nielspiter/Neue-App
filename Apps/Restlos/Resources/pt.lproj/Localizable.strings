@@ -470,3 +470,13 @@
 "rescue.first.eaten" = "Comido";
 "rescue.first.goal" = "Os ingredientes de uma receita terminada também contam. O seu objetivo do mês: %d.";
 "rescue.first.none" = "Fotografe o seu frigorífico. O que comer a tempo conta aqui.";
+"fridge.title.one" = "%@: para gastar *";
+"fridge.title.two" = "%@: para gastar *";
+"fridge.title.count" = "%d coisas para gastar *";
+"fridge.hint.days" = "Dias estimados, vale a data da embalagem.";
+"fridge.hint.allergy" = "Em caso de alergia, verifique cada embalagem.";
+"fridge.expired.hint" = "Prazo passado: primeiro veja e cheire. Não coma nada depois de «consumir até».";
+"fridge.cook" = "Preparar: %@";
+"fridge.cook.plain" = "Preparar: %@";
+"fridge.photoRecipes" = "Receitas com uma foto";
+"fridge.all" = "Lista completa";

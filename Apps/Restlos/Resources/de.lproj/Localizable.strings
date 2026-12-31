@@ -470,3 +470,13 @@
 "rescue.first.eaten" = "Gegessen";
 "rescue.first.goal" = "Zutaten aus einem fertig gekochten Rezept zählen auch. Dein Ziel im Monat: %d.";
 "rescue.first.none" = "Fotografiere deinen Kühlschrank. Was du davon rechtzeitig isst, zählt hier.";
+"fridge.title.one" = "%@ * aufbrauchen";
+"fridge.title.two" = "%@ müssen * weg";
+"fridge.title.count" = "%d Sachen müssen * weg";
+"fridge.hint.days" = "Tage geschätzt, das Datum auf der Packung gilt.";
+"fridge.hint.allergy" = "Bei Allergie bitte jede Packung selbst prüfen.";
+"fridge.expired.hint" = "Abgelaufen: erst ansehen und riechen. Nach „zu verbrauchen bis“ nicht mehr essen.";
+"fridge.cook" = "%@ kochen";
+"fridge.cook.plain" = "Kochen: %@";
+"fridge.photoRecipes" = "Rezepte per Foto holen";
+"fridge.all" = "Ganze Liste";
