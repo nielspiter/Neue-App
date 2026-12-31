@@ -226,6 +226,7 @@
 "paywall.sub" = "Gilt für Bestimmen und Doktor. Gift-Einstufung, Pflege, Garten und Herbar bleiben immer gratis.";
 "paywall.then" = "mit Premium unbegrenzt";
 "paywall.title" = "Jede Pflanze\nbestimmen";
+"paywall.renewsLine" = "%@, verlängert sich";
 "plant.generic" = "Ihre Pflanze";
 "plant.unidentified" = "Nicht bestimmt";
 "plant.unidentified.body" = "Ob diese Pflanze giftig ist und welche Pflege sie braucht, weiß die App nicht.";

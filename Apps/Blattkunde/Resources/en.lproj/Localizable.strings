@@ -226,6 +226,7 @@
 "paywall.sub" = "Covers identifying and the doctor. Toxicity, care, garden and herbarium always stay free.";
 "paywall.then" = "unlimited with Premium";
 "paywall.title" = "Identify\nevery plant";
+"paywall.renewsLine" = "%@, renews automatically";
 "plant.generic" = "Your plant";
 "plant.unidentified" = "Not identified";
 "plant.unidentified.body" = "The app does not know whether this plant is toxic or what care it needs.";

@@ -226,6 +226,7 @@
 "paywall.sub" = "Vale per l'identificazione e il dottore. Tossicità, cure, giardino ed erbario restano sempre gratuiti.";
 "paywall.then" = "con Premium senza limiti";
 "paywall.title" = "Identificare\nogni pianta";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "plant.generic" = "La Sua pianta";
 "plant.unidentified" = "Non identificata";
 "plant.unidentified.body" = "L'app non sa se questa pianta è tossica né di quali cure ha bisogno.";

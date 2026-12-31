@@ -226,6 +226,7 @@
 "paywall.sub" = "Dotyczy rozpoznawania i doktora. Toksyczność, pielęgnacja, ogród i zielnik zawsze pozostają bezpłatne.";
 "paywall.then" = "z Premium bez limitu";
 "paywall.title" = "Rozpoznaj\nkażdą roślinę";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "plant.generic" = "Twoja roślina";
 "plant.unidentified" = "Nierozpoznana";
 "plant.unidentified.body" = "Aplikacja nie wie, czy ta roślina jest trująca ani jakiej pielęgnacji potrzebuje.";

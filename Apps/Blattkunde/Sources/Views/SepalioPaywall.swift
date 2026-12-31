@@ -322,15 +322,16 @@ struct SepalioPaywall: View {
     private var footer: some View {
         VStack(spacing: 6) {
             if let offer = selected {
-                if isLarge || offer.trialDays == 0 {
-                    Text(offer.trialDays > 0 ? coreText("paywall.cta.then", offer.price, offer.period).sentenceStart
-                         : coreText("paywall.cta.price", offer.price, offer.period))
-                        .font(HerbFont.scaled(15))
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .foregroundStyle(Herb.ink)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                // Betrag und Verlängerung stehen immer am Knopf, auch wenn die Bedingungen darüber noch zu rollen sind.
+                let amount: String = offer.trialDays > 0 ? coreText("paywall.cta.then", offer.price, offer.period).sentenceStart
+                    : coreText("paywall.cta.price", offer.price, offer.period)
+                Text(T("paywall.renewsLine", amount))
+                    .font(HerbFont.scaled(15))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .foregroundStyle(Herb.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.renewal")
                 Button { buy(offer) } label: {
                     if isBuying { ProgressView().tint(Herb.onJade) } else { Text(buttonTitle(offer)) }
                 }

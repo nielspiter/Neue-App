@@ -226,6 +226,7 @@
 "paywall.sub" = "Geldt voor herkennen en de dokter. Giftigheid, verzorging, tuin en herbarium blijven altijd gratis.";
 "paywall.then" = "met Premium onbeperkt";
 "paywall.title" = "Elke plant\nherkennen";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "plant.generic" = "Uw plant";
 "plant.unidentified" = "Niet herkend";
 "plant.unidentified.body" = "De app weet niet of deze plant giftig is en welke verzorging ze nodig heeft.";
