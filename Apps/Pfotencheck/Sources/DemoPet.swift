@@ -72,6 +72,34 @@ enum DemoPet {
         return photoLook("demo-katze-fenster", PetAnchors(aspect: 1040.0 / 780, subject: .full, head: head, points: points))
     }
 
+    /// Neue Gestaltung von „Start“, nur für Bildschirmfotos. Offene Stelle: Der Hund zeigt die Unterseite der linken Pfote, dieselbe Seite wie auf
+    /// dem Kontrollfoto. Nichts offen: der Hund auf dem Sofa.
+    static func boldPortrait(isCalm: Bool) -> Portrait? {
+        if isCalm {
+            guard let photo = data("demo-sofa"), let anchors = sofaLook()?.anchors else { return nil }
+            return Portrait(photo: photo, cutout: nil, anchors: anchors)
+        }
+        func px(_ x: Double, _ y: Double) -> PhotoPoint { PhotoPoint(x: x / 1024, y: y / 1224) }
+        let head = PhotoBox(x: 50.0 / 1024, y: 205.0 / 1224, width: 645.0 / 1024, height: 435.0 / 1224)
+        let points: [String: PhotoPoint] = [
+            "eye.right": px(280, 374), "eye.left": px(500, 369), "ear.right": px(111, 375), "ear.left": px(626, 370),
+            "nose": px(437, 525), "mouth": px(437, 598), "paw.left": px(745, 745)
+        ]
+        let anchors = PetAnchors(aspect: 1024.0 / 1224, subject: .full, head: head, points: points)
+        return data("demo-pfote-ganz").map { Portrait(photo: $0, cutout: nil, anchors: anchors) }
+    }
+
+    /// Seitenverkehrt: Aus der rechten Beispielpfote wird die linke.
+    static func mirrored(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { renderer in
+            renderer.cgContext.translateBy(x: image.size.width, y: 0)
+            renderer.cgContext.scaleBy(x: -1, y: 1)
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+    }
+
     /// Der Kopf mit Luft rundum, für den kleinen runden Ausschnitt; `roundFace` ergibt genau das ganze Bild.
     static func portraitLook() -> PetLook? {
         let head = PhotoBox(x: 0.1, y: 0.1, width: 0.8, height: 0.8)

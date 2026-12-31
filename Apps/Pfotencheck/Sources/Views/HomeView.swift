@@ -15,6 +15,7 @@ struct HomeView: View {
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var sheet: HomeSheet?
     @State private var path: [HealthCheck] = []
     @State private var askCheckup = false
@@ -85,18 +86,192 @@ struct HomeView: View {
         let concerns = OnboardingStore.load().list("concerns").compactMap { BodyArea(rawValue: $0) }
         let step = NextStep.of(mine, concerns: concerns, species: pet.species)
         let now = moment(pet, checks: mine, step: step)
+        let spot: BoldSpot? = LookVariant.shown(lookRaw) == .bold ? boldSpot(pet, now: now) : nil
         return GeometryReader { geo in
             ScrollView {
-                if now.isPair && !isLarge {
+                if let spot {
+                    boldPage(pet, spot: spot, groups: groups, now: now, available: geo.size)
+                } else if now.isPair && !isLarge {
                     appointmentPage(pet, groups: groups, now: now, height: geo.size.height)
                 } else {
                     usualPage(pet, groups: groups, now: now, available: geo.size)
                 }
             }
         }
-        .paper(top: Palette.stage)
+        .paper(top: spot == nil ? Palette.stage : Palette.page)
         .bottomAction(when: isLarge && now.isPinned) { mainAction(now) }
     }
+
+    // MARK: Neue Gestaltung
+
+    /// `nil` = Notfall, kein Tierfoto, kein Foto der Stelle oder kein sicherer Punkt: Dann gilt der bisherige Aufbau.
+    private func boldSpot(_ pet: Pet, now: Moment) -> BoldSpot? {
+        guard let anchors = pet.anchors, let image = PictureCache.image(pet.portraitID, data: { pet.portrait }) else { return nil }
+        let photo = PetLook(image: image, isCutout: false, anchors: anchors)
+        let cutout: PetLook? = PetLook(pet).flatMap { $0.isCutout ? $0 : nil }
+        if case .emergency = now.action { return nil }
+        if let check = now.check {
+            guard let point = pet.photoPoint(check), let detail = PictureCache.photo(check) else { return nil }
+            return BoldSpot(photo: photo, cutout: cutout, point: point, detail: detail, color: check.urgency.color,
+                            name: Spots.shortName(check, species: pet.species), source: T("home.photoAgo", Dates.ago(check.date)),
+                            finding: check.headline)
+        }
+        guard case .look(let area) = now.action, let point = anchors.point(area, side: nil) else { return nil }
+        // Grau: nur ein Vorschlag. Die Farben der Dringlichkeit gehören den Befunden.
+        return BoldSpot(photo: photo, cutout: cutout, point: point, color: Palette.done, name: Spots.areaName(area, pet.species),
+                        source: T("home.fromPhoto"))
+    }
+
+    private func boldPage(_ pet: Pet, spot: BoldSpot, groups: [SpotGroup], now: Moment, available: CGSize) -> some View {
+        let metrics = BoldStartMetrics(height: available.height, isLarge: isLarge)
+        let likely = CGSize(width: available.width, height: metrics.likelyPicture)
+        let isRight: Bool = BoldStartMath.isRight(spot.photo.anchors, spot: spot.point, hasCutout: spot.cutout != nil, size: likely,
+                                                  diameter: metrics.loupe)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                PetHeader(pet: pet, pets: pets, onSelect: { selectedRaw = $0.id.uuidString }, onAdd: { sheet = .addPet }, tint: Palette.field)
+                    .padding(.top, 4)
+                    .padding(.bottom, metrics.isCompact ? 6 : 10)
+                    .fixedSize(horizontal: false, vertical: true)
+                GeometryReader { space in
+                    if space.size.height > 100 {
+                        BoldStage(spot: spot, size: space.size, diameter: metrics.loupe, isRight: isRight,
+                                  onTap: { startAt($0, pet: pet) }, onOpen: { openBold(now, pet: pet) }) { place in
+                            boldRings(pet, groups: groups, now: now, place: place, size: space.size)
+                        }
+                    }
+                }
+                .frame(minHeight: metrics.leastPicture, maxHeight: metrics.mostPicture)
+                .layoutPriority(1)
+                .zIndex(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    boldCaption(spot, now: now, metrics: metrics, isRight: isRight)
+                    boldHeading(now, metrics: metrics).padding(.top, metrics.headingTop)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24)
+                Spacer(minLength: metrics.gap)
+                VStack(alignment: .leading, spacing: metrics.isCompact ? 8 : 10) {
+                    if !isLarge { mainAction(now) }
+                    boldSmallActions(pet, now: now)
+                    freeLeft
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24)
+                .padding(.bottom, metrics.bottom)
+            }
+            .frame(minHeight: isLarge ? nil : available.height)
+            VStack(alignment: .leading, spacing: 16) {
+                if now.check != nil, !now.offersChecks { secondary(pet) }
+                due(pet)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+    }
+
+    /// Lupe oder Beschriftung angetippt: der Eintrag in der Akte, ohne Befund der vorgeschlagene Check.
+    private func openBold(_ now: Moment, pet: Pet) {
+        if let check = now.check {
+            path.append(check)
+        } else if case .look(let area) = now.action {
+            onCheck(SetupRequest(petID: pet.id, area: area))
+        }
+    }
+
+    /// Weitere offene Stellen als kleine Ringe, wie bisher. Unter der Lupe und am großen Ring ist kein Platz.
+    private func boldRings(_ pet: Pet, groups: [SpotGroup], now: Moment, place: BoldStartMath.Place, size: CGSize) -> some View {
+        let mainID: UUID? = now.check?.id
+        let open: [SpotGroup] = groups.filter { group in
+            guard group.isOpen, group.latest.area != .figure else { return false }
+            return !group.checks.contains { $0.id == mainID }
+        }
+        return ForEach(open) { group in
+            if let point = pet.photoPoint(group.relevant), hasRoom(place.stage.place(point), place: place, size: size) {
+                ringButton(group.relevant, group.urgency, diameter: 28, pet: pet).position(place.stage.place(point))
+            }
+        }
+    }
+
+    private func hasRoom(_ spot: CGPoint, place: BoldStartMath.Place, size: CGSize) -> Bool {
+        let toLoupe: CGFloat = hypot(spot.x - place.loupe.x, spot.y - place.loupe.y)
+        let toRing: CGFloat = hypot(spot.x - place.ring.x, spot.y - place.ring.y)
+        let field = CGRect(origin: .zero, size: size).insetBy(dx: 20, dy: 20)
+        return field.contains(spot) && toLoupe > place.diameter / 2 + 20 && toRing > 42
+    }
+
+    /// Bei großer Schrift steht die Beschriftung unter der Lupe statt daneben.
+    @ViewBuilder
+    private func boldCaption(_ spot: BoldSpot, now: Moment, metrics: BoldStartMetrics, isRight: Bool) -> some View {
+        if isLarge {
+            boldCaptionText(spot, now: now).padding(.top, metrics.overhang + 8)
+        } else {
+            let gap: CGFloat = metrics.loupe + 10
+            boldCaptionText(spot, now: now)
+                .padding(isRight ? .trailing : .leading, gap)
+                .frame(minHeight: metrics.overhang - metrics.captionTop, alignment: .top)
+                .padding(.top, metrics.captionTop)
+        }
+    }
+
+    @ViewBuilder
+    private func boldCaptionText(_ spot: BoldSpot, now: Moment) -> some View {
+        if let check = now.check {
+            Button { path.append(check) } label: { BoldCaption(spot: spot) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(T("home.open.hint"))
+        } else {
+            BoldCaption(spot: spot).accessibilityElement(children: .combine)
+        }
+    }
+
+    private func boldHeading(_ now: Moment, metrics: BoldStartMetrics) -> some View {
+        let isSmall: Bool = metrics.isCompact && !isLarge
+        let titleFont: Font = isSmall ? AppFont.text(.title2, .semibold) : AppFont.title
+        let textFont: Font = isSmall ? AppFont.small : AppFont.body
+        let line: String = now.boldLine
+        return VStack(alignment: .leading, spacing: isSmall ? 3 : 5) {
+            Text(now.title).font(titleFont).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .wholeWords(now.title, isTitle: true)
+            if let check = now.check, !now.saysUrgency {
+                DotLine(level: check.urgency, text: check.urgency.title)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+            if !line.isEmpty {
+                Text(line).font(textFont).foregroundStyle(Palette.muted)
+                    .wholeWords(line)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Zwei kleine Knöpfe in einer Reihe: beim Termin wie bisher, sonst „Neue Stelle“ und „Futter prüfen“.
+    @ViewBuilder
+    private func boldSmallActions(_ pet: Pet, now: Moment) -> some View {
+        if now.isPair {
+            smallActions(now)
+        } else if now.asksVet, let check = now.check {
+            Button(T("next.vet.done")) { markVet(check) }
+                .buttonStyle(SoftButtonStyle(isSmall: true))
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                Button(T("home.newSpot")) { onCheck(SetupRequest(petID: pet.id)) }
+                Button(T("home.food")) { sheet = .food }
+                    .accessibilityIdentifier("home.food")
+            }
+            .buttonStyle(SoftButtonStyle(isSmall: true))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Bisherige Gestaltung
 
     private func usualPage(_ pet: Pet, groups: [SpotGroup], now: Moment, available: CGSize) -> some View {
         // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
@@ -171,6 +346,18 @@ struct HomeView: View {
         var isPinned: Bool { if case .emergency = action { return false } else { return true } }
         /// Ein Termin steht aus: der Anruf gefüllt, darunter Kontrollfoto und „War beim Tierarzt“ klein in einer Reihe.
         var isPair: Bool { if case .appointment = action { return true } else { return false } }
+        /// Neue Gestaltung: „Neue Stelle“ und „Futter prüfen“ stehen schon als kleine Knöpfe da.
+        var offersChecks: Bool { !isPair && !asksVet }
+
+        /// Neue Gestaltung: Der Befund steht schon an der Lupe, hier folgt nur der Rat.
+        var boldLine: String {
+            guard let check else { return line }
+            switch action {
+            case .appointment: return check.visitStaysAdvised ? line : check.urgency.advice
+            case .followUp: return T("plan.follow.d")
+            case .emergency, .vet, .look, .photo: return detail
+            }
+        }
     }
 
     private func moment(_ pet: Pet, checks: [HealthCheck], step: NextStep) -> Moment {

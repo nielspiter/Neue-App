@@ -634,3 +634,9 @@
 "passed.home.title" = "Die Akte bleibt";
 "passed.home.body" = "Du findest sie jederzeit unter „Akte“.";
 "kern.error.notConfigured" = "Zurzeit nicht möglich. Es wurde nichts verschickt und nichts gezählt. Bei einem Warnzeichen ruf direkt die Praxis an.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"home.photoAgo" = "Foto %@";
+"home.fromPhoto" = "Aus deinem Foto";
+"home.next" = "Als Nächstes";

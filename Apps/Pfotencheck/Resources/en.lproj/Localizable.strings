@@ -634,3 +634,9 @@
 "passed.home.title" = "The record stays";
 "passed.home.body" = "You can find it anytime under “Record”.";
 "kern.error.notConfigured" = "Not possible right now. Nothing was sent and nothing was counted. If there is a warning sign, call your vet directly.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"home.photoAgo" = "Photo %@";
+"home.fromPhoto" = "From your photo";
+"home.next" = "Up next";

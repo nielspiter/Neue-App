@@ -73,7 +73,11 @@ enum ScreenshotSupport {
         mia.checkIns = [CheckIn(date: ago(10), appetite: "normal", drinking: "normal", energy: "normal", weightKg: 4.2)]
         context.insert(bello)
         context.insert(mia)
-        if withPhotos, let dog = DemoPet.portrait(.dog) {
+        // Neue Gestaltung (`-lookVariant bold`): Tierfoto und Stellenfoto zeigen dieselbe Pfote von derselben Seite.
+        let isBold: Bool = LookVariant.shown(UserDefaults.standard.string(forKey: LookVariant.storageKey) ?? "") == .bold
+        // `-shotCalm YES`: Alles ist erledigt, nichts ist offen.
+        let isCalm: Bool = UserDefaults.standard.bool(forKey: "shotCalm")
+        if withPhotos, let dog = isBold ? DemoPet.boldPortrait(isCalm: isCalm) : DemoPet.portrait(.dog) {
             bello.apply(dog)
             DemoPet.faces[bello.portraitID] = DemoPet.sofaLook()
         }
@@ -106,8 +110,10 @@ enum ScreenshotSupport {
             analysis.urgency = urgency.rawValue
             analysis.followUpDays = follow
             analysis.bodyCondition = BodyCondition(score: body, summary: "")
+            var image: UIImage? = DemoPet.image(photo)
+            if isBold, area == .paw { image = image.map { DemoPet.mirrored($0) } }
             let check = HealthCheck(date: ago(days), pet: pet, area: area, urgency: urgency, analysis: analysis,
-                                    photo: DemoPet.image(photo).flatMap { ImagePrep.thumbnailJPEG($0) })
+                                    photo: image.flatMap { ImagePrep.thumbnailJPEG($0) })
             check.place(CheckSession(petID: pet.id, area: area, side: side))
             check.sinceRaw = "days"
             check.generalRaw = "normal"
@@ -118,12 +124,17 @@ enum ScreenshotSupport {
             return check
         }
         if withPhotos {
+            let pawSide: BodySide = isBold ? .left : .right
             let first = add(bello, days: 9, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote-befund",
-                            follow: 7, side: .right)
+                            follow: 7, side: pawSide)
             // Nach über einer Woche bleibt es bei „in den nächsten Tagen“, auch wenn die Stelle besser aussieht (`Triage.floor`).
             let second = add(bello, days: 2, area: .paw, urgency: .soon, headline: T("demo.h.paw2"), photo: "demo-pfote-kontrolle",
-                             follow: 3, side: .right)
+                             follow: 3, side: pawSide)
             follow(second, after: first)
+            if isCalm {
+                second.vetVisited = true
+                second.followUpDone = true
+            }
             add(bello, days: 12, area: .figure, urgency: .watch, headline: T("demo.h.figure2"), photo: "demo-garten", body: 5, done: true)
             add(bello, days: 16, area: .ear, urgency: .watch, headline: T("demo.h.ear"), photo: "demo-ohr", follow: 3, done: true, side: .left)
             add(bello, days: 27, area: .mouth, urgency: .watch, headline: T("demo.h.mouth"), photo: "demo-lefze", done: true)

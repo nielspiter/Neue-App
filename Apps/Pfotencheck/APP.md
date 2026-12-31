@@ -51,6 +51,11 @@ ob etwas harmlos ist oder in die Praxis gehört.
 - App-Store-Hinweis für Niels: In der Beschreibung „Einschätzung, keine Diagnose“ schreiben. Kategorie Lifestyle
   oder Gesundheit (nicht Medizin).
 
+## Neue Gestaltung zum Testen
+„Start“ gibt es zusätzlich mit dem Tierfoto über die ganze Breite, einem Ring an der Stelle und deren Foto groß in einer Lupe (`Sources/Views/BoldStart.swift`).
+Ist nichts offen, vergrößert die Lupe das Tierfoto; Ring und Linie sind dann grau und tragen „Als Nächstes“. Im Notfall, ohne Tierfoto, ohne Foto der Stelle oder ohne sicheren Punkt gilt der bisherige Aufbau.
+Umschalten: Profil, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Fotos vor dem Store
 Bello ist seit 26.12.2026 ein schlanker brauner Hund, Mia eine getigerte Katze, beide mit KI erzeugt (`Resources/Samples/LIZENZEN.md`); die Beispielstelle zeigt die gerötete Pfote desselben Hundes, immer als Beispiel beschriftet.
 Handyfotos (Sofa, Garten, Fenster) stehen überall, wo nichts am Tier markiert wird; der freigestellte Hund nur auf Start und an der Körperkarte.

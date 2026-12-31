@@ -634,3 +634,9 @@
 "passed.home.title" = "Het dossier blijft";
 "passed.home.body" = "Je vindt het altijd onder ‘Dossier’.";
 "kern.error.notConfigured" = "Dat kan nu niet. Er is niets verstuurd en niets geteld. Bel bij een alarmsignaal meteen de dierenarts.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"home.photoAgo" = "Foto %@";
+"home.fromPhoto" = "Uit je foto";
+"home.next" = "Nu aan de beurt";

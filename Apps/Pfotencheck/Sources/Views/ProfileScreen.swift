@@ -15,6 +15,7 @@ struct ProfileScreen: View {
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
     @AppStorage(Contact.nameKey) private var vetName = ""
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var editing: Pet?
     @State private var deleting: Pet?
     @State private var showAdd = false
@@ -49,6 +50,7 @@ struct ProfileScreen: View {
                         care
                         languageRow
                         NavigationLink(value: Page.data) { LinkRow(title: T("profile.data"), minHeight: 58) }.buttonStyle(.plain)
+                        if LookVariant.isTestBuild { lookRow }
                         Hairline()
                     }
                     .padding(.horizontal, 24)
@@ -193,6 +195,19 @@ struct ProfileScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.language")
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookRow: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            LinkRow(title: T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title, minHeight: 58)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("profile.look")
     }
 
     /// Schalter, der erst beim Einschalten um Erlaubnis fragt und bei einem Nein ehrlich wieder ausgeht.

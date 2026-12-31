@@ -673,6 +673,12 @@ passed.entries | Alle Einträge | All entries | Toutes les entrées | Todas las 
 passed.home.title | Die Akte bleibt | The record stays | Le dossier reste | El historial se queda | La scheda resta | A ficha fica | Het dossier blijft | Karta zostaje
 passed.home.body | Du findest sie jederzeit unter „Akte“. | You can find it anytime under “Record”. | Vous le retrouvez à tout moment sous « Dossier ». | Lo encuentras siempre en «Historial». | La trovi sempre in «Scheda». | Encontra-a sempre em «Ficha». | Je vindt het altijd onder ‘Dossier’. | Znajdziesz ją zawsze w zakładce „Karta”.
 kern.error.notConfigured | Zurzeit nicht möglich. Es wurde nichts verschickt und nichts gezählt. Bei einem Warnzeichen ruf direkt die Praxis an. | Not possible right now. Nothing was sent and nothing was counted. If there is a warning sign, call your vet directly. | Impossible pour le moment. Rien n’a été envoyé ni décompté. En cas de signe d’alerte, appelez directement le vétérinaire. | Ahora mismo no es posible. No se ha enviado ni contado nada. Si hay una señal de alarma, llama directamente al veterinario. | Al momento non è possibile. Non è stato inviato né conteggiato nulla. Se c’è un segnale d’allarme, chiama direttamente il veterinario. | De momento não é possível. Nada foi enviado nem contado. Se houver um sinal de alerta, ligue diretamente ao veterinário. | Dat kan nu niet. Er is niets verstuurd en niets geteld. Bel bij een alarmsignaal meteen de dierenarts. | Teraz to niemożliwe. Nic nie wysłano ani nie policzono. Przy objawie alarmowym zadzwoń od razu do weterynarza.
+look.title | Gestaltung zum Testen | Design for testing | Présentation à tester | Diseño de prueba | Aspetto da provare | Visual para testar | Vormgeving om te testen | Wygląd do testów
+look.classic | Bisher | Current | Actuelle | Actual | Attuale | Atual | Huidig | Obecny
+look.bold | Neu | New | Nouvelle | Nuevo | Nuovo | Novo | Nieuw | Nowy
+home.photoAgo | Foto %@ | Photo %@ | Photo : %@ | Foto: %@ | Foto: %@ | Fotografia: %@ | Foto %@ | Zdjęcie: %@
+home.fromPhoto | Aus deinem Foto | From your photo | Depuis votre photo | De tu foto | Dalla tua foto | Da sua fotografia | Uit je foto | Z twojego zdjęcia
+home.next | Als Nächstes | Up next | Ensuite | Ahora toca | Ora tocca qui | A seguir | Nu aan de beurt | Teraz kolej
 """
 
 KAMERA = {

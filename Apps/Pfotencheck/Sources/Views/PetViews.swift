@@ -373,6 +373,6 @@ enum PetStore {
         removeTraces()
         badges.reset()
         CareReminders.removeAll()
-        [Contact.phoneKey, Contact.nameKey, "pfote.selectedPet", AppLang.key].forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        [Contact.phoneKey, Contact.nameKey, "pfote.selectedPet", AppLang.key, LookVariant.storageKey].forEach { UserDefaults.standard.removeObject(forKey: $0) }
     }
 }

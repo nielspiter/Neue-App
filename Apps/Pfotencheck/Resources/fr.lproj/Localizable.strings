@@ -634,3 +634,9 @@
 "passed.home.title" = "Le dossier reste";
 "passed.home.body" = "Vous le retrouvez à tout moment sous « Dossier ».";
 "kern.error.notConfigured" = "Impossible pour le moment. Rien n’a été envoyé ni décompté. En cas de signe d’alerte, appelez directement le vétérinaire.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"home.photoAgo" = "Photo : %@";
+"home.fromPhoto" = "Depuis votre photo";
+"home.next" = "Ensuite";

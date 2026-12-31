@@ -634,3 +634,9 @@
 "passed.home.title" = "El historial se queda";
 "passed.home.body" = "Lo encuentras siempre en «Historial».";
 "kern.error.notConfigured" = "Ahora mismo no es posible. No se ha enviado ni contado nada. Si hay una señal de alarma, llama directamente al veterinario.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"home.photoAgo" = "Foto: %@";
+"home.fromPhoto" = "De tu foto";
+"home.next" = "Ahora toca";

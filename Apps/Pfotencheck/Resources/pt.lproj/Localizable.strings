@@ -634,3 +634,9 @@
 "passed.home.title" = "A ficha fica";
 "passed.home.body" = "Encontra-a sempre em «Ficha».";
 "kern.error.notConfigured" = "De momento não é possível. Nada foi enviado nem contado. Se houver um sinal de alerta, ligue diretamente ao veterinário.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"home.photoAgo" = "Fotografia: %@";
+"home.fromPhoto" = "Da sua fotografia";
+"home.next" = "A seguir";

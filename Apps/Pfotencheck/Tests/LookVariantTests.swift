@@ -1,0 +1,107 @@
+import CoreGraphics
+import PhotoCore
+import XCTest
+@testable import Pfotencheck
+
+/// Neue Gestaltung (`LookVariant.bold`): der Schalter und die Lage von Foto, Ring und Lupe.
+@MainActor
+final class LookVariantTests: XCTestCase {
+    private let air = CGSize(width: 420, height: 295)
+    private let small = CGSize(width: 375, height: 155)
+
+    private func anchors(aspect: Double, head: PhotoBox?) -> PetAnchors {
+        PetAnchors(aspect: aspect, subject: .full, head: head, points: [:])
+    }
+
+    private func isInside(_ point: CGPoint, _ size: CGSize) -> Bool { CGRect(origin: .zero, size: size).contains(point) }
+
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic, "im Store gilt eine gespeicherte Wahl nicht")
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+    }
+
+    /// Beispielfoto mit gezeigter Pfote: Kopf und Stelle im Bild, die Lupe weicht nach links aus und lässt den Ring frei.
+    func testPawPictureKeepsHeadAndRingFree() throws {
+        let portrait = try XCTUnwrap(DemoPet.boldPortrait(isCalm: false))
+        let spot = try XCTUnwrap(portrait.anchors.point(.paw, side: .left))
+        let head: CGRect = try XCTUnwrap(portrait.anchors.head).rect
+        for (size, diameter) in [(air, CGFloat(184)), (small, CGFloat(130))] {
+            let isRight = BoldStartMath.isRight(portrait.anchors, spot: spot, hasCutout: false, size: size, diameter: diameter)
+            XCTAssertFalse(isRight, "rechts läge sie auf der Pfote")
+            let place = BoldStartMath.place(portrait.anchors, spot: spot, hasCutout: false, size: size, diameter: diameter, isRight: isRight)
+            XCTAssertTrue(isInside(place.ring, size))
+            XCTAssertGreaterThan(BoldStartMath.gap(place.ring, place.loupe, diameter: place.diameter), 14)
+            let eyes: CGFloat = place.stage.frame.minY + place.stage.frame.height * head.midY
+            XCTAssertGreaterThan(eyes, 0, "das Gesicht bleibt im Bild")
+        }
+    }
+
+    /// Nichts offen: Auge oben im Bild, Lupe wie im Entwurf rechts.
+    func testCalmPictureHasLoupeOnTheRight() throws {
+        let portrait = try XCTUnwrap(DemoPet.boldPortrait(isCalm: true))
+        let spot = try XCTUnwrap(portrait.anchors.point(.eye, side: nil))
+        let size = CGSize(width: 420, height: 361)
+        XCTAssertTrue(BoldStartMath.isRight(portrait.anchors, spot: spot, hasCutout: false, size: size, diameter: 184))
+        let place = BoldStartMath.place(portrait.anchors, spot: spot, hasCutout: false, size: size, diameter: 184, isRight: true)
+        XCTAssertEqual(place.diameter, 184)
+        XCTAssertEqual(place.loupe.x, 308, accuracy: 0.5)
+        XCTAssertTrue(isInside(place.ring, size))
+    }
+
+    /// Hohes Foto, Kopf ganz oben, Pfote ganz unten: Mit Ausschnitt steht das ganze Tier neben der Lupe.
+    func testWholeAnimalWhenHeadAndPawAreFarApart() {
+        let spot = PhotoPoint(x: 0.36, y: 0.93)
+        let place = BoldStartMath.place(DemoPet.dogAnchors, spot: spot, hasCutout: true, size: air, diameter: 184, isRight: true)
+        XCTAssertTrue(place.usesCutout)
+        XCTAssertTrue(isInside(place.ring, air))
+        XCTAssertGreaterThan(BoldStartMath.gap(place.ring, place.loupe, diameter: place.diameter), 0)
+    }
+
+    /// Wo auch immer die Stelle liegt: Der Ring bleibt im Bild und das Foto füllt es oder steht am Rand.
+    func testRingAlwaysInsideThePicture() {
+        for aspect in [0.5, 0.75, 1.0, 1.5, 2.2] {
+            for head in [nil, PhotoBox(x: 0.3, y: 0.05, width: 0.3, height: 0.25)] {
+                let anchors = anchors(aspect: aspect, head: head)
+                for x in stride(from: 0.02, through: 0.98, by: 0.12) {
+                    for y in stride(from: 0.02, through: 0.98, by: 0.12) {
+                        for size in [air, small] {
+                            let covered = BoldStartMath.cover(anchors, spot: PhotoPoint(x: x, y: y), size: size)
+                            let ring: CGPoint = covered.stage.place(PhotoPoint(x: x, y: y))
+                            let field = CGRect(origin: .zero, size: size).insetBy(dx: -1, dy: -1)
+                            XCTAssertTrue(field.contains(ring), "\(aspect) \(x) \(y)")
+                            XCTAssertGreaterThanOrEqual(covered.stage.frame.maxY, size.height - 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Der vergrößerte Ausschnitt füllt die Lupe immer ganz.
+    func testZoomFillsTheLoupe() {
+        let stage = PhotoStage(frame: CGRect(x: 0, y: 0, width: 420, height: 300))
+        for x in [0.0, 0.5, 1.0] {
+            for y in [0.0, 0.5, 1.0] {
+                let frame = BoldStartMath.zoomed(stage, anchors: anchors(aspect: 1.4, head: nil), point: PhotoPoint(x: x, y: y), side: 160)
+                XCTAssertLessThanOrEqual(frame.minX, 0)
+                XCTAssertLessThanOrEqual(frame.minY, 0)
+                XCTAssertGreaterThanOrEqual(frame.maxX, 159.9)
+                XCTAssertGreaterThanOrEqual(frame.maxY, 159.9)
+            }
+        }
+    }
+
+    func testMetricsMoveTogetherOnSmallPhones() {
+        let small = BoldStartMetrics(height: 598, isLarge: false), tall = BoldStartMetrics(height: 761, isLarge: false)
+        XCTAssertTrue(small.isCompact)
+        XCTAssertFalse(tall.isCompact)
+        XCTAssertEqual(tall.loupe, 184)
+        XCTAssertEqual(tall.overhang, 74, accuracy: 0.5)
+        XCTAssertLessThan(small.leastPicture, tall.leastPicture)
+    }
+}

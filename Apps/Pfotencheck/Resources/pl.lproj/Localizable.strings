@@ -634,3 +634,9 @@
 "passed.home.title" = "Karta zostaje";
 "passed.home.body" = "Znajdziesz ją zawsze w zakładce „Karta”.";
 "kern.error.notConfigured" = "Teraz to niemożliwe. Nic nie wysłano ani nie policzono. Przy objawie alarmowym zadzwoń od razu do weterynarza.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"home.photoAgo" = "Zdjęcie: %@";
+"home.fromPhoto" = "Z twojego zdjęcia";
+"home.next" = "Teraz kolej";

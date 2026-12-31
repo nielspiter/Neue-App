@@ -8,6 +8,10 @@ leer-stelle -shotStage 2 -seedEmpty YES -shotSetup what -app.language de
 stelle-ohne-foto -shotStage 2 -seedDemo YES -seedNoPhoto YES -shotSetup what -app.language de
 01-einstieg -shotStage 0 -app.language de
 02-start -shotStage 2 -seedDemo YES -app.language de
+02n-start-neu -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
+02-start-ruhig -shotStage 2 -seedDemo YES -shotCalm YES -app.language de
+02n-start-neu-ruhig -shotStage 2 -seedDemo YES -lookVariant bold -shotCalm YES -app.language de
+02n-start-neu-ohne-foto -shotStage 2 -seedDemo YES -lookVariant bold -seedNoPhoto YES -app.language de
 03-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language de
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language de
 05-akte -shotStage 2 -seedDemo YES -startTab history -app.language de
@@ -44,6 +48,8 @@ verstorben-profil -shotStage 2 -seedDemo YES -startTab profile -shotPassed YES -
 
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -app.language de
+08n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
+08n-start-neu-ruhig-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotCalm YES -app.language de
 dunkel-einstieg -shotStage 0 -app.language de
 dunkel-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language de
 dunkel-sofort-los -shotStage 2 -seedDemo YES -shotSetup emergency -app.language de
@@ -73,6 +79,8 @@ light
 
 # Größte Schrift der Bedienungshilfen.
 07-start-gross -shotStage 2 -seedDemo YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07n-start-neu-gross -shotStage 2 -seedDemo YES -lookVariant bold -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07n-start-neu-ruhig-gross -shotStage 2 -seedDemo YES -lookVariant bold -shotCalm YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-tierart -shotStage 0 -shotQuestion 0 -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ohne-foto -shotStage 2 -seedDemo YES -seedNoPhoto YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -118,6 +126,8 @@ klein-einstieg -shotStage 0 -app.language de -UIPreferredContentSizeCategoryName
 # Andere Sprachen (Umschalter der App per Startargument).
 fr-einstieg -shotStage 0 -app.language fr
 fr-start -shotStage 2 -seedDemo YES -app.language fr
+fr-start-neu -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
+fr-start-neu-ruhig -shotStage 2 -seedDemo YES -lookVariant bold -shotCalm YES -app.language fr
 fr-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language fr
 fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language fr
 fr-akte -shotStage 2 -seedDemo YES -startTab history -app.language fr
@@ -125,6 +135,7 @@ fr-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language fr
 fr-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 pl-einstieg -shotStage 0 -app.language pl
 pl-start -shotStage 2 -seedDemo YES -app.language pl
+pl-start-neu -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
 pl-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language pl
 pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
 pl-akte -shotStage 2 -seedDemo YES -startTab history -app.language pl
