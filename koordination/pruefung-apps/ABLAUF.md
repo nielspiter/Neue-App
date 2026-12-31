@@ -268,3 +268,27 @@ Verlauf bei Paketlotse: drei Baurunden lang 9/9/9/8/8; am Bild in fünf Durchgä
 - **Blinder Vergleich von 21 neu gedachten Seiten:** 10 gewinnen, 11 verlieren. Der Entwurf gewinnt, wo das Bild selbst die Antwort gibt; er verliert, wo es Angaben oder Bedienung verdrängt. Darum nur Gewinner bauen, alles von heute auf der Seite behalten, umschaltbar über `LookVariant` (nur Testversion, vor dem Einreichen `inThisBuild = false`).
 - **Weiße Seite, die nie fertig wird:** `navigationDestination(isPresented:)` auf einer selbst schon geöffneten Unterseite eines `NavigationStack(path:)` erzeugte unter Last endlos neue Ansichten (Handfest „Senden“, gemessen: 1.214 bis 1.831 Neuberechnungen in 9 Sekunden, über den Pfad 2). Ziele auf Unterseiten immer als Schritt im Pfad (`navigationDestination(for:)`).
 - **Häufigste echte Fehler der Fehlersuche:** Speichern scheitert still (`try?`), Löschen ohne Rückgängig, Getipptes geht beim Wegwischen verloren, Doppeltipp legt doppelt an, „Kein Kauf gefunden“ ohne Netz, fremder Kalender. In jeder neuen App von Anfang an ausschließen.
+
+### Nachtrag 31.12. nachts (Blindvergleich der neuen Gestaltung, je drei Prüfer am Mac)
+Noten für das Bild einer Seite, neu gegen heute:
+
+| App | Seiten | Urteil | neu | heute |
+|---|---|---|---|---|
+| Setfolio | 29, 30, 31 | neu 9 von 9 | 7,5 / 8,0 / 7,7 | 6,2 / 5,3 / 5,8 |
+| Kalorama | 71, 72, 73 | 71 und 73 neu 3:0, 72 wechselnd | 7,8 / 6,7 / 7,2 | 6,0 / 7,0 / 5,5 |
+| Valtago | 34, 35, 36 | neu 9 von 9, zweimal | 7,0 / 8,0 / 7,0 | je 6,0 |
+| Tintono | 02, 04, 07, 08 | neu 15 von 15 | 8,0 / 7,7 / 7,0 / 7,0 | 5,0 / 6,0 / 5,3 / 6,0 |
+| TensiNote | 02, z1, 07 | neu 8 von 9 | 7,2 / 6,7 / 7,0 | 6,0 / 6,2 / 4,7 |
+| Lucevia | 30, 31 | neu 6 von 6 | 8,0 / 7,0 | 6,0 / 5,0 |
+| VentoMap | 51 | neu 3 von 3 | 7,2 | 5,8 |
+| Fonotinta | 15, 16 | erst verloren, nach Umbau knapp vorn | 6,7 / 6,0 | 6,0 / 5,7 |
+| Finmetra | 70 / 71, 72 | 70 neu 3:0; 71 und 72 zweimal verloren, Aufteilung auf heutige zurück | 7,7 / – | 5,7 / 6,5, 6,8 |
+
+**Lehren:**
+- Eine starke Bildidee hebt die Note um 1 bis 3 Punkte. Feinschliff danach bewegt sie kaum (Valtago, VentoMap 0,0), zu viel Text neben dem Bild senkt sie wieder (Setfolio 30: 8,0 auf 7,2, zurückgebaut).
+- Foto und Angaben nebeneinander in schmalen Spalten verliert (Finmetra).
+- `navigationDestination(isPresented:/item:)` auf einer schon geöffneten Unterseite rechnet unter Last endlos (weiße Seite, 100 %), auch in Stacks ohne Pfad. Lösung: Schritte im Pfad (`PageSteps` in GainPlate). Behoben: Handfest, GainPlate (gemessen weg), Fangbuch, Kartenwert, Wiederwert.
+- Neue Dateien mit Kern-Typen brauchen `import PhotoCore`.
+- `Config/Store.storekit` war in 13 Apps nie an die geplanten Preise angepasst, darum zeigte die Frage-Seite andere Preise als die Bezahlseite. Bei neuen Apps gleich prüfen.
+- Kern-Tests von neun Apps ließen sich nicht übersetzen (`CoreText.apply` fehlte), Fassung aus Leichtraum übernommen.
+- Bezahlseite auf dem kleinen iPhone: Tarife und Taste fest unten, der Rest rollt in ganzen Blöcken (`WholeBlocks`).
