@@ -12,3 +12,8 @@ Gesammelt aus Tests und Vergleichen. Umsetzen in einem gemeinsamen Kern-Schritt,
 Lehre für Tests: Die Rechner bei GitHub stehen auf Region USA (12-Stunden-Uhr). Tests dürfen keine 24-Stunden-Uhr voraussetzen (Weckzeit-Rad bei Tintono, 30.12.: nur der Test war falsch, nicht der Wecker).
 
 Die Punkte 1 und 2 liegen als Änderung an `OnboardingFlow.swift`, `TextLanguage.swift` und `ReportPDF.swift` auf `claude/pruef2-<app>` (Muster: `claude/pruef2-pulsbuch`). Der Sammelzweig hat sie noch nicht.
+
+## 31.12.2026 (aus der Speicher-Prüfung und Runde 12 bis 16)
+- `CoreSettingsView`: „Alle Daten löschen" setzt den Einstieg auch dann zurück, wenn das Löschen in der App scheiterte. Gewünscht: Rückgabewert der App abwarten und bei Fehler bleiben (betrifft Briefklar, Wiederwert, Zeilenweise, Habgut, Haarbild).
+- `ScanFlow`: „Noch dieses Foto machen" sollte das erste Foto behalten (Fundwert: heutige Seite verliert es).
+- `ScanFlow.onFailure`: den eigenen „Erneut versuchen"-Weg nach außen geben (Fangbuch startet dafür den Ablauf neu).
