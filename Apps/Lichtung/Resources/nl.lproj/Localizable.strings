@@ -148,6 +148,7 @@
 "why.oneTimeCode" = "Eenmalige code, meestal kort geldig";
 "why.ticket" = "Op %@, voorbij";
 "start.saldo.note" = "Dit is de som van de delen in de balk. Grote video’s, onscherpe losse foto’s en ongelezen screenshots tellen niet mee. De ruimte komt pas vrij als ‘Recent verwijderd’ leeg is.";
+"start.saldo.note.bold" = "Dit is de som van de delen in het fotoveld. Grote video’s, onscherpe losse foto’s en ongelezen screenshots tellen niet mee. De ruimte komt pas vrij als ‘Recent verwijderd’ leeg is.";
 "start.saldo.a11y" = "Kan weg: %@";
 "series.ask" = "Welke blijft?";
 "series.keepBadge" = "Blijft";

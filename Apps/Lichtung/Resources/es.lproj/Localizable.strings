@@ -148,6 +148,7 @@
 "why.oneTimeCode" = "Código de un uso, suele durar poco";
 "why.ticket" = "Evento el %@, pasado";
 "start.saldo.note" = "Es la suma de los tramos de la barra. Los vídeos grandes, las fotos sueltas borrosas y las capturas sin leer no cuentan. El espacio solo queda libre al vaciar «Eliminado».";
+"start.saldo.note.bold" = "Es la suma de las partes del panel de imágenes. Los vídeos grandes, las fotos sueltas borrosas y las capturas sin leer no cuentan. El espacio solo queda libre al vaciar «Eliminado».";
 "start.saldo.a11y" = "Podría irse: %@";
 "series.ask" = "¿Cuál se queda?";
 "series.keepBadge" = "Se queda";

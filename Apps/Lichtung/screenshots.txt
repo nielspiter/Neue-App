@@ -18,6 +18,15 @@ light
 02h-start-durchsicht-funde -shotStage 2 -seedDemo YES -shotState scanningFound
 02n-start-neu-durchsicht -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
 02n-start-neu-durchsicht-beginn -shotStage 2 -seedDemo YES -shotState scanning -lookVariant bold
+02n-start-neu-voll -shotStage 2 -seedDemo YES -lookVariant bold
+02n-start-neu-ein-bereich -shotStage 2 -seedDemo YES -shotState oneArea -lookVariant bold
+02n-start-neu-zwei-bereiche -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold
+02n-start-neu-winzige-bereiche -shotStage 2 -seedDemo YES -shotState tinyAreas -lookVariant bold
+02n-start-neu-nur-videos -shotStage 2 -seedDemo YES -shotState onlyVideos -lookVariant bold
+02n-start-neu-leer -shotStage 2 -seedDemo YES -shotState empty -lookVariant bold
+02n-start-neu-begrenzter-zugriff -shotStage 2 -seedDemo YES -shotAccess limited -lookVariant bold
+02n-start-neu-vorgemerkt-unten -shotStage 2 -seedDemo YES -shotMarked YES -shotBottom YES -lookVariant bold
+02n-start-neu-info -shotStage 2 -seedDemo YES -shotDialog info -lookVariant bold
 02f-start-vorgemerkt-unten -shotStage 2 -seedDemo YES -shotMarked YES -shotBottom YES
 03-serien -shotStage 2 -seedDemo YES -startTab series
 03b-serien-vorgemerkt -shotStage 2 -seedDemo YES -startTab series -shotMarked YES
@@ -68,6 +77,11 @@ light
 dark
 14-start-dunkel -shotStage 2 -seedDemo YES
 02n-start-neu-durchsicht-dunkel -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
+02n-start-neu-voll-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+02n-start-neu-ein-bereich-dunkel -shotStage 2 -seedDemo YES -shotState oneArea -lookVariant bold
+02n-start-neu-zwei-bereiche-dunkel -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold
+02n-start-neu-winzige-bereiche-dunkel -shotStage 2 -seedDemo YES -shotState tinyAreas -lookVariant bold
+02n-start-neu-leer-dunkel -shotStage 2 -seedDemo YES -shotState empty -lookVariant bold
 01-begruessung-dunkel -shotStage 0
 01n-fotozugriff-abgelehnt-neu-dunkel -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold
 11n-start-leer-begrenzt-neu-dunkel -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold
@@ -87,6 +101,9 @@ dark
 light
 16-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02n-start-neu-durchsicht-groesste-schrift -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-neu-voll-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-neu-zwei-bereiche-groesste-schrift -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-neu-leer-groesste-schrift -shotStage 2 -seedDemo YES -shotState empty -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 01-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 01n-fotozugriff-abgelehnt-neu-groesste-schrift -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11n-start-leer-begrenzt-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -109,6 +126,10 @@ light
 02-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
 02n-start-neu-durchsicht-polnisch -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -app.language pl
 02n-start-neu-durchsicht-franzoesisch -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -app.language fr
+02n-start-neu-voll-pl -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
+02n-start-neu-zwei-bereiche-pl -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold -app.language pl
+02n-start-neu-leer-pl -shotStage 2 -seedDemo YES -shotState empty -lookVariant bold -app.language pl
+02n-start-neu-voll-franzoesisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
 01n-fotozugriff-abgelehnt-neu-polnisch -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold -app.language pl
 11n-start-leer-begrenzt-neu-polnisch -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold -app.language pl
 06-abgelaufen-polnisch -shotStage 2 -seedDemo YES -startTab expired -app.language pl
@@ -128,6 +149,13 @@ klein-01-begruessung -shotStage 0
 klein-01c-fotozugriff -shotStage 1 -seedDemo YES -shotAccess ask
 klein-02-start -shotStage 2 -seedDemo YES
 klein-02n-start-neu-durchsicht -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
+klein-02n-start-neu-voll -shotStage 2 -seedDemo YES -lookVariant bold
+klein-02n-start-neu-ein-bereich -shotStage 2 -seedDemo YES -shotState oneArea -lookVariant bold
+klein-02n-start-neu-zwei-bereiche -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold
+klein-02n-start-neu-winzige-bereiche -shotStage 2 -seedDemo YES -shotState tinyAreas -lookVariant bold
+klein-02n-start-neu-leer -shotStage 2 -seedDemo YES -shotState empty -lookVariant bold
+klein-02n-start-neu-voll-pl -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
+klein-02n-start-neu-voll-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 klein-01d-fotozugriff-abgelehnt -shotStage 1 -seedDemo YES -shotAccess denied
 klein-01n-fotozugriff-abgelehnt-neu -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold
 klein-11b-start-leer-begrenzt -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty

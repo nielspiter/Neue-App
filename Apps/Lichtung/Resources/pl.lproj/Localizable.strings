@@ -148,6 +148,7 @@
 "why.oneTimeCode" = "Kod jednorazowy, zwykle krótko ważny";
 "why.ticket" = "Wydarzenie %@, minęło";
 "start.saldo.note" = "To suma części paska. Duże filmy, nieostre pojedyncze zdjęcia i nieodczytane zrzuty nie są wliczone. Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte”.";
+"start.saldo.note.bold" = "To suma części pola ze zdjęciami. Duże filmy, nieostre pojedyncze zdjęcia i nieodczytane zrzuty nie są wliczone. Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte”.";
 "start.saldo.a11y" = "Może zniknąć: %@";
 "series.ask" = "Które zostaje?";
 "series.keepBadge" = "Zostaje";

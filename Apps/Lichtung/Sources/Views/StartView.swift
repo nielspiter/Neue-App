@@ -65,7 +65,7 @@ struct StartView: View {
                 } else if let report = store.report {
                     page(report)
                 } else {
-                    LPage(title: "FotoSaldo") { if isBold { BoldScanning() } else { ScanningBlock() } }
+                    LPage(title: "FotoSaldo", head: isBold ? .absent : .main) { if isBold { BoldScanning() } else { ScanningBlock() } }
                 }
             }
             .hiddenWithItsPage()
@@ -73,7 +73,7 @@ struct StartView: View {
         }
     }
 
-    /// Neue Gestaltung, nur für die erste Durchsicht.
+    /// Neue Gestaltung: ein großes Bildfeld statt Balken und Liste (`BoldFilled`, `BoldScanning`).
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     // MARK: Rechnung
@@ -150,7 +150,7 @@ struct StartView: View {
     // MARK: Seite
 
     private func page(_ report: LibraryReport) -> some View {
-        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: picked)
+        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: isBold ? nil : picked)
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
@@ -162,10 +162,14 @@ struct StartView: View {
         let passTitle: String = T("start.passRow", Fmt.month(report.passMonth))
         let shownFoot: AnyView = isLimited ? AnyView(BoldLimitedFoot(passTitle: passTitle, onPass: onPass)) : AnyView(foot)
 
-        return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: shownFoot, footRolls: false, hasMenu: true) {
-            if store.access == .limited && !isLimited { limitedHint }
-            if isLimited { limited(report, passTitle) } else if let primary { filled(report, next: primary.area) } else { empty(report) }
-            marked(report)
+        return LPage(title: "FotoSaldo", head: isBold && !isLimited ? .absent : .main, trailing: AnyView(progress), foot: shownFoot, footRolls: false, hasMenu: true) {
+            if isBold, !isLimited, primary != nil {
+                boldFilled(report)
+            } else {
+                if store.access == .limited && !isLimited { limitedHint }
+                if isLimited { limited(report, passTitle) } else if let primary { filled(report, next: primary.area) } else { empty(report) }
+                marked(report)
+            }
         }
         .refreshable { await store.scan() }
         .saldoDialog($showsInfo, title: T("start.info"), message: explanation(report))
@@ -182,6 +186,13 @@ struct StartView: View {
         if store.isScanning { ProgressView().controlSize(.small).accessibilityLabel(T("scan.running")) }
     }
 
+    /// Neue Gestaltung mit Funden.
+    private func boldFilled(_ report: LibraryReport) -> some View {
+        let notice: AnyView? = store.access == .limited ? AnyView(limitedHint) : nil
+        return BoldFilled(report: report, isScanning: store.isScanning, notice: notice, marked: AnyView(marked(report)),
+                          kept: Self.newest(report, without: store.choices.trashIDs), onInfo: { showsInfo = true }, onOpen: { open($0) })
+    }
+
     /// Große Zahl = Summe der Abschnitte im Band, ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
     @ViewBuilder private func filled(_ report: LibraryReport, next: AreaKind) -> some View {
         let onlyVideos = report.proposed.bytes == 0 && report.count(.videos) > 0
@@ -190,7 +201,7 @@ struct StartView: View {
         let shown: AreaKind? = report.bytes(next) > 0 ? next : (onlyVideos ? .videos : nil)
         let parts = Self.bandParts(report)
         let photos: Int = parts.reduce(0) { $0 + $1.count }
-        let canGo: String = T("start.canGo") + ", " + count(photos)
+        let canGo: String = T("start.canGo") + ", " + Self.count(photos)
         let selected: Int? = parts.firstIndex { $0.area == shown }
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate, size: LStyle.isShortScreen ? 64 : 76)
             .padding(.top, LStyle.isShortScreen ? 0 : 6)
@@ -304,7 +315,7 @@ struct StartView: View {
     private var videoNote: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
 
     /// „386 Bilder“; beginnt die Sprache mit dem Wort („zdjęcia: 386“), steht es mitten im Satz klein.
-    private func count(_ photos: Int) -> String {
+    static func count(_ photos: Int) -> String {
         let text = TCount("series.count", photos)
         return text.prefix(1).lowercased() + text.dropFirst()
     }
@@ -382,6 +393,9 @@ struct StartView: View {
     private func empty(_ report: LibraryReport) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             BigNumber(bytes: 0).padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Ohne Kopfzeile steht hier, dass gerade gesucht wird.
+                .overlay(alignment: .trailing) { if isBold { progress } }
             Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             KeptGrid(photos: Self.newest(report, without: store.choices.trashIDs)).padding(.bottom, 16)
@@ -428,7 +442,7 @@ struct StartView: View {
     /// Hinter dem „i“: drei kurze Sätze zur großen Zahl und der Stand der Suche. Was noch nicht verglichen ist, steht auf den Seiten selbst.
     private func explanation(_ report: LibraryReport) -> String {
         let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
-        return T("start.saldo.note") + "\n\n" + T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"
+        return T(isBold ? "start.saldo.note.bold" : "start.saldo.note") + "\n\n" + T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"
     }
 
     private var limitedHint: some View {

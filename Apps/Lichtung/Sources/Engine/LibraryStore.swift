@@ -167,6 +167,30 @@ final class LibraryStore {
             default: break
             }
             rederive()
+        case "oneArea":
+            // Nur Serien, sonst nichts.
+            base?.expired = []
+            base?.duplicates = []
+            base?.oldScreenshots = []
+            base?.videos = []
+            base?.blurry = []
+            rederive()
+        case "twoAreas":
+            // Zwei sehr ungleiche Bereiche, beide nur Screenshots.
+            base?.series = []
+            base?.duplicates = []
+            rederive()
+        case "tinyAreas":
+            // Fast alles sind Serien; Duplikate und alte Screenshots sind winzig.
+            base?.duplicates = Array((base?.duplicates ?? []).suffix(1))
+            base?.oldScreenshots = Array((base?.oldScreenshots ?? []).prefix(2))
+            rederive()
+        case "onlyVideos":
+            base?.expired = []
+            base?.series = []
+            base?.duplicates = []
+            base?.oldScreenshots = []
+            rederive()
         case "nothingSure":
             base?.expired.removeAll(where: \.isSure)
             rederive()
