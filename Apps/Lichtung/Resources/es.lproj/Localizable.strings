@@ -373,7 +373,6 @@
 "scan.found.hint" = "Toca una foto para verla en grande. No se borra nada antes de terminar la búsqueda.";
 "pass.month.open" = "quedan %d";
 "pass.month.done" = "hecho";
-"start.saldo.note.areas" = "Es la suma de las secciones de esta página. Los vídeos grandes, las fotos sueltas borrosas y las capturas sin leer no cuentan. El espacio solo queda libre al vaciar «Eliminado».";
 "start.stays" = "se queda";
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";

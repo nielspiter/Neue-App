@@ -373,7 +373,6 @@
 "scan.found.hint" = "Tap to see a picture large. Nothing is deleted before the search is done.";
 "pass.month.open" = "%d left";
 "pass.month.done" = "done";
-"start.saldo.note.areas" = "This is the sum of the areas on this page. Large videos, blurry single photos and unread screenshots are not counted. The space is only free once “Recently Deleted” is emptied.";
 "start.stays" = "stays";
 "look.title" = "Design for testing";
 "look.classic" = "Current";

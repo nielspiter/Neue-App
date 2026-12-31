@@ -2,7 +2,7 @@ import PhotoCore
 import XCTest
 @testable import Lichtung
 
-/// Neue Gestaltung des Starts (`LookVariant.bold`): der Schalter, echte Gruppen und die Funde während der ersten Durchsicht.
+/// Neue Gestaltung der ersten Durchsicht (`LookVariant.bold`): der Schalter, echte Gruppen und die Funde.
 @MainActor
 final class BoldStartTests: XCTestCase {
     private func item(_ id: String, favorite: Bool = false) -> LibItem {
@@ -30,16 +30,14 @@ final class BoldStartTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
     }
 
-    /// Jeder Bereich steht genau einmal da: Serien und Duplikate als Bilder, alles andere als Zeile.
-    func testEveryAreaOnce() {
+    /// Ein Bildfeld haben nur Serien und Duplikate, und nur mit echtem Fund.
+    func testFieldsOnlyWithFinds() {
         let report = DemoLibrary.report()
         XCTAssertEqual(BoldStart.fields(report), [.series, .duplicates])
-        XCTAssertEqual(BoldStart.list(report), [.oldScreenshots, .expired, .videos, .blurry])
         var noCopies = report
         noCopies.duplicates = []
         XCTAssertEqual(BoldStart.fields(noCopies), [.series])
         XCTAssertTrue(BoldStart.fields(LibraryReport()).isEmpty)
-        XCTAssertTrue(BoldStart.list(LibraryReport()).isEmpty)
     }
 
     /// In jeder Gruppe bleibt genau das Bild, das die App vorschlägt, und mindestens eines kann gehen.
@@ -97,10 +95,5 @@ final class BoldStartTests: XCTestCase {
         }
         XCTAssertEqual(BoldStart.rows(large: false, screen: 667), 2)
         XCTAssertEqual(BoldStart.rows(large: false, screen: 912), 3)
-    }
-
-    func testTextNamesTheAreasOnThePage() {
-        XCTAssertNotEqual(T("start.saldo.note.areas"), T("start.saldo.note"))
-        XCTAssertNotEqual(T("start.saldo.note.areas"), "start.saldo.note.areas")
     }
 }

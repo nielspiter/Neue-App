@@ -1,8 +1,8 @@
 import PhotoCore
 import SwiftUI
 
-// Neue Gestaltung des Starts (`LookVariant.bold`): Serien und Duplikate als zwei Bildfelder mit ihrem Namen darüber, die übrigen Bereiche
-// als Liste. Während der ersten Durchsicht erscheinen dieselben Bildfelder mit dem, was schon gefunden ist.
+// Neue Gestaltung der ersten Durchsicht (`LookVariant.bold`): Serien und Duplikate als Bildfelder mit ihrem Namen darüber, einzelne Funde als
+// Reihe. Der Start danach ist in beiden Gestaltungen gleich.
 
 /// Eine echte Gruppe: das Bild, das nach dem Vorschlag der App bleibt, und was dafür gehen kann.
 struct PictureGroup: Identifiable, Equatable {
@@ -37,7 +37,7 @@ struct PictureGroup: Identifiable, Equatable {
     }
 }
 
-/// Aufteilung des neuen Starts. Reine Rechnung (getestet).
+/// Aufteilung der Bildfelder. Reine Rechnung (getestet).
 enum BoldStart {
     /// Bereiche mit eigenem Bildfeld, immer in derselben Reihenfolge.
     static func fields(_ report: LibraryReport) -> [AreaKind] {
@@ -45,15 +45,7 @@ enum BoldStart {
         return paired.filter { report.bytes($0) > 0 && !PictureGroup.all($0, report, most: 20).isEmpty }
     }
 
-    /// Alles andere mit Betrag als Liste: die gezählten Bereiche, der größte zuerst, dann was man selbst wählt.
-    static func list(_ report: LibraryReport) -> [AreaKind] {
-        let shown: [AreaKind] = fields(report)
-        let counted: [AreaKind] = StartView.rows(report).filter { report.bytes($0) > 0 && !shown.contains($0) }
-        let own: [AreaKind] = [.videos, .blurry].filter { report.count($0) > 0 }
-        return counted + own
-    }
-
-    /// Gruppen untereinander: So viele, dass die Liste darunter noch ins erste Bild passt.
+    /// Gruppen untereinander: So viele, dass auch die einzelnen Funde darunter noch ins erste Bild passen.
     static func rows(large: Bool, screen: CGFloat) -> Int {
         if large { return 1 }
         return screen < 830 ? 2 : 3
@@ -69,14 +61,10 @@ enum BoldStart {
 struct PictureFieldHead: View {
     let title: String
     let value: String
-    var opens = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Text(title).lFont(.strong).foregroundStyle(LStyle.fg)
-                if opens { Chevron() }
-            }
+            Text(title).lFont(.strong).foregroundStyle(LStyle.fg)
             Text(value).lFont(.body).foregroundStyle(LStyle.mute)
         }
         .lineLimit(1)
@@ -89,20 +77,16 @@ struct PictureFieldHead: View {
 struct PictureGroupRow: View {
     let group: PictureGroup
     let height: CGFloat
-    /// Gesetzt = jedes Bild lässt sich groß ansehen.
-    var onView: ((LibItem) -> Void)? = nil
+    /// Antippen zeigt ein Bild groß.
+    let onView: (LibItem) -> Void
 
     var body: some View {
         HStack(spacing: 3) {
             ForEach(group.pictures) { item in
-                if let onView {
-                    Button { onView(item) } label: { tile(item) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(label(item))
-                        .accessibilityHint(T("viewer.open"))
-                } else {
-                    tile(item)
-                }
+                Button { onView(item) } label: { tile(item) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(label(item))
+                    .accessibilityHint(T("viewer.open"))
             }
         }
         .frame(height: height)
@@ -131,8 +115,7 @@ struct PictureField: View {
     /// Gruppen nebeneinander: zwei, wenn das Feld die ganze Breite hat.
     var perRow = 1
     let height: CGFloat
-    var opens = false
-    var onView: ((LibItem) -> Void)? = nil
+    let onView: (LibItem) -> Void
 
     private var lines: [[PictureGroup]] {
         let step: Int = max(1, perRow)
@@ -143,7 +126,7 @@ struct PictureField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            PictureFieldHead(title: area.title, value: value, opens: opens)
+            PictureFieldHead(title: area.title, value: value)
             VStack(spacing: 3) {
                 ForEach(lines.indices, id: \.self) { index in
                     HStack(spacing: 14) {
@@ -158,47 +141,6 @@ struct PictureField: View {
     }
 }
 
-/// Zeile der Liste: Name, Betrag, Pfeil. Bereiche, die man selbst wählt, sagen dazu, dass sie nicht mitzählen.
-struct BoldAreaRow: View {
-    let area: AreaKind
-    let value: String
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let isLarge: Bool = typeSize.isAccessibilitySize
-        HStack(spacing: 10) {
-            if isLarge {
-                VStack(alignment: .leading, spacing: 2) {
-                    name
-                    amount
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            } else {
-                name.lineLimit(1).minimumScaleFactor(0.7)
-                Spacer(minLength: 8)
-                amount.lineLimit(1).fixedSize()
-            }
-            Chevron()
-        }
-        .padding(.vertical, isLarge ? 10 : 0)
-        .frame(minHeight: 46)
-        .contentShape(Rectangle())
-    }
-
-    private var name: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(area.title).lFont(.body).foregroundStyle(LStyle.fg)
-            if !LibraryReport.counted.contains(area) {
-                Text(T("videos.pick")).lFont(.tiny).foregroundStyle(LStyle.mute)
-            }
-        }
-        .multilineTextAlignment(.leading)
-    }
-
-    private var amount: some View { Text(value).lFont(.body).foregroundStyle(LStyle.mute) }
-}
-
 /// Erste Durchsicht in der neuen Gestaltung: Anteil als Zahl und Balken, darunter die Funde als Bilder. Leere Felder gibt es nicht.
 struct BoldScanning: View {
     @Environment(LibraryStore.self) private var store
@@ -211,10 +153,15 @@ struct BoldScanning: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             state.accessibilityElement(children: .combine)
-            if !store.finds.isEmpty, let report = store.foundSoFar { found(report) }
-            Text(T("scan.running")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
-            Text(T("scan.running.detail")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-            if !store.finds.isEmpty { Hint(T("scan.found.hint")).padding(.top, 10) }
+            // Beides gehört ins erste Bild, noch vor die Funde: Nichts wird hochgeladen, nichts ist schon gelöscht.
+            if store.finds.isEmpty {
+                Text(T("scan.running")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                Text(T("scan.running.detail")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+            } else {
+                Hint(T("scan.running.detail")).padding(.top, 4)
+                Hint(T("scan.found.hint")).padding(.top, 4)
+                if let report = store.foundSoFar { found(report) }
+            }
         }
         .mediaViewer($viewing)
     }
@@ -232,7 +179,7 @@ struct BoldScanning: View {
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: store.progress)
                 .padding(.top, 6)
             if !store.finds.isEmpty {
-                Text(foundText).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                Text(foundText).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             }
         }
     }
@@ -244,11 +191,12 @@ struct BoldScanning: View {
 
     private func found(_ report: LibraryReport) -> some View {
         let singles: [AreaKind] = [.oldScreenshots, .expired].filter { !report.photos($0).isEmpty }
-        return VStack(alignment: .leading, spacing: 18) {
-            BoldFields(report: report, amounts: StartView.amounts(report), onView: { viewing = $0 })
+        let isShort: Bool = LStyle.isShortScreen && !isLarge
+        return VStack(alignment: .leading, spacing: isShort ? 12 : 18) {
+            BoldFields(report: report, amounts: StartView.amounts(report)) { viewing = $0 }
             ForEach(singles) { area in strip(area, report) }
         }
-        .padding(.top, 18)
+        .padding(.top, isShort ? 12 : 18)
         .accessibilityIdentifier("scan.found")
     }
 
@@ -282,10 +230,8 @@ struct BoldScanning: View {
 struct BoldFields: View {
     let report: LibraryReport
     let amounts: [AreaKind: ByteSum]
-    /// Start: öffnet den Bereich.
-    var onOpen: ((AreaKind) -> Void)? = nil
-    /// Durchsicht: zeigt ein Bild groß.
-    var onView: ((LibItem) -> Void)? = nil
+    /// Zeigt ein Bild groß.
+    let onView: (LibItem) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -294,23 +240,8 @@ struct BoldFields: View {
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         if !areas.isEmpty {
             layout {
-                ForEach(areas) { area in field(area, isAlone: areas.count == 1 && !isLarge) }
+                ForEach(areas) { area in pictures(area, isAlone: areas.count == 1 && !isLarge) }
             }
-        }
-    }
-
-    @ViewBuilder private func field(_ area: AreaKind, isAlone: Bool) -> some View {
-        if let onOpen {
-            Button { onOpen(area) } label: { pictures(area, isAlone: isAlone).contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(area.title + ", " + value(area))
-                .accessibilityHint(AreaText.detail(area, report))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { onOpen(area) }
-                .accessibilityIdentifier("start.area.\(area.rawValue)")
-        } else {
-            pictures(area, isAlone: isAlone)
         }
     }
 
@@ -322,6 +253,6 @@ struct BoldFields: View {
         let perRow: Int = isAlone ? 2 : 1
         let most: Int = BoldStart.rows(large: isLarge, screen: screen) * perRow
         return PictureField(area: area, value: value(area), groups: PictureGroup.all(area, report, most: most), perRow: perRow,
-                            height: BoldStart.tileHeight(large: isLarge, screen: screen), opens: onOpen != nil, onView: onView)
+                            height: BoldStart.tileHeight(large: isLarge, screen: screen), onView: onView)
     }
 }

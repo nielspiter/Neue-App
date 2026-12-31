@@ -373,7 +373,6 @@
 "scan.found.hint" = "Antippen zeigt das Bild groß. Gelöscht wird erst nach der Durchsicht.";
 "pass.month.open" = "%d offen";
 "pass.month.done" = "erledigt";
-"start.saldo.note.areas" = "Das ist die Summe der Bereiche auf dieser Seite. Große Videos, unscharfe Einzelfotos und ungelesene Screenshots zählen nicht mit. Der Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist.";
 "start.stays" = "bleibt";
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
