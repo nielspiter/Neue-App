@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Jasny";
 "settings.appearance.dark" = "Ciemny";
 "ds.cases" = "Sprawy, kwoty i dane osobowe";
-"ds.cases.where" = "Tylko na tym iPhonie (pamięć aplikacji).";
+"ds.cases.where" = "Na tym iPhonie (pamięć aplikacji) i w kopii zapasowej iPhone’a, jeśli użytkownik ją tworzy.";
 "ds.pass" = "Kod kreskowy karty pokładowej";
 "ds.pass.where" = "Odczytywany na iPhonie, obraz z aparatu nie jest zapisywany.";
 "ds.letters" = "Pisma";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "Dołącz załączniki: %d";
 "letter.receipts.other" = "Dołącz załączniki: %d";
 "ds.receipts" = "Załączniki";
-"ds.receipts.where" = "Tylko na tym iPhonie, zdjęcia bez lokalizacji. O udostępnieniu z pismem lub włączeniu do kopii decyduje użytkownik.";
+"ds.receipts.where" = "Na tym iPhonie i w jego kopii zapasowej, zdjęcia bez lokalizacji. O udostępnieniu z pismem lub włączeniu do pliku kopii decyduje użytkownik.";
 "privacy.line" = "Bez konta, bez numeru telefonu, bez reklam. Dane zostają na tym iPhonie.";
 
 // Was betrifft Sie?

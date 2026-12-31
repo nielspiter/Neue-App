@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Chiaro";
 "settings.appearance.dark" = "Scuro";
 "ds.cases" = "Pratiche, importi e i Suoi dati";
-"ds.cases.where" = "Solo su questo iPhone (memoria dell’app).";
+"ds.cases.where" = "Su questo iPhone (memoria dell’app) e nel backup dell’iPhone, se ne fa uno.";
 "ds.pass" = "Codice a barre della carta d’imbarco";
 "ds.pass.where" = "Letto sull’iPhone, l’immagine della fotocamera non viene salvata.";
 "ds.letters" = "Lettere";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "Includi %d documento";
 "letter.receipts.other" = "Includi %d documenti";
 "ds.receipts" = "Documenti";
-"ds.receipts.where" = "Solo su questo iPhone, foto senza luogo di scatto. È Lei a condividerli con la lettera o a includerli nella copia.";
+"ds.receipts.where" = "Su questo iPhone e nel backup dell’iPhone, foto senza luogo di scatto. È Lei a condividerli con la lettera o a includerli nel file di copia.";
 "privacy.line" = "Nessun account, nessun numero di telefono, nessuna pubblicità. I Suoi dati restano su questo iPhone.";
 
 // Was betrifft Sie?

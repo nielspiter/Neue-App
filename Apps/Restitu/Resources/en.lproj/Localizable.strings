@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Light";
 "settings.appearance.dark" = "Dark";
 "ds.cases" = "Files, amounts and your details";
-"ds.cases.where" = "Only on this iPhone (app storage).";
+"ds.cases.where" = "On this iPhone (app storage) and in your iPhone backup, if you make one.";
 "ds.pass" = "Boarding pass barcode";
 "ds.pass.where" = "Read on the iPhone, the camera image is not stored.";
 "ds.letters" = "Letters";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "Include %d receipt";
 "letter.receipts.other" = "Include %d receipts";
 "ds.receipts" = "Receipts";
-"ds.receipts.where" = "Only on this iPhone, photos without their location. You share them with the letter yourself or include them in the backup.";
+"ds.receipts.where" = "On this iPhone and in your iPhone backup, photos without their location. You share them with the letter yourself or include them in the backup file.";
 "privacy.line" = "No account, no phone number, no ads. Your details stay on this iPhone.";
 
 // Was betrifft Sie?

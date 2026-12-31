@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Claro";
 "settings.appearance.dark" = "Escuro";
 "ds.cases" = "Processos, montantes e os seus dados";
-"ds.cases.where" = "Apenas neste iPhone (armazenamento da app).";
+"ds.cases.where" = "Neste iPhone (armazenamento da app) e na cópia de segurança do iPhone, se a fizer.";
 "ds.pass" = "Código de barras do cartão de embarque";
 "ds.pass.where" = "Lido no iPhone; a imagem da câmara não é guardada.";
 "ds.letters" = "Cartas";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "Incluir %d comprovativo";
 "letter.receipts.other" = "Incluir %d comprovativos";
 "ds.receipts" = "Comprovativos";
-"ds.receipts.where" = "Apenas neste iPhone, fotos sem o local. É você que os partilha com a carta ou os inclui na cópia.";
+"ds.receipts.where" = "Neste iPhone e na cópia de segurança do iPhone, fotos sem o local. É você que os partilha com a carta ou os inclui no ficheiro de cópia.";
 "privacy.line" = "Sem conta, sem número de telefone, sem publicidade. Os seus dados ficam neste iPhone.";
 
 // Was betrifft Sie?

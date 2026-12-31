@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Licht";
 "settings.appearance.dark" = "Donker";
 "ds.cases" = "Dossiers, bedragen en uw gegevens";
-"ds.cases.where" = "Alleen op deze iPhone (app-opslag).";
+"ds.cases.where" = "Op deze iPhone (app-opslag) en in uw iPhone-reservekopie, als u die maakt.";
 "ds.pass" = "Barcode van de instapkaart";
 "ds.pass.where" = "Gelezen op de iPhone, het camerabeeld wordt niet opgeslagen.";
 "ds.letters" = "Brieven";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "%d bewijsstuk meesturen";
 "letter.receipts.other" = "%d bewijsstukken meesturen";
 "ds.receipts" = "Bewijsstukken";
-"ds.receipts.where" = "Alleen op deze iPhone, foto’s zonder locatie. U deelt ze zelf met de brief of neemt ze op in de back-up.";
+"ds.receipts.where" = "Op deze iPhone en in uw iPhone-reservekopie, foto’s zonder locatie. U deelt ze zelf met de brief of neemt ze op in het back-upbestand.";
 "privacy.line" = "Geen account, geen telefoonnummer, geen reclame. Uw gegevens blijven op deze iPhone.";
 
 // Was betrifft Sie?

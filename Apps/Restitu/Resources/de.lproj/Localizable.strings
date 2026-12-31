@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Hell";
 "settings.appearance.dark" = "Dunkel";
 "ds.cases" = "Akten, Beträge und Ihre Angaben";
-"ds.cases.where" = "Nur auf diesem iPhone (App-Speicher).";
+"ds.cases.where" = "Auf diesem iPhone (App-Speicher) und in Ihrer iPhone-Sicherung, falls Sie eine anlegen.";
 "ds.pass" = "Strichcode der Bordkarte";
 "ds.pass.where" = "Wird auf dem iPhone gelesen, das Kamerabild wird nicht gespeichert.";
 "ds.letters" = "Briefe";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "%d Beleg mitschicken";
 "letter.receipts.other" = "%d Belege mitschicken";
 "ds.receipts" = "Belege";
-"ds.receipts.where" = "Nur auf diesem iPhone, Fotos ohne Aufnahmeort. Sie teilen sie selbst mit dem Brief oder nehmen sie in die Sicherung auf.";
+"ds.receipts.where" = "Auf diesem iPhone und in Ihrer iPhone-Sicherung, Fotos ohne Aufnahmeort. Sie teilen sie selbst mit dem Brief oder nehmen sie in die Sicherungsdatei auf.";
 "privacy.line" = "Kein Konto, keine Telefonnummer, keine Werbung. Ihre Angaben bleiben auf diesem iPhone.";
 
 // Was betrifft Sie?

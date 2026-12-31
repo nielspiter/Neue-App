@@ -192,7 +192,7 @@
 "settings.appearance.light" = "Clair";
 "settings.appearance.dark" = "Sombre";
 "ds.cases" = "Dossiers, montants et vos informations";
-"ds.cases.where" = "Uniquement sur cet iPhone (stockage de l’app).";
+"ds.cases.where" = "Sur cet iPhone (stockage de l’app) et dans votre sauvegarde d’iPhone, si vous en faites une.";
 "ds.pass" = "Code-barres de la carte d’embarquement";
 "ds.pass.where" = "Lu sur l’iPhone, l’image de la caméra n’est pas enregistrée.";
 "ds.letters" = "Lettres";
@@ -673,7 +673,7 @@
 "letter.receipts.one" = "Joindre %d justificatif";
 "letter.receipts.other" = "Joindre %d justificatifs";
 "ds.receipts" = "Justificatifs";
-"ds.receipts.where" = "Uniquement sur cet iPhone, photos sans lieu de prise de vue. Vous les partagez vous-même avec la lettre ou les incluez dans la sauvegarde.";
+"ds.receipts.where" = "Sur cet iPhone et dans votre sauvegarde d’iPhone, photos sans lieu de prise de vue. Vous les partagez vous-même avec la lettre ou les incluez dans le fichier de sauvegarde.";
 "privacy.line" = "Pas de compte, pas de numéro de téléphone, pas de publicité. Vos données restent sur cet iPhone.";
 
 // Was betrifft Sie?
