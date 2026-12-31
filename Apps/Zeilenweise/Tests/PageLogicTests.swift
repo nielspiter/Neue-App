@@ -332,7 +332,7 @@ final class PageLogicTests: XCTestCase {
         let reasons = Dictionary(uniqueKeysWithValues: used.compactMap { item in
             (item["NSPrivacyAccessedAPIType"] as? String).map { ($0, item["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []) }
         })
-        XCTAssertEqual(reasons, ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"], "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"]])
+        XCTAssertEqual(reasons, ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1", "1C8F.1"], "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"]])
     }
 
     // MARK: Sprache der Kern-Texte
