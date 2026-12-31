@@ -109,12 +109,7 @@ struct RootView: View {
                 // Zeit gleich beim ersten Fehler festhalten, nicht erst beim Eintragen.
                 onFailure: { _ = shotClock.time(of: $0.captureID) },
                 fallback: ScanFallback(title: T("manual.fromPhoto")) { failure in
-                    manualSaved = false
-                    manualStart = ManualStart(
-                        image: failure.image, note: failure.userDescription,
-                        origin: PhotoOrigin.of(failure.image, picked: library, isShot: ScreenshotSupport.showsExample), now: FangClock.now,
-                        shot: shotClock.time(of: failure.captureID)
-                    )
+                    startManual(failure.image, note: failure.userDescription, capture: failure.captureID)
                 },
                 onClose: { showScan = false }
             ) { scan in
@@ -123,6 +118,7 @@ struct RootView: View {
                     origin: PhotoOrigin.of(scan.image, picked: library, isShot: ScreenshotSupport.showsExample),
                     shotTime: shotClock.time(of: scan.captureID),
                     onRetake: { retake(scan.retake, close: scan.close) },
+                    onManual: { startManual(scan.image, note: scan.userDescription ?? "", capture: scan.captureID) },
                     onDone: { saved in
                         if saved { tab = "today" }
                         scan.close()
@@ -164,6 +160,16 @@ struct RootView: View {
         libraryLoad = nil
         shotClock = ShotClock()
         showScan = true
+    }
+
+    /// Eintrag von Hand mit genau diesem Foto, seiner Aufnahmezeit und den eigenen Worten.
+    private func startManual(_ image: UIImage, note: String, capture: UUID) {
+        manualSaved = false
+        manualStart = ManualStart(
+            image: image, note: note,
+            origin: PhotoOrigin.of(image, picked: library, isShot: ScreenshotSupport.showsExample), now: FangClock.now,
+            shot: shotClock.time(of: capture)
+        )
     }
 
     /// Von Hand gespeichert: weiter zu „Heute“, wo der Fang steht. Abgebrochen: zurück auf der Fehlerseite.
@@ -260,6 +266,11 @@ enum DemoPhoto {
         "demo-hecht": FishEnds(mouthX: 0.0573, mouthY: 0.5029, tailX: 0.9551, tailY: 0.5029),
         "demo-zander": FishEnds(mouthX: 0.0853, mouthY: 0.5322, tailX: 0.9238, tailY: 0.5322)
     ]
+
+    /// Beispielfotos vom Gewässer ohne Fisch: Dort zeigt die App „Kein Fisch erkannt“.
+    static func showsNoFish(_ photo: String) -> Bool {
+        ["demo-see", "demo-teich", "demo-fluss"].contains((photo as NSString).deletingPathExtension)
+    }
 
     /// Der Fisch auf einem Beispielfoto: Art und Länge wie auf seinem Maßband.
     struct Fish {

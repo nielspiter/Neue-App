@@ -93,7 +93,19 @@ enum AppRecipe {
         guard let url = Bundle.main.url(forResource: "DemoCatch", withExtension: "json"), let data = try? Data(contentsOf: url),
               var demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data) else { return nil }
         // Art und Länge passen zum Foto (`-qaPhoto …`), ohne Angabe ist es die große Forelle.
-        let fish = DemoPhoto.fish(photo ?? UserDefaults.standard.string(forKey: "qaPhoto") ?? "")
+        let shown: String = photo ?? UserDefaults.standard.string(forKey: "qaPhoto") ?? ""
+        if DemoPhoto.showsNoFish(shown) {
+            demo.isFish = false
+            demo.species = SpeciesInfo(speciesID: FishSpecies.other.rawValue, commonName: "", latinName: "", confidence: "low")
+            demo.hasReference = false
+            demo.lengthCm = 0
+            demo.lengthLowCm = 0
+            demo.lengthHighCm = 0
+            // Ohne eigenen Hinweis der Auswertung steht der feste Satz der App da.
+            demo.tip = ""
+            return (try? JSONEncoder().encode(demo)) ?? data
+        }
+        let fish = DemoPhoto.fish(shown)
         let isTrout = fish.species == .brown_trout
         demo.species = SpeciesInfo(speciesID: fish.species.rawValue, commonName: fish.species.title, latinName: fish.latin, confidence: "high")
         demo.lengthCm = fish.cm

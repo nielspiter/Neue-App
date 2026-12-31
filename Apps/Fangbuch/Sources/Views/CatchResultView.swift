@@ -26,6 +26,8 @@ struct CatchResultView: View {
     /// Aufnahmezeit eines Kamerafotos; `nil` = eben.
     var shotTime: ShotClock.Time?
     let onRetake: () -> Void
+    /// Kein Fisch erkannt: mit genau diesem Foto von Hand eintragen.
+    let onManual: () -> Void
     /// Schließen; `true`, wenn der Fang gespeichert wurde.
     let onDone: (Bool) -> Void
 
@@ -126,9 +128,12 @@ struct CatchResultView: View {
             ScrollView {
                 EmptyTape(title: T("result.none.title"), message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip)
                     .padding(.top, 24)
-                Button(T("result.none.retake"), action: onRetake)
-                    .buttonStyle(FangPrimaryButtonStyle())
-                    .padding(FangStyle.gutter)
+                VStack(spacing: 4) {
+                    Button(T("result.none.retake"), action: onRetake).buttonStyle(FangPrimaryButtonStyle())
+                    // Der Fisch liegt da, auch wenn die Auswertung ihn nicht sieht: Schonmaß und Schonzeit gibt es auch so.
+                    Button(T("manual.fromPhoto"), action: onManual).buttonStyle(FangTextButtonStyle())
+                }
+                .padding(FangStyle.gutter)
             }
         }
     }
@@ -668,7 +673,7 @@ struct CatchResultView: View {
         prepared = true
         let profile = AnglerProfile(answers: OnboardingStore.load())
         region = profile.region
-        if let known = CatchMoment.known(origin, now: FangClock.now, shot: shotTime) { moment = known } else { asksWhen = true }
+        if let known = CatchMoment.known(origin, now: FangClock.now, shot: shotTime) { moment = known } else if analysis.isUsable { asksWhen = true }
         // Das zuletzt benutzte Gewässer passt nur zu einem Fang von eben.
         if moment.isHere { water = defaultWater }
         let usual: Bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other

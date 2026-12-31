@@ -33,6 +33,7 @@ light
 35-frage-zwei -shotStage 0 -shotQuestion 1
 36-zustimmung -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotConsent YES
 37-ergebnis-hecht -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-hecht.jpg
+39-ergebnis-kein-fisch -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg
 68-eintrag-verwerfen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen discard
 38-fangbuch-ende -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFocus logEnd
 # Kleinstes iPhone

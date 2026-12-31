@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UIKit
 import PhotoCore
 @testable import Fangbuch
 
@@ -23,6 +24,32 @@ final class SpitzenplanTests: XCTestCase {
     private func pike() throws -> Catch {
         ManualEntryView.makeCatch(species: .pike, region: .by, lengthCm: 60, bait: .worm, rig: "", water: "", note: "", released: true,
                                   photo: nil, date: try date(1, 7))
+    }
+
+    // MARK: Kein Fisch erkannt
+
+    /// Beispielfoto vom Gewässer: Die Seite „Kein Fisch erkannt“ erscheint, der Versuch zählt nicht, die übrigen Beispiele bleiben Fische.
+    func testPhotoWithoutFish() throws {
+        for photo in ["demo-see.jpg", "demo-teich", "demo-fluss.jpg"] {
+            let data = try XCTUnwrap(AppRecipe.demoResult(photo: photo))
+            let result = try JSONDecoder().decode(CatchAnalysis.self, from: data).cleaned
+            XCTAssertFalse(result.isUsable, photo)
+            XCTAssertEqual(result.lengthInfo, .unknown, photo)
+            XCTAssertTrue(result.tip.isEmpty, photo)
+        }
+        for fish in DemoPhoto.fishes { XCTAssertFalse(DemoPhoto.showsNoFish(fish.name), fish.name) }
+    }
+
+    /// Von dort geht es mit demselben Foto, seiner Zeit und den eigenen Worten von Hand weiter, ohne vorgewählte Art.
+    func testManualEntryKeepsTheUnrecognisedPhoto() throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30)).image { $0.fill(CGRect(x: 0, y: 0, width: 40, height: 30)) }
+        let taken = try date(13, 6)
+        let start = ManualStart(image: image, note: "am Steg", origin: .camera, now: taken.addingTimeInterval(120), shot: .at(taken))
+        XCTAssertNotNil(start.photo)
+        XCTAssertEqual(start.date, taken)
+        XCTAssertEqual(start.note, "am Steg")
+        XCTAssertFalse(start.asksWhen)
+        XCTAssertFalse(ManualEntryView.canSave(nil, photoLoading: false, asksWhen: start.asksWhen))
     }
 
     // MARK: Eigene Regel
