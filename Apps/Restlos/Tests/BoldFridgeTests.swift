@@ -1,5 +1,6 @@
 import PhotoCore
 import SwiftUI
+import UIKit
 import XCTest
 @testable import Restlos
 
@@ -82,6 +83,40 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertEqual(BoldFridgeMath.scale(available: 598, ranks: ranks, rest: rest), 0.62, accuracy: 0.001)
         XCTAssertEqual(BoldFridgeMath.scale(available: 0, ranks: ranks, rest: rest), 1, "noch nicht vermessen")
         XCTAssertEqual(BoldFridgeMath.scale(available: 2_000, ranks: ranks, rest: rest), 1)
+    }
+
+    /// iPhone SE: Kopf, alle vier Böden, Rezept und „Etwas hinzufügen“ stehen ganz über der Leiste, auch mit vollen Böden.
+    func testShortPhoneShowsAllShelvesAndTheButton() {
+        XCTAssertTrue(BoldFridgeMath.isShort(598))
+        XCTAssertFalse(BoldFridgeMath.isShort(679), "iPhone mini")
+        XCTAssertFalse(BoldFridgeMath.isShort(761), "iPhone Air")
+        XCTAssertFalse(BoldFridgeMath.isShort(0), "noch nicht vermessen")
+        let ranks: [Int] = [0, 1, 2, 3]
+        for counts in [[2, 2, 1, 1], [3, 2, 1, 1], [4, 5, 3, 5]] {
+            for height in [CGFloat(583), 598] {
+                let rest: CGFloat = BoldFridgeMath.frame(hasNote: true, isShort: true)
+                    + BoldFridgeMath.rest(counts: counts, hasEmptyToday: false, hasRecipe: true, isShort: true)
+                let scale: CGFloat = BoldFridgeMath.scale(available: height, ranks: ranks, rest: rest, least: 0.5)
+                var pictures: CGFloat = 0
+                for rank in ranks { pictures += BoldFridgeMath.picture(rank, scale: scale) * (1 + BoldFridgeMath.lift) }
+                XCTAssertLessThanOrEqual(rest + pictures, height + 0.5, "\(counts) \(height)")
+                XCTAssertGreaterThan(BoldFridgeMath.picture(0, scale: scale), 54, "„Heute“ bleibt gut zu sehen")
+            }
+        }
+    }
+
+    /// Namen werden nie gekürzt: „Champignons“ wird etwas kleiner, ein sehr langes Wort bricht um und verliert keinen Buchstaben.
+    func testLongNamesAreNeverCut() {
+        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        let page: CGFloat = 335
+        let slot: CGFloat = (BoldFridgeMath.shelfWidth(page: page) - BoldFridgeMath.moreWidth) / 3
+        XCTAssertFalse(BoldName.breaks(widest: BoldName.widest("Champignons", font: font), width: slot - 2))
+        XCTAssertTrue(BoldName.breaks(widest: BoldName.widest("Frühlingszwiebeln", font: font), width: slot - 2))
+        XCTAssertEqual(BoldName.widest("Reis (gekocht)", font: font), BoldName.widest("(gekocht)", font: font), accuracy: 0.01)
+        for name in ["Frühlingszwiebeln", "Rote Champignons", "Ei"] {
+            let broken: String = BoldName.hyphenated(name, locale: Locale(identifier: "de_DE"))
+            XCTAssertEqual(broken.replacingOccurrences(of: "\u{00AD}", with: ""), name)
+        }
     }
 
     /// Jede Zeichnung liegt in ihrem Bild und füllt den gewünschten Platz genau in einer Richtung aus.

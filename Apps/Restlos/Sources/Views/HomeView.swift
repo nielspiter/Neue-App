@@ -354,6 +354,12 @@ struct HomeView: View {
     private var showsShelves: Bool {
         isBold && BoldFridgeMath.showsShelves(count: shelfItems.count, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
+    /// iPhone SE mit Böden: engerer Kopf, der Beispielhinweis steht neben „Etwas hinzufügen“.
+    private var isShortShelves: Bool { showsShelves && BoldFridgeMath.isShort(viewport.height) }
+    private var titleFont: Font {
+        if isShortShelves { return .title2.weight(.bold) }
+        return isBold ? Font.title.weight(.bold) : Kitchen.titleLarge
+    }
     private var shelfItems: [PantryItem] { BoldFridgeShot.items(items) }
 
     @State private var editing: PantryItem?
@@ -382,7 +388,7 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 // Lauf 18 (V1): 14 pt. Lauf 21: Zahl direkt hier (`HomeLayout` entfällt).
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: isShortShelves ? BoldFridgeMath.shortPageGap : 14) {
                     header
                     if items.isEmpty {
                         // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
@@ -504,7 +510,7 @@ struct HomeView: View {
                     ProfileButton(action: onOpenProfile)
                 }
                 Text(title)
-                    .font(isBold ? Font.title.weight(.bold) : Kitchen.titleLarge)
+                    .font(titleFont)
                     .foregroundStyle(Kitchen.ink)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -517,7 +523,7 @@ struct HomeView: View {
                     .foregroundStyle(Kitchen.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            SampleDataNote()
+            if !isShortShelves { SampleDataNote() }
         }
     }
 
@@ -572,10 +578,19 @@ struct HomeView: View {
     @ViewBuilder
     private var footer: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Kitchen.ink)
-                .buttonStyle(KitchenTextButtonStyle())
+            HStack(alignment: .center, spacing: 8) {
+                Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .buttonStyle(KitchenTextButtonStyle())
+                    .layoutPriority(1)
+                if isShortShelves {
+                    Spacer(minLength: 0)
+                    SampleDataNote()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+            }
             // Lauf 19 (X15): kein Gratis-Zähler mehr in der Fußzeile (`HomeFree.showsOnStart`).
             // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“
             // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand. Lauf 10 (K11): „Beispieldaten“

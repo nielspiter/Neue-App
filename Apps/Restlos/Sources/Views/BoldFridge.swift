@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 // Neue Gestaltung von „Start“ (`LookVariant.bold`): der Vorrat steht auf Glasböden, „Heute“ oben und am größten, darunter Morgen,
@@ -24,6 +25,12 @@ enum BoldFridgeMath {
     /// Die Böden reichen rechts etwas über den Textrand hinaus.
     static let overhang: CGFloat = 12
     static let rowGap: CGFloat = 12
+    static let recipeHeight: CGFloat = 56
+    /// Niedrige iPhones (SE): engere Reihen, damit alle Böden und „Etwas hinzufügen“ über der Leiste stehen.
+    static let shortRowGap: CGFloat = 8
+    static let shortRecipeHeight: CGFloat = 44
+    /// Abstand der Teile der Seite (Kopf, Böden, Fuß) auf niedrigen iPhones.
+    static let shortPageGap: CGFloat = 10
     static let slotWidth: CGFloat = 72
     static let moreWidth: CGFloat = 48
     /// Höhe des Bodens „Heute“, wenn nichts fällig ist.
@@ -35,6 +42,9 @@ enum BoldFridgeMath {
     static func showsShelves(count: Int, isAccessibilitySize: Bool) -> Bool {
         count > 0 && count < listFrom && !isAccessibilitySize
     }
+
+    /// iPhone SE. Höhe 0 = noch nicht vermessen.
+    static func isShort(_ height: CGFloat) -> Bool { height > 0 && height < 620 }
 
     private static func pick(_ values: [CGFloat], _ rank: Int) -> CGFloat {
         values[min(max(rank, 0), values.count - 1)]
@@ -75,21 +85,29 @@ enum BoldFridgeMath {
     }
 
     /// Namen, Kanten und Abstände der Böden.
-    static func rest(counts: [Int], hasEmptyToday: Bool, hasRecipe: Bool) -> CGFloat {
+    static func rest(counts: [Int], hasEmptyToday: Bool, hasRecipe: Bool, isShort: Bool = false) -> CGFloat {
+        let oneLine: CGFloat = isShort ? 22 : 25
+        let twoLines: CGFloat = isShort ? 38 : 43
+        let gap: CGFloat = isShort ? shortRowGap : rowGap
         var sum: CGFloat = 0
         for (rank, count) in counts.enumerated() {
             let isOneLine: Bool = rank > 0 && count == 1
-            sum += edge + (isOneLine ? 25 : 43)
+            // Ab drei Sachen steht der Name in kleinerer Schrift.
+            let two: CGFloat = isShort && count > 2 ? 34 : twoLines
+            sum += edge + (isOneLine ? oneLine : two)
         }
         let rows: Int = counts.count + (hasEmptyToday ? 1 : 0)
-        sum += CGFloat(max(rows - 1, 0)) * rowGap
+        sum += CGFloat(max(rows - 1, 0)) * gap
         if hasEmptyToday { sum += emptyHeight + edge }
-        if hasRecipe { sum += 56 + rowGap }
+        if hasRecipe { sum += (isShort ? shortRecipeHeight : recipeHeight) + gap }
         return sum
     }
 
     /// Kopf und Fuß der Seite um die Böden herum.
-    static func frame(hasNote: Bool) -> CGFloat { 186 + (hasNote ? 26 : 0) }
+    /// Niedrig: Kopf 116, zwei Abstände 20, „Etwas hinzufügen“ 20 und 24 Luft bis zur Leiste; der Beispielhinweis steht neben dem Knopf.
+    static func frame(hasNote: Bool, isShort: Bool = false) -> CGFloat {
+        isShort ? 180 : 186 + (hasNote ? 26 : 0)
+    }
 }
 
 extension FoodArt {
@@ -160,6 +178,44 @@ struct BoldThing {
     }
 }
 
+/// Ein Name wird nie mit „…“ gekürzt: Ein langes Wort wird etwas kleiner; reicht das nicht, bricht es mit Trennstrich um.
+enum BoldName {
+    /// So weit darf ein Name schrumpfen, bevor er umbricht.
+    static let least: CGFloat = 0.75
+
+    /// - Parameter widest: Breite des längsten Wortes in voller Größe.
+    static func breaks(widest: CGFloat, width: CGFloat) -> Bool { widest * least > width }
+
+    static func widest(_ name: String, font: UIFont) -> CGFloat {
+        let words: [String] = name.split(separator: " ").map { String($0) }
+        return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+    }
+
+    /// Setzt an den Trennstellen unsichtbare weiche Trennstriche. Ohne Wörterbuch für die Sprache bleibt der Name, wie er ist.
+    static func hyphenated(_ name: String, locale: Locale) -> String {
+        let language: CFLocale = locale as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(language) else { return name }
+        let words: [String] = name.split(separator: " ").map { hyphenated(word: String($0), language: language) }
+        return words.joined(separator: " ")
+    }
+
+    private static func hyphenated(word: String, language: CFLocale) -> String {
+        let text = NSMutableString(string: word)
+        let all: CFRange = CFRangeMake(0, text.length)
+        var places: [Int] = []
+        var end: Int = text.length
+        while end > 0 {
+            let place: Int = CFStringGetHyphenationLocationBeforeIndex(word as CFString, end, all, 0, language, nil)
+            if place == kCFNotFound || place <= 0 || place >= end { break }
+            places.append(place)
+            end = place
+        }
+        // Von hinten nach vorn, damit die früheren Stellen gültig bleiben.
+        for place in places { text.insert("\u{00AD}", at: place) }
+        return text as String
+    }
+}
+
 /// Bild einer Sache, Fuß genau auf der Unterkante.
 private struct BoldFood: View {
     let thing: BoldThing
@@ -194,6 +250,7 @@ private struct BoldSlot: View {
     /// Sachen nebeneinander auf diesem Boden.
     let shown: Int
     let width: CGFloat
+    var isShort: Bool = false
     @Environment(\.colorScheme) private var colorScheme
 
     /// Eine einzelne Sache steht mit ihrer Menge in einer Zeile („Eier, 4 Stück“), auf „Heute“ darunter.
@@ -201,7 +258,13 @@ private struct BoldSlot: View {
 
     private var nameFont: Font {
         if shown > 2 { return .footnote.weight(.semibold) }
-        return rank == 0 ? .body.weight(.semibold) : .subheadline.weight(.semibold)
+        return rank == 0 && !isShort ? .body.weight(.semibold) : .subheadline.weight(.semibold)
+    }
+
+    /// Dieselbe Schrift wie `nameFont`, zum Messen.
+    private var nameMeasure: UIFont {
+        let style: UIFont.TextStyle = shown > 2 ? .footnote : (rank == 0 && !isShort ? .body : .subheadline)
+        return UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: .semibold)
     }
 
     var body: some View {
@@ -221,7 +284,7 @@ private struct BoldSlot: View {
             .frame(width: width, height: full, alignment: .bottom)
             .padding(.bottom, lift)
             text
-                .padding(.top, BoldFridgeMath.edge + 4)
+                .padding(.top, BoldFridgeMath.edge + (isShort ? 2 : 4))
         }
         .frame(width: width)
         .contentShape(Rectangle())
@@ -246,13 +309,16 @@ private struct BoldSlot: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: width)
         } else {
+            // Drei nebeneinander: Der Name darf fast die ganze Breite nutzen.
+            let room: CGFloat = max(width - (shown > 2 ? 2 : 6), 20)
+            let breaks: Bool = BoldName.breaks(widest: BoldName.widest(thing.name, font: nameMeasure), width: room)
             VStack(spacing: 0) {
-                // Ein einzelnes langes Wort wird etwas kleiner, statt mitten im Wort umzubrechen.
-                Text(thing.name)
+                // Ein einzelnes langes Wort wird etwas kleiner; ein sehr langes bricht mit Trennstrich um.
+                Text(breaks ? BoldName.hyphenated(thing.name, locale: TextLanguage.dates) : thing.name)
                     .font(nameFont)
                     .foregroundStyle(nameColor)
-                    .lineLimit(thing.name.contains(" ") ? 2 : 1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(breaks || thing.name.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.7)
                 if let note = thing.note, !note.isEmpty {
                     Text(note)
                         .font(thing.isAlert ? Font.footnote.weight(.semibold) : Font.footnote)
@@ -262,7 +328,7 @@ private struct BoldSlot: View {
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(width: max(width - 6, 20))
+            .frame(width: room)
         }
     }
 }
@@ -395,10 +461,11 @@ struct BoldFridge: View {
         let recipeDay: Int? = attached.firstIndex { $0 != nil }
         let isTodayEmpty: Bool = days.first?.kind != .today
         let counts: [Int] = days.map { $0.items.count }
-        let rest: CGFloat = BoldFridgeMath.frame(hasNote: hasNote)
-            + BoldFridgeMath.rest(counts: counts, hasEmptyToday: isTodayEmpty, hasRecipe: recipeDay != nil)
-        let scale: CGFloat = BoldFridgeMath.scale(available: viewport.height, ranks: Array(days.indices), rest: rest)
-        VStack(alignment: .leading, spacing: BoldFridgeMath.rowGap) {
+        let page: CGFloat = BoldFridgeMath.frame(hasNote: hasNote, isShort: isShort)
+        let rows: CGFloat = BoldFridgeMath.rest(counts: counts, hasEmptyToday: isTodayEmpty, hasRecipe: recipeDay != nil, isShort: isShort)
+        let least: CGFloat = isShort ? 0.5 : 0.62
+        let scale: CGFloat = BoldFridgeMath.scale(available: viewport.height, ranks: Array(days.indices), rest: page + rows, least: least)
+        VStack(alignment: .leading, spacing: isShort ? BoldFridgeMath.shortRowGap : BoldFridgeMath.rowGap) {
             if isTodayEmpty { emptyToday }
             ForEach(Array(days.enumerated()), id: \.element.id) { rank, day in
                 shelf(day, rank: rank, scale: scale)
@@ -408,6 +475,8 @@ struct BoldFridge: View {
             }
         }
     }
+
+    private var isShort: Bool { BoldFridgeMath.isShort(viewport.height) }
 
     private var dayWidth: CGFloat { BoldFridgeMath.dayWidth * min(max(textScale, 1), 1.25) }
 
@@ -446,7 +515,7 @@ struct BoldFridge: View {
                 ForEach(shown, id: \.shelfID) { item in
                     itemMenu(item) {
                         BoldSlot(thing: BoldThing(item, kind: day.kind, withDays: day.showsItemDays), rank: rank, scale: scale,
-                                 shown: day.items.count == 1 ? 1 : max(plan.shown, 2), width: slot)
+                                 shown: day.items.count == 1 ? 1 : max(plan.shown, 2), width: slot, isShort: isShort)
                     }
                 }
                 if !hidden.isEmpty { moreButton(hidden, zone: zone) }
@@ -484,7 +553,7 @@ struct BoldFridge: View {
                     .font(.system(size: 19, weight: .medium))
                     .accessibilityHidden(true)
                 Text(recipe.title)
-                    .font(.body.weight(.semibold))
+                    .font(isShort ? Font.subheadline.weight(.semibold) : Font.body.weight(.semibold))
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
@@ -499,8 +568,8 @@ struct BoldFridge: View {
             }
             .foregroundStyle(Kitchen.buttonText)
             .padding(.horizontal, 20)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .padding(.vertical, isShort ? 3 : 8)
+            .frame(maxWidth: .infinity, minHeight: isShort ? BoldFridgeMath.shortRecipeHeight : BoldFridgeMath.recipeHeight)
             .background(Kitchen.buttonFill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
