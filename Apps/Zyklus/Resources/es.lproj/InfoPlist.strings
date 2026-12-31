@@ -3,3 +3,4 @@
 "NSFaceIDUsageDescription" = "Abre Calendula si activas el bloqueo.";
 "NSHealthShareUsageDescription" = "Calendula lee tus días de regla solo cuando lo pides y los añade a tu diario en este iPhone.";
 "NSHealthUpdateUsageDescription" = "Calendula no escribe nada en Apple Health.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

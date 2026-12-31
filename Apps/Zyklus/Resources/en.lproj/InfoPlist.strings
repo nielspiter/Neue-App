@@ -3,3 +3,4 @@
 "NSFaceIDUsageDescription" = "Opens Calendula if you turn on the lock.";
 "NSHealthShareUsageDescription" = "Calendula reads your period days only when you tap to do so and adds them to your diary on this iPhone.";
 "NSHealthUpdateUsageDescription" = "Calendula writes nothing to Apple Health.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

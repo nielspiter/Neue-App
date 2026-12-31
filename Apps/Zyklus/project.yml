@@ -38,6 +38,7 @@ targets:
         CFBundleDisplayName: Calendula
         # Apple verlangt den Text, weil der gemeinsame Kern Kamera-Code enthält (Fehler 90683).
         NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSFaceIDUsageDescription: "Damit öffnest du Calendula, wenn du die Sperre einschaltest."
         NSHealthShareUsageDescription: "Calendula liest deine Periodentage nur, wenn du es antippst, und übernimmt sie in dein Tagebuch auf diesem iPhone."
         # Apple verlangt den Text auch von Apps, die nur lesen.

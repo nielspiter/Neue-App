@@ -3,3 +3,4 @@
 "NSFaceIDUsageDescription" = "Ouvre Calendula si tu actives le verrouillage.";
 "NSHealthShareUsageDescription" = "Calendula lit tes jours de règles uniquement quand tu le demandes et les ajoute à ton journal sur cet iPhone.";
 "NSHealthUpdateUsageDescription" = "Calendula n’écrit rien dans Apple Health.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

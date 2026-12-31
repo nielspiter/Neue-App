@@ -3,3 +3,4 @@
 "NSFaceIDUsageDescription" = "Opent Calendula als je de vergrendeling inschakelt.";
 "NSHealthShareUsageDescription" = "Calendula leest je menstruatiedagen alleen als je erop tikt en zet ze in je dagboek op deze iPhone.";
 "NSHealthUpdateUsageDescription" = "Calendula schrijft niets in Apple Health.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";
