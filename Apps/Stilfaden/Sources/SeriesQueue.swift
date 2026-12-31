@@ -115,7 +115,14 @@ final class SeriesWorker {
         var saved = false
         while let next = queue.pending().first {
             let item = queue.begin(next)
-            guard let data = try? Data(contentsOf: item.url), let image = UIImage(data: data) else {
+            guard let data = try? Data(contentsOf: item.url) else {
+                // Gerade nicht lesbar: Das Foto bleibt liegen und kommt beim nächsten Mal wieder dran, aber nicht ewig.
+                failed += 1
+                guard item.tries > Self.maxCuts else { break }
+                queue.remove(item)
+                continue
+            }
+            guard let image = UIImage(data: data) else {
                 queue.remove(item)
                 failed += 1
                 continue

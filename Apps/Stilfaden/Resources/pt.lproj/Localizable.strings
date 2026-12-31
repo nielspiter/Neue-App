@@ -404,6 +404,7 @@
 "road.wear.d" = "Escolha uma em «Hoje» e toque nela.";
 "sample.label" = "Exemplo";
 "save.failed.body" = "Está tudo como antes. Normalmente o iPhone está sem espaço: liberte algum e tente outra vez.";
+"save.failed.kept" = "O que escreveu continua aqui. Normalmente o iPhone está sem espaço: liberte algum e será guardado da próxima vez.";
 "save.failed.title" = "Não guardado";
 "scan.buy.title" = "Ver antes de comprar";
 "scan.describe" = "Para quê? Por exemplo, «casamento no jardim»";

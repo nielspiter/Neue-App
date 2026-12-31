@@ -404,6 +404,7 @@
 "road.wear.d" = "Auf „Heute“ eine wählen und antippen.";
 "sample.label" = "Beispiel";
 "save.failed.body" = "Es ist alles wie vorher. Meist ist der Speicher des iPhones voll: Mach etwas Platz und versuche es noch einmal.";
+"save.failed.kept" = "Was du geschrieben hast, steht noch da. Meist ist der Speicher des iPhones voll: Mach etwas Platz, dann wird es beim nächsten Speichern übernommen.";
 "save.failed.title" = "Nicht gespeichert";
 "scan.buy.title" = "Vor dem Kauf prüfen";
 "scan.describe" = "Wofür? Zum Beispiel „Hochzeit im Garten“";

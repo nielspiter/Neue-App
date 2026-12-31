@@ -404,6 +404,7 @@
 "road.wear.d" = "Wybierz jeden w „Dziś” i stuknij.";
 "sample.label" = "Przykład";
 "save.failed.body" = "Wszystko jest jak wcześniej. Zwykle brakuje miejsca na iPhonie: zwolnij trochę i spróbuj ponownie.";
+"save.failed.kept" = "To, co wpisano, nadal tu jest. Zwykle brakuje miejsca na iPhonie: zwolnij trochę, a przy następnym zapisie zostanie to zachowane.";
 "save.failed.title" = "Nie zapisano";
 "scan.buy.title" = "Sprawdź przed zakupem";
 "scan.describe" = "Na co? Na przykład „ślub w ogrodzie”";

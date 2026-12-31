@@ -118,6 +118,8 @@ enum OwnOutfits {
     }
 
     static let key = "stilfaden.own.outfits"
+    /// Nicht lesbare Kombis liegen hier, statt überschrieben zu werden.
+    static let damagedKey = "stilfaden.own.outfits.damaged"
 
     static func all(defaults: UserDefaults = .standard) -> [Entry] {
         guard let data = defaults.data(forKey: key) else { return [] }
@@ -125,7 +127,11 @@ enum OwnOutfits {
     }
 
     static func replaceAll(_ entries: [Entry], defaults: UserDefaults = .standard) {
-        defaults.set(try? JSONEncoder().encode(entries), forKey: key)
+        guard let data = try? JSONEncoder().encode(entries) else { return }
+        if let old = defaults.data(forKey: key), (try? JSONDecoder().decode([Entry].self, from: old)) == nil {
+            defaults.set(old, forKey: damagedKey)
+        }
+        defaults.set(data, forKey: key)
     }
 
     /// Speichert eine Kombi vorn in der Liste; dieselbe Auswahl gibt es nur einmal. Gibt false zurück, wenn zu wenig Teile.

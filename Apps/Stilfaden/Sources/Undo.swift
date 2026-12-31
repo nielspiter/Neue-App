@@ -43,15 +43,16 @@ final class UndoCenter {
 extension ModelContext {
     /// Der eine Weg zu speichern. Geht es nicht (meist ist das iPhone voll), steht alles wieder wie davor, und die App sagt es.
     /// Gibt zurück, ob wirklich gespeichert ist.
+    /// `keepsEdits`: für Getipptes. Es bleibt dann stehen und wird beim nächsten Speichern noch einmal versucht.
     @MainActor
     @discardableResult
-    func keep(tells: Bool = true, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+    func keep(tells: Bool = true, keepsEdits: Bool = false, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         do {
             if let write { try write(self) } else { try save() }
             return true
         } catch {
-            rollback()
-            if tells { SaveNotice.show() }
+            if !keepsEdits { rollback() }
+            if tells { SaveNotice.show(keepsEdits: keepsEdits) }
             return false
         }
     }
@@ -60,12 +61,12 @@ extension ModelContext {
 /// „Nicht gespeichert“ über der Seite, die gerade zu sehen ist, auch über Blättern und Vollbildern.
 @MainActor
 enum SaveNotice {
-    static func show() {
+    static func show(keepsEdits: Bool = false) {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow), var top = window.rootViewController else { return }
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
         guard !(top is UIAlertController) else { return }
-        let alert = UIAlertController(title: T("save.failed.title"), message: T("save.failed.body"), preferredStyle: .alert)
+        let alert = UIAlertController(title: T("save.failed.title"), message: T(keepsEdits ? "save.failed.kept" : "save.failed.body"), preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: T("common.close"), style: .cancel))
         top.present(alert, animated: true)
     }

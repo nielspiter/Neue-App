@@ -504,7 +504,7 @@ struct GarmentDetailView: View {
         if garment.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             garment.name = SeriesColor.name(category: garment.category.title, color: garment.colorName)
         }
-        context.keep()
+        context.keep(keepsEdits: true)
     }
 }
 

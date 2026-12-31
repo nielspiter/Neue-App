@@ -156,4 +156,22 @@ final class VorteileTests: XCTestCase {
         XCTAssertEqual(worker.failed, 1)
         XCTAssertTrue(queue.pending().isEmpty)
     }
+
+    /// Lässt sich ein Foto gerade nicht lesen, bleibt es liegen, blockiert die Serie aber nicht für immer.
+    func testUnreadablePhotoStaysForTheNextRun() async throws {
+        let queue = queue()
+        defer { queue.clear() }
+        let container = try container()
+        // Ein Ordner an der Stelle der Datei: Lesen geht nicht.
+        let name = SeriesQueue.name(stamp: Date(timeIntervalSince1970: 1), id: UUID(), category: .top, tries: 0)
+        try FileManager.default.createDirectory(at: queue.directory.appending(path: name), withIntermediateDirectories: true)
+        let worker = SeriesWorker(queue: queue), badges = BadgeStore(badges: [], storageKey: "stilfaden.tests.badges")
+        for tries in 1...SeriesWorker.maxCuts {
+            await worker.run(context: container.mainContext, badges: badges)
+            XCTAssertEqual(queue.pending().map(\.tries), [tries])
+            XCTAssertEqual(worker.failed, tries)
+        }
+        await worker.run(context: container.mainContext, badges: badges)
+        XCTAssertTrue(queue.pending().isEmpty)
+    }
 }

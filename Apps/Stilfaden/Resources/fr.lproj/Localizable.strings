@@ -404,6 +404,7 @@
 "road.wear.d" = "Choisissez-en une dans « Aujourd’hui ».";
 "sample.label" = "Exemple";
 "save.failed.body" = "Tout est comme avant. Le plus souvent, l’iPhone n’a plus de place : libérez de l’espace et réessayez.";
+"save.failed.kept" = "Ce que vous avez écrit est toujours là. Le plus souvent, l’iPhone n’a plus de place : libérez de l’espace et ce sera enregistré la prochaine fois.";
 "save.failed.title" = "Non enregistré";
 "scan.buy.title" = "Vérifier avant d’acheter";
 "scan.describe" = "Pour quoi ? Par exemple « mariage au jardin »";

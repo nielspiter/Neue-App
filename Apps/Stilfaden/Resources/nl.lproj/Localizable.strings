@@ -404,6 +404,7 @@
 "road.wear.d" = "Kies er een bij ‘Vandaag’ en tik erop.";
 "sample.label" = "Voorbeeld";
 "save.failed.body" = "Alles is zoals het was. Meestal is de iPhone vol: maak wat ruimte vrij en probeer het opnieuw.";
+"save.failed.kept" = "Wat je hebt geschreven, staat er nog. Meestal is de iPhone vol: maak wat ruimte vrij, dan wordt het de volgende keer opgeslagen.";
 "save.failed.title" = "Niet opgeslagen";
 "scan.buy.title" = "Checken voor je koopt";
 "scan.describe" = "Waarvoor? Bijvoorbeeld ‘bruiloft in de tuin’";

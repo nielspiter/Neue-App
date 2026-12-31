@@ -83,6 +83,18 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(OwnOutfits.all(defaults: defaults).count, 45)
     }
 
+    /// Nicht lesbare Kombis werden beiseitegelegt, bevor die nächste sie überschreibt.
+    func testDamagedOutfitsAreSetAside() throws {
+        let defaults = try store("damaged"), broken = Data("kaputt".utf8)
+        defaults.set(broken, forKey: OwnOutfits.key)
+        OwnOutfits.add([UUID(), UUID()], defaults: defaults)
+        OwnOutfits.add([UUID(), UUID()], defaults: defaults)
+        XCTAssertEqual(OwnOutfits.all(defaults: defaults).count, 2)
+        XCTAssertEqual(defaults.data(forKey: OwnOutfits.damagedKey), broken)
+        Wardrobe.clearSettings(defaults)
+        XCTAssertNil(defaults.data(forKey: OwnOutfits.damagedKey))
+    }
+
     func testPutBackKeepsThePlace() throws {
         let defaults = try store("place")
         for _ in 0..<3 { OwnOutfits.add([UUID(), UUID()], defaults: defaults) }

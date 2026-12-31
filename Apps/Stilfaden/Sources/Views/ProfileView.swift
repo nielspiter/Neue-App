@@ -260,7 +260,11 @@ struct ProfileView: View {
         Text(T("backup.footer")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
         row(T("backup.save")) { makeBackup() }
             .fileExporter(isPresented: $showExport, document: exportDoc, contentType: .json, defaultFilename: T("backup.file")) { result in
-                if case .success = result { message = T("backup.saved", garments.count) }
+                switch result {
+                case .success: message = T("backup.saved", garments.count)
+                // Selbst abgebrochen ist kein Fehler.
+                case .failure(let error): if (error as? CocoaError)?.code != .userCancelled { message = T("backup.failed.save") }
+                }
             }
         row(T("backup.load")) { showImport = true }
             .fileImporter(isPresented: $showImport, allowedContentTypes: [.json]) { result in load(result) }

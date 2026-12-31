@@ -404,6 +404,7 @@
 "road.wear.d" = "Pick one under “Today” and tap it.";
 "sample.label" = "Example";
 "save.failed.body" = "Everything is as it was before. Usually the iPhone storage is full: free up some space and try again.";
+"save.failed.kept" = "What you wrote is still there. Usually the iPhone storage is full: free up some space and it will be stored the next time the app saves.";
 "save.failed.title" = "Not saved";
 "scan.buy.title" = "Check before buying";
 "scan.describe" = "What for? For example “garden wedding”";
