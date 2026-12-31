@@ -335,7 +335,16 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Formwerk:** Die neue Sicherungsdatei enthält Körperfotos ohne Passwort; das steht in der App darunter. Empfehlung: so lassen, der Nutzer legt sie selbst ab.
 - **Aspekta:** Heute sind zwei Vergleiche gratis. Der Vorschlag „nur der erste gratis“ würde den Gratis-Umfang verkleinern und ist nicht umgesetzt.
 
-- **Valtago, Jahrespreis USA:** Auf einem Testbild lädt die App von Apple 49,99 $ im Jahr, geplant sind 29,99 €. Vermutlich ist für die USA ein anderer Preis hinterlegt. Vor dem Verkaufsstart entscheiden: angleichen oder so lassen.
+- **Preise: Bei Apple hinterlegt und in der App geplant weichen in acht Apps ab** (gefunden 31.12.; nichts geändert, weil Geld). Quelle Apple: `scripts/asc_preise.json` vom 28.11. (Konkurrenz minus etwa 10 %), Quelle App: `Recipe.swift`. Jahr / Monat in Euro:
+  - Valtago: Apple 53,99 / 5,99, App 29,99 / 5,99
+  - Briefklar: Apple 21,99 / 3,49, App 34,99 / 5,99
+  - Rotstift: Apple 28,99 / 4,99, App 29,99 / 5,99
+  - Restlos: Apple 26,99 / 5,99, App 14,99 / 2,99
+  - Kalorama: Apple 30,99 / 5,99, App 29,99 / 8,99
+  - Etikami: Apple 30,99 / 4,99, App 39,99 / 4,99
+  - Metriva: Apple 39,99 / 6,99, App 134,99 / 12,99
+  - Formwerk: Apple 39,99 / 6,99, App 39,99 / 9,99
+  - Vor dem Verkaufsstart je App eine Zahl festlegen. Verkauft wird immer der Preis bei Apple; die App zeigt im echten Betrieb von selbst diesen.
 
 ## Gesammelte Fragen aus den Sollplänen (31.12.2026, nichts davon eilt)
 - **Alle Apps:** Namen amtlich prüfen lassen, Preise bestätigen, Anschrift und E-Mail für Datenschutz- und Hilfeseiten (dort stehen Platzhalter).
