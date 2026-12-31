@@ -327,3 +327,9 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Falle Leiste und Bild: `.toolbarColorScheme(.dark)` lässt `toolbarBackground` vermutlich auch im hellen Modus die dunkle Fassung einer dynamischen Farbe nehmen. Das gibt eine Kante zum Bild darunter. Feste Farbe je Aussehen übergeben.
 - Am Gerät bestätigt (blind, drei Prüfer): Wortlaut Bezahlseite 3:0 und Gesprächsliste mit Sprechblase 3:0 (nur der oberste Eintrag neu, übrige Liste wie heute), GainPlate 06 3:0, Fangbuch Bezahlseite 3:0, Fangbuch Beißzeit 2:1, Pulsbuch Bericht 2:1. Damit 41 von 56 umgebauten Seiten besser. Kritik daraus ist auf den pruef2-Zweigen umgesetzt, noch ungetestet.
 - Runde 4: Bildideen für Formwerk, Leichtraum, Zeilenweise (ManuLinea), Fundwert, Zutatenklar, Habgut unter `claude/entwuerfe-spitze`, `entwuerfe/runde4/`. Blindvergleich läuft, erst danach bauen.
+
+### Nachtrag 31.12., 7:40 Uhr Wien: Runde 4 (sechs weitere Apps)
+- Entwürfe blind gegen heute: Formwerk 7,4 zu 5,6, ManuLinea 7,7 zu 6,5, Listinta 7,7 zu 6,4, Estimaro 7,3 zu 6,7, Habgut 7,2 zu 6,7, Leichtraum 6,4 zu 6,9 (heutige Seite bleibt, nur Mängel behoben).
+- **Gebaut am Gerät:** ManuLinea 7,3 zu 6,9 und Listinta 7,3 zu 6,6 (je 3:0), Formwerk „noch unsicher“ 6,8 zu 5,8 (3:0), Formwerk „5 % schmaler“ 7,0 zu 7,1 (1:2), Habgut 6,1 zu 7,2 (0:3). Danach alle vier überarbeitet, noch ungetestet.
+- **Lehre:** Ein Entwurfssieg gilt erst, wenn die gebaute Seite auch gewinnt. Zwischen Entwurf und Gerät gingen bis zu 1,1 Punkte verloren, vor allem durch andere Kopfzeile, verschobene Zeilen und Sonderzustände. Im Entwurf daher immer auch den häufigsten Sonderzustand zeichnen.
+- Geprüfte Stände von 30 Apps liegen auf den App-Zweigen („geprüfter Stand“), noch nicht zu TestFlight geladen (Freigabe bei Niels angefragt).
