@@ -417,6 +417,7 @@
 "done.home" = "Zum Grundriss";
 "home.value.short" = "Neu etwa";
 "home.things" = "%1$@ in %2$@ von %3$@ Räumen";
+"home.things.single" = "%@ in 1 Raum";
 "home.scan.room" = "%@ fotografieren";
 "home.check.few" = "%d Werte sind noch unsicher";
 "search.open" = "Suchen";

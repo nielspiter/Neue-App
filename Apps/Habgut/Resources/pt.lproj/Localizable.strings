@@ -417,6 +417,7 @@
 "done.home" = "Ver a planta";
 "home.value.short" = "Em novo cerca de";
 "home.things" = "%1$@ em %2$@ de %3$@ divisões";
+"home.things.single" = "%@ em 1 divisão";
 "home.scan.room" = "Fotografar: %@";
 "home.check.few" = "%d valores ainda são incertos";
 "search.open" = "Pesquisar";

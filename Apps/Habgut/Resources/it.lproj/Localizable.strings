@@ -417,6 +417,7 @@
 "done.home" = "Vai alla pianta";
 "home.value.short" = "A nuovo circa";
 "home.things" = "%1$@ in %2$@ di %3$@ stanze";
+"home.things.single" = "%@ in 1 stanza";
 "home.scan.room" = "Fotografa: %@";
 "home.check.few" = "%d valori sono ancora incerti";
 "search.open" = "Cerca";

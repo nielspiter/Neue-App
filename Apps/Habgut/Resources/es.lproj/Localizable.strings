@@ -417,6 +417,7 @@
 "done.home" = "Ir al plano";
 "home.value.short" = "A nuevo unos";
 "home.things" = "%1$@ en %2$@ de %3$@ habitaciones";
+"home.things.single" = "%@ en 1 habitación";
 "home.scan.room" = "Fotografiar: %@";
 "home.check.few" = "%d valores aún son dudosos";
 "search.open" = "Buscar";

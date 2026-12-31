@@ -416,7 +416,8 @@
 "done.next" = "Photographier la pièce suivante";
 "done.home" = "Voir le plan";
 "home.value.short" = "À neuf environ";
-"home.things" = "%1$@ dans %2$@ pièces sur %3$@";
+"home.things" = "%1$@, pièces : %2$@ sur %3$@";
+"home.things.single" = "%@ dans 1 pièce";
 "home.scan.room" = "Photographier : %@";
 "home.check.few" = "%d valeurs sont encore incertaines";
 "search.open" = "Rechercher";

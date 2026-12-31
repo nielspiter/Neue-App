@@ -417,6 +417,7 @@
 "done.home" = "Naar de plattegrond";
 "home.value.short" = "Nieuw ongeveer";
 "home.things" = "%1$@ in %2$@ van %3$@ kamers";
+"home.things.single" = "%@ in 1 kamer";
 "home.scan.room" = "%@ fotograferen";
 "home.check.few" = "%d waarden zijn nog onzeker";
 "search.open" = "Zoeken";

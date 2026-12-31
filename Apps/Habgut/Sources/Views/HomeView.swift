@@ -5,6 +5,7 @@ import PhotoCore
 /// Zuhause: die Wohnung als Modell mit einer Zahl. Der Knopf nennt den ersten Raum, der noch fehlt.
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     @Environment(ClaimBook.self) private var claim
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     let onScan: (Room?) -> Void
@@ -22,6 +23,9 @@ struct HomeView: View {
     /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @ScaledMetric(relativeTo: .largeTitle) private var boldSize: CGFloat = 46
+    /// Zeilenhöhen für die Höhe des Hauses.
+    @ScaledMetric(relativeTo: .subheadline) private var smallLine: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var bodyLine: CGFloat = 22
 
     private var items: [Item] { rooms.flatMap(\.items) }
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -55,15 +59,13 @@ struct HomeView: View {
             ScrollView {
                 FoldStack(fold: big ? nil : geo.size.height - PageGrid.top, maxGap: Self.foldGap, edge: Self.foldEdge) {
                     head(totals)
+                    // Größte Schrift: Der Knopf kommt vor dem Grundriss, damit er auch auf dem kleinen iPhone im ersten Bild steht.
+                    if big { scanButton.padding(.top, 20) }
+                    if big, totals.itemCount == 0 { emptyBody.padding(.top, 20) }
                     FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, large: big) { id in open(id) }
                         .padding(.top, 18)
-                    if big { scanButton.padding(.top, 20) }
                     rows(all, checkCount: totals.checkCount).padding(.top, 14)
-                    Button(T("rooms.edit")) { editRooms = true }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
-                        .frame(minHeight: 44)
-                        .padding(.top, 8)
-                        .accessibilityIdentifier("home.rooms")
+                    editButton.padding(.top, 8)
                     if !all.isEmpty { backupDate }
                 }
                 .padding(.horizontal, PageGrid.side)
@@ -82,12 +84,13 @@ struct HomeView: View {
         GeometryReader { geo in
             ScrollView {
                 FoldStack(fold: geo.size.height, maxGap: Self.foldGap, edge: Self.foldEdge) {
-                    // Haus und Boden bleiben ein Stück: Das Blau endet immer am Boden.
+                    // Kopf und Haus bleiben ein Stück: eine Blaufläche von der Uhr bis zur Unterkante des Hauses.
                     VStack(alignment: .leading, spacing: 0) {
                         boldHead(totals)
-                        HouseView(rooms: rooms.map { PlanRoom(room: $0) }, onTap: open, onEdit: { editRooms = true })
+                        HouseView(rooms: rooms.map { PlanRoom(room: $0) }, picture: housePicture(geo.size, all), onTap: open)
                     }
                     .background(HouseTone.sky)
+                    editButton.padding(.horizontal, PageGrid.side)
                     rows(all, checkCount: totals.checkCount).padding(.horizontal, PageGrid.side)
                     if !all.isEmpty { backupDate.padding(.horizontal, PageGrid.side).padding(.vertical, 12) }
                 }
@@ -101,22 +104,33 @@ struct HomeView: View {
         .background(Tone.page.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if totals.itemCount > 0 {
-                ToolbarItem(placement: .principal) {
-                    Text(valueTitle(totals)).font(.subheadline).foregroundStyle(HouseTone.softOnSky)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        // Vorgelesen wird die Zeile zusammen mit der Zahl.
-                        .accessibilityHidden(true)
-                }
-            }
-        }
         .toolbar(.visible, for: .navigationBar)
-        // Nur mit sichtbarem Grund achtet iOS auf die helle Uhr. Er hat genau die Farbe des Himmels darunter.
-        .toolbarBackground(HouseTone.sky, for: .navigationBar)
+        // Nur mit sichtbarem Grund achtet iOS auf die helle Uhr. Er hat genau die Farbe des Himmels darunter; Text steht dort keiner.
+        .toolbarBackground(HouseTone.barSky(isDark: scheme == .dark), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// So hoch, dass „Räume ändern“ und die erste Zeile noch ins erste Bild passen; auf dem kleinen iPhone wenigstens das ganze Haus.
+    private func housePicture(_ page: CGSize, _ all: [Item]) -> CGFloat {
+        let head: CGFloat = 2 * smallLine + 1.2 * min(boldSize, 54) + 2 * Self.boldSpacing + Self.boldFoot
+        let hasRow: Bool = claim.draft != nil || all.contains(where: \.needsCheck)
+        let row: CGFloat = hasRow ? bodyLine + smallLine + 28 : 0
+        // Der weiche Rand über dem Knopf und etwas Spielraum für die geschätzte Schrifthöhe.
+        let room: CGFloat = page.height - head - Self.foldEdge - 8
+        return HouseMath.fitted(rooms.map(\.kind), width: page.width, room: room, rows: 44 + row)
+    }
+
+    private static let boldSpacing: CGFloat = 2
+    private static let boldFoot: CGFloat = 16
+
+    private var editButton: some View {
+        Button { editRooms = true } label: {
+            Text(T("rooms.edit")).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("home.rooms")
     }
 
     @ViewBuilder private func boldHead(_ totals: Totals) -> some View {
@@ -130,7 +144,9 @@ struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
             } else {
                 let filled = rooms.filter { !$0.items.isEmpty }.count
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: Self.boldSpacing) {
+                    Text(valueTitle(totals)).font(.subheadline).foregroundStyle(HouseTone.softOnSky)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(totals.all.isZero ? T("value.none") : totals.headline)
                         .font(.system(size: min(boldSize, 54), weight: .light))
                         .kerning(-1.2)
@@ -138,7 +154,7 @@ struct HomeView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
-                    Text(T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)"))
+                    Text(Self.things(totals.itemCount, filled: filled, rooms: rooms.count))
                         .font(.subheadline).foregroundStyle(HouseTone.softOnSky)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -149,12 +165,19 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PageGrid.side)
-        .padding(.bottom, 18)
+        .padding(.bottom, Self.boldFoot)
+    }
+
+    /// „12 Sachen in 3 von 4 Räumen“, bei nur einem Raum „5 Sachen in 1 Raum“.
+    static func things(_ count: Int, filled: Int, rooms: Int) -> String {
+        let items: String = T("n.things", count)
+        if rooms == 1 { return T("home.things.single", items) }
+        return T("home.things", items, "\(filled)", "\(rooms)")
     }
 
     private func spokenHead(_ totals: Totals, filled: Int) -> String {
         let number: String = totals.all.isZero ? T("value.none") : totals.headline
-        let things: String = T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)")
+        let things: String = Self.things(totals.itemCount, filled: filled, rooms: rooms.count)
         return [valueTitle(totals), number, things].joined(separator: ", ")
     }
 
@@ -175,15 +198,21 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("home.empty.title")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(T("home.empty.body")).font(.body).foregroundStyle(Tone.mute)
+                // Bei größter Schrift steht der Satz unter dem Knopf.
+                if !big { emptyBody }
             }
             .fixedSize(horizontal: false, vertical: true)
         } else {
             let filled = rooms.filter { !$0.items.isEmpty }.count
             HeadNumber(above: valueTitle(totals),
                        number: totals.all.isZero ? T("value.none") : totals.headline,
-                       below: big ? nil : T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)"))
+                       below: big ? nil : Self.things(totals.itemCount, filled: filled, rooms: rooms.count))
         }
+    }
+
+    private var emptyBody: some View {
+        Text(T("home.empty.body")).font(.body).foregroundStyle(Tone.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func valueTitle(_ totals: Totals) -> String {

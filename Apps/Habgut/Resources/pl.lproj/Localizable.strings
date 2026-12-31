@@ -417,6 +417,7 @@
 "done.home" = "Przejdź do planu";
 "home.value.short" = "Jako nowe około";
 "home.things" = "%1$@, pokoje: %2$@ z %3$@";
+"home.things.single" = "%@ w 1 pomieszczeniu";
 "home.scan.room" = "Sfotografuj: %@";
 "home.check.few" = "%d wartości są jeszcze niepewne";
 "search.open" = "Szukaj";

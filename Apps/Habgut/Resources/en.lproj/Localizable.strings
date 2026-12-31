@@ -417,6 +417,7 @@
 "done.home" = "Go to the floor plan";
 "home.value.short" = "About this new";
 "home.things" = "%1$@ in %2$@ of %3$@ rooms";
+"home.things.single" = "%@ in 1 room";
 "home.scan.room" = "Photograph: %@";
 "home.check.few" = "%d values are still uncertain";
 "search.open" = "Search";
