@@ -6,8 +6,8 @@ import PhotoCore
 /// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
 /// blau = jetzt dran, bei Rückstand jeder offene Tag). Darunter nur die laufende Woche und was morgen kommt. Eine Hauptaktion: das nächste
 /// offene Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6 offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
-/// In der neuen Gestaltung (`BoldPlans.swift`) steht die Stelle von heute groß oben, das Buch darunter trägt seine Beschriftung selbst; die
-/// Tagesfelder stehen dann unter „Alle Tage“.
+/// In der neuen Gestaltung (`BoldPlans.swift`) steht die Stelle von heute groß oben, darunter das Buch und eine schmale Tagesleiste,
+/// die seine Farben erklärt; die Woche mit Wochentagen steht dann unter „Alle Tage“.
 /// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan liegt hier das Buch des ersten Plans, bereit zum Beginnen.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
@@ -185,7 +185,7 @@ struct PlansView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Ein Plan ohne Rückstand: groß, was heute dran ist (oder dass es schon gelesen ist), das Buch mit seiner Beschriftung, der Knopf.
+    /// Ein Plan ohne Rückstand: groß, was heute dran ist (oder dass es schon gelesen ist), das Buch, die Tagesleiste mit den Farben, der Knopf.
     private func boldSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let progress = e.progress
         let isUpcoming = progress.isUpcoming(now: nav.today)
@@ -196,14 +196,15 @@ struct PlansView: View {
         return VStack(alignment: .leading, spacing: 0) {
             planTitle(plan, isLead: false, minHeight: 28)
             boldTitle(state(e, plan: plan, overdue: []))
-            // Das Buch sagt selbst, wie viele Tage gelesen sind und noch kommen; ohne diese Beschriftung steht es hier.
-            standLine(place, toCome: isLarge || plan.length <= BookLeaf.most ? facts.toCome : 0)
+            standLine(place)
             if isLarge {
                 NextChapterButton(enrollment: e).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
-                boldBook(e, plan: plan, facts: facts).padding(.top, 16)
+                boldBook(e, plan: plan, facts: facts)
+                boldProgress(e, plan: plan, facts: facts).padding(.bottom, 16)
             } else {
                 boldBook(e, plan: plan, facts: facts)
-                NextChapterButton(enrollment: e).padding(.top, 4).padding(.bottom, 8)
+                boldProgress(e, plan: plan, facts: facts)
+                NextChapterButton(enrollment: e).padding(.top, 16).padding(.bottom, 8)
             }
             nextRow(e, plan: plan)
             Button { nav.plansPath.append(plan.id) } label: {
@@ -221,11 +222,12 @@ struct PlansView: View {
         return VStack(alignment: .leading, spacing: 0) {
             planTitle(plan, isLead: false, minHeight: 28)
             boldTitle(T("done.planHeadline"))
-            standLine(T("plan.finishedOn", date), toCome: 0)
+            standLine(T("plan.finishedOn", date))
             boldBook(e, plan: plan, facts: facts)
+            PlanKey(items: [PlanKeyItem(tone: .read, text: T("plans.daysRead", facts.done, plan.length))]).titleSize()
             Button { nav.plansPath.append(AppNav.newPlans) } label: { InkTitle(text: T("plans.new"), lines: 2) }
                 .buttonStyle(.ink)
-                .padding(.top, 4)
+                .padding(.top, 16)
                 .padding(.bottom, 8)
             // Dort lässt sich der Plan ansehen und noch einmal beginnen.
             Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
@@ -246,34 +248,34 @@ struct PlansView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func standLine(_ text: String, toCome: Int) -> some View {
-        AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(text).frame(maxWidth: .infinity, alignment: .leading)
-            if toCome > 0 { Text(T(toCome == 1 ? "plans.toCome1" : "plans.toCome", toCome)) }
-        }
-        .font(.body)
-        .foregroundStyle(Palette.muted)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+    private func standLine(_ text: String) -> some View {
+        Text(text)
+            .font(.body)
+            .foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Das Buch mit Beschriftung: kurze Pläne mit der Nummer jedes Tages an seinem Blatt, längere mit „4 Tage gelesen“, „Heute“ und
-    /// „noch 25 Tage“. Tipp öffnet „Alle Tage“.
+    /// Das Buch ohne Beschriftung, nah am Kopf. Tipp öffnet „Alle Tage“.
     private func boldBook(_ e: PlanEnrollment, plan: ReadingPlan, facts: PlanFacts) -> some View {
         let done = Set(e.completedDays)
         let current = e.progress.currentDay
+        let isShort = plan.length <= BookLeaf.most
+        let width = PlanBookRoom.width(page: UIScreen.main.bounds.width, isLow: isLow, isShort: isShort)
+        let blank = PlanBookRoom.blank(isShort: isShort)
+        let top: CGFloat = PlanBookRoom.gap - blank.top * width
+        let bottom: CGFloat = PlanBookRoom.gap - blank.bottom * width
         return Button { nav.plansPath.append(plan.id) } label: {
             Group {
-                if plan.length <= BookLeaf.most {
-                    BookPicture(leaves: numberedLeaves(plan, done: done, current: current), word: facts.nowTitle)
-                        .frame(maxWidth: isLow ? 230 : 330)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, isLow ? 20 : 34)
+                if isShort {
+                    BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: []), showsLabels: false)
                 } else {
-                    PlanBookStage(leaves: PlanBook.leaves(length: plan.length, done: done, current: current), facts: facts,
-                                  isLow: isLow, showsLabels: !isLarge)
+                    PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current))
                 }
             }
+            .frame(width: width)
+            .frame(maxWidth: .infinity)
+            .padding(.top, top)
+            .padding(.bottom, bottom)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -284,11 +286,12 @@ struct PlansView: View {
         .accessibilityValue(T("plans.daysRead", facts.done, plan.length))
     }
 
-    private func numberedLeaves(_ plan: ReadingPlan, done: Set<Int>, current: Int?) -> [BookLeaf] {
-        plan.days.compactMap { day -> BookLeaf? in
-            guard let ref = day.chapters.first else { return nil }
-            let state: BookLeaf.State = day.index == current ? .now : (done.contains(day.index) ? .read : .open)
-            return BookLeaf(ref: ref, label: "\(day.index + 1)", state: state)
+    /// Direkt unter dem Buch: die Tage um heute in den Farben der Blätter, darunter, was die Farben heißen.
+    private func boldProgress(_ e: PlanEnrollment, plan: ReadingPlan, facts: PlanFacts) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            PlanStrip(plan: plan, progress: e.progress) { open(plan, day: $0) }
+            // VoiceOver hört den Stand schon an jedem Tag.
+            PlanKey(items: PlanKeyItem.items(facts)).titleSize().accessibilityHidden(true)
         }
     }
 
@@ -845,7 +848,7 @@ struct PlanDetailView: View {
                     PlanBar(fraction: PlanStand.fraction(plan, done: done))
                         .padding(.top, 8)
                 }
-                // Neue Gestaltung: Die Tagesfelder der Woche stehen hier statt auf „Pläne“.
+                // Neue Gestaltung: Die Woche mit Wochentagen steht hier statt auf „Pläne“.
                 if let progress, LookVariant.shown(lookRaw) == .bold {
                     PlanWeek(plan: plan, progress: progress, overdue: openDays, today: nav.today) { open($0) }
                         .padding(.top, 16)

@@ -409,11 +409,9 @@ X = [
  ("search.with", "Verse mit „%1$@“ (%2$d)", "Verses with “%1$@” (%2$d)"),
  ("search.hint", "Versuche ein anderes Wort oder nur den Anfang.", "Try another word or just its beginning."),
  ("search.byTopic", "Oder Verse zu einem Thema", "Or verses on a topic"),
- # „Pläne“ mit beschriftetem Buch (31.12.2026, nur neue Gestaltung); die Zeile mit der Zahl steht groß
+ # „Pläne“ (31.12.2026, nur neue Gestaltung)
  ("plans.until", "bis %@", "until %@"),
  ("plans.count1", "1 Plan", "1 plan"), ("plans.count", "%d Pläne", "%d plans"),
- ("plans.book.read", "%d Tage\ngelesen", "%d days\nread"), ("plans.book.read1", "1 Tag\ngelesen", "1 day\nread"),
- ("plans.book.toCome", "noch\n%d Tage", "%d days\nto go"), ("plans.book.toCome1", "noch\n1 Tag", "1 day\nto go"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>

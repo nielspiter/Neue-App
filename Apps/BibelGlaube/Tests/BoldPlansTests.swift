@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import BibelGlaube
 
-/// „Pläne“ in der neuen Gestaltung: die Zahlen am Buch und die Lage der Beschriftungen.
+/// „Pläne“ in der neuen Gestaltung: die Zahlen, die Tagesleiste und die Farben unter dem Buch.
 final class BoldPlansTests: XCTestCase {
     private let calendar = TextLanguage.calendar
 
@@ -20,17 +20,17 @@ final class BoldPlansTests: XCTestCase {
         let made = try facts([0, 1, 2, 3])
         XCTAssertEqual(made.day, 4)
         XCTAssertEqual(made.done, 4)
-        XCTAssertEqual(made.toCome, 25)
-        XCTAssertEqual(made.done + 1 + made.toCome, 30)
+        XCTAssertEqual(made.ahead, 25)
+        XCTAssertEqual(made.done + 1 + made.ahead, 30)
         XCTAssertEqual(made.nowTitle, T("tab.today"))
         XCTAssertEqual(made.end, try day(1, 21, 2027))
     }
 
-    /// Heute ist gelesen: Das blaue Blatt gehört zu morgen und zählt zu dem, was noch kommt.
+    /// Heute ist gelesen: Das blaue Blatt gehört zu morgen.
     func testFactsWhenTodayIsRead() throws {
         let made = try facts([0, 1, 2, 3, 4])
         XCTAssertEqual(made.done, 5)
-        XCTAssertEqual(made.toCome, 25)
+        XCTAssertEqual(made.ahead, 24)
         XCTAssertEqual(made.nowTitle, T("common.tomorrow"))
         // Einen Tag vorausgelesen: kein falsches „Morgen“.
         XCTAssertEqual(try facts([0, 1, 2, 3, 4, 5]).nowTitle, T("plan.day", 7))
@@ -39,102 +39,62 @@ final class BoldPlansTests: XCTestCase {
     func testFactsAtBothEnds() throws {
         let first = try facts([], start: day(12, 27))
         XCTAssertEqual(first.done, 0)
-        XCTAssertEqual(first.toCome, 29)
+        XCTAssertEqual(first.ahead, 29)
         XCTAssertEqual(first.nowTitle, T("tab.today"))
         let upcoming = try facts([], start: day(1, 1, 2027))
-        XCTAssertEqual(upcoming.toCome, 30)
+        XCTAssertEqual(upcoming.ahead, 29)
         XCTAssertEqual(upcoming.nowTitle, T("plan.day", 1))
         let last = try facts(Set(0..<4), length: 5)
-        XCTAssertEqual(last.toCome, 0)
+        XCTAssertEqual(last.ahead, 0)
         XCTAssertEqual(last.end, try day(12, 27))
         let finished = PlanFacts(finished: 16)
         XCTAssertEqual(finished.done, 16)
-        XCTAssertEqual(finished.toCome, 0)
+        XCTAssertEqual(finished.ahead, 0)
         XCTAssertNil(finished.nowTitle)
     }
 
-    func testBookTexts() throws {
-        XCTAssertNil(PlanBookStage.readText(0))
-        XCTAssertNil(PlanBookStage.toComeText(0))
-        for text in [PlanBookStage.readText(1), PlanBookStage.readText(4), PlanBookStage.toComeText(1), PlanBookStage.toComeText(25)] {
-            let lines = try XCTUnwrap(text).lines
-            XCTAssertEqual(lines.count, 2)
-            XCTAssertEqual(lines.filter(\.isBig).count, 1, "Die Zeile mit der Zahl ist groß")
+    /// Die Leiste zeigt immer den Tag, der dran ist, und davor bis zu vier frühere.
+    func testStripKeepsReadDaysInView() {
+        XCTAssertEqual(PlanStripDays.shown(length: 30, day: 0), 0..<7)
+        XCTAssertEqual(PlanStripDays.shown(length: 30, day: 4), 0..<7)
+        XCTAssertEqual(PlanStripDays.shown(length: 30, day: 7), 3..<10)
+        XCTAssertEqual(PlanStripDays.shown(length: 30, day: 29), 23..<30)
+        XCTAssertEqual(PlanStripDays.shown(length: 5, day: 3), 0..<5)
+        XCTAssertTrue(PlanStripDays.shown(length: 0, day: 0).isEmpty)
+        for length in [5, 7, 10, 30, 365] {
+            for day in 0..<length {
+                let shown = PlanStripDays.shown(length: length, day: day)
+                XCTAssertTrue(shown.contains(day), "\(length), \(day)")
+                XCTAssertEqual(shown.count, min(7, length))
+                XCTAssertTrue(day == 0 || shown.contains(day - 1), "\(length), \(day)")
+            }
         }
-        let long = PlanBookText(word: "Aujourd’hui")
-        XCTAssertLessThan(long.size(isLow: false).width, 100)
     }
 
-    func testOutlineFollowsTheLeaves() throws {
+    /// Erklärt werden nur Farben, die gerade vorkommen.
+    func testKeyNamesOnlyShownColors() throws {
+        let middle = PlanKeyItem.items(try facts([0, 1, 2, 3]))
+        XCTAssertEqual(middle.map(\.tone), [.read, .now, .open])
+        XCTAssertEqual(middle[1].text, T("tab.today"))
+        XCTAssertEqual(middle[0].text.lowercased(), T("week.read").lowercased())
+        XCTAssertEqual(middle[2].text.lowercased(), T("plan.open").lowercased())
+        XCTAssertEqual(PlanKeyItem.items(try facts([], start: day(12, 27))).map(\.tone), [.now, .open])
+        XCTAssertEqual(PlanKeyItem.items(try facts(Set(0..<4), length: 5)).map(\.tone), [.read, .now])
+        XCTAssertEqual(PlanKeyItem.items(PlanFacts(finished: 16)).map(\.tone), [.read])
+    }
+
+    /// Der abgezogene Rand der Bilder ist wirklich leer: Kein Blatt ragt in den Kopf.
+    func testBlankEdgeHoldsNoLeaf() throws {
+        let top = PlanBookRoom.blank(isShort: false).top * CGFloat(PlanBook.pixelWidth)
         for count in PlanBook.sets {
-            let outline = try XCTUnwrap(PlanBookOutline.load(count), "\(count)")
-            XCTAssertEqual(outline.tips.count, count)
-            XCTAssertEqual(outline.top.count, Int(PlanBook.size.width))
-            for (left, right) in zip(outline.tips, outline.tips.dropFirst()) { XCTAssertLessThanOrEqual(left.x, right.x + 3, "\(count)") }
-            // In der Mitte stehen die Blätter am höchsten, neben dem Fächer steht keins.
-            let middle = outline.tips[count / 2]
-            XCTAssertLessThan(middle.y, outline.tips[0].y)
-            XCTAssertLessThan(middle.y, outline.tips[count - 1].y)
-            XCTAssertEqual(outline.top.first, .infinity)
+            let map = try XCTUnwrap(PlanBook.map(count))
+            let first = try XCTUnwrap(map.firstIndex { $0 > 0 })
+            XCTAssertGreaterThanOrEqual(CGFloat(first / PlanBook.pixelWidth), top, "\(count)")
         }
-        XCTAssertNil(PlanBookOutline.load(12))
-    }
-
-    /// Jede Planlänge, jeder Tag, jede Bildschirmbreite: nichts deckt ein Blatt oder eine andere Beschriftung zu, nichts ragt hinaus.
-    func testLabelsNeverTouch() throws {
-        let words = [T("tab.today"), "Aujourd’hui", "Vandaag"]
-        let pages: [(CGFloat, Bool)] = [(320, true), (375, true), (375, false), (393, false), (430, false), (440, false)]
-        for length in PlanBook.sets + [90, 365] {
-            let count = PlanBook.sets.contains(length) ? length : 30
-            let outline = try XCTUnwrap(PlanBookOutline.load(count))
-            for (width, isLow) in pages {
-                let imageWidth = PlanBookStage.imageWidth(page: width, isLow: isLow)
-                let imageHeight = imageWidth * PlanBook.size.height / PlanBook.size.width
-                let image = CGRect(x: (width - imageWidth) / 2, y: PlanBookLabels.lift, width: imageWidth, height: imageHeight)
-                for slot in 0..<count {
-                    let done = PlanBook.span(slot, of: count, length: length).lowerBound
-                    let read = PlanBookStage.readText(done)?.size(isLow: isLow)
-                    let toCome = PlanBookStage.toComeText(length - done - 1)?.size(isLow: isLow)
-                    for word in words {
-                        let now = PlanBookText(word: word).size(isLow: isLow)
-                        let made = PlanBookLabels.place(outline, image: image, width: width, slot: slot, read: read, now: now, toCome: toCome)
-                        let name = "\(length) Tage, Blatt \(slot + 1), Breite \(width), \(word)"
-                        check(made, outline: outline, image: image, width: width, name: name)
-                    }
-                }
+        for page: CGFloat in [320, 375, 393, 440] {
+            for isShort in [true, false] {
+                XCTAssertLessThanOrEqual(PlanBookRoom.width(page: page, isLow: false, isShort: isShort), page)
             }
-        }
-    }
-
-    private func check(_ made: PlanBookLabels, outline: PlanBookOutline, image: CGRect, width: CGFloat, name: String) {
-        let shown = [made.read, made.now, made.toCome].compactMap { $0 }
-        XCTAssertNotNil(made.now, name)
-        let scale = image.width / PlanBook.size.width
-        for (index, rect) in shown.enumerated() {
-            XCTAssertGreaterThanOrEqual(rect.minX, PlanBookLabels.margin - 0.01, name)
-            XCTAssertLessThanOrEqual(rect.maxX, width - PlanBookLabels.margin + 0.01, name)
-            XCTAssertGreaterThanOrEqual(rect.minY, 0, name)
-            for other in shown.dropFirst(index + 1) { XCTAssertFalse(rect.intersects(other), name) }
-            var highest: CGFloat = .infinity
-            for (x, y) in outline.top.enumerated() {
-                let place = image.minX + (CGFloat(x) + 0.5) * scale
-                if place > rect.minX, place < rect.maxX { highest = min(highest, image.minY + y * scale) }
-            }
-            XCTAssertLessThanOrEqual(rect.maxY, highest, name)
-        }
-    }
-
-    /// Mitte des Plans im Beispiel: „Heute“ steht über seinem Blatt.
-    func testNowStandsAtItsLeaf() throws {
-        let outline = try XCTUnwrap(PlanBookOutline.load(30))
-        let image = CGRect(x: 0, y: PlanBookLabels.lift, width: 420, height: 420 * 256 / 393)
-        let now = CGSize(width: 62, height: 26)
-        for slot in 0..<30 {
-            let made = PlanBookLabels.place(outline, image: image, width: 420, slot: slot, read: CGSize(width: 72, height: 45), now: now,
-                                            toCome: CGSize(width: 84, height: 45))
-            let rect = try XCTUnwrap(made.now)
-            let tip = outline.tips[slot].x * 420 / 393
-            XCTAssertLessThan(abs(rect.midX - tip), 40, "Blatt \(slot + 1)")
         }
     }
 }

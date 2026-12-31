@@ -405,10 +405,6 @@
 "plans.until" = "until %@";
 "plans.count1" = "1 plan";
 "plans.count" = "%d plans";
-"plans.book.read" = "%d days\nread";
-"plans.book.read1" = "1 day\nread";
-"plans.book.toCome" = "%d days\nto go";
-"plans.book.toCome1" = "1 day\nto go";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

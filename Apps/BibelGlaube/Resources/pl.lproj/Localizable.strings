@@ -405,10 +405,6 @@
 "plans.until" = "do %@";
 "plans.count1" = "1 plan";
 "plans.count" = "plany: %d";
-"plans.book.read" = "za tobą\n%d dni";
-"plans.book.read1" = "za tobą\n1 dzień";
-"plans.book.toCome" = "jeszcze\n%d dni";
-"plans.book.toCome1" = "jeszcze\n1 dzień";
 "book.GEN" = "Rodzaju";
 "book.EXO" = "Wyjścia";
 "book.LEV" = "Kapłańska";

@@ -2035,26 +2035,6 @@
   "en": "%d plans"
  },
  {
-  "key": "plans.book.read",
-  "de": "%d Tage\ngelesen",
-  "en": "%d days\nread"
- },
- {
-  "key": "plans.book.read1",
-  "de": "1 Tag\ngelesen",
-  "en": "1 day\nread"
- },
- {
-  "key": "plans.book.toCome",
-  "de": "noch\n%d Tage",
-  "en": "%d days\nto go"
- },
- {
-  "key": "plans.book.toCome1",
-  "de": "noch\n1 Tag",
-  "en": "1 day\nto go"
- },
- {
   "key": "book.GEN",
   "de": "1. Mose",
   "en": "Genesis"

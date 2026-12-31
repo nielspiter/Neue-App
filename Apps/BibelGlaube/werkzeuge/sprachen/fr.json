@@ -471,9 +471,5 @@
  "search.byTopic": "Ou des versets sur un thème",
  "plans.until": "jusqu’au %@",
  "plans.count1": "1 plan",
- "plans.count": "%d plans",
- "plans.book.read": "%d jours\nlus",
- "plans.book.read1": "1 jour\nlu",
- "plans.book.toCome": "encore\n%d jours",
- "plans.book.toCome1": "encore\n1 jour"
+ "plans.count": "%d plans"
 }
