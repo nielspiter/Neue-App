@@ -308,3 +308,4 @@
 "pay.restore.offline.title" = "App Store injoignable";
 "pay.restore.offline.message" = "Impossible de vérifier ton abonnement pour le moment. Vérifie ta connexion Internet et réessaie.";
 "remind.blocked" = "Les notifications de Pakuno sont désactivées sur cet iPhone. Aucun rappel n’arrivera.";
+"paywall.renewsLine" = "%@, renouvellement automatique";

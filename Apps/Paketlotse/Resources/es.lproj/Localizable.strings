@@ -308,3 +308,4 @@
 "pay.restore.offline.title" = "No se pudo contactar con el App Store";
 "pay.restore.offline.message" = "No se pudo comprobar si tienes una suscripción. Comprueba tu conexión a internet e inténtalo otra vez.";
 "remind.blocked" = "Las notificaciones de Pakuno están desactivadas en este iPhone. No llegará ningún aviso.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
