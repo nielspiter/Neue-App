@@ -3,6 +3,13 @@
 Jeder Chat (beide Konten, alle Repos) liest diese Datei zu Beginn. Hier steht in Kurzform alles, was der Inhaber festgelegt hat, damit er nichts zweimal sagen muss.
 Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFAHREN.md (Dauerregel). Neue Wünsche: sofort hier als Zeile ergänzen (Datum, Kurzform, Verweis).
 
+
+## Nie pausieren (Inhaber, 31.12.2026, 16:36 und 16:37 Uhr)
+„Ich habe nie gesagt, du sollst die Fertigstellung der Apps pausieren.“ „… egal welche Störung es ist, … dass man halt weiterarbeiten muss an diesen Sachen. Ich will nicht immer daran erinnern.“
+- An den Apps wird durchgehend gearbeitet. Stockt etwas (keine freien GitHub-Rechner, Apples Tagesgrenze, Mac gesperrt), sofort anderes tun: entwerfen, bauen, Code prüfen, benoten.
+- Vor jedem Warten einen eigenen Weckruf setzen, der die Störung erneut prüft.
+- Das hebt keine Sperre auf (Mac, Uploads, nichts veröffentlichen).
+
 ## VORRANG VOR ALLEM ANDEREN: Niveau preisgekrönter Apps (30.12.2026, dauerhaft, bindend, beide Zugänge, auch alle künftigen Apps)
 - **Vorrang (Inhaber, 30.12.2026):** „Das ist die vorrangige Aufgabe.“ Kommen weitere Aufgaben dazu, etwa die Installation auf dem Handy, wird diese Arbeit dafür nicht unterbrochen.
 - **Ziel:** „Wir haben hohe Ziele, wir wollen die besten Apps bauen.“ Mindestens 9 von 10, orientiert an preisgekrönten Apps. Gilt für alle Gesichtspunkte: Strategie, Gestaltung bis in die Feinheiten, Benutzerführung, Bedienbarkeit, Nutzererfahrung, Funktion.

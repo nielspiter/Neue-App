@@ -377,3 +377,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Danach behoben, noch nicht neu benotet: Nachgefragt (Fußbereich auf dem SE, „Kein klares Zeichen“ klar anders als „Vorsicht“), Entdeckerfuchs (Wörter unter den Warnzeichen, Verbotsbalken), Rotstift (Schwärzung beschriftet), Haarbild, Vorfahrt, Grünteller, Spurenfrei, Wandklar, Rezeptheft, Rasenrat, MedizinWissen.
 - Getestet, 0 Fehler: Vorfahrt 114, Nachgefragt 96, Paketlotse 170, Bauchgefühl 206, Entdeckerfuchs 142, Lächelcheck 90, Spurenfrei 357 (Stände vor den letzten Änderungen).
 - Lehre: Dieselben Mängel nennen beide Prüfer unabhängig: fester Fußbereich verdeckt auf dem SE den Inhalt, derselbe Warnsatz mehrfach, Zeichen ohne Wort, kleine hellgraue Begründungen, halb verdeckte Zeilen am unteren Rand.
+
+## Nachtrag 31.12., 17:10 Uhr Wien: schwache Zustände (Runde 12 und 13)
+- Blindrunde 6 am Gerät (neu:bisher): Rasenrat 7,2:6,2, Rasenrat Gift 7,0:6,4, Haarbild „Nicht vergleichbar“ 6,8:6,0 (alle 3:0).
+- Getestet und auf dem App-Zweig: Wandklar 036a746a5 (153), Spurenfrei 1be99ff7c (359), Vorfahrt a79783826 (115), Farbsaison 7e79bffd4 (110), Verabredet d40b3a76f (154), Restitu (199), MedizinWissen d46707742 (126).
+- Verfahren ab jetzt: je App die zwei Zustände suchen, an denen Nutzer hängen bleiben (kein Netz, nicht erkannt, keine Erlaubnis, erster Tag, Rückstand), entwerfen und gleich als Variante bauen; der Vergleich am Gerät entscheidet. Hauptseiten bleiben.
+- Gebaut, UNGETESTET auf claude/pruef2-<app>: Runde 12 Fangbuch, SchlafTagebuch, Wortlaut, JagdKarte, Pulsbuch, Kartenwert, Handfest, Haltungscheck; Runde 13 BibelGlaube, GainPlate, Notenpult, Hausrunde, Bauchgefuehl, Laechelcheck, MedizinWissen, Preiswacht, Ketoblick, Startbahn. Dazu Fehler behoben in Wandklar, Haarbild, Hausakte.
+- Umschalter „Bisher / Neu“ jetzt auch in Handfest, MedizinWissen, Preiswacht, Ketoblick, Startbahn: vor dem Einreichen LookVariant.inThisBuild auf false.
+- auswahl.py (Zweig claude/pruef-lauf) nimmt jetzt auch Dunkel-Zeilen über „namen“.
