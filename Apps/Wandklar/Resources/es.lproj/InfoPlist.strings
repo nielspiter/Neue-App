@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Murento fotografía manchas en paredes y techos para valorar moho, humedad y daños en la construcción.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";
