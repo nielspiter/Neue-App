@@ -1,3 +1,4 @@
 "NSMicrophoneUsageDescription" = "Fonotinta graba conversaciones para que pueda leerlas más tarde. El audio permanece en este iPhone.";
 "NSSpeechRecognitionUsageDescription" = "Fonotinta transcribe sus grabaciones con el reconocimiento de voz de este iPhone. No se envía nada.";
 "NSCameraUsageDescription" = "La cámara solo se usa para las fotos hechas en la app.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

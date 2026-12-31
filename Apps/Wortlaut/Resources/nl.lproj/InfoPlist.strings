@@ -1,3 +1,4 @@
 "NSMicrophoneUsageDescription" = "Fonotinta neemt gesprekken op, zodat u ze later kunt nalezen. Het geluid blijft op deze iPhone.";
 "NSSpeechRecognitionUsageDescription" = "Fonotinta schrijft uw opnamen uit met de spraakherkenning van deze iPhone. Er wordt niets verstuurd.";
 "NSCameraUsageDescription" = "De camera wordt alleen gebruikt voor foto’s die in de app worden gemaakt.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";
