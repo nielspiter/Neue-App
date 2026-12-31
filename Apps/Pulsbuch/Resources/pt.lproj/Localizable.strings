@@ -374,3 +374,10 @@
 "goal.page.3" = "Pergunte ao seu médico qual é o objetivo em casa.";
 "goal.page.continue" = "Continuar sem comparação";
 "goal.page.other" = "Escolher outro objetivo";
+"history.misses" = "Fora do objetivo: %@";
+"history.on.morning" = "%@ de manhã";
+"history.on.daytime" = "%@ durante o dia";
+"history.on.evening" = "%@ à noite";
+"history.on.night" = "%@ de madrugada";
+"history.gap" = "%1$@: %2$@";
+"history.week" = "A sua semana de medições: %1$d de %2$d";

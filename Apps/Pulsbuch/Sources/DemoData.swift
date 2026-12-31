@@ -23,7 +23,10 @@ enum DemoData {
                 people.save(Medication(name: "Medikament A", dose: "5 mg", since: "2026-03-02"), for: Person.mainID)
                 people.save(Medication(name: "Medikament B", dose: "10 mg"), for: Person.mainID)
             }
-            for reading in samples() { context.insert(reading) }
+            // `-shotNoTarget YES`: kein Ziel eingetragen. `-shotFew YES`: erst gestern begonnen.
+            if defaults.bool(forKey: "shotNoTarget") { people.setTarget(nil, for: Person.mainID) }
+            let begin = defaults.bool(forKey: "shotFew") ? Insights.start(days: 2) : .distantPast
+            for reading in samples() where reading.date >= begin { context.insert(reading) }
             // `-shotVeryHigh YES`: gerade eben ein sehr hoher Wert.
             if defaults.bool(forKey: "shotVeryHigh") {
                 context.insert(Reading(date: AppClock.now.addingTimeInterval(-60), systolic: 184, diastolic: 100, pulse: 88, tags: [.sitting, .leftArm]))

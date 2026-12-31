@@ -10,6 +10,7 @@ struct HistoryView: View {
     let onAdd: () -> Void
     @Environment(People.self) private var people
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var period: Period = .week
     @State private var daypart: Daypart?
     @State private var tag: ReadingTag?
@@ -22,6 +23,7 @@ struct HistoryView: View {
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     private var isFiltered: Bool { daypart != nil || tag != nil }
 
     private var selected: [ReadingValue] {
@@ -35,6 +37,32 @@ struct HistoryView: View {
     }
 
     var body: some View {
+        Group {
+            if isBold { bold } else { classic }
+        }
+        .sheet(item: $opened) { DaySheet(day: $0.day) }
+        .onAppear {
+            #if DEBUG
+            // Nur für automatische Bildschirmfotos: gestern geöffnet, Zeitraum und Tageszeit gewählt.
+            let defaults = UserDefaults.standard
+            if defaults.string(forKey: "shotOpen") == "day" { opened = OpenDay(day: Insights.start(days: 2)) }
+            if let wanted = defaults.string(forKey: "shotPeriod").flatMap(Period.init(rawValue:)) { period = wanted }
+            if let wanted = defaults.string(forKey: "shotPart").flatMap(Daypart.init(rawValue:)) { daypart = wanted }
+            #endif
+        }
+    }
+
+    /// Neue Gestaltung: Die Liste ist das Bild (`BoldHistoryPage`). Den Grund malt `RootView` bis unter die Leiste.
+    private var bold: some View {
+        VStack(spacing: 0) {
+            PageHead(title: T("tab.history"), size: 22) { filterMenu }
+                .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
+            BoldHistoryPage(all: readings.map(\.value), shown: selected, person: people.active, isFiltered: isFiltered,
+                            period: $period, onOpen: { opened = OpenDay(day: $0) }, onAdd: onAdd) { emptyState }
+        }
+    }
+
+    private var classic: some View {
         let shown = selected
         let hasLegend = needsLegend(shown)
         return VStack(spacing: 0) {
@@ -60,13 +88,6 @@ struct HistoryView: View {
             }
         }
         .background(Praxis.paper)
-        .sheet(item: $opened) { DaySheet(day: $0.day) }
-        .onAppear {
-            #if DEBUG
-            // Nur für automatische Bildschirmfotos: gestern geöffnet.
-            if UserDefaults.standard.string(forKey: "shotOpen") == "day" { opened = OpenDay(day: Insights.start(days: 2)) }
-            #endif
-        }
     }
 
     /// Was der rote Punkt heißt, mit beiden Grenzen; nur wenn ein Mittel sie nicht einhält.

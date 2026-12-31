@@ -374,3 +374,10 @@
 "goal.page.3" = "Vraag uw arts naar uw doel voor thuis.";
 "goal.page.continue" = "Verder zonder vergelijking";
 "goal.page.other" = "Ander doel kiezen";
+"history.misses" = "Buiten doel: %@";
+"history.on.morning" = "%@ in de ochtend";
+"history.on.daytime" = "%@ overdag";
+"history.on.evening" = "%@ in de avond";
+"history.on.night" = "%@ in de nacht";
+"history.gap" = "%1$@ %2$@";
+"history.week" = "Uw meetweek: %1$d van %2$d metingen";

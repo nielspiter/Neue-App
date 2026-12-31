@@ -374,3 +374,10 @@
 "goal.page.3" = "Ask your doctor for your target at home.";
 "goal.page.continue" = "Continue without comparison";
 "goal.page.other" = "Choose another target";
+"history.misses" = "Not in target: %@";
+"history.on.morning" = "%@ morning";
+"history.on.daytime" = "%@ daytime";
+"history.on.evening" = "%@ evening";
+"history.on.night" = "%@ night";
+"history.gap" = "%1$@: %2$@";
+"history.week" = "Your week of readings: %1$d of %2$d";
