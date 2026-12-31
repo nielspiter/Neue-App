@@ -1,23 +1,16 @@
 [
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter,02n-heute-neu-ein-check,09n-dunkel-heute-neu-deutlich-lichter"
+  "namen": "92-mahlzeiten,93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,97-mahlzeiten-neu-schutz,98-mahlzeiten-neu-pl,99-mahlzeiten-neu-groesste-schrift,100-mahlzeiten-neu-dunkel"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-ein-foto,02n-heute-neu-licht-taeuscht,07n-heute-gross-neu,19n-pl-heute-neu,08n-heute-dunkel-neu"
- },
- {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-moeglich,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-unlesbar,3n-ergebnis-neu-alle-allergene,9n-pl-kein-treffer-neu,8n-dunkel-ergebnis-neu"
+  "namen": "3-depot,3-depot-nach-speichern,3-depot-verborgen,3-depot-beispiel,3-depot-freistellung,3-depot-freistellung-verkauf,3e-position,3e-position-teilverkauf,3e-angaben,5-ausschuettungen,5-ausschuettungen-unten,5-ausschuettungen-ohne-plus,5-ausschuettungen-oesterreich,5-ausschuettungen-oesterreich-unten,3-depot-oesterreich,3-depot-schweiz,3e-position-wert,5-ausschuettungen-gerollt,10-begruessung-groesste-schrift,10-startplan-groesste-schrift,10-leer-groesste-schrift,10-ein-beleg-groesste-schrift,10-depot-groesste-schrift,10-position-groesste-schrift,10-pruefen-groesste-schrift,10-pruefen-sicher-groesste-schrift,10-pruefen-gebuehr-groesste-schrift,10-pruefen-nachfrage-groesste-schrift,10-pruefen-dollar-warnung-groesste-schrift,10-erfassen-liest-groesste-schrift,10-depot-nach-speichern-groesste-schrift,10-unlesbar-groesste-schrift,10-ertraege-groesste-schrift,10-depotwert-groesste-schrift,10-ich-groesste-schrift,10-ich-pl-groesste-schrift,10-position-gerollt-groesste-schrift,10-auswertung-gerollt-groesste-schrift,10-pruefen-gerollt-groesste-schrift,3n-depot-neu,3n-depot-neu-saeule,3n-depot-neu-alter-stand,3n-depot-neu-viele,3n-depot-neu-viele-rest,3n-depot-neu-ohne-kaufpreis,3n-depot-neu-verborgen,3n-depot-neu-eine,3n-depot-neu-erster-beleg,3n-depot-neu-leer,3n-depot-neu-nach-speichern,3n-depot-neu-unten,3n-depot-neu-pl,3n-depot-neu-fr,3n-depot-neu-groesste-schrift,3n-depot-neu-dunkel,3n-depot-neu-alter-stand-dunkel,3n-depot-neu-ohne-kaufpreis-dunkel,3-depot-dunkel,3-depot-nach-speichern-dunkel,10-position-gerollt-groesste-schrift-dunkel,3e-position-dunkel,5-ausschuettungen-dunkel"
  }
 ]
