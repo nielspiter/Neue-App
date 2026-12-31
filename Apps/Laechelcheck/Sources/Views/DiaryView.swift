@@ -10,6 +10,8 @@ struct DiaryView: View {
     @Query(sort: \StainEntry.date, order: .reverse) private var diary: [StainEntry]
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
     /// Zuletzt gelöschter Eintrag, bis man die Seite verlässt.
     @State private var removed: DiaryUndo?
 
@@ -18,6 +20,8 @@ struct DiaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     TitleBlock(title: title, detail: detail)
+                    // Neue Gestaltung: „Heute geputzt“ steht hier statt auf „Heute“.
+                    if LookVariant.shown(lookRaw) == .bold { BrushRow(checks: checks) }
                     VStack(alignment: .leading, spacing: 8) {
                         DotWeek(days: StainLoad.week(diary, days: dayCount), since: previous?.date)
                         if previous != nil || today != nil || isPhotoDue {

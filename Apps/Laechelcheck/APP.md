@@ -43,12 +43,12 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 - **Putz-Serie** morgens/abends mit Erinnerung, **Zahnarzt-Erinnerung** (6 oder 12 Monate), **Export** als Tabelle.
 
 ## Neue Gestaltung zum Testen
-„Heute“ gibt es zusätzlich mit einem großen Foto und der Reihe als Kacheln (`Sources/Views/TodayTiles.swift`): je Foto Tag, derselbe Ausschnitt mit Zähnen und Blatt wie in den Streifen (am Foto wird nichts verändert),
-„zählt“ oder „zählt nicht“ mit Grund. Ohne Blatt im Foto steht ein neutrales Feld mit „Ohne Blatt“. Zählt so ein Foto, heißt es darunter „zählt, ungenauer“. Texte auf Kacheln: mindestens 11 Punkt, kein Wort getrennt (`TileFont`), dafür kurze Fassungen `tile.*`. Zählt das neueste Foto nicht, heißt der Knopf „Noch mal“ und der Platz danach „Danach“ statt „Foto 3“, „Foto 4“. Die nächste Kachel ist ein Knopf, höchstens vier Kacheln. Zählt das neueste Foto nicht, führen „Das Licht täuscht“ und dieses Foto die Seite an.
-„Schätzung … Ersetzt keine Zahnärztin und keinen Zahnarzt.“ steht fest über dem Knopf. Ein großes Foto ist Absicht; zwei nebeneinander gibt es unter „Vergleichen“.
+„Heute“ gibt es zusätzlich als „Ergebnis zuerst“ (`Sources/Views/TodayResult.swift`, Runde 17): Titel „Hell, Stufe 7 bis 9“, das letzte Foto, die Farbleiste mit der Spanne im Rahmen, darunter „Heute ist Foto 4 dran“ mit vier Punkten (gefüllt = Foto zählt). Zählt ein Foto nicht, heißt es „Ab 4 Fotos, die zählen, wird verglichen“. Ab vier zählenden Fotos steht dort der Vergleich und der nächste Termin. Ist heute kein Foto dran, nennt der Titel den Tag und der Knopf ist hell. Fehlt das Blatt, sagt die Zeile „ungenauer geschätzt“.
+Zählt das neueste Foto nicht, stehen das letzte gute und das neue Foto untereinander (weißes gegen gelbes Blatt), darunter „Das Foto von heute zählt nicht mit“; gibt es noch kein gutes, steht das neue allein.
+„Schätzung … Ersetzt keine Zahnärztin und keinen Zahnarzt.“ steht immer direkt über dem Knopf, auch bei größter Schrift. „Heute geputzt“ steht in der neuen Gestaltung oben im Tagebuch. Eine fällige Kontrolle (oder das Angebot, den Termin einzutragen) bleibt auf „Heute“ unter dem Ergebnis, der Termin steht auch unter „Ich“.
 **Ergebnis** (`Sources/Views/FirstResult.swift`, Runde 13): Die erste Farbstufe steht groß auf der Leiste mit „1 hell“ und „16 dunkel“, darunter vier Plätze bis zum Vergleich. Zählt ein Foto nicht, folgen nummerierte Handgriffe (was fehlte, zuerst) und „Foto machen“; zwischen 16 und 9 Uhr ist die Erinnerung für morgen der Hauptknopf (`RetakePlan`).
-Erster Tag und Bedienungshilfen-Schriftgrößen auf „Heute“: bisheriger Aufbau. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
-Beispiele: `-seedLamp YES` (neuestes Foto bei Lampenlicht), `-seedNoPaper YES` (erstes Foto ohne Blatt). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Erster Tag: bisheriger Aufbau. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+Beispiele: `-seedLamp YES` (neuestes Foto bei Lampenlicht), `-seedNoPaper YES` (neuestes Foto ohne Blatt), `-seedRecent YES` (heute kein Foto dran), `-seedDentistDue YES` (Kontrolle fällig). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Sicherheit
 - Keine Diagnose: Das Rezept hat kein Feld für Karies, Zahnfleisch oder Fehlstellung. Nur „lieber anschauen lassen“

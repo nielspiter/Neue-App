@@ -52,16 +52,6 @@ struct SmileStory: Equatable {
         T("reason.\(poorCause(conditions, light: light))")
     }
 
-    /// Derselbe Grund für die schmale Kachel: Wo ein Wort dafür zu lang ist, steht ein kürzeres.
-    static func tileReason(_ conditions: PhotoConditions?, light: LightCheck.Result?) -> String {
-        let cause: String = poorCause(conditions, light: light)
-        switch cause {
-        case "too_warm", "too_cool", "mixed", "paper.cool": return T("tile.reason.\(cause)")
-        case "paper.clipped": return T("reason.too_bright")
-        default: return T("reason.\(cause)")
-        }
-    }
-
     private static func poorCause(_ conditions: PhotoConditions?, light: LightCheck.Result?) -> String {
         guard let conditions else { return "unclear" }
         if isBadLight(conditions) { return conditions.lighting }

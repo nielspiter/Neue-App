@@ -78,8 +78,12 @@ struct ResultPhotos: View {
 /// Die Farbleiste groß: Die Spanne trägt ihren Namen, und an den Enden steht, was 1 und 16 bedeuten.
 struct BigLadder: View {
     let range: ClosedRange<Int>
+    var bar: CGFloat = 40
+    /// „7 bis 9“ steht im Rahmen statt „Stufe 7 bis 9“ darüber (auf „Heute“ steht die Stufe schon im Titel).
+    var isInside = false
 
-    private let bar: CGFloat = 40
+    /// Obere Kante der Leiste: Platz für den Rahmen, sonst auch für den Text darüber.
+    private var top: CGFloat { isInside ? 6 : 36 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -89,37 +93,57 @@ struct BigLadder: View {
                 let width: CGFloat = CGFloat(range.count) * cell
                 let middle: CGFloat = left + width / 2
                 ZStack(alignment: .topLeading) {
-                    Text(T("strip.a11y.range", range.lowerBound, range.upperBound))
-                        .font(.body.weight(.semibold)).foregroundStyle(Smile.accent)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(width: 180)
-                        .offset(x: min(max(middle, 90), geo.size.width - 90) - 90)
+                    if !isInside {
+                        Text(T("strip.a11y.range", range.lowerBound, range.upperBound))
+                            .font(.body.weight(.semibold)).foregroundStyle(Smile.accent)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .frame(width: 180)
+                            .offset(x: min(max(middle, 90), geo.size.width - 90) - 90)
+                    }
                     HStack(spacing: 0) {
                         ForEach(1...ShadeScale.count, id: \.self) { Color.shade($0) }
                     }
                     .frame(height: bar)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.black.opacity(0.1), lineWidth: 1) }
-                    .offset(y: 36)
+                    .offset(y: top)
                     ZStack {
                         RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Smile.page, lineWidth: 5)
                         RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Smile.accent, lineWidth: 3)
+                        if isInside { inside.padding(.horizontal, 6) }
                     }
                     .frame(width: width, height: bar + 12)
-                    .offset(x: left, y: 30)
+                    .offset(x: left, y: top - 6)
                 }
             }
-            .frame(height: 36 + bar + 6)
+            .frame(height: top + bar + 6)
             HStack {
-                end(1, T("ladder.light"))
+                end(1, isInside ? T("ladder.lightest") : T("ladder.light"))
                 Spacer()
-                end(ShadeScale.count, T("ladder.dark"))
+                end(ShadeScale.count, isInside ? T("ladder.darkest") : T("ladder.dark"))
             }
         }
         // Feste Felder; die Spanne steht auch unter dem Titel.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("ladder.a11y", range.lowerBound, range.upperBound))
+    }
+
+    /// So groß, wie es in den Rahmen passt. Bei sehr schmaler Spanne bleibt er leer, die Zahlen stehen im Titel.
+    private var inside: some View {
+        ViewThatFits(in: .horizontal) {
+            span(20)
+            span(17)
+            span(15)
+            span(13)
+            Color.clear
+        }
+    }
+
+    private func span(_ size: CGFloat) -> some View {
+        let text: String = range.count == 1 ? "\(range.lowerBound)" : T("today.range", range.lowerBound, range.upperBound)
+        // Die Leiste ist hell und dunkel gleich gefärbt, also auch die Schrift darauf.
+        return Text(verbatim: text).font(.system(size: size, weight: .semibold)).foregroundStyle(Smile.paperInk).lineLimit(1).fixedSize()
     }
 
     private func end(_ stage: Int, _ word: String) -> some View {

@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Nur für automatische Bildschirmfotos (Startargumente, siehe screenshots.txt). `-seedDemo YES` und `-seedEmpty YES`
@@ -61,6 +62,22 @@ enum ScreenshotSupport {
         isConfigured || defaults.bool(forKey: "shotScan") || defaults.bool(forKey: "shotCameraPreview")
     }
 
+    /// Um so viele Tage rücken die Beispiele näher an heute. `-seedRecent YES`: Das neueste Foto ist zwei Tage alt, heute ist keines dran.
+    /// `-seedOne YES -seedToday YES`: das erste Foto, gerade gemacht.
+    private static func seedShift(_ defaults: UserDefaults) -> Int {
+        if defaults.bool(forKey: "seedLamp") { return 14 }
+        if defaults.bool(forKey: "seedOne"), defaults.bool(forKey: "seedToday") { return 28 }
+        return defaults.bool(forKey: "seedRecent") ? 5 : 0
+    }
+
+    /// Beispielfoto ohne den linken Rand, auf dem das Blatt liegt.
+    private nonisolated static func withoutPaper(_ data: Data) -> Data? {
+        guard let image = UIImage(data: data)?.cgImage else { return nil }
+        let left: Int = image.width * 3 / 10
+        let rest = CGRect(x: left, y: 0, width: image.width - left, height: image.height)
+        return image.cropping(to: rest).flatMap { UIImage(cgImage: $0).jpegData(compressionQuality: 0.9) }
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         let isEmpty = defaults.bool(forKey: "seedEmpty")
@@ -80,18 +97,25 @@ enum ScreenshotSupport {
         WhiteningPlan.start = daysAgo(28)
         PhotoRhythm.intervalDays = isMinor ? 28 : 7
         DentistPlan.intervalMonths = 6
-        DentistPlan.lastVisit = calendar.date(byAdding: DateComponents(month: -5, day: -3), to: .now)
+        // `-seedDentistDue YES`: Die Kontrolle ist fällig.
+        let monthsAgo: Int = defaults.bool(forKey: "seedDentistDue") ? -7 : -5
+        DentistPlan.lastVisit = calendar.date(byAdding: DateComponents(month: monthsAgo, day: -3), to: .now)
         DentistPlan.isEstimate = defaults.bool(forKey: "seedEstimate")
 
-        let count = defaults.bool(forKey: "seedOne") ? 1 : (defaults.bool(forKey: "seedToday") ? 5 : 4)
-        // `-seedLamp YES`: Das neueste Foto ist von heute, bei Lampenlicht, und zählt nicht.
+        let isOne = defaults.bool(forKey: "seedOne")
+        let count = isOne ? 1 : (defaults.bool(forKey: "seedToday") ? 5 : 4)
+        // `-seedLamp YES`: Das neueste Foto ist von heute, bei Lampenlicht, und zählt nicht. Mit `-seedOne YES` ist es das einzige.
         let isLamplit = defaults.bool(forKey: "seedLamp")
-        let series: [SmileCheck] = DemoSeries.checks(date: { daysAgo(isLamplit ? max(0, $0 - 14) : $0) })
-        for check in series.prefix(isLamplit ? 3 : count) {
-            // `-seedNoPaper YES`: Auf dem ersten Foto fehlt das Blatt.
-            if defaults.bool(forKey: "seedNoPaper"), check === series.first, var analysis = check.analysis {
+        let shift = seedShift(defaults)
+        let series: [SmileCheck] = DemoSeries.checks(date: { daysAgo(max(0, $0 - shift)) })
+        let lamplit: [SmileCheck] = Array(series.prefix(3).suffix(isOne ? 1 : 3))
+        let shown: [SmileCheck] = isLamplit ? lamplit : Array(series.prefix(count))
+        for check in shown {
+            // `-seedNoPaper YES`: Auf dem neuesten Foto fehlt das Blatt, auch im Bild.
+            if defaults.bool(forKey: "seedNoPaper"), check === shown.last, var analysis = check.analysis {
                 analysis.photo.whiteReference = "none"
                 check.apply(analysis, light: nil)
+                check.photo = check.photo.flatMap(withoutPaper)
             }
             context.insert(check)
         }

@@ -5,7 +5,7 @@ import XCTest
 import PhotoCore
 @testable import Laechelcheck
 
-/// Neue Gestaltung (`LookVariant.bold`): der Schalter, die Kachelreihe und was dasteht, wenn das neueste Foto nicht zählt.
+/// Neue Gestaltung (`LookVariant.bold`): der Schalter, Größen, Texte unter der Farbleiste und was dasteht, wenn das neueste Foto nicht zählt.
 @MainActor
 final class LookVariantTests: XCTestCase {
     private func check(lighting: String = "daylight", paper: Bool = true, light: LightCheck.Result? = nil) throws -> SmileCheck {
@@ -35,33 +35,82 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.object(forKey: LookVariant.storageKey))
     }
 
-    /// Drei Fotos und der nächste Platz; mit weniger Fotos folgen die freien Plätze bis zum Vergleich.
-    func testTilesMatchTheDrafts() {
-        let normal = TileRow(photos: 4, counting: 3)
-        XCTAssertEqual(normal.photos, 3)
-        XCTAssertEqual(normal.later, [])
-        let poor = TileRow(photos: 3, counting: 2)
-        XCTAssertEqual(poor.photos, 3)
-        XCTAssertEqual(poor.next, 3)
-        XCTAssertEqual(poor.later, [])
-        XCTAssertEqual(TileRow(photos: 1, counting: 1).later, [3, 4])
+    /// Titel, Leiste und Text brauchen den Rest: Auf keinem iPhone wird das Foto winzig oder verdrängt sie.
+    func testPhotosFitSmallAndLargePhones() {
+        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: false), 182)
+        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: true), 140)
+        XCTAssertEqual(TodaySize.photo(screen: 640, hasRow: false), 272)
+        XCTAssertEqual(TodaySize.photo(screen: 0, hasRow: false), 140, "noch nicht gemessen")
+        XCTAssertEqual(TodaySize.pair(screen: 482, hasRow: false), 134)
+        XCTAssertEqual(TodaySize.pair(screen: 900, hasRow: false), 214)
+        XCTAssertEqual(TodaySize.pair(screen: 0, hasRow: true), 104)
+        XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true), TodaySize.photo(screen: 590, hasRow: false))
     }
 
-    func testThereAreNeverMoreThanFourTiles() {
-        for photos in 0...20 {
-            for counting in 0...photos {
-                let row = TileRow(photos: photos, counting: counting)
-                XCTAssertLessThanOrEqual(row.photos + 1 + row.later.count, TileRow.most, "\(photos), \(counting)")
-                XCTAssertEqual(row.photos, min(photos, 3))
-                XCTAssertTrue(row.later.allSatisfy { $0 > row.next && $0 <= ShadeTrend.photosForMeans })
-            }
-        }
+    func testNextPhotoBeforeTheComparison() {
+        let due = TodayNext.make(counting: 3, all: 3, nextDay: nil, comparison: nil)
+        XCTAssertEqual(due, TodayNext(title: T("today.next.number", 4), detail: T("today.compare.from", 4), done: 3, due: nil))
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        let later = TodayNext.make(counting: 1, all: 1, nextDay: day, comparison: nil)
+        XCTAssertEqual(later.title, T("today.photo.nextTitle", Day.long(day)), "heute ist keines dran")
+        XCTAssertEqual(later.done, 1)
     }
 
-    func testPhotoFitsSmallAndLargePhones() {
-        XCTAssertEqual(TileRow.photoHeight(screen: 482, isSmall: true), 158)
-        XCTAssertEqual(TileRow.photoHeight(screen: 0, isSmall: false), 150)
-        XCTAssertEqual(TileRow.photoHeight(screen: 900, isSmall: false), 240)
+    /// Zählt ein früheres Foto nicht, sagt die Zeile, welche Fotos gemeint sind.
+    func testUncountedPhotosAreExplained() {
+        let next = TodayNext.make(counting: 3, all: 4, nextDay: nil, comparison: nil)
+        XCTAssertEqual(next.detail, T("today.compare.fromCounting", 4))
+        XCTAssertNotEqual(next.detail, T("today.compare.from", 4))
+    }
+
+    func testComparisonReplacesTheDots() {
+        let story = SmileStory(title: "Titel", detail: "Zeile")
+        let next = TodayNext.make(counting: 4, all: 5, nextDay: nil, comparison: story)
+        XCTAssertEqual(next, TodayNext(title: "Titel", detail: "Zeile", done: nil, due: T("today.photo.due")))
+        let early = TodayNext.make(counting: 2, all: 2, nextDay: nil, comparison: story)
+        XCTAssertEqual(early.done, 2, "zu früh für einen Vergleich")
+    }
+
+    func testTitleIsTheEstimatedRange() throws {
+        let photo = try check()
+        photo.stage = 8
+        photo.lowStage = 7
+        photo.highStage = 9
+        XCTAssertEqual(SmileStory.todayShade(photo), SmileStory(title: T("today.shade", T("group.2"), 7, 9), detail: T("today.shade.sub")))
+        photo.lowStage = 8
+        photo.highStage = 8
+        XCTAssertEqual(SmileStory.todayShade(photo).title, T("today.shade.one", T("group.2"), 8))
+    }
+
+    func testPhotoWithoutPaperIsCalledLessExact() throws {
+        XCTAssertEqual(SmileStory.todayShade(try check(paper: false)).detail, T("today.shade.noPaper"))
+    }
+
+    func testPoorPhotoNamesItsDayAndGivesNoWrongAdvice() throws {
+        let lamp = try check(lighting: "too_warm")
+        XCTAssertEqual(SmileStory.todayPoor(lamp), SmileStory(title: T("today.poor.today"), detail: T("today.nonePoor.body")))
+        lamp.date = Date(timeIntervalSince1970: 1_700_000_000)
+        XCTAssertEqual(SmileStory.todayPoor(lamp).title, T("today.poor.day", Day.long(lamp.date)))
+        let bright = try check(lighting: "too_bright")
+        XCTAssertEqual(SmileStory.todayPoor(bright).detail, T("poor.why"), "zu hell: nicht noch näher ans Fenster")
+    }
+
+    /// Neben dem gelben Blatt soll möglichst ein weißes stehen.
+    func testPairPrefersAPhotoWithPaper() throws {
+        let bare = try check(paper: false)
+        let good = try check()
+        XCTAssertEqual(TodayResult<EmptyView>.reference([bare, good])?.id, good.id)
+        XCTAssertEqual(TodayResult<EmptyView>.reference([bare])?.id, bare.id)
+        XCTAssertNil(TodayResult<EmptyView>.reference([]))
+    }
+
+    /// Zählt das neueste Foto nicht, ist ein neues sofort dran, egal wann das nächste geplant ist.
+    func testPoorPhotoMakesTheButtonTheMainThing() throws {
+        let later = Date.now.addingTimeInterval(3 * 86_400)
+        let good = try check(light: LightCheck.Result(warmth: 0, cast: .neutral))
+        XCTAssertFalse(TodayResult<EmptyView>.isDue([good], nextDay: later))
+        XCTAssertTrue(TodayResult<EmptyView>.isDue([good], nextDay: nil))
+        XCTAssertTrue(TodayResult<EmptyView>.isDue([try check(lighting: "too_warm"), good], nextDay: later))
     }
 
     func testNewestPoorPhotoLeadsThePage() throws {
@@ -71,68 +120,6 @@ final class LookVariantTests: XCTestCase {
         let story = try XCTUnwrap(SmileStory.newestPoor(lamp))
         XCTAssertEqual(story.title, T("poor.light"))
         XCTAssertEqual(story.detail, T("poor.paper.warm"))
-        XCTAssertEqual(SmileStory.poorReason(lamp.analysis?.conditions, light: lamp.light), T("reason.too_warm"), "Grund auf der Kachel")
-    }
-
-    /// Texte jeder Sprache direkt aus den Dateien: Die App folgt der Sprache des iPhones.
-    private func inEveryLanguage(_ check: (String, [String: String]) throws -> Void) throws {
-        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
-            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
-            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-            try check(language, texts)
-        }
-    }
-
-    /// Auf dem schmalsten iPhone passt bei vier Kacheln jedes Wort mit mindestens 11 Punkt in seine Zeile: nichts wird getrennt.
-    func testNoWordIsBrokenOnATile() throws {
-        let room: CGFloat = TileFont.room(row: 375, tiles: TileRow.most)
-        let words = ["tile.counts", "tile.countsRough", "tile.reason.too_warm", "tile.reason.too_cool", "tile.reason.paper.cool", "reason.flash",
-                     "reason.too_dark", "tile.reason.mixed", "reason.covered", "reason.unclear", "reason.paper.warm", "reason.too_bright", "reason.noPaper"]
-        let lines = ["tile.notCounted", "tile.again", "tile.then"]
-        try inEveryLanguage { code, texts in
-            for key in words {
-                let text: String = try XCTUnwrap(texts[key], "\(code): \(key)")
-                let size: CGFloat = TileFont.size(text, from: 13, weight: .semibold, room: room)
-                XCTAssertGreaterThanOrEqual(size, 11)
-                for word in text.split(separator: " ") {
-                    XCTAssertLessThanOrEqual(TileFont.width(String(word), size, .semibold), room, "\(code), \(key): \(word)")
-                }
-            }
-            for key in lines {
-                let text: String = try XCTUnwrap(texts[key], "\(code): \(key)")
-                let size: CGFloat = TileFont.size(text, from: 13, weight: .semibold, room: room, isOneLine: true)
-                XCTAssertLessThanOrEqual(TileFont.width(text, size, .semibold), room, "\(code), \(key)")
-            }
-        }
-        XCTAssertEqual(TileFont.size("Donaudampfschifffahrt", from: 13, weight: .semibold, room: 20), 11, "nie kleiner")
-    }
-
-    /// Zählt das neueste Foto nicht, stehen „Heute“ und eine Fotonummer nie nebeneinander.
-    func testFreeTilesAreNotNumberedWhenAPhotoDoesNotCount() throws {
-        let poor = TileRow(photos: 1, counting: 0)
-        XCTAssertEqual(TileToday<EmptyView>.laterLabels(poor, isEveryPhotoCounted: false), [T("tile.then"), ""])
-        let good = TileRow(photos: 1, counting: 1)
-        XCTAssertEqual(TileToday<EmptyView>.laterLabels(good, isEveryPhotoCounted: true), [T("photo.number", 3), T("photo.number", 4)])
-        try inEveryLanguage { code, texts in
-            XCTAssertNotNil(texts["tile.again"], code)
-            XCTAssertNotEqual(texts["tile.again"], texts["tab.today"], code)
-        }
-    }
-
-    /// Die Kachel nennt denselben Grund wie die Seite, nur kürzer.
-    func testTileReasonIsShort() throws {
-        let lamp = try check(lighting: "too_warm")
-        XCTAssertEqual(SmileStory.tileReason(lamp.analysis?.conditions, light: nil), T("tile.reason.too_warm"))
-        let dark = try check(lighting: "too_dark")
-        XCTAssertEqual(SmileStory.tileReason(dark.analysis?.conditions, light: nil), SmileStory.poorReason(dark.analysis?.conditions, light: nil))
-        XCTAssertEqual(SmileStory.tileReason(nil, light: nil), T("reason.unclear"))
-        XCTAssertNotEqual(T("tile.countsRough"), T("tile.counts"))
-    }
-
-    /// Ein Foto ohne Blatt kann zählen, auf der Kachel steht dann aber „Ohne Blatt“ statt eines Ausschnitts.
-    func testPhotoWithoutPaperIsKnown() throws {
-        let bare = try check(paper: false)
-        XCTAssertEqual(bare.analysis?.conditions.paper, false)
-        XCTAssertNotEqual(T("reason.noPaper"), "reason.noPaper")
+        XCTAssertEqual(SmileStory.poorReason(lamp.analysis?.conditions, light: lamp.light), T("reason.too_warm"))
     }
 }

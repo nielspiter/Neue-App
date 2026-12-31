@@ -58,52 +58,36 @@ private struct ComparisonToday: View {
         ZStack(alignment: .top) {
             ScreenReader {
                 ScrollView {
-                    if isLarge { largePage } else if showsTiles { tilePage } else { page }
+                    if isBold { resultPage } else if isLarge { largePage } else { page }
                 }
             }
             StatusCover()
         }
         .background(Smile.page.ignoresSafeArea())
         .bottomActions(isShown: !isLarge) {
-            if showsTiles { tileActions } else { photoButton }
+            if isBold {
+                TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay), onScan: onScan)
+            } else {
+                photoButton
+            }
         }
     }
 
     // MARK: Neue Gestaltung
 
-    /// Ein großes Foto und die Reihe als Kacheln; bei den größten Schriften bleibt der bisherige Aufbau.
-    private var showsTiles: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge }
+    /// Ergebnis zuerst, siehe `TodayResult`. Putzen steht dort nicht, sondern oben im Tagebuch.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
-    /// Titel und Zeile: Zählt das neueste Foto nicht, geht das vor. Die Stufe steht unter den Kacheln, nicht noch einmal hier.
-    private var tileStory: SmileStory {
-        if let poor = SmileStory.newestPoor(checks.first) { return poor }
-        guard let trend = SmileStory.comparison(comparable)?.trend, trend.isTooEarly else { return SmileStory(title: title, detail: detail) }
-        return SmileStory(title: title, detail: trend.verdict)
-    }
+    /// Tag des nächsten Fotos; `nil` = heute.
+    private var nextDay: Date? { isPhotoDue ? nil : nextPhoto }
 
-    private var tilePage: some View {
-        TileToday(checks: checks, comparable: comparable, story: tileStory, nextDay: isPhotoDue ? nil : nextPhoto, onScan: onScan) {
-            habitRows
+    private var resultPage: some View {
+        TodayResult(checks: checks, comparable: comparable, nextDay: nextDay, hasRow: hasDentistRow, onScan: onScan) {
+            dentistRow
         }
     }
 
-    private var tileActions: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            if SmileStory.newestPoor(checks.first) == nil {
-                photoButton
-            } else {
-                Button {
-                    Haptics.tap()
-                    onScan()
-                } label: {
-                    CameraLabel(T("scan.button"))
-                }
-                .buttonStyle(PillStyle())
-            }
-        }
-    }
+    // MARK: Bisherige Gestaltung
 
     private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -170,18 +154,27 @@ private struct ComparisonToday: View {
         }
     }
 
-    /// Putzen und Zahnarzt, in beiden Gestaltungen gleich.
+    /// Putzen und Zahnarzt.
     private var habitRows: some View {
         VStack(alignment: .leading, spacing: 14) {
             BrushRow(checks: checks)
-            if let due = DentistPlan.upcoming, due <= .now {
-                dentistLine(T("today.dentist.overdue"), detail: T("today.dentist.edit"))
-            } else if DentistPlan.isOffered(photos: checks.count) {
-                dentistLine(T("today.dentist.edit"), detail: T("today.dentist.offer"))
-            }
+            dentistRow
         }
         .padding(.horizontal, Smile.margin)
         .padding(.bottom, 20)
+    }
+
+    private var isDentistDue: Bool { DentistPlan.upcoming.map { $0 <= .now } ?? false }
+    private var hasDentistRow: Bool { isDentistDue || DentistPlan.isOffered(photos: checks.count) }
+
+    /// Fällige Kontrolle oder das Angebot, den letzten Termin einzutragen; in beiden Gestaltungen gleich.
+    @ViewBuilder
+    private var dentistRow: some View {
+        if isDentistDue {
+            dentistLine(T("today.dentist.overdue"), detail: T("today.dentist.edit"))
+        } else if hasDentistRow {
+            dentistLine(T("today.dentist.edit"), detail: T("today.dentist.offer"))
+        }
     }
 
     /// Der leere Platz für das nächste Foto: weißes Blatt mit seinem Datum.
@@ -243,8 +236,8 @@ private struct ComparisonToday: View {
     }
 }
 
-/// „Heute geputzt“ mit morgens und abends.
-private struct BrushRow: View {
+/// „Heute geputzt“ mit morgens und abends: bisher auf „Heute“, in der neuen Gestaltung oben im Tagebuch.
+struct BrushRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Query private var diary: [StainEntry]
