@@ -20,13 +20,21 @@ enum GainPlateStore {
     ]
 
     /// „Alle Daten löschen“: jede gespeicherte Art aus `modelTypes`, damit keine neue Art vergessen wird.
-    static func deleteAll(in context: ModelContext) {
-        for type in modelTypes { delete(type, in: context) }
-        try? context.save()
+    /// Ganz oder gar nicht; `false`: Es ging nicht, alles ist noch da. `save` ist nur für Tests austauschbar.
+    @discardableResult
+    static func deleteAll(in context: ModelContext, save: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        do {
+            for type in modelTypes { try delete(type, in: context) }
+            try save(context)
+            return true
+        } catch {
+            context.rollback()
+            return false
+        }
     }
 
-    private static func delete<M: PersistentModel>(_ type: M.Type, in context: ModelContext) {
-        try? context.deleteEach(type)
+    private static func delete<M: PersistentModel>(_ type: M.Type, in context: ModelContext) throws {
+        try context.deleteEach(type)
     }
 }
 
@@ -46,6 +54,8 @@ enum BackupError: Error, Equatable {
     case damaged
     /// Passwort zu kurz.
     case weakPassword
+    /// Sicherung in Ordnung, aber auf diesem iPhone ließ sie sich nicht ablegen (Speicher voll).
+    case notSaved
 
     var message: String {
         switch self {
@@ -54,6 +64,7 @@ enum BackupError: Error, Equatable {
         case .wrongPassword: return T("bk9.error.password")
         case .damaged: return T("bk9.error.damaged")
         case .weakPassword: return T("bk9.error.weak", BackupCrypto.minPasswordLength)
+        case .notSaved: return T(Z2SaveGuard.bodyKey)
         }
     }
 }
@@ -779,10 +790,18 @@ enum BackupArchive {
 
     /// Ersetzt alles auf diesem iPhone durch den Inhalt der Sicherung. Die Sicherung ist zu diesem Zeitpunkt schon
     /// entschlüsselt und gelesen (`read`); eine kaputte Datei kommt nie bis hierher. Scheitert das Speichern, wird
-    /// alles zurückgerollt, Fotos und Einstellungen bleiben dann unberührt.
+    /// alles zurückgerollt, Fotos und Einstellungen bleiben dann unberührt. Darum zuerst die neuen Fotos, dann die Einträge,
+    /// und erst danach gehen die alten Fotos.
     static func restore(_ p: BackupPayload, into context: ModelContext, photos: ProgressPhotoFiles = .standard,
                         defaults: UserDefaults = .standard) throws {
+        let oldPhotos: Set<String> = photos.names()
+        var newPhotos: Set<String> = []
         do {
+            for record in p.progressPhotos {
+                guard let name = record.fileName, let data = record.fileData, ProgressPhotoFiles.isPlain(name) else { continue }
+                guard photos.write(data, named: name) else { throw BackupError.notSaved }
+                newPhotos.insert(name)
+            }
             try context.deleteEach(Meal.self)
             try context.deleteEach(WeightEntry.self)
             try context.deleteEach(BodyMeasure.self)
@@ -812,12 +831,10 @@ enum BackupArchive {
             try context.save()
         } catch {
             context.rollback()
-            throw BackupError.damaged
+            newPhotos.subtracting(oldPhotos).forEach(photos.remove)
+            throw BackupError.notSaved
         }
-        photos.removeAll()
-        for record in p.progressPhotos {
-            if let name = record.fileName, let data = record.fileData { photos.write(data, named: name) }
-        }
+        oldPhotos.subtracting(newPhotos).forEach(photos.remove)
         BackupSettings.restore(p.settings, into: defaults)
     }
 

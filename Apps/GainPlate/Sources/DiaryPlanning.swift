@@ -227,7 +227,7 @@ enum DiaryPlanning {
         BookingAmount.fill(meal)
         context.insert(meal)
         markDone(planned, day: occurrence, mealID: meal.id, calendar: calendar)
-        try? context.save()
+        SaveTrouble.save(context)
         return meal
     }
 
@@ -251,7 +251,7 @@ enum DiaryPlanning {
         let item = PlannedMeal(values: MealValues(meal), date: meal.date)
         item.slotID = meal.slotID
         context.insert(item)
-        try? context.save()
+        SaveTrouble.save(context)
     }
 }
 

@@ -245,7 +245,7 @@ final class MealUndo {
         let snapshots = meals.map(MealSnapshot.init)
         let text = meals.count == 1 ? T("undo.deleted", first.name) : T("undo.deletedMany", meals.count)
         for meal in meals { context.delete(meal) }
-        try? context.save()
+        SaveTrouble.save(context)
         publish(Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots), defaults: defaults, bar: bar,
                 fallback: fallback)
     }
@@ -307,7 +307,7 @@ final class MealUndo {
         for snapshot in pending.held { context.insert(ReplacedMeal(meal: snapshot.makeMeal(), summaryID: nil)) }
         HeldMeals.remember(pending.held.map { $0.id.uuidString }, defaults: defaults)
         for (key, value) in pending.marks { DayCompleteness.set(key: key, value, defaults: defaults) }
-        try? context.save()
+        SaveTrouble.save(context)
         self.pending = nil
     }
 }

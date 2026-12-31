@@ -1039,7 +1039,7 @@ struct NewProfileView: View {
 
     /// Derselbe Löschweg wie in „App und Daten“, danach beginnt der Fragebogen neu (wie `CoreSettingsView`).
     private func deleteEverything() {
-        AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges)
+        guard AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges) else { return }
         core.resetOnboarding()
     }
 }

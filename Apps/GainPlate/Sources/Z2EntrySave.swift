@@ -38,7 +38,7 @@ enum Z2EntrySave {
             if active {
                 bar.show(.added, text: T("z2.save.done"), now: now, undo: { ctx in
                     if saved.modelContext != nil { ctx.delete(saved) }
-                    try? ctx.save()
+                    SaveTrouble.save(ctx)
                 })
             }
             return true
@@ -49,7 +49,7 @@ enum Z2EntrySave {
         if active {
             bar.show(.changed, text: T("z2.save.removed"), now: now, undo: { ctx in
                 for copy in copies { ctx.insert(copy) }
-                try? ctx.save()
+                SaveTrouble.save(ctx)
             })
         }
         return false

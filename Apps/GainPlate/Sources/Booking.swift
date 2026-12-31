@@ -367,7 +367,7 @@ enum DayStatusRules {
         case .notRecorded, .partial:
             DayCompleteness.set(day, nil, defaults: defaults, calendar: calendar)
         }
-        try? context.save()
+        SaveTrouble.save(context)
         return previous
     }
 }
@@ -500,7 +500,7 @@ enum DaySummaryRules {
         }
         context.insert(summary)
         DayCompleteness.set(entry.day, entry.incomplete ? false : true, defaults: defaults, calendar: calendar)
-        try? context.save()
+        SaveTrouble.save(context)
         return Outcome(summary: summary, removed: removed, replacedIDs: replacedIDs, previousMark: previous)
     }
 
@@ -518,7 +518,7 @@ enum DaySummaryRules {
             context.delete(item)
         }
         DayCompleteness.set(day, nil, defaults: defaults, calendar: calendar)
-        try? context.save()
+        SaveTrouble.save(context)
     }
 }
 
@@ -648,13 +648,13 @@ extension DiaryPlanning {
     static func skip(_ item: PlannedMeal, day: Date, context: ModelContext, calendar: Calendar = .app) -> MealUndo.PlanReopen {
         let key = DayCompleteness.dayKey(day, calendar: calendar)
         item.setMark(PlanOccurrenceMark(state: PlanOccurrenceMark.skipped, mealID: nil), dayKey: key)
-        try? context.save()
+        SaveTrouble.save(context)
         return MealUndo.PlanReopen(planID: item.id, dayKey: key)
     }
 
     static func reopen(_ item: PlannedMeal, day: Date, context: ModelContext, calendar: Calendar = .app) {
         item.clearMark(dayKey: DayCompleteness.dayKey(day, calendar: calendar))
-        try? context.save()
+        SaveTrouble.save(context)
     }
 
     /// „Löschen“ in `PL-PLAN` vor dem Tag. Einmal: weg. Wöchentlich mit `wholeSeries == false`: „Nur dieses Mal“.
@@ -668,7 +668,7 @@ extension DiaryPlanning {
             item.setMark(PlanOccurrenceMark(state: PlanOccurrenceMark.cancelled, mealID: nil),
                          dayKey: DayCompleteness.dayKey(day, calendar: calendar))
         }
-        try? context.save()
+        SaveTrouble.save(context)
     }
 
     /// „Ganze Reihe beenden“: ab `day` keine Vorkommen mehr; erledigte frühere Vorkommen bleiben, wie sie sind.
@@ -679,7 +679,7 @@ extension DiaryPlanning {
         } else {
             item.seriesEnd = end
         }
-        try? context.save()
+        SaveTrouble.save(context)
     }
 
     /// Neue Planposition (aus `PL-PLAN`): mit Werten oder nur mit Namen.
@@ -842,7 +842,7 @@ enum Booking {
                 reopen.append(MealUndo.PlanReopen(planID: item.id, dayKey: DayCompleteness.dayKey(occurrence, calendar: calendar)))
             }
         }
-        try? context.save()
+        SaveTrouble.save(context)
         if registerUndo {
             MealUndo.shared.registerBooking(meals, slotName: MealSlots.title(forID: slotID, in: slots), removed: removed,
                                             marks: marks, reopen: reopen)

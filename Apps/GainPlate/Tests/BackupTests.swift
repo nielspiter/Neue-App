@@ -86,9 +86,44 @@ final class BackupTests: XCTestCase {
         XCTAssertThrowsError(try BackupCrypto.seal(Data(), password: "kurz")) { error in
             XCTAssertEqual(error as? BackupError, .weakPassword)
         }
-        for error in [BackupError.notABackup, .newerVersion, .wrongPassword, .damaged, .weakPassword] {
+        for error in [BackupError.notABackup, .newerVersion, .wrongPassword, .damaged, .weakPassword, .notSaved] {
             XCTAssertFalse(error.message.hasPrefix("bk9."), "Text fehlt für \(error)")
         }
+    }
+
+    /// Speicher voll beim Einlesen: Fotos und Einträge auf diesem iPhone bleiben, wie sie sind.
+    @MainActor
+    func testRestoreThatCannotWritePhotosChangesNothing() throws {
+        let target = try context("target-full")
+        target.insert(Meal(name: "Alter Eintrag", kcal: 100, protein: 1))
+        try target.save()
+        let targetPhotos = photos()
+        // Wo der Foto-Ordner hingehört, liegt eine Datei: Jedes Schreiben scheitert.
+        try Data([1]).write(to: targetPhotos.folder)
+        var record = ProgressPhotoRecord()
+        record.fileName = "neu.jpg"
+        record.fileData = Data([2])
+        var payload = BackupPayload()
+        payload.progressPhotos = [record]
+        XCTAssertThrowsError(try BackupArchive.restore(payload, into: target, photos: targetPhotos, defaults: defaults())) { error in
+            XCTAssertEqual(error as? BackupError, .notSaved)
+        }
+        XCTAssertEqual(try target.fetch(FetchDescriptor<Meal>()).map(\.name), ["Alter Eintrag"])
+    }
+
+    /// Nach dem Einlesen liegen genau die Fotos der Sicherung da.
+    @MainActor
+    func testRestoreReplacesPhotos() throws {
+        let target = try context("target-photos")
+        let targetPhotos = photos()
+        XCTAssertTrue(targetPhotos.write(Data([1]), named: "alt.jpg"))
+        var record = ProgressPhotoRecord()
+        record.fileName = "neu.jpg"
+        record.fileData = Data([2])
+        var payload = BackupPayload()
+        payload.progressPhotos = [record]
+        try BackupArchive.restore(payload, into: target, photos: targetPhotos, defaults: defaults())
+        XCTAssertEqual(targetPhotos.names(), ["neu.jpg"])
     }
 
     // MARK: Vollständigkeit

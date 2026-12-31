@@ -19,7 +19,7 @@ struct EntryService {
     }
 
     func save() {
-        try? context.save()
+        SaveTrouble.save(context)
     }
 
     /// Einfügen und sofort sichern.

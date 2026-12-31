@@ -79,7 +79,7 @@ struct LeftoverPhotoSection: View {
             return
         }
         ServedShare.apply(share, to: meal)
-        try? context.save()
+        guard SaveTrouble.save(context) else { return }
         Haptics.success()
         note = T("rest6.done", ApproxDisplay.kcalNumber(restKcal), ServedShare.title(share))
     }

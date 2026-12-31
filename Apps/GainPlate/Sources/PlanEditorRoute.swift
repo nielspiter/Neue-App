@@ -139,7 +139,7 @@ struct PlanEditorWrite {
             context.insert(fresh)
             result = fresh
         }
-        try? context.save()
+        SaveTrouble.save(context)
         saved = true
         return result
     }

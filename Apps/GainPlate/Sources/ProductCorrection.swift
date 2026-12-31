@@ -103,13 +103,13 @@ enum ProductCorrections {
         let stored: [ProductCorrection] = (try? context.fetch(FetchDescriptor<ProductCorrection>())) ?? []
         for old in stored where old.barcode == code { context.delete(old) }
         context.insert(ProductCorrection(barcode: code, per100: values, changedAt: now))
-        try? context.save()
+        SaveTrouble.save(context)
     }
 
     /// Entfernt die Berichtigung zu einem Code.
     static func reset(code: String, context: ModelContext) {
         let stored: [ProductCorrection] = (try? context.fetch(FetchDescriptor<ProductCorrection>())) ?? []
         for old in stored where old.barcode == code { context.delete(old) }
-        try? context.save()
+        SaveTrouble.save(context)
     }
 }

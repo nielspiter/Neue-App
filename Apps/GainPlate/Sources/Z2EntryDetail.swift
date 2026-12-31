@@ -21,7 +21,7 @@ enum Z2EntryDetail {
         rememberOrigin(meal, before: before)
         bar.show(.changed, text: T("ns.undo.valuesChanged"), mergeKey: AnyHashable(meal.id), now: now, undo: { context in
             before.restoreValues(into: meal)
-            try? context.save()
+            SaveTrouble.save(context)
         })
     }
 

@@ -57,11 +57,15 @@ final class PendingMeals {
 
     /// Karte wegnehmen; eine laufende Auswertung wird abgebrochen, die Sicherung gelöscht.
     func remove(_ id: UUID) {
+        removeCard(id)
+        store.remove(id)
+    }
+
+    private func removeCard(_ id: UUID) {
         scans.first(where: { $0.id == id })?.cancel()
         scans.removeAll { $0.id == id }
         targets[id] = nil
         zones[id] = nil
-        store.remove(id)
     }
 
     /// „Alle Daten löschen“: alle Karten und Sicherungen weg.
@@ -112,7 +116,10 @@ final class PendingMeals {
     func finishResume(_ id: UUID, saved: Bool) {
         guard saved else { return }
         booked.insert(id)
-        remove(id)
+        removeCard(id)
+        // Erst wenn der Eintrag wirklich gesichert ist; sonst ist die Karte nach einem Neustart wieder da.
+        let store = self.store
+        SaveTrouble.whenSaved { store.remove(id) }
     }
 }
 

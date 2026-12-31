@@ -160,7 +160,11 @@ struct AppDataScreen: View {
     // MARK: Alle Daten löschen
 
     private func deleteAll() {
-        AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges)
+        guard AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges) else {
+            // Der Kern beginnt gleich danach den Fragebogen; es ist aber noch alles da, also zurück in die App.
+            Task { @MainActor in UserDefaults.standard.set(FirstStart.coreStageDone, forKey: FirstStart.coreStageKey) }
+            return
+        }
         mealReminders = false
         weightReminder = false
         exclusionsRaw = ""
@@ -168,10 +172,14 @@ struct AppDataScreen: View {
     }
 
     /// Der eine Löschweg (auch vom neuen Profil benutzt, `NewProfileView`).
-    static func deleteAllData(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
+    /// `false`: Es ging nicht und die Meldung steht da; dann ist alles noch vorhanden.
+    static func deleteAllData(context: ModelContext, planStore: PlanStore, badges: BadgeStore) -> Bool {
         // Jede gespeicherte Art aus `GainPlateStore.modelTypes`, auch die von einer Tagessumme ersetzten Einträge
         // (`ReplacedMeal`) und jede künftige Art (F9: nichts bleibt zurück).
-        GainPlateStore.deleteAll(in: context)
+        guard GainPlateStore.deleteAll(in: context) else {
+            SaveTrouble.tell()
+            return false
+        }
         DiaryClipboard.shared.clear()
         TimeSuggestions.resetHidden()
         ProgressPhotoFiles.standard.removeAll()
@@ -198,6 +206,7 @@ struct AppDataScreen: View {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         Z2LiveActivity.endAll()
         URLCache.shared.removeAllCachedResponses()
+        return true
     }
 }
 

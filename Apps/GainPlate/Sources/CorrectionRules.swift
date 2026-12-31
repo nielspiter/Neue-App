@@ -26,7 +26,7 @@ enum DiaryMoveMany {
         let list = movable(meals)
         let dates = targets(for: list.map(\.date), onto: day, mode: mode, start: start, now: now, calendar: calendar)
         for (meal, date) in zip(list, dates) { meal.date = date }
-        try? context?.save()
+        if let context { SaveTrouble.save(context) }
         return list.count
     }
 }

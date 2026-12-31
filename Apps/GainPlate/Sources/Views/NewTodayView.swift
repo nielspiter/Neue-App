@@ -689,7 +689,7 @@ struct NewTodayView: View {
         guard let entry = pendingExerciseRemoval else { return }
         pendingExerciseRemoval = nil
         context.delete(entry)
-        try? context.save()
+        SaveTrouble.save(context)
     }
 
     private var rowInsets: EdgeInsets {

@@ -92,7 +92,7 @@ extension Z2EntryDetail {
         bar.show(.changed, text: T("ns.undo.valuesReset"), mergeKey: AnyHashable(meal.id), now: now, undo: { context in
             before.restoreValues(into: meal)
             meal.originValuesData = rememberedData
-            try? context.save()
+            SaveTrouble.save(context)
         })
     }
 }

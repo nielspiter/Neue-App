@@ -472,7 +472,7 @@ struct BackupImportFlow: View {
             try BackupArchive.restore(payload, into: context)
         } catch {
             // Zurückgerollt: auf diesem iPhone hat sich nichts geändert.
-            self.error = BackupError.damaged.message
+            self.error = ((error as? BackupError) ?? .damaged).message
             return
         }
         RestoreNotice.save(lastDay: preview.lastDay)

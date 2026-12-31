@@ -57,6 +57,31 @@ final class PendingStoreTests: XCTestCase {
         XCTAssertTrue(store.load(now: started.addingTimeInterval(PendingStore.maxAge + 120)).kept.isEmpty)
     }
 
+    /// iPhone gesperrt: Die Dateien sind da, aber gerade nicht lesbar. Dann wird nichts gelöscht.
+    func testUnreadableResultStaysAndComesBack() throws {
+        let id = UUID()
+        store.save(id: id, started: .now, output: analysis(), jpegs: [Data([1])])
+        let dir = store.folder.appendingPathComponent(id.uuidString)
+        for name in ["meta.json", "0.jpg"] {
+            let path = dir.appendingPathComponent(name).path
+            try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
+            XCTAssertTrue(store.load().kept.isEmpty, name)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
+            XCTAssertEqual(store.load().kept.map(\.saved.id), [id], name)
+        }
+    }
+
+    func testDamagedResultIsKeptAtMostSevenDays() throws {
+        let id = UUID()
+        store.save(id: id, started: .now, output: analysis(), jpegs: [Data([1])])
+        let dir = store.folder.appendingPathComponent(id.uuidString)
+        try Data("kaputt".utf8).write(to: dir.appendingPathComponent("meta.json"))
+        XCTAssertTrue(store.load().kept.isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.path))
+        _ = store.load(now: Date().addingTimeInterval(PendingStore.maxAge + 60))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.path))
+    }
+
     func testFolderExcludedFromBackup() throws {
         store.save(id: UUID(), started: .now, output: analysis(), jpegs: [Data([1])])
         let values = try store.folder.resourceValues(forKeys: [.isExcludedFromBackupKey])

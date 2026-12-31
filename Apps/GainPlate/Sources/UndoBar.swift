@@ -157,7 +157,7 @@ extension UndoBar {
         guard isActive(defaults: defaults) else { return }
         bar.show(.changed, text: T("ns.undo.amountChanged"), mergeKey: AnyHashable(meal.id), now: now, undo: { context in
             before.restoreAmount(into: meal)
-            try? context.save()
+            SaveTrouble.save(context)
         })
     }
 

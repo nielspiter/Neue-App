@@ -69,7 +69,14 @@ struct PendingStore {
         try? FileManager.default.removeItem(at: folder)
     }
 
-    /// Alle gesicherten Auswertungen, älteste zuerst. Zu alte und unlesbare werden dabei gelöscht;
+    /// Unlesbar heißt oft nur: Das iPhone ist gerade gesperrt. Dann bleibt der Ordner liegen, höchstens `maxAge` lang.
+    private func removeIfOld(_ dir: URL, now: Date) {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: dir.path)
+        guard let changed = attributes?[.modificationDate] as? Date, now.timeIntervalSince(changed) > Self.maxAge else { return }
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    /// Alle gesicherten Auswertungen, älteste zuerst. Zu alte und halb geschriebene werden dabei gelöscht, unlesbare übergangen;
     /// `expired` zählt die zu alten (für einen ruhigen Hinweis).
     func load(now: Date = .now) -> (kept: [Loaded], expired: Int) {
         guard let dirs = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else {
@@ -78,9 +85,14 @@ struct PendingStore {
         var kept: [Loaded] = []
         var expired = 0
         for dir in dirs {
-            guard let data = try? Data(contentsOf: dir.appendingPathComponent("meta.json")),
-                  let meta = try? JSONDecoder().decode(Saved.self, from: data) else {
+            let metaURL: URL = dir.appendingPathComponent("meta.json")
+            guard FileManager.default.fileExists(atPath: metaURL.path) else {
                 try? FileManager.default.removeItem(at: dir)
+                continue
+            }
+            guard let data = try? Data(contentsOf: metaURL),
+                  let meta = try? JSONDecoder().decode(Saved.self, from: data) else {
+                removeIfOld(dir, now: now)
                 continue
             }
             if now.timeIntervalSince(meta.started) > Self.maxAge {
@@ -88,9 +100,12 @@ struct PendingStore {
                 try? FileManager.default.removeItem(at: dir)
                 continue
             }
-            let jpegs: [Data] = (0..<meta.imageCount).compactMap { try? Data(contentsOf: dir.appendingPathComponent("\($0).jpg")) }
+            let files: [URL] = (0..<meta.imageCount).map { dir.appendingPathComponent("\($0).jpg") }
+            let jpegs: [Data] = files.compactMap { try? Data(contentsOf: $0) }
             guard !jpegs.isEmpty else {
-                try? FileManager.default.removeItem(at: dir)
+                // Fotos da, aber gerade nicht lesbar: liegen lassen.
+                let hasFiles: Bool = files.contains { FileManager.default.fileExists(atPath: $0.path) }
+                if !hasFiles { try? FileManager.default.removeItem(at: dir) }
                 continue
             }
             kept.append(Loaded(saved: meta, jpegs: jpegs))

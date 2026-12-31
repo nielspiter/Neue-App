@@ -3,7 +3,7 @@ import Foundation
 /// GP-0128 (D290): Die eine Stelle für „Speichern schlägt fehl“ in Stufe 2. Ein Speicher-Abschluss wird ausgeführt; wirft er
 /// (z. B. `context.save()` in SwiftData), ist das Ergebnis `.failed`, die Ansicht zeigt die ehrliche Karte „Konnte nicht
 /// gespeichert werden“ mit „Nochmal“, und die Eingaben bleiben stehen. „Nochmal“ ruft denselben Abschluss erneut auf.
-/// Ohne SwiftUI, damit Tests es festhalten. Stufe 1 und die alte Oberfläche nutzen es nicht (dort bleibt `try?`).
+/// Ohne SwiftUI, damit Tests es festhalten. Alle übrigen Schreibwege melden sich über `SaveTrouble`.
 enum Z2SaveState: Equatable {
     /// Noch nichts versucht.
     case idle

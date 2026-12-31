@@ -121,7 +121,7 @@ enum Favorites {
         } else {
             for favorite in existing { context.delete(favorite) }
         }
-        try? context.save()
+        SaveTrouble.save(context)
     }
 }
 
@@ -160,7 +160,7 @@ struct BookedEntry: Equatable {
         let id = mealID
         let found = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.id == id }))) ?? []
         for meal in found { context.delete(meal) }
-        try? context.save()
+        SaveTrouble.save(context)
     }
 }
 

@@ -217,6 +217,8 @@ enum HealthImportSync {
     @discardableResult
     static func run(context: ModelContext, defaults: UserDefaults = .standard) async -> Result {
         var result = Result()
+        // Gemerkt wird erst nach dem Sichern: Sonst käme ein nicht gesichertes Training nie wieder.
+        var remembered: [(key: String, value: Any)] = []
         guard HKHealthStore.isHealthDataAvailable() else { return result }
         let calendar = Calendar.app
         let start = calendar.date(byAdding: .day, value: -HealthMerge.importDays, to: calendar.startOfDay(for: .now)) ?? .now
@@ -235,7 +237,7 @@ enum HealthImportSync {
                                              kcal: HealthImport.workoutKcal(w, weightKg: kg),
                                              source: ExerciseEntry.healthSource, healthID: w.id))
             }
-            defaults.set(Array(known.union(picked.map(\.id))).sorted(), forKey: HealthImportSettings.workoutIDs)
+            remembered.append((key: HealthImportSettings.workoutIDs, value: Array(known.union(picked.map(\.id))).sorted()))
             result.workouts = picked.count
         }
 
@@ -272,10 +274,16 @@ enum HealthImportSync {
             // Nur das Fenster der Übernahme merken.
             let oldestKey = HealthMerge.dayKey(start, calendar: calendar)
             last = last.filter { $0.key >= oldestKey }
-            defaults.set(last, forKey: HealthImportSettings.nutritionDays)
+            remembered.append((key: HealthImportSettings.nutritionDays, value: last))
             result.nutritionDays = change.create.count + change.update.count
         }
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            // Der Abgleich läuft von selbst; beim nächsten Mal kommt alles noch einmal.
+            return Result()
+        }
+        for entry in remembered { defaults.set(entry.value, forKey: entry.key) }
         return result
     }
 

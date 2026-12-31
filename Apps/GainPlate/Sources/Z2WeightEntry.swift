@@ -117,7 +117,7 @@ enum Z2WeightEntry {
             bar.show(.changed, text: T("z2.weight.changed"), mergeKey: AnyHashable(existing.persistentModelID), now: now, undo: { ctx in
                 existing.kg = oldKg
                 existing.date = oldDate
-                try? ctx.save()
+                SaveTrouble.save(ctx)
             })
         } else if let created {
             bar.show(.added, text: T("z2.weight.saved"), now: now, undo: { ctx in
@@ -138,7 +138,7 @@ enum Z2WeightEntry {
             bar.show(.changed, text: T("z2.weight.changed"), mergeKey: AnyHashable(entry.persistentModelID), now: now, undo: { ctx in
                 entry.kg = oldKg
                 entry.date = oldDate
-                try? ctx.save()
+                SaveTrouble.save(ctx)
             })
         }
     }

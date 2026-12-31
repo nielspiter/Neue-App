@@ -82,6 +82,42 @@ final class Z2Gp0128SaveGuardTests: XCTestCase {
         XCTAssertEqual(entry.date, old)
     }
 
+    /// Alle übrigen Schreibwege (`SaveTrouble`): Die Eingabe bleibt stehen, Altes geht erst nach dem geglückten Sichern.
+    func testFailedSaveKeepsChangesAndWaitsWithCleaningUp() throws {
+        let ctx = try context()
+        ctx.insert(WeightEntry(date: Date(), kg: 71))
+        var fail = true
+        let write: (ModelContext) throws -> Void = { c in
+            if fail { throw Boom() }
+            try c.save()
+        }
+        XCTAssertFalse(SaveTrouble.save(ctx, write: write))
+        XCTAssertTrue(ctx.hasChanges, "nichts verworfen")
+        var cleaned = false
+        SaveTrouble.whenSaved { cleaned = true }
+        XCTAssertFalse(cleaned)
+        fail = false
+        XCTAssertTrue(SaveTrouble.save(ctx, write: write))
+        XCTAssertTrue(cleaned)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<WeightEntry>()), 1)
+        var direct = false
+        SaveTrouble.whenSaved { direct = true }
+        XCTAssertTrue(direct, "ohne offenes Sichern sofort")
+    }
+
+    /// „Alle Daten löschen“ geht ganz oder gar nicht.
+    func testFailedDeleteAllKeepsEverything() throws {
+        let ctx = try context()
+        ctx.insert(WeightEntry(date: Date(), kg: 71))
+        ctx.insert(Meal(name: "Brot", kcal: 200, protein: 6))
+        try ctx.save()
+        XCTAssertFalse(GainPlateStore.deleteAll(in: ctx, save: { _ in throw Boom() }))
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<WeightEntry>()), 1)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Meal>()), 1)
+        XCTAssertTrue(GainPlateStore.deleteAll(in: ctx))
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Meal>()), 0)
+    }
+
     func testCardTextsExistInGermanAndEnglish() throws {
         for language in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings",

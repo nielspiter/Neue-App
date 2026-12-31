@@ -308,8 +308,10 @@ private struct PhotoDetail: View {
             }
             .confirmationDialog(T("photos.delete.ask"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("photos.delete"), role: .destructive) {
-                    files.remove(photo.fileName)
+                    let files = self.files, name = photo.fileName
                     EntryService(context: context).removeAndSave(photo)
+                    // Die Datei geht erst, wenn das Löschen gesichert ist.
+                    SaveTrouble.whenSaved { files.remove(name) }
                     dismiss()
                 }
             }
