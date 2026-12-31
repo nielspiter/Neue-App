@@ -6112,3 +6112,5 @@
 "look.test.title" = "Ontwerp om te testen";
 "look.test.classic" = "Huidig";
 "look.test.bold" = "Nieuw";
+"look.today.open" = "kcal te gaan";
+"look.today.goal" = "Je doel: %1$@ tot %2$@ kcal.";

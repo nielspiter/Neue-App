@@ -9,7 +9,11 @@ enum Z2BoldPlateLayout {
     static let band: CGFloat = 0.92
     static let bandWidth: CGFloat = 0.05
     /// Weiße Mitte, auf der immer die Zahl steht, wie voll der Teller auch ist.
-    static let center: CGFloat = 0.48
+    static let center: CGFloat = 0.45
+    /// Luft zwischen Wochenleiste und Teller, zusätzlich zum Abstand der Zeilen.
+    static let topGap: CGFloat = 12
+    /// Halbe weiße Fuge zwischen zwei Mahlzeiten, auf dem größeren Teller der Bezahlseite etwas breiter.
+    static func joint(radius: CGFloat) -> CGFloat { min(max(radius / 120, 1.5), 2.2) }
     /// So viel enger stehen die Ziffern der großen Zahl, als Anteil ihrer Schriftgröße.
     static let tracking: CGFloat = 0.04
 
@@ -17,9 +21,9 @@ enum Z2BoldPlateLayout {
     /// Fett noch im ersten Bild und über der Leiste stehen. `bodySize`: Fließtext des iPhones (17 in Standardgröße); größere Schrift
     /// braucht unter dem Teller mehr Platz.
     static func radius(screen: CGSize, bodySize: CGFloat = 17) -> CGFloat {
-        // Kopf, Woche, Satz, Nährwerte und Leiste; mit Aussparung oben auch Uhrzeit und Balken unten.
+        // Kopf, Woche, Satz, Nährwerte, Leiste und die Luft über dem Teller; mit Aussparung oben auch Uhrzeit und Balken unten.
         let hasNotch: Bool = screen.height > screen.width * 2
-        let others: CGFloat = (hasNotch ? 490 : 415) + max(bodySize - 17, 0) * 7
+        let others: CGFloat = (hasNotch ? 490 : 415) + topGap + max(bodySize - 17, 0) * 7
         let wide: CGFloat = min(screen.width, 440) - 40
         return max(min(wide, screen.height - others), 200) / 2
     }
@@ -34,9 +38,10 @@ enum Z2BoldPlateLayout {
     /// Schriftgrößen für Zahl und Worte in der weißen Mitte: so groß wie möglich, ohne ihren Rand zu berühren. `wordSize`:
     /// gewünschte Größe der Worte (wächst mit der Schrift des iPhones).
     static func number(_ number: String, words: String, radius: CGFloat, wordSize: CGFloat) -> NumberFit {
-        let room: CGFloat = radius * center - 4
+        let room: CGFloat = radius * center - 3
         let width: CGFloat = room * 1.3
-        let wantedNumber: CGFloat = radius * 0.31
+        // Die Luft über dem Teller macht ihn auf niedrigen Bildschirmen kleiner, die Zahl nicht.
+        let wantedNumber: CGFloat = (radius + topGap / 2) * 0.31
         let wantedWords: CGFloat = min(wordSize, radius * 0.1)
         var fit = NumberFit(numberSize: wantedNumber * 0.5, wordSize: 11, wordWidth: width)
         for step in stride(from: CGFloat(1), through: 0.5, by: -0.05) {
@@ -151,6 +156,45 @@ enum Z2BoldPlateLayout {
     }
 
     // MARK: Bezahlseite
+
+    /// Sucherecken um das fotografierte Gericht und die Lage seines Namens über der Zahl, von der Oberkante des Bildschirms.
+    struct Finder: Equatable {
+        /// Halbe Breite des Rahmens, waagerecht in der Tellermitte.
+        let half: CGFloat
+        let top: CGFloat
+        let bottom: CGFloat
+        /// Sind die Ecken schmaler als die Zahl (iPhone SE), lägen sie halb unter ihr: Dann steht nur der Name da.
+        let showsCorners: Bool
+        /// Mitte des Namensschilds.
+        let nameY: CGFloat
+        /// So breit darf es werden; reicht es über die Oberkante, bleibt es zwischen den Ecken.
+        let nameWidth: CGFloat
+    }
+
+    static let finderArm: CGFloat = 20
+    static let heroNumberHeight: CGFloat = 52
+    static let heroNameHeight: CGFloat = 26
+
+    /// Der Rahmen liegt ganz auf dem Gericht unten in der Mitte (`Z2PaywallHero.boldMeals`). `nil`, wo zwischen Uhrzeit und
+    /// Zahl kein Platz für den Namen ist; dann steht dort nur die Zahl.
+    static func finder(_ hero: Hero, numberY: CGFloat, topInset: CGFloat, showsNumber: Bool = true) -> Finder? {
+        let half: CGFloat = min(hero.radius * 0.4, 130)
+        // Das Gericht wird nach unten breiter: Ab hier liegen beide oberen Ecken darauf.
+        let top: CGFloat = max(hero.centerY + half * 1.03 + 4, topInset + 16)
+        let food: CGFloat = hero.radius * well - 10
+        let bottom: CGFloat = hero.centerY + chord(half, radius: food) / 2
+        let above: CGFloat = numberY - heroNumberHeight / 2
+        let showsCorners: Bool = half * 2 >= 224 && top <= above - 8 && bottom >= numberY + 16
+        let nameY: CGFloat = showsNumber ? above - 6 - heroNameHeight / 2 : numberY
+        guard nameY - heroNameHeight / 2 >= topInset + 12 else { return nil }
+        // Ohne Ecken bleibt neben dem Schließen-Knopf Platz.
+        guard showsCorners else {
+            return Finder(half: half, top: top, bottom: bottom, showsCorners: false, nameY: nameY, nameWidth: 220)
+        }
+        let isInside: Bool = nameY - heroNameHeight / 2 >= top + 4
+        return Finder(half: half, top: top, bottom: bottom, showsCorners: true, nameY: nameY,
+                      nameWidth: half * 2 - (isInside ? 16 : finderArm * 2 + 16))
+    }
 
     struct Hero: Equatable {
         let radius: CGFloat

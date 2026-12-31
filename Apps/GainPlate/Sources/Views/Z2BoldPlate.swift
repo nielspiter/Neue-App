@@ -23,6 +23,8 @@ struct Z2BoldPlate: View {
         ZStack {
             porcelain
             ZStack {
+                // Erst alle weißen Kanten mit ihren Schatten, dann das Essen: So bleiben die Fugen dazwischen rein weiß.
+                ForEach(plate.segments) { segment in pieceGround(segment) }
                 ForEach(plate.segments) { segment in piece(segment) }
             }
             .frame(width: radius * 2, height: radius * 2)
@@ -81,11 +83,18 @@ struct Z2BoldPlate: View {
 
     // MARK: Stücke
 
+    private func pieceGround(_ segment: Z2PlateDay.Segment) -> some View {
+        Z2PlatePiece(start: segment.start, end: segment.end)
+            .fill(Z2BoldTone.joint.color)
+            .shadow(color: Z2BoldTone.foodShade.color.opacity(0.4), radius: 4.5, x: 0, y: 4)
+            .frame(width: food * 2, height: food * 2)
+            .allowsHitTesting(false)
+    }
+
     private func piece(_ segment: Z2PlateDay.Segment) -> some View {
-        let form = Z2PlatePiece(start: segment.start, end: segment.end, inset: 1.1)
+        let form = Z2PlatePiece(start: segment.start, end: segment.end, inset: Z2BoldPlateLayout.joint(radius: radius))
         return ZStack {
             form.fill(Z2BoldTone.piece.color)
-                .shadow(color: Z2BoldTone.foodShade.color.opacity(0.4), radius: 4.5, x: 0, y: 4)
             if let image = photos[segment.id] {
                 photo(image, of: segment).clipShape(form)
                 shading.clipShape(form)

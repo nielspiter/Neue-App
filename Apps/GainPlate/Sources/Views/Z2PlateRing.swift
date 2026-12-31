@@ -18,7 +18,8 @@ struct Z2PlateRing: View {
     var showsWords: Bool = false
     /// „Ziel“ unter der Kapsel (Ergebnis). Auf „Heute“ steht der Zielbereich mit seinen Grenzen neben dem Teller.
     var showsGoal: Bool = false
-    /// Neue Gestaltung des Ergebnisses: „Ziel“ steht auch auf dem etwas kleineren Teller.
+    /// Neue Gestaltung des Ergebnisses: „Ziel“ steht auf einem eigenen Schild auch auf dem etwas kleineren Teller, die übrigen
+    /// Mahlzeiten sind kräftiger.
     var isCompactGoal: Bool = false
     /// Kommender Tag: nur ein leerer Rand.
     var isFuture: Bool = false
@@ -67,8 +68,10 @@ struct Z2PlateRing: View {
                 ForEach(plate.planned) { plannedPiece($0) }
             }
             band
-            if showsGoal, !isSmall { goalWord }
+            if showsGoal, !isSmall, !isCompactGoal { goalWord }
             if let segment = plate.segments.first(where: { $0.id == pulled }), !isSmall { pulledPiece(segment) }
+            // Darüber, damit kein Stück das Wort verdeckt.
+            if showsGoal, !isSmall, isCompactGoal { goalWord }
             if isSmall, !isFuture { smallMark }
         }
         .frame(width: side, height: side)
@@ -104,7 +107,10 @@ struct Z2PlateRing: View {
         Z2PlatePiece(start: segment.start, end: segment.end, inset: inset ?? Self.inset(side: side))
     }
 
-    private func strength(_ id: UUID) -> Double { highlighted == nil || highlighted == id ? 1 : 0.5 }
+    private func strength(_ id: UUID) -> Double { highlighted == nil || highlighted == id ? 1 : (isCompactGoal ? 0.8 : 0.5) }
+
+    /// Breite der weißen Kante um ein herausgezogenes Stück.
+    static func pulledEdge(side: CGFloat) -> CGFloat { max(4, side * 0.024) }
 
     /// Herausgezogen: das Stück mit weißer Kante und Schatten, längs seiner Winkelhalbierenden nach außen geschoben.
     private func pulledPiece(_ segment: Z2PlateDay.Segment) -> some View {
@@ -112,7 +118,7 @@ struct Z2PlateRing: View {
         let form = shape(segment, inset: 0)
         return ZStack {
             form.fill(Z2PlateTone.edge.color)
-                .overlay(form.stroke(Z2PlateTone.edge.color, style: StrokeStyle(lineWidth: max(4, side * 0.024), lineJoin: .round)))
+                .overlay(form.stroke(Z2PlateTone.edge.color, style: StrokeStyle(lineWidth: Self.pulledEdge(side: side), lineJoin: .round)))
                 .shadow(color: Z2PlateTone.shade.color.opacity(0.28), radius: 6, x: 0, y: 5)
             piece(segment, inset: 0)
         }
@@ -271,7 +277,9 @@ struct Z2PlateRing: View {
                 .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
                 .foregroundColor(style.balanceGood.color)
                 .fixedSize()
-                .position(Self.point(turn: start, distance: side / 2 * 0.72, middle: side / 2))
+                .padding(.horizontal, isCompactGoal ? 5 : 0)
+                .background { if isCompactGoal { Capsule().fill(Z2PlateTone.porcelain.color) } }
+                .position(Self.point(turn: start, distance: side / 2 * (isCompactGoal ? 0.64 : 0.72), middle: side / 2))
         }
     }
 

@@ -6112,3 +6112,5 @@
 "look.test.title" = "Diseño de prueba";
 "look.test.classic" = "Actual";
 "look.test.bold" = "Nuevo";
+"look.today.open" = "kcal restantes";
+"look.today.goal" = "Tu meta: de %1$@ a %2$@ kcal.";

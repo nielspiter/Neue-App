@@ -92,15 +92,24 @@ struct Z2IntakeCard: View {
     // MARK: Neue Gestaltung
 
     private var numberText: String { Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–" }
-    private var numberWords: String { Z2Units.sentence(Z2Intake.plateLabelKey(shown)) }
+
+    /// Steht das Wort „Zielbereich“ am Bogen? Ist er erreicht, sagt es der grüne Satz unter dem ganz grünen Rand.
+    private func namesRange(_ plate: Z2PlateDay, radius: CGFloat) -> Bool {
+        guard plate.level == .below else { return false }
+        let left: CGFloat = max((UIScreen.main.bounds.width - style.pageMargin * 2) / 2 - radius, 0)
+        return Z2BoldPlateLayout.rangeLabel(T("gp376.range.title"), plate: plate, radius: radius, left: left) != nil
+    }
 
     private func boldCard(_ plate: Z2PlateDay) -> some View {
         let radius: CGFloat = Z2BoldPlateLayout.radius(screen: UIScreen.main.bounds.size, bodySize: wordSize)
-        let fit: Z2BoldPlateLayout.NumberFit = Z2BoldPlateLayout.number(numberText, words: numberWords, radius: radius, wordSize: wordSize)
+        let isNamed: Bool = namesRange(plate, radius: radius)
+        let words: String = Z2Units.sentence(Z2Intake.boldLabelKey(shown, namesRange: isNamed))
+        let fit: Z2BoldPlateLayout.NumberFit = Z2BoldPlateLayout.number(numberText, words: words, radius: radius, wordSize: wordSize)
         return VStack(alignment: .leading, spacing: style.spacing.l) {
-            boldPlate(plate, radius: radius, number: (text: numberText, words: numberWords, fit: fit))
-                .overlay(alignment: .topLeading) { boldRangeLabel(plate, radius: radius) }
-            sentence
+            boldPlate(plate, radius: radius, number: (text: numberText, words: words, fit: fit))
+                .overlay(alignment: .topLeading) { if isNamed { boldRangeLabel(plate, radius: radius) } }
+                .padding(.top, Z2BoldPlateLayout.topGap)
+            rangeSentence(bandKey: isNamed ? Z2Intake.boldGoalKey : Self.bandKey)
                 .contentShape(Rectangle())
                 .onTapGesture { onOpenDay?() }
         }
@@ -259,7 +268,10 @@ struct Z2IntakeCard: View {
         .buttonStyle(.borderless)
     }
 
-    @ViewBuilder private var sentence: some View {
+    private var sentence: some View { rangeSentence(bandKey: Self.bandKey) }
+
+    /// `bandKey`: der Satz mit den Grenzen; am großen Teller ohne das Wort, das schon am Bogen steht.
+    @ViewBuilder private func rangeSentence(bandKey: String) -> some View {
         if isFirstDay {
             line(T("gp374.first.sentence"))
         } else {
@@ -267,7 +279,7 @@ struct Z2IntakeCard: View {
             case .reached(let key)?:
                 VStack(alignment: .leading, spacing: 0) {
                     // Neben dem großen Teller stehen keine Grenzen, darum hier.
-                    if plate == nil || (showsBoldPlate && !typeSize.isAccessibilitySize), let low = shown.rangeLow, let high = shown.rangeHigh { line(Self.bandText(low, high)) }
+                    if plate == nil || (showsBoldPlate && !typeSize.isAccessibilitySize), let low = shown.rangeLow, let high = shown.rangeHigh { line(Self.bandText(low, high, key: bandKey)) }
                     // Größte Schrift: dasselbe gestrichelte Stück wie auf dem Teller zeigt, wovon der Satz spricht.
                     if typeSize.isAccessibilitySize, plate != nil {
                         Z2PlatePiece(start: 0.9, end: 1.1, inset: 2)
@@ -288,7 +300,7 @@ struct Z2IntakeCard: View {
                 }
             case .band(let low, let high)?:
                 // Größte Schrift: die Grenzen stehen schon als eigene Zeilen unter dem Teller.
-                if plate == nil || !typeSize.isAccessibilitySize { line(Self.bandText(low, high)) }
+                if plate == nil || !typeSize.isAccessibilitySize { line(Self.bandText(low, high, key: bandKey)) }
             case .over?:
                 line(T(Z2Intake.overSentenceKey))
             case nil: EmptyView()
@@ -297,8 +309,9 @@ struct Z2IntakeCard: View {
     }
 
     /// „Dein Zielbereich: 2.740 bis 3.000 kcal.“
-    private static func bandText(_ low: Double, _ high: Double) -> String {
-        Z2Units.sentence("gp375.range.band", Z2Units.energyNumber(low), Z2Units.energyNumber(high))
+    private static let bandKey = "gp375.range.band"
+    private static func bandText(_ low: Double, _ high: Double, key: String = bandKey) -> String {
+        Z2Units.sentence(key, Z2Units.energyNumber(low), Z2Units.energyNumber(high))
     }
 
     private func line(_ text: String, isGood: Bool = false) -> some View {

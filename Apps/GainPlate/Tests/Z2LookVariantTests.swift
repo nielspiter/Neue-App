@@ -45,8 +45,8 @@ final class Z2LookVariantTests: XCTestCase {
 
     func testPlateKeepsThePageMarginAndLeavesRoomForTheNutrients() {
         XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 420, height: 912)), 190, accuracy: 0.1)
-        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844)), 175, accuracy: 3)
-        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 375, height: 667)), 126, accuracy: 0.1)
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844)), 171, accuracy: 0.1)
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 375, height: 667)), 120, accuracy: 0.1)
         XCTAssertGreaterThanOrEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 320, height: 568)), 100)
         XCTAssertLessThan(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844), bodySize: 23), 170, "große Schrift braucht Platz")
         for size in [CGSize(width: 420, height: 912), CGSize(width: 375, height: 812), CGSize(width: 375, height: 667)] {
@@ -60,9 +60,9 @@ final class Z2LookVariantTests: XCTestCase {
     func testNumberAlwaysFitsIntoTheMiddle() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let texts = try table(language)
-            for key in ["gp374.plate.toRange", "gp374.plate.eaten", "gp370.plate.left", "gp370.plate.over", "gp371.plate.over"] {
+            for key in ["gp374.plate.toRange", "gp374.plate.eaten", "gp370.plate.left", "gp370.plate.over", "gp371.plate.over", Z2Intake.boldOpenKey] {
                 let words: String = try XCTUnwrap(texts[key], "\(language) \(key)")
-                for radius in [CGFloat(100), 126, 175, 190] {
+                for radius in [CGFloat(100), 120, 171, 190] {
                     for wordSize in [CGFloat(14), 17, 23] {
                         let fit = Z2BoldPlateLayout.number("11.340", words: words, radius: radius, wordSize: wordSize)
                         let room: CGFloat = radius * Z2BoldPlateLayout.center
@@ -95,7 +95,7 @@ final class Z2LookVariantTests: XCTestCase {
         let day: Z2PlateDay = try plate([530, 370, 600])
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let word: String = try XCTUnwrap(try table(language)["gp376.range.title"], language)
-            for (radius, left) in [(CGFloat(190), CGFloat(0)), (175, 0), (161, 6), (126, 41)] {
+            for (radius, left) in [(CGFloat(190), CGFloat(0)), (171, 4), (161, 6), (120, 47)] {
                 let label = try XCTUnwrap(Z2BoldPlateLayout.rangeLabel(word, plate: day, radius: radius, left: left), "\(language) \(radius)")
                 let turn: Double = Z2BoldPlateLayout.turn(x: label.point.x - radius, y: label.point.y - radius)
                 XCTAssertGreaterThanOrEqual(turn, try XCTUnwrap(day.bandStart))
@@ -105,6 +105,26 @@ final class Z2LookVariantTests: XCTestCase {
         let over: Z2PlateDay = try plate([3_300])
         XCTAssertNil(Z2BoldPlateLayout.rangeLabel("Zielbereich", plate: over, radius: 190, left: 0))
         XCTAssertNil(Z2BoldPlateLayout.rangeLabel("Zielbereich", plate: Z2PlateDay(segments: [], bandStart: nil, bandEnd: nil), radius: 190, left: 0))
+    }
+
+    /// „Zielbereich“ steht nur einmal: am Bogen. Fehlt es dort, sagen Zahl und Satz es wie bisher.
+    func testRangeIsNamedOnlyOnceAroundThePlate() throws {
+        func shown(_ eaten: Double) -> Z2Intake.Values {
+            Z2Intake.Values(goal: 2_870, eaten: eaten, hasEstimates: false, rangeLow: 2_740, rangeHigh: 3_000)
+        }
+        XCTAssertEqual(Z2Intake.boldLabelKey(shown(1_500), namesRange: true), Z2Intake.boldOpenKey)
+        XCTAssertEqual(Z2Intake.boldLabelKey(shown(1_500), namesRange: false), "gp374.plate.toRange")
+        XCTAssertEqual(Z2Intake.boldLabelKey(shown(2_800), namesRange: true), "gp374.plate.eaten")
+        XCTAssertEqual(Z2Intake.boldLabelKey(shown(3_300), namesRange: false), "gp371.plate.over")
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let texts = try table(language)
+            let range: String = try XCTUnwrap(texts["gp376.range.title"], language).lowercased()
+            let open: String = try XCTUnwrap(texts[Z2Intake.boldOpenKey], language)
+            let goal: String = try XCTUnwrap(texts[Z2Intake.boldGoalKey], language)
+            XCTAssertTrue(open.contains("kcal"), language)
+            XCTAssertTrue(goal.contains("%1$@") && goal.contains("%2$@") && goal.contains("kcal"), language)
+            XCTAssertFalse(open.lowercased().contains(range) || goal.lowercased().contains(range), language)
+        }
     }
 
     /// Das Zeichen für heute folgt dem Stand; vergangene Tage behalten ihre Wertung.
@@ -136,6 +156,38 @@ final class Z2LookVariantTests: XCTestCase {
         XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 0, head: 0), MealResultView.photoHeight)
         XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 1_200, head: 290), 400)
         XCTAssertLessThan(MealResultView.boldPlateSide(screenWidth: 420), MealResultView.plateSide)
+    }
+
+    /// Das neue Stück bleibt mit seiner weißen Kante im Seitenrand, wohin es auch zeigt, und ist trotzdem größer als sein Platz.
+    func testNewPieceStaysInsideThePageMargin() {
+        for width in [CGFloat(375), 390, 440] {
+            let side: CGFloat = MealResultView.boldPlateSide(screenWidth: width)
+            let scale: CGFloat = MealResultView.boldPulledScale(side: side)
+            let piece: CGFloat = Z2PlateRing.foodRadius(side: side) + Z2PlateRing.pulledEdge(side: side) / 2
+            XCTAssertLessThanOrEqual(piece * scale + MealResultView.boldPullDistance, side / 2 + 0.01)
+            XCTAssertGreaterThan(scale, 1.05)
+        }
+    }
+
+    /// Sucherecken und Name liegen auf dem fotografierten Gericht, auf dem iPhone SE nur der Name; ohne Platz entfällt beides.
+    func testPaywallFinderLiesOnThePhotographedDish() throws {
+        let dish: Z2PlateDay.Segment = try XCTUnwrap(Z2PaywallHero.boldPlate()).segments[2]
+        for (bottom, inset) in [(CGFloat(400), CGFloat(59)), (300, 47), (212, 20)] {
+            let hero: Z2BoldPlateLayout.Hero = Z2BoldPlateLayout.hero(bottom: bottom)
+            let numberY: CGFloat = hero.centerY + hero.radius * 0.57
+            let finder = try XCTUnwrap(Z2BoldPlateLayout.finder(hero, numberY: numberY, topInset: inset), "\(bottom)")
+            XCTAssertEqual(finder.showsCorners, bottom > 212)
+            for x in [-finder.half, finder.half] where finder.showsCorners {
+                for y in [finder.top - hero.centerY, finder.bottom - hero.centerY] {
+                    let turn: Double = Z2BoldPlateLayout.turn(x: x, y: y)
+                    XCTAssertTrue(turn > dish.start && turn < dish.end, "\(bottom) \(x) \(y)")
+                    XCTAssertLessThan(hypot(x, y), hero.radius * Z2BoldPlateLayout.well)
+                }
+            }
+            XCTAssertLessThan(finder.nameY + Z2BoldPlateLayout.heroNameHeight / 2, numberY - Z2BoldPlateLayout.heroNumberHeight / 2)
+            XCTAssertGreaterThan(finder.nameWidth, 90)
+        }
+        XCTAssertNil(Z2BoldPlateLayout.finder(Z2BoldPlateLayout.hero(bottom: 126), numberY: 54, topInset: 20))
     }
 
     func testPaywallPlateShowsTheSameDayAsBefore() throws {

@@ -450,6 +450,8 @@ enum Z2BoldTone {
     static let range = SurfaceColor(light: 0x1F9D57, dark: 0x1F9D57)
     static let over = SurfaceColor(light: 0xE59A1C, dark: 0xE59A1C)
     static let piece = SurfaceColor(light: 0xCBD6FA, dark: 0xA9B8EC)
+    /// Fuge zwischen zwei Mahlzeiten.
+    static let joint = SurfaceColor(light: 0xFFFFFF, dark: 0xE8ECF4)
     static let dash = SurfaceColor(light: 0x596480, dark: 0x3F4A66)
     /// Schlagschatten (Teller, Essen in der Mulde) und die dunklere Kante des Essens; die Deckkraft steht an der Stelle.
     static let shade = SurfaceColor(light: 0x18285A, dark: 0x000000)

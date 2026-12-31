@@ -6112,3 +6112,5 @@
 "look.test.title" = "Gestaltung zum Testen";
 "look.test.classic" = "Bisher";
 "look.test.bold" = "Neu";
+"look.today.open" = "kcal offen";
+"look.today.goal" = "Dein Ziel: %1$@ bis %2$@ kcal.";

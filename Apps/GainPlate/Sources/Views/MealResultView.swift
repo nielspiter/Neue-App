@@ -114,12 +114,20 @@ struct MealResultView: View {
     private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 48 : Self.footFade }
     /// Der Tagesteller steht auf dem Blatt rechts neben Name und Zahl, frei von Foto und Knöpfen; in größter Schrift darüber.
     static let plateSide: CGFloat = 160
-    /// Neue Gestaltung: kleiner, damit die Zahl daneben größer wird; auf schmalen iPhones noch etwas mehr.
-    static func boldPlateSide(screenWidth: CGFloat) -> CGFloat { screenWidth < 380 ? 120 : 132 }
+    /// Neue Gestaltung: kleiner, damit die Zahl daneben größer wird; auf schmalen iPhones noch etwas mehr. Zusammen mit
+    /// `boldPlateGap` 148 bzw. 136 breit.
+    static func boldPlateSide(screenWidth: CGFloat) -> CGFloat { screenWidth < 380 ? 128 : 140 }
+    static let boldPlateGap: CGFloat = 8
+    /// Neue Gestaltung: Das neue Stück reicht samt weißer Kante höchstens bis zum Außenrand des Tellers, also bis zum Seitenrand.
+    static let boldPullDistance: CGFloat = 5
+    static func boldPulledScale(side: CGFloat) -> CGFloat {
+        (side / 2 - boldPullDistance) / (Z2PlateRing.foodRadius(side: side) + Z2PlateRing.pulledEdge(side: side) / 2)
+    }
     /// GP-0386: Das neue Stück liegt deutlich größer über dem Teller; darunter bleibt Platz für seinen Überstand.
     static let pulledScale: CGFloat = 1.3
     static let pullDistance: CGFloat = 9
     static let plateOverhang: CGFloat = 12
+    static let boldPlateOverhang: CGFloat = 4
     static let largeTypePlateSide: CGFloat = 112
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
@@ -497,12 +505,12 @@ struct MealResultView: View {
                     nameField
                     sheetFigure
                 } else {
-                    HStack(alignment: .center, spacing: 16) {
+                    HStack(alignment: .center, spacing: showsBold ? Self.boldPlateGap : 16) {
                         VStack(alignment: .leading, spacing: 4) {
                             nameField
                             sheetFigure
                         }
-                        sheetPlate.padding(.bottom, sheetPlateDay == nil ? 0 : Self.plateOverhang)
+                        sheetPlate.padding(.bottom, sheetPlateDay == nil ? 0 : (showsBold ? Self.boldPlateOverhang : Self.plateOverhang))
                     }
                 }
                 sheetAfter
@@ -633,7 +641,8 @@ struct MealResultView: View {
         if let plate = sheetPlateDay {
             Z2PlateRing(plate: plate, side: sheetPlateSide,
                         photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, isCompactGoal: showsBold,
-                        pulled: Self.newMealID, pullDistance: Self.pullDistance, pulledScale: Self.pulledScale)
+                        pulled: Self.newMealID, pullDistance: showsBold ? Self.boldPullDistance : Self.pullDistance,
+                        pulledScale: showsBold ? Self.boldPulledScale(side: sheetPlateSide) : Self.pulledScale)
                 // In großer Schrift steht der Name darunter: Das herausgezogene Stück hält Abstand.
                 .padding(.bottom, typeSize.isAccessibilitySize ? Self.pullDistance : 0)
                 .allowsHitTesting(false)

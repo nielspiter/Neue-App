@@ -263,7 +263,7 @@ struct Z2PaywallPage: View {
     }
 
     /// Der Beispieltag als großer Teller, der oben und an den Seiten hinausragt; auf dem fotografierten Gericht ein weißes Schild
-    /// mit seiner Schätzung.
+    /// mit seiner Schätzung. Sucherecken und Name darüber zeigen den Weg dorthin: Foto, erkanntes Gericht, Zahl.
     private var boldHero: some View {
         let height: CGFloat = heroSpace
         let place: Z2BoldPlateLayout.Hero = Z2BoldPlateLayout.hero(bottom: height - style.spacing.l)
@@ -271,16 +271,51 @@ struct Z2PaywallPage: View {
             if let day = Z2PaywallHero.bold {
                 Z2BoldPlate(plate: day.plate, radius: place.radius, photos: day.photos)
                     .position(x: area.size.width / 2, y: place.centerY)
-                if heroShowsNumbers {
-                    // Auf niedrigen Bildschirmen nie unter der Uhrzeit.
-                    heroNumber.position(x: area.size.width / 2, y: max(place.centerY + place.radius * 0.57, topInset + 34))
-                }
+                // Auf niedrigen Bildschirmen nie unter der Uhrzeit.
+                let numberY: CGFloat = max(place.centerY + place.radius * 0.57, topInset + 34)
+                let finder: Z2BoldPlateLayout.Finder? = Z2BoldPlateLayout.finder(place, numberY: numberY, topInset: topInset,
+                                                                                 showsNumber: heroShowsNumbers)
+                if let finder { heroFinder(finder, middle: area.size.width / 2) }
+                if heroShowsNumbers { heroNumber.position(x: area.size.width / 2, y: numberY) }
             }
         }
         .frame(height: height)
         .overlay(alignment: .top) { statusShade }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func heroFinder(_ finder: Z2BoldPlateLayout.Finder, middle: CGFloat) -> some View {
+        let line = StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round)
+        return ZStack {
+            if finder.showsCorners {
+                Z2FinderCorners(arm: Z2BoldPlateLayout.finderArm)
+                    .stroke(Z2BoldTone.photoButton.color, style: line)
+                    .shadow(color: Z2BoldTone.foodShade.color.opacity(0.5), radius: 3, x: 0, y: 1)
+                    .frame(width: finder.half * 2, height: finder.bottom - finder.top)
+                    .position(x: middle, y: (finder.top + finder.bottom) / 2)
+            }
+            // Reicht die Breite nicht für das ganze Gericht, steht dort nur „Lachs“.
+            ViewThatFits(in: .horizontal) {
+                heroName(T("gp385.shot.salmon"))
+                heroName(T("ing.salmon"))
+            }
+            .frame(width: finder.nameWidth, height: Z2BoldPlateLayout.heroNameHeight)
+            .position(x: middle, y: finder.nameY)
+        }
+    }
+
+    private func heroName(_ name: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "camera.viewfinder")
+            Text(verbatim: name).fixedSize()
+        }
+        .font(.footnote.weight(.semibold))
+        .dynamicTypeSize(.large) // 13 pt, Teil des Bildes
+        .foregroundColor(Z2BoldTone.ink.color)
+        .padding(.horizontal, 10)
+        .frame(height: Z2BoldPlateLayout.heroNameHeight)
+        .background(Z2BoldTone.photoButton.color, in: Capsule())
     }
 
     private var heroNumber: some View {
@@ -290,7 +325,7 @@ struct Z2PaywallPage: View {
             .foregroundColor(Z2BoldTone.ink.color)
             .fixedSize()
             .padding(.horizontal, style.spacing.l)
-            .frame(height: 52)
+            .frame(height: Z2BoldPlateLayout.heroNumberHeight)
             .background(Z2BoldTone.photoButton.color, in: Capsule())
             .shadow(color: Z2BoldTone.foodShade.color.opacity(0.35), radius: 10, x: 0, y: 5)
     }
@@ -298,9 +333,12 @@ struct Z2PaywallPage: View {
     /// Uhrzeit und Akku bleiben auf dem Foto lesbar, in Hell und Dunkel (wie über dem Foto des Ergebnisses).
     private var statusShade: some View {
         let ground: Color = style.background.color
-        let stops: [Gradient.Stop] = [.init(color: ground.opacity(0.9), location: 0), .init(color: ground.opacity(0.75), location: 0.55),
+        // Hinter der Uhrzeit ganz deckend, darunter ein kurzer Auslauf: kein Schleier über dem Essen.
+        let height: CGFloat = topInset + 16
+        let clear: CGFloat = max(topInset - 6, 0) / height
+        let stops: [Gradient.Stop] = [.init(color: ground, location: 0), .init(color: ground, location: clear),
                                       .init(color: ground.opacity(0), location: 1)]
-        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).frame(height: topInset + 26)
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).frame(height: height)
     }
 
     /// Titel mit Haken am gewählten Tarif, Preis mit Zeitraum in einer Zeile, darunter der Monatspreis oder die
@@ -565,7 +603,8 @@ struct Z2PaywallPage: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, style.spacing.xs)
+                    // Abstand zur Taste: mit dem des Stapels 16 bis 18.
+                    .padding(.top, style.spacing.s + style.spacing.xs)
                     // Wächst mit, ohne in sehr großer Schrift die Preise zu verdecken.
                     .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
@@ -736,5 +775,24 @@ struct Z2PaywallPage: View {
 
     private static func notice(_ title: String, _ message: String) -> Notice {
         Notice(title: CoreText.current(title), message: CoreText.current(message))
+    }
+}
+
+/// Vier Sucherecken wie in der Kamera.
+struct Z2FinderCorners: Shape {
+    let arm: CGFloat
+    var corner: CGFloat = 10
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for (x, right) in [(rect.minX, CGFloat(1)), (rect.maxX, -1)] {
+            for (y, down) in [(rect.minY, CGFloat(1)), (rect.maxY, -1)] {
+                path.move(to: CGPoint(x: x, y: y + down * arm))
+                path.addLine(to: CGPoint(x: x, y: y + down * corner))
+                path.addQuadCurve(to: CGPoint(x: x + right * corner, y: y), control: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x + right * arm, y: y))
+            }
+        }
+        return path
     }
 }
