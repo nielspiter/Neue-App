@@ -1,0 +1,19 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>b: Der Preis nach dem Schaden</title><link rel=stylesheet href=gemeinsam.css><body><script src=auto.js></script><script src=gemeinsam.js></script><script>
+const g=W-40,p=v=>(v-12000)/900*g,by=9
+document.body.innerHTML=`<div id=b style="flex:1;position:relative;min-height:0;overflow:hidden;margin-top:${se?20:54}px"></div>
+<div class=c style="padding-top:${se?12:20}px"><p style="font-weight:600;font-size:${se?17:19}px">Erst nachfragen, dann verhandeln</p>
+<h1 style="font-size:${se?36:43}px;line-height:${se?42:50}px;letter-spacing:-.045em;white-space:nowrap">12.000–12.400 €</h1>
+<svg width=${g} height=50 style="display:block;margin-top:${se?6:12}px;overflow:visible" font-family=Inter font-size=15 letter-spacing=-.2><path d="M5 ${by}H${p(12400)}" stroke=#00846C stroke-width=10 stroke-linecap=round /><path d="M${p(12400)+9} ${by}H${g-5}" stroke=#C62A1E stroke-width=10 stroke-linecap=round />
+<text x=0 y=40 fill=#007A64 font-weight=600></text></svg>
+<p class=kl style="margin-top:${se?4:8}px">Beispiel. Von der KI geschätzt. Kein Gutachten.</p>
+<div class=k style="margin-top:${se?10:16}px;${se?'height:50px':''}">Prüfbericht ansehen</div>
+${se?'<div style="height:10px"></div>':`<div class=z style="margin:6px 0">11 Stellen ohne Fund<span class=m>${pf}</span></div>`}</div>`+tab+home+sb+`<div style="position:absolute;left:20px;right:20px;top:${se?28:64}px">${kopf('#fff')}</div>`
+document.querySelector('svg text').outerHTML=`<text x=0 y=38 fill=#101820 font-weight=600>nach Abzug</text><text x=${g} y=38 text-anchor=end fill=#C62A1E font-weight=600>Angebot 12.900 €</text>`
+if(stopp)document.querySelector('.c').innerHTML=stoppKasten+hand+`<div class=k style="margin-top:14px">Prüfbericht ansehen</div><div style="height:12px"></div>`
+const b=document.getElementById('b'),h=b.clientHeight,s=Math.max(h/780,W/1040)*1.0,sx=W*(se?.36:.36),sy=h*(se?.6:.555),r=se?28:36
+const ox=Math.min(0,Math.max(W-1040*s,sx-368*s)),oy=Math.min(0,Math.max(h-780*s,sy-432*s)),X=ox+368*s,Y=oy+432*s,ch=se?84:128
+b.innerHTML=`<img src=demo-scan.jpg style="position:absolute;width:${1040*s}px;left:${ox}px;top:${oy}px">
+<svg style="position:absolute;left:0;top:0" width=${W} height=${h} fill=none><circle cx=${X} cy=${Y} r=${r} stroke=#fff stroke-width=7 /><circle cx=${X} cy=${Y} r=${r} stroke=#E5392B stroke-width=3.500 /></svg>
+<div class=tag style="position:absolute;left:0;bottom:0;border-radius:0 16px 0 0;padding:10px 16px 10px 20px;font-size:${se?15:17}px;line-height:22px">Stoßfänger vorn rechts gerissen</div>
+<div style="position:absolute;right:16px;bottom:16px;background:#fff;border-radius:16px;padding:10px 12px">${auto(ch)}</div>`
+</script>

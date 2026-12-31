@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=g.css><body><script src=g.js></script><script>
+// Befund am Foto: das Original fast ganz, die Fehler stehen dort, wo sie sind; der letzte Streifen ist schon gerichtet
+const k=Math.round(P.w*(se?.68:.745)),yl=Y(L),yk=Y(L+(R-L)*k/P.w),yg=Y(G),ch="<svg width=7 height=12 viewBox=\"0 0 7 12\"><path d=\"M1 1l5 5-5 5\"/></svg>"
+const g=["#17303D","#3F6675","#7398A5","#A9C6D0","#D3E6EC"].map(c=>`<i style="background:${c}"></i>`).join("")
+document.body.innerHTML=foto(`<img src=vorher.jpg><img src=nachher.jpg style="clip-path:inset(0 0 0 ${k}px)">
+<svg class=z viewBox="0 0 ${P.w} ${P.h}"><path d="M0 ${yl}L${k} ${yk}V${yl}Z" fill="#fff" fill-opacity=.38 /><path d="M0 ${yl}L${k-2} ${yk}" stroke="#fff" stroke-width=2.500 /><path d="M${k} ${se?0:64}V${P.h}" stroke="#fff" stroke-width=2 /><path d="M${k+2} ${yg}H${P.w}" stroke="#fff" stroke-width=2.500 /></svg>
+<div class=t style="left:${se?14:20}px;top:${yl+10}px">2,5° schief${ch}</div>
+<div class=t style="left:${se?14:20}px;top:${Y(.79)}px">zu dunkel${ch}</div>
+<div class=g style="left:${k-38}px;top:${Y(.5)-22}px"><svg width=7 height=11 viewBox="0 0 7 11"><path d="M5.500 1.500l-4 4 4 4"/></svg>${g}<svg width=7 height=11 viewBox="0 0 7 11"><path d="M1.500 1.500l4 4-4 4"/></svg></div>`)+bar+back+
+text("Zu dunkel und schief","Rechts siehst du den Vorschlag.<br>Dein Original bleibt, wie es war.")+fuss("Beides richten")+home
+</script>
