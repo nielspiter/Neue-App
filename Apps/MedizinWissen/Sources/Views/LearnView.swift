@@ -297,7 +297,7 @@ struct LearnView: View {
                 }
                 if revealed {
                     Text(verdict(card)).font(.title3.weight(.semibold))
-                        .foregroundStyle(solvedAtFirst(card) || choice == nil ? Palette.ink : Palette.redText)
+                        .foregroundStyle(solvedAtFirst(card) || choice == nil || second == card.correctIndex ? Palette.ink : Palette.redText)
                     strip(card, onShown: onStrip)
                     if !card.back.isEmpty {
                         Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
