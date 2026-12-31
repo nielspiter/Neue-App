@@ -316,8 +316,9 @@ struct ProfileView: View {
 
     private func apply(_ backup: Backup) {
         store.replaceAll(with: backup.data)
-        Haptics.success()
-        let text = T("backup.restored", store.entries.count)
+        // Liegt sie noch nicht auf dem iPhone, sagt das die Meldung. Der neue Versuch steht über der Menüleiste.
+        if store.unsaved { Haptics.warning() } else { Haptics.success() }
+        let text = store.unsaved ? T("save.failed") : T("backup.restored", store.entries.count)
         Task { @MainActor in
             // Erst wenn die Rückfrage ganz zu ist, zeigt iOS die nächste Meldung.
             try? await Task.sleep(nanoseconds: 500_000_000)

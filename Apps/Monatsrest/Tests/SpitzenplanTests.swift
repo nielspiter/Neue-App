@@ -47,6 +47,20 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(store(d(2026, 12, 14), file: s.url.lastPathComponent).entries.count, 1)
     }
 
+    /// Eine eingelesene Sicherung, die sich nicht schreiben lässt, gilt nicht als eingelesen, bis sie auf dem iPhone liegt.
+    func testRestoredBackupIsUnsavedUntilWritten() throws {
+        let s = store(d(2026, 12, 14))
+        try FileManager.default.createDirectory(at: s.url, withIntermediateDirectories: true)
+        var snapshot = BudgetStore.Snapshot()
+        snapshot.entries = [Entry(amount: 5, category: .groceries, date: d(2026, 12, 14))]
+        s.replaceAll(with: snapshot)
+        XCTAssertTrue(s.unsaved)
+        try FileManager.default.removeItem(at: s.url)
+        s.saveAgain()
+        XCTAssertFalse(s.unsaved)
+        XCTAssertEqual(store(d(2026, 12, 14), file: s.url.lastPathComponent).entries.count, 1)
+    }
+
     /// Datei beim Start noch verschlossen: Was inzwischen getippt wurde, kommt zu den alten Buchungen dazu.
     func testTypedWhileLockedIsKept() throws {
         let first = store(d(2026, 12, 14))
