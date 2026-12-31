@@ -152,3 +152,7 @@ Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-eleme
 - Samstags vier Testversionen mit je drei vorbereiteten Fragen, sobald sich Apps installieren lassen.
 - Apple: Die Support-Anfrage zum Installationsfehler ist seit 24.12. abgeschickt. Stand 30.12.: 50 geprüfte Apps mit gültiger Testversion, 0 Installationen. Eine Antwort ist nicht bekannt.
 - **Probezeit bleibt bei 7 Tagen** (Entscheidungskarte, 30.12.2026, 20:30 UTC: „Bei 7 Tagen bleiben“). Nicht auf 14 Tage verlängern.
+
+## Fertigstellung in Prozent, täglich unabhängig geprüft (30.12.2026, dauerhaft)
+- Auftrag des Inhabers: in der Übersicht über alle Apps zeigen, „wie viel Prozent insgesamt erreicht sind, wenn es darum geht, die App fertigzustellen“, mit Gestaltung, Funktion und allen übrigen Kriterien, dazu die Entwicklung Tag für Tag.
+- Dazu: „richte es so ein, dass ein eigener Prüfer immer das alles bewertet.“ Der Prüfer läuft jeden Abend in Zugang 1 und liest ABLAUF.md, die SOLL.md und die Prüfberichte je App. Belege also am selben Tag eintragen, sonst zählen sie nicht.
