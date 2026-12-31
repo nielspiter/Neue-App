@@ -524,3 +524,7 @@
 "issue.step.alone" = "Alleen jij in beeld, verder niemand.";
 "compare.slot.old" = "Oudere foto";
 "compare.next" = "Geen oudere? Je volgende foto: %@";
+"home.shoulders.wider" = "Je schouders zijn\n%d\U00A0%% breder.";
+"home.next.label" = "Volgende foto";
+"home.next.in" = "over %d\U00A0dagen";
+"home.next.tomorrow" = "morgen";

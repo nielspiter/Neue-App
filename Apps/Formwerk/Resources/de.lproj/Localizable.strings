@@ -524,3 +524,7 @@
 "issue.step.alone" = "Nur du im Bild, sonst niemand.";
 "compare.slot.old" = "Älteres Foto";
 "compare.next" = "Kein älteres da? Dein nächstes Foto: %@";
+"home.shoulders.wider" = "Deine Schultern\nsind %d\U00A0%% breiter.";
+"home.next.label" = "Nächstes Foto";
+"home.next.in" = "in %d\U00A0Tagen";
+"home.next.tomorrow" = "morgen";

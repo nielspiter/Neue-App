@@ -524,3 +524,7 @@
 "issue.step.alone" = "Só uma pessoa na imagem, mais ninguém.";
 "compare.slot.old" = "Foto mais antiga";
 "compare.next" = "Não tem uma mais antiga? A próxima foto: %@";
+"home.shoulders.wider" = "Os ombros estão\n%d\U00A0%% mais largos.";
+"home.next.label" = "Próxima foto";
+"home.next.in" = "daqui a %d\U00A0dias";
+"home.next.tomorrow" = "amanhã";

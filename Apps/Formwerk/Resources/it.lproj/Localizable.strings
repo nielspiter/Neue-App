@@ -524,3 +524,7 @@
 "issue.step.alone" = "Solo tu nell’immagine, nessun altro.";
 "compare.slot.old" = "Foto precedente";
 "compare.next" = "Non ne hai di precedenti? La prossima foto: %@";
+"home.shoulders.wider" = "Le tue spalle sono\npiù larghe del %d\U00A0%%.";
+"home.next.label" = "Prossima foto";
+"home.next.in" = "tra %d\U00A0giorni";
+"home.next.tomorrow" = "domani";

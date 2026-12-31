@@ -57,8 +57,8 @@ enum ScreenshotSupport {
     static var answersOutfit: Bool { UserDefaults.standard.bool(forKey: "shotOutfit") }
     /// `-shotCare expecting|lowbmi`: Beispiel-Verlauf mit Schutzhinweis.
     static var care: String? { UserDefaults.standard.string(forKey: "shotCare") }
-    /// `-shotStory one|open|same|narrower|clothes|hidden`: Beispiel-Verlauf mit nur einem Foto, ohne Bestätigung, ohne Veränderung, mit schmaleren
-    /// Schultern, mit anderer Kleidung oder mit ausgeblendeten Zahlen.
+    /// `-shotStory one|open|same|narrower|clothes|hidden|due`: Beispiel-Verlauf mit nur einem Foto, ohne Bestätigung, ohne Veränderung, mit schmaleren
+    /// Schultern, mit anderer Kleidung, mit ausgeblendeten Zahlen oder mit einem Foto, das heute fällig ist.
     static var story: String? { UserDefaults.standard.string(forKey: "shotStory") }
     /// Das „gerade gemachte“ Foto: die Beispielperson heute. Direkt auf dem Foto liegt ihre eigene Linie.
     static let livePicture: UIImage = ExampleCheckIn.now.picture?.image ?? room
@@ -82,7 +82,7 @@ enum ScreenshotSupport {
 
     /// Linie, die genau auf dem Beispielfoto dieses Tages liegt.
     static func photoLine(on date: Date) -> BodyOutline? {
-        let isRecent = date > Date.now.addingTimeInterval(-10 * 86_400)
+        let isRecent = date > Date.now.addingTimeInterval(story == "due" ? -20 * 86_400 : -10 * 86_400)
         return isRecent ? livePhotoLine : startPhotoLine
     }
 
@@ -156,7 +156,9 @@ enum ScreenshotSupport {
         CheckInStore.deleteEverything(in: context)
         UserDefaults.standard.set(mark, forKey: "formwerk.seed")
         let calendar = Calendar.current
-        let start = calendar.date(byAdding: .day, value: -44, to: .now) ?? .now
+        // Alle zwei Wochen ein Foto: Liegt das letzte 14 Tage zurück, ist heute das nächste dran.
+        let shift: Int = story == "due" ? -12 : 0
+        let start = calendar.date(byAdding: .day, value: -44 + shift, to: .now) ?? .now
         planStore.plan = plan(startingAt: start)
         if care == "expecting" {
             planStore.plan?.sex = .female
@@ -206,7 +208,7 @@ enum ScreenshotSupport {
                 posture: "", changeVsPrevious: "",
                 wellbeingFlag: false, note: ""
             )
-            let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
+            let date = calendar.date(byAdding: .day, value: step.days + shift, to: .now) ?? .now
             guard let picture = step.photo.picture else { continue }
             var outline = line(step.line)
             if story == "clothes", step.days == -2 { outline?.capture?.outfit = "andere" }

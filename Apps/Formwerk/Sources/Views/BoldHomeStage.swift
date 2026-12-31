@@ -1,12 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Start“ (`LookVariant.bold`): der Oberkörper mit einer Messlinie über den Schultern und ihrer Veränderung groß
-// darunter. Die Taille steht nur klein da. Gezeigt wird nichts, was die bisherige Gestaltung verschweigt.
+// Neue Gestaltung von „Start“ (`LookVariant.bold`): die Veränderung der Schultern als Überschrift, darunter die rechte Schulter
+// bildfüllend mit ihrem Spalt. Die Taille steht nur in einer Zeile. Gezeigt wird nichts, was die bisherige Gestaltung verschweigt.
 
 /// Was auf der Figur und darunter steht.
 struct BoldHomeReading: Equatable {
-    /// Satz unter der Figur, wenn es (noch) keine Zahl gibt.
+    /// Satz unter der Schulter, wenn es (noch) keine Zahl gibt.
     enum Note: Equatable {
         /// `nextPhoto`: „noch unsicher“ steht schon in der Figur; der Satz sagt nur, was es klärt.
         case onePhoto, notComparable, unsure, nextPhoto, hidden
@@ -22,13 +22,13 @@ struct BoldHomeReading: Equatable {
         }
     }
 
-    /// `nil` = Es gibt nichts zu nennen, oder es darf nichts genannt werden: Dann fehlt auch die Messlinie.
+    /// `nil` = Es gibt nichts zu nennen, oder es darf nichts genannt werden: Dann steht nur die Linie da.
     var shoulders: OutlineComparison.Change?
     var waist: OutlineComparison.Change?
     var note: Note?
 
     /// - Parameters:
-    ///   - isProtected: Ein Schutzhinweis steht über der Figur (`Care`). Dann bleibt sie ohne Zahl, Messlinie und Satz.
+    ///   - isProtected: Ein Schutzhinweis steht über der Figur (`Care`). Dann bleibt sie ohne Zahl und Satz.
     ///   - photos: Zahl der Fotos im Verlauf.
     init(comparison: OutlineComparison?, isProtected: Bool, hidesNumbers: Bool, photos: Int) {
         guard !isProtected else { return }
@@ -51,147 +51,131 @@ struct BoldHomeReading: Equatable {
         if comparison.isOpen, !isChanged { note = shoulders?.isOpen == true ? .nextPhoto : .unsure }
     }
 
-    /// Eine belegte Veränderung oder ein belegtes „gleich“.
-    var hasValues: Bool { shoulders?.isOpen == false || waist != nil }
-
     private static func isChanged(_ change: OutlineComparison.Change?) -> Bool { change.map { !$0.isSame } ?? false }
 }
 
-/// Lage der Figur: so groß wie möglich, aber beide Arme bleiben ganz auf der Fläche.
+/// Überschrift der Seite. Eine Zahl steht nur da, wenn ein zweites Foto die Veränderung bestätigt hat; nie über die Taille.
+enum BoldHomeTitle: Equatable {
+    /// Noch kein Foto, Foto heute fällig, Tage bis zum nächsten Foto, Veränderung der Schultern in Prozent.
+    case first, due, days(Int), shoulders(Int)
+
+    init(hasPhoto: Bool, days: Int, reading: BoldHomeReading) {
+        if !hasPhoto {
+            self = .first
+        } else if days <= 0 {
+            self = .due
+        } else if let change = reading.shoulders, !change.isSame, !change.isOpen, change.percent > 0 {
+            // Schmaler steht sachlich an der Figur, nie als Überschrift (Schutz: kein Tadel am Körper).
+            self = .shoulders(change.percent)
+        } else {
+            self = .days(days)
+        }
+    }
+
+    var namesChange: Bool {
+        if case .shoulders = self { return true }
+        return false
+    }
+
+    var text: String {
+        switch self {
+        case .first: return T("home.first.title")
+        case .due: return T("home.due.title")
+        case .days(let days): return days == 1 ? T("home.next.one") : T("home.next", days)
+        case .shoulders(let percent):
+            return T("home.shoulders.wider", percent)
+        }
+    }
+
+    /// Ohne festen Umbruch, für große Schrift.
+    var oneLine: String { text.replacingOccurrences(of: "\n", with: " ") }
+
+    var detail: String? {
+        switch self {
+        case .first: return T("home.first.d")
+        case .due: return T("home.due.d")
+        case .days, .shoulders: return nil
+        }
+    }
+}
+
+/// Was in der Schulter steht. Nichts davon wiederholt die Überschrift.
+struct BoldHomeFacts: Equatable {
+    /// Wert der Schultern, wenn die Überschrift ihn nicht nennt: „gleich“, „noch unsicher“ oder eine Zahl am Tag des nächsten Fotos.
+    var change: OutlineComparison.Change?
+    /// Erklärung zum Zeichen im Spalt, wenn kein Wert mit seinem Wort daneben steht (auch bei ausgeblendeten Zahlen).
+    var legend = LineGap.Direction.same
+    /// Hier steht auch, seit wann verglichen wird.
+    var namesSince = false
+    /// Hier oder in der Überschrift steht ein Wort oder eine Zahl zu den Schultern.
+    var namesValue = false
+
+    init(reading: BoldHomeReading, sides: LineGap.Sides, title: BoldHomeTitle) {
+        change = title.namesChange ? nil : reading.shoulders
+        legend = change == nil ? sides.shoulders : .same
+        namesValue = reading.shoulders != nil
+        namesSince = reading.shoulders?.isOpen == false || sides.shoulders != .same
+    }
+}
+
+/// Lage der Schulter: Sie füllt die Fläche, ihr äußerster Punkt steht kurz vor dem rechten Bildrand.
 enum BoldHomeMath {
-    /// Oberste sichtbare Höhe am Körper: der Hals.
-    static let top: CGFloat = 0.12
-    /// So tief reicht die Zeichnung mindestens, damit auch die Taille zu sehen ist.
-    static let low: CGFloat = 0.425
-    static let shoulderRow = 0.215
-    static let waistRow = 0.378
+    /// Oberste sichtbare Höhe am Körper: der Ansatz der Schulter.
+    static let top: CGFloat = 0.142
+    /// So viel vom Körper passt in die Höhe der Fläche. Die Achsel liegt darunter.
+    static let span: CGFloat = 0.106
+    /// Abstand der Schulter vom rechten Bildrand.
+    static let edgeGap: CGFloat = 26
     /// Auslauf unten.
-    static let fade: CGFloat = 44
-    private static let sideGap: CGFloat = 10
+    static let fade: CGFloat = 56
+    private static let labelGap: CGFloat = 14
 
-    static func place(points: [CGPoint], size: CGSize) -> FigurePlace {
-        let half: CGFloat = max(size.width / 2 - sideGap, 60)
-        var height: CGFloat = max((size.height - fade) / (low - top), 400)
-        while height > 400, reach(points, to: top + size.height / height) * height > half { height -= 6 }
-        return FigurePlace(height: height, axisX: size.width / 2, crownY: -top * height)
-    }
-
-    /// Größter Abstand der Linie von der Körpermitte im sichtbaren Teil.
-    private static func reach(_ points: [CGPoint], to bottom: CGFloat) -> CGFloat {
+    /// - Parameter lines: neueste und erste Linie; die weiter außen liegende bestimmt den Rand.
+    static func place(lines: [[CGPoint]], size: CGSize) -> FigurePlace {
+        let height: CGFloat = max(size.height, 1) / span
         var most: CGFloat = 0
-        for point in points where point.y > top && point.y < bottom { most = max(most, abs(point.x)) }
-        return most
+        for point in lines.joined() where point.y > top && point.y < top + span { most = max(most, point.x) }
+        if most <= 0 { most = 0.146 }
+        return FigurePlace(height: height, axisX: size.width - edgeGap - most * height, crownY: -top * height)
     }
 
-    /// Enden der Messlinie: außen auf der heutigen Körperlinie. `nil`, wenn dort keine Linie läuft.
-    static func ruler(_ newest: [CGPoint], place: FigurePlace) -> (left: CGPoint, right: CGPoint)? {
-        guard let left = LineGap.edge(newest, part: .shoulders, right: false, at: shoulderRow),
-              let right = LineGap.edge(newest, part: .shoulders, right: true, at: shoulderRow) else { return nil }
-        return (place.point(left), place.point(right))
+    /// Oberkante der Beschriftung: im breiten Teil der Schulter, aber ganz auf der Fläche.
+    static func labelTop(height: CGFloat, room: CGFloat) -> CGFloat {
+        max(min(height * 0.6, height - room - 8), 20)
     }
 
-    /// Halbe Breite und halbe Höhe eines Endstrichs. Er kreuzt die Körperlinie schräg: Ein senkrechter Strich fiele mit ihr zusammen.
-    static let tick = CGSize(width: 7, height: 9)
-
-    /// Höhe am Körper, auf die der Ring der Lupe zeigt: knapp unter der Messlinie und frei von ihrem Endstrich.
-    static func loupeRow(_ place: FigurePlace, diameter: CGFloat) -> Double {
-        let ring: CGFloat = diameter / ShoulderLoupe.zoom / 2
-        let drop: CGFloat = (ring + tick.height + 4) / place.height
-        return max(0.247, shoulderRow + Double(drop))
-    }
-
-    /// Abstand der Lupe vom rechten Bildrand.
-    static let loupeMargin: CGFloat = 28
-
-    /// Lage der Lupe: in der leeren Ecke über der rechten Schulter, frei von Körperlinie und Seitenrand.
-    /// - Parameter headroom: So weit darf sie über die Oberkante der Figur ragen, neben das Datum.
-    static func loupe(_ points: [CGPoint], place: FigurePlace, width: CGFloat, headroom: CGFloat) -> (center: CGPoint, diameter: CGFloat) {
-        let line: [CGPoint] = points.map(place.point).filter { $0.x > place.axisX }
-        var best = (center: CGPoint(x: width - loupeMargin - 32, y: 32 - headroom), diameter: CGFloat(64))
-        for diameter in stride(from: CGFloat(96), through: 64, by: -4) {
-            let radius: CGFloat = diameter / 2
-            let far: CGFloat = radius + 8
-            let x: CGFloat = width - loupeMargin - radius
-            var y: CGFloat = 60
-            for point in line where abs(point.x - x) < far && point.y > 0 {
-                let aside: CGFloat = point.x - x
-                let drop: CGFloat = (far * far - aside * aside).squareRoot()
-                y = min(y, point.y - drop)
-            }
-            best = (CGPoint(x: x, y: max(y, radius - headroom)), diameter)
-            if y >= radius - headroom { break }
+    /// Rechter Rand der Beschriftung: frei von beiden Linien, auf ihrer ganzen Höhe.
+    static func labelRight(lines: [[CGPoint]], place: FigurePlace, top: CGFloat, room: CGFloat) -> CGFloat {
+        let first = Double((top - place.crownY) / place.height)
+        let last = Double((top + room - place.crownY) / place.height)
+        var inner: CGFloat = .infinity
+        for line in lines {
+            let edge: [CGPoint?] = LineGap.edge(line, part: .shoulders, right: true, rows: first...max(first, last))
+            for point in edge.compactMap({ $0 }) { inner = min(inner, place.point(point).x) }
         }
-        return best
-    }
-
-    /// Platz für Text im Rumpf auf dieser Höhe.
-    static func textWidth(_ newest: [CGPoint], place: FigurePlace, at row: Double) -> CGFloat {
-        let left: CGFloat = LineGap.edge(newest, part: .waist, right: false, at: row)?.x ?? -0.085
-        let right: CGFloat = LineGap.edge(newest, part: .waist, right: true, at: row)?.x ?? 0.085
-        let wide: CGFloat = 2 * min(-left, right) * place.height - 24
-        return max(wide, 80)
-    }
-
-    /// Größe der Schulter-Zahl: So bleibt bis zur Taille Luft, auch auf einer kleinen Figur.
-    static func numberSize(_ place: FigurePlace) -> CGFloat {
-        let room: CGFloat = CGFloat(waistRow - shoulderRow) * place.height
-        let fitting: CGFloat = (room - 48) / 1.2
-        return min(92, max(28, min(room * 0.48, fitting)))
-    }
-
-    /// Größe von „gleich“ und „noch unsicher“.
-    static func wordSize(_ place: FigurePlace) -> CGFloat { min(28, max(16, place.height * 0.031)) }
-
-    /// So niedrig darf die Figur höchstens werden: Mit Zahlen braucht sie Platz für beide Werte untereinander.
-    static func leastHeight(_ reading: BoldHomeReading) -> CGFloat { reading.hasValues ? 200 : 140 }
-}
-
-/// Messlinie quer über die Schultern, von Körperkante zu Körperkante, mit einem schrägen Strich an jedem Ende.
-private struct ShoulderRuler: Shape {
-    let left: CGPoint
-    let right: CGPoint
-    var showsLine = true
-    var showsTicks = true
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let y: CGFloat = (left.y + right.y) / 2
-        if showsLine {
-            path.move(to: CGPoint(x: left.x, y: y))
-            path.addLine(to: CGPoint(x: right.x, y: y))
-        }
-        guard showsTicks else { return path }
-        for x in [left.x, right.x] {
-            path.move(to: CGPoint(x: x + BoldHomeMath.tick.width, y: y - BoldHomeMath.tick.height))
-            path.addLine(to: CGPoint(x: x - BoldHomeMath.tick.width, y: y + BoldHomeMath.tick.height))
-        }
-        return path
+        return inner.isFinite ? inner - labelGap : place.axisX + 0.1 * place.height
     }
 }
 
-/// Oberkörper von vorn, Messlinie und Werte.
+/// Die rechte Schulter bildfüllend: neueste Linie, erste Linie und der Spalt dazwischen, alles im selben Maßstab.
 struct BoldHomeStage: View {
     /// `nil` = noch kein Foto: gestrichelte Vorlage.
     let story: LineStory?
-    let reading: BoldHomeReading
     /// Kennung des neuesten Fotos.
     let photoID: String
     let size: CGSize
-    /// Freier Platz rechts über der Figur, in den die Lupe ragen darf.
-    var headroom: CGFloat = 10
+    let label: BoldHomeLabel
+    /// Höhe der längsten Beschriftung bei dieser Schriftgröße.
+    @ScaledMetric(relativeTo: .body) var labelRoom: CGFloat = 92
 
     var body: some View {
-        let points: [CGPoint] = story.map { $0.newest + $0.first } ?? ExampleBody.curve()
-        let place = BoldHomeMath.place(points: points, size: size)
+        let lines: [[CGPoint]] = story.map { story in [story.newest, story.first].filter { !$0.isEmpty } } ?? [ExampleBody.curve()]
+        let place: FigurePlace = BoldHomeMath.place(lines: lines, size: size)
         ZStack(alignment: .topLeading) {
             figure(place)
                 .frame(width: size.width, height: size.height)
-                .fadesOut(top: 36, bottom: BoldHomeMath.fade)
-            if let story {
-                loupe(story, place)
-                if let change = reading.shoulders { shoulders(change, story, place) }
-                if let change = reading.waist { waist(change, story, place) }
-            }
+                .fadesOut(top: 40, bottom: BoldHomeMath.fade)
+            if !label.isEmpty { placed(lines, place) }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
@@ -199,181 +183,109 @@ struct BoldHomeStage: View {
     @ViewBuilder
     private func figure(_ place: FigurePlace) -> some View {
         if let story {
-            GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: story.showsGap) { part in
-                GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: 2.8, part: part)
+            let sides = LineGap.Sides(shoulders: story.sides.shoulders)
+            GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: sides.shoulders != .same) { part in
+                GapFigure(first: story.first, newest: story.newest, sides: sides, place: place, lineWidth: 3.4, oldWidth: 1.6, part: part)
             }
         } else {
             TemplateFigure(place: place)
         }
     }
 
-    /// Dieselbe Stelle dreimal so groß: Ein paar Prozent sind auf der ganzen Figur nur ein feiner Rand.
-    private func loupe(_ story: LineStory, _ place: FigurePlace) -> some View {
-        let spot = BoldHomeMath.loupe(story.newest + story.first, place: place, width: size.width, headroom: headroom)
-        let row: Double = BoldHomeMath.loupeRow(place, diameter: spot.diameter)
-        return ShoulderLoupe(first: story.first, newest: story.newest, sides: story.sides, place: place, center: spot.center,
-                             diameter: spot.diameter, right: true, row: row, isUpright: true)
-    }
-
-    // MARK: Schultern
-
-    @ViewBuilder
-    private func shoulders(_ change: OutlineComparison.Change, _ story: LineStory, _ place: FigurePlace) -> some View {
-        if let ends = BoldHomeMath.ruler(story.newest, place: place) {
-            let y: CGFloat = (ends.left.y + ends.right.y) / 2
-            // Gestrichelt, solange der Wert nicht feststeht.
-            let style = StrokeStyle(lineWidth: 2, lineCap: .butt, dash: change.isOpen ? [6, 5] : [])
-            ShoulderRuler(left: ends.left, right: ends.right, showsTicks: false).stroke(Ink.text, style: style)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            // Die Endstriche sind immer durchgezogen.
-            let tickStyle = StrokeStyle(lineWidth: 3.2, lineCap: .round)
-            ShoulderRuler(left: ends.left, right: ends.right, showsLine: false).stroke(Ink.text, style: tickStyle)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            VStack(spacing: 0) {
-                Text(T("measure.shoulders")).font(.headline).frame(height: 24)
-                Color.clear.frame(height: 14)
-                shoulderValue(change, place)
-            }
-            .foregroundStyle(Ink.text)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .dynamicTypeSize(...DynamicTypeSize.large)
-            .frame(width: BoldHomeMath.textWidth(story.newest, place: place, at: 0.29))
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("measure.shoulders") + " " + change.phrase(.shoulders))
-            .offset(y: y - 30)
-        }
-    }
-
-    @ViewBuilder
-    private func shoulderValue(_ change: OutlineComparison.Change, _ place: FigurePlace) -> some View {
-        if change.isSame {
-            // „gleich“ oder „noch unsicher“: ein Wort statt einer Zahl, ruhiger gesetzt.
-            // Auf einer kleinen Figur bricht „noch unsicher“ um, statt über die Arme zu laufen.
-            Text(change.amount).font(.system(size: BoldHomeMath.wordSize(place), weight: .semibold))
-                .lineLimit(change.isOpen ? 2 : 1)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-        } else {
-            let color: Color = change.percent > 0 ? Ink.gapText : Ink.text
-            number(abs(change.percent), size: BoldHomeMath.numberSize(place)).foregroundStyle(color)
-            Text(change.word(.shoulders)).font(.title3.weight(.semibold))
-        }
-    }
-
-    private func number(_ percent: Int, size: CGFloat) -> Text {
-        let digits = Text(verbatim: "\(percent)").font(.system(size: size, weight: .semibold))
-        let sign = Text(verbatim: "\u{2009}%").font(.system(size: size * 0.6, weight: .semibold))
-        return digits + sign
-    }
-
-    // MARK: Taille
-
-    /// Immer klein, nie eine Überschrift.
-    private func waist(_ change: OutlineComparison.Change, _ story: LineStory, _ place: FigurePlace) -> some View {
-        let middle: CGPoint = place.point(CGPoint(x: 0, y: BoldHomeMath.waistRow))
-        return VStack(spacing: 0) {
-            Text(T("measure.waist")).font(.footnote)
-            Text(change.phrase(.waist)).font(.subheadline.weight(.semibold)).monospacedDigit()
-        }
-        .foregroundStyle(Ink.text)
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .dynamicTypeSize(...DynamicTypeSize.large)
-        .frame(width: BoldHomeMath.textWidth(story.newest, place: place, at: BoldHomeMath.waistRow))
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("measure.waist") + " " + change.phrase(.waist))
-        .offset(y: middle.y - 14)
+    private func placed(_ lines: [[CGPoint]], _ place: FigurePlace) -> some View {
+        let top: CGFloat = BoldHomeMath.labelTop(height: size.height, room: labelRoom)
+        let right: CGFloat = BoldHomeMath.labelRight(lines: lines, place: place, top: top, room: labelRoom)
+        return label
+            .frame(width: max(right - FormLayout.margin, 120), alignment: .trailing)
+            .offset(x: FormLayout.margin, y: top)
     }
 }
 
-/// Unter der Figur, klein und ruhig: eine Zeile, was Blau und Schraffur heißen, eine Zeile, seit wann verglichen wird.
-/// Ohne Zahl steht dort ein ehrlicher Satz, warum keine da ist.
-struct BoldHomeCaption: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let sides: LineGap.Sides
-    let note: BoldHomeReading.Note?
+/// Text in der Schulter: was das Blau oder die Schraffur heißt oder der Wert selbst, dazu seit wann.
+struct BoldHomeLabel: View {
+    let change: OutlineComparison.Change?
+    let legend: LineGap.Direction
     let since: String?
     let showsExampleNote: Bool
+    /// In der Figur rechtsbündig am Spalt, sonst links wie der übrige Text.
+    let isInFigure: Bool
 
-    private var isWider: Bool { !sides.only(.wider).isEmpty }
-    private var isNarrower: Bool { !sides.only(.narrower).isEmpty }
+    var isEmpty: Bool { change == nil && legend == .same && since == nil && !showsExampleNote }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            if isWider || isNarrower { oneLine { signs } }
-            if since != nil || showsExampleNote { oneLine { facts }.foregroundStyle(Ink.sub) }
-            if let note { Text(note.text).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
-        }
-        .font(.footnote)
-        .foregroundStyle(Ink.text)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Bei normaler Schrift immer genau eine Zeile, notfalls etwas kleiner. Erst große Schrift stellt die Teile untereinander.
-    @ViewBuilder
-    private func oneLine<Parts: View>(@ViewBuilder _ parts: () -> Parts) -> some View {
-        let content: Parts = parts()
-        if typeSize <= .large {
-            HStack(spacing: 14) { content }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 14) { content }
-                VStack(alignment: .leading, spacing: 3) { content }
+        VStack(alignment: isInFigure ? .trailing : .leading, spacing: 2) {
+            if let change {
+                Text(T("measure.shoulders")).font(.subheadline)
+                Text(change.phrase(.shoulders)).font(.title3.weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
             }
+            if legend == .wider { Text(T("legend.wider")).font(.body.weight(.semibold)).foregroundStyle(Ink.gapText) }
+            if legend == .narrower { Text(T("legend.narrower")).font(.body.weight(.semibold)) }
+            if let since { Text(since).font(.subheadline).foregroundStyle(Ink.sub) }
+            if showsExampleNote { Text(T("example.values")).font(.footnote).foregroundStyle(Ink.sub) }
         }
-    }
-
-    @ViewBuilder private var signs: some View {
-        if isWider {
-            sign(T("legend.wider")) { RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Ink.gap) }
-        }
-        if isNarrower {
-            sign(T("legend.narrower")) { HatchSign().stroke(Ink.text, lineWidth: Hatch.width) }
-        }
-    }
-
-    @ViewBuilder private var facts: some View {
-        if let since { Text(since) }
-        if showsExampleNote { Text(T("example.values")) }
-    }
-
-    private func sign<Mark: View>(_ title: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: 6) {
-            mark().frame(width: 13, height: 13).accessibilityHidden(true)
-            Text(title)
-        }
+        .foregroundStyle(Ink.text)
+        .multilineTextAlignment(isInFigure ? .trailing : .leading)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Dasselbe Zeichen wie auf der Figur: schräge Striche zwischen zwei Kanten.
-private struct HatchSign: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        for x in [rect.minX, rect.maxX] {
-            path.move(to: CGPoint(x: x, y: rect.minY))
-            path.addLine(to: CGPoint(x: x, y: rect.maxY))
+/// Eine Zeile der Hauptseite: links wovon, rechts der Wert und ein Zeichen, wohin der Tipp führt.
+struct BoldHomeRow: View {
+    let title: String
+    var detail = ""
+    let value: String
+    let symbol: String
+    /// Graues, kleines Zeichen.
+    var isQuiet = false
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                name.lineLimit(1)
+                Spacer(minLength: 4)
+                amount.lineLimit(1)
+                sign
+            }
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    name
+                    amount
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                sign
+            }
         }
-        var y: CGFloat = rect.minY + 1
-        while y < rect.maxY - 2 {
-            path.move(to: CGPoint(x: rect.minX, y: y))
-            path.addLine(to: CGPoint(x: rect.maxX, y: y + 2.5))
-            y += Hatch.spacing
+        .foregroundStyle(Ink.text)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .overlay(alignment: .bottom) { Hairline() }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.body)
+            if !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(Ink.sub) }
         }
-        return path
+    }
+
+    private var amount: some View { Text(value).font(.body.weight(.semibold)).monospacedDigit() }
+
+    private var sign: some View {
+        Image(systemName: symbol)
+            .font(.system(size: isQuiet ? 15 : 19, weight: .semibold))
+            .foregroundStyle(isQuiet ? Ink.sub : Ink.text)
+            .accessibilityHidden(true)
     }
 }
 
-/// Aufteilung der ersten Bildhöhe in der neuen Gestaltung: Titel, Zeichenerklärung und Gesundheitshinweis stehen immer ganz im Bild. Die Figur
-/// bekommt, was übrig bleibt. Übungen und Training stehen nur dann über dem Hinweis, wenn die Figur dabei groß bleibt, sonst beginnen sie unter dem Bildrand.
+/// Aufteilung der ersten Bildhöhe in der neuen Gestaltung: Titel und Hinweise stehen immer ganz im Bild. Die Figur
+/// bekommt, was übrig bleibt. Zeilen, neben denen sie zu klein würde, beginnen erst unter dem Bildrand.
 struct StageStack: Layout {
     enum Role: Equatable {
         /// Steht immer im ersten Bild.
@@ -403,16 +315,18 @@ struct StageStack: Layout {
     }
 
     /// Ab dieser Höhe der Figur ist Platz für weitere Blöcke.
-    static let comfortable: CGFloat = 215
-    static let most: CGFloat = 440
+    static let comfortable: CGFloat = 180
+    static let most: CGFloat = 520
 
     /// Unterer Rand des ersten Bilds in den Maßen dieser Fläche.
     var fold: CGFloat
     /// Kleinste brauchbare Höhe der Figur. Reicht der Platz nicht (Schutzhinweis auf kleinen Geräten), steht sie unter dem Bildrand.
     var least: CGFloat
+    /// Reicht der Platz nicht für alles, rückt zuerst die Figur unter den Bildrand, nicht die Zeilen.
+    var yields = false
     var spacing: CGFloat = 8
 
-    static func frames(_ parts: [Part], fold: CGFloat, least: CGFloat) -> [Frame] {
+    static func frames(_ parts: [Part], fold: CGFloat, least: CGFloat, yields: Bool = false) -> [Frame] {
         var fixed: CGFloat = 0
         var figureGap: CGFloat = 0
         for part in parts {
@@ -421,9 +335,13 @@ struct StageStack: Layout {
         }
         let extras: [Int] = parts.indices.filter { parts[$0].role == .extra }
         let free: CGFloat = fold - fixed
-        let showsFigure: Bool = free - figureGap >= least
+        var rows: CGFloat = 0
+        if yields {
+            for index in extras { rows += parts[index].gap + parts[index].height }
+        }
+        let showsFigure: Bool = free - rows - figureGap >= least
         // So viele Blöcke wie möglich, der wichtigste zuerst.
-        let target: CGFloat = showsFigure ? figureGap + comfortable : 0
+        let target: CGFloat = showsFigure ? figureGap + (yields ? least : comfortable) : 0
         var kept: Set<Int> = []
         var used: CGFloat = 0
         for index in extras {
@@ -477,7 +395,7 @@ struct StageStack: Layout {
             let height: CGFloat = role == .figure ? 0 : subviews[index].sizeThatFits(proposal).height
             parts.append(Part(role: role, height: height, gap: index == 0 ? 0 : gap))
         }
-        return Self.frames(parts, fold: fold, least: least)
+        return Self.frames(parts, fold: fold, least: least, yields: yields)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

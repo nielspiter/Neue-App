@@ -568,22 +568,16 @@ struct ShoulderLoupe: View {
     let center: CGPoint
     let diameter: CGFloat
     var part: CGFloat = 1
-    /// Rechte statt linke Schulter.
-    var right = false
-    /// Höhe am Körper, auf die der kleine Ring zeigt.
-    var row = 0.215
-    /// Verbindung als senkrechter Strich außen am Körper vorbei statt geradewegs zur Mitte.
-    var isUpright = false
 
     static let zoom: CGFloat = 3
 
     var body: some View {
-        if sides.shoulders != .same, let edge = LineGap.edge(newest, part: .shoulders, right: right, at: row) {
+        if sides.shoulders != .same, let edge = LineGap.edge(newest, part: .shoulders, right: false, at: 0.215) {
             let spot = place.point(edge)
             let ring: CGFloat = diameter / Self.zoom
             ZStack {
                 Circle().stroke(Ink.text, lineWidth: 1).frame(width: ring, height: ring).position(spot)
-                (isUpright ? upright(from: spot, ring: ring / 2) : link(from: spot, ring: ring / 2)).stroke(Ink.text, lineWidth: 1)
+                link(from: spot, ring: ring / 2).stroke(Ink.text, lineWidth: 1)
                 glass(edge).position(center)
             }
             .allowsHitTesting(false)
@@ -604,22 +598,6 @@ struct ShoulderLoupe: View {
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Ink.ground, in: Capsule())
             }
-    }
-
-    /// Senkrechter Strich vom Ring hinauf zur Lupe, neben der Körperlinie.
-    private func upright(from spot: CGPoint, ring: CGFloat) -> Path {
-        let radius: CGFloat = diameter / 2
-        let out: CGFloat = right ? 1 : -1
-        let x: CGFloat = spot.x + out * ring * 0.7
-        let aside: CGFloat = x - center.x
-        guard abs(aside) < radius else { return link(from: spot, ring: ring) }
-        let start: CGFloat = spot.y - ring * 0.714
-        let end: CGFloat = center.y + (radius * radius - aside * aside).squareRoot()
-        guard start > end else { return Path() }
-        var path = Path()
-        path.move(to: CGPoint(x: x, y: start))
-        path.addLine(to: CGPoint(x: x, y: end))
-        return path
     }
 
     /// Strich vom kleinen Ring zum Rand der Lupe.

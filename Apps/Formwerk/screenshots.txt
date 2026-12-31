@@ -11,6 +11,11 @@ light
 1e-schwangerschaft-groesste-schrift -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 2a-start-leer -shotStage 2 -startTab home
 2an-start-leer-neu -shotStage 2 -startTab home -lookVariant bold
+2an-start-leer-neu-pl -shotStage 2 -startTab home -lookVariant bold -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+2an-start-leer-neu-groesste-schrift -shotStage 2 -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+2an-start-leer-neu-dunkel -shotStage 2 -startTab home -lookVariant bold
+light
 5a-verlauf-leer -shotStage 2 -startTab progress
 9a-vergleich-leer -shotStage 2 -startTab compare
 9an-vergleich-leer-neu -shotStage 2 -startTab compare -lookVariant bold
@@ -120,7 +125,17 @@ klein-17n-start-neu-unsicher -shotStage 2 -seedDemo YES -startTab home -lookVari
 02n-neu-schmaler -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory narrower
 02n-neu-andere-kleidung -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory clothes
 02n-neu-ohne-zahlen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory hidden
+02n-neu-heute-faellig -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory due
+02n-neu-heute-faellig-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory due -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-neu-heute-faellig-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory due -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-neu-unsicher-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-neu-unsicher-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-neu-ein-foto-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory one -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+7fn-schutz-gewicht-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCare lowbmi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+02n-neu-ein-foto-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory one
+02n-neu-heute-faellig-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory due
+7an-schutz-schwanger-start-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCare expecting
 02n-neu-unsicher-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open
 02n-neu-schmaler-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory narrower
 light
@@ -141,3 +156,7 @@ dark
 light
 klein-18n-foto-zu-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark -lookVariant bold
 klein-19n-vergleich-ein-foto-neu -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold
+klein-20n-start-neu-heute-faellig -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory due
+klein-21n-start-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+klein-22n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+klein-23n-start-neu-ein-foto -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory one
