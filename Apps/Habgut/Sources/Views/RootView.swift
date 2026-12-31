@@ -225,7 +225,59 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// `-shotFound one|unsure|many|long|photos` (nur in Entwicklungs-Fassungen, zusammen mit `-shotScan YES`): andere Funde als im Beispiel.
+    private static var shotFound: String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotFound")
+        #else
+        return nil
+        #endif
+    }
+
+    /// `-shotSheet twin|details` (nur in Entwicklungs-Fassungen, mit `-lookVariant bold`): Blatt über dem Ergebnis gleich offen.
+    nonisolated static var shotSheet: ResultSheet? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotSheet").flatMap(ResultSheet.init(rawValue:))
+        #else
+        return nil
+        #endif
+    }
+
+    /// Das Beispiel-Ergebnis, abgewandelt für die Sonderfälle der Ergebnis-Seite.
+    static func varied(_ found: InventoryAnalysis, as kind: String) -> InventoryAnalysis {
+        var out = found
+        switch kind {
+        case "one":
+            out.items = Array(found.items.prefix(1))
+        case "unsure":
+            for index in out.items.indices { out.items[index].confidence = "low" }
+        case "many":
+            // 25 Sachen, so viele wie die Auswertung höchstens nennt, gleichmäßig über das Foto verteilt.
+            guard !found.items.isEmpty else { return found }
+            out.items = (0..<25).map { number in
+                var entry: DetectedItem = found.items[number % found.items.count]
+                entry.spotX = 80 + (number % 5) * 200
+                entry.spotY = 100 + (number / 5) * 190
+                return entry
+            }
+        case "long":
+            let names = ["Geschirrspülmaschinenbesteckkorb", "Hochleistungsstandmixer mit Glasbehälter und Zubehör", "Kaffeevollautomat mit Milchaufschäumer"]
+            for index in out.items.indices where index < names.count { out.items[index].name = names[index] }
+        case "photos":
+            // Zweites Foto: drei Sachen, darunter noch einmal das Sofa.
+            for index in out.items.indices { out.items[index].spotPhoto = index < 4 ? 1 : 2 }
+            if var sofa = found.items.first {
+                sofa.spotPhoto = 2
+                out.items.append(sofa)
+            }
+        default:
+            break
+        }
+        return out
+    }
+
     static func shown(_ found: InventoryAnalysis) -> InventoryAnalysis {
+        if let kind = shotFound { return varied(found, as: kind) }
         guard showsNothing else { return found }
         var empty = found
         empty.isHousehold = false
@@ -236,6 +288,7 @@ enum ScreenshotSupport {
 
     /// Dazu passt nur ein Bild ohne Sachen: ein Stück Wand aus dem Beispielzimmer.
     static func shown(_ taken: [UIImage]) -> [UIImage] {
+        if shotFound == "photos", let first = taken.first { return [first, first] }
         guard showsNothing, let room = file(), let wall = Photo.crop(room, spotX: 520, spotY: 290, share: 0.26).flatMap(UIImage.init(data:)) else {
             return taken
         }

@@ -597,6 +597,26 @@ look.classic | Bisher | Current | Actuelle | Actual | Attuale | Atual | Huidig |
 look.bold | Neu | New | Nouvelle | Nuevo | Nuovo | Novo | Nieuw | Nowy
 """)
 
+add("""
+# Ergebnis mit Schildern auf dem Foto (neue Gestaltung)
+result.found | %d Sachen gefunden, neu etwa | %d items found, new about | %d objets trouvés, à neuf environ | %d cosas encontradas, nuevas unos | %d oggetti trovati, da nuovi circa | %d objetos encontrados, em novo cerca de | %d spullen gevonden, nieuw ongeveer | Znaleziono %d rzeczy, nowe około
+result.found.one | %d Sache gefunden, neu etwa | %d item found, new about | %d objet trouvé, à neuf environ | %d cosa encontrada, nueva unos | %d oggetto trovato, da nuovo circa | %d objeto encontrado, em novo cerca de | %d ding gevonden, nieuw ongeveer | Znaleziono %d rzecz, nowa około
+result.found.some | %d Sachen ohne mögliche Doppelte, neu etwa | %d items without possible duplicates, new about | %d objets sans doublons possibles, à neuf environ | %d cosas sin posibles duplicados, nuevas unos | %d oggetti senza possibili doppioni, da nuovi circa | %d objetos sem possíveis repetidos, em novo cerca de | %d spullen zonder mogelijke dubbele, nieuw ongeveer | %d rzeczy bez możliwych powtórzeń, nowe około
+result.found.some.one | %d Sache ohne mögliche Doppelte, neu etwa | %d item without possible duplicates, new about | %d objet sans doublons possibles, à neuf environ | %d cosa sin posibles duplicados, nueva unos | %d oggetto senza possibili doppioni, da nuovo circa | %d objeto sem possíveis repetidos, em novo cerca de | %d ding zonder mogelijke dubbele, nieuw ongeveer | %d rzecz bez możliwych powtórzeń, nowa około
+result.tap | Tippe an, was stimmt | Tap what’s right | Touchez ce qui est juste | Toca lo que es correcto | Tocca ciò che è giusto | Toque no que está certo | Tik aan wat klopt | Dotknij tego, co się zgadza
+result.details | Anzahl und Einzelheiten | Quantity and details | Nombre et détails | Cantidad y detalles | Numero e dettagli | Quantidade e detalhes | Aantal en details | Liczba i szczegóły
+result.check.n | %d prüfen | %d to check | %d à vérifier | %d por revisar | %d da controllare | %d por verificar | %d nakijken | %d do sprawdzenia
+result.signs.a11y | Dein Foto mit Schildern an den gefundenen Sachen | Your photo with labels on the things found | Votre photo avec des étiquettes sur les objets trouvés | Tu foto con etiquetas en las cosas encontradas | La tua foto con etichette sugli oggetti trovati | A sua foto com etiquetas nos objetos encontrados | Je foto met labels bij de gevonden spullen | Twoje zdjęcie z etykietami przy znalezionych rzeczach
+result.photo.plain.a11y | Dein Foto | Your photo | Votre photo | Tu foto | La tua foto | A sua foto | Je foto | Twoje zdjęcie
+result.photo.n | Foto %@ | Photo %@ | Photo %@ | Foto %@ | Foto %@ | Foto %@ | Foto %@ | Zdjęcie %@
+result.sign.novalue | ohne Wert | no value | sans valeur | sin valor | senza valore | sem valor | zonder waarde | bez wartości
+result.sign.ask | Doppelt? | Duplicate? | En double ? | ¿Repetido? | Doppione? | Repetido? | Dubbel? | Podwójne?
+result.sign.same | Doppelt | Duplicate | En double | Repetido | Doppione | Repetido | Dubbel | Podwójne
+twin.row.listed | Vielleicht schon in der Liste? | Maybe already on your list? | Peut-être déjà dans la liste ? | ¿Quizá ya está en la lista? | Forse già in elenco? | Talvez já esteja na lista? | Misschien al op de lijst? | Może już na liście?
+twin.row.photos | Vielleicht auf zwei Fotos? | Maybe in two photos? | Peut-être sur deux photos ? | ¿Quizá en dos fotos? | Forse in due foto? | Talvez em duas fotos? | Misschien op twee foto’s? | Może na dwóch zdjęciach?
+twin.here | Auf diesem Foto | In this photo | Sur cette photo | En esta foto | In questa foto | Nesta foto | Op deze foto | Na tym zdjęciu
+""")
+
 INFO = {
     "CFBundleDisplayName": ["Habgut"] * 8,
     "NSCameraUsageDescription": [
