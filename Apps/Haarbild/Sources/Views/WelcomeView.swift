@@ -15,54 +15,88 @@ struct WelcomeView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let top = geo.safeAreaInsets.top
-            let total = geo.size.height + top + geo.safeAreaInsets.bottom
+            let total = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
             // Kleines iPhone: Das Bild ist flacher, damit der Text darunter ganz zu sehen ist.
             let isShort = total < 700
-            let share: CGFloat = isLarge ? (isShort ? 0.34 : 0.4) : (isShort ? 0.46 : 0.56)
             VStack(spacing: 0) {
-                GeometryReader { inner in
-                    ScrollView {
-                        PageStack(fold: inner.size.height + top, maxGap: .greatestFiniteMagnitude) {
-                            picture(top: top).frame(height: min(500, total * share))
-                            ExampleNote()
-                            Text(T("welcome.title")).headline()
-                                .padding(.horizontal, Ink.margin)
-                                .padding(.top, 12)
-                            Text(T("welcome.text")).font(.body).foregroundStyle(Ink.text)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, Ink.margin)
-                                .padding(.top, 10)
-                            if isLarge { note.padding(.horizontal, Ink.margin).padding(.top, 20) }
-                            Color.clear.frame(height: 20)
-                        }
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .ignoresSafeArea(edges: .top)
-                }
-                // Der Knopf steht immer fest; größte Schrift: Der Hinweis rollt mit dem Text.
+                if isLarge { largePage(height: total * (isShort ? 0.3 : 0.36)) } else { page(height: min(460, total * (isShort ? 0.43 : 0.5))) }
+                // Der Knopf steht immer fest; größte Schrift: Der Hinweis steht mit im Text.
                 VStack(alignment: .leading, spacing: 10) {
                     if !isLarge { note }
-                    button
+                    // Nur so groß, dass für Text und Hinweis darüber Platz bleibt.
+                    button.dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
                 .padding(.horizontal, Ink.margin)
                 .padding(.top, 6)
                 .padding(.bottom, 10)
             }
         }
-        .background(Ink.page.ignoresSafeArea())
-        .statusBarHidden()
+        // Das Bild beginnt unter Uhr, Netz und Akku; dahinter liegt immer die Seitenfarbe.
+        .inkPage()
     }
 
-    private func picture(top: CGFloat) -> some View {
+    private func page(height: CGFloat) -> some View {
+        GeometryReader { inner in
+            ScrollView {
+                PageStack(fold: inner.size.height, maxGap: .greatestFiniteMagnitude) {
+                    picture.frame(height: height)
+                    ExampleNote()
+                    title
+                    text
+                    Color.clear.frame(height: 20)
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    /// Größte Schrift: Erklärtext und Hinweis stehen ganz im ersten Bild. Dafür gibt zuerst das Foto nach, dann die Schrift, aber nie unter
+    /// die größte übliche Stufe. Reicht auch das nicht, rollt die Seite.
+    private func largePage(height: CGFloat) -> some View {
+        ViewThatFits(in: .vertical) {
+            whole(height)
+            whole(height).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            whole(height).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            whole(height).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            whole(height).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            ScrollView { whole(height).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+                .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private func whole(_ height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            picture.frame(minHeight: 96, idealHeight: 96, maxHeight: height)
+            ExampleNote()
+            title
+            text
+            note.padding(.horizontal, Ink.margin).padding(.top, 12).padding(.bottom, 6)
+        }
+    }
+
+    private var title: some View {
+        Text(T("welcome.title")).headline()
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 12)
+    }
+
+    private var text: some View {
+        Text(T("welcome.text")).font(.body).foregroundStyle(Ink.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 10)
+    }
+
+    private var picture: some View {
         SeamImage(before: DemoArt.hair(zone: .crown, step: 0), after: DemoArt.hair(zone: .crown, step: 2),
-                  crop: HairZone.crown.wide, shade: top + 110)
+                  crop: HairZone.crown.wide, shade: 96)
             .overlay(alignment: .top) {
                 HStack(spacing: 0) {
                     PhotoLabel(text: T("timeline.before")).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, Ink.margin)
                     PhotoLabel(text: T("tab.today")).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 16)
                 }
-                .padding(.top, top + 5)
+                .padding(.top, 14)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("welcome.a11y"))
