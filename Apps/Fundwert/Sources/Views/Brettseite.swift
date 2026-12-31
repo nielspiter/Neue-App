@@ -132,69 +132,114 @@ extension Preisskala {
     }
 }
 
-/// Unter dem Brett: 0, das Ende der Skala und, solange der Zustand vom Foto gewählt ist, „wie auf dem Foto“ unter dem Blau.
+/// Unter dem Brett die Preisspanne: kleinster und größter Preis unter den Enden des Blaus, leise am Rand 0 und das Ende der Skala.
+/// Darunter, solange der Zustand vom Foto gewählt ist, „wie auf dem Foto“.
 struct Brettskala: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
 
     var body: some View {
         let skala = Preisskala.zustaende(analysis)
         let eigene: String = Valuation.conditionStage(analysis.condition)
-        // Der Platz richtet sich immer nach dem Foto-Zustand und bleibt auch leer frei: Darunter springt nichts.
-        let mitte: CGFloat = skala.teil(Valuation.range(for: analysis, stage: eigene))?.mitte ?? 0.5
-        Skalenzeile(mitte: mitte) {
-            Text(Geld.format(0, currency: skala.currency))
-            Text(Geld.format(skala.ende, currency: skala.currency))
-            if Valuation.hasStages(analysis) { Text(T("vitrine.photo")).opacity(stage == eigene ? 1 : 0) }
+        let wert: PriceEstimate = Valuation.range(for: analysis, stage: stage).normalized
+        let farbe: Color = Valuation.isValueUnclear(analysis) ? Inv.blue : Inv.ink
+        // Der Platz für das Wort bleibt auch leer frei: Darunter springt nichts.
+        let hatWort: Bool = Valuation.hasStages(analysis)
+        if let teil = skala.teil(wert) {
+            Spannenzeile(von: teil.von, bis: teil.bis, hatEnde: wert.high < skala.ende, hatNull: wert.low > 0, hatWort: hatWort) {
+                rand(0, skala.currency)
+                rand(skala.ende, skala.currency)
+                preis(wert.low, skala.currency, farbe)
+                preis(wert.high, skala.currency, farbe).opacity(wert.low < wert.high ? 1 : 0)
+                if hatWort {
+                    Text(T("vitrine.photo")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                        .opacity(stage == eigene ? 1 : 0)
+                }
+            }
+            .monospacedDigit()
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: stage)
+            .accessibilityHidden(true)
         }
-        .font(InvFont.text(13, relativeTo: .footnote)).monospacedDigit()
-        .foregroundStyle(Inv.blue)
-        .accessibilityHidden(true)
+    }
+
+    private func rand(_ value: Double, _ currency: String) -> some View {
+        Text(Geld.format(value, currency: currency)).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            .lineLimit(1).minimumScaleFactor(0.5)
+    }
+
+    private func preis(_ value: Double, _ currency: String, _ farbe: Color) -> some View {
+        Text(Geld.format(value, currency: currency)).font(InvFont.text(17, weight: .semibold)).foregroundStyle(farbe)
+            .lineLimit(1).minimumScaleFactor(0.5)
     }
 }
 
-/// 0 links, Ende der Skala rechts, dazwischen das Wort unter seinem Blau. Passt es nicht dazwischen, steht es eine Zeile tiefer.
-struct Skalenzeile: Layout {
-    /// Mitte des blauen Teils, Anteil der Breite.
-    var mitte: CGFloat
+/// Die beiden Preise unter den Enden des Blaus; auf einer schmalen Spanne rücken sie auseinander, stehen aber immer da. 0 und das Ende der
+/// Skala nur, wo daneben Platz ist. Das Wort hat eine eigene Zeile unter dem Blau.
+/// Reihenfolge der Teile: 0, Ende der Skala, kleinster Preis, größter Preis, Wort.
+struct Spannenzeile: Layout {
+    /// Enden des Blaus, Anteil der Breite.
+    var von: CGFloat
+    var bis: CGFloat
+    /// Der größte Preis ist nicht schon das Ende der Skala, der kleinste nicht schon 0.
+    var hatEnde = true
+    var hatNull = true
+    var hatWort = false
 
-    static let luft: CGFloat = 10
+    static let zeilenluft: CGFloat = 2
 
-    /// Linke Kante des Worts und ob es neben 0 und dem Ende Platz hat.
-    static func ort(mitte: CGFloat, breite: CGFloat, wort: CGFloat, null: CGFloat, ende: CGFloat) -> (x: CGFloat, daneben: Bool) {
-        let wunsch: CGFloat = mitte * breite - wort / 2
-        let von: CGFloat = null + luft
-        let bis: CGFloat = breite - ende - luft - wort
-        if von <= bis { return (min(max(wunsch, von), bis), true) }
-        return (min(max(wunsch, 0), max(breite - wort, 0)), false)
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(von, bis) }
+        set {
+            von = newValue.first
+            bis = newValue.second
+        }
+    }
+
+    /// Linke Kante des Worts: mittig unter dem Blau, nie über den Rand hinaus.
+    static func wort(mitte: CGFloat, breite: CGFloat, wort: CGFloat) -> CGFloat {
+        min(max(mitte * breite - wort / 2, 0), max(breite - wort, 0))
+    }
+
+    private func vorschlag(_ index: Int, _ breite: CGFloat) -> ProposedViewSize {
+        let platz: CGFloat = index == 4 ? breite : max((breite - Kantenpreise.luft) / 2, 0)
+        return ProposedViewSize(width: platz, height: nil)
     }
 
     private func messen(_ subviews: Subviews, _ breite: CGFloat) -> [CGSize] {
-        subviews.map { $0.sizeThatFits(ProposedViewSize(width: breite, height: nil)) }
+        subviews.indices.map { index in subviews[index].sizeThatFits(vorschlag(index, breite)) }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let breite: CGFloat = proposal.width ?? 320
         let masse: [CGSize] = messen(subviews, breite)
-        guard masse.count >= 2 else { return CGSize(width: breite, height: 0) }
-        let zeile: CGFloat = max(masse[0].height, masse[1].height)
-        guard masse.count > 2 else { return CGSize(width: breite, height: zeile) }
-        let ort = Self.ort(mitte: mitte, breite: breite, wort: masse[2].width, null: masse[0].width, ende: masse[1].width)
-        let hoehe: CGFloat = ort.daneben ? max(zeile, masse[2].height) : zeile + 2 + masse[2].height
-        return CGSize(width: breite, height: hoehe)
+        guard masse.count >= 4 else { return CGSize(width: breite, height: 0) }
+        let zeile: CGFloat = max(masse[2].height, masse[3].height)
+        guard hatWort, masse.count > 4 else { return CGSize(width: breite, height: zeile) }
+        return CGSize(width: breite, height: zeile + Self.zeilenluft + masse[4].height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let breite: CGFloat = bounds.width
         let masse: [CGSize] = messen(subviews, breite)
-        guard masse.count >= 2 else { return }
-        let vorschlag = ProposedViewSize(width: breite, height: nil)
-        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading, proposal: vorschlag)
-        subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.minY), anchor: .topTrailing, proposal: vorschlag)
-        guard masse.count > 2 else { return }
-        let ort = Self.ort(mitte: mitte, breite: breite, wort: masse[2].width, null: masse[0].width, ende: masse[1].width)
-        let y: CGFloat = ort.daneben ? bounds.minY : bounds.minY + max(masse[0].height, masse[1].height) + 2
-        subviews[2].place(at: CGPoint(x: bounds.minX + ort.x, y: y), anchor: .topLeading, proposal: vorschlag)
+        guard masse.count >= 4 else { return }
+        let ort = Kantenpreise.orte(von: von, bis: bis, breite: breite, klein: masse[2].width, gross: masse[3].width)
+        let zeile: CGFloat = max(masse[2].height, masse[3].height)
+        // Was keinen Platz hat, liegt weit außerhalb des Bildschirms.
+        let weg: CGFloat = -10_000
+        let nullPasst: Bool = hatNull && masse[0].width + Kantenpreise.luft <= ort.klein
+        let endePasst: Bool = hatEnde && ort.gross + masse[3].width + Kantenpreise.luft <= breite - masse[1].width
+        var xs: [CGFloat] = [nullPasst ? 0 : weg, endePasst ? breite - masse[1].width : weg, ort.klein, ort.gross]
+        // Die kleineren Randzahlen stehen auf derselben Mitte wie die Preise.
+        var ys: [CGFloat] = [(zeile - masse[0].height) / 2, (zeile - masse[1].height) / 2, 0, 0]
+        if masse.count > 4 {
+            xs.append(Self.wort(mitte: (von + bis) / 2, breite: breite, wort: masse[4].width))
+            ys.append(zeile + Self.zeilenluft)
+        }
+        for index in xs.indices {
+            let punkt = CGPoint(x: bounds.minX + xs[index], y: bounds.minY + ys[index])
+            subviews[index].place(at: punkt, anchor: .topLeading, proposal: vorschlag(index, breite))
+        }
     }
 }
 

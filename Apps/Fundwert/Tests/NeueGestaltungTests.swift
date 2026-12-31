@@ -90,15 +90,25 @@ final class NeueGestaltungTests: XCTestCase {
         XCTAssertEqual(teile[1].von, 0.25, accuracy: 0.001)
     }
 
-    func testScaleWordStaysBetweenTheNumbers() {
-        let mitte = Skalenzeile.ort(mitte: 0.5, breite: 380, wort: 100, null: 20, ende: 40)
-        XCTAssertEqual(mitte.x, 140)
-        XCTAssertTrue(mitte.daneben)
-        XCTAssertEqual(Skalenzeile.ort(mitte: 0.05, breite: 380, wort: 100, null: 20, ende: 40).x, 30, "nicht über die 0")
-        XCTAssertEqual(Skalenzeile.ort(mitte: 0.95, breite: 380, wort: 100, null: 20, ende: 40).x, 230, "nicht über das Ende")
-        let eng = Skalenzeile.ort(mitte: 0.9, breite: 200, wort: 150, null: 40, ende: 60)
-        XCTAssertFalse(eng.daneben)
-        XCTAssertEqual(eng.x, 50)
+    /// Kleinster und größter Preis stehen in jedem Zustand unter dem Brett, nie übereinander und nie über den Rand hinaus.
+    func testBothEndsOfTheRangeAreLabelled() throws {
+        let analysis = try demo()
+        let skala = Preisskala.zustaende(analysis)
+        for breite in [335, 380] as [CGFloat] {
+            for stage in Valuation.stages {
+                let teil = try XCTUnwrap(skala.teil(Valuation.range(for: analysis, stage: stage)))
+                let ort = Kantenpreise.orte(von: teil.von, bis: teil.bis, breite: breite, klein: 46, gross: 46)
+                XCTAssertGreaterThanOrEqual(ort.klein, 0, stage)
+                XCTAssertGreaterThanOrEqual(ort.gross, ort.klein + 46 + Kantenpreise.luft - 0.01, stage)
+                XCTAssertLessThanOrEqual(ort.gross + 46, breite + 0.01, stage)
+            }
+        }
+    }
+
+    func testScaleWordStaysOnTheBoard() {
+        XCTAssertEqual(Spannenzeile.wort(mitte: 0.5, breite: 380, wort: 100), 140)
+        XCTAssertEqual(Spannenzeile.wort(mitte: 0.05, breite: 380, wort: 100), 0)
+        XCTAssertEqual(Spannenzeile.wort(mitte: 0.95, breite: 380, wort: 100), 280)
     }
 
     func testSwitchFillsTheRowAndBreaksOnlyAtSpaces() {

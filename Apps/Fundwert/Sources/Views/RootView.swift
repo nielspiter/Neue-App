@@ -277,7 +277,7 @@ enum ScreenshotSupport {
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "9"
+    private static let seedVersion = "10"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -414,7 +414,13 @@ enum ScreenshotSupport {
     static func mitKlaerung(_ analysis: AntiqueAnalysis, isDemo: Bool) -> AntiqueAnalysis {
         guard isDemo, ["clear", "cleared"].contains(shotCase) else { return analysis }
         var result = analysis
-        result.clarify = [Klaerung.species.rawValue]
+        // Passend zum Foto: ein altes Gefäß ohne bekannte Zeit kann ein Bodenfund sein. Geschützte Arten gibt es an einer Vase nicht.
+        result.clarify = [Klaerung.culture.rawValue]
+        result.object.title = Beispielstueck.vase.titel
+        result.object.style = ""
+        result.period = Period(label: "", yearFrom: 0, yearTo: 0, confidence: Certainty.low.rawValue)
+        result.periodReason = nil
+        result.valueBasis = nil
         return result
     }
 
