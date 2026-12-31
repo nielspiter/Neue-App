@@ -378,6 +378,7 @@
 "paywall.note.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
 "paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "paywall.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "trial.notification" = "La tua prova gratuita termina presto. Se non vuoi continuare, annulla almeno 24 ore prima della fine: Impostazioni iPhone, il tuo nome, Abbonamenti.";
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */

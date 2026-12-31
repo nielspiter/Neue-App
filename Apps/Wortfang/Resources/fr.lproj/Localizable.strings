@@ -378,6 +378,7 @@
 "paywall.note.ask" = "Si tu autorises les notifications, nous te le rappellerons au jour %d, avant la fin de l’essai gratuit.";
 "paywall.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifie ta connexion Internet.";
 "paywall.restore.unreachable" = "L’App Store est injoignable pour le moment. Impossible de savoir s’il existe un achat. Réessaie plus tard.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "trial.notification" = "Ton essai gratuit se termine bientôt. Si tu ne souhaites pas continuer, annule au moins 24 heures avant la fin : Réglages de l’iPhone, ton nom, Abonnements.";
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */

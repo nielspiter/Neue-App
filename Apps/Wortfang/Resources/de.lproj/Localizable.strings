@@ -378,6 +378,7 @@
 "paywall.note.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
 "paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
 "paywall.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, lässt sich darum noch nicht sagen. Bitte später noch einmal versuchen.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "trial.notification" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */

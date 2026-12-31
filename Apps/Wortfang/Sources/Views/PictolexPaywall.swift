@@ -33,6 +33,13 @@ struct PictolexPaywall: View {
         let jeMonat: String?
         let testTage: Int
 
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let span: String = CoreText.current(jaehrlich ? "period.year" : "period.month")
+            let amount: String = String(format: CoreText.current(testTage > 0 ? "paywall.cta.then" : "paywall.cta.price"), preis, span)
+            return T("paywall.renewsLine", amount)
+        }
+
         /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
         func bedingungen(now: Date) -> String {
             guard testTage > 0 else { return jaehrlich ? T("paywall.plain.year", preis) : T("paywall.plain.month", preis) }
@@ -143,6 +150,15 @@ struct PictolexPaywall: View {
                     Haarlinie()
                     abos.padding(.horizontal, Stil.rand)
                     kaufen.padding(.horizontal, Stil.rand).padding(.top, 8)
+                    // Betrag und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                    if let angebot = wahl {
+                        Text(angebot.renewalLine).schrift(.klein).foregroundStyle(Stil.tinte)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("paywall.renewal")
+                            .padding(.horizontal, Stil.rand).padding(.top, 6)
+                    }
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
                 .fixedSize(horizontal: false, vertical: true)

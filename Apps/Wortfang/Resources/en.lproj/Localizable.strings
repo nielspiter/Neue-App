@@ -378,6 +378,7 @@
 "paywall.note.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "paywall.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
+"paywall.renewsLine" = "%@, renews automatically";
 "trial.notification" = "Your free trial ends soon. If you do not want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
