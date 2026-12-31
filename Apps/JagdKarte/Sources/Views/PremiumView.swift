@@ -323,14 +323,20 @@ struct PremiumView: View {
             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
     }
 
-    /// Fahne in Windrichtung und in der Farbe des besten eigenen Sitzes. Ohne eigenes Revier das Beispiel mit passendem Wind.
+    /// Fahne in Windrichtung und in der Farbe des besten eigenen Sitzes, dazu, wie viele passen. Ohne eigenes Revier das Beispiel.
     private func boldPicture(_ height: CGFloat) -> some View {
         let now = wind.current()?.direction
-        let ratings: [WindFit] = revier.map { r in
-            facilities.filter { $0.kind.isSeat && $0.sharedAt == nil && $0.belongs(to: r, known: reviere) }.map { WindFit.rate(wind: now, good: $0.goodWinds) }
-        } ?? [.good]
+        let exampleWind: WindDir = now ?? .sw
+        let ownWind: WindDir? = revier == nil ? exampleWind : now
+        let own: [SeatMark] = revier.map { r in
+            facilities.filter { $0.kind.isSeat && $0.sharedAt == nil && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) }
+        } ?? SampleGround.seats
+        let next: [SeatMark] = SampleGround.neighbour(around: SampleGround.boundary[0], scale: 1).seats
+        let ratings: [WindFit] = own.map { WindFit.rate(wind: ownWind, good: $0.goodWinds) }
+        let nextRatings: [WindFit] = next.map { WindFit.rate(wind: exampleWind, good: $0.goodWinds) }
         return BoldGrounds(name: revier?.name ?? T("demo.revier"), isExample: revier == nil,
-                           wind: revier == nil ? now ?? .sw : now, fit: ratings.min() ?? .unknown)
+                           wind: ownWind, fit: ratings.min() ?? .unknown, count: ratings.filter { $0 == .good }.count,
+                           other: (wind: exampleWind, fit: nextRatings.min() ?? .unknown, count: nextRatings.filter { $0 == .good }.count))
             .frame(height: height)
             .accessibilityHidden(true)
     }
@@ -462,8 +468,11 @@ struct PremiumView: View {
         }
         // Wie der Fuß: Darüber hinaus verschwände das zweite Abo unter dem Knopf.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        picture(180).padding(.horizontal, -20).padding(.top, 20)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // Neue Gestaltung: kein Bild zwischen den Tarifen und dem Nutzen, es läge über dem zweiten Tarif.
+        if LookVariant.shown(lookRaw) != .bold {
+            picture(180).padding(.horizontal, -20).padding(.top, 20)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
         VStack(alignment: .leading, spacing: 8) {
             Text(T("paywall.b.unlimited"))
             Text(T("paywall.b.wind"))

@@ -31,6 +31,25 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Links ist der ganze Schatten zu sehen, rechts bleibt genauso viel Luft neben dem zweiten Revier.
+    func testShadowEndsInsideTheScreen() {
+        for width in [320, 375, 393, 420, 440] as [CGFloat] {
+            let size = CGSize(width: width, height: 340)
+            XCTAssertGreaterThanOrEqual(BoldTerrain.place(CGPoint(x: 13, y: 500), in: size).x, -0.01, "\(width)")
+            XCTAssertLessThanOrEqual(BoldTerrain.place(CGPoint(x: BoldTerrain.land.maxX, y: 300), in: size).x, width - 16, "\(width)")
+        }
+        XCTAssertGreaterThan(BoldTerrain.above, 68, "höchste Statusleiste")
+    }
+
+    /// Name und Urteil weichen einer Fahne aus, die nach oben zieht.
+    func testNameKeepsClearOfTheFlag() {
+        XCTAssertEqual(BoldTerrain.nameSide(nil), .left)
+        XCTAssertEqual(BoldTerrain.nameSide(.sw), .left)
+        XCTAssertEqual(BoldTerrain.nameSide(.s), .farLeft)
+        XCTAssertEqual(BoldTerrain.nameSide(.se), .right)
+        XCTAssertEqual(BoldTerrain.nameSide(.n), .left)
+    }
+
     /// Die Fahne beginnt am Sitz und zieht dorthin, wohin der Wind den Geruch trägt.
     func testStreakFollowsTheWind() {
         let east = BoldTerrain.streak(side: 0, phase: 0, bearing: 90), south = BoldTerrain.streak(side: 0, phase: 0, bearing: 180)
