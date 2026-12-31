@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Listinta";
 "NSCameraUsageDescription" = "Listinta fotografuje listę składników, aby porównać każdy składnik z twoim profilem.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

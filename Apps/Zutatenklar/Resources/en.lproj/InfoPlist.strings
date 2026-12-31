@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Listinta";
 "NSCameraUsageDescription" = "Listinta takes a photo of the ingredient list to check every ingredient against your profile.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

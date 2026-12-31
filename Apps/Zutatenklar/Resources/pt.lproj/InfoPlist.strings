@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Listinta";
 "NSCameraUsageDescription" = "O Listinta fotografa a lista de ingredientes para comparar cada ingrediente com o teu perfil.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
