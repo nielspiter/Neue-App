@@ -102,14 +102,21 @@ extension SavedDocument {
     }
 
     /// Seite löschen und alles, was sonst noch von ihr auf dem iPhone liegt: zwischengespeicherte Antworten, Ausschnitte und Ausfuhren.
+    /// `false`, wenn das iPhone das Löschen nicht sichern konnte: Dann ist die Seite noch da.
     @MainActor
-    func remove(from context: ModelContext, answers: URL = AnswerCache.directory) {
+    @discardableResult
+    func remove(from context: ModelContext, answers: URL = AnswerCache.directory,
+                saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
         let reading = self.reading
         context.delete(self)
-        try? context.save()
+        guard SavedDocument.keep(context, saving: saving) else {
+            context.rollback()
+            return false
+        }
         AnswerCache.remove(reading, in: answers)
         CutStore.clear()
         ExportFolder.clear()
+        return true
     }
 
     /// Abzeichen und Bewertungsfrage nach dem Ablegen.

@@ -9,6 +9,7 @@ struct FolderView: View {
     /// Gewählte Person, leer = alle.
     @State private var person = ""
     @State private var opened: SavedDocument?
+    @State private var deleteFailed = false
     @State private var sample: PageSource?
     @State private var showsFacts = false
     @State private var query = ""
@@ -48,7 +49,8 @@ struct FolderView: View {
         .deskBackground()
         .keepsClockClear()
         .safeAreaInset(edge: .bottom, spacing: 0) { ScanBar(action: onScan) }
-        .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
+        .fullScreenCover(item: $opened) { DocumentScreen(document: $0, onDeleteFailed: { deleteFailed = true }) }
+        .changeAlert($deleteFailed)
         .fullScreenCover(item: $sample) { SampleScreen(source: $0) }
         .fullScreenCover(isPresented: $showsFacts) {
             FactsView(sources: all, person: selected == T("folder.noPerson") ? "" : selected, onBack: { showsFacts = false })

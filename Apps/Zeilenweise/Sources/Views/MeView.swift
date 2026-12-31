@@ -14,6 +14,7 @@ struct MeView: View {
     @State private var path: [Page] = []
     @State private var showsConsent = false
     @State private var asksToDelete = false
+    @State private var deleteFailed = false
     let onLanguageChange: () -> Void
 
     private enum Page: Hashable { case credits, legal }
@@ -43,7 +44,7 @@ struct MeView: View {
                 case .credits:
                     CreditsView()
                 case .legal:
-                    CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
+                    CoreSettingsView(onDeleteAllData: { _ = deleteAll() }) { EmptyView() }
                         .navigationTitle(T("me.legal"))
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar(.visible, for: .navigationBar)
@@ -55,6 +56,7 @@ struct MeView: View {
                 if ScreenshotSupport.opensCredits { path = [.credits] }
             }
         }
+        .changeAlert($deleteFailed)
     }
 
     // MARK: Seiten
@@ -186,14 +188,19 @@ struct MeView: View {
             Text(T("me.delete")).font(Typo.body).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
         }
         .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $asksToDelete, titleVisibility: .visible) {
-            Button(coreText("settings.delete.confirm"), role: .destructive) { deleteAll(); core.resetOnboarding() }
+            Button(coreText("settings.delete.confirm"), role: .destructive) { if deleteAll() { core.resetOnboarding() } }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(coreText("settings.delete.message"))
         }
     }
 
-    private func deleteAll() { AppData.deleteAll(context: context, badges: badges) }
+    /// `false`: Es ging nicht, und der Hinweis sagt es.
+    private func deleteAll() -> Bool {
+        let done = AppData.deleteAll(context: context, badges: badges)
+        deleteFailed = !done
+        return done
+    }
 }
 
 /// Herkunft der Beispielseiten. Die Lizenz CC BY verlangt, dass Urheber, Quelle und Änderung in der App stehen.
@@ -263,9 +270,16 @@ struct CreditsView: View {
 /// App-Sprache bleiben; das steht in der Rückfrage.
 @MainActor
 enum AppData {
-    static func deleteAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) {
-        for document in (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? [] { context.delete(document) }
-        try? context.save()
+    /// `false`, wenn das iPhone die Seiten nicht löschen konnte: Dann ist alles noch da.
+    @discardableResult
+    static func deleteAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard,
+                          saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        guard let documents = try? context.fetch(FetchDescriptor<SavedDocument>()) else { return false }
+        for document in documents { context.delete(document) }
+        guard SavedDocument.keep(context, saving: saving) else {
+            context.rollback()
+            return false
+        }
         badges.reset()
         defaults.removeObject(forKey: TargetLanguage.key)
         defaults.removeObject(forKey: LookVariant.storageKey)
@@ -274,5 +288,6 @@ enum AppData {
         CutStore.clear()
         ExportFolder.clear()
         DraftStore.clear()
+        return true
     }
 }

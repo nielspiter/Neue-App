@@ -11,6 +11,7 @@ struct HomeView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
     @State private var opened: SavedDocument?
+    @State private var deleteFailed = false
     @State private var sample: PageSource?
 
     var body: some View {
@@ -18,7 +19,8 @@ struct HomeView: View {
         .deskBackground()
         .keepsClockClear()
         .safeAreaInset(edge: .bottom, spacing: 0) { ScanBar(action: onScan) }
-        .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
+        .fullScreenCover(item: $opened) { DocumentScreen(document: $0, onDeleteFailed: { deleteFailed = true }) }
+        .changeAlert($deleteFailed)
         .fullScreenCover(item: $sample) { SampleScreen(source: $0) }
         .task(id: documents.count) {
             guard ScreenshotSupport.opensPage, opened == nil,
@@ -174,6 +176,8 @@ struct DocumentScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Bindable var document: SavedDocument
+    /// Beim Löschen ist diese Ansicht schon zu: Scheitert es, sagt es die Seite darunter.
+    let onDeleteFailed: () -> Void
     @State private var renaming = false
     @State private var newPerson = ""
     @State private var confirmDelete = false
@@ -201,12 +205,12 @@ struct DocumentScreen: View {
         .changeAlert($changeFailed)
         .confirmationDialog(T("doc.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("doc.delete"), role: .destructive) {
-                let page = document, store = context
+                let page = document, store = context, report = onDeleteFailed
                 dismiss()
                 // Erst löschen, wenn die Ansicht zu ist: Sie liest bis dahin noch aus der Seite.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(700))
-                    page.remove(from: store)
+                    if !page.remove(from: store) { report() }
                 }
             }
         }
