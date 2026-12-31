@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "nettamente più rada";
 "slow.note" = "Un calo lento spesso si vede solo dopo sei mesi o più tardi. Se ti preoccupa, non aspettare l’app: chiedi a un dermatologo.";
 "start.apart" = "La tua prima foto è diversa dalla maggior parte delle successive. Haarbild non può dire se i capelli sono cambiati o se quella foto era un’eccezione. Guarda le foto in «Confronto».";
-"verdict.interrupted" = "Così non si può confrontare";
+"verdict.interrupted" = "Nessun confronto: capelli cambiati troppo spesso";
 "interrupted.d" = "Già più volte i capelli erano diversi dalla foto precedente. Così Haarbild non può riconoscere alcun cambiamento.";
 "interrupted.levels" = "Nella tua prima foto di partenza del %@: %@. Ora: %@. Taglio, colore e ogni singola foto possono contribuire a una differenza.";
 "weak.again" = "Più foto di seguito erano troppo incerte. Con foto così il confronto non riesce. L’ideale: luce naturale, capelli asciutti e sciolti e sempre la stessa distanza.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "«%@» eliminato.";
 "undo.treat.stopped" = "«%@» segnato come terminato.";
 "result.rem.note" = "Quando salvi, l’iPhone chiede il permesso per le notifiche, così Haarbild ti ricorda il prossimo controllo.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"today.photos.3" = "Tre foto, un solo punto:";
+"today.photos.2" = "Due foto, un solo punto:";
+"today.photos.1" = "Di questa zona non ci sono ancora due foto.";
+"today.out" = "La nuova foto non conta: %@.";
+"today.out.d" = "Questa foto non mostra se i capelli sono più radi.";
+"today.stand" = "Resta valido il risultato del %@: %@.";
+"today.fit" = "Così la prossima foto va bene";
+"today.side" = "Guarda le foto affiancate";
+"slow.short" = "Un calo lento spesso si vede solo dopo 6 mesi o più tardi. Se ti preoccupa: dermatologo.";
+"interrupted.same" = "Gli stessi livelli della tua prima foto di partenza del %@.";

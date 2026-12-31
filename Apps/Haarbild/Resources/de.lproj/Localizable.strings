@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "deutlich lichter";
 "slow.note" = "Ein langsamer Rückgang zeigt sich oft erst nach einem halben Jahr oder später. Machst du dir Sorgen, warte nicht auf die App, sondern frag in einer Hautarztpraxis.";
 "start.apart" = "Dein erstes Foto sieht anders aus als die meisten danach. Ob sich dein Haar verändert hat oder nur dieses Foto eine Ausnahme war, kann Haarbild nicht unterscheiden. Schau dir die Fotos unter „Vergleich“ an.";
-"verdict.interrupted" = "So ist kein Vergleich möglich";
+"verdict.interrupted" = "Kein Vergleich: Haar zu oft verändert";
 "interrupted.d" = "Dein Haar sah schon mehrmals anders aus als auf dem Foto davor. So kann Haarbild keine Veränderung erkennen.";
 "interrupted.levels" = "Auf deinem ersten Startbild vom %@: %@. Jetzt: %@. Schnitt, Farbe und jedes einzelne Foto können zum Unterschied beitragen.";
 "weak.again" = "Schon mehrmals war die Aufnahme zu unsicher. Mit solchen Fotos gelingt kein Vergleich. Am besten: Tageslicht, trockenes offenes Haar und immer derselbe Abstand.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "„%@“ gelöscht.";
 "undo.treat.stopped" = "„%@“ als beendet eingetragen.";
 "result.rem.note" = "Beim Sichern fragt das iPhone nach Mitteilungen, damit Haarbild dich an den nächsten Check erinnern kann.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"today.photos.3" = "Drei Fotos, eine Stelle:";
+"today.photos.2" = "Zwei Fotos, eine Stelle:";
+"today.photos.1" = "Für diesen Bereich gibt es noch keine zwei Fotos.";
+"today.out" = "Das neue Foto zählt nicht mit: %@.";
+"today.out.d" = "Ob dein Haar lichter ist, zeigt dieses Foto nicht.";
+"today.stand" = "Es gilt weiter der Stand vom %@: %@.";
+"today.fit" = "So passt das nächste Foto";
+"today.side" = "Fotos nebeneinander ansehen";
+"slow.short" = "Langsamer Rückgang zeigt sich oft erst nach 6 Monaten oder später. Bei Sorgen: Hautarztpraxis.";
+"interrupted.same" = "Dieselben Stufen wie auf deinem ersten Startbild vom %@.";

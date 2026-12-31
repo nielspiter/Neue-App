@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "duidelijk dunner";
 "slow.note" = "Langzame uitval zie je vaak pas na een half jaar of later. Maak je je zorgen, wacht dan niet op de app, maar vraag het een huidarts.";
 "start.apart" = "Je eerste foto ziet er anders uit dan de meeste latere. Haarbild kan niet zien of je haar is veranderd of dat die foto een uitzondering was. Bekijk de foto’s onder ‘Vergelijken’.";
-"verdict.interrupted" = "Zo is vergelijken niet mogelijk";
+"verdict.interrupted" = "Geen vergelijking: haar te vaak veranderd";
 "interrupted.d" = "Je haar zag er al meerdere keren anders uit dan op de foto ervoor. Zo kan Haarbild geen verandering herkennen.";
 "interrupted.levels" = "Op je eerste startfoto van %@: %@. Nu: %@. Knippen, kleur en elke losse foto kunnen aan het verschil bijdragen.";
 "weak.again" = "Meerdere foto’s op rij waren te onzeker. Met zulke foto’s lukt vergelijken niet. Het beste: daglicht, droog los haar en steeds dezelfde afstand.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "‘%@’ verwijderd.";
 "undo.treat.stopped" = "‘%@’ als gestopt genoteerd.";
 "result.rem.note" = "Bij het bewaren vraagt de iPhone om meldingen, zodat Haarbild je aan de volgende check kan herinneren.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"today.photos.3" = "Drie foto’s, één plek:";
+"today.photos.2" = "Twee foto’s, één plek:";
+"today.photos.1" = "Van dit gebied zijn er nog geen twee foto’s.";
+"today.out" = "De nieuwe foto telt niet mee: %@.";
+"today.out.d" = "Deze foto laat niet zien of je haar dunner is.";
+"today.stand" = "Het resultaat van %@ blijft gelden: %@.";
+"today.fit" = "Zo past de volgende foto";
+"today.side" = "Foto’s naast elkaar bekijken";
+"slow.short" = "Langzame uitval zie je vaak pas na 6 maanden of later. Bij zorgen: huidarts.";
+"interrupted.same" = "Dezelfde niveaus als op je eerste startfoto van %@.";

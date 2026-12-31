@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "nettement plus clairsemée";
 "slow.note" = "Une perte lente ne se voit souvent qu’après six mois ou plus. Si cela t’inquiète, n’attends pas l’app : demande à un dermatologue.";
 "start.apart" = "Ta première photo est différente de la plupart des suivantes. Haarbild ne peut pas dire si tes cheveux ont changé ou si cette photo était une exception. Regarde les photos sous « Comparer ».";
-"verdict.interrupted" = "Aucune comparaison possible ainsi";
+"verdict.interrupted" = "Pas de comparaison : cheveux trop souvent changés";
 "interrupted.d" = "Plusieurs fois déjà, tes cheveux étaient différents de la photo précédente. Haarbild ne peut ainsi détecter aucun changement.";
 "interrupted.levels" = "Sur ta première photo de départ du %@ : %@. Maintenant : %@. La coupe, la couleur et chaque photo peuvent contribuer à un écart.";
 "weak.again" = "Plusieurs photos de suite étaient trop incertaines. Aucune comparaison n’est possible ainsi. L’idéal : lumière du jour, cheveux secs et détachés, toujours la même distance.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "« %@ » supprimé.";
 "undo.treat.stopped" = "« %@ » noté comme terminé.";
 "result.rem.note" = "À l’enregistrement, l’iPhone demande l’autorisation des notifications pour que Haarbild te rappelle le prochain contrôle.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"today.photos.3" = "Trois photos, un seul endroit :";
+"today.photos.2" = "Deux photos, un seul endroit :";
+"today.photos.1" = "Il n’y a pas encore deux photos de cette zone.";
+"today.out" = "La nouvelle photo ne compte pas : %@.";
+"today.out.d" = "Cette photo ne montre pas si tes cheveux sont plus clairsemés.";
+"today.stand" = "Le bilan du %@ reste valable : %@.";
+"today.fit" = "Pour que la prochaine photo convienne";
+"today.side" = "Voir les photos côte à côte";
+"slow.short" = "Une perte lente ne se voit souvent qu’après 6 mois ou plus. En cas d’inquiétude : dermatologue.";
+"interrupted.same" = "Les mêmes niveaux que sur ta première photo de départ du %@.";

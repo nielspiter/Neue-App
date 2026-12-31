@@ -17,6 +17,7 @@ struct ProfileScreen: View {
     @AppStorage(CheckReminder.enabledKey) private var checkReminder = true
     @AppStorage(CareReminder.enabledKey) private var careReminder = false
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var notificationsBlocked = false
     @State private var deleteFailed = false
     @State private var path: [Page] = []
@@ -106,6 +107,7 @@ struct ProfileScreen: View {
             }
             VStack(spacing: 0) {
                 languageRow
+                if LookVariant.isTestBuild { lookRow }
                 Button { OnboardingStore.reset() } label: { LinkRow(title: T("profile.redo")) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.redo")
@@ -207,6 +209,19 @@ struct ProfileScreen: View {
         .accessibilityIdentifier("profile.language")
     }
 
+    /// Nur in Testversionen: bisherige oder neue Gestaltung von „Heute“.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            LinkRow(title: T("look.title"), value: chosen.title, symbol: "chevron.up.chevron.down")
+        }
+        .accessibilityIdentifier("profile.lookVariant")
+    }
+
     private var planValue: String {
         if core.purchases.hasAccess { return T("profile.plan.active") }
         // Gemachte von allen, wie oben beim halben Jahr.
@@ -302,7 +317,7 @@ struct ProfileScreen: View {
 enum LocalData {
     static func clearSettings(_ defaults: UserDefaults = .standard) {
         // Schlüssel entfernen statt auf „aus“ setzen: Sonst bliebe die Check-Erinnerung nach einem Neubeginn stumm.
-        for key in [CheckReminder.enabledKey, CareReminder.enabledKey, Welcome.seenKey] { defaults.removeObject(forKey: key) }
+        for key in [CheckReminder.enabledKey, CareReminder.enabledKey, Welcome.seenKey, LookVariant.storageKey] { defaults.removeObject(forKey: key) }
     }
 }
 

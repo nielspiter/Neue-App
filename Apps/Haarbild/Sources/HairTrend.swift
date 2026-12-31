@@ -289,8 +289,11 @@ extension HairMath {
             guard let origin else { return nil }
             let zones = HairZone.allCases.filter { origin.levels[$0] != nil && levels[$0] != nil }
             guard !zones.isEmpty else { return nil }
+            // Nur die Bereiche, deren Stufe sich unterscheidet; sonst genügt ein kurzer Satz.
+            let moved = zones.filter { origin.levels[$0] != levels[$0] }
+            if moved.isEmpty { return T("interrupted.same", origin.date.dayMonth) }
             func words(_ levels: [HairZone: DensityLevel]) -> String {
-                zones.compactMap { zone in levels[zone].map { "\(zone.title): \($0.title)" } }.joined(separator: ", ")
+                moved.compactMap { zone in levels[zone].map { "\(zone.title): \($0.title)" } }.joined(separator: ", ")
             }
             return T("interrupted.levels", origin.date.dayMonth, words(origin.levels), words(levels))
         }

@@ -207,6 +207,12 @@ struct StoryNotes: View {
         return HairMath.showsSlowNote(story) ? T("slow.note") : nil
     }
 
+    /// Ohne jede Abweichung darf der Satz zum langsamen Rückgang als kurze Zeile dastehen, einen Tipp vom ganzen Satz entfernt.
+    /// Bei „noch nicht sicher“, einem Neubeginn oder weniger Haar steht er immer ganz da.
+    static func shortensSlow(_ story: HairMath.Story) -> Bool {
+        story.verdict == .unchanged && !story.isInterrupted && story.origin == nil && advice(story) == T("slow.note")
+    }
+
     /// Unter der Überschrift im Vergleich, mit denselben Worten wie im Ergebnis.
     static func overview(_ story: HairMath.Story) -> [String] {
         var lines: [String] = []

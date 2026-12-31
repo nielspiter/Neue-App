@@ -45,7 +45,22 @@ einzelner-check-geschnitten -shotStage 2 -seedDemo YES -startTab timeline -shotD
 aelteres-foto -shotStage 2 -seedDemo YES -startTab timeline -shotSheet import
 aenderung-festhalten -shotStage 2 -seedDemo YES -startTab timeline -shotSheet treat
 
+heute-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES
+
+# „Heute“ in der neuen Gestaltung
+02n-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
+02n-heute-neu-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold
+02n-heute-neu-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -seedRestarts YES -lookVariant bold
+02n-heute-neu-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -seedThinner YES -lookVariant bold
+02n-heute-neu-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES -lookVariant bold
+02n-heute-neu-immer-unsicher -shotStage 2 -seedDemo YES -startTab today -seedWeak YES -lookVariant bold
+02n-heute-neu-ein-check -shotStage 2 -seedDemo YES -startTab today -seedStart YES -lookVariant bold
+02n-heute-neu-pl -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -app.language pl
+02n-heute-neu-pl-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold -app.language pl
+02n-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
 # Größte Schrift
+gross-heute-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -seedRestarts YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 z4-groesste-schrift-weiter -shotStage 2 -seedDemo YES -startTab today -shotScrollCare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -haarbild.welcomed NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -79,6 +94,8 @@ pl-plan -shotStage 1 -seedDemo YES -app.language pl
 # Dunkel
 dark
 09-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
+09n-dunkel-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
+09n-dunkel-heute-neu-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold
 dunkel-einstieg -shotStage 0 -haarbild.welcomed NO
 dunkel-verlauf -shotStage 2 -seedDemo YES -startTab timeline
 dunkel-ich -shotStage 2 -seedDemo YES -startTab profile
@@ -130,6 +147,10 @@ klein-einstieg -shotStage 0 -haarbild.welcomed NO
 klein-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0
 klein-plan -shotStage 1 -seedDemo YES
 klein-heute -shotStage 2 -seedDemo YES -startTab today
+klein-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
+klein-heute-neu-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold
+klein-heute-neu-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -seedThinner YES -lookVariant bold
+klein-heute-neu-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES -lookVariant bold
 klein-heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
 klein-verlauf -shotStage 2 -seedDemo YES -startTab timeline
 klein-naht -shotStage 2 -seedDemo YES -startTab timeline -shotCompare YES

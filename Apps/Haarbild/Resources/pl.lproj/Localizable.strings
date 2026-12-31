@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "wyraźnie rzadziej";
 "slow.note" = "Powolne przerzedzanie często widać dopiero po pół roku lub później. Jeśli się martwisz, nie czekaj na aplikację, tylko zapytaj dermatologa.";
 "start.apart" = "Twoje pierwsze zdjęcie różni się od większości późniejszych. Haarbild nie rozpozna, czy zmieniły się włosy, czy to zdjęcie było wyjątkiem. Obejrzyj zdjęcia w zakładce „Porównanie”.";
-"verdict.interrupted" = "Tak nie da się porównać";
+"verdict.interrupted" = "Brak porównania: włosy zmieniane zbyt często";
 "interrupted.d" = "Włosy już kilka razy wyglądały inaczej niż na poprzednim zdjęciu. W ten sposób Haarbild nie rozpozna żadnej zmiany.";
 "interrupted.levels" = "Na pierwszym zdjęciu na start (%@): %@. Teraz: %@. Do różnicy może przyczyniać się strzyżenie, kolor i każde pojedyncze zdjęcie.";
 "weak.again" = "Kilka zdjęć z rzędu było zbyt niepewnych. Z takimi zdjęciami porównanie się nie uda. Najlepiej: światło dzienne, suche rozpuszczone włosy i zawsze ta sama odległość.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "Usunięto „%@”.";
 "undo.treat.stopped" = "Oznaczono „%@” jako zakończone.";
 "result.rem.note" = "Przy zapisie iPhone zapyta o powiadomienia, aby Haarbild mógł przypomnieć ci o następnym sprawdzeniu.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"today.photos.3" = "Trzy zdjęcia, jedno miejsce:";
+"today.photos.2" = "Dwa zdjęcia, jedno miejsce:";
+"today.photos.1" = "Tego miejsca nie ma jeszcze na dwóch zdjęciach.";
+"today.out" = "Nowe zdjęcie się nie liczy: %@.";
+"today.out.d" = "To zdjęcie nie pokazuje, czy włosy są rzadsze.";
+"today.stand" = "Nadal obowiązuje wynik z dnia %@: %@.";
+"today.fit" = "Jak zrobić pasujące zdjęcie";
+"today.side" = "Zobacz zdjęcia obok siebie";
+"slow.short" = "Powolne przerzedzanie często widać dopiero po 6 miesiącach lub później. W razie obaw: dermatolog.";
+"interrupted.same" = "Te same poziomy co na pierwszym zdjęciu na start (%@).";

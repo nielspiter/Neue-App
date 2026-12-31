@@ -59,7 +59,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   heißt und was das nächste Foto besser macht. Die Planseite vor dem ersten Check und die Bezahlseite vor dem Kauf sagen, dass ein sicherer
   Vergleich frühestens ab dem vierten Check möglich ist. „Gleich geblieben“ gibt es erst nach sechs sicheren Checks ohne offene Abweichung, auch nicht vom Startbild.
 - **Immer wieder neu begonnen:** Gefragt ist der Unterschied zum letzten Foto (andere Haarfarbe, viel kürzer oder länger, frisch rasiert). Kommen nach zwei
-  Unterbrechungen keine vier passenden Checks zusammen, steht da „So ist kein Vergleich möglich“, daneben das allererste Startbild mit den Stufen
+  Unterbrechungen keine vier passenden Checks zusammen, steht da „Kein Vergleich: Haar zu oft verändert“, daneben das allererste Startbild mit den Stufen
   von damals und jetzt. Auch nach einem einzelnen Neubeginn wird genannt, wenn es jetzt um mindestens drei Punkte lichter aussieht als auf dem ersten Startbild.
 - **Immer unsicher:** Ab dem zweiten unsicheren Foto in Folge sagt die App, dass damit kein Vergleich gelingt.
 - **Startbild:** wird so streng geprüft wie jeder Vergleich. Ist die Aufnahme unsicher, bittet die App um ein neues Foto, ohne Gratis-Check. Wer das Ergebnis trotzdem ansieht, verbraucht einen. Nach
@@ -68,6 +68,17 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - **Vergleich:** drei Bereiche mal drei Checks, auf Wunsch zwei beliebige Checks im Großen mit Naht oder nebeneinander, darunter alle
   Checks, die Termine des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
 - **Pflege zum Abhaken** aus den eigenen Angaben (Haartyp, Wäschen, bisherige Pflege auf der Pflege-Seite) und aus dem letzten Check, Bericht für die Praxis als PDF (A4, mehrere Seiten).
+
+- **Kein Widerspruch am Knopf:** Ist gerade kein Vergleich möglich (Haar zu oft verändert oder das neueste Foto zählt nicht), heißt der Hauptknopf auf „Heute“
+  „Neues Foto machen“; „Fotos nebeneinander ansehen“ ist der zweite Weg. Im Text stehen nur die Bereiche, deren Stufe sich geändert hat.
+
+## Neue Gestaltung zum Testen
+„Heute“ gibt es zusätzlich als Montage (`Sources/Montage.swift` Regeln und Maße, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei oder drei Fotos
+desselben Bereichs zu einem Bild gelegt, über jedem sein Datum, dazwischen klare Linien, die hellblaue Kante vor dem neuesten lässt sich ziehen. Die Fotos werden nur zugeschnitten.
+Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke (`HairMath.hasGap`); dann stehen Grund, letzter gültiger Stand und die passenden Regeln für
+das nächste Foto da. „Langsamer Rückgang …“ steht als kurze Zeile direkt unter den Bereichen, der ganze Satz einen Tipp entfernt; bei „noch nicht sicher“, Neubeginn oder weniger Haar immer ganz.
+Startbild allein, leerer Stand und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: „Ich“, Zeile „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`,
+voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Abstand zu den Geschwistern (Apple 4.3)
 - **Stilfaden** bewertet Kleidung und baut einen Kleiderschrank, **Farbsaison** bestimmt einmal den Farbtyp und zeigt Paletten.

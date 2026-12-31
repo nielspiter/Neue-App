@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "claramente más rala";
 "slow.note" = "Una pérdida lenta suele verse solo a los seis meses o más tarde. Si te preocupa, no esperes a la app: consulta en dermatología.";
 "start.apart" = "Tu primera foto se ve distinta de la mayoría de las siguientes. Haarbild no puede saber si tu pelo cambió o si esa foto fue una excepción. Mira las fotos en «Comparar».";
-"verdict.interrupted" = "Así no se puede comparar";
+"verdict.interrupted" = "Sin comparación: el pelo cambió demasiadas veces";
 "interrupted.d" = "Ya varias veces tu pelo se veía distinto de la foto anterior. Así Haarbild no puede detectar ningún cambio.";
 "interrupted.levels" = "En tu primera foto de partida del %@: %@. Ahora: %@. El corte, el color y cada foto pueden influir en la diferencia.";
 "weak.again" = "Varias fotos seguidas fueron poco seguras. Con fotos así no se puede comparar. Lo mejor: luz natural, pelo seco y suelto y siempre la misma distancia.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "«%@» eliminado.";
 "undo.treat.stopped" = "«%@» marcado como terminado.";
 "result.rem.note" = "Al guardar, el iPhone pedirá permiso para notificaciones, para que Haarbild te recuerde la próxima revisión.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"today.photos.3" = "Tres fotos, un mismo punto:";
+"today.photos.2" = "Dos fotos, un mismo punto:";
+"today.photos.1" = "De esta zona aún no hay dos fotos.";
+"today.out" = "La foto nueva no cuenta: %@.";
+"today.out.d" = "Esta foto no muestra si tienes menos pelo.";
+"today.stand" = "Sigue valiendo el resultado del %@: %@.";
+"today.fit" = "Para que la próxima foto sirva";
+"today.side" = "Ver las fotos lado a lado";
+"slow.short" = "Una pérdida lenta suele verse solo a los 6 meses o más tarde. Si te preocupa: dermatología.";
+"interrupted.same" = "Los mismos niveles que en tu primera foto de partida del %@.";

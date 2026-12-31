@@ -144,9 +144,11 @@ enum ScreenshotSupport {
             // Das neue Ergebnis ist hier selbst der dritte Check, vier Wochen nach dem zweiten.
             steps.removeLast()
         }
+        // Das neueste Foto zählt nicht mit (`-seedOut YES`): ungleiches Licht, schiefer Winkel.
+        let isOut = shotValue("seedOut") != nil
         var lastAnalysis: HairAnalysis?
         for (index, step) in steps.enumerated() {
-            let analysis = HairAnalysis(
+            var analysis = HairAnalysis(
                 usable: true, issue: "none", confidence: "medium", scale: "norwood",
                 stageLow: 2, stageHigh: 3,
                 densityIndex: (step.hairline + step.top + step.crown) / 3,
@@ -167,10 +169,16 @@ enum ScreenshotSupport {
                 seeDoctor: false, doctorReason: "",
                 summary: T("demo.summary"), note: ""
             )
+            let isOutNow = isOut && index == steps.count - 1
+            if isOutNow {
+                analysis.comparable = "no"
+                analysis.capture = "poor"
+                analysis.captureIssues = ["uneven_light", "angle"]
+            }
             lastAnalysis = analysis
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             let photos = HairZone.allCases.map { zone -> Data? in
-                DemoArt.hair(zone: zone, step: thinner ? max(index - 1, 0) : index, steady: !thinner && !restarts).jpegData(compressionQuality: 0.8)
+                DemoArt.hair(zone: zone, step: thinner ? max(index - 1, 0) : index, steady: !thinner && !restarts && !isOutNow).jpegData(compressionQuality: 0.8)
             }
             let check = HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis)
             // Angetippter Ausfall (`-seedSymptom YES`) oder eine Frage aus einem älteren Check (`-seedSymptom old`) oder eine offene Frage nach Ausfall (`-seedSymptom asked`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.

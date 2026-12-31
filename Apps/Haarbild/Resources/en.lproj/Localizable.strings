@@ -182,7 +182,7 @@
 "zone.thinner.strong" = "clearly thinner";
 "slow.note" = "Slow thinning often shows only after six months or later. If you are worried, do not wait for the app; ask a dermatologist.";
 "start.apart" = "Your first photo looks different from most of the later ones. Haarbild cannot tell whether your hair changed or that photo was an exception. Look at the photos under “Compare”.";
-"verdict.interrupted" = "No comparison possible this way";
+"verdict.interrupted" = "No comparison: hair changed too often";
 "interrupted.d" = "Several times now, your hair looked different from the photo before. Haarbild cannot detect any change this way.";
 "interrupted.levels" = "In your first starting photo from %@: %@. Now: %@. Cut, colour and each single photo may contribute to a difference.";
 "weak.again" = "Several photos in a row were too uncertain. No comparison works with photos like these. Best: daylight, dry loose hair and always the same distance.";
@@ -513,3 +513,16 @@
 "undo.treat.deleted" = "“%@” deleted.";
 "undo.treat.stopped" = "“%@” marked as ended.";
 "result.rem.note" = "When you save, your iPhone asks about notifications so Haarbild can remind you of your next check.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"today.photos.3" = "Three photos, one spot:";
+"today.photos.2" = "Two photos, one spot:";
+"today.photos.1" = "There are not yet two photos of this area.";
+"today.out" = "The new photo does not count: %@.";
+"today.out.d" = "This photo does not show whether your hair is thinner.";
+"today.stand" = "The result from %@ still applies: %@.";
+"today.fit" = "How the next photo will fit";
+"today.side" = "View photos side by side";
+"slow.short" = "Slow thinning often shows only after 6 months or later. If worried: see a dermatologist.";
+"interrupted.same" = "The same levels as in your first starting photo from %@.";
