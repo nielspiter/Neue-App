@@ -1,5 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 12 heißen wie im Entwurf.
 # -seedDemo YES (zwei Beispielräume), -seedDone YES (fertiger Raum), -seedEmpty YES (kein Raum): alle drei löschen vorher, was da ist.
+# -seedStart wenig|voll|knick|schmal|ohnestelle|erledigt|ohnefoto|ueber: Sonderfälle der Startseite, nur beim Entwickeln.
 # -shotStep 3 tippt im Vorschlag (auch im Beispiel) den dritten Schritt an.
 # -shotPick YES öffnet die Auswahl vor der Kamera, -shotStart ansehen|bezahlt ein Blatt der Startseite,
 # -shotStart beispiel (mit -seedEmpty YES) den Beispiel-Vorschlag, in dem sich das Zimmer mit jedem Schritt ändert.
@@ -66,6 +67,23 @@ light
 47n-pl-fahrplan-leer-neu -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold -wohnidee.language pl
 46n-foto-zu-dunkel-neu-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 47n-fahrplan-leer-neu-groesste-schrift -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neuer Start, Raum in Arbeit: wenig, voll und Sonderfälle
+48n-start-wenig-neu -shotStage 2 -seedStart wenig -lookVariant bold
+48n-start-voll-neu -shotStage 2 -seedStart voll -lookVariant bold
+48n-start-knick-neu -shotStage 2 -seedStart knick -lookVariant bold
+48n-start-schmales-feld-neu -shotStage 2 -seedStart schmal -lookVariant bold
+48n-start-ohne-stelle-neu -shotStage 2 -seedStart ohnestelle -lookVariant bold
+48n-start-alles-erledigt-neu -shotStage 2 -seedStart erledigt -lookVariant bold
+48n-start-ohne-foto-neu -shotStage 2 -seedStart ohnefoto -lookVariant bold
+48n-start-ueber-budget-neu -shotStage 2 -seedStart ueber -lookVariant bold
+48n-pl-start-voll-neu -shotStage 2 -seedStart voll -lookVariant bold -wohnidee.language pl
+48n-pl-start-schmales-feld-neu -shotStage 2 -seedStart schmal -lookVariant bold -wohnidee.language pl
+48n-pl-start-alles-erledigt-neu -shotStage 2 -seedStart erledigt -lookVariant bold -wohnidee.language pl
+48n-pl-start-ueber-budget-neu -shotStage 2 -seedStart ueber -lookVariant bold -wohnidee.language pl
+48n-start-voll-neu-groesste-schrift -shotStage 2 -seedStart voll -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+48n-start-alles-erledigt-neu-groesste-schrift -shotStage 2 -seedStart erledigt -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+48n-start-ohne-foto-neu-groesste-schrift -shotStage 2 -seedStart ohnefoto -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+48n-start-ueber-budget-neu-groesste-schrift -shotStage 2 -seedStart ueber -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 10-start-dunkel -shotStage 2 -seedDemo YES
 10n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
@@ -76,4 +94,7 @@ dark
 36-farbe-dunkel -shotStage 2 -seedDemo YES -shotOpen farbe
 46n-foto-zu-dunkel-neu-dunkel -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark -lookVariant bold
 47n-fahrplan-leer-neu-dunkel -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold
+48n-start-knick-neu-dunkel -shotStage 2 -seedStart knick -lookVariant bold
+48n-start-ohne-foto-neu-dunkel -shotStage 2 -seedStart ohnefoto -lookVariant bold
+48n-start-ueber-budget-neu-dunkel -shotStage 2 -seedStart ueber -lookVariant bold
 light

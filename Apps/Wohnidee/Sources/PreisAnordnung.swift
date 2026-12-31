@@ -98,15 +98,6 @@ enum PreisAnordnung {
         return shares.max() ?? 0
     }
 
-    /// Auf einem eigenen Foto kennt die App nur die Stelle, nicht das Möbel. Meist steht es um die Stelle herum und reicht nach unten, und
-    /// Möbel füllen den Streifen unter der Bildmitte. `area`: Lage des ganzen Fotos im Rahmen.
-    static func likelyFurniture(_ area: CGRect, around point: CGPoint?) -> [CGRect] {
-        let band = CGRect(x: area.minX, y: area.minY + area.height * 0.5, width: area.width, height: area.height * 0.27)
-        guard let point else { return [band] }
-        let own = CGRect(x: point.x - area.width * 0.12, y: point.y - area.height * 0.08, width: area.width * 0.24, height: area.height * 0.22)
-        return [band, own]
-    }
-
     static func isFree(_ place: Platz, others: [CGPoint], placed: [Platz], frame: CGSize, blocked: [CGRect]) -> Bool {
         let field = CGRect(origin: .zero, size: frame).insetBy(dx: edge, dy: edge)
         guard field.contains(place.rect) else { return false }

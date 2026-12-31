@@ -474,3 +474,5 @@
 "problem.free" = "This try does not count.";
 "problem.example" = "This works: example";
 "plan.example.d" = "After your first photo, the steps for your room appear here. This is how it looks:";
+"start.left" = "Left at the end:";
+"start.left.of" = "%@ of %@";

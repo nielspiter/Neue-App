@@ -67,6 +67,36 @@ enum Seed {
         return [room]
     }
 
+    #if DEBUG
+    /// Sonderfälle der Startseite, nur für Bildschirmfotos: `-seedStart wenig|voll|knick|schmal|ohnestelle|erledigt|ohnefoto|ueber`.
+    static func start(_ state: String) -> [SavedRoom] {
+        if state == "wenig" { return [SavedRoom.manual(name: T("demo.room.1"), kind: "living", budget: 800, photo: photo("DemoBefore"))] }
+        guard let room = livingRoom(done: [0, 1]), var proposal = room.proposal else { return [] }
+        room.currentPhoto = photo("DemoProgress")
+        switch state {
+        case "voll":
+            // Zehn Schritte, der nächste mit langem Namen, und noch das alte Foto.
+            proposal.changes += DemoProposal.proposal?.changes ?? []
+            proposal.changes[2].title += ", " + proposal.changes[3].title
+            room.budget = 2000
+            room.currentPhoto = nil
+        case "knick": proposal.changes[2].spot = PhotoSpot(x: 97, y: 60)
+        case "schmal": room.budget = 2000
+        case "ohnestelle": proposal.changes[2].spot = nil
+        case "ueber": room.budget = 400
+        case "erledigt":
+            room.done = Set(proposal.changes.indices)
+            room.currentPhoto = photo("DemoRoom")
+        case "ohnefoto":
+            room.photo = nil
+            room.currentPhoto = nil
+        default: break
+        }
+        room.proposal = proposal
+        return [room]
+    }
+    #endif
+
     private static func add(_ steps: [(String, String, String, Int, Int, PhotoSpot)], to room: SavedRoom) {
         for (title, detail, kind, low, high, spot) in steps {
             room.addStep(InteriorProposal.Change(title: title, kind: kind, detail: detail, diy: true, priceMin: low, priceMax: high, minutes: 60, spot: spot))

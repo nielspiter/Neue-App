@@ -474,3 +474,5 @@
 "problem.free" = "Este intento no cuenta.";
 "problem.example" = "Así funciona: ejemplo";
 "plan.example.d" = "Después de la primera foto, aquí verá los pasos para su habitación. Así se ve:";
+"start.left" = "Al final quedan";
+"start.left.of" = "%@ de %@";

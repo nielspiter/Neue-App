@@ -189,7 +189,7 @@ struct FotoMarken: View {
 /// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
 struct RaumFoto: View {
     /// `all`: Jeder Schritt hat seine Nummer. `selected`: nur der gewählte.
-    /// `prices`: jeder Schritt als Schild mit Preis und Strich zu seiner Stelle (neue Gestaltung von „Start“).
+    /// `prices`: jeder Schritt als Schild mit Preis und Strich zu seiner Stelle (neue Gestaltung, Beispielzimmer vor dem ersten Foto).
     enum Marks { case none, selected, all, prices }
 
     let image: UIImage
@@ -210,15 +210,18 @@ struct RaumFoto: View {
     var keepsFree: [CGRect] = []
     /// Möbel im Bild, denen die Preisschilder ausweichen, in denselben Anteilen. Nur im Beispielzimmer bekannt.
     var furniture: [CGRect] = []
+    /// Fester Ausschnitt; sonst wählt ihn das Foto nach dem gewählten Schritt.
+    var crop: CGPoint?
     var onSelect: ((Int) -> Void)?
     @Environment(\.uhrHoehe) private var clock
 
     var body: some View {
         GeometryReader { geo in
             let spot = marks != .none ? selected.flatMap { changes.indices.contains($0) ? changes[$0].spot : nil } : nil
-            let anchor = marks == .prices
+            let usual: CGPoint = marks == .prices
                 ? PreisAnordnung.anchor(spots: changes.compactMap(\.spot), selected: spot, image: image.size, frame: geo.size)
                 : SpotMap.anchor(showing: spot, image: image.size, frame: geo.size, inset: 44)
+            let anchor: CGPoint = crop ?? usual
             let area = SpotMap.fill(image.size, geo.size, anchor)
             ZStack(alignment: .topLeading) {
                 Image(uiImage: image).resizable()
@@ -277,12 +280,13 @@ struct RaumFoto: View {
 /// Kleines Schild auf einem Bild.
 struct FotoSchild: View {
     let text: String
+    var lines = 1
 
     var body: some View {
         Text(text)
             .font(Grundriss.smallStrong)
             .foregroundStyle(Color(hex: Grundriss.inkHex))
-            .lineLimit(1)
+            .lineLimit(lines)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -302,13 +306,17 @@ struct Budgetstrecke: View {
     var selected: Int?
     /// Schmal und ohne Nummern, für Listen und Karten.
     var isSlim = false
-    /// Etwas höher, neue Gestaltung von „Start“.
+    /// Etwas höher, neue Gestaltung des Beispielzimmers.
     var isTall = false
+    /// Eigene Höhe, neue Gestaltung von „Start“.
+    var tallness: CGFloat?
+    /// Im Feld des gewählten Schritts steht sein Preis in dieser Größe statt der Nummer.
+    var priceSize: CGFloat?
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var height: CGFloat { isSlim ? 18 : (isLarge ? 46 : (isTall ? 40 : 34)) }
+    private var height: CGFloat { tallness ?? (isSlim ? 18 : (isLarge ? 46 : (isTall ? 40 : 34))) }
     private var stand: BudgetStand { BudgetStand(changes: changes, done: done, budget: budget) }
 
     var body: some View {
@@ -342,12 +350,17 @@ struct Budgetstrecke: View {
         }
     }
 
-    private func band(_ total: CGFloat) -> some View {
+    /// Breite der Felder; dieselbe Rechnung für die Strecke, die Linie aus dem Foto und den Platz für den Preis.
+    static func layout(_ changes: [InteriorProposal.Change], budget: Int, total: CGFloat, isLarge: Bool, isSlim: Bool = false) -> BandLayout {
         let minimum: CGFloat = isSlim ? 14 : (isLarge ? 42 : 26)
-        let layout = BandLayout(changes.map(BandLayout.value), budget: budget, total: total, minimum: minimum)
+        return BandLayout(changes.map(BandLayout.value), budget: budget, total: total, minimum: minimum)
+    }
+
+    private func band(_ total: CGFloat) -> some View {
+        let layout: BandLayout = Self.layout(changes, budget: budget, total: total, isLarge: isLarge, isSlim: isSlim)
         return HStack(spacing: 2) {
             ForEach(changes.indices, id: \.self) { index in
-                field(index).frame(width: layout.widths[index])
+                field(index, inset(index, layout)).frame(width: layout.widths[index])
             }
             if layout.rest > 0 { Rectangle().fill(Grundriss.card).frame(width: layout.rest) }
         }
@@ -358,7 +371,15 @@ struct Budgetstrecke: View {
         }
     }
 
-    private func field(_ index: Int) -> some View {
+    /// Läuft die rote Grenze durch das gewählte Feld, rückt die Schrift daneben (nur neue Gestaltung von „Start“).
+    private func inset(_ index: Int, _ layout: BandLayout) -> EdgeInsets {
+        guard tallness != nil, index == selected else { return EdgeInsets() }
+        let field: ClosedRange<CGFloat> = LotRechnung.fields(layout)[index]
+        let area: ClosedRange<CGFloat> = LotRechnung.textArea(field, mark: layout.budgetMark)
+        return EdgeInsets(top: 0, leading: area.lowerBound - field.lowerBound, bottom: 0, trailing: field.upperBound - area.upperBound)
+    }
+
+    private func field(_ index: Int, _ inset: EdgeInsets) -> some View {
         let isDone = done.contains(index)
         let isNow = selected == index
         return Rectangle().fill(isDone ? Grundriss.done : (isNow ? Grundriss.ink : Grundriss.later))
@@ -370,9 +391,16 @@ struct Budgetstrecke: View {
                 if !isSlim {
                     if isDone {
                         Image(systemName: "checkmark").font(.system(size: isLarge ? 18 : 13, weight: .bold)).foregroundStyle(Grundriss.onDone)
+                    } else if isNow, let priceSize {
+                        Text(changes[index].priceText).font(.custom(Grundriss.strongFont, fixedSize: priceSize))
+                            .foregroundStyle(Grundriss.onInk)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(inset)
                     } else {
                         Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: isLarge ? 22 : 15))
                             .foregroundStyle(isNow ? Grundriss.onInk : Grundriss.ink)
+                            .padding(inset)
                     }
                 }
             }
@@ -387,8 +415,6 @@ struct BudgetZeile: View {
     let stand: BudgetStand
     /// Nur, was bezahlt ist; der Rest steht als helles Ende in der Strecke. Über dem Budget steht es immer da.
     var isShort = false
-    /// Der Rest größer und dunkel, neue Gestaltung von „Start“.
-    var isRestStrong = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -414,11 +440,7 @@ struct BudgetZeile: View {
 
     @ViewBuilder private var rest: some View {
         if !isShort || stand.isOver || stand.budget == 0, let line = stand.restLine {
-            let isStrong: Bool = isRestStrong && !typeSize.isAccessibilitySize
-            let color: Color = isRestStrong ? Grundriss.ink : Grundriss.mute
-            Text(line)
-                .font(isStrong ? Grundriss.strong : (typeSize.isAccessibilitySize ? Grundriss.small : Grundriss.note))
-                .foregroundStyle(stand.isOver ? Grundriss.warn : color)
+            Text(line).foregroundStyle(stand.isOver ? Grundriss.warn : Grundriss.mute)
         }
     }
 }
@@ -457,7 +479,7 @@ struct RoomHero: View {
     var body: some View {
         if let image = room.stageImage {
             RaumFoto(image: image, changes: room.proposal?.changes ?? [], done: room.done, selected: selected, marks: marks,
-                     tag: showsTag ? tag : nil, height: height, isUnderClock: isUnderClock, topBlocked: topBlocked, onSelect: onSelect)
+                     tag: showsTag ? Self.sign(for: room) : nil, height: height, isUnderClock: isUnderClock, topBlocked: topBlocked, onSelect: onSelect)
         } else if let after = room.afterImage {
             RaumFoto(image: after, marks: .none, tag: T("room.after.label"), height: height, isUnderClock: isUnderClock)
         } else {
@@ -466,7 +488,7 @@ struct RoomHero: View {
     }
 
     /// Sagt, warum das Bild anders aussieht als das Zimmer heute.
-    private var tag: String? {
+    static func sign(for room: SavedRoom) -> String? {
         if room.isExample { return T("ideas.example.label") }
         let isOld = room.currentPhoto == nil && !room.done.isEmpty
         if room.previewPhoto != nil { return isOld ? T("photo.before.colour") : T("paint.tag") }

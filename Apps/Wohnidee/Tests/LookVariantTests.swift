@@ -71,17 +71,14 @@ final class LookVariantTests: XCTestCase {
             CGRect(x: area.minX + area.width * $0.minX, y: area.minY + area.height * $0.minY, width: area.width * $0.width, height: area.height * $0.height)
         }
         let points: [CGPoint] = spots.map { SpotMap.position($0, image: photo, frame: air, anchor: anchor) }
-        for isKnown in [true, false] {
-            let wishes: [PreisAnordnung.Wunsch] = [2, 3, 4].map { index in
-                let guess: [CGRect] = PreisAnordnung.likelyFurniture(area, around: index == 2 ? points[index] : nil)
-                return PreisAnordnung.Wunsch(index: index, point: points[index], sizes: sizes(index == 2 ? 0 : index), avoid: isKnown ? furniture : guess)
-            }
-            let places = try XCTUnwrap(PreisAnordnung.places(wishes, frame: air, blocked: clock(air, 68)))
-            check(places, frame: air, blocked: clock(air, 68))
-            XCTAssertLessThan(PreisAnordnung.covered(places[0].rect, furniture), 0.15, "Tisch, bekannt: \(isKnown)")
-            XCTAssertLessThan(places[0].variant, 2, "mit Preis")
-            XCTAssertLessThan(PreisAnordnung.covered(places[2].rect, [furniture[0]]), 0.05, "Sofaecke, bekannt: \(isKnown)")
+        let wishes: [PreisAnordnung.Wunsch] = [2, 3, 4].map { index in
+            PreisAnordnung.Wunsch(index: index, point: points[index], sizes: sizes(index == 2 ? 0 : index), avoid: furniture)
         }
+        let places = try XCTUnwrap(PreisAnordnung.places(wishes, frame: air, blocked: clock(air, 68)))
+        check(places, frame: air, blocked: clock(air, 68))
+        XCTAssertLessThan(PreisAnordnung.covered(places[0].rect, furniture), 0.15, "Tisch")
+        XCTAssertLessThan(places[0].variant, 2, "mit Preis")
+        XCTAssertLessThan(PreisAnordnung.covered(places[2].rect, [furniture[0]]), 0.05, "Sofaecke")
     }
 
     /// Die fertig gestrichene Wand ist kein Gegenstand: kein Haken im Foto, außer sie ist gewählt.

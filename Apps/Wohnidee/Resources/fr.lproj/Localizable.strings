@@ -474,3 +474,5 @@
 "problem.free" = "Cet essai ne compte pas.";
 "problem.example" = "Bon exemple";
 "plan.example.d" = "Après la première photo, les étapes pour votre pièce apparaissent ici. Voici un aperçu :";
+"start.left" = "À la fin, il restera";
+"start.left.of" = "%@ sur %@";

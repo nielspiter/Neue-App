@@ -271,6 +271,9 @@ struct RootView: View {
         let shot = defaults.string(forKey: "shotOpen") ?? ""
         if defaults.bool(forKey: "seedEmpty") { Seed.replace(with: [], in: context) }
         if defaults.bool(forKey: "seedDone") { Seed.replace(with: Seed.finished(), in: context) }
+        #if DEBUG
+        if let state = defaults.string(forKey: "seedStart") { Seed.replace(with: Seed.start(state), in: context) }
+        #endif
         if defaults.bool(forKey: "seedPaint") { Seed.replace(with: Seed.ownWall(shot: shot), in: context) }
         if defaults.bool(forKey: "seedDemo") {
             Seed.replace(with: Seed.demo(showsColourTest: shot == "farbe"), in: context)

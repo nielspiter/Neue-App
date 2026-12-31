@@ -28,7 +28,7 @@ struct IdeasView: View {
     @State private var wantsPhoto = false
     /// Welcher Schritt des Beispielzimmers beim ersten Start gezeigt wird.
     @State private var exampleStep = 2
-    /// Neue Gestaltung: Der Preis des gewählten Schritts steht groß im Foto.
+    /// Neue Gestaltung, Beispielzimmer: Der Preis des gewählten Schritts steht groß im Foto.
     @State private var priceInPhoto: Bool?
     /// Hier passte er einmal nicht ins Foto. Dann bleibt er unter dem Titel, sonst könnte die Seite hin und her springen.
     @State private var priceBelow: Set<String> = []
@@ -48,7 +48,7 @@ struct IdeasView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
-    /// iPhone SE in der neuen Gestaltung: etwas enger, damit die Zeile zu den Einzelheiten ganz zu sehen ist.
+    /// iPhone SE in der neuen Gestaltung: etwas enger, damit alles ohne Rollen zu sehen ist.
     private var isTight: Bool { isBold && !isLarge && UIScreen.main.bounds.height < 700 }
 
     /// Steht der Preis schon im Foto, fehlt er unter dem Titel.
@@ -84,23 +84,22 @@ struct IdeasView: View {
 
     // MARK: Raum in Arbeit
 
-    private func working(_ room: SavedRoom) -> some View {
+    @ViewBuilder private func working(_ room: SavedRoom) -> some View {
+        if isBold { workingBold(room) } else { workingClassic(room) }
+    }
+
+    private func workingClassic(_ room: SavedRoom) -> some View {
         let focus = Self.focus(room, picked: picked)
-        let key: String = "\(room.id)|\(focus ?? -1)|\(room.done.count)|\(typeSize)"
-        let least: CGFloat = isTight ? 214 : 230
-        let most: CGFloat = isBold ? 416 : 560
-        // Neue Gestaltung: nicht höher als im Entwurf, sonst fallen links und rechts Stellen aus dem Ausschnitt.
-        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: least, most: most)) { height in
-            RoomHero(room: room, selected: focus, marks: isBold ? .prices : .selected, height: height, isUnderClock: true,
-                     onSelect: isBold ? pick : nil)
+        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: 230, most: 560)) { height in
+            RoomHero(room: room, selected: focus, marks: .selected, height: height, isUnderClock: true)
                 .overlay(alignment: .topLeading) { roomPill(room) }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, isTall: isBold, onSelect: pick)
+                Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, onSelect: pick)
                 VStack(alignment: .leading, spacing: 0) {
-                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge, isRestStrong: isBold) }
-                    step(room, focus, hidesPrice: hidesPrice(key)).padding(.top, isTight ? 12 : (isLarge ? 16 : 24))
-                    more(room, focus).padding(.top, isTight ? 6 : 14)
+                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge) }
+                    step(room, focus).padding(.top, isLarge ? 16 : 24)
+                    more(room, focus).padding(.top, 14)
                     SchrittZurueck(room: room, onChange: onChange)
                 }
                 .padding(.horizontal, Grundriss.gutter)
@@ -108,8 +107,6 @@ struct IdeasView: View {
             }
             .padding(.bottom, 4)
         }
-        .onPreferenceChange(PreisImFoto.self) { priceInPhoto = $0 }
-        .onChange(of: priceInPhoto) { _, now in if now == false { priceBelow.insert(key) } }
         .festerFuss { action(room, focus) }
     }
 
@@ -122,30 +119,84 @@ struct IdeasView: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { picked = index }
     }
 
-    private func step(_ room: SavedRoom, _ focus: Int?, hidesPrice: Bool) -> some View {
+    // MARK: Raum in Arbeit, neue Gestaltung
+
+    /// Das ganze Zimmer mit einer Stelle, die Linie führt zu ihrem Feld mit dem Preis. Darunter der Name, was am Ende bleibt, ein Knopf.
+    private func workingBold(_ room: SavedRoom) -> some View {
+        let focus: Int? = Self.focus(room, picked: picked)
+        let changes: [InteriorProposal.Change] = room.proposal?.changes ?? []
+        let priceSize: CGFloat? = LotRechnung.priceSize(changes: changes, budget: room.budget, done: room.done, selected: focus,
+                                                        total: UIScreen.main.bounds.width, isLarge: isLarge, isTight: isTight)
+        let least: CGFloat = isTight ? 290 : 320
+        return FotoSeite(height: isLarge ? .fills(least: 320, most: 390) : .fills(least: least, most: 620)) { height in
+            RaumMitLot(room: room, selected: focus, height: height, priceSize: priceSize, isTight: isTight, onSelect: pick) { onOpen(room) }
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                stepBold(room, changes, focus, showsPrice: priceSize == nil)
+                if room.stepCount > 0 { ending(room) }
+                if canAddProgress(room) {
+                    Hairline().padding(.top, isTight ? 8 : 14)
+                    progressRow(room)
+                }
+                SchrittZurueck(room: room, onChange: onChange)
+            }
+            .padding(.horizontal, Grundriss.gutter)
+            .padding(.top, isTight ? 14 : 24)
+            .padding(.bottom, 4)
+        }
+        .festerFuss { action(room, focus) }
+    }
+
+    /// Antippen öffnet Maße, Suchwörter, Beispielstück und Sicherheitshinweise.
+    @ViewBuilder
+    private func stepBold(_ room: SavedRoom, _ changes: [InteriorProposal.Change], _ focus: Int?, showsPrice: Bool) -> some View {
+        if let focus, changes.indices.contains(focus) {
+            let change = changes[focus]
+            let price: String = change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText
+            Button { viewing = StepTarget(room: room, index: focus) } label: {
+                SchrittName(title: change.title, note: showsPrice ? price : nil, hasArrow: true, isTight: isTight)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(change.title + ", " + price)
+            .accessibilityHint(change.isPurchase ? T("step.view") : T("step.view.free"))
+            .accessibilityIdentifier("ideas.view")
+        } else if changes.isEmpty {
+            SchrittName(title: T("ideas.next.first"), isTight: isTight)
+        } else {
+            SchrittName(title: T("plan.after.next"), isTight: isTight)
+            Text(T("room.after.d")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+        }
+    }
+
+    @ViewBuilder private func ending(_ room: SavedRoom) -> some View {
+        let line = EndeZeile(room.budgetStand)
+        if !line.isEmpty { EndeText(line: line).padding(.top, isTight ? 8 : 12) }
+    }
+
+    // MARK: Raum in Arbeit, bisherige Gestaltung
+
+    private func step(_ room: SavedRoom, _ focus: Int?) -> some View {
         let changes = room.proposal?.changes ?? []
         return HStack(alignment: .top, spacing: 12) {
-            stepText(changes, focus, hidesPrice: hidesPrice)
+            stepText(changes, focus)
             // Was gesucht wird, gleich neben dem Namen.
             if !isLarge, let focus, changes.indices.contains(focus),
                let piece = Musterstueck.passend(zu: changes[focus], room: room.proposal?.room.kind) {
-                MusterKarte(piece: piece, side: isTight ? 80 : 104)
+                MusterKarte(piece: piece)
             }
         }
     }
 
-    private func stepText(_ changes: [InteriorProposal.Change], _ focus: Int?, hidesPrice: Bool) -> some View {
+    private func stepText(_ changes: [InteriorProposal.Change], _ focus: Int?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let focus, changes.indices.contains(focus) {
                 let change = changes[focus]
-                // „Bezahlt“ steht nicht im Foto und bleibt darum immer hier.
-                let isInPhoto: Bool = hidesPrice && change.paid == nil
-                Text(change.title).font(isLarge || isTight ? Grundriss.heading : Grundriss.name).tracking(-0.4)
-                    .accessibilityLabel(isInPhoto ? change.title + ", " + change.priceText : change.title)
-                if !isInPhoto {
-                    Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(isBold ? Grundriss.strong : Grundriss.body)
-                        .foregroundStyle(isBold ? Grundriss.ink : Grundriss.mute)
-                }
+                Text(change.title).font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4)
+                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(Grundriss.body)
+                    .foregroundStyle(Grundriss.mute)
             } else if changes.isEmpty {
                 Text(T("ideas.next.first")).font(Grundriss.name)
             } else {
@@ -170,11 +221,20 @@ struct IdeasView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("ideas.view")
             }
-            if room.photo != nil, room.currentPhoto == nil, !room.done.isEmpty {
+            if canAddProgress(room) {
                 Hairline()
-                Button { newPhoto = room } label: { AngabeZeile(title: T("photo.progress")) }.buttonStyle(.plain)
+                progressRow(room)
             }
         }
+    }
+
+    // MARK: Beide Gestaltungen
+
+    /// Es ist schon etwas erledigt, aber noch das alte Foto zu sehen.
+    private func canAddProgress(_ room: SavedRoom) -> Bool { room.photo != nil && room.currentPhoto == nil && !room.done.isEmpty }
+
+    private func progressRow(_ room: SavedRoom) -> some View {
+        Button { newPhoto = room } label: { AngabeZeile(title: T("photo.progress")) }.buttonStyle(.plain)
     }
 
     @ViewBuilder

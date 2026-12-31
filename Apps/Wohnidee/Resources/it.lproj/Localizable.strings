@@ -474,3 +474,5 @@
 "problem.free" = "Questo tentativo non conta.";
 "problem.example" = "Così funziona: esempio";
 "plan.example.d" = "Dopo la prima foto qui trova i passi per la sua stanza. Ecco come appare:";
+"start.left" = "Alla fine restano";
+"start.left.of" = "%@ su %@";

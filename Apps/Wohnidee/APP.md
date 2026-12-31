@@ -43,8 +43,10 @@ der KI-Dienst kann Anfragen kurz vorhalten.
 Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Liste im Code: `AppRecipe.scanContext`, Test `testOnlyListedValuesAreSent`.
 
 ## Neue Gestaltung zum Testen
-„Start“ gibt es zusätzlich mit allen Schritten als Preisschild im Foto (`Sources/Views/PreisMarken.swift`, Anordnung `Sources/PreisAnordnung.swift`): der gewählte groß, offene klein, erledigte nur
-als Haken, jedes mit Strich zu seiner Stelle. Ist es zu eng, stehen dort nur Nummern. Die Schilder weichen Möbeln aus (im Beispielzimmer bekannt, sonst geschätzt: `likelyFurniture`). Eine fertig gestrichene Wand bekommt keinen Haken im Foto. Unter dem Titel steht der Preis nur, wenn er nicht schon groß im Foto steht. Umschalten: Profil, letzte Zeile, nur in Testversionen
+„Start“ mit Raum in Arbeit gibt es zusätzlich als „Lot“ (`Sources/Views/Lot.swift`): das ganze Zimmer mit nur der Stelle des nächsten Schritts, von ihr eine Linie hinunter zu seinem Feld in der Strecke, im Feld der Preis.
+Der Ausschnitt rückt so, dass die Stelle über ihrem Feld steht; geht das nicht, knickt die Linie. Passt der Preis nicht ins Feld (schmal, bezahlt, sehr große Schrift), steht er unter dem Namen. Der Name öffnet das Blatt mit Maßen, Suche und Beispielstück;
+die Preise der anderen Schritte stehen dort nach Antippen ihres Felds und im Fahrplan, „… von … bezahlt“ steht im Raum. Vor dem ersten Foto zeigt das Beispielzimmer alle Schritte als Preisschild (`Sources/Views/PreisMarken.swift`, `Sources/PreisAnordnung.swift`).
+Umschalten: Profil, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Ebenfalls nur in der neuen Gestaltung (`Sources/Views/NeueZustaende.swift`): Kein Vorschlag aus dem Foto zeigt das Foto, den Grund und was hilft; der leere Fahrplan zeigt sich am Beispielzimmer.
 

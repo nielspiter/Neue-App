@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung von „Start“ (`LookVariant.bold`): Alle Schritte stehen mit ihrem Preis im Foto, der gewählte groß, Erledigtes nur als Haken.
+// Neue Gestaltung (`LookVariant.bold`), Beispielzimmer vor dem ersten Foto: Alle Schritte stehen mit ihrem Preis im Foto, der gewählte
+// groß, Erledigtes nur als Haken.
 
 /// Steht der gewählte Schritt mit seinem Preis im Foto? Dann fehlt der Preis unter dem Titel. `nil`: Es gibt keine Preisschilder.
 struct PreisImFoto: PreferenceKey {
@@ -19,7 +20,7 @@ struct PreisMarken: View {
     let frame: CGSize
     var anchor = SpotMap.center
     var blocked: [CGRect] = []
-    /// Bekannte Möbel im Rahmen (Beispielzimmer); leer: Es gilt `PreisAnordnung.likelyFurniture`.
+    /// Bekannte Möbel im Rahmen.
     var furniture: [CGRect] = []
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -80,12 +81,8 @@ struct PreisMarken: View {
         let rest: [Int] = points.keys.filter { $0 != selected }.sorted()
         let first: [Int] = selected.map { points[$0] == nil ? [] : [$0] } ?? []
         let order: [Int] = first + rest.filter { !done.contains($0) } + rest.filter { done.contains($0) }
-        let area: CGRect = SpotMap.fill(image, frame, anchor)
         return order.map { index in
-            let point: CGPoint = points[index] ?? .zero
-            let guess: [CGRect] = PreisAnordnung.likelyFurniture(area, around: index == selected ? point : nil)
-            return PreisAnordnung.Wunsch(index: index, point: point, sizes: styles(index).map { size($0, index) },
-                                         avoid: furniture.isEmpty ? guess : furniture)
+            PreisAnordnung.Wunsch(index: index, point: points[index] ?? .zero, sizes: styles(index).map { size($0, index) }, avoid: furniture)
         }
     }
 
