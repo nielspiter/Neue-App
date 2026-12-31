@@ -143,7 +143,7 @@ struct KetoPaywall: View {
         VStack(spacing: 0) {
             WholeBlocksScroll {
                 largeTerms
-                promises.padding(.horizontal, Metric.margin).padding(.top, 24)
+                largePromises
                 example.padding(.horizontal, Metric.margin).padding(.top, 24)
                 VStack(alignment: .leading, spacing: 0) {
                     restoreLink
@@ -189,6 +189,21 @@ struct KetoPaywall: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
+    /// Was das Abo bringt und was gratis bleibt, je ein eigener Block: Ein Block, der höher ist als der Ausschnitt über den Preisen, stünde
+    /// dort halb abgeschnitten.
+    private var largePromises: some View {
+        Group {
+            Text(T(text.what)).font(.body).foregroundStyle(Tone.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
+            Text(T("paywall.free")).font(.body).foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+        .padding(.horizontal, Metric.margin)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
     private var closeButton: some View {
         Button(action: onClose) { RoundGlyph(systemImage: "xmark") }
             .buttonStyle(.plain)
@@ -201,11 +216,11 @@ struct KetoPaywall: View {
         if text.showsSwapExample { BeforeAfter() } else { DishExample() }
     }
 
-    /// Was das Abo bringt und was ohne Abo gratis bleibt.
+    /// Was das Abo bringt und was ohne Abo gratis bleibt (große Schrift: `largePromises`).
     private var promises: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T(text.what)).font(.body).foregroundStyle(Tone.text)
-            Text(T("paywall.free")).font(isLarge ? .body : .subheadline).foregroundStyle(Tone.mute)
+            Text(T("paywall.free")).font(.subheadline).foregroundStyle(Tone.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
     }

@@ -317,9 +317,9 @@ struct WholeBlocks: Layout {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for height in heights {
-            // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
+            // Auch ein Block, der höher ist als der ganze Ausschnitt, beginnt erst darunter statt halb über dem festen Fuß.
             let isCut = y > 0 && y < viewport && y + height > viewport + 0.5
-            if isCut && height <= viewport { y = viewport }
+            if isCut { y = viewport }
             tops.append(y)
             y += height
         }

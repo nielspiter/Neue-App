@@ -1030,7 +1030,20 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(cut.tops, [0, 400, 500, 560])
         XCTAssertEqual(cut.total, 640)
         XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "Passt genau")
-        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "Höher als der Ausschnitt")
+        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 500], "Höher als der Ausschnitt")
         XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: .infinity).tops, [0, 300])
+    }
+
+    /// Fest am Kaufknopf stehen Betrag, Zeitraum und Verlängerung; beide Abos nennen ihren Preis mit Zeitraum.
+    @MainActor
+    func testPriceNeverStandsWithoutItsPeriod() {
+        let yearly = PlanLine(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7)
+        let monthly = PlanLine(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
+        for (plan, period) in [(yearly, "period.year"), (monthly, "period.month")] {
+            XCTAssertTrue(plan.renewalLine.contains(plan.price))
+            XCTAssertTrue(plan.renewalLine.contains(CoreText.current(period)))
+            XCTAssertTrue(plan.priceText.contains(plan.price))
+            XCTAssertGreaterThan(plan.priceText.count, plan.price.count)
+        }
     }
 }
