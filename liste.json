@@ -1,23 +1,16 @@
 [
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute,start-frage-neu,start-leer-neu,start-nichts-faellig-neu,start-fallfrage-neu,start-ohne-stelle-neu,start-frage-neu-pl,start-frage-neu-groesste-schrift,start-frage-neu-dunkel"
+  "namen": "02n-start-neu,02n-neu-schmaler,02n-neu-heute-faellig,02n-start-neu-pl,02n-start-neu-groesste-schrift,08n-start-neu-dunkel,2an-start-leer-neu"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "BibelGlaube",
+  "zweig": "claude/pruef2-bibelglaube",
   "fotos": true,
   "tests": "ja",
-  "namen": "04-vorsicht,04n-vorsicht-neu,04n-vorsicht-neu-lang,04n-vorsicht-neu-nur-foto,04n-kein-klares-zeichen-neu,04n-unklar-neu,04n-vorsicht-neu-pl,04n-vorsicht-neu-groesste-schrift,04n-vorsicht-neu-dunkel"
- },
- {
-  "app": "Hausrunde",
-  "zweig": "claude/pruef2-hausrunde",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "4-heute,40n-heute-neu,40n-heute-neu-bestzeit,40n-heute-neu-weit-zurueck,40n-heute-neu-nicht-vergleichbar,42n-erster-tag-neu,44n-heute-neu-pl,43n-heute-neu-groesste-schrift,45n-heute-neu-dunkel"
+  "namen": "36-plaene,36-plaene-neu,36-plaene-wenig-neu,36-plaene-fertig-neu,36-plaene-pl-neu,36-plaene-groesste-schrift-neu,36-plaene-dunkel-neu"
  }
 ]
