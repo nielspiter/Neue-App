@@ -225,6 +225,27 @@ enum TranscriptSearch {
         return end.map { String(text[..<$0]) } ?? opening(text, limit: limit)
     }
 
+    /// Der erste Satz. Ein Punkt ganz am Anfang („Dr. …“) beendet ihn nicht; ohne Satzende ist es der ganze Text.
+    static func firstSentence(_ text: String) -> String {
+        var index = text.startIndex
+        var count = 0
+        while index < text.endIndex {
+            let next = text.index(after: index)
+            if count > 14, ".!?".contains(text[index]), next < text.endIndex, text[next] == " " { return String(text[..<next]) }
+            index = next
+            count += 1
+        }
+        return text
+    }
+
+    /// Wie `sentences`, aber ein langer erster Satz bleibt ganz. Nur wo die Erkennung gar kein Satzende gesetzt hat, wird ein sehr langer
+    /// Absatz (`most`) an einer Wortgrenze gekürzt.
+    static func wholeSentences(_ text: String, limit: Int, most: Int = 400) -> String {
+        let short = sentences(text, limit: limit)
+        if text.hasPrefix(short) { return short }
+        return opening(firstSentence(text), limit: most)
+    }
+
     /// Satzstück um den Treffer, höchstens etwa 40 Zeichen davor und 60 danach, an Wortgrenzen.
     static func snippet(_ text: String, around range: Range<String.Index>) -> String {
         var start = text.index(range.lowerBound, offsetBy: -40, limitedBy: text.startIndex) ?? text.startIndex

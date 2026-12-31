@@ -412,3 +412,5 @@
 "summary.done" = "Hecho";
 "summary.listen" = "Escuchar el pasaje";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"plus.cancel.trial" = "Puede cancelar con Apple hasta 24 horas antes del cargo.";
+"plus.cancel" = "Puede cancelar con Apple hasta 24 horas antes del próximo cargo.";

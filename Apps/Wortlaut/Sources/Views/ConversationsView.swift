@@ -26,6 +26,7 @@ struct ConversationsView: View {
     @State private var packWasOffered = false
     @AppStorage("wortlaut.packOfferClosed") private var isPackOfferClosed = false
     @AppStorage("wortlaut.language") private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
 
     private typealias P = AppRecipe.Palette
@@ -114,7 +115,11 @@ struct ConversationsView: View {
                 }
                 .padding(.top, 4)
             }
-            if let highlight {
+            if let highlight, LookVariant.shown(lookRaw) == .bold {
+                BubbleOverBand(band: band, time: highlight.time, caption: Self.caption(of: highlight, clock: clock),
+                               text: BandCache.highlightWhole(for: conversation) ?? highlight.text)
+                    .padding(.top, 12)
+            } else if let highlight {
                 SoundThread(band: band, ring: highlight.time, lane: ConversationBand.quietLane) {
                     VStack(alignment: .leading, spacing: 4) {
                         ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? T("home.unnamed"),
@@ -133,6 +138,14 @@ struct ConversationsView: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// „Dr. Brandt, 02:06, markiert“ über dem Satz in der Sprechblase. „markiert“ steht nur an einer markierten Stelle.
+    static func caption(of highlight: Highlight, clock: String?) -> String {
+        let name: String = highlight.speaker.map { Speaker.display($0) } ?? T("home.unnamed")
+        let mark: String? = highlight.isMarked ? T("home.marked") : nil
+        let parts: [String?] = [name, clock, mark]
+        return parts.compactMap { $0 }.joined(separator: ", ")
     }
 
     private var rescuedNote: some View {

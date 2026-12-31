@@ -412,3 +412,5 @@
 "summary.done" = "Zrobione";
 "summary.listen" = "Posłuchaj fragmentu";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"plus.cancel.trial" = "Zrezygnować można w Apple do 24 godzin przed pobraniem opłaty.";
+"plus.cancel" = "Zrezygnować można w Apple do 24 godzin przed następną opłatą.";

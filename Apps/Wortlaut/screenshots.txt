@@ -58,6 +58,12 @@ ordner-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -startTab folders
 15-bezahlseite-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold
 16-bezahlseite-ohne-ki-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI NO -lookVariant bold
 17-bezahlseite-groesste-schrift-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15b-bezahlseite-monatlich-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotPlan monthly -lookVariant bold
+15c-bezahlseite-franzoesisch-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold -wortlaut.appLanguage fr -wortlaut.language fr-FR
+17b-bezahlseite-groesste-schrift-beispiel-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotMiddle YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-gespraeche-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -lookVariant bold
+19b-gespraeche-ohne-namen-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -lookVariant bold
+19c-gespraeche-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotScrolled YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Engste Seiten in Französisch und Polnisch
 02-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
 01-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR
@@ -99,6 +105,7 @@ dunkel-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -dem
 dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 dunkel-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
 dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
+20-gespraeche-dunkel-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -lookVariant bold
 18-bezahlseite-dunkel-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold
 light
 # App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl). `-demoFresh YES`: Das neueste Gespräch ist noch ohne

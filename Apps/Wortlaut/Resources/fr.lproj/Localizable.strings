@@ -412,3 +412,5 @@
 "summary.done" = "Fait";
 "summary.listen" = "Écouter le passage";
 "paywall.renewsLine" = "%@, renouvellement automatique";
+"plus.cancel.trial" = "Résiliable auprès d’Apple jusqu’à 24 heures avant le prélèvement.";
+"plus.cancel" = "Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement.";

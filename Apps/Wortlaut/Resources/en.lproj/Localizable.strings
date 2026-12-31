@@ -412,3 +412,5 @@
 "summary.done" = "Done";
 "summary.listen" = "Listen to this part";
 "paywall.renewsLine" = "%@, renews automatically";
+"plus.cancel.trial" = "Cancel with Apple up to 24 hours before the charge.";
+"plus.cancel" = "Cancel with Apple up to 24 hours before the next charge.";

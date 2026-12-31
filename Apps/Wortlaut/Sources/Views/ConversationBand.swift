@@ -42,6 +42,8 @@ struct ConversationBand: View, Animatable {
     /// Höhe einer Reihe bei zwei Stimmen.
     var lane: CGFloat = 14
     var showsFlags = true
+    /// `false`: Über einem zu schmalen Stück steht kein Punkt, dort endet schon die Spitze der Sprechblase.
+    var showsTip = true
     /// Ganz am Anfang kein Punkt: Die Stelle ist ohnehin klar.
     var hidesRingAtStart = false
     /// In der Lupe steht in jedem Stück, wann der Absatz beginnt, dieselbe Zeit wie an ihm im Text. Hier: der Anfang des Ausschnitts in
@@ -130,7 +132,7 @@ struct ConversationBand: View, Animatable {
         if let marker {
             Self.draw(marker, in: context)
             let flags: [CGFloat] = showsFlags ? band.marks.map { Self.flagPlace($0, in: band, layout: layout, width: size.width) } : []
-            if let tip = Self.tip(of: marker, top: top, width: size.width, flags: flags) {
+            if showsTip, let tip = Self.tip(of: marker, top: top, width: size.width, flags: flags) {
                 context.fill(Path(ellipseIn: tip), with: .color(Self.ringColor(marker.voice)))
             }
         }
@@ -577,6 +579,8 @@ enum BandCache {
         let highlight: Highlight?
         /// Beginn des Absatzes, aus dem der Satz stammt.
         let highlightStart: Double?
+        /// Derselbe Satz ohne Auslassung, für die Sprechblase.
+        let highlightWhole: String?
         let people: [Band.Person]
     }
 
@@ -593,6 +597,9 @@ enum BandCache {
     /// „02:06“ am Satz der Startseite: dieselbe Zeit wie am Absatz in der Abschrift.
     static func highlightStart(for conversation: Conversation) -> Double? { entry(for: conversation).highlightStart }
 
+    /// Der Satz der Startseite ganz, ohne „…“.
+    static func highlightWhole(for conversation: Conversation) -> String? { entry(for: conversation).highlightWhole }
+
     static func people(for conversation: Conversation) -> [Band.Person] { entry(for: conversation).people }
 
     private static func entry(for conversation: Conversation) -> Entry {
@@ -601,10 +608,12 @@ enum BandCache {
         }
         let segments = conversation.segments
         let highlight = Highlight.make(from: segments)
+        let source: Segment? = highlight.flatMap { TranscriptView.paragraph(at: $0.time, in: segments) }
         let entry = Entry(data: conversation.segmentsData, gaps: conversation.gapsData, duration: conversation.duration,
                           band: Band.make(segments: segments, duration: conversation.duration, gaps: conversation.gaps),
                           highlight: highlight,
-                          highlightStart: highlight.flatMap { TranscriptView.paragraph(at: $0.time, in: segments)?.start },
+                          highlightStart: source?.start,
+                          highlightWhole: source.map { TranscriptSearch.wholeSentences($0.text, limit: 140) },
                           people: Band.people(in: segments))
         stored[conversation.id] = entry
         return entry

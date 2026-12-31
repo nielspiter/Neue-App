@@ -412,3 +412,5 @@
 "summary.done" = "Fatto";
 "summary.listen" = "Ascolta il passaggio";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"plus.cancel.trial" = "Può disdire con Apple fino a 24 ore prima dell’addebito.";
+"plus.cancel" = "Può disdire con Apple fino a 24 ore prima del prossimo addebito.";

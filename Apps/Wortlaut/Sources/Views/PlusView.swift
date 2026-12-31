@@ -117,6 +117,15 @@ struct PlusPlan: Identifiable {
         return T("plus.due.then", T(isYearly ? "plus.perYear" : "plus.perMonth", price))
     }
 
+    /// Neue Gestaltung: Betrag, Zeitraum und „verlängert sich“ in einer Zeile, „Danach 29,99 € pro Jahr, verlängert sich“.
+    static func dueRenews(isYearly: Bool, price: String, trialDays: Int) -> String {
+        let amount: String = T(isYearly ? "plus.perYear" : "plus.perMonth", price)
+        return T("paywall.renewsLine", trialDays > 0 ? T("plus.due.then", amount) : amount)
+    }
+
+    /// Dazu das Kleingedruckte: nur noch die Kündigung, die Verlängerung steht schon darüber.
+    static func cancel(trialDays: Int) -> String { T(trialDays > 0 ? "plus.cancel.trial" : "plus.cancel") }
+
     /// Verlängerung und Kündigung, das Kleingedruckte darunter.
     static func renewal(isYearly: Bool, trialDays: Int) -> String {
         guard trialDays > 0 else { return T(isYearly ? "plus.renews.yearly" : "plus.renews.monthly") }
@@ -154,6 +163,14 @@ struct PlusView: View {
 
     private typealias P = AppRecipe.Palette
     private var purchases: Purchases { core.purchases }
+    /// Neue Gestaltung, größte Schrift auf kurzen iPhones: Titel und Karten etwas kleiner, damit beide Preise über den Knopf passen.
+    private var isCramped: Bool { isBold && Self.isShortScreen && typeSize.isAccessibilitySize }
+    private var cardLimit: DynamicTypeSize { isCramped ? .accessibility1 : .accessibility2 }
+    /// Luft über dem Titel.
+    private var titleTop: CGFloat {
+        guard isBold else { return 4 }
+        return Self.isShortScreen ? 8 : 14
+    }
     /// Bei großer Schrift bleibt unten nur der Knopf mit Betrag und Tag fest, der Rest scrollt mit.
     private var scrollsAll: Bool { typeSize >= .xxLarge }
     private static let space = "plus"
@@ -178,7 +195,7 @@ struct PlusView: View {
                     closeButton
                 }
                 .padding(.horizontal, AppRecipe.margin)
-                .padding(.top, 4)
+                .padding(.top, titleTop)
                 Group {
                     if !isBold { classicPages } else if canSummarize { boldTaskPages } else { boldWeekPages }
                 }
@@ -213,45 +230,50 @@ struct PlusView: View {
 
     /// Maße einer Stufe: Von oben nach unten wird das Bild kleiner, bis alles ohne Blättern passt.
     private struct TaskStep {
-        /// Höhe einer Reihe des Streifens.
-        let lane: CGFloat
+        /// Schriftgröße des gesprochenen Satzes.
+        let quote: CGFloat
         /// Schriftgröße der Aufgabe: deutlich unter dem Titel (34) und unter den Preisen (28).
-        let size: CGFloat
+        let task: CGFloat
         let air: CGFloat
-        var depth: CGFloat = 14
         var gap: CGFloat = 8
-        /// Die Aufgabe zeigt die Zusammenfassung schon: Auf kleinen Bildschirmen entfällt deren Häkchen, die Voraussetzung bleibt bei der Aufgabe.
+        var pad: CGFloat = 14
+        var tail: CGFloat = 16
+        /// Die Voraussetzung steht immer bei der Aufgabe und, wo Platz ist, auch beim Häkchen.
+        var repeatsNeed = false
+        /// Die Aufgabe zeigt die Zusammenfassung schon: Auf kleinen Bildschirmen entfällt deren Häkchen.
         var repeatsSummary = true
         var isOneLine = false
+        var showsSpeaker = true
     }
 
-    /// Aus dem Gespräch wird die Aufgabe: ein Ausschnitt des Streifens, groß, und der Faden zum Kästchen. Gleich darunter die Häkchen.
+    /// Aus dem gesprochenen Satz wird die Aufgabe: die Sprechblase, ihre Spitze am Kästchen. Gleich darunter die Häkchen.
     private var boldTaskPages: some View {
         ViewThatFits(in: .vertical) {
-            boldTaskPage(TaskStep(lane: 26, size: 24, air: 22, depth: 22, gap: 12))
-            boldTaskPage(TaskStep(lane: 24, size: 24, air: 18, depth: 20, gap: 10))
-            boldTaskPage(TaskStep(lane: 22, size: 24, air: 14, depth: 18))
-            boldTaskPage(TaskStep(lane: 20, size: 24, air: 12, depth: 16))
-            boldTaskPage(TaskStep(lane: 20, size: 22, air: 10))
-            boldTaskPage(TaskStep(lane: 18, size: 22, air: 6, depth: 12, gap: 6))
-            boldTaskPage(TaskStep(lane: 16, size: 22, air: 6, depth: 12, gap: 6, repeatsSummary: false))
-            boldTaskPage(TaskStep(lane: 14, size: 19, air: 4, depth: 8, gap: 4, repeatsSummary: false, isOneLine: true))
+            boldTaskPage(TaskStep(quote: 19, task: 24, air: 22, gap: 12, tail: 18, repeatsNeed: true))
+            boldTaskPage(TaskStep(quote: 19, task: 24, air: 16, gap: 10, repeatsNeed: true))
+            boldTaskPage(TaskStep(quote: 19, task: 24, air: 12, pad: 12, repeatsNeed: true))
+            boldTaskPage(TaskStep(quote: 18, task: 22, air: 10, pad: 12, tail: 14))
+            boldTaskPage(TaskStep(quote: 17, task: 22, air: 6, gap: 6, pad: 10, tail: 14))
+            boldTaskPage(TaskStep(quote: 17, task: 22, air: 7, gap: 8, pad: 10, tail: 14, repeatsSummary: false))
+            boldTaskPage(TaskStep(quote: 17, task: 20, air: 6, gap: 6, pad: 9, tail: 12, repeatsSummary: false))
+            boldTaskPage(TaskStep(quote: 16, task: 19, air: 4, gap: 4, pad: 8, tail: 12, repeatsSummary: false, isOneLine: true))
+            boldTaskPage(TaskStep(quote: 16, task: 19, air: 2, gap: 4, pad: 7, tail: 10, repeatsSummary: false, isOneLine: true, showsSpeaker: false))
             // Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
             boldPlainPage
-            ScrollView { boldTaskPage(TaskStep(lane: 18, size: 24, air: 8)) }
+            ScrollView { boldTaskPage(TaskStep(quote: 17, task: 22, air: 8)) }
         }
     }
 
     private func boldTaskPage(_ step: TaskStep) -> some View {
-        let list = step.repeatsSummary ? advantages : advantages.filter { $0 != T("plus.f.ai") }
+        let list: [String] = step.repeatsSummary ? advantages : advantages.filter { $0 != T("plus.f.ai") }
         return boldColumn {
             VStack(alignment: .leading, spacing: step.air > 6 ? 8 : 4) {
                 sampleNote
-                boldThread(step)
+                boldBubble(step)
             }
             .accessibilityElement(children: .combine)
             .padding(.top, step.air)
-            boldList(list, gap: step.gap, isShort: true).padding(.top, step.air + 6)
+            boldList(list, gap: step.gap, isShort: !step.repeatsNeed).padding(.top, step.air + 6)
         }
     }
 
@@ -271,65 +293,22 @@ struct PlusView: View {
 
     private var sampleTask: String? { SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text }
 
-    /// Der Ausschnitt des Beispiels, in dem die Aufgabe entsteht, und ihre Stelle darin. Nennt der Text sie nicht eindeutig, gilt die zuletzt
-    /// markierte Stelle: Dort wird der nächste Termin besprochen.
-    static func spot(of task: String?, in sample: [Segment], band: Band) -> (band: Band, ring: Double) {
+    /// Der Absatz des Beispiels, aus dem die Aufgabe entsteht. Nennt der Text sie nicht eindeutig, gilt die zuletzt markierte Stelle: Dort
+    /// wird der nächste Termin besprochen.
+    static func source(of task: String?, in sample: [Segment]) -> Segment? {
         let found: Double? = task.flatMap { SummaryLine.time(of: $0, in: sample) }
-        let time: Double = found ?? sample.last(where: \.marked)?.start ?? 0
-        let middle: Double = band.middle(at: time)
-        guard let range = band.lens(at: time) else { return (band: band, ring: middle) }
-        return (band: withoutSlivers(band.excerpt(range)), ring: middle - range.lowerBound)
+        if let found, let segment = sample.first(where: { $0.start == found }) { return segment }
+        return sample.last(where: \.marked)
     }
 
-    /// Der Ausschnitt schneidet Absätze an seinen Rändern an. Bleibt davon weniger als ein Fünfzigstel der Breite, sähe es aus wie ein
-    /// verirrter Strich.
-    static func withoutSlivers(_ band: Band) -> Band {
-        var result = band
-        result.spans = band.spans.filter { span in
-            let isAtEdge = span.start < 0.01 || span.end > band.duration - 0.01
-            return !isAtEdge || span.end - span.start >= band.duration / 50
-        }
-        return result
-    }
-
-    private func boldThread(_ step: TaskStep) -> some View {
-        let task: String = sampleTask ?? ""
-        let place = Self.spot(of: sampleTask, in: sample, band: sampleBand)
-        return SoundThread(band: place.band, ring: place.ring, lane: step.lane, showsFlags: false, depth: step.depth, weight: 4) {
-            if step.isOneLine {
-                boldTaskLine(task, size: step.size)
-            } else {
-                TaskAtThread(text: task, size: step.size) { boldBox } detail: {
-                    // Bei großer Schrift steht sie schon bei den Vorteilen.
-                    if !scrollsAll, let need {
-                        Text(need).font(.subheadline).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-    }
-
-    /// Dasselbe Kästchen wie in der App, mit kräftigerem Rand.
-    private var boldBox: some View {
-        let side: CGFloat = TaskBox.side(typeSize)
-        return TaskBox()
-            .overlay { RoundedRectangle(cornerRadius: side * 0.28, style: .continuous).strokeBorder(P.ink, lineWidth: 2.8) }
-            .accessibilityHidden(true)
-    }
-
-    /// Kleinste Bildschirme: die Aufgabe in einer Zeile, darunter, was sie braucht.
-    private func boldTaskLine(_ task: String, size: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: TaskBox.gap) {
-                boldBox.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
-                Text(task).typo(size, relativeTo: .title).foregroundStyle(P.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            if let need {
-                Text(need).font(.footnote).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, TaskBox.side(typeSize) + TaskBox.gap)
-            }
+    /// „Dr. Brandt, 06:06“ und darunter „Machen Sie vorn bitte einen Termin in drei Monaten.“
+    @ViewBuilder
+    private func boldBubble(_ step: TaskStep) -> some View {
+        if let task = sampleTask, let source = Self.source(of: task, in: sample) {
+            let clock: String = TimeText.clock(source.start)
+            let caption: String = source.speaker.map { Speaker.display($0) + ", " + clock } ?? clock
+            BubbleToTask(caption: step.showsSpeaker ? caption : nil, quote: TranscriptSearch.firstSentence(source.text), task: task, need: need,
+                         quoteSize: step.quote, taskSize: step.task, pad: step.pad, tail: step.tail, isOneLine: step.isOneLine)
         }
     }
 
@@ -416,7 +395,7 @@ struct PlusView: View {
     private var boldLargeExample: some View {
         VStack(alignment: .leading, spacing: 10) {
             if canSummarize {
-                boldThread(TaskStep(lane: 20, size: 24, air: 0, depth: 16))
+                boldBubble(TaskStep(quote: 22, task: 24, air: 0))
                 sampleNote
             } else {
                 boldWeek(lane: 12, gap: 14, hasTitles: false)
@@ -463,11 +442,11 @@ struct PlusView: View {
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Die Überschrift bricht hier selbst um.
-            FitText(text: titleText.replacingOccurrences(of: "\n", with: " "), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
+            FitText(text: titleText.replacingOccurrences(of: "\n", with: " "), size: isCramped ? 28 : 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
             // Bis hier wachsen die Karten: So steht jeder Preis in einer Zeile, und beide Tarife passen über den Knopf.
-            planList.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 16)
+            planList.dynamicTypeSize(...cardLimit).padding(.top, isCramped ? 12 : 16)
             benefits(spacing: 22).padding(.top, 36)
             Group {
                 if isBold { boldLargeExample } else { example(size: 25) }
@@ -772,12 +751,21 @@ struct PlusView: View {
     }
 
     /// Luft zwischen Karten, Zeitleiste und Knopf; kurze iPhones haben dafür keinen Platz.
-    private var buyGap: CGFloat { Self.isShortScreen ? (isBold ? 10 : 16) : 24 }
+    private var buyGap: CGFloat {
+        if isBold { return Self.isShortScreen ? 10 : 20 }
+        return Self.isShortScreen ? 16 : 24
+    }
+
+    /// Zwischen Zeitleiste und Knopf; in der neuen Gestaltung mehr als darüber.
+    private var buttonGap: CGFloat {
+        guard isBold else { return buyGap }
+        return Self.isShortScreen ? 16 : 28
+    }
 
     /// Luft über den Preiskarten: Sie trennt, was man bekommt, von dem, was es kostet.
     private var barTop: CGFloat {
         if scrollsAll || Self.isShortScreen { return 10 }
-        return isBold ? 28 : 18
+        return isBold ? 22 : 18
     }
 
     private var buyBar: some View {
@@ -785,7 +773,7 @@ struct PlusView: View {
             if !scrollsAll {
                 planList.padding(.bottom, buyGap)
                 // Unter den Tarifen: Er gilt für den gewählten.
-                chargeLine.padding(.bottom, buyGap)
+                chargeLine.padding(.bottom, buttonGap)
             }
             Button { Haptics.tap(); Task { await buy() } } label: {
                 if isBuying {
@@ -800,7 +788,10 @@ struct PlusView: View {
             if scrollsAll {
                 dueLine.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
             } else {
-                dueLine.padding(.top, 12)
+                Group {
+                    if isBold { boldDueLine } else { dueLine }
+                }
+                .padding(.top, 12)
                 finePrint.padding(.top, 2)
                 links.padding(.top, 2)
             }
@@ -833,10 +824,36 @@ struct PlusView: View {
         }
     }
 
+    /// Neue Gestaltung: „verlängert sich“ gehört in diese Zeile und steht nur hier. Ist sie zu lang, wird sie einen Punkt kleiner, dann bricht
+    /// sie um; gekürzt wird sie nie.
+    @ViewBuilder
+    private var boldDueLine: some View {
+        if let selected {
+            let text: String = PlusPlan.dueRenews(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
+            let spoken: String = PlusPlan.due(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
+            ViewThatFits(in: .horizontal) {
+                Text(text).font(.subheadline.weight(.semibold))
+                Text(text).typo(14, .semibold, relativeTo: .subheadline)
+                Text(text).font(.subheadline.weight(.semibold))
+            }
+            .monospacedDigit()
+            .foregroundStyle(P.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isStaticText)
+            .accessibilityLabel(T("paywall.renewsLine", spoken))
+            .accessibilityIdentifier("plus.due")
+        }
+    }
+
     @ViewBuilder
     private var finePrint: some View {
         if let selected {
-            let text = [spokenReminder, PlusPlan.renewal(isYearly: selected.isYearly, trialDays: selected.trialDays)].compactMap { $0 }.joined(separator: " ")
+            let terms: String = isBold ? PlusPlan.cancel(trialDays: selected.trialDays)
+                : PlusPlan.renewal(isYearly: selected.isYearly, trialDays: selected.trialDays)
+            let text = [spokenReminder, terms].compactMap { $0 }.joined(separator: " ")
             if typeSize.isAccessibilitySize {
                 FitText(text: text, style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
             } else {

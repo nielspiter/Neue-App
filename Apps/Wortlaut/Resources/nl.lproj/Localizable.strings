@@ -412,3 +412,5 @@
 "summary.done" = "Gedaan";
 "summary.listen" = "Fragment beluisteren";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"plus.cancel.trial" = "Opzegbaar bij Apple tot 24 uur voor de afschrijving.";
+"plus.cancel" = "Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving.";

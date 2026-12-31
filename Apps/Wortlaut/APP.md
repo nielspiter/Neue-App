@@ -82,8 +82,8 @@ Ton und Text werden von der App nie übertragen.
 - Entscheidung: Aufnahmen aus der iPhone-Sicherung ausnehmen? (zurzeit nicht).
 - CI baut Wortlaut erst, wenn die Steuerung es in `scripts/aktive_apps.txt` einträgt.
 - Zweite Gestaltung zum Testen (`LookVariant`, nur Debug und TestFlight, Profil ganz unten „Gestaltung zum Testen“): Bezahlseite
-  auf der bisherigen aufgebaut, der Ausschnitt um die Aufgabe mit kräftigem Faden, die Aufgabe normal in 22 bis 24, damit Titel und Preise (28) führen; ohne Zusammenfassung vier Gesprächsstreifen untereinander (`DemoData.week`) und der
-  Hinweis mit eigenem Platz über den Häkchen. Tarife, Zeitstrahl und Pflichtangaben unverändert. Bei großer Schrift bleibt der Aufbau der bisherigen Seite, nur mit diesem Bild. Profil: Gesamtdauer 46, flacheres Bild, Einstellungen in drei Gruppen. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+  auf der bisherigen aufgebaut, aus dem gesprochenen Satz (violette Sprechblase, `SpeechBubble`) wird die Aufgabe, „verlängert sich“ steht nur in der Zeile unter dem Knopf; ohne Zusammenfassung vier Gesprächsstreifen untereinander (`DemoData.week`) und der
+  Hinweis mit eigenem Platz über den Häkchen. Tarife und Zeitstrahl unverändert. Bei großer Schrift bleibt der Aufbau der bisherigen Seite, nur mit diesem Bild. Profil: Gesamtdauer 46, flacheres Bild, Einstellungen in drei Gruppen. Gespräche: nur das neueste mit Sprechblase statt Faden, ganzer Satz, Spitze an seiner Stelle im Streifen. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Wünsche an den Kern
 1. `CoreSettingsView` ohne Block „Fotos und KI-Dienst“ für Apps, die nichts übertragen (Wortlaut hat deshalb eine

@@ -412,3 +412,5 @@
 "summary.done" = "Erledigt";
 "summary.listen" = "Stelle anhören";
 "paywall.renewsLine" = "%@, verlängert sich";
+"plus.cancel.trial" = "Kündbar bei Apple bis 24 Stunden vor der Abbuchung.";
+"plus.cancel" = "Kündbar bei Apple bis 24 Stunden vor der nächsten Abbuchung.";

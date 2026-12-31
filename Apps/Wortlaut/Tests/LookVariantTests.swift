@@ -4,6 +4,18 @@ import PhotoCore
 
 /// Neue Gestaltung (`LookVariant.bold`): der Schalter und die Beispiele auf der Bezahlseite.
 final class LookVariantTests: XCTestCase {
+    private var savedLanguage: String?
+
+    override func setUp() {
+        super.setUp()
+        savedLanguage = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey)
+    }
+
+    override func tearDown() {
+        UserDefaults.standard.set(savedLanguage, forKey: AppLanguageChoice.storageKey)
+        super.tearDown()
+    }
+
     func testNewLookOnlyInTestBuilds() {
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
@@ -14,31 +26,98 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
     }
 
-    /// Der Ausschnitt auf der Bezahlseite zeigt genau die Stelle, aus der die Aufgabe entsteht, auch wenn der Text sie nicht nennt.
+    /// Bezahlseite: In jeder Sprache steht in der Blase genau der eine Satz, aus dem die Aufgabe entsteht, mit Name und richtiger Zeit.
     @MainActor
-    func testTaskThreadStartsInsideTheExcerpt() {
-        let sample = DemoData.appointment()
-        XCTAssertFalse(sample.isEmpty)
-        let band = Band.make(segments: sample, duration: DemoData.appointmentLength)
-        let task = SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text
-        XCTAssertNotNil(task)
-        for wanted in [task, nil] {
-            let place = PlusView.spot(of: wanted, in: sample, band: band)
-            XCTAssertLessThan(place.band.duration, band.duration, "nur ein Ausschnitt, damit die Stücke groß sind")
-            XCTAssertGreaterThan(place.ring, 0)
-            XCTAssertLessThan(place.ring, place.band.duration)
-            XCTAssertNotNil(place.band.voice(at: place.ring))
-            // Kein haarfeiner Rest eines angeschnittenen Absatzes am Rand.
-            for span in place.band.spans { XCTAssertGreaterThan(span.end - span.start, place.band.duration / 60) }
+    func testBubbleQuotesTheSentenceBehindTheTask() throws {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let sample: [Segment] = DemoData.appointment()
+            let task: String = try XCTUnwrap(SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text, code)
+            for wanted in [task, nil] {
+                let source: Segment = try XCTUnwrap(PlusView.source(of: wanted, in: sample), code)
+                XCTAssertEqual(TimeText.clock(source.start), "06:06", code)
+                XCTAssertNotNil(source.speaker, code)
+                let quote: String = TranscriptSearch.firstSentence(source.text)
+                XCTAssertTrue(source.text.hasPrefix(quote) && quote.count < source.text.count, "\(code): \(quote)")
+                XCTAssertTrue(quote.hasSuffix("."), "\(code): \(quote)")
+                XCTAssertFalse(quote.contains("…"), "\(code): \(quote)")
+            }
         }
+        XCTAssertNil(PlusView.source(of: nil, in: []))
+    }
+
+    /// Betrag, Zeitraum und Verlängerung stehen zusammen; das Kleingedruckte nennt nur noch die Kündigung.
+    func testRenewalIsNamedOnce() {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            for days in [0, 7] {
+                for isYearly in [true, false] {
+                    let line: String = PlusPlan.dueRenews(isYearly: isYearly, price: "4,99", trialDays: days)
+                    let small: String = PlusPlan.cancel(trialDays: days)
+                    XCTAssertTrue(line.contains(T(isYearly ? "plus.perYear" : "plus.perMonth", "4,99")), "\(code): \(line)")
+                    XCTAssertTrue(line.hasSuffix(T("paywall.renewsLine", "")), "\(code): \(line)")
+                    XCTAssertFalse(line.contains("%"), "\(code): \(line)")
+                    XCTAssertTrue(small.contains("24") && small.contains("Apple"), "\(code): \(small)")
+                    let full: String = PlusPlan.renewal(isYearly: isYearly, trialDays: days)
+                    XCTAssertTrue(full.hasSuffix(small) && full.count > small.count, "\(code): \(small)")
+                }
+            }
+        }
+        UserDefaults.standard.set("de", forKey: AppLanguageChoice.storageKey)
+        XCTAssertEqual(PlusPlan.dueRenews(isYearly: true, price: "29,99 €", trialDays: 7), "Danach 29,99 € pro Jahr, verlängert sich")
+        XCTAssertFalse(PlusPlan.cancel(trialDays: 7).lowercased().contains("verlängert"))
+    }
+
+    /// „markiert“ steht nur an einer markierten Stelle.
+    @MainActor
+    func testCaptionSaysMarkedOnlyWhenTrue() {
+        UserDefaults.standard.set("de", forKey: AppLanguageChoice.storageKey)
+        let marked = Highlight(time: 130, speaker: "Dr. Brandt", text: "Satz", isMarked: true)
+        XCTAssertEqual(ConversationsView.caption(of: marked, clock: "02:06"), "Dr. Brandt, 02:06, markiert")
+        let plain = Highlight(time: 5, speaker: nil, text: "Satz", isMarked: false)
+        XCTAssertEqual(ConversationsView.caption(of: plain, clock: "00:00"), "Noch ohne Namen, 00:00")
+        XCTAssertEqual(ConversationsView.caption(of: plain, clock: nil), "Noch ohne Namen")
+    }
+
+    /// In der Blase endet kein Satz mit „…“, auch kein langer.
+    func testLongSentencesStayWhole() {
+        XCTAssertEqual(TranscriptSearch.firstSentence("Dr. Brandt kommt heute später. Bitte warten."), "Dr. Brandt kommt heute später.")
+        XCTAssertEqual(TranscriptSearch.firstSentence("Ohne Punkt"), "Ohne Punkt")
+        XCTAssertEqual(TranscriptSearch.firstSentence(""), "")
+        let long: String = Array(repeating: "Wort", count: 40).joined(separator: " ") + "."
+        XCTAssertGreaterThan(long.count, 140)
+        XCTAssertTrue(TranscriptSearch.sentences(long, limit: 140).hasSuffix("…"))
+        XCTAssertEqual(TranscriptSearch.wholeSentences(long + " Und noch einer.", limit: 140), long)
+        XCTAssertEqual(TranscriptSearch.wholeSentences("Kurz. Und gut.", limit: 140), "Kurz. Und gut.")
+        // Ohne jedes Satzende füllte ein Absatz sonst mehrere Bildschirme.
+        let endless: String = Array(repeating: "Wort", count: 200).joined(separator: " ")
+        XCTAssertLessThanOrEqual(TranscriptSearch.wholeSentences(endless, limit: 140).count, 402)
+    }
+
+    /// An der Spitze der Blase steht kein Fähnchen, alle anderen bleiben.
+    @MainActor
+    func testOnlyTheFlagAtTheTipIsLeftOut() {
+        let spans = [Band.Span(start: 0, end: 10, voice: .first), Band.Span(start: 10, end: 20, voice: .me), Band.Span(start: 20, end: 40, voice: .first)]
+        let band = Band(spans: spans, marks: [10, 20], duration: 40)
+        XCTAssertEqual(BubbleOverBand.withoutFlag(at: 15, in: band).marks, [20])
+        XCTAssertEqual(BubbleOverBand.withoutFlag(at: 5, in: band).marks, [10, 20])
+        XCTAssertEqual(BubbleOverBand.withoutFlag(at: 15, in: band).spans, spans)
+    }
+
+    /// Der Ansatz der Spitze bleibt auch ganz links und rechts zwischen den runden Ecken.
+    func testTailStaysBetweenTheCorners() {
+        for tip: CGFloat in [0, 29, 160, 334] {
+            let start: CGFloat = BubbleShape.tailStart(tip: tip, width: 335, corner: 20)
+            XCTAssertGreaterThanOrEqual(start, 20)
+            XCTAssertLessThanOrEqual(start + 2 * BubbleShape.spread, 315)
+        }
+        XCTAssertEqual(BubbleShape.tailStart(tip: 160, width: 335, corner: 20), 160 - BubbleShape.spread)
     }
 
     @MainActor
-    func testSliversAtTheEdgesAreDropped() {
-        let spans = [Band.Span(start: 0, end: 1, voice: .me), Band.Span(start: 1, end: 60, voice: .first),
-                     Band.Span(start: 60, end: 61, voice: .me), Band.Span(start: 61, end: 99.5, voice: .first), Band.Span(start: 99.5, end: 100, voice: .me)]
-        let band = PlusView.withoutSlivers(Band(spans: spans, marks: [], duration: 100))
-        XCTAssertEqual(band.spans, Array(spans[1...3]), "ein kurzer Absatz in der Mitte bleibt")
+    func testTaskBoxIsSmallerThanARealOne() {
+        XCTAssertEqual(BubbleToTask.side(.large), 22)
+        XCTAssertLessThan(BubbleToTask.side(.accessibility5), TaskBox.side(.accessibility5))
     }
 
     /// Ohne Zusammenfassung stehen wirklich vier Gespräche da, jedes mit denselben zwei Reihen.
