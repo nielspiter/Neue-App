@@ -52,7 +52,7 @@ struct HistoryView: View {
         }
     }
 
-    /// Neue Gestaltung: Die Liste ist das Bild (`BoldHistoryPage`). Den Grund malt `RootView` bis unter die Leiste.
+    /// Neue Gestaltung: das Urteil über einer ruhigen Tabelle (`BoldHistoryPage`). Den Grund malt `RootView` bis unter die Leiste.
     private var bold: some View {
         VStack(spacing: 0) {
             PageHead(title: T("tab.history"), size: 22) { filterMenu }

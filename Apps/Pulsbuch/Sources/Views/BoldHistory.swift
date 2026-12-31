@@ -1,65 +1,70 @@
 import SwiftUI
 import PhotoCore
 
-// Die neue Gestaltung (`LookVariant.bold`) des Verlaufs: Die Liste ist das Bild. Jede Tageszeit ist ein liegender Körper, sein linkes Ende
-// ist der obere, sein rechtes der untere Wert. Im Ziel liegt er ganz zwischen den zwei Ziellinien. Nur was das Ziel verfehlt, ragt darüber.
+// Die neue Gestaltung (`LookVariant.bold`) des Verlaufs: oben das Urteil und das Ziel in Worten, darunter eine ruhige Tabelle, die Mittel zuerst.
+// Unter jeder Zahl läuft eine feine Linie auf ihr Ziel zu. Was es verfehlt, steht in Himbeere, mit einem Dreieck davor, und die Linie geht darüber hinaus.
 
-/// Reine Rechnung: wo ein Körper in seiner Zeile beginnt und endet.
-struct BoldHistoryScale: Equatable {
-    /// Breite für Wochentag und Datum.
-    static let dayWidth: CGFloat = 62
-    /// So weit rückt ein Ende im Ziel höchstens nach innen. Dahinter stehen die Zahlen, immer auf derselben Kante.
-    static let innerRoom: CGFloat = 22
-    static let inset: CGFloat = 32
-    /// So viel bleibt im Ziel mindestens frei, damit der Körper die Linie nicht berührt.
-    static let leastInside: CGFloat = 2
-    /// Auch ein Wert genau auf der Grenze ist als Stück in Himbeere zu sehen.
-    static let leastOver: CGFloat = 7
+/// Reine Rechnung: Maße der Tabelle.
+struct BoldHistoryTable: Equatable {
+    static let dayWidth: CGFloat = 66
+    static let arrowWidth: CGFloat = 15
+    /// Platz vor jeder Zahl für das Dreieck.
+    static let mark: CGFloat = 18
 
-    /// Linie für den oberen Wert.
+    /// Breite für eine Zahl mit ihren Linien.
+    let room: CGFloat
+    /// Größe aller Zahlen in den Zeilen.
+    let number: CGFloat
+    /// Größe der zwei Mittel, bevor sie eingepasst werden.
+    let mean: CGFloat
+
+    init(width: CGFloat, isFew: Bool, isLow: Bool) {
+        let column: CGFloat = (width - 2 * Praxis.gutter - Self.dayWidth - Self.arrowWidth) / 2
+        room = max(column - Self.mark - 2, 60)
+        let base: CGFloat = isFew ? 31 : 25
+        // Die Linien wachsen mit der Zahl und bleiben in ihrer Spalte.
+        number = min(Praxis.size(base, max: base + 5), 25 * room / BoldHistoryTrack.width)
+        mean = isLow ? 34 : 38
+    }
+
+    static let most: CGFloat = 64
+
+    /// Höhe einer Zeile, so gewählt, dass unten nie eine halbe steht: Alle Tage passen in den Platz oder eine ganze Zahl von ihnen.
+    static func rowHeight(room: CGFloat, days: Int, least: CGFloat) -> CGFloat {
+        guard days > 0, room >= 2 * least else { return max(54, least) }
+        let whole = min(CGFloat(days), (room / least).rounded(.down))
+        return max(min(room / whole, most), least)
+    }
+}
+
+/// Reine Rechnung: die zwei Linien unter „140/88“, für Zahlen in Größe 25. Jede beginnt links und läuft auf den Strich ihres Ziels zu.
+struct BoldHistoryTrack: Equatable {
+    static let width: CGFloat = 93
+    /// Hier beginnt die Linie des unteren Werts, unter seiner Zahl.
+    static let lowerStart: CGFloat = 53
+    static let upperGoal: CGFloat = 34
+    static let lowerGoal: CGFloat = 24
+    /// So weit reicht eine Linie höchstens über ihr Ziel.
+    static let upperOver: CGFloat = 15
+    static let lowerOver: CGFloat = 16
+    /// So viel fehlt im Ziel mindestens, so viel ragt sonst mindestens hinaus: Auch knapp ist zu sehen, auf welcher Seite.
+    static let least: CGFloat = 4
+
     let upper: CGFloat
-    /// Linie für den unteren Wert.
     let lower: CGFloat
-    private let leftRoom: CGFloat
-    private let rightRoom: CGFloat = 28
 
-    init(width: CGFloat) {
-        leftRoom = min(max(width * 0.08, 20), 33)
-        upper = Praxis.gutter + Self.dayWidth + 2 + leftRoom
-        lower = max(width - 60, upper + 150)
-    }
-
-    var span: CGFloat { lower - upper }
-
-    struct Ends: Equatable {
-        var left: CGFloat
-        var right: CGFloat
-        /// Länge der Stücke jenseits der Linien. Null: im Ziel.
-        var leftOver: CGFloat = 0
-        var rightOver: CGFloat = 0
-        var width: CGFloat { right - left }
-    }
-
-    /// Mit Ziel: gemessen von den zwei Grenzen, geprüft mit der einen Regel der App (`TargetRange.check`).
-    func ends(_ mean: Average, target: TargetRange) -> Ends {
+    /// Geprüft mit der einen Regel der App (`TargetRange.check`).
+    init(_ mean: Average, target: TargetRange) {
         let check = target.check(mean)
-        let up = shift(mean.exactSystolic - Double(target.systolicBelow), isOver: check.isUpperOver, room: leftRoom)
-        let down = shift(mean.exactDiastolic - Double(target.diastolicBelow), isOver: check.isLowerOver, room: rightRoom)
-        return Ends(left: upper - up, right: lower + down, leftOver: max(up, 0), rightOver: max(down, 0))
+        upper = Self.length(mean.exactSystolic - Double(target.systolicBelow), isOver: check.isUpperOver, goal: Self.upperGoal, over: Self.upperOver)
+        lower = Self.length(mean.exactDiastolic - Double(target.diastolicBelow), isOver: check.isLowerOver, goal: Self.lowerGoal, over: Self.lowerOver)
     }
 
-    /// Ohne Ziel: gemessen vom höchsten Mittel der Liste. Nichts ragt heraus, nichts wird verglichen.
-    func ends(_ mean: Average, highest: Average) -> Ends {
-        let up = shift(min(mean.exactSystolic - highest.exactSystolic, 0), isOver: false, room: leftRoom)
-        let down = shift(min(mean.exactDiastolic - highest.exactDiastolic, 0), isOver: false, room: rightRoom)
-        return Ends(left: upper - up, right: lower + down)
-    }
-
-    /// Nach außen positiv. Weit entfernte Werte rücken immer weniger, bleiben aber verschieden und auf dem Bildschirm.
-    private func shift(_ difference: Double, isOver: Bool, room: CGFloat) -> CGFloat {
-        let way = CGFloat(abs(difference)) * span / 50
-        if isOver { return max(Self.eased(way, room), Self.leastOver) }
-        return -max(Self.eased(way, Self.innerRoom), Self.leastInside)
+    /// Weit entfernte Werte rücken immer weniger, bleiben aber verschieden.
+    private static func length(_ difference: Double, isOver: Bool, goal: CGFloat, over: CGFloat) -> CGFloat {
+        let way = CGFloat(abs(difference)) * 1.6
+        if isOver { return goal + max(eased(way, over), least) }
+        return goal - max(eased(way, goal - 6), least)
     }
 
     private static func eased(_ way: CGFloat, _ room: CGFloat) -> CGFloat { room * (1 - exp(-way / room)) }
@@ -109,60 +114,6 @@ struct BoldHistoryCount: Equatable {
     }
 }
 
-extension HistoryDay {
-    /// Das höchste Mittel oben und das höchste unten. Nur für die Liste ohne Ziel.
-    static func highest(_ days: [HistoryDay]) -> Average {
-        let means = days.flatMap(\.parts).compactMap { Insights.average($0.readings) }
-        return Average(exactSystolic: means.map(\.exactSystolic).max() ?? 0, exactDiastolic: means.map(\.exactDiastolic).max() ?? 0,
-                       pulse: 0, count: means.count)
-    }
-
-    /// „Morgens“ und „Abends“ stehen nur einmal im Bild: im obersten Körper ihrer Tageszeit.
-    static func named(_ days: [HistoryDay]) -> [Daypart: Date] {
-        var result: [Daypart: Date] = [:]
-        for item in days {
-            for found in item.parts where result[found.part] == nil { result[found.part] = item.day }
-        }
-        return result
-    }
-}
-
-/// Maße einer Zeile: groß bei wenigen Tagen, etwas kleiner auf niedrigen Bildschirmen.
-struct BoldHistoryLook: Equatable {
-    let morning: CGFloat
-    let other: CGFloat
-    let morningText: CGFloat
-    let otherText: CGFloat
-    let padding: CGFloat
-
-    init(isFew: Bool, isLow: Bool) {
-        if isFew {
-            morning = isLow ? 54 : 72
-            other = isLow ? 40 : 54
-            morningText = isLow ? 26 : 31
-            otherText = isLow ? 22 : 26
-            padding = isLow ? 12 : 17
-        } else {
-            morning = isLow ? 30 : 35
-            other = isLow ? 24 : 27
-            morningText = isLow ? 20 : 23
-            otherText = isLow ? 16 : 18
-            padding = isLow ? 5 : 6.5
-        }
-    }
-
-    /// Höhe und Zahl wachsen mit der eingestellten Schrift.
-    func height(_ part: Daypart) -> CGFloat {
-        let base = part == .morning ? morning : other
-        return max(base, Praxis.lineHeight(text(part)))
-    }
-
-    func text(_ part: Daypart) -> CGFloat {
-        let base = part == .morning ? morningText : otherText
-        return Praxis.size(base, max: base + 7)
-    }
-}
-
 /// Alles unter dem Kopf der Seite.
 struct BoldHistoryPage<Start: View>: View {
     /// Alle Messungen der Person, neueste zuerst.
@@ -176,6 +127,8 @@ struct BoldHistoryPage<Start: View>: View {
     let onAdd: () -> Void
     /// Was dasteht, wenn die Auswahl leer ist.
     @ViewBuilder var start: Start
+    /// Höhe von allem über der ersten Zeile.
+    @State private var headHeight: CGFloat = 0
     @Environment(VeryHighNotes.self) private var notes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -191,20 +144,24 @@ struct BoldHistoryPage<Start: View>: View {
             GeometryReader { geo in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
-                            .padding(.top, isLarge ? 12 : 0)
-                            .padding(.horizontal, Praxis.gutter)
-                        // Auch wenn ein Filter nichts findet.
-                        if let urgent { notice(urgent) }
+                        let isLow = geo.size.height < 575
+                        let table = BoldHistoryTable(width: geo.size.width, isFew: isFew, isLow: isLow)
+                        top(days, urgent: urgent, table: table, isLow: isLow)
+                            .background {
+                                GeometryReader { inner in
+                                    Color.clear
+                                        .onAppear { headHeight = inner.size.height }
+                                        .onChange(of: inner.size.height) { _, height in headHeight = height }
+                                }
+                            }
                         if days.isEmpty {
                             start.padding(.horizontal, Praxis.gutter)
                         } else {
-                            head(days, isLow: geo.size.height < 575).padding(.horizontal, Praxis.gutter)
-                            list(days, width: geo.size.width, isFew: isFew, isLow: geo.size.height < 575)
-                            if days.count > 2, days.count <= 7 { means.padding(.horizontal, Praxis.gutter).padding(.top, 20) }
+                            list(days, table: table, height: isFew ? (isLow ? 68 : 88) : rowHeight(geo.size.height, days: days.count))
+                                .padding(.horizontal, Praxis.gutter)
                         }
                     }
-                    .padding(.bottom, isFew ? 16 : 32)
+                    .padding(.bottom, isFew ? 16 : (isLarge || days.isEmpty ? 32 : 0))
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -212,6 +169,31 @@ struct BoldHistoryPage<Start: View>: View {
         }
         // Eine klare Kante über der Leiste: Darunter rollt die Liste weg.
         .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
+    }
+
+    private func rowHeight(_ page: CGFloat, days: Int) -> CGFloat {
+        let date = Praxis.lineHeight(Praxis.size(17, max: 40)) + Praxis.lineHeight(Praxis.size(14, relativeTo: .footnote, max: 32))
+        return BoldHistoryTable.rowHeight(room: page - headHeight, days: days, least: max(46, date + 8))
+    }
+
+    /// Zeitraum, Hinweis, Urteil und Mittel.
+    private func top(_ days: [HistoryDay], urgent: ReadingValue?, table: BoldHistoryTable, isLow: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
+                .padding(.top, isLarge ? 12 : 0)
+                .padding(.horizontal, Praxis.gutter)
+            // Auch wenn ein Filter nichts findet.
+            if let urgent { notice(urgent) }
+            if !days.isEmpty {
+                verdict(days, isLow: isLow).padding(.horizontal, Praxis.gutter)
+                Group {
+                    if isLarge { means } else { meanRow(table) }
+                }
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.bottom, isLarge ? 20 : 12)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Derselbe Hinweis wie auf „Heute“; er steht, bis er geschlossen wird.
@@ -237,16 +219,17 @@ struct BoldHistoryPage<Start: View>: View {
 
     // MARK: Kopf
 
-    /// „10 von 12 im Ziel“ und darunter in Worten, was nicht. Ohne Ziel nur, wie viele Messungen es sind.
-    private func head(_ days: [HistoryDay], isLow: Bool) -> some View {
+    /// „10 von 12 im Ziel“, darunter das Ziel und in Worten, was es verfehlt. Ohne Ziel nur, wie viele Messungen es sind.
+    private func verdict(_ days: [HistoryDay], isLow: Bool) -> some View {
         let count = target.map { BoldHistoryCount(days, target: $0) }
         let title = count.map { T("history.single", $0.hits, $0.total) } ?? TN("count.readings", shown.count)
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 5) {
             Text(title)
                 .font(Praxis.text(isLow ? 28 : 34, .semibold, relativeTo: .largeTitle, max: 56)).kerning(-0.8)
                 .foregroundStyle(Praxis.ink)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("history.count")
+            if let target { goalLine(target) }
             if let misses = count?.text(now: AppClock.now) { missLine(misses) }
             if Insights.hidesVeryHigh(shown, target: target) { SingleHighNote() }
             PracticeReason(person: person)
@@ -254,24 +237,102 @@ struct BoldHistoryPage<Start: View>: View {
                 Text("\(TN("count.readings", mean.count)) · \(T("history.mean", mean.shown(target).text))")
                     .font(Praxis.text(16)).foregroundStyle(Praxis.ink)
             }
-            // Bei vielen Tagen läge das Mittel am Ende der Liste zu weit weg.
-            if days.count > 7 { means.padding(.top, 4) }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, isLow ? 10 : 18)
-        .padding(.bottom, isLow ? 10 : 14)
+        .padding(.top, isLow ? 8 : 16)
+        .padding(.bottom, isLow ? 12 : 18)
+    }
+
+    /// „Ziel: oben unter 135, unten unter 85“, davor im Kleinen die Linie, die in der Tabelle auf ihr Ziel zuläuft.
+    private func goalLine(_ target: TargetRange) -> some View {
+        // Eine Zahl bricht nie allein um.
+        let line: String = [target.systolicBelow, target.diastolicBelow].reduce(T("history.goal", target.systolicBelow, target.diastolicBelow)) {
+            $0.replacingOccurrences(of: " \($1)", with: "\u{00A0}\($1)")
+        }
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if !isLarge { BoldHistoryLine(length: 9, goal: 13, color: Praxis.data, scale: 1).frame(width: 15, alignment: .leading) }
+            Text(line).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("history.goal")
     }
 
     private func missLine(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Capsule().fill(Praxis.over).frame(width: 16, height: 7).offset(y: -2).accessibilityHidden(true)
-            Text(text).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            MissMark().frame(minWidth: 15, alignment: .leading)
+            Text(text).font(Praxis.text(16, .medium)).foregroundStyle(Praxis.over)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("history.misses")
     }
 
-    /// „Morgens im Mittel 133/84, 5 von 7 im Ziel“, dasselbe abends.
+    /// Erste Zeile der Tabelle: das Mittel morgens und abends, und wie oft es im Ziel war.
+    private func meanRow(_ table: BoldHistoryTable) -> some View {
+        let parts: [Daypart] = [.morning, .evening]
+        let texts: [String] = parts.compactMap { Insights.average(shown, $0)?.shown(target).text }
+        let size = InkMetrics.fitting(texts, size: table.mean, width: table.room)
+        let counts: [String] = parts.compactMap { countText($0) }
+        return HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 13) {
+                Text(T("report.avg.all")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink).frame(minHeight: 20)
+                Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.trailing, 6)
+            .frame(width: BoldHistoryTable.dayWidth, alignment: .leading)
+            ForEach(parts, id: \.self) { part in meanCell(part, size: size, count: Self.countSize(counts, room: table.room)) }
+            Color.clear.frame(width: BoldHistoryTable.arrowWidth, height: 1)
+        }
+    }
+
+    private func meanCell(_ part: Daypart, size: CGFloat, count: CGFloat) -> some View {
+        let mean = Insights.average(shown, part)
+        let check = mean.flatMap { found in target?.check(found) } ?? TargetCheck()
+        let hits = countText(part)
+        let spoken = mean.map { Spoken.mean($0, target: target) } ?? T("history.nothing")
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 0) {
+                DotMark(color: part.color).frame(width: BoldHistoryTable.mark, alignment: .leading)
+                Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(minHeight: 20)
+            HStack(spacing: 0) {
+                BoldHistorySlot(isMissed: !check.isUnder)
+                if let mean {
+                    InkNumber(mean.shown(target), size: size, check: check)
+                } else {
+                    InkNumber("–", size: size)
+                }
+            }
+            if let hits {
+                Text(hits).font(.system(size: count)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, BoldHistoryTable.mark)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["\(T("report.avg.all")), \(part.title), \(spoken)", hits].compactMap { $0 }.joined(separator: ". "))
+    }
+
+    /// „5 von 7 im Ziel“. Ohne Ziel oder ohne Messung `nil`.
+    private func countText(_ part: Daypart) -> String? {
+        guard let target, Insights.average(shown, part) != nil else { return nil }
+        let found = Insights.daysInTarget(shown, part, target: target)
+        return T("history.single", found.hits, found.days)
+    }
+
+    /// Beide Zählungen gleich groß: etwas kleiner, wenn dann beide in eine Zeile passen, sonst volle Größe in zwei Zeilen.
+    private static func countSize(_ texts: [String], room: CGFloat) -> CGFloat {
+        let full = Praxis.size(15, relativeTo: .footnote)
+        let small = Praxis.size(12.5, relativeTo: .footnote)
+        let atFull = texts.map { Praxis.width($0, full) }.max() ?? 0
+        let atSmall = texts.map { Praxis.width($0, small) }.max() ?? 0
+        return atFull > room && atSmall <= room ? small : full
+    }
+
+    /// Größte Schrift: „Morgens im Mittel 133/84, 5 von 7 im Ziel“, dasselbe abends.
     private var means: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach([Daypart.morning, .evening], id: \.self) { part in
@@ -282,16 +343,16 @@ struct BoldHistoryPage<Start: View>: View {
 
     private func meanLine(_ part: Daypart, _ mean: Average) -> some View {
         let number = mean.shown(target).text
-        let hits = target.map { Insights.daysInTarget(shown, part, target: $0) }
-        let count = hits.map { T("history.single", $0.hits, $0.days) }
+        let count = countText(part)
+        let isMissed = target.map { !$0.check(mean).isUnder } ?? false
         let line = ["\(part.title) \(T("history.mean", number))", count].compactMap { $0 }.joined(separator: ", ")
         var text = AttributedString(line)
         // Liegt das Mittel nicht im Ziel, ist seine Zahl himbeerfarben, wie überall.
-        if let target, !target.check(mean).isUnder, let range = text.range(of: number) {
+        if isMissed, let range = text.range(of: number) {
             text[range].foregroundColor = Praxis.over
         }
         return HStack(alignment: .center, spacing: 10) {
-            PartMark(part: part)
+            if isMissed { MissMark() } else { DotMark(color: part.color) }
             Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -302,170 +363,156 @@ struct BoldHistoryPage<Start: View>: View {
 
     // MARK: Liste
 
-    @ViewBuilder
-    private func list(_ days: [HistoryDay], width: CGFloat, isFew: Bool, isLow: Bool) -> some View {
-        if isLarge {
-            ForEach(days) { item in
-                Button { onOpen(item.day) } label: {
+    private func list(_ days: [HistoryDay], table: BoldHistoryTable, height: CGFloat) -> some View {
+        ForEach(days) { item in
+            Button { onOpen(item.day) } label: {
+                if isLarge {
                     BoldHistoryLargeRow(item: item, target: target, isFiltered: isFiltered)
+                } else {
+                    BoldHistoryRow(item: item, target: target, table: table, height: height, isFiltered: isFiltered)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("history.open"))
             }
-        } else {
-            let scale = BoldHistoryScale(width: width)
-            let look = BoldHistoryLook(isFew: isFew, isLow: isLow)
-            let highest = HistoryDay.highest(days)
-            let named = HistoryDay.named(days)
-            BoldHistoryAxis(scale: scale, width: width, target: target)
-            ForEach(days) { item in
-                Button { onOpen(item.day) } label: {
-                    BoldHistoryRow(item: item, target: target, highest: highest, scale: scale, look: look, width: width,
-                                   isFiltered: isFiltered, isFirst: item.day == days.first?.day,
-                                   named: Set(named.filter { $0.value == item.day }.map(\.key)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("history.open"))
-            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("history.open"))
         }
     }
 }
 
-/// Über der Liste: welche Linie welche Grenze ist.
-private struct BoldHistoryAxis: View {
-    let scale: BoldHistoryScale
-    let width: CGFloat
-    let target: TargetRange?
+/// Nicht im Ziel: ein Dreieck nach oben. Farbe und Form sagen dasselbe.
+private struct MissMark: View {
+    var body: some View {
+        Image(systemName: "triangle.fill").font(Praxis.text(11, relativeTo: .footnote, max: 26)).foregroundStyle(Praxis.over)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Der Platz vor einer Zahl, leer oder mit dem Dreieck.
+private struct BoldHistorySlot: View {
+    let isMissed: Bool
 
     var body: some View {
-        HStack(spacing: 0) {
-            Text(verbatim: "mmHg").frame(width: scale.upper - Praxis.gutter, alignment: .leading)
-            label("value.top", target?.systolicBelow)
-            Spacer(minLength: 8)
-            label("value.bottom", target?.diastolicBelow)
-        }
-        .font(Praxis.text(14, relativeTo: .footnote, max: 18))
-        .foregroundStyle(Praxis.mute)
-        .lineLimit(1)
-        .minimumScaleFactor(0.65)
-        .padding(.horizontal, Praxis.gutter)
-        .padding(.bottom, 7)
-        .frame(width: width, alignment: .leading)
-        .accessibilityHidden(true)
-    }
-
-    private func label(_ name: String, _ goal: Int?) -> Text {
-        let word = Text(T(name)).fontWeight(.semibold)
-        guard let goal else { return word }
-        return word + Text(verbatim: " ") + Text(T("goal.limit", goal))
+        Color.clear.frame(width: BoldHistoryTable.mark, height: 1)
+            .overlay(alignment: .leading) {
+                if isMissed {
+                    Image(systemName: "triangle.fill").font(.system(size: 12)).foregroundStyle(Praxis.over).fixedSize()
+                }
+            }
+            .accessibilityHidden(true)
     }
 }
 
-/// Ein Tag: links Wochentag und Datum, daneben seine Tageszeiten untereinander.
+/// Eine feine Linie von links bis zum Wert, quer darüber der Strich des Ziels. Nur das Stück dahinter ist himbeerfarben.
+private struct BoldHistoryLine: View {
+    let length: CGFloat
+    let goal: CGFloat
+    let color: Color
+    let scale: CGFloat
+
+    var body: some View {
+        let inside: CGFloat = min(length, goal) * scale
+        let over: CGFloat = max(length - goal, 0) * scale
+        ZStack(alignment: .leading) {
+            Capsule().fill(color).frame(width: inside, height: 2)
+            if over > 0 { Capsule().fill(Praxis.over).frame(width: over, height: 3).offset(x: goal * scale) }
+            Rectangle().fill(Praxis.goal).frame(width: 1.5, height: 9).offset(x: goal * scale - 0.75)
+        }
+        .frame(height: 9, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Tag: Wochentag und Datum, daneben morgens und abends.
 private struct BoldHistoryRow: View {
     let item: HistoryDay
     let target: TargetRange?
-    let highest: Average
-    let scale: BoldHistoryScale
-    let look: BoldHistoryLook
-    let width: CGFloat
-    /// Bei einem Filter heißt ein fehlender Körper nicht „keine Messung“.
+    let table: BoldHistoryTable
+    let height: CGFloat
+    /// Bei einem Filter heißt ein leerer Platz nicht „keine Messung“, er bleibt leer.
     let isFiltered: Bool
-    let isFirst: Bool
-    /// Tageszeiten, deren Name hier im Körper steht.
-    let named: Set<Daypart>
-
-    private var parts: [Daypart] {
-        [Daypart.night, .morning, .daytime, .evening].filter { part in
-            if !item.measured(part).isEmpty { return true }
-            return !isFiltered && (part == .morning || part == .evening)
-        }
-    }
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            BoldHistoryDate(day: item.day)
-                .frame(width: BoldHistoryScale.dayWidth, alignment: .leading)
-                .padding(.leading, Praxis.gutter)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(parts, id: \.self) { part in line(part) }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 0) {
+                BoldHistoryDate(day: item.day).padding(.trailing, 6)
+                    .frame(width: BoldHistoryTable.dayWidth, alignment: .leading)
+                cell(.morning)
+                cell(.evening)
+                Chevron().frame(width: BoldHistoryTable.arrowWidth, alignment: .trailing)
+            }
+            .frame(minHeight: height)
+            // Tagsüber und nachts sind selten: eine eigene Zeile im selben Tag, mit diesem Wort.
+            ForEach([Daypart.night, .daytime], id: \.self) { part in
+                if !item.measured(part).isEmpty { other(part) }
             }
         }
-        .padding(.vertical, look.padding)
-        .frame(width: width, alignment: .leading)
-        .frame(minHeight: 58)
-        .overlay(alignment: .trailing) { Chevron().padding(.trailing, 14) }
-        .background { ground }
+        .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Die zwei Zielbereiche mit ihren Linien. Ohne Lücke von Zeile zu Zeile, so laufen sie durch die ganze Liste.
-    private var ground: some View {
-        ZStack(alignment: .topLeading) {
-            if target != nil {
-                zone(from: scale.upper, length: 130)
-                zone(from: scale.lower, length: width - scale.lower)
-            }
-            if !isFirst {
-                Rectangle().fill(Praxis.line).frame(width: max(width - 2 * Praxis.gutter, 1), height: 1).offset(x: Praxis.gutter)
-            }
+    private func other(_ part: Daypart) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .padding(.leading, BoldHistoryTable.mark)
+                .accessibilityHidden(true)
+            cell(part)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .accessibilityHidden(true)
-    }
-
-    private func zone(from x: CGFloat, length: CGFloat) -> some View {
-        LinearGradient(colors: [BoldSky.zone, BoldSky.zone.opacity(0)], startPoint: .leading, endPoint: .trailing)
-            .frame(width: max(length, 1))
-            .overlay(alignment: .leading) { Rectangle().fill(Praxis.goal).frame(width: 1.5) }
-            .offset(x: x)
+        .padding(.leading, BoldHistoryTable.dayWidth)
+        .padding(.top, 2)
+        .padding(.bottom, 12)
     }
 
     @ViewBuilder
-    private func line(_ part: Daypart) -> some View {
+    private func cell(_ part: Daypart) -> some View {
         let readings = item.measured(part)
-        if let mean = Insights.average(readings) {
-            let ends = target.map { scale.ends(mean, target: $0) } ?? scale.ends(mean, highest: highest)
-            let isMissed = target.map { !Insights.isInTarget(readings, target: $0) } ?? false
-            BoldHistoryBody(part: part, mean: mean.shown(target), ends: ends, scale: scale, look: look, word: word(part, isMissed: isMissed))
-                .overlay(alignment: .leading) {
-                    // Das Mittel läge im Ziel, aber eine Messung war sehr hoch: Der Punkt steht vor der Linie, warum, sagt der Satz oben.
-                    if isMissed, ends.leftOver == 0, ends.rightOver == 0 { DotMark(color: Praxis.over).offset(x: scale.upper - 17) }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken(part, mean, isMissed: isMissed))
-        } else {
-            gap(part)
-        }
-    }
-
-    /// Tagsüber und nachts sind selten, ihr Name steht immer da.
-    private func word(_ part: Daypart, isMissed: Bool) -> String? {
-        if named.contains(part) || part == .daytime || part == .night { return part.title }
-        return isMissed ? T("today.notunder") : nil
-    }
-
-    private func spoken(_ part: Daypart, _ mean: Average, isMissed: Bool) -> String {
-        let values = "\(part.title), \(Spoken.mean(mean, target: target))"
-        return isMissed ? "\(values). \(T("today.notunder"))" : values
-    }
-
-    /// Gestrichelt von Linie zu Linie: noch offen oder ausgelassen, in Worten.
-    private func gap(_ part: Daypart) -> some View {
-        let isOpen = Insights.isOpen(part, on: item.day, now: AppClock.now)
-        let text = T("history.gap", part.title, isOpen ? T("today.open") : T("history.nothing"))
-        return Capsule().fill(BoldSky.open)
-            .overlay { Capsule().strokeBorder(Praxis.radio, style: StrokeStyle(lineWidth: 1.3, lineCap: .round, dash: [3, 4])) }
-            .overlay {
-                Text(text).font(Praxis.text(14, relativeTo: .footnote, max: 19)).foregroundStyle(Praxis.mute)
-                    .lineLimit(1).minimumScaleFactor(0.65)
-                    .padding(.horizontal, 12)
+        Group {
+            if let mean = Insights.average(readings) {
+                figure(part, mean, isMissed: target.map { !Insights.isInTarget(readings, target: $0) } ?? false)
+            } else if !isFiltered {
+                gap(part)
+            } else {
+                Color.clear.frame(height: 1)
             }
-            .frame(width: scale.span - 4, height: look.height(part))
-            .offset(x: scale.upper + 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Das Dreieck sagt dasselbe wie die Zählung oben: Auch eine Tageszeit mit einem sehr hohen Einzelwert ist nicht im Ziel.
+    private func figure(_ part: Daypart, _ mean: Average, isMissed: Bool) -> some View {
+        let shown = mean.shown(target)
+        let size = InkMetrics.fitting([shown.text], size: table.number, width: table.room)
+        let values = "\(part.title), \(Spoken.mean(mean, target: target))"
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 0) {
+                BoldHistorySlot(isMissed: isMissed)
+                InkNumber(shown, size: size, check: target?.check(mean) ?? TargetCheck())
+            }
+            if let target {
+                lines(BoldHistoryTrack(mean, target: target), color: part.color).padding(.leading, BoldHistoryTable.mark)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isMissed ? "\(values). \(T("today.notunder"))" : values)
+    }
+
+    private func lines(_ track: BoldHistoryTrack, color: Color) -> some View {
+        let scale: CGFloat = table.number / 25
+        return ZStack(alignment: .leading) {
+            BoldHistoryLine(length: track.upper, goal: BoldHistoryTrack.upperGoal, color: color, scale: scale)
+            BoldHistoryLine(length: track.lower, goal: BoldHistoryTrack.lowerGoal, color: color, scale: scale)
+                .offset(x: BoldHistoryTrack.lowerStart * scale)
+        }
+        .frame(width: BoldHistoryTrack.width * scale, alignment: .leading)
+    }
+
+    /// Noch offen oder ausgelassen, in Worten.
+    private func gap(_ part: Daypart) -> some View {
+        let text = Insights.isOpen(part, on: item.day, now: AppClock.now) ? T("today.open") : T("history.nothing")
+        return Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, BoldHistoryTable.mark)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text)
+            .accessibilityLabel("\(part.title), \(text)")
     }
 }
 
@@ -486,72 +533,6 @@ private struct BoldHistoryDate: View {
     }
 }
 
-/// Ein liegender Körper: links endet er am oberen, rechts am unteren Wert. In Himbeere nur die Stücke jenseits der Linien.
-private struct BoldHistoryBody: View {
-    let part: Daypart
-    let mean: ShownMean
-    let ends: BoldHistoryScale.Ends
-    let scale: BoldHistoryScale
-    let look: BoldHistoryLook
-    let word: String?
-
-    private var height: CGFloat { look.height(part) }
-    private var size: CGFloat { look.text(part) }
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            shape.frame(width: ends.width, height: height).offset(x: ends.left)
-            figures.frame(width: scale.span - 2 * BoldHistoryScale.inset, height: height)
-                .offset(x: scale.upper + BoldHistoryScale.inset)
-        }
-        .frame(height: height, alignment: .leading)
-    }
-
-    private var shape: some View {
-        HStack(spacing: 0) {
-            if ends.leftOver > 0 { fill(BoldSky.over).frame(width: ends.leftOver) }
-            fill(BoldSky.body(part))
-            if ends.rightOver > 0 { fill(BoldSky.over).frame(width: ends.rightOver) }
-        }
-        .clipShape(Capsule())
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1.5) }
-        .background { Capsule().fill(BoldSky.shadow).blur(radius: 5).offset(y: 5).padding(.horizontal, 3) }
-    }
-
-    private func fill(_ colors: [Color]) -> LinearGradient {
-        LinearGradient(gradient: BoldSky.light(colors), startPoint: .top, endPoint: .bottom)
-    }
-
-    /// Die Zahlen stehen in jeder Zeile auf derselben Kante, dazwischen höchstens ein Wort.
-    private var figures: some View {
-        HStack(spacing: 0) {
-            number(mean.systolic)
-            Spacer(minLength: 0)
-            if let word, let wordSize { Text(word).font(.system(size: wordSize)) }
-            Spacer(minLength: 0)
-            number(mean.diastolic)
-        }
-        .foregroundStyle(BoldSky.onBody)
-        .lineLimit(1)
-    }
-
-    private func number(_ value: Int) -> some View {
-        Text(verbatim: "\(value)").font(.system(size: size, weight: size > 25 ? .regular : .medium)).monospacedDigit().fixedSize()
-    }
-
-    /// So groß, dass das Wort zwischen die Zahlen passt. Würde es zu klein, bleibt es weg; oben und für VoiceOver steht es ohnehin.
-    private var wordSize: CGFloat? {
-        guard let word else { return nil }
-        let digits = Praxis.width("\(mean.systolic)", size) + Praxis.width("\(mean.diastolic)", size)
-        let room = scale.span - 2 * BoldHistoryScale.inset - digits * 1.05 - 10
-        let most = Praxis.size(14, relativeTo: .footnote, max: 17)
-        let wide = Praxis.width(word, most)
-        guard wide > room, wide > 0 else { return most }
-        let fitted = most * room / wide
-        return fitted >= 10.5 ? fitted : nil
-    }
-}
-
 /// Größte Schrift: derselbe Tag als Liste zum Lesen, jede Tageszeit mit Namen, Zahl und in Worten, wenn sie nicht im Ziel ist.
 private struct BoldHistoryLargeRow: View {
     let item: HistoryDay
@@ -564,9 +545,8 @@ private struct BoldHistoryLargeRow: View {
             ForEach([Daypart.night, .morning, .daytime, .evening], id: \.self) { part in cell(part) }
         }
         .padding(.vertical, 16)
-        .padding(.horizontal, Praxis.gutter)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1).padding(.horizontal, Praxis.gutter) }
+        .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -581,8 +561,11 @@ private struct BoldHistoryLargeRow: View {
                 name(part)
                 InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 46, width: 260), check: target?.check(mean) ?? TargetCheck())
                 if isMissed {
-                    Text(T("today.notunder")).font(Praxis.text(15, .semibold, relativeTo: .footnote)).foregroundStyle(Praxis.over)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        MissMark()
+                        Text(T("today.notunder")).font(Praxis.text(15, .semibold, relativeTo: .footnote)).foregroundStyle(Praxis.over)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .accessibilityElement(children: .ignore)

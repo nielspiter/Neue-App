@@ -379,5 +379,5 @@
 "history.on.daytime" = "%@ di giorno";
 "history.on.evening" = "%@ sera";
 "history.on.night" = "%@ di notte";
-"history.gap" = "%1$@: %2$@";
+"history.goal" = "Obiettivo: massima sotto %1$d, minima sotto %2$d";
 "history.week" = "La Sua settimana di misurazioni: %1$d su %2$d";

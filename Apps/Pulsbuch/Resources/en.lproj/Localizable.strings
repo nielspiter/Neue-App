@@ -379,5 +379,5 @@
 "history.on.daytime" = "%@ daytime";
 "history.on.evening" = "%@ evening";
 "history.on.night" = "%@ night";
-"history.gap" = "%1$@: %2$@";
+"history.goal" = "Target: upper below %1$d, lower below %2$d";
 "history.week" = "Your week of readings: %1$d of %2$d";

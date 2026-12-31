@@ -379,5 +379,5 @@
 "history.on.daytime" = "%@ overdag";
 "history.on.evening" = "%@ in de avond";
 "history.on.night" = "%@ in de nacht";
-"history.gap" = "%1$@ %2$@";
+"history.goal" = "Doel: boven lager dan %1$d, onder lager dan %2$d";
 "history.week" = "Uw meetweek: %1$d van %2$d metingen";
