@@ -25,7 +25,8 @@ final class LookVariantTests: XCTestCase {
             for count in 1...all.count {
                 let kinds = Array(all.prefix(count))
                 let plan = PlanLayout.drawing(kinds, width: inner, picture: HouseMath.picture)
-                XCTAssertEqual(HouseMath.height(kinds, width: width), plan.height + HouseMath.roof + HouseMath.foot, accuracy: 0.01)
+                XCTAssertEqual(HouseMath.height(kinds, width: width), plan.height + HouseMath.roof + HouseMath.foot + HouseMath.base + HouseMath.ground,
+                               accuracy: 0.01)
                 for (index, cell) in plan.cells.enumerated() {
                     XCTAssertGreaterThanOrEqual(cell.width, 44)
                     XCTAssertGreaterThanOrEqual(cell.height, 88)
@@ -60,8 +61,46 @@ final class LookVariantTests: XCTestCase {
         // Kein Platz für die Zeilen: Dann passt wenigstens das Haus.
         let alone: CGFloat = HouseMath.fitted(kinds, width: width, room: full - 20, rows: 114)
         XCTAssertEqual(HouseMath.height(kinds, width: width, picture: alone), full - 20, accuracy: 0.5)
-        let many: CGFloat = HouseMath.fitted(RoomKind.allCases, width: width, room: 300, rows: 114)
-        XCTAssertEqual(many, HouseMath.picture * HouseMath.usual, accuracy: 0.001)
+    }
+
+    /// Kleines iPhone: Alle vier Räume stehen mit ihren Preisen über dem Knopf, auch mit hoher Kopfzeile und Leiste.
+    func testSmallPhoneShowsAllPrices() {
+        let kinds: [RoomKind] = [.living, .kitchen, .bedroom, .office]
+        for room in [310, 330, 355] as [CGFloat] {
+            let picture: CGFloat = HouseMath.fitted(kinds, width: 375, room: room, rows: 114)
+            XCTAssertLessThanOrEqual(HouseMath.height(kinds, width: 375, picture: picture), room + 0.5, "\(room)")
+            XCTAssertFalse(HouseMath.cutsLabels(kinds, width: 375, picture: picture, room: room))
+        }
+    }
+
+    /// Passen nicht alle Stockwerke ins erste Bild, schneidet der Knopf durch einen Raum und nicht durch Namen und Preise.
+    func testMoreFloorsNeverCutAPrice() {
+        let all = RoomKind.allCases
+        for width in [375, 420] as [CGFloat] {
+            for count in 5...all.count {
+                for room in [330, 355, 500] as [CGFloat] {
+                    let kinds = Array(all.prefix(count))
+                    let picture: CGFloat = HouseMath.fitted(kinds, width: width, room: room, rows: 114)
+                    XCTAssertFalse(HouseMath.cutsLabels(kinds, width: width, picture: picture, room: room), "\(width) \(count) \(room)")
+                    XCTAssertGreaterThanOrEqual(picture, HouseMath.picture * HouseMath.lowestAlone - 0.001)
+                }
+            }
+        }
+    }
+
+    /// Wenige Sachen stehen größer da, aber immer ganz im Raum und ohne dass eine wegfällt.
+    func testFewThingsStandLarger() {
+        let office = PlanRoom(kind: .office, pieces: [.laptop, .desk]).pieces
+        XCTAssertGreaterThan(HouseMath.furnished(office, metres: 4).zoom, 1.3)
+        for kind in Furniture.allCases {
+            for metres in [2.8, 4, 5.2] as [CGFloat] {
+                let pieces = PlanRoom(kind: .office, pieces: [kind, .shelf, .lamp]).pieces
+                let shown = HouseMath.furnished(pieces, metres: metres)
+                XCTAssertEqual(shown.placed.count, RoomPlacement.place(pieces, width: metres).count, kind.rawValue)
+                XCTAssertGreaterThanOrEqual(shown.zoom, 1)
+                XCTAssertLessThanOrEqual(shown.zoom, HouseMath.mostZoom)
+            }
+        }
     }
 
     /// Bei nur einem Raum heißt es nicht „1 von 1 Räumen“.

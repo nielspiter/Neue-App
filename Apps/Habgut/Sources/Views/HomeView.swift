@@ -104,8 +104,9 @@ struct HomeView: View {
         .background(Tone.page.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { barTitle(totals) } }
         .toolbar(.visible, for: .navigationBar)
-        // Nur mit sichtbarem Grund achtet iOS auf die helle Uhr. Er hat genau die Farbe des Himmels darunter; Text steht dort keiner.
+        // Nur mit sichtbarem Grund achtet iOS auf die helle Uhr. Er hat genau die Farbe des Himmels darunter.
         .toolbarBackground(HouseTone.barSky(isDark: scheme == .dark), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -113,7 +114,8 @@ struct HomeView: View {
 
     /// So hoch, dass „Räume ändern“ und die erste Zeile noch ins erste Bild passen; auf dem kleinen iPhone wenigstens das ganze Haus.
     private func housePicture(_ page: CGSize, _ all: [Item]) -> CGFloat {
-        let head: CGFloat = 2 * smallLine + 1.2 * min(boldSize, 54) + 2 * Self.boldSpacing + Self.boldFoot
+        let text: CGFloat = all.isEmpty ? 3.6 * bodyLine + 6 : smallLine + 1.2 * min(boldSize, 54) + Self.boldSpacing
+        let head: CGFloat = text + Self.boldFoot
         let hasRow: Bool = claim.draft != nil || all.contains(where: \.needsCheck)
         let row: CGFloat = hasRow ? bodyLine + smallLine + 28 : 0
         // Der weiche Rand über dem Knopf und etwas Spielraum für die geschätzte Schrifthöhe.
@@ -122,7 +124,30 @@ struct HomeView: View {
     }
 
     private static let boldSpacing: CGFloat = 2
-    private static let boldFoot: CGFloat = 16
+    private static let boldFoot: CGFloat = 14
+
+    /// Zeile über der Zahl. Sie steht in der Kopfzeile, damit dort kein leeres Blau bleibt, und beginnt genau über der Zahl:
+    /// Die Kopfzeile rückt ihren Inhalt je Gerät verschieden weit ein.
+    @ViewBuilder private func barTitle(_ totals: Totals) -> some View {
+        if totals.itemCount > 0 {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: 24)
+                .overlay {
+                    GeometryReader { proxy in
+                        let left: CGFloat = proxy.frame(in: .global).minX
+                        Text(valueTitle(totals)).font(.subheadline).foregroundStyle(HouseTone.softOnSky)
+                            .lineLimit(1)
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                            .fixedSize()
+                            .frame(height: proxy.size.height)
+                            .offset(x: PageGrid.side - left)
+                    }
+                }
+                // Wird mit der Zahl darunter vorgelesen.
+                .accessibilityHidden(true)
+        }
+    }
 
     private var editButton: some View {
         Button { editRooms = true } label: {
@@ -145,8 +170,6 @@ struct HomeView: View {
             } else {
                 let filled = rooms.filter { !$0.items.isEmpty }.count
                 VStack(alignment: .leading, spacing: Self.boldSpacing) {
-                    Text(valueTitle(totals)).font(.subheadline).foregroundStyle(HouseTone.softOnSky)
-                        .fixedSize(horizontal: false, vertical: true)
                     Text(totals.all.isZero ? T("value.none") : totals.headline)
                         .font(.system(size: min(boldSize, 54), weight: .light))
                         .kerning(-1.2)
