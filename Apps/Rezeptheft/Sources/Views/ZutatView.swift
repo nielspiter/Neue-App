@@ -900,13 +900,20 @@ struct WochenZeile: View {
     private func dishName(_ day: Day) -> some View {
         let title: String = day.entries.first?.recipe?.title ?? ""
         let name: String = KurzName.von(title, sprache: AppLanguage.current)
-        return Text(name.isEmpty ? " " : name)
-            .font(.system(.caption2, design: .default, weight: .medium))
-            .foregroundStyle(Palette.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.85)
-            .truncationMode(.tail)
-            .frame(width: side + StartMass.luecke - 2)
+        let schrift: Font = .system(.caption2, design: .default, weight: .medium)
+        // Der Name darf in den Zwischenraum ragen, die Spalte bleibt so breit wie die Kachel: Sonst wird die ganze Seite zu breit.
+        return Text(" ")
+            .font(schrift)
+            .frame(width: side)
+            .overlay {
+                Text(name)
+                    .font(schrift)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .truncationMode(.tail)
+                    .frame(width: side + StartMass.luecke - 1)
+            }
     }
 
     @ViewBuilder
