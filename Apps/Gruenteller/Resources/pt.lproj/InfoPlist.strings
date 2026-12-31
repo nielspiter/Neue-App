@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Grünteller";
 "NSCameraUsageDescription" = "O Grünteller fotografa o teu prato para estimar os nutrientes importantes de uma alimentação vegana.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";

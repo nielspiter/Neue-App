@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Grünteller";
 "NSCameraUsageDescription" = "Grünteller takes a photo of your plate to estimate the key nutrients for a vegan diet.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
