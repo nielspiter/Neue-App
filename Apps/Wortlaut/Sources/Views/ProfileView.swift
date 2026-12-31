@@ -28,17 +28,18 @@ struct ProfileView: View {
     @State private var bytes: Int64 = 0
 
     private typealias P = AppRecipe.Palette
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         ScrollViewReader { proxy in
             List {
                 Text(T("me.title")).paperTitle().plainRow(top: 12, bottom: 12)
                 overview.plainRow(bottom: conversations.isEmpty ? 10 : 32)
-                storage
-                settings
-                Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .plainRow(top: 8, bottom: 8)
+                if isBold { boldSettings } else {
+                    storage
+                    settings
+                    backupNote
+                }
                 Color.clear.frame(height: 14).accessibilityHidden(true).plainRow()
                 legal
                 // Gefährliche Aktion räumlich abgesetzt, mit Rückfrage.
@@ -88,7 +89,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             if !conversations.isEmpty {
                 let total = conversations.reduce(0) { $0 + $1.duration }
-                DurationLabel(seconds: total, size: 64, style: .largeTitle)
+                DurationLabel(seconds: total, size: isBold ? 46 : 64, style: .largeTitle)
                     .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -97,7 +98,7 @@ struct ProfileView: View {
                     .font(.body).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !talks.isEmpty { TalkBars(talks: talks) { path.append($0) }.padding(.top, 20) }
+            if !talks.isEmpty { TalkBars(talks: talks, height: isBold ? 56 : 80) { path.append($0) }.padding(.top, 20) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -117,12 +118,50 @@ struct ProfileView: View {
     // MARK: Liste
 
     @ViewBuilder private var settings: some View {
+        plusRow
+        appLanguageRow
+        recognitionRow
+        sharingRow
+        consentRows
+    }
+
+    /// Neue Gestaltung: dieselben Zeilen in drei Gruppen, jede mit ihrem Namen und Luft davor.
+    @ViewBuilder private var boldSettings: some View {
+        groupTitle(T("me.group.app"), top: 0)
+        plusRow
+        appLanguageRow
+        sharingRow
+        groupTitle(T("me.group.recording"))
+        recognitionRow
+        consentRows
+        groupTitle(T("me.group.data"))
+        storage
+        backupNote
+    }
+
+    private func groupTitle(_ text: String, top: CGFloat = 28) -> some View {
+        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .plainRow(top: top, bottom: 2)
+    }
+
+    private var backupNote: some View {
+        Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .plainRow(top: 8, bottom: 8)
+    }
+
+    @ViewBuilder private var plusRow: some View {
         let hasPlus = core.purchases.hasPlus || DemoData.showsPlus
         if hasPlus {
             row(T("me.plus"), value: T("me.plus.active")) { showManage = true }.accessibilityHint(T("me.manage"))
         } else {
             freeWeek
         }
+    }
+
+    private var appLanguageRow: some View {
         Menu {
             Picker(T("me.appLanguage"), selection: $appLanguage) {
                 Text(T("me.appLanguage.system")).tag("")
@@ -135,8 +174,17 @@ struct ProfileView: View {
                      value: AppLanguageChoice.chosen.isEmpty ? T("me.appLanguage.system") : AppLanguageChoice.ownName(AppLanguageChoice.chosen))
         }
         .plainRow()
+    }
+
+    private var recognitionRow: some View {
         row(T("me.language"), value: Self.shortLanguageName(recognitionLanguage)) { path.append(Route.recognitionLanguage) }
+    }
+
+    private var sharingRow: some View {
         row(T("me.export"), value: options.speakers ? T("me.export.speakersOn") : T("me.export.speakersOff")) { path.append(Route.sharing) }
+    }
+
+    @ViewBuilder private var consentRows: some View {
         Toggle(isOn: $consentEachTime) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("me.consent")).font(.body).foregroundStyle(P.ink)
@@ -328,11 +376,12 @@ struct TalkShare: Identifiable, Equatable {
 /// Faden führt von ihm zum Namen des Gesprächs und wer wie lange sprach; ein Tipp darauf öffnet es. Gewählt ist zuerst das neueste.
 struct TalkBars: View {
     let talks: [Conversation]
+    /// Höhe des Bilds; in der neuen Gestaltung flacher.
+    var height: CGFloat = 80
     let onOpen: (Conversation) -> Void
     @State private var chosen: UUID?
     /// Mehr passten nur mit Tagen kleiner als 11 Punkt nebeneinander.
     static let most = 6
-    private static let height: CGFloat = 80
     private static let gap: CGFloat = 8
     /// Höhe des Bogens zwischen den Tagen und dem Namen.
     private static let bend: CGFloat = 20
@@ -345,7 +394,7 @@ struct TalkBars: View {
         let index = talks.firstIndex { $0.id == chosen } ?? talks.count - 1
         return VStack(alignment: .leading, spacing: 0) {
             Canvas { context, size in Self.draw(shares, chosen: index, in: context, size: size) }
-                .frame(height: Self.height)
+                .frame(height: height)
                 .accessibilityHidden(true)
             days(index).padding(.top, 6)
             if talks.indices.contains(index) { name(talks[index], share: shares[index], index: index) }
@@ -404,7 +453,7 @@ struct TalkBars: View {
             }
             ForEach(talks.count..<max(talks.count, 6), id: \.self) { _ in Color.clear.allowsHitTesting(false) }
         }
-        .frame(height: Self.height + 26)
+        .frame(height: height + 26)
         .padding(.horizontal, -Self.gap / 2)
     }
 

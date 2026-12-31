@@ -96,6 +96,9 @@
 "search.none" = "Nessun risultato. Provi solo con l’inizio della parola.";
 "search.hint" = "Cerca in tutte le trascrizioni su questo iPhone.";
 "me.title" = "Profilo";
+"me.group.app" = "Abbonamento e app";
+"me.group.recording" = "Registrazione";
+"me.group.data" = "Dati";
 "me.appLanguage" = "Lingua dell’app";
 "me.appLanguage.system" = "Come l’iPhone";
 "me.language" = "Lingua di riconoscimento";

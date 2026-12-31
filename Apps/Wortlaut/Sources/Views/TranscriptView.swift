@@ -732,7 +732,6 @@ struct TranscriptView: View {
         return VStack(alignment: .leading, spacing: 0) {
             summaryState.pageText()
             summaryLead(lead, isTask: !open.isEmpty)
-            if let lead { listenButton(lead) }
             if open.isEmpty, !tasks.isEmpty { summaryHeading(T("summary.todo")).padding(.top, 22) }
             ForEach(Array(others.enumerated()), id: \.offset) { _, text in
                 taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty || !leadHasPlace ? 0 : ThreadPath.indent)
@@ -808,11 +807,13 @@ struct TranscriptView: View {
                     TaskAtThread(text: text, size: 24) { checkbox(text, isDone: false) } detail: {
                         taskState(isDone: false)
                         placeButton(text)
+                        listenButton(text)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
                         ThreadSentence(text: text, size: 24)
                         placeButton(text)
+                        listenButton(text)
                     }
                 }
             }
@@ -889,22 +890,34 @@ struct TranscriptView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Spielt den Absatz zur obersten Zeile ab, ohne die Zusammenfassung zu verlassen. Ohne eindeutige Stelle oder ohne Ton gibt es ihn nicht.
+    /// Spielt den Absatz zur obersten Zeile ab, ohne die Zusammenfassung zu verlassen. Er steht an der Textkante seiner Aufgabe und nicht über
+    /// die ganze Breite: Sonst trennte er die offene von den erledigten. Ohne eindeutige Stelle oder ohne Ton gibt es ihn nicht.
     @ViewBuilder
     private func listenButton(_ text: String) -> some View {
         if player.hasAudio, let time = SummaryLine.time(of: text, in: segments) {
+            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
             Button {
                 Haptics.tap()
                 if player.isPlaying { player.pause() } else { player.play(from: time, until: Self.paragraph(at: time, in: segments)?.end ?? time) }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").accessibilityHidden(true)
                     Text(player.isPlaying ? T("player.pause") : T("summary.listen", TimeText.clock(time))).monospacedDigit()
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(P.ink)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .frame(minHeight: 44)
+                .background(P.card, in: shape)
+                .overlay { shape.stroke(P.line, lineWidth: 1.5) }
+                .contentShape(shape)
             }
-            .buttonStyle(PillButtonStyle(isOutline: true))
+            .buttonStyle(PressStyle())
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 18)
+            .padding(.top, 12)
         }
     }
 

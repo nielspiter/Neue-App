@@ -208,7 +208,7 @@ struct PlusView: View {
     private struct TaskStep {
         /// Höhe einer Reihe des Streifens.
         let lane: CGFloat
-        /// Schriftgröße der Aufgabe.
+        /// Schriftgröße der Aufgabe: deutlich unter dem Titel (34) und unter den Preisen (28).
         let size: CGFloat
         let air: CGFloat
         var depth: CGFloat = 14
@@ -221,12 +221,12 @@ struct PlusView: View {
     /// Aus dem Gespräch wird die Aufgabe: ein Ausschnitt des Streifens, groß, und der Faden zum Kästchen. Gleich darunter die Häkchen.
     private var boldTaskPages: some View {
         ViewThatFits(in: .vertical) {
-            boldTaskPage(TaskStep(lane: 22, size: 32, air: 16, depth: 20, gap: 10))
-            boldTaskPage(TaskStep(lane: 22, size: 30, air: 14, depth: 18))
-            boldTaskPage(TaskStep(lane: 20, size: 28, air: 12, depth: 16))
-            boldTaskPage(TaskStep(lane: 20, size: 26, air: 10))
-            boldTaskPage(TaskStep(lane: 18, size: 26, air: 8))
-            boldTaskPage(TaskStep(lane: 18, size: 24, air: 6, depth: 12, gap: 6))
+            boldTaskPage(TaskStep(lane: 26, size: 24, air: 22, depth: 22, gap: 12))
+            boldTaskPage(TaskStep(lane: 24, size: 24, air: 18, depth: 20, gap: 10))
+            boldTaskPage(TaskStep(lane: 22, size: 24, air: 14, depth: 18))
+            boldTaskPage(TaskStep(lane: 20, size: 24, air: 12, depth: 16))
+            boldTaskPage(TaskStep(lane: 20, size: 22, air: 10))
+            boldTaskPage(TaskStep(lane: 18, size: 22, air: 6, depth: 12, gap: 6))
             boldTaskPage(TaskStep(lane: 16, size: 22, air: 6, depth: 12, gap: 6, repeatsSummary: false))
             boldTaskPage(TaskStep(lane: 14, size: 19, air: 4, depth: 8, gap: 4, repeatsSummary: false, isOneLine: true))
             // Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
@@ -292,7 +292,7 @@ struct PlusView: View {
             if step.isOneLine {
                 boldTaskLine(task, size: step.size)
             } else {
-                TaskAtThread(text: task, size: step.size, weight: scrollsAll ? .regular : .semibold) { boldBox } detail: {
+                TaskAtThread(text: task, size: step.size) { boldBox } detail: {
                     // Bei großer Schrift steht sie schon bei den Vorteilen.
                     if !scrollsAll, let need {
                         Text(need).font(.subheadline).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
@@ -315,7 +315,7 @@ struct PlusView: View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: TaskBox.gap) {
                 boldBox.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
-                Text(task).typo(size, .semibold, relativeTo: .title).foregroundStyle(P.ink)
+                Text(task).typo(size, relativeTo: .title).foregroundStyle(P.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
@@ -409,7 +409,7 @@ struct PlusView: View {
     private var boldLargeExample: some View {
         VStack(alignment: .leading, spacing: 10) {
             if canSummarize {
-                boldThread(TaskStep(lane: 20, size: 25, air: 0, depth: 16))
+                boldThread(TaskStep(lane: 20, size: 24, air: 0, depth: 16))
                 sampleNote
             } else {
                 boldWeek(lane: 12, gap: 14, hasTitles: false)
@@ -737,7 +737,7 @@ struct PlusView: View {
     private func price(_ plan: PlusPlan, isWide: Bool) -> some View {
         let layout = isWide ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         return layout {
-            Text(plan.price).typo(24, .semibold, relativeTo: .title2).foregroundStyle(P.ink)
+            Text(plan.price).typo(Self.isShortScreen ? 24 : 28, .semibold, relativeTo: .title2).foregroundStyle(P.ink)
             Text(Self.period(of: plan)).font(.body).foregroundStyle(P.ink)
         }
         .monospacedDigit()
@@ -767,6 +767,12 @@ struct PlusView: View {
     /// Luft zwischen Karten, Zeitleiste und Knopf; kurze iPhones haben dafür keinen Platz.
     private var buyGap: CGFloat { Self.isShortScreen ? (isBold ? 10 : 16) : 24 }
 
+    /// Luft über den Preiskarten: Sie trennt, was man bekommt, von dem, was es kostet.
+    private var barTop: CGFloat {
+        if scrollsAll || Self.isShortScreen { return 10 }
+        return isBold ? 28 : 18
+    }
+
     private var buyBar: some View {
         VStack(spacing: 0) {
             if !scrollsAll {
@@ -793,7 +799,7 @@ struct PlusView: View {
             }
         }
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.top, 10)
+        .padding(.top, barTop)
         .padding(.bottom, scrollsAll ? ScreenEdge.gap(36) : 0)
         // Deckende Fläche mit klarer Oberkante, kein Verlauf über dem Text.
         .background(P.paper)

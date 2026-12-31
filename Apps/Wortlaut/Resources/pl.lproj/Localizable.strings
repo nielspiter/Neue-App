@@ -96,6 +96,9 @@
 "search.none" = "Nic nie znaleziono. Spróbuj wpisać sam początek słowa.";
 "search.hint" = "Przeszukuje wszystkie transkrypcje na tym iPhonie.";
 "me.title" = "Profil";
+"me.group.app" = "Abonament i aplikacja";
+"me.group.recording" = "Nagrywanie";
+"me.group.data" = "Dane";
 "me.appLanguage" = "Język aplikacji";
 "me.appLanguage.system" = "Jak w iPhonie";
 "me.language" = "Język rozpoznawania";

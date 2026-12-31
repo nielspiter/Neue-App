@@ -96,6 +96,9 @@
 "search.none" = "Nichts gefunden. Versuchen Sie nur den Anfang des Wortes.";
 "search.hint" = "Durchsucht alle Abschriften auf diesem iPhone.";
 "me.title" = "Profil";
+"me.group.app" = "Abo und App";
+"me.group.recording" = "Aufnahme";
+"me.group.data" = "Daten";
 "me.appLanguage" = "Sprache der App";
 "me.appLanguage.system" = "Wie das iPhone";
 "me.language" = "Sprache der Erkennung";

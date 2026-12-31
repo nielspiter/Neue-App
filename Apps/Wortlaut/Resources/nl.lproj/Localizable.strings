@@ -96,6 +96,9 @@
 "search.none" = "Niets gevonden. Probeer alleen het begin van het woord.";
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";
 "me.title" = "Profiel";
+"me.group.app" = "Abonnement en app";
+"me.group.recording" = "Opname";
+"me.group.data" = "Gegevens";
 "me.appLanguage" = "Taal van de app";
 "me.appLanguage.system" = "Zoals de iPhone";
 "me.language" = "Herkenningstaal";

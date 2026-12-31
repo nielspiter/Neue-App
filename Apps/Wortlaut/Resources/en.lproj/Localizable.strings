@@ -96,6 +96,9 @@
 "search.none" = "Nothing found. Try just the beginning of the word.";
 "search.hint" = "Searches every transcript on this iPhone.";
 "me.title" = "Profile";
+"me.group.app" = "Plan and app";
+"me.group.recording" = "Recording";
+"me.group.data" = "Data";
 "me.appLanguage" = "App language";
 "me.appLanguage.system" = "Same as iPhone";
 "me.language" = "Recognition language";
