@@ -454,6 +454,7 @@
 "paywall.terms.month" = "Premier paiement le %1$@ : %2$@ pour un mois. Renouvelé chaque mois jusqu’à résiliation, au plus tard 24 heures avant l’échéance, dans les réglages de l’iPhone.";
 "paywall.plain.year" = "%@ aujourd’hui pour un an. Renouvelé chaque année jusqu’à résiliation, au plus tard 24 heures avant l’échéance, dans les réglages de l’iPhone.";
 "paywall.plain.month" = "%@ aujourd’hui pour un mois. Renouvelé chaque mois jusqu’à résiliation, au plus tard 24 heures avant l’échéance, dans les réglages de l’iPhone.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "paywall.link.restore" = "Restaurer";
 "paywall.link.terms" = "Conditions";
 "paywall.link.privacy" = "Confidentialité";

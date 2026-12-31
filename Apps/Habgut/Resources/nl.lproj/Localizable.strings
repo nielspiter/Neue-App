@@ -454,6 +454,7 @@
 "paywall.terms.month" = "Eerste afschrijving op %1$@: %2$@ voor een maand. Wordt elke maand verlengd tot je opzegt, uiterlijk 24 uur voor het einde, in de iPhone-instellingen.";
 "paywall.plain.year" = "Vandaag %@ voor een jaar. Wordt elk jaar verlengd tot je opzegt, uiterlijk 24 uur voor het einde, in de iPhone-instellingen.";
 "paywall.plain.month" = "Vandaag %@ voor een maand. Wordt elke maand verlengd tot je opzegt, uiterlijk 24 uur voor het einde, in de iPhone-instellingen.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "paywall.link.restore" = "Herstellen";
 "paywall.link.terms" = "Voorwaarden";
 "paywall.link.privacy" = "Privacy";

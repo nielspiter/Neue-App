@@ -286,6 +286,8 @@ final class HabgutTests: XCTestCase {
         let trial = HabgutPaywall.Offer(id: "y", yearly: true, price: "35,99 €", perMonth: "3,00 €", trialDays: 7)
         let day = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 7, to: now)).longText.replacingOccurrences(of: " ", with: "\u{00A0}")
         XCTAssertTrue(trial.terms(now: now).contains("35,99 €"))
+        XCTAssertTrue(trial.renewalLine.contains("35,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(trial.renewalLine, T("paywall.renewsLine"))
         XCTAssertTrue(trial.terms(now: now).contains(day), trial.terms(now: now))
         let plain = HabgutPaywall.Offer(id: "m", yearly: false, price: "4,99 €", perMonth: nil, trialDays: 0)
         XCTAssertEqual(plain.terms(now: now), T("paywall.plain.month", "4,99 €"))

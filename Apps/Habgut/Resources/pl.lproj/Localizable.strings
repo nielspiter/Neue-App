@@ -454,6 +454,7 @@
 "paywall.terms.month" = "Pierwsza opłata %1$@: %2$@ za miesiąc. Odnawia się co miesiąc, dopóki nie anulujesz, najpóźniej 24 godziny przed końcem, w ustawieniach iPhone’a.";
 "paywall.plain.year" = "Dziś %@ za rok. Odnawia się co rok, dopóki nie anulujesz, najpóźniej 24 godziny przed końcem, w ustawieniach iPhone’a.";
 "paywall.plain.month" = "Dziś %@ za miesiąc. Odnawia się co miesiąc, dopóki nie anulujesz, najpóźniej 24 godziny przed końcem, w ustawieniach iPhone’a.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "paywall.link.restore" = "Przywróć";
 "paywall.link.terms" = "Warunki";
 "paywall.link.privacy" = "Prywatność";

@@ -32,6 +32,13 @@ struct HabgutPaywall: View {
         let perMonth: String?
         let trialDays: Int
 
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let span: String = CoreText.current(yearly ? "period.year" : "period.month")
+            let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+            return T("paywall.renewsLine", amount)
+        }
+
         /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return yearly ? T("paywall.plain.year", price) : T("paywall.plain.month", price) }
@@ -86,7 +93,12 @@ struct HabgutPaywall: View {
             if big {
                 bigScroll(isShort: isShort)
                     // Größte Schrift: Der Kaufknopf bleibt sichtbar, Preise und Bedingungen rollen darüber.
-                    .bottomAction(isShown: choice != nil) { buy.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+                    .bottomAction(isShown: choice != nil) {
+                        VStack(spacing: 6) {
+                            buy.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                            renewalLine.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        }
+                    }
             } else {
                 ViewThatFits(in: .vertical) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -120,7 +132,8 @@ struct HabgutPaywall: View {
     private func bigScroll(isShort: Bool) -> some View {
         GeometryReader { geo in
             ScrollView {
-                FoldStack(fold: isShort ? geo.size.height - PageGrid.top - 20 : nil, maxGap: .greatestFiniteMagnitude) {
+                // Kleine Lücke: Sonst bliebe unter den Preisen eine leere Fläche. Der Text läuft über dem Knopf weich aus.
+                FoldStack(fold: isShort ? geo.size.height - PageGrid.top - 20 : nil, maxGap: 40) {
                     VStack(alignment: .leading, spacing: 0) {
                         head
                         plans.padding(.top, 12)
@@ -139,16 +152,17 @@ struct HabgutPaywall: View {
         }
     }
 
-    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest. Im ersten Ausschnitt stehen nur ganze Teile.
+    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest. Im ersten Ausschnitt stehen nur ganze Teile, außer dem Bild am Ende.
     private var shortPage: some View {
         VStack(spacing: 0) {
             GeometryReader { geo in
                 ScrollView {
-                    FoldStack(fold: geo.size.height - PageGrid.top, maxGap: .greatestFiniteMagnitude) {
+                    FoldStack(fold: geo.size.height - PageGrid.top) {
                         head
-                        PlanPicture().frame(maxWidth: 250).frame(maxWidth: .infinity).padding(.top, 12)
+                        // Die Abbuchung steht vor Nutzen und Bild, damit sie ohne Rollen zu lesen ist.
+                        fineprint.padding(.top, 10)
                         benefit.padding(.top, 12)
-                        fineprint.padding(.top, 12)
+                        PlanPicture().frame(maxWidth: 250).frame(maxWidth: .infinity).padding(.top, 12)
                     }
                     .padding(.horizontal, PageGrid.side)
                     .padding(.top, PageGrid.top)
@@ -160,6 +174,7 @@ struct HabgutPaywall: View {
             VStack(spacing: 0) {
                 plans
                 buy.padding(.top, 8)
+                renewalLine.padding(.top, 6)
                 links
             }
             .padding(.horizontal, PageGrid.side)
@@ -304,6 +319,19 @@ struct HabgutPaywall: View {
             .buttonStyle(MainButton())
             .disabled(buying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = choice {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Tone.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

@@ -454,6 +454,7 @@
 "paywall.terms.month" = "First charge on %1$@: %2$@ for one month. Renews monthly until you cancel, at least 24 hours before it ends, in iPhone Settings.";
 "paywall.plain.year" = "%@ today for one year. Renews yearly until you cancel, at least 24 hours before it ends, in iPhone Settings.";
 "paywall.plain.month" = "%@ today for one month. Renews monthly until you cancel, at least 24 hours before it ends, in iPhone Settings.";
+"paywall.renewsLine" = "%@, renews automatically";
 "paywall.link.restore" = "Restore";
 "paywall.link.terms" = "Terms";
 "paywall.link.privacy" = "Privacy";

@@ -454,6 +454,7 @@
 "paywall.terms.month" = "Erste Abbuchung am %1$@: %2$@ für einen Monat. Verlängert sich monatlich, bis du kündigst, spätestens 24 Stunden vor Ablauf in den iPhone-Einstellungen.";
 "paywall.plain.year" = "Heute %@ für ein Jahr. Verlängert sich jährlich, bis du kündigst, spätestens 24 Stunden vor Ablauf in den iPhone-Einstellungen.";
 "paywall.plain.month" = "Heute %@ für einen Monat. Verlängert sich monatlich, bis du kündigst, spätestens 24 Stunden vor Ablauf in den iPhone-Einstellungen.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "paywall.link.restore" = "Wiederherstellen";
 "paywall.link.terms" = "Bedingungen";
 "paywall.link.privacy" = "Datenschutz";

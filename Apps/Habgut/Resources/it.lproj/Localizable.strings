@@ -454,6 +454,7 @@
 "paywall.terms.month" = "Primo addebito il %1$@: %2$@ per un mese. Si rinnova ogni mese finché non disdici, entro 24 ore dalla scadenza, nelle impostazioni di iPhone.";
 "paywall.plain.year" = "%@ oggi per un anno. Si rinnova ogni anno finché non disdici, entro 24 ore dalla scadenza, nelle impostazioni di iPhone.";
 "paywall.plain.month" = "%@ oggi per un mese. Si rinnova ogni mese finché non disdici, entro 24 ore dalla scadenza, nelle impostazioni di iPhone.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "paywall.link.restore" = "Ripristina";
 "paywall.link.terms" = "Condizioni";
 "paywall.link.privacy" = "Privacy";
