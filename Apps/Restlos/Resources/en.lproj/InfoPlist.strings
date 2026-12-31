@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Restlos takes photos of your fridge to find matching recipes.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
