@@ -789,4 +789,48 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertGreaterThan(KlariloPaywall.advice(.scam).count, 1)
         XCTAssertEqual(KlariloPaywall.advice(.question).first, T("ask.fraudHint"))
     }
+
+    // MARK: Ergebnis des Betrugs-Checks: Urteil zuerst, drei nummerierte Schritte
+
+    /// In jeder Sprache ergibt der feste Rat genau drei Schritte, und kein Wort geht verloren.
+    func testFixedAdviceIsThreeStepsInEveryLanguage() throws {
+        for language in AppLanguageChoice.supported {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let text = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "scam.fixed", value: nil, table: nil)
+            let steps = PlainText.sentencesWithMarks(text)
+            XCTAssertEqual(steps.count, 3, language)
+            XCTAssertEqual(steps.joined(separator: " "), text, language)
+        }
+        XCTAssertEqual(FixedSteps.items, KlariloPaywall.advice(.scam))
+    }
+
+    /// Ohne Fund steht unter dem Urteil keine zweite Überschrift, also wird auch keine vorgelesen. Der Rest bleibt.
+    func testNoFindingIsReadWithoutASecondHeadline() {
+        let note = HelperNote(mode: "scam", title: "Titel", shortAnswer: "Satz.", scam: HelperNote.ScamPart(verdict: "likely_harmless"))
+        XCTAssertEqual(note.spokenParts(mode: .scam).map(\.id), ["verdict", "fixed", "answer.0"])
+        XCTAssertEqual(note.spokenParts(mode: .scam).first?.text.contains(T("stamp.harmless.sub")), true)
+        let unclear = HelperNote(mode: "scam", title: "Titel", shortAnswer: "Satz.", scam: HelperNote.ScamPart(verdict: "unclear"))
+        XCTAssertTrue(unclear.spokenParts(mode: .scam).contains { $0.id == "title" })
+    }
+
+    /// Kein Ergebnis des Betrugs-Checks trägt die Akzentfarbe: Grün hieße „sicher“.
+    func testVerdictIsNeverGreen() {
+        for verdict in [ScamVerdict.caution, .unclear, .likelyHarmless, .none] {
+            XCTAssertNotEqual(verdict.color, Look.accent)
+            XCTAssertNotEqual(verdict.color, Look.accentText)
+        }
+        XCTAssertEqual(ScamVerdict.likelyHarmless.color, Look.harmless)
+        XCTAssertEqual(ScamVerdict.likelyHarmless.cordTone.body, CordTone.gray.body)
+        XCTAssertEqual(ScamVerdict.caution.cordTone.body, CordTone.red.body)
+        XCTAssertEqual(ScamVerdict.unclear.cordTone.body, CordTone.amber.body)
+    }
+
+    /// Kurze Nachrichten stehen ganz da, lange erst nach einem Tipp.
+    func testShortMessagesAreShownWhole() {
+        XCTAssertTrue(MessageCard.isShort(""))
+        XCTAssertTrue(MessageCard.isShort(T("demo.call.question")))
+        XCTAssertTrue(MessageCard.isShort(String(repeating: "a", count: MessageCard.shortLength)))
+        XCTAssertFalse(MessageCard.isShort(String(repeating: "a", count: MessageCard.shortLength + 1)))
+        XCTAssertFalse(MessageCard.isShort("a\nb\nc\nd"))
+    }
 }

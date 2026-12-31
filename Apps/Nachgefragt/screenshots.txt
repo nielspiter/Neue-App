@@ -47,6 +47,8 @@ light
 15b-fr-betrug -shotStage 2 -seedDemo YES -startTab scam -AppleLanguages (fr) -AppleLocale fr_FR
 16-pl-fragen -shotStage 2 -seedDemo YES -startTab ask -AppleLanguages (pl) -AppleLocale pl_PL
 16b-pl-vorsicht -shotStage 2 -seedDemo YES -shotNote scam -AppleLanguages (pl) -AppleLocale pl_PL
+16c-pl-kein-klares-zeichen -shotStage 2 -seedDemo YES -shotNote harmless -AppleLanguages (pl) -AppleLocale pl_PL
+15c-fr-kein-klares-zeichen -shotStage 2 -seedDemo YES -shotNote harmless -AppleLanguages (fr) -AppleLocale fr_FR
 17-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
 dark
 08-fragen-dunkel -shotStage 2 -seedDemo YES -startTab ask

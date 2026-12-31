@@ -559,47 +559,29 @@ struct HookPicture: View {
     }
 }
 
-/// Die geprüfte Nachricht. Vorsicht: Sie hängt am Haken. Unklar: Darüber ein Knoten in Bernstein. Kein klares Zeichen: Die Schnur läuft grau vorbei.
-struct HookedCard: View {
-    let verdict: ScamVerdict
+/// Die geprüfte Nachricht: kurze Nachrichten ganz, lange auf zwei Zeilen gekürzt. Darunter kommt die Schnur mit den Schritten heraus.
+struct MessageCard: View {
     let caption: String
     let message: String
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsAll = false
-    @State private var isPulled = false
 
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var scale: CGFloat { isLarge ? 0.8 : 1 }
-    private var isHooked: Bool { verdict == .caution }
-    private var isHarmless: Bool { verdict == .likelyHarmless }
-    /// Das Loch liegt 24 pt unter der Oberkante, der Haken braucht darüber seine Höhe.
-    static func hookRoom(scale: CGFloat) -> CGFloat { 128 * scale - 24 + 6 }
+    /// So viele Zeichen stehen ohne Kürzen da: höchstens drei bis vier Zeilen.
+    nonisolated static let shortLength = 110
 
-    var body: some View {
-        card
-            .padding(.top, isHooked ? Self.hookRoom(scale: scale) : (isHarmless ? 62 : 122))
-            .padding(.trailing, isHarmless ? 40 : 0)
-            .overlay(alignment: .top) { if !isHooked && !isHarmless { knot } }
-            .overlay(alignment: .trailing) { if isHarmless { passingCord } }
-            .offset(y: isHooked && !isPulled ? 12 : 0)
-            .onAppear {
-                guard !isPulled else { return }
-                if reduceMotion || ScreenshotSupport.isShot { isPulled = true } else {
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { isPulled = true }
-                }
-            }
+    nonisolated static func isShort(_ message: String) -> Bool {
+        message.count <= shortLength && message.filter(\.isNewline).count <= 2
     }
 
-    private var card: some View {
+    var body: some View {
+        let isShort = Self.isShort(message)
         VStack(alignment: .leading, spacing: 3) {
             Text(caption).smallText().foregroundStyle(Look.mute)
             if !message.isEmpty {
                 Text(verbatim: message)
                     .font(.system(.subheadline))
                     .foregroundStyle(Look.ink)
-                    .lineLimit(showsAll ? nil : 2)
-                if message.count > 70 {
+                    .lineLimit(isShort || showsAll ? nil : 2)
+                if !isShort {
                     Button(showsAll ? T("note.message.less") : T("note.message.all")) { showsAll.toggle() }
                         .font(Look.linkFont)
                         .foregroundStyle(Look.accentText)
@@ -609,61 +591,12 @@ struct HookedCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
-        .padding(.top, isHooked ? 44 : 14)
-        .padding(.bottom, 14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Look.card)
                 .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
         }
-        .background { if isHooked { hook(inFront: false) } }
-        .overlay { if isHooked { hook(inFront: true) } }
-    }
-
-    /// Hinter der Karte der ganze Haken, davor nur der Teil bis zum Loch.
-    private func hook(inFront: Bool) -> some View {
-        let reach: CGFloat = 520
-        let scale = self.scale
-        return GeometryReader { proxy in
-            Canvas { context, _ in
-                let hole = CGPoint(x: proxy.size.width * 0.55, y: reach + 24)
-                let eye = CGPoint(x: hole.x - 35 * scale, y: hole.y - 128 * scale)
-                var local = context
-                if inFront {
-                    local.fill(
-                        Path(ellipseIn: CGRect(x: hole.x - 10, y: hole.y - 10.5, width: 26, height: 21)),
-                        with: .color(Look.dynamic(light: 0x5B6370, dark: 0x000000))
-                    )
-                    local.clip(to: Path(CGRect(x: 0, y: 0, width: hole.x + 2, height: reach + 60)))
-                }
-                CordInk.vertical(x: eye.x, from: 0, to: eye.y - 7 * scale, width: 9, tone: .red, in: local)
-                CordInk.hook(eye: eye, scale: scale, tone: .red, in: local)
-            }
-            .frame(width: proxy.size.width, height: reach + 60)
-            .offset(y: -reach)
-        }
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-
-    /// Der Knoten aus dem Einstieg in Bernstein: noch nicht entwirrt.
-    private var knot: some View {
-        KnotCord(scale: 0.42, tone: .amber, depth: 330, endBead: 0)
-            .offset(x: 40, y: -50)
-            .accessibilityHidden(true)
-    }
-
-    private var passingCord: some View {
-        Canvas { context, size in
-            CordInk.vertical(x: size.width / 2, from: 9, to: size.height - 9, width: 9, tone: .gray, in: context)
-            CordInk.wrap(at: CGPoint(x: size.width / 2, y: 10), angle: .degrees(-90), width: 9, tone: .gray, in: context)
-            CordInk.wrap(at: CGPoint(x: size.width / 2, y: size.height - 10), angle: .degrees(90), width: 9, tone: .gray, in: context)
-        }
-        .frame(width: 20)
-        // Beginnt neben „Zurück“: Weiter oben liefe die Schnur durch die Batterieanzeige.
-        .padding(.top, 4)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
     }
 }
 

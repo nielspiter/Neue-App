@@ -37,6 +37,9 @@ Offene Punkte:
 ## Gestaltung „Die Schnur“ (Meisterentwurf 25.12.2026)
 
 - Verschlungen = Frage, gerade = Antwort, Haken = Betrug. Alles gezeichnet in `Sources/Views/Cord.swift`, keine Fotos, darum keine Bildnachweise.
+- **Ergebnis des Betrugs-Checks** (31.12.2026): Urteil zuerst (nie Grün), dann die Nachricht (bis 110 Zeichen ganz), der feste Rat in drei
+  nummerierten Schritten an der Schnur in der Farbe des Urteils, ein gefüllter Anruf-Knopf. Unten fest „Vorlesen“, „In Not? 112 anrufen“ und
+  „Schon geklickt oder bezahlt?“. Bei „Vorsicht“ steht der Haken neben dem Wort.
 - Eigener Einstieg (`KlariloRoot`) und eigene Bezahlseite (`KlariloPaywall`, 40 Perlen, die hellen sind gratis); der Kern bleibt unverändert.
 - Rot nur bei „Vorsicht“, „Schon geklickt oder bezahlt?“ und Notruf. Das Wort „Zettel“ gibt es für Nutzer nicht mehr, es heißt „Antwort“.
 - Beispieldaten (`-seedDemo YES`) ersetzen vorhandene Antworten und tragen eine erfundene Vertrauensperson mit Filmnummer ein.

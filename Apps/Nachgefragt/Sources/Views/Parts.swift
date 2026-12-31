@@ -12,6 +12,15 @@ extension ScamVerdict {
         case .unclear, .none: return Look.unclear
         }
     }
+
+    /// Schnur an den Schritten: dieselbe Bedeutung wie das Urteil, nie Grün.
+    var cordTone: CordTone {
+        switch self {
+        case .caution: return .red
+        case .likelyHarmless: return .gray
+        case .unclear, .none: return .amber
+        }
+    }
 }
 
 extension View {
@@ -308,6 +317,83 @@ struct FixedAdvice: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Der feste Rat auf dem Ergebnis, Satz für Satz mit Nummer. Die Schnur kommt aus der Karte mit der Nachricht und endet im Knopf darunter.
+/// Bei sehr großer Schrift gehört die Breite dem Wort: Dort steht die Nummer im Text, ohne Schnur.
+struct FixedSteps: View {
+    let verdict: ScamVerdict
+    let isReading: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
+    /// So weit läuft die Schnur hinter Karte und Knopf, damit an den runden Ecken keine Lücke bleibt.
+    private static let overlap: CGFloat = 8
+
+    /// Derselbe Wortlaut wie `scam.fixed`, in einzelnen Sätzen.
+    nonisolated static var items: [String] { PlainText.sentencesWithMarks(T("scam.fixed")) }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isLarge ? 14 : 10) {
+            ForEach(Array(Self.items.enumerated()), id: \.offset) { index, item in
+                row(index + 1, item)
+            }
+        }
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .leading) {
+            if !isLarge { CordColumn(tone: verdict.cordTone).padding(.vertical, -Self.overlap) }
+        }
+        .coordinateSpace(.named(CordColumn.space))
+    }
+
+    private func row(_ number: Int, _ item: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            if !isLarge { badge(number).frame(width: CordColumn.center * 2) }
+            Text(verbatim: isLarge ? "\(number). \(item)" : item)
+                .font(Look.lead.weight(.semibold))
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .spokenMark(isReading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(number). \(item)")
+    }
+
+    private func badge(_ number: Int) -> some View {
+        let side: CGFloat = min(circle, CordColumn.center * 2 - 6)
+        return Text(verbatim: String(number))
+            .font(.system(size: side * 0.58, weight: .semibold))
+            .foregroundStyle(Look.paper)
+            .frame(width: side, height: side)
+            .background(verdict.color, in: Circle())
+            // Schmaler Ring in Grundfarbe: Die Zahl löst sich von der Schnur.
+            .background { Circle().fill(Look.paper).padding(-3) }
+    }
+}
+
+/// „In Not? 112 anrufen“ als kurzer roter Verweis neben „Vorlesen“. Ohne belegte Nummer der Satz „örtlicher Notruf“.
+struct EmergencyLink: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let number = EmergencyNumber.current {
+            Button { if let url = EmergencyNumber.dialURL(number) { openURL(url) } } label: {
+                Text(T("need.call", number))
+                    .font(Look.linkFont)
+                    .foregroundStyle(Look.alarmInk)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            NeedLine(part: .emergency)
+        }
     }
 }
 

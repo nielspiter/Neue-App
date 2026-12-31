@@ -3,7 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Eine Antwort. Frage: Überschrift, Kurzantwort und die Schritte an der geraden Schnur, unten fest „Vorlesen“.
-/// Betrugs-Check: die Nachricht am Haken, das Urteil groß, der wichtigste Rat zuerst, unten fest „Schon geklickt oder bezahlt?“.
+/// Betrugs-Check: das Urteil groß, die Nachricht, der feste Rat in drei Schritten und der Anruf. Unten fest „Vorlesen“, „In Not? 112“ und
+/// „Schon geklickt oder bezahlt?“.
 /// Der gerade vorgelesene Satz ist hinterlegt.
 struct NoteScreen: View {
     @Environment(CoreServices.self) private var core
@@ -19,6 +20,8 @@ struct NoteScreen: View {
     @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
     /// Das Urteil ist das größte Wort der App (62 pt bei Werkseinstellung).
     @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = 52.7
+    /// „Kein klares Zeichen gefunden“ und andere lange Urteile: zwei Zeilen in 38 pt.
+    @ScaledMetric(relativeTo: .largeTitle) private var longVerdictSize: CGFloat = 32.3
     @ScaledMetric(relativeTo: .body) private var playSide: CGFloat = 44
     /// Platz unter „Darum“ bis zur festen Zeile: Abstand, erste Textzeile und der weiche Auslauf (30 pt).
     @ScaledMetric(relativeTo: .title3) private var reasonsLine: CGFloat = 66
@@ -69,6 +72,8 @@ struct NoteScreen: View {
 
     /// Platz für „Zurück“, das beim Rollen stehen bleibt.
     private static let belowBack: CGFloat = 72
+    /// Beim Urteil knapper: Schritte und Anruf sollen ins erste Bild.
+    private static let belowBackTight: CGFloat = 62
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -94,7 +99,8 @@ struct NoteScreen: View {
             }
             statusLines
             // Bei einer Frage in normaler Schrift stehen die Zeilen fest unten (`foot`).
-            if zettel.showsNeedLine, zettel.mode == .scam { NeedLine() }
+            // Beim Betrugs-Check steht dort nur der Notruf, das Krisentelefon hier.
+            if zettel.showsNeedLine, zettel.mode == .scam { NeedLine(part: .crisis) }
             actions(zettel)
         }
     }
@@ -155,33 +161,21 @@ struct NoteScreen: View {
     @ViewBuilder
     private func verdictPart(_ zettel: Zettel, pageHeight: CGFloat) -> some View {
         let note = zettel.note
-        HookedCard(verdict: note.verdict, caption: ScamWords.caption(note.verdict, source: zettel.source), message: cardText(zettel))
-        VStack(alignment: .leading, spacing: 6) {
-            Text(ScamWords.title(note.verdict))
-                .font(.system(size: verdictSize, weight: .semibold))
-                .tracking(-2)
-                .foregroundStyle(note.verdict.color)
-                .lineLimit(ScamWords.title(note.verdict).count > 14 ? 2 : 1)
-                .minimumScaleFactor(0.5)
-                .fixedSize(horizontal: false, vertical: true)
-                // Luft um das große Wort sparen, damit „Vorlesen“ auf kleinen iPhones ganz ins erste Bild passt.
-                .padding(.vertical, isLarge ? 0 : -5)
-            Group {
-                Text(ScamWords.subtitle(note.verdict))
-                Text(note.title).spokenMark(current == "title")
-            }
-            .font(isLarge ? Look.noteTitle : Look.sectionTitle)
-            .foregroundStyle(Look.ink)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .spokenMark(current == "verdict")
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        verdictHead(note)
         alerts(zettel)
-        advicePart(zettel)
-        reasons(note, pageHeight: pageHeight)
+        // Bei sehr großer Schrift zuerst „Vorlesen“: Wer so groß liest, hört lieber zu. Sonst steht beides fest unten (`foot`).
+        if isLarge {
+            player(zettel)
+            if zettel.showsNeedLine { EmergencyLink() }
+        }
+        // Ohne Abstand: Die Schnur läuft aus der Karte durch die Schritte in den Knopf.
+        VStack(spacing: 0) {
+            MessageCard(caption: ScamWords.caption(note.verdict, source: zettel.source), message: cardText(zettel)).zIndex(1)
+            FixedSteps(verdict: note.verdict, isReading: current == "fixed")
+            askSomeone(zettel).zIndex(1)
+        }
         furtherAdvice(note)
+        reasons(note, pageHeight: pageHeight)
         carefulBox(note)
         unsurePart(note)
         if isLarge { shortWarning(note) }
@@ -190,16 +184,40 @@ struct NoteScreen: View {
         stampLine(zettel)
     }
 
-    /// Der wichtigste Rat, wen man fragt und „Vorlesen“.
-    @ViewBuilder
-    private func advicePart(_ zettel: Zettel) -> some View {
-        // Das Tempo steht hier nicht: Es wird im Profil eingestellt. Einziger kräftiger Knopf ist der Anruf.
-        // Bei sehr großer Schrift zuerst „Vorlesen“: Wer so groß liest, hört lieber zu.
-        if isLarge { player(zettel) }
-        FixedAdvice().spokenMark(current == "fixed")
-        firstAdvice(zettel.note)
-        askSomeone(zettel)
-        if !isLarge { player(zettel) }
+    /// Das Urteil steht zuerst. Bei „Vorsicht“ hängt der Haken daneben; bei sehr großer Schrift gehört die Breite dem Wort.
+    private func verdictHead(_ note: HelperNote) -> some View {
+        let title = ScamWords.title(note.verdict)
+        let isLong = title.count > 14
+        let size: CGFloat = isLong ? longVerdictSize : verdictSize
+        let subFont: Font = note.verdict == .caution ? Look.sectionTitle : Look.bodyStrong
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 12) {
+                Text(title)
+                    .font(.system(size: size, weight: .semibold))
+                    .tracking(isLong ? -1 : -2)
+                    .foregroundStyle(note.verdict.color)
+                    .lineLimit(isLong ? 2 : 1)
+                    .minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Luft um das große Wort sparen, damit der Anruf auch auf kleinen iPhones früh kommt.
+                    .padding(.vertical, isLarge || isLong ? 0 : -5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if note.verdict == .caution, !isLarge { HookPicture(scale: 0.42) }
+            }
+            Group {
+                Text(ScamWords.subtitle(note.verdict))
+                // Ohne Fund sagte die Überschrift nur noch einmal dasselbe wie das Urteil.
+                if note.verdict != .likelyHarmless { Text(note.title).spokenMark(current == "title") }
+            }
+            .font(isLarge ? Look.noteTitle : subFont)
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .spokenMark(current == "verdict")
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .padding(.top, Self.belowBackTight)
     }
 
     /// Text der Nachricht; war sie nur auf Fotos zu sehen, deren Anzahl.
@@ -208,28 +226,15 @@ struct NoteScreen: View {
         return photoLine(zettel) ?? ""
     }
 
-    @ViewBuilder
-    private func firstAdvice(_ note: HelperNote) -> some View {
-        if let first = note.shownToDo.first {
-            Text(first)
-                .font(Look.lead)
-                .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .spokenMark(current == "todo.0")
-        }
-    }
-
     /// Anrufen, wenn eine Nummer eingetragen ist, sonst die Antwort jemandem schicken.
     @ViewBuilder
     private func askSomeone(_ zettel: Zettel) -> some View {
         let person = TrustedPerson(name: trustedName, phone: trustedPhone)
-        // Ohne Verdacht bleibt der Knopf da, aber ruhig.
-        let kind: WordButtonStyle.Kind = zettel.note.verdict.isSuspicious ? .filled : .outlined
         if let call = person.callURL {
-            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: kind, showsPhone: true)
+            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .filled, showsPhone: true)
         } else {
             ShareLink(item: shareText(zettel)) { Text(T("scam.askSomeone")) }
-                .buttonStyle(WordButtonStyle(kind: kind))
+                .buttonStyle(.word)
         }
     }
 
@@ -258,13 +263,14 @@ struct NoteScreen: View {
         }
     }
 
+    /// Der Rat zu dieser Nachricht, nach den drei festen Schritten. Eigene Überschrift, darum beginnt die Zählung neu.
     @ViewBuilder
     private func furtherAdvice(_ note: HelperNote) -> some View {
-        let rest = Array(note.shownToDo.dropFirst())
-        if !rest.isEmpty {
+        let items = note.shownToDo
+        if !items.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 heading(T("scam.todo.more"))
-                NumberedList(rest, start: 2, prefix: "todo", current: current)
+                NumberedList(items, prefix: "todo", current: current)
             }
         }
     }
@@ -283,6 +289,7 @@ struct NoteScreen: View {
             }
         } else {
             VStack(spacing: 5) {
+                if !isLarge { listenOrCall(zettel).padding(.horizontal, Look.gutter) }
                 AlarmRow {
                     reader.pause()
                     showsAftermath = true
@@ -291,6 +298,31 @@ struct NoteScreen: View {
             }
             .padding(.top, 4)
             .padding(.bottom, 4)
+        }
+    }
+
+    /// „Vorlesen“ und „In Not? 112 anrufen“ in einer Zeile, der Notruf wenn nötig auf zwei Zeilen; erst dann untereinander.
+    @ViewBuilder
+    private func listenOrCall(_ zettel: Zettel) -> some View {
+        if zettel.showsNeedLine {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    playButton(zettel).fixedSize()
+                    Spacer(minLength: 0)
+                    EmergencyLink().fixedSize()
+                }
+                HStack(spacing: 12) {
+                    playButton(zettel).fixedSize()
+                    EmergencyLink().frame(idealWidth: 130, maxWidth: .infinity, alignment: .trailing)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    playButton(zettel)
+                    EmergencyLink()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            player(zettel)
         }
     }
 
@@ -344,7 +376,7 @@ struct NoteScreen: View {
     }
 
     private func playButton(_ zettel: Zettel) -> some View {
-        let isQuiet = zettel.mode == .scam && zettel.note.verdict != .likelyHarmless
+        let isQuiet = zettel.mode == .scam
         return Button {
             switch reader.state {
             case .idle: speak(zettel)
