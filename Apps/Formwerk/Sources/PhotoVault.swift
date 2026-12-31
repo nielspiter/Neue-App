@@ -101,7 +101,7 @@ enum FormStore {
     static func open() -> (container: ModelContainer, isPersistent: Bool) {
         do {
             try PhotoVault.prepare(PhotoVault.storeFolder, protection: .completeUnlessOpen)
-            moveOldStore()
+            try moveOldStore()
             let configuration = ModelConfiguration(schema: schema, url: PhotoVault.storeFolder.appendingPathComponent(fileName))
             let container = try ModelContainer(for: schema, configurations: [configuration])
             protectFiles()
@@ -115,18 +115,20 @@ enum FormStore {
     }
 
     /// Frühere Fassungen legten die Datenbank offen in `Application Support` ab.
-    private static func moveOldStore() {
+    /// Die Datenbank selbst zieht zuletzt um: Klappt etwas nicht, liegt sie noch am alten Platz, und der nächste Start macht weiter.
+    /// Sonst entstünde am neuen Platz eine leere, und der alte Verlauf käme nie wieder.
+    static func moveOldStore(from support: URL = PhotoVault.support, to folder: URL = PhotoVault.storeFolder) throws {
         let manager = FileManager.default
-        let new = PhotoVault.storeFolder.appendingPathComponent(fileName)
-        let old = PhotoVault.support.appendingPathComponent("default.store")
-        guard manager.fileExists(atPath: old.path), !manager.fileExists(atPath: new.path) else { return }
-        for ending in ["", "-wal", "-shm"] {
-            try? manager.moveItem(at: PhotoVault.support.appendingPathComponent("default.store" + ending),
-                                  to: PhotoVault.storeFolder.appendingPathComponent(fileName + ending))
+        guard manager.fileExists(atPath: support.appendingPathComponent("default.store").path),
+              !manager.fileExists(atPath: folder.appendingPathComponent(fileName).path) else { return }
+        // Zuerst die ausgelagerten Fotos und die Begleitdateien.
+        let names: [(old: String, new: String)] = [(".default_SUPPORT", ".Formwerk_SUPPORT"), ("default.store-wal", fileName + "-wal"),
+                                                   ("default.store-shm", fileName + "-shm"), ("default.store", fileName)]
+        for name in names {
+            let old = support.appendingPathComponent(name.old)
+            guard manager.fileExists(atPath: old.path) else { continue }
+            try manager.moveItem(at: old, to: folder.appendingPathComponent(name.new))
         }
-        // Ausgelagerte Fotos der alten Datenbank.
-        try? manager.moveItem(at: PhotoVault.support.appendingPathComponent(".default_SUPPORT"),
-                              to: PhotoVault.storeFolder.appendingPathComponent(".Formwerk_SUPPORT"))
     }
 
     private static func protectFiles() {

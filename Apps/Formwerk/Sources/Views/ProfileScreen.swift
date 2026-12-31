@@ -322,7 +322,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        CheckInStore.deleteEverything(in: context)
+        guard CheckInStore.deleteEverything(in: context) else { return }
         badges.reset()
         checkInReminder = false
         trainingReminder = false

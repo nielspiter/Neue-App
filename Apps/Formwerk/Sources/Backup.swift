@@ -77,7 +77,8 @@ enum Backup {
                 extras.append(data)
             }
             if extras.isEmpty, let old = checkIn.extraPhotos {
-                extras = (try? JSONDecoder().decode([Data].self, from: old)) ?? []
+                guard let stored = try? JSONDecoder().decode([Data].self, from: old) else { throw BackupError.photoMissing }
+                extras = stored
             }
             result.checkIns.append(BackupArchive.Entry(
                 id: checkIn.id, date: checkIn.date, photo: photo, extras: extras, outline: checkIn.outlineData,

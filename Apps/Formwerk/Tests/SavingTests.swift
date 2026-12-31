@@ -37,6 +37,42 @@ final class SavingTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<CheckIn>()).count, 1)
     }
 
+    func testDeletingEverythingThatFailsKeepsEntriesAndPhotos() throws {
+        let context = try memory()
+        try CheckInStore.add(images: [ExampleBody.room(size: CGSize(width: 300, height: 400))], outline: nil, analysis: nil, in: context)
+        context.insert(BodyMeasure(weightKg: 80))
+        try context.save()
+        let name = try XCTUnwrap(context.fetch(FetchDescriptor<CheckIn>()).first).photoFile
+        defer { PhotoVault.remove([name]) }
+        XCTAssertFalse(CheckInStore.deleteEverything(in: context, saving: { _ in throw Full() }))
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertNotNil(PhotoVault.load(name))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<CheckIn>()).count, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<BodyMeasure>()).count, 1)
+    }
+
+    /// Die alte Datenbank zieht zuletzt um: Scheitert ein Teil, liegt sie noch am alten Platz, und der nächste Versuch macht weiter.
+    func testOldDatabaseMovesLast() throws {
+        let manager = FileManager.default
+        let base = manager.temporaryDirectory.appendingPathComponent("umzug-\(UUID().uuidString)", isDirectory: true)
+        defer { try? manager.removeItem(at: base) }
+        let folder = base.appendingPathComponent("Verlauf", isDirectory: true)
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("alt".utf8).write(to: base.appendingPathComponent("default.store"))
+        try Data("neueste".utf8).write(to: base.appendingPathComponent("default.store-wal"))
+        // Der Platz der Begleitdatei ist belegt: Der Umzug scheitert.
+        let blocked = folder.appendingPathComponent(FormStore.fileName + "-wal")
+        try Data("x".utf8).write(to: blocked)
+        let new = folder.appendingPathComponent(FormStore.fileName)
+        XCTAssertThrowsError(try FormStore.moveOldStore(from: base, to: folder))
+        XCTAssertFalse(manager.fileExists(atPath: new.path))
+        XCTAssertTrue(manager.fileExists(atPath: base.appendingPathComponent("default.store").path))
+        try manager.removeItem(at: blocked)
+        try FormStore.moveOldStore(from: base, to: folder)
+        XCTAssertEqual(try Data(contentsOf: new), Data("alt".utf8))
+        XCTAssertEqual(try Data(contentsOf: blocked), Data("neueste".utf8))
+    }
+
     func testOldPhotosMoveAllOrNone() {
         var removed: [String] = []
         var count = 0

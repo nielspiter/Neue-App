@@ -341,16 +341,22 @@ enum CheckInStore {
         OutlineCache.shared.clear()
     }
 
-    static func deleteEverything(in context: ModelContext) {
-        // Einzeln löschen: So verschwinden auch ausgelagerte Fotos aus früheren Fassungen sicher.
-        for checkIn in (try? context.fetch(FetchDescriptor<CheckIn>())) ?? [] { context.delete(checkIn) }
-        for workout in (try? context.fetch(FetchDescriptor<Workout>())) ?? [] { context.delete(workout) }
-        for measure in (try? context.fetch(FetchDescriptor<BodyMeasure>())) ?? [] { context.delete(measure) }
-        try? context.save()
+    /// `false` = ließ sich nicht löschen. Dann bleibt alles stehen, auch die Fotos, und die App sagt es.
+    @discardableResult
+    static func deleteEverything(in context: ModelContext, saving write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        let isGone = context.keep(by: { store in
+            // Einzeln löschen: So verschwinden auch ausgelagerte Fotos aus früheren Fassungen sicher.
+            for checkIn in try store.fetch(FetchDescriptor<CheckIn>()) { store.delete(checkIn) }
+            for workout in try store.fetch(FetchDescriptor<Workout>()) { store.delete(workout) }
+            for measure in try store.fetch(FetchDescriptor<BodyMeasure>()) { store.delete(measure) }
+            if let write { try write(store) } else { try store.save() }
+        })
+        guard isGone else { return false }
         PhotoVault.removeAll()
         PhotoVault.clearCaches()
         PhotoCache.shared.clear()
         OutlineCache.shared.clear()
+        return true
     }
 
     /// Alle Fotos eines Check-ins als Dateien ablegen, ganz oder gar nicht: Gelingt eines nicht (voller Speicher), bleiben sie in der
