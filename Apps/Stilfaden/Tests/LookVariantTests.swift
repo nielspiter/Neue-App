@@ -1,0 +1,125 @@
+import PhotoCore
+import SwiftData
+import SwiftUI
+import XCTest
+@testable import Stilfaden
+
+/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): Schalter, Wetterfrage und Platz für die Tragetage neben den Namen.
+@MainActor
+final class LookVariantTests: XCTestCase {
+    // MARK: Schalter
+
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic, "im Store gilt eine gespeicherte Wahl nicht")
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+    }
+
+    func testDeleteAllResetsTheLook() throws {
+        let suite: String = "stilfaden.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("bold", forKey: LookVariant.storageKey)
+        Wardrobe.clearSettings(defaults)
+        XCTAssertNil(defaults.string(forKey: LookVariant.storageKey))
+    }
+
+    func testWeatherIsNotAskedTwice() {
+        XCTAssertEqual(TodayHead.quiet(.weather), .caption, "im Kopf steht schon ein Wetter")
+        XCTAssertEqual(TodayHead.quiet(.firstWeather), .firstWeather, "noch nie gewählt: einmal fragen")
+        XCTAssertEqual(TodayHead.quiet(.note("Ja")), .note("Ja"))
+    }
+
+    // MARK: Platz der Namen
+
+    /// iPhone Air und iPhone SE: Oberteil und Hose, auch mit Schuhen, zeigen, wie oft sie getragen sind.
+    func testWearLineFitsTheUsualOutfits() {
+        for area in [CGSize(width: 420, height: 560), CGSize(width: 375, height: 390)] {
+            for kinds in [[GarmentCategory.top, .bottom], [.top, .bottom, .shoes]] {
+                XCTAssertTrue(StagePlan.fitsWearLine(kinds, height: high(kinds, in: area), line: 20), "\(area) \(kinds)")
+            }
+        }
+    }
+
+    /// Sechs Teile oder wenig Höhe: Dann fehlt die Zeile, statt dass sich etwas drängt.
+    func testWearLineIsLeftOutWithoutRoom() {
+        let six: [GarmentCategory] = [.outerwear, .top, .bottom, .shoes, .bag, .accessory]
+        XCTAssertFalse(StagePlan.fitsWearLine(six, height: 380, line: 20))
+        XCTAssertFalse(StagePlan.fitsWearLine([.top, .bottom, .shoes], height: 300, line: 20))
+    }
+
+    /// Wo die Zeile steht, liegt kein Name auf einem anderen, keiner ragt hinaus und keiner reicht weiter in die Nadel als ohne sie.
+    func testWearLineNeverCrowdsNamesOrNeedle() {
+        let sets: [[GarmentCategory]] = [[.dress], [.dress, .shoes], [.top, .bottom], [.top, .bottom, .shoes], [.top, .bottom, .bag],
+                                         [.outerwear, .top, .bottom], [.outerwear, .top, .bottom, .shoes]]
+        for kinds in sets {
+            for hem in [CGFloat(330), 425, 504] {
+                for height in stride(from: CGFloat(280), through: 620, by: 20) {
+                    guard StagePlan.fitsWearLine(kinds, height: height, hem: hem, line: 20) else { continue }
+                    let compact: Bool = StagePlan.isCompact(kinds)
+                    let plain: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem)
+                    let tops: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem, extra: 20)
+                    let needle: CGFloat = StagePlan.needleTop(kinds, height: height, hem: hem)
+                    var free: CGFloat = 0
+                    for index in tops.indices {
+                        let block: CGFloat = StagePlan.block(kinds[index], compact: compact)
+                        XCTAssertGreaterThanOrEqual(tops[index], free - 0.01)
+                        free = tops[index] + block + 20
+                        XCTAssertLessThanOrEqual(free, max(needle, plain[index] + block) + 0.51)
+                    }
+                    XCTAssertLessThanOrEqual(free, height + 0.01)
+                }
+            }
+        }
+    }
+
+    /// Höhe der Figur, wie die Ansicht sie rechnet.
+    private func high(_ kinds: [GarmentCategory], in area: CGSize) -> CGFloat {
+        let tall: CGFloat = StagePlan.tall(kinds)
+        let factor: CGFloat = min((area.height - 10) / tall, (area.width - 201) / StagePlan.size.width)
+        return tall * factor
+    }
+
+    /// Sechs Teile auf dem iPhone SE: Kein Name steht auf einem anderen, alle bleiben in der Fläche.
+    func testNamesNeverShareOnePlace() {
+        let kinds: [GarmentCategory] = [.outerwear, .top, .bottom, .shoes, .bag, .accessory]
+        for height in stride(from: CGFloat(320), through: 620, by: 20) {
+            let tops: [CGFloat] = StagePlan.labels(kinds, height: height)
+            for index in tops.indices.dropFirst() {
+                XCTAssertGreaterThanOrEqual(tops[index] - tops[index - 1], 52, "\(height)")
+            }
+            XCTAssertLessThanOrEqual((tops.last ?? 0) + 52, height)
+        }
+    }
+
+    // MARK: Beispiele für Bildschirmfotos
+
+    #if DEBUG
+    func testSeedsForSpecialPictures() throws {
+        let container = try ModelContainer(for: Garment.self, Look.self, WearEvent.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let suite: String = "stilfaden.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for name in ["demo.blueshirt", "demo.scarf"] {
+            let category: GarmentCategory = name == "demo.scarf" ? .accessory : .top
+            let garment = Garment(name: T(name), category: category, colorName: "", colorHex: "#A4B9DA")
+            garment.wearCount = 4
+            context.insert(garment)
+            if category == .top { PlanStore.set([garment.uid], for: .now, defaults: defaults) }
+        }
+        try context.save()
+        Wardrobe.seedExtras("six:never", context: context, defaults: defaults)
+        let planned = PlanStore.ids(for: .now, defaults: defaults)
+        XCTAssertEqual(planned.count, 5)
+        let all = try context.fetch(FetchDescriptor<Garment>())
+        let chosen = all.filter { planned.contains($0.uid) }
+        XCTAssertEqual(chosen.count, 5)
+        XCTAssertTrue(chosen.allSatisfy { $0.wearCount == 0 && $0.lastWorn == nil })
+    }
+    #endif
+}

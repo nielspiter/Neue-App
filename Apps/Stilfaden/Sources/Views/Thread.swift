@@ -674,10 +674,11 @@ enum StagePlan {
     }
 
     /// Oberkanten der Namen: jeder auf Höhe seines Teils, keiner über einem anderen, alle in der Fläche.
-    static func labels(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem) -> [CGFloat] {
+    /// `extra`: Höhe der Zeile mit den Tragetagen, wenn sie unter jedem Namen steht.
+    static func labels(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem, extra: CGFloat = 0) -> [CGFloat] {
         let scale = height / tall(kinds, hem: hem), compact = isCompact(kinds)
         let pictures = showsBesidePicture(kinds, height: height)
-        let blocks: [CGFloat] = kinds.map { pictures ? block($0, compact: compact) : (compact ? 64 : 92) }
+        let blocks: [CGFloat] = kinds.map { extra + (pictures ? block($0, compact: compact) : (compact ? 64 : 92)) }
         let sum: CGFloat = blocks.reduce(0, +)
         // Notfalls stehen alle Namen in gleichen Abständen, nie zwei auf derselben Stelle.
         if sum > height, !kinds.isEmpty { return kinds.indices.map { CGFloat($0) * height / CGFloat(kinds.count) } }
@@ -704,6 +705,28 @@ enum StagePlan {
             limit = tops[index]
         }
         return tops
+    }
+
+    /// Passt unter jeden Namen noch eine Zeile? Nur wenn alle ganz hineinpassen und keiner dadurch weiter in die Nadel reicht.
+    static func fitsWearLine(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem, line: CGFloat) -> Bool {
+        let compact = isCompact(kinds)
+        let blocks: [CGFloat] = kinds.map { block($0, compact: compact) }
+        let needed: CGFloat = blocks.reduce(0, +) + line * CGFloat(kinds.count)
+        guard needed <= height else { return false }
+        let plain: [CGFloat] = labels(kinds, height: height, hem: hem)
+        let tops: [CGFloat] = labels(kinds, height: height, hem: hem, extra: line)
+        let needle: CGFloat = needleTop(kinds, height: height, hem: hem)
+        return kinds.indices.allSatisfy { index in
+            let before: CGFloat = plain[index] + blocks[index]
+            let after: CGFloat = tops[index] + blocks[index] + line
+            return after <= max(before, needle) + 0.5
+        }
+    }
+
+    /// Oberkante der schräg liegenden Nadel samt etwas Luft, in Punkten der Fläche.
+    static func needleTop(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem) -> CGFloat {
+        let scale: CGFloat = height / tall(kinds, hem: hem)
+        return (needle(kinds, hem: hem).y - 24) * scale - 6
     }
 
     /// Fadenbögen durch die Figur, jedes Ende liegt auf einem Teil.

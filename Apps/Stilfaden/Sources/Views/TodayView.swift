@@ -294,14 +294,8 @@ struct TodayView: View {
     private var stage: some View {
         TabView(selection: $page) {
             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
-                Group {
-                    if isBold {
-                        BoldStage(pieces: pieces(item), owned: owned, day: today, active: page == index) { sheet = .swap($0.uid) }
-                    } else {
-                        OutfitStage(pieces: pieces(item), owned: owned, active: page == index) { sheet = .swap($0.uid) }
-                    }
-                }
-                .tag(index)
+                OutfitStage(pieces: pieces(item), owned: owned, showsWear: isBold, active: page == index) { sheet = .swap($0.uid) }
+                    .tag(index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -684,10 +678,14 @@ struct OutfitStage: View {
     let pieces: [Garment]
     /// Teile je Art im Schrank; `nil` = nur Namen, ohne „Tauschen“ (geteiltes Bild, Kombi bauen).
     var owned: [GarmentCategory: Int]?
+    /// Neue Gestaltung: unter jedem Namen leise, wie oft das Teil getragen ist, wo Platz dafür ist.
+    var showsWear = false
     /// Nur die sichtbare Seite näht.
     var active = true
     let onTap: (Garment) -> Void
     @State private var drawn: CGFloat = 1
+    /// Höhe der Zeile mit den Tragetagen.
+    @ScaledMetric(relativeTo: .footnote) private var wearLine: CGFloat = 20
 
     private var shown: [Garment] { Array(BodyOrder.sorted(pieces) { $0.category }.prefix(StagePlan.maxPieces)) }
 
@@ -715,7 +713,8 @@ struct OutfitStage: View {
             let hem = StagePlan.hemLine(of: items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) })
             let tall = StagePlan.tall(kinds, hem: hem), needle = StagePlan.needle(kinds, hem: hem)
             let scale = Scale(geo.size, tall: tall)
-            let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem)
+            let wears: Bool = showsWear && StagePlan.fitsWearLine(kinds, height: tall * scale.factor, hem: hem, line: wearLine)
+            let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem, extra: wears ? wearLine : 0)
             let pictures = StagePlan.showsBesidePicture(kinds, height: tall * scale.factor)
             ZStack(alignment: .topLeading) {
                 Color.clear
@@ -735,7 +734,7 @@ struct OutfitStage: View {
                 Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, length: 92 * scale.factor / 0.924)
                     .zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
-                    PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds), showsPicture: pictures) { onTap(garment) }
+                    PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds), showsPicture: pictures, showsWear: wears) { onTap(garment) }
                         .frame(width: scale.labelWidth, alignment: .leading)
                         .offset(x: scale.labelX, y: tops[index])
                         .zIndex(30)
@@ -789,6 +788,7 @@ struct PieceLabel: View {
     let owned: [GarmentCategory: Int]?
     let compact: Bool
     var showsPicture = true
+    var showsWear = false
     let onSwap: () -> Void
 
     private var isOnly: Bool { (owned?[garment.category] ?? 0) <= 1 }
@@ -803,16 +803,27 @@ struct PieceLabel: View {
                 Button(action: onSwap) {
                     VStack(alignment: .leading, spacing: 0) {
                         name
+                        wear
                         Text(T("today.swap")).font(Face.small).underline().foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.85)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(spokenName + ", " + T("today.swap"))
+                .accessibilityLabel(spokenName + (showsWear ? ", " + wearText : "") + ", " + T("today.swap"))
             } else {
                 name
+                wear
                 rest
             }
+        }
+    }
+
+    private var wearText: String { garment.wearCount > 0 ? T("worn.times", garment.wearCount) : T("detail.never") }
+
+    @ViewBuilder
+    private var wear: some View {
+        if showsWear {
+            Text(wearText).font(Face.small).foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 

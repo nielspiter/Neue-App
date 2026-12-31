@@ -132,10 +132,8 @@ klein-14-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryN
 80n-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
 80n-heute-nie-getragen -shotStage 2 -seedDemo YES -seedExtra never -lookVariant bold -app.language de
 80n-heute-sehr-viele -shotStage 2 -seedDemo YES -seedExtra many -lookVariant bold -app.language de
-80n-heute-getragen -shotStage 2 -seedDemo YES -seedWorn YES -lookVariant bold -app.language de
 80n-heute-vier -shotStage 2 -seedDemo YES -seedExtra four -lookVariant bold -app.language de
 80n-heute-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
-80n-heute-ein-vorschlag -shotStage 2 -seedDemo YES -seedExtra shoes:small -lookVariant bold -app.language de
 80n-heute-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
 80n-heute-altes-wetter -shotStage 2 -seedDemo YES -seedExtra oldweather -lookVariant bold -app.language de
 80n-heute-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -app.language de
@@ -144,7 +142,6 @@ klein-14-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryN
 80n-pl-heute -shotStage 2 -seedDemo YES -seedExtra never -lookVariant bold -app.language pl
 dark
 80n-dunkel-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
-80n-dunkel-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
 80n-dunkel-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
 light
 klein-80n-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de

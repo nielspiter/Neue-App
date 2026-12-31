@@ -78,9 +78,10 @@ Schuhe sind von vorn fotografiert und stecken unter langen Hosen. Der Beispiel-S
 
 ## Neue Gestaltung zum Testen
 Unter „Ich“ lässt sich in Debug- und TestFlight-Fassungen zwischen „Bisher“ und „Neu“ wählen (`Sources/LookVariant.swift`, Startargument
-`-lookVariant bold`). Im App Store gilt immer „Bisher“. „Alles löschen“ stellt zurück. Neu ist nur „Heute“ mit Kombi (`Sources/Views/BoldStage.swift`):
-Der Faden läuft vom Teil zu seinem Namen und wird dort zur Naht der Tragetage, der leere Platz am Ende ist heute. Der Einstieg ohne Teile und die
-größte Schrift bleiben wie bisher; passt eine Kombi nicht oder liefe ein Faden über einen Namen, zeigt die Seite die bisherige Ansicht.
+`-lookVariant bold`). Im App Store gilt immer „Bisher“. „Alles löschen“ stellt zurück. „Neu“ ist die bisherige Heute-Seite mit zwei Unterschieden:
+Unter jedem Namen steht leise, wie oft das Teil getragen ist („46-mal getragen“), aber nur, wenn die Zeile bei allen Teilen passt und nichts an die
+Nadel drückt (`StagePlan.fitsWearLine`). Nach dem Wetter fragt die Seite nur, wenn es noch nie gewählt wurde, mit Tasten statt Text.
+Eine Fassung mit Nähten aus Stichen neben den Namen verlor den blinden Vergleich am Gerät 0:3 (zu gedrängt, 31.12.2026) und ist entfernt.
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen. Bilder: `80n-…`, `klein-80n-…`; Sonderfälle über `-seedExtra never|many|four|six`.
 
 ## Haken im Kern

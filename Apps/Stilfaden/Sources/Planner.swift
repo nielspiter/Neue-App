@@ -772,6 +772,9 @@ enum TodayHead: Equatable {
         if stamp <= 0 { return .firstWeather }
         return isOld ? .weather : .caption
     }
+
+    /// Neue Gestaltung: Steht im Kopf schon ein Wetter, wird nicht noch einmal gefragt; ein Tipp auf die Zeile ändert es.
+    static func quiet(_ head: TodayHead) -> TodayHead { head == .weather ? .caption : head }
 }
 
 /// Kauf-Check auf dem iPhone: vergleicht das fotografierte Teil mit jedem Teil im Schrank und zählt die Kombis, die
