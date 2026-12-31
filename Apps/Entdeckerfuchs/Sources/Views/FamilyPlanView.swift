@@ -152,10 +152,12 @@ struct FamilyPlanView: View {
 
     /// Sehr große Schrift: Alles rollt, über dem Knopf stehen nur ganze Absätze.
     private func bigPage(fold: CGFloat) -> some View {
-        FoldStack(fold: fold, spacing: 14) {
+        // Kleines iPhone: kürzere Überschrift ohne Wiese, sonst rutschen beide Preise unter den Knopf und darüber bleibt es leer.
+        let isShort: Bool = UIScreen.main.bounds.height < 700
+        return FoldStack(fold: fold, spacing: isShort ? 6 : 14) {
             VStack(spacing: 0) {
-                title(compact: true)
-                scene(big: true, k: 1)
+                title(compact: true, isShort: isShort)
+                if !isShort { scene(big: true, k: 1) }
             }
             plansRoom.padding(.horizontal, 12)
             Group {
@@ -173,9 +175,9 @@ struct FamilyPlanView: View {
         .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -300) }
     }
 
-    private func title(compact: Bool) -> some View {
+    private func title(compact: Bool, isShort: Bool = false) -> some View {
         Text(T("paywall.headline"))
-            .font(.fox(compact ? .title : .largeTitle, .heavy))
+            .font(.fox(isShort ? .title3 : (compact ? .title : .largeTitle), .heavy))
             .foregroundStyle(Color.foxInk)
             .minimumScaleFactor(0.6)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -357,6 +359,7 @@ struct FamilyPlanView: View {
             // Preis, Abbuchung und Kündigung stehen direkt darüber und wechseln mit der Auswahl.
             if let offer = selected {
                 Text(offer.trialDays > 0 ? C("paywall.cta.trial", offer.trialDays) : C("paywall.cta.price", offer.price, offer.period))
+                    .lineLimit(typeSize.isAccessibilitySize ? 1 : nil).minimumScaleFactor(0.6)
             } else {
                 Text(C("paywall.cta.start"))
             }
