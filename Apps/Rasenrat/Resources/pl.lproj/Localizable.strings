@@ -777,3 +777,7 @@
 "draft.discard" = "Odrzuć";
 "draft.keep" = "Edytuj dalej";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"home.mow.hint" = "Przeciągnij kosiarkę do znaczka";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

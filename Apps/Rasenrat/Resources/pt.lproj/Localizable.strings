@@ -777,3 +777,7 @@
 "draft.discard" = "Descartar";
 "draft.keep" = "Continuar a editar";
 "paywall.renewsLine" = "%@, renova automaticamente";
+"home.mow.hint" = "Arrasta o corta-relva até ao visto";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

@@ -777,3 +777,7 @@
 "draft.discard" = "Weggooien";
 "draft.keep" = "Verder bewerken";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"home.mow.hint" = "Sleep de maaier naar het vinkje";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

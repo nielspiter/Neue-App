@@ -18,6 +18,7 @@ struct ProfileScreen: View {
     @State private var restoreMessage: String?
     @State private var askArea = false
     @State private var areaText = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         NavigationStack {
@@ -26,6 +27,7 @@ struct ProfileScreen: View {
                     lawn.listRowSeparator(.hidden)
                     pickers
                     ReminderToggle(book: book)
+                    if LookVariant.isTestBuild { lookPicker }
                 }
                 backupSection
                 badgeSection
@@ -153,6 +155,14 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Nur in Testversionen: bisherige oder neue Gestaltung der Startseite.
+    private var lookPicker: some View {
+        Picker(T("look.title"), selection: $lookRaw) {
+            ForEach(LookVariant.allCases) { look in Text(look.title).tag(look.rawValue) }
+        }
+        .accessibilityIdentifier("profile.look")
+    }
+
     // MARK: Sicherung und Abzeichen
 
     private var backupSection: some View {
@@ -217,6 +227,7 @@ struct ProfileScreen: View {
             try context.save()
         })
         guard isGone else { return }
+        LookVariant.reset()
         UndoCenter.shared.clear()
         PackValue.reset()
         SpotArea.reset()
@@ -298,7 +309,9 @@ enum DemoYear {
         FirstUse.set(day(year, 1, 1))
         // Der Gehalt der Herbst-Packung ist eingestellt, sonst fragt die App erst danach.
         FeedPacks.answer(20, for: .autumn)
-        add(demo, spot: T("demo.spot"), photo: "demo-scan", date: day(year, 9, 9), mode: .lawn, to: context)
+        // Das Beispiel mit der Giftpflanze hat kein eigenes Foto; ein Moosfoto daneben wäre falsch.
+        let scanPhoto = UserDefaults.standard.bool(forKey: "shotToxic") ? "demo-ohne-foto" : "demo-scan"
+        add(demo, spot: T("demo.spot"), photo: scanPhoto, date: day(year, 9, 9), mode: .lawn, to: context)
         // Derselbe Garten im April, fünf und zehn Wochen später.
         for (index, analysis) in course().enumerated() where index < courseDays.count {
             let item = courseDays[index]

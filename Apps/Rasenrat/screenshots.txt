@@ -163,3 +163,23 @@ s-pl-ich -shotStage 2 -seedDemo YES -startTab profile -shotSmall YES -shotDate 2
 s-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
 s-pl-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
 s-pl-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+# n- = neue Gestaltung der Startseite (Mäher-Bahn); n-gift- ist der Sonderzustand. Bei größter Schrift bleibt die bisherige Seite.
+light
+n-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold
+n-gift-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES
+n-leer -shotStage 2 -seedEmpty YES -shotDate 2027-09-11 -lookVariant bold
+n-pause -shotStage 2 -seedEmpty YES -shotDate 2027-08-11 -lookVariant bold
+n-duenger-frage -shotStage 2 -seedEmpty YES -shotDate 2027-04-14 -lookVariant bold
+n-schaetzung -shotStage 2 -seedEmpty YES -shotFed YES -shotDate 2027-09-11 -lookVariant bold
+n-rueckgaengig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotUndo YES
+n-k-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES
+n-k-gift-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES -shotSmall YES
+n-pl-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -AppleLanguages (pl)
+n-k-pl-gift -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES -shotSmall YES -AppleLanguages (pl)
+n-k-fr-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES -AppleLanguages (fr)
+n-ich -shotStage 2 -seedDemo YES -startTab profile -shotDate 2027-09-11 -lookVariant bold
+n-g-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+n-d-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold
+n-d-gift-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES
+light

@@ -777,3 +777,7 @@
 "draft.discard" = "Elimina";
 "draft.keep" = "Continua a modificare";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"home.mow.hint" = "Trascina il tosaerba fino alla spunta";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

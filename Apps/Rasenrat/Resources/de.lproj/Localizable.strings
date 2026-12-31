@@ -777,3 +777,7 @@
 "draft.discard" = "Verwerfen";
 "draft.keep" = "Weiter bearbeiten";
 "paywall.renewsLine" = "%@, verlängert sich";
+"home.mow.hint" = "Mäher zum Haken ziehen";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

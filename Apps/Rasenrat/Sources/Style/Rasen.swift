@@ -261,6 +261,9 @@ extension View {
 
     /// Zeile, die über dem festen Knopf nur ganz oder gar nicht zu sehen ist, nie halb.
     func wholeLine() -> some View { modifier(WholeLine()) }
+
+    /// Umbruch nur zwischen Wörtern, ohne Silbentrennung.
+    func wholeWords() -> some View { typesettingLanguage(Locale.Language(identifier: "und")) }
 }
 
 private struct BottomBar<Bar: View>: ViewModifier {

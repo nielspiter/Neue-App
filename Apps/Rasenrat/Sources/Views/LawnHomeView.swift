@@ -12,6 +12,7 @@ struct LawnHomeView: View {
     @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: (CheckMode, String) -> Void
 
     @State private var path: [Route] = []
@@ -27,7 +28,13 @@ struct LawnHomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if typeSize.isAccessibilitySize { largePage } else { page }
+                if typeSize.isAccessibilitySize {
+                    largePage
+                } else if LookVariant.shown(lookRaw) == .bold {
+                    MowHomeView(book: book, wholeLawn: seedsWholeLawn) { scanButton }
+                } else {
+                    page
+                }
             }
             .rasenPage()
             .toolbar(.hidden, for: .navigationBar)
@@ -412,10 +419,7 @@ struct LawnHomeView: View {
 
     /// Wie lange noch Zeit ist; sonst die Menge.
     private func laterLine(_ task: CareTask, _ book: LawnBook) -> String? {
-        if let block = book.block(task) { return block.text }
-        if let end = CareCalendar.windowEnd(task, month: book.month), end != book.month { return T("home.until", MonthName.long(end)) }
-        guard book.asksPack(task) == nil, let plan = book.plan(task, wholeLawn: seedsWholeLawn) else { return nil }
-        return T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area))
+        book.laterLine(task, wholeLawn: seedsWholeLawn)
     }
 
     private func complete(_ task: CareTask, _ book: LawnBook) {
