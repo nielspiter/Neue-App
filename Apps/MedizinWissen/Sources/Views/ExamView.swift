@@ -24,6 +24,9 @@ struct ExamView: View {
     @State private var usedSeconds = 0
     @State private var confirmQuit = false
     @State private var confirmSubmit = false
+    @State private var saveFailed = false
+    /// Abgegeben, aber noch nicht gesichert: Der abgelegte Stand bleibt liegen, bis es klappt.
+    @State private var unsavedSince: Date?
 
     /// `resumed` = Stand einer Prüfung, die iOS mit der App beendet hat; ihre Zeit ist weitergelaufen.
     init(cards: [StudyCard], subject: String, resumed: RunningExam? = nil, onClose: @escaping () -> Void) {
@@ -45,8 +48,9 @@ struct ExamView: View {
 
     var body: some View {
         Group {
-            if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: onClose) } else { running }
+            if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: close) } else { running }
         }
+        .saveFailedAlert($saveFailed)
         .bogenHintergrund()
         .onChange(of: index) { _, _ in isStriking = false }
         .onChange(of: state, initial: true) { _, state in state.keep(isFinished: isFinished, isDiscarded: isDiscarded) }
@@ -194,10 +198,28 @@ struct ExamView: View {
 
     private func submit() {
         guard !isFinished, !isDiscarded else { return }
-        usedSeconds = ExamMode.submit(cards, answers: answers, subject: subject, startedAt: startedAt, in: context)
-        RunningExam.remove()
-        Haptics.success()
+        let now = Date.now
+        usedSeconds = ExamMode.usedSeconds(startedAt, now: now, count: cards.count)
         isFinished = true
+        if store(now) {
+            Haptics.success()
+        } else {
+            unsavedSince = now
+            saveFailed = true
+        }
+    }
+
+    /// Erst wenn das Ergebnis sicher ist, verschwindet der abgelegte Stand.
+    private func store(_ now: Date) -> Bool {
+        guard ExamMode.submit(cards, answers: answers, subject: subject, startedAt: startedAt, now: now, in: context) != nil else { return false }
+        RunningExam.remove()
+        return true
+    }
+
+    /// Beim Schließen noch ein Versuch. Klappt auch der nicht, holt der nächste Start der App die Prüfung zurück.
+    private func close() {
+        if let unsavedSince, store(unsavedSince) { self.unsavedSince = nil }
+        onClose()
     }
 
     private func answerForShot() {

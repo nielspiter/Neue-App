@@ -80,17 +80,23 @@ enum ExamMode {
 
     /// Abgeben: Ergebnis merken und beantwortete Fragen in die Wiederholung übernehmen. Offene Fragen zählen als nicht richtig, ändern
     /// aber den Lernstand nicht. Erst jetzt ist die Gratis-Prüfung verbraucht. Gibt die gebrauchten Sekunden zurück, höchstens die erlaubten.
+    /// `nil`: Das Ergebnis ließ sich nicht sichern, alles ist wie vor dem Abgeben.
     @MainActor
     static func submit(_ cards: [StudyCard], answers: [Int: Int], subject: String, startedAt: Date, now: Date = .now,
-                       in context: ModelContext, defaults: UserDefaults = .standard) -> Int {
-        let used = min(seconds(for: cards.count), max(0, Int(now.timeIntervalSince(startedAt))))
+                       in context: ModelContext, defaults: UserDefaults = .standard,
+                       saving: (ModelContext) throws -> Void = { try $0.save() }) -> Int? {
+        let used = usedSeconds(startedAt, now: now, count: cards.count)
         for (i, choice) in answers where cards.indices.contains(i) {
             StudyStore.record(Repetition.answer(forChoice: choice, of: cards[i]), for: cards[i], in: context, now: now)
         }
         context.insert(ExamRecord(date: now, subject: subject, correct: correct(cards, answers: answers), total: cards.count, seconds: used))
-        try? context.save()
+        guard StudyStore.keepOrUndo(context, saving: saving) else { return nil }
         defaults.set(true, forKey: freeUsedKey)
         return used
+    }
+
+    static func usedSeconds(_ startedAt: Date, now: Date, count: Int) -> Int {
+        min(seconds(for: count), max(0, Int(now.timeIntervalSince(startedAt))))
     }
 
     static func clock(_ seconds: Int) -> String {

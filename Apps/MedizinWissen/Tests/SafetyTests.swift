@@ -25,7 +25,7 @@ final class SafetyTests: XCTestCase {
         deck.add(card)
         try context.save()
         let id = card.id
-        let backup = StudyStore.remove(card, in: context)
+        let backup = try XCTUnwrap(StudyStore.remove(card, in: context))
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<StudyCard>()), 0)
         XCTAssertTrue(backup.restore(in: context))
         let back = try XCTUnwrap(context.fetch(FetchDescriptor<StudyCard>()).first)
@@ -44,6 +44,34 @@ final class SafetyTests: XCTestCase {
         let container = try store()
         XCTAssertFalse(StudyStore.keep(container.mainContext) { _ in throw Full() })
         XCTAssertTrue(StudyStore.keep(container.mainContext))
+    }
+
+    /// Speicher voll: Nichts sieht gelöscht oder abgegeben aus, was es nicht ist.
+    func testAFailedSaveKeepsCardsScriptsAndTheFreeExam() throws {
+        struct Full: Error {}
+        let full: (ModelContext) throws -> Void = { _ in throw Full() }
+        let suite = "test.safety.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let container = try store()
+        let context = container.mainContext
+        let deck = Deck(title: "Niere", subject: "physiology")
+        context.insert(deck)
+        let card = StudyCard(front: "Frage?", back: "Antwort")
+        deck.add(card)
+        try context.save()
+        let cache = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: cache) }
+
+        XCTAssertNil(StudyStore.remove(card, in: context, saving: full))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<StudyCard>()), 1)
+        XCTAssertNil(ExamMode.submit([card], answers: [:], subject: "", startedAt: .now, in: context, defaults: defaults, saving: full))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ExamRecord>()), 0)
+        XCTAssertFalse(defaults.bool(forKey: ExamMode.freeUsedKey), "eine nicht gesicherte Prüfung verbraucht nichts")
+        XCTAssertFalse(StudyStore.delete(deck, in: context, cache: cache, saving: full))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Deck>()), 1)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: cache.path))
     }
 
     func testRulingOutHasAVisibleWay() {

@@ -29,6 +29,7 @@ struct LearnView: View {
     @State private var isStriking = false
     @State private var run: LearnRound
     @State private var showSource = false
+    @State private var saveFailed = false
     /// Skriptstelle zur laufenden Fallfrage, vorbereitet für den Fall einer falschen Antwort.
     @State private var hint: ScriptHint?
     /// Neue Gestaltung zum Testen.
@@ -58,6 +59,7 @@ struct LearnView: View {
             // Auch die ganze Seite verrät nichts, was in der Runde noch kommt.
             if let card { SourceSheet(card: card, covered: resting(card, card.place)) }
         }
+        .saveFailedAlert($saveFailed)
         .task { prepareShot() }
     }
 
@@ -705,7 +707,11 @@ struct LearnView: View {
 
     private func answer(_ answer: Repetition.Answer, _ card: StudyCard) {
         StudyStore.record(answer, for: card, in: context)
-        try? context.save()
+        // Nicht gesichert: Die Karte bleibt stehen, die Antwort lässt sich noch einmal geben.
+        guard StudyStore.keepOrUndo(context) else {
+            saveFailed = true
+            return
+        }
         revealed = false
         peeled = 0
         isUncovering = false

@@ -18,6 +18,7 @@ struct DecksView: View {
     /// Zuletzt gelöschte Karte aus der Suche, für „Rückgängig“.
     @State private var removed: CardBackup?
     @State private var saveFailed = false
+    @State private var deleteFailed = false
 
     /// Ab so vielen Skripten stehen sie nach Fächern.
     private static let groupedFrom = 8
@@ -84,11 +85,12 @@ struct DecksView: View {
                 }
             }
             .saveFailedAlert($saveFailed)
+            .saveFailedAlert($deleteFailed, text: T("delete.failed"))
             .topCover()
             .bogenHintergrund()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
-                if let deck = decks.first(where: { $0.id == id }) { DeckDetailView(deck: deck).modifier(AboveTabBar(outer: bottom)) }
+                if let deck = decks.first(where: { $0.id == id }) { DeckDetailView(deck: deck, onDeleteFailed: { deleteFailed = true }).modifier(AboveTabBar(outer: bottom)) }
             }
             .sheet(item: $selected) { card in
                 CardDetailSheet(card: card) { delete(card) }
@@ -141,7 +143,10 @@ struct DecksView: View {
 
     private func delete(_ card: StudyCard) {
         selected = nil
-        afterDismissal { removed = StudyStore.remove(card, in: context) }
+        afterDismissal {
+            removed = StudyStore.remove(card, in: context)
+            deleteFailed = removed == nil
+        }
     }
 
     @ViewBuilder private var results: some View {
@@ -308,6 +313,8 @@ struct DeckEditor: View {
 /// Ein Skript: lernen, Karten ansehen, schreiben, ändern, löschen, für Anki ausgeben.
 struct DeckDetailView: View {
     let deck: Deck
+    /// Beim Löschen ist diese Seite schon zu: Scheitert es, sagt es die Seite davor.
+    let onDeleteFailed: () -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var session: LearnSession?
@@ -319,6 +326,7 @@ struct DeckDetailView: View {
     @State private var photoHeight: CGFloat = 0
     @State private var removed: [CardBackup] = []
     @State private var saveFailed = false
+    @State private var deleteFailed = false
 
     private var sorted: [StudyCard] { deck.cards.sorted { ($0.due, $0.front) < ($1.due, $1.front) } }
 
@@ -378,7 +386,9 @@ struct DeckDetailView: View {
                 }
                 .onDelete { offsets in
                     let current = sorted
-                    removed = offsets.filter { current.indices.contains($0) }.map { StudyStore.remove(current[$0], in: context) }
+                    let gone = offsets.filter { current.indices.contains($0) }
+                    removed = gone.compactMap { StudyStore.remove(current[$0], in: context) }
+                    deleteFailed = removed.count < gone.count
                     refreshExport()
                 }
                 Button { adding = true } label: { Label(T("card.new"), systemImage: "plus").foregroundStyle(Palette.ink) }
@@ -427,16 +437,17 @@ struct DeckDetailView: View {
             }
         }
         .saveFailedAlert($saveFailed)
+        .saveFailedAlert($deleteFailed, text: T("delete.failed"))
         .onAppear(perform: refreshExport)
         .task { await PlaceSearch.run(deck, in: context) }
         .confirmationDialog(T("deck.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("deck.delete"), role: .destructive) {
                 let deck = self.deck
                 let context = self.context
+                let onDeleteFailed = self.onDeleteFailed
                 dismiss()
                 afterDismissal {
-                    StudyStore.delete(deck, in: context)
-                    AnkiExport.removeFiles()
+                    if StudyStore.delete(deck, in: context) { AnkiExport.removeFiles() } else { onDeleteFailed() }
                 }
             }
         }
@@ -461,7 +472,8 @@ struct DeckDetailView: View {
             CardDetailSheet(card: card) {
                 selected = nil
                 afterDismissal {
-                    removed = [StudyStore.remove(card, in: context)]
+                    removed = [StudyStore.remove(card, in: context)].compactMap { $0 }
+                    deleteFailed = removed.isEmpty
                     refreshExport()
                 }
             }

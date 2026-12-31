@@ -300,10 +300,14 @@ enum StudyStore {
     }
 
     /// Ein Skript mit seinen Karten und Fotos löschen, auch aus dem Zwischenspeicher der Auswertungen. Andere Skripte bleiben.
-    static func delete(_ deck: Deck, in context: ModelContext, cache: URL = AnalysisCache.folder) {
+    /// `false`: Das Löschen ließ sich nicht sichern, alles ist noch da.
+    @discardableResult
+    static func delete(_ deck: Deck, in context: ModelContext, cache: URL = AnalysisCache.folder,
+                       saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
         context.delete(deck)
-        try? context.save()
+        guard keepOrUndo(context, saving: saving) else { return false }
         AnalysisCache.clear(in: cache)
+        return true
     }
 
     /// Von Hand Geschriebenes sofort sichern. `false`, wenn das iPhone nicht speichern konnte.
@@ -316,12 +320,18 @@ enum StudyStore {
         }
     }
 
-    /// Eine Karte löschen; zurück kommt alles, was sie ausmachte, für „Rückgängig“.
-    static func remove(_ card: StudyCard, in context: ModelContext) -> CardBackup {
+    /// Sichern; geht es nicht, steht alles wieder wie davor.
+    static func keepOrUndo(_ context: ModelContext, saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        if keep(context, saving: saving) { return true }
+        context.rollback()
+        return false
+    }
+
+    /// Eine Karte löschen; zurück kommt alles, was sie ausmachte, für „Rückgängig“. `nil`: Es ließ sich nicht sichern, die Karte ist noch da.
+    static func remove(_ card: StudyCard, in context: ModelContext, saving: (ModelContext) throws -> Void = { try $0.save() }) -> CardBackup? {
         let backup = CardBackup(card)
         context.delete(card)
-        try? context.save()
-        return backup
+        return keepOrUndo(context, saving: saving) ? backup : nil
     }
 
     /// Antwort eintragen: Karte weiterschieben und im Protokoll festhalten.
@@ -400,6 +410,7 @@ struct CardBackup {
         card.lastSeen = lastSeen
         context.insert(card)
         deck.add(card)
-        return StudyStore.keep(context)
+        // Sonst stünde die Karte nach einem zweiten Versuch doppelt da.
+        return StudyStore.keepOrUndo(context)
     }
 }

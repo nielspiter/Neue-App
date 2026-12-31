@@ -126,7 +126,9 @@ struct RootView: View {
         Self.didResume = true
         guard !UserDefaults.standard.bool(forKey: "seedDemo") else { return Unfinished.removeAll() }
         if let exam = RunningExam.load() {
-            if let cards = exam.resolve(allCards()) { resumed = .exam(exam, cards) } else { RunningExam.remove() }
+            // Ließen sich die Karten gerade nicht lesen, bleibt der Stand für den nächsten Start liegen.
+            guard let all = try? context.fetch(FetchDescriptor<StudyCard>()) else { return }
+            if let cards = exam.resolve(all) { resumed = .exam(exam, cards) } else { RunningExam.remove() }
         } else if let pending = PendingResult.load() {
             resumed = .result(pending.result, pending.photos)
         }

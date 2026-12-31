@@ -217,9 +217,9 @@ struct CardUndoBar: View {
 
 extension View {
     /// Etwas Getipptes ließ sich nicht speichern: Das muss man wissen.
-    func saveFailedAlert(_ isPresented: Binding<Bool>) -> some View {
+    func saveFailedAlert(_ isPresented: Binding<Bool>, text: String? = nil) -> some View {
         background {
-            Color.clear.alert(T("result.saveFailed"), isPresented: isPresented) {
+            Color.clear.alert(text ?? T("result.saveFailed"), isPresented: isPresented) {
                 Button(T("common.done"), role: .cancel) {}
             }
         }
