@@ -402,3 +402,11 @@
 "transcript.paragraph.deleted" = "Akapit usunięty";
 "transcript.edit.discard.title" = "Odrzucić zmiany?";
 "transcript.edit.discard" = "Odrzuć zmiany";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"plus.pipe.free" = "%d rozmowy w tygodniu za darmo";
+"plus.pipe.plus" = "Z Plus bez limitu";
+"summary.open" = "Do zrobienia";
+"summary.done" = "Zrobione";
+"summary.listen" = "Posłuchaj fragmentu, %@";

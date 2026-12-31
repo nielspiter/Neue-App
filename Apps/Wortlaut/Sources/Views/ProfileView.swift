@@ -20,6 +20,7 @@ struct ProfileView: View {
     @AppStorage("wortlaut.language") private var language = ""
     @AppStorage(AppLanguageChoice.storageKey) private var appLanguage = ""
     @AppStorage(ConsentNote.key) private var consentEachTime = true
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var options = ExportOptions.saved
     @State private var showManage = false
     @State private var confirmDelete = false
@@ -50,6 +51,7 @@ struct ProfileView: View {
                 .accessibilityIdentifier("me.delete")
                 .plainRow(top: 14, bottom: 12)
                 .id("end")
+                if LookVariant.isTestBuild { lookSwitch }
             }
             // Nur für Bildschirmfotos: `-shotEnd YES` zeigt das Ende der Seite, `-shotSheet deleteAll` die Rückfrage.
             .task {
@@ -153,6 +155,18 @@ struct ProfileView: View {
         Text(T("me.consent.footer")).font(.subheadline).foregroundStyle(P.ink)
             .fixedSize(horizontal: false, vertical: true)
             .plainRow(top: 12, bottom: 12)
+    }
+
+    /// Nur in Testversionen: zwischen der bisherigen und der neuen Gestaltung wechseln.
+    private var lookSwitch: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            rowLabel(T("look.title"), detail: nil, symbol: "chevron.up.chevron.down", value: LookVariant.shown(lookRaw).title)
+        }
+        .plainRow(bottom: 12)
     }
 
     /// Ohne Abo: je Gratis-Gespräch dieser Woche ein Stück, dunkel = schon aufgenommen.

@@ -402,3 +402,11 @@
 "transcript.paragraph.deleted" = "Alinea verwijderd";
 "transcript.edit.discard.title" = "Wijzigingen verwerpen?";
 "transcript.edit.discard" = "Wijzigingen verwerpen";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"plus.pipe.free" = "%d gesprekken per week gratis";
+"plus.pipe.plus" = "Onbeperkt met Plus";
+"summary.open" = "Nog te doen";
+"summary.done" = "Gedaan";
+"summary.listen" = "Fragment beluisteren, %@";

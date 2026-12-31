@@ -575,6 +575,8 @@ enum BandCache {
         let duration: Double
         let band: Band
         let highlight: Highlight?
+        /// Beginn des Absatzes, aus dem der Satz stammt.
+        let highlightStart: Double?
         let people: [Band.Person]
     }
 
@@ -588,6 +590,9 @@ enum BandCache {
     /// Der Satz, der auf der Startseite steht.
     static func highlight(for conversation: Conversation) -> Highlight? { entry(for: conversation).highlight }
 
+    /// „02:06“ am Satz der Startseite: dieselbe Zeit wie am Absatz in der Abschrift.
+    static func highlightStart(for conversation: Conversation) -> Double? { entry(for: conversation).highlightStart }
+
     static func people(for conversation: Conversation) -> [Band.Person] { entry(for: conversation).people }
 
     private static func entry(for conversation: Conversation) -> Entry {
@@ -595,9 +600,11 @@ enum BandCache {
             return hit
         }
         let segments = conversation.segments
+        let highlight = Highlight.make(from: segments)
         let entry = Entry(data: conversation.segmentsData, gaps: conversation.gapsData, duration: conversation.duration,
                           band: Band.make(segments: segments, duration: conversation.duration, gaps: conversation.gaps),
-                          highlight: Highlight.make(from: segments),
+                          highlight: highlight,
+                          highlightStart: highlight.flatMap { TranscriptView.paragraph(at: $0.time, in: segments)?.start },
                           people: Band.people(in: segments))
         stored[conversation.id] = entry
         return entry

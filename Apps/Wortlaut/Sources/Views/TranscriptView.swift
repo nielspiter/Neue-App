@@ -732,6 +732,7 @@ struct TranscriptView: View {
         return VStack(alignment: .leading, spacing: 0) {
             summaryState.pageText()
             summaryLead(lead, isTask: !open.isEmpty)
+            if let lead { listenButton(lead) }
             if open.isEmpty, !tasks.isEmpty { summaryHeading(T("summary.todo")).padding(.top, 22) }
             ForEach(Array(others.enumerated()), id: \.offset) { _, text in
                 taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty || !leadHasPlace ? 0 : ThreadPath.indent)
@@ -804,7 +805,10 @@ struct TranscriptView: View {
             VStack(alignment: .leading, spacing: 12) {
                 summaryHeading(isTask ? T("summary.todo") : T("summary.talked"), inset: ThreadPath.indent)
                 if isTask {
-                    TaskAtThread(text: text, size: 24) { checkbox(text, isDone: false) } detail: { placeButton(text) }
+                    TaskAtThread(text: text, size: 24) { checkbox(text, isDone: false) } detail: {
+                        taskState(isDone: false)
+                        placeButton(text)
+                    }
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
                         ThreadSentence(text: text, size: 24)
@@ -869,11 +873,39 @@ struct TranscriptView: View {
                     .foregroundStyle(isDone ? P.muted : P.ink)
                     // Das Kästchen sagt denselben Satz.
                     .accessibilityHidden(true)
+                taskState(isDone: isDone).padding(.top, 2)
                 placeButton(text)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.top, 20)
+    }
+
+    /// Der Stand steht als Wort da, nicht nur als Kästchen.
+    private func taskState(isDone: Bool) -> some View {
+        Text(T(isDone ? "summary.done" : "summary.open"))
+            .font(.subheadline.weight(isDone ? .regular : .semibold))
+            .foregroundStyle(isDone ? P.muted : P.brick)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Spielt den Absatz zur obersten Zeile ab, ohne die Zusammenfassung zu verlassen. Ohne eindeutige Stelle oder ohne Ton gibt es ihn nicht.
+    @ViewBuilder
+    private func listenButton(_ text: String) -> some View {
+        if player.hasAudio, let time = SummaryLine.time(of: text, in: segments) {
+            Button {
+                Haptics.tap()
+                if player.isPlaying { player.pause() } else { player.play(from: time, until: Self.paragraph(at: time, in: segments)?.end ?? time) }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").accessibilityHidden(true)
+                    Text(player.isPlaying ? T("player.pause") : T("summary.listen", TimeText.clock(time))).monospacedDigit()
+                }
+            }
+            .buttonStyle(PillButtonStyle(isOutline: true))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.top, 18)
+        }
     }
 
     private func pointRow(_ text: String) -> some View {

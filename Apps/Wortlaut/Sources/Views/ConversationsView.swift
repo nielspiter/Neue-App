@@ -103,6 +103,7 @@ struct ConversationsView: View {
     private func newestEntry(_ conversation: Conversation) -> some View {
         let band = BandCache.band(for: conversation)
         let highlight = BandCache.highlight(for: conversation)
+        let clock = BandCache.highlightStart(for: conversation).map { TimeText.clock($0) }
         return VStack(alignment: .leading, spacing: 0) {
             ConversationHeading(conversation: conversation, now: now, isLarge: true)
             if !typeSize.isAccessibilitySize {
@@ -117,7 +118,8 @@ struct ConversationsView: View {
                 SoundThread(band: band, ring: highlight.time, lane: ConversationBand.quietLane) {
                     VStack(alignment: .leading, spacing: 4) {
                         ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? T("home.unnamed"),
-                                      detail: highlight.isMarked ? T("home.marked") : nil, isUnnamed: highlight.speaker == nil)
+                                      detail: [clock, highlight.isMarked ? T("home.marked") : nil].compactMap { $0 }.joined(separator: ", "),
+                                      isUnnamed: highlight.speaker == nil)
                         // Bei größter Schrift vier Zeilen: Darunter bleibt das nächste Gespräch angeschnitten zu sehen.
                         ThreadSentence(text: highlight.text, size: 26)
                             .lineLimit(typeSize.isAccessibilitySize ? 4 : nil)

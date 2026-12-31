@@ -402,3 +402,11 @@
 "transcript.paragraph.deleted" = "Parágrafo eliminado";
 "transcript.edit.discard.title" = "Descartar as alterações?";
 "transcript.edit.discard" = "Descartar alterações";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"plus.pipe.free" = "%d conversas por semana grátis";
+"plus.pipe.plus" = "Com o Plus, sem limite";
+"summary.open" = "Por fazer";
+"summary.done" = "Feito";
+"summary.listen" = "Ouvir a passagem, %@";

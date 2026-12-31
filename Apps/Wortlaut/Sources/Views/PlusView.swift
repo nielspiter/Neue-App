@@ -132,6 +132,7 @@ struct PlusView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// `-shotPlan monthly` nur für Bildschirmfotos.
     @State private var selectedID: String? = UserDefaults.standard.string(forKey: "shotPlan")
     @State private var isBuying = false
@@ -167,15 +168,8 @@ struct PlusView: View {
                 }
                 .padding(.horizontal, AppRecipe.margin)
                 .padding(.top, 4)
-                // Passt nicht alles, lässt sich der obere Teil blättern.
-                ViewThatFits(in: .vertical) {
-                    page(showsSample: true)
-                    page(showsSample: true, isTight: true)
-                    page(showsSample: true, isTight: true, isSmall: true)
-                    page(showsSample: true, isTight: true, isSmall: true, gap: 4)
-                    // Auf kleinen Geräten zuerst ohne Beispiel: Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
-                    page(showsSample: false)
-                    ScrollView { page(showsSample: true) }
+                Group {
+                    if LookVariant.shown(lookRaw) == .bold { boldPages } else { classicPages }
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
             }
@@ -187,6 +181,102 @@ struct PlusView: View {
         .onChange(of: purchases.hasPlus) { _, hasAccess in if hasAccess { onClose() } }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(T("common.ok")) {}
+        }
+    }
+
+    /// Passt nicht alles, lässt sich der obere Teil blättern.
+    private var classicPages: some View {
+        ViewThatFits(in: .vertical) {
+            page(showsSample: true)
+            page(showsSample: true, isTight: true)
+            page(showsSample: true, isTight: true, isSmall: true)
+            page(showsSample: true, isTight: true, isSmall: true, gap: 4)
+            // Auf kleinen Geräten zuerst ohne Beispiel: Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
+            page(showsSample: false)
+            ScrollView { page(showsSample: true) }
+        }
+    }
+
+    // MARK: Neue Gestaltung (nur in Testversionen)
+
+    /// Welche Häkchen neben der Röhre noch nötig sind: Die Gespräche zeigt schon die Röhre, die Zusammenfassung schon das Beispiel.
+    private enum BoldRows { case all, withoutTalks, onlyRest }
+
+    /// Zuerst wird die Röhre schmaler, dann fallen die Häkchen weg, die sie oder das Beispiel wiederholen. Nur auf den kleinsten Geräten
+    /// weicht das Beispiel.
+    private var boldPages: some View {
+        ViewThatFits(in: .vertical) {
+            boldPage(PipeLayout(runs: 3, lane: 44, gap: 36), rows: .all)
+            boldPage(PipeLayout(runs: 3, lane: 40, gap: 28), rows: .withoutTalks)
+            boldPage(PipeLayout(runs: 2, lane: 44, gap: 32), rows: .all)
+            boldPage(PipeLayout(runs: 2, lane: 44, gap: 32), rows: .onlyRest)
+            boldPage(PipeLayout(runs: 2, lane: 38, gap: 22), rows: .onlyRest, size: 20)
+            boldPage(PipeLayout(runs: 2, lane: 32, gap: 14), rows: .onlyRest, size: 20, air: 8)
+            boldPage(PipeLayout(runs: 2, lane: 32, gap: 14), rows: .withoutTalks, hasExample: false, air: 10)
+            ScrollView { boldPage(PipeLayout(runs: 2, lane: 38, gap: 22), rows: .all) }
+        }
+    }
+
+    private func boldPage(_ pipe: PipeLayout, rows: BoldRows, hasExample: Bool = true, size: CGFloat = 22, air: CGFloat = 16) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PlusPipe(layout: pipe).padding(.horizontal, -AppRecipe.margin).padding(.top, air)
+            if hasExample { boldExample(size: size).padding(.top, air + 2) }
+            Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 40)
+            boldBenefits(rows, hasExample: hasExample).padding(.top, air)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppRecipe.margin)
+        .padding(.bottom, 4)
+    }
+
+    /// Dasselbe Beispiel wie in der bisherigen Gestaltung, ohne den Streifen: Die Röhre ist hier das Bild.
+    @ViewBuilder private func boldExample(size: CGFloat) -> some View {
+        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text : nil
+        let highlight = canSummarize ? nil : Highlight.make(from: sample)
+        VStack(alignment: .leading, spacing: 4) {
+            sampleNote
+            if let task {
+                TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: {
+                    if let need {
+                        Text(need).font(.subheadline).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            } else if let highlight {
+                ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
+                ThreadSentence(text: highlight.text, size: size)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func boldList(_ rows: BoldRows) -> [String] {
+        let rest = advantages.filter { $0 != T("plus.f.talks.week", Allowance.freePerWeek) }
+        switch rows {
+        case .all: return advantages
+        case .withoutTalks: return rest
+        case .onlyRest: return rest.filter { $0 != T("plus.f.ai") }
+        }
+    }
+
+    private func boldBenefits(_ rows: BoldRows, hasExample: Bool) -> some View {
+        let list = boldList(rows)
+        return VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                boldChecks(list, .body, isShort: hasExample)
+                boldChecks(list, .callout, isShort: hasExample)
+                boldChecks(list, .subheadline, isShort: hasExample)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if !canSummarize {
+                FitText(text: noSummaryText, style: .footnote, isStyleSize: true).foregroundStyle(P.ink)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func boldChecks(_ list: [String], _ font: Font, isShort: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(list, id: \.self) { checkRow($0, font: font, isShort: isShort) }
         }
     }
 

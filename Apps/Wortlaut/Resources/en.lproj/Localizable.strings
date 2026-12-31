@@ -402,3 +402,11 @@
 "transcript.paragraph.deleted" = "Paragraph deleted";
 "transcript.edit.discard.title" = "Discard your changes?";
 "transcript.edit.discard" = "Discard changes";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"plus.pipe.free" = "%d conversations a week, free";
+"plus.pipe.plus" = "Unlimited with Plus";
+"summary.open" = "Still to do";
+"summary.done" = "Done";
+"summary.listen" = "Listen to this part, %@";

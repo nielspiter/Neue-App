@@ -54,6 +54,10 @@ profil-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -start
 teilen-einstellungen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet sharing
 profil-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet deleteAll
 ordner-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -startTab folders
+# Neue Gestaltung (`LookVariant`), nur in Testversionen
+15-bezahlseite-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold
+16-bezahlseite-ohne-ki-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI NO -lookVariant bold
+17-bezahlseite-groesste-schrift-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Engste Seiten in Französisch und Polnisch
 02-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
 01-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR
@@ -95,6 +99,7 @@ dunkel-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -dem
 dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 dunkel-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
 dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
+18-bezahlseite-dunkel-neu -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -lookVariant bold
 light
 # App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl). `-demoFresh YES`: Das neueste Gespräch ist noch ohne
 # Namen, damit kein Bild eine automatische Sprecher-Erkennung nahelegt; Namen vergibt man von Hand.
