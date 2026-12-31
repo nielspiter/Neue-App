@@ -154,6 +154,20 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(LabelMarkShape.frameRise(corners(40)), 3, accuracy: 0.001)
     }
 
+    /// Sehr große Schrift: „Nicht für Allergien“ steht direkt unter dem Urteil, bei beiden Gestaltungen (dort gilt immer dieselbe Seite).
+    /// Er steht einmal da, nie doppelt und nie gar nicht.
+    func testAllergyNoteComesFirstWithLargestType() throws {
+        for size in DynamicTypeSize.allCases {
+            XCTAssertEqual(ResultVerdict.putsAllergyFirst(size), size >= .accessibility1, "\(size)")
+        }
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Views/ResultViews.swift")
+        let code: String = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertTrue(code.contains("verdictRow\n                allergyFirst\n                causes"), "vor den Gründen")
+        XCTAssertTrue(code.contains("allergyFirst\n        product.padding(.top, 10)"), "auch bei unvollständiger Liste")
+        XCTAssertTrue(code.contains("if !isAllergyFirst { Text(T(\"result.allergy\")) }"), "sonst an der bisherigen Stelle")
+    }
+
     /// Kleines iPhone: Der Allergie-Hinweis steht ganz im ersten Bild oder beginnt ganz darunter.
     @MainActor
     func testAllergyBoxIsNeverCut() {

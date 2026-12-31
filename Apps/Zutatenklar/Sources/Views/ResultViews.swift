@@ -806,9 +806,23 @@ struct ResultVerdict: View {
         var photoGap: CGFloat { isTight ? 6 : 10 }
     }
     var photoParts: PhotoParts? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Sehr große Schrift: „Nicht für Allergien“ steht direkt unter dem Urteil, vor den Gründen. Weiter unten wäre es im ersten Bild
+    /// nicht zu sehen. Sonst steht es unter den Gründen, noch vor der Liste.
+    static func putsAllergyFirst(_ size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
+
+    private var isAllergyFirst: Bool { Self.putsAllergyFirst(typeSize) }
+
+    @ViewBuilder private var allergyFirst: some View {
+        if isAllergyFirst {
+            Text(T("result.allergy")).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
+        }
+    }
 
     var body: some View {
         let missing = Rules.missing(in: reading)
+        let traces: String? = TraceLine.full(reading)
         VStack(alignment: .leading, spacing: 0) {
             if status == .incomplete {
                 incomplete
@@ -826,6 +840,7 @@ struct ResultVerdict: View {
                 photoParts.rows
             } else {
                 verdictRow
+                allergyFirst
                 causes.padding(.top, 12)
                 hintLine
                 product.padding(.top, 8)
@@ -839,11 +854,13 @@ struct ResultVerdict: View {
             // Beides gehört zum Urteil: was als Spur darin sein kann, und wofür das Ergebnis nicht gedacht ist.
             // In der neuen Gestaltung folgt beides als eigener Block (`AllergyBox`, `ExtraNotes`).
             if photoParts == nil {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let traces = TraceLine.full(reading) { Text(traces) }
-                    Text(T("result.allergy"))
+                if traces != nil || !isAllergyFirst {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let traces { Text(traces) }
+                        if !isAllergyFirst { Text(T("result.allergy")) }
+                    }
+                    .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
                 }
-                .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
                 ExtraNotes(notes: extraNotes)
             }
             if showsTapHint, !check.waitsForAnswer, results.contains(where: { $0.worst != .fits }) {
@@ -1011,6 +1028,7 @@ struct ResultVerdict: View {
                 title.accessibilityAddTraits(.isHeader)
             }
         }
+        allergyFirst
         product.padding(.top, 10)
         if open {
             VStack(alignment: .leading, spacing: 6) {
