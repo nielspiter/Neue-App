@@ -211,15 +211,17 @@ struct CallButton: View {
     let url: URL?
     var kind: WordButtonStyle.Kind = .filled
     let showsPhone: Bool
+    var minHeight: CGFloat?
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var failed = false
 
-    init(title: String, url: URL?, kind: WordButtonStyle.Kind = .filled, showsPhone: Bool = false) {
+    init(title: String, url: URL?, kind: WordButtonStyle.Kind = .filled, showsPhone: Bool = false, minHeight: CGFloat? = nil) {
         self.title = title
         self.url = url
         self.kind = kind
         self.showsPhone = showsPhone
+        self.minHeight = minHeight
     }
 
     var body: some View {
@@ -233,7 +235,7 @@ struct CallButton: View {
                     Text(title)
                 }
             }
-            .buttonStyle(WordButtonStyle(kind: kind))
+            .buttonStyle(WordButtonStyle(kind: kind, minHeight: minHeight))
             if failed {
                 Text(T("call.failed"))
                     .smallText()

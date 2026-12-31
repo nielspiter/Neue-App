@@ -924,23 +924,34 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(HookFit.of(810), .roomy)
     }
 
-    /// Loch und Bogen (bis 82 × Größe unter der Oberkante) liegen in der Karte, und die Schnur läuft rechts neben Wort und Satz.
+    /// Der Bogen (bis 82 × Größe unter der Oberkante) liegt auf der Karte, die Schnur läuft rechts neben Wort und Satz und nie durch
+    /// Dynamic Island oder Statusleiste.
     @MainActor
-    func testHookStaysInTheCardAndCordBesideTheWords() {
+    func testHookStaysOnTheCardAndCordBesideTheWords() {
         for (fit, width) in [(HookFit.low, 335), (.compact, 350), (.compact, 362), (.roomy, 380), (.roomy, 400)] as [(HookFit, CGFloat)] {
             XCTAssertGreaterThanOrEqual(fit.cardHeight, 82 * fit.scale)
             XCTAssertGreaterThan(fit.headMargin, fit.eyeInset)
-            let points = HangingMessage.points(width: width, above: 170, fit: fit, entersCentered: true)
-            let inBar = points.filter { $0.y <= HangingMessage.reach - 20 }
-            XCTAssertEqual(inBar.count, 3)
-            XCTAssertTrue(inBar.allSatisfy { $0.x == width / 2 + 38 }, "hinter der Aussparung")
-            // Ab dem Urteil hängt die Schnur gerade über der Öse.
-            let atWord = points.filter { $0.y >= HangingMessage.reach + 50 }
-            XCTAssertTrue(atWord.allSatisfy { $0.x == width - fit.eyeInset })
+            let points = HangingMessage.points(width: width, above: 140, fit: fit, entersFromSide: true)
+            XCTAssertTrue(points.allSatisfy { $0.y > HangingMessage.reach }, "unter der Statusleiste")
+            XCTAssertGreaterThan(points[0].x, width + Look.gutter, "beginnt hinter dem Bildschirmrand")
+            XCTAssertTrue(points.allSatisfy { $0.x >= width - fit.eyeInset }, "nie über die Wörter")
+            XCTAssertEqual(points.last?.x, width - fit.eyeInset)
             XCTAssertEqual(points.map(\.y), points.map(\.y).sorted(), "nie nach oben")
-            let straight = HangingMessage.points(width: width, above: 170, fit: fit, entersCentered: false)
+            let straight = HangingMessage.points(width: width, above: 140, fit: fit, entersFromSide: false)
             XCTAssertTrue(straight.allSatisfy { $0.x == width - fit.eyeInset })
         }
+    }
+
+    /// iPhone SE: kleine Nachricht am Haken; ohne Haken stehen die Regeln vor der Nachricht.
+    @MainActor
+    func testLowScreensPutTheRulesFirst() {
+        let small = HangingMessage.wording("Ihr Paket wartet, bitte Gebühr zahlen", width: 252, maxLines: 2, typeSize: .xxxLarge, isSmall: true)
+        XCTAssertEqual(small, HangingMessage.Wording(style: .subheadline, isCut: false))
+        XCTAssertEqual(HookFit.low.cutLines, 1)
+        XCTAssertFalse(HookFit.low.showsMessageFirst)
+        XCTAssertFalse(HookFit.compact.showsMessageFirst)
+        XCTAssertTrue(HookFit.roomy.showsMessageFirst)
+        XCTAssertGreaterThanOrEqual(HookFit.low.callHeight, 44)
     }
 
     /// Kurze Nachrichten stehen groß und ganz da, lange gekürzt mit Knopf, lange Wörter brechen nie mitten im Wort.

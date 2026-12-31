@@ -6,8 +6,8 @@ import PhotoCore
 /// Betrugs-Check: das Urteil groß, die Nachricht, der feste Rat in drei Schritten und der Anruf. Unten fest „Vorlesen“, „In Not? 112“ und
 /// „Schon geklickt oder bezahlt?“. Auf niedrigen Bildschirmen, und wo die Wörter zu lang sind, steht unten nur eine schlanke Zeile, der Rest rollt mit.
 /// Der gerade vorgelesene Satz ist hinterlegt.
-/// Neue Gestaltung (`LookVariant.bold`, nur Betrugs-Check): Die Nachricht hängt am Haken, darunter die drei Regeln und der Anruf. Alles
-/// Weitere beginnt erst unter dem ersten Bildschirm; „Mehr dazu lesen“ rollt dorthin.
+/// Neue Gestaltung (`LookVariant.bold`, nur Betrugs-Check): Die Nachricht hängt am Haken, darunter die drei Regeln. Der Anruf steht fest
+/// unten, auf jedem Gerät und in jeder Schrift. Alles Weitere beginnt erst unter dem ersten Bildschirm; „Mehr dazu lesen“ rollt dorthin.
 struct NoteScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -53,7 +53,7 @@ struct NoteScreen: View {
                             .padding(.horizontal, Look.gutter)
                             .padding(.bottom, Look.gap * 2)
                     }
-                    .fixedFoot(fade: isBold(zettel) && !isLarge ? hookFit.fade : 30) {
+                    .fixedFoot(fade: isBold(zettel) ? boldFade : 30) {
                         if isBold(zettel) { boldFoot(zettel) } else { foot(zettel) }
                     }
                 }
@@ -303,13 +303,13 @@ struct NoteScreen: View {
 
     /// Anrufen, wenn eine Nummer eingetragen ist, sonst die Antwort jemandem schicken.
     @ViewBuilder
-    private func askSomeone(_ zettel: Zettel) -> some View {
+    private func askSomeone(_ zettel: Zettel, minHeight: CGFloat? = nil) -> some View {
         let person = TrustedPerson(name: trustedName, phone: trustedPhone)
         if let call = person.callURL {
-            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .filled, showsPhone: true)
+            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .filled, showsPhone: true, minHeight: minHeight)
         } else {
             ShareLink(item: shareText(zettel)) { Text(T("scam.askSomeone")) }
-                .buttonStyle(.word)
+                .buttonStyle(WordButtonStyle(minHeight: minHeight))
         }
     }
 
@@ -357,6 +357,11 @@ struct NoteScreen: View {
     private func isBold(_ zettel: Zettel) -> Bool { zettel.mode == .scam && LookVariant.shown(lookRaw) == .bold }
 
     private var hookFit: HookFit { HookFit.of(screenHeight) }
+    /// Auslauf über der festen Zeile; bei sehr großer Schrift rollt der Rat darunter durch.
+    private var boldFade: CGFloat {
+        guard isLarge else { return hookFit.fade }
+        return hookFit == .low ? 16 : 30
+    }
 
     /// Am Haken hängt die Nachricht nur bei „Vorsicht“. Mit Notfall- oder Krisen-Kasten dazwischen liefe die Schnur darüber; dort und bei
     /// sehr großer Schrift steht ein kleiner Haken neben dem Wort oder nur das Wort.
@@ -364,17 +369,17 @@ struct NoteScreen: View {
         zettel.note.verdict == .caution && zettel.showsNeedLine && !isLarge
     }
 
-    /// Erster Bildschirm: Urteil, Nachricht, die drei Regeln, Anruf, Vorlesen. Danach alles Weitere, ohne dass etwas halb verdeckt ist.
+    /// Erster Bildschirm: Urteil, Nachricht, die drei Regeln, Vorlesen; der Anruf steht fest darunter (`boldFoot`). Danach
+    /// alles Weitere, ohne dass etwas halb verdeckt ist.
     @ViewBuilder
     private func boldPage(_ zettel: Zettel, pageHeight: CGFloat, onMore: @escaping () -> Void) -> some View {
         if isLarge {
-            VStack(alignment: .leading, spacing: Look.gap) {
+            VStack(alignment: .leading, spacing: hookFit == .low ? Look.tight : Look.gap) {
                 boldHead(zettel)
                 alerts(zettel)
                 player(zettel)
                 if zettel.showsNeedLine { EmergencyLink() }
                 FixedSteps(verdict: zettel.note.verdict, isReading: current == "fixed")
-                askSomeone(zettel)
                 shortWarning(zettel.note)
                 messageCard(zettel)
                 boldRest(zettel, pageHeight: pageHeight)
@@ -383,7 +388,7 @@ struct NoteScreen: View {
             VStack(spacing: 0) {
                 WholeBlocks(viewport: pageHeight - hookFit.fade) {
                     boldAnswer(zettel)
-                    askSomeone(zettel).padding(.top, hookFit.aboveCall)
+                    if !showsMessageFirst(zettel) { boldMessage(zettel).padding(.top, Look.gap) }
                     boldListen(zettel, onMore: onMore)
                 }
                 .coordinateSpace(.named(HangingMessage.space))
@@ -396,25 +401,30 @@ struct NoteScreen: View {
         }
     }
 
+    private func showsMessageFirst(_ zettel: Zettel) -> Bool { hangs(zettel) || hookFit.showsMessageFirst }
+
+    private func boldMessage(_ zettel: Zettel) -> some View {
+        let text: String = cardText(zettel)
+        return HangingMessage(
+            caption: ScamWords.caption(zettel.note.verdict, source: zettel.source),
+            message: text.isEmpty ? ScamWords.kind(zettel.source) : text,
+            isPhoto: zettel.question.isEmpty && zettel.photoCount > 0, hangs: hangs(zettel), fit: hookFit,
+            width: screenWidth - 2 * Look.gutter, entersFromSide: topInset > 30
+        )
+    }
+
     private func boldAnswer(_ zettel: Zettel) -> some View {
         let fit = hookFit
         let isHanging = hangs(zettel)
-        let hasText = !zettel.question.isEmpty
-        let text: String = cardText(zettel)
+        let isFirst = showsMessageFirst(zettel)
         return VStack(alignment: .leading, spacing: 0) {
             boldHead(zettel)
             if !zettel.showsNeedLine {
                 VStack(alignment: .leading, spacing: Look.gap) { alerts(zettel) }.padding(.top, Look.gap)
             }
-            HangingMessage(
-                caption: ScamWords.caption(zettel.note.verdict, source: zettel.source),
-                message: text.isEmpty ? ScamWords.kind(zettel.source) : text,
-                isPhoto: !hasText && zettel.photoCount > 0, hangs: isHanging, fit: fit,
-                width: screenWidth - 2 * Look.gutter, entersCentered: topInset > 30
-            )
-            .padding(.top, isHanging ? fit.aboveCard : Look.gap)
+            if isFirst { boldMessage(zettel).padding(.top, isHanging ? fit.aboveCard : Look.gap) }
             FixedSteps(verdict: zettel.note.verdict, isReading: current == "fixed", showsCord: false, gap: fit.stepGap)
-                .padding(.top, fit.belowCard)
+                .padding(.top, isFirst ? fit.belowCard : Look.gap)
         }
     }
 
@@ -544,13 +554,21 @@ struct NoteScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Fest unten: „Schon geklickt oder bezahlt?“ und „In Not? 112 anrufen“, immer ganz zu lesen.
+    /// Fest unten: der Anruf, „Schon geklickt oder bezahlt?“ und „In Not? 112 anrufen“, immer ganz zu lesen.
     @ViewBuilder
     private func boldFoot(_ zettel: Zettel) -> some View {
         if isLarge {
-            AlarmRow(radius: 32) { openAftermath() }.padding(.vertical, 4)
+            // In noch größerer Schrift bräche der Knopf in zwei Zeilen und nähme dem Rat den Platz.
+            VStack(spacing: 6) {
+                askSomeone(zettel)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.horizontal, Look.gutter)
+                AlarmRow(radius: 32) { openAftermath() }
+            }
+            .padding(.vertical, 4)
         } else if hookFit == .low {
             VStack(alignment: .leading, spacing: 0) {
+                askSomeone(zettel, minHeight: hookFit.callHeight).padding(.bottom, 6)
                 HStack(spacing: 10) {
                     playButton(zettel, showsWord: false)
                     AlarmRow(isSlim: true, radius: 28) { openAftermath() }
@@ -561,6 +579,7 @@ struct NoteScreen: View {
             .padding(.vertical, 2)
         } else {
             VStack(alignment: .leading, spacing: 0) {
+                askSomeone(zettel, minHeight: hookFit.callHeight).padding(.horizontal, Look.gutter).padding(.bottom, 8)
                 AlarmRow(radius: 32) { openAftermath() }
                 VStack(alignment: .leading, spacing: 0) {
                     if zettel.showsNeedLine { EmergencyLink(minHeight: 44) }

@@ -563,7 +563,8 @@ struct HookPicture: View {
 // MARK: Neue Gestaltung (`LookVariant.bold`): Die Nachricht hängt am Haken
 
 /// Maße der neuen Ergebnis-Seite nach Höhe des Bildschirms (ohne Statusleiste). Die Textgrößen bleiben überall gleich,
-/// nur auf iPhone SE und mini ist das große Wort 52 statt 62 pt hoch, damit die drei Regeln und der Anruf Platz haben.
+/// nur auf iPhone SE und mini ist das große Wort 52 statt 62 pt hoch und die Nachricht kleiner, damit die drei Regeln Platz haben.
+/// Der Anruf steht auf jedem Gerät fest unten.
 enum HookFit {
     case low, compact, roomy
 
@@ -589,16 +590,46 @@ enum HookFit {
         case .roomy: return 62
         }
     }
-    var cardPadding: CGFloat { self == .roomy ? 20 : 10 }
+    /// Luft über und unter der Nachricht am Haken.
+    var cardPadding: CGFloat {
+        switch self {
+        case .low: return 3
+        case .compact: return 10
+        case .roomy: return 20
+        }
+    }
     /// Zwischen Urteil und Karte: Dort sitzt die Öse.
-    var aboveCard: CGFloat { self == .roomy ? 34 : 14 }
+    var aboveCard: CGFloat {
+        switch self {
+        case .low: return 10
+        case .compact: return 14
+        case .roomy: return 34
+        }
+    }
     /// Zwischen Karte und Schritten; die schräge Karte ragt links unten bis zu 12 pt weiter herunter.
-    var belowCard: CGFloat { self == .roomy ? 24 : 14 }
-    var stepGap: CGFloat { self == .roomy ? 10 : 4 }
-    var aboveCall: CGFloat { self == .roomy ? 14 : 6 }
+    var belowCard: CGFloat {
+        switch self {
+        case .low: return 10
+        case .compact: return 14
+        case .roomy: return 24
+        }
+    }
+    var stepGap: CGFloat {
+        switch self {
+        case .low: return 2
+        case .compact: return 4
+        case .roomy: return 10
+        }
+    }
+    /// Höhe des festen Anruf-Knopfs.
+    var callHeight: CGFloat { self == .low ? 56 : Look.mainButtonHeight }
+    /// Ohne Haken steht die Nachricht nur auf hohen Bildschirmen vor den Regeln; sonst folgt sie danach.
+    var showsMessageFirst: Bool { self == .roomy }
     /// Weicher Auslauf über der festen Zeile; auf niedrigen Bildschirmen zählt jeder Punkt.
     var fade: CGFloat { self == .low ? 0 : 8 }
     var maxLines: Int { self == .roomy ? 3 : 2 }
+    /// So viele Zeilen bleiben von einer gekürzten Nachricht; darunter steht „Ganze Nachricht zeigen“.
+    var cutLines: Int { self == .low ? 1 : 2 }
 
     /// Abstand der Öse vom rechten Rand der Karte.
     var eyeInset: CGFloat { 7 + 76 * scale }
@@ -606,12 +637,11 @@ enum HookFit {
     var headMargin: CGFloat { eyeInset + 8 }
     /// Freier Rand rechts neben der Nachricht.
     var textMargin: CGFloat { eyeInset + 14 }
-    /// So hoch ist die Karte mindestens, damit das Loch darin liegt.
+    /// So hoch ist die Karte mindestens, damit der Bogen des Hakens darauf liegt.
     var cardHeight: CGFloat { 82 * scale + 14 }
 }
 
-/// Die geprüfte Nachricht. Bei „Vorsicht“ hängt sie schräg am Haken: Die Schnur kommt von oben, der Schaft läuft hinter der Karte, der
-/// Bogen kommt durch ein Loch nach vorn. Bei jedem anderen Urteil liegt sie gerade da, ohne Schnur und Haken.
+/// Die geprüfte Nachricht. Bei „Vorsicht“ hängt sie schräg am Haken, der ganz vor der Karte liegt. Bei jedem anderen Urteil liegt sie gerade da, ohne Schnur und Haken.
 struct HangingMessage: View {
     let caption: String
     let message: String
@@ -621,7 +651,8 @@ struct HangingMessage: View {
     let fit: HookFit
     /// Breite der Karte.
     let width: CGFloat
-    let entersCentered: Bool
+    /// Mit Dynamic Island oder Aussparung kommt die Schnur vom rechten Rand statt von oben.
+    let entersFromSide: Bool
     @State private var showsAll = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -639,10 +670,11 @@ struct HangingMessage: View {
 
     /// Größte Schrift, in der die Nachricht ganz auf die Karte passt und kein Wort mitten im Wort bricht (6 % Luft).
     /// Passt auch die kleinste nicht, wird gekürzt und ein Knopf zeigt den Rest.
-    nonisolated static func wording(_ message: String, width: CGFloat, maxLines: Int, typeSize: DynamicTypeSize) -> Wording {
+    nonisolated static func wording(_ message: String, width: CGFloat, maxLines: Int, typeSize: DynamicTypeSize, isSmall: Bool = false) -> Wording {
         guard message.count <= 300 else { return Wording(style: .subheadline, isCut: true) }
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        let styles: [(Font.TextStyle, UIFont.TextStyle)] = [(.title3, .title3), (.body, .body), (.subheadline, .subheadline)]
+        let small: [(Font.TextStyle, UIFont.TextStyle)] = [(.subheadline, .subheadline)]
+        let styles: [(Font.TextStyle, UIFont.TextStyle)] = isSmall ? small : [(.title3, .title3), (.body, .body)] + small
         let words: [String] = message.split(whereSeparator: \.isWhitespace).map(String.init)
         for (style, uiStyle) in styles {
             let size: CGFloat = UIFont.preferredFont(forTextStyle: uiStyle, compatibleWith: traits).pointSize
@@ -659,26 +691,27 @@ struct HangingMessage: View {
         return Wording(style: .subheadline, isCut: true)
     }
 
+    /// Auf niedrigen Bildschirmen gehen die Regeln vor: kleine Nachricht am Haken.
+    private var isSmall: Bool { hangs && fit == .low }
     private var eyeX: CGFloat { width - fit.eyeInset }
     private var eyeY: CGFloat { -52 * fit.scale }
 
     var body: some View {
         let margin: CGFloat = hangs ? fit.textMargin : 20
-        let wording = Self.wording(message, width: width - 20 - margin, maxLines: fit.maxLines, typeSize: typeSize)
+        let wording = Self.wording(message, width: width - 20 - margin, maxLines: fit.maxLines, typeSize: typeSize, isSmall: isSmall)
         let tilt: Double = hangs && !showsAll ? -2 : 0
         let anchor = UnitPoint(x: eyeX / max(width, 1), y: 0)
         return card(wording)
             .padding(.leading, 20)
             .padding(.trailing, margin)
-            .padding(.vertical, fit.cardPadding)
+            .padding(.vertical, hangs ? fit.cardPadding : max(fit.cardPadding, 10))
             .frame(maxWidth: .infinity, minHeight: hangs ? fit.cardHeight : nil, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Look.card)
                     .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
             }
             .rotationEffect(.degrees(tilt), anchor: anchor)
-            .background(alignment: .topLeading) { if hangs { rope } }
-            .overlay(alignment: .topLeading) { if hangs { bend } }
+            .overlay(alignment: .topLeading) { if hangs { rope } }
     }
 
     private func card(_ wording: Wording) -> some View {
@@ -686,7 +719,7 @@ struct HangingMessage: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isPhoto { Image(systemName: "photo").foregroundStyle(Look.mute).accessibilityHidden(true) }
                 Text(verbatim: message)
-                    .lineLimit(wording.isCut && !showsAll ? fit.maxLines : nil)
+                    .lineLimit(wording.isCut && !showsAll ? fit.cutLines : nil)
             }
             .font(.system(wording.style, design: .default, weight: wording.isCut ? .regular : .semibold))
             .foregroundStyle(Look.ink)
@@ -700,62 +733,50 @@ struct HangingMessage: View {
                 .font(Look.linkFont)
                 .foregroundStyle(Look.accentText)
                 .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
+                .frame(minHeight: isSmall ? 28 : 44)
             }
         }
+        .contentShape(Rectangle())
+        // Auf der kleinen Karte ist das Wort nur 28 pt hoch: Dort öffnet ein Tipp auf die ganze Nachricht.
+        .gesture(TapGesture().onEnded { showsAll.toggle() }, including: wording.isCut && isSmall ? .all : .subviews)
     }
 
-    /// Schnur und ganzer Haken hinter der Karte.
+    /// Schnur und Haken liegen ganz vor der Karte: nichts, was wie ein Loch oder Fleck aussieht.
     private var rope: some View {
         GeometryReader { proxy in
             let above: CGFloat = proxy.frame(in: .named(Self.space)).minY
             let top: CGFloat = above + Self.reach
-            let points: [CGPoint] = Self.points(width: proxy.size.width, above: above, fit: fit, entersCentered: entersCentered)
+            let points: [CGPoint] = Self.points(width: width, above: above, fit: fit, entersFromSide: entersFromSide)
             let eye = CGPoint(x: eyeX, y: top + eyeY)
             Canvas { context, _ in
                 let track = CordTrack(through: points, width: fit.cordWidth)
                 CordInk.draw(track, width: fit.cordWidth, tone: .red, ground: Look.paper, in: context)
                 CordInk.hook(eye: eye, scale: fit.scale, tone: .red, in: context)
             }
-            .frame(width: proxy.size.width, height: top + 90 * fit.scale)
+            // Bis über den Bildschirmrand, dort kommt die Schnur herein.
+            .frame(width: width + Self.sideReach, height: top + 90 * fit.scale)
             .offset(y: -top)
         }
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
 
-    /// Verlauf der Schnur im Maß von `rope` (y = 0 liegt `reach` über dem oberen Rand der Seite). Mit Aussparung kommt sie dahinter
-    /// hervor wie auf „Betrug?“ und biegt unter der Statusleiste zur Öse ab, sonst hängt sie gerade.
-    nonisolated static func points(width: CGFloat, above: CGFloat, fit: HookFit, entersCentered: Bool) -> [CGPoint] {
+    /// So weit rechts neben der Karte beginnt die Schnur: hinter dem Rand des Bildschirms (Seitenrand 20).
+    nonisolated static let sideReach: CGFloat = 40
+
+    /// Verlauf der Schnur im Maß von `rope` (y = 0 liegt `reach` über dem oberen Rand der Seite). Mit Dynamic Island oder Aussparung kommt
+    /// sie unter der Statusleiste vom rechten Rand herein und biegt zur Öse ab; sonst hängt sie gerade von oben.
+    nonisolated static func points(width: CGFloat, above: CGFloat, fit: HookFit, entersFromSide: Bool) -> [CGPoint] {
         let eye: CGFloat = width - fit.eyeInset
         let end: CGFloat = reach + above - 60 * fit.scale
-        guard entersCentered else { return [CGPoint(x: eye, y: 0), CGPoint(x: eye, y: end)] }
-        let start: CGFloat = width / 2 + 38
-        let way: CGFloat = eye - start
+        guard entersFromSide else { return [CGPoint(x: eye, y: 0), CGPoint(x: eye, y: end)] }
+        let start: CGFloat = width + sideReach
+        let way: CGFloat = start - eye
         return [
-            CGPoint(x: start, y: 0), CGPoint(x: start, y: reach - 40), CGPoint(x: start, y: reach - 20),
-            CGPoint(x: start + way * 0.2, y: reach), CGPoint(x: eye - way * 0.2, y: reach + 26),
-            CGPoint(x: eye, y: reach + 52), CGPoint(x: eye, y: end)
+            CGPoint(x: start, y: reach + 6), CGPoint(x: eye + way * 0.5, y: reach + 12),
+            CGPoint(x: eye + way * 0.16, y: reach + 30), CGPoint(x: eye + way * 0.03, y: reach + 52),
+            CGPoint(x: eye, y: reach + 72), CGPoint(x: eye, y: end)
         ]
-    }
-
-    /// Das Loch und davor der Bogen mit der Spitze.
-    private var bend: some View {
-        let scale: CGFloat = fit.scale
-        let top: CGFloat = 60 * scale
-        let eye = CGPoint(x: eyeX, y: top + eyeY)
-        let hole = CGPoint(x: eye.x + 30 * scale, y: eye.y + 126 * scale)
-        return Canvas { context, size in
-            let box = CGRect(x: hole.x - 11 * scale, y: hole.y - 8.5 * scale, width: 22 * scale, height: 17 * scale)
-            context.fill(Path(ellipseIn: box), with: .color(Look.hole))
-            var front = context
-            front.clip(to: Path(CGRect(x: hole.x, y: 0, width: size.width, height: size.height)))
-            CordInk.hook(eye: eye, scale: scale, tone: .red, in: front)
-        }
-        .frame(width: width, height: 150 * scale)
-        .offset(y: -top)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
     }
 }
 

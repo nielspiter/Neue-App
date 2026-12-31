@@ -31,8 +31,6 @@ enum Look {
     static let highlight = dynamic(light: 0xDDF1E7, dark: 0x123326)
     /// Urteil „Vorsicht“, Notfall. Sonst nirgends.
     static let caution = dynamic(light: 0xC5233B, dark: 0xFF7A8A)
-    /// Loch in der Karte, durch das der Haken kommt.
-    static let hole = dynamic(light: 0x4E5462, dark: 0x050507)
     /// Zeile „Schon geklickt oder bezahlt?“ (Fläche und Schrift).
     static let alarmFill = dynamic(light: 0xFCEBEE, dark: 0x3A1219)
     static let alarmInk = dynamic(light: 0xA8182F, dark: 0xFFA3AE)
@@ -152,24 +150,29 @@ private struct SmallText: ViewModifier {
 struct WordButtonStyle: ButtonStyle {
     enum Kind { case filled, outlined, danger }
     var kind: Kind = .filled
+    /// Eigene Mindesthöhe, wo jeder Punkt zählt (iPhone SE).
+    var minHeight: CGFloat?
 
-    init(kind: Kind = .filled) {
+    init(kind: Kind = .filled, minHeight: CGFloat? = nil) {
         self.kind = kind
+        self.minHeight = minHeight
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        WordButtonBody(kind: kind, configuration: configuration)
+        WordButtonBody(kind: kind, minHeight: minHeight, configuration: configuration)
     }
 }
 
 struct WordButtonBody: View {
     let kind: WordButtonStyle.Kind
+    let minHeight: CGFloat?
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(kind: WordButtonStyle.Kind, configuration: ButtonStyleConfiguration) {
+    init(kind: WordButtonStyle.Kind, minHeight: CGFloat? = nil, configuration: ButtonStyleConfiguration) {
         self.kind = kind
+        self.minHeight = minHeight
         self.configuration = configuration
     }
 
@@ -184,7 +187,7 @@ struct WordButtonBody: View {
             .foregroundStyle(foreground)
             // Zweizeilige Knöpfe wachsen, statt oben und unten am Rand zu kleben.
             .padding(.vertical, typeSize.isAccessibilitySize ? 14 : 12)
-            .frame(maxWidth: .infinity, minHeight: kind == .outlined ? Look.buttonHeight : Look.mainButtonHeight)
+            .frame(maxWidth: .infinity, minHeight: minHeight ?? (kind == .outlined ? Look.buttonHeight : Look.mainButtonHeight))
             .padding(.horizontal, 14)
             .background(background, in: shape)
             .opacity(configuration.isPressed ? 0.7 : 1)

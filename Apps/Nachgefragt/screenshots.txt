@@ -76,3 +76,5 @@ light
 04n-vorsicht-neu-fr -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold -AppleLanguages (fr) -AppleLocale fr_FR
 04n-vorsicht-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold -prefs.textSize largest
 04n-kein-klares-zeichen-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNote harmless -lookVariant bold -prefs.textSize largest
+04n-unklar-neu-pl -shotStage 2 -seedDemo YES -shotNote scam -shotScam unclear -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+04n-unklar-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNote scam -shotScam unclear -lookVariant bold -prefs.textSize largest
