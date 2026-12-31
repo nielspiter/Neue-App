@@ -19,6 +19,7 @@ struct ProfileScreen: View {
     @Query private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @AppStorage("map.revier") private var revierRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var path: [Page] = []
     @State private var manage = false
     @State private var renaming: Revier?
@@ -40,6 +41,7 @@ struct ProfileScreen: View {
                         if RevierShare.isEnabled { row(.share, T("share.title")) }
                         row(.data, T("me.data"))
                         row(.help, T("me.help"))
+                        if LookVariant.isTestBuild { lookSwitch }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
@@ -209,6 +211,18 @@ struct ProfileScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Nur in Testversionen: zwischen der bisherigen und der neuen Gestaltung wechseln.
+    private var lookSwitch: some View {
+        VStack(spacing: 0) {
+            JKLine()
+            Menu {
+                Picker(T("look.test"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } label: { JKRow(title: T("look.test"), value: LookVariant.shown(lookRaw).title, symbol: "chevron.up.chevron.down") }
+        }
     }
 
     @ViewBuilder private func row(_ page: Page, _ title: String) -> some View {

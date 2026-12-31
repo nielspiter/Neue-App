@@ -554,5 +554,8 @@
  "save.failed": "Nie zapisano",
  "save.failed.form": "Twoje dane są nadal tutaj. Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i zapisz ponownie.",
  "save.failed.other": "Wszystko jest tak jak wcześniej. Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i spróbuj ponownie.",
- "me.import.notSaved": "Kopię da się odczytać, ale nie udało się jej zapisać. Nic nie zmieniono. Być może pamięć iPhone’a jest pełna."
+ "me.import.notSaved": "Kopię da się odczytać, ale nie udało się jej zapisać. Nic nie zmieniono. Być może pamięć iPhone’a jest pełna.",
+ "look.classic": "Obecny",
+ "look.bold": "Nowy",
+ "look.test": "Wygląd do testów"
 }

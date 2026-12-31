@@ -552,3 +552,6 @@
 "save.failed.form" = "Deine Eingaben stehen noch hier. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und sichere noch einmal.";
 "save.failed.other" = "Es ist alles, wie es vorher war. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und versuche es noch einmal.";
 "me.import.notSaved" = "Die Sicherung ist lesbar, ließ sich aber nicht ablegen. Es wurde nichts geändert. Vielleicht ist der Speicher deines iPhone voll.";
+"look.test" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

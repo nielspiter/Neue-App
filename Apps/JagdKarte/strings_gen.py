@@ -478,6 +478,10 @@ S = {
  "save.failed.form": ("Deine Eingaben stehen noch hier. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und sichere noch einmal.", "Your entries are still here. Your iPhone storage may be full. Free up some space and save again."),
  "save.failed.other": ("Es ist alles, wie es vorher war. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und versuche es noch einmal.", "Everything is as it was before. Your iPhone storage may be full. Free up some space and try again."),
  "me.import.notSaved": ("Die Sicherung ist lesbar, ließ sich aber nicht ablegen. Es wurde nichts geändert. Vielleicht ist der Speicher deines iPhone voll.", "The backup is readable but could not be stored. Nothing was changed. Your iPhone storage may be full."),
+ # Schalter für zwei Gestaltungen, nur in Testversionen zu sehen
+ "look.test": ("Gestaltung zum Testen", "Design for testing"),
+ "look.classic": ("Bisher", "Current"),
+ "look.bold": ("Neu", "New"),
 }
 
 PLIST = {

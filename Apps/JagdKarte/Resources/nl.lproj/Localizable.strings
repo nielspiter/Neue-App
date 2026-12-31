@@ -552,3 +552,6 @@
 "save.failed.form" = "Je invoer staat er nog. Misschien is de opslag van je iPhone vol. Maak wat ruimte en sla opnieuw op.";
 "save.failed.other" = "Alles is zoals het was. Misschien is de opslag van je iPhone vol. Maak wat ruimte en probeer het opnieuw.";
 "me.import.notSaved" = "De back-up is leesbaar, maar kon niet worden opgeslagen. Er is niets gewijzigd. Misschien is de opslag van je iPhone vol.";
+"look.test" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

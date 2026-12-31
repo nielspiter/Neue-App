@@ -552,3 +552,6 @@
 "save.failed.form" = "Ta saisie est toujours là. Le stockage de ton iPhone est peut-être plein. Libère un peu de place et enregistre à nouveau.";
 "save.failed.other" = "Tout est resté comme avant. Le stockage de ton iPhone est peut-être plein. Libère un peu de place et réessaie.";
 "me.import.notSaved" = "La sauvegarde est lisible mais n’a pas pu être enregistrée. Rien n’a été modifié. Le stockage de ton iPhone est peut-être plein.";
+"look.test" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

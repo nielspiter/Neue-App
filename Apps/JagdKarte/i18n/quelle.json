@@ -2211,6 +2211,18 @@
   "de": "Die Sicherung ist lesbar, ließ sich aber nicht ablegen. Es wurde nichts geändert. Vielleicht ist der Speicher deines iPhone voll.",
   "en": "The backup is readable but could not be stored. Nothing was changed. Your iPhone storage may be full."
  },
+ "look.test": {
+  "de": "Gestaltung zum Testen",
+  "en": "Design for testing"
+ },
+ "look.classic": {
+  "de": "Bisher",
+  "en": "Current"
+ },
+ "look.bold": {
+  "de": "Neu",
+  "en": "New"
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

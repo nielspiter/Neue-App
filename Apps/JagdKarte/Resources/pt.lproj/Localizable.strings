@@ -552,3 +552,6 @@
 "save.failed.form" = "O que introduziste continua aqui. Talvez o armazenamento do teu iPhone esteja cheio. Liberta algum espaço e guarda outra vez.";
 "save.failed.other" = "Está tudo como antes. Talvez o armazenamento do teu iPhone esteja cheio. Liberta algum espaço e tenta outra vez.";
 "me.import.notSaved" = "A cópia é legível, mas não foi possível guardá-la. Nada foi alterado. Talvez o armazenamento do teu iPhone esteja cheio.";
+"look.test" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

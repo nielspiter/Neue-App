@@ -554,5 +554,8 @@
  "save.failed": "No se ha guardado",
  "save.failed.form": "Lo que has introducido sigue aquí. Puede que el almacenamiento de tu iPhone esté lleno. Libera algo de espacio y guarda otra vez.",
  "save.failed.other": "Todo sigue como antes. Puede que el almacenamiento de tu iPhone esté lleno. Libera algo de espacio e inténtalo otra vez.",
- "me.import.notSaved": "La copia se puede leer, pero no se ha podido guardar. No se ha cambiado nada. Puede que el almacenamiento de tu iPhone esté lleno."
+ "me.import.notSaved": "La copia se puede leer, pero no se ha podido guardar. No se ha cambiado nada. Puede que el almacenamiento de tu iPhone esté lleno.",
+ "look.classic": "Actual",
+ "look.bold": "Nuevo",
+ "look.test": "Diseño de prueba"
 }

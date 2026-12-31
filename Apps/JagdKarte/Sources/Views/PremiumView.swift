@@ -154,6 +154,7 @@ struct PremiumView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("map.revier") private var revierRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query private var facilities: [Facility]
     @State private var selectedID: String?
@@ -187,6 +188,20 @@ struct PremiumView: View {
             Group {
                 if big {
                     scrolling { largeContent }
+                } else if LookVariant.shown(lookRaw) == .bold {
+                    ViewThatFits(in: .vertical) {
+                        page { boldContent(340) }
+                        page { boldContent(320) }
+                        page { boldContent(300) }
+                        page { boldContent(280) }
+                        page { boldContent(262) }
+                        page { boldContent(246) }
+                        page { boldContent(228) }
+                        page { boldContent(206) }
+                        page { boldContent(180) }
+                        page { boldContent(150) }
+                        scrolling { boldCompact }
+                    }
                 } else {
                     // Die Karte gibt nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
                     ViewThatFits(in: .vertical) {
@@ -272,6 +287,96 @@ struct PremiumView: View {
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
         planList(64).padding(.top, 16)
+    }
+
+    // MARK: Neue Gestaltung (nur in Testversionen)
+
+    /// Die Geländestücke zeigen „Mehr als ein Revier“, darunter beide Preise nebeneinander auf einer Linie.
+    @ViewBuilder private func boldContent(_ height: CGFloat) -> some View {
+        boldPicture(height).padding(.horizontal, -20)
+        boldHeadline.padding(.top, 4)
+        Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        guestLine.padding(.top, 6)
+        Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+        boldPlans.padding(.top, 14)
+    }
+
+    /// Kleines iPhone in langen Sprachen: Beide Preise stehen gleich unter der Überschrift, der Rest rollt. Mit größerer Schrift entfällt das Bild.
+    @ViewBuilder private var boldCompact: some View {
+        let hasPicture = typeSize <= .xLarge
+        if hasPicture { boldPicture(150).padding(.horizontal, -20) }
+        boldHeadline.padding(.top, 4)
+            // Ohne Bild steht das Kreuz neben der Überschrift.
+            .padding(.trailing, hasPicture ? 0 : 56)
+        boldPlans.padding(.top, 10)
+        Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+        Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+        guestLine.padding(.top, 6)
+    }
+
+    private var boldHeadline: some View {
+        Text(T("paywall.headline")).jk(34, .semibold).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+    }
+
+    /// Fahne in Windrichtung und in der Farbe des besten eigenen Sitzes. Ohne eigenes Revier das Beispiel mit passendem Wind.
+    private func boldPicture(_ height: CGFloat) -> some View {
+        let now = wind.current()?.direction
+        let ratings: [WindFit] = revier.map { r in
+            facilities.filter { $0.kind.isSeat && $0.sharedAt == nil && $0.belongs(to: r, known: reviere) }.map { WindFit.rate(wind: now, good: $0.goodWinds) }
+        } ?? [.good]
+        return BoldGrounds(name: revier?.name ?? T("demo.revier"), isExample: revier == nil,
+                           wind: revier == nil ? now ?? .sw : now, fit: ratings.min() ?? .unknown)
+            .frame(height: height)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var boldPlans: some View {
+        if plans.isEmpty {
+            planList(64)
+        } else {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(plans) { boldPlan($0) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func boldPlan(_ plan: PremiumPlan) -> some View {
+        let isSelected = plan.id == selected?.id
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return Button { Haptics.tick(); selectedID = plan.id } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(plan.title).jk(16, .semibold).minimumScaleFactor(0.75)
+                    Spacer(minLength: 0)
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle").jk(18)
+                        .foregroundStyle(isSelected ? AppRecipe.ink : AppRecipe.other)
+                        .accessibilityHidden(true)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(plan.price).jk(21, .semibold).monospacedDigit().layoutPriority(1)
+                    Text(plan.perPeriod).jk(13).foregroundStyle(AppRecipe.muted)
+                }
+                .minimumScaleFactor(0.7)
+                Text(plan.perMonth.map { T("pay.perMonth", $0) } ?? T("pay.cancel")).jk(13).foregroundStyle(AppRecipe.muted)
+                    .minimumScaleFactor(0.85)
+            }
+            .lineLimit(1)
+            .foregroundStyle(AppRecipe.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .overlay { shape.strokeBorder(isSelected ? AppRecipe.ink : AppRecipe.hairline, lineWidth: isSelected ? 2.5 : 1.5) }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     /// Nur für Eingeladene: Das Abo bringt ihnen auch das Windurteil für die Sitze des Mitjägers.

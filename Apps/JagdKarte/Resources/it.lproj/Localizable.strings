@@ -552,3 +552,6 @@
 "save.failed.form" = "I tuoi dati sono ancora qui. Forse la memoria del tuo iPhone è piena. Libera un po’ di spazio e salva di nuovo.";
 "save.failed.other" = "Tutto è rimasto com’era. Forse la memoria del tuo iPhone è piena. Libera un po’ di spazio e riprova.";
 "me.import.notSaved" = "Il backup è leggibile ma non è stato possibile salvarlo. Non è stato cambiato nulla. Forse la memoria del tuo iPhone è piena.";
+"look.test" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

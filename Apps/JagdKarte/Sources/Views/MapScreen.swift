@@ -613,6 +613,8 @@ struct MapScreen: View {
                     }
                 }
                 if !reviere.isEmpty || !revierSeats.isEmpty { if big { bigAnswer } else { conditions } }
+                // Die Empfehlung zuerst, wie auf der Sitzseite: Sie steht oben, das Licht unten.
+                if leadsWithBest { choice(timeline.starting(at: hour)).padding(.top, 4) }
                 if let running = sittings.running {
                     RunningSittingRow(sitting: running) { openRunning(running) }.jkFloat(Capsule()).padding(.top, 8)
                 }
@@ -901,7 +903,7 @@ struct MapScreen: View {
             hourStepper(day)
         } else {
             VStack(spacing: 14) {
-                choice(chosen)
+                if !leadsWithBest { choice(chosen) }
                 lightPart(day)
                 // Ohne Grenze: Sie kommt, wann man will.
                 if reviere.isEmpty {
@@ -912,6 +914,12 @@ struct MapScreen: View {
             .padding(.top, 14)
             .padding(.bottom, 10)
         }
+    }
+
+    /// Es gibt einen passenden Sitz: Dann steht er im Kopf. Ohne ihn erklärt das Blatt unten, warum keiner passt.
+    private var leadsWithBest: Bool {
+        guard !big, !revierSeats.isEmpty, !openSeats.isEmpty else { return false }
+        return best != nil && timeline.starting(at: hour).now != nil
     }
 
     private func choice(_ timeline: WindTimeline) -> some View {
@@ -952,15 +960,36 @@ struct MapScreen: View {
     /// Büchsenlicht: mit Vorhersage das maßstäbliche Band, sonst nur die Uhrzeit.
     @ViewBuilder private func lightPart(_ day: WindTimeline) -> some View {
         if let light {
-            // Nur bis wann; wie lange noch, steht auf der Sitzseite und im Reiter „Ansitz“.
             VStack(alignment: .leading, spacing: 6) {
-                Text(light.line).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        lightUntil(light, day).lineLimit(1).fixedSize()
+                        Spacer(minLength: 0)
+                        lightLeft.lineLimit(1).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        lightUntil(light, day)
+                        lightLeft
+                    }
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Mit Vorhersage liest das Band darunter denselben Satz vor.
-                    .accessibilityHidden(day.hasForecast)
+                }
+                .jk(15).monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if day.hasForecast { LightBand(timeline: day, hour: Binding(get: { hour }, set: { pickedHour = $0 })) }
             }
+        }
+    }
+
+    private func lightUntil(_ light: Astro.LightStatus, _ day: WindTimeline) -> some View {
+        Text(light.line).foregroundStyle(AppRecipe.ink)
+            // Mit Vorhersage liest das Band darunter denselben Satz vor.
+            .accessibilityHidden(day.hasForecast)
+    }
+
+    /// „noch 7 Std. 18 Min. (Richtwert)“, nur solange Büchsenlicht ist.
+    @ViewBuilder private var lightLeft: some View {
+        if let remaining {
+            Text(remaining + " (" + T("sit.guide") + ")").foregroundStyle(AppRecipe.muted)
         }
     }
 

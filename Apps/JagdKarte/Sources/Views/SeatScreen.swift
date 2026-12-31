@@ -396,7 +396,8 @@ struct SeatScreen: View {
                 .accessibilityAddTraits(.isHeader)
             FitLabel(fit: outlook.fit, text: SeatText.atPresent(outlook.fit, slot: slot), size: 17).padding(.top, 4)
         } else if isSeat {
-            FitLabel(fit: outlook.fit, text: outlook.fit == .unknown ? seat.kind.title : SeatText.headline(outlook), size: 24)
+            // Die Uhrzeit groß; dass dann das Büchsenlicht endet, steht in der Zeile darunter.
+            FitLabel(fit: outlook.fit, text: SeatText.now(outlook) ?? seat.kind.title, size: SeatText.now(outlook) == nil ? 24 : 30)
                 .accessibilityAddTraits(.isHeader)
         } else {
             Text(seat.kind.title).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
@@ -460,7 +461,9 @@ struct SeatScreen: View {
     private var lightLine: Text? {
         guard isSeat, outlook.fitsToTheEnd, let end = outlook.goodUntil else { return nil }
         let left = T("sit.remaining", end.timeIntervalSince(focus.clock.now).hoursMinutes)
-        return Text(end.clock).fontWeight(.semibold).foregroundStyle(AppRecipe.ink) + Text(", " + left).foregroundStyle(AppRecipe.muted)
+        let until = Text(T("light.until", end.clock)).foregroundStyle(AppRecipe.ink)
+        let rest = Text(", " + left + " (" + T("sit.guide") + ")").foregroundStyle(AppRecipe.muted)
+        return until + rest
     }
 
     /// Kleiner Kranz wie oben: Was dort grün ist, passt.

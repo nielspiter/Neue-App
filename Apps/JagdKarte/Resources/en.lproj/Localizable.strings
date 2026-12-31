@@ -552,3 +552,6 @@
 "save.failed.form" = "Your entries are still here. Your iPhone storage may be full. Free up some space and save again.";
 "save.failed.other" = "Everything is as it was before. Your iPhone storage may be full. Free up some space and try again.";
 "me.import.notSaved" = "The backup is readable but could not be stored. Nothing was changed. Your iPhone storage may be full.";
+"look.test" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
