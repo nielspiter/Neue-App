@@ -260,6 +260,14 @@ struct HandRing: Shape {
 
 /// Wo das Foto in einer Fläche liegt.
 enum PhotoFit {
+    /// So nah darf ein hoher Kringel dem Rand kommen, damit das Foto die Fläche füllt.
+    static let tightest: CGFloat = 4
+
+    /// Reicht das Foto bis an alle Ränder?
+    static func covers(_ photo: CGRect, _ frame: CGSize) -> Bool {
+        photo.insetBy(dx: -0.5, dy: -0.5).contains(CGRect(origin: .zero, size: frame))
+    }
+
     /// Ganz zu sehen.
     static func fit(image: CGSize, frame: CGSize) -> CGRect {
         guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: frame) }
@@ -268,8 +276,9 @@ enum PhotoFit {
         return CGRect(x: (frame.width - size.width) / 2, y: (frame.height - size.height) / 2, width: size.width, height: size.height)
     }
 
-    /// Das Foto füllt die Fläche, der Kringel (`focus`, 0 bis 1 im Foto) ist aber immer ganz zu sehen. Ein hoher Kringel macht das Foto
-    /// deshalb auch einmal schmaler als die Fläche; ein kleiner holt es höchstens auf das `zoom`-Fache heran.
+    /// Das Foto füllt die Fläche, der Kringel (`focus`, 0 bis 1 im Foto) ist aber immer ganz zu sehen. Ein hoher Kringel nimmt erst die Luft
+    /// ringsum in Anspruch; reicht auch das nicht, wird das Foto schmaler als die Fläche, und `PhotoBackdrop` füllt den Rest.
+    /// Ein kleiner holt es höchstens auf das `zoom`-Fache heran.
     static func wall(image: CGSize, frame: CGSize, focus: CGRect?, top: CGFloat = 18, bottom: CGFloat = 18, side: CGFloat = 14,
                      zoom: CGFloat = 2) -> CGRect {
         guard image.width > 0, image.height > 0, frame.width > 0, frame.height > 0 else { return CGRect(origin: .zero, size: frame) }
@@ -279,8 +288,11 @@ enum PhotoFit {
         if let focus, focus.width > 0, focus.height > 0 {
             let room = CGSize(width: max(40, frame.width - 2 * side), height: max(40, frame.height - top - bottom))
             scale = min(room.width / (focus.width * image.width), room.height / (focus.height * image.height), fill * zoom)
-            // Fehlen nur wenige Prozent, füllt das Foto die Fläche; der Kringel rückt dafür ein paar Punkt in den Rand.
-            if scale < fill, scale > fill * 0.96 { scale = fill }
+            // Passt der Kringel auch auf das randlose Foto ganz, füllt es die Fläche; er rückt dafür näher an den Rand.
+            if scale < fill {
+                let wide: CGFloat = focus.width * image.width * fill, tall: CGFloat = focus.height * image.height * fill
+                if wide <= frame.width - 2 * tightest, tall <= frame.height - 2 * tightest { scale = fill }
+            }
             middle = CGPoint(x: focus.midX, y: focus.midY)
         }
         let size = CGSize(width: image.width * scale, height: image.height * scale)
@@ -296,6 +308,21 @@ enum PhotoFit {
 }
 
 // MARK: - Ansichten
+
+/// Dasselbe Foto, weichgezeichnet und randlos: hinter einem Foto, das für einen hohen Kringel schmaler ist als seine Fläche.
+struct PhotoBackdrop: View {
+    let image: UIImage
+    let size: CGSize
+
+    var body: some View {
+        Image(uiImage: image).resizable().scaledToFill()
+            .frame(width: size.width, height: size.height)
+            .blur(radius: 18, opaque: true)
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .accessibilityHidden(true)
+    }
+}
 
 /// Fertig gerechnete Form, unabhängig von der Fläche.
 struct FixedPath: Shape {
@@ -438,8 +465,9 @@ struct WallPicture: View {
             if let image {
                 let rect = PhotoFit.wall(image: image.size, frame: geo.size, focus: focus, top: margin, bottom: margin, zoom: zoom)
                 ZStack(alignment: .topLeading) {
-                    // Nur zu sehen, wenn ein hoher Kringel das Foto schmaler macht als die Fläche.
                     Style.soft
+                    // Ein hoher Kringel kann das Foto schmaler machen als die Fläche; dann bleibt am Rand kein heller Streifen.
+                    if !PhotoFit.covers(rect, geo.size) { PhotoBackdrop(image: image, size: geo.size) }
                     photos(image, rect: rect, frame: geo.size)
                     // Im Dunkeln das ganze Foto gleichmäßig etwas dunkler, damit eine weiße Wand nicht blendet.
                     if scheme == .dark { Color.black.opacity(0.2) }

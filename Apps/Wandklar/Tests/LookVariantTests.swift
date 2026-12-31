@@ -116,6 +116,33 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Ernstfall auf dem iPhone SE mit langem Text (Polnisch): Das niedrige Foto füllt trotzdem die Breite, solange der Kringel ganz passt.
+    func testLowPhotoStillFillsTheWidth() {
+        let rings = DemoOutline.corner.enumerated().map { DatedRing(outline: $0.element, day: "", isNewest: $0.offset == 2) }
+        for height in [CGFloat(188), 193, 200, 210] {
+            let frame = CGSize(width: 375, height: height)
+            let plan = RingPlan(image: CGSize(width: 1024, height: 1536), frame: frame, top: 20, rings: rings) { _ in CGSize(width: 66, height: 21) }
+            XCTAssertTrue(PhotoFit.covers(plan.photo, frame), "\(height): \(plan.photo)")
+            let box = Outline(points: rings[2].outline.samples(in: plan.photo), aspect: 1).bounds
+            XCTAssertGreaterThanOrEqual(box.minY, 20, "nicht unter der Uhr")
+            XCTAssertLessThanOrEqual(box.maxY, height)
+        }
+    }
+
+    /// Größte Schrift, iPhone Air: neben dem 190 Punkt hohen Foto blieb ein heller Streifen.
+    func testWallPhotoFillsTheWidthOfEveryPhone() {
+        let corner = DemoOutline.corner
+        for width in [CGFloat(375), 393, 402, 420, 440] {
+            let frame = CGSize(width: width, height: 190)
+            let focus = corner[2].bounds.union(corner[0].bounds)
+            let rect = PhotoFit.wall(image: CGSize(width: 1024, height: 1536), frame: frame, focus: focus, zoom: WallPicture.seriesZoom)
+            XCTAssertTrue(PhotoFit.covers(rect, frame), "\(width): \(rect)")
+            XCTAssertGreaterThanOrEqual(rect.minY + focus.minY * rect.height, 0)
+            XCTAssertLessThanOrEqual(rect.minY + focus.maxY * rect.height, 190)
+        }
+        XCTAssertFalse(PhotoFit.covers(CGRect(x: 20, y: 0, width: 380, height: 300), CGSize(width: 420, height: 190)))
+    }
+
     func testPhotoWithoutRingFillsTheArea() {
         let plan = RingPlan(image: CGSize(width: 1024, height: 683), frame: CGSize(width: 402, height: 400), top: 54, rings: []) { _ in .zero }
         XCTAssertTrue(plan.marks.isEmpty)

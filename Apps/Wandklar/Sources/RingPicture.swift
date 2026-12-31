@@ -111,8 +111,11 @@ struct RingPlan {
         let room = CGSize(width: max(60, frame.width - taken - 16), height: max(60, frame.height - above - below))
         let byHeight: CGFloat = room.height / tall
         var scale: CGFloat = min(room.width / wide, byHeight, fill * zoom)
-        // Kleiner als die Fläche wird das Foto nur, wenn der Kringel sonst nicht ganz zu sehen wäre.
-        if scale < fill { scale = min(fill, (frame.width - 2 * edge) / wide, byHeight) }
+        // Kleiner als die Fläche wird das Foto nur, wenn der Kringel sonst auch ohne Luft ringsum nicht ganz zu sehen wäre.
+        if scale < fill {
+            let byTightHeight: CGFloat = max(byHeight, (frame.height - top - 16) / tall)
+            scale = min(fill, (frame.width - 2 * edge) / wide, byTightHeight)
+        }
         let size = CGSize(width: image.width * scale, height: image.height * scale)
         let middleX: CGFloat = labelsRight ? 16 + room.width / 2 : taken + room.width / 2
         let middleY: CGFloat = above + room.height / 2
@@ -176,6 +179,7 @@ struct RingPicture: View {
             let plan = RingPlan(image: image.size, frame: geo.size, top: top, rings: rings, measure: Self.measure)
             ZStack(alignment: .topLeading) {
                 Style.soft
+                if !PhotoFit.covers(plan.photo, geo.size) { PhotoBackdrop(image: image, size: geo.size) }
                 Image(uiImage: image).resizable()
                     .frame(width: plan.photo.width, height: plan.photo.height)
                     .offset(x: plan.photo.minX, y: plan.photo.minY)

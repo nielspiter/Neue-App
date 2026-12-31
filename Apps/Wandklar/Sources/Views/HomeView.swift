@@ -88,6 +88,9 @@ struct HomeView: View {
         let latest = timeline.last
         let before = spot.strictest?.base
         let comparable = Self.comparable(before, latest)
+        let warning = self.warning(spot)
+        // In den größten Schriften füllt schon ein Satz den Bildschirm: Im Ernstfall ist es die Warnung, das Foto folgt darunter.
+        if let warning { warningFirst(spot, warning) }
         Button { onOpen(spot) } label: {
             WallPicture(image: latest?.photo.flatMap(UIImage.init(data:)), outline: latest?.outline, old: comparable ? before?.outline : nil, kind: spot.kind,
                         zoom: WallPicture.seriesZoom)
@@ -95,28 +98,19 @@ struct HomeView: View {
                 .padding(.horizontal, -Style.gutter)
         }
         .buttonStyle(.plain)
+        .padding(.top, warning == nil ? 0 : 16)
         .accessibilityLabel(T("a11y.wall", spot.title))
         if let latest, latest.outline != nil {
             KringelLegend(old: comparable ? before.map { ComparePhoto.day($0) } : nil, now: ComparePhoto.day(latest)).padding(.top, 14)
         }
-        PageTitle(text: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive)).padding(.top, 14)
-        if let level = HomeHero.urgency(spot, sensitive: AppRecipe.isSensitive) {
-            Button { onOpen(spot) } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 9) {
-                    UrgencyDot(level: level)
-                    Text(level.title).font(Style.heading(17))
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                }
-                .foregroundStyle(level.tint)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("a11y.openSpot"))
+        if warning == nil {
+            PageTitle(text: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive)).padding(.top, 14)
+            if let level = HomeHero.urgency(spot, sensitive: AppRecipe.isSensitive) { urgencyRow(spot, level) }
         }
         Text(status(spot))
             .font(Style.text(17)).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, warning == nil ? 0 : 14)
             .padding(.bottom, 20)
         let others = open.filter { $0.id != spot.id }
         if !others.isEmpty {
@@ -128,6 +122,40 @@ struct HomeView: View {
         if reminders.isDenied, open.contains(where: \.remindsMe) { ReminderHint().padding(.top, 14) }
         library
         privacy
+    }
+
+    /// Ernstfall in den größten Schriften, in beiden Gestaltungen; dieselbe Regel wie auf dem neuen Start (`Spot.isSerious`).
+    private func warning(_ spot: Spot) -> RemovalDecision? {
+        guard typeSize.isAccessibilitySize, let decision = AppRecipe.decision(for: spot), spot.isSerious(decision) else { return nil }
+        return decision
+    }
+
+    /// „Im Wohnzimmer bitte nicht länger warten.“ und „Nicht selbst entfernen, Fachfirma holen.“ vor allem anderen.
+    @ViewBuilder private func warningFirst(_ spot: Spot, _ decision: RemovalDecision) -> some View {
+        PageTitle(text: T("home.hero.now", spot.room.inRoom), style: .title).padding(.top, 10).padding(.bottom, 10)
+        NextStepBox(decision: decision)
+        urgencyRow(spot, decision.urgency).padding(.top, 6)
+        if spot.trend == .growing {
+            Text(spot.trendLine)
+                .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.warn)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+        }
+    }
+
+    private func urgencyRow(_ spot: Spot, _ level: Urgency) -> some View {
+        Button { onOpen(spot) } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                UrgencyDot(level: level)
+                Text(level.title).font(Style.heading(17))
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(level.tint)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("a11y.openSpot"))
     }
 
     /// Der gestrichelte Kringel gehört nur auf ein Foto mit gleichem Ausschnitt.

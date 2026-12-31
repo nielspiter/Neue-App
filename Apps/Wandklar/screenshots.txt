@@ -67,6 +67,8 @@ p6-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.la
 02n-pruefen-neu-sonder-unten -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -shotScroll bottom -lookVariant bold
 02-pruefen-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on
 07n-pruefen-neu-gross -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-pruefen-gross-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p2-pruefen-polnisch-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p2n-pruefen-neu-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p2n-pruefen-neu-polnisch-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
