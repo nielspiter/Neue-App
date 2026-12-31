@@ -77,15 +77,22 @@ struct LupePaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
+        GeometryReader { geo in
+            // Größte Schrift auf dem kleinen iPhone (SE: 647 Punkte ohne Statuszeile): Beide Preise und der Knopf sind ohne Rollen zu sehen.
+            if isLarge, geo.size.height < 700 {
+                shortLargePage
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isLarge { largePage } else { page }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Lupe.margin)
+                    .padding(.vertical, 8)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Lupe.margin)
-            .padding(.vertical, 8)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .lupeTopBar()
         .lupeScreen()
         .task {
@@ -141,6 +148,40 @@ struct LupePaywall: View {
             privacyLink
         }
         .padding(.top, 12)
+    }
+
+    /// Wie `largePage`, aber Titel und beide Preise passen über den festen Knopf; der Rest rollt.
+    private var shortLargePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .top, spacing: 12) {
+                        TitleText(text: T("paywall.headline"), size: 26)
+                        Spacer(minLength: 0)
+                        closeButton
+                    }
+                    plans.padding(.top, 8)
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.horizontal, Lupe.margin).padding(.top, 8)
+                finePrint.padding(.horizontal, Lupe.margin).padding(.top, 14)
+                notIncluded.padding(.horizontal, Lupe.margin).padding(.top, 20)
+                promises.padding(.horizontal, Lupe.margin).padding(.top, 10)
+                parking.padding(.horizontal, Lupe.margin).padding(.top, 20)
+                VStack(alignment: .leading, spacing: 0) {
+                    restoreLink
+                    termsLink
+                    privacyLink
+                }
+                .padding(.horizontal, Lupe.margin).padding(.top, 12).padding(.bottom, 16)
+            }
+            if selected != nil {
+                LupeRule()
+                buyButton
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, Lupe.margin).padding(.vertical, 10)
+            }
+        }
     }
 
     /// Der eigene Befund, sobald es einen echten gibt; sonst die Beispiel-Autos.

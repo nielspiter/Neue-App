@@ -15,20 +15,27 @@ struct WelcomeView: View {
             if asksSeller {
                 SellerView(onBack: { show(false) }, onDone: onDone)
             } else if isLarge {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        words
-                        nextButton.padding(.top, 20)
-                        WelcomeScene().frame(height: 440).padding(.horizontal, -Lupe.margin).padding(.top, 20)
+                GeometryReader { geo in
+                    // Kleines iPhone: Der Text wächst etwas weniger mit, damit der erste Satz ganz über dem Knopf steht.
+                    let isShort = geo.size.height < 620
+                    ScrollView {
+                        WholeBlocks(viewport: isShort ? geo.size.height - Lupe.margin - 12 : .infinity) {
+                            words(limit: isShort ? .accessibility2 : .accessibility5)
+                            WelcomeScene().frame(height: 440).padding(.horizontal, -Lupe.margin).padding(.top, 20)
+                        }
+                        .padding(Lupe.margin)
                     }
-                    .padding(Lupe.margin)
+                }
+                // Der Knopf steht in jeder Schriftgröße fest unten.
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    nextButton.dynamicTypeSize(...DynamicTypeSize.accessibility2).lupeBottomBar(fade: 16)
                 }
                 .lupeTopBar()
             } else {
                 VStack(spacing: 0) {
                     WelcomeScene().frame(minHeight: 200)
                     VStack(alignment: .leading, spacing: 0) {
-                        words
+                        words()
                         nextButton.padding(.top, 24)
                     }
                     .padding(.horizontal, Lupe.margin)
@@ -45,14 +52,20 @@ struct WelcomeView: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { asksSeller = seller }
     }
 
-    private var words: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            TitleText(text: T("q.welcome.title"))
-            Text(T("q.welcome.sub")).font(.body).foregroundStyle(Lupe.fg).padding(.top, 8)
-            Text(T("q.welcome.free")).font(.subheadline).foregroundStyle(Lupe.mute).padding(.top, 14)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
+    /// Einzelne Teile, damit auf dem kleinen iPhone keiner am Knopf angeschnitten ist.
+    @ViewBuilder
+    private func words(limit: DynamicTypeSize = .accessibility5) -> some View {
+        TitleText(text: T("q.welcome.title"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        Text(T("q.welcome.sub")).font(.body).foregroundStyle(Lupe.fg)
+            .dynamicTypeSize(...limit)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
+        Text(isLarge ? ShortWords.whole(T("q.welcome.free")) : T("q.welcome.free")).font(.subheadline).foregroundStyle(Lupe.mute)
+            .dynamicTypeSize(...limit)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 14)
+            .accessibilityLabel(T("q.welcome.free"))
     }
 
     private var nextButton: some View {
@@ -62,6 +75,20 @@ struct WelcomeView: View {
         } label: { Text(CoreText.current("common.continue")) }
             .buttonStyle(LupeButtonStyle())
             .accessibilityIdentifier("welcome.next")
+    }
+}
+
+/// Größte Schrift: iOS trennt sonst auch kurze Wörter („gra-tis“). Lange dürfen weiter getrennt werden, sie passen in keine Zeile.
+enum ShortWords {
+    static let longest = 8
+
+    /// Setzt zwischen die Buchstaben kurzer Wörter ein unsichtbares Zeichen, an dem nicht umbrochen wird (U+2060).
+    static func whole(_ text: String) -> String {
+        text.split(separator: " ", omittingEmptySubsequences: false).map { word -> String in
+            guard word.count <= longest else { return String(word) }
+            return word.map { String($0) }.joined(separator: "\u{2060}")
+        }
+        .joined(separator: " ")
     }
 }
 
@@ -122,6 +149,7 @@ private struct SellerView: View {
     let onBack: () -> Void
     let onDone: () -> Void
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var isDone = false
 
     var body: some View {
@@ -148,9 +176,10 @@ private struct SellerView: View {
                     answer("unknown", T("q.seller.unknown"))
                 }
                 .padding(.top, 16)
-                Text(priceHint).font(.subheadline).foregroundStyle(Lupe.mute)
+                Text(typeSize.isAccessibilitySize ? ShortWords.whole(priceHint) : priceHint).font(.subheadline).foregroundStyle(Lupe.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 20)
+                    .accessibilityLabel(priceHint)
             }
             .padding(.horizontal, Lupe.margin)
             .padding(.vertical, 8)
