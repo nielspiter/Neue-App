@@ -94,6 +94,8 @@
 "folder.samples" = "%d Beispiele, sie kosten keine Seite";
 "folder.samples.one" = "1 Beispiel, es kostet keine Seite";
 "home.continue" = "Weiterlesen";
+"home.photo.show" = "Foto zeigen";
+"home.photo.hide" = "Foto ausblenden";
 "lang.de.modern" = "Heutiges Deutsch";
 "lang.name.de" = "Deutsch";
 "lang.name.en" = "Englisch";

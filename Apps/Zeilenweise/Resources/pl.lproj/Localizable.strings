@@ -94,6 +94,8 @@
 "folder.samples" = "Przykłady: %d, nie zużywają stron";
 "folder.samples.one" = "1 przykład, nie zużywa stron";
 "home.continue" = "Czytaj dalej";
+"home.photo.show" = "Pokaż zdjęcie";
+"home.photo.hide" = "Ukryj zdjęcie";
 "lang.de.modern" = "Dzisiejszy niemiecki";
 "lang.name.de" = "Niemiecki";
 "lang.name.en" = "Angielski";

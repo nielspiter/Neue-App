@@ -94,6 +94,8 @@
 "folder.samples" = "%d voorbeelden, ze kosten geen pagina";
 "folder.samples.one" = "1 voorbeeld, het kost geen pagina";
 "home.continue" = "Verder lezen";
+"home.photo.show" = "Foto tonen";
+"home.photo.hide" = "Foto verbergen";
 "lang.de.modern" = "Hedendaags Duits";
 "lang.name.de" = "Duits";
 "lang.name.en" = "Engels";

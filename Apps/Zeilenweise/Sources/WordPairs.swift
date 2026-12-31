@@ -205,29 +205,85 @@ enum WordPairs {
         let wide: CGFloat = ink.reduce(0, +), most: CGFloat = ink.max() ?? 0
         guard wide > 0, most > 0 else { return 1 }
         let even: CGFloat = text.reduce(0, +) / wide
-        return min(max(even, 1.1), 1.9, limit / most)
+        return min(max(even, 0.95), 1.9, limit / most)
     }
 
     /// Ist ein Wort viel breiter geschrieben als gedruckt, wird es ein wenig kleiner, damit darunter keine große Lücke entsteht.
     static func squeeze(ink: CGFloat, text: CGFloat) -> CGFloat {
         guard ink > 0 else { return 1 }
-        return min(1, max(0.8, (text * 1.4 + 14) / ink))
+        return min(1, max(0.72, (text * 1.25 + 8) / ink))
     }
 
-    /// Verteilt Spalten auf Reihen; keine reicht über `limit` hinaus, solange sie selbst hineinpasst.
-    static func flow(_ widths: [CGFloat], limit: CGFloat, gap: CGFloat) -> [Range<Int>] {
-        var out: [Range<Int>] = []
-        var x: CGFloat = 0
-        for index in widths.indices {
-            if let last = out.last, x + gap + widths[index] <= limit + 0.5 {
-                out[out.count - 1] = last.lowerBound..<(index + 1)
-                x += gap + widths[index]
+    /// Platz einer Spalte in ihrer Reihe: linker Rand der Handschrift und des heutigen Worts.
+    struct Slot: Equatable {
+        let index: Int
+        let ink: CGFloat
+        let text: CGFloat
+    }
+
+    /// Kleinster Abstand zweier heutiger Wörter und zweier Schriftzüge. Schreibt die Hand breiter als der Druck, zählt nur der engere Abstand
+    /// der Tinte: So stehen die Wörter darunter gleichmäßig.
+    static let textGap: CGFloat = 12
+    static let inkGap: CGFloat = 6
+
+    /// Verteilt die Spalten einer Briefzeile auf Reihen; keine reicht über `limit` hinaus, solange sie selbst hineinpasst.
+    /// - Parameter stops: Spalten, vor denen ein Satz endet. Braucht die Zeile zwei Reihen, wird dort umbrochen, wenn beide Teile passen.
+    static func lines(ink: [CGFloat], text: [CGFloat], limit: CGFloat, stops: [Int] = []) -> [[Slot]] {
+        let count: Int = min(ink.count, text.count)
+        let found = filled(0..<count, ink, text, limit)
+        guard found.count == 2 else { return found }
+        for stop in stops where stop > 0 && stop < count {
+            let first = filled(0..<stop, ink, text, limit), second = filled(stop..<count, ink, text, limit)
+            if first.count == 1, second.count == 1 { return first + second }
+        }
+        return found
+    }
+
+    private static func filled(_ range: Range<Int>, _ ink: [CGFloat], _ text: [CGFloat], _ limit: CGFloat) -> [[Slot]] {
+        var out: [[Slot]] = []
+        var inkEnd: CGFloat = 0, textEnd: CGFloat = 0
+        for index in range {
+            // Das schmalere von beiden steht mittig zum breiteren; am Zeilenanfang beginnen beide am Rand.
+            let shift: CGFloat = (ink[index] - text[index]) / 2
+            let start: CGFloat = max(inkEnd + inkGap, textEnd + textGap - shift, -shift)
+            let end: CGFloat = max(start + ink[index], start + shift + text[index])
+            if !out.isEmpty, end <= limit + 0.5 {
+                out[out.count - 1].append(Slot(index: index, ink: start, text: start + shift))
+                inkEnd = start + ink[index]
+                textEnd = start + shift + text[index]
             } else {
-                out.append(index..<(index + 1))
-                x = widths[index]
+                out.append([Slot(index: index, ink: 0, text: 0)])
+                inkEnd = ink[index]
+                textEnd = text[index]
             }
         }
         return out
+    }
+
+    /// Schriftgröße (Platz in `texts`) und Vergrößerung der Handschrift, mit denen möglichst wenige Briefzeilen in eine zweite Reihe laufen.
+    /// Lieber wird die Handschrift etwas kleiner als der Text; beides nur, wenn es wirklich eine Reihe spart.
+    static func fit(ink: [[CGFloat]], texts: [[[CGFloat]]], limit: CGFloat) -> (size: Int, zoom: CGFloat) {
+        let flat: [CGFloat] = ink.flatMap { $0 }
+        var best: (size: Int, zoom: CGFloat) = (0, 1)
+        var least = Int.max
+        for (size, text) in texts.enumerated() {
+            let start: CGFloat = zoom(ink: flat, text: text.flatMap { $0 }, limit: limit)
+            let low: CGFloat = min(start, 0.85)
+            var scale: CGFloat = start
+            while scale >= low {
+                var count = 0
+                for (row, widths) in zip(ink, text) {
+                    let drawn: [CGFloat] = zip(row, widths).map { $0 * scale * squeeze(ink: $0 * scale, text: $1) }
+                    count += lines(ink: drawn, text: widths.map { min($0, limit) }, limit: limit).count
+                }
+                if count < least {
+                    least = count
+                    best = (size, scale)
+                }
+                scale -= 0.05
+            }
+        }
+        return best
     }
 }
 

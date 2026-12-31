@@ -14,18 +14,7 @@ struct HomeView: View {
     @State private var sample: PageSource?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let source = current {
-                    lesson(source)
-                } else {
-                    Text(T("doc.broken")).font(Typo.body).foregroundStyle(Ink.muted).padding(StyleMetrics.margin)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 14)
-            .padding(.bottom, StyleMetrics.endPadding)
-        }
+        GeometryReader { geo in page(fold: geo.size.height) }
         .deskBackground()
         .keepsClockClear()
         .safeAreaInset(edge: .bottom, spacing: 0) { ScanBar(action: onScan) }
@@ -38,12 +27,29 @@ struct HomeView: View {
         }
     }
 
+    /// - Parameter fold: Höhe des sichtbaren Teils über dem Knopf.
+    private func page(fold: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if let source = current {
+                    lesson(source, fold: fold)
+                } else {
+                    Text(T("doc.broken")).font(Typo.body).foregroundStyle(Ink.muted).padding(StyleMetrics.margin)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 14)
+            .padding(.bottom, StyleMetrics.endPadding)
+            .coordinateSpace(.named(BoldPassage<EmptyView>.space))
+        }
+    }
+
     /// Die zuletzt geöffnete Seite, sonst das erste Beispiel.
     private var current: PageSource? {
         documents.lazy.compactMap { PageSource($0) }.first ?? Samples.sources().first
     }
 
-    private func lesson(_ source: PageSource) -> some View {
+    private func lesson(_ source: PageSource, fold: CGFloat) -> some View {
         let lines = source.page.reading.lines
         let saved = source.saved
         let line = SavedDocument.current(in: lines, page: saved?.lastPage ?? 1, line: saved?.lastLine ?? 1)
@@ -58,7 +64,7 @@ struct HomeView: View {
             .padding(.horizontal, StyleMetrics.margin)
             if let passage {
                 if let rows = wordRows(passage, of: source) {
-                    BoldPassage(source: source, passage: passage, rows: rows, onOpen: { open(source) }) { classic(passage, of: source) }
+                    BoldPassage(source: source, passage: passage, rows: rows, fold: fold, onOpen: { open(source) }) { classic(passage, of: source) }
                         .padding(.top, 20)
                 } else {
                     classic(passage, of: source)

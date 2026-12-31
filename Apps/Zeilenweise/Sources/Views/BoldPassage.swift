@@ -8,12 +8,18 @@ struct BoldPassage<Classic: View>: View {
     let source: PageSource
     let passage: Passage
     let rows: [WordRow]
+    /// Höhe des sichtbaren Teils der Seite; die Seite selbst hat den Koordinatenraum `space`.
+    let fold: CGFloat
     let onOpen: () -> Void
     @ViewBuilder let classic: () -> Classic
     @State private var loaded: (key: String, rows: [InkRow]?)?
     /// Es dauert länger: Bis die Wörter da sind, steht der bisherige Aufbau, nie ein leerer Platz.
     @State private var isSlow = false
     @State private var showsPaper = false
+    /// Oberkante dieses Teils auf der Seite.
+    @State private var top: CGFloat = 0
+
+    static var space: String { "lesen" }
 
     private var key: String {
         let parts: [String] = rows.map { row in
@@ -32,6 +38,14 @@ struct BoldPassage<Classic: View>: View {
                 classic()
             } else {
                 Color.clear.frame(height: 420).accessibilityHidden(true)
+            }
+        }
+        .background {
+            GeometryReader { geo in
+                let now: CGFloat = geo.frame(in: .named(Self.space)).minY
+                Color.clear
+                    .onAppear { top = now }
+                    .onChange(of: now) { _, new in top = new }
             }
         }
         .task(id: key) { await load(key) }
@@ -53,17 +67,26 @@ struct BoldPassage<Classic: View>: View {
 
     private func page(_ found: [InkRow]) -> some View {
         let shown = source.page.preview(passage.text, of: passage.window, language: nil)
-        return VStack(alignment: .leading, spacing: 0) {
-            InkWords(source: source, rows: found, showsPaper: showsPaper)
-                .contentShape(Rectangle())
-                .onTapGesture { toggle() }
-                // Vorgelesen wird der ganze Satz, nicht Wort für Wort.
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(shown.text)
-                .accessibilityAction(named: T("photo.strips.on")) { toggle() }
-            if !shown.note.isEmpty { note(shown.note).padding(.horizontal, StyleMetrics.margin).padding(.top, 8) }
-            bar.padding(.horizontal, StyleMetrics.margin).padding(.top, 10)
-            next
+        let lines = following
+        return WholeBlocks(fold: fold - top) {
+            VStack(alignment: .leading, spacing: 0) {
+                InkWords(source: source, rows: found, showsPaper: showsPaper)
+                    .contentShape(Rectangle())
+                    .onTapGesture { toggle() }
+                    // Vorgelesen wird der ganze Satz, nicht Wort für Wort.
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(shown.text)
+                    .overlay(alignment: .topTrailing) { photoButton }
+                if !shown.note.isEmpty { note(shown.note).padding(.horizontal, StyleMetrics.margin).padding(.top, 8) }
+                bar.padding(.horizontal, StyleMetrics.margin).padding(.top, 10)
+            }
+            // Die zwei Zeilen danach, ganz und kleiner.
+            ForEach(lines) { line in
+                VStack(alignment: .leading, spacing: 0) {
+                    if line.id == lines.first?.id { Hairline().padding(.horizontal, StyleMetrics.margin).padding(.top, 14) }
+                    nextRow(line).padding(.top, line.id == lines.first?.id ? 22 : 30)
+                }
+            }
         }
     }
 
@@ -84,16 +107,11 @@ struct BoldPassage<Classic: View>: View {
             HStack(spacing: 10) {
                 place.fixedSize()
                 Spacer(minLength: 4)
-                photoButton
                 forward.fixedSize()
             }
             VStack(alignment: .leading, spacing: 4) {
                 place.fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
-                    forward
-                    Spacer(minLength: 4)
-                    photoButton
-                }
+                forward
             }
         }
     }
@@ -102,24 +120,22 @@ struct BoldPassage<Classic: View>: View {
         Button(action: onOpen) { ForwardLabel(title: T("home.continue")) }.buttonStyle(.plain)
     }
 
-    /// Dasselbe wie der Tipp auf die Handschrift, sichtbar.
+    /// Dasselbe wie der Tipp auf die Handschrift, mit Worten: rechts neben der ersten Zeilennummer.
     private var photoButton: some View {
-        Button { toggle() } label: { RoundSymbol(symbol: showsPaper ? "photo.fill" : "photo") }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("photo.strips.on"))
-            .accessibilityAddTraits(showsPaper ? .isSelected : [])
-    }
-
-    /// Die zwei Zeilen danach, ganz und kleiner.
-    @ViewBuilder private var next: some View {
-        let lines = following
-        if !lines.isEmpty {
-            Hairline().padding(.horizontal, StyleMetrics.margin).padding(.top, 14)
-            VStack(alignment: .leading, spacing: 30) {
-                ForEach(lines) { line in nextRow(line) }
+        Button { toggle() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "photo").font(Typo.medium(14, .subheadline)).accessibilityHidden(true)
+                Text(showsPaper ? T("home.photo.hide") : T("home.photo.show")).font(Typo.medium(15, .subheadline))
             }
-            .padding(.top, 22)
+            .foregroundStyle(Ink.accentText)
+            .lineLimit(1)
+            .padding(.horizontal, StyleMetrics.margin)
+            .frame(height: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        // Die Schrift steht auf der Höhe der Zeilennummer, die Tippfläche reicht darüber hinaus.
+        .alignmentGuide(.top) { $0[VerticalAlignment.center] - 8 }
     }
 
     private var following: [ReadLine] {
@@ -143,7 +159,7 @@ struct BoldPassage<Classic: View>: View {
 }
 
 /// Handschrift und heutige Wörter in gemeinsamen Spalten, je Briefzeile mit ihrer Nummer.
-/// Passt eine Briefzeile nicht nebeneinander, läuft sie in einer zweiten Reihe weiter.
+/// Passt eine Briefzeile auch etwas kleiner nicht nebeneinander, läuft sie in einer zweiten Reihe weiter.
 private struct InkWords: View {
     /// Neu messen, wenn sich die Schriftgröße ändert.
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -152,21 +168,36 @@ private struct InkWords: View {
     let showsPaper: Bool
 
     private static let size: CGFloat = 24
+    /// Etwas kleinerer Text, wenn eine Briefzeile sonst in eine zweite Reihe liefe.
+    private static let steps: [CGFloat] = [1, 0.92, 0.85]
+
+    private struct Fit {
+        let font: UIFont
+        let zoom: CGFloat
+        let limit: CGFloat
+    }
+
+    private func fitted() -> Fit {
+        let limit: CGFloat = StyleMetrics.contentWidth
+        let base = Self.font()
+        let fonts: [UIFont] = Self.steps.map { base.withSize(base.pointSize * $0) }
+        let ink: [[CGFloat]] = rows.map { row in row.columns.map { limit * $0.piece.width / max(1, $0.piece.full) } }
+        let texts: [[[CGFloat]]] = fonts.map { font in
+            rows.map { row in row.columns.map { Self.width($0.text, font) } }
+        }
+        let found = WordPairs.fit(ink: ink, texts: texts, limit: limit)
+        return Fit(font: fonts[found.size], zoom: found.zoom, limit: limit)
+    }
 
     var body: some View {
         let _ = typeSize
-        let limit = StyleMetrics.contentWidth
-        let font = Self.font()
-        let columns: [WordColumn] = rows.flatMap(\.columns)
-        let ink: [CGFloat] = columns.map { limit * $0.piece.width / max(1, $0.piece.full) }
-        let text: [CGFloat] = columns.map { Self.width($0.text, font) }
-        let zoom = WordPairs.zoom(ink: ink, text: text, limit: limit)
+        let fit = fitted()
         VStack(alignment: .leading, spacing: 18) {
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("line.number", row.line.line)).font(Typo.tiny).foregroundStyle(Ink.muted).padding(.horizontal, StyleMetrics.margin)
                     if showsPaper { SourceBand(source: source, lines: [row.line]).padding(.vertical, 6) }
-                    words(row, limit: limit, zoom: zoom, font: font).padding(.horizontal, StyleMetrics.margin)
+                    words(row, fit).padding(.horizontal, StyleMetrics.margin)
                 }
             }
         }
@@ -184,21 +215,37 @@ private struct InkWords: View {
     }
 
     /// Alle Spalten einer Briefzeile stehen auf derselben Linie.
-    private func words(_ row: InkRow, limit: CGFloat, zoom: CGFloat, font: UIFont) -> some View {
-        let top: CGFloat = row.columns.map(\.piece.top).min() ?? 0
-        let bottom: CGFloat = row.columns.map { $0.piece.top + $0.piece.height }.max() ?? 1
-        return WordFlow(gap: 14, rowGap: 14) {
-            ForEach(row.columns.indices, id: \.self) { index in
-                let column = row.columns[index]
-                let scale: CGFloat = zoom * limit / max(1, column.piece.full)
-                InkColumn(column: column, scale: scale, top: top, bottom: bottom, limit: limit, font: font, textWidth: Self.width(column.text, font))
+    private func words(_ row: InkRow, _ fit: Fit) -> some View {
+        let columns: [WordColumn] = row.columns
+        let top: CGFloat = columns.map(\.piece.top).min() ?? 0
+        let bottom: CGFloat = columns.map { $0.piece.top + $0.piece.height }.max() ?? 1
+        let text: [CGFloat] = columns.map { Self.width($0.text, fit.font) }
+        let scales: [CGFloat] = columns.map { fit.zoom * fit.limit / max(1, $0.piece.full) }
+        let ink: [CGFloat] = columns.indices.map { index in
+            let wide: CGFloat = columns[index].piece.width * scales[index]
+            return wide * WordPairs.squeeze(ink: wide, text: text[index])
+        }
+        let stops: [Int] = columns.indices.dropFirst().filter { Self.endsSentence(columns[$0 - 1].text) }
+        let lines = WordPairs.lines(ink: ink, text: text.map { min($0, fit.limit) }, limit: fit.limit, stops: stops)
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(lines.indices, id: \.self) { line in
+                ZStack(alignment: .topLeading) {
+                    ForEach(lines[line], id: \.index) { slot in
+                        InkColumn(column: columns[slot.index], slot: slot, scale: scales[slot.index], top: top, bottom: bottom,
+                                  limit: fit.limit, font: fit.font, textWidth: text[slot.index])
+                    }
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private static func endsSentence(_ text: String) -> Bool { text.last.map { ".!?".contains($0) } ?? false }
 }
 
 private struct InkColumn: View {
     let column: WordColumn
+    let slot: WordPairs.Slot
     /// Punkte je Bildpunkt.
     let scale: CGFloat
     /// Oberste und unterste Tinte der ganzen Reihe, in Bildpunkten.
@@ -224,7 +271,8 @@ private struct InkColumn: View {
                 .overlay(alignment: .bottom) {
                     if column.isOpen { DotLine().stroke(Ink.unsure, style: DotLine.style).frame(height: 2) }
                 }
-            label
+                .padding(.leading, slot.ink)
+            label.padding(.leading, slot.text)
         }
         .fixedSize(horizontal: true, vertical: true)
     }
@@ -242,35 +290,37 @@ private struct InkColumn: View {
     }
 }
 
-/// Spalten nebeneinander mit festem Abstand; was nicht mehr ganz passt, beginnt in der nächsten Reihe.
-private struct WordFlow: Layout {
-    let gap: CGFloat
-    let rowGap: CGFloat
+/// Blöcke untereinander. Was der feste Knopf unten anschneiden würde, beginnt erst darunter: Keine Zeile steht halb da.
+private struct WholeBlocks: Layout {
+    /// Unterkante des sichtbaren Teils, ab der Oberkante dieser Blöcke.
+    let fold: CGFloat
+    /// So viel Luft bleibt mindestens bis zum Knopf.
+    private static let edge: CGFloat = 16
 
-    private func arranged(_ limit: CGFloat, _ subviews: Subviews) -> (sizes: [CGSize], rows: [Range<Int>]) {
-        let sizes: [CGSize] = subviews.map { $0.sizeThatFits(.unspecified) }
-        return (sizes, WordPairs.flow(sizes.map(\.width), limit: limit, gap: gap))
+    private func arranged(_ width: CGFloat?, _ subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
+        var tops: [CGFloat] = []
+        var bottom: CGFloat = 0
+        for subview in subviews {
+            let height: CGFloat = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+            let isCut: Bool = bottom < fold && bottom + height > fold - Self.edge
+            // Der erste Block ist der Satz selbst, er bleibt oben.
+            if isCut, !tops.isEmpty { bottom = fold }
+            tops.append(bottom)
+            bottom += height
+        }
+        return (tops, bottom)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let limit: CGFloat = proposal.width ?? 335
-        let found = arranged(limit, subviews)
-        var height: CGFloat = 0
-        for row in found.rows { height += found.sizes[row].map(\.height).max() ?? 0 }
-        height += rowGap * CGFloat(max(0, found.rows.count - 1))
-        return CGSize(width: limit, height: height)
+        let width: CGFloat = proposal.width ?? 375
+        return CGSize(width: width, height: arranged(width, subviews).height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let found = arranged(bounds.width, subviews)
-        var y: CGFloat = bounds.minY
-        for row in found.rows {
-            var x: CGFloat = bounds.minX
-            for index in row {
-                subviews[index].place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: .unspecified)
-                x += found.sizes[index].width + gap
-            }
-            y += (found.sizes[row].map(\.height).max() ?? 0) + rowGap
+        let tops = arranged(bounds.width, subviews).tops
+        for (index, subview) in subviews.enumerated() {
+            let corner = CGPoint(x: bounds.minX, y: bounds.minY + tops[index])
+            subview.place(at: corner, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
         }
     }
 }

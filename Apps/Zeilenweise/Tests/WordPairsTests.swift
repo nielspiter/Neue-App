@@ -140,17 +140,49 @@ final class WordPairsTests: XCTestCase {
             let ink: [CGFloat] = [28, 40, 60, 160, 300, 12], text: [CGFloat] = [50, 60, 40, 140, 210, 30]
             let zoom = WordPairs.zoom(ink: ink, text: text, limit: limit)
             XCTAssertLessThanOrEqual(zoom * 300, limit + 0.01)
-            let widths: [CGFloat] = zip(ink, text).map { max($0 * zoom * WordPairs.squeeze(ink: $0 * zoom, text: $1), $1) }
-            let rows = WordPairs.flow(widths, limit: limit, gap: 14)
-            XCTAssertEqual(rows.flatMap { Array($0) }, Array(widths.indices), "kein Wort fehlt, die Reihenfolge bleibt")
+            let drawn: [CGFloat] = zip(ink, text).map { $0 * zoom * WordPairs.squeeze(ink: $0 * zoom, text: $1) }
+            let rows = WordPairs.lines(ink: drawn, text: text, limit: limit)
+            XCTAssertEqual(rows.flatMap { $0.map(\.index) }, Array(ink.indices), "kein Wort fehlt, die Reihenfolge bleibt")
             for row in rows {
-                let wide: CGFloat = widths[row].reduce(0, +) + 14 * CGFloat(row.count - 1)
-                XCTAssertLessThanOrEqual(wide, limit + 0.51)
+                for (before, slot) in zip(row, row.dropFirst()) {
+                    XCTAssertGreaterThanOrEqual(slot.ink - before.ink - drawn[before.index], WordPairs.inkGap - 0.01)
+                    XCTAssertGreaterThanOrEqual(slot.text - before.text - text[before.index], WordPairs.textGap - 0.01)
+                }
+                for slot in row {
+                    XCTAssertGreaterThanOrEqual(min(slot.ink, slot.text), -0.01)
+                    XCTAssertLessThanOrEqual(max(slot.ink + drawn[slot.index], slot.text + text[slot.index]), limit + 0.51)
+                }
             }
         }
         XCTAssertEqual(WordPairs.zoom(ink: [], text: [], limit: 335), 1)
         XCTAssertEqual(WordPairs.squeeze(ink: 100, text: 90), 1)
-        XCTAssertEqual(WordPairs.squeeze(ink: 200, text: 40), 0.8)
-        XCTAssertTrue(WordPairs.flow([], limit: 335, gap: 14).isEmpty)
+        XCTAssertEqual(WordPairs.squeeze(ink: 200, text: 40), 0.72)
+        XCTAssertTrue(WordPairs.lines(ink: [], text: [], limit: 335).isEmpty)
+        XCTAssertEqual(WordPairs.fit(ink: [], texts: [], limit: 335).zoom, 1)
+    }
+
+    /// „mir     nichts“: Unter einem breit geschriebenen Wort entsteht keine große Lücke mehr.
+    func testWideHandwritingLeavesNoHoleBetweenTheWords() throws {
+        let text: [CGFloat] = [28, 42, 70], ink: [CGFloat] = [30, 60, 72]
+        let row = try XCTUnwrap(WordPairs.lines(ink: ink, text: text, limit: 380).first)
+        XCTAssertEqual(row.count, 3)
+        for (before, slot) in zip(row, row.dropFirst()) {
+            XCTAssertLessThanOrEqual(slot.text - before.text - text[before.index], 2 * WordPairs.textGap)
+        }
+    }
+
+    /// Lieber etwas kleinere Handschrift als eine zweite Reihe; reicht das nicht, wird am Satzende umbrochen.
+    func testLinesStayInOneRowWhenPossible() {
+        let ink: [CGFloat] = [70, 60, 80, 90], text: [CGFloat] = [70, 50, 80, 88]
+        let start: CGFloat = WordPairs.zoom(ink: [70, 60, 80, 90, 40], text: [70, 50, 80, 88, 150], limit: 335)
+        let fit = WordPairs.fit(ink: [ink, [40]], texts: [[text, [150]]], limit: 335)
+        XCTAssertEqual(fit.size, 0)
+        XCTAssertLessThan(fit.zoom, start)
+        let drawn: [CGFloat] = zip(ink, text).map { $0 * fit.zoom * WordPairs.squeeze(ink: $0 * fit.zoom, text: $1) }
+        XCTAssertEqual(WordPairs.lines(ink: drawn, text: text, limit: 335).count, 1)
+        let smaller = WordPairs.fit(ink: [[80, 80, 80]], texts: [[[120, 120, 110]], [[102, 102, 94]]], limit: 335)
+        XCTAssertEqual(smaller.size, 1, "erst wenn kleinere Handschrift nicht reicht, wird auch der Text kleiner")
+        let split = WordPairs.lines(ink: [100, 100, 100, 100], text: [100, 100, 100, 100], limit: 335, stops: [2])
+        XCTAssertEqual(split.map { $0.map(\.index) }, [[0, 1], [2, 3]])
     }
 }

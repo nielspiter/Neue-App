@@ -94,6 +94,8 @@
 "folder.samples" = "%d esempi, non consumano pagine";
 "folder.samples.one" = "1 esempio, non consuma pagine";
 "home.continue" = "Continua a leggere";
+"home.photo.show" = "Mostra foto";
+"home.photo.hide" = "Nascondi foto";
 "lang.de.modern" = "Tedesco attuale";
 "lang.name.de" = "Tedesco";
 "lang.name.en" = "Inglese";

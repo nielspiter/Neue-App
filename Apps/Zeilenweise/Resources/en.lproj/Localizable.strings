@@ -94,6 +94,8 @@
 "folder.samples" = "%d examples, they don't use up a page";
 "folder.samples.one" = "1 example, it doesn't use up a page";
 "home.continue" = "Continue reading";
+"home.photo.show" = "Show photo";
+"home.photo.hide" = "Hide photo";
 "lang.de.modern" = "Modern German";
 "lang.name.de" = "German";
 "lang.name.en" = "English";
