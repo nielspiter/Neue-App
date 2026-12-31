@@ -689,11 +689,22 @@ struct Brettvergleich: View {
     @Binding var auswahl: String
     var unklar = false
     var waechst = false
+    /// Neue Gestaltung: Das Stück steht größer da, nur sein Fuß muss auf den blauen Teil passen.
+    var grossesStueck = false
 
     /// Höhe des Stücks: So passen auf üblichen iPhones auch die Zeilen „Nachbau“ und „So verkaufen“ ins erste Bild; auf kleinen steht es niedriger.
     static func hoehe(gross: Bool, bildschirm: CGFloat) -> CGFloat { gross ? 160 : bildschirm < 750 ? 120 : 176 }
 
+    /// Dasselbe in der neuen Gestaltung: nie kleiner als bisher, auf hohen Bildschirmen deutlich größer.
+    static func grosseHoehe(bildschirm: CGFloat) -> CGFloat {
+        let bisher: CGFloat = hoehe(gross: false, bildschirm: bildschirm)
+        return max(bisher, min(bildschirm - 692, 230))
+    }
+
     private var gross: Bool { typeSize.isAccessibilitySize }
+    private var stueckhoehe: CGFloat {
+        grossesStueck && !gross ? Self.grosseHoehe(bildschirm: Bildschirm.hoehe) : Self.hoehe(gross: gross, bildschirm: Bildschirm.hoehe)
+    }
 
     private func teil(_ id: String) -> Preisteil? {
         stufen.first { $0.id == id }.flatMap { skala.teil($0.wert, art: unklar ? .blass : .glas) }
@@ -701,7 +712,8 @@ struct Brettvergleich: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: Self.hoehe(gross: gross, bildschirm: Bildschirm.hoehe), tiefe: 28, kante: 11, waechst: waechst)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: stueckhoehe, tiefe: 28, kante: 11, waechst: waechst,
+                           nachFuss: grossesStueck)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
             if stufen.count > 1 { Stufenwahl(stufen: stufen, eigene: eigene, auswahl: $auswahl).padding(.top, 8) }

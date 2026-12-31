@@ -487,7 +487,8 @@ enum Valuation {
         case dontBuyUnclear
         case leave
         case askExpert(String)
-        case takePhoto(String)
+        /// Ort oder Aufgabe; `mark` = Gesucht ist eine Marke, Signatur oder ein Stempel, der Text ist der Ort dafür.
+        case takePhoto(String, mark: Bool = false)
         case keep
         case sell(String)
 
@@ -509,7 +510,7 @@ enum Valuation {
             case .dontBuyUnclear: return T("rec.unclear")
             case .leave: return T("rec.leave")
             case .askExpert(let who): return T("rec.expert", who)
-            case .takePhoto(let what): return T("rec.photo", what)
+            case .takePhoto(let what, let mark): return mark ? T("rec.photo.maker", what) : T("rec.photo", what)
             case .keep: return T("rec.keep")
             case .sell(let channel): return T("rec.sell", channel)
             }
@@ -525,11 +526,19 @@ enum Valuation {
         return step
     }
 
+    /// „Unterseite des Fußes“ allein sagt nicht, was dort zu suchen ist. Bei Marke, Signatur und Stempel steht es deshalb dabei;
+    /// ohne Ort nennt es schon der Titel der Prüfung.
+    static func fotohinweis(_ item: CheckItem) -> Recommendation {
+        guard !item.place.isEmpty else { return .takePhoto(item.title) }
+        let marken: Set<String> = ["maker_mark", "signature", "hallmark"]
+        return .takePhoto(item.place, mark: marken.contains(item.id))
+    }
+
     static func recommendation(for analysis: AntiqueAnalysis, asking: Double) -> Recommendation {
         let value = analysis.value.normalized
         if isUndetermined(analysis) {
             let missing = analysis.checklist.first(where: { $0.status != "found" })
-            return .takePhoto(missing.map { $0.place.isEmpty ? $0.title : $0.place } ?? T("rec.photo.mark"))
+            return missing.map { fotohinweis($0) } ?? .takePhoto(T("rec.photo.mark"))
         }
         if asking > 0 {
             if isValueUnclear(analysis) { return .dontBuyUnclear }
@@ -540,7 +549,7 @@ enum Valuation {
         }
         if Certainty(analysis.valueConfidence) != .high,
            let missing = analysis.checklist.first(where: { $0.status == "not_visible" }) {
-            return .takePhoto(missing.place.isEmpty ? missing.title : missing.place)
+            return fotohinweis(missing)
         }
         if analysis.selling.bestChannel == "keep" { return .keep }
         return .sell(analysis.selling.channelTitle)

@@ -302,6 +302,7 @@
 "rec.leave" = "Bij deze prijs: loop door of onderhandel stevig";
 "rec.expert" = "Voor het verkopen: vraag %@";
 "rec.photo" = "Maak nog één foto: %@";
+"rec.photo.maker" = "Maak een foto van merk of signatuur: %@";
 "rec.keep" = "Bewaar het en berg het goed op";
 "rec.sell" = "Verkopen via: %@";
 "collection.unclear" = "%d voorwerpen met een onduidelijke waarde tellen niet mee.";

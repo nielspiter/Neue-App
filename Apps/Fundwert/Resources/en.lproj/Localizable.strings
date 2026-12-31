@@ -302,6 +302,7 @@
 "rec.leave" = "At this price, walk on or negotiate hard";
 "rec.expert" = "Before selling: ask %@";
 "rec.photo" = "Take one more photo: %@";
+"rec.photo.maker" = "Photograph the mark or signature: %@";
 "rec.keep" = "Keep it and store it well";
 "rec.sell" = "Sell via: %@";
 "collection.unclear" = "%d objects with an unclear value are not included.";

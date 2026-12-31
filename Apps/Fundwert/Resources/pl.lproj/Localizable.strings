@@ -302,6 +302,7 @@
 "rec.leave" = "Przy tej cenie idź dalej albo mocno się targuj";
 "rec.expert" = "Przed sprzedażą zapytaj: %@";
 "rec.photo" = "Zrób jeszcze jedno zdjęcie: %@";
+"rec.photo.maker" = "Sfotografuj znak lub sygnaturę: %@";
 "rec.keep" = "Zatrzymaj i dobrze przechowuj";
 "rec.sell" = "Sprzedaj przez: %@";
 "collection.unclear" = "Przedmioty o niejasnej wartości (%d) nie są wliczone.";

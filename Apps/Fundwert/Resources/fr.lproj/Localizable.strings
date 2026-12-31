@@ -302,6 +302,7 @@
 "rec.leave" = "À ce prix, passe ton chemin ou marchande dur";
 "rec.expert" = "Avant de vendre : demande à %@";
 "rec.photo" = "Prends encore une photo : %@";
+"rec.photo.maker" = "Photographie la marque ou la signature : %@";
 "rec.keep" = "Garde-le et conserve-le bien";
 "rec.sell" = "Vendre via : %@";
 "collection.unclear" = "%d objets à la valeur incertaine ne sont pas inclus.";

@@ -76,11 +76,9 @@ struct FindResultView: View {
     private var eigenerWert: Double { savedFind?.checkedValue ?? 0 }
     private var isFlea: Bool { askingPrice > 0 }
     private var undetermined: Bool { Valuation.isUndetermined(analysis) }
-    /// Neue Gestaltung mit Klötzen. `nil` = das bisherige Brett: am Stand, ohne sicheren Wert, in größter Schrift oder wenn die Spannen nicht passen.
-    private var klotzplan: Klotzplan? {
-        guard LookVariant.shown(lookRaw) == .bold, !gross, !isFlea, !undetermined else { return nil }
-        return Klotzplan.von(analysis)
-    }
+    /// Neue Gestaltung: ruhigerer Kopf, großes Stück auf dem Brett, das fehlende Foto als eigene Zeile. Am Stand, ohne Bestimmung und in
+    /// größter Schrift bleibt die bisherige Seite.
+    private var istNeu: Bool { LookVariant.shown(lookRaw) == .bold && !gross && !isFlea && !undetermined }
     private var priceCall: Valuation.PriceCall {
         savedFind.flatMap { Valuation.priceCall(for: $0) } ?? Valuation.priceCall(for: analysis, price: askingPrice, klaerung: klaerung)
     }
@@ -189,8 +187,9 @@ struct FindResultView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isFlea { fleaBlock } else if undetermined { openBlock } else if let klotzplan {
-                        Klotzergebnis(analysis: analysis, foto: StueckFoto(image: image), plan: klotzplan, stage: $stage)
+                    if isFlea { fleaBlock } else if undetermined { openBlock } else if istNeu {
+                        Wertblock(analysis: analysis, foto: StueckFoto(image: image), titel: analysis.object.title, stage: $stage,
+                                  waechst: true, zeigtSchaeden: false, grossesStueck: true) { EmptyView() }
                     } else {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image),
                                   titel: analysis.object.title, stage: $stage, waechst: true, zeigtSchaeden: false,
@@ -206,7 +205,7 @@ struct FindResultView: View {
                         Button { showBekannt = true } label: { InvZeile(title: T("known.row", bekannt.titel), detail: bekannt.wert) }
                             .buttonStyle(.plain).padding(.top, 12)
                     }
-                    Group { if klotzplan != nil { ruhigeZeilen } else { rows } }
+                    Group { if istNeu { ruhigeZeilen } else { rows } }
                         .padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
                     if isDemo {
@@ -494,6 +493,26 @@ struct FindResultView: View {
     }
 }
 
+/// „Marke oder Signatur fotografieren: …“ als Zeile zum Antippen, mit Pfeil wie die anderen Zeilen.
+struct Fotozeile: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "camera").font(.system(size: 18, weight: .medium)).foregroundStyle(Inv.ink).accessibilityHidden(true)
+            Text(title).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
+    }
+}
+
 /// Wert eines Fundstücks: große Spanne, Name, Zeit und Herkunft der Zahl, darunter der Vergleich der Zustände. Gleich im Ergebnis und im Stück.
 struct Wertblock<Knopf: View>: View {
     let analysis: AntiqueAnalysis
@@ -506,6 +525,8 @@ struct Wertblock<Knopf: View>: View {
     var zeigtSchaeden = true
     /// Die eine Empfehlung unter Name und Datierung (nur im Ergebnis); die Gründe stehen aufklappbar darunter.
     var empfehlung: Valuation.Recommendation? = nil
+    /// Neue Gestaltung (`LookVariant.bold`): großes Stück, auf dem kleinsten iPhone dafür eine etwas kleinere Zahl.
+    var grossesStueck = false
     /// Steht gleich unter Name und Datierung, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
@@ -514,7 +535,7 @@ struct Wertblock<Knopf: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: 60, color: unklar ? Inv.blue : Inv.ink)
+            WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: grossesStueck && Bildschirm.hoehe < 750 ? 48 : 60, color: unklar ? Inv.blue : Inv.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
@@ -535,7 +556,8 @@ struct Wertblock<Knopf: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
-                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst)
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst,
+                           grossesStueck: grossesStueck)
                 .padding(.top, 12)
             // Gehört zum Foto, nicht zum gewählten Zustand: steht deshalb immer da.
             if zeigtSchaeden, !analysis.schaeden.isEmpty {
