@@ -110,7 +110,7 @@ struct RootView: View {
             RecordView(isConsentConfirmed: consentConfirmed, onFinish: { result in
                 showRecorder = false
                 if let result { save(result) }
-            })
+            }, onImport: importInstead)
         }
         .sheet(isPresented: $showConsent, onDismiss: { if takeNext() { openRecorder(confirmed: true) } }) {
             ConsentSheet(onConfirm: { startsNext = true; showConsent = false }, onCancel: { showConsent = false })
@@ -188,6 +188,15 @@ struct RootView: View {
     /// Eine übernommene Aufnahme zählt wie ein Gespräch; ist die Woche verbraucht, kommt die Bezahlseite statt der Dateiauswahl.
     private func chooseFile() {
         if Allowance.canRecord(dates: counted, hasAccess: core.purchases.hasPlus) { showImporter = true } else { showPlus = true }
+    }
+
+    /// „Tonaufnahme übernehmen“ auf der Seite „Mikrofon gesperrt“: erst sie schließen, dann die Dateiauswahl zeigen.
+    private func importInstead() {
+        showRecorder = false
+        Task { @MainActor in
+            guard await FreeScreen.wait(), !showRecorder else { return }
+            chooseFile()
+        }
     }
 
     private func takeNextImport() async {

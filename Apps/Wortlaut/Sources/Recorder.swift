@@ -147,6 +147,14 @@ final class Recorder {
         switch UserDefaults.standard.string(forKey: "shotState") {
         case "full": recorder.phase = .interrupted; recorder.storageFull = true; recorder.offersResume = true
         case "call": recorder.phase = .interrupted
+        #if DEBUG
+        case "noSpeech":
+            // Spracherkennung nicht erlaubt: nur Ton.
+            recorder.transcription = .notAllowed
+            recorder.segments = []
+            recorder.liveText = ""
+            recorder.marks = []
+        #endif
         default: break
         }
         return recorder

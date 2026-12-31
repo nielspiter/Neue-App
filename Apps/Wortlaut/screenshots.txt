@@ -64,6 +64,13 @@ ordner-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -startTab folders
 19-gespraeche-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -lookVariant bold
 19b-gespraeche-ohne-namen-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -lookVariant bold
 19c-gespraeche-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotScrolled YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-aufnahme-mikrofon-abgelehnt-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied -lookVariant bold
+03-aufnahme-mikrofon-abgelehnt-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-aufnahme-mikrofon-abgelehnt-polnisch-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold
+03-aufnahme-nur-ton -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech
+03-aufnahme-nur-ton-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -lookVariant bold
+03-aufnahme-nur-ton-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-aufnahme-nur-ton-polnisch-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold
 # Engste Seiten in Französisch und Polnisch
 02-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
 01-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR
@@ -92,6 +99,8 @@ gross-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -sho
 gross-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
+03-aufnahme-mikrofon-abgelehnt-dunkel-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied -lookVariant bold
+03-aufnahme-nur-ton-dunkel-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -lookVariant bold
 08-gespraeche-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 dunkel-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
 dunkel-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker

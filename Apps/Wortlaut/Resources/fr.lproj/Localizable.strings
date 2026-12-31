@@ -416,3 +416,14 @@
 "paywall.renewsLine" = "%@, renouvellement automatique";
 "plus.cancel.trial" = "Résiliable auprès d’Apple jusqu’à 24 heures avant le prélèvement.";
 "plus.cancel" = "Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement.";
+"mic.blocked.title" = "Le micro est encore bloqué";
+"mic.blocked.sub" = "Sans micro, pas d’enregistrement.";
+"mic.step.settings" = "Ouvrez les réglages";
+"mic.step.switch" = "Activez le micro";
+"mic.step.back" = "Revenez dans Fonotinta et touchez *%@*";
+"mic.row" = "Micro";
+"only.audio" = "Le son s’enregistre.";
+"only.text" = "Le texte vient après.";
+"only.step.stop" = "Terminez de parler, puis *%@*";
+"only.step.allow" = "Autorisez la reconnaissance vocale dans les réglages de l’iPhone";
+"only.step.redo" = "Dans la conversation : *%@*";

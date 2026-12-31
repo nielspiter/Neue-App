@@ -14,6 +14,11 @@ struct RecordView: View {
     /// Vor dieser Aufnahme wurde „Ja, aufnehmen“ getippt.
     var isConsentConfirmed = true
     let onFinish: (RecordingResult?) -> Void
+    /// Statt aufzunehmen eine vorhandene Tonaufnahme übernehmen (gesperrtes Mikrofon, neue Gestaltung).
+    var onImport: () -> Void = {}
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Kann das iPhone die Sprache ohne Internet abschreiben? Nur dann verspricht `audioOnly`, dass der Text danach kommt.
+    @State private var speechPack = SpeechPack()
     @State private var recorder = Recorder.forScreen()
     @State private var confirmDiscard = false
     /// „Stopp“ oder „Verwerfen“ wurde getippt; das jeweils andere gilt dann nicht mehr.
@@ -29,13 +34,23 @@ struct RecordView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            if isFailed {
-                failure
+            if isBold, recorder.phase == .failed(.microphone) {
+                MicrophoneBlocked(onSettings: openSettings, onImport: onImport) { onFinish(nil) }
             } else {
-                bigTime
-                consentLine
-                if recorder.phase == .interrupted { interruption } else { running }
+                header
+                if isFailed {
+                    failure
+                } else {
+                    bigTime
+                    consentLine
+                    if recorder.phase == .interrupted {
+                        interruption
+                    } else if showsAudioOnly {
+                        audioOnly
+                    } else {
+                        running
+                    }
+                }
             }
         }
         .padding(.horizontal, AppRecipe.margin)
@@ -44,6 +59,7 @@ struct RecordView: View {
         .pageText()
         .background(P.paper.ignoresSafeArea())
         .task { await recorder.start() }
+        .task(id: recorder.transcription) { await checkLanguage() }
         .confirmationDialog(T("rec.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(T("rec.discard.confirm"), role: .destructive) {
                 // Wird schon gesichert, gewinnt das Sichern.
@@ -72,6 +88,19 @@ struct RecordView: View {
     }
 
     private var isEnding: Bool { hasEnded || recorder.phase == .finishing || recorder.phase == .finished }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    private var showsAudioOnly: Bool { isBold && recorder.transcription == .notAllowed && speechPack.worksOffline }
+
+    private func checkLanguage() async {
+        guard isBold, recorder.transcription == .notAllowed, !recorder.isDemo else { return }
+        #if DEBUG
+        // Der Simulator der Bilder hat keine Spracherkennung auf dem Gerät.
+        if PhotoMode.isOn { return }
+        #endif
+        await speechPack.check(recorder.languageCode)
+    }
 
     private var isFailed: Bool {
         if case .failed = recorder.phase { return true }
@@ -160,7 +189,7 @@ struct RecordView: View {
 
     private var bigTime: some View {
         Text(TimeText.clock(recorder.elapsed))
-            .typo(60, .light, relativeTo: .largeTitle)
+            .typo(showsAudioOnly && SmallScreen.isSmall ? 50 : 60, .light, relativeTo: .largeTitle)
             .monospacedDigit()
             .tracking(-1.5)
             .foregroundStyle(recorder.phase == .interrupted || recorder.phase == .paused ? P.muted : P.ink)
@@ -198,6 +227,57 @@ struct RecordView: View {
         controls
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.bottom, ScreenEdge.gap(42))
+    }
+
+    // MARK: Nur Ton (neue Gestaltung)
+
+    /// Spracherkennung nicht erlaubt: Statt auf Text zu warten, der nicht kommt, zeigt die Spur den Ton. Darunter der Weg zum Text danach, in
+    /// Schritten und ohne Knopf: Ändert man jetzt die Erlaubnis, beendet iOS die App und mit ihr die Aufnahme.
+    @ViewBuilder private var audioOnly: some View {
+        let isSmall: Bool = SmallScreen.isSmall
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                LevelTrack(levels: recorder.levels, isRunning: isRunning, reduceMotion: reduceMotion)
+                    .frame(height: isSmall ? 56 : 84)
+                    .padding(.top, isSmall ? 18 : 34)
+                if !recorder.marks.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: "flag.fill").font(.caption).accessibilityHidden(true)
+                        Text(marksText)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(P.muted)
+                    .padding(.top, 8)
+                }
+                Text(audioOnlyTitle)
+                    .typo(isSmall ? 23 : 28, .semibold, relativeTo: .title)
+                    .foregroundStyle(P.ink)
+                    .bigTitle()
+                    .padding(.top, isSmall ? 14 : 32)
+                VStack(spacing: 0) {
+                    ForEach(Array(Self.audioOnlySteps.enumerated()), id: \.offset) { index, text in
+                        ThreadStep(number: index + 1, count: Self.audioOnlySteps.count, gap: isSmall ? 10 : 18, isCentered: true) {
+                            StepLine(text: text, size: isSmall ? 16 : 18)
+                        }
+                    }
+                }
+                .padding(.top, isSmall ? 8 : 14)
+            }
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: .infinity)
+        controls
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.top, 8)
+            .padding(.bottom, ScreenEdge.gap(42))
+    }
+
+    /// „Der Ton läuft“ nur, solange er wirklich läuft.
+    private var audioOnlyTitle: String { isRunning ? T("only.audio") + "\n" + T("only.text") : T("only.text") }
+
+    static var audioOnlySteps: [String] {
+        [T("only.step.stop", T("rec.stop")), T("only.step.allow"), T("only.step.redo", T("transcript.redo"))]
     }
 
     /// Die letzten fertigen Sätze, blasser, unten verankert: so viele, wie ganz hineinpassen.

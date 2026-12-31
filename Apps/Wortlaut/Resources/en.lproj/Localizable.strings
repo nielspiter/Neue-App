@@ -416,3 +416,14 @@
 "paywall.renewsLine" = "%@, renews automatically";
 "plus.cancel.trial" = "Cancel with Apple up to 24 hours before the charge.";
 "plus.cancel" = "Cancel with Apple up to 24 hours before the next charge.";
+"mic.blocked.title" = "The microphone is still blocked";
+"mic.blocked.sub" = "No microphone, no recording.";
+"mic.step.settings" = "Open Settings";
+"mic.step.switch" = "Turn on the microphone";
+"mic.step.back" = "Return to Fonotinta and tap *%@*";
+"mic.row" = "Microphone";
+"only.audio" = "Audio is recording.";
+"only.text" = "The text comes afterwards.";
+"only.step.stop" = "Finish talking, then *%@*";
+"only.step.allow" = "Allow speech recognition in the iPhone settings";
+"only.step.redo" = "In the conversation: *%@*";

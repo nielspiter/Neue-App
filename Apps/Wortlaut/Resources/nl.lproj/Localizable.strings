@@ -416,3 +416,14 @@
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "plus.cancel.trial" = "Opzegbaar bij Apple tot 24 uur voor de afschrijving.";
 "plus.cancel" = "Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving.";
+"mic.blocked.title" = "De microfoon is nog geblokkeerd";
+"mic.blocked.sub" = "Zonder microfoon geen opname.";
+"mic.step.settings" = "Open Instellingen";
+"mic.step.switch" = "Zet de microfoon aan";
+"mic.step.back" = "Ga terug naar Fonotinta en tik op *%@*";
+"mic.row" = "Microfoon";
+"only.audio" = "Het geluid loopt.";
+"only.text" = "De tekst komt daarna.";
+"only.step.stop" = "Praat rustig uit, dan *%@*";
+"only.step.allow" = "Sta spraakherkenning toe in de instellingen van de iPhone";
+"only.step.redo" = "In het gesprek: *%@*";

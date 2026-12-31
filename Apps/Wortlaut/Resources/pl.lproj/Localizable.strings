@@ -416,3 +416,14 @@
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
 "plus.cancel.trial" = "Zrezygnować można w Apple do 24 godzin przed pobraniem opłaty.";
 "plus.cancel" = "Zrezygnować można w Apple do 24 godzin przed następną opłatą.";
+"mic.blocked.title" = "Mikrofon jest jeszcze zablokowany";
+"mic.blocked.sub" = "Bez mikrofonu nie ma nagrania.";
+"mic.step.settings" = "Otwórz Ustawienia";
+"mic.step.switch" = "Włącz mikrofon";
+"mic.step.back" = "Wróć do Fonotinta i stuknij *%@*";
+"mic.row" = "Mikrofon";
+"only.audio" = "Dźwięk się nagrywa.";
+"only.text" = "Tekst będzie potem.";
+"only.step.stop" = "Dokończ rozmowę, potem *%@*";
+"only.step.allow" = "Zezwól na rozpoznawanie mowy w ustawieniach iPhone’a";
+"only.step.redo" = "W rozmowie: *%@*";
