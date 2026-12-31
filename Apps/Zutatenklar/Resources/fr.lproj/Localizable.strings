@@ -407,3 +407,8 @@
 "cite.user" = "Source : ta propre saisie";
 "cite.ai" = "Aucune source : supposition de l’IA de %@";
 "scan.voice" = "L’appareil photo est ouvert. Tiens l’iPhone à plat au-dessus de la liste des ingrédients, à environ 20 centimètres. Le déclencheur est en bas au milieu.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"result.astext" = "Ingrédients en texte (%d)";
+"result.photo.spoken" = "Ta photo de la liste d’ingrédients. Surligné : %@";

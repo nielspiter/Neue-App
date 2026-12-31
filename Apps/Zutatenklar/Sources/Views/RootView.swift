@@ -212,6 +212,8 @@ enum ScreenshotSupport {
             if sample.key != "fruchtgummi" { reading = DemoData.reading(sample.key, complete: sample.complete) }
             reading.product = ProductInfo(name: DemoData.title(sample.key), brand: DemoData.title("marke"), labelLanguage: AppLanguageChoice.current)
             let check = Check(reading: reading, photo: photoData("pack-\(sample.key)"))
+            // Die ganze Liste auf einem Foto gibt es nur auf Deutsch; sonst gilt die bisherige Ansicht.
+            if sample.key == "fruchtgummi", AppLanguageChoice.current == "de" { check.labelPhoto = scanPhoto() }
             check.date = daysAgo(sample.days, now)
             check.onShelf = sample.kept
             check.onList = sample.onList
@@ -236,6 +238,12 @@ enum ScreenshotSupport {
         let name = DemoData.title(key)
         let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
         return all.first { $0.productName == name }
+    }
+
+    /// Beispielfoto der ganzen Packungsrückseite.
+    static func scanPhoto() -> Data? {
+        guard let url = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
     }
 
     /// Freigestelltes Beispielbild aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md).

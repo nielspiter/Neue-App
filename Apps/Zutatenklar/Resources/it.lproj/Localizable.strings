@@ -407,3 +407,8 @@
 "cite.user" = "Fonte: il tuo dato";
 "cite.ai" = "Nessuna fonte: ipotesi dell’IA del %@";
 "scan.voice" = "La fotocamera è aperta. Tieni l’iPhone in piano sopra la lista degli ingredienti, a circa 20 centimetri. Il pulsante di scatto è in basso al centro.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"result.astext" = "Ingredienti come testo (%d)";
+"result.photo.spoken" = "La tua foto della lista degli ingredienti. Evidenziato: %@";

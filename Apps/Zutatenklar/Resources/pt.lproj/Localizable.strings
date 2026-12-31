@@ -407,3 +407,8 @@
 "cite.user" = "Fonte: o teu próprio registo";
 "cite.ai" = "Sem fonte: suposição da IA de %@";
 "scan.voice" = "A câmara está aberta. Segura o iPhone na horizontal sobre a lista de ingredientes, a cerca de 20 centímetros. O botão de disparo está em baixo, ao centro.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"result.astext" = "Ingredientes em texto (%d)";
+"result.photo.spoken" = "A tua foto da lista de ingredientes. Assinalado: %@";

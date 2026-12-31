@@ -407,3 +407,8 @@
 "cite.user" = "Quelle: deine eigene Angabe";
 "cite.ai" = "Keine Quelle: Vermutung der KI von %@";
 "scan.voice" = "Die Kamera ist offen. Halte das iPhone flach über die Zutatenliste, etwa 20 Zentimeter entfernt. Der Auslöser ist unten in der Mitte.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"result.astext" = "Zutaten als Text (%d)";
+"result.photo.spoken" = "Dein Foto der Zutatenliste. Angestrichen: %@";

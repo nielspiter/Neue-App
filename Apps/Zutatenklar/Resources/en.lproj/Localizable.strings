@@ -407,3 +407,8 @@
 "cite.user" = "Source: your own entry";
 "cite.ai" = "No source: AI guess from %@";
 "scan.voice" = "The camera is open. Hold the iPhone flat above the ingredient list, about 20 centimetres away. The shutter button is at the bottom in the middle.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"result.astext" = "Ingredients as text (%d)";
+"result.photo.spoken" = "Your photo of the ingredient list. Highlighted: %@";

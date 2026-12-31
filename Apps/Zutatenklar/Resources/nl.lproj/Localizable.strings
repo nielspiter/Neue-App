@@ -407,3 +407,8 @@
 "cite.user" = "Bron: je eigen invoer";
 "cite.ai" = "Geen bron: vermoeden van de AI uit %@";
 "scan.voice" = "De camera is open. Houd de iPhone plat boven de ingrediëntenlijst, ongeveer 20 centimeter erboven. De ontspanknop zit onderaan in het midden.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"result.astext" = "Ingrediënten als tekst (%d)";
+"result.photo.spoken" = "Je foto van de ingrediëntenlijst. Gemarkeerd: %@";

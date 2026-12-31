@@ -1,0 +1,283 @@
+import CoreGraphics
+import Foundation
+import UIKit
+import Vision
+
+// „Ergebnis“ in der neuen Gestaltung (`LookVariant.bold`): Wo stehen die auffälligen Zutaten auf dem eigenen Foto? Die Texterkennung läuft
+// nur auf dem iPhone. Schutzregel: Fehlt im Foto auch nur ein Strich, gibt es keine Fotoansicht, sondern die bisherige Seite.
+
+/// Ein erkanntes Wort mit seiner Lage im Foto.
+struct LabelWord: Codable, Equatable {
+    var text: String
+    var line: Int
+    /// Ecken oben links, oben rechts, unten rechts, unten links, je x und y, in Anteilen des Fotos (Ursprung oben links).
+    var corners: [Double]
+
+    func corner(_ number: Int) -> CGPoint {
+        guard corners.count == 8 else { return .zero }
+        return CGPoint(x: corners[number * 2], y: corners[number * 2 + 1])
+    }
+}
+
+/// Texterkennung auf dem Gerät (Vision), nach dem Vorbild von `Redaction` im Kern.
+enum LabelReader {
+    static func read(_ data: Data) async -> [LabelWord] {
+        await Task.detached(priority: .userInitiated) { () -> [LabelWord] in words(in: data) }.value
+    }
+
+    private static func words(in data: Data) -> [LabelWord] {
+        guard let cgImage = UIImage(data: data)?.cgImage else { return [] }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        let wanted: [String] = ["de-DE", "en-US", "fr-FR", "es-ES", "it-IT", "pt-BR", "nl-NL", "pl-PL"]
+        let known: [String] = (try? request.supportedRecognitionLanguages()) ?? ["en-US"]
+        request.recognitionLanguages = wanted.filter { known.contains($0) }
+        do {
+            try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
+        } catch {
+            return []
+        }
+        // Vision zählt von unten: die oberste Zeile zuerst.
+        let found: [VNRecognizedTextObservation] = request.results ?? []
+        let lines = found.sorted { $0.boundingBox.midY > $1.boundingBox.midY }
+        var words: [LabelWord] = []
+        for (number, line) in lines.enumerated() {
+            guard let candidate = line.topCandidates(1).first else { continue }
+            for part in candidate.string.split(whereSeparator: \.isWhitespace) {
+                let range: Range<String.Index> = part.startIndex..<part.endIndex
+                guard let found = try? candidate.boundingBox(for: range) else { continue }
+                let points: [CGPoint] = [found.topLeft, found.topRight, found.bottomRight, found.bottomLeft]
+                let corners: [Double] = points.flatMap { [Double($0.x), Double(1 - $0.y)] }
+                words.append(LabelWord(text: String(part), line: number, corners: corners))
+            }
+        }
+        return words
+    }
+}
+
+/// Sucht die gelesenen Zutaten der Reihe nach im erkannten Text. Reine Rechnung, getestet.
+enum LabelFinder {
+    struct Item: Equatable {
+        let index: Int
+        let text: String
+        /// Muss im Foto angestrichen werden.
+        let isNeeded: Bool
+    }
+
+    /// Ein Strich: eine Zutat (oder ein Teil davon) in einer Zeile.
+    struct Mark: Identifiable, Equatable {
+        let id: Int
+        /// `IngredientResult.index`
+        let owner: Int
+        /// Ecken wie bei `LabelWord`.
+        let corners: [CGPoint]
+    }
+
+    struct Found: Equatable {
+        let marks: [Mark]
+        /// Fläche der ganzen Zutatenliste, in Anteilen des Fotos.
+        let area: CGRect
+        /// Übliche Höhe eines Wortes, in Anteilen der Fotohöhe.
+        let wordHeight: CGFloat
+        /// Wörter der Liste, für die Neigung.
+        let listWords: [LabelWord]
+    }
+
+    /// Buchstaben und Ziffern des Fotos hintereinander, je mit ihrem Wort.
+    private struct Letters {
+        var all: [Character] = []
+        var owner: [Int] = []
+        var starts: [Bool] = []
+
+        init(_ words: [LabelWord]) {
+            for (number, word) in words.enumerated() {
+                var opens = true
+                for letter in Lexicon.fold(word.text) {
+                    guard letter.isLetter || letter.isNumber else {
+                        opens = true
+                        continue
+                    }
+                    all.append(letter)
+                    owner.append(number)
+                    starts.append(opens)
+                    opens = false
+                }
+            }
+        }
+
+        /// Steht `wanted` ab hier, als ganze Wörter? Lange Namen dürfen einen Lesefehler haben, Ziffern nie.
+        func matches(_ wanted: [Character], at start: Int) -> Bool {
+            let end = start + wanted.count
+            guard !wanted.isEmpty, starts[start], end <= all.count, end == all.count || starts[end] else { return false }
+            var errors = 0
+            let allowed = min(wanted.count / 10, 2)
+            for offset in wanted.indices {
+                let read = all[start + offset]
+                let hoped = wanted[offset]
+                if read == hoped { continue }
+                if read.isNumber || hoped.isNumber { return false }
+                errors += 1
+                if errors > allowed { return false }
+            }
+            return true
+        }
+
+        func places(_ wanted: [Character], in range: Range<Int>) -> [Range<Int>] {
+            range.filter { matches(wanted, at: $0) }.map { $0..<($0 + wanted.count) }
+        }
+    }
+
+    /// So viele Zeichen dürfen zwischen zwei Zutaten stehen („Säuerungsmittel:“, Prozente).
+    static let slack = 60
+
+    /// `nil`, sobald eine gesuchte Zutat nicht sicher an ihrer Stelle in der Liste gefunden ist.
+    static func find(_ items: [Item], in words: [LabelWord]) -> Found? {
+        let letters = Letters(words)
+        guard !items.isEmpty, !letters.all.isEmpty else { return nil }
+        let wanted: [[Character]] = items.map { item in Array(Lexicon.fold(item.text).filter { $0.isLetter || $0.isNumber }) }
+        // Der Name des Produkts oder eine zweite Sprache kann dasselbe Wort tragen: Es zählt der Anfang, von dem aus am meisten passt.
+        var best: [Int: Range<Int>] = [:]
+        for first in 0..<min(3, items.count) {
+            for place in letters.places(wanted[first], in: 0..<letters.all.count) {
+                let chain = follow(wanted, from: first, at: place, in: letters)
+                if chain.count > best.count { best = chain }
+            }
+        }
+        let needed = items.indices.filter { items[$0].isNeeded }
+        guard needed.allSatisfy({ best[$0] != nil }), best.count * 10 >= items.count * 6 else { return nil }
+        guard let start = best.values.map(\.lowerBound).min(), let end = best.values.map(\.upperBound).max() else { return nil }
+
+        let calm: [Range<Int>] = best.filter { !items[$0.key].isNeeded }.map(\.value)
+        var marks: [Mark] = []
+        for number in needed {
+            // Steht die Zutat zweimal in der Liste, ist sie auch zweimal angestrichen.
+            var places = letters.places(wanted[number], in: start..<end).filter { place in !calm.contains { $0.overlaps(place) } }
+            if let own = best[number], !places.contains(own) { places.append(own) }
+            for place in places {
+                for corners in pieces(place, letters: letters, words: words) {
+                    marks.append(Mark(id: marks.count, owner: items[number].index, corners: corners))
+                }
+            }
+        }
+        let listWords = Array(words[letters.owner[start]...letters.owner[end - 1]])
+        let points: [CGPoint] = listWords.flatMap { word in (0..<4).map { word.corner($0) } }
+        let heights: [CGFloat] = listWords.map { abs($0.corner(3).y - $0.corner(0).y) }.sorted()
+        return Found(marks: marks, area: box(points), wordHeight: heights[heights.count / 2], listWords: listWords)
+    }
+
+    private static func follow(_ wanted: [[Character]], from first: Int, at place: Range<Int>, in letters: Letters) -> [Int: Range<Int>] {
+        var chain: [Int: Range<Int>] = [first: place]
+        var next = place.upperBound
+        var room = slack
+        for number in wanted.indices where number > first {
+            let limit = min(letters.all.count, next + room)
+            if next < limit, let hit = letters.places(wanted[number], in: next..<limit).first {
+                chain[number] = hit
+                next = hit.upperBound
+                room = slack
+            } else {
+                room += wanted[number].count
+            }
+        }
+        return chain
+    }
+
+    /// Je Zeile eine Form vom ersten bis zum letzten Wort.
+    private static func pieces(_ place: Range<Int>, letters: Letters, words: [LabelWord]) -> [[CGPoint]] {
+        var rows: [(first: LabelWord, last: LabelWord)] = []
+        for number in letters.owner[place.lowerBound]...letters.owner[place.upperBound - 1] {
+            let word = words[number]
+            if let row = rows.last, row.last.line == word.line {
+                rows[rows.count - 1].last = word
+            } else {
+                rows.append((first: word, last: word))
+            }
+        }
+        return rows.map { [$0.first.corner(0), $0.last.corner(1), $0.last.corner(2), $0.first.corner(3)] }
+    }
+
+    static func box(_ points: [CGPoint]) -> CGRect {
+        guard let left = points.map(\.x).min(), let right = points.map(\.x).max(),
+              let top = points.map(\.y).min(), let bottom = points.map(\.y).max() else { return .zero }
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
+    }
+}
+
+/// Der Ausschnitt des Fotos: die ganze Zutatenliste, so groß wie möglich. Reine Rechnung, getestet.
+struct LabelCrop: Equatable {
+    let size: CGSize
+    /// Punkte je Bildpunkt.
+    let scale: CGFloat
+    /// Linke obere Ecke des ganzen Fotos im Ausschnitt.
+    let origin: CGPoint
+
+    static let margin: CGFloat = 14
+    /// Kleiner sind die Wörter auf dem Foto nicht mehr zu lesen.
+    static let leastWord: CGFloat = 9
+    /// Stärker geneigt oder gedreht: bisherige Ansicht.
+    static let mostTilt: Double = 12
+
+    static func height(screen: CGSize) -> CGFloat { min(max(screen.height * 0.3, 170), 300) }
+
+    static func fit(_ found: LabelFinder.Found, image: CGSize, screen: CGSize) -> LabelCrop? {
+        guard image.width > 0, image.height > 0, found.area.width > 0, found.area.height > 0 else { return nil }
+        guard tilt(found.listWords, image: image) <= mostTilt else { return nil }
+        let most = height(screen: screen)
+        let list = CGRect(x: found.area.minX * image.width, y: found.area.minY * image.height,
+                          width: found.area.width * image.width, height: found.area.height * image.height)
+        let across: CGFloat = (screen.width - 2 * margin) / list.width
+        let down: CGFloat = (most - 2 * margin) / list.height
+        // Mehr als ein Punkt je Bildpunkt wäre unscharf.
+        let scale: CGFloat = min(across, down, 1)
+        guard found.wordHeight * image.height * scale >= leastWord else { return nil }
+        let height: CGFloat = min(most, max(list.height * scale + 2 * margin, 110))
+        let x = edge(center: list.midX * scale, whole: image.width * scale, window: screen.width)
+        let y = edge(center: list.midY * scale, whole: image.height * scale, window: height)
+        return LabelCrop(size: CGSize(width: screen.width, height: height), scale: scale, origin: CGPoint(x: x, y: y))
+    }
+
+    /// Mitte der Liste in die Mitte, ohne dass am Rand das Foto aufhört; ein kleineres Foto steht mittig.
+    private static func edge(center: CGFloat, whole: CGFloat, window: CGFloat) -> CGFloat {
+        guard whole > window else { return (window - whole) / 2 }
+        return min(0, max(window - whole, window / 2 - center))
+    }
+
+    /// Neigung der Zeilen in Grad, die mittlere aller Wörter.
+    static func tilt(_ words: [LabelWord], image: CGSize) -> Double {
+        let angles: [Double] = words.filter { $0.text.count > 3 }.map { word in
+            let left = word.corner(0)
+            let right = word.corner(1)
+            let x = Double((right.x - left.x) * image.width)
+            let y = Double((right.y - left.y) * image.height)
+            return abs(atan2(y, x)) * 180 / .pi
+        }.sorted()
+        return angles.isEmpty ? 0 : angles[angles.count / 2]
+    }
+
+    func point(_ share: CGPoint, image: CGSize) -> CGPoint {
+        CGPoint(x: origin.x + share.x * image.width * scale, y: origin.y + share.y * image.height * scale)
+    }
+}
+
+/// Alles für die Fotoansicht; `nil` heißt: bisherige Ansicht.
+struct LabelPhotoPlan: Equatable {
+    let found: LabelFinder.Found
+    let crop: LabelCrop
+
+    static func make(reading: LabelReading, results: [IngredientResult], status: CheckStatus, words: [LabelWord], image: CGSize,
+                     screen: CGSize) -> LabelPhotoPlan? {
+        // Ohne Auffälliges oder mit offenen Stellen könnte das Foto wie eine Entwarnung wirken.
+        guard status == .unclear || status == .conflicts, results.contains(where: { $0.worst != .fits }) else { return nil }
+        // Zweites Foto derselben Liste: Das erste zeigt nicht alles.
+        guard Rules.isComplete(reading), (reading.restPhotos ?? 0) == 0 else { return nil }
+        let items: [LabelFinder.Item] = results.map { result in
+            let printed = result.ingredient.printed
+            return LabelFinder.Item(index: result.index, text: printed.isEmpty ? result.ingredient.name : printed,
+                                    isNeeded: result.worst != .fits || result.isHint)
+        }
+        guard let found = LabelFinder.find(items, in: words) else { return nil }
+        guard let crop = LabelCrop.fit(found, image: image, screen: screen) else { return nil }
+        return LabelPhotoPlan(found: found, crop: crop)
+    }
+}

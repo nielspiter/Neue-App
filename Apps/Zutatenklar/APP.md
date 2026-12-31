@@ -61,7 +61,8 @@ Hersteller, wenn die Herkunft unklar ist.
 - Keine falsche Entwarnung: Vanilleextrakt und auf der Packung angegebener Alkohol sind bei halal „fraglich“, streng „passt
   nicht“, auch wenn „pflanzlich“ dabeisteht. Karmin ist bei vegan und vegetarisch immer „passt nicht“
   (`Tests/NoFalseClearanceTests.swift`).
-- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift bleibt „Nichts Fragliches“. Der Satz dazu sagt, ob das Strittige bei der eigenen Auslegung das Urteil ändert (Karmin ja, Aroma nein); ändert es nichts und ist anderes angestrichen, steht der Satz in der Erklärung nach dem Antippen.
+- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift bleibt „Nichts Fragliches“. Der Satz dazu sagt, ob das Strittige bei der eigenen Auslegung das Urteil ändert (Karmin ja, Aroma nein); ändert es nichts, steht der Satz trotzdem oben bei den Gründen, und in der Liste ist das Wort gepunktet unterstrichen.
+- **Neue Gestaltung zum Testen (`LookVariant.bold`):** Ergebnis mit dem eigenen Foto und Strichen darauf, nur in Testversionen unter „Profil“ ganz unten umschaltbar (`-lookVariant bold`). Die Zutaten sucht Vision auf dem iPhone (`Sources/LabelPhoto.swift`); ist auch nur eine auffällige nicht sicher gefunden, die Liste unvollständig, das Foto zu klein oder die größte Schrift an, gilt die bisherige Ansicht. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
 
 ## Besonderheiten
 - Kein Mindestalter, keine Gesundheits-Hinweise nötig. Kein religiöses Urteil (Text auf jedem Ergebnis).

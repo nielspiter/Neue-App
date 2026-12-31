@@ -86,7 +86,8 @@ struct MarkedText<Detail: View>: View {
                     .fontWeight(word.marked ? .semibold : .regular)
                     .foregroundStyle(word.marked ? ZKStyle.onMark : tint)
                     .lineLimit(1).minimumScaleFactor(0.4)
-                    .underline(selected == word.owner && !word.marked, color: ZKStyle.mute)
+                    .underline(!word.marked && (word.hint || selected == word.owner), pattern: selected == word.owner ? .solid : .dot,
+                               color: ZKStyle.mute)
                     .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
                         word.marked ? [StrokeAnchor(run: word.run, verdict: word.verdict, bounds: $0)] : []
                     }
@@ -98,7 +99,10 @@ struct MarkedText<Detail: View>: View {
     /// Der Zusatz hinter dem Strich, auf jeder Seite und bei jeder Stufe dasselbe Feld (`MarkerNote`).
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
         tappable(word, hidden: true) {
-            MarkerNote(text: field, em: em)
+            HStack(spacing: 0) {
+                MarkerNote(text: field, em: em)
+                if !word.after.isEmpty { Text(word.after).padding(.leading, em * 0.08) }
+            }
         }
     }
 
@@ -178,6 +182,10 @@ struct MarkedWord: Identifiable, Equatable {
     let text: String
     /// Satzzeichen hinter dem Strich.
     var tail = ""
+    /// Satzzeichen hinter dem grauen Feld.
+    var after = ""
+    /// Strittig, aber nach dem Profil nicht fraglich (Aroma): gepunktete Linie statt Strich.
+    var hint = false
     var isFirst = false
     var isLast = false
     var verdict = Verdict.fits
@@ -210,11 +218,12 @@ struct MarkedWord: Identifiable, Equatable {
             let spoken = "\(item.displayName): \(item.worst.word)" + (field.map { ", \($0)" } ?? "")
             for (n, part) in parts.enumerated() {
                 let last = n == parts.count - 1
-                // Das graue Feld trennt schon: Dahinter stünden Komma oder Punkt lose im Raum.
-                let closes = last && (field == nil || n != fieldAt)
+                // Steht hinter dem letzten Wort noch das graue Feld, folgen Komma oder Punkt erst danach.
+                let hasField = field != nil && n == fieldAt
                 words.append(MarkedWord(
                     id: words.count, owner: item.index, lead: part.lead, text: part.text,
-                    tail: part.trail + (closes ? end : ""), isFirst: n == 0, isLast: last,
+                    tail: part.trail + (last && !hasField ? end : ""), after: last && hasField ? end : "",
+                    hint: item.isHint, isFirst: n == 0, isLast: last,
                     verdict: item.worst, marked: isMarked(part), run: position * 1000 + part.segment,
                     field: n == fieldAt ? field : nil,
                     sticks: n > 0 && (printed.count < 16 || parts[n - 1].text.hasSuffix("-")),

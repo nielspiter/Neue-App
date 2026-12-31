@@ -9,6 +9,7 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @State private var profile = DietProfile.load()
     @State private var language = AppLanguageChoice.stored()
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         NavigationStack {
@@ -76,6 +77,7 @@ struct ProfileScreen: View {
                 } header: {
                     SectionTitle(T("profile.badges")).textCase(nil).listRowInsets(Self.head)
                 }
+                if LookVariant.isTestBuild { lookSection }
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
             .contentMargins(.top, 8, for: .scrollContent)
@@ -96,6 +98,16 @@ struct ProfileScreen: View {
             .onChange(of: language) { _, new in AppLanguageChoice.save(new) }
         }
         .shotScreen("profil")
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookSection: some View {
+        Section {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .profileRow()
+        }
     }
 
     private static let head = EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4)
@@ -159,6 +171,7 @@ struct ProfileScreen: View {
         defaults.removeObject(forKey: DietProfile.strictKey)
         defaults.removeObject(forKey: IntroView.storageKey)
         defaults.removeObject(forKey: CheckResultContent.tapKey)
+        defaults.removeObject(forKey: LookVariant.storageKey)
         AppLanguageChoice.save(.system, defaults: defaults)
     }
 }

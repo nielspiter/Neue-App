@@ -407,3 +407,8 @@
 "cite.user" = "Fuente: tu propio dato";
 "cite.ai" = "Sin fuente: suposición de la IA de %@";
 "scan.voice" = "La cámara está abierta. Sujeta el iPhone plano sobre la lista de ingredientes, a unos 20 centímetros. El disparador está abajo en el centro.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"result.astext" = "Ingredientes en texto (%d)";
+"result.photo.spoken" = "Tu foto de la lista de ingredientes. Marcado: %@";

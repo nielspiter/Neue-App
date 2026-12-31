@@ -20,9 +20,12 @@ struct ScanResultScreen: View {
     let onDone: () -> Void
 
     @State private var check: Check?
+    /// Schon angelegt, das Foto wird noch durchsucht.
+    @State private var isSaved = false
     /// Dasselbe Produkt wurde schon einmal geprüft (am Namen erkannt).
     @State private var previous: Check?
     @State private var saveFailed = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         NavigationStack {
@@ -60,7 +63,8 @@ struct ScanResultScreen: View {
     }
 
     private func save() {
-        guard check == nil, reading.isUsable else { return }
+        guard check == nil, !isSaved, reading.isUsable else { return }
+        isSaved = true
         // Beispiel statt Auswertung: nur zeigen. Es ist nicht das Produkt der Person und gehört nicht in den Verlauf.
         if isDemo {
             check = Check(reading: reading, photo: nil)
@@ -79,12 +83,31 @@ struct ScanResultScreen: View {
         previous = Self.earlier(than: new, in: context)
         // Schon einmal zugeordnet: Die Art desselben Produkts gilt weiter und lässt sich ändern.
         new.kindRaw = previous?.kindRaw
+        // Das große Foto braucht nur die neue Gestaltung; im App Store wird es darum nicht gespeichert.
+        if LookVariant.isTestBuild { new.labelPhoto = ImagePrep.uploadJPEG(image, fine: true) }
         context.insert(new)
         persist()
-        check = new
+        show(new)
         Achievements.evaluate(context: context, badges: badges)
         core.notePositiveMoment()
         ScanSpeech.say(ScanSpeech.result(new, profile: DietProfile.load()))
+    }
+
+    /// Neue Gestaltung: erst die Zutaten im Foto suchen, damit die Seite nicht umspringt. Länger als 2,5 Sekunden wartet niemand.
+    private func show(_ new: Check) {
+        guard LookVariant.shown(lookRaw) == .bold, let data = new.labelPhoto else {
+            check = new
+            return
+        }
+        Task { @MainActor in
+            new.labelWords = await LabelReader.read(data)
+            persist()
+            if check == nil { check = new }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if check == nil { check = new }
+        }
     }
 
     /// Schon geprüft? Gleicher Name (und Marke, wenn gelesen), ohne Groß-/Kleinschreibung und Akzente.
@@ -143,6 +166,12 @@ struct CheckResultContent: View {
     var answering: Int? = nil
 
     @State private var selected: Int?
+    /// Fotoansicht: In der Textliste darunter ist unabhängig von den Zeilen oben etwas aufgeklappt.
+    @State private var listSelected: Int?
+    /// Neue Gestaltung: das eigene Foto und seine Wörter.
+    @State private var labelImage: UIImage?
+    @State private var labelWords: [LabelWord] = []
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var editing: IngredientResult?
     @State private var questioning: IngredientResult?
     /// Erst wenn das offene Blatt zu ist, darf das nächste aufgehen.
@@ -176,7 +205,9 @@ struct CheckResultContent: View {
         let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
         let products = profile.diets.map { Rules.product($0, results: results, reading: reading) }
         let status = Rules.status(reading, overrides: check.overrides, profile: profile)
-        page(reading: reading, profile: profile, results: results, products: products, status: status)
+        let plan = photoPlan(reading: reading, results: results, status: status)
+        page(reading: reading, profile: profile, results: results, products: products, status: status, plan: plan)
+        .task(id: lookRaw) { await loadLabelPhoto() }
         // Bild zum Teilen neu zeichnen, wenn sich Profil, eigene Angaben oder der gelesene Text ändern.
         .task(id: cardKey) { card = ShareCard.render(check, profile: profile, theme: theme) }
         .task {
@@ -186,8 +217,9 @@ struct CheckResultContent: View {
             try? await Task.sleep(nanoseconds: 600_000_000)
             editing = results.first { $0.index == answering }
         }
-        .shotScreen(shotName, layer: .cover)
+        .shotScreen(shotName(isPhoto: plan != nil), layer: .cover)
         .onAppear {
+            showStoredLabelPhoto()
             // Nur für Bildschirmfotos (`-shotExpand YES`): die erste auffällige Zutat aufgeklappt.
             if UserDefaults.standard.bool(forKey: "shotExpand") { selected = results.first { $0.worst != .fits }?.index }
             // `-shotAsk YES`: die fertigen Fragen an den Hersteller.
@@ -204,6 +236,7 @@ struct CheckResultContent: View {
         .sheet(isPresented: $editText) {
             EditTextSheet(reading: reading, name: check.productName, brand: check.brand) { updated, name, brand in
                 selected = nil
+                listSelected = nil
                 let carried = OverrideCarry.apply(check.overrides, from: reading, to: updated)
                 if carried.overrides != check.overrides { check.overrides = carried.overrides }
                 lostOverrides = carried.lost
@@ -257,11 +290,41 @@ struct CheckResultContent: View {
     }
 
     /// Die Seite ohne Blätter und Hinweisfenster. Getrennt vom Rest, damit der Übersetzer keine überlange Kette prüfen muss.
-    private func page(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> some View {
+    private func page(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult], status: CheckStatus,
+                      plan: LabelPhotoPlan?) -> some View {
+        let answer = answerItem(results, status: status)
+        var onAnswer: (() -> Void)?
+        if let answer { onAnswer = { editing = answer } }
         let bar = ResultBar(status: status, canAsk: !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty,
                             onAsk: { asking = true }, onNext: onNext, onRest: reading.readable == .full ? nil : onRest,
-                            onSeal: sealAction(reading))
-        return ScrollView {
+                            onSeal: sealAction(reading), onAnswer: onAnswer)
+        return Group {
+            if let plan, let labelImage {
+                photoPage(reading: reading, profile: profile, results: results, products: products, status: status, plan: plan, image: labelImage)
+            } else {
+                listPage(reading: reading, profile: profile, results: results, products: products, status: status, bar: bar)
+            }
+        }
+        .tint(ZKStyle.ink)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !big {
+                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
+            }
+        }
+        .toolbar {
+            ZKBarItem(placement: .topBarTrailing) {
+                HStack(spacing: 8) {
+                    shareMenu
+                    if !isDemo { keepButton }
+                }
+            }
+        }
+    }
+
+    /// Bisherige Seite.
+    private func listPage(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
+                          status: CheckStatus, bar: ResultBar) -> some View {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if isDemo { demoNote.padding(.bottom, 16) }
                 ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
@@ -284,15 +347,10 @@ struct CheckResultContent: View {
                 }
                 MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full,
                            selected: selected, onTap: toggle) { index in
-                    if let item = results.first(where: { $0.index == index }) {
-                        IngredientDetail(result: item, diets: profile.diets, checked: check.date, onKnowMore: { editing = item },
-                                         onLexicon: lexiconAction(for: item), onAsk: isDemo ? nil : { questioning = item })
-                    }
+                    if let item = results.first(where: { $0.index == index }) { explanation(item, profile: profile) }
                 }
                 .padding(.top, 16)
-                if check.waitsForAnswer {
-                    AskedNote(check: check, results: results, onAnswer: { editing = $0 }).padding(.top, 20)
-                }
+                if check.waitsForAnswer { askedNote(results, status: status).padding(.top, 20) }
                 remarks(reading: reading, products: products).padding(.top, 20)
                 if status != .conflicts, !isDemo { KindRow(check: check, onChange: persist).padding(.top, 16) }
                 footer(reading: reading).padding(.top, 24)
@@ -302,25 +360,113 @@ struct CheckResultContent: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .tint(ZKStyle.ink)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big {
-                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
-            }
-        }
-        .toolbar {
-            ZKBarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
-                    shareMenu
-                    if !isDemo { keepButton }
+    }
+
+    /// Neue Gestaltung: Urteil, Foto mit Strichen und Gründe füllen den ersten Bildschirm, die ganze Liste als Text beginnt erst darunter.
+    private func photoPage(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
+                           status: CheckStatus, plan: LabelPhotoPlan, image: UIImage) -> some View {
+        GeometryReader { geo in
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        photoTop(reading: reading, profile: profile, results: results, products: products, status: status, plan: plan, image: image,
+                                 onText: { withAnimation { reader.scrollTo(Self.textID, anchor: .top) } })
+                            .frame(minHeight: max(0, geo.size.height - 8), alignment: .top)
+                        MarkedText(words: MarkedWord.split(results), selected: listSelected, onTap: toggleInList) { index in
+                            if let item = results.first(where: { $0.index == index }) { explanation(item, profile: profile) }
+                        }
+                        .padding(.top, 8)
+                        .id(Self.textID)
+                        remarks(reading: reading, products: products).padding(.top, 20)
+                        if status != .conflicts { KindRow(check: check, onChange: persist).padding(.top, 16) }
+                        footer(reading: reading).padding(.top, 24)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, ZKStyle.margin)
+                    .padding(.top, 8)
+                    .padding(.bottom, 28)
                 }
             }
         }
     }
 
-    private var shotName: String {
+    private static let textID = "zutaten-text"
+
+    private func photoTop(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
+                          status: CheckStatus, plan: LabelPhotoPlan, image: UIImage, onText: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
+                          showsTapHint: false, onConfirm: confirmComplete,
+                          onAdd: { change(reading.adding($0)) }, onIgnore: { change(reading.ignoring($0)) },
+                          onRestore: { change(reading.restoring($0)) },
+                          photoParts: ResultVerdict.PhotoParts(photo: LabelPhotoView(image: image, plan: plan, results: results),
+                                                               rows: CauseRows(results: results, namesDiets: profile.diets.count > 1,
+                                                                               selected: $selected,
+                                                                               detail: { explanation($0, profile: profile) })))
+            if check.waitsForAnswer { askedNote(results, status: status).padding(.top, 14) }
+            if let previous { previousLine(previous).padding(.top, 14) }
+            if status == .conflicts {
+                KindRow(check: check, onChange: persist).padding(.top, 14)
+                SubstituteList(check: check, profile: profile)
+            }
+            Spacer(minLength: 12)
+            ZKRule()
+            ZKArrowRow(title: T("result.astext", results.count), symbol: "chevron.down", action: onText)
+        }
+    }
+
+    private func explanation(_ item: IngredientResult, profile: DietProfile) -> IngredientDetail {
+        IngredientDetail(result: item, diets: profile.diets, checked: check.date, onKnowMore: { editing = item },
+                         onLexicon: lexiconAction(for: item), onAsk: isDemo ? nil : { questioning = item })
+    }
+
+    /// Schon gefragt: Dann ist „Antwort eintragen“ der nächste Schritt, nicht noch einmal fragen.
+    private func answerItem(_ results: [IngredientResult], status: CheckStatus) -> IngredientResult? {
+        guard check.waitsForAnswer, status == .unclear, !isDemo, !MakerQuestion.uniqueQuestions(results).isEmpty else { return nil }
+        return HomeSpot.bigItem(results, only: .unclear)
+    }
+
+    private func askedNote(_ results: [IngredientResult], status: CheckStatus) -> AskedNote {
+        let isInBar = answerItem(results, status: status) != nil
+        return AskedNote(check: check, results: results, onAnswer: { editing = $0 }, onAsk: isInBar ? { asking = true } : nil)
+    }
+
+    // MARK: Foto mit Strichen
+
+    private func photoPlan(reading: LabelReading, results: [IngredientResult], status: CheckStatus) -> LabelPhotoPlan? {
+        // Größte Schrift: Das Foto wächst nicht mit, die Textliste schon.
+        guard LookVariant.shown(lookRaw) == .bold, !big, !isDemo, let labelImage else { return nil }
+        return LabelPhotoPlan.make(reading: reading, results: results, status: status, words: labelWords, image: labelImage.size,
+                                   screen: UIScreen.main.bounds.size)
+    }
+
+    /// Schon gesuchte Wörter gelten vom ersten Bild an.
+    private func showStoredLabelPhoto() {
+        guard LookVariant.shown(lookRaw) == .bold, labelImage == nil, !isDemo else { return }
+        guard let words = check.labelWords, let data = check.labelPhoto, let image = UIImage(data: data) else { return }
+        labelWords = words
+        labelImage = image
+    }
+
+    private func loadLabelPhoto() async {
+        guard LookVariant.shown(lookRaw) == .bold, !isDemo, let data = check.labelPhoto else { return }
+        if check.labelWords == nil {
+            let words = await LabelReader.read(data)
+            guard !Task.isCancelled else { return }
+            check.labelWords = words
+            persist()
+        }
+        showStoredLabelPhoto()
+    }
+
+    private func toggleInList(_ index: Int) {
+        withAnimation(.easeOut(duration: 0.2)) { listSelected = listSelected == index ? nil : index }
+    }
+
+    private func shotName(isPhoto: Bool) -> String {
         if isDemo { return "nach-dem-foto" }
-        return (selected == nil ? "ergebnis-" : "aufgeklappt-") + ShotScreen.product(check.productName)
+        let page = (selected == nil ? "ergebnis-" : "aufgeklappt-") + (isPhoto ? "foto-" : "")
+        return page + ShotScreen.product(check.productName)
     }
 
     private var showsLost: Binding<Bool> {
@@ -382,6 +528,7 @@ struct CheckResultContent: View {
 
     private func change(_ updated: LabelReading) {
         selected = nil
+        listSelected = nil
         check.reading = updated
         persist()
     }
@@ -502,6 +649,8 @@ struct ResultBar: View {
     let onNext: (() -> Void)?
     let onRest: (() -> Void)?
     var onSeal: (() -> Void)? = nil
+    /// Der Hersteller ist schon gefragt: „Antwort eintragen“ statt „Hersteller fragen“.
+    var onAnswer: (() -> Void)? = nil
 
     var body: some View {
         if status == .incomplete, let onRest {
@@ -564,7 +713,8 @@ struct ResultBar: View {
     }
 
     private var ask: some View {
-        Button(action: onAsk) { Text(T("ask.button")).lineLimit(typeSize.isAccessibilitySize ? nil : 1) }
+        let title: String = onAnswer == nil ? T("ask.button") : T("shelf.waiting.enter")
+        return Button(action: onAnswer ?? onAsk) { Text(title).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8) }
             .buttonStyle(ZKBlockButtonStyle())
     }
 
@@ -601,14 +751,28 @@ struct ResultVerdict: View {
     /// Eine zurückgenommene Zutat steht doch auf der Packung.
     let onRestore: (String) -> Void
 
+    /// Neue Gestaltung: das eigene Foto mit Strichen und die Gründe zum Aufklappen.
+    struct PhotoParts {
+        let photo: LabelPhotoView
+        let rows: CauseRows
+    }
+    var photoParts: PhotoParts? = nil
+
     var body: some View {
         let missing = Rules.missing(in: reading)
         VStack(alignment: .leading, spacing: 0) {
             if status == .incomplete {
                 incomplete
+            } else if let photoParts {
+                headline(showsSymbol: true)
+                product.padding(.top, 6)
+                photoParts.photo.padding(.horizontal, -ZKStyle.margin).padding(.top, 10)
+                photoParts.rows.padding(.top, 6)
+                hintLine
             } else {
                 verdictRow
                 causes.padding(.top, 12)
+                hintLine
                 product.padding(.top, 8)
             }
             if !missing.isEmpty { gap(missing) }
@@ -729,6 +893,16 @@ struct ResultVerdict: View {
         }
         .font(ZKStyle.text(17))
         .foregroundStyle(ZKStyle.ink)
+    }
+
+    /// Strittig, aber bei der eigenen Auslegung ohne Folge (Aroma): In der Liste steht „strittig“ dahinter, also wird es auch hier genannt.
+    /// Bei „nichts Fragliches“ steht der Satz schon in den Gründen.
+    @ViewBuilder private var hintLine: some View {
+        let hints = Rules.hints(results)
+        if status != .fits, !hints.isEmpty {
+            Text(T("result.fits.hints", ResultWording.names(hints)))
+                .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
+        }
     }
 
     private func spokenCauses(_ shown: [ResultWording.Cause], hidden: Int) -> String {
@@ -899,6 +1073,8 @@ struct AskedNote: View {
     let check: Check
     let results: [IngredientResult]
     let onAnswer: (IngredientResult) -> Void
+    /// Gesetzt, wenn „Antwort eintragen“ schon als Hauptknopf unten steht: Dann führt hier der Weg zurück zu den Fragen.
+    var onAsk: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -906,7 +1082,9 @@ struct AskedNote: View {
                 Text(HomeWording.asked(date)).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let item = HomeSpot.bigItem(results, only: .unclear) {
+            if let onAsk {
+                Button(T("ask.button"), action: onAsk).buttonStyle(ZKLinkButtonStyle())
+            } else if let item = HomeSpot.bigItem(results, only: .unclear) {
                 Button(T("shelf.waiting.enter")) { onAnswer(item) }
                     .buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
             }
@@ -928,15 +1106,26 @@ enum ResultWording {
     /// Alle Zutaten, die das Urteil beeinflussen, je eine Zeile, was nicht passt zuerst. Strittiges ohne Folge fehlt hier.
     /// Mit `namesDiets` steht hinter jeder Zeile, bei welchem Prüfprofil die Zutat so eingestuft ist („· Halal, Vegan“).
     static func causes(_ results: [IngredientResult], namesDiets: Bool = false) -> [Cause] {
+        causeItems(results, namesDiets: namesDiets).map(\.cause)
+    }
+
+    /// Eine Zeile mit der Zutat, zu der sie gehört.
+    struct CauseItem: Identifiable {
+        let cause: Cause
+        let item: IngredientResult
+        var id: Int { item.index }
+    }
+
+    static func causeItems(_ results: [IngredientResult], namesDiets: Bool = false) -> [CauseItem] {
         let conflicts = results.filter { $0.worst == .conflicts }
         let unclear = results.filter { $0.worst == .unclear }
         var seen = Set<Cause>()
-        var list: [Cause] = []
+        var list: [CauseItem] = []
         for item in conflicts + unclear {
             var text = T("mark.pair", causeName(item), brief(item))
             if namesDiets { text += " · " + dietNames(item) }
             let cause = Cause(verdict: item.worst, text: text)
-            if seen.insert(cause).inserted { list.append(cause) }
+            if seen.insert(cause).inserted { list.append(CauseItem(cause: cause, item: item)) }
         }
         return list
     }

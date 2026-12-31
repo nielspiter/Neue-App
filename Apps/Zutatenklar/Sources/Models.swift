@@ -355,6 +355,10 @@ final class Check {
     var reminderID: String = ""
     /// Art des Produkts (`ProductKind`), freiwillig gewählt. Optional: Ältere Prüfungen bleiben lesbar.
     var kindRaw: String?
+    /// Großes Foto der Zutatenliste für die Ansicht mit Strichen, nur auf dem iPhone. Fehlt bei älteren Prüfungen.
+    @Attribute(.externalStorage) var labelPhoto: Data?
+    /// Wörter dieses Fotos mit ihrer Lage (`LabelWord`), als JSON. `nil` = noch nicht gesucht.
+    var labelWordsData: Data?
 
     init(reading: LabelReading, photo: Data?) {
         self.productName = reading.product.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -366,6 +370,11 @@ final class Check {
     var reading: LabelReading? {
         get { readingData.flatMap { try? JSONDecoder().decode(LabelReading.self, from: $0) } }
         set { readingData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    var labelWords: [LabelWord]? {
+        get { labelWordsData.flatMap { try? JSONDecoder().decode([LabelWord].self, from: $0) } }
+        set { labelWordsData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 
     var overrides: [String: Override] {

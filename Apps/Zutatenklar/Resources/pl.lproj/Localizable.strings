@@ -407,3 +407,8 @@
 "cite.user" = "Źródło: twój własny wpis";
 "cite.ai" = "Brak źródła: przypuszczenie SI z %@";
 "scan.voice" = "Aparat jest otwarty. Trzymaj iPhone’a płasko nad listą składników, około 20 centymetrów wyżej. Spust jest na dole pośrodku.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"result.astext" = "Składniki jako tekst (%d)";
+"result.photo.spoken" = "Twoje zdjęcie listy składników. Zaznaczone: %@";
