@@ -353,14 +353,16 @@ struct CatchDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { pickingSpecies = true } label: {
-                    // Der Name steht groß oben, hier nur der wissenschaftliche und der Weg, ihn zu ändern.
+                    // Der Name wie in der Zeile zum Gewässer, darunter leise der wissenschaftliche.
                     valueRow(T("detail.species")) {
-                        if !item.latinName.isEmpty {
-                            Text(item.latinName)
-                                .font(FangStyle.text(.body))
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(item.speciesName).font(FangStyle.text(.body))
+                            if !item.latinName.isEmpty {
+                                Text(item.latinName).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+                            }
                         }
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
                         FangChange(word: T("water.at.change"))
                     }

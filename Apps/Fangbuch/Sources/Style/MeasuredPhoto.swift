@@ -348,6 +348,7 @@ struct MeasuredHero<Head: View>: View {
     var action: (() -> Void)? = nil
     /// Die Zahl führt zum Nachmessen; sonst steht unter der Art ein Knopf.
     var tapsNumber = false
+    var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
     var body: some View {
@@ -359,7 +360,7 @@ struct MeasuredHero<Head: View>: View {
             }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))
-            HeroWords(info: info, note: note, action: action, tapsNumber: tapsNumber) { head }
+            HeroWords(info: info, note: note, action: action, tapsNumber: tapsNumber, noteTint: noteTint) { head }
         }
     }
 }
@@ -370,6 +371,7 @@ struct HeroWords<Head: View>: View {
     let note: String
     var action: (() -> Void)? = nil
     var tapsNumber = false
+    var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
     var body: some View {
@@ -387,7 +389,7 @@ struct HeroWords<Head: View>: View {
                 if !note.isEmpty {
                     Text(note)
                         .font(FangStyle.font(15))
-                        .foregroundStyle(FangStyle.sub)
+                        .foregroundStyle(noteTint)
                         .multilineTextAlignment(.trailing)
                 }
             }

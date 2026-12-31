@@ -90,16 +90,16 @@ struct FangPaywall: View {
     private func page(_ plans: [FangPlan], _ selected: FangPlan?, picture: Picture, hasButton: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
-            // Übriger Platz verteilt sich gleich über und unter dem Bild. Preise, Abbuchung und Kündigung stehen zusammen, die Mengen
-            // darunter.
+            // Übriger Platz verteilt sich gleich über und unter dem Bild. Die Mengen gehören zu den Tarifen und stehen direkt darunter,
+            // Abbuchung und Kündigung gehören zum Knopf.
             Spacer(minLength: 0)
             hero(picture)
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 16)
                 sentence(T("paywall.free"))
                 planList(plans, selected).padding(.top, 16)
-                charge(selected).padding(.top, 12)
                 limits(selected).padding(.top, 8)
+                charge(selected).padding(.top, 12)
                 if hasButton { buyButton(selected).padding(.top, 14) }
                 links
             }
@@ -181,27 +181,58 @@ struct FangPaywall: View {
         return CatchTable.list(T("hero.example"), origin.prefix(1).lowercased() + origin.dropFirst())
     }
 
-    /// Der Fisch groß am Lineal, die geschätzte Spanne als Band, das am Fisch endet. Art, Länge und woher sie kommt stehen als eine
-    /// Gruppe daneben auf freiem Grund, auf der Höhe des Bands und nie tiefer als das Lineal.
+    /// So weit rückt die Null unter den Anschlag: Das Maul liegt an der 0 der Skala und berührt die schwarze Linie nicht.
+    private static let lead: CGFloat = 14
+
+    /// Der Fisch groß am Lineal. Die geschätzte Spanne läuft als Band vom Lineal hinter dem Schwanz bis zum rechten Rand und trägt Art und
+    /// Länge, die eng zusammen direkt darauf stehen; woher sie kommt, steht darunter. Sehr kurze Fische: alles unter dem Band.
     private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String, height: CGFloat) -> some View {
         let layout = CardLayout(picture: picture, info: info, minSize: 0, height: height)
-        let middle = (layout.low + layout.high) / 2
-        let bottom = HangMath.zero + layout.tall + HangingScale.foot
-        return HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall, isShort: true)
-            .overlay(alignment: .topLeading) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
-                    BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: CardLayout.guessed)
-                    Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+        let low: CGFloat = layout.low + Self.lead
+        let high: CGFloat = layout.high + Self.lead
+        let left: CGFloat = max(layout.edge + 14, 150)
+        let standsOnBand = low >= 120
+        return ZStack(alignment: .topLeading) {
+            HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall, lead: Self.lead)
+            Group {
+                if standsOnBand {
+                    stageTitle(name, info)
+                        // Unter der Grundlinie lässt die Schrift Platz, die Zahl soll aber auf dem Band stehen.
+                        .offset(y: CardLayout.guessed * 0.14)
+                        .frame(height: low - 2, alignment: .bottomLeading)
+                    stageNote(note).padding(.top, high + 5)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        stageTitle(name, info)
+                        stageNote(note)
+                    }
+                    .padding(.top, high + 6)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, max(layout.edge + 14, 150))
-                .padding(.trailing, FangStyle.gutter)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .alignmentGuide(.top) { max($0.height / 2 - middle, $0.height - bottom) }
             }
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .accessibilityElement(children: .combine)
+            .padding(.leading, left)
+            .padding(.trailing, FangStyle.gutter)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func stageTitle(_ name: String, _ info: LengthInfo) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
+            BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: CardLayout.guessed)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func stageNote(_ note: String) -> some View {
+        Text(note)
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Kleinstes iPhone: der Beispielfisch klein, daneben Art und Spanne in einer Zeile.

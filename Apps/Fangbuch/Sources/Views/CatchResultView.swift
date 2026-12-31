@@ -356,10 +356,10 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else if let ends = measuredEnds {
             MeasuredHero(image: image, ends: ends, info: lengthInfo, minSize: minSize, height: heroHeight, note: lengthNote,
-                         action: { openMeasure() }, tapsNumber: tapsNumber) { speciesHead }
+                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink) { speciesHead }
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
-                        action: { openMeasure() }, tapsNumber: tapsNumber) { speciesHead }
+                        action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink) { speciesHead }
         }
     }
 
@@ -482,7 +482,7 @@ struct CatchResultView: View {
 
     private var demoNote: some View {
         Text(CoreText.current("demo.pill"))
-            .font(FangStyle.font(13, .semibold))
+            .font(FangStyle.font(15, .semibold))
             .foregroundStyle(FangStyle.warn)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -528,8 +528,8 @@ struct CatchResultView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("water.at.change"))
-            if moment.source == .photo { quiet(photoPlace == nil ? T("when.photo") : T("when.photo.place"), 13) }
-            if origin == .camera, !moment.isOpen { quiet(T("when.placeUnknown"), 13) }
+            if moment.source == .photo { quiet(photoPlace == nil ? T("when.photo") : T("when.photo.place"), 15, FangStyle.ink) }
+            if origin == .camera, !moment.isOpen { quiet(T("when.placeUnknown"), 15, FangStyle.ink) }
             if editsWhen {
                 DatePicker(T("detail.date"), selection: Binding(get: { now }, set: { moment = CatchMoment(date: $0, source: .user) }),
                            in: ...max(FangClock.now, now))
@@ -574,7 +574,7 @@ struct CatchResultView: View {
                         .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
                     EditMark()
                 }
-                if isDoubtful { quiet(originLine, 13) }
+                if isDoubtful { quiet(originLine, 15, FangStyle.ink) }
                 if isDemo { demoNote }
             }
             .multilineTextAlignment(.leading)
@@ -585,10 +585,10 @@ struct CatchResultView: View {
         .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, originLine))
     }
 
-    private func quiet(_ text: String, _ size: CGFloat) -> some View {
+    private func quiet(_ text: String, _ size: CGFloat, _ tint: Color = FangStyle.sub) -> some View {
         Text(text)
             .font(FangStyle.font(size))
-            .foregroundStyle(FangStyle.sub)
+            .foregroundStyle(tint)
             .fixedSize(horizontal: false, vertical: true)
             .wholeLines(size)
     }

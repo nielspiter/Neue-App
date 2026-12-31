@@ -297,7 +297,7 @@ struct VerdictBlock: View {
                             sourceAndLink
                         } else {
                             facts
-                            if isAiry, !large { flowing(nil, 15) } else { sourceAndLink }
+                            if !large { flowing(nil, 15) } else { sourceAndLink }
                         }
                     }
                 }
@@ -458,7 +458,7 @@ struct VerdictBlock: View {
     private func flowing(_ first: String?, _ size: CGFloat) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
         let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
-        let origin: Text = Text(verbatim: source + " ").foregroundColor(FangStyle.sub)
+        let origin: Text = Text(verbatim: source + " ").foregroundColor(isAiry ? FangStyle.sub : FangStyle.ink)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
         let whole: Text = today + origin + link

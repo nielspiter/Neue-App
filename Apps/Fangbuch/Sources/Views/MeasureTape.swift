@@ -138,6 +138,8 @@ struct HangingScale: View {
     var marks: [Double] = []
     /// Beim Nachmessen steht das Schonmaß genau an seiner Linie: Eine Zehnerzahl, die ihm zu nahe käme, entfällt.
     var yields = false
+    /// Größer als 0: Die Null rückt so weit unter den Anschlag und steht als Zahl da.
+    var lead: CGFloat = 0
 
     /// Platz unter dem letzten Strich, damit seine Zahl nicht angeschnitten ist.
     static let foot: CGFloat = 10
@@ -149,12 +151,12 @@ struct HangingScale: View {
         let copy = self
         let digits = Self.numberSize(large: typeSize.isAccessibilitySize)
         return Canvas { context, size in copy.draw(&context, size, digits: digits) }
-            .frame(height: HangMath.zero + CGFloat(top) * scale + Self.foot)
+            .frame(height: HangMath.zero + lead + CGFloat(top) * scale + Self.foot)
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
     }
 
-    private func y(_ cm: Double) -> CGFloat { HangMath.zero + CGFloat(cm) * scale }
+    private func y(_ cm: Double) -> CGFloat { HangMath.zero + lead + CGFloat(cm) * scale }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize, digits: CGFloat) {
         let left = HangMath.tape
@@ -165,7 +167,7 @@ struct HangingScale: View {
         }
         context.fill(Path(CGRect(x: left, y: 0, width: 1, height: y(top))), with: .color(FangStyle.tick))
         let step = TapeMath.tickStep(scale: scale)
-        var cm = step
+        var cm: Double = lead > 0 ? 0 : step
         while cm <= top + 0.001 {
             let width: CGFloat = isMultiple(cm, 10) ? 14 : (isMultiple(cm, 5) ? 10 : 6)
             context.fill(Path(CGRect(x: left, y: y(cm) - 0.5, width: width, height: 1)), with: .color(FangStyle.tick))
@@ -180,7 +182,7 @@ struct HangingScale: View {
 
     private func drawNumbers(_ context: inout GraphicsContext, digits: CGFloat) {
         let step = TapeMath.labelStep(scale: scale, room: digits + 9)
-        var cm = step
+        var cm: Double = lead > 0 ? 0 : step
         while cm <= top + 0.001 {
             // Nur auf dem Schonmaß selbst steht dessen fette Zahl statt der grauen.
             if minSize <= 0 || abs(cm - minSize) * Double(scale) > (yields ? Double(digits) : 0.01) {
@@ -195,7 +197,7 @@ struct HangingScale: View {
             let number = CatchTable.cmText(lengthCm: minSize, measured: true)
             let label = Text(number).font(.system(size: digits, weight: .semibold).monospacedDigit())
                 .foregroundColor(isBelow ? FangStyle.bad : FangStyle.ink)
-            context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: HangMath.zero + spot), anchor: .trailing)
+            context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: HangMath.zero + lead + spot), anchor: .trailing)
         }
     }
 
@@ -247,6 +249,8 @@ struct HangingFish: View {
     var guess: ClosedRange<Double>? = nil
     /// Siehe `HangingScale.yields`.
     var yields = false
+    /// Siehe `HangingScale.lead`: Das Maul liegt an der 0, nicht am Anschlag.
+    var lead: CGFloat = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -257,15 +261,16 @@ struct HangingFish: View {
         let edge = HangMath.edge(length: known, scale: scale, ratio: picture.ratio) + 10
         let below = TapeMath.isBelow(info, minSize: minSize)
         ZStack(alignment: .topLeading) {
-            HangingScale(top: end, scale: scale, range: range, bandEnd: isShort ? edge : nil, minSize: minSize, isBelow: below, yields: yields)
+            HangingScale(top: end, scale: scale, range: range, bandEnd: isShort ? edge : nil, minSize: minSize, isBelow: below, yields: yields,
+                         lead: lead)
             if known > 0, info.span == nil {
                 line(FangStyle.ink, 1, to: isShort ? edge : nil)
-                    .offset(y: HangMath.zero + CGFloat(known) * scale - 0.5)
+                    .offset(y: HangMath.zero + lead + CGFloat(known) * scale - 0.5)
             }
             if minSize > 0, minSize <= end {
                 let short = max(edge, HangMath.fish + 60)
                 line(below ? FangStyle.bad : FangStyle.ink, 1.5, to: fullMinimum ? nil : short)
-                    .offset(y: HangMath.zero + CGFloat(minSize) * scale - 0.75)
+                    .offset(y: HangMath.zero + lead + CGFloat(minSize) * scale - 0.75)
                 // Neben der kurzen Linie steht, was sie bedeutet, außer die Länge liegt fast auf derselben Höhe.
                 if namesMinimum, !fullMinimum, known <= 0 || abs(known - minSize) * Double(scale) > (isShort ? 14 : 60) {
                     let room: CGFloat = typeSize.isAccessibilitySize ? 40 : 24
@@ -276,11 +281,11 @@ struct HangingFish: View {
                         .frame(height: room)
                         .padding(.leading, short + 8)
                         .padding(.trailing, FangStyle.gutter)
-                        .offset(y: HangMath.zero + CGFloat(minSize) * scale - room / 2)
+                        .offset(y: HangMath.zero + lead + CGFloat(minSize) * scale - room / 2)
                 }
             }
             if known > 0 {
-                HungFish(picture: picture, length: CGFloat(known) * scale).offset(x: HangMath.fish, y: HangMath.zero)
+                HungFish(picture: picture, length: CGFloat(known) * scale).offset(x: HangMath.fish, y: HangMath.zero + lead)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -429,6 +434,7 @@ struct HangingCard<Head: View>: View {
     var action: (() -> Void)? = nil
     /// Die Zahl führt zum Nachmessen; sonst steht darunter ein Knopf.
     var tapsNumber = false
+    var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
     var body: some View {
@@ -498,7 +504,7 @@ struct HangingCard<Head: View>: View {
 
     /// Herkunft und Knopf nebeneinander, sonst untereinander.
     private var originAndButton: some View {
-        let origin = Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+        let origin = Text(note).font(FangStyle.font(15)).foregroundStyle(noteTint)
         return ViewThatFits(in: .horizontal) {
             HStack(alignment: .center, spacing: 10) {
                 origin.lineLimit(1)
