@@ -47,6 +47,7 @@ Zeichen „gerettet“ (Blatt im Kreislauf). Einzelheiten: `UEBERGABE.md`, Absch
 Rezept direkt darunter (`BoldFridge.swift`). Die Menge steht immer unter dem Namen, „Beispieldaten“ und „Tage geschätzt“ in einer Zeile, das Beispiel am leeren ersten Tag im gestrichelten Rahmen. Passt nicht alles auf einen Boden, führt „+3“ zur ganzen Liste. Ab 21 Sachen und in den
 Bedienungshilfen-Schriftgrößen bleibt die bisherige Zeitleiste. Umschalten: Profil, letzter eigener Abschnitt, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Ebenfalls nur in der neuen Gestaltung (`BoldStates.swift`): Passt kein Rezept zum Profil, stehen Grund, Vorrat und „Andere Rezepte vorschlagen“ im ersten Bild; „Gerettet“ ohne Gerettetes zeigt das Dringendste mit „Schon gegessen“.
 
 ## Hinweise
 - Haltbarkeit und Wert sind KI-Schätzungen aus dem Foto und so beschriftet.

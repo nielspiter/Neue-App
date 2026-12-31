@@ -16,7 +16,9 @@ struct ProgressScreen: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \SavedRecipe.savedAt) private var recipes: [SavedRecipe]
-    @Query private var pantry: [PantryItem]
+    @Query private var allPantry: [PantryItem]
+    @Environment(\.modelContext) private var context
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
     var onOpenProfile: () -> Void = {}
     /// Lauf 20: Abzeichen-Reihe zugeklappt; „Nächstes Abzeichen“ steht immer sichtbar in der Liste.
@@ -29,8 +31,10 @@ struct ProgressScreen: View {
         self.onOpenProfile = onOpenProfile
     }
 
+    private var pantry: [PantryItem] { FirstRescue.isShot() ? allPantry.filter { $0.usedAt == nil } : allPantry }
     private var balance: Pantry.Balance { Pantry.balance(pantry) }
-    private var cooked: [SavedRecipe] { recipes.filter { $0.cookedAt != nil } }
+    private var cooked: [SavedRecipe] { FirstRescue.isShot() ? [] : recipes.filter { $0.cookedAt != nil } }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     private var monthItems: [PantryItem] { RescueGoal.monthItems(pantry) }
     /// FM3: nur gelesen, damit die Seite nach einer Änderung im Profil neu rechnet.
     @AppStorage(RestlosKeys.weeklyGoal) private var storedGoal = 0
@@ -48,18 +52,22 @@ struct ProgressScreen: View {
                     .padding(.bottom, 4)
                     // Lauf 10 (K11): „Beispieldaten“ dezent oben statt unter der Menüleiste.
                     SampleDataNote()
-                    ringCard
-                    if Pantry.rescuedTotal(pantry) == 0 {
-                        Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    // Lauf 21 (AC9, AC10): Kalender mit Datum und kleiner Zahl daneben (ohne Legende), darunter die Liste
-                    // mit Serie und nächstem Abzeichen; die zweite Zeile klappt alle Abzeichen auf (vorher eigene Zeile
-                    // „Alle Abzeichen“). Alles endet in Ruhelage über Verlauf und Menüleiste (`ProgressLayout`).
-                    calendarCard
-                    listCard
-                    if showBadges {
-                        badgeSection
+                    if isBold && Pantry.rescuedTotal(pantry) == 0 {
+                        firstRescue
+                    } else {
+                        ringCard
+                        if Pantry.rescuedTotal(pantry) == 0 {
+                            Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        // Lauf 21 (AC9, AC10): Kalender mit Datum und kleiner Zahl daneben (ohne Legende), darunter die Liste
+                        // mit Serie und nächstem Abzeichen; die zweite Zeile klappt alle Abzeichen auf (vorher eigene Zeile
+                        // „Alle Abzeichen“). Alles endet in Ruhelage über Verlauf und Menüleiste (`ProgressLayout`).
+                        calendarCard
+                        listCard
+                        if showBadges {
+                            badgeSection
+                        }
                     }
                     // Lauf 23 (AF7): Das Kleingedruckte unten entfällt („Insgesamt 4 gerettet“ und „Etwa 6 € geschätzt“
                     // wiederholten die Ring-Karte, davor 60 pt Lücke). Was neu ist, steht in der Karte (`ringNotes`).
@@ -72,10 +80,42 @@ struct ProgressScreen: View {
                 .padding(.bottom, Kitchen.endPadding)
             }
             .kitchenBarEdge()
+            .rescueUndoBar(isBold)
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.progress"))
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    // MARK: Noch nichts gerettet (neue Gestaltung)
+
+    @ViewBuilder
+    private var firstRescue: some View {
+        FirstRescueCard(items: FirstRescue.items(pantry), goal: goal, onEaten: { markEaten($0) }, onScan: onScan)
+        ForEach(ProgressNotes.lines(month: 0, total: 0, wasted: balance.wastedCount), id: \.self) { line in
+            Text(line)
+                .font(.footnote)
+                .foregroundStyle(Kitchen.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        badgeSection
+    }
+
+    /// Wie „Verbraucht“ auf dem Start, mit „Rückgängig“ über der Menüleiste.
+    private func markEaten(_ item: PantryItem) {
+        let context: ModelContext = self.context
+        let before: Int = monthItems.count
+        withAnimation(.easeInOut(duration: 0.25)) { item.usedAt = .now }
+        guard context.keep() else { return }
+        Haptics.success()
+        UndoCenter.shared.propose(T("undo.used", item.name), rescue: RescueStep(before: before, added: 1, goal: goal)) {
+            withAnimation(.easeInOut(duration: 0.25)) { item.usedAt = nil }
+            guard context.keep() else { return false }
+            Task { await PantryReminder.refresh(context: context) }
+            return true
+        }
+        Achievements.evaluate(context: context, badges: badges)
+        Task { await PantryReminder.refresh(context: context) }
     }
 
     // MARK: Gerettet-Block

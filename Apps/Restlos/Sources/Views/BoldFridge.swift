@@ -388,7 +388,7 @@ private struct PlankShape: Shape {
     }
 }
 
-private struct BoldPlank: View {
+struct BoldPlank: View {
     let isToday: Bool
     let depth: CGFloat
 

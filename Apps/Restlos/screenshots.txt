@@ -39,3 +39,17 @@ klein-3cn-start-leer-neu -shotStage 2 -startTab home -shotEmpty YES -lookVariant
 3cn-start-leer-neu -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
 dark
 8cn-start-leer-neu-dunkel -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
+8h-kein-rezept-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten -lookVariant bold
+8g-gerettet-leer-neu-dunkel -shotStage 2 -seedDemo YES -startTab progress -shotRescued none -lookVariant bold
+light
+# Kein Rezept passt zum Profil (`-shotRules vegan+gluten`) und noch nichts gerettet (`-shotRescued none`), bisher und neu
+9h-kein-rezept -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten
+9h-kein-rezept-neu -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten -lookVariant bold
+9h-kein-rezept-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+9h-kein-rezept-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5g-gerettet-leer -shotStage 2 -seedDemo YES -startTab progress -shotRescued none
+5g-gerettet-leer-neu -shotStage 2 -seedDemo YES -startTab progress -shotRescued none -lookVariant bold
+5g-gerettet-leer-neu-pl -shotStage 2 -seedDemo YES -startTab progress -shotRescued none -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+5g-gerettet-leer-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -shotRescued none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+klein-9h-kein-rezept-neu -shotStage 2 -seedDemo YES -shotScan YES -shotRules vegan+gluten -lookVariant bold
+klein-5g-gerettet-leer-neu -shotStage 2 -seedDemo YES -startTab progress -shotRescued none -lookVariant bold

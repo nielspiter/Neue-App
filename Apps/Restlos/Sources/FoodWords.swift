@@ -1062,6 +1062,12 @@ enum RecipeSafety {
 
     /// Antworten aus dem Fragebogen.
     static func profile(_ answers: OnboardingAnswers = OnboardingStore.load()) -> (diet: String?, allergies: [String]) {
-        (answers["diet"], answers.list("allergies").filter { $0 != "none" })
+        #if DEBUG
+        // Nur für Bildschirmfotos: `-seedDemo YES -shotRules vegan+gluten`, dann passt kein Beispiel-Rezept.
+        if UserDefaults.standard.bool(forKey: "seedDemo"), UserDefaults.standard.string(forKey: "shotRules") == "vegan+gluten" {
+            return ("vegan", ["gluten"])
+        }
+        #endif
+        return (answers["diet"], answers.list("allergies").filter { $0 != "none" })
     }
 }

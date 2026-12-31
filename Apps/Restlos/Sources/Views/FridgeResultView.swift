@@ -163,6 +163,7 @@ struct FridgeResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private let analysis: FridgeAnalysis
     private let image: UIImage
@@ -226,7 +227,7 @@ struct FridgeResultView: View {
         NavigationStack {
             Group {
                 if analysis.isFoodScene && !analysis.recipes.isEmpty {
-                    content
+                    if showsHiddenPage { hiddenPage } else { content }
                 } else {
                     EmptyStateView(systemImage: "questionmark.circle", title: T("result.none.title"),
                                    message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip,
@@ -290,6 +291,89 @@ struct FridgeResultView: View {
         }
     }
 
+    /// „KI-Schätzung · bitte prüfen“, darunter „6 Zutaten erkannt · antippen zum Ändern“.
+    private var foundHeader: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Label(T("result.source"), systemImage: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .layoutPriority(1)
+                Text(ResultLayout.checkSuffix)
+                    .font(.subheadline)
+                    .foregroundStyle(Kitchen.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(foundText)
+                    .foregroundStyle(Kitchen.ink)
+                    .layoutPriority(1)
+                Text(ResultLayout.editSuffix)
+                    .foregroundStyle(Kitchen.secondary)
+            }
+            .font(.subheadline)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var foundTimeline: some View {
+        IngredientTimeline(ingredients: chosenIngredients,
+                           onMove: { item, target in setDay(item, target) },
+                           onRemove: { item in
+                               Haptics.tick()
+                               excluded.insert(item.name)
+                           })
+            .disabled(pantryAdded != nil)
+    }
+
+    /// Neue Gestaltung: Kein Rezept passt zum Profil.
+    private var showsHiddenPage: Bool {
+        LookVariant.shown(lookRaw) == .bold && ResultPlan(analysis, diet: diet, allergies: allergies).allHidden
+    }
+
+    /// Zuerst warum und was da ist (`HiddenRecipesHead`), dann Vorrat und Prüfliste wie sonst; „Andere Rezepte“ steht fest unten.
+    private var hiddenPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HiddenRecipesHead(ingredients: chosenIngredients, recipes: analysis.recipes, diet: diet, allergies: allergies)
+                if NoteCheck.mentionsAllergy(note) {
+                    KitchenNotice(text: T("result.note.allergy"), systemImage: "exclamationmark.triangle")
+                }
+                foundHeader
+                foundTimeline
+                if pantryAdded == nil && !chosenIngredients.isEmpty {
+                    Button(action: addToPantry) { Label(T("timeline.result.adopt"), systemImage: "checkmark") }
+                        .buttonStyle(.secondary)
+                }
+                pantryCard
+                ingredientChecklist
+                if !analysis.tip.isEmpty {
+                    KitchenBox {
+                        Label(analysis.tip, systemImage: "lightbulb")
+                            .font(.subheadline)
+                            .foregroundStyle(Kitchen.ink)
+                    }
+                }
+                if isDemo { DemoPill() }
+            }
+            .padding(.horizontal, Kitchen.edge)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
+        }
+        .hiddenRecipesDock(canRetry: canReanalyze, onRetry: retryHidden, onRetake: retake)
+    }
+
+    /// Dasselbe Foto noch einmal, mit den Regeln des Profils und dem, was an den Zutaten geändert wurde.
+    private func retryHidden() {
+        var changes: [String: String] = refreshChanges
+        changes[T("result.refresh.rules")] = rulesText
+        reanalyze(changes)
+    }
+
     /// Lauf 5 „Küchentisch“: gezeichnetes Regal mit den erkannten Zutaten (je ein dunkelbraunes Häkchen und ein
     /// Namensschild am Bild), „8 Zutaten erkannt“ mit „Ändern“, eine Serifen-Hauptzeile „Daraus kochst du heute“,
     /// die Rezeptkarten (erst „alles da“, dann „fehlt noch“), danach Prüfliste und Vorratskarte.
@@ -304,38 +388,8 @@ struct FridgeResultView: View {
                     // Lauf 23 (AF10): alle erkannten Zutaten und der Weg zum Ändern stehen in Ruhelage über dem Knopf.
                     // Weggelassen: die Überschrift „So sortiert sich dein Vorrat“ (die Leiste sagt „Ergebnis“) und die
                     // Fußzeile unter der Zeitleiste; „antippen zum Ändern“ steht jetzt oben in der Zeile mit der Zahl.
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: 0) {
-                            Label(T("result.source"), systemImage: "sparkles")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Kitchen.ink)
-                                .layoutPriority(1)
-                            Text(ResultLayout.checkSuffix)
-                                .font(.subheadline)
-                                .foregroundStyle(Kitchen.secondary)
-                        }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                        HStack(alignment: .firstTextBaseline, spacing: 0) {
-                            Text(foundText)
-                                .foregroundStyle(Kitchen.ink)
-                                .layoutPriority(1)
-                            Text(ResultLayout.editSuffix)
-                                .foregroundStyle(Kitchen.secondary)
-                        }
-                        .font(.subheadline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-                    IngredientTimeline(ingredients: chosenIngredients,
-                                       onMove: { item, target in setDay(item, target) },
-                                       onRemove: { item in
-                                           Haptics.tick()
-                                           excluded.insert(item.name)
-                                       })
-                        .disabled(pantryAdded != nil)
+                    foundHeader
+                    foundTimeline
                     // Lauf 24 (AI3): Der Hauptknopf steht als normale Zeile direkt unter der Zeitleiste, die er übernimmt
                     // (scrollt mit), statt fest unten im Dock. Dort stand in Ruhelage die Überschrift „Daraus kochst du
                     // heute“ halb hinter dem Knopf (Bild „9-ergebnis“, y 770–790). Weggelassen: Dock und `safeAreaInset`.
@@ -343,22 +397,25 @@ struct FridgeResultView: View {
                     // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                     let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
                     let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(T("result.cook.title"))
-                            .font(Kitchen.titleMedium)
-                            .foregroundStyle(Kitchen.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        // Lauf 18 (V4): die Zahl der Rezepte steht da („3 Rezepte · zuerst, was heute weg muss.“), auch
-                        // wenn in Ruhelage nur zwei Karten über dem Knopf stehen.
-                        Text(ResultLayout.subtitle(count: plan.shown.count))
-                            .font(.subheadline)
-                            .foregroundStyle(Kitchen.secondary)
+                    // Sind alle Rezepte ausgeblendet, stünde hier „Daraus kochst du heute, 0 Rezepte“.
+                    if !plan.shown.isEmpty {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("result.cook.title"))
+                                .font(Kitchen.titleMedium)
+                                .foregroundStyle(Kitchen.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                            // Lauf 18 (V4): die Zahl der Rezepte steht da („3 Rezepte · zuerst, was heute weg muss.“), auch
+                            // wenn in Ruhelage nur zwei Karten über dem Knopf stehen.
+                            Text(ResultLayout.subtitle(count: plan.shown.count))
+                                .font(.subheadline)
+                                .foregroundStyle(Kitchen.secondary)
+                        }
+                        // Lauf 10 (K15): mehr Luft zwischen „5 Zutaten erkannt“ und der Hauptzeile (vorher zwei dichte Überschriften).
+                        // Lauf 18 (V2): 4 statt 14 pt (`ResultLayout.headerTop`), damit die zweite Karte in Ruhelage ganz über dem
+                        // Dock endet.
+                        .padding(.top, ResultLayout.headerTop)
                     }
-                    // Lauf 10 (K15): mehr Luft zwischen „5 Zutaten erkannt“ und der Hauptzeile (vorher zwei dichte Überschriften).
-                    // Lauf 18 (V2): 4 statt 14 pt (`ResultLayout.headerTop`), damit die zweite Karte in Ruhelage ganz über dem
-                    // Dock endet.
-                    .padding(.top, ResultLayout.headerTop)
                     if plan.hidden > 0 {
                         hiddenCard(hidden: plan.hidden, allHidden: plan.allHidden)
                     }
