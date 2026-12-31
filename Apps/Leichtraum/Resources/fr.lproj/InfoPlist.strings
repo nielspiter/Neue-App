@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Leichtraum photographie votre pièce ou votre armoire pour créer un plan de désencombrement.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";
