@@ -364,3 +364,4 @@
 "note.own.edit" = "Eigen notities verwijderen";
 "note.own.hint" = "Tik op een notitie om die uit de lijst te halen. In andere nachten blijft ze staan.";
 "wake.ask.invalid" = "Deze tijd kan niet: die moet nog komen of ligt vóór je bedtijd om %@.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

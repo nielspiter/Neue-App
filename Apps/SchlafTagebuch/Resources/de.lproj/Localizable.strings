@@ -364,3 +364,4 @@
 "note.own.edit" = "Eigene Notizen entfernen";
 "note.own.hint" = "Tippen Sie auf eine Notiz, um sie aus der Auswahl zu nehmen. In anderen Nächten bleibt sie stehen.";
 "wake.ask.invalid" = "Diese Uhrzeit geht nicht: Sie liegt noch in der Zukunft oder vor Ihrer Bettzeit %@.";
+"paywall.renewsLine" = "%@, verlängert sich";

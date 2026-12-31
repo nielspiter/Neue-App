@@ -25,6 +25,12 @@ struct PlusOffer: Identifiable, Equatable {
 
     var isYearly: Bool { perMonth != nil }
 
+    /// „danach 35,99 € im Jahr“; ohne Gratis-Tage nur Betrag und Zeitraum.
+    var costLine: String { trialDays > 0 ? T("plus.cta.then", price) : price }
+
+    /// Dasselbe mit der Verlängerung, wo die Bedingungen nicht fest am Knopf stehen.
+    var renewalLine: String { T("paywall.renewsLine", costLine) }
+
     static func samples(_ config: SubscriptionConfig) -> [PlusOffer] {
         func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AppSprache.locale)) }
         return [
@@ -163,7 +169,7 @@ struct PlusScreen: View {
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
         .softBottom()
-        .bottomAction(staysFixed: true) { buyButton(showsPrice: true) }
+        .bottomAction(staysFixed: true) { buyButton(showsPrice: true, namesRenewal: true) }
     }
 
     private var offerHead: some View {
@@ -325,7 +331,8 @@ struct PlusScreen: View {
     }
 
     /// Steht die Preiszeile direkt darüber, genügt ein Satz; rollt die Seite, steht der Preis auch auf dem Knopf.
-    private func buyButton(showsPrice: Bool) -> some View {
+    /// `namesRenewal`: Die Bedingungen rollen mit, darum nennt der feste Knopf auch die Verlängerung.
+    private func buyButton(showsPrice: Bool, namesRenewal: Bool = false) -> some View {
         Button { Task { await buy() } } label: {
             if isBuying {
                 ProgressView().tint(Palette.onPick)
@@ -333,7 +340,7 @@ struct PlusScreen: View {
                 let isTrial = selected.trialDays > 0
                 let title = isTrial ? T("plus.cta.trial", selected.trialDays) : T("plus.cta.start")
                 if showsPrice {
-                    TwoLineLabel(title: title, detail: isTrial ? T("plus.cta.then", selected.price) : selected.price)
+                    TwoLineLabel(title: title, detail: namesRenewal ? selected.renewalLine : selected.costLine)
                 } else {
                     Text(title)
                 }

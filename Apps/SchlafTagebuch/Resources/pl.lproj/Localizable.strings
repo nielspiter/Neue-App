@@ -364,3 +364,4 @@
 "note.own.edit" = "Usuń własne notatki";
 "note.own.hint" = "Stuknij notatkę, aby usunąć ją z listy. W innych nocach pozostanie.";
 "wake.ask.invalid" = "Ta godzina nie pasuje: jeszcze nie nadeszła albo jest wcześniejsza niż pójście spać (%@).";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";

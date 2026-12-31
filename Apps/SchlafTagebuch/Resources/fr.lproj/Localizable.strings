@@ -364,3 +364,4 @@
 "note.own.edit" = "Retirer des notes personnelles";
 "note.own.hint" = "Touchez une note pour la retirer de la liste. Elle reste dans les autres nuits.";
 "wake.ask.invalid" = "Cette heure ne convient pas : elle est encore à venir ou se situe avant votre coucher à %@.";
+"paywall.renewsLine" = "%@, renouvellement automatique";

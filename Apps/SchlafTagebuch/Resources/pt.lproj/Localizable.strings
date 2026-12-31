@@ -364,3 +364,4 @@
 "note.own.edit" = "Retirar notas próprias";
 "note.own.hint" = "Toque numa nota para a retirar da lista. Continua nas outras noites.";
 "wake.ask.invalid" = "Esta hora não é possível: ainda não chegou ou é anterior à hora de deitar (%@).";
+"paywall.renewsLine" = "%@, renova automaticamente";

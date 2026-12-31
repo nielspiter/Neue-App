@@ -364,3 +364,4 @@
 "note.own.edit" = "Togli note personali";
 "note.own.hint" = "Tocca una nota per toglierla dalla lista. Resta nelle altre notti.";
 "wake.ask.invalid" = "Quest’ora non va bene: deve ancora arrivare oppure viene prima dell’ora in cui eri a letto (%@).";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";

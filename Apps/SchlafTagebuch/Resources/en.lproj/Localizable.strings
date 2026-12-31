@@ -364,3 +364,4 @@
 "note.own.edit" = "Remove your own notes";
 "note.own.hint" = "Tap a note to remove it from the choices. It stays in other nights.";
 "wake.ask.invalid" = "This time doesn’t work: it is still in the future or before your bedtime at %@.";
+"paywall.renewsLine" = "%@, renews automatically";
