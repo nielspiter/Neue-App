@@ -5,6 +5,9 @@ import PhotoCore
 struct DocRoute: Hashable {
     let id: UUID
     var isJob = false
+    /// „Senden“ zum Dokument. Ein eigener Schritt im Pfad: Als `navigationDestination(isPresented:)` auf der Seite des Dokuments
+    /// erzeugte SwiftUI die Seite unter Last endlos neu, sie blieb weiß.
+    var sends = false
 }
 
 /// Ziel im Bereich „Kunden“.
@@ -18,7 +21,13 @@ struct DocDestination: View {
     let route: DocRoute
 
     var body: some View {
-        if route.isJob { JobTimelineView(offerID: route.id) } else { DocumentEditorView(documentID: route.id) }
+        if route.sends {
+            SendView(documentID: route.id)
+        } else if route.isJob {
+            JobTimelineView(offerID: route.id)
+        } else {
+            DocumentEditorView(documentID: route.id)
+        }
     }
 }
 
@@ -83,6 +92,16 @@ final class Navigator {
         guard let moment = paid else { return }
         store.removePayment(moment.paymentID, from: moment.id)
         paid = nil
+    }
+
+    /// Legt „Senden“ über das geöffnete Dokument, in dem Bereich, in dem es offen ist. Zweimal getippt bleibt es bei einer Seite.
+    func send(_ id: UUID) {
+        let step = DocRoute(id: id, sends: true)
+        if offerPath.last?.id == id {
+            if offerPath.last != step { offerPath.append(step) }
+        } else if invoicePath.last != step {
+            invoicePath.append(step)
+        }
     }
 
     func open(_ doc: BillingDocument) {

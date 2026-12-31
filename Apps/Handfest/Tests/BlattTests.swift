@@ -719,6 +719,21 @@ final class BlattTests: XCTestCase {
         XCTAssertFalse(navigator.hidesBar)
     }
 
+    /// „Senden“ ist ein eigener Schritt im Pfad, liegt über dem Dokument und kommt bei einem Doppeltipp nur einmal.
+    func testSendingIsOneStepAboveItsDocument() {
+        let navigator = Navigator()
+        let invoice = BillingDocument(kind: .invoice, number: "RE-1", issueDate: .now)
+        navigator.open(invoice)
+        navigator.send(invoice.id)
+        navigator.send(invoice.id)
+        XCTAssertEqual(navigator.invoicePath, [DocRoute(id: invoice.id), DocRoute(id: invoice.id, sends: true)])
+        let offer = BillingDocument(kind: .offer, number: "AN-1", issueDate: .now)
+        navigator.open(offer)
+        navigator.send(offer.id)
+        XCTAssertEqual(navigator.offerPath, [DocRoute(id: offer.id), DocRoute(id: offer.id, sends: true)])
+        XCTAssertEqual(navigator.invoicePath.count, 2, "der andere Bereich bleibt, wie er ist")
+    }
+
     // MARK: Dateien und Fragebogen
 
     func testSendFilesHoldXMLOnlyWhenAsked() throws {

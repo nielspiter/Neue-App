@@ -21,7 +21,6 @@ struct DocumentEditorView: View {
     @State private var editingItem: LineItem?
     @State private var panel: Panel?
     @State private var showScan = false
-    @State private var showSend = false
     @State private var confirmDelete = false
     @State private var confirmCancel = false
     @State private var blockedByFinal: BillingDocument?
@@ -59,7 +58,7 @@ struct DocumentEditorView: View {
             doc = store.document(documentID)
             // Bildschirmfotos: `-shotOpen send` öffnet gleich „Senden“, `pdf` die Vorschau.
             switch ScreenshotSupport.shotOpen {
-            case "send", "sendMissing", "sendStorno": if doc?.kind.isInvoice == true { showSend = true }
+            case "send", "sendMissing", "sendStorno": if doc?.kind.isInvoice == true { navigator.send(documentID) }
             case "pdf", "pdfFinal", "pdfStorno": panel = .preview
             case "measure": panel = .measure
             case "skonto": payingID = documentID
@@ -155,9 +154,6 @@ struct DocumentEditorView: View {
         .modifier(PartPaymentSheet(id: $payingID))
         // Das Blatt sichert selbst; hier den neuen Stand holen, bevor ein alter ihn überschreibt.
         .onChange(of: payingID) { _, new in if new == nil { reload() } }
-        .navigationDestination(isPresented: $showSend) {
-            SendView(documentID: value.id)
-        }
         .fullScreenCover(isPresented: $showScan) {
             TradeGate(onClose: { showScan = false }) {
                 ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
@@ -331,7 +327,7 @@ struct DocumentEditorView: View {
         return Menu {
             Button(T("editor.preview"), systemImage: "eye") { panel = .preview }
             if primary(value) != .send {
-                Button(value.sentAt == nil ? T("editor.toSend") : T("editor.sendAgain"), systemImage: "paperplane") { showSend = true }
+                Button(value.sentAt == nil ? T("editor.toSend") : T("editor.sendAgain"), systemImage: "paperplane") { navigator.send(documentID) }
             }
             if value.kind == .offer {
                 let billed = store.finalInvoice(for: value.id)
@@ -507,11 +503,11 @@ struct DocumentEditorView: View {
         return SumAndButton(title: sums.total.title, amount: sums.total.cents.euro) {
             switch primary(value) {
             case .send:
-                Button(T("editor.next")) { showSend = true }.buttonStyle(InkPillStyle())
+                Button(T("editor.next")) { navigator.send(documentID) }.buttonStyle(InkPillStyle())
             case .sendAgain, .settled:
-                Button(T("editor.sendAgain")) { showSend = true }.buttonStyle(InkPillStyle())
+                Button(T("editor.sendAgain")) { navigator.send(documentID) }.buttonStyle(InkPillStyle())
             case .remind:
-                Button(T("invoices.remind")) { showSend = true }.buttonStyle(InkPillStyle())
+                Button(T("invoices.remind")) { navigator.send(documentID) }.buttonStyle(InkPillStyle())
             case .paid:
                 Button(T("pay.full")) { markPaid(value) }.buttonStyle(InkPillStyle())
             case .convert:

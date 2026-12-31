@@ -70,7 +70,8 @@ struct SendView: View {
     private func content(_ doc: BillingDocument) -> some View {
         let company = store.issuer(for: doc)
         let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil, today: store.today)
-        return FooterPage {
+        // Die Taste bleibt auch in größter Schrift stehen, sonst läge sie auf kleinen iPhones unter dem ersten Bild.
+        return FooterPage(keepsFooter: true) {
             VStack(alignment: .leading, spacing: 0) {
                 excerpt(doc, now)
                 Hairline()
