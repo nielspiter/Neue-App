@@ -226,7 +226,10 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab") { tab = start }
         #if DEBUG
         // Ersetzt eigene Fotos durch Beispiele: nur in der Entwicklerfassung (Fotoläufe).
-        if defaults.bool(forKey: "seedDemo") { DemoDaten.seed(store) }
+        if defaults.bool(forKey: "seedDemo") {
+            DemoDaten.seed(store)
+            if defaults.string(forKey: "shotHeute") == "fertig" { DemoDaten.uebeHeute(store) }
+        }
         #endif
         switch defaults.string(forKey: "shotOpen") {
         case "round": runde = RundenStart(freiwillig: false)

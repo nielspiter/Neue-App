@@ -411,3 +411,6 @@
 "round.new.note" = "Esta práctica no cuenta para el plan. Las palabras nuevas volverán en tu ronda.";
 "undo.deleted" = "«%@» borrada";
 "undo.action" = "Deshacer";
+"scene.practised" = "%d practicadas";
+"scene.practised.one" = "%d practicada";
+"scene.practised.few" = "%d practicadas";

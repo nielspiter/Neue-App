@@ -22,6 +22,7 @@ Lernsprache (`SprachFrageView`) und Grund (`GrundFrageView`) fragt die App vor d
 Gesichter bleiben frei: in Beispielfotos nach `SceneEntry.frei` (Hundekopf und Anhänger, Gericht), in eigenen Fotos sucht das iPhone sie selbst (`Gesichter`, nichts davon wird gespeichert).
 Fäden setzen seitlich in der Mitte des Schilds an, nie an einer Ecke. Sie laufen möglichst genau gerade oder mindestens 14 Grad schräg (`Schilder.begradigt`), aber nie dafür lang über andere Dinge.
 Der Abschluss zeigt je neu sitzendem Wort einen Ausschnitt aus seinem Foto, höchstens so nah, wie es scharf bleibt; das breite Feld bekommt das Foto mit den meisten Bildpunkten. Beispielbilder: Heute Hund, Runde Supermarkt, Tippen und größte Schrift Garten.
+Ist das Tagesziel erreicht, zeigt „Heute“ alle Fotos der heutigen Runden mit einem Haken an jedem geübten Wort (`HeuteGeschafft.swift`); Bildschirmfoto mit `-shotHeute fertig`.
 Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 
 ## Abstand zu Schwester-Apps (Apple 4.3, Stand 24.12.2026)

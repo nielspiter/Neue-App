@@ -411,3 +411,6 @@
 "round.new.note" = "Deze oefening telt niet mee voor je plan. De nieuwe woorden komen terug in je ronde.";
 "undo.deleted" = "„%@” verwijderd";
 "undo.action" = "Herstel";
+"scene.practised" = "%d geoefend";
+"scene.practised.one" = "%d geoefend";
+"scene.practised.few" = "%d geoefend";

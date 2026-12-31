@@ -411,3 +411,6 @@
 "round.new.note" = "Este treino não conta para o plano. As palavras novas voltam na tua ronda.";
 "undo.deleted" = "«%@» apagada";
 "undo.action" = "Anular";
+"scene.practised" = "%d praticadas";
+"scene.practised.one" = "%d praticada";
+"scene.practised.few" = "%d praticadas";

@@ -411,3 +411,6 @@
 "round.new.note" = "To ćwiczenie nie liczy się do planu. Nowe słowa wrócą w twojej rundzie.";
 "undo.deleted" = "Usunięto „%@”";
 "undo.action" = "Cofnij";
+"scene.practised" = "%d przećwiczonych";
+"scene.practised.one" = "%d przećwiczone";
+"scene.practised.few" = "%d przećwiczone";

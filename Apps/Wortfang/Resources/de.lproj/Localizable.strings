@@ -411,3 +411,6 @@
 "round.new.note" = "Diese Übung zählt nicht für den Plan. Die neuen Wörter kommen in deiner Runde wieder.";
 "undo.deleted" = "„%@“ gelöscht";
 "undo.action" = "Rückgängig";
+"scene.practised" = "%d geübt";
+"scene.practised.one" = "%d geübt";
+"scene.practised.few" = "%d geübt";

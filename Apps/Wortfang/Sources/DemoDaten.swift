@@ -135,4 +135,12 @@ enum DemoDaten {
         let abreise = calendar.date(byAdding: .day, value: 13, to: now) ?? now
         defaults.set(Reise.speicherwert(abreise, calendar: calendar), forKey: Reise.datumKey)
     }
+
+    /// Beispielstand nach der Runde von heute (`-shotHeute fertig`): alle Wörter gewusst, das Tagesziel ist erreicht.
+    static func uebeHeute(_ store: WortSpeicher, now: Date = CoreClock.now) {
+        let language = Lernsprache.code
+        let runde: [UUID] = store.stand(language: language, minuten: minuten, now: now).runde.map(\.id)
+        for id in runde { store.answer(id, correct: true, now: now) }
+        store.finishRound(language: language, now: now)
+    }
 }

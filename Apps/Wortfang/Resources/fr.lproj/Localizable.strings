@@ -411,3 +411,6 @@
 "round.new.note" = "Cet exercice ne compte pas pour le programme. Les nouveaux mots reviennent dans ta session.";
 "undo.deleted" = "« %@ » supprimé";
 "undo.action" = "Annuler";
+"scene.practised" = "%d travaillés";
+"scene.practised.one" = "%d travaillé";
+"scene.practised.few" = "%d travaillés";

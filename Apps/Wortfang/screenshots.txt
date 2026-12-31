@@ -15,6 +15,7 @@ light
 01c-frage-2 -shotStage 0 -shotIntro YES -shotQuestion 0
 01d-plan -shotStage 1 -learn.language it
 02-heute -shotStage 2 -seedDemo YES -learn.language it
+02b-heute-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotHeute fertig
 03-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2
 03b-runde-richtig -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort richtig
 03c-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch
@@ -36,6 +37,7 @@ light
 g-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-plan -shotStage 1 -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -shotFoto 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07b-heute-geschafft-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -shotHeute fertig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-tippen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask tippen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -48,12 +50,14 @@ g-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -UIPreferredCon
 g-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Engste Seiten auf Französisch und Polnisch (lange Wörter, Mehrzahlformen).
 f-fr-heute -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr)
+f-fr-heute-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotHeute fertig -app.language fr -AppleLanguages (fr)
 f-fr-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -app.language fr -AppleLanguages (fr)
 f-fr-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -app.language fr -AppleLanguages (fr)
 f-fr-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -app.language fr -AppleLanguages (fr)
 f-fr-bezahlseite -shotStage 2 -seedDemo YES -learn.language it -showPaywall YES -app.language fr -AppleLanguages (fr)
 f-fr-einstieg -shotStage 0 -app.language fr -AppleLanguages (fr)
 f-pl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl)
+f-pl-heute-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotHeute fertig -app.language pl -AppleLanguages (pl)
 f-pl-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -app.language pl -AppleLanguages (pl)
 f-pl-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -app.language pl -AppleLanguages (pl)
 f-pl-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -app.language pl -AppleLanguages (pl)
@@ -71,6 +75,7 @@ s-pl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pl -Apple
 dark
 d-einstieg -shotStage 0
 08-heute-dunkel -shotStage 2 -seedDemo YES -learn.language it
+08b-heute-geschafft-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotHeute fertig
 d-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2
 d-runde-richtig -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort richtig
 d-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch

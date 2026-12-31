@@ -1269,6 +1269,8 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(danach.warten, 0)
         XCTAssertEqual(danach.morgen, 8)
         XCTAssertEqual(Merktreppe.sitzen(store.words(language: "it")), 19)
+        let fotos = GeuebtesFoto.heute(store.sceneList(language: "it"), tag: Kalendertag.text(jetzt))
+        XCTAssertEqual(fotos.map(\.geuebt.count), [3, 2, 3], "„Für heute geschafft“ zeigt alle Fotos der Runde")
     }
 
     func testIntroOnlyBeforeTheFirstQuestion() {

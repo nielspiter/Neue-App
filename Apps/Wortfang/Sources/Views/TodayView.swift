@@ -26,47 +26,53 @@ struct TodayView: View {
         // Zwei Querformate (erster Tag): Unter dem ganzen Foto bliebe viel leer, darum steht das andere Foto der Runde groß darunter.
         let karten = !gross && !stand.fertig && stand.genug && runde.count == 2
             && runde.allSatisfy { Bildfeld.hoechsteHoehe(store.bild(for: $0), breite: 390).isFinite }
+        // Heute geübt und fertig: Dann zeigt die Seite alle Fotos des Tages statt eines einzelnen.
+        let geschafft: [GeuebtesFoto] = stand.genug && stand.fertig ? GeuebtesFoto.heute(szenen, tag: store.tag) : []
         return GeometryReader { geo in
-            // Querformate stehen ganz da, statt links und rechts angeschnitten zu werden.
-            let hoechstens = Bildfeld.hoechsteHoehe(bild, breite: geo.size.width)
-            // Größte Schrift: kleineres Foto, damit Name und Zahl darunter ganz über dem festen Knopf stehen.
-            let mindestens: CGFloat = karten ? hoechstens : (gross ? 220 : 260)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    kopf(stand)
-                    if let vorn {
-                        foto(vorn, stand: stand)
-                            .frame(minHeight: min(mindestens, hoechstens),
-                                   maxHeight: min(gross ? 220 : .infinity, hoechstens))
-                    }
-                    if gross {
-                        // Ohne eigenen Namen läse sich die erste Zeile der Liste („Im Park, 3 fehlen“) als Unterschrift des Gartens.
+            if !geschafft.isEmpty {
+                fertigeSeite(geschafft, stand: stand, platz: geo.size)
+            } else {
+                // Querformate stehen ganz da, statt links und rechts angeschnitten zu werden.
+                let hoechstens = Bildfeld.hoechsteHoehe(bild, breite: geo.size.width)
+                // Größte Schrift: kleineres Foto, damit Name und Zahl darunter ganz über dem festen Knopf stehen.
+                let mindestens: CGFloat = karten ? hoechstens : (gross ? 220 : 260)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        kopf(stand)
                         if let vorn {
-                            zeile(vorn, aktiv: true, stand: stand)
-                                .accessibilityElement(children: .combine)
-                                .padding(.horizontal, Stil.rand)
-                                .padding(.top, 10)
+                            foto(vorn, stand: stand)
+                                .frame(minHeight: min(mindestens, hoechstens),
+                                       maxHeight: min(gross ? 220 : .infinity, hoechstens))
                         }
-                        zeilen(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 10)
-                        ruhe(stand).padding(.horizontal, Stil.rand)
-                    } else {
-                        if stand.fertig || !stand.genug {
-                            ruhe(stand).padding(.horizontal, Stil.rand).padding(.top, 16)
-                        } else if karten {
-                            if let vorn { unterschrift(vorn, stark: true, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 8) }
-                            fotoKarten(runde.filter { $0.id != vorn?.id }, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 24)
+                        if gross {
+                            // Ohne eigenen Namen läse sich die erste Zeile der Liste („Im Park, 3 fehlen“) als Unterschrift des Gartens.
+                            if let vorn {
+                                zeile(vorn, aktiv: true, stand: stand)
+                                    .accessibilityElement(children: .combine)
+                                    .padding(.horizontal, Stil.rand)
+                                    .padding(.top, 10)
+                            }
+                            zeilen(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 10)
+                            ruhe(stand).padding(.horizontal, Stil.rand)
                         } else {
-                            streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
+                            if stand.fertig || !stand.genug {
+                                ruhe(stand).padding(.horizontal, Stil.rand).padding(.top, 16)
+                            } else if karten {
+                                if let vorn { unterschrift(vorn, stark: true, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 8) }
+                                fotoKarten(runde.filter { $0.id != vorn?.id }, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 24)
+                            } else {
+                                streifen(runde, vorn: vorn, stand: stand).padding(.top, 12)
+                            }
+                            if !karten, vorn == nil || hoechstens.isFinite { Spacer(minLength: 0) }
+                            // Das Foto nimmt, was Titel, Streifen und Knopf übrig lassen.
+                            knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 24).padding(.bottom, 20)
                         }
-                        if !karten, vorn == nil || hoechstens.isFinite { Spacer(minLength: 0) }
-                        // Das Foto nimmt, was Titel, Streifen und Knopf übrig lassen.
-                        knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 24).padding(.bottom, 20)
                     }
+                    .padding(.bottom, gross ? 20 : 0)
+                    .frame(minHeight: geo.size.height, alignment: .top)
                 }
-                .padding(.bottom, gross ? 20 : 0)
-                .frame(minHeight: geo.size.height, alignment: .top)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Größte Schrift: Der Knopf steht fest über der Leiste und ist nie angeschnitten.
@@ -74,6 +80,46 @@ struct TodayView: View {
         }
         .wortGrund()
         .unterUhr()
+    }
+
+    // MARK: Für heute geschafft
+
+    /// Titel, was morgen kommt, alle Fotos der heutigen Runden und der Knopf für eine freiwillige.
+    private func fertigeSeite(_ fotos: [GeuebtesFoto], stand: Tagesstand, platz: CGSize) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("today.enough"))
+                        .schrift(.kopf)
+                        .foregroundStyle(Stil.tinte)
+                        .accessibilityAddTraits(.isHeader)
+                    let danach: String = ausblick(stand)
+                    if !danach.isEmpty { Text(danach).schrift(.notiz).foregroundStyle(Stil.leise) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 5)
+                .padding(.bottom, 14)
+                GeschaffteFotos(fotos: fotos, seite: platz.height, breite: platz.width, onOpenScene: onOpenScene)
+                    // Kein `Spacer` darunter: Er nähme den Fotos die Hälfte des Platzes.
+                    .frame(maxHeight: .infinity, alignment: .top)
+                if !gross {
+                    knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 16).padding(.bottom, 20)
+                }
+            }
+            .padding(.bottom, gross ? 20 : 0)
+            .frame(minHeight: platz.height, alignment: .top)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// „Morgen fehlen 8. In den nächsten 7 Tagen sind 25 Wörter dran.“
+    private func ausblick(_ stand: Tagesstand) -> String {
+        var saetze: [String] = []
+        if stand.warten > 0 { saetze.append(TN("today.waiting", stand.warten)) }
+        if stand.morgen > 0 { saetze.append(TN("today.tomorrow", stand.morgen)) }
+        if stand.woche > stand.morgen { saetze.append(TN("today.week", stand.woche)) }
+        return saetze.joined(separator: " ")
     }
 
     /// Nur Bildschirmfotos: `-shotFoto 1` zeigt das zweite Foto der Runde.
@@ -162,11 +208,29 @@ struct TodayView: View {
                 if runde.count < 3 { Spacer(minLength: 0) }
             }
             .padding(.horizontal, Stil.rand)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 18) {
-                    ForEach(runde) { szene in reiter(szene, aktiv: szene.id == vorn?.id, stand: stand).fixedSize() }
+            // Etwas enger, dann unter dem kleinen Foto: Bis zu drei Namen („Im Supermarkt“) stehen immer ganz da.
+            HStack(spacing: 0) {
+                ForEach(runde) { szene in
+                    if szene.id != runde.first?.id { Spacer(minLength: 6) }
+                    reiter(szene, aktiv: szene.id == vorn?.id, stand: stand, seite: 34).fixedSize()
+                }
+            }
+            .padding(.horizontal, Stil.rand)
+            if runde.count <= 3 {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(runde) { szene in
+                        reiter(szene, aktiv: szene.id == vorn?.id, stand: stand, gestapelt: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .padding(.horizontal, Stil.rand)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 18) {
+                        ForEach(runde) { szene in reiter(szene, aktiv: szene.id == vorn?.id, stand: stand).fixedSize() }
+                    }
+                    .padding(.horizontal, Stil.rand)
+                }
             }
         }
     }
@@ -210,10 +274,12 @@ struct TodayView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func reiter(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
-        Button { waehle(szene) } label: {
-            HStack(spacing: 8) {
-                SzenenMiniatur(bild: store.bild(for: szene), seite: 42)
+    /// Kleines Foto mit Name und Zahl daneben, `gestapelt` darunter.
+    private func reiter(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand, seite: CGFloat = 42, gestapelt: Bool = false) -> some View {
+        let anordnung = gestapelt ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: seite < 42 ? 6 : 8))
+        return Button { waehle(szene) } label: {
+            anordnung {
+                SzenenMiniatur(bild: store.bild(for: szene), seite: seite)
                     .padding(4)
                     .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2))
                 VStack(alignment: .leading, spacing: 0) {
@@ -221,7 +287,9 @@ struct TodayView: View {
                     Text(TN("scene.missing", stand.fehlen(in: szene))).schrift(.klein).foregroundStyle(Stil.fehltText)
                 }
                 .lineLimit(1)
+                .minimumScaleFactor(gestapelt ? 0.75 : 1)
             }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

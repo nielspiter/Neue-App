@@ -411,3 +411,6 @@
 "round.new.note" = "Questo esercizio non conta per il piano. Le parole nuove tornano nella tua sessione.";
 "undo.deleted" = "«%@» eliminata";
 "undo.action" = "Annulla";
+"scene.practised" = "%d ripassate";
+"scene.practised.one" = "%d ripassata";
+"scene.practised.few" = "%d ripassate";

@@ -411,3 +411,6 @@
 "round.new.note" = "This practice does not count for your plan. The new words come back in your round.";
 "undo.deleted" = "“%@” deleted";
 "undo.action" = "Undo";
+"scene.practised" = "%d practised";
+"scene.practised.one" = "%d practised";
+"scene.practised.few" = "%d practised";
