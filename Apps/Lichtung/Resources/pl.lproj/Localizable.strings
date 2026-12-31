@@ -250,6 +250,7 @@
 "pay.monthly" = "Miesięcznie";
 "pay.perMonth" = "%@ miesięcznie";
 "pay.fine" = "Odnawia się automatycznie. Zrezygnujesz w Apple do 24\U00A0godzin przed końcem.";
+"pay.renewal" = "%1$@: %2$@. Odnawia się automatycznie.";
 "pay.retry" = "Spróbuj ponownie";
 "me.plan.none" = "brak";
 "me.plan.on" = "aktywna";

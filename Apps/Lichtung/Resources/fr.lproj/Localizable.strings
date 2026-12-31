@@ -250,6 +250,7 @@
 "pay.monthly" = "Par mois";
 "pay.perMonth" = "%@ par mois";
 "pay.fine" = "Renouvellement automatique. Résiliable chez Apple jusqu’à 24\U00A0heures avant la fin.";
+"pay.renewal" = "%1$@\U00A0: %2$@. Renouvellement automatique.";
 "pay.retry" = "Réessayer";
 "me.plan.none" = "aucun";
 "me.plan.on" = "actif";

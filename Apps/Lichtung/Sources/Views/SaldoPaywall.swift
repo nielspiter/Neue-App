@@ -24,6 +24,13 @@ struct PaywallOffer: Identifiable {
         calendar.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: now) ?? now
     }
 
+    /// „Ab 7. Januar: 19,99 € im Jahr. Verlängert sich automatisch.“ Ohne Gratis-Test wird heute abgebucht.
+    func renewal(from now: Date) -> String {
+        let day: String = trialDays > 0 ? T("pay.step.from", Fmt.dayMonthLong(chargeDay(from: now))) : T("pay.step.today")
+        let amount: String = T(isYearly ? "offer.year" : "pay.perMonth", price)
+        return T("pay.renewal", day, amount)
+    }
+
     @MainActor static func all(_ core: CoreServices) -> [PaywallOffer] {
         #if DEBUG
         if usesSamples(core) { return samples(core.config.subscriptions) }
@@ -82,9 +89,9 @@ struct SaldoPaywall: View {
         let offers = PaywallOffer.all(core)
         let offer = offers.first { $0.id == chosenID } ?? offers.first
         let close = RoundButton(symbol: "xmark", label: T("action.close"), action: onClose).accessibilityIdentifier("paywall.close")
-        // Bei Bedienhilfen-Schrift stehen die Preise zuerst; Kleintext und Verweise rollen, der Knopf bleibt fest und ganz zu sehen.
+        // Bei Bedienhilfen-Schrift stehen die Preise zuerst; Kleintext und Verweise rollen, Abbuchungstag, Verlängerung und Knopf bleiben fest.
         LPage(title: T(large ? "paywall.headline" : "me.plus"), trailing: AnyView(close),
-              foot: large ? AnyView(buyButton(offer)) : AnyView(foot(offer)), footRolls: false, pinsHead: true) {
+              foot: large ? AnyView(largeFoot(offer)) : AnyView(foot(offer)), footRolls: false, pinsHead: true) {
             if large {
                 Text(T("paywall.sub")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
             } else {
@@ -217,6 +224,19 @@ struct SaldoPaywall: View {
         .buttonStyle(LButtonStyle())
         .disabled(isBuying || (offer == nil && isLoading))
         .accessibilityIdentifier("paywall.buy")
+    }
+
+    /// Bedienhilfen-Schrift: über dem Knopf, wann was abgebucht wird und dass es sich verlängert. Der Ablauf in Zeilen steht im Rollenden.
+    private func largeFoot(_ offer: PaywallOffer?) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let offer {
+                Text(offer.renewal(from: LichtClock.now)).lFont(.small).foregroundStyle(LStyle.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityIdentifier("paywall.renewal")
+            }
+            buyButton(offer)
+        }
     }
 
     private func foot(_ offer: PaywallOffer?) -> some View {

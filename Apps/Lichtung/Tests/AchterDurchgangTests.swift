@@ -277,6 +277,20 @@ final class AchterDurchgangTests: XCTestCase {
         XCTAssertEqual(SaldoPaywall.planHeight(screen: 844), 66)
     }
 
+    /// Größte Schrift: Abbuchungstag, Betrag und Verlängerung stehen in jeder Sprache fest über dem Knopf.
+    func testRenewalLineNamesDayAndAmount() throws {
+        let now = Date(timeIntervalSince1970: 1_798_700_000)
+        let year = PaywallOffer(id: "jahr", isYearly: true, price: "19,99 €", perMonth: nil, zero: "0,00 €", trialDays: 7)
+        XCTAssertTrue(year.renewal(from: now).contains(Fmt.dayMonthLong(year.chargeDay(from: now))))
+        XCTAssertTrue(year.renewal(from: now).contains("19,99 €"))
+        let month = PaywallOffer(id: "monat", isYearly: false, price: "3,99 €", perMonth: nil, zero: "0,00 €", trialDays: 0)
+        XCTAssertTrue(month.renewal(from: now).contains(T("pay.step.today")))
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let line = try text("pay.renewal", language)
+            XCTAssertTrue(line.contains("%1$@") && line.contains("%2$@"), language)
+        }
+    }
+
     // MARK: E6 Serien und „i“
 
     @MainActor func testKeptStrokeComesFirstInTheList() {
