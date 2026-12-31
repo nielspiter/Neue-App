@@ -375,6 +375,7 @@
 "pay.month" = "%@ miesięcznie";
 "pay.fine" = "%@, odnawia się automatycznie. Rezygnacja w każdej chwili: Ustawienia iPhone'a, Twoje imię, Subskrypcje.";
 "pay.fine.trial" = "Pierwsza opłata %@, potem %@, odnawia się automatycznie. Rezygnacja do 24 godzin wcześniej: Ustawienia iPhone'a, Twoje imię, Subskrypcje.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "pay.reminder" = "Przypomnimy wcześniej, jeśli zezwolisz na powiadomienia.";
 "plus.head" = "Nowy przejazd od";
 "report.needs" = "Tego brakuje dla urzędu";

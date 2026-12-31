@@ -375,6 +375,7 @@
 "pay.month" = "%@ por mês";
 "pay.fine" = "%@, renova-se automaticamente. Cancele quando quiser: Definições do iPhone, o seu nome, Assinaturas.";
 "pay.fine.trial" = "Primeira cobrança a %@, depois %@, renova-se automaticamente. Cancele até 24 horas antes: Definições do iPhone, o seu nome, Assinaturas.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "pay.reminder" = "Avisamos antes se permitir as notificações.";
 "plus.head" = "Nova viagem a partir de";
 "report.needs" = "Falta para as Finanças";

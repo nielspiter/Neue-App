@@ -375,6 +375,7 @@
 "pay.month" = "%@ par mois";
 "pay.fine" = "%@, renouvellement automatique. Résiliable à tout moment : Réglages de l'iPhone, votre nom, Abonnements.";
 "pay.fine.trial" = "Premier prélèvement le %@, puis %@, renouvellement automatique. Résiliable jusqu'à 24 heures avant : Réglages de l'iPhone, votre nom, Abonnements.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "pay.reminder" = "Nous vous prévenons avant si vous autorisez les notifications.";
 "plus.head" = "Nouveau trajet à partir de";
 "report.needs" = "Il manque pour les impôts";

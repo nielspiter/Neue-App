@@ -375,6 +375,7 @@
 "pay.month" = "%@ per maand";
 "pay.fine" = "%@, wordt automatisch verlengd. Altijd opzegbaar: iPhone-instellingen, je naam, Abonnementen.";
 "pay.fine.trial" = "Eerste afschrijving op %@, daarna %@, wordt automatisch verlengd. Opzegbaar tot 24 uur ervoor: iPhone-instellingen, je naam, Abonnementen.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "pay.reminder" = "We herinneren je vooraf als je meldingen toestaat.";
 "plus.head" = "Nieuwe rit vanaf";
 "report.needs" = "Dit ontbreekt voor de Belastingdienst";

@@ -375,6 +375,7 @@
 "pay.month" = "%@ im Monat";
 "pay.fine" = "%@, verlängert sich automatisch. Jederzeit kündbar: iPhone-Einstellungen, Ihr Name, Abonnements.";
 "pay.fine.trial" = "Erste Abbuchung am %@, dann %@, verlängert sich automatisch. Bis 24 Stunden vorher kündbar: iPhone-Einstellungen, Ihr Name, Abonnements.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "pay.reminder" = "Wir erinnern Sie vorher, wenn Sie Mitteilungen erlauben.";
 "plus.head" = "Neue Fahrt ab";
 "report.needs" = "Das fehlt fürs Finanzamt";

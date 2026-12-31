@@ -375,6 +375,7 @@
 "pay.month" = "%@ al mese";
 "pay.fine" = "%@, si rinnova automaticamente. Disdici quando vuoi: Impostazioni iPhone, il tuo nome, Abbonamenti.";
 "pay.fine.trial" = "Primo addebito il %@, poi %@, si rinnova automaticamente. Disdici fino a 24 ore prima: Impostazioni iPhone, il tuo nome, Abbonamenti.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "pay.reminder" = "Ti avvisiamo prima se consenti le notifiche.";
 "plus.head" = "Nuovo viaggio da";
 "report.needs" = "Manca per il fisco";

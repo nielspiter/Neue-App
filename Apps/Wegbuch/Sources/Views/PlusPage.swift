@@ -15,6 +15,13 @@ struct PlusPlan: Identifiable {
     /// „44,99 € im Jahr“
     var priceLine: String { isYearly ? T("pay.year", price) : T("pay.month", price) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Der eine Satz unter dem Knopf: wann abgebucht wird, wie viel und wie man kündigt.
     static func finePrint(priceLine: String, trialDays: Int, now: Date = WegClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
         guard trialDays > 0 else { return T("pay.fine", priceLine) }
@@ -152,6 +159,15 @@ struct PlusPage: View {
                 VStack(spacing: 0) {
                     planList(plans, selected: selected, compact: true)
                     buyButton(selected).padding(.top, 6)
+                    // Größte Schrift: Betrag und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                    if large, let selected {
+                        Text(selected.renewalLine).weg(.small).foregroundStyle(W.fg)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 6)
+                            .accessibilityIdentifier("paywall.renewal")
+                    }
                     if !large {
                         fine(selected).padding(.top, 6)
                         links

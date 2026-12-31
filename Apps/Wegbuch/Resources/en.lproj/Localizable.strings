@@ -375,6 +375,7 @@
 "pay.month" = "%@ a month";
 "pay.fine" = "%@, renews automatically. Cancel any time: iPhone Settings, your name, Subscriptions.";
 "pay.fine.trial" = "First charge on %@, then %@, renews automatically. Cancel up to 24 hours before: iPhone Settings, your name, Subscriptions.";
+"paywall.renewsLine" = "%@, renews automatically";
 "pay.reminder" = "We remind you beforehand if you allow notifications.";
 "plus.head" = "New trip from";
 "report.needs" = "Still missing for the tax office";
