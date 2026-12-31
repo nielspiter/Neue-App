@@ -428,3 +428,10 @@
 "round.weak.title.few" = "%d mots reviennent demain.";
 "today.question" = "Comment ça s’appelle ?";
 "today.question.word" = "Comment dit-on « %@ » ?";
+"today.practice" = "%d mots à travailler aujourd’hui.";
+"today.practice.one" = "%d mot à travailler aujourd’hui.";
+"today.practice.few" = "%d mots à travailler aujourd’hui.";
+"today.practice.tomorrow" = "%d mots à travailler demain.";
+"today.practice.tomorrow.one" = "%d mot à travailler demain.";
+"today.practice.tomorrow.few" = "%d mots à travailler demain.";
+"today.places.more" = "Autres lieux";

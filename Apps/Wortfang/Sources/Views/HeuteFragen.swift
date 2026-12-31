@@ -2,13 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Heute“ in der neuen Gestaltung: ein Foto, eine Frage direkt am Ding, darunter jedes Wort der Runde als eigener Ausschnitt.
-/// Namen der Fotos und die Zahl je Foto stehen unter „Fotos“; ein Tipp aufs Foto öffnet es samt allen Wörtern.
+/// „Heute“ in der neuen Gestaltung: ein Foto, eine Frage direkt am Ding, darunter die Orte der Runde mit der Zahl ihrer Wörter.
+/// Ein Tipp auf einen Ort zeigt sein Foto, ein Tipp aufs Foto öffnet es samt allen Wörtern.
 struct HeuteFragen<Knopf: View>: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     /// Gewähltes Wort; ohne Wahl das erste mit einem Ding im Foto.
     @State private var gewaehlt: UUID?
+    /// Alle Orte zeigen statt der ersten und „Weitere Orte“.
+    @State private var alleOrte = false
     let titel: String
     /// Dauer der Runde, der Ausblick auf morgen oder was noch fehlt.
     let neben: String
@@ -31,19 +33,22 @@ struct HeuteFragen<Knopf: View>: View {
         let woerter: [WordCard] = HeuteAuswahl.geordnet(runde) { zeigbar($0) }
         let wahl: UUID? = gewaehlt ?? vorgabe
         let vorn: WordCard? = woerter.first { $0.id == wahl } ?? woerter.first
+        let orte: [HeuteOrt] = HeuteAuswahl.orte(woerter, in: szenen)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 kopf
                 ZStack { foto(vorn) }
                     .frame(minHeight: gross ? 260 : 240, maxHeight: .infinity)
-                if woerter.count > 1 {
-                    HeuteStreifen(woerter: woerter, gewaehlt: vorn?.id, breite: platz.width, gross: gross, bild: { bild($0) }, onWahl: waehle)
-                        .padding(.top, eng ? 6 : 12)
+                // Ein einziger Ort: Zahl und Foto sagen schon alles.
+                if orte.count > 1 {
+                    HeuteOrte(orte: orte, gewaehlt: vorn?.id, alle: $alleOrte, onWahl: waehle)
+                        .padding(.horizontal, Stil.rand)
+                        .padding(.top, eng ? 10 : 14)
                 }
                 if !gross {
                     knopf
                         .padding(.horizontal, Stil.rand)
-                        .padding(.top, knopfAbstand(woerter.count))
+                        .padding(.top, eng ? 12 : 18)
                         .padding(.bottom, eng ? 12 : 18)
                 }
             }
@@ -51,12 +56,6 @@ struct HeuteFragen<Knopf: View>: View {
             .frame(minHeight: platz.height, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
-    }
-
-    private func knopfAbstand(_ zahl: Int) -> CGFloat {
-        guard zahl > 1 else { return eng ? 12 : 20 }
-        // Die Ausschnitte bringen selbst 6 Punkte Luft mit.
-        return eng ? 6 : 14
     }
 
     private var kopf: some View {
@@ -150,11 +149,17 @@ struct HeuteFragen<Knopf: View>: View {
     }
 }
 
-/// Reihenfolge und Maße der Ausschnitte unter dem Foto.
+/// Ein Ort (Foto) der Runde mit seinen Wörtern.
+struct HeuteOrt: Identifiable {
+    let id: UUID
+    let titel: String
+    let woerter: [WordCard]
+}
+
+/// Reihenfolge der Wörter und Orte auf „Heute“.
 enum HeuteAuswahl {
-    static let abstand: CGFloat = 6
-    /// So viele Ausschnitte stehen nebeneinander, ohne dass die Reihe rollt.
-    static let hoechstensFest = 8
+    /// Bis zu so vielen Orten stehen alle da, sonst die ersten und „Weitere Orte“: Der Knopf bleibt ohne Rollen erreichbar.
+    static let hoechstensOrte = 4
 
     /// Erst Wörter mit einem Ding im Foto, dann die übrigen („morgen“); sonst bleibt die Reihenfolge der Runde.
     static func geordnet(_ runde: [WordCard], zeigbar: (WordCard) -> Bool) -> [WordCard] {
@@ -166,80 +171,69 @@ enum HeuteAuswahl {
         return mit + ohne
     }
 
-    /// Kante eines Ausschnitts. Rollt die Reihe, ist der achte halb zu sehen: So merkt man, dass es weitergeht.
-    static func seite(zahl: Int, breite: CGFloat, gross: Bool) -> (seite: CGFloat, rollt: Bool) {
-        let innen: CGFloat = breite - 2 * Stil.rand
-        let anzahl = CGFloat(max(zahl, 1))
-        let hoechstens: CGFloat = 60
-        if gross {
-            let laenge: CGFloat = anzahl * (hoechstens + abstand) - abstand
-            return (hoechstens, laenge > innen)
+    /// Die Orte in der Reihenfolge ihrer ersten Wörter; ihre Zahlen ergeben zusammen die Zahl im Titel.
+    static func orte(_ woerter: [WordCard], in szenen: [SceneEntry]) -> [HeuteOrt] {
+        var folge: [SceneEntry] = []
+        var gruppen: [UUID: [WordCard]] = [:]
+        for word in woerter {
+            guard let szene = szenen.first(where: { szene in szene.words.contains { $0.id == word.id } }) else { continue }
+            if gruppen[szene.id] == nil { folge.append(szene) }
+            gruppen[szene.id, default: []].append(word)
         }
-        if zahl > hoechstensFest {
-            let sichtbar: CGFloat = breite - Stil.rand - 7 * abstand
-            return (max(sichtbar / 7.5, 30), true)
-        }
-        let passend: CGFloat = (innen - (anzahl - 1) * abstand) / anzahl
-        return (min(max(passend, 30), hoechstens), false)
+        return folge.map { HeuteOrt(id: $0.id, titel: $0.displayTitle, woerter: gruppen[$0.id] ?? []) }
+    }
+
+    /// Was zuerst zu sehen ist und wie viele Wörter an den übrigen Orten hängen (0: alle Orte stehen da).
+    static func gekuerzt(_ orte: [HeuteOrt], alle: Bool) -> (sichtbar: [HeuteOrt], rest: Int) {
+        guard !alle, orte.count > hoechstensOrte else { return (orte, 0) }
+        let sichtbar: [HeuteOrt] = Array(orte.prefix(hoechstensOrte - 1))
+        let rest: Int = orte.dropFirst(hoechstensOrte - 1).reduce(0) { $0 + $1.woerter.count }
+        return (sichtbar, rest)
     }
 }
 
-/// Jedes Wort der Runde als kleiner Ausschnitt seines Dings; das gewählte trägt einen Rahmen.
-struct HeuteStreifen: View {
-    let woerter: [WordCard]
+/// Die Orte der Runde als Tasten: „Im Park 3“, „Im Garten 2“. Was nicht in eine Zeile passt, steht ganz in der nächsten.
+struct HeuteOrte: View {
+    let orte: [HeuteOrt]
+    /// Gewähltes Wort; sein Ort trägt den Rahmen.
     let gewaehlt: UUID?
-    let breite: CGFloat
-    let gross: Bool
-    let bild: (WordCard) -> UIImage?
+    @Binding var alle: Bool
     let onWahl: (WordCard) -> Void
 
     var body: some View {
-        let mass = HeuteAuswahl.seite(zahl: woerter.count, breite: breite, gross: gross)
-        if mass.rollt {
-            ScrollView(.horizontal, showsIndicators: false) { reihe(mass.seite) }
-        } else {
-            reihe(mass.seite)
-        }
-    }
-
-    private func reihe(_ seite: CGFloat) -> some View {
-        let halb: CGFloat = HeuteAuswahl.abstand / 2
-        return HStack(spacing: 0) {
-            ForEach(woerter) { word in kachel(word, seite: seite, halb: halb) }
-        }
-        .padding(.horizontal, Stil.rand - halb)
-    }
-
-    private func kachel(_ word: WordCard, seite: CGFloat, halb: CGFloat) -> some View {
-        let aktiv: Bool = word.id == gewaehlt
-        return Button { onWahl(word) } label: {
-            ausschnitt(word, seite: seite)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2)
-                        .padding(-4)
+        let teil = HeuteAuswahl.gekuerzt(orte, alle: alle)
+        FlowLayout(spacing: 8) {
+            ForEach(teil.sichtbar) { ort in
+                let aktiv: Bool = ort.woerter.contains { $0.id == gewaehlt }
+                taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv) {
+                    if !aktiv, let erstes = ort.woerter.first { onWahl(erstes) }
                 }
-                // Die Luft zwischen den Ausschnitten gehört zur Tippfläche.
-                .padding(.horizontal, halb)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
+            }
+            if teil.rest > 0 {
+                taste(T("today.places.more"), zahl: teil.rest, aktiv: false) { alle = true }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func taste(_ titel: String, zahl: Int, aktiv: Bool, action: @escaping () -> Void) -> some View {
+        let form = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(titel).schrift(.notizStark).multilineTextAlignment(.leading)
+                Text(verbatim: "\(zahl)").schrift(.notiz).monospacedDigit().fixedSize()
+            }
+            .foregroundStyle(Stil.tinte)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(form.fill(Stil.flaeche))
+            .overlay { form.strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2) }
+            .contentShape(form)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(word.translation.gesetzt)
+        .accessibilityLabel(titel + ", " + TN("scene.words", zahl))
         .accessibilityAddTraits(aktiv ? .isSelected : [])
-    }
-
-    @ViewBuilder
-    private func ausschnitt(_ word: WordCard, seite: CGFloat) -> some View {
-        if let lage = word.lage, let foto = bild(word) {
-            DingBild(bild: foto, lage: lage, umfang: word.umfang, seite: seite)
-        } else {
-            // Kein Ding im Foto: Ein beliebiger Ausschnitt zeigte etwas Falsches.
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Stil.flaeche)
-                .frame(width: seite, height: seite)
-                .overlay { Image(systemName: "textformat").font(.system(size: seite * 0.38, weight: .medium)).foregroundStyle(Stil.leise) }
-        }
     }
 }
 

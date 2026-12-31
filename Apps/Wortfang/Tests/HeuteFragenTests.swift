@@ -3,7 +3,7 @@ import UIKit
 import XCTest
 @testable import Wortfang
 
-/// „Heute“ in der neuen Gestaltung: Reihenfolge und Maße der Ausschnitte, Platz der Frage neben dem Ding.
+/// „Heute“ in der neuen Gestaltung: Reihenfolge der Wörter, Orte mit ihrer Zahl, Platz der Frage neben dem Ding.
 @MainActor
 final class HeuteFragenTests: XCTestCase {
     private func wort(_ lemma: String, x: Double? = nil, y: Double? = nil) -> WordCard {
@@ -21,21 +21,28 @@ final class HeuteFragenTests: XCTestCase {
         XCTAssertEqual(geordnet.map(\.lemma), ["mela", "pane", "domani", "grazie"])
     }
 
-    /// Bis acht Wörter füllen die Reihe genau; ab neun rollt sie und zeigt den nächsten Ausschnitt halb.
-    func testStripFitsUpToEightWords() {
-        for breite in [CGFloat(375), 393, 420] {
-            for zahl in 2...8 {
-                let mass = HeuteAuswahl.seite(zahl: zahl, breite: breite, gross: false)
-                let laenge: CGFloat = CGFloat(zahl) * mass.seite + CGFloat(zahl - 1) * HeuteAuswahl.abstand
-                XCTAssertFalse(mass.rollt)
-                XCTAssertLessThanOrEqual(laenge, breite - 2 * Stil.rand + 0.01)
-            }
-            let viele = HeuteAuswahl.seite(zahl: 12, breite: breite, gross: false)
-            XCTAssertTrue(viele.rollt)
-            XCTAssertGreaterThanOrEqual(viele.seite + HeuteAuswahl.abstand, 44)
-        }
-        XCTAssertTrue(HeuteAuswahl.seite(zahl: 8, breite: 375, gross: true).rollt)
-        XCTAssertFalse(HeuteAuswahl.seite(zahl: 2, breite: 375, gross: true).rollt)
+    private func ort(_ titel: String, _ words: [WordCard]) -> SceneEntry {
+        SceneEntry(title: titel, language: "it", date: Date(), photoFile: nil, starterID: nil, symbol: "photo", words: words)
+    }
+
+    /// Die Orte folgen der Runde; ihre Zahlen ergeben zusammen die Zahl im Titel, auch mit „Weitere Orte“.
+    func testPlacesAddUpToTheRound() {
+        let szenen = (0..<6).map { n in ort("Ort \(n)", (0...n).map { wort("w\(n)-\($0)", x: 0.5, y: 0.5) }) }
+        let runde: [WordCard] = [szenen[2].words[0], szenen[0].words[0], szenen[2].words[1]]
+        let orte = HeuteAuswahl.orte(runde, in: szenen)
+        XCTAssertEqual(orte.map(\.titel), ["Ort 2", "Ort 0"])
+        XCTAssertEqual(orte.map(\.woerter.count), [2, 1])
+
+        let vier = HeuteAuswahl.gekuerzt(HeuteAuswahl.orte(szenen.prefix(4).flatMap(\.words), in: szenen), alle: false)
+        XCTAssertEqual(vier.sichtbar.count, 4)
+        XCTAssertEqual(vier.rest, 0)
+
+        let alle = HeuteAuswahl.orte(szenen.flatMap(\.words), in: szenen)
+        let kurz = HeuteAuswahl.gekuerzt(alle, alle: false)
+        XCTAssertEqual(kurz.sichtbar.count, 3)
+        XCTAssertEqual(kurz.sichtbar.reduce(0) { $0 + $1.woerter.count } + kurz.rest, 21)
+        XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: true).sichtbar.count, 6)
+        XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: true).rest, 0)
     }
 
     /// Wie im Entwurf: rechts unter dem Halsband, neben Gesicht und Anhänger.
@@ -90,6 +97,7 @@ final class HeuteFragenTests: XCTestCase {
 
     func testTextsExist() {
         XCTAssertNotEqual(T("today.question"), "today.question")
+        XCTAssertNotEqual(T("today.places.more"), "today.places.more")
         XCTAssertTrue(T("today.question.word", "morgen").contains("morgen"))
     }
 

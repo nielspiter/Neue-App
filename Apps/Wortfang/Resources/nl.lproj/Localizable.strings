@@ -428,3 +428,10 @@
 "round.weak.title.few" = "%d woorden komen morgen terug.";
 "today.question" = "Hoe heet dat?";
 "today.question.word" = "Hoe zeg je ‘%@’?";
+"today.practice" = "Oefen vandaag %d woorden.";
+"today.practice.one" = "Oefen vandaag %d woord.";
+"today.practice.few" = "Oefen vandaag %d woorden.";
+"today.practice.tomorrow" = "Morgen zijn %d woorden aan de beurt.";
+"today.practice.tomorrow.one" = "Morgen is %d woord aan de beurt.";
+"today.practice.tomorrow.few" = "Morgen zijn %d woorden aan de beurt.";
+"today.places.more" = "Meer plekken";

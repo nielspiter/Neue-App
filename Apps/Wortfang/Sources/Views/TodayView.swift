@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Heute“: ein Satz („8 Wörter fehlen heute.“), das Foto mit den leeren roten Schildern, die Fotos dieser Runde und ein Knopf.
+/// „Heute“: ein Satz („8 Wörter fehlen heute.“, neu „Heute 8 Wörter üben.“), das Foto mit den leeren roten Schildern, die Fotos dieser Runde und ein Knopf.
 /// Serie, Merkstufen und Reise stehen unter „Ich“.
 struct TodayView: View {
     @Environment(WortSpeicher.self) private var store
@@ -18,11 +18,13 @@ struct TodayView: View {
 
     private var gross: Bool { schriftgroesse.isAccessibilitySize }
 
+    private var istNeu: Bool { LookVariant.shown(lookRaw) == .bold }
+
     var body: some View {
-        if LookVariant.shown(lookRaw) == .bold { neu } else { bisher }
+        if istNeu { neu } else { bisher }
     }
 
-    /// Neue Gestaltung: ein Foto, eine Frage am Ding, darunter jedes Wort der Runde (`HeuteFragen`).
+    /// Neue Gestaltung: ein Foto, eine Frage am Ding, darunter die Orte der Runde (`HeuteFragen`).
     private var neu: some View {
         let probe = HeuteProbe.lies(store.sceneList(language: target), store.stand(language: target, minuten: minuten))
         let stand: Tagesstand = probe.stand
@@ -31,7 +33,7 @@ struct TodayView: View {
             if !geschafft.isEmpty {
                 fertigeSeite(geschafft, stand: stand, platz: geo.size)
             } else {
-                HeuteFragen(titel: satz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, vorgabe: probe.vorgabe,
+                HeuteFragen(titel: neuerSatz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, vorgabe: probe.vorgabe,
                             platz: geo.size, onRound: { onRound(false) }, onCatch: onCatch, onOpenScene: onOpenScene) {
                     knopf(stand)
                 }
@@ -42,6 +44,12 @@ struct TodayView: View {
         }
         .wortGrund()
         .unterUhr()
+    }
+
+    /// Sagt, was zu tun ist. „Üben“ statt „wiederholen“: Eine Runde bringt auch ganz neue Wörter.
+    private func neuerSatz(_ stand: Tagesstand) -> String {
+        if !stand.genug { return T("today.few") }
+        return stand.fertig ? T("today.enough") : TN("today.practice", stand.zahl)
     }
 
     /// Was unter dem Satz der neuen Gestaltung steht: die Dauer, der Ausblick oder was zu tun ist.
@@ -146,11 +154,11 @@ struct TodayView: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    /// „Morgen fehlen 8. In den nächsten 7 Tagen sind 25 Wörter dran.“
+    /// „Morgen fehlen 8.“ (neu: „Morgen sind 8 Wörter dran.“) „In den nächsten 7 Tagen sind 25 Wörter dran.“
     private func ausblick(_ stand: Tagesstand) -> String {
         var saetze: [String] = []
         if stand.warten > 0 { saetze.append(TN("today.waiting", stand.warten)) }
-        if stand.morgen > 0 { saetze.append(TN("today.tomorrow", stand.morgen)) }
+        if stand.morgen > 0 { saetze.append(TN(istNeu ? "today.practice.tomorrow" : "today.tomorrow", stand.morgen)) }
         if stand.woche > stand.morgen { saetze.append(TN("today.week", stand.woche)) }
         return saetze.joined(separator: " ")
     }

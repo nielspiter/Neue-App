@@ -428,3 +428,10 @@
 "round.weak.title.few" = "%d palabras vuelven mañana.";
 "today.question" = "¿Cómo se llama?";
 "today.question.word" = "¿Cómo se dice «%@»?";
+"today.practice" = "Practica hoy %d palabras.";
+"today.practice.one" = "Practica hoy %d palabra.";
+"today.practice.few" = "Practica hoy %d palabras.";
+"today.practice.tomorrow" = "Mañana tocan %d palabras.";
+"today.practice.tomorrow.one" = "Mañana toca %d palabra.";
+"today.practice.tomorrow.few" = "Mañana tocan %d palabras.";
+"today.places.more" = "Más lugares";
