@@ -125,6 +125,7 @@
 "demo.q3.question" = "Come imposto un bonifico ricorrente?";
 "demo.q3.title" = "Il bonifico ricorrente";
 "demo.scam.answer" = "Così scrivono i truffatori che vogliono i dati della sua carta.";
+"demo.scam.long" = "Gentile cliente, oggi non è stato possibile consegnare il suo pacco perché manca il pagamento di una tassa. Paghi 1,99 € oggi stesso con il link, altrimenti il pacco tornerà al mittente.";
 "demo.scam.more" = "Questi messaggi arrivano a moltissime persone insieme. Molte aspettano davvero un pacco.";
 "demo.scam.question" = "Il suo pacco è in attesa, paghi una tassa";
 "demo.scam.reason1" = "Chiedono di pagare in fretta una piccola somma tramite un link.";
@@ -145,6 +146,9 @@
 "lang.system" = "Come l’iPhone";
 "limit.free" = "Le %d domande gratuite di oggi sono finite. Domani ce ne saranno di nuove, oppure può scegliere Premium.";
 "limit.premium" = "Per oggi è stato raggiunto il limite di %d domande. Domani si continua.";
+"look.bold" = "Nuovo";
+"look.classic" = "Attuale";
+"look.title" = "Aspetto da provare";
 "mic.intro.continue" = "Continua";
 "mic.intro.later" = "Preferisco scrivere";
 "mic.intro.next.hint" = "Il suo iPhone chiederà due volte il permesso. Tocchi «Consenti» o «OK» entrambe le volte.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Più semplice";
 "note.youAsked" = "La sua domanda: %@";
 "notes.delete" = "Eliminare la risposta";
+"notes.deleteFailed" = "Non è stato possibile eliminare le risposte. Riprovi.";
 "notes.deleted" = "Risposta eliminata";
 "notes.empty.button" = "Fare una domanda";
 "notes.empty.text" = "Ogni risposta viene conservata qui, così la ritrova.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Nessuna risposta corrisponde. Provi un’altra parola.";
 "notes.open" = "Aprire la risposta";
 "notes.saveFailed" = "Non è stato possibile salvare l’ultima risposta. Forse la memoria dell’iPhone è piena.";
-"notes.deleteFailed" = "Non è stato possibile eliminare le risposte. Riprovi.";
 "notes.search" = "Cerca risposte";
 "notes.search.clear" = "Cancella la ricerca";
 "notes.search.speak" = "Dire la parola da cercare";

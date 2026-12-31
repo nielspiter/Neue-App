@@ -241,7 +241,7 @@ enum Prefs {
     static let scamDraft = "draft.scam"
     static let scamDraftIsCall = "draft.scam.isCall"
 
-    static var all: [String] { [readAloud, rate, textSize, trustedName, trustedPhone, askDraft, scamDraft, scamDraftIsCall] }
+    static var all: [String] { [readAloud, rate, textSize, trustedName, trustedPhone, askDraft, scamDraft, scamDraftIsCall, LookVariant.storageKey] }
 
     static func removeAll(defaults: UserDefaults = .standard) {
         all.forEach { defaults.removeObject(forKey: $0) }

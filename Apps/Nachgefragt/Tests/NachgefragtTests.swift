@@ -901,4 +901,73 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(NoteScreen.stacksFoot(width: 402, words: ["Vorlesen", "Pause", "Weiterlesen"], typeSize: .large))
         XCTAssertTrue(NoteScreen.stacksFoot(width: 300, words: ["Vorlesen", "Weiterlesen"], typeSize: .xxxLarge), "schmal gilt dasselbe")
     }
+
+    // MARK: Neue Gestaltung (`LookVariant.bold`): Die Nachricht hängt am Haken
+
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic, "im Store gilt eine gespeicherte Wahl nicht")
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+        XCTAssertTrue(Prefs.all.contains(LookVariant.storageKey), "„Alle Daten löschen“ setzt auch die Gestaltung zurück")
+    }
+
+    @MainActor
+    func testHookFitFollowsTheScreenHeight() {
+        XCTAssertEqual(HookFit.of(647), .low)
+        XCTAssertEqual(HookFit.of(728), .low)
+        XCTAssertEqual(HookFit.of(763), .compact)
+        XCTAssertEqual(HookFit.of(778), .compact)
+        XCTAssertEqual(HookFit.of(810), .roomy)
+    }
+
+    /// Loch und Bogen (bis 82 × Größe unter der Oberkante) liegen in der Karte, und die Schnur läuft rechts neben Wort und Satz.
+    @MainActor
+    func testHookStaysInTheCardAndCordBesideTheWords() {
+        for (fit, width) in [(HookFit.low, 335), (.compact, 350), (.compact, 362), (.roomy, 380), (.roomy, 400)] as [(HookFit, CGFloat)] {
+            XCTAssertGreaterThanOrEqual(fit.cardHeight, 82 * fit.scale)
+            XCTAssertGreaterThan(fit.headMargin, fit.eyeInset)
+            let points = HangingMessage.points(width: width, above: 170, fit: fit, entersCentered: true)
+            let inBar = points.filter { $0.y <= HangingMessage.reach - 20 }
+            XCTAssertEqual(inBar.count, 3)
+            XCTAssertTrue(inBar.allSatisfy { $0.x == width / 2 + 38 }, "hinter der Aussparung")
+            // Ab dem Urteil hängt die Schnur gerade über der Öse.
+            let atWord = points.filter { $0.y >= HangingMessage.reach + 50 }
+            XCTAssertTrue(atWord.allSatisfy { $0.x == width - fit.eyeInset })
+            XCTAssertEqual(points.map(\.y), points.map(\.y).sorted(), "nie nach oben")
+            let straight = HangingMessage.points(width: width, above: 170, fit: fit, entersCentered: false)
+            XCTAssertTrue(straight.allSatisfy { $0.x == width - fit.eyeInset })
+        }
+    }
+
+    /// Kurze Nachrichten stehen groß und ganz da, lange gekürzt mit Knopf, lange Wörter brechen nie mitten im Wort.
+    @MainActor
+    func testMessageOnTheHookFitsOrIsCut() {
+        func wording(_ text: String, _ width: CGFloat, _ lines: Int) -> HangingMessage.Wording {
+            HangingMessage.wording(text, width: width, maxLines: lines, typeSize: .xxxLarge)
+        }
+        let short = wording("Ihr Paket wartet, bitte Gebühr zahlen", 268, 3)
+        XCTAssertEqual(short, HangingMessage.Wording(style: .title3, isCut: false))
+        XCTAssertFalse(wording("Ihr Paket wartet, bitte Gebühr zahlen", 251, 2).isCut)
+        XCTAssertTrue(wording(T("demo.scam.long"), 268, 3).isCut)
+        XCTAssertTrue(wording(String(repeating: "ab ", count: 200), 268, 3).isCut)
+        XCTAssertNotEqual(wording("Zustellungsbenachrichtigung", 268, 3).style, .title3)
+    }
+
+    @MainActor
+    func testListenRowStacksForLongWords() {
+        XCTAssertFalse(NoteScreen.stacksListen(width: 420, words: ["Vorlesen", "Pause", "Weiterlesen"], more: "Mehr dazu lesen", typeSize: .large))
+        XCTAssertTrue(NoteScreen.stacksListen(width: 320, words: ["Przeczytaj na głos"], more: "Czytaj więcej", typeSize: .xxxLarge))
+    }
+
+    /// „Kein klares Zeichen“ hängt nie am Haken und sagt es auch nicht.
+    func testOnlyCautionNamesTheHook() {
+        XCTAssertEqual(ScamWords.caption(.caution, source: .text), T("hook.message"))
+        for verdict in [ScamVerdict.likelyHarmless, .unclear, .none] {
+            XCTAssertEqual(ScamWords.caption(verdict, source: .text), T("source.message"))
+        }
+    }
 }

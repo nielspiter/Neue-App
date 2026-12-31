@@ -136,6 +136,23 @@ enum ScreenshotSupport {
     /// `-shotSearch YES`: Suche in „Antworten“ geöffnet, mit Filter.
     static var showsSearch: Bool { UserDefaults.standard.bool(forKey: "shotSearch") }
 
+    /// `-shotScam long|photo|unclear`: die oberste Prüfung mit langer Nachricht, nur mit Foto oder mit dem Urteil „Unklar“ (Testfassung).
+    static var scamSample: String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotScam")
+        #else
+        return nil
+        #endif
+    }
+    /// `-shotNobody YES`: Beispiele ohne Vertrauensperson (Testfassung).
+    static var hasNobody: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "shotNobody")
+        #else
+        return false
+        #endif
+    }
+
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
     static func prepare() {
@@ -148,8 +165,27 @@ enum ScreenshotSupport {
         store.deleteAll()
         for zettel in samples(now: .now) { store.add(zettel) }
         // Damit „… anrufen“ zu sehen ist: ausgedachter Name, Nummer aus dem Bereich, den die Bundesnetzagentur für Filme freihält.
-        UserDefaults.standard.set(T("demo.person"), forKey: Prefs.trustedName)
-        UserDefaults.standard.set("+49 171 39200 01", forKey: Prefs.trustedPhone)
+        UserDefaults.standard.set(hasNobody ? "" : T("demo.person"), forKey: Prefs.trustedName)
+        UserDefaults.standard.set(hasNobody ? "" : "+49 171 39200 01", forKey: Prefs.trustedPhone)
+    }
+
+    /// Die oberste Prüfung der Beispiele, auf Wunsch in einem Sonderfall.
+    private static func scamZettel(date: Date) -> Zettel {
+        let note = DemoNotes.note(for: .scam)
+        switch scamSample {
+        case "long":
+            return Zettel(date: date, mode: .scam, question: T("demo.scam.long"), photoCount: 0, note: note, source: .text)
+        case "photo":
+            return Zettel(date: date, mode: .scam, question: "", photoCount: 1, note: note, source: .photo)
+        case "unclear":
+            let unclear = HelperNote(
+                mode: "scam", title: T("net.title.unclear"), shortAnswer: T("net.answer.unclear"),
+                scam: HelperNote.ScamPart(verdict: "unclear", whatToDo: [T("net.todo.trusted"), T("net.todo.keep")])
+            )
+            return Zettel(date: date, mode: .scam, question: T("demo.call.question"), photoCount: 0, note: unclear, source: .call)
+        default:
+            return Zettel(date: date, mode: .scam, question: T("demo.scam.question"), photoCount: 0, note: note, source: .text)
+        }
     }
 
     /// Fünf Beispiele: zwei von heute, drei von gestern.
@@ -167,7 +203,7 @@ enum ScreenshotSupport {
         )
         let order = HelperNote(title: T("demo.q3.title"), shortAnswer: T("demo.q3.answer"))
         return [
-            Zettel(date: at(0, 9, 44), mode: .scam, question: T("demo.scam.question"), photoCount: 0, note: DemoNotes.note(for: .scam), source: .text),
+            scamZettel(date: at(0, 9, 44)),
             Zettel(date: at(0, 9, 41), mode: .question, question: T("demo.q.question"), photoCount: 0, note: DemoNotes.note(for: .question)),
             Zettel(date: at(1, 16, 5), mode: .question, question: T("demo.q2.question"), photoCount: 0, note: size),
             Zettel(date: at(1, 11, 30), mode: .scam, question: T("demo.call.question"), photoCount: 0, note: call, source: .call),

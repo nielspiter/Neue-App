@@ -59,4 +59,20 @@ dark
 08e-dunkel-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
 08f-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 08g-dunkel-profil -shotStage 2 -seedDemo YES -shotProfile YES
+04n-vorsicht-neu-dunkel -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold
+04n-unklar-neu-dunkel -shotStage 2 -seedDemo YES -shotNote scam -shotScam unclear -lookVariant bold
+04n-kein-klares-zeichen-neu-dunkel -shotStage 2 -seedDemo YES -shotNote harmless -lookVariant bold
 light
+# Neue Gestaltung des Ergebnisses: Die Nachricht hängt am Haken
+04n-vorsicht-neu -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold
+04n-vorsicht-neu-lang -shotStage 2 -seedDemo YES -shotNote scam -shotScam long -lookVariant bold
+04n-vorsicht-neu-nur-foto -shotStage 2 -seedDemo YES -shotNote scam -shotScam photo -lookVariant bold
+04n-vorsicht-neu-niemand -shotStage 2 -seedDemo YES -shotNote scam -shotNobody YES -lookVariant bold
+04n-unklar-neu -shotStage 2 -seedDemo YES -shotNote scam -shotScam unclear -lookVariant bold
+04n-kein-klares-zeichen-neu -shotStage 2 -seedDemo YES -shotNote harmless -lookVariant bold
+04n-vorsicht-neu-pl -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+04n-vorsicht-neu-lang-pl -shotStage 2 -seedDemo YES -shotNote scam -shotScam long -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+04n-kein-klares-zeichen-neu-pl -shotStage 2 -seedDemo YES -shotNote harmless -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+04n-vorsicht-neu-fr -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold -AppleLanguages (fr) -AppleLocale fr_FR
+04n-vorsicht-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold -prefs.textSize largest
+04n-kein-klares-zeichen-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNote harmless -lookVariant bold -prefs.textSize largest

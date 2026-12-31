@@ -31,6 +31,8 @@ enum Look {
     static let highlight = dynamic(light: 0xDDF1E7, dark: 0x123326)
     /// Urteil „Vorsicht“, Notfall. Sonst nirgends.
     static let caution = dynamic(light: 0xC5233B, dark: 0xFF7A8A)
+    /// Loch in der Karte, durch das der Haken kommt.
+    static let hole = dynamic(light: 0x4E5462, dark: 0x050507)
     /// Zeile „Schon geklickt oder bezahlt?“ (Fläche und Schrift).
     static let alarmFill = dynamic(light: 0xFCEBEE, dark: 0x3A1219)
     static let alarmInk = dynamic(light: 0xA8182F, dark: 0xFFA3AE)

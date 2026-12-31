@@ -125,6 +125,7 @@
 "demo.q3.question" = "How do I set up a standing order?";
 "demo.q3.title" = "Setting up a standing order";
 "demo.scam.answer" = "This is how scammers write when they want your card details.";
+"demo.scam.long" = "Dear customer, your parcel could not be delivered today because a fee is unpaid. Please pay €1.99 today using the link, otherwise the parcel will be returned to the sender.";
 "demo.scam.more" = "Messages like this go to a great many people at once. Many of them really are waiting for a parcel.";
 "demo.scam.question" = "Your parcel is waiting, please pay a fee";
 "demo.scam.reason1" = "A small fee is to be paid quickly through a link.";
@@ -145,6 +146,9 @@
 "lang.system" = "Same as iPhone";
 "limit.free" = "Today’s %d free questions are used up. There will be new ones tomorrow, or you can choose Premium.";
 "limit.premium" = "Today’s limit of %d questions has been reached. You can continue tomorrow.";
+"look.bold" = "New";
+"look.classic" = "Current";
+"look.title" = "Design for testing";
 "mic.intro.continue" = "Continue";
 "mic.intro.later" = "I’d rather type";
 "mic.intro.next.hint" = "Your iPhone will now ask twice for permission. Tap “Allow” or “OK” both times.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Explain more simply";
 "note.youAsked" = "Your question: %@";
 "notes.delete" = "Delete answer";
+"notes.deleteFailed" = "The answers could not be deleted. Please try again.";
 "notes.deleted" = "Answer deleted";
 "notes.empty.button" = "Ask a first question";
 "notes.empty.text" = "Every answer is kept here so that you can find it again.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "No answer matches. Please try another word.";
 "notes.open" = "Open answer";
 "notes.saveFailed" = "The last answer could not be saved. Your iPhone storage may be full.";
-"notes.deleteFailed" = "The answers could not be deleted. Please try again.";
 "notes.search" = "Search answers";
 "notes.search.clear" = "Clear search";
 "notes.search.speak" = "Say a search word";

@@ -330,8 +330,13 @@ struct FixedSteps: View {
     let isReading: Bool
     /// Steht keine Karte darüber, beginnt die Schnur mit einem umwickelten Ende.
     var startsHere = false
+    /// Neue Gestaltung (`LookVariant.bold`): Die Schnur trägt den Haken, die Schritte stehen ohne sie, mit Kreisen am linken Rand.
+    var showsCord = true
+    var gap: CGFloat = 10
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
+    /// Kreis ohne Schnur: so hoch wie eine Zeile der Werkseinstellung.
+    static let plainSide: CGFloat = 28
     /// So weit läuft die Schnur hinter Karte und Knopf, damit an den runden Ecken keine Lücke bleibt.
     private static let overlap: CGFloat = 8
 
@@ -341,15 +346,15 @@ struct FixedSteps: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 14 : 10) {
+        VStack(alignment: .leading, spacing: isLarge ? 14 : gap) {
             ForEach(Array(Self.items.enumerated()), id: \.offset) { index, item in
                 row(index + 1, item)
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, showsCord ? 14 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .leading) {
-            if !isLarge, verdict.hasCord {
+            if !isLarge, showsCord, verdict.hasCord {
                 CordColumn(tone: verdict.cordTone, startsHere: startsHere)
                     .padding(.top, startsHere ? -4 : -Self.overlap)
                     .padding(.bottom, -Self.overlap)
@@ -360,7 +365,7 @@ struct FixedSteps: View {
 
     private func row(_ number: Int, _ item: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            if !isLarge { badge(number).frame(width: CordColumn.center * 2) }
+            if !isLarge { badge(number).frame(width: showsCord ? CordColumn.center * 2 : Self.plainSide) }
             Text(verbatim: isLarge ? "\(number). \(item)" : item)
                 .font(Look.lead.weight(.semibold))
                 .foregroundStyle(Look.ink)
@@ -373,7 +378,7 @@ struct FixedSteps: View {
     }
 
     private func badge(_ number: Int) -> some View {
-        let side: CGFloat = min(circle, CordColumn.center * 2 - 6)
+        let side: CGFloat = min(circle, showsCord ? CordColumn.center * 2 - 6 : Self.plainSide)
         return Text(verbatim: String(number))
             .font(.system(size: side * 0.58, weight: .semibold))
             .foregroundStyle(verdict.hasCord ? Look.paper : verdict.color)
@@ -387,6 +392,7 @@ struct FixedSteps: View {
 
 /// „In Not? 112 anrufen“ als kurzer roter Verweis neben „Vorlesen“. Ohne belegte Nummer der Satz „örtlicher Notruf“.
 struct EmergencyLink: View {
+    var minHeight: CGFloat = 48
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -397,7 +403,7 @@ struct EmergencyLink: View {
                     .foregroundStyle(Look.alarmInk)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 48)
+                    .frame(minHeight: minHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

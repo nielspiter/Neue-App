@@ -125,6 +125,7 @@
 "demo.q3.question" = "Wie richte ich einen Dauerauftrag ein?";
 "demo.q3.title" = "So geht der Dauerauftrag";
 "demo.scam.answer" = "So schreiben Betrüger, die an Ihre Kartendaten wollen.";
+"demo.scam.long" = "Sehr geehrter Kunde, Ihr Paket konnte heute nicht zugestellt werden, weil eine Gebühr offen ist. Bitte zahlen Sie 1,99 € noch heute über den Link, sonst geht die Sendung an den Absender zurück.";
 "demo.scam.more" = "Solche Nachrichten gehen an sehr viele Menschen zugleich. Viele warten gerade wirklich auf ein Paket.";
 "demo.scam.question" = "Ihr Paket wartet, bitte Gebühr zahlen";
 "demo.scam.reason1" = "Eine kleine Gebühr soll schnell über einen Link bezahlt werden.";
@@ -145,6 +146,9 @@
 "lang.system" = "Wie das iPhone";
 "limit.free" = "Die %d Gratis-Fragen für heute sind aufgebraucht. Morgen gibt es neue, oder Sie wählen Premium.";
 "limit.premium" = "Für heute ist die Grenze von %d Fragen erreicht. Morgen geht es weiter.";
+"look.bold" = "Neu";
+"look.classic" = "Bisher";
+"look.title" = "Gestaltung zum Testen";
 "mic.intro.continue" = "Weiter";
 "mic.intro.later" = "Lieber schreiben";
 "mic.intro.next.hint" = "Gleich fragt Ihr iPhone zweimal nach Erlaubnis. Tippen Sie beide Male auf „Erlauben“ bzw. „OK“.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Nochmal einfacher";
 "note.youAsked" = "Ihre Frage: %@";
 "notes.delete" = "Antwort löschen";
+"notes.deleteFailed" = "Die Antworten konnten nicht gelöscht werden. Bitte versuchen Sie es noch einmal.";
 "notes.deleted" = "Antwort gelöscht";
 "notes.empty.button" = "Erste Frage stellen";
 "notes.empty.text" = "Jede Antwort wird hier aufgehoben, damit Sie sie wiederfinden.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Keine Antwort passt dazu. Versuchen Sie ein anderes Wort.";
 "notes.open" = "Antwort öffnen";
 "notes.saveFailed" = "Die letzte Antwort konnte nicht gespeichert werden. Vielleicht ist der Speicher Ihres iPhones voll.";
-"notes.deleteFailed" = "Die Antworten konnten nicht gelöscht werden. Bitte versuchen Sie es noch einmal.";
 "notes.search" = "Antworten suchen";
 "notes.search.clear" = "Suche leeren";
 "notes.search.speak" = "Suchwort sprechen";

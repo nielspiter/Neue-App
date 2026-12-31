@@ -125,6 +125,7 @@
 "demo.q3.question" = "¿Cómo hago una transferencia periódica?";
 "demo.q3.title" = "La transferencia periódica";
 "demo.scam.answer" = "Así escriben los estafadores que quieren los datos de su tarjeta.";
+"demo.scam.long" = "Estimado cliente: hoy no se ha podido entregar su paquete porque hay una tasa pendiente. Pague 1,99 € hoy mismo con el enlace; si no, el paquete se devolverá al remitente.";
 "demo.scam.more" = "Estos mensajes llegan a muchísima gente a la vez. Muchos esperan de verdad un paquete.";
 "demo.scam.question" = "Su paquete espera, pague una tasa";
 "demo.scam.reason1" = "Piden pagar rápido una pequeña tasa con un enlace.";
@@ -145,6 +146,9 @@
 "lang.system" = "Como el iPhone";
 "limit.free" = "Las %d preguntas gratis de hoy se han agotado. Mañana habrá nuevas, o puede elegir Premium.";
 "limit.premium" = "Se ha alcanzado el límite de %d preguntas de hoy. Mañana puede continuar.";
+"look.bold" = "Nuevo";
+"look.classic" = "Actual";
+"look.title" = "Diseño de prueba";
 "mic.intro.continue" = "Continuar";
 "mic.intro.later" = "Prefiero escribir";
 "mic.intro.next.hint" = "Su iPhone pedirá permiso dos veces. Toque «Permitir» u «OK» las dos veces.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Más sencillo";
 "note.youAsked" = "Su pregunta: %@";
 "notes.delete" = "Borrar la respuesta";
+"notes.deleteFailed" = "No se han podido borrar las respuestas. Inténtelo de nuevo.";
 "notes.deleted" = "Respuesta borrada";
 "notes.empty.button" = "Hacer una pregunta";
 "notes.empty.text" = "Cada respuesta se guarda aquí para que la vuelva a encontrar.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Ninguna respuesta coincide. Pruebe otra palabra.";
 "notes.open" = "Abrir la respuesta";
 "notes.saveFailed" = "No se pudo guardar la última respuesta. Quizá la memoria de su iPhone esté llena.";
-"notes.deleteFailed" = "No se han podido borrar las respuestas. Inténtelo de nuevo.";
 "notes.search" = "Buscar";
 "notes.search.clear" = "Borrar la búsqueda";
 "notes.search.speak" = "Decir la palabra";

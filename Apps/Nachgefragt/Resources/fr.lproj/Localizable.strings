@@ -125,6 +125,7 @@
 "demo.q3.question" = "Comment faire un virement permanent ?";
 "demo.q3.title" = "Faire un virement permanent";
 "demo.scam.answer" = "C’est ainsi qu’écrivent les escrocs qui veulent vos données de carte.";
+"demo.scam.long" = "Cher client, votre colis n’a pas pu être livré aujourd’hui car des frais sont impayés. Veuillez payer 1,99 € dès aujourd’hui par le lien, sinon le colis sera renvoyé à l’expéditeur.";
 "demo.scam.more" = "Ces messages partent à beaucoup de gens en même temps. Beaucoup attendent vraiment un colis.";
 "demo.scam.question" = "Votre colis attend, veuillez payer des frais";
 "demo.scam.reason1" = "De petits frais doivent être payés vite par un lien.";
@@ -145,6 +146,9 @@
 "lang.system" = "Comme l’iPhone";
 "limit.free" = "Les %d questions gratuites du jour sont utilisées. Il y en aura de nouvelles demain, ou vous pouvez choisir Premium.";
 "limit.premium" = "La limite de %d questions pour aujourd’hui est atteinte. Vous pourrez continuer demain.";
+"look.bold" = "Nouvelle";
+"look.classic" = "Actuelle";
+"look.title" = "Présentation à tester";
 "mic.intro.continue" = "Continuer";
 "mic.intro.later" = "Je préfère écrire";
 "mic.intro.next.hint" = "Votre iPhone va demander deux fois l’autorisation. Touchez « Autoriser » ou « OK » les deux fois.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Plus simplement";
 "note.youAsked" = "Votre question : %@";
 "notes.delete" = "Supprimer la réponse";
+"notes.deleteFailed" = "Les réponses n’ont pas pu être supprimées. Veuillez réessayer.";
 "notes.deleted" = "Réponse supprimée";
 "notes.empty.button" = "Poser une question";
 "notes.empty.text" = "Chaque réponse est gardée ici pour que vous la retrouviez.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Aucune réponse ne correspond. Essayez un autre mot.";
 "notes.open" = "Ouvrir la réponse";
 "notes.saveFailed" = "La dernière réponse n’a pas pu être enregistrée. La mémoire de votre iPhone est peut-être pleine.";
-"notes.deleteFailed" = "Les réponses n’ont pas pu être supprimées. Veuillez réessayer.";
 "notes.search" = "Chercher";
 "notes.search.clear" = "Effacer la recherche";
 "notes.search.speak" = "Dire un mot à chercher";

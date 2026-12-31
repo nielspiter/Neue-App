@@ -125,6 +125,7 @@
 "demo.q3.question" = "Jak ustawić zlecenie stałe?";
 "demo.q3.title" = "Zlecenie stałe";
 "demo.scam.answer" = "Tak piszą oszuści, którzy chcą zdobyć dane karty.";
+"demo.scam.long" = "Szanowny Kliencie, dziś nie udało się doręczyć paczki, ponieważ nie uiszczono opłaty. Prosimy zapłacić 1,99 € jeszcze dziś przez link, inaczej paczka wróci do nadawcy.";
 "demo.scam.more" = "Takie wiadomości trafiają naraz do bardzo wielu osób. Wiele z nich naprawdę czeka na paczkę.";
 "demo.scam.question" = "Paczka czeka, proszę dopłacić";
 "demo.scam.reason1" = "Małą opłatę trzeba szybko zapłacić przez link.";
@@ -145,6 +146,9 @@
 "lang.system" = "Jak w iPhonie";
 "limit.free" = "Dzisiejsze bezpłatne pytania (%d) zostały wykorzystane. Jutro będą nowe albo można wybrać Premium.";
 "limit.premium" = "Osiągnięto dzisiejszy limit %d pytań. Jutro można kontynuować.";
+"look.bold" = "Nowy";
+"look.classic" = "Obecny";
+"look.title" = "Wygląd do testów";
 "mic.intro.continue" = "Dalej";
 "mic.intro.later" = "Wolę pisać";
 "mic.intro.next.hint" = "iPhone zapyta teraz dwa razy o zgodę. Proszę za każdym razem dotknąć „Zezwól” lub „OK”.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Prościej";
 "note.youAsked" = "Pytanie: %@";
 "notes.delete" = "Usuń odpowiedź";
+"notes.deleteFailed" = "Nie udało się usunąć odpowiedzi. Proszę spróbować ponownie.";
 "notes.deleted" = "Odpowiedź usunięta";
 "notes.empty.button" = "Zadaj pytanie";
 "notes.empty.text" = "Każda odpowiedź zostaje tutaj, aby można było do niej wrócić.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Żadna odpowiedź nie pasuje. Proszę spróbować innego słowa.";
 "notes.open" = "Otwórz odpowiedź";
 "notes.saveFailed" = "Nie udało się zapisać ostatniej odpowiedzi. Być może pamięć iPhone’a jest pełna.";
-"notes.deleteFailed" = "Nie udało się usunąć odpowiedzi. Proszę spróbować ponownie.";
 "notes.search" = "Szukaj odpowiedzi";
 "notes.search.clear" = "Wyczyść wyszukiwanie";
 "notes.search.speak" = "Powiedz szukane słowo";

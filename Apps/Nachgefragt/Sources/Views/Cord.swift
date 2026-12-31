@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Die Schnur (Markenzeichen): verschlungen = Frage, gerade = Antwort, Haken = Betrug. Alles gezeichnet, keine Bilddateien.
 // Rechnung in `CordTrack` (ohne Oberfläche testbar), Aussehen in `CordInk`. VoiceOver überspringt jede Zeichnung.
@@ -554,6 +555,205 @@ struct HookPicture: View {
             CordInk.hook(eye: CGPoint(x: 12 * scale, y: 12 * scale), scale: scale, tone: tone, in: context)
         }
         .frame(width: 90 * scale, height: 148 * scale)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+// MARK: Neue Gestaltung (`LookVariant.bold`): Die Nachricht hängt am Haken
+
+/// Maße der neuen Ergebnis-Seite nach Höhe des Bildschirms (ohne Statusleiste). Die Textgrößen bleiben überall gleich,
+/// nur auf iPhone SE und mini ist das große Wort 52 statt 62 pt hoch, damit die drei Regeln und der Anruf Platz haben.
+enum HookFit {
+    case low, compact, roomy
+
+    static func of(_ height: CGFloat) -> HookFit {
+        if NoteScreen.isLow(height) { return .low }
+        return height < 800 ? .compact : .roomy
+    }
+
+    /// Größe des Hakens.
+    var scale: CGFloat {
+        switch self {
+        case .low: return 0.56
+        case .compact: return 0.66
+        case .roomy: return 0.94
+        }
+    }
+    var cordWidth: CGFloat { self == .roomy ? 10 : 7 }
+    /// Platz für „Zurück“ über dem Urteil.
+    var top: CGFloat {
+        switch self {
+        case .low: return 50
+        case .compact: return 54
+        case .roomy: return 62
+        }
+    }
+    var cardPadding: CGFloat { self == .roomy ? 20 : 10 }
+    /// Zwischen Urteil und Karte: Dort sitzt die Öse.
+    var aboveCard: CGFloat { self == .roomy ? 34 : 14 }
+    /// Zwischen Karte und Schritten; die schräge Karte ragt links unten bis zu 12 pt weiter herunter.
+    var belowCard: CGFloat { self == .roomy ? 24 : 14 }
+    var stepGap: CGFloat { self == .roomy ? 10 : 4 }
+    var aboveCall: CGFloat { self == .roomy ? 14 : 6 }
+    /// Weicher Auslauf über der festen Zeile; auf niedrigen Bildschirmen zählt jeder Punkt.
+    var fade: CGFloat { self == .low ? 0 : 8 }
+    var maxLines: Int { self == .roomy ? 3 : 2 }
+
+    /// Abstand der Öse vom rechten Rand der Karte.
+    var eyeInset: CGFloat { 7 + 76 * scale }
+    /// Freier Rand rechts neben Urteil und Satz, damit die Schnur nie durch Wörter läuft.
+    var headMargin: CGFloat { eyeInset + 8 }
+    /// Freier Rand rechts neben der Nachricht.
+    var textMargin: CGFloat { eyeInset + 14 }
+    /// So hoch ist die Karte mindestens, damit das Loch darin liegt.
+    var cardHeight: CGFloat { 82 * scale + 14 }
+}
+
+/// Die geprüfte Nachricht. Bei „Vorsicht“ hängt sie schräg am Haken: Die Schnur kommt von oben, der Schaft läuft hinter der Karte, der
+/// Bogen kommt durch ein Loch nach vorn. Bei jedem anderen Urteil liegt sie gerade da, ohne Schnur und Haken.
+struct HangingMessage: View {
+    let caption: String
+    let message: String
+    /// Nur Fotos, kein Text: Dann steht ein Bildzeichen vor der Anzahl.
+    let isPhoto: Bool
+    let hangs: Bool
+    let fit: HookFit
+    /// Breite der Karte.
+    let width: CGFloat
+    let entersCentered: Bool
+    @State private var showsAll = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Raum, in dem die Karte ihren Abstand vom oberen Rand der Seite misst.
+    static let space = "hanging"
+    /// Länge der Schnur über dem oberen Rand, damit beim Ziehen nach unten kein Ende zu sehen ist.
+    nonisolated static let reach: CGFloat = 494
+
+    /// Schrift und Kürzung einer Nachricht.
+    struct Wording: Equatable {
+        let style: Font.TextStyle
+        let isCut: Bool
+    }
+
+    /// Größte Schrift, in der die Nachricht ganz auf die Karte passt und kein Wort mitten im Wort bricht (6 % Luft).
+    /// Passt auch die kleinste nicht, wird gekürzt und ein Knopf zeigt den Rest.
+    nonisolated static func wording(_ message: String, width: CGFloat, maxLines: Int, typeSize: DynamicTypeSize) -> Wording {
+        guard message.count <= 300 else { return Wording(style: .subheadline, isCut: true) }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let styles: [(Font.TextStyle, UIFont.TextStyle)] = [(.title3, .title3), (.body, .body), (.subheadline, .subheadline)]
+        let words: [String] = message.split(whereSeparator: \.isWhitespace).map(String.init)
+        for (style, uiStyle) in styles {
+            let size: CGFloat = UIFont.preferredFont(forTextStyle: uiStyle, compatibleWith: traits).pointSize
+            let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+            let widest: CGFloat = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+            let box = CGSize(width: width / 1.03, height: .greatestFiniteMagnitude)
+            let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+            let bounds: CGRect = (message as NSString).boundingRect(with: box, options: options, attributes: [.font: font], context: nil)
+            let isWhole: Bool = bounds.height <= font.lineHeight * (CGFloat(maxLines) + 0.5)
+            // Eine lange Internet-Adresse passt in keiner Schrift in eine Zeile; in der kleinsten darf sie umbrechen.
+            let keepsWords: Bool = widest * 1.06 <= width || style == .subheadline
+            if isWhole && keepsWords { return Wording(style: style, isCut: false) }
+        }
+        return Wording(style: .subheadline, isCut: true)
+    }
+
+    private var eyeX: CGFloat { width - fit.eyeInset }
+    private var eyeY: CGFloat { -52 * fit.scale }
+
+    var body: some View {
+        let margin: CGFloat = hangs ? fit.textMargin : 20
+        let wording = Self.wording(message, width: width - 20 - margin, maxLines: fit.maxLines, typeSize: typeSize)
+        let tilt: Double = hangs && !showsAll ? -2 : 0
+        let anchor = UnitPoint(x: eyeX / max(width, 1), y: 0)
+        return card(wording)
+            .padding(.leading, 20)
+            .padding(.trailing, margin)
+            .padding(.vertical, fit.cardPadding)
+            .frame(maxWidth: .infinity, minHeight: hangs ? fit.cardHeight : nil, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Look.card)
+                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
+            }
+            .rotationEffect(.degrees(tilt), anchor: anchor)
+            .background(alignment: .topLeading) { if hangs { rope } }
+            .overlay(alignment: .topLeading) { if hangs { bend } }
+    }
+
+    private func card(_ wording: Wording) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                if isPhoto { Image(systemName: "photo").foregroundStyle(Look.mute).accessibilityHidden(true) }
+                Text(verbatim: message)
+                    .lineLimit(wording.isCut && !showsAll ? fit.maxLines : nil)
+            }
+            .font(.system(wording.style, design: .default, weight: wording.isCut ? .regular : .semibold))
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(caption). \(message)")
+            if wording.isCut {
+                Button(showsAll ? T("note.message.less") : T("note.message.all")) {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { showsAll.toggle() }
+                }
+                .font(Look.linkFont)
+                .foregroundStyle(Look.accentText)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+            }
+        }
+    }
+
+    /// Schnur und ganzer Haken hinter der Karte.
+    private var rope: some View {
+        GeometryReader { proxy in
+            let above: CGFloat = proxy.frame(in: .named(Self.space)).minY
+            let top: CGFloat = above + Self.reach
+            let points: [CGPoint] = Self.points(width: proxy.size.width, above: above, fit: fit, entersCentered: entersCentered)
+            let eye = CGPoint(x: eyeX, y: top + eyeY)
+            Canvas { context, _ in
+                let track = CordTrack(through: points, width: fit.cordWidth)
+                CordInk.draw(track, width: fit.cordWidth, tone: .red, ground: Look.paper, in: context)
+                CordInk.hook(eye: eye, scale: fit.scale, tone: .red, in: context)
+            }
+            .frame(width: proxy.size.width, height: top + 90 * fit.scale)
+            .offset(y: -top)
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    /// Verlauf der Schnur im Maß von `rope` (y = 0 liegt `reach` über dem oberen Rand der Seite). Mit Aussparung kommt sie dahinter
+    /// hervor wie auf „Betrug?“ und biegt unter der Statusleiste zur Öse ab, sonst hängt sie gerade.
+    nonisolated static func points(width: CGFloat, above: CGFloat, fit: HookFit, entersCentered: Bool) -> [CGPoint] {
+        let eye: CGFloat = width - fit.eyeInset
+        let end: CGFloat = reach + above - 60 * fit.scale
+        guard entersCentered else { return [CGPoint(x: eye, y: 0), CGPoint(x: eye, y: end)] }
+        let start: CGFloat = width / 2 + 38
+        let way: CGFloat = eye - start
+        return [
+            CGPoint(x: start, y: 0), CGPoint(x: start, y: reach - 40), CGPoint(x: start, y: reach - 20),
+            CGPoint(x: start + way * 0.2, y: reach), CGPoint(x: eye - way * 0.2, y: reach + 26),
+            CGPoint(x: eye, y: reach + 52), CGPoint(x: eye, y: end)
+        ]
+    }
+
+    /// Das Loch und davor der Bogen mit der Spitze.
+    private var bend: some View {
+        let scale: CGFloat = fit.scale
+        let top: CGFloat = 60 * scale
+        let eye = CGPoint(x: eyeX, y: top + eyeY)
+        let hole = CGPoint(x: eye.x + 30 * scale, y: eye.y + 126 * scale)
+        return Canvas { context, size in
+            let box = CGRect(x: hole.x - 11 * scale, y: hole.y - 8.5 * scale, width: 22 * scale, height: 17 * scale)
+            context.fill(Path(ellipseIn: box), with: .color(Look.hole))
+            var front = context
+            front.clip(to: Path(CGRect(x: hole.x, y: 0, width: size.width, height: size.height)))
+            CordInk.hook(eye: eye, scale: scale, tone: .red, in: front)
+        }
+        .frame(width: width, height: 150 * scale)
+        .offset(y: -top)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }

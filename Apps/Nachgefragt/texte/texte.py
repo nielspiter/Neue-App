@@ -13,6 +13,22 @@ T = {
     "common.cancel": ["Abbrechen", "Cancel", "Annuler", "Cancelar", "Annulla", "Cancelar", "Annuleren", "Anuluj"],
     "lang.system": ["Wie das iPhone", "Same as iPhone", "Comme l’iPhone", "Como el iPhone", "Come l’iPhone", "Como o iPhone", "Zoals de iPhone", "Jak w iPhonie"],
 
+    # Umschalter der Testversionen
+    "look.title": ["Gestaltung zum Testen", "Design for testing", "Présentation à tester", "Diseño de prueba", "Aspetto da provare", "Visual para testar", "Vormgeving om te testen", "Wygląd do testów"],
+    "look.classic": ["Bisher", "Current", "Actuelle", "Actual", "Attuale", "Atual", "Huidig", "Obecny"],
+    "look.bold": ["Neu", "New", "Nouvelle", "Nuevo", "Nuovo", "Novo", "Nieuw", "Nowy"],
+    # Lange Nachricht, nur für Bildschirmfotos
+    "demo.scam.long": [
+        "Sehr geehrter Kunde, Ihr Paket konnte heute nicht zugestellt werden, weil eine Gebühr offen ist. Bitte zahlen Sie 1,99 € noch heute über den Link, sonst geht die Sendung an den Absender zurück.",
+        "Dear customer, your parcel could not be delivered today because a fee is unpaid. Please pay €1.99 today using the link, otherwise the parcel will be returned to the sender.",
+        "Cher client, votre colis n’a pas pu être livré aujourd’hui car des frais sont impayés. Veuillez payer 1,99 € dès aujourd’hui par le lien, sinon le colis sera renvoyé à l’expéditeur.",
+        "Estimado cliente: hoy no se ha podido entregar su paquete porque hay una tasa pendiente. Pague 1,99 € hoy mismo con el enlace; si no, el paquete se devolverá al remitente.",
+        "Gentile cliente, oggi non è stato possibile consegnare il suo pacco perché manca il pagamento di una tassa. Paghi 1,99 € oggi stesso con il link, altrimenti il pacco tornerà al mittente.",
+        "Estimado cliente, a sua encomenda não pôde ser entregue hoje porque falta pagar uma taxa. Pague 1,99 € ainda hoje através da ligação, caso contrário a encomenda será devolvida ao remetente.",
+        "Geachte klant, uw pakket kon vandaag niet worden bezorgd omdat er nog kosten openstaan. Betaal vandaag nog € 1,99 via de link, anders gaat het pakket terug naar de afzender.",
+        "Szanowny Kliencie, dziś nie udało się doręczyć paczki, ponieważ nie uiszczono opłaty. Prosimy zapłacić 1,99 € jeszcze dziś przez link, inaczej paczka wróci do nadawcy.",
+    ],
+
     # Menü
     "tab.ask": ["Fragen", "Ask", "Demander", "Preguntar", "Chiedere", "Perguntar", "Vragen", "Zapytaj"],
     "tab.scam": ["Betrug?", "Scam?", "Arnaque ?", "¿Estafa?", "Truffa?", "Burla?", "Oplichting?", "Oszustwo?"],

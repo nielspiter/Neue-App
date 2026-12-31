@@ -125,6 +125,7 @@
 "demo.q3.question" = "Como faço uma transferência permanente?";
 "demo.q3.title" = "A transferência permanente";
 "demo.scam.answer" = "É assim que escrevem os burlões que querem os dados do seu cartão.";
+"demo.scam.long" = "Estimado cliente, a sua encomenda não pôde ser entregue hoje porque falta pagar uma taxa. Pague 1,99 € ainda hoje através da ligação, caso contrário a encomenda será devolvida ao remetente.";
 "demo.scam.more" = "Estas mensagens chegam a muita gente ao mesmo tempo. Muitos estão mesmo à espera de uma encomenda.";
 "demo.scam.question" = "A sua encomenda aguarda, pague uma taxa";
 "demo.scam.reason1" = "Pedem para pagar depressa uma pequena taxa através de uma ligação.";
@@ -145,6 +146,9 @@
 "lang.system" = "Como o iPhone";
 "limit.free" = "As %d perguntas grátis de hoje acabaram. Amanhã há novas, ou pode escolher Premium.";
 "limit.premium" = "O limite de %d perguntas de hoje foi atingido. Amanhã pode continuar.";
+"look.bold" = "Novo";
+"look.classic" = "Atual";
+"look.title" = "Visual para testar";
 "mic.intro.continue" = "Continuar";
 "mic.intro.later" = "Prefiro escrever";
 "mic.intro.next.hint" = "O seu iPhone vai pedir autorização duas vezes. Toque em «Permitir» ou «OK» nas duas vezes.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Mais simples";
 "note.youAsked" = "A sua pergunta: %@";
 "notes.delete" = "Apagar a resposta";
+"notes.deleteFailed" = "Não foi possível apagar as respostas. Tente novamente.";
 "notes.deleted" = "Resposta apagada";
 "notes.empty.button" = "Fazer uma pergunta";
 "notes.empty.text" = "Cada resposta fica guardada aqui para a voltar a encontrar.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Nenhuma resposta corresponde. Experimente outra palavra.";
 "notes.open" = "Abrir a resposta";
 "notes.saveFailed" = "Não foi possível guardar a última resposta. Talvez a memória do iPhone esteja cheia.";
-"notes.deleteFailed" = "Não foi possível apagar as respostas. Tente novamente.";
 "notes.search" = "Procurar";
 "notes.search.clear" = "Limpar a procura";
 "notes.search.speak" = "Dizer a palavra a procurar";

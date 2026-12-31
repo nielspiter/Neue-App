@@ -14,6 +14,7 @@ struct ProfileView: View {
     @AppStorage(Prefs.textSize) private var textSize = TextSize.large.rawValue
     @AppStorage(Prefs.trustedName) private var trustedName = ""
     @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmNotes = false
     @State private var editsTrusted = false
 
@@ -34,7 +35,10 @@ struct ProfileView: View {
                     row(vertical: 0) { premiumRow }
                     row { accountNote }
                     row { notesPart }
-                    row { subscriptionNote }
+                    Group {
+                        row { subscriptionNote }
+                        if LookVariant.isTestBuild { row(vertical: 0) { lookRow } }
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -165,6 +169,20 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("profile.language.footer"))
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung des Ergebnisses „Vorsicht“.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            ForEach(LookVariant.allCases) { choice in
+                Button(choice.title) { lookRaw = choice.rawValue }
+            }
+        } label: {
+            settingLabel(T("look.title"), value: chosen.title, showsLine: false)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     @ViewBuilder

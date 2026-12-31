@@ -125,6 +125,7 @@
 "demo.q3.question" = "Hoe stel ik een periodieke overboeking in?";
 "demo.q3.title" = "Periodieke overboeking";
 "demo.scam.answer" = "Zo schrijven oplichters die uw kaartgegevens willen.";
+"demo.scam.long" = "Geachte klant, uw pakket kon vandaag niet worden bezorgd omdat er nog kosten openstaan. Betaal vandaag nog € 1,99 via de link, anders gaat het pakket terug naar de afzender.";
 "demo.scam.more" = "Zulke berichten gaan naar heel veel mensen tegelijk. Velen wachten echt op een pakket.";
 "demo.scam.question" = "Uw pakket wacht, betaal de kosten";
 "demo.scam.reason1" = "Een klein bedrag moet snel via een link worden betaald.";
@@ -145,6 +146,9 @@
 "lang.system" = "Zoals de iPhone";
 "limit.free" = "De %d gratis vragen van vandaag zijn op. Morgen zijn er nieuwe, of u kiest Premium.";
 "limit.premium" = "De grens van %d vragen voor vandaag is bereikt. Morgen gaat het verder.";
+"look.bold" = "Nieuw";
+"look.classic" = "Huidig";
+"look.title" = "Vormgeving om te testen";
 "mic.intro.continue" = "Verder";
 "mic.intro.later" = "Liever typen";
 "mic.intro.next.hint" = "Uw iPhone vraagt zo twee keer om toestemming. Tik beide keren op ‘Sta toe’ of ‘OK’.";
@@ -202,6 +206,7 @@
 "note.simpler" = "Nog eenvoudiger";
 "note.youAsked" = "Uw vraag: %@";
 "notes.delete" = "Antwoord verwijderen";
+"notes.deleteFailed" = "De antwoorden konden niet worden verwijderd. Probeer het opnieuw.";
 "notes.deleted" = "Antwoord verwijderd";
 "notes.empty.button" = "Eerste vraag stellen";
 "notes.empty.text" = "Elk antwoord wordt hier bewaard, zodat u het terugvindt.";
@@ -214,7 +219,6 @@
 "notes.noMatch" = "Geen antwoord past erbij. Probeer een ander woord.";
 "notes.open" = "Antwoord openen";
 "notes.saveFailed" = "Het laatste antwoord kon niet worden bewaard. Misschien is het geheugen van uw iPhone vol.";
-"notes.deleteFailed" = "De antwoorden konden niet worden verwijderd. Probeer het opnieuw.";
 "notes.search" = "Antwoord zoeken";
 "notes.search.clear" = "Zoekveld leegmaken";
 "notes.search.speak" = "Zoekwoord inspreken";

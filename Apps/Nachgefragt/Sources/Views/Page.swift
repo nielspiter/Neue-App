@@ -76,7 +76,8 @@ private struct NoTopEffect: ViewModifier {
 
 extension View {
     /// Feste Zeile am unteren Rand der Seite. Der Inhalt läuft darüber weich aus und endet nie dahinter.
-    func fixedFoot<Foot: View>(@ViewBuilder _ foot: () -> Foot) -> some View {
+    /// `fade`: Höhe dieses Auslaufs.
+    func fixedFoot<Foot: View>(fade: CGFloat = 30, @ViewBuilder _ foot: () -> Foot) -> some View {
         let bar = foot()
         return safeAreaInset(edge: .bottom, spacing: 0) {
             bar
@@ -84,8 +85,8 @@ extension View {
                 .background(Look.paper)
                 .overlay(alignment: .top) {
                     LinearGradient(colors: [Look.paper.opacity(0), Look.paper], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 30)
-                        .offset(y: -30)
+                        .frame(height: fade)
+                        .offset(y: -fade)
                         .allowsHitTesting(false)
                 }
         }
@@ -179,6 +180,7 @@ struct BackButton: View {
 struct AlarmRow: View {
     /// Neben „Vorlesen“ auf niedrigen Bildschirmen: weniger Luft, eigener Seitenrand entfällt.
     var isSlim = false
+    var radius: CGFloat = 20
     let action: () -> Void
 
     var body: some View {
@@ -197,7 +199,7 @@ struct AlarmRow: View {
             .padding(.trailing, 16)
             .padding(.vertical, isSlim ? 5 : 10)
             .frame(minHeight: isSlim ? 56 : 64)
-            .background(Look.alarmFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Look.alarmFill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

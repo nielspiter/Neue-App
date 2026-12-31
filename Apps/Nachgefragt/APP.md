@@ -42,6 +42,11 @@ Offene Punkte:
   „Schon geklickt oder bezahlt?“. Bei „Vorsicht“ steht der Haken neben dem Wort.
   Ohne Fund: graue Lupe, hohle Kreise, keine Schnur (nie ein Häkchen). Auf niedrigen Bildschirmen (unter 740 pt) stehen Schritte und Anruf vor der
   Nachricht; fest bleibt eine schlanke Zeile mit „Vorlesen“ und „Schon geklickt oder bezahlt?“, Notruf und KI-Hinweis folgen gleich nach dem Anruf.
+- **Neue Fassung des Ergebnisses** (31.12.2026, `LookVariant.bold`, nur in Testversionen, Profil letzte Zeile „Gestaltung zum Testen“,
+  `-lookVariant bold`; vor dem Einreichen `LookVariant.inThisBuild` auf `false`): Bei „Vorsicht“ hängt die Nachricht schräg am Haken, die Schnur kommt von
+  oben. Erster Bildschirm: Urteil, Nachricht, drei Regeln, Anruf, Vorlesen; fest unten „Schon geklickt oder bezahlt?“ und „In Not? 112 anrufen“.
+  Alles Weitere beginnt darunter, „Mehr dazu lesen“ rollt dorthin (erste Zeile: Titel der KI). „Unklar“ (Fragezeichen) und „Kein klares Zeichen“ (Lupe, hohle Kreise)
+  haben eine gerade Karte ohne Schnur und Haken. Maße je Bildschirmhöhe in `HookFit`.
 - Eigener Einstieg (`KlariloRoot`) und eigene Bezahlseite (`KlariloPaywall`, 40 Perlen, die hellen sind gratis); der Kern bleibt unverändert.
 - Rot nur bei „Vorsicht“, „Schon geklickt oder bezahlt?“ und Notruf. Das Wort „Zettel“ gibt es für Nutzer nicht mehr, es heißt „Antwort“.
 - Beispieldaten (`-seedDemo YES`) ersetzen vorhandene Antworten und tragen eine erfundene Vertrauensperson mit Filmnummer ein.
