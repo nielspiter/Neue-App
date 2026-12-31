@@ -89,7 +89,13 @@ struct TrendView: View {
 
     var body: some View {
         Group {
-            if isBold, showsWeekPicture { boldPage } else { classicPage }
+            if isBold, showsWeekPicture {
+                boldPage
+            } else if isBold, range == .month, !typeSize.isAccessibilitySize, let month = monthPicture {
+                boldMonth(month)
+            } else {
+                classicPage
+            }
         }
         .nachtBackground()
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in today = .now }
@@ -485,7 +491,8 @@ struct TrendView: View {
 // MARK: Neue Gestaltung
 
 /// Die Woche als randloses Bild: der Satz am Himmel, darunter die Nächte als aufgehende Sonnen über dem Tal, nach der Bettzeit geordnet.
-/// Direkt unter dem Bild stehen die Zeiträume und die gewählte Nacht; der Schnitt der Woche ragt schon ins erste Bild. 30 Tage, alle Monate, leere Seite und sehr große Schrift zeigen die bisherige Ansicht.
+/// Direkt unter dem Bild stehen die Zeiträume und die gewählte Nacht; der Schnitt der Woche ragt schon ins erste Bild. 30 Tage stehen im selben Bild mit den großen
+/// Durchschnittssonnen, gesperrt mit je einer Sonne pro Woche. Alle Monate, leere Seite und sehr große Schrift zeigen die bisherige Ansicht.
 extension TrendView {
     private var isBold: Bool { LookVariant.make(look) == .bold }
 
@@ -539,9 +546,14 @@ extension TrendView {
     }
 
     private func skyTitle(_ facts: [NightFacts], statement: TrendStatement, size: CGFloat) -> some View {
+        let note: String? = statement.compared.map { T("trend.say.note", $0) } ?? Self.proof(facts)
+        return skyTitle(Self.broken(statement.text), note: note, size: size)
+    }
+
+    private func skyTitle(_ title: String, note: String?, size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            PageTitle(Self.broken(statement.text), size: size)
-            if let note = statement.compared.map({ T("trend.say.note", $0) }) ?? Self.proof(facts) {
+            PageTitle(title, size: size)
+            if let note {
                 Text(note).font(Typo.text(15)).foregroundStyle(Palette.onSky)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -647,6 +659,168 @@ extension TrendView {
         Text(T(key)).font(Typo.scaled(15, weight: .regular, limit: 19)).foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 6)
+    }
+}
+
+// MARK: Neue Gestaltung, 30 Tage
+
+/// Was im Bild der 30 Tage steht.
+struct MonthPicture {
+    let title: String
+    let note: String?
+    let suns: [DawnMonth.Sun]
+    /// Der Vergleich, der schon im Bild steht.
+    var lead: SleepMath.NoteComparison?
+
+    /// Eine oder zwei Durchschnittssonnen, mit denselben Wörtern und Höhen wie in der bisherigen Ansicht.
+    @MainActor static func suns(_ pair: PaywallSuns) -> [DawnMonth.Sun] {
+        let words = pair.words, heights = pair.heights
+        return pair.sides.indices.map { index -> DawnMonth.Sun in
+            DawnMonth.Sun(id: index, height: heights[index], word: words[index], caption: pair.sides[index].caption)
+        }
+    }
+
+    /// Je Woche eine Sonne, ältere grau.
+    static func suns(_ weeks: [SunItem]) -> [DawnMonth.Sun] {
+        weeks.enumerated().map { index, week -> DawnMonth.Sun in
+            DawnMonth.Sun(id: index, height: week.feeling.rounded(), word: week.spoken, caption: week.label, isPale: week.isPale)
+        }
+    }
+}
+
+extension TrendView {
+    /// `nil` = nichts zu zeigen, dann steht die bisherige Seite da.
+    private var monthPicture: MonthPicture? {
+        let picture = isLocked ? lockedMonth : openMonth
+        return picture.suns.isEmpty ? nil : picture
+    }
+
+    private var openMonth: MonthPicture {
+        let facts = self.facts
+        if let lead = Self.lead(SleepMath.comparisons(facts)) {
+            let title = T(lead.withNote > lead.withoutNote ? "trend.note.better" : "trend.note.worse", lead.note.title)
+            let note = T("trend.compare.nights", lead.nightsWith, lead.nightsWithout) + ". " + T("trend.compare.note")
+            let pair = PaywallSuns(item: lead, radius: 0, with: T("trend.compare.on"), without: T("trend.compare.off"))
+            return MonthPicture(title: Self.broken(title), note: note, suns: MonthPicture.suns(pair), lead: lead)
+        }
+        let statement = TrendStatement.make(facts)
+        let note: String? = statement.compared.map { T("trend.say.note", $0) }
+        let pair = PaywallSuns(sides: Self.averages(facts), radius: 0)
+        return MonthPicture(title: Self.broken(statement.text), note: note, suns: MonthPicture.suns(pair))
+    }
+
+    private var lockedMonth: MonthPicture {
+        let preview = PlusPreview.make(usable, days: 30, now: today)
+        let edge = preview.freeFrom.addingTimeInterval(-12 * 3600)
+        let shown = Self.select(preview.facts, days: Self.weekDays, now: today)
+        let older = shown.filter { $0.bedtime < edge }.count
+        let note = preview.isExample ? T("preview.example") : T("trend.locked.weeks", older)
+        return MonthPicture(title: T("trend.locked.title"), note: note, suns: MonthPicture.suns(Self.weekItems(shown, now: today)))
+    }
+
+    private func boldMonth(_ month: MonthPicture) -> some View {
+        GeometryReader { proxy in monthPage(month, proxy: proxy) }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isLocked { FixedAction(content: plusButton) }
+            }
+    }
+
+    private func monthPage(_ month: MonthPicture, proxy: GeometryProxy) -> some View {
+        let width = proxy.size.width, top = proxy.safeAreaInsets.top
+        let plan = DawnMonth.make(width: width, height: proxy.size.height, text: skyText, count: month.suns.count,
+                                  isLocked: isLocked)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                skyTitle(month.title, note: month.note, size: min(32, width * 0.076))
+                    .readsHeight($skyText)
+                    .frame(height: plan.horizon, alignment: .top)
+                monthCaptions(month.suns, plan: plan, width: width)
+                    .padding(.top, plan.caption)
+                VStack(alignment: .leading, spacing: 0) {
+                    rangeTabs.padding(.top, plan.isCompact ? 10 : 18)
+                    if !isLocked { monthRest(lead: month.lead) }
+                }
+                .padding(.horizontal, Metrics.side)
+                .padding(.bottom, Metrics.softEdge(isBig: false))
+            }
+            .overlay(alignment: .topLeading) { monthWords(month.suns, plan: plan, width: width) }
+            .skyPicture(top: top) { monthSky(month.suns, plan: plan, width: width, top: top) }
+            .tracksScroll($isScrolled)
+        }
+        .coordinateSpace(name: SkyPage.space)
+        .softBottom()
+        .shotScroll()
+        .modifier(SkyPage(isScrolled: isScrolled))
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9)) { isRisen = true }
+        }
+    }
+
+    /// Unter dem Bild dasselbe wie in der bisherigen Ansicht. Steht oben ein Vergleich, folgt hier zuerst die Zeit des Zubettgehens.
+    @ViewBuilder private func monthRest(lead: SleepMath.NoteComparison?) -> some View {
+        let facts = self.facts
+        let statement = TrendStatement.make(facts)
+        if lead != nil {
+            PageTitle(statement.compared != nil ? T("trend.midnight") : Self.broken(statement.text), size: 21).padding(.top, 28)
+            suns(facts).padding(.top, 14)
+            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 12) }
+        }
+        values(facts).padding(.top, lead == nil ? 22 : 36)
+        leftRow
+        comparison(without: lead?.note)
+    }
+
+    private func monthSky(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat, top: CGFloat) -> some View {
+        let horizon = top + plan.horizon
+        func center(_ sun: DawnMonth.Sun) -> CGPoint {
+            let lift = isRisen ? plan.lift(sun) : -plan.radius * 1.3
+            return CGPoint(x: plan.centers[sun.id], y: horizon - lift)
+        }
+        return DawnPicture(width: width, horizon: horizon, fadeStart: plan.fade.start, fadeLength: plan.fade.length) {
+            ForEach(suns) { sun in
+                DawnSun(center: center(sun), radius: plan.radius, glow: 0.45)
+                    // Wie bisher: Grau sind die älteren Wochen.
+                    .saturation(sun.isPale ? 0 : 1)
+                    .opacity(sun.isPale ? 0.7 : 1)
+            }
+        }
+    }
+
+    /// Das Wort über jeder Sonne.
+    private func monthWords(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat) -> some View {
+        let isWide = suns.count < 3
+        return ZStack(alignment: .topLeading) {
+            ForEach(suns) { sun in
+                Text(sun.word).font(Typo.scaled(isWide ? 22 : 16, weight: .semibold, limit: isWide ? 25 : 19))
+                    .foregroundStyle(plan.wordLift(sun) > 110 ? Palette.skyWordHigh : Palette.skyWordLow)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.horizontal, 2)
+                    .frame(width: plan.share, height: DawnMonth.word)
+                    .position(x: plan.centers[sun.id], y: plan.horizon - plan.wordLift(sun))
+            }
+        }
+        .frame(width: width, height: plan.horizon, alignment: .topLeading)
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Jede Unterschrift mittig unter ihrer Sonne; VoiceOver liest das Wort dazu.
+    private func monthCaptions(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat) -> some View {
+        let isWide = suns.count < 3
+        return ZStack(alignment: .topLeading) {
+            ForEach(suns) { sun in
+                Text(sun.caption).font(Typo.scaled(isWide ? 16 : 14, weight: isWide ? .semibold : .regular, limit: isWide ? 20 : 17))
+                    .foregroundStyle(isWide ? Palette.ink : Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.horizontal, 2)
+                    .frame(width: plan.share, height: 26)
+                    .accessibilityLabel(sun.caption + ": " + sun.word)
+                    .offset(x: plan.centers[sun.id] - plan.share / 2)
+            }
+        }
+        .frame(width: width, height: 26, alignment: .topLeading)
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 

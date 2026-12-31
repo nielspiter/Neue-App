@@ -156,6 +156,34 @@ final class GestaltungTests: XCTestCase {
         }
     }
 
+    /// 30 Tage: eine, zwei oder vier Sonnen im Seitenrand, ihre Wörter unter dem Satz.
+    func testTheMonthStaysBelowTheTextAndInsideTheMargins() throws {
+        for size in screens {
+            for count in 1...4 {
+                for text in [CGFloat(80), 150, 260] {
+                    let plan = DawnMonth.make(width: size.width, height: size.height, text: text, count: count)
+                    XCTAssertEqual(plan.centers.count, count)
+                    let first = try XCTUnwrap(plan.centers.first), last = try XCTUnwrap(plan.centers.last)
+                    XCTAssertGreaterThanOrEqual(first - plan.radius, Metrics.side - 0.01)
+                    XCTAssertLessThanOrEqual(last + plan.radius, size.width - Metrics.side + 0.01)
+                    XCTAssertGreaterThan(plan.radius, 30)
+                    let best = DawnMonth.Sun(id: 0, height: 5, word: "", caption: "")
+                    XCTAssertGreaterThanOrEqual(plan.horizon - plan.wordLift(best) - DawnMonth.word / 2, text + 15.9, "Unter dem Satz")
+                    XCTAssertLessThan(plan.fade.start + plan.fade.length, plan.caption, "Die Unterschriften stehen unter dem Bild")
+                }
+            }
+        }
+    }
+
+    func testMonthSunsKeepWordsAndHeights() {
+        let pair = PaywallSuns(sides: [PaywallSuns.Side(average: 4.2, caption: "a"), PaywallSuns.Side(average: 2.1, caption: "b")], radius: 0)
+        let suns = MonthPicture.suns(pair)
+        XCTAssertEqual(suns.map(\.height), [4, 2])
+        XCTAssertEqual(suns.map(\.word), [Feeling.title(4), Feeling.title(2)])
+        XCTAssertEqual(suns.map(\.caption), ["a", "b"])
+        XCTAssertTrue(MonthPicture.suns([SunItem]()).isEmpty)
+    }
+
     func testPlusSunsKeepTheirDistance() {
         for width in [CGFloat(375), 393, 420, 440] {
             for plan in [DawnPlus.large, .medium, .small, .compact, .tiny] {

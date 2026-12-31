@@ -281,6 +281,63 @@ struct DawnWeek: Equatable {
     }
 }
 
+/// Verlauf, 30 Tage: zwei große Durchschnittssonnen oder bis zu vier Wochen, jede mit ihrem Wort darüber.
+struct DawnMonth: Equatable {
+    struct Sun: Equatable, Identifiable {
+        let id: Int
+        /// Gefühl, nach dem die Höhe gezeichnet wird.
+        let height: Double
+        let word: String
+        let caption: String
+        var isPale = false
+    }
+
+    let horizon: CGFloat
+    let radius: CGFloat
+    /// Mitten der Sonnen und Platz je Sonne.
+    let centers: [CGFloat]
+    let share: CGFloat
+    let isCompact: Bool
+
+    /// Vom Horizont bis zu den Unterschriften. Das Bild endet darüber.
+    var caption: CGFloat { isCompact ? 40 : 58 }
+    var fade: (start: CGFloat, length: CGFloat) { (caption * 0.28, caption * 0.68) }
+
+    /// Höhe des Worts und sein Platz über der Sonne.
+    static let word: CGFloat = 30
+    /// Höchster Stand der Oberkante über dem Horizont, in Radien.
+    static let top: CGFloat = 1 + DawnPlus.lift(5)
+
+    /// `height` = sichtbare Höhe der Rollfläche, `text` = gemessene Höhe von Satz und Beleg. Gesperrt folgt unter den Zeiträumen nichts mehr.
+    static func make(width: CGFloat, height: CGFloat, text: CGFloat, count: Int, isLocked: Bool = false) -> DawnMonth {
+        let isCompact = height < 640
+        let number = max(1, count)
+        let column: CGFloat = (width - 2 * Metrics.side) / CGFloat(number)
+        let centers: [CGFloat]
+        let most: CGFloat, share: CGFloat
+        if number == 2 {
+            centers = DawnPlus.centers.map { $0 * width }
+            most = min(88, (centers[1] - centers[0] - 12) / 2)
+            share = width * 0.42
+        } else {
+            centers = (0..<number).map { index -> CGFloat in Metrics.side + column * (CGFloat(index) + 0.5) }
+            most = min(88, column / 2 - 4)
+            share = column
+        }
+        let above: CGFloat = text + 16 + word
+        let below: CGFloat = isLocked ? (isCompact ? 150 : 190) : (isCompact ? 200 : 290)
+        let horizon = max(height - below, above + min(most, 52) * top)
+        let radius = min(most, (horizon - above) / top)
+        return DawnMonth(horizon: horizon, radius: radius, centers: centers, share: share, isCompact: isCompact)
+    }
+
+    /// Mitte der Sonne über dem Horizont.
+    func lift(_ sun: Sun) -> CGFloat { DawnPlus.lift(sun.height) * radius }
+
+    /// Mitte des Worts über dem Horizont: über der Sonne.
+    func wordLift(_ sun: Sun) -> CGFloat { lift(sun) + radius + Self.word / 2 }
+}
+
 /// Bezahlseite: Maße des Vergleichsbildes, die größte Fassung zuerst. Höhen ohne die Statusleiste.
 struct DawnPlus: Equatable {
     let horizon: CGFloat
