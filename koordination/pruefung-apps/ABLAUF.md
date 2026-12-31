@@ -411,3 +411,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Runde 18 (je eine weitere Seite der zehn wichtigsten)** gebaut, Lauf mit Fotos läuft: Übungsseite Haltungscheck, Verlauf Pulsbuch, Abschrift Wortlaut, Tagebuch SchlafTagebuch, Strecke JagdKarte, Liste Fangbuch, Angebote Handfest, Pläne BibelGlaube, Wert Kartenwert, Mahlzeiten GainPlate. Entwürfe: `claude/entwuerfe-spitze`, `entwuerfe/runde18`.
 - Alle 46 Apps, deren neuester Stand noch keinen Test hat, stehen in `claude/pruef-lauf` `liste.json`. Store-Texte kommen mit dem grünen Stand auf den App-Zweig.
 - Datenschutzseiten von Wandklar, Monatsrest, Preiswacht, Wiederwert, Schaltpult: Satz zu den 14 Tagen Antwort-Speicher ergänzt (nicht veröffentlicht).
+
+## Nachtrag 31.12., 21:45 Uhr Wien: Runde 18 am Gerät, Runde 19 und 21 gebaut
+- **Strenge Noten 20:45 Uhr (zwei Prüfer, nach Runde 17):** Grünteller 7,55 · Notenpult 7,4 · Spurenfrei 7,1 · Lächelcheck 7,0 · Haarbild 6,75.
+- **Runde 18 am Gerät, blind (neu:heute):** Haltungscheck Übungsseite 7,9:6,6 · SchlafTagebuch Tagebuch 7,8:7,1 · Fangbuch Liste 7,8:6,6 (alle 3:0). Verloren: Pulsbuch Verlauf 6,6:7,5 (0:3), Wortlaut Abschrift 7,2:7,4 (1:2).
+- Beide Verlierer nach der Kritik neu gebaut (Pulsbuch: ruhige Tabelle mit Urteil als Überschrift; Wortlaut: helle Blasen, eine Fortschrittsleiste, Tempo, 15 Sekunden vor und zurück, „Markiert“), UNGETESTET auf claude/pruef2-<app>. Bleiben sie im Vergleich unterlegen, gilt die heutige Seite.
+- **Neue Hauptseiten „Neu“, UNGETESTET, ohne Blindvergleich:** Runde 19 Formwerk, Leichtraum, Fundwert, Zutatenklar, Zeilenweise, Lichtung, Habgut; Runde 21 Stilfaden (claude/pruef-stilfaden-end), Bauchgefuehl, Wohnidee, Pfotencheck. Entwürfe: `claude/entwuerfe-spitze`, `entwuerfe/runde19` bis `runde21`.
+- **Getestet, 0 Fehler, auf dem App-Zweig:** Haltungscheck dd68b6da0 (313), Wortlaut 98196e42f (243), Fangbuch a19af04b9 (304), Pulsbuch a02d0c647 (179); Stände vor den Änderungen dieses Nachtrags.
+- Behobene Testfehler, noch nicht erneut gelaufen: Gruenteller (polnischer Text zu breit), JagdKarte, Preiswacht, Zeilenweise.
+- Falle: Pfotencheck `tools/texte.py` nicht laufen lassen, es löscht neuere Texte.
