@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Etapio";
 "NSCameraUsageDescription" = "Etapio fotografeert uw ruimte om passende inrichtingsideeën voor te stellen.";
 "NSPhotoLibraryUsageDescription" = "Etapio gebruikt een foto uit uw fotobibliotheek als kamerfoto of nafoto.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Etapio";
 "NSCameraUsageDescription" = "Etapio robi zdjęcie wnętrza, by zaproponować pasujące pomysły.";
 "NSPhotoLibraryUsageDescription" = "Etapio używa zdjęcia z biblioteki jako zdjęcia pokoju lub zdjęcia po.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
