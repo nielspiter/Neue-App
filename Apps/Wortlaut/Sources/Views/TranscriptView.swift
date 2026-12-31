@@ -805,7 +805,6 @@ struct TranscriptView: View {
                 summaryHeading(isTask ? T("summary.todo") : T("summary.talked"), inset: ThreadPath.indent)
                 if isTask {
                     TaskAtThread(text: text, size: 24) { checkbox(text, isDone: false) } detail: {
-                        taskState(isDone: false)
                         placeButton(text)
                         listenButton(text)
                     }
@@ -874,7 +873,7 @@ struct TranscriptView: View {
                     .foregroundStyle(isDone ? P.muted : P.ink)
                     // Das Kästchen sagt denselben Satz.
                     .accessibilityHidden(true)
-                taskState(isDone: isDone).padding(.top, 2)
+                if isDone { doneNote.padding(.top, 2) }
                 placeButton(text)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -882,11 +881,11 @@ struct TranscriptView: View {
         .padding(.top, 20)
     }
 
-    /// Der Stand steht als Wort da, nicht nur als Kästchen.
-    private func taskState(isDone: Bool) -> some View {
-        Text(T(isDone ? "summary.done" : "summary.open"))
-            .font(.subheadline.weight(isDone ? .regular : .semibold))
-            .foregroundStyle(isDone ? P.muted : P.brick)
+    /// Der Stand steht als Wort da, nicht nur als Kästchen: „Erledigt“. Was offen ist, sagt schon die Überschrift „Zu erledigen“.
+    private var doneNote: some View {
+        Text(T("summary.done"))
+            .font(.subheadline)
+            .foregroundStyle(P.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -902,7 +901,7 @@ struct TranscriptView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").accessibilityHidden(true)
-                    Text(player.isPlaying ? T("player.pause") : T("summary.listen", TimeText.clock(time))).monospacedDigit()
+                    Text(player.isPlaying ? T("player.pause") : T("summary.listen"))
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -916,6 +915,8 @@ struct TranscriptView: View {
                 .contentShape(shape)
             }
             .buttonStyle(PressStyle())
+            // Die Zeit steht schon in der Zeile darüber („Dr. Brandt, 06:06“); vorgelesen gehört sie dazu.
+            .accessibilityLabel(player.isPlaying ? T("player.pause") : T("summary.listen") + ", " + TimeText.clock(time))
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.top, 12)
         }

@@ -409,6 +409,5 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "plus.sample.week" = "Beispiel: vier Gespräche in einer Woche";
-"summary.open" = "Noch zu erledigen";
 "summary.done" = "Erledigt";
-"summary.listen" = "Stelle anhören, %@";
+"summary.listen" = "Stelle anhören";

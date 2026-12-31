@@ -409,6 +409,5 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "plus.sample.week" = "Example: four conversations in one week";
-"summary.open" = "Still to do";
 "summary.done" = "Done";
-"summary.listen" = "Listen to this part, %@";
+"summary.listen" = "Listen to this part";

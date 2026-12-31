@@ -409,6 +409,5 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "plus.sample.week" = "Przykład: cztery rozmowy w jednym tygodniu";
-"summary.open" = "Do zrobienia";
 "summary.done" = "Zrobione";
-"summary.listen" = "Posłuchaj fragmentu, %@";
+"summary.listen" = "Posłuchaj fragmentu";

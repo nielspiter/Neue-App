@@ -199,8 +199,8 @@ struct ProfileView: View {
         .frame(minHeight: 66)
         .overlay(alignment: .bottom) { line }
         .plainRow()
-        // Eine Rechtsfolge gehört nicht ins Kleingedruckte.
-        Text(T("me.consent.footer")).font(.subheadline).foregroundStyle(P.ink)
+        // Eine Rechtsfolge gehört nicht ins Kleingedruckte: 15 Punkt wie die übrigen Hinweise, in lesbarem Grau, aber ohne die Liste zu beschweren.
+        Text(T("me.consent.footer")).font(.subheadline).foregroundStyle(P.muted)
             .fixedSize(horizontal: false, vertical: true)
             .plainRow(top: 12, bottom: 12)
     }

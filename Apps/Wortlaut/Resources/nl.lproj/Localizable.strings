@@ -409,6 +409,5 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "plus.sample.week" = "Voorbeeld: vier gesprekken in één week";
-"summary.open" = "Nog te doen";
 "summary.done" = "Gedaan";
-"summary.listen" = "Fragment beluisteren, %@";
+"summary.listen" = "Fragment beluisteren";
