@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     @Query private var cards: [StudyCard]
     @Query(sort: \Review.date, order: .reverse) private var reviews: [Review]
     @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @AppStorage(StudyPlan.minutesKey) private var minutes = 20
     @AppStorage(LearnReminder.onKey) private var reminderOn = false
     @AppStorage(LearnReminder.minuteKey) private var reminderMinute = LearnReminder.defaultMinute
@@ -37,6 +38,15 @@ struct ProfileScreen: View {
         GeometryReader { stack(bottom: $0.safeAreaInsets.bottom, fold: $0.size.height) }
     }
 
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookRow: some View {
+        ValueRow(title: T("look.title")) {
+            ValueMenu(title: T("look.title"), value: LookVariant.shown(lookRaw).title, selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { look in Text(look.title).tag(look.rawValue) }
+            }
+        }
+    }
+
     private func stack(bottom: CGFloat, fold: CGFloat) -> some View {
         NavigationStack(path: $path) {
             ScrollView {
@@ -57,6 +67,7 @@ struct ProfileScreen: View {
                                     }
                                 }
                             }
+                            if LookVariant.isTestBuild { lookRow }
                             link(.settings, T("profile.settings"), "")
                         }
                         .padding(.top, 16)
@@ -295,5 +306,5 @@ struct ProfileScreen: View {
 
     /// Einstellungen, die beim Löschen verschwinden. Der Zähler der Gratis-Prüfung (`ExamMode.freeUsedKey`) gehört nicht dazu, wie der der Gratis-Fotos.
     static let ownKeys = [StudyPlan.examKey, StudyPlan.startKey, StudyPlan.minutesKey, LearnReminder.onKey, LearnReminder.minuteKey, AppSprache.key,
-                          PageSections.savedKey]
+                          PageSections.savedKey, LookVariant.storageKey]
 }

@@ -355,3 +355,10 @@
 "strike.mode.done" = "Concluir exclusão";
 "undo.card" = "Cartão excluído";
 "undo.action" = "Desfazer";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"learn.case.open" = "Ler o caso outra vez";
+"learn.case.close" = "Fechar o caso";
+"strike.short" = "Excluir";
+"strike.tap" = "Toque no que não está certo.";

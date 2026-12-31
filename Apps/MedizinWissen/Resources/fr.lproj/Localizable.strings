@@ -355,3 +355,10 @@
 "strike.mode.done" = "Terminer l’exclusion";
 "undo.card" = "Fiche supprimée";
 "undo.action" = "Annuler";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"learn.case.open" = "Relire le cas";
+"learn.case.close" = "Replier le cas";
+"strike.short" = "Exclure";
+"strike.tap" = "Touchez ce qui ne convient pas.";

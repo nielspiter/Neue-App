@@ -355,3 +355,10 @@
 "strike.mode.done" = "Fertig mit Ausschließen";
 "undo.card" = "Karte gelöscht";
 "undo.action" = "Rückgängig";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"learn.case.open" = "Fall noch einmal lesen";
+"learn.case.close" = "Fall zuklappen";
+"strike.short" = "Ausschließen";
+"strike.tap" = "Tippe an, was nicht stimmt.";

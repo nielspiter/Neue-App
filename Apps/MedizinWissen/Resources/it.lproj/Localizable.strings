@@ -355,3 +355,10 @@
 "strike.mode.done" = "Fine esclusione";
 "undo.card" = "Carta eliminata";
 "undo.action" = "Annulla";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"learn.case.open" = "Rileggi il caso";
+"learn.case.close" = "Chiudi il caso";
+"strike.short" = "Escludi";
+"strike.tap" = "Tocca ciò che non è giusto.";

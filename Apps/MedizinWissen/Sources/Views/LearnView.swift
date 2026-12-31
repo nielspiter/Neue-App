@@ -31,6 +31,10 @@ struct LearnView: View {
     @State private var showSource = false
     /// Skriptstelle zur laufenden Fallfrage, vorbereitet für den Fall einer falschen Antwort.
     @State private var hint: ScriptHint?
+    /// Neue Gestaltung zum Testen.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Nach dem ersten Fehler ist der Fall zugeklappt; hier hat man ihn wieder geöffnet.
+    @State private var showsCase = false
 
     init(cards: [StudyCard], onClose: @escaping () -> Void) {
         self.onClose = onClose
@@ -39,6 +43,7 @@ struct LearnView: View {
 
     private var card: StudyCard? { run.card }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         Group {
@@ -62,7 +67,11 @@ struct LearnView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if card.isQuestion {
-                            questionBody(card) { showStrip(proxy) }
+                            if isBold, !revealed {
+                                boldQuestion(card)
+                            } else {
+                                questionBody(card) { showStrip(proxy) }
+                            }
                         } else {
                             cardBody(card, height: geo.size.height)
                         }
@@ -73,8 +82,9 @@ struct LearnView: View {
                 // Neue Karte: wieder von oben lesen.
                 .id(run.index)
                 // Nach dem ersten Fehler steht oben, dass es weitergeht. In größter Schrift steht es unten, dort bliebe die Begründung sonst nicht im Bild.
+                // Neue Gestaltung: Die Begründung steht gleich unter diesem Satz, also immer nach oben.
                 .onChange(of: choice) { _, _ in
-                    guard isSecondTry(card), !isLarge else { return }
+                    guard isSecondTry(card), !isLarge || isBold else { return }
                     withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
                 }
                 .task(id: run.index) { await prepareHint(card) }
@@ -223,12 +233,12 @@ struct LearnView: View {
     }
 
     /// Der Ausschnitt, in dem die Antwort steht. Sie bleibt verdeckt, bis man den Streifen abzieht; das gilt dann als nicht gewusst.
-    private func scriptHint(_ hint: ScriptHint, _ card: StudyCard, page: PageRef, place: Place) -> some View {
+    private func scriptHint(_ hint: ScriptHint, _ card: StudyCard, page: PageRef, place: Place, target: CGFloat = 140) -> some View {
         let strips = marks(card, place)
         let traces = hint.marks(besides: strips.flatMap(\.rects))
         return VStack(alignment: .leading, spacing: 8) {
             Text(T("learn.hint.script")).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-            PageWindow(page: page, marks: traces + strips, place: place, target: 140, zoom: isLarge ? 1.3 : 1.27,
+            PageWindow(page: page, marks: traces + strips, place: place, target: target, zoom: isLarge ? 1.3 : 1.27,
                        reach: card.deck?.reach(page: card.sourcePhoto) ?? 0, section: hint.section,
                        pullID: isUncovering ? nil : card.id.uuidString,
                        onPull: { peeled = $0 },
@@ -332,7 +342,9 @@ struct LearnView: View {
     /// Zuerst löst sich der Streifen über der richtigen Antwort, dann folgt die Stelle im Skript.
     private func uncover() {
         guard !revealed, !isUncovering else { return }
-        if reduceMotion {
+        // Neue Gestaltung: Ohne Skriptstelle ist kein Streifen da, der sich lösen könnte.
+        let hasNoStrip = isBold && card.map { shownHint($0) == nil } ?? true
+        if reduceMotion || hasNoStrip {
             withAnimation(.easeOut(duration: 0.2)) { revealed = true }
             return
         }
@@ -406,6 +418,117 @@ struct LearnView: View {
         }
     }
 
+    // MARK: Fallfrage, neue Gestaltung
+
+    /// Solange die Lösung verdeckt ist. Nach dem Aufdecken folgt die bisherige Seite.
+    private func boldQuestion(_ card: StudyCard) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if isSecondTry(card) { boldSecondTry(card) } else { boldFirstTry(card) }
+        }
+        .padding(.horizontal, Palette.margin)
+        .padding(.top, 14)
+        .id(Self.topID)
+    }
+
+    /// Erst die Frage, groß, dann der Fall: Man liest ihn schon mit dem Ziel vor Augen. Darunter nur die Antworten.
+    @ViewBuilder
+    private func boldFirstTry(_ card: StudyCard) -> some View {
+        PageTitle(card.front, size: card.front.count > 90 ? 23 : 28)
+        if !card.vignette.isEmpty { caseText(card) }
+        boldOptions(Array(card.options.indices), card).padding(.top, 6)
+    }
+
+    /// Von oben nach unten: was nicht stimmte und warum, wo es im Skript steht, dann der zweite Versuch mit den übrigen Antworten.
+    @ViewBuilder
+    private func boldSecondTry(_ card: StudyCard) -> some View {
+        let found = shownHint(card)
+        secondTryTitle
+        if let choice { option(choice, card) }
+        if let found, let page = card.page, let place = card.place {
+            scriptHint(found, card, page: page, place: place, target: UIScreen.main.bounds.height < 700 ? 100 : 140)
+        }
+        Text(card.front.glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 6)
+        if !card.vignette.isEmpty {
+            // Ohne Skriptstelle ist Platz genug: Der Fall bleibt offen stehen.
+            if found != nil { caseButton }
+            if found == nil || showsCase { caseText(card) }
+        }
+        boldOptions(Self.remaining(card.options.count, after: choice), card)
+    }
+
+    /// Die Antworten des zweiten Versuchs: alle außer der ersten Wahl.
+    static func remaining(_ count: Int, after choice: Int?) -> [Int] { (0..<max(0, count)).filter { $0 != choice } }
+
+    private func caseText(_ card: StudyCard) -> some View {
+        Text(card.vignette.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var caseButton: some View {
+        Button {
+            withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.25)) { showsCase.toggle() }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T(showsCase ? "learn.case.close" : "learn.case.open")).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: showsCase ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline)
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -6)
+    }
+
+    private func boldOptions(_ indices: [Int], _ card: StudyCard) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(indices, id: \.self) { i in
+                Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true)
+                option(i, card)
+            }
+        }
+    }
+
+    /// Zwei gleich breite Knöpfe. Beim Ausschließen steht dort nur, was ein Tipp jetzt tut, und der Weg zurück.
+    private var boldControls: some View {
+        VStack(spacing: 10) {
+            if isStriking {
+                Text(T("strike.tap")).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("strike.mode.done")) { toggleStriking() }.buttonStyle(.pill)
+            } else {
+                HStack(spacing: 10) {
+                    Button { toggleStriking() } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "strikethrough").accessibilityHidden(true)
+                            Text(T("strike.short")).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                    }
+                    .accessibilityLabel(T("strike.mode"))
+                    Button(action: openSolution) {
+                        HStack(spacing: 8) {
+                            MiniStrip(mark: .covered)
+                            Text(T("learn.reveal")).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                    }
+                    .accessibilityLabel(T("learn.reveal"))
+                }
+                .buttonStyle(.pill)
+            }
+        }
+        // So groß, dass beide Wörter ganz dastehen und die Leiste die Antworten nicht verdeckt.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func toggleStriking() {
+        Haptics.tick()
+        isStriking.toggle()
+    }
+
     // MARK: Knöpfe
 
     @ViewBuilder
@@ -415,6 +538,8 @@ struct LearnView: View {
                 Button(T("learn.next")) { answer(Repetition.answer(first: choice ?? -1, second: second, of: card), card) }
                     .buttonStyle(.ink)
                     .disabled(!revealed)
+            } else if isBold {
+                boldControls
             } else if choice != nil, isLarge {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("learn.wrong")).font(.title3.weight(.semibold)).foregroundStyle(Palette.redText)
@@ -588,6 +713,7 @@ struct LearnView: View {
         second = nil
         struck = []
         isStriking = false
+        showsCase = false
         hint = nil
         run.advance(answer)
         if run.isFinished { Haptics.success() }

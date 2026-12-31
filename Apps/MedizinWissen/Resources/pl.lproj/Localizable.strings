@@ -355,3 +355,10 @@
 "strike.mode.done" = "Zakończ wykluczanie";
 "undo.card" = "Fiszka usunięta";
 "undo.action" = "Cofnij";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"learn.case.open" = "Przeczytaj przypadek jeszcze raz";
+"learn.case.close" = "Zwiń przypadek";
+"strike.short" = "Wyklucz";
+"strike.tap" = "Dotknij tego, co się nie zgadza.";

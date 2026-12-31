@@ -355,3 +355,10 @@
 "strike.mode.done" = "Klaar met uitsluiten";
 "undo.card" = "Kaart verwijderd";
 "undo.action" = "Ongedaan maken";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"learn.case.open" = "Casus nog eens lezen";
+"learn.case.close" = "Casus inklappen";
+"strike.short" = "Uitsluiten";
+"strike.tap" = "Tik aan wat niet klopt.";

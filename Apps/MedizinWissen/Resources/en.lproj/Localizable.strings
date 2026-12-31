@@ -355,3 +355,10 @@
 "strike.mode.done" = "Done ruling out";
 "undo.card" = "Card deleted";
 "undo.action" = "Undo";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"learn.case.open" = "Read the case again";
+"learn.case.close" = "Close the case";
+"strike.short" = "Rule out";
+"strike.tap" = "Tap what isn’t right.";

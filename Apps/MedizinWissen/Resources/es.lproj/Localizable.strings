@@ -355,3 +355,10 @@
 "strike.mode.done" = "Terminar de descartar";
 "undo.card" = "Tarjeta eliminada";
 "undo.action" = "Deshacer";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"learn.case.open" = "Leer el caso otra vez";
+"learn.case.close" = "Cerrar el caso";
+"strike.short" = "Descartar";
+"strike.tap" = "Toca lo que no es correcto.";

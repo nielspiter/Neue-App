@@ -50,7 +50,16 @@ light
 21d-pl-neue-seite -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
 21e-pl-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl
 21f-en-heute -shotStage 2 -seedDemo YES -app.language en
+10d-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
+10d-fallfrage-neu -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -lookVariant bold
+10b-fallfrage-falsch-neu -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -lookVariant bold
+10d-fallfrage-neu-gross -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10b-fallfrage-falsch-neu-gross -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10d-fallfrage-neu-pl -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -lookVariant bold -app.language pl
+10b-fallfrage-falsch-neu-pl -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -lookVariant bold -app.language pl
 dark
+10d-fallfrage-neu-dunkel -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -lookVariant bold
+10b-fallfrage-falsch-neu-dunkel -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -lookVariant bold
 09-heute-dunkel -shotStage 2 -seedDemo YES
 22-dunkel-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES
 22b-dunkel-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice right
