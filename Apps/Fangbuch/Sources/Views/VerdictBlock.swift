@@ -261,7 +261,7 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
-    /// Neue Gestaltung: 8 Punkte zwischen den Zeilen auf jedem iPhone, die Quelle und der Weg zum Amt in einem Absatz.
+    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen, die Quelle und der Weg zum Amt in einem Absatz.
     var isAiry = false
     let onOpen: () -> Void
     /// Schonmaß und Schonzeit sind aufgeklappt.
@@ -269,11 +269,17 @@ struct VerdictBlock: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
+    private var factsSpacing: CGFloat {
+        guard part == .facts, !large else { return 2 }
+        if isAiry { return 12 }
+        return FangScreen.bounds.height >= 700 ? 8 : 2
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onOpen) {
                 // Auf der Fangkarte bekommen die Zeilen unter dem Foto Luft, außer auf dem kleinsten iPhone.
-                VStack(alignment: .leading, spacing: part == .facts && !large && (isAiry || FangScreen.bounds.height >= 700) ? 8 : 2) {
+                VStack(alignment: .leading, spacing: factsSpacing) {
                     switch part {
                     case .all:
                         answer
@@ -291,7 +297,7 @@ struct VerdictBlock: View {
                             sourceAndLink
                         } else {
                             facts
-                            if isAiry, !large { flowing(nil, 13) } else { sourceAndLink }
+                            if isAiry, !large { flowing(nil, 15) } else { sourceAndLink }
                         }
                     }
                 }
@@ -457,7 +463,7 @@ struct VerdictBlock: View {
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
         let whole: Text = today + origin + link
         return whole.font(FangStyle.font(size))
-            .lineSpacing(size < 15 ? 2 : 3)
+            .lineSpacing(isAiry ? 5 : 3)
             .fixedSize(horizontal: false, vertical: true)
     }
 

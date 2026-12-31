@@ -1,3 +1,4 @@
+import PhotoCore
 import SwiftUI
 
 /// Unterseiten von „Heute“ und „Gewässer“ als Schritte im Pfad ihres `NavigationStack`. Öffnete eine schon geöffnete Seite die nächste mit

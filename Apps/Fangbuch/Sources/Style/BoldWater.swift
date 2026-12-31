@@ -26,15 +26,11 @@ enum BoldTodayMath {
     /// Höhe des Uferbilds geteilt durch die Breite.
     static let shore: CGFloat = 596.0 / 1182.0
     static let mostSky: CGFloat = 225
-    static let leastSky: CGFloat = 110
+    static let leastSky: CGFloat = 105
     /// Auf dem kleinen iPhone gibt der Himmel noch etwas mehr nach; Datum und Gewässer passen gerade hinein.
     static let tightSky: CGFloat = 100
-    /// Unter dieser Himmelshöhe steht das Gewässer vor den Bäumen.
-    static let openSky: CGFloat = 150
     /// Luft unter der letzten Zeile: 18 weicher Auslauf über dem Knopf und 10 Abstand.
     static let foot: CGFloat = 28
-    /// Unter dieser Breite passen Zahl und Worte nicht mehr neben den zweiten Fisch.
-    static let besideRoom: CGFloat = 100
 
     /// Ein Fisch auf der Seite: Länge, oberes Ende der Schätzung (sonst die Länge) und Höhe je Länge.
     struct Entry: Equatable {
@@ -48,8 +44,8 @@ enum BoldTodayMath {
         let scale: CGFloat
         let sky: CGFloat
         let numberSize: CGFloat
-        /// Steht das zweite Paar Zahl und Name rechts neben seinem Fisch?
-        let isBeside: Bool
+        /// Wenig Platz: kleinere Zahl, Rekord und Zeit in einer Zeile.
+        let isTight: Bool
     }
 
     /// Welche zwei Fänge am Lineal liegen: Ein Rekord führt, danach zählt die Länge. Gleiche behalten ihre Reihenfolge.
@@ -75,31 +71,19 @@ enum BoldTodayMath {
         var scale = full
         for step in 0...8 {
             scale = full * (1 - CGFloat(step) * 0.05)
-            if need(scale: scale, width: width, number: number, fish: fish) + least <= room { break }
+            if need(scale: scale, number: number, isTight: isTight, fish: fish) + least <= room { break }
         }
-        let used = need(scale: scale, width: width, number: number, fish: fish)
+        let used = need(scale: scale, number: number, isTight: isTight, fish: fish)
         let sky = min(max(room - used, least), mostSky)
-        return Plan(scale: scale, sky: sky, numberSize: number, isBeside: isBeside(scale: scale, width: width, fish: fish))
+        return Plan(scale: scale, sky: sky, numberSize: number, isTight: isTight)
     }
 
-    static func isBeside(scale: CGFloat, width: CGFloat, fish: [Entry]) -> Bool {
-        guard fish.count > 1 else { return false }
-        return width - left - CGFloat(fish[1].end) * scale - 16 - FangStyle.gutter >= besideRoom
-    }
-
-    /// Höhe unter der Wasserlinie: Lineal, erster Fisch, seine Worte, zweiter Fisch mit seinen Worten, Luft.
-    static func need(scale: CGFloat, width: CGFloat, number: CGFloat, fish: [Entry]) -> CGFloat {
-        guard let first = fish.first else { return ruler }
-        let words = max(number * 1.2, 66)
-        var sum: CGFloat = ruler + CGFloat(first.cm) * scale * first.ratio + 2 + words
-        if fish.count > 1 {
-            let second = fish[1]
-            let height = CGFloat(second.cm) * scale * second.ratio
-            // Zahl, dann Art, Rekord und Uhrzeit untereinander.
-            let column = number * 1.2 + 64
-            sum += 8 + (isBeside(scale: scale, width: width, fish: fish) ? max(height, column) : height + 2 + words)
-        }
-        return sum + foot
+    /// Höhe unter der Wasserlinie: Lineal, dann jeder Fisch mit seinen Worten darunter, Luft.
+    static func need(scale: CGFloat, number: CGFloat, isTight: Bool, fish: [Entry]) -> CGFloat {
+        let words: CGFloat = max(number * 1.2, isTight ? 48 : 66)
+        var sum: CGFloat = ruler + foot + CGFloat(max(fish.count - 1, 0)) * 8
+        for one in fish { sum += CGFloat(one.cm) * scale * one.ratio + 2 + words }
+        return sum
     }
 
     /// Abstand der Zahlen am Lineal in Zentimetern: mindestens 44 Punkte.

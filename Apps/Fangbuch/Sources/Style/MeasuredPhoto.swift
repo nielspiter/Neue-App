@@ -176,7 +176,8 @@ struct MeasuredPhoto: View {
     var span: ClosedRange<CGFloat>? = nil
     /// Feste Lage des Bilds (neue Gestaltung); `nil` = es füllt die Fläche, der Fisch in der Mitte.
     var frame: CGRect? = nil
-    var stacksLabel = false
+    /// Neue Gestaltung: Das Schild des Schonmaßes steht unter dem Maßband statt über der Hand, seine Linie ist kräftiger.
+    var isBold = false
 
     var body: some View {
         GeometryReader { geo in
@@ -191,7 +192,7 @@ struct MeasuredPhoto: View {
                     if let span { SpanBand(ends: ends, shares: span, rect: rect, box: geo.size) }
                     EndMarks(ends: ends, rect: rect)
                     if let minimum {
-                        MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size, isStacked: stacksLabel)
+                        MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size, isBold: isBold)
                     }
                 }
             }
@@ -280,8 +281,8 @@ struct MinimumMark: View {
     let minimum: PhotoMinimum
     let rect: CGRect
     let box: CGSize
-    /// Schild in zwei Zeilen am rechten Rand (neue Gestaltung).
-    var isStacked = false
+    /// Schild unter dem Maßband auch bei üblicher Schrift, kräftigere Linie (neue Gestaltung).
+    var isBold = false
 
     /// Auf dem Foto immer das kräftige Rot, auch im Dunkelmodus.
     private static let red = Color(red: 0.776, green: 0.157, blue: 0.157)
@@ -291,51 +292,43 @@ struct MinimumMark: View {
     /// So groß passt das Schild noch unter das Maßband.
     private static let lowSize: CGFloat = 19
 
-    /// Platz unter dem Maßband, nur bei sehr großer Schrift gesucht: Oben läge das große Schild über der Hand am Fisch.
-    private var low: CGPoint? {
-        guard typeSize.isAccessibilitySize else { return nil }
-        return PhotoFrame.lowLabel(ends, share: minimum.share, in: rect, box: box, scale: Self.lowSize / 13)
+    /// Platz unter dem Maßband, in der bisherigen Gestaltung nur bei sehr großer Schrift gesucht: Oben läge das Schild über der Hand am Fisch.
+    private func low(_ size: CGFloat) -> CGPoint? {
+        guard typeSize.isAccessibilitySize || isBold else { return nil }
+        return PhotoFrame.lowLabel(ends, share: minimum.share, in: rect, box: box, scale: size / 13)
     }
 
     var body: some View {
-        let low = self.low
         // Gibt das Foto bei großer Schrift nach, bleibt das Schild oben so klein, dass der Fischrücken frei ist.
         let largest: CGFloat = typeSize.isAccessibilitySize && box.height < 200 ? 16 : 23
-        let size: CGFloat = low == nil ? min(max(textSize, 12), largest) : Self.lowSize
+        let usual: CGFloat = min(max(textSize, 12), largest)
+        let lowSize: CGFloat = typeSize.isAccessibilitySize ? Self.lowSize : min(usual, Self.lowSize)
+        let low: CGPoint? = self.low(lowSize)
+        let size: CGFloat = low == nil ? usual : lowSize
         let scale = size / 13
         if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box, scale: scale) {
-            let wide: CGFloat = isStacked ? Self.stackedWidth * scale : (PhotoFrame.labelRoom(scale).width - 8) * 2
-            let middle: CGPoint = isStacked ? stackedPlace(place.label, scale) : (low ?? place.label)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     var line = Path()
                     line.move(to: place.from)
                     line.addLine(to: place.to)
-                    context.stroke(line, with: .color(edge), lineWidth: 4)
-                    context.stroke(line, with: .color(tint), lineWidth: 2)
+                    context.stroke(line, with: .color(edge), lineWidth: isBold ? 7 : 4)
+                    context.stroke(line, with: .color(tint), lineWidth: isBold ? 4 : 2)
                 }
-                Text(T("board.a11y.min", (isStacked ? "\n" : "") + CatchInsights.cm(minimum.cm).glued))
+                Text(T("board.a11y.min", CatchInsights.cm(minimum.cm).glued))
                     .font(.system(size: size, weight: .semibold))
                     .foregroundStyle(minimum.isBelow ? Color.white : Color.black)
-                    .lineLimit(isStacked ? 2 : 1)
-                    .multilineTextAlignment(.center)
+                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 10)
-                    .frame(height: (isStacked ? 42 : 28) * scale)
+                    .frame(height: 28 * scale)
                     .background(Capsule().fill(tint))
-                    .frame(width: wide, alignment: isStacked ? .trailing : .center)
-                    .position(middle)
+                    .frame(width: (PhotoFrame.labelRoom(scale).width - 8) * 2)
+                    .position(low ?? place.label)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
-    }
-
-    private static let stackedWidth: CGFloat = 100
-
-    private func stackedPlace(_ label: CGPoint, _ scale: CGFloat) -> CGPoint {
-        let half = 21 * scale + 4
-        return CGPoint(x: box.width - 8 - Self.stackedWidth * scale / 2, y: min(max(label.y, half), max(box.height - half, half)))
     }
 
     private var tint: Color { minimum.isBelow ? Self.red : .white }
@@ -366,15 +359,20 @@ struct MeasuredHero<Head: View>: View {
             }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))
-            words
-                .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 8)
-                // Art und Länge teilen sich die Breite. Ab den Bedienungshilfen-Größen stehen sie untereinander (`largeTop`).
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            HeroWords(info: info, note: note, action: action, tapsNumber: tapsNumber) { head }
         }
     }
+}
 
-    private var words: some View {
+/// Unter dem Foto: links die Art mit „Nachmessen“, rechts die Länge in einer Zeile.
+struct HeroWords<Head: View>: View {
+    let info: LengthInfo
+    let note: String
+    var action: (() -> Void)? = nil
+    var tapsNumber = false
+    @ViewBuilder let head: Head
+
+    var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 head
@@ -396,5 +394,9 @@ struct MeasuredHero<Head: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
         }
+        .padding(.horizontal, FangStyle.gutter)
+        .padding(.top, 8)
+        // Art und Länge teilen sich die Breite. Ab den Bedienungshilfen-Größen stehen sie untereinander (`largeTop`).
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }

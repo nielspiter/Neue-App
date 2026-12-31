@@ -44,7 +44,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 
 - **Neue Gestaltung zum Testen (`LookVariant.bold`):** nur in Testversionen unter „Ich“ ganz unten umschaltbar, für Bildschirmfotos `-lookVariant bold`.
   „Heute“ (`Views/BoldToday.swift`, `Style/BoldWater.swift`): Wasserlinie als Lineal, Rekord zuerst. Ergebnis (`Style/BoldPhoto.swift`): oben die Antwort wie bisher,
-  darunter das Foto groß, auf großen iPhones für die Anzeige gedreht mit der Zahl daneben, mit Schonmaß-Linie; es gibt so weit nach, dass Regel, Gewässer und Verbleib ohne Rollen dastehen. Ohne Fang mit Länge, ohne ablesbares Foto und beim Ergebnis in sehr großer Schrift gilt die bisherige Seite.
+  darunter das Foto über die volle Breite, höher und näher am Fisch, das Schild des Schonmaßes unter dem Maßband; dann Art und Länge in einer Zeile. Foto links mit Spalte daneben hat zweimal blind verloren und ist gelöscht. Das Foto gibt so weit nach, dass Regel, Gewässer und Verbleib ohne Rollen dastehen. Ohne Fang mit Länge, ohne ablesbares Foto und beim Ergebnis in sehr großer Schrift gilt die bisherige Seite.
   Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
 
 ## Regel-Tabellen: Stand der Prüfung (30.12.2026)

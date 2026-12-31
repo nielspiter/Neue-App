@@ -88,16 +88,16 @@ struct BoldToday<Log: View, Rows: View>: View {
                 .accessibilityAddTraits(.isHeader)
             FangStack(alignment: .center, spacing: 8) {
                 if !place.isEmpty {
-                    // Bei wenig Himmel (kleines iPhone) stehen dahinter Bäume: Dann bekommt das Gewässer denselben hellen Grund wie der Verweis.
-                    let isOnTrees = !large && plan.sky < BoldTodayMath.openSky
+                    // Dahinter stehen Berghang und Bäume: Das Gewässer hat immer denselben hellen Grund wie der Verweis.
                     Text(place)
-                        .font(FangStyle.font(isOnTrees ? 15 : 17, .medium))
+                        .font(FangStyle.font(large ? 17 : 15, .medium))
                         .foregroundStyle(FangStyle.ink)
                         .lineLimit(large ? 2 : 1)
                         .minimumScaleFactor(0.7)
-                        .padding(.horizontal, isOnTrees ? 13 : 0)
-                        .frame(minHeight: isOnTrees ? 36 : 0)
-                        .background(Capsule().fill(FangStyle.paper.opacity(isOnTrees ? 0.9 : 0)))
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 4)
+                        .frame(minHeight: 36)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(FangStyle.paper.opacity(0.9)))
                 }
                 Spacer(minLength: 0)
                 log
@@ -136,33 +136,21 @@ struct BoldToday<Log: View, Rows: View>: View {
         let band: ClosedRange<CGFloat>? = span.map { CGFloat($0.lowerBound) * plan.scale...CGFloat($0.upperBound) * plan.scale }
         let fish = BoldFish(figure: .of(item.fishSpecies), length: CGFloat(item.lengthCm) * plan.scale, band: band,
                             tint: index == 0 ? 0.5 : 0.7)
-        return Group {
-            if index == 1, plan.isBeside, !large {
-                HStack(alignment: .top, spacing: 16) {
-                    fish
-                    VStack(alignment: .leading, spacing: 0) {
-                        number(item, plan)
-                        words(item, size: 18)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        // Die Worte stehen bei jedem Fisch an derselben Stelle: darunter.
+        return VStack(alignment: .leading, spacing: 2) {
+            fish
+            if large {
+                VStack(alignment: .leading, spacing: 0) {
+                    number(item, plan)
+                    words(item, plan)
                 }
+                .padding(.top, 10)
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    fish
-                    if large {
-                        VStack(alignment: .leading, spacing: 0) {
-                            number(item, plan)
-                            words(item, size: 20)
-                        }
-                        .padding(.top, 10)
-                    } else {
-                        HStack(alignment: .center, spacing: 16) {
-                            number(item, plan).layoutPriority(1)
-                            words(item, size: 20)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                HStack(alignment: .center, spacing: 16) {
+                    number(item, plan).layoutPriority(1)
+                    words(item, plan)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.leading, BoldTodayMath.left)
@@ -179,23 +167,25 @@ struct BoldToday<Log: View, Rows: View>: View {
         return BigNumber(number: item.lengthLabel.number, unit: T("table.cm"), size: size, tint: .white)
     }
 
-    /// Art, Rekord und Zeit; Geschätztes sagt es dazu.
-    private func words(_ item: Catch, size: CGFloat) -> some View {
+    /// Art, Rekord und Zeit; Geschätztes sagt es dazu. Auf dem kleinen iPhone stehen Rekord und Zeit in einer Zeile.
+    private func words(_ item: Catch, _ plan: BoldTodayMath.Plan) -> some View {
+        let isRecord = records.contains(item.persistentModelID)
+        let isShort = plan.isTight && !large
         let guessed = item.lengthLabel.origin == .estimated ? T("length.estimated.word") : ""
         return VStack(alignment: .leading, spacing: 1) {
             Text(item.displaySpecies)
-                .font(FangStyle.font(size, .semibold))
+                .font(FangStyle.font(20, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            if records.contains(item.persistentModelID) {
+            if isRecord, !isShort {
                 Text(T("record.new"))
                     .font(FangStyle.font(17, .bold))
                     .foregroundStyle(FangStyle.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            Text(CatchTable.list(guessed, timeText(item), place.isEmpty ? item.water : ""))
+            Text(CatchTable.list(isRecord && isShort ? T("record.new") : "", guessed, timeText(item), place.isEmpty ? item.water : ""))
                 .font(FangStyle.font(15, .medium))
                 .foregroundStyle(FangStyle.ink)
                 .lineLimit(large ? 3 : 1)
