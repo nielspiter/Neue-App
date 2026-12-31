@@ -76,15 +76,15 @@ struct PieceDetailView: View {
             AssignSheet(item: Teilung.item(piece), people: Teilung.people(heirs)) { heir, wishes in
                 piece.heirRaw = heir
                 piece.wishRaw = wishes.joined(separator: ",")
-                persist()
+                return context.sichernOderMelden()
             }
         }
         .eigenerWert(isPresented: $showValue, wert: piece.checkedValue) { piece.checkedValue = $0; persist() }
         .confirmationDialog(T("mw.detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("mw.detail.delete"), role: .destructive) {
-                Reminders.cancel(["listed-" + piece.id.uuidString])
+                let reminder = "listed-" + piece.id.uuidString
                 context.delete(piece)
-                try? context.save()
+                if context.sichernOderMelden() { Reminders.cancel([reminder]) }
                 dismiss()
             }
         }
@@ -410,7 +410,7 @@ struct PieceDetailView: View {
     }
 
     private func persist() {
-        try? context.save()
+        guard context.sichernOderMelden(behalten: true) else { return }
         let all = (try? context.fetch(FetchDescriptor<Piece>())) ?? []
         FurnitureAchievements.evaluate(pieces: all, badges: badges)
     }

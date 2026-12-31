@@ -53,8 +53,9 @@ private struct Sicherungsablauf: ViewModifier {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let file = try Backup.decode(Data(contentsOf: url))
-            let existing = Set((try? context.fetch(FetchDescriptor<Find>()))?.map(\.id) ?? [])
-                .union((try? context.fetch(FetchDescriptor<Piece>()))?.map(\.id) ?? [])
+            // Lässt sich die Sammlung nicht lesen, wird nichts eingespielt: Sonst käme alles doppelt.
+            let existing = Set(try context.fetch(FetchDescriptor<Find>()).map(\.id))
+                .union(try context.fetch(FetchDescriptor<Piece>()).map(\.id))
             let ergebnis = Backup.spieleEin(file, existing: existing, into: context)
             guard context.sichern() else { meldung = T("backup.failed"); return }
             // Auch in einer alten Sicherung können Beispiele stecken.

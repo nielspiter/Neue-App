@@ -149,7 +149,7 @@ struct FindDetailView: View {
             AssignSheet(item: Teilung.item(find), people: Teilung.people(heirs)) { heir, wishes in
                 find.heirRaw = heir
                 find.wishRaw = wishes.joined(separator: ",")
-                save()
+                return context.sichernOderMelden()
             }
         }
         .sheet(isPresented: $showRefine) {
@@ -195,7 +195,7 @@ struct FindDetailView: View {
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
                 context.delete(find)
-                try? context.save()
+                context.sichernOderMelden()
                 dismiss()
             }
         }
@@ -415,7 +415,7 @@ struct FindDetailView: View {
         Notizfeld(platzhalter: T("detail.notes.placeholder"), text: find.notes) { neu in
             guard find.modelContext != nil else { return }
             find.notes = neu
-            try? context.save()
+            context.sichernOderMelden(behalten: true)
         }
         .lineLimit(3...8)
         .padding(14)
@@ -423,7 +423,7 @@ struct FindDetailView: View {
     }
 
     private func save() {
-        try? context.save()
+        guard context.sichernOderMelden(behalten: true) else { return }
         let all = (try? context.fetch(FetchDescriptor<Find>())) ?? []
         Achievements.evaluate(finds: all, badges: badges)
     }

@@ -1208,6 +1208,7 @@
 
 "save.failed.title" = "Not saved";
 "save.failed.text" = "The piece could not be saved. Is your iPhone storage full? Free up some space and tap save again.";
+"save.failed.change" = "The change could not be saved. Is your iPhone storage full? Free up some space and try again.";
 "undo.action" = "Undo";
 "split.person.removed" = "%@ removed";
 "look.title" = "Design for testing";

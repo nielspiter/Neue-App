@@ -23,17 +23,25 @@ enum Loeschen {
     static let ownKeys = ["fundwert.collectionMode", "fundwert.sort", "fundwert.shelf", "fundwert.group", "fundwert.shelfRead", Erstangebot.key,
                           LookVariant.storageKey]
 
-    static func alles(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) throws {
-        for find in try context.fetch(FetchDescriptor<Find>()) { context.delete(find) }
-        for piece in try context.fetch(FetchDescriptor<Piece>()) {
-            let id = "listed-" + piece.id.uuidString
-            Reminders.cancel([id])
-            // Auch eine schon zugestellte Mitteilung nennt das Möbel mit Namen.
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
-            context.delete(piece)
+    /// Alles oder nichts: Scheitert es, sind alle Stücke noch da. `write` gibt es nur für Tests.
+    static func alles(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard,
+                      write: ((ModelContext) throws -> Void)? = nil) throws {
+        var mitteilungen: [String] = []
+        do {
+            for find in try context.fetch(FetchDescriptor<Find>()) { context.delete(find) }
+            for piece in try context.fetch(FetchDescriptor<Piece>()) {
+                mitteilungen.append("listed-" + piece.id.uuidString)
+                context.delete(piece)
+            }
+            for heir in try context.fetch(FetchDescriptor<Heir>()) { context.delete(heir) }
+            if let write { try write(context) } else { try context.save() }
+        } catch {
+            context.rollback()
+            throw error
         }
-        for heir in try context.fetch(FetchDescriptor<Heir>()) { context.delete(heir) }
-        try context.save()
+        Reminders.cancel(mitteilungen)
+        // Auch eine schon zugestellte Mitteilung nennt das Möbel mit Namen.
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: mitteilungen)
         badges.reset()
         ownKeys.forEach { defaults.removeObject(forKey: $0) }
         Ablage.clear()

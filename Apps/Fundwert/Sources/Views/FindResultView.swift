@@ -69,7 +69,7 @@ struct FindResultView: View {
             freigabe = neu
             if let savedFind {
                 savedFind.klaerungRaw = neu
-                try? context.save()
+                context.sichernOderMelden()
             }
         })
     }
@@ -102,12 +102,11 @@ struct FindResultView: View {
             .sheet(isPresented: $showRefine) {
                 if let savedFind {
                     RefineSheet(find: savedFind) {
-                        try? context.save()
-                        showDetail = true
+                        if context.sichernOderMelden(behalten: true) { showDetail = true }
                     }
                 }
             }
-            .sheet(isPresented: $showAsk, onDismiss: { try? context.save() }) {
+            .sheet(isPresented: $showAsk, onDismiss: { context.sichernOderMelden(behalten: true) }) {
                 if let savedFind { AskSheet(find: savedFind) }
             }
             .sheet(isPresented: $showCatalog) {

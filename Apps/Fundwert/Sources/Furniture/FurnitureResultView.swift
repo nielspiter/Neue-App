@@ -40,7 +40,7 @@ struct AppraisalResultView: View {
             freigabe = neu
             if let saved {
                 saved.klaerungRaw = neu
-                try? context.save()
+                context.sichernOderMelden()
             }
         })
     }

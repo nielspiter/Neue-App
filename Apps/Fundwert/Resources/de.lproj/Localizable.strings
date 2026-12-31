@@ -1208,6 +1208,7 @@
 
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Das Stück konnte nicht gesichert werden. Ist der Speicher deines iPhones voll? Mach Platz und tippe noch einmal auf Sichern.";
+"save.failed.change" = "Die Änderung konnte nicht gesichert werden. Ist der Speicher deines iPhones voll? Mach Platz und versuch es noch einmal.";
 "undo.action" = "Rückgängig";
 "split.person.removed" = "%@ entfernt";
 "look.title" = "Gestaltung zum Testen";

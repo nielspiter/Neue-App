@@ -38,6 +38,48 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Heir>()), 1)
     }
 
+    /// Voller Speicher beim Löschen aller Daten: Es ist noch alles da, auch die Auszeichnungen.
+    func testFailedDeleteAllKeepsEverything() throws {
+        struct Full: Error {}
+        let box = try container()
+        let context = box.mainContext
+        context.insert(Find(analysis: try demo(), photo: nil))
+        context.insert(Heir(name: "Anna"))
+        try context.save()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "fundwert.test.deletefail"))
+        defaults.set("x", forKey: "fundwert.shelf")
+        let badges = BadgeStore(badges: AppRecipe.badges, storageKey: "fundwert.test.badges.fail")
+        badges.evaluate("first_find", when: true)
+        XCTAssertThrowsError(try Loeschen.alles(context: context, badges: badges, defaults: defaults) { _ in throw Full() })
+        XCTAssertFalse(context.hasChanges)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Find>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Heir>()), 1)
+        XCTAssertTrue(badges.isUnlocked("first_find"))
+        XCTAssertEqual(defaults.string(forKey: "fundwert.shelf"), "x")
+        badges.reset()
+        defaults.removeObject(forKey: "fundwert.shelf")
+    }
+
+    /// Person entfernen und Sichern gescheitert: Person und Zuteilung stehen noch.
+    func testFailedRemovalKeepsHeir() throws {
+        struct Full: Error {}
+        let box = try container()
+        let context = box.mainContext
+        let anna = Heir(name: "Anna")
+        context.insert(anna)
+        let find = Find(analysis: try demo(), photo: nil)
+        find.heirRaw = anna.id.uuidString
+        context.insert(find)
+        try context.save()
+        let raw = anna.id.uuidString
+        Teilung.remove(anna, finds: [find], pieces: [], from: context)
+        XCTAssertFalse(context.sichern { _ in throw Full() })
+        let fresh = ModelContext(box)
+        XCTAssertEqual(try fresh.fetch(FetchDescriptor<Heir>()).map(\.name), ["Anna"])
+        XCTAssertEqual(try fresh.fetch(FetchDescriptor<Find>()).map(\.heirRaw), [raw])
+        XCTAssertFalse(context.hasChanges)
+    }
+
     /// Im Ergebnis gesichert, auf der Seite des Stücks gelöscht: Das Ergebnis darf nicht mehr daraus lesen.
     func testDeletedFindIsForgotten() throws {
         let box = try container()

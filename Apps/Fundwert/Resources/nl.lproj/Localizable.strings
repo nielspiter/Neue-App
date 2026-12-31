@@ -1208,6 +1208,7 @@
 
 "save.failed.title" = "Niet bewaard";
 "save.failed.text" = "Het stuk kon niet worden bewaard. Is de opslag van je iPhone vol? Maak ruimte vrij en tik opnieuw op bewaren.";
+"save.failed.change" = "De wijziging kon niet worden bewaard. Is de opslag van je iPhone vol? Maak ruimte vrij en probeer het opnieuw.";
 "undo.action" = "Herstel";
 "split.person.removed" = "%@ verwijderd";
 "look.title" = "Vormgeving om te testen";

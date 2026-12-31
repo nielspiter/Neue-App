@@ -1208,6 +1208,7 @@
 
 "save.failed.title" = "No guardado";
 "save.failed.text" = "No se pudo guardar la pieza. ¿Está lleno el almacenamiento de tu iPhone? Libera espacio y vuelve a tocar Guardar.";
+"save.failed.change" = "No se pudo guardar el cambio. ¿Está lleno el almacenamiento de tu iPhone? Libera espacio e inténtalo de nuevo.";
 "undo.action" = "Deshacer";
 "split.person.removed" = "%@ eliminado";
 "look.title" = "Diseño de prueba";

@@ -224,7 +224,8 @@ struct TeilungView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 Teilung.zurueck(person, finds: finds, pieces: pieces, into: context)
-                entfernt = nil
+                // Scheitert es, bleibt „Rückgängig“ stehen.
+                if context.sichernOderMelden() { entfernt = nil }
             } label: {
                 Text(T("undo.action")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.stamp)
                     .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -250,24 +251,26 @@ struct TeilungView: View {
         editing = HeirDraft(heir: heir.id, name: heir.name, weight: heir.weight)
     }
 
-    private func save(_ draft: HeirDraft) {
+    /// `false`, wenn das Sichern gescheitert ist; das Blatt bleibt dann mit der Eingabe offen.
+    private func save(_ draft: HeirDraft) -> Bool {
         let name = String(draft.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
-        guard !name.isEmpty else { return }
+        guard !name.isEmpty else { return true }
         if let heir = heirs.first(where: { $0.id == draft.heir }) {
             heir.name = name
             heir.weight = draft.weight
         } else {
             context.insert(Heir(name: name, weight: draft.weight))
         }
-        try? context.save()
+        return context.sichernOderMelden()
     }
 
     private func delete(_ draft: HeirDraft) {
         guard let heir = heirs.first(where: { $0.id == draft.heir }) else { return }
-        entfernt = Teilung.remove(heir, finds: finds, pieces: pieces, from: context)
+        let person = Teilung.remove(heir, finds: finds, pieces: pieces, from: context)
+        if context.sichernOderMelden() { entfernt = person }
     }
 
-    private func store(_ id: UUID, heir: String, wishes: [String]) {
+    private func store(_ id: UUID, heir: String, wishes: [String]) -> Bool {
         if let find = finds.first(where: { $0.id == id }) {
             find.heirRaw = heir
             find.wishRaw = wishes.joined(separator: ",")
@@ -275,7 +278,7 @@ struct TeilungView: View {
             piece.heirRaw = heir
             piece.wishRaw = wishes.joined(separator: ",")
         }
-        try? context.save()
+        return context.sichernOderMelden()
     }
 
     private func werteEin(_ item: Teilung.Item) {
@@ -287,21 +290,20 @@ struct TeilungView: View {
     private func setze(_ wert: Double, _ id: UUID) {
         if let find = finds.first(where: { $0.id == id }) { find.checkedValue = wert }
         if let piece = pieces.first(where: { $0.id == id }) { piece.checkedValue = wert }
-        try? context.save()
+        context.sichernOderMelden()
     }
 
     private func take(_ proposal: [UUID: String]) {
-        Haptics.success()
         for find in finds { if let heir = proposal[find.id] { find.heirRaw = heir } }
         for piece in pieces { if let heir = proposal[piece.id] { piece.heirRaw = heir } }
-        try? context.save()
+        if context.sichernOderMelden() { Haptics.success() }
     }
 
     /// Nur die Zuteilung zurücknehmen; Personen und Wünsche bleiben.
     private func reset() {
         for find in finds { find.heirRaw = "" }
         for piece in pieces { piece.heirRaw = "" }
-        try? context.save()
+        context.sichernOderMelden()
     }
 }
 
@@ -316,7 +318,7 @@ extension Teilung {
         var wuenscht: Set<UUID> = []
     }
 
-    /// Person entfernen: Ihre Stücke sind wieder offen, ihre Wünsche fallen weg.
+    /// Person entfernen: Ihre Stücke sind wieder offen, ihre Wünsche fallen weg. Sichern muss, wer das aufruft.
     @discardableResult
     static func remove(_ heir: Heir, finds: [Find], pieces: [Piece], from context: ModelContext) -> Entfernt {
         let id = heir.id.uuidString
@@ -332,11 +334,11 @@ extension Teilung {
             if piece.wishRaw.contains(id) { piece.wishRaw = ids(piece.wishRaw).filter { $0 != id }.joined(separator: ",") }
         }
         context.delete(heir)
-        try? context.save()
         return alt
     }
 
     /// Die Person kommt mit derselben Kennung und an derselben Stelle zurück. Was inzwischen jemand anderes bekommen hat, bleibt dort.
+    /// Sichern muss, wer das aufruft.
     static func zurueck(_ alt: Entfernt, finds: [Find], pieces: [Piece], into context: ModelContext) {
         let heir = Heir(name: alt.name, weight: alt.weight)
         heir.id = alt.id
@@ -351,7 +353,6 @@ extension Teilung {
             if alt.bekommt.contains(piece.id), piece.heirRaw.isEmpty { piece.heirRaw = id }
             if alt.wuenscht.contains(piece.id), !piece.wishRaw.contains(id) { piece.wishRaw = (ids(piece.wishRaw) + [id]).joined(separator: ",") }
         }
-        try? context.save()
     }
 }
 
@@ -456,11 +457,12 @@ private struct SplitRow: View {
 private struct HeirSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var draft: HeirDraft
-    let onSave: (HeirDraft) -> Void
+    /// `false`, wenn das Sichern gescheitert ist.
+    let onSave: (HeirDraft) -> Bool
     let onDelete: (HeirDraft) -> Void
     @FocusState private var focused: Bool
 
-    init(draft: HeirDraft, onSave: @escaping (HeirDraft) -> Void, onDelete: @escaping (HeirDraft) -> Void) {
+    init(draft: HeirDraft, onSave: @escaping (HeirDraft) -> Bool, onDelete: @escaping (HeirDraft) -> Void) {
         _draft = State(initialValue: draft)
         self.onSave = onSave
         self.onDelete = onDelete
@@ -498,7 +500,7 @@ private struct HeirSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { onSave(draft); dismiss() }
+                    Button(T("common.save")) { if onSave(draft) { dismiss() } }
                         .disabled(draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -513,11 +515,12 @@ struct AssignSheet: View {
     @Environment(\.dismiss) private var dismiss
     let item: Teilung.Item
     let people: [Teilung.Person]
-    let onSave: (String, [String]) -> Void
+    /// `false`, wenn das Sichern gescheitert ist; dann bleibt das Blatt mit der Auswahl offen.
+    let onSave: (String, [String]) -> Bool
     @State private var heir: String
     @State private var wishes: Set<String>
 
-    init(item: Teilung.Item, people: [Teilung.Person], onSave: @escaping (String, [String]) -> Void) {
+    init(item: Teilung.Item, people: [Teilung.Person], onSave: @escaping (String, [String]) -> Bool) {
         self.item = item
         self.people = people
         self.onSave = onSave
@@ -560,8 +563,8 @@ struct AssignSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) {
-                        onSave(heir, people.map(\.id).filter { wishes.contains($0) })
-                        dismiss()
+                        let chosen = people.map(\.id).filter { wishes.contains($0) }
+                        if onSave(heir, chosen) { dismiss() }
                     }
                 }
             }
