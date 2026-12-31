@@ -88,20 +88,7 @@ struct PlusView: View {
             if !sells {
                 PlusPreview(offers: offers, links: { links }, onClose: onClose)
             } else if big {
-                // Erst Preis und Knopf, dann der Rest: So steht der Preis ohne Blättern da.
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        headline
-                        purchase(offers, selected: selected).padding(.top, 18)
-                        gains.padding(.top, 30)
-                        links.padding(.top, 20)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Palette.margin)
-                    .padding(.bottom, 24)
-                }
-                .scrollForScreenshots()
-                .clearHomeBar(true)
+                largePage(offers, selected: selected)
             } else {
                 // Vorteile, Preise, Bedingungen: ein Stück ohne festen Fuß, damit nie eine Zeile halb verdeckt ist. Wird es in einer
                 // Sprache zu lang, macht erst das Bild Platz; reicht auch das nicht, rollt alles gemeinsam.
@@ -145,6 +132,39 @@ struct PlusView: View {
         .padding(.bottom, 8)
     }
 
+    /// Sehr große Schrift: Beide Preise und der Knopf stehen fest, darüber rollt der Rest, die Bedingungen zuerst.
+    private func largePage(_ offers: [PlusOffer], selected: PlusOffer?) -> some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                Group {
+                    Txt(T("plus.headline"), .title).accessibilityAddTraits(.isHeader).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    if let selected {
+                        FootLine(text: fine(selected)).padding(.top, 8).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    } else {
+                        purchase(offers, selected: nil).padding(.top, 18)
+                    }
+                    Txt(T("paywall.preview"), .note, Palette.sub).padding(.top, 18)
+                    gains.padding(.top, 18)
+                    links.padding(.top, 20).padding(.bottom, 24)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+            }
+            .scrollForScreenshots()
+            if let selected {
+                BottomArea {
+                    VStack(spacing: 8) {
+                        ForEach(offers) { offer in choice(offer, isOn: offer.id == selected.id) }
+                    }
+                    buyButton(selected)
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+        }
+    }
+
     // MARK: Was Plus bringt
 
     private var headline: some View {
@@ -182,21 +202,12 @@ struct PlusView: View {
     @ViewBuilder
     private func purchase(_ offers: [PlusOffer], selected: PlusOffer?) -> some View {
         if let selected {
-            VStack(spacing: big ? 14 : 9) {
+            VStack(spacing: 9) {
                 VStack(spacing: 8) {
                     ForEach(offers) { offer in choice(offer, isOn: offer.id == selected.id) }
                 }
                 .padding(.bottom, 3)
-                Button { buy(selected) } label: {
-                    if isBuying {
-                        ProgressView().tint(Palette.onAccent)
-                    } else {
-                        Txt(title(selected), .button, nil, inset: 68)
-                    }
-                }
-                .buttonStyle(PillButtonStyle())
-                .disabled(isBuying)
-                .accessibilityIdentifier("buyPlus")
+                buyButton(selected)
                 FootLine(text: fine(selected))
             }
         } else if core.purchases.isLoading {
@@ -214,16 +225,37 @@ struct PlusView: View {
         }
     }
 
+    private func buyButton(_ offer: PlusOffer) -> some View {
+        Button { buy(offer) } label: {
+            if isBuying {
+                ProgressView().tint(Palette.onAccent)
+            } else {
+                Txt(title(offer), .button, nil, inset: 68)
+            }
+        }
+        .buttonStyle(PillButtonStyle())
+        .disabled(isBuying)
+        .accessibilityIdentifier("buyPlus")
+    }
+
+    @ViewBuilder
     private func priceLine(_ offer: PlusOffer) -> some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
-        return layout {
+        if big {
+            // Nur der Betrag, den Apple abbucht, und wofür: So passen beide Preise und der Knopf auf jedes iPhone.
             VStack(alignment: .leading, spacing: 0) {
-                Txt(offer.title, .body, weight: .semibold, inset: big ? 130 : 40)
-                if let perMonth = offer.perMonth, !big { Txt(perMonth, .note, Palette.sub) }
+                Txt(offer.price, .body, weight: .semibold, inset: 130).monospacedDigit()
+                Txt(offer.title, .note, Palette.sub, inset: 130)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Txt(offer.price, .body, weight: .semibold, inset: big ? 130 : 40).monospacedDigit()
-            if let perMonth = offer.perMonth, big { Txt(perMonth, .note, Palette.sub, inset: 130) }
+        } else {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Txt(offer.title, .body, weight: .semibold)
+                    if let perMonth = offer.perMonth { Txt(perMonth, .note, Palette.sub) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Txt(offer.price, .body, weight: .semibold).monospacedDigit()
+            }
         }
     }
 
@@ -344,25 +376,66 @@ struct PlusPreview<Links: View>: View {
     private var shown: Int { min(Quota.plusApplications, Self.places.count) }
 
     var body: some View {
-        FootPage {
-            Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).padding(.top, 2)
-            if big {
-                // Erst Preis und Knopf, dann der Rest: So steht der Preis ohne Blättern da.
-                planned.padding(.top, 14)
-                goOn.padding(.top, 14)
-                Txt(T("plus.strip.free", Quota.freeApplications), .body, weight: .semibold).padding(.top, 30)
-                Txt(T("plus.strip.more", Quota.plusApplications - Quota.freeApplications), .body, Palette.accent, weight: .semibold)
-                    .padding(.top, 4)
-            } else {
+        if big {
+            largePage
+        } else {
+            FootPage {
+                Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).padding(.top, 2)
                 strips.padding(.top, 14)
+                gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, 16)
+                gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, 11)
+                planned.padding(.top, 16)
+            } foot: {
+                goOn
+                links
             }
-            gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, big ? 26 : 16)
-            gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, big ? 22 : 11)
-            if !big { planned.padding(.top, 16) }
-        } foot: {
-            if !big { goOn }
-            links
         }
+    }
+
+    /// Sehr große Schrift: Die geplanten Preise und „Gratis weitermachen“ stehen fest, darüber rollt der Rest.
+    private var largePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                Group {
+                    Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    Txt(T("plus.locked.title"), .heading).padding(.top, 14)
+                    Txt(T("plus.locked")).padding(.top, 4)
+                    ForEach(offers) { offer in price(offer, inset: 40).padding(.top, 10) }
+                    Txt(T("plus.samePrice"), .note, Palette.sub).padding(.top, 10)
+                    Txt(T("plus.strip.free", Quota.freeApplications), .body, weight: .semibold).padding(.top, 30)
+                    Txt(T("plus.strip.more", Quota.plusApplications - Quota.freeApplications), .body, Palette.accent, weight: .semibold)
+                        .padding(.top, 4)
+                    gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, 26)
+                    gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, 22)
+                    links.padding(.top, 24).padding(.bottom, 24)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+            }
+            .scrollForScreenshots()
+            BottomArea {
+                VStack(alignment: .leading, spacing: 0) {
+                    Txt(T("plus.locked.title"), .foot, Palette.sub)
+                    ForEach(offers) { offer in
+                        Txt(T(offer.isYear ? "plus.perYear" : "plus.perMonth", offer.price), .body, weight: .semibold)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                goOn
+            }
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    private func price(_ offer: PlusOffer, inset: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(T(offer.isYear ? "plus.perYear" : "plus.perMonth", offer.price), .body, weight: .semibold, inset: inset)
+            if let perMonth = offer.perMonth { Txt(perMonth, .note, Palette.sub, inset: inset) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var goOn: some View {
@@ -416,19 +489,12 @@ struct PlusPreview<Links: View>: View {
 
     /// Die geplanten Preise als Auskunft, nichts zum Auswählen.
     private var planned: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Txt(T("plus.locked.title"), .heading, inset: 72)
             Txt(T("plus.locked"), inset: 72).padding(.top, 4)
             Txt(T("plus.samePrice"), .note, Palette.sub, inset: 72).padding(.top, 4)
-            layout {
-                ForEach(offers) { offer in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Txt(T(offer.isYear ? "plus.perYear" : "plus.perMonth", offer.price), .body, weight: .semibold, inset: big ? 72 : 230)
-                        if let perMonth = offer.perMonth { Txt(perMonth, .note, Palette.sub, inset: big ? 72 : 230) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(offers) { offer in price(offer, inset: 230) }
             }
             .padding(.top, 8)
         }
