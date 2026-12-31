@@ -391,3 +391,4 @@
 "undo.entry" = "Entrée supprimée";
 "undo.take" = "Enregistrement supprimé";
 "save.failed" = "Non enregistré. Libère un peu d’espace sur ton iPhone et réessaie.";
+"paywall.renewsLine" = "%@, renouvellement automatique";

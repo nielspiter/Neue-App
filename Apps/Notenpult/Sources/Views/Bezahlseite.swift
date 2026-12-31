@@ -72,6 +72,12 @@ struct Tarif: Identifiable {
         return first + " " + T("pay.renews")
     }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, period)
+        return T("paywall.renewsLine", amount)
+    }
+
     var button: String { trialDays > 0 ? T("pay.cta.trial", trialDays) : T("pay.cta.start") }
 
     /// Nennt das Ende und den Weg zum Kündigen mit den Wörtern, die in der App stehen.
@@ -235,6 +241,15 @@ struct Bezahlseite: View {
             .accessibilityIdentifier("buy")
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             if let tarif, !large { Text(tarif.terms()).stil(.footnote).multilineTextAlignment(.center) }
+            // Größte Schrift: Die Bedingungen rollen, Betrag und Verlängerung bleiben am Knopf.
+            if let tarif, large {
+                Text(tarif.renewalLine)
+                    .stil(.footnote)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityIdentifier("paywall.renewal")
+            }
         }
         .pultMargins()
         .padding(.top, 12)

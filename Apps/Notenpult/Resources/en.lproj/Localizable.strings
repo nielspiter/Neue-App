@@ -391,3 +391,4 @@
 "undo.entry" = "Entry deleted";
 "undo.take" = "Recording deleted";
 "save.failed" = "Not saved. Free up some space on your iPhone and try again.";
+"paywall.renewsLine" = "%@, renews automatically";

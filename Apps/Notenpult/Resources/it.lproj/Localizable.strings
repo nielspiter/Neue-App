@@ -391,3 +391,4 @@
 "undo.entry" = "Voce eliminata";
 "undo.take" = "Registrazione eliminata";
 "save.failed" = "Non salvato. Libera un po’ di spazio sul tuo iPhone e riprova.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
