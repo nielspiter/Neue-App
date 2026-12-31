@@ -322,3 +322,8 @@
 "me.restore.offline" = "De App Store was niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.";
 "plus.failed" = "De aankoop is niet gelukt. Controleer je internetverbinding en probeer het opnieuw.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"stack.caption.run" = "Elke ring is een run. Hoe lager, hoe sneller.";
+"stack.caption" = "Hoe lager, hoe sneller.";

@@ -16,6 +16,7 @@ struct MeView: View {
     @AppStorage(Prefs.goalKey) private var goal = 20.0
     @AppStorage(Prefs.milesKey) private var miles = false
     @AppStorage(LiveRun.defaultsKey) private var live = true
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @AppStorage(HealthLink.defaultsKey) private var health = false
     @State private var healthNote: String?
     @State private var showManage = false
@@ -95,6 +96,11 @@ struct MeView: View {
             Hairline()
             row(T("me.language")) { LanguagePicker() }
             Hairline()
+            // Nur in Testversionen: die neue Gestaltung von „Heute“ ansehen.
+            if LookVariant.isTestBuild {
+                row(T("look.title")) { lookChoice }
+                Hairline()
+            }
             Toggle(isOn: $live) {
                 words(T("me.live"), T("me.live.detail"))
             }
@@ -134,6 +140,14 @@ struct MeView: View {
             }
             Hairline()
         }
+    }
+
+    private var lookChoice: some View {
+        let items: [(id: String, title: String)] = LookVariant.allCases.map { (id: $0.rawValue, title: $0.title) }
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return SegmentRow(items: items, selection: Binding(get: { chosen.rawValue }, set: { lookRaw = $0 }), stacks: false)
+            .frame(width: large ? nil : 160)
+            .accessibilityIdentifier("me.lookVariant")
     }
 
     private func words(_ title: String, _ detail: String) -> some View {

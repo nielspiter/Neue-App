@@ -322,3 +322,8 @@
 "me.restore.offline" = "L’App Store non è raggiungibile. Controlla la connessione a internet e riprova.";
 "plus.failed" = "L’acquisto non è riuscito. Controlla la connessione a internet e riprova.";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"stack.caption.run" = "Ogni anello è una corsa. Più in basso, più veloce.";
+"stack.caption" = "Più in basso, più veloce.";

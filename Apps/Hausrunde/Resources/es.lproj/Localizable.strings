@@ -322,3 +322,8 @@
 "me.restore.offline" = "No se pudo contactar con el App Store. Revisa tu conexión a internet e inténtalo de nuevo.";
 "plus.failed" = "La compra no se completó. Revisa tu conexión a internet e inténtalo de nuevo.";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"stack.caption.run" = "Cada anillo, una carrera. Cuanto más abajo, más rápido.";
+"stack.caption" = "Cuanto más abajo, más rápido.";

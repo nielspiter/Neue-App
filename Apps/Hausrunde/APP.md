@@ -25,3 +25,10 @@ Quelle im Code: `Sources/Track/RouteFit.swift`, Falltabelle als Test: `Tests/Run
 
 ## Löschen und Rückgängig (30.12.2026)
 Einheit löschen und Runde auflösen gehen ohne Nachfrage; danach steht „Rückgängig“ über der Menüleiste, bis man es nutzt, schließt oder den Reiter wechselt. Nachgefragt wird nur, wo es kein Zurück gibt: eine ungespeicherte Einheit verwerfen, alle Einheiten löschen. Nach dem Standort fragt iOS erst beim ersten Start einer Einheit.
+
+## Neue Gestaltung zum Testen (31.12.2026)
+`LookVariant.bold`, nur in Entwicklung und TestFlight: Ich, Zeile „Gestaltung zum Testen“ unter „Sprache“ (`-lookVariant bold`), voreingestellt „Bisher“; „Alle Einheiten löschen“ stellt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+- „Heute“: die ganzen Runden als Stapel (`RingStack.swift`, `RouteStack.swift`), unten grün die Bestzeit, schwarz der letzte Lauf, höchstens 7 (Bestzeit, letzter, die neuesten). Höhe nach Sekunden mit Mindestabstand, Ausreißer gekappt. Von den ruhigen Ringen in der Mitte ist nur die vordere Hälfte zu sehen; sie endet, bevor sie einem Nachbarn näher als 4,5 pt kommt.
+- Kürzere Läufe und Umwege liegen nicht im Stapel. Gibt es keine zwei ganzen Runden, bleibt die bisherige Zeichnung. Hin und zurück und offene Strecken sind je Lauf eine liegende Linie. Die Form ist dafür gedreht und geglättet, Norden ist nicht oben.
+- „Ist das deine neue Runde?“ zur Hauptrunde: Bild mit alter und neuer Strecke, Bestzeit und Zahl der Läufe, Ja und Nein als Paar, Start; Rad und Gehen erst unter „Woche“. Gilt die Frage einer anderen Runde, steht sie wie bisher unter dem Start.
+- Unverändert: erster Tag, sehr große Schrift, Auswertung nach dem Speichern, „Runden“ und „Verlauf“ (Ringe von innen nach außen, Farben wie im Stapel), Gratis und Plus.

@@ -322,3 +322,8 @@
 "me.restore.offline" = "Nie udało się połączyć z App Store. Sprawdź połączenie z internetem i spróbuj ponownie.";
 "plus.failed" = "Zakup się nie powiódł. Sprawdź połączenie z internetem i spróbuj ponownie.";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"stack.caption.run" = "Każdy pierścień to jeden bieg. Im niżej, tym szybciej.";
+"stack.caption" = "Im niżej, tym szybciej.";

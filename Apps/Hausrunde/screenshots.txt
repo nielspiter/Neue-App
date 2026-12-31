@@ -69,6 +69,17 @@ light
 36-weit-hinten-es -shotStage 2 -seedDemo YES -shotOpen record -shotRecord weit -AppleLanguages (es) -AppleLocale es_ES
 37-runden-it -shotStage 2 -seedDemo YES -startTab routes -AppleLanguages (it) -AppleLocale it_IT
 38-gespeichert-pt -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -AppleLanguages (pt) -AppleLocale pt_BR
+# Neue Gestaltung (nur Testversionen): Läufe als Stapel, Frage nach der neuen Runde.
+40n-heute-neu -shotStage 2 -seedDemo YES -lookVariant bold
+40n-heute-neu-unten -shotStage 2 -seedDemo YES -lookVariant bold -shotBottom YES
+40n-heute-neu-60-laeufe -shotStage 2 -seedDemo YES -shotMany YES -lookVariant bold
+40n-heute-neu-lange-namen -shotStage 2 -seedDemo YES -shotNames YES -lookVariant bold
+41n-neue-runde-neu -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold
+42n-erster-tag-neu -shotStage 2 -shotEmpty YES -lookVariant bold
+43n-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+44n-heute-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+44n-neue-runde-neu-pl -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+44n-neue-runde-neu-nl -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold -AppleLanguages (nl) -AppleLocale nl_NL
 dark
 11-heute-dunkel -shotStage 2 -seedDemo YES
 12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record
@@ -81,3 +92,5 @@ dark
 9d-ich-unten-dunkel -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
 7f-eine-runde-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotMany YES -shotBottom YES
 6j-offene-strecke-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen way
+45n-heute-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+45n-neue-runde-neu-dunkel -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold

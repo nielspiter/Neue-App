@@ -322,3 +322,8 @@
 "me.restore.offline" = "Der App Store war nicht erreichbar. Prüf deine Internetverbindung und versuch es noch einmal.";
 "plus.failed" = "Der Kauf hat nicht geklappt. Prüf deine Internetverbindung und versuch es noch einmal.";
 "paywall.renewsLine" = "%@, verlängert sich";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"stack.caption.run" = "Jeder Ring ein Lauf. Je tiefer, desto schneller.";
+"stack.caption" = "Je tiefer, desto schneller.";

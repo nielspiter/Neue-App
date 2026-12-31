@@ -322,3 +322,8 @@
 "me.restore.offline" = "L’App Store est injoignable. Vérifiez votre connexion internet et réessayez.";
 "plus.failed" = "L’achat n’a pas abouti. Vérifiez votre connexion internet et réessayez.";
 "paywall.renewsLine" = "%@, renouvellement automatique";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"stack.caption.run" = "Un anneau par course. Plus il est bas, plus c’était rapide.";
+"stack.caption" = "Plus c’est bas, plus c’était rapide.";

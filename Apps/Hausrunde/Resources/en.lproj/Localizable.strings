@@ -322,3 +322,8 @@
 "me.restore.offline" = "The App Store could not be reached. Check your internet connection and try again.";
 "plus.failed" = "The purchase did not go through. Check your internet connection and try again.";
 "paywall.renewsLine" = "%@, renews automatically";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"stack.caption.run" = "Each ring is one run. The lower, the faster.";
+"stack.caption" = "The lower, the faster.";

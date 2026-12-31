@@ -429,6 +429,8 @@ enum Library {
         HealthLink.ignore(healthIDs)
         if !keepsDraft { RunDraft.clear() }
         Export.removeFiles()
+        // Die Gestaltung zum Testen beginnt wieder bei „Bisher“.
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         return true
     }
 

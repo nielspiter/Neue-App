@@ -322,3 +322,8 @@
 "me.restore.offline" = "Não foi possível contactar a App Store. Verifique a ligação à internet e tente de novo.";
 "plus.failed" = "A compra não foi concluída. Verifique a ligação à internet e tente de novo.";
 "paywall.renewsLine" = "%@, renova automaticamente";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"stack.caption.run" = "Cada anel é uma corrida. Quanto mais baixo, mais rápido.";
+"stack.caption" = "Quanto mais baixo, mais rápido.";
