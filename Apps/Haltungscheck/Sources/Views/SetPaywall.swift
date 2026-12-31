@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: eine Hantel sagt, worum es geht. Drei volle Scheiben sind die Routinen, die gratis sind, die umrandeten kämen dazu.
+/// Bezahlseite: eine Hantel sagt, worum es geht. Drei helle Scheiben sind die Routinen, die gratis sind, die kräftigen kämen mit dem Abo dazu.
 /// Zwei Preise, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise und Probetage kommen immer von Apple; ohne Antwort
 /// stehen keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
@@ -89,6 +89,7 @@ struct SetPaywall: View {
                 // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
                 // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
+                    column(image: 196, planGap: 12)
                     column(image: 196)
                     column(image: 150)
                     column(image: 110)
@@ -116,11 +117,20 @@ struct SetPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func column(image: CGFloat, isTight: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            intro(image: image, isTight: isTight)
+    /// Freie Höhe verteilt sich über und unter der Hantel und vor dem Knopf, statt als eine Lücke über den Preisen zu stehen.
+    private func column(image: CGFloat, planGap: CGFloat = 8, isTight: Bool = false) -> some View {
+        let isBig = image > 130
+        return VStack(alignment: .leading, spacing: 0) {
+            title
+            Spacer(minLength: isBig ? 22 : 12).frame(maxHeight: 40)
+            RoutineBar(height: image)
+            explanation(isTight ? .subheadline : .body)
+                .padding(.horizontal, 20)
+                .padding(.top, isBig ? 20 : 14)
             Spacer(minLength: isTight ? 8 : 12)
-            offer.padding(.horizontal, 20)
+            plans(gap: planGap).padding(.horizontal, 20)
+            Spacer(minLength: 14).frame(maxHeight: 30)
+            footer.padding(.horizontal, 20)
         }
     }
 
@@ -138,19 +148,9 @@ struct SetPaywall: View {
         }
     }
 
-    private func intro(image: CGFloat, isTight: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            title
-            RoutineBar(height: image).padding(.top, image > 130 ? 22 : 12)
-            explanation(isTight ? .subheadline : .body)
-                .padding(.horizontal, 20)
-                .padding(.top, image > 130 ? 20 : 14)
-        }
-    }
-
     private var offer: some View {
         VStack(alignment: .leading, spacing: 14) {
-            plans
+            plans()
             footer
         }
     }
@@ -160,7 +160,7 @@ struct SetPaywall: View {
         VStack(alignment: .leading, spacing: 12) {
             title.dynamicTypeSize(...DynamicTypeSize.accessibility1)
             VStack(alignment: .leading, spacing: 20) {
-                plans
+                plans()
                 if let selected { purchase(selected) }
                 links
             }
@@ -174,7 +174,10 @@ struct SetPaywall: View {
 
     /// Titel auf Höhe des Schließen-Knopfs, daneben bleibt Platz für ihn.
     private var title: some View {
-        PageTitle(core.paywall.headline.softHyphens)
+        // Der Text hält „wie du willst“ mit festen Leerzeichen zusammen; bei größter Schrift passt das nicht mehr in eine Zeile.
+        let text = core.paywall.headline
+        let shown = typeSize.isAccessibilitySize ? text.replacingOccurrences(of: "\u{00A0}", with: " ") : text
+        return PageTitle(shown.softHyphens)
             .padding(.leading, 20)
             .padding(.trailing, 76)
             .padding(.top, 6)
@@ -203,7 +206,7 @@ struct SetPaywall: View {
     }
 
     @ViewBuilder
-    private var plans: some View {
+    private func plans(gap: CGFloat = 8) -> some View {
         if offers.isEmpty {
             if core.purchases.loadFailed {
                 VStack(alignment: .leading, spacing: 4) {
@@ -219,7 +222,7 @@ struct SetPaywall: View {
             }
         } else {
             let isLarge = typeSize.isAccessibilitySize
-            VStack(alignment: .leading, spacing: isLarge ? 0 : 8) {
+            VStack(alignment: .leading, spacing: isLarge ? 0 : gap) {
                 ForEach(offers) { offer in planRow(offer) }
                 if isSample {
                     Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
@@ -423,8 +426,8 @@ struct SetPaywall: View {
     }
 }
 
-/// Eine Scheibe je Routine auf einer Stange, der Bund links. Voll: gratis. Umrandet: kämen mit dem Abo dazu; die Stange läuft rechts
-/// aus dem Bild, denn es werden beliebig viele. Hier steht eine Scheibe für eine Routine, darum ohne Aufdruck und ohne Orange.
+/// Eine Scheibe je Routine auf einer Stange, der Bund links. Hell: gratis. Kräftig: kämen mit dem Abo dazu, um sie geht es hier;
+/// die Stange läuft rechts aus dem Bild, denn es werden beliebig viele. Hier steht eine Scheibe für eine Routine, darum ohne Aufdruck und ohne Orange.
 struct RoutineBar: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -451,7 +454,7 @@ struct RoutineBar: View {
                     }
                 } else {
                     HStack(alignment: .top, spacing: 0) {
-                        // „Mit Abo“ beginnt unter der ersten umrandeten Scheibe.
+                        // „Mit Abo“ beginnt unter der ersten kräftigen Scheibe.
                         free.padding(.trailing, 12).frame(width: 156, alignment: .leading)
                         more
                     }
@@ -463,8 +466,8 @@ struct RoutineBar: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var free: some View { caption(T("paywall.bar.free", FreeLimits.routines), isStrong: true) }
-    private var more: some View { caption(typeSize.isAccessibilitySize ? T("paywall.bar.more.own") : T("paywall.bar.more"), isStrong: false) }
+    private var free: some View { caption(T("paywall.bar.free", FreeLimits.routines), isStrong: false) }
+    private var more: some View { caption(typeSize.isAccessibilitySize ? T("paywall.bar.more.own") : T("paywall.bar.more"), isStrong: true) }
 
     private func caption(_ text: String, isStrong: Bool) -> some View {
         Text(text.softHyphens)
@@ -476,8 +479,9 @@ struct RoutineBar: View {
 
     private var bar: some View {
         let colors = LoadColors.of(scheme)
+        let quiet = LoadColors.quiet(scheme)
         return Canvas { context, size in
-            Self.draw(in: context, size: size, colors: colors)
+            Self.draw(in: context, size: size, colors: colors, quiet: quiet)
         }
         .frame(height: height)
         .frame(maxWidth: .infinity)
@@ -485,7 +489,7 @@ struct RoutineBar: View {
     }
 
     /// Derselbe Baukasten wie überall, nur gespiegelt: So liest man von links erst, was gratis ist.
-    private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
+    private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors, quiet: LoadColors) {
         let radius = min(size.height * 0.455, size.width * 0.23)
         guard radius > 6 else { return }
         var flipped = context
@@ -493,6 +497,7 @@ struct RoutineBar: View {
         flipped.scaleBy(x: -1, y: 1)
         let unit = radius / 225
         let painter = LoadPainter(context: flipped, colors: colors, lean: LoadEnd.lean, unit: unit)
+        let freePainter = LoadPainter(context: flipped, colors: quiet, lean: LoadEnd.lean, unit: unit)
         let y = size.height / 2
         let width = 52 * unit * painter.along
         let sleeve = 25 * unit
@@ -509,12 +514,9 @@ struct RoutineBar: View {
         for spot in spots {
             let back = spot.x + width
             painter.cylinder(end, y, width: max(end - back, 0) + 4, radius: sleeve, LoadColors.steel)
-            if spot.isFree {
-                painter.plate(back, y, width: width, radius: radius)
-                painter.shadow(spot.x, y, radius: radius, next: sleeve * 1.7)
-            } else {
-                painter.emptyPlate(back, y, width: width, radius: radius)
-            }
+            let one = spot.isFree ? freePainter : painter
+            one.plate(back, y, width: width, radius: radius)
+            one.shadow(spot.x, y, radius: radius, next: sleeve * 1.7)
             end = spot.x
         }
         painter.cylinder(last.x, y, width: last.x + 40, radius: sleeve, LoadColors.steel)

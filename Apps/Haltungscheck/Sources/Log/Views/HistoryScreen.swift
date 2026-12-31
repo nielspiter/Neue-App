@@ -205,14 +205,14 @@ struct WeekRow: View {
     }
 }
 
-/// Zeile im Verlauf: Name und Tag mit dem Bild der Beladung, darunter die ersten zwei Übungen in Spalten, dann die Namen der übrigen.
-/// Führend ist das neue Bestgewicht, sonst die erste Übung; ihr Gewicht steht groß. Immer dieselbe Auswahl, damit zwei gleiche
+/// Zeile im Verlauf: Name und Tag, darunter die ersten zwei Übungen in Spalten, dann die Namen der übrigen.
+/// Führend ist das neue Bestgewicht, sonst die erste Übung; ihr Gewicht steht groß, direkt davor das Bild der Beladung. Immer dieselbe Auswahl, damit zwei gleiche
 /// Trainingstage gleich aussehen. Jedes Bild ist gleich groß, damit kein leichteres Gewicht schwerer aussieht.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Spalten für Gewicht und Zuwachs; sie wachsen mit der Schrift.
     @ScaledMetric(relativeTo: .body) private var valueWidth: CGFloat = 86
-    @ScaledMetric(relativeTo: .body) private var plusWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .body) private var plusWidth: CGFloat = 48
     let workout: Workout
     let lifted: [LiftLoad.Lifted]
     var custom: [CustomLift] = []
@@ -251,32 +251,17 @@ struct TimelineRow: View {
         let record = Self.pictured(lifted)
         let lead = record ?? lifted.first
         VStack(alignment: .leading, spacing: 0) {
-            if !isLarge, let lead {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        title.fixedSize(horizontal: false, vertical: true)
-                        day
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
-                    LiftImage(lift: lift(lead), kg: lead.kg, previous: lead.before, place: .row)
-                        .frame(width: 56, height: 56)
-                }
-            } else {
-                heading
-            }
+            heading
             VStack(alignment: .leading, spacing: isLarge ? 8 : 0) {
                 ForEach(Self.picked(lifted)) { item in
                     if isLarge {
                         stacked(item, entries: entries, isRecord: item.id == record?.id)
                     } else {
-                        // Unter der großen Zahl braucht die nächste Zeile Luft.
                         line(item, entries: entries, isRecord: item.id == record?.id, isLead: item.id == lead?.id)
-                            .padding(.bottom, item.id == lead?.id ? 8 : 0)
                     }
                 }
             }
-            .padding(.top, isLarge ? 7 : 2)
+            .padding(.top, isLarge ? 7 : 4)
             also(Self.others(entries, lifted: lifted))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -290,7 +275,7 @@ struct TimelineRow: View {
         let gap = value.lastIndex(of: "\u{00A0}")
         let number = gap.map { String(value[..<$0]) } ?? value
         let unit = gap.map { String(value[value.index(after: $0)...]) } ?? ""
-        return NumberUnit(value: number, unit: unit, size: 30, cap: 36)
+        return NumberUnit(value: number, unit: unit, size: 34, cap: 40)
     }
 
     /// Die übrigen Übungen in einer Zeile, sonst umbrochen. Jede heißt überall gleich, nie einmal „Rudern“ und einmal „Rudern vorgebeugt“.
@@ -351,6 +336,13 @@ struct TimelineRow: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if isLead {
+                // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
+                LiftImage(lift: lift(item), kg: item.kg, previous: item.before, place: .row)
+                    .frame(width: 52, height: 52)
+                    // Mitte des Bildes auf halber Höhe der großen Ziffern.
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 12 }
+            }
             Group {
                 if isLead {
                     big(value)
@@ -361,10 +353,11 @@ struct TimelineRow: View {
             .fixedSize()
             .frame(minWidth: valueWidth, alignment: .trailing)
             Text(WorkoutLifts.plus(item) ?? "")
-                .font(Brand.font(.body, weight: .medium))
+                .font(Brand.font(isLead ? .title3 : .body, weight: .medium))
                 .foregroundStyle(Brand.accent)
                 .fixedSize()
-                .frame(minWidth: plusWidth, alignment: .leading)
+                // Rechtsbündig: „+5“ und „+2,5“ enden auf einer Linie.
+                .frame(minWidth: plusWidth, alignment: .trailing)
         }
         .font(Brand.font(.body, weight: isRecord ? .medium : .regular))
     }

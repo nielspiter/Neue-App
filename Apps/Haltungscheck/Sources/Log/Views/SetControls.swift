@@ -82,7 +82,7 @@ struct SetHero: View {
     }
 }
 
-/// Das Bild zum Satz: rechts die Scheiben von heute, links in Zahlen, was auf jede Seite kommt.
+/// Das Bild zum Satz: rechts die Scheiben von heute, direkt links daneben in Zahlen, was auf jede Seite kommt.
 /// Tippen öffnet den Scheibenrechner.
 struct SetLoad: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -96,9 +96,8 @@ struct SetLoad: View {
         let image = ArrivingImage(lift: lift, kg: ready.kg, previous: previousKg, place: .set)
         if let side {
             Button(action: onPlates) {
-                ZStack(alignment: .leading) {
-                    image
-                    numbers(side)
+                image.overlay {
+                    GeometryReader { geo in numbers(side, size: geo.size) }
                 }
                 .contentShape(Rectangle())
             }
@@ -113,18 +112,25 @@ struct SetLoad: View {
     }
 
     /// Nur was auf jede Seite kommt. Die Stange und jede Scheibe einzeln stehen im Scheibenrechner, ein Tipp öffnet ihn.
-    private func numbers(_ side: SideLoad) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+    /// Die Zahlen enden kurz vor der Scheibe; viele Scheiben brechen eher um, als klein zu werden.
+    private func numbers(_ side: SideLoad, size: CGSize) -> some View {
+        let edge = LiftDrawing(lift: lift, kg: ready.kg, previous: previousKg).end(place: .set).leftEdge(in: size)
+        let room: CGFloat = max(edge - 10 - 20, 90)
+        return VStack(alignment: .trailing, spacing: 2) {
             Text(T("plates.perside"))
-                .font(Brand.font(.subheadline))
+                .font(Brand.font(.body))
                 .foregroundStyle(Brand.muted)
-            Self.chain(side)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
+            ViewThatFits(in: .horizontal) {
+                Self.chain(side, size: 30).lineLimit(1)
+                Self.chain(side, size: 25).lineLimit(1)
+                Self.chain(side, size: 25).lineLimit(2).minimumScaleFactor(0.7)
+            }
+            .multilineTextAlignment(.trailing)
         }
-        // Neben dem Bild ist nur die linke Hälfte frei.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .frame(maxWidth: 200, alignment: .leading)
+        .frame(width: room, height: size.height, alignment: .trailing)
         .padding(.leading, 20)
     }
 
@@ -140,18 +146,18 @@ struct SetLoad: View {
     }
 
     /// „20 + 2,5 + 2,5 kg“, orange ist, was dazukommt.
-    static func chain(_ side: SideLoad) -> Text {
+    static func chain(_ side: SideLoad, size: CGFloat = 26) -> Text {
         var line = Text(verbatim: "")
         for (index, part) in parts(side).enumerated() {
-            if index > 0 { line = line + number(" + ", isNew: false) }
-            line = line + number(LogMath.kg(part.weight), isNew: part.isNew)
+            if index > 0 { line = line + number(" + ", isNew: false, size: size) }
+            line = line + number(LogMath.kg(part.weight), isNew: part.isNew, size: size)
         }
-        let unit = Text("\u{00A0}" + WeightUnit.current.symbol).font(Brand.font(.callout)).foregroundStyle(Brand.muted)
+        let unit = Text("\u{00A0}" + WeightUnit.current.symbol).font(Brand.font(.body)).foregroundStyle(Brand.muted)
         return line + unit
     }
 
-    private static func number(_ value: String, isNew: Bool) -> Text {
-        Text(verbatim: value).font(Brand.big(26)).foregroundStyle(isNew ? Brand.accent : Brand.ink)
+    private static func number(_ value: String, isNew: Bool, size: CGFloat) -> Text {
+        Text(verbatim: value).font(Brand.big(size)).foregroundStyle(isNew ? Brand.accent : Brand.ink)
     }
 
     private func spoken(_ side: SideLoad) -> String {

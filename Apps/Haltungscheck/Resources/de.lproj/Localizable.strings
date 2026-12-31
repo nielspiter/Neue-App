@@ -655,7 +655,7 @@
 "setup.3.video" = "Filme mindestens zwei ganze Wiederholungen, beim Halten ein paar Sekunden. Ausgewertet werden die ersten 20 Sekunden.";
 "setup.timer.video" = "Allein? Video mit Selbstauslöser: 10 Sekunden Vorlauf, dann 12 Sekunden Aufnahme.";
 "liftpage.tech.d.video" = "Kurzes Video von der Seite. Dein iPhone schätzt die Gelenkwinkel über die ganze Bewegung und zählt die Wiederholungen.";
-"paywall.headline.diary" = "So viele Routinen, wie du willst";
+"paywall.headline.diary" = "So viele Routinen, wie du willst";
 "paywall.sub.diary" = "Dazu beliebig viele eigene Übungen.";
 "paywall.b.private.diary" = "Ohne Konto: Tagebuch, Videos und Verlauf bleiben auf deinem iPhone";
 "me.footer.video" = "Trainings, Routinen, Videos und Verlauf bleiben auf deinem iPhone, ohne Konto. Die App überträgt keine Fotos oder Videos.";

@@ -245,4 +245,19 @@ final class LoadBarTests: XCTestCase {
         XCTAssertEqual(spots.count, 4)
         XCTAssertTrue(spots.allSatisfy { abs($0.front.x - spots[0].front.x) < 0.01 })
     }
+
+    /// Im Satz endet „20 + 2,5 kg“ vor der Scheibe: Keine Scheibe ragt weiter nach links, und links bleibt Platz für die Zahlen.
+    func testSetNumbersEndBeforeThePlates() {
+        for size in [CGSize(width: 375, height: 150), CGSize(width: 402, height: 276), CGSize(width: 440, height: 276)] {
+            for load in [20.0, 65, 100, 200, 300] {
+                let end = LoadEnd(plates: LoadBarMath.plates(load: load, previous: nil, bar: 20), place: .set)
+                let edge = end.leftEdge(in: size)
+                XCTAssertGreaterThan(edge, size.width * 0.3, "\(load)")
+                XCTAssertLessThan(edge, size.width, "\(load)")
+                for spot in end.spots(in: size) {
+                    XCTAssertLessThanOrEqual(edge, spot.front.x - spot.radius * LoadEnd.lean + 0.01, "\(load)")
+                }
+            }
+        }
+    }
 }

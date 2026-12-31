@@ -49,6 +49,15 @@ struct LoadColors {
         fresh: LoadTone(0xFFC29E, 0xFF9562, 0xC95A26, 0xFFA578, 0xF07F48, 0x5A2006, 0xFFD9C2),
         glow: 0.34, cast: Color(hex: 0x1B222C).opacity(0.24), onPlate: Color(hex: 0x1B222C))
 
+    /// Dieselben Farben mit leiseren, aber vollen Scheiben: auf der Bezahlseite die Routinen, die ohnehin gratis sind.
+    static func quiet(_ scheme: ColorScheme) -> LoadColors {
+        let whole = LoadColors.of(scheme)
+        let plate = scheme == .dark
+            ? LoadTone(0x6B7788, 0x465160, 0x29313C, 0x566272, 0x414C5A, 0xF1F5FA, 0x8D97A5)
+            : LoadTone(0xDDE3EA, 0xB3BCC8, 0x838E9D, 0xCFD6DF, 0xB6BFCB, 0x19212D, 0xF3F6FA)
+        return LoadColors(plate: plate, fresh: whole.fresh, glow: whole.glow, cast: whole.cast, onPlate: whole.onPlate)
+    }
+
     static let steel = Gradient(stops: [
         .init(color: Color(hex: 0x8E98A6), location: 0), .init(color: Color(hex: 0xF7F9FB), location: 0.2),
         .init(color: Color(hex: 0xC9D0D9), location: 0.42), .init(color: Color(hex: 0x7B8593), location: 0.78),
@@ -101,15 +110,6 @@ struct LoadPainter {
                       control2: CGPoint(x: far - bx, y: y - radius))
         path.closeSubpath()
         return path
-    }
-
-    /// Eine Scheibe, die es noch nicht gibt: nur ihr Umriss.
-    func emptyPlate(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat) {
-        for path in [barrel(x, y, width: width, radius: radius), ellipse(x - width, y, radius)] {
-            context.fill(path, with: .color(Brand.page))
-            context.stroke(path, with: .color(Brand.steel), lineWidth: 1.8)
-        }
-        context.stroke(ellipse(x - width, y, 56 * unit), with: .color(Brand.steel), lineWidth: 1.8)
     }
 
     func disc(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ gradient: Gradient, opacity: Double = 1) {
@@ -233,7 +233,7 @@ struct LoadPlace: Equatable {
     /// Rechts neben der Zahl von heute, die Scheiben aneinander wie auf der echten Stange.
     static let today = LoadPlace(size: CGSize(width: 250, height: 300), diameter: 262, collar: 184, gap: 1.75, sleeve: 58, clear: 0.28)
     /// Im Satz: dieselbe Stange, links daneben steht die Beladung in Zahlen.
-    static let set = LoadPlace(size: CGSize(width: 393, height: 236), diameter: 220, collar: 326, gap: 1.5, sleeve: 52, clear: 0.33)
+    static let set = LoadPlace(size: CGSize(width: 393, height: 276), diameter: 257, collar: 326, gap: 1.5, sleeve: 52, clear: 0.33)
     /// Größte Schrift, neben der Zahl; ein Aufdruck wäre dort nicht zu lesen.
     static let largeType = LoadPlace(size: CGSize(width: 160, height: 180), diameter: 160, collar: 118, gap: 1.1, sleeve: 40, showsNumbers: false)
     /// Allein in der Mitte: Übungs-Seite und Übungs-Liste.
@@ -328,6 +328,17 @@ struct LoadEnd {
             x -= (index == 0 ? 3 * fit.unit : fit.gap) + LoadBarMath.width(plate.size) * fit.unit * Self.along
             return Spot(front: CGPoint(x: x, y: fit.y), radius: LoadBarMath.diameter(plate.size) / 2 * fit.unit, fresh: plate.fresh)
         }
+    }
+
+    /// Linkester Punkt von Scheiben und Hülse: So weit nach rechts darf Text neben dem Bild reichen.
+    func leftEdge(in size: CGSize) -> CGFloat {
+        let fit = self.fit(in: size)
+        let spots = self.spots(in: size)
+        let last: CGFloat = spots.last?.front.x ?? fit.collar - 12 * fit.unit
+        let thick: CGFloat = fit.isMini ? 1.25 : 1
+        let tip: CGFloat = last - (place.sleeve * Self.along + 25 * thick * Self.lean) * fit.unit
+        let plates: [CGFloat] = spots.map { $0.front.x - $0.radius * Self.lean }
+        return min(tip, plates.min() ?? tip)
     }
 
     /// `seated` schiebt die neuen Scheiben von links auf die Hülse (0 = noch draußen, 1 = sitzt).

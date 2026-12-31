@@ -453,6 +453,8 @@ struct ActiveWorkoutView: View {
             .padding(.top, 8)
         if let step {
             if !isLarge {
+                // Was auf großen iPhones übrig bleibt, verteilt sich auf drei Stellen, statt über dem Knopf eine Lücke zu lassen.
+                Spacer(minLength: 0)
                 SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
                     .id(step.set.id)
                     .frame(height: imageHeight(room: room, title: lift.name, caption: step.caption, hasReps: showsWeight(entry, step: step)))
@@ -464,10 +466,11 @@ struct ActiveWorkoutView: View {
                 .padding(.top, isLarge ? 8 : 0)
             adviceButton(entry, step: step)
                 .padding(.top, 6)
-            // Direkt unter dem Gewicht, nicht am Fuß: Auf großen iPhones klaffte dazwischen sonst eine Lücke.
+            if !isLarge { Spacer(minLength: 0) }
             repsNumber(entry, step: step)
                 .padding(.horizontal, 20)
                 .padding(.top, 16)
+            if !isLarge { Spacer(minLength: 0) }
         }
     }
 
@@ -478,7 +481,7 @@ struct ActiveWorkoutView: View {
         if caption.count > 42 { texts += 22 }
         if session.restEnd != nil { texts += 48 }
         if hasReps { texts += 107 }
-        return min(max(room - texts, 150), 236)
+        return min(max(room - texts, 150), LoadPlace.set.size.height)
     }
 
     /// Name der Übung, darunter das letzte Mal; bei Bedarf Supersatz und Notiz.

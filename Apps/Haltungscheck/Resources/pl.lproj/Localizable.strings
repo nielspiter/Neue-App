@@ -655,7 +655,7 @@
 "setup.3.video" = "Nagraj co najmniej dwa pełne powtórzenia, a przy utrzymywaniu pozycji kilka sekund. Analizowane jest pierwsze 20 sekund.";
 "setup.timer.video" = "Sam? Film z samowyzwalaczem: 10 sekund na ustawienie się, potem 12 sekund nagrania.";
 "liftpage.tech.d.video" = "Krótki film z boku. Twój iPhone szacuje kąty w stawach w trakcie całego ruchu i liczy powtórzenia.";
-"paywall.headline.diary" = "Tyle rutyn, ile chcesz";
+"paywall.headline.diary" = "Tyle rutyn, ile chcesz";
 "paywall.sub.diary" = "Do tego dowolnie wiele własnych ćwiczeń.";
 "paywall.b.private.diary" = "Bez konta: dziennik, filmy i historia zostają na twoim iPhonie";
 "me.footer.video" = "Treningi, rutyny, filmy i historia zostają na twoim iPhonie, bez konta. Aplikacja nie wysyła zdjęć ani filmów.";

@@ -655,7 +655,7 @@
 "setup.3.video" = "Filme au moins deux répétitions complètes ou, pour un maintien, quelques secondes. Les 20 premières secondes sont analysées.";
 "setup.timer.video" = "Seul·e ? Vidéo avec retardateur : 10 secondes pour te placer, puis 12 secondes d’enregistrement.";
 "liftpage.tech.d.video" = "Une courte vidéo de profil. Ton iPhone estime les angles des articulations sur tout le mouvement et compte les répétitions.";
-"paywall.headline.diary" = "Autant de routines que tu veux";
+"paywall.headline.diary" = "Autant de routines que tu veux";
 "paywall.sub.diary" = "Et autant d’exercices personnels que tu veux.";
 "paywall.b.private.diary" = "Sans compte : carnet, vidéos et historique restent sur ton iPhone";
 "me.footer.video" = "Séances, routines, vidéos et historique restent sur ton iPhone, sans compte. L’app n’envoie aucune photo ni vidéo.";

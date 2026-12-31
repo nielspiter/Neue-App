@@ -655,7 +655,7 @@
 "setup.3.video" = "Film at least two full reps, or a few seconds for holds. Only the first 20 seconds are analysed.";
 "setup.timer.video" = "On your own? Video with self-timer: 10 seconds to get ready, then 12 seconds of recording.";
 "liftpage.tech.d.video" = "A short video from the side. Your iPhone estimates the joint angles across the whole movement and counts the reps.";
-"paywall.headline.diary" = "As many routines as you want";
+"paywall.headline.diary" = "As many routines as you want";
 "paywall.sub.diary" = "Plus unlimited custom exercises.";
 "paywall.b.private.diary" = "No account: log, videos and history stay on your iPhone";
 "me.footer.video" = "Workouts, routines, videos and history stay on your iPhone, with no account. The app does not send any photos or videos.";
