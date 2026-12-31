@@ -697,3 +697,5 @@
 "lookup.check.spelling" = "Controleer ook de spelling van de naam.";
 "lookup.check.note" = "Zijn er meerdere edities, dan tonen we liever geen prijs dan een verkeerde.";
 "lookup.check.again" = "Opnieuw zoeken";
+"save.failed.title" = "Niet opgeslagen";
+"save.failed.body" = "Waarschijnlijk is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";

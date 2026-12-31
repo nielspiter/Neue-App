@@ -49,7 +49,7 @@ struct ProfileScreen: View {
             .alert(T("csv.failed"), isPresented: $exportFailed) { Button(coreText("common.ok"), role: .cancel) {} }
             .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(coreText("settings.delete.confirm"), role: .destructive) {
-                    deleteAll()
+                    guard deleteAll() else { return }
                     UserDefaults.standard.removeObject(forKey: WelcomePage.seenKey)
                     core.resetOnboarding()
                 }
@@ -194,12 +194,14 @@ struct ProfileScreen: View {
         exportFailed = exportFile == nil
     }
 
-    private func deleteAll() {
-        AppData.deleteAll(context: context)
+    /// `false`: Es ging nicht, die Sammlung ist noch da.
+    private func deleteAll() -> Bool {
+        guard AppData.deleteAll(context: context) else { return false }
         badges.reset()
         gradingCost = Valuation.gradingCost
         languageRaw = ""
         lookRaw = LookVariant.classic.rawValue
+        return true
     }
 }
 
@@ -400,14 +402,23 @@ enum AppData {
     static let settingKeys = [AppLang.key, "AppleLanguages", ItemKind.storageKey, "kartenwert.sort", "kartenwert.binderLayout", "kartenwert.gradingCost",
                               PriceLookupView.germanKey, LookVariant.storageKey]
 
-    static func deleteAll(context: ModelContext, defaults: UserDefaults = .standard) {
-        RemovedPiece.shared.forget()
+    /// `false`: Es ging nicht. Dann ist alles noch da, auch die Einstellungen.
+    @discardableResult
+    static func deleteAll(context: ModelContext, defaults: UserDefaults = .standard, save: SaveTrouble.Save = SaveTrouble.standard) -> Bool {
         // Einzeln statt in einem Rutsch: So verschwinden auch die ausgelagerten Fotos, und offene Listen merken es.
-        for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { context.delete(card) }
-        for coin in (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? [] { context.delete(coin) }
-        try? context.save()
+        do {
+            for card in try context.fetch(FetchDescriptor<CollectedCard>()) { context.delete(card) }
+            for coin in try context.fetch(FetchDescriptor<CollectedCoin>()) { context.delete(coin) }
+            try save(context)
+        } catch {
+            context.rollback()
+            SaveTrouble.tell()
+            return false
+        }
+        RemovedPiece.shared.forget()
         settingKeys.forEach { defaults.removeObject(forKey: $0) }
         CollectionExport.removeFiles()
+        return true
     }
 }
 

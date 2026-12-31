@@ -348,7 +348,7 @@ final class HonestyTests: XCTestCase {
         XCTAssertTrue(Valuation.singleListing(card).text.contains(T("result.conditionLine", T("grade.near_mint"))))
 
         // Karte ohne passenden Preis: abgelegt, aber ohne Betrag.
-        let plain = PriceLookupView.collect(LookupHit(id: "x", facts: facts, quote: nil), in: container.mainContext, badges: badges)
+        let plain = try XCTUnwrap(PriceLookupView.collect(LookupHit(id: "x", facts: facts, quote: nil), in: container.mainContext, badges: badges))
         XCTAssertEqual(plain.priceBasis, .unknown)
         XCTAssertNotNil(plain.marketTriedAt)
     }

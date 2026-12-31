@@ -697,3 +697,5 @@
 "lookup.check.spelling" = "Vérifie aussi l’orthographe du nom.";
 "lookup.check.note" = "S’il existe plusieurs éditions, nous préférons ne rien afficher qu’un prix faux.";
 "lookup.check.again" = "Chercher à nouveau";
+"save.failed.title" = "Non enregistré";
+"save.failed.body" = "Ton iPhone n’a sans doute plus d’espace libre. Libère de l’espace et réessaie.";

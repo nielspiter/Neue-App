@@ -231,18 +231,17 @@ struct PriceLookupView: View {
 
     private func add(_ hit: LookupHit) {
         guard !isAdded else { return }
-        Self.collect(hit, in: context, badges: badges)
+        guard Self.collect(hit, in: context, badges: badges) != nil else { return }
         Haptics.success()
         withAnimation { isAdded = true }
     }
 
-    /// Legt die Karte mit Preis, Quelle und Datum der Abfrage ab, ohne Foto und ohne Aussage zum Zustand (getestet).
+    /// Legt die Karte mit Preis, Quelle und Datum der Abfrage ab, ohne Foto und ohne Aussage zum Zustand (getestet). `nil`: nicht abgelegt.
     @MainActor @discardableResult
-    static func collect(_ hit: LookupHit, in context: ModelContext, badges: BadgeStore, now: Date = .now) -> CollectedCard {
+    static func collect(_ hit: LookupHit, in context: ModelContext, badges: BadgeStore, now: Date = .now) -> CollectedCard? {
         let card = CollectedCard(analysis: .manual(facts: hit.facts), photo: nil)
         card.note(hit.quote.map { LiveAnswer.found($0) } ?? .nothing, now: now)
-        context.insert(card)
-        try? context.save()
+        guard SaveTrouble.insert(card, into: context) else { return nil }
         let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
         Achievements.evaluate(cards: all, badges: badges)
         return card

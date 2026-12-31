@@ -131,7 +131,7 @@ extension CollectedCard {
     var starLabel: String { T(isFavorite ? "detail.unfavorite" : "detail.favorite") }
 
     func saveChange(in context: ModelContext, badges: BadgeStore) {
-        try? context.save()
+        SaveTrouble.save(context)
         let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
         Achievements.evaluate(cards: all, badges: badges)
     }

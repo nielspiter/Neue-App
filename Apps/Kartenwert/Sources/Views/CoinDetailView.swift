@@ -145,7 +145,7 @@ struct CoinDetailView: View {
         context.removeAfterClosing(coin)
     }
 
-    private func save() { try? context.save() }
+    private func save() { SaveTrouble.save(context) }
 }
 
 /// Eigenen Preis je Münze eintragen; leer lassen löscht ihn.

@@ -125,9 +125,10 @@ struct CardResultView: View {
                 .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                     if !isPriceWrong {
                         Button(T("result.add")) {
-                            save()
-                            Haptics.success()
-                            onDone(true)
+                            if save() {
+                                Haptics.success()
+                                onDone(true)
+                            }
                         }
                     }
                     Button(T("result.discard"), role: .destructive) { onDone(false) }
@@ -494,9 +495,11 @@ struct CardResultView: View {
         }
     }
 
-    private func save() {
+    /// `false`: nicht abgelegt. Dann bleibt die Seite stehen, Foto und Eingaben sind nicht verloren.
+    @discardableResult
+    private func save() -> Bool {
         // Das Beispiel der Bildschirmfotos lässt sich nicht ablegen.
-        guard saved == nil, !isDemo, !(showsOwnPrice && isPriceWrong) else { return }
+        guard saved == nil, !isDemo, !(showsOwnPrice && isPriceWrong) else { return false }
         let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(picture))
         card.quantity = quantity
         card.identityConfirmed = confirmed
@@ -508,11 +511,11 @@ struct CardResultView: View {
             card.marketIsShared = isShared ? true : nil
         }
         if ownPrice > 0 { card.setOwnPrice(ownPrice) }
-        context.insert(card)
-        try? context.save()
+        guard SaveTrouble.insert(card, into: context) else { return false }
         withAnimation { saved = card }
         let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
         Achievements.evaluate(cards: all, badges: badges)
+        return true
     }
 }
 

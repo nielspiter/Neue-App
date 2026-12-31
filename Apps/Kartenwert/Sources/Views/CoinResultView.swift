@@ -45,8 +45,7 @@ struct CoinResultView: View {
                 }
                 .confirmationDialog(T("coin.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                     Button(T("result.add")) {
-                        save()
-                        onDone(true)
+                        if save() { onDone(true) }
                     }
                     Button(T("result.discard"), role: .destructive) { onDone(false) }
                 }
@@ -145,16 +144,18 @@ struct CoinResultView: View {
         }
     }
 
-    private func save() {
-        guard saved == nil, !isDemo else { return }
-        Haptics.success()
+    /// `false`: nicht abgelegt. Dann bleibt die Seite stehen, das Foto ist nicht verloren.
+    @discardableResult
+    private func save() -> Bool {
+        guard saved == nil, !isDemo else { return false }
         let coin = CollectedCoin(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image))
         coin.quantity = quantity
         coin.identityConfirmed = confirmed
-        context.insert(coin)
-        try? context.save()
+        guard SaveTrouble.insert(coin, into: context) else { return false }
+        Haptics.success()
         withAnimation { saved = coin }
         let cards = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
         Achievements.evaluate(cards: cards, coins: [coin], badges: badges)
+        return true
     }
 }

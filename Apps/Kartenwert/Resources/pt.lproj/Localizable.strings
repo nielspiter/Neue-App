@@ -697,3 +697,5 @@
 "lookup.check.spelling" = "Verifica também como está escrito o nome.";
 "lookup.check.note" = "Se houver várias edições, preferimos não mostrar preço a mostrar um errado.";
 "lookup.check.again" = "Procurar de novo";
+"save.failed.title" = "Não guardado";
+"save.failed.body" = "É provável que o teu iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";

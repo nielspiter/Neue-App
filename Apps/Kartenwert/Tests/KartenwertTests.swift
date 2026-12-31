@@ -702,6 +702,67 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<CollectedCard>()).count, 1)
     }
 
+    // MARK: Sichern geht nicht (Speicher voll)
+
+    private struct Full: Error {}
+
+    func testFailedFilingLeavesNothingBehindAndWorksLater() throws {
+        let context = container.mainContext
+        let card = CollectedCard(analysis: try demo(), photo: nil)
+        XCTAssertFalse(SaveTrouble.insert(card, into: context, save: { _ in throw Full() }))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 0, "liegt nicht scheinbar in der Sammlung")
+        XCTAssertTrue(SaveTrouble.insert(CollectedCard(analysis: try demo(), photo: nil), into: context))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 1)
+    }
+
+    func testFailedChangeStaysAndCanBeSavedAgain() throws {
+        let context = container.mainContext
+        let card = try make()
+        try context.save()
+        card.quantity = 5
+        XCTAssertFalse(SaveTrouble.save(context, save: { _ in throw Full() }))
+        XCTAssertEqual(card.quantity, 5, "die Eingabe bleibt stehen")
+        XCTAssertTrue(SaveTrouble.save(context))
+        XCTAssertFalse(context.hasChanges)
+    }
+
+    func testFailedRemovalKeepsTheCardAndOffersNoUndo() throws {
+        let context = container.mainContext
+        let card = try make()
+        try context.save()
+        let removed = RemovedPiece()
+        XCTAssertFalse(removed.remove(card, from: context, save: { _ in throw Full() }))
+        XCTAssertNil(removed.kept)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 1)
+    }
+
+    func testFailedUndoKeepsTheCopy() throws {
+        let context = container.mainContext
+        let card = try make()
+        try context.save()
+        let id = card.id
+        let removed = RemovedPiece()
+        XCTAssertTrue(removed.remove(card, from: context))
+        let turn = removed.turn
+        XCTAssertFalse(removed.restore(in: context, save: { _ in throw Full() }))
+        XCTAssertNotNil(removed.kept)
+        XCTAssertGreaterThan(removed.turn, turn, "die Zeit für „Rückgängig“ beginnt von vorn")
+        XCTAssertTrue(removed.restore(in: context))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<CollectedCard>()).map(\.id), [id])
+    }
+
+    func testFailedDeleteAllKeepsCollectionAndSettings() throws {
+        let context = container.mainContext
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kartenwert.tests.full"))
+        defer { defaults.removePersistentDomain(forName: "kartenwert.tests.full") }
+        AppData.settingKeys.forEach { defaults.set("x", forKey: $0) }
+        _ = try make()
+        try context.save()
+        XCTAssertFalse(AppData.deleteAll(context: context, defaults: defaults, save: { _ in throw Full() }))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 1)
+        XCTAssertTrue(AppData.settingKeys.allSatisfy { defaults.string(forKey: $0) == "x" })
+    }
+
     /// „Alle Daten löschen“ lässt auch das eben entfernte Stück nicht zurück.
     func testDeletingEverythingForgetsRemovedPiece() throws {
         let context = container.mainContext

@@ -697,3 +697,5 @@
 "lookup.check.spelling" = "Sprawdź też pisownię nazwy.";
 "lookup.check.note" = "Jeśli jest kilka wydań, wolimy nie pokazać ceny, niż pokazać błędną.";
 "lookup.check.again" = "Sprawdź ponownie";
+"save.failed.title" = "Nie zapisano";
+"save.failed.body" = "Prawdopodobnie na iPhonie nie ma już wolnego miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";

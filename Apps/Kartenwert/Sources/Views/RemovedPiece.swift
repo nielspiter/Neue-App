@@ -28,19 +28,23 @@ final class RemovedPiece {
         }
     }
 
-    /// Entfernt die Karte und behält eine Kopie.
-    func remove(_ card: CollectedCard, from context: ModelContext) {
-        guard !card.isDeleted, card.modelContext != nil else { return }
-        keep(.card(CollectedCard(copying: card)))
-        context.delete(card)
-        try? context.save()
+    /// Entfernt die Karte und behält eine Kopie. `false`: Das ging nicht, sie liegt noch in der Sammlung.
+    @discardableResult
+    func remove(_ card: CollectedCard, from context: ModelContext, save: SaveTrouble.Save = SaveTrouble.standard) -> Bool {
+        guard !card.isDeleted, card.modelContext != nil else { return false }
+        let copy = CollectedCard(copying: card)
+        guard SaveTrouble.delete([card], from: context, save: save) else { return false }
+        keep(.card(copy))
+        return true
     }
 
-    func remove(_ coin: CollectedCoin, from context: ModelContext) {
-        guard !coin.isDeleted, coin.modelContext != nil else { return }
-        keep(.coin(CollectedCoin(copying: coin)))
-        context.delete(coin)
-        try? context.save()
+    @discardableResult
+    func remove(_ coin: CollectedCoin, from context: ModelContext, save: SaveTrouble.Save = SaveTrouble.standard) -> Bool {
+        guard !coin.isDeleted, coin.modelContext != nil else { return false }
+        let copy = CollectedCoin(copying: coin)
+        guard SaveTrouble.delete([coin], from: context, save: save) else { return false }
+        keep(.coin(copy))
+        return true
     }
 
     private func keep(_ piece: Kept) {
@@ -48,15 +52,17 @@ final class RemovedPiece {
         turn += 1
     }
 
-    /// Legt das Stück unverändert zurück.
-    func restore(in context: ModelContext) {
+    /// Legt das Stück unverändert zurück. Geht das nicht, bleibt die Kopie hier und die Zeit für „Rückgängig“ beginnt von vorn.
+    @discardableResult
+    func restore(in context: ModelContext, save: SaveTrouble.Save = SaveTrouble.standard) -> Bool {
+        let isBack: Bool
         switch kept {
-        case .card(let card)?: context.insert(card)
-        case .coin(let coin)?: context.insert(coin)
-        case nil: return
+        case .card(let card)?: isBack = SaveTrouble.insert(CollectedCard(copying: card), into: context, save: save)
+        case .coin(let coin)?: isBack = SaveTrouble.insert(CollectedCoin(copying: coin), into: context, save: save)
+        case nil: return false
         }
-        try? context.save()
-        kept = nil
+        if isBack { kept = nil } else { turn += 1 }
+        return isBack
     }
 
     func forget() { kept = nil }
@@ -75,11 +81,12 @@ extension ModelContext {
     }
 
     @MainActor
-    private func afterClosing(_ remove: @escaping @MainActor () -> Void) {
+    private func afterClosing(_ remove: @escaping @MainActor () -> Bool) {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
             // Liste und Ordner dahinter schließen die Lücke sichtbar.
-            withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.3)) { remove() }
+            let isGone = withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.3)) { remove() }
+            guard isGone else { return }
             UIAccessibility.post(notification: .announcement, argument: T("removed.line", RemovedPiece.shared.name))
         }
     }
@@ -145,8 +152,8 @@ private struct RemovedBar: ViewModifier {
     }
 
     private func undo() {
-        Haptics.success()
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { removed.restore(in: context) }
+        let isBack = withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { removed.restore(in: context) }
+        if isBack { Haptics.success() }
     }
 
     private func close() {
