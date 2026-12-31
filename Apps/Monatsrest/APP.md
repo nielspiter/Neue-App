@@ -52,6 +52,10 @@ Antippen und Ziehen wie bisher; die Zahl oben ist immer die Höhe der gewählten
 derselbe steht in „Demnächst“, auch im Minus. Am letzten Tag, bei genau null, ohne Einnahmen und bei sehr großer Schrift bleibt die bisherige Ansicht. Umschalten: Profil, letzte Zeile der Einstellungen, nur in
 Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
+Dazu zwei Zustände (31.12.2026, noch nicht kompiliert): **„Monat“ ohne Einkommen** (`Sources/Views/MonthStart.swift`): statt „0,00 €“ die Frage „Was bleibt dir für jeden der 8 Tage?“, die Treppe als Muster und drei Schritte;
+was schon eingetragen ist, trägt Haken und Betrag. **Kontoauszug nicht lesbar** (`Sources/Views/StatementUnreadView.swift`): statt der Meldung mit nur „Fertig“ eine Seite, die sagt, welche Datei geht, mit „Andere Datei wählen“ und „Ausgabe tippen“.
+Texte dafür stehen nur in `Resources`, `werkzeuge/texte.py` ist veraltet und würde sie löschen.
+
 ## Wünsche an den Kern
 - Gratis-Grenze je Monat im `AccessGate` (heute nur Gesamtzahl): Monatsrest zählt 10 Bons/Monat selbst und setzt `isFreeOfCharge`.
 - `AnalysisClient.analyze(_:imageJPEG:context:recipeID:)` für ein Foto mit Rezept (heute nur über `imagesJPEG:`).

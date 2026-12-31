@@ -28,8 +28,10 @@ struct MonthView: View {
 
     /// Neue Gestaltung mit Treppe. Bei sehr großer Schrift, am letzten Tag und bei genau null bleibt die bisherige Linie.
     private func hasStairs(_ ramp: MonthRamp) -> Bool {
-        LookVariant.shown(lookRaw) == .bold && !large && StairGeometry.fits(ramp)
+        isBold && !large && StairGeometry.fits(ramp)
     }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// Betrag zu einem gewählten Tag, genau die Höhe, auf der die Kugel steht.
     private func value(_ index: Int, _ ramp: MonthRamp) -> Decimal? {
@@ -47,10 +49,15 @@ struct MonthView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header(month).padding(.horizontal, MRGrid.margin)
                 Group {
-                    if summary.income > 0 { rest(summary, ramp, month, index, story, comings) } else { spentOnly(summary, month) }
+                    if summary.income > 0 { rest(summary, ramp, month, index, story, comings) } else if isBold {
+                        MonthStartView(summary: summary, month: month, currency: store.currency) { askIncome = true }
+                    } else { spentOnly(summary, month) }
                 }
                 .padding(.top, 12)
-                below(month, ramp, index, story, comings).padding(.horizontal, MRGrid.margin)
+                // In der neuen Gestaltung sagt Schritt 3 schon, dass noch nichts gebucht ist.
+                if !(isBold && summary.income <= 0 && store.isEmpty) {
+                    below(month, ramp, index, story, comings).padding(.horizontal, MRGrid.margin)
+                }
             }
             .padding(.top, MRGrid.top)
             .padding(.bottom, 16)

@@ -62,7 +62,18 @@
 60-kontoauszug-regelmaessig -shotStage 2 -seedDemo YES -shotOpen statement -demo regel -shotReply alle -shotDate 2026-12-24
 59-tippen-gebucht-zu-viel -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotSaved YES -shotDate 2026-12-24
 61-topf-entfernt-rueckgaengig -shotStage 2 -seedDemo YES -startTab pots -shotPots normal -shotOpen potgone -shotDate 2026-12-24
+63-kontoauszug-pdf -shotStage 2 -seedDemo YES -shotOpen unreadpdf -shotDate 2026-12-24
 # Neue Gestaltung mit Treppe
+08n-monat-leer-neu -shotStage 2 -lookVariant bold -shotDate 2026-12-24
+08n-monat-leer-angefangen-neu -shotStage 2 -shotOpen undo -lookVariant bold -shotDate 2026-12-24
+08n-monat-leer-letzter-tag-neu -shotStage 2 -lookVariant bold -shotDate 2026-12-31
+63n-kontoauszug-pdf-neu -shotStage 2 -seedDemo YES -shotOpen unreadpdf -lookVariant bold -shotDate 2026-12-24
+64n-kontoauszug-ohne-umsaetze-neu -shotStage 2 -seedDemo YES -shotOpen unreadtable -lookVariant bold -shotDate 2026-12-24
+65n-kontoauszug-zip-neu -shotStage 2 -seedDemo YES -shotOpen unreadzip -lookVariant bold -shotDate 2026-12-24
+08n-monat-leer-neu-groesste-schrift -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold -shotDate 2026-12-24
+63n-kontoauszug-pdf-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen unreadpdf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold -shotDate 2026-12-24
+08n-monat-leer-neu-polnisch -shotStage 2 -mr.language pl -AppleLocale pl_PL -lookVariant bold -shotDate 2026-12-24
+63n-kontoauszug-pdf-neu-polnisch -shotStage 2 -seedDemo YES -shotOpen unreadpdf -mr.language pl -AppleLocale pl_PL -lookVariant bold -shotDate 2026-12-24
 04n-monat-mitte-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-24
 05n-monat-anfang-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-02
 05n-monat-erster-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-01
@@ -124,6 +135,8 @@ probe-68-polnisch-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -mr
 probe-69-polnisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language pl -AppleLocale pl_PL -shotDate 2026-12-24
 probe-70-polnisch-nach-dem-kontoauszug -shotStage 2 -seedDemo YES -shotOpen imported -mr.language pl -AppleLocale pl_PL -shotDate 2026-12-24
 dark
+08n-monat-leer-neu-dunkel -shotStage 2 -lookVariant bold -shotDate 2026-12-24
+63n-kontoauszug-pdf-neu-dunkel -shotStage 2 -seedDemo YES -shotOpen unreadpdf -lookVariant bold -shotDate 2026-12-24
 01n-dunkel-monat-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-24
 02n-dunkel-minus-neu -shotStage 2 -seedDemo YES -demo minus -lookVariant bold -shotDate 2026-12-24
 probe-83-dunkel-frueherer-tag -shotStage 2 -seedDemo YES -shotPick 10 -shotDate 2026-12-24
@@ -143,6 +156,8 @@ probe-75-dunkel-letzter-tag -shotStage 2 -seedDemo YES -demo gehaltstag -shotDat
 probe-81-dunkel-topf-zu-schnell -shotStage 2 -seedDemo YES -startTab pots -shotPots schnell -shotDate 2026-12-24
 light
 klein
+klein-08n-monat-leer-neu -shotStage 2 -lookVariant bold -shotDate 2026-12-24
+klein-63n-kontoauszug-pdf-neu -shotStage 2 -seedDemo YES -shotOpen unreadpdf -lookVariant bold -shotDate 2026-12-24
 29n-klein-monat-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-24
 30n-klein-minus-neu -shotStage 2 -seedDemo YES -demo minus -lookVariant bold -shotDate 2026-12-24
 72n-polnisch-klein-minus-neu -shotStage 2 -seedDemo YES -demo minus -mr.language pl -AppleLocale pl_PL -lookVariant bold -shotDate 2026-12-24

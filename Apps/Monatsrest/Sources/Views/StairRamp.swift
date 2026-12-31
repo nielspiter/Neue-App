@@ -428,7 +428,7 @@ private struct StairBreak: Shape {
 }
 
 /// Vorderseiten aller Stufen als eine Fläche: ein gemeinsamer, leichter Verlauf.
-private struct StairFront: Shape {
+struct StairFront: Shape {
     let stairs: [CGRect]
 
     func path(in rect: CGRect) -> Path {

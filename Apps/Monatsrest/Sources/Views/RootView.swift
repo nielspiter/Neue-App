@@ -38,6 +38,8 @@ enum MRCover: Identifiable {
     case scan
     case profile
     case statement(StatementDraft)
+    /// Nur in der neuen Gestaltung; sonst eine Meldung.
+    case unread(UnreadStatement)
 
     var id: String {
         switch self {
@@ -45,6 +47,7 @@ enum MRCover: Identifiable {
         case .scan: return "scan"
         case .profile: return "profile"
         case .statement: return "statement"
+        case .unread: return "unread"
         }
     }
 }
@@ -123,7 +126,7 @@ struct RootView: View {
         .background(MR.bg.ignoresSafeArea())
         .environment(\.mrActions, actions)
         .sheet(item: $sheet, onDismiss: openNext) { sheetView($0) }
-        .fullScreenCover(item: $cover) { coverView($0) }
+        .fullScreenCover(item: $cover, onDismiss: openNext) { coverView($0) }
         .fileImporter(isPresented: $pickFile, allowedContentTypes: StatementDraft.types) { openStatement($0) }
         .modifier(DayChange(store: store))
         .modifier(WidgetUpdate(store: store, open: openLink))
@@ -218,6 +221,11 @@ struct RootView: View {
             ProfileView()
         case .statement(let draft):
             StatementReviewView(draft: draft, today: store.today) { take($0) }
+        case .unread(let file):
+            StatementUnreadView(file: file) { choice in
+                next = choice
+                cover = nil
+            } onClose: { cover = nil }
         }
     }
 
@@ -278,7 +286,7 @@ struct RootView: View {
 
     private func openStatement(_ result: Result<URL, Error>) {
         guard case .success(let url) = result else {
-            message = Message(title: T("statement.error.title"), text: T("statement.error.open"))
+            reportUnread("", CocoaError(.fileReadUnknown))
             return
         }
         let entries = store.entries, fixed = store.fixed, currency = store.currency, startDay = store.monthStartDay
@@ -287,8 +295,17 @@ struct RootView: View {
                 let draft = try await StatementDraft.load(url, entries: entries, fixed: fixed, currency: currency, monthStartDay: startDay)
                 cover = .statement(draft)
             } catch {
-                message = Message(title: T("statement.error.title"), text: StatementDraft.text(for: error))
+                reportUnread(url.lastPathComponent, error)
             }
+        }
+    }
+
+    private func reportUnread(_ name: String, _ error: Error) {
+        let look: String = UserDefaults.standard.string(forKey: LookVariant.storageKey) ?? ""
+        if LookVariant.shown(look) == .bold {
+            cover = .unread(UnreadStatement(name: name, error: error))
+        } else {
+            message = Message(title: T("statement.error.title"), text: StatementDraft.text(for: error))
         }
     }
 
@@ -325,7 +342,7 @@ struct RootView: View {
             case .type(_), .scan, .statement(_): return
             // Nur das Profil selbst liegt oben: Ein Blatt darüber bleibt offen.
             case .profile: if MRStack.count > 1 { return }
-            case nil: break
+            case .unread(_), nil: break
             }
             switch sheet {
             case .edit(_): return
@@ -463,6 +480,12 @@ struct RootView: View {
             core.giveAIConsent()
             cover = .profile
         case "statement": cover = .statement(DemoData.statement(store))
+        #if DEBUG
+        // Eine Datei, die sich nicht lesen ließ: falsche Art, ohne Umsätze, gepackt.
+        case "unreadpdf": reportUnread("Auszug-2026-12.pdf", StatementReader.Failure.pdf)
+        case "unreadtable": reportUnread("Auszug-2026-12.csv", StatementReader.Failure.noTable)
+        case "unreadzip": reportUnread("Auszug-2026-12.zip", StatementReader.Failure.zip)
+        #endif
         case "potgone": if let pot = store.pots.first {
             store.setPot(pot.category, limit: nil)
             show(Undo(text: T("undo.potDeleted"), detail: pot.category.title) { store.setPot(pot.category, limit: pot.limit) })
