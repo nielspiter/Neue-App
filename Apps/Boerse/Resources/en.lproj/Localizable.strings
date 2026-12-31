@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "equals %@ a month";
 "plan.title" = "Your slip becomes your portfolio.";
 "depot.empty.line" = "It starts with your first slip.";
-"common.more" = "More";
-"common.less" = "Less";
 "profile.private" = "Reading and saving happen on this iPhone. If you back it up with iCloud, a copy is in your backup.";
 "count.slips.one" = "%@ slip";
 "depot.from.one" = "%@ slip";

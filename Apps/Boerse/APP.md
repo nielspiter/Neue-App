@@ -56,6 +56,10 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 - Übernommen wird die Buchungsart `bestand`, nie ein Kauf. Der Kaufpreis ist unbekannt (`einstandUnbekannt`) und zählt weder in Gewinn noch Steuer. Ergeben nachgetragene Käufe genau die Stücke des Auszugs, ist er wieder bekannt.
 - `Vorschlag.swift`: Land, Branche, Anbieter nur aus ISIN, Indexname und einer kleinen Tabelle; gekennzeichnet („Vorschlag“) und änderbar, Unbekanntes bleibt offen.
 
+## Erträge und Position (31.12.2026)
+- Erträge: statt zwölf Säulen je Monat mit Zahlung eine Zeile (`MonatsBalken`): Name, Balken, Betrag. Ein Maßstab für alle, keine gebrochene Achse; Annahmen gestrichelt.
+- Position: kein Band mehr von der Stückzahl zur Summe, nur die Summenzeile ist hinterlegt. „Was ist das?“ steht immer ganz da.
+
 ## Neue Gestaltung des Depots (nur zum Testen)
 - `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Säule, Breite = bezahltes Geld, Höhe = heutiger Wert gegenüber dem Kaufpreis, die Fläche ist also der Wert heute. Linie „bezahlt“; hellblau darüber, gestrichelt darunter. Kein Rot und Grün, keine Prognose. Rechnung rein in `Depotflaeche`.
 - Tipp auf eine Säule hebt ihre Zeile hervor und nennt sie unter dem Diagramm; schmale Säulen haben kein Wort, aber die Farbmarke der Zeile. Ab der sechsten Position ein gemeinsamer Rest.

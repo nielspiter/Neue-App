@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "komt neer op %@ per maand";
 "plan.title" = "Uw afschrift wordt uw portefeuille.";
 "depot.empty.line" = "Het begint met uw eerste afschrift.";
-"common.more" = "Meer";
-"common.less" = "Minder";
 "profile.private" = "Lezen en bewaren gebeurt op deze iPhone. Maakt u een reservekopie met iCloud, dan staat daar een kopie in.";
 "count.slips.one" = "%@ afschrift";
 "depot.from.one" = "%@ afschrift";

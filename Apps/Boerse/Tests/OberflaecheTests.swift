@@ -228,6 +228,15 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertFalse(PositionsZeile.untereinander(dreizeilig, breite: 353, mitStrich: true))
     }
 
+    /// iPhone SE: Einen Punkt kleiner bleiben die Fondsnamen in einer Zeile; wo es ohnehin passt oder nichts hilft, bleibt die Größe.
+    func testNamesStayOnOneLineOnSmallPhones() {
+        let liste = [(name: "Vanguard FTSE All-World", betrag: "10.914,00 €"), (name: "iShares Core MSCI World", betrag: "6.534,00 €")]
+        XCTAssertTrue(PositionsZeile.knapp(liste, breite: 335, mitStrich: true))
+        XCTAssertFalse(PositionsZeile.knapp(liste, breite: 380, mitStrich: true))
+        XCTAssertFalse(PositionsZeile.knapp(liste, breite: 280, mitStrich: true))
+        XCTAssertFalse(PositionsZeile.knapp([(name: "Allianz SE", betrag: "5.527,50 €")], breite: 335, mitStrich: true))
+    }
+
     func testFullNameBreaksBeforeItsSuffix() {
         XCTAssertEqual(Kurzname.voll("Vanguard FTSE All-World UCITS ETF (Dist)"),
                        "Vanguard FTSE All\u{2060}-\u{2060}World UCITS\u{00A0}ETF\u{00A0}(Dist)")

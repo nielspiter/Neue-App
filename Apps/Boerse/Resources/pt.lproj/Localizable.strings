@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "equivale a %@ por mês";
 "plan.title" = "O seu documento torna-se a sua carteira.";
 "depot.empty.line" = "Tudo começa com o primeiro documento.";
-"common.more" = "Mais";
-"common.less" = "Menos";
 "profile.private" = "A leitura e a gravação são feitas neste iPhone. Se fizer cópias com o iCloud, há uma cópia na sua cópia de segurança.";
 "count.slips.one" = "%@ documento";
 "depot.from.one" = "%@ documento";

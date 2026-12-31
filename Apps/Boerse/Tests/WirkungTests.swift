@@ -395,7 +395,7 @@ final class WirkungTests: XCTestCase {
         let erwartet = Rechner.erwartetProMonat([alt], jahr: 2026, stichtag: tag(6, 30), calendar: k)[8]
         let erhalten = Rechner.ausschuettungsJahr([neu], jahr: 2026, calendar: k).monate[8].reduce(0) { $0 + Rechner.netto($1) }
         XCTAssertEqual(erwartet, 74, accuracy: 0.001)
-        XCTAssertEqual(JahresSaeulen.hoehe(erwartet, groesster: 74), JahresSaeulen.hoehe(erhalten, groesster: 74))
+        XCTAssertEqual(MonatsBalken.anteil(erwartet, groesster: 74), MonatsBalken.anteil(erhalten, groesster: 74), accuracy: 0.0001)
     }
 
     // D1: Belegzeile
@@ -484,12 +484,26 @@ final class WirkungTests: XCTestCase {
     }
 
     // D1/D3
-    func testBandAndColumnsAreTrueToScale() {
+    func testBandAndMonthBarsAreTrueToScale() {
         let b = DepotBand.breiten([40, 40, 20], gesamt: 304)
         XCTAssertEqual(b.reduce(0, +) + 4, 304, accuracy: 0.01)
         XCTAssertEqual(b[0] / b[2], 2, accuracy: 0.001)
-        XCTAssertEqual(JahresSaeulen.hoehe(50, groesster: 100), JahresSaeulen.voll / 2)
-        XCTAssertEqual(JahresSaeulen.hoehe(0, groesster: 100), 2)
+        XCTAssertEqual(MonatsBalken.anteil(50, groesster: 100), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(MonatsBalken.anteil(16.8, groesster: 365.4), 16.8 / 365.4, accuracy: 0.0001, "auch ein Ausreißer staucht nichts")
+        XCTAssertEqual(MonatsBalken.anteil(0, groesster: 100), 0)
+    }
+
+    /// Nur Monate mit Betrag, in der Reihenfolge des Jahres; Erhaltenes geht vor der Annahme.
+    func testMonthBarsShowOnlyMonthsWithAmounts() {
+        var werte = Array(repeating: 0.0, count: 12), moeglich = werte
+        werte[3] = 16.8
+        werte[6] = 365.4
+        moeglich[6] = 80
+        moeglich[9] = 30
+        XCTAssertEqual(MonatsBalken.zeilen(werte: werte, moeglich: moeglich),
+                       [MonatsBalken.Zeile(id: 3, betrag: 16.8, moeglich: false), MonatsBalken.Zeile(id: 6, betrag: 365.4, moeglich: false),
+                        MonatsBalken.Zeile(id: 9, betrag: 30, moeglich: true)])
+        XCTAssertTrue(MonatsBalken.zeilen(werte: [], moeglich: []).isEmpty)
     }
 
     // O1: Gemischtes Depot: Nur Belege zählen, aus denen der heutige Bestand entstand; Eingaben von Hand werden genannt.
@@ -1128,22 +1142,6 @@ final class RundeSiebenTests: XCTestCase {
         let viele = (1...12).map { kauf($0, 1) }
         XCTAssertFalse(weg(viele, sichtbar: PositionView.zuerst(Array(1...12)).count).summe)
         XCTAssertEqual(weg(viele).betrag ?? 0, 1212, accuracy: 0.001)
-    }
-
-    // D5: Der Weg läuft neben den Zeilen und verdeckt keinen Betrag.
-    func testPathRunsBesideTheRows() {
-        // Die Liste endet 26 vor dem Rand der Seite, „85 Stück“ noch einmal 10 davor.
-        let rand: CGFloat = 353, liste = rand - Bandform.platz
-        let start = CGRect(x: liste - 10 - 53, y: 100, width: 53, height: 18), summe = CGRect(x: 0, y: 400, width: liste - 20, height: 21)
-        let form = Bandform(start: start, summe: summe, rand: rand).path(in: .zero)
-        XCTAssertTrue(form.contains(CGPoint(x: start.midX, y: 109)))
-        XCTAssertTrue(form.contains(CGPoint(x: 100, y: 410)))
-        for y in stride(from: 130.0, through: 380, by: 10) {
-            XCTAssertTrue(form.contains(CGPoint(x: rand - 7, y: y)), "\(y)")
-            XCTAssertFalse(form.contains(CGPoint(x: liste, y: y)), "\(y): Zeile verdeckt")
-        }
-        XCTAssertLessThanOrEqual(form.boundingRect.maxX, rand + 0.01, "nicht über den Rand der Seite")
-        XCTAssertEqual(Markerlage.strich(start).height, 24, accuracy: 0.01)
     }
 
     // B6: Derselbe Verkauf nennt überall denselben Betrag.

@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "soit %@ par mois";
 "plan.title" = "Votre relevé devient votre portefeuille.";
 "depot.empty.line" = "Tout commence par le premier relevé.";
-"common.more" = "Plus";
-"common.less" = "Moins";
 "profile.private" = "La lecture et l’enregistrement se font sur cet iPhone. Si vous le sauvegardez avec iCloud, une copie se trouve dans votre sauvegarde.";
 "count.slips.one" = "%@ relevé";
 "depot.from.one" = "%@ relevé";

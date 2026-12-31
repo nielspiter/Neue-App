@@ -13,7 +13,6 @@ struct PositionView: View {
     @Query private var positionen: [Position]
     @State private var loeschenFragen = false
     @State private var herkunft: Herkunft?
-    @State private var ganzErklaert = false
     @State private var alleBelege = false
 
     private var buchungsDaten: [BuchungsDaten] { alleBuchungen.map(\.daten) }
@@ -40,19 +39,11 @@ struct PositionView: View {
         let g = geschichte
         return RollSeite {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    kopf(markiert: g.weg.summe)
-                    entstehung(g).padding(.trailing, schriftgroesse.isAccessibilitySize ? 0 : Bandform.platz).padding(.top, 20)
-                }
-                .backgroundPreferenceValue(Bandanker.self) { anker in
-                    GeometryReader { geo in
-                        if let start = anker[.start], let summe = anker[.summe] {
-                            Bestandsband(start: geo[start], summe: geo[summe], rand: geo.size.width, mitWeg: !schriftgroesse.isAccessibilitySize)
-                        }
-                    }
-                }
-                wasHabeIchBezahlt(g).padding(.top, 24)
-                wasIstDas.padding(.top, 24)
+                kopf
+                entstehung(g).padding(.top, 16)
+                wasHabeIchBezahlt(g).padding(.top, 20)
+                // Die Zeile darüber bringt unten schon Luft mit.
+                wasIstDas.padding(.top, 8)
                 VStack(alignment: .leading, spacing: 0) {
                     NavigationLink {
                         PositionAngabenView(position: position, onLeer: { dismiss() })
@@ -93,9 +84,10 @@ struct PositionView: View {
 
     // MARK: Teile
 
-    private func kopf(markiert: Bool) -> some View {
+    private var kopf: some View {
         let kurz = Kurzname.teile(position.name).name
         let gesamt = Rechner.depotwert(positionen.map(\.daten))
+        let anteil: String? = gesamt > 0 ? T("position.share", (position.wert * 100 / gesamt).prozent) : nil
         return VStack(alignment: .leading, spacing: 0) {
             Titel(kurz.festeStriche, rang: .abschnitt)
                 .accessibilityLabel(kurz)
@@ -114,17 +106,13 @@ struct PositionView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .markerStreifen(da: herkunft == nil)
-                // Die Stückzahl steht rechts, weil dort der Marker zu den Belegen hinunterläuft. Umbrechen darf die Zeile nur nach dem Punkt.
-                FlexZeile(abstand: 8) {
-                    Text((T("field.price") + " " + position.letzterKurs.geld).zusammen + "\u{00A0}· "
-                         + T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)).zusammen)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !schriftgroesse.isAccessibilitySize {
-                        Spacer(minLength: 8)
-                        // Vor der Rundung des Bands: 10 vor dem Ende der Liste.
-                        stueckzahl(markiert).padding(.trailing, Bandform.platz + 10)
-                    }
+                // Woraus der Wert entsteht, in einer Zeile; darunter Stand und Anteil. Umbrechen darf jede nur nach dem Punkt.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Stueckzahl.text(position.stueck).zusammen).font(stil.zeileStark).foregroundStyle(stil.tinte)
+                        + Text("\u{00A0}· " + (T("field.price") + " " + position.letzterKurs.geld).zusammen)
+                    Text([position.kursStand.stand.zusammen, anteil].compactMap { $0 }.joined(separator: "\u{00A0}· "))
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .font(stil.zeile)
                 .monospacedDigit()
                 .foregroundStyle(stil.gedaempft)
@@ -133,40 +121,19 @@ struct PositionView: View {
             .accessibilityElement(children: .combine)
             .herkunftAntippbar(hinweis: T("depot.sum.hint")) { herkunft = kursHerkunft }
             .padding(.top, 13)
-            if gesamt > 0 {
-                Text(T("position.share", (position.wert * 100 / gesamt).prozent))
-                    .font(stil.zeile)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.gedaempft)
-                    .nebenbei()
-                    .padding(.top, 2)
-            }
-            if schriftgroesse.isAccessibilitySize { stueckzahl(markiert).nebenbei().padding(.top, 4) }
         }
     }
 
-    private func stueckzahl(_ markiert: Bool) -> some View {
-        Text(Stueckzahl.text(position.stueck))
-            .font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
-            .anchorPreference(key: Bandanker.self, value: .bounds) { markiert ? [.start: $0] : [:] }
-    }
-
-    /// Kurz und zuletzt: zwei Zeilen, der Rest mit einem Tipp.
+    /// Zuletzt, immer ganz: Ein gekürzter Satz ließe ausgerechnet Kosten und Ausschüttung weg.
     private var wasIstDas: some View {
         let ausschuettend = Rechner.ausschuettend(name: position.name, art: position.art, isin: position.isin, buchungen: buchungsDaten)
         let text = position.art.erklaerung + (ausschuettend ? " " + T("position.distributing") : "")
         return VStack(alignment: .leading, spacing: 4) {
             Marke(T("position.what.title"))
             Text(text)
-                .font(stil.text)
+                .font(stil.zeile)
                 .foregroundStyle(stil.tinte)
-                .lineLimit(ganzErklaert ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(text)
-            Button(T(ganzErklaert ? "common.less" : "common.more")) { ganzErklaert.toggle() }
-                .font(stil.textStark)
-                .foregroundStyle(stil.akzent)
-                .frame(minHeight: 44)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -215,12 +182,13 @@ struct PositionView: View {
     /// Bis vier Schritte alle, sonst die neuesten drei.
     static func zuerst<Schritt>(_ schritte: [Schritt]) -> [Schritt] { schritte.count > 4 ? Array(schritte.prefix(3)) : schritte }
 
-    /// „= 85 Stück · 9.180,00 €“ unter den Schritten, mit demselben Marker wie die Stückzahl oben.
+    /// „= 85 Stück · 9.180,00 €“ unter den Schritten, als Summe hinterlegt.
     private func summenZeile(_ g: Entstehung) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Linie(farbe: stil.papierRand)
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                // Der unsichtbare Pfeil hält den Betrag genau unter den Beträgen der Belege; hier öffnet sich nichts.
+                HStack(spacing: 8) {
                     FlexZeile {
                         Text("= " + Stueckzahl.text(position.stueck)).fixedSize(horizontal: false, vertical: true)
                         FlexLuecke()
@@ -229,18 +197,22 @@ struct PositionView: View {
                     .font(stil.reiheStark)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
-                    .anchorPreference(key: Bandanker.self, value: .bounds) { [.summe: $0] }
-                    // Direkt unter dem Betrag, was er ist: Oben steht der heutige Wert, hier das Bezahlte.
-                    if g.weg.betrag != nil {
+                    Pfeil().hidden()
+                }
+                .background {
+                    Markerstrich().fill(stil.markeZeile).padding(.horizontal, -Markerlage.zeile.width).padding(.vertical, -Markerlage.zeile.height)
+                }
+                // Direkt unter dem Betrag, was er ist: Oben steht der heutige Wert, hier das Bezahlte.
+                if g.weg.betrag != nil {
+                    HStack(spacing: 8) {
                         Text(Self.bezahlt(g.verlauf.gebuehrenImEinstand, nachVerkauf: Self.mitVerkauf(g.schritte)))
                             .font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
                             .frame(maxWidth: .infinity, alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing)
+                        Pfeil().hidden()
                     }
                 }
-                // Hält den Betrag genau unter den Beträgen der Belege; der Pfeil selbst fehlt, hier öffnet sich nichts.
-                Pfeil().hidden()
             }
-            .padding(.top, 15)
+            .padding(.top, 10)
             .padding(.bottom, 4)
         }
         .accessibilityElement(children: .ignore)
@@ -351,89 +323,6 @@ struct PositionView: View {
             .frame(minHeight: 52)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Lage der zwei markierten Stellen: „85 Stück“ oben und die Summe unter den Belegen.
-enum Bandstelle: Hashable { case start, summe }
-
-struct Bandanker: PreferenceKey {
-    static let defaultValue: [Bandstelle: Anchor<CGRect>] = [:]
-    static func reduce(value: inout [Bandstelle: Anchor<CGRect>], nextValue: () -> [Bandstelle: Anchor<CGRect>]) {
-        value.merge(nextValue()) { $1 }
-    }
-}
-
-/// Der Marker von der Stückzahl am rechten Rand hinunter zur Summe: 14 breit bis zum Rand der Seite. Die Liste daneben ist 26 schmaler, so
-/// verdeckt er nichts.
-struct Bandform: Shape {
-    static let platz: CGFloat = 26, breite: CGFloat = 14
-
-    let start: CGRect
-    let summe: CGRect
-    /// Rechter Rand der Seite.
-    let rand: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let a = Markerlage.strich(start), b = Markerlage.strich(summe)
-        let innen = rand - Self.breite, aussen = rand
-        var p = Path()
-        p.move(to: CGPoint(x: a.minX + a.height * Markerstrich.neigung, y: a.minY))
-        p.addArc(tangent1End: CGPoint(x: aussen, y: a.minY), tangent2End: CGPoint(x: aussen, y: b.maxY), radius: 16)
-        p.addArc(tangent1End: CGPoint(x: aussen, y: b.maxY), tangent2End: CGPoint(x: b.minX, y: b.maxY), radius: 16)
-        p.addLine(to: CGPoint(x: b.minX, y: b.maxY))
-        p.addLine(to: CGPoint(x: b.minX + b.height * Markerstrich.neigung, y: b.minY))
-        p.addArc(tangent1End: CGPoint(x: innen, y: b.minY), tangent2End: CGPoint(x: innen, y: a.maxY), radius: 6)
-        p.addArc(tangent1End: CGPoint(x: innen, y: a.maxY), tangent2End: CGPoint(x: a.minX, y: a.maxY), radius: 6)
-        p.addLine(to: CGPoint(x: a.minX, y: a.maxY))
-        p.closeSubpath()
-        return p
-    }
-}
-
-/// Mittellinie, an der sich das Band einmal entlangzieht.
-private struct Bandlinie: Shape {
-    let start: CGRect
-    let summe: CGRect
-    let rand: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let a = Markerlage.strich(start), b = Markerlage.strich(summe)
-        let x = rand - Bandform.breite / 2
-        var p = Path()
-        p.addLines([CGPoint(x: a.minX - 2, y: a.midY), CGPoint(x: x, y: a.midY), CGPoint(x: x, y: b.midY), CGPoint(x: b.minX - 2, y: b.midY)])
-        return p
-    }
-}
-
-/// Zeichnet den Weg beim Öffnen einmal in 0,6 Sekunden. Bei größter Schrift bleiben nur die zwei Markierungen.
-struct Bestandsband: View {
-    let start: CGRect
-    let summe: CGRect
-    let rand: CGFloat
-    let mitWeg: Bool
-    @State private var gezogen: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var ruhig
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            if mitWeg {
-                Bandform(start: start, summe: summe, rand: rand).fill(stil.markeBand)
-                    .mask { Bandlinie(start: start, summe: summe, rand: rand).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 44, lineJoin: .miter)) }
-            } else {
-                strich(Markerlage.strich(start))
-                strich(Markerlage.strich(summe))
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear {
-            if ruhig || Foto.an { gezogen = 1 } else { withAnimation(.easeInOut(duration: 0.6).delay(0.15)) { gezogen = 1 } }
-        }
-    }
-
-    private func strich(_ r: CGRect) -> some View {
-        Markerstrich().fill(stil.markeBand).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
     }
 }
 

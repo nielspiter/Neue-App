@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "equivale a %@ al mes";
 "plan.title" = "Su justificante se convierte en su cartera.";
 "depot.empty.line" = "Todo empieza con el primer justificante.";
-"common.more" = "Más";
-"common.less" = "Menos";
 "profile.private" = "La lectura y el guardado se hacen en este iPhone. Si hace copias con iCloud, hay una copia en su copia de seguridad.";
 "count.slips.one" = "%@ justificante";
 "depot.from.one" = "%@ justificante";

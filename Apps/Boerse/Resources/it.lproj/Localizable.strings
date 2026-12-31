@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "equivale a %@ al mese";
 "plan.title" = "Il Suo documento diventa il Suo portafoglio.";
 "depot.empty.line" = "Si comincia dal primo documento.";
-"common.more" = "Altro";
-"common.less" = "Meno";
 "profile.private" = "Lettura e salvataggio avvengono su questo iPhone. Se fa il backup con iCloud, una copia si trova nel suo backup.";
 "count.slips.one" = "%@ documento";
 "depot.from.one" = "%@ documento";

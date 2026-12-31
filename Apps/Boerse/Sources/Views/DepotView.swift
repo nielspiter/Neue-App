@@ -158,7 +158,7 @@ struct DepotView: View {
         }
         .textGrenze()
         .padding(.horizontal, stil.rand)
-        .padding(.top, beispiel || alsFlaechen ? 0 : 12)
+        .padding(.top, beispiel || alsFlaechen ? 0 : Geraet.klein ? 6 : 12)
         .padding(.bottom, alsFlaechen ? 40 : 24)
         .background {
             // Rollen kürzt den Moment nach dem Speichern ab.
@@ -456,14 +456,14 @@ struct DepotView: View {
             if sortiert.count > 1 {
                 DepotBand(teile: Self.teile(sortiert.map(\.wert)), hoehe: gross ? 12 : 8)
                     .padding(.horizontal, 17)
-                    .padding(.top, 16)
+                    .padding(.top, Geraet.klein ? 12 : 16)
                     .padding(.bottom, 8)
             } else {
                 Linie().padding(.horizontal, 17).padding(.top, 15).padding(.bottom, 3)
             }
             positionsListe(sortiert)
         }
-        .padding(.top, 18)
+        .padding(.top, Geraet.klein ? 14 : 18)
         .padding(.bottom, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         // Fläche und Rand zeichnet `belegweg`: Dazwischen endet nach dem Speichern das Band.
@@ -530,6 +530,7 @@ struct DepotView: View {
         }
         // Passt irgendwo ein Wort nicht neben den Betrag, stehen in allen Zeilen die Beträge unter den Namen.
         let unter = PositionsZeile.untereinander(zeilen, breite: breite, mitStrich: sortiert.count > 1, massstab: massstab)
+        let knapp = !unter && !schriftgroesse.isAccessibilitySize && PositionsZeile.knapp(zeilen, breite: breite, mitStrich: sortiert.count > 1, massstab: massstab)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(sichtbar.enumerated()), id: \.element.element.persistentModelID) { i, eintrag in
                 let position = eintrag.element, neu = geaendert != nil && position.isin.uppercased() == geaendert
@@ -537,7 +538,7 @@ struct DepotView: View {
                     PositionView(position: position)
                 } label: {
                     PositionsZeile(name: zeilen[i].name, betrag: zeilen[i].betrag, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0,
-                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, bestand: neu ? Depotblatt.bestandsZeile(streifen?.rechnung, stueck: position.stueck, betrag: zeilen[i].betrag) : nil, geaendert: neu, breite: breite)
+                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, knapp: knapp, bestand: neu ? Depotblatt.bestandsZeile(streifen?.rechnung, stueck: position.stueck, betrag: zeilen[i].betrag) : nil, geaendert: neu, breite: breite)
                 }
                 .buttonStyle(.plain)
             }
@@ -586,7 +587,7 @@ struct DepotView: View {
                     Spacer(minLength: 0)
                     Pfeil()
                 }
-                .frame(minHeight: 52)
+                .frame(minHeight: Geraet.klein ? 46 : 52)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -597,7 +598,7 @@ struct DepotView: View {
             if positionen.count > 1 || mitPlus {
                 NavigationLink { AuswertungView() } label: {
                     DepotZeile(titel: T("depot.analysis.link"),
-                               wert: mitPlus ? Depotblatt.kostenImJahr(daten, buchungen: buchungsDaten, depotgebuehr: depotgebuehr, stichtag: jetzt) : T("depot.plus"), leise: true)
+                               wert: mitPlus ? Depotblatt.kostenImJahr(daten, buchungen: buchungsDaten, depotgebuehr: depotgebuehr, stichtag: jetzt) : T("depot.plus"), leise: true, hoehe: Self.zeilenHoehe)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("auswertung")
@@ -607,6 +608,9 @@ struct DepotView: View {
             if zeigtNaechsten, !naechsterFest { naechster.padding(.top, 26) }
         }
     }
+
+    /// Auf dem niedrigen iPhone etwas flacher: So steht auch „Freistellungsauftrag“ ganz über der Leiste.
+    private static var zeilenHoehe: CGFloat { Geraet.klein ? 46 : 51 }
 
     private var zeigtNaechsten: Bool {
         !positionen.isEmpty && Depotblatt.zeigtNaechsten(bewegungen: Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).count, beispiel: beispiel)
@@ -633,7 +637,7 @@ struct DepotView: View {
         if Self.zeigtSteuer(land) {
             let steuer = self.steuer
             Button { if mitPlus { herkunft = steuer.herkunft } else { Kasse.shared.offen = true } } label: {
-                DepotZeile(titel: steuer.titel, wert: mitPlus ? steuer.wert : T("depot.plus"), leise: true, hinweis: mitPlus ? T("depot.explain") : "")
+                DepotZeile(titel: steuer.titel, wert: mitPlus ? steuer.wert : T("depot.plus"), leise: true, hinweis: mitPlus ? T("depot.explain") : "", hoehe: Self.zeilenHoehe)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("steuer")
@@ -834,6 +838,8 @@ struct PositionsZeile: View {
     var farbe: Color? = nil
     /// Betrag unter dem Namen statt daneben (große Beträge auf schmalen iPhones).
     var betragUnten = false
+    /// Einen Punkt kleiner und enger, wenn dadurch weniger Namen umbrechen (siehe `knapp(_:breite:mitStrich:massstab:)`).
+    var knapp = false
     /// Gleich nach dem Speichern: „80 + 5 = 85 Stück“ unter dem Namen, und das Band endet an dieser Zeile.
     var bestand: String? = nil
     var geaendert = false
@@ -875,16 +881,31 @@ struct PositionsZeile: View {
         }
     }
 
+    static let knappeLuecke: CGFloat = 6, knapperPfeil: CGFloat = 4
+
+    /// Brechen in Schriftgröße 15 mit engeren Lücken weniger Namen um als in 16? Gilt für die ganze Liste, damit alle Zeilen gleich aussehen.
+    static func knapp(_ zeilen: [(name: String, betrag: String)], breite: CGFloat, mitStrich: Bool, massstab: CGFloat = 1) -> Bool {
+        func umbrueche(_ groesse: CGFloat, _ abstaende: CGFloat, _ anteil: CGFloat) -> Int {
+            let text = Stil.uiSchrift(.figtree, .regular, groesse * massstab), stark = Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, groesse * massstab))
+            func weite(_ t: String, _ s: UIFont) -> CGFloat { (t as NSString).size(withAttributes: [.font: s]).width }
+            let fest: CGFloat = rand + rechterRand(breite) + (mitStrich ? 14 : 0) + abstaende + 12
+            return zeilen.filter { weite($0.name, text) > (breite - fest - weite($0.betrag, stark)) * anteil }.count
+        }
+        let normal = umbrueche(16, luecke(breite) + pfeilAbstand(breite), 1)
+        // Mit etwas Luft, damit eine andere Schriftglättung den Namen nicht doch umbricht.
+        return normal > 0 && umbrueche(15, min(knappeLuecke, luecke(breite)) + min(knapperPfeil, pfeilAbstand(breite)), 0.96) < normal
+    }
+
     var body: some View {
         // Bei großer Schrift steht der Betrag unter dem Namen, beide auf derselben Kante neben dem Strich.
         let gross = schriftgroesse.isAccessibilitySize
-        HStack(spacing: Self.pfeilAbstand(breite)) {
+        HStack(spacing: knapp ? min(Self.knapperPfeil, Self.pfeilAbstand(breite)) : Self.pfeilAbstand(breite)) {
             HStack(alignment: gross ? .top : .center, spacing: Bandstrich.abstand) {
                 if let farbe { Bandstrich(farbe: farbe).padding(.top, gross ? 1 : 0) }
                 if betragUnten || gross {
                     VStack(alignment: .leading, spacing: 2) { nameText; betragText }.frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    HStack(spacing: 0) { nameText; Spacer(minLength: Self.luecke(breite)); betragText }
+                    HStack(spacing: 0) { nameText; Spacer(minLength: knapp ? min(Self.knappeLuecke, Self.luecke(breite)) : Self.luecke(breite)); betragText }
                 }
             }
             Pfeil()
@@ -894,7 +915,7 @@ struct PositionsZeile: View {
         .padding(.trailing, Self.rechterRand(breite))
         // Der Marker steht 3 über den Text hinaus: So bleiben 8 bis zum Balken darüber und zur Zeile darunter.
         .padding(.vertical, (gross ? 8 : 4) + (geaendert ? 7 : 0))
-        .frame(minHeight: 46)
+        .frame(minHeight: Geraet.klein ? 44 : 46)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([name, bestand, betrag, T("position.share", prozent.prozent)].compactMap { $0 }.joined(separator: ", "))
@@ -902,14 +923,18 @@ struct PositionsZeile: View {
 
     private var nameText: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(name.festeStriche).font(stil.text).foregroundStyle(stil.tinte)
+            Text(name.festeStriche).font(knapp ? Self.knappeSchrift : stil.text).foregroundStyle(stil.tinte)
             if let bestand { Text(bestand).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var betragText: some View { Text(betrag).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize() }
+    private var betragText: some View { Text(betrag).font(knapp ? Self.knappStark : stil.textStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize() }
+
+    // Wächst wie `stil.text`, damit die Messung in jeder Schriftgröße stimmt.
+    private static let knappeSchrift: Font = Stil.schrift(.figtree, .regular, 15, .body)
+    private static let knappStark: Font = Stil.schrift(.figtree, .semibold, 15, .body)
 }
 
 /// Der eine Balken des Depotblatts: je Position ein Abschnitt, so breit wie sein wahrer Anteil. Ein Bild, nicht antippbar, stumm.
@@ -955,6 +980,7 @@ struct DepotZeile: View {
     var leise = false
     /// Nur wo sich eine Erklärung öffnet; Zeilen zu einer Unterseite brauchen keinen Hinweis.
     var hinweis = ""
+    var hoehe: CGFloat = 51
 
     var body: some View {
         VStack(spacing: 0) {
@@ -970,7 +996,7 @@ struct DepotZeile: View {
             }
             .font(stil.reihe)
             .padding(.vertical, 6)
-            .frame(minHeight: 51)
+            .frame(minHeight: hoehe)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

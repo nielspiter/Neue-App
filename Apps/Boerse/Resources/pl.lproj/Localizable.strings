@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "czyli %@ miesięcznie";
 "plan.title" = "Z Twojego dokumentu powstaje portfel.";
 "depot.empty.line" = "Zaczyna się od pierwszego dokumentu.";
-"common.more" = "Więcej";
-"common.less" = "Mniej";
 "profile.private" = "Odczyt i zapis odbywają się na tym iPhonie. Przy kopii zapasowej iCloud dane znajdują się także w tej kopii.";
 "count.slips.one" = "%@ dokument";
 "depot.from.one" = "%@ dokument";

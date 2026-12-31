@@ -304,8 +304,6 @@
 "pay.perMonthValue" = "entspricht %@ im Monat";
 "plan.title" = "Aus Ihrem Beleg wird Ihr Depot.";
 "depot.empty.line" = "Der erste Beleg macht den Anfang.";
-"common.more" = "Mehr";
-"common.less" = "Weniger";
 "profile.private" = "Gelesen und gespeichert wird auf diesem iPhone. Sichern Sie es mit iCloud, liegt eine Kopie in Ihrer Sicherung.";
 "count.slips.one" = "%@ Beleg";
 "depot.from.one" = "%@ Beleg";

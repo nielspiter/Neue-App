@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Erträge: Jahr mit Pfeilen in der Titelzeile, netto erhalten groß, das Jahr als zwölf Säulen, darunter jede Gutschrift, neueste zuerst.
+/// Erträge: Jahr mit Pfeilen in der Titelzeile, netto erhalten groß, je Monat mit Zahlung ein Balken, darunter jede Gutschrift, neueste zuerst.
 /// Kommende Monate gestrichelt nach dem Vorjahr, klar als Annahme.
 struct AusschuettungenView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
@@ -36,9 +36,8 @@ struct AusschuettungenView: View {
             HauptSeite(T("tab.payouts"), summe: zahlWeg ? daten.netto.geld : nil) { jahresWahl } inhalt: {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(daten)
-                    JahresSaeulen(werte: daten.monate.map { $0.reduce(0) { $0 + Rechner.netto($1) } }, moeglich: moeglich,
-                                  namen: (0..<12).map { monatsName($0, kurz: true) })
-                        .padding(.top, 20)
+                    MonatsBalken(werte: daten.monate.map { $0.reduce(0) { $0 + Rechner.netto($1) } }, moeglich: moeglich,
+                                 namen: (0..<12).map { monatsName($0) })
                     annahmen
                     gutschriften(daten, namen: namen).padding(.top, 18)
                     if Zugang.plus(core, positionen) {
@@ -79,23 +78,16 @@ struct AusschuettungenView: View {
         herkunft = .von(buchung)
     }
 
-    /// Jede Annahme auch als Zahl, nicht nur als Säule.
+    /// Was die gestrichelten Balken sind; Monat und Betrag stehen an ihnen.
     @ViewBuilder
     private var annahmen: some View {
         if moeglich.contains(where: { $0 > 0 }) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(moeglich.enumerated().filter { $0.element > 0 }.map { monatsName($0.offset, kurz: false) + " " + $0.element.geld }
-                    .joined(separator: "\u{00A0}· "))
-                    .font(stil.text)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.tinte)
-                Text(T("payouts.possible.note"))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .nebenbei()
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 16)
+            Text(T("payouts.possible.note"))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+                .nebenbei()
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
         }
     }
 
@@ -221,68 +213,105 @@ struct AusschuettungenView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func monatsName(_ index: Int, kurz: Bool) -> String {
+    private func monatsName(_ index: Int) -> String {
         let symbole = DateFormatter()
         symbole.calendar = .app
         symbole.locale = AppSprache.locale
-        let namen = (kurz ? symbole.veryShortStandaloneMonthSymbols : symbole.shortStandaloneMonthSymbols) ?? []
-        return index < namen.count ? namen[index] : String(index + 1)
+        let namen = symbole.standaloneMonthSymbols ?? []
+        return index < namen.count ? namen[index].satzanfang : String(index + 1)
     }
 }
 
-/// Das Jahr als zwölf Säulen (Design-Abnahme D3): das Bild 124 hoch, leere Monate als feiner Strich, mögliche Zahlungen gestrichelt.
-struct JahresSaeulen: View {
+/// Die Monate mit Zahlung von Januar bis Dezember: Name, Balken, Betrag. Alle Balken haben denselben Maßstab, der größte Monat füllt die ganze Breite.
+/// Mögliche Zahlungen sind gestrichelt.
+struct MonatsBalken: View {
+    struct Zeile: Identifiable, Equatable {
+        /// Monat, 0 = Januar.
+        let id: Int
+        let betrag: Double
+        let moeglich: Bool
+    }
+
     let werte: [Double]
     let moeglich: [Double]
     let namen: [String]
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
-    static let voll: CGFloat = 80
+    /// Nur Monate, zu denen es einen Betrag gibt; was ankam, geht vor der Annahme.
+    static func zeilen(werte: [Double], moeglich: [Double]) -> [Zeile] {
+        (0..<12).compactMap { monat -> Zeile? in
+            if werte.indices.contains(monat), werte[monat] > 0 { return Zeile(id: monat, betrag: werte[monat], moeglich: false) }
+            if moeglich.indices.contains(monat), moeglich[monat] > 0 { return Zeile(id: monat, betrag: moeglich[monat], moeglich: true) }
+            return nil
+        }
+    }
 
-    /// Höhe einer Säule; der größte Monat (auch ein möglicher) füllt die ganze Höhe.
-    static func hoehe(_ wert: Double, groesster: Double) -> CGFloat {
-        wert > 0 && groesster > 0 ? max(4, voll * CGFloat(wert / groesster)) : 2
+    /// Anteil am größten Monat (0 bis 1), ohne Stauchung.
+    static func anteil(_ betrag: Double, groesster: Double) -> Double {
+        betrag > 0 && groesster > 0 ? min(1, betrag / groesster) : 0
     }
 
     var body: some View {
-        let groesster = max(werte.max() ?? 0, moeglich.max() ?? 0)
-        let hoechster = groesster > 0 ? werte.firstIndex(of: groesster) : nil
-        HStack(alignment: .bottom, spacing: 6) {
-            ForEach(0..<12, id: \.self) { index in
-                let wert = index < werte.count ? werte[index] : 0
-                let annahme = index < moeglich.count ? moeglich[index] : 0
-                VStack(spacing: 6) {
-                    Group {
-                        if wert > 0 {
-                            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(stil.akzent)
-                                .frame(height: Self.hoehe(wert, groesster: groesster))
-                        } else if annahme > 0 {
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                .stroke(stil.akzent, style: StrokeStyle(lineWidth: 1, dash: stil.belegStrich))
-                                .frame(height: Self.hoehe(annahme, groesster: groesster))
-                        } else {
-                            Rectangle().fill(stil.linie).frame(height: 2)
+        let zeilen = Self.zeilen(werte: werte, moeglich: moeglich)
+        let groesster: Double = zeilen.map(\.betrag).max() ?? 0
+        if !zeilen.isEmpty {
+            Group {
+                if schriftgroesse.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(zeilen) { zeile in
+                            VStack(alignment: .leading, spacing: 6) {
+                                FlexZeile(knapp: true) {
+                                    monat(zeile)
+                                    betrag(zeile)
+                                }
+                                balken(zeile, groesster)
+                            }
                         }
                     }
-                    .frame(height: Self.voll, alignment: .bottom)
-                    // Der höchste Monat nennt seinen Betrag, daran lassen sich die anderen ablesen.
-                    .overlay(alignment: .top) {
-                        if index == hoechster {
-                            Text(groesster.geldGanz).font(Stil.schrift(.figtree, .semibold, 13, .footnote)).monospacedDigit()
-                                .foregroundStyle(stil.tinte).lineLimit(1).fixedSize()
-                                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                                // An den Rändern nach innen, damit nichts aus dem Bild läuft.
-                                .offset(x: index < 1 ? 14 : index > 10 ? -14 : 0, y: -20)
+                } else {
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 12) {
+                        ForEach(zeilen) { zeile in
+                            GridRow {
+                                monat(zeile)
+                                balken(zeile, groesster)
+                                betrag(zeile).gridColumnAlignment(.trailing)
+                            }
                         }
                     }
-                    Text(index < namen.count ? namen[index] : "").font(stil.notiz).foregroundStyle(stil.gedaempft).lineLimit(1).fixedSize()
-                        // Zwölf Buchstaben nebeneinander: größer passt nicht, die Liste darunter wächst voll mit.
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
-                .frame(maxWidth: .infinity)
             }
+            .padding(.top, 20)
         }
-        .padding(.top, 20)
-        // Die Liste und die Zeile der Annahmen darunter nennen jeden Monat mit Betrag; hier zählt nur das Bild.
+    }
+
+    /// Vorgelesen wird je Monat eine Angabe: Name, Betrag und bei einer Annahme, dass es eine ist.
+    private func monat(_ zeile: Zeile) -> some View {
+        let name: String = namen.indices.contains(zeile.id) ? namen[zeile.id] : ""
+        let teile: [String?] = [name, zeile.betrag.geld, zeile.moeglich ? T("payouts.possible.note") : nil]
+        return Text(name).font(stil.zeile).foregroundStyle(stil.tinte).lineLimit(1).fixedSize()
+            .accessibilityLabel(teile.compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private func betrag(_ zeile: Zeile) -> some View {
+        Text(zeile.betrag.geld).font(zeile.moeglich ? stil.zeile : stil.zeileStark).monospacedDigit()
+            .foregroundStyle(zeile.moeglich ? stil.gedaempft : stil.tinte).lineLimit(1).fixedSize()
+            .accessibilityHidden(true)
+    }
+
+    private func balken(_ zeile: Zeile, _ groesster: Double) -> some View {
+        let form = RoundedRectangle(cornerRadius: 3, style: .continuous)
+        return GeometryReader { geo in
+            let breite: CGFloat = max(4, geo.size.width * CGFloat(Self.anteil(zeile.betrag, groesster: groesster)))
+            Group {
+                if zeile.moeglich {
+                    form.strokeBorder(stil.akzent, style: StrokeStyle(lineWidth: 1, dash: stil.belegStrich))
+                } else {
+                    form.fill(stil.akzent)
+                }
+            }
+            .frame(width: breite, height: geo.size.height)
+        }
+        .frame(height: 12)
         .accessibilityHidden(true)
     }
 }
@@ -298,6 +327,8 @@ struct GutschriftZeile: View {
     let betrag: String
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @ScaledMetric(relativeTo: .subheadline) private var tagBreite: CGFloat = 50
+    /// Auf schmalen iPhones einen Punkt kleiner: So bleibt „Vanguard FTSE All-World“ in einer Zeile.
+    private var schmal: Bool { Geraet.breite < 390 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -315,7 +346,7 @@ struct GutschriftZeile: View {
                         Pfeil()
                     }
                 } else {
-                    HStack(spacing: 8) {
+                    HStack(spacing: schmal ? 4 : 8) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             tagText.frame(width: tagBreite, alignment: .leading)
                             nameText
@@ -338,8 +369,8 @@ struct GutschriftZeile: View {
     private var tagText: some View { Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
 
     private var nameText: some View {
-        Text(name.festeStriche).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        Text(name.festeStriche).font(schmal ? stil.text : stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var betragText: some View { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
+    private var betragText: some View { Text(betrag).font(schmal ? stil.textStark : stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
 }
