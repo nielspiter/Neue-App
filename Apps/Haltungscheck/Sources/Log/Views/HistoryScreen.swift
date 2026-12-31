@@ -304,6 +304,8 @@ struct TimelineRow: View {
             LatestWorkout(workout: workout, lines: lines, custom: custom, picture: picture) {
                 heading
             } rest: {
+                // Unter dem Bild, in denselben Spalten wie die Liste.
+                ForEach(lines.dropFirst()) { flat($0, entries: workout.entries, more: nil) }
                 also(Self.others(workout.entries, lifted: lifted, lines: lines))
             }
         } else {
@@ -556,6 +558,20 @@ struct LatestWorkout<Heading: View, Rest: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            leading
+            VStack(alignment: .leading, spacing: 0) { rest }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 14)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Name, Tag und die große Zahl; rechts daneben das Bild.
+    private var leading: some View {
+        VStack(alignment: .leading, spacing: 0) {
             heading
             if let lead = lines.first {
                 number(lead)
@@ -564,26 +580,15 @@ struct LatestWorkout<Heading: View, Rest: View>: View {
                     .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(lines.dropFirst()) { item in
-                second(item)
-                    .font(Brand.font(.subheadline))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 3)
-            }
-            rest
         }
-        .multilineTextAlignment(.leading)
         .padding(.trailing, hasPicture ? LatestPicture.room - Self.margin + 8 : 0)
-        .frame(maxWidth: .infinity, minHeight: hasPicture ? 168 : nil, alignment: .leading)
-        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, minHeight: hasPicture ? 172 : nil, alignment: .leading)
         .background {
             image
                 .padding(.horizontal, -Self.margin)
                 .padding(.vertical, -40)
                 .allowsHitTesting(false)
         }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
     private func lift(_ item: LiftLoad.Lifted) -> Lift { LiftLibrary.lift(item.liftID, custom: custom) }
@@ -621,14 +626,6 @@ struct LatestWorkout<Heading: View, Rest: View>: View {
         // Über und unter den Ziffern lässt die Schrift viel Luft; ein Teil davon fällt weg.
         .padding(.vertical, -size * 0.16)
         .padding(.leading, -size * 0.03)
-    }
-
-    /// „Bankdrücken 55 kg +2,5“ in einer Zeile.
-    private func second(_ item: LiftLoad.Lifted) -> Text {
-        let name = Text(lift(item).name.softHyphens).foregroundStyle(Brand.muted)
-        let load = Text(" " + value(item)).foregroundStyle(Brand.ink)
-        guard let plus = WorkoutLifts.plus(item) else { return name + load }
-        return name + load + Text("\u{00A0}" + plus).foregroundStyle(Brand.accent)
     }
 
     private var image: some View {
