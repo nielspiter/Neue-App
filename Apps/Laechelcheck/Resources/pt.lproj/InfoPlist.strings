@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "A Lächelcheck fotografa o teu sorriso para estimar a cor dos dentes e mostrar o histórico.";
 "CFBundleDisplayName" = "Lächelcheck";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
