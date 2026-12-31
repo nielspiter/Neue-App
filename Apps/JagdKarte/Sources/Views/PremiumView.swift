@@ -459,7 +459,7 @@ struct PremiumView: View {
 
     // MARK: Sehr große Schrift
 
-    /// Zuerst Überschrift und beide Tarife, so bemessen, dass beide Preise ohne Rollen zu lesen sind; dann Bild und Nutzen.
+    /// Zuerst Überschrift und beide Tarife, so bemessen, dass beide Preise ohne Rollen zu lesen sind; dann der Nutzen, ohne Bild.
     @ViewBuilder private var largeContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("paywall.headline")).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
@@ -468,11 +468,7 @@ struct PremiumView: View {
         }
         // Wie der Fuß: Darüber hinaus verschwände das zweite Abo unter dem Knopf.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        // Neue Gestaltung: kein Bild zwischen den Tarifen und dem Nutzen, es läge über dem zweiten Tarif.
-        if LookVariant.shown(lookRaw) != .bold {
-            picture(180).padding(.horizontal, -20).padding(.top, 20)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        }
+        // Kein Bild zwischen den Tarifen und dem Nutzen: Es reicht nach oben über seinen Platz hinaus und läge über dem zweiten Tarif.
         VStack(alignment: .leading, spacing: 8) {
             Text(T("paywall.b.unlimited"))
             Text(T("paywall.b.wind"))
