@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=gemeinsam.css><body><style>
+.pan{position:absolute;transform-origin:50% 50%}.pan img{position:absolute;left:0;top:0;width:100%}
+</style><script src=gemeinsam.js></script><script>
+// b: Das fertige Gericht ist die Seite. Darunter, was dafür schon im Kühlschrank steht.
+top_();
+box(se?72:112,`<h1>Heute gibt es<br>Reispfanne mit Spinat</h1><p class=sec style="margin-top:${se?3:6}px;font-size:${se?15:17}px">Rettet Reis und Spinat, 15 Min.</p>`);
+const y=se?316:478,w=se?330:430,ph=w*150/206,cy=se?238:352;
+plank(y,se?112:166,1,se?22:30);
+// Pfanne liegt auf dem Boden: dieselbe Zeichnung gekippt, darunter ein Rand
+const f=.62,dx=se?W/2-w*.52:W/2-w*.515;
+add(`<div class=pan style="left:${dx}px;top:${cy-ph/2}px;width:${w}px;height:${ph}px;transform:scaleY(${f})">${[14,12,10,8,6,4,2].map(o=>`<img src=art/dish_ricepan.svg style="top:${(se?o*.8:o)/f}px;filter:brightness(.62)">`).join('')}<img src=art/dish_ricepan.svg></div>`);
+const s=se?403:596,k=se?48:62,xs=se?[62,150,232,316]:[70,168,260,352];
+plank(s,se?34:44,0,20);[['rice','Reis','h'],['greens','Spinat','h'],['feta','Feta','m'],['egg','Eier','s']].forEach(([g,n,d],i)=>{food(g,xs[i],s-7,g=='feta'?k*.8:k);cap(xs[i],s+(se?7:10),day(n,d),'small')});
+box(se?448:655,`<span style="flex:1"><b style="font-weight:600">Danach:</b> Cherrytomaten, Zucchini</span>${chev}`,'row');
+box(se?494:694,HINT,'hint');
+box(se?541:748,'Jetzt kochen','btn');
+tabs();document.body.insertAdjacentHTML('beforeend',H+`<style>.row{display:flex;align-items:center;font-size:${se?15:17}px;height:${se?40:36}px}</style>`)</script>

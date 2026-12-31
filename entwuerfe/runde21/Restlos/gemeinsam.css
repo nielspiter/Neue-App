@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0}
+:root{--ink:#142033;--sec:#45526a;--ter:#566277;--red:#b8361e;--soon:#a35000;--two:#6a5a00;--line:#dee4ec}
+body{font:17px/22px Inter;letter-spacing:-.011em;color:var(--ink);background:#eef1f5;width:100vw;height:100vh;overflow:hidden;position:relative}
+.sb{position:absolute;top:0;right:0;width:368px;mix-blend-mode:multiply}.se .sb{width:375px}
+.abs{position:absolute;left:20px;right:20px}
+.top{display:flex;align-items:center;gap:8px;height:44px;font-size:15px;font-weight:500;color:var(--sec)}.top span{flex:1}
+.r{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink)}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:34px;line-height:39px;font-weight:700;letter-spacing:-.03em}h1 em{font-style:normal;color:var(--red)}.se h1{font-size:27px;line-height:31px}
+.plank{position:absolute;left:0;right:0}.plank i{position:absolute;inset:0;background:linear-gradient(#dce5ef,#fbfcfe)}
+.plank.t i{background:linear-gradient(#fbd9d1,#fff4f1)}.plank:after{content:"";position:absolute;left:0;right:0;top:100%;height:4.5px;background:linear-gradient(#fff 3px,#b4c0cf 3px)}
+.f{position:absolute}.f img{position:absolute}.f:before{content:"";position:absolute;left:14%;right:14%;bottom:-5%;height:12%;border-radius:50%;background:#5f6e8573;filter:blur(5px)}
+.cap{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}.cap b{font-weight:600;display:block}
+.small{font-size:13px;line-height:17px}.sec{color:var(--sec)}
+.btn{height:54px;border-radius:27px;background:var(--ink);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}.se .btn{height:50px}
+.hint{font-size:15px;line-height:20px;color:var(--ink)}.se .hint{font-size:13px;line-height:17px}
+.tabs{position:absolute;left:16px;right:16px;bottom:26px;height:64px;border-radius:32px;background:#fbfcfe;box-shadow:0 4px 16px #1420331a;display:flex;padding:4px;font-size:13px;line-height:16px;letter-spacing:-.03em;font-weight:500}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px}.tabs .on{background:#e2e7ef;font-weight:600}
+.se .tabs{left:12px;right:12px;bottom:6px;height:54px}.home{position:absolute;bottom:8px;left:50%;margin-left:-68px;width:136px;height:5px;border-radius:3px;background:var(--ink)}

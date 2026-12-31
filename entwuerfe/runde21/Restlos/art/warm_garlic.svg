@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path fill-rule="nonzero" fill="rgb(96.899414%, 94.499207%, 90.19928%)" fill-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(88.598633%, 82.699585%, 72.198486%)" stroke-opacity="1" stroke-miterlimit="10" d="M 50 16 C 52 28 76 38 76 62 C 76 80 64 88 50 88 C 36 88 24 80 24 62 C 24 38 48 28 50 16 Z M 50 16 "/>
+<path fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(86.299133%, 80.39856%, 69.799805%)" stroke-opacity="1" stroke-miterlimit="10" d="M 50 30 C 42 40 38 52 40 86 M 50 30 C 58 40 62 52 60 86 "/>
+</svg>

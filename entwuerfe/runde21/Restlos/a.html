@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+// a: Der Boden „Heute“ ist die Seite. Alles Spätere steht klein auf einem einzigen Boden.
+top_();
+box(se?72:112,'<h1>Reis und Spinat<br>müssen <em>heute</em> weg</h1>');
+const y=se?318:478,h=se?136:178,x1=se?98:108,x2=se?274:310;
+plank(y,se?96:138,1,se?20:26);food('rice',x1,y-h*.13,h*.93);food('greens',x2,y-h*.13,h);
+const c=(n,m)=>`<b style="font-size:${se?17:20}px">${n}</b><span class=sec style="font-size:${se?13:15}px">${m}</span>`;
+cap(x1,y+(se?8:12),c('Reis (gekocht)','1 Schale'));cap(x2,y+(se?8:12),c('Spinat','1 Beutel'));
+const s=se?436:618,k=se?42:52,xs=se?[66,159,238,320]:[72,176,268,362];
+plank(s,se?32:40,0,20);[['tomato','Cherrytomaten','m'],['feta','Feta','m'],['zucchini','Zucchini','z'],['egg','Eier','s']].forEach(([f,n,d],i)=>{food(f,xs[i],s-7,f=='feta'||f=='zucchini'?k*.84:k);cap(xs[i],s+(se?7:10),day(n,d),'small')});
+box(se?490:680,HINT,'hint');
+box(se?541:744,`<span>Reispfanne mit Spinat kochen</span><span style="font-weight:500;opacity:.8">15 Min.</span>`,'btn');
+tabs();document.body.insertAdjacentHTML('beforeend',H)</script>

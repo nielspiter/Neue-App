@@ -1,0 +1,20 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>Klarilo a: Die Nachricht hängt am Haken</title><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+const v=se?{t:74,ts:52,s:129,ss:19,by:167,bh:92,bs:21,hx:296,hs:.66,cw:7,st:274,z:19,g:7}:{t:120,ts:62,s:186,ss:22,by:250,bh:138,bs:28,hx:322,hs:.94,cw:10,st:420,z:22,g:11};
+tx(18,v.t,'Vorsicht',v.ts,'s');document.querySelector('.a.s').style.cssText+='color:#C5233B;letter-spacing:-.04em';
+tx(20,v.s,'Das sieht nach Betrug aus.',v.ss,'s');
+// Haken: Schaft hinter der Karte, Bogen kommt durch das Loch nach vorn
+const ey=v.by-52*v.hs+(se?2:0),x0=se?v.hx:248;
+const c=se?`M${x0} -10V${ey-6}`:`M${x0} -10V46C${x0} 84 ${v.hx} 74 ${v.hx} 112V${ey-9}`;
+svg(cord(c,v.cw)+hook(v.hx,ey,v.hs),1);
+add(`<div class=bub style="z-index:2;left:20px;top:${v.by}px;width:${W-40}px;height:${v.bh}px;transform-origin:${v.hx-20}px 0;transform:rotate(-2deg)"><div class="a s" style="left:20px;top:0;height:100%;width:${v.hx-20-34}px;display:flex;align-items:center;font-size:${v.bs}px;line-height:1.24"><span>Ihr Paket wartet, bitte Gebühr zahlen</span></div></div>`);
+const hy=ey+126*v.hs,hx=v.hx+30*v.hs;
+svg(`<ellipse cx=${hx} cy=${hy} rx=${11*v.hs} ry=${8.5*v.hs} fill="#4E5462"/><clipPath id=q><rect x=${hx} y=0 width=200 height=900 /></clipPath><g clip-path="url(#q)">${hook(v.hx,ey,v.hs)}</g>`,3);
+let y=steps(v.st,v.z,v.g)+(se?11:16);
+pill(20,y,W-40,se?54:64,phone+'Tochter Anna anrufen',se?20:22,'call');y+=se?58:72;
+const d=se?40:48;add(play(y,d));tx(20+d+12,y+d/2-(se?12:13.5),'Vorlesen',se?19:22,'s');
+add(`<div class="a n s" style="right:20px;top:${y+d/2-12}px;font-size:${se?18:20}px;display:flex;gap:9px;align-items:center">Mehr dazu lesen ${chev(15)}</div>`);
+const f=se?H-102:H-142;
+pill(20,f,W-40,se?50:60,`<span>Schon geklickt oder bezahlt?</span>${chev(18)}`,se?19:21,'al');
+tx(20,f+(se?56:68),'In Not? 112 anrufen',se?18:20,'s r');tx(20,f+(se?80:97),'Antwort einer KI. Sie kann sich irren.',se?16:18,'m');
+console.log(y+d,f)
+</script>

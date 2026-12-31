@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path fill-rule="nonzero" fill="rgb(78.799438%, 54.098511%, 27.099609%)" fill-opacity="1" d="M 14 60 C 14 38 30 24 50 24 C 70 24 86 38 86 60 L 86 74 C 86 78 83 82 78 82 L 22 82 C 17 82 14 78 14 74 Z M 14 60 "/>
+<path fill-rule="nonzero" fill="rgb(62.69989%, 41.598511%, 18.798828%)" fill-opacity="0.55" d="M 86 60 L 86 74 C 86 78 83 82 78 82 L 22 82 C 17 82 14 78 14 74 L 14 68 C 22 74 38 76 50 76 C 66 76 80 72 86 60 Z M 86 60 "/>
+<path fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(94.499207%, 78.799438%, 54.899597%)" stroke-opacity="1" stroke-miterlimit="10" d="M 32 44 L 40 54 M 48 38 L 56 50 M 64 42 L 71 52 "/>
+<path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="0.315" d="M 36.5625 31.390625 C 37.671875 32.972656 35.636719 36.3125 32.019531 38.847656 C 28.402344 41.382812 24.570312 42.15625 23.460938 40.574219 C 22.347656 38.992188 24.382812 35.652344 28.003906 33.117188 C 31.621094 30.578125 35.453125 29.808594 36.5625 31.390625 Z M 36.5625 31.390625 "/>
+</svg>

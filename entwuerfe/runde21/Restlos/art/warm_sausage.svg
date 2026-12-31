@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(72.198486%, 34.098816%, 22.698975%)" stroke-opacity="1" stroke-miterlimit="10" d="M 20 48 C 28 66 42 74 50 74 C 58 74 72 66 80 48 "/>
+<path fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(54.098511%, 22.698975%, 13.299561%)" stroke-opacity="0.35" stroke-miterlimit="10" d="M 22 54 C 30 70 42 78 50 78 C 58 78 70 70 78 54 "/>
+<path fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(85.099792%, 52.89917%, 41.598511%)" stroke-opacity="0.85" stroke-miterlimit="10" d="M 26 46 C 32 58 42 64 50 65 "/>
+<path fill-rule="nonzero" fill="rgb(54.098511%, 22.698975%, 13.299561%)" fill-opacity="1" d="M 22 38 C 22 39.65625 20.65625 41 19 41 C 17.34375 41 16 39.65625 16 38 C 16 36.34375 17.34375 35 19 35 C 20.65625 35 22 36.34375 22 38 Z M 22 38 "/>
+<path fill-rule="nonzero" fill="rgb(54.098511%, 22.698975%, 13.299561%)" fill-opacity="1" d="M 84 38 C 84 39.65625 82.65625 41 81 41 C 79.34375 41 78 39.65625 78 38 C 78 36.34375 79.34375 35 81 35 C 82.65625 35 84 36.34375 84 38 Z M 84 38 "/>
+</svg>
