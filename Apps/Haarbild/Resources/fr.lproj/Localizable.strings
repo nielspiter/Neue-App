@@ -525,6 +525,8 @@
 "today.fit" = "Pour que la prochaine photo convienne";
 "today.side" = "Voir les photos côte à côte";
 "today.more" = "Plus";
-"slow.short" = "Une perte lente ne se voit souvent qu’après 6 mois ou plus. En cas d’inquiétude : dermatologue.";
+"slow.once.short" = "Une perte lente ne se voit souvent qu’après 6 mois ou plus. En cas d’inquiétude, de chute soudaine, de rougeur ou de douleur : dermatologue.";
+"slow.once" = "Une perte lente ne se voit souvent qu’après six mois ou plus. Si cela t’inquiète, ou en cas de chute soudaine, de rougeur ou de douleur, n’attends pas l’app : demande à un dermatologue.";
+"disclaimer.once" = "Estimations à partir de photos, pas un avis médical.";
 "interrupted.same" = "Les mêmes niveaux que sur ta première photo de départ du %@.";
 "level.now" = "à présent : %@";

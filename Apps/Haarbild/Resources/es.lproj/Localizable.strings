@@ -525,6 +525,8 @@
 "today.fit" = "Para que la próxima foto sirva";
 "today.side" = "Ver las fotos lado a lado";
 "today.more" = "Más";
-"slow.short" = "Una pérdida lenta suele verse solo a los 6 meses o más tarde. Si te preocupa: dermatología.";
+"slow.once.short" = "Una pérdida lenta suele verse solo a los 6 meses o más tarde. Si te preocupa o hay caída repentina, rojez o dolor: dermatología.";
+"slow.once" = "Una pérdida lenta suele verse solo a los seis meses o más tarde. Si te preocupa o hay caída repentina, rojez o dolor, no esperes a la app: consulta en dermatología.";
+"disclaimer.once" = "Estimaciones a partir de fotos, no es consejo médico.";
 "interrupted.same" = "Los mismos niveles que en tu primera foto de partida del %@.";
 "level.now" = "ahora: %@";

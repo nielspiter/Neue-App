@@ -525,6 +525,8 @@
 "today.fit" = "Così la prossima foto va bene";
 "today.side" = "Guarda le foto affiancate";
 "today.more" = "Altro";
-"slow.short" = "Un calo lento spesso si vede solo dopo 6 mesi o più tardi. Se ti preoccupa: dermatologo.";
+"slow.once.short" = "Un calo lento spesso si vede solo dopo 6 mesi o più tardi. Se ti preoccupa o con caduta improvvisa, rossore o dolore: dermatologo.";
+"slow.once" = "Un calo lento spesso si vede solo dopo sei mesi o più tardi. Se ti preoccupa o noti caduta improvvisa, rossore o dolore, non aspettare l’app: chiedi a un dermatologo.";
+"disclaimer.once" = "Stime ricavate da foto, non un parere medico.";
 "interrupted.same" = "Gli stessi livelli della tua prima foto di partenza del %@.";
 "level.now" = "ora: %@";

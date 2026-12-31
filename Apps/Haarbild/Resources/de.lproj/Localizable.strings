@@ -525,6 +525,8 @@
 "today.fit" = "So passt das nächste Foto";
 "today.side" = "Fotos nebeneinander ansehen";
 "today.more" = "Mehr";
-"slow.short" = "Langsamer Rückgang zeigt sich oft erst nach 6 Monaten oder später. Bei Sorgen: Hautarztpraxis.";
+"slow.once.short" = "Langsamer Rückgang zeigt sich oft erst nach 6 Monaten oder später. Bei Sorgen, plötzlichem Ausfall, Rötung oder Schmerzen: Hautarztpraxis.";
+"slow.once" = "Ein langsamer Rückgang zeigt sich oft erst nach einem halben Jahr oder später. Machst du dir Sorgen, fallen Haare plötzlich aus oder ist die Haut gerötet oder tut weh, warte nicht auf die App, sondern frag in einer Hautarztpraxis.";
+"disclaimer.once" = "Schätzungen aus Fotos, keine ärztliche Beratung.";
 "interrupted.same" = "Dieselben Stufen wie auf deinem ersten Startbild vom %@.";
 "level.now" = "jetzt: %@";

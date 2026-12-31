@@ -188,6 +188,21 @@ final class MontageTests: XCTestCase {
         XCTAssertFalse(StoryNotes.shortensSlow(try story([check(-58, 9), restarted(-30, 7), restarted(-2, 6)])))
     }
 
+    /// Die Praxis steht auf „Heute“ einmal, und zwar dort, wo der Satz groß ist. Bei jeder Abweichung bleibt der volle Pflichthinweis.
+    func testThePracticeIsNamedOnceAndKeepsEveryReason() throws {
+        let calm = [check(-58), check(-30), check(-2)]
+        let story = try XCTUnwrap(HairMath.story(of: calm[2], in: calm))
+        XCTAssertTrue(StoryNotes.namesPracticeOnce(story, counts: true))
+        XCTAssertFalse(StoryNotes.namesPracticeOnce(story, counts: false), "das Foto zählt nicht: voller Hinweis")
+        XCTAssertFalse(StoryNotes.namesPracticeOnce(nil, counts: true))
+        let thinner = [check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)]
+        XCTAssertFalse(StoryNotes.namesPracticeOnce(HairMath.story(of: thinner[3], in: thinner), counts: true))
+        XCTAssertEqual(StoryNotes.disclaimer(once: false), T("disclaimer"))
+        XCTAssertEqual(StoryNotes.disclaimer(once: true), T("disclaimer.once"))
+        XCTAssertTrue(T("disclaimer").hasPrefix(T("disclaimer.once")), "derselbe Satz, nur ohne die Praxis")
+        for key in ["slow.once", "slow.once.short", "disclaimer.once"] { XCTAssertNotEqual(T(key), key) }
+    }
+
     func testRulesNameWhatWentWrong() {
         XCTAssertEqual(PhotoRule.needed(issues: ["angle", "uneven_light"]), [.light, .distance])
         XCTAssertEqual(PhotoRule.needed(issues: ["wet", "styled"]), [.dry])

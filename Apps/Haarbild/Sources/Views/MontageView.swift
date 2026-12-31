@@ -142,7 +142,8 @@ struct MontageView: View {
     private func move(to value: CGFloat) { seam = Montage.clamp(value, count: images.count) }
 }
 
-/// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist. Ein Tipp zeigt den ganzen Satz.
+/// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist und was in eine Hautarztpraxis gehört. Ein Tipp zeigt den
+/// ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
 struct SlowNoteRow: View {
     /// Steht irgendwo „mittel“, erklärt der aufgeklappte Teil auch dieses Wort.
     let explainsMedium: Bool
@@ -151,7 +152,7 @@ struct SlowNoteRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { isOpen.toggle() } label: {
-                FoldText(text: isOpen ? T("slow.note") : T("slow.short"), isOpen: isOpen)
+                FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }

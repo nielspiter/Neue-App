@@ -525,6 +525,8 @@
 "today.fit" = "How the next photo will fit";
 "today.side" = "View photos side by side";
 "today.more" = "More";
-"slow.short" = "Slow thinning often shows only after 6 months or later. If worried: see a dermatologist.";
+"slow.once.short" = "Slow thinning often shows only after 6 months or later. If worried, or for sudden loss, redness or pain: see a dermatologist.";
+"slow.once" = "Slow thinning often shows only after six months or later. If you are worried, or notice sudden loss, redness or pain, do not wait for the app; ask a dermatologist.";
+"disclaimer.once" = "Estimates from photos, not medical advice.";
 "interrupted.same" = "The same levels as in your first starting photo from %@.";
 "level.now" = "now: %@";

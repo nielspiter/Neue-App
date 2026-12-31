@@ -133,10 +133,14 @@ struct TodayView: View {
                 .padding(.top, 14)
                 .accessibilityIdentifier("today.check")
         }
-        Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
+        Text(StoryNotes.disclaimer(once: namesPracticeOnce(story))).font(.footnote).foregroundStyle(Ink.muted)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Ink.margin)
             .padding(.top, 24)
+    }
+
+    private func namesPracticeOnce(_ story: HairMath.Story?) -> Bool {
+        StoryNotes.namesPracticeOnce(story, counts: latest?.countsForTrend == true)
     }
 
     /// Was zu den Streifen zu sagen ist: ein Satz, sonst nur, was wirklich ansteht.
@@ -157,7 +161,8 @@ struct TodayView: View {
                         .padding(.top, 12)
                 }
                 StoryNotes(story: story, weakReason: latest?.weakReason,
-                           showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: plan))
+                           showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: plan),
+                           isOnlyPlace: namesPracticeOnce(story))
                 if let latest, latest.analysis?.hasZones == true {
                     FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
                 }
@@ -405,7 +410,7 @@ struct TodayView: View {
         }
         Group {
             // Zählt das Foto nicht, steht der Schutzhinweis vor den Tipps, damit er auch auf kleinen iPhones gleich zu sehen ist.
-            Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.text)
+            Text(StoryNotes.disclaimer(once: reading.showsSlowRow)).font(.footnote).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Ink.margin)
                 .padding(.top, isOut ? 10 : 16)

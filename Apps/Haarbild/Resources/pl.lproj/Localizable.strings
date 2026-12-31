@@ -525,6 +525,8 @@
 "today.fit" = "Jak zrobić pasujące zdjęcie";
 "today.side" = "Zobacz zdjęcia obok siebie";
 "today.more" = "Więcej";
-"slow.short" = "Powolne przerzedzanie często widać dopiero po 6 miesiącach lub później. W razie obaw: dermatolog.";
+"slow.once.short" = "Powolne przerzedzanie często widać dopiero po 6 miesiącach lub później. W razie obaw, nagłego wypadania, zaczerwienienia lub bólu: dermatolog.";
+"slow.once" = "Powolne przerzedzanie często widać dopiero po pół roku lub później. Jeśli się martwisz albo włosy nagle wypadają, skóra jest zaczerwieniona lub boli, nie czekaj na aplikację, tylko zapytaj dermatologa.";
+"disclaimer.once" = "Szacunki na podstawie zdjęć, nie porada lekarska.";
 "interrupted.same" = "Te same poziomy co na pierwszym zdjęciu na start (%@).";
 "level.now" = "teraz: %@";

@@ -525,6 +525,8 @@
 "today.fit" = "Zo past de volgende foto";
 "today.side" = "Foto’s naast elkaar bekijken";
 "today.more" = "Meer";
-"slow.short" = "Langzame uitval zie je vaak pas na 6 maanden of later. Bij zorgen: huidarts.";
+"slow.once.short" = "Langzame uitval zie je vaak pas na 6 maanden of later. Bij zorgen, plots haarverlies, roodheid of pijn: huidarts.";
+"slow.once" = "Langzame uitval zie je vaak pas na een half jaar of later. Maak je je zorgen of heb je plots haarverlies, roodheid of pijn, wacht dan niet op de app, maar vraag het een huidarts.";
+"disclaimer.once" = "Schattingen op basis van foto’s, geen medisch advies.";
 "interrupted.same" = "Dezelfde niveaus als op je eerste startfoto van %@.";
 "level.now" = "nu: %@";

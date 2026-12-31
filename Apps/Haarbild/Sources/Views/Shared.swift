@@ -221,6 +221,8 @@ struct StoryNotes: View {
     /// Warum die Aufnahme nichts bestätigen kann.
     let weakReason: String?
     let showsTreatment: Bool
+    /// Die Seite nennt die Praxis nur hier (`namesPracticeOnce`).
+    var isOnlyPlace = false
 
     /// Das Startbild weicht von den Checks danach ab, und ein Urteil dazu gibt es nicht.
     private static func showsApart(_ story: HairMath.Story) -> Bool {
@@ -242,6 +244,15 @@ struct StoryNotes: View {
     static func shortensSlow(_ story: HairMath.Story) -> Bool {
         story.verdict == .unchanged && !story.isInterrupted && story.origin == nil && advice(story) == T("slow.note")
     }
+
+    /// „Heute“ nennt die Hautarztpraxis ohne jede Abweichung nur einmal: Der Satz zum langsamen Rückgang nennt dann in großer Schrift
+    /// auch alle Anlässe aus dem Pflichthinweis, und dieser sagt nur noch, was die App nicht ist.
+    static func namesPracticeOnce(_ story: HairMath.Story?, counts: Bool) -> Bool {
+        guard let story, counts else { return false }
+        return shortensSlow(story)
+    }
+
+    static func disclaimer(once: Bool) -> String { T(once ? "disclaimer.once" : "disclaimer") }
 
     /// Unter der Überschrift im Vergleich, mit denselben Worten wie im Ergebnis.
     static func overview(_ story: HairMath.Story) -> [String] {
@@ -291,7 +302,9 @@ struct StoryNotes: View {
     var body: some View {
         let lines = Self.lines(story, weakReason: weakReason, showsTreatment: showsTreatment)
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(lines, id: \.self) { AdviceText(text: $0, isAdvice: Self.isUrgent($0, story)) }
+            ForEach(lines, id: \.self) { line in
+                AdviceText(text: isOnlyPlace && line == T("slow.note") ? T("slow.once") : line, isAdvice: Self.isUrgent(line, story))
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, lines.isEmpty ? 0 : 12)
