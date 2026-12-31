@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Margino takes photos of homework and tests to correct them and explain mistakes.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

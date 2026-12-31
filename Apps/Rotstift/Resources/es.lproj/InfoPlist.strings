@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Margino fotografía deberes y exámenes para corregirlos y explicar los errores.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";
