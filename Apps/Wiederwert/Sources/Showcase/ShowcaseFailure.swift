@@ -13,14 +13,20 @@ enum ScanFailedText {
     }
 
     /// Dasselbe auf der Seite: jeder Satz in seiner Zeile.
-    static func lines(_ reason: PhotoCore.ScanFailure.Reason) -> String { cause(reason) + "\n" + T("show.failed.free") }
+    static func lines(_ reason: PhotoCore.ScanFailure.Reason) -> String { parts(reason).joined(separator: "\n") }
 
     /// Grund in einem kurzen Satz und dass nichts verbraucht ist.
     static func body(_ reason: PhotoCore.ScanFailure.Reason) -> String {
-        Announce.sentences([cause(reason), T("show.failed.free")])
+        Announce.sentences(parts(reason))
     }
 
-    private static func cause(_ reason: PhotoCore.ScanFailure.Reason) -> String {
+    /// Der Satz zur unvollständigen Auswertung sagt schon selbst, dass kein Gratis-Teil gezählt wurde.
+    private static func parts(_ reason: PhotoCore.ScanFailure.Reason) -> [String] {
+        let first: String = cause(reason)
+        return first == T("scan.incomplete.body") ? [first] : [first, T("show.failed.free")]
+    }
+
+    static func cause(_ reason: PhotoCore.ScanFailure.Reason) -> String {
         switch reason {
         case .rejected(let rejection): return rejection.tip
         case .analysis(.offline): return T("show.failed.offline")
@@ -36,12 +42,42 @@ struct ScanFailedPage: View {
     var onManual: (() -> Void)? = nil
     @State private var photo: Data?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    #if DEBUG
+    /// Nur Belegbilder: `-shotRejected YES` (mit `-shotScan YES -shotError YES`) zeigt „kein Teil auf dem Foto“ statt des Dienstfehlers.
+    private var shotRejected: Bool { UserDefaults.standard.bool(forKey: "shotRejected") }
+    #else
+    private var shotRejected: Bool { false }
+    #endif
+
+    private var reason: PhotoCore.ScanFailure.Reason {
+        guard shotRejected else { return page.failure.reason }
+        return .rejected(ScanRejection(title: T("result.none.title"), tip: T("result.none.body")))
+    }
+    private var retry: (() -> Void)? { shotRejected ? nil : page.retry }
+    /// Im Belegbild ein viel zu naher Ausschnitt: ein Foto, auf dem wirklich kein Teil zu erkennen ist.
+    private var image: UIImage {
+        guard shotRejected, let whole = page.failure.image.cgImage else { return page.failure.image }
+        let side = CGFloat(min(whole.width, whole.height)) * 0.22
+        let rect = CGRect(x: CGFloat(whole.width) * 0.4, y: CGFloat(whole.height) * 0.45, width: side, height: side)
+        return whole.cropping(to: rect).map { UIImage(cgImage: $0) } ?? page.failure.image
+    }
 
     var body: some View {
+        if LookVariant.shown(lookRaw) == .bold {
+            BoldFailurePage(text: BoldFailureText(reason, keepsPhoto: retry != nil), photo: image,
+                            retry: retry, retake: page.retake, close: page.close, onManual: onManual)
+        } else {
+            classic
+        }
+    }
+
+    private var classic: some View {
         let style = SurfaceStyle.current
-        let title = ScanFailedText.title(page.failure.reason), text = ScanFailedText.body(page.failure.reason)
+        let title = ScanFailedText.title(reason), text = ScanFailedText.body(reason)
         let large = typeSize.isAccessibilitySize
-        FoldPage(range: 130...560, ownHeight: large) {
+        return FoldPage(range: 130...560, ownHeight: large) {
             // Sehr große Schrift: Die leere Angabe stünde unter dem Foto und nähme dem Satz den Platz.
             PhotoCorner(data: photo, label: large ? nil : "– " + (BoerseCountry.current == .ch ? "CHF" : "€"), kind: .draft,
                         height: large ? LargePhoto.limit : nil, quiet: true)
@@ -54,7 +90,7 @@ struct ScanFailedPage: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityAddTraits(.isHeader)
-                Text(ScanFailedText.lines(page.failure.reason)).font(.body).foregroundStyle(style.secondaryText.color)
+                Text(ScanFailedText.lines(reason)).font(.body).foregroundStyle(style.secondaryText.color)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -68,7 +104,7 @@ struct ScanFailedPage: View {
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) { buttons }
         .task {
-            let image = page.failure.image
+            let image = self.image
             photo = await Task.detached { image.jpegData(compressionQuality: 0.9) }.value
         }
         .onAppear { Announce.sayAfterTransition(Announce.sentences([title, text])) }
@@ -76,9 +112,9 @@ struct ScanFailedPage: View {
 
     private var buttons: some View {
         BottomArea {
-            Button(action: page.retry ?? page.retake) {
-                ButtonText(page.retry == nil ? T("result.none.retake") : T("core.common.retry"),
-                           short: page.retry == nil ? T("show.photo.retake") : nil)
+            Button(action: retry ?? page.retake) {
+                ButtonText(retry == nil ? T("result.none.retake") : T("core.common.retry"),
+                           short: retry == nil ? T("show.photo.retake") : nil)
             }
             .buttonStyle(SurfacePrimaryButtonStyle())
             .accessibilityIdentifier("failedRetry")
@@ -95,7 +131,7 @@ struct ScanFailedPage: View {
             Button(action: page.close) { RoundIcon(systemImage: "xmark") }
                 .accessibilityLabel(T("common.close"))
             Spacer()
-            if page.retry != nil {
+            if retry != nil {
                 Menu {
                     Button(action: page.retake) { Label(T("result.none.retake"), systemImage: "camera") }
                 } label: { RoundIcon(systemImage: "ellipsis") }

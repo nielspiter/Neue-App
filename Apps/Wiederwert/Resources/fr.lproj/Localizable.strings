@@ -1777,3 +1777,10 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"failed.bold.offline" = "Pas d’internet";
+"failed.bold.kept" = "Ta photo est toujours là.";
+"failed.bold.manual" = "Continuer sans internet";
+"failed.bold.manual.detail" = "Remplir toi-même le titre, l’état et le prix";
+"failed.bold.none" = "Aucun objet reconnu";
+"failed.bold.yours" = "Ta photo";
+"failed.bold.works" = "Comme ça, ça marche";

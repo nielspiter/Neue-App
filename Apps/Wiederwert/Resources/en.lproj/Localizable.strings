@@ -1777,3 +1777,10 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"failed.bold.offline" = "No internet";
+"failed.bold.kept" = "Your photo is still here.";
+"failed.bold.manual" = "Continue without internet";
+"failed.bold.manual.detail" = "Fill in title, condition and price yourself";
+"failed.bold.none" = "No item found";
+"failed.bold.yours" = "Your photo";
+"failed.bold.works" = "This works";

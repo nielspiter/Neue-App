@@ -122,6 +122,7 @@ Umschalten: Profil, „Gestaltung zum Testen“, nur in Testversionen mit der ne
 - **Ablage:** Ordner `Ausschnitte` im Zwischenspeicher der App, je Teil einer, nicht in der Sicherung. Wird mit dem Teil und mit „Alle Daten löschen“ gelöscht; jede neue Stelle, die ein Teil löscht, muss `CutoutStore.shared.forget` rufen (Test `testEveryDeleteForgetsTheCutout`).
 - **Belegbilder:** Der Simulator kann nicht freistellen. `FreeSamples` legt fertige Ausschnitte bei (`Resources/Samples/frei-*.png`), jedes Teil mit eigenem Bild; `-shotStock 12` und `30` zeigen darum beide zwölf offene Teile.
 - **Nur am Gerät zu prüfen:** Güte und Dauer des Freistellens an echten Fotos.
+- **Gescheiterte Auswertung** (`Sources/Showcase/BoldFailure.swift`): Lag es nicht am Foto, bleibt es groß da, und „Selbst ausfüllen“ ist eine eigene Zeile (ohne Internet der einzige Weg, der weiterführt). War kein Teil zu erkennen, steht das eigene Foto neben dem Beispiel, darunter die drei Tipps. Belegbild dafür: `-shotRejected YES` zusammen mit `-shotScan YES -shotError YES`, nur Debug.
 
 ## Besonderheiten
 - Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind grobe Orientierung, keine Vorhersage.

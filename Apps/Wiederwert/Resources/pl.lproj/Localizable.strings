@@ -1777,3 +1777,10 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"failed.bold.offline" = "Brak internetu";
+"failed.bold.kept" = "Twoje zdjęcie nadal tu jest.";
+"failed.bold.manual" = "Dalej bez internetu";
+"failed.bold.manual.detail" = "Wpisz tytuł, stan i cenę samodzielnie";
+"failed.bold.none" = "Nie rozpoznano przedmiotu";
+"failed.bold.yours" = "Twoje zdjęcie";
+"failed.bold.works" = "Tak się uda";

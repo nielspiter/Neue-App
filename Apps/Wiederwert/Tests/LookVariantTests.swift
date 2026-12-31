@@ -278,4 +278,52 @@ final class LookVariantTests: XCTestCase {
             XCTAssertLessThanOrEqual(sold, now)
         }
     }
+
+    // MARK: Gescheiterte Auswertung
+
+    func testOfflineKeepsThePhotoAndSaysWhatIsWrong() {
+        let text = BoldFailureText(.analysis(.offline), keepsPhoto: true)
+        XCTAssertEqual(text.title, T("failed.bold.offline"))
+        XCTAssertEqual(text.lines, [T("failed.bold.kept"), T("show.failed.free")])
+        XCTAssertTrue(text.offline)
+        XCTAssertFalse(text.noItem)
+        XCTAssertFalse(BoldFailureText(.analysis(.offline), keepsPhoto: false).lines.contains(T("failed.bold.kept")))
+    }
+
+    func testOtherErrorsNameTheirReason() {
+        let server = BoldFailureText(.analysis(.server(retryable: true)), keepsPhoto: true)
+        XCTAssertEqual(server.title, T("show.failed.title"))
+        XCTAssertEqual(server.lines, [T("show.failed.server"), T("failed.bold.kept"), T("show.failed.free")])
+        XCTAssertFalse(server.offline, "„Ohne Internet weiter“ stünde hier falsch")
+    }
+
+    /// Nur ohne eigene Auskunft des Dienstes heißt es „Kein Teil erkannt“ und „So klappt es“.
+    func testNoItemShowsTheExample() {
+        for tip in [T("result.none.body"), T("bargain.none.body")] {
+            let none = BoldFailureText(.rejected(ScanRejection(title: T("result.none.title"), tip: tip)), keepsPhoto: false)
+            XCTAssertTrue(none.noItem)
+            XCTAssertFalse(none.hasNote)
+            XCTAssertEqual(none.title, T("failed.bold.none"))
+            XCTAssertEqual(none.lines, [tip, T("show.failed.free")])
+        }
+        let note = BoldFailureText(.rejected(ScanRejection(title: T("result.none.title"), tip: "Das ist ein Hund.")), keepsPhoto: false)
+        XCTAssertTrue(note.hasNote)
+        XCTAssertEqual(note.title, T("result.none.title"))
+        XCTAssertEqual(note.lines.first, "Das ist ein Hund.")
+    }
+
+    /// „Kein Gratis-Teil gezählt“ steht schon im Satz selbst und kommt in keiner Gestaltung doppelt.
+    func testIncompleteSaysOnlyOnceThatNothingIsUsedUp() {
+        let reason = PhotoCore.ScanFailure.Reason.rejected(ScanRejection(title: T("scan.incomplete.title"), tip: T("scan.incomplete.body")))
+        XCTAssertEqual(ScanFailedText.lines(reason), T("scan.incomplete.body"))
+        let text = BoldFailureText(reason, keepsPhoto: false)
+        XCTAssertEqual(text.lines, [T("scan.incomplete.body")])
+        XCTAssertFalse(text.noItem)
+    }
+
+    func testExamplePhotosLeaveRoomForTheTips() {
+        XCTAssertEqual(BoldFailurePage.tileHeight(screen: 667), 112)
+        XCTAssertEqual(BoldFailurePage.tileHeight(screen: 912), 252)
+        XCTAssertGreaterThanOrEqual(BoldFailurePage.tileHeight(screen: 812), 150)
+    }
 }

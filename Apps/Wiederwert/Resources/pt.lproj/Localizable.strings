@@ -1777,3 +1777,10 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"failed.bold.offline" = "Sem internet";
+"failed.bold.kept" = "A tua foto continua aqui.";
+"failed.bold.manual" = "Continuar sem internet";
+"failed.bold.manual.detail" = "Preenche tu o título, o estado e o preço";
+"failed.bold.none" = "Nenhum artigo reconhecido";
+"failed.bold.yours" = "A tua foto";
+"failed.bold.works" = "Assim funciona";

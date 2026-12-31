@@ -1777,3 +1777,10 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+"failed.bold.offline" = "Geen internet";
+"failed.bold.kept" = "Je foto is er nog.";
+"failed.bold.manual" = "Verder zonder internet";
+"failed.bold.manual.detail" = "Vul zelf titel, staat en prijs in";
+"failed.bold.none" = "Geen item herkend";
+"failed.bold.yours" = "Jouw foto";
+"failed.bold.works" = "Zo lukt het";

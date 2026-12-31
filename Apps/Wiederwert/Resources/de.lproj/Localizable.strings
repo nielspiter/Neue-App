@@ -1777,3 +1777,10 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"failed.bold.offline" = "Kein Internet";
+"failed.bold.kept" = "Dein Foto ist noch da.";
+"failed.bold.manual" = "Ohne Internet weiter";
+"failed.bold.manual.detail" = "Titel, Zustand und Preis selbst ausfüllen";
+"failed.bold.none" = "Kein Teil erkannt";
+"failed.bold.yours" = "Dein Foto";
+"failed.bold.works" = "So klappt es";

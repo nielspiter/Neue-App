@@ -240,6 +240,15 @@ privat-w10c-selbst-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab
 privat-w10d-fehlerseite -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES
 privat-w10e-fehlerseite-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w10f-fehlerseite-ohne-netz -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES
+privat-w10g-kein-teil -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES
+# Neue Gestaltung der Fehlerseite (`-lookVariant bold`): ohne Internet, Störung, kein Teil auf dem Foto.
+privat-w10h-ohne-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold
+privat-w10i-stoerung-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -lookVariant bold
+privat-w10k-ohne-netz-neu-pl -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w10l-ohne-netz-neu-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w10m-kein-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold
+privat-w10n-kein-teil-neu-pl -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w10o-kein-teil-neu-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w11-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES
 privat-w11a-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w11b-bezahlseite-monatlich -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES -shotPlan month
@@ -271,6 +280,8 @@ privat-w09v-dunkel-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -star
 privat-w09w-dunkel-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
 privat-w09n-dunkel-start-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold
 privat-w09n-dunkel-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
+privat-w09x-dunkel-ohne-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold
+privat-w09y-dunkel-kein-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold
 light
 # WW-0058: Store-Bilder der neuen Oberfläche vorbereiten (privat, nie nach docs/screenshots; Reihenfolge und Überschriften: STORE.md, Abschnitt „Store-Bilder für die neue Oberfläche“, Bild 1 bis 6).
 # Gleiche Schalter wie privat-w01 bis w06 (alle im Code vorhanden). Bild 7 (Einnahmen) ist schon privat-w16a-einnahmen. Eine Ansteuerung für Bild 7 mit Sparziel gibt es nicht, nichts gebaut.
@@ -322,6 +333,8 @@ privat-w12n-klein-start-1-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -s
 privat-w12n-klein-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
 privat-w12n-klein-start-12-teile-ende-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFreeEnd YES -lookVariant bold
 privat-w12n-klein-start-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w12s-klein-ohne-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold
+privat-w12t-klein-kein-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold
 privat-w13-320-start -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320
 privat-w13a-320-start-30 -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -shotFilter ready -shotWidth 320
 privat-w13b-320-start-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320 -AppleLanguages (pl) -AppleLocale pl_PL
