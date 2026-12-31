@@ -214,6 +214,8 @@ final class Runde8Tests: XCTestCase {
     /// Eine beschädigte Sicherung wird beiseitegelegt, statt vom nächsten Start überschrieben zu werden. „Alle Einheiten löschen“ nimmt sie mit.
     func testBeschaedigteSicherungLiegtBeiseite() throws {
         defer { RunDraft.removeDamaged() }
+        // Wartet, bis ein noch ausstehendes Löschen aus einem früheren Test durch ist.
+        RunDraft.removeDamaged()
         let broken = Data("kaputt".utf8)
         try broken.write(to: RunDraft.url)
         XCTAssertNil(RunDraft.load())
