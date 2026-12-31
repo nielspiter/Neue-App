@@ -754,3 +754,10 @@ enum BoldFridgeShot {
         }
     }
 }
+
+/// „Beispieldaten“ einzeilig neben „Etwas hinzufügen“ (kleines iPhone). Ein Hinweis, kein Name: Er darf etwas kleiner werden.
+struct ShortSampleNote: View {
+    var body: some View {
+        SampleDataNote().lineLimit(1).minimumScaleFactor(0.75)
+    }
+}

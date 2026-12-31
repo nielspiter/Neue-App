@@ -586,9 +586,7 @@ struct HomeView: View {
                     .layoutPriority(1)
                 if isShortShelves {
                     Spacer(minLength: 0)
-                    SampleDataNote()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                    ShortSampleNote()
                 }
             }
             // Lauf 19 (X15): kein Gratis-Zähler mehr in der Fußzeile (`HomeFree.showsOnStart`).
