@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "Quedo photographs your receipt so you don't have to type the total, shop and date.";
 "NSFaceIDUsageDescription" = "Quedo uses Face ID only to open the app lock, if you turned it on.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "Quedo fotografía tu tique para que no tengas que escribir el total, la tienda y la fecha.";
 "NSFaceIDUsageDescription" = "Quedo usa Face ID solo para abrir el bloqueo de la app, si lo has activado.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

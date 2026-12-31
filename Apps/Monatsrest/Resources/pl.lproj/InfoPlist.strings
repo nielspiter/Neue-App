@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "Quedo robi zdjęcie paragonu, abyś nie musiał wpisywać sumy, sklepu i daty.";
 "NSFaceIDUsageDescription" = "Quedo używa Face ID tylko do otwarcia blokady aplikacji, jeśli ją włączysz.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

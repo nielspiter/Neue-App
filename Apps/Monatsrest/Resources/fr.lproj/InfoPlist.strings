@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "Quedo photographie votre ticket pour que vous n'ayez pas à saisir le total, le magasin et la date.";
 "NSFaceIDUsageDescription" = "Quedo utilise Face ID uniquement pour ouvrir le verrouillage de l'app, si vous l'avez activé.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

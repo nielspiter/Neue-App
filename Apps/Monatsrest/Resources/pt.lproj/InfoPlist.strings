@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "O Quedo fotografa o talão para não ter de escrever o total, a loja e a data.";
 "NSFaceIDUsageDescription" = "O Quedo usa o Face ID apenas para abrir o bloqueio da app, se o tiver ativado.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";

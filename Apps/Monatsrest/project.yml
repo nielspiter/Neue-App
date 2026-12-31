@@ -52,6 +52,7 @@ targets:
         UIDesignRequiresCompatibility: true
         # Übersetzt in Resources/<sprache>.lproj/InfoPlist.strings.
         NSCameraUsageDescription: "Quedo fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSFaceIDUsageDescription: "Quedo nutzt Face ID nur, um die App-Sperre zu öffnen, wenn du sie eingeschaltet hast."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

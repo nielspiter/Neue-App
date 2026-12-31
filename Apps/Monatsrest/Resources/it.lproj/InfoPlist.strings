@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "Quedo fotografa lo scontrino così non devi inserire totale, negozio e data.";
 "NSFaceIDUsageDescription" = "Quedo usa Face ID solo per aprire il blocco dell'app, se l'hai attivato.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";
