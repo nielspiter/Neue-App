@@ -308,10 +308,11 @@ final class NachpruefungTests: XCTestCase {
         let file = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         let apis = try XCTUnwrap(file["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let reasons = apis.flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }
-        XCTAssertEqual(Set(reasons), ["CA92.1", "C617.1"])
+        XCTAssertEqual(Set(reasons), ["CA92.1", "1C8F.1", "C617.1"])
         let data = try XCTUnwrap(file["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         XCTAssertEqual(Set(data.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
-                       ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeOtherUserContent"])
+                       ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeOtherUserContent",
+                        "NSPrivacyCollectedDataTypeHealth"])
         for entry in data {
             XCTAssertEqual(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
             XCTAssertEqual(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
