@@ -1,86 +1,72 @@
 [
  {
-  "app": "BibelGlaube",
-  "zweig": "claude/pruef2-bibelglaube",
+  "app": "Zyklus",
+  "zweig": "claude/pruef2-zyklus",
   "fotos": true,
   "tests": "ja",
-  "namen": "34-rueckstand,34-rueckstand-neu,34-rueckstand-dunkel-neu,34-rueckstand-groesste-schrift-neu,34-rueckstand-pl-neu,35-suche-ohne-treffer,35-suche-ohne-treffer-neu,35-suche-ohne-treffer-dunkel-neu,35-suche-ohne-treffer-groesste-schrift-neu"
+  "namen": "50-pausiert,50-pausiert-neu,50-pausiert-neu-gross,50-pausiert-neu-pl,50-pausiert-neu-dunkel,51-lange-nichts,51-lange-nichts-neu,51-lange-nichts-neu-gross,52-ueber-90-tage-neu"
  },
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
   "fotos": true,
   "tests": "ja",
-  "namen": "82-foto-kein-netz,83-foto-kein-netz-neu,84-foto-tagesgrenze-neu,85-strichcode-unbekannt,86-strichcode-unbekannt-neu,88-foto-kein-netz-dunkel-neu,90-foto-kein-netz-groesste-schrift-neu,91-strichcode-unbekannt-groesste-schrift-neu"
+  "namen": "20-foto-zu-dunkel,20-foto-zu-dunkel-neu,20-foto-zu-dunkel-neu-gross,20-foto-zu-dunkel-neu-pl,20-foto-zu-dunkel-neu-dunkel,21-zeit-ist-um,21-zeit-ist-um-neu,21-zeit-ist-um-neu-gross,21-zeit-ist-um-neu-pl"
  },
  {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
+  "app": "Stilfaden",
+  "zweig": "claude/pruef-stilfaden-end",
   "fotos": true,
   "tests": "ja",
-  "namen": "07-pult-leer,n06-pult-neu-leer,n16-dunkel-pult-neu-leer,n12-pult-neu-leer-gross,n13-pult-neu-leer-polnisch,06-pult-alles-sauber,n03-pult-neu-alles-sauber,n14-pult-neu-alles-sauber-gross,n15-pult-neu-alles-sauber-polnisch,04-pult"
+  "namen": "90-hose-fehlt,90-hose-fehlt-neu,90-hose-fehlt-neu-gross,90-hose-fehlt-neu-dunkel,klein-90-hose-fehlt-neu-pl,91-mehrere-personen,91-mehrere-personen-neu,91-mehrere-personen-neu-gross,klein-91-mehrere-personen-neu-pl"
  },
  {
-  "app": "Hausrunde",
-  "zweig": "claude/pruef2-hausrunde",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": true,
   "tests": "ja",
-  "namen": "14-erster-tag,42n-erster-tag-neu,46n-erster-tag-neu-dunkel,46n-erster-tag-neu-pl,46n-erste-strecke-da-neu,13-standort-aus,47n-standort-aus-neu,47n-standort-aus-neu-groesste-schrift,47n-standort-aus-neu-pl,4-heute,29-neue-runde,41n-neue-runde-neu"
+  "namen": "00-erster-tag-woerter,00-erster-tag-woerter-neu,00-erster-tag-woerter-neu-gross,00-erster-tag-woerter-neu-pl,11b-schwach,11b-schwach-neu,11b-schwach-neu-gross,11b-schwach-neu-pl,11b-schwach-neu-dunkel"
  },
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
   "fotos": true,
   "tests": "ja",
-  "namen": "04-ergebnis,04n-ergebnis-neu,04n-ergebnis-neu-pl,04n-ergebnis-neu-groesste-schrift,04n-ergebnis-neu-dunkel,nicht-lesbar,nicht-lesbar-neu,nicht-lesbar-neu-pl,nicht-lesbar-neu-groesste-schrift,nicht-lesbar-neu-dunkel"
+  "namen": "05-tagebuch-leer-geburt,05-tagebuch-leer-neu,05-tagebuch-leer-neu-dunkel,05-tagebuch-leer-neu-groesste,05-tagebuch-leer-neu-polnisch,04-muster-keiner,04-muster-keiner-neu,04-muster-keiner-neu-groesste,04-muster-keiner-neu-polnisch"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
+  "app": "Pendelplan",
+  "zweig": "claude/pruef2-pendelplan",
   "fotos": true,
   "tests": "ja",
-  "namen": "04c-ergebnis-erstes,04n-ergebnis-erstes-neu,04n-ergebnis-erstes-neu-pl,04n-ergebnis-erstes-neu-gross,04n-ergebnis-erstes-neu-dunkel,12-ergebnis-lampe,12n-ergebnis-lampe-neu,12n-ergebnis-lampe-neu-pl,12n-ergebnis-lampe-neu-gross,02n-heute-neu"
+  "namen": "12-heute-leer,12-heute-leer-neu,12-heute-leer-neu-dunkel,12-heute-leer-neu-gross,12-heute-leer-neu-polnisch,12b-ausgaben-start,12b-ausgaben-start-neu,12b-ausgaben-start-neu-gross,12b-ausgaben-start-neu-polnisch"
  },
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
   "fotos": true,
   "tests": "ja",
-  "namen": "10d-fallfrage,10d-fallfrage-neu,10d-fallfrage-neu-dunkel,10d-fallfrage-neu-gross,10d-fallfrage-neu-pl,10b-fallfrage-falsch,10b-fallfrage-falsch-neu,10b-fallfrage-falsch-neu-gross,10b-fallfrage-falsch-neu-pl"
+  "namen": "v1-unsicher,v2-vergiftung,v1-unsicher-neu,v2-vergiftung-neu,v2-vergiftung-tier-neu,v1-unsicher-gross-neu,v2-vergiftung-gross-neu,v1-unsicher-pl-neu,v2-vergiftung-pl-neu,v1-unsicher-dunkel-neu"
  },
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Verabredet",
+  "zweig": "claude/pruef2-verabredet",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-wache-erster-preis-gratis,05-wache-erster-preis-gratis-neu,05-wache-erster-preis-gratis-neu-dunkel,05-wache-erster-preis-gratis-neu-gross,05-wache-erster-preis-gratis-neu-pl,28-anlegen-seite-ohne-preis,28-anlegen-seite-ohne-preis-neu,28-anlegen-seite-ohne-preis-neu-tippen,28-anlegen-seite-ohne-preis-neu-gross,28-anlegen-seite-ohne-preis-neu-pl"
+  "namen": "v1-nicht-bestaetigt,v2-abgesagt,v1-nicht-bestaetigt-neu,v2-abgesagt-neu,v1-nicht-bestaetigt-gross-neu,v2-abgesagt-gross-neu,v1-nicht-bestaetigt-pl-neu,v2-abgesagt-pl-neu,v1-nicht-bestaetigt-dunkel-neu"
  },
  {
-  "app": "Ketoblick",
-  "zweig": "claude/pruef2-ketoblick",
+  "app": "SchlafTagebuch",
+  "zweig": "claude/pruef2-schlaftagebuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "21-etikett-unlesbar,21-etikett-unlesbar-neu,21-etikett-unlesbar-neu-gross,21-etikett-unlesbar-neu-pl,21-erster-tag,21-erster-tag-neu,21-erster-tag-neu-zu-viel,21-erster-tag-neu-gross,21-erster-tag-neu-pl,41-erster-tag-neu-dunkel"
+  "namen": "04-gestellt-ohne-erlaubnis,04-gestellt-ohne-erlaubnis-neu,04-gestellt-ohne-erlaubnis-groesste-schrift-neu,04-gestellt-ohne-erlaubnis-dunkel-neu,04-gestellt-ohne-erlaubnis-polnisch-neu,07-verlauf-leer,07-verlauf-leer-neu,07-verlauf-leer-groesste-schrift-neu"
  },
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
   "fotos": true,
   "tests": "ja",
-  "namen": "32-bordkarte-foto-ohne-code,32-bordkarte-foto-ohne-code-neu,32-bordkarte-foto-ohne-code-neu-gross,32-bordkarte-foto-ohne-code-neu-dunkel,32-bordkarte-foto-ohne-code-neu-klein-pl,72-gelandet-anschluss-weg,72-gelandet-anschluss-weg-neu,72-gelandet-anschluss-weg-neu-gross,72-gelandet-anschluss-weg-neu-dunkel,72-gelandet-anschluss-weg-neu-klein-pl"
- },
- {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
+  "namen": "16c-pl-kein-klares-zeichen,04-vorsicht"
  }
 ]
