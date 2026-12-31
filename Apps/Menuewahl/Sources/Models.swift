@@ -753,6 +753,12 @@ struct DinerProfile: Equatable {
         restrictionText.isEmpty ? goal.title : goal.title + ", " + restrictionText
     }
 
+    /// Alles, was wegbleiben soll, mit „Mag ich nicht“: „ohne Nüsse, lieber ohne Pilze“. Leer ohne Angaben.
+    var limitText: String {
+        let rather: String = dislikes.isEmpty ? "" : T("profile.rather", dislikes.joined(separator: ", "))
+        return [restrictionText, rather].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     /// Kommagetrennte Eingabe in saubere Einträge zerlegen (höchstens zehn, je höchstens 40 Zeichen).
     static func parseDislikes(_ text: String) -> [String] {
         var seen = Set<String>()

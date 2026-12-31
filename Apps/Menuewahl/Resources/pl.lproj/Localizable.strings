@@ -387,3 +387,9 @@
 "save.failed.title" = "Nie zapisano";
 "save.failed.text" = "iPhone nie mógł tego zapisać. Sprawdź, czy jest wolne miejsce, i spróbuj ponownie.";
 "waiter.notsaved" = "Nie zapisano. Sprawdź wolne miejsce.";
+"table.open.none" = "Jeszcze bez wyboru";
+"table.open.choose" = "Wybierz danie";
+"table.open.other" = "Inna karta";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

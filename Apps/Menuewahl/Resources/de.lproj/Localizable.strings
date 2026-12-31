@@ -387,3 +387,9 @@
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Dein iPhone konnte das gerade nicht speichern. Prüfe, ob noch Speicher frei ist, und versuche es noch einmal.";
 "waiter.notsaved" = "Nicht gespeichert. Prüfe den freien Speicher.";
+"table.open.none" = "Noch nichts gewählt";
+"table.open.choose" = "Gericht auswählen";
+"table.open.other" = "Andere Speisekarte";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     @Environment(\.dynamicTypeSize) private var schriftgrad
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
     /// Nur Bildschirmfotos (`-startTab profile -shotPage restrictions`): Unterseite gleich offen.
     @State private var shotPage: String?
@@ -96,8 +97,27 @@ struct ProfileScreen: View {
             NavigationLink { corePage([.privacy], T("profile.row.privacy")) } label: { Zeile(titel: T("profile.row.privacy")) }
             Haarlinie()
             NavigationLink { corePage([.health, .help], T("profile.row.help")) } label: { Zeile(titel: T("profile.row.help")) }
+            if LookVariant.isTestBuild {
+                Haarlinie()
+                lookMenu
+            }
         }
         .buttonStyle(.plain)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung von „Am Tisch“.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            Zeile(titel: T("look.title"), wert: chosen.title)
+        }
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     private var premiumText: String {
@@ -116,8 +136,12 @@ struct ProfileScreen: View {
         try? context.deleteEach(Visit.self)
         try? context.save()
         badges.reset()
-        UserDefaults.standard.removeObject(forKey: Hunger.storageKey)
-        UserDefaults.standard.removeObject(forKey: "menuewahl.card.turned")
+        Self.resetSettings()
+    }
+
+    /// „Alle Daten löschen“: auch Hunger, Kartenlage und die Gestaltung zum Testen.
+    static func resetSettings(_ defaults: UserDefaults = .standard) {
+        for key in [Hunger.storageKey, "menuewahl.card.turned", LookVariant.storageKey] { defaults.removeObject(forKey: key) }
     }
 }
 

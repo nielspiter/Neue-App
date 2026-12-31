@@ -387,3 +387,9 @@
 "save.failed.title" = "Non salvato";
 "save.failed.text" = "L’iPhone non è riuscito a salvare. Controlla che ci sia spazio libero e riprova.";
 "waiter.notsaved" = "Non salvato. Controlla lo spazio libero.";
+"table.open.none" = "Ancora niente scelto";
+"table.open.choose" = "Scegli un piatto";
+"table.open.other" = "Un altro menu";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

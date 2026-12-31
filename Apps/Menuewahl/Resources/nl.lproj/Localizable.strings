@@ -387,3 +387,9 @@
 "save.failed.title" = "Niet bewaard";
 "save.failed.text" = "Je iPhone kon dit niet bewaren. Kijk of er nog opslagruimte vrij is en probeer het opnieuw.";
 "waiter.notsaved" = "Niet bewaard. Controleer de vrije opslag.";
+"table.open.none" = "Nog niets gekozen";
+"table.open.choose" = "Gerecht kiezen";
+"table.open.other" = "Andere menukaart";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

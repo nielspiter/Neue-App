@@ -17,7 +17,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb nur als feine Linien im hellen Tischtuch, dunkel auf Anthrazit (Einstieg, Bezahlseite, Am Tisch, Zielfrage, Ergebnis, Bestellen, Bilanz, Ich, leere Seiten) |
 
 ## Eigener Nutzen
-- Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Eine Seite wird nach dem Auslösen sofort ausgewertet; für bis zu drei Seiten schaltet man in der Kamera „Mehrere Seiten“ ein.
+- Hauptseite: oben die eigenen Vorgaben („Ohne Nüsse, lieber ohne Pilze“) und „Bei Allergien immer das Personal fragen“, dann Teller nach Hunger wählen (wenig, normal, großer Hunger, der Größe nach geordnet, `Tellerplatz`), dann ein Knopf zur Kamera. Eine Seite wird nach dem Auslösen sofort ausgewertet; für bis zu drei Seiten schaltet man in der Kamera „Mehrere Seiten“ ein.
 - Karte als PDF (`KartePDF`): „Karte als PDF öffnen“ auf der Hauptseite, bis zu drei Seiten werden auf dem iPhone zu Bildern und gehen denselben Weg wie Fotos. Kennwort, leere Datei und mehr als drei Seiten sagt die App vorher. Eine Notiz ist auf diesem Weg nicht möglich; das Profil gilt.
 - Ergebnis: das beste Gericht auf einem großen Teller (Beispielbild oder Zutaten aus dem Namen), darüber Name wie gedruckt, Preis, Lob und Eigenschaften, darunter die übrigen Vorschläge als kurze Zeilen, die man auf
   den Teller holt. Die Allergiewarnung steht im selben Satz wie das Lob und zusätzlich fest über dem Hauptknopf. Hauptknopf
@@ -40,6 +40,12 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Restaurants: letzter Besuch als gedeckter Platz, übrige als Zeilen mit Teller; Name änderbar, nachträglich wählen, „Hat es geschmeckt?“.
 - Bilanz: letzte fünf Gerichte als Teller (Tipp öffnet den Besuch), Haken ab Passung 70; „Dein Weg“ und Abzeichen auf Unterseiten.
 - Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“, Sprache; Premium, Datenschutz und Hilfe aus dem Kern.
+
+## Neue Gestaltung zum Testen
+Ist eine Karte höchstens sechs Stunden alt und noch kein Gericht gewählt, zeigt „Am Tisch“ in der neuen Gestaltung „Noch nichts gewählt“ (`Sources/Views/OffeneKarte.swift`): die drei passenden Gerichte
+mit Preis und Passung („Passt super, erst fragen“), darüber die Nachfrage zur Allergie, darunter „Gericht auswählen“ und „Andere Speisekarte“. Antippen öffnet den Besuch mit diesem Gericht. Hunger und Angaben sind darunter änderbar.
+Alles andere und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`;
+Bildschirmfoto `-shotOpen YES`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Besonderheiten
 - Ziel „Leichter essen“: im Profil Hilfe-Adressen bei Essstörungen und Hinweis „keine Ernährungsberatung“.

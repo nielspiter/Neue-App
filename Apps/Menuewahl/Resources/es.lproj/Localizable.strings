@@ -387,3 +387,9 @@
 "save.failed.title" = "No se ha guardado";
 "save.failed.text" = "Tu iPhone no ha podido guardarlo. Comprueba que queda espacio libre e inténtalo de nuevo.";
 "waiter.notsaved" = "No guardado. Comprueba el espacio libre.";
+"table.open.none" = "Aún sin elegir";
+"table.open.choose" = "Elegir un plato";
+"table.open.other" = "Otra carta";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

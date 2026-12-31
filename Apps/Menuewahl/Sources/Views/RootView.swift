@@ -179,7 +179,7 @@ enum ScreenshotSupport {
     }
 
     /// `-seedDemo YES` ersetzt den Bestand durch die Beispielbesuche; `-seedBefore YES` lässt den heutigen weg
-    /// (Hauptseite vor dem Essen). Ohne `-seedDemo` bleibt alles, wie es ist.
+    /// (Hauptseite vor dem Essen), `-shotOpen YES` lässt beim heutigen die Wahl offen. Ohne `-seedDemo` bleibt alles, wie es ist.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         // `-seedEmpty YES`: leere Seiten, auch wenn vorher Beispiele da waren.
@@ -192,15 +192,17 @@ enum ScreenshotSupport {
               let trattoria = try? JSONDecoder().decode(MenuAnalysis.self, from: data).cleaned else { return }
         try? context.deleteEach(Visit.self)
         badges.reset()
+        let isOpen = defaults.bool(forKey: "shotOpen")
         for sample in samples(trattoria: trattoria) where !(defaults.bool(forKey: "seedBefore") && sample.daysAgo == 0) {
             let isTrattoria = sample.analysis.restaurant.name == trattoria.restaurant.name
             // Nur die Besuche der Trattoria passen zum Beispielbild der Karte.
             let visit = Visit(analysis: sample.analysis, goal: person.goal, photo: isTrattoria ? sampleThumbnail : nil,
                               askedAllergies: isTrattoria ? DemoMenu.askedAllergies : nil)
             visit.date = Calendar.current.date(byAdding: .day, value: -sample.daysAgo, to: CoreClock.now) ?? CoreClock.now
-            if let rank = sample.rank, let dish = sample.analysis.top.first(where: { $0.rank == rank }) { visit.choose(dish) }
+            let isUndecided = isOpen && sample.daysAgo == 0
+            if !isUndecided, let rank = sample.rank, let dish = sample.analysis.top.first(where: { $0.rank == rank }) { visit.choose(dish) }
             visit.tasteRaw = sample.liked ? "liked" : ""
-            visit.usedWaiterCard = sample.daysAgo == 0
+            visit.usedWaiterCard = sample.daysAgo == 0 && !isOpen
             context.insert(visit)
         }
         try? context.save()

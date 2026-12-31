@@ -270,6 +270,8 @@ struct VisitDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
     let visit: Visit
+    /// Gericht, das beim Öffnen ausgewählt ist, solange noch nichts gewählt wurde.
+    var startRank = 1
 
     @State private var selectedRank = 1
     @State private var orderCard: OrderCard?
@@ -314,7 +316,7 @@ struct VisitDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
-            selectedRank = max(visit.chosenRank ?? 1, 1)
+            selectedRank = max(visit.chosenRank ?? startRank, 1)
             profile = DinerProfile(answers: OnboardingStore.load())
         }
         .fullScreenCover(item: $orderCard) { card in

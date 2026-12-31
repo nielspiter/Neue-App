@@ -387,3 +387,9 @@
 "save.failed.title" = "Not saved";
 "save.failed.text" = "Your iPhone couldn’t save this just now. Check that there is free storage and try again.";
 "waiter.notsaved" = "Not saved. Check your free storage.";
+"table.open.none" = "Nothing chosen yet";
+"table.open.choose" = "Choose a dish";
+"table.open.other" = "Another menu";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

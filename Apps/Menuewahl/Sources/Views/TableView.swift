@@ -9,29 +9,41 @@ struct TableView: View {
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
     @AppStorage(Hunger.storageKey) private var hungerRaw = Hunger.normal.rawValue
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
+    /// Geöffnete Karte aus „Noch nichts gewählt“. Sie hängt am Stapel, nicht an der Zeile: Die verschwindet, sobald gewählt ist.
+    @State private var opened: OpenedVisit?
     let onScan: () -> Void
     /// Karte als PDF aus „Dateien“ öffnen.
     let onPDF: () -> Void
     let onShowProfile: () -> Void
 
+    private struct OpenedVisit: Hashable {
+        let visit: Visit
+        let rank: Int
+    }
+
     private var hunger: Hunger { Hunger(rawValue: hungerRaw) ?? .normal }
     private var isLarge: Bool { schriftgrad.isAccessibilitySize }
 
     /// Letzte Karte der letzten Stunden, bei der noch nichts gewählt wurde.
-    private var openDecision: Visit? {
-        guard let last = visits.first, last.chosenRank == nil, last.analysis?.isUsable == true,
-              last.date > CoreClock.now.addingTimeInterval(-6 * 3600) else { return nil }
-        return last
-    }
+    private var openDecision: Visit? { OffeneKarte.offen(visits.first, now: CoreClock.now) }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         NavigationStack {
             Group {
-                if isLarge { largePage } else { page }
+                if isLarge {
+                    largePage
+                } else if isBold, let openDecision, let analysis = openDecision.analysis {
+                    openPage(openDecision, analysis)
+                } else {
+                    page
+                }
             }
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $opened) { VisitDetailView(visit: $0.visit, startRank: $0.rank) }
             .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
         }
     }
@@ -47,42 +59,94 @@ struct TableView: View {
                 Seitentitel(titel: T("table.scan.title"), satz: T("table.scan.sub"))
                     .padding(.horizontal, 24)
                     .padding(.top, 8)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, vorgaben.isEmpty ? 8 : 0)
+                limits
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, isSmall ? 10 : 14)
                 table
                 scanButton(T("scan.button"))
                     .padding(.horizontal, 24)
-                    .padding(.top, luft ? 20 : 16)
+                    .padding(.top, luft ? 20 : (isSmall ? 12 : 16))
                 rows.padding(.horizontal, 24).padding(.vertical, luft ? 10 : 4)
             }
         }
     }
 
-    /// Mitte und Größe je Teller auf 393 pt Breite.
-    private func platz(_ hunger: Hunger) -> (x: CGFloat, y: CGFloat, d: CGFloat) {
-        switch hunger {
-        case .light: return (84, 80, 104)
-        case .normal: return (120, 268, 140)
-        case .big: return (284, 112, 160)
+    /// Kleines iPhone: Das Tuch ist flacher, damit der Hauptknopf unter Vorgaben und Allergiesatz ganz im Bild bleibt.
+    private var isSmall: Bool { UIScreen.main.bounds.height < 750 }
+
+    /// „ohne Nüsse, lieber ohne Pilze“: was die Auswahl bestimmt, steht vor den Tellern.
+    private var vorgaben: String { profile.limitText }
+
+    private var limits: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !vorgaben.isEmpty {
+                Button(action: onShowProfile) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(vorgaben.uppercasedFirst)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Text(T("table.edit")).fixedSize()
+                    }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Farbe.tinte)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("table.limits")
+            }
+            Allergiesatz()
         }
+    }
+
+    // MARK: Karte fotografiert, noch nichts gewählt (neue Gestaltung)
+
+    private func openPage(_ visit: Visit, _ analysis: MenuAnalysis) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                OffeneKarte(visit: visit, analysis: analysis, profile: profile, onScan: onScan) {
+                    opened = OpenedVisit(visit: visit, rank: $0)
+                }
+                VStack(spacing: 0) {
+                    hungerMenu
+                    Haarlinie()
+                    rows
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    /// Ohne die Teller bleibt der Hunger für die nächste Karte hier einstellbar.
+    private var hungerMenu: some View {
+        Menu {
+            Picker(T("table.hunger"), selection: $hungerRaw) {
+                ForEach(Hunger.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            Zeile(titel: T("table.hunger.a11y", hunger.title), wert: T("table.edit"), wertIstAktion: true, pfeil: false)
+        }
+        .accessibilityIdentifier("table.hunger")
     }
 
     private var table: some View {
         GeometryReader { geo in
-            let faktor = geo.size.width / 393
-            let wahl = platz(hunger)
-            let versatz: CGFloat = luft ? 8 : 0
+            let wahl = Tellerplatz(hunger, in: geo.size)
             ZStack {
                 Tischtuch()
-                Besteck(durchmesser: wahl.d)
-                    .position(x: wahl.x * faktor, y: wahl.y + versatz)
+                Besteck(durchmesser: wahl.durchmesser)
+                    .position(wahl.mitte)
                 ForEach(Hunger.allCases) { stufe in
-                    let ort = platz(stufe)
-                    plate(stufe, durchmesser: ort.d)
-                        .position(x: ort.x * faktor, y: ort.y + versatz)
+                    let ort = Tellerplatz(stufe, in: geo.size)
+                    plate(stufe, durchmesser: ort.durchmesser)
+                        .position(ort.mitte)
                 }
             }
         }
-        .frame(height: luft ? 368 : 352)
+        .frame(height: (isSmall ? 276 : 352) + (luft ? 16 : 0))
         .clipped()
     }
 
@@ -138,6 +202,7 @@ struct TableView: View {
                         hungerRow(stufe)
                     }
                     rows.padding(.top, 24)
+                    Allergiesatz().padding(.vertical, 12)
                 }
                 .foregroundStyle(Farbe.tinte)
                 .padding(.horizontal, 20)
@@ -198,11 +263,14 @@ struct TableView: View {
                 .accessibilityIdentifier("table.pdf")
             Haarlinie()
             Button(action: onShowProfile) {
-                Zeile(titel: profile.summary, wert: T("table.edit"), wertIstAktion: true, pfeil: false)
+                // Bei üblicher Schrift stehen die Vorgaben schon über den Tellern.
+                Zeile(titel: isLarge || (isBold && openDecision != nil) ? profile.summary : profile.goal.title, wert: T("table.edit"), wertIstAktion: true, pfeil: false)
             }
             if let openDecision {
-                Haarlinie()
-                NavigationLink { VisitDetailView(visit: openDecision) } label: { Zeile(titel: T("table.open.title", openDecision.displayName)) }
+                if isLarge || !isBold {
+                    Haarlinie()
+                    NavigationLink { VisitDetailView(visit: openDecision) } label: { Zeile(titel: T("table.open.title", openDecision.displayName)) }
+                }
             } else if let last = visits.first {
                 Haarlinie()
                 NavigationLink { VisitDetailView(visit: last) } label: { Zeile(titel: T("table.last", last.displayName)) }
@@ -213,5 +281,29 @@ struct TableView: View {
             }
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Platz eines Tellers auf dem Tuch: der Reihe nach klein, normal, groß. Klein und normal stehen oben, der große in der Mitte darunter;
+/// links und rechts bleibt überall Platz für das Besteck. Reine Rechnung (getestet).
+struct Tellerplatz: Equatable {
+    let mitte: CGPoint
+    let durchmesser: CGFloat
+
+    init(_ hunger: Hunger, in flaeche: CGSize) {
+        let faktor: CGFloat = min(flaeche.height / 288, 1.2)
+        let normal: CGFloat = 112 * faktor
+        let oben: CGFloat = 14 * faktor + normal / 2
+        switch hunger {
+        case .light:
+            durchmesser = 88 * faktor
+            mitte = CGPoint(x: durchmesser * 0.633 + 18, y: oben)
+        case .normal:
+            durchmesser = normal
+            mitte = CGPoint(x: flaeche.width - normal * 0.58 - 20, y: oben)
+        case .big:
+            durchmesser = 150 * faktor
+            mitte = CGPoint(x: flaeche.width / 2, y: flaeche.height - 14 * faktor - durchmesser / 2)
+        }
     }
 }
