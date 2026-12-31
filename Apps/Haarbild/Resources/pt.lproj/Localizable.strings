@@ -457,6 +457,7 @@
 "paywall.inMonth" = "%@ por mês";
 "paywall.trial" = "%d dias grátis";
 "paywall.trial.one" = "%d dia grátis";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "scan.shot" = "%@, %d de %d";
 "scan.tip.seam" = "Junta as duas metades";
 "scan.private" = "A foto vai para um serviço de IA para análise";

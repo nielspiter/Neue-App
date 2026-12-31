@@ -14,6 +14,13 @@ struct HairOffer: Identifiable, Equatable {
 
     var priceText: String { isYearly ? T("paywall.perYear", price) : T("paywall.perMonth", price) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung und Kündigung im Wortlaut des Kerns.
     func terms(now: Date) -> String {
         let period = CoreText.current(isYearly ? "period.year" : "period.month")
@@ -97,7 +104,8 @@ struct HairPaywall: View {
             if isLarge {
                 VStack(spacing: 0) {
                     if isShort {
-                        wholeRows { shortLargePage }
+                        // Knapp gehalten: Sonst bliebe zwischen Preisen und Knopf eine leere Fläche. Der Text läuft über dem Knopf weich aus.
+                        wholeRows(maxGap: 40) { shortLargePage }
                     } else {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 0) { largePage }
@@ -136,11 +144,11 @@ struct HairPaywall: View {
     /// Darunter gilt ein iPhone als klein (iPhone SE: 647 Punkte ohne Statuszeile).
     private static let shortHeight: CGFloat = 700
 
-    /// Rollt; im ersten Ausschnitt stehen nur ganze Teile.
-    private func wholeRows<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+    /// Rollt; im ersten Ausschnitt stehen nur ganze Teile. Mehr Luft als `maxGap` entsteht dabei nie.
+    private func wholeRows<Content: View>(maxGap: CGFloat = 96, @ViewBuilder _ content: @escaping () -> Content) -> some View {
         GeometryReader { geo in
             ScrollView {
-                PageStack(fold: geo.size.height, maxGap: .greatestFiniteMagnitude) { content() }
+                PageStack(fold: geo.size.height, maxGap: maxGap) { content() }
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicatorsFlash(onAppear: true)
@@ -158,18 +166,20 @@ struct HairPaywall: View {
                 }
                 .padding(.horizontal, Ink.margin)
                 .padding(.top, 8)
+                // Die Abbuchung steht vor dem Bild, damit sie ohne Rollen zu lesen ist.
+                finePrint.padding(.horizontal, Ink.margin).padding(.top, 8)
                 strips(height: 84).padding(.top, 14)
                 Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Ink.margin)
                     .padding(.top, 14)
-                honestNote.padding(.horizontal, Ink.margin).padding(.top, 8)
-                finePrint.padding(.horizontal, Ink.margin).padding(.top, 8).padding(.bottom, 16)
+                honestNote.padding(.horizontal, Ink.margin).padding(.top, 8).padding(.bottom, 16)
             }
             VStack(spacing: 0) {
                 Hairline()
                 VStack(alignment: .leading, spacing: 0) {
                     plans
                     buyButton.padding(.top, 6)
+                    renewalLine.padding(.top, 6)
                     linkLine
                 }
                 .padding(.horizontal, Ink.margin)
@@ -190,8 +200,8 @@ struct HairPaywall: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.horizontal, Ink.margin)
         .padding(.top, 8)
-        honestNote.padding(.horizontal, Ink.margin).padding(.top, 14)
         finePrint.padding(.horizontal, Ink.margin).padding(.top, 14)
+        honestNote.padding(.horizontal, Ink.margin).padding(.top, 14)
         Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Ink.margin)
             .padding(.top, 20)
@@ -242,10 +252,12 @@ struct HairPaywall: View {
         .padding(.top, 16)
     }
 
-    /// Größte Schrift: Der Knopf steht fest über dem Home-Balken, immer ganz zu sehen. Er wächst nur so weit, dass Platz für die Preise bleibt.
+    /// Größte Schrift: Der Knopf mit Betrag und Verlängerung steht fest über dem Home-Balken, immer ganz zu sehen. Er wächst nur so weit, dass Platz für die Preise bleibt.
     private func buyBar(limit: DynamicTypeSize) -> some View {
-        buyButton
-            .dynamicTypeSize(...limit)
+        VStack(spacing: 6) {
+            buyButton.dynamicTypeSize(...limit)
+            renewalLine.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
             .padding(.horizontal, Ink.margin)
             .padding(.top, 10)
             .padding(.bottom, 6)
@@ -429,6 +441,19 @@ struct HairPaywall: View {
             .buttonStyle(InkButton())
             .disabled(isBuying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Ink.text)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 
