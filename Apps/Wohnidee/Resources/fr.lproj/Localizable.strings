@@ -452,3 +452,4 @@
 "keep.furniture" = "Meubles";
 "keep.nothing.title" = "Rien à changer";
 "keep.nothing.text" = "Chaque idée aurait remplacé quelque chose à garder. Cet essai ne compte pas. Fermez l’appareil photo et gardez moins de choses.";
+"paywall.renewsLine" = "%@, renouvellement automatique";

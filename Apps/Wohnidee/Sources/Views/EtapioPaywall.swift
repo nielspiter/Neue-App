@@ -32,6 +32,13 @@ struct EtapioPaywall: View {
             return charge.formatted(style).replacingOccurrences(of: " ", with: "\u{00A0}")
         }
 
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let span: String = coreText(isYearly ? "period.year" : "period.month")
+            let amount: String = String(format: coreText(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+            return T("paywall.renewsLine", amount)
+        }
+
         /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return T(isYearly ? "paywall.plain.year" : "paywall.plain.month", price) }
@@ -138,7 +145,12 @@ struct EtapioPaywall: View {
             .rollEnde()
             .padding(.bottom, PremiumMetrics.section)
         }
-        .festerFuss { buyButton }
+        .festerFuss {
+            VStack(spacing: 6) {
+                buyButton
+                renewalLine
+            }
+        }
         .statusBarShield()
     }
 
@@ -246,6 +258,20 @@ struct EtapioPaywall: View {
             .buttonStyle(.grundriss)
             .disabled(isBuying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Größte Schrift: Betrag und Verlängerung des gewählten Abos stehen fest am Knopf, die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(Grundriss.note)
+                .foregroundStyle(Grundriss.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 
