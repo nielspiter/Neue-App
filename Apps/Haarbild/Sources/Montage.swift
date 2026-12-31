@@ -50,9 +50,50 @@ extension HairCheck {
     /// Warum das neueste Foto nicht mitzählt, als ganzer Satz mit den Gründen; `nil` = es zählt.
     var outReason: String? {
         guard let exclusion = trendExclusion else { return nil }
-        guard !isCorrected, role != Role.noStart.rawValue, let analysis, analysis.isUsable, analysis.hasZones,
-              analysis.isIncomparable, !analysis.captureText.isEmpty else { return exclusion + "." }
-        return T("today.out", analysis.captureText)
+        guard let text = captureProblem?.captureText else { return exclusion + "." }
+        return T("today.out", text)
+    }
+
+    /// Der Grund kurz unter der Überschrift: höchstens zwei Stichworte zur Aufnahme, sonst der Satz.
+    var outShort: String? {
+        guard let captureProblem else { return outReason }
+        let named: [String] = CaptureIssue.allCases.filter { (captureProblem.captureIssues ?? []).contains($0.rawValue) }.map(\.title)
+        return named.prefix(2).joined(separator: " · ")
+    }
+
+    /// Das Ergebnis, wenn allein die Aufnahme den Vergleich verhindert und feststeht, was daran stört.
+    private var captureProblem: HairAnalysis? {
+        guard !isImported, !isCorrected, role != Role.noStart.rawValue, let analysis, analysis.isUsable, analysis.hasZones,
+              analysis.isIncomparable, !analysis.captureText.isEmpty else { return nil }
+        return analysis
+    }
+}
+
+/// Texte, wenn das neueste Foto nicht zählt: was sofort dasteht und was hinter „Mehr“ steht.
+struct OutWords: Equatable {
+    var lines: [String] = []
+    var more: [String] = []
+
+    /// - Parameters:
+    ///   - stand: Urteil des letzten Checks, der zählt; `nil` = es gibt keinen.
+    ///   - again: Schon mehrmals war die Aufnahme zu unsicher.
+    @MainActor static func make(_ check: HairCheck, stand: HairMath.Story?, date: Date?, again: Bool) -> OutWords {
+        var words = OutWords()
+        // Nur wenn oben die Stichworte stehen, fehlt dort der ganze Satz.
+        if let reason = check.outReason, reason != check.outShort { words.more.append(reason) }
+        if let stand, let date {
+            words.lines.append(T("today.stand", date.dayMonth, stand.title))
+            words.more.append(T("today.out.d"))
+            if let origin = stand.originText { words.lines.append(origin) }
+            // „Lichter“ und jede Abweichung behalten ihren Rat zur Hautarztpraxis offen auf der Seite.
+            if let advice = StoryNotes.advice(stand) {
+                if StoryNotes.shortensSlow(stand) { words.more.append(advice) } else { words.lines.append(advice) }
+            }
+        } else {
+            words.lines.append(T("today.out.d"))
+        }
+        if again { words.more.append(T("weak.again")) }
+        return words
     }
 }
 
@@ -108,8 +149,10 @@ enum Montage {
     static let dateHeight: CGFloat = 30
     /// Schmaler wird kein Stück, damit sein Datum immer lesbar bleibt (Anteil der Breite).
     static let least: CGFloat = 0.2
+    /// Mindesthöhe, wenn das neueste Foto nicht zählt: Auf dem iPhone SE brauchen Schutzhinweis und Foto-Tipps den Platz.
+    static let leastWhenOut: CGFloat = 120
 
-    /// Lage jedes Stücks. Ohne Lücke gleich breit, die letzte Kante lässt sich ziehen; mit Lücke bekommt das neueste mehr Platz.
+    /// Lage jedes Stücks, immer gleich breit. Ohne Lücke lässt sich die letzte Kante ziehen.
     /// - Parameter gaps: je Übergang zwischen zwei Fotos, ob dort eine Lücke bleibt.
     static func frames(width: CGFloat, gaps: [Bool], seam: CGFloat? = nil) -> [Frame] {
         let count = gaps.count + 1
@@ -120,15 +163,13 @@ enum Montage {
             let ends: [CGFloat] = Array(starts.dropFirst()) + [width]
             return zip(starts, ends).map { Frame(x: $0, width: max($1 - $0, 0)) }
         }
-        let lastShare: CGFloat = 1.6
         let free: CGFloat = max(width - gap * CGFloat(gapCount), 0)
-        let unit: CGFloat = free / (CGFloat(count - 1) + lastShare)
+        let unit: CGFloat = free / CGFloat(count)
         var result: [Frame] = []
         var x: CGFloat = 0
         for index in 0..<count {
-            let own: CGFloat = index == count - 1 ? unit * lastShare : unit
-            result.append(Frame(x: x, width: own))
-            x += own
+            result.append(Frame(x: x, width: unit))
+            x += unit
             if index < gaps.count, gaps[index] { x += gap }
         }
         return result
@@ -141,10 +182,12 @@ enum Montage {
     }
 
     /// Wie hoch die Fotos sind: so viel, dass Urteil und Hinweise auf dem ersten Bild Platz haben.
-    /// - Parameter page: sichtbare Höhe der Seite über dem Knopf.
-    static func photoHeight(page: CGFloat, hasMoreText: Bool) -> CGFloat {
+    /// - Parameters:
+    ///   - page: sichtbare Höhe der Seite über dem Knopf.
+    ///   - least: niedriger werden die Fotos nie.
+    static func photoHeight(page: CGFloat, hasMoreText: Bool, least: CGFloat = 150) -> CGFloat {
         let wanted: CGFloat = page * (hasMoreText ? 0.28 : 0.31)
-        return min(max(wanted, 150), 280)
+        return min(max(wanted, least), 280)
     }
 
     /// Schriftgröße des Urteils: „Kein Unterschied erkennbar“ passt so auch auf ein schmales iPhone in eine Zeile.

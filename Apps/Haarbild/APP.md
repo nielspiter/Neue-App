@@ -75,8 +75,9 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 ## Neue Gestaltung zum Testen
 „Heute“ gibt es zusätzlich als Montage (`Sources/Montage.swift` Regeln und Maße, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei oder drei Fotos
 desselben Bereichs zu einem Bild gelegt, über jedem sein Datum, dazwischen klare Linien, die hellblaue Kante vor dem neuesten lässt sich ziehen. Die Fotos werden nur zugeschnitten.
-Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke (`HairMath.hasGap`); dann stehen Grund, letzter gültiger Stand und die passenden Regeln für
-das nächste Foto da. „Langsamer Rückgang …“ steht als kurze Zeile direkt unter den Bereichen, der ganze Satz einen Tipp entfernt; bei „noch nicht sicher“, Neubeginn oder weniger Haar immer ganz.
+Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke (`HairMath.hasGap`), und die Streifen sind gleich breit, bündig zum Text und zeigen denselben Ausschnitt.
+Zählt das neueste Foto nicht, stehen der Grund in höchstens zwei Stichworten, der letzte gültige Stand in einem Satz, der Schutzhinweis und die passenden Regeln für das nächste Foto da,
+der Rest hinter „Mehr“ (`OutWords`); ein Rat wegen weniger Haar bleibt immer offen. „Langsamer Rückgang …“ steht als kurze Zeile direkt unter den Bereichen, der ganze Satz einen Tipp entfernt; bei „noch nicht sicher“, Neubeginn oder weniger Haar immer ganz.
 Startbild allein, leerer Stand und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: „Ich“, Zeile „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`,
 voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 

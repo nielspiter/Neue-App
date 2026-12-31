@@ -524,5 +524,6 @@
 "today.stand" = "Le bilan du %@ reste valable : %@.";
 "today.fit" = "Pour que la prochaine photo convienne";
 "today.side" = "Voir les photos côte à côte";
+"today.more" = "Plus";
 "slow.short" = "Une perte lente ne se voit souvent qu’après 6 mois ou plus. En cas d’inquiétude : dermatologue.";
 "interrupted.same" = "Les mêmes niveaux que sur ta première photo de départ du %@.";

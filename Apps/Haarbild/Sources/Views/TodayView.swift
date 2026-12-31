@@ -337,25 +337,21 @@ struct TodayView: View {
     private struct Reading {
         var lines: [String] = []
         var showsSlowRow = false
+        /// Steht hinter „Mehr“.
+        var more: [String] = []
     }
 
     private func reading(_ story: HairMath.Story) -> Reading {
         var result = Reading()
         let counts = latest?.countsForTrend == true
         if isDue { result.lines.append(T("road.due")) }
-        if !counts, !story.isInterrupted {
+        if !counts, !story.isInterrupted, let latest {
             // Dieses Foto sagt nichts. Was davor galt, steht weiter da, auch „lichter“ mit dem Rat zur Hautarztpraxis.
-            var text: String = T("today.out.d")
-            if let last = trend.last, let stand = HairMath.story(of: last, in: checks) {
-                text += " " + T("today.stand", last.date.dayMonth, stand.title)
-                result.lines.append(text)
-                if let origin = stand.originText { result.lines.append(origin) }
-                result.showsSlowRow = StoryNotes.shortensSlow(stand)
-                if !result.showsSlowRow, let advice = StoryNotes.advice(stand) { result.lines.append(advice) }
-            } else {
-                result.lines.append(text)
-            }
-            if story.unsureInRow >= 2 { result.lines.append(T("weak.again")) }
+            let last: HairCheck? = trend.last
+            let stand: HairMath.Story? = last.flatMap { HairMath.story(of: $0, in: checks) }
+            let words = OutWords.make(latest, stand: stand, date: last?.date, again: story.unsureInRow >= 2)
+            result.lines += words.lines
+            result.more = words.more
             return result
         }
         if isProbe { result.lines.append(T("today.probe.d")) }
@@ -382,6 +378,7 @@ struct TodayView: View {
     @ViewBuilder private func montagePage(_ board: Board, size: CGSize) -> some View {
         let story = board.story
         let isOut = HairMath.needsNewPhoto(story, counts: latest?.countsForTrend == true)
+        let least: CGFloat = isOut ? Montage.leastWhenOut : 150
         let isSerious = isOut || hasDoctorNote || story.verdict != .unchanged || hasConflict(story)
         let reading = self.reading(story)
         VStack(alignment: .leading, spacing: 4) {
@@ -391,7 +388,7 @@ struct TodayView: View {
         }
         .padding(.horizontal, Ink.margin)
         VStack(spacing: 0) {
-            montage(board, height: Montage.photoHeight(page: size.height, hasMoreText: isSerious))
+            montage(board, height: Montage.photoHeight(page: size.height, hasMoreText: isSerious, least: least))
             SampleNote()
         }
         .padding(.top, 8)
@@ -407,11 +404,13 @@ struct TodayView: View {
             MediumNote().padding(.horizontal, Ink.margin).padding(.top, 12)
         }
         Group {
-            if isOut { nextPhotoRules }
+            // Zählt das Foto nicht, steht der Schutzhinweis vor den Tipps, damit er auch auf kleinen iPhones gleich zu sehen ist.
             Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Ink.margin)
-                .padding(.top, 16)
+                .padding(.top, isOut ? 10 : 16)
+            if isOut { nextPhotoRules }
+            if !reading.more.isEmpty { MoreRow(lines: reading.more).padding(.horizontal, Ink.margin).padding(.top, 4) }
             routineList
             if !isOut, !isDue { nextCheckRows }
         }
@@ -420,7 +419,7 @@ struct TodayView: View {
     /// Warum es gerade keinen Vergleich gibt.
     private func outText(_ story: HairMath.Story) -> String {
         if story.isInterrupted { return T("interrupted.d") }
-        return latest?.outReason ?? T("today.out.d")
+        return latest?.outShort ?? T("today.out.d")
     }
 
     /// Die Tage dazu stehen gleich darunter über den Fotos.
@@ -479,7 +478,7 @@ struct TodayView: View {
             if let first = rules.first { PhotoRuleRow(rule: first, line: false) }
         }
         .padding(.horizontal, Ink.margin)
-        .padding(.top, 20)
+        .padding(.top, 16)
         ForEach(Array(rules.dropFirst())) { rule in
             PhotoRuleRow(rule: rule, line: true).padding(.horizontal, Ink.margin)
         }

@@ -23,12 +23,13 @@ struct MontageView: View {
 
     private var hasGap: Bool { gaps.contains(true) }
     private var isMovable: Bool { images.count > 1 && !hasGap }
-    /// Liegt schon zwischen den älteren Fotos eine Lücke, zeigt jedes dieselbe Stelle für sich.
-    private var showsSameSpot: Bool { gaps.dropLast().contains(true) }
+    /// Mit einer Lücke zeigt jeder Streifen dieselbe Stelle für sich, bündig zum Text.
+    private var showsSameSpot: Bool { hasGap }
+    private var inset: CGFloat { hasGap ? Ink.margin : 0 }
 
     var body: some View {
         GeometryReader { geo in
-            let width: CGFloat = geo.size.width
+            let width: CGFloat = max(geo.size.width - 2 * inset, 0)
             let frames: [Montage.Frame] = Montage.frames(width: width, gaps: gaps, seam: seam)
             ZStack(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
@@ -37,6 +38,7 @@ struct MontageView: View {
                     }
                 }
                 .frame(width: width, height: geo.size.height, alignment: .topLeading)
+                .padding(.horizontal, inset)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onOpen)
                 .accessibilityElement(children: .ignore)
@@ -58,7 +60,7 @@ struct MontageView: View {
         let isTouching = index > 0 && index <= gaps.count && !gaps[index - 1]
         let isNewest = endsWithNewest && index == images.count - 1
         return VStack(alignment: .leading, spacing: 0) {
-            date(index, isNewest: isNewest)
+            date(index, isNewest: isNewest, isTouching: isTouching)
                 .frame(width: frame.width, height: Montage.dateHeight, alignment: .leading)
                 .overlay(alignment: .leading) {
                     if isTouching { Rectangle().fill(isNewest ? Ink.signal : Ink.quiet).frame(width: 3) }
@@ -71,13 +73,13 @@ struct MontageView: View {
         .offset(x: frame.x)
     }
 
-    private func date(_ index: Int, isNewest: Bool) -> some View {
+    private func date(_ index: Int, isNewest: Bool, isTouching: Bool) -> some View {
         Text(index < dates.count ? dates[index] : "")
             .font(.subheadline.weight(isNewest ? .semibold : .medium))
             .foregroundStyle(isNewest ? Ink.text : Ink.muted)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .padding(.leading, index == 0 ? Ink.margin : 10)
+            .padding(.leading, isTouching ? 10 : hasGap ? 0 : Ink.margin)
             .padding(.trailing, 4)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
@@ -149,20 +151,9 @@ struct SlowNoteRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { isOpen.toggle() } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(isOpen ? T("slow.note") : T("slow.short"))
-                        .font(.body)
-                        .foregroundStyle(Ink.text)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Ink.muted)
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                FoldText(text: isOpen ? T("slow.note") : T("slow.short"), isOpen: isOpen)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("today.slow")
@@ -171,7 +162,51 @@ struct SlowNoteRow: View {
     }
 }
 
-/// Eine Regel für das nächste Foto.
+/// Text zum Aufklappen: Der Pfeil steht direkt am letzten Wort und bricht nie allein um.
+private struct FoldText: View {
+    let text: String
+    let isOpen: Bool
+
+    var body: some View {
+        let arrow = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
+        let words: Text = Text(text) + Text("\u{00A0}") + arrow
+        return words
+            .font(.body)
+            .foregroundStyle(Ink.text)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(text)
+    }
+}
+
+/// „Mehr“: was zum nicht gezählten Foto noch zu sagen ist. Der Schutzhinweis steht nie nur hier.
+struct MoreRow: View {
+    let lines: [String]
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { isOpen.toggle() } label: {
+                FoldText(text: isOpen ? T("today.less") : T("today.more"), isOpen: isOpen)
+                    .fontWeight(.medium)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("today.more")
+            if isOpen {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(lines, id: \.self) { line in
+                        Text(line).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.top, 4)
+            }
+        }
+    }
+}
+
+/// Eine Regel für das nächste Foto, groß genug zum Lesen im Vorbeigehen.
 struct PhotoRuleRow: View {
     let rule: PhotoRule
     let line: Bool
@@ -180,15 +215,15 @@ struct PhotoRuleRow: View {
         VStack(spacing: 0) {
             if line { Hairline() }
             HStack(spacing: 14) {
-                Image(systemName: rule.symbol).font(.system(size: 18, weight: .regular)).foregroundStyle(Ink.text)
-                    .frame(width: 26)
+                Image(systemName: rule.symbol).font(.system(size: 24, weight: .regular)).foregroundStyle(Ink.text)
+                    .frame(width: 32)
                     .accessibilityHidden(true)
-                Text(rule.title).font(.body).foregroundStyle(Ink.text)
+                Text(rule.title).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, 9)
-            .frame(minHeight: 40)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
         }
     }
 }

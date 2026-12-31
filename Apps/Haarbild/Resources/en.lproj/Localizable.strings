@@ -524,5 +524,6 @@
 "today.stand" = "The result from %@ still applies: %@.";
 "today.fit" = "How the next photo will fit";
 "today.side" = "View photos side by side";
+"today.more" = "More";
 "slow.short" = "Slow thinning often shows only after 6 months or later. If worried: see a dermatologist.";
 "interrupted.same" = "The same levels as in your first starting photo from %@.";

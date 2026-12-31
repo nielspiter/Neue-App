@@ -108,6 +108,47 @@ final class MontageTests: XCTestCase {
         XCTAssertEqual(montage(all).map(\.date), [all[1].date, all[2].date, all[3].date])
     }
 
+    // MARK: Nicht vergleichbar: kurz, der Rest hinter „Mehr“
+
+    func testTheReasonStandsInTwoWords() {
+        let out = check(-2, out: ["uneven_light", "angle", "wet"])
+        let short = out.outShort ?? ""
+        XCTAssertEqual(short.components(separatedBy: " · ").count, 2)
+        XCTAssertNil(check(-2).outShort, "das Foto zählt")
+        let fixed = check(-2)
+        fixed.correction = CheckCorrection.light.rawValue
+        XCTAssertEqual(fixed.outShort, fixed.outReason)
+    }
+
+    func testOneSentenceStaysAndNothingIsLost() throws {
+        let all = [check(-86), check(-58), check(-30), check(-2, 4, out: ["uneven_light", "angle"])]
+        let stand = try XCTUnwrap(HairMath.story(of: all[2], in: all))
+        let words = OutWords.make(all[3], stand: stand, date: all[2].date, again: true)
+        XCTAssertEqual(words.lines, [T("today.stand", all[2].date.dayMonth, stand.title)])
+        let reason = try XCTUnwrap(all[3].outReason)
+        XCTAssertTrue(words.more.contains(reason), "alle Gründe")
+        XCTAssertTrue(words.more.contains(T("today.out.d")))
+        XCTAssertTrue(words.more.contains(T("slow.note")))
+        XCTAssertTrue(words.more.contains(T("weak.again")))
+    }
+
+    /// Weniger Haar: Der Rat zur Hautarztpraxis verschwindet nie hinter „Mehr“.
+    func testAdviceForLessHairStaysOnThePage() throws {
+        let all = [check(-114, 9), check(-86, 9), check(-58, 5), check(-30, 5), check(-2, 5, out: ["angle"])]
+        let stand = try XCTUnwrap(HairMath.story(of: all[3], in: all))
+        let words = OutWords.make(all[4], stand: stand, date: all[3].date, again: false)
+        let advice = try XCTUnwrap(StoryNotes.advice(stand))
+        XCTAssertFalse(StoryNotes.shortensSlow(stand))
+        XCTAssertTrue(words.lines.contains(advice))
+        XCTAssertFalse(words.more.contains(advice))
+    }
+
+    func testWithoutAnEarlierResultTheSentenceSaysSo() {
+        let words = OutWords.make(check(-2, out: ["angle"]), stand: nil, date: nil, again: false)
+        XCTAssertEqual(words.lines, [T("today.out.d")])
+        XCTAssertFalse(words.more.contains(T("today.out.d")))
+    }
+
     // MARK: Knopf und Texte
 
     func testNoCompareButtonWithoutAComparison() throws {
@@ -171,7 +212,10 @@ final class MontageTests: XCTestCase {
                     let end: CGFloat = frames[index].x + frames[index].width
                     XCTAssertEqual(frames[index + 1].x - end, gaps[index] ? Montage.gap : 0, accuracy: 0.01)
                 }
-                for frame in frames { XCTAssertGreaterThan(frame.width, 72, "Platz für das Datum") }
+                for frame in frames {
+                    XCTAssertGreaterThan(frame.width, 72, "Platz für das Datum")
+                    XCTAssertEqual(frame.width, frames[0].width, accuracy: 0.01, "alle gleich breit")
+                }
             }
         }
         XCTAssertEqual(Montage.frames(width: 400, gaps: []), [Montage.Frame(x: 0, width: 400)])
