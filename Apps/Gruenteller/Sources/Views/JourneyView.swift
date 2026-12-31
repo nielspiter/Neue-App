@@ -99,7 +99,9 @@ struct JourneyView: View {
             if !plates.isEmpty {
                 Menu {
                     ShareLink(item: exportText(weeks)) { Label(T("journey.share.text"), systemImage: "text.alignleft") }
-                    ShareLink(item: csvFile()) { Label(T("journey.share.csv"), systemImage: "tablecells") }
+                    if let file = csvFile() {
+                        ShareLink(item: file) { Label(T("journey.share.csv"), systemImage: "tablecells") }
+                    }
                 } label: {
                     RoundSymbol(systemImage: "square.and.arrow.up")
                 }
@@ -338,11 +340,16 @@ struct JourneyView: View {
         return lines.joined(separator: "\n")
     }
 
-    /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei.
-    private func csvFile() -> URL {
+    /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei. nil = ließ sich nicht schreiben;
+    /// eine ältere Datei von vorher wird dann nicht als die heutige geteilt.
+    private func csvFile() -> URL? {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
-        try? HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
-        return url
+        do {
+            try HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
     }
 }
 

@@ -134,7 +134,7 @@ final class DataSheetTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         let reasons = (plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []).flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }
-        XCTAssertEqual(Set(reasons), ["CA92.1", "C617.1"])
+        XCTAssertEqual(Set(reasons), ["CA92.1", "1C8F.1", "C617.1"])
         let types = plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
         XCTAssertEqual(Set(types.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
                        ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeDeviceID"])

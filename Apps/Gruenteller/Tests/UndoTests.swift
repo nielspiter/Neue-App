@@ -69,6 +69,20 @@ final class UndoTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<ShoppingItem>()).count, 0)
     }
 
+    func testFailedDeleteAllKeepsEverythingAndTells() throws {
+        struct Full: Error {}
+        SaveNotice.shared.isShown = false
+        defer { SaveNotice.shared.isShown = false }
+        let context = try makeContext()
+        context.insert(ShoppingItem(title: "Tofu", nutrient: nil, source: "own"))
+        try context.save()
+        XCTAssertFalse(context.deleteEverything { _ in throw Full() })
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ShoppingItem>()).count, 1)
+        XCTAssertTrue(context.deleteEverything())
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ShoppingItem>()).count, 0)
+    }
+
     func testStartedEntryCounts() {
         XCTAssertFalse(QuickDraft.hasContent(sentence: "  ", picked: 0))
         XCTAssertFalse(QuickDraft.hasContent(sentence: "Beispiel", prefill: "Beispiel", picked: 0))

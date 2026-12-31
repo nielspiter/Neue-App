@@ -25,6 +25,17 @@ extension ModelContext {
             return false
         }
     }
+
+    /// „Alle Daten löschen“: Teller, Einnahmen und Einkaufsliste. `false`: nicht gelöscht, alles ist noch da.
+    @MainActor
+    func deleteEverything(by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        keep { context in
+            try context.deleteEach(Plate.self)
+            try context.deleteEach(SupplementLog.self)
+            try context.deleteEach(ShoppingItem.self)
+            if let write { try write(context) } else { try context.save() }
+        }
+    }
 }
 
 private struct SaveNoticeAlert: ViewModifier {

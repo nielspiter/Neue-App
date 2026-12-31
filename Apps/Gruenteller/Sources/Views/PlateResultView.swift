@@ -210,7 +210,7 @@ struct PlateResultView: View {
         } trailing: {
             Button(T(listed ? "result.swap.added" : "result.swap.add")) {
                 context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
-                try? context.save()
+                guard context.keep(tells: false) else { saveFailed = true; return }
                 Haptics.success()
             }
             .buttonStyle(PillButtonStyle())

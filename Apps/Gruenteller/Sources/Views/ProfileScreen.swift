@@ -399,12 +399,10 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
+        // Ließ sich nichts löschen, bleibt alles stehen, und die App sagt es.
+        guard context.deleteEverything() else { return }
         // Sonst holte „Rückgängig“ gelöschte Daten zurück.
         UndoCenter.shared.clear()
-        try? context.deleteEach(Plate.self)
-        try? context.deleteEach(SupplementLog.self)
-        try? context.deleteEach(ShoppingItem.self)
-        try? context.save()
         PlatePhotos.clear()
         targetsStore.targets = nil
         badges.reset()
