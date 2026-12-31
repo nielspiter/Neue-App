@@ -1,3 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only.";
 "NSPhotoLibraryUsageDescription" = "For photos of a harvest (on your iPhone only).";
 "NSCameraUsageDescription" = "The camera is used only for photos taken in the app.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

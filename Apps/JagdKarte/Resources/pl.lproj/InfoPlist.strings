@@ -1,3 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.";
 "NSPhotoLibraryUsageDescription" = "Do zdjęć odstrzału (tylko na twoim iPhonie).";
 "NSCameraUsageDescription" = "Aparat służy tylko do zdjęć robionych w aplikacji.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
