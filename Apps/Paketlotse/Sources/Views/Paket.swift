@@ -457,13 +457,15 @@ struct Klebeband: View {
     /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
     var gestern: Bool? = nil
     var hoehe: CGFloat = 16
+    /// Farbe zwischen den Feldern: der Grund, auf dem das Band klebt.
+    var fuge: Color = Palette.grund
 
     var body: some View {
         let voll = min(felder, belegt)
         let versatz: CGFloat = gestern == true ? 1 : 0
         ZStack {
             BandStueck(felder: felder, von: 0, bis: voll, gezackt: true, ende: true, versatz: versatz, riss: riss).fill(Palette.band)
-            BandTrennung(felder: felder, bis: voll, versatz: versatz).fill(Palette.grund)
+            BandTrennung(felder: felder, bis: voll, versatz: versatz).fill(fuge)
             if let gestern {
                 BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
                     .modifier(Abriss(ab: !gestern))

@@ -309,3 +309,6 @@
 "pay.restore.offline.message" = "We could not check whether you have a subscription. Check your internet connection and try again.";
 "remind.blocked" = "Notifications are off for Pakuno on this iPhone, so no reminder will arrive.";
 "paywall.renewsLine" = "%@, renews automatically";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

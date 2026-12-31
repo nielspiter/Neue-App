@@ -17,6 +17,7 @@ struct ProfileView: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
     @State private var verwalten = false
     @State private var loeschen = false
     @State private var meldung: Meldung?
@@ -155,6 +156,13 @@ struct ProfileView: View {
             }
             AuswahlZeile(T("settings.appearance"), linie: false, wahl: $appearance, werte: [0, 1, 2]) {
                 T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
+            }
+            // Nur in Testversionen: bisherige oder neue Gestaltung des Starts.
+            if LookVariant.isTestBuild {
+                AuswahlZeile(T("look.title"), linie: false, wahl: $gestaltung, werte: LookVariant.allCases.map(\.rawValue)) {
+                    (LookVariant(rawValue: $0) ?? .classic).title
+                }
+                .accessibilityIdentifier("me.lookVariant")
             }
             PfeilZeile(T("ich.manage"), linie: false) { verwalten = true }
             PfeilZeile(T("ich.restore"), linie: false) {

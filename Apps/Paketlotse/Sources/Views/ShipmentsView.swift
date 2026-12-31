@@ -22,6 +22,16 @@ struct ShipmentsView: View {
 
     private var gross: Bool { stufe.isAccessibilitySize }
 
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Höhe von Überschrift und Stapel und wo die Leiste beginnt, damit „Zugestellt“ nie halb darunter liegt.
+    @State private var stapelHoehe: CGFloat = 0
+    @State private var leisteOben: CGFloat = .infinity
+
+    /// Neue Gestaltung (`StapelStart`); in den Bedienungshilfen-Größen und ohne Pakete bleibt der bisherige Aufbau.
+    private var zeigtStapel: Bool {
+        LookVariant.shown(gestaltung) == .bold && !gross && shipments.contains(where: \.isOpen)
+    }
+
     /// Bildschirmfotos zeigen den Knopf nur mit `-shotPaste`, gleich was vom vorigen Foto noch kopiert ist.
     private static var textDa: Bool {
         let werte = UserDefaults.standard
@@ -43,17 +53,44 @@ struct ShipmentsView: View {
         let offen = shipments.filter(\.isOpen)
         let archiv = shipments.count - offen.count
         let inhalt = StartInhalt.make(open: offen, now: nav.heute)
-        return TabSeite {
+        return TabSeite(platzBis: { leisteOben = $0 }) {
             kopfzeile
-            // Auf dem kleinen iPhone enger, damit „Zugestellt“ ohne Rollen zu sehen bleibt.
-            VStack(alignment: .leading, spacing: gross ? Mass.luecke : 2 * Mass.zeileHalb) {
-                kopf(inhalt.kopf)
-                liste(inhalt)
-                if archiv > 0 { pfeilZeile(T("start.archive", archiv), kennung: "archive") { nav.path.append(.archiv) } }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, Mass.titelUnterKopf)
+            if zeigtStapel { stapel(inhalt, archiv: archiv) } else { kopfUndListe(inhalt, archiv: archiv) }
         }
+    }
+
+    private func kopfUndListe(_ inhalt: StartInhalt, archiv: Int) -> some View {
+        // Auf dem kleinen iPhone enger, damit „Zugestellt“ ohne Rollen zu sehen bleibt.
+        VStack(alignment: .leading, spacing: gross ? Mass.luecke : 2 * Mass.zeileHalb) {
+            kopf(inhalt.kopf)
+            liste(inhalt)
+            if archiv > 0 { pfeilZeile(T("start.archive", archiv), kennung: "archive") { nav.path.append(.archiv) } }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Mass.titelUnterKopf)
+    }
+
+    /// Neue Gestaltung: Der Stapel ist die Liste, darunter der Weg zum Archiv.
+    private func stapel(_ inhalt: StartInhalt, archiv: Int) -> some View {
+        let abstand: CGFloat = Mass.niedrig ? 10 : 20
+        let beginn: CGFloat = Mass.statusleiste + Mass.kopfOben + 44 + Mass.titelUnterKopf
+        let luft = StapelRechnung.luft(oben: beginn + stapelHoehe + abstand, hoehe: Stil.unterzeile.satz(stufe).zeile, leiste: leisteOben)
+        return VStack(alignment: .leading, spacing: 0) {
+            StapelStart(inhalt: inhalt, riss: abriss.riss, angekommen: { istDa($0) }, abgeholt: { abgeholt($0) })
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stapelHoehe = $0 }
+            if archiv > 0 {
+                pfeilZeile(T("start.archive", archiv), kennung: "archive") { nav.path.append(.archiv) }
+                    .padding(.top, abstand + luft)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Mass.titelUnterKopf)
+    }
+
+    private func istDa(_ s: Shipment) {
+        guard nav.tippFrei() else { return }
+        Haptics.success()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { _ = nav.angekommen(s, in: context) }
     }
 
     private var kopfzeile: some View {
@@ -146,7 +183,7 @@ struct ShipmentsView: View {
         guard abriss == Abriss(), nav.tippFrei(dauer: AppNav.bewegungsPause) else { return }
         Haptics.tap()
         Task { @MainActor in
-            await Abriss.spiele($abriss, ruhig: ruhig, bild: !gross)
+            await Abriss.spiele($abriss, ruhig: ruhig, bild: !gross && !zeigtStapel)
             withAnimation(.easeInOut(duration: 0.2)) {
                 nav.angekommen(s, in: context)
                 abriss = Abriss()

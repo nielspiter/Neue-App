@@ -309,3 +309,6 @@
 "pay.restore.offline.message" = "Ob du ein Abo hast, ließ sich gerade nicht prüfen. Prüfe deine Internetverbindung und versuche es noch einmal.";
 "remind.blocked" = "Mitteilungen sind für Pakuno auf diesem iPhone aus. So kommt keine Erinnerung.";
 "paywall.renewsLine" = "%@, verlängert sich";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

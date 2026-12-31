@@ -309,3 +309,6 @@
 "pay.restore.offline.message" = "We konden nu niet nagaan of je een abonnement hebt. Controleer je internetverbinding en probeer het opnieuw.";
 "remind.blocked" = "Meldingen voor Pakuno staan uit op deze iPhone. Zo komt er geen herinnering.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

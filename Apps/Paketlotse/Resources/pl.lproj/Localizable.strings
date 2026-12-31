@@ -309,3 +309,6 @@
 "pay.restore.offline.message" = "Nie udało się sprawdzić, czy masz subskrypcję. Sprawdź połączenie z internetem i spróbuj ponownie.";
 "remind.blocked" = "Powiadomienia Pakuno są wyłączone na tym iPhonie. Żadne przypomnienie nie przyjdzie.";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

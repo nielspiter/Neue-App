@@ -39,3 +39,10 @@ Inhaber-Ja 14.12.2026), sobald ein Abfrage-Schlüssel da ist (`koordination/ents
 - Jedes Sichern läuft über `ModelContext.sichern()`: Geht es nicht, steht alles wieder wie davor, und die App sagt es.
 - Eine Nummer, die schon offen in der Liste steht, lässt sich nicht noch einmal anlegen; der Knopf führt zur vorhandenen Sendung.
 - Nach Mitteilungen fragt iOS erst, wenn der erste Tag mit Erinnerung eingetragen ist. Sind sie im iPhone aus, steht das in „Ich“ mit dem Weg zu den Einstellungen.
+
+## Neue Gestaltung des Starts (31.12.2026, nur Testversionen)
+- Stapel blauer, flacher Pakete statt Kopf und Liste (`Stapel.swift`, `Views/StapelStart.swift`): oberstes Paket = zuerst dran, mit dem einen Knopf. Reihenfolge unverändert aus `StartInhalt.make`/`gruppen`.
+- Nur drei Breiten und eine flache rechte Kante. Klebeband gibt es nur auf Abholungen mit Frist: ein Stück je Tag von heute an, Wochentage darunter, daneben „noch 6 Tage“; für VoiceOver steht die Frist in der Zeile.
+- Zeilen nennen den Tag, sobald einer bekannt ist, sonst „Unterwegs“ oder „Neu“. Rot stehen nur Problemwörter, eine Eile (höchstens zwei Tage) steht farbig in der Überschrift.
+- „Zugestellt“ liegt ohne Rollen entweder ganz über der Leiste oder ganz darunter (`StapelRechnung.luft`).
+- Ohne Pakete und in den Bedienungshilfen-Größen: bisheriger Aufbau. Umschalten: „Ich“, „Gestaltung zum Testen“ (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`); „Alle Daten löschen“ setzt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

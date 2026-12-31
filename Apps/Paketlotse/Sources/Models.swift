@@ -267,6 +267,8 @@ extension Ledger {
     /// Dazu die Einstellungen: Sprache, Aussehen und alle Erinnerungs-Schalter wie am ersten Tag.
     static func resetSettings(_ defaults: UserDefaults = .standard) {
         for key in Prefs.vomNutzer { defaults.removeObject(forKey: key) }
+        // Nur in Testversionen gesetzt.
+        defaults.removeObject(forKey: LookVariant.storageKey)
     }
 
     /// Satz unter „Aktive Sendungen“: Nach dem Ende von Plus können mehr offen sein als gratis; eine Ankunft macht dann noch keinen Platz frei.

@@ -116,6 +116,37 @@ dark
 119-leer-dunkel -shotStage 2
 120-neue-retoure-fehler-dunkel -shotStage 2 -startTab returns -shotReturn YES -shotAmount 49,,95
 light
+# Neue Gestaltung (Stapel, nur Testversionen); „n“ = neu
+170n-start-stapel-normal -shotStage 2 -seedDemo YES -lookVariant bold
+171n-start-stapel-letzter-tag -shotStage 2 -seedDemo YES -demo letzter -lookVariant bold
+172n-start-stapel-abholung -shotStage 2 -seedDemo YES -demo abholung -lookVariant bold
+173n-start-stapel-zwei-tage -shotStage 2 -seedDemo YES -demo tage3 -lookVariant bold
+174n-start-stapel-vierzehn-tage -shotStage 2 -seedDemo YES -demo tage14 -lookVariant bold
+175n-start-stapel-drei-heute -shotStage 2 -seedDemo YES -demo heute3 -lookVariant bold
+176n-start-stapel-mehrere-abholungen -shotStage 2 -seedDemo YES -demo drei -lookVariant bold
+177n-start-stapel-zwei-abholungen-eine-heute -shotStage 2 -seedDemo YES -demo zweiabholen -lookVariant bold
+178n-start-stapel-klaerfall -shotStage 2 -seedDemo YES -demo problem -lookVariant bold
+179n-start-stapel-klaerfall-langer-name -shotStage 2 -seedDemo YES -demo problemname -lookVariant bold
+180n-start-stapel-code-fehlt -shotStage 2 -seedDemo YES -demo frist -lookVariant bold
+181n-start-stapel-ohne-frist -shotStage 2 -seedDemo YES -demo ohnefrist -lookVariant bold
+182n-start-stapel-nachbar -shotStage 2 -seedDemo YES -demo nachbar -lookVariant bold
+183n-start-stapel-langer-name -shotStage 2 -seedDemo YES -demo langername -lookVariant bold
+184n-start-stapel-ohne-termine -shotStage 2 -seedDemo YES -demo ohne -lookVariant bold
+185n-start-stapel-lange-liste -shotStage 2 -seedDemo YES -demo lang -lookVariant bold
+186n-start-stapel-einfuegen -shotStage 2 -seedDemo YES -shotPaste 1Z999AA10123456784 -lookVariant bold
+187n-start-stapel-code-sehr-lang -shotStage 2 -seedDemo YES -demo abholung -demoCode 7041556-2291-KX-88034 -lookVariant bold
+188n-start-stapel-leer -shotStage 2 -lookVariant bold
+189n-start-stapel-pl -shotStage 2 -seedDemo YES -app.language pl -lookVariant bold
+190n-start-stapel-letzter-tag-pl -shotStage 2 -seedDemo YES -demo letzter -app.language pl -lookVariant bold
+191n-start-stapel-mehrere-abholungen-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl -lookVariant bold
+192n-start-stapel-fr -shotStage 2 -seedDemo YES -app.language fr -lookVariant bold
+193n-start-stapel-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+194n-start-stapel-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+dark
+195n-start-stapel-normal-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+196n-start-stapel-letzter-tag-dunkel -shotStage 2 -seedDemo YES -demo letzter -lookVariant bold
+197n-start-stapel-klaerfall-dunkel -shotStage 2 -seedDemo YES -demo problem -lookVariant bold
+light
 # Kleines iPhone (iPhone SE, 375 breit)
 klein
 130-klein-start -shotStage 2 -seedDemo YES
@@ -147,6 +178,13 @@ klein
 156-klein-retouren-geld-ueberfaellig -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig
 157-klein-abholen-zwei -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen
 158-klein-start-abholung-fr -shotStage 2 -seedDemo YES -demo abholung -app.language fr
+# Neue Gestaltung auf dem kleinen iPhone
+198n-klein-start-stapel-normal -shotStage 2 -seedDemo YES -lookVariant bold
+199n-klein-start-stapel-letzter-tag -shotStage 2 -seedDemo YES -demo letzter -lookVariant bold
+200n-klein-start-stapel-klaerfall -shotStage 2 -seedDemo YES -demo problem -lookVariant bold
+201n-klein-start-stapel-mehrere-abholungen -shotStage 2 -seedDemo YES -demo drei -lookVariant bold
+202n-klein-start-stapel-langer-name -shotStage 2 -seedDemo YES -demo langername -lookVariant bold
+203n-klein-start-stapel-pl -shotStage 2 -seedDemo YES -demo letzter -app.language pl -lookVariant bold
 # 30.12.2026: Löschen mit „Rückgängig“, Nummer schon in der Liste, Mitteilungen im iPhone aus
 160-start-geloescht-rueckgaengig -shotStage 2 -seedDemo YES -shotUndo geloescht
 161-neue-sendung-schon-in-der-liste -shotStage 2 -seedDemo YES -demo problem -shotAdd YES -shotScan YES -shotNumber H1001234567890123456

@@ -309,3 +309,6 @@
 "pay.restore.offline.message" = "Non è stato possibile verificare il tuo abbonamento. Controlla la connessione a internet e riprova.";
 "remind.blocked" = "Le notifiche di Pakuno sono disattivate su questo iPhone. Non arriverà nessun promemoria.";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
