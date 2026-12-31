@@ -22,6 +22,11 @@ struct CyclePaywall: View {
 
         var title: String { isYearly ? T("core.plan.yearly") : T("core.plan.monthly") }
         var period: String { isYearly ? T("core.period.year") : T("core.period.month") }
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let amount: String = T(trialDays > 0 ? "core.paywall.cta.then" : "core.paywall.cta.price", NoBreak.all(price), period)
+            return T("paywall.renewsLine", amount)
+        }
         var detail: String { perMonth.map { NoBreak.all(T("pay.perMonth", $0)) } ?? T("pay.monthly") }
     }
 
@@ -378,6 +383,16 @@ struct CyclePaywall: View {
             }
             .buttonStyle(PillStyle())
             .disabled(isBusy)
+            // Größte Schrift: Betrag und Verlängerung bleiben fest am Knopf, der ganze Satz rollt oben.
+            if isLarge {
+                Text(offer.renewalLine)
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("paywall.renewal")
+            }
             if !isLarge { termsText([terms(offer), reminder(offer)].compactMap { $0 }.joined(separator: " ")) }
         }
     }

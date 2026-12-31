@@ -256,6 +256,7 @@
 "paywall.ctaTrial" = "Try for free";
 "paywall.charge" = "You pay nothing until the first charge.";
 "paywall.badge" = "Save over %d%%";
+"paywall.renewsLine" = "%@, renews automatically";
 "core.common.back" = "Back";
 "core.onboarding.progress" = "Progress";
 "core.onboarding.counter" = "%1$d of %2$d";

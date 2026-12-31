@@ -256,6 +256,7 @@
 "paywall.ctaTrial" = "Prova gratis";
 "paywall.charge" = "Non paghi nulla fino al primo addebito.";
 "paywall.badge" = "Risparmi oltre il %d%%";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "core.common.back" = "Indietro";
 "core.onboarding.progress" = "Avanzamento";
 "core.onboarding.counter" = "%1$d di %2$d";

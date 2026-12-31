@@ -256,6 +256,7 @@
 "paywall.ctaTrial" = "Gratis proberen";
 "paywall.charge" = "Tot de eerste afschrijving betaal je niets.";
 "paywall.badge" = "Meer dan %d%% voordeliger";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "core.common.back" = "Terug";
 "core.onboarding.progress" = "Voortgang";
 "core.onboarding.counter" = "%1$d van %2$d";

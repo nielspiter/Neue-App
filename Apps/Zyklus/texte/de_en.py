@@ -391,6 +391,7 @@ S = {
  "pay.perMonth": ("%@ im Monat", "%@ a month"),
  "pay.monthly": ("monatlich kündbar", "cancel any month"),
  "pay.terms.trial": ("Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, bis 24 Stunden vorher kündbar.", "First charge on %1$@: %2$@ per %3$@. Renews automatically, cancel up to 24 hours before."),
+ "paywall.renewsLine": ("%@, verlängert sich", "%@, renews automatically"),
  "pay.link.restore": ("Wiederherstellen", "Restore"),
  "pay.link.terms": ("Bedingungen", "Terms"),
  "pay.failed": ("Der Kauf hat nicht geklappt. Es wurde nichts abgebucht. Versuch es bitte noch einmal.", "The purchase didn’t go through. Nothing was charged. Please try again."),
