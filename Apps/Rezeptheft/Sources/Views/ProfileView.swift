@@ -20,6 +20,7 @@ struct ProfileView: View {
     @AppStorage(Prefs.householdKey) private var household = 2
     @AppStorage(Prefs.mealsKey) private var mealsRaw = "breakfast,lunch,dinner"
     @AppStorage(AppReset.generationKey) private var generation = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmDelete = false
     @State private var restoring = false
     @State private var restoreNote: String?
@@ -202,6 +203,16 @@ struct ProfileView: View {
                         }
                     }
                     .frame(minHeight: 44)
+                }
+            }
+            if LookVariant.isTestBuild {
+                line {
+                    choice(T("look.title")) {
+                        Picker(T("look.title"), selection: $lookRaw) {
+                            ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                        }
+                        .accessibilityIdentifier("profile.lookVariant")
+                    }
                 }
             }
         }

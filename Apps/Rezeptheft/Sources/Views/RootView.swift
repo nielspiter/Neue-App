@@ -14,6 +14,7 @@ struct RootView: View {
     @State private var shot: ShotScreen?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @MainActor private static var didSeed = false
 
     private struct TabItem: Identifiable {
@@ -124,7 +125,8 @@ struct RootView: View {
                 if !large {
                     HStack(alignment: .center, spacing: 0) {
                         ForEach(items) { tabButton($0, stretch: false) }
-                        Spacer(minLength: 8)
+                        // Neue Gestaltung: „+ Rezept“ steht nicht so dicht an „Einkauf“.
+                        Spacer(minLength: isNew ? 16 : 8)
                         plusButton(compact: false)
                     }
                 }
@@ -143,6 +145,8 @@ struct RootView: View {
     }
 
     private var large: Bool { typeSize.isAccessibilitySize }
+
+    private var isNew: Bool { LookVariant.shown(lookRaw) == .bold && !large }
 
     private func tabButton(_ item: TabItem, stretch: Bool) -> some View {
         let on = nav.tab == item.id
@@ -187,7 +191,7 @@ struct RootView: View {
                         .lineLimit(1)
                 }
             }
-            .padding(.horizontal, compact ? 12 : 16)
+            .padding(.horizontal, compact ? 12 : (isNew ? 14 : 16))
             .frame(minWidth: large ? 56 : 44, minHeight: large ? 56 : 44)
             .background(Capsule().fill(Palette.bg))
             .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
@@ -422,7 +426,11 @@ enum DemoData {
         // Eingekauft ist alles außer dem, was erst für die Shakshuka gebraucht wird.
         let bought = ShoppingBuilder.lines(entries: plan.filter { $0.recipeID != shakshuka.id }, recipes: [veg, apple, risotto],
                                            staples: Set(staples.map(\.currentKey)))
-        for line in bought { context.insert(ShoppingCheck(line: line, weekStart: week)) }
+        // `-shotMissing YES`: Für heute fehlen noch Zitronen, Brühe und Parmesan.
+        let offen: Set<ZutatForm> = UserDefaults.standard.bool(forKey: "shotMissing") ? [.zitrone, .bruehe, .parmesan] : []
+        for line in bought where !offen.contains(ZutatCache.form(line.name, unit: line.unit)) {
+            context.insert(ShoppingCheck(line: line, weekStart: week))
+        }
         try? context.save()
     }
 }

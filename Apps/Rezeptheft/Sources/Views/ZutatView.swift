@@ -100,6 +100,8 @@ struct BildAuftrag: Hashable, Sendable {
         case feld(step: Int?)
         /// Komposition füllt die Fläche und wird mittig beschnitten.
         case kachel
+        /// Kleine Kachel der Woche: näher heran als `kachel`, damit man das Gericht erkennt. `step` wie bei `feld`.
+        case fenster(step: Int?)
         /// Das fertige Gericht auf dem Teller.
         case gericht
         /// Eine Zutat ohne Grund.
@@ -198,6 +200,13 @@ enum MengenBildner {
             c.translateBy(x: CGFloat((auftrag.width - MengenBild.breite * b) / 2), y: CGFloat((auftrag.height - MengenBild.hoehe * b) / 2))
             c.scaleBy(x: CGFloat(b), y: CGFloat(b))
             maler.feld(plan, zutaten: auftrag.zutaten)
+        case .fenster(let step):
+            let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
+            // Ausschnitt 230 × 230 ab (60, 40), wie im Entwurf.
+            let b = max(auftrag.width, auftrag.height) / 230
+            c.scaleBy(x: CGFloat(b), y: CGFloat(b))
+            c.translateBy(x: -60, y: -40)
+            maler.feld(plan, zutaten: auftrag.zutaten, step: step, klein: true)
         case .gericht:
             let radius = max(20, min(auftrag.width * 0.4377, (auftrag.height - auftrag.oben - 36) / 2))
             c.translateBy(x: CGFloat(auftrag.width / 2), y: CGFloat(auftrag.oben + 4 + radius))
@@ -670,14 +679,23 @@ struct ZutatenReihe: View {
 struct RezeptBild: View {
     let recipe: SavedRecipe
     var width: CGFloat
+    /// Neue Woche: Ausschnitt mit den fehlenden Zutaten als blasse Umrisse. Nil = ganze Komposition wie in Listen.
+    var fehlt: Set<Int>?
 
     var body: some View {
         if let photo = recipe.vorschau(300) {
             FotoBild(image: photo, radius: width * 0.25)
                 .frame(width: width, height: width)
         } else {
-            ZutatenKachel(zutaten: recipe.zutaten, width: width)
+            kachel
         }
+    }
+
+    @MainActor
+    private var kachel: ZutatenKachel {
+        guard let fehlt else { return ZutatenKachel(zutaten: recipe.zutaten, width: width) }
+        if fehlt.isEmpty { return ZutatenKachel(zutaten: recipe.zutaten, width: width, art: .fenster(step: nil)) }
+        return ZutatenKachel(zutaten: MengenBild.mitLuecken(recipe.zutaten, fehlt: fehlt), width: width, art: .fenster(step: 0))
     }
 }
 
@@ -685,10 +703,11 @@ struct RezeptBild: View {
 struct ZutatenKachel: View {
     let zutaten: [RezeptZutat]
     var width: CGFloat
+    var art: BildAuftrag.Art = .kachel
 
     var body: some View {
         Group {
-            if zutaten.isEmpty { Palette.soft } else { MengenAnsicht(zutaten: zutaten) }
+            if zutaten.isEmpty { Palette.soft } else { MengenAnsicht(zutaten: zutaten, art: art) }
         }
         .frame(width: width, height: width)
         .clipShape(RoundedRectangle(cornerRadius: width * 0.25, style: .continuous))
@@ -824,6 +843,8 @@ struct WochenZeile: View {
         /// `nil` = freier Eintrag („Reste“).
         var recipe: SavedRecipe?
         var text = ""
+        /// Fehlende Zutaten, nur in der neuen Gestaltung gezeigt.
+        var fehlt: Set<Int> = []
     }
 
     struct Day: Identifiable {
@@ -835,10 +856,12 @@ struct WochenZeile: View {
 
     let days: [Day]
     var action: ((Date) -> Void)?
-    private let side: CGFloat = 42
+    var side: CGFloat = 42
+    /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht.
+    var neu = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        HStack(alignment: .top, spacing: neu ? StartMass.luecke : 0) {
             ForEach(days) { day in
                 if let action {
                     Button { action(day.id) } label: { column(day) }
@@ -849,7 +872,7 @@ struct WochenZeile: View {
                 }
             }
         }
-        .padding(.horizontal, -4)
+        .padding(.horizontal, neu ? 0 : -4)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
@@ -867,14 +890,15 @@ struct WochenZeile: View {
                 .frame(width: 20, height: 3)
         }
         .frame(maxWidth: .infinity, minHeight: 60)
-        .contentShape(Rectangle())
+        // Die Lücken gehören zur Tippfläche.
+        .contentShape(Rectangle().inset(by: neu ? -StartMass.luecke / 2 : 0))
     }
 
     @ViewBuilder
     private func picture(_ day: Day) -> some View {
         if let first = day.entries.first {
             if let recipe = first.recipe {
-                RezeptBild(recipe: recipe, width: side)
+                RezeptBild(recipe: recipe, width: side, fehlt: neu ? first.fehlt : nil)
             } else {
                 graue {
                     Text(first.text)

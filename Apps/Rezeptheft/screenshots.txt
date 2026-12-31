@@ -88,3 +88,17 @@ dunkel-rezept -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen recipe
 dunkel-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
 dunkel-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping
 light
+
+# Neue Gestaltung der Startseite (nur Testversionen); -shotMissing YES = für heute fehlen Zitronen, Brühe und Parmesan
+02n-start-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold
+02n-start-fehlt-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -shotMissing YES
+02-start-fehlt -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotMissing YES
+en-start-fehlt-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -shotMissing YES -app.language en
+fr-start-fehlt-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -shotMissing YES -app.language fr
+pl-start-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -app.language pl
+pl-start-fehlt-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -shotMissing YES -app.language pl
+gross-start-fehlt-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -shotMissing YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+dunkel-start-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold
+dunkel-start-fehlt-neu -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -lookVariant bold -shotMissing YES
+light

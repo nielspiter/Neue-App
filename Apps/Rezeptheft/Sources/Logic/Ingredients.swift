@@ -1177,6 +1177,13 @@ enum ShoppingMerger {
         return out
     }
 
+    /// Steht diese Zutat eines Rezepts in der Zeile mit dem Schlüssel `id`? Ohne Menge hängt sie an der Zeile mit Menge.
+    static func gehoert(_ line: IngredientLine, zu id: String) -> Bool {
+        let line = normalized(line)
+        let art = bucket(line)
+        return id == line.key + "|" + art || (art == "none" && id.hasPrefix(line.key + "|"))
+    }
+
     private static func bucket(_ line: IngredientLine) -> String {
         guard line.quantity != nil else { return "none" }
         guard let unit = line.unit else { return "count" }

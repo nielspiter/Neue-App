@@ -156,6 +156,27 @@ enum MengenBild {
         return zutat.lastStep < step ? .drin : .kommt
     }
 
+    /// Diese Zutaten färben den Topf; ohne sie bleibt ein Reisgericht hell.
+    private static let faerbend: Set<ZutatForm> = [
+        .tomate, .dose, .paprika, .chili, .moehre, .kuerbis, .rotebete, .rotweinGlas, .sojasosse, .senf, .linsen, .paprikapulver, .kurkuma,
+        .fleisch, .hackfleisch
+    ]
+
+    /// Brühe in einem hellen Reisgericht (Zitronen-Risotto) ist cremig, sonst kräftig orange.
+    static func helleBruehe(_ list: [RezeptZutat]) -> Bool {
+        let formen = Set(list.map(\.form))
+        return formen.contains(.reis) && formen.isDisjoint(with: faerbend)
+    }
+
+    /// Was heute noch fehlt, steht nur als Umriss da. Zeigen mit `.feld(step: 0)` oder `.fenster(step: 0)`; die Anordnung bleibt gleich.
+    static func mitLuecken(_ list: [RezeptZutat], fehlt: Set<Int>) -> [RezeptZutat] {
+        list.enumerated().map { index, zutat -> RezeptZutat in
+            var out = zutat
+            out.steps = fehlt.contains(index) ? [1] : [0]
+            return out
+        }
+    }
+
     // MARK: Plan
 
     private struct Element {

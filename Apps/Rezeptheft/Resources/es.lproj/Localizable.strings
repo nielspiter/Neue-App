@@ -521,3 +521,9 @@
 "backup.done" = "Importadas: %d. Ya estaban: %d.";
 "backup.failed" = "No se pudo importar este archivo. No se ha cambiado nada.";
 "shop.undo.deleted" = "%@ eliminado";
+"home.shop.for.today" = "Para hoy";
+"home.shop.for.dish" = "Para %1$@ el %2$@";
+"home.shop.for.todayAnd" = "Para hoy y el %@";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

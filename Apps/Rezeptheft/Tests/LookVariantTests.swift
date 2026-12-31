@@ -1,0 +1,144 @@
+import XCTest
+import PhotoCore
+@testable import Rezeptheft
+
+/// Neue Gestaltung der Startseite (`LookVariant.bold`): Schalter, fehlende Zutaten, wofür der Einkauf ist, Maße.
+final class LookVariantTests: XCTestCase {
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic, "im Store gilt eine gespeicherte Wahl nicht")
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+    }
+
+    func testDeleteAllResetsTheLook() throws {
+        let suite = "rezeptheft.look"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("bold", forKey: LookVariant.storageKey)
+        AppReset.clearDefaults(defaults, inbox: SharedInbox(defaults: defaults))
+        XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
+    }
+
+    // MARK: Was fehlt
+
+    private let risotto = ["320 g Risottoreis", "1 Zwiebel, fein gewürfelt", "2 Zitronen, Saft und Schale", "1 l Gemüsebrühe, heiß",
+                           "120 ml Weißwein", "60 g Parmesan, gerieben", "40 g Butter"]
+    private let shakshuka = ["4 Eier", "400 g Tomaten aus der Dose", "2 Zwiebeln", "etwas Feta nach Geschmack"]
+
+    private func lines(_ texts: [String]) -> [IngredientLine] { texts.map(IngredientParser.parse) }
+
+    /// Beide Gerichte auf der Liste; `bought`: Namen, die schon ganz besorgt sind, `half`: Name mit einer kleineren Menge.
+    private func rows(bought: Set<String>, half: [String: Double] = [:]) -> [ShoppingProgress.Row] {
+        var items: [ShoppingMerger.Item] = []
+        for line in lines(risotto) { items.append(ShoppingMerger.Item(line: line, recipe: "Risotto")) }
+        for line in lines(shakshuka) { items.append(ShoppingMerger.Item(line: line, recipe: "Shakshuka")) }
+        let merged = ShoppingMerger.merge(items)
+        var checks: [ShoppingProgress.Check] = []
+        for line in merged {
+            if let amount = half[line.name] {
+                checks.append(ShoppingProgress.Check(key: line.id, quantity: amount, unit: line.unit))
+            } else if bought.contains(line.name) {
+                checks.append(ShoppingProgress.Check(key: line.id, quantity: line.quantity, unit: line.unit))
+            }
+        }
+        return ShoppingProgress.rows(merged, checks: checks)
+    }
+
+    func testGapsPointToTheIngredientsOfTheRecipe() {
+        let list = rows(bought: ["Risottoreis", "Weißwein", "Butter"], half: ["Zwiebeln": 1])
+        let gaps = Luecken.finde(lines(risotto), rows: list, recipe: "Risotto")
+        XCTAssertEqual(gaps.map(\.zutat), [2, 3, 5], "Zitronen, Brühe, Parmesan; die eine Zwiebel reicht heute")
+        XCTAssertEqual(gaps.count, ShoppingProgress.missing(list, for: "Risotto"))
+        XCTAssertEqual(gaps.map(\.teil), [false, false, false])
+        let later = Luecken.finde(lines(shakshuka), rows: list, recipe: "Shakshuka", before: ["Risotto"])
+        XCTAssertEqual(later.map(\.zutat), [0, 1, 2, 3])
+        XCTAssertEqual(later.map(\.teil), [false, false, true, false], "eine von drei Zwiebeln ist da")
+        XCTAssertTrue(Luecken.finde(lines(risotto), rows: [], recipe: "Risotto").isEmpty)
+    }
+
+    func testLabelsNameTheMostImportantGaps() {
+        let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
+        let gaps = [1, 2, 3, 5].map { Luecke(zutat: $0, teil: false) }
+        XCTAssertEqual(Luecken.schilder(gaps, zutaten: zutaten).map(\.zutat), [2, 3, 1])
+        XCTAssertTrue(Luecken.schilder([Luecke(zutat: 99, teil: false)], zutaten: zutaten).isEmpty)
+    }
+
+    /// Umriss statt Farbe, aber dieselbe Anordnung.
+    func testGapsBecomeOutlines() {
+        let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
+        let open = MengenBild.mitLuecken(zutaten, fehlt: [2, 3])
+        XCTAssertEqual(open.map { MengenBild.stand($0, step: 0) }, [.jetzt, .jetzt, .kommt, .kommt, .jetzt, .jetzt, .jetzt])
+        XCTAssertEqual(MengenBild.plan(open), MengenBild.plan(zutaten))
+    }
+
+    private func pixels(_ order: BildAuftrag) throws -> Data {
+        let made = try XCTUnwrap(MengenBildner.zeichne(order))
+        let raw: CFData = try XCTUnwrap(made.image.dataProvider?.data)
+        return raw as Data
+    }
+
+    func testTileDrawsGapsAndWhole() throws {
+        let zutaten = Zutaten.make(title: "Shakshuka", ingredients: lines(shakshuka), steps: [])
+        let whole = BildAuftrag(art: .fenster(step: nil), zutaten: zutaten, width: 46, height: 46, scale: 2)
+        let open = BildAuftrag(art: .fenster(step: 0), zutaten: MengenBild.mitLuecken(zutaten, fehlt: [0, 1, 2, 3]), width: 46, height: 46, scale: 2)
+        let a = try pixels(whole)
+        let b = try pixels(open)
+        XCTAssertNotEqual(a, b)
+        // Auch wenn alles fehlt, bleibt das Gericht zu erkennen: mehr als nur der Grund.
+        let empty = BildAuftrag(art: .fenster(step: nil), zutaten: [], width: 46, height: 46, scale: 2)
+        let plain = try pixels(empty)
+        XCTAssertGreaterThan(Set(b).count, Set(plain).count)
+    }
+
+    // MARK: Brühe
+
+    func testPaleBrothOnlyInPaleRiceDishes() {
+        func hell(_ texts: [String]) -> Bool { MengenBild.helleBruehe(Zutaten.make(title: "", ingredients: lines(texts), steps: [])) }
+        XCTAssertTrue(hell(risotto))
+        XCTAssertFalse(hell(["300 g Reis", "1 l Gemüsebrühe", "400 g Tomaten"]), "Tomatenreis")
+        XCTAssertFalse(hell(["200 g Linsen", "1 l Gemüsebrühe", "2 Karotten"]), "Suppe bleibt kräftig")
+    }
+
+    // MARK: Wofür
+
+    private let friday = Luecken.Mahl(tag: "2027-01-15", recipe: "Risotto")
+    private let saturday = Luecken.Mahl(tag: "2027-01-16", recipe: "Shakshuka")
+
+    func testShoppingSaysWhatItIsFor() {
+        let heute = "2027-01-15"
+        let allRisotto: Set<String> = ["Risottoreis", "Zitronen", "Gemüsebrühe", "Weißwein", "Parmesan", "Butter"]
+        let normal = rows(bought: allRisotto, half: ["Zwiebeln": 1])
+        XCTAssertEqual(Luecken.wofuer(normal, mahle: [friday, saturday], heute: heute), .gericht("Shakshuka", tag: "2027-01-16"))
+        let open = rows(bought: ["Risottoreis"], half: ["Zwiebeln": 1])
+        XCTAssertEqual(Luecken.wofuer(open, mahle: [friday, saturday], heute: heute), .heuteUnd(tag: "2027-01-16"))
+        let todayOnly = rows(bought: ["Eier", "Tomaten aus der Dose", "Zwiebeln", "Feta"])
+        let sameDay = [friday, Luecken.Mahl(tag: heute, recipe: "Shakshuka")]
+        XCTAssertEqual(Luecken.wofuer(todayOnly, mahle: sameDay, heute: heute), .heute)
+        // Etwas auf der Liste gehört zu keinem kommenden Gericht: lieber nichts sagen.
+        XCTAssertNil(Luecken.wofuer(open, mahle: [saturday], heute: heute))
+        XCTAssertNil(Luecken.wofuer([], mahle: [friday], heute: heute))
+    }
+
+    // MARK: Maße
+
+    func testWeekFitsAndStaysTappable() {
+        for breite in [CGFloat(320), 375, 393, 402, 420, 440] {
+            let side = StartMass.kachel(seite: breite)
+            XCTAssertLessThanOrEqual(side * 7 + StartMass.luecke * 6, breite - 40 + 0.001, "\(breite)")
+            XCTAssertLessThanOrEqual(side, 48)
+        }
+        XCTAssertGreaterThanOrEqual(StartMass.kachel(seite: 375), 42)
+        XCTAssertGreaterThanOrEqual(StartMass.kachel(seite: 402), 46)
+    }
+
+    /// SE und Air: Unter dem Bild bleibt Platz für Titel, Knöpfe, Woche und Einkauf.
+    func testPictureLeavesRoomForThePage() {
+        XCTAssertEqual(StartMass.bild(ganz: 352, sichtbar: 605), 236)
+        XCTAssertEqual(StartMass.bild(ganz: 414, sichtbar: 778), 394)
+        XCTAssertEqual(StartMass.bild(ganz: 425, sichtbar: 816), 425)
+    }
+}

@@ -521,3 +521,9 @@
 "backup.done" = "Neu eingelesen: %d. Schon vorhanden: %d.";
 "backup.failed" = "Diese Datei ließ sich nicht einlesen. Es wurde nichts verändert.";
 "shop.undo.deleted" = "%@ gelöscht";
+"home.shop.for.today" = "Für heute";
+"home.shop.for.dish" = "Für %1$@ am %2$@";
+"home.shop.for.todayAnd" = "Für heute und %@";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

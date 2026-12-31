@@ -160,7 +160,9 @@ struct MengenMaler {
     // MARK: Feld
 
     /// Alle Zutaten im Feld 400 × 310. `step`: Stand beim Kochen (voll, blass, nur Linien).
-    func feld(_ plan: MengenPlan, zutaten: [RezeptZutat], step: Int? = nil, zonen: [FreieZone] = []) {
+    /// `klein`: In einer kleinen Kachel sind reine Linien nicht zu erkennen; was noch kommt, ist dort blass mit einem Rand.
+    func feld(_ plan: MengenPlan, zutaten: [RezeptZutat], step: Int? = nil, zonen: [FreieZone] = [], klein: Bool = false) {
+        let hell = MengenBild.helleBruehe(zutaten)
         func stand(_ index: Int) -> ZutatStand {
             index < zutaten.count ? MengenBild.stand(zutaten[index], step: step) : .jetzt
         }
@@ -171,8 +173,13 @@ struct MengenMaler {
         for stueck in fluss + fest {
             let box = Self.kasten(stueck.x, stueck.y, stueck.r * 1.3, stueck.r * 1.3)
             switch stand(stueck.zutat) {
-            case .jetzt: an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r) }
-            case .drin: blass(0.3, in: box) { an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r) } }
+            case .jetzt: an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) }
+            case .drin: blass(0.3, in: box) { an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) } }
+            case .kommt where klein:
+                blass(0.62, in: box) { an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) } }
+                if !Stoff.von(stueck.form).istBlock {
+                    kontur(CGPath(ellipseIn: Self.kasten(stueck.x, stueck.y, stueck.r, stueck.r), transform: nil), 5, 0.7)
+                }
             case .kommt: an(stueck.x, stueck.y) { skizze.zeichne(stueck.form, copy: stueck.copy, r: stueck.r) }
             }
         }
@@ -188,6 +195,8 @@ struct MengenMaler {
             switch stand(haufen.zutat) {
             case .jetzt: draw()
             case .drin: blass(0.3, in: CGRect(x: -40, y: -40, width: MengenBild.breite + 80, height: MengenBild.hoehe + 120), draw)
+            case .kommt where klein:
+                blass(0.5, in: CGRect(x: -40, y: -40, width: MengenBild.breite + 80, height: MengenBild.hoehe + 120), draw)
             case .kommt:
                 for t in sichtbar {
                     an(t.x, t.y, Self.grad(t.turn.rounded(.down))) { zeichen(korn, z: z, farben, turn: t.turn, umriss: true) }
@@ -239,8 +248,11 @@ struct MengenMaler {
         }
     }
 
-    private func zeichne(_ form: ZutatForm, copy: Int, r: Double) {
-        let stoff = Stoff.von(form)
+    /// Cremige Brühe für helle Gerichte: Orange passt nicht zu Zitrone und Reis.
+    private static let helleBruehe = Stoff(.fluss(.topf), [0xFFF0BF, 0xFFFBE8], grund: 0xFFE873, .weg)
+
+    private func zeichne(_ form: ZutatForm, copy: Int, r: Double, hell: Bool = false) {
+        let stoff = hell && form == .bruehe ? Self.helleBruehe : Stoff.von(form)
         zeichne(stoff, r: r, zufall: Zufall(Self.saat(form, copy)))
     }
 

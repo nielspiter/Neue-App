@@ -37,6 +37,13 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 | Ketoblick | Kohlenhydrate je Mahlzeit | Kohlenhydrate, Teller-Foto |
 | GainPlate | Kalorien und Eiweiß für den Aufbau | Kalorien, Ziele, Verlauf |
 
+## Neue Gestaltung zum Testen
+Startseite zusätzlich in einer neuen Fassung: Fehlt für heute etwas, stehen diese Zutaten im Bild nur als Umriss mit Schild (höchstens drei), darunter „Zum Einkauf“ neben „Jetzt kochen“.
+Die Woche hat größere Kacheln mit Abstand, fehlende Zutaten kommender Gerichte sind dort blass mit Rand. Unter „Einkauf der Woche“ steht wofür („Für Shakshuka am Samstag“), nur wenn es
+für alle offenen Zeilen stimmt. Rechnung: `Sources/Logic/Luecken.swift`. Sehr große Schrift: bisheriger Aufbau. Umschalten: Einstellungen, App, letzte Zeile, nur in Testversionen
+(`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+In beiden Fassungen: Die Brühe ist in hellen Reisgerichten cremig statt orange (`MengenBild.helleBruehe`).
+
 ## Datenblatt
 Gespeichert nur auf dem iPhone. An uns oder eine KI geht **nichts**. Beim Import eines Links lädt das iPhone nur diese eine
 Webseite und ihr Rezeptbild (wie ein Browser). Texterkennung mit Apple Vision auf dem Gerät. Eigene Rezeptfotos wählt der Nutzer aus der Mediathek (ohne Freigabe der ganzen Mediathek); sie werden verkleinert im Rezept gespeichert. Timer-Mitteilungen plant das iPhone selbst (kein Server). Käufe über Apple.

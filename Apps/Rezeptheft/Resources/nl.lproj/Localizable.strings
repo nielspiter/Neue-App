@@ -521,3 +521,9 @@
 "backup.done" = "Ingelezen: %d. Al aanwezig: %d.";
 "backup.failed" = "Dit bestand kon niet worden ingelezen. Er is niets veranderd.";
 "shop.undo.deleted" = "%@ verwijderd";
+"home.shop.for.today" = "Voor vandaag";
+"home.shop.for.dish" = "Voor %1$@ op %2$@";
+"home.shop.for.todayAnd" = "Voor vandaag en %@";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

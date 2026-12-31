@@ -521,3 +521,9 @@
 "backup.done" = "Wczytane: %d. Już były: %d.";
 "backup.failed" = "Nie udało się wczytać tego pliku. Nic nie zostało zmienione.";
 "shop.undo.deleted" = "Usunięto: %@";
+"home.shop.for.today" = "Na dziś";
+"home.shop.for.dish" = "Na: %1$@ (%2$@)";
+"home.shop.for.todayAnd" = "Na: dziś, %@";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

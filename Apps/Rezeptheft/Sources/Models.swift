@@ -409,6 +409,11 @@ enum ShoppingProgress {
     /// Zahl der Zutaten, die für ein Rezept noch fehlen. `before`: Rezepte, die bis dahin auch dran sind. Reicht das schon
     /// Besorgte für alle zusammen, fehlt nichts („2 Zwiebeln für morgen“ zählen heute nicht mit).
     static func missing(_ rows: [Row], for recipe: String, before: Set<String> = []) -> Int {
+        missingRows(rows, for: recipe, before: before).count
+    }
+
+    /// Die Zeilen dazu, nach derselben Regel.
+    static func missingRows(_ rows: [Row], for recipe: String, before: Set<String> = []) -> [Row] {
         let sooner = before.union([recipe])
         return rows.filter { row in
             guard row.state == .open, row.full.recipes.contains(recipe) else { return false }
@@ -416,7 +421,7 @@ enum ShoppingProgress {
             let parts = row.full.parts.filter { sooner.contains($0.recipe) }
             guard !parts.isEmpty, parts.allSatisfy({ $0.quantity != nil }) else { return true }
             return parts.compactMap(\.quantity).reduce(0, +) > had * 1.01 + 0.001
-        }.count
+        }
     }
 
     static func rows(_ lines: [ShoppingLine], checks: [Check]) -> [Row] {
