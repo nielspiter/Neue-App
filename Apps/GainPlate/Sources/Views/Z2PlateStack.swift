@@ -130,9 +130,7 @@ struct Z2PlateStackChart: View {
             goalStack(layout)
             // Linien vor den Tellern: So sind sie ganz zu sehen und enden in ihren Kreisen. Ein schmaler heller Saum löst die Kurve vom Teller.
             plannedDots(layout, now: now, goal: goal)
-            let curve = Z2WeightCurve(points: trend(layout, start: start, now: now), isPlaced: true)
-            curve.stroke(style.background.color, style: StrokeStyle(lineWidth: 7.5, lineCap: .round, lineJoin: .round))
-            curve.stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+            line(trend(layout, start: start, now: now))
             circles(start: start, now: now, goal: goal)
             labels(layout, start: start, now: now, goal: goal)
             axis(layout)
@@ -140,6 +138,14 @@ struct Z2PlateStackChart: View {
     }
 
     // MARK: Linien
+
+    private func line(_ points: [CGPoint]) -> some View {
+        let curve = Z2WeightCurve(points: points, isPlaced: true)
+        return ZStack {
+            curve.stroke(style.background.color, style: StrokeStyle(lineWidth: 7.5, lineCap: .round, lineJoin: .round))
+            curve.stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+        }
+    }
 
     /// Die geglättete Kurve zwischen den ersten beiden Stapeln, Anfang und Ende auf den Punkten.
     private func trend(_ layout: Z2PlateStackLayout, start: CGPoint, now: CGPoint) -> [CGPoint] {
