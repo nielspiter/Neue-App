@@ -1,3 +1,4 @@
 /* Erzeugt mit tools/texte.py */
 "CFBundleDisplayName" = "Haarbild";
 "NSCameraUsageDescription" = "Haarbild usa la cámara para fotos de la línea frontal, la parte alta y la coronilla. Solo se envían para el análisis.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

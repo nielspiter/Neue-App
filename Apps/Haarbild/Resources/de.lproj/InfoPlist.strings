@@ -1,3 +1,4 @@
 /* Erzeugt mit tools/texte.py */
 "CFBundleDisplayName" = "Haarbild";
 "NSCameraUsageDescription" = "Haarbild nutzt die Kamera für Fotos von Haaransatz, Oberkopf und Wirbel. Sie werden nur zur Auswertung verschickt.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

@@ -1,3 +1,4 @@
 /* Erzeugt mit tools/texte.py */
 "CFBundleDisplayName" = "Haarbild";
 "NSCameraUsageDescription" = "Haarbild uses the camera for photos of your hairline, top and crown. They are sent only for the analysis.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

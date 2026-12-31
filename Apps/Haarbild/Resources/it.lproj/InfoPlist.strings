@@ -1,3 +1,4 @@
 /* Erzeugt mit tools/texte.py */
 "CFBundleDisplayName" = "Haarbild";
 "NSCameraUsageDescription" = "Haarbild usa la fotocamera per foto di attaccatura, sommità e vertice. Vengono inviate solo per l’analisi.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";
