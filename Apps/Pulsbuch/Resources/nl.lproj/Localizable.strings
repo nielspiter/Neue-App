@@ -105,6 +105,7 @@
 "history.open" = "Toont alle metingen van deze dag";
 "history.single" = "%1$d van %2$d binnen doel";
 "legend.over" = "Buiten doel: boven vanaf %1$d of onder vanaf %2$d";
+"legend.over.short" = "Buiten doel: vanaf %1$d / %2$d mmHg";
 "me.backup" = "Bij een nieuwe iPhone gaan uw metingen mee met de reservekopie van de iPhone. Met de export bewaart u een aparte kopie.";
 "me.data" = "Gegevens en privacy";
 "me.delete" = "Alle gegevens verwijderen";

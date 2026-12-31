@@ -27,7 +27,7 @@ struct ReportView: View {
 
     /// Höhen einer Spur, die größte zuerst. Die neue Gestaltung gibt dem Diagramm den Platz, der sonst über dem Knopf leer bliebe.
     static let heights: [CGFloat] = [110, 80, 30]
-    static let boldHeights: [CGFloat] = [216, 190, 164, 136, 104, 58]
+    static let boldHeights: [CGFloat] = [212, 200, 184, 160, 116, 58]
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -256,7 +256,7 @@ struct ReportView: View {
     }
 
     /// Groß das Ergebnis in einem Satz, „20 von 28 Morgen im Ziel“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
-    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), die Einheit steht rechts unter dem Diagramm.
+    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), die Einheit steht unter dem Diagramm.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
@@ -272,13 +272,11 @@ struct ReportView: View {
                     if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
                 }
                 if !isLocked, let target {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        if Self.hasOver(values, part, target: target) { OverKey(target: target) }
-                        // Neben dem höchsten Wert sah die Einheit aus, als gehöre sie nur zu ihm.
-                        if hasLead {
-                            Spacer(minLength: 0)
-                            unit.fixedSize()
-                        }
+                    if Self.hasOver(values, part, target: target) {
+                        // Die Einheit steht mit im Satz. Neben dem höchsten Wert sah sie aus, als gehöre sie nur zu ihm.
+                        OverKey(target: target, isShort: hasLead)
+                    } else if hasLead {
+                        unit.fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
                     }
                 }
             }

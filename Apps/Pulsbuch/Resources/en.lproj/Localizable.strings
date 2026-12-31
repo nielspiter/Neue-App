@@ -105,6 +105,7 @@
 "history.open" = "Shows every reading of this day";
 "history.single" = "%1$d of %2$d in target";
 "legend.over" = "Not in target: upper from %1$d or lower from %2$d";
+"legend.over.short" = "Not in target: from %1$d / %2$d mmHg";
 "me.backup" = "When you move to a new iPhone, your readings come along with the iPhone backup. Use the export to keep a separate copy.";
 "me.data" = "Data and privacy";
 "me.delete" = "Delete all data";

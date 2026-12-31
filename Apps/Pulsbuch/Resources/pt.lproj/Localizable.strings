@@ -105,6 +105,7 @@
 "history.open" = "Mostra todas as medições deste dia";
 "history.single" = "%1$d de %2$d no objetivo";
 "legend.over" = "Fora do objetivo: máxima a partir de %1$d ou mínima a partir de %2$d";
+"legend.over.short" = "Fora do objetivo: desde %1$d / %2$d mmHg";
 "me.backup" = "Ao mudar de iPhone, as medições seguem com a cópia de segurança do iPhone. Com a exportação guarda uma cópia à parte.";
 "me.data" = "Dados e privacidade";
 "me.delete" = "Eliminar todos os dados";

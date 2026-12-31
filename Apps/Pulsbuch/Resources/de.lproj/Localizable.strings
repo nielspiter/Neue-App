@@ -105,6 +105,7 @@
 "history.open" = "Zeigt alle Messungen dieses Tages";
 "history.single" = "%1$d von %2$d im Ziel";
 "legend.over" = "Nicht im Ziel: oben ab %1$d oder unten ab %2$d";
+"legend.over.short" = "Nicht im Ziel: ab %1$d / %2$d mmHg";
 "me.backup" = "Beim Wechsel auf ein neues iPhone kommen Ihre Messungen mit der Sicherung des iPhones mit. Einzeln sichern Sie sie mit dem Export.";
 "me.data" = "Daten und Datenschutz";
 "me.delete" = "Alle Daten löschen";

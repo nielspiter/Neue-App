@@ -832,10 +832,17 @@ struct PartMark: View {
 /// Punkt in Himbeere und die Grenzen in Worten: „Nicht im Ziel: oben ab 135 oder unten ab 85“.
 struct OverKey: View {
     let target: TargetRange
+    /// Bericht, neue Gestaltung: kurz mit Einheit in einer Zeile, „ab 135 / 85 mmHg“.
+    var isShort = false
 
     /// Eine Zahl bricht nie allein um: „ab 85“ bleibt zusammen.
     private var text: String {
-        [target.systolicBelow, target.diastolicBelow].reduce(T("legend.over", target.systolicBelow, target.diastolicBelow)) {
+        if isShort {
+            let line: String = T("legend.over.short", target.systolicBelow, target.diastolicBelow)
+            let values: String = "\(target.systolicBelow) / \(target.diastolicBelow) mmHg"
+            return line.replacingOccurrences(of: values, with: values.replacingOccurrences(of: " ", with: "\u{00A0}"))
+        }
+        return [target.systolicBelow, target.diastolicBelow].reduce(T("legend.over", target.systolicBelow, target.diastolicBelow)) {
             $0.replacingOccurrences(of: " \($1)", with: "\u{00A0}\($1)")
         }
     }
