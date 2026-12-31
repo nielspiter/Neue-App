@@ -172,6 +172,18 @@ final class BoldStageTests: XCTestCase {
 
     // MARK: Beispiele für Bildschirmfotos
 
+    /// Sechs Teile auf dem iPhone SE: Kein Name steht auf einem anderen, alle bleiben in der Fläche.
+    func testNamesNeverShareOnePlace() {
+        let kinds: [GarmentCategory] = [.outerwear, .top, .bottom, .shoes, .bag, .accessory]
+        for height in stride(from: CGFloat(320), through: 620, by: 20) {
+            let tops: [CGFloat] = StagePlan.labels(kinds, height: height)
+            for index in tops.indices.dropFirst() {
+                XCTAssertGreaterThanOrEqual(tops[index] - tops[index - 1], 52, "\(height)")
+            }
+            XCTAssertLessThanOrEqual((tops.last ?? 0) + 52, height)
+        }
+    }
+
     #if DEBUG
     func testSeedsForSpecialPictures() throws {
         let container = try ModelContainer(for: Garment.self, Look.self, WearEvent.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))

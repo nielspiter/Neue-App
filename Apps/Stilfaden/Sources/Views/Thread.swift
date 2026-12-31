@@ -667,10 +667,20 @@ enum StagePlan {
     /// Bei mehr als drei Namen rücken sie zusammen.
     static func isCompact(_ kinds: [GarmentCategory]) -> Bool { kinds.count > 3 }
 
+    /// Reicht die Höhe nicht für alle Namen (sechs Teile auf dem iPhone SE), entfallen die kleinen Bilder neben Tasche und Zubehör.
+    static func showsBesidePicture(_ kinds: [GarmentCategory], height: CGFloat) -> Bool {
+        let compact = isCompact(kinds)
+        return kinds.reduce(0) { $0 + block($1, compact: compact) } <= height
+    }
+
     /// Oberkanten der Namen: jeder auf Höhe seines Teils, keiner über einem anderen, alle in der Fläche.
     static func labels(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem) -> [CGFloat] {
         let scale = height / tall(kinds, hem: hem), compact = isCompact(kinds)
-        let blocks = kinds.map { block($0, compact: compact) }
+        let pictures = showsBesidePicture(kinds, height: height)
+        let blocks: [CGFloat] = kinds.map { pictures ? block($0, compact: compact) : (compact ? 64 : 92) }
+        let sum: CGFloat = blocks.reduce(0, +)
+        // Notfalls stehen alle Namen in gleichen Abständen, nie zwei auf derselben Stelle.
+        if sum > height, !kinds.isEmpty { return kinds.indices.map { CGFloat($0) * height / CGFloat(kinds.count) } }
         var tops: [CGFloat] = []
         var free: CGFloat = 0
         for (index, kind) in kinds.enumerated() {

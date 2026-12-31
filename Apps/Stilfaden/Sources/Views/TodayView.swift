@@ -716,6 +716,7 @@ struct OutfitStage: View {
             let tall = StagePlan.tall(kinds, hem: hem), needle = StagePlan.needle(kinds, hem: hem)
             let scale = Scale(geo.size, tall: tall)
             let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem)
+            let pictures = StagePlan.showsBesidePicture(kinds, height: tall * scale.factor)
             ZStack(alignment: .topLeading) {
                 Color.clear
                 Twine(line: ThreadPath(line: StagePlan.arcs(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn, ends: .both)
@@ -734,7 +735,7 @@ struct OutfitStage: View {
                 Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, length: 92 * scale.factor / 0.924)
                     .zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
-                    PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds)) { onTap(garment) }
+                    PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds), showsPicture: pictures) { onTap(garment) }
                         .frame(width: scale.labelWidth, alignment: .leading)
                         .offset(x: scale.labelX, y: tops[index])
                         .zIndex(30)
@@ -787,13 +788,14 @@ struct PieceLabel: View {
     let garment: Garment
     let owned: [GarmentCategory: Int]?
     let compact: Bool
+    var showsPicture = true
     let onSwap: () -> Void
 
     private var isOnly: Bool { (owned?[garment.category] ?? 0) <= 1 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if StagePlan.isBeside(garment.category) {
+            if showsPicture && StagePlan.isBeside(garment.category) {
                 GarmentPiece(garment: garment).frame(maxWidth: 90, alignment: .leading).frame(height: compact ? 40 : 70).padding(.bottom, 4)
             }
             if compact && owned != nil && !isOnly {
