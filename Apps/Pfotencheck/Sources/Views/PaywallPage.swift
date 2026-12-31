@@ -18,6 +18,13 @@ struct PlanLine: Identifiable, Equatable {
         return T(isYearly ? "paywall.cta.year" : "paywall.cta.month")
     }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -74,6 +81,7 @@ struct PaywallPage: View {
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
+    @ScaledMetric(relativeTo: .footnote) private var linkSize: CGFloat = 13
     @State private var notice: PurchaseNotice?
     @State private var promise: Reminders.Promise = .none
 
@@ -163,6 +171,7 @@ struct PaywallPage: View {
                     plans
                     if !isLarge { finePrint.padding(.top, 2) }
                     buyButton.padding(.top, 10)
+                    if isLarge { renewalLine.padding(.top, 6) }
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
                 .fixedSize(horizontal: false, vertical: true)
@@ -173,14 +182,30 @@ struct PaywallPage: View {
         }
     }
 
+    /// Alle drei Verweise gleich groß: so groß, wie sie zusammen in die Zeile passen.
     private var links: some View {
-        HStack(spacing: 8) {
-            restoreLink
-            Spacer(minLength: 0)
-            termsLink
-            Spacer(minLength: 0)
-            privacyLink
+        ViewThatFits(in: .horizontal) {
+            linkRow(1)
+            linkRow(0.92)
+            linkRow(0.84)
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink
+                termsLink
+                privacyLink
+            }
+            .font(.system(size: linkSize))
         }
+    }
+
+    private func linkRow(_ share: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            restoreLink.fixedSize()
+            Spacer(minLength: 0)
+            termsLink.fixedSize()
+            Spacer(minLength: 0)
+            privacyLink.fixedSize()
+        }
+        .font(.system(size: linkSize * share))
     }
 
     private func headline(_ font: Font) -> some View {
@@ -317,6 +342,19 @@ struct PaywallPage: View {
         }
     }
 
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(AppFont.text(.footnote))
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
+        }
+    }
+
     // MARK: Kleingedrucktes
 
     @ViewBuilder
@@ -347,7 +385,8 @@ struct PaywallPage: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? AppFont.body : AppFont.text(.caption))
+                // Sonst gilt die Schrift der Zeile, siehe `linkRow`.
+                .transformEnvironment(\.font) { if isLarge { $0 = AppFont.body } }
                 .foregroundStyle(Palette.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

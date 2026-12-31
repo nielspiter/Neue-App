@@ -502,6 +502,7 @@
 "paywall.cta.month" = "Abbonati al mese";
 "paywall.terms.trial" = "Dal giorno %1$@: %2$@, si rinnova da solo. Si disdice fino a 24 ore prima nelle impostazioni dell’iPhone.";
 "paywall.terms.today" = "%@ da oggi, si rinnova da solo. Si disdice fino a 24 ore prima della scadenza nelle impostazioni dell’iPhone.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "paywall.reminder" = "Te lo ricordiamo il giorno %d.";
 "paywall.reminder.ask" = "Se vuoi, te lo ricordiamo il giorno %d.";
 "paywall.example.dog" = "Esempio: Bello, zampa";

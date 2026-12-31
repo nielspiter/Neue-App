@@ -502,6 +502,7 @@
 "paywall.cta.month" = "Maandabonnement nemen";
 "paywall.terms.trial" = "Vanaf %1$@ %2$@, wordt verlengd. Tot 24 uur ervoor op te zeggen in de iPhone-instellingen.";
 "paywall.terms.today" = "%@ vanaf vandaag, wordt verlengd. Tot 24 uur voor het einde op te zeggen in de iPhone-instellingen.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "paywall.reminder" = "Op dag %d herinneren we je eraan.";
 "paywall.reminder.ask" = "Als je wilt, herinneren we je op dag %d.";
 "paywall.example.dog" = "Voorbeeld: Bello, poot";

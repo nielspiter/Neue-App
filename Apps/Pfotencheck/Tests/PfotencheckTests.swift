@@ -780,6 +780,8 @@ final class PfotencheckTests: XCTestCase {
         for code in AppLang.codes {
             inLanguage(code) {
                 XCTAssertTrue(year.terms(now: .now).contains("35,99"), code)
+                XCTAssertTrue(year.renewalLine.contains("35,99"), "Betrag und Verlängerung stehen fest am Knopf")
+                XCTAssertNotEqual(year.renewalLine, T("paywall.renewsLine"))
                 XCTAssertTrue(month.terms(now: .now).contains("4,49"), code)
             }
         }
