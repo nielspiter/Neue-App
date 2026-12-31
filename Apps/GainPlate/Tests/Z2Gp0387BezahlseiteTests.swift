@@ -23,6 +23,11 @@ final class Z2Gp0387BezahlseiteTests: XCTestCase {
 
     func testButtonAlwaysCarriesTheFullPrice() {
         for days in [0, 14] { XCTAssertTrue(offer(trialDays: days).buttonPrice.contains("29,99 €")) }
+        for days in [0, 14] {
+            let line: String = offer(trialDays: days).renewalLine
+            XCTAssertTrue(line.contains(offer(trialDays: days).buttonPrice), "Betrag und Verlängerung stehen fest am Knopf")
+            XCTAssertGreaterThan(line.count, offer(trialDays: days).buttonPrice.count + 5)
+        }
         XCTAssertTrue(offer(trialDays: 14).buttonTitle.contains("14"))
         XCTAssertTrue(offer(trialDays: 14, perMonth: "2,50 €").note?.contains("2,50 €") ?? false)
         XCTAssertNil(offer(trialDays: 14).note, "ohne günstigeren Monatspreis keine Aussage")

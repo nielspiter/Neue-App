@@ -162,9 +162,12 @@ struct Z2MealsTabView: View {
                         }
                         let open: Bool = expandedKinds.contains(group.kind)
                         let shown: [Meal] = Z2ShortList.shown(group.meals, expanded: open)
+                        // Der nächste Kopf bringt mit seiner Tippfläche schon Luft mit: zusammen rund 32 Punkt bis zu seiner Schrift.
+                        let isLastGroup: Bool = group.kind == overviewGroups(lastEaten).last?.kind
                         ForEach(shown) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal,
-                                edge: (meal.id == shown.first?.id, meal.id == shown.last?.id)) {
+                                edge: (meal.id == shown.first?.id, meal.id == shown.last?.id),
+                                gapAfter: isLastGroup ? style.spacing.l : style.spacing.xs) {
                                 again(meal.repeated())
                             }
                         }
@@ -434,9 +437,10 @@ struct Z2MealsTabView: View {
                 mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),
                                                  slots: MealSlots.decode(slotsRaw))
             } label: {
+                // Leiser als das Plus jeder Zeile: Das Plus wiederholt ein Gericht, hier öffnet sich nur das Blatt.
                 Text(T("gp355b.meals.add"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(style.kcalAccent.color)
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -526,7 +530,7 @@ struct Z2MealsTabView: View {
 
     /// `edge` sagt, ob die Zeile am Anfang oder Ende ihrer Liste steht (Linie nur zwischen den Zeilen).
     private func row(name: String, detail: String?, kcal: Double? = nil,
-                     edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
+                     edge: (first: Bool, last: Bool) = (true, true), gapAfter: CGFloat? = nil, log: @escaping () -> Void) -> some View {
         // Ein breites Stück ragt bis zu 8 Punkte aus seiner Spalte: Der Name beginnt mit Luft daneben.
         HStack(alignment: .center, spacing: Z2MealPiece.textGap) {
             picture(name: name, kcal: kcal)
@@ -566,7 +570,7 @@ struct Z2MealsTabView: View {
             .accessibilityLabel(T("gp294.logAgain.a11y", name))
         }
         .surfaceListSegment(isFirst: edge.first, isLast: edge.last, height: 84)
-        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: edge.last ? style.spacing.l : 0, trailing: 20)).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: edge.last ? (gapAfter ?? style.spacing.l) : 0, trailing: 20)).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
     /// Eigenes Foto zu diesem Namen: das jüngste einer eingetragenen Mahlzeit, sonst das der gemerkten; ohne Foto nil.

@@ -6112,3 +6112,4 @@
 "look.test.title" = "Aspeto em teste";
 "look.test.classic" = "Atual";
 "look.test.bold" = "Novo";
+"paywall.renewsLine" = "%@, renova automaticamente";

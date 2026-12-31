@@ -90,6 +90,8 @@ struct Z2PaywallOffer: Identifiable, Equatable {
     var buttonPrice: String {
         String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, period)
     }
+    /// Kurz und fest im Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String { T("paywall.renewsLine", buttonPrice) }
     var buttonTitle: String {
         guard trialDays > 0 else { return CoreText.current("paywall.cta.start") }
         return String(format: CoreText.current("paywall.cta.trial"), trialDays)
@@ -680,7 +682,8 @@ struct Z2PaywallPage: View {
                 } else {
                     VStack(spacing: 2) {
                         Text(offer.buttonTitle)
-                        Text(offer.buttonPrice).font(.footnote.weight(.medium))
+                        // Steht die Verlängerung nicht gleich darunter fest, nennt sie der Knopf.
+                        Text(isBold ? offer.buttonPrice : offer.renewalLine).font(.footnote.weight(.medium))
                     }
                     .multilineTextAlignment(.center)
                     .padding(.vertical, style.spacing.s)

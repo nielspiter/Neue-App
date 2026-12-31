@@ -237,7 +237,7 @@ struct NewProfileView: View {
     @AppStorage(Z2Archive.Item.settingsExtras.key) private var archiveSettingsExtras = false
     @AppStorage(Z2Archive.Item.ringsExplained.key) private var archiveRings = false
 
-    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen: leisere Gruppentitel, größere Zahl im Kopf; Reihenfolge gleich.
+    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen: größere Zahl im Kopf; Reihenfolge gleich.
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     private var isBold: Bool { LookVariant.isBold(lookVariant) }
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 40
@@ -409,8 +409,8 @@ struct NewProfileView: View {
         ForEach(sections, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(entry.group.titleKey))
-                    .font(isBold ? .subheadline : .title3.weight(.semibold))
-                    .foregroundStyle(isBold ? style.secondaryText.color : style.primaryText.color)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(style.primaryText.color)
                     .padding(.top, style.spacing.s)
                     .accessibilityAddTraits(.isHeader)
                 let items: [Z2ProfileTen.Entry] = Z2ProfileTen.merged(entry.entries)

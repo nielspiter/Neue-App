@@ -97,6 +97,8 @@ struct Z2WeightHeadline: View {
     var isLead: Bool = false
     let onAdd: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Schmaler als die Seite: Der Satz zum Ziel bricht in zwei ähnlich lange Zeilen um, nie steht das letzte Wort allein.
+    @ScaledMetric(relativeTo: .body) private var goalWidth: CGFloat = 270
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
@@ -133,6 +135,7 @@ struct Z2WeightHeadline: View {
                     .font(.body)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : goalWidth, alignment: .leading)
             }
             if let way, !typeSize.isAccessibilitySize {
                 Z2WeightPathChart(path: way, lastLabel: Self.lastDay(way.lastDate))

@@ -57,13 +57,14 @@ struct WelcomeStartView: View {
     /// Alles passt auf die Seite: dann rollt nichts unter dem Fuß durch und er braucht keine Linie.
     @State private var showsAll = true
     private static let gap: CGFloat = 16
-    /// Neue Gestaltung: weniger Leere über und unter dem Teller und um den Datenschutz-Verweis, dafür ein größerer Teller.
-    private var edge: CGFloat { isBold ? SurfaceStyle.current.spacing.s : 12 }
+    private static let edge: CGFloat = 12
+    /// Neue Gestaltung: Unten endet die Seite mit der leeren Tippfläche des Datenschutz-Verweises; der Rand darunter kommt dem Teller zugute.
+    private var bottomEdge: CGFloat { isBold ? 0 : Self.edge }
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     private var isBold: Bool { LookVariant.isBold(lookVariant) }
 
     private func fit(_ area: CGSize) -> Z2WelcomeFit {
-        Z2WelcomeFit.make(room: area.height - 2 * edge, texts: headHeight + titleHeight + 2 * Self.gap,
+        Z2WelcomeFit.make(room: area.height - Self.edge - bottomEdge, texts: headHeight + titleHeight + 2 * Self.gap,
                           details: detailsHeight + Self.gap, width: area.width - 40,
                           largest: isBold ? Z2WelcomeFit.boldLargest : Z2WelcomeFit.largest)
     }
@@ -81,7 +82,7 @@ struct WelcomeStartView: View {
                         startChoices.padding(.horizontal, 20)
                         details
                     }
-                    .padding(.vertical, edge)
+                    .padding(.vertical, Self.edge)
                 } else {
                     VStack(alignment: .leading, spacing: Self.gap) {
                         VStack(alignment: .leading, spacing: Self.gap) {
@@ -90,10 +91,11 @@ struct WelcomeStartView: View {
                             titleTexts.z2OnHeight { titleHeight = $0 }
                         }
                         // Passt nicht alles, endet die erste Seite mit Abstand unter dem Satz, nie mitten in einer Zeile.
-                        .frame(minHeight: page.showsAll ? nil : area.size.height - edge, alignment: .top)
+                        .frame(minHeight: page.showsAll ? nil : area.size.height - Self.edge, alignment: .top)
                         details.z2OnHeight { detailsHeight = $0 }
                     }
-                    .padding(.vertical, edge)
+                    .padding(.top, Self.edge)
+                    .padding(.bottom, bottomEdge)
                 }
             }
             .scrollIndicatorsFlash(onAppear: true)
@@ -147,7 +149,7 @@ struct WelcomeStartView: View {
     }
 
     private var titleTexts: some View {
-        VStack(alignment: .leading, spacing: isBold ? SurfaceStyle.current.spacing.xs : SurfaceStyle.current.spacing.s) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(T("own4.start.title"))
                 .font(.system(size: titleSize, weight: .semibold))
                 .foregroundColor(SurfaceStyle.current.primaryText.color)
@@ -165,9 +167,7 @@ struct WelcomeStartView: View {
     }
 
     private var details: some View {
-        // Der Verweis hat 44 Punkt Tippfläche; neu rückt seine Schrift trotzdem an den Satz, zu dem er gehört.
-        let pull: CGFloat = isBold ? -SurfaceStyle.current.spacing.s : 0
-        return VStack(alignment: .leading, spacing: isBold ? 0 : SurfaceStyle.current.spacing.s) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(GainPrivacy.sentence)
                 .font(.footnote)
                 .foregroundStyle(Color.surfaceSecondary)
@@ -182,7 +182,6 @@ struct WelcomeStartView: View {
             }
             .buttonStyle(.borderless)
             .tint(theme.accent)
-            .padding(.vertical, pull)
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -218,9 +217,9 @@ struct WelcomeStartView: View {
             Text(T("gp374.welcome.price"))
                 .font(.footnote)
                 .foregroundStyle(Color.surfaceSecondary)
-                .multilineTextAlignment(.leading)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
         }
     }
 }

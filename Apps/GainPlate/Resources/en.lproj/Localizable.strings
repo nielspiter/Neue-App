@@ -6111,3 +6111,4 @@
 "look.test.title" = "Design to test";
 "look.test.classic" = "Current";
 "look.test.bold" = "New";
+"paywall.renewsLine" = "%@, renews automatically";
