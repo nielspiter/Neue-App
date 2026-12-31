@@ -283,6 +283,7 @@
 "paywall.perYear" = "%@ per jaar";
 "paywall.reminder" = "We herinneren je op dag %d.";
 "paywall.renew" = "Wordt verlengd tot je opzegt in de iPhone-instellingen, uiterlijk 24 uur voor het einde.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "paywall.restore" = "Herstellen";
 "paywall.shop" = "In de winkel";
 "paywall.shop.sub" = "Foto van de tas";

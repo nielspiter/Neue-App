@@ -23,6 +23,12 @@ struct PlanLine: Identifiable, Equatable {
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String { charge(now: now) + " " + T("paywall.renew") }
 
+    /// Fest am Kaufknopf: „Ab 7. Januar 2027: 29,99 € pro Jahr, verlängert sich“.
+    func renewalLine(now: Date) -> String {
+        let first: String = charge(now: now)
+        let bare: String = first.hasSuffix(".") ? String(first.dropLast()) : first
+        return T("paywall.renewsLine", bare)
+    }
     /// Nur Tag und Betrag der ersten Abbuchung.
     func charge(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -102,10 +108,10 @@ struct StilPaywall: View {
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if big, let offer = selected {
-                // Tag und Betrag der ersten Abbuchung stehen mit fest unten, nie unter dem Knopf versteckt.
+                // Tag und Betrag der ersten Abbuchung und die Verlängerung stehen mit fest unten, nie unter dem Knopf versteckt.
                 // Etwas kleiner als die Seite, damit Satz und Preis darüber stehen bleiben.
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(offer.charge(now: CoreClock.now)).font(.subheadline).foregroundStyle(Tone.ink)
+                    Text(offer.renewalLine(now: CoreClock.now)).font(.subheadline).foregroundStyle(Tone.ink)
                         .fixedSize(horizontal: false, vertical: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }

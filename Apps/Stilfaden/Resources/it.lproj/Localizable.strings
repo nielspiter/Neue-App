@@ -283,6 +283,7 @@
 "paywall.perYear" = "%@ all’anno";
 "paywall.reminder" = "Ti avvisiamo il giorno %d.";
 "paywall.renew" = "Si rinnova finché non disdici nelle impostazioni dell’iPhone, almeno 24 ore prima della scadenza.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "paywall.restore" = "Ripristina";
 "paywall.shop" = "In negozio";
 "paywall.shop.sub" = "Foto della borsa";

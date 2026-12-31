@@ -283,6 +283,7 @@
 "paywall.perYear" = "%@ rocznie";
 "paywall.reminder" = "Przypomnimy w dniu %d.";
 "paywall.renew" = "Odnawia się do czasu anulowania w ustawieniach iPhone’a, najpóźniej 24 godziny przed końcem.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "paywall.restore" = "Przywróć";
 "paywall.shop" = "W sklepie";
 "paywall.shop.sub" = "Zdjęcie torebki";
