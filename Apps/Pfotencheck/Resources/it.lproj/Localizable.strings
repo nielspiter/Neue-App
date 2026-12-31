@@ -9,7 +9,7 @@
 "tab.history" = "Scheda";
 "tab.emergency" = "Emergenza";
 "tab.profile" = "Profilo";
-"welcome.privacy" = "Per la valutazione la foto va a un servizio di IA. Noi non la salviamo; il servizio può conservarla per breve tempo.";
+"welcome.privacy" = "Per la valutazione le foto vanno a un servizio di IA, insieme ai dati dell’animale (specie, età, peso, malattie note), alle tue risposte, alla tua nota, a un risultato precedente, a lingua, paese e un identificativo casuale. Il nome resta sull’iPhone. Noi non salviamo nulla; il servizio può conservarlo per breve tempo.";
 "q.welcome.title" = "È grave?";
 "q.species.title" = "Di che animale si tratta?";
 "q.age.title" = "Quanti anni ha il tuo animale?";

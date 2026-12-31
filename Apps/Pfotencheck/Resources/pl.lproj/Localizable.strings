@@ -9,7 +9,7 @@
 "tab.history" = "Karta";
 "tab.emergency" = "Nagły wypadek";
 "tab.profile" = "Profil";
-"welcome.privacy" = "Do oceny zdjęcie trafia do usługi AI. My go nie zapisujemy; usługa może je krótko przechowywać.";
+"welcome.privacy" = "Do oceny zdjęcia trafiają do usługi AI, razem z danymi zwierzęcia (gatunek, wiek, waga, znane choroby), odpowiedziami, notatką, wcześniejszym wynikiem, językiem, krajem i losowym identyfikatorem. Imię zostaje na iPhonie. My niczego nie zapisujemy; usługa może to krótko przechowywać.";
 "q.welcome.title" = "Czy to coś poważnego?";
 "q.species.title" = "O jakie zwierzę chodzi?";
 "q.age.title" = "Ile lat ma twoje zwierzę?";

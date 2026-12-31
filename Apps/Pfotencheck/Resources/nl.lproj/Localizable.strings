@@ -9,7 +9,7 @@
 "tab.history" = "Dossier";
 "tab.emergency" = "Spoed";
 "tab.profile" = "Profiel";
-"welcome.privacy" = "Voor de beoordeling gaat je foto naar een AI-dienst. Wij bewaren hem niet; de dienst kan hem kort bewaren.";
+"welcome.privacy" = "Voor de beoordeling gaan je foto’s naar een AI-dienst, met de gegevens van je dier (soort, leeftijd, gewicht, bekende aandoeningen), je antwoorden, je notitie, een eerder resultaat, taal, land en een willekeurige code. De naam blijft op de iPhone. Wij bewaren niets; de dienst kan het kort bewaren.";
 "q.welcome.title" = "Is dit erg?";
 "q.species.title" = "Om welk dier gaat het?";
 "q.age.title" = "Hoe oud is je dier?";

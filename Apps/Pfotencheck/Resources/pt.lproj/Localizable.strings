@@ -9,7 +9,7 @@
 "tab.history" = "Ficha";
 "tab.emergency" = "Urgência";
 "tab.profile" = "Perfil";
-"welcome.privacy" = "Para a avaliação, a fotografia é enviada a um serviço de IA. Nós não a guardamos; o serviço pode conservá-la por pouco tempo.";
+"welcome.privacy" = "Para a avaliação, as fotografias são enviadas a um serviço de IA, com os dados do animal (espécie, idade, peso, doenças conhecidas), as respostas, a nota, um resultado anterior, o idioma, o país e um identificador aleatório. O nome fica no iPhone. Nós não guardamos nada; o serviço pode conservar os dados por pouco tempo.";
 "q.welcome.title" = "É grave?";
 "q.species.title" = "De que animal se trata?";
 "q.age.title" = "Que idade tem o seu animal?";

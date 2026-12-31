@@ -9,7 +9,7 @@
 "tab.history" = "Dossier";
 "tab.emergency" = "Urgence";
 "tab.profile" = "Profil";
-"welcome.privacy" = "Pour l’analyse, votre photo est envoyée à un service d’IA. Nous ne la conservons pas ; le service peut la garder brièvement.";
+"welcome.privacy" = "Pour l’analyse, vos photos sont envoyées à un service d’IA, avec les données de l’animal (espèce, âge, poids, maladies connues), vos réponses, votre note, un résultat précédent, la langue, le pays et un identifiant aléatoire. Le nom reste sur l’iPhone. Nous ne conservons rien ; le service peut garder ces données brièvement.";
 "q.welcome.title" = "Est-ce grave ?";
 "q.species.title" = "De quel animal s’agit-il ?";
 "q.age.title" = "Quel âge a votre animal ?";

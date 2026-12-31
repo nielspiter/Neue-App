@@ -353,7 +353,11 @@ enum PetStore {
     /// Löscht ein Tier mit allen Checks und Erinnerungen, geteilten Berichten und Antworten aus früheren Fassungen.
     static func delete(_ pet: Pet, context: ModelContext) {
         let id: UUID? = pet.id
-        let related = (try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.petID == id }))) ?? []
+        // Ohne die Liste blieben Checks mit Fotos unbemerkt liegen.
+        guard let related = try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.petID == id })) else {
+            SaveNotice.shared.isShown = true
+            return
+        }
         related.forEach { context.delete($0) }
         context.delete(pet)
         guard context.keep() else { return }
@@ -365,10 +369,12 @@ enum PetStore {
     /// „Alle Daten löschen“: Tiere, Checks, Abzeichen, Praxis-Nummer, Erinnerungen, geteilte Dateien, Sprachwahl.
     static func deleteEverything(context: ModelContext, badges: BadgeStore) {
         // Einzeln statt als Stapel: Nur so verschwinden auch die ausgelagerten Fotos und offene Listen zeichnen sich neu.
-        ((try? context.fetch(FetchDescriptor<HealthCheck>())) ?? []).forEach { context.delete($0) }
-        ((try? context.fetch(FetchDescriptor<Pet>())) ?? []).forEach { context.delete($0) }
         // Ließ sich nichts löschen, bleibt alles stehen, und die App sagt es.
-        guard context.keep() else { return }
+        guard context.keep(by: { context in
+            for check in try context.fetch(FetchDescriptor<HealthCheck>()) { context.delete(check) }
+            for pet in try context.fetch(FetchDescriptor<Pet>()) { context.delete(pet) }
+            try context.save()
+        }) else { return }
         UndoCenter.shared.clear()
         removeTraces()
         badges.reset()

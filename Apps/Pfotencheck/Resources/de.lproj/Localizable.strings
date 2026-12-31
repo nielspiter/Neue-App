@@ -9,7 +9,7 @@
 "tab.history" = "Akte";
 "tab.emergency" = "Notfall";
 "tab.profile" = "Profil";
-"welcome.privacy" = "Zum Auswerten geht dein Foto an einen KI-Dienst. Wir speichern es nicht, der Dienst kann es kurz vorhalten.";
+"welcome.privacy" = "Zum Auswerten gehen deine Fotos an einen KI-Dienst, dazu deine Angaben zum Tier (Tierart, Alter, Gewicht, Vorerkrankungen), deine Antworten, deine Notiz, ein früheres Ergebnis, Sprache, Land und eine zufällige Kennung. Der Name bleibt auf dem iPhone. Wir speichern nichts davon, der Dienst kann es kurz vorhalten.";
 "q.welcome.title" = "Ist das schlimm?";
 "q.species.title" = "Um welches Tier geht es?";
 "q.age.title" = "Wie alt ist dein Tier?";

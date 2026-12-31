@@ -9,7 +9,7 @@
 "tab.history" = "Record";
 "tab.emergency" = "Emergency";
 "tab.profile" = "Profile";
-"welcome.privacy" = "To be assessed, your photo goes to an AI service. We don’t store it; the service may keep it briefly.";
+"welcome.privacy" = "To be assessed, your photos go to an AI service, along with your pet’s details (species, age, weight, existing conditions), your answers, your note, an earlier result, language, country and a random ID. The name stays on your iPhone. We store none of it; the service may keep it briefly.";
 "q.welcome.title" = "Is it serious?";
 "q.species.title" = "What kind of pet is it?";
 "q.age.title" = "How old is your pet?";
