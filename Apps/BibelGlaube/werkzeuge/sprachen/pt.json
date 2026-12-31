@@ -444,6 +444,8 @@
  "save.failed.text": "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.",
  "common.more": "Mais",
  "plan.length": "%d dias",
+ "plan.recommended": "Recomendado",
+ "today.chapter": "Capítulo",
  "me.chaptersOf": "de %d capítulos lidos",
  "look.title": "Visual para testar",
  "look.classic": "Atual",

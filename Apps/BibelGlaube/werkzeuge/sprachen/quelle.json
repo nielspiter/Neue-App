@@ -1895,6 +1895,16 @@
   "en": "%d days"
  },
  {
+  "key": "plan.recommended",
+  "de": "Empfohlen",
+  "en": "Recommended"
+ },
+ {
+  "key": "today.chapter",
+  "de": "Kapitel",
+  "en": "Chapter"
+ },
+ {
   "key": "me.chaptersOf",
   "de": "von %d Kapiteln gelesen",
   "en": "of %d chapters read"

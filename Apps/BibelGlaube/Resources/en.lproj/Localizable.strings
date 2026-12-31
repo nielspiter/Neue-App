@@ -377,6 +377,8 @@
 "save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";
 "common.more" = "More";
 "plan.length" = "%d days";
+"plan.recommended" = "Recommended";
+"today.chapter" = "Chapter";
 "me.chaptersOf" = "of %d chapters read";
 "look.title" = "Design for testing";
 "look.classic" = "Current";

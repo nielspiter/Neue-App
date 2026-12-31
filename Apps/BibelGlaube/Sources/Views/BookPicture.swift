@@ -188,6 +188,19 @@ enum BookTips {
         return CGPoint(x: corner.x + place * 5, y: corner.y - lift)
     }
 
+    /// Steht ein Blatt für einen ganzen Plan („30 Tage“), beginnt seine Beschriftung immer gleich weit links von der hinteren Ecke und
+    /// endet gleich hoch darüber. So sitzen alle gleich zu ihrem Blatt und bleiben auf der Buchseite.
+    static let planShift: CGFloat = 20
+    static let planLift: CGFloat = 8
+    static let planBox = CGSize(width: 110, height: 44)
+
+    /// Mitte des Felds für die Beschriftung eines Plans, in Punkten des gezeigten Bilds.
+    static func planLabel(_ slot: Int, of total: Int, scale: CGFloat) -> CGPoint {
+        guard all.indices.contains(total - 1), all[total - 1].indices.contains(slot) else { return .zero }
+        let corner = all[total - 1][slot].back
+        return CGPoint(x: corner.x * scale - planShift + planBox.width / 2, y: corner.y * scale - planLift - planBox.height / 2)
+    }
+
     /// So breit darf eine Beschriftung sein, ohne die nächste auf gleicher Höhe zu berühren.
     static func labelWidth(_ slot: Int, of total: Int) -> CGFloat {
         let own = label(slot, of: total)
@@ -207,6 +220,8 @@ struct BookPicture: View {
     let leaves: [BookLeaf]
     var showsLabels = true
     var isLarge = false
+    /// Steht klein über der Zahl des Blatts, das jetzt dran ist („Psalm“, „Kapitel“): sagt, was die Zahlen sind.
+    var word: String?
     /// Auswahl beim Tippen auf ein Blatt (lesen, abhaken).
     var menu: ((BookLeaf) -> AnyView)?
     @Environment(\.colorScheme) private var colorScheme
@@ -275,7 +290,7 @@ struct BookPicture: View {
 
     private func labels(_ scale: CGFloat) -> some View {
         ForEach(leaves.indices, id: \.self) { slot in
-            label(slot, scale: scale)
+            if leaves[slot].plan == nil { label(slot, scale: scale) } else { planLabel(slot, scale: scale) }
         }
         .accessibilityHidden(true)
         .allowsHitTesting(false)
@@ -286,17 +301,41 @@ struct BookPicture: View {
         let isNow = leaf.state == .now
         let spot = BookTips.label(slot, of: leaves.count, isNow: isNow)
         let color: Color = isNow ? Palette.accent : (leaf.state == .read ? Palette.ink : Palette.muted)
-        // „30 Tage“ ist breiter als eine Zahl: kleiner und an den Rändern etwas nach innen gerückt.
-        let isPlan = leaf.plan != nil
-        let size: CGFloat = isLarge ? 30 : (isPlan ? 17 : (isNow ? 24 : 18))
-        let shift: CGFloat = !isPlan || leaves.count < 2 ? 0 : (slot == 0 ? 6 : (slot == leaves.count - 1 ? -6 : 0))
+        let size: CGFloat = isLarge ? 30 : (isNow ? 24 : 18)
+        let hasWord = slot == wordSlot
         return Text(leaf.label)
             .font(.system(size: size, weight: isNow ? .bold : .medium))
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(11 / size)
             .frame(width: BookTips.labelWidth(slot, of: leaves.count) * scale)
-            .position(x: spot.x * scale + shift, y: spot.y * scale)
+            .overlay(alignment: .top) {
+                if hasWord, let word {
+                    Text(word).font(.system(size: 14, weight: .semibold)).foregroundStyle(color)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(height: 17)
+                        .offset(y: -15)
+                }
+            }
+            .position(x: spot.x * scale, y: spot.y * scale)
+    }
+
+    /// Das Blatt, über dessen Zahl das Wort steht: das jetzt dran ist, sonst das mittlere.
+    private var wordSlot: Int { leaves.firstIndex { $0.state == .now } ?? leaves.count / 2 }
+
+    /// „5 Tage“ über dem Blatt eines Plans; über dem blauen steht „Empfohlen“.
+    private func planLabel(_ slot: Int, scale: CGFloat) -> some View {
+        let leaf = leaves[slot]
+        let isNow = leaf.state == .now
+        return VStack(alignment: .leading, spacing: 0) {
+            if isNow { Text(T("plan.recommended")).font(.system(size: 14, weight: .semibold)) }
+            Text(leaf.label).font(.system(size: 17, weight: isNow ? .bold : .medium))
+        }
+        .foregroundStyle(isNow ? Palette.accent : Palette.muted)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: BookTips.planBox.width, height: BookTips.planBox.height, alignment: .bottomLeading)
+        .position(BookTips.planLabel(slot, of: leaves.count, scale: scale))
     }
 
     /// Unsichtbare Tippflächen über Zahl und Oberkante jedes Blatts.
@@ -304,14 +343,19 @@ struct BookPicture: View {
         ForEach(leaves.indices, id: \.self) { slot in
             let leaf = leaves[slot]
             let spot = BookTips.label(slot, of: leaves.count)
+            let place = BookTips.planLabel(slot, of: leaves.count, scale: scale)
+            let isPlan = leaf.plan != nil
+            // Bei einem Plan liegt die Fläche über seiner Beschriftung und der Ecke des Blatts darunter.
+            let x: CGFloat = isPlan ? place.x - BookTips.planBox.width / 2 + 28 : spot.x * scale
+            let y: CGFloat = isPlan ? place.y + 26 : spot.y * scale + 20
             Menu {
                 content(leaf)
             } label: {
                 Color.clear.frame(width: 44, height: 76).contentShape(Rectangle())
             }
             .accessibilityLabel(leaf.plan.flatMap { PlanCatalog.plan($0)?.title } ?? leaf.ref.label)
-            .accessibilityValue(leaf.state == .read ? T("week.read") : "")
-            .position(x: spot.x * scale, y: spot.y * scale + 20)
+            .accessibilityValue(leaf.state == .read ? T("week.read") : (isPlan && leaf.state == .now ? T("plan.recommended") : ""))
+            .position(x: x, y: y)
         }
     }
 }

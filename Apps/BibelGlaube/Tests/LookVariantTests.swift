@@ -45,6 +45,33 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(BoldBook.plans(known: Set(PlanCatalog.all.map(\.id))).isEmpty)
     }
 
+    /// „30 Tage“ und die übrigen stehen innerhalb des Seitenrands (24 Punkte), gleich weit von der Ecke ihres Blatts, und berühren sich nicht.
+    func testPlanLabelsSitEvenlyInsideTheMargin() {
+        for width in [320, 375, 393, 440] as [CGFloat] {
+            let frame = BoldBook.frame(room: CGSize(width: width, height: 420))
+            let scale = frame.width / BookTips.size.width
+            var last: CGFloat = 0
+            for slot in 0..<3 {
+                let spot = BookTips.planLabel(slot, of: 3, scale: scale)
+                let left = frame.minX + spot.x - BookTips.planBox.width / 2
+                let corner = frame.minX + BookTips.all[2][slot].back.x * scale
+                XCTAssertEqual(corner - left, BookTips.planShift, accuracy: 0.01)
+                XCTAssertGreaterThanOrEqual(left, 24, "\(width)")
+                // „30 Tage“ mit 17 Punkt ist rund 62 breit.
+                XCTAssertLessThanOrEqual(left + 66, width - 24, "\(width)")
+                XCTAssertGreaterThan(left - last, slot == 0 ? 0 : 60, "\(width)")
+                last = left
+            }
+        }
+    }
+
+    func testWordSaysWhatTheNumbersAre() {
+        XCTAssertEqual(BoldBook.word([ChapterRef(book: "PSA", chapter: 21)]), Bible.book("PSA")?.placeName)
+        XCTAssertEqual(BoldBook.word([ChapterRef(book: "JHN", chapter: 3), ChapterRef(book: "JHN", chapter: 4)]), T("today.chapter"))
+        XCTAssertNil(BoldBook.word([ChapterRef(book: "PSA", chapter: 1), ChapterRef(book: "JHN", chapter: 1)]))
+        XCTAssertNil(BoldBook.word([]))
+    }
+
     func testLongVersesAreSmaller() {
         XCTAssertGreaterThan(BoldBook.verse(count: 60, isLow: false), BoldBook.verse(count: 150, isLow: false))
         XCTAssertGreaterThan(BoldBook.verse(count: 150, isLow: false), BoldBook.verse(count: 250, isLow: false))

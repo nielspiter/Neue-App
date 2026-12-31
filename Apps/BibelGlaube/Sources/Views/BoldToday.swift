@@ -6,14 +6,14 @@ import PhotoCore
 
 /// Reine Rechnung hinter dem großen Buch, getestet.
 enum BoldBook {
-    /// Oberkante der höchsten Zahl und Unterkante des Buchs mit seinem Schatten (Anteil der Bildhöhe).
-    static let top: CGFloat = 0.03
+    /// Oberkante des Worts über der höchsten Zahl und Unterkante des Buchs mit seinem Schatten (Anteil der Bildhöhe).
+    static let top: CGFloat = -0.015
     static let bottom: CGFloat = 0.935
     /// Linke und rechte Ecke des Einbands (Anteil der Bildbreite). Links und rechts davon ist das Bild leer.
     static let left: CGFloat = 0.085
     static let right: CGFloat = 0.939
     /// So viel Rand bleibt zwischen Einband und Bildschirmkante.
-    static let margin: CGFloat = 8
+    static let margin: CGFloat = 20
 
     /// Bild auf der Seite: so groß wie möglich, das Buch ist immer ganz zu sehen. `room` ist der freie Platz zwischen Vers und Plan.
     static func frame(room: CGSize) -> CGRect {
@@ -25,6 +25,12 @@ enum BoldBook {
         // Auf hohen Bildschirmen steht das Buch in der Mitte des freien Platzes.
         let spare = max(0, room.height - height * (bottom - top))
         return CGRect(x: room.width / 2 - width * (left + right) / 2, y: spare / 2 - height * top, width: width, height: height)
+    }
+
+    /// Was die Zahlen an den Blättern sind: „Psalm“ oder „Kapitel“. Aus mehreren Büchern trägt das erste Blatt jedes Buchs schon sein Kürzel.
+    static func word(_ chapters: [ChapterRef]) -> String? {
+        guard let book = chapters.first?.book, Set(chapters.prefix(BookLeaf.most).map(\.book)).count == 1 else { return nil }
+        return book == "PSA" ? Bible.book(book)?.placeName : T("today.chapter")
     }
 
     /// Noch ohne Plan stehen drei Pläne als Blätter im Buch, der kürzeste zuerst: die Empfehlung und zwei bekannte.

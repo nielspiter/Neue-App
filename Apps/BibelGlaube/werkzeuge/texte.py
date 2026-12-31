@@ -384,6 +384,8 @@ X = [
  ("common.more", "Mehr", "More"),
  # Pläne als Blätter im Buch (31.12.2026), nur mit 5 bis 365 Tagen
  ("plan.length", "%d Tage", "%d days"),
+ # Beschriftung am großen Buch: Empfehlung unter den Plänen, was die Zahlen sind
+ ("plan.recommended", "Empfohlen", "Recommended"), ("today.chapter", "Kapitel", "Chapter"),
  # Standen bisher nur in den fertigen Dateien
  ("me.chaptersOf", "von %d Kapiteln gelesen", "of %d chapters read"),
  ("look.title", "Gestaltung zum Testen", "Design for testing"),

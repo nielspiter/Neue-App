@@ -161,7 +161,7 @@ struct TodayView: View {
         .frame(width: room.width, height: room.height, alignment: .topLeading)
     }
 
-    /// Ohne Plan: Jedes stehende Blatt ist ein Plan mit seiner Länge, die Empfehlung ist blau. Ein Tipp nennt den Plan und öffnet ihn.
+    /// Ohne Plan: Jedes stehende Blatt ist ein Plan mit seiner Länge, die Empfehlung ist blau und heißt auch so. Ein Tipp nennt den Plan und öffnet ihn.
     @ViewBuilder
     private var planPages: some View {
         let plans = BoldBook.plans(known: Set(enrollments.map(\.planID)))
@@ -276,7 +276,7 @@ struct TodayView: View {
     }
 
     private func dayBook(_ step: Step) -> BookPicture {
-        BookPicture(leaves: dayLeaves(step), isLarge: isLarge, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
+        BookPicture(leaves: dayLeaves(step), isLarge: isLarge, word: isBold ? BoldBook.word(step.day.chapters) : nil, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
     }
 
     /// Auswahl am stehenden Blatt: lesen oder abhaken.

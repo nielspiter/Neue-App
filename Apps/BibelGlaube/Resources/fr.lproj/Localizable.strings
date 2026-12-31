@@ -377,6 +377,8 @@
 "save.failed.text" = "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";
 "common.more" = "Plus d’options";
 "plan.length" = "%d jours";
+"plan.recommended" = "Recommandé";
+"today.chapter" = "Chapitre";
 "me.chaptersOf" = "chapitres lus sur %d";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";

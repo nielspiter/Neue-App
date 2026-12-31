@@ -377,6 +377,8 @@
 "save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
 "common.more" = "Więcej";
 "plan.length" = "%d dni";
+"plan.recommended" = "Polecany";
+"today.chapter" = "Rozdział";
 "me.chaptersOf" = "przeczytane z %d rozdziałów";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
