@@ -148,6 +148,8 @@ enum ScreenshotSupport {
         var market: Double = 0
         var own: Double = 0
         var isOpen = false
+        /// Preis am Anfang des Verlaufs im Verhältnis zu heute; `nil` = wie `monthlyShares`.
+        var start: Double?
     }
 
     /// Erfundene Karten mit selbst erstellten Bildern: keine echten Karten, keine Marken. Neueste zuerst.
@@ -158,6 +160,18 @@ enum ScreenshotSupport {
         Sample(image: 2, name: "Lepus Magus", number: "114/180", quantity: 2, paid: 15, market: 21),
         Sample(image: 1, name: "Milo Tarven", set: "Liga 96/97", number: "45", game: "sports", grade: "excellent", paid: 60, storage: "toploader", market: 96),
         Sample(image: 3, name: "Pharos Ignis", number: "112/180", holo: true, quantity: 3, storage: "binder", market: 9)
+    ]
+
+    /// Wertseite mit gestiegenen und gefallenen Preisen und mehr als drei bewegten Karten (`-shotMoves YES`). Die letzten vier ohne Foto.
+    static let movingSamples: [Sample] = [
+        Sample(image: 7, name: "Vulcanus", number: "110/180", holo: true, market: 58),
+        Sample(image: 2, name: "Lepus Magus", number: "114/180", quantity: 2, paid: 15, market: 21, start: 50.0 / 42),
+        Sample(image: 1, name: "Milo Tarven", set: "Liga 96/97", number: "45", game: "sports", grade: "excellent", paid: 60, storage: "toploader", market: 96, start: 80.0 / 96),
+        Sample(image: 3, name: "Pharos Ignis", number: "112/180", holo: true, quantity: 3, storage: "binder", market: 9, start: 21.0 / 27),
+        Sample(image: 0, name: "Mons Albus", number: "98/180", market: 14, start: 12.0 / 14),
+        Sample(image: 0, name: "Lacus Stella", number: "101/180", market: 11, start: 13.0 / 11),
+        Sample(image: 0, name: "Ventus Boreas", number: "77/180", market: 18, start: 15.0 / 18),
+        Sample(image: 0, name: "Silva Nocturna", number: "64/180", market: 12, start: 11.0 / 12)
     ]
 
     /// Karte mit offener Ausgabe, nur für das Bildschirmfoto dieser Seite.
@@ -175,12 +189,15 @@ enum ScreenshotSupport {
         #if DEBUG
         guard isOn("seedDemo") || isOn("shotEmpty") else { return }
         let extra = sheet == "edition" ? [openSample] : []
-        seed(isOn("shotEmpty") ? [] : samples + extra, context: context, badges: badges)
+        // Ein einziges Stück ohne Verlauf (`-shotFew YES`).
+        let isFew = isOn("shotFew")
+        let chosen = isFew ? Array(samples.prefix(1)) : (isOn("shotMoves") ? movingSamples : samples)
+        seed(isOn("shotEmpty") ? [] : chosen + extra, hasCoin: !isFew, context: context, badges: badges)
         #endif
     }
 
     /// Ohne Karten bleibt die Sammlung ganz leer, sonst liegt auch die Beispielmünze darin.
-    static func seed(_ chosen: [Sample], context: ModelContext, badges: BadgeStore) {
+    static func seed(_ chosen: [Sample], hasCoin: Bool = true, context: ModelContext, badges: BadgeStore) {
         for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { context.delete(card) }
         for coin in (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? [] { context.delete(coin) }
         badges.reset()
@@ -189,7 +206,7 @@ enum ScreenshotSupport {
         for (index, sample) in chosen.enumerated() {
             insert(sample, index: index, demo: demo, context: context)
         }
-        if let analysis = demoCoin {
+        if hasCoin, let analysis = demoCoin {
             let coin = CollectedCoin(analysis: localized(analysis), photo: photo("demo-coin"))
             coin.createdAt = Date(timeIntervalSinceNow: -7 * 86_400)
             coin.ownPrice = 6
@@ -242,7 +259,9 @@ enum ScreenshotSupport {
         if sample.market > 0 {
             // Die neueste Karte ist gerade erst dazugekommen; die anderen haben einen Verlauf aus derselben Beispiel-Quelle.
             let months = index == 0 ? 1 : monthlyShares.count
-            for (offset, share) in monthlyShares.suffix(months).enumerated() {
+            let steps = Double(monthlyShares.count - 1)
+            let own: [Double]? = sample.start.map { start in monthlyShares.indices.map { start + (1 - start) * Double($0) / steps } }
+            for (offset, share) in (own ?? monthlyShares).suffix(months).enumerated() {
                 let monthsAgo = months - 1 - offset
                 let date = monthsAgo == 0 ? Date(timeIntervalSinceNow: -60)
                     : AppLang.calendar().date(byAdding: .month, value: -monthsAgo, to: .now) ?? .now

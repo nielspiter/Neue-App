@@ -4,11 +4,13 @@ import PhotoCore
 
 /// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter die Linie, groß die Karten, die das ausmachen, und der
 /// Unterschied zum Kaufpreis; das füllt genau das erste Bild. Beim Rollen folgen Verkaufen und Abzeichen. Gerechnet wird nur mit belegten Preisen.
+/// Neue Gestaltung (`LookVariant.bold`): statt der Linie die Treppe aus `ValueStairs`, die Linie steht hinter „Preisverlauf“.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
     @State private var steps = CardSteps()
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
 
     var body: some View {
@@ -17,7 +19,13 @@ struct ValueView: View {
                 ScrollViewReader { reader in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            if cards.isEmpty && coins.isEmpty { empty } else { filled }
+                            if cards.isEmpty && coins.isEmpty {
+                                empty
+                            } else if LookVariant.shown(lookRaw) == .bold {
+                                stairs(proxy.size)
+                            } else {
+                                filled
+                            }
                         }
                         .foregroundStyle(KWStyle.fg)
                         // 3 oben, 8 unten: „Mehr“ steht so über dem weichen Auslauf der Seite.
@@ -43,7 +51,7 @@ struct ValueView: View {
         let steady = Valuation.steadyCards(cards.filter { CardDetailView.isMarket($0.priceBasis) })
         let points = Valuation.history(steady)
         if points.count >= 2 {
-            ValueFirstScreen { cardWidth in
+            ValueFirstScreen(sizes: Self.cardWidths) { cardWidth in
                 VStack(alignment: .leading, spacing: 0) {
                     ValueHistoryChart(summary: summary, steady: steady, points: points, cardWidth: cardWidth)
                     bought(summary).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
@@ -64,7 +72,113 @@ struct ValueView: View {
             milestones
         }
         .id("more")
-        sources(summary).padding(.top, 20)
+        ValueSources(summary: summary).padding(.top, 20)
+    }
+
+    private static var cardWidths: [CGFloat] { [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76, 68, 60] }
+
+    // MARK: Neue Gestaltung
+
+    private static var stairHeights: [CGFloat] { Array(stride(from: CGFloat(430), through: 200, by: -10)) }
+
+    @ViewBuilder
+    private func stairs(_ page: CGSize) -> some View {
+        let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
+        let steady = Valuation.shownSteady(cards)
+        let points = ValueStairs.points(steady), plan = ValueStairs.plan(steady)
+        let width = max(page.width - 2 * KWStyle.side, 200)
+        // Auf kleinen iPhones gehört der Platz der Treppe; der Kaufpreis folgt beim Rollen.
+        let isTall = page.height > 640
+        ValueFirstScreen(sizes: Self.stairHeights) { height in
+            VStack(alignment: .leading, spacing: 0) {
+                stairPicture(summary, plan, points, width: width, height: height, isTall: isTall)
+                if points.count >= 2 { historyRow(summary, plan, points, steady) }
+                if isTall { paidRow(summary) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        VStack(alignment: .leading, spacing: 0) {
+            if !isTall { paidRow(summary) }
+            saleList
+            milestones
+        }
+        .id("more")
+        ValueSources(summary: summary).padding(.top, 20)
+    }
+
+    @ViewBuilder
+    private func stairPicture(_ summary: Valuation.Summary, _ plan: ValueStairs.Plan, _ points: [Valuation.MonthValue],
+                              width: CGFloat, height: CGFloat, isTall: Bool) -> some View {
+        let since = ValueHistoryChart.monthLabel(points.first?.date ?? .now)
+        let hasMoved = points.count >= 2 && !plan.steps.isEmpty
+        StairHeadline(summary: summary, change: hasMoved ? (total: plan.total, since: since) : nil, size: isTall ? 84 : 68)
+            .padding(.bottom, 16)
+        if hasMoved {
+            StairView(plan: plan, width: width, height: height)
+        } else {
+            // Nur ein Marktpreis kann eine Stufe ergeben; ein eigener Preis bewegt sich nicht mit.
+            let isWaiting = points.count < 2 && cards.contains { $0.liveQuote != nil }
+            FlatStairView(items: flatItems(summary), isWaiting: isWaiting, width: width, height: min(height, 290))
+            if isWaiting || points.count >= 2 {
+                let text = points.count >= 2 ? T("stair.still", since) : T("stair.notYet")
+                Text(text).font(KWStyle.body(17, fitting: text)).fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 14)
+            }
+        }
+    }
+
+    /// Die drei wertvollsten Stücke; ohne jeden Preis die neuesten.
+    private func flatItems(_ summary: Valuation.Summary) -> [FlatStairView.Item] {
+        var pieces = ValuePiece.all(cards: cards, coins: coins, currency: summary.currency)
+        let isPriced = !pieces.isEmpty
+        if !isPriced {
+            pieces = cards.reversed().map {
+                ValuePiece(id: $0.id, name: $0.name, photo: $0.photo, isCoin: false, count: $0.pieces, unit: 0, isOwnPrice: false)
+            }
+            pieces += coins.reversed().map {
+                ValuePiece(id: $0.id, name: $0.name, photo: $0.photo, isCoin: true, count: $0.pieces, unit: 0, isOwnPrice: false)
+            }
+        }
+        let isAlone = pieces.count == 1
+        return pieces.prefix(3).compactMap { piece -> FlatStairView.Item? in
+            var detail = isPriced ? valueText(shownAmount(piece.value), currency: summary.currency) : T("start.withoutPrice")
+            if let card = cards.first(where: { $0.id == piece.id }) {
+                // Bei einem einzigen Stück steht der Betrag schon groß darüber.
+                let place = [card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " ")
+                if isAlone && isPriced && !place.isEmpty { detail = place }
+                return FlatStairView.Item(piece: piece, detail: detail, step: .card(card))
+            }
+            guard let coin = coins.first(where: { $0.id == piece.id }) else { return nil }
+            return FlatStairView.Item(piece: piece, detail: detail, step: .coin(coin))
+        }
+    }
+
+    /// Der Weg zur Linie: Anfang, heute und für wie viele Stücke das gilt.
+    private func historyRow(_ summary: Valuation.Summary, _ plan: ValueStairs.Plan, _ points: [Valuation.MonthValue],
+                            _ steady: [CollectedCard]) -> some View {
+        let included = steady.reduce(0) { $0 + $1.pieces }
+        let month = ValueHistoryChart.monthLabel(points.first?.date ?? .now)
+        var detail = T("stair.history.line", ValueStairs.amount(plan.before), month, ValueStairs.amount(plan.now))
+        if included < summary.pieceCount { detail += " " + T("history.pieces", included, summary.pieceCount) }
+        return NavigationLink(value: CardStep.value(.history)) { ValueRow(title: T("stair.history"), detail: detail, value: "") }
+            .buttonStyle(.plain)
+    }
+
+    /// Unterschied zum Kaufpreis; ohne einen einzigen Kaufpreis der Weg, ihn einzutragen.
+    @ViewBuilder
+    private func paidRow(_ summary: Valuation.Summary) -> some View {
+        if summary.invested > 0 {
+            bought(summary)
+        } else if let card = Valuation.topCards(cards, limit: 1).first {
+            VStack(spacing: 0) {
+                KWHairline()
+                NavigationLink(value: CardStep.card(card)) {
+                    ValueRow(title: T("stair.paid.title"), detail: T("stair.paid.body", card.name), value: "")
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     /// Stücke mit Kaufpreis: der Unterschied als eine Zeile; je Karte steht er auf der nächsten Seite.
@@ -122,19 +236,6 @@ struct ValueView: View {
         return format.string(from: names) ?? names.joined(separator: ", ")
     }
 
-    /// Woher die Beträge kommen und was nicht mitzählt.
-    @ViewBuilder
-    private func sources(_ summary: Valuation.Summary) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if summary.pricedCount > 0 { Text(T("value.sources", summary.marketCount, summary.pricedCount - summary.marketCount)) }
-            if summary.foreignCount > 0 { Text(TN("value.foreign", summary.foreignCount)) }
-            ForEach(Valuation.sumNotes(summary), id: \.self) { Text($0) }
-        }
-        .font(KWStyle.body(13, relativeTo: .footnote, fitting: T("value.sources")))
-        .foregroundStyle(KWStyle.mute)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
     private var empty: some View {
         VStack(spacing: 0) {
             CardBack(width: 150).kwShade(0.8).rotationEffect(.degrees(4)).padding(.top, 40).accessibilityHidden(true)
@@ -148,23 +249,39 @@ struct ValueView: View {
     }
 }
 
+/// Woher die Beträge kommen und was nicht mitzählt.
+struct ValueSources: View {
+    let summary: Valuation.Summary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if summary.pricedCount > 0 { Text(T("value.sources", summary.marketCount, summary.pricedCount - summary.marketCount)) }
+            if summary.foreignCount > 0 { Text(TN("value.foreign", summary.foreignCount)) }
+            ForEach(Valuation.sumNotes(summary), id: \.self) { Text($0) }
+        }
+        .font(KWStyle.body(13, relativeTo: .footnote, fitting: T("value.sources")))
+        .foregroundStyle(KWStyle.mute)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Erstes Bild der Wertseite: Es endet genau über der Menüleiste, darum ist dort nie eine Zeile durchgeschnitten. Die Karten sind so groß,
 /// wie es passt; was übrig bleibt, bekommt die Linie. In sehr großer Schrift rollt alles frei.
 private struct ValueFirstScreen<Content: View>: View {
     @Environment(\.kwPage) private var page
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Bekommt die größte Kartenbreite.
+    /// Bildgrößen zum Probieren, die größte zuerst.
+    let sizes: [CGFloat]
+    /// Bekommt die Bildgröße.
     @ViewBuilder let content: (CGFloat) -> Content
-
-    private static var widths: [CGFloat] { [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76, 68, 60] }
 
     var body: some View {
         if typeSize.isAccessibilitySize || page.height <= 0 {
-            content(Self.widths[0])
+            content(sizes.first ?? 0)
         } else {
             KWFirstScreenLayout(height: page.height) {
                 ViewThatFits(in: .vertical) {
-                    ForEach(Self.widths, id: \.self) { content($0) }
+                    ForEach(sizes, id: \.self) { content($0) }
                 }
                 KWJump(title: T("detail.more"), target: "more", isCentered: true)
             }
@@ -211,7 +328,7 @@ private struct ValueRow: View {
 
 /// Seiten hinter den Zeilen der Wertseite.
 struct ValuePages: View {
-    enum Page: Hashable { case paid, sale, badges }
+    enum Page: Hashable { case history, paid, sale, badges }
 
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
@@ -219,6 +336,7 @@ struct ValuePages: View {
 
     var body: some View {
         switch page {
+        case .history: StairHistoryPage(cards: cards, summary: Valuation.summary(of: Valuation.pieces(cards, coins)))
         case .paid:
             let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
             PaidPage(cards: cards, currency: summary.currency, gain: summary.shownGain)
