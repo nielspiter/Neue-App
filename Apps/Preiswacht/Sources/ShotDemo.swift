@@ -50,6 +50,8 @@ enum ShotDemo {
     private static var steigt: Bool { an("shotRise") }
     /// `-shotLong YES`: lange Namen und große Beträge.
     private static var long: Bool { an("shotLong") }
+    /// `-shotLampe eins|viele|ohneziel|ausverkauft|gesperrt|netz|chf`: Stand der Stehleuchte.
+    private static var lampe: String { wort("shotLampe") ?? "" }
     /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink|wahl|waehrung`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
     private static var bought: String { wort("shotBought") ?? "" }
     private static var saved: Bool { an("shotSaved") }
@@ -151,6 +153,7 @@ enum ShotDemo {
         // Der Treffer kommt heute dazu, die Messung davor bleibt stehen.
         if hit { lamp.add(price: lampPrice, source: .web, at: now) }
         verbinde(lamp, [link("shop-c.example", lampPrice, shipping: 4.9, now), link("shop-b.example", 79, shipping: 4.9, now)], now)
+        stelle(lamp, now)
 
         let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40, 18, 5, now))
         for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d, 8, 0, now)) }
@@ -165,6 +168,27 @@ enum ShotDemo {
         for (d, p) in [(18, 499.0), (6, 489.0)] { coffee.add(price: p, source: .web, at: day(d, 8, 5, now)) }
         verbinde(coffee, [link("shop-b.example", 489, now)], now)
         return [lamp, headphones, shoes, coffee]
+    }
+
+    private static func stelle(_ lamp: Watch, _ now: Date) {
+        switch lampe {
+        case "eins": lamp.marks = Array(lamp.sortedMarks.suffix(1))
+        case "viele":
+            for (d, p) in [(34, 92.0), (31, 86.5), (24, 88.0), (21, 80.0), (14, 84.5), (12, 79.9), (6, 74.5), (4, 76.0)] {
+                lamp.add(price: p, source: .web, at: day(d, 8, 10, now))
+            }
+        case "ohneziel": lamp.targetPrice = nil
+        case "ausverkauft": for i in lamp.links.indices { lamp.links[i].inStock = false }
+        case "gesperrt", "netz":
+            for i in lamp.links.indices {
+                lamp.links[i].error = lampe == "netz" ? "network" : "blocked"
+                lamp.links[i].readAt = day(1, 8, 10, now)
+            }
+        case "chf":
+            lamp.currency = "CHF"
+            for i in lamp.links.indices { lamp.links[i].currency = "CHF" }
+        default: break
+        }
     }
 
     private static func offeneWahl(_ now: Date) -> Watch {

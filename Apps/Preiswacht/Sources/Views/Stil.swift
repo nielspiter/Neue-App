@@ -83,11 +83,12 @@ enum Typo {
 
 /// Alle Schriftgrößen der App: Größe und Zeilenhöhe, normal und bei größter Schrift. Dazwischen wachsen beide mit der Einstellung des iPhones.
 enum Stil {
-    case titel, preis, betrag, frage, abschnitt, text, neben, klein, fuss, bild, bildBetrag, leer, knopf, griff
+    case titel, kopf, preis, betrag, frage, abschnitt, text, neben, klein, fuss, bild, bildBetrag, leer, knopf, griff
 
     var normal: (size: CGFloat, line: CGFloat) {
         switch self {
         case .titel: return (28, 34)
+        case .kopf: return (32, 38)
         case .preis: return (64, 72)
         case .betrag: return (40, 48)
         case .frage: return (34, 42)
@@ -100,7 +101,7 @@ enum Stil {
 
     var most: (size: CGFloat, line: CGFloat) {
         switch self {
-        case .titel: return (38, 44)
+        case .titel, .kopf: return (38, 44)
         case .preis: return (88, 96)
         case .betrag: return (40, 46)
         case .frage: return (44, 50)
@@ -119,7 +120,7 @@ enum Stil {
     /// Eng gesetzt sind nur die großen.
     var tracking: CGFloat {
         switch self {
-        case .titel, .preis, .betrag, .frage: return -0.02
+        case .titel, .kopf, .preis, .betrag, .frage: return -0.02
         default: return 0
         }
     }

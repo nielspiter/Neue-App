@@ -128,6 +128,37 @@ probe-31-polnisch-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTa
 28-anlegen-seite-ohne-preis-neu-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 05-wache-erster-preis-gratis-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold -app.language pl
 28-anlegen-seite-ohne-preis-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold -app.language pl
+02-wache-leer-neu -shotStage 2 -shotTab watch -lookVariant bold
+02-wache-leer-neu-pl -shotStage 2 -shotTab watch -lookVariant bold -app.language pl
+02-wache-leer-neu-groesste-schrift -shotStage 2 -shotTab watch -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-wache-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold
+03-wache-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold -app.language pl
+03-wache-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-wache-neu-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -lookVariant bold
+03-wache-neu-ein-preis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotLampe eins -lookVariant bold
+03-wache-neu-viele-preise -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe viele -lookVariant bold
+03-wache-neu-teurer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotRise YES -lookVariant bold
+03-wache-neu-teurer-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotRise YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-wache-neu-ohne-wunschpreis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotLampe ohneziel -lookVariant bold
+03-wache-neu-nicht-lieferbar -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe ausverkauft -lookVariant bold
+03-wache-neu-gesperrt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe gesperrt -lookVariant bold
+03-wache-neu-ohne-netz -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe netz -lookVariant bold
+03-wache-neu-franken -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe chf -lookVariant bold
+04-wache-treffer-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold
+04-wache-treffer-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold -app.language pl
+04-wache-treffer-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-wache-mit-problemen-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES -lookVariant bold
+07-wache-mit-problemen-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-langer-name-wache-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES -lookVariant bold
+19-langer-name-wache-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+67-wache-ausfuehrung-offen-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES -lookVariant bold
+08-detail-oben-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -lookVariant bold
+08-detail-oben-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -lookVariant bold -app.language pl
+08-detail-oben-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-detail-ohne-link-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotNoLink YES -shotDetail w3 -lookVariant bold
+12-detail-gerollt-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -lookVariant bold
+14-wunschpreis-ziehen-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotDrag YES -lookVariant bold
+16-detail-treffer-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotHit YES -lookVariant bold
 dark
 probe-01-dunkel-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
 probe-02-dunkel-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
@@ -144,6 +175,12 @@ probe-90-dunkel-messung-geloescht -shotStage 2 -seedDemo YES -core.devUnlock YES
 05-wache-erster-preis-gratis-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold
 28-anlegen-seite-ohne-preis-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold
 49-dunkel-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
+02-wache-leer-neu-dunkel -shotStage 2 -shotTab watch -lookVariant bold
+03-wache-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold
+03-wache-neu-teurer-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotRise YES -lookVariant bold
+03-wache-neu-gesperrt-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe gesperrt -lookVariant bold
+04-wache-treffer-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold
+08-detail-oben-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -lookVariant bold
 light
 # Kleines iPhone (375 × 667)
 klein
@@ -176,3 +213,12 @@ probe-87-klein-anderer-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shot
 probe-91-klein-wache-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES
 05-wache-erster-preis-gratis-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold
 28-anlegen-seite-ohne-preis-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold
+02-wache-leer-neu-klein -shotStage 2 -shotTab watch -lookVariant bold
+03-wache-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold
+03-wache-neu-klein-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold -app.language pl
+03-wache-neu-klein-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-wache-neu-viele-preise-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe viele -lookVariant bold
+04-wache-treffer-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold
+07-wache-mit-problemen-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES -lookVariant bold
+19-langer-name-wache-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES -lookVariant bold
+08-detail-oben-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -lookVariant bold

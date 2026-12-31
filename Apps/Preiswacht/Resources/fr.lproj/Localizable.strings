@@ -308,7 +308,6 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
-"first.title" = "Vérification à l’ouverture de l’app.";
 "first.next" = "La suite";
 "first.step1" = "Ouvrez l’app : LimitBell vérifie le prix.";
 "first.step2" = "À %@ ou moins : « Votre prix est là. »";
@@ -321,3 +320,12 @@
 "noPrice.enter" = "Saisir le prix ici";
 "noPrice.next" = "Continuer";
 "noPrice.other" = "Prendre un autre lien";
+
+/* Neue Gestaltung: Wache mit festen Stufen */
+"list.head.left" = "Encore %@\njusqu’à votre prix";
+"stair.today" = "aujourd’hui";
+"stair.withShipping" = "Livraison comprise";
+"stair.some" = "L’image montre %1$d prix sur %2$d. Tous sont dans l’historique des prix.";
+"row.left" = "encore %@";
+"row.today" = "aujourd’hui %1$@, votre prix %2$@";
+"row.last" = "dernier prix %1$@, votre prix %2$@";

@@ -89,6 +89,8 @@ struct GoldLine<Unten: View>: View {
     var mehr: CGFloat = 0
     /// Der Wunschpreis ist erreicht: Die Linie gibt unter dem Punkt nach, dieselbe Mulde wie auf dem Start.
     var trifft = false
+    /// Neue Gestaltung: So weit steht das Schild vom Rand weg, die Linie läuft dahinter weiter und darunter steht, was es ist.
+    var einzug: CGFloat = 0
     /// Früherer Wunschpreis als Strichlinie (nur Bildschirmfoto; sonst merkt ihn sich das Ziehen).
     var before: Double? = nil
     let onType: () -> Void
@@ -153,17 +155,19 @@ struct GoldLine<Unten: View>: View {
     }
 
     private func plot(full: CGFloat) -> some View {
-        let width = max(1, full - grip.width - 20)
+        let width = max(1, full - einzug - grip.width - 20)
+        let ende: CGFloat = full - einzug - grip.width
         let g = geometry(width)
         let corners = g.corners, y = lineY
         return ZStack(alignment: .topLeading) {
             highest
             oldLine(g, lineY: y, width: width)
-            if trifft { mulde(bis: full - grip.width, lineY: y) } else { gespannt(corners, bis: full - grip.width, lineY: y) }
+            if einzug > 0 { auslauf(ab: ende, bis: full, lineY: y) }
+            if trifft { mulde(bis: ende, lineY: y) } else { gespannt(corners, bis: ende, lineY: y) }
             unten().offset(y: y + 14 + unterMulde)
-            if teaches { lesson.offset(y: y + unterMulde + (compact ? 14 : big ? unterZeitraum + 4 : 28)) }
+            if einzug > 0, !big { schildname(bis: full).offset(y: y + 28) } else if teaches { lesson.offset(y: y + unterMulde + (compact ? 14 : big ? unterZeitraum + 4 : 28)) }
             handle(g, lineY: y)
-                .position(x: full - grip.width / 2, y: y)
+                .position(x: ende + grip.width / 2, y: y)
                 .offset(y: wobble)
         }
         .animation(frozen == nil && !reduceMotion ? .snappy : nil, value: target)
@@ -195,6 +199,26 @@ struct GoldLine<Unten: View>: View {
         FallingStairs(geometry: g, fall: 1, ring: 1)
             .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         FallingStairs(geometry: g, fall: 1, ring: 1, dot: true).fill(Palette.accent)
+    }
+
+    /// Die gelbe Linie hinter dem eingerückten Schild bis zum Rand.
+    private func auslauf(ab start: CGFloat, bis ende: CGFloat, lineY y: CGFloat) -> some View {
+        Path { p in
+            p.move(to: CGPoint(x: start, y: y))
+            p.addLine(to: CGPoint(x: ende, y: y))
+        }
+        .stroke(Palette.mark, lineWidth: 3)
+        .offset(y: wobble)
+    }
+
+    /// Mittig unter dem Schild; ein langes Wort rückt nach links, statt über den Rand zu laufen.
+    private func schildname(bis ende: CGFloat) -> some View {
+        let text: String = teaches ? T("target.drag") : T("detail.target")
+        let breit: CGFloat = Typo.width(text, mass.size(.bild), .medium) * 1.06
+        let mitte: CGFloat = ende - einzug - grip.width / 2
+        let links: CGFloat = max(0, min(mitte - breit / 2, ende - breit))
+        return Text(text).schrift(.bild, .medium).foregroundStyle(Palette.muted).lineLimit(1).fixedSize()
+            .frame(width: breit).offset(x: links).accessibilityHidden(true)
     }
 
     private var lesson: some View {

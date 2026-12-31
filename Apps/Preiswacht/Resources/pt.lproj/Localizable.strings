@@ -308,7 +308,6 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
-"first.title" = "Verificamos quando abre a app.";
 "first.next" = "Como continua";
 "first.step1" = "Abra a app: o LimitBell verifica o preço.";
 "first.step2" = "A %@ ou menos: «O seu preço chegou.»";
@@ -321,3 +320,12 @@
 "noPrice.enter" = "Introduza aqui o preço";
 "noPrice.next" = "Continuar";
 "noPrice.other" = "Usar outro link";
+
+/* Neue Gestaltung: Wache mit festen Stufen */
+"list.head.left" = "Faltam %@\naté ao seu preço";
+"stair.today" = "hoje";
+"stair.withShipping" = "Com envio";
+"stair.some" = "A imagem mostra %1$d de %2$d preços. Todos estão no histórico de preços.";
+"row.left" = "faltam %@";
+"row.today" = "hoje %1$@, o seu preço %2$@";
+"row.last" = "último %1$@, o seu preço %2$@";

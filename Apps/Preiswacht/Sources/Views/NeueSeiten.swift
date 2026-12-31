@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung (`LookVariant.bold`): der erste Preis ohne Plus und eine Shop-Seite ohne lesbaren Preis.
+// Neue Gestaltung (`LookVariant.bold`): die Bausteine der Wache mit festen Stufen, der erste Preis ohne Plus und eine Shop-Seite ohne
+// lesbaren Preis.
 
-/// Der erste Preis ohne Plus: Die Seite sagt groß, wann geprüft wird, und zeigt, wie es weitergeht.
+/// Der erste Preis ohne Plus: Unter dem Bild steht, wie es weitergeht.
 enum ErsterPreis {
     /// Nur, solange alles daran stimmt: eine Wache, die die App selbst prüft, mit Preis und Wunschpreis, der noch nicht erreicht ist.
     static func gilt(_ watches: [Watch], plus: Bool) -> Bool {
@@ -13,25 +14,234 @@ enum ErsterPreis {
     }
 }
 
-/// „Zuletzt 9:41“ und rechts „Jetzt prüfen“.
-struct ErstePruefzeile: View {
-    let watches: [Watch]
+/// Der Satz ganz oben: was bis zum Wunschpreis der ersten Wache fehlt, dass er da ist oder was dazwischensteht.
+struct Kopfsatz: View {
+    let watch: Watch
+
+    static func text(_ w: Watch) -> String {
+        if let frage = w.ohnePreis { return frage }
+        switch PriceRules.status(w) {
+        case .reached: return T("hit.title")
+        case .left(let gap): return T("list.head.left", gap.money(w.currency))
+        case .soldOut: return T("status.soldOut")
+        case .currency(let code): return T("status.currency", code)
+        case .hint(let code): return Pruefstand.stoerung(w)?.grund ?? PriceRules.errorText(code)
+        case .none: return T("target.none")
+        }
+    }
+
+    /// Steht der Grund schon hier, wiederholt ihn die Zeile mit dem Ausweg nicht.
+    static func nenntGrund(_ w: Watch) -> Bool {
+        if case .hint = PriceRules.status(w) { return true }
+        return false
+    }
+
+    var body: some View {
+        let text: String = Self.text(watch)
+        Text(text).schrift(Screen.width < 390 ? .titel : .kopf, .semibold).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(text.replacingOccurrences(of: "\n", with: " "))
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Von wann der letzte Preis ist. „heute“ steht nur da, wenn er heute gelesen oder eingetragen wurde.
+enum Preisstand {
+    static func tag(_ w: Watch) -> Date? {
+        guard let letzte = w.sortedMarks.last else { return nil }
+        // Bleibt der Preis gleich, kommt keine neue Messung dazu: Dann zählt, wann der Shop ihn zuletzt bestätigt hat.
+        guard let link = w.currentLink, let gelesen = link.readAt, let preis = link.price, w.sameCurrency(link),
+              abs(preis - letzte.price) < 0.005 else { return letzte.date }
+        return max(letzte.date, gelesen)
+    }
+
+    static func istHeute(_ w: Watch, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
+        guard let tag = tag(w) else { return false }
+        return calendar.isDate(tag, inSameDayAs: now)
+    }
+
+    static func wort(_ w: Watch, now: Date) -> String {
+        if istHeute(w, now: now) { return T("stair.today") }
+        return tag(w).map { beschriftung($0, now: now) } ?? ""
+    }
+
+    /// Tag einer Stufe; älter als elf Monate mit Jahr.
+    static func beschriftung(_ date: Date, now: Date) -> String {
+        now.timeIntervalSince(date) > 330 * 86_400 ? date.tagMitJahr : date.tag
+    }
+}
+
+/// Ein Name, dessen längstes Wort immer ganz in eine Zeile passt: lieber etwas kleiner als mitten im Wort getrennt.
+struct GanzerName: View {
+    let name: String
+    let platz: CGFloat
+    var pfeil = false
+    var mass = Mass()
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Breite des längsten Worts mit 6 % Luft.
+    static func wort(_ name: String, _ size: CGFloat) -> CGFloat {
+        let breiten: [CGFloat] = name.split(whereSeparator: \.isWhitespace).map { Typo.width(String($0), size, .semibold) }
+        return (breiten.max() ?? 0) * 1.06
+    }
+
+    static func groesse(_ name: String, voll: CGFloat, platz: CGFloat) -> CGFloat {
+        let breit: CGFloat = wort(name, voll)
+        return breit > platz ? max(voll * 0.6, voll * platz / breit) : voll
+    }
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let zeichen: CGFloat = pfeil ? 28 : 0
+        let size: CGFloat = Self.groesse(name, voll: mass.size(.text), platz: platz - zeichen)
+        let kurz: String = big ? name : Kuerzer.passend(name, breite: platz, size: size)
+        satz(kurz, big: big)
+            .font(.custom(Typo.face(.semibold), fixedSize: size)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.leading)
+            .lineLimit(big ? nil : 2).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func satz(_ text: String, big: Bool) -> Text {
+        guard pfeil else { return Text(text) }
+        let bild: Text = Text(big ? Pfeil.gross : Pfeil.klein).foregroundStyle(Palette.placeholder)
+        // Geschützter Zwischenraum: Der Pfeil steht nie allein in einer Zeile.
+        return Text(text) + Text(verbatim: "\u{00A0}") + bild
+    }
+}
+
+/// Unter dem gelben Boden: „Mit Versand · prüft auch im Hintergrund, zuletzt 8:10“ und rechts höchstens eine Handlung.
+struct BodenZeile: View {
+    let watch: Watch
+    let plus: Bool
+    /// Beim ersten Preis ohne Plus steht hier „Jetzt prüfen“; was Plus ändert, sagen die Schritte darunter.
+    let erster: Bool
     let pruefe: () -> Void
     @Environment(\.jetzt) private var now
 
+    static func text(_ stand: Pruefstand, mitVersand: Bool) -> String {
+        let satz: String = [stand.wann, stand.zuletzt].compactMap { $0 }.joined(separator: ", ")
+        guard mitVersand else { return satz }
+        return T("stair.withShipping") + " · " + satz.prefix(1).lowercased() + String(satz.dropFirst())
+    }
+
+    static func mitVersand(_ w: Watch) -> Bool { w.shippingText != nil }
+
     var body: some View {
-        let laeuft: Bool = Laufend.shared.laeuft(watches)
-        let stand = Pruefstand.zeile(watches, plus: false, hintergrund: false, laeuft: laeuft, now: now)
-        let roh: String = laeuft ? stand.wann : (stand.zuletzt ?? "")
-        let text: String = roh.prefix(1).uppercased() + String(roh.dropFirst())
+        let laeuft: Bool = Laufend.shared.laeuft([watch])
+        let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: Pruefstand.hintergrundErlaubt, laeuft: laeuft, now: now)
         FlexRow {
-            if !text.isEmpty {
-                Text(text).schrift(.neben).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(Self.text(stand, mitVersand: Self.mitVersand(watch))).schrift(Screen.width < 400 ? .klein : .neben).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
             FlexGap()
-            if !laeuft { Handlung(title: T("detail.check"), action: pruefe).accessibilityIdentifier("checkNow") }
+            if erster {
+                if !laeuft { Handlung(title: T("detail.check"), action: pruefe).fixedSize().accessibilityIdentifier("checkNow") }
+            } else if stand.bietetPlus {
+                Handlung(title: T("ich.plus")) { Kasse.shared.offen = true }.fixedSize().accessibilityIdentifier("seePlus")
+            }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+/// Eine weitere Wache als ruhige Zeile: Name, heutiger und eigener Preis, rechts, was noch fehlt.
+struct Wachzeile: View {
+    let watch: Watch
+    let now: Date
+    var mass = Mass()
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    struct Inhalt: Equatable {
+        var rechts: String?
+        var unten: String
+        /// Etwas stimmt nicht.
+        var warnt = false
+        /// Der Wunschpreis ist da.
+        var da = false
+        var zusatz: String? = nil
+    }
+
+    static func inhalt(_ w: Watch, now: Date) -> Inhalt {
+        if let frage = w.ohnePreis { return Inhalt(rechts: nil, unten: frage, zusatz: hinweis(w)) }
+        let preis: String = w.priceText
+        var out: Inhalt
+        switch PriceRules.status(w) {
+        case .left(let gap):
+            let schluessel: String = Preisstand.istHeute(w, now: now) ? T("row.today") : T("row.last")
+            let ziel: String = w.targetPrice.map { $0.money(w.currency) } ?? ""
+            out = Inhalt(rechts: T("row.left", gap.money(w.currency)), unten: String(format: schluessel, preis, ziel))
+        case .reached:
+            out = Inhalt(rechts: preis, unten: T("status.reached"), da: true)
+        case .soldOut:
+            out = Inhalt(rechts: preis, unten: mitZiel(T("status.soldOut"), w), warnt: true)
+        case .currency(let code):
+            out = Inhalt(rechts: preis, unten: T("status.currency", code), warnt: true)
+        case .hint(let code):
+            // Den Grund sagt sonst die Zeile mit dem Ausweg.
+            let selbst: Bool = Pruefstand.stoerung(w) == nil
+            let ziel: String = w.zielText ?? T("target.none")
+            out = Inhalt(rechts: preis, unten: selbst ? PriceRules.errorText(code) : ziel, warnt: selbst)
+        case .none:
+            out = Inhalt(rechts: preis, unten: T("target.none"))
+        }
+        out.zusatz = hinweis(w)
+        return out
+    }
+
+    private static func mitZiel(_ text: String, _ w: Watch) -> String {
+        [text, w.zielText].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// Versand und fehlendes Netz.
+    private static func hinweis(_ w: Watch) -> String? {
+        let netz: String? = Pruefstand.stoerung(w) == nil ? StatusText.note(w) : nil
+        let teile: [String] = [w.shippingText, netz].compactMap { $0 }
+        return teile.isEmpty ? nil : teile.joined(separator: " · ")
+    }
+
+    var body: some View {
+        let inhalt: Inhalt = Self.inhalt(watch, now: now)
+        let ganz: CGFloat = Screen.width - 40
+        let betrag: CGFloat = inhalt.rechts.map { Typo.width($0, mass.size(.text), .semibold) * 1.06 + 12 } ?? 0
+        let neben: CGFloat = ganz - betrag - 25
+        // Passt ein Wort des Namens nicht neben den Betrag, steht der darunter.
+        let eng: Bool = typeSize.isAccessibilitySize || GanzerName.wort(watch.name, mass.size(.text)) > neben
+        Group {
+            if eng {
+                VStack(alignment: .leading, spacing: 2) {
+                    GanzerName(name: watch.name, platz: ganz, pfeil: true)
+                    if let rechts = inhalt.rechts { wert(rechts, inhalt) }
+                    unten(inhalt)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        GanzerName(name: watch.name, platz: neben)
+                        unten(inhalt)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let rechts = inhalt.rechts { wert(rechts, inhalt) }
+                    Zeichen(art: .weiter, size: 13, dick: 2.6).foregroundStyle(Palette.placeholder)
+                }
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: Screen.isSmall ? 58 : 60, alignment: .leading)
+    }
+
+    private func wert(_ text: String, _ inhalt: Inhalt) -> some View {
+        Text(text).schrift(.text, .semibold).foregroundStyle(inhalt.da ? Palette.accent : Palette.ink).lineLimit(1).fixedSize()
+    }
+
+    private func unten(_ inhalt: Inhalt) -> some View {
+        let farbe: Color = inhalt.warnt ? Palette.up : inhalt.da ? Palette.accent : Palette.muted
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(inhalt.unten).foregroundStyle(farbe)
+            if let zusatz = inhalt.zusatz { Text(zusatz).foregroundStyle(Palette.muted) }
+        }
+        .schrift(Screen.isSmall ? .klein : .neben)
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

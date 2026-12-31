@@ -404,6 +404,126 @@ final class PruefstandTests: XCTestCase {
         XCTAssertFalse(neu.begonnen)
     }
 
+    private func stufen(_ preise: [Double], _ jetzt: Date = Date()) -> [StairGeometry.Step] {
+        var out: [StairGeometry.Step] = []
+        for (i, preis) in preise.enumerated() {
+            let tage = Double(preise.count - i)
+            out.append(.init(date: jetzt.addingTimeInterval(-tage * 86_400), price: preis))
+        }
+        return out
+    }
+
+    /// Höchstens fünf Stufen, immer mit dem ersten, letzten, höchsten und tiefsten Preis, der Reihe nach und mit der wahren Gesamtzahl.
+    func testStepsKeepTheImportantPrices() {
+        func wahl(_ preise: [Double], breite: CGFloat = 393, wort: CGFloat = 60) -> Stufenwahl {
+            Stufenwahl(stufen(preise), breite: breite) { _ in .init(preis: wort, tag: 40) }
+        }
+        XCTAssertEqual(wahl([80]).stufen.count, 1)
+        XCTAssertEqual(wahl([]).stufen.count, 0)
+        XCTAssertEqual(wahl([80, 80, 80]).gesamt, 1, "gleicher Preis ist keine neue Stufe")
+        let viele = wahl([90, 95, 88, 86, 70, 85, 84, 83, 79])
+        XCTAssertEqual(viele.gesamt, 9)
+        XCTAssertEqual(viele.stufen.count, 5)
+        XCTAssertEqual(viele.stufen.map(\.date), viele.stufen.map(\.date).sorted())
+        for preis in [90.0, 95, 70, 79] { XCTAssertTrue(viele.stufen.contains { $0.price == preis }, "\(preis)") }
+        // Breite Beträge: lieber weniger Stufen als unlesbare.
+        let breit = wahl([90, 95, 88, 86, 70, 79], wort: 98)
+        XCTAssertLessThan(breit.stufen.count, 5)
+        XCTAssertGreaterThanOrEqual(breit.preisMal, 0.8)
+        XCTAssertEqual(breit.stufen.last?.price, 79)
+        let spalte: CGFloat = 393 / CGFloat(breit.stufen.count)
+        XCTAssertLessThanOrEqual(98 * 1.06 * breit.preisMal, spalte - Stufenwahl.luft + 0.01)
+    }
+
+    /// 1 € ist überall gleich hoch, der Boden ist der Wunschpreis, und wer teurer wird, steigt.
+    func testStepHeightsAreTrue() {
+        let h = Stufenmass.hoehen([93.9, 89.9, 86.9, 81.9, 76.9], ziel: 75, platz: 348)
+        XCTAssertEqual(h[0], 348, accuracy: 0.01)
+        for (i, preis) in [93.9, 89.9, 86.9, 81.9, 76.9].enumerated() {
+            XCTAssertEqual(h[i], 348 * CGFloat((preis - 75) / 18.9), accuracy: 0.01)
+        }
+        let rauf = Stufenmass.hoehen([78.9, 81.9, 89.9], ziel: 75, platz: 200)
+        XCTAssertTrue(rauf[0] < rauf[1] && rauf[1] < rauf[2])
+        let da = Stufenmass.hoehen([93.9, 75, 70], ziel: 75, platz: 200)
+        XCTAssertEqual(da[0], 200, accuracy: 0.01)
+        XCTAssertEqual(Array(da.dropFirst()), [0, 0], "erreicht liegt im Boden")
+        XCTAssertEqual(Stufenmass.hoehen([70], ziel: 75, platz: 200), [0])
+        XCTAssertEqual(Stufenmass.hoehen([2349, 100.01], ziel: 100, platz: 200)[1], Stufenmass.kante, "auch ein Cent bleibt zu sehen")
+        let ohne = Stufenmass.hoehen([90, 80, 85], ziel: nil, platz: 200)
+        XCTAssertEqual(ohne[0] - ohne[2], ohne[2] - ohne[1], accuracy: 0.01)
+        XCTAssertGreaterThan(ohne[1], 0)
+    }
+
+    /// Jede Beschriftung liegt ganz im Bild und entweder ganz in ihrer Stufe oder ganz darüber.
+    func testStepLabelsNeverSitOnAnEdge() {
+        for schild: CGFloat in [32, 39, 60] {
+            let platz: CGFloat = Stufenmass.mindestens(schild: schild)
+            for hoehe in stride(from: CGFloat(0), through: platz, by: 1) {
+                for letzte in [false, true] {
+                    let ort = Stufenmass.schild(stufe: hoehe, platz: platz, schild: schild, letzte: letzte)
+                    let was = "\(schild) \(hoehe) \(letzte)"
+                    XCTAssertGreaterThanOrEqual(ort.y, 0, was)
+                    XCTAssertLessThanOrEqual(ort.y + schild, platz + 0.01, was)
+                    let kante: CGFloat = platz - hoehe
+                    XCTAssertTrue(ort.drin ? ort.y >= kante : ort.y + schild <= kante + 0.01, was)
+                }
+            }
+        }
+    }
+
+    /// Unter dem Bild stehen nur ganze Zeilen, und das Bild wird nie zu niedrig.
+    func testPictureLeavesOnlyWholeRows() {
+        func bild(_ sichtbar: CGFloat, _ zeilen: [CGFloat]) -> CGFloat {
+            Stufenmass.bild(sichtbar: sichtbar, fest: 200, zeilen: zeilen, mindestens: 110, hoechstens: 360)
+        }
+        XCTAssertEqual(bild(600, [60, 60, 60, 30]), 190)
+        XCTAssertEqual(bild(500, [60, 60, 60, 30]), 120, "die letzte beginnt erst unter dem Rand")
+        XCTAssertEqual(bild(900, []), 360)
+        XCTAssertEqual(bild(250, [60]), 110)
+    }
+
+    /// Satz, Zeile und Tag der neuen Wache sagen in jedem Zustand nur, was stimmt.
+    func testNewWatchPageSaysWhatIsTrue() {
+        let jetzt = Date(), gestern = jetzt.addingTimeInterval(-86_400 * 2)
+        func wache(_ preis: Double? = 120, ziel: Double? = 100) -> Watch {
+            let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: preis, source: .web, targetPrice: ziel, now: gestern)
+            w.targetPrice = ziel
+            return w
+        }
+        let w = wache()
+        XCTAssertEqual(Kopfsatz.text(w), T("list.head.left", 20.0.money("EUR")))
+        XCTAssertFalse(Preisstand.istHeute(w, now: jetzt), "vorgestern gelesen")
+        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).unten, T("row.last", 120.0.money("EUR"), 100.0.money("EUR")))
+        w.links[0].readAt = jetzt
+        XCTAssertTrue(Preisstand.istHeute(w, now: jetzt), "heute mit demselben Preis bestätigt")
+        XCTAssertEqual(Preisstand.wort(w, now: jetzt), T("stair.today"))
+        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).unten, T("row.today", 120.0.money("EUR"), 100.0.money("EUR")))
+        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).rechts, T("row.left", 20.0.money("EUR")))
+        w.links[0].inStock = false
+        XCTAssertEqual(Kopfsatz.text(w), T("status.soldOut"))
+        XCTAssertTrue(Wachzeile.inhalt(w, now: jetzt).warnt)
+        w.links[0].inStock = true
+        w.links[0].error = "blocked"
+        XCTAssertEqual(Kopfsatz.text(w), T("row.blocked"))
+        XCTAssertTrue(Kopfsatz.nenntGrund(w))
+        XCTAssertEqual(Kopfsatz.text(wache(90)), T("hit.title"))
+        XCTAssertTrue(Wachzeile.inhalt(wache(90), now: jetzt).da)
+        XCTAssertEqual(Kopfsatz.text(wache(ziel: nil)), T("target.none"))
+        XCTAssertEqual(Kopfsatz.text(wache(nil)), T("price.none"))
+        let stand = Pruefstand(wann: "Prüft beim Öffnen", zuletzt: "zuletzt 9:41")
+        XCTAssertEqual(BodenZeile.text(stand, mitVersand: false), "Prüft beim Öffnen, zuletzt 9:41")
+        XCTAssertEqual(BodenZeile.text(stand, mitVersand: true), T("stair.withShipping") + " · prüft beim Öffnen, zuletzt 9:41")
+    }
+
+    /// Ein Name wird kleiner gesetzt, bevor er mitten im Wort bricht.
+    func testLongWordsShrinkInsteadOfBreaking() {
+        let name = "Kopfhörer mit Geräuschunterdrückung"
+        XCTAssertEqual(GanzerName.groesse(name, voll: 17, platz: 340), 17)
+        let klein = GanzerName.groesse(name, voll: 31, platz: 300)
+        XCTAssertLessThan(klein, 31)
+        XCTAssertLessThanOrEqual(GanzerName.wort(name, klein), 300.5)
+    }
+
     func testNewLookOnlyInTestBuilds() {
         XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
         XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic)

@@ -35,7 +35,10 @@ struct WatchDetailView: View {
     @Environment(\.jetzt) private var clock
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
+    /// Neue Gestaltung: ein Hauptknopf, alles andere als ruhige Zeilen. Nach dem Kauf bleibt die Seite, wie sie ist.
+    private var neu: Bool { !watch.isPurchased && LookVariant.shown(lookRaw) == .bold }
     /// Nie früher als die letzte Prüfung, sonst läge sie in der Zukunft.
     private var now: Date { max(clock, watch.links.compactMap(\.checkedAt).max() ?? clock) }
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -43,8 +46,8 @@ struct WatchDetailView: View {
 
     var body: some View {
         Unterseite(titel: watch.name, wert: kopfWert, rolle: rolleFuersFoto) {
-            if watch.isPurchased { kaufTeil } else { wacheTeil }
-            marksList.padding(.top, big ? 32 : knopfOben ? 20 : 8)
+            if watch.isPurchased { kaufTeil } else if neu { neuerWacheTeil } else { wacheTeil }
+            marksList.padding(.top, big ? 32 : neu ? 24 : knopfOben ? 20 : 8)
             details.padding(.top, big ? 32 : 28)
             Text(T(watch.isPurchased ? "detail.disclaimer.bought" : "detail.disclaimer")).schrift(.klein).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
@@ -111,6 +114,57 @@ struct WatchDetailView: View {
         }
     }
 
+    @ViewBuilder private var neuerWacheTeil: some View {
+        let hatLink: Bool = Pruefstand.hatLink(watch)
+        PreisOderSatz(watch: watch)
+        if watch.current != nil { GapLine(current: watch.currentTotal, target: shotTarget ?? watch.targetPrice, currency: watch.currency) }
+        shippingLine.padding(.top, 2)
+        if !hatLink { ohneLinkSatz(big ? .text : .neben).padding(.top, 8) }
+        // Bei sehr großer Schrift steht der Knopf vor dem Bild.
+        if big { neuerKnopf.padding(.top, 24) }
+        if !watch.marks.isEmpty { bild.padding(.top, big ? 24 : 12) }
+        if !big { neuerKnopf.padding(.top, watch.marks.isEmpty ? 24 : 8) }
+        ruhigeZeilen.padding(.top, big ? 24 : 16)
+        if hatLink {
+            shopsKopf.padding(.top, big ? 32 : 16)
+            shopRows
+        }
+    }
+
+    /// Der eine Hauptknopf: Ausführung wählen, zum Shop oder Link hinzufügen.
+    @ViewBuilder private var neuerKnopf: some View {
+        if let wahl {
+            BlockButton(title: T("variant.choose"), busy: fragtSeite) { Task { await askVariant(wahl) } }.accessibilityIdentifier("chooseVariant")
+        } else {
+            mainAction
+        }
+    }
+
+    /// Was man hier sonst tun kann, alles gleich leise.
+    private var ruhigeZeilen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if wahl != nil, let url = watch.shopURL {
+                ruhig(watch.shopButton) { openURL(url) }.accessibilityIdentifier("openShop")
+            }
+            if Pruefstand.hatLink(watch), !nurDieWahl {
+                ruhig(T(checking ? "detail.checking" : "detail.check"), pfeil: false) { Task { await checkNow() } }
+                    .disabled(checking).accessibilityIdentifier("checkNow")
+            }
+            ruhig(T("detail.manual")) { showManual = true }.accessibilityIdentifier("addPrice")
+            ruhig(T("detail.boughtAction")) { showBought = true }.accessibilityIdentifier("markBought")
+            GaugeRule()
+        }
+    }
+
+    private func ruhig(_ title: String, pfeil: Bool = true, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Zeile(titel: title, daneben: true) {
+                if pfeil { Zeichen(art: .weiter, size: big ? 22 : 15, dick: 2.4).foregroundStyle(Palette.placeholder) }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder private var shippingLine: some View {
         let stil: Stil = big ? .text : .neben
         if watch.isSoldOut {
@@ -132,7 +186,7 @@ struct WatchDetailView: View {
     private var bild: some View {
         GoldLine(steps: gezeigt.map(watch.stufe),
                  target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
-                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, trifft: trifft, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: { zeigtWunsch = true }) { zeitraum }
+                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, trifft: trifft && !neu, einzug: neu ? 24 : 0, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: { zeigtWunsch = true }) { zeitraum }
     }
 
     /// Unter dem Abstand steht etwas zu Versand oder Lieferbarkeit.
@@ -160,7 +214,7 @@ struct WatchDetailView: View {
                         Text(text).schrift(.neben, .medium)
                         Doppelpfeil()
                     }
-                    .fixedSize().foregroundStyle(Palette.accent).treffbar(12, 8)
+                    .fixedSize().foregroundStyle(neu ? Palette.muted : Palette.accent).treffbar(12, 8)
                 }
                 .accessibilityLabel(T("chart.range.title"))
                 .accessibilityValue(T("chart.since", erster.spokenDate))
@@ -183,13 +237,13 @@ struct WatchDetailView: View {
             FlexRow(spacing: 8) {
                 Text(T("shops.title")).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 FlexGap()
-                if hatLink, !big { pruefen }
+                if hatLink, !big, !neu { pruefen }
             }
             .frame(minHeight: big ? nil : 44)
             if hatLink {
                 Pruefzeile(watches: [watch], stil: big ? .neben : .klein, mitPlus: big || watch.isPurchased, ohneZeit: !Pruefstand.gemeinsam(watch) && !checking)
                     .padding(.top, big ? 6 : -6).padding(.bottom, 8)
-                if big { pruefen.padding(.bottom, 12) }
+                if big, !neu { pruefen.padding(.bottom, 12) }
             } else {
                 ohneLinkSatz(.klein).padding(.top, -6).padding(.bottom, 12)
             }
@@ -350,7 +404,7 @@ struct WatchDetailView: View {
             FlexRow(spacing: 8) {
                 Text(T("detail.history")).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 FlexGap()
-                Handlung(title: T("detail.manual")) { showManual = true }.accessibilityIdentifier("addPrice")
+                if !neu { Handlung(title: T("detail.manual")) { showManual = true }.accessibilityIdentifier("addPrice") }
             }
             .frame(minHeight: 44).padding(.bottom, big ? 12 : 0)
             // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
@@ -442,7 +496,7 @@ struct WatchDetailView: View {
                 sucheAnderswo
             }
             if !watch.isPurchased, Pruefstand.hatLink(watch) {
-                taste(T("shops.add"), Palette.accent, action: tippeShop).accessibilityIdentifier("addShop")
+                taste(T("shops.add"), neu ? Palette.ink : Palette.accent, action: tippeShop).accessibilityIdentifier("addShop")
             }
             taste(T(watch.isPurchased ? "bought.delete" : "watch.delete"), Palette.up) { verlasse { Entfernen.loesche($0, aus: $1) } }.accessibilityIdentifier("deleteWatch")
             GaugeRule()
@@ -456,7 +510,7 @@ struct WatchDetailView: View {
                 Nachbarsuche.merke(watch.uuid)
                 openURL(suche)
             } label: {
-                Zeile(titel: T("search.button"), zusatz: T("search.hint"), farbe: Palette.accent, weight: .medium) { EmptyView() }
+                Zeile(titel: T("search.button"), zusatz: T("search.hint"), farbe: neu ? Palette.ink : Palette.accent, weight: neu ? .regular : .medium) { EmptyView() }
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("searchShops")
@@ -464,7 +518,7 @@ struct WatchDetailView: View {
     }
 
     private func taste(_ title: String, _ color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Zeile(title, farbe: color, weight: .medium) }.buttonStyle(.plain)
+        Button(action: action) { Zeile(title, farbe: color, weight: neu ? .regular : .medium) }.buttonStyle(.plain)
     }
 
     /// Erst zurück zur Liste, dann ändern: Eine gelöschte Wache darf nicht mehr gezeichnet werden. Dort steht dann „Rückgängig“.

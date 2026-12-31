@@ -21,6 +21,11 @@ struct WatchListView: View {
     @State private var kopfHoch: CGFloat = 0
     @State private var wacheHoch: CGFloat = 0
     @State private var zeilenHoch: CGFloat = 0
+    /// Neue Gestaltung: gelber Boden, jede Zeile für sich und was nach den Zeilen kommt.
+    @State private var bodenHoch: CGFloat = 0
+    @State private var jeZeile: [UUID: CGFloat] = [:]
+    @State private var schlussHoch: CGFloat = 0
+    private var mass = Mass()
     /// Neue Gestaltung zum Testen.
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
@@ -34,7 +39,11 @@ struct WatchListView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if watches.isEmpty { emptyStart } else { list }
+                if neu {
+                    if watches.isEmpty { neuerAnfang } else { neueListe }
+                } else {
+                    if watches.isEmpty { emptyStart } else { list }
+                }
             }
             .ueberLeiste()
             .navigationDestination(for: UUID.self) { id in
@@ -64,6 +73,11 @@ struct WatchListView: View {
     /// Der Titel sagt, was los ist. „Bewacht“ heißt nur, was die App selbst prüft; sonst steht dabei, wie viele es insgesamt sind.
     static func titel(_ watches: [Watch]) -> String {
         if let top = watches.first, PriceRules.status(top) == .reached { return T("hit.title") }
+        return bewacht(watches)
+    }
+
+    /// Wie viele Preise die App selbst prüft.
+    static func bewacht(_ watches: [Watch]) -> String {
         guard watches.contains(where: Pruefstand.hatLink) else { return T("list.title.none") }
         // Die einzige Wache wartet auf die Wahl der Ausführung: Dann fehlt etwas von Ihnen, nicht von der App.
         if watches.count == 1, Pruefstand.wartetAufWahl(watches) { return T("list.title.choice") }
@@ -75,8 +89,10 @@ struct WatchListView: View {
     /// Ohne Plus käme bei geschlossener App ohnehin keine Meldung; dann gibt es auch nichts einzuschalten.
     private var warnt: Bool { notificationsOff && core.purchases.hasAccess && Pruefstand.hintergrundErlaubt }
 
+    private var neu: Bool { LookVariant.shown(lookRaw) == .bold }
+
     /// Neue Gestaltung: der erste Preis ohne Plus.
-    private var istErster: Bool { LookVariant.shown(lookRaw) == .bold && ErsterPreis.gilt(watches, plus: core.purchases.hasAccess) }
+    private var istErster: Bool { ErsterPreis.gilt(watches, plus: core.purchases.hasAccess) }
 
     private func pruefeAlle() async {
         await WatchService.checkAll(watches, force: true) { try? context.save() }
@@ -88,13 +104,8 @@ struct WatchListView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        if istErster {
-                            Titel(T("first.title"))
-                            ErstePruefzeile(watches: watches) { Task { await pruefeAlle() } }.padding(.top, 4)
-                        } else {
-                            Titel(Self.titel(watches))
-                            Pruefzeile(watches: watches).padding(.top, 4)
-                        }
+                        Titel(Self.titel(watches))
+                        Pruefzeile(watches: watches).padding(.top, 4)
                         if warnt { MitteilungenAus(text: T("list.notif.off")).padding(.top, 12) }
                     }
                     .hoehe($kopfHoch)
@@ -141,9 +152,7 @@ struct WatchListView: View {
         }
         VStack(alignment: .leading, spacing: 0) {
             ausweg(top)
-            if istErster {
-                ErsteSchritte(watch: top).padding(.top, big ? 24 : 16)
-            } else if watches.count > 1 {
+            if watches.count > 1 {
                 zeilen(ersteLinie: top.current == nil || Pruefstand.stoerung(top) != nil).padding(.top, big ? 24 : 16)
             } else if Self.zeigtTipp(top) {
                 tipp.padding(.top, 24)
@@ -248,6 +257,201 @@ struct WatchListView: View {
             .contextMenu {
                 Button(role: .destructive) { delete(w) } label: { SwiftUI.Label(T("action.delete"), systemImage: "trash") }
             }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Oben der Satz zur ersten Wache, darunter ihr Verlauf als feste Stufen auf dem gelben Boden, dann die übrigen als ruhige Zeilen.
+    private var neueListe: some View {
+        GeometryReader { geo in
+            ScrollView {
+                if let top = watches.first { neueWache(top, sichtbar: geo.size.height) }
+            }
+            .refreshable { await pruefeAlle() }
+        }
+    }
+
+    private func neueWache(_ top: Watch, sichtbar: CGFloat) -> some View {
+        let trifft: Bool = PriceRules.status(top) == .reached
+        return VStack(alignment: .leading, spacing: 0) {
+            neuerKopf(top, trifft: trifft).padding(.horizontal, 20).hoehe($kopfHoch)
+            // Der Name darüber öffnet dieselbe Seite und liest alles vor.
+            open(top) { neuesBild(top, trifft: trifft, sichtbar: sichtbar) }.accessibilityHidden(true)
+            unterDemBoden(top, trifft: trifft).padding(.horizontal, 20).hoehe($wacheHoch)
+            neueZeilen.padding(.horizontal, 20)
+            neuerSchluss(top, trifft: trifft).padding(.horizontal, 20).hoehe($schlussHoch)
+        }
+        .padding(.top, rand.titel).padding(.bottom, 16)
+    }
+
+    private func neuerKopf(_ top: Watch, trifft: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Kopfsatz(watch: top)
+            if warnt { MitteilungenAus(text: T("list.notif.off")).padding(.top, 12) }
+            open(top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    GanzerName(name: top.name, platz: Screen.width - 40, pfeil: true)
+                    if trifft { neuerTreffer(top) }
+                }
+                .modifier(WacheVorlesen(watch: top))
+            }
+            .padding(.top, big ? 16 : 10)
+            // Bei sehr großer Schrift steht der Weg zum Shop vor dem Bild.
+            if trifft, big { zumShop(top).padding(.top, 16) }
+        }
+        .padding(.bottom, big ? 16 : Screen.isSmall ? 8 : 14)
+    }
+
+    @ViewBuilder private func neuerTreffer(_ top: Watch) -> some View {
+        if let unter = top.unterWunsch { satz(unter, .semibold) }
+        if let weniger = top.wenigerAlsAmAnfang { satz(weniger, .regular) }
+        // Den Laden nennt sonst der Knopf.
+        if top.shopURL == nil, !top.shopName.isEmpty { satz(T("hit.at", top.shopName), .regular) }
+    }
+
+    @ViewBuilder private func zumShop(_ top: Watch) -> some View {
+        if let url = top.shopURL {
+            BlockButton(title: top.shopButton, oneLine: true) { openURL(url) }.accessibilityIdentifier("hitShop")
+        }
+    }
+
+    /// Wie breit die Beschriftungen in voller Größe wären.
+    private func stufen(_ w: Watch) -> Stufenwahl {
+        let gross: CGFloat = mass.size(.griff), klein: CGFloat = mass.size(.bild), zeit: Date = now
+        let heute: String = Preisstand.wort(w, now: zeit)
+        return Stufenwahl(w.steps, breite: Screen.width) { gezeigt in
+            let preise: [CGFloat] = gezeigt.map { Typo.width($0.price.money(w.currency), gross, .semibold) }
+            var tage: [CGFloat] = gezeigt.dropLast().map { Typo.width(Preisstand.beschriftung($0.date, now: zeit), klein, .regular) }
+            tage.append(Typo.width(heute, klein, .medium))
+            return Stufenwahl.Breite(preis: preise.max() ?? 0, tag: tage.max() ?? 0)
+        }
+    }
+
+    private func neuesBild(_ top: Watch, trifft: Bool, sichtbar: CGFloat) -> some View {
+        let wahl: Stufenwahl = stufen(top)
+        let schild: CGFloat = Stufenbild.schildHoehe(wahl, mass)
+        let ziel: Double? = top.targetPrice
+        // Liegt jeder Preis schon im Boden, gibt es darüber nichts zu zeichnen als die Beschriftungen.
+        let flach: Bool = wahl.stufen.allSatisfy { $0.price - (ziel ?? -1) < 0.005 }
+        let hoch: CGFloat = flach && !wahl.stufen.isEmpty ? (wahl.stufen.count > 1 ? schild + 14 : 0) : neueBildHoehe(sichtbar, schild: schild)
+        let letzter: Double = wahl.stufen.last?.price ?? 0
+        // „Derzeit nicht lieferbar“ kann trotzdem heißen, dass der Preis im Boden liegt.
+        let imBoden: Bool = ziel.map { letzter - $0 < 0.005 } ?? false
+        let zeigtPreis: Bool = top.current != nil && imBoden
+        return VStack(alignment: .leading, spacing: 0) {
+            if top.current == nil {
+                LeereStufen().frame(height: min(hoch, 220))
+            } else {
+                Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
+                           letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),
+                           ungeprueft: Pruefstand.stoerung(top) != nil)
+            }
+            Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
+                       preis: zeigtPreis ? letzter.money(top.currency) : nil,
+                       tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil,
+                       spalte: Screen.width / CGFloat(max(1, wahl.stufen.count)))
+                .hoehe($bodenHoch)
+        }
+        .contentShape(Rectangle())
+    }
+
+    /// So hoch, dass darunter nur ganze Zeilen zu sehen sind.
+    private func neueBildHoehe(_ sichtbar: CGFloat, schild: CGFloat) -> CGFloat {
+        let fest: CGFloat = rand.titel + kopfHoch + bodenHoch + wacheHoch
+        var darunter: [CGFloat] = watches.dropFirst().map { jeZeile[$0.uuid] ?? 60 }
+        darunter.append(schlussHoch)
+        let hoechstens: CGFloat = big ? 240 : 360
+        return Stufenmass.bild(sichtbar: sichtbar, fest: fest, zeilen: darunter, mindestens: Stufenmass.mindestens(schild: schild), hoechstens: hoechstens)
+    }
+
+    private func unterDemBoden(_ top: Watch, trifft: Bool) -> some View {
+        let wahl: Stufenwahl = stufen(top)
+        let gezeigt: Int = wahl.stufen.count
+        let netz: String? = Pruefstand.stoerung(top) == nil ? StatusText.note(top) : nil
+        return VStack(alignment: .leading, spacing: 0) {
+            if trifft, !big { zumShop(top).padding(.bottom, 10) }
+            neuerAusweg(top)
+            BodenZeile(watch: top, plus: core.purchases.hasAccess, erster: istErster) { Task { await pruefeAlle() } }
+            if let netz { nebensatz(netz) }
+            if gezeigt < wahl.gesamt { nebensatz(T("stair.some", gezeigt, wahl.gesamt)) }
+        }
+        .padding(.top, 10).padding(.bottom, watches.count > 1 ? 4 : 8)
+    }
+
+    private func nebensatz(_ text: String) -> some View {
+        Text(text).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.top, 2)
+    }
+
+    /// Prüft die App diese Wache nicht selbst, kommt der Ausweg vor allem anderen. Steht der Grund schon ganz oben, genügt der Knopf.
+    @ViewBuilder private func neuerAusweg(_ w: Watch) -> some View {
+        if let stoerung = Pruefstand.stoerung(w) {
+            if stoerung == .ausfuehrung || Kopfsatz.nenntGrund(w) {
+                BlockButton(title: stoerung.tat, umriss: stoerung != .ausfuehrung) { behebe(w, stoerung) }
+                    .padding(.bottom, 10).accessibilityIdentifier("fixWatch")
+            } else {
+                StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.bottom, 6)
+            }
+        }
+    }
+
+    private var neueZeilen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(watches.dropFirst().enumerated()), id: \.element.uuid) { i, w in
+                VStack(alignment: .leading, spacing: 0) {
+                    if i > 0 { GaugeRule() }
+                    open(w) { Wachzeile(watch: w, now: now).modifier(WacheVorlesen(watch: w)) }
+                    if let stoerung = Pruefstand.stoerung(w) {
+                        StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.bottom, big ? 12 : 8)
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { jeZeile[w.uuid] = $0 }
+            }
+        }
+    }
+
+    /// Nach den Zeilen: wie viele Preise bewacht sind, bei einer einzigen Wache, wie es weitergeht.
+    @ViewBuilder private func neuerSchluss(_ top: Watch, trifft: Bool) -> some View {
+        if istErster {
+            ErsteSchritte(watch: top).padding(.top, 8)
+        } else if watches.count > 1 {
+            VStack(alignment: .leading, spacing: 0) {
+                GaugeRule()
+                Text(Self.bewacht(watches)).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.top, 10)
+            }
+        } else if trifft || Self.zeigtTipp(top) {
+            tipp.padding(.top, 8)
+        }
+    }
+
+    /// Noch nichts bewacht: blasse Stufen bis auf den gelben Boden, eine Frage und zwei Wege.
+    private var neuerAnfang: some View {
+        ViewThatFits(in: .vertical) {
+            neuLeer(mindest: 90)
+            ScrollView { neuLeer(mindest: 160) }
+        }
+    }
+
+    private func neuLeer(mindest: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Titel(T("empty.title"))
+                Text(T("empty.how")).schrift(.text).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            }
+            .padding(.horizontal, 20)
+            LeereStufen().frame(minHeight: mindest, idealHeight: mindest, maxHeight: .infinity).padding(.top, 20)
+            Preisboden(ziel: T("empty.yours"))
+            VStack(spacing: 4) {
+                BlockButton(title: T("empty.link")) { open(byPhoto: false) }.accessibilityIdentifier("emptyLink")
+                TextKnopf(title: T("empty.photo"), symbol: "camera") { open(byPhoto: true) }
+            }
+            .padding(.horizontal, 20).padding(.top, 20)
+        }
+        .padding(.top, rand.titel).padding(.bottom, 8)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     // MARK: Leer
