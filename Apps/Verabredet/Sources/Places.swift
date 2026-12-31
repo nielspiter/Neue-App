@@ -187,3 +187,89 @@ enum PlaceCrop: CaseIterable {
         return CGRect(origin: CGPoint(x: x, y: y), size: size)
     }
 }
+
+/// Das Ortsbild als Bühne der Woche (neue Fassung): Es füllt den oberen Teil des Bildschirms, die Überschrift steht im Himmel und die zwei
+/// Kreise sitzen an ihrem Platz: im Sessel, über dem Stuhl, auf der Bank, am Teller, auf dem Rad. Wo die Zeichnung keine zwei Plätze hat
+/// (Eis, Markt, Wasser, Park), stehen sie ruhig nebeneinander auf freier Fläche. Reine Rechnung, getestet.
+enum PlaceStage {
+    /// Maße in Bildpunkten der Zeichnung (`PlaceCrop.drawing`).
+    struct Spot: Equatable {
+        let left: CGPoint
+        let right: CGPoint
+        let circle: CGFloat
+        /// Linker und rechter Rand dessen, was zu sehen sein soll.
+        let sides: ClosedRange<CGFloat>
+        /// Oberste und unterste Kante der zwei Dinge samt Kreisen. Nur das muss unter die Überschrift passen.
+        let top: CGFloat
+        let bottom: CGFloat
+    }
+
+    static func spot(_ motif: PlaceMotif) -> Spot {
+        func spot(_ left: (CGFloat, CGFloat), _ right: (CGFloat, CGFloat), _ circle: CGFloat, _ sides: ClosedRange<CGFloat>,
+                  _ top: CGFloat, _ bottom: CGFloat) -> Spot {
+            Spot(left: CGPoint(x: left.0, y: left.1), right: CGPoint(x: right.0, y: right.1), circle: circle, sides: sides, top: top, bottom: bottom)
+        }
+        switch motif {
+        // Über der Lichterkette, jeder über seinem Schlittschuh.
+        case .ice: return spot((712, 300), (975, 300), 176, 560...1_200, 212, 790)
+        // Vor dem Stand, unter den Kameras.
+        case .market: return spot((700, 884), (920, 884), 200, 430...1_180, 355, 984)
+        // Auf der Bank, unter den Bildern.
+        case .museum: return spot((835, 712), (1_030, 712), 176, 490...1_180, 315, 845)
+        case .reading: return spot((740, 500), (1_053, 500), 176, 514...1_200, 315, 790)
+        case .stage: return spot((686, 725), (890, 725), 176, 500...1_080, 350, 920)
+        // Über den Masten, jeder über seinem Boot.
+        case .water: return spot((690, 370), (945, 370), 164, 540...1_100, 288, 720)
+        case .cafe: return spot((590, 490), (1_086, 490), 176, 480...1_200, 345, 860)
+        case .dinner: return spot((506, 606), (1_083, 606), 180, 390...1_200, 440, 780)
+        // Auf dem Weg vor der Bank.
+        case .park: return spot((690, 895), (910, 895), 200, 490...1_080, 355, 995)
+        case .street: return spot((598, 520), (905, 528), 176, 430...1_190, 355, 835)
+        }
+    }
+
+    /// Kleiner werden die Kreise nie, sonst wäre „Und Sie?“ nicht zu lesen.
+    static let smallestCircle: CGFloat = 64
+    /// Luft zwischen Überschrift und Bild.
+    static let gap: CGFloat = 10
+    /// Anteil des Rahmens, der unter den Dingen bleibt.
+    private static let foot: CGFloat = 0.04
+
+    /// Höhe der Bühne: alles, was der Text darunter frei lässt, höchstens etwas mehr als quadratisch, mindestens so viel, dass
+    /// Überschrift und Kreise Platz haben. Dann rollt die Seite.
+    static func height(_ motif: PlaceMotif, width: CGFloat, viewport: CGFloat, head: CGFloat, below: CGFloat) -> CGFloat {
+        let spot = Self.spot(motif)
+        let scale: CGFloat = max(smallestCircle / spot.circle, width / PlaceCrop.drawing.width)
+        let least: CGFloat = (head + gap + (spot.bottom - spot.top) * scale) / (1 - foot)
+        let free: CGFloat = min(viewport - below, width * 1.3)
+        return max(least, free)
+    }
+
+    /// Wo die ganze Zeichnung liegt. Über ihr darf Himmel frei bleiben (`DayLight.sky`), links, rechts und unten nie.
+    static func placed(_ motif: PlaceMotif, in frame: CGSize, head: CGFloat) -> CGRect {
+        guard frame.width > 0, frame.height > 0 else { return CGRect(origin: .zero, size: frame) }
+        let spot = Self.spot(motif), drawing = PlaceCrop.drawing
+        let under: CGFloat = frame.height * foot
+        let room: CGFloat = frame.height - under - head - gap
+        let span: CGFloat = spot.bottom - spot.top
+        let wide: CGFloat = frame.width / (spot.sides.upperBound - spot.sides.lowerBound)
+        let scale: CGFloat = max(min(wide, room / span), frame.width / drawing.width)
+        let size = CGSize(width: drawing.width * scale, height: drawing.height * scale)
+        let middle: CGFloat = (spot.sides.lowerBound + spot.sides.upperBound) / 2
+        let x: CGFloat = min(0, max(frame.width - size.width, frame.width / 2 - middle * scale))
+        // Bleibt Luft, rückt das Bild etwas nach oben, aber nur so weit, wie unten noch Boden ist.
+        let spare: CGFloat = max(0, room - span * scale)
+        let ground: CGFloat = max(0, (drawing.height - spot.bottom) * scale - under)
+        let raised: CGFloat = frame.height - under - spot.bottom * scale - min(spare * 0.3, ground)
+        let y: CGFloat = max(raised, frame.height - size.height)
+        return CGRect(origin: CGPoint(x: x, y: y), size: size)
+    }
+
+    /// Mitte der zwei Kreise und ihr Durchmesser im Rahmen.
+    static func seats(_ motif: PlaceMotif, placed: CGRect) -> (left: CGPoint, right: CGPoint, circle: CGFloat) {
+        let spot = Self.spot(motif)
+        let scale: CGFloat = placed.width / PlaceCrop.drawing.width
+        func point(_ p: CGPoint) -> CGPoint { CGPoint(x: placed.minX + p.x * scale, y: placed.minY + p.y * scale) }
+        return (point(spot.left), point(spot.right), spot.circle * scale)
+    }
+}

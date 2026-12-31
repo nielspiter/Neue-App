@@ -294,7 +294,7 @@ final class DuoTests: XCTestCase {
         let nav = AppNav()
         let id = UUID()
         nav.agreed = AppNav.Agreed(id: id)
-        nav.weekPath = [UUID()]
+        nav.weekPath = [.all, .plan(UUID())]
         nav.write(to: id)
         XCTAssertNil(nav.agreed)
         XCTAssertTrue(nav.weekPath.isEmpty)

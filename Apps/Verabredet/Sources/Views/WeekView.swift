@@ -7,6 +7,7 @@ struct WeekView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Gemessene Unterkanten der Pläne und die sichtbare Höhe, siehe `stretch`.
     @State private var edges: [RowEdge] = []
     @State private var viewport: CGFloat = 0
@@ -36,44 +37,17 @@ struct WeekView: View {
 
     var body: some View {
         @Bindable var nav = nav
-        let plans = dating.weekPlans(now: now, cityID: city.id)
-        let own = dating.ownWeekPlans(now: now, cityID: city.id)
         NavigationStack(path: $nav.weekPath) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        WeekHeader(city: city, showsMark: !plans.isEmpty)
-                        DayBar(plans: plans, own: own) { id in
-                            withAnimation { proxy.scrollTo(id, anchor: .top) }
-                        }
-                        if dating.recoveredFromDamage { DamageNotice().padding(.top, 14) }
-                        SaveNotice()
-                        PausedBanner()
-                        content(plans, own: own)
-                    }
-                    .padding(.horizontal, Palette.margin)
-                    .padding(.bottom, 24)
-                    .coordinateSpace(name: RowEdge.space)
-                    .onPreferenceChange(RowEdges.self) { edges = $0 }
-                    .background {
-                        GeometryReader { geo in
-                            let away = geo.frame(in: .named(Self.scrollSpace)).minY < -8
-                            Color.clear.onChange(of: away, initial: true) { _, new in scrolled = new }
-                        }
-                    }
-                }
-                .coordinateSpace(name: Self.scrollSpace)
-                .scrollForScreenshots()
-                .background {
-                    GeometryReader { geo in
-                        Color.clear.onChange(of: geo.size.height, initial: true) { _, height in viewport = height }
-                    }
+            Group {
+                if LookVariant.shown(lookRaw) == .bold { WeekStageView() } else { classic }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: AppNav.WeekRoute.self) { route in
+                switch route {
+                case .all: WeekListView()
+                case .plan(let id): PlanDetailView(planID: id)
                 }
             }
-            .clearStatusBar(soft: scrolled)
-            .paperBackground()
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: UUID.self) { id in PlanDetailView(planID: id) }
         }
         .tint(Palette.ink)
         .sheet(isPresented: $nav.showFilter) {
@@ -81,6 +55,45 @@ struct WeekView: View {
                 .environment(dating)
                 .environment(nav)
         }
+    }
+
+    /// Bisherige Fassung: Tagesleiste und alle Pläne auf einer Seite.
+    private var classic: some View {
+        let plans = dating.weekPlans(now: now, cityID: city.id)
+        let own = dating.ownWeekPlans(now: now, cityID: city.id)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    WeekHeader(city: city, showsMark: !plans.isEmpty)
+                    DayBar(plans: plans, own: own) { id in
+                        withAnimation { proxy.scrollTo(id, anchor: .top) }
+                    }
+                    if dating.recoveredFromDamage { DamageNotice().padding(.top, 14) }
+                    SaveNotice()
+                    PausedBanner()
+                    content(plans, own: own)
+                }
+                .padding(.horizontal, Palette.margin)
+                .padding(.bottom, 24)
+                .coordinateSpace(name: RowEdge.space)
+                .onPreferenceChange(RowEdges.self) { edges = $0 }
+                .background {
+                    GeometryReader { geo in
+                        let away = geo.frame(in: .named(Self.scrollSpace)).minY < -8
+                        Color.clear.onChange(of: away, initial: true) { _, new in scrolled = new }
+                    }
+                }
+            }
+            .coordinateSpace(name: Self.scrollSpace)
+            .scrollForScreenshots()
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.size.height, initial: true) { _, height in viewport = height }
+                }
+            }
+        }
+        .clearStatusBar(soft: scrolled)
+        .paperBackground()
     }
 
     @ViewBuilder
@@ -498,14 +511,11 @@ enum Joining {
 // MARK: Leere Seiten
 
 /// Der Filter lässt nichts übrig: jede Bedingung lässt sich einzeln wegnehmen.
-private struct NothingFits: View {
-    @Environment(ActiveDatingService.self) private var dating
-    @Environment(AppNav.self) private var nav
+struct NothingFits: View {
     let city: City
     let besideAgreed: Bool
 
     var body: some View {
-        let count = dating.weekPlans(now: nav.now, cityID: city.id, filtered: false).filter { $0.status == .open }.count
         VStack(alignment: .leading, spacing: 0) {
             if !besideAgreed {
                 DuoCircles(left: .me, right: .nobody, state: .free, size: 72, spoken: false)
@@ -513,7 +523,23 @@ private struct NothingFits: View {
             }
             Txt(T(besideAgreed ? "filter.empty.other" : "filter.empty.title"), besideAgreed ? .heading : .title)
                 .accessibilityAddTraits(.isHeader)
-            Txt(P("filter.empty.body", count, city.name)).padding(.top, 8)
+            FilterWayOut(city: city).padding(.top, 8)
+        }
+        // Knapp genug, dass „Filter ändern“ mit Abstand über der Leiste steht.
+        .padding(.top, besideAgreed ? 22 : 28)
+    }
+}
+
+/// Wege aus einem zu engen Filter: jede Bedingung einzeln wegnehmen, alle Pläne zeigen oder den Filter ändern.
+struct FilterWayOut: View {
+    @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
+    let city: City
+
+    var body: some View {
+        let count = dating.weekPlans(now: nav.now, cityID: city.id, filtered: false).filter { $0.status == .open }.count
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(P("filter.empty.body", count, city.name))
             ChipRow {
                 ForEach(dating.filter.parts(cityID: city.id), id: \.self) { part in
                     Chip(title: Self.name(part), symbol: "xmark") {
@@ -529,8 +555,6 @@ private struct NothingFits: View {
                 .accessibilityIdentifier("filterReset")
             Pill(T("filter.change"), .second) { nav.showFilter = true }.padding(.top, 10)
         }
-        // Knapp genug, dass „Filter ändern“ mit Abstand über der Leiste steht.
-        .padding(.top, besideAgreed ? 22 : 28)
     }
 
     /// „30 bis 40 Jahre“, „ab 30 Jahren“

@@ -79,6 +79,76 @@ struct HeadPicture: View {
     }
 }
 
+/// Bühne der Woche (neue Fassung): das Ortsbild groß, die zwei Kreise an ihrem Platz im Bild. `head` ist die Unterkante der Überschrift,
+/// die im Himmel darüber steht; dort ist das Bild ausgeblendet, damit nie ein Scheinwerfer oder Vogel hinter den Wörtern liegt.
+struct StagePicture: View {
+    @Environment(\.colorScheme) private var scheme
+    let motif: PlaceMotif
+    let light: DayLight
+    let left: Seat
+    let right: Seat
+    let state: PlanState
+    let size: CGSize
+    let head: CGFloat
+
+    var body: some View {
+        let scene = light.scene(inDark: scheme == .dark)
+        let place = PlaceStage.placed(motif, in: size, head: head)
+        let seats = PlaceStage.seats(motif, placed: place)
+        ZStack(alignment: .topLeading) {
+            scene.sky
+            Image(motif.imageName(scene, full: state == .agreed))
+                .resizable()
+                .frame(width: place.width, height: place.height)
+                .offset(x: place.minX, y: place.minY)
+            VStack(spacing: 0) {
+                scene.sky.frame(height: max(0, head))
+                LinearGradient(colors: [scene.sky, scene.sky.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14)
+            }
+            ringed(seats.circle) { front(seats.circle) }.position(seats.left)
+            if state.hasSeat {
+                ringed(seats.circle) { SeatCircle(seat: right, state: state, size: seats.circle, alone: true) }.position(seats.right)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .clipped()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+
+    /// „Jonas, Platz frei“
+    private var label: String {
+        if case .person(let person) = left { return person.firstName + ", " + T(state.a11yKey) }
+        return T(state.a11yKey)
+    }
+
+    private func ringed<Content: View>(_ circle: CGFloat, @ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(width: circle, height: circle)
+            .background { Circle().fill(Palette.paper).padding(-4) }
+    }
+
+    @ViewBuilder
+    private func front(_ circle: CGFloat) -> some View {
+        switch left {
+        case .person(let person): Portrait(person: person, size: circle)
+        case .me: SeatCircle(seat: .me, state: .agreed, size: circle, alone: true)
+        case .nobody: SeatCircle(seat: .nobody, state: .free, size: circle, alone: true)
+        }
+    }
+}
+
+extension DayLight {
+    /// Himmel der Zeichnungen: In allen zehn Orten ist er oben einfarbig und genau so.
+    var sky: Color {
+        switch self {
+        case .day: return Color(red: 220 / 255, green: 232 / 255, blue: 246 / 255)
+        case .dusk: return Color(red: 211 / 255, green: 205 / 255, blue: 244 / 255)
+        case .night: return Color(red: 18 / 255, green: 53 / 255, blue: 58 / 255)
+        }
+    }
+}
+
 /// Das Bild steht scharf bis zum Rand: iOS 26 legt sonst einen Schleier unter die Uhr.
 struct ClearPictureTop: ViewModifier {
     func body(content: Content) -> some View {

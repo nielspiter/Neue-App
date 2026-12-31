@@ -71,3 +71,92 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Companion.cancelText(meeting: meeting, plan: nil, partner: nil), T("share.cancelled.short", start.at(.current).shortDayTime))
     }
 }
+
+/// Neue Woche: welcher Plan auf der Bühne steht, die Überschrift, die Zeile darunter und die Plätze in den zehn Ortsbildern.
+@MainActor
+final class WeekStageTests: XCTestCase {
+    private func plan(_ owner: UUID, hours: Double, from now: Date) -> DatePlan {
+        DatePlan(id: UUID(), ownerID: owner, what: "Lesung", start: now.addingTimeInterval(hours * 3_600), cityID: "wien", district: "Neubau",
+                 durationMinutes: 120, createdAt: now, status: .open)
+    }
+
+    func testTheNextPlanWithASeatIsTheLead() {
+        let now = Date()
+        let taken = plan(SampleContent.mara, hours: 1, from: now)
+        let free = plan(SampleContent.jonas, hours: 5, from: now)
+        let mine = plan(SampleDatingService.myID, hours: 2, from: now)
+        var states: [UUID: PlanState] = [taken.id: .withdrawn, free.id: .free, mine.id: .applied]
+        let state: (DatePlan) -> PlanState = { states[$0.id] ?? .closed }
+        XCTAssertEqual(WeekLead.pick(others: [taken, free], own: [mine], state: state)?.id, free.id)
+        XCTAssertEqual(WeekLead.pick(others: [taken], own: [mine], state: state)?.id, mine.id)
+        XCTAssertEqual(WeekLead.pick(others: [taken], own: [], state: state)?.id, taken.id)
+        XCTAssertNil(WeekLead.pick(others: [], own: [], state: state))
+        states[mine.id] = .agreed
+        XCTAssertEqual(WeekLead.pick(others: [taken, free], own: [mine], state: { states[$0.id] ?? .closed })?.id, mine.id, "zugesagt und früher")
+    }
+
+    func testTheHeadlineFollowsTheState() {
+        let when = "Heute 19:30"
+        XCTAssertEqual(WeekLead.headline(state: .free, mine: false, when: when, partner: "Jonas"), T("week.now.free", when))
+        XCTAssertEqual(WeekLead.headline(state: .applied, mine: false, when: when, partner: "Jonas"), T("week.now.applied", when))
+        XCTAssertEqual(WeekLead.headline(state: .agreed, mine: false, when: when, partner: "Mara"), T("week.now.agreed", when, "Mara"))
+        XCTAssertEqual(WeekLead.headline(state: .agreed, mine: true, when: when, partner: "Nina"), T("week.now.agreed", when, "Nina"))
+        XCTAssertEqual(WeekLead.headline(state: .applied, mine: true, when: when, partner: nil), T("week.now.mine", when))
+        XCTAssertEqual(WeekLead.headline(state: .closed, mine: false, when: when, partner: "Jonas"), T("week.now.closed"))
+    }
+
+    func testTheLineNamesTheLastDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 28, hour: 9)))
+        let sunday = now.addingTimeInterval(3 * 86_400)
+        let later = now.addingTimeInterval(9 * 86_400)
+        XCTAssertEqual(WeekLead.more(5, last: sunday, now: now, calendar: calendar, language: "de"), P("week.more.day", 5, sunday.at(calendar).weekdayLong))
+        XCTAssertEqual(WeekLead.more(5, last: sunday, now: now, calendar: calendar, language: "pl"), P("week.more.date", 5, sunday.at(calendar).dayMonth))
+        XCTAssertEqual(WeekLead.more(1, last: later, now: now, calendar: calendar, language: "de"), P("week.more.date", 1, later.at(calendar).dayMonth))
+        XCTAssertEqual(WeekLead.more(2, last: now.addingTimeInterval(3_600), now: now, calendar: calendar), P("week.more.today", 2))
+    }
+
+    /// Aus der Liste geöffnet, führt „Zurück“ in die Liste; von einem anderen Reiter nicht.
+    func testAPlanOpenedFromTheListReturnsThere() {
+        let nav = AppNav()
+        let id = UUID()
+        nav.weekPath = [.all]
+        XCTAssertFalse(nav.showsPlan)
+        nav.open(planID: id)
+        XCTAssertEqual(nav.weekPath, [.all, .plan(id)])
+        XCTAssertTrue(nav.showsPlan)
+        nav.tab = .mine
+        nav.open(planID: id)
+        XCTAssertEqual(nav.weekPath, [.plan(id)])
+    }
+
+    /// Auf jedem iPhone: Das Bild lässt links, rechts und unten keine Lücke, beide Kreise stehen ganz im Bild, unter der Überschrift und
+    /// ohne sich zu berühren.
+    func testBothSeatsFitInEveryPicture() {
+        let phones: [(width: CGFloat, viewport: CGFloat, head: CGFloat, below: CGFloat)] = [
+            (375, 610, 115, 232), (375, 610, 150, 300), (375, 721, 150, 291), (393, 761, 170, 291), (420, 821, 172, 291), (440, 865, 214, 330)
+        ]
+        for phone in phones {
+            for motif in PlaceMotif.allCases {
+                let name = "\(motif) \(phone)"
+                let height = PlaceStage.height(motif, width: phone.width, viewport: phone.viewport, head: phone.head, below: phone.below)
+                let frame = CGSize(width: phone.width, height: height)
+                let place = PlaceStage.placed(motif, in: frame, head: phone.head)
+                XCTAssertLessThanOrEqual(place.minX, 0.01, name)
+                XCTAssertGreaterThanOrEqual(place.maxX, frame.width - 0.01, name)
+                XCTAssertGreaterThanOrEqual(place.maxY, frame.height - 0.01, name)
+                let seats = PlaceStage.seats(motif, placed: place)
+                let radius: CGFloat = seats.circle / 2 + 4
+                XCTAssertGreaterThanOrEqual(seats.circle, 55, name)
+                XCTAssertGreaterThanOrEqual(seats.right.x - seats.left.x, 2 * radius - 4, name)
+                for seat in [seats.left, seats.right] {
+                    XCTAssertGreaterThanOrEqual(seat.x - radius, 0, name)
+                    XCTAssertLessThanOrEqual(seat.x + radius, frame.width, name)
+                    XCTAssertGreaterThanOrEqual(seat.y - radius, phone.head, name)
+                    XCTAssertLessThanOrEqual(seat.y + radius, frame.height, name)
+                }
+            }
+        }
+    }
+}

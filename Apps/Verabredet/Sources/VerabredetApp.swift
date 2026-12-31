@@ -106,8 +106,14 @@ final class AppNav {
     var showPlus = false
     /// Erklärung der zwei Kreise und der Beispiel-Personen: einmal beim ersten Öffnen, danach über die Marke „Beispiel-Personen“.
     var showCircles = false
-    /// Offener Plan der Woche.
-    var weekPath: [UUID] = []
+    /// Seiten über der Woche: die Liste aller Pläne (neue Fassung) und ein offener Plan.
+    enum WeekRoute: Hashable { case all, plan(UUID) }
+    var weekPath: [WeekRoute] = []
+    /// Ein Plan ist offen. Er nimmt die ganze Seite ein, die Liste nicht.
+    var showsPlan: Bool {
+        if case .plan? = weekPath.last { return true }
+        return false
+    }
     /// Gerade zugesagt: Die zwei Kreise rücken einmal groß zusammen (`AgreedView`).
     struct Agreed: Identifiable, Equatable { let id: UUID }
     var agreed: Agreed?
@@ -178,10 +184,11 @@ final class AppNav {
         meetPath = [meetingID]
     }
 
-    /// Plan der Woche öffnen, von jedem Reiter aus.
+    /// Plan der Woche öffnen, von jedem Reiter aus. Aus der Liste geöffnet, führt „Zurück“ wieder in die Liste.
     func open(planID: UUID) {
+        let fromList = tab == .plans && weekPath.first == .all
         tab = .plans
-        weekPath = [planID]
+        weekPath = fromList ? [.all, .plan(planID)] : [.plan(planID)]
     }
 }
 

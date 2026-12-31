@@ -106,6 +106,15 @@ dark
 # Neue Gestaltung (-lookVariant bold) im Vergleich: Echtheit nicht bestätigt, Treffen abgesagt.
 v1-nicht-bestaetigt-dunkel-neu -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES -lookVariant bold
 v2-abgesagt-dunkel-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold
+# Neue Woche als Bühne (Runde 21).
+w1-woche-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -lookVariant bold
+w2-woche-angefragt-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotApplied YES -shotLater 11 -lookVariant bold
+w3-woche-zugesagt-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 34 -lookVariant bold
+w6-woche-eigener-plan-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoPlans YES -lookVariant bold
+w7-woche-leer-dunkel-neu -shotStage 2 -shotEmpty YES -startTab plans -shotNoPlans YES -lookVariant bold
+w8-woche-filter-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -lookVariant bold
+w8b-woche-filter-leer-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -shotFreeSlot YES -lookVariant bold
+w9-woche-liste-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotWeekList YES -lookVariant bold
 light
 v1-nicht-bestaetigt -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES
 v2-abgesagt -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES
@@ -115,3 +124,31 @@ v1-nicht-bestaetigt-gross-neu -shotStage 2 -seedDemo YES -startTab me -shotScan 
 v2-abgesagt-gross-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 v1-nicht-bestaetigt-pl-neu -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES -lookVariant bold -app.language pl
 v2-abgesagt-pl-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold -app.language pl
+# Neue Woche als Bühne (Runde 21), hell.
+w1-woche-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -lookVariant bold
+w2-woche-angefragt-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotApplied YES -shotLater 11 -lookVariant bold
+w3-woche-zugesagt-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 34 -lookVariant bold
+w4-woche-park-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 50 -lookVariant bold
+w5-woche-museum-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 53 -lookVariant bold
+w6-woche-eigener-plan-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoPlans YES -lookVariant bold
+w7-woche-leer-neu -shotStage 2 -shotEmpty YES -startTab plans -shotNoPlans YES -lookVariant bold
+w8-woche-filter-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -lookVariant bold
+w8b-woche-filter-leer-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -shotFreeSlot YES -lookVariant bold
+w9-woche-liste-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotWeekList YES -lookVariant bold
+w2b-woche-anderer-tag-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 11 -lookVariant bold
+w1-woche-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -lookVariant bold -app.language pl
+w2-woche-angefragt-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotApplied YES -shotLater 11 -lookVariant bold -app.language pl
+w3-woche-zugesagt-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 34 -lookVariant bold -app.language pl
+w6-woche-eigener-plan-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoPlans YES -lookVariant bold -app.language pl
+w7-woche-leer-pl-neu -shotStage 2 -shotEmpty YES -startTab plans -shotNoPlans YES -lookVariant bold -app.language pl
+w8-woche-filter-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -lookVariant bold -app.language pl
+w8b-woche-filter-leer-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -shotFreeSlot YES -lookVariant bold -app.language pl
+w9-woche-liste-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotWeekList YES -lookVariant bold -app.language pl
+w1-woche-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w2-woche-angefragt-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotApplied YES -shotLater 11 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w3-woche-zugesagt-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotLater 34 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w6-woche-eigener-plan-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoPlans YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w7-woche-leer-groesste-schrift-neu -shotStage 2 -shotEmpty YES -startTab plans -shotNoPlans YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w8-woche-filter-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w8b-woche-filter-leer-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotNoMatch YES -shotFreeSlot YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+w9-woche-liste-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotWeekList YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

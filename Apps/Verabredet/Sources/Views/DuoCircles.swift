@@ -94,6 +94,8 @@ struct SeatCircle: View {
     let size: CGFloat
     /// Unter 60 Punkt wäre das Wort zu klein zum Lesen.
     var wordy = true
+    /// Der Kreis steht frei, nichts verdeckt ihn: Das Wort sitzt genau in der Mitte.
+    var alone = false
 
     /// So hoch ist der Platz gefüllt, wenn angefragt ist: gut zu sehen, und das „Sie“ steht frei darüber.
     static let appliedFill: CGFloat = 0.35
@@ -147,7 +149,7 @@ struct SeatCircle: View {
             word(seat == .me ? T("circle.you") : "?", 0.2).offset(y: -size * 0.06)
         } else if wordy {
             // Der vordere Kreis verdeckt links ein Stück: Das Wort steht in der Mitte dessen, was frei ist.
-            word(seat == .me ? T("circle.you.ask") : "?", seat == .me ? 0.165 : 0.24).offset(x: size * 0.05)
+            word(seat == .me ? T("circle.you.ask") : "?", seat == .me ? 0.165 : 0.24).offset(x: alone ? 0 : size * 0.05)
         }
     }
 

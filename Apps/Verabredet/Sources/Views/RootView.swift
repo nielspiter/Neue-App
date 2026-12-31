@@ -60,7 +60,7 @@ struct RootView: View {
 
     /// Ein geöffneter Plan und ein Gespräch nehmen die ganze Seite ein: Ihr Knopf oder Feld steht ganz unten.
     private var fillsScreen: Bool {
-        (nav.tab == .plans && !nav.weekPath.isEmpty) || (nav.tab == .meetings && !nav.meetPath.isEmpty)
+        (nav.tab == .plans && nav.showsPlan) || (nav.tab == .meetings && !nav.meetPath.isEmpty)
     }
 
     private func start() {
@@ -108,6 +108,18 @@ struct RootView: View {
             me.photoFiles = SampleContent.photoNames.compactMap { UIImage(named: $0)?.pngData() }.compactMap(PhotoStore.save)
             dating.saveProfile(me)
         }
+        // `-shotNoPlans YES`: niemand sonst hat einen Plan. Mit `-seedDemo YES` bleibt der eigene stehen, mit `-shotEmpty YES` nichts.
+        if defaults.bool(forKey: "shotNoPlans") {
+            for person in dating.people { dating.block(personID: person.id) }
+        }
+        // `-shotLater <Stunden>`: dieselbe Woche später, damit ein anderer Plan der nächste ist.
+        let laterHours = defaults.integer(forKey: "shotLater")
+        if laterHours > 0 {
+            let later = nav.now.addingTimeInterval(TimeInterval(laterHours * 3_600))
+            nav.clock = { later }
+            nav.tick()
+        }
+        if defaults.bool(forKey: "shotWeekList") { nav.weekPath = [.all] }
         if defaults.bool(forKey: "shotFreeSlot") {
             for plan in dating.myPlans where plan.status == .open { dating.withdraw(planID: plan.id) }
         }
