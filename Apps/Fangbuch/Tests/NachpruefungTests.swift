@@ -330,7 +330,8 @@ final class NachpruefungTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let file = try XCTUnwrap(NSDictionary(contentsOf: url))
         let data = try XCTUnwrap(file["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
-        for kind in ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID"] {
+        for kind in ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID",
+                     "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeCoarseLocation"] {
             let entry = try XCTUnwrap(data.first { $0["NSPrivacyCollectedDataType"] as? String == kind }, kind)
             XCTAssertEqual(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool, false, kind)
             XCTAssertEqual(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool, false, kind)
@@ -340,7 +341,7 @@ final class NachpruefungTests: XCTestCase {
             ($0["NSPrivacyAccessedAPIType"] as? String ?? "", $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [])
         })
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
-        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
     }
 
     // MARK: K1 bis K6

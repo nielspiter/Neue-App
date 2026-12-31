@@ -592,8 +592,8 @@ Faire Obergrenze (steht auf der Bezahlseite und in der Beschreibung): mit Abo bi
 2. **Standort:** erledigt, `APP.md` und Datenschutzseite nennen Wetter, Karte und gerundeten Ort. Name und Anschrift in
    `docs/fangbuch/privacy.html` fehlen noch (Niels).
 3. **„Gestaltung zum Testen“** (`LookVariant.inThisBuild`) vor dem Einreichen auf `false` stellen, sonst sieht die Apple-Prüfung den Umschalter.
-4. **App-Datenschutz in App Store Connect:** Vorschlag: Nutzerinhalte (Fotos), Geräte-ID (zufällige Kennung) und ungefährer Standort (nur WeatherKit) für die
-   App-Funktion, nicht mit der Person verknüpft, kein Tracking. Die Datenschutz-Datei nennt Fotos und Geräte-ID ebenso.
+4. **App-Datenschutz in App Store Connect:** Fotos, andere Nutzerinhalte (freiwillige Notiz), Geräte-ID (zufällige Kennung) und ungefährer Standort (nur WeatherKit) für die
+   App-Funktion, nicht mit der Person verknüpft, kein Tracking. Die Datenschutz-Datei (`PrivacyInfo.xcprivacy`) nennt dieselben vier.
 5. **Endpreis:** 24,99 € im Jahr (7 Tage gratis) und 4,99 € im Monat, in App Store Connect anlegen und abgleichen.
 6. **Erledigt (16.12.2026): „Unbegrenzt“ auf der Bezahlseite.** Faire Obergrenze wie bei Wiederwert eingebaut (`Sources/FairCap.swift`);
    Bezahlseite („bis 25/Tag“, „ohne Grenze“ für die Regel-Tabelle, ehrlicher `paywall.sub`) und Store-Text in allen acht Sprachen angeglichen.
