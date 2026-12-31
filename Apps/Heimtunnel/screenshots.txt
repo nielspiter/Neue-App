@@ -98,6 +98,19 @@ light
 1e-ohne-zuhause-neu -seedDemo YES -demoLeer YES -lookVariant bold
 10f-gescheitert-groesste-schrift-neu -seedDemo YES -plus YES -demoZustand fehler -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10x-ohne-zuhause-groesste-schrift-neu -seedDemo YES -demoLeer YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-start-neu -seedDemo YES -plus YES -lookVariant bold
+1b-verbunden-neu -seedDemo YES -plus YES -demoVerbunden YES -lookVariant bold
+1c-verbindet-neu -seedDemo YES -plus YES -demoZustand verbindet -lookVariant bold
+1l-ohne-auto-neu -seedDemo YES -lookVariant bold
+3-zuhause-neu -seedDemo YES -plus YES -startTab homes -lookVariant bold
+3b-zuhause-verbunden-neu -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -lookVariant bold
+3c-zuhause-einzelheiten-neu -seedDemo YES -plus YES -startTab homes -demoEinzelheiten YES -lookVariant bold
+10-start-groesste-schrift-neu -seedDemo YES -plus YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10m-zuhause-groesste-schrift-neu -seedDemo YES -plus YES -startTab homes -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-pl-start-neu -seedDemo YES -plus YES -appLanguage pl -lookVariant bold
+11d-pl-zuhause-neu -seedDemo YES -plus YES -startTab homes -appLanguage pl -lookVariant bold
+12-lange-namen-neu -seedDemo YES -plus YES -demoLang YES -lookVariant bold
+12b-lange-namen-zuhause-neu -seedDemo YES -plus YES -demoLang YES -startTab homes -lookVariant bold
 dark
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
@@ -121,3 +134,5 @@ dark
 8t-pruefung-gescheitert-dunkel -seedDemo YES -plus YES -startTab check -demoZustand fehler
 1d-gescheitert-neu-dunkel -seedDemo YES -plus YES -demoZustand fehler -lookVariant bold
 1e-ohne-zuhause-neu-dunkel -seedDemo YES -demoLeer YES -lookVariant bold
+8-start-neu-dunkel -seedDemo YES -plus YES -lookVariant bold
+8o-zuhause-neu-dunkel -seedDemo YES -plus YES -startTab homes -lookVariant bold

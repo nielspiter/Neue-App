@@ -549,3 +549,7 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"start.warn.open" = "To, co nieszyfrowane, mogą tu odczytać inni.";
+"route.role.device" = "Urządzenie";
+"route.role.net" = "Sieć";
+"homes.details" = "Szczegóły";

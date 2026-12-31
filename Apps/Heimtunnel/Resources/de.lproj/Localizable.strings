@@ -549,3 +549,7 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"start.warn.open" = "Unverschlüsseltes können andere hier mitlesen.";
+"route.role.device" = "Gerät";
+"route.role.net" = "Netz";
+"homes.details" = "Einzelheiten";

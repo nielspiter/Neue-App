@@ -20,8 +20,26 @@ struct HilfePunkt: Equatable, Identifiable {
     }
 }
 
+/// Neue Gestaltung: die rote Fläche unter dem Titel, als Schlüssel.
+struct StartWarnung: Equatable {
+    let kopfKey: String
+    let satzKeys: [String]
+}
+
 @MainActor
 enum StartHilfe {
+    /// Ohne Tunnel und ohne Störung in einem WLAN ohne Kennwort oder mit alter Verschlüsselung. Bei jeder Störung sagt es `Schutzlage`.
+    /// „Wenn der Tunnel steht“ nur, wo er auch das Internet trägt; „noch nicht“, wenn er gleich von selbst kommt.
+    static func warnung(_ lage: StartLage) -> StartWarnung? {
+        guard lage.hatZuhause, lage.art == .offen, lage.zustand != .trennt, lage.schutz == nil else { return nil }
+        let rat: String = lage.startetVonSelbst || lage.nurHeimnetz ? "check.advice.notyet" : "check.advice.bank"
+        switch lage.befund?.sicherheit {
+        case .offen: return StartWarnung(kopfKey: "check.val.open", satzKeys: ["start.warn.open", rat])
+        case .wep: return StartWarnung(kopfKey: "check.val.weak", satzKeys: [rat])
+        case .wpaPersonal, .wpaEnterprise, .keinWLAN, .unbekannt, nil: return nil
+        }
+    }
+
     /// Vor dem ersten Einrichten: was der Weg nach Hause braucht.
     static let ersterStart: [HilfePunkt] = [
         HilfePunkt(titelKey: "first.pick", satzKey: "first.pick.sub"),

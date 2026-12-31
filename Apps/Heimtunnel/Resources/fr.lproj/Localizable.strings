@@ -549,3 +549,7 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"start.warn.open" = "Ce qui n’est pas chiffré peut être lu ici par d’autres.";
+"route.role.device" = "Appareil";
+"route.role.net" = "Réseau";
+"homes.details" = "Détails";

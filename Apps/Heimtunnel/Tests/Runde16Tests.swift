@@ -70,4 +70,72 @@ final class Runde16Tests: XCTestCase {
             if let key = punkt.satzKey { XCTAssertNotEqual(punkt.satz, key) }
         }
     }
+
+    // MARK: Warnung und Weg auf „Unterwegs“
+
+    func testWarnungNurOhneTunnelImUnsicherenWLAN() {
+        func lage(_ b: WLANBefund?, _ z: TunnelZustand = .aus, auto: TunnelBedienung.AutoStand = .aus, fehler: String? = nil) -> StartLage {
+            StartLage(zustand: z, fehlerKey: fehler, befund: b, auto: auto)
+        }
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen)))?.satzKeys, ["start.warn.open", "check.advice.bank"])
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen), auto: .startetGleich))?.satzKeys, ["start.warn.open", "check.advice.notyet"])
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.wep)))?.kopfKey, "check.val.weak")
+        for z in [TunnelZustand.verbindet, .verbunden, .trennt] { XCTAssertNil(StartHilfe.warnung(lage(befund(.offen), z))) }
+        XCTAssertNil(StartHilfe.warnung(lage(befund(.wpaPersonal))))
+        XCTAssertNil(StartHilfe.warnung(lage(nil)))
+        XCTAssertNil(StartHilfe.warnung(lage(befund(.offen), fehler: "error.other")), "Bei einer Störung sagt es die Schutzlage")
+        XCTAssertNil(StartHilfe.warnung(lage(befund(.offen, anmeldeseite: .vermutet))), "Die Anmeldeseite geht vor")
+        for key in ["start.warn.open", "check.advice.bank", "check.advice.notyet", "check.val.open", "check.val.weak", "route.role.device",
+                    "route.role.net", "homes.details"] {
+            XCTAssertNotEqual(T(key), key)
+        }
+    }
+
+    func testPunkteEndenVorDemNetz() {
+        let paare: [(RoehrenGroesse, CGFloat)] = [(.sehrGross, 380), (.gross, 335), (.halbgross, 335), (.mittel, 335), (.kompakt, 335), (.klein, 280), (.winzig, 280)]
+        for (groesse, breite) in paare {
+            let m = groesse.masse
+            XCTAssertGreaterThanOrEqual(m.netzPunkt(breite / 2), m.ersterPunkt, "\(groesse)")
+            XCTAssertTrue((1...3).contains(m.netzPunkte(breite / 2)))
+        }
+        XCTAssertEqual(NetzBild.von(nil), .wlan)
+        XCTAssertEqual(NetzBild.von(befund(.offen)), .wlan)
+        XCTAssertEqual(NetzBild.von(befund(.keinWLAN)), .mobilfunk)
+    }
+
+    func testRollenStossenNichtAneinander() {
+        for breite in [CGFloat(280), 335, 353] {
+            for woerter in [("Gerät", "WLAN", "Dein Ziel"), ("Urządzenie", "Wi-Fi", "Twój cel"), ("Dispositivo", "Rete", "La tua destinazione")] {
+                let rollen = NamenRollen(telefon: woerter.0, ort: woerter.1, ziel: woerter.2, punkt: 13)
+                for ort in ["A", "Café Hawelka", "Hotel-Gastzugang_2024"] {
+                    let p = NamenPlan.von(telefon: "iPhone", ort: ort, ziel: "FRITZ!Box Wien", breite: breite, pfeil: 12, punkt: 15, rollen: rollen)
+                    let links: CGFloat = p.mitTelefon ? max(NamenZeilen.breite("iPhone", 15), rollen.breite(rollen.telefon)) + 12 : 0
+                    let ortName: CGFloat = p.ort.map { NamenZeilen.breite($0, 15) }.max() ?? 0
+                    let zielName: CGFloat = p.ziel.map { NamenZeilen.breite($0, 15) }.max() ?? 0
+                    let mitte: CGFloat = max(ortName, rollen.breite(rollen.ort))
+                    let rechts: CGFloat = max(zielName, rollen.breite(rollen.ziel)) + 12
+                    XCTAssertLessThanOrEqual(links + mitte + 12 + rechts, breite + 1, "\(breite) \(ort) \(woerter)")
+                }
+            }
+        }
+    }
+
+    // MARK: „Zuhause“
+
+    func testAussageVersprichtNichtsUngeprueftes() {
+        func a(_ z: TunnelZustand, hier: Bool = true, _ b: ZuhauseBefund?, nutzbar: Bool = true, heim: Bool = false) -> [String?] {
+            let r = ZuhauseAnsicht.aussage(nutzbar: nutzbar, hier: hier, zustand: z, befund: b, nurHeimnetz: heim)
+            return [r.wortKey, r.satzKey]
+        }
+        XCTAssertEqual(a(.aus, .adresseGefunden), ["start.title.off", "check.home.found"])
+        XCTAssertEqual(a(.aus, .erreichbar), ["start.title.off", "check.home.ok"])
+        XCTAssertEqual(a(.aus, nil), ["start.title.off", "homes.state.unchecked"])
+        XCTAssertEqual(a(.aus, .nichtGefunden), [nil, nil])
+        XCTAssertEqual(a(.verbunden, .adresseGefunden), [nil, "start.sentence.tunnel"])
+        XCTAssertEqual(a(.verbunden, .adresseGefunden, heim: true), [nil, "start.sentence.homeonly"])
+        XCTAssertEqual(a(.verbunden, hier: false, .adresseGefunden), [nil, "check.home.found"], "Der Tunnel steht zu einem anderen Zuhause")
+        XCTAssertEqual(a(.aus, .erreichbar, nutzbar: false), [nil, nil])
+        XCTAssertEqual(ZuhauseAnsicht.ohneTechnik("Eigener Server (IKEv2)"), "Eigener Server")
+        XCTAssertEqual(ZuhauseAnsicht.ohneTechnik("WireGuard"), "WireGuard")
+    }
 }

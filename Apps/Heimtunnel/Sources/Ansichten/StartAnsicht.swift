@@ -118,6 +118,29 @@ struct StartAnsicht: View {
         .padding(.bottom, gross ? 16 : HTStyle.Mass.eng)
     }
 
+    private var istNeu: Bool { LookVariant.shown(gestaltung) == .bold }
+
+    /// Neue Gestaltung: Warnung in einem Netz, in dem gerade nichts schützt. Sonst nil, auch in der bisherigen.
+    private var warnung: StartWarnung? { istNeu ? StartHilfe.warnung(lage) : nil }
+
+    /// Was los ist, warum es zählt und was jetzt zu lassen ist, als eine Fläche. Rot ist hier Fläche: Es gibt nichts Wichtigeres auf der Seite.
+    private func warnBlock(_ w: StartWarnung) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T(w.kopfKey).grossAmAnfang.fest)
+                .ht(.zeileStark, HTStyle.Farbe.aufAkzent)
+            Text(w.satzKeys.map { T($0) }.joined(separator: " ").fest)
+                .ht(.zusatz, HTStyle.Farbe.aufAkzent)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(HTStyle.Farbe.schlecht)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Neue Gestaltung (`LookVariant.bold`): erster Start und „Zuhause antwortet nicht“
 
     private enum NeueLage: Equatable {
@@ -126,7 +149,7 @@ struct StartAnsicht: View {
     }
 
     private var neueLage: NeueLage? {
-        guard LookVariant.shown(gestaltung) == .bold, !tunnel.fragtNachBescheid else { return nil }
+        guard istNeu, !tunnel.fragtNachBescheid else { return nil }
         guard let home = daten.aktivesZuhause else {
             return tunnel.zustand == .aus || tunnel.zustand == .nichtEingerichtet ? .ersterStart : nil
         }
@@ -170,7 +193,7 @@ struct StartAnsicht: View {
                     .padding(.top, 4)
             }
             StreckeAnsicht(art: art, groesse: groesse, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz,
-                           zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
+                           neu: true, mitRollen: true, zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
                 .padding(.top, klein ? 4 : 18)
             HilfeListe(punkte: punkte)
                 .padding(.top, klein ? 16 : 28)
@@ -246,9 +269,12 @@ struct StartAnsicht: View {
 
     private func strecke(_ platz: HTPlatz) -> some View {
         let l = lage
-        return StreckeAnsicht(art: l.art, groesse: RoehrenGroesse.start(platz, gross: gross, mehrDarunter: mehrDarunter, steht: l.art == .steht),
+        // Neu: Neben der Warnung tritt die Röhre zurück.
+        let mehr: Bool = mehrDarunter || warnung != nil
+        return StreckeAnsicht(art: l.art, groesse: RoehrenGroesse.start(platz, gross: gross, mehrDarunter: mehr, steht: l.art == .steht),
                               befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz,
                               tuerOffen: l.schutz?.istRot == true,
+                              neu: istNeu, mitRollen: istNeu && !mehrDarunter,
                               zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
             // Spürbar, wenn der Tunnel zugeht.
             .sensoryFeedback(trigger: tunnel.zustand) { alt, neu in alt == .verbindet && neu == .verbunden ? .impact(weight: .light) : nil }
@@ -454,6 +480,11 @@ struct StartAnsicht: View {
                 schutzBlock(schutz, platz)
                     .padding(.top, 6)
             }
+            if let warnung {
+                warnBlock(warnung)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+            }
             let oben = gross ? texte : [Self.aufteilen(texte).oben].compactMap { $0 }
             ForEach(Array(oben.enumerated()), id: \.offset) { nr, text in
                 satz(text, stark: nr == 0 && lage.startetVonSelbst)
@@ -603,7 +634,7 @@ struct StartAnsicht: View {
             Button {
                 zeigePruefung = true
             } label: {
-                HTZeile(titel: T("start.check.row"), wert: T(wert.key), punkt: wert.gruen ? HTStyle.Farbe.gut : nil)
+                HTZeile(titel: T("start.check.row"), wert: T(wert.key), punkt: wert.gruen ? HTStyle.Farbe.gut : (warnung == nil ? nil : HTStyle.Farbe.schlecht))
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)

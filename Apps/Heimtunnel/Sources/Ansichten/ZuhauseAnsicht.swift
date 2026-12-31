@@ -13,6 +13,11 @@ struct ZuhauseAnsicht: View {
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
     private var gross: Bool { schrift.isAccessibilitySize }
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
+    private var istNeu: Bool { LookVariant.shown(gestaltung) == .bold }
+    @State private var zeigtEinzelheiten = UserDefaults.standard.bool(forKey: "demoEinzelheiten")
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
 
     var body: some View {
         NavigationStack {
@@ -20,8 +25,10 @@ struct ZuhauseAnsicht: View {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf
                     if let home = daten.aktivesZuhause {
-                        standardZiel(home)
-                            .padding(.top, platz.klein ? 8 : 18)
+                        Group {
+                            if istNeu { neuesZiel(home) } else { standardZiel(home) }
+                        }
+                        .padding(.top, platz.klein ? 8 : 18)
                     } else {
                         leer
                             .padding(.top, 18)
@@ -29,6 +36,10 @@ struct ZuhauseAnsicht: View {
                     if !weitere.isEmpty {
                         weitereListe
                             .padding(.top, gross ? 24 : (platz.schmal ? 12 : (platz.klein ? 24 : 32)))
+                    }
+                    if istNeu, !daten.zuhause.isEmpty {
+                        einzelheiten
+                            .padding(.top, weitere.isEmpty ? 24 : 0)
                     }
                     if !plus.hatPlus {
                         Text(T("homes.footer.free").fest)
@@ -81,7 +92,7 @@ struct ZuhauseAnsicht: View {
 
     private var leer: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-            TunnelBlick(steht: false, mitHaus: false, hoehe: blickHoehe)
+            if istNeu { HausBild(licht: false, groesse: 60) } else { TunnelBlick(steht: false, mitHaus: false, hoehe: blickHoehe) }
             Text(T("homes.empty").fest)
                 .ht(.satz, HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
@@ -165,6 +176,143 @@ struct ZuhauseAnsicht: View {
         }
     }
 
+    // MARK: Neue Gestaltung (`LookVariant.bold`)
+
+    /// Haus und Name nebeneinander, darunter in Worten, was gerade gilt. Technik steht unter „Einzelheiten“.
+    private func neuesZiel(_ home: HomeTunnel) -> some View {
+        let nutzbar = istNutzbar(home)
+        let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: true)
+        let aussage = Self.aussage(nutzbar: nutzbar, hier: laufend == home.id, zustand: tunnel.zustand, befund: daten.letzterBefund?.zuhause,
+                                   nurHeimnetz: home.nurHeimnetz == true)
+        let wort: String = aussage.wortKey.map { T($0) } ?? zustand.wort
+        let satz: String? = ursacheOffen(home, hier: laufend == home.id) ? ursache(home) : aussage.satzKey.map { T($0, home.name.unterRoehre) }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+                Text(T("start.target.yours").fest)
+                    .ht(.satz, HTStyle.Farbe.leise)
+                Spacer(minLength: HTStyle.Mass.eng)
+                WortKnopf(text: T("homes.edit")) { bearbeiten(home) }
+                    .accessibilityLabel(Text(T("homes.edit.a11y", home.name)))
+            }
+            zielKopf(home, licht: zustand.punkt == .gruen, nutzbar: nutzbar)
+                .padding(.top, platz.klein ? 4 : 8)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let punkt = zustand.punkt { ZustandsPunkt(farbe: punkt.farbe, zu: .aussage) }
+                Text(wort.fest)
+                    .ht(.aussage, zustand.punkt == .rot ? HTStyle.Farbe.schlecht : HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, platz.klein ? 14 : 20)
+            if let satz {
+                Text(satz.fest)
+                    .ht(.satz, HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+        }
+        .contextMenu {
+            Button(T("homes.edit")) { bearbeiten(home) }
+            Button(T("homes.delete"), role: .destructive) { zuLoeschen = home }
+        }
+    }
+
+    /// Der Name steht neben dem Haus, solange sein längstes Wort dort ganz hineinpasst, sonst darunter.
+    private func zielKopf(_ home: HomeTunnel, licht: Bool, nutzbar: Bool) -> some View {
+        let bild: CGFloat = platz.klein ? 50 : 60
+        let schriftart = HTRolle.titel.schrift(platz, gross: gross, faktor: faktor)
+        let wort: CGFloat = HTMessung.laengstesWort(home.name.unterRoehre, punkt: schriftart.punkt, gewicht: .light) * 1.06
+        let daneben: Bool = !gross && wort <= platz.zeile - bild - 14
+        let anordnung: AnyLayout = daneben ? AnyLayout(HStackLayout(alignment: .center, spacing: 14)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+        return anordnung {
+            HausBild(licht: licht, groesse: bild)
+            Text(home.name.unterRoehre)
+                .ht(.titel, nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(home.name))
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// Die Frage nach Router und Adresse nur, solange der Tunnel nicht gerade dorthin steht oder aufgebaut wird.
+    private func ursacheOffen(_ home: HomeTunnel, hier: Bool) -> Bool {
+        guard istNutzbar(home), ursache(home) != nil else { return false }
+        return !hier || tunnel.zustand == .aus || tunnel.zustand == .nichtEingerichtet
+    }
+
+    /// Klare Aussage zum gewählten Zuhause. `wortKey` nil: das Wort aus `zielZustand` sagt es schon. „Nicht verbunden“ steht nur da, wenn gar kein
+    /// Tunnel läuft; nichts davon sagt „geschützt“.
+    static func aussage(nutzbar: Bool, hier: Bool, zustand: TunnelZustand, befund: ZuhauseBefund?, nurHeimnetz: Bool) -> (wortKey: String?, satzKey: String?) {
+        guard nutzbar else { return (nil, nil) }
+        let aus: Bool = zustand == .aus || zustand == .nichtEingerichtet
+        if hier, !aus {
+            switch zustand {
+            case .verbunden: return (nil, nurHeimnetz ? "start.sentence.homeonly" : "start.sentence.tunnel")
+            case .trennt: return ("start.state.disconnecting", nil)
+            case .verbindet, .aus, .nichtEingerichtet: return (nil, nil)
+            }
+        }
+        let wort: String? = aus ? "start.title.off" : nil
+        switch befund {
+        case .erreichbar: return (wort, "check.home.ok")
+        case .adresseGefunden: return (wort, "check.home.found")
+        case .nichtGefunden: return (nil, nil)
+        case .nichtGeprueft, nil: return (wort, wort == nil ? nil : "homes.state.unchecked")
+        }
+    }
+
+    /// „Eigener Server (IKEv2)“ ohne die Technik in Klammern; sie steht unter „Einzelheiten“.
+    static func ohneTechnik(_ art: String) -> String {
+        guard let klammer = art.range(of: " (") else { return art }
+        return String(art[..<klammer.lowerBound])
+    }
+
+    /// Verbindungsart und Adresse aller Zuhause, ganz unten und zugeklappt.
+    private var einzelheiten: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Unter der Liste steht deren Linie schon da.
+            if weitere.isEmpty { Haarlinie() }
+            Button { zeigtEinzelheiten.toggle() } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(T("homes.details").fest)
+                        .ht(.zeile, HTStyle.Farbe.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Zeichen(art: .unten, groesse: 18, strich: 2, farbe: HTStyle.Farbe.leise)
+                        .rotationEffect(.degrees(zeigtEinzelheiten ? 180 : 0))
+                }
+                .frame(minHeight: 52)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(T(zeigtEinzelheiten ? "common.on" : "common.off")))
+            if zeigtEinzelheiten {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(daten.zuhause) { home in einzelheit(home) }
+                }
+                .padding(.bottom, 14)
+            }
+            Haarlinie()
+        }
+    }
+
+    private func einzelheit(_ home: HomeTunnel) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(home.name.unterRoehre)
+                .ht(.plus, HTStyle.Farbe.text)
+                .accessibilityLabel(Text(home.name))
+            Text(artText(home).fest)
+                .ht(.zusatz, HTStyle.Farbe.text)
+            if !home.serverAdresse.isEmpty {
+                Text(verbatim: home.serverAdresse)
+                    .ht(.zusatz, HTStyle.Farbe.text)
+                    .textSelection(.enabled)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Weitere Zuhause
 
     private var weitere: [HomeTunnel] {
@@ -190,7 +338,8 @@ struct ZuhauseAnsicht: View {
         let nutzbar = istNutzbar(home)
         let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: false)
         // „Nicht geprüft“ steht nur beim gewählten Ziel: Geprüft wird immer nur dieses.
-        let unter = zustand.wort == T("homes.state.unchecked") ? artText(home) : zustand.wort + " · " + artText(home)
+        let art = istNeu ? Self.ohneTechnik(artText(home)) : artText(home)
+        let unter = zustand.wort == T("homes.state.unchecked") ? art : zustand.wort + " · " + art
         return HStack(alignment: .center, spacing: 14) {
             HausBild(licht: zustand.punkt == .gruen, groesse: 34)
             Button {

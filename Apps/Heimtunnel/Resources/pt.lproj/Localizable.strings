@@ -549,3 +549,7 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"start.warn.open" = "O que não está encriptado pode ser lido aqui por outros.";
+"route.role.device" = "Dispositivo";
+"route.role.net" = "Rede";
+"homes.details" = "Detalhes";

@@ -549,3 +549,7 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"start.warn.open" = "Others here can read anything unencrypted.";
+"route.role.device" = "Device";
+"route.role.net" = "Network";
+"homes.details" = "Details";

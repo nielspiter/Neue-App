@@ -549,3 +549,7 @@
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
+"start.warn.open" = "Lo que no va cifrado lo pueden leer otros aquí.";
+"route.role.device" = "Dispositivo";
+"route.role.net" = "Red";
+"homes.details" = "Detalles";
