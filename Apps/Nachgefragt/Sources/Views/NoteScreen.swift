@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Eine Antwort. Frage: Überschrift, Kurzantwort und die Schritte an der geraden Schnur, unten fest „Vorlesen“.
 /// Betrugs-Check: das Urteil groß, die Nachricht, der feste Rat in drei Schritten und der Anruf. Unten fest „Vorlesen“, „In Not? 112“ und
-/// „Schon geklickt oder bezahlt?“. Auf niedrigen Bildschirmen steht unten nur eine schlanke Zeile, der Rest rollt mit.
+/// „Schon geklickt oder bezahlt?“. Auf niedrigen Bildschirmen, und wo die Wörter zu lang sind, steht unten nur eine schlanke Zeile, der Rest rollt mit.
 /// Der gerade vorgelesene Satz ist hinterlegt.
 struct NoteScreen: View {
     @Environment(CoreServices.self) private var core
@@ -30,6 +30,7 @@ struct NoteScreen: View {
     @State private var showsAftermath = false
     /// Höhe des Bildschirms ohne Statusleiste; unabhängig von der festen Zeile, damit nichts hin und her springt.
     @State private var screenHeight: CGFloat = 800
+    @State private var screenWidth: CGFloat = 402
 
     let noteID: UUID
 
@@ -58,6 +59,7 @@ struct NoteScreen: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
         .background(Look.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
@@ -82,7 +84,30 @@ struct NoteScreen: View {
 
     /// iPhone SE, mini und vergrößerte Anzeige: Dort gehen die drei Schritte und der Anruf vor.
     nonisolated static func isLow(_ height: CGFloat) -> Bool { height < 740 }
-    private var isLow: Bool { Self.isLow(screenHeight) }
+    /// Auch hohe Bildschirme nehmen die schlanke Zeile, wenn „Vorlesen“ und der Notruf unten nicht nebeneinander passen:
+    /// Zwei Zeilen übereinander lägen sonst auf dem Knopf „… anrufen“.
+    private var isLow: Bool { Self.isLow(screenHeight) || footWouldStack }
+
+    private var footWouldStack: Bool {
+        guard !isLarge, let zettel = store.note(id: noteID).map(store.shown), zettel.mode == .scam, zettel.showsNeedLine else { return false }
+        return Self.stacksFoot(width: screenWidth, words: Self.playWords, typeSize: typeSize)
+    }
+
+    /// Alle drei Wörter des Knopfs, damit die Seite beim Vorlesen nicht umspringt.
+    private static var playWords: [String] { [T("note.read"), T("note.read.pause"), T("note.read.resume")] }
+    /// So viel Breite braucht der Notruf neben „Vorlesen“, auf zwei Zeilen.
+    nonisolated static let callWidth: CGFloat = 130
+
+    /// Reine Rechnung zu `listenOrCall`: runder Knopf 48, Abstand 12, das längste Wort, Abstand 12 und der Notruf auf zwei Zeilen.
+    nonisolated static func stacksFoot(width: CGFloat, words: [String], typeSize: DynamicTypeSize) -> Bool {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size: CGFloat = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize
+        let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+        let widths: [CGFloat] = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+        let word: CGFloat = widths.max() ?? 0
+        let needed: CGFloat = 48 + 12 + word.rounded(.up) + 12 + callWidth
+        return needed > width - 2 * Look.gutter
+    }
 
     private func deleteNote() {
         reader.stop()
@@ -350,7 +375,7 @@ struct NoteScreen: View {
                 }
                 HStack(spacing: 12) {
                     playButton(zettel).fixedSize()
-                    EmergencyLink().frame(idealWidth: 130, maxWidth: .infinity, alignment: .trailing)
+                    EmergencyLink().frame(idealWidth: Self.callWidth, maxWidth: .infinity, alignment: .trailing)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     playButton(zettel)

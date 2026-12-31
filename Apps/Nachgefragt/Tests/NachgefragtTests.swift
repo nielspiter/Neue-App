@@ -848,4 +848,13 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(NoteScreen.isLow(763))
         XCTAssertFalse(NoteScreen.isLow(818))
     }
+
+    /// iPhone Air auf Polnisch: „Przeczytaj na głos“ und der Notruf passen nicht nebeneinander, also die schlanke Zeile statt zweier Zeilen über dem Anruf.
+    @MainActor
+    func testLongWordsGetTheSlimFootToo() {
+        XCTAssertTrue(NoteScreen.stacksFoot(width: 420, words: ["Przeczytaj na głos"], typeSize: .xxxLarge))
+        XCTAssertFalse(NoteScreen.stacksFoot(width: 420, words: ["Vorlesen", "Pause", "Weiterlesen"], typeSize: .xxxLarge))
+        XCTAssertFalse(NoteScreen.stacksFoot(width: 402, words: ["Vorlesen", "Pause", "Weiterlesen"], typeSize: .large))
+        XCTAssertTrue(NoteScreen.stacksFoot(width: 300, words: ["Vorlesen", "Weiterlesen"], typeSize: .xxxLarge), "schmal gilt dasselbe")
+    }
 }
