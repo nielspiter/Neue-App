@@ -93,6 +93,7 @@ struct SettingsPage: View {
     @AppStorage(Prefs.reminderMinuteKey) private var reminderMinute = 0
     @AppStorage("bibel.appearance") private var appearance = 0
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showPlus = false
     @State private var showManage = false
     @State private var confirmDelete = false
@@ -129,6 +130,7 @@ struct SettingsPage: View {
                     help
                     legal
                     deletion
+                    lookRow
                     versionLine
                 }
                 .scrollEdges()
@@ -305,6 +307,19 @@ struct SettingsPage: View {
                 .contentShape(Rectangle())
         }
         .padding(.top, 30)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    @ViewBuilder
+    private var lookRow: some View {
+        if LookVariant.isTestBuild {
+            Menu {
+                Picker(T("look.title"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } label: { row(T("look.title"), value: LookVariant.shown(lookRaw).title) }
+                .padding(.top, 22)
+        }
     }
 
     private var versionLine: some View {

@@ -73,6 +73,25 @@ enum PlusText {
     /// spätestens 24 Stunden vorher).
     static func canRemind(trialDays: Int) -> Bool { trialDays > 2 }
 
+    /// Eine Station der Zeitleiste.
+    struct Step: Hashable {
+        let title: String
+        let spoken: String
+    }
+
+    /// Heute gratis, Erinnerung (nur, wenn sie zugesagt werden kann), Abbuchung. Leer ohne Gratis-Tage.
+    static func steps(trialDays: Int, reminds: Bool, now: Date = CoreClock.now) -> [Step] {
+        guard trialDays > 0 else { return [] }
+        func step(_ date: Date, _ key: String) -> Step {
+            let short = date.text(.dateTime.day().month(.abbreviated)).unbroken
+            return Step(title: "\(short) \(T(key))", spoken: "\(day(date)), \(T(key))")
+        }
+        var list = [Step(title: T("plus.step.today"), spoken: T("plus.step.today"))]
+        if reminds && canRemind(trialDays: trialDays) { list.append(step(reminderDate(trialDays: trialDays, now: now), "plus.step.remind")) }
+        list.append(step(chargeDay(trialDays: trialDays, now: now), "plus.step.charge"))
+        return list
+    }
+
     /// Zeitpunkt der Mitteilung: derselbe Tag, den auch der Kern rechnet.
     static func reminderDate(trialDays: Int, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: now) ?? now
@@ -145,8 +164,10 @@ struct PlusPage: View {
     private var content: some View {
         let isLow = Self.isLow(screen: UIScreen.main.bounds.height)
         let isRoomy = Self.isRoomy(screen: UIScreen.main.bounds.height)
+        // Mit der Zeitleiste ist der Kaufbereich höher: Auf mittleren Bildschirmen rückt der Rest dafür zusammen.
+        let isTight = isRoomy && Self.bookZoom(screen: UIScreen.main.bounds.height) == 1
         headline.padding(.top, 3)
-        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isRoomy ? 18 : 10) }
+        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isTight ? 4 : 10) }
         VStack(alignment: .leading, spacing: 1) {
             Text(T("plus.unlimited"))
             Text(T("plus.sub"))
@@ -154,10 +175,10 @@ struct PlusPage: View {
         .font(isRoomy ? .body : .subheadline)
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 16)
-        offerRows.padding(.top, 18)
+        .padding(.top, isTight ? 8 : (isRoomy ? 12 : 16))
+        offerRows.padding(.top, isTight ? 8 : (isRoomy ? 12 : 18))
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, isLow ? 78 : (isRoomy ? 28 : 56))
+        facts.padding(.top, isLow ? 78 : (isRoomy ? 44 : 56))
     }
 
     /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
@@ -238,9 +259,10 @@ struct PlusPage: View {
     /// Mitte der Spalte `place`, in den Maßen von 393 pt Breite.
     nonisolated static func columnMiddle(_ place: Int) -> CGFloat { 24 + columnWidth * (CGFloat(place) + 0.5) }
 
-    /// Hoher Bildschirm: Das Buch ragt etwas über den Rand hinaus und wird größer.
+    /// Hoher Bildschirm: Die Zeitleiste steht fest über dem Knopf. Nur wo auch dann noch Platz bleibt, ragt das Buch etwas über den Rand
+    /// hinaus und wird größer.
     nonisolated static func isRoomy(screen height: CGFloat) -> Bool { height >= 830 }
-    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { isRoomy(screen: height) ? 1.08 : 1 }
+    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { height >= 890 ? 1.08 : 1 }
 
     /// Mitte des Bändchens `place` auf dem Bildschirm, in den Maßen von 393 pt Breite; das Bild wächst um seine Mitte.
     nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place].x * zoom - (zoom - 1) * 196.5 }
@@ -462,6 +484,7 @@ struct PlusPage: View {
     /// Was gratis bleibt, und die Zusage der Erinnerung vor der ersten Abbuchung.
     private var facts: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if !isLargeType, !Self.isRoomy(screen: UIScreen.main.bounds.height) { timeline }
             if let days = selected?.trialDays, PlusText.canRemind(trialDays: days), promise != .none {
                 factRow(T(promise == .sure ? "plus.remind" : "plus.remindAsk"))
             }
@@ -482,6 +505,7 @@ struct PlusPage: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.bottom, 8)
             }
+            if !isLargeType, Self.isRoomy(screen: UIScreen.main.bounds.height) { timeline.padding(.bottom, 10) }
             buyButton
             if !isLargeType {
                 finePrint.padding(.top, 8)
@@ -491,6 +515,34 @@ struct PlusPage: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, isLargeType ? 12 : 0)
+    }
+
+    /// Heute gratis, Erinnerung, Abbuchung als Leiste mit drei Punkten. Der Betrag steht direkt unter dem Knopf.
+    @ViewBuilder
+    private var timeline: some View {
+        let steps = PlusText.steps(trialDays: selected?.trialDays ?? 0, reminds: promise != .none)
+        if !steps.isEmpty {
+            VStack(spacing: 5) {
+                HStack(spacing: 4) {
+                    ForEach(steps.indices, id: \.self) { place in
+                        if place > 0 { Capsule().fill(Palette.track).frame(height: 4) }
+                        Circle().fill(place == steps.count - 1 ? Palette.ink : Palette.accent).frame(width: 9, height: 9)
+                    }
+                }
+                HStack(spacing: 6) {
+                    ForEach(steps.indices, id: \.self) { place in
+                        Text(steps[place].title)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Palette.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity, alignment: place == 0 ? .leading : (place == steps.count - 1 ? .trailing : .center))
+                    }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(steps.map(\.spoken).joined(separator: ". "))
+        }
     }
 
     private var buyButton: some View {

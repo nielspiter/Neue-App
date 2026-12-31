@@ -443,3 +443,10 @@
 "book.3JN" = "3 Giovanni";
 "book.JUD" = "Giuda";
 "book.REV" = "Apocalisse";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"plans.toCome" = "%d da leggere";
+"plus.step.today" = "Oggi gratis";
+"plus.step.remind" = "Promemoria";
+"plus.step.charge" = "Addebito";

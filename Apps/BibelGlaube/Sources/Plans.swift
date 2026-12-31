@@ -252,6 +252,9 @@ enum PlanStand {
     static func fraction(_ plan: ReadingPlan, done: Set<Int>) -> Double {
         plan.length == 0 ? 0 : min(1, Double(done.count) / Double(plan.length))
     }
+
+    /// Tage, die nach dem heutigen noch kommen, solange der heutige dran ist.
+    static func toCome(length: Int, done: Int) -> Int { max(0, length - done - 1) }
 }
 
 /// Offene Tage im Klartext statt nur ihrer Anzahl: „Tag 5 und 6 offen“. Reine Rechnung, getestet.

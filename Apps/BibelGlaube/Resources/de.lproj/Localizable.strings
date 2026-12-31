@@ -443,3 +443,10 @@
 "book.3JN" = "3. Johannes";
 "book.JUD" = "Judas";
 "book.REV" = "Offenbarung";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"plans.toCome" = "%d offen";
+"plus.step.today" = "Heute gratis";
+"plus.step.remind" = "Erinnerung";
+"plus.step.charge" = "Abbuchung";

@@ -443,3 +443,10 @@
 "book.3JN" = "3 Jana";
 "book.JUD" = "Judy";
 "book.REV" = "Apokalipsa";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"plans.toCome" = "zostało: %d";
+"plus.step.today" = "Dziś za darmo";
+"plus.step.remind" = "Przypomnienie";
+"plus.step.charge" = "Opłata";

@@ -87,9 +87,10 @@ struct PlansView: View {
 
     /// Titel des Plans; bei mehreren laufenden Plänen wechselt ein Tipp darauf den Plan.
     @ViewBuilder
-    private func planTitle(_ plan: ReadingPlan) -> some View {
+    private func planTitle(_ plan: ReadingPlan, isLead: Bool) -> some View {
         let title = Text(plan.title)
-            .font(.title.weight(.bold))
+            // Steht „Tag 5 von 30“ groß darunter, ist der Titel leiser.
+            .font(isLead ? .title.weight(.bold) : .title3.weight(.semibold))
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.leading)
             .titleSize()
@@ -127,7 +128,8 @@ struct PlansView: View {
         return VStack(alignment: .leading, spacing: 0) {
             // Sehr große Schrift: erst Name, Stand und Knopf, dann das Buch.
             if !isLarge { planBook(e, plan: plan, overdue: overdue) }
-            planTitle(plan)
+            planTitle(plan, isLead: dueDay(e, overdue: overdue) == nil)
+            if let index = dueDay(e, overdue: overdue) { dayLine(index, progress: e.progress) }
             Text(state(e, plan: plan, overdue: overdue))
                 .font(overdue.isEmpty ? .body : .body.weight(.semibold))
                 .foregroundStyle(overdue.isEmpty ? Palette.muted : Palette.accent)
@@ -147,7 +149,33 @@ struct PlansView: View {
         }
     }
 
-    /// „Tag 5 von 30 · Psalm 23 bis 25“ (nur, was am Tag noch offen ist), bei Rückstand „Tag 5 und 6 offen“, heute schon gelesen: das.
+    /// Der heutige Tag des Plans, solange er dran ist und nichts von früher offen steht.
+    private func dueDay(_ e: PlanEnrollment, overdue: [Int]) -> Int? {
+        overdue.isEmpty && e.progress.isDue(now: nav.today) ? e.progress.currentDay : nil
+    }
+
+    /// Groß „Tag 5 von 30“, daneben, wie viele Tage danach noch kommen („25 offen“).
+    private func dayLine(_ index: Int, progress: PlanProgress) -> some View {
+        let toCome = PlanStand.toCome(length: progress.length, done: progress.doneCount)
+        return AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(T("plan.dayOf", index + 1, progress.length).unbroken)
+                .font(.largeTitle.weight(.bold))
+                .tracking(-0.6)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .titleSize()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if toCome > 0 {
+                Text(T("plans.toCome", toCome)).font(.body).foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Unter „Tag 5 von 30“: „Psalm 23 bis 25“ (nur, was am Tag noch offen ist), bei Rückstand „Tag 5 und 6 offen“, heute schon gelesen: das.
     private func state(_ e: PlanEnrollment, plan: ReadingPlan, overdue: [Int]) -> String {
         if !overdue.isEmpty { return OpenDays.text(overdue) }
         if let starts = e.progress.startText(now: nav.today) { return starts }
@@ -155,7 +183,7 @@ struct PlansView: View {
             return T("plans.doneToday")
         }
         let left = day.left { e.isPartDone(day: index, $0) }
-        return "\(T("plan.dayOf", index + 1, plan.length)) · \(left.chapters.isEmpty ? day.label : left.label)"
+        return left.chapters.isEmpty ? day.label : left.label
     }
 
     /// Was nach heute kommt: „Morgen, Psalm 26 bis 30“. Fehlt am letzten Tag.

@@ -59,3 +59,11 @@ nl-05-ich -shotStage 2 -seedDemo YES -startTab me -app.language nl -AppleLanguag
 fr-08b-plaene-rueckstand -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -app.language fr -AppleLanguages (fr)
 pl-08-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language pl -AppleLanguages (pl)
 fr-13-entdecken -shotStage 2 -seedDemo YES -startTab discover -app.language fr -AppleLanguages (fr)
+# Neue Gestaltung zum Vergleich
+light
+30-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
+31-heute-leer-neu -shotStage 2 -seedDemo YES -shotDeleted YES -startTab today -lookVariant bold
+32-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+33-heute-dunkel-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
+light

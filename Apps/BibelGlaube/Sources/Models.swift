@@ -398,6 +398,7 @@ enum AppReset {
             defaults.removeObject(forKey: key)
         }
         defaults.set(Upgrade.numbering, forKey: Upgrade.numberingKey)
+        defaults.removeObject(forKey: LookVariant.storageKey)
         return true
     }
 }

@@ -443,3 +443,10 @@
 "book.3JN" = "3 Johannes";
 "book.JUD" = "Judas";
 "book.REV" = "Openbaring";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"plans.toCome" = "%d open";
+"plus.step.today" = "Vandaag gratis";
+"plus.step.remind" = "Herinnering";
+"plus.step.charge" = "Afschrijving";

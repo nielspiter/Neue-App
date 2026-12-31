@@ -59,6 +59,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Widget „Vers des Tages“ (Ziel `BibelGlaubeWidget`, App-Gruppe `group.com.nielspiter.bibelglaube`): Die App legt alle 60 Tagesverse der gewählten Übersetzung ab (`WidgetSync`), das Widget rechnet den Tag selbst (`DailyOrder`). Vor dem nächsten TestFlight-Upload bei Apple freischalten: App-ID `com.nielspiter.bibelglaube.widget` und App Groups für beide IDs (`scripts/asc_faehigkeiten.json`).
 
 ## Eigene Seiten statt der des Kerns
+- Zweite Gestaltung zum Testen (`LookVariant`, nur Debug und TestFlight, Einstellungen unten „Gestaltung zum Testen“): „Heute“ mit großem Vers vor hellem Himmel, randlosem Buch (`BoldToday.swift`, dieselben Buchbilder größer) und den Kapiteln als Leiste über dem Knopf. In den Bedienungshilfen-Größen gilt die bisherige Seite. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 - `WelcomeView` (Begrüßung): großes Buchbild; die Erklärseite des Kerns kann nur ein Symbol zeigen.
 - `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, eine geschlossene Bibel mit drei Lesebändchen für drei Pläne statt Funkelsymbol (drei Blautöne, weil Gold nur „gelesen“ heißt), alles bis zum Knopf auf einem Blick. Gekauft wird
   über `Purchases` des Kerns; dieselben Regeln (abgebuchter Betrag groß, Jahr vorausgewählt, Schließen immer möglich, kein zweites Angebot).

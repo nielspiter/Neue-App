@@ -443,3 +443,10 @@
 "book.3JN" = "3 John";
 "book.JUD" = "Jude";
 "book.REV" = "Revelation";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"plans.toCome" = "%d to go";
+"plus.step.today" = "Free today";
+"plus.step.remind" = "Reminder";
+"plus.step.charge" = "Payment";

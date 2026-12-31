@@ -15,6 +15,7 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
     @State private var finished: ReaderView.FinishedDay?
@@ -41,8 +42,25 @@ struct TodayView: View {
         return Step(enrollment: enrollment, plan: plan, day: day, isDue: enrollment.progress.isDue(now: nav.today))
     }
 
+    /// Neue Gestaltung (nur Testversionen). In den Bedienungshilfen-Größen gilt die bisherige: Dort braucht der Text den ganzen Platz.
+    private var isBold: Bool { !isLarge && LookVariant.shown(lookRaw) == .bold }
+
     var body: some View {
         let step = self.step
+        Group {
+            if isBold { boldPage(step) } else { classicPage(step) }
+        }
+        .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
+        .fullScreenCover(item: $finished) { done in
+            DayDoneView(planID: done.planID, day: done.day, last: done.last) { finished = nil }.fullTypeSize()
+        }
+        .onAppear {
+            // Bildschirmfotos: `-showDayDone YES` (Tag 5 des Psalmen-Plans aus den Beispieldaten).
+            if ShotArgs.once("showDayDone") { finished = ReaderView.FinishedDay(planID: "psalmen30", day: 4) }
+        }
+    }
+
+    private func classicPage(_ step: Step?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if isLarge {
@@ -65,13 +83,88 @@ struct TodayView: View {
         .scrollBounceBehavior(.basedOnSize)
         .statusBarCover()
         .bottomAction(isFixed: !isLarge, gap: 20) { mainButton }
-        .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
-        .fullScreenCover(item: $finished) { done in
-            DayDoneView(planID: done.planID, day: done.day, last: done.last) { finished = nil }.fullTypeSize()
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Vers, randloses Buch, Plan mit Kapitelleiste, fester Knopf. Reicht die Höhe nicht (langer Vers, große Schrift), rollt die Seite.
+    private func boldPage(_ step: Step?) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    boldVerse
+                        .padding(.horizontal, 24)
+                        .padding(.top, 10)
+                        .zIndex(1)
+                    Color.clear
+                        .frame(minHeight: 190, maxHeight: .infinity)
+                        .overlay { GeometryReader { room in boldBook(step, room: room.size) } }
+                    boldPlan(step)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 4)
+                        .padding(.bottom, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.paper)
+                        .zIndex(2)
+                }
+                .frame(minHeight: geo.size.height)
+                .scrollEdges()
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            // Der Vers läuft beim Rollen nicht hinter die Uhr.
+            .clipped()
         }
-        .onAppear {
-            // Bildschirmfotos: `-showDayDone YES` (Tag 5 des Psalmen-Plans aus den Beispieldaten).
-            if ShotArgs.once("showDayDone") { finished = ReaderView.FinishedDay(planID: "psalmen30", day: 4) }
+        .background { BoldSky().ignoresSafeArea(edges: .top) }
+        .bottomAction(gap: 20) { mainButton }
+    }
+
+    private var boldVerse: some View {
+        let text = verseText
+        let shown = AppRecipe.keepLastWordsTogether(Bible.lines(text, book: verseRef.book, in: translation))
+        let isLow = PlusPage.isLow(screen: UIScreen.main.bounds.height)
+        // `verseSize` ist 20 bei normaler Schrift und wächst mit.
+        let wanted = min(BoldBook.verse(count: text.count, isLow: isLow) * verseSize / 20, 36)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(shown)
+                .font(AppFont.scripture(fixed: WordFit.size(text, wanted: wanted, isScripture: true)))
+                .lineSpacing(3)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityLabel("\(T("today.verse")): \(text)")
+            HStack(spacing: 8) {
+                verseLink(size: min(smallSize, 22))
+                Spacer(minLength: 0)
+                shareLink(text)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Das Buch von bisher, größer und bis über den Rand; unten geht es weich in den Seitengrund über. VoiceOver liest die Leiste darunter.
+    private func boldBook(_ step: Step?, room: CGSize) -> some View {
+        let place = BoldBook.frame(room: room)
+        return ZStack(alignment: .topLeading) {
+            book(step, showsLabels: false)
+                .frame(width: place.width, height: place.height)
+                .offset(x: place.minX, y: place.minY)
+            LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
+                .frame(width: room.width, height: BoldBook.fade)
+                .offset(y: room.height - BoldBook.fade)
+                .allowsHitTesting(false)
+        }
+        .frame(width: room.width, height: room.height, alignment: .topLeading)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func boldPlan(_ step: Step?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            summary(step)
+            if let step {
+                BoldChapters(leaves: dayLeaves(step), menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
+                    .animation(reduceMotion ? nil : .easeInOut(duration: GiltRise.time), value: dayLeaves(step))
+            }
         }
     }
 
@@ -143,8 +236,8 @@ struct TodayView: View {
 
     // MARK: Buch
 
-    private func book(_ step: Step?) -> some View {
-        let picture = step.map { dayBook($0) }
+    private func book(_ step: Step?, showsLabels: Bool = true) -> some View {
+        let picture = step.map { dayBook($0, showsLabels: showsLabels) }
             // Ohne Plan: ein blaues Blatt an der letzten Stelle.
             ?? BookPicture(leaves: [BookLeaf(ref: nav.reader, label: "", state: .now)], showsLabels: false)
         return picture
@@ -155,11 +248,14 @@ struct TodayView: View {
             }
     }
 
-    private func dayBook(_ step: Step) -> BookPicture {
+    private func dayLeaves(_ step: Step) -> [BookLeaf] {
         let day = step.day.index
         let next = step.day.chapters.first { !step.enrollment.isPartDone(day: day, $0) }
-        let leaves = BookLeaf.day(step.day.chapters, now: next) { step.enrollment.isPartDone(day: day, $0) }
-        return BookPicture(leaves: leaves, isLarge: isLarge, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
+        return BookLeaf.day(step.day.chapters, now: next) { step.enrollment.isPartDone(day: day, $0) }
+    }
+
+    private func dayBook(_ step: Step, showsLabels: Bool) -> BookPicture {
+        BookPicture(leaves: dayLeaves(step), showsLabels: showsLabels, isLarge: isLarge, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
     }
 
     /// Auswahl am stehenden Blatt: lesen oder abhaken.
