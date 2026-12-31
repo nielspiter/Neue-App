@@ -1,30 +1,23 @@
 [
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute,02-heute-neu,02-heute-konjunktion-neu,02-heute-quadrat-neu,02-heute-opposition-neu-pl,02-heute-ohne-winkel-neu,02-heute-neu-groesste-schrift,02-heute-neu-dunkel"
+  "namen": "02-start,02-start-winzige-bereiche,02n-start-winzige-bereiche,02n-start-zwei-bereiche"
  },
  {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-rasen,n-rasen,n-fertig,n-winter,n-leer,n-k-pl-rasen,n-k-rueckgaengig,n-g-rasen,n-d-rasen"
+  "namen": "03-foto-pruefen"
  },
  {
-  "app": "Verabredet",
-  "zweig": "claude/pruef2-verabredet",
+  "app": "Stilfaden",
+  "zweig": "claude/pruef-stilfaden-end",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-woche,w1-woche-neu,w3-woche-zugesagt-neu,w6-woche-eigener-plan-neu,w5-woche-museum-neu,w9-woche-liste-neu,w1-woche-pl-neu,w1-woche-dunkel-neu"
- },
- {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02-pruefen-sonder,02n-pruefen-neu-sonder,02n-pruefen-neu,02n-pruefen-neu-fastgleich,02n-pruefen-neu-eins,p2n-pruefen-neu-polnisch-sonder,07n-pruefen-neu-gross,08n-pruefen-neu-dunkel-sonder"
+  "namen": "80n-heute"
  }
 ]
