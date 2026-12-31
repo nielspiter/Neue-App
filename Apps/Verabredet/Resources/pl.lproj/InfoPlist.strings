@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "PlanDuo";
 "NSCameraUsageDescription" = "Aplikacja używa aparatu do selfie przy weryfikacji autentyczności. Selfie trafia do usługi AI tylko do weryfikacji. Aplikacja nie zapisuje selfie.";
 "NSPhotoLibraryUsageDescription" = "Aplikacja otwiera twoje zdjęcia, aby wybrać obrazy do profilu.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
