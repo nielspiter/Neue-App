@@ -341,3 +341,9 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Grün am Mac (ohne Kaufablauf): Formwerk f4656b4b6 (180), Habgut 86795b0d4 (110), Hausakte 6864b21dd (206), Ketoblick 157fde124 (105), Leichtraum 8ed641a5b (118).
 - Gebaut, NOCH NICHT getestet: Pfotencheck 2079fd171, Wohnidee cc892a813, Restlos 77dad97ee, Stilfaden 282e0cde1, Lichtung f172201ca (neue Hauptseite, umschaltbar), dazu Fundwert, Wortfang, Leichtraum, Zeilenweise, Zutatenklar, Rezeptheft (Nachbesserung).
 - Lehren: Sonderzustand (leer, viel, nichts offen) immer mit entwerfen. Schutzhinweis als fester Teil des ersten Bildes einplanen, die Figur bekommt den Rest. Ein Entwurfssieg zählt erst, wenn die gebaute Seite auch gewinnt.
+
+### Nachtrag 31.12., vormittags: Runde 5 am Gerät, Runde 6 Entwürfe
+- Am Gerät, blind, je drei Prüfer: Wohnidee 7,6:7,2 · Lichtung 7,3:6,9 (nur erste Durchsicht neu, Normalfall bleibt) · Restlos 7,3:6,9 · Pfotencheck 7,0:6,7 · Fundwert (flache Leiste) 7,4:7,0 (alle 3:0) · Stilfaden 7,2:7,4 (0:3, bisherige Seite bleibt, nur die leise Zeile „46-mal getragen“ übernommen).
+- Runde 6, Entwurf gegen heute: Briefklar 7,6:6,2 · Wegbuch 7,5:6,4 · Autolupe 7,4:6,8 · Monatsrest 7,4:7,0 · Wiederwert 7,0:6,6 (alle 3:0) · Blattkunde 7,0:7,3 (0:3, heutige Seite bleibt).
+- Zusammen: 31 Bildideen, 25 gewinnen. Gebaute Seiten: 73 Vergleiche, 54 besser, 16 schlechter, 3 gleich.
+- Lehre: Bildideen, die eine ruhige Spalte mit Zahlen, Stichen und Knöpfen füllen, verlieren am Gerät. Bilder derselben Stelle müssen in Farbe und Beleuchtung zusammenpassen. Das Dringendste gehört in die Überschrift.
