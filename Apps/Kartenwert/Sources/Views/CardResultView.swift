@@ -39,6 +39,10 @@ struct CardResultView: View {
     @State private var showEdit = false
     @State private var confirmDiscard = false
     @State private var inspected: InspectionPart?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Farbe der Karte für die neue Gestaltung; bis das Bild gerechnet ist, ein ruhiger dunkler Ton.
+    @State private var room = CardRoom.plain
+    @State private var isRolled = false
 
     init(image: UIImage, analysis: CardAnalysis, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
         self.image = image
@@ -74,6 +78,10 @@ struct CardResultView: View {
 
     private static let newID = UUID()
 
+    /// Neue Gestaltung: Das Ergebnis steht in der Farbe der Karte. Wahl der Ausgabe und Ablegen bleiben, wie sie sind.
+    private var showsRoom: Bool { LookVariant.shown(lookRaw) == .bold && analysis.isUsable && confirmed && saved == nil }
+    private var barColor: Color { showsRoom ? .white : KWStyle.fg }
+
     var body: some View {
         NavigationStack {
             page
@@ -81,13 +89,13 @@ struct CardResultView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        KWBarButton(symbol: "xmark", label: T("common.close")) {
+                        KWBarButton(symbol: "xmark", label: T("common.close"), color: barColor) {
                             if saved == nil, analysis.isUsable, !isDemo { confirmDiscard = true } else { onDone(saved != nil) }
                         }
                     }
                     if analysis.isUsable, confirmed, saved == nil {
                         ToolbarItem(placement: .topBarTrailing) {
-                            KWBarButton(symbol: "pencil", label: T("fix.title")) { showEdit = true }
+                            KWBarButton(symbol: "pencil", label: T("fix.title"), color: barColor) { showEdit = true }
                         }
                     }
                 }
@@ -137,7 +145,7 @@ struct CardResultView: View {
         } else if let saved {
             filed(saved)
         } else if confirmed {
-            result
+            if showsRoom { roomResult } else { result }
         } else {
             EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
                         photo: picture, confidence: Confidence(analysis.identificationConfidence), onFix: { showEdit = true })
@@ -150,6 +158,7 @@ struct CardResultView: View {
             // Bildschirmfotos zeigen immer dieselbe Beispielkarte, auch wenn der Simulator keine Kanten findet.
             cut = ScreenshotSupport.demoCut
             thumb = ImagePrep.thumbnailJPEG(picture)
+            colorRoom()
             if ScreenshotSupport.showsCorrection { showEdit = true }
             if ScreenshotSupport.showsFiled {
                 saved = (try? context.fetch(FetchDescriptor<CollectedCard>()))?.first { $0.name == analysis.card.name }
@@ -159,6 +168,13 @@ struct CardResultView: View {
         #endif
         cut = await CardCutout.cut(image)
         thumb = ImagePrep.thumbnailJPEG(picture)
+        colorRoom()
+    }
+
+    /// Die Farbe kommt aus dem kleinen Bild, das ohnehin gerade entstanden ist.
+    private func colorRoom() {
+        guard let small = thumb.flatMap({ UIImage(data: $0) }), let found = CardRoom.of(small) else { return }
+        room = found
     }
 
     /// Die Karte dreht sich einmal um, zusammen knapp eine halbe Sekunde.
@@ -182,6 +198,84 @@ struct CardResultView: View {
             more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+        }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Dieselben Angaben und Wege wie `result`, die Karte größer, geneigt und in ihrer eigenen Farbe.
+    private var roomResult: some View {
+        RoomPage(isRolled: $isRolled, bar: room.floor, isOnColor: true, lift: 27) {
+            CardRoomView(room: room, isFlat: typeSize.isAccessibilitySize)
+        } content: {
+            KWFirstScreen(sizes: Self.roomSizes, end: 4) { width in roomFirst(width) }
+            more.id("more").padding(.top, 12)
+        } dock: {
+            Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+        }
+    }
+
+    private static let roomSizes: [CGFloat] = Array(stride(from: CGFloat(260), through: 84, by: -8))
+
+    @ViewBuilder
+    private func roomFirst(_ width: CGFloat) -> some View {
+        if typeSize.isAccessibilitySize {
+            CardHeader(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width,
+                       onPicture: { inspected = .surface })
+        } else {
+            TiltedCard(image: picture, name: analysis.card.name, width: width, angle: angle, showsFront: showsFront,
+                       isFoil: analysis.card.isFoil, onPicture: { inspected = .surface })
+                .zIndex(1)
+        }
+        VStack(alignment: .leading, spacing: 0) {
+            if !typeSize.isAccessibilitySize { roomName }
+            if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
+            // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
+            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
+            // Der Weg zu den Verkäufen steht hier unter dem Zustand, neben „Mehr“.
+            PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
+                       unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
+                       isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
+                       onRetry: isOffline ? { retries += 1 } : nil)
+                .padding(.top, typeSize.isAccessibilitySize ? 24 : 10)
+            KWHairline().padding(.bottom, 8)
+            conditionRow
+            roomLinks.padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { RoomFloor(room: room) }
+    }
+
+    /// Name und Ausgabe in einer Zeile; passt das nicht, untereinander.
+    private var roomName: some View {
+        let name = Text(analysis.card.name).font(KWStyle.head(24, relativeTo: .title2)).tracking(-0.4)
+        let parts = Text(analysis.card.parts.joined(separator: ", ")).font(KWStyle.body(15, relativeTo: .subheadline))
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                name.lineLimit(1).fixedSize().accessibilityAddTraits(.isHeader)
+                parts.lineLimit(1).fixedSize().opacity(0.85)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                name.accessibilityAddTraits(.isHeader)
+                parts.opacity(0.85)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Verkaufte Karten und der Weg zum Rest der Seite.
+    private var roomLinks: some View {
+        let sold = basis.isProven ? Valuation.soldItemsURL(analysis) : nil
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold).fixedSize() }
+                Spacer(minLength: 0)
+                KWJump(title: T("detail.more"), target: "more").fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold) }
+                KWJump(title: T("detail.more"), target: "more")
+            }
         }
     }
 

@@ -258,6 +258,9 @@ struct KWPageSpace {
     /// Sichtbare Höhe zwischen Kopfleiste und festem Knopf; 0 = unbekannt.
     var height: CGFloat = 0
     var reader: ScrollViewProxy?
+    /// Breite der Seite und Höhe von Uhr und Kopfleiste darüber; nur bei `RoomPage` bekannt, sonst 0.
+    var width: CGFloat = 0
+    var inset: CGFloat = 0
 
     /// Die Tastatur verkleinert die Seite stark; dann bleibt die Höhe, sonst sprängen die Bilder beim Tippen.
     static func settled(old: CGFloat, new: CGFloat) -> CGFloat {
@@ -340,13 +343,15 @@ struct KWFirstScreen<Content: View>: View {
     let sizes: [CGFloat]
     /// Kennung der Stelle, an der es weitergeht; `nil` = hier endet die Seite.
     var next: String?
+    /// Freier Raum am unteren Rand, wenn die Seite hier endet.
+    var end: CGFloat = KWFirstScreenLayout.pageEnd
     @ViewBuilder let content: (CGFloat) -> Content
 
     var body: some View {
         if typeSize.isAccessibilitySize || page.height <= 0 {
             block(sizes.first ?? 0)
         } else {
-            KWFirstScreenLayout(height: page.height - (next == nil ? KWFirstScreenLayout.pageEnd : 0)) {
+            KWFirstScreenLayout(height: page.height - (next == nil ? end : 0)) {
                 ViewThatFits(in: .vertical) {
                     ForEach(sizes, id: \.self) { block($0) }
                 }
@@ -520,9 +525,11 @@ struct KWSectionTitle: View {
 
 /// Feine Trennlinie.
 struct KWHairline: View {
+    @Environment(\.kwOnColor) private var isOnColor
+
     var body: some View {
         Rectangle()
-            .fill(KWStyle.line)
+            .fill(isOnColor ? Color.white.opacity(0.22) : KWStyle.line)
             .frame(height: KWStyle.hairline)
             .accessibilityHidden(true)
     }
@@ -551,10 +558,11 @@ struct KWIconButton: View {
 struct KWBarButton: View {
     let symbol: String
     let label: String
+    var color = KWStyle.fg
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { KWBarSymbol(name: symbol) }
+        Button(action: action) { KWBarSymbol(name: symbol, color: color) }
             .accessibilityLabel(label)
     }
 }
@@ -562,11 +570,12 @@ struct KWBarButton: View {
 /// Zeichen eines Knopfs oder Menüs in der Kopfleiste.
 struct KWBarSymbol: View {
     let name: String
+    var color = KWStyle.fg
 
     var body: some View {
         Image(systemName: name)
             .font(.system(size: 17, weight: .medium))
-            .foregroundStyle(KWStyle.fg)
+            .foregroundStyle(color)
     }
 }
 
@@ -690,6 +699,8 @@ struct KWSoftButtonStyle: ButtonStyle {
 
 /// Kleine graue Pille für eine Änderung in einer Zeile, 44 hoch.
 struct KWPillButtonStyle: ButtonStyle {
+    @Environment(\.kwOnColor) private var isOnColor
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
@@ -697,7 +708,7 @@ struct KWPillButtonStyle: ButtonStyle {
             .lineLimit(1)
             .padding(.horizontal, 18)
             .frame(minWidth: 44, minHeight: 44)
-            .background(KWStyle.soft, in: Capsule())
+            .background(isOnColor ? Color.white.opacity(0.16) : KWStyle.soft, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }

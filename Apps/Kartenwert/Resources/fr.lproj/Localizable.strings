@@ -672,3 +672,9 @@
 "draft.title" = "Abandonner les modifications ?";
 "draft.keep" = "Continuer";
 "amount.unreadable" = "Ce n’est pas un montant. Saisis uniquement des chiffres, par exemple %@.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"paywall.day.free" = "Gratuit aujourd’hui";
+"paywall.day.pay" = "Aujourd’hui %@";
+"paywall.day.number" = "Jour %d";

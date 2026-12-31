@@ -13,6 +13,7 @@ struct ProfileScreen: View {
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
     @AppStorage("kartenwert.gradingCost") private var gradingCost: Double = Valuation.gradingCost
     @AppStorage(AppLang.key) private var languageRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var exportFile: BinderView.ExportFile?
@@ -32,6 +33,7 @@ struct ProfileScreen: View {
                     SubscriptionReceipt().padding(.top, 3)
                     if !isEmpty { PileRow(piles: CollectionPile.all(cards: cards, coins: coins, free: hidden)).padding(.top, 22) }
                     rows.padding(.top, 26)
+                    lookRow.padding(.top, 20)
                     version.padding(.top, 20)
                 }
                 .foregroundStyle(KWStyle.fg)
@@ -142,6 +144,20 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    @ViewBuilder
+    private var lookRow: some View {
+        if LookVariant.isTestBuild {
+            KWMenuRow(title: T("look.title"), value: LookVariant.shown(lookRaw).title) {
+                Picker(T("look.title"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { look in
+                        Text(look.title).tag(look.rawValue)
+                    }
+                }
+            }
+        }
+    }
+
     /// Siebenmal antippen schaltet den Testzugang (nur Testfassungen, nie im App Store).
     private var version: some View {
         let number = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
@@ -183,6 +199,7 @@ struct ProfileScreen: View {
         badges.reset()
         gradingCost = Valuation.gradingCost
         languageRaw = ""
+        lookRaw = LookVariant.classic.rawValue
     }
 }
 
@@ -381,7 +398,7 @@ struct SourcesPage: View {
 @MainActor
 enum AppData {
     static let settingKeys = [AppLang.key, "AppleLanguages", ItemKind.storageKey, "kartenwert.sort", "kartenwert.binderLayout", "kartenwert.gradingCost",
-                              PriceLookupView.germanKey]
+                              PriceLookupView.germanKey, LookVariant.storageKey]
 
     static func deleteAll(context: ModelContext, defaults: UserDefaults = .standard) {
         RemovedPiece.shared.forget()

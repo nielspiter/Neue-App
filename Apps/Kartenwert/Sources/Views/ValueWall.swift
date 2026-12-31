@@ -31,6 +31,18 @@ struct ValuePiece: Identifiable {
         return found.sorted { $0.value > $1.value }
     }
 
+    /// „2 × 21 €“ bei Mehrfachen; „Dein Preis“ bei einem selbst eingetragenen Preis. Nur für VoiceOver und in sehr großer Schrift.
+    func note(currency: String) -> String? {
+        let own = isOwnPrice ? T("basis.own") : ""
+        let times = count < 2 ? "" : "\(count)\u{00A0}×\u{00A0}" + valueText(unit, currency: currency)
+        let text = [times, own].filter { !$0.isEmpty }.joined(separator: ", ")
+        return text.isEmpty ? nil : text
+    }
+
+    func spoken(currency: String) -> String {
+        [name, valueText(shownAmount(value), currency: currency), note(currency: currency) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     private static func isOwn(_ basis: Valuation.PriceBasis) -> Bool {
         if case .own = basis { return true }
         return false
@@ -166,7 +178,7 @@ struct ValueWall<Destination: View>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken(piece))
+                .accessibilityLabel(piece.spoken(currency: currency))
                 .accessibilityAddTraits(.isButton)
             }
             if hasRest { restLink(height: max(height, 60)) }
@@ -187,19 +199,6 @@ struct ValueWall<Destination: View>: View {
 
     static func title(_ piece: ValuePiece) -> String {
         piece.count > 1 ? "\(piece.count)\u{00A0}×\u{00A0}" + piece.name : piece.name
-    }
-
-    /// „2 × 21 €“ bei Mehrfachen; „Dein Preis“ bei einem selbst eingetragenen Preis. Nur für VoiceOver und in sehr großer Schrift.
-    private func note(_ piece: ValuePiece) -> String? {
-        let own = piece.isOwnPrice ? T("basis.own") : ""
-        let unit = valueText(piece.unit, currency: currency)
-        let times = piece.count < 2 ? "" : "\(piece.count)\u{00A0}×\u{00A0}" + unit
-        let text = [times, own].filter { !$0.isEmpty }.joined(separator: ", ")
-        return text.isEmpty ? nil : text
-    }
-
-    private func spoken(_ piece: ValuePiece) -> String {
-        [piece.name, valueText(shownAmount(piece.value), currency: currency), note(piece) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func restLink(height: CGFloat) -> some View {
@@ -262,7 +261,7 @@ struct ValueWall<Destination: View>: View {
                 NavigationLink { destination(piece.id) } label: { largeRow(piece) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(spoken(piece))
+                    .accessibilityLabel(piece.spoken(currency: currency))
                     .accessibilityAddTraits(.isButton)
             }
             if !rest.isEmpty {
@@ -290,7 +289,7 @@ struct ValueWall<Destination: View>: View {
                     .foregroundStyle(KWStyle.mute)
                     .multilineTextAlignment(.leading)
                 BigNumber(text: valueText(shownAmount(piece.value), currency: currency), size: 46)
-                if let note = note(piece) {
+                if let note = piece.note(currency: currency) {
                     Text(note)
                         .font(KWStyle.body(13, relativeTo: .footnote, fitting: note, width: isNarrow ? width : textColumn))
                         .foregroundStyle(KWStyle.mute).multilineTextAlignment(.leading)

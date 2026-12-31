@@ -672,3 +672,9 @@
 "draft.title" = "Wijzigingen weggooien?";
 "draft.keep" = "Verder bewerken";
 "amount.unreadable" = "Dit is geen bedrag. Vul alleen cijfers in, bijvoorbeeld %@.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"paywall.day.free" = "Vandaag gratis";
+"paywall.day.pay" = "Vandaag %@";
+"paywall.day.number" = "Dag %d";

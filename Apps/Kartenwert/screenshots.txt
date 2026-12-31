@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Derzeit 33 Fotos.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Derzeit 40 Fotos.
 # Nummern und Namen wie im Entwurf. Eigene Schalter:
 # -seedDemo YES (Beispielsammlung, ersetzt vorhandene Stücke), -shotEmpty YES (leere Sammlung), -shotFreeUsed YES (ohne Abo, alle Gratis-
 # Bestimmungen verbraucht), -core.devUnlock YES (mit Abo), -startTab start|binder|value|profile, -shotSheet detail|edition|coin|listing|bundle|lookup,
@@ -42,9 +42,17 @@ light
 # Engste Seiten in langen Sprachen
 22-fr-ergebnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
 23-pl-bezahlseite -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
+# Neue Gestaltung zum Vergleich (-lookVariant bold, nur Testversionen)
+34-start-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start -lookVariant bold
+35-ergebnis-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -lookVariant bold
+36-bezahlseite-neu -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -lookVariant bold
+37-start-groesste-schrift-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 09-start-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start
 24-ergebnis-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card
 25-wert-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value
 26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES
+38-start-dunkel-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start -lookVariant bold
+39-ergebnis-dunkel-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -lookVariant bold
+40-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -lookVariant bold
 light

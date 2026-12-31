@@ -672,3 +672,9 @@
 "draft.title" = "Änderungen verwerfen?";
 "draft.keep" = "Weiter bearbeiten";
 "amount.unreadable" = "Das ist kein Betrag. Gib nur Zahlen ein, zum Beispiel %@.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"paywall.day.free" = "Heute gratis";
+"paywall.day.pay" = "Heute %@";
+"paywall.day.number" = "Tag %d";

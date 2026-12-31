@@ -672,3 +672,9 @@
 "draft.title" = "Odrzucić zmiany?";
 "draft.keep" = "Edytuj dalej";
 "amount.unreadable" = "To nie jest kwota. Wpisz tylko cyfry, na przykład %@.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"paywall.day.free" = "Dziś za darmo";
+"paywall.day.pay" = "Dziś %@";
+"paywall.day.number" = "Dzień %d";

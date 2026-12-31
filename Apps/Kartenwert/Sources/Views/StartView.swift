@@ -16,6 +16,7 @@ struct StartView: View {
     @State private var showSum = false
     @State private var showLookup = false
     @State private var flip: Double = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     let onScan: () -> Void
 
@@ -27,7 +28,7 @@ struct StartView: View {
                         if cards.isEmpty && coins.isEmpty {
                             empty
                         } else {
-                            filled(height: proxy.size.height)
+                            filled(height: proxy.size.height, width: proxy.size.width)
                         }
                     }
                     .foregroundStyle(KWStyle.fg)
@@ -35,6 +36,7 @@ struct StartView: View {
                 }
                 .kwFade()
             }
+            .background { if showsTable { TableTop() } }
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showLookup) { PriceLookupView() }
@@ -42,12 +44,17 @@ struct StartView: View {
     }
 
     /// Summe und Bilder füllen das erste Bild, darunter folgt der nächste Schritt (`StartLayout`: nie steht eine halbe Zeile über der Leiste).
-    private func filled(height: CGFloat) -> some View {
+    private func filled(height: CGFloat, width: CGFloat) -> some View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
         let pieces = ValuePiece.all(cards: cards, coins: coins, currency: summary.currency)
-        return StartLayout(height: height) {
+        let isTable = showsTable
+        return StartLayout(height: height, keepsStep: !isTable) {
             Group {
-                if typeSize.isAccessibilitySize {
+                if isTable {
+                    ViewThatFits(in: .vertical) {
+                        ForEach(CardTable.sizes, id: \.self) { table(summary, pieces, largest: $0, width: width, isTall: height > 640) }
+                    }
+                } else if typeSize.isAccessibilitySize {
                     top(summary, pieces, largest: ValueSize.highest)
                 } else {
                     ViewThatFits(in: .vertical) {
@@ -55,7 +62,7 @@ struct StartView: View {
                     }
                 }
             }
-            .padding(.horizontal, KWStyle.side)
+            .padding(.horizontal, isTable ? 0 : KWStyle.side)
             VStack(spacing: 0) { nextStep }.padding(.horizontal, KWStyle.side)
             VStack(alignment: .leading, spacing: 10) {
                 if showsRecent(pieces) {
@@ -66,6 +73,21 @@ struct StartView: View {
             VStack(spacing: 0) { freeLine }.padding(.horizontal, KWStyle.side)
         }
         .sheet(isPresented: $showSum) { SumSheet(summary: summary, showsSizes: pieces.count > 1 && !typeSize.isAccessibilitySize) }
+    }
+
+    /// Neue Gestaltung: die Stücke groß auf dem Tisch. Ohne Preise und in sehr großer Schrift bleibt die bisherige Seite.
+    private var showsTable: Bool {
+        guard LookVariant.shown(lookRaw) == .bold, !typeSize.isAccessibilitySize else { return false }
+        return Valuation.summary(of: Valuation.pieces(cards, coins)).pricedCount > 0
+    }
+
+    private func table(_ summary: Valuation.Summary, _ pieces: [ValuePiece], largest: CGFloat, width: CGFloat, isTall: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            total(summary, size: isTall ? 84 : 64).padding(.top, 3).padding(.horizontal, KWStyle.side)
+            CardTableView(pieces: pieces, currency: summary.currency, width: width, wanted: largest) { id in detail(id) }.padding(.top, 14)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func top(_ summary: Valuation.Summary, _ pieces: [ValuePiece], largest: CGFloat) -> some View {
@@ -95,14 +117,14 @@ struct StartView: View {
 
     // MARK: Summe
 
-    private func total(_ summary: Valuation.Summary) -> some View {
+    private func total(_ summary: Valuation.Summary, size: CGFloat = 64) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // In sehr großer Schrift bleiben Überschrift und Nebentext klein genug, dass der Betrag die Hauptsache ist.
             Text(T("start.total"))
                 .font(.system(size: min(KWStyle.scaled(17, .headline), 34), weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             if summary.pricedCount > 0 {
-                BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency), size: 64)
+                BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency), size: size)
             } else {
                 Text(T("start.noPrice")).font(KWStyle.head(30)).padding(.vertical, 4)
             }
@@ -317,6 +339,8 @@ struct StartView: View {
 struct StartLayout: Layout {
     /// Sichtbare Höhe über der Leiste; 0 = unbekannt.
     let height: CGFloat
+    /// `false`: Die Bilder nehmen sich die ganze Höhe, der nächste Schritt folgt dann beim Rollen.
+    var keepsStep = true
     static let gap: CGFloat = 28
     /// So hoch ist der weiche Auslauf am unteren Rand (`kwFade`); darin steht nichts.
     static let fade: CGFloat = 24
@@ -359,7 +383,7 @@ struct StartLayout: Layout {
         let others = subviews.dropFirst().map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
         func main(_ room: CGFloat) -> CGFloat { subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: room)).height ?? 0 }
         let full = max(height - Self.fade, 0)
-        if let step = others.first, step > 0 {
+        if keepsStep, let step = others.first, step > 0 {
             let room = max(full - Self.gap - step, 0), size = main(room)
             if size <= room { return (size, others, room) }
         }

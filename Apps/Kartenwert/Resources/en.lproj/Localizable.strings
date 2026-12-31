@@ -672,3 +672,9 @@
 "draft.title" = "Discard changes?";
 "draft.keep" = "Keep editing";
 "amount.unreadable" = "That is not an amount. Enter numbers only, for example %@.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"paywall.day.free" = "Free today";
+"paywall.day.pay" = "Today %@";
+"paywall.day.number" = "Day %d";

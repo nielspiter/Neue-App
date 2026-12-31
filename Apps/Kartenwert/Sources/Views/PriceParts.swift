@@ -7,6 +7,7 @@ import PhotoCore
 /// wie der Preis entsteht, und führt zum Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.kwOnColor) private var isOnColor
     let basis: Valuation.PriceBasis
     let currency: String
     var isLoading = false
@@ -59,7 +60,12 @@ struct PriceBlock: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(isPresented: $showsSource) {
-            if case .market(_, let quote) = basis { PriceSourceSheet(quote: quote, note: Self.note(basis, isWorn: isWorn) ?? "") }
+            if case .market(_, let quote) = basis {
+                PriceSourceSheet(quote: quote, note: Self.note(basis, isWorn: isWorn) ?? "")
+                    .environment(\.kwOnColor, false)
+                    // Die Seite dahinter ist auch im hellen Modus dunkel; das Blatt soll dann ganz dunkel sein, nicht halb.
+                    .preferredColorScheme(isOnColor ? .dark : nil)
+            }
         }
     }
 
@@ -189,6 +195,7 @@ struct PriceSourceSheet: View {
 
 /// Spanne der letzten 30 Tage: die Linie mit dem Marktpreis als blauem Strich, darunter der niedrigste und der höchste Betrag.
 struct PriceScale: View {
+    @Environment(\.kwOnColor) private var isOnColor
     let value: Double
     let range: ClosedRange<Double>
     let currency: String
@@ -223,11 +230,12 @@ struct PriceScale: View {
     private var scale: some View {
         GeometryReader { proxy in
             let width = proxy.size.width, middle = proxy.size.height / 2
-            Capsule().fill(KWStyle.scale).frame(width: width, height: 2).position(x: width / 2, y: middle)
+            let line = isOnColor ? Color.white.opacity(0.45) : KWStyle.scale
+            Capsule().fill(line).frame(width: width, height: 2).position(x: width / 2, y: middle)
             // Endstriche: Hier hört die Spanne auf.
-            Capsule().fill(KWStyle.scale).frame(width: 2, height: 10).position(x: 1, y: middle)
-            Capsule().fill(KWStyle.scale).frame(width: 2, height: 10).position(x: width - 1, y: middle)
-            Capsule().fill(KWStyle.ac).frame(width: 3, height: 20)
+            Capsule().fill(line).frame(width: 2, height: 10).position(x: 1, y: middle)
+            Capsule().fill(line).frame(width: 2, height: 10).position(x: width - 1, y: middle)
+            Capsule().fill(isOnColor ? Color.white : KWStyle.ac).frame(width: 3, height: 20)
                 .position(x: 1.5 + (width - 3) * CGFloat(Self.share(value, in: range)), y: middle)
         }
         .frame(height: 20)

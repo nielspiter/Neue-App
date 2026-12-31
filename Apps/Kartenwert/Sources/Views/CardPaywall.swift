@@ -33,8 +33,12 @@ struct CardPaywall: View {
         /// Erster Abbuchungstag, Betrag und Zeitraum. Ohne Gratis-Tage gilt der Betrag ab sofort.
         func terms(now: Date, device: Calendar = .current) -> String {
             guard trialDays > 0 else { return T(isYearly ? "paywall.plain.year" : "paywall.plain.month", price) }
-            let charge = device.date(byAdding: .day, value: trialDays, to: now) ?? now
-            return T(isYearly ? "paywall.terms.year" : "paywall.terms.month", longDateText(charge, device: device), price)
+            return T(isYearly ? "paywall.terms.year" : "paywall.terms.month", longDateText(charge(now: now, device: device), device: device), price)
+        }
+
+        /// Tag der ersten Abbuchung.
+        func charge(now: Date, device: Calendar = .current) -> Date {
+            device.date(byAdding: .day, value: max(trialDays, 0), to: now) ?? now
         }
     }
 
@@ -49,6 +53,8 @@ struct CardPaywall: View {
     @State private var isRestoring = false
     @State private var notice: Notice?
     @State private var promise: Reminders.Promise = .none
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    @State private var isRolled = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -93,27 +99,12 @@ struct CardPaywall: View {
 
     var body: some View {
         NavigationStack {
-            KWPage(top: 0, pinsAlways: true) {
-                if isLarge {
-                    offer(fan: 0)
-                    small(promiseLine).padding(.top, 18)
-                    finePrint.padding(.top, 14)
-                } else {
-                    // Der Fächer wird kleiner oder entfällt, bevor Preise oder Bedingungen abgeschnitten würden.
-                    KWFirstScreen(sizes: [108, 94, 82, 70, 58, 48, 40, 0]) { width in offer(fan: width) }
-                }
-            } dock: {
-                // In sehr großer Schrift steht nur der Knopf fest; Betrag und Tag stehen dann beim gewählten Abo.
-                VStack(spacing: 0) {
-                    if let offer = selected { purchase(offer) }
-                    if !isLarge { finePrint.padding(.top, 8) }
-                }
-            }
+            page
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // In der Kopfleiste wie überall: So rollt nie Text unter das Kreuz.
                 ToolbarItem(placement: .cancellationAction) {
-                    KWBarButton(symbol: "xmark", label: T("common.close")) {
+                    KWBarButton(symbol: "xmark", label: T("common.close"), color: showsField && !isRolled ? .white : KWStyle.fg) {
                         Haptics.tap()
                         onClose()
                     }
@@ -131,6 +122,117 @@ struct CardPaywall: View {
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }), presenting: notice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.message) }
+    }
+
+    /// Neue Gestaltung: das Feld verdeckter Karten. In sehr großer Schrift bleibt die bisherige Seite.
+    private var showsField: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge }
+
+    @ViewBuilder
+    private var page: some View {
+        if showsField { fieldPage } else { fanPage }
+    }
+
+    private var fanPage: some View {
+        KWPage(top: 0, pinsAlways: true) {
+            if isLarge {
+                offer(fan: 0)
+                small(promiseLine).padding(.top, 18)
+                finePrint.padding(.top, 14)
+            } else {
+                // Der Fächer wird kleiner oder entfällt, bevor Preise oder Bedingungen abgeschnitten würden.
+                KWFirstScreen(sizes: [108, 94, 82, 70, 58, 48, 40, 0]) { width in offer(fan: width) }
+            }
+        } dock: {
+            // In sehr großer Schrift steht nur der Knopf fest; Betrag und Tag stehen dann beim gewählten Abo.
+            VStack(spacing: 0) {
+                if let offer = selected { purchase(offer) }
+                if !isLarge { finePrint.padding(.top, 8) }
+            }
+        }
+    }
+
+    private var fieldPage: some View {
+        RoomPage(isRolled: $isRolled, bar: KWStyle.bg, isOnColor: false) {
+            KWStyle.bg.ignoresSafeArea()
+        } content: {
+            // Das Feld wird kleiner, bevor Preise oder Bedingungen abgeschnitten würden.
+            KWFirstScreen(sizes: Self.fieldSizes) { height in
+                FieldHeader(height: height, photos: cards.suffix(4).reversed().compactMap(\.photo))
+                fieldOffer
+            }
+        } dock: {
+            VStack(spacing: 0) {
+                if let offer = selected { purchase(offer) }
+                finePrint.padding(.top, 8)
+            }
+        }
+    }
+
+    private static let fieldSizes: [CGFloat] = Array(stride(from: CGFloat(300), through: 0, by: -20))
+
+    /// Titel, Anlass, beide Preise und die Tage bis zur Abbuchung.
+    private var fieldOffer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("paywall.headline"))
+                .font(.system(size: KWStyle.scaled(34, .title), weight: .semibold)).tracking(-1.2)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+            (Text(promiseLine) + Text(verbatim: " ") + Text(keepTogether(T("paywall.free"))).foregroundStyle(KWStyle.mute))
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            if offers.count == 2, let offer = selected {
+                HStack(spacing: 10) {
+                    ForEach(offers) { tariff($0) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+                if PayDays.isShown(trialDays: offer.trialDays) {
+                    PayDays(trialDays: offer.trialDays, price: offer.price, charge: offer.charge(now: CoreClock.now),
+                            reminderDay: offer.trialDays > 1 && promise != .none ? Reminders.trialReminderDay(trialDays: offer.trialDays) : nil)
+                        .padding(.top, 14)
+                }
+            } else {
+                plans.padding(.top, 10)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Ein Abo als Feld: Name, Gratis-Tage, groß der abgebuchte Betrag, darunter der Zeitraum.
+    private func tariff(_ offer: Offer) -> some View {
+        let isOn = offer.id == selected?.id
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return Button {
+            Haptics.tick()
+            selectedID = offer.id
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 6) {
+                    Text(offer.title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    pickMark(isOn)
+                }
+                if let line = trialLine(offer) {
+                    Text(line)
+                        .font(KWStyle.body(15, weight: offer.trialDays > 0 ? .semibold : .regular, relativeTo: .subheadline))
+                        .foregroundStyle(offer.trialDays > 0 ? KWStyle.fg : KWStyle.mute)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
+                Text(offer.price).font(KWStyle.figure(24, relativeTo: .title2)).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.top, 2)
+                Text(periodLine(offer)).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .overlay { shape.strokeBorder(isOn ? KWStyle.fg : KWStyle.scale, lineWidth: isOn ? 2.5 : 1.5) }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
     /// Betrag und Tag der Abbuchung, direkt darunter der Knopf.
@@ -473,5 +575,23 @@ struct RestoreAnswer {
         case .unreachable:
             return RestoreAnswer(title: coreText("paywall.restore"), message: coreText("paywall.restore.unreachable"))
         }
+    }
+}
+
+/// Das Feld verdeckter Karten hinter Uhr und Kreuz, darunter beginnt der Titel. `height`: der Teil unter der Kopfleiste.
+private struct FieldHeader: View {
+    @Environment(\.kwPage) private var page
+    let height: CGFloat
+    let photos: [Data]
+
+    var body: some View {
+        Color.clear
+            .frame(height: height)
+            .background(alignment: .bottom) {
+                CardField(photos: photos)
+                    .frame(height: height + page.inset)
+                    .padding(.horizontal, -KWStyle.side)
+            }
+            .accessibilityHidden(true)
     }
 }

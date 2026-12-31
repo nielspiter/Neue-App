@@ -672,3 +672,9 @@
 "draft.title" = "Descartar as alterações?";
 "draft.keep" = "Continuar a editar";
 "amount.unreadable" = "Isto não é um valor. Escreve só números, por exemplo %@.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"paywall.day.free" = "Hoje grátis";
+"paywall.day.pay" = "Hoje %@";
+"paywall.day.number" = "Dia %d";
