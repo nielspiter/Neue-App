@@ -514,3 +514,6 @@
 "result.save.photo" = "Nur das Raumfoto behalten";
 "welcome.restore" = "Ich habe schon eine Sicherung";
 "kern.error.notConfigured" = "Die Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt und kein Gratis-Foto verbraucht. Du kannst die Sachen von Hand eintragen.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

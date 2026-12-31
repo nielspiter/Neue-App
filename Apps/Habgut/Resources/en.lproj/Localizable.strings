@@ -514,3 +514,6 @@
 "result.save.photo" = "Keep only the room photo";
 "welcome.restore" = "I already have a backup";
 "kern.error.notConfigured" = "Analysis isn’t possible at the moment. Nothing was sent and no free photo was used. You can add your items by hand.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

@@ -514,3 +514,6 @@
 "result.save.photo" = "Alleen de kamerfoto bewaren";
 "welcome.restore" = "Ik heb al een back-up";
 "kern.error.notConfigured" = "Analyse is op dit moment niet mogelijk. Er is niets verstuurd en geen gratis foto gebruikt. Je kunt je spullen zelf invoeren.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

@@ -142,7 +142,8 @@ enum PlanLayout {
         var height: CGFloat = 0
     }
 
-    static func drawing(_ kinds: [RoomKind], width: CGFloat, labels: Bool = true, large: Bool = false) -> Drawing {
+    static func drawing(_ kinds: [RoomKind], width: CGFloat, labels: Bool = true, large: Bool = false,
+                        picture: CGFloat = Projection.pictureHeight()) -> Drawing {
         var out = Drawing()
         guard !kinds.isEmpty, width > 60 else { return out }
         out.rooms = [CGRect](repeating: .zero, count: kinds.count)
@@ -158,7 +159,7 @@ enum PlanLayout {
             let free = width - wall * CGFloat(row.count + 1)
             // Ein einzelner Raum wird breiter statt riesig.
             let scale = min(free / metres, max(44, width / 8))
-            let height = Projection.pictureHeight() * scale
+            let height = picture * scale
             var x = wall
             for index in row {
                 let share = free * self.width(kinds[index]) / metres
@@ -452,14 +453,16 @@ struct PlanStack: Layout {
     let kinds: [RoomKind]
     let labels: Bool
     let large: Bool
+    /// Höhe eines Raums in Metern der Breite.
+    var picture: CGFloat = Projection.pictureHeight()
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = min(proposal.width ?? 353, 4_000)
-        return CGSize(width: width, height: PlanLayout.drawing(kinds, width: width, labels: labels, large: large).height)
+        return CGSize(width: width, height: PlanLayout.drawing(kinds, width: width, labels: labels, large: large, picture: picture).height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let drawing = PlanLayout.drawing(kinds, width: bounds.width, labels: labels, large: large)
+        let drawing = PlanLayout.drawing(kinds, width: bounds.width, labels: labels, large: large, picture: picture)
         for (index, view) in subviews.enumerated() where drawing.cells.indices.contains(index) {
             let cell = drawing.cells[index]
             view.place(at: CGPoint(x: bounds.minX + cell.minX, y: bounds.minY + cell.minY), anchor: .topLeading,

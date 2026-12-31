@@ -45,6 +45,7 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   Sicherungsdatei mit allem (Format versioniert und getestet), auf einem zweiten Gerät vollständig einlesbar, ohne Doppelte, Berichtigungen kommen mit.
 - **Ein nächster Schritt** auf der Übersicht: nächster Raum → Belege der teuersten Stücke → Sicherung → Summe. Ist viel Neues
   ungesichert (10 Sachen, ein neuer Raum) oder die Sicherung bei Änderungen älter als 7 Tage, geht die Sicherung vor.
+- **Neue Gestaltung zum Testen (`LookVariant.bold`):** „Zuhause“ als aufgeschnittenes Haus vor Blau, nur in Testversionen unter „Ich“ umschaltbar (`-lookVariant bold`); bei größter Schrift gilt die bisherige Seite. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 
 **Abgrenzung:** Hausakte ordnet Papiere und Fristen (ohne Hausrat, ohne KI-Fund). Fundwert fragt nach Alter und

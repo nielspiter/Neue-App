@@ -514,3 +514,6 @@
 "result.save.photo" = "Zachowaj tylko zdjęcie pokoju";
 "welcome.restore" = "Mam już kopię zapasową";
 "kern.error.notConfigured" = "Analiza jest teraz niemożliwa. Nic nie zostało wysłane i nie zużyto darmowego zdjęcia. Rzeczy możesz wpisać ręcznie.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

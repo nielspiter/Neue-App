@@ -514,3 +514,6 @@
 "result.save.photo" = "Guardar só a foto da divisão";
 "welcome.restore" = "Já tenho uma cópia de segurança";
 "kern.error.notConfigured" = "De momento a análise não é possível. Nada foi enviado e nenhuma foto grátis foi gasta. Pode registar os objetos à mão.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

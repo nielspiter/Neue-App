@@ -514,3 +514,6 @@
 "result.save.photo" = "Garder seulement la photo de la pièce";
 "welcome.restore" = "J’ai déjà une sauvegarde";
 "kern.error.notConfigured" = "L’analyse n’est pas possible pour le moment. Rien n’a été envoyé et aucune photo gratuite n’a été utilisée. Vous pouvez saisir vos objets à la main.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

@@ -33,6 +33,14 @@ light
 12-beleg-anzahl -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt count
 12-sicherung-rueckfrage -shotStage 2 -seedDemo YES -startTab check -openFiles YES -shotRestore YES
 
+# Neue Gestaltung (`-lookVariant bold`): Haus vor Blau; ein Raum, sechs Räume, leer, größte Schrift (bisherige Seite)
+n-02-zuhause -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
+n-02-ein-raum -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotRooms living
+n-02-sechs-raeume -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotRooms living,kitchen,bedroom,office,bathroom,hallway
+n-02-leer -shotStage 2 -seedEmpty YES -startTab home -lookVariant bold
+n-02-gross -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n-02-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -app.language pl
+
 # Größte Schrift
 07-zuhause-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -59,6 +67,7 @@ light
 # Dunkel
 dark
 08-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home
+n-08-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 08-einstieg-dunkel -shotStage 0
 08-foto-pruefen-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 08-raum-fertig-dunkel -shotStage 2 -seedDemo YES -shotDone YES
@@ -105,6 +114,7 @@ klein-01-einstieg -shotStage 0
 klein-01-raeume -shotStage 0 -shotQuestion 0
 klein-01-plan -shotStage 1 -seedDemo YES
 klein-02-zuhause -shotStage 2 -seedDemo YES -startTab home
+n-klein-02-zuhause -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 klein-02-zuhause-leer -shotStage 2 -seedEmpty YES -startTab home
 klein-03-foto-pruefen -shotStage 2 -seedDemo YES -shotScan YES
 klein-03-doppelt-frage -shotStage 2 -seedDemo YES -shotScan YES -shotTwin YES

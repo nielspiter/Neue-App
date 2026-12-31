@@ -514,3 +514,6 @@
 "result.save.photo" = "Guardar solo la foto de la habitación";
 "welcome.restore" = "Ya tengo una copia de seguridad";
 "kern.error.notConfigured" = "El análisis no es posible en este momento. No se ha enviado nada ni se ha gastado ninguna foto gratis. Puedes anotar las cosas a mano.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

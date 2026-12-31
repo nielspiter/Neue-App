@@ -9,6 +9,7 @@ struct ProfileScreen: View {
     @Environment(AppLock.self) private var lock
     @Environment(ClaimBook.self) private var claim
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @AppStorage(Yearly.key) private var yearly = false
     @State private var showLanguages = false
     @State private var denied = false
@@ -66,6 +67,7 @@ struct ProfileScreen: View {
                     ForEach(AppLang.codes, id: \.self) { code in Button(AppLang.nativeName(code)) { language = code } }
                 }
             }
+            if LookVariant.isTestBuild { lookSection }
         }
         // Nur ein Teil der Zeilen des Kerns hat ein Zeichen davor: ohne Zeichen beginnt jede Zeile an derselben Kante.
         .labelStyle(.titleOnly)
@@ -83,6 +85,16 @@ struct ProfileScreen: View {
         .alert(T("export.failed"), isPresented: $failed) { Button(T("common.ok"), role: .cancel) {} }
         .onAppear { lastBackup = BackupFile.lastBackup }
         .task(id: phase) { await readPermission() }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookSection: some View {
+        Section {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .accessibilityIdentifier("me.look")
+        }
     }
 
     /// Schalter mit leiser Erklärung darunter, statt als eigene Zeile der Liste.

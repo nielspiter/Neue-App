@@ -204,10 +204,13 @@ enum ScreenshotSupport {
 
     nonisolated static func seedAnswersIfRequested() {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
-        OnboardingStore.save(OnboardingAnswers(values: ["rooms": "living,kitchen,bedroom,office"]))
+        OnboardingStore.save(OnboardingAnswers(values: ["rooms": shotRooms ?? "living,kitchen,bedroom,office"]))
         UserDefaults.standard.set(45_000.0, forKey: Household.insuredKey)
         UserDefaults.standard.set(Date.now.addingTimeInterval(-5 * 86_400), forKey: BackupFile.lastBackupKey)
     }
+
+    /// `-shotRooms living,kitchen`: andere Räume als im Beispiel, für ein sehr kleines oder großes Zuhause.
+    nonisolated static var shotRooms: String? { UserDefaults.standard.string(forKey: "shotRooms") }
 
     static var isEmptyRun: Bool { UserDefaults.standard.bool(forKey: "seedEmpty") }
     static var isDemoRun: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
@@ -273,6 +276,11 @@ enum ScreenshotSupport {
             }
             context.insert(item)
             item.room = living
+        }
+
+        if let only = shotRooms, !only.contains("office") || !only.contains("bedroom") {
+            try? context.save()
+            return
         }
 
         // Arbeitszimmer: von Hand eingetragen, eigener Neuwert.

@@ -426,7 +426,8 @@ enum AutoBackup {
 /// Dateien, die der Nutzer selbst geteilt oder abgelegt hat, gehören ihm und bleiben.
 enum DataWipe {
     static let keys = [Household.areaKey, Household.insuredKey, BackupFile.lastBackupKey, AutoBackup.lastKey, Yearly.key,
-                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, RoomSetup.createdKey, WelcomeView.seenKey]
+                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, RoomSetup.createdKey, WelcomeView.seenKey,
+                       LookVariant.storageKey]
 
     @MainActor
     static func run(context: ModelContext, defaults: UserDefaults = .standard) async {

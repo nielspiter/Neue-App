@@ -19,6 +19,9 @@ struct HomeView: View {
     @State private var asked = Yearly.isAsked
     @State private var editRooms = false
     @State private var notice: String?
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    @ScaledMetric(relativeTo: .largeTitle) private var boldSize: CGFloat = 46
 
     private var items: [Item] { rooms.flatMap(\.items) }
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -26,29 +29,9 @@ struct HomeView: View {
     var body: some View {
         let all = items
         let totals = Totals(items: all)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                head(totals)
-                FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, large: big) { id in
-                    if let room = rooms.first(where: { $0.id == id }) { onOpen(room) }
-                }
-                .padding(.top, 18)
-                if big { scanButton.padding(.top, 20) }
-                rows(all, checkCount: totals.checkCount).padding(.top, 14)
-                Button(T("rooms.edit")) { editRooms = true }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
-                    .frame(minHeight: 44)
-                    .padding(.top, 8)
-                    .accessibilityIdentifier("home.rooms")
-                if !all.isEmpty { backupDate }
-            }
-            .padding(.horizontal, PageGrid.side)
-            .padding(.top, PageGrid.top)
-            .padding(.bottom, 24)
+        Group {
+            if isBold { boldPage(all, totals) } else { classicPage(all, totals) }
         }
-        .bottomAction(isShown: !big) { scanButton }
-        .planPage()
-        .toolbar(.hidden, for: .navigationBar)
         .shareSheet($shared) { _ in
             BackupFile.noteSaved()
             lastBackup = BackupFile.lastBackup
@@ -58,6 +41,125 @@ struct HomeView: View {
             Button(T("common.ok"), role: .cancel) {}
         }
         .onAppear { lastBackup = BackupFile.lastBackup }
+    }
+
+    /// Größte Schrift: Dort zählt der Text mehr als das Haus, es gilt die bisherige Seite.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !big && !rooms.isEmpty }
+
+    /// Was der feste Knopf anschneiden würde, beginnt erst darunter: Keine Zeile verschwindet halb hinter ihm.
+    private static let foldGap: CGFloat = 150
+    private static let foldEdge: CGFloat = 20
+
+    private func classicPage(_ all: [Item], _ totals: Totals) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                FoldStack(fold: big ? nil : geo.size.height - PageGrid.top, maxGap: Self.foldGap, edge: Self.foldEdge) {
+                    head(totals)
+                    FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, large: big) { id in open(id) }
+                        .padding(.top, 18)
+                    if big { scanButton.padding(.top, 20) }
+                    rows(all, checkCount: totals.checkCount).padding(.top, 14)
+                    Button(T("rooms.edit")) { editRooms = true }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
+                        .frame(minHeight: 44)
+                        .padding(.top, 8)
+                        .accessibilityIdentifier("home.rooms")
+                    if !all.isEmpty { backupDate }
+                }
+                .padding(.horizontal, PageGrid.side)
+                .padding(.top, PageGrid.top)
+                .padding(.bottom, 24)
+            }
+        }
+        .bottomAction(isShown: !big) { scanButton }
+        .planPage()
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    // MARK: Neue Gestaltung
+
+    private func boldPage(_ all: [Item], _ totals: Totals) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                FoldStack(fold: geo.size.height, maxGap: Self.foldGap, edge: Self.foldEdge) {
+                    // Haus und Boden bleiben ein Stück: Das Blau endet immer am Boden.
+                    VStack(alignment: .leading, spacing: 0) {
+                        boldHead(totals)
+                        HouseView(rooms: rooms.map { PlanRoom(room: $0) }, onTap: open, onEdit: { editRooms = true })
+                    }
+                    .background(HouseTone.sky)
+                    rows(all, checkCount: totals.checkCount).padding(.horizontal, PageGrid.side)
+                    if !all.isEmpty { backupDate.padding(.horizontal, PageGrid.side).padding(.vertical, 12) }
+                }
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
+                .background(Tone.page)
+            }
+            // Beim Ziehen nach unten bleibt es über dem Haus blau.
+            .background(alignment: .top) { HouseTone.sky.frame(height: geo.size.height / 2) }
+        }
+        .bottomAction { scanButton }
+        .background(Tone.page.ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if totals.itemCount > 0 {
+                ToolbarItem(placement: .principal) {
+                    Text(valueTitle(totals)).font(.subheadline).foregroundStyle(HouseTone.softOnSky)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        // Vorgelesen wird die Zeile zusammen mit der Zahl.
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .toolbar(.visible, for: .navigationBar)
+        // Nur mit sichtbarem Grund achtet iOS auf die helle Uhr. Er hat genau die Farbe des Himmels darunter.
+        .toolbarBackground(HouseTone.sky, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    @ViewBuilder private func boldHead(_ totals: Totals) -> some View {
+        Group {
+            if totals.itemCount == 0 {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("home.empty.title")).font(.title.weight(.semibold)).foregroundStyle(HouseTone.onSky)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("home.empty.body")).font(.body).foregroundStyle(HouseTone.softOnSky)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                let filled = rooms.filter { !$0.items.isEmpty }.count
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(totals.all.isZero ? T("value.none") : totals.headline)
+                        .font(.system(size: min(boldSize, 54), weight: .light))
+                        .kerning(-1.2)
+                        .foregroundStyle(HouseTone.onSky)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)"))
+                        .font(.subheadline).foregroundStyle(HouseTone.softOnSky)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenHead(totals, filled: filled))
+                .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, PageGrid.side)
+        .padding(.bottom, 18)
+    }
+
+    private func spokenHead(_ totals: Totals, filled: Int) -> String {
+        let number: String = totals.all.isZero ? T("value.none") : totals.headline
+        let things: String = T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)")
+        return [valueTitle(totals), number, things].joined(separator: ", ")
+    }
+
+    private func open(_ id: UUID) {
+        if let room = rooms.first(where: { $0.id == id }) { onOpen(room) }
     }
 
     /// Wann zuletzt eine Sicherung als Datei abgelegt wurde.
