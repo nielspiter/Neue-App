@@ -194,9 +194,14 @@ private struct WaitingLoop: View {
                 ctx.stroke(path, with: .color(isReady ? S.ink : S.dash), style: style)
                 if isReady { ctx.dot(place(loop[0]), radius: 7, color: S.ink) }
             }
-            VStack(spacing: 0) {
-                Text(verbatim: "0:00").font(S.fixed(44, medium: true)).foregroundStyle(S.ink).monospacedDigit()
-                if !isReady { Text(T("loc.page.clock")).font(S.fixed(16)).foregroundStyle(S.sub) }
+            GeometryReader { box in
+                // Auf kleinen iPhones bleibt die Schrift innerhalb der gestrichelten Runde.
+                let small = box.size.height < 190
+                VStack(spacing: 0) {
+                    Text(verbatim: "0:00").font(S.fixed(small ? 34 : 44, medium: true)).foregroundStyle(S.ink).monospacedDigit()
+                    if !isReady { Text(T("loc.page.clock")).font(S.fixed(small ? 13 : 16)).foregroundStyle(S.sub) }
+                }
+                .frame(width: box.size.width, height: box.size.height)
             }
         }
         .accessibilityHidden(true)

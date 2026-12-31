@@ -97,7 +97,7 @@
 "me.restore.none" = "Nie znaleziono zakupu.";
 "me.delete" = "Usuń wszystkie treningi";
 "me.delete.confirm" = "Usunąć wszystkie treningi i pętle z tego iPhone’a? Tego nie można cofnąć.";
-"me.privacy.body" = "Wszystko zostaje na tym iPhonie, bez konta i bez serwera. Lapio używa lokalizacji tylko podczas zapisu.";
+"me.privacy.body" = "Twoje treningi zostają na tym iPhonie, bez konta i bez serwera. Lapio używa lokalizacji tylko podczas zapisu.";
 "me.privacy.link" = "Prywatność";
 "me.terms" = "Warunki";
 "me.support" = "Pomoc";

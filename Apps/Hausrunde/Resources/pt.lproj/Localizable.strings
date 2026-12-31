@@ -97,7 +97,7 @@
 "me.restore.none" = "Nenhuma compra encontrada.";
 "me.delete" = "Excluir todos os treinos";
 "me.delete.confirm" = "Excluir todos os treinos e voltas deste iPhone? Não dá para desfazer.";
-"me.privacy.body" = "Tudo fica neste iPhone, sem conta e sem servidor. O Lapio só usa a localização durante a gravação.";
+"me.privacy.body" = "Os seus treinos ficam neste iPhone, sem conta e sem servidor. O Lapio só usa a localização durante a gravação.";
 "me.privacy.link" = "Privacidade";
 "me.terms" = "Termos";
 "me.support" = "Suporte";

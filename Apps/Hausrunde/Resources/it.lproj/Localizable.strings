@@ -97,7 +97,7 @@
 "me.restore.none" = "Nessun acquisto trovato.";
 "me.delete" = "Elimina tutte le uscite";
 "me.delete.confirm" = "Eliminare tutte le uscite e i giri da questo iPhone? Non si può annullare.";
-"me.privacy.body" = "Tutto resta su questo iPhone, senza account né server. Lapio usa la posizione solo durante la registrazione.";
+"me.privacy.body" = "Le tue uscite restano su questo iPhone, senza account né server. Lapio usa la posizione solo durante la registrazione.";
 "me.privacy.link" = "Privacy";
 "me.terms" = "Termini";
 "me.support" = "Assistenza";

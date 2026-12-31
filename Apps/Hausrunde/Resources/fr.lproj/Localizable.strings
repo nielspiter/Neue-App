@@ -97,7 +97,7 @@
 "me.restore.none" = "Aucun achat trouvé.";
 "me.delete" = "Supprimer toutes les sorties";
 "me.delete.confirm" = "Supprimer toutes les sorties et boucles de cet iPhone ? Action irréversible.";
-"me.privacy.body" = "Tout reste sur cet iPhone, sans compte ni serveur. Lapio n’utilise la position que pendant l’enregistrement.";
+"me.privacy.body" = "Vos sorties restent sur cet iPhone, sans compte ni serveur. Lapio n’utilise la position que pendant l’enregistrement.";
 "me.privacy.link" = "Confidentialité";
 "me.terms" = "Conditions";
 "me.support" = "Aide";

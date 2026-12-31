@@ -97,7 +97,7 @@
 "me.restore.none" = "No se encontró ninguna compra.";
 "me.delete" = "Eliminar todas las salidas";
 "me.delete.confirm" = "¿Eliminar todas las salidas y rutas de este iPhone? No se puede deshacer.";
-"me.privacy.body" = "Todo se queda en este iPhone, sin cuenta ni servidor. Lapio solo usa la ubicación al grabar.";
+"me.privacy.body" = "Tus salidas se quedan en este iPhone, sin cuenta ni servidor. Lapio solo usa la ubicación al grabar.";
 "me.privacy.link" = "Privacidad";
 "me.terms" = "Condiciones";
 "me.support" = "Ayuda";

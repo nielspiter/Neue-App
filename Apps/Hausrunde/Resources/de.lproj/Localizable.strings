@@ -97,7 +97,7 @@
 "me.restore.none" = "Kein Kauf gefunden.";
 "me.delete" = "Alle Einheiten löschen";
 "me.delete.confirm" = "Alle Einheiten und Hausrunden von diesem iPhone löschen? Das lässt sich nicht rückgängig machen.";
-"me.privacy.body" = "Alles bleibt auf diesem iPhone, ohne Konto und ohne Server. Den Standort nutzt Lapio nur während einer Aufzeichnung.";
+"me.privacy.body" = "Deine Einheiten bleiben auf diesem iPhone, ohne Konto und ohne Server. Den Standort nutzt Lapio nur während einer Aufzeichnung.";
 "me.privacy.link" = "Datenschutz";
 "me.terms" = "Nutzungsbedingungen";
 "me.support" = "Hilfe";

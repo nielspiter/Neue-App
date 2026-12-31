@@ -97,7 +97,7 @@
 "me.restore.none" = "No purchase found.";
 "me.delete" = "Delete all workouts";
 "me.delete.confirm" = "Delete all workouts and loops from this iPhone? This cannot be undone.";
-"me.privacy.body" = "Everything stays on this iPhone, with no account and no server. Lapio uses your location only while recording.";
+"me.privacy.body" = "Your workouts stay on this iPhone, with no account and no server. Lapio uses your location only while recording.";
 "me.privacy.link" = "Privacy";
 "me.terms" = "Terms";
 "me.support" = "Support";

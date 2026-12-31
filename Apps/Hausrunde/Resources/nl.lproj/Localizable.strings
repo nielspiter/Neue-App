@@ -97,7 +97,7 @@
 "me.restore.none" = "Geen aankoop gevonden.";
 "me.delete" = "Alle activiteiten verwijderen";
 "me.delete.confirm" = "Alle activiteiten en rondes van deze iPhone verwijderen? Dit kan niet ongedaan worden.";
-"me.privacy.body" = "Alles blijft op deze iPhone, zonder account en zonder server. Lapio gebruikt je locatie alleen tijdens het opnemen.";
+"me.privacy.body" = "Je activiteiten blijven op deze iPhone, zonder account en zonder server. Lapio gebruikt je locatie alleen tijdens het opnemen.";
 "me.privacy.link" = "Privacy";
 "me.terms" = "Voorwaarden";
 "me.support" = "Hulp";
