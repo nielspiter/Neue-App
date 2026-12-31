@@ -193,6 +193,54 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    // MARK: Schrift in den Kacheln
+
+    /// Der Fall vom Gerät: „Waarschuw…“. Jeder Name, jeder Stand und jede Station steht in jeder Sprache ganz da, nie unter 10 Punkt,
+    /// auch auf dem SE und in den schmalen Kacheln neben der großen.
+    func testWordsAreNeverCutInAnyLanguage() {
+        let defaults = UserDefaults.standard
+        let before = LupeLanguage.current
+        defer { defaults.set(before, forKey: LupeLanguage.key) }
+        let area = CGSize(width: 335, height: 248)
+        let plain = BoardSizes(area: area, gap: 6)
+        // Schmale Kacheln neben der großen, oben und unten.
+        let upper: CGSize = BoardSizes(area: area, gap: 6, focus: .front).size(.fenderFL)
+        let lower: CGSize = BoardSizes(area: area, gap: 6, focus: .tires).size(.engine)
+        for language in languages {
+            defaults.set(language, forKey: LupeLanguage.key)
+            var words: [String] = Finding.kinds.map { T("kind.\($0)") }
+            words += [T("kind.warning_light"), T("state.check"), T("state.flag"), T("state.unchecked")]
+            for word in words {
+                for size in [plain.size(.fenderFL), plain.size(.interior), upper, lower] {
+                    let most: Int = TileWords.mostLines(height: size.height)
+                    let fit = TileWords.fit(word, width: size.width - 6, largest: 14, most: most, height: TileWords.room(height: size.height))
+                    XCTAssertNotNil(fit, "\(language): \(word) in \(size)")
+                    XCTAssertGreaterThanOrEqual(fit?.size ?? 0, 10, "\(language): \(word)")
+                    XCTAssertLessThanOrEqual((fit?.height ?? 0) + 4, size.height * 0.66, "\(language): \(word) lässt das Foto frei")
+                }
+            }
+            for station in StationID.allCases {
+                let size: CGSize = plain.size(station)
+                let next = TileWords.fit(station.title, width: size.width - 8, largest: 14, most: 3, height: size.height - 6)
+                XCTAssertNotNil(next, "\(language): \(station.title)")
+                XCTAssertLessThanOrEqual(next?.height ?? 99, size.height - 6, "\(language): \(station.title)")
+                let big: CGSize = BoardSizes(area: area, gap: 6, focus: station).size(station)
+                XCTAssertNotNil(TileWords.fit(station.title, width: big.width - 20, largest: 13, most: 2), "\(language): \(station.title) groß")
+            }
+        }
+    }
+
+    func testLongWordsBreakOnlyWhereAllowed() {
+        let hints = "Waar|schu|wings|lamp"
+        let fit = TileWords.fit("Waarschuwingslamp", width: 73, largest: 14, most: 2, breaks: hints)
+        XCTAssertEqual(fit?.lines, ["Waarschu-", "wingslamp"])
+        XCTAssertNil(TileWords.fit("Waarschuwingslamp", width: 73, largest: 14, most: 2, breaks: ""), "nie an einer beliebigen Stelle")
+        XCTAssertEqual(TileWords.fit("Riss", width: 73, largest: 14, most: 2, breaks: hints), TileWords.Fit(lines: ["Riss"], size: 14))
+        XCTAssertEqual(TileWords.fit("Conta-quilómetros", width: 73, largest: 14, most: 2, breaks: "quiló|metros")?.lines, ["Conta-", "quilómetros"])
+        XCTAssertEqual(TileWords.names(["Riss", "Kratzer"], width: 100, largest: 14, most: 2, breaks: "")?.lines, ["Riss, Kratzer"])
+        XCTAssertEqual(TileWords.names(["Riss", "Kratzer"], width: 50, largest: 14, most: 2, breaks: "")?.lines, ["Riss"], "der wichtigste allein")
+    }
+
     // MARK: Namen der Warnleuchten
 
     private let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]

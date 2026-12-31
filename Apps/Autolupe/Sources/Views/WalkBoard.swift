@@ -192,7 +192,12 @@ private struct StationTileView: View {
     private var corner: Alignment { tile.station == .fenderFR || tile.station == .rearL ? .topTrailing : .topLeading }
 
     /// Auf kleinen Bildschirmen kleiner, damit das Zeichen neben dem Dach bleibt.
-    private var badge: CGFloat { size.width < 120 && !isInside ? 20 : 24 }
+    private var badge: CGFloat {
+        let usual: CGFloat = size.width < 120 && !isInside ? 20 : 24
+        guard let strip = uncheckedStrip else { return usual }
+        // Zwei Zeilen in einer flachen Kachel: Das Zeichen macht Platz.
+        return max(14, min(usual, size.height - strip.height - Self.stripRoom - 2 * inset))
+    }
 
     var body: some View {
         ZStack {
@@ -251,10 +256,13 @@ private struct StationTileView: View {
         }
     }
 
-    private var inset: CGFloat { isInside ? 3 : (badge < 24 ? 4 : 6) }
+    private var inset: CGFloat {
+        if uncheckedStrip != nil { return 2 }
+        return isInside ? 3 : (size.width < 120 ? 4 : 6)
+    }
 
     private func letter(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .bold).monospacedDigit()).foregroundStyle(Lupe.fg)
+        Text(text).font(.system(size: badge < 20 ? 11 : 13, weight: .bold).monospacedDigit()).foregroundStyle(Lupe.fg)
     }
 
     private func disc<Sign: View>(@ViewBuilder _ sign: () -> Sign) -> some View {
@@ -269,35 +277,40 @@ private struct StationTileView: View {
             }
     }
 
+    // MARK: Schrift. Passt ein Text nicht ins kleine Schild, geht ein Streifen über die ganze Breite (`TileWords`).
+
+    /// Luft über und unter der Schrift im Streifen.
+    private static let stripRoom: CGFloat = 4
+    private var stripWidth: CGFloat { size.width - 6 }
+    private var mostLines: Int { TileWords.mostLines(height: size.height) }
+    private var textRoom: CGFloat { TileWords.room(height: size.height) }
+
+    /// „nicht geprüft“ als Streifen: immer in den schmalen Kacheln unten, sonst wenn es nicht ins Schild passt.
+    private var uncheckedStrip: TileWords.Fit? {
+        guard tile.mark == .unchecked, uncheckedPill == nil else { return nil }
+        return TileWords.fit(tile.stateTitle, width: stripWidth, largest: 12, most: mostLines, height: textRoom) ?? Self.last(tile.stateTitle)
+    }
+
+    private var uncheckedPill: TileWords.Fit? {
+        isInside ? nil : TileWords.fit(tile.stateTitle, width: size.width - 22, largest: 12)
+    }
+
+    /// Letzter Ausweg für einen Text, für den es keine Trennstelle gibt.
+    private static func last(_ text: String) -> TileWords.Fit { TileWords.Fit(lines: [text], size: TileWords.smallest) }
+
     /// „Riss, Kratzer“ auf Rot, „nicht geprüft“ ruhig.
     @ViewBuilder
     private var words: some View {
-        if let tag = tile.tag, isFocus {
-            let height: CGFloat = TilePhoto.tag(size.height)
-            VStack(alignment: .leading, spacing: 0) {
-                // In einer flachen Kachel nur der Schaden: Zweizeilig läge das Schild auf dem Ring.
-                label(tag, size: height < TilePhoto.tag ? 15 : 17)
-                if height >= TilePhoto.tag { label(tile.station.title, size: 13) }
-            }
-            .foregroundStyle(Lupe.onAc)
-            .padding(.horizontal, 10)
-            .frame(height: height)
-            .background(Lupe.warn, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
-        } else if let tag = tile.tag {
-            label(tag, size: 14)
-                .foregroundStyle(Lupe.onAc)
-                .padding(.horizontal, 9)
-                .frame(minHeight: 26)
-                .background(Lupe.warn, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
-        } else if tile.mark == .unchecked, isInside {
-            // Schmale Kachel: ein Streifen über die ganze Breite, damit auch „niesprawdzone“ ganz dasteht.
-            label(tile.stateTitle, size: 12, smallest: 0.5)
+        if case .found(let names) = tile.mark {
+            if isFocus { focusLabel(names) } else { foundLabel(names) }
+        } else if let strip = uncheckedStrip {
+            label(strip)
                 .foregroundStyle(Lupe.fg)
-                .padding(.horizontal, 4)
+                .padding(.vertical, Self.stripRoom / 2)
                 .frame(maxWidth: .infinity, minHeight: 18)
                 .background(Lupe.bg)
-        } else if tile.mark == .unchecked {
-            label(tile.stateTitle, size: 12)
+        } else if let pill = uncheckedPill, tile.mark == .unchecked {
+            label(pill)
                 .foregroundStyle(Lupe.fg)
                 .padding(.horizontal, 7)
                 .frame(minHeight: 20)
@@ -306,31 +319,76 @@ private struct StationTileView: View {
         }
     }
 
-    private func label(_ text: String, size: CGFloat, smallest: CGFloat = 0.65) -> some View {
-        Text(text).font(.system(size: size, weight: .semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(smallest)
+    private func focusLabel(_ names: [String]) -> some View {
+        let height: CGFloat = TilePhoto.tag(size.height)
+        // In einer flachen Kachel nur der Schaden: Zweizeilig läge das Schild auf dem Ring.
+        let isFlat: Bool = height < TilePhoto.tag
+        let width: CGFloat = size.width - 20
+        let title: String = tile.station.title
+        let place: TileWords.Fit = TileWords.fit(title, width: width, largest: 13) ?? TileWords.fit(title, width: width, largest: 10, most: 2) ?? Self.last(title)
+        let largest: CGFloat = isFlat ? 15 : (place.lines.count > 1 ? 14 : 17)
+        return VStack(alignment: .leading, spacing: 0) {
+            label(TileWords.names(names, width: width, largest: largest) ?? Self.last(names.first ?? ""), alignment: .leading)
+            if !isFlat { label(place, alignment: .leading) }
+        }
+        .foregroundStyle(Lupe.onAc)
+        .padding(.horizontal, 10)
+        .frame(height: height)
+        .background(Lupe.warn, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func foundLabel(_ names: [String]) -> some View {
+        if let small = TileWords.names(names, width: size.width - 18, largest: 14), small.size >= 12 {
+            label(small)
+                .foregroundStyle(Lupe.onAc)
+                .padding(.horizontal, 9)
+                .frame(minHeight: 26)
+                .background(Lupe.warn, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
+        } else {
+            label(TileWords.names(names, width: stripWidth, largest: 14, most: mostLines, height: textRoom) ?? Self.last(names.first ?? ""))
+                .foregroundStyle(Lupe.onAc)
+                .padding(.vertical, Self.stripRoom / 2)
+                .frame(maxWidth: .infinity, minHeight: 22)
+                .background(Lupe.warn)
+        }
+    }
+
+    private func label(_ fit: TileWords.Fit, alignment: HorizontalAlignment = .center) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            ForEach(fit.lines.indices, id: \.self) { index in
+                Text(fit.lines[index])
+                    .font(.system(size: fit.size, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(height: fit.lineHeight)
+            }
+        }
     }
 
     private var nextStation: some View {
-        VStack(spacing: isInside ? 1 : 4) {
-            HStack(spacing: 6) {
-                Text("\(tile.station.number)")
-                    .font(.system(size: 13, weight: .bold).monospacedDigit())
-                    .foregroundStyle(Lupe.onAc)
-                    .frame(width: 22, height: 22)
-                    .background(Lupe.btn, in: Circle())
-                Glyph(kind: .camera, size: 22, lineWidth: 2).foregroundStyle(Lupe.ac)
+        let title: String = tile.station.title
+        let room: CGFloat = size.height - 6
+        let width: CGFloat = size.width - 8
+        let largest: CGFloat = isInside ? 12 : 14
+        // Der Name geht vor: Nummer und Kamera werden kleiner und fallen erst weg, wenn er in einer flachen Kachel drei Zeilen braucht.
+        let fit: TileWords.Fit = TileWords.fit(title, width: width, largest: largest, most: 2, height: room - 16)
+            ?? TileWords.fit(title, width: width, largest: largest, most: 3, height: room) ?? Self.last(title)
+        let left: CGFloat = room - fit.height
+        let sign: CGFloat = min(22, left)
+        return VStack(spacing: min(4, max(0, left - 22))) {
+            if sign >= 14 {
+                HStack(spacing: sign < 22 ? 4 : 6) {
+                    Text("\(tile.station.number)")
+                        .font(.system(size: sign < 20 ? 10 : 13, weight: .bold).monospacedDigit())
+                        .foregroundStyle(Lupe.onAc)
+                        .frame(width: sign, height: sign)
+                        .background(Lupe.btn, in: Circle())
+                    Glyph(kind: .camera, size: sign, lineWidth: 2).foregroundStyle(Lupe.ac)
+                }
             }
-            Text(tile.station.title)
-                .font(.system(size: isInside ? 12 : 14, weight: .semibold))
-                .foregroundStyle(Lupe.fg)
-                .multilineTextAlignment(.center)
-                .lineLimit(isInside ? 1 : 2)
-                .minimumScaleFactor(0.65)
+            label(fit).foregroundStyle(Lupe.fg)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 4)
     }
 
     @ViewBuilder

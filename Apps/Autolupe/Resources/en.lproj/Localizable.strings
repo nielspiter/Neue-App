@@ -557,3 +557,4 @@
 "lamp.name.distance_warning" = "Distance warning";
 "lamp.name.seat_belt" = "Seat belt";
 "lamp.name.steering" = "Steering";
+"tile.breaks" = "Odo|meter";

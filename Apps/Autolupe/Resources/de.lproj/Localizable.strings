@@ -557,3 +557,4 @@
 "lamp.name.distance_warning" = "Abstandswarnung";
 "lamp.name.seat_belt" = "Gurt";
 "lamp.name.steering" = "Lenkung";
+"tile.breaks" = "Innen|raum Karos|serie Warn|leuchte nach|sehen Spalt|maß";
