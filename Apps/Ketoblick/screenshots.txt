@@ -107,6 +107,14 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 31-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 31-sglt2-pl -shotStage 0 -shotQuestion 3 -AppleLanguages (pl) -AppleLocale pl_PL
 30-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
+21-etikett-unlesbar-neu -shotStage 2 -seedDemo YES -shotScan YES -shotResult unreadable -lookVariant bold
+21-etikett-unlesbar-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotResult unreadable -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-etikett-unlesbar-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult unreadable -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+21-erster-tag -shotStage 2 -seedDemo YES -seedDay none -startTab today
+21-erster-tag-neu -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold
+21-erster-tag-neu-zu-viel -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold -shotTry pasta
+21-erster-tag-neu-gross -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-erster-tag-neu-pl -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
 40-einstieg-dunkel -shotStage 0
@@ -123,4 +131,6 @@ dark
 41-fuenf-wochen-dunkel -shotStage 2 -seedDemo YES -seedDay full -startTab week -shotPage month
 41-selbst-eintragen-dunkel -shotStage 2 -seedDemo YES -shotManual YES
 41-heute-hinweise-dunkel -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today
+41-etikett-unlesbar-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult unreadable -lookVariant bold
+41-erster-tag-neu-dunkel -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold
 light

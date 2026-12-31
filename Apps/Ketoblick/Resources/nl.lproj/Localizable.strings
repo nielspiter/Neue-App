@@ -566,3 +566,23 @@
 "result.discard.yes" = "Resultaat weggooien";
 "rem.denied" = "Meldingen staan uit, dus er komt geen herinnering. Je kunt ze toestaan in de instellingen van je iPhone.";
 "rem.settings" = "Open Instellingen";
+
+/* Neue Gestaltung: Etikett nicht lesbar, erster Tag */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"guide.sub" = "Deze regels moeten scherp zijn.";
+"guide.table" = "Voedingswaarde";
+"guide.ifAny" = "als het erop staat";
+"guide.step.1" = "Tabel plat en helemaal in beeld.";
+"guide.step.2" = "Ga dichterbij tot de cijfers scherp zijn.";
+"guide.step.3" = "Draai zo dat niets spiegelt.";
+"guide.noGuess" = "Jouw foto. We raden geen getal.";
+"first.title" = "Vandaag past er %@ g in";
+"first.sub" = "Netto koolhydraten. Tik op een gerecht om te zien hoeveel plek het kost.";
+"first.example" = "Voorbeeld";
+"first.note" = "Alleen voorbeelden, er is nog niets ingevuld.";
+"try.eggs" = "Spiegeleieren";
+"try.pasta" = "Spaghetti";
+"try.fits" = "%1$@: %2$@ g, daarna %3$@ g vrij";
+"try.over" = "%1$@: %2$@ g, dat is %3$@ g meer dan er vandaag past";

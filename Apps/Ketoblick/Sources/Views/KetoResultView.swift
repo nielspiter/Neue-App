@@ -35,6 +35,7 @@ struct KetoResultView: View {
     @State private var saveFailed = false
     @State private var askDiscard = false
     @State private var loaded = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// - Parameters:
     ///   - analysis: schon nachgerechnet (`KetoAnalysis.checked`).
@@ -84,7 +85,9 @@ struct KetoResultView: View {
 
     var body: some View {
         Group {
-            if analysis.isUnreadable {
+            if analysis.isUnreadable, !isDescribed, LookVariant.shown(lookRaw) == .bold {
+                LabelAgainPage(image: image, onDone: onDone, onRetake: onRetake, onManual: onManual)
+            } else if analysis.isUnreadable {
                 noResult(title: T("result.unreadable.title"), text: T("result.unreadable.body"))
             } else if analysis.isEmpty {
                 noResult(title: T("result.empty.title"), text: T("result.empty.body"))

@@ -566,3 +566,23 @@
 "result.discard.yes" = "Odrzuć wynik";
 "rem.denied" = "Powiadomienia są wyłączone, więc przypomnienie nie przyjdzie. Możesz je włączyć w ustawieniach iPhone’a.";
 "rem.settings" = "Otwórz Ustawienia";
+
+/* Neue Gestaltung: Etikett nicht lesbar, erster Tag */
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"guide.sub" = "Te wiersze muszą być ostre.";
+"guide.table" = "Wartości odżywcze";
+"guide.ifAny" = "jeśli podano";
+"guide.step.1" = "Tabela płasko i cała na zdjęciu.";
+"guide.step.2" = "Zbliż się, aż liczby będą ostre.";
+"guide.step.3" = "Obróć tak, żeby nic nie odbijało światła.";
+"guide.noGuess" = "Twoje zdjęcie. Nie zgadujemy żadnej liczby.";
+"first.title" = "Dziś zmieści się %@ g";
+"first.sub" = "Węglowodany netto. Dotknij dania, żeby zobaczyć, ile zajmuje miejsca.";
+"first.example" = "Przykład";
+"first.note" = "To tylko przykłady, nic jeszcze nie jest wpisane.";
+"try.eggs" = "Jajka sadzone";
+"try.pasta" = "Spaghetti";
+"try.fits" = "%1$@: %2$@ g, potem zostaje %3$@ g wolnego";
+"try.over" = "%1$@: %2$@ g, to o %3$@ g więcej, niż się dziś zmieści";

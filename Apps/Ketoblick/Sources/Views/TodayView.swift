@@ -15,24 +15,24 @@ struct TodayView: View {
     @State private var editMeal: KetoMeal?
     @State private var saveFailed = false
     @State private var repeatGuard = DoubleTapGuard()
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Läuft mit, damit nach Mitternacht nichts von gestern als „Heute“ stehen bleibt.
     private var now: Date { DayClock.shared.now }
     private var today: [KetoMeal] { meals.on(max(now, .now)) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung, solange noch nie etwas eingetragen wurde.
+    private var showsFirstDay: Bool { FirstDay.shows(LookVariant.shown(lookRaw), hasMeals: !meals.isEmpty, plan: planStore.plan) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header
-                TodayBox(meals: today, limit: planStore.limit).padding(.top, isLarge ? 12 : 16)
-                if let plan = planStore.plan, plan.hasCaution {
-                    PlanCautions(plan: plan).padding(.top, 24)
+                if showsFirstDay, let limit = planStore.limit {
+                    FirstDayView(limit: limit, onScan: onScan, onNoPhoto: onNoPhoto)
+                    notes
+                } else {
+                    page
                 }
-                if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 24) }
-                eaten
-                if !recent.isEmpty { again }
-                notes
             }
             .padding(.horizontal, Metric.margin)
             .padding(.top, 8)
@@ -43,6 +43,19 @@ struct TodayView: View {
         .pageGround()
         .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
         .saveFailedAlert($saveFailed)
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        header
+        TodayBox(meals: today, limit: planStore.limit).padding(.top, isLarge ? 12 : 16)
+        if let plan = planStore.plan, plan.hasCaution {
+            PlanCautions(plan: plan).padding(.top, 24)
+        }
+        if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 24) }
+        eaten
+        if !recent.isEmpty { again }
+        notes
     }
 
     // MARK: Kopf

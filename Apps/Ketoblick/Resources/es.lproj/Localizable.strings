@@ -566,3 +566,23 @@
 "result.discard.yes" = "Descartar resultado";
 "rem.denied" = "Las notificaciones están desactivadas, así que no llegará ningún aviso. Puedes permitirlas en los ajustes del iPhone.";
 "rem.settings" = "Abrir ajustes";
+
+/* Neue Gestaltung: Etikett nicht lesbar, erster Tag */
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"guide.sub" = "Estas líneas deben verse nítidas.";
+"guide.table" = "Información nutricional";
+"guide.ifAny" = "si aparece";
+"guide.step.1" = "La tabla plana y entera en la foto.";
+"guide.step.2" = "Acércate hasta que los números se vean nítidos.";
+"guide.step.3" = "Gírala para que nada refleje.";
+"guide.noGuess" = "Tu foto. No adivinamos ningún número.";
+"first.title" = "Hoy caben %@ g";
+"first.sub" = "Hidratos netos. Toca un plato para ver cuánto sitio ocupa.";
+"first.example" = "Ejemplo";
+"first.note" = "Son solo ejemplos, aún no hay nada anotado.";
+"try.eggs" = "Huevos fritos";
+"try.pasta" = "Espaguetis";
+"try.fits" = "%1$@: %2$@ g, después quedan %3$@ g libres";
+"try.over" = "%1$@: %2$@ g, son %3$@ g más de lo que cabe hoy";

@@ -566,3 +566,23 @@
 "result.discard.yes" = "Discard result";
 "rem.denied" = "Notifications are off, so no reminder will arrive. You can allow them in your iPhone settings.";
 "rem.settings" = "Open Settings";
+
+/* Neue Gestaltung: Etikett nicht lesbar, erster Tag */
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"guide.sub" = "These lines need to be sharp.";
+"guide.table" = "Nutrition facts";
+"guide.ifAny" = "if listed";
+"guide.step.1" = "Lay the table flat and get all of it in the picture.";
+"guide.step.2" = "Move in until the numbers are sharp.";
+"guide.step.3" = "Turn it so nothing reflects.";
+"guide.noGuess" = "Your photo. We don't guess a number.";
+"first.title" = "%@ g fit in today";
+"first.sub" = "Net carbs. Tap a food to see how much room it takes.";
+"first.example" = "Example";
+"first.note" = "Only examples, nothing has been logged yet.";
+"try.eggs" = "Fried eggs";
+"try.pasta" = "Spaghetti";
+"try.fits" = "%1$@: %2$@ g, then %3$@ g left";
+"try.over" = "%1$@: %2$@ g, that is %3$@ g more than fits today";

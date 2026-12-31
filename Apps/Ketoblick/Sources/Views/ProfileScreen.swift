@@ -9,6 +9,7 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage("keto.reminders.meals") private var mealReminders = false
     @AppStorage("keto.reminders.week") private var weekReminder = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showHelp = false
     @State private var deleteFailed = false
     @State private var notificationsOff = false
@@ -32,6 +33,7 @@ struct ProfileScreen: View {
                 medsSection
                 remindersSection
                 helpSection
+                if LookVariant.isTestBuild { lookSection }
             }
             // Zeilen und Dose stehen auf derselben Kante; die Zeile der Dose ist breiter als sie, damit ihr Schatten Platz hat.
             .contentMargins(.horizontal, 4, for: .scrollContent)
@@ -282,6 +284,16 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookSection: some View {
+        Section {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .accessibilityIdentifier("lookVariant")
+        }
+    }
+
     private func updateMealReminders(_ on: Bool) async {
         Reminders.cancel(["keto.lunch", "keto.dinner"])
         guard on else { return }
@@ -319,6 +331,7 @@ struct ProfileScreen: View {
         badges.reset()
         mealReminders = false
         weekReminder = false
+        lookRaw = LookVariant.classic.rawValue
         Reminders.cancel(Self.reminderIDs)
     }
 }
