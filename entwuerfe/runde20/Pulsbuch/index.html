@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}body{font:17px/1.2 Inter,-apple-system,"Liberation Sans",sans-serif;color:var(--ink);--ink:#111827;--mute:#5B6472;--over:#C2255C;--line:#D3DAE4;--data:#374151;--dusk:#7489A8;--goal:#7E8898;--card:#fff;--faint:#C3CAD5}
+body.dark{--ink:#F3F4F6;--mute:#A6ADB9;--over:#FF7FA5;--line:#282A31;--data:#D5D9E0;--dusk:#6F8098;--goal:#8A93A3;--card:#17181D;--faint:#565D6B}
+#s{height:100vh;display:flex;flex-direction:column;background:linear-gradient(#F6F7F9,#E3EBF4 45%,#DBE5F0);padding-top:var(--top)}
+.dark #s{background:linear-gradient(#14181F,#1B222D 45%,#0B0B0F)}
+.g{padding:0 20px}.head{height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:22px}
+.pill{background:var(--card);border-radius:22px;height:44px;padding:0 16px;line-height:44px;font-size:17px;font-weight:500}
+.tabs{display:flex;gap:24px;height:44px;align-items:center;color:var(--mute)}.tabs b{color:var(--ink);font-weight:600;height:40px;line-height:40px;border-bottom:2px solid}
+h1{font-weight:600;letter-spacing:-.8px}.goal{display:flex;gap:9px;align-items:center;margin-top:5px;font-size:16px}
+.miss{display:flex;gap:9px;align-items:center;margin-top:5px;font-size:16px;color:var(--over);font-weight:500}
+.row{display:flex;align-items:center;border-top:1px solid var(--line)}.d{width:66px;font-weight:600;line-height:20px}.d small{display:block;font-size:14px;color:var(--mute);font-weight:400;line-height:17px}
+.c{flex:1;position:relative;padding-left:18px}.n{font-size:25px;letter-spacing:-.6px;line-height:20px;height:20px}.o{color:var(--over)}
+.t{position:absolute;left:0;top:4px}.gap{font-size:15px;color:var(--mute)}.chev{width:15px;color:var(--faint);font-weight:600;text-align:right}
+.track{display:block;margin-top:6px}.mh{display:flex;padding-bottom:12px}.mh .n{font-size:var(--mean);font-weight:300;height:29px;line-height:29px;letter-spacing:-1px;margin:9px 0 7px}
+.nm{font-size:15px;height:20px;line-height:20px}.dot{position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:6px}
+.bar{height:var(--bar);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:28px;font-size:13px;color:var(--mute)}.scroll{flex:1;overflow:hidden}
+</style><body><div id=s></div><script>
+const h=location.hash.slice(1).split(','),se=innerWidth<400;if(h.includes('dark'))document.body.className='dark';
+const R=document.body.style;R.setProperty('--top',se?'20px':'62px');R.setProperty('--bar',se?'49px':'83px');R.setProperty('--mean',se?'34px':'38px');
+const tri='<svg width=12 height=11 style="flex:none"><path d="M6 .8 11.4 10.2H.6z" fill="var(--over)" stroke="var(--over)" stroke-linejoin=round /></svg>';
+const e=(w,r)=>r*(1-Math.exp(-w/r));
+function len(v,g,goal,inn,out){const d=v-g;return d>=0?goal+Math.max(e(d*1.6,out),4):goal-Math.max(e(-d*1.6,inn),4)}
+function lane(x,v,g,goal,inn,out,c){const l=len(v,g,goal,inn,out);const o=v>=g;return `<rect x=${x} y=3 width=${o?goal:l} height=2 rx=1 fill="${c}"/>`+(o?`<rect x=${x+goal} y=3 width=${l-goal} height=3 rx=1.5 fill="var(--over)"/>`:'')+`<rect x=${x+goal-.75} y=0 width=1.5 height=9 fill="var(--goal)"/>`}
+const track=(a,b,c)=>`<svg class=track width=96 height=9>${lane(0,a,135,34,28,15,c)}${lane(53,b,85,24,18,16,c)}</svg>`;
+function cell(v,c){if(typeof v=='string')return `<div class=c><span class=gap>${v}</span></div>`;const[a,b]=v,m=a>=135||b>=85;return `<div class=c>${m?`<span class=t>${tri}</span>`:''}<div class=n><span class="${a>=135?'o':''}">${a}</span>/<span class="${b>=85?'o':''}">${b}</span></div>${track(a,b,c)}</div>`}
+const D=[['Heute','10.12.',[133,84],'noch offen'],['Mi','9.12.',[140,88],[129,82]],['Di','8.12.',[131,82],[129,81]],['Mo','7.12.',[133,84],[131,83]],['So','6.12.',[132,82],'keine Messung'],['Sa','5.12.',[133,83],[131,82]],['Fr','4.12.',[137,86],[130,82]]];
+const mc=(n,v,k,c)=>`<div class=c><span class=dot style="background:${c}"></span><div class=nm>${n}</div><div class=n>${v}</div><div style="font-size:15px">${k}</div></div>`;
+s.innerHTML=`<div class="head g">Verlauf<span class=pill>Filter</span></div><div class=scroll><div class="tabs g"><b>7 Tage</b><span>30 Tage</span><span>90 Tage</span><span>Alles</span></div><div class=g id=hd><div style="padding:${se?8:16}px 0 ${se?12:18}px"><h1 style="font-size:${se?28:34}px">10 von 12 im Ziel</h1><div class=goal style="gap:6px"><svg width=15 height=9><rect y=3 width=9 height=2 rx=1 fill="var(--data)"/><rect x=12.3 width=1.5 height=9 fill="var(--goal)"/></svg>Ziel: oben unter 135, unten unter 85</div><div class=miss>${tri}Nicht im Ziel: Mi und Fr am Morgen</div></div>
+<div class=mh><div class=d style="font-weight:600">Mittel<small style="font-size:15px;margin-top:14px">mmHg</small></div>${mc('Morgens','134/84','5 von 7 im Ziel','var(--data)')}${mc('Abends','130/82','5 von 5 im Ziel','var(--dusk)')}<div class=chev></div></div></div><div class=g id=ls></div></div><div class=bar><span>Heute</span><b style="color:var(--ink)">Verlauf</b><span>Bericht</span></div>`;
+const room=document.querySelector('.scroll').clientHeight-44-hd.offsetHeight,least=46,most=64;let H=room/7;if(H<least)H=room/Math.floor(room/least);H=Math.min(H,most);console.log('room',room,H);
+ls.innerHTML=D.map(r=>`<div class=row style="height:${H}px"><div class=d>${r[0]}<small>${r[1]}</small></div>${cell(r[2],'var(--data)')}${cell(r[3],'var(--dusk)')}<div class=chev>›</div></div>`).join('');
+</script>
