@@ -7,7 +7,7 @@ import PhotoCore
 /// Die KI schlägt vor, der Mensch entscheidet, was in die Liste kommt.
 struct RoomResultView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Room.createdAt) private var rooms: [Room]
 
     let images: [UIImage]
@@ -22,21 +22,17 @@ struct RoomResultView: View {
     /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
-    @State var pick: ResultPick
+    @State private var pick: ResultPick
     /// Ausschnitte für den Vergleich mit einer Sache, die es vielleicht schon gibt.
-    @State var cutouts: [Int: Data] = [:]
-    @State var shownPhoto = 0
+    @State private var cutouts: [Int: Data] = [:]
+    @State private var shownPhoto = 0
     @State private var choice: RoomChoice = .new(.other)
-    @State var expanded: Int?
+    @State private var expanded: Int?
     @State private var prepared = false
     /// Vom Nutzer berichtigte oder bestätigte Anzahl je Vorschlag.
-    @State var counts: [Int: Int] = [:]
-    @State var leaving: Leave?
+    @State private var counts: [Int: Int] = [:]
+    @State private var leaving: Leave?
     @State private var saveFailed = false
-    /// Nur neue Gestaltung (`SignPage.swift`): gemessene Fotofläche, offenes Blatt und die Sache, nach der es fragt.
-    @State var signArea: CGSize = .zero
-    @State var sheet: ResultSheet?
-    @State var asked = 0
 
     enum Leave { case close, retake }
 
@@ -54,7 +50,7 @@ struct RoomResultView: View {
     }
 
     /// Vorschlag mit der Anzahl, die der Nutzer gesehen und ggf. berichtigt hat.
-    func item(_ index: Int) -> DetectedItem {
+    private func item(_ index: Int) -> DetectedItem {
         var item = analysis.items[index]
         if let count = counts[index] { item.quantity = count }
         return item
@@ -70,7 +66,7 @@ struct RoomResultView: View {
     var body: some View {
         Group {
             if analysis.isUsable {
-                if LookVariant.shown(lookRaw) == .bold { signPage } else { content }
+                content
             } else if LookVariant.shown(lookRaw) == .bold {
                 NothingFoundPage(image: images.first, note: analysis.note, onRetake: onRetake, onByHand: onByHand) { onDone(nil) }
             } else {
@@ -149,12 +145,12 @@ struct RoomResultView: View {
         .bottomAction(isShown: !big, line: true) { saveButton }
     }
 
-    var big: Bool { typeSize.isAccessibilitySize }
-    var selected: Set<Int> { pick.selected }
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var selected: Set<Int> { pick.selected }
     /// Alles war schon in der Liste: Das neue Foto des Raums lässt sich trotzdem behalten.
     private var keepsPhotoOnly: Bool { selected.isEmpty && !pick.same.isEmpty }
 
-    var saveButton: some View {
+    private var saveButton: some View {
         Button(keepsPhotoOnly ? T("result.save.photo") : ResultSelection.saveTitle(selected: selected.count, of: analysis.items.count), action: save)
             .buttonStyle(MainButton())
             .disabled(selected.isEmpty && !keepsPhotoOnly)
@@ -174,7 +170,7 @@ struct RoomResultView: View {
         .frame(minHeight: 44)
     }
 
-    var allButton: some View {
+    private var allButton: some View {
         Button(pick.hasAll ? T("result.none") : T("result.all", pick.free.count)) {
             Haptics.tick()
             pick.toggleAll()
@@ -188,7 +184,7 @@ struct RoomResultView: View {
     }
 
     /// Über dem Foto: der Raum links, Schließen rechts. Auf dem Foto selbst liegen nur die Nummern.
-    func topBar(showsRoom: Bool, close: @escaping () -> Void) -> some View {
+    private func topBar(showsRoom: Bool, close: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             if showsRoom { roomPicker }
             Spacer(minLength: 0)
@@ -316,28 +312,28 @@ struct RoomResultView: View {
         }
     }
 
-    func value(_ entry: DetectedItem) -> String {
+    private func value(_ entry: DetectedItem) -> String {
         entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
     }
 
-    func openQuestion(_ entry: DetectedItem, _ index: Int) -> String? { entry.checkQuestion(countConfirmed: counts[index] != nil) }
+    private func openQuestion(_ entry: DetectedItem, _ index: Int) -> String? { entry.checkQuestion(countConfirmed: counts[index] != nil) }
 
     /// Wert, dahinter bei Bedarf dieselbe Frage wie in der Liste.
     private func valueText(_ entry: DetectedItem, _ index: Int) -> some View {
         CheckTag.line(value(entry), openQuestion(entry, index))
     }
 
-    func valueLine(_ entry: DetectedItem, _ index: Int) -> String {
+    private func valueLine(_ entry: DetectedItem, _ index: Int) -> String {
         guard let question = openQuestion(entry, index) else { return value(entry) }
         return "\(value(entry)), \(question)"
     }
 
-    func title(_ entry: DetectedItem, _ index: Int) -> String {
+    private func title(_ entry: DetectedItem, _ index: Int) -> String {
         guard entry.count > 1 else { return entry.name }
         return counts[index] == nil ? T("qty.about", "\(entry.count)", entry.name) : "\(entry.count) × \(entry.name)"
     }
 
-    func details(_ index: Int, _ entry: DetectedItem, indent: CGFloat = 44) -> some View {
+    private func details(_ index: Int, _ entry: DetectedItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if !entry.brandModel.isEmpty { Text(entry.brandModel).foregroundStyle(Tone.ink) }
             Text(entry.reason).foregroundStyle(Tone.mute)
@@ -356,7 +352,7 @@ struct RoomResultView: View {
         }
         .font(.subheadline)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.leading, indent)
+        .padding(.leading, 44)
         .padding(.bottom, 14)
     }
 
@@ -399,7 +395,7 @@ struct RoomResultView: View {
         .padding(.bottom, 12)
     }
 
-    func side(_ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
+    private func side(_ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(head).font(.footnote).foregroundStyle(Tone.mute)
             ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 96)
@@ -416,12 +412,12 @@ struct RoomResultView: View {
             .frame(minHeight: 44)
     }
 
-    func answer(_ index: Int, isSame: Bool) {
+    private func answer(_ index: Int, isSame: Bool) {
         Haptics.tick()
         withAnimation(.easeOut(duration: 0.2)) { pick.answer(index, isSame: isSame) }
     }
 
-    var roomItems: [Item] {
+    private var roomItems: [Item] {
         guard case .existing(let id) = choice else { return [] }
         return rooms.first { $0.id == id }?.items.sorted { $0.createdAt < $1.createdAt } ?? []
     }
@@ -435,7 +431,7 @@ struct RoomResultView: View {
     }
 
     /// Ausschnitt aus dem Foto, auf dem die Sache wirklich ist. Ohne sicheren Ort kein Bild: Das ganze Zimmer wäre kein Foto der Sache.
-    func picture(_ entry: DetectedItem) -> Data? {
+    private func picture(_ entry: DetectedItem) -> Data? {
         if let photo = PhotoFiling.spot(of: entry, photos: images.count), let x = entry.spotX, let y = entry.spotY,
            let cut = Photo.crop(images[photo], spotX: x, spotY: y, share: entry.photoShare, wide: true) {
             return cut
@@ -443,7 +439,7 @@ struct RoomResultView: View {
         return analysis.isSingle ? images.first.flatMap { Photo.small($0) } : nil
     }
 
-    func toggle(_ index: Int) {
+    private func toggle(_ index: Int) {
         if pick.toggle(index) { Haptics.tick() } else { Haptics.warning() }
     }
 
@@ -452,13 +448,6 @@ struct RoomResultView: View {
         prepared = true
         choice = RoomChoice.suggested(rooms: rooms, target: target, guess: analysis.room)
         compare()
-        #if DEBUG
-        if LookVariant.shown(lookRaw) == .bold, let wanted = ScreenshotSupport.shotSheet {
-            asked = pick.twins.keys.min() ?? 0
-            expanded = analysis.items.indices.first { analysis.items[$0].count > 1 }
-            sheet = wanted
-        }
-        #endif
     }
 
     private func save() {

@@ -34,7 +34,6 @@ Schrift: Systemschrift. Werte stehen als `Tone` in `Sources/Plan.swift`.
 - Kein Urteil, ob die Versicherungssumme reicht. Kein „Versicherungswert“, kein „Gutachten“.
 - Geschätztes nie als genaue Zahl; Unsicheres nie ungefragt übernehmen.
 - Keine Karten, Schatten unter Flächen, Verläufe, Ringe oder Ampeln. Kein schwebender Kamera-Knopf.
-  Ausnahme: die Schilder auf dem Foto nach der Auswertung (neue Gestaltung), mit feinem Schatten, damit sie sich vom Foto lösen.
 - Berechnete Bilder nie als echtes Foto ausgeben; das Beispiel trägt das Wort „Beispiel“.
 - Keine fremden Möbelbilder. Neue Formen entstehen mit `tools/bilder` und heißen im Proxy genauso (`SHAPES`).
 - Liste, PDF, Schadensakte und Sicherung kommen nie hinter die Bezahlschranke.

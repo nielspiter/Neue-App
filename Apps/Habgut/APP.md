@@ -48,9 +48,6 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 - **Neue Gestaltung zum Testen (`LookVariant.bold`):** „Zuhause“ als aufgeschnittenes Haus vor Blau, nur in Testversionen unter „Ich“ umschaltbar (`-lookVariant bold`); bei größter Schrift gilt die bisherige Seite. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
   Dazu die Schadensakte am Anfang (`ClaimStart.swift`: erst die Ursache, dann je Seite ein dringender Schritt, bis etwas markiert ist) und
   „kein Hausrat zu erkennen“ mit drei Schritten und „Von Hand eintragen“ (`NothingFoundPage.swift`).
-  Nach dem Foto ist das Foto selbst die Liste (`SignPage.swift`): An jeder Sache steht ein Schild mit Name und Wert, Antippen hakt an. Schilder
-  überdecken sich nie und liegen ganz im Bild (`SignMath`); was keinen Platz hat, steht als Zeile darunter, bei größter Schrift alles.
-  Voller Name, Begründung, Anzahl, Seriennummer und Wertsachen-Hinweis liegen unter „Anzahl und Einzelheiten“.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 
 **Abgrenzung:** Hausakte ordnet Papiere und Fristen (ohne Hausrat, ohne KI-Fund). Fundwert fragt nach Alter und
