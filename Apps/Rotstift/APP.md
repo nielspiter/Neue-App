@@ -46,6 +46,12 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Hinweis überall: Vorschlag der KI, es gilt die Bewertung der Lehrkraft.
 - App-Store-Einstufung: 4+; Kategorie Bildung. Nicht für die Kinder-Kategorie gedacht (Nutzer sind Erwachsene).
 
+## Neue Gestaltung zum Testen
+„Heute“ gibt es zusätzlich mit dem Stand zuerst und den Zeilen aus dem Foto (`Sources/Views/RowToday.swift`): die Zeile der wartenden Frage groß, darunter die Denkfrage und „7 · 8 =“ mit leerem Feld, dann die übrigen Zeilen mit ihren Zeichen.
+Unsichere Stelle: Nahaufnahme, Hinweis und beide Lesarten als Knöpfe; die Wahl ist dieselbe Entscheidung wie in `ReadingFlow`. Kennt die App keine zwei Lesarten, führt nur „Aufgabe e prüfen“ weiter. Die Lösung steht nirgends.
+Ausgeschnitten wird nur, wenn jede Aufgabe eine sichere Stelle auf der einen Seite hat (`RowPlan`). Sonst, bei mehreren Seiten, freiem Text, ohne offene Frage und bei großer Schrift gilt der bisherige Aufbau. Ab acht Aufgaben sechs Zeilen und „Rest der Arbeit ansehen“.
+Der Hinweis zu KI und Lehrkraft steht am Ende der Seite, auf kleinen iPhones durch Rollen. Umschalten: Profil, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Offene Punkte
 - Name „Margino“ vor dem Start auf Markenrechte und App-Store-Verfügbarkeit prüfen (koordination/FUER_NIELS_AM_ENDE.md).
 - Notenschlüssel unterscheiden sich je Bundesland und Schule; der eingebaute ist ein üblicher Vorschlag.

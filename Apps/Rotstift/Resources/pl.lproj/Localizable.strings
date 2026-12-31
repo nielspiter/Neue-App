@@ -564,3 +564,7 @@
 "undo.deleted" = "Usunięto „%@”";
 "undo.action" = "Cofnij";
 "undo.failed" = "Nie udało się przywrócić. Sprawdź, czy jest wolne miejsce, i stuknij jeszcze raz.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"open.compare.sheet" = "Porównaj cyfrę z innymi na kartce.";

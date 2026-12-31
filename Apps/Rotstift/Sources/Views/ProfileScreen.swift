@@ -10,6 +10,7 @@ struct ProfileScreen: View {
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     // Eigene Schlüssel beobachten, damit die Felder nach dem Ändern im Notenschlüssel sofort stimmen.
     @AppStorage(GradingScale.changeKey) private var scaleChange = 0
     @State private var status = PremiumStatus.none
@@ -97,8 +98,24 @@ struct ProfileScreen: View {
                     MarginLinkLabel(title: T("profile.language"), value: languageName)
                 }
             }
+            if LookVariant.isTestBuild { lookRow }
         }
         .padding(.top, 6)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung von „Heute“.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return MarginRow(vertical: 3) {
+            Menu {
+                Picker(T("look.title"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } label: {
+                MarginLinkLabel(title: T("look.title"), value: chosen.title)
+            }
+            .accessibilityIdentifier("profile.lookVariant")
+        }
     }
 
     private var languageName: String {
@@ -553,5 +570,6 @@ struct HelpPage: View {
         GradingScale.allCases.forEach { GradingScale.setCustomLimits(nil, for: $0) }
         learnerCount = 1
         Learner.remember(nil)
+        LookVariant.reset()
     }
 }

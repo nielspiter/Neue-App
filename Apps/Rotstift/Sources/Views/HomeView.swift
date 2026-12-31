@@ -11,6 +11,7 @@ struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
     /// Arbeit, deren Denkfragen gerade offen sind.
     @State private var thinking: Correction?
@@ -116,7 +117,11 @@ struct HomeView: View {
     }
 
     @ViewBuilder private func latestWork(_ work: Correction) -> some View {
-        if let analysis = work.analysis {
+        if let analysis = work.analysis, let plan = rowPlan(work, analysis) {
+            RowToday(analysis: analysis, understood: work.understoodAt != nil, source: HomeView.source(of: work, analysis), plan: plan,
+                     onThink: { thinking = work }, onRead: { reading = work }, onOpen: { path = [work] },
+                     onChoose: { choose($0, for: plan.focus.task, in: work) })
+        } else if let analysis = work.analysis {
             SheetPhotoStrip(source: HomeView.source(of: work, analysis),
                             solved: Solved.shown(analysis, understood: work.understoodAt != nil),
                             review: analysis.shownTextReview, onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
@@ -146,6 +151,33 @@ struct HomeView: View {
             foot.padding(.horizontal, Raster.side).padding(.bottom, 20)
         }
         todo(work)
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Die Zeilen des Blatts für die neue Gestaltung; `nil` = bisheriger Aufbau (Schalter aus, große Schrift, nichts offen, freier
+    /// Text oder Zeilen, die sich nicht sicher ausschneiden lassen).
+    private func rowPlan(_ work: Correction, _ analysis: CorrectionAnalysis) -> RowPlan? {
+        guard LookVariant.shown(lookRaw) == .bold, !typeSize.isLarge, let job else { return nil }
+        let source: SheetSource = HomeView.source(of: work, analysis)
+        return RowPlan.make(analysis, source: source, focus: HomeView.index(of: job))
+    }
+
+    static func index(of job: Job) -> Int {
+        switch job {
+        case .clarify(let index), .decide(let index): return index
+        }
+    }
+
+    /// „124“ oder „144“ gleich auf „Heute“ gewählt: dieselbe Entscheidung wie in `ReadingFlow`. Lässt sie sich nicht einsetzen,
+    /// geht es dort mit „richtig“ oder „falsch“ weiter.
+    private func choose(_ option: String, for index: Int, in work: Correction) {
+        guard var changed = work.analysis, changed.tasks.indices.contains(index), changed.tasks[index].needsCheck else { return }
+        Haptics.tap()
+        changed.tasks[index].decide(reading: option)
+        withAnimation(.easeOut(duration: 0.25)) { work.update(changed) }
+        try? context.save()
+        if ReadingFlow.staysOpen(changed.tasks[index]) { reading = work }
     }
 
     /// Eine Gruppe des Stands: wie viele Aufgaben, mit welchem Wort.

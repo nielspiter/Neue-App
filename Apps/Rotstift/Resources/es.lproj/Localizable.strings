@@ -564,3 +564,7 @@
 "undo.deleted" = "«%@» eliminado";
 "undo.action" = "Deshacer";
 "undo.failed" = "No se ha podido recuperar. Comprueba que queda espacio libre y toca otra vez.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"open.compare.sheet" = "Compara la cifra con las otras de la hoja.";

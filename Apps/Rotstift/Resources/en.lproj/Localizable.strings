@@ -564,3 +564,7 @@
 "undo.deleted" = "“%@” deleted";
 "undo.action" = "Undo";
 "undo.failed" = "Bringing it back did not work. Check that there is free storage and tap again.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"open.compare.sheet" = "Compare the digit with the others on the sheet.";

@@ -564,3 +564,7 @@
 "undo.deleted" = "‘%@’ verwijderd";
 "undo.action" = "Herstellen";
 "undo.failed" = "Terughalen is niet gelukt. Kijk of er nog opslagruimte is en tik nog een keer.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"open.compare.sheet" = "Vergelijk het cijfer met de andere op het blad.";

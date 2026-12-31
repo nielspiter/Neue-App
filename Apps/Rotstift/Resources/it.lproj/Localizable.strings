@@ -564,3 +564,7 @@
 "undo.deleted" = "«%@» eliminato";
 "undo.action" = "Annulla";
 "undo.failed" = "Il ripristino non è riuscito. Controlla che ci sia spazio libero e tocca di nuovo.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"open.compare.sheet" = "Confronta la cifra con le altre sul foglio.";

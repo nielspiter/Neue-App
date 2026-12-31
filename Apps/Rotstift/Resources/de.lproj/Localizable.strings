@@ -564,3 +564,7 @@
 "undo.deleted" = "„%@“ gelöscht";
 "undo.action" = "Rückgängig";
 "undo.failed" = "Das Zurückholen hat nicht geklappt. Prüfe, ob noch Speicher frei ist, und tippe noch einmal.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"open.compare.sheet" = "Vergleicht die Ziffer mit den anderen auf dem Blatt.";
