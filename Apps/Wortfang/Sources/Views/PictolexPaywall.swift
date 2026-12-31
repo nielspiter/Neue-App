@@ -83,32 +83,8 @@ struct PictolexPaywall: View {
     private var wahl: Angebot? { angebote.first { $0.id == gewaehlt } ?? angebote.first }
 
     var body: some View {
-        GeometryReader { geo in
-            let oben = geo.safeAreaInsets.top
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if gross {
-                        // Größte Schrift: kein Foto, damit Preise und Knopf gleich zu sehen sind.
-                        HStack {
-                            Spacer()
-                            schliessen(aufFoto: false)
-                        }
-                        .padding(.horizontal, Stil.rand)
-                        .padding(.top, oben + 4)
-                    } else {
-                        foto(breite: geo.size.width, oben: oben)
-                            // Kleine iPhones: weniger Foto, damit das Kleingedruckte nicht angeschnitten wird.
-                            .frame(minHeight: geo.size.height + oben < 700 ? 140 : 210, maxHeight: .infinity)
-                    }
-                    inhalt
-                        .padding(.horizontal, Stil.rand)
-                        .padding(.top, gross ? 4 : 16)
-                        .padding(.bottom, 4)
-                }
-                .frame(minHeight: geo.size.height + oben, alignment: .top)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
+        Group {
+            if gross { grosseSeite } else { seite }
         }
         .wortGrund()
         // Das Foto reicht bis an den Rand; die Uhr wäre darauf nicht lesbar.
@@ -121,6 +97,76 @@ struct PictolexPaywall: View {
         .alert(meldung?.titel ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } }), presenting: meldung) { _ in
             Button(kernText("common.ok"), role: .cancel) {}
         } message: { Text($0.text) }
+    }
+
+    private var seite: some View {
+        GeometryReader { geo in
+            let oben = geo.safeAreaInsets.top
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    foto(breite: geo.size.width, oben: oben)
+                        // Kleine iPhones: weniger Foto, damit das Kleingedruckte nicht angeschnitten wird.
+                        .frame(minHeight: geo.size.height + oben < 700 ? 140 : 210, maxHeight: .infinity)
+                    inhalt
+                        .padding(.horizontal, Stil.rand)
+                        .padding(.top, 16)
+                        .padding(.bottom, 4)
+                }
+                .frame(minHeight: geo.size.height + oben, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .ignoresSafeArea(edges: .top)
+        }
+    }
+
+    /// Größte Schrift: kein Foto. Beide Abos und der Kaufknopf stehen fest, darüber rollt der Rest.
+    private var grosseSeite: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                schliessen(aufFoto: false)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.horizontal, Stil.rand)
+                    .padding(.top, 4)
+                kopf.padding(.horizontal, Stil.rand)
+                // Ohne Preise von Apple gibt es nichts festzuhalten: Meldung und „Erneut versuchen“ rollen mit.
+                if angebote.isEmpty { abos.padding(.horizontal, Stil.rand).padding(.top, 12) }
+                if let angebot = wahl {
+                    kleinerText(angebot.bedingungen(now: CoreClock.now)).padding(.top, 10)
+                    if let hinweis = erinnerung(angebot) { kleinerText(hinweis).padding(.top, 8) }
+                }
+                kleinerText(T("paywall.free")).padding(.top, 8)
+                nutzen.padding(.horizontal, Stil.rand).padding(.top, 16)
+                links.padding(.horizontal, Stil.rand).padding(.vertical, 12)
+            }
+            if !angebote.isEmpty {
+                VStack(spacing: 0) {
+                    Haarlinie()
+                    abos.padding(.horizontal, Stil.rand)
+                    kaufen.padding(.horizontal, Stil.rand).padding(.top, 8)
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.bottom, 10)
+            }
+        }
+        .unterUhr()
+    }
+
+    private func kleinerText(_ text: String) -> some View {
+        Text(text).schrift(.klein).foregroundStyle(Stil.leise)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, Stil.rand)
+    }
+
+    private var kopf: some View {
+        Text(T("paywall.headline"))
+            .schrift(.kopf)
+            .foregroundStyle(Stil.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func foto(breite: CGFloat, oben: CGFloat) -> some View {
@@ -145,17 +191,12 @@ struct PictolexPaywall: View {
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("paywall.headline"))
-                .schrift(.kopf)
-                .foregroundStyle(Stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            if !gross { nutzen.padding(.top, 5) }
+            kopf
+            nutzen.padding(.top, 5)
             abos.padding(.top, 8)
             kaufen.padding(.top, 10)
             kleingedrucktes.padding(.top, 8)
-            if gross { nutzen.padding(.top, 16) }
-            links.padding(.top, gross ? 12 : 2)
+            links.padding(.top, 2)
         }
     }
 
@@ -197,21 +238,18 @@ struct PictolexPaywall: View {
             Haptics.tick()
             gewaehlt = angebot.id
         } label: {
-            HStack(alignment: gross ? .top : .center, spacing: 12) {
+            HStack(spacing: 12) {
                 Circle()
                     .strokeBorder(an ? Stil.tinte : Stil.rahmen, lineWidth: an ? 7 : 1.5)
                     .frame(width: 24, height: 24)
-                    .padding(.top, gross ? 10 : 0)
                 if gross {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(name).schrift(.textStark).foregroundStyle(Stil.tinte)
-                        Text(angebot.preis).schrift(.textStark).foregroundStyle(Stil.tinte)
-                        ForEach(zusatz(angebot), id: \.self) { text in
-                            Text(text).schrift(.notiz).foregroundStyle(Stil.leise)
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                        }
+                    // Name und voller Preis, darunter die Gratis-Tage: So passen beide Abos und der Knopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(name + ": " + angebot.preis).schrift(.textStark).foregroundStyle(Stil.tinte)
+                        Text(test).schrift(.klein).foregroundStyle(Stil.leise)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
@@ -245,11 +283,6 @@ struct PictolexPaywall: View {
         angebot.jeMonat.map { T("paywall.perMonth", $0) } ?? T("paywall.monthly")
     }
 
-    /// Größte Schrift: die Gratis-Tage bei jedem Abo, beim Jahresabo dazu der Preis je Monat.
-    private func zusatz(_ angebot: Angebot) -> [String] {
-        angebot.jeMonat == nil ? [testText(angebot)] : [testText(angebot), nebenText(angebot)]
-    }
-
     @ViewBuilder
     private var kaufen: some View {
         if let angebot = wahl {
@@ -258,6 +291,8 @@ struct PictolexPaywall: View {
                     ProgressView().tint(Stil.aufTinte)
                 } else {
                     Text(angebot.testTage > 0 ? T("paywall.cta.trial", angebot.testTage) : T("paywall.cta.start"))
+                        .lineLimit(gross ? 1 : nil)
+                        .minimumScaleFactor(gross ? 0.6 : 1)
                 }
             }
             .buttonStyle(WortTaste())
@@ -269,14 +304,14 @@ struct PictolexPaywall: View {
     // MARK: Kleingedrucktes
 
     private var kleingedrucktes: some View {
-        VStack(alignment: .leading, spacing: gross ? 10 : 4) {
+        VStack(alignment: .leading, spacing: 4) {
             if let angebot = wahl {
                 Text(angebot.bedingungen(now: CoreClock.now))
                 if let hinweis = erinnerung(angebot) { Text(hinweis) }
             }
             Text(T("paywall.free"))
         }
-        .schrift(gross ? .notiz : .klein)
+        .schrift(.klein)
         .foregroundStyle(Stil.leise)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
