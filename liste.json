@@ -1,9 +1,21 @@
 [
  {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
   "fotos": true,
   "tests": "ja",
-  "namen": "22-heute-letzte-neu,22-heute-letzte-neu-klein,22-heute-mehrere-neu,22-heute-letzte-neu-pl,22-heute-letzte-neu-groesste-schrift,22-heute-letzte-neu-dunkel,22-heute-raum-fertig-neu"
+  "namen": "92-mahlzeiten,93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,97-mahlzeiten-neu-schutz,98-mahlzeiten-neu-pl,99-mahlzeiten-neu-groesste-schrift,100-mahlzeiten-neu-dunkel"
+ },
+ {
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": false,
+  "tests": "ja"
  }
 ]
