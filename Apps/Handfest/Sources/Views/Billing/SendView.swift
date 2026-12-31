@@ -313,7 +313,8 @@ struct SendView: View {
                             .font(.app(.subheadline, row.strong ? .medium : .regular))
                             .foregroundStyle(row.strong ? Palette.onLime : Self.paperMuted)
                     }
-                    paperRow(content.total.title, content.total.cents.euro).font(.app(.body, .semibold))
+                    // So klein wie die Zeilen darüber: Groß steht der Betrag schon oben auf der Seite.
+                    paperRow(content.total.title, content.total.cents.euro).font(.app(.subheadline, .medium))
                 }
             }
             .font(.app(.subheadline))

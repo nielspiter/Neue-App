@@ -364,9 +364,9 @@ struct ArticlesView: View {
     }
 }
 
-/// Übersicht: groß, was dieses Jahr eingegangen ist (die offene Summe führt schon die Seite „Rechnungen“). Darunter, was noch offen ist, am
-/// Maßstab der überfällige Teil davon (ein Strich sind 5 %), dann Rechnungen, Angebote und Zusagen als drei Spalten. Der gewährte Skonto
-/// steht leise darunter, zuletzt die Dateien für den Steuerberater.
+/// Übersicht: groß, was noch offen ist, darunter als Maßband der überfällige Teil davon (ein Strich sind 5 %). Dann das eingegangene Geld
+/// des Jahres als Zeile und Rechnungen, Angebote und Zusagen als drei Spalten. Es folgen die Dateien für den Steuerberater, zuletzt leise
+/// der gewährte Skonto.
 struct OverviewView: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -375,12 +375,13 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 lead
-                outstanding.padding(.top, Self.gap)
-                counts.padding(.vertical, Self.gap)
-                skonto
-                Text(T("overview.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted)
+                Hairline().padding(.top, Self.gap)
+                paid.padding(.vertical, 12)
+                counts
                 CSVExportSection()
                 InvoiceArchiveSection(isInForm: false)
+                skonto.padding(.top, Self.gap)
+                Text(T("overview.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, Self.gap)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
@@ -394,32 +395,42 @@ struct OverviewView: View {
     /// Abstand zwischen den Gruppen der Seite.
     private static let gap: CGFloat = 24
 
-    /// Das Geld des Jahres, gezählt nach Zahltag: die eine führende Zahl der Seite.
+    /// Die offene Summe, direkt darunter am Maßstab der überfällige Teil davon.
+    @ViewBuilder
     private var lead: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BigAmount(text: store.paidThisYear().euro)
-            Text(T("overview.paidYear") + ", " + T("overview.byPayday"))
-                .font(.app(.body))
-                .foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
+        let summary = store.openSummary()
+        BigAmount(text: summary.open.euro)
+        Text(T("overview.open")).font(.app(.body)).foregroundStyle(Palette.muted)
+        if summary.open > 0 {
+            let late = Double(summary.overdue) / Double(summary.open)
+            JobShareScale(share: JobShare(paid: 0, open: late, isOverdue: true)).padding(.top, 14)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        if summary.overdue > 0 {
+            line(T("overview.overdue"), summary.overdue.euro)
+                .font(.app(.body, .medium))
+                .foregroundStyle(Palette.alert)
+                .padding(.top, 8)
+        }
     }
 
-    /// Noch offen, am Maßstab der überfällige Teil davon.
-    private var outstanding: some View {
-        let summary = store.openSummary()
-        return VStack(alignment: .leading, spacing: 8) {
-            line(T("overview.open"), summary.open.euro).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-            if summary.open > 0 {
-                let late = Double(summary.overdue) / Double(summary.open)
-                JobShareScale(share: JobShare(paid: 0, open: late, isOverdue: true))
+    /// Das Geld des Jahres, nach der offenen Summe die wichtigste Zahl der Seite.
+    private var paid: some View {
+        SideBySide {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("overview.paidYear")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                Text(T("overview.byPayday")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             }
-            if summary.overdue > 0 {
-                line(T("overview.overdue"), summary.overdue.euro).font(.app(.body, .medium)).foregroundStyle(Palette.alert)
-            }
+            .fixedSize(horizontal: false, vertical: true)
+        } trailing: {
+            Text(store.paidThisYear().euro)
+                .font(.appSize(30, .medium, relativeTo: .title))
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
         }
+        .accessibilityElement(children: .combine)
     }
 
     /// Eigene Gruppe: Die Teile gehören zum Skonto, nicht zum Jahreseingang.
@@ -440,7 +451,6 @@ struct OverviewView: View {
             }
             .font(.app(.subheadline))
             .foregroundStyle(Palette.muted)
-            .padding(.bottom, Self.gap)
         }
     }
 
