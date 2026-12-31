@@ -1,4 +1,4 @@
-import PhotoCore
+import class PhotoCore.BadgeStore
 import XCTest
 import SwiftData
 @testable import Bauchgefuehl
