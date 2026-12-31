@@ -421,6 +421,7 @@
 "pay.cta.short" = "Gratis proberen";
 "pay.cta.year" = "Premium voor %@ per jaar";
 "pay.cta.month" = "Premium voor %@ per maand";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "pay.foot.trial" = "%1$d dagen gratis, daarna %2$@ %3$@";
 "pay.terms" = "Voorwaarden";
 "q.welcome.sub.short" = "Je ziet waar je geur heen trekt.";

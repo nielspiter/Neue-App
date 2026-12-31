@@ -931,6 +931,7 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(trial.foot.contains("22,99 €"))
         XCTAssertTrue(trial.foot.contains("7"))
         XCTAssertTrue(plain.foot.contains("2,99 €"))
+        for plan in [trial, plain] { XCTAssertTrue(plan.foot.hasSuffix(T("paywall.renewsLine", "")), plan.foot) }
         XCTAssertTrue(PremiumPlan.intro(trial).contains("22,99 €"))
         XCTAssertFalse(PremiumPlan.intro(nil).contains("€"))
     }

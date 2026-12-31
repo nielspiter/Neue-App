@@ -31,8 +31,11 @@ struct PremiumPlan: Identifiable {
         return T(isYearly ? "pay.cta.year" : "pay.cta.month", price)
     }
 
-    /// Eine Zeile über dem Knopf bei sehr großer Schrift: „7 Tage gratis, dann 22,99 € pro Jahr“.
-    var foot: String { trialDays > 0 ? T("pay.foot.trial", trialDays, price, perPeriod) : price + " " + perPeriod }
+    /// Eine Zeile über dem Knopf bei sehr großer Schrift: „7 Tage gratis, dann 22,99 € pro Jahr, verlängert sich“.
+    var foot: String {
+        let cost: String = trialDays > 0 ? T("pay.foot.trial", trialDays, price, perPeriod) : price + " " + perPeriod
+        return T("paywall.renewsLine", cost)
+    }
 
     /// Satz auf der Einstiegsseite: was gratis ist und was Premium kostet.
     static func intro(_ plan: PremiumPlan?) -> String {

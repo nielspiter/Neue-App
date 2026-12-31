@@ -344,6 +344,7 @@ S = {
  "pay.cta.short": ("Kostenlos testen", "Try for free"),
  "pay.cta.year": ("Premium für %@ im Jahr", "Premium for %@ a year"),
  "pay.cta.month": ("Premium für %@ im Monat", "Premium for %@ a month"),
+ "paywall.renewsLine": ("%@, verlängert sich", "%@, renews automatically"),
  "pay.foot.trial": ("%1$d Tage gratis, dann %2$@ %3$@", "%1$d days free, then %2$@ %3$@"),
  "pay.terms": ("Nutzung", "Terms"),
  "q.welcome.sub.short": ("Du siehst, wohin dein Geruch zieht.", "You see where your scent drifts."),

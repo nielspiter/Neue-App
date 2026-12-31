@@ -421,6 +421,7 @@
 "pay.cta.short" = "Kostenlos testen";
 "pay.cta.year" = "Premium für %@ im Jahr";
 "pay.cta.month" = "Premium für %@ im Monat";
+"paywall.renewsLine" = "%@, verlängert sich";
 "pay.foot.trial" = "%1$d Tage gratis, dann %2$@ %3$@";
 "pay.terms" = "Nutzung";
 "q.welcome.sub.short" = "Du siehst, wohin dein Geruch zieht.";

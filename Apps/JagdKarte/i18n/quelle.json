@@ -1687,6 +1687,10 @@
   "de": "Premium für %@ im Monat",
   "en": "Premium for %@ a month"
  },
+ "paywall.renewsLine": {
+  "de": "%@, verlängert sich",
+  "en": "%@, renews automatically"
+ },
  "pay.foot.trial": {
   "de": "%1$d Tage gratis, dann %2$@ %3$@",
   "en": "%1$d days free, then %2$@ %3$@"
