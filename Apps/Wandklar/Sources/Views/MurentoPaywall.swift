@@ -76,27 +76,10 @@ struct MurentoPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Style.gutter)
-            .padding(.bottom, isLarge ? 40 : 16)
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile) und größte Schrift: Beide Abos und der Knopf sind ohne Rollen zu sehen.
+            if isLarge || geo.size.height < 700 { compactPage } else { page }
         }
-        // Größte Schrift: Preise und Bedingungen laufen über dem Kaufknopf aus, statt mitten in der Zeile zu enden.
-        .softBottomEdge(isLarge ? 40 : 16)
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack {
-                Spacer(minLength: 0)
-                RoundButton(symbol: "xmark", label: T("common.close"), action: onClose).accessibilityIdentifier("paywall.close")
-            }
-            .padding(.horizontal, Style.gutter)
-            .padding(.vertical, 6)
-            .background(Style.paper)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
         .wandBackground()
         .task {
             await core.purchases.loadProducts()
@@ -110,44 +93,88 @@ struct MurentoPaywall: View {
 
     // MARK: Aufbau
 
-    @ViewBuilder
+    private var closeButton: some View {
+        RoundButton(symbol: "xmark", label: T("common.close"), action: onClose).accessibilityIdentifier("paywall.close")
+    }
+
     private var page: some View {
-        PageTitle(text: T("paywall.headline"))
-        ExampleFinding().padding(.top, 13)
-        plans.padding(.top, 5)
-        free.padding(.top, 8)
-    }
-
-    /// Größte Schrift: Preise zuerst, das Bild darunter.
-    @ViewBuilder
-    private var largePage: some View {
-        PageTitle(text: T("paywall.headline"))
-        plans.padding(.top, 10)
-        finePrint.padding(.top, 14)
-        free.padding(.top, 20)
-        ExampleFinding().padding(.top, 20)
-        VStack(alignment: .leading, spacing: 0) {
-            restoreLink
-            termsLink
-            privacyLink
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(text: T("paywall.headline"))
+                ExampleFinding().padding(.top, 13)
+                plans.padding(.top, 5)
+                free.padding(.top, 8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Style.gutter)
+            .padding(.bottom, 16)
         }
-        .padding(.top, 12)
-    }
-
-    /// Der Knopf steht immer im Bild; bei normaler Schrift mit Abbuchung darüber und den drei Links darunter.
-    @ViewBuilder
-    private var bottom: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !isLarge { finePrint.padding(.bottom, 12) }
-            buyButton
-            if !isLarge {
+        .softBottomEdge(16)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                Spacer(minLength: 0)
+                closeButton
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.vertical, 6)
+            .background(Style.paper)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Der Knopf steht immer im Bild, mit der Abbuchung darüber und den drei Links darunter.
+            VStack(alignment: .leading, spacing: 0) {
+                finePrint.padding(.bottom, 12)
+                buyButton
                 links.padding(.top, 4)
             }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 10)
+            .background(Style.paper)
         }
-        .padding(.horizontal, Style.gutter)
-        .padding(.top, 10)
-        .padding(.bottom, isLarge ? 10 : 0)
-        .background(Style.paper)
+    }
+
+    /// Titel, Schließen, beide Abos und der Knopf stehen fest, dazwischen rollt der Rest. In größter Schrift stehen die Bedingungen vor dem Bild.
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                PageTitle(text: T("paywall.headline"), style: .title2)
+                closeButton
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 8)
+            WholeBlocksScroll {
+                if isLarge {
+                    finePrint.padding(.horizontal, Style.gutter).padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    free.padding(.horizontal, Style.gutter).padding(.top, 16)
+                    ExampleFinding().padding(.horizontal, Style.gutter).padding(.top, 20)
+                    VStack(alignment: .leading, spacing: 0) {
+                        restoreLink
+                        termsLink
+                        privacyLink
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.vertical, 12)
+                } else {
+                    ExampleFinding(height: 108).padding(.horizontal, Style.gutter).padding(.top, 10)
+                    free.padding(.horizontal, Style.gutter).padding(.top, 8).padding(.bottom, 6)
+                }
+            }
+            VStack(spacing: 0) {
+                Hairline()
+                VStack(alignment: .leading, spacing: 0) {
+                    plans
+                    if !isLarge { finePrint.padding(.top, 4) }
+                    buyButton.padding(.top, 8)
+                    if !isLarge { links }
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Style.gutter)
+                .padding(.bottom, isLarge ? 10 : 0)
+            }
+        }
     }
 
     /// Alle drei Links nebeneinander; passen sie nicht, bricht die Zeile um, statt die Schrift zu verkleinern.
@@ -219,14 +246,16 @@ struct MurentoPaywall: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ring(isOn).padding(.top, isLarge ? 10 : 0)
+            HStack(spacing: 12) {
+                ring(isOn)
                 if isLarge {
-                    VStack(alignment: .leading, spacing: 2) {
-                        name(offer)
+                    // Der volle Preis, darunter Name und Gratis-Tage in einer Zeile: So passen beide Abos und der Knopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(priceLine(offer)).font(.body)
-                        details(offer)
+                        Text(largeDetail(offer)).font(.footnote).foregroundStyle(Style.mute)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 1) {
@@ -264,14 +293,9 @@ struct MurentoPaywall: View {
         Text(T(offer.isYearly ? "paywall.year" : "paywall.month")).font(.body.weight(.semibold))
     }
 
-    @ViewBuilder
-    private func details(_ offer: PlanLine) -> some View {
-        Group {
-            if let perMonth = offer.perMonth { Text(T("paywall.perMonth", perMonth)) }
-            if let trial = trialText(offer) { Text(trial) }
-        }
-        .font(.subheadline)
-        .foregroundStyle(Style.mute)
+    private func largeDetail(_ offer: PlanLine) -> String {
+        let name = T(offer.isYearly ? "paywall.year" : "paywall.month")
+        return trialText(offer).map { name + ", " + $0 } ?? name
     }
 
     /// „24,99 € pro Jahr“, der Betrag halbfett.
@@ -414,11 +438,13 @@ extension View {
 /// Das Beispiel: die Wand in voller Breite, darunter, was ein Befund sagt: was es sein könnte und wie dringend es ist.
 /// Nichts liegt über dem Fleck; deutlich als Beispiel beschriftet.
 private struct ExampleFinding: View {
+    var height: CGFloat = 124
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             // Das mittlere Foto: Sein Kringel ist niedrig genug, dass die Wand im flachen Bild bis an beide Ränder reicht.
             WallPicture(image: DemoPhoto.image("murento-ecke-2"), outline: DemoOutline.cornerSecond, margin: 14)
-                .frame(height: 124)
+                .frame(height: height)
                 .padding(.horizontal, -Style.gutter)
             Text(T("paywall.sample")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 8)
             Text(T("result.head.mold")).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
