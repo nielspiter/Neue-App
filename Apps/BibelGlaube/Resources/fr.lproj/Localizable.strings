@@ -266,7 +266,6 @@
 "days.none" = "Lis un chapitre aujourd’hui pour commencer ta série.";
 "legend.marked" = "surligné ou annoté";
 "book.chapters" = "Chapitres lus : %1$d sur %2$d";
-"me.chaptersOf" = "chapitres lus sur %d";
 "book.noMarks" = "Tu n’as encore rien surligné ni noté dans ce livre.";
 "short.GEN" = "Gn";
 "short.EXO" = "Ex";
@@ -377,6 +376,15 @@
 "save.failed.title" = "Non enregistré";
 "save.failed.text" = "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";
 "common.more" = "Plus d’options";
+"plan.length" = "%d jours";
+"me.chaptersOf" = "chapitres lus sur %d";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"plans.toCome" = "%d à lire";
+"plus.step.today" = "Gratuit aujourd’hui";
+"plus.step.remind" = "Rappel";
+"plus.step.charge" = "Prélèvement";
 "book.GEN" = "Genèse";
 "book.EXO" = "Exode";
 "book.LEV" = "Lévitique";
@@ -443,10 +451,3 @@
 "book.3JN" = "3 Jean";
 "book.JUD" = "Jude";
 "book.REV" = "Apocalypse";
-"look.title" = "Présentation à tester";
-"look.classic" = "Actuelle";
-"look.bold" = "Nouvelle";
-"plans.toCome" = "%d à lire";
-"plus.step.today" = "Gratuit aujourd’hui";
-"plus.step.remind" = "Rappel";
-"plus.step.charge" = "Prélèvement";

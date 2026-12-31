@@ -30,6 +30,8 @@ struct BookLeaf: Hashable {
     let ref: ChapterRef
     let label: String
     var state: State = .open
+    /// Steht das Blatt für einen ganzen Plan: dessen Kennung.
+    var plan: String?
 
     /// Für so viele Kapitel gibt es Bilder.
     static let most = 7
@@ -284,14 +286,17 @@ struct BookPicture: View {
         let isNow = leaf.state == .now
         let spot = BookTips.label(slot, of: leaves.count, isNow: isNow)
         let color: Color = isNow ? Palette.accent : (leaf.state == .read ? Palette.ink : Palette.muted)
-        let size: CGFloat = isLarge ? 30 : (isNow ? 24 : 18)
+        // „30 Tage“ ist breiter als eine Zahl: kleiner und an den Rändern etwas nach innen gerückt.
+        let isPlan = leaf.plan != nil
+        let size: CGFloat = isLarge ? 30 : (isPlan ? 17 : (isNow ? 24 : 18))
+        let shift: CGFloat = !isPlan || leaves.count < 2 ? 0 : (slot == 0 ? 6 : (slot == leaves.count - 1 ? -6 : 0))
         return Text(leaf.label)
             .font(.system(size: size, weight: isNow ? .bold : .medium))
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(11 / size)
             .frame(width: BookTips.labelWidth(slot, of: leaves.count) * scale)
-            .position(x: spot.x * scale, y: spot.y * scale)
+            .position(x: spot.x * scale + shift, y: spot.y * scale)
     }
 
     /// Unsichtbare Tippflächen über Zahl und Oberkante jedes Blatts.
@@ -304,7 +309,7 @@ struct BookPicture: View {
             } label: {
                 Color.clear.frame(width: 44, height: 76).contentShape(Rectangle())
             }
-            .accessibilityLabel(leaf.ref.label)
+            .accessibilityLabel(leaf.plan.flatMap { PlanCatalog.plan($0)?.title } ?? leaf.ref.label)
             .accessibilityValue(leaf.state == .read ? T("week.read") : "")
             .position(x: spot.x * scale, y: spot.y * scale + 20)
         }

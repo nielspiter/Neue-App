@@ -266,7 +266,6 @@
 "days.none" = "Read a chapter today to start your streak.";
 "legend.marked" = "highlighted or noted";
 "book.chapters" = "%1$d of %2$d chapters read";
-"me.chaptersOf" = "of %d chapters read";
 "book.noMarks" = "You have not highlighted or noted anything in this book yet.";
 "short.GEN" = "Gen";
 "short.EXO" = "Exod";
@@ -377,6 +376,15 @@
 "save.failed.title" = "Not saved";
 "save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";
 "common.more" = "More";
+"plan.length" = "%d days";
+"me.chaptersOf" = "of %d chapters read";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"plans.toCome" = "%d to go";
+"plus.step.today" = "Free today";
+"plus.step.remind" = "Reminder";
+"plus.step.charge" = "Payment";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";
@@ -443,10 +451,3 @@
 "book.3JN" = "3 John";
 "book.JUD" = "Jude";
 "book.REV" = "Revelation";
-"look.title" = "Design for testing";
-"look.classic" = "Current";
-"look.bold" = "New";
-"plans.toCome" = "%d to go";
-"plus.step.today" = "Free today";
-"plus.step.remind" = "Reminder";
-"plus.step.charge" = "Payment";

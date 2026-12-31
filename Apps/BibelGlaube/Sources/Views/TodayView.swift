@@ -87,7 +87,7 @@ struct TodayView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Vers, randloses Buch, Plan mit Kapitelleiste, fester Knopf. Reicht die Höhe nicht (langer Vers, große Schrift), rollt die Seite.
+    /// Vers, das ganze Buch mit den Kapitelzahlen, Plan, fester Knopf. Reicht die Höhe nicht (langer Vers, große Schrift), rollt die Seite.
     private func boldPage(_ step: Step?) -> some View {
         GeometryReader { geo in
             ScrollView {
@@ -97,12 +97,12 @@ struct TodayView: View {
                         .padding(.top, 10)
                         .zIndex(1)
                     Color.clear
-                        .frame(minHeight: 190, maxHeight: .infinity)
+                        .frame(minHeight: 220, maxHeight: .infinity)
                         .overlay { GeometryReader { room in boldBook(step, room: room.size) } }
-                    boldPlan(step)
+                    summary(step)
                         .padding(.horizontal, 24)
-                        .padding(.top, 4)
-                        .padding(.bottom, 6)
+                        .padding(.top, 12)
+                        .padding(.bottom, 14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.paper)
                         .zIndex(2)
@@ -133,6 +133,7 @@ struct TodayView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel("\(T("today.verse")): \(text)")
             HStack(spacing: 8) {
+                verseName.font(.system(size: min(smallSize, 22)))
                 verseLink(size: min(smallSize, 22))
                 Spacer(minLength: 0)
                 shareLink(text)
@@ -141,30 +142,50 @@ struct TodayView: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Das Buch von bisher, größer und bis über den Rand; unten geht es weich in den Seitengrund über. VoiceOver liest die Leiste darunter.
+    /// Das Buch von bisher, größer. Der Himmel läuft dahinter in den Seitengrund aus, davor liegt nichts: Einband, Schnitt und
+    /// Lesebändchen sind ganz zu sehen und werfen nur ihren eigenen Schatten.
     private func boldBook(_ step: Step?, room: CGSize) -> some View {
         let place = BoldBook.frame(room: room)
         return ZStack(alignment: .topLeading) {
-            book(step, showsLabels: false)
-                .frame(width: place.width, height: place.height)
-                .offset(x: place.minX, y: place.minY)
             LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                .frame(width: room.width, height: BoldBook.fade)
-                .offset(y: room.height - BoldBook.fade)
+                .frame(width: room.width, height: room.height * 0.6)
+                .offset(y: room.height * 0.4)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            Group {
+                if step == nil { planPages } else { book(step) }
+            }
+            .frame(width: place.width, height: place.height)
+            .offset(x: place.minX, y: place.minY)
         }
         .frame(width: room.width, height: room.height, alignment: .topLeading)
-        .accessibilityHidden(true)
+    }
+
+    /// Ohne Plan: Jedes stehende Blatt ist ein Plan mit seiner Länge, die Empfehlung ist blau. Ein Tipp nennt den Plan und öffnet ihn.
+    @ViewBuilder
+    private var planPages: some View {
+        let plans = BoldBook.plans(known: Set(enrollments.map(\.planID)))
+        let starter = PlanCatalog.starter(known: Set(enrollments.map(\.planID)))?.id ?? plans.first?.id
+        let leaves = plans.compactMap { plan -> BookLeaf? in
+            guard let ref = plan.days.first?.chapters.first else { return nil }
+            return BookLeaf(ref: ref, label: T("plan.length", plan.length), state: plan.id == starter ? .now : .open, plan: plan.id)
+        }
+        if leaves.isEmpty {
+            book(nil)
+        } else {
+            BookPicture(leaves: leaves, menu: { leaf in AnyView(planMenu(leaf)) })
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    Haptics.tick()
+                    nav.choosePlan()
+                }
+        }
     }
 
     @ViewBuilder
-    private func boldPlan(_ step: Step?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            summary(step)
-            if let step {
-                BoldChapters(leaves: dayLeaves(step), menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
-                    .animation(reduceMotion ? nil : .easeInOut(duration: GiltRise.time), value: dayLeaves(step))
-            }
+    private func planMenu(_ leaf: BookLeaf) -> some View {
+        if let plan = leaf.plan.flatMap({ PlanCatalog.plan($0) }) {
+            Button { nav.openPlan(plan.id) } label: { Label(plan.title, systemImage: "book") }
         }
     }
 
@@ -236,8 +257,8 @@ struct TodayView: View {
 
     // MARK: Buch
 
-    private func book(_ step: Step?, showsLabels: Bool = true) -> some View {
-        let picture = step.map { dayBook($0, showsLabels: showsLabels) }
+    private func book(_ step: Step?) -> some View {
+        let picture = step.map { dayBook($0) }
             // Ohne Plan: ein blaues Blatt an der letzten Stelle.
             ?? BookPicture(leaves: [BookLeaf(ref: nav.reader, label: "", state: .now)], showsLabels: false)
         return picture
@@ -254,8 +275,8 @@ struct TodayView: View {
         return BookLeaf.day(step.day.chapters, now: next) { step.enrollment.isPartDone(day: day, $0) }
     }
 
-    private func dayBook(_ step: Step, showsLabels: Bool) -> BookPicture {
-        BookPicture(leaves: dayLeaves(step), showsLabels: showsLabels, isLarge: isLarge, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
+    private func dayBook(_ step: Step) -> BookPicture {
+        BookPicture(leaves: dayLeaves(step), isLarge: isLarge, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
     }
 
     /// Auswahl am stehenden Blatt: lesen oder abhaken.
@@ -300,7 +321,7 @@ struct TodayView: View {
                 .accessibilityHint(T("plan.days"))
         } else {
             let read = allRead
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: isBold ? 8 : 4) {
                 titleText(read.isEmpty ? T("empty.title")
                           : T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
                 Text(T("today.noPlan"))
@@ -318,7 +339,7 @@ struct TodayView: View {
     }
 
     private func planLines(_ step: Step) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: isBold ? 6 : 2) {
             titleText(step.plan.title)
             Text(state(step))
                 .font(.system(size: WordFit.size(state(step), wanted: min(lineSize, 28))))

@@ -442,5 +442,14 @@
  "common.undo": "Ongedaan maken",
  "save.failed.title": "Niet bewaard",
  "save.failed.text": "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.",
- "common.more": "Meer"
+ "common.more": "Meer",
+ "plan.length": "%d dagen",
+ "me.chaptersOf": "van %d hoofdstukken gelezen",
+ "look.title": "Vormgeving om te testen",
+ "look.classic": "Huidig",
+ "look.bold": "Nieuw",
+ "plans.toCome": "%d open",
+ "plus.step.today": "Vandaag gratis",
+ "plus.step.remind": "Herinnering",
+ "plus.step.charge": "Afschrijving"
 }

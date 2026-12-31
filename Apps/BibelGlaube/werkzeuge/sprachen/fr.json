@@ -442,5 +442,14 @@
  "common.undo": "Annuler",
  "save.failed.title": "Non enregistré",
  "save.failed.text": "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.",
- "common.more": "Plus d’options"
+ "common.more": "Plus d’options",
+ "plan.length": "%d jours",
+ "me.chaptersOf": "chapitres lus sur %d",
+ "look.title": "Présentation à tester",
+ "look.classic": "Actuelle",
+ "look.bold": "Nouvelle",
+ "plans.toCome": "%d à lire",
+ "plus.step.today": "Gratuit aujourd’hui",
+ "plus.step.remind": "Rappel",
+ "plus.step.charge": "Prélèvement"
 }

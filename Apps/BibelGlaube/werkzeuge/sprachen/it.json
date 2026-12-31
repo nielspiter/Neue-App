@@ -442,5 +442,14 @@
  "common.undo": "Annulla",
  "save.failed.title": "Non salvato",
  "save.failed.text": "Non è stato modificato nulla. Forse sull’iPhone non c’è più spazio. Libera un po’ di spazio e riprova.",
- "common.more": "Altro"
+ "common.more": "Altro",
+ "plan.length": "%d giorni",
+ "me.chaptersOf": "capitoli letti su %d",
+ "look.title": "Aspetto da provare",
+ "look.classic": "Attuale",
+ "look.bold": "Nuovo",
+ "plans.toCome": "%d da leggere",
+ "plus.step.today": "Oggi gratis",
+ "plus.step.remind": "Promemoria",
+ "plus.step.charge": "Addebito"
 }

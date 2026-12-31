@@ -14,19 +14,35 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
     }
 
-    /// Auf jedem Bildschirm und bei jeder Kapitelzahl bleiben die Blattspitzen unter dem Vers und der Falz über dem Plan.
-    func testBigBookStaysBetweenVerseAndPlan() {
+    /// Auf jedem Bildschirm und bei jeder Kapitelzahl ist das Buch ganz zu sehen und die Zahlen stehen unter dem Vers.
+    func testWholeBookFitsBetweenVerseAndPlan() {
         for width in [320, 375, 393, 440] as [CGFloat] {
-            for height in [190, 260, 350, 480] as [CGFloat] {
+            for height in [220, 260, 350, 480] as [CGFloat] {
                 let frame = BoldBook.frame(room: CGSize(width: width, height: height))
                 XCTAssertEqual(frame.width / frame.height, BookTips.size.width / BookTips.size.height, accuracy: 0.001)
-                XCTAssertLessThanOrEqual(frame.minY + frame.height * BoldBook.fold, height + 0.01)
-                for tip in BookTips.all.flatMap({ $0 }) {
-                    let y = frame.minY + min(tip.front.y, tip.back.y) / BookTips.size.height * frame.height
-                    XCTAssertGreaterThanOrEqual(y, 0, "\(width) x \(height)")
+                XCTAssertLessThanOrEqual(frame.minY + frame.height * BoldBook.bottom, height + 0.01)
+                XCTAssertGreaterThanOrEqual(frame.minX + frame.width * BoldBook.left, BoldBook.margin - 0.01)
+                XCTAssertLessThanOrEqual(frame.minX + frame.width * BoldBook.right, width - BoldBook.margin + 0.01)
+                for total in 1...BookTips.all.count {
+                    for slot in 0..<total {
+                        let y = frame.minY + BookTips.label(slot, of: total, isNow: true).y / BookTips.size.height * frame.height
+                        // Halbe Höhe der größten Ziffern (24 pt).
+                        XCTAssertGreaterThanOrEqual(y, 9, "\(width) x \(height)")
+                    }
                 }
             }
         }
+    }
+
+    /// Noch ohne Plan: drei verschiedene Pläne, der kürzeste zuerst, die Empfehlung ist dabei, begonnene nicht.
+    func testPlansAsPages() {
+        XCTAssertEqual(BoldBook.plans(known: []).map(\.id), ["anfang5", "trost7", "psalmen30"])
+        let later = BoldBook.plans(known: ["anfang5", "trost7"])
+        XCTAssertEqual(later.count, 3)
+        XCTAssertTrue(later.contains { $0.id == "markus16" })
+        XCTAssertFalse(later.contains { $0.id == "trost7" })
+        XCTAssertEqual(later.map(\.length), later.map(\.length).sorted())
+        XCTAssertTrue(BoldBook.plans(known: Set(PlanCatalog.all.map(\.id))).isEmpty)
     }
 
     func testLongVersesAreSmaller() {

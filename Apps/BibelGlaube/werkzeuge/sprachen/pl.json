@@ -442,5 +442,14 @@
  "common.undo": "Cofnij",
  "save.failed.title": "Nie zapisano",
  "save.failed.text": "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.",
- "common.more": "Więcej"
+ "common.more": "Więcej",
+ "plan.length": "%d dni",
+ "me.chaptersOf": "przeczytane z %d rozdziałów",
+ "look.title": "Wygląd do testów",
+ "look.classic": "Obecny",
+ "look.bold": "Nowy",
+ "plans.toCome": "zostało: %d",
+ "plus.step.today": "Dziś za darmo",
+ "plus.step.remind": "Przypomnienie",
+ "plus.step.charge": "Opłata"
 }

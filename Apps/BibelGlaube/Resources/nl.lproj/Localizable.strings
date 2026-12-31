@@ -266,7 +266,6 @@
 "days.none" = "Lees vandaag een hoofdstuk, dan begint je reeks.";
 "legend.marked" = "gemarkeerd of genoteerd";
 "book.chapters" = "%1$d van %2$d hoofdstukken gelezen";
-"me.chaptersOf" = "van %d hoofdstukken gelezen";
 "book.noMarks" = "In dit boek heb je nog niets gemarkeerd of genoteerd.";
 "short.GEN" = "Gen";
 "short.EXO" = "Ex";
@@ -377,6 +376,15 @@
 "save.failed.title" = "Niet bewaard";
 "save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
 "common.more" = "Meer";
+"plan.length" = "%d dagen";
+"me.chaptersOf" = "van %d hoofdstukken gelezen";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"plans.toCome" = "%d open";
+"plus.step.today" = "Vandaag gratis";
+"plus.step.remind" = "Herinnering";
+"plus.step.charge" = "Afschrijving";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";
@@ -443,10 +451,3 @@
 "book.3JN" = "3 Johannes";
 "book.JUD" = "Judas";
 "book.REV" = "Openbaring";
-"look.title" = "Vormgeving om te testen";
-"look.classic" = "Huidig";
-"look.bold" = "Nieuw";
-"plans.toCome" = "%d open";
-"plus.step.today" = "Vandaag gratis";
-"plus.step.remind" = "Herinnering";
-"plus.step.charge" = "Afschrijving";

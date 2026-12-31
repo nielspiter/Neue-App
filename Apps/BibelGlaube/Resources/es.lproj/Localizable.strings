@@ -266,7 +266,6 @@
 "days.none" = "Lee un capítulo hoy para empezar tu racha.";
 "legend.marked" = "resaltado o anotado";
 "book.chapters" = "Capítulos leídos: %1$d de %2$d";
-"me.chaptersOf" = "de %d capítulos leídos";
 "book.noMarks" = "Aún no has resaltado ni anotado nada en este libro.";
 "short.GEN" = "Gn";
 "short.EXO" = "Ex";
@@ -377,6 +376,15 @@
 "save.failed.title" = "No guardado";
 "save.failed.text" = "No se ha cambiado nada. Puede que el iPhone no tenga espacio libre. Libera algo de espacio e inténtalo de nuevo.";
 "common.more" = "Más";
+"plan.length" = "%d días";
+"me.chaptersOf" = "de %d capítulos leídos";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"plans.toCome" = "%d por leer";
+"plus.step.today" = "Hoy gratis";
+"plus.step.remind" = "Aviso";
+"plus.step.charge" = "Cobro";
 "book.GEN" = "Génesis";
 "book.EXO" = "Éxodo";
 "book.LEV" = "Levítico";
@@ -443,10 +451,3 @@
 "book.3JN" = "3 Juan";
 "book.JUD" = "Judas";
 "book.REV" = "Apocalipsis";
-"look.title" = "Diseño de prueba";
-"look.classic" = "Actual";
-"look.bold" = "Nuevo";
-"plans.toCome" = "%d por leer";
-"plus.step.today" = "Hoy gratis";
-"plus.step.remind" = "Aviso";
-"plus.step.charge" = "Cobro";

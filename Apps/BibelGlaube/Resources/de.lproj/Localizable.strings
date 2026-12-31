@@ -266,7 +266,6 @@
 "days.none" = "Lies heute ein Kapitel, dann beginnt deine Serie.";
 "legend.marked" = "markiert oder notiert";
 "book.chapters" = "%1$d von %2$d Kapiteln gelesen";
-"me.chaptersOf" = "von %d Kapiteln gelesen";
 "book.noMarks" = "In diesem Buch hast du noch nichts markiert oder notiert.";
 "short.GEN" = "1. Mo";
 "short.EXO" = "2. Mo";
@@ -377,6 +376,15 @@
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
 "common.more" = "Mehr";
+"plan.length" = "%d Tage";
+"me.chaptersOf" = "von %d Kapiteln gelesen";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"plans.toCome" = "%d offen";
+"plus.step.today" = "Heute gratis";
+"plus.step.remind" = "Erinnerung";
+"plus.step.charge" = "Abbuchung";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";
@@ -443,10 +451,3 @@
 "book.3JN" = "3. Johannes";
 "book.JUD" = "Judas";
 "book.REV" = "Offenbarung";
-"look.title" = "Gestaltung zum Testen";
-"look.classic" = "Bisher";
-"look.bold" = "Neu";
-"plans.toCome" = "%d offen";
-"plus.step.today" = "Heute gratis";
-"plus.step.remind" = "Erinnerung";
-"plus.step.charge" = "Abbuchung";

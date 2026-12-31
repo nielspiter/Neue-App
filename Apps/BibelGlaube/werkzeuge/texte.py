@@ -382,6 +382,17 @@ X = [
  ("save.failed.title", "Nicht gesichert", "Not saved"),
  ("save.failed.text", "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.", "Nothing was changed. Your iPhone may be out of space. Free up some space and try again."),
  ("common.more", "Mehr", "More"),
+ # Pläne als Blätter im Buch (31.12.2026), nur mit 5 bis 365 Tagen
+ ("plan.length", "%d Tage", "%d days"),
+ # Standen bisher nur in den fertigen Dateien
+ ("me.chaptersOf", "von %d Kapiteln gelesen", "of %d chapters read"),
+ ("look.title", "Gestaltung zum Testen", "Design for testing"),
+ ("look.classic", "Bisher", "Current"),
+ ("look.bold", "Neu", "New"),
+ ("plans.toCome", "%d offen", "%d to go"),
+ ("plus.step.today", "Heute gratis", "Free today"),
+ ("plus.step.remind", "Erinnerung", "Reminder"),
+ ("plus.step.charge", "Abbuchung", "Payment"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>
@@ -393,7 +404,7 @@ for code, de, en in re.findall(r'BookInfo\(code: "(\w+)", german: "([^"]+)", eng
 NAMEN = {l: "Lucevia" for l in ("de", "en", "fr", "es", "it", "pt", "nl", "pl")}  # internationaler Name (marke/README.md)
 
 # Zahl und Einheit bleiben zusammen („7 Tage“, „45 Verse“): geschütztes Leerzeichen, nur in reinen Zahl-Texten.
-FEST = {"streak.days", "streak.days1", "me.entries", "me.entries1", "plan.day", "plan.dayOf", "plans.openCount", "plans.openCount1", "search.count", "search.count1", "reader.verses",
+FEST = {"streak.days", "streak.days1", "me.entries", "me.entries1", "plan.day", "plan.dayOf", "plan.length", "plans.openCount", "plans.openCount1", "search.count", "search.count1", "reader.verses",
         "reader.chapterOf", "done.headline"}
 def fest(k, s): return re.sub(r"(%(?:\d\$)?d) (?=\w)|(?<=\w) (?=%(?:\d\$)?d)", lambda m: (m.group(1) or "") + "\u00a0", s) if k in FEST else s
 

@@ -1890,6 +1890,51 @@
   "en": "More"
  },
  {
+  "key": "plan.length",
+  "de": "%d Tage",
+  "en": "%d days"
+ },
+ {
+  "key": "me.chaptersOf",
+  "de": "von %d Kapiteln gelesen",
+  "en": "of %d chapters read"
+ },
+ {
+  "key": "look.title",
+  "de": "Gestaltung zum Testen",
+  "en": "Design for testing"
+ },
+ {
+  "key": "look.classic",
+  "de": "Bisher",
+  "en": "Current"
+ },
+ {
+  "key": "look.bold",
+  "de": "Neu",
+  "en": "New"
+ },
+ {
+  "key": "plans.toCome",
+  "de": "%d offen",
+  "en": "%d to go"
+ },
+ {
+  "key": "plus.step.today",
+  "de": "Heute gratis",
+  "en": "Free today"
+ },
+ {
+  "key": "plus.step.remind",
+  "de": "Erinnerung",
+  "en": "Reminder"
+ },
+ {
+  "key": "plus.step.charge",
+  "de": "Abbuchung",
+  "en": "Payment"
+ },
+ {
   "key": "book.GEN",
   "de": "1. Mose",
   "en": "Genesis"

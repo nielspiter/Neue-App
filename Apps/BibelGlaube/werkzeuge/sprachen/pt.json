@@ -442,5 +442,14 @@
  "common.undo": "Desfazer",
  "save.failed.title": "Não guardado",
  "save.failed.text": "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.",
- "common.more": "Mais"
+ "common.more": "Mais",
+ "plan.length": "%d dias",
+ "me.chaptersOf": "de %d capítulos lidos",
+ "look.title": "Visual para testar",
+ "look.classic": "Atual",
+ "look.bold": "Novo",
+ "plans.toCome": "%d por ler",
+ "plus.step.today": "Hoje grátis",
+ "plus.step.remind": "Lembrete",
+ "plus.step.charge": "Cobrança"
 }
