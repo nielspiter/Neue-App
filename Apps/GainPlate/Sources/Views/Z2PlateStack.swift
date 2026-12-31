@@ -51,6 +51,12 @@ struct Z2PlateStackLayout: Equatable {
     static let ratio: CGFloat = 300.0 / 630.0
     static let plateTop: CGFloat = 0.083
     static let plateBottom: CGFloat = 0.767
+    /// Umriss des Tellers im Bild als Ellipse: links und rechts, oben und unten.
+    static let rimSide: CGFloat = 0.025
+    static let rimTop: CGFloat = 0.087
+    static let rimBottom: CGFloat = 0.753
+    /// So weit vor dem Zielstapel endet der gepunktete Weg.
+    static let planGap: CGFloat = 4
     static let axisRoom: CGFloat = 32
     /// Über dem höchsten Punkt: seine Zahl.
     static let labelRoom: CGFloat = 40
@@ -85,6 +91,27 @@ struct Z2PlateStackLayout: Equatable {
         return lineY(level: top)
     }
     func lineY(level: CGFloat) -> CGFloat { ground - body - Self.lift - level * pitch }
+    /// Oberkante des obersten Tellers.
+    func stackTop(plates: Int) -> CGFloat { imageTop(plates - 1) + image.height * Self.plateTop }
+
+    /// Der Weg nach Plan bis an den Rand des Zielstapels: Er läuft nie über dessen Teller. Kommt er von oben (beim Abnehmen), geht er
+    /// bis zum Kreis über dem Stapel.
+    func planned(_ points: [CGPoint], goalPlates: Int) -> [CGPoint] {
+        let edge: CGFloat = goalX - plate / 2 - Self.planGap
+        let top: CGFloat = stackTop(plates: goalPlates) - Self.planGap
+        var out: [CGPoint] = []
+        for point in points {
+            if point.x > edge, point.y > top {
+                if let last = out.last, last.x < edge {
+                    let share: CGFloat = (edge - last.x) / (point.x - last.x)
+                    out.append(CGPoint(x: edge, y: last.y + (point.y - last.y) * share))
+                }
+                break
+            }
+            out.append(point)
+        }
+        return out
+    }
 }
 
 struct Z2PlateStackChart: View {
@@ -106,11 +133,19 @@ struct Z2PlateStackChart: View {
 
     var body: some View {
         let height: CGFloat = Z2PlateStackLayout.height(screen: UIScreen.main.bounds.height)
-        GeometryReader { geo in
-            let layout = Z2PlateStackLayout(width: geo.size.width, height: height, highest: stacks.highest)
-            content(layout)
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            GeometryReader { geo in
+                let layout = Z2PlateStackLayout(width: geo.size.width, height: height, highest: stacks.highest)
+                content(layout)
+            }
+            .frame(height: height)
+            // Das Maß in einer eigenen Zeile unter dem Bild, damit zwischen den Stapeln Ruhe ist.
+            Text(T("stack.plate", Self.amount(Units.massText(stacks.stepKg))))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .frame(height: height)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
@@ -122,9 +157,6 @@ struct Z2PlateStackChart: View {
         let goal = CGPoint(x: layout.goalX, y: layout.dotY(level: stacks.level(path.goalKg), plates: stacks.goal))
         return ZStack(alignment: .topLeading) {
             Rectangle().fill(style.cardBorder.color).frame(width: layout.width, height: 1).offset(y: layout.ground + 1)
-            Rectangle().fill(style.accentTint.color)
-                .frame(width: 2, height: max(layout.ground + 8 - now.y, 0))
-                .offset(x: now.x - 1, y: now.y)
             stack(stacks.start, at: layout.startX, layout: layout, isServed: false)
             stack(stacks.today, at: layout.todayX, layout: layout, isServed: true)
             goalStack(layout)
@@ -165,7 +197,8 @@ struct Z2PlateStackChart: View {
             place($0, layout: layout, share: ($0.x - from) / length, from: layout.todayX, to: layout.goalX)
         }
         if let end = all.indices.last { all[end] = goal }
-        return Z2WeightDots(points: Self.dense(all), from: now, to: goal)
+        let shown: [CGPoint] = layout.planned(Self.dense(all), goalPlates: stacks.goal)
+        return Z2WeightDots(points: shown, from: now, to: goal)
             .stroke(Z2PlateTone.dash.color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 8]))
     }
 
@@ -204,6 +237,10 @@ struct Z2PlateStackChart: View {
 
     // MARK: Teller
 
+    /// Rand jedes Tellers: Weiß auf fast Weiß bleibt erkennbar, und im Stapel zählt jeder Teller. Im Dunkeln eine dunkle Fuge.
+    private static let rim = SurfaceColor(light: 0x8E9AB3, dark: 0x3B4763)
+    private static let goalRim = SurfaceColor(light: 0x5F78CF, dark: 0x7F95E6)
+
     @ViewBuilder private func plate(_ image: UIImage?, size: CGSize) -> some View {
         if let image {
             Image(uiImage: image).resizable().interpolation(.high).frame(width: size.width, height: size.height)
@@ -214,10 +251,25 @@ struct Z2PlateStackChart: View {
         }
     }
 
-    private func plates(_ count: Int, layout: Z2PlateStackLayout, isServed: Bool) -> some View {
-        ZStack(alignment: .topLeading) {
+    /// Feiner Rand genau auf dem Umriss des Tellers. Der nächste Teller verdeckt ihn oben, unten bleibt er stehen.
+    private func rim(_ size: CGSize, color: Color) -> some View {
+        let width: CGFloat = size.width * (1 - 2 * Z2PlateStackLayout.rimSide)
+        let height: CGFloat = size.height * (Z2PlateStackLayout.rimBottom - Z2PlateStackLayout.rimTop)
+        return Ellipse().strokeBorder(color, lineWidth: 1)
+            .frame(width: width, height: height)
+            .offset(x: size.width * Z2PlateStackLayout.rimSide, y: size.height * Z2PlateStackLayout.rimTop)
+    }
+
+    private func plates(_ count: Int, layout: Z2PlateStackLayout, isServed: Bool, isGoal: Bool = false) -> some View {
+        let tint: Color = isGoal ? Z2PlateTone.piece.color : Color.white
+        let line: Color = isGoal ? Self.goalRim.color : Self.rim.color
+        return ZStack(alignment: .topLeading) {
             ForEach(0..<max(count, 0), id: \.self) { index in
-                plate(Self.plain, size: layout.image).offset(y: layout.imageTop(index))
+                ZStack(alignment: .topLeading) {
+                    plate(Self.plain, size: layout.image).colorMultiply(tint)
+                    rim(layout.image, color: line)
+                }
+                .offset(y: layout.imageTop(index))
             }
             if isServed, let photo { food(photo, layout: layout).offset(y: layout.imageTop(count - 1)) }
         }
@@ -236,7 +288,7 @@ struct Z2PlateStackChart: View {
 
     private func stack(_ count: Int, at x: CGFloat, layout: Z2PlateStackLayout, isServed: Bool) -> some View {
         ZStack(alignment: .topLeading) {
-            Ellipse().fill(style.primaryText.color.opacity(colorScheme == .dark ? 0 : 0.2))
+            Ellipse().fill(style.primaryText.color.opacity(colorScheme == .dark ? 0 : 0.28))
                 .frame(width: layout.plate, height: layout.plate * 0.2)
                 .blur(radius: 7)
                 .offset(y: layout.ground - layout.plate * 0.13)
@@ -249,10 +301,9 @@ struct Z2PlateStackChart: View {
     private func goalStack(_ layout: Z2PlateStackLayout) -> some View {
         let height: CGFloat = layout.body + CGFloat(stacks.goal - 1) * layout.pitch
         return ZStack(alignment: .topLeading) {
-            plates(stacks.goal, layout: layout, isServed: false)
+            plates(stacks.goal, layout: layout, isServed: false, isGoal: true)
                 .compositingGroup()
-                .colorMultiply(Z2PlateTone.piece.color)
-                .opacity(0.6)
+                .opacity(0.75)
             Z2StackOutline(curve: layout.body * 0.46)
                 .stroke(style.accentTint.color.opacity(0.8), style: StrokeStyle(lineWidth: 1.6, lineCap: .round, dash: [5, 4]))
                 .frame(width: layout.plate, height: height + 2)
@@ -285,28 +336,22 @@ struct Z2PlateStackChart: View {
         note(layout, goal: goal)
     }
 
-    /// Was bis zum Ziel fehlt und wofür ein Teller steht, direkt am Stapel: beim Zunehmen zwischen heute und Ziel, sonst über dem
-    /// niedrigen Zielstapel.
-    private func note(_ layout: Z2PlateStackLayout, goal: CGPoint) -> some View {
+    /// Was bis zum Ziel fehlt, direkt am Stapel: beim Zunehmen zwischen heute und Ziel, sonst über dem niedrigen Zielstapel.
+    @ViewBuilder private func note(_ layout: Z2PlateStackLayout, goal: CGPoint) -> some View {
         let left: CGFloat = layout.todayX + layout.plate / 2 + 6
         let room: CGFloat = max(layout.goalX - layout.plate / 2 - 6 - left, 40)
         let isPast: Bool = (path.goalKg - path.currentKg) * (path.goalKg - path.startKg) <= 0
         let isDone: Bool = isPast || abs(path.goalKg - path.currentKg) < 0.05
         let bottom: CGFloat = isRising ? layout.ground - 2 : goal.y - 42
-        return VStack(alignment: isRising ? .leading : .trailing, spacing: style.spacing.xs) {
-            if !isDone {
-                Text(T("stack.left", Self.amount(Units.massText(abs(path.goalKg - path.currentKg)))))
-                    .font(.subheadline)
-                    .foregroundColor(style.primaryText.color)
-            }
-            Text(T("stack.plate", Self.amount(Units.massText(stacks.stepKg))))
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
+        if !isDone {
+            Text(T("stack.left", Self.amount(Units.massText(abs(path.goalKg - path.currentKg)))))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+                .multilineTextAlignment(isRising ? .leading : .trailing)
+                .minimumScaleFactor(0.8)
+                .frame(width: room, height: max(bottom, 0), alignment: isRising ? .bottomLeading : .bottomTrailing)
+                .offset(x: isRising ? left : layout.width - room)
         }
-        .multilineTextAlignment(isRising ? .leading : .trailing)
-        .minimumScaleFactor(0.8)
-        .frame(width: room, height: max(bottom, 0), alignment: isRising ? .bottomLeading : .bottomTrailing)
-        .offset(x: isRising ? left : layout.width - room)
     }
 
     /// Zahl und Einheit bleiben in einer Zeile.

@@ -298,9 +298,36 @@ final class Z2LookVariantTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(dot, Z2PlateStackLayout.labelRoom - layout.pitch / 2 - 0.5, "\(goal) \(width)")
                 let top: CGFloat = layout.imageTop(stacks.goal - 1) + layout.image.height * Z2PlateStackLayout.plateTop
                 XCTAssertGreaterThanOrEqual(top - dot, Z2PlateStackLayout.lift - 0.5, "Punkt über dem Teller")
-                XCTAssertGreaterThan(layout.goalX - layout.todayX, layout.plate + 60, "Platz für das Maß neben dem Stapel")
+                XCTAssertGreaterThan(layout.goalX - layout.todayX, layout.plate + 60, "Platz für „noch 6,2 kg“ neben dem Stapel")
                 XCTAssertGreaterThan(layout.todayX - layout.startX, layout.plate, "Stapel berühren sich nicht")
             }
+        }
+    }
+
+    /// Der gepunktete Weg endet am Rand des Zielstapels und läuft nie über seine Teller; beim Abnehmen kommt er von oben bis zum Kreis.
+    func testPlannedWayEndsAtTheGoalStack() throws {
+        let gain = try XCTUnwrap(Z2PlateStacks.make(startKg: 64.6, currentKg: 67.8, goalKg: 74, perKg: 1))
+        let less = try XCTUnwrap(Z2PlateStacks.make(startKg: 90, currentKg: 85, goalKg: 80, perKg: 1))
+        for (width, screen) in [(288, 568), (335, 667), (353, 852), (400, 956)] as [(CGFloat, CGFloat)] {
+            let height: CGFloat = Z2PlateStackLayout.height(screen: screen)
+            let up = Z2PlateStackLayout(width: width, height: height, highest: gain.highest)
+            let edge: CGFloat = up.goalX - up.plate / 2
+            let from = CGPoint(x: up.todayX, y: up.dotY(level: gain.level(67.8), plates: gain.today))
+            let to = CGPoint(x: up.goalX, y: up.dotY(level: gain.level(74), plates: gain.goal))
+            // Auch mit nur zwei Stützstellen reicht der Weg bis an den Rand.
+            for points in [[from, to], Z2PlateStackChart.dense([from, to])] {
+                let way: [CGPoint] = up.planned(points, goalPlates: gain.goal)
+                let last = try XCTUnwrap(way.last)
+                XCTAssertEqual(way.first, from)
+                XCTAssertEqual(last.x, edge - Z2PlateStackLayout.planGap, accuracy: 0.01)
+                XCTAssertGreaterThan(last.y, up.stackTop(plates: gain.goal), "endet seitlich am Stapel")
+                XCTAssertTrue(way.allSatisfy { $0.x < edge })
+            }
+            let down = Z2PlateStackLayout(width: width, height: height, highest: less.highest)
+            let high = CGPoint(x: down.todayX, y: down.dotY(level: less.level(85), plates: less.today))
+            let low = CGPoint(x: down.goalX, y: down.dotY(level: less.level(80), plates: less.goal))
+            let falling: [CGPoint] = Z2PlateStackChart.dense([high, low])
+            XCTAssertEqual(down.planned(falling, goalPlates: less.goal), falling)
         }
     }
 
