@@ -42,6 +42,11 @@ Wunsch, Korrekturen, Sprache und Land gehen beim Anfordern eines Vorschlags an d
 der KI-Dienst kann Anfragen kurz vorhalten.
 Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Liste im Code: `AppRecipe.scanContext`, Test `testOnlyListedValuesAreSent`.
 
+## Neue Gestaltung zum Testen
+„Start“ gibt es zusätzlich mit allen Schritten als Preisschild im Foto (`Sources/Views/PreisMarken.swift`, Anordnung `Sources/PreisAnordnung.swift`): der gewählte groß, offene klein, erledigte nur
+als Haken, jedes mit Strich zu seiner Stelle. Ist es zu eng, stehen dort nur Nummern. Der Preis steht immer auch unter dem Titel. Umschalten: Profil, letzte Zeile, nur in Testversionen
+(`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Eigene Bilder
 Beispielzimmer (vorher und nach jedem der fünf Schritte), Schlafzimmer, Küche und die 16 Stil-Räume: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.
 `marke/szenen/beispielzimmer.py` setzt die Schritte aufeinander: Jedes Bild übernimmt alles Unveränderte aus dem vorigen, darum springt nichts, und das Zimmer zeigt nur, was

@@ -453,3 +453,6 @@
 "keep.nothing.title" = "Nada que cambiar";
 "keep.nothing.text" = "Todas las ideas habrían sustituido algo que debe quedarse. Este intento no cuenta. Cierre la cámara y conserve menos cosas.";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

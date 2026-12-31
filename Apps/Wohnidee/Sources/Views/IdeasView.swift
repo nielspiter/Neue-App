@@ -16,6 +16,7 @@ struct IdeasView: View {
     let onProgressPhoto: (SavedRoom, Data, Bool) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var newPhoto: SavedRoom?
     /// In der Strecke angetippter Schritt; ohne Auswahl der nächste offene.
     @State private var picked: Int?
@@ -42,6 +43,7 @@ struct IdeasView: View {
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         NavigationStack {
@@ -75,14 +77,16 @@ struct IdeasView: View {
 
     private func working(_ room: SavedRoom) -> some View {
         let focus = Self.focus(room, picked: picked)
-        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: 230, most: 560)) { height in
-            RoomHero(room: room, selected: focus, marks: .selected, height: height, isUnderClock: true)
+        // Neue Gestaltung: nicht höher als im Entwurf, sonst fallen links und rechts Stellen aus dem Ausschnitt.
+        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: 230, most: isBold ? 416 : 560)) { height in
+            RoomHero(room: room, selected: focus, marks: isBold ? .prices : .selected, height: height, isUnderClock: true,
+                     onSelect: isBold ? pick : nil)
                 .overlay(alignment: .topLeading) { roomPill(room) }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, onSelect: pick)
+                Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, isTall: isBold, onSelect: pick)
                 VStack(alignment: .leading, spacing: 0) {
-                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge) }
+                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge, isRestStrong: isBold) }
                     step(room, focus).padding(.top, isLarge ? 16 : 24)
                     more(room, focus).padding(.top, 14)
                     SchrittZurueck(room: room, onChange: onChange)
@@ -121,7 +125,8 @@ struct IdeasView: View {
             if let focus, changes.indices.contains(focus) {
                 let change = changes[focus]
                 Text(change.title).font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4)
-                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(isBold ? Grundriss.strong : Grundriss.body)
+                    .foregroundStyle(isBold ? Grundriss.ink : Grundriss.mute)
             } else if changes.isEmpty {
                 Text(T("ideas.next.first")).font(Grundriss.name)
             } else {
@@ -206,8 +211,8 @@ struct IdeasView: View {
     // MARK: Erststart
 
     private var firstStart: some View {
-        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 520)) { height in
-            BeispielZimmer(height: height, selected: $exampleStep) { showsExample = true }
+        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: isBold ? 442 : 520)) { height in
+            BeispielZimmer(height: height, selected: $exampleStep, isBold: isBold) { showsExample = true }
         } content: {
             VStack(alignment: .leading, spacing: 8) {
                 exampleLine.padding(.bottom, 14)
@@ -293,6 +298,8 @@ struct UnterUhr: ViewModifier {
 struct BeispielZimmer: View {
     var height: CGFloat = 270
     @Binding var selected: Int
+    /// Neue Gestaltung: alle Schritte mit Preis im Foto.
+    var isBold = false
     let onOpen: () -> Void
     static let budget = 800
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -303,14 +310,17 @@ struct BeispielZimmer: View {
         let shown = Set(0...max(selected, 0))
         if let image = Beispielraum.image(after: selected + 1), changes.indices.contains(selected) {
             VStack(spacing: 0) {
-                RaumFoto(image: image, changes: changes, done: shown, selected: selected, marks: .selected, height: height - 36, isUnderClock: true,
-                         keepsFree: Beispielraum.keepsFree(after: selected + 1))
+                RaumFoto(image: image, changes: changes, done: shown, selected: selected, marks: isBold ? .prices : .selected,
+                         height: height - (isBold ? 42 : 36), isUnderClock: true, keepsFree: Beispielraum.keepsFree(after: selected + 1),
+                         onSelect: isBold ? choose : nil)
                     .overlay(alignment: .topLeading) { sign }
-                Budgetstrecke(changes: changes, budget: Self.budget, done: shown, selected: selected) { index in
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { selected = index }
-                }
+                Budgetstrecke(changes: changes, budget: Self.budget, done: shown, selected: selected, isTall: isBold) { choose($0) }
             }
         }
+    }
+
+    private func choose(_ index: Int) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { selected = index }
     }
 
     /// Wie der Name des Raums auf Start, hier mit „Beispiel“.

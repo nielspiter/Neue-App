@@ -453,3 +453,6 @@
 "keep.nothing.title" = "Nothing to change";
 "keep.nothing.text" = "Every idea would have replaced something you want to keep. This try does not count. Close the camera and keep fewer things.";
 "paywall.renewsLine" = "%@, renews automatically";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

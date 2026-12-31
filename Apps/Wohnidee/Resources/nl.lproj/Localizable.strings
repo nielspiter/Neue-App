@@ -453,3 +453,6 @@
 "keep.nothing.title" = "Niets te veranderen";
 "keep.nothing.text" = "Elk idee zou iets vervangen dat moet blijven. Deze poging telt niet. Sluit de camera en laat minder zoals het is.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

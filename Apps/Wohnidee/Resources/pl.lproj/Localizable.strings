@@ -453,3 +453,6 @@
 "keep.nothing.title" = "Nic do zmiany";
 "keep.nothing.text" = "Każdy pomysł zastąpiłby coś, co ma zostać. Ta próba się nie liczy. Zamknij aparat i zostaw mniej rzeczy bez zmian.";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

@@ -8,9 +8,11 @@ light
 01-einstieg -shotStage 0
 13-frage -shotStage 0 -shotIntro YES
 14-leer -shotStage 2 -seedEmpty YES
+14n-leer-neu -shotStage 2 -seedEmpty YES -lookVariant bold
 03-vorhaben -shotStage 2 -seedEmpty YES -shotPick YES
 # Hauptzustand
 02-start -shotStage 2 -seedDemo YES
+02n-start-neu -shotStage 2 -seedDemo YES -lookVariant bold
 04-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES
 37-beispiel-tisch -shotStage 2 -seedEmpty YES -shotStart beispiel -shotStep 3
 38-beispiel-pflanze -shotStage 2 -seedEmpty YES -shotStart beispiel -shotStep 5
@@ -36,10 +38,14 @@ light
 21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wohnidee.language fr
 22-fr-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe -wohnidee.language fr
 23-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
+23n-pl-start-neu -shotStage 2 -seedDemo YES -lookVariant bold -wohnidee.language pl
+23n-fr-start-neu -shotStage 2 -seedDemo YES -lookVariant bold -wohnidee.language fr
 24-pl-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES -wohnidee.language pl
 # Größte Schrift
 39-frage-groesste-schrift -shotStage 0 -shotIntro YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14n-leer-neu-groesste-schrift -shotStage 2 -seedEmpty YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 25-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-vorhaben-groesste-schrift -shotStage 2 -seedEmpty YES -shotPick YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 27-vorschlag-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -51,6 +57,8 @@ light
 32-bezahlt-groesste-schrift -shotStage 2 -seedDemo YES -shotStart bezahlt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 10-start-dunkel -shotStage 2 -seedDemo YES
+10n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+14n-leer-neu-dunkel -shotStage 2 -seedEmpty YES -lookVariant bold
 33-vorschlag-dunkel -shotStage 2 -seedEmpty YES -shotScan YES
 34-raum-dunkel -shotStage 2 -seedDemo YES -shotOpen raum
 35-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

@@ -95,7 +95,8 @@ final class VorschlagEntwurf {
 /// (Schlüsselbund, gegen Missbrauch), Abo und die geplante Erinnerung an das Ende des Gratis-Tests. Die Rückfrage sagt das.
 @MainActor
 enum AllesLoeschen {
-    static let keys = [ProposalView.stripKey, EinstiegView.storageKey, "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]
+    static let keys = [ProposalView.stripKey, EinstiegView.storageKey, "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
+                       LookVariant.storageKey]
 
     @discardableResult
     static func run(context: ModelContext, badges: BadgeStore, core: CoreServices) -> Bool {

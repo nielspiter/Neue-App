@@ -187,7 +187,8 @@ struct FotoMarken: View {
 /// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
 struct RaumFoto: View {
     /// `all`: Jeder Schritt hat seine Nummer. `selected`: nur der gewählte.
-    enum Marks { case none, selected, all }
+    /// `prices`: jeder Schritt als Schild mit Preis und Strich zu seiner Stelle (neue Gestaltung von „Start“).
+    enum Marks { case none, selected, all, prices }
 
     let image: UIImage
     var changes: [InteriorProposal.Change] = []
@@ -206,11 +207,14 @@ struct RaumFoto: View {
     /// Dinge im Bild, die keine Nummer verdecken soll, in Anteilen von Breite und Höhe des Bildes.
     var keepsFree: [CGRect] = []
     var onSelect: ((Int) -> Void)?
+    @Environment(\.uhrHoehe) private var clock
 
     var body: some View {
         GeometryReader { geo in
             let spot = marks != .none ? selected.flatMap { changes.indices.contains($0) ? changes[$0].spot : nil } : nil
-            let anchor = SpotMap.anchor(showing: spot, image: image.size, frame: geo.size, inset: 44)
+            let anchor = marks == .prices
+                ? PreisAnordnung.anchor(spots: changes.compactMap(\.spot), selected: spot, image: image.size, frame: geo.size)
+                : SpotMap.anchor(showing: spot, image: image.size, frame: geo.size, inset: 44)
             let area = SpotMap.fill(image.size, geo.size, anchor)
             ZStack(alignment: .topLeading) {
                 Image(uiImage: image).resizable()
@@ -220,7 +224,10 @@ struct RaumFoto: View {
                     .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                 // Der Schleier liegt unter den Nummern, sonst bleicht er sie aus.
                 if isUnderClock { UhrSchleier(isOnlyForDark: isBrightAtTop).frame(width: geo.size.width) }
-                if marks != .none {
+                if marks == .prices {
+                    PreisMarken(changes: changes, done: done, selected: selected, image: image.size, frame: geo.size, anchor: anchor,
+                                blocked: priceBlocked(geo.size) + things(area), onSelect: onSelect)
+                } else if marks != .none {
                     FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
                                image: image.size, frame: geo.size, anchor: anchor,
                                blocked: blocked(geo.size) + things(area), onSelect: onSelect)
@@ -239,6 +246,14 @@ struct RaumFoto: View {
         keepsFree.map {
             CGRect(x: area.minX + area.width * $0.minX, y: area.minY + area.height * $0.minY, width: area.width * $0.width, height: area.height * $0.height)
         }
+    }
+
+    /// Uhr, Name des Raums und das Schild unten links. Rechts neben dem Namen bleibt Platz.
+    private func priceBlocked(_ size: CGSize) -> [CGRect] {
+        let hours = CGRect(x: 0, y: 0, width: size.width, height: clock)
+        let name = CGRect(x: 0, y: clock, width: size.width * 0.52, height: 54)
+        let sign = tag == nil ? [] : [CGRect(x: 0, y: size.height - 46, width: size.width * 0.5, height: 46)]
+        return (isUnderClock ? [hours, name] : []) + sign
     }
 
     private func blocked(_ size: CGSize) -> [CGRect] {
@@ -283,11 +298,13 @@ struct Budgetstrecke: View {
     var selected: Int?
     /// Schmal und ohne Nummern, für Listen und Karten.
     var isSlim = false
+    /// Etwas höher, neue Gestaltung von „Start“.
+    var isTall = false
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var height: CGFloat { isSlim ? 18 : (isLarge ? 46 : 34) }
+    private var height: CGFloat { isSlim ? 18 : (isLarge ? 46 : (isTall ? 40 : 34)) }
     private var stand: BudgetStand { BudgetStand(changes: changes, done: done, budget: budget) }
 
     var body: some View {
@@ -366,6 +383,8 @@ struct BudgetZeile: View {
     let stand: BudgetStand
     /// Nur, was bezahlt ist; der Rest steht als helles Ende in der Strecke. Über dem Budget steht es immer da.
     var isShort = false
+    /// Der Rest größer und dunkel, neue Gestaltung von „Start“.
+    var isRestStrong = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -390,7 +409,13 @@ struct BudgetZeile: View {
     }
 
     @ViewBuilder private var rest: some View {
-        if !isShort || stand.isOver || stand.budget == 0, let line = stand.restLine { Text(line).foregroundStyle(stand.isOver ? Grundriss.warn : Grundriss.mute) }
+        if !isShort || stand.isOver || stand.budget == 0, let line = stand.restLine {
+            let isStrong: Bool = isRestStrong && !typeSize.isAccessibilitySize
+            let color: Color = isRestStrong ? Grundriss.ink : Grundriss.mute
+            Text(line)
+                .font(isStrong ? Grundriss.strong : (typeSize.isAccessibilitySize ? Grundriss.small : Grundriss.note))
+                .foregroundStyle(stand.isOver ? Grundriss.warn : color)
+        }
     }
 }
 

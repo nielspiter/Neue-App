@@ -17,6 +17,7 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppLanguage.storageKey) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showsManage = false
     @State private var confirmsDelete = false
     @State private var isRestoring = false
@@ -36,6 +37,7 @@ struct ProfileScreen: View {
                     planCard
                     app
                     account
+                    if LookVariant.isTestBuild { lookMenu }
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, 4)
@@ -149,6 +151,19 @@ struct ProfileScreen: View {
             .buttonStyle(.plain)
             Hairline()
         }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            AngabeZeile(title: T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title, arrow: "chevron.up.chevron.down")
+        }
+        .tint(Grundriss.ink)
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     private var languageName: String {

@@ -453,3 +453,6 @@
 "keep.nothing.title" = "Nichts zu ändern";
 "keep.nothing.text" = "Alle Ideen hätten etwas ersetzt, das bleiben soll. Dieser Versuch zählt nicht. Schließen Sie die Kamera und lassen Sie weniger so, wie es ist.";
 "paywall.renewsLine" = "%@, verlängert sich";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
