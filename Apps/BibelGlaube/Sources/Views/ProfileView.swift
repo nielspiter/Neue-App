@@ -19,6 +19,7 @@ struct ProfileView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 56
 
     /// Neue Gestaltung (nur Testversionen). In den Bedienungshilfen-Größen gilt die bisherige: Dort braucht der Text die ganze Breite.
+    private var isLargeBold: Bool { typeSize.isAccessibilitySize && LookVariant.shown(lookRaw) == .bold }
     private var isBold: Bool { !typeSize.isAccessibilitySize && LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
@@ -102,7 +103,16 @@ struct ProfileView: View {
                 .accessibilityHint(T("me.allBooks"))
                 .accessibilityAddTraits([.isButton, .isHeader])
                 .accessibilityAction { nav.mePath.append(.shelf) }
-            if !isBold { wideBook(read) }
+            if isLargeBold {
+                // Größte Schrift in der neuen Gestaltung: dasselbe aufgefächerte Buch, ganz im Bild.
+                FanBookPicture(read: read)
+                    .frame(width: Self.fanWidth(screen: UIScreen.main.bounds.size))
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, -24)
+                    .padding(.top, 8)
+            } else if !isBold {
+                wideBook(read)
+            }
             if !recent.isEmpty {
                 // Erst die angefangenen Bücher mit eigener Überschrift, dann mit Abstand die übrigen Bereiche.
                 Text(T("picker.recent"))
