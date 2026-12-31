@@ -16,10 +16,17 @@ extension ScreenshotSupport {
         case beforeLunch, day, planned, inside, over
         /// Plan steht, noch nichts eingetragen.
         case first
+        /// Nur die Tofu-Pfanne von heute, sonst noch nichts.
+        case few
     }
 
     nonisolated static var plateDay: PlateDay? {
         PlateDay(rawValue: UserDefaults.standard.string(forKey: "shotPlateDay") ?? "")
+    }
+
+    /// `-shotMealsNow lunch`: Reiter „Mahlzeiten“ (neue Gestaltung) mit dieser Tageszeit offen, unabhängig von der Uhr.
+    nonisolated static var mealsKind: TodayTimeGroups.Kind? {
+        TodayTimeGroups.Kind(rawValue: UserDefaults.standard.string(forKey: "shotMealsNow") ?? "")
     }
 
     /// Merker: Der Bestand auf dem Gerät stammt aus `seedPlateDay`.
@@ -133,7 +140,7 @@ extension ScreenshotSupport {
         Z2TargetRange.saveCustom(nil, for: .gain, defaults: defaults)
         defaults.set(true, forKey: plateDaySeededKey)
         let calendar = Calendar.app
-        let isFirst: Bool = kind == .first
+        let isFirst: Bool = kind == .first || kind == .few
         let span: Int = isFirst ? 0 : plateWeeks * 7
         let start: Date = calendar.date(byAdding: .day, value: -span, to: now) ?? now
         planStore.plan = platePlan(startKg: isFirst ? plateNowKg : plateStartKg, start: start, calendar: calendar)
@@ -145,6 +152,9 @@ extension ScreenshotSupport {
             }
             seedPlatePast(context: context, now: now, calendar: calendar)
             seedPlateToday(kind, context: context, now: now, calendar: calendar)
+        }
+        if kind == .few, let tofu = plateDishes["tofu"] {
+            context.insert(plateMeal(tofu, at: (13, 15), day: now, photo: platePhoto(tofu.photo), calendar: calendar))
         }
         HeldMeals.clear(defaults)
         if defaults.bool(forKey: "shotHeld") { seedHeld(context: context, now: now, calendar: calendar) }

@@ -1030,3 +1030,17 @@ dark
 light
 90-foto-kein-netz-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotErrorState offline -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 91-strichcode-unbekannt-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Neue Gestaltung „Mahlzeiten“: heute und neu mit denselben Beispieldaten, offen ist immer der Mittag (`-shotMealsNow`).
+light
+92-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -shotMealsNow lunch
+93-mahlzeiten-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -shotMealsNow lunch -lookVariant bold
+94-mahlzeiten-wenig -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay few -startTab meals -shotMealsNow lunch
+95-mahlzeiten-neu-wenig -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay few -startTab meals -shotMealsNow lunch -lookVariant bold
+96-mahlzeiten-neu-leer -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -startTab meals -shotMealsNow lunch -lookVariant bold
+97-mahlzeiten-neu-schutz -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -seedED YES -startTab meals -shotMealsNow lunch -lookVariant bold
+98-mahlzeiten-neu-pl -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -shotMealsNow lunch -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+99-mahlzeiten-neu-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -shotMealsNow lunch -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+100-mahlzeiten-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -shotMealsNow lunch -lookVariant bold
+light

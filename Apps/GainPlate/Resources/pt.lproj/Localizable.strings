@@ -6126,3 +6126,9 @@
 "z2b.code.step.write" = "Copia os valores nutricionais da embalagem";
 "z2b.code.step.name" = "Adiciona um nome e guarda";
 "z2b.code.step.amount" = "Escolhe a quantidade e regista";
+
+/* Neue Gestaltung zum Testen: Mahlzeiten */
+"z2b.meals.other" = "Outra refeição";
+"z2b.meals.other.log" = "registar";
+"z2b.meals.hint" = "O que já registaste uma vez, voltas a registar aqui com um toque.";
+"z2b.meals.plan" = "Semana e compras";

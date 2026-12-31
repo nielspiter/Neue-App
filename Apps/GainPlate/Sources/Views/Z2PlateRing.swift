@@ -411,6 +411,11 @@ enum Z2PlateImages {
     /// wechselt nie (eine neue Aufnahme ist ein neuer Eintrag), darum reicht die Kennung.
     static func mini(id: UUID, load: () -> Data?) -> UIImage? { stored("\(id.uuidString)-mini", edge: 160, load: load) }
 
+    /// Für ein einzelnes Gericht (neue Seite „Mahlzeiten“): klein für die Zeile, sonst für einen Teller bis 160 Punkt.
+    static func dish(_ name: String, isMini: Bool, load: () -> Data?) -> UIImage? {
+        stored(name + (isMini ? "-mini" : "-dish"), edge: isMini ? 160 : 480, load: load)
+    }
+
     private static func stored(_ name: String, edge: CGFloat, load: () -> Data?) -> UIImage? {
         let key: NSString = name as NSString
         if let known = cache.object(forKey: key) { return known }

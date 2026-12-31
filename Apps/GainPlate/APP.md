@@ -708,3 +708,6 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Neue Gestaltung, schwache Zustände (nur Testfassungen, `LookVariant.bold`):** `Z2BoldStates` zeigt ein gescheitertes oder abgelehntes Foto
   als eigene Karte mit Foto, Grund und nächstem Schritt und den unbekannten Strichcode als Seite mit Code zum Vergleichen und drei Schritten.
   Wege und Regeln kommen unverändert aus `Z2ErrorStates` und `NewBarcodeLogic`. Fotozeilen 82 bis 91.
+- **Neue Gestaltung, Mahlzeiten (nur Testfassungen, `LookVariant.bold`):** `Z2BoldMeals` zeigt die Tageszeit von jetzt als Teller im Raster,
+  die anderen zugeklappt als Zeile. Auf- und Zugeklapptes gilt bis zum Tageswechsel (`Z2MealFolds`). Wochenplan, Einkaufsliste und feste
+  Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben. Fotozeilen 92 bis 100.

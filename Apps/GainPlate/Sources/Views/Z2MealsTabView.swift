@@ -45,6 +45,11 @@ struct Z2MealsTabView: View {
     @State private var dayAsk = DayAsk()
     /// Ab Werk (ohne Vorschau-Plätze 2/3 und ohne „Zuletzt gegessen“-Vorschau) gilt die Auswahl des Inhabers vom 13.12.
     private var usesListTabs: Bool { !mealsRank2 && !mealsRank3 && !previewRecent }
+    /// Neue Gestaltung zum Testen: Teller im Raster, nur die Tageszeit von jetzt offen (`Z2BoldMeals`).
+    @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
+    private var isBold: Bool { usesListTabs && LookVariant.isBold(lookVariant) }
+    @State private var listArea: CGSize = .zero
+    @State private var scrollTarget: String?
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
     private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -148,7 +153,7 @@ struct Z2MealsTabView: View {
                         Z2Motion.change { savedOpen = true }
                     }
                 }
-                if !mealsRank3, !usesListTabs || listTab == .all {
+                if !mealsRank3, !isBold, !usesListTabs || listTab == .all {
                     // GP-0355 (Video 10.12., E14): Übersicht Frühstück, Mittag, Abend, Zwischendurch (immer alle vier,
                     // beim Suchen nur die mit Treffern), je mit „Eintragen“ und den früheren Gerichten dieser Tageszeit.
                     ForEach(overviewGroups(lastEaten)) { group in
@@ -198,17 +203,20 @@ struct Z2MealsTabView: View {
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0370 (P3): Wochenplan, Einkaufsliste und feste Mahlzeiten standen nur tief im Profil.
-                if usesListTabs, query.trimmingCharacters(in: .whitespaces).isEmpty, ProtectionGate.shows(.weekPlan, gate) {
+                if usesListTabs, !isBold, showsPlan {
                     sectionTitle(T("gp370.plan.title"))
                     planCard
                 }
                 Z2BottomRoom()
+                    .id(Z2BoldMeals.rowID(Z2BoldMeals.endID))
             }
             .listStyle(.plain)
+            .modifier(Z2BoldMealsScroll(target: $scrollTarget))
             .dayAsk(dayAsk)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
+            .background { if isBold { Z2BoldMealsArea(size: $listArea) } }
             .background(style.background.color)
             .z2BottomFade(height: Self.fade)
             .scrollDismissesKeyboard(.immediately)
@@ -380,13 +388,92 @@ struct Z2MealsTabView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
         }
-        let shown: [Z2MealsTab.Entry] = Z2ShortList.shown(entries, expanded: listTabOpen)
-        ForEach(shown) { entry in
-            listTabRow(entry, edge: (entry.id == shown.first?.id, entry.id == shown.last?.id))
+        if isBold {
+            boldList
+        } else {
+            let shown: [Z2MealsTab.Entry] = Z2ShortList.shown(entries, expanded: listTabOpen)
+            ForEach(shown) { entry in
+                listTabRow(entry, edge: (entry.id == shown.first?.id, entry.id == shown.last?.id))
+            }
+            moreRow(Z2ShortList.moreCount(total: entries.count, expanded: listTabOpen)) {
+                Z2Motion.change { listTabOpen = true }
+            }
         }
-        moreRow(Z2ShortList.moreCount(total: entries.count, expanded: listTabOpen)) {
-            Z2Motion.change { listTabOpen = true }
+    }
+
+    /// Wege zum Vorplanen: nur ohne Suche und nicht im Schutzfall.
+    private var showsPlan: Bool {
+        query.trimmingCharacters(in: .whitespaces).isEmpty && ProtectionGate.shows(.weekPlan, gate)
+    }
+
+    // MARK: Neue Gestaltung
+
+    private var boldList: some View {
+        let isSearching: Bool = !query.trimmingCharacters(in: .whitespaces).isEmpty
+        let groups: [Z2BoldDishGroup] = listTab == .all ? boldTimeGroups : [boldTabGroup]
+        return Z2BoldMeals(groups: groups, isSearching: isSearching,
+                           isFew: listTab == .all && Z2BoldMealsLayout.isFew(dishes: groups.reduce(0) { $0 + $1.dishes.count }),
+                           showsPlan: showsPlan, screen: listArea, scrollTarget: $scrollTarget,
+                           onAdd: { kind in
+                               mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),
+                                                                slots: MealSlots.decode(slotsRaw))
+                           },
+                           onPlan: { page in steps.open(.settings(SettingsRoute(page: page))) })
+    }
+
+    /// Die Tageszeiten in ihrer Reihenfolge, danach Gemerktes, das noch nie gegessen wurde.
+    private var boldTimeGroups: [Z2BoldDishGroup] {
+        let now: TodayTimeGroups.Kind = ScreenshotSupport.mealsKind ?? TodayTimeGroups.kind(for: .now)
+        let recent: [Meal] = shownRecent
+        var out: [Z2BoldDishGroup] = overviewGroups([]).map { group in
+            Z2BoldDishGroup(id: group.kind.rawValue, title: T(Z2MealsTab.overviewTitleKey(group.kind)), kind: group.kind,
+                            dishes: group.meals.map { boldDish($0) }, opensByItself: group.kind == now)
         }
+        let eaten: Set<String> = Set(recent.map { Z2MealsTab.key($0.name) })
+        let only: [FavoriteMeal] = shownFavorites.filter { !eaten.contains(Z2MealsTab.key($0.name)) }
+        if !only.isEmpty {
+            out.append(Z2BoldDishGroup(id: "saved", title: T("gp294.saved"), kind: nil,
+                                       dishes: only.map { boldDish($0) }, opensByItself: recent.isEmpty))
+        }
+        return out
+    }
+
+    /// „Zuletzt“ und „Gemerkt“: eine Liste ohne Überschrift, der Reiter nennt sie schon.
+    private var boldTabGroup: Z2BoldDishGroup {
+        let recent: [Meal] = shownRecent
+        let saved: [FavoriteMeal] = shownFavorites
+        let dishes: [Z2BoldDish] = listEntries.compactMap { entry -> Z2BoldDish? in
+            switch entry.source {
+            case .recent: return recent.first { Z2MealsTab.key($0.name) == entry.id }.map { boldDish($0) }
+            case .saved: return saved.first { Z2MealsTab.key($0.name) == entry.id }.map { boldDish($0) }
+            }
+        }
+        return Z2BoldDishGroup(id: "tab." + listTab.rawValue, title: "", kind: nil, dishes: dishes)
+    }
+
+    private func boldDish(_ meal: Meal) -> Z2BoldDish {
+        Z2BoldDish(id: Z2MealsTab.key(meal.name), name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                   picture: { isMini in boldPicture(meal.name, own: meal, isMini: isMini) },
+                   log: { again(meal.repeated()) })
+    }
+
+    private func boldDish(_ favorite: FavoriteMeal) -> Z2BoldDish {
+        Z2BoldDish(id: Z2MealsTab.key(favorite.name), name: favorite.name,
+                   detail: showsNumbers ? favorite.kcalText : nil,
+                   picture: { isMini in boldPicture(favorite.name, own: nil, isMini: isMini) },
+                   log: { again(favorite.booking()) })
+    }
+
+    /// Dieselbe Wahl wie `photo(of:)`, aber verkleinert und zwischengespeichert. Das eigene Foto zuerst: So wird meistens
+    /// kein anderer Eintrag gelesen.
+    private func boldPicture(_ name: String, own: Meal?, isMini: Bool) -> UIImage? {
+        if let own, let image = Z2PlateImages.dish(own.id.uuidString, isMini: isMini, load: { own.photo }) { return image }
+        let key: String = Z2MealsTab.key(name)
+        if let other = meals.first(where: { Z2MealsTab.key($0.name) == key && $0.photo != nil }) {
+            return Z2PlateImages.dish(other.id.uuidString, isMini: isMini, load: { other.photo })
+        }
+        guard let saved = favorites.first(where: { Z2MealsTab.key($0.name) == key && $0.photo != nil }) else { return nil }
+        return Z2PlateImages.dish("saved-\(key)-\(saved.created.timeIntervalSince1970)", isMini: isMini, load: { saved.photo })
     }
 
     private var listEntries: [Z2MealsTab.Entry] {
