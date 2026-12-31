@@ -1191,6 +1191,13 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertGreaterThan(OfferView.terms(trial, promise: .sure, today: date(14, 9)).count, text.count)
         XCTAssertEqual(OfferView.terms(trial, promise: .ifAllowed, today: date(14, 9)), text, "Nur zusagen, was sicher kommt")
         XCTAssertEqual(OfferView.terms(plain, promise: .sure, today: date(14, 9)), OfferView.terms(plain, promise: .none))
+        // Große Schrift: Diese Zeile bleibt fest am Knopf.
+        for offer in [trial, plain] {
+            let line = OfferView.renewal(offer)
+            XCTAssertTrue(line.contains(offer.price) && line.contains(offer.period), line)
+            XCTAssertTrue(line.hasSuffix(T("paywall.renewsLine", "")), line)
+            XCTAssertFalse(line.contains("%"), line)
+        }
     }
 
     // MARK: Bericht

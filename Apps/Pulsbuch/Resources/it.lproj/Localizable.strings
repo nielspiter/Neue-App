@@ -357,3 +357,4 @@
 "look.bold" = "Nuovo";
 "paywall.notrial" = "senza giorni gratis";
 "time.ago" = "%d giorni fa";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";

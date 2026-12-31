@@ -129,7 +129,7 @@ struct OfferView: View {
         if isLarge {
             pinned {
                 // Größte Schrift: Titel und beide Preise im ersten Ausschnitt. Danach Bedingungen, der Vergleich klein als Bild
-                // und was Premium ist. Unten bleibt nur der Knopf fest.
+                // und was Premium ist. Unten bleibt nur der Knopf fest, mit Betrag, Zeitraum und Verlängerung.
                 VStack(alignment: .leading, spacing: 14) {
                     title
                     plans; terms
@@ -188,19 +188,22 @@ struct OfferView: View {
     private func bold(_ height: CGFloat, digits: CGFloat = 40, isTight: Bool = false, hasNote: Bool = false,
                       showsName: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            picture(1.1, digits: digits, bars: height)
+            // Inhalte behalten ihre Höhe, nur die Abstände geben nach. Sonst nehmen die Abstände dem Bild den Platz weg, und die Seite
+            // ragt unter die Uhr.
+            picture(1.1, digits: digits, bars: height).fixedSize(horizontal: false, vertical: true)
             air(isTight ? 6 : 14, upTo: 44)
-            benefits(isTight: isTight, showsName: showsName)
+            benefits(isTight: isTight, showsName: showsName).fixedSize(horizontal: false, vertical: true)
             air(isTight ? 6 : 14, upTo: 36)
-            plans
+            plans.fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 4) {
                 terms
                 if hasNote { NotADoctorLine() }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, isTight ? 4 : 8)
             // Mit dem Rand des Fußes darunter sind es 16 Punkte.
             Spacer(minLength: isTight ? 4 : 12).layoutPriority(-1)
-            footer.padding(.horizontal, -Praxis.gutter)
+            footer.fixedSize(horizontal: false, vertical: true).padding(.horizontal, -Praxis.gutter)
             air(isTight ? 0 : 8, upTo: 24)
         }
         .padding(.horizontal, Praxis.gutter)
@@ -480,6 +483,17 @@ struct OfferView: View {
                 .buttonStyle(ActionButtonStyle())
                 .disabled(isBuying)
                 .accessibilityIdentifier("offer.buy")
+                // Große Schrift: Die Bedingungen rollen mit, Betrag, Zeitraum und Verlängerung bleiben am Knopf.
+                if isLarge {
+                    Text(Self.renewal(selected))
+                        .font(Praxis.text(15, relativeTo: .footnote, max: 24))
+                        .foregroundStyle(Praxis.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 6)
+                        .accessibilityIdentifier("offer.renewal")
+                }
             }
             if !isLarge { links }
         }
@@ -498,6 +512,11 @@ struct OfferView: View {
                 .foregroundStyle(isLarge ? Praxis.ink : Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// „danach 39,99 € pro Jahr, verlängert sich“; ohne Probezeit ohne „danach“.
+    static func renewal(_ offer: Offer) -> String {
+        T("paywall.renewsLine", coreText(offer.trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", offer.price, offer.period))
     }
 
     /// Probezeit, erster Abbuchungstag, Preis, Verlängerung und Kündigung in zwei Zeilen. Die Erinnerung steht nur da, wenn sie sicher kommt.
