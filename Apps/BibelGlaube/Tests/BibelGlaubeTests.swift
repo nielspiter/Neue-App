@@ -538,8 +538,11 @@ final class BibelGlaubeTests: XCTestCase {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
         }
+        for name in ["buch-ich-weiss", "buch-ich-gold"] {
+            XCTAssertEqual(try XCTUnwrap(BookImage.file(name), name).size, GiltEdge.wholeSize, name)
+        }
         // Bilder mit Seiten und Einband haben eine eigene Fassung für das dunkle Aussehen, gleich groß wie die helle.
-        let closed = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
+        let closed = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold", "buch-ich-weiss", "buch-ich-gold"]
         let grounds = (1...BookLeaf.most).map { BookImage.ground($0) }
         let opened = ["buch-einstieg", "buch-geschafft"] + grounds
         for name in closed + opened {
@@ -2511,6 +2514,12 @@ final class CoreTextTests: XCTestCase {
                 XCTAssertEqual(thread.maxX, max(from, to), accuracy: 0.5)
                 XCTAssertLessThan(thread.width, PlusPage.columnWidth / 2, "Der Strich endet in der eigenen Spalte")
             }
+        }
+        // Das Buch selbst (90 Prozent der Bildhöhe) ist auf jedem Bildschirm 130 bis 135 Punkt hoch.
+        for (width, height) in [(375, 812), (393, 852), (402, 874), (420, 912)] as [(CGFloat, CGFloat)] {
+            let high: CGFloat = 183 * PlusPage.bookZoom(screen: height) * width / 393
+            XCTAssertGreaterThanOrEqual(high, 129, "\(height)")
+            XCTAssertLessThanOrEqual(high, 136, "\(height)")
         }
         let middles = (0..<3).map { PlusPage.columnMiddle($0) }
         XCTAssertEqual(middles[1] - middles[0], middles[2] - middles[1], accuracy: 0.01)

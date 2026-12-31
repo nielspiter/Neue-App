@@ -6,6 +6,7 @@ import PhotoCore
 /// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
 /// blau = jetzt dran, bei Rückstand jeder offene Tag). Darunter nur die laufende Woche und was morgen kommt. Eine Hauptaktion: das nächste
 /// offene Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6 offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
+/// In der neuen Gestaltung steht der Knopf direkt unter den Tagesfeldern, dahinter folgen „Morgen“, „Alle Tage“ und die fertigen Pläne.
 /// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan liegt hier das Buch des ersten Plans, bereit zum Beginnen.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
@@ -29,9 +30,13 @@ struct PlansView: View {
         return rest.filter { $0.progress.isDue(now: nav.today) } + rest.filter { !$0.progress.isDue(now: nav.today) }
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung (nur Testversionen): Der Knopf steht bei den Tagen. Bei großer Schrift bliebe er dort unter dem ersten Bild, dann
+    /// gilt die bisherige.
+    private var isBold: Bool { typeSize <= .xLarge && LookVariant.shown(lookRaw) == .bold }
     /// Laufen weitere Pläne oder ist einer fertig, ist das Buch etwas kleiner: Sie stehen dann schon im ersten Bild.
     private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
-    /// Niedriger Bildschirm: Dort bleibt das Buch dann noch kleiner.
+    /// Niedriger Bildschirm: Dort bleibt das Buch dann noch kleiner, in der neuen Gestaltung immer, damit der Knopf zu sehen ist.
     private var isLow: Bool { PlusPage.isLow(screen: UIScreen.main.bounds.height) }
 
     var body: some View {
@@ -62,7 +67,7 @@ struct PlansView: View {
                 .padding(.bottom, 28)
             }
             .statusBarCover()
-            .bottomAction(isFixed: selected != nil && !isLarge, gap: 20) { NextChapterButton(enrollment: selected) }
+            .bottomAction(isFixed: selected != nil && !isLarge && !isBold, gap: 20) { NextChapterButton(enrollment: selected) }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { id in
@@ -144,7 +149,8 @@ struct PlansView: View {
             }
             PlanWeek(plan: plan, progress: e.progress, overdue: Set(overdue), today: nav.today) { open(plan, day: $0) }
                 .padding(.top, 14)
-                .padding(.bottom, 16)
+                .padding(.bottom, 20)
+            if isBold { NextChapterButton(enrollment: e).padding(.bottom, 24) }
             Rectangle().fill(Palette.line).frame(height: 1)
             if overdue.isEmpty { nextRow(e, plan: plan) } else { continueRow(e) }
             Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
@@ -221,6 +227,11 @@ struct PlansView: View {
 
     // MARK: Planbuch
 
+    private func bookWidth(small: CGFloat, medium: CGFloat, large: CGFloat) -> CGFloat {
+        if isLow, hasMore || isBold { return small }
+        return hasMore ? medium : large
+    }
+
     /// Alle Tage des Plans als stehende Blätter. Kurze Pläne (bis sieben Tage) nehmen das Buch von „Heute“. Tipp öffnet „Alle Tage“.
     private func planBook(_ e: PlanEnrollment, plan: ReadingPlan, overdue: [Int]) -> some View {
         let done = Set(e.completedDays)
@@ -230,12 +241,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: hasMore ? (isLow ? 210 : 260) : 290)
+                        .frame(maxWidth: bookWidth(small: 210, medium: 260, large: 290))
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: hasMore ? (isLow ? 240 : 304) : 352)
+                        .frame(maxWidth: bookWidth(small: 240, medium: 304, large: 352))
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)

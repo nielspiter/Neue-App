@@ -170,18 +170,24 @@ struct PlusPage: View {
         // Mit der Zeitleiste ist der Kaufbereich höher: Auf mittleren Bildschirmen rückt der Rest dafür zusammen.
         let isTight = isRoomy && UIScreen.main.bounds.height < 890
         headline.padding(.top, 3)
-        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isTight ? 8 : (isRoomy ? 14 : 10)) }
-        VStack(alignment: .leading, spacing: 1) {
+        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isTight ? 8 : (isRoomy ? 18 : 16)) }
+        // Der Nutzen führt, was gratis bleibt, steht leiser darunter.
+        VStack(alignment: .leading, spacing: 2) {
             Text(T("plus.unlimited"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(T("plus.sub"))
+                .font(.subheadline)
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .font(isRoomy ? .body : .subheadline)
-        .foregroundStyle(Palette.ink)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, isTight ? 12 : 16)
-        offerRows.padding(.top, isTight ? 14 : 18)
+        .padding(.top, isTight ? 12 : (isLow ? 14 : 18))
+        // Das kleinere Buch lässt Platz: Er liegt über den Preisen und um den Knopf.
+        offerRows.padding(.top, isLow || isTight ? 18 : (isRoomy ? 32 : 28))
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, isLow ? 78 : (isRoomy ? 60 : 56))
+        facts.padding(.top, isLow ? 78 : (isTight ? 62 : (isRoomy ? 66 : 72)))
     }
 
     /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
@@ -189,7 +195,7 @@ struct PlusPage: View {
     @ViewBuilder
     private var largeContent: some View {
         headline.padding(.top, 12)
-        sentence(T("plus.unlimited")).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
+        sentence(T("plus.unlimited")).fontWeight(.semibold).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
         offerRows.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 18)
         // Auch hier begrenzt: Sonst wären Nebensätze größer als der Titel.
         Group {
@@ -257,17 +263,20 @@ struct PlusPage: View {
     nonisolated static let columnWidth: CGFloat = 115
     nonisolated static let nameWidth: CGFloat = 107
     /// Abstand vom Bild bis zu den Namen; bis kurz davor reichen die Striche.
-    nonisolated private static let nameGap: CGFloat = 8
+    nonisolated private static let nameGap: CGFloat = 18
+    /// So weit steht das Buch rechts der Mitte: Dann sind die Striche zur ersten und zur letzten Spalte etwa gleich lang.
+    nonisolated static let bookShift: CGFloat = 12
 
     /// Mitte der Spalte `place`, in den Maßen von 393 pt Breite.
     nonisolated static func columnMiddle(_ place: Int) -> CGFloat { 24 + columnWidth * (CGFloat(place) + 0.5) }
 
-    /// Hoher Bildschirm: Die Zeitleiste steht fest über dem Knopf. Dafür ist das Buch dort kleiner (rund 165 bis 180 Punkt hoch).
+    /// Hoher Bildschirm: Die Zeitleiste steht fest über dem Knopf.
     nonisolated static func isRoomy(screen height: CGFloat) -> Bool { height >= 830 }
-    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { height >= 890 ? 0.88 : (height >= 830 ? 0.81 : 1) }
+    /// Das Buch selbst ist überall 130 bis 135 Punkt hoch, damit Nutzen, Preise und Knopf Luft haben.
+    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { height >= 890 ? 0.68 : (height >= 830 ? 0.71 : 0.76) }
 
     /// Mitte des Bändchens `place` auf dem Bildschirm, in den Maßen von 393 pt Breite; das Bild wächst und schrumpft um seine Mitte.
-    nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place].x * zoom - (zoom - 1) * 196.5 }
+    nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place].x * zoom - (zoom - 1) * 196.5 + bookShift }
 
     /// So groß, dass auch das längste Wort („Pocieszenie“) und die Dauer („in 30 Tagen“) ungetrennt in die Spalte passen.
     private var nameSize: CGFloat {
@@ -295,6 +304,7 @@ struct PlusPage: View {
             BookScene(name: "buch-plus")
                 .frame(width: width * zoom)
                 .frame(width: width)
+                .offset(x: Self.bookShift * scale)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(planLines.lines.prefix(Self.ribbonEnds.count).enumerated()), id: \.offset) { place, line in
                     Text(PlusText.columnName(line.plan.title))
@@ -505,7 +515,8 @@ struct PlusPage: View {
     // MARK: Kaufbereich
 
     private var buyArea: some View {
-        VStack(spacing: 0) {
+        let isTight = UIScreen.main.bounds.height < 890
+        return VStack(spacing: 0) {
             // Große Schrift: Die Bedingungen rollen mit, der Betrag nach den Gratis-Tagen steht deshalb fest über dem Knopf.
             if isLargeType, let selected, selected.trialDays > 0 {
                 Text(T("plus.then", selected.price.unbroken, selected.period))
@@ -514,10 +525,10 @@ struct PlusPage: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.bottom, 8)
             }
-            if !isLargeType, Self.isRoomy(screen: UIScreen.main.bounds.height) { timeline.padding(.bottom, 10) }
+            if !isLargeType, Self.isRoomy(screen: UIScreen.main.bounds.height) { timeline.padding(.bottom, isTight ? 16 : 20) }
             buyButton
             if !isLargeType {
-                finePrint.padding(.top, 8)
+                finePrint.padding(.top, isTight ? 8 : 12)
                 links
             }
         }

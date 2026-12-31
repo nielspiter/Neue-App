@@ -14,6 +14,23 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
     }
 
+    /// „Ich“: Das Buch neben der Zahl ist ganz im Bild, sein Gold liegt nur auf den Seiten, und links bleibt Platz für Zahl und Text.
+    @MainActor
+    func testWholeBookStandsBesideTheNumber() {
+        let total = Bible.totalChapters
+        let gold = GiltEdge.path([0..<total], total: total, edges: GiltEdge.wholeEdges).boundingRect
+        XCTAssertGreaterThan(gold.minX, 0)
+        XCTAssertGreaterThan(gold.minY, 0)
+        XCTAssertLessThan(gold.maxX, GiltEdge.wholeSize.width)
+        XCTAssertLessThan(gold.maxY, GiltEdge.wholeSize.height)
+        XCTAssertGreaterThan(GiltEdge.path([0..<total], total: total).boundingRect.maxX, GiltEdge.size.width, "bisher rechts angeschnitten")
+        for width in [320, 375, 393, 440] as [CGFloat] {
+            let book = ProfileView.besideWidth(screen: width)
+            XCTAssertLessThanOrEqual(book, 210)
+            XCTAssertGreaterThanOrEqual(width - 48 - book * 0.94, 125, "\(width)")
+        }
+    }
+
     /// Auf jedem Bildschirm und bei jeder Kapitelzahl ist das Buch ganz zu sehen und die Zahlen stehen unter dem Vers.
     func testWholeBookFitsBetweenVerseAndPlan() {
         for width in [320, 375, 393, 440] as [CGFloat] {

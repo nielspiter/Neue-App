@@ -5,7 +5,7 @@ import PhotoCore
 /// Profil „Ich“: groß die Zahl der gelesenen Kapitel mit dem Stand in Büchern, darunter die ganze Bibel als geschlossenes Buch, dessen
 /// Schnitt an den gelesenen Stellen golden ist, und die zuletzt gelesenen Bücher, jedes mit seinem eigenen Schnitt. Darunter die letzte Markierung in ihrer Farbe, Gebete und die Lesetage der
 /// letzten Woche als Blätter. Der Stand führt zu allen 66 Büchern; die Herkunft der Texte steht in den Einstellungen.
-/// Die Einstellungen stehen oben rechts.
+/// Die Einstellungen stehen oben rechts. In der neuen Gestaltung steht das Buch kleiner und ganz rechts neben der Zahl.
 struct ProfileView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppNav.self) private var nav
@@ -15,7 +15,11 @@ struct ProfileView: View {
     @Query private var readChapters: [ReadChapter]
     @Query private var readingDays: [ReadingDay]
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 56
+
+    /// Neue Gestaltung (nur Testversionen). In den Bedienungshilfen-Größen gilt die bisherige: Dort braucht der Text die ganze Breite.
+    private var isBold: Bool { !typeSize.isAccessibilitySize && LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         @Bindable var nav = nav
@@ -82,36 +86,93 @@ struct ProfileView: View {
         let recent = Shelf.recent(ReadingLog.lastRead(chapters: readChapters, enrollments: enrollments), read: read, most: 3)
         return VStack(alignment: .leading, spacing: 0) {
             // Zuerst die eigene Zahl mit dem ganzen Stand, dann das Buch dazu. Alles zusammen führt zu den 66 Büchern.
-            Button { nav.mePath.append(.shelf) } label: { standing(read).contentShape(Rectangle()) }
+            Button { nav.mePath.append(.shelf) } label: {
+                Group {
+                    if isBold { boldStanding(read) } else { standing(read) }
+                }
+                .contentShape(Rectangle())
+            }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("book.chapters", read.count, Bible.totalChapters) + ", " + begun(read))
                 .accessibilityHint(T("me.allBooks"))
                 .accessibilityAddTraits([.isButton, .isHeader])
                 .accessibilityAction { nav.mePath.append(.shelf) }
-            Button { nav.mePath.append(.shelf) } label: {
-                // Das Buch ragt rechts aus dem Bild; kleiner bleibt es an diesem Rand.
-                GiltBook(read: read)
-                    .frame(width: UIScreen.main.bounds.width * Self.bookShare)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .contentShape(Rectangle())
-            }
-                .buttonStyle(.plain)
-                .padding(.horizontal, -24)
-                // Das Bild hat oben 10 und unter dem Schatten 14 pt leeren Rand. Oben bleiben zum Stand 18 pt Luft.
-                .padding(.top, 8)
-                .padding(.bottom, -14)
-                // Unter den Texten, damit sein leerer Rand ihnen keinen Tipp nimmt.
-                .zIndex(-1)
-                // Dasselbe tut der Stand darüber.
-                .accessibilityHidden(true)
+            if !isBold { wideBook(read) }
             if !recent.isEmpty {
-                SectionLabel(T("picker.recent")).padding(.top, 6)
+                // Erst die angefangenen Bücher mit eigener Überschrift, dann mit Abstand die übrigen Bereiche.
+                Text(T("picker.recent"))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, isBold ? 24 : 10)
                 ForEach(recent, id: \.code) { bookRow($0, read: read) }
             }
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 8 : 14)
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 12 : 24)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Das Buch ragt rechts aus dem Bild; kleiner bleibt es an diesem Rand.
+    private func wideBook(_ read: Set<ChapterRef>) -> some View {
+        Button { nav.mePath.append(.shelf) } label: {
+            GiltBook(read: read)
+                .frame(width: UIScreen.main.bounds.width * Self.bookShare)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, -24)
+        // Das Bild hat oben 10 und unter dem Schatten 14 pt leeren Rand. Oben bleiben zum Stand 18 pt Luft.
+        .padding(.top, 8)
+        .padding(.bottom, -14)
+        // Unter den Texten, damit sein leerer Rand ihnen keinen Tipp nimmt.
+        .zIndex(-1)
+        // Dasselbe tut der Stand darüber.
+        .accessibilityHidden(true)
+    }
+
+    /// Breite des ganzen Buchs neben der Zahl. Links bleibt Platz für „Kapiteln gelesen“.
+    nonisolated static func besideWidth(screen width: CGFloat) -> CGFloat { min((width - 48) * 0.56, 210) }
+
+    /// Links groß die Zahl, rechts daneben das ganze Buch, darunter in einer Zeile, wie viele Bücher begonnen sind.
+    private func boldStanding(_ read: Set<ChapterRef>) -> some View {
+        let width = Self.besideWidth(screen: UIScreen.main.bounds.width)
+        let size = countSize * 1.25
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(read.count)")
+                        .font(.system(size: size, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.vertical, -size * 0.07)
+                    Text(T("me.chaptersOf", Bible.totalChapters))
+                        .font(.body)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                GiltBook(read: read, isWhole: true)
+                    .frame(width: width)
+                    // Rechts hat das Bild etwas leeren Rand: Der Einband endet an der Kante der Zeilen darunter.
+                    .padding(.trailing, -width * 0.06)
+            }
+            HStack(spacing: 8) {
+                Text(begun(read))
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                RowArrow()
+            }
+            .frame(minHeight: 32)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func begun(_ read: Set<ChapterRef>) -> String { T("shelf.begun", Shelf.started(read: read), Bible.books.count) }
