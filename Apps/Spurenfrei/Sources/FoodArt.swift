@@ -107,7 +107,7 @@ enum ResultPlate: Equatable {
     case foods
     /// Fragezeichen: unlesbar, unklar oder noch keine Allergene gewählt.
     case question
-    /// Blaugrau mit „Keine Garantie“, nie grün.
+    /// Blaugrau mit dem Rat zum Etikett, nie grün; „keine Garantie“ steht in der Überschrift.
     case noHit
 
     static func of(_ verdict: Verdict) -> ResultPlate {

@@ -115,6 +115,36 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(ResultPlate.asksForBetterPhoto(nobody, readable: .full), "Es fehlt die Auswahl, nicht das Foto")
     }
 
+    /// „Keine Garantie“ steht je Bildschirm genau einmal: in der Überschrift („Kein Treffer“) oder als Zeile im Kopf.
+    func testGuaranteeStandsExactlyOnce() {
+        let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
+        let hit = AllergenCheck.verdict(for: label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten."), profile: profile)
+        let none = AllergenCheck.verdict(for: label(["Mais", "Salz"]), profile: profile)
+        let partial = AllergenCheck.verdict(for: label(["Mais", "Salz"], readable: .partial), profile: profile)
+        XCTAssertTrue(CheckReport.showsHitGuarantee(hit))
+        XCTAssertTrue(CheckReport.showsHitGuarantee(partial))
+        XCTAssertFalse(CheckReport.showsHitGuarantee(none))
+        XCTAssertEqual(VerdictHeader.title(none, personName: "Mia", theme: AppRecipe.theme), T("verdict.none.headline.for", "Mia"))
+
+        XCTAssertTrue(BoldStart.showsGuarantee(hit))
+        XCTAssertTrue(BoldStart.showsGuarantee(partial))
+        XCTAssertTrue(BoldStart.showsGuarantee(nil))
+        XCTAssertFalse(BoldStart.showsGuarantee(none))
+        XCTAssertEqual(CheckRow.stageLines(none, theme: AppRecipe.theme).map(\.text), [T("shelf.row.none")], "dort steht der Satz schon")
+    }
+
+    /// Kleines iPhone: Die kurze Zeile zählt alle Treffer, auch Spuren, und beruhigt nie.
+    func testShortLineCountsEveryHit() throws {
+        let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
+        let hit = AllergenCheck.verdict(for: label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten."), profile: profile)
+        let line = try XCTUnwrap(BoldStart.shortLine(hit))
+        XCTAssertEqual(line.text, T("cross.status.avoid") + " · " + T("bon.hits.many", 2))
+        XCTAssertEqual(line.symbol, FindingStatus.contains.symbol)
+        XCTAssertEqual(line.color, VerdictTone.of(hit).headline)
+        let none = AllergenCheck.verdict(for: label(["Mais", "Salz"]), profile: profile)
+        XCTAssertNil(BoldStart.shortLine(none), "ohne Treffer der volle Satz mit „keine Garantie“")
+    }
+
     func testQuestionNamesThePerson() {
         let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
         XCTAssertTrue(BoldStart.question(for: mia).contains("Mia"))

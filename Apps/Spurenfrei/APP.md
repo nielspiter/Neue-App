@@ -55,8 +55,9 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 ## Neue Gestaltung zum Testen
 Startseite und Ergebnis gibt es zusätzlich ohne Leinen und Beleg (`Sources/Views/BoldStart.swift`, Regeln `Sources/FoodArt.swift`). Start: Kamera-Kreis, darum bis zu vier
 gesuchte Lebensmittel mit Namen; ab fünf „+n“, ohne Allergene „Allergene wählen“. Ein Tipp auf Bild, Name oder „+n“ öffnet das Profil. Ergebnis: Teller mit den Treffern,
-enthalten als Ganzes, Spur als Krümel, immer mit Name, Zeichen und Wort; bis vier Treffer rund, sonst im Raster. „Kein Treffer“ ist blaugrau mit „Keine Garantie“, unklar trägt „?“ und
-„Besseres Foto machen“. Alle Schutzsätze, 112 und der Gratis-Umfang sind gleich.
+enthalten als Ganzes, Spur als Krümel, immer mit Name, Zeichen und Wort; bis vier Treffer rund, sonst im Raster. „Kein Treffer“ ist blaugrau, unklar trägt „?“ und
+„Besseres Foto machen“. „Keine Garantie“ steht im Bericht genau einmal und immer im Kopf (bei „Kein Treffer“ in der Überschrift); eine Legende entfällt, weil
+„enthalten“, „Spur“ und „möglich“ überall ausgeschrieben sind. Auf dem kleinen iPhone zeigt „Zuletzt geprüft“ Urteil und Trefferzahl in einer Zeile. Alle Schutzsätze, 112 und der Gratis-Umfang sind gleich.
 Die Bilder sind selbst gerechnet (`food_art.html`, `food_art.js`, `food_art.py`). Sellerie und eigene Einträge haben eine neutrale Scheibe, Kiwi ist gelb mit brauner Schale (kein Grün neben einem Urteil).
 Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Profil, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

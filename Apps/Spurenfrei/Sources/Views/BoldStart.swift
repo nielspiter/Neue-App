@@ -116,13 +116,13 @@ struct BoldStart: View {
         GeometryReader { geo in
             let compact: Bool = geo.size.width < 380 || geo.size.height < 660
             ScrollView {
-                VStack(alignment: .leading, spacing: compact ? 8 : 12) {
+                VStack(alignment: .leading, spacing: compact ? 12 : 18) {
                     header
                     title(compact)
                     field(width: geo.size.width, compact: compact)
                     if person.profile.isEmpty { chooseButton }
                     rows(compact)
-                    if let recent { recentCard(recent) }
+                    if let recent { recentCard(recent, compact: compact) }
                 }
                 .padding(.top, compact ? 2 : 6)
                 .padding(.bottom, 16)
@@ -280,7 +280,7 @@ struct BoldStart: View {
     // MARK: Weitere Wege
 
     private func rows(_ compact: Bool) -> some View {
-        VStack(spacing: compact ? 8 : 10) {
+        VStack(spacing: compact ? 10 : 12) {
             HStack(spacing: 10) {
                 way(.menu, compact: compact) { onScan(.menu) }
                 way(.dish, compact: compact) { onScan(.dish) }
@@ -348,11 +348,26 @@ struct BoldStart: View {
 
     // MARK: Zuletzt geprüft
 
+    /// Kleines iPhone: Urteil und Trefferzahl in einer Zeile statt je Stufe eine; alle Namen stehen einen Tipp weiter im Bericht.
+    /// Ohne Treffer `nil`, dann gilt der volle Satz („Kein Treffer – keine Garantie“, unklar oder fehlende Auswahl).
+    static func shortLine(_ verdict: Verdict) -> CheckRow.StageLine? {
+        guard !verdict.hits.isEmpty else { return nil }
+        let count: Int = verdict.hits.count
+        let hits: String = count == 1 ? T("bon.hits.one") : T("bon.hits.many", count)
+        return CheckRow.StageLine(symbol: CrossCheck.symbol(for: verdict), text: CrossCheck.status(for: verdict) + " · " + hits,
+                                  color: VerdictTone.of(verdict).headline, weight: .bold)
+    }
+
+    /// Bei „Kein Treffer – keine Garantie“ steht der Satz schon in der Zeile, sonst folgt er darunter. Er fehlt nie.
+    static func showsGuarantee(_ verdict: Verdict?) -> Bool { verdict?.level != .nothingFound }
+
     /// Letztes Produkt mit allen Stufen; „Keine Garantie“ gehört fest zur selben Karte.
-    private func recentCard(_ check: Check) -> some View {
+    private func recentCard(_ check: Check, compact: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         let verdict: Verdict? = check.analysis.map { AllergenCheck.verdict(for: $0, profile: person.profile) }
-        let lines: [CheckRow.StageLine] = verdict.map { CheckRow.stageLines($0, theme: theme) } ?? []
+        let full: [CheckRow.StageLine] = verdict.map { CheckRow.stageLines($0, theme: theme) } ?? []
+        let short: CheckRow.StageLine? = compact ? verdict.flatMap { BoldStart.shortLine($0) } : nil
+        let lines: [CheckRow.StageLine] = short.map { [$0] } ?? full
         let parts: [String?] = [T("home.recent"), CheckRow.kindName(check.kind), CheckDate.day(check.date)]
         let meta: String = parts.compactMap { $0 }.joined(separator: " · ")
         return NavigationLink {
@@ -366,6 +381,7 @@ struct BoldStart: View {
                     Text(check.displayName)
                         .font(theme.font(.headline, weight: .bold))
                         .foregroundStyle(BoldLook.ink)
+                        .lineLimit(compact ? 1 : nil)
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Image(systemName: line.symbol)
@@ -375,9 +391,11 @@ struct BoldStart: View {
                         }
                         .foregroundStyle(line.color)
                     }
-                    Text(ListGuaranteeNote.text)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(BoldLook.ink)
+                    if BoldStart.showsGuarantee(verdict) {
+                        Text(ListGuaranteeNote.text)
+                            .font(theme.font(compact ? .footnote : .subheadline, weight: .semibold))
+                            .foregroundStyle(BoldLook.ink)
+                    }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -480,7 +498,7 @@ struct FoodPlate: View {
     }
 }
 
-/// Fläche ohne Lebensmittel: Fragezeichen bei „unklar“, „Keine Garantie“ bei „Kein Treffer“.
+/// Fläche ohne Lebensmittel: Fragezeichen bei „unklar“, der Rat zum Etikett bei „Kein Treffer“.
 struct MessagePlate<Content: View>: View {
     let tint: Color
     let line: Color

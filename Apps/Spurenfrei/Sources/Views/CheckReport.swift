@@ -655,8 +655,9 @@ struct CheckReport: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                        .background(other.tone.tint, in: shape)
-                        .overlay(shape.strokeBorder(other.color, lineWidth: CheckReport.alertBorder))
+                        // Neue Gestaltung: ruhige Fläche ohne Rand; Zeichen und Urteil behalten ihre Farbe.
+                        .background(isBold ? BoldLook.fill : other.tone.tint, in: shape)
+                        .overlay(shape.strokeBorder(isBold ? Color.clear : other.color, lineWidth: CheckReport.alertBorder))
                         .contentShape(shape)
                     }
                     .buttonStyle(.plain)
@@ -1352,15 +1353,16 @@ struct CheckReport: View {
 
 // MARK: Neue Gestaltung
 
-/// Ergebnis ohne Beleg (`LookVariant.bold`): Urteil, Teller mit den gefundenen Lebensmitteln, Garantie-Hinweis, gelesene
-/// Liste mit Markierungen und Begründungen. Dieselben Aussagen und Schutzsätze wie im Beleg.
+/// Ergebnis ohne Beleg (`LookVariant.bold`): Urteil mit Garantie-Hinweis, Teller mit den gefundenen Lebensmitteln, gelesene
+/// Liste mit Markierungen und Begründungen. Dieselben Aussagen und Schutzsätze wie im Beleg, jede nur einmal: „Keine Garantie“
+/// steht immer im Kopf (bei „Kein Treffer“ in der Überschrift). Eine Legende entfällt, weil Teller, Begründungen und
+/// Personenzeilen die Wörter „enthalten“, „Spur“ und „möglich“ ausschreiben.
 private extension CheckReport {
     var boldReceipt: some View {
         let flagged: [CrossCheck] = CrossCheck.flagged(others, below: verdict.level)
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 20) {
             boldHead
             boldPlate
-            if CheckReport.showsHitGuarantee(verdict) { boldGuarantee }
             if verdict.level == .nothingFound { searchedLine }
             if showsNextStep && !verdict.hits.isEmpty { nextStepLine }
             if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
@@ -1385,6 +1387,7 @@ private extension CheckReport {
                     .foregroundStyle(BoldLook.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if CheckReport.showsHitGuarantee(verdict) { boldGuarantee }
         }
     }
 
@@ -1399,24 +1402,18 @@ private extension CheckReport {
                          symbol: FindingStatus.possible.symbol) { nextStepLine }
         case .noHit:
             MessagePlate(tint: tone.tint, line: Palette.blueGrey, symbol: NoHitMark.symbol) {
-                Text(T("verdict.none.noguarantee"))
-                    .font(theme.font(.title3, weight: .bold))
-                    .foregroundStyle(BoldLook.ink)
                 guaranteeBox
             }
         }
     }
 
-    /// Direkt unter dem Teller auf eigener Fläche, in voller Schriftgröße.
+    /// Im Kopf über dem Teller, in voller Schriftgröße: ohne Rollen sichtbar, auch auf dem kleinen iPhone.
     var boldGuarantee: some View {
         Text(T("bon.noguarantee"))
             .font(theme.font(.body, weight: .bold))
             .foregroundStyle(BoldLook.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(BoldLook.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     func boldOthers(_ flagged: [CrossCheck]) -> some View {
@@ -1431,17 +1428,13 @@ private extension CheckReport {
 
     var boldList: some View {
         let reasons: [Row] = CheckReport.reasonRows(verdict: verdict, analysis: analysis, profile: profile)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 16) {
             boldProduct
             if showsLabel {
-                VStack(alignment: .leading, spacing: 8) {
-                    ReceiptLegend(tracesMatter: profile.severity.tracesMatter)
-                    labelSection
-                }
-                .id(CheckReport.ingredientsID)
+                labelSection.id(CheckReport.ingredientsID)
             }
             if !reasons.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(reasons) { row in boldReason(row) }
                 }
                 .id(CheckReport.reasonsID)
