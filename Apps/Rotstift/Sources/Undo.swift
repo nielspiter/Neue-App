@@ -61,9 +61,13 @@ final class UndoCenter {
     /// Das Zurückholen hat nicht geklappt; das Angebot bleibt stehen.
     private(set) var hasFailed = false
 
+    /// Lässt sich das Löschen nicht sichern, bleibt die Arbeit da, und die App sagt es.
     func delete(_ work: Correction, in context: ModelContext, offers: Bool = true) {
         let backup = offers ? WorkBackup(work) : nil
-        FollowUp.delete([work], in: context)
+        guard FollowUp.delete([work], in: context) else {
+            Sicherungsfehler.zeigenNichtGeloescht()
+            return
+        }
         offer = backup
         hasFailed = false
     }

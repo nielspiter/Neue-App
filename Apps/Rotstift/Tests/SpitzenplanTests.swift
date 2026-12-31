@@ -60,6 +60,20 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertNil(center.offer)
     }
 
+    /// Lässt sich das Löschen nicht sichern, bleiben die Arbeit und ihre Erinnerung.
+    func testDeleteThatFailsKeepsTheWork() throws {
+        struct Full: Error {}
+        let context = store.mainContext
+        let work = Correction(analysis: try demo(), photo: nil, learner: .hare)
+        context.insert(work)
+        try context.save()
+        var cancelled: [String] = []
+        let isGone = FollowUp.delete([work], in: context, cancel: { cancelled += $0 }, saving: { _ in throw Full() })
+        XCTAssertFalse(isGone)
+        XCTAssertEqual(cancelled, [])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Correction>()).count, 1)
+    }
+
     func testNoUndoInsideTheFreshResult() throws {
         let context = store.mainContext
         let work = Correction(analysis: try demo(), photo: nil, learner: .hare)

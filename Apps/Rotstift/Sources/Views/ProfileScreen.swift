@@ -558,12 +558,14 @@ struct HelpPage: View {
     }
 
     private func deleteAll() {
-        // Erst alle Erinnerungen abbestellen (auch zu früher gelöschten Arbeiten) und das Lernziel-Protokoll leeren (Rotstift-P6).
-        FollowUp.delete((try? context.fetch(FetchDescriptor<Correction>())) ?? [], in: context)
+        // Lässt sich nicht löschen: Alles bleibt, wie es war, und die App sagt es.
+        guard let all = try? context.fetch(FetchDescriptor<Correction>()), FollowUp.delete(all, in: context) else {
+            Sicherungsfehler.zeigenNichtGeloescht()
+            return
+        }
+        // Dann alle Erinnerungen abbestellen (auch zu früher gelöschten Arbeiten) und das Lernziel-Protokoll leeren (Rotstift-P6).
         FollowUp.cancelAllReminders()
         UndoCenter.shared.clear()
-        try? context.deleteEach(Correction.self)
-        try? context.save()
         badges.reset()
         scaleRaw = ""
         passMark = 0

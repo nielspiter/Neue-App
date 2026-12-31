@@ -46,7 +46,7 @@ struct HomeView: View {
         }
         .fullScreenCover(item: $reading) { work in
             if let analysis = work.analysis {
-                ReadingFlow(correction: work, analysis: analysis, source: HomeView.source(of: work, analysis)) { try? context.save() }
+                ReadingFlow(correction: work, analysis: analysis, source: HomeView.source(of: work, analysis)) { context.sichernOderMelden() }
             }
         }
         .fullScreenCover(item: $thinking) { work in
@@ -64,7 +64,7 @@ struct HomeView: View {
     private func markUnderstood(_ work: Correction) {
         guard work.understoodAt == nil else { return }
         work.understoodAt = .now
-        try? context.save()
+        context.sichernOderMelden()
         Achievements.evaluate(corrections: corrections, badges: badges)
     }
 
@@ -176,7 +176,7 @@ struct HomeView: View {
         Haptics.tap()
         changed.tasks[index].decide(reading: option)
         withAnimation(.easeOut(duration: 0.25)) { work.update(changed) }
-        try? context.save()
+        context.sichernOderMelden()
         if ReadingFlow.staysOpen(changed.tasks[index]) { reading = work }
     }
 

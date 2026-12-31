@@ -306,27 +306,32 @@ enum FollowUp {
         Reminders.cancel([repeatReminderID(for: correction)])
     }
 
-    /// Arbeiten löschen und vorher ihre Erinnerungen beim Mitteilungs-Center abbestellen (Rotstift-P6, P6b):
+    /// Arbeiten löschen und danach ihre Erinnerungen beim Mitteilungs-Center abbestellen (Rotstift-P6, P6b):
     /// genau die Kennungen der gelöschten Arbeiten gehen an `removePendingNotificationRequests`.
     /// Im Betrieb das echte Center, in Tests eine Attrappe.
-    @MainActor
+    /// `false` = ließ sich nicht löschen, dann bleibt alles stehen, auch die Erinnerungen.
+    @MainActor @discardableResult
     static func delete(_ corrections: [Correction], in context: ModelContext,
-                       center: RepeatReminderCenter = UNUserNotificationCenter.current()) {
+                       center: RepeatReminderCenter = UNUserNotificationCenter.current()) -> Bool {
         delete(corrections, in: context, cancel: { center.removePendingNotificationRequests(withIdentifiers: $0) })
     }
 
-    /// Wie oben, Abbestellen über eine frei wählbare Funktion (nur für Tests).
-    @MainActor
-    static func delete(_ corrections: [Correction], in context: ModelContext, cancel: ([String]) -> Void) {
-        guard !corrections.isEmpty else { return }
-        cancel(corrections.map { repeatReminderID(for: $0) })
+    /// Wie oben, Abbestellen über eine frei wählbare Funktion (nur für Tests, wie auch `saving`).
+    @MainActor @discardableResult
+    static func delete(_ corrections: [Correction], in context: ModelContext, cancel: ([String]) -> Void,
+                       saving write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        guard !corrections.isEmpty else { return true }
+        // Nach dem Löschen lässt sich keine Arbeit mehr lesen: die Kennungen vorher merken.
+        let reminders: [String] = corrections.map { repeatReminderID(for: $0) }
         corrections.forEach { context.delete($0) }
-        try? context.save()
+        guard context.sichern(write) else { return false }
+        cancel(reminders)
         // Das Zwischenergebnis der KI enthält die Abschrift der Antworten und muss mit der Arbeit verschwinden.
         LocalTraces.clearResultCache()
         LocalTraces.clearSheets()
         SheetImages.clear()
         pruneGoals(in: context, cancel: cancel)
+        return true
     }
 
     /// Lernziele, die in keiner übrigen Arbeit mehr vorkommen: aus dem Protokoll nehmen und ihre Erinnerung abbestellen.

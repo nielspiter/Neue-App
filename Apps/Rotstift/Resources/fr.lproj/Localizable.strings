@@ -409,6 +409,7 @@
 "follow.practice.none" = "Il n'y a pas d'exercices pour ce devoir.";
 "save.failed.title" = "Non enregistré";
 "save.failed.body" = "Le devoir n'a pas pu être enregistré sur l'iPhone. Vérifiez qu'il reste de l'espace libre et réessayez. Le résultat reste ouvert ici.";
+"delete.failed" = "La suppression a échoué. Tout est encore là. Réessayez.";
 "scale.swiss" = "Notes de 1 à 6 (Suisse)";
 "scale.twenty" = "0 à 20 (France, Portugal dès la 10e année)";
 "scale.portugal" = "Niveaux 1 à 5 (Portugal jusqu'à la 9e année)";

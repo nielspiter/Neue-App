@@ -486,7 +486,7 @@ struct CorrectionResultView: View {
             // Schon gespeichert: die Arbeit wandert mit.
             if let saved, saved.learner != item {
                 saved.learnerRaw = item.rawValue
-                try? context.save()
+                if !ResultDraft.persist(context) { saveFailed = true }
             }
         } label: {
             Image(systemName: item.symbol)

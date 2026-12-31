@@ -409,6 +409,7 @@
 "follow.practice.none" = "There are no exercises for this work.";
 "save.failed.title" = "Not saved";
 "save.failed.body" = "The work could not be saved on your iPhone. Check that there is free storage and try again. The result stays open here until then.";
+"delete.failed" = "Deleting did not work. Everything is still there. Please try again.";
 "scale.swiss" = "Grades 1 to 6 (Switzerland)";
 "scale.twenty" = "0 to 20 (France, Portugal from year 10)";
 "scale.portugal" = "Levels 1 to 5 (Portugal up to year 9)";

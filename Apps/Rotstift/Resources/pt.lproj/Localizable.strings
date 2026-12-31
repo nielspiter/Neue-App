@@ -409,6 +409,7 @@
 "follow.practice.none" = "Este trabalho não tem exercícios para praticar.";
 "save.failed.title" = "Não foi guardado";
 "save.failed.body" = "Não foi possível guardar o trabalho no iPhone. Verifica se há espaço livre e tenta de novo. O resultado continua aberto aqui.";
+"delete.failed" = "Não foi possível apagar. Ainda está tudo aí. Tenta de novo.";
 "scale.swiss" = "Notas de 1 a 6 (Suíça)";
 "scale.twenty" = "0 a 20 (França, Portugal a partir do 10.º ano)";
 "scale.portugal" = "Níveis 1 a 5 (Portugal até ao 9.º ano)";

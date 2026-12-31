@@ -409,6 +409,7 @@
 "follow.practice.none" = "Zu dieser Arbeit gibt es keine Übungen.";
 "save.failed.title" = "Nicht gespeichert";
 "save.failed.body" = "Die Arbeit ließ sich nicht auf dem iPhone speichern. Prüfe, ob noch Speicher frei ist, und versuche es noch einmal. Das Ergebnis bleibt so lange hier offen.";
+"delete.failed" = "Löschen hat nicht geklappt. Es ist noch alles da. Versuche es noch einmal.";
 "scale.swiss" = "Noten 1 bis 6 (Schweiz)";
 "scale.twenty" = "0 bis 20 (Frankreich, Portugal ab Klasse 10)";
 "scale.portugal" = "Stufen 1 bis 5 (Portugal bis Klasse 9)";

@@ -409,6 +409,7 @@
 "follow.practice.none" = "Per questo compito non ci sono esercizi da fare.";
 "save.failed.title" = "Non salvato";
 "save.failed.body" = "Non è stato possibile salvare il compito sull'iPhone. Controlla che ci sia spazio libero e riprova. Il risultato resta aperto qui.";
+"delete.failed" = "Eliminazione non riuscita. È ancora tutto al suo posto. Riprova.";
 "scale.swiss" = "Voti da 1 a 6 (Svizzera)";
 "scale.twenty" = "Da 0 a 20 (Francia, Portogallo dalla classe 10)";
 "scale.portugal" = "Livelli da 1 a 5 (Portogallo fino alla classe 9)";

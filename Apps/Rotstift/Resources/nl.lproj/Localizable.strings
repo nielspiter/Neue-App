@@ -409,6 +409,7 @@
 "follow.practice.none" = "Bij dit werk horen geen oefeningen.";
 "save.failed.title" = "Niet opgeslagen";
 "save.failed.body" = "Het werk kon niet op de iPhone worden opgeslagen. Kijk of er nog ruimte vrij is en probeer het opnieuw. Het resultaat blijft hier open.";
+"delete.failed" = "Verwijderen is niet gelukt. Alles is er nog. Probeer het opnieuw.";
 "scale.swiss" = "Cijfers 1 tot 6 (Zwitserland)";
 "scale.twenty" = "0 tot 20 (Frankrijk, Portugal vanaf klas 10)";
 "scale.portugal" = "Niveaus 1 tot 5 (Portugal tot klas 9)";

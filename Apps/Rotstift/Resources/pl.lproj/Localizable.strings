@@ -409,6 +409,7 @@
 "follow.practice.none" = "Do tej pracy nie ma ćwiczeń.";
 "save.failed.title" = "Nie zapisano";
 "save.failed.body" = "Nie udało się zapisać pracy na iPhonie. Sprawdź, czy jest wolne miejsce, i spróbuj ponownie. Wynik pozostaje tu otwarty.";
+"delete.failed" = "Nie udało się usunąć. Wszystko nadal jest na miejscu. Spróbuj ponownie.";
 "scale.swiss" = "Oceny 1 do 6 (Szwajcaria)";
 "scale.twenty" = "0 do 20 (Francja, Portugalia od klasy 10)";
 "scale.portugal" = "Poziomy 1 do 5 (Portugalia do klasy 9)";
