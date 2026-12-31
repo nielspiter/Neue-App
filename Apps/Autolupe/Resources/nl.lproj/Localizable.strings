@@ -102,7 +102,7 @@
 "scan.extra.2" = "Nog een foto: andere hoek";
 "scan.extra.3" = "Nog een foto: detail";
 "scan.extra.hint" = "Optioneel. Strijklicht laat deuken en lakverschillen het best zien.";
-"scan.consent" = "Foto's gaan zoals je ze vrijgeeft, ook met kentekens of personen. Buiten en bij de kofferbak kun je die vóór het versturen afdekken, zolang dit in je profiel aanstaat. Bij motor, interieur en banden niet. De AI heeft de opdracht kentekens en personen niet te analyseren.";
+"scan.consent" = "Foto's gaan zoals je ze vrijgeeft, ook met kentekens of personen. Buiten en bij de kofferbak kun je die vóór het versturen afdekken, zolang dit in je profiel aanstaat. Bij motor, interieur en banden niet. De AI heeft de opdracht kentekens en personen niet te analyseren. Met de foto's gaan het station, de taal, het land en een willekeurige code mee en, als je die hebt ingevuld, model, eerste toelating, kilometerstand en of je particulier of bij een dealer koopt.";
 "scan.privacy" = "De foto's van dit punt gaan naar de AI-dienst, ook een zichtbaar kenteken. Wij bewaren ze niet.";
 "scan.reject" = "Er is geen auto te zien. Ga iets naar achteren en fotografeer de plek van dit punt.";
 "result.ask" = "Vraag de verkoper";

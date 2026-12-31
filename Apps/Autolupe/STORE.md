@@ -403,12 +403,14 @@ Zawsze za darmo: jedne pełne oględziny, odczyt VIN, listy kontrolne, porównan
 - Begründung Preis (aus `SOLL.md` 7): Käufer sehen sich meist 3–6 Autos in wenigen Wochen an; ein Monat reicht oft.
 
 ## App-Datenschutz (Vorschlag für „App Privacy“ in App Store Connect)
-Passt zu `Resources/PrivacyInfo.xcprivacy` (dort Fotos und Geräte-ID, nicht verknüpft, kein Tracking).
+Passt zu `Resources/PrivacyInfo.xcprivacy` (dort Fotos, andere Nutzerinhalte und Geräte-ID, nicht verknüpft, kein Tracking).
 - **Tracking:** Nein. Keine Werbung, keine Analyse-Werkzeuge, keine Weitergabe an Datenhändler.
 - **Erhobene Daten:** Ja, nur:
   - *Fotos oder Videos* – Zweck: **App-Funktionalität** (Auswertung der Stationsfotos durch den KI-Dienst).
     **Nicht mit der Identität verknüpft.** **Nicht für Tracking.** Werden vom Vermittlungsserver (`proxy/`) nur durchgereicht
     und dort nicht gespeichert; der KI-Dienst kann Anfragen kurz vorhalten (Missbrauchserkennung).
+  - *Andere Nutzerinhalte* – Zweck: **App-Funktionalität** (Station und, falls eingetragen, Modell, Erstzulassungsjahr,
+    Kilometerstand, Verkäufertyp: `scanConfig` → `context`). **Nicht mit der Identität verknüpft.** **Nicht für Tracking.**
   - *Geräte-ID* – Zweck: **App-Funktionalität** (zufällige Kennung, begrenzt die Anfragen pro Minute gegen Missbrauch).
     **Nicht mit der Identität verknüpft.** **Nicht für Tracking.** Wird nicht gespeichert.
 - **Kennzeichen und Personen:** Sind sie auf einem Foto zu sehen, werden sie mit dem Foto übertragen. Die App bietet an den
@@ -416,9 +418,6 @@ Passt zu `Resources/PrivacyInfo.xcprivacy` (dort Fotos und Geräte-ID, nicht ver
 - **Nicht erhoben:** Kontaktdaten, Standort, Kaufhistorie, Nutzungsdaten, Diagnose. Kein Konto.
   Autos, Berichte, Checklisten und die Fahrgestellnummer bleiben auf dem Gerät (die Fahrgestellnummer wird offline
   entschlüsselt und nicht gesendet).
-- Prüffrage (siehe Offene Punkte 3): Mit den Fotos gehen, falls eingetragen, Modell, Erstzulassungsjahr, Kilometerstand und
-  Verkäufertyp mit (`scanConfig` → `context`). Vorschlag: zusätzlich *Andere Nutzerinhalte* – App-Funktionalität, nicht
-  verknüpft, kein Tracking – angeben, damit das Datenblatt vollständig ist.
 
 ## Store-Bilder (geplant)
 Aus den Bildschirmfotos der Testversion (`screenshots.txt`, CI-Lauf mit `-seedDemo YES`): 1 Garage, 2 Ergebnis einer Station,
@@ -466,8 +465,8 @@ Always free: one complete inspection, VIN decoding, checklists, comparison, save
 2. **Datenschutzerklärung – Verantwortlicher:** Wer steht als verantwortliche Stelle (Name, Anschrift, E-Mail) in der
    Datenschutzerklärung und im Impressum? Entscheidet der Inhaber. Die Seite `autolupe/privacy.html` (Link in `Recipe.swift`)
    muss auf „Rondaro“ umgeschrieben werden und den KI-Dienst samt Vermittlungsserver nennen (Website-Strang).
-3. App-Datenschutz: Fahrzeugangaben (Modell, Jahr, Kilometerstand, Verkäufertyp) zusätzlich als „Andere Nutzerinhalte“
-   angeben? Vorschlag ja (ehrlicher). Dann `PrivacyInfo.xcprivacy` angleichen.
+3. App-Datenschutz: Fahrzeugangaben stehen als „Andere Nutzerinhalte“ in `PrivacyInfo.xcprivacy`; in App Store Connect
+   genauso angeben.
 4. Testzeit: Die App liest die Testzeit je Produkt aus dem App Store. Hier steht „3 Tage Testzeit“ für beide Abos – in
    App Store Connect bei Monats- **und** Jahresabo so einrichten (sonst den Abo-Absatz in allen Sprachen anpassen).
 5. Preise (6,99 € / 24,99 €) sind Vorschlag; Geld entscheidet der Inhaber. Im Store-Text stehen bewusst keine Beträge.

@@ -102,7 +102,7 @@
 "scan.extra.2" = "Otra foto: otro ángulo";
 "scan.extra.3" = "Otra foto: detalle";
 "scan.extra.hint" = "Opcional. La luz rasante muestra mejor bollos y diferencias de pintura.";
-"scan.consent" = "Las fotos se envían tal como las confirmas, también con matrículas o personas. En el exterior y el maletero puedes taparlas antes de enviar, si está activado en el perfil. En motor, interior y neumáticos no. La IA tiene la instrucción de no analizar matrículas ni personas.";
+"scan.consent" = "Las fotos se envían tal como las confirmas, también con matrículas o personas. En el exterior y el maletero puedes taparlas antes de enviar, si está activado en el perfil. En motor, interior y neumáticos no. La IA tiene la instrucción de no analizar matrículas ni personas. Con las fotos se envían la estación, el idioma, el país y un identificador aleatorio y, si los has indicado, el modelo, la primera matriculación, los kilómetros y si compras a un particular o a un concesionario.";
 "scan.privacy" = "Las fotos de este punto van al servicio de IA, también una matrícula visible. Nosotros no las guardamos.";
 "scan.reject" = "No se ve ningún coche en la foto. Retrocede un poco y fotografía la zona de este punto.";
 "result.ask" = "Pregunta al vendedor";

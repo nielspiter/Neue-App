@@ -102,7 +102,7 @@
 "scan.extra.2" = "Un'altra foto: altra angolazione";
 "scan.extra.3" = "Un'altra foto: dettaglio";
 "scan.extra.hint" = "Facoltativo. La luce radente mostra meglio ammaccature e differenze di vernice.";
-"scan.consent" = "Le foto partono così come le confermi, anche con targhe o persone. All'esterno e al bagagliaio puoi oscurarle prima dell'invio, se l'opzione è attiva nel profilo. Non per motore, interni e pneumatici. L'IA ha l'istruzione di non analizzare targhe e persone.";
+"scan.consent" = "Le foto partono così come le confermi, anche con targhe o persone. All'esterno e al bagagliaio puoi oscurarle prima dell'invio, se l'opzione è attiva nel profilo. Non per motore, interni e pneumatici. L'IA ha l'istruzione di non analizzare targhe e persone. Con le foto partono la tappa, la lingua, il paese e un identificativo casuale e, se indicati, modello, prima immatricolazione, chilometraggio e se compri da un privato o da un concessionario.";
 "scan.privacy" = "Le foto di questo punto vanno al servizio di IA, anche una targa visibile. Noi non le salviamo.";
 "scan.reject" = "Nella foto non si vede un'auto. Fai un passo indietro e fotografa la zona di questo punto.";
 "result.ask" = "Chiedi al venditore";

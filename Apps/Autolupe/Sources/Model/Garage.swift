@@ -380,7 +380,7 @@ final class GarageStore {
         // Beispiel und echte Auswertung werden nie gemischt.
         let last = before.flatMap { $0.done && $0.isDemo == isDemo ? $0 : nil }
         var unused: [String] = []
-        change(inspectionID) { inspection in
+        let isSaved = change(inspectionID) { inspection in
             let earlier = inspection.findings.filter { $0.station == station }
             inspection.findings.removeAll { $0.station == station }
             let found = analysis.findings(for: station, photoCount: images.isEmpty ? old.count : files.count)
@@ -458,7 +458,8 @@ final class GarageStore {
             }
         }
         if !isDemo { notePaint(analysis.paintColor, station: station, inspectionID: inspectionID) }
-        if !images.isEmpty { removePhotos(unused, inspectionID: inspectionID) }
+        // Erst wenn der neue Stand gesichert ist: Bis dahin verweist die Datei noch auf die alten Fotos.
+        if !images.isEmpty, isSaved { removePhotos(unused, inspectionID: inspectionID) }
         return !unclear
     }
 
@@ -650,10 +651,12 @@ final class GarageStore {
 
     // MARK: Datei
 
-    private func change(_ inspectionID: UUID, _ body: (inout Inspection) -> Void) {
-        guard let index = data.inspections.firstIndex(where: { $0.id == inspectionID }) else { return }
+    /// `false`: nicht gesichert.
+    @discardableResult
+    private func change(_ inspectionID: UUID, _ body: (inout Inspection) -> Void) -> Bool {
+        guard let index = data.inspections.firstIndex(where: { $0.id == inspectionID }) else { return false }
         body(&data.inspections[index])
-        persist()
+        return persist()
     }
 
     private func storePhotos(_ images: [UIImage], inspectionID: UUID, station: StationID) -> [String] {
@@ -724,8 +727,9 @@ final class GarageStore {
         } catch {
             // Unlesbare Datei nicht überschreiben: beiseitelegen, leer weitermachen.
             let backup = directory.appendingPathComponent("garage-unlesbar-\(Int(Date().timeIntervalSince1970)).json")
-            try? FileManager.default.moveItem(at: fileURL, to: backup)
             lastError = error.localizedDescription
+            // Ließ sie sich nicht beiseitelegen, darf auch nichts darüber geschrieben werden.
+            do { try FileManager.default.moveItem(at: fileURL, to: backup) } catch { isLocked = true }
         }
     }
 
@@ -749,10 +753,12 @@ final class GarageStore {
         }
     }
 
-    private func persist() {
+    /// `false`: nicht gesichert, der Grund steht in `lastError`.
+    @discardableResult
+    private func persist() -> Bool {
         if isLocked {
             load()
-            guard !isLocked else { return }
+            guard !isLocked else { return false }
         }
         syncListedKm()
         do {
@@ -760,8 +766,10 @@ final class GarageStore {
             let raw = try JSONEncoder().encode(data)
             try raw.write(to: fileURL, options: [.atomic, .completeFileProtection])
             lastError = photoError
+            return true
         } catch {
             lastError = error.localizedDescription
+            return false
         }
     }
 }

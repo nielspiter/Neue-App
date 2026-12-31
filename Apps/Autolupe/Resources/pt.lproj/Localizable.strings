@@ -102,7 +102,7 @@
 "scan.extra.2" = "Mais uma foto: outro ângulo";
 "scan.extra.3" = "Mais uma foto: pormenor";
 "scan.extra.hint" = "Opcional. A luz rasante mostra melhor mossas e diferenças de pintura.";
-"scan.consent" = "As fotos seguem tal como as confirma, também com matrículas ou pessoas. No exterior e na bagageira pode tapá-las antes de enviar, se a opção estiver ativa no perfil. No motor, interior e pneus não. A IA tem instruções para não analisar matrículas nem pessoas.";
+"scan.consent" = "As fotos seguem tal como as confirma, também com matrículas ou pessoas. No exterior e na bagageira pode tapá-las antes de enviar, se a opção estiver ativa no perfil. No motor, interior e pneus não. A IA tem instruções para não analisar matrículas nem pessoas. Com as fotos seguem a estação, o idioma, o país e um identificador aleatório e, se indicados, o modelo, a primeira matrícula, os quilómetros e o tipo de vendedor (particular ou stand).";
 "scan.privacy" = "As fotos deste ponto vão para o serviço de IA, também uma matrícula visível. Nós não as guardamos.";
 "scan.reject" = "Não se vê nenhum carro na foto. Recue um pouco e fotografe a zona deste ponto.";
 "result.ask" = "Pergunte ao vendedor";

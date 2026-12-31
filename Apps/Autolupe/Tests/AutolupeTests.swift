@@ -1138,6 +1138,26 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(Set(GarageStore(directory: dir).cars.map(\.name)), ["Alt", "Neu"], "auch gespeichert")
     }
 
+    /// Lässt sich der neue Stand nicht sichern, bleiben die alten Fotos: Die Datei verweist noch auf sie.
+    @MainActor
+    func testOldPhotosStayUntilTheNewStateIsSaved() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GarageStore(directory: dir)
+        let car = store.save(Car(name: "Golf"))
+        let id = store.startInspection(for: car.id).id
+        store.apply(realAnalysis(), station: .front, images: [image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        let old = store.photoURL(try XCTUnwrap(store.inspection(id)?.record(.front).photos.first), inspectionID: id)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: old.path))
+        // Ein voller Ordner an der Stelle der Datei: Schreiben scheitert.
+        let file = dir.appendingPathComponent("garage.json")
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file.appendingPathComponent("x"), withIntermediateDirectories: true)
+        store.apply(realAnalysis(), station: .front, images: [image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        XCTAssertNotNil(store.lastError)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: old.path))
+    }
+
     func testMergeKeepsBothSidesOnce() {
         let old = Car(name: "Alt"), new = Car(name: "Neu")
         let free = UUID()

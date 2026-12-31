@@ -102,7 +102,7 @@
 "scan.extra.2" = "One more photo: another angle";
 "scan.extra.3" = "One more photo: detail";
 "scan.extra.hint" = "Optional. Light at an angle shows dents and paint differences best.";
-"scan.consent" = "Photos are sent as you release them, including any number plates or people. For the exterior and the boot you can black them out before sending, as long as this is on under Profile. Not for engine bay, interior and tyres. The AI is told not to analyse plates or people.";
+"scan.consent" = "Photos are sent as you release them, including any number plates or people. For the exterior and the boot you can black them out before sending, as long as this is on under Profile. Not for engine bay, interior and tyres. The AI is told not to analyse plates or people. The station, language, country and a random ID go with the photos, plus, if entered, model, first registration, mileage and whether you buy privately or from a dealer.";
 "scan.privacy" = "The photos of this station go to the AI service, including a visible number plate. We do not store them.";
 "scan.reject" = "No car can be seen in the photo. Step back a little and photograph the area of this station.";
 "result.ask" = "Ask the seller";
