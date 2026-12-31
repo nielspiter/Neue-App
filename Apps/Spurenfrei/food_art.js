@@ -1,0 +1,6 @@
+// Rechnet die Lebensmittel der neuen Gestaltung: node food_art.js <Ordner>, danach python3 food_art.py <Ordner>.
+const {chromium}=require('/opt/node-tools/node_modules/playwright');const fs=require('fs');
+const N={0:'nuts',1:'peanuts',2:'kiwi',3:'sesame',4:'peanuts_trace',5:'sesame_trace',6:'gluten',7:'crustaceans',8:'eggs',9:'fish',10:'soy',11:'milk',12:'celery',13:'mustard',14:'sulphites',15:'lupin',16:'molluscs',20:'gluten_trace',21:'crustaceans_trace',22:'eggs_trace',23:'fish_trace',24:'soy_trace',25:'milk_trace',26:'celery_trace',27:'mustard_trace',28:'sulphites_trace',29:'lupin_trace',30:'molluscs_trace',31:'nuts_trace',32:'kiwi_trace'};
+(async()=>{const out=process.argv[2];fs.mkdirSync(out,{recursive:true});const only=process.argv[3]?process.argv[3].split(',').map(Number):Object.keys(N).map(Number);
+const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log(String(e).slice(0,900)));await p.goto('file://'+__dirname+'/food_art.html');
+for(const k of only){const d=await p.evaluate(k=>go(k),k);fs.writeFileSync(`${out}/${N[k]}.png`,Buffer.from(d.split(',')[1],'base64'))}await b.close()})()

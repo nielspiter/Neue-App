@@ -494,3 +494,11 @@
 "profile.person.remove" = "Quitar persona";
 "pay.link.restore" = "Restaurar";
 "pay.link.terms" = "Condiciones";
+
+/* Neue Gestaltung zum Testen */
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"home.ask.me" = "¿Contiene tus alérgenos?";
+"home.ask.for" = "¿Contiene alérgenos de %@?";
+"home.food.hint" = "Abre el perfil, donde cambias tus alérgenos.";

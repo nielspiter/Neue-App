@@ -35,6 +35,11 @@ struct CheckReport: View {
 
     @State private var showTranslations = true
     @State private var spot: SpotRequest?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    private var isBold: Bool { LookVariant.isBold(lookRaw, dynamicTypeSize) }
+    private var cardFill: Color { isBold ? BoldLook.fill : Palette.paper }
+    private var cardLine: Color { isBold ? Color.clear : Palette.dots }
 
     private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
 
@@ -59,7 +64,12 @@ struct CheckReport: View {
             ForEach(CheckReport.leadSections(changes: changes, previousDate: previousDate,
                                              hasBrand: !Matching.key(brand).isEmpty), id: \.self) { section in
                 switch section {
-                case .receipt: receipt.modifier(ReceiptPrint(isFresh: printSlot))
+                case .receipt:
+                    if isBold {
+                        boldReceipt
+                    } else {
+                        receipt.modifier(ReceiptPrint(isFresh: printSlot))
+                    }
                 case .changes: changeCard(changes ?? [])
                 case .same: changeCard([])
                 }
@@ -1159,7 +1169,7 @@ struct CheckReport: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(changes.isEmpty ? Palette.paper : Palette.tintCaution, in: shape)
+        .background(changes.isEmpty ? cardFill : Palette.tintCaution, in: shape)
         .overlay(shape.strokeBorder(changes.isEmpty ? Color.clear : Palette.traceLine, lineWidth: 1.5))
     }
 
@@ -1269,9 +1279,9 @@ struct CheckReport: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // Lauf 15 (O8): eigene Karte auf Papier (vorher lose auf dem Leinen zwischen Beleg und Hinweisen).
         .padding(CheckReport.othersPadding)
-        .background(Palette.paper, in: RoundedRectangle(cornerRadius: CheckReport.othersCorner, style: .continuous))
+        .background(cardFill, in: RoundedRectangle(cornerRadius: CheckReport.othersCorner, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: CheckReport.othersCorner, style: .continuous)
-            .strokeBorder(Palette.dots, lineWidth: 1))
+            .strokeBorder(cardLine, lineWidth: 1))
     }
 
     /// Lauf 15 (O8): „Weitere Allergene im Produkt“ als eigene Karte.
@@ -1337,6 +1347,171 @@ struct CheckReport: View {
                 Text(T("report.share.hint")).font(theme.font(.caption)).foregroundStyle(Color.readableSecondary)
             }
         }
+    }
+}
+
+// MARK: Neue Gestaltung
+
+/// Ergebnis ohne Beleg (`LookVariant.bold`): Urteil, Teller mit den gefundenen Lebensmitteln, Garantie-Hinweis, gelesene
+/// Liste mit Markierungen und Begründungen. Dieselben Aussagen und Schutzsätze wie im Beleg.
+private extension CheckReport {
+    var boldReceipt: some View {
+        let flagged: [CrossCheck] = CrossCheck.flagged(others, below: verdict.level)
+        return VStack(alignment: .leading, spacing: 14) {
+            boldHead
+            boldPlate
+            if CheckReport.showsHitGuarantee(verdict) { boldGuarantee }
+            if verdict.level == .nothingFound { searchedLine }
+            if showsNextStep && !verdict.hits.isEmpty { nextStepLine }
+            if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
+            if CheckReport.showsNoTracesHint(verdict: verdict, analysis: analysis) { noTracesLine }
+            if !flagged.isEmpty { boldOthers(flagged) }
+            boldList
+        }
+    }
+
+    var boldHead: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
+                          includesReadNote: false)
+            if CheckReport.showsReadNote(verdict, readFor: readFor) {
+                ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,
+                         showsTime: CheckReport.readNoteShowsTime)
+            }
+            if CheckReport.showsChangeNotice(changes) { changeNotice }
+            if let reason = CheckReport.reason(verdict, profile: profile, personName: personName, theme: theme) {
+                Text(reason)
+                    .font(theme.font(.body))
+                    .foregroundStyle(BoldLook.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    var boldPlate: some View {
+        let tone: VerdictTone = VerdictTone.of(verdict)
+        switch ResultPlate.of(verdict) {
+        case .foods:
+            FoodPlate(verdict: verdict)
+        case .question:
+            MessagePlate(tint: tone == .neutral ? BoldLook.fill : tone.tint, line: tone.symbolColor,
+                         symbol: FindingStatus.possible.symbol) { nextStepLine }
+        case .noHit:
+            MessagePlate(tint: tone.tint, line: Palette.blueGrey, symbol: NoHitMark.symbol) {
+                Text(T("verdict.none.noguarantee"))
+                    .font(theme.font(.title3, weight: .bold))
+                    .foregroundStyle(BoldLook.ink)
+                guaranteeBox
+            }
+        }
+    }
+
+    /// Direkt unter dem Teller auf eigener Fläche, in voller Schriftgröße.
+    var boldGuarantee: some View {
+        Text(T("bon.noguarantee"))
+            .font(theme.font(.body, weight: .bold))
+            .foregroundStyle(BoldLook.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(BoldLook.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    func boldOthers(_ flagged: [CrossCheck]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("bon.others.head"))
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(BoldLook.muted)
+                .accessibilityAddTraits(.isHeader)
+            crossCheckAlerts(flagged)
+        }
+    }
+
+    var boldList: some View {
+        let reasons: [Row] = CheckReport.reasonRows(verdict: verdict, analysis: analysis, profile: profile)
+        return VStack(alignment: .leading, spacing: 12) {
+            boldProduct
+            if showsLabel {
+                VStack(alignment: .leading, spacing: 8) {
+                    ReceiptLegend(tracesMatter: profile.severity.tracesMatter)
+                    labelSection
+                }
+                .id(CheckReport.ingredientsID)
+            }
+            if !reasons.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(reasons) { row in boldReason(row) }
+                }
+                .id(CheckReport.reasonsID)
+            }
+            if let onCorrect {
+                Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line").tapArea(12) }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .tint(theme.accent)
+            }
+            Text(T("report.matching", AllergenTable.stand))
+                .font(theme.font(.footnote))
+                .foregroundStyle(BoldLook.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 4)
+    }
+
+    /// Produkt, Marke und Datum, dazu wie viel gelesen wurde und der Wechsel zur Übersetzung.
+    var boldProduct: some View {
+        let hasTranslation: Bool = analysis.ingredients.contains { $0.shownTranslation != nil }
+        let name: String = productName.isEmpty ? T("bon.ingredients") : productName
+        let parts: [String] = [brand, CheckReport.headTime(date ?? Date()), CheckReport.readDone(analysis)]
+        let meta: String = parts.filter { !$0.isEmpty }.joined(separator: " · ")
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                    .font(theme.font(.headline, weight: .bold))
+                    .foregroundStyle(BoldLook.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(meta)
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(BoldLook.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if hasTranslation {
+                Button {
+                    showTranslations.toggle()
+                } label: {
+                    Text(showTranslations ? T("report.original") : T("report.translate")).tapArea(14)
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+                .tint(theme.accent)
+            }
+        }
+    }
+
+    /// Eine Begründung je Treffer; ihre Unterkante meldet sie wie im Beleg an `ReasonEdgeHint`.
+    func boldReason(_ row: Row) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(row.label).foregroundStyle(BoldLook.ink)
+                Spacer(minLength: 8)
+                Text(row.value).foregroundStyle(row.color)
+            }
+            .font(theme.font(.subheadline, weight: .bold))
+            if let detail = row.detail {
+                Text(detail)
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(BoldLook.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .background(
+            GeometryReader { geo in
+                Color.clear.preference(key: ReasonBottomsKey.self,
+                                       value: [row.id: geo.frame(in: .named(CheckReport.scrollSpace)).maxY])
+            }
+        )
     }
 }
 

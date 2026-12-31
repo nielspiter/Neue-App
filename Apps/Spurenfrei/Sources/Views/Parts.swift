@@ -116,6 +116,11 @@ enum Palette {
 /// Lauf 9 (Küchenbeleg): Leinen-Grund für alle app-eigenen Seiten. Der Kern kennt nur Grau, Weiß oder Verlauf
 /// (`Theme.Backdrop`), darum bleiben Kern-Seiten (Fragebogen, Bezahlseite, Profil-Teil des Kerns) kühlgrau.
 extension View {
+    /// Grund einer Seite: neue Gestaltung weiß bzw. fast schwarz, sonst Leinen.
+    func pageGround(_ isBold: Bool) -> some View {
+        background((isBold ? BoldLook.ground : Palette.linen).ignoresSafeArea())
+    }
+
     func linenBackground() -> some View {
         background(Palette.linen.ignoresSafeArea())
     }
@@ -1295,6 +1300,8 @@ struct FavoriteButton: View {
 /// Lauf 23 (Z5): Personenwahl links, „Merken“-Stern rechts (Bericht direkt nach dem Foto und gespeicherte Prüfung).
 /// Ohne gesicherte Prüfung (noch nicht gespeichert) nur die Personenwahl.
 struct PersonRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let people: [Person]
     @Binding var activeID: String
     let check: Check?
@@ -1302,7 +1309,11 @@ struct PersonRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
-            PersonPicker(people: people, activeID: $activeID)
+            if LookVariant.isBold(lookRaw, dynamicTypeSize) {
+                if people.count > 1 { BoldPersonPicker(people: people, activeID: $activeID) }
+            } else {
+                PersonPicker(people: people, activeID: $activeID)
+            }
             Spacer(minLength: 0)
             if let check { FavoriteButton(check: check, siblings: siblings) }
         }

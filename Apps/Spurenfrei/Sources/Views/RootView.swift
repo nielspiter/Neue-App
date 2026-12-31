@@ -140,6 +140,17 @@ enum ScreenshotSupport {
         return try? Data(contentsOf: url)
     }
 
+    /// Nur für Bildschirmfotos der Startseite: `-shotProfile leer` (keine Allergene) oder `viele` (sieben).
+    static func startPerson(_ person: Person) -> Person {
+        guard isActive, let wanted = UserDefaults.standard.string(forKey: "shotProfile") else { return person }
+        var shown: Person = person
+        if wanted == "leer" { shown.profile = AllergyProfile(allergens: []) }
+        if wanted == "viele" {
+            shown.profile = AllergyProfile(allergens: [.gluten, .eggs, .fish, .milk, .nuts, .celery], custom: ["Kiwi"], severity: .severe)
+        }
+        return shown
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo") else { return }

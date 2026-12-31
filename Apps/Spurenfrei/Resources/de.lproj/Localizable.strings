@@ -494,3 +494,11 @@
 "profile.person.remove" = "Person entfernen";
 "pay.link.restore" = "Wiederherstellen";
 "pay.link.terms" = "Bedingungen";
+
+/* Neue Gestaltung zum Testen */
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"home.ask.me" = "Sind deine Allergene drin?";
+"home.ask.for" = "Allergene von %@ drin?";
+"home.food.hint" = "Öffnet das Profil, dort änderst du deine Allergene.";

@@ -31,7 +31,16 @@ struct CheckResultView: View {
         // Nur für Bildschirmfotos (`-shotNoHit YES`): ein Etikett ohne Milch, Ei und Erdnüsse, damit das Bild
         // „Kein Treffer“ für Mia zeigt (Lauf 9). Im App Store wirkungslos (nur mit `-seedDemo YES`).
         if isDemo && CheckResultView.showsNoHitSample { shown = CheckResultView.noHitSample(from: shown) }
+        if isDemo && CheckResultView.showsUnclearSample {
+            shown = CheckResultView.noHitSample(from: shown)
+            shown.listReadable = .partial
+        }
         return shown
+    }
+
+    /// Nur für Bildschirmfotos (`-shotUnclear YES`): dasselbe Etikett, nur zum Teil gelesen.
+    static var showsUnclearSample: Bool {
+        UserDefaults.standard.bool(forKey: "shotUnclear") && UserDefaults.standard.bool(forKey: "seedDemo")
     }
 
     /// Zeitpunkt, an dem das Ergebnis erschien (bis die Prüfung gespeichert ist).
@@ -79,6 +88,14 @@ struct CheckResultView: View {
     private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
     private var person: Person { Household.active(people, id: activeID) }
     private var profile: AllergyProfile { person.profile }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    private var isBold: Bool { LookVariant.isBold(lookRaw, dynamicTypeSize) }
+    private var asksForBetterPhoto: Bool {
+        guard isBold else { return current.listReadable != .full }
+        let verdict: Verdict = AllergenCheck.verdict(for: current, profile: profile)
+        return ResultPlate.asksForBetterPhoto(verdict, readable: current.listReadable)
+    }
 
     var body: some View {
         NavigationStack {
@@ -93,7 +110,7 @@ struct CheckResultView: View {
                                    actionTitle: T("result.retake"), action: onRetake)
                 }
             }
-            .linenBackground()
+            .pageGround(isBold)
             .navigationTitle(T("result.title"))
             .navigationBarTitleDisplayMode(.inline)
             // Leiste mit Hintergrund, damit gescrollter Text nicht unter der Uhr durchscheint (Design-Prüfung Lauf 2).
@@ -101,7 +118,7 @@ struct CheckResultView: View {
             // Scrollen unscharf hinter "Schließen" und "Prüfbericht" durch.
             // Lauf 24 (AB5): Leiste im Papierton der Seite statt grauem Material; in Ruhe ohne eigene Fläche und ohne
             // Kante (Bild 3-ergebnis: graue Leiste bis y 118 mit sichtbarer Kante), erst beim Scrollen deckend mit Linie.
-            .toolbarBackground(CheckResultView.headerBackground, for: .navigationBar)
+            .toolbarBackground(isBold ? BoldLook.ground : CheckResultView.headerBackground, for: .navigationBar)
             .toolbarBackground(CheckResultView.headerVisibility, for: .navigationBar)
             .toolbar {
                 // Lauf 19 (T7): Im Bericht schließt nur „Fertig“ unten (vorher dazu „Schließen“ oben links – doppelt).
@@ -181,7 +198,7 @@ struct CheckResultView: View {
         // ohne Kante am Titel (Bild 3-ergebnis-zutaten y ≈ 118–130). Gleiche Linie wie über der Knopfleiste.
         .safeAreaInset(edge: .top, spacing: 0) {
             Rectangle()
-                .fill(Palette.dots)
+                .fill(isBold ? BoldLook.line : Palette.dots)
                 .frame(height: CheckResultView.headerLine)
                 .accessibilityHidden(true)
         }
@@ -204,7 +221,7 @@ struct CheckResultView: View {
                     .mainButtonStyle()
                 Button(T("result.done"), action: onDone).buttonStyle(.secondary)
             default:
-                if current.listReadable != .full {
+                if asksForBetterPhoto {
                     Button(action: onRetake) { Label(T("result.retakeBetter"), systemImage: "camera.fill") }
                         .mainButtonStyle()
                     Button(T("result.done"), action: onDone).buttonStyle(.secondary)
@@ -233,10 +250,10 @@ struct CheckResultView: View {
         // Lauf 19 (T8): kein Verlauf mehr über dem Knopf – darin standen Zeilen der Begründung halb verblasst. Jetzt
         // eine klare Kante (Linie) und ein kleiner Schatten: Was darüber steht, ist ganz lesbar, der Rest liegt sichtbar
         // unter der Leiste und kommt beim Scrollen.
-        .background(CheckResultView.barBackground)
+        .background(isBold ? BoldLook.ground : CheckResultView.barBackground)
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Palette.dots)
+                .fill(isBold ? BoldLook.line : Palette.dots)
                 .frame(height: CheckResultView.barLine)
                 .accessibilityHidden(true)
         }

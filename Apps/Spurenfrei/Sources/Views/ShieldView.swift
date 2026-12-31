@@ -44,7 +44,27 @@ struct ShieldView: View {
         Array(ShelfGroup.make(checks).prefix(recentCount).map(\.latest))
     }
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
     var body: some View {
+        if LookVariant.isBold(lookRaw, dynamicTypeSize) { boldStart } else { classicStart }
+    }
+
+    /// Neue Gestaltung: die gesuchten Lebensmittel um den Kamera-Knopf (`BoldStart`).
+    private var boldStart: some View {
+        NavigationStack {
+            BoldStart(people: people, person: ScreenshotSupport.startPerson(person), activeID: $activeID,
+                      recent: ShieldView.recent(checks).first,
+                      freeLeft: core.purchases.hasAccess ? nil : core.gate.freeScansLeft,
+                      onScan: onScan, onShowProfile: onShowProfile, onShowCard: onShowCard)
+                .background(BoldLook.ground.ignoresSafeArea())
+                .undoBar()
+                .navigationTitle(T("home.title"))
+                .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var classicStart: some View {
         NavigationStack {
             ScrollView {
                 // Lauf 9 (Küchenbeleg, Bild D-1; Mangel F4): Personen als Kapseln mit Gesicht, ein Beleg mit dem

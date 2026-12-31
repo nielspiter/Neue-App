@@ -494,3 +494,11 @@
 "profile.person.remove" = "Persoon verwijderen";
 "pay.link.restore" = "Herstellen";
 "pay.link.terms" = "Voorwaarden";
+
+/* Neue Gestaltung zum Testen */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"home.ask.me" = "Zitten jouw allergenen erin?";
+"home.ask.for" = "Zitten er allergenen van %@ in?";
+"home.food.hint" = "Opent je profiel, waar je je allergenen wijzigt.";

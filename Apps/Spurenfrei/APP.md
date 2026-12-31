@@ -52,6 +52,15 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 - Gelesenen Text berichtigen: falsch gelesene Zutaten ändern, Spurenfrei prüft ohne neues Foto neu. Als „ganz gelesen“ gilt die Liste danach nur mit dem Häkchen „Ich habe die ganze Liste mit der Packung verglichen“; Vermutungen der KI bleiben als „möglich“. Geänderte Zeilen eines fremdsprachigen Etiketts haben keine Übersetzung: dann nie „nichts gefunden“.
 - Ohne gewählte Allergene nie „Keine deiner Allergene gefunden“.
 
+## Neue Gestaltung zum Testen
+Startseite und Ergebnis gibt es zusätzlich ohne Leinen und Beleg (`Sources/Views/BoldStart.swift`, Regeln `Sources/FoodArt.swift`). Start: Kamera-Kreis, darum bis zu vier
+gesuchte Lebensmittel mit Namen; ab fünf „+n“, ohne Allergene „Allergene wählen“. Ein Tipp auf Bild, Name oder „+n“ öffnet das Profil. Ergebnis: Teller mit den Treffern,
+enthalten als Ganzes, Spur als Krümel, immer mit Name, Zeichen und Wort; bis vier Treffer rund, sonst im Raster. „Kein Treffer“ ist blaugrau mit „Keine Garantie“, unklar trägt „?“ und
+„Besseres Foto machen“. Alle Schutzsätze, 112 und der Gratis-Umfang sind gleich.
+Die Bilder sind selbst gerechnet (`food_art.html`, `food_art.js`, `food_art.py`). Sellerie und eigene Einträge haben eine neutrale Scheibe, Kiwi ist gelb mit brauner Schale (kein Grün neben einem Urteil).
+Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Profil, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/spurenfrei/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).

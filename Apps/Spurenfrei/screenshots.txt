@@ -25,3 +25,22 @@
 dark
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 8-karte-dunkel -shotStage 2 -seedDemo YES -startTab card
+light
+# Neue Gestaltung (`LookVariant.bold`)
+2n-pruefen-neu -shotStage 2 -seedDemo YES -lookVariant bold
+2n-pruefen-neu-mia -shotStage 2 -seedDemo YES -spurenfrei.activePerson mia -lookVariant bold
+2n-pruefen-neu-sieben-allergene -shotStage 2 -seedDemo YES -shotProfile viele -lookVariant bold
+2n-pruefen-neu-ohne-allergene -shotStage 2 -seedDemo YES -shotProfile leer -lookVariant bold
+3n-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+3n-ergebnis-neu-mia -shotStage 2 -seedDemo YES -shotScan YES -spurenfrei.activePerson mia -lookVariant bold
+3n-ergebnis-neu-kein-treffer -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia -lookVariant bold
+3n-ergebnis-neu-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -spurenfrei.activePerson mia -lookVariant bold
+3n-ergebnis-neu-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES -lookVariant bold
+9n-pl-pruefen-neu -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+9n-pl-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+9n-gross-pruefen-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9n-gross-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+8n-dunkel-pruefen-neu -shotStage 2 -seedDemo YES -lookVariant bold
+8n-dunkel-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+8n-dunkel-kein-treffer-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia -lookVariant bold

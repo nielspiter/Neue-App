@@ -1,0 +1,126 @@
+import CoreGraphics
+import Foundation
+
+/// Gerechnete Bilder der Allergene für die neue Gestaltung (`food_art.html`): ganzes Lebensmittel und Krümel. Wo ein Motiv
+/// nicht klar zu erkennen ist (Sellerie, eigene Einträge außer Kiwi), steht eine neutrale Scheibe. Der Name steht immer dabei.
+struct FoodItem: Identifiable, Equatable {
+    let id: String
+    let name: String
+    /// Bildname in `Assets.xcassets/Food`; `nil` = neutrale Scheibe.
+    let image: String?
+
+    /// Alles, wonach für diese Person gesucht wird: Hauptallergene, dann eigene Einträge.
+    static func all(_ profile: AllergyProfile) -> [FoodItem] {
+        let main: [FoodItem] = profile.allergens.map { allergen -> FoodItem in
+            FoodItem(id: allergen.rawValue, name: allergen.shortTitle, image: image(allergen, trace: false))
+        }
+        let own: [FoodItem] = profile.custom.map { entry -> FoodItem in
+            FoodItem(id: "custom:" + entry, name: AllergyProfile.displayName(entry), image: ownImage(entry, trace: false))
+        }
+        return main + own
+    }
+
+    /// Ein Treffer im Ergebnis: enthalten und möglich als Ganzes, Spur als Krümel.
+    static func of(_ hit: Hit) -> FoodItem {
+        let trace: Bool = hit.status == .traces
+        let name: String = HitList.shortName(hit)
+        let picture: String? = hit.allergen.map { image($0, trace: trace) } ?? ownImage(hit.title, trace: trace)
+        return FoodItem(id: hit.id, name: name, image: picture)
+    }
+
+    static func image(_ allergen: Allergen, trace: Bool) -> String? {
+        guard allergen != .celery else { return nil }
+        return "food_" + allergen.rawValue + (trace ? "_trace" : "")
+    }
+
+    /// Kiwi heißt in allen acht Sprachen fast gleich. Die Frucht ist gelb mit brauner Schale: Grün hieße hier „gut“.
+    static func ownImage(_ entry: String, trace: Bool) -> String? {
+        let names: Set<String> = ["kiwi", "kiwis", "kiwifruit", "kiwi fruit"]
+        guard names.contains(Matching.key(entry)) else { return nil }
+        return trace ? "food_kiwi_trace" : "food_kiwi"
+    }
+
+    /// Auf der Startseite höchstens vier Motive; der Rest steht als „+n“ da.
+    static let maxOnStart = 4
+
+    static func onStart(_ items: [FoodItem]) -> (shown: [FoodItem], more: Int) {
+        (Array(items.prefix(maxOnStart)), max(0, items.count - maxOnStart))
+    }
+}
+
+/// Maße des Felds auf der Startseite: Kamera-Kreis in der Mitte, bis zu vier Lebensmittel mit Namen außen herum.
+struct StartField: Equatable {
+    let width: CGFloat
+    let isCompact: Bool
+    let count: Int
+
+    var height: CGFloat {
+        if count == 0 { return 2 * ring + 8 }
+        return isCompact ? 236 : 282
+    }
+    /// Radius des Knopfs und des hellen Rings darum.
+    var radius: CGFloat { isCompact ? min(82, width * 0.22) : min(101, width * 0.24) }
+    var ring: CGFloat { radius + (isCompact ? 7 : 9) }
+    var center: CGPoint {
+        if count == 0 { return CGPoint(x: width / 2, y: height / 2) }
+        return CGPoint(x: width / 2, y: isCompact ? 131 : 145)
+    }
+    /// Breite links und rechts vom Kreis, 8 Punkt vom Rand.
+    var columnWidth: CGFloat { max(44, width / 2 - ring - 10) }
+    var foodSize: CGFloat {
+        let wanted: CGFloat = isCompact ? 74 : 92
+        return min(wanted, count <= 2 ? columnWidth : wanted)
+    }
+    var labelHeight: CGFloat { isCompact ? 20 : 23 }
+
+    /// Mitte des Lebensmittels: bei einem oder zweien neben dem Kreis, sonst in den Ecken.
+    func foodCenter(_ index: Int) -> CGPoint {
+        let isRight: Bool = index % 2 == 1
+        let inset: CGFloat = count <= 2 ? 8 + columnWidth / 2 : 10 + foodSize / 2
+        let x: CGFloat = isRight ? width - inset : inset
+        if count <= 2 { return CGPoint(x: x, y: center.y - labelHeight / 2) }
+        let top: CGFloat = foodSize / 2 + 2
+        let bottom: CGFloat = height - labelHeight - 4 - foodSize / 2
+        return CGPoint(x: x, y: index < 2 ? top : bottom)
+    }
+
+    /// Feld des Namens unter dem Lebensmittel; es liegt immer ganz neben dem Kreis.
+    func labelBox(_ index: Int) -> CGRect {
+        let food: CGPoint = foodCenter(index)
+        let isRight: Bool = index % 2 == 1
+        let x: CGFloat = isRight ? width - 8 - columnWidth : 8
+        return CGRect(x: x, y: food.y + foodSize / 2 + 2, width: columnWidth, height: labelHeight)
+    }
+
+    func foodBox(_ index: Int) -> CGRect {
+        let food: CGPoint = foodCenter(index)
+        return CGRect(x: food.x - foodSize / 2, y: food.y - foodSize / 2, width: foodSize, height: foodSize)
+    }
+
+    /// Platz für „+n“ über dem Kreis.
+    var moreCenter: CGPoint { CGPoint(x: width / 2, y: center.y - ring - 16) }
+}
+
+/// Welche Fläche das Ergebnis in der neuen Gestaltung zeigt. „Kein Treffer“ und „unklar“ sind nie leer.
+enum ResultPlate: Equatable {
+    /// Treffer mit Bild, Name und Stufe.
+    case foods
+    /// Fragezeichen: unlesbar, unklar oder noch keine Allergene gewählt.
+    case question
+    /// Blaugrau mit „Keine Garantie“, nie grün.
+    case noHit
+
+    static func of(_ verdict: Verdict) -> ResultPlate {
+        if !verdict.hits.isEmpty { return .foods }
+        return verdict.level == .nothingFound ? .noHit : .question
+    }
+
+    /// Der runde Teller fasst höchstens vier Treffer mit Luft; mehr stehen im Raster, alle ausgeschrieben.
+    static let maxInCircle = 4
+
+    /// „Besseres Foto machen“ statt „Nächstes Produkt“: Liste nicht ganz lesbar oder Urteil unklar.
+    static func asksForBetterPhoto(_ verdict: Verdict, readable: Readability) -> Bool {
+        if readable != .full { return true }
+        return verdict.level == .unclear && !verdict.profileEmpty
+    }
+}

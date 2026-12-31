@@ -494,3 +494,11 @@
 "profile.person.remove" = "Remover pessoa";
 "pay.link.restore" = "Restaurar";
 "pay.link.terms" = "Termos";
+
+/* Neue Gestaltung zum Testen */
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"home.ask.me" = "Contém os teus alergénios?";
+"home.ask.for" = "Contém alergénios de %@?";
+"home.food.hint" = "Abre o perfil, onde mudas os teus alergénios.";

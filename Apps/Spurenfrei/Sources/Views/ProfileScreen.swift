@@ -23,6 +23,7 @@ struct ProfileScreen: View {
     @AppStorage(Household.activeKey) private var activeID = Person.meID
     @AppStorage(RecheckReminder.enabledKey) private var reminderOn = false
     @AppStorage(RecheckReminder.pausedKey) private var reminderPaused = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var reminderDenied = false
     @Environment(\.scenePhase) private var scenePhase
     @Query private var checks: [Check]
@@ -86,6 +87,14 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("lookup.link.footer"))
                 }
+                if LookVariant.isTestBuild {
+                    Section {
+                        Picker(T("look.title"), selection: $lookRaw) {
+                            ForEach(LookVariant.allCases) { look in Text(look.title).tag(look.rawValue) }
+                        }
+                        .accessibilityIdentifier("profile.lookVariant")
+                    }
+                }
                 // D22 (Lauf 4): kein Abzeichen-Abschnitt im Profil (violetter Fleck unter "Decknamen nachschlagen").
                 // Die Abzeichen selbst bleiben (Feier beim Freischalten, Zurücksetzen beim Löschen).
             }
@@ -147,14 +156,18 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Was „Alles löschen“ neben Prüfungen, Fragebogen und Abzeichen zurücksetzt.
+    static let keysToDelete: [String] = [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey,
+                                         RecheckReminder.enabledKey, RecheckReminder.announcedKey, RecheckReminder.pausedKey,
+                                         LookVariant.storageKey]
+
     private func deleteAll() {
         RecheckReminder.removeAll()
         UndoCenter.shared.clear()
         // Geht es nicht, holt es `RootView` beim nächsten Öffnen nach und sagt es.
         DataWipe.run(in: context)
         badges.reset()
-        for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey,
-                    RecheckReminder.announcedKey, RecheckReminder.pausedKey] {
+        for key in ProfileScreen.keysToDelete {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

@@ -624,6 +624,9 @@ struct CheckDetailView: View {
     /// Lauf 12 (Y1): Kamera für eine neue Prüfung (nil = kein Knopf).
     var onScan: (() -> Void)? = nil
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    private var isBold: Bool { LookVariant.isBold(lookRaw, dynamicTypeSize) }
     @State private var confirmDelete = false
     @State private var correcting = false
     /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
@@ -693,21 +696,21 @@ struct CheckDetailView: View {
                 ReasonMoreButton(proxy: proxy, more: moreReasons)
                     .padding(.horizontal, AppLayout.edge)
                     .padding(.vertical, 4)
-                    .background(CheckResultView.barBackground)
+                    .background(isBold ? BoldLook.ground : CheckResultView.barBackground)
                     .overlay(alignment: .top) {
                         Rectangle()
-                            .fill(Palette.dots)
+                            .fill(isBold ? BoldLook.line : Palette.dots)
                             .frame(height: CheckResultView.barLine)
                             .accessibilityHidden(true)
                     }
             }
         }
         }
-        .linenBackground()
+        .pageGround(isBold)
         .navigationTitle(check.displayName)
         .navigationBarTitleDisplayMode(.inline)
         // Lauf 24 (AB5): Kopfleiste im Papierton wie der Bericht nach dem Foto.
-        .toolbarBackground(CheckResultView.headerBackground, for: .navigationBar)
+        .toolbarBackground(isBold ? BoldLook.ground : CheckResultView.headerBackground, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 // Eine einzelne Prüfung geht sofort, mit „Rückgängig“; bei mehreren wählt man, welche.

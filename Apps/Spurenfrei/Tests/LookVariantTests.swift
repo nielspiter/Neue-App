@@ -1,0 +1,153 @@
+import SwiftUI
+import UIKit
+import XCTest
+import PhotoCore
+@testable import Spurenfrei
+
+/// Neue Gestaltung (`LookVariant.bold`): Schalter, Bilder, Anordnung auf der Startseite und Fläche des Ergebnisses.
+@MainActor
+final class LookVariantTests: XCTestCase {
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic)
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+        XCTAssertFalse(LookVariant.isBold("bold", .accessibility1), "große Schrift: bisheriger Aufbau")
+        XCTAssertFalse(LookVariant.isBold("classic", .large))
+    }
+
+    func testEveryPictureExistsAndCeleryStaysNeutral() {
+        for allergen in Allergen.allCases {
+            for trace in [false, true] {
+                guard let name = FoodItem.image(allergen, trace: trace) else {
+                    XCTAssertEqual(allergen, .celery)
+                    continue
+                }
+                XCTAssertNotNil(UIImage(named: name), name)
+            }
+        }
+        for trace in [false, true] {
+            let kiwi: String? = FoodItem.ownImage("Kiwi", trace: trace)
+            XCTAssertNotNil(kiwi.flatMap { UIImage(named: $0) })
+        }
+        XCTAssertNil(FoodItem.ownImage("Erdbeere", trace: false))
+        XCTAssertNil(FoodItem.ownImage("Kiwano", trace: false))
+    }
+
+    /// Kein Grün neben einem Urteil: Die mittlere Farbe der Kiwi ist nicht grünlich.
+    func testKiwiIsNotGreen() throws {
+        let image = try XCTUnwrap(UIImage(named: "food_kiwi"))
+        let color = try XCTUnwrap(PackColor.average(image))
+        XCTAssertFalse(PackColor.looksGreen(color))
+    }
+
+    func testFiveAllergensShowFourAndTheRest() {
+        let profile = AllergyProfile(allergens: [.gluten, .eggs, .milk, .nuts], custom: ["Kiwi", "Erdbeere"])
+        let items = FoodItem.all(profile)
+        XCTAssertEqual(items.count, 6)
+        XCTAssertEqual(items[3].name, Allergen.nuts.shortTitle)
+        let parts = FoodItem.onStart(items)
+        XCTAssertEqual(parts.shown.count, 4)
+        XCTAssertEqual(parts.more, 2)
+        XCTAssertTrue(BoldStart.moreNames(profile).contains("Erdbeere"))
+        XCTAssertEqual(FoodItem.onStart(Array(items.prefix(4))).more, 0)
+        XCTAssertTrue(FoodItem.all(AllergyProfile(allergens: [])).isEmpty)
+    }
+
+    /// Bilder und Namen liegen im Feld, neben dem Kreis und nicht übereinander.
+    func testStartFieldHasRoom() {
+        let screens: [(CGFloat, Bool)] = [(320, true), (375, true), (393, false), (402, false), (420, false), (440, false)]
+        for (width, compact) in screens {
+            for count in 1...4 {
+                let plan = StartField(width: width, isCompact: compact, count: count)
+                let field = CGRect(x: 0, y: 0, width: width, height: plan.height)
+                var boxes: [CGRect] = []
+                for index in 0..<count {
+                    let food: CGRect = plan.foodBox(index)
+                    let label: CGRect = plan.labelBox(index)
+                    XCTAssertTrue(field.contains(food), "\(width) \(count) \(index)")
+                    XCTAssertTrue(field.contains(label), "\(width) \(count) \(index)")
+                    let dx: CGFloat = food.midX - plan.center.x
+                    let dy: CGFloat = food.midY - plan.center.y
+                    let distance: CGFloat = (dx * dx + dy * dy).squareRoot()
+                    XCTAssertGreaterThanOrEqual(distance, plan.ring + plan.foodSize / 2 - 1, "\(width) \(count) \(index)")
+                    let isLeft: Bool = index % 2 == 0
+                    XCTAssertTrue(isLeft ? label.maxX <= plan.center.x - plan.ring : label.minX >= plan.center.x + plan.ring)
+                    boxes += [food, label]
+                }
+                for (index, box) in boxes.enumerated() {
+                    for other in boxes.dropFirst(index + 1) { XCTAssertFalse(box.intersects(other), "\(width) \(count)") }
+                }
+                XCTAssertGreaterThanOrEqual(plan.moreCenter.y - 14, 0)
+                XCTAssertGreaterThanOrEqual(plan.height, plan.center.y + plan.ring)
+            }
+        }
+    }
+
+    private func label(_ ingredients: [String], traces: String = "", readable: Readability = .full) -> AllergenAnalysis {
+        AllergenAnalysis(isFood: true, kind: .label, product: ProductInfo(name: "Test", brand: ""), listReadable: readable,
+                         labelLanguage: "de", ingredients: ingredients.map { Ingredient(text: $0, translation: "") }, findings: [],
+                         tracesOriginal: traces, tracesStatement: traces, dishes: [], note: "", tip: "")
+    }
+
+    func testResultIsNeverEmptyAndNeverCalmWhenUnclear() {
+        let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
+        let hit = AllergenCheck.verdict(for: label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten."), profile: profile)
+        XCTAssertEqual(ResultPlate.of(hit), .foods)
+        let foods: [FoodItem] = hit.hits.map { FoodItem.of($0) }
+        XCTAssertEqual(foods.first { $0.id == Allergen.nuts.rawValue }?.image, "food_nuts")
+        XCTAssertEqual(foods.first { $0.id == Allergen.sesame.rawValue }?.image, "food_sesame_trace", "Spur als Krümel")
+        XCTAssertTrue(foods.allSatisfy { !$0.name.isEmpty })
+
+        let none = AllergenCheck.verdict(for: label(["Mais", "Salz"]), profile: profile)
+        XCTAssertEqual(ResultPlate.of(none), .noHit)
+        XCTAssertFalse(ResultPlate.asksForBetterPhoto(none, readable: .full))
+
+        let partial = AllergenCheck.verdict(for: label(["Mais", "Salz"], readable: .partial), profile: profile)
+        XCTAssertEqual(ResultPlate.of(partial), .question)
+        XCTAssertTrue(ResultPlate.asksForBetterPhoto(partial, readable: .partial))
+
+        let nobody = AllergenCheck.verdict(for: label(["Mais", "Salz"]), profile: AllergyProfile(allergens: []))
+        XCTAssertEqual(ResultPlate.of(nobody), .question)
+        XCTAssertFalse(ResultPlate.asksForBetterPhoto(nobody, readable: .full), "Es fehlt die Auswahl, nicht das Foto")
+    }
+
+    func testQuestionNamesThePerson() {
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        XCTAssertTrue(BoldStart.question(for: mia).contains("Mia"))
+        XCTAssertFalse(BoldStart.question(for: Person(id: Person.meID, name: "Ich", profile: mia.profile)).contains("%"))
+    }
+
+    func testDeletingEverythingAlsoResetsTheLook() {
+        XCTAssertTrue(ProfileScreen.keysToDelete.contains(LookVariant.storageKey))
+    }
+
+    func testTextIsReadableOnTheNewGround() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for text in [BoldLook.inkUI, BoldLook.mutedUI, AppRecipe.petrolUI] {
+                for ground in [BoldLook.groundUI, BoldLook.fillUI] {
+                    XCTAssertGreaterThanOrEqual(contrast(text, ground, style), 4.5)
+                }
+            }
+        }
+    }
+
+    private func contrast(_ first: UIColor, _ second: UIColor, _ style: UIUserInterfaceStyle) -> CGFloat {
+        let a: CGFloat = luminance(first, style)
+        let b: CGFloat = luminance(second, style)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    private func luminance(_ color: UIColor, _ style: UIUserInterfaceStyle) -> CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        func linear(_ value: CGFloat) -> CGFloat { value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+        let r: CGFloat = 0.2126 * linear(red)
+        let g: CGFloat = 0.7152 * linear(green)
+        let b: CGFloat = 0.0722 * linear(blue)
+        return r + g + b
+    }
+}
