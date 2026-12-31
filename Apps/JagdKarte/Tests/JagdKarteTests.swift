@@ -1848,7 +1848,7 @@ final class JagdKarteTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let list = try XCTUnwrap(NSDictionary(contentsOf: url)?["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let reasons = Dictionary(uniqueKeysWithValues: list.map { ($0["NSPrivacyAccessedAPIType"] as? String ?? "", $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []) })
-        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
     }
 

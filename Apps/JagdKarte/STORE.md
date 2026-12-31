@@ -36,7 +36,7 @@ Beschreibungen: 2.986 (Português (Portugal)) bis 3.293 (Français) Zeichen, dav
 | Ärgernis im Markt | Unsere Aussage | Darf stehen, weil |
 | --- | --- | --- |
 | Gratis-Stufe zu knapp (wenige Markierungen, wenige Stück Strecke im Jahr) | „Gratis: 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt.“ | `freeReviere = 1`, `freeFacilities = 8`; Strecke und Sichtungen ohne Grenze im Code |
-| Konto und Cloud-Zwang, Daten auf fremden Servern | „Kein Konto. Deine Reviere, Sitze und Strecke bleiben auf deinem iPhone.“ | SwiftData lokal, keine Analyse-Dienste, `PrivacyInfo.xcprivacy` ohne gesammelte Daten |
+| Konto und Cloud-Zwang, Daten auf fremden Servern | „Kein Konto. Deine Reviere, Sitze und Strecke bleiben auf deinem iPhone.“ | SwiftData lokal, keine Analyse-Dienste, `PrivacyInfo.xcprivacy` nennt nur den ungefähren Standort (Wind aus Apple Wetter, Vorgabe aus) |
 | Wind nur als Kompass, man rechnet selbst | „Welcher Sitz passt heute? Grün, orange oder rot auf der Karte, mit Begründung.“ | `WindFit` je Sitz aus guten Windrichtungen und dem Wind (von Hand oder auf Wunsch aus Apple Wetter) |
 | Wichtiges erst im teuren Abo | „Welcher Sitz passt heute?, Büchsenlicht und Mond sind gratis.“ | nur Reviere über 1, Einrichtungen über 8, Strecke je Sitz und CSV sind gesperrt |
 | „Offline-Karten“-Versprechen, die dann nicht tragen | „Das Kartenbild braucht Netz. Deine Einträge gehen immer auch ohne Netz.“ | MapKit lädt keine Kartenpakete; Einträge liegen lokal |
@@ -468,5 +468,5 @@ PREMIUM
 - Teilen mit Mitjägern: Ja oder Nein des Inhabers. Erst nach dem Einschalten kommt es in den Store-Text.
 - „Gestaltung zum Testen“ (`LookVariant`) vor dem Einreichen abschalten: Die Apple-Prüfung sieht sonst den Umschalter.
 - App-Datenschutz in App Store Connect: „Ungefährer Standort, nicht verknüpft, App-Funktion“ (nur Wind aus Apple Wetter, Vorgabe aus).
-  `PrivacyInfo.xcprivacy` nennt derzeit keine gesammelten Daten; beides vor dem Einreichen abgleichen.
+  `PrivacyInfo.xcprivacy` nennt dasselbe.
 - App-Eintrag in App Store Connect fehlt noch (Frage an den Inhaber, `UEBERGABE.md`).
