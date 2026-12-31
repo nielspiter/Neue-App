@@ -113,10 +113,25 @@ final class BinderAndTextTests: XCTestCase {
             let pocket = BinderBook.pocketWidth(in: size, caption: 20)
             XCTAssertLessThanOrEqual(pocket * 3 + 2 * BinderBook.columnGap(size.width, pocket: pocket), size.width - 40 + 0.01)
             XCTAssertGreaterThan(pocket, 70)
-            let gap = BinderBook.columnGap(size.width, pocket: pocket, fills: true)
-            XCTAssertEqual(pocket * 3 + 2 * gap, size.width - 40, accuracy: 0.01, "Neue Gestaltung: bis zum Seitenrand")
         }
         XCTAssertGreaterThan(BinderBook.pocketWidth(in: CGSize(width: 393, height: 649), caption: 20), 88)
+    }
+
+    /// Neue Gestaltung: Drei Fächer füllen die Albumseite, jeder Preis hat Abstand zur Karte und zur Naht, und nur das kleine iPhone rollt.
+    func testAlbumPageFitsAndPricesHaveRoom() {
+        for size in [CGSize(width: 420, height: 709), CGSize(width: 393, height: 649), CGSize(width: 375, height: 533)] {
+            let pocket = BinderBook.albumPocket(in: size, caption: 20)
+            let cell = AlbumPage.cellWidth(size.width)
+            XCTAssertEqual(cell * 3, size.width - 2 * AlbumPage.margin, accuracy: 0.01)
+            XCTAssertLessThanOrEqual(pocket, cell - 2 * AlbumPage.aside + 0.01)
+            XCTAssertGreaterThanOrEqual(pocket, 74 - 0.01, "\(size)")
+            let height = AlbumPage.cellHeight(pocket: pocket, caption: 20)
+            XCTAssertEqual(height, AlbumPage.top + pocket / cardAspect + AlbumPage.priceGap + 20 + AlbumPage.bottom, accuracy: 0.01)
+            if size.height > 600 { XCTAssertLessThan(height * 3, size.height - 170, "Passt ohne Rollen: \(size)") }
+        }
+        XCTAssertGreaterThanOrEqual(AlbumPage.priceGap, 6)
+        XCTAssertGreaterThanOrEqual(AlbumPage.bottom, 8)
+        XCTAssertGreaterThanOrEqual(BinderBook.markWidth(280), 44, "Seitenzahlen bleiben gut zu treffen")
     }
 
     /// Im Streifen passt immer eine ungerade Zahl ganzer Seiten: Die offene steht in der Mitte, keine ist angeschnitten.

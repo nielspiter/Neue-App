@@ -196,7 +196,7 @@ extension View {
 
     /// Über der Menüleiste blendet der Inhalt weich aus, statt mitten in einer Zeile abzureißen.
     /// `largeOnly`: für Seiten, die bei normaler Schrift ohne Rollen passen.
-    func kwFade(largeOnly: Bool = false) -> some View { modifier(KWFade(largeOnly: largeOnly)) }
+    func kwFade(largeOnly: Bool = false, ground: Color = KWStyle.bg) -> some View { modifier(KWFade(largeOnly: largeOnly, ground: ground)) }
 
     /// Das Bild steht zwischen den Knöpfen der Kopfleiste: iOS 26 soll es dort nicht weichzeichnen.
     @ViewBuilder
@@ -241,6 +241,7 @@ extension View {
 private struct KWFade: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
     let largeOnly: Bool
+    let ground: Color
 
     func body(content: Content) -> some View {
         let isLarge = typeSize.isAccessibilitySize
@@ -249,7 +250,7 @@ private struct KWFade: ViewModifier {
             // Am Ende der Seite steht die letzte Zeile über dem Verlauf.
             .contentMargins(.bottom, isLarge ? 44 : (isShown ? 4 : 0), for: .scrollContent)
             .overlay(alignment: .bottom) {
-                LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
                     .frame(height: isLarge ? 64 : (isShown ? 24 : 0))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -592,6 +593,9 @@ struct KWSwitch<Value: Hashable>: View {
     @Binding var selection: Value
     /// `true`: so breit wie der Platz; `false`: so breit wie die Wörter.
     var fillsWidth = true
+    var track = KWStyle.soft
+    /// Neue Gestaltung der Sammlung: Das gewählte Wort steht auf Schwarz.
+    var isStrong = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -604,7 +608,7 @@ struct KWSwitch<Value: Hashable>: View {
                 } label: {
                     Text(option.title)
                         .font(KWStyle.body(15, weight: isOn ? .semibold : .medium, relativeTo: .subheadline))
-                        .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
+                        .foregroundStyle(isOn ? (isStrong ? KWStyle.onFg : KWStyle.fg) : KWStyle.mute)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .padding(.horizontal, fillsWidth ? 6 : 18)
@@ -612,7 +616,7 @@ struct KWSwitch<Value: Hashable>: View {
                         .background {
                             // Die Markierung gleitet zum gewählten Wort.
                             if isOn {
-                                Capsule().fill(KWStyle.lift).shadow(color: KWStyle.shade.opacity(0.14), radius: 2, y: 1)
+                                Capsule().fill(isStrong ? KWStyle.fg : KWStyle.lift).shadow(color: KWStyle.shade.opacity(0.14), radius: 2, y: 1)
                                     .matchedGeometryEffect(id: "mark", in: space)
                             }
                         }
@@ -625,7 +629,7 @@ struct KWSwitch<Value: Hashable>: View {
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selection)
         .padding(.horizontal, 3)
-        .background { Capsule().fill(KWStyle.soft).padding(.vertical, 4) }
+        .background { Capsule().fill(track).padding(.vertical, 4) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)

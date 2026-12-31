@@ -15,6 +15,7 @@ struct BinderView: View {
 
     @AppStorage("kartenwert.binderLayout") private var layoutRaw = Layout.pages.rawValue
     @AppStorage("kartenwert.sort") private var sortRaw = Sort.newest.rawValue
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var steps = CardSteps()
     @State private var query = ""
     @State private var sheetID: String?
@@ -39,6 +40,11 @@ struct BinderView: View {
         return wanted == .coins && coins.isEmpty ? .pages : wanted
     }
 
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Neue Gestaltung: Die Ordnerseiten liegen als Album auf einem getönten Grund, dort sind Knöpfe weiß.
+    private var isAlbum: Bool { isBold && layout == .pages && !cards.isEmpty }
+    private var surface: Color { isAlbum ? AlbumPage.surface : KWStyle.soft }
+
     var body: some View {
         NavigationStack(path: $steps.path) {
             Group {
@@ -56,7 +62,8 @@ struct BinderView: View {
                     }
                 }
             }
-            .kwScreen()
+            .binderGround(isAlbum: isAlbum)
+            .kwScreen(isOpen: isAlbum)
             .navigationTitle(T("tab.binder"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showLookup) { PriceLookupView() }
@@ -78,7 +85,8 @@ struct BinderView: View {
                 Text(T("tab.binder")).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.6)
             } else {
                 KWSwitch(label: T("binder.layout"), options: [(value: false, title: T("kind.cards")), (value: true, title: T("kind.coins"))],
-                         selection: Binding(get: { layout == .coins }, set: { layoutRaw = ($0 ? Layout.coins : .pages).rawValue }), fillsWidth: false)
+                         selection: Binding(get: { layout == .coins }, set: { layoutRaw = ($0 ? Layout.coins : .pages).rawValue }), fillsWidth: false,
+                         track: surface, isStrong: isBold)
             }
             Spacer(minLength: 0)
             if layout == .list {
@@ -105,7 +113,7 @@ struct BinderView: View {
     }
 
     private func roundSymbol(_ name: String) -> some View {
-        KWBarSymbol(name: name).frame(width: 44, height: 44).background(KWStyle.soft, in: Circle()).contentShape(Circle())
+        KWBarSymbol(name: name).frame(width: 44, height: 44).background(surface, in: Circle()).contentShape(Circle())
     }
 
     /// Öffnet die Liste mit dem Suchfeld.
@@ -335,26 +343,34 @@ struct BinderBook: View {
     private static var lineHeight: CGFloat { (lineSize * 1.3).rounded(.up) }
     /// Kopf mit Set-Namen samt Abstand nach oben und unten.
     private static let headTop: CGFloat = 6, headBottom: CGFloat = 8, headline: CGFloat = 58
+    /// Neue Gestaltung: mehr Luft um den Namen und Platz für den Schatten der Albumseite.
+    private static let albumTop: CGFloat = 10, albumGap: CGFloat = 14, albumShade: CGFloat = 6
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map(\.binderEntry))
         let byID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let index = sheets.firstIndex { $0.id == sheetID } ?? 0
-        let fills = LookVariant.shown(lookRaw) == .bold
+        let isAlbum = LookVariant.shown(lookRaw) == .bold
         GeometryReader { proxy in
-            let pocket = Self.pocketWidth(in: proxy.size, caption: Self.captionHeight)
+            let pocket = isAlbum ? Self.albumPocket(in: proxy.size, caption: Self.captionHeight) : Self.pocketWidth(in: proxy.size, caption: Self.captionHeight)
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if sheets.indices.contains(index) {
-                            header(sheets, index: index).padding(.top, Self.headTop).padding(.bottom, Self.headBottom)
+                            header(sheets, index: index, isAlbum: isAlbum)
+                                .padding(.top, isAlbum ? Self.albumTop : Self.headTop)
+                                .padding(.bottom, isAlbum ? Self.albumGap : Self.headBottom)
                         }
-                        book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket, fills: fills))
+                        if isAlbum {
+                            album(sheets, byID: byID, pocket: pocket, width: proxy.size.width)
+                        } else {
+                            book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket))
+                        }
                     }
                 }
-                .kwFade(largeOnly: true)
+                .kwFade(largeOnly: true, ground: isAlbum ? AlbumPage.ground : KWStyle.bg)
                 if sheets.indices.contains(index) {
-                    foot(sheets, index: index, width: proxy.size.width - 2 * KWStyle.side).padding(.top, Self.stripTop).padding(.bottom, Self.stripBottom)
+                    foot(sheets, index: index, width: proxy.size.width - 2 * KWStyle.side, isAlbum: isAlbum).padding(.top, Self.stripTop).padding(.bottom, Self.stripBottom)
                 }
             }
         }
@@ -373,26 +389,32 @@ struct BinderBook: View {
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
 
-    /// Höchstens 20, damit die neun Taschen als eine Albumseite zusammenhalten; kleinere Taschen stehen mittig.
-    /// `fills` (neue Gestaltung): Die äußeren Taschen stehen immer auf dem Seitenrand, bündig mit dem Namen des Sets.
-    static func columnGap(_ width: CGFloat, pocket: CGFloat, fills: Bool = false) -> CGFloat {
-        let free: CGFloat = max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13)
-        return fills ? free : min(free, 20)
+    /// Neue Gestaltung: Karte im Fach der Albumseite, ebenfalls so groß, dass alles ohne Rollen passt.
+    static func albumPocket(in size: CGSize, caption: CGFloat) -> CGFloat {
+        let head: CGFloat = albumTop + headline + albumGap + albumShade
+        let strip: CGFloat = stripTop + lineHeight + lineGap + stripHeight + stripBottom + 2
+        return AlbumPage.pocketWidth(width: size.width, height: size.height - head - strip, caption: caption)
     }
 
-    private func header(_ sheets: [BinderSheet], index: Int) -> some View {
+    /// Höchstens 20, damit die neun Taschen als eine Albumseite zusammenhalten; kleinere Taschen stehen mittig.
+    static func columnGap(_ width: CGFloat, pocket: CGFloat) -> CGFloat {
+        let free: CGFloat = max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13)
+        return min(free, 20)
+    }
+
+    private func header(_ sheets: [BinderSheet], index: Int, isAlbum: Bool) -> some View {
         let sheet = sheets[index]
         let starts = Self.firstSheets(sheets)
-        return BinderHead(isOwn: false, onToggle: onOwn) {
+        return BinderHead(isOwn: false, onToggle: onOwn, surface: isAlbum ? AlbumPage.surface : KWStyle.soft) {
             if starts.count > 1 {
                 Menu {
                     ForEach(starts) { start in
                         Button(Self.title(start)) { sheetID = start.id }
                     }
-                } label: { SetTitle(sheet: sheet, isMenu: true) }
+                } label: { SetTitle(sheet: sheet, isMenu: true, isAiry: isAlbum) }
                     .buttonStyle(.plain)
             } else {
-                SetTitle(sheet: sheet).accessibilityAddTraits(.isHeader)
+                SetTitle(sheet: sheet, isAiry: isAlbum).accessibilityAddTraits(.isHeader)
             }
         }
         .frame(minHeight: Self.headline)
@@ -432,7 +454,7 @@ struct BinderBook: View {
 
     /// Mit gedruckter Set-Größe alle Seiten des Sets als Streifen, sonst zwei Pfeile. Wischen geht immer.
     @ViewBuilder
-    private func foot(_ sheets: [BinderSheet], index: Int, width: CGFloat) -> some View {
+    private func foot(_ sheets: [BinderSheet], index: Int, width: CGFloat, isAlbum: Bool) -> some View {
         if let shown = sheets[index].pageInSet {
             let line = Self.pageLine(sheets[index], page: shown.page, count: shown.count)
             VStack(alignment: .leading, spacing: Self.lineGap) {
@@ -442,7 +464,7 @@ struct BinderBook: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(height: Self.lineHeight)
-                strip(sheets, index: index, count: shown.count, width: width)
+                strip(sheets, index: index, count: shown.count, width: width, isAlbum: isAlbum)
             }
             .padding(.horizontal, KWStyle.side)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -481,7 +503,7 @@ struct BinderBook: View {
     }
 
     /// Jede Seite als kleines Bild ihrer neun Taschen; dunkel ist, was schon steckt. Leere Seiten lassen sich nicht öffnen.
-    private func strip(_ sheets: [BinderSheet], index: Int, count: Int, width: CGFloat) -> some View {
+    private func strip(_ sheets: [BinderSheet], index: Int, count: Int, width: CGFloat, isAlbum: Bool) -> some View {
         let current = sheets[index], mark = Self.markWidth(width)
         let own = Self.pages(of: current, in: sheets)
         return ScrollViewReader { reader in
@@ -491,7 +513,7 @@ struct BinderBook: View {
                         Button {
                             if let sheet = own[page] { show(sheet) }
                         } label: {
-                            PageMark(page: page, filled: Self.filled(own[page]), isCurrent: page == current.page, width: mark)
+                            PageMark(page: page, filled: Self.filled(own[page]), isCurrent: page == current.page, width: mark, isAlbum: isAlbum)
                         }
                         .buttonStyle(MarkStyle())
                         .disabled(own[page] == nil)
@@ -582,6 +604,51 @@ struct BinderBook: View {
         .frame(height: row * 3 + 2 * Self.rowGap)
     }
 
+    /// Neue Gestaltung: dieselben Seiten als dunkles Album, geblättert wird gleich.
+    private func album(_ sheets: [BinderSheet], byID: [UUID: CollectedCard], pocket: CGFloat, width: CGFloat) -> some View {
+        let still = reduceMotion
+        let height = AlbumPage.cellHeight(pocket: pocket, caption: Self.captionHeight)
+        let cell = CGSize(width: AlbumPage.cellWidth(width), height: height)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 0) {
+                ForEach(sheets) { sheet in
+                    AlbumSheet(cell: cell) { slot in
+                        albumPocketView(sheet.pockets[slot], byID: byID, width: pocket, cell: cell)
+                    }
+                    .containerRelativeFrame(.horizontal)
+                    .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                        content.rotation3DEffect(.degrees(still ? 0 : phase.value * -30), axis: (x: 0, y: 1, z: 0),
+                                                 anchor: phase.value < 0 ? .trailing : .leading, perspective: 0.4)
+                    }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $sheetID)
+        .scrollClipDisabled()
+        .frame(height: height * 3)
+        .padding(.bottom, Self.albumShade)
+    }
+
+    @ViewBuilder
+    private func albumPocketView(_ pocket: BinderPocket, byID: [UUID: CollectedCard], width: CGFloat, cell: CGSize) -> some View {
+        switch pocket {
+        case .card(let id):
+            if let card = byID[id] {
+                AlbumCard(card: card, width: width, cell: cell)
+            } else {
+                AlbumGap(width: width)
+            }
+        case .missing(let number):
+            AlbumGap(number: number, width: width)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("binder.missing", number))
+        case .free:
+            AlbumGap(width: width).accessibilityHidden(true)
+        }
+    }
+
     private func page(_ sheet: BinderSheet, byID: [UUID: CollectedCard], pocket: CGFloat, gap: CGFloat) -> some View {
         VStack(spacing: Self.rowGap) {
             ForEach(0..<3, id: \.self) { row in
@@ -659,18 +726,20 @@ private struct SetTitle: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let sheet: BinderSheet
     var isMenu = false
+    /// Neue Gestaltung: mehr Luft zwischen Name und Zahl, die Zahl größer.
+    var isAiry = false
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 14, weight: .semibold))
         let name = Text(BinderBook.title(sheet)).font(KWStyle.head(28, relativeTo: .title2))
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: isAiry ? 3 : 0) {
             (isMenu ? name + arrow : name)
                 .lineLimit(isLarge ? nil : 1)
                 .minimumScaleFactor(0.6)
             // „3 von 180 Karten“ ist neben der Seite selbst das Wichtigste.
             Text(BinderBook.progress(sheet))
-                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg).monospacedDigit()
+                .font(KWStyle.body(isAiry ? 17 : 15, weight: .semibold, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg).monospacedDigit()
         }
         .foregroundStyle(KWStyle.fg)
         .multilineTextAlignment(.leading)
@@ -686,6 +755,7 @@ private struct BinderHead<Title: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let isOwn: Bool
     let onToggle: () -> Void
+    var surface = KWStyle.soft
     @ViewBuilder let title: Title
 
     var body: some View {
@@ -702,7 +772,7 @@ private struct BinderHead<Title: View>: View {
                     .lineLimit(1)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 36)
-                    .background(isOwn ? KWStyle.fg : KWStyle.soft, in: Capsule())
+                    .background(isOwn ? KWStyle.fg : surface, in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -778,14 +848,18 @@ private struct PageMark: View {
     let filled: [Bool]
     let isCurrent: Bool
     let width: CGFloat
+    var isAlbum = false
 
     var body: some View {
+        let empty = isAlbum ? AlbumPage.mark : KWStyle.off
+        let ground = isAlbum ? AlbumPage.surface : KWStyle.soft
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         VStack(spacing: 2) {
             ForEach(0..<3, id: \.self) { row in
                 HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { column in
                         RoundedRectangle(cornerRadius: 1.2, style: .continuous)
-                            .fill(filled[row * 3 + column] ? KWStyle.fg : KWStyle.off)
+                            .fill(filled[row * 3 + column] ? KWStyle.fg : empty)
                             .frame(width: 8, height: 8)
                     }
                 }
@@ -796,7 +870,8 @@ private struct PageMark: View {
                 .padding(.top, 2)
         }
         .frame(width: width, height: 52)
-        .background(isCurrent ? KWStyle.soft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(isCurrent ? ground : .clear, in: shape)
+        .overlay { if isCurrent && isAlbum { shape.strokeBorder(KWStyle.fg, lineWidth: 2) } }
         .contentShape(Rectangle())
     }
 }
