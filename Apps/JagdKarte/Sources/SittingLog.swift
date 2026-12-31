@@ -47,6 +47,7 @@ struct SittingBar: Equatable {
 final class SittingLog {
     private static let runningKey = "sitting.running"
     private static let finishedKey = "sitting.finished"
+    private static let damagedSuffix = ".damaged"
     /// So lange sitzt niemand am Stück: Dann wurde das Beenden vergessen, und die App fragt nach der Zeit, statt sie zu erfinden.
     nonisolated static let forgottenAfter: TimeInterval = 16 * 3600
 
@@ -155,6 +156,8 @@ final class SittingLog {
         running = nil
         finished = []
         save()
+        guard keeps else { return }
+        for key in [Self.runningKey, Self.finishedKey] { defaults.removeObject(forKey: key + Self.damagedSuffix) }
     }
 
     private func insert(_ item: Sitting) {
@@ -176,7 +179,11 @@ final class SittingLog {
         }
     }
 
+    /// Unlesbar Gewordenes bleibt daneben liegen, statt beim nächsten Sichern überschrieben zu werden.
     private static func read<Value: Decodable>(_ type: Value.Type, _ key: String, _ defaults: UserDefaults) -> Value? {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+        guard let data = defaults.data(forKey: key) else { return nil }
+        if let value = try? JSONDecoder().decode(type, from: data) { return value }
+        defaults.set(data, forKey: key + damagedSuffix)
+        return nil
     }
 }

@@ -1675,6 +1675,23 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(SittingLog(defaults: store, keeps: true).finished.isEmpty)
     }
 
+    /// Unlesbar gewordene Ansitze werden beiseitegelegt, nicht vom nächsten Ansitz überschrieben. „Alle Daten löschen“ nimmt sie mit.
+    @MainActor
+    func testDamagedSittingsAreSetAside() throws {
+        let (_, store) = try emptyLog()
+        let broken = Data("[{\"id\"".utf8)
+        store.set(broken, forKey: "sitting.finished")
+        let log = SittingLog(defaults: store, keeps: true)
+        XCTAssertTrue(log.finished.isEmpty)
+        let start = at(2026, 12, 20, 15, 0)
+        log.begin(seatID: UUID(), name: "Eichenkanzel", revierID: nil, at: start)
+        log.finish(at: start.addingTimeInterval(3600))
+        XCTAssertEqual(SittingLog(defaults: store, keeps: true).finished.count, 1)
+        XCTAssertEqual(store.data(forKey: "sitting.finished.damaged"), broken)
+        log.reset()
+        XCTAssertNil(store.data(forKey: "sitting.finished.damaged"))
+    }
+
     /// Wechsel trägt den ersten Ansitz ein, Verwerfen nichts.
     @MainActor
     func testSittingSwitchAndDiscard() throws {
