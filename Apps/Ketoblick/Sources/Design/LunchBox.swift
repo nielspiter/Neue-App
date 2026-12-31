@@ -240,7 +240,8 @@ struct TileCaption<Content: View>: View {
             .padding(.top, rise)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { if onPhoto { scrim } }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            // Ist das Fach niedriger als Schrift und Auslauf, fällt oben der Auslauf weg, nie unten die Schrift.
+            .frame(minHeight: 0, maxHeight: .infinity, alignment: .bottom)
     }
 
     private var color: Color {

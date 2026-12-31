@@ -19,34 +19,61 @@ struct WelcomeView: View {
     }
 
     var body: some View {
+        Group {
+            if isLarge { largePage } else { page }
+        }
+        .pageGround()
+    }
+
+    private var page: some View {
         GeometryReader { screen in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     // So hoch, dass der Satz zum Datenschutz auf üblichen Geräten ganz über dem Knopf endet.
-                    box(height: isLarge ? 230 : min(max(screen.size.height - 470, 230), 404))
+                    box(height: min(max(screen.size.height - 470, 230), 404))
                         .padding(.top, 6)
-                    Text(T("welcome.sample"))
-                        .font(.footnote)
-                        .foregroundStyle(Tone.mute)
-                        .padding(.top, 16)
+                    sample.padding(.top, 16)
                     PageTitle(T("welcome.title")).padding(.top, 14)
-                    Text(T("welcome.body")).padding(.top, 10)
-                    if isLarge { button.padding(.top, 20) }
-                    Text(T("welcome.privacy"))
-                        .font(.footnote)
-                        .foregroundStyle(Tone.mute)
-                        .padding(.top, 16)
+                    bodyText.padding(.top, 10)
+                    privacy.padding(.top, 16)
                 }
-                .font(.body)
-                .foregroundStyle(Tone.text)
-                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Metric.margin)
                 .padding(.bottom, 24)
             }
-            .bottomActions(isFixed: !isLarge) { button }
+            .bottomActions(isFixed: true) { button }
         }
-        .pageGround()
+    }
+
+    /// Größte Schrift: Der Knopf steht fest, darüber rollt der Rest; im ersten Bild stehen nur ganze Absätze.
+    private var largePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                Group {
+                    box(height: 230).padding(.top, 6)
+                    PageTitle(T("welcome.title")).padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    sample.padding(.top, 14)
+                    bodyText.padding(.top, 14)
+                    privacy.padding(.top, 16).padding(.bottom, 16)
+                }
+                .padding(.horizontal, Metric.margin)
+            }
+            button
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.horizontal, Metric.margin)
+                .padding(.top, 10)
+                .padding(.bottom, 14)
+        }
+    }
+
+    private var sample: some View { paragraph(T("welcome.sample"), .footnote, Tone.mute) }
+    private var bodyText: some View { paragraph(T("welcome.body"), .body, Tone.text) }
+    private var privacy: some View { paragraph(T("welcome.privacy"), .footnote, Tone.mute) }
+
+    private func paragraph(_ text: String, _ font: Font, _ color: Color) -> some View {
+        Text(text).font(font).foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var button: some View {
@@ -54,10 +81,18 @@ struct WelcomeView: View {
     }
 
     private func box(height: CGFloat) -> some View {
-        LunchBox(tiles: Self.tiles, budget: 30) { tile, _ in
-            TileCaption(padding: 12) {
-                Text(T("unit.g", tile.net.whole)).font(.body.weight(.semibold))
-                Text(tile.name).font(.footnote)
+        LunchBox(tiles: Self.tiles, budget: 30) { tile, size in
+            // In einem niedrigen Fach stehen Gramm und Name nebeneinander, damit beides ganz zu lesen ist.
+            let isLow = size.height < 76
+            // In einem sehr schmalen Fach bleibt sonst neben dem Rand kein Platz für die Schrift; unten hält sie Abstand zur Rundung.
+            let isNarrow = size.width < 40
+            let layout = isLow ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 5)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            TileCaption(padding: isNarrow ? 3 : isLow ? 9 : 12) {
+                layout {
+                    Text(T("unit.g", tile.net.whole)).font(.body.weight(.semibold))
+                    Text(tile.name).font(.footnote)
+                }
+                .padding(.bottom, isNarrow ? 9 : 0)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)

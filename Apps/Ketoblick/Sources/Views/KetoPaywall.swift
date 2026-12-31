@@ -83,15 +83,19 @@ struct KetoPaywall: View {
     // MARK: Aufbau
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
+        Group {
+            if isLarge {
+                largePage
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) { page }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Metric.margin)
+                        .padding(.vertical, 8)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Metric.margin)
-            .padding(.vertical, 8)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .pageGround()
         .task {
             await core.purchases.loadProducts()
@@ -127,37 +131,54 @@ struct KetoPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Größte Schrift: Nutzen, Preis des gewählten Abos und Knopf im ersten Bild, dann die Wahl des Abos und das Beispiel.
-    @ViewBuilder
+    /// Größte Schrift: Beide Abos und der Knopf stehen fest, darüber rollt der Rest, Titel und Bedingungen zuerst.
     private var largePage: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(T(text.title)).font(.title2.weight(.semibold)).foregroundStyle(Tone.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            closeButton
-        }
-        if let offer = selected {
-            VStack(alignment: .leading, spacing: 2) {
-                price(offer, isOn: true)
-                note(offer)
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                largeTerms
+                promises.padding(.horizontal, Metric.margin).padding(.top, 24)
+                example.padding(.horizontal, Metric.margin).padding(.top, 24)
+                VStack(alignment: .leading, spacing: 0) {
+                    restoreLink
+                    termsLink
+                    privacyLink
+                }
+                .padding(.horizontal, Metric.margin)
+                .padding(.vertical, 16)
             }
-            .foregroundStyle(Tone.text)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 12)
-            buyButton.padding(.top, 14)
-            finePrint.padding(.top, 14)
+            VStack(spacing: 0) {
+                Hairline()
+                VStack(spacing: 0) {
+                    plans
+                    buyButton.padding(.top, 8)
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Metric.margin)
+                .padding(.bottom, 10)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
-        plans.padding(.top, 16)
-        promises.padding(.top, 24)
-        example.padding(.top, 24)
-        VStack(alignment: .leading, spacing: 0) {
-            restoreLink
-            termsLink
-            privacyLink
+    }
+
+    /// Titel, erste Abbuchung und Erinnerung, jeder Satz ein eigener Block.
+    private var largeTerms: some View {
+        Group {
+            HStack(alignment: .top, spacing: 12) {
+                Text(T(text.title)).font(.title2.weight(.semibold)).foregroundStyle(Tone.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                closeButton
+            }
+            .padding(.top, 8)
+            if let offer = selected {
+                fineText(offer.terms(now: CoreClock.now)).padding(.top, 14)
+                if let note = reminderNote(offer) { fineText(note).padding(.top, 6) }
+            }
         }
-        .padding(.top, 16)
+        .padding(.horizontal, Metric.margin)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var closeButton: some View {
@@ -215,14 +236,16 @@ struct KetoPaywall: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ring(isOn).padding(.top, isLarge ? 10 : 0)
+            HStack(spacing: 12) {
+                ring(isOn)
                 if isLarge {
-                    VStack(alignment: .leading, spacing: 2) {
-                        name(offer)
+                    // Der volle Preis, darunter Name und Gratis-Tage in einer Zeile: So passen beide Abos und der Knopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
                         price(offer, isOn: isOn)
-                        note(offer)
+                        Text(largeDetail(offer)).font(.footnote).foregroundStyle(Tone.mute)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 1) {
@@ -252,6 +275,11 @@ struct KetoPaywall: View {
 
     private func name(_ offer: PlanLine) -> some View {
         Text(T(offer.isYearly ? "paywall.year" : "paywall.month")).font(.body.weight(.semibold))
+    }
+
+    private func largeDetail(_ offer: PlanLine) -> String {
+        let name = T(offer.isYearly ? "paywall.year" : "paywall.month")
+        return offer.trialDays > 0 ? name + ", " + T("paywall.trial", offer.trialDays) : name
     }
 
     private func price(_ offer: PlanLine, isOn: Bool) -> some View {
@@ -292,11 +320,15 @@ struct KetoPaywall: View {
     @ViewBuilder
     private var finePrint: some View {
         if let offer = selected {
-            Text([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
-                .font(.footnote)
-                .foregroundStyle(Tone.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            fineText([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
         }
+    }
+
+    private func fineText(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(Tone.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Erinnerung nur versprechen, wenn sie kommen kann; der Tag ist der, an dem der Kern sie wirklich plant.
