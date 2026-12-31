@@ -69,7 +69,7 @@
 "consent.stays.text" = "Ihre Antworten, Ihre Einstellungen und die Vertrauensperson. Kein Konto, keine Werbung. Die Zustimmung können Sie im Profil zurücknehmen.";
 "consent.stays.title" = "Was auf dem iPhone bleibt";
 "consent.title" = "Bevor Sie fragen: So entsteht Ihre Antwort";
-"consent.what.text" = "Ihre Frage als Text, die Fotos, die Sie zeigen, Ihre Sprache, Ihr Land mit seiner Notrufnummer, das Datum und eine zufällige Kennung dieser App. Bei „Nochmal einfacher“ geht auch die bisherige Antwort mit. PIN, TAN, Passwort, IBAN und Ausweisnummer macht Klarilo im Text vorher unkenntlich, soweit es sie erkennt. Gesprochenes wird auf dem iPhone in Text umgewandelt; die Aufnahme selbst wird nicht gesendet.";
+"consent.what.text" = "Ihre Frage als Text, die Fotos, die Sie zeigen, Ihre Sprache, Ihr Land mit seiner Notrufnummer, das Datum und eine zufällige Kennung dieser App. Bei „Nochmal einfacher“ und „Ausführlicher“ geht auch die bisherige Antwort mit. PIN, TAN, Passwort, IBAN und Ausweisnummer macht Klarilo im Text vorher unkenntlich, soweit es sie erkennt. Gesprochenes wird auf dem iPhone in Text umgewandelt; die Aufnahme selbst wird nicht gesendet.";
 "consent.what.title" = "Was gesendet wird";
 "consent.who.text" = "Die Antwort schreibt der KI-Dienst %1$@. Er bekommt Ihre Frage über unseren Vermittlungs-Dienst, der nichts speichert. %1$@ selbst kann Anfragen kurz aufbewahren.";
 "consent.who.title" = "An wen: %@";
@@ -214,6 +214,7 @@
 "notes.noMatch" = "Keine Antwort passt dazu. Versuchen Sie ein anderes Wort.";
 "notes.open" = "Antwort öffnen";
 "notes.saveFailed" = "Die letzte Antwort konnte nicht gespeichert werden. Vielleicht ist der Speicher Ihres iPhones voll.";
+"notes.deleteFailed" = "Die Antworten konnten nicht gelöscht werden. Bitte versuchen Sie es noch einmal.";
 "notes.search" = "Antworten suchen";
 "notes.search.clear" = "Suche leeren";
 "notes.search.speak" = "Suchwort sprechen";

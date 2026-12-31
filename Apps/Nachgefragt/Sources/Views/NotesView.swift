@@ -19,6 +19,7 @@ struct NotesView: View {
         PageScroll { height in
             VStack(alignment: .leading, spacing: 0) {
                 PageHead(title: T("notes.title")) { asker.path = [.profile] }
+                if store.deleteFailed { NoticeLine(text: T("notes.deleteFailed")).padding(.top, Look.gap) }
                 if store.saveFailed { NoticeLine(text: T("notes.saveFailed")).padding(.top, Look.gap) }
                 if store.notes.isEmpty {
                     emptyPart

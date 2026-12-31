@@ -69,7 +69,7 @@
 "consent.stays.text" = "Le sue risposte, le impostazioni e la persona di fiducia. Nessun account, nessuna pubblicità. Può ritirare il consenso nel profilo.";
 "consent.stays.title" = "Cosa resta sull’iPhone";
 "consent.title" = "Prima di chiedere: come nasce la risposta";
-"consent.what.text" = "La sua domanda come testo, le foto che mostra, la lingua, il Paese con il suo numero di emergenza, la data e un identificativo casuale di questa app. Con «Più semplice» viene inviata anche la risposta precedente. Prima Klarilo nasconde nel testo PIN, codici, password, IBAN e numeri di documento che riconosce. La voce viene trasformata in testo sull’iPhone; la registrazione non viene inviata.";
+"consent.what.text" = "La sua domanda come testo, le foto che mostra, la lingua, il Paese con il suo numero di emergenza, la data e un identificativo casuale di questa app. Con «Più semplice» e «Più in dettaglio» viene inviata anche la risposta precedente. Prima Klarilo nasconde nel testo PIN, codici, password, IBAN e numeri di documento che riconosce. La voce viene trasformata in testo sull’iPhone; la registrazione non viene inviata.";
 "consent.what.title" = "Cosa viene inviato";
 "consent.who.text" = "La risposta è scritta dal servizio di IA %1$@. Riceve la sua domanda tramite il nostro servizio di inoltro, che non salva nulla. %1$@ può conservare le richieste per breve tempo.";
 "consent.who.title" = "A chi: %@";
@@ -214,6 +214,7 @@
 "notes.noMatch" = "Nessuna risposta corrisponde. Provi un’altra parola.";
 "notes.open" = "Aprire la risposta";
 "notes.saveFailed" = "Non è stato possibile salvare l’ultima risposta. Forse la memoria dell’iPhone è piena.";
+"notes.deleteFailed" = "Non è stato possibile eliminare le risposte. Riprovi.";
 "notes.search" = "Cerca risposte";
 "notes.search.clear" = "Cancella la ricerca";
 "notes.search.speak" = "Dire la parola da cercare";

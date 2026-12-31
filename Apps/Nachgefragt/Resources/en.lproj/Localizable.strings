@@ -69,7 +69,7 @@
 "consent.stays.text" = "Your answers, your settings and your trusted person. No account, no ads. You can withdraw your consent in your profile.";
 "consent.stays.title" = "What stays on the iPhone";
 "consent.title" = "Before you ask: how your answer is made";
-"consent.what.text" = "Your question as text, the photos you show, your language, your country with its emergency number, the date and a random ID of this app. With “Explain more simply” the previous answer is sent too. Klarilo first masks PINs, codes, passwords, IBANs and ID numbers in the text, as far as it recognises them. Speech is turned into text on the iPhone; the recording itself is not sent.";
+"consent.what.text" = "Your question as text, the photos you show, your language, your country with its emergency number, the date and a random ID of this app. With “Explain more simply” and “In more detail” the previous answer is sent too. Klarilo first masks PINs, codes, passwords, IBANs and ID numbers in the text, as far as it recognises them. Speech is turned into text on the iPhone; the recording itself is not sent.";
 "consent.what.title" = "What is sent";
 "consent.who.text" = "The answer is written by the AI service %1$@. It receives your question through our relay service, which stores nothing. %1$@ itself may keep requests for a short time.";
 "consent.who.title" = "To whom: %@";
@@ -214,6 +214,7 @@
 "notes.noMatch" = "No answer matches. Please try another word.";
 "notes.open" = "Open answer";
 "notes.saveFailed" = "The last answer could not be saved. Your iPhone storage may be full.";
+"notes.deleteFailed" = "The answers could not be deleted. Please try again.";
 "notes.search" = "Search answers";
 "notes.search.clear" = "Clear search";
 "notes.search.speak" = "Say a search word";

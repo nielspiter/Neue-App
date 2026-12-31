@@ -470,6 +470,48 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
+    /// Die Kopie des beschädigten Stands geht nicht (Speicher voll): Dann wird das Original nicht überschrieben.
+    func testDamagedFileIsNotOverwrittenWithoutCopy() throws {
+        let folder = try tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let inner = folder.appendingPathComponent("Nachgefragt", isDirectory: true)
+        // Ein Ordner, wo die Kopie hingehört: Sie lässt sich nicht schreiben.
+        let copy = inner.appendingPathComponent("zettel-beschaedigt.json")
+        try FileManager.default.createDirectory(at: copy.appendingPathComponent("x"), withIntermediateDirectories: true)
+        let file = inner.appendingPathComponent("zettel.json")
+        try Data("kaputt".utf8).write(to: file)
+        let store = NoteStore(directory: folder)
+        store.add(Zettel(date: date(2026, 12, 14, 10), mode: .question, question: "q", photoCount: 0, note: HelperNote(title: "t", shortAnswer: "a")))
+        XCTAssertTrue(store.saveFailed)
+        XCTAssertEqual(store.notes.count, 1)
+        XCTAssertEqual(try Data(contentsOf: file), Data("kaputt".utf8))
+        // Wieder möglich: erst die Kopie, dann das Neue.
+        try FileManager.default.removeItem(at: copy)
+        store.add(Zettel(date: date(2026, 12, 14, 11), mode: .question, question: "r", photoCount: 0, note: HelperNote(title: "t", shortAnswer: "a")))
+        XCTAssertFalse(store.saveFailed)
+        XCTAssertEqual(try Data(contentsOf: copy), Data("kaputt".utf8))
+        XCTAssertEqual(NoteStore(directory: folder).notes.count, 2)
+    }
+
+    func testFailedDeleteIsNotShownAsDeleted() throws {
+        let folder = try tempFolder()
+        let inner = folder.appendingPathComponent("Nachgefragt", isDirectory: true)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: inner.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let store = NoteStore(directory: folder)
+        store.add(Zettel(date: date(2026, 12, 14, 10), mode: .question, question: "q", photoCount: 0, note: HelperNote(title: "t", shortAnswer: "a")))
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: inner.path)
+        store.deleteAll()
+        XCTAssertTrue(store.deleteFailed)
+        XCTAssertEqual(store.notes.count, 1)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: inner.path)
+        store.deleteAll()
+        XCTAssertFalse(store.deleteFailed)
+        XCTAssertTrue(store.notes.isEmpty)
+    }
+
     /// Die App hebt keine KI-Antwort auf, und das Datenblatt nennt die Geräte-Kennung.
     func testAnswersAreNeverReusedAndDeviceIDIsDeclared() throws {
         XCTAssertFalse(AppRecipe.config.reusesAnswers)
@@ -477,6 +519,8 @@ final class NachgefragtTests: XCTestCase {
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         let types = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         XCTAssertTrue(types.contains { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })
+        // „Betrug?“ schickt Nachrichten, die jemand bekommen hat.
+        XCTAssertTrue(types.contains { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeEmailsOrTextMessages" })
     }
 
     func testAnswerCopiesAreDeleted() throws {

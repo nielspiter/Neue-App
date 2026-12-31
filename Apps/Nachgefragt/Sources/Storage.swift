@@ -10,6 +10,10 @@ final class NoteStore {
     private(set) var lastDeleted: Zettel? = nil
     /// Der letzte Stand ließ sich nicht sichern (z. B. Speicher voll). Die Ansicht sagt es, statt still zu verlieren.
     private(set) var saveFailed = false
+    /// „Löschen“ ging nicht, die Antworten liegen noch auf dem iPhone. Die Ansicht sagt es.
+    private(set) var deleteFailed = false
+    /// Beschädigter Stand, dessen Kopie noch nicht geschrieben ist. Bis dahin wird die Datei nicht überschrieben.
+    @ObservationIgnored private var damagedData: Data?
     /// Die Datei ist da, war beim Start aber nicht lesbar (iPhone noch gesperrt). Bis sie gelesen ist, wird nichts überschrieben.
     @ObservationIgnored private var isUnread = false
     private let fileURL: URL
@@ -111,8 +115,14 @@ final class NoteStore {
         checked.removeAll()
         lastDeleted = nil
         isUnread = false
+        damagedData = nil
         saveFailed = false
-        for url in [fileURL, damagedURL] { try? FileManager.default.removeItem(at: url) }
+        deleteFailed = false
+        for url in [fileURL, damagedURL] where FileManager.default.fileExists(atPath: url.path) {
+            do { try FileManager.default.removeItem(at: url) } catch { deleteFailed = true }
+        }
+        // Nicht gelöscht: Dann steht auch alles wieder da, statt leer auszusehen.
+        if deleteFailed { load() }
     }
 
     private func sortAndSave() {
@@ -129,6 +139,9 @@ final class NoteStore {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         do {
+            // Erst die Kopie des beschädigten Stands, dann das Neue.
+            if let damagedData { try damagedData.write(to: damagedURL, options: [.atomic, .completeFileProtection]) }
+            damagedData = nil
             try encoder.encode(notes).write(to: fileURL, options: [.atomic, .completeFileProtection])
             saveFailed = false
         } catch {
@@ -149,7 +162,11 @@ final class NoteStore {
         let readable = entries?.compactMap(\.zettel) ?? []
         if entries == nil || readable.count < (entries?.count ?? 0) {
             // Etwas ist beschädigt: Original aufheben und mit allem weitermachen, was lesbar ist.
-            try? data.write(to: damagedURL, options: [.atomic, .completeFileProtection])
+            do {
+                try data.write(to: damagedURL, options: [.atomic, .completeFileProtection])
+            } catch {
+                damagedData = data
+            }
         }
         notes = readable.sorted { $0.date > $1.date }
     }

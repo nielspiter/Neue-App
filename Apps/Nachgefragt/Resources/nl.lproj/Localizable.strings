@@ -69,7 +69,7 @@
 "consent.stays.text" = "Uw antwoorden, uw instellingen en de vertrouwenspersoon. Geen account, geen reclame. U kunt uw toestemming intrekken in het profiel.";
 "consent.stays.title" = "Wat op de iPhone blijft";
 "consent.title" = "Voordat u vraagt: zo ontstaat uw antwoord";
-"consent.what.text" = "Uw vraag als tekst, de foto’s die u laat zien, uw taal, uw land met het alarmnummer, de datum en een willekeurig kenmerk van deze app. Bij ‘Nog eenvoudiger’ gaat ook het vorige antwoord mee. Klarilo maakt pincodes, codes, wachtwoorden, IBAN en documentnummers in de tekst eerst onleesbaar, voor zover het ze herkent. Spraak wordt op de iPhone omgezet in tekst; de opname zelf wordt niet verstuurd.";
+"consent.what.text" = "Uw vraag als tekst, de foto’s die u laat zien, uw taal, uw land met het alarmnummer, de datum en een willekeurig kenmerk van deze app. Bij ‘Nog eenvoudiger’ en ‘Uitgebreider’ gaat ook het vorige antwoord mee. Klarilo maakt pincodes, codes, wachtwoorden, IBAN en documentnummers in de tekst eerst onleesbaar, voor zover het ze herkent. Spraak wordt op de iPhone omgezet in tekst; de opname zelf wordt niet verstuurd.";
 "consent.what.title" = "Wat er wordt verstuurd";
 "consent.who.text" = "Het antwoord wordt geschreven door de AI-dienst %1$@. Die krijgt uw vraag via onze doorgeefdienst, die niets bewaart. %1$@ zelf kan aanvragen korte tijd bewaren.";
 "consent.who.title" = "Aan wie: %@";
@@ -214,6 +214,7 @@
 "notes.noMatch" = "Geen antwoord past erbij. Probeer een ander woord.";
 "notes.open" = "Antwoord openen";
 "notes.saveFailed" = "Het laatste antwoord kon niet worden bewaard. Misschien is het geheugen van uw iPhone vol.";
+"notes.deleteFailed" = "De antwoorden konden niet worden verwijderd. Probeer het opnieuw.";
 "notes.search" = "Antwoord zoeken";
 "notes.search.clear" = "Zoekveld leegmaken";
 "notes.search.speak" = "Zoekwoord inspreken";
