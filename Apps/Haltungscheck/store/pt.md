@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Português (pt-PT)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ ginásio,fitness,pesos,força,rotina,exercícios,descanso,temporizador,técnica,
 ## Beschreibung / Description
 
 ```text
-O Setfolio é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
+Em cada série vês o que conseguiste da última vez e se hoje dá para mais. O Setfolio é um diário de treino de força: séries, peso e repetições em poucos toques, sem conta e com todo o histórico sempre grátis.
 
 REGISTA O TEU TREINO
 • Começa um treino vazio com um toque ou abre uma rotina.
 • Em cada série: valores da última vez, kg, repetições, visto. Um toque nos valores anteriores copia-os.
-• O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres; o tempo de descanso define-se por exercício.
-• «Subir?»: se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê.
+• Tipos de série (aquecimento, normal, drop set, até à falha), superséries e calculadora de anilhas. Pesos em kg ou lb.
+• O temporizador de descanso arranca quando marcas uma série e aparece também no ecrã bloqueado. ±15 segundos, com notificação se quiseres; o tempo de descanso define-se por exercício.
+• Se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê. Depois de uma pausa longa, séries muito duras ou dores indicadas, não sugere aumentar.
+• Um treino em curso fica guardado, mesmo que feches a app. Um treino terminado pode ser reaberto e continuado.
 
 ROTINAS E EXERCÍCIOS
 • As tuas rotinas, organizadas em pastas.
@@ -78,4 +80,4 @@ Primeira versão do Setfolio: regista treinos depressa com os valores anteriores
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2990/4000 · Neu in 1.0 248/4000
+Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3358/4000 · Neu in 1.0 248/4000

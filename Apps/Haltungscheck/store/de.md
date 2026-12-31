@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Deutsch (de-DE)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ gym,fitness,workout,kraftsport,hantel,muskelaufbau,pausentimer,trainingsplan,üb
 ## Beschreibung / Description
 
 ```text
-Setfolio ist ein Trainingstagebuch für Krafttraining, ohne Trainer und ohne Konto. Du trägst Sätze, Gewicht und Wiederholungen in wenigen Tipps ein, siehst, was du letztes Mal geschafft hast, und behältst deinen Fortschritt im Blick.
+Bei jedem Satz siehst du, was du letztes Mal geschafft hast, und ob heute mehr geht. Setfolio ist ein Trainingstagebuch für Krafttraining: Sätze, Gewicht und Wiederholungen in wenigen Tipps, ohne Konto, der ganze Verlauf immer gratis.
 
 TRAINING EINTRAGEN
 • Leeres Training mit einem Tipp starten oder eine Routine öffnen.
 • Je Satz: Vorwert vom letzten Mal, kg, Wiederholungen, Haken. Ein Tipp auf den Vorwert übernimmt ihn.
-• Die Pausen-Uhr startet nach dem Haken, ±15 Sekunden, auf Wunsch mit Mitteilung; die Pausenzeit stellst du je Übung ein.
-• „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund.
+• Satz-Arten (Aufwärmen, normal, Drop-Satz, bis zum Versagen), Supersätze und ein Scheibenrechner. Gewichte in kg oder lb.
+• Die Pausen-Uhr startet nach dem Haken und steht auch auf dem Sperrbildschirm. ±15 Sekunden, auf Wunsch mit Mitteilung; die Pausenzeit stellst du je Übung ein.
+• Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund. Nach langer Pause, sehr schweren Sätzen oder angegebenen Schmerzen gibt es keinen Vorschlag für mehr.
+• Ein laufendes Training bleibt erhalten, auch wenn du die App schließt. Ein beendetes kannst du wieder öffnen und fortsetzen.
 
 ROUTINEN UND ÜBUNGEN
 • Eigene Routinen, sortiert in Ordnern.
@@ -78,4 +80,4 @@ Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pause
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2992/4000 · Neu in 1.0 206/4000
+Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 3371/4000 · Neu in 1.0 206/4000

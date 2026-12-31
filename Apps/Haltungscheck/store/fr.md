@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Français (fr-FR)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ salle,fitness,entraînement,poids,haltères,force,programme,minuteur,repos,séan
 ## Beschreibung / Description
 
 ```text
-Setfolio est un carnet d’entraînement pour la musculation, sans coach et sans compte. Tu notes séries, poids et répétitions en quelques touches, tu vois ce que tu as fait la dernière fois et tu suis tes progrès.
+À chaque série, tu vois ce que tu as réussi la dernière fois et si tu peux faire plus aujourd’hui. Setfolio est un carnet de musculation : séries, poids et répétitions en quelques touches, sans compte, tout l’historique toujours gratuit.
 
 NOTER TA SÉANCE
 • Lance une séance vide d’une touche ou ouvre une routine.
 • Pour chaque série : valeurs de la dernière fois, kg, répétitions, coche. Une touche sur les valeurs précédentes les reprend.
-• Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux ; le temps de repos se règle par exercice.
-• « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi.
+• Types de série (échauffement, normale, dégressive, jusqu’à l’échec), supersets et calculateur de disques. Poids en kg ou en lb.
+• Le minuteur de repos démarre quand tu coches une série et s’affiche aussi sur l’écran verrouillé. ±15 secondes, avec une notification si tu veux ; le temps de repos se règle par exercice.
+• Si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi. Après une longue pause, des séries très dures ou des douleurs signalées, il ne propose pas d’augmenter.
+• Une séance en cours est conservée, même si tu fermes l’app. Tu peux rouvrir une séance terminée et la reprendre.
 
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
@@ -78,4 +80,4 @@ Première version de Setfolio : noter ses séances rapidement avec valeurs préc
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3241/4000 · Neu in 1.0 243/4000
+Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3640/4000 · Neu in 1.0 243/4000

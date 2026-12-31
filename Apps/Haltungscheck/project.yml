@@ -41,6 +41,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Version 1.0 ohne KI-Foto-Prüfung (Sources/Features.swift): nur Videos. Mit 1.1 wieder Fotos erwähnen.
         NSCameraUsageDescription: "Setfolio nutzt die Kamera für Videos deiner Übung. Die Videos werden nur auf deinem iPhone ausgewertet und nicht übertragen."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Setfolio wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true

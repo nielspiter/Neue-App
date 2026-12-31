@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "Setfolio utilise l’appareil photo pour des vidéos de ton exercice. Les vidéos sont analysées uniquement sur ton iPhone et ne sont pas envoyées.";
 "NSMicrophoneUsageDescription" = "Quand tu filmes une vidéo, iOS enregistre aussi le son. Setfolio n’analyse pas le son, et la vidéo ne quitte jamais ton iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

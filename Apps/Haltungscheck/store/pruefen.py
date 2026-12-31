@@ -17,15 +17,15 @@ T["de"] = dict(
     subtitle="Krafttraining ohne Konto",
     promo="Sätze, kg und Wiederholungen in wenigen Tipps eintragen, den Vorwert vom letzten Mal sehen, die Pausen-Uhr nutzen. Ganzer Verlauf immer gratis, ohne Konto.",
     keywords="gym,fitness,workout,kraftsport,hantel,muskelaufbau,pausentimer,trainingsplan,übungen,technik,log",
-    description=f"""Setfolio ist ein Trainingstagebuch für Krafttraining, ohne Trainer und ohne Konto. Du trägst Sätze, Gewicht und Wiederholungen in wenigen Tipps ein, siehst, was du letztes Mal geschafft hast, und behältst deinen Fortschritt im Blick.
+    description=f"""Bei jedem Satz siehst du, was du letztes Mal geschafft hast, und ob heute mehr geht. Setfolio ist ein Trainingstagebuch für Krafttraining: Sätze, Gewicht und Wiederholungen in wenigen Tipps, ohne Konto, der ganze Verlauf immer gratis.
 
 TRAINING EINTRAGEN
 • Leeres Training mit einem Tipp starten oder eine Routine öffnen.
 • Je Satz: Vorwert vom letzten Mal, kg, Wiederholungen, Haken. Ein Tipp auf den Vorwert übernimmt ihn.
-• Satz-Arten: Aufwärmen, normal, Drop-Satz, bis zum Versagen.
-• Die Pausen-Uhr startet nach dem Haken, ±15 Sekunden, auf Wunsch mit Mitteilung; die Pausenzeit stellst du je Übung ein.
-• „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund.
-• Ein laufendes Training bleibt erhalten, auch wenn du die App schließt.
+• Satz-Arten (Aufwärmen, normal, Drop-Satz, bis zum Versagen), Supersätze und ein Scheibenrechner. Gewichte in kg oder lb.
+• Die Pausen-Uhr startet nach dem Haken und steht auch auf dem Sperrbildschirm. ±15 Sekunden, auf Wunsch mit Mitteilung; die Pausenzeit stellst du je Übung ein.
+• Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund. Nach langer Pause, sehr schweren Sätzen oder angegebenen Schmerzen gibt es keinen Vorschlag für mehr.
+• Ein laufendes Training bleibt erhalten, auch wenn du die App schließt. Ein beendetes kannst du wieder öffnen und fortsetzen.
 
 ROUTINEN UND ÜBUNGEN
 • Eigene Routinen, sortiert in Ordnern.
@@ -65,15 +65,15 @@ T["en"] = dict(
     subtitle="Strength training, no account",
     promo="Log sets, kg and reps in a few taps, see last time's numbers and run a rest timer. Your full history is always free, with no account.",
     keywords="gym,fitness,lifting,weightlifting,tracker,planner,routine,rest,timer,technique,progress,diary,sets",
-    description=f"""Setfolio is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
+    description=f"""At every set you see what you managed last time and whether you can go heavier today. Setfolio is a log for strength training: sets, weight and reps in a few taps, no account, and your full history is always free.
 
 LOG YOUR WORKOUT
 • Start an empty workout with one tap or open a routine.
 • Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
-• Set types: warm-up, normal, drop set, to failure.
-• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like; set the rest time per exercise.
-• "Go up?": if you hit every set last time, Setfolio suggests a little more and tells you why.
-• A workout in progress is kept, even if you close the app.
+• Set types (warm-up, normal, drop set, to failure), supersets and a plate calculator. Weights in kg or lb.
+• The rest timer starts when you check off a set and also shows on the Lock Screen. ±15 seconds, with a notification if you like; set the rest time per exercise.
+• If you hit every set last time, Setfolio suggests a little more and tells you why. After a long break, very hard sets or reported pain, it does not suggest an increase.
+• A workout in progress is kept, even if you close the app. You can reopen a finished one and continue.
 
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
@@ -113,15 +113,15 @@ T["fr"] = dict(
     subtitle="Musculation, sans compte",
     promo="Note séries, kg et répétitions en quelques touches, retrouve tes valeurs de la dernière fois, lance le repos. Historique complet toujours gratuit, sans compte.",
     keywords="salle,fitness,entraînement,poids,haltères,force,programme,minuteur,repos,séance,technique,suivi",
-    description=f"""Setfolio est un carnet d’entraînement pour la musculation, sans coach et sans compte. Tu notes séries, poids et répétitions en quelques touches, tu vois ce que tu as fait la dernière fois et tu suis tes progrès.
+    description=f"""À chaque série, tu vois ce que tu as réussi la dernière fois et si tu peux faire plus aujourd’hui. Setfolio est un carnet de musculation : séries, poids et répétitions en quelques touches, sans compte, tout l’historique toujours gratuit.
 
 NOTER TA SÉANCE
 • Lance une séance vide d’une touche ou ouvre une routine.
 • Pour chaque série : valeurs de la dernière fois, kg, répétitions, coche. Une touche sur les valeurs précédentes les reprend.
-• Types de série : échauffement, normale, série dégressive, jusqu’à l’échec.
-• Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux ; le temps de repos se règle par exercice.
-• « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi.
-• Une séance en cours est conservée, même si tu fermes l’app.
+• Types de série (échauffement, normale, dégressive, jusqu’à l’échec), supersets et calculateur de disques. Poids en kg ou en lb.
+• Le minuteur de repos démarre quand tu coches une série et s’affiche aussi sur l’écran verrouillé. ±15 secondes, avec une notification si tu veux ; le temps de repos se règle par exercice.
+• Si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi. Après une longue pause, des séries très dures ou des douleurs signalées, il ne propose pas d’augmenter.
+• Une séance en cours est conservée, même si tu fermes l’app. Tu peux rouvrir une séance terminée et la reprendre.
 
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
@@ -161,15 +161,15 @@ T["es"] = dict(
     subtitle="Entreno de fuerza sin cuenta",
     promo="Apunta series, kg y repeticiones en pocos toques, mira tus valores de la última vez y usa el temporizador de descanso. Historial completo siempre gratis, sin cuenta.",
     keywords="gimnasio,fitness,pesas,musculación,rutina,entrenamiento,descanso,temporizador,técnica,ejercicios",
-    description=f"""Setfolio es un diario de entrenamiento de fuerza, sin entrenador y sin cuenta. Apuntas series, peso y repeticiones en pocos toques, ves lo que hiciste la última vez y sigues tu progreso.
+    description=f"""En cada serie ves lo que hiciste la última vez y si hoy puedes con más. Setfolio es un diario de entrenamiento de fuerza: series, peso y repeticiones en pocos toques, sin cuenta y con todo el historial siempre gratis.
 
 APUNTA TU ENTRENO
 • Empieza un entreno vacío con un toque o abre una rutina.
 • En cada serie: valores de la última vez, kg, repeticiones, marca. Un toque en los valores anteriores los copia.
-• Tipos de serie: calentamiento, normal, drop set, al fallo.
-• El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres; el descanso se ajusta por ejercicio.
-• «¿Subir?»: si la última vez completaste todas las series, Setfolio propone un poco más y te dice por qué.
-• Un entreno en curso se conserva aunque cierres la app.
+• Tipos de serie (calentamiento, normal, drop set, al fallo), superseries y calculadora de discos. Pesos en kg o lb.
+• El temporizador de descanso arranca al marcar una serie y también aparece en la pantalla de bloqueo. ±15 segundos, con aviso si quieres; el descanso se ajusta por ejercicio.
+• Si la última vez completaste todas las series, Setfolio propone un poco más y te dice por qué. Tras una pausa larga, series muy duras o dolor indicado, no propone subir.
+• Un entreno en curso se conserva aunque cierres la app. Uno terminado se puede volver a abrir y continuar.
 
 RUTINAS Y EJERCICIOS
 • Tus propias rutinas, ordenadas en carpetas.
@@ -209,15 +209,15 @@ T["it"] = dict(
     subtitle="Allenamento pesi senza account",
     promo="Segna serie, kg e ripetizioni in pochi tocchi, vedi i valori dell’ultima volta e usa il timer di recupero. Cronologia completa sempre gratis, senza account.",
     keywords="fitness,gym,bodybuilding,scheda,esercizi,recupero,timer,tecnica,progressi,forza,routine,muscoli",
-    description=f"""Setfolio è un diario di allenamento per i pesi, senza personal trainer e senza account. Segni serie, peso e ripetizioni in pochi tocchi, vedi cosa hai fatto l’ultima volta e tieni d’occhio i tuoi progressi.
+    description=f"""A ogni serie vedi cosa hai fatto l’ultima volta e se oggi puoi fare di più. Setfolio è un diario di allenamento per i pesi: serie, peso e ripetizioni in pochi tocchi, senza account, con tutta la cronologia sempre gratis.
 
 SEGNA IL TUO ALLENAMENTO
 • Avvia un allenamento vuoto con un tocco o apri una routine.
 • Per ogni serie: valori dell’ultima volta, kg, ripetizioni, spunta. Un tocco sui valori precedenti li riprende.
-• Tipi di serie: riscaldamento, normale, drop set, a cedimento.
-• Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi; il recupero si imposta per esercizio.
-• «Aumentare?»: se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché.
-• Un allenamento in corso resta salvato anche se chiudi l’app.
+• Tipi di serie (riscaldamento, normale, drop set, a cedimento), superserie e calcolatore dischi. Pesi in kg o lb.
+• Il timer di recupero parte quando spunti una serie e compare anche nella schermata di blocco. ±15 secondi, con notifica se vuoi; il recupero si imposta per esercizio.
+• Se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché. Dopo una lunga pausa, serie molto dure o dolore segnalato, non propone di aumentare.
+• Un allenamento in corso resta salvato anche se chiudi l’app. Uno terminato si può riaprire e continuare.
 
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
@@ -257,15 +257,15 @@ T["pt"] = dict(
     subtitle="Musculação, sem conta",
     promo="Regista séries, kg e repetições em poucos toques, vê os valores da última vez e usa o temporizador de descanso. Histórico completo sempre grátis, sem conta.",
     keywords="ginásio,fitness,pesos,força,rotina,exercícios,descanso,temporizador,técnica,progresso,halteres",
-    description=f"""O Setfolio é um diário de treino de força, sem treinador e sem conta. Registas séries, peso e repetições em poucos toques, vês o que fizeste da última vez e acompanhas o teu progresso.
+    description=f"""Em cada série vês o que conseguiste da última vez e se hoje dá para mais. O Setfolio é um diário de treino de força: séries, peso e repetições em poucos toques, sem conta e com todo o histórico sempre grátis.
 
 REGISTA O TEU TREINO
 • Começa um treino vazio com um toque ou abre uma rotina.
 • Em cada série: valores da última vez, kg, repetições, visto. Um toque nos valores anteriores copia-os.
-• Tipos de série: aquecimento, normal, drop set, até à falha.
-• O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres; o tempo de descanso define-se por exercício.
-• «Subir?»: se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê.
-• Um treino em curso fica guardado, mesmo que feches a app.
+• Tipos de série (aquecimento, normal, drop set, até à falha), superséries e calculadora de anilhas. Pesos em kg ou lb.
+• O temporizador de descanso arranca quando marcas uma série e aparece também no ecrã bloqueado. ±15 segundos, com notificação se quiseres; o tempo de descanso define-se por exercício.
+• Se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê. Depois de uma pausa longa, séries muito duras ou dores indicadas, não sugere aumentar.
+• Um treino em curso fica guardado, mesmo que feches a app. Um treino terminado pode ser reaberto e continuado.
 
 ROTINAS E EXERCÍCIOS
 • As tuas rotinas, organizadas em pastas.
@@ -305,15 +305,15 @@ T["nl"] = dict(
     subtitle="Krachttraining zonder account",
     promo="Noteer sets, kg en herhalingen in een paar tikken, zie je waarden van vorige keer en gebruik de rusttimer. Je volledige geschiedenis is altijd gratis, zonder account.",
     keywords="gym,fitness,sportschool,gewichten,schema,oefeningen,rust,timer,techniek,voortgang,routine,dagboek",
-    description=f"""Setfolio is een trainingslogboek voor krachttraining, zonder trainer en zonder account. Je noteert sets, gewicht en herhalingen in een paar tikken, ziet wat je vorige keer deed en houdt je voortgang bij.
+    description=f"""Bij elke set zie je wat je vorige keer haalde en of er vandaag meer in zit. Setfolio is een trainingslogboek voor krachttraining: sets, gewicht en herhalingen in een paar tikken, zonder account en met je hele geschiedenis altijd gratis.
 
 JE WORKOUT NOTEREN
 • Start een lege workout met één tik of open een routine.
 • Per set: waarden van vorige keer, kg, herhalingen, vinkje. Tik op de vorige waarden om ze over te nemen.
-• Soorten sets: warming-up, normaal, dropset, tot falen.
-• De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt; de rusttijd stel je per oefening in.
-• ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom.
-• Een lopende workout blijft bewaard, ook als je de app sluit.
+• Soorten sets (warming-up, normaal, dropset, tot falen), supersets en een schijvencalculator. Gewichten in kg of lb.
+• De rusttimer start zodra je een set afvinkt en staat ook op het toegangsscherm. ±15 seconden, met een melding als je wilt; de rusttijd stel je per oefening in.
+• Haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom. Na een lange pauze, heel zware sets of aangegeven pijn stelt het geen verhoging voor.
+• Een lopende workout blijft bewaard, ook als je de app sluit. Een afgeronde workout kun je weer openen en voortzetten.
 
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
@@ -353,15 +353,15 @@ T["pl"] = dict(
     subtitle="Trening siłowy bez konta",
     promo="Zapisuj serie, kg i powtórzenia w kilku dotknięciach, sprawdzaj wyniki z ostatniego razu i korzystaj z minutnika przerwy. Pełna historia zawsze za darmo, bez konta.",
     keywords="siłownia,fitness,ciężary,ćwiczenia,przerwa,minutnik,technika,postęp,rutyna,mięśnie,hantle",
-    description=f"""Setfolio to dziennik treningu siłowego, bez trenera i bez konta. Zapisujesz serie, ciężar i powtórzenia w kilku dotknięciach, widzisz, co zrobiłeś ostatnio, i śledzisz swoje postępy.
+    description=f"""Przy każdej serii widzisz, ile udało się ostatnio i czy dziś można więcej. Setfolio to dziennik treningu siłowego: serie, ciężar i powtórzenia w kilku dotknięciach, bez konta, a cała historia zawsze za darmo.
 
 ZAPISZ TRENING
 • Zacznij pusty trening jednym dotknięciem albo otwórz rutynę.
 • W każdej serii: wynik z ostatniego razu, kg, powtórzenia, odhaczenie. Dotknięcie poprzedniego wyniku go przepisuje.
-• Rodzaje serii: rozgrzewka, normalna, drop set, do upadku.
-• Minutnik przerwy startuje po odhaczeniu serii, ±15 sekund, z powiadomieniem, jeśli chcesz; czas przerwy ustawiasz dla każdego ćwiczenia.
-• „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego.
-• Trwający trening zostaje zapisany, nawet gdy zamkniesz aplikację.
+• Rodzaje serii (rozgrzewka, normalna, drop set, do upadku), superserie i kalkulator talerzy. Ciężary w kg lub lb.
+• Minutnik przerwy startuje po odhaczeniu serii i widać go też na ekranie blokady. ±15 sekund, z powiadomieniem, jeśli chcesz; czas przerwy ustawiasz dla każdego ćwiczenia.
+• Jeśli ostatnio udały się wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego. Po długiej przerwie, bardzo ciężkich seriach lub zgłoszonym bólu nie proponuje zwiększenia.
+• Trwający trening zostaje zapisany, nawet gdy zamkniesz aplikację. Zakończony można otworzyć ponownie i kontynuować.
 
 RUTYNY I ĆWICZENIA
 • Własne rutyny, uporządkowane w folderach.
@@ -399,21 +399,6 @@ HEAD = [("name", "Name"), ("subtitle", "Untertitel / Subtitle"), ("promo", "Werb
         ("keywords", "Schlüsselwörter / Keywords"), ("description", "Beschreibung / Description"),
         ("whatsnew", "Neu in 1.0 / What's New in 1.0")]
 
-def trim(desc):
-    lines = desc.split("\n"); out = []; sec = 0; bullet = 0
-    for l in lines:
-        if l and l.upper() == l and not l.startswith("•") and len(l) > 3:
-            sec += 1; bullet = 0
-        if l.startswith("•"):
-            bullet += 1
-            if sec == 1 and bullet in (3, 6):
-                continue
-        out.append(l)
-    return "\n".join(out)
-
-for _t in T.values():
-    _t["description"] = trim(_t["description"])
-
 def check(code, t):
     errs = []
     for k, lim in LIMITS.items():
@@ -450,7 +435,7 @@ for code, t in T.items():
             f"Neu in 1.0 {counts['whatsnew']}/4000")
     summary.append(f"{code}: {line}")
     md = [f"# Setfolio: App-Store-Texte, {t['lang']}", "",
-          "Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). "
+          "Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). "
           "Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.", ""]
     for k, h in HEAD:
         md += [f"## {h}", "", "```text", t[k], "```", ""]

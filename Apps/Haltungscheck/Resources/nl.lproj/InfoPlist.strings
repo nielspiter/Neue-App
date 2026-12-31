@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "Setfolio gebruikt de camera voor video’s van je oefening. De video’s worden alleen op je iPhone geanalyseerd en niet verzonden.";
 "NSMicrophoneUsageDescription" = "Als je een video opneemt, neemt iOS ook geluid op. Setfolio analyseert het geluid niet, en de video verlaat je iPhone nooit.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

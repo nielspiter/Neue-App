@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Italiano (it-IT)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ fitness,gym,bodybuilding,scheda,esercizi,recupero,timer,tecnica,progressi,forza,
 ## Beschreibung / Description
 
 ```text
-Setfolio è un diario di allenamento per i pesi, senza personal trainer e senza account. Segni serie, peso e ripetizioni in pochi tocchi, vedi cosa hai fatto l’ultima volta e tieni d’occhio i tuoi progressi.
+A ogni serie vedi cosa hai fatto l’ultima volta e se oggi puoi fare di più. Setfolio è un diario di allenamento per i pesi: serie, peso e ripetizioni in pochi tocchi, senza account, con tutta la cronologia sempre gratis.
 
 SEGNA IL TUO ALLENAMENTO
 • Avvia un allenamento vuoto con un tocco o apri una routine.
 • Per ogni serie: valori dell’ultima volta, kg, ripetizioni, spunta. Un tocco sui valori precedenti li riprende.
-• Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi; il recupero si imposta per esercizio.
-• «Aumentare?»: se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché.
+• Tipi di serie (riscaldamento, normale, drop set, a cedimento), superserie e calcolatore dischi. Pesi in kg o lb.
+• Il timer di recupero parte quando spunti una serie e compare anche nella schermata di blocco. ±15 secondi, con notifica se vuoi; il recupero si imposta per esercizio.
+• Se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché. Dopo una lunga pausa, serie molto dure o dolore segnalato, non propone di aumentare.
+• Un allenamento in corso resta salvato anche se chiudi l’app. Uno terminato si può riaprire e continuare.
 
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
@@ -78,4 +80,4 @@ Prima versione di Setfolio: segna gli allenamenti in fretta con i valori precede
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 3072/4000 · Neu in 1.0 247/4000
+Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 3421/4000 · Neu in 1.0 247/4000

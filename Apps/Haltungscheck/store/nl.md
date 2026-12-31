@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Nederlands (nl-NL)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ gym,fitness,sportschool,gewichten,schema,oefeningen,rust,timer,techniek,voortgan
 ## Beschreibung / Description
 
 ```text
-Setfolio is een trainingslogboek voor krachttraining, zonder trainer en zonder account. Je noteert sets, gewicht en herhalingen in een paar tikken, ziet wat je vorige keer deed en houdt je voortgang bij.
+Bij elke set zie je wat je vorige keer haalde en of er vandaag meer in zit. Setfolio is een trainingslogboek voor krachttraining: sets, gewicht en herhalingen in een paar tikken, zonder account en met je hele geschiedenis altijd gratis.
 
 JE WORKOUT NOTEREN
 • Start een lege workout met één tik of open een routine.
 • Per set: waarden van vorige keer, kg, herhalingen, vinkje. Tik op de vorige waarden om ze over te nemen.
-• De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt; de rusttijd stel je per oefening in.
-• ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom.
+• Soorten sets (warming-up, normaal, dropset, tot falen), supersets en een schijvencalculator. Gewichten in kg of lb.
+• De rusttimer start zodra je een set afvinkt en staat ook op het toegangsscherm. ±15 seconden, met een melding als je wilt; de rusttijd stel je per oefening in.
+• Haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom. Na een lange pauze, heel zware sets of aangegeven pijn stelt het geen verhoging voor.
+• Een lopende workout blijft bewaard, ook als je de app sluit. Een afgeronde workout kun je weer openen en voortzetten.
 
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
@@ -78,4 +80,4 @@ De eerste versie van Setfolio: snel workouts noteren met de waarden van vorige k
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2956/4000 · Neu in 1.0 221/4000
+Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 3337/4000 · Neu in 1.0 221/4000

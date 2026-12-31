@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, English (en-US / en-GB)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ gym,fitness,lifting,weightlifting,tracker,planner,routine,rest,timer,technique,p
 ## Beschreibung / Description
 
 ```text
-Setfolio is a training log for strength training, without a coach and without an account. Log sets, weight and reps in a few taps, see what you did last time and keep an eye on your progress.
+At every set you see what you managed last time and whether you can go heavier today. Setfolio is a log for strength training: sets, weight and reps in a few taps, no account, and your full history is always free.
 
 LOG YOUR WORKOUT
 • Start an empty workout with one tap or open a routine.
 • Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
-• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like; set the rest time per exercise.
-• "Go up?": if you hit every set last time, Setfolio suggests a little more and tells you why.
+• Set types (warm-up, normal, drop set, to failure), supersets and a plate calculator. Weights in kg or lb.
+• The rest timer starts when you check off a set and also shows on the Lock Screen. ±15 seconds, with a notification if you like; set the rest time per exercise.
+• If you hit every set last time, Setfolio suggests a little more and tells you why. After a long break, very hard sets or reported pain, it does not suggest an increase.
+• A workout in progress is kept, even if you close the app. You can reopen a finished one and continue.
 
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
@@ -78,4 +80,4 @@ The first version of Setfolio: fast workout logging with last time's numbers and
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2742/4000 · Neu in 1.0 214/4000
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3086/4000 · Neu in 1.0 214/4000

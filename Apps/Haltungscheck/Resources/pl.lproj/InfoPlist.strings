@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "Setfolio używa aparatu do filmów z twoim ćwiczeniem. Filmy są analizowane tylko na twoim iPhonie i nie są wysyłane.";
 "NSMicrophoneUsageDescription" = "Podczas nagrywania filmu iOS nagrywa też dźwięk. Setfolio nie analizuje dźwięku, a film nigdy nie opuszcza twojego iPhone’a.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

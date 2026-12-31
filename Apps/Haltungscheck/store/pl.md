@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Polski (pl-PL)
 
-Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, gegen den Code geprüft am 31.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -29,13 +29,15 @@ siłownia,fitness,ciężary,ćwiczenia,przerwa,minutnik,technika,postęp,rutyna,
 ## Beschreibung / Description
 
 ```text
-Setfolio to dziennik treningu siłowego, bez trenera i bez konta. Zapisujesz serie, ciężar i powtórzenia w kilku dotknięciach, widzisz, co zrobiłeś ostatnio, i śledzisz swoje postępy.
+Przy każdej serii widzisz, ile udało się ostatnio i czy dziś można więcej. Setfolio to dziennik treningu siłowego: serie, ciężar i powtórzenia w kilku dotknięciach, bez konta, a cała historia zawsze za darmo.
 
 ZAPISZ TRENING
 • Zacznij pusty trening jednym dotknięciem albo otwórz rutynę.
 • W każdej serii: wynik z ostatniego razu, kg, powtórzenia, odhaczenie. Dotknięcie poprzedniego wyniku go przepisuje.
-• Minutnik przerwy startuje po odhaczeniu serii, ±15 sekund, z powiadomieniem, jeśli chcesz; czas przerwy ustawiasz dla każdego ćwiczenia.
-• „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego.
+• Rodzaje serii (rozgrzewka, normalna, drop set, do upadku), superserie i kalkulator talerzy. Ciężary w kg lub lb.
+• Minutnik przerwy startuje po odhaczeniu serii i widać go też na ekranie blokady. ±15 sekund, z powiadomieniem, jeśli chcesz; czas przerwy ustawiasz dla każdego ćwiczenia.
+• Jeśli ostatnio udały się wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego. Po długiej przerwie, bardzo ciężkich seriach lub zgłoszonym bólu nie proponuje zwiększenia.
+• Trwający trening zostaje zapisany, nawet gdy zamkniesz aplikację. Zakończony można otworzyć ponownie i kontynuować.
 
 RUTYNY I ĆWICZENIA
 • Własne rutyny, uporządkowane w folderach.
@@ -78,4 +80,4 @@ Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2969/4000 · Neu in 1.0 238/4000
+Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 3342/4000 · Neu in 1.0 238/4000
