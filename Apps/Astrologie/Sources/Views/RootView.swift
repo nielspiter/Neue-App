@@ -106,11 +106,19 @@ struct RootView: View {
     private func seedForScreenshots() {
         let defaults = UserDefaults.standard
         if !Self.usedStartTab, let start = defaults.string(forKey: "startTab") { tab = start; Self.usedStartTab = true }
+        #if DEBUG
+        // `-seedBirth YES`: Geburtsdaten ohne einen Eintrag, nur für dieses Bild und nicht gesichert.
+        if defaults.bool(forKey: "seedBirth"), birth == nil { birth = .demo }
+        #endif
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
         BirthStore.save(.demo)
         birth = .demo
         DemoDiary.seed(context: context, birth: .demo)
+        #if DEBUG
+        // `-shotNoPattern YES`: 14 Tage ohne Zusammenhang, heute noch nichts eingetragen.
+        if defaults.bool(forKey: "shotNoPattern") { DemoDiary.seedQuiet(context: context) }
+        #endif
         Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: 1, badges: badges)
         badges.justUnlocked = nil
         if defaults.bool(forKey: "shotDay") { showShotDay = true }
@@ -180,6 +188,22 @@ enum DemoDiary {
     static var dinnerReading: DiaryReading {
         DiaryReading(isUsable: true, keywords: T("demo.kw.dinner").components(separatedBy: ", "), scene: "food", moodGuess: "", reflection: "",
                      needsSupport: false, tip: "")
+    }
+
+    /// Stimmungen von 14 Tagen, die mit keinem Winkel zusammenhängen (geprüft in `LookVariantTests`).
+    nonisolated static let quietMoods = [4, 3, 4, 2, 4, 3, 5, 4, 1, 3, 4, 2, 3, 4]
+
+    /// Nur für Bildschirmfotos: Tagebuch mit dem Ergebnis „Kein Zusammenhang“.
+    static func seedQuiet(context: ModelContext) {
+        for old in (try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? [] { context.delete(old) }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: SkyClock.now)
+        for (i, mood) in quietMoods.enumerated() {
+            guard let day = calendar.date(byAdding: .day, value: i - quietMoods.count, to: today),
+                  let date = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day) else { continue }
+            context.insert(DiaryEntry(createdAt: date, mood: mood, text: "", transitKeys: []))
+        }
+        try? context.save()
     }
 
     static func seed(context: ModelContext, birth: BirthData) {

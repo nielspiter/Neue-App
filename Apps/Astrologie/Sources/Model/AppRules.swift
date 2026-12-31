@@ -87,7 +87,7 @@ enum AppData {
         try? context.save()
         Reminders.cancel(DailyReminder.ids())
         for key in SkyPlace.keys + [BirthStore.key, DailyReminder.enabledKey, DailyReminder.hourKey,
-                    StartPage.key, HouseChoice.key] {
+                    StartPage.key, HouseChoice.key, LookVariant.storageKey] {
             defaults.removeObject(forKey: key)
         }
         DiaryExport.removeFile()

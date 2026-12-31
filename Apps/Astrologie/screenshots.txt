@@ -6,6 +6,13 @@
 02-geburtsdaten-groesste -shotStage 1 -shotNow 1797963240 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-leer -shotStage 2 -shotNow 1797963240
 05-tagebuch-leer -shotStage 2 -startTab diary -shotNow 1797963240
+05-tagebuch-leer-geburt -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240
+05-tagebuch-leer-neu -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold
+05-tagebuch-leer-neu-groesste -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-tagebuch-leer-neu-polnisch -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+dark
+05-tagebuch-leer-neu-dunkel -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold
+light
 09-himmel-leer -shotStage 2 -startTab sky -shotNow 1797963240
 02-heute -shotStage 2 -seedDemo YES -shotNow 1797963240
 02-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotTransits YES -shotBottom YES
@@ -16,6 +23,10 @@
 03-tag-eintragen-hilfe -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -shotHelp YES
 03-foto-auswertung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotScan YES
 04-muster -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES
+04-muster-keiner -shotStage 2 -seedDemo YES -shotNoPattern YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES
+04-muster-keiner-neu -shotStage 2 -seedDemo YES -shotNoPattern YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -lookVariant bold
+04-muster-keiner-neu-groesste -shotStage 2 -seedDemo YES -shotNoPattern YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-muster-keiner-neu-polnisch -shotStage 2 -seedDemo YES -shotNoPattern YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -lookVariant bold -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 05-tagebuch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES
 05-tagebuch-rueckgaengig -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES -shotUndo YES
 05-tagebuch-ohne-plus -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary
@@ -60,6 +71,7 @@ dark
 02-rechnung-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
 03-tag-eintragen-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
 04-muster-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES
+04-muster-keiner-neu-dunkel -shotStage 2 -seedDemo YES -shotNoPattern YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -lookVariant bold
 05-tagebuch-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES
 06-plus-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -showPaywall YES
 09-himmel-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky

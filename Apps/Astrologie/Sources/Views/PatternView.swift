@@ -6,7 +6,10 @@ import PhotoCore
 struct PatternView: View {
     let report: PatternReport?
     let birth: BirthData?
+    /// Heute eintragen (nur neue Gestaltung); nil, wenn der Tag schon einen Eintrag hat.
+    var onAdd: (() -> Void)?
     @State private var shown = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -15,6 +18,8 @@ struct PatternView: View {
                 if let report, let birth {
                     if report.findings.indices.contains(shown) {
                         finding(report.findings[shown], report, birth)
+                    } else if LookVariant.shown(lookRaw) == .bold {
+                        PatternNone(report: report, onAdd: onAdd)
                     } else {
                         nothing(report, birth)
                     }

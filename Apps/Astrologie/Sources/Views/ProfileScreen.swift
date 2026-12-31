@@ -20,6 +20,7 @@ struct ProfileScreen: View {
     @AppStorage(StartPage.key) private var startPage = "today"
     @AppStorage(HouseChoice.key) private var houses = Ephemeris.HouseSystem.placidus.rawValue
     @AppStorage(AspektaLanguage.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \DiaryEntry.createdAt) private var entries: [DiaryEntry]
     @State private var path: [ProfileRoute] = []
     @State private var reminderState: DailyReminder.State = .off
@@ -112,6 +113,15 @@ struct ProfileScreen: View {
             menuRow(T("profile.language"), value: AspektaLanguage.name(of: language)) { LanguagePicker() }
             if !language.isEmpty { note(T("profile.language.footer")) }
             Hairline()
+            // Nur in Testversionen: bisherige oder neue Gestaltung.
+            if LookVariant.isTestBuild {
+                menuRow(T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title) {
+                    Picker(T("look.title"), selection: $lookRaw) {
+                        ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                }
+                Hairline()
+            }
             actionRow("Aspekta Plus", value: T(core.purchases.hasAccess ? "profile.plus.on" : "profile.plus.off")) {
                 if core.purchases.hasAccess { path = [.settings] } else { core.isPaywallPresented = true }
             }

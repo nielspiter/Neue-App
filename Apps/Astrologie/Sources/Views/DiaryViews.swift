@@ -33,7 +33,7 @@ struct DiaryEntrySheet: View {
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
-    /// `preset`: Vorbelegung nur für Bildschirmfotos (`-shotDay YES`).
+    /// `preset`: Vorbelegung für Bildschirmfotos (`-shotDay YES`) und für die auf der leeren Tagebuch-Seite angetippte Stimmung.
     init(image: UIImage?, reading: DiaryReading?, wasSent: Bool = true, birth: BirthData?, editing: DiaryEntry? = nil, preset: (mood: Int, text: String)? = nil, onDone: @escaping (Bool) -> Void) {
         self.image = image ?? editing?.photo.flatMap(UIImage.init(data:))
         self.reading = reading
@@ -546,6 +546,11 @@ struct DiaryScreen: View {
     @State private var path: [DiaryRoute] = []
     /// Einmal je Änderung im Hintergrund gerechnet, nicht bei jedem Zeichnen; nil = wird gerade gerechnet.
     @State private var report: PatternReport?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    @State private var startMood: StartMood?
+
+    /// Neue Gestaltung des leeren Tagebuchs.
+    private var showsStart: Bool { entries.isEmpty && LookVariant.shown(lookRaw) == .bold }
 
     private struct Source: Equatable {
         let birth: BirthData?
@@ -560,20 +565,12 @@ struct DiaryScreen: View {
         NavigationStack(path: $path) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    title.padding(.horizontal, Ink.gutter)
-                    if let birth { DiaryDisc(entries: entries, birth: birth).padding(.top, 14) } else if entries.isEmpty {
-                        MonthDisc(dots: [], spoken: "").accessibilityHidden(true).padding(.top, 14).padding(.bottom, 20)
-                    }
-                    if entries.isEmpty {
-                        empty.padding(.horizontal, Ink.gutter)
+                    if showsStart {
+                        DiaryStart(hasBirth: birth != nil, hasAccess: core.purchases.hasAccess,
+                                   onMood: { startMood = StartMood(mood: $0) }, onPhoto: onPhoto)
+                            .padding(.horizontal, Ink.gutter)
                     } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            patternRow
-                            Hairline()
-                            if let review = fitReview { fitSection(review) }
-                            ForEach(months) { month in monthList(month) }
-                        }
-                        .padding(.horizontal, Ink.gutter)
+                        content
                     }
                 }
                 .padding(.bottom, 24)
@@ -586,12 +583,38 @@ struct DiaryScreen: View {
             .navigationDestination(for: DiaryRoute.self) { route in
                 switch route {
                 case .entry(let entry): DiaryDetail(entry: entry, birth: birth)
-                case .pattern: PatternView(report: report, birth: birth)
+                case .pattern: PatternView(report: report, birth: birth, onAdd: hasEntryToday ? nil : onText)
                 }
             }
         }
+        .sheet(item: $startMood) { start in
+            DiaryEntrySheet(image: nil, reading: nil, birth: birth, preset: (mood: start.mood, text: "")) { _ in startMood = nil }
+        }
         .task(id: source) { await calculate(source) }
         .onAppear(perform: openForScreenshot)
+    }
+
+    private var hasEntryToday: Bool {
+        let today: Date = DiaryDay.suggested(now: SkyClock.now)
+        return entries.contains { Calendar.current.isDate($0.day, inSameDayAs: today) }
+    }
+
+    @ViewBuilder private var content: some View {
+        title.padding(.horizontal, Ink.gutter)
+        if let birth { DiaryDisc(entries: entries, birth: birth).padding(.top, 14) } else if entries.isEmpty {
+            MonthDisc(dots: [], spoken: "").accessibilityHidden(true).padding(.top, 14).padding(.bottom, 20)
+        }
+        if entries.isEmpty {
+            empty.padding(.horizontal, Ink.gutter)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                patternRow
+                Hairline()
+                if let review = fitReview { fitSection(review) }
+                ForEach(months) { month in monthList(month) }
+            }
+            .padding(.horizontal, Ink.gutter)
+        }
     }
 
     private var title: some View {

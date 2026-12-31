@@ -94,6 +94,11 @@ wird nach 14 Tagen in 6–8 %, nach 28 in 88 %, nach 56 in 98 % der Fälle erkan
 Der Bericht gehört zu Plus. Zeile, Überschrift, Scheibe und Zahlen kommen aus demselben `PatternReport`; ohne Plus nennt die Zeile nur, wie viele Tage geprüft sind.
 Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), im Bericht alle ausgewerteten Tage mit Anfangs- und Enddatum.
 
+## Neue Gestaltung zum Vergleich (`LookVariant.bold`, nur Testversionen)
+Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im App Store gilt immer die bisherige. Zwei Zustände (31.12.2026): das leere Tagebuch
+(`DiaryStart`: Stimmung gleich antippen, darunter der Weg bis zur ersten Prüfung) und „Kein Zusammenhang“ (`PatternNone`: Tage nach Stimmung, nächste Prüfung, was
+das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Bezahlseite
 Das Abo heißt überall „Aspekta Plus“; die Kern-Texte mit „Premium“ ersetzt `AppRecipe.coreTexts`.
 `Views/AspektaPaywall.swift` ersetzt überall die Kern-Seite (Kern-Haken `paywallPage` in `AspektaApp.swift`): beschriftetes Beispiel als Mondscheibe, zwei Preise,
