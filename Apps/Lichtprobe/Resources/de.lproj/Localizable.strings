@@ -354,3 +354,10 @@
 "befund.an" = "Wird gerichtet";
 "befund.aus" = "Bleibt, wie es ist";
 "paywall.renewsLine" = "%@, verlängert sich";
+"befund.original" = "Dein Original bleibt, wie es war.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"start.frage" = "Was stimmt an deinem Foto nicht?";
+"start.privat" = "Gradino lädt keine Fotos hoch.";
+"start.stufe" = "Stufe %1$d von %2$d";

@@ -11,6 +11,7 @@ struct ProfileScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var schrift
     @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query private var abzuege: [Abzug]
     @State private var showManage = false
     @State private var confirmDelete = false
@@ -141,6 +142,10 @@ struct ProfileScreen: View {
             zeile("profil.bedingungen", ende: .hinaus) { openURL(core.config.legal.terms) }
             Haarlinie()
             zeile("profil.fragebogen") { core.resetOnboarding() }
+            if LookVariant.isTestBuild {
+                Haarlinie()
+                gestaltung
+            }
         }
         .padding(.top, 22)
     }
@@ -156,6 +161,21 @@ struct ProfileScreen: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung des Starts.
+    private var gestaltung: some View {
+        let gewaehlt: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            zeilenText("look.title", Farbe.tinte, wert: gewaehlt.title, ende: .pfeil)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("profil.lookVariant")
     }
 
     // MARK: Bausteine

@@ -354,3 +354,10 @@
 "befund.an" = "Will be fixed";
 "befund.aus" = "Stays as it is";
 "paywall.renewsLine" = "%@, renews automatically";
+"befund.original" = "Your original stays as it was.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"start.frage" = "What’s wrong with your photo?";
+"start.privat" = "Gradino uploads no photos.";
+"start.stufe" = "Step %1$d of %2$d";

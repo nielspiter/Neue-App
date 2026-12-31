@@ -354,3 +354,10 @@
 "befund.an" = "Wordt verbeterd";
 "befund.aus" = "Blijft zoals het is";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"befund.original" = "Je origineel blijft zoals het was.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"start.frage" = "Wat klopt er niet aan je foto?";
+"start.privat" = "Gradino uploadt geen foto’s.";
+"start.stufe" = "Stap %1$d van %2$d";

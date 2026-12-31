@@ -11,6 +11,7 @@ struct BefundSeite: View {
     @Bindable var pruefung: Pruefung
     let onWaehlen: () -> Void
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var kante: CGFloat = 0.5
     /// Linien, Griff und Marken sind ausgeblendet (nach dem Richten).
     @State private var still = false
@@ -256,6 +257,8 @@ struct BefundSeite: View {
         if let vorher = pruefung.verworfen, vorher != jetzige {
             Verweis(titel: T("befund.zurueckholen")) { richten(vorher) }
         }
+        // Gesichert wird immer eine Kopie (`Pruefung.sichern`). Nach dem Richten sagt es `hinweis`.
+        if richtbar, LookVariant.shown(lookRaw) == .bold { Beitext(T("befund.original")).padding(.top, 10) }
     }
 
     /// Hohe Fotos füllen die Seite, darunter passen die Prüfpunkte nur in Kurzform.

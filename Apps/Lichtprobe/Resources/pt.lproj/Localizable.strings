@@ -354,3 +354,10 @@
 "befund.an" = "Vai ser corrigido";
 "befund.aus" = "Fica como está";
 "paywall.renewsLine" = "%@, renova automaticamente";
+"befund.original" = "O teu original fica como estava.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"start.frage" = "O que falha na tua foto?";
+"start.privat" = "A Gradino não envia fotos.";
+"start.stufe" = "Passo %1$d de %2$d";

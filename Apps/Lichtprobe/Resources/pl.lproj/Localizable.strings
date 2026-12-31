@@ -354,3 +354,10 @@
 "befund.an" = "Zostanie poprawione";
 "befund.aus" = "Zostaje bez zmian";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"befund.original" = "Twój oryginał zostaje bez zmian.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"start.frage" = "Co jest nie tak z twoim zdjęciem?";
+"start.privat" = "Gradino nie wysyła zdjęć.";
+"start.stufe" = "Krok %1$d z %2$d";

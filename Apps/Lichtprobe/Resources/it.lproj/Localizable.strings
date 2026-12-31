@@ -354,3 +354,10 @@
 "befund.an" = "Verrà corretto";
 "befund.aus" = "Resta così";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"befund.original" = "Il tuo originale resta com'era.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"start.frage" = "Cosa non va nella tua foto?";
+"start.privat" = "Gradino non carica foto.";
+"start.stufe" = "Passo %1$d di %2$d";

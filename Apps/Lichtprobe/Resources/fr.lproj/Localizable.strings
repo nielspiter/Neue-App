@@ -354,3 +354,10 @@
 "befund.an" = "Sera corrigé";
 "befund.aus" = "Reste comme avant";
 "paywall.renewsLine" = "%@, renouvellement automatique";
+"befund.original" = "Ton original reste tel quel.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"start.frage" = "Qu’est-ce qui cloche sur ta photo ?";
+"start.privat" = "Gradino n’envoie aucune photo.";
+"start.stufe" = "Étape %1$d sur %2$d";

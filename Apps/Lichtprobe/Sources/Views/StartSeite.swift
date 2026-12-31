@@ -13,6 +13,7 @@ struct StartSeite: View {
     let beispiel: () -> Void
 
     @Environment(\.dynamicTypeSize) private var schrift
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var bilder: [UIImage] = []
     @State private var fehler: [BefundArt] = [.horizont, .dunkel]
     @State private var horizont: Horizont?
@@ -24,6 +25,14 @@ struct StartSeite: View {
     private var lage: CGFloat { gross ? 0.4 : 0.5 }
 
     var body: some View {
+        if LookVariant.shown(lookRaw) == .bold {
+            StufenStart(letztes: letztes, rest: rest, pruefen: pruefen, beispiel: beispiel)
+        } else {
+            bisherige
+        }
+    }
+
+    private var bisherige: some View {
         FotoSeite(bild: CGSize(width: 3, height: 4), oberRand: FotoMass.oberRand([gezeigt.first, gezeigt.last]), art: .start) { platz in
             FotoStreifen(bilder: gezeigt, ausschnitt: lage)
                 .overlay(alignment: .topLeading) { linie(platz.flaeche) }
