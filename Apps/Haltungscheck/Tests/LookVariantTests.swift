@@ -176,19 +176,23 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(TimelineRow.Style.of(isBold: false, isLatest: true), .even)
         XCTAssertEqual(TimelineRow.Style.of(isBold: true, isLatest: true), .latest)
         XCTAssertEqual(TimelineRow.Style.of(isBold: true, isLatest: false), .older)
-        let share = LoadPlace.row.diameter / LoadPlace.row.size.height
-        XCTAssertEqual(TimelineRow.imageSide(.latest) * share, 72, accuracy: 0.5)
-        XCTAssertLessThan(TimelineRow.imageSide(.older) * share, 45)
-        XCTAssertLessThanOrEqual(TimelineRow.imageSide(.latest), TimelineRow.imageColumn)
+        let lifted = ["squat", "barbell_row", "plank"].map { LiftLoad.Lifted(liftID: $0, kg: 60, before: nil) }
+        XCTAssertEqual(TimelineRow.lines(lifted, style: .latest).map(\.liftID), ["squat", "barbell_row"])
+        XCTAssertEqual(TimelineRow.lines(lifted, style: .even).map(\.liftID), ["squat", "barbell_row"])
+        XCTAssertEqual(TimelineRow.lines(lifted, style: .older).map(\.liftID), ["squat"], "Ältere stehen kompakt")
+        XCTAssertTrue(TimelineRow.lines([], style: .older).isEmpty)
     }
 
     /// Der Stapel zeigt „beliebig viele“: Die letzte Scheibe liegt ganz außerhalb des Bildes, die gratis Scheiben bleiben zu zählen.
     func testPaywallStackRunsOutOfThePicture() throws {
         for width in [CGFloat(320), 375, 393, 440] {
-            let fronts = RoutineBar.fronts(width: width, extra: RoutineBar.endless)
+            let fronts = RoutineBar.fronts(width: width, extra: RoutineBar.endless, step: RoutineBar.endlessStep)
             XCTAssertEqual(fronts.filter(\.isFree).count, FreeLimits.routines)
             let last = try XCTUnwrap(fronts.last)
-            XCTAssertGreaterThan(last.x, width + 148 * 0.455 * LoadEnd.lean)
+            XCTAssertGreaterThan(last.x, width + 196 * 0.455 * LoadEnd.lean)
+            // Keine Nabe ist am Rand angeschnitten.
+            let hub = width * 0.23 * RoutineBar.hubShare
+            for front in fronts { XCTAssertGreaterThan(abs(front.x - width), hub, "\(width)") }
         }
     }
 
@@ -279,14 +283,18 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(half.y, end.y, accuracy: 0.01)
     }
 
-    /// Die Ziellinie beginnt am Rand des Gelenkpunkts, auch wenn das Glied nur wenige Grad danebenliegt.
-    func testGoalLineStartsAtTheJoint() {
+    /// Die Ziellinie beginnt erst, wo sie frei von der roten ist, und endet auf dem Körper.
+    func testGoalLineKeepsClearOfTheRedOne() {
         let limb = BoldPoseLines.Limb(pivot: CGPoint(x: 100, y: 100), now: CGPoint(x: 0, y: 95), end: CGPoint(x: 0, y: 100),
                                       reference: CGPoint(x: 100, y: 200))
         let start = limb.start(to: limb.far(share: 1))
-        XCTAssertEqual(start.x, 90, accuracy: 0.01)
+        XCTAssertEqual(start.x, 40, accuracy: 0.01, "nur wenige Grad daneben: spätestens auf halbem Weg")
         XCTAssertEqual(start.y, 100, accuracy: 0.01)
         XCTAssertEqual(limb.start(to: limb.pivot), limb.pivot)
+        let wide = BoldPoseLines.Limb(pivot: .zero, now: CGPoint(x: -100, y: 0), end: CGPoint(x: -94, y: 34), reference: CGPoint(x: 0, y: 100))
+        let first = wide.start(to: wide.far(share: 1))
+        XCTAssertEqual(BoldStageMath.distance(first, from: wide.pivot, to: wide.now), BoldPoseLines.Limb.gap, accuracy: 0.05)
+        XCTAssertEqual(hypot(wide.far(share: 1).x, wide.far(share: 1).y), 100 * BoldPoseLines.Limb.reach, accuracy: 0.1)
     }
 
     /// Die Winkelfläche bleibt am Gelenk, auch wenn eines der Glieder kurz ist.

@@ -129,17 +129,12 @@ struct StreakBand: View {
     var body: some View {
         let done = WeeklyGoal.doneThisWeek(workouts, now: today)
         VStack(alignment: .leading, spacing: 0) {
-            // Leiser als der Seitentitel darüber und die Namen der Trainings darunter.
-            Text(Self.left(done: done, goal: goal))
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle(Self.left(done: done, goal: goal))
             WeekRow(days: LogMath.weekDays(workouts, now: today), done: done, goal: goal)
                 .padding(.top, 12)
             if let streak = Self.streak(LogMath.weekStreak(workouts, now: today)) {
                 Text(streak)
-                    .font(Brand.font(.subheadline))
+                    .font(Brand.font(.body))
                     .foregroundStyle(Brand.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -227,8 +222,8 @@ struct TimelineRow: View {
     var custom: [CustomLift] = []
     var style: Style = .even
 
-    /// Bisher sind alle Zeilen gleich. In der neuen Gestaltung führt das neueste Training groß, ältere stehen flach darunter; die
-    /// Scheiben stehen dort links in einer festen Spalte.
+    /// Bisher sind alle Zeilen gleich. In der neuen Gestaltung führt das neueste Training groß und als einziges mit Scheiben, ältere
+    /// stehen flach darunter. Gewichte und Zuwächse stehen überall rechts in denselben Spalten.
     enum Style {
         case even, latest, older
 
@@ -237,10 +232,6 @@ struct TimelineRow: View {
             return isLatest ? .latest : .older
         }
     }
-
-    /// Spalte der Scheiben und Kantenlänge ihrer Bilder; die 20-kg-Scheibe ist darin 72 und 40 hoch.
-    static let imageColumn: CGFloat = 80
-    static func imageSide(_ style: Style) -> CGFloat { style == .latest ? 78.5 : 44 }
 
     /// So viele Übungen stehen mit Gewicht in der Zeile, der Rest nur mit Namen.
     static let shown = 2
@@ -269,126 +260,49 @@ struct TimelineRow: View {
         }
     }
 
+    /// Die Übungen mit eigener Zeile: ein älteres Training nennt nur die führende, alle stehen eine Seite weiter.
+    static func lines(_ lifted: [LiftLoad.Lifted], style: Style) -> [LiftLoad.Lifted] {
+        guard style == .older, let lead = pictured(lifted) ?? lifted.first else { return picked(lifted) }
+        return [lead]
+    }
+
+    /// Ab sehr großer Schrift braucht der Text die ganze Breite; dort sind alle Trainings gleich aufgebaut.
+    private var isLarge: Bool { typeSize >= .xxLarge }
+    private var isCompact: Bool { style == .older && !isLarge }
+
     var body: some View {
-        // Ab sehr großer Schrift braucht der Text die ganze Breite.
-        if style != .even, typeSize < .xxLarge, let lead = Self.pictured(lifted) ?? lifted.first {
-            column(lead)
-        } else {
-            rows
-        }
-    }
-
-    // MARK: Neue Gestaltung
-
-    private func column(_ lead: LiftLoad.Lifted) -> some View {
-        let isLatest = style == .latest
-        let side = Self.imageSide(style)
-        return HStack(alignment: isLatest ? .top : .center, spacing: 14) {
-            LiftImage(lift: lift(lead), kg: lead.kg, previous: lead.before, place: .row)
-                .frame(width: side, height: side)
-                // Der Bund der kleinen Scheiben liegt unter dem der großen.
-                .padding(.trailing, isLatest ? 0 : 6)
-                .frame(width: Self.imageColumn, alignment: .trailing)
-                // Mitte des Bildes auf Höhe der großen Zahl.
-                .padding(.top, isLatest ? 16 : 0)
-            if isLatest { latestText(lead) } else { olderText(lead) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, isLatest ? 14 : 10)
-        .padding(.bottom, isLatest ? 20 : 10)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Das neueste Training: Name und Tag, das führende Gewicht sehr groß, darunter seine Übung und die übrigen.
-    private func latestText(_ lead: LiftLoad.Lifted) -> some View {
-        let entries = workout.entries
-        let value = split(WorkoutLifts.value(lead, entries: entries, measure: lift(lead).measure))
-        let second = Self.picked(lifted).filter { $0.id != lead.id }
-        return VStack(alignment: .leading, spacing: 0) {
-            heading
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                NumberUnit(value: value.number, unit: value.unit, size: 48, cap: 56)
-                if let plus = WorkoutLifts.plus(lead) {
-                    Text(plus)
-                        .font(Brand.font(.title3, weight: .medium))
-                        .foregroundStyle(Brand.accent)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
-            .padding(.vertical, -4)
-            Text(lift(lead).name.softHyphens)
-                .font(Brand.font(.body, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            ForEach(second) { item in
-                small(item, entries: entries).padding(.top, 4)
-            }
-            also(Self.others(entries, lifted: lifted))
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Ein älteres Training in zwei Zeilen; alle Übungen stehen eine Seite weiter.
-    private func olderText(_ lead: LiftLoad.Lifted) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            heading
-            small(lead, entries: workout.entries)
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// „Kreuzheben 90 kg +5“, klein in einem Satz; ein langer Name bricht um.
-    private func small(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
-        let value: String = WorkoutLifts.value(item, entries: entries, measure: lift(item).measure).replacingOccurrences(of: " ", with: "\u{00A0}")
-        let name = Text(lift(item).name.softHyphens + "  ").foregroundStyle(Brand.muted)
-        let weight = Text(value).foregroundStyle(Brand.ink)
-        let plus: String = WorkoutLifts.plus(item).map { "  " + $0 } ?? ""
-        let more = Text(plus).font(Brand.font(.subheadline, weight: .medium)).foregroundStyle(Brand.accent)
-        return (name + weight + more)
-            .font(Brand.font(.subheadline))
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: Bisherige Gestaltung und sehr große Schrift
-
-    private var rows: some View {
-        let isLarge = typeSize >= .xxLarge
         let entries = workout.entries
         let record = Self.pictured(lifted)
         let lead = record ?? lifted.first
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             heading
             VStack(alignment: .leading, spacing: isLarge ? 8 : 0) {
-                ForEach(Self.picked(lifted)) { item in
+                ForEach(Self.lines(lifted, style: isLarge ? .even : style)) { item in
                     if isLarge {
                         stacked(item, entries: entries, isRecord: item.id == record?.id)
+                    } else if isCompact {
+                        flat(item, entries: entries)
                     } else {
                         line(item, entries: entries, isRecord: item.id == record?.id, isLead: item.id == lead?.id)
                     }
                 }
             }
-            .padding(.top, isLarge ? 7 : 4)
-            also(Self.others(entries, lifted: lifted))
+            .padding(.top, isLarge ? 7 : isCompact ? 2 : 4)
+            if !isCompact { also(Self.others(entries, lifted: lifted)) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 14)
+        .padding(.vertical, isCompact ? 10 : 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Das führende Gewicht: große Zahl mit kleiner Einheit.
+    /// Das führende Gewicht: große Zahl mit kleiner Einheit, beim neuesten Training noch etwas größer.
     private func big(_ value: String) -> some View {
-        let parts = split(value)
-        return NumberUnit(value: parts.number, unit: parts.unit, size: 34, cap: 40)
-    }
-
-    private func split(_ value: String) -> (number: String, unit: String) {
-        guard let gap = value.lastIndex(of: "\u{00A0}") else { return (value, "") }
-        return (String(value[..<gap]), String(value[value.index(after: gap)...]))
+        let gap = value.lastIndex(of: "\u{00A0}")
+        let number = gap.map { String(value[..<$0]) } ?? value
+        let unit = gap.map { String(value[value.index(after: $0)...]) } ?? ""
+        let isLatest = style == .latest
+        return NumberUnit(value: number, unit: unit, size: isLatest ? 38 : 34, cap: isLatest ? 44 : 40)
     }
 
     /// Die übrigen Übungen in einer Zeile, sonst umbrochen. Jede heißt überall gleich, nie einmal „Rudern“ und einmal „Rudern vorgebeugt“.
@@ -425,9 +339,14 @@ struct TimelineRow: View {
 
     private var title: some View {
         Text(workout.title)
-            .font(style == .older && typeSize < .xxLarge ? Brand.font(.body, weight: .medium) : Brand.heading(.title3))
+            .font(titleFont)
             .foregroundStyle(Brand.ink)
             .multilineTextAlignment(.leading)
+    }
+
+    private var titleFont: Font {
+        if isLarge || style == .even { return Brand.font(.title3, weight: .medium) }
+        return style == .latest ? Brand.heading(.title2) : Brand.font(.body, weight: .medium)
     }
 
     private var day: some View {
@@ -473,6 +392,27 @@ struct TimelineRow: View {
                 .frame(minWidth: plusWidth, alignment: .trailing)
         }
         .font(Brand.font(.body, weight: isRecord ? .medium : .regular))
+    }
+
+    /// Eine Übung eines älteren Trainings: eine schmale Zeile in denselben Spalten wie oben, ohne Scheiben.
+    private func flat(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(lift(item).name.softHyphens)
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure))
+                .foregroundStyle(Brand.ink)
+                .fixedSize()
+                .frame(minWidth: valueWidth, alignment: .trailing)
+            Text(WorkoutLifts.plus(item) ?? "")
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(Brand.accent)
+                .fixedSize()
+                .frame(minWidth: plusWidth, alignment: .trailing)
+        }
+        .font(Brand.font(.body))
     }
 
     private func stacked(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isRecord: Bool) -> some View {

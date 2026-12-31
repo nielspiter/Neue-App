@@ -220,7 +220,7 @@ struct BoldStage: View {
             ZStack(alignment: .topLeading) {
                 picture(frame, size: size)
                 BoldPoseLines(bones: bones.map { $0.map { point($0, frame) } }, miss: missLine.map { point($0, frame) },
-                              limb: limb(frame, isLong: goalPlace?.isOnLine == true),
+                              limb: limb(frame),
                               reveal: arrived || reduceMotion ? 1 : 0)
                 if let limb = limb(frame), let goalPlace { goalLabel(limb, at: goalPlace) }
                 number(frame, size: size)
@@ -310,10 +310,10 @@ struct BoldStage: View {
         CGPoint(x: frame.minX + CGFloat(p.x) * frame.width, y: frame.minY + CGFloat(p.y) * frame.height)
     }
 
-    private func limb(_ frame: CGRect, isLong: Bool = false) -> BoldPoseLines.Limb? {
+    private func limb(_ frame: CGRect) -> BoldPoseLines.Limb? {
         guard let goal, let main, let reference = BoldStageMath.reference(for: main.joint, pose: pose) else { return nil }
         return BoldPoseLines.Limb(pivot: point(goal.pivot, frame), now: point(goal.now, frame), end: point(goal.end, frame),
-                                  reference: point(reference, frame), reach: isLong ? 1.46 : 1.25)
+                                  reference: point(reference, frame))
     }
 
     // MARK: Beschriftung
@@ -467,15 +467,14 @@ struct BoldPoseLines: View, Animatable {
         let now: CGPoint
         let end: CGPoint
         let reference: CGPoint
-        /// Länge der gestrichelten Linie in Gliedlängen.
-        var reach: CGFloat = 1.25
+        /// Länge der gestrichelten Linie in Gliedlängen: Sie endet noch auf dem Körper, „Ziel“ steht frei daneben.
+        static let reach: CGFloat = 1.2
+        /// So weit sind die Mitten der roten und der gestrichelten Linie mindestens auseinander; beide haben einen weißen Saum.
+        static let gap: CGFloat = 11
 
-        /// Die gestrichelte Linie beginnt am Rand des Gelenkpunkts.
+        /// Die gestrichelte Linie beginnt erst, wo sie frei von der roten ist, spätestens auf halbem Weg.
         func start(to far: CGPoint) -> CGPoint {
-            let way = hypot(far.x - pivot.x, far.y - pivot.y)
-            guard way > 0 else { return pivot }
-            let share = min(10 / way, 1)
-            return CGPoint(x: pivot.x + (far.x - pivot.x) * share, y: pivot.y + (far.y - pivot.y) * share)
+            TargetLimb.clear(pivot, end: far, now: now, gap: Self.gap, most: 0.5)
         }
 
         /// Radius der roten Winkelfläche: klein genug, um am Gelenk zwischen den beiden Gliedern zu bleiben, statt über Wade und Hintergrund.
@@ -489,7 +488,7 @@ struct BoldPoseLines: View, Animatable {
         /// Ende der gestrichelten Linie, etwas länger als das Glied.
         func far(share: CGFloat) -> CGPoint {
             let spot = BoldStageMath.turned(now, around: pivot, to: end, share: share)
-            return CGPoint(x: pivot.x + (spot.x - pivot.x) * reach, y: pivot.y + (spot.y - pivot.y) * reach)
+            return CGPoint(x: pivot.x + (spot.x - pivot.x) * Self.reach, y: pivot.y + (spot.y - pivot.y) * Self.reach)
         }
     }
 
