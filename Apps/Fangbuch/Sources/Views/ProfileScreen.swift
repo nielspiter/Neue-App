@@ -5,7 +5,12 @@ import PhotoCore
 /// Reiter „Ich“: die Zahl der eigenen Fänge, darunter die letzten zwölf Fische nach Länge an einer Latte, dann ruhige Zeilen. Zielfische, Lieblingsköder,
 /// Bundesland und Sprache haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
 struct ProfileScreen: View {
-    enum MeLink: Hashable { case log, records, backup, targets, baits, calendar, place }
+    enum MeLink: Hashable {
+        case log, records, backup, targets, baits, calendar, place
+        /// Ein Fang aus dem Fangbuch. Eigener Schritt im Pfad: Als `navigationDestination(item:)` auf der schon geöffneten Seite
+        /// kann SwiftUI die Seite unter Last endlos neu erzeugen, sie bliebe weiß.
+        case entry(Catch)
+    }
 
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -112,13 +117,14 @@ struct ProfileScreen: View {
             .onAppear {
                 // Nach dem Einlesen einer Sicherung stehen Bundesland, Zielfische und Köder neu im Speicher.
                 profile = AnglerProfile(answers: OnboardingStore.load())
-                if let link = ScreenshotSupport.startLink, path.isEmpty { path = [link] }
+                if let link = ScreenshotSupport.startLink, path.isEmpty { path = ScreenshotSupport.startPath(link, context: context) }
             }
             .navigationDestination(for: MeLink.self) { link in
                 switch link {
-                case .log: LogView(onScan: onScan, embedded: true)
+                case .log: LogView(onScan: onScan, embedded: true, onOpen: { path = Self.path(path, adding: $0) })
                 case .records: RecordsView(onScan: onScan)
                 case .backup: BackupView()
+                case .entry(let item): CatchDetailView(item: item)
                 case .calendar: SeasonCalendarView(region: profile.region, targets: profile.targets)
                 case .place: placePage
                 case .targets:
@@ -177,6 +183,11 @@ struct ProfileScreen: View {
         }
         .fangBackground()
         .fangSubpage(T("me.place"))
+    }
+
+    /// Legt eine Seite über die offene; ein Doppeltipp legt keine zweite gleiche darüber.
+    static func path(_ path: [MeLink], adding link: MeLink) -> [MeLink] {
+        path.last == link ? path : path + [link]
     }
 
     /// Zeile, die eine Seite öffnet. Eigener Pfeil statt dem der Liste, damit alle Zeilen am selben Rand enden.

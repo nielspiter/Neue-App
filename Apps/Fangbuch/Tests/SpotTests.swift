@@ -53,4 +53,18 @@ final class SpotTests: XCTestCase {
         XCTAssertEqual(item.date, date)
         XCTAssertEqual(item.lengthCm, 60)
     }
+
+    /// Fang und Sicherung liegen im Bereich „Ich“ als eigene Schritte im Pfad: Zurück führt ins Fangbuch, ein Doppeltipp öffnet nur eine Seite.
+    func testLogPagesAreStepsInThePath() {
+        let first = entry(nil, nil)
+        let second = entry(nil, nil, day: 2)
+        var path = ProfileScreen.path([.log], adding: .entry(first))
+        XCTAssertEqual(path, [.log, .entry(first)])
+        path = ProfileScreen.path(path, adding: .entry(first))
+        XCTAssertEqual(path.count, 2)
+        path.removeLast()
+        XCTAssertEqual(path, [.log])
+        XCTAssertEqual(ProfileScreen.path(path, adding: .entry(second)), [.log, .entry(second)])
+        XCTAssertEqual(ProfileScreen.path(path, adding: .backup), [.log, .backup])
+    }
 }

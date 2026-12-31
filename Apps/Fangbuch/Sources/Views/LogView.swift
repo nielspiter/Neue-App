@@ -16,6 +16,8 @@ struct LogView: View {
     let onScan: () -> Void
     /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
+    /// Im Bereich „Ich“: Fang und Sicherung öffnen sich als Schritt im Pfad des Stapels. Ohne `onOpen` öffnet die Seite sie selbst.
+    var onOpen: ((ProfileScreen.MeLink) -> Void)?
 
     private var filtered: [Catch] {
         // Gleiche Gruppen wie in den Rekorden (unbestätigte Arten bilden eine eigene Gruppe).
@@ -42,7 +44,7 @@ struct LogView: View {
     }
 
     @ViewBuilder private var backupLink: some View {
-        if !catches.isEmpty { FangLink(title: T("backup.title")) { showBackup = true } }
+        if !catches.isEmpty { FangLink(title: T("backup.title")) { if let onOpen { onOpen(.backup) } else { showBackup = true } } }
     }
 
     /// Als Reiter ohne Kopfzeile steht der Titel groß auf der Seite.
@@ -72,8 +74,7 @@ struct LogView: View {
             }
         }
         .fangBackground()
-        .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
-        .navigationDestination(isPresented: $showBackup) { BackupView() }
+        .modifier(LogOwnPages(isOn: onOpen == nil, opened: $opened, showBackup: $showBackup))
         .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
                presenting: deletion.item) { asked in
             Button(T("detail.delete"), role: .destructive) {
@@ -107,7 +108,7 @@ struct LogView: View {
                         monthHeader(day.id, first: day.id == days.first?.id).fangRow()
                     }
                     ForEach(day.items) { item in
-                        Button { opened = item } label: {
+                        Button { if let onOpen { onOpen(.entry(item)) } else { opened = item } } label: {
                             CatchRow(item: item, detail: CatchTable.whenText(item.date, calendar: item.clock), longest: longest)
                         }
                             .buttonStyle(.plain)
@@ -229,5 +230,22 @@ private extension View {
         return listRowInsets(EdgeInsets(top: 0, leading: side, bottom: 0, trailing: side))
             .listRowSeparator(.hidden)
             .listRowBackground(FangStyle.paper)
+    }
+}
+
+/// Unterseiten, die das Fangbuch selbst öffnet. Aus, wenn der Stapel sie über seinen Pfad öffnet.
+private struct LogOwnPages: ViewModifier {
+    let isOn: Bool
+    @Binding var opened: Catch?
+    @Binding var showBackup: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content
+                .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
+                .navigationDestination(isPresented: $showBackup) { BackupView() }
+        } else {
+            content
+        }
     }
 }

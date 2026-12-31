@@ -323,6 +323,17 @@ enum ScreenshotSupport {
         default: return nil
         }
     }
+    /// Pfad im Bereich „Ich“ beim Start; `-shotLog catch|backup` öffnet aus dem Fangbuch gleich einen Fang oder die Sicherung.
+    static func startPath(_ link: ProfileScreen.MeLink, context: ModelContext) -> [ProfileScreen.MeLink] {
+        guard link == .log else { return [link] }
+        switch UserDefaults.standard.string(forKey: "shotLog") {
+        case "catch":
+            guard let item = newestCatch(of: .brown_trout, context: context) else { return [link] }
+            return [link, .entry(item)]
+        case "backup": return [link, .backup]
+        default: return [link]
+        }
+    }
     /// `-shotOpen calendar|detail|confirm|club|manual|discard|backup`, mit `-shotScan YES` auch `measured|short|measure|saved`: öffnet eine Ansicht für die
     /// Gegenprüfung.
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
