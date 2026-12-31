@@ -477,7 +477,8 @@ final class PlanStore {
             limits = (try? JSONDecoder().decode(BudgetHistory.self, from: data)) ?? BudgetHistory()
         }
         if let data = UserDefaults.standard.data(forKey: Self.key) {
-            plan = try? JSONDecoder().decode(KetoPlan.self, from: data)
+            // Unlesbar: nicht als „kein Plan“ zuweisen, das löschte den gespeicherten Plan und die Grenzen des Verlaufs.
+            if let saved = try? JSONDecoder().decode(KetoPlan.self, from: data) { plan = saved }
         }
         // Auch ein gespeicherter Plan kann heute eine andere Grenze haben als gestern (neue Regeln zu Medikamenten).
         if limits.entries.isEmpty || plan != nil { remember() }
@@ -503,11 +504,11 @@ final class PlanStore {
     }
 
     private func save() {
-        if let plan, let data = try? JSONEncoder().encode(plan) {
-            UserDefaults.standard.set(data, forKey: Self.key)
-        } else {
+        guard let plan else {
             UserDefaults.standard.removeObject(forKey: Self.key)
+            return
         }
+        if let data = try? JSONEncoder().encode(plan) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 }
 

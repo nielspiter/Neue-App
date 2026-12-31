@@ -10,6 +10,17 @@ final class WeakStatesTests: XCTestCase {
         return KetoPlan.make(from: OnboardingAnswers(values: base.merging(extra) { $1 }))
     }
 
+    /// Ein unlesbarer Plan wird beim Öffnen nicht gelöscht.
+    @MainActor
+    func testUnreadablePlanIsNotErased() {
+        let defaults = UserDefaults.standard, before = defaults.data(forKey: "keto.plan")
+        defer { defaults.set(before, forKey: "keto.plan") }
+        let broken = Data("kaputt".utf8)
+        defaults.set(broken, forKey: "keto.plan")
+        XCTAssertNil(PlanStore().plan)
+        XCTAssertEqual(defaults.data(forKey: "keto.plan"), broken)
+    }
+
     func testNewLookOnlyInTestBuilds() {
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))

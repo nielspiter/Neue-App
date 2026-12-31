@@ -180,7 +180,9 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(Set(reasons), ["C617.1", "CA92.1"])
         let collected = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         XCTAssertEqual(Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
-                       ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeOtherUserContent"])
+                       ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeOtherUserContent",
+                        // Keto-Stil, Rest-Budget und was jemand nicht isst (z. B. Gluten).
+                        "NSPrivacyCollectedDataTypeHealth"])
     }
 
     // MARK: N11 Acht Sprachen
