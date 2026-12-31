@@ -329,6 +329,21 @@ struct ProfileView: View {
 
     @ViewBuilder
     private func checkPage(_ job: CheckJob) -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotNotConfirmed") {
+            // Wie ein echtes Ergebnis gezeigt, aber nie gespeichert.
+            CheckResultView(job: job, output: DemoCheck.notConfirmed, isDemo: false, belongsToJob: true, onResult: { _ in },
+                            onNewSelfie: newSelfie, onRestart: {}, onClose: { self.job = nil })
+        } else {
+            checkedPage(job)
+        }
+        #else
+        checkedPage(job)
+        #endif
+    }
+
+    @ViewBuilder
+    private func checkedPage(_ job: CheckJob) -> some View {
         if core.analysis.isDemo {
             // Foto-KI noch nicht verbunden: gleich das Beispiel zeigen, ohne eine Prüfung vorzuspielen.
             result(job, output: DemoCheck.output, isDemo: true, belongs: true)

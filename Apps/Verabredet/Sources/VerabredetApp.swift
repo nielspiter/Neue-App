@@ -372,6 +372,13 @@ enum Companion {
                      CheckIn.date(for: meeting).at(calendar).timeText)
         return partner?.isSample == true ? T("share.sample") + " " + text : text
     }
+
+    /// Dieselbe Vertrauensperson erfährt, dass das Treffen nicht stattfindet. Verschickt wird nur über das Teilen-Menü.
+    static func cancelText(meeting: Meeting, plan: DatePlan?, partner: Person?) -> String {
+        let when = meeting.start.at(plan?.calendar ?? .current).shortDayTime
+        let text = partner.map { T("share.cancelled", $0.firstName, when) } ?? T("share.cancelled.short", when)
+        return partner?.isSample == true ? T("share.sample") + " " + text : text
+    }
 }
 
 /// Beispiel-Ergebnis der Foto-KI, solange der Vermittlungs-Dienst nicht eingerichtet ist: in der Sprache der App.

@@ -306,6 +306,7 @@ struct CheckResultView: View {
     let onRestart: () -> Void
     let onClose: () -> Void
     @State private var saved = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var standing: Verification.Standing { job.standing(of: output, isDemo: isDemo, now: .now) }
@@ -324,7 +325,12 @@ struct CheckResultView: View {
                     Txt(T("check.restart.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
                     Txt(T("check.restart.body")).padding(.top, 8)
                 } else if job.mode == .verify {
-                    verify
+                    if !confirmed, betterPhoto == nil, LookVariant.shown(lookRaw) == .bold {
+                        NotConfirmedView(job: job, output: output)
+                        if isDemo { demoNote }
+                    } else {
+                        verify
+                    }
                 } else {
                     advice
                 }

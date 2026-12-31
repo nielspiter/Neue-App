@@ -88,6 +88,19 @@ enum MeetingText {
         return text.replacingOccurrences(of: " " + name, with: "\u{00A0}" + name)
     }
 
+    /// „Das Treffen mit Mara ist abgesagt“; ohne bekannte Person „Das Treffen ist abgesagt“.
+    static func cancelledTitle(name: String?) -> String {
+        guard let name, !name.isEmpty else { return T("meeting.off.title.short") }
+        return T("meeting.off.title", name)
+    }
+
+    /// Was verabredet war: „Samstag 11:00, Flohmarkt am Naschmarkt“
+    static func was(_ meeting: Meeting, what: String?, now: Date, calendar: Calendar) -> String {
+        let day = PlanText.dayTime(meeting.start, now: now, calendar: calendar)
+        let title = PlanText.title(what ?? "")
+        return title.isEmpty ? day : day + ", " + title
+    }
+
     /// Das zugesagte Treffen ist heute (in der Stadt des Treffens) und noch nicht vorbei: Dann zählt zuerst, dass jemand Bescheid weiß.
     static func isMeetingDay(_ meeting: Meeting, now: Date, calendar: Calendar) -> Bool {
         meeting.status == .agreed && calendar.isDate(meeting.start, inSameDayAs: now) && CheckIn.shouldSchedule(meeting, now: now)
@@ -135,6 +148,7 @@ struct MeetingDetail: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     let meeting: Meeting
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmCancel = false
     @State private var showSafety = false
     @State private var checkIn = false
@@ -148,28 +162,32 @@ struct MeetingDetail: View {
         let partner = self.partner
         let isToday = MeetingText.isMeetingDay(meeting, now: nav.now, calendar: dating.calendar(of: meeting))
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(text: MeetingText.titleWithTime(meeting, name: partner?.firstName ?? "", now: nav.now, calendar: dating.calendar(of: meeting))) {
-                if let partner { menu(partner) }
-            }
-            if partner?.isSample == true { Txt(T("sample.meeting"), .note).padding(.top, 2) }
-            if isToday { countdown }
-            facts(partner)
-            if isToday { todayCompanion(partner).padding(.top, 16) }
-            if ChatRule.isOpen(meeting, now: nav.now) {
-                if let last = meeting.messages.last {
-                    lastMessage(last, partner).padding(.top, 16)
-                } else {
-                    Txt(T("chat.empty"), .note, Palette.sub).padding(.top, 14)
-                }
-                Pill(T("chat.write", partner?.firstName ?? "")) { nav.meetPath = [meeting.id] }
-                    .accessibilityIdentifier("openChat")
-                    .padding(.top, 16)
-                    .padding(.bottom, 10)
+            if meeting.status == .cancelled, LookVariant.shown(lookRaw) == .bold {
+                cancelled(partner)
             } else {
-                Hair().padding(.top, 14)
-                chatRow(partner)
+                PageTitle(text: MeetingText.titleWithTime(meeting, name: partner?.firstName ?? "", now: nav.now, calendar: dating.calendar(of: meeting))) {
+                    if let partner { menu(partner) }
+                }
+                if partner?.isSample == true { Txt(T("sample.meeting"), .note).padding(.top, 2) }
+                if isToday { countdown }
+                facts(partner)
+                if isToday { todayCompanion(partner).padding(.top, 16) }
+                if ChatRule.isOpen(meeting, now: nav.now) {
+                    if let last = meeting.messages.last {
+                        lastMessage(last, partner).padding(.top, 16)
+                    } else {
+                        Txt(T("chat.empty"), .note, Palette.sub).padding(.top, 14)
+                    }
+                    Pill(T("chat.write", partner?.firstName ?? "")) { nav.meetPath = [meeting.id] }
+                        .accessibilityIdentifier("openChat")
+                        .padding(.top, 16)
+                        .padding(.bottom, 10)
+                } else {
+                    Hair().padding(.top, 14)
+                    chatRow(partner)
+                }
+                if meeting.status == .agreed, !isToday { companion(partner) }
             }
-            if meeting.status == .agreed, !isToday { companion(partner) }
         }
         .confirmationDialog(T("meeting.cancel.title"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("meeting.cancel.confirm"), role: .destructive) {
@@ -186,6 +204,35 @@ struct MeetingDetail: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await syncCheckIn() } }
         }
+    }
+
+    /// Abgesagt (neue Gestaltung): Das steht als Erstes in der Überschrift, der alte Termin nur noch durchgestrichen. Dann, wie es weitergeht.
+    @ViewBuilder
+    private func cancelled(_ partner: Person?) -> some View {
+        let calendar = dating.calendar(of: meeting)
+        let was = MeetingText.was(meeting, what: plan?.what, now: nav.now, calendar: calendar)
+        PageTitle(text: MeetingText.cancelledTitle(name: partner?.firstName)) {
+            if let partner { menu(partner) }
+        }
+        if partner?.isSample == true { Txt(T("sample.meeting"), .note).padding(.top, 2) }
+        // Auf dem kleinen iPhone niedriger, damit „Pläne ansehen“ im ersten Bild steht.
+        DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start, calendar: calendar), left: partner.map(Seat.person) ?? .nobody, right: .me,
+                   state: .closed, height: Typo.screenHeight < 700 ? 128 : 186, onPicture: true)
+            .padding(.top, 10)
+        Txt(was, .body, Palette.sub)
+            .strikethrough(true)
+            .accessibilityLabel(T("meeting.cancelled") + ": " + was)
+            .padding(.top, 14)
+        Txt(T("meeting.off.body")).padding(.top, 6)
+        Pill(T("meetings.empty.action")) { nav.tab = .plans }.padding(.top, 20)
+        Pill(T("meetings.empty.propose"), .second) { nav.showPropose = true }.padding(.top, 10).padding(.bottom, 12)
+        if meeting.start > nav.now {
+            ShareLink(item: Companion.cancelText(meeting: meeting, plan: plan, partner: partner)) {
+                ListRow(title: T("meeting.off.tell"), detail: T("meeting.off.tell.detail"), icon: "square.and.arrow.up")
+            }
+            .buttonStyle(.plain)
+        }
+        chatRow(partner)
     }
 
     /// Absagen steht zuerst; davor kommt immer eine Rückfrage.

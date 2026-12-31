@@ -124,6 +124,10 @@ struct RootView: View {
             nav.tab = .meetings
             nav.meetPath = [meeting.id]
         }
+        // `-shotCancelled YES`: Das nächste Treffen ist abgesagt.
+        if defaults.bool(forKey: "shotCancelled"), let meeting = dating.visibleMeetings(now: nav.now).first {
+            dating.cancel(meetingID: meeting.id, now: nav.now)
+        }
         if defaults.bool(forKey: "shotAgreed"), let meeting = dating.visibleMeetings(now: nav.now).first {
             nav.agreed = AppNav.Agreed(id: meeting.id)
         }

@@ -103,3 +103,15 @@ dark
 13-ich-dunkel -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
 14-echtheit-zustimmung-dunkel -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
 15-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
+# Neue Gestaltung (-lookVariant bold) im Vergleich: Echtheit nicht bestätigt, Treffen abgesagt.
+v1-nicht-bestaetigt-dunkel-neu -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES -lookVariant bold
+v2-abgesagt-dunkel-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold
+light
+v1-nicht-bestaetigt -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES
+v2-abgesagt -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES
+v1-nicht-bestaetigt-neu -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES -lookVariant bold
+v2-abgesagt-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold
+v1-nicht-bestaetigt-gross-neu -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v2-abgesagt-gross-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v1-nicht-bestaetigt-pl-neu -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotNotConfirmed YES -lookVariant bold -app.language pl
+v2-abgesagt-pl-neu -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -shotCancelled YES -lookVariant bold -app.language pl

@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmDelete = false
     @State private var isRestoring = false
     @State private var notice: Notice?
@@ -77,6 +78,17 @@ struct SettingsView: View {
                         symbol: "chevron.up.chevron.down")
             }
             .buttonStyle(.plain)
+            // Nur in Testversionen.
+            if LookVariant.isTestBuild {
+                Menu {
+                    Picker(T("look.title"), selection: $lookRaw) {
+                        ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                } label: {
+                    ListRow(title: T("look.title"), value: LookVariant.shown(lookRaw).title, symbol: "chevron.up.chevron.down")
+                }
+                .buttonStyle(.plain)
+            }
             SwitchRow(title: T("pause.toggle"), isOn: Binding(get: { dating.paused }, set: { dating.setPaused($0) }))
             if dating.paused { FootLine(text: T("pause.detail")).padding(.vertical, 10) }
             row(T("me.blocked"), value: blocked == 0 ? T("blocked.nobody") : "\(blocked)") { nav.mePath.append(.blocked) }
@@ -167,6 +179,7 @@ struct SettingsView: View {
         UserDefaults.standard.removeObject(forKey: Prefs.checkInLanguageKey)
         UserDefaults.standard.removeObject(forKey: Prefs.rulesKey)
         UserDefaults.standard.removeObject(forKey: Prefs.circlesKey)
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         Welcome.again()
         Task {
             let center = UNUserNotificationCenter.current()
