@@ -563,5 +563,10 @@
  "me.import.notSaved": "Kopię da się odczytać, ale nie udało się jej zapisać. Nic nie zmieniono. Być może pamięć iPhone’a jest pełna.",
  "look.classic": "Obecny",
  "look.bold": "Nowy",
+ "map.wind.ask": "Skąd wieje teraz wiatr?",
+ "map.wind.ask.hint": "Dotknij kierunku na pierścieniu. Zobaczysz, czy pasuje któraś ambona.",
+ "map.nearest": "Najbliżej dopasowania",
+ "map.nearest.open": "Pokaż: %@",
+ "map.nearest.when": "Kiedy któraś będzie pasować? Pobierz prognozę",
  "look.test": "Wygląd do testów"
 }

@@ -804,7 +804,7 @@ struct SeatLens: View {
 }
 
 /// Ein Feld der großen Windrose als Ringstück.
-private struct RoseField: Shape {
+struct RoseField: Shape {
     let bearing: Double
     let inner: CGFloat
     let outer: CGFloat

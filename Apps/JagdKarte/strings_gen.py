@@ -488,6 +488,12 @@ S = {
  "look.test": ("Gestaltung zum Testen", "Design for testing"),
  "look.classic": ("Bisher", "Current"),
  "look.bold": ("Neu", "New"),
+ # Karte, neue Gestaltung: Frage nach dem Wind und der Sitz, der am nächsten dran ist
+ "map.wind.ask": ("Woher kommt der Wind jetzt?", "Where is the wind coming from now?"),
+ "map.wind.ask.hint": ("Tippe im Ring auf die Richtung. Dann siehst du, ob ein Sitz passt.", "Tap the direction in the ring. Then you’ll see whether a stand fits."),
+ "map.nearest": ("Am nächsten dran", "Closest to a fit"),
+ "map.nearest.open": ("%@ ansehen", "View %@"),
+ "map.nearest.when": ("Wann passt einer? Vorhersage holen", "When will one fit? Get the forecast"),
 }
 
 PLIST = {

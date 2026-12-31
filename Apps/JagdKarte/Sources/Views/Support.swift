@@ -296,6 +296,10 @@ struct FacilityPin: View {
     let outlook: SeatOutlook
     /// Der Sitz, von dem unten die Rede ist.
     var isChosen = false
+    /// Keine Empfehlung: Der gewählte Sitz passt nicht, er ist nur am nächsten dran (neue Gestaltung).
+    var isNearest = false
+    /// Die Karte fragt gerade nach dem Wind (neue Gestaltung): jeder Sitz hell und gleich, ohne Urteil.
+    var isNeutral = false
     /// Passt nicht, während ein anderer empfohlen wird: tritt zurück.
     var isQuiet = false
     /// Nur der Name, ohne Zeile darunter: In der Übersicht stehen schon viele andere Zeichen.
@@ -383,6 +387,11 @@ struct FacilityPin: View {
                     .frame(width: side, height: side)
                     .background(AppRecipe.page, in: Circle())
                     .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: large ? 2 : 1.5))
+            } else if isNeutral, fit == .unknown {
+                SeatIcon(size: 17, line: 2.1).foregroundStyle(AppRecipe.ink)
+                    .frame(width: 29, height: 29)
+                    .background(AppRecipe.page, in: Circle())
+                    .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2))
             } else if isChosen || fit == .unknown {
                 SeatPin(fit: fit, radius: disc, markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
             } else {
@@ -418,7 +427,8 @@ struct FacilityPin: View {
 
     private func spoken(_ isSeat: Bool, _ fit: WindFit) -> String {
         let note = SeatText.mapNote(outlook, good: facility.goodWinds, wind: wind)
-        let parts: [String?] = [isChosen ? T("sit.best") : nil, facility.name, facility.kind.title, isSeat ? SeatText.now(outlook) ?? fit.title : nil, isSeat ? note : nil]
+        let lead: String? = isChosen ? T(isNearest ? "map.nearest" : "sit.best") : nil
+        let parts: [String?] = [lead, facility.name, facility.kind.title, isSeat ? SeatText.now(outlook) ?? fit.title : nil, isSeat ? note : nil]
         return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }

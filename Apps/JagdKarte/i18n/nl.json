@@ -563,5 +563,10 @@
  "me.import.notSaved": "De back-up is leesbaar, maar kon niet worden opgeslagen. Er is niets gewijzigd. Misschien is de opslag van je iPhone vol.",
  "look.classic": "Huidig",
  "look.bold": "Nieuw",
+ "map.wind.ask": "Waar komt de wind nu vandaan?",
+ "map.wind.ask.hint": "Tik in de ring op de richting. Dan zie je of er een zitplaats past.",
+ "map.nearest": "Komt het dichtst in de buurt",
+ "map.nearest.open": "%@ bekijken",
+ "map.nearest.when": "Wanneer past er een? Verwachting ophalen",
  "look.test": "Vormgeving om te testen"
 }

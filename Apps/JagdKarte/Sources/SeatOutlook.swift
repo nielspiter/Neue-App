@@ -164,6 +164,26 @@ enum SeatRanking {
     }
 }
 
+extension SeatRanking {
+    /// Passt keiner: der Sitz, der am nächsten dran ist. Bringt der Tag noch einen, ist es der erste davon; sonst zählt, wie viele Richtungen
+    /// (45°) zum nächsten guten Wind fehlen, bei Gleichstand der nähere Sitz, dann der Name. `nil`, wenn einer passt oder kein Urteil möglich ist.
+    static func nearest(_ seats: [Facility], timeline: WindTimeline, near here: Coord? = nil) -> Facility? {
+        guard let wind = timeline.now?.direction, !seats.contains(where: { $0.fit(wind) == .good }) else { return nil }
+        if let later = Self.next(seats, timeline: timeline) { return later.seat }
+        struct Candidate { let seat: Facility; let steps: Int; let meters: Double }
+        let candidates = seats.compactMap { seat -> Candidate? in
+            guard let steps = seat.goodWinds.map({ $0.steps(to: wind) }).min() else { return nil }
+            let meters = here.map { seat.coord.distance(to: $0) } ?? .infinity
+            return Candidate(seat: seat, steps: steps, meters: meters > 20_000 ? .infinity : meters.rounded())
+        }
+        return candidates.min { a, b in
+            if a.steps != b.steps { return a.steps < b.steps }
+            if a.meters != b.meters { return a.meters < b.meters }
+            return a.seat.name < b.seat.name
+        }?.seat
+    }
+}
+
 /// Sätze zu Wind und Sitz, überall dieselben.
 enum SeatText {
     /// „6°“ oder „43°“, je nach Region des iPhones.
@@ -275,6 +295,11 @@ enum SeatText {
             return T(change.fit == .borderline ? "seat.tightFrom" : "seat.badFrom", hour(change.date))
         }
         return T("seat.goodWith", andList(good.map(\.title)))
+    }
+
+    /// Zum Sitz, der am nächsten dran ist: „Knapp.“ und dahinter „Gut bei N und NO“ oder „Passt ab 16 Uhr“.
+    static func nearest(_ outlook: SeatOutlook, good: [WindDir]) -> (verdict: String, note: String) {
+        (capital(outlook.fit.title) + ".", note(outlook, good: good))
     }
 
     /// Passt er jetzt nicht, aber später: „Passt ab 16 Uhr“. Das ist die Antwort und steht auf der Sitzseite groß über dem Urteil für jetzt.

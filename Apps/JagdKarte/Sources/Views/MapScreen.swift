@@ -60,6 +60,7 @@ struct MapScreen: View {
     /// oder beim Hineinzoomen.
     @AppStorage("map.sightings.on") private var showSightings = false
     @AppStorage("map.revier") private var revierRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     @State private var position: MapCameraPosition = .automatic
     @State private var editing: Facility?
@@ -160,6 +161,26 @@ struct MapScreen: View {
 
     /// Beste Wahl zur gewählten Stunde. Sie steht im Blatt und trägt auf der Karte den Ring.
     private var best: Facility? { SeatRanking.best(openSeats, timeline: timeline.starting(at: hour), near: location.last) }
+
+    // MARK: Neue Gestaltung
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Passt keiner: der Sitz, der am nächsten dran ist. Er trägt auf der Karte den Ring, ohne als Empfehlung zu gelten.
+    private var nearest: Facility? {
+        guard isBold, best == nil else { return nil }
+        return SeatRanking.nearest(openSeats, timeline: timeline.starting(at: hour), near: location.last)
+    }
+    /// Die Karte fragt nach dem Wind, solange keiner bekannt ist und die Antwort einem Sitz etwas sagt.
+    private var asksWind: Bool {
+        guard isBold, !isAiming, slot == nil else { return false }
+        return openSeats.contains { !$0.goodWinds.isEmpty }
+    }
+    /// Der Ring zum Antippen. Bei sehr großer Schrift, und auf dem kleinen iPhone schon früher, fragt das Blatt mit einem Knopf.
+    private var askLayout: WindAskLayout? {
+        guard asksWind, WindAskLayout.hasRoom(screen: mapSize, typeSize: typeSize) else { return nil }
+        return WindAskLayout(screen: mapSize, top: headBottom + 10, bottom: mapBottom)
+    }
+
     private var light: Astro.LightStatus? { place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) } }
     /// „noch 2 Std. 54 Min.“, nur solange Büchsenlicht ist.
     private var remaining: String? {
@@ -244,6 +265,12 @@ struct MapScreen: View {
                     .ignoresSafeArea()
                     .transition(.opacity)
             }
+            if let ask = askLayout {
+                WindAskRing(layout: ask) { wind.set(direction: $0) }
+                    .position(ask.center)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(openSeat != nil)
+            }
             if !drawing, moving == nil { header.accessibilityHidden(openSeat != nil) }
             footer.accessibilityHidden(openSeat != nil)
             if let seat = openSeat {
@@ -263,6 +290,10 @@ struct MapScreen: View {
         // Werden Kopf oder Blatt höher oder niedriger, passt sich der Ausschnitt an, solange niemand die Karte selbst bewegt hat.
         .onChange(of: cardHeight) { _, _ in reframe() }
         .onChange(of: headBottom) { _, _ in reframe() }
+        // Der Ring steht fest: Das Revier rückt hinein, sobald er erscheint, und danach zurück.
+        .onChange(of: askLayout) { old, new in
+            if new != nil, old == nil || !position.positionedByUser { frameCamera() } else { reframe() }
+        }
     }
 
     private func reframe() {
@@ -289,10 +320,12 @@ struct MapScreen: View {
 
     private var map: some View {
         MapReader { proxy in
-            let chosen = best?.id, day = timeline.starting(at: hour)
-            let drawn = marks(proxy, chosen: chosen, day: day)
+            let lead = best?.id, day = timeline.starting(at: hour)
+            let chosen = lead ?? nearest?.id
+            let drawn = marks(proxy, chosen: chosen, hasChoice: lead != nil, day: day)
             let look = MapTone.look(kind, dark: scheme == .dark)
-            Map(position: $position, scope: scope) {
+            // Im Ring bleibt Norden oben, sonst stimmten seine Richtungen nicht mehr.
+            Map(position: $position, interactionModes: asksWind ? [.pan, .zoom] : .all, scope: scope) {
                 UserAnnotation()
                 // Unter den Namen: nachts Waldgrün statt Apples Petrol, am Tag ein Hauch Weiß gegen das grelle Grün.
                 if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? MapTone.nightTint : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads) }
@@ -330,7 +363,7 @@ struct MapScreen: View {
                 ForEach(shownFacilities) { f in
                     Annotation(f.name, coordinate: f.coord.clCoordinate) {
                         Button { focus.seatID = f.id } label: {
-                            pin(f, day: day, chosen: chosen, marks: drawn)
+                            pin(f, day: day, chosen: chosen, hasChoice: lead != nil, marks: drawn)
                         }
                         .buttonStyle(.plain)
                         .allowsHitTesting(!drawing && moving == nil)
@@ -479,12 +512,12 @@ struct MapScreen: View {
     }
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück.
-    private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, marks: Marks) -> FacilityPin {
+    private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, hasChoice: Bool, marks: Marks) -> FacilityPin {
         let outlook = day.outlook(good: winds(f))
-        let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: chosen != nil)
-        let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
-        return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isQuiet: isQuiet,
-                           isBrief: isCrowded, name: marks.names[f.id], plume: plume, shift: marks.shifts[f.id] ?? .zero)
+        let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: hasChoice)
+        let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: hasChoice && f.id != chosen) }
+        return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isNearest: !hasChoice,
+                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, name: marks.names[f.id], plume: plume, shift: marks.shifts[f.id] ?? .zero)
     }
 
     private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
@@ -504,7 +537,7 @@ struct MapScreen: View {
 
     /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Sitze sind immer
     /// beschriftet, Kirrung, Suhle und Co. nah herangezoomt, in der Übersicht nur, wo ringsum frei ist. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
-    private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
+    private func marks(_ proxy: MapProxy, chosen: UUID?, hasChoice: Bool, day: WindTimeline) -> Marks {
         guard !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
         let facilities = shownFacilities
         guard !facilities.isEmpty else { return Marks(traces: traces(proxy, around: [])) }
@@ -514,7 +547,7 @@ struct MapScreen: View {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: winds(f))
-            let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: chosen != nil)
+            let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: hasChoice)
             let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, large: big)
@@ -535,7 +568,7 @@ struct MapScreen: View {
             if item.id == chosen {
                 reach = PlumeRoom.leading(reach, from: item.point, start: item.radius, others: others)
             } else {
-                if chosen != nil { reach = PlumeRoom.quiet(reach, start: item.radius) }
+                if hasChoice { reach = PlumeRoom.quiet(reach, start: item.radius) }
                 reach = PlumeRoom.trimmed(reach, from: item.point, start: item.radius, others: others)
             }
             // Beim Wechsel des Windes wächst die Fahne; die Namen richten sich gleich nach ihrer vollen Länge und springen nicht.
@@ -571,6 +604,8 @@ struct MapScreen: View {
             let free = NameLayout.extras(extras, around: around, in: open, avoiding: borders, plumes: flags)
             result.names.merge(free) { known, _ in known }
         }
+        // Im Ring zählt nur die Richtung; die Namen liefen dort in seine Felder. Vorgelesen werden sie weiter.
+        if askLayout != nil { result.names = [:] }
         return result
     }
 
@@ -700,7 +735,14 @@ struct MapScreen: View {
             } else if day.now != nil, !openSeats.isEmpty {
                 let message = NoSeat(seats: openSeats, timeline: day)
                 Text(message.title).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
-                if let detail = message.detail { Text(detail).jk(17).foregroundStyle(AppRecipe.muted) }
+                if let nearest {
+                    Button { focus.seatID = nearest.id } label: {
+                        NearestWords(seat: nearest, outlook: day.outlook(good: nearest.goodWinds)).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } else if let detail = message.detail {
+                    Text(detail).jk(17).foregroundStyle(AppRecipe.muted)
+                }
             }
             // Vorhersage statt Messung: Unten steht nur „Jetzt“. Einen älteren Wert nennt dort schon seine Uhrzeit.
             if let slot, slot.isApple, slot.old == nil, let caption { Text(caption).jk(17).foregroundStyle(AppRecipe.muted) }
@@ -897,10 +939,14 @@ struct MapScreen: View {
             step(T("sit.noSeats.title"), T("sit.noSeats.message"), T("map.seat.add")) { onEntry(.facility, nil, nil) }
         } else if openSeats.isEmpty {
             step(T("share.lockedShort"), T("share.locked"), T("share.offer")) { focus.showsPremium = true }
+        } else if asksWind {
+            askPart
         } else if chosen.now == nil {
             step(nil, T("sit.wind.why"), T("wind.choose")) { showWind = true }
         } else if big {
             hourStepper(day)
+        } else if let nearest {
+            nearestPart(nearest, day: day, chosen: chosen)
         } else {
             VStack(spacing: 14) {
                 if !leadsWithBest { choice(chosen) }
@@ -914,6 +960,72 @@ struct MapScreen: View {
             .padding(.top, 14)
             .padding(.bottom, 10)
         }
+    }
+
+    /// Neue Gestaltung, Wind unbekannt: die Frage. Geantwortet wird im Ring auf der Karte, ohne Ring über die Windwahl.
+    private var askPart: some View {
+        let hasRing = WindAskLayout.hasRoom(screen: mapSize, typeSize: typeSize)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("map.wind.ask")).jk(big ? 20 : 26, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+            if hasRing {
+                Text(T("map.wind.ask.hint")).jk(16).foregroundStyle(AppRecipe.muted).padding(.top, 4).padding(.bottom, 12)
+                JKLine()
+                // Führt nur zum Schalter: Eingeschaltet wird Apple Wetter erst dort, wo steht, was dafür an Apple geht.
+                Button { showWind = true } label: { JKRow(title: T("wind.forecast")) }.buttonStyle(.plain)
+                JKLine()
+            } else {
+                Button(T("wind.choose")) { showWind = true }.buttonStyle(.jkPrimary).padding(.top, 12)
+            }
+            if let light { LightWords(light: light, showsMark: true).padding(.top, 12) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 20)
+        .padding(.bottom, 14)
+    }
+
+    /// Neue Gestaltung, keiner passt: der Sitz, der am nächsten dran ist, und der Weg zur Vorhersage.
+    private func nearestPart(_ seat: Facility, day: WindTimeline, chosen: WindTimeline) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(NoSeat(seats: openSeats, timeline: chosen).title).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !day.hasForecast, let light { LightWords(light: light).padding(.top, 2) }
+            HStack(spacing: 14) {
+                NearestRing(good: seat.goodWinds, wind: chosen.now?.direction)
+                NearestWords(seat: seat, outlook: chosen.outlook(good: seat.goodWinds))
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 12)
+            Button(T("map.nearest.open", seat.name)) { focus.seatID = seat.id }.buttonStyle(.jkPrimary)
+            if day.hasForecast {
+                lightPart(day).padding(.top, 12)
+            } else if offersForecast {
+                Button { showWind = true } label: {
+                    Text(T("map.nearest.when")).jk(16, .medium).foregroundStyle(AppRecipe.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            // Ohne Grenze: Sie kommt, wann man will.
+            if reviere.isEmpty {
+                Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 10)
+    }
+
+    /// Nur wo eine Vorhersage heute noch etwas sagt: mit Revier, bei Handwind und vor dem letzten Licht.
+    private var offersForecast: Bool {
+        guard !reviere.isEmpty, let dusk, now < dusk, let slot else { return false }
+        return !slot.isApple
     }
 
     /// Es gibt einen passenden Sitz: Dann steht er im Kopf. Ohne ihn erklärt das Blatt unten, warum keiner passt.
@@ -1248,8 +1360,18 @@ struct MapScreen: View {
         stopDrawing()
     }
 
+    /// Was in den Ring gehört: die Grenze, ohne sie die Sitze.
+    private var groundPoints: [Coord] {
+        if let b = currentRevier?.boundary, b.count >= 3 { return b }
+        return revierSeats.map(\.coord)
+    }
+
     /// Kamera auf das gewählte Revier, sonst auf den eigenen Standort. Die Ränder für Kopf und untere Karte rechnet die Karte selbst ein.
     private func frameCamera() {
+        if let ask = askLayout, let region = ask.region(around: groundPoints) {
+            position = .region(region)
+            return
+        }
         guard let b = currentRevier?.boundary, b.count >= 3 else {
             // Sitze ohne Grenze: Dorthin, auch wenn man gerade woanders ist.
             if currentRevier == nil, !ScreenshotSupport.isShot, let seat = revierSeats.first {

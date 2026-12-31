@@ -2247,6 +2247,26 @@
   "de": "Neu",
   "en": "New"
  },
+ "map.wind.ask": {
+  "de": "Woher kommt der Wind jetzt?",
+  "en": "Where is the wind coming from now?"
+ },
+ "map.wind.ask.hint": {
+  "de": "Tippe im Ring auf die Richtung. Dann siehst du, ob ein Sitz passt.",
+  "en": "Tap the direction in the ring. Then you’ll see whether a stand fits."
+ },
+ "map.nearest": {
+  "de": "Am nächsten dran",
+  "en": "Closest to a fit"
+ },
+ "map.nearest.open": {
+  "de": "%@ ansehen",
+  "en": "View %@"
+ },
+ "map.nearest.when": {
+  "de": "Wann passt einer? Vorhersage holen",
+  "en": "When will one fit? Get the forecast"
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

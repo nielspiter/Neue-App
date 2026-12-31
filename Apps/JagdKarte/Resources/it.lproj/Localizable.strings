@@ -561,3 +561,8 @@
 "look.test" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
+"map.wind.ask" = "Da dove viene ora il vento?";
+"map.wind.ask.hint" = "Tocca la direzione nell’anello. Così vedi se una postazione va bene.";
+"map.nearest" = "La più vicina ad andar bene";
+"map.nearest.open" = "Vedi %@";
+"map.nearest.when" = "Quando ne va bene una? Scarica la previsione";

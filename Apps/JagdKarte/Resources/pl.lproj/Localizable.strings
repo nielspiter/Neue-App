@@ -561,3 +561,8 @@
 "look.test" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"map.wind.ask" = "Skąd wieje teraz wiatr?";
+"map.wind.ask.hint" = "Dotknij kierunku na pierścieniu. Zobaczysz, czy pasuje któraś ambona.";
+"map.nearest" = "Najbliżej dopasowania";
+"map.nearest.open" = "Pokaż: %@";
+"map.nearest.when" = "Kiedy któraś będzie pasować? Pobierz prognozę";

@@ -561,3 +561,8 @@
 "look.test" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"map.wind.ask" = "De onde vem agora o vento?";
+"map.wind.ask.hint" = "Toca na direção no anel. Assim vês se algum posto serve.";
+"map.nearest" = "O que está mais perto de servir";
+"map.nearest.open" = "Ver %@";
+"map.nearest.when" = "Quando serve algum? Obter a previsão";

@@ -561,3 +561,8 @@
 "look.test" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"map.wind.ask" = "Woher kommt der Wind jetzt?";
+"map.wind.ask.hint" = "Tippe im Ring auf die Richtung. Dann siehst du, ob ein Sitz passt.";
+"map.nearest" = "Am nächsten dran";
+"map.nearest.open" = "%@ ansehen";
+"map.nearest.when" = "Wann passt einer? Vorhersage holen";

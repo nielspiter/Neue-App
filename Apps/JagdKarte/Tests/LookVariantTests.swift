@@ -159,6 +159,70 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(SeatModelView.days(2), T("me.wins.day.other", 2))
     }
 
+    // MARK: Karte: Frage nach dem Wind, Sitz am nächsten dran
+
+    /// Der Ring steht zwischen Kopf und Blatt ganz im Bild, jedes Feld ist breit genug für den Daumen, und das Revier liegt innen.
+    func testWindRingFitsBetweenHeadAndSheet() throws {
+        for (screen, top, bottom) in [(CGSize(width: 375, height: 667), 78, 266), (CGSize(width: 420, height: 912), 118, 316)] as [(CGSize, CGFloat, CGFloat)] {
+            let ask = WindAskLayout(screen: screen, top: top, bottom: bottom)
+            XCTAssertGreaterThanOrEqual(ask.center.y - ask.outer, top)
+            XCTAssertLessThanOrEqual(ask.center.y + ask.outer, screen.height - bottom)
+            XCTAssertLessThan(ask.outer, screen.width / 2)
+            XCTAssertGreaterThanOrEqual(ask.outer - ask.inner, 44)
+            let region = try XCTUnwrap(ask.region(around: DemoData.boundary))
+            let perPoint = region.span.latitudeDelta / Double(ask.free.height)
+            let narrow = cos(region.center.latitude * .pi / 180)
+            for c in DemoData.boundary {
+                let far = hypot(c.lat - region.center.latitude, (c.lon - region.center.longitude) * narrow) / perPoint
+                XCTAssertLessThan(far, Double(ask.inner))
+            }
+        }
+        XCTAssertNil(WindAskLayout(screen: CGSize(width: 375, height: 667), top: 78, bottom: 266).region(around: []))
+    }
+
+    /// Wo der Ring keinen Platz hat, fragt das Blatt mit einem Knopf.
+    func testRingOnlyWithRoom() {
+        let small = CGSize(width: 375, height: 667), tall = CGSize(width: 393, height: 852)
+        XCTAssertTrue(WindAskLayout.hasRoom(screen: small, typeSize: .large))
+        XCTAssertFalse(WindAskLayout.hasRoom(screen: small, typeSize: .xxxLarge))
+        XCTAssertTrue(WindAskLayout.hasRoom(screen: tall, typeSize: .xxxLarge))
+        XCTAssertFalse(WindAskLayout.hasRoom(screen: tall, typeSize: .accessibility5))
+        XCTAssertFalse(WindAskLayout.hasRoom(screen: .zero, typeSize: .large), "noch nicht gemessen")
+    }
+
+    private func only(_ wind: WindDir) -> WindTimeline {
+        WindTimeline(slots: [WindSlot(date: Date(timeIntervalSince1970: 0), isNow: true, direction: wind, strength: 3)])
+    }
+
+    /// Am nächsten dran: die wenigsten Richtungen bis zu einem guten Wind, dann der nähere Sitz, dann der Name.
+    func testNearestSeat() {
+        let here = Coord(lat: 50, lon: 9), there = Coord(lat: 50.01, lon: 9)
+        let west = Facility(name: "A West", kind: .highSeat, at: here, goodWinds: [.w])
+        let north = Facility(name: "Z Nord", kind: .highSeat, at: there, goodWinds: [.n, .ne])
+        let south = Facility(name: "B Süd", kind: .highSeat, at: here, goodWinds: [.se])
+        let open = Facility(name: "Offen", kind: .highSeat, at: here)
+        XCTAssertEqual(SeatRanking.nearest([west, north, open], timeline: only(.e))?.name, "Z Nord")
+        XCTAssertEqual(SeatRanking.nearest([north, south], timeline: only(.e))?.name, "B Süd", "gleich weit: nach Name")
+        XCTAssertEqual(SeatRanking.nearest([north, south], timeline: only(.e), near: there)?.name, "Z Nord", "gleich weit: der nähere")
+        XCTAssertNil(SeatRanking.nearest([west, north], timeline: only(.w)), "einer passt")
+        XCTAssertNil(SeatRanking.nearest([open], timeline: only(.e)), "ohne gute Winde kein Urteil")
+        XCTAssertNil(SeatRanking.nearest([west], timeline: WindTimeline()), "kein Wind bekannt")
+    }
+
+    /// Bringt der Tag noch einen passenden Wind, ist der Sitz dran, der als Erster passt, auch wenn jetzt ein anderer knapp ist.
+    func testNearestSeatUsesTheForecast() {
+        let start = Date(timeIntervalSince1970: 0), later = start.addingTimeInterval(3600)
+        let slots = [WindSlot(date: start, isNow: true, direction: .e, strength: 3), WindSlot(date: later, isNow: false, direction: .w, strength: 3)]
+        let day = WindTimeline(slots: slots, lightEnd: later.addingTimeInterval(1800))
+        let west = Facility(name: "West", kind: .highSeat, at: Coord(lat: 50, lon: 9), goodWinds: [.w])
+        let north = Facility(name: "Nord", kind: .highSeat, at: Coord(lat: 50, lon: 9), goodWinds: [.ne])
+        XCTAssertEqual(SeatRanking.nearest([north, west], timeline: day)?.name, "West")
+        let words = SeatText.nearest(day.outlook(good: [.w]), good: [.w])
+        XCTAssertEqual(words.verdict, SeatText.capital(T("fit.bad")) + ".")
+        XCTAssertEqual(words.note, T("seat.fitsFrom", SeatText.hour(later)))
+        XCTAssertEqual(SeatText.nearest(only(.e).outlook(good: [.n, .ne]), good: [.n, .ne]).note, T("seat.goodWith", andList([WindDir.n.title, WindDir.ne.title])))
+    }
+
     func testPicturesAreBundled() {
         XCTAssertNotNil(BoldTerrain.image(isDark: false))
         XCTAssertNotNil(BoldTerrain.image(isDark: true))

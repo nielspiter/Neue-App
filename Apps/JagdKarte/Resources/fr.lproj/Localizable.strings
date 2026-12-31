@@ -561,3 +561,8 @@
 "look.test" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"map.wind.ask" = "D’où vient le vent maintenant ?";
+"map.wind.ask.hint" = "Touche la direction sur l’anneau. Tu verras alors si un poste convient.";
+"map.nearest" = "Celui qui s’en approche le plus";
+"map.nearest.open" = "Voir %@";
+"map.nearest.when" = "Quand un poste conviendra-t-il ? Obtenir la prévision";

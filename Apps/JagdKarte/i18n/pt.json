@@ -563,5 +563,10 @@
  "me.import.notSaved": "A cópia é legível, mas não foi possível guardá-la. Nada foi alterado. Talvez o armazenamento do teu iPhone esteja cheio.",
  "look.classic": "Atual",
  "look.bold": "Novo",
+ "map.wind.ask": "De onde vem agora o vento?",
+ "map.wind.ask.hint": "Toca na direção no anel. Assim vês se algum posto serve.",
+ "map.nearest": "O que está mais perto de servir",
+ "map.nearest.open": "Ver %@",
+ "map.nearest.when": "Quando serve algum? Obter a previsão",
  "look.test": "Visual para testar"
 }

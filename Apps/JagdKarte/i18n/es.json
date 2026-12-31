@@ -563,5 +563,10 @@
  "me.import.notSaved": "La copia se puede leer, pero no se ha podido guardar. No se ha cambiado nada. Puede que el almacenamiento de tu iPhone esté lleno.",
  "look.classic": "Actual",
  "look.bold": "Nuevo",
+ "map.wind.ask": "¿De dónde viene ahora el viento?",
+ "map.wind.ask.hint": "Toca la dirección en el anillo. Así verás si encaja algún puesto.",
+ "map.nearest": "El que más se acerca",
+ "map.nearest.open": "Ver %@",
+ "map.nearest.when": "¿Cuándo encaja alguno? Obtener la previsión",
  "look.test": "Diseño de prueba"
 }
