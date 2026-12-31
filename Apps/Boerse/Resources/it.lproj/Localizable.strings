@@ -266,7 +266,7 @@
 "pay.restore" = "Ripristina";
 "pay.terms" = "Condizioni";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "Primo addebito %1$@: %2$@, poi ogni anno.";
+"pay.line.trial" = "Primo addebito %1$@: %2$@ al %3$@, si rinnova automaticamente.";
 "pay.line" = "%1$@ al %2$@, si rinnova automaticamente.";
 "onb.price.trial" = "Uso gratuito. Plus è facoltativo: %1$d giorni gratis, poi %2$@ al %3$@.";
 "onb.price" = "Uso gratuito. Plus è facoltativo: %1$@ al %2$@.";

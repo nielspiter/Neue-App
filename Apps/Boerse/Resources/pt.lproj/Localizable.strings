@@ -266,7 +266,7 @@
 "pay.restore" = "Restaurar";
 "pay.terms" = "Termos";
 "pay.privacy" = "Privacidade";
-"pay.line.trial" = "Primeira cobrança %1$@: %2$@, depois todos os anos.";
+"pay.line.trial" = "Primeira cobrança %1$@: %2$@ por %3$@, renova-se automaticamente.";
 "pay.line" = "%1$@ por %2$@, renova-se automaticamente.";
 "onb.price.trial" = "Utilização gratuita. O Plus é opcional: %1$d dias grátis, depois %2$@ por %3$@.";
 "onb.price" = "Utilização gratuita. O Plus é opcional: %1$@ por %2$@.";

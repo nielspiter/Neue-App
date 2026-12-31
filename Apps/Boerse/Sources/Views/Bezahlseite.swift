@@ -402,7 +402,7 @@ struct Bezahlseite: View {
     /// Was wann abgebucht wird und bis wann man kündigen kann, zwei Zeilen direkt unter dem Knopf.
     static func preisZeilen(_ tarif: Tarif, heute: Date) -> [String] {
         let tag = tarif.ersteAbbuchung(ab: heute).formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: KassenStil.locale, calendar: .app))
-        return [tarif.testTage > 0 ? T("pay.line.trial", tag, tarif.preis) : T("pay.line", tarif.preis, tarif.zeitraum), T("pay.cancel")]
+        return [tarif.testTage > 0 ? T("pay.line.trial", tag, tarif.preis, tarif.zeitraum) : T("pay.line", tarif.preis, tarif.zeitraum), T("pay.cancel")]
     }
 
     // MARK: Fester Fuß: Knopf, Abbuchung, Kündigung und Verweise

@@ -266,7 +266,7 @@
 "pay.restore" = "Restaurer";
 "pay.terms" = "Conditions";
 "pay.privacy" = "Confidentialité";
-"pay.line.trial" = "Premier débit le %1$@ : %2$@, puis chaque année.";
+"pay.line.trial" = "Premier débit le %1$@ : %2$@ par %3$@, renouvelé automatiquement.";
 "pay.line" = "%1$@ par %2$@, renouvelé automatiquement.";
 "onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
 "onb.price" = "Utilisation gratuite. Plus est facultatif : %1$@ par %2$@.";

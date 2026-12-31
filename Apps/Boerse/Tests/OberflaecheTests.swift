@@ -294,6 +294,7 @@ final class OberflaecheTests: XCTestCase {
         let jahr = Bezahlseite.preisZeilen(tarife[0], heute: tag(12, 23)), monat = Bezahlseite.preisZeilen(tarife[1], heute: tag(12, 23))
         XCTAssertEqual(jahr.count, 2)
         XCTAssertTrue(jahr[0].contains(tarife[0].preis))
+        XCTAssertTrue(jahr[0].contains(tarife[0].zeitraum), "Zeitraum steht auch mit Test da")
         XCTAssertTrue(jahr[0].contains(tag(12, 30).formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(KassenStil.locale))))
         XCTAssertEqual(monat[0], T("pay.line", tarife[1].preis, tarife[1].zeitraum), "ohne Test kein Datum")
         XCTAssertEqual(jahr[1], T("pay.cancel"))

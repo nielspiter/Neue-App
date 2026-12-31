@@ -266,7 +266,7 @@
 "pay.restore" = "Wiederherstellen";
 "pay.terms" = "Bedingungen";
 "pay.privacy" = "Datenschutz";
-"pay.line.trial" = "Erste Abbuchung %1$@: %2$@, danach jährlich.";
+"pay.line.trial" = "Erste Abbuchung %1$@: %2$@ pro %3$@, verlängert sich automatisch.";
 "pay.line" = "%1$@ pro %2$@, verlängert sich automatisch.";
 "onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
 "onb.price" = "Kostenlos nutzbar. Plus ist freiwillig: %1$@ pro %2$@.";
