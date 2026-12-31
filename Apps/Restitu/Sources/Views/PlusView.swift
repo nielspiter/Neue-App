@@ -91,9 +91,12 @@ struct RestituPlusView: View {
     private var big: Bool { typeSize.isAccessibilitySize }
 
     /// Reihenfolge: Satz, Vergleich, Leistungen, beide Preise, Knopf, Rechtslinks. Bei größter Schrift stehen die Preise direkt unter
-    /// dem Satz. Alles rollt zusammen, nichts wird von einem festen Fuß verdeckt.
+    /// dem Satz. Auf dem kleinen iPhone (SE: 647 Punkte ohne Statuszeile) stehen beide Preise und der Knopf fest unten, sonst lägen sie
+    /// unter dem Bild; überall sonst rollt alles zusammen.
     var body: some View {
-        page
+        GeometryReader { geo in
+            if !big, geo.size.height < 700 { compactPage } else { page }
+        }
             .task { await purchases.loadProducts() }
             .task { promise = await Reminders.promise() }
             .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
@@ -125,6 +128,33 @@ struct RestituPlusView: View {
         }
         // Nur für automatische Bildschirmfotos (`-shotBottom YES`): zeigt das untere Ende der Seite.
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotBottom") ? .bottom : nil)
+        .background(Palette.paper.ignoresSafeArea())
+        .statusBarShield(Palette.paper)
+    }
+
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                Group {
+                    SheetHeader(title: T("paywall.sub"), font: Typo.text(28, .semibold, .title), lines: 2, closeID: "plusClose", onClose: onClose)
+                        .padding(.top, 8)
+                    comparison.padding(.top, 12)
+                    benefits.padding(.top, 16)
+                    smallPrint.padding(.top, 14)
+                    links.padding(.top, 6).padding(.bottom, 16)
+                }
+                .padding(.horizontal, 20)
+            }
+            VStack(spacing: 0) {
+                planList
+                Hairline()
+                buyBlock.padding(.top, 10)
+            }
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 10)
+        }
         .background(Palette.paper.ignoresSafeArea())
         .statusBarShield(Palette.paper)
     }
