@@ -158,17 +158,17 @@ struct Bezahlseite: View {
         }
     }
 
-    /// Größte Schrift: was man kauft in zwei kurzen Zeilen, dann die Preise, darunter Verlängerung und Kündigung; Tag und Betrag der ersten Abbuchung
+    /// Größte Schrift: zuerst beide Preise, dann in zwei kurzen Zeilen, was man kauft, darunter Verlängerung und Kündigung; Tag und Betrag der ersten Abbuchung
     /// und die Verlängerung stehen fest am Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            tariffs(list, choice: choice).padding(.top, 12)
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("paywall.b.pots")).mr(.link).mrWrap()
                 Text(T("paywall.b.receipts.short", AppRecipe.premiumReceiptsPerMonth)).mr(.link).mrWrap()
             }
             .foregroundStyle(MR.ink)
-            .padding(.top, 8)
-            tariffs(list, choice: choice).padding(.top, 12)
+            .padding(.top, 16)
             if choice != nil { small(T("pay.renews")).padding(.top, 12) }
             reminder(choice).padding(.top, 12)
             small(T("pay.freeLimits", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth)).padding(.top, 24)
