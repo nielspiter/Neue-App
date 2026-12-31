@@ -689,3 +689,12 @@
 "match.q.open" = "Czy pokazać tylko pozwy, do których można się teraz zgłosić?";
 "match.open.yes" = "Tak, tylko te";
 "match.open.all" = "Nie, wszystkie";
+"path.remind.after" = "Potem %1$@ ma jeszcze %2$d dni.";
+"path.ifNeeded" = "%@, w razie potrzeby";
+"rejected.on" = "Odmowa, %@";
+"rejected.s1" = "Przygotować swoje pismo i odmowę";
+"rejected.s2" = "Złożyć wniosek w instytucji";
+"rejected.s3" = "Zaznaczyć tutaj, że wniosek jest złożony";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

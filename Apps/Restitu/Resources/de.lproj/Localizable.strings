@@ -689,3 +689,12 @@
 "match.q.open" = "Wollen Sie nur Klagen sehen, bei denen Sie sich jetzt anmelden können?";
 "match.open.yes" = "Ja, nur diese";
 "match.open.all" = "Nein, alle";
+"path.remind.after" = "Danach hat %1$@ noch einmal %2$d Tage Zeit.";
+"path.ifNeeded" = "%@, falls nötig";
+"rejected.on" = "Abgelehnt, %@";
+"rejected.s1" = "Ihren Brief und die Absage bereitlegen";
+"rejected.s2" = "Antrag bei der Stelle stellen";
+"rejected.s3" = "Hier eintragen, dass er gestellt ist";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

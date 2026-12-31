@@ -55,3 +55,14 @@ light
 19b-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 20-pl-fristen -shotStage 2 -seedDemo YES -startTab deadlines -shotRemind YES -app.language pl
 20b-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+# Neue Gestaltung (nur Testversionen, `-lookVariant bold`): keine Antwort (heute: 10-frist-um) und abgelehnt (heute: 12b-akte-abgelehnt).
+10n-frist-um-neu -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines -lookVariant bold
+10n-frist-um-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10n-frist-um-neu-pl -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines -lookVariant bold -app.language pl
+12n-akte-abgelehnt-neu -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES -lookVariant bold
+12n-akte-abgelehnt-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12n-akte-abgelehnt-neu-pl -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES -lookVariant bold -app.language pl
+dark
+10n-frist-um-neu-dunkel -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines -lookVariant bold
+12n-akte-abgelehnt-neu-dunkel -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES -lookVariant bold
+light

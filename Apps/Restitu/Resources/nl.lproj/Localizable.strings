@@ -689,3 +689,12 @@
 "match.q.open" = "Wilt u alleen zaken zien waarvoor u zich nu kunt aanmelden?";
 "match.open.yes" = "Ja, alleen deze";
 "match.open.all" = "Nee, alle";
+"path.remind.after" = "Daarna heeft %1$@ nog eens %2$d dagen de tijd.";
+"path.ifNeeded" = "%@, indien nodig";
+"rejected.on" = "Afgewezen, %@";
+"rejected.s1" = "Leg uw brief en de afwijzing klaar";
+"rejected.s2" = "Dien de aanvraag in bij de instantie";
+"rejected.s3" = "Noteer hier dat die is ingediend";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

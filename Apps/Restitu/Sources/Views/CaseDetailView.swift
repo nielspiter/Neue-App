@@ -21,6 +21,12 @@ struct CaseDetailView: View {
     @State private var confirmDelete = false
     /// Mitteilungen abgelehnt: kurzer Hinweis, dass keine Erinnerung kommt (Sammelklagen-P3).
     @State private var remindersOff = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    /// Neue Gestaltung nach einer Ablehnung: der nächste Schritt; nil = bisheriger Aufbau.
+    private var rejectedLink: CaseAction? {
+        LookVariant.shown(lookRaw) == .bold ? RejectedPath.link(file, now: today) : nil
+    }
 
     var body: some View {
         ScrollView {
@@ -36,6 +42,9 @@ struct CaseDetailView: View {
                         ReceiptsRow(file: file)
                         Hairline()
                     }
+                } else if let link = rejectedLink {
+                    RejectedLead(file: file, link: link, perform: perform)
+                    rows
                 } else {
                     overview
                     nextStep
@@ -55,7 +64,11 @@ struct CaseDetailView: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
-        .fixedHeader { SheetHeader(title: file.kind == .proceeding ? file.listTitle : file.counterparty, lines: 3) { dismiss() } }
+        .fixedHeader {
+            // In der neuen Gestaltung ist der Satz die Überschrift, der Name steht kleiner darüber.
+            SheetHeader(title: file.kind == .proceeding ? file.listTitle : file.counterparty,
+                        font: rejectedLink == nil ? Typo.title : Typo.lead(.semibold), lines: 3) { dismiss() }
+        }
         .fullScreenCover(item: $letter) { mode in NavigationStack { LetterView(file: file, mode: mode) } }
         .sheet(isPresented: $editingDetails) { DetailsSheet(file: file) }
         .sheet(item: $dating) { a in StepDateSheet(file: file, action: a) }

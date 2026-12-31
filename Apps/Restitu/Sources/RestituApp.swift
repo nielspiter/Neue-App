@@ -59,7 +59,7 @@ enum Prefs {
 
     /// Eigene Einstellungen auf den Anfang („Alle Daten löschen“).
     static func reset(_ defaults: UserDefaults = .standard) {
-        for key in [focusKey, remindersKey, appearanceKey, AppLang.key, ClaimMemory.key] { defaults.removeObject(forKey: key) }
+        for key in [focusKey, remindersKey, appearanceKey, AppLang.key, ClaimMemory.key, LookVariant.storageKey] { defaults.removeObject(forKey: key) }
     }
 }
 

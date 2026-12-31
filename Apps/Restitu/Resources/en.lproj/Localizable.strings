@@ -689,3 +689,12 @@
 "match.q.open" = "Do you only want claims you can sign up for now?";
 "match.open.yes" = "Yes, only these";
 "match.open.all" = "No, all";
+"path.remind.after" = "After that, %1$@ has another %2$d days.";
+"path.ifNeeded" = "%@, if needed";
+"rejected.on" = "Rejected, %@";
+"rejected.s1" = "Have your letter and the rejection ready";
+"rejected.s2" = "Apply to the body";
+"rejected.s3" = "Note here that you have applied";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

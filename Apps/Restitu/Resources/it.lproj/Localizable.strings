@@ -689,3 +689,12 @@
 "match.q.open" = "Vuole vedere solo le azioni a cui può iscriversi ora?";
 "match.open.yes" = "Sì, solo queste";
 "match.open.all" = "No, tutte";
+"path.remind.after" = "Poi %1$@ ha altri %2$d giorni.";
+"path.ifNeeded" = "%@, se necessario";
+"rejected.on" = "Respinto, %@";
+"rejected.s1" = "Tenga pronti la Sua lettera e il rifiuto";
+"rejected.s2" = "Presenti la domanda all’organismo";
+"rejected.s3" = "Segni qui che l’ha presentata";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

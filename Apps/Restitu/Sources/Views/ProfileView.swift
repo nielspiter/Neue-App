@@ -14,6 +14,7 @@ struct ProfileView: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(\.today) private var today
     @State private var backup: BackupDocument?
     @State private var exporting = false
@@ -210,6 +211,10 @@ struct ProfileView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("appearancePicker")
             Hairline()
+            if LookVariant.isTestBuild {
+                lookMenu
+                Hairline()
+            }
             Toggle(isOn: $reminders) {
                 Text(T("settings.reminders")).font(Typo.text(16)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -223,6 +228,19 @@ struct ProfileView: View {
                 }
             }
         }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            LinkRow(title: T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("lookPicker")
     }
 
     /// Reihenfolge wie die gespeicherte Zahl: 0 iPhone, 1 hell, 2 dunkel.

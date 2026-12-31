@@ -19,8 +19,14 @@ struct DeadlinesView: View {
     @MainActor private static var didRun = false
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// Neue Gestaltung nach Fristende; nil = bisheriger Aufbau.
+    private func overduePath(_ c: CaseFile) -> OverduePath? {
+        LookVariant.shown(lookRaw) == .bold ? OverduePath(c, now: today) : nil
+    }
 
     init() { _run = State(initialValue: Self.didRun ? 0 : 0.6) }
 
@@ -29,7 +35,14 @@ struct DeadlinesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let c = agenda.lead {
-                    if let p = agenda.leadProceeding { registrationLead(c, p) } else { deadlineLead(c) }
+                    if let p = agenda.leadProceeding {
+                        registrationLead(c, p)
+                    } else if let path = overduePath(c) {
+                        OverdueLead(file: c, path: path, choices: choices(c), onOpen: { nav.openCase = c },
+                                    onRemind: { letterFor = HomeLetter(file: c, mode: .reminder) })
+                    } else {
+                        deadlineLead(c)
+                    }
                 } else {
                     emptyBlock
                 }
@@ -90,16 +103,18 @@ struct DeadlinesView: View {
                 .accessibilityIdentifier("leadStep")
                 .padding(.top, 24)
             }
-            AnswerQuestion(party: c.counterparty, isLate: overdue, choices: [
-                AnswerRow.Choice(title: T("deadlines.paid"), id: "leadPaid") { paying = c },
-                AnswerRow.Choice(title: T("case.rejected"), id: "leadRejected") { rejecting = c },
-                AnswerRow.Choice(title: T("other.title"), id: "leadOther") { otherFor = c }
-            ])
+            AnswerQuestion(party: c.counterparty, isLate: overdue, choices: choices(c))
             .padding(.top, big ? 14 : 26)
             if !overdue { ReminderLine(file: c).padding(.top, 12) }
             // Bei größter Schrift erst hier: Betrag, Band und Antworten sollen ins erste Bild.
             if big { CaseLink(file: c) { nav.openCase = c }.padding(.top, 12) }
         }
+    }
+
+    private func choices(_ c: CaseFile) -> [AnswerRow.Choice] {
+        [AnswerRow.Choice(title: T("deadlines.paid"), id: "leadPaid") { paying = c },
+         AnswerRow.Choice(title: T("case.rejected"), id: "leadRejected") { rejecting = c },
+         AnswerRow.Choice(title: T("other.title"), id: "leadOther") { otherFor = c }]
     }
 
     /// Früheste Frist ist das Ende einer Anmeldung: Hier sind Sie am Zug, darum ein gefüllter Knopf.
