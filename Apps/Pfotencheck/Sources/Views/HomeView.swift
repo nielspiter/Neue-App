@@ -89,12 +89,17 @@ struct HomeView: View {
         let step = NextStep.of(mine, concerns: concerns, species: pet.species)
         let now = moment(pet, checks: mine, step: step)
         let pageKey: String = boldKey(pet, now: now)
-        let isBold: Bool = LookVariant.shown(lookRaw) == .bold && tightPages[pageKey] == nil
-        let spot: BoldSpot? = isBold ? boldSpot(pet, now: now) : nil
+        let found: BoldSpot? = LookVariant.shown(lookRaw) == .bold ? boldSpot(pet, now: now) : nil
+        let isTight: Bool = tightPages[pageKey] != nil
+        let spot: BoldSpot? = isTight ? nil : found
+        // Neue Gestaltung, aber zu wenig Platz für den Kopf (iPhone SE): bisheriges Bild, dazu Lupe und Beschriftung.
+        let tight: BoldSpot? = isTight ? found : nil
         return GeometryReader { geo in
             ScrollView {
                 if let spot {
                     boldPage(pet, spot: spot, groups: groups, now: now, available: geo.size)
+                } else if let tight, now.isPair, !isLarge, let look = usualLook(pet) {
+                    tightPage(pet, look: look, spot: tight, groups: groups, now: now, height: geo.size.height)
                 } else if now.isPair && !isLarge {
                     appointmentPage(pet, groups: groups, now: now, height: geo.size.height)
                 } else {
@@ -344,6 +349,75 @@ struct HomeView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
+    }
+
+    /// Neue Gestaltung auf dem iPhone SE mit offenem Termin: der Kopf ganz und groß unter der Tierwahl, die Lupe unten links, daneben Stelle,
+    /// Alter des Fotos und Befund. Alles bis zur Zeile mit den Gratis-Checks passt über die Leiste.
+    private func tightPage(_ pet: Pet, look: PetLook, spot: BoldSpot, groups: [SpotGroup], now: Moment, height: CGFloat) -> some View {
+        let metrics = BoldStartMetrics(height: height, isLarge: false)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                field(pet, GeometryReader { space in
+                    if space.size.height > 100 { tightPicture(pet, look: look, groups: groups, now: now, metrics: metrics, size: space.size) }
+                })
+                .frame(minHeight: metrics.leastPicture + BoldStartMath.headerReach, maxHeight: .infinity)
+                .overlay(alignment: .bottomLeading) {
+                    Button { openBold(now, pet: pet) } label: {
+                        SpotPhoto(image: spot.detail, color: spot.color, diameter: metrics.loupe, width: 5)
+                            .background(Circle().fill(Palette.page).padding(-4))
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.leading, BoldStartMath.margin)
+                    .offset(y: metrics.overhang)
+                    // Dasselbe steht in Worten daneben.
+                    .accessibilityHidden(true)
+                }
+                .zIndex(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    boldCaption(spot, now: now, metrics: metrics, isRight: false)
+                    boldHeading(now, metrics: metrics).padding(.top, metrics.headingTop)
+                    VStack(alignment: .leading, spacing: metrics.actionGap) {
+                        mainAction(now)
+                        smallActions(now)
+                        freeLeft
+                    }
+                    .padding(.top, metrics.gap + 4)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24)
+                .padding(.bottom, metrics.bottom)
+            }
+            .frame(minHeight: height)
+            VStack(alignment: .leading, spacing: 16) {
+                secondary(pet)
+                due(pet)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+    }
+
+    /// Das Tier mit den Ringen offener Stellen, soweit sie im Bild und nicht unter der Lupe liegen.
+    private func tightPicture(_ pet: Pet, look: PetLook, groups: [SpotGroup], now: Moment, metrics: BoldStartMetrics, size: CGSize) -> some View {
+        let stage: PhotoStage = BoldStartMath.besideLoupe(look.anchors, isCutout: look.isCutout, size: size, diameter: metrics.loupe)
+        let loupe: CGPoint = BoldStartMath.loupeCenter(size, diameter: metrics.loupe, isRight: false)
+        let mainID: UUID? = now.check?.id
+        let open: [SpotGroup] = groups.filter { $0.isOpen && $0.latest.area != .figure }
+        return ZStack(alignment: .topLeading) {
+            PetPhoto(look: look, stage: stage) { startAt($0, pet: pet, example: DemoPet.usual[pet.portraitID]) }
+            ForEach(open) { group in
+                if let point = usualPoint(group.relevant, pet: pet) {
+                    let at: CGPoint = stage.place(point)
+                    let isMain: Bool = group.checks.contains { $0.id == mainID }
+                    if isInside(at, size), hypot(at.x - loupe.x, at.y - loupe.y) > metrics.loupe / 2 + 24 {
+                        ringButton(group.relevant, group.urgency, diameter: isMain ? 40 : 28, pet: pet).position(at)
+                    }
+                }
+            }
+        }
+        .frame(width: size.width, height: size.height)
     }
 
     /// Das Feld hinter dem Tier mit dem Knopf für das andere Tier.

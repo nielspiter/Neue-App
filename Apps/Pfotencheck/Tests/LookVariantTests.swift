@@ -109,6 +109,36 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(stage.place(paw).y, size.height)
     }
 
+    /// Derselbe Aufbau mit Tierwahl und Lupe: Der Kopf ist ganz zu sehen, der Knopf „Mia“ liegt nicht auf dem Ohr und die Lupe nicht auf dem Gesicht.
+    func testFallbackHeadIsClearOfButtonAndLoupe() throws {
+        let metrics = BoldStartMetrics(height: 598, isLarge: false)
+        let look = try XCTUnwrap(DemoPet.dogLook())
+        let head: CGRect = try XCTUnwrap(look.anchors.head).rect
+        for height in [CGFloat(176), 200, 230, 280] {
+            let size = CGSize(width: 375, height: height)
+            let stage = BoldStartMath.besideLoupe(look.anchors, isCutout: true, size: size, diameter: metrics.loupe)
+            let frame: CGRect = stage.frame
+            let face = CGRect(x: frame.minX + frame.width * head.minX, y: frame.minY + frame.height * head.minY,
+                              width: frame.width * head.width, height: frame.height * head.height)
+            XCTAssertGreaterThanOrEqual(face.minY, BoldStartMath.headerReach - 0.5, "\(height)")
+            XCTAssertLessThanOrEqual(face.maxY, height + 0.5, "\(height)")
+            XCTAssertLessThanOrEqual(face.maxX, size.width, "\(height)")
+            let loupe: CGPoint = BoldStartMath.loupeCenter(size, diameter: metrics.loupe, isRight: false)
+            XCTAssertGreaterThan(face.minX, loupe.x + metrics.loupe / 2, "\(height)")
+            XCTAssertGreaterThanOrEqual(frame.minY + frame.height * CGFloat(look.anchors.subject.maxY), height - 0.5, "hängt nicht in der Luft")
+        }
+    }
+
+    /// Ein Foto ohne Ausschnitt füllt seinen Rahmen unter der Tierwahl.
+    func testFallbackPhotoStartsBelowTheButton() {
+        let size = CGSize(width: 375, height: 230)
+        for head in [nil, PhotoBox(x: 0.3, y: 0.05, width: 0.3, height: 0.25)] {
+            let stage = BoldStartMath.besideLoupe(anchors(aspect: 0.75, head: head), isCutout: false, size: size, diameter: 110)
+            XCTAssertEqual(stage.clip?.minY, BoldStartMath.headerReach)
+            XCTAssertEqual(stage.clip?.maxY, size.height)
+        }
+    }
+
     /// Ohne Befund verbindet keine Linie Ring und Lupe: Sie liefe über Hals und Körper.
     func testOnlyFindingsHaveALine() throws {
         let look = try XCTUnwrap(DemoPet.sofaLook())

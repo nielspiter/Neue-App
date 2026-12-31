@@ -136,6 +136,27 @@ enum BoldStartMath {
         return box.union(face)
     }
 
+    /// Bisheriger Aufbau auf dem iPhone SE: so hoch reichen Name und Tierwahl. Erst darunter beginnt der Kopf.
+    static let headerReach: CGFloat = 56
+
+    /// Der Kopf ganz und so groß wie möglich unter der Tierwahl und rechts neben der Lupe; der Körper läuft unten aus dem Bild.
+    static func besideLoupe(_ anchors: PetAnchors, isCutout: Bool, size: CGSize, diameter: CGFloat) -> PhotoStage {
+        let deep: CGFloat = max(size.height - headerReach, 40)
+        guard isCutout else {
+            let clip = CGRect(x: 24, y: headerReach, width: max(size.width - 48, 40), height: deep)
+            return PhotoStage.cover(clip, box: anchors.face, aspect: anchors.aspect)
+        }
+        let left: CGFloat = margin + diameter + 8
+        let box = CGRect(x: left, y: headerReach, width: max(size.width - left - 16, 40), height: deep * 0.82)
+        guard var stage = PhotoStage.closeUp(anchors, in: box) else {
+            return PhotoStage.head(anchors, isCutout: true, in: size, below: headerReach)
+        }
+        // Reicht der Körper nicht bis zum unteren Rand, rückt das Tier nach unten: Es soll nie in der Luft hängen.
+        let gap: CGFloat = size.height - (stage.frame.minY + stage.frame.height * CGFloat(anchors.subject.maxY))
+        if gap > 0 { stage.frame.origin.y += gap }
+        return stage
+    }
+
     static func loupeCenter(_ size: CGSize, diameter: CGFloat, isRight: Bool) -> CGPoint {
         let radius: CGFloat = diameter / 2
         let x: CGFloat = isRight ? size.width - margin - radius : margin + radius
