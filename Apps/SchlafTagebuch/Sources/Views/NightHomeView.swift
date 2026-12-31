@@ -203,7 +203,8 @@ struct NightHomeView: View {
 
     private var bigWays: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) }
+            // In der neuen Gestaltung steht „Ändern“ oben neben dem Tag.
+            if !isBold { Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) } }
             if let openNight { Button { onOpenNight(openNight) } label: { bigRow(openLabel(openNight)) } }
             if showsEvening { Button { showEvening = true } label: { bigRow(eveningLabel) } }
             if !isSet { Button(action: onFree) { bigRow(T("home.free")) } }
@@ -401,13 +402,31 @@ struct NightHomeView: View {
     private func sunText(radius: CGFloat) -> some View {
         let title = T("home.sun.sub")
         // Auf kleinen iPhones ist die Sonne kleiner.
-        let isSmall = radius < (isBold ? 120 : 100)
-        return Text(title).font(Typo.scaled(isSmall ? 24 : 32, weight: .semibold, limit: isBig ? (isBold && isSmall ? 46 : 53) : (isSmall ? 26 : 38)))
+        let isSmall = radius < 100
+        return Text(title).font(Typo.scaled(isSmall ? 24 : 32, weight: .semibold, limit: isBig ? 53 : (isSmall ? 26 : 38)))
             .lineLimit(Self.sunLines(title))
             .minimumScaleFactor(0.5)
             .multilineTextAlignment(.center)
             .foregroundStyle(Palette.onAccent)
             .frame(maxWidth: radius * 1.74)
+    }
+
+    /// Neue Gestaltung: eine dunkle Taste auf der Sonne, sonst sähe das Bild nur nach Bild aus. Die ganze Sonne nimmt den Tipp an.
+    private func sunPill(radius: CGFloat) -> some View {
+        let title = T("home.sun.sub")
+        return HStack(spacing: 8) {
+            if radius >= 120, !isBig { Image(systemName: "alarm").font(.system(size: 19, weight: .semibold)) }
+            Text(title).font(Typo.scaled(radius < 100 ? 18 : 20, weight: .semibold, limit: isBig ? 34 : 24))
+                .lineLimit(isBig ? Self.sunLines(title) : 1)
+                .minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, radius < 100 ? 14 : 20)
+        .padding(.vertical, 10)
+        .frame(minHeight: 54)
+        .background(Palette.onAccent, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+        .frame(maxWidth: radius * 1.8)
     }
 
     private var eveningLabel: String { Self.eveningTitle(EveningDraft.notes(from: evening)) }
@@ -452,7 +471,7 @@ struct NightHomeView: View {
 
 /// Ein Bild statt Ringen und Linie: Die Sonne über dem Tal ist der Knopf „Wecker stellen“, die Weckzeit so lange grau. Gestellt steht die Sonne
 /// halb hinter dem Kamm und die Weckzeit kräftig da; unter dem Tal folgen Haken, Zeiten, Schutzhinweis und „Bettzeit merken“.
-/// „Ändern“, der Abend und der zweite Weg stehen immer im ersten Bild.
+/// „Ändern“ und der Abend stehen immer im ersten Bild, nicht gestellt auch die Nacht ohne Wecker.
 extension NightHomeView {
     private var isBold: Bool { LookVariant.make(look) == .bold }
 
@@ -501,7 +520,7 @@ extension NightHomeView {
     }
 
     private func boldText(height: CGFloat) -> some View {
-        // Sehr große Schrift: Tag in einer Zeile, Hinweis knapper; auf dem kleinsten iPhone auch Uhr und Stand. So steht „Wecker stellen“
+        // Sehr große Schrift: Tag in einer Zeile neben „Ändern“, Hinweis knapper; auf dem kleinsten iPhone auch Uhr und Stand. So steht „Wecker stellen“
         // ganz im ersten Bild, über dem weichen Auslauf.
         let isTight = isBig && !isSet && height < 640
         return VStack(alignment: .leading, spacing: 0) {
@@ -513,11 +532,10 @@ extension NightHomeView {
                                 .font(Typo.scaled(20, weight: .semibold, limit: 36))
                                 .lineLimit(isBig ? 1 : nil)
                                 .multilineTextAlignment(.leading)
-                                .minimumScaleFactor(0.6)
+                                .minimumScaleFactor(isBig ? 0.45 : 0.6)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
-                            // In sehr großer Schrift steht „Ändern“ als Zeile darunter (`bigWays`).
-                            if !isBig { PillLabel(text: T("morning.times.hint"), fill: Palette.skyButton).fixedSize() }
+                            PillLabel(text: T("morning.times.hint"), fill: Palette.skyButton).fixedSize()
                         }
                         .foregroundStyle(Palette.ink)
                     }
@@ -553,7 +571,7 @@ extension NightHomeView {
         // Das Wort steht etwas über der Mitte der ganzen Sonne.
         let word = shown / 2 - radius * DawnNight.up - 10
         return Button { onAlarm(nil) } label: {
-            sunText(radius: radius)
+            sunPill(radius: radius)
                 .opacity(hidesSunText ? 0 : 1)
                 .offset(y: word)
                 .frame(width: 2 * radius, height: shown)
@@ -572,7 +590,7 @@ extension NightHomeView {
             Color.clear.frame(height: plan.hill)
         } else {
             Group {
-                if isSet { boldSet } else { ways.padding(.bottom, 6) }
+                if isSet { boldSet(isShort: plan.isShort) } else { ways.padding(.bottom, 6) }
             }
             .padding(.horizontal, Metrics.side)
             .readsHeight(isSet ? $setGround : $idleGround)
@@ -581,13 +599,14 @@ extension NightHomeView {
         }
     }
 
-    /// Gestellt: Haken und Zeiten direkt unter der Sonne, mit Abstand der Schutzhinweis, dann „Bettzeit merken“ und die Nebenwege.
-    private var boldSet: some View {
+    /// Gestellt, in drei Gruppen mit Luft dazwischen: Haken und Zeiten, der Schutzhinweis, „Bettzeit merken“ mit einem Nebenweg.
+    /// „Wecker ausschalten“ steht hinter „Ändern“, wie bisher schon bei sehr großer Schrift.
+    private func boldSet(isShort: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            setState(gap: 14)
-            bedButton.padding(.top, 14)
+            setState(gap: isShort ? 14 : 20)
+            bedButton.padding(.top, isShort ? 16 : 26)
             anywayText.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
-            if !isBig { ways.padding(.top, 6) }
+            if !isBig { eveningWays.frame(maxWidth: .infinity).padding(.top, isShort ? 2 : 8) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

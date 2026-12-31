@@ -221,7 +221,6 @@
 "plus.fine.monthly" = "Se renueva cada mes, cancela hasta 24 horas antes del final.";
 "plus.fine.yearly" = "Se renueva cada año, cancela hasta 24 horas antes del final.";
 "plus.free" = "La alarma y el diario siguen gratis.";
-"plus.more" = "Historial: 30 días, todos los meses y registro PDF";
 "plus.permonth" = "equivale a %@ al mes";
 "plus.price.month" = "%@ al mes";
 "plus.title" = "Tus noches comparadas";

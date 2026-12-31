@@ -221,7 +221,6 @@
 "plus.fine.monthly" = "Renouvellement mensuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.fine.yearly" = "Renouvellement annuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.free" = "Réveil et journal restent gratuits.";
-"plus.more" = "Historique : 30 jours, tous les mois et relevé PDF";
 "plus.permonth" = "soit %@ par mois";
 "plus.price.month" = "%@ par mois";
 "plus.title" = "Vos soirées comparées";

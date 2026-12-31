@@ -217,10 +217,10 @@ struct PlusScreen: View {
         }
     }
 
-    private func benefit(_ text: String, height: CGFloat, color: Color = Palette.ink) -> some View {
-        Text(text).font(Typo.text(16)).foregroundStyle(color)
+    private func benefit(_ text: String, height: CGFloat, size: CGFloat = 16, inset: CGFloat = 4, color: Color = Palette.ink) -> some View {
+        Text(text).font(Typo.text(size)).foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 4)
+            .padding(.vertical, inset)
             .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
             .overlay(alignment: .top) { Hairline() }
     }
@@ -442,7 +442,7 @@ struct PlusScreen: View {
 
 // MARK: Neue Gestaltung
 
-/// Der Vergleich als randloses Bild, darunter zwei kurze Zeilen zum Rest, unten fest beide Abos, Preis am Knopf und Bedingungen. Passt es nirgends
+/// Der Vergleich als randloses Bild, darunter die Leistungen als Liste mit Trennlinien, unten fest beide Abos, Preis am Knopf und Bedingungen. Passt es nirgends
 /// ganz auf den Bildschirm (sehr große Schrift), erscheint die bisherige Seite.
 extension PlusScreen {
     private var isBold: Bool { LookVariant.make(look) == .bold && !isBig }
@@ -476,14 +476,7 @@ extension PlusScreen {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 3)
-                // Zwei kurze Zeilen: was dazukommt, was gratis bleibt.
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("plus.more")).foregroundStyle(Palette.ink)
-                    Text(T("plus.free")).foregroundStyle(Palette.muted)
-                }
-                .font(Typo.text(plan.isCompact ? 15 : 16))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, plan.isCompact ? 8 : 16)
+                boldBenefits(plan).padding(.top, plan.isCompact ? 6 : 14)
                 Spacer(minLength: plan.isCompact ? 4 : 10)
                 plans
                 buyButton(showsPrice: true).padding(.top, plan.isCompact ? 6 : 12)
@@ -495,19 +488,41 @@ extension PlusScreen {
         .background(alignment: .top) { boldPicture(plan, pair: pair, width: width, top: top).offset(y: -top) }
     }
 
-    /// Schließen und Titel am Himmel; auf dem kleinen iPhone nebeneinander.
+    /// Was dazukommt und was gratis bleibt: dieselben drei Zeilen wie auf der bisherigen Seite.
+    private func boldBenefits(_ plan: DawnPlus) -> some View {
+        let size: CGFloat = plan.isCompact ? 15 : 16, inset: CGFloat = plan.isCompact ? 2 : 4
+        return VStack(spacing: 0) {
+            benefit(T("paywall.b.history"), height: plan.row, size: size, inset: inset)
+            benefit(T("paywall.b.pdf"), height: plan.row, size: size, inset: inset)
+            benefit(T("plus.free"), height: plan.row, size: size, inset: inset, color: Palette.muted)
+        }
+    }
+
+    /// Der Name dessen, was hier verkauft wird.
+    private func boldName(_ size: CGFloat) -> some View {
+        Text(T("paywall.headline")).font(Typo.scaled(size, weight: .semibold, limit: 22)).foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    /// Schließen, „Tintono Plus“ und Titel am Himmel; auf dem kleinen iPhone nebeneinander.
     @ViewBuilder private func boldHead(_ plan: DawnPlus) -> some View {
         let close = RoundHeadButton(fill: Palette.skyButton, label: kern("common.close"), action: onClose)
         Group {
             if plan.isCompact {
                 HStack(alignment: .top, spacing: 12) {
                     close
-                    PageTitle(T("plus.title"), size: 24).lineLimit(2).padding(.top, 4)
+                    VStack(alignment: .leading, spacing: 0) {
+                        boldName(15)
+                        PageTitle(T("plus.title"), size: 22).lineLimit(2).minimumScaleFactor(0.8)
+                    }
                     Spacer(minLength: 0)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 6) {
-                    close
+                    ZStack(alignment: .leading) {
+                        boldName(17).padding(.horizontal, 52).frame(maxWidth: .infinity)
+                        close
+                    }
                     PageTitle(T("plus.title"), size: 34).lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

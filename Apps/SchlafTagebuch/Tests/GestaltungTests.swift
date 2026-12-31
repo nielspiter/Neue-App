@@ -137,7 +137,7 @@ final class GestaltungTests: XCTestCase {
 
     /// Jede Stufe der Woche hat genau ein Wort, im Seitenrand, nie auf einem anderen und nie auf einer Sonne ihrer Stufe.
     func testTheScaleNamesEveryLevel() {
-        let weeks = [[4, 4, 5, 3, 4, 2, 2], [5, 5, 5, 5, 5, 5, 5], [1, 2, 3, 4, 5, 2, 1], [2, 1, 2, 1, 2, 1, 2], [0, 3, 0, 4, 0, 0, 0], [3], [0]]
+        let weeks = [[4, 4, 5, 3, 4, 2, 2], [5, 5, 5, 5, 5, 5, 5], [1, 2, 3, 4, 5, 2, 1], [2, 1, 2, 1, 2, 1, 2], [1, 1, 1, 2, 1, 2, 2], [1, 2, 1, 1, 1, 3, 3], [0, 3, 0, 4, 0, 0, 0], [3], [0]]
         for size in screens {
             for feelings in weeks {
                 let plan = DawnWeek.make(width: size.width, height: size.height, text: 110, count: feelings.count)
@@ -149,7 +149,52 @@ final class GestaltungTests: XCTestCase {
                     XCTAssertLessThanOrEqual(word.x + word.width / 2, size.width - Metrics.side + 0.01)
                     for other in words where other.feeling < word.feeling {
                         let isBeside = abs(other.x - word.x) >= (other.width + word.width) / 2
-                        XCTAssertTrue(isBeside || abs(other.lift - word.lift) >= 14, "\(feelings) \(other.feeling) auf \(word.feeling)")
+                        XCTAssertTrue(isBeside || abs(other.lift - word.lift) >= DawnWeek.Level.height - 0.01, "\(feelings) \(other.feeling) auf \(word.feeling)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Die erste Zeile des Schnitts steht ganz im ersten Bild oder beginnt erst darunter, nie halb im weichen Auslauf.
+    func testTheFirstValueIsNeverHalfFaded() {
+        for size in screens {
+            for text in [CGFloat(80), 110, 150] {
+                let plan = DawnWeek.make(width: size.width, height: size.height, text: text, count: 7)
+                let start = plan.horizon + DawnWeek.chosenEnd(isCompact: plan.isCompact) + plan.valuesGap
+                let isWhole = start - 18 + DawnWeek.valuesHeight <= size.height - Metrics.softEdge(isBig: false) + 0.01
+                XCTAssertTrue(isWhole || start >= size.height - 0.01, "\(size) \(text)")
+            }
+        }
+        let air = DawnWeek.make(width: 420, height: 760, text: 110, count: 7)
+        XCTAssertLessThan(air.horizon + DawnWeek.chosenEnd(isCompact: false) + DawnWeek.valuesHeight, 760, "Auf dem Air ganz zu sehen")
+    }
+
+    func testGuidesEndBesideTheirWord() {
+        let plan = DawnWeek.make(width: 420, height: 760, text: 110, count: 7)
+        let levels = plan.scale([4, 4, 5, 3, 4, 2, 2], width: 420) { Feeling.title($0) }
+        let guides = plan.guides(levels, width: 420)
+        XCTAssertEqual(Set(guides.map(\.feeling)), [3, 4, 5], "Unten ist der Kamm die Linie")
+        for guide in guides {
+            XCTAssertLessThan(guide.start, guide.end)
+            XCTAssertEqual(guide.lift, plan.lift(guide.feeling), accuracy: 0.01)
+            for level in levels where abs(level.lift - guide.lift) < DawnWeek.Level.height / 2 {
+                XCTAssertTrue(guide.end <= level.x - level.width / 2 || guide.start >= level.x + level.width / 2)
+            }
+        }
+    }
+
+    /// Zwischen Unterzeile und höchstem Wort bleibt nie viel leerer Himmel.
+    func testTheMonthHasNoEmptySky() {
+        for size in screens {
+            for count in [2, 4] {
+                for isLocked in [false, true] {
+                    for best in [2.0, 4, 5] {
+                        let plan = DawnMonth.make(width: size.width, height: size.height, text: 140, count: count, best: best, isLocked: isLocked)
+                        let sun = DawnMonth.Sun(id: 0, height: best, word: "", caption: "")
+                        let gap = plan.horizon - plan.wordLift(sun) - DawnMonth.word / 2 - 140
+                        XCTAssertGreaterThanOrEqual(gap, 15.9)
+                        XCTAssertLessThanOrEqual(gap, 16 + DawnMonth.air + 0.1)
                     }
                 }
             }

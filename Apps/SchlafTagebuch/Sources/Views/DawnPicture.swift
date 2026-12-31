@@ -112,6 +112,13 @@ struct DawnBeam: View {
     }
 }
 
+/// Fläche hinter einem Wort im Himmel: Ohne sie wäre helle Schrift auf dem Morgenrot nicht zu lesen.
+struct SkyWordPlate: View {
+    static let opacity = 0.64
+
+    var body: some View { Capsule().fill(Palette.skyPlate.opacity(Self.opacity)) }
+}
+
 // MARK: Maße
 
 /// Startseite: wo der Horizont liegt und wie groß die Sonne ist. Höhen ohne die Statusleiste.
@@ -124,6 +131,8 @@ struct DawnNight: Equatable {
     let below: CGFloat
     /// Davon für das Tal; darunter ist nur noch Grund, dort stehen Texte und Knöpfe.
     let hill: CGFloat
+    /// Kleines iPhone: Abstände knapper.
+    let isShort: Bool
 
     /// Mitte der Sonne über dem Horizont, in Radien. Gestellt steht sie halb über dem Kamm.
     static let up: CGFloat = 0.52
@@ -160,7 +169,7 @@ struct DawnNight: Equatable {
             below = hill + ground
         }
         let radius = min(most, (horizon - text - gap) / cap)
-        return DawnNight(horizon: horizon, radius: radius, lift: radius * share, below: below, hill: hill)
+        return DawnNight(horizon: horizon, radius: radius, lift: radius * share, below: below, hill: hill, isShort: isShort)
     }
 }
 
@@ -182,14 +191,18 @@ struct DawnWeek: Equatable {
     let step: CGFloat
     /// Kleines iPhone: Das Bild unter dem Horizont ist niedriger.
     let isCompact: Bool
+    /// Abstand von der gewählten Nacht bis zum Schnitt der Woche.
+    let valuesGap: CGFloat
 
     /// Bettzeiten und Gruppen unter dem Horizont.
     var timeTop: CGFloat { isCompact ? 46 : 70 }
     var captionTop: CGFloat { isCompact ? 73 : 100 }
     /// Das Bild endet über den Bettzeiten: Sie stehen auf dem Grund, nicht im Nebel.
     var fade: (start: CGFloat, length: CGFloat) { isCompact ? (14, 30) : (22, 46) }
-    /// Vom Horizont bis zum unteren Rand des ersten Bildes: Zeiten, Gruppen, Zeiträume, gewählte Nacht und der Anfang dessen, was folgt.
-    static func below(isCompact: Bool) -> CGFloat { isCompact ? 244 : 304 }
+    /// Vom Horizont bis unter die gewählte Nacht: Zeiten, Gruppen, Zeiträume, Nacht.
+    static func chosenEnd(isCompact: Bool) -> CGFloat { isCompact ? 193 : 232 }
+    /// Dazu die Überschrift „Schnitt“ mit ihrer ersten Zeile ganz über dem weichen Auslauf.
+    static let valuesHeight: CGFloat = 104
     static let timeHeight: CGFloat = 26
 
     /// Früheste Bettzeit zuerst, gerechnet vom Abend an: 23:10 steht vor 0:20.
@@ -212,10 +225,16 @@ struct DawnWeek: Equatable {
         let radius = min(27, (width - 2 * Metrics.side - 5 * (columns - 1)) / (2 * columns))
         let step = (width - 2 * Metrics.side - 2 * radius) / (columns - 1)
         let least = text + 24 + 2 * radius + 3 * 50
-        let horizon = max(height - below(isCompact: isCompact), least)
+        let used = chosenEnd(isCompact: isCompact), edge = Metrics.softEdge(isBig: false)
+        // Entweder steht die erste Zeile des Schnitts ganz im ersten Bild, oder er beginnt erst darunter: nie halb ausgeblendet.
+        let raised = height - used - valuesHeight - edge
+        let showsValues = !isCompact && raised >= max(least, 340)
+        let horizon = showsValues ? raised : max(height - used - edge, least)
+        let valuesGap = showsValues ? 18 : max(18, height - horizon - used)
         let rise = min(84 * min(1.15, horizon / 512), (horizon - text - 24 - radius) / 3)
         let first = (width - step * CGFloat(max(0, count - 1))) / 2
-        return DawnWeek(horizon: horizon, radius: radius, rise: rise, first: first, step: step, isCompact: isCompact)
+        return DawnWeek(horizon: horizon, radius: radius, rise: rise, first: first, step: step, isCompact: isCompact,
+                        valuesGap: valuesGap)
     }
 
     func x(_ index: Int) -> CGFloat { first + step * CGFloat(index) }
@@ -224,8 +243,8 @@ struct DawnWeek: Equatable {
     func lift(_ feeling: Int) -> CGFloat { feeling <= 1 ? -radius * 0.5 : 2 + rise * CGFloat(feeling - 2) }
 
     /// Wo ein Wort auf der Höhe seines Gefühls frei steht, ohne Sonne oder Lichtsäule dahinter: rechts, sonst links, sonst nirgends.
-    func isFree(_ level: Int, trailing: Bool, feelings: [Int], width: CGFloat) -> Bool {
-        let word: CGFloat = 92
+    /// `word` = Breite des Worts.
+    func isFree(_ level: Int, trailing: Bool, feelings: [Int], width: CGFloat, word: CGFloat = 92) -> Bool {
         return feelings.indices.allSatisfy { index in
             let x = self.x(index)
             let isNear = trailing ? x + radius > width - Metrics.side - word : x - radius < Metrics.side + word
@@ -240,19 +259,20 @@ struct DawnWeek: Equatable {
         let lift: CGFloat
         let width: CGFloat
         var id: Int { feeling }
+        static let height: CGFloat = 22
     }
 
     /// Je vorkommender Stufe genau ein Wort: auf ihrer Höhe am rechten, sonst am linken Rand. Ist dort überall eine Sonne, steht es über
     /// einer Sonne dieser Stufe, möglichst weit rechts und nicht unter einer Nachbarin, die eine Stufe höher steht.
     func scale(_ feelings: [Int], width: CGFloat, title: (Int) -> String) -> [Level] {
         let found = Set(feelings.filter { $0 > 0 }).sorted(by: >)
-        return found.map { level -> Level in
-            let word = min(92, CGFloat(title(level).count) * 7.6 + 8)
+        let placed = found.map { level -> Level in
+            let word = min(128, CGFloat(title(level).count) * 8.6 + 16)
             let low = Metrics.side + word / 2, high = width - Metrics.side - word / 2
-            if isFree(level, trailing: true, feelings: feelings, width: width) {
+            if isFree(level, trailing: true, feelings: feelings, width: width, word: word) {
                 return Level(feeling: level, x: high, lift: wordLift(level, with: found), width: word)
             }
-            if isFree(level, trailing: false, feelings: feelings, width: width) {
+            if isFree(level, trailing: false, feelings: feelings, width: width, word: word) {
                 return Level(feeling: level, x: low, lift: wordLift(level, with: found), width: word)
             }
             let own = feelings.indices.filter { feelings[$0] == level }
@@ -260,16 +280,49 @@ struct DawnWeek: Equatable {
                 ![index - 1, index + 1].contains { feelings.indices.contains($0) && feelings[$0] == level + 1 }
             }
             let place = x(open.last ?? own.last ?? 0)
-            return Level(feeling: level, x: min(max(place, low), high), lift: lift(level) + radius + (level <= 1 ? 9 : 11), width: word)
+            let above: CGFloat = level <= 1 ? 9 : (level == 2 && found.contains(1) ? 20 : 13)
+            return Level(feeling: level, x: min(max(place, low), high), lift: lift(level) + radius + above, width: word)
         }
+        return Self.spread(placed)
+    }
+
+    /// Wörter, die sich berühren würden, rücken von unten nach oben auseinander.
+    private static func spread(_ levels: [Level]) -> [Level] {
+        var done: [Level] = []
+        for level in levels.sorted(by: { $0.feeling < $1.feeling }) {
+            let below = done.filter { abs($0.x - level.x) < ($0.width + level.width) / 2 }
+            let least = below.map { $0.lift + Level.height }.max() ?? level.lift
+            done.append(Level(feeling: level.feeling, x: level.x, lift: max(level.lift, least), width: level.width))
+        }
+        return done.reversed()
     }
 
     /// Die beiden untersten Stufen liegen dicht beieinander und halb hinter dem Kamm: Ihre Wörter stehen über ihm und nie aufeinander.
     private func wordLift(_ level: Int, with others: [Int]) -> CGFloat {
         switch level {
         case ...1: return 11
-        case 2: return others.contains(1) ? 40 : 16
+        case 2: return others.contains(1) ? 34 : 16
         default: return lift(level)
+        }
+    }
+
+    /// Feine Hilfslinie auf der Höhe einer Stufe, neben ihrem Wort zu Ende. „Schlecht“ und „Mäßig“ liegen am Horizont: Dort ist der Kamm die Linie.
+    struct Guide: Equatable, Identifiable {
+        let feeling: Int
+        let lift: CGFloat
+        let start: CGFloat
+        let end: CGFloat
+        var id: Int { feeling }
+    }
+
+    func guides(_ levels: [Level], width: CGFloat) -> [Guide] {
+        levels.filter { $0.feeling > 2 }.map { level -> Guide in
+            let height = lift(level.feeling)
+            var start = Metrics.side, end = width - Metrics.side
+            if abs(level.lift - height) < Level.height / 2 + 2 {
+                if level.x > width / 2 { end = level.x - level.width / 2 - 4 } else { start = level.x + level.width / 2 + 4 }
+            }
+            return Guide(feeling: level.feeling, lift: height, start: start, end: end)
         }
     }
 
@@ -298,18 +351,21 @@ struct DawnMonth: Equatable {
     let centers: [CGFloat]
     let share: CGFloat
     let isCompact: Bool
+    /// So viel mehr vom Tal ist zu sehen, wenn der Himmel sonst zu leer wäre.
+    var hill: CGFloat = 0
 
     /// Vom Horizont bis zu den Unterschriften. Das Bild endet darüber.
-    var caption: CGFloat { isCompact ? 40 : 58 }
+    var caption: CGFloat { (isCompact ? 40 : 58) + hill }
     var fade: (start: CGFloat, length: CGFloat) { (caption * 0.28, caption * 0.68) }
 
     /// Höhe des Worts und sein Platz über der Sonne.
     static let word: CGFloat = 30
-    /// Höchster Stand der Oberkante über dem Horizont, in Radien.
-    static let top: CGFloat = 1 + DawnPlus.lift(5)
+    /// Freier Himmel zwischen Unterzeile und höchstem Wort, höchstens.
+    static let air: CGFloat = 48
 
-    /// `height` = sichtbare Höhe der Rollfläche, `text` = gemessene Höhe von Satz und Beleg. Gesperrt folgt unter den Zeiträumen nichts mehr.
-    static func make(width: CGFloat, height: CGFloat, text: CGFloat, count: Int, isLocked: Bool = false) -> DawnMonth {
+    /// `height` = sichtbare Höhe der Rollfläche, `text` = gemessene Höhe von Satz und Beleg, `best` = höchstes Gefühl im Bild. Gesperrt
+    /// folgen unter den Zeiträumen nur zwei Zeilen, auf dem kleinen iPhone nichts.
+    static func make(width: CGFloat, height: CGFloat, text: CGFloat, count: Int, best: Double = 5, isLocked: Bool = false) -> DawnMonth {
         let isCompact = height < 640
         let number = max(1, count)
         let column: CGFloat = (width - 2 * Metrics.side) / CGFloat(number)
@@ -325,11 +381,26 @@ struct DawnMonth: Equatable {
             share = column
         }
         let above: CGFloat = text + 16 + word
-        let below: CGFloat = isLocked ? (isCompact ? 150 : 190) : (isCompact ? 200 : 290)
-        let horizon = max(height - below, above + min(most, 52) * top)
+        let below: CGFloat = isLocked ? (isCompact ? 150 : 284) : (isCompact ? 200 : 290)
+        // Höchster Stand der Oberkante über dem Horizont, in Radien.
+        let top: CGFloat = 1 + DawnPlus.lift(best)
+        let lowest = max(height - below, above + min(most, 52) * top)
+        // Bleibt über den Sonnen viel leerer Himmel, rückt das Bild hoch und zeigt dafür mehr vom Tal.
+        let spare = max(0, lowest - above - most * top)
+        let hill = min(64, max(0, spare - air))
+        let horizon = spare > air ? above + most * top + air : lowest
         let radius = min(most, (horizon - above) / top)
-        return DawnMonth(horizon: horizon, radius: radius, centers: centers, share: share, isCompact: isCompact)
+        return DawnMonth(horizon: horizon, radius: radius, centers: centers, share: share, isCompact: isCompact, hill: hill)
     }
+
+    /// Zweites, niedriges Bild weiter unten auf der Seite: ein oder zwei Sonnen im selben Tal, oben weich auslaufend.
+    static func band(width: CGFloat, count: Int, best: Double) -> DawnMonth {
+        let full = make(width: width, height: 2000, text: 0, count: count, best: best)
+        let radius = min(64, full.radius)
+        let horizon = bandEdge + word + radius * (1 + DawnPlus.lift(best))
+        return DawnMonth(horizon: horizon, radius: radius, centers: full.centers, share: full.share, isCompact: true, hill: 10)
+    }
+    static let bandEdge: CGFloat = 44
 
     /// Mitte der Sonne über dem Horizont.
     func lift(_ sun: Sun) -> CGFloat { DawnPlus.lift(sun.height) * radius }
@@ -347,12 +418,14 @@ struct DawnPlus: Equatable {
     var fade: (start: CGFloat, length: CGFloat) { (caption * 0.28, caption * 0.68) }
     /// Titel neben dem Schließen-Knopf statt darunter.
     let isCompact: Bool
+    /// Höhe einer Zeile der Leistungen.
+    let row: CGFloat
 
-    static let large = DawnPlus(horizon: 312, radius: 88, caption: 58, isCompact: false)
-    static let medium = DawnPlus(horizon: 284, radius: 76, caption: 50, isCompact: false)
-    static let small = DawnPlus(horizon: 256, radius: 64, caption: 42, isCompact: false)
-    static let compact = DawnPlus(horizon: 206, radius: 60, caption: 36, isCompact: true)
-    static let tiny = DawnPlus(horizon: 186, radius: 50, caption: 32, isCompact: true)
+    static let large = DawnPlus(horizon: 312, radius: 88, caption: 58, isCompact: false, row: 40)
+    static let medium = DawnPlus(horizon: 284, radius: 76, caption: 50, isCompact: false, row: 36)
+    static let small = DawnPlus(horizon: 256, radius: 64, caption: 42, isCompact: false, row: 32)
+    static let compact = DawnPlus(horizon: 206, radius: 60, caption: 36, isCompact: true, row: 28)
+    static let tiny = DawnPlus(horizon: 186, radius: 50, caption: 32, isCompact: true, row: 24)
 
     /// Mitten der beiden Sonnen, Anteil der Breite.
     static let centers: [CGFloat] = [0.29, 0.735]

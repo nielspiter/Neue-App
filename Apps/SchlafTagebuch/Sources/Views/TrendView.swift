@@ -520,7 +520,7 @@ extension TrendView {
                 VStack(alignment: .leading, spacing: 0) {
                     rangeTabs.padding(.top, plan.isCompact ? 8 : 14)
                     if let shown = chosenNight(facts) { chosen(shown).padding(.top, plan.isCompact ? 2 : 6) }
-                    values(facts).padding(.top, plan.isCompact ? 12 : 18)
+                    values(facts).padding(.top, plan.valuesGap)
                     if statement.compared != nil, let proof = Self.proof(facts) { footnote(proof).padding(.top, 8) }
                     leftRow
                     comparison(without: nil)
@@ -571,7 +571,13 @@ extension TrendView {
             let lift = isRisen ? plan.lift(nights[index].feeling) : -plan.radius * 1.3
             return CGPoint(x: plan.x(index), y: horizon - lift)
         }
+        let guides = plan.guides(scale(nights, plan: plan, width: width), width: width)
         return DawnPicture(width: width, horizon: horizon, fadeStart: plan.fade.start, fadeLength: plan.fade.length) {
+            ForEach(guides) { guide in
+                Rectangle().fill(Palette.skyWord.opacity(0.22))
+                    .frame(width: max(0, guide.end - guide.start), height: 1)
+                    .position(x: (guide.start + guide.end) / 2, y: horizon - guide.lift)
+            }
             ForEach(rated, id: \.self) { index in
                 let place = center(index)
                 DawnBeam(x: place.x, top: place.y, bottom: horizon + 30, width: plan.radius * 1.44)
@@ -585,14 +591,20 @@ extension TrendView {
         }
     }
 
-    /// Die Skala: jede Stufe, die in der Woche vorkommt, mit ihrem Wort.
+    private func scale(_ nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat) -> [DawnWeek.Level] {
+        plan.scale(nights.map(\.feeling), width: width) { Feeling.title($0) }
+    }
+
+    /// Die Skala: jede Stufe, die in der Woche vorkommt, mit ihrem Wort, alle in derselben Farbe.
     private func levels(_ nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            ForEach(plan.scale(nights.map(\.feeling), width: width) { Feeling.title($0) }) { level in
-                Text(Feeling.title(level.feeling)).font(Typo.scaled(13, weight: .medium, limit: 16))
-                    .foregroundStyle(level.feeling > 3 ? Palette.skyWordHigh : Palette.skyWordLow)
+            ForEach(scale(nights, plan: plan, width: width)) { level in
+                Text(Feeling.title(level.feeling)).font(Typo.scaled(15, weight: .semibold, limit: 18))
+                    .foregroundStyle(Palette.skyWord)
                     .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(width: level.width, height: 20)
+                    .padding(.horizontal, 6)
+                    .frame(width: level.width, height: DawnWeek.Level.height)
+                    .background { SkyWordPlate() }
                     .position(x: level.x, y: plan.horizon - level.lift)
             }
         }
@@ -671,6 +683,10 @@ struct MonthPicture {
     let suns: [DawnMonth.Sun]
     /// Der Vergleich, der schon im Bild steht.
     var lead: SleepMath.NoteComparison?
+    var best: Double { Self.best(suns) }
+
+    /// Höchste Sonne im Bild.
+    static func best(_ suns: [DawnMonth.Sun]) -> Double { suns.map(\.height).max() ?? 5 }
 
     /// Eine oder zwei Durchschnittssonnen, mit denselben Wörtern und Höhen wie in der bisherigen Ansicht.
     @MainActor static func suns(_ pair: PaywallSuns) -> [DawnMonth.Sun] {
@@ -728,7 +744,7 @@ extension TrendView {
     private func monthPage(_ month: MonthPicture, proxy: GeometryProxy) -> some View {
         let width = proxy.size.width, top = proxy.safeAreaInsets.top
         let plan = DawnMonth.make(width: width, height: proxy.size.height, text: skyText, count: month.suns.count,
-                                  isLocked: isLocked)
+                                  best: month.best, isLocked: isLocked)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 skyTitle(month.title, note: month.note, size: min(32, width * 0.076))
@@ -738,7 +754,11 @@ extension TrendView {
                     .padding(.top, plan.caption)
                 VStack(alignment: .leading, spacing: 0) {
                     rangeTabs.padding(.top, plan.isCompact ? 10 : 18)
-                    if !isLocked { monthRest(lead: month.lead) }
+                    if !isLocked {
+                        monthRest(lead: month.lead, width: width)
+                    } else if !plan.isCompact {
+                        lockedRows.padding(.top, 14)
+                    }
                 }
                 .padding(.horizontal, Metrics.side)
                 .padding(.bottom, Metrics.softEdge(isBig: false))
@@ -757,17 +777,44 @@ extension TrendView {
     }
 
     /// Unter dem Bild dasselbe wie in der bisherigen Ansicht. Steht oben ein Vergleich, folgt hier zuerst die Zeit des Zubettgehens.
-    @ViewBuilder private func monthRest(lead: SleepMath.NoteComparison?) -> some View {
+    @ViewBuilder private func monthRest(lead: SleepMath.NoteComparison?, width: CGFloat) -> some View {
         let facts = self.facts
         let statement = TrendStatement.make(facts)
         if lead != nil {
             PageTitle(statement.compared != nil ? T("trend.midnight") : Self.broken(statement.text), size: 21).padding(.top, 28)
-            suns(facts).padding(.top, 14)
+            monthBand(facts, width: width)
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 12) }
         }
         values(facts).padding(.top, lead == nil ? 22 : 36)
         leftRow
         comparison(without: lead?.note)
+    }
+
+    /// Vor und nach Mitternacht im selben Tal wie das Bild oben, von Rand zu Rand; oben läuft der Himmel in den Grund aus.
+    @ViewBuilder private func monthBand(_ facts: [NightFacts], width: CGFloat) -> some View {
+        let suns = MonthPicture.suns(PaywallSuns(sides: Self.averages(facts), radius: 0))
+        if !suns.isEmpty {
+            let plan = DawnMonth.band(width: width, count: suns.count, best: MonthPicture.best(suns))
+            monthCaptions(suns, plan: plan, width: width)
+                .padding(.top, plan.horizon + plan.caption)
+                .overlay(alignment: .topLeading) { monthWords(suns, plan: plan, width: width) }
+                .background(alignment: .topLeading) {
+                    monthSky(suns, plan: plan, width: width, top: 0)
+                        .mask {
+                            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.24)],
+                                           startPoint: .top, endPoint: .bottom)
+                        }
+                }
+                .padding(.horizontal, -Metrics.side)
+        }
+    }
+
+    /// Gesperrt: was dazukommt. Der Knopf dafür steht fest darunter.
+    private var lockedRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ListRow(T("paywall.b.history"), height: 48, arrow: false, line: false)
+            ListRow(T("paywall.b.pdf"), height: 48, arrow: false)
+        }
     }
 
     private func monthSky(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat, top: CGFloat) -> some View {
@@ -786,15 +833,17 @@ extension TrendView {
         }
     }
 
-    /// Das Wort über jeder Sonne.
+    /// Das Wort über jeder Sonne, alle in derselben Farbe.
     private func monthWords(_ suns: [DawnMonth.Sun], plan: DawnMonth, width: CGFloat) -> some View {
         let isWide = suns.count < 3
         return ZStack(alignment: .topLeading) {
             ForEach(suns) { sun in
                 Text(sun.word).font(Typo.scaled(isWide ? 22 : 16, weight: .semibold, limit: isWide ? 25 : 19))
-                    .foregroundStyle(plan.wordLift(sun) > 110 ? Palette.skyWordHigh : Palette.skyWordLow)
+                    .foregroundStyle(Palette.skyWord)
                     .lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.horizontal, 2)
+                    .padding(.horizontal, isWide ? 12 : 7)
+                    .frame(height: DawnMonth.word - 2)
+                    .background { SkyWordPlate() }
                     .frame(width: plan.share, height: DawnMonth.word)
                     .position(x: plan.centers[sun.id], y: plan.horizon - plan.wordLift(sun))
             }
