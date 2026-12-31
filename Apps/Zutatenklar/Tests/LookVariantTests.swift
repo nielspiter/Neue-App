@@ -103,6 +103,49 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(LabelCrop.fit(found, image: CGSize(width: 240, height: 240), screen: phones[1]), "Foto zu klein")
     }
 
+    /// Über und unter der Liste steht weiterer Text: Der Ausschnitt endet zwischen zwei Zeilen, die Liste bleibt ganz.
+    func testCropEndsBetweenTwoLines() throws {
+        let label = words(["Fruchtgummi", "Netto 200 g", "Zucker, Gelatine,", "Salz, Pfeffer, Wasser,", "Essig, Dextrose", "Trocken lagern", "Haltbar bis"])
+        let list = items(["Zucker", "Gelatine", "Salz", "Pfeffer", "Wasser", "Essig", "Dextrose"], needed: [1])
+        let found = try XCTUnwrap(LabelFinder.find(list, in: label))
+        for screen in phones {
+            let crop = try XCTUnwrap(LabelCrop.fit(found, image: size, screen: screen, words: label))
+            for word in label {
+                let top: CGFloat = crop.point(word.corner(0), image: size).y
+                let bottom: CGFloat = crop.point(word.corner(2), image: size).y
+                XCTAssertFalse(top < -0.01 && bottom > 0.01, "oben angeschnitten: \(word.text) \(screen)")
+                XCTAssertFalse(top < crop.size.height - 0.01 && bottom > crop.size.height + 0.01, "unten angeschnitten: \(word.text) \(screen)")
+                if (2...4).contains(word.line) {
+                    XCTAssertGreaterThanOrEqual(top, -0.01)
+                    XCTAssertLessThanOrEqual(bottom, crop.size.height + 0.01)
+                }
+            }
+            XCTAssertLessThanOrEqual(crop.size.height, LabelCrop.height(screen: screen) + 0.5)
+        }
+    }
+
+    /// Der Rahmen um eine Zutat endet vor dem Nachbarwort.
+    func testMarkStopsBeforeTheNextWord() throws {
+        let label = words(["Zucker, Aroma, Salz"])
+        let found = try XCTUnwrap(LabelFinder.find(items(["Zucker", "Aroma", "Salz"], needed: [1, 2]), in: label))
+        XCTAssertEqual(try XCTUnwrap(found.marks[0].before), 0.02, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(found.marks[0].after), 0.02, accuracy: 0.0001)
+        XCTAssertNil(found.marks[1].after, "am Zeilenende ist Platz")
+        XCTAssertEqual(LabelMarkShape.side(gap: nil), LabelMarkShape.most)
+        XCTAssertEqual(LabelMarkShape.side(gap: 100), LabelMarkShape.most)
+        XCTAssertEqual(LabelMarkShape.side(gap: 1), 0)
+        for gap in [3, 5, 8] as [CGFloat] { XCTAssertLessThan(LabelMarkShape.side(gap: gap), gap / 2) }
+    }
+
+    /// Strittiges ohne Folge bleibt genannt, als eigene Zeile und nicht unter den Gründen.
+    func testHintGetsItsOwnRow() {
+        let results = Rules.results(for: reading(["Gelatine", "Aroma", "Aroma", "Salz"]), overrides: [:], profile: halal)
+        let hints = ResultWording.hintItems(results)
+        XCTAssertEqual(hints.map(\.item.index), [1])
+        XCTAssertEqual(hints.first?.cause.verdict, .fits)
+        XCTAssertEqual(hints.first?.item.field, T("mark.disputed"))
+    }
+
     func testRotatedTextKeepsTheOldPage() {
         let upright = words(["Zucker"])
         XCTAssertEqual(LabelCrop.tilt(upright, image: size), 0, accuracy: 0.001)

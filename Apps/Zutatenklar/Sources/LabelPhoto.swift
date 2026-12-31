@@ -72,6 +72,9 @@ enum LabelFinder {
         let owner: Int
         /// Ecken wie bei `LabelWord`.
         let corners: [CGPoint]
+        /// Lücke zum Nachbarwort links und rechts, in Anteilen der Fotobreite; `nil` = dort steht keines.
+        var before: CGFloat?
+        var after: CGFloat?
     }
 
     struct Found: Equatable {
@@ -155,8 +158,8 @@ enum LabelFinder {
             var places = letters.places(wanted[number], in: start..<end).filter { place in !calm.contains { $0.overlaps(place) } }
             if let own = best[number], !places.contains(own) { places.append(own) }
             for place in places {
-                for corners in pieces(place, letters: letters, words: words) {
-                    marks.append(Mark(id: marks.count, owner: items[number].index, corners: corners))
+                for piece in pieces(place, letters: letters, words: words) {
+                    marks.append(Mark(id: marks.count, owner: items[number].index, corners: piece.corners, before: piece.before, after: piece.after))
                 }
             }
         }
@@ -183,18 +186,35 @@ enum LabelFinder {
         return chain
     }
 
-    /// Je Zeile eine Form vom ersten bis zum letzten Wort.
-    private static func pieces(_ place: Range<Int>, letters: Letters, words: [LabelWord]) -> [[CGPoint]] {
-        var rows: [(first: LabelWord, last: LabelWord)] = []
+    private struct Piece {
+        let corners: [CGPoint]
+        let before: CGFloat?
+        let after: CGFloat?
+    }
+
+    /// Je Zeile eine Form vom ersten bis zum letzten Wort, mit dem freien Platz daneben.
+    private static func pieces(_ place: Range<Int>, letters: Letters, words: [LabelWord]) -> [Piece] {
+        var rows: [ClosedRange<Int>] = []
         for number in letters.owner[place.lowerBound]...letters.owner[place.upperBound - 1] {
-            let word = words[number]
-            if let row = rows.last, row.last.line == word.line {
-                rows[rows.count - 1].last = word
+            if let row = rows.last, words[row.upperBound].line == words[number].line {
+                rows[rows.count - 1] = row.lowerBound...number
             } else {
-                rows.append((first: word, last: word))
+                rows.append(number...number)
             }
         }
-        return rows.map { [$0.first.corner(0), $0.last.corner(1), $0.last.corner(2), $0.first.corner(3)] }
+        return rows.map { row in
+            let first = words[row.lowerBound]
+            let last = words[row.upperBound]
+            var before: CGFloat?
+            var after: CGFloat?
+            if row.lowerBound > 0, words[row.lowerBound - 1].line == first.line {
+                before = max(0, first.corner(0).x - words[row.lowerBound - 1].corner(1).x)
+            }
+            if row.upperBound + 1 < words.count, words[row.upperBound + 1].line == last.line {
+                after = max(0, words[row.upperBound + 1].corner(0).x - last.corner(1).x)
+            }
+            return Piece(corners: [first.corner(0), last.corner(1), last.corner(2), first.corner(3)], before: before, after: after)
+        }
     }
 
     static func box(_ points: [CGPoint]) -> CGRect {
@@ -220,7 +240,8 @@ struct LabelCrop: Equatable {
 
     static func height(screen: CGSize) -> CGFloat { min(max(screen.height * 0.3, 170), 300) }
 
-    static func fit(_ found: LabelFinder.Found, image: CGSize, screen: CGSize) -> LabelCrop? {
+    /// - Parameter words: alle Wörter des Fotos, damit oben und unten keine Zeile durchgeschnitten wird.
+    static func fit(_ found: LabelFinder.Found, image: CGSize, screen: CGSize, words: [LabelWord] = []) -> LabelCrop? {
         guard image.width > 0, image.height > 0, found.area.width > 0, found.area.height > 0 else { return nil }
         guard tilt(found.listWords, image: image) <= mostTilt else { return nil }
         let most = height(screen: screen)
@@ -234,7 +255,55 @@ struct LabelCrop: Equatable {
         let height: CGFloat = min(most, max(list.height * scale + 2 * margin, 110))
         let x = edge(center: list.midX * scale, whole: image.width * scale, window: screen.width)
         let y = edge(center: list.midY * scale, whole: image.height * scale, window: height)
-        return LabelCrop(size: CGSize(width: screen.width, height: height), scale: scale, origin: CGPoint(x: x, y: y))
+        // Ein kleineres Foto steht ganz da, dort gibt es keinen Schnitt.
+        guard image.height * scale > height else {
+            return LabelCrop(size: CGSize(width: screen.width, height: height), scale: scale, origin: CGPoint(x: x, y: y))
+        }
+        let from: CGFloat = -y / scale
+        let window = betweenLines(from...(from + height / scale), words: words, found: found, image: image, most: most / scale)
+        let tall: CGFloat = (window.upperBound - window.lowerBound) * scale
+        return LabelCrop(size: CGSize(width: screen.width, height: tall), scale: scale, origin: CGPoint(x: x, y: -window.lowerBound * scale))
+    }
+
+    /// Verschiebt Ober- und Unterkante in die nächste Lücke zwischen zwei Textzeilen, lieber zur Liste hin. Reicht das bei schräger Schrift
+    /// nicht, kommt die angeschnittene Zeile ganz dazu, solange `most` es erlaubt. Alles in Bildpunkten.
+    static func betweenLines(_ window: ClosedRange<CGFloat>, words: [LabelWord], found: LabelFinder.Found, image: CGSize,
+                             most: CGFloat) -> ClosedRange<CGFloat> {
+        let own: Set<Int> = Set(found.listWords.map(\.line))
+        var spans: [Int: ClosedRange<CGFloat>] = [:]
+        for word in words + found.listWords {
+            let ys: [CGFloat] = (0..<4).map { word.corner($0).y * image.height }
+            guard let top = ys.min(), let bottom = ys.max() else { continue }
+            let old = spans[word.line] ?? top...bottom
+            spans[word.line] = min(old.lowerBound, top)...max(old.upperBound, bottom)
+        }
+        let list: [ClosedRange<CGFloat>] = spans.filter { own.contains($0.key) }.map(\.value)
+        let others: [ClosedRange<CGFloat>] = spans.filter { !own.contains($0.key) }.map(\.value)
+        guard let listTop = list.map(\.lowerBound).min(), let listBottom = list.map(\.upperBound).max() else { return window }
+        // So weit dürfen sich die Kästen zweier Zeilen überschneiden, ohne dass sich die Schrift berührt.
+        let slack: CGFloat = found.wordHeight * image.height * 0.3
+
+        func cut(_ y: CGFloat) -> [ClosedRange<CGFloat>] { others.filter { $0.lowerBound < y && $0.upperBound > y } }
+
+        var top = window.lowerBound
+        if let near = cut(top).map(\.upperBound).max() {
+            if near <= listTop + slack {
+                top = min(listTop, (near + listTop) / 2)
+            } else {
+                while let far = cut(top).map(\.lowerBound).min() { top = far }
+            }
+        }
+        var bottom = window.upperBound
+        if let near = cut(bottom).map(\.lowerBound).min() {
+            if near >= listBottom - slack {
+                bottom = max(listBottom, (near + listBottom) / 2)
+            } else {
+                while let far = cut(bottom).map(\.upperBound).max() { bottom = far }
+            }
+        }
+        top = max(0, top)
+        bottom = min(image.height, bottom)
+        return bottom > top && bottom - top <= most + 0.5 ? top...bottom : window
     }
 
     /// Mitte der Liste in die Mitte, ohne dass am Rand das Foto aufhört; ein kleineres Foto steht mittig.
@@ -277,7 +346,7 @@ struct LabelPhotoPlan: Equatable {
                                     isNeeded: result.worst != .fits || result.isHint)
         }
         guard let found = LabelFinder.find(items, in: words) else { return nil }
-        guard let crop = LabelCrop.fit(found, image: image, screen: screen) else { return nil }
+        guard let crop = LabelCrop.fit(found, image: image, screen: screen, words: words) else { return nil }
         return LabelPhotoPlan(found: found, crop: crop)
     }
 }

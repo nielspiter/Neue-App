@@ -176,17 +176,26 @@ struct WholeBlocks: Layout {
     let viewport: CGFloat
 
     /// Obere Kanten der Blöcke und die ganze Höhe.
-    static func tops(_ heights: [CGFloat], viewport: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+    /// - Parameter free: Blöcke, die angeschnitten sein dürfen (langer Text); sie rücken nie weg.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat, free: Set<Int> = []) -> (tops: [CGFloat], total: CGFloat) {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
-        for height in heights {
+        for (index, height) in heights.enumerated() {
             // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
             let isCut = y > 0 && y < viewport && y + height > viewport + 0.5
-            if isCut && height <= viewport { y = viewport }
+            if isCut && height <= viewport && !free.contains(index) { y = viewport }
             tops.append(y)
             y += height
         }
         return (tops, y)
+    }
+
+    struct Free: LayoutValueKey {
+        static let defaultValue = false
+    }
+
+    private func free(_ subviews: Subviews) -> Set<Int> {
+        Set(subviews.indices.filter { subviews[$0][Free.self] })
     }
 
     private func heights(_ subviews: Subviews, width: CGFloat?) -> [CGFloat] {
@@ -196,11 +205,11 @@ struct WholeBlocks: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         let width: CGFloat = proposal.width ?? ideal
-        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport).total)
+        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport, free: free(subviews)).total)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport).tops
+        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport, free: free(subviews)).tops
         for (index, subview) in subviews.enumerated() {
             subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
                           proposal: ProposedViewSize(width: bounds.width, height: nil))

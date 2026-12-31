@@ -293,6 +293,7 @@
 "brief.animal" = "animale non indicato";
 "brief.origin" = "origine non indicata";
 "brief.disputed" = "discusso, dubbio per te";
+"brief.hint" = "non dubbio per te";
 "brief.disputed.avoid" = "discusso, escluso per te";
 "brief.slaughter" = "macellazione non indicata";
 "brief.rennet" = "caglio non indicato";

@@ -30,5 +30,6 @@ final class ZKStyleTests: XCTestCase {
         XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "Passt genau")
         XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "Höher als der Ausschnitt")
         XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: .infinity).tops, [0, 300])
+        XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: 500, free: [1]).tops, [0, 300], "Langer Text darf angeschnitten sein")
     }
 }

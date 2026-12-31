@@ -293,6 +293,7 @@
 "brief.animal" = "brak gatunku zwierzęcia";
 "brief.origin" = "brak pochodzenia";
 "brief.disputed" = "sporne, dla ciebie wątpliwe";
+"brief.hint" = "u ciebie nie wątpliwe";
 "brief.disputed.avoid" = "sporne, u ciebie wykluczone";
 "brief.slaughter" = "ubój niewyjaśniony";
 "brief.rennet" = "podpuszczka niewyjaśniona";

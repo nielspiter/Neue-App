@@ -293,6 +293,7 @@
 "brief.animal" = "diersoort ontbreekt";
 "brief.origin" = "herkomst ontbreekt";
 "brief.disputed" = "omstreden, voor jou twijfelachtig";
+"brief.hint" = "voor jou niet twijfelachtig";
 "brief.disputed.avoid" = "omstreden, voor jou uitgesloten";
 "brief.slaughter" = "slacht onbekend";
 "brief.rennet" = "stremsel onbekend";

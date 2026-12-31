@@ -293,6 +293,7 @@
 "brief.animal" = "falta o animal";
 "brief.origin" = "falta a origem";
 "brief.disputed" = "discutível, duvidoso para ti";
+"brief.hint" = "não duvidoso para ti";
 "brief.disputed.avoid" = "discutível, excluído para ti";
 "brief.slaughter" = "abate por esclarecer";
 "brief.rennet" = "coalho por esclarecer";

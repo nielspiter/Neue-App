@@ -293,6 +293,7 @@
 "brief.animal" = "Tierart fehlt";
 "brief.origin" = "Herkunft fehlt";
 "brief.disputed" = "strittig, bei dir fraglich";
+"brief.hint" = "bei dir nicht fraglich";
 "brief.disputed.avoid" = "strittig, bei dir ausgeschlossen";
 "brief.slaughter" = "Schlachtung offen";
 "brief.rennet" = "Lab ungeklärt";
