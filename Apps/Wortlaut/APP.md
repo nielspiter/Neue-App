@@ -85,10 +85,10 @@ Ton und Text werden von der App nie übertragen.
   auf der bisherigen aufgebaut, aus dem gesprochenen Satz (violette Sprechblase, `SpeechBubble`) wird die Aufgabe, „verlängert sich“ steht nur in der Zeile unter dem Knopf; ohne Zusammenfassung vier Gesprächsstreifen untereinander (`DemoData.week`) und der
   Hinweis mit eigenem Platz über den Häkchen. Tarife und Zeitstrahl unverändert. Bei großer Schrift bleibt der Aufbau der bisherigen Seite, nur mit diesem Bild. Profil: Gesamtdauer 46, flacheres Bild, Einstellungen in drei Gruppen. Gespräche: nur das neueste mit Sprechblase statt Faden, ganzer Satz, Spitze an seiner Stelle im Streifen. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
-- Neue Gestaltung der Abschrift (`TalkView.swift`, nur `LookVariant.bold`): Sprechblasen, „Ich“ rechts, andere links; die gehörte Stelle ist die
-  große Blase, ihre Spitze (`TalkTail`) zeigt auf ihr Stück im ganzen Streifen. Name in jeder Blase, sobald mehr als eine andere Person spricht oder
-  Namen fehlen (`TalkNames`); jede Person hat eine eigene Farbe (`TalkTone`). „Markiert“, Tempo und 15 Sekunden vor stehen im Menü „…“, Tempo, Zeit und
-  Vorspringen dazu über den Tasten, sobald gehört oder gesprungen wurde. Weit springt man mit dem Streifen. `-demoShort YES`: kurze Aufnahme.
+- Neue Gestaltung der Abschrift (`TalkView.swift`, nur `LookVariant.bold`): ruhige Sprechblasen, „Ich“ rechts, andere links; die gehörte Stelle ist
+  etwas größer und trägt eine farbige Kante. Name in jeder Blase, sobald mehr als eine andere Person spricht oder Namen fehlen (`TalkNames`); jede
+  Person hat eine eigene Farbe (`TalkTone`). Unten eine Leiste mit Zeit, Dauer und Sprecherfarben in 20 Feldern ohne Splitter (`TalkTrack`,
+  `TalkPiece`), darunter Tempo, 15 Sekunden zurück, Abspielen, 15 Sekunden vor, Fähnchen. „Markiert“ ist ein Reiter. `-demoShort YES`: kurze Aufnahme.
 
 ## Wünsche an den Kern
 1. `CoreSettingsView` ohne Block „Fotos und KI-Dienst“ für Apps, die nichts übertragen (Wortlaut hat deshalb eine

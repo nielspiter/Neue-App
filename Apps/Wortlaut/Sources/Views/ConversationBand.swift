@@ -55,8 +55,6 @@ struct ConversationBand: View, Animatable {
     var settle: Double = 1
     /// Die neuen Namen waren schon als blasser Vorschlag zu sehen: Dann bleibt alles an seinem Platz, und nur die Tinte läuft hinein.
     var fillsInPlace = false
-    /// Eigene Farbe eines Stücks nach Stimme und Zeit (neue Abschrift ab drei Personen); `nil` = die übliche.
-    var tones: ((Band.Voice, Double) -> Color?)?
 
     var animatableData: Double {
         get { settle }
@@ -124,7 +122,7 @@ struct ConversationBand: View, Animatable {
                 draw(piece.voice, in: rect, isLit: isLit, context: ink)
                 continue
             }
-            draw(piece.voice, in: rects[index], isLit: isLit, own: own(piece, layout), context: context)
+            draw(piece.voice, in: rects[index], isLit: isLit, context: context)
             drawTime(of: piece, in: rects[index], layout: layout, context: context)
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
@@ -132,7 +130,7 @@ struct ConversationBand: View, Animatable {
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
         // Seine Zeit steht schon groß darunter.
         if let marker {
-            Self.draw(marker, own: pieces.indices.contains(marker.index) ? own(pieces[marker.index], layout) : nil, in: context)
+            Self.draw(marker, in: context)
             let flags: [CGFloat] = showsFlags ? band.marks.map { Self.flagPlace($0, in: band, layout: layout, width: size.width) } : []
             if showsTip, let tip = Self.tip(of: marker, top: top, width: size.width, flags: flags) {
                 context.fill(Path(ellipseIn: tip), with: .color(Self.ringColor(marker.voice)))
@@ -200,14 +198,9 @@ struct ConversationBand: View, Animatable {
         return marker(at: time, in: band, layout: layout, pieces: pieces, rects: rects, width: width, grows: rows.growsMarker)
     }
 
-    private func own(_ piece: BandLayout.Piece, _ layout: BandLayout) -> Color? {
-        guard let tones else { return nil }
-        return tones(piece.voice, layout.time(at: (piece.from + piece.to) / 2))
-    }
-
-    private static func draw(_ marker: Marker, own: Color? = nil, in context: GraphicsContext) {
+    private static func draw(_ marker: Marker, in context: GraphicsContext) {
         let corner = min(marker.rect.height >= 24 ? 6 : 5, marker.rect.width / 2)
-        context.fill(Path(roundedRect: marker.rect, cornerRadius: corner), with: .color(own ?? ringColor(marker.voice)))
+        context.fill(Path(roundedRect: marker.rect, cornerRadius: corner), with: .color(ringColor(marker.voice)))
         guard marker.radius > 0 else { return }
         let dot = CGRect(x: marker.dot.x, y: marker.dot.y, width: 0, height: 0).insetBy(dx: -marker.radius, dy: -marker.radius)
         context.fill(Path(ellipseIn: dot), with: .color(P.paper))
@@ -228,9 +221,9 @@ struct ConversationBand: View, Animatable {
     }
 
     /// `isLit`: `nil` = es gibt keine Fundstellen.
-    private func draw(_ voice: Band.Voice, in rect: CGRect, isLit: Bool?, own: Color? = nil, context: GraphicsContext) {
+    private func draw(_ voice: Band.Voice, in rect: CGRect, isLit: Bool?, context: GraphicsContext) {
         let radius: CGFloat = rect.height >= 24 ? 6 : rect.height >= 13 ? 3.5 : 2.5
-        var tone: Color = own ?? Self.color(voice)
+        var tone: Color = Self.color(voice)
         // Das Grau ohne Namen ist selbst schon blass; eine Fundstelle braucht mehr Kraft.
         if isLit == true, voice == .unknown { tone = P.muted }
         context.fill(Path(roundedRect: rect, cornerRadius: min(radius, rect.width / 2)), with: .color(tone.opacity(isLit == false ? 0.3 : 1)))

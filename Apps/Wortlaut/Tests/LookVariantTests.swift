@@ -112,7 +112,7 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Farbe steht nie allein: Zu zweit sagt es die Seite und die Zeile über dem Streifen, sonst der Name in jeder Blase.
+    /// Farbe steht nie allein: Zu zweit sagt es die Seite und die Zeile über den Blasen, sonst der Name in jeder Blase.
     func testNamesStandInEveryBubbleFromThreePeopleOn() {
         XCTAssertFalse(TalkNames(talk(["Dr. Brandt", Speaker.me])).showsInBubbles)
         XCTAssertFalse(TalkNames(talk(["Dr. Brandt"])).showsInBubbles)
@@ -130,34 +130,59 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(names.tone(of: "C"), TalkTone.others[2])
         XCTAssertEqual(names.tone(of: Speaker.me), .me)
         XCTAssertEqual(names.tone(of: nil), .unnamed)
-        // Dieselbe Farbe im Streifen, obwohl sich B und C dort eine Reihe teilen.
-        XCTAssertEqual(names.stripColor(.third, at: 25), TalkTone.others[1].strip)
-        XCTAssertEqual(names.stripColor(.third, at: 34), TalkTone.others[2].strip)
-        XCTAssertNil(names.stripColor(.first, at: 5))
-        XCTAssertNil(names.stripColor(.me, at: 15))
         let many = TalkNames(talk((0..<20).map { "P\($0)" }))
         XCTAssertEqual(many.tone(of: "P19"), TalkTone.others[19 % TalkTone.others.count])
     }
 
-    /// Auch ganz am Rand zeigt die Spitze auf ihr Stück, und der Ansatz bleibt an der Blase.
-    func testBubbleTailStaysOnTheBubble() {
-        for tip: CGFloat in [2, 9, 19, 30, 167, 320, 333] {
-            let base = TalkTail.base(tip: tip, width: 335)
-            XCTAssertGreaterThanOrEqual(base.lowerBound, 0)
-            XCTAssertLessThanOrEqual(base.upperBound, 335)
-            XCTAssertTrue(base.contains(tip), "\(tip)")
+    /// Die Leiste hat keine Splitter: Jedes Stück ist mindestens ein Feld lang, und sie reicht ohne Lücke von Anfang bis Ende.
+    func testTrackHasNoSplinters() throws {
+        let segments = DemoData.appointment()
+        let pieces = TalkPiece.list(segments, duration: DemoData.appointmentLength)
+        XCTAssertEqual(try XCTUnwrap(pieces.first).from, 0)
+        XCTAssertEqual(try XCTUnwrap(pieces.last).to, 1, accuracy: 0.000_1)
+        for piece in pieces { XCTAssertGreaterThanOrEqual(piece.to - piece.from, 1 / Double(TalkPiece.fields) - 0.000_1) }
+        for (left, right) in zip(pieces, pieces.dropFirst()) {
+            XCTAssertEqual(left.to, right.from, accuracy: 0.000_1)
+            XCTAssertNotEqual(left.speaker, right.speaker)
         }
-        XCTAssertEqual(TalkTail.base(tip: 9, width: 335).lowerBound, 0)
-        XCTAssertEqual(TalkTail.base(tip: 330, width: 335).upperBound, 335)
+        XCTAssertEqual(Set(pieces.map(\.speaker)).count, 2, "beide Stimmen sind zu sehen")
+    }
+
+    /// Wer nur einmal kurz spricht, fehlt nicht; Stille und fehlende Namen sind zu unterscheiden.
+    func testTrackShowsEveryoneAndSilence() {
+        let segments = [Segment(start: 0, end: 60, text: "Satz", speaker: "A"), Segment(start: 60, end: 61, text: "Ja", speaker: Speaker.me),
+                        Segment(start: 61, end: 100, text: "Satz", speaker: "A"), Segment(start: 150, end: 200, text: "Satz")]
+        let pieces = TalkPiece.list(segments, duration: 200)
+        XCTAssertTrue(pieces.contains { $0.speaker == Speaker.me })
+        XCTAssertTrue(pieces.contains { $0.speaker == nil && $0.from <= 0.51 && $0.to >= 0.74 }, "Stille")
+        XCTAssertEqual(pieces.last?.speaker, "", "ohne Namen")
+        XCTAssertTrue(TalkPiece.list([], duration: 0).isEmpty)
+        XCTAssertEqual(TalkPiece.list([], duration: 10), [TalkPiece(from: 0, to: 1, speaker: nil)])
+    }
+
+    /// Unten ist keine Zeile halb zu lesen, sehr hohe Blasen bleiben stehen.
+    func testBubblesFadeBehindThePlayer() {
+        XCTAssertEqual(TalkEdge.opacity(bottom: 500, height: 80, limit: 600), 1)
+        XCTAssertEqual(TalkEdge.opacity(bottom: 604, height: 80, limit: 600), 1)
+        XCTAssertEqual(TalkEdge.opacity(bottom: 640, height: 80, limit: 600), 0.02, accuracy: 0.001)
+        XCTAssertEqual(TalkEdge.opacity(bottom: 640, height: 300, limit: 600), 1)
+        XCTAssertEqual(TalkEdge.opacity(bottom: 640, height: 80, limit: .infinity), 1, "noch nicht gemessen")
     }
 
     @MainActor
-    func testSpeedFromTheMenu() {
+    func testHeardBubbleIsOnlyALittleLarger() {
+        XCTAssertEqual(TalkRow.textSize(80, isFocus: true), 20)
+        XCTAssertEqual(TalkRow.textSize(80, isFocus: false), 17)
+        XCTAssertEqual(TalkRow.textSize(400, isFocus: true), 17, "sehr lange Absätze wachsen nicht")
+    }
+
+    @MainActor
+    func testSpeedKeyGoesThroughAllSpeeds() {
         let player = Player()
-        player.setRate(1.5)
-        XCTAssertEqual(player.rate, 1.5)
-        player.setRate(7)
-        XCTAssertEqual(player.rate, 1.5, "nur die angebotenen Werte")
+        for rate in [Float(1.25), 1.5, 2, 1] {
+            player.cycleRate()
+            XCTAssertEqual(player.rate, rate)
+        }
     }
 
     /// Der Ansatz der Spitze bleibt auch ganz links und rechts zwischen den runden Ecken.

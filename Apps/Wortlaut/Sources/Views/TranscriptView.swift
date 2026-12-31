@@ -57,8 +57,8 @@ struct TranscriptView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Neue Gestaltung: Sprechblasen (`TalkView.swift`).
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
-    /// Es wurde gehört oder gesprungen: Dann stehen Tempo, Zeit und 15 Sekunden vor über den Tasten.
-    @State private var hasPlayed = false
+    /// Oberkante des Abspielers auf dem Bildschirm; darunter blenden die Sprechblasen aus.
+    @State private var playerTop: CGFloat = .infinity
 
     enum Tab: Hashable { case text, summary, marked }
     private typealias P = AppRecipe.Palette
@@ -268,6 +268,12 @@ struct TranscriptView: View {
         .background {
             P.paper.ignoresSafeArea(edges: .bottom)
         }
+        .background(GeometryReader { geo in
+            let top: CGFloat = geo.frame(in: .global).minY
+            Color.clear
+                .onAppear { playerTop = top }
+                .onChange(of: top) { _, top in playerTop = top }
+        })
         // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein. Niedriger als eine Zeile, damit kein Knopf im Text
         // halb ausgeblendet aussieht.
         .overlay(alignment: .top) {
@@ -282,8 +288,11 @@ struct TranscriptView: View {
     @ViewBuilder private func playerKeys(_ proxy: ScrollViewProxy) -> some View {
         let duration: Double = BandCache.band(for: conversation).duration
         if isBold {
-            TalkPlayer(player: player, duration: duration, note: playerNote, isMarked: { isMarked($0) }, canMark: !segments.isEmpty,
-                       onMark: { markCurrent() }, onMove: { followAgain(proxy) }, hasPlayed: $hasPlayed)
+            let cuts: [Double] = gaps.filter { $0.kind == .crash || $0.end - $0.start < 0.01 }.map(\.start)
+            TalkPlayer(player: player, note: playerNote,
+                       track: TalkTrack(player: player, duration: duration, pieces: TalkPiece.list(segments, duration: duration),
+                                        names: TalkNames(segments), cuts: cuts, isSpoken: showsTalk || segments.isEmpty) { jump(to: $0, proxy) },
+                       isMarked: { isMarked($0) }, canMark: !segments.isEmpty, onMark: { markCurrent() }, onMove: { followAgain(proxy) })
         } else {
             PlayerBand(player: player, duration: duration, note: playerNote, isMarked: { isMarked($0) }, canMark: !segments.isEmpty,
                        onMark: { markCurrent() }, onMove: { followAgain(proxy) }, onSeek: { jump(to: $0, proxy) })
@@ -346,7 +355,7 @@ struct TranscriptView: View {
             DispatchQueue.main.async {
                 guard number == scroll.jumps, tab == .text else { return stopJump(number) }
                 // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
-                let aim = JumpAim(goal: scroll.tabHeight, view: scroll.viewHeight, guess: (isBold ? 56 : 40) + CGFloat(target.text.count / 27 + 1) * 32,
+                let aim = JumpAim(goal: scroll.tabHeight, view: scroll.viewHeight, guess: guess(target),
                                   now: look(at: target))
                 withAnimation(motion) {
                     if isFirst { proxy.scrollTo(Self.titleID, anchor: .top) } else { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: aim.share)) }
@@ -354,6 +363,12 @@ struct TranscriptView: View {
                 if isFirst { finish(number, after: 0.5) } else { settle(target, number: number, aim: aim, after: 0.3, proxy) }
             }
         }
+    }
+
+    /// Geschätzte Höhe eines Absatzes, solange er nicht gezeichnet ist.
+    private func guess(_ target: Segment) -> CGFloat {
+        let count: Int = target.text.count
+        return isBold ? 29 + CGFloat(count / 28 + 1) * 26 : 40 + CGFloat(count / 27 + 1) * 32
     }
 
     private var motion: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.25) }
@@ -457,7 +472,7 @@ struct TranscriptView: View {
                     .padding(.top, 10)
             }
             if showsTalk {
-                talkHead(proxy)
+                talkLegend
             } else if !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
@@ -468,7 +483,7 @@ struct TranscriptView: View {
             }
         }
         .background(alignment: .bottom) {
-            Rectangle().fill(P.line).frame(height: 1).opacity(isScrolled && threaded == nil ? 1 : 0)
+            Rectangle().fill(P.line).frame(height: 1).opacity(isScrolled && (showsTalk || threaded == nil) ? 1 : 0)
         }
         .background(P.paper)
         .background(HeightReader { scroll.tabHeight = $0 })
@@ -481,17 +496,14 @@ struct TranscriptView: View {
     /// Die Abschrift als Sprechblasen; „Markiert“ und Zusammenfassung behalten ihren Kopf.
     private var showsTalk: Bool { isBold && tab == .text && !segments.isEmpty }
 
-    private func talkHead(_ proxy: ScrollViewProxy) -> some View {
+    /// Fehlen Namen, steht an dieser Stelle „Wer spricht?“; bei sehr großer Schrift stehen die Namen nur in den Blasen.
+    @ViewBuilder private var talkLegend: some View {
         let names = TalkNames(segments)
-        // Fehlen Namen, steht an dieser Stelle „Wer spricht?“; bei sehr großer Schrift stehen die Namen nur in den Blasen.
-        let showsPeople: Bool = !names.hasUnnamed && !typeSize.isAccessibilitySize
-        return TalkHead(player: player, band: BandCache.band(for: conversation), people: BandCache.people(for: conversation), names: names,
-                        focus: threaded, cuts: cutLabels, showsPeople: showsPeople) { time in
-            hasPlayed = true
-            jump(to: time, proxy)
+        if !names.hasUnnamed, !typeSize.isAccessibilitySize {
+            TalkLegend(people: BandCache.people(for: conversation), names: names)
+                .padding(.top, 10).padding(.bottom, 6)
+                .padding(.horizontal, AppRecipe.margin)
         }
-            .padding(.top, showsPeople ? 9 : 0)
-            .padding(.horizontal, AppRecipe.margin)
     }
 
     /// Farben und Namen nur in der Zusammenfassung (in der Abschrift steht der Name an jedem Absatz) und nur, wo Platz ist.
@@ -512,7 +524,7 @@ struct TranscriptView: View {
     /// alle drei ganz nebeneinander, steht der gewählte allein da und öffnet die Auswahl.
     private var tabBar: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: isBold ? 26 : 22) { tabButtons }
+            HStack(spacing: 22) { tabButtons }
             HStack(spacing: 14) { tabButtons }
             tabMenu
         }
@@ -538,8 +550,7 @@ struct TranscriptView: View {
 
     @ViewBuilder private var tabButtons: some View {
         tabButton(tabTitle(.text), .text)
-        // In der neuen Gestaltung steht „Markiert“ im Menü „…“ und hier nur, solange es offen ist.
-        if !isBold || tab == .marked { tabButton(tabTitle(.marked), .marked) }
+        tabButton(tabTitle(.marked), .marked)
         tabButton(tabTitle(.summary), .summary)
     }
 
@@ -700,7 +711,8 @@ struct TranscriptView: View {
         let isFocus: Bool = tab == .text && segment.id == focusID
         if let talk {
             TalkRow(segment: segment, tone: talk.tone(of: segment.speaker),
-                    showsName: talk.showsInBubbles || (named && typeSize.isAccessibilitySize), isFocus: isFocus, player: player,
+                    showsName: talk.showsInBubbles || (named && typeSize.isAccessibilitySize), isFocus: isFocus,
+                    isFollowing: isFollowing, limit: playerTop, player: player,
                     onSpeaker: { speakerFor = segment }, onPlay: { play(segment) }, onEdit: { edit(segment) })
         } else {
             ParagraphRow(segment: segment, voice: voice, showsWho: named, isAtThread: isFocus, isLarge: isLarge, player: player,
@@ -1079,7 +1091,6 @@ struct TranscriptView: View {
                 Section(metaLine) {
                     Button(T("transcript.rename"), systemImage: "pencil") { newTitle = conversation.title; renaming = true }
                 }
-                if isBold { boldMenu }
                 if player.hasAudio, !isBusy {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
                 }
@@ -1111,25 +1122,6 @@ struct TranscriptView: View {
                     .foregroundStyle(P.ink)
             }
             .accessibilityLabel(T("common.more"))
-        }
-    }
-
-    /// Was in der neuen Gestaltung nicht mehr fest auf der Seite steht: die markierten Stellen, das Tempo und 15 Sekunden vor.
-    private var boldMenu: some View {
-        Section {
-            Button(markedTitle, systemImage: "flag") { tab = .marked }
-            if player.hasAudio {
-                Button(T("player.forward"), systemImage: "goforward.15") {
-                    hasPlayed = true
-                    summaryJump = min(player.duration, player.currentTime + 15)
-                }
-                Picker(selection: Binding(get: { player.rate }, set: { player.setRate($0) })) {
-                    ForEach(Player.rates, id: \.self) { Text(Player.rateText($0)).tag($0) }
-                } label: {
-                    Label(T("player.rate"), systemImage: "speedometer")
-                }
-                .pickerStyle(.menu)
-            }
         }
     }
 
@@ -1987,13 +1979,13 @@ enum SeekPlace {
     static let knob: CGFloat = 12
 
     /// Linke Kante des Knopfs.
-    static func x(of time: Double, duration: Double, width: CGFloat) -> CGFloat {
+    static func x(of time: Double, duration: Double, width: CGFloat, knob: CGFloat = SeekPlace.knob) -> CGFloat {
         guard duration > 0, width > knob else { return 0 }
         return CGFloat(min(1, max(0, time / duration))) * (width - knob)
     }
 
     /// Die Zeit unter dem Finger.
-    static func time(at x: CGFloat, duration: Double, width: CGFloat) -> Double {
+    static func time(at x: CGFloat, duration: Double, width: CGFloat, knob: CGFloat = SeekPlace.knob) -> Double {
         guard width > knob else { return 0 }
         return Double(min(1, max(0, (x - knob / 2) / (width - knob)))) * duration
     }
