@@ -321,3 +321,4 @@
 "keep.failed.text" = "Wszystko jest tak jak wcześniej. Pamięć iPhone’a może być pełna. Zwolnij trochę miejsca i spróbuj ponownie.";
 "me.restore.offline" = "Nie udało się połączyć z App Store. Sprawdź połączenie z internetem i spróbuj ponownie.";
 "plus.failed" = "Zakup się nie powiódł. Sprawdź połączenie z internetem i spróbuj ponownie.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";

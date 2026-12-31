@@ -241,7 +241,7 @@ final class LibraryTests: XCTestCase {
     func testKleingedrucktesNenntTagUndBetrag() {
         let today = Date(timeIntervalSince1970: 1_797_900_000)
         let text = PlusView.terms(price: "24,99 €", isYear: true, trialDays: 7, today: today)
-        XCTAssertTrue(text.contains("24,99 €"))
+        XCTAssertTrue(text.contains(T("paywall.renewsLine", T("plus.amount.year", "24,99 €"))), "Betrag, Zeitraum und Verlängerung")
         let day = TextLanguage.calendar.date(byAdding: .day, value: 7, to: today)!
         XCTAssertTrue(text.contains(day.formatted(.appDate.day().month(.wide).year())))
         XCTAssertFalse(PlusView.terms(price: "3,99 €", isYear: false, trialDays: 0, today: today).contains(T("plus.try", 7)))
@@ -285,8 +285,8 @@ final class LibraryTests: XCTestCase {
     /// D4: Der Knopf nennt, was nach den Gratis-Tagen kommt; ohne Gratis-Tage kein Versprechen.
     func testKnopfNenntDenPreis() {
         let year = PlusView.buttonCost(price: "24,99 €", isYear: true, trialDays: 7)
-        XCTAssertEqual(year, T("plus.then", T("plus.amount.year", "24,99 €")))
-        XCTAssertEqual(PlusView.buttonCost(price: "3,99 €", isYear: false, trialDays: 0), T("plus.amount.month", "3,99 €"))
+        XCTAssertEqual(year, T("paywall.renewsLine", T("plus.then", T("plus.amount.year", "24,99 €"))))
+        XCTAssertEqual(PlusView.buttonCost(price: "3,99 €", isYear: false, trialDays: 0), T("paywall.renewsLine", T("plus.amount.month", "3,99 €")))
     }
 
     /// R5: „Alle Einheiten löschen“ räumt Einheiten, Runden, die Sicherung und alle Dateien zum Teilen weg. Was bleibt, steht in `kept`.

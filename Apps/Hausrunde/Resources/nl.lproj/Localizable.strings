@@ -321,3 +321,4 @@
 "keep.failed.text" = "Alles is nog zoals het was. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
 "me.restore.offline" = "De App Store was niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.";
 "plus.failed" = "De aankoop is niet gelukt. Controleer je internetverbinding en probeer het opnieuw.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

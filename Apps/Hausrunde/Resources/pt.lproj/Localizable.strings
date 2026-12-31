@@ -321,3 +321,4 @@
 "keep.failed.text" = "Tudo continua como antes. O armazenamento do iPhone pode estar cheio. Libere espaço e tente de novo.";
 "me.restore.offline" = "Não foi possível contactar a App Store. Verifique a ligação à internet e tente de novo.";
 "plus.failed" = "A compra não foi concluída. Verifique a ligação à internet e tente de novo.";
+"paywall.renewsLine" = "%@, renova automaticamente";

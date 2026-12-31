@@ -222,10 +222,10 @@ struct PlusView: View {
 
     private var isYear: Bool { yearly && year != nil || month == nil }
 
-    /// „danach 24,99 € im Jahr“; ohne Gratis-Tage nur Betrag und Zeitraum.
+    /// „danach 24,99 € im Jahr, verlängert sich“; ohne Gratis-Tage ohne „danach“.
     static func buttonCost(price: String, isYear: Bool, trialDays: Int) -> String {
         let amount = T(isYear ? "plus.amount.year" : "plus.amount.month", price)
-        return trialDays > 0 ? T("plus.then", amount) : amount
+        return T("paywall.renewsLine", trialDays > 0 ? T("plus.then", amount) : amount)
     }
 
     private var small: some View {
@@ -266,8 +266,8 @@ struct PlusView: View {
         let amount = T(isYear ? "plus.amount.year" : "plus.amount.month", price)
         guard trialDays > 0 else { return T("plus.fine", amount) }
         let day = TextLanguage.calendar.date(byAdding: .day, value: trialDays, to: today) ?? today
-        // Betrag, Tag und der Weg zum Kündigen, mit den Namen, die in der App stehen.
-        return T("plus.fine.trial", day.formatted(.appDate.day().month(.wide).year()), amount,
+        // Betrag, Verlängerung, Tag und der Weg zum Kündigen, mit den Namen, die in der App stehen.
+        return T("plus.fine.trial", day.formatted(.appDate.day().month(.wide).year()), T("paywall.renewsLine", amount),
                  T("tab.me"), T("me.manage"))
     }
 
