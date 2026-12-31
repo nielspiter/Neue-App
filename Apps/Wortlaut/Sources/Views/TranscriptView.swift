@@ -54,6 +54,11 @@ struct TranscriptView: View {
     /// Es ist Text unter den festen Kopf gewandert.
     @State private var isScrolled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Sprechblasen (`TalkView.swift`).
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Es wurde gehört oder gesprungen: Dann stehen Tempo, Zeit und 15 Sekunden vor über den Tasten.
+    @State private var hasPlayed = false
 
     enum Tab: Hashable { case text, summary, marked }
     private typealias P = AppRecipe.Palette
@@ -175,6 +180,38 @@ struct TranscriptView: View {
         if segments.contains(where: { ($0.speaker ?? "").isEmpty }) { whoSpeaks.quietText() }
     }
 
+    /// Neue Gestaltung: Titel und darunter Tag, Uhrzeit und Dauer. Passt der Titel nicht in eine Zeile, bekommt er beide; die Angaben stehen
+    /// dann nur im Menü.
+    private var boldBarTitle: some View {
+        let date = conversation.createdAt
+        let details: String = [DayText.row(date, now: now), DayText.time(date), DurationText.full(conversation.duration)].joined(separator: ", ")
+        return ViewThatFits(in: .horizontal) {
+            titleOverDetails(details, size: 17, small: 14)
+            titleOverDetails(details, size: 15, small: 12.5)
+            Text(conversation.title)
+                .typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(width: max(120, UIScreen.main.bounds.width - 200), height: 44, alignment: .leading)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .onTapGesture { newTitle = conversation.title; renaming = true }
+        .accessibilityElement(children: .combine)
+        .accessibilityShowsLargeContentViewer { Text(conversation.title) }
+        .accessibilityAddTraits([.isButton, .isHeader])
+        .accessibilityHint(T("transcript.rename"))
+    }
+
+    private func titleOverDetails(_ details: String, size: CGFloat, small: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(conversation.title).typo(size, .semibold, relativeTo: .headline).foregroundStyle(P.ink).lineLimit(1)
+            Text(details).typo(small, relativeTo: .subheadline).foregroundStyle(P.muted).lineLimit(1)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
     /// Zwischen den oberen Knöpfen, bis zu zwei Zeilen. Ein Tipp benennt um; Tag, Dauer und Ordner stehen im Menü.
     private var barTitle: some View {
         Text(conversation.title)
@@ -223,12 +260,7 @@ struct TranscriptView: View {
                     .padding(.horizontal, AppRecipe.margin)
                     .padding(.top, 4).padding(.bottom, 6)
             }
-            PlayerBand(player: player, duration: BandCache.band(for: conversation).duration, note: playerNote,
-                       isMarked: { time in Self.paragraph(at: time, in: segments)?.marked == true },
-                       canMark: !segments.isEmpty,
-                       onMark: { if let segment = Self.paragraph(at: player.currentTime, in: segments) { toggleMark(segment) } },
-                       onMove: { followAgain(proxy) },
-                       onSeek: { jump(to: $0, proxy) })
+            playerKeys(proxy)
                 .padding(.horizontal, AppRecipe.margin)
                 .padding(.top, 10)
                 .padding(.bottom, ScreenEdge.gap(38))
@@ -245,6 +277,23 @@ struct TranscriptView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+    }
+
+    @ViewBuilder private func playerKeys(_ proxy: ScrollViewProxy) -> some View {
+        let duration: Double = BandCache.band(for: conversation).duration
+        if isBold {
+            TalkPlayer(player: player, duration: duration, note: playerNote, isMarked: { isMarked($0) }, canMark: !segments.isEmpty,
+                       onMark: { markCurrent() }, onMove: { followAgain(proxy) }, hasPlayed: $hasPlayed)
+        } else {
+            PlayerBand(player: player, duration: duration, note: playerNote, isMarked: { isMarked($0) }, canMark: !segments.isEmpty,
+                       onMark: { markCurrent() }, onMove: { followAgain(proxy) }, onSeek: { jump(to: $0, proxy) })
+        }
+    }
+
+    private func isMarked(_ time: Double) -> Bool { Self.paragraph(at: time, in: segments)?.marked == true }
+
+    private func markCurrent() {
+        if let segment = Self.paragraph(at: player.currentTime, in: segments) { toggleMark(segment) }
     }
 
     private var playerNote: String? {
@@ -297,7 +346,7 @@ struct TranscriptView: View {
             DispatchQueue.main.async {
                 guard number == scroll.jumps, tab == .text else { return stopJump(number) }
                 // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
-                let aim = JumpAim(goal: scroll.tabHeight, view: scroll.viewHeight, guess: 40 + CGFloat(target.text.count / 27 + 1) * 32,
+                let aim = JumpAim(goal: scroll.tabHeight, view: scroll.viewHeight, guess: (isBold ? 56 : 40) + CGFloat(target.text.count / 27 + 1) * 32,
                                   now: look(at: target))
                 withAnimation(motion) {
                     if isFirst { proxy.scrollTo(Self.titleID, anchor: .top) } else { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: aim.share)) }
@@ -401,13 +450,15 @@ struct TranscriptView: View {
     private func head(_ proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             tabBar
-            if !typeSize.isAccessibilitySize { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, 4) }
+            if !typeSize.isAccessibilitySize { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, showsTalk ? 0 : 4) }
             if showsLegend {
                 BandLegend(people: BandCache.people(for: conversation), isOneLine: true)
                     .padding(.horizontal, AppRecipe.margin)
                     .padding(.top, 10)
             }
-            if !segments.isEmpty {
+            if showsTalk {
+                talkHead(proxy)
+            } else if !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
                           names: BandLegend.groups(BandCache.people(for: conversation)),
@@ -425,6 +476,22 @@ struct TranscriptView: View {
             Color.clear.preference(key: ParagraphFrames.self,
                                    value: ParagraphFrames.Value(offset: 0, head: geo.frame(in: .named(Self.space)).maxY, frames: []))
         })
+    }
+
+    /// Die Abschrift als Sprechblasen; „Markiert“ und Zusammenfassung behalten ihren Kopf.
+    private var showsTalk: Bool { isBold && tab == .text && !segments.isEmpty }
+
+    private func talkHead(_ proxy: ScrollViewProxy) -> some View {
+        let names = TalkNames(segments)
+        // Fehlen Namen, steht an dieser Stelle „Wer spricht?“; bei sehr großer Schrift stehen die Namen nur in den Blasen.
+        let showsPeople: Bool = !names.hasUnnamed && !typeSize.isAccessibilitySize
+        return TalkHead(player: player, band: BandCache.band(for: conversation), people: BandCache.people(for: conversation), names: names,
+                        focus: threaded, cuts: cutLabels, showsPeople: showsPeople) { time in
+            hasPlayed = true
+            jump(to: time, proxy)
+        }
+            .padding(.top, showsPeople ? 9 : 0)
+            .padding(.horizontal, AppRecipe.margin)
     }
 
     /// Farben und Namen nur in der Zusammenfassung (in der Abschrift steht der Name an jedem Absatz) und nur, wo Platz ist.
@@ -445,7 +512,7 @@ struct TranscriptView: View {
     /// alle drei ganz nebeneinander, steht der gewählte allein da und öffnet die Auswahl.
     private var tabBar: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 22) { tabButtons }
+            HStack(spacing: isBold ? 26 : 22) { tabButtons }
             HStack(spacing: 14) { tabButtons }
             tabMenu
         }
@@ -471,7 +538,8 @@ struct TranscriptView: View {
 
     @ViewBuilder private var tabButtons: some View {
         tabButton(tabTitle(.text), .text)
-        tabButton(tabTitle(.marked), .marked)
+        // In der neuen Gestaltung steht „Markiert“ im Menü „…“ und hier nur, solange es offen ist.
+        if !isBold || tab == .marked { tabButton(tabTitle(.marked), .marked) }
         tabButton(tabTitle(.summary), .summary)
     }
 
@@ -556,6 +624,7 @@ struct TranscriptView: View {
     private var whoSpeaks: some View {
         Button { speakerFor = firstUnnamed } label: {
             ViewThatFits(in: .horizontal) {
+                if showsTalk { whoSpeaksWide }
                 HStack(spacing: 8) { whoSpeaksTexts }
                 VStack(alignment: .leading, spacing: 2) { whoSpeaksTexts }
             }
@@ -568,6 +637,17 @@ struct TranscriptView: View {
         .accessibilityIdentifier("transcript.whoSpeaks")
     }
 
+    /// Neue Gestaltung: die Frage links, die Antwort rechts.
+    private var whoSpeaksWide: some View {
+        HStack(spacing: 6) {
+            Text(T("transcript.whoSpeaks")).foregroundStyle(P.ink)
+            Spacer(minLength: 12)
+            Text(T("transcript.giveNames")).fontWeight(.semibold).foregroundStyle(P.ink)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.ink).iconSize().accessibilityHidden(true)
+        }
+        .lineLimit(1)
+    }
+
     @ViewBuilder
     private var whoSpeaksTexts: some View {
         Text(T("transcript.whoSpeaks")).foregroundStyle(P.muted)
@@ -577,13 +657,14 @@ struct TranscriptView: View {
     private func paragraphs(_ shown: [TranscriptEntry]) -> some View {
         let named = hasNames
         let voices = Band.voices(in: segments)
+        let names: TalkNames? = showsTalk ? TalkNames(segments) : nil
         // Der Satz zu den Zeiten steht nur einmal.
         let firstWithoutAudio = gaps.filter(GapText.hasNoAudio).min { $0.start < $1.start }?.id
         // Eigener LazyVStack: Bei stundenlangen Gesprächen wird nur gezeichnet, was zu sehen ist.
         return LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(shown) { entry in
                 switch entry {
-                case .paragraph(let segment): paragraph(segment, voice: Band.voice(of: segment, in: voices), named: named)
+                case .paragraph(let segment): paragraph(segment, voice: Band.voice(of: segment, in: voices), named: named, talk: names)
                 case .gap(let gap):
                     GapRow(gap: gap, clock: GapText.clock(gap, among: gaps, startedAt: conversation.createdAt),
                            explainsTimes: gap.id == firstWithoutAudio, isFilling: work.isFilling(gap.id), canFill: player.hasAudio && !isBusy) { fill(gap) }
@@ -593,9 +674,8 @@ struct TranscriptView: View {
         }
     }
 
-    private func paragraph(_ segment: Segment, voice: Band.Voice, named: Bool, isLarge: Bool = false) -> some View {
-        ParagraphRow(segment: segment, voice: voice, showsWho: named, isAtThread: tab == .text && segment.id == focusID, isLarge: isLarge, player: player,
-                     onSpeaker: { speakerFor = segment }, onPlay: { play(segment) }, onEdit: { edit(segment) })
+    private func paragraph(_ segment: Segment, voice: Band.Voice, named: Bool, isLarge: Bool = false, talk: TalkNames? = nil) -> some View {
+        row(segment, voice: voice, named: named, isLarge: isLarge, talk: talk)
             .background(GeometryReader { geo in
                 let frame = geo.frame(in: .named(Self.space))
                 Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, head: 0, frames: [
@@ -613,6 +693,19 @@ struct TranscriptView: View {
                 Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
                 Button(T("transcript.paragraph.delete"), systemImage: "trash", role: .destructive) { remove(segment) }
             }
+    }
+
+    @ViewBuilder
+    private func row(_ segment: Segment, voice: Band.Voice, named: Bool, isLarge: Bool, talk: TalkNames?) -> some View {
+        let isFocus: Bool = tab == .text && segment.id == focusID
+        if let talk {
+            TalkRow(segment: segment, tone: talk.tone(of: segment.speaker),
+                    showsName: talk.showsInBubbles || (named && typeSize.isAccessibilitySize), isFocus: isFocus, player: player,
+                    onSpeaker: { speakerFor = segment }, onPlay: { play(segment) }, onEdit: { edit(segment) })
+        } else {
+            ParagraphRow(segment: segment, voice: voice, showsWho: named, isAtThread: isFocus, isLarge: isLarge, player: player,
+                         onSpeaker: { speakerFor = segment }, onPlay: { play(segment) }, onEdit: { edit(segment) })
+        }
     }
 
     /// Tipp in den Text: Er lässt sich sofort ändern, dabei läuft kein Ton.
@@ -962,7 +1055,7 @@ struct TranscriptView: View {
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            barTitle
+            if isBold { boldBarTitle } else { barTitle }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
@@ -986,6 +1079,7 @@ struct TranscriptView: View {
                 Section(metaLine) {
                     Button(T("transcript.rename"), systemImage: "pencil") { newTitle = conversation.title; renaming = true }
                 }
+                if isBold { boldMenu }
                 if player.hasAudio, !isBusy {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
                 }
@@ -1017,6 +1111,25 @@ struct TranscriptView: View {
                     .foregroundStyle(P.ink)
             }
             .accessibilityLabel(T("common.more"))
+        }
+    }
+
+    /// Was in der neuen Gestaltung nicht mehr fest auf der Seite steht: die markierten Stellen, das Tempo und 15 Sekunden vor.
+    private var boldMenu: some View {
+        Section {
+            Button(markedTitle, systemImage: "flag") { tab = .marked }
+            if player.hasAudio {
+                Button(T("player.forward"), systemImage: "goforward.15") {
+                    hasPlayed = true
+                    summaryJump = min(player.duration, player.currentTime + 15)
+                }
+                Picker(selection: Binding(get: { player.rate }, set: { player.setRate($0) })) {
+                    ForEach(Player.rates, id: \.self) { Text(Player.rateText($0)).tag($0) }
+                } label: {
+                    Label(T("player.rate"), systemImage: "speedometer")
+                }
+                .pickerStyle(.menu)
+            }
         }
     }
 
@@ -1636,7 +1749,7 @@ struct ParagraphRow: View {
     /// Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab. Mit „en“ trennte iOS
     /// nach englischen Regeln („spä-ter“); für Indonesisch hat es kein Trennwörterbuch.
     /// Kopieren steht im Menü beim langen Druck (Textauswahl würde dieses Menü verdecken).
-    private struct WholeWords: ViewModifier {
+    struct WholeWords: ViewModifier {
         func body(content: Content) -> some View {
             content
                 .environment(\.locale, Locale(identifier: "en"))

@@ -71,6 +71,21 @@ ordner-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -startTab folders
 03-aufnahme-nur-ton-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -lookVariant bold
 03-aufnahme-nur-ton-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-aufnahme-nur-ton-polnisch-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState noSpeech -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold
+# Abschrift als Gespräch (Runde 18): „heute“ sind abschrift-anfang, 04-abschrift und 04-abschrift-drei-personen
+abschrift-anfang-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -lookVariant bold
+abschrift-kurz -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES -demoShort YES
+abschrift-kurz-neu-wenig -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES -demoShort YES -lookVariant bold
+04-abschrift-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 222 -lookVariant bold
+04b-abschrift-laeuft-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 345 -shotPlaying YES -lookVariant bold
+04-abschrift-drei-personen-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 4 -shotTime 90 -lookVariant bold
+04-abschrift-lang-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 2 -shotTime 2400 -lookVariant bold
+abschrift-anfang-neu-pl -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold
+abschrift-anfang-neu-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+abschrift-luecke-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298 -lookVariant bold
+dark
+abschrift-anfang-neu-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -lookVariant bold
+04-abschrift-drei-personen-neu-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 4 -shotTime 90 -lookVariant bold
+light
 # Engste Seiten in Französisch und Polnisch
 02-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
 01-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR

@@ -12,7 +12,7 @@ enum DemoData {
 
     /// Legt Ordner und Gespräche an und gibt sie zurück, das neueste zuerst. `-demoFresh YES`: das neueste ist frisch
     /// aufgenommen (ohne Namen, ohne Ordner), `-demoNaming YES`: die ersten 5 Absätze haben schon Namen, `-demoGap YES`: mit
-    /// einer Stelle ohne Text, `-demoBreak YES`: mit einer Unterbrechung ohne Ton, `-demoCount 2`: nur die ersten zwei.
+    /// einer Stelle ohne Text, `-demoBreak YES`: mit einer Unterbrechung ohne Ton, `-demoCount 2`: nur die ersten zwei, `-demoShort YES`: das neueste dauert nur gut eine Minute.
     @MainActor
     @discardableResult
     static func seed(into context: ModelContext, now: Date = AppClock.now) -> [Conversation] {
@@ -70,6 +70,11 @@ enum DemoData {
                 if index >= 5 { plain.speaker = nil }
                 return plain
             }
+        }
+        // Eine ganz kurze Aufnahme: nur die ersten sechs Absätze.
+        if defaults.bool(forKey: "demoShort") {
+            first.segments = Array(first.segments.prefix(6))
+            first.duration = first.segments.last?.end ?? first.duration
         }
         if defaults.bool(forKey: "demoGap") {
             let segments = first.segments

@@ -97,6 +97,18 @@ final class Player {
         player?.rate = rate
     }
 
+    /// Das Tempo aus dem Menü; nur die angebotenen Werte.
+    func setRate(_ value: Float) {
+        guard Self.rates.contains(value) else { return }
+        rate = value
+        player?.rate = value
+    }
+
+    /// „1,25×“ in der Schreibweise der App-Sprache.
+    static func rateText(_ rate: Float) -> String {
+        Double(rate).formatted(.number.precision(.fractionLength(0...2)).locale(AppLanguageChoice.locale)) + "×"
+    }
+
     func stop() {
         player?.stop()
         isPlaying = false

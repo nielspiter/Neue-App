@@ -104,6 +104,62 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(BubbleOverBand.withoutFlag(at: 15, in: band).spans, spans)
     }
 
+    // MARK: Abschrift als Gespräch
+
+    private func talk(_ speakers: [String?]) -> [Segment] {
+        speakers.enumerated().map { index, name in
+            Segment(start: Double(index) * 10, end: Double(index) * 10 + 9, text: "Satz", speaker: name)
+        }
+    }
+
+    /// Farbe steht nie allein: Zu zweit sagt es die Seite und die Zeile über dem Streifen, sonst der Name in jeder Blase.
+    func testNamesStandInEveryBubbleFromThreePeopleOn() {
+        XCTAssertFalse(TalkNames(talk(["Dr. Brandt", Speaker.me])).showsInBubbles)
+        XCTAssertFalse(TalkNames(talk(["Dr. Brandt"])).showsInBubbles)
+        XCTAssertTrue(TalkNames(talk(["A", Speaker.me, "B"])).showsInBubbles)
+        XCTAssertTrue(TalkNames(talk(["A", "B"])).showsInBubbles, "zwei andere stehen beide links")
+        XCTAssertTrue(TalkNames(talk(["A", nil])).showsInBubbles, "halb benannt")
+        XCTAssertFalse(TalkNames(talk([nil, "", nil])).showsInBubbles, "ganz ohne Namen fragt die Zeile darüber")
+        XCTAssertFalse(TalkNames([]).hasNames)
+    }
+
+    func testEveryPersonHasAnOwnColor() {
+        let names = TalkNames(talk(["A", Speaker.me, "B", "C", "A", nil]))
+        XCTAssertEqual(names.tone(of: "A"), TalkTone.others[0])
+        XCTAssertEqual(names.tone(of: "B"), TalkTone.others[1])
+        XCTAssertEqual(names.tone(of: "C"), TalkTone.others[2])
+        XCTAssertEqual(names.tone(of: Speaker.me), .me)
+        XCTAssertEqual(names.tone(of: nil), .unnamed)
+        // Dieselbe Farbe im Streifen, obwohl sich B und C dort eine Reihe teilen.
+        XCTAssertEqual(names.stripColor(.third, at: 25), TalkTone.others[1].strip)
+        XCTAssertEqual(names.stripColor(.third, at: 34), TalkTone.others[2].strip)
+        XCTAssertNil(names.stripColor(.first, at: 5))
+        XCTAssertNil(names.stripColor(.me, at: 15))
+        let many = TalkNames(talk((0..<20).map { "P\($0)" }))
+        XCTAssertEqual(many.tone(of: "P19"), TalkTone.others[19 % TalkTone.others.count])
+    }
+
+    /// Auch ganz am Rand zeigt die Spitze auf ihr Stück, und der Ansatz bleibt an der Blase.
+    func testBubbleTailStaysOnTheBubble() {
+        for tip: CGFloat in [2, 9, 19, 30, 167, 320, 333] {
+            let base = TalkTail.base(tip: tip, width: 335)
+            XCTAssertGreaterThanOrEqual(base.lowerBound, 0)
+            XCTAssertLessThanOrEqual(base.upperBound, 335)
+            XCTAssertTrue(base.contains(tip), "\(tip)")
+        }
+        XCTAssertEqual(TalkTail.base(tip: 9, width: 335).lowerBound, 0)
+        XCTAssertEqual(TalkTail.base(tip: 330, width: 335).upperBound, 335)
+    }
+
+    @MainActor
+    func testSpeedFromTheMenu() {
+        let player = Player()
+        player.setRate(1.5)
+        XCTAssertEqual(player.rate, 1.5)
+        player.setRate(7)
+        XCTAssertEqual(player.rate, 1.5, "nur die angebotenen Werte")
+    }
+
     /// Der Ansatz der Spitze bleibt auch ganz links und rechts zwischen den runden Ecken.
     func testTailStaysBetweenTheCorners() {
         for tip: CGFloat in [0, 29, 160, 334] {
