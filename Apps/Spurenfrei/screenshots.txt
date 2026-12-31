@@ -36,6 +36,15 @@ light
 3n-ergebnis-neu-kein-treffer -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia -lookVariant bold
 3n-ergebnis-neu-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -spurenfrei.activePerson mia -lookVariant bold
 3n-ergebnis-neu-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES -lookVariant bold
+3n-ergebnis-neu-alle-allergene -shotStage 2 -seedDemo YES -shotScan YES -shotProfile alle -lookVariant bold
+3n-ergebnis-neu-nur-enthalten -shotStage 2 -seedDemo YES -shotScan YES -shotProfile viele -lookVariant bold
+3n-ergebnis-neu-nur-spur -shotStage 2 -seedDemo YES -shotScan YES -shotProfile spur -lookVariant bold
+3n-ergebnis-neu-moeglich -shotStage 2 -seedDemo YES -shotScan YES -shotProfile moeglich -lookVariant bold
+3n-ergebnis-neu-kein-treffer-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -shotIngredients YES -spurenfrei.activePerson mia -lookVariant bold
+9n-pl-kein-treffer-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+9n-gross-kein-treffer-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9n-xxxl-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9n-xxxl-kein-treffer-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
 9n-pl-pruefen-neu -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 9n-pl-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 9n-gross-pruefen-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

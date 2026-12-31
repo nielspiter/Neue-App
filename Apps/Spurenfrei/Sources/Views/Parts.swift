@@ -347,6 +347,8 @@ struct VerdictHeader: View {
     /// Lauf 12 (L2): Der Bericht setzt den Vermerk selbst unter den Querverweis (der rote Treffer einer anderen
     /// Person steht direkt unter der Überschrift). false = kein Vermerk hier.
     var includesReadNote = true
+    /// Neue Gestaltung: „Kein Treffer“ ohne Zeichen, der gestrichelte Kreis darunter trägt die Aussage.
+    var showsSymbol = true
 
     var body: some View {
         let tone = VerdictTone.of(verdict)
@@ -358,7 +360,7 @@ struct VerdictHeader: View {
                     .foregroundStyle(Palette.blueGrey)
             }
             HStack(alignment: .center, spacing: noHit ? 10 : 12) {
-                if let symbol = VerdictHeader.symbol(for: verdict) {
+                if showsSymbol, let symbol = VerdictHeader.symbol(for: verdict) {
                     Image(systemName: symbol)
                         .font(.system(size: noHit ? noHitSymbolSize : symbolSize, weight: .bold))
                         .foregroundStyle(tone.symbolColor)
@@ -1306,17 +1308,59 @@ struct PersonRow: View {
     @Binding var activeID: String
     let check: Check?
     var siblings: [Check] = []
+    /// Neue Gestaltung direkt nach dem Foto: „Fertig“ steht in derselben Zeile statt in einer Titelleiste.
+    var onDone: (() -> Void)? = nil
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
-            if LookVariant.isBold(lookRaw, dynamicTypeSize) {
-                if people.count > 1 { BoldPersonPicker(people: people, activeID: $activeID) }
-            } else {
+        if LookVariant.isBold(lookRaw, dynamicTypeSize) {
+            bold
+        } else {
+            HStack(alignment: .center, spacing: 8) {
                 PersonPicker(people: people, activeID: $activeID)
+                Spacer(minLength: 0)
+                if let check { FavoriteButton(check: check, siblings: siblings) }
             }
-            Spacer(minLength: 0)
-            if let check { FavoriteButton(check: check, siblings: siblings) }
         }
+    }
+
+    /// Eine Zeile, wenn alles hineinpasst, sonst die Personen darunter.
+    private var bold: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 8) {
+                picker
+                Spacer(minLength: 0)
+                actions
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Spacer(minLength: 0)
+                    actions
+                }
+                picker
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var picker: some View {
+        if people.count > 1 { BoldPersonPicker(people: people, activeID: $activeID) }
+    }
+
+    private var actions: some View {
+        HStack(spacing: 18) {
+            if let check { FavoriteButton(check: check, siblings: siblings) }
+            if let onDone {
+                Button(action: onDone) {
+                    Text(T("result.done"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.petrol)
+                        .frame(minWidth: 44, minHeight: FavoriteButton.tapHeight, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .fixedSize()
     }
 }
 

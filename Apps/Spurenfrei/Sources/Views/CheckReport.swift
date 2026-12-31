@@ -31,6 +31,10 @@ struct CheckReport: View {
     var onSwitchPerson: ((String) -> Void)? = nil
     /// Lauf 12 (Y8): gespeicherte Person einer alten Prüfung für den Vermerk (nil = die gewählte Person).
     var readFor: ReadFor? = nil
+    /// Neue Gestaltung: Teller mit Urteil und Warnungen auf der Seite, alles Gelesene in der zweiten Ebene. Der Beleg der
+    /// bisherigen Gestaltung zeigt immer alles.
+    enum Part { case answer, details }
+    var part: Part = .answer
     @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
     @State private var showTranslations = true
@@ -56,7 +60,18 @@ struct CheckReport: View {
     /// Innenabstand des Papiers (Entwurf B: innen 22/20).
     static let paperPadding: CGFloat = 20
 
-    var body: some View {
+    @ViewBuilder
+    private var pageContent: some View {
+        if !isBold {
+            classicReport
+        } else if part == .answer {
+            boldAnswer
+        } else {
+            boldDetails
+        }
+    }
+
+    private var classicReport: some View {
         VStack(alignment: .leading, spacing: 22) {
             // Lauf 11 (H2): zuerst das Urteil, die geänderte Rezeptur darunter als Bernstein-Warnung (vorher über dem
             // Beleg). "Gleiche Allergene wie am …" nur, wenn die frühere Prüfung an einem anderen Tag war (Lauf 2).
@@ -65,11 +80,7 @@ struct CheckReport: View {
                                              hasBrand: !Matching.key(brand).isEmpty), id: \.self) { section in
                 switch section {
                 case .receipt:
-                    if isBold {
-                        boldReceipt
-                    } else {
-                        receipt.modifier(ReceiptPrint(isFresh: printSlot))
-                    }
+                    receipt.modifier(ReceiptPrint(isFresh: printSlot))
                 case .changes: changeCard(changes ?? [])
                 case .same: changeCard([])
                 }
@@ -81,6 +92,10 @@ struct CheckReport: View {
             if !others.isEmpty { othersSection(others) }
             notes
         }
+    }
+
+    var body: some View {
+        pageContent
         .sheet(item: $spot) { request in
             PhotoSpotView(image: request.image, term: request.term, reason: request.reason, title: request.title,
                           status: request.status, stage: request.stage, tracesMatter: request.tracesMatter)
@@ -655,9 +670,8 @@ struct CheckReport: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                        // Neue Gestaltung: ruhige Fläche ohne Rand; Zeichen und Urteil behalten ihre Farbe.
-                        .background(isBold ? BoldLook.fill : other.tone.tint, in: shape)
-                        .overlay(shape.strokeBorder(isBold ? Color.clear : other.color, lineWidth: CheckReport.alertBorder))
+                        .background(other.tone.tint, in: shape)
+                        .overlay(shape.strokeBorder(other.color, lineWidth: CheckReport.alertBorder))
                         .contentShape(shape)
                     }
                     .buttonStyle(.plain)
@@ -1353,103 +1367,108 @@ struct CheckReport: View {
 
 // MARK: Neue Gestaltung
 
-/// Ergebnis ohne Beleg (`LookVariant.bold`): Urteil mit Garantie-Hinweis, Teller mit den gefundenen Lebensmitteln, gelesene
-/// Liste mit Markierungen und Begründungen. Dieselben Aussagen und Schutzsätze wie im Beleg, jede nur einmal: „Keine Garantie“
-/// steht immer im Kopf (bei „Kein Treffer“ in der Überschrift). Eine Legende entfällt, weil Teller, Begründungen und
-/// Personenzeilen die Wörter „enthalten“, „Spur“ und „möglich“ ausschreiben.
+/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil mit Garantie-Hinweis, Teller, Warnungen. Zweite Ebene
+/// (`boldDetails`, hinter der Produktzeile): gelesene Liste, Fundstellen, weitere Allergene, Suchwörter, berichtigen, lange Hinweise.
 private extension CheckReport {
-    var boldReceipt: some View {
+    var boldAnswer: some View {
         let flagged: [CrossCheck] = CrossCheck.flagged(others, below: verdict.level)
-        return VStack(alignment: .leading, spacing: 20) {
+        return VStack(alignment: .leading, spacing: 12) {
             boldHead
             boldPlate
-            if verdict.level == .nothingFound { searchedLine }
             if showsNextStep && !verdict.hits.isEmpty { nextStepLine }
-            if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
+            if let open = CheckReport.openListText(verdict: verdict, analysis: analysis) { boldOpenList(open) }
             if CheckReport.showsNoTracesHint(verdict: verdict, analysis: analysis) { noTracesLine }
-            if !flagged.isEmpty { boldOthers(flagged) }
-            boldList
+            ForEach(flagged) { other in
+                OtherPersonCard(other: other, onSwitch: switchAction(to: other.id))
+            }
+            if CheckReport.showsChangeNotice(changes) { changeCard(changes ?? []) }
+            if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
         }
     }
 
     var boldHead: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
-                          includesReadNote: false)
+                          includesReadNote: false, showsSymbol: verdict.level != .nothingFound)
             if CheckReport.showsReadNote(verdict, readFor: readFor) {
                 ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,
                          showsTime: CheckReport.readNoteShowsTime)
             }
             if CheckReport.showsChangeNotice(changes) { changeNotice }
-            if let reason = CheckReport.reason(verdict, profile: profile, personName: personName, theme: theme) {
+            if let reason = CheckReport.boldReasonText(verdict, profile: profile, personName: personName, theme: theme) {
                 Text(reason)
                     .font(theme.font(.body))
                     .foregroundStyle(BoldLook.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if CheckReport.showsHitGuarantee(verdict) { boldGuarantee }
+            if CheckReport.showsHitGuarantee(verdict) {
+                Text(T("result.noguarantee"))
+                    .font(theme.font(.body, weight: .bold))
+                    .foregroundStyle(BoldLook.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
     var boldPlate: some View {
-        let tone: VerdictTone = VerdictTone.of(verdict)
         switch ResultPlate.of(verdict) {
         case .foods:
             FoodPlate(verdict: verdict)
         case .question:
-            MessagePlate(tint: tone == .neutral ? BoldLook.fill : tone.tint, line: tone.symbolColor,
-                         symbol: FindingStatus.possible.symbol) { nextStepLine }
+            QuestionCircle(tone: VerdictTone.of(verdict))
+            BigWarning(text: AllergenCheck.nextStep(verdict, personName: personName))
         case .noHit:
-            MessagePlate(tint: tone.tint, line: Palette.blueGrey, symbol: NoHitMark.symbol) {
-                guaranteeBox
-            }
+            SearchedCircle(items: FoodItem.all(profile))
+            BigWarning(text: T("verdict.none.warning"))
         }
     }
 
-    /// Im Kopf über dem Teller, in voller Schriftgröße: ohne Rollen sichtbar, auch auf dem kleinen iPhone.
-    var boldGuarantee: some View {
-        Text(T("bon.noguarantee"))
-            .font(theme.font(.body, weight: .bold))
+    func switchAction(to id: String) -> (() -> Void)? {
+        guard let onSwitchPerson else { return nil }
+        return { onSwitchPerson(id) }
+    }
+
+    func boldOpenList(_ text: String) -> some View {
+        Label(text, systemImage: "text.badge.xmark")
+            .font(theme.font(.subheadline, weight: .semibold))
             .foregroundStyle(BoldLook.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    func boldOthers(_ flagged: [CrossCheck]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("bon.others.head"))
-                .font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(BoldLook.muted)
-                .accessibilityAddTraits(.isHeader)
-            crossCheckAlerts(flagged)
-        }
-    }
+    // MARK: Zweite Ebene
 
-    var boldList: some View {
+    var boldDetails: some View {
         let reasons: [Row] = CheckReport.reasonRows(verdict: verdict, analysis: analysis, profile: profile)
-        return VStack(alignment: .leading, spacing: 16) {
+        let more: [OtherFinding] = AllergenCheck.others(in: analysis, profile: profile)
+        let lead: [LeadSection] = CheckReport.leadSections(changes: changes, previousDate: previousDate,
+                                                           hasBrand: !Matching.key(brand).isEmpty)
+        return VStack(alignment: .leading, spacing: 20) {
             boldProduct
-            if showsLabel {
-                labelSection.id(CheckReport.ingredientsID)
-            }
+            if !photos.isEmpty && analysis.ingredients.isEmpty { photoStrip }
+            if showsLabel { labelSection }
             if !reasons.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(reasons) { row in boldReason(row) }
                 }
-                .id(CheckReport.reasonsID)
             }
             if let onCorrect {
                 Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line").tapArea(12) }
                     .font(theme.font(.subheadline, weight: .semibold))
                     .tint(theme.accent)
             }
+            if verdict.level == .nothingFound { searchedLine }
+            if !more.isEmpty { othersSection(more) }
+            if lead.contains(.same) { changeCard([]) }
+            if let claims = analysis.claims, !claims.isEmpty { claimsLine(claims) }
+            notes
             Text(T("report.matching", AllergenTable.stand))
                 .font(theme.font(.footnote))
                 .foregroundStyle(BoldLook.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Produkt, Marke und Datum, dazu wie viel gelesen wurde und der Wechsel zur Übersetzung.
@@ -1482,7 +1501,7 @@ private extension CheckReport {
         }
     }
 
-    /// Eine Begründung je Treffer; ihre Unterkante meldet sie wie im Beleg an `ReasonEdgeHint`.
+    /// Eine Begründung (Fundstelle) je Treffer.
     func boldReason(_ row: Row) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1499,12 +1518,30 @@ private extension CheckReport {
             }
         }
         .accessibilityElement(children: .combine)
-        .background(
-            GeometryReader { geo in
-                Color.clear.preference(key: ReasonBottomsKey.self,
-                                       value: [row.id: geo.frame(in: .named(CheckReport.scrollSpace)).maxY])
-            }
-        )
+    }
+}
+
+extension CheckReport {
+    /// Satz unter dem Urteil in der neuen Gestaltung. „Kein Treffer“: keiner, die gesuchten Lebensmittel stehen im Kreis. Zählen
+    /// bei schwerer Allergie auch Spuren, sagt das der Satz; dass es nicht passt, steht direkt darüber.
+    static func boldReasonText(_ verdict: Verdict, profile: AllergyProfile, personName: String?, theme: Theme) -> String? {
+        if verdict.level == .nothingFound { return nil }
+        if showsSevereNote(verdict) && verdict.avoid { return T("bon.severe.note") }
+        return reason(verdict, profile: profile, personName: personName, theme: theme)
+    }
+
+    /// Treffer, aber die Liste ist nicht ganz geprüft: Es kann mehr drin sein. Die Lücke im Text steht erst in der zweiten Ebene,
+    /// darum sagt es die Seite selbst. Bei „unklar“ sagt es schon der nächste Schritt.
+    static func openListText(verdict: Verdict, analysis: AllergenAnalysis) -> String? {
+        guard !verdict.hits.isEmpty, verdict.level != .unclear, analysis.kind == .label else { return nil }
+        if showsIncompleteHint(verdict: verdict, analysis: analysis) { return T("report.incomplete") }
+        switch analysis.listReadable {
+        case .none: return T("report.unreadable.none")
+        case .partial: return T("report.unreadable.partial")
+        case .full:
+            let isOpen: Bool = AllergenCheck.listIncomplete(analysis, untranslated: verdict.untranslated, unmatched: verdict.unmatched)
+            return isOpen ? T("report.incomplete") : nil
+        }
     }
 }
 
@@ -1657,6 +1694,8 @@ struct ReasonEdgeHint: ViewModifier {
     @Binding var more: More
     /// Unten nicht ganz lesbarer Streifen (Verlauf über der Knopfleiste).
     var fade: CGFloat = 0
+    /// Neue Gestaltung: gemessene Oberkante der Leiste auf dem Bildschirm; ohne Angabe zählt der untere Sicherheitsabstand.
+    var barTop: CGFloat? = nil
 
     @State private var bottoms: [String: CGFloat] = [:]
     @State private var contentEnd: CGFloat = 0
@@ -1671,7 +1710,8 @@ struct ReasonEdgeHint: ViewModifier {
             .onPreferenceChange(ContentEndKey.self) { value in contentEnd = value }
             .background(
                 GeometryReader { geo in
-                    let bottom = geo.size.height - geo.safeAreaInsets.bottom
+                    let bottom: CGFloat = barTop.map { $0 - geo.frame(in: .global).minY }
+                        ?? (geo.size.height - geo.safeAreaInsets.bottom)
                     Color.clear
                         .onAppear { visibleBottom = bottom }
                         .onChange(of: bottom) { _, new in visibleBottom = new }
@@ -1749,6 +1789,18 @@ struct ContentEndKey: PreferenceKey {
 }
 
 extension View {
+    /// Meldet die Oberkante einer Leiste auf dem Bildschirm (für `ReasonEdgeHint.barTop`).
+    func reportsTop(_ top: Binding<CGFloat?>) -> some View {
+        background(
+            GeometryReader { geo in
+                let minY: CGFloat = geo.frame(in: .global).minY
+                Color.clear
+                    .onAppear { top.wrappedValue = minY }
+                    .onChange(of: minY) { _, new in top.wrappedValue = new }
+            }
+        )
+    }
+
     /// Lauf 28 (AK3/AK4): meldet die Unterkante dieses Inhalts an `ReasonEdgeHint` und ist das Ziel von
     /// „Weiterer Inhalt ↓“.
     func reportsContentEnd() -> some View {

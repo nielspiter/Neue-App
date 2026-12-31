@@ -503,3 +503,9 @@
 "home.ask.me" = "Are your allergens in it?";
 "home.ask.for" = "Any of %@’s allergens in it?";
 "home.food.hint" = "Opens your profile, where you change your allergens.";
+"result.noguarantee" = "No guarantee: recipes change, and the AI can make mistakes.";
+"verdict.none.warning" = "With a severe allergy always read the label yourself. Recipes change, and the AI can make mistakes.";
+"verdict.none.mark" = "searched for, not found";
+"result.row.places" = "See where it was found";
+"result.row.list" = "See the list that was read";
+"result.row.notes" = "See details";

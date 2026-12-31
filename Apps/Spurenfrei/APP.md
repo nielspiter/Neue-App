@@ -54,10 +54,14 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 
 ## Neue Gestaltung zum Testen
 Startseite und Ergebnis gibt es zusätzlich ohne Leinen und Beleg (`Sources/Views/BoldStart.swift`, Regeln `Sources/FoodArt.swift`). Start: Kamera-Kreis, darum bis zu vier
-gesuchte Lebensmittel mit Namen; ab fünf „+n“, ohne Allergene „Allergene wählen“. Ein Tipp auf Bild, Name oder „+n“ öffnet das Profil. Ergebnis: Teller mit den Treffern,
-enthalten als Ganzes, Spur als Krümel, immer mit Name, Zeichen und Wort; bis vier Treffer rund, sonst im Raster. „Kein Treffer“ ist blaugrau, unklar trägt „?“ und
-„Besseres Foto machen“. „Keine Garantie“ steht im Bericht genau einmal und immer im Kopf (bei „Kein Treffer“ in der Überschrift); eine Legende entfällt, weil
-„enthalten“, „Spur“ und „möglich“ überall ausgeschrieben sind. Auf dem kleinen iPhone zeigt „Zuletzt geprüft“ Urteil und Trefferzahl in einer Zeile. Alle Schutzsätze, 112 und der Gratis-Umfang sind gleich.
+gesuchte Lebensmittel mit Namen; ab fünf „+n“, ohne Allergene „Allergene wählen“. Ein Tipp auf Bild, Name oder „+n“ öffnet das Profil. Ergebnis (`Sources/Views/BoldResult.swift`):
+Der Teller antwortet. Oben „enthalten“ mit ganzen Lebensmitteln, darunter „Spur“ als Krümel, „möglich“ mit „?“; passt nicht alles lesbar in den Kreis (mehr als zwei je Stufe,
+drei Stufen, lange Namen, größere Schrift), wird er zur Tafel mit allen Namen. „Kein Treffer“ ist ein kleiner gestrichelter Kreis mit den blassen gesuchten Lebensmitteln
+(„gesucht, nicht gefunden“), darunter groß der Rat zum Etikett; nie grün, nie ein Haken. Unklar trägt „?“ und „Besseres Foto machen“.
+Zutatenliste, Fundstellen, weitere Allergene, Suchwörter, „Text berichtigen“, Herstellerangaben und die langen Hinweise liegen hinter der Produktzeile über dem Hauptknopf.
+Auf der Seite selbst bleiben: Urteil, Garantie-Hinweis, Treffer für andere Personen, geänderte Rezeptur, unvollständige Liste, fehlender Spurenhinweis, Gerichte der Speisekarte.
+„Keine Garantie“ steht genau einmal und immer im Kopf (bei „Kein Treffer“ in der Überschrift).
+Auf dem kleinen iPhone zeigt „Zuletzt geprüft“ Urteil und Trefferzahl in einer Zeile. Alle Schutzsätze, 112 und der Gratis-Umfang sind gleich.
 Die Bilder sind selbst gerechnet (`food_art.html`, `food_art.js`, `food_art.py`). Sellerie und eigene Einträge haben eine neutrale Scheibe, Kiwi ist gelb mit brauner Schale (kein Grün neben einem Urteil).
 Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Profil, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

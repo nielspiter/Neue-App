@@ -19,6 +19,9 @@ struct CheckResultView: View {
     @State private var check: Check?
     @State private var corrected: AllergenAnalysis?
     @State private var correcting = false
+    /// Neue Gestaltung: zweite Ebene mit Zutatenliste, Fundstellen und Hinweisen; „berichtigen“ öffnet sich darüber.
+    @State private var showsDetails = false
+    @State private var correctingInDetails = false
     @State private var notSaved = false
     /// Ältere Prüfungen desselben Produkts: „Merken“ zeigt und nimmt den Stern der ganzen Zeile in „Produkte“.
     @State private var siblings: [Check] = []
@@ -86,7 +89,7 @@ struct CheckResultView: View {
     @AppStorage(Household.extrasKey) private var extrasData = Data()
     @AppStorage(Household.activeKey) private var activeID = Person.meID
     private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
-    private var person: Person { Household.active(people, id: activeID) }
+    private var person: Person { ScreenshotSupport.startPerson(Household.active(people, id: activeID)) }
     private var profile: AllergyProfile { person.profile }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
@@ -120,6 +123,8 @@ struct CheckResultView: View {
             // Kante (Bild 3-ergebnis: graue Leiste bis y 118 mit sichtbarer Kante), erst beim Scrollen deckend mit Linie.
             .toolbarBackground(isBold ? BoldLook.ground : CheckResultView.headerBackground, for: .navigationBar)
             .toolbarBackground(CheckResultView.headerVisibility, for: .navigationBar)
+            // Neue Gestaltung: „Fertig“ steht neben der Personenwahl, darum keine Titelleiste über dem Urteil.
+            .toolbar(isBold && current.isUsable ? .hidden : .automatic, for: .navigationBar)
             .toolbar {
                 // Lauf 19 (T7): Im Bericht schließt nur „Fertig“ unten (vorher dazu „Schließen“ oben links – doppelt).
                 // Ohne Bericht (nichts gelesen) „Schließen“ rechts wie auf allen anderen Blättern.
@@ -135,46 +140,63 @@ struct CheckResultView: View {
         .onAppear(perform: save)
         // Lauf 13 (Z6): Für wen gelesen wurde, steht nur beim Sichern fest (`save`). Vorher überschrieb ein
         // Personenwechsel auf dieser Seite den Vermerk; der Verlauf nannte dann die zuletzt angetippte Person.
-        .sheet(isPresented: $correcting) {
-            CorrectionView(photo: images.first, analysis: current) { new in
-                if let check {
-                    check.update(new)
-                    guard context.keep(tells: false) else { return false }
-                }
-                corrected = new
-                return true
-            }
+        .sheet(isPresented: $correcting) { correction }
+        .sheet(isPresented: $showsDetails) {
+            ReportDetails { report(.details) }
+                .sheet(isPresented: $correctingInDetails) { correction }
         }
         // Liegt im Foto-Ablauf über `RootView`, darum sagt es diese Seite selbst.
         .saveAlert($notSaved)
+    }
+
+    /// Der Bericht: `.answer` auf der Seite, `.details` in der zweiten Ebene (nur neue Gestaltung).
+    private func report(_ part: CheckReport.Part) -> CheckReport {
+        CheckReport(
+            analysis: current, profile: profile,
+            productName: current.product.name, brand: current.product.brand,
+            photos: images,
+            // Lauf 11 (H2): nur mit einer früheren Prüfung desselben Produkts vergleichen.
+            changes: comparablePrevious.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
+            previousDate: comparablePrevious?.date,
+            personName: person.isMe ? nil : person.name,
+            onCorrect: current.kind == .label ? { startCorrection(part) } : nil,
+            // Verbesserung 8: Uhrzeit im Kopf und Datum im Stempel = echte Prüfzeit.
+            // Lauf 25 (AE3): eine Uhrzeit je Prüfung – vor und nach dem Sichern dieselbe Quelle (`checkTime`).
+            // Lauf 27 (AH3): beim Bildschirmfoto „Kein Treffer“ das gespeicherte Datum des Beispielprodukts.
+            date: CheckResultView.reportDate(saved: check?.date, storedSample: sampleDate,
+                                             opened: CheckResultView.checkTime(openedAt: openedAt,
+                                                                               screenshots: ScreenshotSupport.isActive)),
+            printSlot: true,
+            others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
+            onSwitchPerson: { id in activeID = id },
+            part: part
+        )
+    }
+
+    /// Ein Blatt kann nur von der Ebene aufgehen, die gerade oben liegt.
+    private func startCorrection(_ part: CheckReport.Part) {
+        if part == .details { correctingInDetails = true } else { correcting = true }
+    }
+
+    private var correction: some View {
+        CorrectionView(photo: images.first, analysis: current) { new in
+            if let check {
+                check.update(new)
+                guard context.keep(tells: false) else { return false }
+            }
+            corrected = new
+            return true
+        }
     }
 
     private var content: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: CheckResultView.pageSpacing) {
-                PersonRow(people: people, activeID: $activeID, check: check, siblings: siblings)
+                if !isBold { PersonRow(people: people, activeID: $activeID, check: check, siblings: siblings) }
                 // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
                 // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
-                CheckReport(
-                    analysis: current, profile: profile,
-                    productName: current.product.name, brand: current.product.brand,
-                    photos: images,
-                    // Lauf 11 (H2): nur mit einer früheren Prüfung desselben Produkts vergleichen.
-                    changes: comparablePrevious.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
-                    previousDate: comparablePrevious?.date,
-                    personName: person.isMe ? nil : person.name,
-                    onCorrect: current.kind == .label ? { correcting = true } : nil,
-                    // Verbesserung 8: Uhrzeit im Kopf und Datum im Stempel = echte Prüfzeit.
-                    // Lauf 25 (AE3): eine Uhrzeit je Prüfung – vor und nach dem Sichern dieselbe Quelle (`checkTime`).
-                    // Lauf 27 (AH3): beim Bildschirmfoto „Kein Treffer“ das gespeicherte Datum des Beispielprodukts.
-                    date: CheckResultView.reportDate(saved: check?.date, storedSample: sampleDate,
-                                                     opened: CheckResultView.checkTime(openedAt: openedAt,
-                                                                                       screenshots: ScreenshotSupport.isActive)),
-                    printSlot: true,
-                    others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
-                    onSwitchPerson: { id in activeID = id }
-                )
+                report(.answer)
                 if isDemo { DemoPill() }
             }
             // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“ in der Leiste.
@@ -182,49 +204,65 @@ struct CheckResultView: View {
             .padding(.horizontal, AppLayout.edge)
             .padding(.top, CheckResultView.pageTop)
             // D24: genug Luft über der Knopfleiste, keine angeschnittene Zeile.
-            .padding(.bottom, CheckResultView.bottomPadding)
+            .padding(.bottom, isBold ? 12 : CheckResultView.bottomPadding)
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotIngredients YES` zeigt die gelesene Zutatenliste (Beleg für B2.1).
             if UserDefaults.standard.bool(forKey: "shotIngredients") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(CheckReport.ingredientsID, anchor: .top) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if isBold { showsDetails = true } else { proxy.scrollTo(CheckReport.ingredientsID, anchor: .top) }
+                }
             }
         }
         // Lauf 24 (AB2, Sicherheit): Hinweis, solange Begründungen unter der Kante liegen.
         // Lauf 25 (AE1): der Hinweis steht in der Fertig-Leiste über dem Knopf, nicht mehr schwebend über dem Text.
         // Lauf 28 (AK3/AK4): auch für anderen Inhalt unter der Leiste (Fußtext, weitere Karten).
-        .modifier(ReasonEdgeHint(more: $moreReasons, fade: CheckResultView.fadeHeight))
+        .modifier(ReasonEdgeHint(more: $moreReasons, fade: CheckResultView.fadeHeight, barTop: isBold ? barTop : nil))
         // Lauf 26 (AG3): feine Trennlinie unter der Kopfzeile „Prüfbericht“ – gescrollter Inhalt („ZUTATENLISTE“) klebte
         // ohne Kante am Titel (Bild 3-ergebnis-zutaten y ≈ 118–130). Gleiche Linie wie über der Knopfleiste.
         .safeAreaInset(edge: .top, spacing: 0) {
-            Rectangle()
-                .fill(isBold ? BoldLook.line : Palette.dots)
-                .frame(height: CheckResultView.headerLine)
-                .accessibilityHidden(true)
+            if isBold {
+                PersonRow(people: people, activeID: $activeID, check: check, siblings: siblings, onDone: onDone)
+                    .padding(.horizontal, AppLayout.edge)
+                    .padding(.vertical, 2)
+                    .background(BoldLook.ground)
+            } else {
+                Rectangle()
+                    .fill(Palette.dots)
+                    .frame(height: CheckResultView.headerLine)
+                    .accessibilityHidden(true)
+            }
         }
-        .safeAreaInset(edge: .bottom) { actions(proxy: proxy) }
+        .safeAreaInset(edge: .bottom) { actions(proxy: proxy).reportsTop($barTop) }
         }
     }
 
     /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
     /// Lauf 28 (AK3/AK4): oder anderer Inhalt.
     @State private var moreReasons: ReasonEdgeHint.More = .nothing
+    @State private var barTop: CGFloat?
 
     private func actions(proxy: ScrollViewProxy) -> some View {
         VStack(spacing: CheckResultView.barSpacing) {
             // Lauf 25 (AE1, Sicherheit): „Weitere Begründungen ↓“ in der Leiste selbst, über dem Fertig-Knopf.
             // Lauf 28 (AK3/AK4): „Weiterer Inhalt ↓“, wenn sonst etwas unter der Leiste weitergeht.
             if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons) }
+            if isBold {
+                ReportRow(analysis: current, verdict: AllergenCheck.verdict(for: current, profile: profile),
+                          productName: current.product.name) { showsDetails = true }
+            }
             switch current.kind {
             case .dish, .menu:
                 Button(action: onShowCard) { Label(T("result.card"), systemImage: "person.text.rectangle.fill") }
                     .mainButtonStyle()
-                Button(T("result.done"), action: onDone).buttonStyle(.secondary)
+                if !isBold { Button(T("result.done"), action: onDone).buttonStyle(.secondary) }
             default:
                 if asksForBetterPhoto {
                     Button(action: onRetake) { Label(T("result.retakeBetter"), systemImage: "camera.fill") }
                         .mainButtonStyle()
-                    Button(T("result.done"), action: onDone).buttonStyle(.secondary)
+                    if !isBold { Button(T("result.done"), action: onDone).buttonStyle(.secondary) }
+                } else if isBold {
+                    nextProductButton
                 } else {
                     // FM2: mit einem Tipp zur Kamera fürs nächste Produkt. Beide Knöpfe nebeneinander, damit die Leiste
                     // keine Begründung mehr verdeckt; bei großer Schrift untereinander.

@@ -107,7 +107,7 @@ enum ResultPlate: Equatable {
     case foods
     /// Fragezeichen: unlesbar, unklar oder noch keine Allergene gewählt.
     case question
-    /// Blaugrau mit dem Rat zum Etikett, nie grün; „keine Garantie“ steht in der Überschrift.
+    /// Gestrichelter Kreis mit den gesuchten Lebensmitteln, nie grün; „keine Garantie“ steht in der Überschrift.
     case noHit
 
     static func of(_ verdict: Verdict) -> ResultPlate {
@@ -115,12 +115,93 @@ enum ResultPlate: Equatable {
         return verdict.level == .nothingFound ? .noHit : .question
     }
 
-    /// Der runde Teller fasst höchstens vier Treffer mit Luft; mehr stehen im Raster, alle ausgeschrieben.
-    static let maxInCircle = 4
-
     /// „Besseres Foto machen“ statt „Nächstes Produkt“: Liste nicht ganz lesbar oder Urteil unklar.
     static func asksForBetterPhoto(_ verdict: Verdict, readable: Readability) -> Bool {
         if readable != .full { return true }
         return verdict.level == .unclear && !verdict.profileEmpty
+    }
+}
+
+/// Ein Bereich des Tellers: alle Treffer einer Stufe. Jeder Treffer steht in genau einem Bereich, keiner fehlt.
+struct PlateZone: Identifiable, Equatable {
+    let status: FindingStatus
+    let hits: [Hit]
+    var id: FindingStatus { status }
+
+    /// Enthalten oben, dann Spur, dann möglich; leere Stufen entfallen.
+    static func all(_ verdict: Verdict) -> [PlateZone] {
+        let zones: [PlateZone] = [PlateZone(status: .contains, hits: verdict.contains),
+                                  PlateZone(status: .traces, hits: verdict.traces),
+                                  PlateZone(status: .possible, hits: verdict.possible)]
+        return zones.filter { !$0.hits.isEmpty }
+    }
+
+    /// Höchstens zwei nebeneinander.
+    var rows: [[Hit]] {
+        stride(from: 0, to: hits.count, by: 2).map { start -> [Hit] in
+            Array(hits[start..<min(start + 2, hits.count)])
+        }
+    }
+
+    /// Rund, wenn alles lesbar hineinpasst: eine Stufe mit bis zu vier oder zwei Stufen mit je bis zu zwei Treffern und kurzen
+    /// Namen. Sonst dieselbe Fläche als Tafel, die mitwächst.
+    static func isRound(_ zones: [PlateZone]) -> Bool {
+        guard zones.count == 1 || zones.count == 2 else { return false }
+        let limit: Int = zones.count == 1 ? 4 : 2
+        guard zones.allSatisfy({ $0.hits.count <= limit }) else { return false }
+        let names: [String] = zones.flatMap(\.hits).map { HitList.shortName($0) }
+        return names.allSatisfy { fitsRound($0) }
+    }
+
+    /// Ein Wort bis 13 Zeichen, mehrere Wörter in zwei Zeilen.
+    static func fitsRound(_ name: String) -> Bool {
+        let words: [Substring] = name.split(separator: " ")
+        guard words.count > 1 else { return name.count <= 13 }
+        return name.count <= 17 && longestWord(name) <= 9
+    }
+
+    static func longestWord(_ name: String) -> Int {
+        name.split(separator: " ").map(\.count).max() ?? 0
+    }
+
+    /// Ein einzelnes langes Wort wird kleiner gesetzt statt mitten im Wort getrennt.
+    static func lines(_ name: String, most: Int) -> Int {
+        name.contains(" ") ? most : 1
+    }
+}
+
+/// Maße des runden Tellers je Breite. Schrift nie unter 15 Punkt.
+struct PlatePlan: Equatable {
+    let diameter: CGFloat
+    let picture: CGFloat
+    let itemWidth: CGFloat
+    let gap: CGFloat
+    let nameSize: CGFloat
+    let captionSize: CGFloat
+    /// Abstand der Bilder zur Trennlinie.
+    let edge: CGFloat
+    /// Luft über und unter dem Teller.
+    let air: CGFloat
+
+    static let border: CGFloat = 4
+    static let nameGap: CGFloat = 2
+    static let rowGap: CGFloat = 4
+
+    static let large = PlatePlan(diameter: 380, picture: 88, itemWidth: 104, gap: 26, nameSize: 18, captionSize: 19, edge: 10, air: 34)
+    static let medium = PlatePlan(diameter: 350, picture: 76, itemWidth: 100, gap: 20, nameSize: 17, captionSize: 18, edge: 9, air: 20)
+    static let small = PlatePlan(diameter: 296, picture: 58, itemWidth: 86, gap: 12, nameSize: 16, captionSize: 17, edge: 5, air: 8)
+    static let tiny = PlatePlan(diameter: 264, picture: 50, itemWidth: 78, gap: 8, nameSize: 15, captionSize: 15, edge: 4, air: 4)
+    static let all: [PlatePlan] = [large, medium, small, tiny]
+
+    /// Bilder bei nur einer Stufe: eine Reihe groß, zwei Reihen etwas kleiner.
+    func singlePicture(rows: Int) -> CGFloat { rows == 1 ? picture * 1.25 : picture * 0.85 }
+    /// Halbe Breite einer Reihe mit zwei Lebensmitteln.
+    var halfRow: CGFloat { itemWidth + gap / 2 }
+
+    /// Halbe Breite des Kreises innen in dieser Höhe über oder unter der Mitte.
+    func halfChord(at height: CGFloat) -> CGFloat {
+        let inner: CGFloat = diameter / 2 - PlatePlan.border
+        let rest: CGFloat = inner * inner - height * height
+        return rest > 0 ? rest.squareRoot() : 0
     }
 }

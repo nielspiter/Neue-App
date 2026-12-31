@@ -140,11 +140,15 @@ enum ScreenshotSupport {
         return try? Data(contentsOf: url)
     }
 
-    /// Nur für Bildschirmfotos der Startseite: `-shotProfile leer` (keine Allergene) oder `viele` (sieben).
+    /// Nur für Bildschirmfotos von Start und Ergebnis: `-shotProfile leer` (keine Allergene), `viele` (sieben), `alle` (alle 14
+    /// und Kiwi), `spur` (nur Spuren, keine schwere Allergie) oder `moeglich` (nur ein möglicher Treffer).
     static func startPerson(_ person: Person) -> Person {
         guard isActive, let wanted = UserDefaults.standard.string(forKey: "shotProfile") else { return person }
         var shown: Person = person
         if wanted == "leer" { shown.profile = AllergyProfile(allergens: []) }
+        if wanted == "alle" { shown.profile = AllergyProfile(allergens: Allergen.allCases, custom: ["Kiwi"], severity: .severe) }
+        if wanted == "spur" { shown.profile = AllergyProfile(allergens: [.peanuts, .sesame], severity: .allergy) }
+        if wanted == "moeglich" { shown.profile = AllergyProfile(allergens: [.soy], severity: .allergy) }
         if wanted == "viele" {
             shown.profile = AllergyProfile(allergens: [.gluten, .eggs, .fish, .milk, .nuts, .celery], custom: ["Kiwi"], severity: .severe)
         }

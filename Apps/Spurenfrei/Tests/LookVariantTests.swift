@@ -115,6 +115,96 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(ResultPlate.asksForBetterPhoto(nobody, readable: .full), "Es fehlt die Auswahl, nicht das Foto")
     }
 
+    private func hit(_ allergen: Allergen, _ status: FindingStatus) -> Hit {
+        Hit(key: allergen.rawValue, title: allergen.title, status: status, reason: "", allergen: allergen, fromText: true)
+    }
+
+    private func verdict(_ hits: [Hit], level: VerdictLevel, severe: Bool = true) -> Verdict {
+        Verdict(level: level, hits: hits, tracesMatter: severe, readable: .full, kind: .label)
+    }
+
+    /// Alle Treffer stehen auf dem Teller, jeder in seiner Stufe, auch bei allen 14 Allergenen.
+    func testPlateShowsEveryHitInItsZone() {
+        let statuses: [FindingStatus] = [.contains, .traces, .possible]
+        let hits: [Hit] = Allergen.allCases.enumerated().map { index, allergen -> Hit in hit(allergen, statuses[index % 3]) }
+        let zones: [PlateZone] = PlateZone.all(verdict(hits, level: .contains))
+        XCTAssertEqual(zones.map(\.status), statuses)
+        XCTAssertEqual(Set(zones.flatMap(\.hits).map(\.id)), Set(hits.map(\.id)))
+        for zone in zones {
+            XCTAssertTrue(zone.hits.allSatisfy { $0.status == zone.status })
+            XCTAssertEqual(zone.rows.flatMap { $0 }, zone.hits)
+            XCTAssertTrue(zone.rows.allSatisfy { $0.count <= 2 })
+        }
+        XCTAssertFalse(PlateZone.isRound(zones), "drei Stufen: Tafel")
+        XCTAssertTrue(PlateZone.all(verdict([], level: .nothingFound)).isEmpty)
+    }
+
+    func testRoundPlateOnlyWhenEverythingFits() {
+        let two: [Hit] = [hit(.milk, .contains), hit(.eggs, .contains)]
+        let traces: [Hit] = [hit(.fish, .traces), hit(.soy, .traces)]
+        XCTAssertTrue(PlateZone.isRound(PlateZone.all(verdict(two, level: .contains))))
+        XCTAssertTrue(PlateZone.isRound(PlateZone.all(verdict(traces, level: .traces, severe: false))))
+        XCTAssertTrue(PlateZone.isRound(PlateZone.all(verdict(two + traces, level: .contains))))
+        XCTAssertFalse(PlateZone.isRound(PlateZone.all(verdict(two + traces + [hit(.lupin, .traces)], level: .contains))))
+        XCTAssertFalse(PlateZone.isRound([]))
+        XCTAssertTrue(PlateZone.fitsRound("Orzeszki ziemne"))
+        XCTAssertFalse(PlateZone.fitsRound("Schwefeldioxid und Sulfite"))
+        XCTAssertFalse(PlateZone.fitsRound("Johannisbrotkernmehl"))
+        XCTAssertEqual(PlateZone.lines("Krebstiere", most: 2), 1, "ein Wort wird nie mitten im Wort getrennt")
+    }
+
+    /// Namen, Bilder und Stufenwort liegen auf jeder Größe innerhalb des Kreises, auch mit zweizeiligen Namen.
+    func testFoodsStayInsideTheRoundPlate() {
+        for plan in PlatePlan.all {
+            let name: CGFloat = (plan.nameSize * 1.22).rounded(.up)
+            let caption: CGFloat = (plan.captionSize * 1.22).rounded(.up)
+            let picturesTop: CGFloat = plan.edge + name * 2 + PlatePlan.nameGap + plan.picture
+            XCTAssertGreaterThanOrEqual(plan.halfChord(at: picturesTop), plan.halfRow, "\(plan.diameter) zwei Stufen")
+            let captionEnd: CGFloat = picturesTop + PlatePlan.rowGap + caption
+            XCTAssertGreaterThanOrEqual(plan.halfChord(at: captionEnd), plan.captionSize * 3.1, "\(plan.diameter) Stufenwort")
+            let row: CGFloat = plan.singlePicture(rows: 2) + PlatePlan.nameGap + name * 2
+            let single: CGFloat = (caption + PlatePlan.rowGap * 2 + row * 2) / 2
+            XCTAssertGreaterThanOrEqual(plan.halfChord(at: single), plan.halfRow, "\(plan.diameter) eine Stufe")
+            XCTAssertGreaterThanOrEqual(plan.nameSize, 15)
+        }
+    }
+
+    /// „Kein Treffer“ nennt immer alles, wonach gesucht wurde.
+    func testSearchedCircleNamesEverything() {
+        let mia: [FoodItem] = FoodItem.all(AllergyProfile(allergens: [.milk, .eggs, .peanuts]))
+        let every: [FoodItem] = FoodItem.all(AllergyProfile(allergens: Allergen.allCases, custom: ["Kiwi"]))
+        XCTAssertFalse(SearchedCircle.namesInside(every))
+        for item in mia { XCTAssertTrue(SearchedCircle.sentence(mia).contains(item.name)) }
+        for item in every { XCTAssertTrue(SearchedCircle.sentence(every).contains(item.name)) }
+        XCTAssertLessThanOrEqual(SearchedCircle.diameter, 200)
+    }
+
+    /// Ist die Liste nur zum Teil gelesen, sagt das die erste Seite, nicht erst die zweite Ebene.
+    func testOpenListIsSaidOnTheFirstPage() {
+        let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
+        for readable in [Readability.full, .partial] {
+            let read = label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten.", readable: readable)
+            let result = AllergenCheck.verdict(for: read, profile: profile)
+            let text: String? = CheckReport.openListText(verdict: result, analysis: read)
+            XCTAssertEqual(text, readable == .full ? nil : T("report.unreadable.partial"))
+            XCTAssertEqual(CheckReport.boldReasonText(result, profile: profile, personName: nil, theme: AppRecipe.theme), T("bon.severe.note"))
+        }
+        let onlyTrace = label(["Zucker"], traces: "Kann Spuren von Sesam enthalten.", readable: .partial)
+        let trace = AllergenCheck.verdict(for: onlyTrace, profile: profile)
+        XCTAssertEqual(CheckReport.openListText(verdict: trace, analysis: onlyTrace), T("report.incomplete"))
+    }
+
+    func testProductRowLeadsToTheList() {
+        let profile = AllergyProfile(allergens: [.nuts])
+        let found = label(["Zucker", "Haselnüsse"])
+        let none = label(["Mais", "Salz"])
+        XCTAssertEqual(ReportRow.detail(found, verdict: AllergenCheck.verdict(for: found, profile: profile)),
+                       T("bon.read.done", 2) + " · " + T("result.row.places"))
+        XCTAssertEqual(ReportRow.detail(none, verdict: AllergenCheck.verdict(for: none, profile: profile)),
+                       T("bon.read.done", 2) + " · " + T("result.row.list"))
+        XCTAssertEqual(ReportRow.title(productName: ""), T("result.title"))
+    }
+
     /// „Keine Garantie“ steht je Bildschirm genau einmal: in der Überschrift („Kein Treffer“) oder als Zeile im Kopf.
     func testGuaranteeStandsExactlyOnce() {
         let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)

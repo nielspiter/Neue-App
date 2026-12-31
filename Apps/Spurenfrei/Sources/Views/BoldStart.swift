@@ -1,8 +1,8 @@
 import PhotoCore
 import SwiftUI
 
-// Neue Gestaltung (`LookVariant.bold`): Startseite mit den gesuchten Lebensmitteln um den Kamera-Knopf und ein Ergebnis,
-// das die gefundenen Lebensmittel zeigt. Ohne Leinen, Papier und Zackenrand.
+// Neue Gestaltung (`LookVariant.bold`): Startseite mit den gesuchten Lebensmitteln um den Kamera-Knopf.
+// Das Ergebnis dazu steht in `BoldResult.swift`. Ohne Leinen, Papier und Zackenrand.
 
 /// Neutrale Farben der neuen Gestaltung. Die Farben der Urteile kommen weiter aus `Palette`.
 enum BoldLook {
@@ -413,111 +413,5 @@ struct BoldStart: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .padding(.horizontal, AppLayout.edge)
-    }
-}
-
-/// Teller mit den gefundenen Lebensmitteln. Bis vier Treffer rund (wenn er passt), sonst im Raster; alle mit Namen und Stufe.
-struct FoodPlate: View {
-    @Environment(\.theme) private var theme
-    let verdict: Verdict
-
-    static let circleSize: CGFloat = 350
-
-    var body: some View {
-        if verdict.hits.count <= ResultPlate.maxInCircle {
-            ViewThatFits(in: .horizontal) {
-                circle
-                grid
-            }
-            .frame(maxWidth: .infinity)
-        } else {
-            grid
-        }
-    }
-
-    private var tone: VerdictTone { VerdictTone.of(verdict) }
-
-    private var circle: some View {
-        let hits: [Hit] = verdict.hits
-        let top: [Hit] = Array(hits.prefix(2))
-        let bottom: [Hit] = Array(hits.dropFirst(2))
-        let isSingleRow: Bool = bottom.isEmpty
-        let size: CGFloat = isSingleRow ? 290 : FoodPlate.circleSize
-        return VStack(spacing: 14) {
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(top) { hit in item(hit, picture: 84, width: isSingleRow ? 122 : 124) }
-            }
-            if !isSingleRow {
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(bottom) { hit in item(hit, picture: 56, width: 112) }
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .background(Circle().fill(tone.tint))
-        .overlay(Circle().strokeBorder(tone.headline, lineWidth: 4))
-    }
-
-    private var grid: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        let columns: [GridItem] = [GridItem(.adaptive(minimum: 74), spacing: 2, alignment: .top)]
-        return LazyVGrid(columns: columns, spacing: 10) {
-            ForEach(verdict.hits) { hit in item(hit, picture: 58, width: nil) }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .background(shape.fill(tone.tint))
-        .overlay(shape.strokeBorder(tone.headline, lineWidth: 3))
-    }
-
-    private func item(_ hit: Hit, picture: CGFloat, width: CGFloat?) -> some View {
-        let food: FoodItem = FoodItem.of(hit)
-        let color: Color = hit.status.ink(tracesMatter: verdict.tracesMatter)
-        let word: String = CheckReport.statusWord(hit.status, tracesMatter: verdict.tracesMatter)
-        return VStack(spacing: 2) {
-            FoodPicture(image: food.image, size: picture)
-            Text(food.name)
-                .font(theme.font(.subheadline, weight: .bold))
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-                .multilineTextAlignment(.center)
-            HStack(spacing: 4) {
-                Image(systemName: hit.status.symbol)
-                    .font(.system(size: 11, weight: .bold))
-                    .accessibilityHidden(true)
-                Text(word)
-                    .font(theme.font(.footnote, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-        }
-        .foregroundStyle(color)
-        .frame(width: width)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Fläche ohne Lebensmittel: Fragezeichen bei „unklar“, der Rat zum Etikett bei „Kein Treffer“.
-struct MessagePlate<Content: View>: View {
-    let tint: Color
-    let line: Color
-    let symbol: String
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(line)
-                .frame(minWidth: 44)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(18)
-        .background(shape.fill(tint))
-        .overlay(shape.strokeBorder(line, lineWidth: 3))
     }
 }

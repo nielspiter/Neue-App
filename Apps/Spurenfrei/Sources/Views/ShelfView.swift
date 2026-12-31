@@ -629,14 +629,17 @@ struct CheckDetailView: View {
     private var isBold: Bool { LookVariant.isBold(lookRaw, dynamicTypeSize) }
     @State private var confirmDelete = false
     @State private var correcting = false
+    /// Neue Gestaltung: zweite Ebene mit Zutatenliste, Fundstellen und Hinweisen; „berichtigen“ öffnet sich darüber.
+    @State private var showsDetails = false
+    @State private var correctingInDetails = false
     /// Lauf 25 (AE1): Begründungen liegen unter der Kante (gemeldet von `ReasonEdgeHint`).
     @State private var moreReasons: ReasonEdgeHint.More = .nothing
+    @State private var barTop: CGFloat?
 
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
             if let analysis = check.analysis {
-                let previous = ShelfInsights.previous(of: check, in: all)
                 VStack(alignment: .leading, spacing: 18) {
                     // Lauf 23 (Z5): „Merken“ rechts neben der Personenwahl wie im Bericht nach dem Foto.
                     PersonRow(people: people, activeID: $activeID, check: check, siblings: olderChecks)
@@ -647,23 +650,7 @@ struct CheckDetailView: View {
                             .foregroundStyle(CheckRow.olderColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    CheckReport(
-                        analysis: analysis, profile: person.profile,
-                        productName: check.productName, brand: check.brand,
-                        photos: check.photo.flatMap(UIImage.init(data:)).map { [$0] } ?? [],
-                        changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis, custom: person.profile.custom) },
-                        previousDate: previous?.date,
-                        personName: person.isMe ? nil : person.name,
-                        onCorrect: analysis.kind == .label ? { correcting = true } : nil,
-                        // Datum steht im Beleg-Kopf (Lauf 5), nicht mehr als eigene Zeile darunter.
-                        date: check.date,
-                        // Lauf 9: Querverweis auf die anderen Personen wie direkt nach dem Foto.
-                        others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: analysis, theme: theme) },
-                        onSwitchPerson: { id in activeID = id },
-                        // Lauf 12 (Y8): der Vermerk nennt die damals gewählte Person, nicht die jetzt gewählte.
-                        readFor: ReadFor.make(storedID: check.readForID ?? "", storedName: check.readForName ?? "",
-                                              active: person, people: people)
-                    )
+                    report(analysis, part: .answer)
                     // Lauf 14 (AB1): Frist ab der neuesten Prüfung gleicher Marke und gleichen Namens.
                     if ShelfInsights.isDue(check, in: all) {
                         VStack(alignment: .leading, spacing: 10) {
@@ -690,16 +677,18 @@ struct CheckDetailView: View {
         // Lauf 24 (AB2, Sicherheit): wie nach dem Foto der Hinweis auf weitere Begründungen über der Menüleiste.
         // Lauf 25 (AE1): als eigene Leiste unter dem Inhalt (nie über dem Text), nur solange Begründungen darunter liegen.
         // Lauf 28 (AK3/AK4): auch, solange anderer Inhalt darunter liegt („Weiterer Inhalt ↓“).
-        .modifier(ReasonEdgeHint(more: $moreReasons))
+        .modifier(ReasonEdgeHint(more: $moreReasons, barTop: isBold ? barTop : nil))
         .safeAreaInset(edge: .bottom) {
-            if moreReasons != .nothing {
+            if isBold {
+                boldBar(proxy).reportsTop($barTop)
+            } else if moreReasons != .nothing {
                 ReasonMoreButton(proxy: proxy, more: moreReasons)
                     .padding(.horizontal, AppLayout.edge)
                     .padding(.vertical, 4)
-                    .background(isBold ? BoldLook.ground : CheckResultView.barBackground)
+                    .background(CheckResultView.barBackground)
                     .overlay(alignment: .top) {
                         Rectangle()
-                            .fill(isBold ? BoldLook.line : Palette.dots)
+                            .fill(Palette.dots)
                             .frame(height: CheckResultView.barLine)
                             .accessibilityHidden(true)
                     }
@@ -720,12 +709,11 @@ struct CheckDetailView: View {
                     .accessibilityLabel(T("common.delete"))
             }
         }
-        .sheet(isPresented: $correcting) {
+        .sheet(isPresented: $correcting) { correction }
+        .sheet(isPresented: $showsDetails) {
             if let analysis = check.analysis {
-                CorrectionView(photo: check.photo.flatMap(UIImage.init(data:)), analysis: analysis) { new in
-                    check.update(new)
-                    return context.keep(tells: false)
-                }
+                ReportDetails { report(analysis, part: .details) }
+                    .sheet(isPresented: $correctingInDetails) { correction }
             }
         }
         .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -740,6 +728,65 @@ struct CheckDetailView: View {
             }
         } message: {
             Text(CheckDetailView.deleteMessage(older: olderChecks.count))
+        }
+    }
+
+    /// Der Bericht: `.answer` auf der Seite, `.details` in der zweiten Ebene (nur neue Gestaltung).
+    private func report(_ analysis: AllergenAnalysis, part: CheckReport.Part) -> CheckReport {
+        let previous: Check? = ShelfInsights.previous(of: check, in: all)
+        return CheckReport(
+            analysis: analysis, profile: person.profile,
+            productName: check.productName, brand: check.brand,
+            photos: check.photo.flatMap(UIImage.init(data:)).map { [$0] } ?? [],
+            changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis, custom: person.profile.custom) },
+            previousDate: previous?.date,
+            personName: person.isMe ? nil : person.name,
+            onCorrect: analysis.kind == .label ? { startCorrection(part) } : nil,
+            // Datum steht im Beleg-Kopf (Lauf 5), nicht mehr als eigene Zeile darunter.
+            date: check.date,
+            // Lauf 9: Querverweis auf die anderen Personen wie direkt nach dem Foto.
+            others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: analysis, theme: theme) },
+            onSwitchPerson: { id in activeID = id },
+            // Lauf 12 (Y8): der Vermerk nennt die damals gewählte Person, nicht die jetzt gewählte.
+            readFor: ReadFor.make(storedID: check.readForID ?? "", storedName: check.readForName ?? "",
+                                  active: person, people: people),
+            part: part
+        )
+    }
+
+    /// Ein Blatt kann nur von der Ebene aufgehen, die gerade oben liegt.
+    private func startCorrection(_ part: CheckReport.Part) {
+        if part == .details { correctingInDetails = true } else { correcting = true }
+    }
+
+    @ViewBuilder
+    private var correction: some View {
+        if let analysis = check.analysis {
+            CorrectionView(photo: check.photo.flatMap(UIImage.init(data:)), analysis: analysis) { new in
+                check.update(new)
+                return context.keep(tells: false)
+            }
+        }
+    }
+
+    /// Neue Gestaltung: Zeile zur zweiten Ebene, immer sichtbar über der Menüleiste.
+    @ViewBuilder
+    private func boldBar(_ proxy: ScrollViewProxy) -> some View {
+        if let analysis = check.analysis {
+            VStack(spacing: 4) {
+                if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons) }
+                ReportRow(analysis: analysis, verdict: AllergenCheck.verdict(for: analysis, profile: person.profile),
+                          productName: check.productName) { showsDetails = true }
+            }
+            .padding(.horizontal, AppLayout.edge)
+            .padding(.vertical, 6)
+            .background(BoldLook.ground)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(BoldLook.line)
+                    .frame(height: CheckResultView.barLine)
+                    .accessibilityHidden(true)
+            }
         }
     }
 

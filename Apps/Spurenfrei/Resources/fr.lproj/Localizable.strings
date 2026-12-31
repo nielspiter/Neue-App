@@ -503,3 +503,9 @@
 "home.ask.me" = "Contient-il tes allergènes ?";
 "home.ask.for" = "Contient-il des allergènes de %@ ?";
 "home.food.hint" = "Ouvre le profil, où tu modifies tes allergènes.";
+"result.noguarantee" = "Aucune garantie : les recettes changent et l’IA peut se tromper.";
+"verdict.none.warning" = "En cas d’allergie sévère, lis toujours l’étiquette toi-même. Les recettes changent et l’IA peut se tromper.";
+"verdict.none.mark" = "recherché, non trouvé";
+"result.row.places" = "Voir où c’est indiqué";
+"result.row.list" = "Voir la liste lue";
+"result.row.notes" = "Voir les détails";
