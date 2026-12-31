@@ -1,21 +1,9 @@
 [
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "92-mahlzeiten,93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,97-mahlzeiten-neu-schutz,98-mahlzeiten-neu-pl,99-mahlzeiten-neu-groesste-schrift,100-mahlzeiten-neu-dunkel"
- },
- {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
-  "fotos": false,
-  "tests": "ja"
+  "namen": "05-verlauf,05-verlauf-neu,05-verlauf-wenig-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-polnisch-neu,05-verlauf-groesste-schrift-neu,05-verlauf-dunkel-neu"
  }
 ]
