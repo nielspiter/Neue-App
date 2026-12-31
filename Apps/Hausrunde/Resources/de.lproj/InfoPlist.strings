@@ -3,3 +3,4 @@
 "NSHealthShareUsageDescription" = "Lapio liest Läufe, Radfahrten und Spaziergänge mit ihrer Strecke aus Apple Health, damit auch Einheiten der Apple Watch Hausrunden und Bestzeiten bilden. Den Puls liest Lapio nur, um ihn in der Auswertung zu zeigen. Alles bleibt auf diesem iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio schreibt jede gespeicherte Einheit als Training mit Strecke und Spur in Apple Health.";
 "NSCameraUsageDescription" = "Lapio verwendet die Kamera derzeit nicht. Sollte eine spätere Funktion sie brauchen, fragt Lapio vorher.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

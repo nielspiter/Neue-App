@@ -3,3 +3,4 @@
 "NSHealthShareUsageDescription" = "Lapio lee de Apple Salud carreras, rutas en bici y paseos con su recorrido, para que las sesiones del Apple Watch también formen rutas habituales y mejores marcas. El pulso se lee solo para mostrarlo en el resumen de la sesión. Todo se guarda en este iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio guarda cada sesión en Apple Salud como entrenamiento con distancia y recorrido.";
 "NSCameraUsageDescription" = "Lapio no usa la cámara por ahora. Si una función futura la necesita, Lapio te lo preguntará antes.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

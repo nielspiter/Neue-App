@@ -3,3 +3,4 @@
 "NSHealthShareUsageDescription" = "Lapio odczytuje z Apple Zdrowie biegi, jazdy rowerem i spacery z trasą, aby treningi z Apple Watch też tworzyły stałe trasy i rekordy. Tętno jest odczytywane tylko po to, by pokazać je w podsumowaniu. Wszystko jest przechowywane na tym iPhonie.";
 "NSHealthUpdateUsageDescription" = "Lapio zapisuje każdy zapisany trening w Apple Zdrowie jako trening z dystansem i trasą.";
 "NSCameraUsageDescription" = "Lapio obecnie nie korzysta z aparatu. Jeśli przyszła funkcja będzie go potrzebować, Lapio najpierw zapyta.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

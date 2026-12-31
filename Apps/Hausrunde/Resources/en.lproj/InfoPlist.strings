@@ -3,3 +3,4 @@
 "NSHealthShareUsageDescription" = "Lapio reads runs, rides and walks with their route from Apple Health so sessions from Apple Watch also form home loops and best times. Heart rate is read only to show it in the session summary. Everything is kept on this iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio writes each saved session to Apple Health as a workout with distance and route.";
 "NSCameraUsageDescription" = "Lapio does not use the camera at the moment. If a later feature needs it, Lapio will ask first.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

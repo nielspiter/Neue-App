@@ -3,3 +3,4 @@
 "NSHealthShareUsageDescription" = "O Lapio lê do Apple Saúde corridas, pedaladas e caminhadas com o percurso, para que os treinos do Apple Watch também formem voltas habituais e recordes. O pulso é lido só para ser mostrado no resumo do treino. Tudo fica guardado neste iPhone.";
 "NSHealthUpdateUsageDescription" = "O Lapio grava cada treino salvo no Apple Saúde como exercício com distância e percurso.";
 "NSCameraUsageDescription" = "O Lapio não usa a câmera no momento. Se uma função futura precisar dela, o Lapio vai perguntar antes.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";

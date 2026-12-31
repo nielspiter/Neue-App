@@ -3,3 +3,4 @@
 "NSHealthShareUsageDescription" = "Lapio legge da Apple Salute corse, uscite in bici e camminate con il loro percorso, così anche le sessioni dell’Apple Watch formano giri abituali e record. Il battito viene letto solo per mostrarlo nel riepilogo. Tutto resta su questo iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio salva ogni sessione in Apple Salute come allenamento con distanza e percorso.";
 "NSCameraUsageDescription" = "Lapio al momento non usa la fotocamera. Se una funzione futura ne avrà bisogno, Lapio te lo chiederà prima.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";
