@@ -107,7 +107,8 @@ struct FundPaywall: View {
                     if gross {
                         VStack(alignment: .leading, spacing: 0) {
                             kopf
-                            plaene.padding(.top, 16)
+                            // Kleines iPhone: etwas kleiner, damit beide Preise über dem festen Knopf stehen.
+                            plaene.dynamicTypeSize(...(klein ? DynamicTypeSize.accessibility1 : .accessibility5)).padding(.top, klein ? 8 : 16)
                         }
                         kleingedrucktes.padding(.top, 14)
                         versprechen.padding(.top, 24)
