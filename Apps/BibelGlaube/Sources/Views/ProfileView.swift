@@ -340,7 +340,7 @@ struct ProfileView: View {
 }
 
 /// Heller Himmel hinter dem Kopf von „Ich“ (neue Gestaltung), läuft zur Mitte hin in den Grund aus und rollt nicht mit.
-private struct MeSky: View {
+struct MeSky: View {
     static let top = Palette.dynamic(0xDDE4FA, 0x161C44)
     private static let middle = Palette.dynamic(0xEDF1FC, 0x10142B)
 

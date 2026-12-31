@@ -24,6 +24,8 @@ final class AppNav {
     var plansPath: [String] = []
     /// Seite „Neuer Plan“.
     static let newPlans = "new"
+    /// Seite „Abgeschlossen“ (neue Gestaltung).
+    static let finishedPlans = "finished"
     /// Die Feier „Tag geschafft“ ist offen (danach darf die App nach einer Bewertung fragen).
     var isCelebrating = false
 

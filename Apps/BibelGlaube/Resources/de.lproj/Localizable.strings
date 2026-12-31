@@ -402,6 +402,13 @@
 "search.with" = "Verse mit „%1$@“ (%2$d)";
 "search.hint" = "Versuche ein anderes Wort oder nur den Anfang.";
 "search.byTopic" = "Oder Verse zu einem Thema";
+"plans.until" = "bis %@";
+"plans.count1" = "1 Plan";
+"plans.count" = "%d Pläne";
+"plans.book.read" = "%d Tage\ngelesen";
+"plans.book.read1" = "1 Tag\ngelesen";
+"plans.book.toCome" = "noch\n%d Tage";
+"plans.book.toCome1" = "noch\n1 Tag";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";

@@ -6,7 +6,8 @@ import PhotoCore
 /// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
 /// blau = jetzt dran, bei Rückstand jeder offene Tag). Darunter nur die laufende Woche und was morgen kommt. Eine Hauptaktion: das nächste
 /// offene Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6 offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
-/// In der neuen Gestaltung steht der Knopf direkt unter den Tagesfeldern, dahinter folgen „Morgen“, „Alle Tage“ und die fertigen Pläne.
+/// In der neuen Gestaltung (`BoldPlans.swift`) steht die Stelle von heute groß oben, das Buch darunter trägt seine Beschriftung selbst; die
+/// Tagesfelder stehen dann unter „Alle Tage“.
 /// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan liegt hier das Buch des ersten Plans, bereit zum Beginnen.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
@@ -15,6 +16,7 @@ struct PlansView: View {
     @State private var selectedID: String?
     @State private var showCatchUp = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var boldSize: CGFloat = 40
     /// Nur für Bildschirmfotos: Der Plan aus dem Startargument ist schon geöffnet.
     @State private var planShown = false
 
@@ -31,17 +33,16 @@ struct PlansView: View {
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
-    /// Neue Gestaltung (nur Testversionen): Der Knopf steht bei den Tagen. Bei großer Schrift bliebe er dort unter dem ersten Bild, dann
-    /// gilt die bisherige.
-    private var isBold: Bool { typeSize <= .xLarge && LookVariant.shown(lookRaw) == .bold }
+    /// Neue Gestaltung (nur Testversionen), in jeder Schriftgröße.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     /// Neue Gestaltung mit offenen Tagen: beide Wege stehen auf der Seite. Gilt in jeder Schriftgröße.
     private var backlog: PlanBacklog? {
-        guard LookVariant.shown(lookRaw) == .bold, let e = selected, let plan = e.plan else { return nil }
+        guard isBold, let e = selected, let plan = e.plan else { return nil }
         return PlanBacklog.make(plan: plan, progress: e.progress, now: nav.today) { e.isPartDone(day: $0, $1) }
     }
     /// Laufen weitere Pläne oder ist einer fertig, ist das Buch etwas kleiner: Sie stehen dann schon im ersten Bild.
     private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
-    /// Niedriger Bildschirm: Dort bleibt das Buch dann noch kleiner, in der neuen Gestaltung immer, damit der Knopf zu sehen ist.
+    /// Niedriger Bildschirm: Dort bleibt das Buch dann noch kleiner.
     private var isLow: Bool { PlusPage.isLow(screen: UIScreen.main.bounds.height) }
 
     var body: some View {
@@ -58,7 +59,13 @@ struct PlansView: View {
                     // Das Buch beginnt schon unter dem runden Knopf: Der bleibt ganz antippbar.
                     .zIndex(1)
                     if let e = selected, let plan = e.plan {
-                        if let backlog { backlogSection(e, plan: plan, backlog: backlog) } else { planSection(e, plan: plan) }
+                        if let backlog {
+                            backlogSection(e, plan: plan, backlog: backlog)
+                        } else if isBold {
+                            boldSection(e, plan: plan)
+                        } else {
+                            planSection(e, plan: plan)
+                        }
                     }
                     if !others.isEmpty {
                         SectionTitle(T("plans.more")).padding(.top, 26)
@@ -66,21 +73,31 @@ struct PlansView: View {
                             if let plan = e.plan { otherRow(e, plan: plan) }
                         }
                     }
-                    if selected == nil { PlanCatalogList(isFirst: true) }
-                    if !finished.isEmpty { finishedList.padding(.top, isBold ? 18 : 26) }
+                    if selected == nil {
+                        if isBold, let last = lastFinished, let plan = last.plan {
+                            finishedSection(last, plan: plan)
+                        } else {
+                            PlanCatalogList(isFirst: true)
+                        }
+                    }
+                    if !finished.isEmpty {
+                        if isBold { finishedRow } else { finishedList.padding(.top, 26) }
+                    }
                 }
                 .scrollEdges()
                 .padding(.horizontal, 24)
-                // „Markus in 16 Tagen“ endete in der neuen Gestaltung dicht über der Menüleiste.
-                .padding(.bottom, isBold ? 44 : 28)
+                .padding(.bottom, 28)
             }
-            .statusBarCover()
+            .statusBarCover(isBold ? MeSky.top : Palette.paper)
             .bottomAction(isFixed: selected != nil && !isLarge && !isBold && backlog == nil, gap: 20) { NextChapterButton(enrollment: selected) }
+            .background { if isBold { MeSky() } }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { id in
                 if id == AppNav.newPlans {
                     NewPlansPage()
+                } else if id == AppNav.finishedPlans {
+                    FinishedPlansPage(plans: finished) { nav.plansPath.append($0) }
                 } else if let plan = PlanCatalog.plan(id) {
                     PlanDetailView(plan: plan)
                 }
@@ -100,7 +117,7 @@ struct PlansView: View {
 
     /// Titel des Plans; bei mehreren laufenden Plänen wechselt ein Tipp darauf den Plan.
     @ViewBuilder
-    private func planTitle(_ plan: ReadingPlan, isLead: Bool) -> some View {
+    private func planTitle(_ plan: ReadingPlan, isLead: Bool, minHeight: CGFloat = 44) -> some View {
         let title = Text(plan.title)
             // Steht die Stelle von heute groß darunter, ist der Titel leiser.
             .font(isLead ? .title.weight(.bold) : .title3.weight(.semibold))
@@ -132,7 +149,7 @@ struct PlansView: View {
             }
             .accessibilityLabel(T("plans.switch", plan.title))
         } else {
-            title.frame(minHeight: 44, alignment: .leading)
+            title.frame(minHeight: minHeight, alignment: .leading)
         }
     }
 
@@ -158,13 +175,133 @@ struct PlansView: View {
             PlanWeek(plan: plan, progress: e.progress, overdue: Set(overdue), today: nav.today) { open(plan, day: $0) }
                 .padding(.top, 14)
                 .padding(.bottom, 20)
-            if isBold { NextChapterButton(enrollment: e).padding(.bottom, hasMore ? 16 : 24) }
             Rectangle().fill(Palette.line).frame(height: 1)
             if overdue.isEmpty { nextRow(e, plan: plan) } else { continueRow(e) }
             Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
                 .buttonStyle(.plain)
                 .hairlineBelow()
         }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Ein Plan ohne Rückstand: groß, was heute dran ist (oder dass es schon gelesen ist), das Buch mit seiner Beschriftung, der Knopf.
+    private func boldSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let progress = e.progress
+        let isUpcoming = progress.isUpcoming(now: nav.today)
+        let isDue = progress.isDue(now: nav.today)
+        let facts = PlanFacts(progress, now: nav.today)
+        let place = isDue ? T("plan.dayOf", facts.day + 1, plan.length)
+            : (isUpcoming ? T("plan.length", plan.length) : T("plans.daysRead", progress.doneCount, plan.length))
+        return VStack(alignment: .leading, spacing: 0) {
+            planTitle(plan, isLead: false, minHeight: 28)
+            boldTitle(state(e, plan: plan, overdue: []))
+            // Das Buch sagt selbst, wie viele Tage gelesen sind und noch kommen; ohne diese Beschriftung steht es hier.
+            standLine(place, toCome: isLarge || plan.length <= BookLeaf.most ? facts.toCome : 0)
+            if isLarge {
+                NextChapterButton(enrollment: e).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
+                boldBook(e, plan: plan, facts: facts).padding(.top, 16)
+            } else {
+                boldBook(e, plan: plan, facts: facts)
+                NextChapterButton(enrollment: e).padding(.top, 4).padding(.bottom, 8)
+            }
+            nextRow(e, plan: plan)
+            Button { nav.plansPath.append(plan.id) } label: {
+                LineRow(title: T("plan.days"), value: T("plans.until", PrayersPage.day(facts.end, now: nav.today)))
+            }
+            .buttonStyle(.plain)
+            .hairlineBelow()
+        }
+    }
+
+    /// Kein Plan läuft mehr: der zuletzt fertige, ganz golden, und der Weg zum nächsten.
+    private func finishedSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let date = (e.finishedAt ?? nav.today).text(Date.FormatStyle(date: .long, time: .omitted))
+        let facts = PlanFacts(finished: plan.length)
+        return VStack(alignment: .leading, spacing: 0) {
+            planTitle(plan, isLead: false, minHeight: 28)
+            boldTitle(T("done.planHeadline"))
+            standLine(T("plan.finishedOn", date), toCome: 0)
+            boldBook(e, plan: plan, facts: facts)
+            Button { nav.plansPath.append(AppNav.newPlans) } label: { InkTitle(text: T("plans.new"), lines: 2) }
+                .buttonStyle(.ink)
+                .padding(.top, 4)
+                .padding(.bottom, 8)
+            // Dort lässt sich der Plan ansehen und noch einmal beginnen.
+            Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
+                .buttonStyle(.plain)
+                .hairlineBelow()
+        }
+    }
+
+    private func boldTitle(_ text: String) -> some View {
+        let wanted: CGFloat = min(boldSize, 56) * (isLow ? 0.8 : 1)
+        return Text(text)
+            .font(.system(size: WordFit.size(text, wanted: wanted, weight: .bold), weight: .bold))
+            .tracking(-1.1)
+            .foregroundStyle(Palette.ink)
+            .lineLimit(isLarge ? nil : 2)
+            .minimumScaleFactor(0.6)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func standLine(_ text: String, toCome: Int) -> some View {
+        AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(text).frame(maxWidth: .infinity, alignment: .leading)
+            if toCome > 0 { Text(T(toCome == 1 ? "plans.toCome1" : "plans.toCome", toCome)) }
+        }
+        .font(.body)
+        .foregroundStyle(Palette.muted)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Das Buch mit Beschriftung: kurze Pläne mit der Nummer jedes Tages an seinem Blatt, längere mit „4 Tage gelesen“, „Heute“ und
+    /// „noch 25 Tage“. Tipp öffnet „Alle Tage“.
+    private func boldBook(_ e: PlanEnrollment, plan: ReadingPlan, facts: PlanFacts) -> some View {
+        let done = Set(e.completedDays)
+        let current = e.progress.currentDay
+        return Button { nav.plansPath.append(plan.id) } label: {
+            Group {
+                if plan.length <= BookLeaf.most {
+                    BookPicture(leaves: numberedLeaves(plan, done: done, current: current), word: facts.nowTitle)
+                        .frame(maxWidth: isLow ? 230 : 330)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, isLow ? 20 : 34)
+                } else {
+                    PlanBookStage(leaves: PlanBook.leaves(length: plan.length, done: done, current: current), facts: facts,
+                                  isLow: isLow, showsLabels: !isLarge)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, -24)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(T("plan.days"))
+        .accessibilityValue(T("plans.daysRead", facts.done, plan.length))
+    }
+
+    private func numberedLeaves(_ plan: ReadingPlan, done: Set<Int>, current: Int?) -> [BookLeaf] {
+        plan.days.compactMap { day -> BookLeaf? in
+            guard let ref = day.chapters.first else { return nil }
+            let state: BookLeaf.State = day.index == current ? .now : (done.contains(day.index) ? .read : .open)
+            return BookLeaf(ref: ref, label: "\(day.index + 1)", state: state)
+        }
+    }
+
+    private var lastFinished: PlanEnrollment? {
+        finished.filter { $0.plan != nil }.max { ($0.finishedAt ?? .distantPast) < ($1.finishedAt ?? .distantPast) }
+    }
+
+    private var finishedRow: some View {
+        Button { nav.plansPath.append(AppNav.finishedPlans) } label: {
+            LineRow(title: T("plans.finished"), value: finished.count == 1 ? T("plans.count1") : T("plans.count", finished.count))
+        }
+        .buttonStyle(.plain)
+        .hairlineBelow()
     }
 
     /// Neue Gestaltung mit offenen Tagen: was offen ist, dann die zwei Wege mit ihren Folgen und ein Knopf.
@@ -263,7 +400,7 @@ struct PlansView: View {
     // MARK: Planbuch
 
     private func bookWidth(small: CGFloat, medium: CGFloat, large: CGFloat) -> CGFloat {
-        if isLow, hasMore || isBold { return small }
+        if isLow, hasMore { return small }
         return hasMore ? medium : large
     }
 
@@ -281,7 +418,7 @@ struct PlansView: View {
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: width ?? bookWidth(small: 240, medium: isBold ? 280 : 304, large: 352))
+                        .frame(maxWidth: width ?? bookWidth(small: 240, medium: 304, large: 352))
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)
@@ -675,6 +812,7 @@ struct PlanDetailView: View {
     @Query private var enrollments: [PlanEnrollment]
     @State private var confirmStop = false
     @State private var showPlus = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Gewählter Starttag; `nil` = heute.
     @State private var startDay: Date?
 
@@ -706,6 +844,11 @@ struct PlanDetailView: View {
                         .padding(.top, 14)
                     PlanBar(fraction: PlanStand.fraction(plan, done: done))
                         .padding(.top, 8)
+                }
+                // Neue Gestaltung: Die Tagesfelder der Woche stehen hier statt auf „Pläne“.
+                if let progress, LookVariant.shown(lookRaw) == .bold {
+                    PlanWeek(plan: plan, progress: progress, overdue: openDays, today: nav.today) { open($0) }
+                        .padding(.top, 16)
                 }
                 if !isRunning { startArea.padding(.top, 16) }
                 LazyVStack(spacing: 0) {

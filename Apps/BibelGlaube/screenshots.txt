@@ -76,7 +76,21 @@ light
 34-rueckstand-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold -app.language pl -AppleLanguages (pl)
 34-rueckstand-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 35-suche-ohne-treffer-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Angstzustände -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+36-plaene -shotStage 2 -seedDemo YES -startTab plans
+36-plaene-neu -shotStage 2 -seedDemo YES -startTab plans -lookVariant bold
+36-plaene-wenig -shotStage 2 -seedDemo YES -startTab plans -shotFirstDay YES
+36-plaene-wenig-neu -shotStage 2 -seedDemo YES -startTab plans -shotFirstDay YES -lookVariant bold
+36-plaene-mehrere-neu -shotStage 2 -seedDemo YES -startTab plans -shotMorePlans YES -lookVariant bold
+36-plaene-gelesen-neu -shotStage 2 -seedDemo YES -startTab plans -showDayDone YES -lookVariant bold
+36-plaene-fertig -shotStage 2 -seedDemo YES -startTab plans -shotPlanDone YES
+36-plaene-fertig-neu -shotStage 2 -seedDemo YES -startTab plans -shotPlanDone YES -lookVariant bold
+36-plaene-leer-neu -shotStage 2 -seedDemo YES -startTab plans -shotDeleted YES -lookVariant bold
+36-alle-tage-neu -shotStage 2 -seedDemo YES -startTab plans -showPlan psalmen30 -lookVariant bold
+36-plaene-abgeschlossen-neu -shotStage 2 -seedDemo YES -startTab plans -showPlan finished -lookVariant bold
+36-plaene-pl-neu -shotStage 2 -seedDemo YES -startTab plans -lookVariant bold -app.language pl -AppleLanguages (pl)
+36-plaene-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+36-plaene-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -lookVariant bold
 34-rueckstand-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold
 35-suche-ohne-treffer-dunkel-neu -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Angstzustände -lookVariant bold
 light

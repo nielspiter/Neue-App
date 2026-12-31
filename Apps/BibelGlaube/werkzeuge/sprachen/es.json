@@ -468,5 +468,12 @@
  "search.noVerseAll": "%@: ningún versículo con todas estas palabras",
  "search.with": "Versículos con «%1$@» (%2$d)",
  "search.hint": "Prueba con otra palabra o solo con el principio.",
- "search.byTopic": "O versículos sobre un tema"
+ "search.byTopic": "O versículos sobre un tema",
+ "plans.until": "hasta el %@",
+ "plans.count1": "1 plan",
+ "plans.count": "%d planes",
+ "plans.book.read": "%d días\nleídos",
+ "plans.book.read1": "1 día\nleído",
+ "plans.book.toCome": "quedan\n%d días",
+ "plans.book.toCome1": "queda\n1 día"
 }

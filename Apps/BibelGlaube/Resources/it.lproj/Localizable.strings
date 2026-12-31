@@ -402,6 +402,13 @@
 "search.with" = "Versetti con «%1$@» (%2$d)";
 "search.hint" = "Prova con un’altra parola o solo con l’inizio.";
 "search.byTopic" = "Oppure versetti su un tema";
+"plans.until" = "fino al %@";
+"plans.count1" = "1 piano";
+"plans.count" = "%d piani";
+"plans.book.read" = "%d giorni\nletti";
+"plans.book.read1" = "1 giorno\nletto";
+"plans.book.toCome" = "ancora\n%d giorni";
+"plans.book.toCome1" = "ancora\n1 giorno";
 "book.GEN" = "Genesi";
 "book.EXO" = "Esodo";
 "book.LEV" = "Levitico";

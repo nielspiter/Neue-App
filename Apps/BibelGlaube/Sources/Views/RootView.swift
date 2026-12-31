@@ -153,6 +153,9 @@ struct RootView: View {
         if ShotArgs.once("shotBacklog") { DemoData.addBacklog(in: context) }
         // `-shotMorePlans YES`: zwei weitere laufende Pläne (geht nur mit Plus).
         if ShotArgs.once("shotMorePlans") { DemoData.addPlans(into: context) }
+        // `-shotFirstDay YES`: der erste Tag des ersten Plans. `-shotPlanDone YES`: Kein Plan läuft mehr, einer ist fertig.
+        if ShotArgs.once("shotFirstDay") { DemoData.keepFirstDay(in: context) }
+        if ShotArgs.once("shotPlanDone") { DemoData.keepFinished(in: context) }
         // `-shotReminderBlocked YES`: Zustand nach einem Nein zu Mitteilungen; sonst sauberer Anfang für jedes Bild.
         defaults.set(false, forKey: Prefs.reminderOnKey)
         defaults.set(defaults.bool(forKey: "shotReminderBlocked"), forKey: Prefs.reminderBlockedKey)
@@ -241,6 +244,29 @@ enum DemoData {
         guard let plan = plans.first(where: { $0.planID == "psalmen30" }) else { return }
         plan.startDate = Calendar.current.date(byAdding: .day, value: -2, to: plan.startDate) ?? plan.startDate
         plan.startKey = DayKey.string(plan.startDate)
+        try? context.save()
+    }
+
+    /// Nur der laufende Plan, heute begonnen und noch nichts gelesen.
+    @MainActor
+    static func keepFirstDay(in context: ModelContext) {
+        for plan in (try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? [] {
+            guard plan.planID == "psalmen30" else {
+                context.delete(plan)
+                continue
+            }
+            plan.startDate = Calendar.current.startOfDay(for: CoreClock.now)
+            plan.startKey = DayKey.string(plan.startDate)
+            plan.completedDays = []
+            plan.doneParts = []
+        }
+        try? context.save()
+    }
+
+    /// Nur der fertige Plan.
+    @MainActor
+    static func keepFinished(in context: ModelContext) {
+        for plan in (try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? [] where plan.finishedAt == nil { context.delete(plan) }
         try? context.save()
     }
 

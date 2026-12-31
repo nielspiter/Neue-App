@@ -402,6 +402,13 @@
 "search.with" = "Verzen met ‘%1$@’ (%2$d)";
 "search.hint" = "Probeer een ander woord of alleen het begin.";
 "search.byTopic" = "Of verzen over een thema";
+"plans.until" = "tot en met %@";
+"plans.count1" = "1 plan";
+"plans.count" = "%d plannen";
+"plans.book.read" = "%d dagen\ngelezen";
+"plans.book.read1" = "1 dag\ngelezen";
+"plans.book.toCome" = "nog\n%d dagen";
+"plans.book.toCome1" = "nog\n1 dag";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";
