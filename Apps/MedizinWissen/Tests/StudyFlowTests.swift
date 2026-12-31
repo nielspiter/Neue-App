@@ -275,7 +275,7 @@ final class StudyFlowTests: XCTestCase {
         let types = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         var reasons: [String: [String]] = [:]
         for type in types { reasons[type["NSPrivacyAccessedAPIType"] as? String ?? ""] = type["NSPrivacyAccessedAPITypeReasons"] as? [String] }
-        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
     }
 }
