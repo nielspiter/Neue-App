@@ -18,6 +18,8 @@ struct WalkBoard: View {
     let items: [LensItem]
     /// Höhe der roten Warnung unter der Tafel, 0 ohne Warnung.
     var notice: CGFloat = 0
+    /// Vor dem Rundgang: Die Zeichnungen sind kräftig, denn sie zeigen, was fotografiert wird.
+    var isPreview = false
     let photo: (StationID) -> Photo?
     let onTap: (StationTile) -> Void
 
@@ -64,7 +66,7 @@ struct WalkBoard: View {
             Haptics.tick()
             onTap(tile)
         } label: {
-            StationTileView(tile: tile, paint: paint, form: form, photo: photo(station), size: size, isFocus: station == focus)
+            StationTileView(tile: tile, paint: paint, form: form, photo: photo(station), size: size, isFocus: station == focus, isPreview: isPreview)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tile.spoken)
@@ -175,6 +177,7 @@ private struct StationTileView: View {
     let photo: WalkBoard.Photo?
     let size: CGSize
     var isFocus = false
+    var isPreview = false
 
     private static let radius: CGFloat = 12
     /// Freier Streifen links in den Kacheln der unteren Reihe: Dort steht das Zeichen, nicht auf der Zeichnung.
@@ -225,7 +228,7 @@ private struct StationTileView: View {
             StationSketch(station: tile.station, paint: paint, form: form)
                 .clipped()
                 .padding(.leading, hasStrip ? Self.strip : 0)
-                .opacity(tile.mark == .open ? 0.55 : 1)
+                .opacity(tile.mark == .open && !isPreview ? 0.55 : 1)
         }
     }
 

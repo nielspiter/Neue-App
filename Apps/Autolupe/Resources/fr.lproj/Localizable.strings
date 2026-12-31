@@ -32,6 +32,7 @@
 "garage.startWalk" = "Démarrer le tour";
 "garage.empty.title" = "Quelle voiture allez-vous voir ?";
 "garage.empty.text" = "12 postes, environ 10 minutes. Les infos de l'annonce sont facultatives.";
+"garage.empty.free" = "12 postes, environ 10 minutes. La première inspection est gratuite.";
 "garage.newCar" = "Vérifier une auto";
 "garage.newWalk" = "Démarrer un nouveau tour";
 "ms.vin" = "VIN";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Kilométrage de l'annonce";
 "demo.none" = "Il n'y a pas d'exemple pour ce poste.";
 "demo.note" = "Exemple avec image reconstituée : voici à quoi ressemble un résultat. Il ne dit rien de votre voiture. Pas une expertise.";
+"demo.unclear" = "Reculez de deux pas, jusqu'à voir toute l'aile sur la photo.";
 "demo.tag" = "Exemple";
 "a11y.expand" = "Affiche les détails";
 "a11y.collapse" = "Masque les détails";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Reste finalement allumé";
 "result.warnings.cleared" = "Éteint moteur en marche : %@";
 "result.kept" = "Votre résultat précédent pour ce poste est conservé.";
+"result.notChecked" = "Ce poste ne compte pas encore comme vérifié.";
 "vin.year.or" = "%@ ou %@";
 "vin.notCompared" = "Annonce : %@ – comparaison impossible";
 "vin.other.title" = "Cette voiture a déjà un autre numéro. Que voulez-vous faire ?";

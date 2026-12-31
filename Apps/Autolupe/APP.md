@@ -86,7 +86,9 @@ Eigene Fotos füllen die Kacheln, sonst die Zeichnung. Grüner Haken nur ohne Fu
 Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station. „Nicht weiterfahren“ steht direkt unter der Tafel, gleich danach die Taste, dann Warnleuchten und „nicht geprüft“, vor dem Urteil. Das Angebot hat eine eigene Zeile.
 Schrift in den Kacheln (`Sources/Views/TileWords.swift`): nie abgeschnitten, nie unter 10 Punkt; lange Wörter gehen auf einen Streifen mit mehreren Zeilen und trennen nur an den Stellen aus `tile.breaks`.
 Im fertigen Rundgang ist die Kachel mit dem wichtigsten Schaden mehr als doppelt so groß, mit Name, Ort und Ring um die Stelle.
-Ohne Rundgang und bei sehr großer Schrift gilt der bisherige Aufbau. Umschalten: Profil, letzte Zeile über „Alle Daten löschen“, nur in Testversionen
+Vor dem ersten Foto (leere Garage, Auto ohne Rundgang) zeigt dieselbe Tafel die zwölf Stellen in kräftigen Zeichnungen, Station 1 in Grün; „gratis“ steht nur da, solange es stimmt.
+Reicht ein Foto nicht, liegt neben dem eigenen Foto die Zeichnung „So soll das Foto aussehen“, darunter der Tipp und dass die Station noch nicht als geprüft gilt.
+Bei sehr großer Schrift gilt in der Garage der bisherige Aufbau, beim unklaren Foto steht die Zeichnung unter den Knöpfen. Umschalten: Profil, letzte Zeile über „Alle Daten löschen“, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Fotos vor dem Store

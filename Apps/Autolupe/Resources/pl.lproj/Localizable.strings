@@ -32,6 +32,7 @@
 "garage.startWalk" = "Rozpocznij obchód";
 "garage.empty.title" = "Jakie auto oglądasz?";
 "garage.empty.text" = "12 punktów, około 10 minut. Dane z ogłoszenia są dobrowolne.";
+"garage.empty.free" = "12 punktów, około 10 minut. Pierwsze oględziny są za darmo.";
 "garage.newCar" = "Sprawdź auto";
 "garage.newWalk" = "Rozpocznij nowy obchód";
 "ms.vin" = "VIN";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Przebieg z ogłoszenia";
 "demo.none" = "Dla tego punktu nie ma przykładu.";
 "demo.note" = "Przykład z odtworzonym obrazem: tak wygląda wynik. Nic nie mówi o twoim aucie. To nie ekspertyza.";
+"demo.unclear" = "Cofnij się o dwa kroki, aż będzie widać cały błotnik.";
 "demo.tag" = "Przykład";
 "a11y.expand" = "Pokazuje szczegóły";
 "a11y.collapse" = "Ukrywa szczegóły";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Jednak nadal świeci";
 "result.warnings.cleared" = "Zgasła przy pracującym silniku: %@";
 "result.kept" = "Wcześniejszy wynik dla tego punktu zostaje.";
+"result.notChecked" = "Ten punkt nie jest jeszcze uznany za sprawdzony.";
 "vin.year.or" = "%@ lub %@";
 "vin.notCompared" = "Ogłoszenie: %@ – nie mogliśmy porównać";
 "vin.other.title" = "To auto ma już inny numer. Co chcesz zrobić?";

@@ -5,6 +5,7 @@ import PhotoCore
 /// und eine Hauptaktion. Bei sehr großer Schrift stehen erst Urteil, Beträge und Knopf da, dann die Funde als Liste.
 struct GarageView: View {
     @Environment(GarageStore.self) private var store
+    @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Gemessene Höhe der roten Warnung in der neuen Gestaltung.
@@ -122,6 +123,8 @@ struct GarageView: View {
             largeFile(car, inspection)
         } else if isBold, let inspection {
             boldFile(car, inspection)
+        } else if isBold {
+            boldStart(car)
         } else {
             picture(car, inspection)
             if let inspection {
@@ -167,6 +170,18 @@ struct GarageView: View {
         if !isStopped { mainButton(car, inspection).padding(.top, 12) }
         links(car, inspection)
             .padding(.top, 4)
+    }
+
+    /// Vor dem ersten Foto: die zwölf Stellen als Tafel, der Knopf, dann alles Weitere. Antippen beginnt den Rundgang an dieser Station.
+    /// Ein unklares Foto aus einem angefangenen Rundgang bleibt auf seiner Kachel zu sehen.
+    @ViewBuilder
+    private func boldStart(_ car: Car) -> some View {
+        let begun: Inspection? = store.latestInspection(for: car.id)
+        WalkBoard(inspection: begun ?? Inspection(carID: car.id, started: .now), paint: car.paint, form: car.form, items: [], isPreview: true,
+                  photo: { station in begun.flatMap { boardPhoto(station, $0) } }, onTap: { openWalk(car.id, $0.station) })
+            .padding(.top, 12)
+        mainButton(car, nil).padding(.top, 14)
+        links(car, nil).padding(.top, 4)
     }
 
     /// Ein Fund steht im Bericht erklärt; jede andere Station öffnet der Rundgang.
@@ -428,18 +443,29 @@ struct GarageView: View {
     private var emptyGarage: some View {
         VStack(alignment: .leading, spacing: 0) {
             TitleText(text: T("garage.empty.title"))
-            Text(T("garage.empty.text")).font(.body).foregroundStyle(Lupe.mute)
+            Text(T(isBold && isFirstFree ? "garage.empty.free" : "garage.empty.text")).font(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
             if isLarge { startButton.padding(.top, 18) }
-            CarPicture(paint: nil, height: 330)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 20)
-            if !isLarge { startButton.padding(.top, 22) }
+            if isBold {
+                // Die zwölf Stellen, die gleich fotografiert werden; jede Kachel beginnt wie der Knopf mit den Angaben zum Auto.
+                WalkBoard(inspection: Inspection(carID: UUID(), started: .now), paint: nil, form: .compact, items: [], isPreview: true,
+                          photo: { _ in nil }, onTap: { _ in sheet = .newInspection })
+                    .padding(.top, 12)
+                startButton.padding(.top, 14)
+            } else {
+                CarPicture(paint: nil, height: 330)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 20)
+                if !isLarge { startButton.padding(.top, 22) }
+            }
             LinkRow(title: T("garage.vin")) { sheet = .vin }
                 .padding(.top, 8)
         }
     }
+
+    /// „Die erste Besichtigung ist gratis“ steht nur da, solange es stimmt und noch kein Abo läuft.
+    private var isFirstFree: Bool { !store.freeInspectionUsed && !core.purchases.hasAccess }
 
     private var startButton: some View {
         Button { sheet = .newInspection } label: { Text(T("tab.start")) }

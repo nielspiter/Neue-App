@@ -6,6 +6,7 @@ import PhotoCore
 struct StationResultView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let scan: ScanResult<StationAnalysis>
     let station: StationID
     let inspectionID: UUID
@@ -27,7 +28,13 @@ struct StationResultView: View {
 
     private var inspection: Inspection? { store.inspection(inspectionID) }
     /// Ohne eingerichtete Auswertung: Beispiel dieser Station statt einer echten Antwort.
-    private var output: StationAnalysis { scan.isDemo ? .sample(for: station) : scan.output }
+    private var output: StationAnalysis {
+        #if DEBUG
+        // Nur für Bildschirmfotos (`-shotUnclear YES`): Das Foto reicht nicht.
+        if scan.isDemo, UserDefaults.standard.bool(forKey: "shotUnclear") { return StationAnalysis(retakeTip: T("demo.unclear")) }
+        #endif
+        return scan.isDemo ? .sample(for: station) : scan.output
+    }
     /// Funde dieser Aufnahme. Auf unklaren Fotos keine: Sie gehörten zum früheren Foto.
     private var list: [Finding] {
         output.isInconclusive ? [] : (inspection?.findings ?? []).filter { $0.station == station }
@@ -42,17 +49,28 @@ struct StationResultView: View {
         station == .tires ? TreadWording.withoutMillimetres(output.summary, fallback: "") : output.summary
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung, wenn das Foto nicht reicht: neben dem eigenen Foto steht, wie es aussehen soll.
+    private var showsGuide: Bool { LookVariant.shown(lookRaw) == .bold && output.isInconclusive }
+    /// So breit ist die Karte „So soll das Foto aussehen“, und so weit hängt sie unter das Foto.
+    private var guideWidth: CGFloat { min(196, UIScreen.main.bounds.width * 0.46) }
+    private static let hang: CGFloat = 44
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 photos
-                SaveNotice()
+                    .overlay(alignment: .bottomTrailing) { if showsGuide, !isLarge { guideCard } }
+                    .overlay(alignment: .bottomLeading) { if showsGuide, !isLarge, scan.images.count > 1 { pageDots } }
+                    // Die Karte liegt über dem Text darunter.
+                    .zIndex(1)
+                if !showsGuide { SaveNotice() }
                 VStack(alignment: .leading, spacing: 0) {
                     if station == .interior, !output.isInconclusive { LampQuestions(inspectionID: inspectionID).padding(.bottom, 16) }
                     if !stops.isEmpty { StopNotice(stops: stops).padding(.bottom, 16) }
                     if let finding = selected {
                         detail(finding)
+                    } else if showsGuide {
+                        unclearWords
                     } else {
                         withoutFinding
                     }
@@ -60,7 +78,10 @@ struct StationResultView: View {
                     Text(T(scan.isDemo ? "demo.note" : "report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 14)
-                    if isLarge { buttons.padding(.top, 20) }
+                    if isLarge {
+                        buttons.padding(.top, 20)
+                        if showsGuide { largeGuide.padding(.top, 24) }
+                    }
                 }
                 .padding(.horizontal, Lupe.margin)
                 .padding(.top, 16)
@@ -119,7 +140,7 @@ struct StationResultView: View {
                     .tag(index)
             }
         }
-        .tabViewStyle(.page(indexDisplayMode: scan.images.count > 1 ? .always : .never))
+        .tabViewStyle(.page(indexDisplayMode: scan.images.count > 1 && (isLarge || !showsGuide) ? .always : .never))
         .containerRelativeFrame(.vertical) { length, _ in min(420, length * (isLarge ? 0.4 : 0.5)) }
         // Oben rechts, gegenüber von „Schließen“: Unten läge die Marke bei großer Schrift auf dem Ring.
         .overlay(alignment: .topTrailing) {
@@ -184,6 +205,84 @@ struct StationResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
+        }
+    }
+
+    // MARK: Foto reicht nicht (neue Gestaltung)
+
+    /// Die Zeichnung der Station in der Lackfarbe des Autos, wie vor dem Fotografieren.
+    private var guideSketch: some View {
+        let car: Car? = inspection.flatMap { store.car($0.carID) }
+        return StationSketch(station: station, paint: car?.paint, form: car?.form ?? .compact)
+            .background(Lupe.soft)
+            .clipped()
+    }
+
+    private var guideCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            guideSketch.frame(height: guideWidth * 0.66)
+            Text(T("walk.guide")).lupe(.noteStrong).foregroundStyle(Lupe.fg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+        }
+        .frame(width: guideWidth, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .background(Lupe.bg)
+        .clipShape(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.btn, lineWidth: 3) }
+        .shadow(color: .black.opacity(0.18), radius: 9, y: 5)
+        .accessibilityElement(children: .combine)
+        // Der untere Rand der Karte liegt tiefer als der des Fotos.
+        .alignmentGuide(.bottom) { $0[.bottom] - Self.hang }
+        .padding(.trailing, Lupe.margin)
+        // Zum Blättern wischt man auch über die Karte.
+        .allowsHitTesting(false)
+    }
+
+    /// Mehrere Fotos: Die Punkte stehen links, in der Mitte läge die Karte darauf.
+    private var pageDots: some View {
+        HStack(spacing: 7) {
+            ForEach(scan.images.indices, id: \.self) { index in
+                Circle().fill(Color.white.opacity(index == page ? 1 : 0.45)).frame(width: 7, height: 7)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(Color.black.opacity(0.62), in: Capsule())
+        .padding(.leading, Lupe.margin)
+        .padding(.bottom, 12)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var largeGuide: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("walk.guide")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            guideSketch.frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Was fehlt und was zu tun ist; danach, wie die Station bis dahin gilt.
+    private var unclearWords: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("report.station", station.number) + " · " + station.title).lupe(.body).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                // Rechts daneben hängt die Karte; die Überschrift beginnt erst darunter.
+                .frame(maxWidth: .infinity, minHeight: isLarge ? nil : Self.hang - 8, alignment: .topLeading)
+                .padding(.trailing, isLarge ? 0 : guideWidth + 12)
+            TitleText(text: T("result.verdict.unclear"), size: 28).padding(.top, isLarge ? 2 : 6)
+            Text(output.retakeTip).font(.body.weight(.semibold)).foregroundStyle(Lupe.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            Text(T(inspection?.record(station).done == true ? "result.kept" : "result.notChecked")).lupe(.body).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            SaveNotice().padding(.horizontal, -Lupe.margin)
         }
     }
 

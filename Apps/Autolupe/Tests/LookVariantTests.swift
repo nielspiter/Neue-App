@@ -53,6 +53,32 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Vor dem ersten Foto: Die Tafel beginnt vorn, alle anderen Stellen sind offen; sie hat keine große Kachel.
+    func testBoardBeforeTheFirstPhoto() {
+        let inspection = Inspection(carID: UUID(), started: fixedNow)
+        XCTAssertEqual(mark(.front, inspection), .next)
+        for station in StationID.allCases where station != .front {
+            XCTAssertEqual(mark(station, inspection), .open, station.rawValue)
+        }
+        XCTAssertNil(StationTile.focus(in: inspection))
+        XCTAssertFalse(inspection.isComplete)
+        XCTAssertTrue(inspection.driveStops.isEmpty)
+    }
+
+    /// „Diese Station gilt noch nicht als geprüft“ stimmt: Ein unklares Foto hakt nichts ab und verbraucht die Gratis-Besichtigung nicht.
+    func testUnclearPhotoLeavesTheStationOpen() throws {
+        let store = store()
+        let car = store.save(Car(name: "Golf"))
+        let id = store.newInspection(for: car.id, now: fixedNow).id
+        let unclear = StationAnalysis(retakeTip: "Näher heran.")
+        XCTAssertTrue(unclear.isInconclusive)
+        store.apply(unclear, station: .fenderFR, images: [], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        let inspection = try XCTUnwrap(store.inspection(id))
+        XCTAssertFalse(inspection.record(.fenderFR).done)
+        XCTAssertNotEqual(mark(.fenderFR, inspection), .clear)
+        XCTAssertFalse(store.freeInspectionUsed)
+    }
+
     func testDismissedFindingIsNotNamed() {
         var inspection = complete()
         for index in inspection.findings.indices { inspection.findings[index].dismissed = true }

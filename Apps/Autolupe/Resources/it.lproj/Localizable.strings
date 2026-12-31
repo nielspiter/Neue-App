@@ -32,6 +32,7 @@
 "garage.startWalk" = "Avvia il giro";
 "garage.empty.title" = "Quale auto vai a vedere?";
 "garage.empty.text" = "12 punti, circa 10 minuti. I dati dell'annuncio sono facoltativi.";
+"garage.empty.free" = "12 punti, circa 10 minuti. La prima ispezione è gratis.";
 "garage.newCar" = "Controlla auto";
 "garage.newWalk" = "Avvia un nuovo giro";
 "ms.vin" = "Telaio";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Chilometri nell'annuncio";
 "demo.none" = "Per questo punto non c'è un esempio.";
 "demo.note" = "Esempio con immagine ricostruita: ecco come appare un risultato. Non dice nulla della tua auto. Non è una perizia.";
+"demo.unclear" = "Fai due passi indietro, finché si vede tutto il parafango.";
 "demo.tag" = "Esempio";
 "a11y.expand" = "Mostra i dettagli";
 "a11y.collapse" = "Nasconde i dettagli";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Resta accesa";
 "result.warnings.cleared" = "Spenta a motore acceso: %@";
 "result.kept" = "Il risultato precedente di questo punto resta.";
+"result.notChecked" = "Questo punto non risulta ancora controllato.";
 "vin.year.or" = "%@ o %@";
 "vin.notCompared" = "Annuncio: %@ – confronto non possibile";
 "vin.other.title" = "Quest'auto ha già un altro numero. Che cosa vuoi fare?";

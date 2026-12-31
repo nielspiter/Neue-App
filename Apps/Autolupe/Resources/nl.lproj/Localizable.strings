@@ -32,6 +32,7 @@
 "garage.startWalk" = "Rondgang starten";
 "garage.empty.title" = "Welke auto ga je bekijken?";
 "garage.empty.text" = "12 punten, ongeveer 10 minuten. Gegevens uit de advertentie zijn vrijwillig.";
+"garage.empty.free" = "12 punten, ongeveer 10 minuten. De eerste keuring is gratis.";
 "garage.newCar" = "Auto checken";
 "garage.newWalk" = "Nieuwe rondgang starten";
 "ms.vin" = "VIN";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Kilometers in de advertentie";
 "demo.none" = "Voor dit punt is er geen voorbeeld.";
 "demo.note" = "Voorbeeld met nagemaakt beeld: zo ziet een resultaat eruit. Het zegt niets over jouw auto. Geen expertise.";
+"demo.unclear" = "Zet twee stappen terug, tot het hele spatbord in beeld is.";
 "demo.tag" = "Voorbeeld";
 "a11y.expand" = "Toont details";
 "a11y.collapse" = "Verbergt details";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Blijft toch aan";
 "result.warnings.cleared" = "Ging uit bij draaiende motor: %@";
 "result.kept" = "Je eerdere resultaat voor dit punt blijft bewaard.";
+"result.notChecked" = "Dit punt geldt nog niet als gecontroleerd.";
 "vin.year.or" = "%@ of %@";
 "vin.notCompared" = "Advertentie: %@ – konden we niet vergelijken";
 "vin.other.title" = "Deze auto heeft al een ander nummer. Wat wil je doen?";

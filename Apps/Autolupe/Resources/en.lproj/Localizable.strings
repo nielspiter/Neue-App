@@ -32,6 +32,7 @@
 "garage.startWalk" = "Start walk-round";
 "garage.empty.title" = "Which car are you looking at?";
 "garage.empty.text" = "12 stations, about 10 minutes. Details from the ad are optional.";
+"garage.empty.free" = "12 stations, about 10 minutes. The first inspection is free.";
 "garage.newCar" = "Check a car";
 "garage.newWalk" = "Start a new walk-round";
 "ms.vin" = "VIN";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Mileage in the ad";
 "demo.none" = "There is no sample for this station.";
 "demo.note" = "Sample with a staged picture: this is what a result looks like. It says nothing about your car. Not an expert report.";
+"demo.unclear" = "Take two steps back until the whole wing is in the picture.";
 "demo.tag" = "Sample";
 "a11y.expand" = "Shows details";
 "a11y.collapse" = "Hides details";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Stays on after all";
 "result.warnings.cleared" = "Went out with the engine running: %@";
 "result.kept" = "Your earlier result for this station is kept.";
+"result.notChecked" = "This station does not count as checked yet.";
 "vin.year.or" = "%@ or %@";
 "vin.notCompared" = "Ad: %@ – we could not compare this";
 "vin.other.title" = "This car already has a different number. What would you like to do?";

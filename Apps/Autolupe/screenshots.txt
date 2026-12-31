@@ -3,6 +3,11 @@
 light
 # Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
 00-leere-garage -shotStage 2 -startTab garage
+00n-leere-garage-neu -shotStage 2 -startTab garage -lookVariant bold
+00n-leere-garage-neu-gross -shotStage 2 -startTab garage -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+00n-leere-garage-neu-dunkel -shotStage 2 -startTab garage -lookVariant bold
+light
 00b-leere-berichte -shotStage 2 -startTab reports
 00c-leere-checklisten -shotStage 2 -startTab lists
 01-einstieg -shotStage 0
@@ -41,6 +46,9 @@ light
 02bn-garage-angefangen-neu -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
 02cn-garage-stopp-neu -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold
 08n-garage-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04c-foto-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES
+04cn-foto-unklar-neu -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -lookVariant bold
+04cn-foto-unklar-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10n-profil-unten-neu -shotStage 2 -seedDemo YES -startTab profile -shotProfileEnd YES -lookVariant bold
 fr2n-garage-angefangen-neu-franzoesisch -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold -al.language fr
 pl2n-garage-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -al.language pl
@@ -80,6 +88,7 @@ dark
 d1-einstieg-dunkel -shotStage 0
 d2n-garage-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
 d2bn-garage-angefangen-neu-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
+d4cn-foto-unklar-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -lookVariant bold
 d3-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
 d4-fund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 d5-pruefbericht-dunkel -shotStage 2 -seedDemo YES -startTab reports -shotOpen report

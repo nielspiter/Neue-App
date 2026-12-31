@@ -32,6 +32,7 @@
 "garage.startWalk" = "Rundgang starten";
 "garage.empty.title" = "Welches Auto siehst du dir an?";
 "garage.empty.text" = "12 Stationen, etwa 10 Minuten. Die Angaben aus dem Inserat sind freiwillig.";
+"garage.empty.free" = "12 Stationen, etwa 10 Minuten. Die erste Besichtigung ist gratis.";
 "garage.newCar" = "Auto prüfen";
 "garage.newWalk" = "Neuen Rundgang starten";
 "ms.vin" = "FIN";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Kilometer laut Inserat";
 "demo.none" = "Zu dieser Station gibt es kein Beispiel.";
 "demo.note" = "Beispiel mit nachgestelltem Bild: So sieht ein Ergebnis aus. Es sagt nichts über dein Auto. Kein Gutachten.";
+"demo.unclear" = "Geh zwei Schritte zurück, bis der ganze Kotflügel im Bild ist.";
 "demo.tag" = "Beispiel";
 "a11y.expand" = "Zeigt Einzelheiten";
 "a11y.collapse" = "Blendet Einzelheiten aus";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Leuchtet doch weiter";
 "result.warnings.cleared" = "Ging bei laufendem Motor aus: %@";
 "result.kept" = "Dein früheres Ergebnis zu dieser Station bleibt erhalten.";
+"result.notChecked" = "Diese Station gilt noch nicht als geprüft.";
 "vin.year.or" = "%@ oder %@";
 "vin.notCompared" = "Inserat: %@ – konnten wir nicht abgleichen";
 "vin.other.title" = "Dieses Auto hat schon eine andere Nummer. Was möchtest du tun?";

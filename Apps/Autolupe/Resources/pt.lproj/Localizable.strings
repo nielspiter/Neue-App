@@ -32,6 +32,7 @@
 "garage.startWalk" = "Iniciar a volta";
 "garage.empty.title" = "Que carro vai ver?";
 "garage.empty.text" = "12 pontos, cerca de 10 minutos. Os dados do anúncio são opcionais.";
+"garage.empty.free" = "12 pontos, cerca de 10 minutos. A primeira inspeção é grátis.";
 "garage.newCar" = "Verificar carro";
 "garage.newWalk" = "Iniciar nova volta";
 "ms.vin" = "VIN";
@@ -305,6 +306,7 @@
 "pdf.km.listing" = "Quilómetros do anúncio";
 "demo.none" = "Não há exemplo para este ponto.";
 "demo.note" = "Exemplo com imagem recriada: é assim um resultado. Não diz nada sobre o seu carro. Não é uma peritagem.";
+"demo.unclear" = "Dê dois passos atrás, até se ver todo o guarda-lamas.";
 "demo.tag" = "Exemplo";
 "a11y.expand" = "Mostra detalhes";
 "a11y.collapse" = "Oculta detalhes";
@@ -329,6 +331,7 @@
 "result.warnings.on" = "Afinal continua acesa";
 "result.warnings.cleared" = "Apagou com o motor a trabalhar: %@";
 "result.kept" = "O seu resultado anterior deste ponto mantém-se.";
+"result.notChecked" = "Este ponto ainda não conta como verificado.";
 "vin.year.or" = "%@ ou %@";
 "vin.notCompared" = "Anúncio: %@ – não foi possível comparar";
 "vin.other.title" = "Este carro já tem outro número. O que pretende fazer?";
