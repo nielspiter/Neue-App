@@ -33,6 +33,15 @@ struct ManuPaywall: View {
 
         var period: String { T(kind == .yearly ? "paywall.per.year" : kind == .monthly ? "paywall.per.month" : "paywall.once") }
 
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        /// Das Seitenpaket ist kein Abo und verlängert sich nicht.
+        var renewalLine: String {
+            if kind == .pack { return coreText("paywall.cta.once", price) }
+            let span: String = coreText(kind == .yearly ? "period.year" : "period.month")
+            let amount: String = coreText(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", price, span)
+            return T("paywall.renewsLine", amount)
+        }
+
         /// Testzeit dieses Abos. Sie kommt von Apple und kann für Jahr und Monat gelten.
         var trial: String? { trialDays > 0 ? T("paywall.trial", trialDays) : nil }
 
@@ -166,7 +175,15 @@ struct ManuPaywall: View {
                 VStack(spacing: 0) {
                     Hairline()
                     plans.padding(.horizontal, StyleMetrics.margin)
-                    buyButton(offer).padding(.horizontal, StyleMetrics.margin).padding(.top, 6).padding(.bottom, 8)
+                    buyButton(offer).padding(.horizontal, StyleMetrics.margin).padding(.top, 6)
+                    Text(offer.renewalLine)
+                        .font(.footnote)
+                        .foregroundStyle(Ink.text)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("paywall.renewal")
+                        .padding(.horizontal, StyleMetrics.margin).padding(.top, 6).padding(.bottom, 8)
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
                 .fixedSize(horizontal: false, vertical: true)

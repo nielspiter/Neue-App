@@ -171,6 +171,7 @@
 "paywall.trial" = "%d days free";
 "paywall.try" = "Try free for %d days";
 "paywall.try.short" = "Try for free";
+"paywall.renewsLine" = "%@, renews automatically";
 "photo.original" = "Original photo";
 "photo.strips.on" = "Show lines as photo";
 "q.finish" = "Photograph a page";

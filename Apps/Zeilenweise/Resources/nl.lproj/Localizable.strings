@@ -171,6 +171,7 @@
 "paywall.trial" = "%d dagen gratis";
 "paywall.try" = "%d dagen gratis proberen";
 "paywall.try.short" = "Gratis testen";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "photo.original" = "Originele foto";
 "photo.strips.on" = "Regels als foto tonen";
 "q.finish" = "Pagina fotograferen";
