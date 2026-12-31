@@ -485,6 +485,7 @@
 "books.all.count.one" = "%d receta";
 "plus.more" = "y todas las demás";
 "plus.month" = "al mes";
+"plus.renewsLine" = "%@, se renueva automáticamente";
 "amount.about" = "aprox.";
 "amount.each" = "%@ cada una";
 "cook.timer.step" = "Paso %d";

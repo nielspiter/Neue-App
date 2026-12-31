@@ -485,6 +485,7 @@
 "books.all.count.one" = "%d recept";
 "plus.more" = "en elk ander recept";
 "plus.month" = "per maand";
+"plus.renewsLine" = "%@, wordt automatisch verlengd";
 "amount.about" = "ca.";
 "amount.each" = "elk %@";
 "cook.timer.step" = "Stap %d";

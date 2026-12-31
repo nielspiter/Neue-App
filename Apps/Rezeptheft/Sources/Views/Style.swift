@@ -186,6 +186,43 @@ private struct FesterFuss<Foot: View>: ViewModifier {
     }
 }
 
+/// Blöcke untereinander über einem festen Fuß: Ein Block, den der Fuß im ersten Ausschnitt anschneiden würde, beginnt erst darunter.
+struct GanzeBloecke: Layout {
+    /// Höhe des sichtbaren Ausschnitts.
+    let hoehe: CGFloat
+
+    /// Obere Kanten der Blöcke und die ganze Höhe.
+    static func kanten(_ hoehen: [CGFloat], ausschnitt: CGFloat) -> (oben: [CGFloat], gesamt: CGFloat) {
+        var oben: [CGFloat] = []
+        var y: CGFloat = 0
+        for hoehe in hoehen {
+            let angeschnitten = y > 0 && y < ausschnitt && y + hoehe > ausschnitt + 0.5
+            if angeschnitten { y = ausschnitt }
+            oben.append(y)
+            y += hoehe
+        }
+        return (oben, y)
+    }
+
+    private func hoehen(_ subviews: Subviews, breite: CGFloat?) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: breite, height: nil)).height }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let breite: CGFloat = proposal.width ?? ideal
+        return CGSize(width: breite, height: Self.kanten(hoehen(subviews, breite: breite), ausschnitt: hoehe).gesamt)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let oben: [CGFloat] = Self.kanten(hoehen(subviews, breite: bounds.width), ausschnitt: hoehe).oben
+        for (index, subview) in subviews.enumerated() {
+            let punkt = CGPoint(x: bounds.minX, y: bounds.minY + oben[index])
+            subview.place(at: punkt, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
 /// Mengen-Spalte (80 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
 struct AmountColumn<Content: View>: View {
     let amount: String

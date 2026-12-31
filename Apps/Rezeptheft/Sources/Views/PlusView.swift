@@ -13,6 +13,17 @@ struct PlusPlan: Identifiable {
     let trialDays: Int
     var product: Product?
 
+    private var span: String { CoreText.current(isYearly ? "period.year" : "period.month") }
+
+    /// „35,99 € pro Jahr“: Betrag nie ohne Zeitraum.
+    var priceLine: String { String(format: CoreText.current("paywall.cta.price"), price, span) }
+
+    /// Fest am Kaufknopf bei großer Schrift: „danach 35,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage ohne „danach“.
+    var renewalLine: String {
+        let amount: String = trialDays > 0 ? String(format: CoreText.current("paywall.cta.then"), price, span) : priceLine
+        return T("plus.renewsLine", amount)
+    }
+
     /// Jahrespreis geteilt durch zwölf, in der Währung von Apple.
     static func monthlyShare(of yearly: Decimal) -> Decimal { yearly / 12 }
 
@@ -48,7 +59,7 @@ struct PlusView: View {
     }
 
     private var purchases: Purchases { core.purchases }
-    /// Bei großer Schrift ist nichts fest, die ganze Seite rollt.
+    /// Große Schrift: Fest bleiben nur Knopf, Betrag und Verlängerung; beide Preise stehen gleich unter dem Titel, der Rest rollt.
     private var scrollsAll: Bool { typeSize >= .xxLarge }
 
     /// Text des Kerns (in allen Sprachen vorhanden) in der Sprache der App.
@@ -59,42 +70,8 @@ struct PlusView: View {
     var body: some View {
         let plans = self.plans
         let selected = plans.first { $0.id == selectedID } ?? plans.first
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if scrollsAll {
-                    // Preise zuerst, dann Knopf und Bedingungen: Alles steht in einer Reihe und rollt, nichts wird angeschnitten.
-                    headline.padding(.trailing, 56)
-                    offers(plans, selected: selected)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .padding(.top, 18)
-                    buyButton(selected).padding(.top, 16)
-                    // Bedingungen lesbar, aber nie größer als Tarifname und Preis (`offers` endet bei accessibility2).
-                    fine(selected)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .padding(.top, 12)
-                    benefits
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .padding(.top, 24)
-                    reminder(selected).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    links
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .padding(.top, 12)
-                } else {
-                    // Rechts oben liegt der Knopf zum Schließen.
-                    headline.padding(.trailing, 56).misst($titel)
-                    fries.padding(.top, 12)
-                    VStack(alignment: .leading, spacing: 0) {
-                        benefits
-                        reminder(selected)
-                    }
-                    .padding(.top, 12)
-                    .misst($texte)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 6)
-            .rollEnde()
-            .padding(.bottom, 32)
+        return Group {
+            if scrollsAll { largePage(plans, selected: selected) } else { page(selected) }
         }
         .scrollBounceBehavior(.basedOnSize)
         .clearStatusBar()
@@ -105,7 +82,11 @@ struct PlusView: View {
                 .padding(.top, 2)
         }
         .festerFuss {
-            if !scrollsAll { footer(plans, selected: selected).misst($fuss) }
+            if !scrollsAll {
+                footer(plans, selected: selected).misst($fuss)
+            } else if let selected {
+                largeFooter(selected)
+            }
         }
         .misst($seite)
         .screenBg()
@@ -122,9 +103,72 @@ struct PlusView: View {
         }
     }
 
+    private func page(_ selected: PlusPlan?) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // Rechts oben liegt der Knopf zum Schließen.
+                headline.padding(.trailing, 56).misst($titel)
+                fries.padding(.top, 12)
+                VStack(alignment: .leading, spacing: 0) {
+                    benefits
+                    reminder(selected)
+                }
+                .padding(.top, 12)
+                .misst($texte)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
+            .rollEnde()
+            .padding(.bottom, 32)
+        }
+    }
+
+    /// Große Schrift: Titel und beide Preise mit Zeitraum stehen auch auf dem kleinen iPhone ganz über dem festen Knopf. Was danach nicht
+    /// mehr ganz passt, beginnt erst unter dem Ausschnitt.
+    private func largePage(_ plans: [PlusPlan], selected: PlusPlan?) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                GanzeBloecke(hoehe: geo.size.height) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headline.padding(.trailing, 56)
+                        offers(plans, selected: selected).padding(.top, 14)
+                    }
+                    .padding(.top, 6)
+                    fine(selected).padding(.top, 14)
+                    vorteile.padding(.top, 20)
+                    gratis.padding(.top, 14)
+                    reminder(selected)
+                    links.padding(.top, 12)
+                }
+                .padding(.horizontal, 20)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .rollEnde()
+                .padding(.bottom, 32)
+            }
+        }
+    }
+
+    /// Fest am Kaufknopf: Betrag, Zeitraum und Verlängerung sind immer zu sehen, auch wenn die Bedingungen rollen.
+    private func largeFooter(_ selected: PlusPlan) -> some View {
+        VStack(spacing: 6) {
+            buyButton(selected)
+            Text(selected.renewalLine)
+                .font(.system(.footnote, design: .default, weight: .regular).monospacedDigit())
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("plus.renewal")
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 10)
+    }
+
     private var headline: some View {
-        // Sehr große Schrift: Der Titel wächst nur so weit, dass Preise und Knopf ganz im ersten Bild stehen.
-        FittedTitle(T("plus.headline"), limit: 44)
+        // Sehr große Schrift: Der Titel wächst nur so weit, dass beide Preise ganz im ersten Bild stehen.
+        FittedTitle(T("plus.headline"), limit: scrollsAll ? 34 : 44)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -198,6 +242,13 @@ struct PlusView: View {
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 8) {
+            vorteile
+            gratis
+        }
+    }
+
+    private var vorteile: some View {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach([T("plus.b.imports"), T("plus.b.photo"), T("plus.b.aisles")], id: \.self) { line in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "checkmark")
@@ -214,11 +265,14 @@ struct PlusView: View {
                 }
                 .foregroundStyle(Palette.ink)
             }
-            Text(T("plus.free", ImportAllowance.freePerWeek).ohneWaise)
-                .font(Typo.note())
-                .foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var gratis: some View {
+        Text(T("plus.free", ImportAllowance.freePerWeek).ohneWaise)
+            .font(Typo.note())
+            .foregroundStyle(Palette.sub)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Tarife
@@ -273,30 +327,7 @@ struct PlusView: View {
                 }
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
-                Adaptive(spacing: 4) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(kern(plan.isYearly ? "plan.yearly" : "plan.monthly"))
-                            .font(Typo.rowTitle())
-                        if let detail {
-                            Text(detail)
-                                .font(Typo.note().monospacedDigit())
-                                .foregroundStyle(Palette.sub)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 1) {
-                        Text(plan.price)
-                            .font(.system(.title2, design: .default, weight: .regular).monospacedDigit())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        // Zum Vergleichen: der Jahrespreis auf den Monat gerechnet, klein unter dem Betrag, den Apple abbucht.
-                        Text(plan.isYearly ? (plan.perMonth.map { T("plus.perMonth", $0) } ?? "") : T("plus.month"))
-                            .font(Typo.small().monospacedDigit())
-                            .foregroundStyle(Palette.sub)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                }
+                if scrollsAll { stackedOffer(plan, detail: detail) } else { offer(plan, detail: detail) }
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 16)
@@ -307,6 +338,53 @@ struct PlusView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func planName(_ plan: PlusPlan) -> String { kern(plan.isYearly ? "plan.yearly" : "plan.monthly") }
+
+    private func offer(_ plan: PlusPlan, detail: String?) -> some View {
+        HStack(alignment: .center, spacing: 4) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(planName(plan))
+                    .font(Typo.rowTitle())
+                if let detail {
+                    Text(detail)
+                        .font(Typo.note().monospacedDigit())
+                        .foregroundStyle(Palette.sub)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(plan.price)
+                    .font(.system(.title2, design: .default, weight: .regular).monospacedDigit())
+                // Zum Vergleichen: der Jahrespreis auf den Monat gerechnet, klein unter dem Betrag, den Apple abbucht.
+                Text(plan.isYearly ? (plan.perMonth.map { T("plus.perMonth", $0) } ?? "") : T("plus.month"))
+                    .font(Typo.small().monospacedDigit())
+                    .foregroundStyle(Palette.sub)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+    }
+
+    /// Große Schrift, alles untereinander: zuerst der Betrag mit seinem Zeitraum, darunter Tarif und Gratis-Tage.
+    private func stackedOffer(_ plan: PlusPlan, detail: String?) -> some View {
+        let parts: [String] = [planName(plan), detail].compactMap { $0 }
+        return VStack(alignment: .leading, spacing: 1) {
+            Text(plan.priceLine)
+                .font(Typo.rowTitle().monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Group {
+                Text(parts.joined(separator: ", "))
+                if let share = plan.perMonth { Text(T("plus.perMonth", share)) }
+            }
+            .font(Typo.small().monospacedDigit())
+            .foregroundStyle(Palette.sub)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Fuß

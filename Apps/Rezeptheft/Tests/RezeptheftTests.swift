@@ -1362,4 +1362,28 @@ final class RedesignTests: XCTestCase {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         XCTAssertEqual(Calendar.current.dateComponents([.day], from: start, to: PlusPlan.chargeDay(after: 7, from: start)).day, 7)
     }
+
+    /// Große Schrift: Am Knopf und in beiden Tarifen steht der Betrag nie ohne Zeitraum, am Knopf dazu die Verlängerung.
+    @MainActor
+    func testPriceNeverStandsWithoutItsPeriod() {
+        let yearly = PlusPlan(id: "y", isYearly: true, price: "35,99 €", perMonth: "3,00 €", trialDays: 7)
+        let monthly = PlusPlan(id: "m", isYearly: false, price: "5,99 €", trialDays: 0)
+        for (plan, period) in [(yearly, "period.year"), (monthly, "period.month")] {
+            XCTAssertTrue(plan.priceLine.contains(plan.price))
+            XCTAssertTrue(plan.priceLine.contains(CoreText.current(period)))
+            XCTAssertTrue(plan.renewalLine.contains(plan.price))
+            XCTAssertTrue(plan.renewalLine.contains(CoreText.current(period)))
+            XCTAssertGreaterThan(plan.renewalLine.count, plan.priceLine.count, "die Verlängerung steht dabei")
+        }
+        XCTAssertFalse(yearly.renewalLine.contains("plus.renewsLine"))
+    }
+
+    /// Was der feste Knopf anschneiden würde, beginnt erst darunter, auch ein sehr hoher Block.
+    @MainActor
+    func testNoBlockIsCutAboveTheFixedButton() {
+        XCTAssertEqual(GanzeBloecke.kanten([400, 60, 60, 80], ausschnitt: 500).oben, [0, 400, 500, 560])
+        XCTAssertEqual(GanzeBloecke.kanten([300, 200], ausschnitt: 500).oben, [0, 300])
+        XCTAssertEqual(GanzeBloecke.kanten([300, 900], ausschnitt: 500).oben, [0, 500])
+        XCTAssertEqual(GanzeBloecke.kanten([300, 900], ausschnitt: 500).gesamt, 1_400)
+    }
 }
