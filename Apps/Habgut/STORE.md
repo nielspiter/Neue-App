@@ -369,7 +369,7 @@ Kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Zweck überall „App-Fun
 | Datenart bei Apple | Was genau | Mit Identität verknüpft | Beleg |
 | --- | --- | --- | --- |
 | Fotos oder Videos | 1 bis 3 Raum- oder Typenschildfotos | nein | PrivacyInfo, APP.md Datenblatt |
-| Andere Nutzerinhalte (ergänzen) | getippte Beschreibung, Namen vorhandener Einträge | nein | `Recipe.scanConfig`, fehlt in PrivacyInfo |
+| Andere Nutzerinhalte | getippte Beschreibung, Namen vorhandener Einträge | nein | PrivacyInfo, `Recipe.scanConfig` |
 | Geräte-ID | zufällige Kennung zur Begrenzung der Anfragen | nein | PrivacyInfo, `proxy/src/index.ts` |
 
 Liste, Belege, Kaufpreise, Seriennummern, Versicherungssumme und Schadensakte bleiben auf dem iPhone. Käufe laufen über Apple.
