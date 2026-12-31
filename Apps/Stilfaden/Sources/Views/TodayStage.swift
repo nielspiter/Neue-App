@@ -235,7 +235,10 @@ struct CalmPlan {
             length = min(104 * scale, room / cos(turn) - 3)
         } else {
             eye = lying
-            length = 104 * scale
+            // Die Spitze bleibt auch auf breiter Figur im Bild.
+            let turn = CGFloat(Self.angle(false) * Double.pi / 180)
+            let room: CGFloat = size.width - x - lying.x * scale - 6
+            length = min(104 * scale, room / cos(turn) - 3)
         }
     }
 
