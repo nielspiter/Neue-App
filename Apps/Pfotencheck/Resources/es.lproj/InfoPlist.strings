@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Pfotencheck fotografía a tu mascota para valorar con qué urgencia necesita un veterinario, y etiquetas para buscar alimentos tóxicos.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Pfotencheck fotografiert dein Tier, um einzuschätzen, wie dringend ein Tierarzt nötig ist, und Etiketten, um Futter auf Giftiges zu prüfen.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

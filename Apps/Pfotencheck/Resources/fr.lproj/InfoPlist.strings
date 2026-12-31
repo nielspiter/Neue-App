@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Pfotencheck photographie votre animal pour évaluer s’il faut vite un vétérinaire, et les étiquettes pour repérer des aliments toxiques.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

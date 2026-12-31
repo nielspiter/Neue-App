@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Pfotencheck takes photos of your pet to judge how urgently it needs a vet, and of labels to check food for anything toxic.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
