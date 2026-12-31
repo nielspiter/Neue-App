@@ -82,6 +82,9 @@ Unter „Ich“ lässt sich in Debug- und TestFlight-Fassungen zwischen „Bishe
 Unter jedem Namen steht leise, wie oft das Teil getragen ist („46-mal getragen“), aber nur, wenn die Zeile bei allen Teilen passt und nichts an die
 Nadel drückt (`StagePlan.fitsWearLine`) und rechts 24 Punkte frei bleiben (`PieceLabel.wearWidth`). In beiden Fassungen gilt: Der letzte Name endet über der Nadel; ab vier Teilen, bei wenig Höhe oder größerer Schrift steht sie steil zwischen Figur und Namen (`StagePlan.needleDodges`). Nach dem Wetter fragt die Seite nur, wenn es noch nie gewählt wurde, mit Tasten statt Text.
 Eine Fassung mit Nähten aus Stichen neben den Namen verlor den blinden Vergleich am Gerät 0:3 (zu gedrängt, 31.12.2026) und ist entfernt.
+Seit 31.12.2026 zeigt „Neu“ auch zwei Zustände anders: Liegt etwas im Schrank, aber keine Kombi geht, nennt „Heute“ das fehlende Teil, und ein Tipp auf ein
+Grundteil ergänzt es, mit „Zurücknehmen“ (`MissingPiece`, `MissingPieceView`). Ein Foto ohne auswertbare Kleidung steht neben einem, das klappt, dazu drei
+kurze Punkte (`RetakeView`). Noch nicht gebaut oder blind verglichen. Bilder: `90-…`, `91-…`, `92-…`.
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen. Bilder: `80n-…`, `klein-80n-…`; Sonderfälle über `-seedExtra never|many|four|six`.
 
 ## Haken im Kern

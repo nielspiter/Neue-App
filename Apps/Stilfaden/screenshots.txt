@@ -151,5 +151,24 @@ klein-80n-vier -shotStage 2 -seedDemo YES -seedExtra four -lookVariant bold -app
 klein-80n-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
 klein-80n-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
 klein-80n-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -app.language de
+# Schwache Zustände, heute und neu (31.12.2026): Schrank ohne Hose, Foto mit mehreren Personen, Hose passt nicht zum Wetter
+90-hose-fehlt -shotStage 2 -seedDemo YES -seedExtra tops -app.language de
+90-hose-fehlt-neu -shotStage 2 -seedDemo YES -seedExtra tops -lookVariant bold -app.language de
+90-hose-fehlt-neu-gross -shotStage 2 -seedDemo YES -seedExtra tops -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+klein-90-hose-fehlt-neu -shotStage 2 -seedDemo YES -seedExtra tops -lookVariant bold -app.language de
+klein-90-hose-fehlt-neu-pl -shotStage 2 -seedDemo YES -seedExtra tops -lookVariant bold -app.language pl
+dark
+90-hose-fehlt-neu-dunkel -shotStage 2 -seedDemo YES -seedExtra tops -lookVariant bold -app.language de
+light
+91-mehrere-personen -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -app.language de
+91-mehrere-personen-neu -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -lookVariant bold -app.language de
+91-mehrere-personen-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+klein-91-mehrere-personen-neu -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -lookVariant bold -app.language de
+klein-91-mehrere-personen-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -lookVariant bold -app.language pl
+dark
+91-mehrere-personen-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -lookVariant bold -app.language de
+light
+92-hose-zu-warm -shotStage 2 -seedDemo YES -seedExtra tops:warmpants -stilfaden.weather warm -app.language de
+92-hose-zu-warm-neu -shotStage 2 -seedDemo YES -seedExtra tops:warmpants -stilfaden.weather warm -lookVariant bold -app.language de
 # Zuletzt: legt zwei Teile an und würde sonst die anderen Fotos verändern.
 70-serie -shotStage 2 -seedDemo YES -startTab closet -shotOpen series -app.language de

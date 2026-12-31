@@ -9,6 +9,7 @@ struct OutfitResultView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Query private var garments: [Garment]
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     let image: UIImage
     /// Alle Fotos der Auswertung (Hauptfoto plus Zusatzfotos), für „neu auswerten“.
@@ -48,7 +49,9 @@ struct OutfitResultView: View {
 
     var body: some View {
         Group {
-            if !shown.isUsable { notRecognised } else if mode == .buy { buyContent } else { content }
+            if !shown.isUsable {
+                if LookVariant.shown(lookRaw) == .bold { retake } else { notRecognised }
+            } else if mode == .buy { buyContent } else { content }
         }
         .pageGround()
         .onAppear(perform: prepare)
@@ -155,6 +158,12 @@ struct OutfitResultView: View {
     }
 
     // MARK: Nichts erkannt
+
+    /// Neue Gestaltung.
+    private var retake: some View {
+        RetakeView(image: image, title: shown.noneTitle, note: shown.note, isPiece: isPiece, several: shown.severalPeople == true,
+                   onClose: { leave(.close) }, onRetake: onRetake)
+    }
 
     private var notRecognised: some View {
         ScrollView {

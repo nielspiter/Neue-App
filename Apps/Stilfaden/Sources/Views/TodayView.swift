@@ -82,7 +82,12 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         if list.isEmpty {
                             head.padding(.horizontal, 24)
-                            empty.padding(.horizontal, 24)
+                            if let missing {
+                                MissingPieceView(missing: missing, garments: garments, weather: weather, isTall: geo.size.height > 600) { sheet = .day }
+                                    .padding(.horizontal, 24)
+                            } else {
+                                empty.padding(.horizontal, 24)
+                            }
                         } else if big {
                             // Bis zum ersten „Tauschen“ genau ein Bildschirm: Über dem Knopf stehen keine Reste der nächsten Zeile.
                             VStack(alignment: .leading, spacing: 0) {
@@ -106,7 +111,7 @@ struct TodayView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !list.isEmpty { buttons }
+                if !list.isEmpty { buttons } else if missing != nil { photoButton }
             }
             .pageGround()
             .underClock()
@@ -135,6 +140,20 @@ struct TodayView: View {
         .fullScreenCover(item: $justWorn) { event in
             WornView(event: event, garments: garments)
         }
+    }
+
+    /// Neue Gestaltung: Es liegt etwas im Schrank, aber eine Art fehlt noch zur Kombi.
+    private var missing: MissingPiece? {
+        guard isBold, list.isEmpty else { return nil }
+        return MissingPiece.find(in: garments.map(\.piece), weather: weather)
+    }
+
+    private var photoButton: some View {
+        Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
+            .background(Tone.page)
+            .softEdge()
     }
 
     // MARK: Liste

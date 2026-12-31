@@ -384,7 +384,7 @@ extension Wardrobe {
     /// `own` (eigene Kombi ohne Jacke und Schuhe statt der geplanten), `oldweather` (Wetter von vorgestern),
     /// `noweather` (Wetter nie gewählt), `owncoat` (eigene Kombi mit Mantel), `small` (nur ein Oberteil, eine Hose, ein Paar Schuhe),
     /// `never` (die geplanten Teile sind noch nie getragen), `many` (sehr viele Tragetage), `six` (Mantel, Schuhe, Tasche und Schal dazu
-    /// geplant), `four` (Schuhe und Tasche dazu geplant).
+    /// geplant), `four` (Schuhe und Tasche dazu geplant), `tops` (nur Oberteile: Es fehlt eine Hose), `warmpants` (dazu nur eine dicke Hose).
     static func seedExtras(_ list: String, context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now) {
         let wanted = Set(list.split(separator: ":").map(String.init))
         func add(_ key: String, _ category: GarmentCategory, _ hex: String, _ formality: Int, _ warmth: Warmth) {
@@ -395,6 +395,12 @@ extension Wardrobe {
             garment.addedAt = Calendar.current.date(byAdding: .day, value: -60, to: now) ?? now
             context.insert(garment)
         }
+        if wanted.contains("tops") {
+            let all = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+            for garment in all where garment.category != .top { context.delete(garment) }
+            PlanStore.set([], for: now, defaults: defaults)
+        }
+        if wanted.contains("warmpants") { add("starter.black.trousers", .bottom, "#1B1B1D", 3, .warm) }
         if wanted.contains("coat") { add("starter.coat", .outerwear, "#D8CBB3", 3, .warm) }
         if wanted.contains("shoes") { add("starter.leather.shoes", .shoes, "#6B4428", 3, .medium) }
         if wanted.contains("whiteshirt") { add("demo.whiteshirt", .top, "#F6F4EE", 3, .light) }
