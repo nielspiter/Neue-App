@@ -282,7 +282,7 @@
 "voll.fehler" = "A compra não foi concluída. Nada foi desbloqueado. Tenta de novo.";
 "voll.fein.abo" = "%@, renova-se automaticamente. Cancela quando quiseres na Apple.";
 "voll.fein.immer" = "%@ uma só vez. Sem assinatura, sem mais cobranças.";
-"voll.fein.test" = "Primeira cobrança a %1$@: %2$@, até cancelares na Apple.";
+"voll.fein.test" = "Primeira cobrança a %1$@: %2$@, renova até cancelares na Apple.";
 "voll.immer" = "Compra única";
 "voll.immer.preis" = "%@ pagamento único";
 "voll.immer.zusatz" = "para sempre, sem assinatura";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "A inclinação está corrigida.";
 "befund.an" = "Vai ser corrigido";
 "befund.aus" = "Fica como está";
+"paywall.renewsLine" = "%@, renova automaticamente";

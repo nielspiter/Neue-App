@@ -282,7 +282,7 @@
 "voll.fehler" = "The purchase didn’t go through. Nothing was unlocked. Please try again.";
 "voll.fein.abo" = "%@, renews automatically. Cancel anytime with Apple.";
 "voll.fein.immer" = "%@ once. No subscription, no further charges.";
-"voll.fein.test" = "First charge on %1$@: %2$@ until you cancel with Apple.";
+"voll.fein.test" = "First charge on %1$@: %2$@, renews until you cancel with Apple.";
 "voll.immer" = "One-time purchase";
 "voll.immer.preis" = "%@ once";
 "voll.immer.zusatz" = "forever, no subscription";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "The slant is fixed.";
 "befund.an" = "Will be fixed";
 "befund.aus" = "Stays as it is";
+"paywall.renewsLine" = "%@, renews automatically";

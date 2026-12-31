@@ -282,7 +282,7 @@
 "voll.fehler" = "L’achat n’a pas abouti. Rien n’a été débloqué. Réessaie.";
 "voll.fein.abo" = "%@, renouvellement automatique. Résiliable à tout moment auprès d’Apple.";
 "voll.fein.immer" = "%@ une seule fois. Pas d’abonnement, aucun autre débit.";
-"voll.fein.test" = "Premier débit le %1$@ : %2$@, jusqu’à résiliation auprès d’Apple.";
+"voll.fein.test" = "Premier débit le %1$@ : %2$@, renouvelé jusqu’à résiliation auprès d’Apple.";
 "voll.immer" = "Achat unique";
 "voll.immer.preis" = "%@ une seule fois";
 "voll.immer.zusatz" = "à vie, sans abonnement";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "L’inclinaison est corrigée.";
 "befund.an" = "Sera corrigé";
 "befund.aus" = "Reste comme avant";
+"paywall.renewsLine" = "%@, renouvellement automatique";

@@ -282,7 +282,7 @@
 "voll.fehler" = "De aankoop is niet gelukt. Er is niets ontgrendeld. Probeer het opnieuw.";
 "voll.fein.abo" = "%@, wordt automatisch verlengd. Opzeggen kan altijd bij Apple.";
 "voll.fein.immer" = "%@ eenmalig. Geen abonnement, geen verdere kosten.";
-"voll.fein.test" = "Eerste afschrijving op %1$@: %2$@, tot je opzegt bij Apple.";
+"voll.fein.test" = "Eerste afschrijving op %1$@: %2$@, wordt verlengd tot je opzegt bij Apple.";
 "voll.immer" = "Eenmalige aankoop";
 "voll.immer.preis" = "%@ eenmalig";
 "voll.immer.zusatz" = "voor altijd, geen abonnement";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "Het schuine is rechtgetrokken.";
 "befund.an" = "Wordt verbeterd";
 "befund.aus" = "Blijft zoals het is";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

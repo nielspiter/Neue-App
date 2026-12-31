@@ -40,6 +40,14 @@ struct Tarif: Identifiable {
         return T("voll.fein.test", tag.local(date: .long, time: .omitted), zeile)
     }
 
+    /// Kurz und fest am Kaufknopf: „danach 24,99 € pro Jahr, verlängert sich“; beim Einmalkauf nichts.
+    var verlaengerung: String? {
+        guard art != .immer else { return nil }
+        let zeitraum: String = CoreText.current(art == .jahr ? "period.year" : "period.month")
+        let betrag: String = String(format: CoreText.current(testTage > 0 ? "paywall.cta.then" : "paywall.cta.price"), preis, zeitraum)
+        return T("paywall.renewsLine", betrag)
+    }
+
     /// Nur für automatische Bildschirmfotos: Der Simulator bekommt von Apple keine Preise.
     static var zeigtBeispiele: Bool {
         #if DEBUG
@@ -138,6 +146,8 @@ struct VollSeite: View {
                 .fuss(unten: allesRollt && !gross ? 8 : 0, ende: ende) {
                     VStack(spacing: 0) {
                         kaufKnopf
+                        // Rollt das Kleingedruckte mit, bleiben Betrag und Verlängerung am Knopf.
+                        if allesRollt { verlaengerungsZeile }
                         // Fest unter dem Knopf: So ist es immer ganz zu lesen und wird nie von der Oberkante des Fußes angeschnitten.
                         if gross { verweisWiederherstellen }
                         if !allesRollt {
@@ -296,6 +306,21 @@ struct VollSeite: View {
             ProgressView().frame(maxWidth: .infinity, minHeight: 54)
         } else {
             HauptKnopf(titel: gross ? T("voll.knopf") : gewaehlt?.knopf ?? T("voll.knopf"), aktiv: gewaehlt != nil) { Task { await kaufen() } }
+        }
+    }
+
+    @ViewBuilder
+    private var verlaengerungsZeile: some View {
+        if let zeile = gewaehlt?.verlaengerung {
+            Text(zeile)
+                .schrift(.fein)
+                .foregroundStyle(Farbe.tinte)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 8)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

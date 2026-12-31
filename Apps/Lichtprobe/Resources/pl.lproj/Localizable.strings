@@ -282,7 +282,7 @@
 "voll.fehler" = "Zakup się nie udał. Nic nie zostało odblokowane. Spróbuj ponownie.";
 "voll.fein.abo" = "%@, odnawia się automatycznie. Anulujesz w każdej chwili w Apple.";
 "voll.fein.immer" = "%@ jednorazowo. Bez subskrypcji i dalszych opłat.";
-"voll.fein.test" = "Pierwsza opłata %1$@: %2$@, aż anulujesz w Apple.";
+"voll.fein.test" = "Pierwsza opłata %1$@: %2$@, odnawia się, aż anulujesz w Apple.";
 "voll.immer" = "Jednorazowy zakup";
 "voll.immer.preis" = "%@ jednorazowo";
 "voll.immer.zusatz" = "na zawsze, bez subskrypcji";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "Ukos został wyprostowany.";
 "befund.an" = "Zostanie poprawione";
 "befund.aus" = "Zostaje bez zmian";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";

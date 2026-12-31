@@ -282,7 +282,7 @@
 "voll.fehler" = "Der Kauf hat nicht geklappt. Es wurde nichts freigeschaltet. Bitte noch einmal versuchen.";
 "voll.fein.abo" = "%@, verlängert sich von selbst. Kündigen geht jederzeit bei Apple.";
 "voll.fein.immer" = "%@ einmalig. Kein Abo, keine weitere Abbuchung.";
-"voll.fein.test" = "Erste Abbuchung am %1$@: %2$@, bis du bei Apple kündigst.";
+"voll.fein.test" = "Erste Abbuchung am %1$@: %2$@, verlängert sich, bis du bei Apple kündigst.";
 "voll.immer" = "Einmalkauf";
 "voll.immer.preis" = "%@ einmalig";
 "voll.immer.zusatz" = "für immer, kein Abo";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "Die Schräge ist gerichtet.";
 "befund.an" = "Wird gerichtet";
 "befund.aus" = "Bleibt, wie es ist";
+"paywall.renewsLine" = "%@, verlängert sich";

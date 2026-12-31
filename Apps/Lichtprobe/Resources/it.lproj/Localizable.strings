@@ -282,7 +282,7 @@
 "voll.fehler" = "L’acquisto non è riuscito. Non è stato sbloccato nulla. Riprova.";
 "voll.fein.abo" = "%@, si rinnova da solo. Annulli quando vuoi presso Apple.";
 "voll.fein.immer" = "%@ una sola volta. Nessun abbonamento, nessun altro addebito.";
-"voll.fein.test" = "Primo addebito il %1$@: %2$@, finché non annulli presso Apple.";
+"voll.fein.test" = "Primo addebito il %1$@: %2$@, si rinnova finché non annulli presso Apple.";
 "voll.immer" = "Acquisto unico";
 "voll.immer.preis" = "%@ una tantum";
 "voll.immer.zusatz" = "per sempre, senza abbonamento";
@@ -353,3 +353,4 @@
 "jetzt.entzerrt" = "L’inclinazione è corretta.";
 "befund.an" = "Verrà corretto";
 "befund.aus" = "Resta così";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
