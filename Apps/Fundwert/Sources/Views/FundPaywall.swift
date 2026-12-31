@@ -221,7 +221,8 @@ struct FundPaywall: View {
                     VStack(alignment: gross ? .leading : .trailing, spacing: 1) {
                         // Der volle Betrag steht nie ohne seinen Zeitraum da.
                         betragszeile(plan).lineLimit(1).minimumScaleFactor(0.6)
-                        if let jeMonat = plan.jeMonat { neben(T("paywall.perMonth", jeMonat)) }
+                        // Größte Schrift: Der Jahresbetrag umgerechnet auf den Monat entfällt, sonst rutscht der Monatspreis hinter den Knopf.
+                        if !gross, let jeMonat = plan.jeMonat { neben(T("paywall.perMonth", jeMonat)) }
                     }
                     .layoutPriority(1)
                 }
