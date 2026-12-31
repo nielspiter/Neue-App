@@ -16,6 +16,13 @@ struct PlusPlan: Identifiable {
     /// „29,99 € pro Jahr“
     var priceLine: String { isYearly ? T("plus.perYear", price) : T("plus.perMonth", price) }
 
+    /// Kurz am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Beispielpreise für Bildschirmfotos.
     @MainActor
     static func samples(_ config: SubscriptionConfig) -> [PlusPlan] {
@@ -126,6 +133,7 @@ struct PlusView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         buyButton.padding(.top, 12)
+        if typeSize.isAccessibilitySize { renewalLine.padding(.top, 8) }
         Group {
             terms.padding(.top, 14)
             example.padding(.top, 24)
@@ -267,6 +275,21 @@ struct PlusView: View {
     private var buyTitle: String {
         guard let selected else { return CoreText.current("paywall.cta.start") }
         return selected.trialDays > 0 ? TN("plus.cta.trial", selected.trialDays) : T("plus.cta.price", selected.priceLine)
+    }
+
+    /// Größte Schrift: Betrag und Verlängerung direkt am Knopf, vor den längeren Bedingungen.
+    @ViewBuilder
+    private var renewalLine: some View {
+        if let selected {
+            Text(selected.renewalLine)
+                .font(Style.text(.footnote))
+                .foregroundStyle(Style.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("paywall.renewal")
+        }
     }
 
     /// Ein Absatz: Abbuchung, Erinnerung davor (wenn sie zugesagt werden kann), Verlängerung und Kündigung.

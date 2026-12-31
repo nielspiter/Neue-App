@@ -701,3 +701,4 @@
 "undo.action" = "Cofnij";
 "review.discard.title" = "Odrzucić wynik?";
 "review.discard" = "Odrzuć";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";

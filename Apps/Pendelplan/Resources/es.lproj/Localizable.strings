@@ -701,3 +701,4 @@
 "undo.action" = "Deshacer";
 "review.discard.title" = "¿Descartar el resultado?";
 "review.discard" = "Descartar";
+"paywall.renewsLine" = "%@, se renueva automáticamente";

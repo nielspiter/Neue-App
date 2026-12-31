@@ -701,3 +701,4 @@
 "undo.action" = "Undo";
 "review.discard.title" = "Discard the result?";
 "review.discard" = "Discard";
+"paywall.renewsLine" = "%@, renews automatically";

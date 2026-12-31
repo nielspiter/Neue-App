@@ -701,3 +701,4 @@
 "undo.action" = "Herstel";
 "review.discard.title" = "Resultaat weggooien?";
 "review.discard" = "Weggooien";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

@@ -701,3 +701,4 @@
 "undo.action" = "Annuler la suppression";
 "review.discard.title" = "Abandonner le résultat ?";
 "review.discard" = "Abandonner";
+"paywall.renewsLine" = "%@, renouvellement automatique";

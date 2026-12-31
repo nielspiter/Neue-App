@@ -701,3 +701,4 @@
 "undo.action" = "Rückgängig";
 "review.discard.title" = "Ergebnis verwerfen?";
 "review.discard" = "Verwerfen";
+"paywall.renewsLine" = "%@, verlängert sich";
