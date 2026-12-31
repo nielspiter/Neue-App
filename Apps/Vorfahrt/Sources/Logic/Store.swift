@@ -93,23 +93,33 @@ final class LearningStore {
             isLocked = url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
             return
         }
+        data = LearningData()
+        take(raw, from: url)
+    }
+
+    /// Gelesene Datei übernehmen. Unlesbar: nie einfach überschreiben, sondern zur Seite legen und neu beginnen.
+    /// Geht selbst das nicht, bleibt sie gesperrt, und es wird nichts darüber geschrieben.
+    private func take(_ raw: Data, from url: URL) {
+        isLocked = false
         if let d = try? JSONDecoder().decode(LearningData.self, from: raw) {
             data = d
-        } else {
-            // Nie einfach überschreiben: Datei zur Seite legen, dann neu beginnen.
-            data = LearningData()
+            return
+        }
+        let copy = Self.damagedURL(for: url)
+        try? FileManager.default.removeItem(at: copy)
+        do {
+            try FileManager.default.moveItem(at: url, to: copy)
             wasDamaged = true
-            let copy = Self.damagedURL(for: url)
-            try? FileManager.default.removeItem(at: copy)
-            try? FileManager.default.moveItem(at: url, to: copy)
+        } catch {
+            isLocked = true
         }
     }
 
     /// Beim Öffnen der App: War die Datei beim Start gesperrt, jetzt lesen. Nie einen leeren Stand darüber schreiben.
     func loadIfLocked() {
         guard isLocked, let url, let raw = try? Data(contentsOf: url) else { return }
-        isLocked = false
-        if let d = try? JSONDecoder().decode(LearningData.self, from: raw) { data = d }
+        take(raw, from: url)
+        if !isLocked, saveFailed { saveFailed = false }
     }
 
     nonisolated static var defaultURL: URL? {
@@ -382,6 +392,7 @@ final class LearningStore {
         data = LearningData()
         wasDamaged = false
         saveFailed = false
+        isLocked = false
         if let url {
             try? FileManager.default.removeItem(at: url)
             try? FileManager.default.removeItem(at: Self.damagedURL(for: url))
@@ -576,7 +587,12 @@ final class LearningStore {
     }
 
     private func save() {
-        guard let url, !isLocked else { return }
+        guard let url else { return }
+        guard !isLocked else {
+            // Nicht gesichert, also auch nicht so tun.
+            if !saveFailed { saveFailed = true }
+            return
+        }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         do {
             try JSONEncoder().encode(data).write(to: url, options: .atomic)

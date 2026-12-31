@@ -19,7 +19,7 @@
 "common.openSettings" = "Einstellungen öffnen";
 "common.retry" = "Noch einmal versuchen";
 "common.save" = "Speichern";
-"consent.text" = "Das Foto geht verschlüsselt an unseren Dienst und von dort an %@ zur Erkennung. Wir speichern es nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen. Ihr Lernstand wird nicht mitgeschickt.";
+"consent.text" = "Das Foto geht verschlüsselt an unseren Dienst und von dort an %@ zur Erkennung. Wir speichern es nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen. Mitgeschickt werden nur Sprache, Land und eine zufällige Kennung, nicht Ihr Lernstand.";
 "consent.title" = "Foto zur Auswertung senden?";
 "consent.yes" = "Einverstanden";
 "content.english" = "Die Fragen sind auf Englisch.";

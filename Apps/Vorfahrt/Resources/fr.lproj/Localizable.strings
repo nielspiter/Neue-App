@@ -19,7 +19,7 @@
 "common.openSettings" = "Ouvrir les Réglages";
 "common.retry" = "Réessayer";
 "common.save" = "Enregistrer";
-"consent.text" = "La photo est envoyée chiffrée à notre service, puis à %@ pour la reconnaissance. Nous ne l’enregistrons pas. %@ peut conserver brièvement les demandes pour détecter les abus. Votre progression n’est pas envoyée.";
+"consent.text" = "La photo est envoyée chiffrée à notre service, puis à %@ pour la reconnaissance. Nous ne l’enregistrons pas. %@ peut conserver brièvement les demandes pour détecter les abus. Seuls la langue, le pays et un identifiant aléatoire sont joints, pas votre progression.";
 "consent.title" = "Envoyer la photo pour analyse\U00A0?";
 "consent.yes" = "D’accord";
 "content.english" = "Les questions sont en anglais.";

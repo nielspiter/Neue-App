@@ -19,7 +19,7 @@
 "common.openSettings" = "Instellingen openen";
 "common.retry" = "Opnieuw proberen";
 "common.save" = "Opslaan";
-"consent.text" = "De foto gaat versleuteld naar onze dienst en van daar naar %@ voor herkenning. Wij bewaren hem niet. %@ kan verzoeken kort bewaren om misbruik te herkennen. Je voortgang wordt niet meegestuurd.";
+"consent.text" = "De foto gaat versleuteld naar onze dienst en van daar naar %@ voor herkenning. Wij bewaren hem niet. %@ kan verzoeken kort bewaren om misbruik te herkennen. Alleen taal, land en een willekeurige code gaan mee, niet je voortgang.";
 "consent.title" = "Foto versturen voor analyse?";
 "consent.yes" = "Akkoord";
 "content.english" = "De vragen zijn in het Engels.";

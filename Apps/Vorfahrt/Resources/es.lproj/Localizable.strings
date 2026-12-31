@@ -19,7 +19,7 @@
 "common.openSettings" = "Abrir Ajustes";
 "common.retry" = "Intentar de nuevo";
 "common.save" = "Guardar";
-"consent.text" = "La foto va cifrada a nuestro servicio y de ahí a %@ para reconocerla. No la guardamos. %@ puede conservar las solicitudes brevemente para detectar abusos. Tu progreso no se envía.";
+"consent.text" = "La foto va cifrada a nuestro servicio y de ahí a %@ para reconocerla. No la guardamos. %@ puede conservar las solicitudes brevemente para detectar abusos. Con ella solo van el idioma, el país y un identificador aleatorio, no tu progreso.";
 "consent.title" = "¿Enviar la foto para analizarla?";
 "consent.yes" = "De acuerdo";
 "content.english" = "Las preguntas están en inglés.";

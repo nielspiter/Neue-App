@@ -19,7 +19,7 @@
 "common.openSettings" = "Otwórz Ustawienia";
 "common.retry" = "Spróbuj ponownie";
 "common.save" = "Zapisz";
-"consent.text" = "Zdjęcie trafia zaszyfrowane do naszej usługi, a stamtąd do %@ w celu rozpoznania. Nie zapisujemy go. %@ może krótko przechowywać zapytania, aby wykrywać nadużycia. Twoje postępy nie są wysyłane.";
+"consent.text" = "Zdjęcie trafia zaszyfrowane do naszej usługi, a stamtąd do %@ w celu rozpoznania. Nie zapisujemy go. %@ może krótko przechowywać zapytania, aby wykrywać nadużycia. Dołączane są tylko język, kraj i losowy identyfikator, nie twoje postępy.";
 "consent.title" = "Wysłać zdjęcie do analizy?";
 "consent.yes" = "Zgadzam się";
 "content.english" = "Pytania są po angielsku.";

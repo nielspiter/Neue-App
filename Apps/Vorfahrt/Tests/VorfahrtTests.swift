@@ -683,6 +683,27 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: LearningStore.damagedURL(for: url).path))
     }
 
+    /// Beim Start gesperrt, danach lesbar, aber beschädigt: Auch dann bleibt eine Kopie, und nichts wird überschrieben.
+    @MainActor func testLockedFileIsNotOverwritten() throws {
+        let url = tempURL()
+        let copy = LearningStore.damagedURL(for: url)
+        defer { for u in [url, copy] { try? FileManager.default.removeItem(at: u) } }
+        // Ein Ordner an der Stelle der Datei: vorhanden, aber nicht lesbar.
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        let store = LearningStore(bank: bank("de"), url: url)
+        XCTAssertFalse(store.wasDamaged)
+        store.setReminder(minutes: 600)
+        XCTAssertTrue(store.saveFailed)
+        try FileManager.default.removeItem(at: url)
+        try Data("kaputt".utf8).write(to: url)
+        store.loadIfLocked()
+        XCTAssertTrue(store.wasDamaged)
+        XCTAssertFalse(store.saveFailed)
+        store.setReminder(minutes: 660)
+        XCTAssertEqual(try Data(contentsOf: copy), Data("kaputt".utf8))
+        XCTAssertEqual(LearningStore(bank: bank("de"), url: url).data.reminderMinutes, 660)
+    }
+
     /// Lernstände der ersten Fassung (ohne die neuen Felder) laden weiter.
     @MainActor func testOldDataStillLoads() throws {
         let url = tempURL()

@@ -126,6 +126,10 @@ struct RootView: View {
             openShotIfRequested()
         }
         .onChange(of: phase) { _, p in if p == .active { refresh() } }
+        // War die Datei beim Start gesperrt, zeigt sich ein Schaden erst später.
+        .onChange(of: store.wasDamaged) { _, damaged in
+            if damaged { notice = Notice(title: T("me.section.learn"), text: T("data.damaged"), cancel: T("common.close")) }
+        }
         .onChange(of: store.saveFailed) { _, failed in
             // Über einer laufenden Runde oder Prüfung zeigt ihn `SessionView`.
             if nav.session == nil, nav.needsSaveWarning(failed: failed) { notice = .saveFailed }

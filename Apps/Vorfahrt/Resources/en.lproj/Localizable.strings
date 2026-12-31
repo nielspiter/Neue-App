@@ -19,7 +19,7 @@
 "common.openSettings" = "Open Settings";
 "common.retry" = "Try again";
 "common.save" = "Save";
-"consent.text" = "The photo goes encrypted to our service and from there to %@ for recognition. We do not store it. %@ may keep requests briefly to detect abuse. Your progress is not sent.";
+"consent.text" = "The photo goes encrypted to our service and from there to %@ for recognition. We do not store it. %@ may keep requests briefly to detect abuse. Only your language, country and a random ID go with it, not your progress.";
 "consent.title" = "Send photo for analysis?";
 "consent.yes" = "Agree";
 "content.english" = "The questions are in English.";
