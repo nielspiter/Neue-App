@@ -1,30 +1,23 @@
 [
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
   "fotos": true,
   "tests": "ja",
-  "namen": "start-frage-neu,start-frage-neu-dunkel,start-frage-neu-pl,start-frage-neu-groesste-schrift,start-leer-neu-dunkel,start-aufgedeckt-neu,start-nichts-faellig-neu"
+  "namen": "03-wache-neu,03-wache-neu-teurer,03-wache-neu-viele-preise,04-wache-treffer-neu,08-detail-oben-neu,03-wache-neu-pl,03-wache-neu-groesste-schrift,03-wache-neu-dunkel"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Startbahn",
+  "zweig": "claude/pruef2-startbahn",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-vorsicht-neu,04n-vorsicht-neu-lang,04n-vorsicht-neu-pl,04n-vorsicht-neu-groesste-schrift,04n-unklar-neu,04n-unklar-neu-pl,04n-kein-klares-zeichen-neu,04n-vorsicht-neu-dunkel"
+  "namen": "10-verspaetet-umstieg-zu-kurz,10-verspaetet-umstieg-zu-kurz-neu,03-fluege-beispiele-neu,07-heute-boarding-in-5-min-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu,10-verspaetet-umstieg-zu-kurz-neu-pl,10-verspaetet-umstieg-zu-kurz-neu-groesste-schrift,10-verspaetet-umstieg-zu-kurz-neu-dunkel"
  },
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-start-neu-pl,08n-start-neu-dunkel,02n-neu-heute-faellig,7an-schutz-schwanger-start-neu"
- },
- {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "22-heute-letzte-neu,22-heute-mehrere-neu,22-heute-letzte-neu-pl,22-heute-letzte-neu-dunkel"
+  "namen": "n7-neu-ergebnis,ne-neu-ergebnis-geraten,ng-neu-ergebnis-foto,ni-neu-ergebnis-lang,nj-neu-ergebnis-pflanze,n2-neu-gefahr,nm-neu-ergebnis-pl,nq-neu-ergebnis-dunkel"
  }
 ]
