@@ -944,6 +944,62 @@ final class WortfangTests: XCTestCase {
         }
     }
 
+    /// „Für heute geschafft“: Der Faden zum Käse läuft nicht hinter dem Schild des Apfels durch, sonst gehörte es scheinbar zu beiden.
+    func testNoLineRunsBehindAnotherLabelInTheSupermarket() throws {
+        let geuebt: Set<String> = ["supermarkt.apfel", "supermarkt.brot", "supermarkt.kaese"]
+        for language in AppSprache.supported {
+            let foto = try XCTUnwrap(try fotos(language).first { $0.id == "start-supermarkt" })
+            let words = foto.words.filter { geuebt.contains($0.starterID ?? "") }
+            XCTAssertEqual(words.count, 3)
+            let nachbarn = foto.words.filter { !geuebt.contains($0.starterID ?? "") }.map(flaeche)
+            let schilder = Schild.aus(words) { _ in .richtig }
+            for breite in [CGFloat(375), 402, 420] {
+                for hoehe in stride(from: CGFloat(160), through: 320, by: 20) {
+                    let rahmen = CGSize(width: breite, height: hoehe)
+                    let feld = Ausschnitt.alle.feld(bild: foto.bild, rahmen: rahmen, schilder: schilder)
+                    var dinge: [Schilder.Ding] = []
+                    for schild in schilder {
+                        let teil = try XCTUnwrap(Bildfeld.sicht(schild.lage, schild.umfang, in: feld, rahmen: rahmen))
+                        let mass = SzenenFoto.mass(schild.text, extra: 24, schrift: 15)
+                        dinge.append(Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: true, entbehrlich: true))
+                    }
+                    let andere = Bildfeld.sichtbare(nachbarn, in: feld, rahmen: rahmen)
+                    let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, andere: andere)
+                    let name = "\(language) \(breite) \(hoehe)"
+                    XCTAssertEqual(Schilder.hinterFremden(dinge, plaetze), 0, name)
+                    XCTAssertEqual(plaetze.compactMap { $0 }.count, 3, name)
+                }
+            }
+        }
+    }
+
+    /// Dieselbe Regel für jedes Foto mit allen Wörtern: Eher bleibt nur der Punkt, als dass ein Faden hinter einem fremden Schild läuft.
+    func testNoLineRunsBehindAnotherLabelInAnyPhoto() throws {
+        for rahmen in [CGSize(width: 402, height: 496), CGSize(width: 375, height: 300)] {
+            for foto in try fotos("it") {
+                let schilder = Schild.aus(foto.words) { _ in .wort }
+                let feld = Ausschnitt.alle.feld(bild: foto.bild, rahmen: rahmen, schilder: schilder)
+                var dinge: [Schilder.Ding] = []
+                for schild in schilder {
+                    guard let teil = Bildfeld.sicht(schild.lage, schild.umfang, in: feld, rahmen: rahmen) else { continue }
+                    let mass = SzenenFoto.mass(schild.text, extra: 0, schrift: 16)
+                    dinge.append(Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: false))
+                }
+                let plaetze = Schilder.anordnen(dinge, rahmen: rahmen)
+                XCTAssertEqual(Schilder.hinterFremden(dinge, plaetze), 0, "\(foto.id) \(rahmen)")
+            }
+        }
+    }
+
+    func testLineThroughALabelIsFoundExactly() {
+        let feld = CGRect(x: 100, y: 100, width: 80, height: 30)
+        XCTAssertTrue(Schilder.laeuft(von: CGPoint(x: 0, y: 115), nach: CGPoint(x: 400, y: 115), durch: feld))
+        XCTAssertTrue(Schilder.laeuft(von: CGPoint(x: 90, y: 108), nach: CGPoint(x: 108, y: 90), durch: feld.insetBy(dx: -2, dy: -2)), "nur eine Ecke")
+        XCTAssertFalse(Schilder.laeuft(von: CGPoint(x: 0, y: 100), nach: CGPoint(x: 400, y: 100), durch: feld), "an der Kante entlang")
+        XCTAssertFalse(Schilder.laeuft(von: CGPoint(x: 0, y: 115), nach: CGPoint(x: 90, y: 115), durch: feld), "endet davor")
+        XCTAssertFalse(Schilder.laeuft(von: CGPoint(x: 140, y: 0), nach: CGPoint(x: 140, y: 100), durch: feld), "endet am Rand")
+    }
+
     /// Kleine Bilder zeigen das ganze Ding, nicht nur seine Mitte (Mülleimer).
     func testSmallPictureShowsTheWholeThing() throws {
         let seite: CGFloat = 50

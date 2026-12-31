@@ -80,6 +80,8 @@ struct Schild: Identifiable, Equatable {
 
 /// Legt die Schilder neben ihr Ding: verdeckt nie ein gefragtes Ding, das eigene nur, wenn sonst nirgends Platz ist, keine gesperrte Fläche, kein anderes Schild und keinen Punkt.
 /// Solange irgendwo Platz ist, liegt ein Schild auch auf keinem anderen benannten Ding (`tabu`): Sonst hinge die Lücke des Apfels an der Milch.
+/// Kein Faden läuft hinter einem fremden Schild durch, sonst gehörte es scheinbar zu zwei Dingen. Ausnahme: Ein gefragtes Wort fände sonst gar
+/// keinen Platz.
 enum Schilder {
     struct Ding {
         /// Punkt und Größe des Dings im Rahmen.
@@ -88,6 +90,8 @@ enum Schilder {
         /// Größe des Schilds; `nil` = nur ein Punkt.
         let schild: CGSize?
         let gefragt: Bool
+        /// Zur Not reicht der Punkt am Ding (geübtes Wort: der Haken steht dann dort).
+        var entbehrlich = false
     }
 
     private struct Linie { let von: CGPoint; let nach: CGPoint }
@@ -161,6 +165,53 @@ enum Schilder {
         return CGFloat(innen) / 20 * hypot(quer, hoch)
     }
 
+    /// Zahl der Fäden, die hinter einem fremden Schild durchlaufen.
+    static func hinterFremden(_ dinge: [Ding], _ plaetze: [CGRect?]) -> Int {
+        var zahl = 0
+        for i in dinge.indices {
+            guard let platz = plaetze[i] else { continue }
+            let ende = ansatz(dinge[i].punkt, platz)
+            for j in dinge.indices where j != i {
+                guard let fremd = plaetze[j] else { continue }
+                if laeuft(von: dinge[i].punkt, nach: ende, durch: fremd) { zahl += 1 }
+            }
+        }
+        return zahl
+    }
+
+    /// Läuft die Strecke durch das Innere der Fläche? Genau gerechnet, auch wenn sie nur eine Ecke schneidet.
+    static func laeuft(von: CGPoint, nach: CGPoint, durch feld: CGRect) -> Bool {
+        var beginn: CGFloat = 0
+        var ende: CGFloat = 1
+        let achsen: [(start: CGFloat, weg: CGFloat, min: CGFloat, max: CGFloat)] = [
+            (von.x, nach.x - von.x, feld.minX, feld.maxX),
+            (von.y, nach.y - von.y, feld.minY, feld.maxY)
+        ]
+        for achse in achsen {
+            if achse.weg == 0 {
+                if achse.start <= achse.min || achse.start >= achse.max { return false }
+                continue
+            }
+            let a: CGFloat = (achse.min - achse.start) / achse.weg
+            let b: CGFloat = (achse.max - achse.start) / achse.weg
+            beginn = max(beginn, min(a, b))
+            ende = min(ende, max(a, b))
+        }
+        return beginn < ende
+    }
+
+    /// Alle Reihenfolgen weniger Schilder.
+    private static func reihenfolgen(_ liste: [Int]) -> [[Int]] {
+        guard liste.count > 1 else { return [liste] }
+        var alle: [[Int]] = []
+        for (stelle, erstes) in liste.enumerated() {
+            var rest = liste
+            rest.remove(at: stelle)
+            for folge in reihenfolgen(rest) { alle.append([erstes] + folge) }
+        }
+        return alle
+    }
+
     /// Platz je Ding oder `nil` (nur Punkt). Mehrere Reihenfolgen werden probiert; die mit den kürzesten Fäden gewinnt.
     /// `andere`: benannte Dinge im Rahmen, die gerade kein Schild tragen (Milch neben dem gefragten Apfel).
     static func anordnen(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect] = [], andere: [CGRect] = [], notfalls: Bool = true) -> [CGRect?] {
@@ -171,6 +222,14 @@ enum Schilder {
             let gedreht = Array(reihenfolge[start...] + reihenfolge[..<start])
             let neu = versuch(dinge, rahmen: rahmen, sperre: sperre, andere: andere, notfalls: notfalls, reihenfolge: gedreht)
             if neu.kosten < bestes.kosten - 0.01 { bestes = neu }
+        }
+        // Fehlt noch ein Schild oder läuft ein Faden hinter einem fremden durch: bei wenigen Schildern jede Reihenfolge.
+        let fehlt = mitSchild.contains { bestes.plaetze[$0] == nil }
+        if (3...4).contains(reihenfolge.count), fehlt || hinterFremden(dinge, bestes.plaetze) > 0 {
+            for folge in reihenfolgen(reihenfolge) {
+                let neu = versuch(dinge, rahmen: rahmen, sperre: sperre, andere: andere, notfalls: notfalls, reihenfolge: folge)
+                if neu.kosten < bestes.kosten - 0.01 { bestes = neu }
+            }
         }
         return bestes.plaetze
     }
@@ -198,7 +257,10 @@ enum Schilder {
             } else {
                 stufen += [2, 3]
             }
-            for stufe in stufen {
+            // Erst alle Stufen ohne Faden hinter einem fremden Schild. Nur ein gefragtes Wort, das sein Schild braucht, darf danach auch so stehen.
+            var durchgaenge: [(stufe: Int, frei: Bool)] = stufen.map { (stufe: $0, frei: true) }
+            if dinge[i].gefragt && !dinge[i].entbehrlich { durchgaenge += stufen.map { (stufe: $0, frei: false) } }
+            for (stufe, frei) in durchgaenge {
                 if bester != nil { break }
                 let eigenes: CGRect
                 switch stufe {
@@ -210,6 +272,7 @@ enum Schilder {
                 var strafe: CGFloat = stufe >= 0 ? 150 : 0
                 if stufe == 2 { strafe += 60 }
                 if stufe == 3 { strafe += 120 }
+                if !frei { strafe += 600 }
                 let moegliche = stufe == -1 ? raster(groesse, rahmen) : kandidaten(punkt, groesse, eigenes, rahmen)
                 for (roh, zuschlag) in moegliche {
                     let platz = begradigt(punkt, roh)
@@ -221,6 +284,11 @@ enum Schilder {
                     let uebrige = dinge.indices.filter { $0 != i }
                     if streng && uebrige.contains(where: { dinge[$0].gefragt && stoesst(schutzfelder[$0], platz) }) { continue }
                     let linie = Linie(von: punkt, nach: ansatz(punkt, platz))
+                    // Zwei Punkte Luft: Der Faden ist selbst so breit.
+                    let mitRand = platz.insetBy(dx: -2, dy: -2)
+                    let verdeckterFaden: Bool = belegt.contains { laeuft(von: linie.von, nach: linie.nach, durch: $0.insetBy(dx: -2, dy: -2)) }
+                        || linien.contains { laeuft(von: $0.von, nach: $0.nach, durch: mitRand) }
+                    if frei && verdeckterFaden { continue }
                     // Lieber ein längerer Faden als ein Schild auf einem anderen Ding.
                     var verdeckt: CGFloat = 0
                     for j in uebrige { verdeckt += deckt(platz, schutzfelder[j]) }
@@ -234,7 +302,7 @@ enum Schilder {
                     // Möglichst kurz über ein Gesicht und nicht durch den Punkt eines anderen Dings.
                     for feld in sperre { kosten += weg(linie, durch: feld) }
                     if uebrige.contains(where: { kreuzt(linie, punktfelder[$0]) }) { kosten += 60 }
-                    if belegt.contains(where: { kreuzt(linie, $0) }) || linien.contains(where: { kreuzt($0, platz) }) { kosten += 200 }
+                    if verdeckterFaden { kosten += 200 }
                     if linien.contains(where: { kreuzt($0, linie) }) { kosten += 200 }
                     if bester == nil || kosten < (bester?.kosten ?? 0) - 0.01 { bester = (kosten, platz, linie) }
                 }
@@ -336,7 +404,7 @@ enum Schilder {
         return !tabu(0, [ding], andere: andere, rahmen: rahmen).contains { stoesst($0, platz) }
     }
 
-    /// Läuft der Faden durch ein Schild?
+    /// Läuft der Faden durch den Punkt eines anderen Dings?
     private static func kreuzt(_ linie: Linie, _ platz: CGRect) -> Bool {
         for schritt in 1..<20 {
             let t = CGFloat(schritt) / 20
@@ -683,7 +751,7 @@ struct SzenenFoto: View {
         func versuch(_ schrift: CGFloat) -> Gesetzt {
             let dinge = paare.map { paar -> Schilder.Ding in
                 Schilder.Ding(punkt: paar.sicht.punkt, groesse: paar.sicht.groesse, schild: groesse(paar.schild, schrift: schrift),
-                              gefragt: paar.schild.zustand.gefragt)
+                              gefragt: paar.schild.zustand.gefragt, entbehrlich: paar.schild.zustand == .richtig)
             }
             let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, sperre: sperre, andere: andere, notfalls: schrift <= 17)
             let teile = zip(paare, plaetze).map { Gelegt(schild: $0.schild, punkt: $0.sicht.punkt, platz: $1, schrift: schrift) }

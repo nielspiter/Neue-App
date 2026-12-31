@@ -9,7 +9,7 @@ Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter �
 ## Aussehen (Meisterentwurf 25.12.2026)
 Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Haken = sitzt; Fragezeichen am Schild = KI unsicher.
 Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz ist Bedienung. Ein Schild steht neben seinem Ding und verdeckt nie das gefragte (`Schilder.anordnen`, mit Tests).
-Es verdeckt auch kein anderes benanntes Ding, solange Platz ist (`Schilder.tabu`); in der Runde zeigt das Foto dafür notfalls mehr Umgebung (`Schilder.nahsicht`). Rote Linien haben eine weiße Kontur.
+Es verdeckt auch kein anderes benanntes Ding, solange Platz ist (`Schilder.tabu`); in der Runde zeigt das Foto dafür notfalls mehr Umgebung (`Schilder.nahsicht`). Kein Faden läuft hinter einem fremden Schild durch (`Schilder.hinterFremden`, mit Test); eher bleibt bei einem bekannten oder geübten Wort nur der Punkt. Rote Linien haben eine weiße Kontur.
 Kleine Bilder zeigen das ganze Ding (`DingBild`); leere Flächen wie Himmel stehen nie vorn auf einem Stapel (`Bildkontrast`).
 Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
 Auf „Heute“ tragen höchstens drei Lücken je Foto ein rotes Schild, die übrigen einen roten Punkt auf ihrem Ding (`Schild.begrenzt`); so passen Bild und Zahl („6 fehlen“) zusammen, und keine Fäden kreuzen sich. Bekannte Wörter stehen weiß daneben.
