@@ -76,7 +76,7 @@ struct WelcomeView: View {
     var body: some View {
         GeometryReader { proxy in
             if isLarge {
-                scroll(field: 150 + proxy.safeAreaInsets.top * 0.7)
+                largePage(field: 150 + proxy.safeAreaInsets.top * 0.7)
             } else {
                 // Auf kleinen iPhones wird das Feld niedriger, damit der Text ohne Rollen passt.
                 scroll(field: min(max(proxy.size.height - 398, 190), 330) + proxy.safeAreaInsets.top * 0.7)
@@ -89,21 +89,12 @@ struct WelcomeView: View {
     private func scroll(field: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                YearField(current: Heute.month, progress: 0.62, height: field, wide: 112, deck: isLarge ? 50 : min(100, field * 0.4), blade: 1.25)
-                    .overlay(alignment: .top) {
-                        LinearGradient(colors: [Rasen.bg.opacity(0.72), Rasen.bg.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 70)
-                    }
-                    .accessibilityHidden(true)
+                yearField(field)
                 VStack(alignment: .leading, spacing: 0) {
-                    // Größte Schrift, begrenzt: „Weiter“ steht noch ganz im ersten Bild.
-                    Group {
-                        TitleText(T("welcome.title"))
-                        Text(T("welcome.sub")).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    if isLarge { button.padding(.top, 20) }
+                    TitleText(T("welcome.title"))
+                    subtitle.padding(.top, 10)
                     example.padding(.top, 24)
-                    Text(T("welcome.promise")).font(.subheadline).foregroundStyle(Rasen.mute).padding(.top, 18)
+                    promise.padding(.top, 18)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Rasen.margin)
@@ -114,6 +105,46 @@ struct WelcomeView: View {
         .scrollBounceBehavior(.basedOnSize)
         .ignoresSafeArea(edges: .top)
     }
+
+    /// Größte Schrift: „Weiter“ steht fest unten, darüber rollt der Rest; im ersten Bild stehen nur ganze Absätze.
+    private func largePage(field: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                yearField(field)
+                Group {
+                    TitleText(T("welcome.title")).padding(.top, 14)
+                    subtitle.padding(.top, 10)
+                }
+                .padding(.horizontal, Rasen.margin)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                Group {
+                    example.padding(.top, 24)
+                    promise.padding(.top, 18).padding(.bottom, 16)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Rasen.margin)
+            }
+            button
+                .padding(.horizontal, Rasen.margin)
+                .padding(.top, 12)
+                .padding(.bottom, 14)
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    private func yearField(_ height: CGFloat) -> some View {
+        YearField(current: Heute.month, progress: 0.62, height: height, wide: 112, deck: isLarge ? 50 : min(100, height * 0.4), blade: 1.25)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Rasen.bg.opacity(0.72), Rasen.bg.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 70)
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var subtitle: some View {
+        Text(T("welcome.sub")).font(.body).foregroundStyle(Rasen.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var promise: some View { Text(T("welcome.promise")).font(.subheadline).foregroundStyle(Rasen.mute) }
 
     private var example: some View {
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
