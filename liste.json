@@ -1,30 +1,30 @@
 [
  {
-  "app": "Blattkunde",
-  "zweig": "claude/pruef2-blattkunde",
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
   "fotos": true,
   "tests": "ja",
-  "namen": "v1-unsicher,v1-unsicher-neu,04-ergebnis,v3-giftig-neu,v3-ungiftig-neu,v1-unsicher-gross-neu,v1-unsicher-pl-neu,v3-giftig-dunkel-neu"
+  "namen": "02-heute,02-heute-neu,02-heute-konjunktion-neu,02-heute-quadrat-neu,02-heute-opposition-neu-pl,02-heute-ohne-winkel-neu,02-heute-neu-groesste-schrift,02-heute-neu-dunkel"
  },
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch,02-am-tisch-neu,02-am-tisch-gross-neu,02-am-tisch-leer-neu,l-pl-1-am-tisch-neu-pl,07-am-tisch-neu-groesste-schrift,08-am-tisch-neu-dunkel"
+  "namen": "02-rasen,n-rasen,n-fertig,n-winter,n-leer,n-k-pl-rasen,n-k-rueckgaengig,n-g-rasen,n-d-rasen"
  },
  {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
+  "app": "Verabredet",
+  "zweig": "claude/pruef2-verabredet",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-garage,02n-garage-neu,02cn-garage-stopp-neu,02dn-garage-ohne-fund-neu,02en-garage-mehrere-neu,pl2n-garage-neu-polnisch,08n-garage-gross-neu,d2n-garage-neu-dunkel"
+  "namen": "02-woche,w1-woche-neu,w3-woche-zugesagt-neu,w6-woche-eigener-plan-neu,w5-woche-museum-neu,w9-woche-liste-neu,w1-woche-pl-neu,w1-woche-dunkel-neu"
  },
  {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-befund-ergebnis,02n-befund-neu-ergebnis,50n-befund-neu-nur-dunkel-ergebnis,50n-befund-neu-quer-ergebnis,50n-befund-neu-verluste-ergebnis,50n-befund-neu-pl-ergebnis,50n-befund-neu-groesste-schrift-ergebnis,52n-befund-neu-dunkel-ergebnis"
+  "namen": "02-pruefen-sonder,02n-pruefen-neu-sonder,02n-pruefen-neu,02n-pruefen-neu-fastgleich,02n-pruefen-neu-eins,p2n-pruefen-neu-polnisch-sonder,07n-pruefen-neu-gross,08n-pruefen-neu-dunkel-sonder"
  }
 ]
