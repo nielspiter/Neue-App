@@ -7,6 +7,9 @@ import PhotoCore
 struct FangShell: View {
     let tabs: [ShellTab]
     @Binding var selection: String
+    /// Neue Gestaltung auf „Heute“: Das Wasser reicht bis unter die Leiste, ihre Schrift ist dann hell.
+    var isUnderWater = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,9 +33,13 @@ struct FangShell: View {
         .padding(.horizontal, 8)
         .padding(.top, 6)
         .padding(.bottom, 2)
-        .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+        // Vor dem Grund: Nur die Zeichen wechseln in die dunkle Fassung, die Wassertiefe folgt dem Gerät.
+        .environment(\.colorScheme, isUnderWater ? .dark : scheme)
+        .background((isUnderWater ? BoldWater.deep : FangStyle.paper).ignoresSafeArea(edges: .bottom))
         // Trennt auf Unterseiten ohne festen Knopf den rollenden Text von der Leiste.
-        .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: 1).accessibilityHidden(true) }
+        .overlay(alignment: .top) {
+            if !isUnderWater { Rectangle().fill(FangStyle.hairline).frame(height: 1).accessibilityHidden(true) }
+        }
     }
 
     private func item(_ tab: ShellTab) -> some View {

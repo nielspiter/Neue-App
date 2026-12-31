@@ -665,3 +665,7 @@
 "search.clear" = "Suche leeren";
 "species.none" = "Keine Art mit diesem Namen in der Liste. Prüf die Schreibweise oder such nach einem anderen Namen.";
 "reminder.settings" = "Einstellungen öffnen";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"me.log.open" = "Fangbuch öffnen";

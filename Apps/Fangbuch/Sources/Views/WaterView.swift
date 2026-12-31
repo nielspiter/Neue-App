@@ -18,9 +18,13 @@ struct WaterView: View {
     @State private var editing = false
     /// Heute: stellt sich um Mitternacht und beim Zurückkehren neu.
     @State private var now = FangClock.now
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
     @Binding var opened: Catch?
     @Binding var showsCalendar: Bool
+    /// Zeigt diese Seite gerade Wasser bis an die Menüleiste? Dann färbt sich die Leiste mit.
+    @Binding var isUnderWater: Bool
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var bait: Bait { Bait(rawValue: baitRaw) ?? .other }
@@ -33,29 +37,9 @@ struct WaterView: View {
 
     var body: some View {
         NavigationStack {
-            GeometryReader { geo in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        // Füllt das erste Bild: Die Zeilen darunter beginnen erst hinter dem festen Knopf, nie halb verdeckt.
-                        VStack(alignment: .leading, spacing: 0) {
-                            title
-                            placeLine
-                            if shown.isEmpty { empty } else { fish(room: geo.size) }
-                            // Bei großer Schrift kommt der Weg ins Fangbuch gleich nach den Fischen.
-                            if typeSize.isAccessibilitySize, !catches.isEmpty { logLink.padding(.horizontal, FangStyle.gutter) }
-                            footer
-                        }
-                        .frame(minHeight: fillsFirstPage ? geo.size.height : nil, alignment: .top)
-                        rows
-                    }
-                    .padding(.bottom, 12)
-                    .frame(minHeight: geo.size.height, alignment: .top)
-                }
-                .scrollBounceBehavior(.basedOnSize)
+            Group {
+                if isBold { boldPage } else { classicPage }
             }
-            .scanBar(onScan)
-            .fangBackground()
-            .fangTopBar(line: false)
             .navigationTitle(T("tab.today"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
@@ -70,13 +54,82 @@ struct WaterView: View {
         }
     }
 
+    private var classicPage: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Füllt das erste Bild: Die Zeilen darunter beginnen erst hinter dem festen Knopf, nie halb verdeckt.
+                    VStack(alignment: .leading, spacing: 0) {
+                        title
+                        placeLine
+                        if shown.isEmpty { empty } else { fish(room: geo.size) }
+                        // Bei großer Schrift kommt der Weg ins Fangbuch gleich nach den Fischen.
+                        if typeSize.isAccessibilitySize, !catches.isEmpty { logLink.padding(.horizontal, FangStyle.gutter) }
+                        footer
+                    }
+                    .frame(minHeight: fillsFirstPage ? geo.size.height : nil, alignment: .top)
+                    rows
+                }
+                .padding(.bottom, 12)
+                .frame(minHeight: geo.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .scanBar(onScan)
+        .fangBackground()
+        .fangTopBar(line: false)
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Nur mit mindestens einem Fang mit Länge: Ohne ihn hat das Lineal nichts zu messen, dann bleibt die bisherige Seite.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && shown.contains { $0.lengthCm > 0 } }
+
+    private var boldPage: some View {
+        let measured: [Catch] = shown.filter { $0.lengthCm > 0 }
+        let isRecord: [Bool] = measured.map { CatchInsights.isRecord($0, among: catches) }
+        let leads: [Catch] = BoldTodayMath.leads(measured.map(\.lengthCm), records: isRecord).map { measured[$0] }
+        let records = Set(zip(measured, isRecord).filter { $0.1 }.map { $0.0.persistentModelID })
+        let shownIDs = Set(leads.map(\.persistentModelID))
+        let others: [Catch] = shown.filter { !shownIDs.contains($0.persistentModelID) }
+        return BoldToday(title: dateText, place: TodayMath.commonPlace(shown.map(\.water)) ?? "", items: leads, records: records, now: now,
+                         line: freeLine, onScan: onScan, onManual: { showManual = true }, onOpen: { opened = $0 }) {
+            boldLogLink
+        } rows: {
+            more(others, namesPlace: true)
+            rows
+        }
+        .onAppear { isUnderWater = true }
+        .onDisappear { isUnderWater = false }
+    }
+
+    /// Auf dem Uferbild braucht der Verweis einen hellen Grund.
+    private var boldLogLink: some View {
+        NavigationLink {
+            LogView(onScan: onScan, embedded: true)
+        } label: {
+            FangChange(word: T("today.all", catches.count))
+                .padding(.horizontal, 13)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(FangStyle.paper.opacity(0.9)))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var dateText: String {
+        let day = typeSize.isAccessibilitySize ? Date.FormatStyle.dateTime.day().month(.wide)
+            : Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        return now.formatted(day.locale(FangLanguage.locale).local(WaterTime.calendar(for: profile.region)))
+    }
+
     private var fillsFirstPage: Bool { !typeSize.isAccessibilitySize && !catches.isEmpty }
 
     private var title: some View {
         let large = typeSize.isAccessibilitySize
-        let day = large ? Date.FormatStyle.dateTime.day().month(.wide) : Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         return FangStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(now.formatted(day.locale(FangLanguage.locale).local(WaterTime.calendar(for: profile.region))))
+            Text(dateText)
                 .font(FangStyle.font(28, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .lineLimit(large ? 2 : 1)
@@ -182,13 +235,14 @@ struct WaterView: View {
     }
 
     /// Weitere Fänge des Tages als Zeilen.
-    @ViewBuilder private func more(_ items: [Catch]) -> some View {
+    @ViewBuilder private func more(_ items: [Catch], namesPlace: Bool? = nil) -> some View {
+        let place: Bool = namesPlace ?? (commonPlace == nil)
         if !items.isEmpty {
             VStack(spacing: 0) {
                 Rectangle().fill(FangStyle.hairline).frame(height: 1)
                 ForEach(items) { item in
                     Button { opened = item } label: {
-                        CatchRow(item: item, detail: CatchTable.list(CatchTable.timeText(item.date, calendar: item.clock), commonPlace == nil ? item.water : ""), minHeight: 68)
+                        CatchRow(item: item, detail: CatchTable.list(CatchTable.timeText(item.date, calendar: item.clock), place ? item.water : ""), minHeight: 68)
                     }
                     .buttonStyle(.plain)
                 }
@@ -232,7 +286,7 @@ struct WaterView: View {
     }
 
     private var seasonRow: some View {
-        SeasonRow(profile: profile, water: water, now: now)
+        SeasonRow(profile: profile, water: water, now: now, onOpen: isBold ? { showsCalendar = true } : nil)
     }
 
     /// „Heute noch 5 Bestimmungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).
@@ -244,10 +298,12 @@ struct WaterView: View {
         return FairCap.hintText(left: FairCap.left(inTrial: inTrial, usage: usage))
     }
 
+    private var freeLine: String? { core.purchases.hasAccess ? capHint : FreePhotos.text(core) }
+
     // MARK: Leise Wege unter dem Fang
 
     private var footer: some View {
-        let line = core.purchases.hasAccess ? capHint : FreePhotos.text(core)
+        let line = freeLine
         return FangStack(spacing: 8) {
             if let line {
                 Text(line)
@@ -513,16 +569,25 @@ struct SeasonRow: View {
     var water = ""
     let now: Date
     var ruled = true
+    /// Eigener Weg zum Kalender; `nil` = die Zeile öffnet ihn selbst.
+    var onOpen: (() -> Void)? = nil
 
     var body: some View {
         // Am Bodensee und an der Küste sagt die Landestabelle nichts: dann steht hier der Hinweis.
         let excluded = WaterScope.exclusion(water: water, region: profile.region)
-        NavigationLink {
-            SeasonCalendarView(region: profile.region, targets: profile.targets)
-        } label: {
-            FangRow(title: Self.title(region: profile.region, excluded: excluded != nil, now: now),
-                    detail: excluded.map { T($0) } ?? SeasonToday.line(targets: profile.targets, region: profile.region, now: now),
-                    ruled: ruled) { FangChevron() }
+        let row = FangRow(title: Self.title(region: profile.region, excluded: excluded != nil, now: now),
+                          detail: excluded.map { T($0) } ?? SeasonToday.line(targets: profile.targets, region: profile.region, now: now),
+                          ruled: ruled) { FangChevron() }
+        Group {
+            if let onOpen {
+                Button(action: onOpen) { row }
+            } else {
+                NavigationLink {
+                    SeasonCalendarView(region: profile.region, targets: profile.targets)
+                } label: {
+                    row
+                }
+            }
         }
         .buttonStyle(.plain)
     }

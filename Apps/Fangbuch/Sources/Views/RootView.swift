@@ -20,6 +20,8 @@ struct RootView: View {
     /// Auf „Heute“ geöffneter Fang (auch für Bildschirmfotos).
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
+    /// „Heute“ zeigt die neue Gestaltung mit Wasser bis an die Menüleiste.
+    @State private var isUnderWater = false
     @State private var shotClub = false
     @State private var shotManual = false
     @State private var shotBackup = false
@@ -49,7 +51,7 @@ struct RootView: View {
         FangShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "fish") {
-                    WaterView(onScan: { openScan() }, opened: $shotCatch, showsCalendar: $shotCalendar)
+                    WaterView(onScan: { openScan() }, opened: $shotCatch, showsCalendar: $shotCalendar, isUnderWater: $isUnderWater)
                 },
                 secondTab,
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
@@ -59,7 +61,8 @@ struct RootView: View {
                     ProfileScreen(onScan: { openScan() })
                 }
             ],
-            selection: $tab
+            selection: $tab,
+            isUnderWater: isUnderWater && tab == "today"
         )
         .badgeCelebration(store: badges)
         .onAppear {

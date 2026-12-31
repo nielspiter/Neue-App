@@ -665,3 +665,7 @@
 "search.clear" = "Wyczyść wyszukiwanie";
 "species.none" = "Na liście nie ma gatunku o tej nazwie. Sprawdź pisownię lub poszukaj innej nazwy.";
 "reminder.settings" = "Otwórz Ustawienia";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"me.log.open" = "Otwórz dziennik";

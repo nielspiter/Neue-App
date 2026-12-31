@@ -665,3 +665,7 @@
 "search.clear" = "Zoekopdracht wissen";
 "species.none" = "Geen soort met deze naam in de lijst. Controleer de spelling of zoek een andere naam.";
 "reminder.settings" = "Instellingen openen";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"me.log.open" = "Logboek openen";

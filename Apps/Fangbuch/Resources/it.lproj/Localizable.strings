@@ -665,3 +665,7 @@
 "search.clear" = "Cancella ricerca";
 "species.none" = "Nessuna specie con questo nome nell'elenco. Controlla come è scritto o cerca un altro nome.";
 "reminder.settings" = "Apri Impostazioni";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"me.log.open" = "Apri il diario";

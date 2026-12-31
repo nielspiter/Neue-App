@@ -665,3 +665,7 @@
 "search.clear" = "Clear search";
 "species.none" = "No species with this name in the list. Check the spelling or search for another name.";
 "reminder.settings" = "Open Settings";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"me.log.open" = "Open logbook";

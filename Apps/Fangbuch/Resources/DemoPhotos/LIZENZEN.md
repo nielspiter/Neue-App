@@ -18,3 +18,5 @@ Die Bilder zeigen keine echten Fänge.
 
 Die Gewässer auf den Fotos sind nur Beispiele; in der App tragen sie erfundene Namen ohne echten Ort.
 Die elf Fische am Lineal (`fisch-…` im Bildkatalog): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Sie zeigen die Art, keinen echten Fang.
+
+Die Bilder `szene-ufer` und `szene-grund` im Bildkatalog (neue Gestaltung von „Heute“) sind Ausschnitte aus demo-fluss.jpg, also ebenfalls mit KI erzeugt. Sie sind nur Stimmung und zeigen kein Gewässer des Nutzers.

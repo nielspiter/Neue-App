@@ -42,6 +42,11 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
   geschätzt ist eine Spanne und nie ein Rekord.
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
 
+- **Neue Gestaltung zum Testen (`LookVariant.bold`):** nur in Testversionen unter „Ich“ ganz unten umschaltbar, für Bildschirmfotos `-lookVariant bold`.
+  „Heute“ (`Views/BoldToday.swift`, `Style/BoldWater.swift`): Wasserlinie als Lineal, Rekord zuerst. Ergebnis (`Style/BoldPhoto.swift`): Foto randlos,
+  auf großen iPhones für die Anzeige gedreht. Ohne Fang mit Länge, ohne ablesbares Foto und beim Ergebnis in sehr großer Schrift gilt die bisherige Seite.
+  Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
+
 ## Regel-Tabellen: Stand der Prüfung (30.12.2026)
 - Eine Art, die in der Tabelle fehlt, gilt überall als „nicht geprüft“ und wird nie grün. Der Karpfen in Hessen steht dort nur als Wildform
   und führt immer zu „Gewässer prüfen“.

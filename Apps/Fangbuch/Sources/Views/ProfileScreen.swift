@@ -18,6 +18,8 @@ struct ProfileScreen: View {
     /// Sorgt dafür, dass eine geänderte eigene Regel sofort in der Zeile steht.
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
     @State private var editedRule: FishSpecies?
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
 
     private var clubRules: [(FishSpecies, ClubRule)] {
@@ -51,6 +53,9 @@ struct ProfileScreen: View {
                     }
                     OwnShoal(catches: catches).padding(.top, 14)
                 }
+                Button(T("me.log.open")) { path.append(.log) }
+                    .buttonStyle(FangSoftButtonStyle())
+                    .padding(.top, 18)
             }
         }
     }
@@ -90,6 +95,7 @@ struct ProfileScreen: View {
                 }
                 .listRowBackground(FangStyle.paper)
                 rulesSection.listRowBackground(FangStyle.paper)
+                if LookVariant.isTestBuild { lookSection.listRowBackground(FangStyle.paper) }
             }
             .listStyle(.plain)
             // Die Zeilen des Kerns haben 16 pt Rand; mit diesen 4 beginnen sie, wo Titel und eigene Zeilen beginnen.
@@ -136,7 +142,8 @@ struct ProfileScreen: View {
     }
 
     @ViewBuilder private var mainRows: some View {
-        link(T("me.log"), String(catches.count), .log)
+        // Mit Fängen führt der Knopf unter den Fischen ins Fangbuch.
+        if catches.isEmpty { link(T("me.log"), String(catches.count), .log) }
         link(T("me.records.short"), Self.longest(catches), .records)
         link(T("profile.section.targets"), String(profile.targets.count), .targets)
         // Der Stand der Gratis-Fotos steht dabei; wer das Abo hat, braucht die Zeile nicht.
@@ -182,6 +189,17 @@ struct ProfileScreen: View {
     private func choice<Options: View>(_ title: String, _ value: String, @ViewBuilder options: () -> Options) -> some View {
         Menu(content: options) { valueRow(title, value, symbol: "chevron.up.chevron.down") }
             .meRow()
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookSection: some View {
+        Section {
+            choice(T("look.title"), (LookVariant(rawValue: lookRaw) ?? .classic).title) {
+                Picker(T("look.title"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            }
+        }
     }
 
     private var rulesSection: some View {
@@ -464,7 +482,8 @@ struct ChoicePage<Item: Hashable>: View {
 /// Was die App neben den Fängen auf dem iPhone merkt.
 enum LocalData {
     /// Wird mit „Alle Daten löschen“ entfernt. Die Zähler der Bestimmungen (`AnalysisQuota`) bleiben, das sagt der Löschdialog.
-    static let keys = [WaterView.waterKey, Bait.storageKey, ClubRules.storageKey, ClubRules.damagedKey, saveFailedKey, SeasonReminders.enabledKey, FangLanguage.key]
+    static let keys = [WaterView.waterKey, Bait.storageKey, ClubRules.storageKey, ClubRules.damagedKey, saveFailedKey, SeasonReminders.enabledKey, FangLanguage.key,
+                       LookVariant.storageKey]
 
     /// Merker für die Meldung „Nicht gelöscht“ (nur bis zum Schließen der Meldung an).
     static let deleteFailedKey = "fangbuch.deleteFailed"
