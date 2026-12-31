@@ -117,6 +117,13 @@
 "look.bold" = "Nouvelle";
 "look.classic" = "Actuelle";
 "look.title" = "Présentation à tester";
+"me.about" = "environ";
+"me.hours" = "heures";
+"me.hours.half" = "heures";
+"me.hours.more" = "heures ou plus";
+"me.noplan" = "Pas encore de plan de sommeil";
+"me.noplan.sub" = "Choisissez votre besoin de sommeil et l’heure du réveil. L’heure du coucher s’affichera ici.";
+"me.sleep" = "de sommeil, plus 15 min pour s’endormir";
 "morning.add" = "Ajouter";
 "morning.asleep" = "Endormissement";
 "morning.decline" = "Ne pas noter";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ par an";
 "profile.sub.renews" = "%@ · renouvellement le %@";
 "profile.sub.yearly" = "Annuel";
+"profile.suns.circle" = "Cercle : aucune entrée, touchez pour en ajouter une.";
+"profile.suns.height" = "Plus le soleil est haut, mieux vous avez dormi.";
+"profile.suns.older" = "Nuits plus anciennes, aussi dans le PDF : %d";
 "profile.terms" = "Conditions d’utilisation";
 "q.need.7" = "environ 7 heures";
 "q.need.7h30" = "environ 7 h 30";

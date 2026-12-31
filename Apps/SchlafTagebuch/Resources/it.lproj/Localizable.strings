@@ -117,6 +117,13 @@
 "look.bold" = "Nuovo";
 "look.classic" = "Attuale";
 "look.title" = "Aspetto da provare";
+"me.about" = "circa";
+"me.hours" = "ore";
+"me.hours.half" = "ore";
+"me.hours.more" = "ore o più";
+"me.noplan" = "Ancora nessun piano del sonno";
+"me.noplan.sub" = "Scegli il sonno necessario e l’ora della sveglia. Qui vedrai quando andare a letto.";
+"me.sleep" = "di sonno, più 15 min per addormentarti";
 "morning.add" = "Aggiungi";
 "morning.asleep" = "Addormentarsi";
 "morning.decline" = "Non annotare";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ all’anno";
 "profile.sub.renews" = "%@ · si rinnova il %@";
 "profile.sub.yearly" = "Annuale";
+"profile.suns.circle" = "Cerchio: nessuna voce, tocca per aggiungerla.";
+"profile.suns.height" = "Più alto è il sole, meglio hai dormito.";
+"profile.suns.older" = "Notti precedenti, anche nel PDF: %d";
 "profile.terms" = "Condizioni d’uso";
 "q.need.7" = "circa 7 ore";
 "q.need.7h30" = "circa 7 ore e mezza";

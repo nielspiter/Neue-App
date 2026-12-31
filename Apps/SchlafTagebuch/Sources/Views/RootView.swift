@@ -112,7 +112,7 @@ struct RootView: View {
     private var menu: some View {
         NachtShell(selection: $tab, tabs: [
             ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
-        ], skyTabs: LookVariant.make(look) == .bold ? ["night", "trend"] : []) { id in
+        ], skyTabs: LookVariant.make(look) == .bold ? ["night", "trend"] : [], pictureTabs: LookVariant.make(look) == .bold ? ["me"] : []) { id in
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" }, onDiary: { tab = "diary" })
@@ -329,6 +329,8 @@ struct RootView: View {
                 }
             }
             try? context.save()
+        case "noPlan":
+            for key in [AlarmSettings.hourKey, AlarmSettings.minuteKey, SleepPlan.needKey] { defaults.removeObject(forKey: key) }
         case "empty":
             for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
             try? context.save()
@@ -352,18 +354,22 @@ struct NachtShell<Content: View>: View {
     let tabs: [(String, String)]
     /// Reiter, deren Bild bis unter die Statusleiste und bis an die Leiste reicht.
     var skyTabs: Set<String> = []
+    /// Reiter mit Bild unter der Statusleiste, aber einer Liste darunter: Die Trennlinie über der Leiste bleibt. Bei sehr großer Schrift
+    /// haben sie kein Bild.
+    var pictureTabs: Set<String> = []
     @ViewBuilder let content: (String) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var marks
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
+    private var isUnderStatusBar: Bool { skyTabs.contains(selection) || (pictureTabs.contains(selection) && !isBig) }
 
     var body: some View {
         VStack(spacing: 0) {
             content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .coversStatusBar(skyTabs.contains(selection) ? .clear : Palette.ground)
+                .coversStatusBar(isUnderStatusBar ? .clear : Palette.ground)
             UndoBar()
             Hairline().opacity(skyTabs.contains(selection) ? 0 : 1)
             Group {

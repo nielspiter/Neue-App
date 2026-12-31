@@ -661,6 +661,8 @@ struct AverageNight: View {
 /// Eintrag hat einen offenen Kreis; ein Tipp darauf trägt ihn nach.
 struct ProtocolSuns: View {
     let nights: [NightFacts]
+    /// Neue Gestaltung: genau zwei Reihen zu sieben Tagen, darunter, was Höhe und Kreis bedeuten.
+    var isExplained = false
     let onMissing: (Date) -> Void
 
     enum Slot: Equatable {
@@ -680,6 +682,16 @@ struct ProtocolSuns: View {
     static func slots(_ nights: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> [Slot] {
         let all = slots(nights, single: singleDays, calendar: calendar)
         return all.count > maxSlots ? slots(nights, single: 1, calendar: calendar) : all
+    }
+
+    /// Die jüngsten 14 Plätze und die Zahl der Nächte davor. Fehlt dazwischen ein Tag, reicht das PDF mit seinen 14 Nächten weiter zurück.
+    static func latest(_ slots: [Slot]) -> (shown: [Slot], older: Int) {
+        let hidden = slots.dropLast(SleepProtocol.nightsCount)
+        let older = hidden.filter { slot in
+            if case .night = slot { return true }
+            return false
+        }
+        return (Array(slots.suffix(SleepProtocol.nightsCount)), older.count)
     }
 
     private static func slots(_ nights: [NightFacts], single: Int, calendar: Calendar) -> [Slot] {
@@ -704,10 +716,14 @@ struct ProtocolSuns: View {
     @ViewBuilder private func place(_ slot: Slot?, radius: CGFloat) -> some View {
         switch slot {
         case let .night(night):
-            column(SleepDays.day(night, .current).local(.dateTime.day(.defaultDigits)), radius: radius) {
+            let day = SleepDays.day(night, .current)
+            column(day.local(.dateTime.day(.defaultDigits)), radius: radius) {
                 SunMark(night.feeling, radius: radius, horizon: nil, width: radius * 2)
             }
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(day.local(.dateTime.weekday(.wide).day().month(.wide)))
+            .accessibilityValue(Feeling.title(night.feeling))
+            .accessibilityHidden(!isExplained)
         case let .missing(day):
             Button { onMissing(day) } label: {
                 column(day.local(.dateTime.day(.defaultDigits)), radius: radius) {
@@ -749,11 +765,37 @@ struct ProtocolSuns: View {
     private var horizon: some View { Rectangle().fill(Palette.skyline).frame(height: 2).offset(y: 0.5) }
 
     var body: some View {
-        let slots = Self.slots(nights)
-        let columns = Self.columns(slots.count)
-        // Höchstens so groß, dass sich zwei Sonnen nicht berühren.
-        let radius = min(19, 145 / CGFloat(columns))
-        VStack(spacing: 14) {
+        let all = Self.slots(nights)
+        if isExplained {
+            let latest = Self.latest(all)
+            VStack(alignment: .leading, spacing: 12) {
+                rows(latest.shown, columns: SleepProtocol.nightsCount / 2, radius: 16, spacing: 12)
+                legend(latest.shown, older: latest.older)
+            }
+        } else {
+            let columns = Self.columns(all.count)
+            // Höchstens so groß, dass sich zwei Sonnen nicht berühren.
+            rows(all, columns: columns, radius: min(19, 145 / CGFloat(columns)), spacing: 14)
+        }
+    }
+
+    /// Nur, was gerade zu sehen ist: Ohne fehlenden Tag kein Satz zum Kreis.
+    private func legend(_ shown: [Slot], older: Int) -> some View {
+        let hasMissing = shown.contains { slot in
+            if case .missing = slot { return true }
+            return false
+        }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(T("profile.suns.height"))
+            if hasMissing { Text(T("profile.suns.circle")) }
+            if older > 0 { Text(T("profile.suns.older", older)) }
+        }
+        .font(Typo.text(15)).foregroundStyle(Palette.muted)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func rows(_ slots: [Slot], columns: Int, radius: CGFloat, spacing: CGFloat) -> some View {
+        VStack(spacing: spacing) {
             ForEach(0..<2, id: \.self) { row in
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(0..<columns, id: \.self) { column in

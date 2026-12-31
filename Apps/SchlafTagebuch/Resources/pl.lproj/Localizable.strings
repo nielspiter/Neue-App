@@ -117,6 +117,13 @@
 "look.bold" = "Nowy";
 "look.classic" = "Obecny";
 "look.title" = "Wygląd do testów";
+"me.about" = "około";
+"me.hours" = "godzin";
+"me.hours.half" = "godziny";
+"me.hours.more" = "godzin lub więcej";
+"me.noplan" = "Nie ma jeszcze planu snu";
+"me.noplan.sub" = "Wybierz potrzebę snu i godzinę pobudki. Tu zobaczysz, kiedy iść do łóżka.";
+"me.sleep" = "snu, plus 15 min na zaśnięcie";
 "morning.add" = "Dodaj";
 "morning.asleep" = "Zasypianie";
 "morning.decline" = "Nie zapisuj";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ rocznie";
 "profile.sub.renews" = "%@ · odnowi się %@";
 "profile.sub.yearly" = "Roczna";
+"profile.suns.circle" = "Kółko: brak wpisu, stuknij, aby dodać.";
+"profile.suns.height" = "Im wyżej słońce, tym lepszy sen.";
+"profile.suns.older" = "Starsze noce, także w PDF: %d";
 "profile.terms" = "Warunki korzystania";
 "q.need.7" = "około 7 godzin";
 "q.need.7h30" = "około 7½ godziny";

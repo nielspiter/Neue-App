@@ -117,6 +117,13 @@
 "look.bold" = "Nuevo";
 "look.classic" = "Actual";
 "look.title" = "Diseño de prueba";
+"me.about" = "unas";
+"me.hours" = "horas";
+"me.hours.half" = "horas";
+"me.hours.more" = "horas o más";
+"me.noplan" = "Aún sin plan de sueño";
+"me.noplan.sub" = "Elige cuánto sueño necesitas y la hora de despertar. Aquí verás cuándo acostarte.";
+"me.sleep" = "de sueño, más 15 min para dormirte";
 "morning.add" = "Añadir";
 "morning.asleep" = "Conciliar el sueño";
 "morning.decline" = "No anotar";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ al año";
 "profile.sub.renews" = "%@ · se renueva el %@";
 "profile.sub.yearly" = "Anual";
+"profile.suns.circle" = "Círculo: sin entrada, toca para añadirla.";
+"profile.suns.height" = "Cuanto más alto el sol, mejor dormiste.";
+"profile.suns.older" = "Noches anteriores que también van en el PDF: %d";
 "profile.terms" = "Condiciones de uso";
 "q.need.7" = "unas 7 horas";
 "q.need.7h30" = "unas 7 horas y media";

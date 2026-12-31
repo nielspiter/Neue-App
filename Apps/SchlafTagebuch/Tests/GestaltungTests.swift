@@ -256,4 +256,61 @@ final class GestaltungTests: XCTestCase {
         XCTAssertEqual(DawnPlus.lift(4), 0.8, accuracy: 0.001)
         for lift in lifts { XCTAssertGreaterThan(DawnPlus.wordLift(lift), 0, "Das Wort steht über dem Kamm") }
     }
+
+    // MARK: Ich
+
+    /// Linie und Sonne folgen den Uhrzeiten und bleiben bei jedem Plan im Bild.
+    func testThePlanSkyFollowsTheClock() {
+        for size in screens {
+            for need in IntroView.needs {
+                for wake in stride(from: 0, to: 1440, by: 15) {
+                    let bed = SleepPlan.bedtime(wakeMinutes: wake, needMinutes: need)
+                    let place = PlanSky.make(bedtime: bed, need: need, width: size.width)
+                    XCTAssertGreaterThanOrEqual(place.dot, Metrics.side)
+                    XCTAssertLessThanOrEqual(place.sun + PlanSky.radius, size.width, "\(wake) \(need)")
+                    XCTAssertGreaterThan(place.sun - PlanSky.radius - place.dot, size.width * 0.3, "Die Nacht ist eine Linie")
+                }
+            }
+        }
+        func place(_ wake: Int, _ need: Int) -> PlanSky {
+            PlanSky.make(bedtime: SleepPlan.bedtime(wakeMinutes: wake, needMinutes: need), need: need, width: 420)
+        }
+        XCTAssertLessThan(place(6 * 60, 450).sun, place(7 * 60, 450).sun, "Früher auf: Die Sonne steht weiter links")
+        XCTAssertGreaterThan(place(7 * 60, 420).dot, place(7 * 60, 450).dot, "Weniger Schlaf: kürzere Linie")
+    }
+
+    func testTheHeadNamesTheChosenNeed() {
+        XCTAssertEqual(PlanSkyHead.hours(450).number, "7½")
+        XCTAssertEqual(PlanSkyHead.hours(450).about, T("me.about"), "„etwa“ bleibt")
+        XCTAssertNil(PlanSkyHead.hours(540).about)
+        XCTAssertEqual(PlanSkyHead.hours(540).unit, T("me.hours.more"))
+    }
+
+    func testThePlanPhotoFitsTheHills() throws {
+        let light = UITraitCollection(userInterfaceStyle: .light), dark = UITraitCollection(userInterfaceStyle: .dark)
+        for traits in [light, dark] {
+            let image = try XCTUnwrap(UIImage(named: PlanSkyPicture.name, in: .main, compatibleWith: traits))
+            XCTAssertEqual(image.size, PlanSkyPicture.size)
+        }
+        XCTAssertEqual(PlanSkyPicture.size.width, Valley.photo.width, "Derselbe Kamm verdeckt die Sonne")
+    }
+
+    /// Ein fehlender Tag: 14 Plätze im Bild, das PDF behält seine 14 Nächte.
+    func testTheProtocolShowsTwoRowsOfSevenDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Vienna") ?? .current
+        let nights = try (1...20).filter { $0 != 10 }.map { day -> NightFacts in
+            let bed = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: 23)))
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: 3, bedZone: calendar.timeZone)
+        }
+        let recent = SleepProtocol.recent(nights)
+        XCTAssertEqual(recent.count, 14)
+        let all = ProtocolSuns.slots(recent, calendar: calendar)
+        XCTAssertEqual(all.count, 15, "14 Nächte und ein fehlender Tag")
+        let latest = ProtocolSuns.latest(all)
+        XCTAssertEqual(latest.shown.count, 14)
+        XCTAssertEqual(latest.older, 1, "Die älteste Nacht steht nur im PDF")
+        XCTAssertEqual(ProtocolSuns.latest(Array(all.suffix(5))).shown.count, 5)
+        XCTAssertEqual(ProtocolSuns.latest([]).older, 0)
+    }
 }

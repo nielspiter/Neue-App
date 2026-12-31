@@ -117,6 +117,13 @@
 "look.bold" = "Novo";
 "look.classic" = "Atual";
 "look.title" = "Aspeto para testar";
+"me.about" = "cerca de";
+"me.hours" = "horas";
+"me.hours.half" = "horas";
+"me.hours.more" = "horas ou mais";
+"me.noplan" = "Ainda sem plano de sono";
+"me.noplan.sub" = "Escolha o sono necessário e a hora de despertar. Aqui verá quando se deitar.";
+"me.sleep" = "de sono, mais 15 min para adormecer";
 "morning.add" = "Adicionar";
 "morning.asleep" = "Adormecer";
 "morning.decline" = "Não registar";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ por ano";
 "profile.sub.renews" = "%@ · renova-se a %@";
 "profile.sub.yearly" = "Anual";
+"profile.suns.circle" = "Círculo: sem registo, toque para adicionar.";
+"profile.suns.height" = "Quanto mais alto o sol, melhor dormiu.";
+"profile.suns.older" = "Noites anteriores também no PDF: %d";
 "profile.terms" = "Termos de utilização";
 "q.need.7" = "cerca de 7 horas";
 "q.need.7h30" = "cerca de 7 horas e meia";

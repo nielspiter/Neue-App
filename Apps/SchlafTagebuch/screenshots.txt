@@ -97,6 +97,11 @@ light
 07-verlauf-30-tage-neu -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES -lookVariant bold
 07-verlauf-gesperrt-neu -shotStage 2 -seedDemo YES -startTab trend -shotRange month -lookVariant bold
 08-plus-polnisch-neu -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
+11-ich-neu -shotStage 2 -seedDemo YES -startTab me -lookVariant bold
+11-ich-unten-neu -shotStage 2 -seedDemo YES -startTab me -shotScroll bottom -lookVariant bold
+11-ich-ohne-plan-neu -shotStage 2 -seedDemo YES -startTab me -shotOpen noPlan -lookVariant bold
+11-ich-polnisch-neu -shotStage 2 -seedDemo YES -startTab me -app.language pl -lookVariant bold
+11-ich-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab me -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-ich-einstellungen-neu -shotStage 2 -seedDemo YES -startTab me -shotPage settings -lookVariant bold
 02-nacht-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 04-gestellt-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -118,4 +123,5 @@ dark
 04-gestellt-dunkel-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold
 07-verlauf-dunkel-neu -shotStage 2 -seedDemo YES -startTab trend -lookVariant bold
 07-verlauf-30-tage-dunkel-neu -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES -lookVariant bold
+11-ich-dunkel-neu -shotStage 2 -seedDemo YES -startTab me -lookVariant bold
 08-plus-dunkel-neu -shotStage 2 -seedDemo YES -showPaywall YES -lookVariant bold

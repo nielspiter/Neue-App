@@ -117,6 +117,13 @@
 "look.bold" = "Nieuw";
 "look.classic" = "Huidig";
 "look.title" = "Vormgeving om te testen";
+"me.about" = "ongeveer";
+"me.hours" = "uur";
+"me.hours.half" = "uur";
+"me.hours.more" = "uur of meer";
+"me.noplan" = "Nog geen slaapplan";
+"me.noplan.sub" = "Kies je slaapbehoefte en wektijd. Dan zie je hier wanneer je naar bed gaat.";
+"me.sleep" = "slaap, plus 15 min om in te slapen";
 "morning.add" = "Toevoegen";
 "morning.asleep" = "Inslapen";
 "morning.decline" = "Niet invoeren";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ per jaar";
 "profile.sub.renews" = "%@ · wordt verlengd op %@";
 "profile.sub.yearly" = "Jaarlijks";
+"profile.suns.circle" = "Cirkel: niets ingevuld, tik om toe te voegen.";
+"profile.suns.height" = "Hoe hoger de zon, hoe beter je sliep.";
+"profile.suns.older" = "Oudere nachten die ook in de pdf staan: %d";
 "profile.terms" = "Gebruiksvoorwaarden";
 "q.need.7" = "ongeveer 7 uur";
 "q.need.7h30" = "ongeveer 7½ uur";

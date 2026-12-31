@@ -117,6 +117,13 @@
 "look.bold" = "New";
 "look.classic" = "Current";
 "look.title" = "Design to test";
+"me.about" = "about";
+"me.hours" = "hours";
+"me.hours.half" = "hours";
+"me.hours.more" = "hours or more";
+"me.noplan" = "No sleep plan yet";
+"me.noplan.sub" = "Choose your sleep need and wake-up time. Then you’ll see here when to go to bed.";
+"me.sleep" = "of sleep, plus 15 min to fall asleep";
 "morning.add" = "Add";
 "morning.asleep" = "Falling asleep";
 "morning.decline" = "Don’t add it";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ per year";
 "profile.sub.renews" = "%@ · renews on %@";
 "profile.sub.yearly" = "Yearly";
+"profile.suns.circle" = "Circle: no entry, tap to add one.";
+"profile.suns.height" = "The higher the sun, the better you slept.";
+"profile.suns.older" = "Older nights also in the PDF: %d";
 "profile.terms" = "Terms of use";
 "q.need.7" = "about 7 hours";
 "q.need.7h30" = "about 7½ hours";

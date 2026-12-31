@@ -49,6 +49,9 @@ enum Palette {
     /// auch auf Morgenrot und Sonnen.
     static let skyWord = dynamic(0x191C23, 0xFFFFFF)
     static let skyPlate = dynamic(0xFFFFFF, 0x141B2E)
+    /// „Ich“, neue Gestaltung: oberste und unterste Farbe des Bildes `IchTal`.
+    static let planTop = dynamic(0x131C45, 0x0E1738)
+    static let planFoot = dynamic(0x151B27, 0x101721)
     /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
     static let pick = dynamic(0x191C23, 0xF3F4F6)
     static let onPick = dynamic(0xFFFFFF, 0x111418)

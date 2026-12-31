@@ -34,6 +34,9 @@ struct ProfileScreen: View {
     @AppStorage(AlarmSettings.autoDarkKey) private var autoDark = true
     @AppStorage(AppSprache.key) private var language = ""
     @AppStorage(LookVariant.key) private var look = ""
+    /// `nil` = nie festgelegt oder gelöscht: Dann gibt es keinen Plan.
+    @AppStorage(SleepPlan.needKey) private var savedNeed: Int?
+    @AppStorage(AlarmSettings.hourKey) private var savedHour: Int?
     @State private var path: [Page] = []
     @State private var showAlarm = false
     @State private var didSetAlarm = false
@@ -57,8 +60,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            overview
-                .toolbar(.hidden, for: .navigationBar)
+            start
                 .navigationDestination(for: Page.self) { page in
                     switch page {
                     case .reminder: reminderPage
@@ -106,15 +108,74 @@ struct ProfileScreen: View {
 
     // MARK: Übersicht
 
+    private var isBold: Bool { LookVariant.make(look) == .bold }
+
+    /// Neue Gestaltung mit Bild; bei sehr großer Schrift die bisherige Liste, sie braucht den ganzen Platz.
+    @ViewBuilder private var start: some View {
+        if isBold, !isBig {
+            boldOverview
+        } else {
+            overview.toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var boldOverview: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PlanSkyHead(width: proxy.size.width, top: proxy.safeAreaInsets.top, bedtime: bedtime, wake: hour * 60 + minute,
+                                hasNeed: savedNeed != nil, hasWake: savedHour != nil, need: need,
+                                onBed: { path = [.need] }, onWake: { showAlarm = true })
+                    VStack(alignment: .leading, spacing: 0) {
+                        protocolBlock.padding(.top, 6)
+                        list.padding(.top, 14)
+                    }
+                    .padding(.horizontal, Metrics.side)
+                    .padding(.bottom, Metrics.softEdge(isBig: false))
+                }
+                .buttonStyle(.plain)
+                .background(Palette.ground)
+            }
+            .softBottom()
+            .shotScroll()
+        }
+        .background { PlanSkyGround() }
+        .font(Typo.body)
+        .foregroundStyle(Palette.ink)
+        .navigationTitle(T("tab.me"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        // Nur mit sichtbarem Grund achtet iOS auf helle Uhr und Zeichen. Er hat genau die Farbe des Bildes darunter.
+        .toolbarBackground(Palette.planTop, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// Schlafplan der Liste. Neue Gestaltung ohne Plan: keine erfundenen Uhrzeiten.
+    @ViewBuilder private var planBlock: some View {
+        if isBold, savedNeed == nil || savedHour == nil {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("me.noplan"), size: 21)
+                Text(T("me.noplan.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+                    .padding(.bottom, 12)
+                Button { path = [.need] } label: { ListRow(T("profile.need"), savedNeed.map { IntroView.needTitle($0) }) }
+                Button { showAlarm = true } label: { ListRow(T("plan.short.wake"), savedHour == nil ? nil : SleepMath.clockLabel(minutesOfDay: hour * 60 + minute)) }
+            }
+        } else {
+            PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
+                         onBed: { path = [.need] }, onWake: { showAlarm = true })
+        }
+    }
+
     private var overview: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: T("tab.me")) {
                     if isBig { Button { path = [.settings] } label: { PillLabel(text: T("profile.settings")) } }
                 }
-                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
-                             onBed: { path = [.need] }, onWake: { showAlarm = true })
-                    .padding(.top, 18)
+                planBlock.padding(.top, 18)
                 if isBig {
                     reminderRow
                     factsRow
@@ -136,6 +197,8 @@ struct ProfileScreen: View {
     }
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
+    /// Unter dem Bild etwas knapper, damit die Liste ins erste Bild kommt.
+    private var rowHeight: CGFloat { isBold && !isBig ? 48 : 54 }
 
     private var list: some View {
         VStack(spacing: 0) {
@@ -143,18 +206,18 @@ struct ProfileScreen: View {
             reminderRow
             // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
             ReminderOffer().padding(.bottom, 12)
-            Button { path = [.plus] } label: { ListRow(T("paywall.headline"), plusText) }
-            Button { path = [.settings] } label: { ListRow(T("profile.settings")) }
+            Button { path = [.plus] } label: { ListRow(T("paywall.headline"), plusText, height: rowHeight) }
+            Button { path = [.settings] } label: { ListRow(T("profile.settings"), height: rowHeight) }
         }
     }
 
     private var reminderRow: some View {
-        Button { path = [.reminder] } label: { ListRow(T("plan.short.reminder"), reminderText) }
+        Button { path = [.reminder] } label: { ListRow(T("plan.short.reminder"), reminderText, height: rowHeight) }
     }
 
     /// Öffnet, wie laut er zu welcher Minute ist, wann er klingelt und wann nicht.
     private var factsRow: some View {
-        Button { showFacts = true } label: { ListRow(T("facts.title"), warning) }
+        Button { showFacts = true } label: { ListRow(T("facts.title"), warning, height: rowHeight) }
     }
 
     private var plusText: String? { core.purchases.hasAccess ? T("profile.plus.on") : nil }
@@ -184,7 +247,7 @@ struct ProfileScreen: View {
         VStack(alignment: .leading, spacing: 10) {
             protocolRow
             if !finished.isEmpty {
-                ProtocolSuns(nights: SleepProtocol.recent(finished.map(\.facts))) { onEdit(.forDay($0, among: nights)) }
+                ProtocolSuns(nights: SleepProtocol.recent(finished.map(\.facts)), isExplained: isBold) { onEdit(.forDay($0, among: nights)) }
             }
         }
     }

@@ -117,6 +117,13 @@
 "look.bold" = "Neu";
 "look.classic" = "Bisher";
 "look.title" = "Gestaltung zum Testen";
+"me.about" = "etwa";
+"me.hours" = "Stunden";
+"me.hours.half" = "Stunden";
+"me.hours.more" = "Stunden oder mehr";
+"me.noplan" = "Noch kein Schlafplan";
+"me.noplan.sub" = "Wählen Sie Schlafbedarf und Weckzeit. Dann steht hier, wann es ins Bett geht.";
+"me.sleep" = "Schlaf, plus 15 Min zum Einschlafen";
 "morning.add" = "Hinzufügen";
 "morning.asleep" = "Einschlafen";
 "morning.decline" = "Nicht eintragen";
@@ -264,6 +271,9 @@
 "profile.sub.price" = "%@ im Jahr";
 "profile.sub.renews" = "%@ · verlängert sich am %@";
 "profile.sub.yearly" = "Jährlich";
+"profile.suns.circle" = "Kreis: kein Eintrag, antippen zum Nachtragen.";
+"profile.suns.height" = "Je höher die Sonne, desto besser geschlafen.";
+"profile.suns.older" = "Ältere Nächte, die auch im PDF stehen: %d";
 "profile.terms" = "Nutzungsbedingungen";
 "q.need.7" = "etwa 7 Stunden";
 "q.need.7h30" = "etwa 7½ Stunden";
