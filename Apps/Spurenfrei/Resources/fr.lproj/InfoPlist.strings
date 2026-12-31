@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Spurenfrei";
 "NSCameraUsageDescription" = "Spurenfrei photographie des listes d’ingrédients, des plats et des cartes pour trouver tes allergènes.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

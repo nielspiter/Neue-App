@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Spurenfrei";
 "NSCameraUsageDescription" = "O Spurenfrei fotografa listas de ingredientes, pratos e ementas para encontrar os teus alergénios.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
