@@ -1630,6 +1630,9 @@ final class EinAusAblaufTests: XCTestCase {
         try await warte { await s.needsTurnOn }
         da.an = false
         try await warte { await s.link == .silent }
+        // Eine Frage, die noch vor dem Verschwinden abging, darf ausreden; danach bleibt er stumm.
+        try await pause(0.2)
+        try await warte { await s.link == .silent }
         XCTAssertFalse(s.needsTurnOn, "Ob er aus ist, weiß Zapuno jetzt nicht mehr: „Prüfen“ statt einer Behauptung")
         XCTAssertFalse(s.isOff)
         try await pause(1)
