@@ -123,7 +123,7 @@ final class CycleStore {
         tab = "today"
         deepTabs = []
         let defaults = UserDefaults.standard
-        for key in [CycleSettings.key, ReminderPlan.key, AppLanguageChoice.storageKey, LookVariant.storageKey] { defaults.removeObject(forKey: key) }
+        for key in [CycleSettings.key, CycleSettings.damagedKey, ReminderPlan.key, AppLanguageChoice.storageKey, LookVariant.storageKey] { defaults.removeObject(forKey: key) }
         core.resetOnboarding()
     }
 }

@@ -130,13 +130,15 @@ enum Diary {
     /// „Rückgängig“: Periode und Blutung des Tages wie vor dem Tipp. Was danach dazugekommen ist (Beschwerden, Notiz),
     /// bleibt stehen.
     static func undoStart(_ undo: StartUndo, in context: ModelContext) {
-        remember(nil)
-        guard let entry = log(for: undo.day, in: context) else { return }
+        guard let entry = log(for: undo.day, in: context) else { return remember(nil) }
         entry.isPeriod = undo.wasPeriod
         entry.flowRaw = undo.flowRaw
         if EntryQuestion.decode(undo.declinedRaw ?? "").contains(.flow) { entry.declined.insert(.flow) }
         if entry.isEmpty { context.delete(entry) }
-        if commit(context), let start = undo.reopened { setEnd(undo.reopenedEnd ?? .old, startedOn: start) }
+        // Erst nach dem Speichern vergessen: Sonst wäre der falsche Tipp bei vollem Speicher nicht mehr zurückzunehmen.
+        guard commit(context) else { return }
+        remember(nil)
+        if let start = undo.reopened { setEnd(undo.reopenedEnd ?? .old, startedOn: start) }
     }
 
     /// Stärke eines laufenden Periodentags setzen („Wie stark ist sie heute?“); derselbe Tipp noch einmal nimmt sie weg.
@@ -528,7 +530,12 @@ enum Diary {
     }
 
     static func deleteAll(in context: ModelContext) {
-        for log in all(context) { context.delete(log) }
+        // Lassen sich die Einträge nicht lesen, wären sie noch da, obwohl „gelöscht“ dasteht.
+        guard let logs = try? context.fetch(FetchDescriptor<DayLog>()) else {
+            didFail = true
+            return
+        }
+        for log in logs { context.delete(log) }
         guard commit(context) else { return }
         for name in [endedKey, unknownKey, sureKey, askKey] { UserDefaults.standard.removeObject(forKey: name) }
         remember(nil)

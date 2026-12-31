@@ -547,6 +547,36 @@ final class NachpruefungTagebuchTests: XCTestCase {
         XCTAssertEqual(Diary.write(draft, on: d(12, 2), today: d(12, 2), in: context), .saved)
         XCTAssertFalse(Diary.didFail)
     }
+
+    /// „Rückgängig“ misslingt: Der Tag bleibt eingetragen, und das Angebot steht für einen zweiten Versuch noch da.
+    func testFailedUndoCanBeTriedAgain() throws {
+        struct Full: Error {}
+        let context = try makeContext()
+        let day = d(12, 1)
+        let undo = Diary.startPeriod(on: day, in: context)
+        Diary.remember(undo)
+        defer { Diary.remember(nil) }
+        Diary.saver = { _ in throw Full() }
+        Diary.undoStart(undo, in: context)
+        XCTAssertTrue(Diary.didFail)
+        XCTAssertEqual(Diary.rememberedUndo(today: day, logs: Diary.all(context)), undo)
+        Diary.saver = { try $0.save() }
+        Diary.undoStart(undo, in: context)
+        XCTAssertNil(Diary.rememberedUndo(today: day, logs: Diary.all(context)))
+        XCTAssertTrue(periodDays(context).isEmpty)
+    }
+
+    func testDamagedSettingsAreSetAside() throws {
+        let name = "zyklus.damaged.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let broken = Data("{\"goal\"".utf8)
+        defaults.set(broken, forKey: CycleSettings.key)
+        let settings = CycleSettings.load(defaults)
+        XCTAssertEqual(settings, CycleSettings())
+        settings.save(defaults)
+        XCTAssertEqual(defaults.data(forKey: CycleSettings.damagedKey), broken)
+    }
 }
 
 /// Tests mit festen Wörtern: Der Mac der Prüfläufe ist englisch, ein Entwickler-Mac deutsch. Ohne diese Vorgabe misst der

@@ -286,10 +286,14 @@ struct CycleSettings: Equatable, Codable, Sendable {
     var confirmedCycles: [String]?
 
     static let key = "cycleSettings"
+    /// Unlesbar gewordene Angaben bleiben hier liegen, statt beim nächsten Speichern überschrieben zu werden.
+    static let damagedKey = "cycleSettings.damaged"
 
     static func load(_ defaults: UserDefaults = .standard) -> CycleSettings {
-        guard let data = defaults.data(forKey: key), let s = try? JSONDecoder().decode(CycleSettings.self, from: data) else { return CycleSettings() }
-        return s
+        guard let data = defaults.data(forKey: key) else { return CycleSettings() }
+        if let s = try? JSONDecoder().decode(CycleSettings.self, from: data) { return s }
+        defaults.set(data, forKey: damagedKey)
+        return CycleSettings()
     }
 
     func save(_ defaults: UserDefaults = .standard) {
