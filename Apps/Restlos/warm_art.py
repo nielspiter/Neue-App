@@ -2,7 +2,7 @@
 """Zeichnet die warmen, flachen Bilder von Restlos (Lauf 5, Design „Küchentisch“) als PDF-Vektorbilder.
 
 Stil wie im Sieger-Entwurf A: flache Flächen ohne Kontur, je ein Glanzlicht und eine dunklere Seite, warme Farben.
-- 24 Lebensmittel (100 x 100, Name `warm_<FoodArt>`, dieselben Namen wie `FoodArt` in Sources/FoodArt.swift)
+- 25 Lebensmittel (100 x 100, Name `warm_<FoodArt>`, dieselben Namen wie `FoodArt` in Sources/FoodArt.swift)
 - 6 Gerichte von oben (200 x 150, `dish_pan`, `dish_ricepan` (Lauf 19), `dish_bowl`, `dish_bake`, `dish_pasta`, `dish_salad`)
 - Kühlschrank-Szene für das Ergebnis und den leeren Kühlschrank (350 x 176, `scene_fridge`, hell und dunkel)
 - Glas für „Gerettet“ (120 x 150, `art_glass`, hell und dunkel); der Füllstand kommt als Form aus SwiftUI.
@@ -386,6 +386,23 @@ def cheese(cv):
     cv.stroke(P("M10 58L62 26L92 46"), "#FFE79A", 2.2, 0.9)
 
 
+def feta(cv):
+    # Weißer Block aus der Salzlake statt gelbem Lochkäse: krümelige Poren, eine abgeschnittene Scheibe, zwei Blättchen.
+    # Blaugraue Seiten und Kante, damit er auf hellem Bildfeld nicht als weißer Fleck verschwindet.
+    cv.fill(polygon([(8, 48), (52, 26), (92, 40), (48, 64)]), "#FFFFFF")
+    cv.fill(polygon([(8, 48), (48, 64), (48, 88), (8, 71)]), "#D3DDE6")
+    cv.fill(polygon([(48, 64), (92, 40), (92, 63), (48, 88)]), "#E9EFF4")
+    cv.stroke(P("M8 48L52 26L92 40L92 63L48 88L8 71Z"), "#9FB0C0", 1.8)
+    cv.stroke(P("M8 48L48 64L92 40M48 64V88"), "#B7C5D2", 1.5)
+    cv.stroke(P("M63 55.800V79.500M63 55.800L23 40.500"), "#A9B9C7", 1.5)
+    for x, y, rx, ry in [(38, 44, 3, 1.5), (56, 36, 2.4, 1.2), (72, 42, 2.6, 1.3), (28, 50, 1.8, 0.9)]:
+        cv.fill(ellipse(x, y, rx, ry), "#CBD7E1")
+    for x, y, r in [(20, 62, 1.7), (33, 73, 2), (40, 68, 1.2), (56, 72, 1.5), (74, 62, 1.9), (84, 55, 1.3)]:
+        cv.fill(circle(x, y, r), "#B4C3D0")
+    cv.fill(ellipse(52, 43, 7, 3), "#5E9A4B", 1, rot(-24, 52, 43))
+    cv.fill(ellipse(62, 47, 5.5, 2.5), "#7DB765", 1, rot(28, 62, 47))
+
+
 def zucchini(cv):
     cv.push(rot(-34, 50, 50))
     cv.fill(rect(8, 37, 80, 26, 13), "#3B7834")
@@ -598,7 +615,7 @@ def herbs(cv):
 
 FOODS = {
     "egg": egg, "tomato": tomato, "zucchini": zucchini, "pepper": pepper, "potato": potato, "carrot": carrot,
-    "broccoli": broccoli, "greens": greens, "rice": rice, "cheese": cheese, "yogurt": yogurt, "milk": milk,
+    "broccoli": broccoli, "greens": greens, "rice": rice, "cheese": cheese, "feta": feta, "yogurt": yogurt, "milk": milk,
     "pasta": pasta, "bread": bread, "oats": oats, "apple": apple, "lemon": lemon, "onion": onion, "garlic": garlic,
     "chicken": chicken, "fish": fish, "sausage": sausage, "herbs": herbs, "jar": jar,
 }

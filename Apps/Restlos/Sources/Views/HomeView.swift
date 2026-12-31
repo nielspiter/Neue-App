@@ -354,7 +354,7 @@ struct HomeView: View {
     private var showsShelves: Bool {
         isBold && BoldFridgeMath.showsShelves(count: shelfItems.count, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
-    /// iPhone SE mit Böden: engerer Kopf, der Beispielhinweis steht neben „Etwas hinzufügen“.
+    /// iPhone SE mit Böden: engerer Kopf, Datum und Titel stehen neben den Knöpfen.
     private var isShortShelves: Bool { showsShelves && BoldFridgeMath.isShort(viewport.height) }
     private var titleFont: Font {
         if isShortShelves { return .title2.weight(.bold) }
@@ -407,13 +407,12 @@ struct HomeView: View {
                         BoldFridge(items: shelfItems,
                                    recipes: timelineRecipes,
                                    viewport: viewport,
-                                   hasNote: SampleDataNote.isShown,
                                    onAll: { showsAll = true },
                                    onMove: move,
                                    onUsed: { mark($0, used: true) },
                                    onWasted: { mark($0, used: false) },
                                    onEdit: { editing = $0 })
-                        footer
+                        footer.padding(.top, BoldFridgeMath.footerGap)
                     } else {
                         // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
                         // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
@@ -500,22 +499,27 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: HomeHeadline.headerGap) {
-                    Text(day.formatted(.appDateTime.weekday(.wide).day().month(.wide).locale(TextLanguage.dates)))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Kitchen.secondary)
+                    // Kleines iPhone mit Böden: Datum und Titel neben den Knöpfen, das spart eine ganze Zeile.
+                    if isShortShelves {
+                        ShortHeadline(date: dateText.font(.footnote.weight(.medium)), title: titleText)
+                    } else {
+                        dateText.font(.subheadline.weight(.medium))
+                    }
                     Spacer(minLength: 8)
                     // Lauf 25 (AJ12): leer nur EIN Kamera-Knopf (der große „Kühlschrank fotografieren“ unten); vorher
                     // standen oben rechts und unten zwei Kameras gleichzeitig. Mit Vorrat bleibt die runde Kamera oben.
                     if HomeHeadline.showsHeaderCamera(isEmpty: items.isEmpty) { cameraButton }
                     ProfileButton(action: onOpenProfile)
                 }
-                Text(title)
-                    .font(titleFont)
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if showsShelves { BoldFridgeHint() }
+                if !isShortShelves {
+                    titleText
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // Mit Böden rückt der Titel unter das Datum: Die Zeile darüber ist wegen der Knöpfe 44 hoch.
+                        .padding(.top, showsShelves ? -12 : 0)
+                }
+                // Mit Böden stehen „geschätzt“ und „Beispieldaten“ in einer Zeile.
+                if showsShelves { BoldFridgeHint(hasNote: SampleDataNote.isShown).padding(.top, -2) }
             }
             if items.isEmpty {
                 Text(subtitle)
@@ -523,8 +527,20 @@ struct HomeView: View {
                     .foregroundStyle(Kitchen.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !isShortShelves { SampleDataNote() }
+            if !showsShelves { SampleDataNote() }
         }
+    }
+
+    private var dateText: some View {
+        Text(day.formatted(.appDateTime.weekday(.wide).day().month(.wide).locale(TextLanguage.dates)))
+            .foregroundStyle(Kitchen.secondary)
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(titleFont)
+            .foregroundStyle(Kitchen.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// Lauf 20: Kamera rund 46 pt oben rechts (Fläche Tinte, Symbol weiß; dunkel umgekehrt), kein schwebender Knopf.
@@ -584,10 +600,6 @@ struct HomeView: View {
                     .foregroundStyle(Kitchen.ink)
                     .buttonStyle(KitchenTextButtonStyle())
                     .layoutPriority(1)
-                if isShortShelves {
-                    Spacer(minLength: 0)
-                    ShortSampleNote()
-                }
             }
             // Lauf 19 (X15): kein Gratis-Zähler mehr in der Fußzeile (`HomeFree.showsOnStart`).
             // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“

@@ -7,7 +7,7 @@ import PhotoCore
 /// passt keines, nimmt `FoodPicture` das Symbol der Gruppe (`Pantry.symbol(for:)`). Lauf 5: In der App erscheinen die
 /// warmen Farbbilder (`warmAssetName`, `warm_art.py`); die Linienzeichnungen bleiben im Katalog.
 enum FoodArt: String, CaseIterable {
-    case egg, tomato, zucchini, pepper, potato, carrot, broccoli, greens, rice, cheese, yogurt, milk
+    case egg, tomato, zucchini, pepper, potato, carrot, broccoli, greens, rice, cheese, feta, yogurt, milk
     case pasta, bread, oats, apple, lemon, onion, garlic, chicken, fish, sausage, herbs, jar
 
     /// Name im Asset-Katalog (`food_egg` usw.).
@@ -48,6 +48,9 @@ enum FoodArt: String, CaseIterable {
             return ["kase", "cheese", "queso", "fromage", "formaggio", "queijo", "kaas", "=ser", "=sera", "feta",
                     "mozzarella", "parmesan", "parmigiano", "gouda", "cheddar", "camembert", "=brie", "ricotta",
                     "mascarpone", "halloumi", "emmental", "pecorino", "=comte", "gruyere"]
+        case .feta:
+            // Entscheidet `match`: Käse in Salzlake, bei dem eines der Wörter aus `brined` steht.
+            return []
         case .yogurt:
             return ["joghurt", "jogurt", "yogurt", "yoghurt", "yaourt", "yogur", "iogurte", "skyr", "quark", "kefir"]
         case .milk:
@@ -130,8 +133,12 @@ enum FoodArt: String, CaseIterable {
                 }
             }
         }
+        if best == .cheese && words.contains(where: { word in brined.contains { word.hasPrefix($0) } }) { return .feta }
         return best
     }
+
+    /// Weißer Käse aus der Salzlake, in jeder der 8 Sprachen („Feta-Käse“, „queso feta“, „ser feta“): kein gelber Lochkäse.
+    static let brined: [String] = ["feta", "hirtenkase", "schafskase"]
 
     /// Wortanfänge anderer Früchte, die ein Schlüsselwort enthalten (Granatapfel, Ananas auf Englisch). Bekommen den Korb.
     static let otherFruits: [String] = ["granatapfel", "granaatappel", "pineapple"]

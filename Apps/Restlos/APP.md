@@ -44,7 +44,7 @@ Zeichen „gerettet“ (Blatt im Kreislauf). Einzelheiten: `UEBERGABE.md`, Absch
 
 ## Neue Gestaltung zum Testen
 „Start“ gibt es zusätzlich mit dem Vorrat auf Glasböden: „Heute“ oben und am größten, darunter Morgen, In 2 Tagen, Später; das
-Rezept direkt darunter (`BoldFridge.swift`). Passt nicht alles auf einen Boden, führt „+3“ zur ganzen Liste. Ab 21 Sachen und in den
+Rezept direkt darunter (`BoldFridge.swift`). Die Menge steht immer unter dem Namen, „Beispieldaten“ und „Tage geschätzt“ in einer Zeile, das Beispiel am leeren ersten Tag im gestrichelten Rahmen. Passt nicht alles auf einen Boden, führt „+3“ zur ganzen Liste. Ab 21 Sachen und in den
 Bedienungshilfen-Schriftgrößen bleibt die bisherige Zeitleiste. Umschalten: Profil, letzter eigener Abschnitt, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 

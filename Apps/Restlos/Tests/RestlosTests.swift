@@ -1062,14 +1062,19 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(FoodArt.match("Płatki owsiane"), .oats)
         XCTAssertEqual(FoodArt.match("Hähnchenbrust"), .chicken)
         XCTAssertEqual(FoodArt.match("Frischkäse"), .cheese)
+        for feta in ["Feta", "Feta-Käse", "Fetakäse", "queso feta", "ser feta", "Hirtenkäse"] {
+            XCTAssertEqual(FoodArt.match(feta), .feta, "weißer Block, kein gelber Lochkäse: \(feta)")
+        }
+        XCTAssertEqual(FoodArt.match("Gouda"), .cheese)
+        XCTAssertTrue(Pantry.isCheeseKind(["feta"]))
         XCTAssertEqual(FoodArt.match("Tomatensauce"), .jar)
         XCTAssertNil(FoodArt.match("Gurke"))
         XCTAssertEqual(FoodArt.normalized("Flocons d'avoine"), "flocons d avoine")
     }
 
-    /// D8: Alle 24 Zeichnungen liegen im Asset-Katalog (aus `food_icons.py`).
+    /// D8: Alle 25 Zeichnungen liegen im Asset-Katalog (aus `food_icons.py`).
     func testAllFoodDrawingsAreInTheAssetCatalog() {
-        XCTAssertEqual(FoodArt.allCases.count, 24)
+        XCTAssertEqual(FoodArt.allCases.count, 25)
         for art in FoodArt.allCases {
             XCTAssertNotNil(UIImage(named: art.assetName), art.assetName)
         }

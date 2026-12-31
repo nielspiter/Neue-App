@@ -105,6 +105,35 @@ final class BoldFridgeTests: XCTestCase {
         }
     }
 
+    /// Volle Böden auf dem SE, unten mit Menge und Tagen in zwei Zeilen: Auch dann steht der Knopf ganz über der Leiste.
+    func testFullShelvesWithDaysStillFitTheShortPhone() {
+        let ranks: [Int] = [0, 1, 2, 3]
+        for height in [CGFloat(583), 598] {
+            let rest: CGFloat = BoldFridgeMath.frame(hasNote: true, isShort: true)
+                + BoldFridgeMath.rest(counts: [4, 4, 3, 5], hasEmptyToday: false, hasRecipe: true, isShort: true, hasDays: true)
+            let scale: CGFloat = BoldFridgeMath.scale(available: height, ranks: ranks, rest: rest, least: 0.5)
+            var pictures: CGFloat = 0
+            for rank in ranks { pictures += BoldFridgeMath.picture(rank, scale: scale) * (1 + BoldFridgeMath.lift) }
+            XCTAssertLessThanOrEqual(rest + pictures, height + 0.5)
+        }
+    }
+
+    /// Kein Boden ragt über den Textrand; Tag, Abstand und Boden füllen genau die Seite.
+    func testShelvesEndAtTheMargin() {
+        for page in [CGFloat(335), 353, 380, 400] {
+            let width: CGFloat = BoldFridgeMath.shelfWidth(page: page)
+            XCTAssertEqual(BoldFridgeMath.dayWidth + BoldFridgeMath.dayGap + width, page, accuracy: 0.01)
+        }
+    }
+
+    /// Die Menge steht unter dem Namen, die Tage darunter in eigener Zeile: nichts wird gekürzt.
+    func testAmountAndDaysHaveTheirOwnLines() {
+        XCTAssertEqual(BoldNote.lines("5 Stück · noch ca. 10 Tage"), ["5 Stück", "noch ca. 10 Tage"])
+        XCTAssertEqual(BoldNote.lines("1 Schale"), ["1 Schale"])
+        XCTAssertEqual(BoldNote.lines(nil), [])
+        XCTAssertEqual(BoldNote.lines(""), [])
+    }
+
     /// Namen werden nie gekürzt: „Champignons“ wird etwas kleiner, ein sehr langes Wort bricht um und verliert keinen Buchstaben.
     func testLongNamesAreNeverCut() {
         let font = UIFont.systemFont(ofSize: 13, weight: .semibold)

@@ -331,7 +331,8 @@ enum Pantry {
 
     /// Ist der Name eine Käsesorte („Feta“, „cheddar“)? Dieselben Wörter wie die Käse-Zeichnung (FoodArt, 8 Sprachen).
     static func isCheeseKind(_ words: [String]) -> Bool {
-        FoodArt.match(words.joined(separator: " ")) == .cheese
+        let art: FoodArt? = FoodArt.match(words.joined(separator: " "))
+        return art == .cheese || art == .feta
     }
 
     /// Beiwörter, die aus einer Zutat etwas anderes machen („Hafer Sahne“, „peanut butter“, „lait de coco“,

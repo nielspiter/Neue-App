@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zeichnet die 24 Lebensmittel von Restlos als Linienzeichnungen (Design-Prüfung D8, Markenzeichen).
+"""Zeichnet die 25 Lebensmittel von Restlos als Linienzeichnungen (Design-Prüfung D8, Markenzeichen).
 
 Raster 28 x 28 pt, Strich 1,5 pt, runde Enden und Ecken, je ein Detail. Schreibt je Lebensmittel ein PDF-Template
 (Vektor, Farbe kommt in der App über `foregroundStyle`) in `Resources/Assets.xcassets/Food/<name>.imageset`.
@@ -179,6 +179,11 @@ def cheese():
             circle(10.5, 17.5, 1.6), circle(18, 16.8, 1.1)]
 
 
+def feta():
+    return [path("M 4 13 L 14.500 7 L 24 11 L 24 18.500 L 13.500 24 L 4 20 Z"), path("M 4 13 L 13.500 17 L 24 11"), line(13.5, 17, 13.5, 24),
+            circle(8.5, 18.5, 0.9), circle(18.5, 17.5, 0.9)]
+
+
 def yogurt():
     return [rounded_rect(6, 6.5, 16, 3, 1),
             path("M 7.2 9.5 L 9 22.6 C 9.1 23.4 9.7 24 10.5 24 L 17.5 24 C 18.3 24 18.9 23.4 19 22.6 L 20.8 9.5"),
@@ -278,7 +283,7 @@ def jar():
 
 ICONS = {
     "egg": egg, "tomato": tomato, "zucchini": zucchini, "pepper": pepper, "potato": potato, "carrot": carrot,
-    "broccoli": broccoli, "greens": greens, "rice": rice, "cheese": cheese, "yogurt": yogurt, "milk": milk,
+    "broccoli": broccoli, "greens": greens, "rice": rice, "cheese": cheese, "feta": feta, "yogurt": yogurt, "milk": milk,
     "pasta": pasta, "bread": bread, "oats": oats, "apple": apple, "lemon": lemon, "onion": onion, "garlic": garlic,
     "chicken": chicken, "fish": fish, "sausage": sausage, "herbs": herbs, "jar": jar,
 }
