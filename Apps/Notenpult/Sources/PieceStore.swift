@@ -390,7 +390,7 @@ final class PieceStore {
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.
-    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `second` das ohne Foto auf dem Pult, `bare` ohne Notenfoto,
+    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `six` und `sixClean` mehr als vier Abschnitte, `near` kurz vor dem Ziel, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `second` das ohne Foto auf dem Pult, `bare` ohne Notenfoto,
     /// `hand` ohne Mitlaufen, `shadow`, `blurred` und `tilted` ein schwieriges Foto (nur Debug).
     func seedDemo(second: Bool = false, variant: String = "", now: Date = CoreClock.now) {
         guard (ownPieces.isEmpty && sessions.isEmpty) || UserDefaults.standard.object(forKey: "shotStage") != nil else { return }

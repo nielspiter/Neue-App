@@ -397,3 +397,11 @@
 "look.bold" = "Nieuw";
 "pult.empty.plan" = "NotaVolta stelt delen en een starttempo voor.";
 "pult.empty.tempo" = "Zuiver gespeeld? Dan gaat het tempo een stap omhoog.";
+"pult.gap" = "Nog %1$d bpm tot het doel van %2$d.";
+"pult.gap.one" = "Nog 1 bpm tot het doel van %d.";
+"pult.gap.goal" = "Nu één keer zuiver op %d.";
+"pult.goal.reached" = "Doeltempo bereikt";
+"pult.today" = "Vandaag %1$d van %2$d min";
+"pult.today.done" = "Vandaag %d min, klaar";
+"pult.performance.set" = "Optreden invullen";
+"a11y.goal" = "Doeltempo: %d tellen per minuut";

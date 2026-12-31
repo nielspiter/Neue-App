@@ -397,3 +397,11 @@
 "look.bold" = "New";
 "pult.empty.plan" = "NotaVolta suggests sections and a starting tempo.";
 "pult.empty.tempo" = "Played cleanly? Then the tempo goes up a step.";
+"pult.gap" = "%1$d bpm to go to your goal of %2$d.";
+"pult.gap.one" = "1 bpm to go to your goal of %d.";
+"pult.gap.goal" = "Now once cleanly at your goal of %d.";
+"pult.goal.reached" = "Goal tempo reached";
+"pult.today" = "Today %1$d of %2$d min";
+"pult.today.done" = "Today %d min, done";
+"pult.performance.set" = "Add a performance";
+"a11y.goal" = "Goal tempo: %d beats per minute";

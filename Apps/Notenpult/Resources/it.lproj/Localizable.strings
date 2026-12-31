@@ -397,3 +397,11 @@
 "look.bold" = "Nuovo";
 "pult.empty.plan" = "NotaVolta propone sezioni e un tempo iniziale.";
 "pult.empty.tempo" = "Suonato pulito? Il tempo sale di un gradino.";
+"pult.gap" = "Mancano %1$d bpm all’obiettivo di %2$d.";
+"pult.gap.one" = "Manca 1 bpm all’obiettivo di %d.";
+"pult.gap.goal" = "Ora una volta pulito a %d.";
+"pult.goal.reached" = "Tempo obiettivo raggiunto";
+"pult.today" = "Oggi %1$d min su %2$d";
+"pult.today.done" = "Oggi %d min, fatto";
+"pult.performance.set" = "Aggiungi esibizione";
+"a11y.goal" = "Tempo obiettivo: %d battiti al minuto";

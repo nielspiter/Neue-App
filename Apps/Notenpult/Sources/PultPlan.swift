@@ -1,0 +1,157 @@
+import CoreGraphics
+import Foundation
+
+// Neue Gestaltung des Pults (`LookVariant.bold`): wie breit und hoch die Säulen sind und wo Zahl, Note und Striche liegen. Ohne
+// Ansicht, damit es prüfbar ist.
+
+/// Bis vier Säulen teilen sich die Breite. Mehr rollen seitlich, und die fünfte ist angeschnitten: So sieht man, dass es weitergeht.
+struct PultColumns: Equatable {
+    static let fixed = 4
+    /// So viel ist von der fünften Säule zu sehen.
+    static let cut: CGFloat = 0.45
+
+    let width: CGFloat
+    let scrolls: Bool
+
+    /// `screen`: Breite des Bildschirms. Rollen die Säulen, reichen sie rechts bis an seinen Rand.
+    init(count: Int, screen: CGFloat, margin: CGFloat, gap: CGFloat) {
+        scrolls = count > Self.fixed
+        let shown = CGFloat(scrolls ? Self.fixed : max(1, count))
+        if scrolls {
+            let room: CGFloat = screen - margin - shown * gap
+            width = max(1, room / (shown + Self.cut))
+        } else {
+            let room: CGFloat = screen - 2 * margin - (shown - 1) * gap
+            width = max(1, room / shown)
+        }
+    }
+}
+
+/// Eine Säule: so hoch wie ihr Tempo, die Oberkante der Fläche ist das Zieltempo. Alle Lagen von oben.
+struct ColumnPlan: Equatable {
+    /// Oberkante der Säule.
+    let top: CGFloat
+    /// Oberkante der Zahl.
+    let figureY: CGFloat
+    let figureHeight: CGFloat
+    /// Nur beim gewählten Abschnitt. Sie steht auf der Säule; ist darüber kein Platz mehr, darin.
+    let note: CGRect?
+    let isNoteInside: Bool
+    /// Zarte Striche für die Tempostufen, die noch fehlen; nur beim gewählten Abschnitt.
+    let lines: [CGFloat]
+
+    /// Kleiner wird die Note auf der Säule nicht.
+    static let leastNote: CGFloat = 36
+    /// Dichter stehen die Striche nicht, sonst wäre es ein Raster.
+    static let lineGap: CGFloat = 18
+
+    init(bpm: Int, ladder: TempoLadder, size: CGSize, figure: CGFloat, note wanted: CGFloat, isSelected: Bool) {
+        let target = CGFloat(max(1, ladder.targetBpm))
+        let share: CGFloat = min(1, max(0, CGFloat(bpm) / target))
+        let high: CGFloat = max(8, size.height * share)
+        let edge: CGFloat = max(0, size.height - high)
+        let box: CGFloat = figure * 1.05
+        // Eine sehr niedrige Säule trägt ihre Zahl obenauf.
+        let isFigureInside = high >= box + 16
+        let foot: CGFloat = isFigureInside ? edge : edge - box - 4
+        top = edge
+        figureHeight = box
+
+        guard isSelected else {
+            figureY = isFigureInside ? edge + 8 : foot
+            note = nil
+            isNoteInside = false
+            lines = []
+            return
+        }
+        let fitted: CGFloat = min(wanted, foot - 6)
+        let isAbove = fitted >= Self.leastNote
+        let tall: CGFloat = isAbove ? fitted : min(wanted, 48)
+        let wide: CGFloat = tall * 20 / 42
+        let noteY: CGFloat = isAbove ? foot - tall : edge + 10
+        note = CGRect(x: (size.width - wide) / 2, y: noteY, width: wide, height: tall)
+        isNoteInside = !isAbove
+        if isAbove { figureY = isFigureInside ? edge + 8 : foot } else { figureY = noteY + tall + 4 }
+
+        var shown: [CGFloat] = []
+        var last: CGFloat = edge
+        for step in ladder.steps where step > bpm && step < ladder.targetBpm {
+            let y: CGFloat = size.height * (1 - CGFloat(step) / target)
+            guard last - y >= Self.lineGap, y >= Self.lineGap / 2 else { continue }
+            shown.append(y)
+            last = y
+        }
+        lines = shown
+    }
+
+    /// Stücke eines Strichs, von links nach rechts: Note und Zahl bleiben frei.
+    func parts(of line: CGFloat, width: CGFloat) -> [ClosedRange<CGFloat>] {
+        guard let note, !isNoteInside, line > note.minY - 5 else { return [0...width] }
+        let left: CGFloat = note.minX - 6, right: CGFloat = note.maxX + 6
+        // Steht auch die Zahl über der Säule, braucht sie die ganze Breite.
+        if figureY < top, line > figureY - 5 { return [] }
+        guard left > 8, width - right > 8 else { return [] }
+        return [0...left, right...width]
+    }
+}
+
+/// Was unter einer Säule steht.
+struct ColumnNames: Equatable {
+    struct Entry: Equatable {
+        let name: String
+        /// Leer, wenn der Abschnitt keinen Namen hat: Dann stehen die Takte an seiner Stelle.
+        let bars: String
+    }
+
+    let entries: [Entry]
+    /// Für alle dieselbe Größe, so klein, dass kein Wort bricht.
+    let size: CGFloat
+    let lines: Int
+    let height: CGFloat
+
+    static let least: CGFloat = 11
+
+    init(_ sections: [PieceSection], width: CGFloat, size wanted: CGFloat = 15) {
+        entries = sections.map { Self.entry($0) }
+        let words: [String] = entries.flatMap { $0.name.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init) }
+        let widest: CGFloat = words.map { TextFit.width($0, wanted) }.max() ?? 0
+        let fitted: CGFloat = widest > width ? (wanted * width / widest * 2).rounded(.down) / 2 : wanted
+        let chosen: CGFloat = max(Self.least, fitted)
+        size = chosen
+        let most: Int = entries.map { TextFit.lines($0.name, chosen, width: width) }.max() ?? 1
+        lines = min(3, most)
+        let names: CGFloat = (chosen * 1.27).rounded(.up) * CGFloat(min(3, most))
+        height = 5 + names + (entries.contains { !$0.bars.isEmpty } ? 18 : 0)
+    }
+
+    static func entry(_ section: PieceSection) -> Entry {
+        let bars = section.fromBar == section.toBar ? "\(section.fromBar)" : "\(section.fromBar)–\(section.toBar)"
+        let name = section.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Dieselbe Regel wie in `PieceSection.title`.
+        if name.isEmpty || name == section.barsText { return Entry(name: bars, bars: "") }
+        return Entry(name: name, bars: bars)
+    }
+}
+
+/// Wie weit es noch ist, in einem Satz aus den echten Zahlen.
+enum TempoGap {
+    static func text(_ state: SectionState, target: Int) -> String {
+        let gap = target - state.currentBpm
+        // Das Zieltempo kann nach „sauber“ höher gestellt sein, dann fehlt wieder etwas.
+        if gap > 1 { return T("pult.gap", gap, target) }
+        if gap == 1 { return T("pult.gap.one", target) }
+        return state.status == .clean ? T("practice.fb.clean", target) : T("pult.gap.goal", target)
+    }
+
+    /// Eine Säule für VoiceOver: „Läufe · Takte 9–16, 76 Schläge pro Minute. Noch 44 Schläge bis zum Zieltempo 120.“
+    static func spoken(_ section: PieceSection, target: Int) -> String {
+        var parts: [String] = [section.title]
+        switch section.state.status {
+        case .open: parts.append(T("status.open"))
+        case .shaky: break
+        case .clean: if section.state.currentBpm < target { parts.append(T("status.clean")) }
+        }
+        parts.append(T("a11y.bpm", section.state.currentBpm))
+        return parts.joined(separator: ", ") + ". " + text(section.state, target: target)
+    }
+}

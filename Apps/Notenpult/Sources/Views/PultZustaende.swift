@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung des Pults (`LookVariant.bold`) für zwei Zustände: noch kein Stück, und alles sauber.
+// Neue Gestaltung des Pults (`LookVariant.bold`) für den Zustand: noch kein Stück. Alles andere steht in `PultSaeulen.swift`.
 
 /// Leeres Pult: in drei Bildern, was aus dem eigenen Blatt wird.
 struct PultWeg: View {
@@ -94,65 +94,5 @@ private struct PlanSketch: View {
                 ctx.stroke(path, with: .color(part == 0 ? Stil.ink : Stil.accent), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
         }
-    }
-}
-
-/// Alles sauber: jeder Abschnitt mit seiner fertigen Treppe und dem Tempo, das er erreicht hat. Ein Tipp legt ihn wieder aufs Pult.
-struct PultGeschafft: View {
-    let piece: Piece
-    let onSelect: (UUID) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-    private var large: Bool { typeSize.isAccessibilitySize }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("piece.sections")).stil(.subheadline, .medium).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if !large { Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).accessibilityHidden(true) }
-            }
-            .padding(.bottom, 6)
-            ForEach(piece.sections) { section in
-                Hairline()
-                Button { onSelect(section.id) } label: { row(section) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Self.spoken(section))
-                    .accessibilityHint(T("piece.section.practice"))
-            }
-            Hairline()
-        }
-    }
-
-    /// „Läufe · Takte 9–16, sauber, 120 Schläge pro Minute“
-    static func spoken(_ section: PieceSection) -> String {
-        [section.title, T("status.clean"), T("a11y.bpm", section.state.currentBpm)].joined(separator: ", ")
-    }
-
-    /// Name und Takte in zwei Zeilen; ohne Namen nur die Takte.
-    static func words(_ section: PieceSection) -> (name: String, bars: String?) {
-        let parts = SectionName.parts(section.title)
-        return (name: parts?.name ?? section.title, bars: parts?.bars)
-    }
-
-    private func row(_ section: PieceSection) -> some View {
-        let words = Self.words(section)
-        return HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(words.name).stil().lineLimit(large ? 3 : 1)
-                if let bars = words.bars { Text(bars).stil(.subheadline, .regular, Stil.muted).lineLimit(1) }
-                if large { Text(T("tempo.value", section.state.currentBpm)).stil(.subheadline, .regular, Stil.muted) }
-            }
-            .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
-            if !large {
-                LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: 26, thickness: 3, showsLabels: false)
-                    .frame(width: 92, height: Stil.isSmall ? 42 : 48)
-                Text(verbatim: "\(section.state.currentBpm)").font(Stil.figure(28)).foregroundStyle(Stil.ink).lineLimit(1).fixedSize()
-                    .frame(minWidth: 50, alignment: .trailing)
-            }
-        }
-        .frame(minHeight: Stil.isSmall ? 52 : 66)
-        .padding(.vertical, large ? 10 : 0)
-        .contentShape(Rectangle())
     }
 }

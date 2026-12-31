@@ -111,6 +111,15 @@ enum DemoContent {
         case "many": piece.performanceDate = nil
         case "clean":
             for i in piece.sections.indices { piece.sections[i].state = SectionState(status: .clean, currentBpm: piece.targetBpm, cleanPasses: 9) }
+        case "near":
+            // Kurz vor dem Ziel: Über der Säule ist kein Platz mehr für die Note.
+            piece.sections[1].state.currentBpm = piece.targetBpm - TempoLadder.step
+        case "six", "sixClean":
+            // Mehr als vier Abschnitte: Die Säulen rollen seitlich.
+            piece.sections.append(PieceSection(fromBar: 33, toBar: 40, label: T("demo.s1"), difficulty: 3, startBpm: 60, tip: "", state: SectionState(status: .shaky, currentBpm: 96)))
+            piece.sections.append(PieceSection(fromBar: 41, toBar: 48, label: T("demo.s2"), difficulty: 3, startBpm: 60, tip: "", state: SectionState(currentBpm: 60)))
+            piece.totalBars = 48
+            if variant == "sixClean" { change(&piece, "clean") }
         case "long":
             piece.title = "Präludium und Fuge Nr. 2 c-Moll BWV 847 aus dem Wohltemperierten Klavier"
         case "longSection":

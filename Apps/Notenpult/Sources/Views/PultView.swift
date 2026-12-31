@@ -34,15 +34,9 @@ struct PultView: View {
     @State private var showDate = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private var large: Bool { typeSize.isAccessibilitySize }
-    /// Neue Gestaltung (nur Testversionen): die eigenen Notenzeilen auf dem Pult.
+    /// Neue Gestaltung (nur Testversionen): das Stück als Säulen.
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
-    /// Ausschnitte des Blatts und wofür sie gelesen sind.
-    @State private var crops: [UUID: SheetPicture] = [:]
-    @State private var cropsFor = ""
-    @State private var addsPhoto = false
-    /// Wie viel größer Texte gerade sind.
-    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     var body: some View {
         VStack(spacing: 0) {
@@ -50,10 +44,10 @@ struct PultView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if let piece = store.todayPiece {
-                            if let section = boardSection(piece), let shown = board(piece, section, geo.size) {
-                                noteContent(piece, section, shown, geo.size)
-                            } else if isBold, playsAll(piece) {
+                            if isBold, playsAll(piece) {
                                 doneContent(piece, width: geo.size.width)
+                            } else if isBold, let section = focus(piece) {
+                                columnsContent(piece, section, width: geo.size.width)
                             } else {
                                 content(piece, geo.size)
                             }
@@ -80,10 +74,6 @@ struct PultView: View {
         .sheet(isPresented: $showDate) {
             if let piece = store.todayPiece { PerformanceDateSheet(pieceID: piece.id) }
         }
-        .fullScreenCover(isPresented: $addsPhoto) {
-            if let piece = store.todayPiece { SheetViewer(pieceID: piece.id, sectionID: nil) }
-        }
-        .task(id: boardKey) { await readBoard() }
         // Der selbst gewählte Abschnitt sitzt: Jetzt schlägt das Pult wieder selbst vor, was drankommt.
         .onChange(of: PultFocus(store.todayPiece?.section(focusID))) { old, new in
             if new.isDone(since: old) { focusID = nil }
@@ -114,139 +104,100 @@ struct PultView: View {
 
     // MARK: Neue Gestaltung
 
-    private struct Board {
-        /// Leer, solange das Blatt noch gelesen wird.
-        let groups: [BoardGroup]
-        let limit: CGFloat
-        let pictures: [UUID: SheetPicture]
-        let hasPhoto: Bool
-    }
-
-    /// Der heutige Abschnitt, wenn das Pult seine Noten zeigt. Sehr große Schrift behält den bisherigen Aufbau, „Alles sauber“ hat eine eigene Seite.
-    private func boardSection(_ piece: Piece) -> PieceSection? {
-        guard isBold, !large, !playsAll(piece), let section = focus(piece) else { return nil }
-        return BoardSource.of(piece, section) == .none ? nil : section
-    }
-
-    private func neighbour(_ piece: Piece, _ section: PieceSection, _ step: Int) -> PieceSection? {
-        guard let index = piece.sections.firstIndex(where: { $0.id == section.id }), piece.sections.indices.contains(index + step) else { return nil }
-        return piece.sections[index + step]
-    }
-
-    /// Der heutige Abschnitt und die daneben, soweit ihre Noten auf dem Blatt stehen.
-    private func boardWanted(_ piece: Piece, _ section: PieceSection) -> [PieceSection] {
-        let near: [PieceSection] = [neighbour(piece, section, -1), neighbour(piece, section, 1)].compactMap { $0 }
-        return [section] + near.filter { store.cropKey(piece, $0) != nil && $0.showsItsBars }
-    }
-
-    /// Wechselt Stück, Abschnitt oder Blatt, werden die Zeilen neu gelesen. Leer = nichts zu lesen.
-    private var boardKey: String {
-        guard let piece = store.todayPiece, let section = boardSection(piece), BoardSource.of(piece, section) == .photos else { return "" }
-        let keys: [String] = boardWanted(piece, section).map { $0.id.uuidString + (store.cropKey(piece, $0) ?? "") }
-        return keys.joined(separator: ",")
-    }
-
-    private func readBoard() async {
-        let key = boardKey
-        guard !key.isEmpty, let piece = store.todayPiece, let section = boardSection(piece) else { return }
-        let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil
-        let ready = await store.boardCrops(piece, boardWanted(piece, section), atOnce: isShot)
-        guard !Task.isCancelled else { return }
-        crops = ready
-        cropsFor = key
-    }
-
-    /// `nil` = bisherige Seite: Das Blatt ist nicht sicher zu lesen, oder nicht einmal eine Zeile passt.
-    private func board(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> Board? {
-        let limit = PultBoard.limit(height: size.height, head: headHeight(piece, width: size.width), isSmall: Stil.isSmall, scale: min(max(textScale, 1), 1.4))
-        let before = neighbour(piece, section, -1), after = neighbour(piece, section, 1)
-        if BoardSource.of(piece, section) == .bars {
-            let row = PultNoten.emptyRow
-            let groups = PultBoard.groups(before: before.map { PultBoard.part(ofBars: $0, row: row) }, today: PultBoard.part(ofBars: section, row: row),
-                                          after: after.map { PultBoard.part(ofBars: $0, row: row) }, limit: limit)
-            return groups.isEmpty ? nil : Board(groups: groups, limit: limit, pictures: [:], hasPhoto: !(piece.photoFiles ?? []).isEmpty)
-        }
-        let wanted = boardWanted(piece, section), isRead = cropsFor == boardKey
-        let known = isRead ? crops : store.knownCrops(piece, wanted)
-        if !isRead, known.count < wanted.count {
-            // Einen Augenblick, bis die Zeilen gelesen sind; der Platz ist schon da.
-            return limit < 60 ? nil : Board(groups: [], limit: limit, pictures: [:], hasPhoto: true)
-        }
-        guard let today = boardPart(section, known, hiding: nil, size.width) else { return nil }
-        let first = before.flatMap { boardPart($0, known, hiding: section.area, size.width) }
-        let next = after.flatMap { boardPart($0, known, hiding: section.area, size.width) }
-        let groups = PultBoard.groups(before: first, today: today, after: next, limit: limit)
-        return groups.isEmpty ? nil : Board(groups: groups, limit: limit, pictures: known, hasPhoto: true)
-    }
-
-    /// Nur sicher gelesene Zeilen auf einer sauberen Druckseite.
-    private func boardPart(_ section: PieceSection, _ known: [UUID: SheetPicture], hiding today: PhotoArea?, _ width: CGFloat) -> BoardPart? {
-        guard let picture = known[section.id], picture.page != nil else { return nil }
-        return PultBoard.part(of: section, picture.size, picture.staves, hiding: today, width: width, margin: Stil.margin)
-    }
-
-    /// Höhe des Titels, bevor er gezeichnet ist.
-    private func headHeight(_ piece: Piece, width: CGFloat) -> CGFloat {
-        let room: CGFloat = width - 84 - (store.pieces.count > 1 ? 24 : 0)
-        let lines = min(2, TextFit.lines(piece.headline, 28, width: room))
-        return max(44, 5 + 34 * CGFloat(lines))
-    }
-
-    /// Titel und Stand, das ganze Stück als schmales Band zum Wählen, die Noten, die heute dran sind, Tempo mit Treppe, ein Knopf.
+    /// Titel und Stand, der gewählte Abschnitt mit dem, was noch fehlt, das ganze Stück als Säulen, ein Knopf. Tipps und Noten zum
+    /// Abschnitt stehen auf der Übe-Seite.
     @ViewBuilder
-    private func noteContent(_ piece: Piece, _ section: PieceSection, _ board: Board, _ size: CGSize) -> some View {
+    private func columnsContent(_ piece: Piece, _ section: PieceSection, width: CGFloat) -> some View {
         let isSmall = Stil.isSmall
-        header(piece, width: size.width)
-        Text(line(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
-        SectionBand(piece: piece, selected: section.id, thickness: 6) { focusID = $0.id }.padding(.top, 8)
-        Group {
-            if board.groups.isEmpty {
-                Color.clear.frame(height: board.limit)
-            } else {
-                PultNoten(piece: piece, groups: board.groups, today: section.id, pictures: board.pictures, width: size.width) { focusID = $0 }
-            }
-        }
-        .padding(.horizontal, -Stil.margin)
-        .padding(.top, 6)
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            sectionMenu(piece, section)
+        header(piece, width: width)
+        Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
+        sectionMenu(piece, section).padding(.top, large ? 20 : isSmall ? 8 : 20)
+        Text(TempoGap.text(section.state, target: piece.targetBpm)).stil(isSmall ? .subheadline : .body, .regular, Stil.muted)
+        if large {
+            PultBalken(piece: piece, selected: section.id) { focusID = $0 }.padding(.top, 20)
             Spacer(minLength: 0)
-            if !board.hasPhoto { addPhotoButton }
+            below(piece).padding(.top, 8)
+        } else {
+            PultSaeulen(piece: piece, selected: section.id, width: width) { focusID = $0 }.padding(.top, isSmall ? 8 : 20)
+            mainButton(piece, section).padding(.top, isSmall ? 8 : 16)
+            foot(piece)
         }
-        .padding(.top, 8)
-        PultTreppe(ladder: piece.ladder(for: section), state: section.state)
-            .frame(minHeight: PultBoard.stairs(isSmall), maxHeight: .infinity)
-            .padding(.top, 6)
-        mainButton(piece, section).padding(.top, 10)
-        below(piece, isTight: isSmall).padding(.top, isSmall ? 4 : 8).padding(.bottom, isSmall ? 2 : 6)
     }
 
-    private var addPhotoButton: some View {
-        Button { addsPhoto = true } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "camera").font(.system(size: 14, weight: .medium)).accessibilityHidden(true)
-                Text(T("sheet.add")).font(Stil.text(.subheadline, weight: .medium)).lineLimit(1)
-            }
-            .foregroundStyle(Stil.accent)
-            // Tippfläche 44 hoch, ohne den Zeilen Platz zu nehmen.
-            .contentShape(Rectangle().inset(by: -12))
-        }
-        .buttonStyle(.plain)
-        .fixedSize()
-        .accessibilityIdentifier("pultAddPhoto")
-    }
-
-    /// Alles sauber: gleich ganz durchspielen, darunter jeder Abschnitt mit dem Tempo, das er erreicht hat.
+    /// Alles sauber: Die Säulen sind eine Fläche geworden, heute ist das ganze Stück dran.
     @ViewBuilder
     private func doneContent(_ piece: Piece, width: CGFloat) -> some View {
         let isSmall = Stil.isSmall
         header(piece, width: width)
-        Text(line(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 2 : 1)
-        TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, isSmall ? 12 : 24)
-        if !large, let section = focus(piece) { mainButton(piece, section).padding(.top, isSmall ? 12 : 18) }
-        PultGeschafft(piece: piece) { focusID = $0 }.padding(.top, isSmall ? 14 : 24)
-        Spacer(minLength: 0)
-        below(piece, isTight: isSmall).padding(.top, 4).padding(.bottom, large ? 0 : isSmall ? 2 : 6)
+        Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
+        TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, isSmall ? 10 : 22)
+        if large {
+            Text(PultFertig.text(piece)).stil(.body, .medium).padding(.top, 20)
+            PultBalken(piece: piece) { focusID = $0 }.padding(.top, 8)
+            Spacer(minLength: 0)
+            below(piece).padding(.top, 8)
+        } else {
+            Spacer(minLength: 8)
+            PultFertig(piece: piece, width: width) { focusID = $0 }
+            Spacer(minLength: isSmall ? 8 : 16)
+            if let section = focus(piece) { mainButton(piece, section) }
+            foot(piece)
+        }
+    }
+
+    /// Wie `line`, aber „Beispiel“ steht auch bei größter Schrift da.
+    private func boldLine(_ piece: Piece) -> String {
+        guard large, piece.isExample else { return line(piece) }
+        return [line(piece), T("pult.example")].joined(separator: " · ")
+    }
+
+    /// Heute geübt und der Auftritt in einer leisen Zeile; passt sie nicht, untereinander.
+    private func foot(_ piece: Piece) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                footMinutes
+                Spacer(minLength: 16)
+                footPerformance(piece)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                footMinutes
+                footPerformance(piece)
+            }
+        }
+        .padding(.top, Stil.isSmall ? 0 : 6)
+        .padding(.bottom, Stil.isSmall ? 0 : 6)
+    }
+
+    private var footMinutes: some View {
+        let minutes = DiaryMath.minutes(store.sessions, on: store.today)
+        let text = minutes >= goal ? T("pult.today.done", minutes) : T("pult.today", minutes, goal)
+        return Button { nav.show(.diary) } label: { footText(text, Stil.muted) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("tab.diary"))
+            .accessibilityIdentifier("footMinutes")
+    }
+
+    private func footPerformance(_ piece: Piece) -> some View {
+        let isSet = piece.performanceDate != nil
+        return Button {
+            if isSet { nav.open(piece) } else { showDate = true }
+        } label: { footText(shortPerformance(piece), isSet ? Stil.muted : Stil.accent) }
+            .buttonStyle(.plain)
+            // Vorgelesen auch das Datum selbst.
+            .accessibilityLabel(isSet ? T("pult.performance") + ", " + performance(piece) : T("pult.performance.set"))
+            .accessibilityIdentifier("footPerformance")
+    }
+
+    private func footText(_ text: String, _ color: Color) -> some View {
+        Text(text).stil(.subheadline, .regular, color).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
+    }
+
+    /// „Auftritt in 41 Tagen“. Das Datum steht beim Stück, dahin führt der Tipp.
+    private func shortPerformance(_ piece: Piece) -> String {
+        guard let date = piece.performanceDate else { return T("pult.performance.set") }
+        let isPast = TextLanguage.calendar.startOfDay(for: date) < TextLanguage.calendar.startOfDay(for: store.today)
+        if isPast { return T("pult.performance") + " · " + performance(piece) }
+        return T("pult.performance") + " " + PracticePlan.dayText(PracticePlan.daysLeft(until: date, from: store.today))
     }
 
     /// Leeres Pult: der Weg vom Blatt zum Übeplan in drei Bildern statt einer Treppe ohne Worte.
@@ -413,12 +364,11 @@ struct PultView: View {
     }
 
     /// Direkt über der Menüleiste: heute geübt und der Auftritt.
-    private func below(_ piece: Piece, isTight: Bool = false) -> some View {
+    private func below(_ piece: Piece) -> some View {
         let minutes = DiaryMath.minutes(store.sessions, on: store.today)
-        let air: CGFloat = isTight ? 10 : 15, least: CGFloat = isTight ? 44 : 52
         return VStack(spacing: 0) {
             Button { nav.show(.diary) } label: {
-                PultRow(padding: air, least: least) {
+                PultRow {
                     Text(T("pult.minutes")).stil()
                 } value: {
                     Text(minutes >= goal ? T("pult.minutes.done", minutes) : T("pult.minutes.value", minutes, goal)).stil(.body, .regular, Stil.muted)
@@ -429,7 +379,7 @@ struct PultView: View {
             Button {
                 if piece.performanceDate == nil { showDate = true } else { nav.open(piece) }
             } label: {
-                PultRow(padding: air, least: least) {
+                PultRow {
                     Text(T("pult.performance")).stil()
                 } value: {
                     Text(performance(piece)).stil(.body, .regular, piece.performanceDate == nil ? Stil.accent : Stil.muted)

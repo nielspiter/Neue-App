@@ -397,3 +397,11 @@
 "look.bold" = "Nowy";
 "pult.empty.plan" = "NotaVolta zaproponuje fragmenty i tempo startowe.";
 "pult.empty.tempo" = "Zagrane czysto? Tempo rośnie o jeden stopień.";
+"pult.gap" = "Do celu %2$d brakuje jeszcze %1$d.";
+"pult.gap.one" = "Do celu %d brakuje jeszcze 1.";
+"pult.gap.goal" = "Teraz raz czysto w tempie %d.";
+"pult.goal.reached" = "Tempo docelowe osiągnięte";
+"pult.today" = "Dziś %1$d z %2$d min";
+"pult.today.done" = "Dziś %d min, gotowe";
+"pult.performance.set" = "Dodaj występ";
+"a11y.goal" = "Tempo docelowe: %d uderzeń na minutę";

@@ -52,16 +52,19 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 ## Neue Gestaltung des Pults (nur Testversionen)
 Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Testen“ unter „Aussehen“, oder `-lookVariant bold` (`LookVariant.swift`). Vor dem Einreichen
 `LookVariant.inThisBuild` auf `false`; in einer Fassung aus dem App Store gilt immer die bisherige.
-- Auf dem Pult stehen die eigenen Notenzeilen: der heutige Abschnitt in voller Stärke mit blauer Klammer, darüber und darunter zurückgenommen seine Nachbarn
-  (`PultBoard.swift`, `Views/PultNoten.swift`). Das Band über allen Abschnitten bleibt und lässt sich antippen, ebenso die Nachbarzeilen.
-- Ohne Foto: leere Notenzeilen mit Taktzahlen und „Foto hinzufügen“. Hohe Zeilen (Klavier, Partitur): entsprechend weniger, der heutige Abschnitt geht vor.
-- Zahl, Wort und Treppe: `StairsPlan` macht die Treppe so flach, dass weder Stufe noch Note die Zahl berühren.
+- Das Stück als Säulen (Runde 17, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine, so hoch wie sein Tempo, oben die Linie des Zieltempos.
+  Ein Tipp wählt den Abschnitt; auf ihm steht die Note, darüber zart höchstens jede zweite Stufe. Bis vier Säulen fest, mehr rollen seitlich mit Anschnitt.
+- „Noch 44 Schläge bis zum Zieltempo 120.“ rechnet `TempoGap` aus Tempo und Ziel, derselbe Satz steht im Vorlesetext jeder Säule.
+- „Alles sauber“: eine niedrige Fläche mit dem Tempo, darauf die Note, darunter je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult. „Zieltempo erreicht“ nur, wenn
+  es für alle Abschnitte stimmt (das Ziel kann danach höher gestellt sein).
+- Sehr große Schrift: dieselben Säulen liegend, je Abschnitt eine Zeile (`PultBalken`).
 - Leeres Pult (`Views/PultZustaende.swift`): drei Bilder mit je einem Satz, vom Blatt über die Abschnitte zur Treppe; der Knopf bleibt derselbe.
-- „Alles sauber“: „Ganz durchspielen“ gleich oben, darunter jeder Abschnitt mit fertiger Treppe und Tempo; ein Tipp legt ihn aufs Pult.
-- Bisherige Seite bleibt: Blatt nicht sicher gelesen, Abschnitt nicht markiert, sehr große Schrift (außer leer und „Alles sauber“).
+- Nicht mehr auf dem neuen Pult: Notenzeilen und Rat (Übe-Seite: Noten, „Tipps“, „Ganzes Notenblatt“), „Foto hinzufügen“ (unter „Stücke“ und im Notenblatt),
+  Datum des Auftritts (beim Stück; der Tipp auf „Auftritt in 41 Tagen“ führt hin).
+- Ein Stück ohne Abschnitte zeigt weiter die bisherige Seite mit „Abschnitte festlegen“.
 
-In beiden Gestaltungen (31.12.2026): Das Band auf dem Pult trägt den ersten Takt je Abschnitt; auf hohen iPhones steht über der Treppe der Rat zum
-Abschnitt. Ist alles sauber und ein Abschnitt gewählt, führt das Menü mit „Ganz durchspielen“ zurück.
+In der bisherigen Gestaltung (31.12.2026): Das Band auf dem Pult trägt den ersten Takt je Abschnitt; auf hohen iPhones steht über der Treppe der Rat zum
+Abschnitt. In beiden: Ist alles sauber und ein Abschnitt gewählt, führt das Menü mit „Ganz durchspielen“ zurück.
 
 ## Datenblatt
 - Zur Auswertung (nach Zustimmung, an den KI-Dienst über den Proxy): **die Fotos der Noten**, dazu Instrument und Niveau aus
@@ -77,7 +80,7 @@ Abschnitt. Ist alles sauber und ein Abschnitt gewählt, führt das Menü mit „
 
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` (Etüde in C mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte Aufnahmen), dazu
-`-shotDemo many|second|clean|long|longSection|own|bare|hand|shadow|blurred|tilted` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
+`-shotDemo many|second|clean|six|sixClean|near|long|longSection|own|bare|hand|shadow|blurred|tilted` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
 `-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|undo|teacher|tuner|reading|rejected|offline`,
 `-shotPractice click1|click2|click3|clickLast|clickLater|silent|stopped|again|againStopped|againClick|again2|clean|target|record|recordStopped|wholeLater|byHand` (Übe-Seite, nur Debug),
 `-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,

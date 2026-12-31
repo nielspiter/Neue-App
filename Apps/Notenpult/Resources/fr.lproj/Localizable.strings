@@ -397,3 +397,11 @@
 "look.bold" = "Nouvelle";
 "pult.empty.plan" = "NotaVolta propose des sections et un tempo de départ.";
 "pult.empty.tempo" = "C’était propre ? Le tempo monte d’un cran.";
+"pult.gap" = "Encore %1$d bpm jusqu’à l’objectif %2$d.";
+"pult.gap.one" = "Encore 1 bpm jusqu’à l’objectif %d.";
+"pult.gap.goal" = "Maintenant une fois propre à %d.";
+"pult.goal.reached" = "Tempo visé atteint";
+"pult.today" = "Aujourd’hui %1$d min sur %2$d";
+"pult.today.done" = "Aujourd’hui %d min, c’est fait";
+"pult.performance.set" = "Ajouter un concert";
+"a11y.goal" = "Tempo visé : %d battements par minute";

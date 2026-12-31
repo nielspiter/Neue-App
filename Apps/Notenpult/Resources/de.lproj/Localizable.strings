@@ -397,3 +397,11 @@
 "look.bold" = "Neu";
 "pult.empty.plan" = "NotaVolta schlägt Abschnitte und ein Starttempo vor.";
 "pult.empty.tempo" = "Sauber gespielt? Dann steigt das Tempo eine Stufe.";
+"pult.gap" = "Noch %1$d Schläge bis zum Zieltempo %2$d.";
+"pult.gap.one" = "Noch 1 Schlag bis zum Zieltempo %d.";
+"pult.gap.goal" = "Jetzt einmal sauber im Zieltempo %d.";
+"pult.goal.reached" = "Zieltempo erreicht";
+"pult.today" = "Heute %1$d von %2$d Min.";
+"pult.today.done" = "Heute %d Min., geschafft";
+"pult.performance.set" = "Auftritt eintragen";
+"a11y.goal" = "Zieltempo: %d Schläge pro Minute";

@@ -90,7 +90,7 @@ light
 62-profil -shotStage 2 -seedDemo YES -shotOpen profile -profile.instrument piano
 63-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -profile.instrument piano
 64-alle-daten-loeschen -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -shotDelete YES -profile.instrument piano
-# Neue Gestaltung des Pults (nur Testversionen), Sonderzustand = Stück ohne Foto
+# Neue Gestaltung des Pults (nur Testversionen), das Stück als Säulen
 n01-pult-neu -shotStage 2 -seedDemo YES -lookVariant bold
 n02-pult-neu-ohne-foto -shotStage 2 -seedDemo YES -shotDemo second -lookVariant bold
 n03-pult-neu-alles-sauber -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold
@@ -104,6 +104,12 @@ n12-pult-neu-leer-gross -shotStage 2 -demo leer -lookVariant bold -UIPreferredCo
 n13-pult-neu-leer-polnisch -shotStage 2 -demo leer -lookVariant bold -app.language pl
 n14-pult-neu-alles-sauber-gross -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 n15-pult-neu-alles-sauber-polnisch -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold -app.language pl
+n18-pult-neu-sechs -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold
+n19-pult-neu-sechs-sauber -shotStage 2 -seedDemo YES -shotDemo sixClean -lookVariant bold
+n20-pult-neu-kurz-vor-dem-ziel -shotStage 2 -seedDemo YES -shotDemo near -lookVariant bold
+n21-pult-neu-ohne-namen -shotStage 2 -seedDemo YES -shotDemo bare -lookVariant bold
+n22-pult-neu-langer-abschnitt -shotStage 2 -seedDemo YES -shotDemo longSection -lookVariant bold
+n23-pult-neu-franzoesisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
 dark
 n10-dunkel-pult-neu -shotStage 2 -seedDemo YES -lookVariant bold
 n11-dunkel-pult-neu-ohne-foto -shotStage 2 -seedDemo YES -shotDemo second -lookVariant bold
@@ -209,3 +215,6 @@ p34p-klein-pult-neu-polnisch-ohne-foto -shotStage 2 -seedDemo YES -shotDemo seco
 p47n-klein-lang-pult-neu -shotStage 2 -seedDemo YES -shotDemo long -lookVariant bold
 p34q-klein-pult-neu-leer -shotStage 2 -demo leer -lookVariant bold
 p34r-klein-pult-neu-alles-sauber -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold
+p34s-klein-pult-neu-sechs -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold
+p34t-klein-pult-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
+p34u-klein-pult-neu-gross -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

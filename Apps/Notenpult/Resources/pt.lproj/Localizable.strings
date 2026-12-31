@@ -397,3 +397,11 @@
 "look.bold" = "Novo";
 "pult.empty.plan" = "O NotaVolta sugere secções e um andamento inicial.";
 "pult.empty.tempo" = "Saiu limpo? O andamento sobe um degrau.";
+"pult.gap" = "Faltam %1$d bpm para a meta de %2$d.";
+"pult.gap.one" = "Falta 1 bpm para a meta de %d.";
+"pult.gap.goal" = "Agora uma vez limpo a %d.";
+"pult.goal.reached" = "Andamento meta atingido";
+"pult.today" = "Hoje %1$d de %2$d min";
+"pult.today.done" = "Hoje %d min, feito";
+"pult.performance.set" = "Adicionar atuação";
+"a11y.goal" = "Andamento meta: %d batidas por minuto";

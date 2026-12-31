@@ -397,3 +397,11 @@
 "look.bold" = "Nuevo";
 "pult.empty.plan" = "NotaVolta propone secciones y un tempo inicial.";
 "pult.empty.tempo" = "¿Ha salido limpio? El tempo sube un paso.";
+"pult.gap" = "Faltan %1$d ppm para la meta de %2$d.";
+"pult.gap.one" = "Falta 1 ppm para la meta de %d.";
+"pult.gap.goal" = "Ahora una vez limpio a %d.";
+"pult.goal.reached" = "Tempo meta alcanzado";
+"pult.today" = "Hoy %1$d de %2$d min";
+"pult.today.done" = "Hoy %d min, hecho";
+"pult.performance.set" = "Añadir actuación";
+"a11y.goal" = "Tempo meta: %d pulsos por minuto";
