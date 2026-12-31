@@ -118,8 +118,14 @@ struct Bezahlseite: View {
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
-        GeometryReader { geo in seite(tarife, wahl: wahl, sichtbar: geo.size.height) }
-            .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
+        Group {
+            if gross {
+                grosseSeite(tarife, wahl: wahl)
+            } else {
+                GeometryReader { geo in seite(tarife, wahl: wahl, sichtbar: geo.size.height) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { fuss(tarife, wahl) }
+            }
+        }
             .overlay(alignment: .top) { Palette.paper.frame(height: rand.top).offset(y: -rand.top).allowsHitTesting(false).accessibilityHidden(true) }
             .background(Palette.paper.ignoresSafeArea())
             .task { await core.purchases.loadProducts() }
@@ -134,23 +140,15 @@ struct Bezahlseite: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 kopf.hoehe($kopfHoch)
-                // Bei sehr großer Schrift zuerst die Preise: Sie sollen ohne Rollen neben dem Knopf stehen.
-                if gross {
-                    tarifListe(tarife, wahl: wahl).padding(.top, 16)
-                    if let wahl { erinnerung(wahl).padding(.top, 24) }
-                    vorteile.padding(.top, 24)
-                    verweise.padding(.top, 16)
-                } else {
-                    bild(sichtbar)
-                    VStack(alignment: .leading, spacing: 0) {
-                        vorteile
-                        tarifListe(tarife, wahl: wahl).padding(.top, abstand)
-                        if let wahl { erinnerung(wahl).padding(.top, Screen.isSmall ? 8 : 16) }
-                    }
-                    .hoehe($restHoch)
+                bild(sichtbar)
+                VStack(alignment: .leading, spacing: 0) {
+                    vorteile
+                    tarifListe(tarife, wahl: wahl).padding(.top, abstand)
+                    if let wahl { erinnerung(wahl).padding(.top, Screen.isSmall ? 8 : 16) }
                 }
+                .hoehe($restHoch)
             }
-            .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, Self.unten(gross: gross))
+            .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, Self.unten)
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
@@ -158,7 +156,26 @@ struct Bezahlseite: View {
         .scrollIndicatorsFlash(onAppear: true)
     }
 
-    private static func unten(gross: Bool) -> CGFloat { Screen.isSmall && !gross ? 4 : 16 }
+    /// Sehr große Schrift: Titel, beide Tarife, Knopf und Abbuchung stehen fest, dazwischen rollt der Rest in ganzen Blöcken.
+    private func grosseSeite(_ tarife: [Tarif], wahl: Tarif?) -> some View {
+        VStack(spacing: 0) {
+            titelzeile
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 4)
+            WholeBlocksScroll {
+                einleitung.padding(.horizontal, 20).padding(.top, 8)
+                ForEach(core.paywall.benefits) { b in vorteil(b).padding(.horizontal, 20).padding(.top, 16) }
+                if let wahl { erinnerung(wahl).padding(.horizontal, 20).padding(.top, 24) }
+                verweise.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 16)
+            }
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+            fuss(tarife, wahl)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    private static var unten: CGFloat { Screen.isSmall ? 4 : 16 }
 
     /// So hoch wird das Bild: was übrig bleibt, höchstens 170, klein 64. Bliebe weniger als 40, fehlt es, damit Preise und Knopf ohne
     /// Rollen dastehen.
@@ -169,7 +186,7 @@ struct Bezahlseite: View {
 
     @ViewBuilder private func bild(_ sichtbar: CGFloat) -> some View {
         let rand: CGFloat = Screen.isSmall ? 8 : 20
-        let frei: CGFloat = sichtbar - self.rand.titel - kopfHoch - restHoch - 2 * rand - Self.unten(gross: false)
+        let frei: CGFloat = sichtbar - self.rand.titel - kopfHoch - restHoch - 2 * rand - Self.unten
         if restHoch > 0, let hoch = Self.bildHoehe(frei: frei, klein: Screen.isSmall) {
             Muldenbild().frame(height: hoch).padding(.horizontal, -20).padding(.vertical, rand)
         } else {
@@ -182,20 +199,28 @@ struct Bezahlseite: View {
 
     private var kopf: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                Titel(core.paywall.headline, allein: false)
-                Spacer(minLength: 0)
-                Button(action: onClose) {
-                    // Die rechte Spitze liegt auf der Textkante.
-                    Zeichen(art: .kreuz, size: 20, dick: 2.2).foregroundStyle(Palette.ink).treffbar(12, 12).offset(x: 3.5)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("pay.close"))
-                .accessibilityIdentifier("closePaywall")
+            titelzeile
+            einleitung.padding(.top, 8)
+        }
+    }
+
+    private var titelzeile: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Titel(core.paywall.headline, allein: false)
+            Spacer(minLength: 0)
+            Button(action: onClose) {
+                // Die rechte Spitze liegt auf der Textkante.
+                Zeichen(art: .kreuz, size: 20, dick: 2.2).foregroundStyle(Palette.ink).treffbar(12, 12).offset(x: 3.5)
             }
-            if let satz = core.paywall.subheadline {
-                Text(satz).schrift(.text).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("pay.close"))
+            .accessibilityIdentifier("closePaywall")
+        }
+    }
+
+    @ViewBuilder private var einleitung: some View {
+        if let satz = core.paywall.subheadline {
+            Text(satz).schrift(.text).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -217,7 +242,7 @@ struct Bezahlseite: View {
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
         } else {
-            VStack(spacing: Screen.isSmall && !gross ? 8 : 12) {
+            VStack(spacing: Screen.isSmall || gross ? 8 : 12) {
                 ForEach(tarife) { tarif in
                     Button { gewaehlt = tarif.id } label: { tarifZeile(tarif, an: tarif.id == wahl?.id) }
                         .buttonStyle(.plain)
@@ -231,20 +256,19 @@ struct Bezahlseite: View {
         let form = RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
         return Group {
             if gross {
+                // Der volle Preis, darunter Name und Zusatz in einer Zeile: So passen beide Tarife und der Knopf auf jedes iPhone.
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(tarif.titel).schrift(.text, .semibold)
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) { preis(tarif) }
-                        VStack(alignment: .leading, spacing: 0) { preis(tarif) }
-                    }
-                    zusatz(tarif, an: an, stil: .neben)
+                    Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).schrift(.text, .semibold)
+                    Text(Self.kurz(tarif, an: an)).schrift(.fuss).foregroundStyle(Palette.muted)
                 }
-                .padding(.vertical, 16)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.vertical, 6)
             } else {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(tarif.titel).schrift(.text, .semibold)
-                        zusatz(tarif, an: an, stil: .klein)
+                        zusatz(tarif, an: an)
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {
@@ -257,23 +281,25 @@ struct Bezahlseite: View {
         }
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: tarif.testTage > 0 ? 76 : 60, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: tarif.testTage > 0 && !gross ? 76 : 60, alignment: .leading)
         .overlay(form.strokeBorder(an ? Palette.accent : Palette.line, lineWidth: an ? 2 : 1))
         .contentShape(Rectangle())
     }
 
-    @ViewBuilder private func preis(_ tarif: Tarif) -> some View {
-        Text(tarif.preis).schrift(.text, .semibold)
-        Text(T("pay.per", tarif.zeitraum)).schrift(.text).foregroundStyle(Palette.muted)
+    /// Sehr große Schrift: „Jährlich, 7 Tage gratis testen“; nennt der Knopf den Gratis-Test schon, steht hier der Preis je Monat.
+    static func kurz(_ tarif: Tarif, an: Bool) -> String {
+        if tarif.testTage > 0, !an { return tarif.titel + ", " + T("pay.trial.note", tarif.testTage) }
+        guard tarif.guenstiger, let monat = tarif.proMonat else { return tarif.titel }
+        return tarif.titel + ", " + T("pay.perMonthValue", monat)
     }
 
     /// Den Gratis-Test nennt der Knopf, solange dieser Tarif gewählt ist; sonst steht er hier. So steht er immer genau einmal da.
-    @ViewBuilder private func zusatz(_ tarif: Tarif, an: Bool, stil: Stil) -> some View {
+    @ViewBuilder private func zusatz(_ tarif: Tarif, an: Bool) -> some View {
         if tarif.testTage > 0, !an {
-            Text(T("pay.trial.note", tarif.testTage)).schrift(stil).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
+            Text(T("pay.trial.note", tarif.testTage)).schrift(.klein).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
         }
         if tarif.guenstiger, let monat = tarif.proMonat {
-            Text(T("pay.perMonthValue", monat)).schrift(stil).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            Text(T("pay.perMonthValue", monat)).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -290,15 +316,17 @@ struct Bezahlseite: View {
 
     /// Was Plus ändert, je Zeile ein Haken. Wie viel es gratis gibt, steht im selben Satz.
     private var vorteile: some View {
-        VStack(alignment: .leading, spacing: gross ? 16 : Screen.isSmall ? 8 : 12) {
-            ForEach(core.paywall.benefits) { b in
-                HStack(alignment: .top, spacing: 10) {
-                    Zeichen(art: .haken, size: 20, dick: 2.4).foregroundStyle(Palette.accent).frame(height: mass.line(.text))
-                    Text(b.text).schrift(.text).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
-            }
+        VStack(alignment: .leading, spacing: Screen.isSmall ? 8 : 12) {
+            ForEach(core.paywall.benefits) { b in vorteil(b) }
         }
+    }
+
+    private func vorteil(_ b: PaywallBenefit) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Zeichen(art: .haken, size: 20, dick: 2.4).foregroundStyle(Palette.accent).frame(height: mass.line(.text))
+            Text(b.text).schrift(.text).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var verweise: some View {
@@ -334,8 +362,9 @@ struct Bezahlseite: View {
         return gross ? zeile.replacingOccurrences(of: ": ", with: ":\n") : zeile
     }
 
-    private func fuss(_ tarif: Tarif?) -> some View {
+    private func fuss(_ tarife: [Tarif], _ tarif: Tarif?) -> some View {
         VStack(spacing: 8) {
+            if gross { tarifListe(tarife, wahl: tarif) }
             BlockButton(title: Self.knopf(tage: tarif?.testTage ?? 0, gross: gross), busy: kauft, flach: true) {
                 Task { await kaufe(tarif) }
             }

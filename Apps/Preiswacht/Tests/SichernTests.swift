@@ -141,4 +141,25 @@ final class SichernTests: XCTestCase {
 
     /// „Alle Daten löschen“ nimmt auch die gemerkte Fassung des Rezepts mit.
     func testRecipeVersionIsErased() { XCTAssertTrue(Prefs.erased.contains("core.recipe." + AppRecipe.appID)) }
+
+    // MARK: Sehr große Schrift
+
+    /// Einstieg: Das Bild endet nie unter dem sichtbaren Ausschnitt, sonst fehlt der Wunschpreis.
+    @MainActor
+    func testWelcomePictureStaysInTheFirstView() {
+        XCTAssertEqual(Einstieg.bildHoehe(sichtbar: 600, titel: 96, satz: 190), 272, "Alles passt")
+        XCTAssertEqual(Einstieg.bildHoehe(sichtbar: 400, titel: 96, satz: 190), 288, "Satz beginnt beim Rollen")
+        XCTAssertEqual(WholeBlocks.tops([96, 304, 216], viewport: 400).tops, [0, 96, 400])
+        XCTAssertEqual(WholeBlocks.tops([400, 60, 60, 80], viewport: 500).tops, [0, 400, 500, 560], "Kein Block ist angeschnitten")
+    }
+
+    /// Bezahlseite: Der Gratis-Test steht beim Tarif, solange ihn der Knopf nicht nennt.
+    @MainActor
+    func testShortPlanLineNamesTheTrialOnce() {
+        let jahr = Tarif(id: "j", titel: "Jahr", preis: "20 €", zeitraum: "Jahr", testTage: 7, guenstiger: true, proMonat: "1,67 €", product: nil)
+        XCTAssertTrue(Bezahlseite.kurz(jahr, an: false).contains(T("pay.trial.note", 7)))
+        XCTAssertTrue(Bezahlseite.kurz(jahr, an: true).contains("1,67 €"))
+        let monat = Tarif(id: "m", titel: "Monat", preis: "3 €", zeitraum: "Monat", testTage: 0, guenstiger: false, product: nil)
+        XCTAssertEqual(Bezahlseite.kurz(monat, an: true), "Monat")
+    }
 }
