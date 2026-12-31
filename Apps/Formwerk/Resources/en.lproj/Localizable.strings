@@ -518,3 +518,9 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "home.hidden" = "Numbers are hidden.";
+"issue.step.light" = "Bright light from the front, no window behind you.";
+"issue.step.stand" = "Stand straight, whole body in the picture.";
+"issue.step.clothes" = "Wear close-fitting sportswear.";
+"issue.step.alone" = "Only you in the picture, no one else.";
+"compare.slot.old" = "Older photo";
+"compare.next" = "No older one? Your next photo: %@";

@@ -518,3 +518,9 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "home.hidden" = "Liczby są ukryte.";
+"issue.step.light" = "Jasne światło z przodu, bez okna za plecami.";
+"issue.step.stand" = "Stań prosto, całe ciało w kadrze.";
+"issue.step.clothes" = "Załóż obcisły strój sportowy.";
+"issue.step.alone" = "Tylko ty w kadrze, nikt inny.";
+"compare.slot.old" = "Starsze zdjęcie";
+"compare.next" = "Nie masz starszego? Następne zdjęcie: %@";

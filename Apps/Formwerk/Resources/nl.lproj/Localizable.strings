@@ -518,3 +518,9 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "home.hidden" = "Getallen zijn verborgen.";
+"issue.step.light" = "Helder licht van voren, geen raam achter je.";
+"issue.step.stand" = "Rechtop staan, hele lichaam in beeld.";
+"issue.step.clothes" = "Nauwsluitende sportkleding aantrekken.";
+"issue.step.alone" = "Alleen jij in beeld, verder niemand.";
+"compare.slot.old" = "Oudere foto";
+"compare.next" = "Geen oudere? Je volgende foto: %@";

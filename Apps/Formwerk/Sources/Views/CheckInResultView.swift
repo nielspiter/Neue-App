@@ -25,6 +25,9 @@ struct CheckInResultView: View {
     var canReanalyze = false
     var reanalyze: ([String: String]) -> Void = { _ in }
 
+    /// Neue Gestaltung, nur in Testversionen wählbar.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
     @State private var outline: BodyOutline?
     @State private var outlineReady = false
     @State private var weightText = ""
@@ -69,7 +72,14 @@ struct CheckInResultView: View {
 
     var body: some View {
         Group {
-            if analysis.isUsable { content } else { unusable }
+            if analysis.isUsable {
+                content
+            } else if LookVariant.shown(lookRaw) == .bold, let steps = RetakeStep.steps(for: analysis.issue) {
+                UnusablePhotoPage(title: issueTitle, note: analysis.note, steps: steps, onRetake: onRetake,
+                                  onSaveOnly: canSaveWithoutAI ? onSaveOnly : nil, onClose: onDone)
+            } else {
+                unusable
+            }
         }
         .background(Ink.ground.ignoresSafeArea())
         .sheet(isPresented: $showCorrection) {

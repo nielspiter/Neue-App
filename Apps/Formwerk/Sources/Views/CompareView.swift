@@ -40,6 +40,8 @@ struct CompareView: View {
     /// Welches der beiden Fotos gerade nachgestellt wird.
     @State private var adjustsBefore = false
     @State private var saveFailed = false
+    /// Neue Gestaltung, nur in Testversionen wählbar.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Die zwei gewählten Check-ins, der ältere immer links. Ohne Wahl: das neueste Foto und sein Startbild, wie auf Start und Verlauf.
     private var ends: (before: Int, after: Int)? {
@@ -60,6 +62,8 @@ struct CompareView: View {
                 if let ends {
                     let measured = care == nil ? PhotoSeries(checkIns).comparison(from: ends.before, to: ends.after) : .hidden
                     comparison(checkIns[ends.before], checkIns[ends.after], measured, height: geo.size.height)
+                } else if LookVariant.shown(lookRaw) == .bold {
+                    boldEmpty(pageHeight: geo.size.height)
                 } else {
                     empty
                 }
@@ -75,9 +79,18 @@ struct CompareView: View {
 
     // MARK: Leer
 
+    private func boldEmpty(pageHeight: CGFloat) -> some View {
+        let last: Date? = checkIns.last?.date
+        let next: Date? = planStore.plan?.nextCheckIn(after: last)
+        let isLater: Bool = next.map { CheckInMath.daysUntil($0) > 0 } ?? false
+        return BoldCompareEmpty(care: care, newest: LineStory(checkIns)?.newest, day: last, next: isLater ? next : nil, pageHeight: pageHeight,
+                                onImport: { showImport = true }, onCheckIn: onCheckIn)
+    }
+
     private var empty: some View {
         let story = LineStory(checkIns)
         return VStack(alignment: .leading, spacing: 16) {
+            if let care { CareNote(text: care.text) }
             PageTitle(T("compare.empty.title"))
             GeometryReader { geo in
                 let place = FigurePlace(height: 620, axisX: geo.size.width / 2, crownY: 6)
@@ -85,7 +98,8 @@ struct CompareView: View {
             }
             .frame(height: 270)
             .fadesOut(bottom: 70)
-            Text(checkIns.isEmpty ? T("compare.empty.none") : T("compare.empty.one")).font(.body).foregroundStyle(Ink.sub)
+            // Bei einem Schutzhinweis vergleicht die App nichts, also verspricht sie es auch nicht.
+            if care == nil { Text(checkIns.isEmpty ? T("compare.empty.none") : T("compare.empty.one")).font(.body).foregroundStyle(Ink.sub) }
             Button(T("import.open")) { showImport = true }.buttonStyle(.formMain)
             Text(T("import.open.d")).font(.footnote).foregroundStyle(Ink.sub)
             if checkIns.isEmpty { Button(T("home.photo.take"), action: onCheckIn).buttonStyle(.formText) }

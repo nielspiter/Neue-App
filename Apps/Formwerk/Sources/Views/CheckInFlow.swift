@@ -181,7 +181,7 @@ struct CheckInFlow: View {
             CheckInResultView(
                 // Gezeigt und gespeichert wird das eigene Foto, nicht die Kopie mit verdecktem Kopf.
                 images: ScreenshotSupport.opensAnalysis ? [ScreenshotSupport.livePicture] : images.isEmpty ? scan.images : images,
-                analysis: scan.output, isDemo: scan.isDemo,
+                analysis: ScreenshotSupport.shown(scan.output), isDemo: scan.isDemo,
                 onDone: onClose,
                 onRetake: retake,
                 onSaveOnly: { Task { await saveOnly() } },

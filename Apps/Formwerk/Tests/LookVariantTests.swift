@@ -198,4 +198,30 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(open[4].top, closed[3].bottom + 8)
         XCTAssertGreaterThan(open[5].top, open[4].bottom)
     }
+
+    // MARK: Unbrauchbares Foto
+
+    /// Der Grund steht zuerst; bei einem Schutzhinweis bleibt die bisherige Seite.
+    func testRetakeStepsStartWithTheReason() {
+        XCTAssertEqual(RetakeStep.steps(for: "too_dark")?.first, .light)
+        XCTAssertEqual(RetakeStep.steps(for: "clothing_hides_body")?.first, .clothes)
+        XCTAssertEqual(RetakeStep.steps(for: "several_people")?.first, .alone)
+        XCTAssertEqual(RetakeStep.steps(for: "pose_unclear")?.first, .stand)
+        XCTAssertEqual(RetakeStep.steps(for: "no_person")?.first, .stand)
+        for issue in ["too_dark", "clothing_hides_body", "several_people", "pose_unclear", "no_person", "none"] {
+            let steps: [RetakeStep] = RetakeStep.steps(for: issue) ?? []
+            XCTAssertEqual(steps.count, 3, issue)
+            XCTAssertEqual(Set(steps).count, 3, issue)
+        }
+        XCTAssertNil(RetakeStep.steps(for: "looks_underage"))
+        XCTAssertNil(RetakeStep.steps(for: "pregnancy"))
+    }
+
+    // MARK: Vergleich mit einem Foto
+
+    func testEmptyCompareFitsSmallAndLargePhones() {
+        XCTAssertEqual(BoldCompareEmpty.figureHeight(page: 596, hasPhoto: true), 206, accuracy: 0.1)
+        XCTAssertEqual(BoldCompareEmpty.figureHeight(page: 900, hasPhoto: true), 360, accuracy: 0.1)
+        XCTAssertEqual(BoldCompareEmpty.figureHeight(page: 300, hasPhoto: false), 170, accuracy: 0.1)
+    }
 }

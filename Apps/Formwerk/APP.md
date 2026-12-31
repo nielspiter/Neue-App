@@ -78,6 +78,8 @@
 
 ## Neue Gestaltung zum Testen
 „Start“ gibt es zusätzlich mit Oberkörper, Messlinie über den Schultern und großer Schulter-Zahl (`BoldHomeStage.swift`); die Taille steht nur klein da. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Ebenso neu: unbrauchbares Foto (`UnusablePhotoPage.swift`: Grund, Aufbau-Skizze, drei Schritte; bei Schutzhinweisen bleibt die bisherige Seite)
+und „Vergleich“ ohne zwei Fotos (`BoldCompareEmpty.swift`: zwei Plätze auf einer Zeitachse, der leere lässt sich antippen).
 
 ## Fotos vor dem Store
 Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Wo ein Beispielfoto zu sehen ist (Foto-Prüfung,

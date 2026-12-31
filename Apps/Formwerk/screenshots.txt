@@ -13,6 +13,7 @@ light
 2an-start-leer-neu -shotStage 2 -startTab home -lookVariant bold
 5a-verlauf-leer -shotStage 2 -startTab progress
 9a-vergleich-leer -shotStage 2 -startTab compare
+9an-vergleich-leer-neu -shotStage 2 -startTab compare -lookVariant bold
 1c-plan -shotStage 1 -seedDemo YES
 1f-plan-groesste-schrift -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-start -shotStage 2 -seedDemo YES -startTab home
@@ -123,3 +124,20 @@ dark
 02n-neu-unsicher-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open
 02n-neu-schmaler-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory narrower
 light
+# Neue Gestaltung: unbrauchbares Foto und Vergleich mit nur einem Foto, je heute und neu.
+11-foto-zu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark
+11n-foto-zu-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark -lookVariant bold
+11n-foto-zu-dunkel-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark -lookVariant bold -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+11n-foto-zu-dunkel-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11n-foto-kleidung-neu -shotStage 2 -seedDemo YES -shotScan YES -shotIssue clothing_hides_body -lookVariant bold
+12-vergleich-ein-foto -shotStage 2 -seedDemo YES -startTab compare -shotStory one
+12n-vergleich-ein-foto-neu -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold
+12n-vergleich-ein-foto-neu-pl -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+12n-vergleich-ein-foto-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12n-vergleich-ein-foto-schutz-neu -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold -shotCare expecting
+dark
+11n-foto-zu-dunkel-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark -lookVariant bold
+12n-vergleich-ein-foto-neu-dunkel -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold
+light
+klein-18n-foto-zu-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotIssue too_dark -lookVariant bold
+klein-19n-vergleich-ein-foto-neu -shotStage 2 -seedDemo YES -startTab compare -shotStory one -lookVariant bold

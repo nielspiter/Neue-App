@@ -518,3 +518,9 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "home.hidden" = "Zahlen sind ausgeblendet.";
+"issue.step.light" = "Helles Licht von vorn, kein Fenster im Rücken.";
+"issue.step.stand" = "Gerade hinstellen, ganzer Körper im Bild.";
+"issue.step.clothes" = "Eng anliegende Sportkleidung anziehen.";
+"issue.step.alone" = "Nur du im Bild, sonst niemand.";
+"compare.slot.old" = "Älteres Foto";
+"compare.next" = "Kein älteres da? Dein nächstes Foto: %@";

@@ -23,6 +23,20 @@ enum ScreenshotSupport {
     /// Im Verlauf liegen die Fotos der Beispielperson (`-seedDemo YES`): Dann steht „Beispielperson“ darunter.
     static var showsExamples: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
+    /// `-shotIssue too_dark` (nur in Entwicklungs-Fassungen, zusammen mit `-shotScan YES`): Das Foto war nicht zu gebrauchen.
+    static func shown(_ found: PhysiqueAnalysis) -> PhysiqueAnalysis {
+        #if DEBUG
+        guard let issue = UserDefaults.standard.string(forKey: "shotIssue") else { return found }
+        var bad = found
+        bad.usable = false
+        bad.issue = issue
+        bad.note = ""
+        return bad
+        #else
+        return found
+        #endif
+    }
+
     /// Leerer Raum anstelle des Kamerabilds.
     static let room: UIImage = ExampleBody.room()
     /// Linien und Zahlen der Beispiel-Check-ins kommen von der gezeichneten Figur, nicht aus den Fotos der Beispielperson.

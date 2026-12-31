@@ -518,3 +518,9 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "home.hidden" = "Os números estão ocultos.";
+"issue.step.light" = "Luz clara de frente, sem janela atrás.";
+"issue.step.stand" = "De pé e direito, corpo inteiro na imagem.";
+"issue.step.clothes" = "Roupa desportiva justa.";
+"issue.step.alone" = "Só uma pessoa na imagem, mais ninguém.";
+"compare.slot.old" = "Foto mais antiga";
+"compare.next" = "Não tem uma mais antiga? A próxima foto: %@";
