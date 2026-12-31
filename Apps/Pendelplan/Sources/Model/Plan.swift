@@ -210,6 +210,15 @@ struct SwapRequest: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+extension AppData {
+    /// Antwort auf eine Anfrage festhalten. Nur eine Zusage ändert den Plan.
+    mutating func answerSwap(_ id: UUID, _ response: SwapResponse, on day: CivilDay) {
+        guard let index = swaps.firstIndex(where: { $0.id == id }) else { return }
+        swaps[index].response = response
+        swaps[index].respondedOn = day
+    }
+}
+
 /// Wie Schulferien geteilt werden: erste und zweite Hälfte, im Wechsel nach geraden und ungeraden Jahren.
 struct HolidaySplit: Codable, Hashable, Sendable {
     var enabled: Bool = false

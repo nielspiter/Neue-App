@@ -308,8 +308,7 @@ struct RequestPage: View {
 
     private func title(_ swap: SwapRequest) -> String {
         switch swap.response {
-        case .accepted: return T("swap.done.yes")
-        case .declined: return T("swap.done.no")
+        case .accepted, .declined: return SwapText.outcome(swap.response)
         case .pending:
             guard swap.returnDay != nil else { return SwapText.wish(swap, other: other) }
             return swap.requestedBy == .me ? T("swap.title.me") : T("swap.title.other", other)
@@ -364,11 +363,7 @@ struct RequestPage: View {
     private func answer(_ response: SwapResponse) {
         Haptics.success()
         let today = store.today
-        store.update { data in
-            guard let index = data.swaps.firstIndex(where: { $0.id == id }) else { return }
-            data.swaps[index].response = response
-            data.swaps[index].respondedOn = today
-        }
+        store.update { $0.answerSwap(id, response, on: today) }
     }
 }
 
@@ -529,6 +524,9 @@ enum SwapText {
         ([swap.note.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty } + [back(swap, other: other)])
             .map(Fmt.sentence).joined(separator: " ")
     }
+
+    /// „Tausch vereinbart“ / „Kein Tausch“
+    static func outcome(_ response: SwapResponse) -> String { response == .accepted ? T("swap.done.yes") : T("swap.done.no") }
 
     /// „1 Nacht von dir zu Jana“
     static func move(_ swap: SwapRequest, other: String) -> String {

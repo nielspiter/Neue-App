@@ -26,7 +26,7 @@ final class DataStore {
     struct UndoOffer: Identifiable {
         let id = UUID()
         let text: String
-        /// Der Stand vor dem Löschen.
+        /// Der Stand davor.
         let before: AppData
     }
     /// „Jetzt“ für alle Ansichten: `tick()` stellt sie weiter, damit Heute auch über Mitternacht stimmt.
@@ -137,7 +137,7 @@ final class DataStore {
         save()
     }
 
-    /// Löschen mit „Rückgängig“ statt Nachfrage.
+    /// Löschen oder eine Anfrage beantworten, mit „Rückgängig“ statt Nachfrage.
     func remove(_ text: String, _ change: (inout AppData) -> Void) {
         let before = data
         update(change)

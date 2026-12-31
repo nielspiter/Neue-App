@@ -247,7 +247,11 @@ struct StreetLook: Equatable {
                                       windowCenter: 24, isPlain: true)
 
     /// Sichtbare Höhe zwischen Statusleiste und Hauptknopf; 0 = noch nicht gemessen.
-    static func today(room: CGFloat) -> StreetLook { room <= 0 || room >= 610 ? week : compact }
+    /// Mit einer Tauschanfrage auch auf höheren Bildschirmen flacher: So stehen ihre beiden Knöpfe noch über dem Hauptknopf.
+    static func today(room: CGFloat, hasRequest: Bool = false) -> StreetLook {
+        let enough: CGFloat = hasRequest ? 740 : 610
+        return room <= 0 || room >= enough ? week : compact
+    }
 
     func roof(nights: Int) -> CGFloat { nights <= 2 ? shortRoof ?? roof : roof }
     /// Höhe eines Hauses mit so vielen Nächten.

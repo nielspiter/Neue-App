@@ -292,7 +292,7 @@ extension View {
     func undoBar() -> some View { safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() } }
 }
 
-/// Unter dem Inhalt: was gerade gelöscht wurde und „Rückgängig“. Läuft nicht von selbst ab; das Kreuz nimmt es weg.
+/// Unter dem Inhalt: was gerade gelöscht oder beantwortet wurde und „Rückgängig“. Läuft nicht von selbst ab; das Kreuz nimmt es weg.
 struct UndoBar: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize

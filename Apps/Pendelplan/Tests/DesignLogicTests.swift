@@ -87,6 +87,8 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(StreetLook.today(room: 0), .week, "noch nicht gemessen")
         XCTAssertEqual(StreetLook.today(room: 700), .week)
         XCTAssertEqual(StreetLook.today(room: 520), .compact)
+        XCTAssertEqual(StreetLook.today(room: 655, hasRequest: true), .compact, "Platz für die Antwort")
+        XCTAssertEqual(StreetLook.today(room: 0, hasRequest: true), .week, "noch nicht gemessen")
         XCTAssertLessThan(StreetLook.large.height, StreetLook.compact.height)
     }
 

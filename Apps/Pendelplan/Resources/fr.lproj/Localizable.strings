@@ -698,7 +698,7 @@
 "undo.note" = "Note supprimée";
 "undo.expense" = "Dépense supprimée";
 "undo.holiday" = "Période de vacances supprimée";
-"undo.action" = "Annuler la suppression";
+"undo.action" = "Revenir en arrière";
 "review.discard.title" = "Abandonner le résultat ?";
 "review.discard" = "Abandonner";
 "paywall.renewsLine" = "%@, renouvellement automatique";

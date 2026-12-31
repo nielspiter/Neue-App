@@ -42,6 +42,64 @@ final class UndoTests: XCTestCase {
         XCTAssertEqual(store.data.otherParentName, "Jana")
     }
 
+    // MARK: Anfrage auf „Heute“ beantworten
+
+    private func request(_ day: Int, by role: ParentRole = .other) -> SwapRequest {
+        var swap = SwapRequest(day: CivilDay(2027, 3, day), newCaretaker: .other, requestedBy: role)
+        swap.returnDay = CivilDay(2027, 3, day + 7)
+        return swap
+    }
+
+    func testAnswerOnTodayAndUndo() throws {
+        let store = DataStore(folder: place, holidayFile: nil)
+        store.freeze(at: CivilDay(2027, 3, 10).date(minutes: 600))
+        let swap = request(20)
+        store.update { $0.swaps = [swap] }
+        XCTAssertEqual(TodayRequest.pick(store.data.swaps, pending: store.pendingSwaps, answered: nil)?.openID, swap.id)
+        for response in [SwapResponse.accepted, .declined] {
+            store.remove(SwapText.outcome(response)) { $0.answerSwap(swap.id, response, on: CivilDay(2027, 3, 10)) }
+            let saved = try XCTUnwrap(store.data.swaps.first)
+            XCTAssertEqual(saved.response, response)
+            XCTAssertEqual(saved.respondedOn, CivilDay(2027, 3, 10))
+            XCTAssertEqual(saved.returnDay, swap.returnDay)
+            XCTAssertEqual(store.undoOffer?.text, SwapText.outcome(response))
+            XCTAssertEqual(TodayRequest.pick(store.data.swaps, pending: store.pendingSwaps, answered: swap.id), .answered(saved))
+            store.undo()
+            let back = try XCTUnwrap(store.data.swaps.first)
+            XCTAssertEqual(back.response, .pending)
+            XCTAssertNil(back.respondedOn)
+            XCTAssertEqual(TodayRequest.pick(store.data.swaps, pending: store.pendingSwaps, answered: swap.id), .open(back))
+        }
+        store.update { $0.answerSwap(UUID(), .accepted, on: CivilDay(2027, 3, 10)) }
+        XCTAssertEqual(store.data.swaps.first?.response, .pending, "unbekannte Anfrage ändert nichts")
+    }
+
+    /// Nur wer gefragt wurde, stimmt hier zu; danach rückt die nächste Anfrage erst nach „Fertig“ nach.
+    func testOnlyRequestsToMeGetButtons() {
+        let mine = request(12, by: .me), first = request(14), second = request(16)
+        XCTAssertNil(TodayRequest.pick([mine], pending: [mine], answered: nil))
+        XCTAssertNil(TodayRequest.pick([], pending: [], answered: UUID()))
+        XCTAssertEqual(TodayRequest.pick([mine, first, second], pending: [mine, first, second], answered: nil), .open(first))
+        var done = first
+        done.response = .accepted
+        XCTAssertEqual(TodayRequest.pick([mine, done, second], pending: [mine, second], answered: first.id), .answered(done))
+        XCTAssertNil(TodayRequest.answered(done).openID)
+        XCTAssertEqual(TodayRequest.pick([mine, done, second], pending: [mine, second], answered: nil), .open(second))
+    }
+
+    /// Was mit Knöpfen oben steht, steht nicht noch einmal unter „Noch offen“; die Zeile nennt den Tag dafür.
+    func testShownRequestIsNotListedTwice() throws {
+        let store = DataStore(folder: place, holidayFile: nil)
+        store.freeze(at: CivilDay(2027, 3, 10).date(minutes: 600))
+        let mine = request(12, by: .me), asked = request(14)
+        store.update { $0.swaps = [mine, asked] }
+        let rest = OpenItem.all(store, hidden: asked.id)
+        XCTAssertFalse(rest.contains { $0.id == asked.id.uuidString })
+        let row = try XCTUnwrap(rest.first { $0.id == mine.id.uuidString })
+        XCTAssertEqual(row.back?.contains(Fmt.dayShort(CivilDay(2027, 3, 19))), true)
+        XCTAssertTrue(OpenItem.all(store).contains { $0.id == asked.id.uuidString })
+    }
+
     func testPhotoThatCannotBeWrittenKeepsTheOldOne() throws {
         let store = DataStore(folder: place, holidayFile: nil)
         XCTAssertTrue(store.saveExpense(expense(), photo: image))

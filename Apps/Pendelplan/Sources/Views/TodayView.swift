@@ -65,10 +65,14 @@ struct TodayView: View {
     @State private var editPack = false
     @State private var showWizard = false
     @State private var showOpen = false
+    /// Die eben hier beantwortete Anfrage: Bis „Fertig“ steht an ihrer Stelle der Weg zur Nachricht.
+    @State private var answered: UUID?
+    @State private var message: ShareItems?
     /// Sichtbare Höhe über dem Foto-Knopf.
     @State private var room: CGFloat = 0
 
     private var today: CivilDay { store.today }
+    private var request: TodayRequest? { TodayRequest.pick(store.data.swaps, pending: store.pendingSwaps, answered: answered) }
 
     var body: some View {
         Group {
@@ -81,30 +85,34 @@ struct TodayView: View {
         .sheet(isPresented: $editPack) { PackListSheet() }
         .sheet(isPresented: $showWizard) { PlanWizard(onDone: {}) }
         .sheet(isPresented: $showOpen) {
-            OpenItemsSheet { target in
+            OpenItemsSheet(hidden: request?.openID) { target in
                 showOpen = false
                 onOpenTab(target)
             }
         }
+        .sheet(item: $message) { ShareSheet(items: $0.items) }
+        .onChange(of: store.today) { answered = nil }
     }
 
     // MARK: Mit Plan
 
     private func withPlan(_ calculator: PlanCalculator) -> some View {
         let large = typeSize.isAccessibilitySize
+        let request = self.request
         return FooterPage(isPinned: true) {
-            // Bei großer Schrift bliebe sonst eine Zeile zum Einpacken halb unter dem Knopf stehen.
-            FoldColumn(isActive: large) {
+            // Bei großer Schrift oder mit einer Anfrage bliebe sonst eine Zeile halb unter dem Knopf stehen.
+            FoldColumn(isActive: large || request != nil) {
                 hero(calculator)
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 12)
                     .padding(.bottom, large ? 12 : 30)
                 StayStreet(calculator: calculator, today: today, names: store.houseNames,
-                           look: large ? .large : .today(room: room)) { showDay = $0 }
+                           look: large ? .large : .today(room: room, hasRequest: request != nil)) { showDay = $0 }
                     .takesSlack()
                 Group {
                     packing(calculator)
-                    openItems
+                    if let request { requestRows(request) }
+                    openItems(hidden: request?.openID)
                     events
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -213,17 +221,68 @@ struct TodayView: View {
         }
     }
 
+    // MARK: Anfrage
+
+    /// Eine Anfrage an mich: wer die Kinder wann möchte, was dafür zurückkommt, und gleich die Antwort. Beide Knöpfe sind ruhig, der
+    /// eine Hauptknopf der Seite bleibt der für das Foto. Jeder Teil ist eine eigene Zeile der Spalte.
+    @ViewBuilder
+    private func requestRows(_ request: TodayRequest) -> some View {
+        let other = store.name(.other)
+        switch request {
+        case .open(let swap):
+            let wish = SwapText.wish(swap, other: other)
+            // Der Grund steht im Tagesblatt, das die Zeile öffnet.
+            ArrowRow(text: wish, detail: SwapText.back(swap, other: other), mark: HouseMark(swap.newCaretaker, isPlanned: true)) {
+                showDay = swap.range.start
+            }
+            .padding(.top, 10)
+            ButtonPair {
+                Button(T("swap.me.no")) { answer(swap, .declined) }.buttonStyle(.smallSoft).accessibilityHint(wish)
+            } second: {
+                Button(T("swap.me.yes")) { answer(swap, .accepted) }.buttonStyle(.smallSoft).accessibilityHint(wish)
+            }
+            .padding(.top, 4)
+        case .answered(let swap):
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 12) {
+                    SectionTitle(SwapText.outcome(swap.response)).frame(maxWidth: .infinity, alignment: .leading)
+                    TextButton(T("common.done")) { answered = nil }
+                }
+                .frame(minHeight: Style.tap)
+                Text(T("swap.told.other", other))
+                    .font(Style.text(.subheadline))
+                    .foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 10)
+            Button { message = ShareItems(items: [SwapText.reply(swap)]) } label: {
+                Label(T("swap.send.answer"), systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.smallSoft)
+            .padding(.top, 10)
+        }
+    }
+
+    /// Antwort speichern, mit „Rückgängig“ am unteren Rand.
+    private func answer(_ swap: SwapRequest, _ response: SwapResponse) {
+        Haptics.success()
+        let today = store.today
+        store.remove(SwapText.outcome(response)) { $0.answerSwap(swap.id, response, on: today) }
+        answered = swap.id
+    }
+
     // MARK: Noch offen
 
-    /// Höchstens eine Zeile ohne Überschrift, wie unter „Plan“; bei mehr steht „3 offen“ und führt zur Liste.
+    /// Höchstens eine Zeile ohne Überschrift, wie unter „Plan“; bei mehr steht „3 offen“ und führt zur Liste. `hidden`: die Anfrage, die
+    /// schon mit ihren Knöpfen darüber steht.
     @ViewBuilder
-    private var openItems: some View {
-        let items = OpenItem.all(store)
+    private func openItems(hidden: UUID?) -> some View {
+        let items = OpenItem.all(store, hidden: hidden)
         if let first = items.first {
             Group {
                 if items.count == 1 {
-                    // Der Grund eines Tauschwunschs steht im Tagesblatt, die Zeile nennt nur Person und Tag.
-                    ArrowRow(text: first.text, detail: first.day == nil ? first.detail : nil, mark: first.mark) {
+                    // Der Grund eines Tauschwunschs steht im Tagesblatt, die Zeile nennt nur Person und Tage.
+                    ArrowRow(text: first.text, detail: first.day == nil ? first.detail : first.back, mark: first.mark) {
                         // Eine Anfrage öffnet gleich ihren Tag, dort steht die Antwort.
                         if let day = first.day { showDay = day } else { onOpenTab(first.tab) }
                     }
@@ -289,11 +348,31 @@ private struct TodayRoom: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
+/// Die Tauschanfrage, die auf „Heute“ mit ihren Knöpfen steht: die eben beantwortete, sonst die nächste offene an mich. Eigene Anfragen
+/// beantwortet der andere Elternteil; sie bleiben eine Zeile unter „Noch offen“.
+enum TodayRequest: Equatable {
+    case open(SwapRequest)
+    case answered(SwapRequest)
+
+    /// `pending` ist nach Tag sortiert. Nach „Rückgängig“ ist die beantwortete Anfrage wieder offen.
+    static func pick(_ swaps: [SwapRequest], pending: [SwapRequest], answered: UUID?) -> TodayRequest? {
+        if let answered, let swap = swaps.first(where: { $0.id == answered }), swap.response != .pending { return .answered(swap) }
+        return pending.first { $0.requestedBy == .other }.map { TodayRequest.open($0) }
+    }
+
+    var openID: UUID? {
+        if case .open(let swap) = self { return swap.id }
+        return nil
+    }
+}
+
 /// Was auf eine Antwort oder Angabe von mir wartet.
 struct OpenItem: Identifiable {
     let id: String
     let text: String
     var detail: String?
+    /// Bei einer Anfrage: der Tag, der dafür zurückkommt.
+    var back: String?
     var mark: HouseMark?
     /// Reiter, in dem man es erledigt.
     let tab: String
@@ -301,11 +380,12 @@ struct OpenItem: Identifiable {
     var day: CivilDay?
 
     @MainActor
-    static func all(_ store: DataStore) -> [OpenItem] {
+    static func all(_ store: DataStore, hidden: UUID? = nil) -> [OpenItem] {
         var result: [OpenItem] = []
-        for swap in store.pendingSwaps {
+        for swap in store.pendingSwaps where swap.id != hidden {
             result.append(OpenItem(id: swap.id.uuidString, text: SwapText.wish(swap, other: store.name(.other)),
-                                   detail: swap.note.isEmpty ? nil : swap.note,
+                                   detail: SwapText.summary(swap, other: store.name(.other)),
+                                   back: SwapText.back(swap, other: store.name(.other)),
                                    mark: HouseMark(swap.newCaretaker, isPlanned: true), tab: "plan",
                                    day: swap.range.start))
         }
@@ -326,13 +406,15 @@ struct OpenItem: Identifiable {
 struct OpenItemsSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// Steht schon mit Knöpfen auf „Heute“.
+    var hidden: UUID?
     let onOpenTab: (String) -> Void
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(OpenItem.all(store)) { item in
+                    ForEach(OpenItem.all(store, hidden: hidden)) { item in
                         ArrowRow(text: item.text, detail: item.detail, mark: item.mark) { onOpenTab(item.tab) }
                             .rowRule()
                     }
