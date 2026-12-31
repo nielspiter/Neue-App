@@ -559,6 +559,8 @@ enum DinerGoal: String, CaseIterable, Identifiable {
 
     var title: String { T("goal.\(rawValue)") }
     var subtitle: String { T("goal.\(rawValue).sub") }
+    /// Zweite Hälfte des Titels „Normaler Hunger, leichter essen“.
+    var satz: String { T("goal.satz.\(rawValue)") }
     /// Zwei, drei Worte auf dem Teller, damit man vor dem Tippen weiß, was gemeint ist.
     var shortReason: String { T("goal.\(rawValue).short") }
     var symbol: String {
@@ -672,6 +674,8 @@ enum Hunger: String, CaseIterable, Identifiable {
     case light, normal, big
     var id: String { rawValue }
     var title: String { T("hunger.\(rawValue)") }
+    /// Für den Titel „Normaler Hunger, leichter essen“.
+    var satz: String { T("hunger.satz.\(rawValue)") }
     /// Kurz für die Liste bei großer Schrift: „Groß“ statt „Großer Hunger“.
     var shortTitle: String { self == .big ? T("hunger.big.short") : title }
     var promptValue: String {
@@ -1149,6 +1153,15 @@ enum MenuInsights {
         case ..<1: return T("table.free.none")
         case 1: return T("table.free.one")
         default: return T("table.free.many", left)
+        }
+    }
+
+    /// Dasselbe kurz, für die gemeinsame Zeile auf kleinen iPhones.
+    static func freeTextShort(_ left: Int) -> String {
+        switch left {
+        case ..<1: return T("table.free.none.short")
+        case 1: return T("table.free.one.short")
+        default: return T("table.free.many.short", left)
         }
     }
 

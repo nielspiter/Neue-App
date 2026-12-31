@@ -105,4 +105,73 @@ final class LookVariantTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Gedeck (neue Gestaltung)
+
+    private let gedeckFlaechen = [CGSize(width: 375, height: 286), CGSize(width: 375, height: 316), CGSize(width: 393, height: 351),
+                                  CGSize(width: 420, height: 372), CGSize(width: 440, height: 372)]
+
+    /// Jeder Teller hat rundum mindestens 44 Punkt zum Antippen, und alles bleibt samt Besteck auf dem Tuch.
+    func testNestedPlatesKeepTapAreas() {
+        for size in gedeckFlaechen {
+            let masse = Gedeckmasse(size)
+            let big: CGFloat = masse.durchmesser(.big), normal: CGFloat = masse.durchmesser(.normal), light: CGFloat = masse.durchmesser(.light)
+            XCTAssertGreaterThanOrEqual((big - normal) / 2, 44, "\(size)")
+            XCTAssertGreaterThanOrEqual((normal - light) / 2, 44, "\(size)")
+            XCTAssertGreaterThanOrEqual(light, 80, "\(size)")
+            XCTAssertLessThan(big + 20, size.height)
+            // Besteck, siehe `Besteck(anteil: 0.7, luft: 7)`: Gabel 0,155 und Messer 0,109 so breit wie hoch, beide etwas nach rechts gerückt.
+            let hoehe: CGFloat = big * 0.7
+            let versatz: CGFloat = hoehe * 0.015
+            XCTAssertGreaterThan(size.width / 2 - big / 2 - 7 - hoehe * 0.155 + versatz, 3, "\(size)")
+            XCTAssertLessThan(size.width / 2 + big / 2 + 7 + hoehe * 0.109 + versatz, size.width - 3, "\(size)")
+        }
+    }
+
+    /// Jedes Wort steht im freien Rand seines Tellers und bleibt in allen Sprachen gut lesbar.
+    func testNestedPlateWordsFitInEveryLanguage() {
+        for size in gedeckFlaechen {
+            let masse = Gedeckmasse(size)
+            for (stufe, innen) in [(Hunger.big, Hunger.normal), (.normal, .light)] {
+                XCTAssertGreaterThan(masse.textlage(stufe) - 8, masse.durchmesser(innen) / 2 + 2)
+                XCTAssertLessThan(masse.textlage(stufe) + 12, masse.durchmesser(stufe) / 2 - 7)
+            }
+            for language in AppLanguageChoice.supported {
+                for stufe in Hunger.allCases {
+                    let wort: String = AppLanguageChoice.text("hunger.\(stufe.rawValue)", language: language)
+                    let groesse: CGFloat = Zeilenmass.groesse([wort], wunsch: 17, breite: masse.textbreite(stufe))
+                    XCTAssertGreaterThanOrEqual(groesse, 13, "\(language) \(wort) \(size)")
+                }
+            }
+        }
+    }
+
+    /// Das Tuch gibt nach, damit alles ohne Rollen passt; bei wenig Platz bleibt es groß genug für die Teller.
+    func testClothTakesTheRemainingSpace() {
+        XCTAssertEqual(Gedeckmasse.hoehen([150, 9, 62, 48], ausschnitt: 580), [150, 320, 62, 48])
+        XCTAssertEqual(Gedeckmasse.hoehen([180, 9, 74, 52, 53], ausschnitt: 760), [180, 372, 74, 52, 53])
+        XCTAssertEqual(Gedeckmasse.hoehen([300, 9, 74, 48], ausschnitt: 580), [300, 286, 74, 48])
+        XCTAssertEqual(Gedeckmasse.hoehen([300], ausschnitt: 580), [300])
+    }
+
+    /// Titel aus Hunger und Ziel: jede Zeile passt auf dem kleinsten iPhone, ohne dass ein Wort bricht.
+    func testOrderTitleFitsInEveryLanguage() {
+        let breite: CGFloat = (375 - 48) * 0.94
+        for language in AppLanguageChoice.supported {
+            for stufe in Hunger.allCases {
+                for ziel in DinerGoal.allCases {
+                    let zeilen: [String] = [AppLanguageChoice.text("hunger.satz.\(stufe.rawValue)", language: language) + ",",
+                                            AppLanguageChoice.text("goal.satz.\(ziel.rawValue)", language: language)]
+                    XCTAssertFalse(zeilen.contains { $0.contains("satz.") }, language)
+                    XCTAssertGreaterThanOrEqual(Zeilenmass.groesse(zeilen, wunsch: 28, breite: breite), 24, "\(language) \(zeilen)")
+                }
+            }
+        }
+    }
+
+    func testShortFreeText() {
+        XCTAssertEqual(MenuInsights.freeTextShort(0), T("table.free.none.short"))
+        XCTAssertEqual(MenuInsights.freeTextShort(1), T("table.free.one.short"))
+        XCTAssertEqual(MenuInsights.freeTextShort(2), T("table.free.many.short", 2))
+    }
 }

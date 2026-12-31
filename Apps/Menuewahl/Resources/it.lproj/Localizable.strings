@@ -393,3 +393,14 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
+"hunger.satz.light" = "Poca fame";
+"hunger.satz.normal" = "Fame normale";
+"hunger.satz.big" = "Tanta fame";
+"goal.satz.lighter" = "mangiare più leggero";
+"goal.satz.muscle" = "più proteine";
+"goal.satz.balanced" = "gusto con equilibrio";
+"table.limits.none" = "Ancora nessuna preferenza";
+"table.pdf.short" = "Menù in PDF";
+"table.free.none.short" = "Premium";
+"table.free.one.short" = "Ancora 1 gratis";
+"table.free.many.short" = "Ancora %d gratis";

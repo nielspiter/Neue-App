@@ -138,6 +138,15 @@ enum ScreenshotSupport {
     /// `-shotScan YES -shotScanOff YES`: die Seite „Zurzeit nicht möglich“.
     static var showsScanOff: Bool { UserDefaults.standard.bool(forKey: "shotScanOff") }
 
+    /// `-shotFreeLeft 0`: „Am Tisch“ (neue Gestaltung) so, als wären noch so viele Karten gratis. Nur die Anzeige, nur in Debug.
+    static var freeLeft: Int? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotFreeLeft").flatMap { Int($0) }
+        #else
+        return nil
+        #endif
+    }
+
     /// Selbst erzeugtes Beispielfoto der Karte „Trattoria da Lucia“ (Resources/Samples/LIZENZEN.md),
     /// nur bei automatischen Bildschirmfotos statt des einfarbigen Platzhalters.
     static var sampleMenu: UIImage? {

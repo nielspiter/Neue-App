@@ -269,10 +269,14 @@ struct Wahlkreis: View {
 /// Gabel links und Messer rechts neben einem Teller, in natürlicher Größe dazu.
 struct Besteck: View {
     let durchmesser: CGFloat
+    /// Höhe im Verhältnis zum Teller.
+    var anteil: CGFloat = 0.86
+    /// Fester Abstand zum Teller; ohne Angabe wächst er mit.
+    var luft: CGFloat?
 
-    private var hoehe: CGFloat { durchmesser * 0.86 }
+    private var hoehe: CGFloat { durchmesser * anteil }
     /// Neben dem Ring des gewählten Tellers bleibt Luft.
-    private var abstand: CGFloat { max(durchmesser * 0.045, 9) }
+    private var abstand: CGFloat { luft ?? max(durchmesser * 0.045, 9) }
     /// Der schmale Gabelstiel steht weiter vom Teller weg als das gerade Messer. Beides etwas nach rechts gerückt,
     /// ist die engste Stelle auf beiden Seiten gleich weit vom Auswahlring entfernt (an den Bildern gemessen).
     private var ausgleich: CGFloat { hoehe * 0.015 }

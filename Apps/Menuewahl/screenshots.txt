@@ -9,6 +9,12 @@ light
 01b-frage-ziel -shotStage 0 -shotQuestion 0
 01c-frage-achten -shotStage 0 -shotQuestion 1
 02-am-tisch -shotStage 2 -seedDemo YES
+# „Gedeck“: neue Gestaltung von „Am Tisch“.
+02-am-tisch-neu -shotStage 2 -seedDemo YES -lookVariant bold
+02-am-tisch-wenig-neu -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger light
+02-am-tisch-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big
+02-am-tisch-leer-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotProfile none
+02-am-tisch-ohne-gratis-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotFreeLeft 0
 # Karte fotografiert, noch nichts gewählt: neue Gestaltung, zum Vergleich die bisherige.
 02n-noch-nichts-gewaehlt-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold
 02o-noch-nichts-gewaehlt-bisher -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant classic
@@ -41,6 +47,9 @@ light
 g14-notiz-unklar-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotProfile none -shotNote Reizdarm -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g14b-notiz-bestellen-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -shotProfile none -shotNote Reizdarm -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-am-tisch-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07b-am-tisch-neu-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -lookVariant bold -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07p-am-tisch-neu-pl-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -appLanguage pl -AppleLanguages (pl)
 07n-noch-nichts-gewaehlt-gross -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -61,6 +70,8 @@ g13-allergien-gross -shotStage 2 -seedDemo YES -startTab profile -shotPage restr
 g13d-sprache-gross -shotStage 2 -seedDemo YES -startTab profile -shotPage language -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-am-tisch-dunkel -shotStage 2 -seedDemo YES
+08-am-tisch-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+08-am-tisch-gross-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big
 08n-noch-nichts-gewaehlt-dunkel-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold
 d1-einstieg-dunkel -shotStage 0
 d3-ergebnis-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES
@@ -91,6 +102,7 @@ l-en-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotO
 l-en-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage en -AppleLanguages (en)
 l-en-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage en -AppleLanguages (en)
 l-fr-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage fr -AppleLanguages (fr)
+l-fr-1-am-tisch-neu-fr -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big -appLanguage fr -AppleLanguages (fr)
 l-fr-1n-noch-nichts-gewaehlt-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold -appLanguage fr -AppleLanguages (fr)
 l-fr-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage fr -AppleLanguages (fr)
 l-fr-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage fr -AppleLanguages (fr)
@@ -116,12 +128,14 @@ l-pt-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotO
 l-pt-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage pt -AppleLanguages (pt)
 l-pt-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage pt -AppleLanguages (pt)
 l-nl-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage nl -AppleLanguages (nl)
+l-nl-1-am-tisch-neu-nl -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big -appLanguage nl -AppleLanguages (nl)
 l-nl-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage nl -AppleLanguages (nl)
 l-nl-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage nl -AppleLanguages (nl)
 l-nl-4-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -appLanguage nl -AppleLanguages (nl)
 l-nl-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage nl -AppleLanguages (nl)
 l-nl-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage nl -AppleLanguages (nl)
 l-pl-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage pl -AppleLanguages (pl)
+l-pl-1-am-tisch-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big -appLanguage pl -AppleLanguages (pl)
 l-pl-1n-noch-nichts-gewaehlt-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold -appLanguage pl -AppleLanguages (pl)
 l-pl-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage pl -AppleLanguages (pl)
 l-pl-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage pl -AppleLanguages (pl)
@@ -132,6 +146,11 @@ l-pl-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage pl -AppleLa
 klein
 k1-einstieg-klein -shotStage 0
 k2-am-tisch-klein -shotStage 2 -seedDemo YES
+k2-am-tisch-klein-neu -shotStage 2 -seedDemo YES -lookVariant bold
+k2-am-tisch-klein-ohne-gratis-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotFreeLeft 0
+k2-am-tisch-klein-neu-nl -shotStage 2 -seedDemo YES -lookVariant bold -appLanguage nl -AppleLanguages (nl)
+k2-am-tisch-klein-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -appLanguage pl -AppleLanguages (pl)
+k2-am-tisch-klein-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 k2n-noch-nichts-gewaehlt-klein-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold
 k2f-am-tisch-klein-fr -shotStage 2 -seedDemo YES -appLanguage fr -AppleLanguages (fr)
 k2g-noch-nichts-gewaehlt-klein-fr-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold -appLanguage fr -AppleLanguages (fr)

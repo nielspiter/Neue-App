@@ -393,3 +393,14 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"hunger.satz.light" = "Pouca fome";
+"hunger.satz.normal" = "Fome normal";
+"hunger.satz.big" = "Muita fome";
+"goal.satz.lighter" = "comer mais leve";
+"goal.satz.muscle" = "mais proteína";
+"goal.satz.balanced" = "prazer equilibrado";
+"table.limits.none" = "Ainda sem preferências";
+"table.pdf.short" = "Ementa em PDF";
+"table.free.none.short" = "Premium";
+"table.free.one.short" = "Resta 1 grátis";
+"table.free.many.short" = "Restam %d grátis";
