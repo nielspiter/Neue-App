@@ -101,12 +101,14 @@ struct Z2PlateStackLayout: Equatable {
         let top: CGFloat = stackTop(plates: goalPlates) - Self.planGap
         var out: [CGPoint] = []
         for point in points {
-            if point.x > edge, point.y > top {
-                if let last = out.last, last.x < edge {
-                    let share: CGFloat = (edge - last.x) / (point.x - last.x)
-                    out.append(CGPoint(x: edge, y: last.y + (point.y - last.y) * share))
+            // Entschieden wird am Rand selbst, nicht am nächsten Punkt: Der kann schon über dem Stapel liegen.
+            if point.x > edge, let last = out.last, last.x < edge {
+                let share: CGFloat = (edge - last.x) / (point.x - last.x)
+                let height: CGFloat = last.y + (point.y - last.y) * share
+                if height > top {
+                    out.append(CGPoint(x: edge, y: height))
+                    break
                 }
-                break
             }
             out.append(point)
         }
@@ -237,10 +239,6 @@ struct Z2PlateStackChart: View {
 
     // MARK: Teller
 
-    /// Rand jedes Tellers: Weiß auf fast Weiß bleibt erkennbar, und im Stapel zählt jeder Teller. Im Dunkeln eine dunkle Fuge.
-    private static let rim = SurfaceColor(light: 0x8E9AB3, dark: 0x3B4763)
-    private static let goalRim = SurfaceColor(light: 0x5F78CF, dark: 0x7F95E6)
-
     @ViewBuilder private func plate(_ image: UIImage?, size: CGSize) -> some View {
         if let image {
             Image(uiImage: image).resizable().interpolation(.high).frame(width: size.width, height: size.height)
@@ -261,12 +259,15 @@ struct Z2PlateStackChart: View {
     }
 
     private func plates(_ count: Int, layout: Z2PlateStackLayout, isServed: Bool, isGoal: Bool = false) -> some View {
-        let tint: Color = isGoal ? Z2PlateTone.piece.color : Color.white
-        let line: Color = isGoal ? Self.goalRim.color : Self.rim.color
+        let line: Color = isGoal ? Z2PlateTone.goalRim.color : Z2PlateTone.rim.color
         return ZStack(alignment: .topLeading) {
             ForEach(0..<max(count, 0), id: \.self) { index in
                 ZStack(alignment: .topLeading) {
-                    plate(Self.plain, size: layout.image).colorMultiply(tint)
+                    if isGoal {
+                        plate(Self.plain, size: layout.image).colorMultiply(Z2PlateTone.piece.color)
+                    } else {
+                        plate(Self.plain, size: layout.image)
+                    }
                     rim(layout.image, color: line)
                 }
                 .offset(y: layout.imageTop(index))

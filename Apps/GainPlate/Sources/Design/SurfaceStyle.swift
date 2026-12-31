@@ -425,6 +425,9 @@ enum Z2PlateTone {
     static let porcelainShade = SurfaceColor(light: 0xE9EDF4, dark: 0x182031)
     /// GP-0387: im Dunkeln ein ruhiges Blaugrau, etwas heller als das Porzellan, statt fast weiß.
     static let edge = SurfaceColor(light: 0xFFFFFF, dark: 0x3B4763)
+    /// Tellerstapel: Rand jedes Tellers, damit Weiß auf fast Weiß erkennbar bleibt; im Dunkeln eine dunkle Fuge. Im Zielstapel blau.
+    static let rim = SurfaceColor(light: 0x8E9AB3, dark: 0x3B4763)
+    static let goalRim = SurfaceColor(light: 0x5F78CF, dark: 0x7F95E6)
     /// Fläche des noch offenen Zielbereichs; sein Rand hat die Farbe `range`.
     static let goal = SurfaceColor(light: 0xD3ECDC, dark: 0x1F4A33)
     /// Rand eines Tages unter dem Zielbereich und die feine Kante des laufenden Tages.
