@@ -548,3 +548,7 @@
 "result.discard.yes" = "Ergebnis verwerfen";
 "me.rem.denied" = "Mitteilungen sind ausgeschaltet. Ohne sie kommt keine Erinnerung. Du kannst sie in den Einstellungen des iPhones erlauben.";
 "me.rem.settings" = "Einstellungen öffnen";
+"week.estimate" = "Schätzung, keine Diagnose.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

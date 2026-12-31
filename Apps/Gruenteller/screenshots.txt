@@ -29,6 +29,15 @@ light
 43-omega-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail omega3
 06-premium -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
 32-woche-englisch -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (en) -AppleLocale en_US
+# Neue Gestaltung (großer Teller, nur Testversionen); „morgen“ = vier Plätze frei
+02n-woche-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
+25n-woche-vier-frei-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold
+60n-woche-wochendosis-neu -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -lookVariant bold
+32n-woche-englisch-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -AppleLanguages (en) -AppleLocale en_US
+111n-woche-pl-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+111n-woche-pl-vier-frei-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+74n-woche-klein-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -shotBreite 320
+07n-woche-gross-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Größte Schrift
 07-woche-gross -shotStage 2 -seedDemo YES -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 12-woche-gross-weiter -shotStage 2 -seedDemo YES -startTab week -scrollTo nutrients -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -37,6 +46,8 @@ light
 35-premium-gross -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 36-einkauf-gross -shotStage 2 -seedDemo YES -startTab shop -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+08n-woche-dunkel-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
+25n-woche-vier-frei-dunkel-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold
 08-woche-dunkel -shotStage 2 -seedDemo YES -startTab week
 37-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg
 38-premium-dunkel -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES

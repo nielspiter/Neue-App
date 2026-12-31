@@ -547,3 +547,7 @@
 "result.discard.yes" = "Resultaat weggooien";
 "me.rem.denied" = "Meldingen staan uit, dus er komt geen herinnering. Je kunt ze toestaan in de instellingen van je iPhone.";
 "me.rem.settings" = "Open Instellingen";
+"week.estimate" = "Schatting, geen diagnose.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

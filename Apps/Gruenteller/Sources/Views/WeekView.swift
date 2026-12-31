@@ -21,8 +21,13 @@ struct WeekView: View {
     @State private var selected: Nutrient?
     @State private var showQuick = false
     @State private var pageEnd: CGFloat = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Sichtbare Fläche über den Knöpfen: Danach richtet sich der Teller der neuen Gestaltung.
+    @State private var page = CGSize.zero
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung, nur in Testversionen; bei größter Schrift bleibt der bisherige Aufbau.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge }
     private var targets: NutrientTargets { targetsStore.current }
     /// Unterkante für ganze Zeilen: über dem Auslauf des Knopfs. Bei größter Schrift rollen die hohen Zeilen durch.
     private var line: WholeLine {
@@ -40,7 +45,7 @@ struct WeekView: View {
                 ScrollViewReader { scroller in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            if isLarge { largeTop(plate) } else { top(plate) }
+                            if isLarge { largeTop(plate) } else if isBold && !isNew(plate) { boldTop(plate) } else { top(plate) }
                             more(plate.week)
                         }
                         .padding(.horizontal, Gruen.margin)
@@ -55,6 +60,10 @@ struct WeekView: View {
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageEnd = $0 }
+                // „Rückgängig“ macht die Seite kurz niedriger; der Teller behält dabei seine Größe.
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                    page = CGSize(width: size.width, height: max(page.height, size.height))
+                }
                 UndoBar()
                 actions
             }
@@ -92,6 +101,7 @@ struct WeekView: View {
         } else {
             NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.words)
                 .padding(.top, 10)
+            EstimateNote().padding(.top, 2)
         }
         VStack(spacing: 0) {
             if let food = suggestion(plate.week) {
@@ -102,6 +112,34 @@ struct WeekView: View {
         }
         .padding(.top, 14)
         notes(plate.week)
+    }
+
+    /// Neue Gestaltung: großer Teller ganz im Bild, die Schrift liegt in den Feldern.
+    @ViewBuilder
+    private func boldTop(_ plate: WeekPlate) -> some View {
+        let food: GapFoods.Food? = suggestion(plate.week)
+        Text(T("week.range", WeekLabel.range(from: plate.week.weekStart, wide: true)))
+            .font(.subheadline)
+            .foregroundStyle(Gruen.mute)
+        Text(title(plate.week))
+            .font(.title.weight(.semibold))
+            .tracking(-0.7)
+            .foregroundStyle(Gruen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 2)
+        SetPlate(plate: plate, plus: plus(plate.week), hasBowl: food?.id == "iodsalt", width: max(page.width - Gruen.margin * 2, 240),
+                 viewport: page.height, onTap: { select($0) })
+            .padding(.top, 8)
+        VStack(spacing: 0) {
+            if let food {
+                suggestionRow(food)
+                if !targets.supplements.isEmpty { Rule() }
+            }
+            supplementRows
+        }
+        .padding(.top, 2)
+        notes(plate.week, top: 8)
     }
 
     /// Noch nie etwas eingetragen: Ein blasser Beispielteller zeigt, was hier entsteht.
@@ -239,7 +277,7 @@ struct WeekView: View {
     // MARK: Hinweise
 
     @ViewBuilder
-    private func notes(_ week: WeekStatus) -> some View {
+    private func notes(_ week: WeekStatus, top: CGFloat = 24) -> some View {
         let care = CareNotes.week(week, targets: targets)
         if !care.isEmpty {
             VStack(spacing: 8) { ForEach(care, id: \.self) { NoteCard($0) } }.padding(.top, 20)
@@ -250,7 +288,7 @@ struct WeekView: View {
             if week.uncertainCount > 0 { SmallPrint(T("week.uncertain", week.uncertainCount, week.plateCount)) }
         }
         .modifier(line)
-        .padding(.top, 24)
+        .padding(.top, top)
     }
 
     // MARK: Weiter unten

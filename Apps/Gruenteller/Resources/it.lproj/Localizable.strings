@@ -547,3 +547,7 @@
 "result.discard.yes" = "Scarta il risultato";
 "me.rem.denied" = "Le notifiche sono disattivate, quindi non arriverà alcun promemoria. Puoi consentirle nelle impostazioni dell’iPhone.";
 "me.rem.settings" = "Apri Impostazioni";
+"week.estimate" = "Stima, non una diagnosi.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

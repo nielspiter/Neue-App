@@ -547,3 +547,7 @@
 "result.discard.yes" = "Abandonner le résultat";
 "me.rem.denied" = "Les notifications sont désactivées, aucun rappel n’arrivera. Tu peux les autoriser dans les réglages de l’iPhone.";
 "me.rem.settings" = "Ouvrir les réglages";
+"week.estimate" = "Estimation, pas un diagnostic.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

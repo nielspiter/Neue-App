@@ -547,3 +547,7 @@
 "result.discard.yes" = "Descartar resultado";
 "me.rem.denied" = "As notificações estão desligadas, por isso não chega nenhum lembrete. Podes permiti-las nas definições do iPhone.";
 "me.rem.settings" = "Abrir Definições";
+"week.estimate" = "Estimativa, não é um diagnóstico.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

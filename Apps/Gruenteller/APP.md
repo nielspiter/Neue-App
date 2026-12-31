@@ -65,6 +65,13 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 `frei` (Gratis-Fotos aufgebraucht), `wochendosis`, `schwanger`, `algen`, `algenjod`. Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`,
 `-shotAlgen YES` (Ergebnis mit Algen und B12-Frage), `-shotOhneKI YES` (ohne Adresse der Auswertung), `-shotBreite 320` (schmales iPhone).
 
+## Neue Gestaltung zum Testen
+Die Woche gibt es zusätzlich mit großem Teller (`Sources/Views/SetPlate.swift`, Anordnung der Schrift `Sources/PlateLabels.swift`): Name, Stufe und Maßstab stehen
+in den Feldern, über Fotos als kleines Schild ganz außen, sonst als freie Schrift. Der Teller ist immer ganz im Bild. Das Schälchen liegt nur daneben, wenn der Vorschlag
+Jodsalz ist, und berührt die Schrift nie. Passt ein Wort nicht (lange Namen anderer Sprachen, sehr große Schrift), stehen alle Namen außen wie bisher; Bedienungshilfen-Schriftgrößen
+und der allererste Start: bisheriger Aufbau. „Schätzung, keine Diagnose“ steht in beiden Fassungen direkt am Teller. Umschalten: Ich, letzte Zeile, nur in Testversionen
+(`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Grünteller“ ist ein Arbeitsname.
 - Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).

@@ -547,3 +547,7 @@
 "result.discard.yes" = "Descartar resultado";
 "me.rem.denied" = "Las notificaciones están desactivadas, así que no llegará ningún aviso. Puedes permitirlas en los ajustes del iPhone.";
 "me.rem.settings" = "Abrir ajustes";
+"week.estimate" = "Estimación, no es un diagnóstico.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

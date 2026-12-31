@@ -547,3 +547,7 @@
 "result.discard.yes" = "Odrzuć wynik";
 "me.rem.denied" = "Powiadomienia są wyłączone, więc przypomnienie nie przyjdzie. Możesz je włączyć w ustawieniach iPhone’a.";
 "me.rem.settings" = "Otwórz Ustawienia";
+"week.estimate" = "Szacunek, nie diagnoza.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

@@ -246,6 +246,8 @@ struct FieldMotifView: View {
     let gap: CGFloat
     /// Auf sehr kleinen Tellern wären Wörter nicht lesbar, dort steht ein Besteck-Zeichen.
     var showsNames = true
+    /// Platz für Schrift im Feld: siehe `PlateView.leavesRoom`.
+    var leavesRoom = false
 
     var body: some View {
         ZStack {
@@ -260,6 +262,8 @@ struct FieldMotifView: View {
         switch motif {
         case .picture(let picture):
             image(picture).clipShape(PlateWedge(index: index, reach: reach, gap: gap))
+        case _ where leavesRoom:
+            EmptyView()
         case .name(let name) where showsNames:
             Text(name)
                 .font(.system(size: min(max(radius * 0.122, 11), 18), weight: .semibold))
@@ -286,8 +290,14 @@ struct FieldMotifView: View {
 
     private func image(_ picture: IngredientPicture) -> some View {
         let filled = radius * reach
-        let side = filled * (picture.isSingle ? 0.6 : 1.2)
         let distance: CGFloat = picture.isSingle ? 0.68 : 0.58
+        var side: CGFloat = filled * (picture.isSingle ? 0.6 : 1.2)
+        var spot: CGSize = place(distance * reach)
+        if leavesRoom && picture.isSingle {
+            let single = PlateLabels.single(index: index, filled: filled)
+            side = single.side
+            spot = CGSize(width: single.center.x, height: single.center.y)
+        }
         return Color.clear
             .overlay {
                 if let image = PlatePhotos.ingredient(picture) {
@@ -295,7 +305,7 @@ struct FieldMotifView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: side, height: side)
-                        .offset(place(distance * reach))
+                        .offset(spot)
                 }
             }
     }

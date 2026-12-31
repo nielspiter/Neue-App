@@ -548,3 +548,7 @@
 "result.discard.yes" = "Discard result";
 "me.rem.denied" = "Notifications are off, so no reminder will arrive. You can allow them in your iPhone settings.";
 "me.rem.settings" = "Open Settings";
+"week.estimate" = "An estimate, not a diagnosis.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

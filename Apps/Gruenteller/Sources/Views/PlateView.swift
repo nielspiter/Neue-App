@@ -85,6 +85,8 @@ struct PlateView: View {
     /// Worte je Feld für VoiceOver, z. B. „noch Platz“.
     var words: [Nutrient: String] = [:]
     var onTap: ((Nutrient) -> Void)?
+    /// Neue Gestaltung: Einzelne Dinge rücken zur Mitte und Namen bleiben weg, die Schrift legt `SetPlate` darüber.
+    var leavesRoom = false
 
     private var well: CGFloat { radius * 0.84 }
 
@@ -198,7 +200,7 @@ struct PlateView: View {
         if state.level > 0 {
             if isOwn {
                 FieldMotifView(motif: motifs[nutrient], index: index, radius: well, reach: target, gap: gap,
-                               showsNames: radius >= 80 && !plus.contains(nutrient))
+                               showsNames: radius >= 80 && !plus.contains(nutrient), leavesRoom: leavesRoom)
                     .opacity(whole == nil ? 1 : cut)
             } else if whole == nil {
                 if let image = pictures[nutrient] {

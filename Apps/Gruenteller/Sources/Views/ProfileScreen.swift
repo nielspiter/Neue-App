@@ -20,6 +20,7 @@ struct ProfileScreen: View {
 
     /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
     @AppStorage("gruen.shopDay") private var shopDay = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var path: [Page] = []
     @State private var pageEnd: CGFloat = 0
     @State private var notificationsOff = false
@@ -109,7 +110,34 @@ struct ProfileScreen: View {
             link(.person, T("me.person"), personText)
             Rule()
             link(.settings, T("me.settings"), "")
+            if LookVariant.isTestBuild {
+                Rule()
+                lookRow.modifier(line)
+            }
         }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung der Woche.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            FlexRow {
+                Text(T("look.title")).foregroundStyle(Gruen.ink).multilineTextAlignment(.leading)
+            } trailing: {
+                HStack(spacing: 8) {
+                    Text(chosen.title).foregroundStyle(Gruen.mute)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Gruen.mute).accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     private func link(_ page: Page, _ title: String, _ value: String) -> some View {
@@ -387,6 +415,7 @@ struct ProfileScreen: View {
         mealReminder = false
         shopDay = 0
         UserDefaults.standard.removeObject(forKey: FirstOffer.key)
+        LookVariant.reset()
         Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood", MealReminder.id])
     }
 }
