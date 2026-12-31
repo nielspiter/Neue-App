@@ -491,3 +491,5 @@
 "profile.custom.remove" = "Rimuovi %@";
 "profile.custom.full" = "Al massimo %d voci tue. Spurenfrei non cerca: %@";
 "profile.person.remove" = "Rimuovi persona";
+"pay.link.restore" = "Ripristina";
+"pay.link.terms" = "Condizioni";

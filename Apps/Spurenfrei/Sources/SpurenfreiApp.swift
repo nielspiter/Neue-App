@@ -19,13 +19,7 @@ struct SpurenfreiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in ShieldPlanView(profile: AllergyProfile(answers: answers), onContinue: next) },
-                main: { RootView() }
-            )
+            StartRoot()
             .environment(core)
             .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)

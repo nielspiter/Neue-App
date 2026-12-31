@@ -491,3 +491,5 @@
 "profile.custom.remove" = "Usuń: %@";
 "profile.custom.full" = "Najwyżej %d własnych wpisów. Spurenfrei nie szuka: %@";
 "profile.person.remove" = "Usuń osobę";
+"pay.link.restore" = "Przywróć";
+"pay.link.terms" = "Warunki";

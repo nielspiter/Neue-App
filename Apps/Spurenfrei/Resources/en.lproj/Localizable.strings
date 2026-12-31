@@ -491,3 +491,5 @@
 "profile.custom.remove" = "Remove %@";
 "profile.custom.full" = "No more than %d entries of your own. Spurenfrei does not look for: %@";
 "profile.person.remove" = "Remove person";
+"pay.link.restore" = "Restore";
+"pay.link.terms" = "Terms";

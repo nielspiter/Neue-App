@@ -50,20 +50,22 @@ struct RootView: View {
         .onChange(of: showScan) { _, open in if open { UndoCenter.shared.clear() } }
         .saveAlert(saveNotice, kind: SaveNotice.shared.kind)
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<AllergenAnalysis, CheckResultView>(
-                config: AppRecipe.scanConfig(mode: scanMode),
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                CheckResultView(
-                    images: scan.images, analysis: scan.output.cleaned, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    onShowCard: {
-                        tab = "card"
-                        scan.close()
-                    },
-                    onDone: scan.close
-                )
+            ScanGate(onClose: { showScan = false }) {
+                ScanFlowView<AllergenAnalysis, CheckResultView>(
+                    config: AppRecipe.scanConfig(mode: scanMode),
+                    countsAsScan: { $0.isUsable },
+                    onClose: { showScan = false }
+                ) { scan in
+                    CheckResultView(
+                        images: scan.images, analysis: scan.output.cleaned, isDemo: scan.isDemo,
+                        onRetake: scan.retake,
+                        onShowCard: {
+                            tab = "card"
+                            scan.close()
+                        },
+                        onDone: scan.close
+                    )
+                }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

@@ -491,3 +491,5 @@
 "profile.custom.remove" = "Quitar %@";
 "profile.custom.full" = "Como máximo %d entradas propias. Spurenfrei no busca: %@";
 "profile.person.remove" = "Quitar persona";
+"pay.link.restore" = "Restaurar";
+"pay.link.terms" = "Condiciones";

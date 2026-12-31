@@ -6,6 +6,33 @@ import PhotoCore
 @testable import Spurenfrei
 
 final class SpurenfreiTests: XCTestCase {
+    /// Kleines iPhone: Was über dem festen Knopf nicht mehr ganz passt, beginnt erst darunter.
+    @MainActor
+    func testNoBlockIsCutAboveTheFixedButton() {
+        let cut = WholeBlocks.tops([400, 60, 60, 80], viewport: 500)
+        XCTAssertEqual(cut.tops, [0, 400, 500, 560])
+        XCTAssertEqual(cut.total, 640)
+        XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "Passt genau")
+        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "Höher als der Ausschnitt")
+        XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: .infinity).tops, [0, 300])
+    }
+
+    /// Kleine Bezahlseite: Jahr zuerst, voller Preis; mit Gratis-Tagen steht der Tag der ersten Abbuchung dabei.
+    @MainActor
+    func testSmallPaywallNamesPriceAndFirstCharge() throws {
+        let plans = SmallPlan.samples(AppRecipe.config.subscriptions)
+        XCTAssertEqual(plans.map(\.isYearly), [true, false])
+        let yearly = try XCTUnwrap(plans.first)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let day = try XCTUnwrap(TextLanguage.calendar.date(byAdding: .day, value: yearly.trialDays, to: now))
+        XCTAssertTrue(yearly.priceText.contains(yearly.price))
+        XCTAssertTrue(yearly.terms(now: now).contains(day.inTextLanguage()))
+        XCTAssertTrue(yearly.terms(now: now).contains(yearly.price))
+        let monthly = try XCTUnwrap(plans.last)
+        XCTAssertTrue(monthly.terms(now: now).contains(monthly.price))
+        XCTAssertFalse(monthly.terms(now: now).contains(day.inTextLanguage()))
+    }
+
     private func demo() throws -> AllergenAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoCheck", withExtension: "json"))
         return try JSONDecoder().decode(AllergenAnalysis.self, from: Data(contentsOf: url)).cleaned

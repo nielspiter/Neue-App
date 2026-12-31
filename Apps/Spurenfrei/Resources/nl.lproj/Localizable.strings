@@ -491,3 +491,5 @@
 "profile.custom.remove" = "%@ verwijderen";
 "profile.custom.full" = "Hoogstens %d eigen woorden. Spurenfrei zoekt niet naar: %@";
 "profile.person.remove" = "Persoon verwijderen";
+"pay.link.restore" = "Herstellen";
+"pay.link.terms" = "Voorwaarden";
