@@ -1,2 +1,3 @@
 "NSPhotoLibraryUsageDescription" = "FotoSaldo legge le tue foto sull’iPhone per trovare screenshot scaduti, serie, duplicati e video grandi. Se lo chiedi, l’app salva una versione ridotta di un video. Si elimina solo ciò che confermi.";
 "NSCameraUsageDescription" = "La fotocamera serve solo per le foto scattate nell’app.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";

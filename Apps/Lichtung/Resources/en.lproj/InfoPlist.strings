@@ -1,2 +1,3 @@
 "NSPhotoLibraryUsageDescription" = "FotoSaldo reads your photos on the iPhone to find expired screenshots, series, duplicates and large videos. If you ask for it, the app saves a smaller version of a video. Only what you confirm gets deleted.";
 "NSCameraUsageDescription" = "The camera is used only for photos taken in the app.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

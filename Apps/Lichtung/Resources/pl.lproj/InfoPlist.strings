@@ -1,2 +1,3 @@
 "NSPhotoLibraryUsageDescription" = "FotoSaldo czyta twoje zdjęcia na iPhonie, by znaleźć wygasłe zrzuty, serie, duplikaty i duże filmy. Na twoje życzenie aplikacja zapisuje mniejszą wersję filmu. Usuwane jest tylko to, co potwierdzisz.";
 "NSCameraUsageDescription" = "Aparat służy tylko do zdjęć robionych w aplikacji.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
