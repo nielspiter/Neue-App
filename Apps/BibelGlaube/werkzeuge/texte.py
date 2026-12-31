@@ -256,6 +256,7 @@ X = [
  ("settings.size", "Schriftgröße", "Text size"),
  ("settings.plus", "Lucevia Plus ansehen", "View Lucevia Plus"),
 
+ ("paywall.renewsLine", "%@, verlängert sich", "%@, renews automatically"),
  ("plus.then", "danach %1$@ pro %2$@", "then %1$@ per %2$@"),
  # Meisterbau
  ("reader.finishNext", "Gelesen, weiter mit %@", "Read, continue to %@"),

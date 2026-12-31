@@ -327,6 +327,7 @@
  "settings.reading": "Lecture",
  "settings.size": "Taille du texte",
  "settings.plus": "Voir Lucevia Plus",
+ "paywall.renewsLine": "%@, renouvellement automatique",
  "plus.then": "puis %1$@ par %2$@",
  "reader.finishNext": "Lu, passer à %@",
  "reader.finishDay": "Lu, terminer le jour %d",

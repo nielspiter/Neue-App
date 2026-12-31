@@ -1300,6 +1300,11 @@
   "en": "View Lucevia Plus"
  },
  {
+  "key": "paywall.renewsLine",
+  "de": "%@, verlängert sich",
+  "en": "%@, renews automatically"
+ },
+ {
   "key": "plus.then",
   "de": "danach %1$@ pro %2$@",
   "en": "then %1$@ per %2$@"

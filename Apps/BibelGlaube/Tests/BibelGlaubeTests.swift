@@ -2427,6 +2427,9 @@ final class CoreTextTests: XCTestCase {
         XCTAssertEqual(PlusText.charge(trialDays: 7, now: now), "7 Tage gratis. Erste Abbuchung am 29. Dezember.")
         XCTAssertEqual(PlusText.firstCharge(price: "24,99 €", trialDays: 7, now: now),
                        "Erste Abbuchung am 29.\u{00A0}Dezember: 24,99\u{00A0}€.")
+        // Große Schrift: Diese Zeile bleibt fest am Knopf.
+        XCTAssertEqual(PlusText.renewal(price: "24,99 €", period: "Jahr", trialDays: 7), "danach 24,99\u{00A0}€ pro Jahr, verlängert sich")
+        XCTAssertTrue(PlusText.renewal(price: "3,99 €", period: "Monat", trialDays: 0).hasSuffix("Monat, verlängert sich"))
     }
 
     /// Jede Antwort im Fragebogen ändert etwas: Umfang und Erfahrung führen zu verschiedenen Plänen.

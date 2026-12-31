@@ -40,6 +40,13 @@ enum PlusText {
         T("plus.first", day(chargeDay(trialDays: trialDays, now: now)).unbroken, price.unbroken)
     }
 
+    /// „danach 24,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage ohne „danach“.
+    static func renewal(price: String, period: String, trialDays: Int) -> String {
+        let cost: String = trialDays > 0 ? T("plus.then", price.unbroken, period)
+            : String(format: CoreText.current("paywall.cta.price"), price.unbroken, period)
+        return T("paywall.renewsLine", cost)
+    }
+
     /// Ein Plan unter seinem Lesebändchen.
     struct PlanLine: Hashable {
         let plan: ReadingPlan
@@ -517,13 +524,16 @@ struct PlusPage: View {
     private var buyArea: some View {
         let isTight = UIScreen.main.bounds.height < 890
         return VStack(spacing: 0) {
-            // Große Schrift: Die Bedingungen rollen mit, der Betrag nach den Gratis-Tagen steht deshalb fest über dem Knopf.
-            if isLargeType, let selected, selected.trialDays > 0 {
-                Text(T("plus.then", selected.price.unbroken, selected.period))
+            // Große Schrift: Die Bedingungen rollen mit; Betrag, Zeitraum und Verlängerung stehen deshalb fest über dem Knopf.
+            if isLargeType, let selected {
+                Text(PlusText.renewal(price: selected.price, period: selected.period, trialDays: selected.trialDays))
                     .font(.subheadline)
                     .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.bottom, 8)
+                    .accessibilityIdentifier("paywall.renewal")
             }
             if !isLargeType, Self.isRoomy(screen: UIScreen.main.bounds.height) { timeline.padding(.bottom, isTight ? 16 : 20) }
             buyButton
@@ -576,8 +586,8 @@ struct PlusPage: View {
                 } else {
                     Text(trial > 0 ? CoreText.current("paywall.cta.trial").replacingOccurrences(of: "%d", with: "\(trial)")
                          : CoreText.current("paywall.cta.start"))
-                    // Mit Gratis-Tagen stehen Betrag und Tag direkt unter dem Knopf, bei großer Schrift darüber.
-                    if let selected, trial == 0 {
+                    // Mit Gratis-Tagen stehen Betrag und Tag direkt unter dem Knopf, bei großer Schrift immer darüber.
+                    if let selected, trial == 0, !isLargeType {
                         Text(String(format: CoreText.current("paywall.cta.price"), selected.price, selected.period))
                             .font(.footnote.weight(.medium))
                     }

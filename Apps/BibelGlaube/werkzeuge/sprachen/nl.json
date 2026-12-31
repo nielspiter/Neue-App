@@ -327,6 +327,7 @@
  "settings.reading": "Lezen",
  "settings.size": "Tekstgrootte",
  "settings.plus": "Lucevia Plus bekijken",
+ "paywall.renewsLine": "%@, wordt automatisch verlengd",
  "plus.then": "daarna %1$@ per %2$@",
  "reader.finishNext": "Gelezen, verder met %@",
  "reader.finishDay": "Gelezen, dag %d afronden",

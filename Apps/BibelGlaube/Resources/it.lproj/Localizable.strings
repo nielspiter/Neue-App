@@ -258,6 +258,7 @@
 "settings.reading" = "Lettura";
 "settings.size" = "Dimensione testo";
 "settings.plus" = "Scopri Lucevia Plus";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "plus.then" = "poi %1$@ per %2$@";
 "reader.finishNext" = "Letto, continua con %@";
 "reader.finishDay" = "Letto, completa il giorno %d";
