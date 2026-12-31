@@ -1,0 +1,286 @@
+import SwiftUI
+import UIKit
+
+// Neue Gestaltung von „Lesen“ (`LookVariant.bold`): die Handschrift als Tinte, unter jedem Wort das heutige. Hier steht die Rechnung, die
+// Ansicht ist `Views/BoldPassage.swift`. Nur wo Wort und Handschrift sicher zusammengehören, steht das neue Bild, sonst das bisherige.
+
+/// Wörter einer Briefzeile, wie sie unter der Handschrift stehen.
+struct WordRow: Equatable {
+    struct Word: Equatable {
+        var text: String
+        var marks: [WordMark] = []
+        /// Unsicher gelesen: Auch die Handschrift darüber ist markiert.
+        var isOpen = false
+    }
+
+    let line: ReadLine
+    /// Alle Wörter der Zeile; so viele wie in der Abschrift.
+    var words: [Word]
+    /// Die Wörter des gezeigten Satzes.
+    let shown: Range<Int>
+}
+
+/// Eine Spalte: Handschrift und darunter dieselben Wörter heute.
+struct WordColumn {
+    let text: String
+    let marks: [WordMark]
+    let isOpen: Bool
+    let piece: InkPiece
+}
+
+struct InkRow: Identifiable {
+    let line: ReadLine
+    let columns: [WordColumn]
+    var id: String { line.id }
+}
+
+enum WordPairs {
+    // MARK: Text
+
+    /// Die Zeilen des Satzes Wort für Wort in heutiger Schreibweise. `nil`, wenn sich die Wörter nicht einzeln gegenüberstellen lassen
+    /// (andere Wortzahl, Satzende in der Zeile nicht eindeutig): Dann gilt der bisherige Aufbau.
+    static func rows(of passage: Passage, in page: PageText) -> [WordRow]? {
+        var out: [WordRow] = []
+        for line in passage.window {
+            guard let row = wordRow(line, of: passage, in: page) else { return nil }
+            out.append(row)
+        }
+        return finished(out, like: passage.text)
+    }
+
+    private static func wordRow(_ line: ReadLine, of passage: Passage, in page: PageText) -> WordRow? {
+        let modern = page.modern(line)
+        let places = tokens(modern)
+        let count = places.count
+        // Die Handschrift ist nach der ersten Lesung geteilt, auch wenn der Nutzer die Zeile berichtigt hat.
+        guard count > 0, Words.tokens(page.original(line)).count == count, Words.tokens(line.original).count == count else { return nil }
+        let lines = page.reading.lines
+        var from = 0, to = count
+        if let spot = passage.start, spot.line.id == line.id {
+            guard let place = cut(spot, places, lines) else { return nil }
+            from = place
+        }
+        if let spot = passage.end, spot.line.id == line.id {
+            guard let place = cut(spot, places, lines) else { return nil }
+            to = place
+        }
+        guard from < to else { return nil }
+        let marks = page.marks(line, .modern)
+        let old = openSlots(page.marks(line, .original), in: page.original(line))
+        let words: [WordRow.Word] = places.enumerated().map { index, place in
+            word(place.text, at: place.range, marks: marks, isOpen: old.contains(index))
+        }
+        return WordRow(line: line, words: words, shown: from..<to)
+    }
+
+    /// Anzahl der Wörter bis zu diesem Satzende. Es muss auch in der heutigen Zeile hinter demselben Wort stehen.
+    private static func cut(_ spot: Passage.Spot, _ places: [(text: String, range: Range<Int>)], _ lines: [ReadLine]) -> Int? {
+        guard let count = Passage.words(before: spot, in: lines), count > 0, count < places.count else { return nil }
+        guard let last = places[count - 1].text.last, ".!?;".contains(last) else { return nil }
+        return count
+    }
+
+    /// Wörter wie `Words.tokens`, mit ihrer Lage in Zeichen.
+    static func tokens(_ text: String) -> [(text: String, range: Range<Int>)] {
+        var out: [(text: String, range: Range<Int>)] = []
+        var word = "", start = 0, index = 0
+        for letter in text {
+            if letter.isWhitespace {
+                if !word.isEmpty { out.append((word, start..<index)) }
+                word = ""
+            } else {
+                if word.isEmpty { start = index }
+                word.append(letter)
+            }
+            index += 1
+        }
+        if !word.isEmpty { out.append((word, start..<index)) }
+        return out
+    }
+
+    private static func openSlots(_ marks: [WordMark], in text: String) -> Set<Int> {
+        let places = tokens(text)
+        var out = Set<Int>()
+        for mark in marks where mark.isOpen {
+            for index in places.indices where places[index].range.overlaps(mark.range) { out.insert(index) }
+        }
+        return out
+    }
+
+    /// Ein Wort mit seinen Markierungen; unsichere tragen wie überall „[?]“.
+    private static func word(_ text: String, at range: Range<Int>, marks: [WordMark], isOpen: Bool) -> WordRow.Word {
+        var own: [WordMark] = [], signs: [Range<Int>] = []
+        for mark in marks where mark.range.overlaps(range) {
+            let hit = mark.range.clamped(to: range)
+            let local = (hit.lowerBound - range.lowerBound)..<(hit.upperBound - range.lowerBound)
+            own.append(WordMark(word: mark.word, range: local, isOpen: mark.isOpen))
+            if mark.isOpen, mark.range.upperBound <= range.upperBound { signs.append(local) }
+        }
+        let isMarked = isOpen || own.contains(where: \.isOpen)
+        return WordRow.Word(text: DoubtSign.signed(text, after: signs), marks: own, isOpen: isMarked)
+    }
+
+    /// Beginnt oder endet der Text mitten im Satz, stehen dort dieselben drei Punkte wie im bisherigen Aufbau.
+    private static func finished(_ rows: [WordRow], like text: String) -> [WordRow]? {
+        guard !rows.isEmpty else { return nil }
+        var out = rows
+        if text.hasPrefix("…") {
+            let first = out[0].shown.lowerBound
+            var word = out[0].words[first]
+            word.text = "…\u{00A0}" + word.text
+            word.marks = word.marks.map { moved($0, by: 2) }
+            out[0].words[first] = word
+        }
+        if text.hasSuffix("…") {
+            let row = out.count - 1, last = out[row].shown.upperBound - 1
+            var word = out[row].words[last]
+            if !word.text.hasSuffix("…") {
+                while let end = word.text.last, ";,:-–".contains(end) { word.text.removeLast() }
+                word.text += "\u{00A0}…"
+                out[row].words[last] = word
+            }
+        }
+        return out
+    }
+
+    private static func moved(_ mark: WordMark, by count: Int) -> WordMark {
+        WordMark(word: mark.word, range: (mark.range.lowerBound + count)..<(mark.range.upperBound + count), isOpen: mark.isOpen)
+    }
+
+    /// Mehrere Wörter einer Spalte hintereinander.
+    static func joined(_ words: [WordRow.Word]) -> (text: String, marks: [WordMark], isOpen: Bool) {
+        var text = "", marks: [WordMark] = [], isOpen = false
+        for word in words {
+            if !text.isEmpty { text += " " }
+            let start = text.count
+            marks += word.marks.map { moved($0, by: start) }
+            text += word.text
+            if word.isOpen { isOpen = true }
+        }
+        return (text, marks, isOpen)
+    }
+
+    // MARK: Handschrift
+
+    /// Lücken unter diesem Teil der Zeilenhöhe trennen keine Wörter sicher: Sie bleiben zusammen in einer Spalte („Aber wie gesagt,“).
+    static let leastGap: CGFloat = 0.12
+
+    /// Spalten einer Zeile. An den Grenzen des gezeigten Satzes wird immer getrennt.
+    static func groups(_ words: [InkWord], height: CGFloat, shown: Range<Int>) -> [Range<Int>] {
+        var out: [Range<Int>] = []
+        for index in words.indices {
+            let isCut = index == shown.lowerBound || index == shown.upperBound
+            if index > 0, !isCut, let last = out.last, words[index].start - words[index - 1].end < leastGap * height {
+                out[out.count - 1] = last.lowerBound..<(index + 1)
+            } else {
+                out.append(index..<(index + 1))
+            }
+        }
+        return out
+    }
+
+    /// Passt jede Spalte zur Länge ihrer Wörter? Gemessen an den 32 Zeilen der Beispiele: Richtig geteilte Zeilen weichen im Mittel um höchstens
+    /// 0,24 ab, eine einzelne Spalte um 0,64; falsch geteilte um mindestens 0,36 und 1,5. Im Zweifel gilt der bisherige Aufbau.
+    static func isSure(_ words: [InkWord], groups: [Range<Int>], weights: [Double]) -> Bool {
+        guard words.count == weights.count, !groups.isEmpty, groups.allSatisfy({ $0.upperBound <= words.count }) else { return false }
+        let widths: [Double] = groups.map { Double(words[$0.upperBound - 1].end - words[$0.lowerBound].start) }
+        let expected: [Double] = groups.map { weights[$0].reduce(0, +) }
+        let total: Double = expected.reduce(0, +)
+        guard total > 0, widths.allSatisfy({ $0 > 0 }) else { return false }
+        let unit: Double = widths.reduce(0, +) / total
+        var sum = 0.0, most = 0.0
+        for (width, weight) in zip(widths, expected) {
+            let away: Double = abs(log(width / (weight * unit)))
+            sum += away
+            most = max(most, away)
+        }
+        return sum / Double(groups.count) <= 0.28 && most <= 0.65
+    }
+
+    // MARK: Maße
+
+    /// Vergrößerung der Handschrift gegenüber der ganzen Zeile auf dem Bildschirm: so, dass sie etwa so breit läuft wie der Text darunter. Dann
+    /// bleiben die Abstände ruhig. Die breiteste Spalte passt immer ganz hin.
+    static func zoom(ink: [CGFloat], text: [CGFloat], limit: CGFloat) -> CGFloat {
+        let wide: CGFloat = ink.reduce(0, +), most: CGFloat = ink.max() ?? 0
+        guard wide > 0, most > 0 else { return 1 }
+        let even: CGFloat = text.reduce(0, +) / wide
+        return min(max(even, 1.1), 1.9, limit / most)
+    }
+
+    /// Ist ein Wort viel breiter geschrieben als gedruckt, wird es ein wenig kleiner, damit darunter keine große Lücke entsteht.
+    static func squeeze(ink: CGFloat, text: CGFloat) -> CGFloat {
+        guard ink > 0 else { return 1 }
+        return min(1, max(0.8, (text * 1.4 + 14) / ink))
+    }
+
+    /// Verteilt Spalten auf Reihen; keine reicht über `limit` hinaus, solange sie selbst hineinpasst.
+    static func flow(_ widths: [CGFloat], limit: CGFloat, gap: CGFloat) -> [Range<Int>] {
+        var out: [Range<Int>] = []
+        var x: CGFloat = 0
+        for index in widths.indices {
+            if let last = out.last, x + gap + widths[index] <= limit + 0.5 {
+                out[out.count - 1] = last.lowerBound..<(index + 1)
+                x += gap + widths[index]
+            } else {
+                out.append(index..<(index + 1))
+                x = widths[index]
+            }
+        }
+        return out
+    }
+}
+
+/// Stellt die Handschrift zu den Zeilen eines Satzes bereit und merkt sie sich.
+@MainActor
+enum InkWordStore {
+    private struct Entry { let pieces: [InkPiece]?; let groups: [Range<Int>] }
+    private static var known: [String: Entry] = [:]
+
+    static func clear() { known = [:] }
+
+    /// `nil`, sobald sich in einer Zeile die Tinte nicht sauber abhebt oder ihre Wörter nicht sicher zu finden sind.
+    static func load(_ rows: [WordRow], of source: PageSource) async -> [InkRow]? {
+        var out: [InkRow] = []
+        for row in rows {
+            let entry = await stored(row, source)
+            guard let pieces = entry.pieces, pieces.count == entry.groups.count else { return nil }
+            var columns: [WordColumn] = []
+            for (group, piece) in zip(entry.groups, pieces) {
+                let words = WordPairs.joined(Array(row.words[group]))
+                columns.append(WordColumn(text: words.text, marks: words.marks, isOpen: words.isOpen, piece: piece))
+            }
+            out.append(InkRow(line: row.line, columns: columns))
+        }
+        return out
+    }
+
+    private static func stored(_ row: WordRow, _ source: PageSource) async -> Entry {
+        let key = "\(CutStore.key(source, [row.line]))|\(row.line.id)|\(row.shown.lowerBound)-\(row.shown.upperBound)"
+        if let found = known[key] { return found }
+        let made = await make(row, source)
+        guard !Task.isCancelled else { return made }
+        if known.count > 16 { known = [:] }
+        known[key] = made
+        return made
+    }
+
+    private static func make(_ row: WordRow, _ source: PageSource) async -> Entry {
+        let none = Entry(pieces: nil, groups: [])
+        guard let ink = await CutStore.ink(source, row.line), ink.width > 0, ink.words.count == row.words.count else { return none }
+        let all = WordPairs.groups(ink.words, height: ink.height, shown: row.shown)
+        let weights: [Double] = Words.tokens(row.line.original).map(WordLayout.weight)
+        guard WordPairs.isSure(ink.words, groups: all, weights: weights) else { return none }
+        guard let first = all.firstIndex(where: { $0.lowerBound == row.shown.lowerBound }),
+              let last = all.lastIndex(where: { $0.upperBound == row.shown.upperBound }), first <= last else { return none }
+        guard let cut = await CutStore.cut(source, [row.line]) else { return none }
+        let places: [ClosedRange<Double>] = all.map { group in
+            let from = Double(ink.words[group.lowerBound].start / ink.width)
+            let to = Double(ink.words[group.upperBound - 1].end / ink.width)
+            return from...max(from, to)
+        }
+        let shown = first..<(last + 1)
+        let work = Task.detached(priority: .userInitiated) { InkMask.pieces(from: cut, places: places, shown: shown) }
+        return Entry(pieces: await work.value, groups: Array(all[shown]))
+    }
+}

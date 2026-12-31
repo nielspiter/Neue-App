@@ -366,6 +366,7 @@ enum CutStore {
         inks.removeAllObjects()
         words.removeAllObjects()
         photos.removeAllObjects()
+        InkWordStore.clear()
     }
 
     private static func photo(_ source: PageSource, _ page: Int) -> UIImage? {

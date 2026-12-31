@@ -285,3 +285,6 @@
 "edit.failed.text" = "L’iPhone n’a pas pu enregistrer la modification. La mémoire est peut-être pleine. Libérez de l’espace et recommencez.";
 "line.discard.title" = "Abandonner les modifications ?";
 "line.keep" = "Continuer à modifier";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

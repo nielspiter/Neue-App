@@ -9,6 +9,8 @@ struct MeView: View {
     @Environment(\.modelContext) private var context
     @AppStorage(AppLang.key) private var appLanguage = AppLang.system
     @AppStorage(TargetLanguage.key) private var target = ""
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var path: [Page] = []
     @State private var showsConsent = false
     @State private var asksToDelete = false
@@ -26,6 +28,7 @@ struct MeView: View {
                     languages.padding(.top, 22)
                     more.padding(.top, 18)
                     deletion.padding(.top, 10)
+                    if LookVariant.isTestBuild { looks.padding(.top, 18) }
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, StyleMetrics.margin)
@@ -157,6 +160,18 @@ struct MeView: View {
         }
     }
 
+    // MARK: Gestaltung
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var looks: some View {
+        let chosen = LookVariant(rawValue: lookRaw) ?? .classic
+        return choice(T("look.title"), value: chosen.title) {
+            ForEach(LookVariant.allCases) { look in
+                option(look.title, selected: look == chosen) { lookRaw = look.rawValue }
+            }
+        }
+    }
+
     // MARK: Löschen
 
     private var deletion: some View {
@@ -253,6 +268,7 @@ enum AppData {
         try? context.save()
         badges.reset()
         defaults.removeObject(forKey: TargetLanguage.key)
+        defaults.removeObject(forKey: LookVariant.storageKey)
         // Merker älterer Fassungen.
         defaults.removeObject(forKey: "zeilenweise.rulerUsed")
         CutStore.clear()

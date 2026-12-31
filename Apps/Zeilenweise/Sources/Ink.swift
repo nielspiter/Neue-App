@@ -17,6 +17,17 @@ struct InkLine {
     var right: CGFloat { words.last?.end ?? width }
 }
 
+/// Freigestellte Tinte einer Wortgruppe, in Bildpunkten der ganzen Zeile.
+struct InkPiece: @unchecked Sendable {
+    let image: UIImage
+    let width: CGFloat
+    let height: CGFloat
+    /// Abstand vom oberen Rand der Zeile.
+    let top: CGFloat
+    /// Breite der ganzen Zeile.
+    let full: CGFloat
+}
+
 struct InkWord: Equatable {
     var start: CGFloat
     var end: CGFloat
@@ -50,22 +61,44 @@ enum InkMask {
     /// Nur die Striche dieser Zeile, ohne Papier, Flecken und Nachbarzeilen. Doppelt so fein gerechnet wie das Foto, damit die Ränder
     /// auch groß gezeigt scharf sind. `part`: nur das Wort in diesem Teil der Breite, samt Ober- und Unterlängen.
     static func clean(from cut: LineCut, part: ClosedRange<Double>? = nil) -> InkLine? {
+        guard let line = cleaned(cut) else { return nil }
+        let width = line.width, height = line.height
+        if let part {
+            let from = part.lowerBound * Double(width), to = part.upperBound * Double(width)
+            guard let word = InkWordCut.make(line.mask, width: width, height: height, from: from, to: to),
+                  let image = template(word.mask, width: word.width, height: word.height) else { return nil }
+            return InkLine(image: image, width: CGFloat(word.width), height: CGFloat(word.height), words: [])
+        }
+        guard let image = template(line.mask, width: width, height: height) else { return nil }
+        return InkLine(image: image, width: CGFloat(width), height: CGFloat(height), words: [])
+    }
+
+    /// Dieselbe Tinte, auf die Wortgruppen `places` (Anteile der Breite) verteilt; Bilder nur für `shown`. `nil`, wenn sich die Tinte nicht
+    /// sauber abhebt oder zu einer gezeigten Gruppe kein Strich gehört.
+    static func pieces(from cut: LineCut, places: [ClosedRange<Double>], shown: Range<Int>) -> [InkPiece]? {
+        guard shown.lowerBound >= 0, shown.upperBound <= places.count, let line = cleaned(cut) else { return nil }
+        let wide = Double(line.width)
+        let spots: [ClosedRange<Double>] = places.map { ($0.lowerBound * wide)...($0.upperBound * wide) }
+        let found = InkWordCut.split(line.mask, width: line.width, height: line.height, places: spots)
+        guard found.count == places.count else { return nil }
+        var out: [InkPiece] = []
+        for index in shown {
+            guard let word = found[index], let image = template(word.mask, width: word.width, height: word.height) else { return nil }
+            out.append(InkPiece(image: image, width: CGFloat(word.width), height: CGFloat(word.height), top: CGFloat(word.top), full: CGFloat(line.width)))
+        }
+        return out
+    }
+
+    /// Deckkraft der eigenen Tinte dieser Zeile, noch ohne Bild; `nil`, wenn sie sich nicht sauber abhebt.
+    private static func cleaned(_ cut: LineCut) -> (mask: [UInt8], width: Int, height: Int)? {
         guard let cg = cut.image.cgImage, !cut.own.isEmpty, cg.width >= 8, cg.height >= 8 else { return nil }
         let scale = min(2, Double(cleanWidth) / Double(cg.width))
         let width = max(8, Int(Double(cg.width) * scale)), height = max(8, Int(Double(cg.height) * scale))
         let keep = cut.own.scaled(width: width, height: height)
         guard keep.count == width * height, var gray = grayscale(cg, width: width, height: height),
-              var mask = alpha(&gray, width: width, height: height, keep: keep),
+              let mask = alpha(&gray, width: width, height: height, keep: keep),
               isVisible(mask, keep: keep, width: width) else { return nil }
-        if let part {
-            let from = part.lowerBound * Double(width), to = part.upperBound * Double(width)
-            guard let word = InkWordCut.make(mask, width: width, height: height, from: from, to: to) else { return nil }
-            mask = word.mask
-            guard let image = template(mask, width: word.width, height: word.height) else { return nil }
-            return InkLine(image: image, width: CGFloat(word.width), height: CGFloat(word.height), words: [])
-        }
-        guard let image = template(mask, width: width, height: height) else { return nil }
-        return InkLine(image: image, width: CGFloat(width), height: CGFloat(height), words: [])
+        return (mask, width, height)
     }
 
     /// Ist nach dem Freistellen überall noch Tinte zu sehen, wo Schrift liegt (`keep`)? Geprüft wird jedes Achtel der Breite. Fehlt ein
@@ -286,6 +319,8 @@ enum InkWordCut {
         let mask: [UInt8]
         let width: Int
         let height: Int
+        /// Oberste Reihe in der ganzen Zeile, damit mehrere Wörter auf derselben Linie stehen.
+        var top = 0
     }
 
     /// `from` und `to`: Anfang und Ende des Worts in Bildpunkten.
@@ -341,6 +376,90 @@ enum InkWordCut {
             }
         }
         return Found(mask: out, width: wide, height: high)
+    }
+
+    /// Verteilt alle Striche einer Zeile auf ihre Wörter (Anfang und Ende in Bildpunkten, von links nach rechts). Ein Strich gehört ganz zu
+    /// dem Wort, in dem er überwiegend steht; nur was sich über zwei Wörter zieht, wird in der Lücke geteilt. `nil`: zu diesem Wort
+    /// gehört kein Strich.
+    static func split(_ mask: [UInt8], width: Int, height: Int, places: [ClosedRange<Double>]) -> [Found?] {
+        guard !places.isEmpty, width > 0, height > 0, mask.count == width * height else { return [] }
+        let owners = columnOwners(width: width, height: height, places: places)
+        var label = [Int](repeating: -1, count: mask.count)
+        var boxes = [Box](repeating: Box(), count: places.count)
+        var seen = [Bool](repeating: false, count: mask.count)
+        for start in mask.indices where mask[start] > 24 && !seen[start] {
+            var pixels = [start], next = 0
+            var left = width, right = 0, top = height, low = 0
+            var counts = [Int](repeating: 0, count: places.count)
+            seen[start] = true
+            while next < pixels.count {
+                let place = pixels[next]
+                next += 1
+                let x = place % width, y = place / width
+                if owners[x] >= 0 { counts[owners[x]] += 1 }
+                left = min(left, x); right = max(right, x)
+                top = min(top, y); low = max(low, y)
+                for ny in max(0, y - 1)...min(height - 1, y + 1) {
+                    for nx in max(0, x - 1)...min(width - 1, x + 1) {
+                        let other = ny * width + nx
+                        if mask[other] > 24 && !seen[other] { seen[other] = true; pixels.append(other) }
+                    }
+                }
+            }
+            // Kleine Reste am oberen oder unteren Rand gehören zur Nachbarzeile.
+            let isAtRim = (top == 0 && low < height / 3) || (low == height - 1 && top > 2 * height / 3)
+            if isAtRim && right - left < height / 3 { continue }
+            let most = counts.max() ?? 0
+            let isWhole = most * 5 >= pixels.count * 4
+            let owner = counts.firstIndex(of: most) ?? 0
+            for place in pixels {
+                let word = isWhole ? owner : owners[place % width]
+                guard word >= 0 else { continue }
+                label[place] = word
+                boxes[word].add(place % width, place / width)
+            }
+        }
+        return places.indices.map { cut(mask, label: label, owner: $0, box: boxes[$0], width: width, height: height) }
+    }
+
+    /// Kleinstes Rechteck um alle Bildpunkte eines Worts.
+    private struct Box {
+        var minX = Int.max, maxX = -1, minY = Int.max, maxY = -1
+
+        mutating func add(_ x: Int, _ y: Int) {
+            minX = min(minX, x); maxX = max(maxX, x)
+            minY = min(minY, y); maxY = max(maxY, y)
+        }
+    }
+
+    /// Zu welchem Wort eine Spalte gehört: Grenze ist die Mitte der Lücke. -1: weit vor dem ersten oder hinter dem letzten Wort.
+    private static func columnOwners(width: Int, height: Int, places: [ClosedRange<Double>]) -> [Int] {
+        var owners = [Int](repeating: -1, count: width)
+        let rand = 0.15 * Double(height)
+        for index in places.indices {
+            let own = places[index]
+            let from: Double = index == 0 ? own.lowerBound - rand : (places[index - 1].upperBound + own.lowerBound) / 2
+            let to: Double = index == places.count - 1 ? own.upperBound + rand : (own.upperBound + places[index + 1].lowerBound) / 2
+            let first = max(0, Int(from.rounded())), last = min(width, Int(to.rounded()))
+            guard first < last else { continue }
+            for x in first..<last { owners[x] = index }
+        }
+        return owners
+    }
+
+    private static func cut(_ mask: [UInt8], label: [Int], owner: Int, box: Box, width: Int, height: Int) -> Found? {
+        guard box.maxX > box.minX, box.maxY > box.minY else { return nil }
+        let left = max(0, box.minX - 2), right = min(width - 1, box.maxX + 2)
+        let top = max(0, box.minY - 2), bottom = min(height - 1, box.maxY + 2)
+        let wide = right - left + 1, high = bottom - top + 1
+        var out = [UInt8](repeating: 0, count: wide * high)
+        for y in 0..<high {
+            for x in 0..<wide {
+                let place = (top + y) * width + left + x
+                if label[place] == owner { out[y * wide + x] = mask[place] }
+            }
+        }
+        return Found(mask: out, width: wide, height: high, top: top)
     }
 }
 

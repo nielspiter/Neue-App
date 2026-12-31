@@ -285,3 +285,6 @@
 "edit.failed.text" = "L’iPhone non è riuscito a salvare la modifica. Forse la memoria è piena. Libera spazio e rifai la modifica.";
 "line.discard.title" = "Eliminare le modifiche?";
 "line.keep" = "Continua a modificare";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

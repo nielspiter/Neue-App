@@ -285,3 +285,6 @@
 "edit.failed.text" = "Das iPhone konnte die Änderung nicht sichern. Vielleicht ist der Speicher voll. Schaffen Sie Platz und ändern Sie es noch einmal.";
 "line.discard.title" = "Änderungen verwerfen?";
 "line.keep" = "Weiter bearbeiten";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

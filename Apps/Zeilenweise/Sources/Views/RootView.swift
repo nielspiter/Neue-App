@@ -312,6 +312,8 @@ enum ScreenshotSupport {
     static var opensSettings: Bool { UserDefaults.standard.bool(forKey: "shotSettings") }
     /// `-shotCredits YES`: „Bildnachweise“ öffnen.
     static var opensCredits: Bool { UserDefaults.standard.bool(forKey: "shotCredits") }
+    /// `-shotPaper YES`: auf „Lesen“ in der neuen Gestaltung die Zeilen aus dem Foto dazu zeigen.
+    static var showsPaper: Bool { UserDefaults.standard.bool(forKey: "shotPaper") }
     /// `-shotEnd YES`: Bezahlseite gleich ganz nach unten rollen.
     static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
 

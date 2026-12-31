@@ -285,3 +285,6 @@
 "edit.failed.text" = "iPhone nie mógł zapisać zmiany. Być może brakuje miejsca. Zwolnij miejsce i zmień jeszcze raz.";
 "line.discard.title" = "Odrzucić zmiany?";
 "line.keep" = "Edytuj dalej";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

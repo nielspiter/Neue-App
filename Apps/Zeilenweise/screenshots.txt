@@ -42,7 +42,18 @@ light
 14-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage pl -zeilenweise.target pl
 14-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage pl -zeilenweise.target pl
 14-ich-pl -shotStage 2 -seedDemo YES -startTab me -zeilenweise.appLanguage pl -zeilenweise.target pl
+# „Lesen“ in der neuen Gestaltung: Handschrift und heutige Wörter in gemeinsamen Spalten; danach die Sonderfälle.
+02n-lesen-neu -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-foto -shotStage 2 -seedDemo YES -startTab home -shotPaper YES -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-unsicher -shotStage 2 -seedDemo YES -startTab home -shotLine 8 -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-rueckfall-woerter-unsicher -shotStage 2 -seedDemo YES -startTab home -shotLine 1 -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-rueckfall-uebersetzung -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage en -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+02n-lesen-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+klein-02n-lesen-neu -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
 dark
+02n-lesen-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-unsicher-dunkel -shotStage 2 -seedDemo YES -startTab home -shotLine 8 -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
 09-lesen-dunkel -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en
 09b-wort-dunkel -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotWord YES -zeilenweise.appLanguage de -zeilenweise.target en
 09c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en

@@ -285,3 +285,6 @@
 "edit.failed.text" = "Je iPhone kon de wijziging niet bewaren. Misschien is de opslag vol. Maak ruimte vrij en pas het opnieuw aan.";
 "line.discard.title" = "Wijzigingen verwijderen?";
 "line.keep" = "Verder bewerken";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

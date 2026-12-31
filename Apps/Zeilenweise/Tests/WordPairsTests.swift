@@ -1,0 +1,156 @@
+import CoreGraphics
+import PhotoCore
+import XCTest
+@testable import Zeilenweise
+
+/// Neue Gestaltung (`LookVariant.bold`): der Schalter und „Lesen“ Wort für Wort unter der Handschrift.
+@MainActor
+final class WordPairsTests: XCTestCase {
+    private func page(_ id: String = "wilhelm") throws -> PageText { PageText(try XCTUnwrap(Samples.reading(id)), baseLanguage: "en") }
+
+    private func passage(_ line: Int, in page: PageText) throws -> Passage {
+        let lines = page.reading.lines
+        let found = try XCTUnwrap(lines.first { $0.line == line })
+        return Passage.find(at: found, in: lines) { page.modern($0) }
+    }
+
+    private func shown(_ row: WordRow) -> [String] { row.words[row.shown].map(\.text) }
+
+    // MARK: Schalter
+
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic, "im Store gilt eine gespeicherte Wahl nicht")
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+    }
+
+    // MARK: Text
+
+    func testOnlyTheWordsOfTheSentenceAreShown() throws {
+        let page = try page()
+        let rows = try XCTUnwrap(WordPairs.rows(of: try passage(10, in: page), in: page))
+        XCTAssertEqual(rows.map(\.line.line), [9, 10, 11])
+        XCTAssertEqual(shown(rows[0]), ["Aber", "wie", "gesagt,"])
+        XCTAssertEqual(shown(rows[1]).count, 9)
+        XCTAssertEqual(shown(rows[2]), ["sagen,", "so", "bleib", "ich", "zu", "Haus\u{00A0}…"])
+    }
+
+    /// Dieselben Wörter wie im bisherigen Aufbau, in jeder Zeile der Beispiele, die sich gegenüberstellen lässt.
+    func testRowsSayTheSameAsThePassage() throws {
+        var count = 0
+        for id in Samples.ids {
+            let page = try page(id)
+            for line in page.reading.lines {
+                let passage = Passage.find(at: line, in: page.reading.lines) { page.modern($0) }
+                guard let rows = WordPairs.rows(of: passage, in: page) else { continue }
+                count += 1
+                let text = rows.flatMap { shown($0) }.joined(separator: " ").replacingOccurrences(of: " [?]", with: "")
+                // Ein getrenntes Wort bleibt hier wie im Brief geteilt.
+                guard !rows.dropLast().contains(where: { shown($0).last?.hasSuffix("-") == true }) else { continue }
+                XCTAssertEqual(text, passage.text, "\(id) \(line.line)")
+            }
+        }
+        XCTAssertGreaterThan(count, 5)
+    }
+
+    /// „soviel“ heißt heute „so viel“: Die Wörter lassen sich nicht einzeln gegenüberstellen.
+    func testDifferentWordCountKeepsTheOldLayout() throws {
+        let page = try page()
+        XCTAssertNil(WordPairs.rows(of: try passage(2, in: page), in: page))
+    }
+
+    func testUnsureWordKeepsItsSign() throws {
+        let page = try page()
+        let rows = try XCTUnwrap(WordPairs.rows(of: try passage(8, in: page), in: page))
+        let row = try XCTUnwrap(rows.first { $0.line.line == 8 })
+        XCTAssertEqual(row.words[1].text, "Heister [?]")
+        XCTAssertTrue(row.words[1].isOpen)
+        XCTAssertEqual(row.words[1].marks.map(\.range), [0..<7])
+        XCTAssertFalse(row.words[0].isOpen)
+    }
+
+    func testJoinedWordsMoveTheirMarks() {
+        let word = UncertainWord(text: "zu", readings: [], term: "")
+        let mark = WordMark(word: word, range: 0..<2, isOpen: true)
+        let joined = WordPairs.joined([WordRow.Word(text: "ich"), WordRow.Word(text: "zu", marks: [mark], isOpen: true), WordRow.Word(text: "Haus")])
+        XCTAssertEqual(joined.text, "ich zu Haus")
+        XCTAssertEqual(joined.marks.map(\.range), [4..<6])
+        XCTAssertTrue(joined.isOpen)
+    }
+
+    // MARK: Handschrift
+
+    /// Gemessen an Zeile 9 des Beispiels: „Aber wie gesagt,“ hängt zusammen und bleibt eine Spalte.
+    func testNarrowGapsStayTogether() {
+        let ends: [(CGFloat, CGFloat)] = [(40, 239), (266, 491), (535, 758), (777, 890), (915, 1000), (1008, 1081), (1088, 1321)]
+        let words = ends.map { InkWord(start: $0.0, end: $0.1) }
+        XCTAssertEqual(WordPairs.groups(words, height: 104, shown: 4..<7), [0..<1, 1..<2, 2..<3, 3..<4, 4..<7])
+        XCTAssertEqual(WordPairs.groups(words, height: 104, shown: 5..<7).suffix(2), [4..<5, 5..<7], "am Satzanfang immer getrennt")
+    }
+
+    func testDoubtfulWordPlacesAreRefused() {
+        let good = [InkWord(start: 0, end: 100), InkWord(start: 130, end: 330), InkWord(start: 360, end: 410)]
+        let groups = [0..<1, 1..<2, 2..<3]
+        XCTAssertTrue(WordPairs.isSure(good, groups: groups, weights: [4, 8, 2]))
+        XCTAssertFalse(WordPairs.isSure(good, groups: groups, weights: [2, 3, 9]), "Breite und Wortlänge passen nicht")
+        XCTAssertFalse(WordPairs.isSure(good, groups: groups, weights: [4, 8]))
+    }
+
+    /// Zwei Wörter: Ein Strich, der weit hinüberragt, bleibt bei seinem Wort; Reste der Nachbarzeile bleiben weg.
+    func testStrokesStayWithTheirWord() throws {
+        let width = 300, height = 60
+        var mask = [UInt8](repeating: 0, count: width * height)
+        func fill(_ xs: Range<Int>, _ ys: Range<Int>) { for y in ys { for x in xs { mask[y * width + x] = 255 } } }
+        fill(20..<100, 25..<45)
+        fill(94..<100, 6..<25)
+        fill(94..<125, 6..<9)
+        fill(130..<220, 25..<45)
+        fill(60..<66, 0..<3)
+        let found = InkWordCut.split(mask, width: width, height: height, places: [20.0...100.0, 130.0...220.0])
+        XCTAssertEqual(found.count, 2)
+        let first = try XCTUnwrap(found[0]), second = try XCTUnwrap(found[1])
+        XCTAssertEqual(first.width, 109, "mit der überstehenden Oberlänge und zwei Bildpunkten Luft")
+        XCTAssertEqual(first.top, 4)
+        XCTAssertEqual(second.width, 94)
+        XCTAssertEqual(second.top, 23)
+        let empty = InkWordCut.split(mask, width: width, height: height, places: [20...100, 130...220, 260...290])
+        XCTAssertNil(empty[2], "kein Strich an dieser Stelle")
+    }
+
+    /// Der gezeigte Satz des Beispiels lässt sich ganz gegenüberstellen; die erste Zeile nicht sicher, dort bleibt der bisherige Aufbau.
+    func testSampleSentenceIsPaired() async throws {
+        let source = try XCTUnwrap(Samples.sources(target: "en").first)
+        let page = source.page
+        let rows = try XCTUnwrap(WordPairs.rows(of: try passage(10, in: page), in: page))
+        let loaded = await InkWordStore.load(rows, of: source)
+        let found = try XCTUnwrap(loaded)
+        XCTAssertEqual(found.map(\.line.line), [9, 10, 11])
+        XCTAssertEqual(found.flatMap(\.columns).map(\.text).joined(separator: " "), rows.flatMap { shown($0) }.joined(separator: " "))
+        XCTAssertTrue(found.flatMap(\.columns).allSatisfy { $0.piece.width > 4 && $0.piece.height > 4 })
+    }
+
+    // MARK: Maße
+
+    func testColumnsNeverLeaveTheScreen() {
+        for limit in [335, 353, 380, 400] as [CGFloat] {
+            let ink: [CGFloat] = [28, 40, 60, 160, 300, 12], text: [CGFloat] = [50, 60, 40, 140, 210, 30]
+            let zoom = WordPairs.zoom(ink: ink, text: text, limit: limit)
+            XCTAssertLessThanOrEqual(zoom * 300, limit + 0.01)
+            let widths: [CGFloat] = zip(ink, text).map { max($0 * zoom * WordPairs.squeeze(ink: $0 * zoom, text: $1), $1) }
+            let rows = WordPairs.flow(widths, limit: limit, gap: 14)
+            XCTAssertEqual(rows.flatMap { Array($0) }, Array(widths.indices), "kein Wort fehlt, die Reihenfolge bleibt")
+            for row in rows {
+                let wide: CGFloat = widths[row].reduce(0, +) + 14 * CGFloat(row.count - 1)
+                XCTAssertLessThanOrEqual(wide, limit + 0.51)
+            }
+        }
+        XCTAssertEqual(WordPairs.zoom(ink: [], text: [], limit: 335), 1)
+        XCTAssertEqual(WordPairs.squeeze(ink: 100, text: 90), 1)
+        XCTAssertEqual(WordPairs.squeeze(ink: 200, text: 40), 0.8)
+        XCTAssertTrue(WordPairs.flow([], limit: 335, gap: 14).isEmpty)
+    }
+}

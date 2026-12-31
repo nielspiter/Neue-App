@@ -7,6 +7,8 @@ import PhotoCore
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SavedDocument.lastOpened, order: .reverse) private var documents: [SavedDocument]
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
     @State private var opened: SavedDocument?
     @State private var sample: PageSource?
@@ -55,20 +57,41 @@ struct HomeView: View {
             }
             .padding(.horizontal, StyleMetrics.margin)
             if let passage {
-                let shown = source.page.preview(passage.text, of: passage.window, language: source.shown.language)
-                SourceBand(source: source, lines: passage.window, passage: passage).padding(.top, typeSize.isAccessibilitySize ? 14 : 22)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(Self.place(of: passage, in: lines)).font(Typo.small).foregroundStyle(Ink.muted)
-                    Text(shown.text).font(Typo.passage).foregroundStyle(Ink.text).lineSpacing(1)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-                    if !shown.note.isEmpty { note(shown.note) }
-                    Button { open(source) } label: { ForwardLabel(title: T("home.continue")) }.buttonStyle(.plain).padding(.top, 4)
+                if let rows = wordRows(passage, of: source) {
+                    BoldPassage(source: source, passage: passage, rows: rows, onOpen: { open(source) }) { classic(passage, of: source) }
+                        .padding(.top, 20)
+                } else {
+                    classic(passage, of: source)
                 }
-                .padding(.horizontal, StyleMetrics.margin)
-                .padding(.top, 18)
-                // In sehr großer Schrift füllt der Satz den Bildschirm; eine angeschnittene Zeile darunter hülfe niemandem.
-                if !typeSize.isAccessibilitySize { next(after: passage, in: source).padding(.top, 26) }
             }
+        }
+    }
+
+    /// Neue Gestaltung (`BoldPassage`): Wort für Wort unter der Handschrift. `nil` = bisheriger Aufbau: bei einer Übersetzung in eine andere
+    /// Sprache, ungleicher Wortzahl, „Zeilen als Foto zeigen“ und sehr großer Schrift.
+    private func wordRows(_ passage: Passage, of source: PageSource) -> [WordRow]? {
+        guard LookVariant.shown(lookRaw) == .bold, !typeSize.isAccessibilitySize else { return nil }
+        guard source.shown == .modern, !source.page.edits.showsPhoto else { return nil }
+        return WordPairs.rows(of: passage, in: source.page)
+    }
+
+    /// Bisherige Gestaltung: die Zeilen des Satzes als Foto, darunter der ganze Satz.
+    private func classic(_ passage: Passage, of source: PageSource) -> some View {
+        let lines = source.page.reading.lines
+        let shown = source.page.preview(passage.text, of: passage.window, language: source.shown.language)
+        return VStack(alignment: .leading, spacing: 0) {
+            SourceBand(source: source, lines: passage.window, passage: passage).padding(.top, typeSize.isAccessibilitySize ? 14 : 22)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(Self.place(of: passage, in: lines)).font(Typo.small).foregroundStyle(Ink.muted)
+                Text(shown.text).font(Typo.passage).foregroundStyle(Ink.text).lineSpacing(1)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                if !shown.note.isEmpty { note(shown.note) }
+                Button { open(source) } label: { ForwardLabel(title: T("home.continue")) }.buttonStyle(.plain).padding(.top, 4)
+            }
+            .padding(.horizontal, StyleMetrics.margin)
+            .padding(.top, 18)
+            // In sehr großer Schrift füllt der Satz den Bildschirm; eine angeschnittene Zeile darunter hülfe niemandem.
+            if !typeSize.isAccessibilitySize { next(after: passage, in: source).padding(.top, 26) }
         }
     }
 

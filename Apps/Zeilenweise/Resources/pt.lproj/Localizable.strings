@@ -285,3 +285,6 @@
 "edit.failed.text" = "O iPhone não conseguiu guardar a alteração. A memória pode estar cheia. Liberte espaço e faça a alteração de novo.";
 "line.discard.title" = "Descartar as alterações?";
 "line.keep" = "Continuar a editar";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

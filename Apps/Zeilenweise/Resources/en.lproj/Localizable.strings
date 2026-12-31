@@ -285,3 +285,6 @@
 "edit.failed.text" = "Your iPhone could not save the change. Its storage may be full. Free up space and make the change again.";
 "line.discard.title" = "Discard your changes?";
 "line.keep" = "Keep editing";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
