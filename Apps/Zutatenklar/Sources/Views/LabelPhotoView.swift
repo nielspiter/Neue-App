@@ -107,9 +107,9 @@ struct CauseRows: View {
     let results: [IngredientResult]
     let namesDiets: Bool
     @Binding var selected: Int?
+    /// Auch die Zeilen über die Grenze hinaus.
+    @Binding var showsAll: Bool
     let detail: (IngredientResult) -> IngredientDetail
-
-    @State private var showsAll = false
 
     var body: some View {
         let all = ResultWording.causeItems(results, namesDiets: namesDiets)
@@ -167,5 +167,20 @@ struct CauseRows: View {
         .accessibilityLabel(spoken.joined(separator: ", "))
         .accessibilityHint(T("result.tap.hint"))
         .accessibilityAddTraits(isOpen ? .isSelected : [])
+    }
+}
+
+/// Höhe von allem im ersten Bild außer dem Foto, aus einzelnen Teilen zusammengezählt. Das Foto zählt nie mit, sonst hinge seine Höhe von sich
+/// selbst ab.
+struct FirstScreenRest: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
+}
+
+extension View {
+    /// Zählt diese Höhe samt Abständen zu `FirstScreenRest`.
+    func countsForFirstScreen() -> some View {
+        background { GeometryReader { geo in Color.clear.preference(key: FirstScreenRest.self, value: geo.size.height) } }
     }
 }

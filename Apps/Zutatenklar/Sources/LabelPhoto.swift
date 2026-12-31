@@ -237,22 +237,28 @@ struct LabelCrop: Equatable {
     static let leastWord: CGFloat = 9
     /// Stärker geneigt oder gedreht: bisherige Ansicht.
     static let mostTilt: Double = 12
+    /// Rand oben und unten, wenn das Foto dem Allergie-Hinweis Platz macht.
+    static let tightRim: CGFloat = 6
 
     static func height(screen: CGSize) -> CGFloat { min(max(screen.height * 0.3, 170), 300) }
 
     /// - Parameter words: alle Wörter des Fotos, damit oben und unten keine Zeile durchgeschnitten wird.
-    static func fit(_ found: LabelFinder.Found, image: CGSize, screen: CGSize, words: [LabelWord] = []) -> LabelCrop? {
+    /// - Parameter limit: höchstens so hoch, damit der Allergie-Hinweis darunter ganz ins erste Bild passt.
+    static func fit(_ found: LabelFinder.Found, image: CGSize, screen: CGSize, words: [LabelWord] = [], limit: CGFloat? = nil) -> LabelCrop? {
         guard image.width > 0, image.height > 0, found.area.width > 0, found.area.height > 0 else { return nil }
         guard tilt(found.listWords, image: image) <= mostTilt else { return nil }
-        let most = height(screen: screen)
+        let usual: CGFloat = height(screen: screen)
+        let most: CGFloat = min(usual, limit ?? usual)
+        let rim: CGFloat = most < usual ? tightRim : margin
+        guard most > 2 * rim else { return nil }
         let list = CGRect(x: found.area.minX * image.width, y: found.area.minY * image.height,
                           width: found.area.width * image.width, height: found.area.height * image.height)
         let across: CGFloat = (screen.width - 2 * margin) / list.width
-        let down: CGFloat = (most - 2 * margin) / list.height
+        let down: CGFloat = (most - 2 * rim) / list.height
         // Mehr als ein Punkt je Bildpunkt wäre unscharf.
         let scale: CGFloat = min(across, down, 1)
         guard found.wordHeight * image.height * scale >= leastWord else { return nil }
-        let height: CGFloat = min(most, max(list.height * scale + 2 * margin, 110))
+        let height: CGFloat = min(most, max(list.height * scale + 2 * rim, 110))
         let x = edge(center: list.midX * scale, whole: image.width * scale, window: screen.width)
         let y = edge(center: list.midY * scale, whole: image.height * scale, window: height)
         // Ein kleineres Foto steht ganz da, dort gibt es keinen Schnitt.
@@ -333,6 +339,28 @@ struct LabelCrop: Equatable {
 struct LabelPhotoPlan: Equatable {
     let found: LabelFinder.Found
     let crop: LabelCrop
+
+    /// Platz unter dem Allergie-Hinweis: So hoch blendet die Seite über den festen Knöpfen aus, dazu etwas Luft.
+    static let fade: CGFloat = 20
+
+    /// Wie das erste Bild aufgeteilt ist.
+    struct FirstScreen: Equatable {
+        let plan: LabelPhotoPlan
+        /// Das Foto lässt sich nicht so weit verkleinern, dass es lesbar bleibt: Der Allergie-Hinweis steht dann über dem Foto.
+        let isBoxOnTop: Bool
+    }
+
+    /// Der Allergie-Hinweis ist das Wichtigste und steht ganz im ersten Bild: Das Foto gibt dafür nach.
+    /// - Parameter rest: Höhe von allem im ersten Bild außer dem Foto, samt Hinweis; 0 = noch nicht gemessen.
+    func fitting(viewport: CGFloat, rest: CGFloat, image: CGSize, screen: CGSize, words: [LabelWord]) -> FirstScreen {
+        guard rest > 0 else { return FirstScreen(plan: self, isBoxOnTop: false) }
+        let room: CGFloat = viewport - rest - Self.fade
+        if crop.size.height <= room { return FirstScreen(plan: self, isBoxOnTop: false) }
+        guard let lower = LabelCrop.fit(found, image: image, screen: screen, words: words, limit: room), lower.size.height <= room + 0.5 else {
+            return FirstScreen(plan: self, isBoxOnTop: true)
+        }
+        return FirstScreen(plan: LabelPhotoPlan(found: found, crop: lower), isBoxOnTop: false)
+    }
 
     static func make(reading: LabelReading, results: [IngredientResult], status: CheckStatus, words: [LabelWord], image: CGSize,
                      screen: CGSize) -> LabelPhotoPlan? {

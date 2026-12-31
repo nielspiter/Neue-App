@@ -162,6 +162,36 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Das Foto gibt nach, bis der Allergie-Hinweis ganz ins erste Bild passt. Wäre die Liste dann nicht mehr lesbar, steht er über dem Foto.
+    func testPhotoMakesRoomForTheAllergyBox() throws {
+        let label = words(["Zutaten: Zucker, Gelatine,", "Salz, Pfeffer, Wasser,", "Essig, Dextrose"])
+        let list = items(["Zucker", "Gelatine", "Salz", "Pfeffer", "Wasser", "Essig", "Dextrose"], needed: [1])
+        let found = try XCTUnwrap(LabelFinder.find(list, in: label))
+        let screen = phones[0]
+        let usual = LabelPhotoPlan(found: found, crop: try XCTUnwrap(LabelCrop.fit(found, image: size, screen: screen, words: label)))
+        let viewport: CGFloat = 505
+        func first(_ rest: CGFloat) -> LabelPhotoPlan.FirstScreen {
+            usual.fitting(viewport: viewport, rest: rest, image: size, screen: screen, words: label)
+        }
+        XCTAssertEqual(first(0).plan, usual, "noch nicht gemessen")
+        XCTAssertEqual(first(300).plan, usual, "Platz genug")
+        XCTAssertFalse(first(300).isBoxOnTop)
+        for rest in stride(from: CGFloat(300), through: 500, by: 5) {
+            let shown = first(rest)
+            if shown.isBoxOnTop { continue }
+            XCTAssertLessThanOrEqual(rest + shown.plan.crop.size.height, viewport - LabelPhotoPlan.fade + 0.5, "\(rest)")
+            let window = CGRect(origin: .zero, size: shown.plan.crop.size).insetBy(dx: -0.01, dy: -0.01)
+            for word in label {
+                for corner in 0..<4 { XCTAssertTrue(window.contains(shown.plan.crop.point(word.corner(corner), image: size)), "\(word.text) \(rest)") }
+            }
+            XCTAssertGreaterThanOrEqual(found.wordHeight * size.height * shown.plan.crop.scale, LabelCrop.leastWord)
+        }
+        let lower = first(395)
+        XCTAssertFalse(lower.isBoxOnTop)
+        XCTAssertLessThan(lower.plan.crop.size.height, usual.crop.size.height)
+        XCTAssertTrue(first(480).isBoxOnTop, "zu wenig Platz für ein lesbares Foto")
+    }
+
     /// Strittiges ohne Folge bleibt genannt, als eigene Zeile und nicht unter den Gründen.
     func testHintGetsItsOwnRow() {
         let results = Rules.results(for: reading(["Gelatine", "Aroma", "Aroma", "Salz"]), overrides: [:], profile: halal)

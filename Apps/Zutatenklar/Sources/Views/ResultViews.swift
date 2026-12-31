@@ -171,6 +171,10 @@ struct CheckResultContent: View {
     /// Neue Gestaltung: das eigene Foto und seine Wörter.
     @State private var labelImage: UIImage?
     @State private var labelWords: [LabelWord] = []
+    /// Neue Gestaltung: alle Gründe gezeigt.
+    @State private var showsAllCauses = false
+    /// Neue Gestaltung: gemessene Höhe des ersten Bilds ohne Foto, solange nichts aufgeklappt ist.
+    @State private var firstScreenRest: CGFloat = 0
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var editing: IngredientResult?
     @State private var questioning: IngredientResult?
@@ -418,19 +422,21 @@ struct CheckResultContent: View {
                           status: CheckStatus, plan: LabelPhotoPlan, image: UIImage, viewport: CGFloat,
                           onText: @escaping () -> Void) -> some View {
         let isTight = viewport < Self.tightViewport
+        let first = plan.fitting(viewport: viewport, rest: firstScreenRest, image: image.size, screen: UIScreen.main.bounds.size, words: labelWords)
+        let box = AllergyBox(reading: reading, isTight: isTight)
         let notes = ExtraNotes.of(reading: reading, results: results, products: products, status: status)
         return WholeBlocks(viewport: viewport) {
             ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
                           showsTapHint: false, onConfirm: confirmComplete,
                           onAdd: { change(reading.adding($0)) }, onIgnore: { change(reading.ignoring($0)) },
                           onRestore: { change(reading.restoring($0)) },
-                          photoParts: ResultVerdict.PhotoParts(photo: LabelPhotoView(image: image, plan: plan, results: results),
+                          photoParts: ResultVerdict.PhotoParts(photo: LabelPhotoView(image: image, plan: first.plan, results: results),
                                                                rows: CauseRows(results: results, namesDiets: profile.diets.count > 1,
-                                                                               selected: $selected,
+                                                                               selected: $selected, showsAll: $showsAllCauses,
                                                                                detail: { explanation($0, profile: profile) }),
-                                                               isTight: isTight))
-            // Eigener Block: Der Hinweis steht ganz im ersten Bild oder beginnt ganz darunter, nie halb hinter den Knöpfen.
-            AllergyBox(reading: reading, isTight: isTight).padding(.top, isTight ? 6 : 10)
+                                                               isTight: isTight, boxOnTop: first.isBoxOnTop ? box : nil))
+            // Der Allergie-Hinweis steht ganz im ersten Bild: Das Foto ist nur so hoch, wie er Platz lässt.
+            if !first.isBoxOnTop { box.padding(.top, isTight ? 6 : 10).countsForFirstScreen() }
             if !notes.isEmpty { ExtraNotes(notes: notes) }
             if check.waitsForAnswer { askedNote(results, status: status, isCompact: true).padding(.top, 8) }
             if let previous { previousLine(previous).padding(.top, 14) }
@@ -443,6 +449,10 @@ struct CheckResultContent: View {
                 ZKArrowRow(title: T("result.astext", results.count), symbol: "chevron.down", action: onText)
             }
             .padding(.top, 12)
+        }
+        // Aufgeklapptes zählt nicht: Sonst schrumpfte das Foto beim Antippen einer Zeile.
+        .onPreferenceChange(FirstScreenRest.self) { rest in
+            if selected == nil, !showsAllCauses, abs(rest - firstScreenRest) > 0.5 { firstScreenRest = rest }
         }
     }
 
@@ -789,6 +799,10 @@ struct ResultVerdict: View {
         let rows: CauseRows
         /// Kleines iPhone: etwas weniger Luft, damit der Allergie-Hinweis noch ganz ins erste Bild passt.
         var isTight = false
+        /// Der Allergie-Hinweis, wenn er unter dem Foto keinen Platz hätte.
+        var boxOnTop: AllergyBox? = nil
+        /// Abstand über dem Foto; zählt zum Rest des ersten Bilds.
+        var photoGap: CGFloat { isTight ? 6 : 10 }
     }
     var photoParts: PhotoParts? = nil
 
@@ -798,20 +812,28 @@ struct ResultVerdict: View {
             if status == .incomplete {
                 incomplete
             } else if let photoParts {
-                headline(showsSymbol: true)
-                product.padding(.top, photoParts.isTight ? 2 : 6)
-                photoParts.photo.padding(.horizontal, -ZKStyle.margin).padding(.top, photoParts.isTight ? 6 : 10)
+                VStack(alignment: .leading, spacing: 0) {
+                    headline(showsSymbol: true)
+                    product.padding(.top, photoParts.isTight ? 2 : 6)
+                    if let box = photoParts.boxOnTop { box.padding(.top, photoParts.photoGap) }
+                }
+                .padding(.bottom, photoParts.photoGap)
+                .countsForFirstScreen()
+                photoParts.photo.padding(.horizontal, -ZKStyle.margin)
                 // Strittiges ohne Folge (Aroma) steht hier als eigene Zeile mit Erklärung statt als Satz.
-                photoParts.rows.padding(.top, photoParts.isTight ? 2 : 6)
+                photoParts.rows.padding(.top, photoParts.isTight ? 2 : 6).countsForFirstScreen()
             } else {
                 verdictRow
                 causes.padding(.top, 12)
                 hintLine
                 product.padding(.top, 8)
             }
-            if !missing.isEmpty { gap(missing) }
-            if let line = TraceLine.takenBack(reading) { takenBack(line) }
-            if products.count > 1 { perDiet.padding(.top, 14) }
+            VStack(alignment: .leading, spacing: 0) {
+                if !missing.isEmpty { gap(missing) }
+                if let line = TraceLine.takenBack(reading) { takenBack(line) }
+                if products.count > 1 { perDiet.padding(.top, 14) }
+            }
+            .countsForFirstScreen()
             // Beides gehört zum Urteil: was als Spur darin sein kann, und wofür das Ergebnis nicht gedacht ist.
             // In der neuen Gestaltung folgt beides als eigener Block (`AllergyBox`, `ExtraNotes`).
             if photoParts == nil {
