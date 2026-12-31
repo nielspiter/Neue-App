@@ -339,7 +339,8 @@ struct MorningEntryView: View {
                 feelingList.padding(.top, 12)
             } else {
                 if isBold {
-                    boldSun.padding(.top, 12)
+                    // Der weiche Rand des Bilds liegt ganz im Abstand unter der Frage und nie vor ihr.
+                    boldSun.padding(.top, Self.boldGap).zIndex(-1)
                     feelingBar.padding(.top, 12)
                 } else {
                     sun.padding(.top, 12)
@@ -501,6 +502,10 @@ struct MorningEntryView: View {
 
     private var isBold: Bool { LookVariant.make(look) == .bold }
 
+    /// So weit ragt das Bild der neuen Gestaltung oben über seinen Platz hinaus, um weich auszulaufen; der Abstand zur Frage ist größer.
+    static let boldEdge: CGFloat = 30
+    static let boldGap: CGFloat = boldEdge + 4
+
     /// Neue Gestaltung: dieselbe Sonne hinter dem Kamm des Tals wie auf den anderen Seiten statt auf einer geraden Linie, von Rand zu Rand.
     /// Oben läuft der Himmel in den Grund aus, unten das Tal.
     private var boldSun: some View {
@@ -509,7 +514,7 @@ struct MorningEntryView: View {
         let lift: CGFloat = isChosen ? DawnPlus.lift(Double(draft.feeling)) * radius : -radius * 1.3
         let height: CGFloat = radius * 2.1
         // Der weiche Rand oben liegt hinter dem Abstand zur Frage, nicht auf der Sonne.
-        let edge: CGFloat = 30, hill: CGFloat = 30
+        let edge: CGFloat = Self.boldEdge, hill: CGFloat = 30
         return Color.clear
             .frame(height: height + hill)
             .frame(maxWidth: .infinity)

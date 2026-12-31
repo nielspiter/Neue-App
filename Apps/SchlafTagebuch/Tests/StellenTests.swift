@@ -517,6 +517,7 @@ final class StellenTests: XCTestCase {
         XCTAssertTrue(MorningEntryView.canSave(feeling: 4, problem: nil))
         XCTAssertFalse(MorningEntryView.canSave(feeling: 4, problem: .tooLong))
         XCTAssertFalse(MorningEntryView.canSave(feeling: 0, problem: nil), "Nichts vorgewählt")
+        XCTAssertGreaterThanOrEqual(MorningEntryView.boldGap, MorningEntryView.boldEdge, "Das Bild verdeckt die Frage nicht")
         XCTAssertLessThan(MorningEntryView.sunRadius(isCompact: true, isSmall: false) * 2, MorningEntryView.sunRadius(isCompact: false, isSmall: false))
         for value in Feeling.range { XCTAssertNotEqual(SunShape.visible(Double(value)), SunOutline.visible, accuracy: 0.02) }
     }
