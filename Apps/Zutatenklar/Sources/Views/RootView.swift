@@ -31,7 +31,7 @@ struct RootView: View {
                     ShelfView(onScan: startScan, onRest: photographRest)
                 },
                 ShellTab(id: "lexicon", title: T("tab.lexicon"), systemImage: "books.vertical") {
-                    LexiconView(query: $lexiconQuery)
+                    LexiconView(query: $lexiconQuery, onScan: startScan)
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -47,6 +47,7 @@ struct RootView: View {
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
+            if let word = ScreenshotSupport.lexiconWord { lexiconQuery = word }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             shotCheck = ScreenshotSupport.checkToOpen(context: context)
             shotCard = ScreenshotSupport.checkToOpen(context: context, key: "shotCard")
@@ -103,9 +104,9 @@ struct RootView: View {
                 restOf = nil
             }
         ) { (scan: ScanResult<LabelReading>) in
-            let reading = scan.isDemo ? scan.output.cleaned : scan.output.cleaned.fromPhotos(scan.images.count)
+            let reading = scan.isDemo ? ScreenshotSupport.reading(scan.output.cleaned) : scan.output.cleaned.fromPhotos(scan.images.count)
             ScanResultScreen(
-                image: scan.image, reading: reading, isDemo: scan.isDemo,
+                image: ScreenshotSupport.ownPhoto ?? scan.image, reading: reading, isDemo: scan.isDemo,
                 continuing: restOf,
                 onRetake: {
                     restOf = RestPhoto.pending(restOf, after: reading)
@@ -166,6 +167,35 @@ struct ScanUnavailableView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    /// `-shotLexicon Baobab`: dieses Wort ist im Lexikon schon eingetippt.
+    static var lexiconWord: String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotLexicon")
+        #else
+        return nil
+        #endif
+    }
+
+    /// `-shotScan YES -shotResult none`: Auf dem Foto ist keine Zutatenliste, nur die Vorderseite einer Packung.
+    private static var showsNoList: Bool {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "shotScan") && defaults.string(forKey: "shotResult") == "none"
+        #else
+        return false
+        #endif
+    }
+
+    static func reading(_ sample: LabelReading) -> LabelReading {
+        guard showsNoList else { return sample }
+        var copy = sample
+        copy.isIngredientList = false
+        copy.photoTip = ""
+        return copy
+    }
+
+    static var ownPhoto: UIImage? { showsNoList ? photoData("pack-muesli").flatMap { UIImage(data: $0) } : nil }
 
     /// Ein erfundenes Beispiel-Produkt. `days` = Tage zurück; Zutaten stehen je Sprache in `DemoIngredients.json`.
     struct Sample {

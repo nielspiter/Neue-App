@@ -413,3 +413,16 @@
 "look.bold" = "Nieuw";
 "result.astext" = "Ingrediënten als tekst (%d)";
 "result.photo.spoken" = "Je foto van de ingrediëntenlijst. Gemarkeerd: %@";
+"none.own" = "Je foto";
+"none.own.d" = "Er is geen ingrediëntenlijst op te lezen.";
+"none.example" = "Zo ziet een ingrediëntenlijst eruit (voorbeeld)";
+"none.turn" = "Draai de verpakking om. De lijst staat meestal achterop of op de zijkant.";
+"none.rest" = "Fotografeer de rest van de lijst tot het laatste woord, met een paar al gelezen woorden erbij.";
+"none.free" = "Deze foto telt niet als controle.";
+"lex.none.field" = "niet in het lexicon";
+"lex.none.title" = "Dat betekent niet dat het in orde is.";
+"lex.none.spelling" = "Controleer de spelling of zoek op het E-nummer.";
+"lex.none.photo" = "Fotografeer de lijst. De AI schat in wat niet in het lexicon staat. Het geldt dan als twijfelachtig.";
+"lex.empty.filter" = "Niets gevonden in deze selectie, wel onder “Alle”.";
+"lex.empty.filter.show" = "Bekijken onder “Alle”";
+"lex.empty.plain" = "Hier is geen eigen vermelding voor. Bij een controle geldt het als gewoon voedingsmiddel en wordt het niet gemarkeerd.";

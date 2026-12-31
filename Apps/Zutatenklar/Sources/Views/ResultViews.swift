@@ -30,10 +30,14 @@ struct ScanResultScreen: View {
     var body: some View {
         NavigationStack {
             Group {
-                if !reading.isUsable {
+                if !reading.isUsable, LookVariant.shown(lookRaw) == .bold {
+                    NoIngredientListView(image: image, tip: reading.photoTip, isRest: continuing != nil, onRetake: onRetake)
+                        .shotScreen("keine-liste-neu", layer: .cover)
+                } else if !reading.isUsable {
                     EmptyStateView(systemImage: "text.magnifyingglass", title: T("result.none.title"),
                                    message: reading.photoTip.isEmpty ? T("result.none.body") : reading.photoTip,
                                    actionTitle: T("result.none.retake"), action: onRetake)
+                        .shotScreen("keine-liste", layer: .cover)
                 } else if let check {
                     CheckResultContent(check: check, isDemo: isDemo, onNext: onRetake, onRest: isDemo ? nil : { onRest(check) }, previous: previous)
                 } else {

@@ -413,3 +413,16 @@
 "look.bold" = "Neu";
 "result.astext" = "Zutaten als Text (%d)";
 "result.photo.spoken" = "Dein Foto der Zutatenliste. Angestrichen: %@";
+"none.own" = "Dein Foto";
+"none.own.d" = "Darauf ist keine Zutatenliste zu lesen.";
+"none.example" = "So sieht eine Zutatenliste aus (Beispiel)";
+"none.turn" = "Dreh die Packung um. Die Liste steht meist hinten oder an der Seite.";
+"none.rest" = "Fotografiere den Rest der Liste bis zum letzten Wort. Ein paar schon gelesene Wörter sollen mit drauf.";
+"none.free" = "Dieses Foto zählt nicht als Prüfung.";
+"lex.none.field" = "nicht im Lexikon";
+"lex.none.title" = "Das heißt nicht, dass es unbedenklich ist.";
+"lex.none.spelling" = "Prüfe die Schreibweise oder such nach der E-Nummer.";
+"lex.none.photo" = "Fotografiere die Zutatenliste. Was nicht im Lexikon steht, schätzt die KI ein. Es gilt dann als fraglich.";
+"lex.empty.filter" = "In dieser Auswahl nichts gefunden, unter „Alle“ schon.";
+"lex.empty.filter.show" = "Unter „Alle“ ansehen";
+"lex.empty.plain" = "Dazu gibt es keinen eigenen Eintrag. Beim Prüfen gilt es als schlichtes Lebensmittel und wird nicht angestrichen.";

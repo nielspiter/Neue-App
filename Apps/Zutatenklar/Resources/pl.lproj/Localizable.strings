@@ -413,3 +413,16 @@
 "look.bold" = "Nowy";
 "result.astext" = "Składniki jako tekst (%d)";
 "result.photo.spoken" = "Twoje zdjęcie listy składników. Zaznaczone: %@";
+"none.own" = "Twoje zdjęcie";
+"none.own.d" = "Nie da się na nim odczytać listy składników.";
+"none.example" = "Tak wygląda lista składników (przykład)";
+"none.turn" = "Odwróć opakowanie. Lista jest zwykle z tyłu lub z boku.";
+"none.rest" = "Sfotografuj resztę listy do ostatniego słowa, razem z kilkoma już odczytanymi słowami.";
+"none.free" = "To zdjęcie nie liczy się jako sprawdzenie.";
+"lex.none.field" = "brak w leksykonie";
+"lex.none.title" = "To nie znaczy, że jest w porządku.";
+"lex.none.spelling" = "Sprawdź pisownię albo wyszukaj numer E.";
+"lex.none.photo" = "Sfotografuj skład. AI szacuje to, czego nie ma w leksykonie. Uznaje się to wtedy za wątpliwe.";
+"lex.empty.filter" = "W tym wyborze nic nie ma, ale są wyniki w „Wszystkie”.";
+"lex.empty.filter.show" = "Pokaż w „Wszystkie”";
+"lex.empty.plain" = "Nie ma osobnego hasła. Podczas sprawdzania to zwykły produkt i nie jest zaznaczany.";

@@ -413,3 +413,16 @@
 "look.bold" = "Nouvelle";
 "result.astext" = "Ingrédients en texte (%d)";
 "result.photo.spoken" = "Ta photo de la liste d’ingrédients. Surligné : %@";
+"none.own" = "Ta photo";
+"none.own.d" = "On n’y lit aucune liste d’ingrédients.";
+"none.example" = "Voici une liste d’ingrédients (exemple)";
+"none.turn" = "Retourne l’emballage. La liste est souvent au dos ou sur le côté.";
+"none.rest" = "Photographie le reste de la liste jusqu’au dernier mot, avec quelques mots déjà lus.";
+"none.free" = "Cette photo ne compte pas comme une vérification.";
+"lex.none.field" = "pas dans le lexique";
+"lex.none.title" = "Cela ne veut pas dire que ça convient.";
+"lex.none.spelling" = "Vérifie l’orthographe ou cherche le numéro E.";
+"lex.none.photo" = "Photographie la liste. L’IA estime ce qui n’est pas dans le lexique. Cela vaut alors « douteux ».";
+"lex.empty.filter" = "Rien trouvé dans cette sélection, mais il y a des résultats sous « Tous ».";
+"lex.empty.filter.show" = "Voir sous « Tous »";
+"lex.empty.plain" = "Pas d’entrée à part. Lors d’une vérification, c’est un aliment simple et il n’est pas surligné.";

@@ -413,3 +413,16 @@
 "look.bold" = "New";
 "result.astext" = "Ingredients as text (%d)";
 "result.photo.spoken" = "Your photo of the ingredient list. Highlighted: %@";
+"none.own" = "Your photo";
+"none.own.d" = "There is no readable ingredient list on it.";
+"none.example" = "What an ingredient list looks like (example)";
+"none.turn" = "Turn the package around. The list is usually on the back or the side.";
+"none.rest" = "Photograph the rest of the list to the last word. Include a few words that were already read.";
+"none.free" = "This photo does not count as a check.";
+"lex.none.field" = "not in the lexicon";
+"lex.none.title" = "That does not mean it is fine.";
+"lex.none.spelling" = "Check the spelling or search for the E-number.";
+"lex.none.photo" = "Photograph the ingredient list. The AI estimates what is not in the lexicon. It then counts as unclear.";
+"lex.empty.filter" = "Nothing found in this selection, but there is under “All”.";
+"lex.empty.filter.show" = "Show under “All”";
+"lex.empty.plain" = "There is no separate entry for this. In a check it counts as a plain food and is not highlighted.";

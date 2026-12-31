@@ -4,6 +4,8 @@ import PhotoCore
 /// E-Nummern- und Zutaten-Lexikon: ganz auf dem iPhone, ohne Netz, ohne Abo (P3, V4).
 struct LexiconView: View {
     @Binding var query: String
+    var onScan: () -> Void = {}
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var filter: Filter = .mine
     @State private var opened: LexiconEntry?
 
@@ -17,23 +19,6 @@ struct LexiconView: View {
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
     private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
 
-    private var entries: [LexiconEntry] {
-        let found = Lexicon.shared.search(query)
-        let filtered: [LexiconEntry]
-        switch filter {
-        case .all: filtered = found
-        case .additives: filtered = found.filter(\.isAdditive)
-        case .ingredients: filtered = found.filter { !$0.isAdditive }
-        case .mine where !query.trimmingCharacters(in: .whitespaces).isEmpty:
-            // Wer gezielt sucht, soll auch Unbedenkliches finden.
-            filtered = found
-        case .mine:
-            let p = profile
-            filtered = found.filter { entry in p.diets.contains { Rules.verdict(entry, diet: $0, profile: p) != .fits } }
-        }
-        return filtered.sorted(by: LexiconView.order)
-    }
-
     /// E-Nummern nach Zahl, Zutaten nach Name dahinter.
     static func order(_ a: LexiconEntry, _ b: LexiconEntry) -> Bool {
         switch (a.isAdditive, b.isAdditive) {
@@ -45,8 +30,9 @@ struct LexiconView: View {
     }
 
     var body: some View {
-        let found = entries
         let profile = self.profile
+        let outcome = LexiconLookup.find(query, filter: filter, profile: profile)
+        let found = Self.rows(outcome)
         NavigationStack {
             List {
                 Group {
@@ -55,7 +41,7 @@ struct LexiconView: View {
                     ZKFilterRow(options: Filter.allCases.map { (value: $0, title: $0.title) }, selection: filter) { filter = $0 }
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
                     if found.isEmpty {
-                        Text(T("lex.empty")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                        nothing(outcome)
                             .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
                     }
                 }
@@ -87,7 +73,35 @@ struct LexiconView: View {
             .navigationDestination(item: $opened) { LexiconDetailView(entry: $0).clearsShell() }
         }
         .measuresShell()
-        .shotScreen("lexikon")
+        .shotScreen(found.isEmpty ? "lexikon-nichts" : "lexikon")
+    }
+
+    private static func rows(_ outcome: LexiconLookup) -> [LexiconEntry] {
+        if case .entries(let list) = outcome { return list.sorted(by: order) }
+        return []
+    }
+
+    /// Kein Eintrag zu sehen, aber aus verschiedenen Gründen: andere Auswahl, schlichtes Lebensmittel oder wirklich unbekannt.
+    @ViewBuilder private func nothing(_ outcome: LexiconLookup) -> some View {
+        switch outcome {
+        case .elsewhere:
+            VStack(alignment: .leading, spacing: 4) {
+                emptyText(T("lex.empty.filter"))
+                Button(T("lex.empty.filter.show")) { filter = .all }.buttonStyle(ZKLinkButtonStyle())
+            }
+        case .plain:
+            emptyText(T("lex.empty.plain"))
+        case .entries, .unknown:
+            if LookVariant.shown(lookRaw) == .bold, query.trimmingCharacters(in: .whitespacesAndNewlines).count >= LexiconLookup.wordLength {
+                NotInLexiconView(query: query, onScan: onScan)
+            } else {
+                emptyText(T("lex.empty"))
+            }
+        }
+    }
+
+    private func emptyText(_ text: String) -> some View {
+        Text(text).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
     }
 }
 

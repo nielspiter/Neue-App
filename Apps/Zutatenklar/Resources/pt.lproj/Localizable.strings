@@ -413,3 +413,16 @@
 "look.bold" = "Novo";
 "result.astext" = "Ingredientes em texto (%d)";
 "result.photo.spoken" = "A tua foto da lista de ingredientes. Assinalado: %@";
+"none.own" = "A tua foto";
+"none.own.d" = "Não se lê nenhuma lista de ingredientes.";
+"none.example" = "Uma lista de ingredientes é assim (exemplo)";
+"none.turn" = "Vira a embalagem. A lista costuma estar atrás ou de lado.";
+"none.rest" = "Fotografa o resto da lista até à última palavra, com algumas palavras já lidas.";
+"none.free" = "Esta foto não conta como verificação.";
+"lex.none.field" = "não está no léxico";
+"lex.none.title" = "Isso não quer dizer que sirva.";
+"lex.none.spelling" = "Verifica como se escreve ou procura o número E.";
+"lex.none.photo" = "Fotografa a lista. A IA estima o que não está no léxico e conta então como duvidoso.";
+"lex.empty.filter" = "Nada nesta seleção, mas há resultados em “Todos”.";
+"lex.empty.filter.show" = "Ver em “Todos”";
+"lex.empty.plain" = "Não tem entrada própria. Numa verificação conta como alimento simples e não é marcado.";

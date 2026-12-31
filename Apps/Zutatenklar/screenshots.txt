@@ -72,6 +72,15 @@ s-nl-start -shotStage 2 -seedDemo YES -appLanguage nl -AppleLanguages (nl) -shot
 s-nl-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage nl -AppleLanguages (nl) -shotExpect ergebnis-fruchtgummi/nl
 s-pl-start -shotStage 2 -seedDemo YES -appLanguage pl -AppleLanguages (pl) -shotExpect start/pl
 s-pl-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage pl -AppleLanguages (pl) -shotExpect ergebnis-fruchtgummi/pl
+# Runde 15: keine Zutatenliste auf dem Foto, Wort nicht im Lexikon (heute, neu, größte Schrift, Polnisch)
+keine-liste -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -shotExpect keine-liste/de
+keine-liste-neu -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -lookVariant bold -shotExpect keine-liste-neu/de
+keine-liste-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotExpect keine-liste-neu/de
+keine-liste-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -lookVariant bold -appLanguage pl -AppleLanguages (pl) -shotExpect keine-liste-neu/pl
+lexikon-nichts -shotStage 2 -seedDemo YES -startTab lexicon -shotLexicon Baobab -shotExpect lexikon-nichts/de
+lexikon-nichts-neu -shotStage 2 -seedDemo YES -startTab lexicon -shotLexicon Baobab -lookVariant bold -shotExpect lexikon-nichts/de
+lexikon-nichts-neu-gross -shotStage 2 -seedDemo YES -startTab lexicon -shotLexicon Baobab -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotExpect lexikon-nichts/de
+lexikon-nichts-neu-pl -shotStage 2 -seedDemo YES -startTab lexicon -shotLexicon Baobab -lookVariant bold -appLanguage pl -AppleLanguages (pl) -shotExpect lexikon-nichts/pl
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -shotExpect start/de
 d-einstieg -shotStage 0 -shotExpect einstieg/de
@@ -86,3 +95,5 @@ d-verlauf -shotStage 2 -seedDemo YES -startTab shelf -shotExpect verlauf/de
 d-lexikon -shotStage 2 -seedDemo YES -startTab lexicon -shotExpect lexikon/de
 d-profil -shotStage 2 -seedDemo YES -startTab profile -shotExpect profil/de
 d-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotExpect bezahlseite/de
+keine-liste-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -lookVariant bold -shotExpect keine-liste-neu/de
+lexikon-nichts-neu-dunkel -shotStage 2 -seedDemo YES -startTab lexicon -shotLexicon Baobab -lookVariant bold -shotExpect lexikon-nichts/de
