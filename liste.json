@@ -1,297 +1,51 @@
 [
  {
-  "app": "Haltungscheck",
-  "zweig": "claude/pruef2-haltungscheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "06-uebung,06-uebung-neu,06-uebung-wenig-neu,06-uebung-leichter-neu,06-uebung-geraet-neu,06-uebung-polnisch-neu,06-uebung-groesste-schrift-neu,06-uebung-dunkel-neu"
- },
- {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "05-verlauf,05-verlauf-neu,05-verlauf-wenig-neu,05-verlauf-90-tage-neu,05-verlauf-kein-ziel-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-polnisch-neu,05-verlauf-groesste-schrift-neu,05-verlauf-dunkel-neu"
- },
- {
-  "app": "Wortlaut",
-  "zweig": "claude/pruef2-wortlaut",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "abschrift-anfang,abschrift-anfang-neu,abschrift-kurz-neu-wenig,04b-abschrift-laeuft-neu,04-abschrift-drei-personen-neu,abschrift-anfang-neu-pl,abschrift-anfang-neu-gross,abschrift-anfang-neu-dunkel"
- },
- {
-  "app": "SchlafTagebuch",
-  "zweig": "claude/pruef2-schlaftagebuch",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "nein",
-  "namen": "10-tagebuch,10-tagebuch-neu,10-tagebuch-neu-wenig,10-tagebuch-neu-ohne-angabe,10-tagebuch-neu-alle,10-tagebuch-neu-pl,10-tagebuch-neu-gross,10-tagebuch-neu-dunkel"
- },
- {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "05-strecke,05-strecke-neu,05-strecke-wenig-neu,05-strecke-ohne-netz-neu,05-strecke-pl-neu,05-strecke-groesste-schrift-neu,21-sichtungen-neu,32-strecke-dunkel-neu"
- },
- {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "14-fangbuch,14-fangbuch-neu,14-fangbuch-wenig-neu,14-fangbuch-rueckgaengig-neu,14-fangbuch-pl-neu,38-fangbuch-ende-neu,56-fangbuch-groesste-schrift-neu,62-fangbuch-dunkel-neu"
- },
- {
-  "app": "Handfest",
-  "zweig": "claude/pruef2-handfest",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "35-angebote,35-angebote-neu,35-angebote-wenig-neu,35-angebote-gemischt-neu,35-angebote-pl-neu,35-angebote-groesste-schrift-neu,35-angebote-dunkel-neu,34-foto-nichts-erkannt-neu"
- },
- {
-  "app": "BibelGlaube",
-  "zweig": "claude/pruef2-bibelglaube",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "36-plaene,36-plaene-neu,36-plaene-wenig-neu,36-plaene-mehrere-neu,36-plaene-fertig-neu,36-alle-tage-neu,36-plaene-pl-neu,36-plaene-groesste-schrift-neu,36-plaene-dunkel-neu"
- },
- {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "07-wert,07-wert-neu,07-wert-neu-wenig,07-wert-neu-gefallen,07-wert-neu-pl,07-wert-neu-groesste-schrift,43-preisverlauf-neu,07-wert-neu-dunkel"
- },
- {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "92-mahlzeiten,93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,97-mahlzeiten-neu-schutz,98-mahlzeiten-neu-pl,99-mahlzeiten-neu-groesste-schrift,100-mahlzeiten-neu-dunkel"
- },
- {
-  "app": "Briefklar",
-  "zweig": "claude/pruef2-briefklar",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "n22-pult-neu-langer-abschnitt"
- },
- {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-woche-neu,25n-woche-vier-frei-neu,111n-woche-pl-neu,74n-woche-klein-neu"
- },
- {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-moeglich,3n-ergebnis-neu-alle-allergene"
- },
- {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Pendelplan",
-  "zweig": "claude/pruef2-pendelplan",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Farbsaison",
-  "zweig": "claude/pruef2-farbsaison",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Fundwert",
-  "zweig": "claude/pruef2-fundwert",
-  "fotos": false,
-  "tests": "ja"
+  "namen": "02n-start-neu,02-start,05-verlauf,09-vergleich,10-ich"
  },
  {
   "app": "Leichtraum",
   "zweig": "claude/pruef2-leichtraum",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Stilfaden",
-  "zweig": "claude/pruef-stilfaden-end",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wegbuch",
-  "zweig": "claude/pruef2-wegbuch",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wohnidee",
-  "zweig": "claude/pruef2-wohnidee",
-  "fotos": false,
-  "tests": "ja"
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-heute,03-block,04-plan,05-raeume,10-nachher"
  },
  {
   "app": "Zeilenweise",
   "zweig": "claude/pruef2-zeilenweise",
-  "fotos": false,
-  "tests": "ja"
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-lesen,02n-lesen-neu,04-ergebnis,05-mappe,03-wort"
  },
  {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
-  "fotos": false,
-  "tests": "ja"
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-start,70-ergebnis-neu,05-sammlung,6-stueck,10-standpreis"
  },
  {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
-  "fotos": false,
-  "tests": "ja"
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-start,04-ergebnis,n-04-ergebnis-foto,05-verlauf,04-aufgeklappt"
  },
  {
-  "app": "Hausrunde",
-  "zweig": "claude/pruef2-hausrunde",
-  "fotos": false,
-  "tests": "ja"
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "n-02-zuhause,02-zuhause,05-liste,04-raum-fertig,10-versicherung"
  },
  {
-  "app": "Monatsrest",
-  "zweig": "claude/pruef2-monatsrest",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Paketlotse",
-  "zweig": "claude/pruef2-paketlotse",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wiederwert",
-  "zweig": "claude/pruef2-wiederwert",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
-  "fotos": false,
-  "tests": "ja"
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-start,03-serien,04-serie,05-geloescht,02n-start-neu-durchsicht"
  }
 ]
