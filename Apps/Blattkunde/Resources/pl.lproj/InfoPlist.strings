@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Sepalio fotografuje roślinę, aby ją rozpoznać i ocenić pielęgnację, toksyczność oraz choroby. Światłomierz ocenia aparatem, jak jasne jest miejsce.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

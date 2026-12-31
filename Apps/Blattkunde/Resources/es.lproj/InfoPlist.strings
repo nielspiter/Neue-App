@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Sepalio fotografía la planta para identificarla y valorar sus cuidados, su toxicidad y sus enfermedades. El medidor de luz estima con la cámara la claridad del lugar.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";
