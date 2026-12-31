@@ -42,7 +42,7 @@ enum Prefs {
     static let appearanceKey = "flug.appearance"
 
     /// Alles, was diese App und ihr Kern in den Einstellungen ablegen und was „Alle Daten löschen“ entfernt.
-    static let erased = [AppLang.key, remindersKey, appearanceKey, DemoData.seededKey, DemoData.cleanedKey, HeldEntry.key,
+    static let erased = [AppLang.key, remindersKey, appearanceKey, DemoData.seededKey, DemoData.cleanedKey, HeldEntry.key, LookVariant.storageKey,
                          "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
                          "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service"]
     /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang.

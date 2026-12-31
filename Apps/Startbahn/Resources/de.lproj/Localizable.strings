@@ -504,3 +504,16 @@
 "draft.discard" = "Eingabe verwerfen";
 "draft.keep" = "Weiter eintragen";
 "pay.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es ein Abo gibt, lässt sich darum noch nicht sagen. Bitte später noch einmal versuchen.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"scan.help.none" = "Kein Code im Foto";
+"scan.help.other" = "Das ist ein anderer Code";
+"scan.help.whole" = "Dieses Feld muss ganz auf dem Bild sein.";
+"scan.help.phone" = "Am Handy";
+"scan.help.phone.d" = "Ein Bildschirmfoto der Bordkarte machen.";
+"scan.help.paper" = "Auf Papier";
+"scan.help.paper.d" = "Glatt hinlegen, nah heran, ohne Schatten.";
+"scan.help.again" = "Anderes Foto wählen";
+"scan.help.camera" = "Zurück zur Kamera";
+"conn.tooLate" = "%@ zu spät";

@@ -504,3 +504,16 @@
 "draft.discard" = "Odrzuć wpis";
 "draft.keep" = "Wpisuj dalej";
 "pay.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje subskrypcja. Spróbuj ponownie później.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"scan.help.none" = "Brak kodu na zdjęciu";
+"scan.help.other" = "To jest inny kod";
+"scan.help.whole" = "To pole musi być w całości na zdjęciu.";
+"scan.help.phone" = "W telefonie";
+"scan.help.phone.d" = "Zrób zrzut ekranu karty pokładowej.";
+"scan.help.paper" = "Na papierze";
+"scan.help.paper.d" = "Połóż ją płasko, zbliż się, bez cieni.";
+"scan.help.again" = "Wybierz inne zdjęcie";
+"scan.help.camera" = "Wróć do aparatu";
+"conn.tooLate" = "%@ za późno";

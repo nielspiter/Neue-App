@@ -170,6 +170,10 @@ p94-groesste-schrift-gefordert -shotStage 2 -seedDemo YES -startTab rights -shot
 p98-groesste-schrift-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p102-groesste-schrift-umstieg-zu-kurz-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p95-groesste-schrift-andere-uhrzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 45 -shotDay 1 -shotClock 6:20 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+32-bordkarte-foto-ohne-code-neu -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold
+32-bordkarte-foto-ohne-code-neu-gross -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+72-gelandet-anschluss-weg-neu -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold
+72-gelandet-anschluss-weg-neu-gross -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 p89-dunkel-logbuch -shotStage 2 -startTab logbook -shotTrip log12
 p01-dunkel-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
@@ -191,8 +195,14 @@ p67-dunkel-umstieg-knapp -shotStage 2 -seedDemo YES -startTab flights -shotDelay
 p68-dunkel-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32
 p69-dunkel-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20
 p70-dunkel-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
+32-bordkarte-foto-ohne-code-neu-dunkel -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold
+72-gelandet-anschluss-weg-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold
 light
 klein
+32-bordkarte-foto-ohne-code-neu-klein -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold
+32-bordkarte-foto-ohne-code-neu-klein-pl -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold -app.language pl
+72-gelandet-anschluss-weg-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold
+72-gelandet-anschluss-weg-neu-klein-pl -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold -app.language pl
 p90-klein-logbuch -shotStage 2 -startTab logbook -shotTrip log60
 p91-klein-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400
 p96-klein-rechte-leer -shotStage 2 -startTab rights

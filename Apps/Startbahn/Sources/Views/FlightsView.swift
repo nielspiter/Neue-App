@@ -16,6 +16,8 @@ struct FlightsView: View {
     @State private var steps: Steps?
     @State private var guide: Plan.Connection?
     @State private var gone: Flight?
+    @State private var instead: Instead?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Ein Blatt „Ändern“ und wo es aufgeht.
     struct Edit: Identifiable {
@@ -29,6 +31,13 @@ struct FlightsView: View {
         let first: Flight
         let next: Flight
         var id: UUID { next.uuid }
+    }
+
+    /// Neuer Flug statt des verpassten Anschlusses.
+    struct Instead: Identifiable {
+        let draft: FlightDraft
+        let missed: Flight
+        var id: UUID { missed.uuid }
     }
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -53,6 +62,12 @@ struct FlightsView: View {
             .sheet(item: $steps) { s in
                 NextStepsView(reason: s.reason, first: s.first, next: s.next) { openRights(s.first) }.onAppear { nav.sheetSeen = true }
             }
+            .sheet(item: $instead) { x in
+                ManualFlightView(draft: x.draft, step: nil, showsNumber: true) { new in
+                    NextSteps.replace(x.missed, with: new, flights: flights, context: context)
+                }
+                .onAppear { nav.sheetSeen = true }
+            }
             .sheet(item: $guide) { GuideSheet(connection: $0).onAppear { nav.sheetSeen = true } }
             .onChange(of: editing == nil) { _, closed in
                 // Im Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
@@ -71,7 +86,8 @@ struct FlightsView: View {
         case .empty: empty
         case .cancelled(let f): cancelled(f)
         case .landed(let f): landed(f)
-        case .stranded(let f, let next): stranded(f, next: next)
+        case .stranded(let f, let next):
+            if LookVariant.shown(lookRaw) == .bold { lost(f, next: next) } else { stranded(f, next: next) }
         case .next(let f): hero(f)
         }
     }
@@ -353,6 +369,34 @@ struct FlightsView: View {
         flightLine(f, connected: true, delay: nil).padding(.top, 16)
         list(others(after: f, without: next), first: { EmptyView() }, alone: f).padding(.top, 16)
         foot
+    }
+
+    /// Neue Gestaltung: zuerst, was los ist, dann die drei Schritte. Die Flüge und die offene Frage nach der Ankunft folgen darunter.
+    @ViewBuilder private func lost(_ f: Flight, next: Flight) -> some View {
+        let zone = next.originAirport?.timeZone
+        TitleBlock(title: T("conn.goneLanded", next.displayNumber.unbroken),
+                   sub: T("conn.title", next.originAirport?.city ?? next.origin) + " · " + f.arrival.shortDay(in: zone))
+            .accessibilityElement(children: .combine)
+        LostLinkPicture(link: LostLink(first: f, next: next)).padding(.top, 20)
+        LostSteps(first: f, next: next, onNew: { instead = Instead(draft: FlightDraft(instead: next, after: f), missed: next) }, onRights: { openRights(f) })
+            .padding(.top, Screen.isSmall ? 18 : 26)
+        VStack(spacing: 0) {
+            landedRow(f)
+            ForEach([f, next], id: \.uuid) { lostRow($0) }
+            ForEach(others(after: f, without: next), id: \.uuid) { row($0) }
+            Line()
+        }
+        Note(text: T("steps.rebookText") + " " + T("steps.unknown", next.displayNumber.unbroken))
+        foot
+    }
+
+    /// Die beiden Flüge des Umstiegs, zum Öffnen.
+    private func lostRow(_ f: Flight) -> some View {
+        NavigationLink(value: f.uuid) {
+            Row { NameText(name: f.route, parts: [f.displayNumber.unbroken, f.departure.clock(in: f.originAirport?.timeZone), f.sampleMark]) } value: { Arrow() }
+                .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
     }
 
     /// Am Umsteigeort: die offene Frage zum ersten Flug, bis sie beantwortet ist.

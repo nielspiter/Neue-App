@@ -16,6 +16,7 @@ struct ProfileView: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         NavigationStack {
@@ -87,6 +88,10 @@ struct ProfileView: View {
                 .accessibilityIdentifier("languagePicker")
             MenuRow(text: T("settings.appearance"), selection: $appearance,
                     options: ["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"].enumerated().map { .init($0.offset, T($0.element)) })
+            if LookVariant.isTestBuild {
+                MenuRow(text: T("look.title"), selection: $lookRaw, options: LookVariant.allCases.map { .init($0.rawValue, $0.title) })
+                    .accessibilityIdentifier("lookVariant")
+            }
             Line()
         }
     }

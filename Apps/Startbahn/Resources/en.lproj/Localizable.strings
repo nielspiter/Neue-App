@@ -504,3 +504,16 @@
 "draft.discard" = "Discard entry";
 "draft.keep" = "Keep editing";
 "pay.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a subscription. Please try again later.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"scan.help.none" = "No code in the photo";
+"scan.help.other" = "That is a different code";
+"scan.help.whole" = "All of this field needs to be in the picture.";
+"scan.help.phone" = "On your phone";
+"scan.help.phone.d" = "Take a screenshot of the boarding pass.";
+"scan.help.paper" = "On paper";
+"scan.help.paper.d" = "Lay it flat, move in close, avoid shadows.";
+"scan.help.again" = "Choose another photo";
+"scan.help.camera" = "Back to the camera";
+"conn.tooLate" = "%@ too late";

@@ -504,3 +504,16 @@
 "draft.discard" = "Invoer weggooien";
 "draft.keep" = "Verder invullen";
 "pay.restore.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een abonnement is. Probeer het later opnieuw.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"scan.help.none" = "Geen code op de foto";
+"scan.help.other" = "Dit is een andere code";
+"scan.help.whole" = "Dit vak moet helemaal in beeld zijn.";
+"scan.help.phone" = "Op de telefoon";
+"scan.help.phone.d" = "Maak een schermafbeelding van de instapkaart.";
+"scan.help.paper" = "Op papier";
+"scan.help.paper.d" = "Leg hem plat, ga dichtbij, zonder schaduw.";
+"scan.help.again" = "Andere foto kiezen";
+"scan.help.camera" = "Terug naar de camera";
+"conn.tooLate" = "%@ te laat";

@@ -16,6 +16,9 @@ struct BoardingPassScanView: View {
     @State private var photo: PhotosPickerItem?
     @State private var done = false
     @State private var camera = CameraAccess.unknown
+    /// Der Fehler kam aus einem gewählten Foto, nicht aus der Kamera.
+    @State private var fromPhoto = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Fehler stehen an der Stelle des Satzes.
     enum Problem: String {
@@ -26,7 +29,37 @@ struct BoardingPassScanView: View {
     /// Die Kamera hilft hier nicht: nicht erlaubt oder nicht vorhanden.
     private var isBlind: Bool { camera == .denied || (camera == .allowed && !canScan) }
 
+    /// Neue Gestaltung: Lag es am Foto, zeigt eine eigene Seite, wie das nächste gelingt.
+    static func helps(_ look: LookVariant, problem: Problem?, fromPhoto: Bool) -> Bool { look == .bold && problem != nil && fromPhoto }
+    private var helps: Bool { Self.helps(LookVariant.shown(lookRaw), problem: problem, fromPhoto: fromPhoto) }
+
     var body: some View {
+        VStack(spacing: 0) {
+            if helps, let problem {
+                NoCodeHelp(problem: problem, photo: $photo, onCamera: isBlind ? nil : backToCamera,
+                           onManual: { dismiss() }, onCancel: { dismiss() })
+            } else {
+                page
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .background(Palette.paper.ignoresSafeArea())
+        .tint(Palette.accent)
+        .task {
+            #if DEBUG
+            if let shot = UserDefaults.standard.string(forKey: "shotScan"), ShotTime.isShot { show(shot); return }
+            #endif
+            camera = await CameraAccess.request()
+        }
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            Task { await read(item) }
+        }
+        // Ansage, weil der Satz sich ändert, ohne dass jemand tippt.
+        .onChange(of: problem) { _, new in if let new { announce(new) } }
+    }
+
+    private var page: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 PageTitle(text: T("scan.title"))
@@ -54,21 +87,6 @@ struct BoardingPassScanView: View {
                     .accessibilityIdentifier("scanPhoto")
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .background(Palette.paper.ignoresSafeArea())
-        .tint(Palette.accent)
-        .task {
-            #if DEBUG
-            if let shot = UserDefaults.standard.string(forKey: "shotScan"), ShotTime.isShot { show(shot); return }
-            #endif
-            camera = await CameraAccess.request()
-        }
-        .onChange(of: photo) { _, item in
-            guard let item else { return }
-            Task { await read(item) }
-        }
-        // Ansage, weil der Satz sich ändert, ohne dass jemand tippt.
-        .onChange(of: problem) { _, new in if let new { UIAccessibility.post(notification: .announcement, argument: T(new.rawValue)) } }
     }
 
     /// Volle Breite: der Sucher mit Rahmen, oder warum es keinen gibt.
@@ -101,10 +119,20 @@ struct BoardingPassScanView: View {
         }
     }
 
+    private func backToCamera() {
+        problem = nil
+        fromPhoto = false
+    }
+
+    private func announce(_ problem: Problem) {
+        UIAccessibility.post(notification: .announcement, argument: helps ? NoCodeHelp.title(problem) : T(problem.rawValue))
+    }
+
     #if DEBUG
     /// Nur für Bildschirmfotos: Im Simulator gibt es keine Kamera.
     private func show(_ shot: String) {
         camera = shot == "denied" ? .denied : .unknown
+        fromPhoto = shot == "none"
         problem = shot == "wrong" ? .notPass : shot == "none" ? .noCode : nil
         nav.sheetSeen = true
     }
@@ -128,6 +156,7 @@ struct BoardingPassScanView: View {
             dismiss()
             onPass(pass)
         } else {
+            fromPhoto = false
             problem = .notPass
         }
     }
@@ -135,7 +164,7 @@ struct BoardingPassScanView: View {
     private func read(_ item: PhotosPickerItem) async {
         guard let data = try? await item.loadTransferable(type: Data.self),
               let image = UIImage(data: data)?.cgImage else {
-            await MainActor.run { problem = .noCode; photo = nil }
+            await MainActor.run { fail(.noCode); photo = nil }
             return
         }
         let codes = await Self.barcodes(in: image)
@@ -146,10 +175,19 @@ struct BoardingPassScanView: View {
                 dismiss()
                 onPass(pass)
             } else {
-                problem = codes.isEmpty ? .noCode : .notPass
+                fail(codes.isEmpty ? .noCode : .notPass)
             }
             photo = nil
         }
+    }
+
+    @MainActor
+    private func fail(_ new: Problem) {
+        // Auch das nächste Foto ohne Code: Auf der Hilfe-Seite ändert sich nichts, also wenigstens ansagen.
+        let again = helps && problem == new
+        fromPhoto = true
+        problem = new
+        if again { announce(new) }
     }
 
     /// Strichcodes (PDF417, Aztec, QR, Data Matrix) in einem Bild finden – auf dem Gerät mit Vision.
@@ -168,9 +206,12 @@ struct BoardingPassScanView: View {
 }
 
 /// Vier Ecken um den Strichcode.
-private struct ScanFrame: Shape {
+struct ScanFrame: Shape {
+    var arm: CGFloat = 34
+    var bend: CGFloat = 14
+
     func path(in r: CGRect) -> Path {
-        let arm: CGFloat = 34, c: CGFloat = 14
+        let c = bend
         var p = Path()
         // Je Ecke: Arm, Bogen, Arm; gedreht um die Mitte.
         for turn in 0..<4 {
