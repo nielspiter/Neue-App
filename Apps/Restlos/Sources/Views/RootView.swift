@@ -198,24 +198,26 @@ struct RootView: View {
         .onChange(of: showScan) { _, open in if open { UndoCenter.shared.clear() } }
         .saveAlert(saveNotice)
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<FridgeAnalysis, FridgeResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
-                // Zählt nur, wenn mindestens ein Rezept zur Ernährung und zu den Allergien passt (sonst gibt es nichts).
-                countsAsScan: { output in
-                    let profile = RecipeSafety.profile()
-                    return RecipeSafety.countsAsScan(output, diet: profile.diet, allergies: profile.allergies)
-                },
-                rejection: { output in
-                    output.isFoodScene && !output.recipes.isEmpty
-                        ? nil
-                        : ScanRejection(title: T("result.none.title"), tip: output.tip.isEmpty ? T("result.none.body") : output.tip)
-                },
-                onClose: { showScan = false }
-            ) { scan in
-                FridgeResultView(scan: scan, onDone: { tabAfter in
-                    if let tabAfter { tab = tabAfter }
-                    scan.close()
-                })
+            ScanGate(onClose: { showScan = false }) {
+                ScanFlowView<FridgeAnalysis, FridgeResultView>(
+                    config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
+                    // Zählt nur, wenn mindestens ein Rezept zur Ernährung und zu den Allergien passt (sonst gibt es nichts).
+                    countsAsScan: { output in
+                        let profile = RecipeSafety.profile()
+                        return RecipeSafety.countsAsScan(output, diet: profile.diet, allergies: profile.allergies)
+                    },
+                    rejection: { output in
+                        output.isFoodScene && !output.recipes.isEmpty
+                            ? nil
+                            : ScanRejection(title: T("result.none.title"), tip: output.tip.isEmpty ? T("result.none.body") : output.tip)
+                    },
+                    onClose: { showScan = false }
+                ) { scan in
+                    FridgeResultView(scan: scan, onDone: { tabAfter in
+                        if let tabAfter { tab = tabAfter }
+                        scan.close()
+                    })
+                }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

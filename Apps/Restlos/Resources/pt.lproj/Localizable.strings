@@ -449,3 +449,5 @@
 "recipe.stopCooking" = "Parar e ver os ingredientes";
 "save.failed.title" = "Não guardado";
 "save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";
+"pay.link.restore" = "Restaurar";
+"pay.link.terms" = "Termos";

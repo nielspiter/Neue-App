@@ -449,3 +449,5 @@
 "recipe.stopCooking" = "Zakończ gotowanie i pokaż składniki";
 "save.failed.title" = "Nie zapisano";
 "save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
+"pay.link.restore" = "Przywróć";
+"pay.link.terms" = "Warunki";

@@ -26,14 +26,7 @@ struct RestlosApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                onAnswers: { _ in },
-                plan: { answers, next in
-                    KitchenProfileView(answers: answers, onContinue: next)
-                },
-                main: { RootView() }
-            )
+            StartRoot()
             .environment(core)
             .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)
