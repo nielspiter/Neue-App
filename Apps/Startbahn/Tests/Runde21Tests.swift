@@ -1,0 +1,149 @@
+import XCTest
+import PhotoCore
+@testable import Startbahn
+
+/// Runde 21: der Start als senkrechte Bahn (neue Gestaltung).
+@MainActor
+final class Runde21Tests: XCTestCase {
+    private func wien(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        return cal.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    private func flug(_ number: String, _ from: String, _ to: String, _ dep: Date, _ minutes: Int) -> Flight {
+        Flight(number: number, origin: from, destination: to, scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(TimeInterval(minutes * 60)))
+    }
+
+    /// Zahlen und Einheiten hängen mit festen Leerzeichen zusammen; hier zählt nur der Text.
+    private func glatt(_ text: String?) -> String? { text?.replacingOccurrences(of: "\u{00A0}", with: " ") }
+
+    /// Wien–Frankfurt 06:50 bis 08:15, Boarding 06:10, dann LH 400 um 10:05.
+    private func reise(spaeter: Int = 0) -> (Flight, Flight) {
+        let first = flug("OS111", "VIE", "FRA", wien(24, 6, 50), 85), next = flug("LH400", "FRA", "JFK", wien(24, 10, 5), 530)
+        first.boardingAt = wien(24, 6, 10)
+        if spaeter > 0 { first.setNewDeparture(first.scheduledDeparture.addingTimeInterval(TimeInterval(spaeter * 60))) }
+        return (first, next)
+    }
+
+    override func tearDown() async throws {
+        UserDefaults.standard.removeObject(forKey: AppLang.key)
+    }
+
+    // MARK: Zeiten
+
+    func testOnTimeShowsOneColumn() {
+        let (f, _) = reise(), part = DayPlan.lead(f, now: wien(24, 6, 5))
+        XCTAssertEqual(part.stops.map(\.mark), [.lane, .takeoff, .ring])
+        XCTAssertEqual(part.stops.map(\.clock), ["06:10", "06:50", "08:15"])
+        XCTAssertTrue(part.stops.allSatisfy { $0.planned.isEmpty })
+        XCTAssertEqual(part.stops.filter(\.strong).map(\.id), ["departure"])
+        XCTAssertEqual(part.flight, f.uuid)
+    }
+
+    func testDelayShowsPlannedAndEstimated() throws {
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let (f, _) = reise(spaeter: 60), part = DayPlan.lead(f, now: wien(24, 7, 5))
+        XCTAssertEqual(part.stops.map(\.clock), ["07:10", "07:50", "09:15"])
+        XCTAssertEqual(part.stops.map(\.planned), ["", "06:50", "08:15"])
+        XCTAssertEqual(glatt(part.stops[1].subs.first?.first), "1 h später")
+        XCTAssertEqual(part.stops[2].subs, [["Frankfurt, geschätzt"], ["FRA, geschätzt"]])
+        XCTAssertTrue(part.spoken.contains("Frankfurt, geschätzt") && part.spoken.contains("geplant 06:50"), part.spoken)
+    }
+
+    /// Was vorbei ist, fehlt. In der Luft bleiben beide Enden, das Ziel ist hervorgehoben.
+    func testPassedStopsLeaveAndFlightShowsBothEnds() {
+        let (f, _) = reise()
+        XCTAssertEqual(DayPlan.lead(f, now: wien(24, 6, 20)).stops.map(\.mark), [.takeoff, .ring])
+        let air = DayPlan.lead(f, now: wien(24, 7, 32)).stops
+        XCTAssertEqual(air.map(\.mark), [.ring, .air, .ring])
+        XCTAssertEqual(air.filter(\.strong).map(\.id), ["arrival"])
+    }
+
+    func testNightFlightSaysNextDay() throws {
+        let f = flug("OS25", "VIE", "BKK", wien(24, 23, 25), 605), arrival = try XCTUnwrap(DayPlan.lead(f, now: wien(24, 22, 35)).stops.last)
+        XCTAssertEqual(arrival.shift, 1)
+        XCTAssertEqual(arrival.clock, "15:30")
+        XCTAssertTrue(arrival.spoken.contains(f.arrival.shortDay(in: f.destinationAirport?.timeZone)))
+        XCTAssertEqual(DayPlan.shift(wien(24, 8, 0), .gmt, from: wien(24, 7, 0), .gmt), 0)
+    }
+
+    // MARK: Umstiege
+
+    func testTransferWords() {
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        func words(_ late: Int) -> DayPlan.Words? {
+            let (f, next) = reise(spaeter: late), now = wien(24, 6, 5)
+            return DayPlan.chain(from: f, upcoming: [f, next]).first.map { DayPlan.words($0, now: now) }
+        }
+        XCTAssertEqual(glatt(words(0)?.title), "Umstieg 1 h 50 min")
+        XCTAssertEqual(words(35)?.title, "Umstieg knapp")
+        let short = words(60)
+        XCTAssertEqual(glatt(short?.title), "Umstieg 15 min zu kurz")
+        XCTAssertEqual(glatt((short?.before ?? "") + (short?.guide ?? "")), "50 min, Richtwert 65 min")
+        XCTAssertEqual(glatt(words(240)?.title), "LH 400 fliegt, bevor Sie landen")
+    }
+
+    /// Der Richtwert steht bei jedem Umstieg, den man noch erreichen kann, in jeder Sprache; kein Platzhalter bleibt stehen.
+    func testGuideIsNamedInEveryLanguage() {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            for late in [0, 35, 60, 240] {
+                let (f, next) = reise(spaeter: late), now = wien(24, 6, 5)
+                let parts = DayPlan.parts(f, transfers: DayPlan.chain(from: f, upcoming: [f, next]), now: now)
+                XCTAssertEqual(parts.count, 3)
+                guard let t = parts[1].transfer else { return XCTFail("Umstieg fehlt") }
+                let words = DayPlan.words(t, now: now)
+                if late < 240 { XCTAssertTrue(words.guide.contains("65"), "\(code) \(late)") }
+                for text in parts.map(\.spoken) + [words.title, words.before] { XCTAssertFalse(text.contains("%"), "\(code): \(text)") }
+            }
+        }
+    }
+
+    func testTwoTransfersAndWhereTheRunwayEnds() {
+        let first = flug("OS111", "VIE", "FRA", wien(24, 6, 50), 85), second = flug("SQ25", "FRA", "SIN", wien(24, 10, 5), 740), third = flug("SQ221", "SIN", "SYD", wien(25, 1, 0), 470)
+        let all = [first, second, third], now = wien(24, 5, 50)
+        let chain = DayPlan.chain(from: first, upcoming: all)
+        XCTAssertEqual(chain.map(\.next.uuid), [second.uuid, third.uuid])
+        let parts = DayPlan.parts(first, transfers: chain, now: now)
+        XCTAssertEqual(parts.map(\.stops.count), [2, 1, 2, 1, 1], "die Ankunft in Singapur steht vor dem zweiten Umstieg")
+        XCTAssertEqual(Set(parts.flatMap(\.stops).map(\.id)).count, 7, "jede Zeile hat ihren eigenen Platz")
+        // Reicht der erste Umstieg nicht, bleibt der dritte Flug in der Liste.
+        first.setNewDeparture(wien(24, 7, 50))
+        XCTAssertEqual(DayPlan.chain(from: first, upcoming: all).count, 1)
+        // Wer dort bleibt, steigt nicht um; ohne gemeinsamen Ort gibt es keinen Umstieg.
+        first.setNewDeparture(nil)
+        third.stayed = true
+        XCTAssertEqual(DayPlan.chain(from: first, upcoming: all).count, 1)
+        XCTAssertTrue(DayPlan.chain(from: first, upcoming: [first, third]).isEmpty)
+    }
+
+    // MARK: Annulliert, leer, Kopf
+
+    func testCancelledIsClosedDeniedIsNot() {
+        let (f, _) = reise()
+        f.disruption = .cancellation
+        XCTAssertTrue(DayPlan.grounded(f).stops.allSatisfy { $0.struck && $0.mark == .closed })
+        XCTAssertTrue(DayPlan.grounded(f).spoken.contains(T("flights.closed.a11y")))
+        f.disruption = .deniedBoarding
+        XCTAssertTrue(DayPlan.grounded(f).stops.allSatisfy { !$0.struck && $0.mark == .ring })
+        XCTAssertTrue(DayPlan.blank.stops.allSatisfy(\.clock.isEmpty))
+        XCTAssertNil(DayPlan.blank.flight)
+    }
+
+    func testHeadNamesGateOrDay() {
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let (f, _) = reise(), now = wien(24, 6, 5)
+        XCTAssertEqual(DayHead.of(f, flights: [f], now: now).strong, "")
+        XCTAssertEqual(DayHead.of(f, flights: [f], now: now).line.first, "Heute ab Wien")
+        f.gate = "F 27"
+        f.terminal = "3"
+        let head = DayHead.of(f, flights: [f], now: now)
+        XCTAssertEqual(head.strong, "Gate\u{00A0}F\u{00A0}27")
+        XCTAssertEqual(head.rest, ["Terminal\u{00A0}3", "Wien"])
+        XCTAssertTrue(head.line.isEmpty)
+        XCTAssertEqual(DayHead.of(f, flights: [f], now: wien(23, 10, 0)).line.first, "Morgen ab Wien")
+        f.sourceRaw = FlightSource.sample.rawValue
+        XCTAssertTrue(DayHead.of(f, flights: [f], now: now).line.contains(T("sample.tag")), "Beispiele sehen nie wie echte Flüge aus")
+    }
+}

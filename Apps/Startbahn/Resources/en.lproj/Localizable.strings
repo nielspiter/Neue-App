@@ -517,3 +517,9 @@
 "scan.help.again" = "Choose another photo";
 "scan.help.camera" = "Back to the camera";
 "conn.tooLate" = "%@ too late";
+"day.planned" = "Scheduled";
+"day.now" = "Current";
+"day.later" = "%@ later";
+"day.guess" = "%@, estimated";
+"day.short" = "Connection %@ too short";
+"day.source" = "Entered by you, no live data";

@@ -517,3 +517,9 @@
 "scan.help.again" = "Andere foto kiezen";
 "scan.help.camera" = "Terug naar de camera";
 "conn.tooLate" = "%@ te laat";
+"day.planned" = "Gepland";
+"day.now" = "Geldt nu";
+"day.later" = "%@ later";
+"day.guess" = "%@, geschat";
+"day.short" = "Overstap %@ te kort";
+"day.source" = "Door u ingevuld, geen live gegevens";

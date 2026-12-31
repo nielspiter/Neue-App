@@ -122,6 +122,10 @@ extension DemoData {
         switch name {
         case "back": return [make("OS88", "JFK", "VIE", at(6, 18, 40, ny), 525)]
         case "home": return [make("OS88", "JFK", "VIE", at(6, 18, 40, ny), 525), make("OS501", "VIE", "FCO", at(16, 7, 15), 100)]
+        case "two":
+            return [make("OS111", "VIE", "FRA", at(1, 6, 50), 85, seat: "14A", gate: "F 27", terminal: "3", boarding: 40),
+                    make("SQ25", "FRA", "SIN", at(1, 10, 5), 740, seat: "41C", gate: "B 46", terminal: "1"),
+                    make("SQ221", "SIN", "SYD", at(2, 1, 0), 470, terminal: "3")]
         case "munich":
             return [make("LH2323", "VIE", "MUC", at(1, 6, 55), 65, seat: "9C", gate: "G 12", terminal: "3", leave: 150, boarding: 40),
                     make("LH1816", "MUC", "BCN", at(1, 8, 45), 125), make("OS392", "BCN", "VIE", at(10, 16, 20), 145)]

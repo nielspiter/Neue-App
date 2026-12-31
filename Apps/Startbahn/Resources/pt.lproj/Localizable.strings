@@ -517,3 +517,9 @@
 "scan.help.again" = "Escolher outra foto";
 "scan.help.camera" = "Voltar à câmara";
 "conn.tooLate" = "%@ tarde demais";
+"day.planned" = "Previsto";
+"day.now" = "Atual";
+"day.later" = "%@ mais tarde";
+"day.guess" = "%@, estimada";
+"day.short" = "Faltam %@ para a ligação";
+"day.source" = "Introduzido por si, sem dados em direto";

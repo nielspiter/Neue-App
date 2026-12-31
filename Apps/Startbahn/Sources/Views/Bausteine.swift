@@ -155,12 +155,13 @@ private struct Balanced: Layout {
 /// Der eine Titel jeder Seite und jedes Blatts.
 struct PageTitle: View {
     let text: String
+    var schrift = Schrift.title
 
     var body: some View {
         Balanced {
-            Text(text).tracking(-0.28).schrift(.title)
+            Text(text).tracking(-0.28).schrift(schrift)
             ForEach(Array(text.split(separator: " ").enumerated()), id: \.offset) { _, word in
-                Text(String(word)).tracking(-0.28).schrift(.title).lineLimit(1).hidden().accessibilityHidden(true)
+                Text(String(word)).tracking(-0.28).schrift(schrift).lineLimit(1).hidden().accessibilityHidden(true)
             }
         }
         .foregroundStyle(Palette.ink)

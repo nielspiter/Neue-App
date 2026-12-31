@@ -174,6 +174,45 @@ p95-groesste-schrift-andere-uhrzeit -shotStage 2 -seedDemo YES -startTab flights
 32-bordkarte-foto-ohne-code-neu-gross -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 72-gelandet-anschluss-weg-neu -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold
 72-gelandet-anschluss-weg-neu-gross -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Runde 21: der Start als senkrechte Bahn
+02-fluege-leer-neu -shotStage 2 -startTab flights -lookVariant bold
+03-fluege-beispiele-neu -shotStage 2 -shotSample YES -startTab flights -shotDay 0 -shotClock 10:50 -lookVariant bold
+04-fluege-in-6-tagen-neu -shotStage 2 -startTab flights -shotTrip back -shotDay 0 -shotClock 9:41 -lookVariant bold
+05-fluege-morgen-neu -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -lookVariant bold
+07-heute-boarding-in-5-min-neu -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05 -lookVariant bold
+08-heute-abflug-in-30-min-neu -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:20 -lookVariant bold
+10-verspaetet-umstieg-zu-kurz-neu -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold
+12-umstieg-geplatzt-neu -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -lookVariant bold
+14-umstieg-knapp-neu -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40 -lookVariant bold
+15-umstieg-laut-plan-knapp-neu -shotStage 2 -startTab flights -shotTrip munich -shotDay 0 -shotClock 10:55 -lookVariant bold
+16-im-flug-neu -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -lookVariant bold
+18-gelandet-am-ziel-neu -shotStage 2 -startTab flights -shotTrip home -shotDay 7 -shotClock 9:40 -lookVariant bold
+19-annulliert-neu -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -lookVariant bold
+87-umstieg-zu-kurz-gelandet-neu -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30 -lookVariant bold
+100-nicht-mitgenommen-neu -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:05 -lookVariant bold
+109-ohne-umstieg-neu -shotStage 2 -startTab flights -shotTrip longcity -shotDay 1 -shotClock 10:20 -lookVariant bold
+110-zwei-umstiege-neu -shotStage 2 -startTab flights -shotTrip two -shotDay 1 -shotClock 5:50 -lookVariant bold
+111-nachtflug-neu -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 22:35 -lookVariant bold
+02-fluege-leer-neu-pl -shotStage 2 -startTab flights -lookVariant bold -app.language pl
+07-heute-boarding-in-5-min-neu-pl -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05 -lookVariant bold -app.language pl
+10-verspaetet-umstieg-zu-kurz-neu-pl -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold -app.language pl
+12-umstieg-geplatzt-neu-pl -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -lookVariant bold -app.language pl
+14-umstieg-knapp-neu-pl -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40 -lookVariant bold -app.language pl
+16-im-flug-neu-pl -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -lookVariant bold -app.language pl
+18-gelandet-am-ziel-neu-pl -shotStage 2 -startTab flights -shotTrip home -shotDay 7 -shotClock 9:40 -lookVariant bold -app.language pl
+19-annulliert-neu-pl -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -lookVariant bold -app.language pl
+110-zwei-umstiege-neu-pl -shotStage 2 -startTab flights -shotTrip two -shotDay 1 -shotClock 5:50 -lookVariant bold -app.language pl
+111-nachtflug-neu-pl -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 22:35 -lookVariant bold -app.language pl
+02-fluege-leer-neu-groesste-schrift -shotStage 2 -startTab flights -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-heute-boarding-in-5-min-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-verspaetet-umstieg-zu-kurz-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-umstieg-geplatzt-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-umstieg-knapp-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-im-flug-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-gelandet-am-ziel-neu-groesste-schrift -shotStage 2 -startTab flights -shotTrip home -shotDay 7 -shotClock 9:40 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-annulliert-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+110-zwei-umstiege-neu-groesste-schrift -shotStage 2 -startTab flights -shotTrip two -shotDay 1 -shotClock 5:50 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+111-nachtflug-neu-groesste-schrift -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 22:35 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 p89-dunkel-logbuch -shotStage 2 -startTab logbook -shotTrip log12
 p01-dunkel-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
@@ -197,6 +236,16 @@ p69-dunkel-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -
 p70-dunkel-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
 32-bordkarte-foto-ohne-code-neu-dunkel -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold
 72-gelandet-anschluss-weg-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20 -lookVariant bold
+02-fluege-leer-neu-dunkel -shotStage 2 -startTab flights -lookVariant bold
+07-heute-boarding-in-5-min-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05 -lookVariant bold
+10-verspaetet-umstieg-zu-kurz-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold
+12-umstieg-geplatzt-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -lookVariant bold
+14-umstieg-knapp-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40 -lookVariant bold
+16-im-flug-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -lookVariant bold
+18-gelandet-am-ziel-neu-dunkel -shotStage 2 -startTab flights -shotTrip home -shotDay 7 -shotClock 9:40 -lookVariant bold
+19-annulliert-neu-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -lookVariant bold
+110-zwei-umstiege-neu-dunkel -shotStage 2 -startTab flights -shotTrip two -shotDay 1 -shotClock 5:50 -lookVariant bold
+111-nachtflug-neu-dunkel -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 22:35 -lookVariant bold
 light
 klein
 32-bordkarte-foto-ohne-code-neu-klein -shotStage 2 -seedDemo YES -startTab add -shotScan none -lookVariant bold
@@ -233,3 +282,18 @@ p74-klein-franzoesisch-zu-kurz -shotStage 2 -seedDemo YES -startTab flights -sho
 p75-klein-polnisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 p100-klein-geloescht-rueckgaengig -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotUndo YES
 p101-klein-groesste-schrift-geloescht -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-fluege-leer-neu-klein -shotStage 2 -startTab flights -lookVariant bold
+07-heute-boarding-in-5-min-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05 -lookVariant bold
+10-verspaetet-umstieg-zu-kurz-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold
+12-umstieg-geplatzt-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -lookVariant bold
+14-umstieg-knapp-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40 -lookVariant bold
+16-im-flug-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -lookVariant bold
+18-gelandet-am-ziel-neu-klein -shotStage 2 -startTab flights -shotTrip home -shotDay 7 -shotClock 9:40 -lookVariant bold
+19-annulliert-neu-klein -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -lookVariant bold
+110-zwei-umstiege-neu-klein -shotStage 2 -startTab flights -shotTrip two -shotDay 1 -shotClock 5:50 -lookVariant bold
+111-nachtflug-neu-klein -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 22:35 -lookVariant bold
+10-verspaetet-umstieg-zu-kurz-neu-klein-pl -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold -app.language pl
+14-umstieg-knapp-neu-klein-pl -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40 -lookVariant bold -app.language pl
+02-fluege-leer-neu-klein-groesste-schrift -shotStage 2 -startTab flights -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-verspaetet-umstieg-zu-kurz-neu-klein-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-verspaetet-umstieg-zu-kurz-neu-klein-fr -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -lookVariant bold -app.language fr
