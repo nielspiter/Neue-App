@@ -38,6 +38,7 @@ targets:
         UIAppFonts: [Onest-Regular.ttf, Onest-SemiBold.ttf, Outfit-Light.ttf, Outfit-Medium.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Avinota liest mit der Kamera den Strichcode Ihrer Bordkarte. Das Bild wird nicht gespeichert und nicht übertragen."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

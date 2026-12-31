@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Avinota";
 "NSCameraUsageDescription" = "Avinota utilise l'appareil photo pour lire le code-barres de votre carte d'embarquement. L'image n'est ni enregistrée ni envoyée.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";
