@@ -103,6 +103,31 @@ final class SichernTests: XCTestCase {
         XCTAssertTrue(context.halteFest())
     }
 
+    /// Speicher voll beim Teilen: Der Link gilt nicht als erledigt, und keine Wache sieht angelegt aus.
+    func testSharedLinkStaysWaitingWhenItCannotBeSaved() async throws {
+        let c = try container(), context = c.mainContext
+        Sicherung.shared.gescheitert = false
+        defer { Sicherung.shared.gescheitert = false }
+        let link = "https://a.example/p"
+        let offen = await WatchService.adoptShared([link], context: context, hasAccess: true) { _ in throw Voll() }
+        XCTAssertEqual(offen, [link])
+        XCTAssertEqual(try alle(context).count, 0)
+        XCTAssertTrue(Sicherung.shared.gescheitert)
+    }
+
+    /// Dasselbe bei einem weiteren Shop: Die Wache bleibt, wie sie war, und es heißt nicht „dazugekommen“.
+    func testFoundShopIsNotReportedWhenItCannotBeSaved() async throws {
+        let c = try container(), context = c.mainContext
+        let w = Watch(title: "Lampe", shop: "a.example", urlString: "https://a.example/p", price: 80, source: .web)
+        context.insert(w)
+        try context.save()
+        Sicherung.shared.gescheitert = false
+        defer { Sicherung.shared.gescheitert = false }
+        let neu = await WatchService.adoptFound(["https://b.example/x"], for: w, context: context) { _ in throw Voll() }
+        XCTAssertTrue(neu.isEmpty)
+        XCTAssertTrue(Sicherung.shared.gescheitert)
+    }
+
     /// Geteilte Links stehen auf der Liste, bis sie eine Wache sind, auch wenn iOS die App beim Laden beendet.
     func testSharedLinksWaitUntilTheyAreDone() throws {
         let suite = "test.warteliste.\(UUID().uuidString)"

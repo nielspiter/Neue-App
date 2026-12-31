@@ -510,7 +510,7 @@ struct WatchDetailView: View {
         deleted = nil
         Task {
             await WatchService.setCurrency(code, for: watch)
-            try? context.save()
+            guard context.halteFest() else { return }
             // Neue Währung, neuer Wunschpreis: Der Vorschlag steht schon im Feld.
             if fresh, watch.targetPrice != nil { zeigtWunsch = true }
         }

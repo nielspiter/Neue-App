@@ -179,7 +179,8 @@ struct RootView: View {
         if !new.isEmpty { nav.tab = .watch }
         if !new.isEmpty, let neuer = await Nachbarsuche.nimm(new, context: context) {
             if !neuer.links.isEmpty { fund = neuer }
-            Warteliste.erledigt(new)
+            // Nicht gesichert: Die Links bleiben auf der Liste, der nächste Start versucht es noch einmal.
+            if !Sicherung.shared.gescheitert { Warteliste.erledigt(new) }
             await alsEigeneWachen(waiting, neu: [])
         } else {
             await alsEigeneWachen(waiting + new, neu: new)
@@ -192,7 +193,8 @@ struct RootView: View {
         Warteliste.merke(links)
         let left = await WatchService.adoptShared(links, context: context, hasAccess: core.purchases.hasAccess)
         Warteliste.erledigt(links, ohnePlatz: left)
-        if left.contains(where: { neu.contains($0) }) { Kasse.shared.offen = true }
+        // Ließ es sich nicht sichern, sagt es schon das Fenster; Plus hilft dann nicht.
+        if !Sicherung.shared.gescheitert, left.contains(where: { neu.contains($0) }) { Kasse.shared.offen = true }
     }
 
     /// Die geteilte Seite war doch ein anderes Produkt: Die Wache wird wie vorher, der Link bekommt eine eigene. Damit endet auch die Suche.

@@ -117,7 +117,12 @@ struct ProfileView: View {
     /// `false`: Es ließ sich nicht löschen, alles ist noch da.
     @discardableResult
     static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
-        for w in (try? context.fetch(FetchDescriptor<Watch>())) ?? [] { context.delete(w) }
+        // Ließ sich nichts lesen, ist auch nichts gelöscht.
+        guard let alle = try? context.fetch(FetchDescriptor<Watch>()) else {
+            Sicherung.shared.gescheitert = true
+            return false
+        }
+        for w in alle { context.delete(w) }
         guard context.halteFest() else { return false }
         Prefs.reset(defaults)
         return true

@@ -293,11 +293,14 @@ enum WatchService {
         await planDeadlines((try? context.fetch(FetchDescriptor<Watch>())) ?? [], center: center)
     }
 
-    /// Aus anderen Apps geteilte Links als Wachen anlegen. Gibt die Links zurück, für die kein Gratis-Platz mehr frei war.
+    /// Aus anderen Apps geteilte Links als Wachen anlegen. Gibt die Links zurück, für die kein Gratis-Platz mehr frei war oder die sich nicht
+    /// sichern ließen: Sie bleiben auf der Warteliste. `schreibe` nur für Tests.
     static func adoptShared(_ links: [String], context: ModelContext, hasAccess: Bool,
-                            fetcher: PriceFetcher = PriceFetcher(), center: AlertCenter = SystemAlertCenter()) async -> [String] {
+                            fetcher: PriceFetcher = PriceFetcher(), center: AlertCenter = SystemAlertCenter(),
+                            schreibe: ((ModelContext) throws -> Void)? = nil) async -> [String] {
         var waiting: [String] = []
         var added: [Watch] = []
+        var angelegt: [String] = []
         for text in links {
             guard let url = PriceRules.normalizedURL(text) else { continue }
             let all = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
@@ -308,8 +311,9 @@ enum WatchService {
                           currency: Currencies.device, price: nil, source: .web)
             context.insert(w)
             added.append(w)
+            angelegt.append(text)
         }
-        try? context.save()
+        if !added.isEmpty, !context.halteFest(schreibe: schreibe) { return waiting + angelegt }
         await checkAll(added, force: true, fetcher: fetcher, center: center) { try? context.save() }
         for w in added where w.modelContext != nil && w.title.isEmpty { w.title = w.displayShop }
         try? context.save()
@@ -318,11 +322,11 @@ enum WatchService {
 
     /// Nach „Bei anderen Shops suchen“ geteilte Seiten: Sie werden weitere Shops derselben Wache, keine neuen Wachen, und brauchen deshalb
     /// keinen Gratis-Platz. Gemeldet wird dabei nichts, denn es könnte noch das falsche Produkt sein. Zurück kommen die Links, die wirklich neu
-    /// dazugekommen sind.
-    static func adoptFound(_ links: [String], for watch: Watch, context: ModelContext, fetcher: PriceFetcher = PriceFetcher()) async -> [String] {
+    /// dazugekommen sind; keiner, wenn es sich nicht sichern ließ. `schreibe` nur für Tests.
+    static func adoptFound(_ links: [String], for watch: Watch, context: ModelContext, fetcher: PriceFetcher = PriceFetcher(),
+                           schreibe: ((ModelContext) throws -> Void)? = nil) async -> [String] {
         let neu = links.filter { watch.addLink($0) }
-        guard !neu.isEmpty else { return [] }
-        try? context.save()
+        guard !neu.isEmpty, context.halteFest(schreibe: schreibe) else { return [] }
         await check(watch, fetcher: fetcher, center: StummesCenter())
         try? context.save()
         return neu
