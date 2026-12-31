@@ -498,6 +498,12 @@ final class LanguageAndPlusTests: XCTestCase {
                 XCTAssertTrue(text.contains("4,99") && text.contains("27"), "\(code): \(text)")
                 XCTAssertFalse(text.contains("%") || text.contains("plus."), "\(code): \(text)")
             }
+            // Große Schrift: Auch die Verlängerung steht fest am Knopf, mit und ohne Gratis-Tage.
+            for days in [0, 5] {
+                let fixed = PlusPlan.dueFixed(isYearly: true, price: "4,99", trialDays: days, today: today)
+                XCTAssertTrue(fixed.contains("4,99") && fixed.hasSuffix(T("paywall.renewsLine", "")), "\(code): \(fixed)")
+                XCTAssertFalse(fixed.contains("%"), "\(code): \(fixed)")
+            }
         }
     }
 

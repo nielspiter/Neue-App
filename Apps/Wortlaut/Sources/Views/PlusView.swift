@@ -103,6 +103,13 @@ struct PlusPlan: Identifiable {
         return T("plus.due.trial.short", longDay(chargeDay(after: trialDays, from: today)), amount)
     }
 
+    /// Fest am Knopf bei großer Schrift, wo die Bedingungen mitrollen: „ab 24. Dezember“ und darunter „29,99 € pro Jahr, verlängert sich“.
+    static func dueFixed(isYearly: Bool, price: String, trialDays: Int, today: Date = AppClock.now) -> String {
+        let cost: String = trialDays > 0 ? dueShort(isYearly: isYearly, price: price, trialDays: trialDays, today: today)
+            : T(isYearly ? "plus.perYear" : "plus.perMonth", price)
+        return T("paywall.renewsLine", cost)
+    }
+
     /// Die Zeile unter „7 Tage gratis testen“: „Danach 29,99 € pro Jahr“. Der Tag steht im Zeitstrahl darüber, der immer mit im Bild ist.
     /// Ohne Gratis-Tage die ganze Pflichtzeile.
     static func dueBelowLine(isYearly: Bool, price: String, trialDays: Int) -> String {
@@ -811,7 +818,7 @@ struct PlusView: View {
     @ViewBuilder
     private var dueLine: some View {
         if let selected {
-            let text = scrollsAll ? PlusPlan.dueShort(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
+            let text = scrollsAll ? PlusPlan.dueFixed(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
                 : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
             Text(text).font(.subheadline.weight(scrollsAll ? .medium : .semibold)).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
@@ -821,7 +828,7 @@ struct PlusView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 // Vorgelesen immer mit Tag und Betrag.
-                .accessibilityLabel(PlusPlan.due(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays))
+                .accessibilityLabel(scrollsAll ? text : PlusPlan.due(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays))
                 .accessibilityIdentifier("plus.due")
         }
     }

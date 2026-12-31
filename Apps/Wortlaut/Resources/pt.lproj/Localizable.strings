@@ -411,3 +411,4 @@
 "plus.sample.week" = "Exemplo: quatro conversas numa semana";
 "summary.done" = "Feito";
 "summary.listen" = "Ouvir a passagem";
+"paywall.renewsLine" = "%@, renova automaticamente";
