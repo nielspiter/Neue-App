@@ -91,7 +91,7 @@ struct RestituPlusView: View {
     private var big: Bool { typeSize.isAccessibilitySize }
 
     /// Reihenfolge: Satz, Vergleich, Leistungen, beide Preise, Knopf, Rechtslinks. Bei größter Schrift stehen die Preise direkt unter
-    /// dem Satz. Auf dem kleinen iPhone (SE: 647 Punkte ohne Statuszeile) stehen beide Preise und der Knopf fest unten, sonst lägen sie
+    /// dem Satz. Auf dem kleinen iPhone (SE: 647 Punkte ohne Statuszeile) stehen beide Preise, der Knopf und die Rechtslinks fest unten, sonst lägen sie
     /// unter dem Bild; überall sonst rollt alles zusammen.
     var body: some View {
         GeometryReader { geo in
@@ -140,8 +140,7 @@ struct RestituPlusView: View {
                         .padding(.top, 8)
                     comparison.padding(.top, 12)
                     benefits.padding(.top, 16)
-                    smallPrint.padding(.top, 14)
-                    links.padding(.top, 6).padding(.bottom, 16)
+                    smallPrint.padding(.top, 14).padding(.bottom, 16)
                 }
                 .padding(.horizontal, 20)
             }
@@ -149,11 +148,13 @@ struct RestituPlusView: View {
                 planList
                 Hairline()
                 buyBlock.padding(.top, 10)
+                // Wiederherstellen, Bedingungen und Datenschutz ohne Rollen erreichbar.
+                links.dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
-            .padding(.bottom, 10)
+            .padding(.bottom, 2)
         }
         .background(Palette.paper.ignoresSafeArea())
         .statusBarShield(Palette.paper)
