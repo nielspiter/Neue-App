@@ -545,3 +545,6 @@
 "first.q.do" = "Wat kun je doen?";
 "result.none.yours" = "Jouw beeld";
 "result.none.good" = "Zo lukt het";
+"save.failed" = "Je laatste wijziging is nog niet bewaard. Misschien is het geheugen vol. Maak ruimte vrij op de iPhone en probeer het opnieuw.";
+"delete.failed" = "Niet verwijderd";
+"delete.failed.body" = "Je brieven zijn er nog. Misschien is het geheugen vol. Maak ruimte vrij op de iPhone en verwijder dan opnieuw.";

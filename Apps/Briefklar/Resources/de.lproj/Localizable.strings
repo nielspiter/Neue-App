@@ -545,3 +545,6 @@
 "first.q.do" = "Was kannst du tun?";
 "result.none.yours" = "Dein Bild";
 "result.none.good" = "So klappt es";
+"save.failed" = "Die letzte Änderung ist noch nicht gespeichert. Vielleicht ist der Speicher voll. Schaff Platz auf dem iPhone und versuch es noch einmal.";
+"delete.failed" = "Nicht gelöscht";
+"delete.failed.body" = "Deine Briefe sind noch da. Vielleicht ist der Speicher voll. Schaff Platz auf dem iPhone und lösche dann noch einmal.";

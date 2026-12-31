@@ -545,3 +545,6 @@
 "first.q.do" = "Che cosa puoi fare?";
 "result.none.yours" = "La tua immagine";
 "result.none.good" = "Così va bene";
+"save.failed" = "L’ultima modifica non è ancora salvata. Forse la memoria è piena. Libera spazio sull’iPhone e riprova.";
+"delete.failed" = "Non eliminato";
+"delete.failed.body" = "Le tue lettere sono ancora qui. Forse la memoria è piena. Libera spazio sull’iPhone e poi elimina di nuovo.";

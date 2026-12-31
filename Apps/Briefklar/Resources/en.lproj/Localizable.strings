@@ -545,3 +545,6 @@
 "first.q.do" = "What can you do?";
 "result.none.yours" = "Your picture";
 "result.none.good" = "This works";
+"save.failed" = "Your last change is not saved yet. The storage may be full. Free up space on your iPhone and try again.";
+"delete.failed" = "Not deleted";
+"delete.failed.body" = "Your letters are still here. The storage may be full. Free up space on your iPhone, then delete again.";

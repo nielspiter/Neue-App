@@ -18,6 +18,7 @@ enum Stop: Hashable {
 /// Hauptseite eines Briefs: gleich im Ergebnis nach dem Foto und später in der Ablage.
 struct LetterPage<Extra: View, Foot: View>: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var actionSize: CGFloat = 28
@@ -92,7 +93,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
         .fullScreenCover(isPresented: $showPages) {
             PagesViewer(pages: images) { showPages = false }
         }
-        .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item) { try? context.save() } }
+        .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item) { keep(context) } }
     }
 
     // MARK: Ansage
@@ -388,6 +389,7 @@ struct WarningText: View {
 /// Der eine Hauptknopf im Brief samt den Fenstern, die er öffnet.
 struct MainButton: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
     /// Auf der Hauptseite fragt der Knopf zuerst nach der Erinnerung, auf Unterseiten nicht.
@@ -411,9 +413,9 @@ struct MainButton: View {
             .opacity(isWaiting ? 0 : 1)
             .disabled(isWaiting)
             .sheet(isPresented: $editDeadline) {
-                DeadlineEditor(item: item) { try? context.save() }
+                DeadlineEditor(item: item) { keep(context) }
             }
-            .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item) { try? context.save() } }
+            .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item) { keep(context) } }
             .sheet(isPresented: $showCalendar) { LetterCalendar(item: item, analysis: analysis) { showCalendar = false } }
     }
 
@@ -422,7 +424,7 @@ struct MainButton: View {
         case .remindPayment, .remindAppointment, .remindDeadline:
             Task {
                 reminder = await ReminderPlan.enable(item)
-                try? context.save()
+                keep(context)
             }
         case .paymentData: onOpen(.part(.facts))
         case .calendar: showCalendar = true
@@ -459,6 +461,7 @@ struct ReminderRow: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Bindable var item: LetterCase
     @State private var state: ReminderState?
 
@@ -517,7 +520,7 @@ struct ReminderRow: View {
                 item.remindersOn = false
                 set(await ReminderPlan.sync(item))
             }
-            try? context.save()
+            keep(context)
         }
     }
 }
@@ -580,6 +583,7 @@ struct RemedyBlock: View {
 /// Wer hat schon Widerspruch oder Klage erhoben? Ist der Weg nicht eindeutig, liest der Nutzer am Brief nach; erst dann gibt es eine Vorlage.
 struct RemedyChoice: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Bindable var item: LetterCase
     let deadline: LetterAnalysis.Deadline
 
@@ -590,7 +594,7 @@ struct RemedyChoice: View {
                 Text(T("remedy.ask")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                 ChoiceRows(options: options.map { Choice(id: $0.id, title: $0.title) }, selection: Binding(get: { deadline.chosenRemedy ?? "" }, set: {
                     item.choose(remedy: $0, for: deadline)
-                    try? context.save()
+                    keep(context)
                 }))
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -602,6 +606,7 @@ struct RemedyChoice: View {
 /// Bei sicher harmlosen Briefen bleibt nur ein Satz zum Antippen.
 struct TerminationQuestion: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
 
@@ -654,7 +659,7 @@ struct TerminationQuestion: View {
 
     private func answer(_ id: String) {
         item.answerTermination(id)
-        try? context.save()
+        keep(context)
     }
 }
 

@@ -76,10 +76,10 @@ struct RootView: View {
     @ViewBuilder
     private func page(_ id: String) -> some View {
         switch id {
-        case "letters": LettersView()
+        case "letters": LettersView().tellsSaveProblems()
         case "help": HelpView()
         case "profile": ProfileScreen()
-        default: HomeView(onScan: { showScan = true }, onImport: { showImporter = true }, onShowAll: { tab = "letters" })
+        default: HomeView(onScan: { showScan = true }, onImport: { showImporter = true }, onShowAll: { tab = "letters" }).tellsSaveProblems()
         }
     }
 
@@ -116,6 +116,7 @@ struct RootView: View {
                     onRetake: scan.retake, onPDF: choosePDF, question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask, onClose: scan.close
                 )
                 .id(scan.question ?? "")
+                .tellsSaveProblems()
             )
         }
     }

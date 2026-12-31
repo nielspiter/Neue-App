@@ -545,3 +545,6 @@
 "first.q.do" = "O que pode fazer?";
 "result.none.yours" = "A sua imagem";
 "result.none.good" = "Assim funciona";
+"save.failed" = "A última alteração ainda não está guardada. Talvez a memória esteja cheia. Liberte espaço no iPhone e tente de novo.";
+"delete.failed" = "Não eliminado";
+"delete.failed.body" = "As suas cartas ainda estão aqui. Talvez a memória esteja cheia. Liberte espaço no iPhone e elimine de novo.";

@@ -5,6 +5,7 @@ import PhotoCore
 /// Alle Briefe auf einer Seite: oben die offenen nach Frist, darunter die erledigten.
 struct LettersView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Environment(\.today) private var today
     @Query(sort: \LetterCase.createdAt, order: .reverse) private var cases: [LetterCase]
     @State private var path: [Stop] = []
@@ -41,9 +42,7 @@ struct LettersView: View {
             .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { doomed != nil }, set: { if !$0 { doomed = nil } }),
                                 titleVisibility: .visible, presenting: doomed) { item in
                 Button(T("detail.delete"), role: .destructive) {
-                    ReminderPlan.remove(item.id)
-                    context.delete(item)
-                    try? context.save()
+                    keep.delete(item, in: context)
                 }
             }
         }
@@ -310,18 +309,22 @@ struct SituationRow: View {
 /// die Antworten vom Start und die Zustimmung löscht der Kern direkt danach.
 @MainActor
 enum AllData {
-    static func delete(in context: ModelContext) {
-        let all = (try? context.fetch(FetchDescriptor<LetterCase>())) ?? []
-        for item in all {
-            ReminderPlan.remove(item.id)
-            context.delete(item)
-        }
-        try? context.save()
+    /// Die Briefe ließen sich nicht löschen. Der Kern geht danach trotzdem zur Begrüßung; deshalb sagt es `AppRoot`.
+    static let didFail = Notification.Name("briefklar.deleteFailed")
+
+    /// `false`: Die Briefe ließen sich nicht löschen. Dann bleibt auch das Übrige.
+    @discardableResult
+    static func delete(in context: ModelContext, save: SaveAction.Save = { try $0.save() }) -> Bool {
+        guard let all = try? context.fetch(FetchDescriptor<LetterCase>()) else { return false }
+        let ids = all.map(\.id)
+        guard SaveAction.remove(all, from: context, save: save) else { return false }
+        ids.forEach { ReminderPlan.remove($0) }
         SenderProfile.delete()
         ReplyPDF.deleteAll()
         UserDefaults.standard.removeObject(forKey: WordsPage.detailedKey)
         UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         AppLang.choose("")
+        return true
     }
 }
 

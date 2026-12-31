@@ -8,6 +8,7 @@ import PhotoCore
 struct ReplyWriterView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @AppStorage(SenderProfile.nameKey) private var senderName = ""
     @AppStorage(SenderProfile.addressKey) private var senderAddress = ""
     @AppStorage(SenderProfile.placeKey) private var place = ""
@@ -85,7 +86,7 @@ struct ReplyWriterView: View {
             .onAppear(perform: load)
             .onChange(of: content) { _, _ in changed() }
             .onDisappear {
-                try? context.save()
+                keep(context)
                 ReplyPDF.deleteAll()
             }
         }

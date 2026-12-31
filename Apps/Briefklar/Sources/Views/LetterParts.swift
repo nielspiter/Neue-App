@@ -80,6 +80,7 @@ struct StepsBlock: View {
 /// Beträge und Nummern, die man zum Antworten oder Zahlen braucht. Antippen kopiert.
 struct FactsBlock: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     let amounts: [LetterAnalysis.Amount]
     let references: [LetterAnalysis.Reference]
     @Bindable var item: LetterCase
@@ -119,7 +120,7 @@ struct FactsBlock: View {
                 Button(T("facts.check.ok")) {
                     Haptics.tick()
                     item.checkedValues.insert(key)
-                    try? context.save()
+                    keep(context)
                 }
                 .buttonStyle(.textLink)
             } else if let copy {
@@ -314,6 +315,7 @@ struct LegalNote: View {
 /// Warnzeichen für einen gefälschten Brief. Sagt nie „gefälscht“, nur was auffällt und wie man es prüft.
 struct ScamBlock: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
 
@@ -330,7 +332,7 @@ struct ScamBlock: View {
                 Button(T("scam.clear")) {
                     Haptics.tick()
                     item.clearSuspicion()
-                    try? context.save()
+                    keep(context)
                 }
                 .buttonStyle(.textLink)
             }
@@ -342,7 +344,7 @@ struct ScamBlock: View {
                 Button(T("scam.undo")) {
                     Haptics.tick()
                     item.restoreSuspicion()
-                    try? context.save()
+                    keep(context)
                 }
                 .buttonStyle(.textLink)
             }

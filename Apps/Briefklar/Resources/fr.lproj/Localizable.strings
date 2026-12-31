@@ -545,3 +545,6 @@
 "first.q.do" = "Que pouvez-vous faire ?";
 "result.none.yours" = "Votre image";
 "result.none.good" = "Voilà ce qu’il faut";
+"save.failed" = "Votre dernière modification n’est pas encore enregistrée. La mémoire est peut-être pleine. Libérez de l’espace sur l’iPhone et réessayez.";
+"delete.failed" = "Non supprimé";
+"delete.failed.body" = "Vos courriers sont toujours là. La mémoire est peut-être pleine. Libérez de l’espace sur l’iPhone, puis supprimez à nouveau.";

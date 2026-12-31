@@ -5,6 +5,7 @@ import PhotoCore
 /// Ein gespeicherter Brief mit Notizen und Abschluss. Unterseiten liegen auf dem Pfad der Seite, die ihn geöffnet hat.
 struct LetterDetailView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Environment(\.today) private var today
@@ -42,8 +43,7 @@ struct LetterDetailView: View {
         }
         .onDisappear {
             guard isDoomed, !isGone else { return }
-            context.delete(item)
-            try? context.save()
+            keep.delete(item, in: context)
         }
     }
 
@@ -59,7 +59,7 @@ struct LetterDetailView: View {
             if item.isClosed {
                 Button(T("detail.reopen")) {
                     item.reopen()
-                    try? context.save()
+                    keep(context)
                 }
                 .buttonStyle(.ink)
             } else {
@@ -83,7 +83,7 @@ struct LetterDetailView: View {
             }
         }
         .onChange(of: notesFocused) { _, focused in
-            if !focused { try? context.save() }
+            if !focused { keep(context) }
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive, action: delete)
@@ -124,12 +124,10 @@ struct LetterDetailView: View {
     private func close() {
         Haptics.success()
         item.close()
-        LetterClosing.save(item, context: context, core: core, badges: badges)
+        LetterClosing.save(item, context: context, keep: keep, core: core, badges: badges)
     }
 
     private func delete() {
-        ReminderPlan.remove(item.id)
-        item.remindersOn = false
         isDoomed = true
         goBack()
     }
@@ -138,6 +136,7 @@ struct LetterDetailView: View {
 /// Ziele auf dem Pfad von Start und Liste: der Brief und seine Unterseiten.
 struct StopView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     let stop: Stop
@@ -157,11 +156,11 @@ struct StopView: View {
                            onCompleteStep: {
                                Haptics.success()
                                withAnimation { item.completeStep() }
-                               LetterClosing.save(item, context: context, core: core, badges: badges)
+                               LetterClosing.save(item, context: context, keep: keep, core: core, badges: badges)
                            },
                            onUndoStep: {
                                withAnimation { item.undoStep() }
-                               try? context.save()
+                               keep(context)
                            })
         } else {
             Color.clear
@@ -172,9 +171,9 @@ struct StopView: View {
 /// Sichert und räumt auf, wenn ein Brief damit erledigt ist: Mitteilungen weg, Abzeichen prüfen.
 @MainActor
 enum LetterClosing {
-    static func save(_ item: LetterCase, context: ModelContext, core: CoreServices, badges: BadgeStore) {
-        try? context.save()
-        guard item.isClosed else { return }
+    static func save(_ item: LetterCase, context: ModelContext, keep: SaveAction, core: CoreServices, badges: BadgeStore) {
+        // Nicht gesichert ist nicht erledigt.
+        guard keep(context), item.isClosed else { return }
         ReminderPlan.remove(item.id)
         core.notePositiveMoment()
         Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)

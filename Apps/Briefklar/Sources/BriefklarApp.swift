@@ -93,6 +93,7 @@ enum StaleResults {
 struct AppRoot: View {
     @Environment(CoreServices.self) private var core
     @AppStorage(AppRoot.stageKey) private var stage = 0
+    @State private var deleteFailed = false
 
     /// Schlüssel und Werte wie im Kern (0 = Begrüßung, 2 = fertig), damit `core.resetOnboarding()` wirkt.
     static let stageKey = "core.stage"
@@ -111,6 +112,18 @@ struct AppRoot: View {
             }
         }
         .tint(Palette.ink)
+        .onReceive(NotificationCenter.default.publisher(for: AllData.didFail)) { _ in
+            Task { @MainActor in
+                // Erst wenn die Rückfrage zu ist und die Begrüßung steht.
+                try? await Task.sleep(for: .milliseconds(700))
+                deleteFailed = true
+            }
+        }
+        .alert(T("delete.failed"), isPresented: $deleteFailed) {
+            Button(T("common.ok"), role: .cancel) {}
+        } message: {
+            Text(T("delete.failed.body"))
+        }
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             BriefPaywall { core.isPaywallPresented = false }
                 .environment(core)

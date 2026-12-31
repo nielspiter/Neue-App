@@ -5,6 +5,7 @@ import PhotoCore
 /// Zeigt die gewählte Unterseite eines Briefs.
 struct LetterPartView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Environment(BadgeStore.self) private var badges
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
@@ -69,7 +70,7 @@ struct LetterPartView: View {
         return spots[index] != nil
     }
 
-    private func save() { try? context.save() }
+    private func save() { keep(context) }
 
     private func other(_ index: Int) -> some View {
         let deadline = analysis.otherDeadlines[index]

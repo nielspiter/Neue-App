@@ -545,3 +545,6 @@
 "first.q.do" = "Co możesz zrobić?";
 "result.none.yours" = "Twój obraz";
 "result.none.good" = "Tak się uda";
+"save.failed" = "Ostatnia zmiana nie jest jeszcze zapisana. Może brakuje miejsca. Zwolnij miejsce na iPhonie i spróbuj ponownie.";
+"delete.failed" = "Nie usunięto";
+"delete.failed.body" = "Twoje pisma nadal tu są. Może brakuje miejsca. Zwolnij miejsce na iPhonie i usuń ponownie.";

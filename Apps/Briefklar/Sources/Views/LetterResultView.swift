@@ -20,6 +20,7 @@ final class ResultSession {
 /// Ergebnis nach dem Foto. Ein echter Brief ist sofort gespeichert, damit er beim Schließen nicht verloren geht.
 struct LetterResultView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.keep) private var keep
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
 
@@ -57,8 +58,8 @@ struct LetterResultView: View {
                             LetterPartView(item: item, analysis: analysis, hasPhoto: !images.isEmpty, isSaved: isSaved, stop: stop,
                                            asksLeft: max(asksLeft, ScreenshotSupport.showsAsk ? 2 : 0), onAsk: onAsk,
                                            onOpen: { path.append($0) }, onBack: { if !path.isEmpty { path.removeLast() } },
-                                           onCompleteStep: { item.completeStep(); LetterClosing.save(item, context: context, core: core, badges: badges) },
-                                           onUndoStep: { item.undoStep(); try? context.save() })
+                                           onCompleteStep: { item.completeStep(); LetterClosing.save(item, context: context, keep: keep, core: core, badges: badges) },
+                                           onUndoStep: { item.undoStep(); keep(context) })
                         }
                 }
                 .task(id: "\(item.reminderKey)|\(isSaved)|\(path.count)") { await checkReminder(item) }
@@ -141,11 +142,9 @@ struct LetterResultView: View {
         if let known = session.item(for: captureID) {
             // Rückfrage: Fristen und Erklärung bleiben, wie sie waren; nur die Antwort kommt dazu.
             item = known
-            isSaved = known.modelContext != nil
-            if let question, !output.answer.isEmpty {
-                known.add(question: question, answer: output.answer)
-                try? context.save()
-            }
+            if let question, !output.answer.isEmpty { known.add(question: question, answer: output.answer) }
+            // Ein Beispiel ist nicht übernommen. Beim echten Brief zählt nur das Sichern: Es kann vor der Rückfrage gescheitert sein.
+            if known.modelContext != nil { store(known) }
             return
         }
         let pages = images.compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 1400)) }

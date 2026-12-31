@@ -128,7 +128,10 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        AllData.delete(in: context)
+        guard AllData.delete(in: context) else {
+            NotificationCenter.default.post(name: AllData.didFail, object: nil)
+            return
+        }
         badges.reset()
         Task { await ReminderPlan.removeAll() }
     }
