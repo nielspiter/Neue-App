@@ -14,6 +14,11 @@ struct DiaryView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
 
+    @AppStorage(LookVariant.key) private var look = ""
+    /// Neue Gestaltung: „Alle Nächte“ ist offen, sonst die Seite mit der einen Nacht (`DiarySkyPage`).
+    @State private var showsAll = UserDefaults.standard.string(forKey: "shotPage") == "allNights"
+
+    private var isBold: Bool { LookVariant.make(look) == .bold }
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var finished: [Night] { nights.filter { $0.wakeTime != nil } }
 
@@ -41,8 +46,12 @@ struct DiaryView: View {
                 ScrollView { empty }
                     .scrollBounceBehavior(.basedOnSize)
                     .bottomAction { emptyActions }
+                    .coversStatusBar()
+            } else if isBold, !showsAll {
+                DiarySkyPage(nights: finished, fresh: fresh, note: compareText(finished), onEdit: onEdit) { showsAll = true }
             } else {
-                ScrollView { filled(finished) }.softBottom()
+                ScrollView { filled(finished) }.softBottom().coversStatusBar()
+                    .accessibilityAction(.escape) { showsAll = false }
             }
         }
         .nachtBackground()
@@ -50,6 +59,14 @@ struct DiaryView: View {
 
     private func title(_ add: Bool) -> some View {
         TabHeader(title: T("tab.diary")) { if add { addButton } }
+    }
+
+    /// Kopf von „Alle Nächte“ mit dem Weg zurück.
+    private var allHeader: some View {
+        HStack(alignment: .top, spacing: 12) {
+            RoundHeadButton(symbol: "chevron.left", label: T("tab.diary")) { showsAll = false }
+            TabHeader(title: T("diary.all")) { addButton }
+        }
     }
 
     private var addButton: some View {
@@ -90,7 +107,7 @@ struct DiaryView: View {
         let groups = months(finished)
         let current = AppSprache.calendar().dateInterval(of: .month, for: .now)?.start
         return LazyVStack(alignment: .leading, spacing: 0) {
-            title(true)
+            if isBold { allHeader } else { title(true) }
             // Bei sehr großer Schrift genügt die Liste, sie zeigt dieselben Nächte.
             if !isBig {
                 DiaryCalendar(nights: finished, onEdit: onEdit).padding(.top, 12)
@@ -124,11 +141,15 @@ struct DiaryView: View {
     }
 
     /// Solange noch kein Vergleich möglich ist: wann er es frühestens wird. Danach steht hier nichts.
-    @ViewBuilder private func compareNote(_ finished: [Night]) -> some View {
+    private func compareText(_ finished: [Night]) -> String? {
         let left = SleepMath.nightsUntilComparison(finished.counted.map(\.facts))
-        if left > 0 {
-            let when = left == 1 ? T("diary.compare.in.one") : T("diary.compare.in", left)
-            let text = core.purchases.hasAccess ? when : when + " " + T("diary.compare.plus")
+        guard left > 0 else { return nil }
+        let when = left == 1 ? T("diary.compare.in.one") : T("diary.compare.in", left)
+        return core.purchases.hasAccess ? when : when + " " + T("diary.compare.plus")
+    }
+
+    @ViewBuilder private func compareNote(_ finished: [Night]) -> some View {
+        if let text = compareText(finished) {
             Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)

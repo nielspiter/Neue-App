@@ -113,6 +113,15 @@ light
 07-verlauf-leer-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -lookVariant bold
 07-verlauf-leer-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-verlauf-leer-polnisch-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -app.language pl -lookVariant bold
+# Tagebuch, Runde 18: eine Nacht im Tal; „heute“ sind 10-tagebuch und 10-tagebuch-wenig
+10-tagebuch-wenig -shotStage 2 -seedDemo YES -startTab diary -shotOpen few
+10-tagebuch-neu -shotStage 2 -seedDemo YES -startTab diary -lookVariant bold
+10-tagebuch-neu-wenig -shotStage 2 -seedDemo YES -startTab diary -shotOpen few -lookVariant bold
+10-tagebuch-neu-ohne-angabe -shotStage 2 -seedDemo YES -startTab diary -shotOpen unrated -lookVariant bold
+10-tagebuch-neu-alle -shotStage 2 -seedDemo YES -startTab diary -shotPage allNights -lookVariant bold
+10-tagebuch-neu-leer -shotStage 2 -seedDemo YES -startTab diary -shotOpen empty -lookVariant bold
+10-tagebuch-neu-pl -shotStage 2 -seedDemo YES -startTab diary -app.language pl -lookVariant bold
+10-tagebuch-neu-gross -shotStage 2 -seedDemo YES -startTab diary -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 01-einstieg-dunkel -shotStage 0
 02-nacht-dunkel -shotStage 2 -seedDemo YES -shotEvening YES
@@ -135,3 +144,4 @@ dark
 08-plus-dunkel-neu -shotStage 2 -seedDemo YES -showPaywall YES -lookVariant bold
 04-gestellt-ohne-erlaubnis-dunkel-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety none -lookVariant bold
 07-verlauf-leer-dunkel-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -lookVariant bold
+10-tagebuch-neu-dunkel -shotStage 2 -seedDemo YES -startTab diary -lookVariant bold

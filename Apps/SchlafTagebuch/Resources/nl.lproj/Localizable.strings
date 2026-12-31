@@ -27,6 +27,7 @@
 "csv.zone" = "Tijdzone";
 "diary.add" = "Nacht toevoegen";
 "diary.add.text" = "Toevoegen";
+"diary.all" = "Alle nachten";
 "diary.bed.missing" = "Bedtijd ontbreekt";
 "diary.compare.in" = "Je avonden vergelijken kan op zijn vroegst over %d nachten.";
 "diary.compare.in.one" = "Je avonden vergelijken kan op zijn vroegst na de volgende nacht.";
@@ -43,6 +44,8 @@
 "diary.month.before" = "Vorige maand";
 "diary.month.less" = "Twee weken";
 "diary.savefailed" = "Het dagboek kon zojuist niet worden bewaard. Misschien is de opslag van je iPhone vol. Een gezette wekker loopt gewoon door.";
+"diary.sky.evening" = "%@ in de avond";
+"diary.sky.times" = "In bed van %@ tot %@";
 "diary.wake.missing" = "Opstaantijd ontbreekt";
 "duration.hm" = "%d u %02d";
 "evening.count" = "Avond: %d genoteerd";

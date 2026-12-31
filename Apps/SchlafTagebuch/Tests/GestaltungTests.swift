@@ -48,6 +48,63 @@ final class GestaltungTests: XCTestCase {
         XCTAssertEqual(Double(air.lift + air.radius), 2 * Double(air.radius) * DawnNight.visible, accuracy: 0.01, "Tippfläche = sichtbare Sonne")
     }
 
+    // MARK: Tagebuch
+
+    func testTheDiarySunStaysBelowTheTextAndHigherIsBetter() {
+        for size in screens {
+            for text in [CGFloat(118), 156, 190, 420] {
+                var tops: [CGFloat] = []
+                let horizons = Set((0...5).map { DiarySky.make(size: size, text: text, ground: 260, feeling: $0, isBig: false).horizon })
+                XCTAssertEqual(horizons.count, 1, "Beim Wählen einer anderen Nacht bleibt der Horizont stehen")
+                for feeling in 1...5 {
+                    let plan = DiarySky.make(size: size, text: text, ground: 260, feeling: feeling, isBig: false)
+                    XCTAssertGreaterThanOrEqual(plan.horizon - plan.lift - plan.radius, text + 11.9, "Unter der Schrift")
+                    XCTAssertGreaterThanOrEqual(plan.radius, 59.9)
+                    XCTAssertGreaterThan(plan.wordLift, 0, "Das Wort steht über dem Kamm")
+                    XCTAssertGreaterThanOrEqual(plan.wordWidth, 40)
+                    tops.append(plan.lift + plan.radius)
+                }
+                // Ist es sehr eng, reichen mehrere Stufen gleich hoch, nie eine bessere tiefer.
+                for (low, high) in zip(tops, tops.dropFirst()) { XCTAssertGreaterThanOrEqual(high, low - 0.01, "Je besser, desto höher") }
+            }
+        }
+    }
+
+    func testTheDiaryLooksLikeTheDraft() {
+        let air = DiarySky.make(size: screens[2], text: 156, ground: 270, feeling: 4, isBig: false)
+        XCTAssertEqual(air.radius, 122, accuracy: 2)
+        XCTAssertTrue(air.holdsWord)
+        XCTAssertLessThanOrEqual(air.horizon + air.hill + 270, screens[2].height, "Alles im ersten Bild")
+        let small = DiarySky.make(size: screens[0], text: 118, ground: 180, feeling: 4, isBig: false)
+        XCTAssertEqual(small.radius, 88, accuracy: 1)
+        XCTAssertLessThanOrEqual(small.horizon + small.hill + 180, screens[0].height)
+        XCTAssertFalse(DiarySky.make(size: screens[2], text: 156, ground: 270, feeling: 1, isBig: false).holdsWord, "„Schlecht“ steht über der flachen Sonne")
+    }
+
+    func testTheDiaryWeekEndsToday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        // Über die Zeitumstellung hinweg.
+        let today = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 10, day: 27, hour: 9)))
+        let days = DiaryDay.week(today: today, calendar: calendar)
+        XCTAssertEqual(days.map { calendar.component(.day, from: $0) }, [21, 22, 23, 24, 25, 26, 27])
+        XCTAssertEqual(DiaryDay.shown(nil, days: [days[2], days[5]]), days[5], "Ohne Wahl die jüngste Nacht")
+        XCTAssertEqual(DiaryDay.shown(days[2], days: [days[2], days[5]]), days[2])
+        XCTAssertEqual(DiaryDay.shown(days[0], days: [days[5]]), days[5], "Gelöscht: wieder die jüngste")
+        XCTAssertNil(DiaryDay.shown(days[0], days: []))
+    }
+
+    func testTheDiaryLineSaysOnlyWhatIsEntered() throws {
+        let night = Night(bedtime: Date(timeIntervalSince1970: 1_800_000_000), notes: [.sport])
+        night.getUp(at: night.bedtime.addingTimeInterval(8 * 3600))
+        XCTAssertTrue(DiaryDay.detail(night).hasSuffix(T("diary.sky.evening", EveningNote.sport.title)))
+        night.notes = [.sport, try XCTUnwrap(EveningNote(own: "Tee"))]
+        XCTAssertTrue(DiaryDay.detail(night).hasSuffix("Tee"), "Eigene Notizen ohne „am Abend“")
+        night.notes = []
+        night.wakeTimeIsOpen = true
+        XCTAssertEqual(DiaryDay.detail(night), "", "Vermutete Zeiten stehen nicht da")
+    }
+
     func testTheSetSunStandsHalfAboveTheHill() {
         for size in screens {
             // Tag und Uhrzeit wie auf der Seite.

@@ -27,6 +27,7 @@
 "csv.zone" = "Strefa czasowa";
 "diary.add" = "Dodaj noc";
 "diary.add.text" = "Dodaj";
+"diary.all" = "Wszystkie noce";
 "diary.bed.missing" = "Brak pory położenia się";
 "diary.compare.in" = "Porównanie wieczorów będzie możliwe najwcześniej za %d noce.";
 "diary.compare.in.one" = "Porównanie wieczorów będzie możliwe najwcześniej po następnej nocy.";
@@ -43,6 +44,8 @@
 "diary.month.before" = "Poprzedni miesiąc";
 "diary.month.less" = "Dwa tygodnie";
 "diary.savefailed" = "Nie udało się teraz zapisać dziennika. Być może pamięć iPhone’a jest pełna. Ustawiony budzik działa dalej.";
+"diary.sky.evening" = "%@ wieczorem";
+"diary.sky.times" = "W łóżku od %@ do %@";
 "diary.wake.missing" = "Brak pory wstania";
 "duration.hm" = "%d godz. %02d";
 "evening.count" = "Wieczór: wpisy: %d";

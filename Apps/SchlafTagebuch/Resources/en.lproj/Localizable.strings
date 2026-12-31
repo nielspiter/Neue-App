@@ -27,6 +27,7 @@
 "csv.zone" = "Time zone";
 "diary.add" = "Add a night";
 "diary.add.text" = "Add night";
+"diary.all" = "All nights";
 "diary.bed.missing" = "Bedtime missing";
 "diary.compare.in" = "Your evenings can be compared in %d nights at the earliest.";
 "diary.compare.in.one" = "Your evenings can be compared after the next night at the earliest.";
@@ -43,6 +44,8 @@
 "diary.month.before" = "Previous month";
 "diary.month.less" = "Two weeks";
 "diary.savefailed" = "The diary couldn’t be saved just now. Your iPhone storage may be full. An alarm that is set keeps running.";
+"diary.sky.evening" = "%@ in the evening";
+"diary.sky.times" = "In bed from %@ to %@";
 "diary.wake.missing" = "Wake-up time missing";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Evening: %d noted";

@@ -112,7 +112,8 @@ struct RootView: View {
     private var menu: some View {
         NachtShell(selection: $tab, tabs: [
             ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
-        ], skyTabs: LookVariant.make(look) == .bold ? ["night", "trend"] : [], pictureTabs: LookVariant.make(look) == .bold ? ["me"] : []) { id in
+        ], skyTabs: LookVariant.make(look) == .bold ? ["night", "trend"] : [], pictureTabs: LookVariant.make(look) == .bold ? ["me", "diary"] : [],
+           bigPictureTabs: LookVariant.make(look) == .bold ? ["diary"] : []) { id in
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" }, onDiary: { tab = "diary" }, onEdit: { morning = $0 })
@@ -331,6 +332,11 @@ struct RootView: View {
             try? context.save()
         case "noPlan":
             for key in [AlarmSettings.hourKey, AlarmSettings.minuteKey, SleepPlan.needKey] { defaults.removeObject(forKey: key) }
+        case "few", "unrated":
+            // Erst zwei Nächte im Tagebuch; die jüngste ohne Angabe zum Morgen.
+            let all = (try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)]))) ?? []
+            if shot == "few" { for night in all.dropFirst(2) { context.delete(night) } } else { latest?.feeling = 0 }
+            try? context.save()
         case "empty":
             for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
             try? context.save()
@@ -357,13 +363,15 @@ struct NachtShell<Content: View>: View {
     /// Reiter mit Bild unter der Statusleiste, aber einer Liste darunter: Die Trennlinie über der Leiste bleibt. Bei sehr großer Schrift
     /// haben sie kein Bild.
     var pictureTabs: Set<String> = []
+    /// Ausnahme davon: Diese zeigen ihr Bild auch bei sehr großer Schrift.
+    var bigPictureTabs: Set<String> = []
     @ViewBuilder let content: (String) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var marks
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
-    private var isUnderStatusBar: Bool { skyTabs.contains(selection) || (pictureTabs.contains(selection) && !isBig) }
+    private var isUnderStatusBar: Bool { skyTabs.contains(selection) || (pictureTabs.contains(selection) && !isBig) || (isBig && bigPictureTabs.contains(selection)) }
 
     var body: some View {
         VStack(spacing: 0) {

@@ -27,6 +27,7 @@
 "csv.zone" = "Fuso horário";
 "diary.add" = "Adicionar noite";
 "diary.add.text" = "Adicionar";
+"diary.all" = "Todas as noites";
 "diary.bed.missing" = "Falta a hora de deitar";
 "diary.compare.in" = "Poderá comparar as suas noites daqui a %d noites, no mínimo.";
 "diary.compare.in.one" = "Poderá comparar as suas noites, no mínimo, depois da próxima noite.";
@@ -43,6 +44,8 @@
 "diary.month.before" = "Mês anterior";
 "diary.month.less" = "Duas semanas";
 "diary.savefailed" = "Não foi possível guardar o diário agora. O armazenamento do iPhone pode estar cheio. Um despertador definido continua ativo.";
+"diary.sky.evening" = "%@ à noite";
+"diary.sky.times" = "Na cama das %@ às %@";
 "diary.wake.missing" = "Falta a hora de levantar";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Hoje: %d anotados";

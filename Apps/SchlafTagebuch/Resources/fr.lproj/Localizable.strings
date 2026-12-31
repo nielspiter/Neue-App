@@ -27,6 +27,7 @@
 "csv.zone" = "Fuseau horaire";
 "diary.add" = "Ajouter une nuit";
 "diary.add.text" = "Ajouter";
+"diary.all" = "Toutes les nuits";
 "diary.bed.missing" = "Heure du coucher manquante";
 "diary.compare.in" = "Comparaison de vos soirées au plus tôt dans %d nuits.";
 "diary.compare.in.one" = "Comparaison de vos soirées au plus tôt après la prochaine nuit.";
@@ -43,6 +44,8 @@
 "diary.month.before" = "Mois précédent";
 "diary.month.less" = "Deux semaines";
 "diary.savefailed" = "Le journal n’a pas pu être enregistré. Le stockage de l’iPhone est peut-être plein. Un réveil réglé reste actif.";
+"diary.sky.evening" = "%@ le soir";
+"diary.sky.times" = "Au lit de %@ à %@";
 "diary.wake.missing" = "Heure du lever manquante";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Soirée : %d notés";

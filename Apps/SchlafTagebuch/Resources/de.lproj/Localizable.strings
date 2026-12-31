@@ -27,6 +27,7 @@
 "csv.zone" = "Zeitzone";
 "diary.add" = "Nacht nachtragen";
 "diary.add.text" = "Nachtragen";
+"diary.all" = "Alle Nächte";
 "diary.bed.missing" = "Bettzeit fehlt";
 "diary.compare.in" = "Vergleich Ihrer Abende frühestens in %d Nächten.";
 "diary.compare.in.one" = "Vergleich Ihrer Abende frühestens nach der nächsten Nacht.";
@@ -43,6 +44,8 @@
 "diary.month.before" = "Voriger Monat";
 "diary.month.less" = "Zwei Wochen";
 "diary.savefailed" = "Das Tagebuch konnte gerade nicht gesichert werden. Vielleicht ist der Speicher des iPhones voll. Ein gestellter Wecker läuft weiter.";
+"diary.sky.evening" = "%@ am Abend";
+"diary.sky.times" = "%@ bis %@ im Bett";
 "diary.wake.missing" = "Aufstehzeit fehlt";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Abend: %d notiert";

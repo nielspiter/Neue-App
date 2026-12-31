@@ -39,6 +39,9 @@ Schlafprotokoll als PDF für den Arzttermin.
   Tabelle, nie in Schnitt, Vergleich, Kalender und PDF; der Verlauf nennt die Zahl („Nicht mitgezählt“). Nur ein Vorschlag, im Eintrag umstellbar.
 - Löschen im Tagebuch fragt nicht vorher, danach steht „Rückgängig“ über der Menüleiste (`UndoCenter`, `NightBackup`). Neue Felder von `Night` gehören auch in `NightBackup`.
 - „Ich“, neue Gestaltung (`PlanSky.swift`): Schlafbedarf groß am Himmel, Linie und Sonne auf den Uhrzeiten des Plans (ohne Plan nur die zwei fehlenden Angaben), Sonne immer gleich hoch; Protokoll in zwei Reihen zu sieben Tagen mit Erklärung. Das PDF enthält immer die letzten 14 eingetragenen Nächte, nicht 14 Kalendertage: Fehlt ein Tag, reicht es weiter zurück.
+- Tagebuch, neue Gestaltung (`DiarySky.swift`): eine Nacht groß im Tal, das Wort in der Sonne ist die eigene Angabe vom Morgen (ohne Angabe ein gestrichelter
+  Kreis und die Frage danach), darunter die letzten sieben Tage zum Wählen (fehlende gestrichelt, Tipp trägt nach). Liste, Monatskalender und Schläfchen stehen
+  unverändert hinter „Alle Nächte“. Leeres Tagebuch wie bisher.
 - Klingelt es, während ein Eintrag offen ist, geht der Wecker vor; der angefangene Eintrag öffnet sich nach dem Aufstehen wieder (`RootView.setAside`).
 - Ein Wecker in weniger als vier Stunden wird nie zur gewohnten Weckzeit.
 - Jede Nacht behält ihre Zeitzone (`bedZoneID`, `wakeZoneID`). Alte Einträge bekommen beim ersten Start die des iPhones (`NightZones.adopt`); war man da gerade
