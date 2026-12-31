@@ -37,6 +37,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Restitu liest mit der Kamera Ihre Bordkarte oder Ihr Ticket (Flugnummer, Datum, Strecke). Das Kamerabild wird nur auf dem iPhone ausgewertet und nicht gespeichert."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

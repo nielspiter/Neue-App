@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Restitu";
 "NSCameraUsageDescription" = "Restitu uses the camera to read your boarding pass barcode. The camera image is only processed on the iPhone and is not stored.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

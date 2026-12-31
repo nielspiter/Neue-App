@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Restitu";
 "NSCameraUsageDescription" = "Restitu usa la cámara para leer el código de barras de su tarjeta de embarque. La imagen de la cámara solo se procesa en el iPhone y no se guarda.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

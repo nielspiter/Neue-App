@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Restitu";
 "NSCameraUsageDescription" = "Restitu używa aparatu do odczytu kodu kreskowego karty pokładowej. Obraz z aparatu jest przetwarzany tylko na iPhonie i nie jest zapisywany.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
