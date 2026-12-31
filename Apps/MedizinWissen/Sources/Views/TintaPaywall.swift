@@ -86,7 +86,7 @@ struct TintaPaywall: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage(fold: geo.size.height - 8) } else { page(picture: geo.size.height > 740 ? 250 : 226) }
+                    if isLarge { largePage(fold: geo.size.height - 8) } else { page(picture: Self.pictureHeight(geo.size.height)) }
                 }
                 // Füllt den Bildschirm: Freier Platz liegt über den Preisen statt unter den Verweisen.
                 .frame(maxWidth: .infinity, minHeight: max(geo.size.height - 16, 0), alignment: .topLeading)
@@ -120,6 +120,12 @@ struct TintaPaywall: View {
     }
 
     // MARK: Aufbau
+
+    /// Kleines iPhone: Das Bild gibt nach, damit Bedingungen und Verweise ohne Rollen zu sehen sind.
+    static func pictureHeight(_ height: CGFloat) -> CGFloat {
+        if height > 740 { return 250 }
+        return height > 670 ? 226 : 140
+    }
 
     @ViewBuilder
     private func page(picture: CGFloat) -> some View {
