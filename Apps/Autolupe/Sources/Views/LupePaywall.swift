@@ -13,6 +13,13 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { T(isYearly ? "paywall.perYear" : "paywall.perMonth", price) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -177,9 +184,11 @@ struct LupePaywall: View {
             }
             if selected != nil {
                 LupeRule()
-                buyButton
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.horizontal, Lupe.margin).padding(.vertical, 10)
+                VStack(spacing: 6) {
+                    buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    renewalLine.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+                .padding(.horizontal, Lupe.margin).padding(.vertical, 10)
             }
         }
     }
@@ -344,6 +353,19 @@ struct LupePaywall: View {
             .buttonStyle(LupeButtonStyle())
             .disabled(isBuying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Lupe.fg)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

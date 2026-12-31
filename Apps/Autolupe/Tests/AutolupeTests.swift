@@ -1573,6 +1573,8 @@ final class AutolupeTests: XCTestCase {
         let charge = fixedNow.addingTimeInterval(3 * 86_400).formatted(.dateTime.day().month(.wide).year().locale(LupeLanguage.locale))
         XCTAssertTrue(yearly.terms(now: fixedNow).contains(charge), "Tag der ersten Abbuchung")
         XCTAssertTrue(yearly.terms(now: fixedNow).contains("24,99 €"))
+        XCTAssertTrue(yearly.renewalLine.contains("24,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(yearly.renewalLine, T("paywall.renewsLine"))
         let monthly = PlanLine(id: "m", isYearly: false, price: "6,99 €", perMonth: nil, trialDays: 0)
         XCTAssertEqual(monthly.terms(now: fixedNow), T("paywall.terms.today", monthly.priceText), "ohne Gratis-Tage kein Tag versprechen")
     }

@@ -535,4 +535,5 @@
 "stop.blink" = "Motorlampje knippert: %@. Stop veilig, zet de motor uit, rijd niet verder. Anders kan de katalysator oververhit raken.";
 "lamp.glow.hint" = "Gaat het niet uit of knippert het, dan is er meestal een defect. Laat voor de koop een garage het foutgeheugen uitlezen.";
 "paywall.notIncluded" = "Niet inbegrepen: ongeval- en kilometerhistorie.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "save.failed" = "Niet alles is opgeslagen. Maak ruimte vrij op je iPhone voordat je de app sluit.";

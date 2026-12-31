@@ -535,4 +535,5 @@
 "stop.blink" = "La spia motore lampeggia: %@. Fermati in sicurezza, spegni il motore, non proseguire. Altrimenti il catalizzatore può surriscaldarsi.";
 "lamp.glow.hint" = "Se non si spegne o lampeggia, di solito c'è un guasto. Fai leggere la memoria guasti in officina prima dell'acquisto.";
 "paywall.notIncluded" = "Non incluso: storico di incidenti e chilometraggio.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "save.failed" = "Non è stato salvato tutto. Libera spazio sull’iPhone prima di chiudere l’app.";
