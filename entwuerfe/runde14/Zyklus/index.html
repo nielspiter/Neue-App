@@ -1,0 +1,34 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>Calendula: Vorausschau pausiert, lange keine Periode</title>
+<style>*{box-sizing:border-box;margin:0}body{font-family:Inter;background:#fff;color:#111114;height:100vh;overflow:hidden;position:relative;font-size:17px;line-height:22px;letter-spacing:-.25px}
+.p{display:none;padding:59px 20px 0}.se .p{padding-top:20px}
+.m{color:#646B78}.d{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+h1{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.9px;margin-top:8px}.b{margin-top:8px}
+.s{margin:10px 0 0 -20px}.r{position:relative;padding:18px 20px 12px 92px;min-height:104px}.se .r{min-height:76px}.r svg{position:absolute;left:20px;top:0;width:72px;height:100%;overflow:visible}
+.r b{font-weight:600;display:block}.r a{color:#B8392F;font-weight:600;display:block;padding:11px 0}
+.f{position:absolute;left:0;right:0;bottom:92px;padding:10px 20px 8px;background:#fff;text-align:center;font-weight:600}.se .f{bottom:58px}
+.k{background:#D0473C;color:#fff;border-radius:28px;height:50px;line-height:50px;font-size:18px}.z{color:#B8392F;height:44px;line-height:44px;margin-top:6px}
+.t{position:absolute;left:0;right:0;bottom:0;height:92px;background:#fff;border-top:1px solid #E8EAEE;display:flex;padding:36px 8px 0;font-size:13px;font-weight:500;color:#646B78}.se .t{height:58px;padding-top:33px}.t i{flex:1;text-align:center;font-style:normal}.t i:first-child{color:#111114;font-weight:600}</style>
+<body>
+<div class=p id=z1><div class="d m">Donnerstag, 31. Dezember</div><h1>Lass den Test ärztlich bestätigen</h1>
+<div class=s>
+<div class=r data-g=pause data-u=none data-l=dash><b>Keine Schätzung, keine Erinnerung</b><span class=m>Die Vorausschau ist pausiert, bis du sie fortsetzt.</span></div>
+<div class=r data-g=dot data-u=dash data-l=line><b>Heute</b><span class=m>Eintragen kannst du weiter.</span></div>
+<div class=r data-g=leaf data-u=line data-l=line><b>Schwangerschaftstest positiv</b><span class=m>eingetragen am 29. Dezember</span></div>
+<div class=r data-g=bloom data-u=line data-l=none><b>Letzte Periode</b><span class=m>ab 25. November</span></div></div>
+<div class=f><div class=k>Eintragen</div><div class=z>Vorausschau fortsetzen</div></div></div>
+<div class=p id=z2><div class="d m"><span>Donnerstag, 31. Dezember</span><svg width=20 height=20 viewBox="0 0 20 20" fill=none stroke=#646B78 stroke-width=1.5><circle cx=10 cy=10 r=8.6 /><path d="M10 9v5M10 5.8v.6" stroke-linecap=round /></svg></div><h1>Fehlt hier eine Periode?</h1><div class=b>Seit 54 Tagen hat keine neue Periode begonnen. Zyklen schwanken. Häufige Gründe sind Stress, eine Schwangerschaft oder hormonelle Verhütung.</div>
+<div class=s>
+<div class=r data-g=dot data-u=none data-l=dash><b>Heute</b><span class=m>Zyklustag 54</span><a>Eintragen</a></div>
+<div class=r data-g=open data-u=dash data-l=dash><b>Hier war sie geschätzt</b><span class=m>6. – 8. Dez., nichts eingetragen</span></div>
+<div class=r data-g=bloom data-u=dash data-l=none><b>Letzte Periode</b><span class=m>ab 8. November</span></div></div>
+<div class=f><div class=k>Periode nachtragen</div><div class=z>Periode hat heute begonnen</div></div></div>
+<div class=t><i>Heute</i><i>Kalender</i><i>Verlauf</i><i>Ich</i></div>
+<script>
+const id=location.hash.slice(1)||'z1';document.getElementById(id).style.display='block';if(innerWidth<400)document.body.className='se';
+function bloom(x,y,r,o,c){const n=r<15?8:r<30?12:16,s=r<15?.34:.38,l=o?Math.max(1.2,Math.min(2,r/18)):0,w=2*Math.PI*r*.86/n*(o?.98:.84)-l,h=w/2,k=h*.42,a=r*s+l/2,e=r-l/2-h;let q='';for(let i=0;i<n;i++)q+=`<path transform="translate(${x} ${y}) rotate(${i/n*360-90})" d="M${a} ${-k}L${e} ${-h}A${h} ${h} 0 0 1 ${e} ${h}L${a} ${k}A${k} ${k} 0 0 1 ${a} ${-k}Z" fill="${o?'none':c}" stroke="${o?c:'none'}" stroke-width="${l}"/>`;return q+`<circle cx=${x} cy=${y} r=${r*.17} fill="${c}"/>`}
+document.querySelectorAll('.r').forEach(r=>{if(!r.offsetHeight)return;const H=r.offsetHeight,x=30,y=29,d=r.dataset,R={pause:23,open:23,bloom:20,dot:11,leaf:0}[d.g];const L=(a,b,t)=>t=='none'?'':`<path d="M${x} ${a}V${b}" stroke="${t=='dash'?'#CDD2DA':'#A9B1BD'}" stroke-width=4 stroke-linecap=round ${t=='dash'?'stroke-dasharray="1 9"':''}/>`;
+let s=L(0,y-R-(R?5:0),d.u)+L(y+R+(R?5:0),H,d.l);
+if(d.g=='dot')s+=`<circle cx=${x} cy=${y} r=9.5 fill=#111114 />`;if(d.g=='bloom')s+=bloom(x,y,R,false,'#F2655A');if(d.g=='open')s+=bloom(x,y,R,true,'#F2655A');if(d.g=='pause')s+=bloom(x,y,R,true,'#8A919D');
+if(d.g=='leaf')s+=`<path transform="translate(${x-1} ${y+3}) rotate(170)" d="M0 0Q13 -10 28 0Q13 10 0 0Z" fill=#111114 />`;
+r.insertAdjacentHTML('afterbegin',`<svg>${s}</svg>`)})
+</script>

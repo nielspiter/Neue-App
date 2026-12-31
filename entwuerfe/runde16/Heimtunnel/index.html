@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter;color:#17181B;background:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.01em}
+.st{height:54px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 10px;font-weight:600;font-size:16px}.se .st{height:20px;font-size:12px;padding:0 12px 2px}
+.pg{flex:1;overflow:hidden;padding:0 20px}.k{height:44px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:19px}.k span{font-weight:400;font-size:15px;color:#5A636B}
+h1{font-size:34px;line-height:41px;font-weight:300;letter-spacing:-.025em;margin-top:9px}.se h1{font-size:28px;line-height:34px;margin-top:4px}
+.z{font-size:17px;line-height:23px;font-weight:600;color:#D32F2F;margin-top:6px;display:flex;gap:8px;align-items:center}.z:before{content:"";width:9px;height:9px;border-radius:5px;background:#D32F2F}
+.t{font-size:17px;line-height:23px;margin-top:4px}.g{color:#5A636B}
+.nm{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-top:10px}.nm :first-child{font-weight:400;color:#5A636B}
+.s{display:flex;gap:12px;position:relative;padding-bottom:16px}.s:not(:last-child):before{content:"";position:absolute;left:10.5px;top:22px;bottom:0;width:1px;background:#E2E5E9}
+.n{width:22px;height:22px;border-radius:11px;border:1px solid #E2E5E9;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;color:#5A636B}.n.a{background:#17181B;color:#fff;border-color:#17181B}
+.s b{font-weight:500;font-size:17px;line-height:22px;display:block}.s span{font-size:15px;line-height:20px;color:#5A636B;display:block}
+.row{border-top:1px solid #E2E5E9;height:52px;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:500}.row span{font-size:15px;color:#5A636B;font-weight:400}
+.f{flex:none;padding:0 20px 12px}.se .f{padding-bottom:10px}.b{height:58px;border-radius:17px;background:#17181B;color:#fff;font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center}.se .b{height:54px}.w{height:46px;text-align:center;line-height:46px;font-size:16px;font-weight:500;margin-bottom:-8px}
+.bar{flex:none;border-top:1px solid #E2E5E9;height:83px;display:flex;padding:0 6px;color:#5A636B;font-size:12px;font-weight:500}.se .bar{height:58px}.bar div{flex:1;text-align:center;padding-top:8px;position:relative}.bar .on{color:#17181B;font-weight:600}.bar .on:before{content:"";position:absolute;top:0;left:50%;margin-left:-12px;width:24px;height:2px;background:#17181B}.bar svg{display:block;margin:0 auto 2px}
+.lead{font-size:15px;color:#5A636B;text-align:center;padding:12px 0 10px}
+</style><body><script>
+const z=location.hash.slice(1)||'z1',se=innerWidth<400;if(se)document.body.className='se';const W=innerWidth-40;
+const T='#17181B',R='#D32F2F',F='#9AA3AD';
+function house(x,y,b,c){const s=b/34,p=(a,d)=>`${x+a*s},${y+d*s}`,w=b>=40?2.4:2;return `<g fill=none stroke=${c} stroke-width=${w} stroke-linecap=round stroke-linejoin=round><polyline points="${p(-16,-2)} ${p(0,-16)} ${p(16,-2)}"/><polyline points="${p(-12,-5)} ${p(-12,16)} ${p(12,16)} ${p(12,-5)}"/><rect x=${x-6.8*s} y=${y-2.6*s} width=${13.6*s} height=${13.6*s} rx=1.4 /><path d="M${x} ${y-2.6*s}v${13.6*s}M${x-6.8*s} ${y+4.2*s}h${13.6*s}"/></g>`}
+function tube(art,hb,hh,l,h,tw,th,pk,rs,ka,st){const L=st/2+hb,X=W-L,O=l,M=l+hh,U=l+2*hh,H=Math.round(U+st/2+1),loch=W/2;let g='';
+const ph=`<rect x=${L-tw/2} y=${M-th/2} width=${tw} height=${th} rx=${tw/4} fill=none stroke=${T} stroke-width=2.2 /><path d="M${L-tw*.14} ${M+th*.35}h${tw*.28}" stroke=${T} stroke-width=2.2 stroke-linecap=round />`;
+if(art=='fehler'){const e=L+(X-L)*.6,q=hh/7.5;g+=`<path d="M${L} ${O}H${e}L${e-.9*q} ${O+hh*.5}L${e+.3*q} ${O+hh*.9}L${e-1.1*q} ${O+hh*1.35}L${e} ${U}H${L}z" fill=#F0F3F6 /><path d="M${L} ${O}H${e}L${e-.9*q} ${O+hh*.5}L${e+.3*q} ${O+hh*.9}L${e-1.1*q} ${O+hh*1.35}L${e} ${U}H${L}" fill=none stroke=${T} stroke-width=${st} stroke-linejoin=round />`;const x=(e+X-h/2)/2,k=8;g+=`<path d="M${x-k} ${M-k}l${2*k} ${2*k}M${x-k} ${M+k}l${2*k} ${-2*k}" stroke=${R} stroke-width=${st+1} stroke-linecap=round />`;g+=`<ellipse cx=${L} cy=${M} rx=${hb} ry=${hh} fill=#fff stroke=${T} stroke-width=${st} />`}
+else{const d=`stroke-dasharray="7 9" stroke-linecap=round stroke=${R} stroke-width=${st-.4} fill=none`;g+=`<path d="M${L} ${O}H${loch-rs}M${loch+rs} ${O}H${X}M${L} ${U}H${X}" ${d} /><path d="M${loch-rs} ${O}l${ka} ${-ka*1.6}M${loch+rs} ${O}l${-ka} ${-ka*1.6}" stroke=${R} stroke-width=${st-.4} stroke-linecap=round /><ellipse cx=${L} cy=${M} rx=${hb} ry=${hh} ${d} fill=#fff /><ellipse cx=${X} cy=${M} rx=${hb} ry=${hh} ${d} /><circle cx=${L+hb+12+pk+40} cy=${M} r=${pk} fill=${R} /><circle cx=${loch} cy=${M-hh*.12} r=${pk} fill=${R} /><circle cx=${loch} cy=${O-l*.4} r=${pk} fill=${R} opacity=.45 />`}
+return `<svg width=${W} height=${H} style="display:block;overflow:visible">${g}${ph}${house(X,M,h,F)}</svg>`}
+const komp=[29,58,20,38,20,36,4.5,20,8,2.6],klein=[23,45,14,30,15,27,4,16,5,2.4],winz=[17,30,12,22,11,20,3.5,14,4,2.2],halb=[40,96,24,54,28,50,5.5,25,10,3];
+const ic=d=>`<svg width=26 height=26 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7 stroke-linecap=round stroke-linejoin=round>${d}</svg>`;
+const bar=`<div class=bar><div class=on>${ic('<circle cx=5.5 cy=18.5 r=2 /><circle cx=18.5 cy=5.5 r=2 /><path d="M7.5 18.5h3q2.500 0 2.500-2.500v-8q0-2.500 2.500-2.500h1"/>')}Unterwegs</div><div>${ic('<path d="M3.500 11.200L12 4l8.500 7.200M5.800 9.500v10.700h12.400V9.500"/><rect x=9 y=11.200 width=6 height=6 />')}Zuhause</div><div>${ic('<rect x=5 y=3.500 width=14 height=17 rx=1.500 /><path d="M8.500 8h7M8.500 12h7M8.500 16h4"/>')}Tagebuch</div><div>${ic('<circle cx=12 cy=8 r=3.500 /><path d="M5 20.500a7 7 0 0 1 14 0"/>')}Ich</div></div>`;
+const st=`<div class=st><span>9:41</span><span>${se?'100 %':'●●●'}</span></div>`;
+const s=(n,a,b,c)=>`<div class=s><div class="n ${a?'a':''}">${n}</div><div><b>${b}</b><span>${c}</span></div></div>`;
+const row=`<div class=row>WLAN-Prüfung<span>offen, kein Kennwort &nbsp;›</span></div>`;
+if(z=='z1')document.body.innerHTML=st+`<div class=pg><div class=k>Homevia<span>Auto-Schutz an ›</span></div><h1>Zuhause antwortet nicht</h1><div class=z>Gerade ungeschützt im offenen WLAN</div><div class=t>Bank und E-Mail noch nicht öffnen. Der Auto-Schutz versucht es weiter.</div>
+<div style="margin-top:${se?8:22}px">${tube('fehler',...(se?winz:komp))}</div><div class=nm style="margin-top:${se?6:10}px"><span>iPhone</span><span>Café Hawelka</span><span>FRITZ!Box Wien ›</span></div>
+<div style="margin-top:${se?16:30}px">${s('✓',0,'Adresse gefunden','k7m2x9q4w1.myfritz.net')}${s(1,1,'Ist der Router an?','Er braucht Strom und Internet.')}${s(2,0,'Ist VPN dort erlaubt?','System › FRITZ!Box-Benutzer')}</div>${se?'':row}</div>
+<div class=f style="padding-top:${se?6:10}px"><div class=b>Nochmal versuchen</div><div class=w>Zugang prüfen</div></div>`+bar;
+else document.body.innerHTML=st+`<div class=pg><div class=k>Homevia</div><h1>Dein Router zu Hause wird dein VPN</h1><div class=z>Gerade ungeschützt im offenen WLAN</div>
+<div style="margin-top:${se?4:18}px">${tube('offen',...(se?winz:komp))}</div><div class=nm style="margin-top:${se?6:10}px"><span>iPhone</span><span>Café Hawelka</span><span>Zuhause</span></div>
+<div style="margin-top:${se?16:30}px">${s(1,1,'Router auswählen','FRITZ!Box, WireGuard oder eigener Server')}${s(2,0,'Zugang eintragen','Mit QR-Code oder Adresse und Kennwort')}${s(3,0,'Unterwegs einmal tippen','Dein iPhone verbindet sich mit zu Hause.')}</div>${se?'':row}</div>
+<div class=f><div class=lead>Etwa 3 Minuten, am besten zu Hause.</div><div class=b>Zuhause einrichten</div></div>`+bar;
+</script>

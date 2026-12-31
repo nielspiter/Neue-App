@@ -1,0 +1,40 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
+const D=__dirname;
+const css=`@font-face{font-family:ML;src:url(a/Manrope-Light.ttf)}@font-face{font-family:MR;src:url(a/Manrope-Regular.ttf)}@font-face{font-family:DS;src:url(a/DMSans-Regular.ttf)}@font-face{font-family:DM;src:url(a/DMSans-Medium.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#fff;color:#20232E;font:16px/22px DS;position:relative;overflow:hidden}
+.st{height:var(--st);display:flex;justify-content:space-between;align-items:center;padding:0 30px;font:600 15px DM}
+.hd{display:flex;justify-content:space-between;padding:7px 24px 0;align-items:center}.t{font:28px/34px MR;letter-spacing:-.4px}
+.q{padding:0 24px}svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #EDF0F5}.row:first-child{border:0}
+.n{width:28px;height:28px;border-radius:14px;border:1.5px solid #6542CE;color:#6542CE;font:15px/25px DM;text-align:center;flex:none}.n.on{background:#6542CE;color:#fff}
+.s{font:13px/18px DS;color:#606678}.b{height:56px;border-radius:28px;background:#6542CE;color:#fff;font:16px/56px DM;text-align:center}
+.dock{position:absolute;bottom:var(--h);left:0;right:0;height:56px;border-top:1px solid #EDF0F5;display:flex;padding:6px 6px 0;text-align:center;font:11px/14px DM;color:#6B7184;background:#fff}.dock div{flex:1}.dock .on{color:#6542CE}
+.foot{position:absolute;bottom:0;left:0;right:0;padding:12px 24px calc(var(--h) + 2px);border-top:1px solid #EDF0F5;background:#fff}
+.lk{color:#6542CE;text-align:center;line-height:44px}`;
+const I={eye:'<path d="M3 12Q12 1.5 21 12Q12 22.5 3 12"/><circle cx="12" cy="12" r="2.8"/>',per:'<circle cx="12" cy="8" r="3.5"/><path d="M5.5 20Q6.6 15 12 15Q17.4 15 18.5 20"/>',cr:'<path d="M10 7l5 5-5 5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',mo:'<path d="M4 6l6 3.5 4.5 4.5M4 19.5h16"/><circle cx="16.3" cy="15.6" r="2.2"/>',bo:'<path d="M5 7h14M5 12h14M5 17h9"/>',po:'<path d="M8 4h8M9 4v3L7 9.5V19q0 1 1 1h8q1 0 1-1V9.5L15 7V4M7 14h10"/>',fi:'<rect x="5" y="6" width="14" height="13" rx="1.5"/><path d="M5 10h14M9 3.5v4M15 3.5v4"/>',ch:'<path d="M6 12.5l4 4 8-8.5"/>'};
+const i=(n,st='')=>`<svg class="i" style="${st}" viewBox="0 0 24 24">${I[n]}</svg>`;
+function z1(w,h,se){const ph=se?104:176,n=8,m=24,sl=(w-2*m)/n;let st='',e='';for(let k=0;k<n;k++){const y=16+(ph-22)*k/n;st+=`<rect x="${m+k*sl}" y="${y}" width="${sl+.4}" height="${ph-6-y}" fill="url(#g)"/>`;e+=`${k?'L':'M'}${m+k*sl} ${y}L${m+(k+1)*sl} ${y}`}e+=`L${w-m} ${ph-6}`;
+return `<div class="st"><span>9:41</span></div><div class="hd"><div class="t">Dezember</div><div>${i('eye')} &nbsp;&nbsp;${i('per')}</div></div>
+<div class="q" style="padding-top:${se?8:18}px"><div style="font:${se?22:25}px/${se?28:32}px MR;letter-spacing:-.25px">Was bleibt dir für jeden der 8&nbsp;Tage?</div></div>
+<svg width="${w}" height="${ph}" style="display:block;margin-top:${se?4:12}px"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#F2EFFF"/><stop offset="1" stop-color="#F2EFFF"/></linearGradient></defs>${st}<path d="${e}" fill="none" stroke="#B9ACE8" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/><path d="M0 ${ph-6}H${w}" stroke="#EDF0F5"/><text x="${w-m}" text-anchor="end" y="${se?20:28}" font-family="DS" font-size="15" fill="#6542CE">jede Stufe ein Tag</text></svg>
+<div class="q s" style="display:flex;justify-content:space-between;padding-top:4px"><b style="font:13px/18px DM;color:#6542CE">Heute</b><span>31. Dez.</span></div>
+<div class="q" style="padding-top:${se?4:18}px">
+<div class="row"><div class="n on">1</div><div style="flex:1">Was reinkommt<div class="s">Netto, grob reicht</div></div></div><div class="b" style="margin:${se?0:4}px 0 ${se?8:14}px">Geld im Monat eintragen</div>
+<div class="row"><div class="n">2</div><div style="flex:1">Fixkosten eintragen<div class="s">Miete, Strom, Handyvertrag</div></div><span style="color:#6542CE">${i('cr')}</span></div>
+<div class="row"><div class="n">3</div><div style="flex:1">Ausgabe tippen<div class="s">Betrag, Kategorie antippen, fertig</div></div><span style="color:#6542CE">${i('cr')}</span></div>
+</div>
+<div class="dock"><div class="on">${i('mo')}<br>Monat</div><div>${i('bo')}<br>Buchungen</div><div><span style="display:inline-block;width:48px;height:48px;border-radius:24px;background:#6542CE;color:#fff;padding-top:9px"><svg class="i" style="width:26px;height:26px" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div><div>${i('po')}<br>Töpfe</div><div>${i('fi')}<br>Fix</div></div>`}
+function z2(w,h,se){const doc=(x,ok)=>{const c=ok?'#6542CE':'#C9CDD6',W=112,H=se?104:134;const l=[...Array(se?3:4)].map((_,k)=>ok?`<path d="M${x+14} ${52+k*17}h38M${x+70} ${52+k*17}h${W-84}" stroke="#D6CAFB" stroke-width="6" stroke-linecap="round"/>`:`<path d="M${x+14} ${52+k*17}h${[84,70,80,50][k]}" stroke="#EDF0F5" stroke-width="6" stroke-linecap="round"/>`).join('');
+return `<path d="M${x+8} 3h${W-32}l24 24v${H-32}a8 8 0 0 1-8 8h-${W-16}a8 8 0 0 1-8-8v-${H-16}a8 8 0 0 1 8-8z" fill="${ok?'#F2EFFF':'#fff'}" stroke="${c}" stroke-width="1.6"/><path d="M${x+W-24} 3v24h24" fill="none" stroke="${c}" stroke-width="1.6"/><text x="${x+14}" y="32" font-family="DM" font-size="15" fill="${ok?'#6542CE':'#606678'}">${ok?'CSV':'PDF'}</text>${l}<circle cx="${x+W-4}" cy="${H-8}" r="15" fill="${ok?'#6542CE':'#BD3C56'}" stroke="#fff" stroke-width="3"/><g transform="translate(${x+W-15} ${H-19}) scale(.92)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ok?I.ch:'<path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>'}</g>`};
+const mid=w/2,H=se?104:134;
+return `<div class="st"><span>9:41</span></div><div class="hd"><div class="t" style="flex:1">Ein PDF kann Quedo nicht&nbsp;lesen</div><div style="align-self:flex-start;padding-top:5px">${i('x')}</div></div>
+<div class="q" style="padding-top:8px;color:#606678">Es ist nichts gebucht.</div>
+<svg width="${w}" height="${H+10}" style="display:block;margin-top:${se?12:26}px">${doc(mid-146,0)}${doc(mid+34,1)}<path d="M${mid-14} ${H/2}h28m-8-8l8 8-8 8" fill="none" stroke="#606678" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="s" style="display:flex;justify-content:center;gap:0;text-align:center;padding-top:2px"><div style="width:180px;overflow:hidden">Auszug-2026-12.pdf</div><div style="width:180px">CAMT.053 oder CSV</div></div>
+<div class="q" style="padding-top:${se?8:26}px">
+<div class="row"><div class="n">1</div><div>Umsätze bei deiner Bank öffnen<div class="s">Kein Download in der Bank-App? Dann im Browser.</div></div></div>
+<div class="row"><div class="n">2</div><div>Als CAMT.053 oder CSV laden<div class="s">CAMT.053 (XML) ist am sichersten, CSV geht bei vielen Banken.</div></div></div>
+<div class="row"><div class="n">3</div><div>Die neue Datei hier wählen<div class="s">Gelesen wird sie nur auf dem iPhone.</div></div></div></div>
+<div class="foot"><div class="b">Andere Datei wählen</div><div class="lk">Ausgabe tippen</div></div>`}
+(async()=>{const b=await chromium.launch();let idx='<meta charset=utf8><body style="background:#ddd">';for(const [n,f] of [['z1',z1],['z2',z2]])for(const [s,w,h] of [['',420,912],['-se',375,667]]){const se=!!s;const html=`<meta charset=utf8><style>${css}body{width:${w}px;height:${h}px;--st:${se?20:59}px;--h:${se?0:28}px}</style>${f(w,h,se)}`;fs.writeFileSync(`${D}/${n}${s}.html`,html);const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:2});await p.goto(`file://${D}/${n}${s}.html`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`${D}/${n}${s}.png`});idx+=`<iframe src="${n}${s}.html" width="${w}" height="${h}" style="border:0;margin:4px"></iframe>`}
+fs.writeFileSync(`${D}/index.html`,idx);const p=await b.newPage({viewport:{width:1720,height:940}});await p.goto(`file://${D}/index.html`);await p.waitForTimeout(400);await p.screenshot({path:`${D}/tafel.png`});await b.close()})()

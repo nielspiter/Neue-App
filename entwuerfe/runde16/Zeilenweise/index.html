@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter;color:#1B2430;background:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.st{height:54px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 10px;font-weight:600;font-size:16px}.se .st{height:20px;font-size:12px;padding:0 12px 2px}
+.pg{flex:1;overflow:hidden;position:relative}.p{padding:0 20px}h1{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.02em}.se h1{font-size:30px;line-height:35px}
+.sub{font-size:17px;line-height:23px;color:#5B6673;margin-top:6px}
+.s{display:flex;gap:14px;padding:0 20px;margin-top:22px}.se .s{margin-top:14px}.n{width:28px;height:28px;border-radius:14px;background:#F1F4F7;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:-2px}
+.s b{font-size:17px;line-height:22px;font-weight:600;display:block}.s span{font-size:15px;line-height:20px;color:#5B6673}
+.band{width:100%;margin-top:12px;background:#d9d2c4;padding:0 20px;overflow:hidden}.band img{width:100%;display:block;-webkit-mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.rd{font-size:22px;line-height:28px;font-weight:500;padding:10px 20px 0 62px}.se .rd{font-size:20px;padding-top:6px}
+.sec{font-size:17px;font-weight:600;padding:0 20px;margin-top:30px}.row{display:flex;justify-content:space-between;align-items:center;margin:0 20px;height:55px;border-bottom:.5px solid #D9E0E8;font-size:17px}.row i{font-style:normal;color:#5B6673;display:flex;gap:8px;align-items:center}
+.btn{height:54px;border-radius:27px;background:#A0219B;color:#fff;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.btn.g{background:#F1F4F7;color:#1B2430;margin-top:10px}
+.scan{padding:8px 20px;flex:none;background:#fff}.bar{display:flex;flex:none;padding:6px 8px 34px;color:#5B6673;font-size:12px;font-weight:500;text-align:center}.se .bar{padding-bottom:4px}.bar div{flex:1;height:50px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center}.bar .on{color:#1B2430;font-weight:600}
+.x{width:44px;height:44px;border-radius:22px;background:#F1F4F7;display:flex;align-items:center;justify-content:center;margin:6px 20px 0 auto}
+.foot{padding:12px 20px 40px;flex:none}.se .foot{padding-bottom:8px}.del{text-align:center;color:#B8321A;font-size:17px;height:44px;line-height:48px;margin-top:4px}
+.am{color:#8F5500;font-size:15px}
+</style><body><script>
+const z=location.hash.slice(1)||'z1',se=innerWidth<400;if(se)document.body.className='se';
+const ic=(d,s=20)=>`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.9 stroke-linecap=round stroke-linejoin=round>${d}</svg>`,ch=ic('<path d="M9 5l7 7-7 7"/>',15);
+const cam=ic('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx=12 cy=13 r=3.6 />',22);
+const st=`<div class=st><span>9:41</span><span>${se?'100 %':'●●●'}</span></div>`;
+const row=(a,b)=>`<div class=row><span>${a}</span><i>${b}${ch}</i></div>`;
+const step=(n,a,b)=>`<div class=s><div class=n>${n}</div><div><b>${a}</b><span>${b}</span></div></div>`;
+if(z=='z1')document.body.innerHTML=st+`<div class=pg><div class=p style="padding-top:${se?8:14}px"><h1>Ihre Mappe ist noch leer</h1><div class=sub>So kommt die erste Seite hinein.</div></div>
+${step(1,'Seite fotografieren','Flach hinlegen, von oben, bei Tageslicht')}<div class=band><img src=a/p1.jpg></div>
+${step(2,'Zeile für Zeile lesen','So steht es dann da:')}<div class=rd>Lieber Wilhelm, Mutter will fahren.</div>
+${step(3,'„In die Mappe“ tippen','Erst dann liegt die Seite hier.')}
+<div class=sec style="margin-top:${se?34:34}px">Beispiele ansehen</div><div class=p style="font-size:15px;color:#5B6673;padding-top:2px">4 Beispiele, sie kosten keine Seite</div>${row('Fanny an Wilhelm','1829')}${row('Brief aus Aarau','1864')}${row('Vorlesung bei Humboldt','1827')}${row('Protokoll aus Greifswald','1794')}</div>
+<div class=scan><div class=btn>${cam}Seite fotografieren</div></div><div class=bar><div>${ic('<rect x=3 y=3 width=18 height=5 /><path d="M3 12h13"/><rect x=3 y=16 width=18 height=5 />',22)}Lesen</div><div class=on>${ic('<path d="M3 6h6l2 2h10v11H3z"/>',22)}Mappe</div><div>${ic('<path d="M5 4h14v16H5zM9 4v16"/>',22)}Wörterbuch</div><div>${ic('<circle cx=12 cy=8 r=4 /><path d="M4 21c0-9 16-9 16 0"/>',22)}Ich</div></div>`;
+else document.body.innerHTML=st+`<div class=pg><div class=x>${ic('<path d="M6 6l12 12M18 6L6 18"/>',18)}</div><div class=p style="padding-top:10px"><h1>Ihre Seite ist noch da</h1><div class=sub>Sie liegt aber noch nicht in der Mappe.</div></div>
+<div class=band style="margin-top:${se?18:30}px"><img src=a/${se?'p3':'p6'}.jpg></div><div class=p style="padding-top:16px"><div style="font-size:20px;font-weight:600">Fanny an Wilhelm</div><div class=sub style="margin-top:2px;font-size:15px">1829, 14 Zeilen</div><div class=am style="margin-top:10px">1 Wort prüfen</div></div></div>
+<div class=foot><div class=btn>In die Mappe</div><div class="btn g">Weiterlesen</div><div class=del>Verwerfen</div></div>`;
+</script>

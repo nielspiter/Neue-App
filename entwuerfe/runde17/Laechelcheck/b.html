@@ -1,0 +1,19 @@
+<!doctype html><html lang=de><meta charset=utf-8><link rel=stylesheet href=stil.css><style>
+.cap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px}</style><body><script src=basis.js></script><script>
+const lam=location.hash=='#licht',h=se?(lam?134:142):lam?214:206,H=W*820/1400
+// Lippenrand des letzten Fotos (LipLine.fourth), wie ihn die Kamera der App als Hilfslinie zeigt
+const o=[.366,.343,.332,.325,.320,.316,.313,.312,.312,.314,.317,.320,.323,.323,.325,.330,.348],u=[.366,.492,.590,.661,.709,.739,.755,.764,.767,.766,.760,.746,.719,.672,.599,.493,.348]
+const oy=Math.min(0,Math.max(h-H,h/2-H*.54)),pt=(y,i)=>[W*(.3143+(.9264-.3143)*i/16),H*y+oy]
+const kurve=P=>P.map((p,i)=>{if(!i)return '';const a=P[Math.max(0,i-2)],b=P[i-1],d=P[Math.min(P.length-1,i+1)];return `C${b[0]+(p[0]-a[0])/6} ${b[1]+(p[1]-a[1])/6} ${p[0]-(d[0]-b[0])/6} ${p[1]-(d[1]-b[1])/6} ${p[0]} ${p[1]}`}).join('')
+const O=o.map(pt),U=u.map(pt).reverse(),mund=`M${O[0]}${kurve(O)}${kurve(U)}Z`
+// Platz für heute: letztes Foto nur ganz blass als Hilfe, darauf Lippenlinie; Blatt noch leer
+const platz=`<div style="position:relative;height:${h}px;background:#fff">${foto('beispiel-4.jpg',h,'',.54,1,'opacity:.2;filter:grayscale(1)')}<div style="position:absolute;inset:0 auto 0 0;width:${W*.287}px;background:#fff;border-right:1px solid var(--li)"></div><svg width=${W} height=${h} style="position:absolute;inset:0"><path d="${mund}" fill=none stroke="#8C1232" stroke-width=2.5 stroke-linejoin=round /></svg>
+<div style="position:absolute;left:20px;top:50%;margin-top:-25px;color:var(--a)"><p class=b style="font-size:20px;line-height:25px">Heute</p><p class=b style="line-height:25px">Foto 4</p></div></div><div style="height:1px;background:var(--li)"></div>`
+const skala=`<div style="width:${se?138:160}px;flex:none"><div style="position:relative;height:18px;display:flex;border-radius:5px;box-shadow:0 0 0 1px var(--li)">${[...Array(16)].map((_,i)=>`<i style="flex:1;background:${farbe(i)};${i==0?'border-radius:5px 0 0 5px':i==15?'border-radius:0 5px 5px 0':''}"></i>`).join('')}<div style="position:absolute;left:37.5%;width:18.75%;top:-4px;bottom:-4px;border:2.5px solid var(--a);border-radius:6px"></div></div><div style="display:flex;justify-content:space-between;font-size:13px;line-height:16px;margin-top:6px" class=m><span>1 hell</span><span>16 dunkel</span></div></div>`
+const f=(b)=>foto(b,h,b=='beispiel-3-lampe.jpg'?'Heute':'24. Dez.',.54)
+const kopf=(t,s)=>`<div class=p><h1>${t}</h1><p class=m style="margin-top:4px">${s}</p></div><div style="height:${se?10:18}px"></div>`
+const cap=se?48:64
+zeige(lam?kopf('Das Licht täuscht','Auf dem Blatt siehst du es: gelb statt weiß.')+f('beispiel-2.jpg')+'<div style="height:2px"></div>'+f('beispiel-3-lampe.jpg')+
+`<div class=p style="margin-top:${se?10:22}px"><p class="b lampe" style="font-size:20px;line-height:26px">Das Foto von heute zählt nicht mit</p><p class=m style="margin-top:2px;text-wrap:balance">Ans Fenster, Lampen&nbsp;aus, Blatt an die Wange.</p></div>`
+:kopf('Heute ist Foto 4 dran','Ab 4 Fotos wird verglichen.')+f('beispiel-4.jpg')+`<div class=cap style="height:${se?62:80}px"><div><p class=b style="font-size:20px;line-height:25px">Hell</p><p class="m s15">Stufe 7 bis 9</p></div>${skala}</div>`+platz)
+</script>

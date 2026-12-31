@@ -1,0 +1,2 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch();for(const a of ['MedizinWissen','Preiswacht'])for(const n of ['z1','z1-se','z2','z2-se']){const se=n.endsWith('se');const p=await b.newPage({viewport:se?{width:375,height:667}:{width:420,height:912},deviceScaleFactor:2});await p.goto(`file://${__dirname}/${a}/${n}.html`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`${__dirname}/${a}/${n}.png`})}await b.close()})()

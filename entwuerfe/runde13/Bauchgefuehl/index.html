@@ -1,0 +1,24 @@
+<!doctype html><html lang=de><meta charset=utf-8><style>
+:root{--ink:#111827;--mu:#5F6673;--li:#E6E8EC;--f:#F6F8FB}*{box-sizing:border-box;margin:0}
+body{font:17px/22px Inter;letter-spacing:-.011em;color:var(--ink);background:#fff;width:100vw;height:100vh;overflow:hidden;position:relative}
+.sb{position:absolute;z-index:9;top:18px;left:46px;font-weight:600}.top{position:absolute;right:20px;z-index:5;display:flex;gap:8px}
+.r{width:44px;height:44px;border-radius:50%;background:var(--f);display:grid;place-items:center;font-size:19px}
+.pl{position:absolute;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff,0 8px 20px #0004}
+.c{position:absolute;left:20px;right:20px}h1{font-size:36px;line-height:42px;font-weight:600;letter-spacing:-.02em}h1.s{font-size:30px;line-height:36px}
+.m{color:var(--mu)}.b{font-weight:600}.k{border-radius:30px;background:var(--ink);color:#fff;font-weight:600;display:grid;place-items:center;height:56px;flex:1}
+.risk{color:#B45F00;font-weight:600;margin:6px 0 14px}.bot{position:absolute;left:0;right:0;bottom:0;padding:10px 20px 30px;background:#fff;text-align:center}
+.st{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}.n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:15px;display:grid;place-items:center}.st p{padding-top:3px}
+.o{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);height:48px;font-size:16px}hr{border:0;border-top:1px solid var(--li);margin:14px 0}
+@media(max-height:700px){.sb{top:0;left:0;right:0;height:20px;font-size:12px;line-height:20px;text-align:center;background:#fff}.bot{padding-bottom:8px}.st{margin-bottom:10px}}</style><body><script>
+const se=innerHeight<700,z=location.hash=='#z2'?2:1,W=innerWidth,top0=se?20:59,plate=z==1?(se?116:158):(se?96:150),row=plate+16,H=top0+52+row
+const bump=(q,m,w)=>Math.exp(-(((q-m)/w)**2)/2),step=(q,m,w)=>1/(1+Math.exp(-(q-m)/w)),g=.53
+const body=q=>13+17*step(q,-4,4.6)+6*bump(q,14.5,8)+3*step(q,104,3)
+const rd=q=>{let f=q-(61+2.5*g),r=f<0?33+3*g:35+4*g,t=f/r;return Math.abs(t)<1?Math.pow(1-t*t,.56):0}
+const reach=q=>{let s=0,w=0;for(let o=-8;o<=8;o++){let k=Math.exp(-o*o/(2*2.9*2.9));s+=k*(body(q+o)+(8+44*g)*rd(q+o));w+=k}return s/w}
+const apex=H-row/2,unit=(row/2)*.025,ch=apex-(62+3*g-15.3)*unit,th=Math.min(unit,Math.max((ch-top0)/31.3,unit*.5));let d='M-9 '+H+' L-9 0';for(let y=0;y<=H;y+=2){let q=(y-apex)/unit+62+3*g;if(q<15.3)q=15.3+(q-15.3)*unit/th;d+=`L${42+(reach(q)-13.3)*4.12} ${y}`}
+let h=`<svg style="position:absolute;left:0;top:0" width=${W} height=${H}><path fill="#B23A7A" d="${d}Z"/></svg><div class=sb>9:41</div>`
+h+=`<div class=top style="top:${top0+2}px">${z==1?'<div class=r>⇪</div>':''}<div class=r>✕</div></div>`
+h+=`<img class=pl src=${z==1?'demo-fruehstueck.jpg':'demo-pasta.jpg'} style="width:${plate}px;height:${plate}px;left:${W-24-plate-(z==2||1?0:0)}px;top:${H-row+4}px">`
+if(z==1)h+=`<div class=c style="top:${H+(se?10:18)}px"><p class=m style="font-size:13px;line-height:18px">Spiegelei-Toast</p><h1>Noch nicht essen</h1><p class=risk>▲ &nbsp;Risiko: Salmonellen</p><p class=b style="font-size:22px;line-height:28px">Spiegelei: Sind Eiweiß und Dotter fest?</p><div style="display:flex;gap:10px;margin-top:14px"><div class=k>Ja</div><div class=k>Nein</div></div><p class=b style="height:44px;padding-top:12px;font-size:16px;text-align:center">Weiß ich nicht</p><hr><p class=b>Beantworte die Frage. Weißt du es nicht, iss es nicht.</p><p class=b style="font-size:16px;margin-top:12px">Eier braten, bis Eiweiß und Dotter fest sind.</p></div><div class=bot><p class=b style="font-size:16px;height:44px;padding-top:11px">Ohne Antwort speichern</p></div>`
+else h+=`<div class=c style="top:${H+(se?8:20)}px"><h1 class=s>Das kann ich nicht zuverlässig lesen</h1><p class=b style="margin:${se?8:12}px 0 ${se?12:20}px">Jetzt: nicht essen. Frag erst deine Hebamme, Ärztin oder die Küche.</p><p class=m style="font-size:15px;margin-bottom:10px">Oder noch einmal fotografieren:</p>`+['Teller, Packung, Etikett oder Speisekarte ganz ins Bild','Gutes Licht, damit Zutaten gut zu sehen sind','Bei Käse und Wurst hilft ein Foto vom Etikett'].map((t,i)=>`<div class=st><div class=n>${i+1}</div><p>${t}</p></div>`).join('')+`</div><div class=bot><p class=m style="font-size:13px;margin-bottom:8px">Diese Prüfung hat dich nichts gekostet.</p><div class=k>Neues Foto</div><p class=b style="font-size:16px;height:44px;padding-top:12px">Ohne Foto nachschlagen</p></div>`
+document.body.innerHTML=h</script>

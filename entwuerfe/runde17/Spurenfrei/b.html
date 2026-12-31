@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Spurenfrei b: Das Etikett zeigt es</title><link rel="stylesheet" href="stil.css"><style>
+.foto{position:relative;width:100%;overflow:hidden}.foto img{position:absolute;max-width:none}
+.foto i{position:absolute;border-radius:6px;transform:rotate(-.8deg)}
+.foto i.e{background:rgba(226,40,52,.24);border-bottom:3px solid #B3141F}
+.foto i.s{border:2.5px dashed #B3141F;background:rgba(226,40,52,.08)}
+.gross{position:absolute;right:16px;bottom:12px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--pe);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(20,30,40,.18)}
+.gr{display:flex;align-items:center;margin:0 var(--e);height:96px}.gr+.gr{border-top:1px solid var(--li)}
+.gr .st1{width:130px;font-size:19px}.gr div{flex:1;text-align:center;font-weight:650}.gr img{width:62px;height:62px;margin:0 auto}
+.such{display:flex;gap:9px;align-items:flex-start}
+@media(max-width:400px){.gr{height:66px}.gr img{width:42px;height:42px}.gr div{font-size:16px;line-height:19px}.gr .st1{width:118px;font-size:17px}}
+</style><body><script src="teile.js"></script><script>
+const foto=(src,x,y,w,h,m)=>{const k=innerWidth/w;return `<div class="foto" style="height:${h*k}px"><img src="a/${src}" style="width:${900*k}px;left:${-x*k}px;top:${-y*k}px">${m.map(([c,a,b,d,e])=>`<i class="${c}" style="left:${(a-x)*k}px;top:${(b-y)*k}px;width:${d*k}px;height:${e*k}px"></i>`).join('')}<span class="gross">${sv('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',20)}</span></div>`};
+const g=(b,n)=>`<div><img class="f" src="a/${b}.png">${n}</div>`;
+document.body.innerHTML=kopf+(KEIN?`
+<div class="p" style="margin-top:6px"><h1 class="n">${titel}</h1><div class="g" style="margin-top:6px">Bei schwerer Allergie das Etikett immer selbst lesen. Rezepturen ändern sich, die KI kann Fehler machen.</div></div><div class="luft"></div>
+${foto('sample-kekse.jpg',98,165,600,SE?250:262,[])}<div class="luft"></div>
+<div class="p">Gesucht und nicht gefunden:<br><b style="font-weight:650">Milch, Eier, Erdnüsse</b></div><div class="luft"></div>
+${andere}<div style="height:${SE?6:14}px"></div>${zeile('Hafer-Kekse','7 Zutaten gelesen, ganze Liste ansehen')}`:`
+${nein}<div class="luft"></div>
+${foto('demo-scan.jpg',92,SE?160:155,690,SE?360:368,[['e',109,274,180,35],['e',109,313,60,34],['s',333,440,135,37],['s',529,437,91,37]])}<div class="luft"></div>
+<div class="gr"><span class="st1">${I.x(20)}enthalten</span>${g('kiwi','Kiwi')}${g('nuts','Nüsse')}</div><div class="gr"><span class="st1">${I.spur(20)}Spur</span>${g('peanuts_trace','Erdnüsse')}${g('sesame_trace','Sesam')}</div><div class="luft"></div>
+${zeile('Knusper-Müsli Beere','10 Zutaten gelesen, Fundstellen ansehen')}`)+knopf;
+</script></body></html>

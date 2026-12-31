@@ -1,0 +1,13 @@
+:root{--ink:#17151A;--mu:#66636E;--li:#E8E7EC;--f:#F4F4F7;--a:#8C1232;--t:#FAEEF1;--l:#8A5200}
+*{box-sizing:border-box;margin:0}
+body{font:17px/22px Inter;letter-spacing:-.012em;color:var(--ink);background:#fff;width:100vw;height:100vh;overflow:hidden;position:relative}
+.sb{position:absolute;top:0;left:0;width:100%}.tb{position:absolute;bottom:0;left:0;width:100%}
+main{position:absolute;top:70px;left:0;right:0}
+h1{font:600 36px/42px "Inter Display",Inter;letter-spacing:-.022em}.m{color:var(--mu)}.b{font-weight:600}.p{padding:0 20px}.s15{font-size:15px;line-height:20px}
+.foto{position:relative;width:100%;background-repeat:no-repeat;overflow:hidden}
+.tag{position:absolute;left:20px;top:50%;margin-top:-12px;font-weight:600;font-size:20px;line-height:24px;color:#221F27}
+.bot{position:absolute;left:0;right:0;bottom:87px;padding:0 20px 30px;background:#fff}
+.hin{font-size:13px;line-height:18px;color:var(--mu);margin-bottom:12px}
+.k{border-radius:27px;height:54px;background:var(--a);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:center}
+.lampe{color:var(--l)}
+@media(max-height:700px){main{top:24px}h1{font-size:30px;line-height:36px}.bot{bottom:52px;padding-bottom:12px}.hin{margin-bottom:8px}}
