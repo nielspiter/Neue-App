@@ -377,6 +377,8 @@ struct RampAxis: View {
     /// „Heute“ in Grau neben einem gewählten Tag, und seine Lage.
     var aside = ""
     var asidePoint: (CGFloat) -> CGFloat = { _ in 0 }
+    /// Der Tag liegt im Minus: Beschriftung rot wie sein Punkt.
+    var isOver = false
 
     /// Unter der Restlinie eines Monats; `picked` ist der Tag unter dem Finger.
     init(ramp: MonthRamp, picked: Int?) {
@@ -385,6 +387,7 @@ struct RampAxis: View {
         lastShort = ramp.days.last?.dayOnly ?? ""
         today = picked.flatMap { ramp.day($0)?.dayShort } ?? T("month.today")
         point = { width in RampGeometry(ramp: ramp, size: CGSize(width: width, height: 100)).point(picked ?? ramp.todayIndex).x }
+        isOver = (ramp.value(picked ?? ramp.todayIndex) ?? 0) < 0
         if let picked, picked != ramp.todayIndex {
             aside = T("month.today")
             asidePoint = { width in RampGeometry(ramp: ramp, size: CGSize(width: width, height: 100)).now.x }
@@ -402,7 +405,7 @@ struct RampAxis: View {
     var body: some View {
         RampAxisLayout(point: point, asidePoint: asidePoint) {
             Text(verbatim: first).mr(.axis).foregroundStyle(MR.sub)
-            Text(verbatim: today).mr(.axisStrong).foregroundStyle(MR.ac)
+            Text(verbatim: today).mr(.axisStrong).foregroundStyle(isOver ? MR.over : MR.ac)
             Text(verbatim: last).mr(.axis).foregroundStyle(MR.sub)
             Text(verbatim: lastShort).mr(.axis).foregroundStyle(MR.sub)
             Text(verbatim: aside).mr(.axis).foregroundStyle(MR.sub)

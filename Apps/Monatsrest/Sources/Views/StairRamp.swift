@@ -10,13 +10,15 @@ struct StairGeometry {
     static let margin = RampGeometry.margin
     /// Durchmesser der Kugel.
     static let ball: CGFloat = 14
+    /// So tief sitzt die Kugel in der Kante ihrer Stufe, damit sie aufliegt und nicht darüber schwebt.
+    static let ballSink: CGFloat = 2
     /// So breit darf eine Stufe werden, wenn nur wenige Tage bleiben.
     static let widest: CGFloat = 30
     /// Vergangene Tage bekommen mindestens diesen Anteil der Breite.
     static let pastShare: CGFloat = 1 / 3
     /// Platz über der höchsten Stelle: Kugel und die Zeile daneben.
     static let roomAbove: CGFloat = 24
-    /// Im Minus: „0,00 €“ über der Nulllinie, darunter Betrag und „fehlen bis null“.
+    /// Im Minus: „0,00 €“ über der Nulllinie, darunter „fehlen bis null“ und der Pfeil.
     static let roomForZero: CGFloat = 26
     static let roomForMissing: CGFloat = 58
     /// Von der Mitte von heute bis zum rechten Rand: Pfeil und „fehlen bis null“.
@@ -84,18 +86,20 @@ struct StairGeometry {
     }
 
     /// Breite eines Tages ab heute.
-    var slot: CGFloat { (size.width - Self.margin - todayX - depth.width) / CGFloat(left) }
+    var slot: CGFloat { (size.width - Self.margin - todayX) / CGFloat(left) }
 
-    /// Wie weit die Oberseite einer Stufe nach hinten geht: ein schmaler Rand, bei vielen Tagen noch schmaler.
-    var depth: CGSize { left > 16 ? CGSize(width: 2, height: 1.5) : CGSize(width: 4, height: 3) }
+    /// Breite eines vergangenen Tages.
+    var pastSlot: CGFloat { (todayX - Self.margin) / CGFloat(max(ramp.todayIndex, 1)) }
+
+    /// Vergangene Tage sind deutlich schmaler als die, die noch kommen: Dann steht bei „Heute“ ein Bruch in der Zeitachse.
+    var hasBreak: Bool { ramp.todayIndex > 0 && pastSlot < slot * 0.8 }
 
     /// Mitte des Tages `step` ab heute (0 = heute).
     func dayX(_ step: Int) -> CGFloat { todayX + slot * (CGFloat(step) + 0.5) }
 
     /// Mitte eines vergangenen Tages.
     func pastX(_ index: Int) -> CGFloat {
-        let width: CGFloat = (todayX - Self.margin) / CGFloat(max(ramp.todayIndex, 1))
-        return Self.margin + width * (CGFloat(max(index, 0)) + 0.5)
+        return Self.margin + pastSlot * (CGFloat(max(index, 0)) + 0.5)
     }
 
     /// Vorderseiten der Stufen von heute bis zum letzten Tag. Leer im Minus.
@@ -132,7 +136,7 @@ struct StairGeometry {
         let list: [CGRect] = stairs
         guard !list.isEmpty else { return lineEnd }
         let step: Int = min(Self.step(pick, ramp), list.count - 1)
-        return CGPoint(x: dayX(step), y: list[step].minY - Self.ball / 2)
+        return CGPoint(x: dayX(step), y: list[step].minY - Self.ball / 2 + Self.ballSink)
     }
 
     /// Welche Stelle liegt unter dem Finger? Dieselben Nummern wie bei der bisherigen Linie: bis heute der Tag, danach der offene Punkt am
@@ -144,8 +148,7 @@ struct StairGeometry {
             return Self.pick(step, ramp)
         }
         guard ramp.todayIndex > 0 else { return 0 }
-        let width: CGFloat = (todayX - Self.margin) / CGFloat(ramp.todayIndex)
-        let index = Int(((x - Self.margin) / width).rounded(.down))
+        let index = Int(((x - Self.margin) / pastSlot).rounded(.down))
         return min(max(index, 0), ramp.todayIndex - 1)
     }
 
@@ -174,31 +177,6 @@ struct StairGeometry {
         var out: Int = pick + change
         if out == ramp.todayIndex + 1 { out += change }
         return min(max(out, 0), last)
-    }
-}
-
-/// Oberseite oder rechte Seite der Stufen.
-struct StairFaces: Shape {
-    let stairs: [CGRect]
-    let depth: CGSize
-    let isTop: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        for (index, stair) in stairs.enumerated() {
-            let dx: CGFloat = depth.width, dy: CGFloat = depth.height
-            if isTop {
-                p.addLines([CGPoint(x: stair.minX, y: stair.minY), CGPoint(x: stair.minX + dx, y: stair.minY - dy),
-                            CGPoint(x: stair.maxX + dx, y: stair.minY - dy), CGPoint(x: stair.maxX, y: stair.minY)])
-            } else {
-                // Bis zur nächsten Stufe, die davor beginnt.
-                let next: CGFloat = index + 1 < stairs.count ? stairs[index + 1].minY : stair.maxY
-                p.addLines([CGPoint(x: stair.maxX, y: stair.minY), CGPoint(x: stair.maxX + dx, y: stair.minY - dy),
-                            CGPoint(x: stair.maxX + dx, y: next - dy), CGPoint(x: stair.maxX, y: next)])
-            }
-            p.closeSubpath()
-        }
-        return p
     }
 }
 
@@ -240,8 +218,6 @@ struct StairRampView: View {
     /// Tage ab heute (0 = heute), an denen noch etwas abgebucht wird.
     var marks: Set<Int> = []
     let zeroText: String
-    /// Was bis null fehlt, nur im Minus.
-    let missing: String?
     /// Für VoiceOver: „12. Dezember: 1.100,00 €“.
     let valueText: (Int) -> String
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -311,32 +287,27 @@ struct StairRampView: View {
         let wide: CGFloat = width(text, .link)
         let line: CGFloat = MRType.link.metrics(typeSize).line
         let ball: CGPoint = g.ballCenter(ramp.todayIndex)
-        let left: CGFloat = max(g.todayX + g.slot + g.depth.width, ball.x + StairGeometry.ball / 2) + 8
+        let left: CGFloat = max(g.todayX + g.slot, ball.x + StairGeometry.ball / 2) + 8
         if left + wide <= g.size.width - StairGeometry.margin {
             Text(verbatim: text).mr(.link).foregroundStyle(MR.ac).lineLimit(1).fixedSize()
                 .position(x: left + wide / 2, y: max(ball.y - 3, line / 2))
         }
     }
 
-    /// Im Minus: ein Pfeil von heute bis null, daneben, was fehlt.
+    /// Im Minus: ein Pfeil von heute bis null, daneben „fehlen bis null“. Der Betrag steht schon groß darüber.
     @ViewBuilder
     private func shortfall(_ g: StairGeometry) -> some View {
-        if let missing {
-            let ball: CGPoint = g.ballCenter(ramp.todayIndex)
-            let arrow: CGFloat = ball.x + StairGeometry.ball / 2 + 9
-            if ball.y - g.zero >= 22 {
-                StairArrow(x: arrow, top: g.zero + 7, bottom: ball.y)
-                    .stroke(MR.over, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: missing).mr(.amountLarge).foregroundStyle(MR.over)
-                Text(T("ramp.missing")).mr(.note).foregroundStyle(MR.sub)
-            }
+        let ball: CGPoint = g.ballCenter(ramp.todayIndex)
+        let arrow: CGFloat = ball.x + StairGeometry.ball / 2 + 9
+        if ball.y - g.zero >= 22 {
+            StairArrow(x: arrow, top: g.zero + 7, bottom: ball.y)
+                .stroke(MR.over, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
+        Text(T("ramp.missing")).mr(.link).foregroundStyle(MR.over)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(width: max(g.size.width - StairGeometry.margin - arrow - 12, 1), alignment: .leading)
             .offset(x: arrow + 12, y: g.zero + 9)
-        }
     }
 
     /// „0,00 €“ rechts an der Nulllinie: im Minus darüber, sonst darunter, denn darüber steht die Treppe.
@@ -377,13 +348,21 @@ private struct StairDrawing: View {
             if geometry.isMinus {
                 MR.surf.frame(height: max(geometry.size.height - zero, 0)).offset(y: zero)
             }
-            past(MR.tint, above: true)
-            if isNegative { past(MR.overTint, above: false) }
+            // Vergangenes ist blasser als das, was noch kommt.
+            Group {
+                past(MR.tint, above: true)
+                if isNegative { past(MR.overTint, above: false) }
+            }
+            .opacity(0.6)
             steps
             (isNegative ? MR.line : MR.hair).frame(height: 1).offset(y: zero - 0.5)
             if geometry.isMinus { ticks }
-            curve(MR.ac, above: true)
-            if isNegative { curve(MR.over, above: false) }
+            Group {
+                curve(MR.ac, above: true)
+                if isNegative { curve(MR.over, above: false) }
+            }
+            .opacity(0.55)
+            if geometry.hasBreak { axisBreak }
             // Ein Punkt je Tag mit Abbuchung, an der Nulllinie genau über seinem Datum; derselbe steht in „Demnächst“.
             ForEach(marks.sorted(), id: \.self) { step in
                 if step >= 0 && step < geometry.left {
@@ -400,12 +379,19 @@ private struct StairDrawing: View {
     private var steps: some View {
         let stairs: [CGRect] = geometry.stairs
         if !stairs.isEmpty {
-            StairFaces(stairs: stairs, depth: geometry.depth, isTop: true).fill(MR.stairTop)
-            StairFaces(stairs: stairs, depth: geometry.depth, isTop: false).fill(MR.stairSide)
             StairFront(stairs: stairs)
                 .fill(LinearGradient(colors: [MR.stairFront, MR.stairFoot], startPoint: .top, endPoint: .bottom))
             StairEdge(stairs: stairs).stroke(MR.ac, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
+    }
+
+    /// Zwei kurze schräge Striche auf der Nulllinie kurz vor heute: Hier wechselt der Maßstab der Tage.
+    private var axisBreak: some View {
+        StairBreak()
+            .stroke(MR.sub, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            .frame(width: 9, height: 11)
+            .background { MR.bg.frame(width: 4, height: 3) }
+            .position(x: geometry.todayX - 7, y: geometry.zero)
     }
 
     /// Kleine Striche zwischen den Tagen, die noch kommen.
@@ -425,6 +411,19 @@ private struct StairDrawing: View {
         return RampLine(points: geometry.line)
             .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             .clipShape(StairHalf(zero: cut, above: above))
+    }
+}
+
+/// „//“: Bruch in der Zeitachse.
+private struct StairBreak: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let lean: CGFloat = rect.width * 0.4
+        for left in [rect.minX, rect.maxX - lean] {
+            p.move(to: CGPoint(x: left, y: rect.maxY))
+            p.addLine(to: CGPoint(x: left + lean, y: rect.minY))
+        }
+        return p
     }
 }
 
@@ -457,15 +456,19 @@ private struct StairHalf: Shape {
     }
 }
 
-/// Achse unter der Treppe: Monatsanfang, „Heute“ genau unter der Kugel, danach jeder Tag, für den Platz ist, und immer der letzte.
+/// Achse unter der Treppe: die vergangenen Tage als „1.–23. Dez.“, „Heute“ genau unter der Kugel, danach jeder Tag, für den Platz ist,
+/// und immer der letzte. Wäre „Heute“ zu breit für den Tag daneben, steht unter der Kugel „24.“ und „Heute“ links davor: So ist jede
+/// Stufe gleichmäßig beschriftet.
 struct StairAxis: View {
     struct Label: Identifiable, Equatable {
-        enum Role: Equatable { case first, day, main, aside }
+        enum Role: Equatable { case first, day, main, now, aside }
         let id: Int
         let text: String
         /// Mitte im Bild.
         let x: CGFloat
         let role: Role
+
+        var isStrong: Bool { role == .main || role == .now }
     }
 
     let ramp: MonthRamp
@@ -478,8 +481,8 @@ struct StairAxis: View {
             let g = StairGeometry(ramp: ramp, size: CGSize(width: geo.size.width, height: 100))
             ForEach(Self.labels(g, picked: picked, width: { width($0) })) { label in
                 Text(verbatim: label.text)
-                    .mr(label.role == .main ? .axisStrong : .axis)
-                    .foregroundStyle(label.role == .main ? (g.isMinus ? MR.over : MR.ac) : MR.sub)
+                    .mr(label.isStrong ? .axisStrong : .axis)
+                    .foregroundStyle(label.isStrong ? (g.isMinus ? MR.over : MR.ac) : MR.sub)
                     .lineLimit(1)
                     .fixedSize()
                     .position(x: label.x, y: line / 2)
@@ -505,33 +508,50 @@ struct StairAxis: View {
         let right: CGFloat = g.size.width - StairGeometry.margin
         var out: [Label] = []
 
-        func add(_ text: String, at x: CGFloat, _ role: Label.Role) {
-            guard !text.isEmpty else { return }
+        @discardableResult
+        func add(_ text: String, at x: CGFloat, _ role: Label.Role) -> Bool {
+            guard !text.isEmpty else { return false }
             let half: CGFloat = width(text) / 2
             let middle: CGFloat = role == .day ? x : min(max(x, StairGeometry.margin + half), max(right - half, StairGeometry.margin + half))
             let isFree: Bool = out.allSatisfy { abs($0.x - middle) >= width($0.text) / 2 + half + gap }
             if isFree { out.append(Label(id: out.count, text: text, x: middle, role: role)) }
+            return isFree
         }
 
-        let today: String = T("month.today")
-        if let pick = StairGeometry.shown(picked, ramp), let day = ramp.day(pick) {
-            add(day.dayShort, at: g.ballCenter(pick).x, .main)
-            add(today, at: g.dayX(0), .aside)
-        } else {
-            add(today, at: g.dayX(0), .main)
-        }
         let last: Int = g.left - 1
         func dayName(_ step: Int) -> String {
             let index: Int = ramp.todayIndex + step
             return ramp.days.indices.contains(index) ? ramp.days[index].dayOnly : ""
         }
-        if last > 0 { add(dayName(last), at: g.dayX(last), .day) }
-        let first: String = ramp.days.first?.dayShort ?? ""
-        if ramp.todayIndex > 0 { add(first, at: StairGeometry.margin + width(first) / 2, .first) }
-        guard last > 1 else { return out }
-        // Jeder, jeder zweite, jeder dritte … Tag, vom letzten zurückgezählt.
-        let widest: CGFloat = (1...last).map { width(dayName($0)) }.max() ?? 0
+        // Jeder, jeder zweite, jeder dritte … Tag.
+        let widest: CGFloat = last > 0 ? (1...last).map { width(dayName($0)) }.max() ?? 0 : 0
         let every: Int = max(1, Int(((widest + gap) / max(g.slot, 1)).rounded(.up)))
+        let first: String = ramp.days.first?.dayShort ?? ""
+        let today: String = T("month.today")
+        let number: String = dayName(0)
+        // „Heute“ links vor der Zahl, wenn es dem nächsten Tag seine Beschriftung nähme und links neben dem Monatsanfang Platz ist.
+        let isTight: Bool = every == 1 && last > 0 && (width(today) + width(dayName(1))) / 2 + gap > g.slot
+        let beside: CGFloat = g.dayX(0) - width(number) / 2 - gap - 0.5 - width(today) / 2
+        let hasRoom: Bool = ramp.todayIndex > 0 && beside - width(today) / 2 >= StairGeometry.margin + width(first) + gap
+        if let pick = StairGeometry.shown(picked, ramp), let day = ramp.day(pick) {
+            add(day.dayShort, at: g.ballCenter(pick).x, .main)
+            add(today, at: g.dayX(0), .aside)
+        } else if isTight && hasRoom {
+            add(number, at: g.dayX(0), .main)
+            add(today, at: beside, .now)
+        } else {
+            add(today, at: g.dayX(0), .main)
+        }
+        if last > 0 { add(dayName(last), at: g.dayX(last), .day) }
+        if ramp.todayIndex > 0 {
+            // Alle vergangenen Tage zusammen; ist dafür kein Platz, nur der erste.
+            let past: String = ramp.todayIndex > 1 ? MRDay.range(ramp.days[0], ramp.days[ramp.todayIndex - 1]) : first
+            if !add(past, at: StairGeometry.margin + width(past) / 2, .first) {
+                add(first, at: StairGeometry.margin + width(first) / 2, .first)
+            }
+        }
+        guard last > 1 else { return out }
+        // Vom letzten zurückgezählt.
         for step in stride(from: last - every, through: 1, by: -every) { add(dayName(step), at: g.dayX(step), .day) }
         return out
     }

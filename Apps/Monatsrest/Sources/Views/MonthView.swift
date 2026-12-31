@@ -129,8 +129,7 @@ struct MonthView: View {
         let zero: String = Decimal(0).shown(store.currency)
         let marks: Set<Int> = Set(comings.keys)
         if hasStairs(ramp) {
-            StairRampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero,
-                          missing: s.rest < 0 ? (-s.rest).shown(store.currency) : nil, valueText: { dayText($0, ramp, comings) })
+            StairRampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero, valueText: { dayText($0, ramp, comings) })
         } else {
             RampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero, valueText: { dayText($0, ramp, comings) })
         }
@@ -234,7 +233,7 @@ struct MonthView: View {
     }
 
     /// Im Minus: wie lange noch, was bis null fehlt, und der nächste Schritt.
-    /// `isShown`: Was fehlt, steht schon im Bild.
+    /// `isShown`: Was fehlt, zeigt schon das Bild mit dem Pfeil bis null; der Betrag ist die große Zahl.
     private func negative(_ s: MonthSummary, _ isShown: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(isShown ? T("month.daysLeft", s.daysLeft) : Self.minusText(s, store.currency))

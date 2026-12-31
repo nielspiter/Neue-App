@@ -206,6 +206,16 @@ enum MRDay {
         return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
+    /// „1.–23. Dez.“ in der Schreibweise der Sprache.
+    static func range(_ first: Date, _ last: Date) -> String {
+        let f = DateIntervalFormatter()
+        f.locale = MRLanguage.locale
+        f.calendar = .app
+        f.timeZone = Calendar.app.timeZone
+        f.dateTemplate = "dMMM"
+        return f.string(from: first, to: last)
+    }
+
     /// „So. “
     static func weekday(_ date: Date) -> String {
         let language = MRLanguage.locale.language.languageCode?.identifier ?? "de"

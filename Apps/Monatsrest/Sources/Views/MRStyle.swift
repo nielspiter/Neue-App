@@ -59,8 +59,6 @@ enum MR {
     /// Treppe der neuen Gestaltung (`StairRamp.swift`): Vorderseite oben und unten, Oberseite, schmale rechte Seite, Glanz der Kugel.
     static let stairFront = tone(0xD6CAFB, 0x4A3C86)
     static let stairFoot = tone(0xE6DEFD, 0x382E63)
-    static let stairTop = tone(0xF0EBFF, 0x6555AC)
-    static let stairSide = tone(0xBBA9F3, 0x2F2658)
     static let ballLight = tone(0xDCD1FF, 0xD9CEFF)
     static let ballOverLight = tone(0xF6B9C6, 0xFBD3DC)
 

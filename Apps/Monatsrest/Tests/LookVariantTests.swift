@@ -54,7 +54,7 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertEqual(stairs.count, 32 - day, "Tag \(day)")
                 XCTAssertEqual(stairs[0].minX, g.todayX, accuracy: 0.01)
                 XCTAssertEqual(stairs[0].minY, g.line.last!.y, accuracy: 0.01, "die Linie trifft die erste Stufe")
-                XCTAssertLessThanOrEqual(stairs.last!.maxX + g.depth.width, size.width - StairGeometry.margin + 0.01)
+                XCTAssertLessThanOrEqual(stairs.last!.maxX, size.width - StairGeometry.margin + 0.01)
                 for (a, b) in zip(stairs, stairs.dropFirst()) {
                     XCTAssertEqual(b.minX, a.maxX, accuracy: 0.01)
                     XCTAssertEqual(b.minY - a.minY, stairs.last!.height, accuracy: 0.01, "jede Stufe ist genau ein Tag „pro Tag“")
@@ -168,5 +168,58 @@ final class LookVariantTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Kurz vor Monatsende: jede Stufe ist beschriftet, auch heute und morgen; „Heute“ steht links davor, davor „1.–23. Dez.“.
+    func testEveryStairIsNamedWhenDaysAreFew() throws {
+        let width: (String) -> CGFloat = { CGFloat($0.count) * 6.3 }
+        for end in [Decimal(874), Decimal(-285)] {
+            let r: MonthRamp = ramp(day: 24, end: end)
+            let g = StairGeometry(ramp: r, size: sizes[0])
+            XCTAssertTrue(g.hasBreak, "Der Maßstab wechselt bei heute")
+            let labels: [StairAxis.Label] = StairAxis.labels(g, picked: nil, width: width)
+            let days: [String] = labels.filter { $0.role == .main || $0.role == .day }.sorted { $0.x < $1.x }.map(\.text)
+            if labels.contains(where: { $0.role == .now }) {
+                XCTAssertEqual(days, r.days[23...].map(\.dayOnly))
+            } else {
+                XCTAssertEqual(Array(days.dropFirst()), r.days[24...].map(\.dayOnly), "„Heute“ hat unter seinem Tag Platz")
+            }
+            let past: StairAxis.Label = try XCTUnwrap(labels.first { $0.role == .first })
+            XCTAssertEqual(past.text, MRDay.range(r.days[0], r.days[22]))
+        }
+        XCTAssertTrue(MRDay.range(ramp(day: 24, end: 1).days[0], ramp(day: 24, end: 1).days[22]).contains("23"))
+        XCTAssertFalse(StairGeometry(ramp: ramp(day: 1, end: 1390), size: sizes[0]).hasBreak, "am Ersten liegt nichts davor")
+        XCTAssertFalse(StairGeometry(ramp: ramp(day: 12, end: 874), size: sizes[0]).hasBreak, "gleich breite Tage")
+    }
+
+    /// Die Kugel liegt auf ihrer Stufe auf.
+    func testBallSitsOnItsStair() {
+        let r: MonthRamp = ramp(day: 24, end: 874)
+        let g = StairGeometry(ramp: r, size: sizes[0])
+        let bottom: CGFloat = g.ballCenter(r.todayIndex).y + StairGeometry.ball / 2
+        XCTAssertGreaterThan(bottom, g.stairs[0].minY)
+        XCTAssertLessThan(bottom - g.stairs[0].minY, 3)
+    }
+
+    /// Letzter Tag im Minus: „Heute“ ist rot wie der Punkt.
+    func testTodayIsRedOnTheLastDayInMinus() {
+        XCTAssertTrue(RampAxis(ramp: ramp(day: 31, end: -300), picked: nil).isOver)
+        XCTAssertFalse(RampAxis(ramp: ramp(day: 31, end: 300), picked: nil).isOver)
+        XCTAssertFalse(RampAxis(ramp: ramp(day: 31, end: -300), picked: 2).isOver, "gewählter Tag noch im Plus")
+    }
+
+    /// Ohne das Datum der Bildschirmfotos rechnet die Bezahlseite mit dem echten Tag: erste Abbuchung in 7 Tagen.
+    func testFirstChargeUsesTheRealDate() throws {
+        let kept: Any? = UserDefaults.standard.object(forKey: "shotDate")
+        UserDefaults.standard.removeObject(forKey: "shotDate")
+        defer { if let kept { UserDefaults.standard.set(kept, forKey: "shotDate") } }
+        let tarif = Tarif(id: "jahr", title: "", price: "29,99 €", period: T("pay.period.year"), trialDays: 7, product: nil)
+        let before: Date = .now
+        let charge: Date = tarif.firstCharge()
+        let after: Date = .now
+        let from: Date = try XCTUnwrap(Calendar.app.date(byAdding: .day, value: 7, to: before))
+        let to: Date = try XCTUnwrap(Calendar.app.date(byAdding: .day, value: 7, to: after))
+        XCTAssertTrue(charge >= from && charge <= to, "\(charge)")
+        XCTAssertTrue(tarif.charge().contains(from.dayShortYear) || tarif.charge().contains(to.dayShortYear))
     }
 }
