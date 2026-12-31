@@ -1,198 +1,23 @@
 [
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "92-mahlzeiten,93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,97-mahlzeiten-neu-schutz,98-mahlzeiten-neu-pl,99-mahlzeiten-neu-groesste-schrift,100-mahlzeiten-neu-dunkel"
- },
- {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "05-strecke,05-strecke-neu,05-strecke-wenig-neu,05-strecke-ohne-netz-neu,05-strecke-pl-neu,05-strecke-groesste-schrift-neu,21-sichtungen-neu,32-strecke-dunkel-neu"
- },
- {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04-ergebnis,04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten-pl,04n-ergebnis-neu-groesste-schrift,04n-ergebnis-neu-dunkel"
- },
- {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wiederwert",
-  "zweig": "claude/pruef2-wiederwert",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "3-start,4-ergebnis,4-angebot-vergleich,5-einnahmen,3-stapel-ohne-preis,7-bezahlseite,16b-ergebnis-groesste-schrift"
- },
- {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-fluege-beispiele,07-heute-boarding-in-5-min,10-verspaetet-umstieg-zu-kurz,14-umstieg-knapp,21-flug,41-fall-annulliert,61-logbuch"
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-wache,04-wache-treffer,08-detail-oben,14-wunschpreis-ziehen,19-anlegen-foto-gelesen,36-gekauft-mehrere,02-wache-leer"
- },
- {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "3-depot,3d-auswertung,3e-position,4b-pruefen,5-ausschuettungen,2c-leer,10-depot-groesste-schrift"
- },
- {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "1-start,1b-verbunden,1d-gescheitert,2-wlan-pruefung,3-zuhause,5-tagebuch,10-start-groesste-schrift"
- },
- {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "01-pult-ard,02-tafel,03-apps,04-geraete,11-typenschild-ergebnis,20-pult-ruhe,12-pruefung-fehler"
- },
- {
-  "app": "Monatsrest",
-  "zweig": "claude/pruef2-monatsrest",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04-monat-mitte,07-monat-minus,16-tippen-betrag,21-buchungen,24-toepfe-normal,29-vergleich,08n-monat-leer-neu"
- },
- {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Farbsaison",
-  "zweig": "claude/pruef2-farbsaison",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Briefklar",
-  "zweig": "claude/pruef2-briefklar",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
-  "fotos": false,
-  "tests": "ja"
- },
- {
   "app": "MedizinWissen",
   "zweig": "claude/pruef2-medizinwissen",
-  "fotos": false,
-  "tests": "ja"
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-heute,start-frage-neu,start-leer-neu,start-nichts-faellig-neu,start-fallfrage-neu,start-ohne-stelle-neu,start-frage-neu-pl,start-frage-neu-groesste-schrift,start-frage-neu-dunkel"
  },
  {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Pendelplan",
-  "zweig": "claude/pruef2-pendelplan",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Wegbuch",
-  "zweig": "claude/pruef2-wegbuch",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
-  "fotos": false,
-  "tests": "ja"
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04-vorsicht,04n-vorsicht-neu,04n-vorsicht-neu-lang,04n-vorsicht-neu-nur-foto,04n-kein-klares-zeichen-neu,04n-unklar-neu,04n-vorsicht-neu-pl,04n-vorsicht-neu-groesste-schrift,04n-vorsicht-neu-dunkel"
  },
  {
   "app": "Hausrunde",
   "zweig": "claude/pruef2-hausrunde",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
-  "fotos": false,
-  "tests": "ja"
+  "fotos": true,
+  "tests": "ja",
+  "namen": "4-heute,40n-heute-neu,40n-heute-neu-bestzeit,40n-heute-neu-weit-zurueck,40n-heute-neu-nicht-vergleichbar,42n-erster-tag-neu,44n-heute-neu-pl,43n-heute-neu-groesste-schrift,45n-heute-neu-dunkel"
  }
 ]
