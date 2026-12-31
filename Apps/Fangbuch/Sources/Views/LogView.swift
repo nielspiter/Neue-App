@@ -13,6 +13,7 @@ struct LogView: View {
     @State private var showBackup = false
     @State private var deletion = DeletionRequest()
     @State private var deleteFailed = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
     /// `true`: aus „Heute“ oder „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
@@ -33,6 +34,23 @@ struct LogView: View {
     private var days: [LogPage.Day] { LogPage.days(filtered) }
 
     var body: some View {
+        if LookVariant.shown(lookRaw) == .bold { boldPage } else { classicPage }
+    }
+
+    /// Neue Gestaltung: Fotos groß im Wechsel (`BoldLog`). Die Wege hinaus sind dieselben.
+    @ViewBuilder private var boldPage: some View {
+        let page = BoldLog(catches: catches, isTab: !embedded, onScan: onScan, onManual: { showManual = true },
+                           onOpen: { if let onEntry { onEntry($0) } else { opened = $0 } },
+                           onBackup: { if let onBackup { onBackup() } else { showBackup = true } })
+            .sheet(isPresented: $showManual) { ManualEntryView() }
+        if embedded {
+            page
+        } else {
+            NavigationStack { page.modifier(LogOwnPages(isOn: true, opened: $opened, showBackup: $showBackup)) }
+        }
+    }
+
+    @ViewBuilder private var classicPage: some View {
         if embedded {
             content.fangSubpage(T("tab.log")) { backupLink }
         } else {

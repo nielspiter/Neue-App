@@ -691,3 +691,7 @@
 "nofish.ask.body" = "Ręcznie idziesz dalej z tym samym zdjęciem. Wybierasz gatunek, a przepisy pochodzą z tabeli na Twoim iPhonie.";
 "nofish.ask.none" = "Zapisać połów mimo to?";
 "nofish.ask.none.body" = "Ręcznie idziesz dalej z tym samym zdjęciem. Gatunek wybierasz samodzielnie.";
+"log.month.of" = "%1$d z %2$d połowów";
+"log.filter.all" = "Wszystkie gatunki";
+"log.deleted" = "Usunięto: %@";
+"common.undo" = "Cofnij";

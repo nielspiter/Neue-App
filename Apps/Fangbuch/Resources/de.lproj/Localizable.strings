@@ -691,3 +691,7 @@
 "nofish.ask.body" = "Von Hand geht es mit demselben Foto weiter. Du wählst die Art, die Regeln kommen aus der Tabelle auf deinem iPhone.";
 "nofish.ask.none" = "Fang trotzdem eintragen?";
 "nofish.ask.none.body" = "Von Hand geht es mit demselben Foto weiter. Du wählst die Art selbst.";
+"log.month.of" = "%1$d von %2$d Fängen";
+"log.filter.all" = "Alle Arten";
+"log.deleted" = "%@ gelöscht";
+"common.undo" = "Rückgängig";

@@ -32,6 +32,7 @@ struct CatchDetailView: View {
     @State private var showsRule = false
     @Query private var catches: [Catch]
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Die Zifferntastatur hat keine Eingabetaste; „Fertig“ darüber übernimmt Temperatur und Luftdruck.
     @FocusState private var editsWeather: Bool
 
@@ -73,7 +74,7 @@ struct CatchDetailView: View {
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
-                        Button(role: .destructive) { deletion.ask(item) } label: {
+                        Button(role: .destructive, action: delete) {
                             Text(T("detail.delete"))
                                 .font(FangStyle.text(.body))
                                 .foregroundStyle(FangStyle.bad)
@@ -148,6 +149,17 @@ struct CatchDetailView: View {
             Button(T("common.close"), role: .cancel) {}
         } message: {
             Text(T("delete.failed.body"))
+        }
+    }
+
+    /// Bisher fragt die Seite nach. In der neuen Gestaltung ist der Fang gleich weg und lässt sich einige Sekunden zurückholen.
+    private func delete() {
+        guard LookVariant.shown(lookRaw) == .bold else { return deletion.ask(item) }
+        do {
+            try CatchUndo.shared.delete(item, from: context)
+            dismiss()
+        } catch {
+            deleteFailed = true
         }
     }
 

@@ -691,3 +691,7 @@
 "nofish.ask.body" = "Logging by hand continues with the same photo. You choose the species, the rules come from the table on your iPhone.";
 "nofish.ask.none" = "Log the catch anyway?";
 "nofish.ask.none.body" = "Logging by hand continues with the same photo. You choose the species yourself.";
+"log.month.of" = "%1$d of %2$d catches";
+"log.filter.all" = "All species";
+"log.deleted" = "%@ deleted";
+"common.undo" = "Undo";

@@ -100,6 +100,8 @@ enum CatchStore {
                                  port: SeasonReminders.Port = .silent,
                                  commit: (ModelContext) throws -> Void = { try $0.save() }) throws {
         try delete(try context.fetch(FetchDescriptor<Catch>()), from: context, commit: commit)
+        // Auch die Abschrift für „Rückgängig“ ist dann weg.
+        CatchUndo.shared.forget()
         badges.reset()
         SeasonReminders.cancelAll(port: port, defaults: defaults)
         LocalData.clear(defaults)

@@ -83,6 +83,10 @@ struct RootView: View {
                 shotClub = true
             case "manual", "discard": shotManual = true
             case "backup": shotBackup = true
+            #if DEBUG
+            case "undo":
+                if let item = ScreenshotSupport.newestCatch(of: .pike, context: context) { CatchUndo.shared.showSample(item) }
+            #endif
             default: break
             }
             Achievements.refreshVerdicts(context: context)
@@ -509,7 +513,9 @@ enum ScreenshotSupport {
         }
         // Beim Bild „Neuer Rekord“ fehlt der heutige Barsch, denn genau der wird gerade gespeichert.
         let list = shotOpen == "saved" ? Array(samples().dropFirst()) : samples()
-        for sample in list { context.insert(demoCatch(sample)) }
+        // `-shotFew YES`: nur der erste Fang.
+        let shown = defaults.bool(forKey: "shotFew") ? Array(list.prefix(1)) : list
+        for sample in shown { context.insert(demoCatch(sample)) }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, newRecord: true)
         badges.justUnlocked = nil

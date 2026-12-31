@@ -20,6 +20,7 @@ struct FangShell: View {
                         .toolbar(.hidden, for: .tabBar)
                 }
             }
+            .overlay(alignment: .bottom) { CatchUndoBar() }
             bar
         }
         .background(FangStyle.paper.ignoresSafeArea())

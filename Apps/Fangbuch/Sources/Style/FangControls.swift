@@ -118,6 +118,7 @@ private struct FangSubpage<Trailing: View>: ViewModifier {
     @Environment(\.dismiss) private var dismiss
     let title: String
     let size: CGFloat
+    var ruled = true
     let trailing: Trailing
 
     func body(content: Content) -> some View {
@@ -125,7 +126,7 @@ private struct FangSubpage<Trailing: View>: ViewModifier {
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
                     FangHeader(title: title, size: size, symbol: "chevron.left", label: T("common.back"), action: { dismiss() }) { trailing }
-                    Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
+                    if ruled { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
                 }
                 .background(FangStyle.paper.ignoresSafeArea(edges: .top))
             }
@@ -140,8 +141,8 @@ extension View {
         modifier(FangSubpage(title: title, size: 17, trailing: EmptyView()))
     }
 
-    func fangSubpage<Trailing: View>(_ title: String, size: CGFloat = 17, @ViewBuilder trailing: () -> Trailing) -> some View {
-        modifier(FangSubpage(title: title, size: size, trailing: trailing()))
+    func fangSubpage<Trailing: View>(_ title: String, size: CGFloat = 17, ruled: Bool = true, @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(FangSubpage(title: title, size: size, ruled: ruled, trailing: trailing()))
     }
 }
 

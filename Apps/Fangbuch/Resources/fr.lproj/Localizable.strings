@@ -691,3 +691,7 @@
 "nofish.ask.body" = "À la main, tu continues avec la même photo. Tu choisis l'espèce, les règles viennent du tableau sur ton iPhone.";
 "nofish.ask.none" = "Noter la prise quand même ?";
 "nofish.ask.none.body" = "À la main, tu continues avec la même photo. Tu choisis toi-même l'espèce.";
+"log.month.of" = "%1$d prises sur %2$d";
+"log.filter.all" = "Toutes les espèces";
+"log.deleted" = "Supprimé : %@";
+"common.undo" = "Annuler";

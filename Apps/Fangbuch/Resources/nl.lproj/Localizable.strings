@@ -691,3 +691,7 @@
 "nofish.ask.body" = "Met de hand ga je verder met dezelfde foto. Jij kiest de soort, de regels komen uit de tabel op je iPhone.";
 "nofish.ask.none" = "De vangst toch noteren?";
 "nofish.ask.none.body" = "Met de hand ga je verder met dezelfde foto. Je kiest zelf de soort.";
+"log.month.of" = "%1$d van %2$d vangsten";
+"log.filter.all" = "Alle soorten";
+"log.deleted" = "%@ verwijderd";
+"common.undo" = "Ongedaan maken";

@@ -80,6 +80,9 @@ struct SpeciesPicker: View {
 struct FangSearchField: View {
     @Binding var text: String
     let prompt: String
+    /// Erscheint das Feld erst auf Wunsch, steht die Tastatur gleich bereit.
+    var focusesOnAppear = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         HStack(spacing: 10) {
@@ -89,6 +92,8 @@ struct FangSearchField: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
+                .focused($isFocused)
+                .onAppear { if focusesOnAppear { isFocused = true } }
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill")

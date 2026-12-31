@@ -96,6 +96,16 @@ light
 96-ohne-netz-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 97-ergebnis-kein-fisch-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 98-ohne-netz-schonzeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-03-10 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold
+# Fangbuch, neu (heute: 14, 38, 56, 62); „-shotFew YES“: nur ein Fang
+14-fangbuch-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -lookVariant bold
+14-fangbuch-wenig -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFew YES
+14-fangbuch-wenig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFew YES -lookVariant bold
+14-fangbuch-klein-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotSmall YES -lookVariant bold
+14-fangbuch-klein-wenig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotSmall YES -shotFew YES -lookVariant bold
+14-fangbuch-pl-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -lookVariant bold -app.language pl -AppleLanguages (pl)
+14-fangbuch-rueckgaengig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotOpen undo -lookVariant bold
+38-fangbuch-ende-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFocus logEnd -lookVariant bold
+56-fangbuch-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
@@ -112,3 +122,4 @@ dark
 89-beisszeit-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -lookVariant bold
 99-ohne-netz-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold
 100-ergebnis-kein-fisch-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -lookVariant bold
+62-fangbuch-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -lookVariant bold
