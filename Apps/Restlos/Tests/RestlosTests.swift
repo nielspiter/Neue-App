@@ -5252,7 +5252,19 @@ final class RestlosTests: XCTestCase {
                                     "9h-kein-rezept", "9h-kein-rezept-neu", "9h-kein-rezept-neu-pl",
                                     "9h-kein-rezept-neu-groesste-schrift", "5g-gerettet-leer", "5g-gerettet-leer-neu",
                                     "5g-gerettet-leer-neu-pl", "5g-gerettet-leer-neu-groesste-schrift", "klein-9h-kein-rezept-neu",
-                                    "klein-5g-gerettet-leer-neu", "8h-kein-rezept-neu-dunkel", "8g-gerettet-leer-neu-dunkel"]
+                                    "klein-5g-gerettet-leer-neu", "8h-kein-rezept-neu-dunkel", "8g-gerettet-leer-neu-dunkel",
+                                    "3n-start-neu-abgelaufen-groesste-schrift",
+                                    "3n-start-neu-abgelaufen-pl",
+                                    "3n-start-neu-alles-haelt",
+                                    "3n-start-neu-fuenf-heute",
+                                    "3n-start-neu-kein-rezept",
+                                    "3n-start-neu-lange-namen",
+                                    "3n-start-neu-nur-abgelaufen",
+                                    "8n-start-neu-abgelaufen-dunkel",
+                                    "klein-3n-start-neu-fuenf-heute",
+                                    "klein-3n-start-neu-groesste-schrift",
+                                    "klein-3n-start-neu-lange-namen",
+                                    "klein-3n-start-neu-pl"]
         XCTAssertEqual(seeded, checked)
         // Drei Rezepte im Foto, alle offen.
         XCTAssertEqual(demo.recipes.count, 3)
