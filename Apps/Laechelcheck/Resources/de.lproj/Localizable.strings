@@ -452,7 +452,7 @@
 "today.shade" = "%@, Stufe %d bis %d";
 "today.shade.one" = "%@, Stufe %d";
 "today.range" = "%d bis %d";
-"today.shade.sub" = "So erscheint die Farbe auf dem Foto.";
+"today.shade.sub" = "Geschätzte Zahnfarbe auf diesem Foto.";
 "today.shade.noPaper" = "Ohne Blatt im Foto, darum ungenauer geschätzt.";
 "ladder.lightest" = "am hellsten";
 "ladder.darkest" = "am dunkelsten";

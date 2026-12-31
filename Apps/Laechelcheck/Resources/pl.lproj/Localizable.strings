@@ -452,7 +452,7 @@
 "today.shade" = "%@, stopień od %d do %d";
 "today.shade.one" = "%@, stopień %d";
 "today.range" = "od %d do %d";
-"today.shade.sub" = "Tak wygląda kolor na zdjęciu.";
+"today.shade.sub" = "Szacowany kolor zębów na tym zdjęciu.";
 "today.shade.noPaper" = "Bez kartki na zdjęciu, dlatego szacunek jest mniej dokładny.";
 "ladder.lightest" = "najjaśniejszy";
 "ladder.darkest" = "najciemniejszy";

@@ -129,21 +129,32 @@ struct BigLadder: View {
         .accessibilityLabel(T("ladder.a11y", range.lowerBound, range.upperBound))
     }
 
-    /// So groß, wie es in den Rahmen passt. Bei sehr schmaler Spanne bleibt er leer, die Zahlen stehen im Titel.
+    /// So groß, wie es in den Rahmen passt. Passt „10 bis 12“ nicht lesbar, steht „10–12“ da, nie nur ein leerer Rahmen.
     private var inside: some View {
         ViewThatFits(in: .horizontal) {
-            span(20)
-            span(17)
-            span(15)
-            span(13)
+            span(words, 20)
+            span(words, 17)
+            span(short, 20)
+            span(short, 17)
+            span(short, 15)
+            span(short, 13)
             Color.clear
         }
     }
 
-    private func span(_ size: CGFloat) -> some View {
-        let text: String = range.count == 1 ? "\(range.lowerBound)" : T("today.range", range.lowerBound, range.upperBound)
+    /// „7 bis 9“
+    private var words: String {
+        range.count == 1 ? "\(range.lowerBound)" : T("today.range", range.lowerBound, range.upperBound)
+    }
+
+    /// „7–9“
+    private var short: String {
+        range.count == 1 ? "\(range.lowerBound)" : "\(range.lowerBound)–\(range.upperBound)"
+    }
+
+    private func span(_ text: String, _ size: CGFloat) -> some View {
         // Die Leiste ist hell und dunkel gleich gefärbt, also auch die Schrift darauf.
-        return Text(verbatim: text).font(.system(size: size, weight: .semibold)).foregroundStyle(Smile.paperInk).lineLimit(1).fixedSize()
+        Text(verbatim: text).font(.system(size: size, weight: .semibold)).foregroundStyle(Smile.paperInk).lineLimit(1).fixedSize()
     }
 
     private func end(_ stage: Int, _ word: String) -> some View {

@@ -452,7 +452,7 @@
 "today.shade" = "%@, nível %d a %d";
 "today.shade.one" = "%@, nível %d";
 "today.range" = "%d a %d";
-"today.shade.sub" = "É assim que a cor aparece na foto.";
+"today.shade.sub" = "Cor dos dentes estimada nesta foto.";
 "today.shade.noPaper" = "Sem folha na foto, por isso a estimativa é menos exata.";
 "ladder.lightest" = "o mais claro";
 "ladder.darkest" = "o mais escuro";

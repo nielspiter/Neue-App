@@ -452,7 +452,7 @@
 "today.shade" = "%@, stap %d tot %d";
 "today.shade.one" = "%@, stap %d";
 "today.range" = "%d tot %d";
-"today.shade.sub" = "Zo ziet de kleur eruit op de foto.";
+"today.shade.sub" = "Geschatte tandkleur op deze foto.";
 "today.shade.noPaper" = "Geen papier op de foto, dus minder precies geschat.";
 "ladder.lightest" = "het lichtst";
 "ladder.darkest" = "het donkerst";

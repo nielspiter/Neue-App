@@ -37,10 +37,13 @@ final class LookVariantTests: XCTestCase {
 
     /// Titel, Leiste und Text brauchen den Rest: Auf keinem iPhone wird das Foto winzig oder verdrängt sie.
     func testPhotosFitSmallAndLargePhones() {
-        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: false), 182)
-        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: true), 140)
-        XCTAssertEqual(TodaySize.photo(screen: 640, hasRow: false), 272)
+        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: false), 210)
+        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: true), 150)
+        XCTAssertEqual(TodaySize.photo(screen: 640, hasRow: false), 300)
         XCTAssertEqual(TodaySize.photo(screen: 0, hasRow: false), 140, "noch nicht gemessen")
+        XCTAssertTrue(TodaySize.isTight(597), "iPhone SE mit größter Schrift")
+        XCTAssertFalse(TodaySize.isTight(770), "iPhone Air mit größter Schrift")
+        XCTAssertFalse(TodaySize.isTight(0), "noch nicht gemessen")
         XCTAssertEqual(TodaySize.pair(screen: 482, hasRow: false), 134)
         XCTAssertEqual(TodaySize.pair(screen: 900, hasRow: false), 214)
         XCTAssertEqual(TodaySize.pair(screen: 0, hasRow: true), 104)

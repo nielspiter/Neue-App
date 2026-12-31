@@ -12,9 +12,12 @@ enum TodaySize {
     private static func row(_ hasRow: Bool) -> CGFloat { hasRow ? 60 : 0 }
 
     static func photo(screen: CGFloat, hasRow: Bool) -> CGFloat {
-        let rest: CGFloat = screen - (isSmall(screen) ? 300 : 330) - row(hasRow)
-        return min(max(rest, 140), isSmall(screen) ? 190 : 272)
+        let rest: CGFloat = screen - (isSmall(screen) ? 272 : 330) - row(hasRow)
+        return min(max(rest, 140), isSmall(screen) ? 210 : 300)
     }
+
+    /// Größte Schrift auf dem kleinen iPhone: niedriger, damit Ergebnis, Hinweis und Knopf ohne Rollen dastehen.
+    static func isTight(_ screen: CGFloat) -> Bool { screen > 0 && screen < 640 }
 
     /// Jedes der beiden Fotos untereinander.
     static func pair(screen: CGFloat, hasRow: Bool) -> CGFloat {
@@ -102,6 +105,8 @@ struct TodayResult<Row: View>: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isSmall: Bool { TodaySize.isSmall(screenHeight) }
+    /// Bei größter Schrift fehlt der feste Knopf, der Ausschnitt ist also höher als bei `isSmall`.
+    private var isTight: Bool { isSmall || (isLarge && TodaySize.isTight(screenHeight)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -122,11 +127,11 @@ struct TodayResult<Row: View>: View {
     @ViewBuilder
     private func resultPage(_ newest: SmileCheck) -> some View {
         heading(SmileStory.todayShade(newest))
-        strip(newest, height: isLarge ? 104 : TodaySize.photo(screen: screenHeight, hasRow: hasRow))
-            .padding(.top, isSmall ? 8 : 16)
-        BigLadder(range: newest.shadeRange, bar: isSmall ? 40 : 52, isInside: true)
+        strip(newest, height: isLarge ? (isTight ? 84 : 104) : TodaySize.photo(screen: screenHeight, hasRow: hasRow))
+            .padding(.top, isTight ? 8 : 16)
+        BigLadder(range: newest.shadeRange, bar: isTight ? 40 : 52, isInside: true)
             .padding(.horizontal, Smile.margin)
-            .padding(.top, isSmall ? 8 : 12)
+            .padding(.top, isTight ? 8 : 12)
         if isLarge { actions }
         nextBlock
             .padding(.horizontal, Smile.margin)
@@ -135,7 +140,7 @@ struct TodayResult<Row: View>: View {
 
     private var nextBlock: some View {
         let next = TodayNext.make(counting: comparable.count, all: checks.count, nextDay: nextDay, comparison: SmileStory.overall(comparable))
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return VStack(alignment: .leading, spacing: 8) {
             layout {
                 block(SmileStory(title: next.title, detail: next.detail), tone: Smile.ink)
@@ -143,6 +148,7 @@ struct TodayResult<Row: View>: View {
             }
             if let due = next.due {
                 Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
         }
     }
@@ -188,11 +194,14 @@ struct TodayResult<Row: View>: View {
     private func heading(_ story: SmileStory) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if isSmall && !isLarge {
-                Text(story.title)
-                    .font(.system(size: 30, weight: .semibold))
-                    .tracking(-0.6)
-                    .foregroundStyle(Smile.ink)
-                    .accessibilityAddTraits(.isHeader)
+                titleLine(story.title, size: 30)
+            } else if isLarge {
+                // Lieber etwas kleiner in einer Zeile als „Stufe 7“ und „bis 9“ getrennt.
+                ViewThatFits(in: .horizontal) {
+                    titleLine(story.title, size: 48).lineLimit(1)
+                    titleLine(story.title, size: 44).lineLimit(1)
+                    TitleText(story.title)
+                }
             } else {
                 TitleText(story.title)
             }
@@ -204,11 +213,20 @@ struct TodayResult<Row: View>: View {
         .padding(.top, 8)
     }
 
+    private func titleLine(_ text: String, size: CGFloat) -> some View {
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .tracking(-0.6)
+            .foregroundStyle(Smile.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private func block(_ story: SmileStory, tone: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(story.title).font(.title3.weight(.semibold)).foregroundStyle(tone)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Text(story.detail).font(.body).foregroundStyle(Smile.mute)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
