@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Marked";
 "transcript.tab.marked.n" = "Marked %d";
 "transcript.empty" = "No text has been recognised in this recording yet. You can listen to the audio below.";
+"transcript.empty.notAllowed" = "The text is still missing because speech recognition isn’t allowed. Allow it in Settings. Then you can create the transcript here. You can listen to the audio below.";
 "transcript.marked.empty" = "Nothing marked yet. Press and hold a paragraph, or tap “Mark” while recording.";
 "transcript.marked" = "Marked";
 "transcript.mark" = "Mark";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Interrupted";
 "rec.state.finishing" = "Saving …";
 "rec.error.space" = "There isn’t enough free storage on this iPhone to record. Please free up space first.";
-"rec.speechNotAllowed" = "Speech recognition isn’t allowed. Audio is recorded but not transcribed.";
+"rec.speechNotAllowed" = "Speech recognition isn’t allowed. The audio is being recorded. You can add the text after you stop.";
 "rec.stalled" = "The transcript has paused. Audio is still being recorded. You can recreate the text afterwards via “…” in the conversation.";
 "rec.openSettings" = "Open Settings";
 "rec.close" = "Close";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "No speech was recognised in the recording. The existing transcript is kept.";
 "transcript.redo.unsupported" = "Your iPhone can’t transcribe this conversation’s language offline yet. See Profile › Recognition language for how to download it.";
 "transcript.redo.failed" = "The transcript couldn’t be created. The existing one is kept. Please try again.";
+"transcript.redo.notAllowed" = "Speech recognition isn’t allowed. Please allow it in iPhone Settings and try again. Nothing in the conversation was changed.";
 "summary.again" = "Summarise again";
 "summary.working.share" = "Summarising: %d%%";
 "summary.error.language" = "This iPhone’s language model can’t summarise this conversation’s language yet.";

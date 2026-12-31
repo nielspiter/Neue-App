@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Marcados";
 "transcript.tab.marked.n" = "Marcados %d";
 "transcript.empty" = "Aún no se ha reconocido texto en esta grabación. Puede escuchar el audio abajo.";
+"transcript.empty.notAllowed" = "Aún falta el texto porque el reconocimiento de voz no está permitido. Permítalo en Ajustes. Después podrá crear aquí la transcripción. Puede escuchar el audio abajo.";
 "transcript.marked.empty" = "Aún no hay nada marcado. Mantenga pulsado un párrafo o toque “Marcar” durante la grabación.";
 "transcript.marked" = "Marcado";
 "transcript.mark" = "Marcar";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Interrumpido";
 "rec.state.finishing" = "Guardando …";
 "rec.error.space" = "No hay suficiente espacio libre en el iPhone para grabar. Libere espacio primero.";
-"rec.speechNotAllowed" = "El reconocimiento de voz no está permitido. El audio se graba, pero no se transcribe.";
+"rec.speechNotAllowed" = "El reconocimiento de voz no está permitido. El audio se está grabando. Puede añadir el texto después de detener la grabación.";
 "rec.stalled" = "La transcripción se ha detenido. El audio se sigue grabando. Después puede volver a crear el texto con “…” en la conversación.";
 "rec.openSettings" = "Abrir Ajustes";
 "rec.close" = "Cerrar";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "No se reconoció voz en la grabación. Se conserva la transcripción anterior.";
 "transcript.redo.unsupported" = "Su iPhone aún no puede transcribir el idioma de esta conversación sin Internet. En Perfil › Idioma de reconocimiento verá cómo descargarlo.";
 "transcript.redo.failed" = "No se pudo crear la transcripción. Se conserva la anterior. Inténtelo de nuevo.";
+"transcript.redo.notAllowed" = "El reconocimiento de voz no está permitido. Permítalo en los Ajustes del iPhone e inténtelo de nuevo. No se ha cambiado nada en la conversación.";
 "summary.again" = "Volver a resumir";
 "summary.working.share" = "Resumiendo: %d %%";
 "summary.error.language" = "El modelo de lenguaje de este iPhone aún no puede resumir el idioma de esta conversación.";

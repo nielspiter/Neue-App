@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Oznaczone";
 "transcript.tab.marked.n" = "Oznaczone %d";
 "transcript.empty" = "W tym nagraniu nie rozpoznano jeszcze tekstu. Dźwięk można odsłuchać na dole.";
+"transcript.empty.notAllowed" = "Brakuje jeszcze tekstu, bo rozpoznawanie mowy nie jest dozwolone. Zezwól na nie w Ustawieniach. Potem możesz tu utworzyć transkrypcję. Dźwięk można odsłuchać na dole.";
 "transcript.marked.empty" = "Nic jeszcze nie oznaczono. Przytrzymaj akapit lub podczas nagrywania dotknij „Oznacz”.";
 "transcript.marked" = "Oznaczone";
 "transcript.mark" = "Oznacz";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Przerwano";
 "rec.state.finishing" = "Zapisywanie …";
 "rec.error.space" = "Na iPhonie jest za mało wolnego miejsca, aby nagrywać. Najpierw zwolnij miejsce.";
-"rec.speechNotAllowed" = "Rozpoznawanie mowy nie jest dozwolone. Dźwięk jest nagrywany, ale nie zapisywany jako tekst.";
+"rec.speechNotAllowed" = "Rozpoznawanie mowy nie jest dozwolone. Dźwięk jest nagrywany. Tekst można dodać po zatrzymaniu.";
 "rec.stalled" = "Zapisywanie tekstu chwilowo nie działa. Dźwięk jest nadal nagrywany. Tekst można potem utworzyć ponownie przez „…” w rozmowie.";
 "rec.openSettings" = "Otwórz Ustawienia";
 "rec.close" = "Zamknij";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "W nagraniu nie rozpoznano mowy. Dotychczasowa transkrypcja pozostaje.";
 "transcript.redo.unsupported" = "Ten iPhone nie potrafi jeszcze zapisać języka tej rozmowy bez internetu. W zakładce Profil › Język rozpoznawania zobaczysz, jak go pobrać.";
 "transcript.redo.failed" = "Nie udało się utworzyć transkrypcji. Dotychczasowa pozostaje. Spróbuj ponownie.";
+"transcript.redo.notAllowed" = "Rozpoznawanie mowy nie jest dozwolone. Zezwól na nie w Ustawieniach iPhone’a i spróbuj ponownie. W rozmowie nic nie zmieniono.";
 "summary.again" = "Podsumuj ponownie";
 "summary.working.share" = "Podsumowywanie: %d%%";
 "summary.error.language" = "Model językowy tego iPhone’a nie potrafi jeszcze podsumować języka tej rozmowy.";

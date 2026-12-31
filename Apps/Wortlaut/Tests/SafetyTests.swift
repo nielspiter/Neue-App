@@ -673,6 +673,14 @@ final class LanguageAndPlusTests: XCTestCase {
         XCTAssertEqual(Allowance.logged(defaults: defaults).count, 1, "Alte Zeitpunkte werden vergessen")
     }
 
+    /// Beim Neu-Schreiben läuft keine Aufnahme: Der Hinweis darf nicht behaupten, dass Ton aufgenommen wird.
+    @MainActor func testRedoWithoutPermissionHasItsOwnMessage() {
+        let message = TranscriptWork.message(for: FileTranscriber.Failure.notAllowed)
+        XCTAssertEqual(message, T("transcript.redo.notAllowed"))
+        XCTAssertNotEqual(message, T("rec.speechNotAllowed"))
+        XCTAssertNotEqual(message, "transcript.redo.notAllowed", "Der Text ist übersetzt")
+    }
+
     func testBandIsGreyUntilNamesAreGiven() {
         var segments = [Segment(start: 0, end: 5, text: "a"), Segment(start: 5, end: 9, text: "b")]
         XCTAssertEqual(Band.make(segments: segments, duration: 9).spans.map(\.voice), [.unknown, .unknown])

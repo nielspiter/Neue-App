@@ -264,17 +264,8 @@ struct RecordView: View {
 
     @ViewBuilder private var noticeText: some View {
         if let notice {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(notice).noticeStyle(P.ink)
-                if !isFailed, recorder.transcription == .notAllowed {
-                    Button(T("rec.openSettings"), action: openSettings)
-                    .buttonStyle(.plain)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(P.ink).underline()
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier("rec.openSettings")
-                }
-            }
+            // Kein Weg in die Einstellungen, solange aufgenommen wird: Ändert man dort eine Erlaubnis, beendet iOS die App.
+            Text(notice).noticeStyle(P.ink)
         }
     }
 

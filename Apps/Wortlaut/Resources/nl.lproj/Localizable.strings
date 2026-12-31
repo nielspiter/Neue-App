@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Gemarkeerd";
 "transcript.tab.marked.n" = "Gemarkeerd %d";
 "transcript.empty" = "In deze opname is nog geen tekst herkend. Het geluid kunt u onderaan beluisteren.";
+"transcript.empty.notAllowed" = "De tekst ontbreekt nog, omdat spraakherkenning niet is toegestaan. Sta deze toe in de instellingen. Daarna kunt u hier het transcript maken. Het geluid kunt u onderaan beluisteren.";
 "transcript.marked.empty" = "Nog niets gemarkeerd. Houd een alinea ingedrukt of tik tijdens de opname op “Markeren”.";
 "transcript.marked" = "Gemarkeerd";
 "transcript.mark" = "Markeren";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Onderbroken";
 "rec.state.finishing" = "Wordt bewaard …";
 "rec.error.space" = "Er is te weinig ruimte vrij op de iPhone om op te nemen. Maak eerst ruimte vrij.";
-"rec.speechNotAllowed" = "Spraakherkenning is niet toegestaan. Het geluid wordt opgenomen, maar niet uitgeschreven.";
+"rec.speechNotAllowed" = "Spraakherkenning is niet toegestaan. Het geluid wordt opgenomen. De tekst kunt u na het stoppen laten maken.";
 "rec.stalled" = "Het uitschrijven hapert even. Het geluid wordt verder opgenomen. U kunt de tekst daarna via “…” in het gesprek opnieuw maken.";
 "rec.openSettings" = "Instellingen openen";
 "rec.close" = "Sluiten";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "In de opname is geen spraak herkend. Het bestaande transcript blijft staan.";
 "transcript.redo.unsupported" = "Uw iPhone kan de taal van dit gesprek nog niet zonder internet uitschrijven. Onder Profiel › Herkenningstaal ziet u hoe u die downloadt.";
 "transcript.redo.failed" = "Het transcript kon niet worden gemaakt. Het bestaande blijft staan. Probeer het opnieuw.";
+"transcript.redo.notAllowed" = "Spraakherkenning is niet toegestaan. Sta deze toe in de iPhone-instellingen en probeer het opnieuw. Aan het gesprek is niets gewijzigd.";
 "summary.again" = "Opnieuw samenvatten";
 "summary.working.share" = "Bezig met samenvatten: %d%%";
 "summary.error.language" = "Het taalmodel van deze iPhone kan de taal van dit gesprek nog niet samenvatten.";

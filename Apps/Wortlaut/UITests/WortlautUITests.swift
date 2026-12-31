@@ -62,7 +62,8 @@ final class WortlautUITests: XCTestCase {
     func testDeniedSpeechStillRecords() {
         launch(["-qaRecord", "YES", "-qaMic", "tone", "-qaSpeech", "denied"])
         XCTAssertTrue(text(containing: "Die Spracherkennung ist nicht erlaubt").waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["rec.openSettings"].exists)
+        // Ein Wechsel der Erlaubnis in den Einstellungen würde die App und damit die Aufnahme beenden.
+        XCTAssertFalse(app.buttons["rec.openSettings"].exists, "Während der Aufnahme führt kein Knopf hinaus")
         XCTAssertTrue(app.descendants(matching: .any)["Nimmt auf"].firstMatch.exists, "Die Aufnahme läuft")
     }
 

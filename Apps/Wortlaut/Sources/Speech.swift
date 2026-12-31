@@ -57,6 +57,12 @@ final class SystemSpeech: SpeechEngine {
         return await Self.requestAuthorization() == .authorized
     }
 
+    /// Schon abgelehnt oder gesperrt: iOS fragt dann nicht noch einmal, nur die iPhone-Einstellungen helfen.
+    nonisolated static var isDenied: Bool {
+        let status = SFSpeechRecognizer.authorizationStatus()
+        return status == .denied || status == .restricted
+    }
+
     nonisolated private static func requestAuthorization() async -> SFSpeechRecognizerAuthorizationStatus {
         await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }

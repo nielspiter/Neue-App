@@ -14,6 +14,7 @@ struct TranscriptView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openPlus) private var openPlus
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.openURL) private var openURL
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @State private var player = Player()
     /// Einmal gelesen statt bei jedem Zeichnen (die Absätze liegen als JSON im Gespräch).
@@ -528,8 +529,15 @@ struct TranscriptView: View {
     private var textList: some View {
         if segments.isEmpty, !isRewriting {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("transcript.empty")).foregroundStyle(P.muted)
-                if player.hasAudio {
+                let needsPermission = player.hasAudio && SystemSpeech.isDenied
+                Text(needsPermission ? T("transcript.empty.notAllowed") : T("transcript.empty")).foregroundStyle(P.muted)
+                if needsPermission {
+                    Button(T("rec.openSettings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                    .buttonStyle(PillButtonStyle())
+                    .accessibilityIdentifier("transcript.openSettings")
+                } else if player.hasAudio {
                     Button(T("transcript.redo")) { confirmRedo = true }.buttonStyle(PillButtonStyle())
                 }
             }

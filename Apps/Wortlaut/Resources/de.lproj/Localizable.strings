@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Markiert";
 "transcript.tab.marked.n" = "Markiert %d";
 "transcript.empty" = "In dieser Aufnahme wurde noch kein Text erkannt. Den Ton können Sie unten anhören.";
+"transcript.empty.notAllowed" = "Der Text fehlt noch, weil die Spracherkennung nicht erlaubt ist. Erlauben Sie sie in den Einstellungen. Danach können Sie hier die Abschrift erstellen. Den Ton können Sie unten anhören.";
 "transcript.marked.empty" = "Noch nichts markiert. Halten Sie einen Absatz gedrückt oder tippen Sie bei der Aufnahme auf „Markieren“.";
 "transcript.marked" = "Markiert";
 "transcript.mark" = "Markieren";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Unterbrochen";
 "rec.state.finishing" = "Wird gesichert …";
 "rec.error.space" = "Auf dem iPhone ist zu wenig Speicher frei, um aufzunehmen. Bitte zuerst Platz schaffen.";
-"rec.speechNotAllowed" = "Die Spracherkennung ist nicht erlaubt. Der Ton wird aufgenommen, aber nicht abgeschrieben.";
+"rec.speechNotAllowed" = "Die Spracherkennung ist nicht erlaubt. Der Ton wird aufgenommen. Den Text können Sie nach dem Stopp nachholen.";
 "rec.stalled" = "Die Abschrift setzt gerade aus. Der Ton wird weiter aufgenommen. Den Text können Sie danach im Gespräch über „…“ neu erstellen.";
 "rec.openSettings" = "Einstellungen öffnen";
 "rec.close" = "Schließen";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "In der Aufnahme wurde keine Sprache erkannt. Die bisherige Abschrift bleibt.";
 "transcript.redo.unsupported" = "Ihr iPhone kann die Sprache dieses Gesprächs noch nicht ohne Internet abschreiben. Unter Profil › Sprache der Erkennung sehen Sie, wie sie geladen wird.";
 "transcript.redo.failed" = "Die Abschrift ließ sich nicht erstellen. Die bisherige bleibt. Bitte noch einmal versuchen.";
+"transcript.redo.notAllowed" = "Die Spracherkennung ist nicht erlaubt. Bitte erlauben Sie sie in den iPhone-Einstellungen und versuchen Sie es noch einmal. Am Gespräch wurde nichts geändert.";
 "summary.again" = "Neu zusammenfassen";
 "summary.working.share" = "Wird zusammengefasst: %d %%";
 "summary.error.language" = "Das Sprachmodell dieses iPhones kann die Sprache dieses Gesprächs noch nicht zusammenfassen.";

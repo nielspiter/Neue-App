@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Marcados";
 "transcript.tab.marked.n" = "Marcados %d";
 "transcript.empty" = "Ainda não foi reconhecido texto nesta gravação. Pode ouvir o áudio em baixo.";
+"transcript.empty.notAllowed" = "O texto ainda falta porque o reconhecimento de voz não está autorizado. Permita-o nas Definições. Depois pode criar aqui a transcrição. Pode ouvir o áudio em baixo.";
 "transcript.marked.empty" = "Ainda nada marcado. Mantenha um parágrafo premido ou toque em “Marcar” durante a gravação.";
 "transcript.marked" = "Marcado";
 "transcript.mark" = "Marcar";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Interrompido";
 "rec.state.finishing" = "A guardar …";
 "rec.error.space" = "Não há espaço livre suficiente no iPhone para gravar. Liberte espaço primeiro.";
-"rec.speechNotAllowed" = "O reconhecimento de voz não está autorizado. O áudio é gravado, mas não transcrito.";
+"rec.speechNotAllowed" = "O reconhecimento de voz não está autorizado. O áudio está a ser gravado. Pode acrescentar o texto depois de parar.";
 "rec.stalled" = "A transcrição está parada. O áudio continua a ser gravado. Depois pode voltar a criar o texto em “…” na conversa.";
 "rec.openSettings" = "Abrir Definições";
 "rec.close" = "Fechar";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "Não foi reconhecida fala na gravação. A transcrição existente mantém-se.";
 "transcript.redo.unsupported" = "O iPhone ainda não consegue transcrever o idioma desta conversa sem internet. Em Perfil › Idioma de reconhecimento vê como o descarregar.";
 "transcript.redo.failed" = "Não foi possível criar a transcrição. A existente mantém-se. Tente novamente.";
+"transcript.redo.notAllowed" = "O reconhecimento de voz não está autorizado. Permita-o nas Definições do iPhone e tente novamente. Nada foi alterado na conversa.";
 "summary.again" = "Resumir de novo";
 "summary.working.share" = "A resumir: %d%%";
 "summary.error.language" = "O modelo de linguagem deste iPhone ainda não consegue resumir o idioma desta conversa.";

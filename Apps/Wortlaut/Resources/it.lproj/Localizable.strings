@@ -35,6 +35,7 @@
 "transcript.tab.marked" = "Evidenziati";
 "transcript.tab.marked.n" = "Evidenziati %d";
 "transcript.empty" = "In questa registrazione non è stato ancora riconosciuto alcun testo. Può ascoltare l’audio in basso.";
+"transcript.empty.notAllowed" = "Il testo manca ancora perché il riconoscimento vocale non è consentito. Lo consenta nelle Impostazioni. Poi potrà creare qui la trascrizione. Può ascoltare l’audio in basso.";
 "transcript.marked.empty" = "Ancora nulla di evidenziato. Tenga premuto un paragrafo oppure tocchi “Evidenzia” durante la registrazione.";
 "transcript.marked" = "Evidenziato";
 "transcript.mark" = "Evidenzia";
@@ -181,7 +182,7 @@
 "rec.state.interrupted" = "Interrotto";
 "rec.state.finishing" = "Salvataggio …";
 "rec.error.space" = "Sull’iPhone non c’è abbastanza spazio libero per registrare. Liberi prima dello spazio.";
-"rec.speechNotAllowed" = "Il riconoscimento vocale non è consentito. L’audio viene registrato ma non trascritto.";
+"rec.speechNotAllowed" = "Il riconoscimento vocale non è consentito. L’audio viene registrato. Potrà aggiungere il testo dopo lo stop.";
 "rec.stalled" = "La trascrizione è sospesa. L’audio continua a essere registrato. In seguito può ricreare il testo con “…” nella conversazione.";
 "rec.openSettings" = "Apri Impostazioni";
 "rec.close" = "Chiudi";
@@ -192,6 +193,7 @@
 "transcript.redo.nothing" = "Nella registrazione non è stato riconosciuto alcun parlato. La trascrizione esistente resta.";
 "transcript.redo.unsupported" = "Il Suo iPhone non può ancora trascrivere la lingua di questa conversazione senza Internet. In Profilo › Lingua di riconoscimento vede come scaricarla.";
 "transcript.redo.failed" = "Non è stato possibile creare la trascrizione. Quella esistente resta. Riprovi.";
+"transcript.redo.notAllowed" = "Il riconoscimento vocale non è consentito. Lo consenta nelle Impostazioni dell’iPhone e riprovi. Nella conversazione non è stato modificato nulla.";
 "summary.again" = "Riassumi di nuovo";
 "summary.working.share" = "Riepilogo in corso: %d%%";
 "summary.error.language" = "Il modello linguistico di questo iPhone non può ancora riassumere la lingua di questa conversazione.";

@@ -135,7 +135,7 @@ final class TranscriptWork {
 
     static func message(for error: Error) -> String {
         switch error as? FileTranscriber.Failure {
-        case .notAllowed: return T("rec.speechNotAllowed")
+        case .notAllowed: return T("transcript.redo.notAllowed")
         case .unsupported: return T("transcript.redo.unsupported")
         default: return T("transcript.redo.failed")
         }
