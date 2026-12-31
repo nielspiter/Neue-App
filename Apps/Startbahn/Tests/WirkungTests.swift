@@ -927,6 +927,13 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(RunwayCaptions.centers(stops: [100, 200], widths: [40, 56, 42], width: 357)[0], 100)
     }
 
+    /// Kurzer Wochentag, wie er vor einer Uhrzeit steht: im Deutschen immer mit genau einem Punkt („Mi.“), sonst wie iOS ihn schreibt.
+    private func weekdayName(_ date: Date, in tz: TimeZone?) -> String {
+        let name = date.day(.dateTime.weekday(.abbreviated), in: tz)
+        guard AppLang.current == "de" else { return name }
+        return name.replacingOccurrences(of: ".", with: "") + "."
+    }
+
     /// D3: In der Luft stehen beide Enden mit ihrer Ortszeit an der Strecke.
     func testRouteEndsCarryTheirLocalTimes() throws {
         var ny = Calendar(identifier: .gregorian)
@@ -935,7 +942,7 @@ final class WirkungTests: XCTestCase {
         let f = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(525 * 60))
         let ends = FlightsView.ends(f, now: dep.addingTimeInterval(1800)), tz = f.destinationAirport?.timeZone
         XCTAssertEqual([ends.from.code, ends.from.clock, ends.to.code], ["JFK", "18:40", "VIE"])
-        XCTAssertEqual(ends.to.clock, f.arrival.day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}09:25", "am Folgetag mit Wochentag")
+        XCTAssertEqual(ends.to.clock, weekdayName(f.arrival, in: tz) + "\u{00A0}09:25", "am Folgetag mit Wochentag")
         // Seit Mitternacht in New York ist der Abflug gestern.
         XCTAssertTrue(FlightsView.ends(f, now: dep.addingTimeInterval(6 * 3600)).from.clock.hasSuffix("\u{00A0}18:40"))
         // Gelandet steht der Tag schon unter dem Titel.
@@ -1669,7 +1676,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual([0, 45, 60, 65, 221, 1440].map(Eu261.hm), ["0 min", "45 min", "1 h", "1 h 5 min", "3 h 41 min", "24 h"].map(nb))
         let tz = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
         XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(24, 1, 0)), "22:25")
-        XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(25, 0, 10)), wien(24, 22, 25).day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}22:25")
+        XCTAssertEqual(wien(24, 22, 25).clock(in: tz, unless: wien(25, 0, 10)), weekdayName(wien(24, 22, 25), in: tz) + "\u{00A0}22:25")
         var akl = Calendar(identifier: .gregorian)
         akl.timeZone = try XCTUnwrap(TimeZone(identifier: "Pacific/Auckland"))
         let ab = try XCTUnwrap(akl.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 23, minute: 55)))
