@@ -26,6 +26,12 @@ enum ScreenshotSupport {
         }
     }
 
+    /// `-shotPick 30`: neue Gestaltung mit einer anderen gewählten Woche.
+    static var pickedWeek: Int? {
+        let week = UserDefaults.standard.integer(forKey: "shotPick")
+        return isActive && week > 0 ? week : nil
+    }
+
     /// `-shotSheet urgent|end|due|notice` zeigt diese Seite.
     static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
 
@@ -53,7 +59,9 @@ enum ScreenshotSupport {
         let week = defaults.integer(forKey: "shotWeek")
         if let due = DueInput.week(week > 0 ? week : 23, defaults.object(forKey: "shotDay") == nil ? 4 : defaults.integer(forKey: "shotDay")).due() { Pregnancy.setDue(due) }
         defaults.set("mixed", forKey: Pregnancy.dietKey)
-        defaults.set("us1,us2", forKey: CareStep.doneKey)
+        // Abgehakt ist nur, was vor der gezeigten Woche lag.
+        let visited: [String] = CareStep.all.filter { ["us1", "us2"].contains($0.id) && $0.weeks.upperBound < (week > 0 ? week : 23) }.map(\.id)
+        defaults.set(visited.joined(separator: ","), forKey: CareStep.doneKey)
         // Rufnummer aus dem Bereich, den die Bundesnetzagentur für Film und Fernsehen freihält: Dort geht niemand ans Telefon.
         defaults.set("030 23125 014", forKey: Warning.numberKey)
         if SupplementLog.days(defaults).isEmpty {
@@ -105,7 +113,10 @@ enum ScreenshotSupport {
         let visit = calendar.date(bySettingHour: 9, minute: 30, second: 0, of: calendar.date(byAdding: .day, value: 3, to: .now) ?? .now) ?? .now
         context.insert(Appointment(date: visit, kind: "checkup", note: "", remind: false))
         // Wehen der letzten halben Stunde für das Bild des Wehen-Timers.
-        for (minutes, seconds) in [(29.0, 48.0), (22.0, 52.0), (15.0, 55.0), (8.0, 50.0)] {
+        // `-shotCalm YES`: ohne Wehen, sonst zeigt die neue Gestaltung von „Heute“ vor Woche 37 den Hinweis zum Anrufen.
+        let isCalm = UserDefaults.standard.bool(forKey: "shotCalm")
+        let timed: [(Double, Double)] = isCalm ? [] : [(29.0, 48.0), (22.0, 52.0), (15.0, 55.0), (8.0, 50.0)]
+        for (minutes, seconds) in timed {
             let start = Date.now.addingTimeInterval(-minutes * 60)
             context.insert(Contraction(start: start, end: start.addingTimeInterval(seconds)))
         }

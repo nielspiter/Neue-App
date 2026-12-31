@@ -16,6 +16,9 @@ struct WeekView: View {
     /// Platz unter dem Bild für Überschrift und Warnung; wächst mit der Schrift.
     @ScaledMetric(relativeTo: .body) private var textRoom: CGFloat = 270
 
+    /// - Parameter start: Woche, mit der die Seite beginnt; ohne Angabe die von heute.
+    init(start: Int? = nil) { _selected = State(initialValue: start) }
+
     private var progress: (week: Int, day: Int)? {
         CalendarDay.date(dueDay).map { date in
             let found = Pregnancy.progress(due: date, now: day.now)

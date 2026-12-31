@@ -1042,3 +1042,10 @@
 "undo.deleted" = "Usunięto";
 "save.failed.title" = "Nie zapisano";
 "save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"home.drag" = "Przeciągnij: inny tydzień";
+"home.measure" = "około %@, %@";
+"home.measure.one" = "około %@";
+"home.early.count" = "Skurcze w ciągu godziny: %d";

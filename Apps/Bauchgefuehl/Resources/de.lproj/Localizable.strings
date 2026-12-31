@@ -1042,3 +1042,10 @@
 "undo.deleted" = "Gelöscht";
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"home.drag" = "Ziehen: andere Woche";
+"home.measure" = "etwa %@, %@";
+"home.measure.one" = "etwa %@";
+"home.early.count" = "%d Wehen in einer Stunde";

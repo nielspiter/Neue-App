@@ -1042,3 +1042,10 @@
 "undo.deleted" = "Eliminado";
 "save.failed.title" = "Não guardado";
 "save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"home.drag" = "Arrasta: outra semana";
+"home.measure" = "cerca de %@, %@";
+"home.measure.one" = "cerca de %@";
+"home.early.count" = "%d contrações numa hora";

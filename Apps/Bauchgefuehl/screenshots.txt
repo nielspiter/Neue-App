@@ -126,3 +126,17 @@ nl-heute -shotStage 2 -seedDemo YES -startTab home -app.language nl
 nl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language nl
 nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
 nl-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language nl
+# Neue Gestaltung von „Heute“ (Bauchlinie als Zeitleiste); -shotCalm YES = ohne gemessene Wehen
+02n-heute-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES
+02n-heute-neu-woche-30-gewaehlt -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES -shotPick 30
+02n-heute-neu-woche-8 -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES -shotWeek 8 -shotDay 2
+02n-heute-neu-woche-38 -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES -shotWeek 38 -shotDay 3
+02n-heute-neu-ueber-termin -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES -shotWeek 40 -shotDay 5
+02n-heute-neu-fruehe-wehen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotWeek 33 -shotDay 2
+02n-heute-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES -app.language pl
+02n-heute-neu-fruehe-wehen-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotWeek 33 -shotDay 2 -app.language pl
+02n-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+02n-heute-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES
+02n-heute-neu-fruehe-wehen-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotWeek 33 -shotDay 2
+light

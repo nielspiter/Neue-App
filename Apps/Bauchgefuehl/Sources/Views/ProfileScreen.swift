@@ -17,6 +17,8 @@ enum DataEraser {
         eraseEntries(context: context)
         badges.reset()
         keys.forEach { defaults.removeObject(forKey: $0) }
+        // Nur in Testversionen gesetzt: die gewählte Gestaltung.
+        defaults.removeObject(forKey: LookVariant.storageKey)
         if phase.isClosed { defaults.set(phase.rawValue, forKey: PregnancyPhase.key) }
         ReportBuilder.cleanUp()
         CachedResults.clear()
@@ -61,6 +63,7 @@ struct ProfileScreen: View {
     @AppStorage(Pregnancy.toxoKey) private var toxo = "unknown"
     @AppStorage(Warning.numberKey) private var number = ""
     @AppStorage(ReminderText.detailsKey) private var detailedReminders = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var editsDue = false
     @State private var asksEnd = false
     @State private var asksDelete = false
@@ -232,6 +235,10 @@ struct ProfileScreen: View {
                 PassRule()
                 link(.legal, T("profile.legal"), "")
                 PassRule()
+                if LookVariant.isTestBuild {
+                    lookMenu
+                    PassRule()
+                }
                 Button { asksDelete = true } label: { PassRow(title: CoreText.current("settings.delete"), minHeight: 51) }
                     .buttonStyle(.plain)
             }
@@ -240,6 +247,21 @@ struct ProfileScreen: View {
         .passBackground()
         .navigationTitle(T("closing.settings"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung von „Heute“.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            PassRow(title: T("look.title"), value: chosen.title, minHeight: 51)
+        }
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     private func link(_ page: Page, _ title: String, _ value: String) -> some View {

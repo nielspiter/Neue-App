@@ -5,6 +5,8 @@ import PhotoCore
 /// Wohin es von „Heute“ aus geht.
 enum HomeRoute: Hashable {
     case week, urgent
+    /// Eine andere Woche als heute, auf der Zeitleiste gewählt.
+    case chosenWeek(Int)
     case tool(Tool)
 }
 
@@ -12,7 +14,9 @@ enum HomeRoute: Hashable {
 /// Antippen des Bauchs öffnet die Woche; alles Weitere liegt in den anderen Reitern.
 struct HomeView: View {
     @Query(sort: \Appointment.date) private var appointments: [Appointment]
+    @Query(sort: \Contraction.start, order: .reverse) private var contractions: [Contraction]
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(DayClock.self) private var day
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var path = ScreenshotSupport.homePath
@@ -33,7 +37,7 @@ struct HomeView: View {
                     if isLarge {
                         largePage(top: proxy.safeAreaInsets.top)
                     } else {
-                        page(size: proxy.size, top: proxy.safeAreaInsets.top)
+                        chosenPage(size: proxy.size, top: proxy.safeAreaInsets.top)
                     }
                 }
                 .scrollIndicators(.hidden)
@@ -53,6 +57,7 @@ struct HomeView: View {
     private func destination(_ route: HomeRoute) -> some View {
         switch route {
         case .week: WeekView()
+        case .chosenWeek(let week): WeekView(start: week)
         case .urgent: UrgentView()
         case .tool(let tool): ToolDestination(tool: tool, onScan: onScan, onOpenCheck: onOpenCheck)
         }
@@ -82,12 +87,67 @@ struct HomeView: View {
     /// Zeilen und Knopf unter dem Bild.
     private static let below: CGFloat = 180
 
-    private func page(size: CGSize, top: CGFloat) -> some View {
+    /// Neue Gestaltung nur in Testversionen und mit eingetragenem Termin; sonst der bisherige Aufbau.
+    @ViewBuilder
+    private func chosenPage(size: CGSize, top: CGFloat) -> some View {
+        if LookVariant.shown(lookRaw) == .bold, let due {
+            if isEarly(due, at: max(day.now, .now)) {
+                // Nach einer Stunde gilt der Hinweis nicht mehr; darum jede Minute neu geprüft.
+                TimelineView(.everyMinute) { _ in
+                    let now: Date = max(day.now, .now)
+                    if isEarly(due, at: now) {
+                        earlyPage(due, size: size, top: top, now: now)
+                    } else {
+                        page(size: size, top: top, timeline: due)
+                    }
+                }
+            } else {
+                page(size: size, top: top, timeline: due)
+            }
+        } else {
+            page(size: size, top: top)
+        }
+    }
+
+    private func isEarly(_ due: Date, at now: Date) -> Bool {
+        FruehHinweis.applies(contractions, week: Pregnancy.progress(due: due, now: now).week, now: now)
+    }
+
+    private func earlyPage(_ due: Date, size: CGSize, top: CGFloat, now: Date) -> some View {
+        FrueheWehenView(width: size.width, height: size.height, top: top, due: due, now: now, contractions: contractions,
+                        onOpenTimer: { path.append(HomeRoute.tool(.contractions)) }) {
+            PassRule()
+            urgentLink
+            PassRule()
+            Button(action: onScan) { PassRow(title: T("home.scan.title"), minHeight: 46) }.buttonStyle(.plain)
+            PassRule()
+            appointmentLink
+            PassRule()
+            NavigationLink(value: HomeRoute.week) { PassRow(title: T("week.title", Pregnancy.progress(due: due, now: now).week), minHeight: 46) }
+                .buttonStyle(.plain)
+            PassRule()
+        }
+    }
+
+    private func timelinePicture(_ due: Date, width: CGFloat, height: CGFloat, top: CGFloat) -> some View {
+        BauchzeitBild(width: width, height: height, top: top, due: due, now: day.now,
+                      onOpenWeek: { week in path.append(week.map { HomeRoute.chosenWeek($0) } ?? HomeRoute.week) },
+                      onEditDue: { editsDue = true },
+                      onOpenCare: { path.append(HomeRoute.tool(.care)) })
+    }
+
+    /// - Parameter timeline: Termin, wenn der Bauch als Zeitleiste steht.
+    private func page(size: CGSize, top: CGFloat, timeline: Date? = nil) -> some View {
         let asks = due.map { Pregnancy.asksHowToContinue(due: $0, now: day.now) } ?? false
         let room: CGFloat = size.height + top - Self.below
         let height: CGFloat = min(max(room, 400), 700)
         return VStack(alignment: .leading, spacing: 0) {
-            picture(width: size.width, height: height, top: top)
+            if let timeline {
+                timelinePicture(timeline, width: size.width, height: height, top: top)
+                PassRule().padding(.horizontal, Pass.side)
+            } else {
+                picture(width: size.width, height: height, top: top)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 if asks {
                     continueHint.padding(.top, 14)
