@@ -71,6 +71,11 @@ struct LiftDetailView: View {
         var title: String { T("liftpage.\(rawValue)") }
     }
 
+    /// In der neuen Gestaltung sind die Bereiche eigene Seiten hinter den Zeilen der Übersicht.
+    enum Part: Equatable { case sets, records, howTo, technique }
+    var part: Part? = nil
+
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var page: Page = .overview
     @State private var reminderSet = false
     @State private var reminderBlocked = false
@@ -79,6 +84,112 @@ struct LiftDetailView: View {
     private var mine: [Workout] { workouts.filter { $0.entries.contains { $0.liftID == liftID } } }
 
     var body: some View {
+        if let shown = part ?? startPart {
+            partPage(shown)
+        } else if LookVariant.shown(lookRaw) == .bold {
+            bold
+        } else {
+            classic
+        }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Startwert der Bildschirmfotos für die neue Gestaltung übersetzt.
+    private var startPart: Part? {
+        guard LookVariant.shown(lookRaw) == .bold, let startPage else { return nil }
+        switch startPage {
+        case .overview: return nil
+        case .history: return .sets
+        case .technique: return .technique
+        case .records: return .records
+        }
+    }
+
+    private var bold: some View {
+        var check: (() -> Void)?
+        if let exercise = lift.technique { check = { checkAgain(exercise) } }
+        return BoldLiftPage(lift: lift, story: BoldLiftStory.of(lift, workouts: workouts), record: recordText,
+                            guide: lift.isCustom ? nil : ExerciseHowTo.forLift(liftID),
+                            onCheck: check) {
+            LiftDetailView(liftID: liftID, onBeforeTechnique: onBeforeTechnique, part: .sets)
+        } records: {
+            LiftDetailView(liftID: liftID, onBeforeTechnique: onBeforeTechnique, part: .records)
+        } howTo: {
+            LiftDetailView(liftID: liftID, onBeforeTechnique: onBeforeTechnique, part: .howTo)
+        } technique: {
+            LiftDetailView(liftID: liftID, onBeforeTechnique: onBeforeTechnique, part: .technique)
+        }
+    }
+
+    /// Bestwert für die Zeile „Rekorde“.
+    private var recordText: String? {
+        let best = LogMath.records(liftID: liftID, in: workouts)
+        guard !best.isEmpty else { return nil }
+        if best.heaviest > 0, lift.measure == .weightReps { return WeightUnit.current.format(best.heaviest) }
+        return lift.measure == .time ? SetText.time(best.mostReps) : T("set.text.reps", best.mostReps)
+    }
+
+    private func partTitle(_ part: Part) -> String {
+        switch part {
+        case .sets: return T("lift.sets.all")
+        case .records: return T("liftpage.records")
+        case .howTo: return T("liftpage.howto.title")
+        case .technique: return T("liftpage.technique")
+        }
+    }
+
+    private func partPage(_ part: Part) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    PageTitle(partTitle(part))
+                    Text(lift.name).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                switch part {
+                case .sets: history
+                case .records: records
+                case .technique: technique
+                case .howTo:
+                    if let howTo = ExerciseHowTo.forLift(liftID) { howToCard(howTo, hasTitle: false) }
+                    techniqueRow
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .subpage()
+    }
+
+    /// Weg zur letzten Technik-Prüfung samt Erinnerung, bisher der Reiter „Technik“.
+    private var techniqueRow: some View {
+        let last = lift.technique.flatMap { exercise in checks.first { $0.exercise == exercise.rawValue } }
+        return VStack(spacing: 0) {
+            Hairline()
+            NavigationLink {
+                LiftDetailView(liftID: liftID, onBeforeTechnique: onBeforeTechnique, part: .technique)
+            } label: {
+                HStack(spacing: 10) {
+                    AdaptiveStack(spacing: 4) {
+                        Text(last == nil ? T("liftpage.technique") : T("liftpage.tech.last"))
+                            .font(Brand.font(.body)).foregroundStyle(Brand.ink)
+                        Spacer(minLength: 4)
+                        if let last { Text(last.date.relativeNamed).font(Brand.font(.body)).foregroundStyle(Brand.muted) }
+                    }
+                    RowArrow()
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(BoldRowPress())
+        }
+        .padding(.top, 8)
+    }
+
+    // MARK: Bisherige Gestaltung
+
+    private var classic: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 PageTitle(lift.name.softHyphens)
@@ -287,9 +398,9 @@ struct LiftDetailView: View {
     }
 
     /// „So geht’s“: nummerierte Schritte, häufiger Fehler, Sicherheitshinweis nur wo vorhanden (SOLL.md 6b).
-    private func howToCard(_ howTo: ExerciseHowTo) -> some View {
+    private func howToCard(_ howTo: ExerciseHowTo, hasTitle: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(T("liftpage.howto.title"))
+            if hasTitle { SectionTitle(T("liftpage.howto.title")) }
             let poses = BodyFigure.motion(liftID)
             if poses.count > 1 { MotionPair(poses: poses) }
             ForEach(Array(howTo.steps.enumerated()), id: \.offset) { index, step in

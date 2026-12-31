@@ -979,3 +979,15 @@
 "first.remove.a11y" = "Buitenste schijf eraf halen";
 "first.plate.a11y" = "%@ per kant erop doen";
 "first.log" = "Set met %@ noteren";
+"lift.sets.all" = "Alle sets";
+"lift.sets.one" = "Eén set";
+"lift.upto" = "tot %@";
+"lift.steps" = "%d stappen";
+"lift.next.step" = "Je volgende training voegt hier een trede toe.";
+"lift.latest" = "Laatste trainingen";
+"lift.than.day" = "dan op %@";
+"lift.than.before" = "dan in de training ervoor";
+"lift.same.day" = "net als op %@";
+"lift.same.before" = "net als in de training ervoor";
+"lift.was.day" = "op %1$@: %2$@";
+"lift.was.before" = "in de training ervoor: %@";

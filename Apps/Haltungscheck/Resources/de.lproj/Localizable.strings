@@ -979,3 +979,15 @@
 "first.remove.a11y" = "Äußerste Scheibe abnehmen";
 "first.plate.a11y" = "%@ je Seite auflegen";
 "first.log" = "Satz mit %@ eintragen";
+"lift.sets.all" = "Alle Sätze";
+"lift.sets.one" = "Ein Satz";
+"lift.upto" = "bis %@";
+"lift.steps" = "%d Schritte";
+"lift.next.step" = "Mit dem nächsten Training kommt hier eine Stufe dazu.";
+"lift.latest" = "Letzte Trainings";
+"lift.than.day" = "als am %@";
+"lift.than.before" = "als im Training davor";
+"lift.same.day" = "wie am %@";
+"lift.same.before" = "wie im Training davor";
+"lift.was.day" = "am %1$@: %2$@";
+"lift.was.before" = "im Training davor: %@";

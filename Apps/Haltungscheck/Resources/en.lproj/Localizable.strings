@@ -979,3 +979,15 @@
 "first.remove.a11y" = "Take off the outer plate";
 "first.plate.a11y" = "Add %@ per side";
 "first.log" = "Log set at %@";
+"lift.sets.all" = "All sets";
+"lift.sets.one" = "One set";
+"lift.upto" = "up to %@";
+"lift.steps" = "%d steps";
+"lift.next.step" = "Your next workout adds a step here.";
+"lift.latest" = "Latest workouts";
+"lift.than.day" = "than on %@";
+"lift.than.before" = "than the workout before";
+"lift.same.day" = "same as on %@";
+"lift.same.before" = "same as the workout before";
+"lift.was.day" = "on %1$@: %2$@";
+"lift.was.before" = "the workout before: %@";

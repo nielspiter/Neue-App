@@ -979,3 +979,15 @@
 "first.remove.a11y" = "Togli il disco esterno";
 "first.plate.a11y" = "Aggiungi %@ per lato";
 "first.log" = "Registra serie con %@";
+"lift.sets.all" = "Tutte le serie";
+"lift.sets.one" = "Una serie";
+"lift.upto" = "fino a %@";
+"lift.steps" = "%d passaggi";
+"lift.next.step" = "Il prossimo allenamento aggiunge qui un gradino.";
+"lift.latest" = "Ultimi allenamenti";
+"lift.than.day" = "rispetto al %@";
+"lift.than.before" = "rispetto all’allenamento prima";
+"lift.same.day" = "come il %@";
+"lift.same.before" = "come nell’allenamento prima";
+"lift.was.day" = "il %1$@: %2$@";
+"lift.was.before" = "nell’allenamento prima: %@";

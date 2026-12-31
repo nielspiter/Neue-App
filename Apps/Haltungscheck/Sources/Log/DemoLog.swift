@@ -31,6 +31,37 @@ enum DemoLog {
         (0, 0, [("squat", 70, [8, 8, 8]), ("bench_press", 55, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 8]),
                 ("plank", 0, [30, 30, 30])])
 
+    /// Nur für Fotos in Entwicklungs-Fassungen: `-shotDays n` lässt die letzten n Trainings stehen, `-shotLighter YES` macht die Kniebeuge
+    /// im letzten leichter, `-shotAs <übung>` zeigt sie unter einer anderen Übung.
+    static func varied(_ all: [Workout], keep: Int, lighter: Bool, asLift: String?) -> [Workout] {
+        let kept = keep > 0 ? Array(all.suffix(keep)) : all
+        for (index, workout) in kept.enumerated() where lighter || asLift != nil {
+            workout.entries = workout.entries.map { entry in
+                guard entry.liftID == "squat" else { return entry }
+                var entry = entry
+                if lighter, index == kept.count - 1 {
+                    entry.sets = entry.sets.map { set in
+                        var set = set
+                        set.kg = 60
+                        return set
+                    }
+                }
+                if let asLift { entry.liftID = asLift }
+                return entry
+            }
+        }
+        return kept
+    }
+
+    private static func shown(_ all: [Workout]) -> [Workout] {
+        #if DEBUG
+        let store = UserDefaults.standard
+        return varied(all, keep: store.integer(forKey: "shotDays"), lighter: store.bool(forKey: "shotLighter"), asLift: store.string(forKey: "shotAs"))
+        #else
+        return all
+        #endif
+    }
+
     static func workouts(now: Date = .now, withToday: Bool, routines: [UUID] = [], calendar: Calendar = TextLanguage.calendar) -> [Workout] {
         let days = withToday ? past + [today] : past
         return days.map { item in
@@ -67,7 +98,7 @@ enum DemoLog {
                 return routine
             }
             for routine in routines { context.insert(routine) }
-            for workout in workouts(now: now, withToday: withToday, routines: routines.map(\.id)) { context.insert(workout) }
+            for workout in shown(workouts(now: now, withToday: withToday, routines: routines.map(\.id))) { context.insert(workout) }
             let calendar = Calendar.current
             // Einige Maße (Soll 6b), damit die Liste je Art mit Diagramm im Bildschirmfoto zu sehen ist.
             for (days, weight, waist, arm) in [(21, 78.4, 86.5, 34.0), (7, 78.1, 85.5, 34.5), (0, 77.9, 85.0, 35.0)] {

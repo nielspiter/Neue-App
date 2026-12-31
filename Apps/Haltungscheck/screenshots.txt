@@ -34,6 +34,12 @@ light
 37-erster-satz -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat
 37-erster-satz-neu -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat -lookVariant bold
 37-erster-satz-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06-uebung-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat -lookVariant bold
+06-uebung-wenig-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat -shotDays 1 -lookVariant bold
+06-uebung-leichter-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat -shotLighter YES -lookVariant bold
+06-uebung-geraet-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:front_squat -shotAs front_squat -lookVariant bold
+06-uebung-polnisch-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat -lookVariant bold -app.language pl -AppleLanguages (pl)
+06-uebung-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 15-start-dunkel -shotStage 2 -seedDemo YES
 16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -shotLift lat_pulldown
@@ -44,3 +50,4 @@ dark
 35-ich-dunkel-neu -shotStage 2 -seedDemo YES -shotToday YES -startTab me -lookVariant bold
 36-video-nicht-erkannt-dunkel-neu -shotStage 2 -seedDemo YES -shotVideo unrecognised -lookVariant bold
 37-erster-satz-dunkel-neu -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat -lookVariant bold
+06-uebung-dunkel-neu -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat -lookVariant bold

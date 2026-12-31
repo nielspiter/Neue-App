@@ -979,3 +979,15 @@
 "first.remove.a11y" = "Retirer le disque extérieur";
 "first.plate.a11y" = "Ajouter %@ par côté";
 "first.log" = "Noter la série à %@";
+"lift.sets.all" = "Toutes les séries";
+"lift.sets.one" = "Une série";
+"lift.upto" = "jusqu’à %@";
+"lift.steps" = "%d étapes";
+"lift.next.step" = "Ta prochaine séance ajoute une marche ici.";
+"lift.latest" = "Dernières séances";
+"lift.than.day" = "que le %@";
+"lift.than.before" = "qu’à la séance précédente";
+"lift.same.day" = "comme le %@";
+"lift.same.before" = "comme à la séance précédente";
+"lift.was.day" = "le %1$@ : %2$@";
+"lift.was.before" = "à la séance précédente : %@";

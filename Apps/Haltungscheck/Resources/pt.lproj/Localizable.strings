@@ -979,3 +979,15 @@
 "first.remove.a11y" = "Tirar a anilha de fora";
 "first.plate.a11y" = "Pôr %@ por lado";
 "first.log" = "Registar série com %@";
+"lift.sets.all" = "Todas as séries";
+"lift.sets.one" = "Uma série";
+"lift.upto" = "até %@";
+"lift.steps" = "%d passos";
+"lift.next.step" = "O próximo treino acrescenta aqui um degrau.";
+"lift.latest" = "Últimos treinos";
+"lift.than.day" = "do que a %@";
+"lift.than.before" = "do que no treino anterior";
+"lift.same.day" = "como a %@";
+"lift.same.before" = "como no treino anterior";
+"lift.was.day" = "a %1$@: %2$@";
+"lift.was.before" = "no treino anterior: %@";
