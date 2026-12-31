@@ -545,6 +545,8 @@
  "pay.charge.trial": "Dal %1$@ %2$@, finché non disdici. Puoi disdire fino a 24 ore prima della scadenza.",
  "pay.reminder": "Se consenti le notifiche, ti avvisiamo al giorno %d.",
  "pay.charge": "%@, da subito e finché non disdici. Puoi disdire fino a 24 ore prima della scadenza.",
+ "pay.renews.first": "Primo addebito il %@, si rinnova automaticamente",
+ "pay.renews.now": "Si rinnova automaticamente",
  "pay.restore": "Ripristina",
  "pay.terms": "Condizioni",
  "profile.plus.on": "attivo",

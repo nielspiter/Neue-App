@@ -71,8 +71,8 @@ struct AspektaPaywall: View {
         VStack(spacing: 0) {
             WholeBlocksScroll {
                 head(size: 28)
-                promise.padding(.horizontal, Ink.gutter).padding(.top, 8)
                 charge(selected).padding(.horizontal, Ink.gutter).padding(.top, 8)
+                promise.padding(.horizontal, Ink.gutter).padding(.top, 8)
                 example(64).padding(.top, 10)
                 more.padding(.horizontal, Ink.gutter).padding(.top, 10).padding(.bottom, 16)
             }
@@ -81,6 +81,16 @@ struct AspektaPaywall: View {
                 VStack(spacing: 0) {
                     planList(plans, selected).padding(.top, 2)
                     buyButton(selected).padding(.top, 6)
+                    // Tag der ersten Abbuchung und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                    if let selected {
+                        Text(selected.renewalLine())
+                            .font(InkFont.small()).foregroundStyle(Ink.ink)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("paywall.renewal")
+                            .padding(.top, 6)
+                    }
                     links
                 }
                 .padding(.horizontal, Ink.gutter)

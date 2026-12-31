@@ -545,6 +545,8 @@
  "pay.charge.trial": "Vanaf %1$@ %2$@, tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.",
  "pay.reminder": "Als je meldingen toestaat, herinneren we je op dag %d.",
  "pay.charge": "%@, vanaf nu en tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.",
+ "pay.renews.first": "Eerste afschrijving op %@, wordt automatisch verlengd",
+ "pay.renews.now": "Wordt automatisch verlengd",
  "pay.restore": "Herstellen",
  "pay.terms": "Voorwaarden",
  "profile.plus.on": "actief",

@@ -38,6 +38,13 @@ struct AspektaPlan: Identifiable {
     /// Tag, an dem die Erinnerung vor dem Ende der Gratis-Tage kommt; nil, wenn es keine gibt.
     var reminderDay: Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
 
+    /// Kurz und fest unter dem Kaufknopf, der den Betrag schon nennt: Tag der ersten Abbuchung und Verlängerung.
+    func renewalLine(now: Date = SkyClock.now) -> String {
+        guard trialDays > 0 else { return T("pay.renews.now") }
+        let start = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
+        return T("pay.renews.first", DateText.dayMonth(start))
+    }
+
     /// Was wann abgebucht wird und bis wann man kündigen kann.
     func charge(now: Date = SkyClock.now) -> String {
         guard trialDays > 0 else { return T("pay.charge", priceText()) }

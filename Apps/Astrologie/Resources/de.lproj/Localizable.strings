@@ -396,6 +396,8 @@
 "pay.monthly" = "Monatlich";
 "pay.permonth" = "%@ im Monat";
 "pay.reminder" = "Erlaubst du Mitteilungen, erinnern wir dich an Tag %d.";
+"pay.renews.first" = "Erste Abbuchung am %@, verlängert sich";
+"pay.renews.now" = "Verlängert sich automatisch";
 "pay.restore" = "Wiederherstellen";
 "pay.terms" = "Bedingungen";
 "pay.trial" = "%d Tage gratis";

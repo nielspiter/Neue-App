@@ -545,6 +545,8 @@ T = {
 "pay.charge.trial": ("Ab %1$@ %2$@, bis du kündigst. Kündbar bis 24 Stunden vor Ablauf.", "From %1$@ %2$@ until you cancel. Cancel up to 24 hours before it renews."),
 "pay.reminder": ("Erlaubst du Mitteilungen, erinnern wir dich an Tag %d.", "If you allow notifications, we'll remind you on day %d."),
 "pay.charge": ("%@, sofort fällig und bis du kündigst. Kündbar bis 24 Stunden vor Ablauf.", "%@, due now and until you cancel. Cancel up to 24 hours before it renews."),
+"pay.renews.first": ("Erste Abbuchung am %@, verlängert sich", "First charge on %@, renews automatically"),
+"pay.renews.now": ("Verlängert sich automatisch", "Renews automatically"),
 "pay.restore": ("Wiederherstellen", "Restore"),
 "pay.terms": ("Bedingungen", "Terms"),
 "profile.plus.on": ("aktiv", "active"),

@@ -396,6 +396,8 @@
 "pay.monthly" = "Mensual";
 "pay.permonth" = "%@ al mes";
 "pay.reminder" = "Si permites las notificaciones, te avisamos el día %d.";
+"pay.renews.first" = "Primer cargo el %@, se renueva automáticamente";
+"pay.renews.now" = "Se renueva automáticamente";
 "pay.restore" = "Restaurar";
 "pay.terms" = "Condiciones";
 "pay.trial" = "%d días gratis";

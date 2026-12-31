@@ -545,6 +545,8 @@
  "pay.charge.trial": "A partir del %1$@, %2$@ hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.",
  "pay.reminder": "Si permites las notificaciones, te avisamos el día %d.",
  "pay.charge": "%@, desde ahora y hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.",
+ "pay.renews.first": "Primer cargo el %@, se renueva automáticamente",
+ "pay.renews.now": "Se renueva automáticamente",
  "pay.restore": "Restaurar",
  "pay.terms": "Condiciones",
  "profile.plus.on": "activo",

@@ -396,6 +396,8 @@
 "pay.monthly" = "Maandelijks";
 "pay.permonth" = "%@ per maand";
 "pay.reminder" = "Als je meldingen toestaat, herinneren we je op dag %d.";
+"pay.renews.first" = "Eerste afschrijving op %@, wordt automatisch verlengd";
+"pay.renews.now" = "Wordt automatisch verlengd";
 "pay.restore" = "Herstellen";
 "pay.terms" = "Voorwaarden";
 "pay.trial" = "%d dagen gratis";

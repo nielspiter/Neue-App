@@ -396,6 +396,8 @@
 "pay.monthly" = "Mensile";
 "pay.permonth" = "%@ al mese";
 "pay.reminder" = "Se consenti le notifiche, ti avvisiamo al giorno %d.";
+"pay.renews.first" = "Primo addebito il %@, si rinnova automaticamente";
+"pay.renews.now" = "Si rinnova automaticamente";
 "pay.restore" = "Ripristina";
 "pay.terms" = "Condizioni";
 "pay.trial" = "%d giorni gratis";

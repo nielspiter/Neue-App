@@ -545,6 +545,8 @@
  "pay.charge.trial": "À partir du %1$@, %2$@ jusqu’à résiliation. Résiliable jusqu’à 24 heures avant l’échéance.",
  "pay.reminder": "Si tu autorises les notifications, nous te prévenons au jour %d.",
  "pay.charge": "%@, dû maintenant et jusqu’à résiliation. Résiliable jusqu’à 24 heures avant l’échéance.",
+ "pay.renews.first": "Premier prélèvement le %@, renouvellement automatique",
+ "pay.renews.now": "Renouvellement automatique",
  "pay.restore": "Restaurer",
  "pay.terms": "Conditions",
  "profile.plus.on": "actif",
