@@ -239,8 +239,8 @@ struct VideoReportView: View {
 
     // MARK: Bericht, neue Gestaltung
 
-    /// Das Bild randlos bis unter die Uhr, darunter Urteil, Handlung, Schmerz-Hinweis, die Grenze der Prüfung und die Winkel mit
-    /// Zielbereich. Das Bild nimmt, was der Text übrig lässt; auf kleinen iPhones rollen nur die Winkel nach unten hinaus.
+    /// Das Bild randlos bis unter die Uhr, darunter Urteil, Handlung, Schmerz-Hinweis und die Grenze der Prüfung. Das Bild nimmt, was
+    /// der Text übrig lässt.
     private func boldReport(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
         let findings = output.part.findings
@@ -286,9 +286,11 @@ struct VideoReportView: View {
         return BoldStage(image: output.keyImage, art: art, pose: pose, exercise: exercise, results: results, top: top)
     }
 
-    /// Drei Schriftgrößen: das Urteil, was zu tun ist (17) und Nebentext (15). Bild und Skala nennen denselben Winkel.
+    /// Drei Schriftgrößen: das Urteil, was zu tun ist (17) und Nebentext (15). Der abweichende Winkel und sein Ziel stehen im Bild, die
+    /// Skala dazu hinter „Mehr“. Liegt nichts daneben, nennt das Bild keine Zahl; dann stehen alle Winkel offen hier.
     private func boldHead(results: [AngleResult], findings: [MotionFinding]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let isOutside = (AngleVerdict.mostImportant(results)?.status ?? .ok) != .ok
+        return VStack(alignment: .leading, spacing: 0) {
             boldTitle(titleText(results: results, findings: findings))
             if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
                 Text(advice)
@@ -297,10 +299,10 @@ struct VideoReportView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
-            painNote.padding(.top, 12)
+            painNote.padding(.top, 10)
             // Die Grenze steht vor den Winkeln, damit auch „im Zielbereich“ nie wie eine Entwarnung dasteht.
-            boldNotes(hasFindings: !findings.isEmpty).padding(.top, 6)
-            boldAngles(results).padding(.top, 10).padding(.bottom, 14)
+            boldNotes(hasFindings: !findings.isEmpty, hidden: isOutside ? results : []).padding(.top, 2)
+            if !isOutside { boldAngles(results).padding(.top, 10).padding(.bottom, 14) }
             if typeSize.isAccessibilitySize {
                 Button(T("video.retake"), action: retake)
                     .buttonStyle(SoftButtonStyle())
@@ -325,7 +327,7 @@ struct VideoReportView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Der abweichende Winkel mit seinem Zielbereich, darunter, welche schon passen. Seine große Zahl steht im Bild.
+    /// Die Winkel mit ihrem Zielbereich, darunter, welche schon passen.
     private func boldAngles(_ results: [AngleResult]) -> some View {
         let parts = AngleVerdict.split(results)
         return VStack(alignment: .leading, spacing: 10) {
@@ -339,8 +341,8 @@ struct VideoReportView: View {
         }
     }
 
-    /// Die Grenze der Prüfung steht immer da, der volle Wortlaut hinter „Mehr“.
-    private func boldNotes(hasFindings: Bool) -> some View {
+    /// Die Grenze der Prüfung steht immer da, hinter „Mehr“ die Winkel aus `hidden` und der volle Wortlaut.
+    private func boldNotes(hasFindings: Bool, hidden: [AngleResult]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             AdaptiveStack(spacing: 10, vertical: .center) {
                 noteText(VideoHonesty.openNoteKeys(hasFindings: hasFindings))
@@ -362,7 +364,10 @@ struct VideoReportView: View {
                 }
                 .buttonStyle(.plain)
             }
-            if showsAllNotes { noteText(VideoHonesty.moreNoteKeys).padding(.bottom, 8) }
+            if showsAllNotes {
+                if !hidden.isEmpty { boldAngles(hidden).padding(.top, 6).padding(.bottom, 14) }
+                noteText(VideoHonesty.moreNoteKeys).padding(.bottom, 8)
+            }
         }
     }
 

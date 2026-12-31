@@ -171,7 +171,7 @@ struct MeScreen: View {
         }
     }
 
-    /// Nur Wörter und Werte; der Stapel darüber bleibt das einzige Bild.
+    /// Jede Zeile mit ihrem Wert und einer kleinen Vorschau wie auf der bisherigen Seite; der Stapel darüber bleibt das große Bild.
     private var boldRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
@@ -179,19 +179,41 @@ struct MeScreen: View {
                 goalRow(note: goalText)
             }
             Hairline()
-            NavigationLink { StatsScreen() } label: { RegisterRow(title: T("me.stats")) }
+            NavigationLink { StatsScreen() } label: {
+                BoldRow(title: T("me.stats"), note: weekText) { MiniWeeks(values: weekValues) }
+            }
             Hairline()
-            NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: monthText) }
+            NavigationLink { CalendarScreen() } label: {
+                BoldRow(title: T("me.calendar"), note: monthText) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
+            }
             Hairline()
-            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hintsText) }
+            Menu { techniqueChoices } label: {
+                BoldRow(title: T("me.technique"), note: hintsText) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+            }
             Hairline()
-            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+            NavigationLink { MeasuresScreen() } label: {
+                BoldRow(title: T("me.measures.short"), note: weightText) {
+                    Image("figur-stand").resizable().interpolation(.high).scaledToFit()
+                }
+            }
             Hairline()
             lifts
             Hairline()
             options
         }
         .buttonStyle(.plain)
+    }
+
+    /// Bewegtes Gewicht der letzten vier Wochen, diese zuletzt, wie in der Vorschau der bisherigen Seite.
+    private var weekValues: [Double] {
+        let unit = WeightUnit(rawValue: unitRaw) ?? .current
+        return LogMath.weeklyMetric(workouts, metric: .volume, custom: custom, weeks: 4, now: today, unit: unit).map(\.value)
+    }
+
+    /// „5.120 kg diese Woche bewegt“.
+    private var weekText: String {
+        let metric = LogMath.WeeklyMetric.volume
+        return metric.text(weekValues.last ?? 0) + " " + metric.thisWeek
     }
 
     private var goalText: String {
@@ -389,6 +411,61 @@ struct MeScreen: View {
         Button { core.isPaywallPresented = true } label: { RegisterRow(title: T("me.premium"), strong: true) }
             .buttonStyle(.plain)
             .accessibilityHint(T("me.plus"))
+    }
+}
+
+/// Zeile der neuen Gestaltung: Name, darunter der Wert, rechts eine kleine Vorschau. In größter Schrift ohne sie.
+struct BoldRow<Preview: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let title: String
+    let note: String
+    @ViewBuilder let preview: () -> Preview
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.ink)
+                if !note.isEmpty {
+                    Text(note)
+                        .font(Brand.font(.subheadline))
+                        .foregroundStyle(Brand.muted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize {
+                preview()
+                    .frame(width: 60, height: 44)
+                    .accessibilityHidden(true)
+            }
+            RowArrow()
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Die letzten vier Wochen als kleine Stapel, frühere blass; orange nur, was diese Woche mehr ist als letzte.
+struct MiniWeeks: View {
+    let values: [Double]
+
+    var body: some View {
+        let top = max(values.max() ?? 0, 1)
+        let step = WeekStack.step(top)
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                let isNow = index == values.count - 1
+                WeekStack(value: value, before: isNow && index > 0 ? values[index - 1] : 0, step: step, top: top, tallest: 38, width: 12)
+                    .opacity(isNow ? 1 : 0.4)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }
 

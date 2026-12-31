@@ -36,6 +36,18 @@ struct BoldBar: Equatable {
     /// Linkes Ende der Hülse samt Rundung.
     var tip: CGFloat { (spots.last?.front ?? collar) - sleeveLength - sleeveRadius * Self.lean }
 
+    /// Linkester Punkt von Scheiben und Hülse zwischen zwei Höhen; `nil`: Dort ist nichts im Weg.
+    func left(from top: CGFloat, to bottom: CGFloat) -> CGFloat? {
+        let off = max(top - y, y - bottom, 0)
+        var edges: [CGFloat] = spots.compactMap { spot -> CGFloat? in
+            guard off < spot.radius else { return nil }
+            let share = off / spot.radius
+            return spot.front - spot.radius * Self.lean * (1 - share * share).squareRoot()
+        }
+        if off < sleeveRadius { edges.append(tip) }
+        return edges.min()
+    }
+
     /// Linkester Punkt aller Scheiben oberhalb von `bottom`: So weit nach rechts darf Text reichen, der dort endet. `nil`: keine reicht so hoch.
     func left(above bottom: CGFloat) -> CGFloat? {
         spots.compactMap { spot -> CGFloat? in
@@ -352,12 +364,15 @@ struct Arriving<Content: View>: View {
 /// und ist so groß wie nötig, auch wenn sein Motiv in einem schmalen Band steht.
 struct BoldGlow: View {
     let reach: CGFloat
+    /// Nach oben und unten weniger weit, damit der Schein vor der Uhr-Leiste ausläuft.
+    var high: CGFloat?
 
     var body: some View {
         let steps: [(place: CGFloat, share: Double)] = [(0, 1), (0.3, 0.86), (0.5, 0.58), (0.7, 0.26), (0.85, 0.08), (1, 0)]
         let stops: [Gradient.Stop] = steps.map { Gradient.Stop(color: Brand.glow.opacity($0.share), location: $0.place) }
         RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: max(reach, 1))
             .frame(width: 2 * reach, height: 2 * reach)
+            .scaleEffect(x: 1, y: (high ?? reach) / max(reach, 1))
             .accessibilityHidden(true)
     }
 }

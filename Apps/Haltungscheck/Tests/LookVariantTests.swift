@@ -102,21 +102,60 @@ final class LookVariantTests: XCTestCase {
     /// Der erste Ausschnitt endet immer zwischen zwei Zeilen, und das Gewicht rückt nie in die Scheibe.
     func testListShowsOnlyWholeRows() {
         let short = BoldFold.tops([100, 170, 40, 40], viewport: 600, start: 260)
-        XCTAssertEqual(short.tops, [0, 350, 520, 560], "alles passt und endet unten bündig")
+        XCTAssertEqual(short.tops, [0, 326, 496, 548], "alles passt, die Zeilen werden luftiger und enden unten bündig")
+        XCTAssertEqual(short.extra, BoldFold.most)
         XCTAssertEqual(short.total, 600)
         let long = BoldFold.tops([100, 170, 40, 40, 40, 40, 40], viewport: 600, start: 260)
-        XCTAssertEqual(long.tops, [0, 270, 440, 480, 520, 560, 600], "die fünfte beginnt genau unter dem Ausschnitt")
-        XCTAssertEqual(long.total, 640)
+        XCTAssertEqual(long.tops, [0, 260, 430, 472.5, 515, 557.5, 600], "die fünfte beginnt genau unter dem Ausschnitt")
+        XCTAssertEqual(long.total, 642.5)
         XCTAssertEqual(BoldFold.tops([300, 400, 40], viewport: 500, start: 260).tops, [0, 308, 708], "große Schrift: nichts überlappt")
         XCTAssertEqual(BoldFold.tops([], viewport: 500, start: 260).total, 0)
     }
 
+    /// Der Text steht nie auf Scheibe oder Hülse, und die Liste beginnt erst unter der Scheibe.
+    func testLoadTextStandsClearOfThePlates() {
+        for (width, height, top) in [(CGFloat(375), CGFloat(618), CGFloat(20)), (393, 769, 59), (420, 828, 68), (440, 872, 62)] {
+            for kg in stride(from: 22.5, through: 300, by: 2.5) {
+                let text = kg == kg.rounded() ? String(Int(kg)) : String(Int(kg)) + ",5"
+                let item = PlannedLift(id: UUID(), name: "T", lift: LiftLibrary.lift("squat"), todayKg: kg, number: text, unit: "kg", sets: "3 × 8",
+                                       offer: "Vorschlag: 70 kg", note: nil)
+                let base = BoldTrainingLook.of(width: width, height: height)
+                let look = base.grown(item, width: width, top: top, viewport: height - top - 128, rows: 4, scale: 1, unit: .kg)
+                XCTAssertGreaterThanOrEqual(look.radius, base.radius)
+                XCTAssertEqual(look.y - look.radius, base.y - base.radius, accuracy: 0.01, "oben endet die Scheibe an derselben Stelle")
+                let bar = BoldBar.make(BoldTrainingLook.plates(item, unit: .kg), width: width, y: look.y, radius: look.radius)
+                let place = look.loadPlace(item, bar: bar, width: width, scale: 1)
+                XCTAssertLessThanOrEqual(place.top, look.loadTop + 0.01)
+                let size = BoldNumber.fit(text, unit: "kg", room: place.room, largest: look.number)
+                XCTAssertGreaterThan(size, 40, "\(kg) auf \(width)")
+                let digits = place.top + look.nameLine * 1.26 + size * 0.15
+                let end = BoldHeadRoom.left + (BoldNumber.breadth(text) + 0.06) * size + BoldNumber.breadth("kg") * BoldNumber.unitSize(size, share: 0.24)
+                if let edge = bar.left(from: digits, to: digits + size * 0.7) { XCTAssertLessThanOrEqual(end, edge, "\(kg) auf \(width)") }
+            }
+        }
+    }
+
+    /// 65 kg und vier weitere Übungen: Das Gewicht rückt näher an den Kopf, und die Scheibe wird größer.
+    func testFreeRoomGoesToThePlate() {
+        let item = PlannedLift(id: UUID(), name: "T", lift: LiftLibrary.lift("squat"), todayKg: 65, number: "65", unit: "kg", sets: "3 × 8",
+                               offer: "Vorschlag: 70 kg", note: nil)
+        let base = BoldTrainingLook.of(width: 420, height: 828)
+        let look = base.grown(item, width: 420, top: 68, viewport: 632, rows: 4, scale: 1, unit: .kg)
+        XCTAssertGreaterThan(look.radius, base.radius)
+        let bar = BoldBar.make(BoldTrainingLook.plates(item, unit: .kg), width: 420, y: look.y, radius: look.radius)
+        XCTAssertLessThan(look.loadPlace(item, bar: bar, width: 420, scale: 1).top, base.loadTop - 30)
+    }
+
     /// Vier weitere Übungen passen samt Sätzen und Gewicht über die Tasten, vom iPhone SE an.
     func testFourRowsFitAboveTheButtons() {
-        for (width, height, inset) in [(CGFloat(375), CGFloat(618), CGFloat(20)), (393, 769, 59), (420, 829, 68)] {
-            let look = BoldTrainingLook.of(width: width, height: height)
-            let load = look.number * 0.96 + (look.isSmall ? 61 : 70)
-            XCTAssertLessThanOrEqual(look.loadTop - inset + load + 4 * 39, height - inset - 128, "\(width)")
+        let item = PlannedLift(id: UUID(), name: "T", lift: LiftLibrary.lift("squat"), todayKg: 65, number: "65", unit: "kg", sets: "3 × 8",
+                               offer: "Vorschlag: 70 kg", note: nil)
+        for (width, height, top) in [(CGFloat(375), CGFloat(618), CGFloat(20)), (393, 769, 59), (420, 828, 68)] {
+            let viewport = height - top - 128
+            let look = BoldTrainingLook.of(width: width, height: height).grown(item, width: width, top: top, viewport: viewport, rows: 4, scale: 1, unit: .kg)
+            let bar = BoldBar.make(BoldTrainingLook.plates(item, unit: .kg), width: width, y: look.y, radius: look.radius)
+            let start = look.loadPlace(item, bar: bar, width: width, scale: 1).top - top
+            XCTAssertLessThanOrEqual(start + look.loadHeight(number: look.number, scale: 1) + 4 * BoldTrainingLook.row, viewport, "\(width)")
         }
     }
 
@@ -162,6 +201,17 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertLessThanOrEqual(place.right + look.radius * BoldStack.lean, width - BoldStack.margin)
             }
         }
+    }
+
+    /// Der Stapel nimmt samt Schatten 28 bis 30 % der Bildschirmhöhe; `height` ist ohne Menüleiste, `screen` mit.
+    func testStackIsTheLargestThingOnThePage() {
+        for (width, height, screen) in [(CGFloat(375), CGFloat(618), CGFloat(667)), (393, 769, 852), (420, 828, 912), (440, 872, 956)] {
+            let look = BoldMeLook.of(width: width, height: height)
+            let share = (2 * look.radius + 24) / screen
+            XCTAssertGreaterThanOrEqual(share, 0.275, "\(width)")
+            XCTAssertLessThanOrEqual(share, 0.305, "\(width)")
+        }
+        XCTAssertLessThan(BoldMeLook.of(width: 420, height: 828, isLargeType: true).radius, 60)
     }
 
     func testGoalText() {
@@ -244,13 +294,19 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Das Beispielbild bleibt unter dem Namen der Übung und ganz im Bild.
-    func testExampleStaysBelowTheName() {
-        for (size, top) in [(CGSize(width: 375, height: 320), CGFloat(20)), (CGSize(width: 393, height: 470), 59), (CGSize(width: 440, height: 600), 62)] {
+    /// Das Beispielbild ist fast so hoch wie die Fläche, bleibt unter der Uhr, neben dem Schließen-Knopf und ganz im Bild.
+    func testExampleFillsTheStage() {
+        for (size, top) in [(CGSize(width: 375, height: 368), CGFloat(20)), (CGSize(width: 393, height: 519), 59), (CGSize(width: 420, height: 579), 68),
+                            (CGSize(width: 440, height: 623), 62)] {
             let rect = BoldStageMath.artRect(in: size, top: top)
-            XCTAssertGreaterThanOrEqual(rect.minY + rect.height * 0.12, top + BoldStageMath.bar)
+            XCTAssertGreaterThanOrEqual(rect.minY + rect.height * BoldStageMath.artHead, top)
+            XCTAssertGreaterThan(rect.height * 0.838, (size.height - top) * 0.85, "groß")
             XCTAssertLessThanOrEqual(rect.minY + rect.height * 0.958, size.height)
-            XCTAssertLessThanOrEqual(rect.minX + rect.width * 0.86, size.width)
+            XCTAssertGreaterThanOrEqual(rect.minX, 0)
+            XCTAssertLessThanOrEqual(rect.minX + rect.width * BoldStageMath.artFace, size.width - 60)
+            // Sehr große Schrift: Der Name ist breit, der Kopf bleibt darunter.
+            let below = BoldStageMath.artRect(in: size, top: top, isBelowName: true)
+            XCTAssertGreaterThanOrEqual(below.minY + below.height * BoldStageMath.artHead, top + BoldStageMath.bar)
         }
     }
 

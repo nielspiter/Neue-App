@@ -298,21 +298,24 @@ struct TrainingScreen: View {
         }
     }
 
-    private func boldScroll(_ next: NextUp, main: PlannedLift, rest: [PlannedLift], look: BoldTrainingLook) -> some View {
+    private func boldScroll(_ next: NextUp, main: PlannedLift, rest: [PlannedLift], look base: BoldTrainingLook) -> some View {
         GeometryReader { geo in
             let top = geo.safeAreaInsets.top
             let width = geo.size.width
+            let look = base.grown(main, width: width, top: top, viewport: geo.size.height, rows: min(rest.count, 4), scale: headScale)
+            let place = look.loadPlace(main, bar: boldBar(main, look: look, width: width), width: width, scale: headScale)
             ScrollView {
-                BoldFold(viewport: geo.size.height, start: look.loadTop - top) {
+                BoldFold(viewport: geo.size.height, start: place.top - top) {
                     boldHead(next, main: main, look: look, width: width, top: top)
-                    BoldLoadText(item: main, size: look.number, room: width * 0.56, nameRoom: width * 0.43, isSmall: look.isSmall)
+                    BoldLoadText(item: main, size: look.number, room: place.room, nameRoom: width * 0.43, isSmall: look.isSmall)
                         .padding(.horizontal, 24)
-                        .padding(.bottom, 12)
+                        .padding(.bottom, BoldTrainingLook.loadGap)
                     ForEach(rest) { item in
                         VStack(spacing: 0) {
                             Hairline()
-                            PlannedRow(item: item, height: 32, isRegular: true)
+                            PlannedRow(item: item, height: BoldTrainingLook.row - 7, isRegular: true)
                                 .padding(.vertical, 3)
+                                .frame(maxHeight: .infinity)
                         }
                         .padding(.horizontal, 24)
                     }
@@ -345,6 +348,12 @@ struct TrainingScreen: View {
         .background(Brand.page)
     }
 
+    /// Die gezeichnete Beladung; `nil` ohne Langhantel.
+    private func boldBar(_ main: PlannedLift, look: BoldTrainingLook, width: CGFloat) -> BoldBar? {
+        guard Gear.of(main.lift, kg: main.todayKg) == .barbell else { return nil }
+        return BoldBar.make(BoldTrainingLook.plates(main), width: width, y: look.y, radius: look.radius)
+    }
+
     private func boldTitle(_ name: String, size: CGFloat) -> some View {
         Text(name.softHyphens)
             .font(Brand.headingBig(size))
@@ -356,9 +365,7 @@ struct TrainingScreen: View {
     private func boldHead(_ next: NextUp, main: PlannedLift, look: BoldTrainingLook, width: CGFloat, top: CGFloat) -> some View {
         let name = next.routine.name
         let size: CGFloat = look.isSmall ? 28 : 34
-        let isBar = Gear.of(main.lift, kg: main.todayKg) == .barbell
-        let bar: BoldBar? = isBar ? BoldBar.make(BoldTrainingLook.plates(main), width: width, y: look.y, radius: look.radius) : nil
-        let room = BoldHeadRoom.of(bar: bar, width: width, top: top + (look.isSmall ? 6 : 10), line: size * 1.26 * headScale,
+        let room = BoldHeadRoom.of(bar: boldBar(main, look: look, width: width), width: width, top: top + (look.isSmall ? 6 : 10), line: size * 1.26 * headScale,
                                    noteLine: 22 * headScale)
         return VStack(alignment: .leading, spacing: 2) {
             ViewThatFits(in: .horizontal) {

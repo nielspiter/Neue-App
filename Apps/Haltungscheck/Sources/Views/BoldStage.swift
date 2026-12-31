@@ -3,23 +3,28 @@ import PhotoCore
 
 /// Rechnung zum randlosen Bild im Technik-Check (neue Gestaltung). Testbar.
 enum BoldStageMath {
-    /// Höhe des Bodens und Seitenverhältnis im freigestellten Beispielbild.
+    /// Höhe der Sohlen und Seitenverhältnis im freigestellten Beispielbild.
     private static let artFloor: CGFloat = 0.958
     static let artAspect: CGFloat = 844.0 / 1250
 
     /// Höhe der Zeile unter der Uhr: links der Name der Übung, rechts Schließen.
     static let bar: CGFloat = 54
-    /// Oberkante von Kopf und Scheibe im freigestellten Beispielbild.
-    private static let artHead: CGFloat = 0.12
+    /// Scheitel und Nasenspitze im freigestellten Beispielbild.
+    static let artHead: CGFloat = 0.12
+    static let artFace: CGFloat = 0.835
 
-    /// Das freigestellte Beispiel: Die Sohlen stehen 34 Punkt über dem unteren Rand, der Kopf bleibt unter dem Namen der Übung, und links
-    /// ist neben dem Körper Platz für das Schild „Ziel“.
-    static func artRect(in size: CGSize, top: CGFloat = 0) -> CGRect {
-        let floor = max(size.height - 34, 1)
-        var high = min((floor + 6) / artFloor, max(floor - top - bar - 4, 60) / (artFloor - artHead))
+    /// Das freigestellte Beispiel so groß wie möglich: Die Sohlen stehen 26 Punkt über dem unteren Rand, der Kopf reicht bis unter die Uhr,
+    /// zwischen den Namen der Übung und den Schließen-Knopf. `isBelowName`: Der Name ist in sehr großer Schrift zu breit dafür, dann bleibt
+    /// der Kopf darunter. Links ist möglichst Platz für das Schild „Ziel“.
+    static func artRect(in size: CGSize, top: CGFloat = 0, isBelowName: Bool = false) -> CGRect {
+        let floor = max(size.height - 26, 1)
+        let first = top + 4 + (isBelowName ? bar : 0)
+        var high = min((floor + 6) / artFloor, max(floor - first, 60) / (artFloor - artHead))
         if high * artAspect > size.width * 1.05 { high = size.width * 1.05 / artAspect }
         let wide = high * artAspect
-        return CGRect(x: max(min(max(14, 74 - wide * 0.08), size.width - wide * 0.9), 0), y: floor - high * artFloor, width: wide, height: high)
+        // 68: der Schließen-Knopf mit seinem Rand und etwas Luft.
+        let x = min(max(14, 74 - wide * 0.08), size.width - 68 - wide * artFace)
+        return CGRect(x: max(x, 0), y: floor - high * artFloor, width: wide, height: high)
     }
 
     /// Ein echtes Bild füllt die Fläche, solange der ganze Körper zu sehen bleibt; `top` ist der Streifen unter der Uhr. Reicht es dann
@@ -200,12 +205,18 @@ struct BoldStage: View {
     let top: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var arrived = false
+
+    private func frame(in size: CGSize) -> CGRect {
+        guard art == nil else { return BoldStageMath.artRect(in: size, top: top, isBelowName: typeSize.isAccessibilitySize) }
+        return BoldStageMath.photoRect(in: size, top: top, aspect: aspect, pose: pose)
+    }
 
     var body: some View {
         GeometryReader { geo in
             let size = CGSize(width: geo.size.width, height: geo.size.height + top)
-            let frame = art == nil ? BoldStageMath.photoRect(in: size, top: top, aspect: aspect, pose: pose) : BoldStageMath.artRect(in: size, top: top)
+            let frame = self.frame(in: size)
             let goalPlace = limb(frame).map { place($0, frame: frame, size: size) }
             ZStack(alignment: .topLeading) {
                 picture(frame, size: size)

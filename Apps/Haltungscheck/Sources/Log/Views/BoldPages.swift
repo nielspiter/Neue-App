@@ -19,6 +19,73 @@ struct BoldTrainingLook: Equatable {
     /// Höchste Stelle für Übung und Gewicht, von ganz oben gemessen: Die Mitte der Zahl steht dort, wo die Scheibe schon wieder schmal wird.
     var loadTop: CGFloat { y + radius * 0.85 - number * 0.48 - (isSmall ? 23 : 26) }
 
+    /// Höhe der Zeile mit Übung und Sätzen, in Punkt ohne Vergrößerung.
+    var nameLine: CGFloat { isSmall ? 18 : 21 }
+    /// Kleinste Höhe einer Zeile der Liste.
+    static let row: CGFloat = 44
+
+    /// So viel Platz brauchen Übung, Zahl und Vorschlag.
+    func loadHeight(number: CGFloat, scale: CGFloat) -> CGFloat {
+        2 * nameLine * 1.26 * scale + number * 0.96 + (isSmall ? 2 : 6) + Self.loadGap
+    }
+
+    /// Abstand zwischen Vorschlag und Liste.
+    static let loadGap: CGFloat = 12
+
+    /// Oberkante von Übung und Gewicht, von ganz oben gemessen: so hoch, wie der Text neben der Beladung frei steht. Die Ziffern bleiben
+    /// immer unter der Hülse. Weiter unten als bei `loadTop` steht er nie; reicht der Platz auch dort nicht, wird die Zahl kleiner (`room`).
+    func loadPlace(_ item: PlannedLift, bar: BoldBar?, width: CGFloat, scale: CGFloat) -> (top: CGFloat, room: CGFloat) {
+        let most: CGFloat = width * 0.56
+        guard let bar else { return (loadTop, most) }
+        let left = BoldHeadRoom.left
+        let size: CGFloat = BoldNumber.fit(item.number, unit: item.unit, room: most, largest: number)
+        let digits: CGFloat = (BoldNumber.breadth(item.number) + 0.06) * size
+        let letters: CGFloat = BoldNumber.breadth(item.unit) * BoldNumber.unitSize(size, share: 0.24)
+        let line: CGFloat = nameLine * 1.26 * scale
+        let nameEnd: CGFloat = left + width * 0.43
+        let numberEnd: CGFloat = left + digits + letters
+        // Ein Hinweis statt des Vorschlags darf über die ganze Breite laufen.
+        var offerEnd: CGFloat = item.note == nil ? left : width
+        if let offer = item.offer { offerEnd = left + BoldNumber.breadth(offer) * nameLine * scale }
+        func isFree(_ top: CGFloat, _ bottom: CGFloat, _ end: CGFloat) -> Bool {
+            guard let edge = bar.left(from: top, to: bottom) else { return true }
+            return end + 8 <= edge
+        }
+        // Oberkante der Ziffern unter der Oberkante des Textblocks.
+        let digitsTop: CGFloat = line + size * 0.15
+        // Die Liste beginnt erst unter der größten Scheibe.
+        let bottom: CGFloat = bar.y + (bar.spots.map(\.radius).max() ?? 0) + 6
+        let list: CGFloat = bottom - loadHeight(number: size, scale: scale)
+        var start: CGFloat = max(bar.y + bar.sleeveRadius + 8 - digitsTop, list)
+        while start < loadTop {
+            let number = start + digitsTop
+            let offer = start + line + size * 0.96
+            if isFree(start, start + line, nameEnd), isFree(number, number + size * 0.7, numberEnd), isFree(offer, offer + line + 6, offerEnd) {
+                return (start, most)
+            }
+            start += 2
+        }
+        let first = loadTop + digitsTop
+        let edge: CGFloat = bar.left(from: first, to: first + size * 0.7) ?? width
+        return (loadTop, min(max(edge - 8 - left, width * 0.36), most))
+    }
+
+    /// Dieselbe Seite mit größerer Scheibe, soweit Gewicht und `rows` Zeilen dann noch ganz über den Tasten stehen. `top`: Höhe der Uhr-Leiste.
+    func grown(_ item: PlannedLift, width: CGFloat, top: CGFloat, viewport: CGFloat, rows: Int, scale: CGFloat, unit: WeightUnit = .current) -> BoldTrainingLook {
+        guard Gear.of(item.lift, kg: item.todayKg) == .barbell else { return self }
+        let plates = Self.plates(item, unit: unit)
+        for share in [CGFloat(1.24), 1.18, 1.12, 1.06] {
+            let big: CGFloat = min(radius * share, width * 0.6)
+            // Der obere Rand der Scheibe bleibt, wo er ist.
+            let look = BoldTrainingLook(radius: big, y: y + big - radius, number: number, isSmall: isSmall)
+            let bar = BoldBar.make(plates, width: width, y: look.y, radius: look.radius)
+            let start: CGFloat = look.loadPlace(item, bar: bar, width: width, scale: scale).top - top
+            let list: CGFloat = CGFloat(rows) * (Self.row + 2)
+            if start + look.loadHeight(number: number, scale: scale) + list <= viewport { return look }
+        }
+        return self
+    }
+
     /// Nur ein echtes Gewicht auf Scheiben, an Kurzhantel, Kettlebell oder Block trägt eine ganze Seite. Alles andere (eigener Körper,
     /// Ausdauer, leere Stange, erstes Mal ohne Gewicht) zeigt die bisherige Ansicht.
     static func fits(_ item: PlannedLift, unit: WeightUnit = .current) -> Bool {
@@ -57,31 +124,38 @@ struct BoldHeadRoom: Equatable {
     }
 }
 
-/// Kopf oben, darunter Übung mit Gewicht, dann die Liste. Was an Höhe übrig bleibt, liegt zwischen Kopf und Gewicht; so endet der erste
-/// Ausschnitt immer genau zwischen zwei Zeilen, und keine steht halb über den festen Tasten.
+/// Kopf oben, darunter Übung mit Gewicht, dann die Liste. Was an Höhe übrig bleibt, macht zuerst die Zeilen luftiger, der Rest liegt
+/// zwischen Kopf und Gewicht; so endet der erste Ausschnitt immer genau zwischen zwei Zeilen, und keine steht halb über den festen Tasten.
 struct BoldFold: Layout {
     /// Höhe des sichtbaren Ausschnitts.
     let viewport: CGFloat
     /// Höher darf das Gewicht nicht beginnen, sonst läge es auf der Scheibe.
     let start: CGFloat
 
-    /// Obere Kanten und die ganze Höhe. `heights`: Kopf, Gewicht, dann die Zeilen.
-    static func tops(_ heights: [CGFloat], viewport: CGFloat, start: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
-        guard let head = heights.first else { return ([], 0) }
-        guard heights.count > 1 else { return ([0], head) }
+    /// Höchstens so viel höher als nötig wird eine Zeile.
+    static let most: CGFloat = 12
+
+    /// Obere Kanten, die ganze Höhe und was jede Zeile an Höhe dazubekommt. `heights`: Kopf, Gewicht, dann die Zeilen.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat, start: CGFloat) -> (tops: [CGFloat], total: CGFloat, extra: CGFloat) {
+        guard let head = heights.first else { return ([], 0, 0) }
+        guard heights.count > 1 else { return ([0], head, 0) }
         var y: CGFloat = max(head + 8, start)
         var shown: CGFloat = y + heights[1]
+        var rows = 0
         for height in heights.dropFirst(2) {
             guard shown + height <= viewport + 0.5 else { break }
             shown += height
+            rows += 1
         }
-        y += max(viewport - shown, 0)
+        let free: CGFloat = max(viewport - shown, 0)
+        let extra: CGFloat = rows > 0 ? min(free / CGFloat(rows), most) : 0
+        y += free - extra * CGFloat(rows)
         var tops: [CGFloat] = [0]
-        for height in heights.dropFirst() {
+        for (index, height) in heights.enumerated().dropFirst() {
             tops.append(y)
-            y += height
+            y += height + (index > 1 ? extra : 0)
         }
-        return (tops, y)
+        return (tops, y, extra)
     }
 
     private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
@@ -95,10 +169,12 @@ struct BoldFold: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport, start: start).tops
+        let heights = self.heights(subviews, width: bounds.width)
+        let fold = Self.tops(heights, viewport: viewport, start: start)
         for (index, subview) in subviews.enumerated() {
-            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
-                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+            let height: CGFloat? = index > 1 ? heights[index] + fold.extra : nil
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + fold.tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: height))
         }
     }
 }
@@ -113,7 +189,8 @@ struct BoldLoadImage: View {
         let unit = WeightUnit.current
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                BoldGlow(reach: radius * 1.9)
+                // Er läuft aus, bevor die festen Tasten beginnen.
+                BoldGlow(reach: min(radius * 1.9, 380))
                     .position(x: geo.size.width - 128, y: y)
                 if Gear.of(item.lift, kg: item.todayKg) == .barbell {
                     let bar = BoldBar.make(BoldTrainingLook.plates(item, unit: unit), width: geo.size.width, y: y, radius: radius)
@@ -179,9 +256,10 @@ struct BoldMeLook: Equatable {
     let isSmall: Bool
 
     static func of(width: CGFloat, height: CGFloat, isLargeType: Bool = false) -> BoldMeLook {
-        let share = min(max((height - 613) / 215, 0), 1)
-        // Samt Schatten rund ein Fünftel der Bildschirmhöhe: Ziel, Statistik und Kalender beginnen noch im ersten Bild.
-        let radius: CGFloat = isLargeType ? 52 : 52 + 20 * share
+        let whole = min(max((height - 613) / 215, 0), 1.2)
+        let share = min(whole, 1)
+        // Samt Schatten 28 bis 30 % der Bildschirmhöhe; in größter Schrift kleiner, dort braucht der Text den Platz.
+        let radius: CGFloat = isLargeType ? 52 : min(84 + 36 * whole, width * 0.3)
         return BoldMeLook(radius: radius, number: 52 + 24 * share, best: 40 + 12 * share, isSmall: share < 0.3)
     }
 }
@@ -192,16 +270,21 @@ struct BoldStackPicture: View {
     let radius: CGFloat
     let unit: WeightUnit
 
+    static let bleed: CGFloat = 40
+    /// So weit reicht der Schein über die Scheiben hinaus. Titel, Zahl und Unterzeile darüber sind auch auf dem kleinsten iPhone höher.
+    static let above: CGFloat = 150
+
     var body: some View {
         VStack(spacing: 0) {
             Arriving { seated in
                 BoldStackImage(stack: stack, radius: radius, unitText: unit.symbol.uppercased(), seated: seated)
             }
-            // Unten Platz für den Schatten.
-            .frame(height: 2 * radius + 56)
+            // Die Zeichenfläche reicht weiter als ihr Platz, sonst endete der weiche Schatten unten an einer geraden Kante.
+            .frame(height: 2 * radius + 56 + 2 * Self.bleed)
+            .padding(.vertical, -Self.bleed)
             .background {
                 GeometryReader { geo in
-                    BoldGlow(reach: geo.size.width * 0.8)
+                    BoldGlow(reach: geo.size.width * 0.8, high: radius + Self.above)
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
             }
@@ -211,7 +294,7 @@ struct BoldStackPicture: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
-                .padding(.top, -12)
+                .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
     }
