@@ -1,29 +1,57 @@
 [
  {
-  "app": "BibelGlaube",
-  "zweig": "claude/pruef2-bibelglaube",
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
   "fotos": false,
   "tests": "ja"
  },
  {
-  "app": "Paketlotse",
-  "zweig": "claude/pruef2-paketlotse",
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
   "fotos": true,
-  "tests": "ja",
-  "namen": "01-start-paket-heute,170n-start-stapel-normal,172n-start-stapel-abholung,175n-start-stapel-drei-heute,185n-start-stapel-lange-liste,188n-start-stapel-leer,208n-start-stapel-ein-paket-pl,211n-start-stapel-abholung-groesste-schrift,218n-start-stapel-leer-dunkel"
+  "tests": "nein",
+  "namen": "3-start,4-ergebnis,4-angebot-vergleich,5-einnahmen,3-stapel-ohne-preis,7-bezahlseite,16b-ergebnis-groesste-schrift"
  },
  {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
+  "app": "Startbahn",
+  "zweig": "claude/pruef2-startbahn",
   "fotos": true,
-  "tests": "ja",
-  "namen": "02-heute,02-heute-neu,02-heute-neu-ein-wort,02-heute-neu-viele,02-heute-neu-rand,02-heute-neu-nichts,02-heute-neu-pl,02-heute-neu-groesste-schrift,02-heute-neu-dunkel"
+  "tests": "nein",
+  "namen": "03-fluege-beispiele,07-heute-boarding-in-5-min,10-verspaetet-umstieg-zu-kurz,14-umstieg-knapp,21-flug,41-fall-annulliert,61-logbuch"
  },
  {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
   "fotos": true,
-  "tests": "ja",
-  "namen": "3-start,3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-fuenf-heute,3n-start-neu-kein-rezept,3n-start-neu-alles-haelt,3n-start-neu-pl,3n-start-neu-groesste-schrift,8n-start-neu-dunkel"
+  "tests": "nein",
+  "namen": "03-wache,04-wache-treffer,08-detail-oben,14-wunschpreis-ziehen,19-anlegen-foto-gelesen,36-gekauft-mehrere,02-wache-leer"
+ },
+ {
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "3-depot,3d-auswertung,3e-position,4b-pruefen,5-ausschuettungen,2c-leer,10-depot-groesste-schrift"
+ },
+ {
+  "app": "Heimtunnel",
+  "zweig": "claude/pruef2-heimtunnel",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "1-start,1b-verbunden,1d-gescheitert,2-wlan-pruefung,3-zuhause,5-tagebuch,10-start-groesste-schrift"
+ },
+ {
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "01-pult-ard,02-tafel,03-apps,04-geraete,11-typenschild-ergebnis,20-pult-ruhe,12-pruefung-fehler"
+ },
+ {
+  "app": "Monatsrest",
+  "zweig": "claude/pruef2-monatsrest",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "04-monat-mitte,07-monat-minus,16-tippen-betrag,21-buchungen,24-toepfe-normal,29-vergleich,08n-monat-leer-neu"
  }
 ]
