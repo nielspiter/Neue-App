@@ -24,30 +24,42 @@ struct BoldSpot {
     var isFinding: Bool { detail != nil }
 }
 
-/// Maße der Seite. Vorlage ist das iPhone Air (420 breit); auf kleinen iPhones rückt alles zusammen.
+/// Maße der Seite. Vorlage ist das iPhone Air (420 breit); auf kleinen iPhones rückt alles zusammen, auf ganz niedrigen (SE) noch mehr.
 struct BoldStartMetrics: Equatable {
     let isCompact: Bool
+    /// iPhone SE: Alles bis zur Zeile mit den Gratis-Checks passt über die Leiste.
+    let isShort: Bool
     let loupe: CGFloat
     let leastPicture: CGFloat
     let mostPicture: CGFloat
     let captionTop: CGFloat
     let headingTop: CGFloat
     let gap: CGFloat
+    /// Abstand zwischen den Knöpfen und zur Zeile darunter.
+    let actionGap: CGFloat
+    let headerTop: CGFloat
+    let headerBottom: CGFloat
     let bottom: CGFloat
     /// Ungefähre Bildhöhe, nur um die Seite der Lupe zu wählen.
     let likelyPicture: CGFloat
 
     init(height: CGFloat, isLarge: Bool) {
         let small: Bool = isLarge || height < 690
+        let short: Bool = !isLarge && height < 620
         isCompact = small
-        loupe = small ? 130 : 184
-        leastPicture = isLarge ? 200 : (small ? 150 : 215)
+        isShort = short
+        loupe = short ? 110 : (small ? 130 : 184)
+        leastPicture = isLarge ? 200 : (short ? 120 : (small ? 150 : 215))
         mostPicture = isLarge ? 200 : 400
-        captionTop = small ? 10 : 12
-        headingTop = small ? 8 : 12
-        gap = small ? 8 : 12
-        bottom = small ? 8 : 10
-        let free: CGFloat = height - 466
+        captionTop = short ? 8 : (small ? 10 : 12)
+        headingTop = short ? 6 : (small ? 8 : 12)
+        gap = short ? 6 : (small ? 8 : 12)
+        actionGap = short ? 6 : (small ? 8 : 10)
+        headerTop = short ? 2 : 4
+        headerBottom = short ? 4 : (small ? 6 : 10)
+        // Die schwebende Leiste und ihr weicher Rand reichen auf dem SE etwas in die Seite hinein.
+        bottom = short ? 24 : (small ? 8 : 10)
+        let free: CGFloat = height - (short ? 410 : 466)
         likelyPicture = min(mostPicture, max(leastPicture, free))
     }
 
@@ -72,35 +84,27 @@ enum BoldStartMath {
     /// Halbmesser des Rings samt hellem Rand.
     static let ringReach: CGFloat = 21
 
-    /// Das Foto füllt die Fläche; Kopf und Stelle liegen möglichst beide darin. In einer niedrigen Fläche (iPhone SE) wird es dafür etwas
-    /// schmaler und rückt an den Rand, die Lupe steht dann auf der freien Seite.
+    /// Das Foto füllt immer die ganze Fläche; Kopf und Stelle liegen möglichst beide darin. Ist die Fläche dafür zu niedrig (iPhone SE),
+    /// bleibt die Stelle im Bild und vom Kopf so viel wie möglich. `fits`: Das Foto reicht aus, der Ausschnitt ist nicht nötig.
     static func cover(_ anchors: PetAnchors, spot: PhotoPoint, size: CGSize) -> (stage: PhotoStage, fits: Bool) {
         let aspect: CGFloat = max(CGFloat(anchors.aspect), 0.1)
-        let full: CGFloat = max(size.width, size.height * aspect)
-        let wide: CGRect = focus(anchors, spot: spot, width: full, height: full / aspect)
-        var width: CGFloat = full
-        var fits: Bool = wide.height <= size.height + 12 && wide.width <= size.width + 12
-        if !fits, full <= size.width + 0.5 {
-            // Nie schmaler, als das Foto zum Füllen der Höhe braucht: sonst bliebe unten ein leerer Streifen.
-            let filling: CGFloat = size.height * aspect / full
-            let share: CGFloat = min(1, max(size.height / wide.height, filling))
-            if share >= 0.55 {
-                width = full * share
-                fits = true
-            }
-        }
+        let width: CGFloat = max(size.width, size.height * aspect)
         let height: CGFloat = width / aspect
         let at = CGPoint(x: width * CGFloat(spot.x), y: height * CGFloat(spot.y))
         let box: CGRect = focus(anchors, spot: spot, width: width, height: height)
-        // Passt nicht beides, bleibt die Stelle im Bild und darüber so viel vom Tier wie möglich.
-        let wantedY: CGFloat = fits ? size.height / 2 - box.midY : size.height - 40 - at.y
-        let y: CGFloat = min(0, max(size.height - height, wantedY))
-        var x: CGFloat = spot.x > 0.5 ? size.width - width : 0
-        if width >= size.width {
-            let wantedX: CGFloat = size.width / 2 - (fits ? box.midX : at.x)
-            x = min(0, max(size.width - width, wantedX))
+        let showsBoth: Bool = box.height <= size.height + 12 && box.width <= size.width + 12
+        // Etwas mehr als die halbe Höhe reicht: Dann ist neben der Stelle noch genug vom Kopf zu sehen.
+        let showsMost: Bool = width <= size.width + 0.5 && size.height >= box.height * 0.55
+        var wantedY: CGFloat = size.height / 2 - box.midY
+        if !showsBoth {
+            // So nah am Rand darf die Stelle liegen, damit auf der anderen Seite möglichst viel vom Kopf bleibt.
+            let inset: CGFloat = min(40, max(size.height * 0.155, ringReach))
+            wantedY = min(size.height - inset - at.y, max(inset - at.y, wantedY))
         }
-        return (PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height)), fits)
+        let y: CGFloat = min(0, max(size.height - height, wantedY))
+        let wantedX: CGFloat = size.width / 2 - (showsBoth ? box.midX : at.x)
+        let x: CGFloat = min(0, max(size.width - width, wantedX))
+        return (PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height)), showsBoth || showsMost)
     }
 
     /// Kopf und Stelle mit etwas Luft, in den Maßen des gezeigten Fotos.

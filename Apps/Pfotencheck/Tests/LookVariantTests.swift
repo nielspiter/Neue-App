@@ -8,6 +8,8 @@ import XCTest
 final class LookVariantTests: XCTestCase {
     private let air = CGSize(width: 420, height: 295)
     private let small = CGSize(width: 375, height: 155)
+    /// So hoch ist das Bild auf dem iPhone SE etwa, wenn ein Termin offen ist.
+    private let shortPhone = CGSize(width: 375, height: 180)
 
     private func anchors(aspect: Double, head: PhotoBox?) -> PetAnchors {
         PetAnchors(aspect: aspect, subject: .full, head: head, points: [:])
@@ -30,7 +32,7 @@ final class LookVariantTests: XCTestCase {
         let portrait = try XCTUnwrap(DemoPet.boldPortrait(isCalm: false))
         let spot = try XCTUnwrap(portrait.anchors.point(.paw, side: .left))
         let head: CGRect = try XCTUnwrap(portrait.anchors.head).rect
-        for (size, diameter) in [(air, CGFloat(184)), (small, CGFloat(130))] {
+        for (size, diameter) in [(air, CGFloat(184)), (small, CGFloat(130)), (shortPhone, CGFloat(110))] {
             let isRight = BoldStartMath.isRight(portrait.anchors, spot: spot, hasCutout: false, size: size, diameter: diameter)
             XCTAssertFalse(isRight, "rechts läge sie auf der Pfote")
             let place = BoldStartMath.place(portrait.anchors, spot: spot, hasCutout: false, size: size, diameter: diameter, isRight: isRight)
@@ -38,6 +40,8 @@ final class LookVariantTests: XCTestCase {
             XCTAssertGreaterThan(BoldStartMath.gap(place.ring, place.loupe, diameter: place.diameter), 14)
             let eyes: CGFloat = place.stage.frame.minY + place.stage.frame.height * head.midY
             XCTAssertGreaterThan(eyes, 0, "das Gesicht bleibt im Bild")
+            XCTAssertLessThanOrEqual(place.stage.frame.minX, 0.5, "kein leerer Streifen links")
+            XCTAssertGreaterThanOrEqual(place.stage.frame.maxX, size.width - 0.5, "kein leerer Streifen rechts")
         }
     }
 
@@ -62,19 +66,22 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(BoldStartMath.gap(place.ring, place.loupe, diameter: place.diameter), 0)
     }
 
-    /// Wo auch immer die Stelle liegt: Der Ring bleibt im Bild und das Foto füllt es oder steht am Rand.
+    /// Wo auch immer die Stelle liegt: Der Ring bleibt im Bild und das Foto füllt es ganz, ohne leeren Streifen.
     func testRingAlwaysInsideThePicture() {
         for aspect in [0.5, 0.75, 1.0, 1.5, 2.2] {
             for head in [nil, PhotoBox(x: 0.3, y: 0.05, width: 0.3, height: 0.25)] {
                 let anchors = anchors(aspect: aspect, head: head)
                 for x in stride(from: 0.02, through: 0.98, by: 0.12) {
                     for y in stride(from: 0.02, through: 0.98, by: 0.12) {
-                        for size in [air, small] {
+                        for size in [air, small, shortPhone] {
                             let covered = BoldStartMath.cover(anchors, spot: PhotoPoint(x: x, y: y), size: size)
                             let ring: CGPoint = covered.stage.place(PhotoPoint(x: x, y: y))
                             let field = CGRect(origin: .zero, size: size).insetBy(dx: -1, dy: -1)
                             XCTAssertTrue(field.contains(ring), "\(aspect) \(x) \(y)")
                             XCTAssertGreaterThanOrEqual(covered.stage.frame.maxY, size.height - 1)
+                            XCTAssertLessThanOrEqual(covered.stage.frame.minY, 1)
+                            XCTAssertLessThanOrEqual(covered.stage.frame.minX, 1)
+                            XCTAssertGreaterThanOrEqual(covered.stage.frame.maxX, size.width - 1)
                         }
                     }
                 }
@@ -103,5 +110,16 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(tall.loupe, 184)
         XCTAssertEqual(tall.overhang, 74, accuracy: 0.5)
         XCTAssertLessThan(small.leastPicture, tall.leastPicture)
+        // Nur das niedrige iPhone SE wird noch enger, das iPhone mini bleibt, wie es war.
+        let mini = BoldStartMetrics(height: 679, isLarge: false)
+        XCTAssertTrue(small.isShort)
+        XCTAssertFalse(mini.isShort)
+        XCTAssertFalse(tall.isShort)
+        XCTAssertFalse(BoldStartMetrics(height: 598, isLarge: true).isShort, "große Schrift hat eigene Maße")
+        XCTAssertEqual(mini.loupe, 130)
+        XCTAssertEqual(mini.bottom, 8)
+        XCTAssertLessThan(small.loupe, mini.loupe)
+        XCTAssertLessThan(small.leastPicture, mini.leastPicture)
+        XCTAssertGreaterThan(small.bottom, mini.bottom)
     }
 }

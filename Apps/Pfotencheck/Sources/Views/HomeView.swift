@@ -130,8 +130,8 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 PetHeader(pet: pet, pets: pets, onSelect: { selectedRaw = $0.id.uuidString }, onAdd: { sheet = .addPet }, tint: Palette.field)
-                    .padding(.top, 4)
-                    .padding(.bottom, metrics.isCompact ? 6 : 10)
+                    .padding(.top, metrics.headerTop)
+                    .padding(.bottom, metrics.headerBottom)
                     .fixedSize(horizontal: false, vertical: true)
                 GeometryReader { space in
                     if space.size.height > 100 {
@@ -151,7 +151,7 @@ struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
                 Spacer(minLength: metrics.gap)
-                VStack(alignment: .leading, spacing: metrics.isCompact ? 8 : 10) {
+                VStack(alignment: .leading, spacing: metrics.actionGap) {
                     if !isLarge { mainAction(now) }
                     boldSmallActions(pet, now: now)
                     freeLeft
@@ -229,7 +229,8 @@ struct HomeView: View {
 
     private func boldHeading(_ now: Moment, metrics: BoldStartMetrics) -> some View {
         let isSmall: Bool = metrics.isCompact && !isLarge
-        let titleFont: Font = isSmall ? AppFont.text(.title2, .semibold) : AppFont.title
+        let smallTitle: Font = AppFont.text(metrics.isShort ? .title3 : .title2, .semibold)
+        let titleFont: Font = isSmall ? smallTitle : AppFont.title
         let textFont: Font = isSmall ? AppFont.small : AppFont.body
         let line: String = now.boldLine
         return VStack(alignment: .leading, spacing: isSmall ? 3 : 5) {
