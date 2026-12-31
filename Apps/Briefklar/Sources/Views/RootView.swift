@@ -105,22 +105,25 @@ struct RootView: View {
 
     private var photoFlow: some View {
         ScanFlowView<LetterAnalysis, AnyView>(
-            config: AppRecipe.scanConfig(onPDF: {
-                importAfterScan = true
-                showScan = false
-            }),
+            config: AppRecipe.scanConfig(onPDF: choosePDF),
             presetImages: pdfPages,
             countsAsScan: { $0.isUsable },
             onClose: { showScan = false }
         ) { scan in
             AnyView(
                 LetterResultView(
-                    images: scan.images, output: scan.output, isDemo: scan.isDemo && !ScreenshotSupport.savesSample, captureID: scan.captureID, session: session,
-                    onRetake: scan.retake, question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask, onClose: scan.close
+                    images: ScreenshotSupport.missed(scan.images), output: scan.output, isDemo: scan.isDemo && !ScreenshotSupport.savesSample, captureID: scan.captureID, session: session,
+                    onRetake: scan.retake, onPDF: choosePDF, question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask, onClose: scan.close
                 )
                 .id(scan.question ?? "")
             )
         }
+    }
+
+    /// Statt eines Fotos ein PDF: Der Ablauf schließt sich, danach öffnet sich die Dateiauswahl.
+    private func choosePDF() {
+        importAfterScan = true
+        showScan = false
     }
 
     private func scanClosed() {
@@ -496,6 +499,17 @@ enum ScreenshotSupport {
     static var savesSample: Bool { UserDefaults.standard.bool(forKey: "shotSaved") }
     /// Bildschirmfoto: Der Marker steht sofort da, statt sich zu zeichnen.
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
+    /// `-shotNoLetter YES` (mit `-shotScan YES`): Das Foto zeigt nur eine Ecke des Beispielbriefs, die Seite „kein Brief“ erscheint.
+    static func missed(_ images: [UIImage]) -> [UIImage] {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "shotNoLetter"), let page = images.first?.cgImage else { return images }
+        let width = CGFloat(page.width), height = CGFloat(page.height)
+        let corner = CGRect(x: width * 0.42, y: height * 0.02, width: width * 0.58, height: height * 0.4)
+        return page.cropping(to: corner).map { [UIImage(cgImage: $0)] } ?? images
+        #else
+        return images
+        #endif
+    }
     /// `-shotOpen YES`: den Steuerbescheid aus dem Beispiel öffnen.
     static var opensLetter: Bool { UserDefaults.standard.bool(forKey: "shotOpen") }
 

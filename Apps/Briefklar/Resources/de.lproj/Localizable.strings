@@ -540,3 +540,8 @@
 "day.count" = "Briefe: %d";
 "over.today" = "Heute klären";
 "over.day" = "Der sichere Tag (%@) ist vorbei.";
+"first.q.what" = "Was steht drin?";
+"first.q.when" = "Bis wann?";
+"first.q.do" = "Was kannst du tun?";
+"result.none.yours" = "Dein Bild";
+"result.none.good" = "So klappt es";

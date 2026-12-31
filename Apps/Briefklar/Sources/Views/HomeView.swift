@@ -19,6 +19,8 @@ struct HomeView: View {
 
     /// Neue Gestaltung mit Kalender; bei sehr großer Schrift bleibt der bisherige Aufbau.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
+    /// Neue Gestaltung vor dem ersten Brief; sie gilt in jeder Schriftgröße.
+    private var showsFirstSheet: Bool { LookVariant.shown(lookRaw) == .bold && cases.isEmpty }
 
     var body: some View {
         let open: [LetterCase] = isBold ? Dringlichkeit.sorted(cases, now: today) : Letters.sortedOpen(cases, now: today)
@@ -29,7 +31,9 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("home.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
-                    if cases.isEmpty {
+                    if showsFirstSheet {
+                        ErsterBriefStart(freeText: freeText, onScan: onScan, onImport: onImport)
+                    } else if cases.isEmpty {
                         firstLetter
                     } else if let board {
                         KalenderStart(items: open, board: board, freeText: freeText, onOpen: { path = $0 }, onShowAll: onShowAll)
@@ -40,7 +44,7 @@ struct HomeView: View {
                     } else {
                         allDone
                     }
-                    if board == nil, let freeText {
+                    if board == nil, !showsFirstSheet, let freeText {
                         Text(freeText).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 32)

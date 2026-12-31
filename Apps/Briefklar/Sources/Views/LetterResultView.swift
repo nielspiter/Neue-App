@@ -29,12 +29,15 @@ struct LetterResultView: View {
     let captureID: UUID
     let session: ResultSession
     let onRetake: () -> Void
+    /// Ablauf schließen und ein PDF wählen.
+    let onPDF: () -> Void
     /// Rückfrage, die in diesem Ergebnis beantwortet ist.
     let question: String?
     let asksLeft: Int
     let onAsk: (String) -> Void
     let onClose: () -> Void
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var item: LetterCase?
     @State private var isSaved = false
     @State private var saveFailed = false
@@ -43,7 +46,9 @@ struct LetterResultView: View {
 
     var body: some View {
         Group {
-            if !output.isUsable {
+            if !output.isUsable, LookVariant.shown(lookRaw) == .bold {
+                KeinBriefPage(image: images.first, note: output.note, onRetake: onRetake, onPDF: onPDF, onClose: onClose)
+            } else if !output.isUsable {
                 notRecognised
             } else if let item, let analysis = item.analysis {
                 NavigationStack(path: $path) {

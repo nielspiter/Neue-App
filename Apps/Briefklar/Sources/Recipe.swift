@@ -94,7 +94,20 @@ enum AppRecipe {
     /// Beispiel-Ergebnis nur für die automatischen Bildschirmfotos. Ohne Adresse des Dienstes gibt es sonst eine ehrliche Meldung,
     /// nie den Beispielbrief als Ergebnis des eigenen Fotos.
     static func demoResult(defaults: UserDefaults = .standard) -> Data? {
-        ["shotScan", "shotRedact", "shotCameraPreview"].contains { defaults.bool(forKey: $0) } ? BriefklarApp.demoData() : nil
+        let isShot = ["shotScan", "shotRedact", "shotCameraPreview"].contains { defaults.bool(forKey: $0) }
+        guard isShot else { return nil }
+        #if DEBUG
+        if defaults.bool(forKey: "shotNoLetter") { return noLetter(BriefklarApp.demoData()) }
+        #endif
+        return BriefklarApp.demoData()
+    }
+
+    /// Dieselbe Antwort, aber ohne erkannten Brief (`-shotNoLetter YES`).
+    static func noLetter(_ data: Data?) -> Data? {
+        guard let data, var analysis = try? JSONDecoder().decode(LetterAnalysis.self, from: data) else { return data }
+        analysis.isLetter = false
+        analysis.note = ""
+        return try? JSONEncoder().encode(analysis)
     }
 
     @MainActor static func makeCore(defaults: UserDefaults = .standard, config: AppConfig = AppRecipe.config) -> CoreServices {

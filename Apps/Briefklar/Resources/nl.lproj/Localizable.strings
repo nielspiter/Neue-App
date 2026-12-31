@@ -540,3 +540,8 @@
 "day.count" = "Brieven: %d";
 "over.today" = "Vandaag regelen";
 "over.day" = "De veilige dag (%@) is voorbij.";
+"first.q.what" = "Wat staat erin?";
+"first.q.when" = "Tot wanneer?";
+"first.q.do" = "Wat kun je doen?";
+"result.none.yours" = "Jouw beeld";
+"result.none.good" = "Zo lukt het";

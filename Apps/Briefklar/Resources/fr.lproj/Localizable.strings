@@ -540,3 +540,8 @@
 "day.count" = "Lettres : %d";
 "over.today" = "À régler aujourd’hui";
 "over.day" = "Le jour sûr (%@) est passé.";
+"first.q.what" = "Que dit-il ?";
+"first.q.when" = "Jusqu’à quand ?";
+"first.q.do" = "Que pouvez-vous faire ?";
+"result.none.yours" = "Votre image";
+"result.none.good" = "Voilà ce qu’il faut";

@@ -6,6 +6,16 @@ light
 01c-land -shotStage 0 -shotQuestion 1
 02b-start-leer -shotStage 2
 02n-start-leer-neu -shotStage 2 -lookVariant bold
+02n-start-leer-neu-groesste-schrift -shotStage 2 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-leer-neu-pl -shotStage 2 -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+34-kein-brief-ergebnis -shotStage 2 -shotScan YES -shotNoLetter YES
+34n-kein-brief-ergebnis-neu -shotStage 2 -shotScan YES -shotNoLetter YES -lookVariant bold
+34n-kein-brief-ergebnis-neu-groesste-schrift -shotStage 2 -shotScan YES -shotNoLetter YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+34n-kein-brief-ergebnis-neu-pl -shotStage 2 -shotScan YES -shotNoLetter YES -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+dark
+02n-start-leer-neu-dunkel -shotStage 2 -lookVariant bold
+34n-kein-brief-ergebnis-neu-dunkel -shotStage 2 -shotScan YES -shotNoLetter YES -lookVariant bold
+light
 05b-briefe-leer -shotStage 2 -startTab letters
 02-start -shotStage 2 -seedDemo YES
 03-ankunftstag -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt

@@ -540,3 +540,8 @@
 "day.count" = "Cartas: %d";
 "over.today" = "Acláralo hoy";
 "over.day" = "El día seguro (%@) ya pasó.";
+"first.q.what" = "¿Qué dice?";
+"first.q.when" = "¿Hasta cuándo?";
+"first.q.do" = "¿Qué puedes hacer?";
+"result.none.yours" = "Tu imagen";
+"result.none.good" = "Así funciona";

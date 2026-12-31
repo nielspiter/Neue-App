@@ -540,3 +540,8 @@
 "day.count" = "Letters: %d";
 "over.today" = "Sort it out today";
 "over.day" = "The safe day (%@) has passed.";
+"first.q.what" = "What does it say?";
+"first.q.when" = "By when?";
+"first.q.do" = "What can you do?";
+"result.none.yours" = "Your picture";
+"result.none.good" = "This works";

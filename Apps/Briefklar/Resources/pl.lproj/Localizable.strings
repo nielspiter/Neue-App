@@ -540,3 +540,8 @@
 "day.count" = "Pisma: %d";
 "over.today" = "Wyjaśnij dzisiaj";
 "over.day" = "Bezpieczny dzień (%@) minął.";
+"first.q.what" = "Co zawiera?";
+"first.q.when" = "Do kiedy?";
+"first.q.do" = "Co możesz zrobić?";
+"result.none.yours" = "Twój obraz";
+"result.none.good" = "Tak się uda";
