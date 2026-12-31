@@ -701,10 +701,10 @@ struct Brettvergleich: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: Self.hoehe(gross: gross, bildschirm: UIScreen.main.bounds.height), tiefe: 28, kante: 11, waechst: waechst)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: Self.hoehe(gross: gross, bildschirm: Bildschirm.hoehe), tiefe: 28, kante: 11, waechst: waechst)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
-            if stufen.count > 1 { wahl.padding(.top, 8) }
+            if stufen.count > 1 { Stufenwahl(stufen: stufen, eigene: eigene, auswahl: $auswahl).padding(.top, 8) }
         }
     }
 
@@ -716,9 +716,23 @@ struct Brettvergleich: View {
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
         }
     }
+}
+
+/// Auswahl unter dem Vergleich von schlecht nach gut mit Name und Spanne, je Stufe ein Knopf.
+struct Stufenwahl: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let stufen: [Brettstufe]
+    let eigene: String
+    @Binding var auswahl: String
+    /// `true` = alle Stufen in voller Schriftfarbe, die gewählte mit blauem Strich wie ihr Klotz.
+    var gleichwertig = false
+
+    private var strich: Color { gleichwertig ? Inv.stamp : Inv.ink }
+
+    private var gross: Bool { typeSize.isAccessibilitySize }
 
     @ViewBuilder
-    private var wahl: some View {
+    var body: some View {
         if gross {
             VStack(spacing: 0) { ForEach(stufen) { knopf($0) } }
         } else {
@@ -736,7 +750,7 @@ struct Brettvergleich: View {
             .padding(.vertical, gross ? 10 : 8)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             .overlay(alignment: .top) {
-                Rectangle().fill(gewaehlt && !gross ? Inv.ink : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1)
+                Rectangle().fill(gewaehlt && !gross ? strich : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1)
             }
             .contentShape(Rectangle())
         }
@@ -758,7 +772,7 @@ struct Brettvergleich: View {
                     .lineLimit(gross ? 2 : 1)
             }
         }
-        .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
+        .foregroundStyle(gewaehlt || gleichwertig ? Inv.ink : Inv.blue)
         .minimumScaleFactor(0.7)
         .multilineTextAlignment(.leading)
     }

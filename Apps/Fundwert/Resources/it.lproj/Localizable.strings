@@ -1205,3 +1205,6 @@
 "save.failed.text" = "Impossibile salvare il pezzo. La memoria del tuo iPhone è piena? Libera spazio e tocca di nuovo Salva.";
 "undo.action" = "Annulla";
 "split.person.removed" = "%@ rimosso";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

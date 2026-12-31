@@ -72,6 +72,7 @@ deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine
 ## Umbau „Preisbrett“ (25.12.2026): bewusste Abweichungen vom Entwurf
 - Vergleich der Zustände (26.12.2026): ein Brett statt drei. Der blaue Teil wandert und das Stück mit ihm, auf schmaler Spanne kleiner; darunter die Wahl von schlecht
   nach gut. Was auf dem Foto beschädigt ist, steht immer als Satz darunter. Möbel beginnen mit „So wie es ist“, weil das Foto genau das zeigt.
+- Neue Gestaltung zum Testen (`LookVariant.bold`, nur Debug/TestFlight, im Profil unten umschaltbar): Ergebnis mit einem Klotz je Zustand über seiner Spanne (`Sources/Klotzplan.swift`), Höhe = nur Reihenfolge; passt das nicht, bleibt das Brett. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
 - Kein erzeugtes „Nachher“-Bild bei „Aufgefrischt“: Für eigene Fotos kann die App keins zeigen, im Beispiel wäre es ein falsches Versprechen.
 - Fragen: schwarze Ziffern am Stück und an der Frage gehören zusammen (Ort aus `damage_spots`); gestrichelter Kreis = Stelle, die das Foto nicht zeigt.
 - Am Stand: Das Schild steht am verlangten Preis; stünde es vor dem Stück, rückt das Stück auf die freiere Seite des Bretts.

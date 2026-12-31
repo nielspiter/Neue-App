@@ -1205,3 +1205,6 @@
 "save.failed.text" = "Não foi possível guardar a peça. O armazenamento do seu iPhone está cheio? Liberte espaço e toque novamente em guardar.";
 "undo.action" = "Anular";
 "split.person.removed" = "%@ removido";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

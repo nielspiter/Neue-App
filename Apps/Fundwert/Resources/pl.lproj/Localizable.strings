@@ -1205,3 +1205,6 @@
 "save.failed.text" = "Nie udało się zapisać przedmiotu. Czy pamięć iPhone’a jest pełna? Zwolnij miejsce i dotknij zapisu jeszcze raz.";
 "undo.action" = "Cofnij";
 "split.person.removed" = "Usunięto: %@";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

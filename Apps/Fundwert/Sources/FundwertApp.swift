@@ -25,6 +25,9 @@ struct FundwertApp: App {
                 .environment(\.paywallPage, { close in AnyView(FundPaywall(onClose: close)) })
                 // Knöpfe und Systemteile wachsen bis zu einer Größe, bei der lange Wörter noch in eine Zeile passen.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                #if DEBUG
+                .task { Bildschirm.verkleinern() }
+                #endif
                 .onChange(of: language) { _, new in
                     core = AppRecipe.makeCore()
                     badges = Self.makeBadges()

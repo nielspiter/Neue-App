@@ -41,6 +41,7 @@ struct FindResultView: View {
     /// Untere Kante des freien Platzes über den Knöpfen (Bildschirm-Koordinaten); 0 = noch nicht gemessen.
     @State private var unten: CGFloat = 0
     @Environment(\.accessibilityVoiceOverEnabled) private var liestVor
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     init(images: [UIImage], analysis: AntiqueAnalysis, isDemo: Bool, askingPrice: Double, markLookup: Bool = false,
          onRetake: @escaping () -> Void, onDone: @escaping (String?) -> Void) {
@@ -75,6 +76,11 @@ struct FindResultView: View {
     private var eigenerWert: Double { savedFind?.checkedValue ?? 0 }
     private var isFlea: Bool { askingPrice > 0 }
     private var undetermined: Bool { Valuation.isUndetermined(analysis) }
+    /// Neue Gestaltung mit Klötzen. `nil` = das bisherige Brett: am Stand, ohne sicheren Wert, in größter Schrift oder wenn die Spannen nicht passen.
+    private var klotzplan: Klotzplan? {
+        guard LookVariant.shown(lookRaw) == .bold, !gross, !isFlea, !undetermined else { return nil }
+        return Klotzplan.von(analysis)
+    }
     private var priceCall: Valuation.PriceCall {
         savedFind.flatMap { Valuation.priceCall(for: $0) } ?? Valuation.priceCall(for: analysis, price: askingPrice, klaerung: klaerung)
     }
@@ -183,7 +189,9 @@ struct FindResultView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isFlea { fleaBlock } else if undetermined { openBlock } else {
+                    if isFlea { fleaBlock } else if undetermined { openBlock } else if let klotzplan {
+                        Klotzergebnis(analysis: analysis, foto: StueckFoto(image: image), plan: klotzplan, stage: $stage)
+                    } else {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image),
                                   titel: analysis.object.title, stage: $stage, waechst: true, zeigtSchaeden: false,
                                   empfehlung: Valuation.headline(for: analysis, klaerung: klaerung)) {
@@ -198,7 +206,8 @@ struct FindResultView: View {
                         Button { showBekannt = true } label: { InvZeile(title: T("known.row", bekannt.titel), detail: bekannt.wert) }
                             .buttonStyle(.plain).padding(.top, 12)
                     }
-                    rows.padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
+                    Group { if klotzplan != nil { ruhigeZeilen } else { rows } }
+                        .padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
                     if isDemo {
                         Text(CoreText.current("demo.pill")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
@@ -297,16 +306,7 @@ struct FindResultView: View {
         let kante = gross || liestVor ? 0 : unten
         return VStack(spacing: 0) {
             if klaerung.isEmpty { Rectangle().fill(Inv.line).frame(height: 1) }
-            if zeigtNachbau {
-                InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) {
-                    CatalogHeading(T("short.missing"))
-                    line(Valuation.missingText(analysis))
-                    InvLink(title: T("refine.card.title")) { if keep() { showRefine = true } }
-                    InvLink(title: T("result.none.retake"), action: retake)
-                    line(T("flea.task.hint"), secondary: true)
-                }
-                .nurGanz(bis: kante)
-            }
+            if zeigtNachbau { nachbauZeile.nurGanz(bis: kante) }
             if verkauf {
                 InvAbschnitt(title: T("short.sell")) {
                     VerkaufHinweis()
@@ -324,13 +324,72 @@ struct FindResultView: View {
                 }
                 .nurGanz(bis: kante, kopf: .infinity)
             }
-            InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
-                line(Valuation.whyText(analysis))
-                if !analysis.schaeden.isEmpty { StatusPunkt(text: T("vitrine.spot", analysis.schaeden), color: Inv.warn) }
-                if let extra = facts { line(extra, secondary: true) }
-                InvLink(title: T("detail.catalog")) { showCatalog = true }
+            warumZeile.nurGanz(bis: kante)
+        }
+    }
+
+    private var nachbauZeile: some View {
+        InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) {
+            CatalogHeading(T("short.missing"))
+            line(Valuation.missingText(analysis))
+            InvLink(title: T("refine.card.title")) { if keep() { showRefine = true } }
+            InvLink(title: T("result.none.retake"), action: retake)
+            line(T("flea.task.hint"), secondary: true)
+        }
+    }
+
+    private var warumZeile: some View {
+        InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
+            line(Valuation.whyText(analysis))
+            if !analysis.schaeden.isEmpty { StatusPunkt(text: T("vitrine.spot", analysis.schaeden), color: Inv.warn) }
+            if let extra = facts { line(extra, secondary: true) }
+            InvLink(title: T("detail.catalog")) { showCatalog = true }
+        }
+    }
+
+    // MARK: Zeilen der neuen Gestaltung
+
+    /// Auf dem kleinsten iPhone passen nur zwei Zeilen ins erste Bild: dann „So verkaufen“ vor „Nachbau“, außer der Nachbau ist wahrscheinlich.
+    private var verkaufZuerst: Bool { Bildschirm.hoehe < 750 && risk != "high" }
+
+    /// Ruhiger als `rows`: das fehlende Foto zum Antippen, Nachbau, Verkaufen (darin auch die verkauften Stücke) und die Gründe.
+    private var ruhigeZeilen: some View {
+        let kante = liestVor ? 0 : unten
+        return VStack(spacing: 0) {
+            empfehlungZeile.nurGanz(bis: kante, kopf: .infinity)
+            if verkaufZuerst { verkaufZeile.nurGanz(bis: kante) }
+            nachbauZeile.nurGanz(bis: kante)
+            if !verkaufZuerst { verkaufZeile.nurGanz(bis: kante) }
+            warumZeile.nurGanz(bis: kante)
+        }
+    }
+
+    /// Fehlt ein Foto, führt die Zeile zur Kamera. Sonst steht die Empfehlung ohne Pfeil da; den Verkaufsweg nennt schon „So verkaufen“.
+    @ViewBuilder
+    private var empfehlungZeile: some View {
+        if let empfehlung = Valuation.headline(for: analysis, klaerung: klaerung) {
+            switch empfehlung {
+            case .takePhoto:
+                Button(action: retake) { Fotozeile(title: empfehlung.title) }.buttonStyle(.plain)
+            case .sell:
+                EmptyView()
+            default:
+                InvZeile(title: empfehlung.title, showsChevron: false).accessibilityElement(children: .combine)
             }
-            .nurGanz(bis: kante)
+        }
+    }
+
+    @ViewBuilder
+    private var verkaufZeile: some View {
+        if verkauf {
+            InvAbschnitt(title: T("short.sell")) {
+                VerkaufHinweis()
+                line(Valuation.sellText(analysis, klaerung: klaerung))
+                if let url = SoldItems.url(for: analysis) {
+                    InvLink(title: T("sold.button")) { page = WebPage(url: url) }
+                    SuchHinweis(analysis: analysis)
+                }
+            }
         }
     }
 
@@ -486,8 +545,13 @@ struct Wertblock<Knopf: View>: View {
     }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
-    private var zeile: String {
-        if stage != eigene { return T("vitrine.if", Valuation.stufentitel(stage, analysis.condition)) }
+    private var zeile: String { Valuation.zustandszeile(analysis, stage: stage) }
+}
+
+extension Valuation {
+    /// „Vermutlich um 1950 bis 1970“; für einen anderen Zustand als den auf dem Foto steht, für welchen der große Preis gilt.
+    static func zustandszeile(_ analysis: AntiqueAnalysis, stage: String) -> String {
+        if stage != conditionStage(analysis.condition) { return T("vitrine.if", stufentitel(stage, analysis.condition)) }
         return analysis.period.label.isEmpty ? T("era.unknown") : T("inv.result.period", analysis.period.label)
     }
 }

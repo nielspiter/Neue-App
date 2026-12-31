@@ -26,6 +26,7 @@ struct ProfileScreen: View {
                         beispiel
                         zeilen.padding(.top, 14)
                         abo
+                        if LookVariant.isTestBuild { GestaltungZeile() }
                         fuss.id("unten")
                     }
                     .padding(.horizontal, Inv.edge)
@@ -162,6 +163,24 @@ private struct SprachZeile: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("profile.language.footer"))
+    }
+}
+
+/// Nur in Testversionen: bisherige oder neue Gestaltung.
+private struct GestaltungZeile: View {
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    var body: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            InvZeile(title: T("look.title"), detail: (LookVariant(rawValue: lookRaw) ?? .classic).title)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 12)
     }
 }
 

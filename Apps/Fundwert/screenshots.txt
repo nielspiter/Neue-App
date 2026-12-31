@@ -31,6 +31,16 @@ light
 1-frage -shotStage 0 -shotQuestion 1
 6-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotBottom YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+# Neue Gestaltung zum Vergleich (-lookVariant bold), nur in Testversionen wählbar.
+70-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+71-ergebnis-neu-beschaedigt -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged -lookVariant bold
+72-ergebnis-neu-sehr-gut -shotStage 2 -seedDemo YES -shotScan YES -shotCondition very_good -lookVariant bold
+73-klein-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -shotSmall YES -lookVariant bold
+74-klein-ergebnis-bisher -shotStage 2 -seedDemo YES -shotScan YES -shotSmall YES
+75-klein-ergebnis-neu-fr -shotStage 2 -seedDemo YES -shotScan YES -shotSmall YES -lookVariant bold -fundwert.language fr
+76-ergebnis-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -fundwert.language pl
+77-ergebnis-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+78-ergebnis-neu-klaeren -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear -lookVariant bold
 4-ergebnis-wert -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged
 4-ergebnis-rat -shotStage 2 -seedDemo YES -shotScan YES -shotScroll rows -shotRows YES
 4-moebel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -furnitureShot YES
@@ -85,6 +95,7 @@ F-pl-aufteilen-offen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -
 9s-pl-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language pl
 dark
 8-sammlung-dunkel -shotStage 2 -seedDemo YES -startTab collection
+79-ergebnis-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged
 8-flohmarkt-urteil-dunkel -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES
 8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

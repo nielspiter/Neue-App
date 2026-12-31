@@ -1205,3 +1205,6 @@
 "save.failed.text" = "Het stuk kon niet worden bewaard. Is de opslag van je iPhone vol? Maak ruimte vrij en tik opnieuw op bewaren.";
 "undo.action" = "Herstel";
 "split.person.removed" = "%@ verwijderd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

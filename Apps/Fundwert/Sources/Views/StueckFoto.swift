@@ -284,6 +284,8 @@ struct StueckAufBrett: View {
     var waechst = false
     /// `true` = nur der Fuß muss auf den blauen Teil passen, das Stück darf darüber breiter sein.
     var nachFuss = false
+    /// Oberseite eines Klotzes, auf die der Fuß passen muss (Breite und Tiefe). Nur ohne eigenes Brett.
+    var standfeld: CGSize?
     /// Stellen im ganzen Foto; daneben stehen die Ziffern 1, 2, 3.
     var punkte: [DamageSpot] = []
 
@@ -354,6 +356,12 @@ struct StueckAufBrett: View {
         return min(max(ziel, kleinstes), 1)
     }
 
+    /// Verkleinerung, damit ein Fuß der Breite `fuss` auf den Klotz passt; unter zwei Fünfteln erkennt man das Stück nicht mehr.
+    static func faktor(fuss: CGFloat, platz: CGFloat) -> CGFloat {
+        guard fuss > 0, platz > 0 else { return 1 }
+        return min(max(platz / fuss, 0.4), 1)
+    }
+
     /// Größe des Stücks: passt in Höhe und Breite, weit auseinander stehende Füße passen auf das Brett, und es ist schmaler als sein Preisteil.
     private func groesse(_ platz: CGFloat) -> CGSize {
         let hoch = hoehe * mass
@@ -365,6 +373,10 @@ struct StueckAufBrett: View {
         if brett {
             let gemessen: CGFloat = nachFuss ? bild.standbreite : 1
             scale *= Self.faktor(teil, stueck: size.width * scale * gemessen, platz: platz)
+        }
+        if let standfeld {
+            if bild.spreizung > 0.01 { scale = min(scale, standfeld.height * 0.86 / bild.spreizung / size.height) }
+            scale *= Self.faktor(fuss: size.width * scale * bild.standbreite, platz: standfeld.width)
         }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
