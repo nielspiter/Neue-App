@@ -118,8 +118,8 @@ struct SellPlanView: View {
         }
         .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("plan.delete"), role: .destructive) {
-                Selling.cancelStaleReminder(for: item.id)  // WW-0256
                 CutoutStore.shared.forget(item.id)
+                Selling.cancelStaleReminder(for: item.id)  // WW-0256
                 context.delete(item)
                 context.keep()
                 dismiss()
