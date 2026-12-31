@@ -378,6 +378,8 @@ struct InvLink: View {
 /// Fester Knopfblock am unteren Rand: deckender Grund mit feiner Linie, nichts scheint durch.
 struct KnopfLeiste<Content: View>: View {
     var linie = true
+    /// Höhe des weichen Auslaufs über der Leiste, wenn keine Linie da ist.
+    var auslauf: CGFloat = 24
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -393,7 +395,7 @@ struct KnopfLeiste<Content: View>: View {
                 } else {
                     // Ohne Linie läuft die Seite weich aus statt mitten durch die Schrift abzubrechen.
                     LinearGradient(colors: [Inv.paper.opacity(0), Inv.paper], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24).offset(y: -24).allowsHitTesting(false)
+                        .frame(height: auslauf).offset(y: -auslauf).allowsHitTesting(false)
                 }
             }
     }

@@ -303,6 +303,10 @@
 "rec.expert" = "Voor het verkopen: vraag %@";
 "rec.photo" = "Maak nog één foto: %@";
 "rec.photo.maker" = "Maak een foto van merk of signatuur: %@";
+"rec.photo.row.maker_mark" = "Maak een foto van het merk";
+"rec.photo.row.signature" = "Maak een foto van de signatuur";
+"rec.photo.row.hallmark" = "Maak een foto van het stempel";
+"rec.photo.row.other" = "Maak nog één foto";
 "rec.keep" = "Bewaar het en berg het goed op";
 "rec.sell" = "Verkopen via: %@";
 "collection.unclear" = "%d voorwerpen met een onduidelijke waarde tellen niet mee.";

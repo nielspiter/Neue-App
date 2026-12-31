@@ -534,6 +534,35 @@ enum Valuation {
         return .takePhoto(item.place, mark: marken.contains(item.id))
     }
 
+    /// Das fehlende Foto in der neuen Gestaltung: kurz, was zu fotografieren ist, und wo man es findet.
+    struct Fotowunsch: Equatable {
+        let titel: String
+        /// Kurz, nur bis zum ersten Komma; leer, wenn kein Ort genannt ist.
+        let ort: String
+        /// Der ganze Ort, vorgelesen.
+        let ganzerOrt: String
+    }
+
+    static func fotowunsch(for analysis: AntiqueAnalysis) -> Fotowunsch {
+        guard let item = analysis.checklist.first(where: { $0.status == "not_visible" }) else {
+            return Fotowunsch(titel: T("rec.photo.row.other"), ort: "", ganzerOrt: "")
+        }
+        return fotowunsch(item)
+    }
+
+    static func fotowunsch(_ item: CheckItem) -> Fotowunsch {
+        let ganz: String = item.place.trimmingCharacters(in: .whitespacesAndNewlines)
+        let teil: String = ganz.split(separator: ",").first.map { String($0) } ?? ganz
+        let kurz: String = teil.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch item.id {
+        case "maker_mark", "signature", "hallmark":
+            return Fotowunsch(titel: T("rec.photo.row.\(item.id)"), ort: kurz, ganzerOrt: ganz)
+        default:
+            // Ohne Ort sagt der Titel der Prüfung, worum es geht.
+            return Fotowunsch(titel: T("rec.photo.row.other"), ort: ganz.isEmpty ? item.title : kurz, ganzerOrt: ganz.isEmpty ? item.title : ganz)
+        }
+    }
+
     static func recommendation(for analysis: AntiqueAnalysis, asking: Double) -> Recommendation {
         let value = analysis.value.normalized
         if isUndetermined(analysis) {

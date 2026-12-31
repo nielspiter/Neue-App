@@ -41,6 +41,29 @@ final class NeueGestaltungTests: XCTestCase {
         XCTAssertNotEqual(hint.title, T("rec.photo", mark.place))
     }
 
+    /// Die Zeile in der neuen Gestaltung: kurzer Titel, darunter nur der Ort bis zum ersten Komma; vorgelesen wird der ganze.
+    func testPhotoRowIsShort() throws {
+        let wunsch = Valuation.fotowunsch(for: try demo())
+        XCTAssertEqual(wunsch.titel, T("rec.photo.row.maker_mark"))
+        XCTAssertEqual(wunsch.ort, "Unterseite des Fußes")
+        XCTAssertTrue(wunsch.ganzerOrt.hasPrefix("Unterseite des Fußes, "))
+    }
+
+    func testPhotoRowNamesWhatIsMissing() throws {
+        var item = try XCTUnwrap(demo().checklist.first)
+        for id in ["maker_mark", "signature", "hallmark"] {
+            item.id = id
+            XCTAssertEqual(Valuation.fotowunsch(item).titel, T("rec.photo.row.\(id)"))
+            XCTAssertNotEqual(Valuation.fotowunsch(item).titel, "rec.photo.row.\(id)", "Text fehlt")
+        }
+        item.id = "wear"
+        XCTAssertEqual(Valuation.fotowunsch(item).titel, T("rec.photo.row.other"))
+        item.place = ""
+        XCTAssertEqual(Valuation.fotowunsch(item).ort, item.title, "ohne Ort nennt der Titel der Prüfung, worum es geht")
+        item.id = "signature"
+        XCTAssertEqual(Valuation.fotowunsch(item).ort, "")
+    }
+
     /// Anderes bleibt beim allgemeinen Hinweis; ohne Ort nennt der Titel der Prüfung schon die Marke.
     func testOtherPhotosAreNotCalledMarks() throws {
         var item = try XCTUnwrap(demo().checklist.first)

@@ -303,6 +303,10 @@
 "rec.expert" = "Antes de vender: pergunta a %@";
 "rec.photo" = "Tira mais uma foto: %@";
 "rec.photo.maker" = "Fotografa a marca ou a assinatura: %@";
+"rec.photo.row.maker_mark" = "Fotografa a marca";
+"rec.photo.row.signature" = "Fotografa a assinatura";
+"rec.photo.row.hallmark" = "Fotografa o punção";
+"rec.photo.row.other" = "Tira mais uma foto";
 "rec.keep" = "Guarda-o e conserva-o bem";
 "rec.sell" = "Vende através de: %@";
 "collection.unclear" = "%d objetos com valor incerto não estão incluídos.";

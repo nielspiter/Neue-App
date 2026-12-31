@@ -228,7 +228,8 @@ struct FindResultView: View {
                 Color.clear.onChange(of: geo.frame(in: .global).maxY, initial: true) { _, neu in unten = neu }
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false) { actions } } }
+        // In der neuen Gestaltung fehlen halbe Zeilen ganz (`nurGanz`): Ein kurzer Auslauf reicht und blendet „So verkaufen“ nicht mit aus.
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false, auslauf: istNeu ? 10 : 24) { actions } } }
     }
 
     /// Nicht sicher bestimmt: keine Zahl und kein Brett, erst ein weiteres Foto. Bei „Marke“ steht hier die erkannte Marke.
@@ -369,7 +370,7 @@ struct FindResultView: View {
         if let empfehlung = Valuation.headline(for: analysis, klaerung: klaerung) {
             switch empfehlung {
             case .takePhoto:
-                Button(action: retake) { Fotozeile(title: empfehlung.title) }.buttonStyle(.plain)
+                Button(action: retake) { Fotozeile(wunsch: Valuation.fotowunsch(for: analysis)) }.buttonStyle(.plain)
             case .sell:
                 EmptyView()
             default:
@@ -493,17 +494,24 @@ struct FindResultView: View {
     }
 }
 
-/// „Marke oder Signatur fotografieren: …“ als Zeile zum Antippen, mit Pfeil wie die anderen Zeilen.
+/// „Marke fotografieren“ als Zeile zum Antippen, darunter grau, wo man sie findet; mit Pfeil wie die anderen Zeilen.
 struct Fotozeile: View {
-    let title: String
+    let wunsch: Valuation.Fotowunsch
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "camera").font(.system(size: 18, weight: .medium)).foregroundStyle(Inv.ink).accessibilityHidden(true)
-            Text(title).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(wunsch.titel).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                if !wunsch.ort.isEmpty {
+                    Text(wunsch.ort).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                        .lineLimit(2)
+                        .accessibilityLabel(wunsch.ganzerOrt)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)
         }
         .padding(.vertical, 6)

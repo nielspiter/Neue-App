@@ -303,6 +303,10 @@
 "rec.expert" = "Antes de vender, consulta con %@";
 "rec.photo" = "Haz una foto más: %@";
 "rec.photo.maker" = "Fotografía la marca o la firma: %@";
+"rec.photo.row.maker_mark" = "Fotografía la marca";
+"rec.photo.row.signature" = "Fotografía la firma";
+"rec.photo.row.hallmark" = "Fotografía el sello";
+"rec.photo.row.other" = "Haz una foto más";
 "rec.keep" = "Consérvalo y guárdalo bien";
 "rec.sell" = "Vender a través de: %@";
 "collection.unclear" = "%d objetos de valor incierto no se incluyen.";

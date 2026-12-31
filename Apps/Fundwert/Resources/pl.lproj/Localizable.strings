@@ -303,6 +303,10 @@
 "rec.expert" = "Przed sprzedażą zapytaj: %@";
 "rec.photo" = "Zrób jeszcze jedno zdjęcie: %@";
 "rec.photo.maker" = "Sfotografuj znak lub sygnaturę: %@";
+"rec.photo.row.maker_mark" = "Sfotografuj znak";
+"rec.photo.row.signature" = "Sfotografuj sygnaturę";
+"rec.photo.row.hallmark" = "Sfotografuj stempel";
+"rec.photo.row.other" = "Zrób jeszcze jedno zdjęcie";
 "rec.keep" = "Zatrzymaj i dobrze przechowuj";
 "rec.sell" = "Sprzedaj przez: %@";
 "collection.unclear" = "Przedmioty o niejasnej wartości (%d) nie są wliczone.";
