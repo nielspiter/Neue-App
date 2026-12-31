@@ -716,13 +716,21 @@ private struct TrialLine: View {
 
 /// Setzt jede Beschriftung mittig unter ihren Punkt, die erste und letzte bündig an den Rand, ohne dass sich zwei berühren.
 /// Ist zu wenig Platz für alle nebeneinander, meldet sie ihre volle Breite, und die Tabelle übernimmt.
-private struct TrialLabels: Layout {
+struct TrialLabels: Layout {
     let shares: [Double]
-    private static let gap: CGFloat = 8
+    /// Mindestens so weit stehen zwei Beschriftungen auseinander.
+    static let least: CGFloat = 8
+
+    /// Der Abstand in einer Reihe: 20, wenn der Platz reicht, sonst so viel, wie übrig ist.
+    static func gap(_ widths: [CGFloat], in room: CGFloat) -> CGFloat {
+        guard widths.count > 1 else { return least }
+        let free: CGFloat = room - widths.reduce(0, +)
+        return min(max(free / CGFloat(widths.count - 1), least), 20)
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let needed = sizes.map(\.width).reduce(0, +) + Self.gap * CGFloat(max(sizes.count - 1, 0))
+        let needed = sizes.map(\.width).reduce(0, +) + Self.least * CGFloat(max(sizes.count - 1, 0))
         let height = sizes.map(\.height).max() ?? 0
         let offered = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? needed
         return CGSize(width: max(offered, needed), height: height)
@@ -730,16 +738,17 @@ private struct TrialLabels: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let gap = Self.gap(widths, in: bounds.width)
         var left = bounds.minX
         for (index, view) in subviews.enumerated() {
             let width = widths[index]
             let share = shares.indices.contains(index) ? shares[index] : 0
             // Rechts bleibt Platz für alle, die noch kommen.
-            let after = widths.dropFirst(index + 1).reduce(0, +) + Self.gap * CGFloat(widths.count - index - 1)
+            let after = widths.dropFirst(index + 1).reduce(0, +) + gap * CGFloat(widths.count - index - 1)
             let wanted = share >= 1 ? bounds.maxX - width : bounds.minX + 6 + (bounds.width - 12) * CGFloat(share) - width / 2
             let x = share <= 0 ? bounds.minX : max(min(wanted, bounds.maxX - after - width), left)
             view.place(at: CGPoint(x: x, y: bounds.minY), proposal: .unspecified)
-            left = x + width + Self.gap
+            left = x + width + gap
         }
     }
 }

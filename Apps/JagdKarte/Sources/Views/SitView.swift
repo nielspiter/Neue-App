@@ -735,15 +735,18 @@ private struct SeatPlanRow<Axis: View>: View {
     @ViewBuilder private func verdict(_ outlook: SeatOutlook, _ big: Bool) -> some View {
         if isLocked {
             Text(T("share.lockedShort")).jk(15).foregroundStyle(AppRecipe.muted)
-        } else if isBest, light == nil, outlook.fit == .good, outlook.fitsToTheEnd {
-            // Die Uhrzeit des Lichtendes steht schon gleich darüber.
-            FitLabel(fit: outlook.fit, text: SeatText.headline(outlook), size: 17)
+        } else if isBest, outlook.fit == .good, outlook.fitsToTheEnd {
+            // Die Uhrzeit des Lichtendes steht schon gleich darüber, in der neuen Gestaltung gleich darunter.
+            FitLabel(fit: outlook.fit, text: SeatText.headline(outlook), size: leadSize(big))
         } else if outlook.fit != .unknown, let line = SeatText.mapLine(outlook, good: good, wind: timeline.now?.direction) {
-            FitLabel(fit: outlook.fit, text: line, size: big || isBest ? 17 : 15)
+            FitLabel(fit: outlook.fit, text: line, size: isBest ? leadSize(big) : big ? 17 : 15)
         } else {
             Text(SeatText.note(outlook, good: good)).jk(15).foregroundStyle(AppRecipe.muted)
         }
     }
+
+    /// Der Satz zum besten Sitz; in der neuen Gestaltung ist er nach dem Namen das Größte der Seite.
+    private func leadSize(_ big: Bool) -> CGFloat { light == nil || big ? 17 : 22 }
 
     private func stacked(_ outlook: SeatOutlook, _ big: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {

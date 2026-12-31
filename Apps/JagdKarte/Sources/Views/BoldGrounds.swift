@@ -16,8 +16,10 @@ enum BoldTerrain {
     static let otherWindow = CGPoint(x: 1062, y: 196)
     /// Dach der Kanzel: Links darüber steht der Name des eigenen Reviers.
     static let roof = CGPoint(x: 430, y: 234)
-    /// Freie Fläche unter dem zweiten Revier: Dort steht dessen Name.
-    static let corner = CGPoint(x: 900, y: 424)
+    /// Freie Fläche unter dem zweiten Revier: Dort steht dessen Name, mit Abstand zu beiden Geländestücken.
+    static let corner = CGPoint(x: 936, y: 446)
+    /// Rechte Kante des eigenen Reviers neben diesem Namen und Unterkante des zweiten über ihm, am Bild gemessen.
+    static let besideCorner = CGPoint(x: 898, y: 404)
     /// So weit reicht der Himmel unter die Statusleiste: mehr als die höchste Statusleiste (iPhone Air: 68), sonst bleibt am Bildrand ein Streifen.
     static let above: CGFloat = 120
     /// Linke Ecke dieses Dachs und des zweiten Reviers: So weit nach rechts darf der Name reichen.

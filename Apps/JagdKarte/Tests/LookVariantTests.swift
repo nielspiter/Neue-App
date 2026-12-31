@@ -70,6 +70,23 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// „Erlengrund“ und „2 Sitze passen“ berühren keines der Geländestücke.
+    func testOtherNameKeepsClearOfTheLand() {
+        for (width, height) in [(CGFloat(393), CGFloat(310)), (420, 310), (440, 310)] {
+            let size = CGSize(width: width, height: height)
+            let name = BoldTerrain.place(BoldTerrain.corner, in: size), land = BoldTerrain.place(BoldTerrain.besideCorner, in: size)
+            XCTAssertGreaterThanOrEqual(name.x - land.x, 10, "\(width)")
+            XCTAssertGreaterThanOrEqual(name.y - land.y, 10, "\(width)")
+        }
+    }
+
+    /// „Erinnerung auf Wunsch“ und der Preis stehen auseinander, wenn der Platz reicht, und nie enger als das Mindestmaß.
+    func testTrialLabelsKeepTheirDistance() {
+        XCTAssertEqual(TrialLabels.gap([84, 135, 46], in: 353), 20, accuracy: 0.01)
+        XCTAssertEqual(TrialLabels.gap([84, 165, 60], in: 335), 13, accuracy: 0.01)
+        XCTAssertEqual(TrialLabels.gap([84, 200, 60], in: 335), TrialLabels.least, accuracy: 0.01)
+    }
+
     /// Die Fahne beginnt am Sitz und zieht dorthin, wohin der Wind den Geruch trägt.
     func testStreakFollowsTheWind() {
         let east = BoldTerrain.streak(side: 0, phase: 0, bearing: 90), south = BoldTerrain.streak(side: 0, phase: 0, bearing: 180)

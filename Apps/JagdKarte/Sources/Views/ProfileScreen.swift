@@ -308,7 +308,7 @@ struct SeatWins: View {
     /// Der Name ist hier nur die Zeile über dem Satz.
     private func boldName(_ name: String) -> some View {
         HStack(spacing: 0) {
-            Text(name).jk(17).foregroundStyle(AppRecipe.ink)
+            Text(name).jk(22).foregroundStyle(AppRecipe.ink)
                 .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             arrow("chevron.left", -1)
