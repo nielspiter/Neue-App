@@ -55,6 +55,17 @@ light
 30-fahrplan-groesste-schrift -shotStage 2 -seedDemo YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-ansehen-groesste-schrift -shotStage 2 -seedDemo YES -shotStart ansehen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 32-bezahlt-groesste-schrift -shotStage 2 -seedDemo YES -shotStart bezahlt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Kein Vorschlag aus dem Foto und leerer Fahrplan, bisher und neu
+46-foto-zu-dunkel -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark
+46n-foto-zu-dunkel-neu -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark -lookVariant bold
+46n-nichts-zu-aendern-neu -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem keeps -lookVariant bold
+46n-pl-foto-zu-dunkel-neu -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark -lookVariant bold -wohnidee.language pl
+47-fahrplan-leer -shotStage 2 -seedEmpty YES -startTab plan
+47n-fahrplan-leer-neu -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold
+47n-einkauf-leer-neu -shotStage 2 -seedEmpty YES -startTab plan -shotPlan einkauf -lookVariant bold
+47n-pl-fahrplan-leer-neu -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold -wohnidee.language pl
+46n-foto-zu-dunkel-neu-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+47n-fahrplan-leer-neu-groesste-schrift -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 10-start-dunkel -shotStage 2 -seedDemo YES
 10n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
@@ -63,4 +74,6 @@ dark
 34-raum-dunkel -shotStage 2 -seedDemo YES -shotOpen raum
 35-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 36-farbe-dunkel -shotStage 2 -seedDemo YES -shotOpen farbe
+46n-foto-zu-dunkel-neu-dunkel -shotStage 2 -seedEmpty YES -shotScan YES -shotProblem too_dark -lookVariant bold
+47n-fahrplan-leer-neu-dunkel -shotStage 2 -seedEmpty YES -startTab plan -lookVariant bold
 light

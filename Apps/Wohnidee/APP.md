@@ -46,6 +46,7 @@ Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Li
 „Start“ gibt es zusätzlich mit allen Schritten als Preisschild im Foto (`Sources/Views/PreisMarken.swift`, Anordnung `Sources/PreisAnordnung.swift`): der gewählte groß, offene klein, erledigte nur
 als Haken, jedes mit Strich zu seiner Stelle. Ist es zu eng, stehen dort nur Nummern. Die Schilder weichen Möbeln aus (im Beispielzimmer bekannt, sonst geschätzt: `likelyFurniture`). Eine fertig gestrichene Wand bekommt keinen Haken im Foto. Unter dem Titel steht der Preis nur, wenn er nicht schon groß im Foto steht. Umschalten: Profil, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Ebenfalls nur in der neuen Gestaltung (`Sources/Views/NeueZustaende.swift`): Kein Vorschlag aus dem Foto zeigt das Foto, den Grund und was hilft; der leere Fahrplan zeigt sich am Beispielzimmer.
 
 ## Eigene Bilder
 Beispielzimmer (vorher und nach jedem der fünf Schritte), Schlafzimmer, Küche und die 16 Stil-Räume: Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026.

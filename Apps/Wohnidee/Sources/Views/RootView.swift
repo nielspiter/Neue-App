@@ -55,6 +55,8 @@ struct RootView: View {
     @State private var addsManualRoom = false
     /// Im offenen Analyse-Ablauf stand ein eigener, brauchbarer Vorschlag.
     @State private var sawOwnResult = false
+    /// Nach dem Schließen des Ablaufs gleich wieder zur Auswahl vor der Kamera (neue Gestaltung).
+    @State private var choosesAgain = false
     /// Nur bei automatischen Bildschirmfotos.
     @State private var waitsForShot = Bildlauf.waits
 
@@ -110,6 +112,10 @@ struct RootView: View {
         .fullScreenCover(item: $scan, onDismiss: {
             entwurf.release()
             offerAfterFirstResult()
+            if choosesAgain {
+                choosesAgain = false
+                chooseNew()
+            }
         }) { request in
             ScanFlowView<InteriorProposal, AnyView>(
                 config: AppRecipe.scanConfig(request),
@@ -132,7 +138,7 @@ struct RootView: View {
             core.wantsImmediateScan = false
             // Bildschirmfoto „Ergebnis“ (-shotScan YES): direkt zum Beispiel-Ergebnis, ohne Stil-Auswahl davor.
             if Self.isScreenshotRun {
-                scan = ScanRequest(style: .japandi, budget: BeispielZimmer.budget)
+                scan = ScanRequest(style: .japandi, budget: BeispielZimmer.budget, keeps: Self.shotKeeps)
             } else {
                 chooseNew()
             }
@@ -150,7 +156,7 @@ struct RootView: View {
     }
 
     private func resultView(_ result: ScanResult<InteriorProposal>, _ request: ScanRequest) -> some View {
-        let proposal = result.output.keeping(request.keeps)
+        let proposal = Self.shotProposal(result.output.keeping(request.keeps))
         return ProposalView(
             photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: proposal, isDemo: result.isDemo && !Self.isScreenshotRun,
             showsExampleGoal: result.isDemo,
@@ -162,7 +168,8 @@ struct RootView: View {
                 result.retake()
             },
             onClose: {
-                entwurf.discard(in: context)
+                // Wie bei „Neues Foto“: Ein unbrauchbares Ergebnis löscht den Vorschlag davor nicht.
+                if proposal.isUsable { entwurf.discard(in: context) } else { entwurf.release() }
                 result.close()
             },
             onCorrect: result.canReanalyze && !result.isDemo ? result.reanalyze : nil,
@@ -173,6 +180,11 @@ struct RootView: View {
                 result.close()
                 open(room)
                 return true
+            },
+            onChooseAgain: {
+                entwurf.release()
+                choosesAgain = true
+                result.close()
             }
         )
         .onAppear {
@@ -278,6 +290,27 @@ struct RootView: View {
 
     private static func storePhoto(_ isDemo: Bool) -> UIImage? {
         guard isDemo, isScreenshotRun else { return nil }
+        #if DEBUG
+        return UIImage(named: "DemoBefore").map { ProblemFoto.photo($0) }
+        #else
         return UIImage(named: "DemoBefore")
+        #endif
+    }
+
+    /// `-shotProblem …`: dieselbe Seite ohne brauchbaren Vorschlag, nur beim Entwickeln.
+    private static func shotProposal(_ real: InteriorProposal) -> InteriorProposal {
+        #if DEBUG
+        return isScreenshotRun ? ProblemFoto.proposal(real) : real
+        #else
+        return real
+        #endif
+    }
+
+    private static var shotKeeps: Set<Keep> {
+        #if DEBUG
+        return ProblemFoto.problem == .keeps ? [.wall, .furniture] : []
+        #else
+        return []
+        #endif
     }
 }

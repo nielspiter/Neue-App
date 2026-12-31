@@ -23,6 +23,7 @@ struct PlanTab: View {
     @State private var showsBought = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     enum Mode: String { case steps, shopping }
 
@@ -35,31 +36,11 @@ struct PlanTab: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    GrundrissTitle(title: T("tab.plan"))
-                    if rooms.isEmpty {
-                        empty
-                    } else {
-                        Umschalter(options: [(value: Mode.steps, title: T("plan.mode.steps")), (value: Mode.shopping, title: T("plan.mode.shopping"))], selection: $mode)
-                            .accessibilityElement(children: .contain)
-                            .accessibilityIdentifier("plan.mode")
-                        if let undoRoom = rooms.first(where: { $0.id == SchrittPapierkorb.shared.eintrag?.roomID }) {
-                            SchrittZurueck(room: undoRoom, onChange: saveChanges)
-                        }
-                        switch mode {
-                        case .steps: steps
-                        case .shopping: shopping
-                        }
-                    }
-                }
-                .padding(.horizontal, Grundriss.gutter)
-                .padding(.top, 4)
-                .padding(.bottom, PremiumMetrics.section)
+            if rooms.isEmpty, LookVariant.shown(lookRaw) == .bold {
+                FahrplanBeispiel(mode: mode, onNew: onNew)
+            } else {
+                page
             }
-            .toolbar(.hidden, for: .navigationBar)
-            .statusBarShield()
-            .grundrissScreen()
         }
         .sheet(item: $editing) { target in StepEditor(target: target, onDone: saveChanges) }
         .sheet(item: $viewing) { target in SchrittBlatt(target: target, onChange: saveChanges) }
@@ -68,6 +49,34 @@ struct PlanTab: View {
         }
         .sheet(item: $buying) { target in BezahltBlatt(target: target, ticksStep: false, onDone: saveChanges) }
         .kaufRueckfrage($question, onChange: saveChanges)
+    }
+
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                GrundrissTitle(title: T("tab.plan"))
+                if rooms.isEmpty {
+                    empty
+                } else {
+                    Umschalter(options: [(value: Mode.steps, title: T("plan.mode.steps")), (value: Mode.shopping, title: T("plan.mode.shopping"))], selection: $mode)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("plan.mode")
+                    if let undoRoom = rooms.first(where: { $0.id == SchrittPapierkorb.shared.eintrag?.roomID }) {
+                        SchrittZurueck(room: undoRoom, onChange: saveChanges)
+                    }
+                    switch mode {
+                    case .steps: steps
+                    case .shopping: shopping
+                    }
+                }
+            }
+            .padding(.horizontal, Grundriss.gutter)
+            .padding(.top, 4)
+            .padding(.bottom, PremiumMetrics.section)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .statusBarShield()
+        .grundrissScreen()
     }
 
     private var empty: some View {

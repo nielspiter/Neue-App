@@ -24,6 +24,9 @@ struct ProposalView: View {
     let onSave: (PaintDraft?, UIImage?, Bool) -> Bool
     /// Nur im Beispiel vor dem ersten Foto: Der Hauptknopf führt zur Kamera statt zum Sichern, und das Zimmer ändert sich mit jedem Schritt.
     var onFirstPhoto: (() -> Void)?
+    /// Zurück zur Auswahl vor der Kamera (neue Gestaltung, wenn alles bleiben sollte).
+    var onChooseAgain: (() -> Void)?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paint: PaintDraft?
     @State private var preview: UIImage?
@@ -120,6 +123,9 @@ struct ProposalView: View {
                 Button(T("layout.discard"), role: .destructive, action: onClose)
                 Button(T("common.cancel"), role: .cancel) {}
             }
+        } else if LookVariant.shown(lookRaw) == .bold {
+            KeinVorschlag(photo: photo, proposal: proposal, request: request, onRetake: onRetake, onClose: onClose,
+                          onChoose: onChooseAgain ?? onClose)
         } else {
             unusable
         }
