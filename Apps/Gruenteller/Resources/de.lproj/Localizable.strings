@@ -418,7 +418,6 @@
 "paywall.perMonth" = "%@ pro Monat";
 "paywall.monthly" = "%@ im Monat";
 "paywall.trial" = "%d Tage gratis";
-"paywall.trialThen" = "%d Tage gratis, danach %@";
 "paywall.cta.trial" = "%d Tage gratis testen";
 "paywall.cta.start" = "Abo starten";
 "paywall.terms.trial" = "Erste Abbuchung am %@: %@. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf in den iPhone-Einstellungen.";

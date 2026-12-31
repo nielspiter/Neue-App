@@ -14,9 +14,6 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { T(isYearly ? "paywall.perYear" : "paywall.perMonth", price) }
 
-    /// „7 Tage gratis, danach 29,99 € pro Jahr“; ohne Gratis-Tage nur der Preis.
-    var offerText: String { trialDays > 0 ? T("paywall.trialThen", trialDays, priceText) : priceText }
-
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -133,25 +130,19 @@ struct PlatePaywall: View {
 
     var body: some View {
         let example = PaywallExample.make(plates: plates, targets: targetsStore.current, freeLeft: freeLeft)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage(example) } else { page(example) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Gruen.margin)
-            .padding(.top, 2)
-            .padding(.bottom, isLarge ? Gruen.tail : 12)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            // Größte Schrift: Der Kaufknopf bleibt unten stehen, statt unter den Preisen aus dem Bild zu rollen.
-            if isLarge, let offer = selected {
-                BottomBar {
-                    VStack(spacing: 10) {
-                        offerLine(offer)
-                        buyButton
-                    }
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile) und größte Schrift: Beide Abos und der Knopf sind ohne Rollen zu sehen.
+            if isLarge || geo.size.height < 700 {
+                compactPage(example)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) { page(example) }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Gruen.margin)
+                        .padding(.top, 2)
+                        .padding(.bottom, 12)
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .background(Gruen.page.ignoresSafeArea())
@@ -174,7 +165,7 @@ struct PlatePaywall: View {
             closeButton
         }
         Text(example.caption).font(.subheadline).foregroundStyle(Gruen.mute).lineLimit(2).padding(.top, 8)
-        picture(example).padding(.top, 12)
+        picture(example, radius: 112).padding(.top, 12)
         promises.padding(.top, 16)
         plans.padding(.top, 8)
         finePrint.padding(.top, 8)
@@ -189,38 +180,86 @@ struct PlatePaywall: View {
         .padding(.top, 4)
     }
 
-    /// Größte Schrift: Preise und Bedingungen zuerst, das Bild darunter; der Kaufknopf steht fest am unteren Rand.
-    @ViewBuilder
-    private func largePage(_ example: PaywallExample) -> some View {
-        closeButton.frame(maxWidth: .infinity, alignment: .trailing)
-        Text(T("paywall.headline")).font(.title2.weight(.semibold)).foregroundStyle(Gruen.ink)
+    /// Kleines iPhone (SE) und größte Schrift: Beide Abos und der Kaufknopf stehen fest, darüber rollt der Rest.
+    private func compactPage(_ example: PaywallExample) -> some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                if isLarge { largeBlocks(example) } else { smallBlocks(example) }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                plans
+                if !offers.isEmpty { Rule() }
+                if !isLarge { finePrint.padding(.top, 8) }
+                buyButton.padding(.top, 8)
+            }
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 8)
-        plans.padding(.top, 6)
-        finePrint.padding(.top, 14)
-        promises.padding(.top, 20)
-        SmallPrint(example.caption).padding(.top, 24)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, Gruen.margin)
+            .padding(.bottom, 10)
+        }
+        // Beim Rollen läuft nichts unter die Uhr.
+        .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Gruen.page, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// Kleines iPhone: Der Teller ist kleiner, damit Titel, Nutzen und Bild ganz über den Preisen stehen.
+    @ViewBuilder
+    private func smallBlocks(_ example: PaywallExample) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            PageTitle(T("paywall.headline"))
+            closeButton
+        }
+        .padding(.horizontal, Gruen.margin)
+        .padding(.top, 2)
+        promises.padding(.horizontal, Gruen.margin).padding(.top, 8)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(example.caption).font(.subheadline).foregroundStyle(Gruen.mute).lineLimit(2)
+            picture(example, radius: 78)
+        }
+        .padding(.horizontal, Gruen.margin)
+        .padding(.top, 8)
+        HStack(spacing: 8) {
+            restoreLink
+            Spacer(minLength: 0)
+            termsLink
+            Spacer(minLength: 0)
+            privacyLink
+        }
+        .padding(.horizontal, Gruen.margin)
+        .padding(.vertical, 8)
+    }
+
+    /// Größte Schrift: Titel und Bedingungen zuerst, das Bild darunter.
+    @ViewBuilder
+    private func largeBlocks(_ example: PaywallExample) -> some View {
+        Group {
+            HStack(alignment: .top, spacing: 12) {
+                Text(T("paywall.headline")).font(.title2.weight(.semibold)).foregroundStyle(Gruen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                closeButton
+            }
+            .padding(.top, 2)
+            if let offer = selected {
+                fineText(offer.terms(now: AppClock.now)).padding(.top, 14)
+                if let note = reminderNote(offer) { fineText(note).padding(.top, 6) }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Gruen.margin)
+        promises.padding(.horizontal, Gruen.margin).padding(.top, 20)
+        SmallPrint(example.caption).padding(.horizontal, Gruen.margin).padding(.top, 24)
         plate(example, radius: 116).frame(maxWidth: .infinity).padding(.vertical, 18)
-        idea(example)
+        idea(example).padding(.horizontal, Gruen.margin)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
             privacyLink
         }
+        .padding(.horizontal, Gruen.margin)
         .padding(.top, 12)
-    }
-
-    /// Gratis-Tage und Preis stehen immer beim Kaufknopf. Etwas kleiner als der Text der Seite, der dasselbe in voller Größe nennt.
-    private func offerLine(_ offer: PlanLine) -> some View {
-        Text(offer.offerText)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Gruen.ink)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .accessibilityIdentifier("paywall.offer")
+        .padding(.bottom, 16)
     }
 
     private var closeButton: some View {
@@ -236,21 +275,21 @@ struct PlatePaywall: View {
     }
 
     /// Teller links, rechts die Idee; eine Linie verbindet sie mit dem Platz, den sie füllt.
-    private func picture(_ example: PaywallExample) -> some View {
-        let radius: CGFloat = 112
+    private func picture(_ example: PaywallExample, radius: CGFloat) -> some View {
+        let drop: CGFloat = (radius * 0.518).rounded()
         let index = Nutrient.plateOrder.firstIndex(of: example.nutrient) ?? 0
         let plus = PlateWedge.place(PlateWedge.angle(index), radius * 0.84 * 0.8)
         return HStack(alignment: .top, spacing: 14) {
             plate(example, radius: radius)
             idea(example)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { ideaHeight = $0 }
-                .padding(.top, 58)
+                .padding(.top, drop)
             Spacer(minLength: 0)
         }
         .overlay(alignment: .topLeading) {
             // Nur bei den beiden Feldern unten rechts und unten läuft die Linie frei unter dem Text entlang.
             if example.nutrient == .calcium || example.nutrient == .iodine {
-                IdeaLine(start: CGPoint(x: radius + plus.width + 17, y: radius + plus.height), endX: radius * 2 + 20, endY: 58 + ideaHeight + 8)
+                IdeaLine(start: CGPoint(x: radius + plus.width + 17, y: radius + plus.height), endX: radius * 2 + 20, endY: drop + ideaHeight + 8)
                     .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .accessibilityHidden(true)
             }
@@ -340,33 +379,26 @@ struct PlatePaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// Größte Schrift: Der Ring steht mittig neben dem Namen, Preis und Gratis-Tage darunter auf derselben Kante.
+    /// Größte Schrift: der volle Preis, darunter Name und Gratis-Tage in einer Zeile. So passen beide Abos und der Knopf auf jedes iPhone.
     private func largeRow(_ offer: PlanLine, isOn: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 12) {
-                ring(isOn)
-                name(offer)
-            }
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 12) {
+            ring(isOn)
+            VStack(alignment: .leading, spacing: 0) {
                 Text(offer.priceText).font(.body.weight(.semibold))
-                details(offer)
+                Text(largeDetail(offer)).font(.footnote).foregroundStyle(Gruen.mute)
             }
-            .padding(.leading, 36)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
+    }
+
+    private func largeDetail(_ offer: PlanLine) -> String {
+        let name = T(offer.isYearly ? "paywall.year" : "paywall.month")
+        return offer.trialDays > 0 ? name + ", " + T("paywall.trial", offer.trialDays) : name
     }
 
     private func name(_ offer: PlanLine) -> some View {
         Text(T(offer.isYearly ? "paywall.year" : "paywall.month")).font(.body.weight(.semibold))
-    }
-
-    @ViewBuilder
-    private func details(_ offer: PlanLine) -> some View {
-        Group {
-            if let perMonth = offer.perMonth { Text(T("paywall.monthly", perMonth)) }
-            if offer.trialDays > 0 { Text(T("paywall.trial", offer.trialDays)) }
-        }
-        .font(.subheadline)
-        .foregroundStyle(Gruen.mute)
     }
 
     private func ring(_ isOn: Bool) -> some View {
@@ -399,11 +431,15 @@ struct PlatePaywall: View {
     @ViewBuilder
     private var finePrint: some View {
         if let offer = selected {
-            Text([offer.terms(now: AppClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
-                .font(isLarge ? .subheadline : .footnote)
-                .foregroundStyle(Gruen.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            fineText([offer.terms(now: AppClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
         }
+    }
+
+    private func fineText(_ text: String) -> some View {
+        Text(text)
+            .font(isLarge ? .subheadline : .footnote)
+            .foregroundStyle(Gruen.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Erinnerung nur versprechen, wenn sie kommen kann; der Tag ist der, an dem der Kern sie wirklich plant.

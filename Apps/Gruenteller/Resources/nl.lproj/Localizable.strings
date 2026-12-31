@@ -417,7 +417,6 @@
 "paywall.perMonth" = "%@ per maand";
 "paywall.monthly" = "%@ per maand";
 "paywall.trial" = "%d dagen gratis";
-"paywall.trialThen" = "%d dagen gratis, daarna %@";
 "paywall.cta.trial" = "%d dagen gratis proberen";
 "paywall.cta.start" = "Abonnement starten";
 "paywall.terms.trial" = "Eerste afschrijving op %@: %@. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde in de iPhone-instellingen.";

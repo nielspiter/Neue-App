@@ -230,6 +230,8 @@ struct PlateQuestions: View {
                     VStack(alignment: .leading, spacing: 0) {
                         texts(question)
                         content(question).padding(.top, 14)
+                        // Größte Schrift: Der Preis steht unter den Antworten, sonst bliebe über dem Knopf kein Platz für die Frage.
+                        if isLarge, isLast, !core.purchases.hasAccess { priceNote.padding(.top, 20) }
                     }
                     .padding(.top, isLarge ? 20 : 8)
                     .id(question.id)
@@ -403,20 +405,22 @@ struct PlateQuestions: View {
             BottomBar {
                 VStack(spacing: 8) {
                     // Der Preis steht schon hier, nicht erst nach dem Fragebogen (Messlatte A2).
-                    if isLast, !core.purchases.hasAccess {
-                        Text(priceHint)
-                            .font(.footnote)
-                            .foregroundStyle(Gruen.mute)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    if isLast, !isLarge, !core.purchases.hasAccess { priceNote.multilineTextAlignment(.center) }
                     Button(T(isLast ? "q.finish" : "welcome.next")) { next(from: question.id) }
                         .buttonStyle(PlateButtonStyle())
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .disabled(isMissing(question))
                         .accessibilityHint(isMissing(question) ? T("q.missing") : "")
                 }
             }
         }
+    }
+
+    private var priceNote: some View {
+        Text(priceHint)
+            .font(.footnote)
+            .foregroundStyle(Gruen.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func isMissing(_ question: OnboardingQuestion) -> Bool {

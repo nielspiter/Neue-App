@@ -417,7 +417,6 @@
 "paywall.perMonth" = "%@ al mese";
 "paywall.monthly" = "%@ al mese";
 "paywall.trial" = "%d giorni gratis";
-"paywall.trialThen" = "%d giorni gratis, poi %@";
 "paywall.cta.trial" = "Prova %d giorni gratis";
 "paywall.cta.start" = "Inizia l’abbonamento";
 "paywall.terms.trial" = "Primo addebito il %@: %@. Si rinnova automaticamente. Puoi disdire fino a 24 ore prima della scadenza nelle impostazioni dell’iPhone.";
