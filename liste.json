@@ -1,44 +1,26 @@
 [
  {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef3-lichtprobe",
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
   "fotos": true,
-  "tests": false,
-  "namen": "01-start,02-befund-ergebnis"
+  "namen": ""
  },
  {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
   "fotos": true,
-  "tests": false,
-  "namen": "02b-fristen-frueh,02-fristen"
+  "namen": ""
  },
  {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
+  "app": "Pendelplan",
+  "zweig": "claude/pruef2-pendelplan",
   "fotos": true,
-  "tests": false,
-  "namen": "2-pruefen,3-ergebnis"
+  "namen": "02-heute,02b-heute-wechseltag,05c-anfrage"
  },
  {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
   "fotos": true,
-  "tests": false,
-  "namen": "01-pult-ard,06-pult-aus"
- },
- {
-  "app": "Paketlotse",
-  "zweig": "claude/pruef2-paketlotse",
-  "fotos": true,
-  "tests": false,
-  "namen": "01-start-paket-heute,02-start-abholung"
- },
- {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
-  "fotos": true,
-  "tests": false,
-  "namen": "3-depot"
+  "namen": ""
  }
 ]
