@@ -518,3 +518,8 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+"claim.danger" = "Bij gevaar: eerst naar buiten, dan het alarmnummer bellen.";
+"claim.start.1" = "Het dringende stap voor stap doen";
+"claim.start.2" = "Aanvinken of invullen wat getroffen is";
+"claim.start.3" = "Schadelijst als pdf doorgeven";
+"claim.step.next" = "Gedaan, verder";

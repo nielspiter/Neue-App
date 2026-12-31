@@ -518,3 +518,8 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"claim.danger" = "In danger? Get out first, then call emergency services.";
+"claim.start.1" = "Do the urgent things step by step";
+"claim.start.2" = "Mark or add what is affected";
+"claim.start.3" = "Pass on the claim list as a PDF";
+"claim.step.next" = "Done, next";

@@ -518,3 +518,8 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"claim.danger" = "En cas de danger : sortez d’abord, puis appelez les secours.";
+"claim.start.1" = "Faire l’urgent, étape par étape";
+"claim.start.2" = "Marquer ou ajouter ce qui est touché";
+"claim.start.3" = "Transmettre la liste des dommages en PDF";
+"claim.step.next" = "Fait, suivant";

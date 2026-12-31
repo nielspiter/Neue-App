@@ -115,21 +115,25 @@ struct RootView: View {
         ScanFlowView<InventoryAnalysis, RoomResultView>(
             config: AppRecipe.scanConfig(room: scanRoom),
             countsAsScan: { $0.isUsable },
-            fallback: ScanFallback(title: T("roomdetail.manual")) { _ in
-                handRoom = scanRoom
-                byHand = true
-                showScan = false
-            },
+            fallback: ScanFallback(title: T("roomdetail.manual")) { _ in continueByHand() },
             onClose: { showScan = false }
         ) { scan in
             RoomResultView(
-                images: scan.images, analysis: scan.output, isDemo: scan.isDemo, target: scanRoom,
+                images: ScreenshotSupport.shown(scan.images), analysis: ScreenshotSupport.shown(scan.output), isDemo: scan.isDemo, target: scanRoom,
                 onRetake: scan.retake,
+                onByHand: continueByHand,
                 onDone: { room in
                     if let room { landed(room) } else { scan.close() }
                 }
             )
         }
+    }
+
+    /// Kamera schließen; das Blatt für die Sache öffnet danach (`onDismiss`).
+    private func continueByHand() {
+        handRoom = scanRoom
+        byHand = true
+        showScan = false
     }
 
     /// Leere Sache im gewählten Raum, sonst im ersten; bleibt sie leer, verschwindet sie wieder (`ItemEditView.store`).
@@ -211,6 +215,32 @@ enum ScreenshotSupport {
 
     /// `-shotRooms living,kitchen`: andere Räume als im Beispiel, für ein sehr kleines oder großes Zuhause.
     nonisolated static var shotRooms: String? { UserDefaults.standard.string(forKey: "shotRooms") }
+
+    /// `-shotNothing YES` (nur in Entwicklungs-Fassungen, zusammen mit `-shotScan YES`): Auf dem Foto war kein Hausrat zu erkennen.
+    private static var showsNothing: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "shotNothing")
+        #else
+        return false
+        #endif
+    }
+
+    static func shown(_ found: InventoryAnalysis) -> InventoryAnalysis {
+        guard showsNothing else { return found }
+        var empty = found
+        empty.isHousehold = false
+        empty.items = []
+        empty.note = ""
+        return empty
+    }
+
+    /// Dazu passt nur ein Bild ohne Sachen: ein Stück Wand aus dem Beispielzimmer.
+    static func shown(_ taken: [UIImage]) -> [UIImage] {
+        guard showsNothing, let room = file(), let wall = Photo.crop(room, spotX: 520, spotY: 290, share: 0.26).flatMap(UIImage.init(data:)) else {
+            return taken
+        }
+        return [wall]
+    }
 
     static var isEmptyRun: Bool { UserDefaults.standard.bool(forKey: "seedEmpty") }
     static var isDemoRun: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }

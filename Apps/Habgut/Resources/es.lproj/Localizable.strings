@@ -518,3 +518,8 @@
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
+"claim.danger" = "Si hay peligro: sal primero y luego llama a emergencias.";
+"claim.start.1" = "Hacer lo urgente paso a paso";
+"claim.start.2" = "Marcar o añadir lo afectado";
+"claim.start.3" = "Entregar la lista de daños en PDF";
+"claim.step.next" = "Hecho, siguiente";

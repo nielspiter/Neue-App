@@ -114,4 +114,31 @@ final class LookVariantTests: XCTestCase {
             XCTAssertNotEqual(text, "home.things.single", code)
         }
     }
+
+    // MARK: Anfang der Schadensakte
+
+    /// Dringendes kommt der Reihe nach; Fotos, Aufheben und Abgeben gehören nicht dazu.
+    func testUrgentStepsComeFirst() {
+        var draft = ClaimDraft()
+        XCTAssertNil(draft.urgentStep, "ohne Ursache")
+        draft.setCause(.burglary)
+        XCTAssertEqual(draft.urgentStep?.step, .police)
+        XCTAssertEqual(draft.urgentStep?.number, 1)
+        draft.done = [.police]
+        XCTAssertEqual(draft.urgentStep?.step, .cards)
+        draft.done = [.police, .cards, .insurer]
+        XCTAssertNil(draft.urgentStep)
+        for cause in [ClaimDraft.Cause.water, .fire, .storm] {
+            var other = ClaimDraft()
+            other.setCause(cause)
+            XCTAssertEqual(other.urgentStep?.step, .limit, "Schutz vor Gefahr zuerst")
+        }
+        var rest = ClaimDraft()
+        rest.setCause(.other)
+        XCTAssertEqual(rest.urgentStep?.step, .insurer)
+    }
+
+    func testEveryCauseHasASymbol() {
+        for cause in ClaimDraft.Cause.allCases { XCTAssertNotNil(UIImage(systemName: cause.symbol), cause.rawValue) }
+    }
 }

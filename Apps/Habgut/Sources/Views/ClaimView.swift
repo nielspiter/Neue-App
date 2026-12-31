@@ -9,7 +9,10 @@ struct ClaimView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ClaimBook.self) private var book
+    @Environment(\.modelContext) private var context
     @Query(sort: \Room.createdAt) private var rooms: [Room]
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     @State private var draft = ClaimDraft()
     @State private var loaded = false
@@ -18,6 +21,15 @@ struct ClaimView: View {
     @State private var confirmClose = false
     @State private var editCause = false
     @State private var failed = false
+    /// Von Hand angelegte Sache, die noch nicht in der Liste stand.
+    @State private var added: Item?
+
+    /// Neue Gestaltung, noch nichts markiert.
+    private var isStarting: Bool { LookVariant.shown(lookRaw) == .bold && draft.items(in: rooms).isEmpty }
+    /// Zuerst nur die Ursache. Solange sie im Blatt geändert wird, bleibt die Seite dahinter stehen.
+    private var asksCause: Bool { isStarting && draft.cause == nil && !editCause }
+    /// Danach das Dringende, ein Schritt nach dem anderen.
+    private var urgent: (step: ClaimDraft.Step, number: Int)? { isStarting ? draft.urgentStep : nil }
 
     private var filled: [Room] { rooms.filter { !$0.items.isEmpty } }
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -25,11 +37,14 @@ struct ClaimView: View {
     var body: some View {
         page
             // Linie statt weichem Rand: Sonst steht die nächste Überschrift halb verblasst über dem Knopf.
-            .bottomAction(isShown: !big, line: true) { createButton }
+            .bottomAction(isShown: !big && !asksCause, line: true) {
+                if let urgent { stepButton(urgent.step) } else { createButton }
+            }
             .planPage()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $openRoom) { room in ClaimRoomSheet(room: room, draft: $draft) }
             .sheet(isPresented: $editCause) { causeSheet }
+            .sheet(item: $added) { item in ItemPager(items: [item], start: item) }
             .pdfPreview($previewed)
             .alert(T("export.failed"), isPresented: $failed) { Button(T("common.ok"), role: .cancel) {} }
             .confirmationDialog(T("claim.finish.title"), isPresented: $confirmClose, titleVisibility: .visible) {
@@ -58,7 +73,13 @@ struct ClaimView: View {
             ScrollViewReader { reader in
                 ScrollView {
                     // „Der Reihe nach“ beginnt unter dem ersten Bild, statt vom Knopf angeschnitten zu werden.
-                    FoldStack(fold: big ? nil : geo.size.height - Self.top) { content(reader) }
+                    FoldStack(fold: big ? nil : geo.size.height - Self.top) {
+                        if asksCause {
+                            ClaimStart(draft: $draft, pageHeight: geo.size.height) { dismiss() }
+                        } else {
+                            content(reader)
+                        }
+                    }
                         .padding(.horizontal, PageGrid.side)
                         .padding(.top, Self.top)
                         .padding(.bottom, 24)
@@ -69,11 +90,18 @@ struct ClaimView: View {
     }
 
     @ViewBuilder private func content(_ reader: ScrollViewProxy) -> some View {
-        head
-        if draft.cause == nil { causeBlock.padding(.top, 18) }
-        affected.padding(.top, 20)
+        if let urgent {
+            urgentHead(urgent.step, number: urgent.number)
+            if big { stepButton(urgent.step).padding(.top, 20) }
+            PartTitle(T("claim.what")).padding(.top, 26)
+            affected.padding(.top, 12)
+        } else {
+            head
+            if draft.cause == nil { causeBlock.padding(.top, 18) }
+            affected.padding(.top, 20)
+        }
         summary(reader)
-        if big { createButton.padding(.top, 20) }
+        if big, urgent == nil { createButton.padding(.top, 20) }
         steps.padding(.top, 30).id(Self.stepsMark)
         papers.padding(.top, 30)
         Button(T("claim.finish")) { confirmClose = true }
@@ -87,6 +115,15 @@ struct ClaimView: View {
     private func load() {
         guard !loaded else { return }
         if let saved = book.draft { draft = saved }
+        #if DEBUG
+        // `-shotClaimStart cause`: noch ohne Ursache; `-shotClaimStart water`: Ursache gewählt, noch nichts markiert.
+        if let start = UserDefaults.standard.string(forKey: "shotClaimStart") {
+            draft = ClaimDraft()
+            draft.setCause(ClaimDraft.Cause(rawValue: start))
+            DispatchQueue.main.async { loaded = true }
+            return
+        }
+        #endif
         // Nur für automatische Bildschirmfotos (`-openClaim YES`): Einbruch, drei Stücke aus drei Räumen.
         if UserDefaults.standard.bool(forKey: "openClaim"), draft.isEmpty {
             draft.setCause(.burglary)
@@ -120,26 +157,66 @@ struct ClaimView: View {
                 Text(title).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if let cause = draft.cause {
-                    Button { editCause = true } label: {
-                        HStack(spacing: 6) {
-                            Text(T("claim.when", cause.title, draft.date.dayText))
-                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
-                        }
-                        .font(.body).foregroundStyle(Tone.mute)
-                        .multilineTextAlignment(.leading)
-                        .frame(minHeight: 44, alignment: .top)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressDim())
-                    .accessibilityHint(T("claim.cause"))
-                    .accessibilityIdentifier("claim.cause")
-                }
+                causeLine
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            RoundButton(symbol: "xmark", label: T("common.close")) { dismiss() }
-                .accessibilityIdentifier("claim.close")
+            closeButton
         }
+    }
+
+    private var closeButton: some View {
+        RoundButton(symbol: "xmark", label: T("common.close")) { dismiss() }
+            .accessibilityIdentifier("claim.close")
+    }
+
+    /// Ursache und Tag; Antippen ändert beides.
+    @ViewBuilder private var causeLine: some View {
+        if let cause = draft.cause {
+            Button { editCause = true } label: {
+                HStack(spacing: 6) {
+                    Text(T("claim.when", cause.title, draft.date.dayText))
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                }
+                .font(.body).foregroundStyle(Tone.mute)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44, alignment: .top)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressDim())
+            .accessibilityHint(T("claim.cause"))
+            .accessibilityIdentifier("claim.cause")
+        }
+    }
+
+    /// Neue Gestaltung: Überschrift ist, was jetzt sofort zu tun ist, mit dem ganzen Text dazu.
+    private func urgentHead(_ step: ClaimDraft.Step, number: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    causeLine
+                    PageTitle(step.title)
+                }
+                closeButton
+            }
+            Text(step.detail).font(.body).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+            Text(T("claim.step", "\(number)", "\(draft.steps.count)")).font(.subheadline).foregroundStyle(Tone.mute)
+                .padding(.top, 6)
+        }
+    }
+
+    private func stepButton(_ step: ClaimDraft.Step) -> some View {
+        Button {
+            Haptics.tick()
+            draft.done.insert(step)
+            if let next = draft.urgentStep { AccessibilityNotification.Announcement(next.step.title).post() }
+        } label: {
+            ActionLabel(text: T("claim.step.next"), symbol: "checkmark")
+        }
+        .buttonStyle(MainButton())
+        .accessibilityHint(step.title)
+        .accessibilityIdentifier("claim.step.next")
     }
 
     private var causeBlock: some View {
@@ -166,9 +243,27 @@ struct ClaimView: View {
 
     // MARK: Wohnung
 
+    /// Ohne diesen Weg käme man mit leerer Liste hier nicht weiter.
+    private var manualRow: some View {
+        LineRow(title: T("roomdetail.manual"), action: addByHand)
+            .accessibilityIdentifier("claim.manual")
+    }
+
+    private func addByHand() {
+        let room = RoomSetup.firstEmpty(rooms) ?? rooms.first ?? RoomSetup.add(.other, to: rooms, context: context)
+        let item = Item(name: "", category: .other)
+        context.insert(item)
+        item.room = room
+        added = item
+    }
+
     @ViewBuilder private var affected: some View {
         if filled.isEmpty {
-            Text(T("claim.what.empty")).font(.body).foregroundStyle(Tone.mute)
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("claim.what.empty")).font(.body).foregroundStyle(Tone.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                manualRow
+            }
         } else {
             let hit = draft.selectedIDs
             FloorPlanView(rooms: rooms.map { PlanRoom(room: $0, value: draft.caption(for: $0), hit: hit) }, labels: !big, showsPlus: false) { id in
@@ -191,7 +286,8 @@ struct ClaimView: View {
             } else if !filled.isEmpty {
                 Text(T("claim.what.d")).font(.callout).foregroundStyle(Tone.mute).padding(.vertical, 14)
             }
-            if draft.cause != nil, let next = draft.nextStep {
+            // Sonst stünde derselbe Schritt oben und hier.
+            if urgent == nil, draft.cause != nil, let next = draft.nextStep {
                 LineRow(title: T("claim.next", next.step.title), detail: T("claim.step", "\(next.number)", "\(draft.steps.count)"), symbol: "chevron.down") {
                     if reduceMotion {
                         reader.scrollTo(Self.stepsMark, anchor: .top)

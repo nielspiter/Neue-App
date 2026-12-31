@@ -518,3 +518,8 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"claim.danger" = "Bei Gefahr: zuerst raus, dann den Notruf wählen.";
+"claim.start.1" = "Das Dringende Schritt für Schritt erledigen";
+"claim.start.2" = "Markieren oder eintragen, was betroffen ist";
+"claim.start.3" = "Schadensliste als PDF weitergeben";
+"claim.step.next" = "Erledigt, weiter";

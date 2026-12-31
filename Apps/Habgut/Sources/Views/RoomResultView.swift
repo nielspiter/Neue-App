@@ -16,7 +16,11 @@ struct RoomResultView: View {
     /// Raum, für den fotografiert wurde, sonst nil.
     let target: Room?
     let onRetake: () -> Void
+    /// Ohne Foto weiter: eine Sache von Hand eintragen.
+    let onByHand: () -> Void
     let onDone: (Room?) -> Void
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     @State private var pick: ResultPick
     /// Ausschnitte für den Vergleich mit einer Sache, die es vielleicht schon gibt.
@@ -33,12 +37,13 @@ struct RoomResultView: View {
     enum Leave { case close, retake }
 
     init(images: [UIImage], analysis: InventoryAnalysis, isDemo: Bool, target: Room?, onRetake: @escaping () -> Void,
-         onDone: @escaping (Room?) -> Void) {
+         onByHand: @escaping () -> Void, onDone: @escaping (Room?) -> Void) {
         self.images = images
         self.analysis = analysis
         self.isDemo = isDemo
         self.target = target
         self.onRetake = onRetake
+        self.onByHand = onByHand
         self.onDone = onDone
         // Nur „sicher erkannt“ ist vorab angehakt; alles andere hakt der Nutzer einzeln ab (Messlatte Nr. 37).
         _pick = State(initialValue: ResultPick(analysis.items))
@@ -60,7 +65,13 @@ struct RoomResultView: View {
 
     var body: some View {
         Group {
-            if analysis.isUsable { content } else { notRecognised }
+            if analysis.isUsable {
+                content
+            } else if LookVariant.shown(lookRaw) == .bold {
+                NothingFoundPage(image: images.first, note: analysis.note, onRetake: onRetake, onByHand: onByHand) { onDone(nil) }
+            } else {
+                notRecognised
+            }
         }
         .background(Tone.page.ignoresSafeArea())
         .onAppear(perform: prepare)

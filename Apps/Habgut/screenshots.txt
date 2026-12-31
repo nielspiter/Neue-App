@@ -41,6 +41,19 @@ n-02-leer -shotStage 2 -seedEmpty YES -startTab home -lookVariant bold
 n-02-gross -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 n-02-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -app.language pl
 
+# Neue Gestaltung: Schadensakte am Anfang (erst Ursache, dann das Dringende) und „kein Hausrat zu erkennen“, je heute und neu
+13-schaden-start -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause
+13-schaden-start-neu -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause -lookVariant bold
+13-schaden-start-neu-gross -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-schaden-dringend -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water
+13-schaden-dringend-neu -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold
+13-schaden-dringend-neu-gross -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-schaden-leer-neu -shotStage 2 -seedEmpty YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold
+13-nichts-erkannt -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES
+13-nichts-erkannt-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold
+13-nichts-erkannt-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-nichts-erkannt-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold -app.language pl
+
 # Größte Schrift
 07-zuhause-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -66,6 +79,9 @@ n-02-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -app.languag
 
 # Dunkel
 dark
+13-schaden-start-neu-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause -lookVariant bold
+13-schaden-dringend-neu-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold
+13-nichts-erkannt-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold
 08-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home
 n-08-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 08-einstieg-dunkel -shotStage 0
@@ -132,3 +148,6 @@ klein-10-sicherung -shotStage 2 -seedDemo YES -startTab check -openFiles YES
 klein-05-beleg-anzahl -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -shotReceipt count
 klein-10-sicherung-rueckfrage -shotStage 2 -seedDemo YES -startTab check -openFiles YES -shotRestore YES
 klein-11-ich -shotStage 2 -seedDemo YES -startTab profile
+klein-13-schaden-start-neu -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause -lookVariant bold
+klein-13-schaden-dringend-neu -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold
+klein-13-nichts-erkannt-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold

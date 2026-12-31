@@ -518,3 +518,8 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"claim.danger" = "W razie zagrożenia: najpierw wyjdź, potem zadzwoń na numer alarmowy.";
+"claim.start.1" = "Załatwić pilne sprawy krok po kroku";
+"claim.start.2" = "Zaznaczyć lub wpisać, czego dotyczy szkoda";
+"claim.start.3" = "Przekazać listę szkód w PDF";
+"claim.step.next" = "Zrobione, dalej";
