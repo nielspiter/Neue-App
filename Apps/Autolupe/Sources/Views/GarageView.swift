@@ -7,6 +7,8 @@ struct GarageView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Gemessene Höhe der roten Warnung in der neuen Gestaltung.
+    @State private var noticeHeight: CGFloat = 0
     @Binding var sheet: LupeSheet?
     /// Rundgang eines Autos beginnen (Auto-ID), optional gleich an einer Station.
     let openWalk: (UUID, StationID?) -> Void
@@ -144,13 +146,15 @@ struct GarageView: View {
 
     @ViewBuilder
     private func boldFile(_ car: Car, _ inspection: Inspection) -> some View {
-        WalkBoard(inspection: inspection, paint: car.paint, form: car.form, items: items(inspection, car.form),
+        WalkBoard(inspection: inspection, paint: car.paint, form: car.form, items: items(inspection, car.form), notice: noticeHeight,
                   photo: { boardPhoto($0, inspection) }, onTap: { openTile($0, inspection) })
             .padding(.top, 10)
         // „Nicht weiterfahren“: erst die Warnung, gleich darunter die Taste, dann alles Weitere.
         let isStopped: Bool = !inspection.driveStops.isEmpty
         if isStopped {
-            StopNotice(stops: inspection.driveStops).padding(.top, 8)
+            StopNotice(stops: inspection.driveStops, isTight: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { noticeHeight = $0 }
+                .padding(.top, 8)
             mainButton(car, inspection).padding(.top, 10)
         }
         otherIssues(inspection)

@@ -144,6 +144,34 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Lange Warnung: Die Tafel gibt Höhe ab, bleibt aber tippbar, und der Ring steht über dem Schild.
+    func testBoardGivesRoomToALongWarning() {
+        XCTAssertEqual(BoardSizes.height(screen: 590, notice: 165), 232, "SE")
+        XCTAssertEqual(BoardSizes.height(screen: 753, notice: 120), BoardSizes.height(screen: 753))
+        XCTAssertEqual(BoardSizes.height(screen: 753, notice: 220), BoardSizes.height(screen: 753) - 60)
+        for height in [CGFloat(232), 248, 276, 373] {
+            let area = CGSize(width: 335, height: height)
+            for focus in StationID.allCases {
+                let sizes = BoardSizes(area: area, gap: 6, focus: focus)
+                for station in StationID.allCases {
+                    XCTAssertGreaterThanOrEqual(sizes.size(station).height, 44, "\(focus.rawValue) \(station.rawValue)")
+                }
+                let left: [StationID] = [.fenderFL, .sideL, .rearL, .engine]
+                let tall: CGFloat = left.map { sizes.size($0).height }.reduce(0, +) + 18
+                XCTAssertEqual(tall, height, accuracy: 0.5, focus.rawValue)
+                let box: CGSize = sizes.size(focus)
+                let tag: CGFloat = TilePhoto.tag(box.height)
+                let free = CGSize(width: box.width, height: box.height - tag)
+                for y in [CGFloat(0.02), 0.5, 0.98] {
+                    let spot = CGPoint(x: 0.4, y: y)
+                    let rect = SpotCrop.imageRect(image: CGSize(width: 1040, height: 780), box: box, spot: spot, zoom: 1.5, lift: tag / 2)
+                    let center = SpotCrop.ringCenter(imageRect: rect, box: free, spot: spot, ring: TilePhoto.ring)
+                    XCTAssertLessThanOrEqual(center.y + TilePhoto.ring / 2, free.height, "\(height) \(focus.rawValue)")
+                }
+            }
+        }
+    }
+
     func testFocusOnlyInACompleteWalkWithDamage() {
         var inspection = complete()
         XCTAssertEqual(StationTile.focus(in: inspection), .fenderFR)

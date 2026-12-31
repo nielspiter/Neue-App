@@ -481,24 +481,27 @@ struct PhotoCloseButton: View {
 /// Unterschied bleibt so auch ohne Farbe erkennbar.
 struct StopNotice: View {
     let stops: [DriveStop]
+    /// Unter der Tafel der Garage: enger gesetzt, der Wortlaut bleibt ganz.
+    var isTight = false
 
     var body: some View {
         if !stops.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: isTight ? 4 : 8) {
                 LupeStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "exclamationmark.octagon.fill").font(.title3.weight(.bold)).accessibilityHidden(true)
                     Text(DriveStop.title(stops)).lupe(.head)
                     LupeSpacer()
                 }
                 ForEach(stops, id: \.self) { stop in
-                    Text(stop.text).font(.body.weight(.semibold))
-                    if stop.isBrakeLight { Text(T("stop.handbrake")).font(.body) }
+                    Text(stop.text).font((isTight ? Font.callout : Font.body).weight(.semibold))
+                    if stop.isBrakeLight { Text(T("stop.handbrake")).font(isTight ? .callout : .body) }
                 }
             }
             .foregroundStyle(Lupe.onAc)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
+            .padding(.horizontal, isTight ? 14 : 16)
+            .padding(.vertical, isTight ? 12 : 16)
             .background(Lupe.warn, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
             .accessibilityElement(children: .combine)
         }
