@@ -3,9 +3,9 @@ import UIKit
 import PhotoCore
 
 // Neue Gestaltung von „Start“ (`LookVariant.bold`), Raum in Arbeit: das Zimmer mit einer einzigen Stelle, von ihr eine Linie hinunter
-// zum Feld des Schritts in der Strecke. Im Feld steht der Preis.
+// zum Feld dieses Schritts in der Schrittleiste. Darunter in Worten, wie viele Schritte erledigt sind.
 
-/// Wo die Stelle liegt, wo die Linie ankommt und ob der Preis ins Feld passt. Reine Rechnung, ohne Oberfläche.
+/// Wo die Stelle liegt und wo die Linie ankommt. Reine Rechnung, ohne Oberfläche.
 enum LotRechnung {
     /// So weit innen im Feld kommt eine Linie mit Knick an.
     static let inset: CGFloat = 14
@@ -14,18 +14,18 @@ enum LotRechnung {
 
     struct Weg: Equatable {
         let point: CGPoint
-        /// Wo die Linie auf die Strecke trifft.
+        /// Wo die Linie auf die Schrittleiste trifft.
         let end: CGFloat
         var isBent: Bool { abs(end - point.x) > 0.5 }
     }
 
-    /// Von wo bis wo jedes Feld der Strecke reicht.
-    static func fields(_ layout: BandLayout, gap: CGFloat = 2) -> [ClosedRange<CGFloat>] {
-        var start: CGFloat = 0
-        return layout.widths.map { width in
-            let field: ClosedRange<CGFloat> = start...(start + max(width, 0))
-            start += max(width, 0) + gap
-            return field
+    /// Von wo bis wo jedes Feld der Schrittleiste reicht: alle gleich breit, unabhängig vom Preis.
+    static func fields(_ count: Int, total: CGFloat, gap: CGFloat = 3) -> [ClosedRange<CGFloat>] {
+        guard count > 0 else { return [] }
+        let width: CGFloat = max((total - gap * CGFloat(count - 1)) / CGFloat(count), 0)
+        return (0..<count).map { index in
+            let start: CGFloat = CGFloat(index) * (width + gap)
+            return start...(start + width)
         }
     }
 
@@ -46,24 +46,12 @@ enum LotRechnung {
         return CGPoint(x: min(max((place - wanted) / over, 0), 1), y: usual.y)
     }
 
-    /// Senkrecht, wo die Stelle über ihrem Feld steht, sonst mit einem Knick kurz über der Strecke.
+    /// Senkrecht, wo die Stelle über ihrem Feld steht, sonst mit einem Knick kurz über der Schrittleiste.
     static func weg(_ point: CGPoint, field: ClosedRange<CGFloat>, frame: CGSize) -> Weg {
         let x: CGFloat = min(max(point.x, inset), max(frame.width - inset, inset))
         let y: CGFloat = min(max(point.y, inset), max(frame.height - bend, inset))
         let isOver: Bool = x >= field.lowerBound + 4 && x <= field.upperBound - 4
         return Weg(point: CGPoint(x: x, y: y), end: isOver ? x : nearest(x, in: field))
-    }
-
-    /// Platz für Schrift in einem Feld. Läuft die rote Grenze des Budgets hindurch, nur die größere Seite davon.
-    static func textArea(_ field: ClosedRange<CGFloat>, mark: CGFloat?) -> ClosedRange<CGFloat> {
-        guard let mark, mark > field.lowerBound, mark < field.upperBound else { return field }
-        let isLeft: Bool = mark - field.lowerBound >= field.upperBound - mark
-        return isLeft ? field.lowerBound...max(mark - 2, field.lowerBound) : min(mark + 2, field.upperBound)...field.upperBound
-    }
-
-    /// Größte Schrift, in der der Text mit 6 % Luft und etwas Rand in die Breite passt; `nil`: Er gehört unter den Namen.
-    static func fitting(_ text: String, sizes: [CGFloat], width: CGFloat) -> CGFloat? {
-        sizes.first { size in self.width(text, size: size) * 1.06 + 12 <= width }
     }
 
     /// Schriftgröße, in der auch das längste Wort in die Zeile passt: Kein Wort bricht im Wort.
@@ -77,17 +65,6 @@ enum LotRechnung {
     static func width(_ text: String, size: CGFloat) -> CGFloat {
         let font: UIFont = UIFont(name: Grundriss.strongFont, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
         return (text as NSString).size(withAttributes: [.font: font]).width
-    }
-
-    /// Schriftgröße des Preises im Feld des gewählten Schritts. `nil`: zu schmal, erledigt, schon bezahlt oder sehr große Schrift.
-    /// Dann steht er unter dem Namen.
-    static func priceSize(changes: [InteriorProposal.Change], budget: Int, done: Set<Int>, selected: Int?, total: CGFloat,
-                          isLarge: Bool, isTight: Bool) -> CGFloat? {
-        guard !isLarge, let selected, changes.indices.contains(selected), !done.contains(selected), changes[selected].paid == nil else { return nil }
-        let layout: BandLayout = Budgetstrecke.layout(changes, budget: budget, total: total, isLarge: isLarge)
-        let area: ClosedRange<CGFloat> = textArea(fields(layout)[selected], mark: layout.budgetMark)
-        let sizes: [CGFloat] = isTight ? [18, 16] : [21, 18, 16]
-        return fitting(changes[selected].priceText, sizes: sizes, width: area.upperBound - area.lowerBound)
     }
 }
 
@@ -134,7 +111,7 @@ struct EndeText: View {
 /// Name des Schritts, groß und immer in ganzen Wörtern. Mit Pfeil, wenn Antippen die Einzelheiten öffnet.
 struct SchrittName: View {
     let title: String
-    /// Preis, wenn er nicht im Feld der Strecke steht.
+    /// Preis des Schritts.
     var note: String?
     var hasArrow = false
     var isTight = false
@@ -168,21 +145,18 @@ struct SchrittName: View {
     }
 }
 
-/// Das eigene Zimmer, eine Stelle und die Linie zu ihrem Feld in der Strecke darunter. `height` gilt für Foto und Strecke zusammen.
+/// Das eigene Zimmer, eine Stelle und die Linie zu ihrem Feld in der Schrittleiste darunter. `height` gilt für beides zusammen.
 struct RaumMitLot: View {
     let room: SavedRoom
     let selected: Int?
     let height: CGFloat
-    /// Preis im Feld, in dieser Größe.
-    let priceSize: CGFloat?
-    var isTight = false
     let onSelect: (Int) -> Void
     let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.uhrHoehe) private var clock
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var bar: CGFloat { isTight ? 46 : 52 }
+    private var bar: CGFloat { isLarge ? 14 : 10 }
 
     var body: some View {
         GeometryReader { geo in block(geo.size.width) }
@@ -198,8 +172,7 @@ struct RaumMitLot: View {
 
     private func ziel(_ changes: [InteriorProposal.Change], image: UIImage?, frame: CGSize) -> Ziel? {
         guard let image, let selected, changes.indices.contains(selected), let spot = changes[selected].spot, spot.isVisible else { return nil }
-        let layout: BandLayout = Budgetstrecke.layout(changes, budget: room.budget, total: frame.width, isLarge: isLarge)
-        let fields: [ClosedRange<CGFloat>] = LotRechnung.fields(layout)
+        let fields: [ClosedRange<CGFloat>] = LotRechnung.fields(changes.count, total: frame.width)
         guard fields.indices.contains(selected) else { return nil }
         let field: ClosedRange<CGFloat> = fields[selected]
         let anchor: CGPoint = LotRechnung.anchor(spot, field: field, image: image.size, frame: frame)
@@ -216,8 +189,10 @@ struct RaumMitLot: View {
         return ZStack(alignment: .topLeading) {
             VStack(spacing: 0) {
                 photo(image, frame: frame, ziel: ziel)
-                Budgetstrecke(changes: changes, budget: room.budget, done: room.done, selected: selected, tallness: bar, priceSize: priceSize,
-                              onSelect: onSelect)
+                if !changes.isEmpty {
+                    SchrittLeiste(changes: changes, stand: room.budgetStand, done: room.done, selected: selected, height: bar, onSelect: onSelect)
+                        .padding(.top, 2)
+                }
             }
             if let ziel {
                 LotLinie(weg: ziel.weg, bottom: frame.height + 2, bend: frame.height - LotRechnung.bend, isDone: ziel.isDone)
@@ -261,6 +236,99 @@ struct RaumMitLot: View {
         return FotoPille(title: room.name, hint: T("ideas.open"), id: "ideas.active", action: onOpen)
             .frame(maxWidth: max(most, 120), alignment: isRight ? .trailing : .leading)
             .frame(width: width, alignment: isRight ? .trailing : .leading)
+    }
+}
+
+/// Ein gleich breites Feld je Schritt: blau erledigt, schwarz jetzt dran, grau kommt noch. Antippen wählt den Schritt.
+/// Was die Felder zählen, steht darunter in Worten (`plan.progress`); VoiceOver liest beides hier.
+struct SchrittLeiste: View {
+    let changes: [InteriorProposal.Change]
+    let stand: BudgetStand
+    let done: Set<Int>
+    let selected: Int?
+    let height: CGFloat
+    let onSelect: (Int) -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            let fields: [ClosedRange<CGFloat>] = LotRechnung.fields(changes.count, total: geo.size.width)
+            HStack(spacing: 3) {
+                ForEach(changes.indices, id: \.self) { index in
+                    field(index).frame(width: fields[index].upperBound - fields[index].lowerBound)
+                }
+            }
+        }
+        .frame(height: height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("plan.progress", done.count, changes.count))
+        .accessibilityValue(value)
+        .accessibilityAdjustableAction { step($0) }
+    }
+
+    private func field(_ index: Int) -> some View {
+        let isDone: Bool = done.contains(index)
+        let isNow: Bool = selected == index
+        let color: Color = isDone ? Grundriss.done : (isNow ? Grundriss.ink : Grundriss.later)
+        return Rectangle().fill(color)
+            .overlay {
+                // Ein erledigter Schritt, der gerade angesehen wird, bekommt einen Rahmen.
+                if isDone, isNow { Rectangle().strokeBorder(Grundriss.ink, lineWidth: 3) }
+            }
+            .contentShape(TippForm())
+            .onTapGesture { onSelect(index) }
+    }
+
+    /// VoiceOver nennt zuerst den gewählten Schritt.
+    private var value: String {
+        guard let selected, changes.indices.contains(selected) else { return stand.spoken }
+        return [T("start.step", selected + 1, changes.count), changes[selected].title, stand.spoken].joined(separator: ", ")
+    }
+
+    private func step(_ direction: AccessibilityAdjustmentDirection) {
+        let now: Int = selected ?? 0
+        switch direction {
+        case .increment: onSelect(min(now + 1, changes.count - 1))
+        case .decrement: onSelect(max(now - 1, 0))
+        @unknown default: break
+        }
+    }
+}
+
+/// Die Felder sind flach, antippen lassen sie sich trotzdem auf mindestens 44 Punkt Höhe: das meiste davon über dem Foto.
+private struct TippForm: Shape {
+    func path(in rect: CGRect) -> Path {
+        let area = CGRect(x: rect.minX, y: rect.minY - 24, width: rect.width, height: rect.height + 34)
+        return Path(area)
+    }
+}
+
+/// Über dem Budget: Betrag in Textgröße mit Warnzeichen, darunter der Weg zu den Preisen aller Schritte.
+struct UeberBudget: View {
+    let line: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Grundriss.warn).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(line).font(Grundriss.strong).foregroundStyle(Grundriss.warn)
+                    Text(T("start.over.fix")).font(Grundriss.body).foregroundStyle(Grundriss.ink)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").foregroundStyle(Grundriss.ink).accessibilityHidden(true)
+            }
+            .font(.system(size: 16, weight: .semibold))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityIdentifier("ideas.over")
     }
 }
 

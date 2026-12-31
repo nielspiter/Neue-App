@@ -476,3 +476,4 @@
 "plan.example.d" = "Nach dem ersten Foto stehen hier die Schritte für Ihr Zimmer. So sieht das aus:";
 "start.left" = "Am Ende bleiben";
 "start.left.of" = "%@ von %@";
+"start.over.fix" = "Schritte und Preise prüfen";

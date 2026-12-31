@@ -308,15 +308,11 @@ struct Budgetstrecke: View {
     var isSlim = false
     /// Etwas höher, neue Gestaltung des Beispielzimmers.
     var isTall = false
-    /// Eigene Höhe, neue Gestaltung von „Start“.
-    var tallness: CGFloat?
-    /// Im Feld des gewählten Schritts steht sein Preis in dieser Größe statt der Nummer.
-    var priceSize: CGFloat?
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var height: CGFloat { tallness ?? (isSlim ? 18 : (isLarge ? 46 : (isTall ? 40 : 34))) }
+    private var height: CGFloat { isSlim ? 18 : (isLarge ? 46 : (isTall ? 40 : 34)) }
     private var stand: BudgetStand { BudgetStand(changes: changes, done: done, budget: budget) }
 
     var body: some View {
@@ -350,7 +346,7 @@ struct Budgetstrecke: View {
         }
     }
 
-    /// Breite der Felder; dieselbe Rechnung für die Strecke, die Linie aus dem Foto und den Platz für den Preis.
+    /// Breite der Felder; reine Rechnung.
     static func layout(_ changes: [InteriorProposal.Change], budget: Int, total: CGFloat, isLarge: Bool, isSlim: Bool = false) -> BandLayout {
         let minimum: CGFloat = isSlim ? 14 : (isLarge ? 42 : 26)
         return BandLayout(changes.map(BandLayout.value), budget: budget, total: total, minimum: minimum)
@@ -360,7 +356,7 @@ struct Budgetstrecke: View {
         let layout: BandLayout = Self.layout(changes, budget: budget, total: total, isLarge: isLarge, isSlim: isSlim)
         return HStack(spacing: 2) {
             ForEach(changes.indices, id: \.self) { index in
-                field(index, inset(index, layout)).frame(width: layout.widths[index])
+                field(index).frame(width: layout.widths[index])
             }
             if layout.rest > 0 { Rectangle().fill(Grundriss.card).frame(width: layout.rest) }
         }
@@ -371,15 +367,7 @@ struct Budgetstrecke: View {
         }
     }
 
-    /// Läuft die rote Grenze durch das gewählte Feld, rückt die Schrift daneben (nur neue Gestaltung von „Start“).
-    private func inset(_ index: Int, _ layout: BandLayout) -> EdgeInsets {
-        guard tallness != nil, index == selected else { return EdgeInsets() }
-        let field: ClosedRange<CGFloat> = LotRechnung.fields(layout)[index]
-        let area: ClosedRange<CGFloat> = LotRechnung.textArea(field, mark: layout.budgetMark)
-        return EdgeInsets(top: 0, leading: area.lowerBound - field.lowerBound, bottom: 0, trailing: field.upperBound - area.upperBound)
-    }
-
-    private func field(_ index: Int, _ inset: EdgeInsets) -> some View {
+    private func field(_ index: Int) -> some View {
         let isDone = done.contains(index)
         let isNow = selected == index
         return Rectangle().fill(isDone ? Grundriss.done : (isNow ? Grundriss.ink : Grundriss.later))
@@ -391,16 +379,9 @@ struct Budgetstrecke: View {
                 if !isSlim {
                     if isDone {
                         Image(systemName: "checkmark").font(.system(size: isLarge ? 18 : 13, weight: .bold)).foregroundStyle(Grundriss.onDone)
-                    } else if isNow, let priceSize {
-                        Text(changes[index].priceText).font(.custom(Grundriss.strongFont, fixedSize: priceSize))
-                            .foregroundStyle(Grundriss.onInk)
-                            .lineLimit(1)
-                            .fixedSize()
-                            .padding(inset)
                     } else {
                         Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: isLarge ? 22 : 15))
                             .foregroundStyle(isNow ? Grundriss.onInk : Grundriss.ink)
-                            .padding(inset)
                     }
                 }
             }

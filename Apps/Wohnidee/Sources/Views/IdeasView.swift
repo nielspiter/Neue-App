@@ -18,7 +18,7 @@ struct IdeasView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var newPhoto: SavedRoom?
-    /// In der Strecke angetippter Schritt; ohne Auswahl der nächste offene.
+    /// In der Leiste angetippter Schritt; ohne Auswahl der nächste offene.
     @State private var picked: Int?
     @State private var viewing: StepTarget?
     @State private var paying: StepTarget?
@@ -121,18 +121,25 @@ struct IdeasView: View {
 
     // MARK: Raum in Arbeit, neue Gestaltung
 
-    /// Das ganze Zimmer mit einer Stelle, die Linie führt zu ihrem Feld mit dem Preis. Darunter der Name, was am Ende bleibt, ein Knopf.
+    /// Das ganze Zimmer mit einer Stelle, die Linie führt zu ihrem Feld in der Schrittleiste. Darunter, wie viele Schritte erledigt sind,
+    /// Name und Preis des gewählten, was am Ende bleibt, ein Knopf.
     private func workingBold(_ room: SavedRoom) -> some View {
         let focus: Int? = Self.focus(room, picked: picked)
         let changes: [InteriorProposal.Change] = room.proposal?.changes ?? []
-        let priceSize: CGFloat? = LotRechnung.priceSize(changes: changes, budget: room.budget, done: room.done, selected: focus,
-                                                        total: UIScreen.main.bounds.width, isLarge: isLarge, isTight: isTight)
         let least: CGFloat = isTight ? 290 : 320
         return FotoSeite(height: isLarge ? .fills(least: 320, most: 390) : .fills(least: least, most: 620)) { height in
-            RaumMitLot(room: room, selected: focus, height: height, priceSize: priceSize, isTight: isTight, onSelect: pick) { onOpen(room) }
+            RaumMitLot(room: room, selected: focus, height: height, onSelect: pick) { onOpen(room) }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                stepBold(room, changes, focus, showsPrice: priceSize == nil)
+                if !changes.isEmpty {
+                    // „2 von 5 erledigt“; VoiceOver liest es an der Leiste.
+                    Text(T("plan.progress", room.done.count, changes.count)).font(Grundriss.body).foregroundStyle(Grundriss.ink)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, isTight ? 6 : 12)
+                        .accessibilityHidden(true)
+                }
+                stepBold(room, changes, focus)
                 if room.stepCount > 0 { ending(room) }
                 if canAddProgress(room) {
                     Hairline().padding(.top, isTight ? 8 : 14)
@@ -141,7 +148,7 @@ struct IdeasView: View {
                 SchrittZurueck(room: room, onChange: onChange)
             }
             .padding(.horizontal, Grundriss.gutter)
-            .padding(.top, isTight ? 14 : 24)
+            .padding(.top, isTight ? 10 : 14)
             .padding(.bottom, 4)
         }
         .festerFuss { action(room, focus) }
@@ -149,12 +156,12 @@ struct IdeasView: View {
 
     /// Antippen öffnet Maße, Suchwörter, Beispielstück und Sicherheitshinweise.
     @ViewBuilder
-    private func stepBold(_ room: SavedRoom, _ changes: [InteriorProposal.Change], _ focus: Int?, showsPrice: Bool) -> some View {
+    private func stepBold(_ room: SavedRoom, _ changes: [InteriorProposal.Change], _ focus: Int?) -> some View {
         if let focus, changes.indices.contains(focus) {
             let change = changes[focus]
             let price: String = change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText
             Button { viewing = StepTarget(room: room, index: focus) } label: {
-                SchrittName(title: change.title, note: showsPrice ? price : nil, hasArrow: true, isTight: isTight)
+                SchrittName(title: change.title, note: price, hasArrow: true, isTight: isTight)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(change.title + ", " + price)
@@ -173,7 +180,11 @@ struct IdeasView: View {
 
     @ViewBuilder private func ending(_ room: SavedRoom) -> some View {
         let line = EndeZeile(room.budgetStand)
-        if !line.isEmpty { EndeText(line: line).padding(.top, isTight ? 8 : 12) }
+        if line.isOver {
+            UeberBudget(line: line.strong) { onOpen(room) }.padding(.top, isTight ? 8 : 14)
+        } else if !line.isEmpty {
+            EndeText(line: line).padding(.top, isTight ? 8 : 12)
+        }
     }
 
     // MARK: Raum in Arbeit, bisherige Gestaltung

@@ -3,7 +3,7 @@ import PhotoCore
 import XCTest
 @testable import Wohnidee
 
-/// Neue Gestaltung von „Start“: eine Stelle im Foto, die Linie zu ihrem Feld, der Preis im Feld oder unter dem Namen.
+/// Neue Gestaltung von „Start“: eine Stelle im Foto, die Linie zu ihrem Feld in der Schrittleiste, darunter der Stand in Worten.
 @MainActor
 final class LotTests: XCTestCase {
     private let photo = CGSize(width: 1536, height: 1152)
@@ -18,21 +18,17 @@ final class LotTests: XCTestCase {
         return list
     }
 
-    private func fields(_ changes: [InteriorProposal.Change], budget: Int, width: CGFloat) -> [ClosedRange<CGFloat>] {
-        LotRechnung.fields(Budgetstrecke.layout(changes, budget: budget, total: width, isLarge: false))
-    }
-
     private func weg(_ spot: PhotoSpot, _ field: ClosedRange<CGFloat>, _ frame: CGSize) -> LotRechnung.Weg {
         let anchor = LotRechnung.anchor(spot, field: field, image: photo, frame: frame)
         return LotRechnung.weg(SpotMap.position(spot, image: photo, frame: frame, anchor: anchor), field: field, frame: frame)
     }
 
-    /// Vorhang, Tisch, Leuchte und Pflanze stehen gerade über ihrem Feld, auch auf dem kleinsten iPhone.
+    /// Tisch, Leuchte und Pflanze stehen gerade über ihrem Feld, auch auf dem kleinsten iPhone.
     func testLineIsStraightInTheExampleRoom() throws {
         let list = try changes()
         for frame in [air, small] {
-            let fields = self.fields(list, budget: 800, width: frame.width)
-            for index in 1..<5 {
+            let fields = LotRechnung.fields(list.count, total: frame.width)
+            for index in 2..<5 {
                 let way = weg(try XCTUnwrap(list[index].spot), fields[index], frame)
                 XCTAssertFalse(way.isBent, "Schritt \(index + 1), \(frame)")
                 XCTAssertTrue(fields[index].contains(way.end))
@@ -44,7 +40,7 @@ final class LotTests: XCTestCase {
     func testLineBendsToAFieldFurtherAway() throws {
         let list = try changes()
         for frame in [air, small] {
-            let fields = self.fields(list, budget: 800, width: frame.width)
+            let fields = LotRechnung.fields(list.count, total: frame.width)
             for spot in [PhotoSpot(x: 97, y: 60), PhotoSpot(x: 100, y: 100), PhotoSpot(x: 100, y: 0)] {
                 let way = weg(spot, fields[2], frame)
                 XCTAssertTrue(way.isBent)
@@ -59,30 +55,18 @@ final class LotTests: XCTestCase {
         let field: ClosedRange<CGFloat> = 100...104
         XCTAssertEqual(LotRechnung.nearest(300, in: field), 102)
         XCTAssertEqual(LotRechnung.nearest(0, in: field), 102)
-        XCTAssertTrue(LotRechnung.fields(BandLayout([], budget: 0, total: 300)).isEmpty)
+        XCTAssertTrue(LotRechnung.fields(0, total: 300).isEmpty)
     }
 
-    func testPriceStandsInTheFieldOnlyWhereItFits() throws {
-        var list = try changes()
-        func size(_ index: Int?, budget: Int = 800, done: Set<Int> = [0, 1], isLarge: Bool = false) -> CGFloat? {
-            LotRechnung.priceSize(changes: list, budget: budget, done: done, selected: index, total: 420, isLarge: isLarge, isTight: false)
+    /// Alle Felder gleich breit, gleich was die Schritte kosten; zusammen genau so breit wie das Foto.
+    func testStepsAreEquallyWide() {
+        for count in [1, 5, 10] {
+            let fields = LotRechnung.fields(count, total: 375)
+            XCTAssertEqual(fields.count, count)
+            let widths = fields.map { $0.upperBound - $0.lowerBound }
+            for width in widths { XCTAssertEqual(width, widths[0], accuracy: 0.01) }
+            XCTAssertEqual(fields[count - 1].upperBound, 375, accuracy: 0.01)
         }
-        XCTAssertEqual(size(2), 21)
-        XCTAssertNil(size(2, budget: 5000), "schmales Feld")
-        XCTAssertNil(size(2, isLarge: true), "größte Schrift: unter dem Namen")
-        XCTAssertNil(size(0), "erledigt")
-        XCTAssertNil(size(nil))
-        XCTAssertNil(size(9))
-        list[2].paid = 280
-        XCTAssertNil(size(2), "„bezahlt“ steht mit Wort unter dem Namen")
-    }
-
-    /// Die rote Grenze des Budgets läuft nicht durch den Preis.
-    func testPriceKeepsClearOfTheBudgetMark() {
-        XCTAssertEqual(LotRechnung.textArea(100...200, mark: 180), 100...178)
-        XCTAssertEqual(LotRechnung.textArea(100...200, mark: 120), 122...200)
-        XCTAssertEqual(LotRechnung.textArea(100...200, mark: 300), 100...200)
-        XCTAssertEqual(LotRechnung.textArea(100...200, mark: nil), 100...200)
     }
 
     func testNoWordBreaksInsideAWord() {

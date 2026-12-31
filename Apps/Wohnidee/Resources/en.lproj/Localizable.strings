@@ -476,3 +476,4 @@
 "plan.example.d" = "After your first photo, the steps for your room appear here. This is how it looks:";
 "start.left" = "Left at the end:";
 "start.left.of" = "%@ of %@";
+"start.over.fix" = "Check steps and prices";
