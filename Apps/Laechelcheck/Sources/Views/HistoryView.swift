@@ -201,7 +201,7 @@ struct HistoryView: View {
 
     private func delete(_ check: SmileCheck) {
         context.delete(check)
-        try? context.save()
+        guard context.sichernOderMelden() else { return }
         PhotoRhythm.replan(context)
     }
 }
@@ -255,7 +255,7 @@ struct PhotoPage: View {
     private func delete(_ check: SmileCheck) {
         dismiss()
         context.delete(check)
-        try? context.save()
+        guard context.sichernOderMelden() else { return }
         PhotoRhythm.replan(context)
     }
 }

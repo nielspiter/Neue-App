@@ -158,11 +158,13 @@ enum DemoSeries {
 /// Alles löschen, was die App selbst gespeichert hat.
 @MainActor
 enum AppReset {
-    static func wipe(context: ModelContext, badges: BadgeStore) {
+    /// `false`: Das Löschen ließ sich nicht sichern. Dann ist noch alles da, und die App sagt es.
+    @discardableResult
+    static func wipe(context: ModelContext, badges: BadgeStore, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         // Einzeln statt `delete(model:)`: Offene Listen (`@Query`) sehen die Löschung so sofort.
         for check in (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? [] { context.delete(check) }
         for entry in (try? context.fetch(FetchDescriptor<StainEntry>())) ?? [] { context.delete(entry) }
-        try? context.save()
+        guard write == nil ? context.sichernOderMelden() : context.sichern(write) else { return false }
         badges.reset()
         BrushLog.reset()
         DentistPlan.reset()
@@ -176,5 +178,6 @@ enum AppReset {
         SmileAlbum.clear()
         // Auch eine gerade laufende Planung findet danach keinen Bestand mehr.
         PhotoRhythm.replan(context)
+        return true
     }
 }

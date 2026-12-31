@@ -61,8 +61,7 @@ struct DiaryView: View {
 
     private func bringBack(_ entry: DiaryUndo) {
         Haptics.tick()
-        entry.restore(in: context)
-        removed = nil
+        if entry.restore(in: context) { removed = nil }
     }
 
     private var weekCounts: [(kind: StainKind, count: Int)] { StainLoad.weekCounts(diary) }
@@ -152,7 +151,7 @@ struct DiaryView: View {
     private func add(_ kind: StainKind) {
         Haptics.tick()
         context.insert(StainEntry(kind: kind))
-        try? context.save()
+        guard context.sichernOderMelden() else { return }
         let all = (try? context.fetch(FetchDescriptor<StainEntry>())) ?? []
         Achievements.evaluate(checks: checks, diary: all, badges: badges)
     }
@@ -165,9 +164,10 @@ struct DiaryView: View {
     }
 
     private func remove(_ entry: StainEntry) {
-        removed = DiaryUndo(kind: entry.kind, date: entry.date)
+        let undo = DiaryUndo(kind: entry.kind, date: entry.date)
         context.delete(entry)
-        try? context.save()
+        guard context.sichernOderMelden() else { return }
+        removed = undo
     }
 }
 

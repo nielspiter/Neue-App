@@ -482,10 +482,11 @@ struct DiaryUndo: Equatable {
     let kind: StainKind
     let date: Date
 
-    @MainActor
-    func restore(in context: ModelContext) {
+    /// `false`: nicht gesichert, dann bleibt „Rückgängig“ stehen.
+    @MainActor @discardableResult
+    func restore(in context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         context.insert(StainEntry(kind: kind, date: date))
-        try? context.save()
+        return write == nil ? context.sichernOderMelden() : context.sichern(write)
     }
 }
 

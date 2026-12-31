@@ -72,6 +72,20 @@ final class SpitzeTests: XCTestCase {
         XCTAssertTrue(try context.fetch(FetchDescriptor<SmileCheck>()).isEmpty)
     }
 
+    /// Lässt sich das Löschen oder Zurückholen nicht sichern, ist alles wie davor und gilt nicht als erledigt.
+    func testFailedDeleteAndUndoChangeNothing() throws {
+        struct Full: Error {}
+        let context = try makeContext(), old = UserDefaults.standard.object(forKey: Restorations.key)
+        defer { UserDefaults.standard.set(old, forKey: Restorations.key) }
+        context.insert(StainEntry(kind: .coffee))
+        XCTAssertTrue(context.sichern())
+        XCTAssertFalse(DiaryUndo(kind: .tea, date: .now).restore(in: context) { _ in throw Full() })
+        Restorations.note = "Krone"
+        XCTAssertFalse(AppReset.wipe(context: context, badges: BadgeStore(badges: AppRecipe.badges)) { _ in throw Full() })
+        XCTAssertEqual(try context.fetch(FetchDescriptor<StainEntry>()).map(\.kind), [.coffee])
+        XCTAssertEqual(Restorations.note, "Krone")
+    }
+
     func testOnlyAnUnsavedCountingResultAsksBeforeClosing() {
         XCTAssertTrue(ShadeResultView.asksBeforeClosing(isSaved: false, isMisleading: false))
         XCTAssertFalse(ShadeResultView.asksBeforeClosing(isSaved: true, isMisleading: false))
