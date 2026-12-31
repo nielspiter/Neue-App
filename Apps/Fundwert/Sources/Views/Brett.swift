@@ -724,10 +724,6 @@ struct Stufenwahl: View {
     let stufen: [Brettstufe]
     let eigene: String
     @Binding var auswahl: String
-    /// `true` = alle Stufen in voller Schriftfarbe, die gewählte mit blauem Strich wie ihr Klotz.
-    var gleichwertig = false
-
-    private var strich: Color { gleichwertig ? Inv.stamp : Inv.ink }
 
     private var gross: Bool { typeSize.isAccessibilitySize }
 
@@ -750,7 +746,7 @@ struct Stufenwahl: View {
             .padding(.vertical, gross ? 10 : 8)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             .overlay(alignment: .top) {
-                Rectangle().fill(gewaehlt && !gross ? strich : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1)
+                Rectangle().fill(gewaehlt && !gross ? Inv.ink : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1)
             }
             .contentShape(Rectangle())
         }
@@ -772,7 +768,7 @@ struct Stufenwahl: View {
                     .lineLimit(gross ? 2 : 1)
             }
         }
-        .foregroundStyle(gewaehlt || gleichwertig ? Inv.ink : Inv.blue)
+        .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
         .minimumScaleFactor(0.7)
         .multilineTextAlignment(.leading)
     }

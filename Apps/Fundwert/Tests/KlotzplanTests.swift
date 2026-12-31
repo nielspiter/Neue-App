@@ -39,7 +39,29 @@ final class KlotzplanTests: XCTestCase {
         XCTAssertEqual(used.bis, 400.0 / 600, accuracy: 0.001)
         XCTAssertEqual(used.frei.upperBound, good.von, accuracy: 0.001)
         XCTAssertEqual(good.von, 0.5, accuracy: 0.001)
-        XCTAssertLessThan(used.mitte, good.von, "300 € bleibt frei")
+        XCTAssertEqual(plan.kloetze.map(\.schrift), [.rechts, .auf, .auf])
+        XCTAssertEqual(plan.kanten, [40, 100, 150, 300, 400, 600])
+    }
+
+    /// Das Stück reicht nie über den Anfang des nächsten Klotzes („sehr gut“ beginnt bei 300 €) und nie über den Rand.
+    func testPieceNeverCoversTheNextStart() throws {
+        let narrow = plan(stufe("damaged", 5, 45), stufe("used", 95, 330), stufe("very_good", 300, 600))
+        for plan in [try XCTUnwrap(Klotzplan.von(try demo())), try XCTUnwrap(narrow)] {
+            for (index, klotz) in plan.kloetze.enumerated() {
+                let platz = klotz.stueckplatz
+                let next: CGFloat = index < 2 ? plan.kloetze[index + 1].von : 1
+                XCTAssertGreaterThanOrEqual(platz.mitte - platz.breite / 2, -0.001, klotz.id)
+                XCTAssertLessThanOrEqual(platz.mitte + platz.breite / 2, next + 0.001, klotz.id)
+                XCTAssertGreaterThanOrEqual(platz.breite, 0.15, klotz.id)
+            }
+        }
+    }
+
+    func testNameStandsOnOrBesideItsBlock() {
+        XCTAssertEqual(Klotzplan.schriftort(breite: 0.5, rechts: 0), .auf)
+        XCTAssertEqual(Klotzplan.schriftort(breite: 0.1, rechts: 0.8), .rechts)
+        XCTAssertEqual(Klotzplan.schriftort(breite: 0.25, rechts: 0), .auf)
+        XCTAssertNil(Klotzplan.schriftort(breite: 0.1, rechts: 0.1))
     }
 
     func testFallsBackToTheShelf() throws {
@@ -48,6 +70,8 @@ final class KlotzplanTests: XCTestCase {
         XCTAssertNil(Klotzplan(stufen: [mid], skala: Preisskala(ende: 600, currency: "EUR")), "nur ein Zustand")
         XCTAssertNil(plan(stufe("damaged", 10, 20), mid, top), "zu schmal")
         XCTAssertNil(plan(low, mid, stufe("very_good", 200, 600)), "überlappt stark")
+        XCTAssertNil(plan(low, stufe("used", 150, 400), stufe("very_good", 500, 590)), "kein Platz für Name und Spanne")
+        XCTAssertNil(plan(stufe("damaged", 5, 45), stufe("used", 60, 300), top), "kein Platz für das Stück")
         XCTAssertNil(plan(low, mid, stufe("very_good", 100, 300)), "sehr gut unter gebraucht")
         XCTAssertNil(plan(low, mid, stufe("very_good", 300, 600, "USD")), "andere Währung")
         XCTAssertNil(plan(stufe("damaged", 0, 0), mid, top), "ohne Betrag")
@@ -59,27 +83,49 @@ final class KlotzplanTests: XCTestCase {
         XCTAssertNil(Klotzplan.von(missing))
     }
 
-    /// Die Höhe zeigt nur die Reihenfolge: gleiche Stufen, unabhängig vom Betrag, und der nächste Klotz schaut immer hervor.
-    func testHeightIsOnlyTheOrder() {
+    /// Alle Klötze sind gleich hoch und verdecken sich nicht; jede Reihe ist groß genug zum Tippen und das Stück groß genug zum Erkennen.
+    func testRowsAreEqualAndTappable() {
         for schirm in [667, 812, 852, 912, 956] as [CGFloat] {
-            let masse = Klotzmasse(szene: Klotzmasse.szene(bildschirm: schirm))
-            let eins = masse.hoehe(1) - masse.hoehe(0), zwei = masse.hoehe(2) - masse.hoehe(1)
-            XCTAssertEqual(eins, zwei, accuracy: 0.001)
-            XCTAssertGreaterThan(eins, masse.tiefe)
-            XCTAssertGreaterThan(masse.stueck, 75, "\(schirm)")
-            XCTAssertLessThanOrEqual(masse.stand(2) + masse.stueck, masse.szene + 0.001)
+            for schrift in [1, 1.6] as [CGFloat] {
+                let masse = Klotzmasse(bildschirm: schirm, schrift: schrift)
+                XCTAssertGreaterThanOrEqual(masse.reihe, 44)
+                XCTAssertGreaterThan(masse.reihe, masse.vorn + masse.tiefe)
+                XCTAssertEqual(masse.stand(2) - masse.stand(1), masse.reihe, accuracy: 0.001)
+                XCTAssertGreaterThanOrEqual(masse.stueck(2), 74.9, "\(schirm)")
+                XCTAssertGreaterThan(masse.stueck(0), masse.stueck(2))
+            }
+        }
+        XCTAssertLessThanOrEqual(Klotzmasse(bildschirm: 667).szene, 210, "„So verkaufen“ soll ins erste Bild")
+    }
+
+    private func betrag(_ wert: CGFloat, _ breite: CGFloat) -> Kantenorte.Betrag { Kantenorte.Betrag(ort: wert / 600, breite: breite) }
+
+    /// „gebraucht“: 150 € und 400 € stehen genau unter ihren Kanten, die übrigen nur, wo Platz ist.
+    func testChosenEdgesComeFirst() throws {
+        let leise = [betrag(600, 36), betrag(40, 16), betrag(100, 24), betrag(300, 24), betrag(0, 8)]
+        let orte = Kantenorte(klein: betrag(150, 42), gross: betrag(400, 42), spanne: 84, leise: leise, breite: 335)
+        XCTAssertEqual(orte.fett.count, 2)
+        XCTAssertEqual(orte.fett[0] + 21, 335 * 0.25, accuracy: 0.01)
+        XCTAssertEqual(orte.fett[1] + 21, 335 * 400.0 / 600, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(orte.leise[0]), 299, accuracy: 0.01)
+        XCTAssertNil(orte.leise[2], "100 stünde an 150 €")
+        XCTAssertNotNil(orte.leise[3])
+        var belegt: [ClosedRange<CGFloat>] = orte.fett.map { $0...($0 + 42) }
+        for (index, start) in orte.leise.enumerated() {
+            guard let start else { continue }
+            belegt.append(start...(start + leise[index].breite))
+        }
+        belegt.sort { $0.lowerBound < $1.lowerBound }
+        for index in belegt.indices.dropFirst() {
+            XCTAssertGreaterThanOrEqual(belegt[index].lowerBound, belegt[index - 1].upperBound + Kantenorte.luft - 0.01)
         }
     }
 
-    func testTapFindsTheBlock() throws {
-        let plan = try XCTUnwrap(Klotzplan.von(try demo()))
-        let masse = Klotzmasse(szene: 262)
-        XCTAssertEqual(plan.treffer(0.1, hoehe: 5, masse: masse), "damaged")
-        XCTAssertEqual(plan.treffer(0.3, hoehe: 20, masse: masse), "used")
-        XCTAssertEqual(plan.treffer(0.6, hoehe: 20, masse: masse), "used", "vorn liegt der niedrigere")
-        XCTAssertEqual(plan.treffer(0.6, hoehe: 84, masse: masse), "very_good", "darüber schaut der höhere hervor")
-        XCTAssertEqual(plan.treffer(0.9, hoehe: 20, masse: masse), "very_good")
-        XCTAssertEqual(plan.treffer(0.02, hoehe: 200, masse: masse), "damaged", "daneben zählt der nächste")
+    /// „stark beschädigt“, 40 bis 100 €: zu schmal für zwei Beträge, also einer mitten darunter.
+    func testNarrowRangeGetsOneAmount() {
+        let orte = Kantenorte(klein: betrag(40, 34), gross: betrag(100, 42), spanne: 70, leise: [betrag(600, 36)], breite: 335)
+        XCTAssertEqual(orte.fett.count, 1)
+        XCTAssertEqual(orte.fett[0] + 35, 335 * 70.0 / 600, accuracy: 0.01)
     }
 
     func testFootFitsTheBlock() {
