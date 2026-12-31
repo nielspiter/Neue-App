@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Aby można było sfotografować strój lub ubranie.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

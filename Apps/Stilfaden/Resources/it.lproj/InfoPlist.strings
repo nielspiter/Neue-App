@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Per fotografare il tuo outfit o un capo.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";

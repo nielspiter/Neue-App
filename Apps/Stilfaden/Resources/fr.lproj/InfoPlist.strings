@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Pour photographier votre tenue ou un vêtement.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";
