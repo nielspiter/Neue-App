@@ -185,4 +185,47 @@ final class WordPairsTests: XCTestCase {
         let split = WordPairs.lines(ink: [100, 100, 100, 100], text: [100, 100, 100, 100], limit: 335, stops: [2])
         XCTAssertEqual(split.map { $0.map(\.index) }, [[0, 1], [2, 3]])
     }
+
+    // MARK: Platz über dem festen Knopf
+
+    private let foldGaps: [FoldGap] = [FoldGap(usual: 0), FoldGap(usual: 10, least: 2, most: 26), FoldGap(usual: 14, least: 8, most: 48),
+                                       FoldGap(usual: 30, least: 16, most: 64)]
+
+    /// Fehlt für die letzte Zeile nur wenig, rücken die Abstände zusammen und sie steht ganz im Bild.
+    func testLastLineFitsWithSmallerGaps() {
+        let heights: [CGFloat] = [280, 44, 100, 80]
+        let fold: CGFloat = 280 + 44 + 100 + 80 + 54 - 20 + FoldBlocks.edge
+        let made = FoldBlocks.arranged(heights, gaps: foldGaps, fold: fold)
+        XCTAssertEqual(made.tops[3] + 80, fold - FoldBlocks.edge, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(made.tops[1] - 280, 2)
+    }
+
+    /// Passt sie nicht, verteilt sich der Platz auf die Abstände, und sie beginnt unter dem Knopf.
+    func testSpareRoomGoesIntoTheGaps() {
+        let heights: [CGFloat] = [280, 44, 100, 80]
+        let fold: CGFloat = 280 + 44 + 100 + 24 + 40 + FoldBlocks.edge
+        let made = FoldBlocks.arranged(heights, gaps: foldGaps, fold: fold)
+        XCTAssertEqual(made.tops[2] + 100, fold - FoldBlocks.edge, accuracy: 0.01, "keine Leere über dem Knopf")
+        XCTAssertGreaterThanOrEqual(made.tops[3], fold)
+    }
+
+    /// Kein Block nach dem Satz ist je angeschnitten, und keiner liegt auf dem anderen.
+    func testNoFollowingLineIsCut() {
+        let heights: [CGFloat] = [280, 44, 100, 80]
+        for step in 0..<60 {
+            let fold: CGFloat = 300 + CGFloat(step) * 8
+            let made = FoldBlocks.arranged(heights, gaps: foldGaps, fold: fold)
+            for index in 2..<4 {
+                let bottom: CGFloat = made.tops[index] + heights[index]
+                XCTAssertTrue(bottom <= fold - FoldBlocks.edge + 0.01 || made.tops[index] >= fold, "\(fold)")
+            }
+            for index in 1..<4 { XCTAssertGreaterThanOrEqual(made.tops[index], made.tops[index - 1] + heights[index - 1]) }
+        }
+    }
+
+    /// Kleines iPhone, nur der Satz passt: „Weiterlesen“ bleibt am Satz und rückt nicht an den Knopf.
+    func testForwardStaysWithTheSentence() {
+        let made = FoldBlocks.arranged([280, 44, 100, 80], gaps: foldGaps, fold: 280 + 44 + 90)
+        XCTAssertEqual(made.tops[1], 290, accuracy: 0.01)
+    }
 }

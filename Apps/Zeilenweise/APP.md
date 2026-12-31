@@ -56,7 +56,7 @@ Eingang „PDF aus Dateien“ unten an der Kamera (`Sources/Views/ScanScreen.swi
 Bilder und gehen nach einer Rückfrage als `presetImages` in denselben Kern-Ablauf (Zustimmung, Foto-Prüfung, Zählung unverändert); die PDF verlässt das iPhone nicht.
 Mappe durchsuchen ab zwei Seiten (`Sources/FolderSearch.swift`): Abschrift, heutige Schreibweise, Übersetzungen, Titel, Namen, Orte, mit den eigenen Änderungen.
 
-**Neue Gestaltung zum Testen (`LookVariant.bold`):** nur in Testversionen, unter „Ich“ ganz unten umschaltbar, für Bildschirmfotos `-lookVariant bold`; voreingestellt ist die bisherige. „Lesen“ zeigt die Handschrift als dunkle Tinte und unter jedem Wort das heutige (`Sources/WordPairs.swift`, `Sources/Views/BoldPassage.swift`); lassen sich die Wörter nicht sicher zuordnen, steht dort der bisherige Aufbau. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
+**Neue Gestaltung zum Testen (`LookVariant.bold`):** nur in Testversionen, unter „Ich“ ganz unten umschaltbar, für Bildschirmfotos `-lookVariant bold`; voreingestellt ist die bisherige. „Lesen“ zeigt die Handschrift als dunkle Tinte und unter jedem Wort das heutige (`Sources/WordPairs.swift`, `Sources/Views/BoldPassage.swift`); lassen sich die Wörter nicht sicher zuordnen, steht dort der bisherige Aufbau. Freier Platz über dem Knopf verteilt sich auf die Abstände, keine Zeile ist angeschnitten (`FoldBlocks`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
 
 ## Fotos vor dem Store
 - Ein echtes Familienstück in Kurrent (Feldpost oder Brief um 1916) mit Einwilligung der Familie und geprüfter Umschrift, Foto ab 2400 px Breite.

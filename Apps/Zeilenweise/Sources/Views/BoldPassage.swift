@@ -10,6 +10,8 @@ struct BoldPassage<Classic: View>: View {
     let rows: [WordRow]
     /// Höhe des sichtbaren Teils der Seite; die Seite selbst hat den Koordinatenraum `space`.
     let fold: CGFloat
+    /// Kleines iPhone: Der Satz steht enger, damit unter „Weiterlesen“ Luft bis zum Knopf bleibt.
+    var isTight = false
     let onOpen: () -> Void
     @ViewBuilder let classic: () -> Classic
     @State private var loaded: (key: String, rows: [InkRow]?)?
@@ -70,7 +72,7 @@ struct BoldPassage<Classic: View>: View {
         let lines = following
         return FoldBlocks(fold: fold - top) {
             VStack(alignment: .leading, spacing: 0) {
-                InkWords(source: source, rows: found, showsPaper: showsPaper)
+                InkWords(source: source, rows: found, showsPaper: showsPaper, isTight: isTight)
                     .contentShape(Rectangle())
                     .onTapGesture { toggle() }
                     // Vorgelesen wird der ganze Satz, nicht Wort für Wort.
@@ -78,17 +80,22 @@ struct BoldPassage<Classic: View>: View {
                     .accessibilityLabel(shown.text)
                     .overlay(alignment: .topTrailing) { photoButton }
                 if !shown.note.isEmpty { note(shown.note).padding(.horizontal, StyleMetrics.margin).padding(.top, 8) }
-                bar.padding(.horizontal, StyleMetrics.margin).padding(.top, 10)
             }
+            bar.padding(.horizontal, StyleMetrics.margin)
+                .layoutValue(key: FoldGap.self, value: FoldGap(usual: 10, least: 2, most: 26))
             // Die zwei Zeilen danach, ganz und kleiner.
             ForEach(lines) { line in
                 VStack(alignment: .leading, spacing: 0) {
-                    if line.id == lines.first?.id { Hairline().padding(.horizontal, StyleMetrics.margin).padding(.top, 14) }
-                    nextRow(line).padding(.top, line.id == lines.first?.id ? 22 : 30)
+                    if line.id == lines.first?.id { Hairline().padding(.horizontal, StyleMetrics.margin) }
+                    nextRow(line).padding(.top, line.id == lines.first?.id ? 22 : 0)
                 }
+                .layoutValue(key: FoldGap.self, value: line.id == lines.first?.id ? Self.firstGap : Self.nextGap)
             }
         }
     }
+
+    private static var firstGap: FoldGap { FoldGap(usual: 14, least: 8, most: 48) }
+    private static var nextGap: FoldGap { FoldGap(usual: 30, least: 16, most: 64) }
 
     private func toggle() {
         Haptics.tick()
@@ -166,6 +173,7 @@ private struct InkWords: View {
     let source: PageSource
     let rows: [InkRow]
     let showsPaper: Bool
+    let isTight: Bool
 
     private static let size: CGFloat = 24
     /// Etwas kleinerer Text, wenn eine Briefzeile sonst in eine zweite Reihe liefe.
@@ -192,7 +200,7 @@ private struct InkWords: View {
     var body: some View {
         let _ = typeSize
         let fit = fitted()
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: isTight ? 10 : 18) {
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("line.number", row.line.line)).font(Typo.tiny).foregroundStyle(Ink.muted).padding(.horizontal, StyleMetrics.margin)
@@ -227,7 +235,7 @@ private struct InkWords: View {
         }
         let stops: [Int] = columns.indices.dropFirst().filter { Self.endsSentence(columns[$0 - 1].text) }
         let lines = WordPairs.lines(ink: ink, text: text.map { min($0, fit.limit) }, limit: fit.limit, stops: stops)
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: isTight ? 10 : 14) {
             ForEach(lines.indices, id: \.self) { line in
                 ZStack(alignment: .topLeading) {
                     ForEach(lines[line], id: \.index) { slot in
@@ -290,25 +298,80 @@ private struct InkColumn: View {
     }
 }
 
-/// Blöcke untereinander. Was der feste Knopf unten anschneiden würde, beginnt erst darunter: Keine Zeile steht halb da.
-private struct FoldBlocks: Layout {
+/// Abstand über einem Block von „Lesen“: üblich, mindestens und höchstens.
+struct FoldGap: Equatable, LayoutValueKey {
+    static let defaultValue = FoldGap(usual: 0)
+
+    let usual: CGFloat
+    let least: CGFloat
+    let most: CGFloat
+
+    init(usual: CGFloat, least: CGFloat? = nil, most: CGFloat? = nil) {
+        self.usual = usual
+        self.least = least ?? usual
+        self.most = most ?? usual
+    }
+}
+
+/// Blöcke untereinander. Was der feste Knopf unten anschneiden würde, beginnt erst darunter: Keine Zeile steht halb da. Fehlt für eine Zeile
+/// nur wenig, rücken die Blöcke enger zusammen; bleibt darüber Platz, verteilt er sich auf die Abstände statt als Leere über dem Knopf.
+struct FoldBlocks: Layout {
     /// Unterkante des sichtbaren Teils, ab der Oberkante dieser Blöcke.
     let fold: CGFloat
-    /// So viel Luft bleibt mindestens bis zum Knopf.
-    private static let edge: CGFloat = 16
 
-    private func arranged(_ width: CGFloat?, _ subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
+    /// So viel Luft bleibt mindestens bis zum Knopf.
+    static let edge: CGFloat = 16
+    /// Der Satz und „Weiterlesen“ gehören zusammen und stehen immer oben.
+    static let head = 2
+
+    /// Obere Kanten der Blöcke und die ganze Höhe. Reine Rechnung (getestet).
+    static func arranged(_ heights: [CGFloat], gaps: [FoldGap], fold: CGFloat) -> (tops: [CGFloat], height: CGFloat) {
+        let room: CGFloat = fold - edge
+        // So viele Blöcke stehen ganz im ersten Bild, notfalls enger.
+        var count = min(head, heights.count)
+        var tight: CGFloat = 0
+        for index in 0..<count { tight += gaps[index].least + heights[index] }
+        while count < heights.count, tight + gaps[count].least + heights[count] <= room {
+            tight += gaps[count].least + heights[count]
+            count += 1
+        }
+        let shown = shownGaps(Array(gaps.prefix(count)), blocks: heights.prefix(count).reduce(0, +), room: room)
         var tops: [CGFloat] = []
         var bottom: CGFloat = 0
-        for subview in subviews {
-            let height: CGFloat = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
-            let isCut: Bool = bottom < fold && bottom + height > fold - Self.edge
-            // Der erste Block ist der Satz selbst, er bleibt oben.
-            if isCut, !tops.isEmpty { bottom = fold }
+        for (index, height) in heights.enumerated() {
+            if index < count {
+                bottom += shown[index]
+            } else if index == count {
+                bottom = max(bottom, fold) + gaps[index].usual
+            } else {
+                bottom += gaps[index].usual
+            }
             tops.append(bottom)
             bottom += height
         }
         return (tops, bottom)
+    }
+
+    /// Verteilt, was gegenüber den üblichen Abständen fehlt oder übrig ist, nach dem Spielraum jedes Abstands.
+    private static func shownGaps(_ gaps: [FoldGap], blocks: CGFloat, room: CGFloat) -> [CGFloat] {
+        let usual: CGFloat = gaps.map(\.usual).reduce(0, +)
+        let free: CGFloat = room - blocks - usual
+        if free < 0 {
+            let give: CGFloat = usual - gaps.map(\.least).reduce(0, +)
+            let share: CGFloat = give > 0 ? min(1, -free / give) : 0
+            return gaps.map { $0.usual - ($0.usual - $0.least) * share }
+        }
+        // Ohne weitere Zeile rückt „Weiterlesen“ nicht an den Knopf heran: Dann bleibt der Platz darunter.
+        guard gaps.count > head else { return gaps.map(\.usual) }
+        let take: CGFloat = gaps.map(\.most).reduce(0, +) - usual
+        let share: CGFloat = take > 0 ? min(1, free / take) : 0
+        return gaps.map { $0.usual + ($0.most - $0.usual) * share }
+    }
+
+    private func arranged(_ width: CGFloat, _ subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
+        let heights: [CGFloat] = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        let gaps: [FoldGap] = subviews.map { $0[FoldGap.self] }
+        return Self.arranged(heights, gaps: gaps, fold: fold)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

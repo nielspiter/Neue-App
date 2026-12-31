@@ -54,6 +54,8 @@ struct HomeView: View {
         let saved = source.saved
         let line = SavedDocument.current(in: lines, page: saved?.lastPage ?? 1, line: saved?.lastLine ?? 1)
         let passage = line.map { Passage.find(at: $0, in: lines) { source.shown.text($0, in: source.page) } }
+        // iPhone SE und ähnlich niedrige Bildschirme.
+        let isTight: Bool = fold < 560
         return VStack(alignment: .leading, spacing: 0) {
             Group {
                 Text(source.page.signed(source.title)).font(Typo.screenTitle).foregroundStyle(Ink.text)
@@ -64,8 +66,8 @@ struct HomeView: View {
             .padding(.horizontal, StyleMetrics.margin)
             if let passage {
                 if let rows = wordRows(passage, of: source) {
-                    BoldPassage(source: source, passage: passage, rows: rows, fold: fold, onOpen: { open(source) }) { classic(passage, of: source) }
-                        .padding(.top, 20)
+                    BoldPassage(source: source, passage: passage, rows: rows, fold: fold, isTight: isTight, onOpen: { open(source) }) { classic(passage, of: source) }
+                        .padding(.top, isTight ? 10 : 20)
                 } else {
                     classic(passage, of: source)
                 }
