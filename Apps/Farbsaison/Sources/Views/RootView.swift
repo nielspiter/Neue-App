@@ -85,16 +85,41 @@ struct WelcomeView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Größte Schrift: kurze Streifen, damit Titel und Erklärung über dem Knopf stehen.
-            let isLarge = typeSize.isAccessibilitySize
-            page(rail: isLarge ? min(160, max(110, proxy.size.height - 620)) : min(404, max(150, proxy.size.height - 400)), isLarge: isLarge)
+            if typeSize.isAccessibilitySize { largePage } else { page(rail: min(404, max(150, proxy.size.height - 400))) }
         }
         .inkGround()
     }
 
-    private func page(rail: CGFloat, isLarge: Bool) -> some View {
-        // Wird es eng oder die Schrift sehr groß, bleiben nur die Streifen: Der Hinweis auf Beispielbilder soll immer mit im Bild stehen.
-        let faces: CGFloat = rail >= 240 && !isLarge ? min(170, rail * 0.42) : 0
+    /// Größte Schrift: Gesichter und Streifen sind so kurz, dass der Hinweis auf Beispielbilder und die Frage ganz über dem Knopf stehen,
+    /// aber lang genug für den Namen auf dem kürzesten Streifen. Darunter rollt der Rest.
+    private var largePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                VStack(spacing: 0) {
+                    SampleFaces(height: 110)
+                    SeasonRails(height: 150)
+                }
+                Text(T("intro.examples")).quietText(13).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .padding(.horizontal, Ink.margin).padding(.top, 8)
+                Text(T("intro.title")).heroText()
+                    .padding(.horizontal, Ink.margin).padding(.top, 10)
+                Text(T("intro.sub")).bodyText(Ink.quiet).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, Ink.margin).padding(.top, 12)
+                Text(T("intro.free")).quietText().dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .padding(.horizontal, Ink.margin).padding(.top, 14).padding(.bottom, 16)
+            }
+            Button(T("intro.start"), action: onStart).buttonStyle(InkButtonStyle())
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .padding(.horizontal, Ink.margin)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+        }
+        .clockGuard()
+    }
+
+    private func page(rail: CGFloat) -> some View {
+        // Wird es eng, bleiben nur die Streifen: Der Hinweis auf Beispielbilder soll immer mit im Bild stehen.
+        let faces: CGFloat = rail >= 240 ? min(170, rail * 0.42) : 0
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(spacing: 0) {
@@ -102,8 +127,8 @@ struct WelcomeView: View {
                     SeasonRails(height: rail - faces)
                 }
                 .edgeToEdge()
-                Text(T("intro.title")).heroText().padding(.top, isLarge ? 8 : 22)
-                Text(T("intro.sub")).bodyText(Ink.quiet).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                Text(T("intro.title")).heroText().padding(.top, 22)
+                Text(T("intro.sub")).bodyText(Ink.quiet)
                 if faces > 0 { Text(T("intro.examples")).quietText(13) }
             }
             .padding(.horizontal, Ink.margin)
@@ -122,7 +147,6 @@ struct WelcomeView: View {
             .frame(maxWidth: .infinity)
             .background(Ink.ground.ignoresSafeArea())
             .overlay(alignment: .top) { SoftEdge() }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 }
