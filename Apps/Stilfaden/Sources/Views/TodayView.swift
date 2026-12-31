@@ -95,9 +95,9 @@ struct TodayView: View {
                             // Kopf und Figur füllen genau den Platz über den beiden Knöpfen.
                             VStack(alignment: .leading, spacing: 0) {
                                 head.padding(.horizontal, 24)
-                                stage
+                                stage.padding(.bottom, StagePlan.bottomRoom(visible: geo.size.height, isLargeType: typeSize > .large))
                             }
-                            .frame(height: max(geo.size.height, 500))
+                            .frame(height: max(geo.size.height, StagePlan.leastPage))
                         }
                         if !looks.isEmpty { recentLooks.padding(.horizontal, 24).padding(.top, 28) }
                     }
@@ -714,7 +714,10 @@ struct OutfitStage: View {
             let hem = StagePlan.hemLine(of: items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) })
             let tall = StagePlan.tall(kinds, hem: hem)
             let scale = Scale(geo.size, tall: tall)
-            let wears: Bool = showsWear && StagePlan.fitsWearLine(kinds, height: tall * scale.factor, hem: hem, line: wearLine)
+            // Wie im Kopf bleiben rechts 24 Punkte frei. Ist die Zeile dafür zu lang (größere Schrift), entfällt sie bei allen Teilen.
+            let wearRoom: CGFloat = scale.labelWidth - PieceLabel.wearInset
+            let isNarrow: Bool = items.contains { PieceLabel.wearWidth($0, scale: wearLine / 20) * PieceLabel.wearShrink > wearRoom }
+            let wears: Bool = showsWear && !isNarrow && StagePlan.fitsWearLine(kinds, height: tall * scale.factor, hem: hem, line: wearLine)
             let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem, extra: wears ? wearLine : 0)
             let pictures = StagePlan.showsBesidePicture(kinds, height: tall * scale.factor)
             // Mit größerer Schrift werden die Namen höher als gerechnet: Dann steht die Nadel immer neben ihnen.
@@ -824,12 +827,29 @@ struct PieceLabel: View {
         }
     }
 
-    private var wearText: String { garment.wearCount > 0 ? T("worn.times", garment.wearCount) : T("detail.never") }
+    /// Die Fläche der Namen endet 12 Punkte vor dem Rand; die Zeile hält noch einmal so viel Abstand.
+    static let wearInset: CGFloat = 12
+    /// So weit darf die Zeile kleiner werden.
+    static let wearShrink: CGFloat = 0.8
+
+    /// Breite der Zeile in normaler Größe, mal `scale` für die eingestellte Schrift.
+    static func wearWidth(_ garment: Garment, scale: CGFloat) -> CGFloat {
+        let font: UIFont = .systemFont(ofSize: 13)
+        let box: CGSize = (wearText(garment) as NSString).size(withAttributes: [.font: font])
+        return box.width * scale
+    }
+
+    static func wearText(_ garment: Garment) -> String {
+        garment.wearCount > 0 ? T("worn.times", garment.wearCount) : T("detail.never")
+    }
+
+    private var wearText: String { Self.wearText(garment) }
 
     @ViewBuilder
     private var wear: some View {
         if showsWear {
-            Text(wearText).font(Face.small).foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.8)
+            Text(wearText).font(Face.small).foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(Self.wearShrink)
+                .padding(.trailing, Self.wearInset)
         }
     }
 

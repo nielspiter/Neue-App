@@ -538,7 +538,7 @@ warmth.light|Leicht|Light|Léger|Ligero|Leggero|Leve|Licht|Lekkie
 warmth.medium|Mittel|Medium|Moyen|Medio|Medio|Médio|Middel|Średnie
 warmth.warm|Warm|Warm|Chaud|Abrigado|Caldo|Quente|Warm|Ciepłe
 weather.cold|Kalt|Cold|Froid|Frío|Freddo|Frio|Koud|Zimno
-weather.mild|Mild|Mild|Doux|Templado|Mite|Ameno|Zacht|Umiarkowanie
+weather.mild|Mild|Mild|Doux|Templado|Mite|Ameno|Zacht|Łagodnie
 weather.warm|Warm|Warm|Chaud|Calor|Caldo|Quente|Warm|Ciepło
 shade.black|Schwarz|Black|Noir|Negro|Nero|Preto|Zwart|Czarny
 shade.white|Weiß|White|Blanc|Blanco|Bianco|Branco|Wit|Biały

@@ -597,6 +597,17 @@ enum StagePlan {
     /// Höhe, mit der eine Figur ohne Schuhe gerechnet wird.
     static let bare: CGFloat = 552
     static let maxPieces = 6
+    /// So hoch ist die Seite mit der Kombi mindestens, auch wenn die Knöpfe unten mehr verdecken.
+    static let leastPage: CGFloat = 500
+    /// Höhe des weichen Verlaufs über den Knöpfen (`softEdge`).
+    static let softEdge: CGFloat = 24
+
+    /// Platz unter der Figur: Mit größerer Schrift reichen Knöpfe und Verlauf in die Seite hinein; Nadel und Faden enden darüber.
+    static func bottomRoom(visible: CGFloat, isLargeType: Bool) -> CGFloat {
+        guard isLargeType else { return 0 }
+        return max(leastPage - visible, 0) + softEdge
+    }
+
     /// Unterkante einer langen Hose; ohne Schuhe endet die Figur hier.
     static let hem: CGFloat = 504
 

@@ -77,6 +77,28 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Größere Schrift auf dem iPhone SE: Figur und Nadel enden über dem Verlauf der Knöpfe. In normaler Schrift ändert sich nichts.
+    func testNeedleStaysAboveTheButtons() {
+        for visible in [CGFloat(430), 470, 500, 640] {
+            let page: CGFloat = max(visible, StagePlan.leastPage)
+            let end: CGFloat = page - StagePlan.bottomRoom(visible: visible, isLargeType: true)
+            XCTAssertLessThanOrEqual(end, visible - StagePlan.softEdge, "\(visible)")
+            XCTAssertEqual(StagePlan.bottomRoom(visible: visible, isLargeType: false), 0)
+        }
+    }
+
+    /// iPhone Air: „24-mal getragen“ passt in normaler Schrift neben die Figur, in größerer ragte die Zeile über den Rand und entfällt.
+    func testWearLineKeepsTheMargin() {
+        let garment = Garment(name: "Hemd", category: .top, colorName: "", colorHex: "#A4B9DA")
+        // Rechts der Figur bleiben mindestens 118 Punkte.
+        let room: CGFloat = 118 - PieceLabel.wearInset
+        garment.wearCount = 24
+        XCTAssertLessThanOrEqual(PieceLabel.wearWidth(garment, scale: 1) * PieceLabel.wearShrink, room)
+        XCTAssertGreaterThan(PieceLabel.wearWidth(garment, scale: 2) * PieceLabel.wearShrink, room)
+        garment.wearCount = 0
+        XCTAssertLessThanOrEqual(PieceLabel.wearWidth(garment, scale: 1) * PieceLabel.wearShrink, room)
+    }
+
     /// Höhe der Figur, wie die Ansicht sie rechnet.
     private func high(_ kinds: [GarmentCategory], in area: CGSize) -> CGFloat {
         let tall: CGFloat = StagePlan.tall(kinds)
