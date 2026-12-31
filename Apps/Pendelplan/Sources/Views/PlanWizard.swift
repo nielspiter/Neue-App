@@ -30,7 +30,7 @@ struct PlanWizard: View {
     var body: some View {
         VStack(spacing: 0) {
             bar
-            FooterPage {
+            FooterPage(isPinned: true) {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(title)
                         .font(Style.head(.title))

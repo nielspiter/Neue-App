@@ -86,23 +86,19 @@ struct WelcomeView: View {
 
     private var hello: some View {
         let large = typeSize.isAccessibilitySize
-        return FooterPage {
-            VStack(alignment: .leading, spacing: 0) {
+        let top: CGFloat = large ? 24 : 64
+        // Der Knopf steht immer fest unten; in größter Schrift beginnt ein Absatz, der nicht mehr ganz passt, erst darunter.
+        return FooterPage(isPinned: true) {
+            FoldColumn(offset: top, isActive: large, limit: 400) {
                 SampleStreet(lit: lit, names: ParentNames(me: T("bar.me"), other: "Jana"), look: large ? .week : .intro)
-                VStack(alignment: .leading, spacing: 10) {
-                    ScreenTitle(T("welcome.title"))
-                    Text(T("welcome.text"))
-                        .font(Style.text(.body))
-                        .foregroundStyle(Style.ink)
-                    Text(T("welcome.note"))
-                        .font(Style.text(.subheadline))
-                        .foregroundStyle(Style.mute)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Style.gutter)
-                .padding(.top, large ? 20 : 30)
+                ScreenTitle(T("welcome.title"))
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, large ? 20 : 30)
+                    .takesSlack()
+                paragraph(T("welcome.text"), font: Style.text(.body), color: Style.ink)
+                paragraph(T("welcome.note"), font: Style.text(.subheadline), color: Style.mute)
             }
-            .padding(.top, large ? 24 : 64)
+            .padding(.top, top)
         } footer: {
             Button(T("common.next")) { withAnimation(.easeInOut) { showsState = true } }
                 .buttonStyle(.ink)
@@ -118,10 +114,20 @@ struct WelcomeView: View {
         }
     }
 
+    private func paragraph(_ text: String, font: Font, color: Color) -> some View {
+        Text(text)
+            .font(font)
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 10)
+            .takesSlack()
+    }
+
     // MARK: Bundesland
 
     private var statePage: some View {
-        FooterPage {
+        FooterPage(isPinned: true) {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenTitle(T("q.state.title"))
                 Text(T("q.state.sub"))

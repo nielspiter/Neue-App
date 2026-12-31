@@ -388,16 +388,19 @@ struct FoldColumn<Content: View>: View {
     /// Platz über der Spalte in derselben Seite.
     let offset: CGFloat
     let isActive: Bool
+    /// So viel Luft darf über einer Zeile höchstens dazukommen.
+    let limit: CGFloat
     let content: Content
 
-    init(offset: CGFloat = 0, isActive: Bool = true, @ViewBuilder content: () -> Content) {
+    init(offset: CGFloat = 0, isActive: Bool = true, limit: CGFloat = FoldLayout.limit, @ViewBuilder content: () -> Content) {
         self.offset = offset
         self.isActive = isActive
+        self.limit = limit
         self.content = content()
     }
 
     var body: some View {
-        FoldLayout(fold: isActive && fold > 0 ? fold - offset : 0) { content }
+        FoldLayout(fold: isActive && fold > 0 ? fold - offset : 0, limit: limit) { content }
     }
 }
 
@@ -409,9 +412,10 @@ struct FoldLayout: Layout {
     /// Mehr Luft als das sähe leer aus.
     static let limit: CGFloat = 130
     let fold: CGFloat
+    var limit: CGFloat = FoldLayout.limit
 
     /// Luft über jeder Zeile.
-    static func gaps(heights: [CGFloat], takesSlack: [Bool], fold: CGFloat) -> [CGFloat] {
+    static func gaps(heights: [CGFloat], takesSlack: [Bool], fold: CGFloat, limit: CGFloat = FoldLayout.limit) -> [CGFloat] {
         var result = [CGFloat](repeating: 0, count: heights.count)
         var top: CGFloat = 0
         for (index, height) in heights.enumerated() {
@@ -447,7 +451,7 @@ struct FoldLayout: Layout {
     }
 
     private func gaps(_ sizes: [CGSize], subviews: Subviews) -> [CGFloat] {
-        Self.gaps(heights: sizes.map(\.height), takesSlack: subviews.map { $0[Slack.self] }, fold: fold)
+        Self.gaps(heights: sizes.map(\.height), takesSlack: subviews.map { $0[Slack.self] }, fold: fold, limit: limit)
     }
 }
 
