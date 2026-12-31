@@ -374,10 +374,3 @@
 "goal.page.3" = "O cel dla pomiarów w domu należy zapytać lekarza.";
 "goal.page.continue" = "Dalej bez porównania";
 "goal.page.other" = "Wybierz inny cel";
-"history.misses" = "Poza celem: %@";
-"history.on.morning" = "%@ rano";
-"history.on.daytime" = "%@ w ciągu dnia";
-"history.on.evening" = "%@ wieczorem";
-"history.on.night" = "%@ w nocy";
-"history.goal" = "Cel: górne poniżej %1$d, dolne poniżej %2$d";
-"history.week" = "Tydzień pomiarów: %1$d z %2$d";

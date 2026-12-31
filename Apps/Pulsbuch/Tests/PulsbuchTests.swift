@@ -1099,6 +1099,23 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(days.map { $0.misses(target) }, [true, false])
     }
 
+    /// Neue Gestaltung: „3 von 4 im Ziel“ zählt jede gemessene Tageszeit einmal, ohne Ziel oder Messung steht nichts da.
+    func testHistoryHeadline() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let days = HistoryDay.days([r(13, 7, 140, 88), r(13, 13, 130, 80), r(13, 19, 129, 82), r(14, 7, 133, 84), r(14, 7, 131, 82)],
+                                   calendar: calendar)
+        XCTAssertEqual(HistoryDay.headline(days, target: target), T("history.single", 3, 4))
+        XCTAssertNil(HistoryDay.headline(days, target: nil))
+        XCTAssertNil(HistoryDay.headline([], target: target))
+    }
+
+    /// Eine sehr hohe Messung zählt nie als im Ziel, auch wenn das Mittel darunter liegt.
+    func testHistoryHeadlineWithVeryHighReading() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let days = HistoryDay.days([r(14, 7, 182, 84), r(14, 7, 110, 70), r(14, 7, 110, 70)], calendar: calendar)
+        XCTAssertEqual(HistoryDay.headline(days, target: target), T("history.single", 0, 1))
+    }
+
     // MARK: Beispielwerte für Bildschirmfotos
 
     @MainActor

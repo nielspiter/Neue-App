@@ -14,7 +14,6 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query(sort: \Reading.date, order: .reverse) private var everyone: [Reading]
-    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var tab = "today"
     /// „Heute“ steht in der neuen Gestaltung da: Ihr Grund reicht bis unter die Leiste.
     @State private var todayIsOnSky = false
@@ -116,8 +115,7 @@ struct RootView: View {
     }
 
     private var isOnSky: Bool {
-        if tab == "history" { return LookVariant.shown(lookRaw) == .bold }
-        return tab == "today" && todayIsOnSky
+        tab == "today" && todayIsOnSky
     }
 
     private func updateNotes() {

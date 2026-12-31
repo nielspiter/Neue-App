@@ -9,6 +9,7 @@ struct HistoryView: View {
     /// Öffnet „Wert eintragen“.
     let onAdd: () -> Void
     @Environment(People.self) private var people
+    @Environment(VeryHighNotes.self) private var notes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var period: Period = .week
@@ -37,9 +38,7 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        Group {
-            if isBold { bold } else { classic }
-        }
+        page
         .sheet(item: $opened) { DaySheet(day: $0.day) }
         .onAppear {
             #if DEBUG
@@ -52,42 +51,60 @@ struct HistoryView: View {
         }
     }
 
-    /// Neue Gestaltung: das Urteil über einer ruhigen Tabelle (`BoldHistoryPage`). Den Grund malt `RootView` bis unter die Leiste.
-    private var bold: some View {
-        VStack(spacing: 0) {
-            PageHead(title: T("tab.history"), size: 22) { filterMenu }
-                .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
-            BoldHistoryPage(all: readings.map(\.value), shown: selected, person: people.active, isFiltered: isFiltered,
-                            period: $period, onOpen: { opened = OpenDay(day: $0) }, onAdd: onAdd) { emptyState }
-        }
-    }
-
-    private var classic: some View {
+    /// Neue Gestaltung: dieselbe Tabelle, nur steht über den Mitteln, wie oft es im Ziel war, und die Legende gleich darunter statt am Fuß.
+    private var page: some View {
         let shown = selected
-        let hasLegend = needsLegend(shown)
+        let hasFoot = !isBold && needsLegend(shown)
+        let urgent: ReadingValue? = isBold ? notes.current(readings.map(\.value), person: people.activeID) : nil
         return VStack(spacing: 0) {
             PageHead(title: T("tab.history")) { filterMenu }
             .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period).padding(.top, isLarge ? 12 : 0)
+                    // Auch wenn ein Filter nichts findet.
+                    if let urgent { notice(urgent) }
                     if shown.isEmpty {
                         emptyState
                     } else {
                         if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 16) }
+                        if isBold { summary(shown) }
                         list(shown)
                     }
                     // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
-                    if hasLegend, isLarge { legend.padding(.top, 28) }
+                    if hasFoot, isLarge { legend.padding(.top, 28) }
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.bottom, 32)
             }
-            if hasLegend, !isLarge {
+            if hasFoot, !isLarge {
                 legend.padding(.horizontal, Praxis.gutter).padding(.vertical, 8).modifier(FootEdge())
             }
         }
         .background(Praxis.paper)
+    }
+
+    /// „10 von 12 im Ziel“, darunter, was der rote Punkt heißt. Ohne Ziel steht hier nichts, ohne Abweichung nur die Überschrift.
+    @ViewBuilder
+    private func summary(_ shown: [ReadingValue]) -> some View {
+        if let title = HistoryDay.headline(HistoryDay.days(shown), target: target) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(Praxis.text(26, .semibold, relativeTo: .title2, max: 38)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("history.count")
+                if needsLegend(shown) { legend }
+            }
+            .padding(.top, 18)
+        }
+    }
+
+    /// Derselbe Hinweis wie auf „Heute“; er steht, bis er geschlossen wird.
+    private func notice(_ urgent: ReadingValue) -> some View {
+        VeryHighNotice(value: "\(urgent.pressure), \(TodayView.when(urgent.date, now: AppClock.now))",
+                       onClose: { notes.close(readings.map(\.value), person: people.activeID) })
+            .padding(.top, 16)
     }
 
     /// Was der rote Punkt heißt, mit beiden Grenzen; nur wenn ein Mittel sie nicht einhält.
@@ -100,7 +117,7 @@ struct HistoryView: View {
         Group {
             if let target {
                 VStack(alignment: .leading, spacing: 4) {
-                    OverKey(target: target)
+                    OverKey(target: target, prefersLine: isBold)
                     if Insights.hidesVeryHigh(selected, target: target) { SingleHighNote() }
                 }
             }
@@ -250,7 +267,7 @@ struct HistoryView: View {
         let countSize = Self.countSize(shown, target: target)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: isLarge ? 9 : 0) {
-                PartMark(part: part).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
+                DotMark(color: part.color).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
                 Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -296,6 +313,15 @@ struct HistoryDay: Identifiable {
     /// Ist eine Tageszeit dieses Tages nicht im Ziel?
     func misses(_ target: TargetRange) -> Bool {
         parts.contains { !Insights.isInTarget($0.readings, target: target) }
+    }
+
+    /// „10 von 12 im Ziel“: jede gemessene Tageszeit zählt einmal. Ohne Ziel oder ohne Messung `nil`.
+    static func headline(_ days: [HistoryDay], target: TargetRange?) -> String? {
+        guard let target else { return nil }
+        let parts: [[ReadingValue]] = days.flatMap { day in day.parts.map { $0.readings } }
+        guard !parts.isEmpty else { return nil }
+        let hits = parts.filter { Insights.isInTarget($0, target: target) }.count
+        return T("history.single", hits, parts.count)
     }
 
     /// Neuester Tag zuerst.

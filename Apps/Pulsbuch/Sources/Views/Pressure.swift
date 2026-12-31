@@ -834,6 +834,8 @@ struct OverKey: View {
     let target: TargetRange
     /// Bericht, neue Gestaltung: kurz mit Einheit in einer Zeile, „ab 135 / 85 mmHg“.
     var isShort = false
+    /// Verlauf, neue Gestaltung: in einer Zeile, in langen Sprachen etwas kleiner. Reicht auch das nicht, volle Größe in zwei Zeilen.
+    var prefersLine = false
 
     /// Eine Zahl bricht nie allein um: „ab 85“ bleibt zusammen.
     private var text: String {
@@ -848,9 +850,21 @@ struct OverKey: View {
     }
 
     var body: some View {
+        if prefersLine {
+            ViewThatFits(in: .horizontal) {
+                line(15)
+                line(13)
+                line(15)
+            }
+        } else {
+            line(15)
+        }
+    }
+
+    private func line(_ size: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
             DotMark(color: Praxis.over)
-            Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+            Text(text).font(Praxis.text(size, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
