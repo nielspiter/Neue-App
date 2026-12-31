@@ -7,6 +7,7 @@ struct TodayView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
     @AppStorage(AppRecipe.minutesKey) private var minuten = 10
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     /// Gewähltes Foto; ohne Wahl das erste, in dem heute etwas fehlt.
     @State private var gewaehlt: UUID?
@@ -18,6 +19,38 @@ struct TodayView: View {
     private var gross: Bool { schriftgroesse.isAccessibilitySize }
 
     var body: some View {
+        if LookVariant.shown(lookRaw) == .bold { neu } else { bisher }
+    }
+
+    /// Neue Gestaltung: ein Foto, eine Frage am Ding, darunter jedes Wort der Runde (`HeuteFragen`).
+    private var neu: some View {
+        let probe = HeuteProbe.lies(store.sceneList(language: target), store.stand(language: target, minuten: minuten))
+        let stand: Tagesstand = probe.stand
+        let geschafft: [GeuebtesFoto] = stand.genug && stand.fertig ? GeuebtesFoto.heute(probe.szenen, tag: store.tag) : []
+        return GeometryReader { geo in
+            if !geschafft.isEmpty {
+                fertigeSeite(geschafft, stand: stand, platz: geo.size)
+            } else {
+                HeuteFragen(titel: satz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, vorgabe: probe.vorgabe,
+                            platz: geo.size, onRound: { onRound(false) }, onCatch: onCatch, onOpenScene: onOpenScene) {
+                    knopf(stand)
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if gross { knopf(stand).festerFuss() }
+        }
+        .wortGrund()
+        .unterUhr()
+    }
+
+    /// Was unter dem Satz der neuen Gestaltung steht: die Dauer, der Ausblick oder was zu tun ist.
+    private func nebensatz(_ stand: Tagesstand) -> String {
+        if !stand.genug { return T("round.empty") }
+        return stand.fertig ? ausblick(stand) : rundenText(stand)
+    }
+
+    private var bisher: some View {
         let szenen = store.sceneList(language: target)
         let stand = store.stand(language: target, minuten: minuten)
         let runde = szenen.filter { stand.fehlen(in: $0) > 0 }

@@ -1,0 +1,110 @@
+import PhotoCore
+import UIKit
+import XCTest
+@testable import Wortfang
+
+/// „Heute“ in der neuen Gestaltung: Reihenfolge und Maße der Ausschnitte, Platz der Frage neben dem Ding.
+@MainActor
+final class HeuteFragenTests: XCTestCase {
+    private func wort(_ lemma: String, x: Double? = nil, y: Double? = nil) -> WordCard {
+        WordCard(language: "it", lemma: lemma, article: "il", plural: "", example: "", exampleTranslation: "", translation: lemma,
+                 confidence: "high", needsReview: false, due: Date(), px: x, py: y)
+    }
+
+    private func leererStand(_ runde: [WordCard]) -> Tagesstand {
+        Tagesstand(runde: runde, fehlt: Set(runde.map(\.id)), genug: true, fertig: runde.isEmpty, gemacht: 0, ziel: 1, warten: 0, morgen: 2, woche: 5)
+    }
+
+    func testWordsWithoutAThingComeLast() {
+        let runde = [wort("domani"), wort("mela", x: 0.5, y: 0.5), wort("grazie"), wort("pane", x: 0.2, y: 0.2)]
+        let geordnet = HeuteAuswahl.geordnet(runde) { $0.lage != nil }
+        XCTAssertEqual(geordnet.map(\.lemma), ["mela", "pane", "domani", "grazie"])
+    }
+
+    /// Bis acht Wörter füllen die Reihe genau; ab neun rollt sie und zeigt den nächsten Ausschnitt halb.
+    func testStripFitsUpToEightWords() {
+        for breite in [CGFloat(375), 393, 420] {
+            for zahl in 2...8 {
+                let mass = HeuteAuswahl.seite(zahl: zahl, breite: breite, gross: false)
+                let laenge: CGFloat = CGFloat(zahl) * mass.seite + CGFloat(zahl - 1) * HeuteAuswahl.abstand
+                XCTAssertFalse(mass.rollt)
+                XCTAssertLessThanOrEqual(laenge, breite - 2 * Stil.rand + 0.01)
+            }
+            let viele = HeuteAuswahl.seite(zahl: 12, breite: breite, gross: false)
+            XCTAssertTrue(viele.rollt)
+            XCTAssertGreaterThanOrEqual(viele.seite + HeuteAuswahl.abstand, 44)
+        }
+        XCTAssertTrue(HeuteAuswahl.seite(zahl: 8, breite: 375, gross: true).rollt)
+        XCTAssertFalse(HeuteAuswahl.seite(zahl: 2, breite: 375, gross: true).rollt)
+    }
+
+    /// Wie im Entwurf: rechts unter dem Halsband, neben Gesicht und Anhänger.
+    func testQuestionStandsBelowTheCollar() throws {
+        let rahmen = CGSize(width: 420, height: 533)
+        let feld = Bildfeld.feld(bild: CGSize(width: 716, height: 884), rahmen: rahmen, mitte: CGPoint(x: 0.56, y: 0.349))
+        let punkt = FragePlatz.punkt(CGPoint(x: 0.56, y: 0.349), in: feld, rahmen: rahmen)
+        let ding = FragePlatz.ding(punkt, umfang: CGSize(width: 0.24, height: 0.085), feld: feld)
+        let hund = try XCTUnwrap(BeispielSzenen.szene("hund"))
+        let frei = hund.freieStellen.map { Bildfeld.flaeche($0, in: feld) }
+        let platz = FragePlatz.platz(punkt: punkt, ding: ding, schild: CGSize(width: 166, height: 46), rahmen: rahmen, frei: frei, andere: [])
+        XCTAssertEqual(platz.minY, punkt.y + 48, accuracy: 0.5)
+        XCTAssertGreaterThan(platz.minX, punkt.x)
+        XCTAssertFalse(frei.contains { Schilder.stoesst($0, platz) })
+    }
+
+    /// Auch am äußersten Rand steht das Schild ganz im Foto und nie auf dem Punkt.
+    func testQuestionStaysInsideThePhoto() {
+        let stellen: [CGFloat] = [0, 0.02, 0.3, 0.5, 0.7, 0.98, 1]
+        for hoehe in [CGFloat(240), 260, 388, 533] {
+            let rahmen = CGSize(width: 375, height: hoehe)
+            let feld = CGRect(origin: .zero, size: rahmen)
+            let innen = feld.insetBy(dx: FragePlatz.rand - 0.5, dy: FragePlatz.rand - 0.5)
+            for x in stellen {
+                for y in stellen {
+                    let punkt = FragePlatz.punkt(CGPoint(x: x, y: y), in: feld, rahmen: rahmen)
+                    let ding = FragePlatz.ding(punkt, umfang: CGSize(width: 0.2, height: 0.2), feld: feld)
+                    let platz = FragePlatz.platz(punkt: punkt, ding: ding, schild: CGSize(width: 230, height: 52), rahmen: rahmen, frei: [], andere: [])
+                    XCTAssertTrue(innen.contains(platz), "\(x) \(y) \(hoehe)")
+                    let kreis = CGRect(x: punkt.x - 10, y: punkt.y - 10, width: 20, height: 20)
+                    XCTAssertFalse(Schilder.stoesst(kreis, platz), "\(x) \(y) \(hoehe)")
+                }
+            }
+        }
+    }
+
+    /// Lange Fragen brechen um, statt über das Foto hinauszuragen; kein einzelnes Wort ist breiter als das Schild.
+    func testLongQuestionFits() {
+        let text = T("today.question.word", "die Geschwindigkeitsbegrenzung")
+        let kurz = FragePlatz.mass(T("today.question"), schrift: 19, breite: 375)
+        let schrift = FragePlatz.schrift(text, wunsch: 24, breite: 375)
+        let lang = FragePlatz.mass(text, schrift: schrift, breite: 375)
+        let font = UIFont.systemFont(ofSize: schrift, weight: .semibold)
+        for wort in text.split(separator: " ") {
+            let weite = (String(wort) as NSString).size(withAttributes: [.font: font]).width
+            XCTAssertLessThanOrEqual(weite, lang.width - 2 * FragePlatz.innen)
+        }
+        XCTAssertEqual(kurz.height, 46, accuracy: 1)
+        XCTAssertLessThanOrEqual(lang.width, 375 - 2 * FragePlatz.rand + 0.01)
+        XCTAssertGreaterThan(lang.height, kurz.height)
+    }
+
+    func testTextsExist() {
+        XCTAssertNotEqual(T("today.question"), "today.question")
+        XCTAssertTrue(T("today.question.word", "morgen").contains("morgen"))
+    }
+
+    #if DEBUG
+    func testScreenshotStates() {
+        let words = (0..<14).map { wort("w\($0)", x: 0.5, y: 0.1 + Double($0) * 0.06) } + [wort("domani")]
+        let szene = SceneEntry(title: "A", language: "it", date: Date(), photoFile: nil, starterID: nil, symbol: "photo", words: words)
+        let stand = leererStand(Array(words.prefix(8)))
+        XCTAssertEqual(HeuteProbe.fuer("", [szene], stand).stand.zahl, 8)
+        XCTAssertEqual(HeuteProbe.fuer("eins", [szene], stand).stand.zahl, 1)
+        XCTAssertEqual(HeuteProbe.fuer("viele", [szene], stand).stand.zahl, 12)
+        XCTAssertTrue(HeuteProbe.fuer("nichts", [szene], stand).stand.fertig)
+        XCTAssertTrue(HeuteProbe.fuer("leer", [szene], stand).szenen.isEmpty)
+        XCTAssertEqual(HeuteProbe.fuer("ohneding", [szene], stand).vorgabe, words[14].id)
+        XCTAssertEqual(HeuteProbe.fuer("rand", [szene], stand).vorgabe, words[0].id)
+    }
+    #endif
+}

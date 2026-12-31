@@ -426,3 +426,5 @@
 "round.weak.title" = "%d słów wróci jutro.";
 "round.weak.title.one" = "%d słowo wróci jutro.";
 "round.weak.title.few" = "%d słowa wrócą jutro.";
+"today.question" = "Jak to się nazywa?";
+"today.question.word" = "Jak powiedzieć „%@”?";
