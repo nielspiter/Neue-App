@@ -226,11 +226,13 @@ enum SeatText {
         capital(state(outlook))
     }
 
-    /// Der Grund für „knapp“ und „passt nicht“ auf der Karte: „braucht N/NO“. Höchstens zwei Winde, die nächsten zum jetzigen zuerst.
+    /// Der Grund für „knapp“ und „passt nicht“ auf der Karte: „braucht N/NO“. Zwei oder drei Winde, die nächsten zum jetzigen zuerst.
     static func needs(good: [WindDir], wind: WindDir?) -> String? {
         guard let wind, [.borderline, .bad].contains(WindFit.rate(wind: wind, good: good)) else { return nil }
         let near = good.enumerated().sorted { ($0.element.steps(to: wind), $0.offset) < ($1.element.steps(to: wind), $1.offset) }.map(\.element.title)
-        return T("fit.needs", near.prefix(2).joined(separator: "/") + (near.count > 2 ? " …" : ""))
+        // Drei Winde stehen ganz da: „braucht S/SW …" las sich wie abgeschnitten.
+        let shown = near.count == 3 ? 3 : 2
+        return T("fit.needs", near.prefix(shown).joined(separator: "/") + (near.count > shown ? " …" : ""))
     }
 
     /// Der eine Satz je Sitz auf der Karte und im Plan. Er sagt dasselbe wie das Zeichen daneben: „Passt bis 16 Uhr“, „Knapp“, „Passt nicht“.
