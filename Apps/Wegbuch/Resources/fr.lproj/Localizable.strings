@@ -299,6 +299,7 @@
 "error.save" = "L'entrée n'a pas pu être enregistrée. Vérifiez l'espace libre et réessayez.";
 "error.locked" = "L'iPhone était encore verrouillé, le carnet n'est pas lisible pour l'instant. Rouvrez Kilovia après le déverrouillage.";
 "error.damaged" = "Le fichier du carnet était endommagé. Kilovia l'a mis de côté et a commencé un nouveau carnet. Avec une sauvegarde, récupérez vos trajets dans Plus.";
+"error.delete" = "La suppression a échoué, vos trajets sont toujours là. Veuillez réessayer.";
 "common.done" = "OK";
 "trips.gaps" = "%ld écarts dans les kilomètres";
 "trips.gaps.one" = "%ld écart dans les kilomètres";

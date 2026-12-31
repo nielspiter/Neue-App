@@ -110,9 +110,13 @@ final class AutoTracker {
            let saved = try? JSONDecoder().decode(DriveDetector.self, from: data) {
             detector = saved
         }
-        if let data = defaults.data(forKey: Keys.unsaved),
-           let waiting = try? JSONDecoder().decode([DetectedDrive].self, from: data) {
-            unsaved = waiting + unsaved
+        if let data = defaults.data(forKey: Keys.unsaved) {
+            if let waiting = try? JSONDecoder().decode([DetectedDrive].self, from: data) {
+                unsaved = waiting + unsaved
+            } else {
+                // Unlesbar: aufheben, statt es von der nächsten Fahrt überschreiben zu lassen.
+                defaults.set(data, forKey: Keys.unsaved + ".damaged")
+            }
         }
     }
 

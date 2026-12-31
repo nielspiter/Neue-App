@@ -299,6 +299,7 @@
 "error.save" = "Der Eintrag konnte nicht gespeichert werden. Bitte prüfen Sie den freien Speicherplatz und versuchen Sie es noch einmal.";
 "error.locked" = "Das iPhone war noch gesperrt, das Fahrtenbuch ist gerade nicht lesbar. Öffnen Sie Kilovia nach dem Entsperren noch einmal.";
 "error.damaged" = "Die Datei des Fahrtenbuchs war beschädigt. Kilovia hat sie beiseitegelegt und ein neues Buch begonnen. Mit einer Datensicherung holen Sie Ihre Fahrten unter Mehr zurück.";
+"error.delete" = "Das Löschen hat nicht geklappt, Ihre Fahrten sind noch da. Bitte versuchen Sie es noch einmal.";
 "common.done" = "Fertig";
 "trips.gaps" = "%ld Lücken in den Kilometern";
 "trips.gaps.one" = "%ld Lücke in den Kilometern";

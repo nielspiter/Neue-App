@@ -35,6 +35,9 @@ struct WegbuchApp: App {
             // Datumswähler zeigen sonst den Kalender des iPhones (z. B. islamisch).
             .environment(\.calendar, TextLanguage.calendar)
             .id(language)
+            .alert(T("error.delete"), isPresented: $store.deleteFailed) {
+                Button(T("common.done"), role: .cancel) {}
+            }
             .onChange(of: language) { _, _ in
                 AppRecipe.applyLanguage()
                 core.paywall = AppRecipe.paywall

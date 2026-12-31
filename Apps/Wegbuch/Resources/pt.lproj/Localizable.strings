@@ -299,6 +299,7 @@
 "error.save" = "Não foi possível guardar o registo. Verifique o espaço livre e tente novamente.";
 "error.locked" = "O iPhone ainda estava bloqueado e o livro não pode ser lido agora. Abra o Kilovia de novo depois de desbloquear.";
 "error.damaged" = "O ficheiro do livro estava danificado. O Kilovia pô-lo de lado e começou um livro novo. Com uma cópia de segurança recupera as viagens em Mais.";
+"error.delete" = "Não foi possível apagar, as suas viagens ainda estão aqui. Tente novamente.";
 "common.done" = "Concluído";
 "trips.gaps" = "%ld lacunas nos quilómetros";
 "trips.gaps.one" = "%ld lacuna nos quilómetros";

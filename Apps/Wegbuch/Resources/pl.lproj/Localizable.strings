@@ -299,6 +299,7 @@
 "error.save" = "Nie udało się zapisać wpisu. Sprawdź wolne miejsce i spróbuj ponownie.";
 "error.locked" = "iPhone był jeszcze zablokowany, ewidencji nie można teraz odczytać. Otwórz Kilovię ponownie po odblokowaniu.";
 "error.damaged" = "Plik ewidencji był uszkodzony. Kilovia odłożyła go i zaczęła nową ewidencję. Przejazdy odzyskasz z kopii zapasowej w Więcej.";
+"error.delete" = "Nie udało się usunąć danych, przejazdy są nadal na miejscu. Spróbuj ponownie.";
 "common.done" = "Gotowe";
 "trips.gaps" = "Luki w kilometrach: %ld";
 "trips.gaps.one" = "Luki w kilometrach: %ld";

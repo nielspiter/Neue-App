@@ -299,6 +299,7 @@
 "error.save" = "The entry could not be saved. Please check your free storage and try again.";
 "error.locked" = "The iPhone was still locked, so the logbook cannot be read right now. Open Kilovia again after unlocking.";
 "error.damaged" = "The logbook file was damaged. Kilovia has set it aside and started a new logbook. With a backup you can bring your trips back under More.";
+"error.delete" = "Deleting did not work, your trips are still here. Please try again.";
 "common.done" = "Done";
 "trips.gaps" = "%ld gaps in the odometer readings";
 "trips.gaps.one" = "%ld gap in the odometer readings";

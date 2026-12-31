@@ -299,6 +299,7 @@
 "error.save" = "Non è stato possibile salvare la voce. Controlla lo spazio libero e riprova.";
 "error.locked" = "L'iPhone era ancora bloccato e il registro ora non è leggibile. Riapri Kilovia dopo lo sblocco.";
 "error.damaged" = "Il file del registro era danneggiato. Kilovia lo ha messo da parte e ha iniziato un nuovo registro. Con un backup recuperi i viaggi in Altro.";
+"error.delete" = "La cancellazione non è riuscita, i tuoi viaggi sono ancora qui. Riprova.";
 "common.done" = "Fine";
 "trips.gaps" = "%ld lacune nei chilometri";
 "trips.gaps.one" = "%ld lacuna nei chilometri";

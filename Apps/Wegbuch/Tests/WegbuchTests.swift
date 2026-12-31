@@ -1092,6 +1092,60 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(store.vehicles.count, 1)
     }
 
+    /// Ordner nicht beschreibbar (wie bei vollem Speicher): Weder Löschen noch Einlesen lässt etwas halb zurück.
+    @MainActor
+    func testFailedDeleteAndRestoreKeepTheBook() throws {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let name = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer {
+            try? files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+            try? files.removeItem(at: folder)
+            defaults.removePersistentDomain(forName: name)
+        }
+        let other = makeStore("backup")
+        other.add(trip(date(2026, 12, 2), odo: (5, 9), purpose: .privat, vehicle: other.activeVehicleID))
+        let data = try XCTUnwrap(ReportBuilder.backup(store: other, now: date(2026, 12, 3)))
+        let backup = try XCTUnwrap(ReportBuilder.readBackup(data))
+
+        let store = LogbookStore(bookName: "voll", directory: folder, defaults: defaults)
+        store.add(trip(date(2026, 12, 1), odo: (1, 2), purpose: .privat, vehicle: store.activeVehicleID))
+        store.savePlace(Place(name: "Kunde", address: "Bielefeld"))
+        let hash = store.headHash
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+
+        XCTAssertFalse(store.restore(backup))
+        XCTAssertEqual(store.lastError, T("error.save"))
+        XCTAssertEqual(store.headHash, hash)
+        XCTAssertFalse(store.deleteAll())
+        XCTAssertTrue(store.deleteFailed)
+        XCTAssertEqual(store.trips.count, 1)
+        XCTAssertEqual(store.places.count, 1)
+        let again = LogbookStore(bookName: "voll", directory: folder, defaults: defaults)
+        XCTAssertEqual(again.headHash, hash, "Auch die Datei ist noch die alte")
+
+        try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        XCTAssertTrue(store.deleteAll())
+        XCTAssertFalse(store.deleteFailed)
+        XCTAssertTrue(store.trips.isEmpty)
+    }
+
+    /// Unlesbar gewordene Fahrzeuge werden beiseitegelegt; „Alle Daten löschen“ nimmt sie mit.
+    @MainActor
+    func testDamagedSettingsAreSetAside() throws {
+        let name = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let broken = Data("[{".utf8)
+        defaults.set(broken, forKey: "wb.vehicles")
+        let store = makeStore("damaged", defaults: defaults)
+        XCTAssertEqual(store.vehicles.count, 1, "beginnt mit der Vorgabe")
+        XCTAssertEqual(defaults.data(forKey: "wb.vehicles.damaged"), broken)
+        XCTAssertTrue(store.deleteAll())
+        XCTAssertNil(defaults.data(forKey: "wb.vehicles.damaged"))
+    }
+
     @MainActor
     func testDeleteTripUsesStoredVersionNotTheDraft() {
         let store = makeStore("draft")

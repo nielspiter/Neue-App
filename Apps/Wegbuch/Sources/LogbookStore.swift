@@ -22,6 +22,8 @@ final class LogbookStore {
     private(set) var running: Trip?
     /// Letzter Fehler beim Speichern (z. B. Kette gebrochen).
     private(set) var lastError: String?
+    /// „Alle Daten löschen“ ist gescheitert. Der Kern wechselt danach zur Begrüßung, darum meldet es `WegbuchApp`.
+    var deleteFailed = false
     /// Zeitpunkt der letzten exportierten Datensicherung (nur hier vermerkt; wo die Datei liegt, weiß die App nicht).
     private(set) var lastBackup: Date?
     /// Einordnungen, die noch zurückgenommen werden können (5 Sekunden, `PendingSorts`). Erst danach stehen sie im Buch.
@@ -255,22 +257,17 @@ final class LogbookStore {
             lastError = T("backup.restore.bad")
             return false
         }
-        let replaced: SealedChain = book.chain
-        let event = BookEvent(backupTime: backup.created, replacedEntries: replaced.entries.count, replacedHash: book.headHash)
+        let event = BookEvent(backupTime: backup.created, replacedEntries: book.chain.entries.count, replacedHash: book.headHash)
         do {
-            try book.restore(backup.chain)
-        } catch {
+            // Das Einlesen selbst steht als Zeile im Buch. Beides wird in einem Zug geschrieben: Gelingt das nicht, bleibt das bisherige Buch.
+            var next = backup.chain
+            _ = try next.append(Self.payload(BookItem.event(event)), at: now)
+            try book.restore(next)
+        } catch is SealedChain.Problem {
             lastError = T("backup.restore.bad")
             return false
-        }
-        do {
-            // Das Einlesen selbst steht als Zeile im Buch. Gelingt das nicht, bleibt das bisherige Buch.
-            _ = try book.append(BookItem.event(event), at: now)
         } catch {
-            try? book.restore(replaced)
             lastError = T("error.save")
-            fileState = book.fileState
-            reload()
             return false
         }
         pendingTask?.cancel()
@@ -633,19 +630,22 @@ final class LogbookStore {
     }
 
     /// Entfernt ein Fahrzeug. Hat es schon Einträge, wird es nur stillgelegt: Seine Fahrten und Berichte bleiben erreichbar.
-    func removeVehicle(_ id: String, now: Date = WegClock.now) {
-        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return }
-        guard vehicles.contains(where: { $0.id != id && !$0.isRetired }) else { return }
+    /// `false`: Es ließ sich nicht im Buch festhalten, das Fahrzeug bleibt, wie es war.
+    @discardableResult
+    func removeVehicle(_ id: String, now: Date = WegClock.now) -> Bool {
+        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return true }
+        guard vehicles.contains(where: { $0.id != id && !$0.isRetired }) else { return true }
         if hasEntries(vehicleID: id) {
             var next = vehicles[i]
             next.retired = true
-            guard record(next, insteadOf: vehicles[i], now: now) else { return }
+            guard record(next, insteadOf: vehicles[i], now: now) else { return false }
             vehicles[i] = next
         } else {
             vehicles.remove(at: i)
         }
         if activeVehicleID == id { selectVehicle((vehicles.first { !$0.isRetired } ?? vehicles[0]).id) }
         save(vehicles, Keys.vehicles)
+        return true
     }
 
     /// Stillgelegtes Fahrzeug wieder nutzen.
@@ -675,18 +675,30 @@ final class LogbookStore {
     }
 
     /// „Alle Daten löschen“ im Profil: Buch, Einstellungen, geteilte Dateien und Mitteilungen dieser App vom Gerät entfernen.
-    func deleteAll() {
-        pendingTask?.cancel()
-        pendingTask = nil
-        pending = PendingSorts()
+    /// Zuerst das Buch: Lässt es sich nicht löschen, bleibt auch alles andere stehen (`false`), und `deleteFailed` sagt es.
+    @discardableResult
+    func deleteAll() -> Bool {
         let files = FileManager.default
         let base = directory ?? files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("SealedBooks", isDirectory: true)
-        // Auch beiseitegelegte (beschädigte) Fassungen.
-        for file in (try? files.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)) ?? []
-        where file.lastPathComponent.hasPrefix(bookName + ".") {
-            try? files.removeItem(at: file)
+        do {
+            // Auch beiseitegelegte (beschädigte) Fassungen. Das Buch selbst zuletzt: Bis dahin fehlt keine Fahrt.
+            if files.fileExists(atPath: base.path) {
+                let own = try files.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)
+                    .filter { $0.lastPathComponent.hasPrefix(bookName + ".") }
+                let current = bookName + ".json"
+                for file in own.filter({ $0.lastPathComponent != current }) + own.filter({ $0.lastPathComponent == current }) {
+                    try files.removeItem(at: file)
+                }
+            }
+        } catch {
+            deleteFailed = true
+            return false
         }
+        deleteFailed = false
+        pendingTask?.cancel()
+        pendingTask = nil
+        pending = PendingSorts()
         ReportBuilder.removeFiles()
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("wb.") {
             defaults.removeObject(forKey: key)
@@ -711,6 +723,7 @@ final class LogbookStore {
             await DueReminders.cancelAll(group: ReportReminders.group)
             await TripNotice.removeAll()
         }
+        return true
     }
 
     /// Plant alle Erinnerungen neu, ein Aufruf nach dem anderen.
@@ -759,8 +772,20 @@ final class LogbookStore {
         if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: key) }
     }
 
+    /// Unlesbar Gewordenes bleibt daneben liegen, statt von der Vorgabe überschrieben zu werden.
     private static func load<T: Decodable>(_ type: T.Type, _ defaults: UserDefaults, _ key: String) -> T? {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+        guard let data = defaults.data(forKey: key) else { return nil }
+        if let value = try? JSONDecoder().decode(T.self, from: data) { return value }
+        defaults.set(data, forKey: key + ".damaged")
+        return nil
+    }
+
+    /// Inhalt einer Zeile, geschrieben wie im Kern (`SealedBook`).
+    private static func payload(_ item: BookItem) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        encoder.dateEncodingStrategy = .millisecondsSince1970
+        return try encoder.encode(item)
     }
 }
 

@@ -67,8 +67,7 @@ struct MoreView: View {
 
     private var settings: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .help, .privacy, .legal]), onDeleteAllData: {
-            store.deleteAll()
-            tracker.reset()
+            if store.deleteAll() { tracker.reset() }
         }) {
             Section {
                 Group {
@@ -495,8 +494,7 @@ struct VehicleForm: View {
                 }
                 if removable {
                     WegTextButton(title: store.hasEntries(vehicleID: vehicle.id) ? T("vehicle.retire") : T("common.remove"), ink: W.danger) {
-                        store.removeVehicle(vehicle.id)
-                        dismiss()
+                        if store.removeVehicle(vehicle.id) { dismiss() } else { failed = true }
                     }
                     .padding(.top, 14)
                     Text(T("vehicle.footer")).wegNote()

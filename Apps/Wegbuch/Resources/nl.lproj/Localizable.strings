@@ -299,6 +299,7 @@
 "error.save" = "De invoer kon niet worden bewaard. Controleer de vrije opslagruimte en probeer het opnieuw.";
 "error.locked" = "De iPhone was nog vergrendeld, het logboek is nu niet leesbaar. Open Kilovia opnieuw na het ontgrendelen.";
 "error.damaged" = "Het logboekbestand was beschadigd. Kilovia heeft het apart gezet en een nieuw logboek gestart. Met een back-up haal je je ritten terug via Meer.";
+"error.delete" = "Wissen is niet gelukt, je ritten zijn er nog. Probeer het opnieuw.";
 "common.done" = "Gereed";
 "trips.gaps" = "%ld gaten in de kilometers";
 "trips.gaps.one" = "%ld gat in de kilometers";
