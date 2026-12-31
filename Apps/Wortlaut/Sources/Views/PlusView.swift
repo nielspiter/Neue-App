@@ -244,6 +244,7 @@ struct PlusView: View {
         var repeatsSummary = true
         var isOneLine = false
         var showsSpeaker = true
+        var showsQuote = true
     }
 
     /// Aus dem gesprochenen Satz wird die Aufgabe: die Sprechblase, ihre Spitze am Kästchen. Gleich darunter die Häkchen.
@@ -258,6 +259,9 @@ struct PlusView: View {
             boldTaskPage(TaskStep(quote: 17, task: 20, air: 6, gap: 6, pad: 9, tail: 12, repeatsSummary: false))
             boldTaskPage(TaskStep(quote: 16, task: 19, air: 4, gap: 4, pad: 8, tail: 12, repeatsSummary: false, isOneLine: true))
             boldTaskPage(TaskStep(quote: 16, task: 19, air: 2, gap: 4, pad: 7, tail: 10, repeatsSummary: false, isOneLine: true, showsSpeaker: false))
+            // Kleinster Bildschirm: wenigstens die Aufgabe, sonst steht der Titel ohne Erklärung da.
+            boldTaskPage(TaskStep(quote: 16, task: 20, air: 6, gap: 4, repeatsSummary: false, showsSpeaker: false, showsQuote: false))
+            boldTaskPage(TaskStep(quote: 16, task: 18, air: 2, gap: 4, repeatsSummary: false, isOneLine: true, showsSpeaker: false, showsQuote: false))
             // Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
             boldPlainPage
             ScrollView { boldTaskPage(TaskStep(quote: 17, task: 22, air: 8)) }
@@ -273,7 +277,7 @@ struct PlusView: View {
             }
             .accessibilityElement(children: .combine)
             .padding(.top, step.air)
-            boldList(list, gap: step.gap, isShort: !step.repeatsNeed).padding(.top, step.air + 6)
+            boldList(list, gap: step.gap, isShort: !step.repeatsNeed).padding(.top, step.air + (step.air > 6 ? 12 : 6))
         }
     }
 
@@ -308,7 +312,7 @@ struct PlusView: View {
             let clock: String = TimeText.clock(source.start)
             let caption: String = source.speaker.map { Speaker.display($0) + ", " + clock } ?? clock
             BubbleToTask(caption: step.showsSpeaker ? caption : nil, quote: TranscriptSearch.firstSentence(source.text), task: task, need: need,
-                         quoteSize: step.quote, taskSize: step.task, pad: step.pad, tail: step.tail, isOneLine: step.isOneLine)
+                         quoteSize: step.quote, taskSize: step.task, pad: step.pad, tail: step.tail, isOneLine: step.isOneLine, showsQuote: step.showsQuote)
         }
     }
 

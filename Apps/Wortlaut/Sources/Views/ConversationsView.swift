@@ -117,7 +117,7 @@ struct ConversationsView: View {
             }
             if let highlight, LookVariant.shown(lookRaw) == .bold {
                 BubbleOverBand(band: band, time: highlight.time, caption: Self.caption(of: highlight, clock: clock),
-                               text: BandCache.highlightWhole(for: conversation) ?? highlight.text)
+                               text: BandCache.highlightWhole(for: conversation) ?? highlight.text, isMarked: highlight.isMarked)
                     .padding(.top, 12)
             } else if let highlight {
                 SoundThread(band: band, ring: highlight.time, lane: ConversationBand.quietLane) {

@@ -46,6 +46,10 @@ struct SpeechBubble: View {
     var size: CGFloat = 26
     var pad: CGFloat = 14
     var voice: Band.Voice = .first
+    /// Startseite: eine ruhige Fläche ohne Verlauf, damit „Aufnehmen“ der stärkste Punkt der Seite bleibt.
+    var isFlat = false
+    /// Das Fähnchen der markierten Stelle, vor dem Namen.
+    var hasFlag = false
     /// Endpunkt der Spitze aus Breite und Höhe der Blase.
     let tip: (CGSize) -> CGPoint
 
@@ -59,9 +63,12 @@ struct SpeechBubble: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let caption {
-                Text(caption).font(.footnote.weight(.medium)).monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .quietText()
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if hasFlag { Image(systemName: "flag.fill").font(.footnote).accessibilityHidden(true) }
+                    Text(caption).font(.footnote.weight(.medium)).monospacedDigit()
+                        .fixedSize(horizontal: false, vertical: true)
+                        .quietText()
+                }
             }
             FitText(text: text, size: size, weight: .medium, style: .title, inset: Self.inset * 2)
                 .lineSpacing(size > 20 ? 2 : 0)
@@ -80,7 +87,7 @@ struct SpeechBubble: View {
 
     /// „Ich“ behält auch hier seine Farbe aus der Legende; alle anderen sprechen in Kopiertinte.
     private var fill: LinearGradient {
-        let colors: [Color] = voice == .me ? [P.fir, P.fir] : [Self.light, Self.deep]
+        let colors: [Color] = voice == .me ? [P.fir, P.fir] : isFlat ? [Self.light, Self.light] : [Self.light, Self.deep]
         return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
@@ -92,12 +99,14 @@ struct BubbleOverBand: View {
     let time: Double
     let caption: String
     let text: String
+    var isMarked = false
     var lane: CGFloat = ConversationBand.quietLane
     private static let gap: CGFloat = 6
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.gap) {
-            SpeechBubble(caption: caption, text: text, size: Self.size(for: text), voice: band.voice(at: time) ?? .unknown) { tip(in: $0) }
+            SpeechBubble(caption: caption, text: text, size: Self.size(for: text), pad: 11, voice: band.voice(at: time) ?? .unknown,
+                         isFlat: true, hasFlag: isMarked) { tip(in: $0) }
             ConversationBand(band: Self.withoutFlag(at: time, in: band), ring: time, lane: lane, showsTip: false)
         }
     }
@@ -105,7 +114,7 @@ struct BubbleOverBand: View {
     /// Lange Sätze stehen kleiner da, damit sie ganz zu lesen sind.
     static func size(for text: String) -> CGFloat {
         let count: Int = text.count
-        return count <= 90 ? 26 : count <= 160 ? 22 : 19
+        return count <= 90 ? 23 : count <= 160 ? 20 : 18
     }
 
     /// Wo die Spitze steht, ist kein Platz für das Fähnchen derselben Stelle; dass sie markiert ist, sagt die Blase.
@@ -135,6 +144,8 @@ struct BubbleToTask: View {
     var tail: CGFloat = 16
     /// Kleinste Bildschirme: die Aufgabe in einer Zeile.
     var isOneLine = false
+    /// `false`: nur Kästchen und Aufgabe, wo für den Satz kein Platz ist.
+    var showsQuote = true
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var hundred: CGFloat = 100
     private typealias P = AppRecipe.Palette
@@ -150,8 +161,10 @@ struct BubbleToTask: View {
     var body: some View {
         let lift: CGFloat = halfCapital
         return VStack(alignment: .leading, spacing: 0) {
-            SpeechBubble(caption: caption, text: quote, size: quoteSize, pad: pad) { size in
-                CGPoint(x: SpeechBubble.inset + side / 2, y: size.height + tail)
+            if showsQuote {
+                SpeechBubble(caption: caption, text: quote, size: quoteSize, pad: pad) { size in
+                    CGPoint(x: SpeechBubble.inset + side / 2, y: size.height + tail)
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
                 box.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + lift }
@@ -162,8 +175,8 @@ struct BubbleToTask: View {
                     }
                 }
             }
-            .padding(.leading, SpeechBubble.inset)
-            .padding(.top, tail + Self.air)
+            .padding(.leading, showsQuote ? SpeechBubble.inset : 0)
+            .padding(.top, showsQuote ? tail + Self.air : 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
