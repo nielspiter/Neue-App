@@ -21,7 +21,8 @@ struct IntroView: View {
     private let goals = ["space", "screenshots", "series", "videos"]
     private var large: Bool { typeSize.isAccessibilitySize }
     /// Die drei Bilder teilen sich den Platz, den der Bildschirm lässt.
-    private var side: CGFloat { LStyle.fitted(118, least: 84) }
+    /// Bei Bedienhilfen-Schrift ist das Zeichen größer: Dann braucht auch das kleinste Bild etwas mehr Höhe.
+    private var side: CGFloat { LStyle.fitted(118, least: large ? 104 : 84) }
 
     var body: some View {
         Group {
@@ -137,6 +138,10 @@ struct BoardingStub: View {
     /// Unter dieser Höhe passt die hohe Karte nicht mehr bis zu den Zeiten.
     static func fits(_ side: CGFloat) -> Bool { side < 110 }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Der Papierkorb liegt ganz im blauen Kopf, nie auf „BER“: In großer Schrift ist er 38 Punkt groß und beginnt 7,6 unter der Kante.
+    private var header: CGFloat { typeSize.isAccessibilitySize ? 50 : 32 }
+
     private let ink = Color(red: 0x12 / 255, green: 0x15 / 255, blue: 0x1B / 255)
     private let quiet = Color(red: 0x5E / 255, green: 0x66 / 255, blue: 0x73 / 255)
 
@@ -145,7 +150,7 @@ struct BoardingStub: View {
             Text("211").font(.custom(LType.strong, fixedSize: 15)).foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
-                .frame(height: 32)
+                .frame(height: header)
                 .background(Color(red: 0x1F / 255, green: 0x3A / 255, blue: 0x5F / 255))
             VStack(spacing: 0) {
                 HStack(spacing: 6) {
