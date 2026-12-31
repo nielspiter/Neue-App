@@ -697,3 +697,4 @@
 "attach.remove.final" = "Dit kan niet ongedaan worden gemaakt.";
 "attach.failed" = "Een afbeelding kon niet worden geladen. Controleer de internetverbinding en de vrije opslag en kies de afbeelding opnieuw.";
 "attach.signature.failed" = "De handtekening kon niet worden opgeslagen. Controleer de vrije opslag en laat opnieuw tekenen.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

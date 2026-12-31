@@ -700,6 +700,20 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(DocumentPDF.quantity(milli: 10_110).filter(\.isNumber), "1011")
     }
 
+    /// Was fest am Kaufknopf steht, nennt immer Betrag, Zeitraum und Verlängerung, passend zum gewählten Abo.
+    func testBuyButtonNamesPriceAndRenewal() {
+        let year = MetrivaPaywall.Offer(id: "y", isYearly: true, price: "134,99 €", perMonth: nil, saving: nil, trialDays: 7)
+        let month = MetrivaPaywall.Offer(id: "m", isYearly: false, price: "12,99 €", perMonth: nil, saving: nil, trialDays: 0)
+        for offer in [year, month] {
+            for line in [offer.renewalLine, offer.largeRenewalLine] {
+                XCTAssertTrue(line.contains(offer.price.unbroken) && line.contains(offer.period), line)
+                XCTAssertTrue(line.hasSuffix(T("paywall.renewsLine", "")), line)
+                XCTAssertFalse(line.contains("%"), line)
+            }
+        }
+        XCTAssertTrue(year.largeRenewalLine.contains("7"))
+    }
+
     func testYearlySavingAndContactLinks() {
         XCTAssertEqual(MetrivaPaywall.saving(yearly: Decimal(13_499) / 100, monthly: Decimal(1_299) / 100), Decimal(2_089) / 100)
         XCTAssertNil(MetrivaPaywall.saving(yearly: 156, monthly: 13), "kein Vorteil: kein Satz")

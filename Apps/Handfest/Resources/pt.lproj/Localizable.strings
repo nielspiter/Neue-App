@@ -697,3 +697,4 @@
 "attach.remove.final" = "Esta ação não pode ser anulada.";
 "attach.failed" = "Não foi possível carregar uma imagem. Verifique a ligação à internet e o espaço livre e selecione-a novamente.";
 "attach.signature.failed" = "Não foi possível guardar a assinatura. Verifique o espaço livre e peça para assinar novamente.";
+"paywall.renewsLine" = "%@, renova automaticamente";

@@ -697,3 +697,4 @@
 "attach.remove.final" = "This cannot be undone.";
 "attach.failed" = "One picture could not be loaded. Check your internet connection and free storage, then select it again.";
 "attach.signature.failed" = "The signature could not be saved. Check your free storage and have it signed again.";
+"paywall.renewsLine" = "%@, renews automatically";

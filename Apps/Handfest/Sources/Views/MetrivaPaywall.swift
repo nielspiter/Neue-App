@@ -26,6 +26,17 @@ struct MetrivaPaywall: View {
         let saving: String?
         let trialDays: Int
         var period: String { coreText(isYearly ? "period.year" : "period.month") }
+
+        /// Betrag, Zeitraum und Verlängerung, fest am Knopf: „danach 134,99 € pro Jahr, verlängert sich“.
+        var renewalLine: String {
+            T("paywall.renewsLine", coreText(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", price.unbroken, period))
+        }
+
+        /// Dasselbe in der größten Schrift, dort nennt der kurze Knopf die Gratis-Tage nicht: „7 Tage gratis, dann …, verlängert sich“.
+        var largeRenewalLine: String {
+            T("paywall.renewsLine", trialDays > 0 ? T("paywall.short.trial", trialDays, price.unbroken, period)
+              : T("paywall.short.plain", price.unbroken, period))
+        }
     }
 
     private struct Notice: Identifiable {
@@ -360,13 +371,11 @@ struct MetrivaPaywall: View {
         VStack(spacing: pinsTerms ? 16 : 8) {
             if let offer = selected {
                 if isLarge {
-                    Text(offer.trialDays > 0
-                         ? T("paywall.short.trial", offer.trialDays, offer.price.unbroken, offer.period)
-                         : T("paywall.short.plain", offer.price.unbroken, offer.period))
+                    Text(offer.largeRenewalLine)
                         .font(.appFixed(min(bodySize, 24)))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
+                        .lineLimit(4)
                         .minimumScaleFactor(0.75)
                 }
                 Button { buy(offer) } label: {
@@ -375,6 +384,15 @@ struct MetrivaPaywall: View {
                 .buttonStyle(InkPillStyle(minHeight: isLarge ? 76 : 56))
                 .disabled(isBuying)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                // Kleines iPhone: Die Bedingungen rollen mit, was es kostet bleibt am Knopf.
+                if !isLarge, !pinsTerms {
+                    Text(offer.renewalLine)
+                        .font(.app(.footnote))
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("paywall.renewal")
+                }
             }
             if pinsTerms { smallPrint }
         }

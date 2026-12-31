@@ -697,3 +697,4 @@
 "attach.remove.final" = "Das lässt sich nicht rückgängig machen.";
 "attach.failed" = "Ein Bild ließ sich nicht laden. Prüfen Sie Internet und freien Speicher und wählen Sie es noch einmal aus.";
 "attach.signature.failed" = "Die Unterschrift ließ sich nicht speichern. Prüfen Sie den freien Speicher und lassen Sie noch einmal unterschreiben.";
+"paywall.renewsLine" = "%@, verlängert sich";

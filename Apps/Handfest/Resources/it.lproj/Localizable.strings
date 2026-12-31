@@ -697,3 +697,4 @@
 "attach.remove.final" = "L’operazione non si può annullare.";
 "attach.failed" = "Impossibile caricare un’immagine. Controlli la connessione a internet e lo spazio libero e la selezioni di nuovo.";
 "attach.signature.failed" = "Impossibile salvare la firma. Controlli lo spazio libero e faccia firmare di nuovo.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";

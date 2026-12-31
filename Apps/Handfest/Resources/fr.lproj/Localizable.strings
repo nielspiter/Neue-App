@@ -697,3 +697,4 @@
 "attach.remove.final" = "Cette action est définitive.";
 "attach.failed" = "Une image n’a pas pu être chargée. Vérifiez la connexion Internet et l’espace libre, puis sélectionnez-la à nouveau.";
 "attach.signature.failed" = "La signature n’a pas pu être enregistrée. Vérifiez l’espace libre et faites signer à nouveau.";
+"paywall.renewsLine" = "%@, renouvellement automatique";

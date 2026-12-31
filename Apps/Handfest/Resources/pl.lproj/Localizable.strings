@@ -697,3 +697,4 @@
 "attach.remove.final" = "Tej czynności nie można cofnąć.";
 "attach.failed" = "Nie udało się wczytać jednego obrazu. Proszę sprawdzić połączenie z internetem i wolne miejsce, a potem wybrać go ponownie.";
 "attach.signature.failed" = "Nie udało się zapisać podpisu. Proszę sprawdzić wolne miejsce i poprosić o ponowny podpis.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
