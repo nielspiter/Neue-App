@@ -207,6 +207,7 @@ struct TodayResult<Row: View>: View {
     private func block(_ story: SmileStory, tone: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(story.title).font(.title3.weight(.semibold)).foregroundStyle(tone)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Text(story.detail).font(.body).foregroundStyle(Smile.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
