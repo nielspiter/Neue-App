@@ -176,8 +176,7 @@ struct Z2BoldMeals: View {
             // Jede Reihe ist eine Zeile der Liste: Fotos weiter unten lädt sie erst beim Rollen.
             let lines: [Range<Int>] = Z2BoldMealsLayout.lines(dishes: shown.count, hasAdd: addsTile)
             ForEach(lines, id: \.lowerBound) { line in
-                plateLine(Array(shown[line]), addKind: addsTile && line.upperBound == shown.count ? group.kind : nil,
-                          isLast: line == lines.last)
+                plateLine(Array(shown[line]), addKind: addsTile && line.upperBound == shown.count ? group.kind : nil)
                     .modifier(Z2BoldMealsRow())
             }
         }
@@ -229,33 +228,64 @@ struct Z2BoldMeals: View {
     }
 
     /// Eine Reihe mit bis zu zwei Tellern. Steht nur „Andere Mahlzeit“ da, gehört sie in die Mitte.
-    private func plateLine(_ dishes: [Z2BoldDish], addKind: TodayTimeGroups.Kind?, isLast: Bool) -> some View {
+    private func plateLine(_ dishes: [Z2BoldDish], addKind: TodayTimeGroups.Kind?) -> some View {
         let side: CGFloat = Z2BoldMealsLayout.plateSide(screen: screen, isFew: isFew && !isSearching)
+        let category = UIContentSizeCategory(typeSize)
+        let names: [String] = Z2BoldMealsLayout.balancedNames(dishes.map(\.name), width: Z2BoldMealsLayout.columnWidth(screen)) {
+            Z2BoldMealsLayout.nameWidth($0, category: category)
+        }
+        let addSide: CGFloat = Z2BoldMealsLayout.addSide(screen: screen, plate: side, hasNeighbour: !dishes.isEmpty)
         return HStack(alignment: .top, spacing: Z2BoldMealsLayout.columnGap) {
-            ForEach(dishes) { dish in tile(dish, side: side) }
+            ForEach(Array(dishes.enumerated()), id: \.element.id) { index, dish in
+                tile(dish, side: side, line: names, index: index)
+            }
             if let addKind {
-                addTile(addKind, side: side)
+                addTile(addKind, side: side, circle: addSide)
             } else if dishes.count == 1 {
                 Color.clear.frame(height: 1).frame(maxWidth: .infinity).accessibilityHidden(true)
             }
         }
         .padding(.top, style.spacing.xs)
-        .padding(.bottom, isLast ? style.spacing.m : style.spacing.s)
+        .padding(.bottom, style.spacing.s)
     }
 
-    private func tile(_ dish: Z2BoldDish, side: CGFloat) -> some View {
-        VStack(spacing: style.spacing.s) {
+    /// Luft zwischen Teller und Name; auf einem kurzen Bildschirm knapper, damit zwei Reihen ganz zu sehen sind.
+    private var plateGap: CGFloat { Z2BoldMealsLayout.isShort(screen) ? style.spacing.xs : style.spacing.s }
+
+    /// `line` sind die umbrochenen Namen der ganzen Reihe, `index` der eigene.
+    private func tile(_ dish: Z2BoldDish, side: CGFloat, line: [String], index: Int) -> some View {
+        VStack(spacing: plateGap) {
             Z2BoldDishPlate(image: dish.picture(false), name: dish.name, side: side)
                 .overlay(alignment: .bottomTrailing) {
                     plus(dish).offset(x: Z2BoldMealsLayout.plusOverhang)
                 }
-            words(dish, alignment: .center)
+            tileWords(dish, line: line, index: index)
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func words(_ dish: Z2BoldDish, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
+    /// Unsichtbar liegen alle Namen der Reihe übereinander: Der höchste gibt die Höhe vor, die kcal stehen darunter gleich hoch.
+    private func tileWords(_ dish: Z2BoldDish, line: [String], index: Int) -> some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                ForEach(Array(line.enumerated()), id: \.offset) { _, name in
+                    Text(verbatim: Z2WholeWords.joined(name)).hidden().accessibilityHidden(true)
+                }
+                Text(verbatim: Z2WholeWords.joined(line[index])).accessibilityLabel(Text(verbatim: dish.name))
+            }
+            .font(.subheadline.weight(.semibold))
+            if let detail = dish.detail {
+                Text(verbatim: detail).font(.subheadline)
+            }
+        }
+        .foregroundColor(style.primaryText.color)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func words(_ dish: Z2BoldDish) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Z2WholeWords.text(dish.name)
                 .font(.subheadline.weight(.semibold))
             if let detail = dish.detail {
@@ -263,7 +293,7 @@ struct Z2BoldMeals: View {
             }
         }
         .foregroundColor(style.primaryText.color)
-        .multilineTextAlignment(alignment == .center ? .center : .leading)
+        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
@@ -291,7 +321,7 @@ struct Z2BoldMeals: View {
                 Spacer(minLength: 0)
                 plus(dish)
             }
-            words(dish, alignment: .leading)
+            words(dish)
         }
         .padding(.vertical, style.spacing.s)
     }
@@ -317,10 +347,12 @@ struct Z2BoldMeals: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func addTile(_ kind: TodayTimeGroups.Kind, side: CGFloat) -> some View {
+    /// `side` hält die Höhe der Teller daneben, `circle` ist der sichtbare Kreis darin.
+    private func addTile(_ kind: TodayTimeGroups.Kind, side: CGFloat, circle: CGFloat) -> some View {
         Button { onAdd(kind) } label: {
-            VStack(spacing: style.spacing.s) {
-                dashedCircle(side)
+            VStack(spacing: plateGap) {
+                dashedCircle(circle)
+                    .frame(height: side)
                 addWords(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -333,11 +365,11 @@ struct Z2BoldMeals: View {
     private func addLine(_ kind: TodayTimeGroups.Kind) -> some View {
         Button { onAdd(kind) } label: {
             HStack(spacing: style.spacing.m) {
-                dashedCircle(48)
+                dashedCircle(Z2BoldMealsLayout.isShort(screen) ? 40 : 48)
                 addWords(.leading)
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: 60)
+            .frame(minHeight: Z2BoldMealsLayout.isShort(screen) ? 48 : 60)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -54,9 +54,9 @@ final class Z2BoldMealsTests: XCTestCase {
 
     func testPlatesFitTheirColumn() {
         let tall = CGSize(width: 420, height: 760)
-        let small = CGSize(width: 375, height: 598)
+        let small = CGSize(width: 375, height: 647)
         XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: false), 118)
-        XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: small, isFew: false), 92)
+        XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: small, isFew: false), 88)
         XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: true), 160)
         for width: CGFloat in [320, 375, 390, 402, 420, 440] {
             for isFew in [true, false] {
@@ -66,6 +66,34 @@ final class Z2BoldMealsTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(side, 92)
             }
         }
+    }
+
+    func testShortScreenShowsTwoRowsAndALightAddCircle() {
+        let small = CGSize(width: 375, height: 647)
+        let mini = CGSize(width: 375, height: 679)
+        XCTAssertTrue(Z2BoldMealsLayout.isShort(small), "SE: Liste samt dem Teil hinter der Menüleiste")
+        XCTAssertFalse(Z2BoldMealsLayout.isShort(mini))
+        XCTAssertFalse(Z2BoldMealsLayout.isShort(.zero), "noch nicht gemessen")
+        XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: small, plate: 88, hasNeighbour: true), 56)
+        XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: small, plate: 88, hasNeighbour: false), 88)
+        XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: mini, plate: 118, hasNeighbour: true), 118)
+        XCTAssertLessThan(Z2BoldMealsLayout.miniSide, Z2BoldMealsLayout.foldedHeight)
+    }
+
+    func testNamesOfARowBreakEvenly() {
+        let measure: (String) -> CGFloat = { CGFloat($0.count) * 10 }
+        func names(_ list: [String], _ width: CGFloat) -> [String] {
+            Z2BoldMealsLayout.balancedNames(list, width: width, measure: measure)
+        }
+        let row: [String] = ["Kichererbsen-Curry mit Reis", "Tofu-Pfanne mit Gemüse"]
+        XCTAssertEqual(names(row, 250), ["Kichererbsen-Curry\nmit Reis", "Tofu-Pfanne\nmit Gemüse"])
+        XCTAssertEqual(names(row, 400), row, "alle passen in eine Zeile")
+        XCTAssertEqual(names(row, 0), row, "noch nicht gemessen")
+        XCTAssertEqual(names(["Hähnchen mit Kartoffeln und Bohnen", "Skyr"], 250),
+                       ["Hähnchen mit Kartoffeln\nund Bohnen", "Skyr"])
+        XCTAssertEqual(names(["Kichererbsen-Curry mit Reis"], 100), ["Kichererbsen-Curry mit Reis"], "keine Teilung passt")
+        XCTAssertGreaterThan(Z2BoldMealsLayout.nameWidth("Reis", category: .extraExtraLarge),
+                             Z2BoldMealsLayout.nameWidth("Reis", category: .small))
     }
 
     func testLineOnlyBetweenFoldedRows() {

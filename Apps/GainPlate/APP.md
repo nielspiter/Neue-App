@@ -710,4 +710,5 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   Wege und Regeln kommen unverändert aus `Z2ErrorStates` und `NewBarcodeLogic`. Fotozeilen 82 bis 91.
 - **Neue Gestaltung, Mahlzeiten (nur Testfassungen, `LookVariant.bold`):** `Z2BoldMeals` zeigt die Tageszeit von jetzt als Teller im Raster,
   die anderen zugeklappt als Zeile. Auf- und Zugeklapptes gilt bis zum Tageswechsel (`Z2MealFolds`). Wochenplan, Einkaufsliste und feste
-  Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben. Fotozeilen 92 bis 100.
+  Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben.
+  Die kcal einer Reihe stehen gleich hoch (`Z2BoldMealsLayout.balancedNames`); auf dem SE passen zwei Reihen über die Menüleiste. Fotozeilen 92 bis 100.

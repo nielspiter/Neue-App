@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import UIKit
 
 /// Neue Gestaltung „Mahlzeiten“ (nur `LookVariant.bold`): welche Gruppe offen ist, wie groß die Teller sind und wo
 /// „Andere Mahlzeit“ steht. Reine Rechnung, damit sie ohne Oberfläche prüfbar ist.
@@ -15,25 +16,80 @@ enum Z2BoldMealsLayout {
     static let plusDot: CGFloat = 38
     static let foldedHeight: CGFloat = 46
     /// Kleine Fotos einer zugeklappten Gruppe.
-    static let miniSide: CGFloat = 32
-    static let miniOverlap: CGFloat = -9
+    static let miniSide: CGFloat = 40
+    static let miniOverlap: CGFloat = -10
     static let miniLimit = 3
     /// Anteil des Fotos am Teller; ringsum bleibt das Porzellan.
     static let foodShare: CGFloat = 0.856
     /// Bis zu so vielen verschiedenen Gerichten erklärt ein Satz die Seite, und die Teller sind groß.
     static let fewLimit = 1
 
+    /// Bis zu dieser Höhe gilt der Bildschirm als kurz (iPhone SE). Gemessen wird die Liste samt dem Teil hinter der
+    /// Menüleiste, am SE also 647; das nächstgrößere iPhone liegt über 670.
+    static let shortLimit: CGFloat = 660
+    /// Gestrichelter Kreis neben Gerichten auf einem kurzen Bildschirm: deutlich leichter als ein Teller.
+    static let shortAddSide: CGFloat = 56
+
+    static func isShort(_ screen: CGSize) -> Bool { screen.height > 0 && screen.height < shortLimit }
+
     static func isFew(dishes: Int) -> Bool { dishes <= fewLimit }
 
     /// Durchmesser eines Tellers. `screen` ist die Fläche der Liste; `.zero`, solange sie noch nicht gemessen ist.
     static func plateSide(screen: CGSize, isFew: Bool) -> CGFloat {
-        let isShort: Bool = screen.height > 0 && screen.height < 640
+        let isShort: Bool = Self.isShort(screen)
         let wanted: CGFloat
-        if isFew { wanted = isShort ? 128 : 160 } else { wanted = isShort ? 92 : 118 }
+        if isFew { wanted = isShort ? 128 : 160 } else { wanted = isShort ? 88 : 118 }
         guard screen.width > 0 else { return min(wanted, 148) }
-        let column: CGFloat = (screen.width - pageMargin * 2 - columnGap) / CGFloat(columns)
+        let column: CGFloat = columnWidth(screen)
         // Das Plus bleibt in seiner Spalte: links und rechts vom Teller je sein halber Überstand.
         return max(min(wanted, column - plusOverhang), 60)
+    }
+
+    static func columnWidth(_ screen: CGSize) -> CGFloat {
+        max((screen.width - pageMargin * 2 - columnGap) / CGFloat(columns), 0)
+    }
+
+    /// Kreis von „Andere Mahlzeit“. Allein in der Reihe bleibt er so groß wie ein Teller.
+    static func addSide(screen: CGSize, plate: CGFloat, hasNeighbour: Bool) -> CGFloat {
+        isShort(screen) && hasNeighbour ? min(shortAddSide, plate) : plate
+    }
+
+    /// Namen einer Reihe: Braucht einer zwei Zeilen, stehen alle in zwei, damit die kcal darunter gleich hoch stehen.
+    /// `measure` ist die Breite einer Zeile; 6 % Luft bleiben frei. Ohne gemessene Breite bleibt der Umbruch frei.
+    static func balancedNames(_ names: [String], width: CGFloat, measure: (String) -> CGFloat) -> [String] {
+        guard width > 0 else { return names }
+        let room: CGFloat = width / 1.06
+        guard names.contains(where: { measure($0) > room }) else { return names }
+        return names.map { twoLines($0, room: room, measure: measure) }
+    }
+
+    /// Zwei möglichst gleich lange Zeilen; ein kurzes Wort („mit“, „und“, „z“) steht lieber am Anfang der zweiten.
+    /// Passt keine Teilung, bleibt der Name, wie er ist, und bricht von selbst um.
+    private static func twoLines(_ name: String, room: CGFloat, measure: (String) -> CGFloat) -> String {
+        let words: [String] = name.split(separator: " ").map(String.init)
+        guard words.count > 1 else { return name }
+        var best: (text: String, endsShort: Bool, width: CGFloat)?
+        for cut in 1..<words.count {
+            let first: String = words[..<cut].joined(separator: " ")
+            let second: String = words[cut...].joined(separator: " ")
+            let widest: CGFloat = max(measure(first), measure(second))
+            guard widest <= room else { continue }
+            let endsShort: Bool = words[cut - 1].count <= 3
+            if let known = best {
+                let isBetter: Bool = endsShort == known.endsShort ? widest < known.width : !endsShort
+                guard isBetter else { continue }
+            }
+            best = (first + "\n" + second, endsShort, widest)
+        }
+        return best?.text ?? name
+    }
+
+    /// Breite einer Zeile in der Schrift der Namen (`subheadline`, halbfett) bei der eingestellten Textgröße.
+    static func nameWidth(_ text: String, category: UIContentSizeCategory) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        let size: CGFloat = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).pointSize
+        let font: UIFont = .systemFont(ofSize: size, weight: .semibold)
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 
     /// „Andere Mahlzeit“ füllt das freie Feld des Rasters; ist keins frei, steht sie als Zeile darunter.
