@@ -64,6 +64,15 @@ L-fr-17-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startT
 L-fr-35-ansitz-laeuft -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatRunning -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
 L-pl-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 L-pl-04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+# Strecke, neu (heute: 05, 21, 32); „-shotFew YES“: nur das jüngste Stück
+05-strecke-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -lookVariant bold -jk.dusk system
+05-strecke-wenig -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotFew YES -jk.dusk system
+05-strecke-wenig-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotFew YES -lookVariant bold -jk.dusk system
+05-strecke-ohne-netz-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOffline YES -lookVariant bold -jk.dusk system
+05-strecke-pl-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -lookVariant bold -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+05-strecke-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+05-strecke-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+21-sichtungen-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOpen logSightings -lookVariant bold -jk.dusk system
 dark
 08-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
 09-sitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.dusk system
@@ -75,3 +84,4 @@ dark
 53-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -lookVariant bold -jk.dusk system
 54-karte-ohne-wind-dunkel-neu -shotStage 2 -seedDemo YES -shotWind none -lookVariant bold -jk.dusk system
 55-karte-kein-sitz-passt-dunkel-neu -shotStage 2 -seedDemo YES -shotWind e -lookVariant bold -jk.dusk system
+32-strecke-dunkel-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -lookVariant bold -jk.dusk system

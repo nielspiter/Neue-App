@@ -133,7 +133,9 @@ enum DemoData {
             (.schwarzwild, .female, .young, 21, day(10, 17, 18, 20), "stream", p(-0.0005, 0.0018), .w),
             (.reh, .male, .adult, 17, day(5, 12, 5, 50), "oak", p(0.0057, -0.0085), .s)
         ]
-        for (s, x, a, w, d, seat, coord, blows) in harvests {
+        // `-shotFew YES`: nur das jüngste Stück.
+        let few = UserDefaults.standard.bool(forKey: "shotFew")
+        for (s, x, a, w, d, seat, coord, blows) in few ? Array(harvests.prefix(1)) : harvests {
             let h = Harvest(species: s, sex: x, age: a, date: d, at: coord)
             h.weightKg = w
             h.facilityID = ids[seat]

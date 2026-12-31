@@ -494,7 +494,7 @@ struct MapScreen: View {
     }
 
     /// Gut 200 km in jede Richtung: Weiter hinaus zoomt niemand, der ein Revier ansieht.
-    private static func surroundings(_ c: Coord) -> [CLLocationCoordinate2D] {
+    static func surroundings(_ c: Coord) -> [CLLocationCoordinate2D] {
         [(2.0, -3.0), (2.0, 3.0), (-2.0, 3.0), (-2.0, -3.0)].map { CLLocationCoordinate2D(latitude: c.lat + $0.0, longitude: c.lon + $0.1) }
     }
 

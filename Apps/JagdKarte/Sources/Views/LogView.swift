@@ -11,6 +11,10 @@ struct LogView: View {
     @Environment(CoreServices.self) private var core
     @Environment(MapFocus.self) private var focus
     @Environment(SittingLog.self) private var sittings
+    @Environment(NetState.self) private var net: NetState?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Größe der Seite, nach der sich die Karte richtet.
+    @State private var page = CGSize.zero
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
     @Query(sort: \Facility.name) private var facilities: [Facility]
@@ -74,22 +78,27 @@ struct LogView: View {
                         filterMenu
                     }
                     switcher
-                    if !isEmpty { if showSittings { sittingSum } else { groundPicture } }
+                    if !isEmpty { if showSittings { sittingSum } else if !isBold { groundPicture } }
                 }
                 .logRow()
+                if isBold, !isEmpty, !showSittings {
+                    boldMap
+                    boldSum.logRow()
+                }
                 if isEmpty {
                     emptySection
                 } else if showSittings {
                     sittingRows
                 } else if showSightings {
-                    sightingRows
+                    if isBold { boldSightingRows } else { sightingRows }
                 } else {
-                    harvestRows
+                    if isBold { boldHarvestRows } else { harvestRows }
                     summary
                 }
                 Color.clear.frame(height: TabStrip.reserve).logRow()
             }
             .listStyle(.plain)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { page = $0 }
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .jkCoversStatusBar()
@@ -354,6 +363,118 @@ struct LogView: View {
         .frame(minHeight: big ? 44 : 32)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Neue Gestaltung
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Das ganze Revier als Karte über die volle Breite, solange es eine Grenze gibt.
+    @ViewBuilder private var boldMap: some View {
+        if let border = pictured?.boundary, border.count >= 3, page.width > 0 {
+            let places = self.entries
+            let marks = places.map { LogMark.Entry(coord: $0.coord, species: $0.species, count: $0.count) }
+            // Ein Filter nach Wildart ändert die Höhe nicht, sonst spränge die Seite.
+            let height = LogGround.height(page: page.height, entries: filter == nil ? places.count : 9, isLarge: big)
+            BoldLogMap(boundary: border, entries: marks, seat: showSightings ? nil : LogSeat(yearHarvests.first, facilities: facilities),
+                       size: CGSize(width: page.width, height: height), isOnline: net?.isOnline != false)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+    }
+
+    /// „8 Stück, Jagdjahr 2026/27“, darunter die Wildarten zum Filtern.
+    private var boldSum: some View {
+        let order = self.ranks
+        let total = entries.reduce(0) { $0 + $1.count }
+        return VStack(alignment: .leading, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    boldTotal(total)
+                    boldPeriod.lineLimit(1).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    boldTotal(total)
+                    boldPeriod.fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if order.count > 1 {
+                if big {
+                    VStack(alignment: .leading, spacing: 0) { legend(order) }.padding(.top, 8)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 20) { ForEach(order) { boldSpecies($0) } }
+                    }
+                    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                    .padding(.vertical, 4)
+                }
+            } else {
+                Color.clear.frame(height: 8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func boldTotal(_ total: Int) -> some View {
+        Text("\(total) " + T(showSightings ? "log.seen" : "log.pieces")).jk(32, .semibold).foregroundStyle(AppRecipe.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .contentTransition(reduceMotion ? .identity : .numericText(value: Double(total)))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: total)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var boldPeriod: some View {
+        let parts: [String?] = [T("log.year") + " " + HuntingYear.title(startYear: year), activeRevier?.name]
+        return Text(parts.compactMap { $0 }.joined(separator: ", ")).jk(17).foregroundStyle(AppRecipe.muted)
+    }
+
+    /// „4 Rehwild“: Tipp filtert, zweiter Tipp zeigt wieder alles.
+    private func boldSpecies(_ item: SpeciesCount) -> some View {
+        let isOn = filter == item.species
+        return Button { Haptics.tick(); animated { filter = isOn ? nil : item.species } } label: {
+            HStack(spacing: 5) {
+                Text("\(item.count)").jk(16, .semibold)
+                Text(item.species.title).jk(16, isOn ? .semibold : .regular)
+            }
+            .foregroundStyle(AppRecipe.ink)
+            .lineLimit(1)
+            .fixedSize()
+            .opacity(filter == nil || isOn ? 1 : 0.45)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var boldHarvestRows: some View {
+        let first = yearHarvests.first?.id
+        return ForEach(yearHarvests) { h in
+            Button { editingHarvest = h } label: {
+                BoldLogRow(species: h.species, title: h.entryTitle, detail: BoldLogRow.detail(date: h.date, seat: seatName(h.facilityID), hunt: h.hunt),
+                           weight: h.weightKg.map { T("form.kg", WeightInput.text($0)) }, hasPhoto: h.photo != nil, isLatest: h.id == first)
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .top) { if h.id != first { JKLine() } }
+            .logRow()
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(h, name: h.entryTitle, copy: { $0.copy() }) } }
+        }
+    }
+
+    private var boldSightingRows: some View {
+        let first = yearSightings.first?.id
+        return ForEach(yearSightings) { s in
+            Button { editingSighting = s } label: {
+                BoldLogRow(species: s.species, title: T("log.sighting.title", s.count, s.species.title),
+                           detail: BoldLogRow.detail(date: s.date, seat: seatName(s.facilityID)), isLatest: s.id == first)
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .top) { if s.id != first { JKLine() } }
+            .logRow()
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(s, name: T("log.sighting.title", s.count, s.species.title), copy: { $0.copy() }) } }
+        }
     }
 
     // MARK: Leer
