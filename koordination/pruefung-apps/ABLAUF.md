@@ -292,3 +292,24 @@ Noten für das Bild einer Seite, neu gegen heute:
 - `Config/Store.storekit` war in 13 Apps nie an die geplanten Preise angepasst, darum zeigte die Frage-Seite andere Preise als die Bezahlseite. Bei neuen Apps gleich prüfen.
 - Kern-Tests von neun Apps ließen sich nicht übersetzen (`CoreText.apply` fehlte), Fassung aus Leichtraum übernommen.
 - Bezahlseite auf dem kleinen iPhone: Tarife und Taste fest unten, der Rest rollt in ganzen Blöcken (`WholeBlocks`).
+
+### Strenge Noten 31.12.2026, 3 bis 5 Uhr Wien (je zwei unabhängige Prüfer, acht Seiten, neue Gestaltung an)
+| App | Stand | Gestaltung | Bedienung | 30.12. (ein Prüfer) |
+|---|---|---|---|---|
+| Setfolio | 31d502cd6, danach c230aec66 | 7,9 / 7,9, danach 7,9 / 7,7 | 8,0 / 7,8, danach 7,8 / 7,6 | 7,7 |
+| Lucevia | b23e055c4, danach 4b7303ec4 | 7,8 / 7,6, danach 7,9 / 7,8 | 7,7 / 7,7, danach 7,8 / 7,9 | 8,0 |
+| TensiNote | 9d163c1f7 | 7,8 / 7,6 | 8,0 / 7,9 | 7,6 |
+| Tintono | b84713b35 | 7,7 / 7,6 | 7,6 / 7,5 | 7,7 |
+| Valtago | a19a73b92, danach 3757ad99f | 7,6 / 7,7, danach 7,6 / 7,7 | 7,5 / 7,6, danach 7,5 / 7,5 | 7,9 |
+| Metriva | 6313dbd7e, danach f724259c8 | 7,6 / 7,6, danach 7,7 / 7,6 | 7,8 / 7,8, danach 7,9 / 7,8 | 7,8 |
+| Kalorama | 26d556c78 | 7,6 / 7,6 | 7,7 / 7,7 | 7,7 |
+| VentoMap | d973436e1 | 7,6 / 7,6 | 7,7 / 7,7 | 7,8 |
+| Fonotinta | 5d76e1e16 | 7,6 / 7,6 | 7,5 / 7,7 | 8,0 |
+| Finmetra | c49d34645 | 7,6 / 7,3 | 7,4 / 7,2 | 7,4 |
+
+Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschritt messbar.
+
+**Befund:** Hauptseiten mit eigener Bildidee liegen bei 8,0 bis 8,6. Bezahlseite, Profil, Verlauf, Sammlung und Auswertung liegen bei 6,5 bis 7,4 und ziehen den Schnitt. Ordnen dieser Seiten nach Prüfervorschlag brachte je Seite höchstens 0,1 bis 0,3 und in der Gesamtnote nichts Messbares (vier Apps nachbenotet). Weitere Runden dieser Art lohnen nicht.
+**Folgerung:** Nur eine eigene, führende Bildidee auch auf diesen Seiten (Entwurf, blind geprüft, dann bauen) verspricht mehr; das ist der Weg, der auf den Hauptseiten 1 bis 3 Punkte brachte. Die Prüfer sind außerdem gleichartig (gleiches Modell), ihre Einigkeit ersetzt keine echten Tester.
+**Belastungsprüfung:** Kleines iPhone, größte Schrift, dunkel, arabische Region bei neun der zehn am jeweiligen Stand bestanden; Finmetra: nur einzelne Seiten nach dem Umbau angesehen. Hartes Beenden mit Daten und mit entzogenen Berechtigungen: alle zehn bestanden (Metriva am Stand 46894fe02). Kaufablauf-Tests laufen am Mac nicht mit.
+**Bildschirmfotos:** Der Einstieg zeigte im Simulator den US-Preis, die Bezahlseite den Beispielpreis; im Kern behoben (`priceHint`), nur für Fotos.
