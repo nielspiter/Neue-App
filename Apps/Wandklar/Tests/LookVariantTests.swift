@@ -168,6 +168,56 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(next(tenant: true))
     }
 
+    // MARK: Unterer Rand
+
+    /// Kein Block steht halb über den Knöpfen, und das Foto bleibt in seinen Grenzen.
+    func testBlocksAreWholeOrBelowTheFold() {
+        let texts: [[CGFloat]] = [[98, 44, 58, 101, 54, 80], [98, 52, 28, 105, 58, 101, 54, 80], [78, 44, 54, 101, 54, 80],
+                                  [78, 52, 28, 127, 54, 101, 54, 80], [120, 60, 90, 130, 70, 110], [98, 58, 54, 80]]
+        for page in [CGFloat(537), 657, 700, 719, 760, 800] {
+            for heights in texts {
+                let wished = WandStartLayout.photoHeight(page: page, serious: heights.count > 6)
+                let plan = WandStartColumn.plan(photo: wished, heights: heights, essential: heights.map { _ in false }, page: page)
+                let name = "\(page) \(heights)"
+                XCTAssertGreaterThanOrEqual(plan.photo, WandStartColumn.least, name)
+                XCTAssertLessThanOrEqual(plan.photo, WandStartColumn.most, name)
+                XCTAssertLessThanOrEqual(abs(plan.photo - wished), 2 * WandStartColumn.give, name)
+                var end: CGFloat = plan.photo
+                for (top, height) in zip(plan.tops, heights) {
+                    XCTAssertTrue(top + height <= page - WandStartColumn.edge + 0.6 || top >= page, "\(name): \(top)")
+                    XCTAssertGreaterThanOrEqual(top, end - 0.01, name)
+                    end = top + height
+                }
+                XCTAssertEqual(plan.total, end, accuracy: 0.01, name)
+            }
+        }
+    }
+
+    func testPhotoGivesALittleToShowTheNextBlock() {
+        let none = [false, false, false]
+        let shrunk = WandStartColumn.plan(photo: 300, heights: [100, 60, 50], essential: none, page: 500)
+        XCTAssertEqual(shrunk.photo, 274, "26 fehlen")
+        XCTAssertEqual(shrunk.tops, [274, 374, 434])
+        let grown = WandStartColumn.plan(photo: 300, heights: [100, 60, 100], essential: none, page: 500)
+        XCTAssertEqual(grown.photo, 324, "der freie Platz geht ans Foto")
+        XCTAssertEqual(grown.tops, [324, 424, 500])
+        let fits = WandStartColumn.plan(photo: 300, heights: [100, 20], essential: [false, false], page: 500, bottom: 24)
+        XCTAssertEqual(fits, WandStartColumn.Plan(photo: 300, tops: [300, 400], total: 444))
+        XCTAssertTrue(WandStartColumn.plan(photo: 300, heights: [], essential: [], page: 500).tops.isEmpty)
+    }
+
+    /// Der Schutzhinweis steht ganz da, solange das Foto dafür Platz machen kann, und wird nie unter die Kante geschoben.
+    func testWarningIsNeverPushedAway() {
+        let heights: [CGFloat] = [78, 52, 28, 170, 54], warning = [false, false, false, true, false]
+        let plan = WandStartColumn.plan(photo: 235, heights: heights, essential: warning, page: 537)
+        XCTAssertEqual(plan.photo, 193)
+        XCTAssertLessThanOrEqual(plan.tops[3] + 170, 537 - WandStartColumn.edge)
+        XCTAssertEqual(plan.tops[4], 537)
+        let huge = WandStartColumn.plan(photo: 235, heights: [120, 80, 40, 260, 54], essential: warning, page: 537)
+        XCTAssertEqual(huge.photo, WandStartColumn.leastForWarning)
+        XCTAssertEqual(huge.tops[3], 390, "bleibt oben zu sehen")
+    }
+
     func testPhotoHeightFollowsTheDraft() {
         XCTAssertEqual(WandStartLayout.photoHeight(page: 719, serious: false), 401)
         XCTAssertEqual(WandStartLayout.photoHeight(page: 719, serious: true), 329)

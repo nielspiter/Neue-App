@@ -41,6 +41,98 @@ enum WandStartLayout {
     static func isSmall(page: CGFloat) -> Bool { page < 600 }
 }
 
+/// Foto und Blöcke von „Prüfen“ untereinander. Beim Öffnen steht über den Knöpfen jeder Block ganz da oder gar nicht: Fehlt einem nur
+/// wenig, wird das Foto etwas niedriger; sonst beginnt er unter der Kante, und das Foto nimmt den freien Platz ein.
+struct WandStartColumn: Layout {
+    /// Ein Schutzhinweis: Für ihn wird das Foto deutlich niedriger, und er rutscht nie ganz unter die Kante.
+    struct Essential: LayoutValueKey {
+        static let defaultValue = false
+    }
+
+    struct Plan: Equatable {
+        var photo: CGFloat
+        /// Obere Kanten der Blöcke unter dem Foto.
+        var tops: [CGFloat]
+        var total: CGFloat
+    }
+
+    /// So hoch ist die weiche Kante über den Knöpfen; dort endet kein Block.
+    static let edge: CGFloat = 16
+    /// Um so viel weicht das Foto von seiner Höhe höchstens ab.
+    static let give: CGFloat = 40
+    static let least: CGFloat = 210
+    static let leastForWarning: CGFloat = 150
+    static let most: CGFloat = 430
+
+    /// Gewünschte Höhe des Fotos.
+    let photo: CGFloat
+    /// Von oben bis über die Knöpfe.
+    let page: CGFloat
+    /// Luft unter dem letzten Block.
+    var bottom: CGFloat = 24
+
+    static func plan(photo wished: CGFloat, heights: [CGFloat], essential: [Bool], page: CGFloat, bottom: CGFloat = 0) -> Plan {
+        let fold: CGFloat = page - edge
+        var photo: CGFloat = wished
+        if let warning = essential.lastIndex(of: true) {
+            let over: CGFloat = photo + heights[...warning].reduce(0, +) - fold
+            if over > 0 { photo = max(min(photo, leastForWarning), photo - over) }
+        }
+        if let cut = firstCut(photo: photo, heights: heights, fold: fold) {
+            let over: CGFloat = cut.top + heights[cut.index] - fold
+            if over <= give, photo - over >= least { photo -= over }
+        }
+        // Was jetzt noch nicht passt, beginnt unter der Kante.
+        var pushed: Int?
+        if let cut = firstCut(photo: photo, heights: heights, fold: fold), cut.top < page, !essential[cut.index], heights[cut.index] <= page {
+            pushed = cut.index
+            photo += max(0, min(fold - cut.top, give, most - photo))
+        }
+        var tops: [CGFloat] = []
+        var y: CGFloat = photo
+        for (index, height) in heights.enumerated() {
+            if index == pushed { y = max(y, page) }
+            tops.append(y)
+            y += height
+        }
+        return Plan(photo: photo, tops: tops, total: y + bottom)
+    }
+
+    /// Der erste Block, der über die Kante reicht.
+    private static func firstCut(photo: CGFloat, heights: [CGFloat], fold: CGFloat) -> (index: Int, top: CGFloat)? {
+        var y: CGFloat = photo
+        for (index, height) in heights.enumerated() {
+            if y + height > fold + 0.5 { return (index, y) }
+            y += height
+        }
+        return nil
+    }
+
+    private func plan(_ subviews: Subviews, width: CGFloat) -> Plan {
+        let blocks = subviews.dropFirst()
+        let room = ProposedViewSize(width: max(0, width - 2 * Style.gutter), height: nil)
+        let heights: [CGFloat] = blocks.map { $0.sizeThatFits(room).height }
+        let essential: [Bool] = blocks.map { $0[Essential.self] }
+        return Self.plan(photo: photo, heights: heights, essential: essential, page: page, bottom: bottom)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width: CGFloat = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: plan(subviews, width: width).total)
+    }
+
+    /// Das erste Kind ist das Foto, von Rand zu Rand; alles andere steht mit dem Seitenrand darunter.
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let picture = subviews.first else { return }
+        let plan: Plan = self.plan(subviews, width: bounds.width)
+        picture.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: plan.photo))
+        let room = ProposedViewSize(width: max(0, bounds.width - 2 * Style.gutter), height: nil)
+        for (block, top) in zip(subviews.dropFirst(), plan.tops) {
+            block.place(at: CGPoint(x: bounds.minX + Style.gutter, y: bounds.minY + top), anchor: .topLeading, proposal: room)
+        }
+    }
+}
+
 /// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): Foto bis unter die Uhr mit datierten Kringeln, ein Satz, die Dringlichkeit und,
 /// wenn es ernst ist, die Warnung mit dem Weg zur Mängelanzeige.
 struct WandStart<Footer: View>: View {
@@ -54,6 +146,8 @@ struct WandStart<Footer: View>: View {
     let onLetter: (Spot) -> Void
     /// Hinweis zu Erinnerungen, Mediathek und Datenschutz wie bisher.
     @ViewBuilder let footer: () -> Footer
+    /// Wirkliche Höhe des Fotos (`WandStartColumn`), für den Schleier unter der Uhr.
+    @State private var photoHeight: CGFloat?
 
     private var decision: RemovalDecision? { AppRecipe.decision(for: spot) }
 
@@ -70,16 +164,21 @@ struct WandStart<Footer: View>: View {
             let page: CGFloat = geo.size.height + top
             let height: CGFloat = WandStartLayout.photoHeight(page: page, serious: serious)
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    picture(top: top).frame(height: height)
-                    Hairline()
+                // Jeder Teil von `text` ist ein eigener Block; ein Abstand um alle zusammen käme sonst unter jeden einzelnen.
+                WandStartColumn(photo: height, page: page) {
+                    picture(top: top)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .overlay(alignment: .bottom) { Hairline() }
+                        .background {
+                            GeometryReader { photo in
+                                Color.clear.onChange(of: photo.size.height, initial: true) { _, new in photoHeight = new }
+                            }
+                        }
                     text(decision, serious: serious, small: WandStartLayout.isSmall(page: page))
-                        .padding(.horizontal, Style.gutter)
-                        .padding(.bottom, 24)
                 }
-                .overlay(alignment: .top) { ClockShield(height: top, photo: height) }
+                .overlay(alignment: .top) { ClockShield(height: top, photo: photoHeight ?? height) }
             }
-            .softBottomEdge()
+            .softBottomEdge(WandStartColumn.edge)
             .ignoresSafeArea(edges: .top)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { buttons(serious: serious) }
@@ -119,16 +218,17 @@ struct WandStart<Footer: View>: View {
                     .padding(.bottom, 8)
             }
             NextStepBox(decision: decision).padding(.bottom, 9)
+                .layoutValue(key: WandStartColumn.Essential.self, value: true)
         }
         Text(status)
             .font(Style.text(17)).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, small ? 10 : 14)
-        if !others.isEmpty {
-            Hairline()
-            ForEach(others) { other in
-                Button { onOpen(other) } label: { SpotRow(spot: other, last: other.id == others.last?.id) }.buttonStyle(.plain)
-            }
+        ForEach(others) { other in
+            Button { onOpen(other) } label: { SpotRow(spot: other, last: other.id == others.last?.id) }
+                .buttonStyle(.plain)
+                // Die Linie gehört zur ersten Zeile, damit sie nie allein über den Knöpfen steht.
+                .overlay(alignment: .top) { if other.id == others.first?.id { Hairline() } }
         }
         footer()
     }
