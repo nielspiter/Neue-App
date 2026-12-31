@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 // Neue Gestaltung von „Start“ (`LookVariant.bold`): das eigene Tierfoto über die ganze Breite, ein Ring an der Stelle und daneben groß,
-// wie eine Lupe, das Foto genau dieser Stelle. Fehlt eins von beidem, gilt die bisherige Gestaltung.
+// wie eine Lupe, das Foto genau dieser Stelle. Fehlt eins von beidem oder wäre der Kopf angeschnitten, gilt die bisherige Gestaltung.
 
 /// Was die Lupe zeigt und was daneben steht.
 struct BoldSpot {
@@ -84,8 +84,12 @@ enum BoldStartMath {
     /// Halbmesser des Rings samt hellem Rand.
     static let ringReach: CGFloat = 21
 
+    /// So viel vom Kopf muss mindestens zu sehen sein. Sonst fehlen schnell die Augen.
+    static let leastHead: CGFloat = 0.85
+
     /// Das Foto füllt immer die ganze Fläche; Kopf und Stelle liegen möglichst beide darin. Ist die Fläche dafür zu niedrig (iPhone SE),
-    /// bleibt die Stelle im Bild und vom Kopf so viel wie möglich. `fits`: Das Foto reicht aus, der Ausschnitt ist nicht nötig.
+    /// bleibt die Stelle im Bild und vom Kopf so viel wie möglich. `fits`: Der Kopf ist fast ganz zu sehen. Sonst steht das freigestellte
+    /// Tier neben der Lupe, und ohne Ausschnitt gilt der bisherige Aufbau.
     static func cover(_ anchors: PetAnchors, spot: PhotoPoint, size: CGSize) -> (stage: PhotoStage, fits: Bool) {
         let aspect: CGFloat = max(CGFloat(anchors.aspect), 0.1)
         let width: CGFloat = max(size.width, size.height * aspect)
@@ -93,8 +97,6 @@ enum BoldStartMath {
         let at = CGPoint(x: width * CGFloat(spot.x), y: height * CGFloat(spot.y))
         let box: CGRect = focus(anchors, spot: spot, width: width, height: height)
         let showsBoth: Bool = box.height <= size.height + 12 && box.width <= size.width + 12
-        // Etwas mehr als die halbe Höhe reicht: Dann ist neben der Stelle noch genug vom Kopf zu sehen.
-        let showsMost: Bool = width <= size.width + 0.5 && size.height >= box.height * 0.55
         var wantedY: CGFloat = size.height / 2 - box.midY
         if !showsBoth {
             // So nah am Rand darf die Stelle liegen, damit auf der anderen Seite möglichst viel vom Kopf bleibt.
@@ -104,7 +106,23 @@ enum BoldStartMath {
         let y: CGFloat = min(0, max(size.height - height, wantedY))
         let wantedX: CGFloat = size.width / 2 - (showsBoth ? box.midX : at.x)
         let x: CGFloat = min(0, max(size.width - width, wantedX))
-        return (PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height)), showsBoth || showsMost)
+        let stage = PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height))
+        return (stage, headShare(anchors, frame: stage.frame, size: size) >= leastHead)
+    }
+
+    /// Anteil des Kopfes, der in der Fläche zu sehen ist. Ohne erkannten Kopf gibt es nichts abzuschneiden.
+    static func headShare(_ anchors: PetAnchors, frame: CGRect, size: CGSize) -> CGFloat {
+        guard let head = anchors.head?.rect.intersection(CGRect(x: 0, y: 0, width: 1, height: 1)), head.width > 0, head.height > 0 else { return 1 }
+        let face = CGRect(x: frame.minX + frame.width * head.minX, y: frame.minY + frame.height * head.minY,
+                          width: frame.width * head.width, height: frame.height * head.height)
+        let seen: CGRect = face.intersection(CGRect(origin: .zero, size: size))
+        guard !seen.isNull else { return 0 }
+        return (seen.width * seen.height) / max(face.width * face.height, 0.01)
+    }
+
+    /// Kein Platz für den Kopf und kein Ausschnitt da: Dann gilt der bisherige Aufbau.
+    static func isTooTight(_ anchors: PetAnchors, spot: PhotoPoint, hasCutout: Bool, size: CGSize) -> Bool {
+        !hasCutout && !cover(anchors, spot: spot, size: size).fits
     }
 
     /// Kopf und Stelle mit etwas Luft, in den Maßen des gezeigten Fotos.
@@ -144,9 +162,9 @@ enum BoldStartMath {
         if !covered.fits && hasCutout {
             // Das ganze Tier neben der Lupe: Nur so sind Kopf und Pfote beide zu sehen.
             let free: CGFloat = max(size.width - widest - margin - 28, 80)
-            let box = CGRect(x: 16, y: 10, width: free, height: max(size.height - 20, 40))
+            let box = CGRect(x: isRight ? 16 : size.width - 16 - free, y: 10, width: free, height: max(size.height - 20, 40))
             let stage = PhotoStage.whole(anchors, isCutout: true, in: box, alignment: .center)
-            return Place(stage: stage, usesCutout: true, ring: stage.place(spot), loupe: loupeCenter(size, diameter: widest, isRight: true),
+            return Place(stage: stage, usesCutout: true, ring: stage.place(spot), loupe: loupeCenter(size, diameter: widest, isRight: isRight),
                          diameter: widest)
         }
         let ring: CGPoint = covered.stage.place(spot)

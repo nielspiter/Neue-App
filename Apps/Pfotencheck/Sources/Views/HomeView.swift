@@ -19,6 +19,8 @@ struct HomeView: View {
     @State private var sheet: HomeSheet?
     @State private var path: [HealthCheck] = []
     @State private var askCheckup = false
+    /// Neue Gestaltung: Seiten, auf denen der Kopf des Tiers angeschnitten wäre, mit der Höhe, bei der das gemessen wurde.
+    @State private var tightPages: [String: CGFloat] = [:]
 
     let onCheck: (SetupRequest) -> Void
 
@@ -86,7 +88,9 @@ struct HomeView: View {
         let concerns = OnboardingStore.load().list("concerns").compactMap { BodyArea(rawValue: $0) }
         let step = NextStep.of(mine, concerns: concerns, species: pet.species)
         let now = moment(pet, checks: mine, step: step)
-        let spot: BoldSpot? = LookVariant.shown(lookRaw) == .bold ? boldSpot(pet, now: now) : nil
+        let pageKey: String = boldKey(pet, now: now)
+        let isBold: Bool = LookVariant.shown(lookRaw) == .bold && tightPages[pageKey] == nil
+        let spot: BoldSpot? = isBold ? boldSpot(pet, now: now) : nil
         return GeometryReader { geo in
             ScrollView {
                 if let spot {
@@ -96,6 +100,10 @@ struct HomeView: View {
                 } else {
                     usualPage(pet, groups: groups, now: now, available: geo.size)
                 }
+            }
+            .onChange(of: geo.size.height) { _, height in
+                // Die Seite ist höher geworden: Vielleicht passt der Kopf jetzt.
+                if let tight = tightPages[pageKey], height > tight + 1 { tightPages[pageKey] = nil }
             }
         }
         .paper(top: spot == nil ? Palette.stage : Palette.page)
@@ -122,6 +130,18 @@ struct HomeView: View {
                         source: T("home.fromPhoto"))
     }
 
+    /// Alles, wovon die Höhe des Bildes abhängt, außer der Seite selbst.
+    private func boldKey(_ pet: Pet, now: Moment) -> String {
+        let check: String = now.check?.id.uuidString ?? now.title
+        return [pet.id.uuidString, pet.portraitID, check, now.title, now.line, String(describing: typeSize)].joined(separator: "|")
+    }
+
+    /// Erst wenn die Texte stehen, ist die Höhe des Bildes bekannt. Wäre der Kopf darin angeschnitten, gilt der bisherige Aufbau.
+    private func measureBold(_ size: CGSize, spot: BoldSpot, key: String, page: CGFloat) {
+        guard size.width > 0, size.height > 100 else { return }
+        if BoldStartMath.isTooTight(spot.photo.anchors, spot: spot.point, hasCutout: spot.cutout != nil, size: size) { tightPages[key] = page }
+    }
+
     private func boldPage(_ pet: Pet, spot: BoldSpot, groups: [SpotGroup], now: Moment, available: CGSize) -> some View {
         let metrics = BoldStartMetrics(height: available.height, isLarge: isLarge)
         let likely = CGSize(width: available.width, height: metrics.likelyPicture)
@@ -140,6 +160,12 @@ struct HomeView: View {
                             boldRings(pet, groups: groups, now: now, place: place, size: space.size)
                         }
                     }
+                    Color.clear
+                        .onChange(of: space.size, initial: true) { _, size in
+                            measureBold(size, spot: spot, key: boldKey(pet, now: now), page: available.height)
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
                 .frame(minHeight: metrics.leastPicture, maxHeight: metrics.mostPicture)
                 .layoutPriority(1)

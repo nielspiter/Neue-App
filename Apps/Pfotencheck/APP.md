@@ -53,7 +53,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 
 ## Neue Gestaltung zum Testen
 „Start“ gibt es zusätzlich mit dem Tierfoto über die ganze Breite, einem Ring an der Stelle und deren Foto groß in einer Lupe (`Sources/Views/BoldStart.swift`).
-Ist nichts offen, vergrößert die Lupe das Tierfoto; Ring und Linie sind dann grau und tragen „Als Nächstes“. Im Notfall, ohne Tierfoto, ohne Foto der Stelle oder ohne sicheren Punkt gilt der bisherige Aufbau.
+Ist nichts offen, vergrößert die Lupe das Tierfoto; Ring und Linie sind dann grau und tragen „Als Nächstes“. Wären weniger als etwa 85 % des Kopfes zu sehen (niedriges Bild auf dem iPhone SE), steht das freigestellte Tier neben der Lupe; gibt es keinen Ausschnitt, gilt der bisherige Aufbau. Im Notfall, ohne Tierfoto, ohne Foto der Stelle oder ohne sicheren Punkt gilt der bisherige Aufbau.
 Umschalten: Profil, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Fotos vor dem Store

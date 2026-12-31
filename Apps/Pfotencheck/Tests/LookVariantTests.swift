@@ -66,6 +66,36 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(BoldStartMath.gap(place.ring, place.loupe, diameter: place.diameter), 0)
     }
 
+    /// iPhone SE mit Termin: Vom Kopf wäre zu wenig zu sehen. Ohne Ausschnitt gilt der bisherige Aufbau, mit Ausschnitt steht das ganze Tier
+    /// neben der Lupe. Auf dem iPhone Air bleibt alles, wie es war.
+    func testHeadIsNeverCutOff() throws {
+        let portrait = try XCTUnwrap(DemoPet.boldPortrait(isCalm: false))
+        let spot = try XCTUnwrap(portrait.anchors.point(.paw, side: .left))
+        for size in [small, shortPhone] {
+            XCTAssertTrue(BoldStartMath.isTooTight(portrait.anchors, spot: spot, hasCutout: false, size: size))
+            XCTAssertFalse(BoldStartMath.isTooTight(portrait.anchors, spot: spot, hasCutout: true, size: size))
+            for isRight in [true, false] {
+                let place = BoldStartMath.place(portrait.anchors, spot: spot, hasCutout: true, size: size, diameter: 110, isRight: isRight)
+                XCTAssertTrue(place.usesCutout)
+                XCTAssertEqual(BoldStartMath.headShare(portrait.anchors, frame: place.stage.frame, size: size), 1, accuracy: 0.01)
+                XCTAssertEqual(place.loupe.x > size.width / 2, isRight, "die Lupe steht, wo die Beschriftung sie erwartet")
+            }
+        }
+        XCTAssertFalse(BoldStartMath.isTooTight(portrait.anchors, spot: spot, hasCutout: false, size: air))
+        XCTAssertFalse(BoldStartMath.place(portrait.anchors, spot: spot, hasCutout: true, size: air, diameter: 184, isRight: false).usesCutout)
+    }
+
+    /// Nichts offen: Auge und Kopf passen auch auf dem iPhone SE ganz ins Bild.
+    func testCalmPictureKeepsTheNewLookOnSmallPhones() throws {
+        let portrait = try XCTUnwrap(DemoPet.boldPortrait(isCalm: true))
+        let spot = try XCTUnwrap(portrait.anchors.point(.eye, side: nil))
+        for size in [air, small, shortPhone] {
+            XCTAssertFalse(BoldStartMath.isTooTight(portrait.anchors, spot: spot, hasCutout: false, size: size))
+        }
+        let unknown = anchors(aspect: 0.75, head: nil)
+        XCTAssertFalse(BoldStartMath.isTooTight(unknown, spot: PhotoPoint(x: 0.5, y: 0.9), hasCutout: false, size: small), "kein Kopf erkannt")
+    }
+
     /// Wo auch immer die Stelle liegt: Der Ring bleibt im Bild und das Foto füllt es ganz, ohne leeren Streifen.
     func testRingAlwaysInsideThePicture() {
         for aspect in [0.5, 0.75, 1.0, 1.5, 2.2] {
