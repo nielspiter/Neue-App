@@ -426,7 +426,7 @@
 "core.notConfigured" = "Impossible pour le moment. Rien n’a été envoyé.";
 "core.delete" = "Les pièces, photos, listes, badges et réglages sont supprimés de cet iPhone. Restent : votre abonnement, un éventuel rappel de fin d’essai gratuit, le nombre de propositions gratuites utilisées et l’identifiant d’appareil aléatoire.";
 "core.consent.what" = "Votre photo et vos indications sont envoyées";
-"core.consent.details" = "Sont aussi envoyés : projet, pièce, style, budget, si vous êtes locataire, votre souhait et vos corrections, ainsi que la langue, le pays et un identifiant d’appareil aléatoire contre les abus. L’envoi sert uniquement à l’analyse ; selon ses conditions, le service n’utilise pas les demandes pour entraîner l’IA. Sa politique de confidentialité indique la durée de conservation.";
+"core.consent.details" = "Sont aussi envoyés : projet, pièce, style, budget, si vous êtes locataire, votre souhait, vos corrections et, pour « changer un élément », l’élément indiqué, ainsi que la langue, le pays et un identifiant d’appareil aléatoire contre les abus. L’envoi sert uniquement à l’analyse ; selon ses conditions, le service n’utilise pas les demandes pour entraîner l’IA. Sa politique de confidentialité indique la durée de conservation.";
 "price.open" = "Prix à préciser";
 "shop.unpriced" = "En plus, sans prix : %d";
 "need.confirm" = "C’est exact";

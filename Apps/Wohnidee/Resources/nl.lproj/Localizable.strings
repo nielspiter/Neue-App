@@ -426,7 +426,7 @@
 "core.notConfigured" = "Op dit moment niet mogelijk. Er is niets verstuurd.";
 "core.delete" = "Kamers, foto’s, lijsten, badges en instellingen worden van deze iPhone verwijderd. Dit blijft: uw abonnement, een geplande herinnering aan het einde van de proefperiode, het aantal gebruikte gratis voorstellen en het willekeurige toestelnummer.";
 "core.consent.what" = "Uw foto en uw gegevens over de kamer worden verstuurd";
-"core.consent.details" = "Ook meegestuurd: plan, kamer, stijl, budget, of u huurt, uw wens en correcties, plus taal, land en een willekeurig toestelnummer tegen misbruik. De overdracht dient alleen de analyse; volgens de voorwaarden van de dienst worden aanvragen niet gebruikt om de AI te trainen. In het privacybeleid van de dienst staat hoelang aanvragen worden bewaard.";
+"core.consent.details" = "Ook meegestuurd: plan, kamer, stijl, budget, of u huurt, uw wens, correcties en bij ‘Eén stuk veranderen’ het genoemde stuk, plus taal, land en een willekeurig toestelnummer tegen misbruik. De overdracht dient alleen de analyse; volgens de voorwaarden van de dienst worden aanvragen niet gebruikt om de AI te trainen. In het privacybeleid van de dienst staat hoelang aanvragen worden bewaard.";
 "price.open" = "Prijs nog open";
 "shop.unpriced" = "Daarbij nog zonder prijs: %d";
 "need.confirm" = "Dat klopt";

@@ -426,7 +426,7 @@
 "core.notConfigured" = "Obecnie niemożliwe. Nic nie zostało wysłane.";
 "core.delete" = "Z tego iPhone’a zostaną usunięte pokoje, zdjęcia, listy, odznaki i ustawienia. Pozostaną: subskrypcja, zaplanowane przypomnienie o końcu okresu próbnego, liczba użytych darmowych propozycji i losowy identyfikator.";
 "core.consent.what" = "Wysyłane są zdjęcie i Twoje dane o pokoju";
-"core.consent.details" = "Wysyłane są też: rodzaj projektu, pokój, styl, budżet, informacja o najmie, życzenie i poprawki, a także język, kraj i losowy identyfikator urządzenia chroniący przed nadużyciami. Przesyłanie służy wyłącznie analizie; zgodnie z warunkami usługi zapytania nie są używane do trenowania AI. Jak długo usługa je przechowuje, podaje jej polityka prywatności.";
+"core.consent.details" = "Wysyłane są też: rodzaj projektu, pokój, styl, budżet, informacja o najmie, życzenie, poprawki i przy „Zmień jeden element” nazwa tego elementu, a także język, kraj i losowy identyfikator urządzenia chroniący przed nadużyciami. Przesyłanie służy wyłącznie analizie; zgodnie z warunkami usługi zapytania nie są używane do trenowania AI. Jak długo usługa je przechowuje, podaje jej polityka prywatności.";
 "price.open" = "Cena do ustalenia";
 "shop.unpriced" = "Do tego bez ceny: %d";
 "need.confirm" = "Zgadza się";

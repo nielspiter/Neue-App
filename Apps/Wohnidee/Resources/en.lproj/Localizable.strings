@@ -426,7 +426,7 @@
 "core.notConfigured" = "Not possible at the moment. Nothing was sent.";
 "core.delete" = "Rooms, photos, lists, badges and settings are deleted from this iPhone. What stays: your subscription, any scheduled reminder about the end of the free trial, the number of free ideas used and the random device ID.";
 "core.consent.what" = "Your photo and your details are sent";
-"core.consent.details" = "Also sent: project, room, style, budget, whether you rent, your wish and corrections, plus language, country and a random device ID against misuse. The transfer is only for the analysis; under the service’s terms, requests are not used to train the AI. Its privacy policy says how long it keeps requests.";
+"core.consent.details" = "Also sent: project, room, style, budget, whether you rent, your wish, your corrections and, for “Change one piece”, the piece you name, plus language, country and a random device ID against misuse. The transfer is only for the analysis; under the service’s terms, requests are not used to train the AI. Its privacy policy says how long it keeps requests.";
 "price.open" = "Price not set";
 "shop.unpriced" = "Plus items without a price: %d";
 "need.confirm" = "That’s right";

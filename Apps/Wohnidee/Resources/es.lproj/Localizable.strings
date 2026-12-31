@@ -426,7 +426,7 @@
 "core.notConfigured" = "No es posible en este momento. No se ha enviado nada.";
 "core.delete" = "Se borran de este iPhone las habitaciones, fotos, listas, insignias y ajustes. Se conservan: tu suscripción, un posible recordatorio del final de la prueba gratis, el número de propuestas gratis usadas y el identificador aleatorio.";
 "core.consent.what" = "Se envían tu foto y tus datos del proyecto";
-"core.consent.details" = "También se envían: proyecto, espacio, estilo, presupuesto, si vives de alquiler, tu deseo y tus correcciones, además de idioma, país y un identificador aleatorio contra abusos. El envío sirve solo para el análisis; según sus condiciones, el servicio no usa las solicitudes para entrenar la IA. Su política de privacidad indica cuánto tiempo las conserva.";
+"core.consent.details" = "También se envían: proyecto, espacio, estilo, presupuesto, si vives de alquiler, tu deseo, tus correcciones y, al «cambiar una pieza», la pieza que indiques, además de idioma, país y un identificador aleatorio contra abusos. El envío sirve solo para el análisis; según sus condiciones, el servicio no usa las solicitudes para entrenar la IA. Su política de privacidad indica cuánto tiempo las conserva.";
 "price.open" = "Precio pendiente";
 "shop.unpriced" = "Además, sin precio: %d";
 "need.confirm" = "Es correcto";
