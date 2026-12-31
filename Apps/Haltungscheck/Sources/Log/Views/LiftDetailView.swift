@@ -582,6 +582,8 @@ struct AngleSpanScale: View {
     let result: AngleResult
     /// Der Winkel, um den es geht: Wert etwas größer, Balken kräftiger.
     var isProminent = false
+    /// Schrift des Zielbereichs, wenn sie von der üblichen abweichen soll (neue Gestaltung: nur drei Größen auf der Seite).
+    var goalStyle: Font.TextStyle?
 
     private var maxValue: Double { max(180, result.check?.target.upperBound ?? 0) }
     private var isOutside: Bool { result.status.map { $0 != .ok } ?? false }
@@ -623,7 +625,7 @@ struct AngleSpanScale: View {
             if let check = result.check, let goal = AngleText.goal(check.target) {
                 CenteredAt(share: (position(check.target.lowerBound) + position(check.target.upperBound)) / 2) {
                     Text(goal)
-                        .font(Brand.font(isProminent ? .subheadline : .footnote))
+                        .font(Brand.font(goalStyle ?? (isProminent ? .subheadline : .footnote)))
                         .foregroundStyle(Brand.muted)
                 }
             }

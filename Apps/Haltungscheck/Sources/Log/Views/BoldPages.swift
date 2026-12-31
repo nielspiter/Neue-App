@@ -13,9 +13,11 @@ struct BoldTrainingLook: Equatable {
     /// Vom iPhone SE (613 hoch ohne Menüleiste) bis zum größten iPhone (828).
     static func of(width: CGFloat, height: CGFloat) -> BoldTrainingLook {
         let share = min(max((height - 613) / 215, -0.2), 1.1)
-        return BoldTrainingLook(radius: min(150 + 102 * share, width * 0.6), y: 196 + 128 * share, number: min(98 + 60 * share, 158),
-                                isSmall: share < 0.3)
+        return BoldTrainingLook(radius: min(110 + 90 * share, width * 0.5), y: 158 + 100 * share, number: 80 + 44 * share, isSmall: share < 0.3)
     }
+
+    /// Höchste Stelle für Übung und Gewicht, von ganz oben gemessen: Die Mitte der Zahl steht dort, wo die Scheibe schon wieder schmal wird.
+    var loadTop: CGFloat { y + radius * 0.85 - number * 0.48 - (isSmall ? 23 : 26) }
 
     /// Nur ein echtes Gewicht auf Scheiben, an Kurzhantel, Kettlebell oder Block trägt eine ganze Seite. Alles andere (eigener Körper,
     /// Ausdauer, leere Stange, erstes Mal ohne Gewicht) zeigt die bisherige Ansicht.
@@ -42,7 +44,7 @@ struct BoldHeadRoom: Equatable {
     let note: CGFloat
 
     static let left: CGFloat = 24
-    static let gap: CGFloat = 10
+    static let gap: CGFloat = 22
 
     /// `top`: Oberkante des Titels, `line` und `noteLine`: Zeilenhöhen. Ohne Langhantel (`bar` ist `nil`) gelten feste Anteile der Breite.
     static func of(bar: BoldBar?, width: CGFloat, top: CGFloat, line: CGFloat, noteLine: CGFloat) -> BoldHeadRoom {
@@ -52,6 +54,52 @@ struct BoldHeadRoom: Equatable {
             return min(max(edge - gap - left, 100), width * 0.7)
         }
         return BoldHeadRoom(one: room(top + line), two: room(top + 2 * line), note: min(room(top + 2 * line + 2 * noteLine), width * 0.42))
+    }
+}
+
+/// Kopf oben, darunter Übung mit Gewicht, dann die Liste. Was an Höhe übrig bleibt, liegt zwischen Kopf und Gewicht; so endet der erste
+/// Ausschnitt immer genau zwischen zwei Zeilen, und keine steht halb über den festen Tasten.
+struct BoldFold: Layout {
+    /// Höhe des sichtbaren Ausschnitts.
+    let viewport: CGFloat
+    /// Höher darf das Gewicht nicht beginnen, sonst läge es auf der Scheibe.
+    let start: CGFloat
+
+    /// Obere Kanten und die ganze Höhe. `heights`: Kopf, Gewicht, dann die Zeilen.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat, start: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+        guard let head = heights.first else { return ([], 0) }
+        guard heights.count > 1 else { return ([0], head) }
+        var y: CGFloat = max(head + 8, start)
+        var shown: CGFloat = y + heights[1]
+        for height in heights.dropFirst(2) {
+            guard shown + height <= viewport + 0.5 else { break }
+            shown += height
+        }
+        y += max(viewport - shown, 0)
+        var tops: [CGFloat] = [0]
+        for height in heights.dropFirst() {
+            tops.append(y)
+            y += height
+        }
+        return (tops, y)
+    }
+
+    private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width: CGFloat = proposal.width ?? ideal
+        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport, start: start).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport, start: start).tops
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
     }
 }
 
@@ -73,7 +121,7 @@ struct BoldLoadImage: View {
                         BoldBarImage(bar: bar, unitText: unit.symbol.uppercased(), seated: seated)
                     }
                 } else {
-                    let side = min(geo.size.width * 0.6, radius * 1.7)
+                    let side = min(geo.size.width * 0.52, radius * 1.35)
                     LiftImage(lift: item.lift, kg: item.todayKg, previous: nil, place: .alone)
                         .frame(width: side, height: side)
                         .offset(x: geo.size.width - side - 16, y: y - side / 2)
@@ -132,12 +180,13 @@ struct BoldMeLook: Equatable {
 
     static func of(width: CGFloat, height: CGFloat, isLargeType: Bool = false) -> BoldMeLook {
         let share = min(max((height - 613) / 215, 0), 1)
-        let radius = isLargeType ? 70 : min(84 + 40 * share, width * 0.3)
+        // Samt Schatten rund ein Fünftel der Bildschirmhöhe: Ziel, Statistik und Kalender beginnen noch im ersten Bild.
+        let radius: CGFloat = isLargeType ? 52 : 52 + 20 * share
         return BoldMeLook(radius: radius, number: 52 + 24 * share, best: 40 + 12 * share, isSmall: share < 0.3)
     }
 }
 
-/// Der Stapel über die ganze Breite und was eine Scheibe bedeutet.
+/// Der Stapel mit freiem Rand auf beiden Seiten und was eine Scheibe bedeutet.
 struct BoldStackPicture: View {
     let stack: BoldStack
     let radius: CGFloat
@@ -149,7 +198,7 @@ struct BoldStackPicture: View {
                 BoldStackImage(stack: stack, radius: radius, unitText: unit.symbol.uppercased(), seated: seated)
             }
             // Unten Platz für den Schatten.
-            .frame(height: 2 * radius + 64)
+            .frame(height: 2 * radius + 56)
             .background {
                 GeometryReader { geo in
                     BoldGlow(reach: geo.size.width * 0.8)

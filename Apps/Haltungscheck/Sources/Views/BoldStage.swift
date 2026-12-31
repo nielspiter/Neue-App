@@ -7,13 +7,19 @@ enum BoldStageMath {
     private static let artFloor: CGFloat = 0.958
     static let artAspect: CGFloat = 844.0 / 1250
 
-    /// Das freigestellte Beispiel: Die Sohlen stehen 34 Punkt über dem unteren Rand.
-    static func artRect(in size: CGSize) -> CGRect {
+    /// Höhe der Zeile unter der Uhr: links der Name der Übung, rechts Schließen.
+    static let bar: CGFloat = 54
+    /// Oberkante von Kopf und Scheibe im freigestellten Beispielbild.
+    private static let artHead: CGFloat = 0.12
+
+    /// Das freigestellte Beispiel: Die Sohlen stehen 34 Punkt über dem unteren Rand, der Kopf bleibt unter dem Namen der Übung, und links
+    /// ist neben dem Körper Platz für das Schild „Ziel“.
+    static func artRect(in size: CGSize, top: CGFloat = 0) -> CGRect {
         let floor = max(size.height - 34, 1)
-        var high = (floor + 6) / artFloor
+        var high = min((floor + 6) / artFloor, max(floor - top - bar - 4, 60) / (artFloor - artHead))
         if high * artAspect > size.width * 1.05 { high = size.width * 1.05 / artAspect }
         let wide = high * artAspect
-        return CGRect(x: min(14, size.width - wide), y: floor - high * artFloor, width: wide, height: high)
+        return CGRect(x: max(min(max(14, 74 - wide * 0.08), size.width - wide * 0.9), 0), y: floor - high * artFloor, width: wide, height: high)
     }
 
     /// Ein echtes Bild füllt die Fläche, solange der ganze Körper zu sehen bleibt; `top` ist der Streifen unter der Uhr. Reicht es dann
@@ -92,6 +98,66 @@ enum BoldStageMath {
         return CGPoint(x: pivot.x + cos(angle) * length, y: pivot.y + sin(angle) * length)
     }
 
+    /// Wo das Schild „Ziel“ steht.
+    struct GoalPlace: Equatable {
+        let center: CGPoint
+        /// In der Verlängerung der Ziellinie; sonst daneben, mit einem feinen Strich verbunden.
+        let isOnLine: Bool
+    }
+
+    /// Das Schild steht frei neben dem Körper: am liebsten in der Verlängerung der Ziellinie, sonst neben ihr auf der Seite, die vom
+    /// Glied weg zeigt. `label`: Größe des Schilds, `room`: wo es stehen darf, `blocked`: schon belegt, `thick`: halbe Dicke eines Beins.
+    static func goalPlace(pivot: CGPoint, now: CGPoint, end: CGPoint, bones: [[CGPoint]], head: CGPoint?, thick: CGFloat, label: CGSize,
+                          room: CGRect, blocked: CGRect?) -> GoalPlace {
+        let length = max(hypot(end.x - pivot.x, end.y - pivot.y), 1)
+        let along = CGPoint(x: (end.x - pivot.x) / length, y: (end.y - pivot.y) / length)
+        var side = CGPoint(x: -along.y, y: along.x)
+        if side.x * (now.x - pivot.x) + side.y * (now.y - pivot.y) > 0 { side = CGPoint(x: -side.x, y: -side.y) }
+        /// Von der Mitte des Schilds bis zu seinem Rand in dieser Richtung.
+        func half(_ way: CGPoint) -> CGFloat {
+            min(label.width / 2 / max(abs(way.x), 0.01), label.height / 2 / max(abs(way.y), 0.01))
+        }
+        let far = 1.52 * length + half(along)
+        var wanted = [CGPoint(x: pivot.x + along.x * far, y: pivot.y + along.y * far)]
+        let off = thick + half(side) + 4
+        for share in [CGFloat(1.3), 1, 0.75] {
+            wanted.append(CGPoint(x: pivot.x + along.x * length * share + side.x * off, y: pivot.y + along.y * length * share + side.y * off))
+        }
+        var best = GoalPlace(center: wanted[0], isOnLine: true)
+        var most = -CGFloat.infinity
+        for (index, spot) in wanted.enumerated() {
+            let x = min(max(spot.x, room.minX + label.width / 2), max(room.maxX - label.width / 2, room.minX + label.width / 2))
+            let y = min(max(spot.y, room.minY + label.height / 2), max(room.maxY - label.height / 2, room.minY + label.height / 2))
+            let center = CGPoint(x: x, y: y)
+            let isMoved = hypot(x - spot.x, y - spot.y) > 1
+            let frame = CGRect(x: x - label.width / 2, y: y - label.height / 2, width: label.width, height: label.height)
+            let isBlocked = blocked.map { $0.intersects(frame) } ?? false
+            var free = CGFloat.infinity
+            for bone in bones {
+                for (a, b) in zip(bone, bone.dropFirst()) { free = min(free, distance(center, from: a, to: b)) }
+            }
+            if let head { free = min(free, hypot(head.x - x, head.y - y)) }
+            let place = GoalPlace(center: center, isOnLine: index == 0 && !isMoved)
+            if !isMoved, !isBlocked, free >= thick + 14 { return place }
+            let worth: CGFloat = isBlocked ? free - 1_000 : free
+            if worth > most {
+                most = worth
+                best = place
+            }
+        }
+        return best
+    }
+
+    /// Abstand eines Punkts von der Strecke zwischen `a` und `b`.
+    static func distance(_ point: CGPoint, from a: CGPoint, to b: CGPoint) -> CGFloat {
+        let dx = b.x - a.x
+        let dy = b.y - a.y
+        let square = dx * dx + dy * dy
+        guard square > 0 else { return hypot(point.x - a.x, point.y - a.y) }
+        let share = min(max(((point.x - a.x) * dx + (point.y - a.y) * dy) / square, 0), 1)
+        return hypot(point.x - a.x - dx * share, point.y - a.y - dy * share)
+    }
+
     enum Spot: Equatable {
         case left(CGFloat), right(CGFloat)
         /// Neben dem Körper ist kein Platz: oben links in die Ecke.
@@ -139,13 +205,16 @@ struct BoldStage: View {
     var body: some View {
         GeometryReader { geo in
             let size = CGSize(width: geo.size.width, height: geo.size.height + top)
-            let frame = art == nil ? BoldStageMath.photoRect(in: size, top: top, aspect: aspect, pose: pose) : BoldStageMath.artRect(in: size)
+            let frame = art == nil ? BoldStageMath.photoRect(in: size, top: top, aspect: aspect, pose: pose) : BoldStageMath.artRect(in: size, top: top)
+            let goalPlace = limb(frame).map { place($0, frame: frame, size: size) }
             ZStack(alignment: .topLeading) {
                 picture(frame, size: size)
-                BoldPoseLines(bones: bones.map { $0.map { point($0, frame) } }, miss: missLine.map { point($0, frame) }, limb: limb(frame),
+                BoldPoseLines(bones: bones.map { $0.map { point($0, frame) } }, miss: missLine.map { point($0, frame) },
+                              limb: limb(frame, isLong: goalPlace?.isOnLine == true),
                               reveal: arrived || reduceMotion ? 1 : 0)
-                if let limb = limb(frame) { goalLabel(limb, size: size) }
+                if let limb = limb(frame), let goalPlace { goalLabel(limb, at: goalPlace) }
                 number(frame, size: size)
+                name(size)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .clipped()
@@ -231,33 +300,79 @@ struct BoldStage: View {
         CGPoint(x: frame.minX + CGFloat(p.x) * frame.width, y: frame.minY + CGFloat(p.y) * frame.height)
     }
 
-    private func limb(_ frame: CGRect) -> BoldPoseLines.Limb? {
+    private func limb(_ frame: CGRect, isLong: Bool = false) -> BoldPoseLines.Limb? {
         guard let goal, let main, let reference = BoldStageMath.reference(for: main.joint, pose: pose) else { return nil }
         return BoldPoseLines.Limb(pivot: point(goal.pivot, frame), now: point(goal.now, frame), end: point(goal.end, frame),
-                                  reference: point(reference, frame))
+                                  reference: point(reference, frame), reach: isLong ? 1.46 : 1.25)
     }
 
     // MARK: Beschriftung
 
-    private func goalLabel(_ limb: BoldPoseLines.Limb, size: CGSize) -> some View {
-        let far = limb.far(share: 1)
-        let side: CGFloat = far.x <= limb.now.x ? -9 : 9
-        return Text(T("angle.goal"))
+    /// Der Name der Übung in einer Höhe mit dem Schließen-Knopf, auf demselben Grund.
+    private func name(_ size: CGSize) -> some View {
+        Text(exercise.title)
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(Brand.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 16)
+            .frame(height: 44)
+            .background(Brand.page, in: Capsule())
+            .frame(width: max(size.width - 92, 100), alignment: .leading)
+            .offset(x: 16, y: top + 6)
+    }
+
+    private static let labelHeight: CGFloat = 26
+
+    /// Halbe Dicke eines Beins, geschätzt an der Länge des Oberschenkels.
+    private func thick(_ frame: CGRect) -> CGFloat {
+        guard let hip = pose.hip, let knee = pose.knee else { return 40 }
+        let a = point(hip, frame)
+        let b = point(knee, frame)
+        return hypot(a.x - b.x, a.y - b.y) * 0.42
+    }
+
+    private func place(_ limb: BoldPoseLines.Limb, frame: CGRect, size: CGSize) -> BoldStageMath.GoalPlace {
+        let first = top + BoldStageMath.bar
+        let room = CGRect(x: 8, y: first, width: size.width - 16, height: max(size.height - 37 - first, 1))
+        let wide = BoldNumber.breadth(T("angle.goal")) * 15 + 22
+        // Steht die Zahl in der Ecke, bleibt diese frei.
+        var panel: CGRect?
+        if isOutside, let main, let anchor = pose.anchor(for: main.joint),
+           spot(frame, y: numberTop(anchor, frame: frame, size: size), width: size.width) == .corner {
+            panel = CGRect(x: 16, y: first + 4, width: 200, height: BoldStageMath.blockHeight)
+        }
+        return BoldStageMath.goalPlace(pivot: limb.pivot, now: limb.now, end: limb.end, bones: bones.map { $0.map { point($0, frame) } },
+                                       head: pose.head.map { point($0, frame) }, thick: thick(frame),
+                                       label: CGSize(width: wide, height: Self.labelHeight), room: room, blocked: panel)
+    }
+
+    @ViewBuilder
+    private func goalLabel(_ limb: BoldPoseLines.Limb, at place: BoldStageMath.GoalPlace) -> some View {
+        if !place.isOnLine {
+            Path { path in
+                path.move(to: limb.far(share: 1))
+                path.addLine(to: place.center)
+            }
+            .stroke(Brand.ink, lineWidth: 1.5)
+        }
+        Text(T("angle.goal"))
             .font(Brand.fixed(15, medium: true))
             .foregroundStyle(Brand.ink)
             .lineLimit(1)
             .padding(.horizontal, 10)
-            .frame(height: 26)
+            .frame(height: Self.labelHeight)
             .background(Brand.page, in: Capsule())
             .fixedSize()
-            .position(x: min(max(far.x + side, 38), size.width - 38), y: min(max(far.y - 21, top + 16), size.height - 50))
+            .position(place.center)
     }
 
     /// Die Zahl nur, wenn ein Winkel danebenliegt; im Zielbereich stehen alle Winkel unter dem Bild.
     @ViewBuilder
     private func number(_ frame: CGRect, size: CGSize) -> some View {
         if isOutside, let main, let anchor = pose.anchor(for: main.joint) {
-            let y = min(max(point(anchor, frame).y - 104, top + 56), max(size.height - 60 - BoldStageMath.blockHeight, top + 56))
+            let y = numberTop(anchor, frame: frame, size: size)
             switch spot(frame, y: y, width: size.width) {
             case .right(let free):
                 block(main, size: size, alignment: .trailing, room: free - 22)
@@ -268,26 +383,25 @@ struct BoldStage: View {
                     .offset(x: 22, y: y)
             case .corner:
                 block(main, size: size, alignment: .leading, room: 190, isPanel: true)
-                    .offset(x: 16, y: top + 6)
+                    .offset(x: 16, y: top + BoldStageMath.bar + 4)
             }
         }
+    }
+
+    private func numberTop(_ anchor: PosePoint, frame: CGRect, size: CGSize) -> CGFloat {
+        let least = top + BoldStageMath.bar + 4
+        return min(max(point(anchor, frame).y - 104, least), max(size.height - 60 - BoldStageMath.blockHeight, least))
     }
 
     private func spot(_ frame: CGRect, y: CGFloat, width: CGFloat) -> BoldStageMath.Spot {
         let lines = bones.map { $0.map { point($0, frame) } }
         let limbs: [(CGPoint, CGPoint)] = lines.flatMap { line in Array(zip(line, line.dropFirst())) }
-        var thick: CGFloat = 40
-        if let hip = pose.hip, let knee = pose.knee {
-            let a = point(hip, frame)
-            let b = point(knee, frame)
-            thick = hypot(a.x - b.x, a.y - b.y) * 0.42
-        }
         let onLeft = goal.map { $0.end.x <= $0.now.x } ?? true
-        return BoldStageMath.spot(limbs: limbs, from: y, width: width, thick: thick, goalOnLeft: onLeft)
+        return BoldStageMath.spot(limbs: limbs, from: y, width: width, thick: thick(frame), goalOnLeft: onLeft)
     }
 
     private func block(_ result: AngleResult, size: CGSize, alignment: HorizontalAlignment, room: CGFloat, isPanel: Bool = false) -> some View {
-        let points: CGFloat = isPanel || size.height < 520 ? 56 : 76
+        let points: CGFloat = isPanel || size.height < 420 ? 56 : 76
         let isBacked = isPanel || art == nil
         return VStack(alignment: alignment, spacing: 0) {
             Text(T("angle.about", result.joint.title))
@@ -302,6 +416,7 @@ struct BoldStage: View {
                 .kerning(-0.04 * points)
                 .foregroundStyle(Brand.miss)
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .padding(.vertical, -points * 0.12)
             if let target = result.check?.target, let goal = AngleText.goal(target) {
                 Text(goal)
@@ -337,6 +452,8 @@ struct BoldPoseLines: View, Animatable {
         let now: CGPoint
         let end: CGPoint
         let reference: CGPoint
+        /// Länge der gestrichelten Linie in Gliedlängen.
+        var reach: CGFloat = 1.25
 
         /// Die gestrichelte Linie beginnt am Rand des Gelenkpunkts.
         func start(to far: CGPoint) -> CGPoint {
@@ -346,12 +463,18 @@ struct BoldPoseLines: View, Animatable {
             return CGPoint(x: pivot.x + (far.x - pivot.x) * share, y: pivot.y + (far.y - pivot.y) * share)
         }
 
+        /// Radius der roten Winkelfläche: klein genug, um am Gelenk zwischen den beiden Gliedern zu bleiben, statt über Wade und Hintergrund.
+        var wedgeRadius: CGFloat {
+            let other = hypot(reference.x - pivot.x, reference.y - pivot.y)
+            return min(min(length, other) * 0.34, 40)
+        }
+
         var length: CGFloat { hypot(now.x - pivot.x, now.y - pivot.y) }
 
-        /// Ende der gestrichelten Linie, ein Viertel länger als das Glied.
+        /// Ende der gestrichelten Linie, etwas länger als das Glied.
         func far(share: CGFloat) -> CGPoint {
             let spot = BoldStageMath.turned(now, around: pivot, to: end, share: share)
-            return CGPoint(x: pivot.x + (spot.x - pivot.x) * 1.25, y: pivot.y + (spot.y - pivot.y) * 1.25)
+            return CGPoint(x: pivot.x + (spot.x - pivot.x) * reach, y: pivot.y + (spot.y - pivot.y) * reach)
         }
     }
 
@@ -371,8 +494,8 @@ struct BoldPoseLines: View, Animatable {
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
             if let limb {
-                let radius = min(limb.length * 0.78, 110)
-                let light = Gradient(colors: [Brand.miss.opacity(0.55), Brand.miss.opacity(0.16)])
+                let radius = limb.wedgeRadius
+                let light = Gradient(colors: [Brand.miss.opacity(0.65), Brand.miss.opacity(0.5)])
                 context.fill(BoldStageMath.wedge(at: limb.pivot, from: limb.now, to: limb.reference, radius: radius),
                              with: .radialGradient(light, center: limb.pivot, startRadius: 0, endRadius: max(radius, 1)))
                 let far = limb.far(share: CGFloat(reveal))

@@ -287,57 +287,62 @@ struct TrainingScreen: View {
 
     // MARK: Heute dran, neue Gestaltung
 
-    /// Ein Bild füllt die Seite: das Hantelende mit dem Gewicht vom letzten Mal. Darunter beim Rollen die übrigen Übungen.
+    /// Oben das Hantelende mit dem Gewicht vom letzten Mal, darunter alle weiteren Übungen in ganzen Zeilen, unten fest die Tasten.
     private func boldPage(_ next: NextUp, main: PlannedLift, rest: [PlannedLift]) -> some View {
+        GeometryReader { page in
+            let look = BoldTrainingLook.of(width: page.size.width, height: page.size.height + page.safeAreaInsets.top)
+            VStack(spacing: 0) {
+                boldScroll(next, main: main, rest: rest, look: look)
+                boldFooter(next, hasLine: !rest.isEmpty, isSmall: look.isSmall)
+            }
+        }
+    }
+
+    private func boldScroll(_ next: NextUp, main: PlannedLift, rest: [PlannedLift], look: BoldTrainingLook) -> some View {
         GeometryReader { geo in
             let top = geo.safeAreaInsets.top
             let width = geo.size.width
-            let look = BoldTrainingLook.of(width: width, height: geo.size.height + top)
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        boldHead(next, main: main, look: look, width: width, top: top)
-                        Spacer(minLength: 24)
-                        BoldLoadText(item: main, size: look.number, room: width * 0.56, nameRoom: width * 0.46, isSmall: look.isSmall)
-                            .padding(.horizontal, 24)
-                        if let then = Self.thenText(rest.map(\.name)) {
-                            Text(then)
-                                .font(Brand.font(.subheadline))
-                                .foregroundStyle(Brand.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 24)
-                                .padding(.top, 4)
+                BoldFold(viewport: geo.size.height, start: look.loadTop - top) {
+                    boldHead(next, main: main, look: look, width: width, top: top)
+                    BoldLoadText(item: main, size: look.number, room: width * 0.56, nameRoom: width * 0.43, isSmall: look.isSmall)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 12)
+                    ForEach(rest) { item in
+                        VStack(spacing: 0) {
+                            Hairline()
+                            PlannedRow(item: item, height: 32, isRegular: true)
+                                .padding(.vertical, 3)
                         }
-                        startButton(next)
-                            .padding(.horizontal, 20)
-                            .padding(.top, look.isSmall ? 12 : 20)
-                        otherWays
-                            .padding(.horizontal, 20)
-                            .padding(.top, 10)
-                            .padding(.bottom, 8)
+                        .padding(.horizontal, 24)
                     }
-                    .frame(minHeight: geo.size.height)
-                    .background(alignment: .top) {
-                        BoldLoadImage(item: main, radius: look.radius, y: look.y)
-                            .frame(width: width, height: geo.size.height + top)
-                            .offset(y: -top)
-                    }
-                    if !rest.isEmpty { boldRest(rest).padding(.bottom, 16) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(alignment: .top) {
+                    BoldLoadImage(item: main, radius: look.radius, y: look.y)
+                        .frame(width: width, height: geo.size.height + top)
+                        .offset(y: -top)
                 }
                 .background { ScrollMark(isMoved: $isMoved) }
             }
             .coordinateSpace(name: ScrollMark.space)
             .scrollBounceBehavior(.basedOnSize)
-            // Zeigt kurz, dass unter dem Bild noch etwas kommt.
+            // Zeigt bei langen Routinen kurz, dass noch Übungen kommen.
             .scrollIndicatorsFlash(onAppear: !rest.isEmpty)
         }
     }
 
-    /// „Danach Bankdrücken, Rudern, …“: die nächsten zwei Übungen; alle stehen beim Rollen darunter.
-    static func thenText(_ names: [String]) -> String? {
-        guard !names.isEmpty else { return nil }
-        let shown: String = names.prefix(2).joined(separator: ", ")
-        return T("focus.after", names.count > 2 ? shown + ", …" : shown)
+    /// Die Tasten beginnen am selben linken Rand wie Titel, Gewicht und Liste.
+    private func boldFooter(_ next: NextUp, hasLine: Bool, isSmall: Bool) -> some View {
+        VStack(spacing: 10) {
+            startButton(next)
+            otherWays
+        }
+        .padding(.top, isSmall ? 10 : 14)
+        .padding(.bottom, 8)
+        .overlay(alignment: .top) { if hasLine { Hairline() } }
+        .padding(.horizontal, 24)
+        .background(Brand.page)
     }
 
     private func boldTitle(_ name: String, size: CGFloat) -> some View {
@@ -376,16 +381,6 @@ struct TrainingScreen: View {
         .accessibilityElement(children: .combine)
         .padding(.leading, 24)
         .padding(.top, look.isSmall ? 6 : 10)
-    }
-
-    private func boldRest(_ rest: [PlannedLift]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(rest) { item in
-                Hairline()
-                PlannedRow(item: item, height: 54, isRegular: true)
-            }
-        }
-        .padding(.horizontal, 24)
     }
 
     /// Größte Schrift: Das Motiv schrumpft auf ein Band, alles steht untereinander und rollt über dem festen Knopf.

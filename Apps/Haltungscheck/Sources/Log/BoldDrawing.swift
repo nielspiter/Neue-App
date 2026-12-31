@@ -161,13 +161,18 @@ struct BoldStack: Equatable {
         var front: CGFloat { back(count - 1) - lastWidth }
     }
 
-    /// Volle Breite ab etwa zehn Scheiben, wenige stehen mittig.
+    /// Freier Rand links und rechts; auch die Stange endet dort.
+    static let margin: CGFloat = 24
+
+    /// Mittig, mit freiem Rand auf beiden Seiten; viele Scheiben stehen enger.
     func place(width: CGFloat, radius: CGFloat) -> Place {
-        let pitch = min(30, width * 0.736 / CGFloat(count))
+        // Neben den Scheiben bleibt je ein Stück Stange zu sehen.
+        let room = width - 2 * (Self.margin + 14 + radius * Self.lean)
+        let pitch = min(24, room / CGFloat(count))
         let plate = pitch * 0.8
         let lastWidth = max(plate * CGFloat(last), 1.5)
         let total = CGFloat(count - 1) * pitch + lastWidth
-        let right = min(width - 36, (width + total) / 2)
+        let right = (width + total) / 2
         return Place(right: right, pitch: pitch, plate: plate, lastWidth: lastWidth, count: count)
     }
 
@@ -177,7 +182,12 @@ struct BoldStack: Equatable {
         let place = self.place(width: size.width, radius: radius)
         painter.floorShadow(x: (place.front + place.right) / 2 + 6, y: y + radius + 6, half: (place.right - place.front) / 2 + radius * Self.lean * 0.6,
                             isDark: isDark, blur: 14, high: 10)
-        painter.cylinder(size.width + 60, y, width: size.width + 60 - place.right, radius: radius * 0.115, LoadColors.steel)
+        let sleeve = radius * 0.115
+        // Höchstens ein kurzes Stück Stange über die Scheiben hinaus, nie bis an den Bildschirmrand.
+        let reach = radius * Self.lean + 34
+        let end = min(size.width - Self.margin - sleeve * Self.lean, place.right + reach)
+        let tip = max(Self.margin + sleeve * Self.lean, place.front - reach)
+        painter.cylinder(end, y, width: end - place.right, radius: sleeve, LoadColors.steel)
         painter.cylinder(place.right + 14, y, width: 12, radius: radius * 0.2, LoadColors.steel)
         let away = CGFloat(1 - min(max(seated, 0), 1)) * 36
         for index in 0..<count {
@@ -185,13 +195,14 @@ struct BoldStack: Equatable {
             if index < count - 1 {
                 painter.edgePlate(back, y, width: place.plate, radius: radius, tone: colors.plate, isDark: isDark)
             } else {
-                if away > 0 { painter.cylinder(back, y, width: away + 2, radius: radius * 0.115, LoadColors.steel) }
+                if away > 0 { painter.cylinder(back, y, width: away + 2, radius: sleeve, LoadColors.steel) }
                 painter.boldPlate(back - away, y, width: place.lastWidth, radius: radius, tone: colors.plate, number: radius >= 100 ? step.whole : nil,
                                   unitText: unitText, hub: radius * 0.16, next: radius * 0.13)
             }
         }
         let front = place.front - away
-        painter.cylinder(front, y, width: front + 60, radius: radius * 0.115, LoadColors.steel)
+        painter.cylinder(front, y, width: max(front - tip, 1), radius: sleeve, LoadColors.steel)
+        painter.disc(min(tip, front), y, sleeve, LoadColors.steelFace)
     }
 }
 

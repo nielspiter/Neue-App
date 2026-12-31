@@ -239,7 +239,8 @@ struct VideoReportView: View {
 
     // MARK: Bericht, neue Gestaltung
 
-    /// Das Bild randlos bis unter die Uhr, darunter Urteil, Handlung und die Grenze der Prüfung. Das Bild nimmt, was der Text übrig lässt.
+    /// Das Bild randlos bis unter die Uhr, darunter Urteil, Handlung, Schmerz-Hinweis, die Grenze der Prüfung und die Winkel mit
+    /// Zielbereich. Das Bild nimmt, was der Text übrig lässt; auf kleinen iPhones rollen nur die Winkel nach unten hinaus.
     private func boldReport(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
         let findings = output.part.findings
@@ -250,13 +251,12 @@ struct VideoReportView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         boldStage(output, results: results, top: geo.safeAreaInsets.top)
                             .frame(maxWidth: .infinity)
-                            .frame(minHeight: 260, maxHeight: isLarge ? 260 : .infinity)
+                            .frame(minHeight: isLarge ? 260 : 300, maxHeight: isLarge ? 260 : .infinity)
                         boldHead(results: results, findings: findings)
-                            .padding(.horizontal, 24)
+                            .padding(.horizontal, 20)
                     }
                     .frame(minHeight: isLarge ? nil : geo.size.height, alignment: .top)
                     VStack(alignment: .leading, spacing: 0) {
-                        if isOutside(results) { angles(results).padding(.top, 20) }
                         if !isLarge {
                             Button(T("video.retake"), action: retake)
                                 .buttonStyle(SoftButtonStyle())
@@ -264,7 +264,7 @@ struct VideoReportView: View {
                         }
                         details(output)
                     }
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 20)
                 }
                 .padding(.bottom, 24)
                 .background { ScrollMark(isMoved: $isMoved) }
@@ -286,37 +286,65 @@ struct VideoReportView: View {
         return BoldStage(image: output.keyImage, art: art, pose: pose, exercise: exercise, results: results, top: top)
     }
 
+    /// Drei Schriftgrößen: das Urteil, was zu tun ist (17) und Nebentext (15). Bild und Skala nennen denselben Winkel.
     private func boldHead(results: [AngleResult], findings: [MotionFinding]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             boldTitle(titleText(results: results, findings: findings))
             if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
                 Text(advice)
-                    .font(Brand.sized(18))
+                    .font(Brand.font(.body))
                     .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
-            // Im Zielbereich stehen alle Winkel gleich hier, damit das Urteil nicht wie eine Entwarnung allein steht.
-            if !isOutside(results) { angles(results).padding(.top, 10) }
-            boldNotes(hasFindings: !findings.isEmpty).padding(.top, 8)
+            painNote.padding(.top, 12)
+            // Die Grenze steht vor den Winkeln, damit auch „im Zielbereich“ nie wie eine Entwarnung dasteht.
+            boldNotes(hasFindings: !findings.isEmpty).padding(.top, 6)
+            boldAngles(results).padding(.top, 10).padding(.bottom, 14)
             if typeSize.isAccessibilitySize {
                 Button(T("video.retake"), action: retake)
                     .buttonStyle(SoftButtonStyle())
-                    .padding(.top, 10)
             }
         }
     }
 
-    /// Die Grenze der Prüfung und der Schmerz-Hinweis stehen immer da, der volle Wortlaut hinter „Mehr“.
-    private func boldNotes(hasFindings: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            noteText(VideoHonesty.openNoteKeys(hasFindings: hasFindings))
-            AdaptiveStack(spacing: 8, vertical: .center) {
-                Text(T("video.pain"))
-                    .font(Brand.font(.footnote, weight: .medium))
+    /// „Bei Schmerzen sofort aufhören.“ auf eigenem Grund, immer offen und direkt unter dem, was zu tun ist.
+    private var painNote: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle")
+                .accessibilityHidden(true)
+            Text(T("video.pain"))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Brand.font(.body, weight: .medium))
+        .foregroundStyle(Brand.ink)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Der abweichende Winkel mit seinem Zielbereich, darunter, welche schon passen. Seine große Zahl steht im Bild.
+    private func boldAngles(_ results: [AngleResult]) -> some View {
+        let parts = AngleVerdict.split(results)
+        return VStack(alignment: .leading, spacing: 10) {
+            ForEach(parts.open) { AngleSpanScale(result: $0, goalStyle: .subheadline) }
+            if !parts.fine.isEmpty {
+                Text(T("angle.fine", parts.fine.map(\.joint.title).joined(separator: ", ")))
+                    .font(Brand.font(.body))
                     .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    /// Die Grenze der Prüfung steht immer da, der volle Wortlaut hinter „Mehr“.
+    private func boldNotes(hasFindings: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            AdaptiveStack(spacing: 10, vertical: .center) {
+                noteText(VideoHonesty.openNoteKeys(hasFindings: hasFindings))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Button {
                     ListMotion.run { showsAllNotes.toggle() }
                 } label: {
@@ -328,6 +356,7 @@ struct VideoReportView: View {
                             .accessibilityHidden(true)
                     }
                     .foregroundStyle(Brand.ink)
+                    .fixedSize()
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -339,7 +368,7 @@ struct VideoReportView: View {
 
     private func noteText(_ keys: [String]) -> some View {
         Text(keys.map { T($0) }.joined(separator: " "))
-            .font(Brand.font(.footnote))
+            .font(Brand.font(.subheadline))
             .foregroundStyle(Brand.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -355,11 +384,6 @@ struct VideoReportView: View {
             .kerning(-0.6)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    /// Liegt ein Winkel daneben, steht er groß im Bild; die Skalen folgen dann beim Rollen.
-    private func isOutside(_ results: [AngleResult]) -> Bool {
-        (AngleVerdict.mostImportant(results)?.status ?? .ok) != .ok
     }
 
     private func titleText(results: [AngleResult], findings: [MotionFinding]) -> String {

@@ -68,11 +68,11 @@ final class LookVariantTests: XCTestCase {
     /// Die Vorlage: 20 und 2,5 kg auf dem großen iPhone.
     func testExampleMatchesTheDesign() {
         let look = BoldTrainingLook.of(width: 420, height: 828)
-        XCTAssertEqual(look.radius, 252, accuracy: 0.5)
-        XCTAssertEqual(look.y, 324, accuracy: 0.5)
-        XCTAssertEqual(look.number, 158, accuracy: 0.5)
+        XCTAssertEqual(look.radius, 200, accuracy: 0.5)
+        XCTAssertEqual(look.y, 258, accuracy: 0.5)
+        XCTAssertEqual(look.number, 124, accuracy: 0.5)
         let bar = BoldBar.make([LoadPlate(20), LoadPlate(2.5)], width: 420, y: look.y, radius: look.radius)
-        XCTAssertEqual(bar.radius, 252, accuracy: 0.5, "ohne Not wird nichts kleiner")
+        XCTAssertEqual(bar.radius, 200, accuracy: 0.5, "ohne Not wird nichts kleiner")
         XCTAssertEqual(bar.collar, 352, accuracy: 0.5)
         XCTAssertTrue(BoldBar.showsNumber(radius: 252, next: 106))
         XCTAssertFalse(BoldBar.showsNumber(radius: 106, next: 106), "sonst läse man eine angeschnittene Zahl")
@@ -99,11 +99,25 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    func testThenNamesTheNextTwoLifts() {
-        XCTAssertNil(TrainingScreen.thenText([]))
-        XCTAssertEqual(TrainingScreen.thenText(["A"]), T("focus.after", "A"))
-        XCTAssertEqual(TrainingScreen.thenText(["A", "B"]), T("focus.after", "A, B"))
-        XCTAssertEqual(TrainingScreen.thenText(["A", "B", "C"]), T("focus.after", "A, B, …"))
+    /// Der erste Ausschnitt endet immer zwischen zwei Zeilen, und das Gewicht rückt nie in die Scheibe.
+    func testListShowsOnlyWholeRows() {
+        let short = BoldFold.tops([100, 170, 40, 40], viewport: 600, start: 260)
+        XCTAssertEqual(short.tops, [0, 350, 520, 560], "alles passt und endet unten bündig")
+        XCTAssertEqual(short.total, 600)
+        let long = BoldFold.tops([100, 170, 40, 40, 40, 40, 40], viewport: 600, start: 260)
+        XCTAssertEqual(long.tops, [0, 270, 440, 480, 520, 560, 600], "die fünfte beginnt genau unter dem Ausschnitt")
+        XCTAssertEqual(long.total, 640)
+        XCTAssertEqual(BoldFold.tops([300, 400, 40], viewport: 500, start: 260).tops, [0, 308, 708], "große Schrift: nichts überlappt")
+        XCTAssertEqual(BoldFold.tops([], viewport: 500, start: 260).total, 0)
+    }
+
+    /// Vier weitere Übungen passen samt Sätzen und Gewicht über die Tasten, vom iPhone SE an.
+    func testFourRowsFitAboveTheButtons() {
+        for (width, height, inset) in [(CGFloat(375), CGFloat(618), CGFloat(20)), (393, 769, 59), (420, 829, 68)] {
+            let look = BoldTrainingLook.of(width: width, height: height)
+            let load = look.number * 0.96 + (look.isSmall ? 61 : 70)
+            XCTAssertLessThanOrEqual(look.loadTop - inset + load + 4 * 39, height - inset - 128, "\(width)")
+        }
     }
 
     func testNumberFitsItsRoom() {
@@ -144,8 +158,8 @@ final class LookVariantTests: XCTestCase {
             for value in stride(from: 100.0, through: 200_000, by: 900) {
                 guard let stack = BoldStack.of(value) else { return XCTFail("\(value)") }
                 let place = stack.place(width: width, radius: look.radius)
-                XCTAssertGreaterThan(place.front - look.radius * BoldStack.lean, 0, "\(value) auf \(width)")
-                XCTAssertLessThanOrEqual(place.right, width - 36)
+                XCTAssertGreaterThanOrEqual(place.front - look.radius * BoldStack.lean, BoldStack.margin, "\(value) auf \(width)")
+                XCTAssertLessThanOrEqual(place.right + look.radius * BoldStack.lean, width - BoldStack.margin)
             }
         }
     }
@@ -200,6 +214,44 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(start.x, 90, accuracy: 0.01)
         XCTAssertEqual(start.y, 100, accuracy: 0.01)
         XCTAssertEqual(limb.start(to: limb.pivot), limb.pivot)
+    }
+
+    /// Die Winkelfläche bleibt am Gelenk, auch wenn eines der Glieder kurz ist.
+    func testWedgeStaysAtTheJoint() {
+        let long = BoldPoseLines.Limb(pivot: .zero, now: CGPoint(x: -300, y: 0), end: CGPoint(x: -290, y: 40), reference: CGPoint(x: 0, y: 300))
+        XCTAssertEqual(long.wedgeRadius, 40, accuracy: 0.01)
+        let short = BoldPoseLines.Limb(pivot: .zero, now: CGPoint(x: -100, y: 0), end: CGPoint(x: -95, y: 20), reference: CGPoint(x: 0, y: 50))
+        XCTAssertEqual(short.wedgeRadius, 17, accuracy: 0.01)
+    }
+
+    /// „Ziel“ steht frei neben dem Körper, nicht auf der Hose, auch wenn am Bildrand kein Platz in der Verlängerung ist.
+    func testGoalLabelStandsClearOfTheBody() {
+        let label = CGSize(width: 56, height: 26)
+        let room = CGRect(x: 8, y: 113, width: 404, height: 390)
+        for shift in [CGFloat(0), 40, 160] {
+            let pivot = CGPoint(x: 175 + shift, y: 338)
+            let now = CGPoint(x: 94 + shift, y: 272)
+            let end = CGPoint(x: 83 + shift, y: 289)
+            let bones = [[CGPoint(x: 133 + shift, y: 465), pivot, now, CGPoint(x: 197 + shift, y: 148)]]
+            let place = BoldStageMath.goalPlace(pivot: pivot, now: now, end: end, bones: bones, head: CGPoint(x: 267 + shift, y: 120), thick: 44,
+                                                label: label, room: room, blocked: nil)
+            let frame = CGRect(x: place.center.x - 28, y: place.center.y - 13, width: 56, height: 26)
+            XCTAssertTrue(room.contains(frame), "\(shift)")
+            for (a, b) in zip(bones[0], bones[0].dropFirst()) {
+                XCTAssertGreaterThanOrEqual(BoldStageMath.distance(place.center, from: a, to: b), 58, "\(shift)")
+            }
+            XCTAssertEqual(place.isOnLine, shift > 0, "\(shift)")
+        }
+    }
+
+    /// Das Beispielbild bleibt unter dem Namen der Übung und ganz im Bild.
+    func testExampleStaysBelowTheName() {
+        for (size, top) in [(CGSize(width: 375, height: 320), CGFloat(20)), (CGSize(width: 393, height: 470), 59), (CGSize(width: 440, height: 600), 62)] {
+            let rect = BoldStageMath.artRect(in: size, top: top)
+            XCTAssertGreaterThanOrEqual(rect.minY + rect.height * 0.12, top + BoldStageMath.bar)
+            XCTAssertLessThanOrEqual(rect.minY + rect.height * 0.958, size.height)
+            XCTAssertLessThanOrEqual(rect.minX + rect.width * 0.86, size.width)
+        }
     }
 
     func testNumberStandsBesideTheBody() {

@@ -117,13 +117,13 @@ struct MeScreen: View {
                     boldTotal(unit, look: look, room: room)
                     BoldStackPicture(stack: stack, radius: look.radius, unit: unit)
                         .padding(.horizontal, -24)
-                        .padding(.top, 30)
+                        .padding(.top, 4)
                         // Der Schein liegt hinter der Zahl darüber.
                         .zIndex(-1)
                     boldBests(look: look, room: room)
-                        .padding(.top, look.isSmall ? 20 : 40)
+                        .padding(.top, look.isSmall ? 16 : 22)
                     boldRows
-                        .padding(.top, look.isSmall ? 8 : 16)
+                        .padding(.top, look.isSmall ? 6 : 12)
                     Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
                         .font(Brand.font(.footnote))
                         .foregroundStyle(Brand.muted)
@@ -179,11 +179,11 @@ struct MeScreen: View {
                 goalRow(note: goalText)
             }
             Hairline()
+            NavigationLink { StatsScreen() } label: { RegisterRow(title: T("me.stats")) }
+            Hairline()
             NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: monthText) }
             Hairline()
             Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hintsText) }
-            Hairline()
-            NavigationLink { StatsScreen() } label: { RegisterRow(title: T("me.stats")) }
             Hairline()
             NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
             Hairline()
