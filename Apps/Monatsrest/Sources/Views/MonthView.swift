@@ -8,6 +8,7 @@ struct MonthView: View {
     @Environment(\.mrActions) private var actions
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showCalc = false
     /// Tag der Linie unter dem Finger; `nil` = heute.
     @State private var picked: Int?
@@ -25,12 +26,22 @@ struct MonthView: View {
     private var large: Bool { typeSize.isAccessibilitySize }
     private var chartHeight: CGFloat { large ? 112 : 176 }
 
+    /// Neue Gestaltung mit Treppe. Bei sehr großer Schrift, am letzten Tag und bei genau null bleibt die bisherige Linie.
+    private func hasStairs(_ ramp: MonthRamp) -> Bool {
+        LookVariant.shown(lookRaw) == .bold && !large && StairGeometry.fits(ramp)
+    }
+
+    /// Betrag zu einem gewählten Tag, genau die Höhe, auf der die Kugel steht.
+    private func value(_ index: Int, _ ramp: MonthRamp) -> Decimal? {
+        hasStairs(ramp) ? StairGeometry.value(index, ramp) : ramp.value(index)
+    }
+
     var body: some View {
         let month = store.currentMonth
         let summary = store.summary(month)
         let ramp = store.ramp(month)
         let comings: [Int: [FixedDue]] = summary.income > 0 ? upcoming(ramp, month) : [:]
-        let index: Int? = summary.income > 0 ? picked.flatMap { ramp.value($0) == nil ? nil : $0 } : nil
+        let index: Int? = summary.income > 0 ? selected(ramp) : nil
         let story = index.flatMap { DayStory.make($0, of: ramp, in: month, entries: store.entries, fixed: store.fixed) }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -60,6 +71,11 @@ struct MonthView: View {
         }
     }
 
+    private func selected(_ ramp: MonthRamp) -> Int? {
+        if hasStairs(ramp) { return StairGeometry.shown(picked, ramp) }
+        return picked.flatMap { ramp.value($0) == nil ? nil : $0 }
+    }
+
     // MARK: Kopf
 
     /// „Dezember“, bei eigenem Monatsbeginn „25. Nov. – 24. Dez.“.
@@ -76,7 +92,7 @@ struct MonthView: View {
 
     private func rest(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?, _ story: DayStory?,
                       _ comings: [Int: [FixedDue]]) -> some View {
-        let value = index.flatMap { ramp.value($0) } ?? s.rest
+        let value = index.flatMap { self.value($0, ramp) } ?? s.rest
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 caption(s, ramp, month, index)
@@ -86,7 +102,7 @@ struct MonthView: View {
                 if let index, let story {
                     dayLine(index, story, s, ramp, comings).mrSentenceLine().padding(.top, 2)
                 } else if s.rest < 0 {
-                    negative(s)
+                    negative(s, hasStairs(ramp))
                 } else {
                     perDay(s).padding(.top, large ? -3 : 2).padding(.bottom, large ? 6 : 0)
                 }
@@ -96,11 +112,10 @@ struct MonthView: View {
             // Die Tippfläche von „Töpfe ansehen“ liegt über dem Rand der Linie.
             .zIndex(1)
             // Die Linie läuft über die ganze Breite.
-            RampView(ramp: ramp, picked: $picked, marks: Set(comings.keys), zeroText: Decimal(0).shown(store.currency),
-                     valueText: { dayText($0, ramp, comings) })
+            chart(s, ramp, index, comings)
                 .frame(height: chartHeight)
                 .padding(.top, s.rest < 0 && index == nil ? 0 : 8)
-            RampAxis(ramp: ramp, picked: index).padding(.top, 6)
+            axis(ramp, index).padding(.top, 6)
             if s.rest < 0 {
                 Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap()
                     .padding(.horizontal, MRGrid.margin)
@@ -109,13 +124,33 @@ struct MonthView: View {
         }
     }
 
+    @ViewBuilder
+    private func chart(_ s: MonthSummary, _ ramp: MonthRamp, _ index: Int?, _ comings: [Int: [FixedDue]]) -> some View {
+        let zero: String = Decimal(0).shown(store.currency)
+        let marks: Set<Int> = Set(comings.keys)
+        if hasStairs(ramp) {
+            StairRampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero,
+                          missing: s.rest < 0 ? (-s.rest).shown(store.currency) : nil, valueText: { dayText($0, ramp, comings) })
+        } else {
+            RampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero, valueText: { dayText($0, ramp, comings) })
+        }
+    }
+
+    @ViewBuilder
+    private func axis(_ ramp: MonthRamp, _ index: Int?) -> some View {
+        if hasStairs(ramp) { StairAxis(ramp: ramp, picked: index) } else { RampAxis(ramp: ramp, picked: index) }
+    }
+
     private func label(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?, spoken: Bool = false) -> String {
         if let index, let day = ramp.day(index) {
-            return T(index > ramp.todayIndex ? "month.planOn" : "month.restOn", spoken ? day.dayAndMonthName : day.dayShort)
+            return T(index > ramp.todayIndex ? planKey(ramp) : "month.restOn", spoken ? day.dayAndMonthName : day.dayShort)
         }
         if s.rest < 0 { return T("month.minus") }
         return T("month.until", spoken ? month.lastDay.dayAndMonthName : month.lastDay.dayShort)
     }
+
+    /// Eine Stufe zeigt den Rest am Morgen ihres Tages, ein offener Punkt den an seinem Ende.
+    private func planKey(_ ramp: MonthRamp) -> String { hasStairs(ramp) ? "month.planMorning" : "month.planOn" }
 
     /// „Übrig bis 31. Dez.“ und rechts „So gerechnet“, bei einem anderen Tag „Zurück zu heute“; bei großer Schrift darunter.
     private func caption(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?) -> some View {
@@ -188,18 +223,23 @@ struct MonthView: View {
     }
 
     /// Was noch abgebucht wird, nach offenem Punkt der Linie; Punkt 0 ist heute.
+    /// Die Treppe zeigt die Tage auch im Minus, dort als Punkte an der Nulllinie.
     private func upcoming(_ ramp: MonthRamp, _ month: BudgetMonth) -> [Int: [FixedDue]] {
+        let days: Int = hasStairs(ramp) ? ramp.days.count - ramp.todayIndex : ramp.stepsAhead
         let calendar = Calendar.app
         return Dictionary(grouping: store.fixedDues(month).filter { !$0.booked }) { due in
             (ramp.days.firstIndex { calendar.isDate($0, inSameDayAs: due.due) } ?? -1) - ramp.todayIndex
         }
-        .filter { $0.key >= 0 && $0.key < ramp.stepsAhead }
+        .filter { $0.key >= 0 && $0.key < days }
     }
 
     /// Im Minus: wie lange noch, was bis null fehlt, und der nächste Schritt.
-    private func negative(_ s: MonthSummary) -> some View {
+    /// `isShown`: Was fehlt, steht schon im Bild.
+    private func negative(_ s: MonthSummary, _ isShown: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(Self.minusText(s, store.currency)).mr(.text).foregroundStyle(MR.ink).mrWrap().padding(.top, 6)
+            Text(isShown ? T("month.daysLeft", s.daysLeft) : Self.minusText(s, store.currency))
+                .accessibilityLabel(Self.minusText(s, store.currency))
+                .mr(.text).foregroundStyle(MR.ink).mrWrap().padding(.top, 6)
             Button { actions.show(.pots) } label: { MRLink(T("month.showPots"), type: .link) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("showPots")
@@ -257,10 +297,10 @@ struct MonthView: View {
     }
 
     private func dayText(_ index: Int, _ ramp: MonthRamp, _ comings: [Int: [FixedDue]]) -> String {
-        guard let day = ramp.day(index), let value = ramp.value(index) else { return "" }
+        guard let day = ramp.day(index), let value = self.value(index, ramp) else { return "" }
         let amount = value.balance(store.currency)
         guard index > ramp.todayIndex else { return day.dayAndMonthName + ": " + amount }
-        return [T("month.planOn", day.dayAndMonthName) + ": " + amount, comings[index - ramp.todayIndex - 1].map(comingText)]
+        return [T(planKey(ramp), day.dayAndMonthName) + ": " + amount, comings[index - ramp.todayIndex - 1].map(comingText)]
             .compactMap { $0 }.joined(separator: ", ")
     }
 

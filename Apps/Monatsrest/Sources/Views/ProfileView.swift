@@ -12,6 +12,7 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(MRLanguage.key) private var language = ""
     @AppStorage(MRAppearance.key) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @AppStorage(MRPrivacy.lockKey) private var lockOn = false
     @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
     @AppStorage(NoticeReminders.onKey) private var remindersOn = true
@@ -160,6 +161,17 @@ struct ProfileView: View {
             MRToggleRow(title: T("profile.lock"), note: T("profile.lock.sub"), isOn: Binding(get: { lockOn }, set: { setLock($0) }))
         }
         MRToggleRow(title: T("profile.hide"), note: T("profile.hide.sub"), isOn: $hideAmounts)
+        if LookVariant.isTestBuild { lookMenu }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        Menu {
+            Picker(selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            } label: { EmptyView() }
+        } label: { MRChoiceRow(title: T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title) }
+            .accessibilityIdentifier("lookVariant")
     }
 
     // MARK: Abo

@@ -5,7 +5,7 @@ import PhotoCore
 /// Es bleiben nur die zufällige Kennung im Schlüsselbund und die Erinnerung an einen laufenden Gratis-Test (`core.trial`);
 /// beide nennt der Text der Rückfrage. Den Stand der Einrichtung und die Zustimmung löscht `CoreServices.resetOnboarding()`.
 enum DataEraser {
-    static let keys = [MRPrivacy.hideKey, MRPrivacy.lockKey, NoticeReminders.onKey, MRAppearance.key, MRLanguage.key,
+    static let keys = [MRPrivacy.hideKey, MRPrivacy.lockKey, NoticeReminders.onKey, MRAppearance.key, MRLanguage.key, LookVariant.storageKey,
                        "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]
 
     @MainActor

@@ -447,3 +447,10 @@
 "fix.delete.note" = "Odhaczone płatności pozostaną jako wydatki.";
 "statement.error.open" = "Nie udało się otworzyć pliku. Jeśli jest jeszcze w iCloud, najpierw pobierz go na iPhone'a w aplikacji Pliki.";
 "pay.renews.short" = "Odnawia się automatycznie.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"ramp.step" = "każdy stopień to dzień";
+"ramp.missing" = "brakuje do zera";
+"month.planMorning" = "Plan na rano, %@";
+"month.daysLeft" = "Jeszcze %ld dni";

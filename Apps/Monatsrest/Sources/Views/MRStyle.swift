@@ -56,6 +56,13 @@ enum MR {
     static let bar = tone(0xC9CDD6, 0x4D5365)
     /// Bisheriger Verlauf neben dem neuen (Kurve beim Tippen).
     static let was = tone(0xB9ACE8, 0x6A59A6)
+    /// Treppe der neuen Gestaltung (`StairRamp.swift`): Vorderseite oben und unten, Oberseite, schmale rechte Seite, Glanz der Kugel.
+    static let stairFront = tone(0xD6CAFB, 0x4A3C86)
+    static let stairFoot = tone(0xE6DEFD, 0x382E63)
+    static let stairTop = tone(0xF0EBFF, 0x6555AC)
+    static let stairSide = tone(0xBBA9F3, 0x2F2658)
+    static let ballLight = tone(0xDCD1FF, 0xD9CEFF)
+    static let ballOverLight = tone(0xF6B9C6, 0xFBD3DC)
 
     private static func tone(_ light: UInt32, _ dark: UInt32, sheet: UInt32? = nil) -> Color {
         Color(UIColor { traits in

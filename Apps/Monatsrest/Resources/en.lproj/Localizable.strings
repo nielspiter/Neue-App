@@ -447,3 +447,10 @@
 "fix.delete.note" = "Payments already ticked off stay as spending.";
 "statement.error.open" = "The file could not be opened. If it is still in iCloud, download it to the iPhone in Files first.";
 "pay.renews.short" = "Renews automatically.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"ramp.step" = "each step is a day";
+"ramp.missing" = "short of zero";
+"month.planMorning" = "Planned, morning of %@";
+"month.daysLeft" = "%ld days to go";

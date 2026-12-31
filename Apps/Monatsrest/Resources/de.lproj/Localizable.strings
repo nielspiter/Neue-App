@@ -447,3 +447,10 @@
 "fix.delete.note" = "Schon bezahlte bleiben als Ausgabe stehen.";
 "statement.error.open" = "Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, lade sie in „Dateien“ zuerst auf das iPhone.";
 "pay.renews.short" = "Verlängert sich automatisch.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"ramp.step" = "jede Stufe ein Tag";
+"ramp.missing" = "fehlen bis null";
+"month.planMorning" = "Geplant früh am %@";
+"month.daysLeft" = "Noch %ld Tage";

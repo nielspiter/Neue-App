@@ -46,6 +46,12 @@ Zweifel (anderer Betrag oder anderer Tag als geplant, gleicher Betrag aus einer 
 - Bon: `ScanFlowView` des Kerns (Zustimmung, Kamera, Rezept `receipt`, Demo-Bon `Resources/DemoReceipt.json`); gebucht wird nur mit dem Knopf „… buchen“.
 - Texte: `python3 werkzeuge/texte.py` erzeugt alle 8 Sprachen. App-Symbol: `werkzeuge/symbol.py`.
 
+## Neue Gestaltung zum Testen
+„Monat“ gibt es zusätzlich mit einer Treppe statt der offenen Punkte (`Sources/Views/StairRamp.swift`): Jede Stufe ist ein Tag, der noch bleibt, so hoch wie der Rest am Morgen dieses Tages.
+Antippen und Ziehen wie bisher; die Zahl oben ist immer die Höhe der gewählten Stufe. Vergangene Tage bekommen mindestens ein Drittel der Breite. Tage mit einer Abbuchung tragen einen Punkt an der Nulllinie,
+derselbe steht in „Demnächst“, auch im Minus. Am letzten Tag, bei genau null, ohne Einnahmen und bei sehr großer Schrift bleibt die bisherige Ansicht. Umschalten: Profil, letzte Zeile der Einstellungen, nur in
+Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Wünsche an den Kern
 - Gratis-Grenze je Monat im `AccessGate` (heute nur Gesamtzahl): Monatsrest zählt 10 Bons/Monat selbst und setzt `isFreeOfCharge`.
 - `AnalysisClient.analyze(_:imageJPEG:context:recipeID:)` für ein Foto mit Rezept (heute nur über `imagesJPEG:`).

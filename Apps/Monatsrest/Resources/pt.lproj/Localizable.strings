@@ -447,3 +447,10 @@
 "fix.delete.note" = "Os pagamentos já marcados ficam como despesas.";
 "statement.error.open" = "Não foi possível abrir o ficheiro. Se ainda estiver no iCloud, descarregue-o primeiro para o iPhone em Ficheiros.";
 "pay.renews.short" = "Renova automaticamente.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"ramp.step" = "cada degrau, um dia";
+"ramp.missing" = "em falta para voltar a zero";
+"month.planMorning" = "Previsto, manhã de %@";
+"month.daysLeft" = "Faltam %ld dias";
