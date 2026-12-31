@@ -537,3 +537,6 @@
 "paywall.notIncluded" = "Nie obejmuje: historii wypadków i przebiegu.";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
 "save.failed" = "Nie wszystko zostało zapisane. Zwolnij miejsce w iPhonie, zanim zamkniesz aplikację.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

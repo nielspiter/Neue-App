@@ -537,3 +537,6 @@
 "paywall.notIncluded" = "No incluido: historial de accidentes y de kilometraje.";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
 "save.failed" = "No se ha guardado todo. Libera espacio en el iPhone antes de cerrar la app.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

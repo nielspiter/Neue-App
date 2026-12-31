@@ -36,6 +36,16 @@ light
 11-checklisten -shotStage 2 -seedDemo YES -startTab lists -shotOpenFinding YES
 12-auto-angaben -shotStage 2 -seedDemo YES -shotOpen form
 13-fahrgestellnummer -shotStage 2 -seedDemo YES -shotOpen vin
+# Neue Gestaltung zum Testen: Tafel mit allen zwölf Stationen (fertig, halb, Stopp, sehr große Schrift wie bisher).
+02n-garage-neu -shotStage 2 -seedDemo YES -lookVariant bold
+02bn-garage-angefangen-neu -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
+02cn-garage-stopp-neu -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold
+08n-garage-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10n-profil-unten-neu -shotStage 2 -seedDemo YES -startTab profile -shotProfileEnd YES -lookVariant bold
+fr2n-garage-angefangen-neu-franzoesisch -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold -al.language fr
+pl2n-garage-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -al.language pl
+pl2bn-garage-angefangen-neu-polnisch -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold -al.language pl
+pl2cn-garage-stopp-neu-polnisch -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold -al.language pl
 # Engste Seiten auf Französisch und Polnisch.
 fr1-einstieg-franzoesisch -shotStage 0 -al.language fr
 fr2-garage-franzoesisch -shotStage 2 -seedDemo YES -al.language fr
@@ -68,6 +78,8 @@ g12-auto-angaben-gross -shotStage 2 -seedDemo YES -shotOpen form -UIPreferredCon
 g13-fahrgestellnummer-gross -shotStage 2 -seedDemo YES -shotOpen vin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 d1-einstieg-dunkel -shotStage 0
+d2n-garage-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+d2bn-garage-angefangen-neu-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
 d3-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
 d4-fund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 d5-pruefbericht-dunkel -shotStage 2 -seedDemo YES -startTab reports -shotOpen report

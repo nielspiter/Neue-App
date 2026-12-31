@@ -537,3 +537,6 @@
 "paywall.notIncluded" = "Niet inbegrepen: ongeval- en kilometerhistorie.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "save.failed" = "Niet alles is opgeslagen. Maak ruimte vrij op je iPhone voordat je de app sluit.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

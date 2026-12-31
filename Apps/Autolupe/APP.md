@@ -80,6 +80,13 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 - **Bezahlseite und Einstieg** sind eigene Seiten (`LupePaywall`, `WelcomeView`); der Kern bekommt dafür nur den Umgebungswert `paywallPage`.
 - **Bilder:** siehe `BILDNACHWEISE.md`.
 
+## Neue Gestaltung zum Testen
+Die Garage gibt es zusätzlich mit einer Tafel aller zwölf Stationen (`Sources/Views/WalkBoard.swift`, Regel je Kachel `Sources/Model/StationTile.swift`): acht Kacheln rund um das Auto, innen vier.
+Eigene Fotos füllen die Kacheln, sonst die Zeichnung. Grüner Haken nur ohne Fund; „nicht geprüft“ hat ein Fragezeichen und das Wort, ein Fund roten Rand und Namen, die nächste Station Grün mit Kamera.
+Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station. „Nicht weiterfahren“, Warnleuchten und „nicht geprüft“ stehen direkt unter der Tafel, vor dem Urteil. Das Angebot hat eine eigene Zeile.
+Ohne Rundgang und bei sehr großer Schrift gilt der bisherige Aufbau. Umschalten: Profil, letzte Zeile über „Alle Daten löschen“, nur in Testversionen
+(`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Fotos vor dem Store
 
 Alle Schadensbilder sind selbst gerechnet und als „Beispiel“ beschriftet. Für die Store-Seite werden eigene Aufnahmen gebraucht

@@ -537,3 +537,6 @@
 "paywall.notIncluded" = "Nicht enthalten: Unfall- und Kilometergeschichte.";
 "paywall.renewsLine" = "%@, verlängert sich";
 "save.failed" = "Nicht alles wurde gespeichert. Mach auf dem iPhone Speicher frei, bevor du die App schließt.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

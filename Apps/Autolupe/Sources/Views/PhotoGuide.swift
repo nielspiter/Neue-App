@@ -84,7 +84,7 @@ struct StationPicture: View {
         .accessibilityHidden(true)
     }
 
-    private static func draw(_ layer: StationLayer, _ colors: CarColors, line: Color, isDark: Bool, in context: GraphicsContext) {
+    fileprivate static func draw(_ layer: StationLayer, _ colors: CarColors, line: Color, isDark: Bool, in context: GraphicsContext) {
         let fill = layer.role == .ink ? line : color(layer.role, colors, isDark: isDark)
         guard layer.style != .line else {
             let style = StrokeStyle(lineWidth: lineWidth(layer.role), lineCap: .round, lineJoin: .round)
@@ -108,7 +108,7 @@ struct StationPicture: View {
         }
     }
 
-    private static func color(_ role: StationLayer.Role, _ colors: CarColors, isDark: Bool) -> Color {
+    fileprivate static func color(_ role: StationLayer.Role, _ colors: CarColors, isDark: Bool) -> Color {
         switch role {
         case .ink: return colors.ink
         case .body: return colors.body
@@ -125,6 +125,68 @@ struct StationPicture: View {
         case .steer, .spoke: return LupeHex(isDark ? 0x5B6A72 : 0x11191E).color
         case .floor: return LupeHex(isDark ? 0x253136 : 0xDBE3E6).color
         case .shadow: return LupeHex(isDark ? 0x0A1012 : 0xB7C3C8).color
+        }
+    }
+}
+
+/// Dasselbe Beispielbild als eckige Kachel: Es füllt die Fläche und steht unten auf, damit oben eine Ecke für das Zeichen frei bleibt.
+struct StationSketch: View {
+    let station: StationID
+    let paint: CarPaint?
+    var form: CarForm = .compact
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let isDark = scheme == .dark
+        let colors = CarColors(paint: paint, isDark: isDark)
+        let layers = station.guide.layers(form)
+        let line = station.showsPaint ? colors.edge : colors.ink
+        let crop = Self.crop(station.guide)
+        Canvas { context, area in
+            let scale = Self.scale(station.guide, area)
+            context.translateBy(x: Self.left(station.guide, area), y: area.height - crop.maxY * scale)
+            context.scaleBy(x: scale, y: scale)
+            // In breiten Kacheln läuft der Boden bis zum Rand weiter.
+            if let floor = layers.first(where: { $0.role == .floor }) {
+                let wide = CGRect(x: -300, y: floor.path.boundingRect.minY, width: 800, height: 300)
+                context.fill(Path(wide), with: .color(StationPicture.color(.floor, colors, isDark: isDark)))
+            }
+            for layer in layers { StationPicture.draw(layer, colors, line: line, isDark: isDark, in: context) }
+        }
+        .scaleEffect(x: station.isGuideMirrored ? -1 : 1, y: 1)
+        .accessibilityHidden(true)
+    }
+
+    /// Außen richtet sich die Größe nach der Höhe, damit das Dach ganz zu sehen ist; innen füllt die Zeichnung die Kachel.
+    static func scale(_ guide: PhotoGuide, _ area: CGSize) -> CGFloat {
+        let crop = Self.crop(guide)
+        let byHeight: CGFloat = area.height / crop.height
+        switch guide {
+        case .front, .rear, .corner, .side, .quarter: return byHeight
+        case .engine, .interior, .tires, .trunk: return max(byHeight, area.width / crop.width)
+        }
+    }
+
+    /// Waagerechte Lage: meist mittig. Kotflügel und Heckecke sind auf einer Seite abgeschnitten und liegen dort am Rand an.
+    static func left(_ guide: PhotoGuide, _ area: CGSize) -> CGFloat {
+        let scale = Self.scale(guide, area)
+        let slack: CGFloat = area.width - StationDrawing.side * scale
+        if slack > 0, guide == .corner { return 0 }
+        if slack > 0, guide == .quarter { return slack }
+        return area.width / 2 - Self.crop(guide).midX * scale
+    }
+
+    /// Ausschnitt der Zeichnung im Quadrat von 200 Punkten.
+    static func crop(_ guide: PhotoGuide) -> CGRect {
+        switch guide {
+        case .front, .rear: return CGRect(x: 0, y: 24, width: 200, height: 136)
+        case .corner: return CGRect(x: 0, y: 24, width: 200, height: 148)
+        case .quarter: return CGRect(x: 0, y: 24, width: 200, height: 142)
+        case .side: return CGRect(x: 4, y: 45, width: 192, height: 112)
+        case .engine: return CGRect(x: 0, y: 20, width: 200, height: 150)
+        case .interior: return CGRect(x: 0, y: 30, width: 200, height: 150)
+        case .tires: return CGRect(x: 20, y: 35, width: 170, height: 150)
+        case .trunk: return CGRect(x: 0, y: 10, width: 200, height: 165)
         }
     }
 }

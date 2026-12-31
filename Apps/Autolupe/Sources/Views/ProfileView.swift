@@ -10,6 +10,7 @@ struct ProfileView: View {
     @AppStorage(LupeLanguage.key) private var language = ""
     @AppStorage(Units.key) private var units = Units.km.rawValue
     @AppStorage(AppRecipe.redactKey) private var redacts = true
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var path: [ProfilePage] = []
     @State private var asksDelete = false
@@ -124,7 +125,33 @@ struct ProfileView: View {
             LinkRow(title: CoreText.current("settings.support")) { path.append(.help) }
             LupeRule()
             LinkRow(title: CoreText.current("settings.legal")) { path.append(.legal) }
+            if LookVariant.isTestBuild {
+                LupeRule()
+                lookRow
+            }
         }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Garage.
+    private var lookRow: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                LupeStack(spacing: 4) {
+                    Text(T("look.title")).font(.body).foregroundStyle(Lupe.fg)
+                        .multilineTextAlignment(.leading)
+                    LupeSpacer()
+                    Text((LookVariant(rawValue: lookRaw) ?? .classic).title).font(.body).foregroundStyle(Lupe.mute)
+                }
+                Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
+            }
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     /// „aktiv“, sonst ob die Gratis-Besichtigung noch frei ist.

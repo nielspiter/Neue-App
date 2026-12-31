@@ -6,6 +6,7 @@ import PhotoCore
 struct GarageView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Binding var sheet: LupeSheet?
     /// Rundgang eines Autos beginnen (Auto-ID), optional gleich an einer Station.
     let openWalk: (UUID, StationID?) -> Void
@@ -15,6 +16,8 @@ struct GarageView: View {
     let openReport: (UUID) -> Void
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung zum Testen: alle zwölf Stationen als Tafel. Bei sehr großer Schrift gilt der bisherige Aufbau.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge }
 
     var body: some View {
         NavigationStack {
@@ -115,6 +118,8 @@ struct GarageView: View {
         }
         if isLarge {
             largeFile(car, inspection)
+        } else if isBold, let inspection {
+            boldFile(car, inspection)
         } else {
             picture(car, inspection)
             if let inspection {
@@ -133,6 +138,65 @@ struct GarageView: View {
         }
         InspectionTimeline(car: car)
             .padding(.top, Lupe.groupGap)
+    }
+
+    // MARK: Neue Gestaltung: die Tafel mit allen Stationen, dann Hinweise, Urteil und Betrag
+
+    @ViewBuilder
+    private func boldFile(_ car: Car, _ inspection: Inspection) -> some View {
+        WalkBoard(inspection: inspection, paint: car.paint, form: car.form, items: items(inspection, car.form),
+                  photo: { boardPhoto($0, inspection) }, onTap: { openTile($0, inspection) })
+            .padding(.horizontal, 10 - Lupe.margin)
+            .padding(.top, 10)
+        issues(inspection)
+        verdict(inspection, car).padding(.top, 8)
+        if inspection.isComplete {
+            boldSums(CarSums(inspection, car), isSample: inspection.hasSample)
+        } else {
+            progress(inspection, CarSums(inspection, car))
+        }
+        mainButton(car, inspection)
+            .padding(.top, 12)
+        links(car, inspection)
+            .padding(.top, 4)
+    }
+
+    /// Ein Fund steht im Bericht erklärt; jede andere Station öffnet der Rundgang.
+    private func openTile(_ tile: StationTile, _ inspection: Inspection) {
+        switch tile.mark {
+        case .found: openReport(inspection.id)
+        case .next, .open, .clear, .unchecked: resumeWalk(inspection.id, tile.station)
+        }
+    }
+
+    /// Das Foto des wichtigsten Funds, sonst das erste Foto der Station.
+    private func boardPhoto(_ station: StationID, _ inspection: Inspection) -> WalkBoard.Photo? {
+        for finding in StationTile.findings(station, in: inspection) {
+            if let image = store.image(of: finding, in: inspection) { return WalkBoard.Photo(image: image, spot: finding.spot) }
+        }
+        guard let name = inspection.record(station).photos.first,
+              let image = store.image(name, inspectionID: inspection.id) else { return nil }
+        return WalkBoard.Photo(image: image, spot: nil)
+    }
+
+    /// Der Angebotspreis steht in einer eigenen Zeile, sonst läse man beide Beträge als einen.
+    @ViewBuilder
+    private func boldSums(_ sums: CarSums, isSample: Bool) -> some View {
+        if sums.hasRange {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(sums.rangeText)
+                    .lupeSize(42, .regular).tracking(-1.4)
+                    .foregroundStyle(Lupe.fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(rangeCaption(isSample)).font(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let asking = sums.askingText { askingLine(asking).padding(.top, 6) }
+            }
+            .accessibilityElement(children: .combine)
+        } else if let asking = sums.askingText {
+            askingLine(asking).padding(.top, 6)
+        }
     }
 
     private func verdict(_ inspection: Inspection, _ car: Car) -> some View {

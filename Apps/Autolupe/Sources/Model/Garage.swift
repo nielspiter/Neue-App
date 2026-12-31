@@ -601,6 +601,7 @@ final class GarageStore {
         photoError = nil
         CarDraft.clear()
         ReportExport.cleanUp()
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         persist()
     }
 
