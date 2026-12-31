@@ -117,7 +117,7 @@ struct PremiumPage: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
-                charge(selected)
+                charge(selected, renews: true)
                 buyButton(selected)
             }
             .padding(.horizontal, Raster.side)
@@ -166,7 +166,7 @@ struct PremiumPage: View {
     private func largeFoot(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if !plans.isEmpty { planList(plans, selected) }
-            charge(selected)
+            charge(selected, renews: true)
             buyButton(selected)
         }
         // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
@@ -272,11 +272,13 @@ struct PremiumPage: View {
         .disabled(plan == nil || isBuying)
     }
 
-    @ViewBuilder private func charge(_ plan: PremiumPlan?) -> some View {
+    /// `renews`: Die Seite rollt; dann steht auch die Verlängerung fest am Knopf.
+    @ViewBuilder private func charge(_ plan: PremiumPlan?, renews: Bool = false) -> some View {
         if let plan {
             let large = typeSize.isLarge
             VStack(alignment: large ? .leading : .center, spacing: 4) {
                 Text(plan.charge()).sized(15).foregroundStyle(Color.ink)
+                if renews { Text(plan.renewal).sized(13).foregroundStyle(Color.ink) }
                 if PremiumPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).sized(11) }
             }
             .foregroundStyle(Color.subtleText)
