@@ -29,13 +29,14 @@ struct AspektaPaywall: View {
             if big {
                 ScrollView { bigPage(plans, selected) }
             } else {
-                // Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst die Scheibe kleiner, dann rollt alles.
+                // Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst die Scheibe kleiner, dann rollt der Text
+                // darüber, und beide Preise samt Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
                     page(plans, selected, disc: 116)
                     page(plans, selected, disc: 100)
                     page(plans, selected, disc: 84)
                     page(plans, selected, disc: 64)
-                    ScrollView { page(plans, selected, disc: 84) }
+                    smallPage(plans, selected)
                 }
             }
         }
@@ -50,7 +51,7 @@ struct AspektaPaywall: View {
 
     private func page(_ plans: [AspektaPlan], _ selected: AspektaPlan?, disc: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            head
+            head()
             example(disc).padding(.top, 10)
             VStack(alignment: .leading, spacing: 0) {
                 promise.padding(.top, 10)
@@ -62,6 +63,28 @@ struct AspektaPaywall: View {
                 links
             }
             .padding(.horizontal, Ink.gutter)
+        }
+    }
+
+    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest.
+    private func smallPage(_ plans: [AspektaPlan], _ selected: AspektaPlan?) -> some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                head(size: 28)
+                promise.padding(.horizontal, Ink.gutter).padding(.top, 8)
+                charge(selected).padding(.horizontal, Ink.gutter).padding(.top, 8)
+                example(64).padding(.top, 10)
+                more.padding(.horizontal, Ink.gutter).padding(.top, 10).padding(.bottom, 16)
+            }
+            VStack(spacing: 0) {
+                Hairline()
+                VStack(spacing: 0) {
+                    planList(plans, selected).padding(.top, 2)
+                    buyButton(selected).padding(.top, 6)
+                    links
+                }
+                .padding(.horizontal, Ink.gutter)
+            }
         }
     }
 
@@ -91,9 +114,9 @@ struct AspektaPaywall: View {
         .padding(.bottom, 24)
     }
 
-    private var head: some View {
+    private func head(size: CGFloat = 34) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Headline(text: T("paywall.headline"))
+            Headline(text: T("paywall.headline"), size: size)
             closeButton
         }
         .padding(.horizontal, Ink.gutter)

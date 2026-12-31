@@ -369,7 +369,11 @@ struct WelcomeDome: View {
             context.fill(Path(ellipseIn: CGRect(x: birth.x - 15 * s, y: birth.y - 15 * s, width: 30 * s, height: 30 * s)), with: .color(Ink.birth))
             CenterMark.draw(context, at: c, radius: 7 * s)
             let left = moon.x + 73 * s
-            context.draw(FitText.line(T("welcome.moon"), in: context, size: 17, width: size.width - left - 14, color: Ink.onSky), at: CGPoint(x: left, y: moon.y), anchor: .leading)
+            // Die Schrift endet im Blau: Weiter rechts stünde Weiß auf der hellen Seite.
+            let rise: CGFloat = c.y - moon.y + 14
+            let radius: CGFloat = 240 * s
+            let edge: CGFloat = c.x + sqrt(max(radius * radius - rise * rise, 0)) - 8
+            context.draw(FitText.line(T("welcome.moon"), in: context, size: 17, width: edge - left, color: Ink.onSky), at: CGPoint(x: left, y: moon.y), anchor: .leading)
             context.draw(FitText.line(T("welcome.birth"), in: context, size: 17, width: size.width * 0.5, color: Ink.onSky), at: CGPoint(x: size.width - 20, y: birth.y - 32 * s), anchor: .trailing)
         }
         .aspectRatio(393 / 252, contentMode: .fit)

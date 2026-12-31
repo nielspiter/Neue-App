@@ -15,39 +15,34 @@ struct WelcomeView: View {
     static let nextStage = 1
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
                 WelcomeDome().padding(.top, big ? 8 : 24)
-                VStack(alignment: .leading, spacing: 0) {
-                    Headline(text: T("welcome.title"))
-                    Text(T("welcome.text")).font(InkFont.text(17)).foregroundStyle(Ink.ink).padding(.top, 16)
-                    Text(T("welcome.mirror")).font(InkFont.text(17)).foregroundStyle(Ink.ink).padding(.top, 12)
-                    Text(T("welcome.local")).font(InkFont.text(15)).foregroundStyle(Ink.mute).padding(.top, 14)
-                    // Bei großer Schrift rollen Preis und Knopf mit.
-                    if big {
-                        price.padding(.top, 20)
-                        button.padding(.top, 24)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Ink.gutter)
-                .padding(.top, big ? 24 : 40)
+                Headline(text: T("welcome.title")).padding(.horizontal, Ink.gutter).padding(.top, big ? 24 : 40)
+                paragraph(T("welcome.text")).padding(.top, 16)
+                paragraph(T("welcome.mirror")).padding(.top, 12)
+                paragraph(T("welcome.local"), size: 15, color: Ink.mute).padding(.top, 14)
+                // Bei großer Schrift rollt der Preis mit; der Knopf bleibt immer stehen.
+                if big { price.padding(.horizontal, Ink.gutter).padding(.top, 20) }
+                Color.clear.frame(height: 20)
             }
-            .padding(.bottom, 20)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big {
-                VStack(spacing: 12) {
-                    price
-                    button
-                }
-                .padding(.horizontal, Ink.gutter).padding(.vertical, 10).background(Ink.sheet.ignoresSafeArea())
+            VStack(spacing: 12) {
+                if !big { price }
+                button
             }
+            .padding(.horizontal, Ink.gutter)
+            .padding(.vertical, 10)
         }
         .background(Ink.sheet.ignoresSafeArea())
         .coversStatusBar()
         .dynamicTypeSize(...InkFont.largest)
+    }
+
+    private func paragraph(_ text: String, size: CGFloat = 17, color: Color = Ink.ink) -> some View {
+        Text(text).font(InkFont.text(size)).foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Ink.gutter)
     }
 
     /// Was gratis ist und was Aspekta Plus kostet, vor der ersten Nutzung.
