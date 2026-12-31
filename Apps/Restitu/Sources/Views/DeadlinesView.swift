@@ -68,6 +68,7 @@ struct DeadlinesView: View {
         let overdue = days < 0
         return VStack(alignment: .leading, spacing: 0) {
             LeadBlock(party: c.counterparty, days: days, amount: c.claimAmount)
+            if !big { CaseLink(file: c) { nav.openCase = c } }
             if let span = DeadlineSpan(file: c, now: today) {
                 Button { nav.openCase = c } label: {
                     DeadlineBand(span: span, run: run).contentShape(Rectangle())
@@ -78,7 +79,7 @@ struct DeadlinesView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { nav.openCase = c }
                 .accessibilityIdentifier("openLead")
-                .padding(.top, big ? 16 : 28)
+                .padding(.top, big ? 16 : LeadSentence.routeLine(c).isEmpty ? 28 : 12)
             }
             if overdue {
                 // Derselbe Hauptschritt wie in der Akte: Briefe gleich hier, alles andere dort.
@@ -96,6 +97,8 @@ struct DeadlinesView: View {
             ])
             .padding(.top, big ? 14 : 26)
             if !overdue { ReminderLine(file: c).padding(.top, 12) }
+            // Bei größter Schrift erst hier: Betrag, Band und Antworten sollen ins erste Bild.
+            if big { CaseLink(file: c) { nav.openCase = c }.padding(.top, 12) }
         }
     }
 
@@ -225,9 +228,34 @@ struct LeadBlock: View {
 
     /// Bei größter Schrift nur die Forderung: Betrag und Band sollen ins erste Bild.
     private func last(_ big: Bool) -> String {
-        let claim = T("lead.claim", amount.money())
+        let claim = T("lead.claim", amount.moneyInSentence)
         if big { return claim }
         return T(days < 0 ? "turn.a11y.you" : days == 0 ? "lead.today.answer" : "lead.answer") + " " + claim
+    }
+}
+
+/// „LH 1172 · FRA → LIS“ mit Pfeil: um welchen Flug es geht, führt zur Akte. Ohne Nummer und Strecke steht nichts da.
+struct CaseLink: View {
+    let file: CaseFile
+    let open: () -> Void
+
+    var body: some View {
+        let line = LeadSentence.routeLine(file)
+        if !line.isEmpty {
+            Button(action: open) {
+                HStack(spacing: 6) {
+                    Text(line).font(Typo.text(17, .semibold)).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.right").font(Typo.fixed(14, .semibold, max: 22)).accessibilityHidden(true)
+                }
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel("\(line). \(T("deadlines.open"))")
+            .accessibilityIdentifier("leadCase")
+        }
     }
 }
 
@@ -571,7 +599,7 @@ enum LeadSentence {
 
     /// Alles in einem Satz, wie es vorgelesen wird.
     static func spoken(party: String, days n: Int, amount: Double) -> String {
-        let claim = T("lead.claim", amount.money())
+        let claim = T("lead.claim", amount.moneyInSentence)
         let parts: [String]
         if n < 0 {
             parts = [T("lead.overdue", party), T("lead.overdue.word") + ".", T("turn.a11y.you"), claim]

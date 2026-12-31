@@ -372,7 +372,7 @@ struct BandView: View {
         if showsToday, let slice, !isAbove { mark(slice, w) }
     }
 
-    /// Der Strich „heute“ und sein Wort: vorn rechts daneben, wenn dort Platz ist, in der Biegung darunter, hinten darüber.
+    /// Der Strich „heute“ und sein Wort: vorn als Fähnchen am Strich, wenn dort Platz ist, in der Biegung darunter, hinten darüber.
     @ViewBuilder private func mark(_ s: BandMetrics.Slice, _ w: CGFloat) -> some View {
         let isLow = metrics == .low
         let word = T("band.today"), long = Typo.width(word, labelFont), line = labelFont.lineHeight
@@ -382,11 +382,24 @@ struct BandView: View {
         Capsule().fill(Palette.ink).frame(width: isLow ? 4 : 3, height: s.height + up + down)
             .offset(x: s.x - (isLow ? 2 : 1.5), y: s.y - up)
         let y = Self.todayY(place, s, metrics: metrics, up: up, down: down, line: line)
-        let x = place == .inside ? s.x + 12 : min(max(s.x - long / 2, metrics.tip), w - BandMetrics.edge - long)
-        Text(word).font(Font(labelFont)).foregroundStyle(place == .inside ? Palette.onAccent : Palette.ink)
-            .lineLimit(1).fixedSize()
-            .offset(x: x, y: y)
+        if place == .inside {
+            // Bei wenigen Tagen läge das Wort sonst lose im dunklen Teil. Als Fähnchen am Strich gehört es klar zu ihm.
+            let flag = RoundedRectangle(cornerRadius: 6, style: .continuous)
+            Text(word).font(Font(labelFont)).foregroundStyle(Palette.paper)
+                .lineLimit(1).fixedSize()
+                .padding(.leading, Self.flagPad).padding(.trailing, Self.flagPad - 1).padding(.vertical, 4)
+                .background(Palette.ink, in: flag)
+                .overlay { flag.stroke(Palette.paper, lineWidth: 1.5) }
+                .offset(x: s.x - 1.5, y: y - 4)
+        } else {
+            Text(word).font(Font(labelFont)).foregroundStyle(Palette.ink)
+                .lineLimit(1).fixedSize()
+                .offset(x: min(max(s.x - long / 2, metrics.tip), w - BandMetrics.edge - long), y: y)
+        }
     }
+
+    /// Luft zwischen Strich und Wort im Fähnchen.
+    private static let flagPad: CGFloat = 10
 
     enum TodayPlace: Equatable { case inside, below, above }
 

@@ -559,6 +559,24 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(LeadSentence.routeLine(CaseFile(kind: .bus, counterparty: "Flix")), "")
     }
 
+    /// „Sie fordern 400 €.“ Glatte Beträge ohne Cent, krumme mit; Briefe und Listen (`money()`) bleiben genau.
+    func testSmoothAmountsHaveNoCentsInSentences() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: AppLang.key)
+        defer { defaults.set(previous, forKey: AppLang.key) }
+        for code in AppLang.codes {
+            defaults.set(code, forKey: AppLang.key)
+            XCTAssertFalse(400.0.moneyInSentence.contains("00,") || 400.0.moneyInSentence.contains(".00"), code)
+            XCTAssertEqual(400.0.moneyInSentence.filter(\.isNumber), "400", code)
+            XCTAssertEqual(84.9.moneyInSentence, 84.9.money(), code)
+            XCTAssertEqual(250.01.moneyInSentence, 250.01.money(), code)
+            XCTAssertEqual(400.0.money().filter(\.isNumber), "40000", code)
+        }
+        defaults.set("de", forKey: AppLang.key)
+        XCTAssertEqual(400.0.moneyInSentence, "400\u{00A0}€")
+        XCTAssertTrue(LeadSentence.spoken(party: "Lufthansa", days: 4, amount: 400).contains("400\u{00A0}€"))
+    }
+
     /// Lauf 6: Vorlesetext der Frist-Kehre am ersten Tag, nach Fristende und bei Frist 2.
     func testDeadlineAccessibility() {
         let defaults = UserDefaults.standard

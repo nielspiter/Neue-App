@@ -87,6 +87,13 @@ extension Double {
     func money(_ currency: String = "EUR") -> String {
         formatted(.currency(code: currency).locale(AppLang.locale))
     }
+
+    /// Glatte Beträge ohne Nachkommastellen, z. B. „400 €“, sonst „84,90 €“. Für Sätze; Briefe nennen immer Cent.
+    var moneyInSentence: String {
+        let cents = (self * 100).rounded()
+        guard cents.truncatingRemainder(dividingBy: 100) == 0 else { return money() }
+        return formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(AppLang.locale))
+    }
 }
 
 private extension String {
