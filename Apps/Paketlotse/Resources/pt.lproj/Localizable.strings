@@ -312,3 +312,13 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"start.coming.one" = "Hoje chega 1 encomenda";
+"start.coming.many" = "Hoje chegam %d encomendas";
+"start.coming.few" = "Hoje chegam %d encomendas";
+"start.today.count" = "Hoje: 1 encomenda";
+"start.with" = "com %@";
+"start.rest.many" = "Mais %d encomendas";
+"start.rest.few" = "Mais %d encomendas";
+"start.rest.check" = "%d para verificar";
+"start.rest.pickup" = "%d para levantar";
+"start.next" = "próxima: %@";

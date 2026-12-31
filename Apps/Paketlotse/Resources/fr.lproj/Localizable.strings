@@ -312,3 +312,13 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"start.coming.one" = "1 colis arrive aujourd’hui";
+"start.coming.many" = "%d colis arrivent aujourd’hui";
+"start.coming.few" = "%d colis arrivent aujourd’hui";
+"start.today.count" = "Aujourd’hui : 1 colis";
+"start.with" = "avec %@";
+"start.rest.many" = "%d autres colis";
+"start.rest.few" = "%d autres colis";
+"start.rest.check" = "%d à vérifier";
+"start.rest.pickup" = "%d à retirer";
+"start.next" = "prochain : %@";

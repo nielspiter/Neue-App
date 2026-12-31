@@ -312,3 +312,13 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"start.coming.one" = "1 parcel arriving today";
+"start.coming.many" = "%d parcels arriving today";
+"start.coming.few" = "%d parcels arriving today";
+"start.today.count" = "Today: 1 parcel";
+"start.with" = "with %@";
+"start.rest.many" = "%d more parcels";
+"start.rest.few" = "%d more parcels";
+"start.rest.check" = "%d to check";
+"start.rest.pickup" = "%d to pick up";
+"start.next" = "next: %@";

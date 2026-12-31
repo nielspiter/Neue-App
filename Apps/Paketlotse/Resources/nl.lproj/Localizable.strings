@@ -312,3 +312,13 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+"start.coming.one" = "Vandaag komt 1 pakket";
+"start.coming.many" = "Vandaag komen %d pakketten";
+"start.coming.few" = "Vandaag komen %d pakketten";
+"start.today.count" = "Vandaag: 1 pakket";
+"start.with" = "met %@";
+"start.rest.many" = "Nog %d pakketten";
+"start.rest.few" = "Nog %d pakketten";
+"start.rest.check" = "%d na te kijken";
+"start.rest.pickup" = "%d op te halen";
+"start.next" = "volgende: %@";

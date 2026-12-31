@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung des Starts (`LookVariant.bold`): blaue, flache Pakete aufeinander. Reihenfolge und Worte: `Stapel.swift`.
+// Neue Gestaltung des Starts (`LookVariant.bold`): ein echtes, großes Paket, darunter flache. Reihenfolge und Worte: `Stapel.swift`.
 
-/// Farben eines Pakets im Stapel: oben kräftig, die nächste Abholung heller, alles Weitere blass.
+/// Farben eines Pakets im Stapel: oben kräftig, die Abholung heller, alles Weitere blass.
 struct StapelFarbe {
     let vorn: Color
     let deckel: Color
@@ -16,43 +16,48 @@ struct StapelFarbe {
 
     /// Nebentext auf allen drei Blautönen.
     static let neben = Palette.dynamic(0x33415C, 0xC9D6EC)
-
-    init(vorn: Color, deckel: Color, seite: Color) {
-        self.vorn = vorn
-        self.deckel = deckel
-        self.seite = seite
-    }
-
-    init(_ rolle: StapelPaket.Rolle) {
-        switch rolle {
-        case .oben: self = .oben
-        case .abholung: self = .abholung
-        case .zeile, .weitere: self = .zeile
-        }
-    }
 }
 
-/// Maße des Stapels. Alle rechten Kanten laufen gleich: Nur drei Breiten, und nur das oberste Paket zeigt seinen Deckel ganz.
+/// Maße des Stapels. Alle Pakete haben dieselbe Breite und Tiefe: eine Kante, ein Stapel.
 @MainActor
-enum StapelMass {
-    /// Breite der Seitenfläche rechts.
-    static let tiefe: CGFloat = 12
-    /// Text aller Pakete beginnt an derselben Linie.
-    static let text: CGFloat = 24
-    static var deckel: CGFloat { Mass.niedrig ? 9 : 12 }
+struct StapelMass {
+    let gross: Bool
+    let niedrig: Bool
 
-    static func einzug(_ rolle: StapelPaket.Rolle) -> CGFloat {
-        switch rolle {
-        case .oben: return 8
-        case .abholung: return 4
-        case .zeile, .weitere: return 0
-        }
+    init(_ stufe: DynamicTypeSize) {
+        gross = stufe.isAccessibilitySize
+        niedrig = Mass.niedrig
     }
 
+    /// Breite der Seitenfläche rechts und Höhe des Deckels. Bei sehr großer Schrift gehört der Platz dem Text.
+    var tiefe: CGFloat { gross ? 14 : niedrig ? 24 : 38 }
+    var deckel: CGFloat { gross ? 18 : niedrig ? 32 : 50 }
+    /// Text aller Pakete beginnt an derselben Linie.
+    var rand: CGFloat { gross || niedrig ? 14 : 20 }
     /// Breite für Text und Knopf.
-    static var inhalt: CGFloat { Mass.textBreite - 2 * text - tiefe }
-    static var zeile: CGFloat { Mass.niedrig ? 50 : 66 }
-    static var knopf: CGFloat { Mass.niedrig ? 48 : 54 }
+    var inhalt: CGFloat { Mass.textBreite - tiefe - 2 * rand }
+
+    var zeile: CGFloat { niedrig ? 56 : 68 }
+    var abholung: CGFloat { niedrig ? 70 : 92 }
+    var knopf: CGFloat { niedrig ? 48 : 54 }
+    /// Schichten unter dem großen Paket, die ohne Rollen noch Platz haben.
+    var plaetze: Int { niedrig ? 3 : 4 }
+
+    /// Höhe des großen Pakets, solange höchstens zwei Schichten darunter liegen. Jede weitere nimmt sich ihren Platz davon.
+    func vorn(mitKnopf: Bool, darunter: Int) -> CGFloat {
+        guard !gross else { return 0 }
+        let voll: CGFloat = niedrig ? 242 : 326
+        let ohneKnopf: CGFloat = mitKnopf ? 0 : knopf + 16
+        return max(0, voll - ohneKnopf - zeile * CGFloat(max(0, darunter - 2)))
+    }
+
+    var bandBreite: CGFloat { gross ? 44 : niedrig ? 52 : 62 }
+
+    /// So weit hängt das Klebeband vorn herunter.
+    func bandHoch(kurz: Bool) -> CGFloat {
+        if gross { return 20 }
+        return kurz ? (niedrig ? 28 : 42) : (niedrig ? 52 : 76)
+    }
 }
 
 /// Vorderseite, Deckel oder rechte Seite eines Pakets. Deckel und Seite ragen nach oben über den Rahmen hinaus.
@@ -86,19 +91,63 @@ private struct PaketFlaeche: Shape {
     }
 }
 
+/// Klebeband über Deckel und Vorderseite, unten abgerissen.
+private struct PaketBand: Shape {
+    enum Teil { case deckel, vorn }
+
+    let teil: Teil
+    let tiefe: CGFloat
+    let hoch: CGFloat
+    let breite: CGFloat
+    let lang: CGFloat
+
+    func path(in r: CGRect) -> Path {
+        let links: CGFloat = r.minX + (r.width - tiefe - breite) / 2
+        let rechts: CGFloat = links + breite
+        var p = Path()
+        p.move(to: CGPoint(x: links, y: r.minY))
+        switch teil {
+        case .deckel:
+            p.addLine(to: CGPoint(x: links + tiefe, y: r.minY - hoch))
+            p.addLine(to: CGPoint(x: rechts + tiefe, y: r.minY - hoch))
+            p.addLine(to: CGPoint(x: rechts, y: r.minY))
+        case .vorn:
+            p.addLine(to: CGPoint(x: rechts, y: r.minY))
+            let zacken = 8
+            for i in 0...zacken {
+                let x: CGFloat = rechts - breite * CGFloat(i) / CGFloat(zacken)
+                let kerbe: CGFloat = i.isMultiple(of: 2) ? 0 : 6
+                p.addLine(to: CGPoint(x: x, y: r.minY + lang - kerbe))
+            }
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
 private struct PaketGrund: View {
     let farbe: StapelFarbe
+    let mass: StapelMass
+    /// So weit hängt das Klebeband vorn herunter. `nil`: keins, dann ist das Paket flach oder leer.
+    var band: CGFloat? = nil
 
     var body: some View {
-        let tiefe = StapelMass.tiefe, hoch = StapelMass.deckel
+        let tiefe = mass.tiefe, hoch = mass.deckel
         ZStack(alignment: .bottomLeading) {
             PaketFlaeche(teil: .deckel, tiefe: tiefe, hoch: hoch).fill(farbe.deckel)
             PaketFlaeche(teil: .seite, tiefe: tiefe, hoch: hoch).fill(farbe.seite)
             PaketFlaeche(teil: .vorn, tiefe: tiefe, hoch: hoch).fill(farbe.vorn)
+            if let band {
+                PaketBand(teil: .deckel, tiefe: tiefe, hoch: hoch, breite: mass.bandBreite, lang: band).fill(Self.bandDeckel)
+                PaketBand(teil: .vorn, tiefe: tiefe, hoch: hoch, breite: mass.bandBreite, lang: band).fill(Palette.band)
+            }
             Rectangle().fill(Palette.grund).frame(height: 1.5).padding(.trailing, tiefe)
         }
         .accessibilityHidden(true)
     }
+
+    /// Auf dem Deckel fällt Licht auf das Band.
+    private static let bandDeckel = Palette.dynamic(0xFF8468, 0xFF8468)
 }
 
 /// Hauptknopf auf dem obersten Paket, auf dem kleinen iPhone flacher.
@@ -107,41 +156,46 @@ private struct StapelKnopfStil: ButtonStyle {
 
     private struct Flaeche: View {
         let configuration: ButtonStyleConfiguration
+        @Environment(\.dynamicTypeSize) private var stufe
 
         var body: some View {
             configuration.label
                 .schrift(.knopf)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20).padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: StapelMass.knopf)
+                .frame(maxWidth: .infinity, minHeight: StapelMass(stufe).knopf)
                 .foregroundStyle(Palette.grund)
-                .background(Palette.text, in: Capsule(style: .circular))
+                .background(Palette.text, in: RoundedRectangle(cornerRadius: StapelMass(stufe).knopf / 2, style: .circular))
                 .opacity(configuration.isPressed ? 0.8 : 1)
                 .contentShape(Rectangle())
         }
     }
 }
 
-/// Überschrift und Stapel. Bei den Bedienungshilfen-Größen zeigt `ShipmentsView` den bisherigen Aufbau.
+/// Überschrift und Stapel, in jeder Schriftgröße. Ohne offene Sendung ein leeres Paket mit dem Weg zur ersten.
 struct StapelStart: View {
-    let inhalt: StartInhalt
+    /// Alle offenen Sendungen.
+    let offen: [Shipment]
     /// So weit ist das Klebeband der obersten Abholung abgerissen.
     var riss: CGFloat = 0
     let angekommen: (Shipment) -> Void
     let abgeholt: (Shipment) -> Void
+    let anlegen: () -> Void
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.openURL) private var openURL
 
+    private var mass: StapelMass { StapelMass(stufe) }
+
     var body: some View {
-        let pakete = inhalt.stapel(now: nav.heute)
-        let titel = StapelTitel(inhalt.kopf, now: nav.heute)
+        let pakete = Stapel.pakete(offen, plaetze: mass.plaetze, now: nav.heute)
+        let titel = StapelTitel(StartInhalt.make(open: offen, now: nav.heute).kopf, now: nav.heute)
         VStack(alignment: .leading, spacing: 0) {
             ueberschrift(titel)
-                .padding(.bottom, (Mass.niedrig ? 10 : 20) + StapelMass.deckel)
+                .padding(.bottom, (mass.niedrig ? 14 : 20) + mass.deckel)
+            if pakete.isEmpty { leer }
             ForEach(Array(pakete.enumerated()), id: \.element.id) { i, paket in
-                kiste(paket, nenntOberstes: titel.nenntOberstes)
-                    .padding(.horizontal, StapelMass.einzug(paket.rolle))
+                kiste(paket, darunter: pakete.count - 1)
                     // Jedes Paket steht auf dem nächsten und verdeckt dessen Deckel.
                     .zIndex(Double(pakete.count - i))
             }
@@ -151,13 +205,12 @@ struct StapelStart: View {
     // MARK: Überschrift
 
     private func ueberschrift(_ t: StapelTitel) -> some View {
-        let text = t.text.zahlMitWort.zahlBleibt
         let breite = Mass.textBreite
-        let stil: Stil = Mass.niedrig || Stil.titel.zeilen(text, in: breite, stufe) > 2 ? .titelKlein : .titel
+        let stil: Stil = mass.niedrig || Stil.titel.zeilen(t.text, in: breite, stufe) > 2 ? .titelKlein : .titel
         let zweite = t.zweite?.text ?? ""
         let zweiterStil: Stil = stil.breite(zweite, stufe) <= breite ? stil : .lage
         return VStack(alignment: .leading, spacing: 0) {
-            Getrennt(text, stil).foregroundStyle(Palette.text).lineLimit(3)
+            Getrennt(t.text, stil).foregroundStyle(LageText.farbe(t.ton)).lineLimit(mass.gross ? nil : 3)
             if let lage = t.zweite { Text(zweite).schrift(zweiterStil).foregroundStyle(LageText.farbe(lage.ton)) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -171,62 +224,55 @@ struct StapelStart: View {
     // MARK: Pakete
 
     @ViewBuilder
-    private func kiste(_ paket: StapelPaket, nenntOberstes: Bool) -> some View {
-        let farbe = StapelFarbe(paket.rolle)
-        let rand: CGFloat = StapelMass.text - StapelMass.einzug(paket.rolle)
-        Group {
-            if let s = paket.sendung {
-                switch paket.rolle {
-                case .oben: oberstes(s, mitName: !nenntOberstes)
-                case .abholung: naechsteAbholung(s)
-                case .zeile, .weitere: zeile(s)
-                }
-            } else if case .weitere(let n) = paket.rolle {
-                weitere(n)
+    private func kiste(_ paket: StapelPaket, darunter: Int) -> some View {
+        if let s = paket.sendung {
+            switch paket.rolle {
+            case .oben: oberstes(s, darunter: darunter)
+            case .abholung: naechsteAbholung(s).modifier(FlachesPaket(farbe: .abholung, mass: mass))
+            case .zeile, .weitere: zeile(s).modifier(FlachesPaket(farbe: .zeile, mass: mass))
             }
+        } else if case .weitere(let liste) = paket.rolle {
+            weitere(liste).modifier(FlachesPaket(farbe: .zeile, mass: mass))
         }
-        .padding(.leading, rand)
-        .padding(.trailing, rand + StapelMass.tiefe)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { PaketGrund(farbe: farbe) }
-        .transition(.opacity)
     }
 
     /// Text zum Antippen (öffnet die Sendung), darunter der eine Knopf.
-    private func oberstes(_ s: Shipment, mitName: Bool) -> some View {
+    private func oberstes(_ s: Shipment, darunter: Int) -> some View {
         let holen = Ledger.group(of: s, now: nav.heute) == .pickup
-        return VStack(alignment: .leading, spacing: Mass.niedrig ? 10 : 16) {
+        let mitKnopf = holen || s.kommtHeute(now: nav.heute) || s.problemSchritt(now: nav.heute) != nil
+        return VStack(alignment: .leading, spacing: mass.niedrig ? 10 : 14) {
             Button { nav.path.append(.sendung(s.uuid)) } label: {
-                VStack(alignment: .leading, spacing: Mass.niedrig ? 2 : 6) {
-                    if mitName { NameText(name: s.displayTitle, stil: .lage) }
-                    if holen { AbholOben(sendung: s, riss: riss) } else { stand(s) }
+                VStack(alignment: .leading, spacing: mass.niedrig ? 2 : 4) {
+                    if holen { AbholOben(sendung: s, riss: riss, mass: mass) } else { nameUndStand(s) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(vorlesen(s, holen: holen, mitName: mitName))
+            .accessibilityLabel(vorlesen(s, holen: holen))
             .accessibilityHint(T("start.openShipment"))
             .accessibilityIdentifier("stackTop")
             .modifier(SendungsMenue(sendung: s))
             knopf(s, holen: holen)
         }
-        .padding(.top, Mass.niedrig ? 12 : 20)
-        .padding(.bottom, Mass.niedrig ? 12 : 16)
+        .modifier(GrossesPaket(farbe: .oben, mass: mass, band: mass.bandHoch(kurz: holen || darunter > 2),
+                               hoehe: mass.vorn(mitKnopf: mitKnopf, darunter: darunter)))
     }
 
-    private func stand(_ s: Shipment) -> some View {
-        let worte = s.stapelStand(now: nav.heute)
-        let stark = Text(worte.stark).fontWeight(.semibold)
-        let ganz: Text = stark + Text(worte.rest).fontWeight(.regular)
-        return ganz.schrift(.lage).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private func nameUndStand(_ s: Shipment) -> some View {
+        let stand = s.stapelStand(now: nav.heute)
+        StapelName(name: s.displayTitle, mass: mass)
+        if !stand.isEmpty {
+            Text(stand).font(StapelStandSatz.schrift(stufe)).foregroundStyle(Palette.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
-    private func vorlesen(_ s: Shipment, holen: Bool, mitName: Bool) -> String {
+    private func vorlesen(_ s: Shipment, holen: Bool) -> String {
         if holen { return s.vorlesenAbholung(now: nav.heute) }
-        let worte = s.stapelStand(now: nav.heute)
-        return [mitName ? s.displayTitle : "", worte.stark, s.hasName && !worte.rest.isEmpty ? s.carrier.displayName : ""]
-            .filter { !$0.isEmpty }.joined(separator: ", ")
+        return [s.displayTitle, s.stapelStand(now: nav.heute)].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     @ViewBuilder
@@ -260,18 +306,31 @@ struct StapelStart: View {
             .accessibilityIdentifier(kennung)
     }
 
+    /// Nichts unterwegs: ein blasses Paket ohne Klebeband, darauf der Weg zur ersten Sendung.
+    private var leer: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("empty.text")).schrift(.unterzeile).foregroundStyle(Palette.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("add.title"), action: anlegen).buttonStyle(StapelKnopfStil()).accessibilityIdentifier("addFirst")
+        }
+        .modifier(GrossesPaket(farbe: .zeile, mass: mass, band: nil, hoehe: mass.vorn(mitKnopf: true, darunter: 0)))
+    }
+
+    /// Name, rechts wie viele Tage bleiben, darunter das Klebeband. Code, Ort und letzter Tag stehen einen Tipp weiter.
     private func naechsteAbholung(_ s: Shipment) -> some View {
-        Button { nav.path.append(.sendung(s.uuid)) } label: {
+        let rest = FristZeile.make(s.pickupDeadline, now: nav.heute)?.stark ?? ""
+        let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute)
+        return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    NameText(name: T("start.pickup", s.displayTitle), stil: .stark, breite: StapelMass.inhalt - 24)
-                    Spacer(minLength: 0)
-                    StapelPfeil()
+                SchichtZeile(name: T("start.pickup", s.displayTitle), rechts: rest.isEmpty ? nil : Lage(text: rest), stark: true, mass: mass)
+                abholHinweis(s, mitOrt: band == nil)
+                if let band {
+                    StapelBand(band: band, farbe: .abholung, mass: mass, mitTagen: false).padding(.top, mass.niedrig ? 8 : 12)
                 }
-                AbholZeilen(sendung: s)
             }
-            .padding(.vertical, Mass.niedrig ? 10 : 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, mass.niedrig ? 11 : 16)
+            .frame(maxWidth: .infinity, minHeight: mass.abholung, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -280,23 +339,29 @@ struct StapelStart: View {
         .modifier(SendungsMenue(sendung: s))
     }
 
+    /// Was der Abholung im Weg steht: abgelaufene Frist, fehlender Code. Ohne Band sonst der Ort.
+    @ViewBuilder
+    private func abholHinweis(_ s: Shipment, mitOrt: Bool) -> some View {
+        let vorbei: String = Frist(s.pickupDeadline, now: nav.heute) == .vorbei ? s.fristKurz(now: nav.heute)?.text ?? "" : ""
+        let warnung: String = [vorbei, s.codeNoetig ? T("ticket.noCode") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        if !warnung.isEmpty {
+            NebenText(text: warnung, stark: true, farbe: Palette.text)
+        } else if mitOrt {
+            NebenText(text: s.placeShortText)
+        }
+    }
+
     /// Name und Dienst links, rechts wann. Ist ein Tag bekannt, steht der Tag da und nicht „Unterwegs“ (`Shipment.wann`).
     private func zeile(_ s: Shipment) -> some View {
         let wann = s.wann(now: nav.heute)
-        let platz: CGFloat = StapelMass.inhalt - Stil.nebenStark.breite(wann.text, stufe) - 40
+        let stark = wann == .heute || wann == .morgen || wann == .klaeren
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
-            HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
-                    NameText(name: s.displayTitle, stil: .stark, breite: platz)
-                    ZeilenDienst(sendung: s)
-                }
-                Spacer(minLength: 4)
-                Text(wann.text).schrift(wann == .heute || wann == .morgen || wann == .klaeren ? .nebenStark : .neben)
-                    .foregroundStyle(Palette.text).lineLimit(1).fixedSize()
-                StapelPfeil()
+            VStack(alignment: .leading, spacing: 0) {
+                SchichtZeile(name: s.displayTitle, rechts: Lage(text: wann.text), stark: stark, mass: mass)
+                ZeilenDienst(sendung: s)
             }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: StapelMass.zeile, alignment: .leading)
+            .padding(.vertical, mass.gross ? 14 : 6)
+            .frame(maxWidth: .infinity, minHeight: mass.zeile, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -305,20 +370,110 @@ struct StapelStart: View {
         .modifier(SendungsMenue(sendung: s))
     }
 
-    private func weitere(_ n: Int) -> some View {
-        Button { nav.waehle(.pickup) } label: {
-            HStack(spacing: 8) {
-                Text(n == 1 ? T("start.pickup.more.one") : T("start.pickup.more", n)).schrift(.stark).foregroundStyle(Palette.text)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 4)
-                StapelPfeil()
+    /// „3 weitere Pakete“, rechts was daran als Nächstes zählt. Dahinter steht die ganze Liste.
+    private func weitere(_ liste: [Shipment]) -> some View {
+        let worte = Stapel.hinweis(liste, now: nav.heute)
+        let name = Mehrzahl("start.rest", liste.count)
+        let satz: String = [name, worte.rechts?.text ?? "", worte.unter].filter { !$0.isEmpty }.joined(separator: ", ")
+        return Button { nav.path.append(.offene) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                SchichtZeile(name: name, rechts: worte.rechts, stark: worte.rechts?.ton == .warnt, mass: mass)
+                if !worte.unter.isEmpty { NebenText(text: worte.unter) }
             }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: StapelMass.zeile, alignment: .leading)
+            .padding(.vertical, mass.gross ? 14 : 6)
+            .frame(maxWidth: .infinity, minHeight: mass.zeile, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("morePickups")
+        .accessibilityLabel(satz)
+        .accessibilityIdentifier("moreParcels")
+    }
+}
+
+/// Das eine große Paket: Inhalt unten, darüber hängt das Klebeband und berührt keinen Text.
+private struct GrossesPaket: ViewModifier {
+    let farbe: StapelFarbe
+    let mass: StapelMass
+    let band: CGFloat?
+    let hoehe: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, (band ?? 10) + 10)
+            .padding(.bottom, mass.niedrig ? 16 : 20)
+            .padding(.leading, mass.rand)
+            .padding(.trailing, mass.rand + mass.tiefe)
+            .frame(maxWidth: .infinity, minHeight: hoehe, alignment: .bottomLeading)
+            .background { PaketGrund(farbe: farbe, mass: mass, band: band) }
+            .transition(.opacity)
+    }
+}
+
+private struct FlachesPaket: ViewModifier {
+    let farbe: StapelFarbe
+    let mass: StapelMass
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.leading, mass.rand)
+            .padding(.trailing, mass.rand + mass.tiefe)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { PaketGrund(farbe: farbe, mass: mass) }
+            .transition(.opacity)
+    }
+}
+
+/// Obere Zeile einer Schicht: Name, rechts eine Angabe, Pfeil. Ist es nebeneinander zu eng, steht die Angabe darunter; kein Wort bricht dafür.
+private struct SchichtZeile: View {
+    let name: String
+    let rechts: Lage?
+    let stark: Bool
+    let mass: StapelMass
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
+        let angabe = rechts?.text ?? ""
+        // Abstand, Pfeil und sein Abstand.
+        let pfeil: CGFloat = mass.gross ? 40 : 24
+        let breite: CGFloat = Stil.nebenStark.breite(angabe, stufe)
+        let platz: CGFloat = mass.inhalt - pfeil - (angabe.isEmpty ? 0 : breite + 12)
+        let daneben = !angabe.isEmpty && passt(platz)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                Getrennt(name, .stark, breite: (daneben ? platz : mass.inhalt - pfeil) * StapelRechnung.luftImWort)
+                    .foregroundStyle(Palette.text)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(mass.gross ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                if daneben { wort(angabe).lineLimit(1).fixedSize() }
+                StapelPfeil()
+            }
+            if !daneben, !angabe.isEmpty { wort(angabe).fixedSize(horizontal: false, vertical: true) }
+        }
+    }
+
+    private func passt(_ platz: CGFloat) -> Bool {
+        guard !mass.gross, platz > 0 else { return false }
+        let zeilen = StapelRechnung.zeilen(name, platz: platz * StapelRechnung.luftImWort) { Stil.stark.breite($0, stufe) }
+        return (zeilen ?? 3) <= 2
+    }
+
+    private func wort(_ text: String) -> some View {
+        NebenText(text: text, stark: stark, farbe: rechts?.ton == .warnt ? Palette.problem : Palette.text)
+    }
+}
+
+/// Nebentext auf einem Paket. Bei sehr großer Schrift wächst er weniger als Name und Code.
+private struct NebenText: View {
+    let text: String
+    var stark = false
+    var farbe: Color = StapelFarbe.neben
+
+    var body: some View {
+        Text(text).schrift(stark ? .nebenStark : .neben).foregroundStyle(farbe).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
@@ -326,18 +481,63 @@ private struct StapelPfeil: View {
     var body: some View { Zeichen(name: "chevron.right", groesse: 14, staerke: .semibold).foregroundStyle(StapelFarbe.neben) }
 }
 
-/// Name auf einem Paket, höchstens zwei Zeilen; lange Wörter bekommen einen Trennstrich.
-private struct NameText: View {
+/// „mit DPD“ unter dem großen Namen: 20, mittlere Stärke.
+private enum StapelStandSatz {
+    @MainActor
+    static func schrift(_ stufe: DynamicTypeSize) -> Font {
+        .system(size: Stil.lage.satz(min(stufe, .accessibility2)).groesse, weight: .medium)
+    }
+}
+
+/// Der Name auf dem großen Paket: so groß, wie ganze Wörter es zulassen. Erst wenn es klein würde, bekommt ein langes Wort einen Trennstrich.
+private struct StapelName: View {
     let name: String
-    let stil: Stil
-    var breite: CGFloat? = nil
+    let mass: StapelMass
+    @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
-        Getrennt(name, stil, breite: breite ?? StapelMass.inhalt)
+        let platz: CGFloat = mass.inhalt * StapelRechnung.luftImWort
+        let stufen = self.stufen
+        let kleinste: CGFloat = stufen.last?.groesse ?? 30
+        if let gewaehlt = StapelRechnung.namenStufe(name, stufen, platz: platz, breite: NamenSchrift.breite) {
+            text(name, gewaehlt.groesse)
+        } else if let getrennt = Silben.getrennt(name, passt: { NamenSchrift.breite($0, kleinste) <= platz }) {
+            text(getrennt, kleinste)
+        } else {
+            // Kunstwort ohne Silben: Das längste Wort bestimmt die Größe.
+            let laengstes: CGFloat = name.split(separator: " ").map { NamenSchrift.breite(String($0), kleinste) }.max() ?? platz
+            text(name, max(12, kleinste * min(1, platz / max(1, laengstes))))
+        }
+    }
+
+    private func text(_ wort: String, _ groesse: CGFloat) -> some View {
+        Text(wort).font(.system(size: groesse, weight: .semibold)).tracking(NamenSchrift.laufweite(groesse))
             .foregroundStyle(Palette.text)
             .multilineTextAlignment(.leading)
-            .lineLimit(2)
+            .lineLimit(mass.gross ? nil : 4)
             .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(name)
+    }
+
+    private var stufen: [StapelRechnung.NamenStufe] {
+        typealias Stufe = StapelRechnung.NamenStufe
+        if mass.gross { return [Stufe(groesse: 54, zeilen: 2), Stufe(groesse: 48, zeilen: 3), Stufe(groesse: 42, zeilen: 5)] }
+        // Folgt der Schriftgröße des iPhones, aber gedämpft: Der Name ist schon groß.
+        let punkte: CGFloat = Stil.titel.satz(stufe).groesse
+        let faktor: CGFloat = min(1.15, max(0.9, punkte / 34))
+        let vorlage: [(CGFloat, Int)] = mass.niedrig ? [(40, 1), (36, 1), (33, 2), (29, 2), (27, 3)]
+                                                     : [(50, 1), (45, 1), (40, 1), (38, 2), (34, 2), (30, 3)]
+        return vorlage.map { Stufe(groesse: ($0.0 * faktor).rounded(), zeilen: $0.1) }
+    }
+}
+
+/// Schrift des großen Namens, zum Zeichnen und zum Messen dieselbe.
+private enum NamenSchrift {
+    static func laufweite(_ groesse: CGFloat) -> CGFloat { -0.025 * groesse }
+
+    static func breite(_ text: String, _ groesse: CGFloat) -> CGFloat {
+        let merkmale: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: groesse, weight: .semibold), .kern: laufweite(groesse)]
+        return (text as NSString).size(withAttributes: merkmale).width
     }
 }
 
@@ -353,8 +553,9 @@ private struct ZeilenDienst: View {
             let anfang = Text(vorn.isEmpty ? "" : vorn + " · ").foregroundStyle(StapelFarbe.neben)
             let ganz: Text = anfang + Text(grund).fontWeight(.semibold).foregroundStyle(Palette.problem)
             ganz.schrift(.neben).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         } else if !vorn.isEmpty {
-            Text(vorn).schrift(.neben).foregroundStyle(StapelFarbe.neben)
+            NebenText(text: vorn)
         }
     }
 }
@@ -378,67 +579,46 @@ private struct StapelCode: View {
     }
 }
 
-/// Oberste Abholung: Ort, Code groß, Frist mit Klebeband.
+/// Oberste Abholung: Ort, Code groß, Frist mit Klebeband. Bei sehr großer Schrift der Code zuerst.
 private struct AbholOben: View {
     let sendung: Shipment
     let riss: CGFloat
+    let mass: StapelMass
     @Environment(AppNav.self) private var nav
 
     var body: some View {
-        let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute)
-        let frist = sendung.stapelFrist(oben: true, now: nav.heute)
+        if !mass.gross { ort }
+        if !sendung.codeText.isEmpty {
+            StapelCode(code: sendung.codeText, platz: mass.inhalt * StapelRechnung.luftImWort, hoechstens: mass.niedrig ? 54 : 76)
+        } else if sendung.codeNoetig {
+            Text(T("ticket.noCode")).schrift(.lage).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+        }
+        frist
+        if mass.gross { ort }
+    }
+
+    private var ort: some View {
         Text(sendung.placeText).schrift(.mittel).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-        if !sendung.codeText.isEmpty {
-            StapelCode(code: sendung.codeText, platz: StapelMass.inhalt, hoechstens: Mass.niedrig ? 54 : 76)
-        } else if sendung.codeNoetig {
-            Text(T("ticket.noCode")).schrift(.lage).foregroundStyle(Palette.text)
-        }
-        if let band, band.tage.count == 1, let frist {
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    @ViewBuilder
+    private var frist: some View {
+        let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute)
+        let zeile = sendung.stapelFrist(oben: true, now: nav.heute)
+        if let band, band.tage.count == 1, let zeile, !mass.gross {
             // Letzter Tag: ein Stück Band, daneben der Tag.
             HStack(spacing: 12) {
-                StapelBand(band: band, farbe: .oben, riss: riss, mitTagen: false).fixedSize(horizontal: true, vertical: false)
-                StapelFristText(zeile: frist)
+                StapelBand(band: band, farbe: .oben, mass: mass, riss: riss, mitTagen: false).fixedSize(horizontal: true, vertical: false)
+                StapelFristText(zeile: zeile)
             }
         } else {
-            if let frist { StapelFristText(zeile: frist) }
-            if let band { StapelBand(band: band, farbe: .oben, riss: riss, mitTagen: true).padding(.top, Mass.niedrig ? 2 : 4) }
-        }
-    }
-}
-
-/// Nächste Abholung im zweiten Paket: Code, daneben „noch 6 Tage“, darunter Ort und letzter Tag, dann das Klebeband.
-private struct AbholZeilen: View {
-    let sendung: Shipment
-    @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var stufe
-
-    var body: some View {
-        let vorbei: Lage? = Frist(sendung.pickupDeadline, now: nav.heute) == .vorbei ? sendung.fristKurz(now: nav.heute) : nil
-        let rest: String = FristZeile.make(sendung.pickupDeadline, now: nav.heute)?.stark ?? ""
-        let restBreite: CGFloat = rest.isEmpty ? 0 : Stil.stark.breite(rest, stufe) + 16
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                if !sendung.codeText.isEmpty {
-                    StapelCode(code: sendung.codeText, platz: StapelMass.inhalt - restBreite, hoechstens: Mass.niedrig ? 34 : 40)
-                } else if sendung.codeNoetig {
-                    Text(T("ticket.noCode")).schrift(.stark).foregroundStyle(Palette.text)
-                }
-                if !rest.isEmpty { Text(rest).schrift(.stark).foregroundStyle(Palette.text).lineLimit(1).fixedSize() }
-            }
-            Text(ortUndTag).schrift(.neben).foregroundStyle(StapelFarbe.neben).multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            if let vorbei { Text(vorbei.text).schrift(.nebenStark).foregroundStyle(Palette.text) }
-            if let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute) {
-                StapelBand(band: band, farbe: .abholung, mitTagen: band.tage.count > 1).padding(.top, Mass.niedrig ? 6 : 10)
+            if let zeile { StapelFristText(zeile: zeile) }
+            if let band {
+                StapelBand(band: band, farbe: .oben, mass: mass, riss: riss, mitTagen: !mass.gross).padding(.top, mass.niedrig ? 2 : 4)
             }
         }
-    }
-
-    /// „Packstation 127 · bis Di. 29. Dez.“; nach Ablauf und ohne Tag nur der Ort.
-    private var ortUndTag: String {
-        guard let tag = sendung.pickupDeadline, Frist(tag, now: nav.heute) != .vorbei else { return sendung.placeShortText }
-        return sendung.placeShortText + " · " + T("ticket.until", tag.shortDay).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 
@@ -457,14 +637,15 @@ private struct StapelBand: View {
     let band: FristBand
     /// Das Paket darunter scheint zwischen den Stücken durch.
     let farbe: StapelFarbe
+    let mass: StapelMass
     var riss: CGFloat = 0
     let mitTagen: Bool
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Klebeband(felder: einzeln ? 1 : band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: Mass.niedrig ? 14 : 18, fuge: farbe.vorn)
-                .frame(width: einzeln ? band.feldBreite(in: StapelMass.inhalt) : nil)
+            Klebeband(felder: einzeln ? 1 : band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: mass.niedrig ? 14 : 18, fuge: farbe.vorn)
+                .frame(width: einzeln ? band.feldBreite(in: mass.inhalt) : nil)
             if mitTagen { tage }
         }
         .frame(maxWidth: band.breiteste, alignment: .leading)

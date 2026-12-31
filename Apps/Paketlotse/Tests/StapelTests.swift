@@ -29,7 +29,7 @@ final class StapelTests: XCTestCase {
         return s
     }
 
-    private func stapel(_ liste: [Shipment]) -> [StapelPaket] { StartInhalt.make(open: liste).stapel() }
+    private func stapel(_ liste: [Shipment]) -> [StapelPaket] { Stapel.pakete(liste) }
     private func titel(_ liste: [Shipment]) -> StapelTitel { StapelTitel(StartInhalt.make(open: liste).kopf) }
 
     func testNewLookOnlyInTestBuilds() {
@@ -51,40 +51,87 @@ final class StapelTests: XCTestCase {
         XCTAssertNil(store.object(forKey: LookVariant.storageKey))
     }
 
-    /// Oben liegt das Thema des Kopfs, danach dieselbe Folge wie auf dem bisherigen Start; nichts fehlt, nichts liegt doppelt.
+    /// Zuerst das Thema des Kopfs, danach dieselbe Folge wie auf dem bisherigen Start; nichts fehlt, nichts steht doppelt.
     func testOrderFollowsTheStart() {
         let heute = sendung("Schuhe", .outForDelivery), jacke = abholung("Jacke", frist: 6), kaffee = abholung("Kaffee", frist: 8)
         let bett = sendung("Bett", .problem), morgen = sendung("Buch", .inTransit, erwartet: 1), kabel = sendung("Kabel")
-        let pakete = stapel([kabel, morgen, bett, kaffee, jacke, heute])
-        XCTAssertEqual(pakete.map(\.rolle), [.oben, .abholung, .weitere(1), .zeile, .zeile, .zeile])
-        XCTAssertEqual(pakete.compactMap(\.sendung), [heute, jacke, bett, morgen, kabel])
+        let alle = [kabel, morgen, bett, kaffee, jacke, heute]
+        XCTAssertEqual(Stapel.reihenfolge(alle), [heute, jacke, kaffee, bett, morgen, kabel])
+        let pakete = stapel(alle)
+        XCTAssertEqual(pakete.map(\.rolle), [.oben, .abholung, .zeile, .weitere([kaffee, morgen, kabel])])
+        XCTAssertEqual(pakete.compactMap(\.sendung), [heute, jacke, bett])
         XCTAssertEqual(Set(pakete.map(\.id)).count, pakete.count)
     }
 
-    func testSeveralToday() {
-        let a = sendung("A", .outForDelivery, seit: 3), b = sendung("B", erwartet: 0, seit: 2)
-        let pakete = stapel([b, a])
-        XCTAssertEqual(pakete.compactMap(\.sendung), [a, b])
-        XCTAssertEqual(pakete.map(\.rolle), [.oben, .zeile])
-        XCTAssertEqual(titel([a, b]).text, "Heute: 2 Pakete")
-        XCTAssertFalse(titel([a, b]).nenntOberstes)
-        XCTAssertEqual(titel([a]).text, "Heute: A")
-        XCTAssertTrue(titel([a]).nenntOberstes)
+    /// Der Entwurf: eins heute, eine Abholung, drei weitere.
+    func testNormalDay() {
+        let schuhe = sendung("Schuhe", .outForDelivery), jacke = abholung("Jacke", frist: 6)
+        let buch = sendung("Buch", .inTransit, erwartet: 1), lampe = sendung("Lampe", .inTransit, erwartet: 5), kabel = sendung("Kabel")
+        XCTAssertEqual(stapel([kabel, lampe, buch, jacke, schuhe]).map(\.rolle), [.oben, .abholung, .weitere([buch, lampe, kabel])])
+        XCTAssertEqual(Stapel.hinweis([buch, lampe, kabel]).rechts, Lage(text: "nächstes morgen"))
+        XCTAssertEqual(Stapel.hinweis([lampe, kabel]).rechts, Lage(text: "nächstes " + day(5).shortDay))
+        XCTAssertNil(Stapel.hinweis([kabel]).rechts, "kein Tag bekannt")
+        // Ein einzelnes liegt selbst da, nie „1 weiteres“.
+        XCTAssertEqual(stapel([kabel, jacke, schuhe]).map(\.rolle), [.oben, .abholung, .zeile])
+        XCTAssertEqual(stapel([schuhe]).map(\.rolle), [.oben])
     }
 
-    func testPickupOnTopKeepsOnlyOneCode() {
+    /// Wie viele Pakete es auch sind: Keins fehlt, und mehr Schichten als vorgesehen gibt es nicht.
+    func testManyParcelsLoseNothing() {
+        var alle: [Shipment] = []
+        for i in 0..<4 { alle.append(sendung("Heute \(i)", .outForDelivery, seit: i + 1)) }
+        for i in 0..<3 { alle.append(abholung("Holen \(i)", frist: i + 3)) }
+        for i in 0..<3 { alle.append(sendung("Klären \(i)", .delayed, seit: i + 1)) }
+        for i in 0..<5 { alle.append(sendung("Weg \(i)", .inTransit, erwartet: i + 1)) }
+        for liste in [alle, Array(alle.dropFirst(4)), Array(alle.dropFirst(7)), Array(alle.dropFirst(10))] {
+            for plaetze in 1...4 {
+                let pakete = Stapel.pakete(liste, plaetze: plaetze)
+                var ids: [UUID] = pakete.compactMap { $0.sendung?.uuid }
+                if case .weitere(let rest)? = pakete.last?.rolle { ids += rest.map(\.uuid) }
+                XCTAssertEqual(ids.count, liste.count)
+                XCTAssertEqual(Set(ids), Set(liste.map(\.uuid)))
+                XCTAssertLessThanOrEqual(pakete.count - 1, plaetze)
+            }
+        }
+    }
+
+    /// Was zu klären ist, verschwindet nie wortlos in „weitere Pakete“.
+    func testHiddenProblemsAreNamed() {
+        let bett = sendung("Bett", .problem), spiel = sendung("Spiel", .delayed), jacke = abholung("Jacke", frist: 4), kabel = sendung("Kabel")
+        let worte = Stapel.hinweis([jacke, bett, spiel, kabel])
+        XCTAssertEqual(worte.rechts, Lage(text: "2 zu klären", ton: .warnt))
+        XCTAssertEqual(worte.unter, "1 abholbereit")
+        XCTAssertEqual(Stapel.hinweis([jacke, kabel]).rechts, Lage(text: "1 abholbereit"))
+    }
+
+    func testSeveralToday() {
+        let a = sendung("A", .outForDelivery, seit: 3), b = sendung("B", .outForDelivery, seit: 2), c = sendung("C", erwartet: 0, seit: 1)
+        XCTAssertEqual(stapel([b, a]).compactMap(\.sendung), [a, b])
+        XCTAssertEqual(stapel([b, a]).map(\.rolle), [.oben, .zeile])
+        XCTAssertEqual(titel([a, b]).vorlesen, "Heute kommen 2 Pakete")
+        XCTAssertEqual(titel([a]).vorlesen, "Heute kommt 1 Paket")
+        XCTAssertEqual(titel([a]).text, "Heute kommt 1\u{00A0}Paket", "Zahl und Wort bleiben zusammen")
+        // Nur erwartet: Die App behauptet nicht, dass es kommt.
+        XCTAssertEqual(titel([c]).vorlesen, "Heute: 1 Paket")
+        XCTAssertEqual(titel([a, c]).vorlesen, "Heute: 2 Pakete")
+    }
+
+    /// Unter einer großen Abholung liegt eine Schicht weniger, die nächste Abholung behält ihre eigene.
+    func testPickupOnTop() {
         let a = abholung("A", frist: 2), b = abholung("B", frist: 5), c = abholung("C", frist: nil), rest = sendung("Kabel")
         let pakete = stapel([rest, c, b, a])
-        XCTAssertEqual(pakete.map(\.rolle), [.oben, .weitere(2), .zeile])
+        XCTAssertEqual(pakete.map(\.rolle), [.oben, .abholung, .weitere([c, rest])])
         XCTAssertEqual(pakete.first?.sendung, a)
+        XCTAssertEqual(titel([a, rest]).text, "A abholen")
     }
 
     func testOpenOnlyAndEmpty() {
         let neu = sendung("Neu", seit: 0), lampe = sendung("Lampe", .inTransit, erwartet: 5), buch = sendung("Buch", .inTransit, erwartet: 1)
-        let pakete = stapel([neu, lampe, buch])
-        XCTAssertEqual(pakete.compactMap(\.sendung), [buch, lampe, neu], "die nächste zuoberst, „Neu“ zuunterst")
-        XCTAssertFalse(titel([neu, lampe, buch]).nenntOberstes)
+        XCTAssertEqual(Stapel.reihenfolge([neu, lampe, buch]), [buch, lampe, neu], "die nächste zuoberst, „Neu“ zuunterst")
+        XCTAssertEqual(stapel([neu, lampe, buch]).map(\.rolle), [.oben, .weitere([lampe, neu])])
+        XCTAssertEqual(titel([neu, lampe, buch]).vorlesen, "3 Pakete offen")
         XCTAssertTrue(stapel([]).isEmpty)
+        XCTAssertEqual(titel([]).text, "Nichts unterwegs")
     }
 
     /// Farbe in der Überschrift nur, wenn es eilt; das Band sagt dann nur noch den Tag.
@@ -105,14 +152,19 @@ final class StapelTests: XCTestCase {
     }
 
     func testTopLineNamesStateAndCarrier() {
-        let heute = sendung("Schuhe", .outForDelivery)
-        XCTAssertEqual(heute.stapelStand().stark, "Kommt heute")
-        XCTAssertEqual(heute.stapelStand().rest, " · UPS")
-        XCTAssertEqual(sendung("", .outForDelivery).stapelStand().rest, "", "ohne Namen heißt das Paket schon wie der Dienst")
-        let bett = sendung("Bett", .problem)
-        XCTAssertEqual(bett.stapelStand().stark, "UPS")
-        XCTAssertEqual(titel([bett]).zweite?.ton, .warnt)
-        XCTAssertEqual(sendung("", .delayed).stapelStand().stark, "Verzögert")
+        XCTAssertEqual(sendung("Schuhe", .outForDelivery).stapelStand(), "mit UPS")
+        XCTAssertEqual(sendung("", .outForDelivery).stapelStand(), "", "ohne Namen heißt das Paket schon wie der Dienst")
+        XCTAssertEqual(sendung("Schuhe", erwartet: 0).stapelStand(), "Erwartet heute · UPS")
+        XCTAssertEqual(sendung("Buch", .inTransit, erwartet: 1).stapelStand(), "Erwartet morgen · UPS")
+    }
+
+    /// Verspätung: Die Überschrift sagt rot, was ist und seit wann, das Paket nennt Namen und Dienst.
+    func testDelayIsTheHeadline() {
+        let bett = sendung("Bett", .delayed)
+        XCTAssertEqual(titel([bett]).ton, .warnt)
+        XCTAssertEqual(titel([bett]).vorlesen, "Verzögert seit " + day(-1).shortDay)
+        XCTAssertEqual(bett.stapelStand(), "mit UPS")
+        XCTAssertEqual(titel([sendung("Schuhe", .outForDelivery)]).ton, .normal)
     }
 
     /// Ist ein Liefertag bekannt, steht er da und nicht „Unterwegs“.
@@ -138,5 +190,19 @@ final class StapelTests: XCTestCase {
         XCTAssertEqual(StapelRechnung.codeGroesse(breiteBei100: 600, platz: 300, bis: 76), 50)
         XCTAssertNil(StapelRechnung.codeGroesse(breiteBei100: 1_200, platz: 300, bis: 76), "bricht um")
         XCTAssertNil(StapelRechnung.codeGroesse(breiteBei100: 0, platz: 300, bis: 76))
+    }
+
+    /// Ein Zeichen ist hier so breit wie die Schrift groß ist.
+    func testNameKeepsWholeWords() {
+        typealias Stufe = StapelRechnung.NamenStufe
+        let stufen = [Stufe(groesse: 40, zeilen: 1), Stufe(groesse: 20, zeilen: 2)]
+        func breite(_ t: String, _ g: CGFloat) -> CGFloat { CGFloat(t.count) * g }
+        func stufe(_ name: String) -> Stufe? { StapelRechnung.namenStufe(name, stufen, platz: 200, breite: breite) }
+        XCTAssertEqual(stufe("Lampe"), stufen[0])
+        XCTAssertEqual(stufe("Bücher für Lena"), stufen[1])
+        XCTAssertEqual(stufe("Reifen-Taschen"), stufen[1], "nach dem Bindestrich darf es umbrechen")
+        XCTAssertNil(stufe("Weihnachtsgeschenk"), "das Wort braucht einen Trennstrich")
+        XCTAssertNil(stufe("Bücher für Lena und für Tante Inge"), "drei Zeilen")
+        XCTAssertEqual(StapelRechnung.zeilen("eins zwei drei", platz: 90) { CGFloat($0.count) * 10 }, 2)
     }
 }

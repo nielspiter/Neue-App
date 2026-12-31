@@ -312,3 +312,13 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"start.coming.one" = "Dziś dotrze 1 przesyłka";
+"start.coming.many" = "Dziś dotrze %d przesyłek";
+"start.coming.few" = "Dziś dotrą %d przesyłki";
+"start.today.count" = "Dziś: 1 przesyłka";
+"start.with" = "Przewoźnik: %@";
+"start.rest.many" = "Jeszcze %d paczek";
+"start.rest.few" = "Jeszcze %d paczki";
+"start.rest.check" = "do sprawdzenia: %d";
+"start.rest.pickup" = "do odbioru: %d";
+"start.next" = "następna: %@";

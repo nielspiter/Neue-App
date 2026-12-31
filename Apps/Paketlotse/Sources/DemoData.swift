@@ -5,7 +5,7 @@ import SwiftData
 /// Beispieldaten für Bildschirmfotos in der CI (`-seedDemo YES`, Auswahl mit `-demo`). Gespeichert wird dabei nur im Arbeitsspeicher.
 @MainActor
 enum DemoData {
-    /// Arten: "" = heute kommt etwas · heute3 = drei heute · fuenf = fünf heute · abholung = nichts heute, keine Termine · zweiabholen, drei = zwei, drei Abholungen ·
+    /// Arten: "" = heute kommt etwas · eins = nur ein Paket, heute · heute3 = drei heute · fuenf = fünf heute · abholung = nichts heute, keine Termine · zweiabholen, drei = zwei, drei Abholungen ·
     /// lang = lange Liste · ohne = keine Termine · problem = nur Ausnahmen · problemname = Problem mit langem Namen · frist = Abholung ohne Code und Tag ·
     /// ohnefrist = Code ohne Tag · nachbar = beim Nachbarn · letzter = letzter Abholtag · langername = Abholung mit langem Namen ·
     /// tage3, tage14 = so viele Tage bleiben mit heute.
@@ -82,6 +82,7 @@ enum DemoData {
              sendung("demo.floorlamp", Carriers.gls, form: 5, seit: 3), kabel]
         }
         switch art {
+        case "eins": return [schuhe]
         case "abholung": return [jacke()] + ohneTage()
         case "ohne": return ohneTage() + [sendung("demo.socks", Carriers.post, form: 2, seit: 6)]
         case "frist": return [jacke(frist: nil, code: "")] + ohneTage()

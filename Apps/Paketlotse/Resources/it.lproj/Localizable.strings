@@ -312,3 +312,13 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
+"start.coming.one" = "Oggi arriva 1 pacco";
+"start.coming.many" = "Oggi arrivano %d pacchi";
+"start.coming.few" = "Oggi arrivano %d pacchi";
+"start.today.count" = "Oggi: 1 pacco";
+"start.with" = "con %@";
+"start.rest.many" = "Altri %d pacchi";
+"start.rest.few" = "Altri %d pacchi";
+"start.rest.check" = "%d da verificare";
+"start.rest.pickup" = "%d da ritirare";
+"start.next" = "prossimo: %@";

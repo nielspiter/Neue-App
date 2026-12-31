@@ -116,7 +116,7 @@ dark
 119-leer-dunkel -shotStage 2
 120-neue-retoure-fehler-dunkel -shotStage 2 -startTab returns -shotReturn YES -shotAmount 49,,95
 light
-# Neue Gestaltung (Stapel, nur Testversionen); „n“ = neu
+# Neue Gestaltung (großes Paket und flache darunter, nur Testversionen); „n“ = neu
 170n-start-stapel-normal -shotStage 2 -seedDemo YES -lookVariant bold
 171n-start-stapel-letzter-tag -shotStage 2 -seedDemo YES -demo letzter -lookVariant bold
 172n-start-stapel-abholung -shotStage 2 -seedDemo YES -demo abholung -lookVariant bold
@@ -142,10 +142,29 @@ light
 192n-start-stapel-fr -shotStage 2 -seedDemo YES -app.language fr -lookVariant bold
 193n-start-stapel-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 194n-start-stapel-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+204n-start-stapel-ein-paket -shotStage 2 -seedDemo YES -demo eins -lookVariant bold
+205n-start-stapel-alle-offenen -shotStage 2 -seedDemo YES -demo lang -startTab open -lookVariant bold
+206n-start-stapel-leer-pl -shotStage 2 -app.language pl -lookVariant bold
+207n-start-stapel-leer-groesste-schrift -shotStage 2 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+208n-start-stapel-ein-paket-pl -shotStage 2 -seedDemo YES -demo eins -app.language pl -lookVariant bold
+209n-start-stapel-ein-paket-groesste-schrift -shotStage 2 -seedDemo YES -demo eins -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+210n-start-stapel-abholung-pl -shotStage 2 -seedDemo YES -demo abholung -app.language pl -lookVariant bold
+211n-start-stapel-abholung-groesste-schrift -shotStage 2 -seedDemo YES -demo abholung -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+212n-start-stapel-klaerfall-pl -shotStage 2 -seedDemo YES -demo problem -app.language pl -lookVariant bold
+213n-start-stapel-klaerfall-groesste-schrift -shotStage 2 -seedDemo YES -demo problem -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+214n-start-stapel-lange-liste-pl -shotStage 2 -seedDemo YES -demo lang -app.language pl -lookVariant bold
+215n-start-stapel-lange-liste-groesste-schrift -shotStage 2 -seedDemo YES -demo lang -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+216n-start-stapel-drei-heute-pl -shotStage 2 -seedDemo YES -demo heute3 -app.language pl -lookVariant bold
+217n-start-stapel-drei-heute-groesste-schrift -shotStage 2 -seedDemo YES -demo heute3 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 195n-start-stapel-normal-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
 196n-start-stapel-letzter-tag-dunkel -shotStage 2 -seedDemo YES -demo letzter -lookVariant bold
 197n-start-stapel-klaerfall-dunkel -shotStage 2 -seedDemo YES -demo problem -lookVariant bold
+218n-start-stapel-leer-dunkel -shotStage 2 -lookVariant bold
+219n-start-stapel-ein-paket-dunkel -shotStage 2 -seedDemo YES -demo eins -lookVariant bold
+220n-start-stapel-abholung-dunkel -shotStage 2 -seedDemo YES -demo abholung -lookVariant bold
+221n-start-stapel-lange-liste-dunkel -shotStage 2 -seedDemo YES -demo lang -lookVariant bold
+222n-start-stapel-drei-heute-dunkel -shotStage 2 -seedDemo YES -demo heute3 -lookVariant bold
 light
 # Kleines iPhone (iPhone SE, 375 breit)
 klein
@@ -185,6 +204,10 @@ klein
 201n-klein-start-stapel-mehrere-abholungen -shotStage 2 -seedDemo YES -demo drei -lookVariant bold
 202n-klein-start-stapel-langer-name -shotStage 2 -seedDemo YES -demo langername -lookVariant bold
 203n-klein-start-stapel-pl -shotStage 2 -seedDemo YES -demo letzter -app.language pl -lookVariant bold
+223n-klein-start-stapel-abholung -shotStage 2 -seedDemo YES -demo abholung -lookVariant bold
+224n-klein-start-stapel-leer -shotStage 2 -lookVariant bold
+225n-klein-start-stapel-lange-liste -shotStage 2 -seedDemo YES -demo lang -lookVariant bold
+226n-klein-start-stapel-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # 30.12.2026: Löschen mit „Rückgängig“, Nummer schon in der Liste, Mitteilungen im iPhone aus
 160-start-geloescht-rueckgaengig -shotStage 2 -seedDemo YES -shotUndo geloescht
 161-neue-sendung-schon-in-der-liste -shotStage 2 -seedDemo YES -demo problem -shotAdd YES -shotScan YES -shotNumber H1001234567890123456

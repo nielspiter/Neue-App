@@ -312,3 +312,13 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"start.coming.one" = "Heute kommt 1 Paket";
+"start.coming.many" = "Heute kommen %d Pakete";
+"start.coming.few" = "Heute kommen %d Pakete";
+"start.today.count" = "Heute: 1 Paket";
+"start.with" = "mit %@";
+"start.rest.many" = "%d weitere Pakete";
+"start.rest.few" = "%d weitere Pakete";
+"start.rest.check" = "%d zu klären";
+"start.rest.pickup" = "%d abholbereit";
+"start.next" = "nächstes %@";

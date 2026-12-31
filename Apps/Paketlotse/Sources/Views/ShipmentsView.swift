@@ -27,10 +27,8 @@ struct ShipmentsView: View {
     @State private var stapelHoehe: CGFloat = 0
     @State private var leisteOben: CGFloat = .infinity
 
-    /// Neue Gestaltung (`StapelStart`); in den Bedienungshilfen-Größen und ohne Pakete bleibt der bisherige Aufbau.
-    private var zeigtStapel: Bool {
-        LookVariant.shown(gestaltung) == .bold && !gross && shipments.contains(where: \.isOpen)
-    }
+    /// Neue Gestaltung (`StapelStart`), in jeder Schriftgröße und auch ohne Pakete.
+    private var zeigtStapel: Bool { LookVariant.shown(gestaltung) == .bold }
 
     /// Bildschirmfotos zeigen den Knopf nur mit `-shotPaste`, gleich was vom vorigen Foto noch kopiert ist.
     private static var textDa: Bool {
@@ -55,7 +53,7 @@ struct ShipmentsView: View {
         let inhalt = StartInhalt.make(open: offen, now: nav.heute)
         return TabSeite(platzBis: { leisteOben = $0 }) {
             kopfzeile
-            if zeigtStapel { stapel(inhalt, archiv: archiv) } else { kopfUndListe(inhalt, archiv: archiv) }
+            if zeigtStapel { stapel(offen, archiv: archiv) } else { kopfUndListe(inhalt, archiv: archiv) }
         }
     }
 
@@ -70,13 +68,15 @@ struct ShipmentsView: View {
         .padding(.top, Mass.titelUnterKopf)
     }
 
-    /// Neue Gestaltung: Der Stapel ist die Liste, darunter der Weg zum Archiv.
-    private func stapel(_ inhalt: StartInhalt, archiv: Int) -> some View {
-        let abstand: CGFloat = Mass.niedrig ? 10 : 20
+    /// Neue Gestaltung: ein großes Paket und flache darunter, danach der Weg zum Archiv.
+    private func stapel(_ offen: [Shipment], archiv: Int) -> some View {
+        let abstand: CGFloat = Mass.niedrig ? 18 : 30
         let beginn: CGFloat = Mass.statusleiste + Mass.kopfOben + 44 + Mass.titelUnterKopf
         let luft = StapelRechnung.luft(oben: beginn + stapelHoehe + abstand, hoehe: Stil.unterzeile.satz(stufe).zeile, leiste: leisteOben)
         return VStack(alignment: .leading, spacing: 0) {
-            StapelStart(inhalt: inhalt, riss: abriss.riss, angekommen: { istDa($0) }, abgeholt: { abgeholt($0) })
+            StapelStart(offen: offen, riss: abriss.riss, angekommen: { istDa($0) }, abgeholt: { abgeholt($0) }) {
+                nav.anlegen(shipments: shipments, returns: returns, plus: core.purchases.hasAccess)
+            }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stapelHoehe = $0 }
             if archiv > 0 {
                 pfeilZeile(T("start.archive", archiv), kennung: "archive") { nav.path.append(.archiv) }
@@ -395,9 +395,35 @@ struct Zielseite: View {
         case .sendung(let id):
             if let s = shipments.first(where: { $0.uuid == id }) { ShipmentDetailView(shipment: s) }
         case .archiv: ArchiveView()
+        case .offene: OffeneView()
         case .ich: ProfileView()
         case .datenblatt: DataSheetView()
         }
+    }
+}
+
+/// „3 weitere Pakete“ auf dem neuen Start führt hierher: alle offenen Sendungen, Abholungen mit Code, Ort und Frist.
+struct OffeneView: View {
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dismiss) private var dismiss
+    @Query private var shipments: [Shipment]
+
+    var body: some View {
+        let alle = Stapel.reihenfolge(shipments.filter(\.isOpen), now: nav.heute)
+        let worte: [String] = alle.map { $0.wann(now: nav.heute).text }
+        Unterseite(titel: Mehrzahl("start.open", alle.count)) { EmptyView() } inhalt: {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(alle.enumerated()), id: \.element.uuid) { i, s in
+                    // Das Wort links steht nur, wo es wechselt.
+                    Button { nav.path.append(.sendung(s.uuid)) } label: { StartZeile(sendung: s, mitWann: i == 0 || worte[i - 1] != worte[i]) }
+                        .buttonStyle(.plain)
+                        .modifier(SendungsMenue(sendung: s))
+                }
+            }
+            .padding(.top, 12)
+        }
+        // Das Letzte angekommen oder gelöscht: zurück zum Start.
+        .onChange(of: alle.isEmpty) { _, leer in if leer { dismiss() } }
     }
 }
 

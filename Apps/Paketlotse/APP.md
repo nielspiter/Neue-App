@@ -41,8 +41,10 @@ Inhaber-Ja 14.12.2026), sobald ein Abfrage-Schlüssel da ist (`koordination/ents
 - Nach Mitteilungen fragt iOS erst, wenn der erste Tag mit Erinnerung eingetragen ist. Sind sie im iPhone aus, steht das in „Ich“ mit dem Weg zu den Einstellungen.
 
 ## Neue Gestaltung des Starts (31.12.2026, nur Testversionen)
-- Stapel blauer, flacher Pakete statt Kopf und Liste (`Stapel.swift`, `Views/StapelStart.swift`): oberstes Paket = zuerst dran, mit dem einen Knopf. Reihenfolge unverändert aus `StartInhalt.make`/`gruppen`.
-- Nur drei Breiten und eine flache rechte Kante. Klebeband gibt es nur auf Abholungen mit Frist: ein Stück je Tag von heute an, Wochentage darunter, daneben „noch 6 Tage“; für VoiceOver steht die Frist in der Zeile.
-- Zeilen nennen den Tag, sobald einer bekannt ist, sonst „Unterwegs“ oder „Neu“. Rot stehen nur Problemwörter, eine Eile (höchstens zwei Tage) steht farbig in der Überschrift.
+- Ein großes Paket ist zuerst dran (Name, Dienst, der eine Knopf), darunter liegen flache Schichten (`Stapel.swift`, `Views/StapelStart.swift`). Alle haben dieselbe Breite und Tiefe.
+- Überschrift: was heute ist. „Heute kommt“ steht nur da, wenn alles im Wagen ist, sonst „Heute: 1 Paket“. Bei Verspätung steht sie rot da („Überfällig seit …“).
+- Ist eine Abholung zuerst dran, stehen Ort, Code groß, Frist und Klebeband je Tag auf dem großen Paket.
+- Eigene Schichten: die nächste Abholung (Resttage und Klebeband), das erste zu Klärende, was heute noch kommt. Alles andere liegt in „3 weitere Pakete“; daneben steht rot „2 zu klären“, sonst „1 abholbereit“ oder „nächstes morgen“.
+- Code, Ort und letzter Tag der zweiten Abholung: ein Tipp auf ihre Schicht, unter „Abholen“ und in der Liste hinter „weitere Pakete“ (`OffeneView`, alle offenen Sendungen).
 - „Zugestellt“ liegt ohne Rollen entweder ganz über der Leiste oder ganz darunter (`StapelRechnung.luft`).
-- Ohne Pakete und in den Bedienungshilfen-Größen: bisheriger Aufbau. Umschalten: „Ich“, „Gestaltung zum Testen“ (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`); „Alle Daten löschen“ setzt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+- Gilt auch ohne Pakete und in den Bedienungshilfen-Größen. Umschalten: „Ich“, „Gestaltung zum Testen“ (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`); „Alle Daten löschen“ setzt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

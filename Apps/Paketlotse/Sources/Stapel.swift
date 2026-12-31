@@ -1,19 +1,19 @@
 import Foundation
 import PhotoCore
 
-// Neue Gestaltung des Starts (`LookVariant.bold`): Der Stapel ist die Liste, das oberste Paket ist zuerst dran.
+// Neue Gestaltung des Starts (`LookVariant.bold`): ein großes Paket ist zuerst dran, darunter liegen flache.
 // Hier steht nur, was wo liegt; gezeichnet wird in `Views/StapelStart.swift`.
 
-/// Ein Paket im Stapel. Jede offene Sendung liegt genau einmal darin, außer weiteren Abholungen: Die stehen als eine Zeile unter „Abholen“.
+/// Ein Paket im Stapel. Was keine eigene Schicht hat, steckt in `weitere`; die Liste dahinter (`OffeneView`) zeigt alle.
 struct StapelPaket: Equatable, Identifiable {
     enum Rolle: Equatable {
         /// Zuerst dran: groß, mit dem einen Knopf.
         case oben
-        /// Nächste Abholung mit Code und Klebeband, während heute noch etwas kommt.
+        /// Eine Abholung mit ihrem Klebeband.
         case abholung
         case zeile
-        /// So viele Abholungen stehen nur unter „Abholen“.
-        case weitere(Int)
+        /// Mehrere in einer Schicht: „3 weitere Pakete“.
+        case weitere([Shipment])
     }
 
     let rolle: Rolle
@@ -22,63 +22,103 @@ struct StapelPaket: Equatable, Identifiable {
     var id: String { sendung?.uuid.uuidString ?? "weitere" }
 }
 
-extension StartInhalt {
-    /// Reihenfolge wie auf dem bisherigen Start (`make` und `gruppen`), das Thema des Kopfs zuoberst. Leer ohne offene Sendung.
-    func stapel(now: Date = .now) -> [StapelPaket] {
-        let alle = gruppen(now: now)
-        guard let erste = oberste(alle) else { return [] }
-        var fertig: [StapelPaket] = [StapelPaket(rolle: .oben, sendung: erste)]
-        for gruppe in alle {
-            for s in gruppe.sendungen where s.uuid != erste.uuid {
-                let rolle: StapelPaket.Rolle = s.uuid == abholung?.uuid ? .abholung : .zeile
-                fertig.append(StapelPaket(rolle: rolle, sendung: s))
-            }
-            if gruppe.weitere > 0 { fertig.append(StapelPaket(rolle: .weitere(gruppe.weitere), sendung: nil)) }
+enum Stapel {
+    /// Alle offenen Sendungen, das Thema des Kopfs zuerst, danach wie auf dem bisherigen Start: heute, abholen, klären, nach Tag, ohne Tag, neu.
+    static func reihenfolge(_ offen: [Shipment], now: Date = .now) -> [Shipment] {
+        let inhalt = StartInhalt.make(open: offen, now: now)
+        var alle: [Shipment] = []
+        switch inhalt.kopf {
+        case .heute(let liste): alle = liste
+        case .abholen(let s), .ausnahme(let s): alle = [s]
+        case .offen, .leer: break
         }
+        // `StartInhalt` zählt weitere Abholungen nur, hier braucht es sie selbst.
+        alle += Ledger.abholfolge(offen.filter { Ledger.group(of: $0, now: now) == .pickup }, now: now)
+        alle += inhalt.ausnahmen
+        for gruppe in inhalt.gruppen(now: now) where ![Wann.heute, .abholen, .klaeren].contains(gruppe.wann) { alle += gruppe.sendungen }
+        var gesehen: Set<UUID> = []
+        return alle.filter { gesehen.insert($0.uuid).inserted }
+    }
+
+    /// Das oberste Paket und höchstens `plaetze` Schichten darunter, unter einer großen Abholung eine weniger. Eigene Schichten bekommen
+    /// zuerst die nächste Abholung und das erste zu Klärende, dann was heute noch kommt. Der Rest liegt in einer; ein einzelner steht selbst da.
+    static func pakete(_ offen: [Shipment], plaetze: Int = 4, now: Date = .now) -> [StapelPaket] {
+        let alle = reihenfolge(offen, now: now)
+        guard let erste = alle.first else { return [] }
+        func gruppe(_ s: Shipment) -> Ledger.Group { Ledger.group(of: s, now: now) }
+        let rest = Array(alle.dropFirst())
+        let einzeln: Int = max(1, plaetze - (gruppe(erste) == .pickup ? 1 : 0)) - 1
+        let abholung = rest.first { gruppe($0) == .pickup }
+        let klaeren = rest.first { gruppe($0) == .problem || gruppe($0) == .overdue }
+        let wichtig: [Shipment] = [abholung, klaeren].compactMap { $0 } + rest.filter { gruppe($0) == .today }
+        let gezeigt = Set(wichtig.prefix(einzeln).map(\.uuid))
+        let verdeckt = rest.filter { !gezeigt.contains($0.uuid) }
+        let schichten = verdeckt.count > 1 ? rest.filter { gezeigt.contains($0.uuid) } : rest
+
+        var fertig: [StapelPaket] = [StapelPaket(rolle: .oben, sendung: erste)]
+        for s in schichten { fertig.append(StapelPaket(rolle: gruppe(s) == .pickup ? .abholung : .zeile, sendung: s)) }
+        if verdeckt.count > 1 { fertig.append(StapelPaket(rolle: .weitere(verdeckt), sendung: nil)) }
         return fertig
     }
 
-    private func oberste(_ alle: [StartGruppe]) -> Shipment? {
-        switch kopf {
-        case .heute(let liste): return liste.first
-        case .abholen(let s), .ausnahme(let s): return s
-        case .offen: return alle.first?.sendungen.first
-        case .leer: return nil
+    /// Rechts neben „3 weitere Pakete“: was darin zu klären ist, sonst was abzuholen ist, sonst wann das nächste kommt.
+    /// Gibt es beides, steht die Zahl der Abholungen darunter. `nil`: Es ist kein Tag bekannt.
+    static func hinweis(_ liste: [Shipment], now: Date = .now) -> (rechts: Lage?, unter: String) {
+        let worte: [Wann] = liste.map { $0.wann(now: now) }
+        let klaeren = worte.filter { $0 == .klaeren }.count, abholen = worte.filter { $0 == .abholen }.count
+        let bereit: String = abholen > 0 ? T("start.rest.pickup", abholen) : ""
+        if klaeren > 0 { return (Lage(text: T("start.rest.check", klaeren), ton: .warnt), bereit) }
+        if abholen > 0 { return (Lage(text: bereit), "") }
+        for wann in worte {
+            switch wann {
+            case .heute: return (Lage(text: T("start.next", T("day.today"))), "")
+            case .morgen: return (Lage(text: T("start.next", T("day.tomorrow"))), "")
+            case .tag(let tag): return (Lage(text: T("start.next", tag.shortDay)), "")
+            default: continue
+            }
         }
+        return (nil, "")
     }
 }
 
-/// Überschrift über dem Stapel. Farbe trägt nur die zweite Zeile, und nur, wenn es eilt oder etwas zu klären ist.
+/// Überschrift über dem Stapel: was heute ist. Den Namen nennt das oberste Paket, nur bei einer Abholung steht dort groß der Code.
 struct StapelTitel: Equatable {
     let text: String
+    /// Rot nur, wenn etwas zu klären ist.
+    var ton = Lage.Ton.normal
+    /// Bei einer Abholung, die eilt.
     var zweite: Lage?
-    /// Nennt die Überschrift das oberste Paket schon, steht sein Name nicht noch einmal darauf.
-    var nenntOberstes = true
+    var vorlesen: String
 
     init(_ kopf: StartKopf, now: Date = .now) {
+        // Die Zahl bleibt bei ihrem Wort: „1 Paket“ steht nie getrennt.
+        func fest(_ t: String) -> String { t.replacingOccurrences(of: "([0-9]+) ", with: "$1\u{00A0}", options: .regularExpression) }
+        var ganz: String
         switch kopf {
         case .heute(let liste):
-            if liste.count == 1, let s = liste.first {
-                text = T("start.today.one", s.displayTitle)
-            } else {
-                text = Mehrzahl("start.today", liste.count)
-                nenntOberstes = false
-            }
+            // „Kommt“ heißt es nur, wenn alle im Wagen sind. Ein eingetragener Tag ist bloß eine Erwartung.
+            let imWagen = liste.allSatisfy { $0.heuteImWagen(now: now) }
+            ganz = imWagen ? Mehrzahl("start.coming", liste.count) : liste.count == 1 ? T("start.today.count") : Mehrzahl("start.today", liste.count)
+            text = fest(ganz)
         case .abholen(let s):
-            text = T("start.pickup", s.displayTitle)
+            ganz = T("start.pickup", s.displayTitle)
+            text = ganz.zahlMitWort.zahlBleibt
             zweite = s.stapelEile(now: now)
         case .ausnahme(let s):
-            text = s.displayTitle
-            zweite = s.lage(now: now)
+            let lage = s.lage(now: now)
+            ganz = lage.text
+            text = lage.mitUmbruch()
+            ton = lage.ton
         case .offen(let n):
-            text = Mehrzahl("start.open", n)
-            nenntOberstes = false
+            ganz = Mehrzahl("start.open", n)
+            text = fest(ganz)
         case .leer:
-            text = T("head.none")
+            ganz = T("head.none")
+            text = ganz
         }
+        if let zweite { ganz += ", " + zweite.text }
+        vorlesen = ganz
     }
-
-    var vorlesen: String { [text, zweite?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") }
 }
 
 extension Shipment {
@@ -102,13 +142,17 @@ extension Shipment {
         return zeile
     }
 
-    /// Statuszeile auf dem obersten Paket, wenn nichts abzuholen ist: „Kommt heute“ und dahinter „ · DPD“.
-    func stapelStand(now: Date = .now) -> (stark: String, rest: String) {
+    /// Heute im Wagen, nicht nur für heute erwartet.
+    func heuteImWagen(now: Date = .now) -> Bool { kommtHeute(now: now) && status == .outForDelivery && !canRepeatDelivery(now: now) }
+
+    /// Unter dem Namen auf dem obersten Paket: „mit DPD“, wenn die Überschrift den Stand schon nennt, sonst „Erwartet morgen · Hermes“.
+    func stapelStand(now: Date = .now) -> String {
         let dienst = hasName ? carrier.displayName : ""
-        // Die Tatsache steht schon rot in der Überschrift, hier nur noch der Dienst.
-        let ausnahme = ausnahmeWort(now: now)
-        if !ausnahme.isEmpty { return (dienst.isEmpty ? ausnahme : dienst, "") }
-        return (lage(now: now).text, dienst.isEmpty ? "" : " · " + dienst)
+        if heuteImWagen(now: now) || !ausnahmeWort(now: now).isEmpty {
+            // „mit Weltweit (17TRACK)“ ist kein Satz.
+            return dienst.isEmpty || carrier.id == Carriers.other.id ? dienst : T("start.with", dienst)
+        }
+        return [lage(now: now).text, dienst].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
@@ -126,5 +170,49 @@ enum StapelRechnung {
         guard breiteBei100 > 0, platz > 0 else { return nil }
         let groesse: CGFloat = min(bis, (platz / breiteBei100 * 100).rounded(.down))
         return groesse >= 30 ? groesse : nil
+    }
+
+    /// So viel Platz bleibt beim Messen frei, damit kein Wort im Wort bricht.
+    static let luftImWort: CGFloat = 0.94
+
+    struct NamenStufe: Equatable {
+        let groesse: CGFloat
+        let zeilen: Int
+    }
+
+    /// Die erste Stufe, in der der Name mit ganzen Wörtern in seine Zeilen passt. `nil`: Ein Wort muss getrennt werden.
+    static func namenStufe(_ name: String, _ stufen: [NamenStufe], platz: CGFloat, breite: (String, CGFloat) -> CGFloat) -> NamenStufe? {
+        stufen.first { stufe in
+            guard let braucht = Self.zeilen(name, platz: platz, breite: { breite($0, stufe.groesse) }) else { return false }
+            return braucht <= stufe.zeilen
+        }
+    }
+
+    /// So viele Zeilen braucht ein Text, umbrochen nur nach Leerzeichen und Bindestrich. `nil`: Ein Wort ist zu breit.
+    static func zeilen(_ text: String, platz: CGFloat, breite: (String) -> CGFloat) -> Int? {
+        var fertig = 1, zeile = ""
+        for stueck in stuecke(text) {
+            guard breite(stueck.trimmingCharacters(in: .whitespaces)) <= platz else { return nil }
+            let probe: String = zeile + stueck
+            if breite(probe.trimmingCharacters(in: .whitespaces)) <= platz {
+                zeile = probe
+            } else {
+                fertig += 1
+                zeile = stueck
+            }
+        }
+        return fertig
+    }
+
+    private static func stuecke(_ text: String) -> [String] {
+        var alle: [String] = [], jetzt = ""
+        for zeichen in text {
+            jetzt.append(zeichen)
+            if zeichen == " " || zeichen == "-" {
+                alle.append(jetzt)
+                jetzt = ""
+            }
+        }
+        return jetzt.isEmpty ? alle : alle + [jetzt]
     }
 }

@@ -59,7 +59,7 @@ enum Prefs {
 final class AppNav {
     enum Tab: String { case shipments, pickup, returns }
 
-    enum Ziel: Hashable { case sendung(UUID), archiv, ich, datenblatt }
+    enum Ziel: Hashable { case sendung(UUID), offene, archiv, ich, datenblatt }
 
     enum Blatt: String, Identifiable {
         case sendung, retoure

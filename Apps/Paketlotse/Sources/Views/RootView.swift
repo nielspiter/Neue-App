@@ -84,6 +84,7 @@ struct RootView: View {
         case "me": nav.path = [.ich]
         case "sheet": nav.path = [.ich, .datenblatt]
         case "archive": nav.path = [.archiv]
+        case "open": nav.path = [.offene]
         default: break
         }
         // Beispielnummer in der Zwischenablage: So ist „Einfügen“ zu sehen, wie nach dem Kopieren aus der Versandmail.
