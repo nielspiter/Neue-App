@@ -811,6 +811,24 @@ struct DotMark: View {
     }
 }
 
+/// Zeichen einer Tageszeit über ihrem Mittel. In der neuen Gestaltung der Körper von „Heute“ im Kleinen, sonst der Punkt.
+struct PartMark: View {
+    let part: Daypart
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    @ScaledMetric(relativeTo: .footnote) private var length: CGFloat = 18
+
+    var body: some View {
+        if LookVariant.shown(lookRaw) == .bold {
+            Capsule()
+                .fill(LinearGradient(gradient: BoldSky.light(BoldSky.body(part)), startPoint: .leading, endPoint: .trailing))
+                .frame(width: length * 0.45, height: length)
+                .accessibilityHidden(true)
+        } else {
+            DotMark(color: part.color)
+        }
+    }
+}
+
 /// Punkt in Himbeere und die Grenzen in Worten: „Nicht im Ziel: oben ab 135 oder unten ab 85“.
 struct OverKey: View {
     let target: TargetRange

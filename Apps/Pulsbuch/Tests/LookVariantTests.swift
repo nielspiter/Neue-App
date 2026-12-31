@@ -149,7 +149,8 @@ final class LookVariantTests: XCTestCase {
 
     /// Die Zeile zur nächsten Messung passt auf einem üblichen iPhone mit auf die Seite.
     func testNextLineFitsWithoutScrolling() {
-        XCTAssertFalse(BoldPulse.heights(600, share: 0.9, need: 215, hasExcess: true, next: 31).isScrolling)
+        // 20 Punkt Schrift: 24 hoch, dazu 16 Abstand.
+        XCTAssertFalse(BoldPulse.heights(600, share: 0.9, need: 215, hasExcess: true, next: 40).isScrolling)
     }
 
     // MARK: Bezahlseite
@@ -192,7 +193,7 @@ final class LookVariantTests: XCTestCase {
     }
 
     func testWordsAtTheLinesHaveRoom() {
-        for height in [CGFloat(84), 124, 236] {
+        for height in [CGFloat(84), 100, 124, 150, 180] {
             let scale = BoldBars.Scale(BoldBars.example.all, target: target, height: height, label: 20)
             XCTAssertGreaterThanOrEqual(scale.y(135), 19.5)
             XCTAssertLessThanOrEqual(scale.y(85), height - 19.5)
@@ -205,6 +206,14 @@ final class LookVariantTests: XCTestCase {
     }
 
     // MARK: Bericht
+
+    /// Das Diagramm der neuen Gestaltung ist auf jeder Stufe höher als bisher, und die Seite nimmt die größte, die passt.
+    func testReportChartIsTaller() {
+        XCTAssertEqual(ReportView.boldHeights, ReportView.boldHeights.sorted(by: >))
+        XCTAssertLessThanOrEqual(ReportView.boldHeights.count, 6, "Mehr Stufen prüft `FittingPage` nicht")
+        XCTAssertGreaterThan(ReportView.boldHeights.first ?? 0, ReportView.heights.first ?? 0)
+        XCTAssertGreaterThan(ReportView.boldHeights.last ?? 0, ReportView.heights.last ?? 0)
+    }
 
     func testRedIsExplainedOnlyWhenItIsThere() {
         let calm = [value(10, 7, 130, 80)]

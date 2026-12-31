@@ -126,19 +126,21 @@ struct PraxisTitle: View {
 /// Kopf einer Hauptseite: Name links, eine Nebenaktion rechts. Bei mehreren Personen steht darunter, wessen Werte zu sehen sind.
 struct PageHead<Action: View>: View {
     let title: String
+    /// Kleiner, wo die Seite selbst mit einer großen Aussage beginnt.
+    var size: CGFloat = 32
     @ViewBuilder var action: Action
     @Environment(People.self) private var people
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Text(title).font(Praxis.text(32, .semibold, relativeTo: .largeTitle, max: 56)).foregroundStyle(Praxis.ink)
+                Text(title).font(Praxis.text(size, .semibold, relativeTo: .largeTitle, max: 56)).foregroundStyle(Praxis.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 action
             }
-            .frame(minHeight: 56)
+            .frame(minHeight: size < 30 ? 48 : 56)
             if people.hasSeveral { personMenu }
         }
         .padding(.horizontal, Praxis.gutter)
@@ -434,6 +436,10 @@ struct FittingPage<Content: View, Foot: View>: View {
                 fixed(size(0))
                 fixed(size(1))
                 fixed(size(2))
+                // Kürzere Listen wiederholen hier ihre letzte Größe.
+                fixed(size(3))
+                fixed(size(4))
+                fixed(size(5))
                 ScrollView {
                     VStack(spacing: 0) {
                         content(size(sizes.count - 1))

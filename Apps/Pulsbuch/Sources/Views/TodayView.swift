@@ -25,6 +25,7 @@ struct TodayView: View {
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         // Einmal je Minute neu: Tageswechsel und „zweite Messung“ stimmen auch, wenn die App offen liegen bleibt.
@@ -70,7 +71,8 @@ struct TodayView: View {
         // Ist in der neuen Gestaltung heute noch etwas offen, steht die Zeile gleich unter den Körpern statt über dem Knopf.
         let line = !isLarge && shapes.contains { $0.mean == nil } ? nil : next
         return VStack(spacing: 0) {
-            PageHead(title: T("tab.today")) {
+            // Neue Gestaltung: „Im Ziel“ führt, der Name der Seite steht leiser darüber.
+            PageHead(title: T("tab.today"), size: isBold ? 22 : 32) {
                 RoundButton(symbol: "gearshape", label: T("settings.open"), action: onSettings)
                     .accessibilityIdentifier("settings.open")
             }
@@ -105,7 +107,7 @@ struct TodayView: View {
     /// Die Körper der neuen Gestaltung. Leer: Es gilt die bisherige Seite, auch vor der ersten Messung, in der Pause, nach einem sehr
     /// hohen Wert und wenn die Zahlen nicht in den Körper passen.
     private func boldShapes(_ values: [ReadingValue], now: Date) -> [BoldPulse.Item] {
-        guard LookVariant.shown(lookRaw) == .bold, let sitting = Insights.newestSitting(values) else { return [] }
+        guard isBold, let sitting = Insights.newestSitting(values) else { return [] }
         let found = BoldPulse.items(values, sitting: sitting, plan: ReminderPlan.load(), now: now)
         return BoldPulse.isShown(found.compactMap(\.mean), target: target) ? found : []
     }
@@ -127,7 +129,7 @@ struct TodayView: View {
         // Ist heute noch etwas offen, steht darunter die Zeile zur nächsten Messung.
         let hasNext = !isLarge && shapes.contains { $0.mean == nil }
         return BoldPulse.heights(size.height, share: BoldPulse.Scale.share(means, target: target), need: need ?? 0,
-                                 hasExcess: !excess(newest).isEmpty, next: hasNext ? Praxis.lineHeight(Praxis.size(17)) + 10 : 0)
+                                 hasExcess: !excess(newest).isEmpty, next: hasNext ? Praxis.lineHeight(Self.nextSize) + Self.nextGap : 0)
     }
 
     private func rolls(_ shapes: [BoldPulse.Item], size: CGSize) -> Bool {
@@ -173,7 +175,7 @@ struct TodayView: View {
                 .padding(.horizontal, -Praxis.gutter)
                 .padding(.top, 14 + (isUpperOver ? BoldPulse.overLine : 0))
             // Über die ganze Breite: neben den Körpern bräche der Satz in schmale Zeilen.
-            if let next { nextLine(next).padding(.top, 10) }
+            if let next { nextLine(next).padding(.top, Self.nextGap) }
         }
     }
 
@@ -238,7 +240,8 @@ struct TodayView: View {
             }
         }
         .padding(.horizontal, Praxis.gutter)
-        .padding(.bottom, 16)
+        // Neue Gestaltung: Der Platz steht über der Zeile zur nächsten Messung statt am Rand unten (`BoldPulse.around`).
+        .padding(.bottom, look == nil || isLarge ? 16 : 8)
     }
 
     // MARK: Neueste Tageszeit
@@ -478,10 +481,22 @@ struct TodayView: View {
 
     // MARK: Was als Nächstes kommt
 
+    /// Neue Gestaltung: Schrift der Zeile und ihr Abstand zu den Körpern.
+    private static var nextSize: CGFloat { Praxis.size(20, relativeTo: .title3) }
+    private static let nextGap: CGFloat = 16
+
+    @ViewBuilder
     private func nextLine(_ text: String) -> some View {
-        Text(text).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("today.next")
+        if isBold, !isLarge {
+            // Eine Zeile, damit die Höhe der Seite stimmt. Lange Sprachen werden etwas kleiner.
+            Text(text).font(.system(size: Self.nextSize, weight: .semibold)).foregroundStyle(Praxis.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .accessibilityIdentifier("today.next")
+        } else {
+            Text(text).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("today.next")
+        }
     }
 
     /// „Nächste Messung heute, 19:30“. Die Uhrzeit ist die der eigenen Erinnerung und steht nur da, solange sie noch kommt. Wer nur an

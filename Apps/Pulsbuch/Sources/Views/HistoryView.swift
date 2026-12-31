@@ -229,7 +229,7 @@ struct HistoryView: View {
         let countSize = Self.countSize(shown, target: target)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: isLarge ? 9 : 0) {
-                DotMark(color: part.color).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
+                PartMark(part: part).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
                 Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }

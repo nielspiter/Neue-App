@@ -156,7 +156,7 @@ enum BoldPulse {
     }
 
     /// Alles außer Urteil, Körper und Spuren.
-    static let around: CGFloat = 219
+    static let around: CGFloat = 211
     /// Mehr Luft über dem Körper, wenn „5 über Ziel“ über der oberen Linie steht.
     static let overLine: CGFloat = 12
 

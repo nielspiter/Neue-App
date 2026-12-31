@@ -142,13 +142,12 @@ struct OfferView: View {
             } foot: { footer }
         } else if isBold {
             ViewThatFits(in: .vertical) {
-                bold(236, hasNote: true)
-                bold(200, hasNote: true)
-                bold(200)
-                bold(170)
-                bold(150, isTight: true)
-                bold(124, digits: 42, isTight: true)
-                bold(100, digits: 38, isTight: true)
+                bold(180, hasNote: true)
+                bold(150, hasNote: true)
+                bold(150)
+                bold(124)
+                bold(124, digits: 38, isTight: true)
+                bold(100, digits: 36, isTight: true)
                 bold(84, digits: 34, isTight: true, showsName: false)
                 small
             }
@@ -185,23 +184,24 @@ struct OfferView: View {
     }
 
     /// Neue Gestaltung, alles ohne Rollen: Bild, Nutzen, beide Preise, Bedingungen direkt darunter, Knopf. `hasNote`: Wo Platz ist, steht auch
-    /// hier, dass die App nicht misst. Unter dem Knopf bleibt mehr Luft.
-    private func bold(_ height: CGFloat, digits: CGFloat = 46, isTight: Bool = false, hasNote: Bool = false,
+    /// hier, dass die App nicht misst. Freier Platz verteilt sich zwischen Bild, Nutzen, Preisen und unter dem Knopf; über ihm bleiben 16 Punkte.
+    private func bold(_ height: CGFloat, digits: CGFloat = 40, isTight: Bool = false, hasNote: Bool = false,
                       showsName: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             picture(1.1, digits: digits, bars: height)
-            air(isTight ? 6 : 14, upTo: 34)
+            air(isTight ? 6 : 14, upTo: 44)
             benefits(isTight: isTight, showsName: showsName)
-            air(isTight ? 6 : 12, upTo: 26)
+            air(isTight ? 6 : 14, upTo: 36)
             plans
             VStack(alignment: .leading, spacing: 4) {
                 terms
                 if hasNote { NotADoctorLine() }
             }
             .padding(.top, isTight ? 4 : 8)
-            Spacer(minLength: isTight ? 2 : 8).layoutPriority(-1)
+            // Mit dem Rand des Fußes darunter sind es 16 Punkte.
+            Spacer(minLength: isTight ? 4 : 12).layoutPriority(-1)
             footer.padding(.horizontal, -Praxis.gutter)
-            air(isTight ? 0 : 8, upTo: 18)
+            air(isTight ? 0 : 8, upTo: 24)
         }
         .padding(.horizontal, Praxis.gutter)
         .padding(.top, 2)
@@ -357,7 +357,7 @@ struct OfferView: View {
 
     private func benefits(isTight: Bool = false, showsName: Bool = true) -> some View {
         let size: CGFloat = isLarge || isTight ? 15 : 17
-        return VStack(alignment: .leading, spacing: isLarge ? 16 : (isTight ? 2 : 4)) {
+        return VStack(alignment: .leading, spacing: isLarge ? 16 : (isTight ? 2 : (isBold ? 6 : 4))) {
             if showsName { premiumName }
             ForEach(0..<Self.benefitCount, id: \.self) { benefit($0, size: size) }
         }

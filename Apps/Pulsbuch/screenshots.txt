@@ -33,6 +33,8 @@ z13-so-messen-sie-richtig -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:0
 02-heute-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
 z1-heute-nicht-im-ziel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00 -lookVariant bold
 07-bezahlseite-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -lookVariant bold
+05-verlauf-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -lookVariant bold
+06-bericht-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report -lookVariant bold
 09-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
