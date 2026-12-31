@@ -443,7 +443,7 @@ struct TodayView: View {
     private func montageWords(_ story: HairMath.Story, _ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(lines, id: \.self) { line in
-                Text(line).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                AdviceText(text: line, isAdvice: StoryNotes.isUrgent(line, story))
             }
             if let latest, latest.countsForTrend, latest.analysis?.hasZones == true {
                 FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
@@ -453,7 +453,8 @@ struct TodayView: View {
         .padding(.top, lines.isEmpty ? 0 : 14)
     }
 
-    /// Bereich mit Stufe in ganzen Worten („Dichte: mittel“). Antippen wechselt die Fotos darüber.
+    /// Bereich mit Stufe in ganzen Worten („Dichte: mittel“). Hat sich dort etwas getan, steht zuerst die Veränderung, die Stufe nur als
+    /// „jetzt: mittel“: „Dichte: mittel“ gleich groß neben „deutlich lichter“ läse sich wie ein Widerspruch. Antippen wechselt die Fotos darüber.
     private func montageTiles(_ board: Board) -> some View {
         let tiles: [ZoneTile] = HairZone.allCases.map { tile($0, board.story) }
         return ZoneTiles(tiles: tiles, selection: Binding(get: { board.zone }, set: { picked = $0 }), height: 56)
@@ -466,6 +467,9 @@ struct TodayView: View {
         var change: String?
         if trend != .stable {
             change = HairWords.change(old: story.previous[zone], new: level, trend: trend, strong: story.change.strong.contains(zone))
+        }
+        if change != nil, let level, HairWords.isMove(trend) {
+            return ZoneTile(zone: zone, after: image, change: change, leadsWithChange: true, level: HairWords.now(level))
         }
         return ZoneTile(zone: zone, after: image, change: change, step: level, level: level?.label)
     }

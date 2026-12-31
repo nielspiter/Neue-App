@@ -527,3 +527,4 @@
 "today.more" = "More";
 "slow.short" = "Slow thinning often shows only after 6 months or later. If worried: see a dermatologist.";
 "interrupted.same" = "The same levels as in your first starting photo from %@.";
+"level.now" = "now: %@";

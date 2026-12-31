@@ -79,4 +79,27 @@ final class EindruckTests: XCTestCase {
         let stored = try container.mainContext.fetch(FetchDescriptor<HairCheck>())
         XCTAssertEqual(stored.first?.feeling, "denser")
     }
+
+    /// Neben „deutlich lichter“ steht die Stufe nur als „jetzt: …“, nicht als eigene Aussage.
+    func testChangeComesBeforeTheLevel() {
+        XCTAssertTrue(HairWords.isMove(.down))
+        XCTAssertTrue(HairWords.isMove(.up))
+        for trend in [HairMath.Trend?.none, .stable, .unsure] { XCTAssertFalse(HairWords.isMove(trend)) }
+        XCTAssertTrue(HairWords.now(.medium).contains(DensityLevel.medium.title))
+        XCTAssertNotEqual(HairWords.now(.medium), DensityLevel.medium.label)
+    }
+
+    /// Der ärztliche Rat zerfällt in „was los ist“ und „was zu tun ist“, und kein Wort geht verloren.
+    func testAdviceIsSplitWithoutLosingAWord() {
+        for key in ["doctor.loss", "doctor.irritated", "doctor.sudden", "doctor.sudden.past", "thinner.care"] {
+            let text = T(key)
+            let parts = HairWords.split(text)
+            XCTAssertFalse(parts.rest.isEmpty, key)
+            XCTAssertEqual(parts.lead + " " + parts.rest, text, key)
+        }
+        XCTAssertEqual(HairWords.split("Rötung, z. B. Am Ansatz. Bitte ansehen lassen.").lead, "Rötung, z. B. Am Ansatz.")
+        XCTAssertEqual(HairWords.split("Seit dem 1. Dezember lichter.").rest, "")
+        XCTAssertEqual(HairWords.split("Nur ein Satz.").lead, "Nur ein Satz.")
+        XCTAssertEqual(HairWords.split("").lead, "")
+    }
 }

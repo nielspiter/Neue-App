@@ -415,6 +415,8 @@ struct ZoneTile: Identifiable {
     var joined = false
     /// Was sich seit dem Vergleichsfoto getan hat; steht vor der Stufe.
     var change: String?
+    /// Hat sich etwas getan, ist das die Hauptsache: Es steht fett da, die Stufe nur klein und ohne Skala dahinter.
+    var leadsWithChange = false
     /// Stufe für die Skala; `nil` ohne Einschätzung.
     var step: DensityLevel?
     var level: String?
@@ -500,6 +502,7 @@ struct ZoneTiles: View {
                     Text(change).font(.footnote).lineLimit(1)
                     Text(change)
                 }
+                .fontWeight(tile.leadsWithChange ? .semibold : .regular)
                 .foregroundStyle(Ink.text)
             }
             if let step = tile.step { LevelBar(level: step).padding(.top, 6).padding(.bottom, 3) }

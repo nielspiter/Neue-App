@@ -527,3 +527,4 @@
 "today.more" = "Plus";
 "slow.short" = "Une perte lente ne se voit souvent qu’après 6 mois ou plus. En cas d’inquiétude : dermatologue.";
 "interrupted.same" = "Les mêmes niveaux que sur ta première photo de départ du %@.";
+"level.now" = "à présent : %@";

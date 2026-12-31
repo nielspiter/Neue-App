@@ -527,3 +527,4 @@
 "today.more" = "Meer";
 "slow.short" = "Langzame uitval zie je vaak pas na 6 maanden of later. Bij zorgen: huidarts.";
 "interrupted.same" = "Dezelfde niveaus als op je eerste startfoto van %@.";
+"level.now" = "nu: %@";

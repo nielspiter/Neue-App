@@ -78,6 +78,33 @@ enum HairWords {
         return trend == .stable ? T("zone.unchanged") : text
     }
 
+    /// Lichter oder dichter; „wie zuletzt“ und „nicht sicher“ sind keine Veränderung.
+    static func isMove(_ trend: HairMath.Trend?) -> Bool { trend == .up || trend == .down }
+
+    /// „jetzt: mittel“, als Nebensatz unter der Veränderung.
+    static func now(_ level: DensityLevel) -> String { T("level.now", level.title) }
+
+    /// Trennt den ersten Satz ab. Beide Teile zusammen sind immer der ganze Text; ohne klares Satzende bleibt er in einem Stück.
+    static func split(_ text: String) -> (lead: String, rest: String) {
+        let short: Set<String> = ["bzw", "evtl", "ggf", "usw", "etc", "inkl", "max", "min", "Std", "tzw", "bijv", "por", "env"]
+        var index = text.startIndex
+        while index < text.endIndex {
+            let next = text.index(after: index)
+            if ".!?".contains(text[index]), next < text.endIndex, text[next] == " " {
+                let start = text.index(after: next)
+                let last: Substring = text[text.startIndex..<index].split(separator: " ").last ?? ""
+                let word: String = String(last).filter { $0.isLetter }
+                // „z. B.“, „1. Dezember“ und Abkürzungen sind kein Satzende; nach „?“ schon.
+                let ends = text[index] != "." || (word.count >= 3 && !short.contains(word))
+                if ends, start < text.endIndex, text[start].isUppercase {
+                    return (String(text[..<next]), String(text[start...]))
+                }
+            }
+            index = next
+        }
+        return (text, "")
+    }
+
     /// Vor dem ersten Check: was gratis ist und dass erst der vierte Check einen sicheren Vergleich erlaubt.
     static func startOffer(free: Int) -> String { T("reveal.price", free) + " " + T("paywall.honest") }
 
@@ -207,6 +234,9 @@ struct StoryNotes: View {
         return HairMath.showsSlowNote(story) ? T("slow.note") : nil
     }
 
+    /// Bekommt der Rat einen fetten ersten Satz? Nicht der ruhige Satz zum langsamen Rückgang.
+    static func isUrgent(_ line: String, _ story: HairMath.Story) -> Bool { line == advice(story) && line != T("slow.note") }
+
     /// Ohne jede Abweichung darf der Satz zum langsamen Rückgang als kurze Zeile dastehen, einen Tipp vom ganzen Satz entfernt.
     /// Bei „noch nicht sicher“, einem Neubeginn oder weniger Haar steht er immer ganz da.
     static func shortensSlow(_ story: HairMath.Story) -> Bool {
@@ -261,10 +291,27 @@ struct StoryNotes: View {
     var body: some View {
         let lines = Self.lines(story, weakReason: weakReason, showsTreatment: showsTreatment)
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(lines, id: \.self) { Text($0).font(.body).foregroundStyle(Ink.text) }
+            ForEach(lines, id: \.self) { AdviceText(text: $0, isAdvice: Self.isUrgent($0, story)) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, lines.isEmpty ? 0 : 12)
+    }
+}
+
+/// Ein Absatz. Beim ärztlichen Rat ist der erste Satz (was los ist) fett, darunter steht, was zu tun ist: jedes Wort bleibt da.
+struct AdviceText: View {
+    let text: String
+    var isAdvice = true
+
+    var body: some View {
+        let parts: (lead: String, rest: String) = isAdvice ? HairWords.split(text) : (lead: text, rest: "")
+        VStack(alignment: .leading, spacing: 4) {
+            Text(parts.lead).font(parts.rest.isEmpty ? .body : .body.weight(.semibold))
+            if !parts.rest.isEmpty { Text(parts.rest).font(.body) }
+        }
+        .foregroundStyle(Ink.text)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -376,8 +423,9 @@ struct DoctorNote: View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(Ink.text).frame(height: 2)
             Text(title).sectionTitle().padding(.top, 14)
-            Text(text).font(.body).foregroundStyle(Ink.text).padding(.top, 6)
-            Text(T("doctor.foot")).font(.subheadline).foregroundStyle(Ink.muted).padding(.top, 6)
+            // Höchstens drei kurze Absätze: was los ist, was zu tun ist, was die App nicht kann.
+            AdviceText(text: text).padding(.top, 6)
+            Text(T("doctor.foot")).font(.subheadline).foregroundStyle(Ink.muted).padding(.top, 8)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
