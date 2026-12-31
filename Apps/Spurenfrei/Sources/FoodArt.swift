@@ -188,7 +188,7 @@ struct PlatePlan: Equatable {
     static let rowGap: CGFloat = 4
 
     static let large = PlatePlan(diameter: 380, picture: 88, itemWidth: 104, gap: 26, nameSize: 18, captionSize: 19, edge: 10, air: 34)
-    static let medium = PlatePlan(diameter: 350, picture: 76, itemWidth: 100, gap: 20, nameSize: 17, captionSize: 18, edge: 9, air: 20)
+    static let medium = PlatePlan(diameter: 326, picture: 68, itemWidth: 94, gap: 14, nameSize: 17, captionSize: 18, edge: 6, air: 12)
     static let small = PlatePlan(diameter: 296, picture: 58, itemWidth: 86, gap: 12, nameSize: 16, captionSize: 17, edge: 5, air: 8)
     static let tiny = PlatePlan(diameter: 264, picture: 50, itemWidth: 78, gap: 8, nameSize: 15, captionSize: 15, edge: 4, air: 4)
     static let all: [PlatePlan] = [large, medium, small, tiny]
