@@ -77,7 +77,7 @@
 - Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
 
 ## Neue Gestaltung zum Testen
-„Start“ gibt es zusätzlich mit der bestätigten Veränderung der Schultern als Überschrift und der rechten Schulter bildfüllend (`BoldHomeStage.swift`); Taille, nächstes Foto und Training stehen in je einer Zeile, die Übungen klappen in der Trainingszeile auf. Ohne bestätigte Veränderung bleibt der Termin die Überschrift. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+„Start“ gibt es zusätzlich mit der bestätigten Veränderung der Schultern als Überschrift und dem ganzen Oberkörper mittig im Bild (`BoldHomeStage.swift`); die Beschriftung steht mit kurzem Strich direkt an der Schulter, das Datum des nächsten Fotos unter der Überschrift, der Foto-Knopf neben dem Hauptknopf. Taille und Training stehen in je einer Zeile, die Übungen klappen in der Trainingszeile auf. Ohne bestätigte Veränderung bleibt der Termin die Überschrift. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Ebenso neu: unbrauchbares Foto (`UnusablePhotoPage.swift`: Grund, Aufbau-Skizze, drei Schritte; bei Schutzhinweisen bleibt die bisherige Seite)
 und „Vergleich“ ohne zwei Fotos (`BoldCompareEmpty.swift`: zwei Plätze auf einer Zeitachse, der leere lässt sich antippen).
 

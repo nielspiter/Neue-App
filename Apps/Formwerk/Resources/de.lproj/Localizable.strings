@@ -525,6 +525,5 @@
 "compare.slot.old" = "Älteres Foto";
 "compare.next" = "Kein älteres da? Dein nächstes Foto: %@";
 "home.shoulders.wider" = "Deine Schultern\nsind %d\U00A0%% breiter.";
-"home.next.label" = "Nächstes Foto";
-"home.next.in" = "in %d\U00A0Tagen";
-"home.next.tomorrow" = "morgen";
+"home.next.on" = "Nächstes Foto: %@";
+"home.compared" = "Verglichen mit deinem Foto vom %@.";
