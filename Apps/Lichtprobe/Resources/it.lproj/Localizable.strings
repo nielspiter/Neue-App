@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Indietro";
 
 "archiv.beispiel" = "Esempio";
+"archiv.fehler" = "Non ha funzionato. Il tuo archivio è rimasto com’era. Forse la memoria è piena.";
 "archiv.geloescht" = "Voce eliminata";
 "archiv.leer" = "Ancora niente in archivio";
 "archiv.leer.text" = "Quando salvi o condividi una foto corretta, la vedi qui prima e dopo. Le serie non vengono archiviate.";

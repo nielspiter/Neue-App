@@ -15,6 +15,7 @@ struct ProfileScreen: View {
     @Query private var abzuege: [Abzug]
     @State private var showManage = false
     @State private var confirmDelete = false
+    @State private var loeschFehler = false
     @State private var restoreMessage: String?
     /// Läuft ein Abo? Erst bekannt, wenn Apple geantwortet hat; zählt nur nach einem Einmalkauf.
     @State private var aboLaeuft = false
@@ -56,13 +57,14 @@ struct ProfileScreen: View {
         .manageSubscriptionsSheet(isPresented: $showManage)
         .alert(T("profil.archivLoeschen.titel"), isPresented: $confirmDelete) {
             Button(T("profil.archivLoeschen"), role: .destructive) {
-                Abzug.alleLoeschen(in: context)
+                if !Abzug.alleLoeschen(in: context) { loeschFehler = true }
                 Bildwerk.teilenAufraeumen()
             }
             Button(T("allgemein.abbrechen"), role: .cancel) {}
         } message: {
             Text(T("profil.archivLoeschen.frage"))
         }
+        .alert(T("archiv.fehler"), isPresented: $loeschFehler) { Button(T("allgemein.schliessen"), role: .cancel) {} }
     }
 
     /// `-shotEinmalkauf YES` nur für Bildschirmfotos.

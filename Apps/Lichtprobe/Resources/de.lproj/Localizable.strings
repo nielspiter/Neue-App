@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Zurück";
 
 "archiv.beispiel" = "Beispiel";
+"archiv.fehler" = "Das hat nicht geklappt. Dein Archiv ist unverändert. Vielleicht ist der Speicher voll.";
 "archiv.geloescht" = "Eintrag gelöscht";
 "archiv.leer" = "Noch nichts im Archiv";
 "archiv.leer.text" = "Sicherst oder teilst du ein gerichtetes Foto, siehst du es hier davor und danach. Serien kommen nicht ins Archiv.";

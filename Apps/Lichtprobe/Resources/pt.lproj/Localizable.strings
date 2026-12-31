@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Voltar";
 
 "archiv.beispiel" = "Exemplo";
+"archiv.fehler" = "Não funcionou. O teu arquivo não mudou. Talvez o armazenamento esteja cheio.";
 "archiv.geloescht" = "Entrada apagada";
 "archiv.leer" = "Ainda nada no arquivo";
 "archiv.leer.text" = "Quando guardares ou partilhares uma foto corrigida, vês aqui o antes e o depois. As séries não vão para o arquivo.";

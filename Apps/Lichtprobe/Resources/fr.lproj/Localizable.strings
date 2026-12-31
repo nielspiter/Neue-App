@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Retour";
 
 "archiv.beispiel" = "Exemple";
+"archiv.fehler" = "Ça n’a pas marché. Tes archives n’ont pas changé. La mémoire est peut-être pleine.";
 "archiv.geloescht" = "Entrée supprimée";
 "archiv.leer" = "Rien dans les archives";
 "archiv.leer.text" = "Quand tu enregistres ou partages une photo corrigée, tu la vois ici avant et après. Les séries n’y figurent pas.";

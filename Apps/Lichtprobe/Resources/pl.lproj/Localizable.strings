@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Wstecz";
 
 "archiv.beispiel" = "Przykład";
+"archiv.fehler" = "Nie udało się. Archiwum się nie zmieniło. Może brakuje miejsca.";
 "archiv.geloescht" = "Usunięto wpis";
 "archiv.leer" = "W archiwum nic jeszcze nie ma";
 "archiv.leer.text" = "Gdy zapiszesz lub udostępnisz poprawione zdjęcie, zobaczysz je tutaj przed i po. Serie nie trafiają do archiwum.";

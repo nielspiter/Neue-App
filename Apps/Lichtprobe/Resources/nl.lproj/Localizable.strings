@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Terug";
 
 "archiv.beispiel" = "Voorbeeld";
+"archiv.fehler" = "Dat is niet gelukt. Je archief is niet veranderd. Misschien is de opslag vol.";
 "archiv.geloescht" = "Item verwijderd";
 "archiv.leer" = "Nog niets in het archief";
 "archiv.leer.text" = "Bewaar of deel je een verbeterde foto, dan zie je hem hier voor en na. Reeksen komen niet in het archief.";

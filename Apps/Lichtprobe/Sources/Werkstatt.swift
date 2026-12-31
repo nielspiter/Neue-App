@@ -34,9 +34,25 @@ final class Abzug {
 
     /// Leert das Archiv Eintrag für Eintrag. `delete(model:)` löscht an den offenen Seiten vorbei:
     /// Sie halten den Eintrag dann noch, und das Lesen seiner ausgelagerten Fotos beendet die App.
-    static func alleLoeschen(in context: ModelContext) {
-        for eintrag in (try? context.fetch(FetchDescriptor<Abzug>())) ?? [] { context.delete(eintrag) }
-        try? context.save()
+    /// `false`: Es ließ sich nicht löschen, alles ist noch da.
+    @discardableResult
+    static func alleLoeschen(in context: ModelContext, durch schreiben: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        guard let alle = try? context.fetch(FetchDescriptor<Abzug>()) else { return false }
+        for eintrag in alle { context.delete(eintrag) }
+        return context.sichern(durch: schreiben)
+    }
+}
+
+extension ModelContext {
+    /// Sichert sofort. Geht es nicht, steht alles wieder wie davor. `schreiben` nur für Tests.
+    func sichern(durch schreiben: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            if let schreiben { try schreiben(self) } else { try save() }
+            return true
+        } catch {
+            rollback()
+            return false
+        }
     }
 }
 

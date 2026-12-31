@@ -124,7 +124,7 @@ final class NachUmbauTests: XCTestCase {
             zugriffe.first { $0["NSPrivacyAccessedAPIType"] as? String == art }?["NSPrivacyAccessedAPITypeReasons"] as? [String]
         }
         XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryFileTimestamp"), ["C617.1"])
-        XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1"])
+        XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1", "1C8F.1"])
     }
 
     // MARK: Feiner einstellen in die Gegenrichtung

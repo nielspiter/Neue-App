@@ -6,6 +6,7 @@
 "allgemein.zurueck" = "Back";
 
 "archiv.beispiel" = "Sample";
+"archiv.fehler" = "That didn’t work. Your archive is unchanged. Storage may be full.";
 "archiv.geloescht" = "Entry deleted";
 "archiv.leer" = "Nothing in the archive yet";
 "archiv.leer.text" = "When you save or share a fixed photo, you’ll see it here, before and after. Series don’t go into the archive.";

@@ -10,6 +10,7 @@ struct ArchivView: View {
     @State private var offen: Abzug?
     /// Gerade Gelöschtes, das „Rückgängig“ zurückholt. Nur solange diese Seite offen ist.
     @State private var geloescht: [AbzugKopie] = []
+    @State private var fehler = false
     private static let paar = Bildwerk.fertigesPaar("markt")
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
 
@@ -24,6 +25,7 @@ struct ArchivView: View {
         .grund()
         .safeAreaInset(edge: .bottom, spacing: 0) { if !geloescht.isEmpty { rueckgaengig } }
         .onDisappear { geloescht = [] }
+        .alert(T("archiv.fehler"), isPresented: $fehler) { Button(T("allgemein.schliessen"), role: .cancel) {} }
         .fullScreenCover(item: $offen) { abzug in
             ArchivAnsicht(abzug: abzug, schliessen: { offen = nil }) {
                 offen = nil
@@ -43,8 +45,13 @@ struct ArchivView: View {
     }
 
     private func loeschen(_ abzug: Abzug) {
-        geloescht.append(AbzugKopie(abzug))
+        let kopie = AbzugKopie(abzug)
         context.delete(abzug)
+        guard context.sichern() else {
+            fehler = true
+            return
+        }
+        geloescht.append(kopie)
         AccessibilityNotification.Announcement("\(T("archiv.geloescht")). \(T("allgemein.rueckgaengig"))").post()
     }
 
@@ -57,7 +64,10 @@ struct ArchivView: View {
             HStack(spacing: 12) {
                 Verweis(titel: T("allgemein.rueckgaengig"), stark: true) {
                     Haptics.tick()
-                    if let kopie = geloescht.popLast() { context.insert(kopie.eintrag()) }
+                    guard let kopie = geloescht.last else { return }
+                    context.insert(kopie.eintrag())
+                    // Erst wenn es wirklich wieder da ist, verschwindet das Angebot.
+                    if context.sichern() { geloescht.removeLast() } else { fehler = true }
                 }
                 Button { geloescht = [] } label: {
                     Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(Farbe.leise)

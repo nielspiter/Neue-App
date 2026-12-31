@@ -48,6 +48,19 @@ final class WerkstattTests: XCTestCase {
         XCTAssertTrue(gehalten.isDeleted || gehalten.modelContext == nil)
     }
 
+    @MainActor
+    func testGescheitertesLoeschenLaesstDasArchivStehen() throws {
+        struct Voll: Error {}
+        let lager = try ModelContainer(for: Abzug.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = lager.mainContext
+        context.insert(Abzug(vorher: Data([1]), nachher: Data([2]), punkte: ["dunkel"]))
+        XCTAssertTrue(context.sichern())
+        XCTAssertFalse(Abzug.alleLoeschen(in: context, durch: { _ in throw Voll() }))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Abzug>()), 1)
+        XCTAssertTrue(Abzug.alleLoeschen(in: context))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Abzug>()), 0)
+    }
+
     func testStufenText() {
         XCTAssertEqual(0.5.stufe, "½")
         XCTAssertEqual(1.0.stufe, "1")
