@@ -846,6 +846,16 @@ struct CustomerFixSheet: View {
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .focused($focused)
+                    case .buyerAddress:
+                        // Der Name steht schon da; gesucht ist die Anschrift.
+                        TextField(T("party.street"), text: $party.street)
+                            .textContentType(.fullStreetAddress)
+                            .focused($focused)
+                        TextField(T("party.postcode"), text: $party.postcode)
+                            .textContentType(.postalCode)
+                            .keyboardType(.numbersAndPunctuation)
+                        TextField(T("party.city"), text: $party.city)
+                            .textContentType(.addressCity)
                     default:
                         TextField(T("party.name"), text: $party.name).focused($focused)
                     }

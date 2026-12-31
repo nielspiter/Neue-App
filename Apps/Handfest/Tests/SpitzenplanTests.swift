@@ -153,4 +153,21 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertNotNil(MoneyScale(open: 100_000, overdue: 0, paid: 0).height)
         XCTAssertEqual(MoneyScale(open: 100, overdue: 300, paid: -5), MoneyScale(open: 100, overdue: 100, paid: 0))
     }
+
+    // MARK: Fehlende Angaben
+
+    /// Ein Tipp auf „Fehlt“ öffnet das Feld direkt; der Text darunter darf nicht mehr auf einen Umweg über „Mehr“ schicken.
+    func testMissingDetailsNeverPointToADetour() throws {
+        let keys: [ChecklistItem.Key] = [.sellerName, .sellerAddress, .sellerTaxID, .sellerEmail, .sellerContact, .iban, .buyerName]
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            for key in keys {
+                let name = "check.\(key.rawValue).fix"
+                let text = bundle.localizedString(forKey: name, value: "", table: nil)
+                XCTAssertFalse(text.isEmpty || text == name, "\(language) \(name)")
+                XCTAssertFalse(text.contains("›"), "\(language) \(name): \(text)")
+            }
+        }
+    }
 }

@@ -124,10 +124,13 @@ struct PhotoSuggestionView: View {
 
     @ViewBuilder
     private var result: some View {
-        Text(analysis.issue.title)
-            .font(.app(.title2, .semibold))
-            .foregroundStyle(Palette.ink)
-            .accessibilityAddTraits(.isHeader)
+        // Ohne erkannte Arbeit bleibt der Titel leer; eine leere Überschrift läse VoiceOver trotzdem vor.
+        if !analysis.issue.title.isEmpty {
+            Text(analysis.issue.title)
+                .font(.app(.title2, .semibold))
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+        }
         if !analysis.trade.isEmpty {
             Text(analysis.trade).font(.app(.body)).foregroundStyle(Palette.muted).padding(.top, 2)
         }
