@@ -19,7 +19,9 @@ struct LastZone: Equatable {
     static let least: CGFloat = 220
     /// So viel vom Foto kommt unter der Zone dazu, damit dort das Schild Platz hat.
     static let strip = 0.08
-    static let labelSize = CGSize(width: 240, height: 36)
+    /// Breiten des Schilds, die breiteste zuerst.
+    static let labelWidths: [CGFloat] = [240, 210, 180]
+    static let labelHeight: CGFloat = 36
     private static let margin: CGFloat = 8
 
     /// - Parameters:
@@ -33,7 +35,7 @@ struct LastZone: Equatable {
             let tall = Self.height(photo: photo, box: wider, free: room.height - shelves + shelf, width: room.width, nearest: nearest, isTidy: true)
             let frame = CGSize(width: room.width, height: tall)
             let crop = FocusCrop(photo: photo, box: wider, frame: frame, nearest: nearest, showsAll: true)
-            if let rect = Self.spot(floor, near: near, crop: crop, frame: frame) {
+            if let rect = Self.spot(floor, near: near, others: done.filter { $0.name != floor.name }, crop: crop, frame: frame) {
                 box = wider
                 height = tall
                 label = Label(zone: floor.name, rect: rect)
@@ -67,19 +69,27 @@ struct LastZone: Equatable {
         return min(wanted, most)
     }
 
-    /// Unten im Ausschnitt, möglichst in der Mitte: ganz in der Fläche der geschafften Zone und neben der offenen.
-    private static func spot(_ zone: Zone, near: PhotoBox, crop: FocusCrop, frame: CGSize) -> CGRect? {
+    /// Unten im Ausschnitt, möglichst breit und möglichst in der Mitte: ganz in der Fläche der geschafften Zone und neben der offenen.
+    /// Was auf dem Boden steht (das Regal), reicht im aufgeräumten Foto weiter hinunter als seine Zone: Seine ganze Breite bleibt frei.
+    private static func spot(_ zone: Zone, near: PhotoBox, others: [Zone], crop: FocusCrop, frame: CGSize) -> CGRect? {
         let whole = CGRect(origin: crop.offset, size: crop.size)
         let area = ZoneShape(zone: zone, whole: whole).path(in: whole)
         let open = crop.rect(of: near)
-        let y = frame.height - margin - labelSize.height
-        let middle = (frame.width - labelSize.width) / 2
-        for shift in [0, 20, 40, -20, -40] as [CGFloat] {
-            let rect = CGRect(origin: CGPoint(x: middle + shift, y: y), size: labelSize)
-            guard rect.minX >= margin, rect.maxX <= frame.width - margin, !rect.intersects(open) else { continue }
-            let corners = [CGPoint(x: rect.minX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
-                           CGPoint(x: rect.minX, y: rect.maxY), CGPoint(x: rect.maxX, y: rect.maxY)]
-            if corners.allSatisfy({ area.contains($0) }) { return rect }
+        let floorTop: Double = zone.box?.top ?? 1
+        let standing: [CGRect] = others.compactMap(\.box).filter { $0.bottom > floorTop }.map { box in
+            crop.rect(of: box).insetBy(dx: -margin, dy: 0)
+        }
+        let y = frame.height - margin - labelHeight
+        for width in labelWidths {
+            let middle = (frame.width - width) / 2
+            for shift in [0, 20, 40, -20, -40] as [CGFloat] {
+                let rect = CGRect(x: middle + shift, y: y, width: width, height: labelHeight)
+                guard rect.minX >= margin, rect.maxX <= frame.width - margin, !rect.intersects(open) else { continue }
+                guard !standing.contains(where: { $0.minX < rect.maxX && $0.maxX > rect.minX }) else { continue }
+                let corners = [CGPoint(x: rect.minX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
+                               CGPoint(x: rect.minX, y: rect.maxY), CGPoint(x: rect.maxX, y: rect.maxY)]
+                if corners.allSatisfy({ area.contains($0) }) { return rect }
+            }
         }
         return nil
     }

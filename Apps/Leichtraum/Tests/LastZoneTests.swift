@@ -41,6 +41,18 @@ final class LastZoneTests: XCTestCase {
         }
     }
 
+    /// Wenig Platz auf dem kleinsten iPhone: Das Regal ist mit im Bild, das Schild bleibt links davon auf dem Boden.
+    func testFloorLabelStaysOffTheShelf() throws {
+        let all = try zones()
+        let chair = try XCTUnwrap(all[2].box), shelf = try XCTUnwrap(all[1].box)
+        for height in [300, 320, 344] as [CGFloat] {
+            let (last, crop) = plan(chair, [all[0], all[1]], CGSize(width: 375, height: height), isTidy: true)
+            let label = try XCTUnwrap(last.label, "\(height)")
+            XCTAssertLessThan(label.rect.maxX, crop.rect(of: shelf).minX, "\(height)")
+            XCTAssertFalse(label.rect.intersects(crop.rect(of: chair)), "\(height)")
+        }
+    }
+
     /// Eigene Fotos haben keine Umrisse: Alle geschafften Zonen bleiben Fächer.
     func testWithoutOutlineThereIsNoLabel() {
         let near = PhotoBox(left: 0.1, top: 0.35, width: 0.5, height: 0.3)

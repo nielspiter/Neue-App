@@ -231,14 +231,17 @@ struct DoneMark: View {
 struct FreeCaption: View {
     let name: String
     var showsFree = true
+    /// Auf einem Foto: „wieder Platz“ so kräftig wie der Name.
+    var isStrong = false
+    var font: Font = .subheadline
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: isStrong ? 6 : 8) {
             DoneMark()
-            Text(name).fontWeight(.semibold)
-            if showsFree { Text(T("shelf.free")) }
+            Text(name).fontWeight(isStrong ? .bold : .semibold)
+            if showsFree { Text(T("shelf.free")).fontWeight(isStrong ? .semibold : .regular) }
         }
-        .font(.subheadline)
+        .font(font)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
@@ -263,18 +266,21 @@ struct FreeShelf: View {
 }
 
 /// Dieselbe Beschriftung im Foto: „Boden, wieder Platz“ steht auf dem freien Boden. Immer dunkle Schrift, ein weicher heller Schein hält sie
-/// auf der Maserung lesbar.
+/// auf der Maserung lesbar. Ist die Stelle schmal (kleines iPhone, lange Sprache), wird die Schrift etwas kleiner; umbrechen kann sie dort nicht,
+/// darüber stehen schon die Beine der letzten Zone.
 struct FreeTag: View {
     let name: String
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            FreeCaption(name: name).fixedSize()
-            FreeCaption(name: name, showsFree: false)
+            FreeCaption(name: name, isStrong: true).fixedSize()
+            FreeCaption(name: name, isStrong: true, font: .footnote).fixedSize()
+            FreeCaption(name: name, isStrong: true, font: .caption).fixedSize()
+            FreeCaption(name: name, showsFree: false, isStrong: true)
         }
         .foregroundStyle(Style.onYellow)
-        .shadow(color: .white.opacity(0.8), radius: 3)
-        .shadow(color: .white.opacity(0.5), radius: 8)
+        .shadow(color: .white.opacity(0.9), radius: 1.5)
+        .shadow(color: .white.opacity(0.7), radius: 6)
         .environment(\.colorScheme, .light)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .allowsHitTesting(false)
