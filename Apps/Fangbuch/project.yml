@@ -39,6 +39,7 @@ targets:
         # Eigene Schriften (SIL OFL, Lizenz in Resources/Fonts): Sofia Sans Condensed (Titel, Zahlen; feste Schnitte
         # 700/800 aus der variablen Schrift von google/fonts erzeugt) und Atkinson Hyperlegible (Text). Namen in FangStyle.swift.
         NSCameraUsageDescription: "Finmetra fotografiert deinen Fang, um Fischart und Größe zu bestimmen."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSLocationWhenInUseUsageDescription: "Finmetra schreibt beim Speichern das Wetter zum Fang dazu. Dafür wird der ungefähre Ort einmal an Apples Wetterdienst gesendet; gespeichert wird er nur auf deinem iPhone."
         FangbuchWeatherKit: $(FANGBUCH_WEATHERKIT)
         ITSAppUsesNonExemptEncryption: false

@@ -1,4 +1,4 @@
-# Fangbuch: Store-Paket (Entwurf, Stand 14.12.2026)
+# Fangbuch: Store-Paket (Entwurf, Stand 31.12.2026)
 
 > **Name ab 14.12.2026: Finmetra** (Name Runde 2, blind: Astra Platz 1 mit 27/30, Claude Platz 2 mit 24/30, zusammen vorn; `marke/NAME.md`). „Fangbuch“ bleibt im Deutschen das Wort für das Tagebuch in der App. Markenprüfung offen (koordination/HUERDEN.md).
 
@@ -10,12 +10,11 @@ Grundlage: `APP.md`, `SOLL.md`, `LEITBILD.md` (Stand 14.12.2026), `Sources/Recip
 `Sources/CatchWeather.swift`, `project.yml`, `Resources/de.lproj/Localizable.strings`, `docs/fangbuch/privacy.html`.
 
 Regeln für diesen Text:
-- Art und Länge heißen überall „Schätzung“ bzw. „ca.“. Immer dazu: „bitte nachmessen“. Grün zeigt die App
-  derzeit nie, weil noch kein Tabellenwert am amtlichen Volltext bestätigt ist (Stand 22.12.2026); der Text verspricht es darum nicht.
-- Keine Schonzeit-Erinnerung im Text: Die gibt es nur für bestätigte Schonzeiten, derzeit also keine. Erst nach dem Volltextvergleich
-  (`APP.md`, „Regel-Tabellen“) kommen Grün, Prüftag und Erinnerung wieder in den Store-Text.
-- Schonmaß und Schonzeit nur für fünf Bundesländer mit Tabelle (Bayern, Baden-Württemberg, Hessen, Niedersachsen,
-  Nordrhein-Westfalen, Tabellen in `Sources/Rules.swift`, noch nicht am amtlichen Volltext bestätigt, kein Prüfdatum nennen). Immer „ohne Gewähr, keine Erlaubnis,
+- Art und Länge heißen überall „Schätzung“ bzw. „ca.“. Immer dazu: „bitte nachmessen“.
+- Stand der Regel-Tabellen (30.12.2026, `RegionTable.proofs`, `Tests/LieferstandTests.swift`): Bayern, Hessen, Niedersachsen und
+  Nordrhein-Westfalen sind mit dem amtlichen Text verglichen (95 von 119 Einträgen), Baden-Württemberg nicht. Der Text sagt „verglichen“,
+  nie „amtlich“ oder „garantiert“. Erinnerungen gibt es nur für verglichene Schonzeiten, also nicht in Baden-Württemberg.
+- Schonmaß und Schonzeit nur für diese fünf Bundesländer (Tabellen in `Sources/Rules.swift`). Immer „ohne Gewähr, keine Erlaubnis,
   Gewässerordnung geht vor“. Andere Bundesländer, Österreich, die Schweiz und alle anderen Länder: „Regeln nicht geprüft“.
 - In den Texten für andere Länder steht ausdrücklich, dass es Regel-Tabellen derzeit nur für fünf deutsche Bundesländer gibt
   und was dort trotzdem geht (Fangbuch, Art-Schätzung, Messbrett, Statistik).
@@ -23,11 +22,12 @@ Regeln für diesen Text:
 - Datenschutz nie pauschal „alles bleibt auf dem iPhone“: Das Fangbuch wird nur auf dem iPhone gespeichert; zur Auswertung gehen
   eine verkleinerte Kopie des Fotos ohne Standort- und Kameradaten, Sprache, Bundesland oder Land, Zielfische und eine freiwillige
   Notiz über den Vermittler an den KI-Dienst (derzeit OpenAI). Getrennt davon das Wetter zum Fang (siehe nächster Punkt).
-- Standort: Fangbuch hat keine Karte, keine Fangplätze und schickt dem KI-Dienst nie einen Standort. **Aber** die App fragt für das
+- Standort: Die Karte der eigenen Fangplätze zeigt nur eigene Fänge (Ort auf etwa 1 km gerundet) auf Apple-Karten; Fänge und Nadeln
+  verlassen das iPhone nicht. Der KI-Dienst bekommt nie einen Standort. **Aber** die App fragt für das
   Wetter zum Fang nach der Standort-Freigabe „beim Benutzen“ und sendet beim Speichern einmal den auf etwa 1 km gerundeten Ort an
   Apples Wetterdienst (`CatchWeather.swift`, `project.yml`). Deshalb steht im Store-Text **nicht** „kein Standort-Zugriff“,
   sondern genau dieser Satz. Siehe Offene Punkte Nr. 2.
-- Keine Community, keine fremden Fänge, keine Fangplätze: das wird als „privat“ gesagt, ohne andere Apps zu nennen.
+- Keine Community, keine fremden Fänge: das wird als „privat“ gesagt, ohne andere Apps zu nennen.
 - Keine Konkurrenten- oder Markennamen, weder im Text noch in Stichwörtern noch in Bildern (Richtlinie 2.3.7). Fischarten sind
   keine Marken. OpenAI wird nur im Datenschutz-Satz genannt, weil die App es in der Zustimmung auch nennt.
 - Keine festen Euro-Beträge im Store-Text. Preisvorschlag steht nur unter „Abo-Angaben“ und ist als Vorschlag markiert.
@@ -39,9 +39,8 @@ Regeln für diesen Text:
   fremden App- oder Markennamen.
 - Du-Form in allen Sprachen (FR tu, ES tú, IT tu, PT tu, NL je, PL ty).
 
-Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Klammern sind am 14.12.2026 maschinell nachgezählt
+Den Store-Namen legt der Inhaber in App Store Connect fest. Zeichenzahlen in Klammern sind am 31.12.2026 maschinell nachgezählt
 (Name und Untertitel höchstens 30, Werbetext höchstens 170, Beschreibung höchstens 4000, Stichwörter höchstens 100).
-Die Beschreibungen sind am 22.12.2026 nach den ehrlichen Sätzen zu den Regel-Tabellen neu gezählt.
 
 ## Deutsch
 
@@ -51,7 +50,7 @@ Die Beschreibungen sind am 22.12.2026 nach den ehrlichen Sätzen zu den Regel-Ta
 
 **Werbetext (155):** Fang fotografieren, Art und Länge als Schätzung sehen, Schonmaß aus der Tabelle auf dem Messbrett. Dein Fangbuch bleibt privat. Kein Konto, kein Wochenabo.
 
-**Beschreibung (3755 Zeichen):**
+**Beschreibung (3986 Zeichen):**
 
 Finmetra ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Finmetra schätzt Art und Länge und zeigt dir auf einem digitalen Messbrett, wie die Länge zum Schonmaß aus der Tabelle deines Bundeslands steht. Dann trägst du den Fang mit Gewässer und Köder ein.
 
@@ -62,9 +61,10 @@ SO GEHT'S
 • Eintragen: Gewässer, Köder, entnommen oder zurückgesetzt.
 
 SCHONMASS UND SCHONZEIT
-• Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen mit Verweis auf die amtliche Quelle. Die Werte sind noch nicht am amtlichen Text bestätigt; vergleiche sie dort, bevor du entscheidest. Für Bodensee und Küste gibt es keine Auskunft. Die Regel kommt aus der Tabelle auf deinem iPhone, nicht von der KI.
+• Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen mit Verweis auf die amtliche Quelle. Die Werte sind mit dem amtlichen Text verglichen, nur für Baden-Württemberg noch nicht. Prüfe sie vor der Entscheidung beim Amt. Für Bodensee und Küste gibt es keine Auskunft. Die Regel kommt aus der Tabelle auf deinem iPhone, nicht von der KI.
 • Finmetra warnt, wenn dein Fisch laut Tabelle untermaßig ist, Schonzeit hat oder ganzjährig geschont ist.
 • Für die übrigen Bundesländer, Österreich und die Schweiz steht „Regeln nicht geprüft“. Fangbuch, Rekorde und Statistik gehen dort trotzdem.
+• Auf Wunsch Erinnerung an Schonzeiten deiner Zielfische (nicht in Baden-Württemberg).
 • Eigene Vereins- oder Gewässerregel eintragen; die strengere zählt.
 • Alles ohne Gewähr und keine Erlaubnis: Gewässerordnung und Erlaubnisschein gehen vor.
 
@@ -72,8 +72,10 @@ DEIN FANGBUCH
 • Fänge nach Angeltagen mit Gewässer, Köder und Wetter, Filter nach Art, alles nachträglich änderbar.
 • Persönliche Rekorde je Art (nur mit gemessener Länge) und Köder-Statistik: was bei dir wirklich fängt.
 • Beißzeit aus deinen eigenen Fängen, nach Tageszeit und Luftdruck. Keine erfundene Vorhersage.
-• Fangliste je Jahr, Gewässer und Art zum Teilen, zum Beispiel für die Fangmeldung beim Verein. Dazu Tabelle und Sicherungsdatei, die du selbst ablegst.
-• „Heute am Wasser“: Gewässer und Köder einmal einstellen, jeder Fang übernimmt sie.
+• Fangliste je Jahr, Gewässer und Art zum Teilen, zum Beispiel für die Fangmeldung beim Verein. Dazu Tabelle und Sicherungsdatei.
+• Gewässer und Köder einmal eintragen, jeder Fang des Tages übernimmt sie.
+• Karte deiner Fangplätze, nur für dich: Nadeln aus eigenen Fängen, auf etwa 1 km gerundet.
+• Kein Netz? Trag den Fang von Hand ein, die Regeln sind dabei.
 
 GUT ZU WISSEN
 • Kein Konto, keine Werbung, kein Tracking, keine Community. Dein Fangbuch wird nur auf deinem iPhone gespeichert.
@@ -103,7 +105,7 @@ Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fische, bestimme
 
 **Promotional text (139):** Snap your catch, see species and length as an estimate on a digital measuring board and keep a private logbook. No account, no weekly plan.
 
-**Description (3502):**
+**Description (3860):**
 
 Finmetra is your private fishing diary. Photograph your catch and Finmetra estimates species and length, shows them on a digital measuring board and saves the catch with water and bait in your own logbook.
 
@@ -114,14 +116,16 @@ HOW IT WORKS
 • Log it: water, bait, kept or released.
 
 SIZE LIMITS AND CLOSED SEASONS
-Rule tables currently cover five German states only: Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia, with a link to the official source. The values are not yet confirmed against the official text; compare them there before you decide. The app warns you when the table says a fish is undersized, in closed season or protected. The rule comes from the table on your iPhone, never from the AI. Everywhere else the app shows "Rules not checked yet", while catch log, species estimate, measuring board and statistics work as usual. You can add your own club or water rule. Always without guarantee and not a permit: your local rules and licence come first.
+Rule tables currently cover five German states only: Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia, with a link to the official source. For four of them the values have been compared with the official text, for Baden-Württemberg not yet, and the app says so. Check with the authority before you decide. The app warns you when the table says a fish is undersized, in closed season or protected. The rule comes from the table on your iPhone, never from the AI. Everywhere else the app shows "Rules not checked yet", while catch log, species estimate, measuring board and statistics work as usual. If you like, the app reminds you of closed seasons for your target fish (not in Baden-Württemberg). You can add your own club or water rule. Always without guarantee and not a permit: your local rules and licence come first.
 
 YOUR LOGBOOK
 • Catches by fishing day with water, bait and weather, filter by species, edit any time.
 • Personal bests per species (measured length only) and bait statistics: what really works for you.
 • Bite times from your own catches by time of day and air pressure. No made-up forecast.
 • A yearly catch list per water and species to share, e.g. for your club return.
-• "Today at the water": set water and bait once, every catch picks them up.
+• Enter water and bait once and every catch that day picks them up.
+• Map of your spots: pins only from your own catches with a place, rounded to about 1 km. Nobody else sees them.
+• No signal at the water? Log the catch without photo ID; the rule table is on your iPhone.
 
 GOOD TO KNOW
 • No account, no ads, no tracking, no community. Your logbook is stored only on your iPhone.
@@ -151,7 +155,7 @@ Not in the keywords because already in name or subtitle: Finmetra, fish, ID, cat
 
 **Texte promotionnel (148):** Photographie ta prise : espèce et longueur estimées sur une réglette numérique, puis tout dans ton carnet privé. Sans compte, sans abonnement hebdo.
 
-**Description (3814):**
+**Description (3962):**
 
 Finmetra est ton carnet de pêche privé. Tu photographies ta prise, l'app estime l'espèce et la longueur, les affiche sur une réglette numérique et range la prise dans ton carnet, avec le plan d'eau et l'appât.
 
@@ -162,14 +166,16 @@ COMMENT ÇA MARCHE
 • Note-la : plan d'eau, appât, gardée ou relâchée.
 
 TAILLES ET PÉRIODES DE FERMETURE
-Pour l'instant, les tableaux de règles ne couvrent que cinq Länder allemands : Bavière, Bade-Wurtemberg, Hesse, Basse-Saxe et Rhénanie-du-Nord-Westphalie, avec un lien vers la source officielle. Les valeurs ne sont pas encore confirmées par le texte officiel ; compare-les avant de décider. L'app t'avertit si, selon le tableau, le poisson est trop petit, en période de fermeture ou protégé. La règle vient du tableau sur ton iPhone, jamais de l'IA. Partout ailleurs, l'app affiche « règles non vérifiées » ; carnet, estimation de l'espèce, réglette et statistiques fonctionnent normalement. Tu peux ajouter la règle de ton club ou de ton plan d'eau. Sans garantie et sans valeur d'autorisation : la réglementation locale et ta carte de pêche priment.
+Pour l'instant, les tableaux de règles ne couvrent que cinq Länder allemands : Bavière, Bade-Wurtemberg, Hesse, Basse-Saxe et Rhénanie-du-Nord-Westphalie, avec un lien vers la source officielle. Les valeurs ont été comparées au texte officiel, sauf pour le Bade-Wurtemberg. Vérifie auprès des autorités avant de décider. L'app t'avertit si, selon le tableau, le poisson est trop petit, en période de fermeture ou protégé. La règle vient du tableau sur ton iPhone, jamais de l'IA. Partout ailleurs, l'app affiche « règles non vérifiées » ; le reste fonctionne normalement. Si tu veux, l'app te rappelle les fermetures de tes espèces cibles (sauf Bade-Wurtemberg). Tu peux ajouter la règle de ton club ou de ton plan d'eau. Sans garantie et sans valeur d'autorisation : la réglementation locale et ta carte de pêche priment.
 
 TON CARNET
 • Prises par journée de pêche avec plan d'eau, appât et météo, filtre par espèce, modifiables à tout moment.
 • Records personnels par espèce (longueur mesurée uniquement) et statistiques d'appâts : ce qui marche vraiment chez toi.
 • Heures de touche tirées de tes propres prises, selon l'heure et la pression. Aucune prévision inventée.
 • Bilan annuel par plan d'eau et par espèce, à partager.
-• « Au bord de l'eau aujourd'hui » : règle le plan d'eau et l'appât une fois, chaque prise les reprend.
+• Plan d'eau et appât saisis une fois, chaque prise du jour les reprend.
+• Carte de tes coins, rien que pour toi (lieu arrondi à environ 1 km).
+• Pas de réseau ? Note la prise sans photo.
 
 BON À SAVOIR
 • Pas de compte, pas de pub, pas de pistage, pas de communauté. Ton carnet est enregistré uniquement sur ton iPhone.
@@ -199,7 +205,7 @@ Pas dans les mots-clés car déjà dans le nom ou le sous-titre : Finmetra, carn
 
 **Texto promocional (146):** Haz una foto a tu captura: especie y longitud estimadas sobre una regla digital y todo en tu diario privado. Sin cuenta y sin suscripción semanal.
 
-**Descripción (3565):**
+**Descripción (3910):**
 
 Finmetra es tu diario de pesca privado. Fotografías la captura, la app estima especie y longitud, te las muestra sobre una regla digital y guarda la captura con el lugar de pesca y el cebo.
 
@@ -210,14 +216,16 @@ ASÍ FUNCIONA
 • Anótala: lugar de pesca, cebo, sacrificada o devuelta al agua.
 
 TALLAS MÍNIMAS Y VEDAS
-De momento, las tablas de normas solo cubren cinco estados federados alemanes: Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia, con enlace a la fuente oficial. Los valores aún no están confirmados con el texto oficial; compáralos allí antes de decidir. La app te avisa si, según la tabla, el pez no da la talla, está en veda o está protegido. La norma sale de la tabla de tu iPhone, nunca de la IA. En el resto de lugares la app muestra «normas no comprobadas»; el diario, la estimación de especie, la regla digital y las estadísticas funcionan igual. Puedes añadir la norma de tu club o de tu coto. Sin garantía y sin valor de permiso: mandan la normativa local y tu licencia.
+De momento, las tablas de normas solo cubren cinco estados federados alemanes: Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia, con enlace a la fuente oficial. En cuatro de ellos los valores se han comparado con el texto oficial, en Baden-Wurtemberg todavía no, y la app lo indica. Compruébalo con la autoridad antes de decidir. La app te avisa si, según la tabla, el pez no da la talla, está en veda o está protegido. La norma sale de la tabla de tu iPhone, nunca de la IA. En el resto de lugares la app muestra «normas sin comprobar»; el diario, la estimación de especie, la regla digital y las estadísticas funcionan igual. Si quieres, la app te recuerda las vedas de tus especies objetivo (no en Baden-Wurtemberg). Puedes añadir la norma de tu club o de tu coto. Sin garantía y sin valor de permiso: mandan la normativa local y tu licencia.
 
 TU DIARIO
 • Capturas por jornada con lugar, cebo y tiempo, filtro por especie, editables cuando quieras.
 • Récords personales por especie (solo con longitud medida) y estadística de cebos: lo que de verdad te funciona.
 • Horas de picada según tus propias capturas, por hora del día y presión. Ninguna previsión inventada.
 • Resumen anual por lugar y especie para compartir.
-• «Hoy en el agua»: elige lugar y cebo una vez y cada captura los recoge.
+• Anota lugar y cebo una vez y cada captura del día los recoge.
+• Mapa de tus puestos: solo tus capturas con ubicación, redondeada a 1 km aproximadamente. Nadie más lo ve.
+• ¿Sin cobertura? Registra la captura sin foto; la tabla de normas está en tu iPhone.
 
 BUENO SABER
 • Sin cuenta, sin anuncios, sin rastreo, sin comunidad. Tu diario se guarda solo en tu iPhone.
@@ -247,7 +255,7 @@ No están en las palabras clave porque ya figuran en nombre o subtítulo: Finmet
 
 **Testo promozionale (148):** Fotografa la cattura: specie e lunghezza stimate su un metro digitale e tutto nel tuo diario privato. Senza account e senza abbonamento settimanale.
 
-**Descrizione (3604):**
+**Descrizione (3973):**
 
 Finmetra è il tuo diario di pesca privato. Fotografi la cattura, l'app stima specie e lunghezza, te le mostra su un metro digitale e salva la cattura con spot ed esca.
 
@@ -258,14 +266,16 @@ COME FUNZIONA
 • Registra: spot, esca, trattenuto o rilasciato.
 
 MISURE MINIME E PERIODI DI DIVIETO
-Per ora le tabelle delle regole coprono solo cinque Länder tedeschi: Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia, con il link alla fonte ufficiale. I valori non sono ancora confermati sul testo ufficiale; confrontali lì prima di decidere. L'app ti avvisa se, secondo la tabella, il pesce è sotto misura, in periodo di divieto o protetto. La regola arriva dalla tabella sul tuo iPhone, mai dall'IA. Altrove l'app mostra «regole non verificate»; diario, stima della specie, metro digitale e statistiche funzionano lo stesso. Puoi aggiungere la regola del tuo club o del tuo spot. Senza garanzia e non vale come permesso: contano il regolamento locale e la tua licenza.
+Per ora le tabelle delle regole coprono solo cinque Länder tedeschi: Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia, con il link alla fonte ufficiale. Per quattro di essi i valori sono stati confrontati con il testo ufficiale, per il Baden-Württemberg non ancora, e l'app lo indica. Verifica presso l'autorità prima di decidere. L'app ti avvisa se, secondo la tabella, il pesce è sotto misura, in periodo di divieto o protetto. La regola arriva dalla tabella sul tuo iPhone, mai dall'IA. Altrove l'app mostra «regole non controllate»; diario, stima della specie, metro digitale e statistiche funzionano lo stesso. Se vuoi, l'app ti ricorda i periodi di divieto delle tue specie target (non nel Baden-Württemberg). Puoi aggiungere la regola del tuo club o del tuo spot. Senza garanzia e non vale come permesso: contano il regolamento locale e la tua licenza.
 
 IL TUO DIARIO
 • Catture per giornata con spot, esca e meteo, filtro per specie, modificabili quando vuoi.
 • Record personali per specie (solo con lunghezza misurata) e statistiche delle esche: cosa funziona davvero per te.
 • Orari di abboccata dalle tue catture, per fascia oraria e pressione. Nessuna previsione inventata.
 • Riepilogo annuale per spot e specie da condividere.
-• «Oggi in acqua»: imposti spot ed esca una volta e ogni cattura li riprende.
+• Inserisci spot ed esca una volta e ogni cattura del giorno li riprende.
+• Mappa dei tuoi posti: solo le tue catture con luogo, arrotondato a circa 1 km. Nessun altro la vede.
+• Senza rete? Registra la cattura senza foto; la tabella delle regole è sul tuo iPhone.
 
 BUONO A SAPERSI
 • Niente account, pubblicità, tracciamento o community. Il tuo diario è salvato solo sul tuo iPhone.
@@ -295,7 +305,7 @@ Non nelle parole chiave perché già nel nome o nel sottotitolo: Finmetra, diari
 
 **Texto promocional (141):** Fotografa a tua captura: espécie e comprimento estimados numa régua digital e tudo no teu diário privado. Sem conta e sem subscrição semanal.
 
-**Descrição (3587):**
+**Descrição (3912):**
 
 O Finmetra é o teu diário de pesca privado. Fotografas a captura, a app estima a espécie e o comprimento, mostra-os numa régua digital e guarda a captura com o local de pesca e o isco.
 
@@ -306,14 +316,16 @@ COMO FUNCIONA
 • Regista: local, isco, levado ou devolvido à água.
 
 TAMANHOS MÍNIMOS E DEFESOS
-Por agora, as tabelas de regras abrangem apenas cinco estados federados alemães: Baviera, Bade-Vurtemberga, Hesse, Baixa Saxónia e Renânia do Norte-Vestefália, com ligação à fonte oficial. Os valores ainda não estão confirmados no texto oficial; compara-os lá antes de decidires. A app avisa se, segundo a tabela, o peixe não tiver o tamanho, estiver em defeso ou for protegido. A regra vem da tabela no teu iPhone, nunca da IA. Nos outros sítios a app mostra «regras não verificadas»; o diário, a estimativa da espécie, a régua digital e as estatísticas funcionam na mesma. Podes acrescentar a regra do teu clube ou do teu local. Sem garantia e sem valor de licença: valem a regulamentação local e a tua licença.
+Por agora, as tabelas de regras abrangem apenas cinco estados federados alemães: Baviera, Bade-Vurtemberga, Hesse, Baixa Saxónia e Renânia do Norte-Vestefália, com ligação à fonte oficial. Em quatro deles os valores foram comparados com o texto oficial, em Bade-Vurtemberga ainda não, e a app indica-o. Confirma junto da autoridade antes de decidires. A app avisa se, segundo a tabela, o peixe não tiver o tamanho, estiver em defeso ou for protegido. A regra vem da tabela no teu iPhone, nunca da IA. Nos outros sítios a app mostra «regras não verificadas»; o diário, a estimativa da espécie, a régua digital e as estatísticas funcionam na mesma. Se quiseres, a app lembra-te dos defesos das tuas espécies-alvo (não em Bade-Vurtemberga). Podes acrescentar a regra do teu clube ou do teu local. Sem garantia e sem valor de licença: valem a regulamentação local e a tua licença.
 
 O TEU DIÁRIO
 • Capturas por dia de pesca com local, isco e tempo, filtro por espécie, editáveis quando quiseres.
 • Recordes pessoais por espécie (só com comprimento medido) e estatística de iscos: o que resulta mesmo contigo.
 • Horas de picada a partir das tuas capturas, por hora do dia e pressão. Nenhuma previsão inventada.
 • Resumo anual por local e espécie para partilhar.
-• «Hoje à beira de água»: escolhe local e isco uma vez e cada captura fica com eles.
+• Indica local e isco uma vez e cada captura do dia fica com eles.
+• Mapa dos teus pesqueiros: só as tuas capturas com lugar, arredondado a cerca de 1 km. Mais ninguém o vê.
+• Sem rede? Regista a captura sem foto; a tabela de regras está no teu iPhone.
 
 BOM SABER
 • Sem conta, sem anúncios, sem rastreio, sem comunidade. O teu diário fica guardado apenas no teu iPhone.
@@ -343,7 +355,7 @@ Não estão nas palavras-chave por já constarem do nome ou do subtítulo: Finme
 
 **Promotietekst (146):** Fotografeer je vangst, zie soort en lengte als schatting op een digitale meetlat en houd een privé logboek bij. Geen account, geen weekabonnement.
 
-**Beschrijving (3522):**
+**Beschrijving (3854):**
 
 Finmetra is je privé visdagboek. Je fotografeert je vangst, de app schat soort en lengte, toont ze op een digitale meetlat en zet de vangst met water en aas in je eigen logboek.
 
@@ -354,14 +366,16 @@ ZO WERKT HET
 • Noteer: water, aas, meegenomen of teruggezet.
 
 MINIMUMMATEN EN GESLOTEN TIJDEN
-Regeltabellen zijn er voorlopig alleen voor vijf Duitse deelstaten: Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen, met link naar de officiële bron. De waarden zijn nog niet bevestigd aan de hand van de officiële tekst; vergelijk ze daar voordat je beslist. De app waarschuwt als de vis volgens de tabel ondermaats is, in de gesloten tijd valt of beschermd is. De regel komt uit de tabel op je iPhone, nooit van de AI. Overal elders toont de app „regels niet gecontroleerd”; logboek, soortschatting, meetlat en statistieken werken gewoon. Je kunt de regel van je vereniging of je water zelf toevoegen. Zonder garantie en geen vergunning: lokale regels en je vispas gaan voor.
+Regeltabellen zijn er voorlopig alleen voor vijf Duitse deelstaten: Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen, met link naar de officiële bron. Voor vier daarvan zijn de waarden met de officiële tekst vergeleken, voor Baden-Württemberg nog niet; dat staat erbij. Controleer het bij de instantie voordat je beslist. De app waarschuwt als de vis volgens de tabel ondermaats is, in de gesloten tijd valt of beschermd is. De regel komt uit de tabel op je iPhone, nooit van de AI. Overal elders toont de app „regels niet gecontroleerd”; logboek, soortschatting, meetlat en statistieken werken gewoon. Als je wilt, herinnert de app je aan gesloten tijden van je doelsoorten (niet in Baden-Württemberg). Je kunt de regel van je vereniging of je water zelf toevoegen. Zonder garantie en geen vergunning: lokale regels en je vispas gaan voor.
 
 JE LOGBOEK
 • Vangsten per visdag met water, aas en weer, filter op soort, altijd te wijzigen.
 • Persoonlijke records per soort (alleen met gemeten lengte) en aasstatistiek: wat bij jou echt vangt.
-• Beettijden uit je eigen vangsten, naar tijdstip en luchtdruk. Geen verzonnen voorspelling.
+• Bijttijden uit je eigen vangsten, naar tijdstip en luchtdruk. Geen verzonnen voorspelling.
 • Jaaroverzicht per water en soort om te delen.
-• „Vandaag aan het water”: stel water en aas één keer in, elke vangst neemt ze over.
+• Vul water en aas één keer in, elke vangst van die dag neemt ze over.
+• Kaart van je stekken: alleen je eigen vangsten met plaats, afgerond op ongeveer 1 km. Niemand anders ziet die.
+• Geen bereik? Noteer de vangst zonder foto; de regeltabel staat op je iPhone.
 
 GOED OM TE WETEN
 • Geen account, geen advertenties, geen tracking, geen community. Je logboek wordt alleen op je iPhone bewaard.
@@ -391,7 +405,7 @@ Niet in de trefwoorden omdat ze al in naam of ondertitel staan: Finmetra, vislog
 
 **Tekst promocyjny (146):** Zrób zdjęcie połowu: gatunek i długość jako szacunek na cyfrowej miarce, a wszystko w prywatnym dzienniku. Bez konta, bez abonamentu tygodniowego.
 
-**Opis (3551):**
+**Opis (3898):**
 
 Finmetra to twój prywatny dziennik połowów. Robisz zdjęcie ryby, aplikacja szacuje gatunek i długość, pokazuje je na cyfrowej miarce i zapisuje połów razem z łowiskiem i przynętą.
 
@@ -402,14 +416,16 @@ JAK TO DZIAŁA
 • Zapisz: łowisko, przynęta, zabrana czy wypuszczona.
 
 WYMIARY OCHRONNE I OKRESY OCHRONNE
-Na razie tabele przepisów obejmują tylko pięć krajów związkowych Niemiec: Bawarię, Badenię-Wirtembergię, Hesję, Dolną Saksonię i Nadrenię Północną-Westfalię, z linkiem do źródła urzędowego. Wartości nie są jeszcze potwierdzone w tekście urzędowym; porównaj je tam, zanim zdecydujesz. Aplikacja ostrzega, gdy według tabeli ryba jest niewymiarowa, w okresie ochronnym lub pod ochroną. Przepis pochodzi z tabeli w twoim iPhonie, nigdy od AI. W innych miejscach aplikacja pokazuje „przepisy niesprawdzone”; dziennik, szacowanie gatunku, miarka i statystyki działają normalnie. Możesz dodać własny przepis koła lub łowiska. Bez gwarancji i nie zastępuje zezwolenia: pierwszeństwo mają przepisy łowiska i twoja licencja.
+Na razie tabele przepisów obejmują tylko pięć krajów związkowych Niemiec: Bawarię, Badenię-Wirtembergię, Hesję, Dolną Saksonię i Nadrenię Północną-Westfalię, z linkiem do źródła urzędowego. W czterech z nich wartości porównano z tekstem urzędowym, w Badenii-Wirtembergii jeszcze nie, i aplikacja to zaznacza. Sprawdź w urzędzie, zanim zdecydujesz. Aplikacja ostrzega, gdy według tabeli ryba jest niewymiarowa, w okresie ochronnym lub pod ochroną. Przepis pochodzi z tabeli w twoim iPhonie, nigdy od AI. W innych miejscach aplikacja pokazuje „przepisy niesprawdzone”; dziennik, szacowanie gatunku, miarka i statystyki działają normalnie. Na życzenie aplikacja przypomni o okresach ochronnych twoich gatunków docelowych (nie w Badenii-Wirtembergii). Możesz dodać własny przepis koła lub łowiska. Bez gwarancji i nie zastępuje zezwolenia: pierwszeństwo mają przepisy łowiska i twoja licencja.
 
 TWÓJ DZIENNIK
 • Połowy według dni na rybach z łowiskiem, przynętą i pogodą, filtr według gatunku, edycja w każdej chwili.
 • Osobiste rekordy dla każdego gatunku (tylko ze zmierzoną długością) i statystyka przynęt: co naprawdę u ciebie łowi.
 • Pory brań z twoich własnych połowów, według pory dnia i ciśnienia. Żadnych wymyślonych prognoz.
 • Roczne zestawienie według łowiska i gatunku do udostępnienia.
-• „Dziś nad wodą”: raz ustawiasz łowisko i przynętę, każdy połów je przejmuje.
+• Raz wpisujesz łowisko i przynętę, każdy połów tego dnia je przejmuje.
+• Mapa twoich łowisk: tylko twoje połowy z miejscem, zaokrąglonym do ok. 1 km. Nikt inny jej nie widzi.
+• Brak zasięgu? Zapisz połów bez zdjęcia; tabela przepisów jest w twoim iPhonie.
 
 DOBRZE WIEDZIEĆ
 • Bez konta, bez reklam, bez śledzenia, bez społeczności. Twój dziennik jest zapisany tylko na twoim iPhonie.
@@ -437,14 +453,13 @@ Nie ma ich w słowach kluczowych, bo są już w nazwie lub podtytule: Finmetra, 
 
 | Produkt | Kennung | Preis | Gratiszeit |
 | --- | --- | --- | --- |
-| Jahresabo | `fangbuch.premium.yearly` | **Vorschlag: 24,99 € pro Jahr** (aus `APP.md`, nicht entschieden) | **7 Tage**, nur für neue Abonnenten (laut Code) |
-| Monatsabo | `fangbuch.premium.monthly` | **Vorschlag: 4,99 € pro Monat** (aus `APP.md`, nicht entschieden) | keine (Vorschlag, wie bei Wiederwert) |
+| Jahresabo | `fangbuch.premium.yearly` | **Vorschlag: 24,99 € pro Jahr** (`Recipe.swift` nennt ihn „entschieden“, in App Store Connect abgleichen) | **7 Tage**, nur für neue Abonnenten (laut Code) |
+| Monatsabo | `fangbuch.premium.monthly` | **Vorschlag: 4,99 € pro Monat** (`Recipe.swift` nennt ihn „entschieden“, in App Store Connect abgleichen) | keine (Vorschlag, wie bei Wiederwert) |
 
 Abgleich mit der App:
 - `Sources/Recipe.swift`: beide Kennungen stimmen, `weeklyID: nil` (kein Wochenabo), `freeScans: 3`, `trialDays: 7`.
-- **Widerspruch:** `APP.md` nennt „3 Tage gratis“, der Code sagt 7. Maßgeblich ist der Code; der Store-Text sagt 7 Tage.
-  `APP.md` bei Gelegenheit berichtigen (nicht in diesem Auftrag). Die Bezahlseite nimmt die Testtage ohnehin aus dem Apple-Angebot
-  in App Store Connect, darum dort 7 Tage für das Jahresabo eintragen.
+- Testzeit: `APP.md` und Code sagen beide 7 Tage. Die Bezahlseite nimmt die Testtage aus dem Apple-Angebot, darum dort 7 Tage für das
+  Jahresabo eintragen.
 - Gratis ohne Abo: 3 Fänge bestimmen (Bezahlseite: „Fischart bestimmen 3×“, „Schonmaß und Schonzeit laut Tabelle“ ohne Grenze); Fangbuch, Rekorde,
   Köder-Statistik und Fangliste bleiben ohne Abo nutzbar („✓“ in der Gratis-Spalte).
 - Gerechnet: 24,99 € im Jahr sind 2,08 € im Monat, also günstiger als 4,99 €. Ein Schild „günstiger pro Monat“ wäre wahr.
@@ -458,16 +473,16 @@ Abgleich mit der App:
 
 | Sprache | Name der Abo-Gruppe | Jahresabo, Anzeigename | Monatsabo, Anzeigename | Beschreibung (beide) |
 | --- | --- | --- | --- | --- |
-| Deutsch | Fangbuch Premium | Fangbuch Premium (Jahr) | Fangbuch Premium (Monat) | Weitere Fänge bestimmen und messen |
-| English | Fangbuch Premium | Fangbuch Premium (yearly) | Fangbuch Premium (monthly) | Identify and measure more catches |
-| Français | Fangbuch Premium | Fangbuch Premium (annuel) | Fangbuch Premium (mensuel) | Identifie et mesure plus de prises |
-| Español | Fangbuch Premium | Fangbuch Premium (anual) | Fangbuch Premium (mensual) | Identifica y mide más capturas |
-| Italiano | Fangbuch Premium | Fangbuch Premium (annuale) | Fangbuch Premium (mensile) | Riconosci e misura altre catture |
-| Português | Fangbuch Premium | Fangbuch Premium (anual) | Fangbuch Premium (mensal) | Identifica e mede mais capturas |
-| Nederlands | Fangbuch Premium | Fangbuch Premium (jaar) | Fangbuch Premium (maand) | Herken en meet meer vangsten |
-| Polski | Fangbuch Premium | Fangbuch Premium (rok) | Fangbuch Premium (miesiąc) | Rozpoznawaj i mierz więcej ryb |
+| Deutsch | Finmetra Plus | Finmetra Plus (Jahr) | Finmetra Plus (Monat) | Weitere Fänge bestimmen und messen |
+| English | Finmetra Plus | Finmetra Plus (yearly) | Finmetra Plus (monthly) | Identify and measure more catches |
+| Français | Finmetra Plus | Finmetra Plus (annuel) | Finmetra Plus (mensuel) | Identifie et mesure plus de prises |
+| Español | Finmetra Plus | Finmetra Plus (anual) | Finmetra Plus (mensual) | Identifica y mide más capturas |
+| Italiano | Finmetra Plus | Finmetra Plus (annuale) | Finmetra Plus (mensile) | Riconosci e misura altre catture |
+| Português | Finmetra Plus | Finmetra Plus (anual) | Finmetra Plus (mensal) | Identifica e mede mais capturas |
+| Nederlands | Finmetra Plus | Finmetra Plus (jaar) | Finmetra Plus (maand) | Herken en meet meer vangsten |
+| Polski | Finmetra Plus | Finmetra Plus (rok) | Finmetra Plus (miesiąc) | Rozpoznawaj i mierz więcej ryb |
 
-Alle Anzeigenamen haben höchstens 30 Zeichen, alle Beschreibungen höchstens 45 Zeichen (Apple-Grenze).
+In der App heißt das Abo „Finmetra Plus“ (`me.plus`). Alle Anzeigenamen haben höchstens 30 Zeichen, alle Beschreibungen höchstens 45 Zeichen (Apple-Grenze).
 Einführungsangebot: Jahresabo 7 Tage gratis, nur neue Abonnenten; Monatsabo keines.
 
 ## Store-Bilder (Plan vom 14.12.2026)
@@ -477,12 +492,12 @@ Sechs Bilder, Hochformat. Die ersten drei stehen in der Suche neben dem Namen un
 
 | Nr. | Zeile in `screenshots.txt` | Zeigt |
 | --- | --- | --- |
-| 1 | `4-fangkarte` | Fangkarte: Foto, geschätzte Art, Länge als Balken auf dem Messbrett mit Schätzspanne, Schonmaß aus der Tabelle |
-| 2 | `10-messwert-bestaetigen` | Selbst gemessene Länge eintragen, Einordnung rechnet neu |
-| 3 | `5-fangbuch` | Fangbuch nach Angeltagen mit Gewässer und Köder |
-| 4 | `6-rekorde` | Persönliche Rekorde je Art und Köder-Statistik |
-| 5 | `10-schonzeiten` (DE) / `3-am-wasser` (alle anderen Sprachen) | DE: Schonzeiten-Kalender mit dem Satz „noch nicht am amtlichen Text bestätigt“. Sonst: „Heute am Wasser“ mit Gewässer und Köder |
-| 6 | `3-beisszeit` | Beißzeit aus den eigenen Fängen (Tageszeit, Luftdruck) |
+| 1 | `03-fangkarte` | Fangkarte: Foto, geschätzte Art, Länge als Balken auf dem Messbrett mit Schätzspanne, Schonmaß aus der Tabelle |
+| 2 | `11-nachmessen` | Selbst gemessene Länge eintragen, Einordnung rechnet neu |
+| 3 | `14-fangbuch` | Fangbuch nach Angeltagen mit Gewässer und Köder |
+| 4 | `05-rekorde` | Persönliche Rekorde je Art und Köder-Statistik |
+| 5 | `29-schonzeit-kalender` (DE) / `02-heute` (alle anderen Sprachen) | DE: Schonzeiten-Kalender Bayern. Sonst: „Heute“ mit Gewässer und Köder |
+| 6 | `13-beisszeit` | Beißzeit aus den eigenen Fängen (Tageszeit, Luftdruck) |
 
 Überschriften je Sprache (höchstens etwa sechs Wörter; zweite Zeile klein, wo angegeben):
 
@@ -492,7 +507,7 @@ Sechs Bilder, Hochformat. Die ersten drei stehen in der Suche neben dem Namen un
 | 2 | Selbst messen, sofort neu eingeordnet | Measure it, check it again | Mesure, revérifie aussitôt | Mide y vuelve a comprobar |
 | 3 | Dein Fangbuch, nur auf dem iPhone | Your logbook, only on your iPhone | Ton carnet, sur ton iPhone | Tu diario, solo en tu iPhone |
 | 4 | Rekorde und was wirklich fängt | Personal bests and what works | Records et appâts qui marchent | Récords y cebos que funcionan |
-| 5 | Schonzeiten im Überblick · *Tabellenwerte, noch nicht bestätigt* | Set water and bait once | Plan d'eau et appât en un geste | Lugar y cebo, una sola vez |
+| 5 | Schonzeiten im Überblick · *Tabellenwerte, ohne Gewähr* | Set water and bait once | Plan d'eau et appât en un geste | Lugar y cebo, una sola vez |
 | 6 | Beißzeit aus deinen Fängen · *Keine Vorhersage* | Bite times from your catches · *Not a forecast* | Heures de touche de tes prises · *Pas une prévision* | Picadas según tus capturas · *No es una previsión* |
 
 | Nr. | Italiano | Português | Nederlands | Polski |
@@ -505,11 +520,11 @@ Sechs Bilder, Hochformat. Die ersten drei stehen in der Suche neben dem Namen un
 | 6 | Abboccate dalle tue catture · *Non è una previsione* | Picadas das tuas capturas · *Não é uma previsão* | Beettijden uit je vangsten · *Geen voorspelling* | Pory brań z twoich połowów · *To nie prognoza* |
 
 Regeln für die Bilder:
-- Bild 1 zeigt den gemeinfreien Hecht aus `Resources/DemoPhotos` (Lizenz in `LIZENZEN.md`). Auf dem Bild muss „geschätzt“ zu
-  sehen sein. Grün darf auf keinem Bild vorkommen, solange kein Tabellenwert bestätigt ist.
+- Bild 1 zeigt die Beispiel-Forelle aus `Resources/DemoPhotos` (mit KI erzeugt, `LIZENZEN.md`), klein als „Beispielbild“ kennzeichnen.
+  Ist die Länge geschätzt, muss „geschätzt“ zu sehen sein.
 - Bild 5 für Deutschland zeigt bayerische Regeln (Beispiel-Profil); für alle anderen Sprachen bewusst kein Regel-Bild, weil die
   Tabellen dort nicht gelten.
-- Nicht verwenden: Bezahlseite (`8-bezahlseite`, Beispielpreise), Zustimmung, Bilder mit Tastatur oder Dialog.
+- Nicht verwenden: Bezahlseite (`06-bezahlseite`, Beispielpreise), Zustimmung, Bilder mit Tastatur oder Dialog.
 - Keine Überschrift nennt einen Betrag, eine fremde App oder vergleicht mit „anderen Apps“.
 - Die Beispieldaten (`-seedDemo YES`) sind erfunden; Bild 3, 4 und 6 klein mit „Beispieldaten“ / „Sample data“ (je Sprache)
   kennzeichnen.
@@ -525,16 +540,16 @@ Zum Einfügen in App Store Connect, Feld „Notizen“ der App-Prüfung. Englisc
 No account or login is needed. There is no demo account because there are no accounts.
 
 How to see everything without buying:
-1. Start the app. The first screen shows a real example result (a pike, public-domain photo). Go through the short questions: region (choose "Bavaria" to see the rule table) and target species; both can be skipped.
-2. Tap the round "Catch" button in the middle of the tab bar. Before the first photo the app asks for consent to the AI analysis. Tap "Agree and continue to camera".
-3. Take a photo of a fish or choose one from the photo library. We attached a sample fish photo (public domain) to this submission; please save it to the photo library of the test device. The first 3 catches are free; no purchase is needed.
-4. The result shows the estimated species, an estimated length on a measuring board (only if a reference such as a tape measure is visible) together with the minimum size and closed season from the rule table and a link to the official source. Enter a measured length to see the note update (for example 40 cm for a pike in Bavaria shows "undersized, please return"). Save the catch with water and bait.
-5. Tabs "Today", "Waters", "Bite times" and "Me" (logbook, records, bait statistics, catch list export, settings) are free without a subscription.
-6. The paywall appears after the third free catch, or at any time under "Me" > "Unlock Premium". It can be closed with the X.
+1. Start the app. The first screen shows an example catch (AI-generated sample picture). Go through the short questions: region (choose "Bavaria" to see the rule table) and target species; both can be skipped.
+2. Tap "Photograph catch" on the "Today" tab. Before the first photo the app asks for consent to the AI analysis. Tap "Agree and continue to camera".
+3. Take a photo of a fish or choose one from the photo library. We attached a sample photo (pike next to a tape measure, AI-generated) to this submission; please save it to the photo library of the test device. The first 3 catches are free; no purchase is needed.
+4. The result shows the estimated species, an estimated length on a measuring board (only if a reference such as a tape measure is visible) together with the minimum size and closed season from the rule table and a link to the official source. Enter a measured length to see the note update (for example 40 cm for a pike in Bavaria shows "Below the minimum size"). Save the catch with water and bait.
+5. Tabs "Today", "Waters" (with the map of your own spots), "Bite times" and "Me" (logbook, records, bait statistics, catch list export, settings) are free without a subscription.
+6. The paywall appears after the third free catch, or at any time under "Me" > "Finmetra Plus". It can be closed with the X.
 
-What the AI does: it estimates species and length from the photo. It does not decide any rule. Minimum sizes and closed seasons come from tables built into the app for five German states (Bavaria, Baden-Württemberg, Hesse, Lower Saxony, North Rhine-Westphalia), each with its legal source and a link to the official text. These values are not yet confirmed against the full official text; the app says so and never shows a "green" result for them, only cautions (undersized, closed season, protected). All other regions show "Rules not checked yet". Every result is labelled as an estimate without guarantee and not a permission.
+What the AI does: it estimates species and length from the photo. It does not decide any rule. Minimum sizes and closed seasons come from tables built into the app for five German states (Bavaria, Baden-Württemberg, Hesse, Lower Saxony, North Rhine-Westphalia), each with its legal source and a link to the official text. The values for four states have been compared with the official text; for Baden-Württemberg they have not, the app says so and never shows a "green" result there. All other regions show "Rules not checked yet". Every result is labelled as an estimate without guarantee and not a permission.
 
-Data: The catch log is stored only on the device. For the analysis, after consent, a resized photo without location or camera metadata, plus language, region, target species and an optional note, is sent through our relay (Cloudflare Workers, stores nothing) to OpenAI. Without consent nothing is sent; consent can be withdrawn under "Me". Separately, if the user allows location "while using", the app sends the approximate location (rounded to about 1 km) once to Apple WeatherKit when a fresh catch is saved, to add the weather; location is never sent to the AI service and the app has no map. No ads, no tracking, no third-party analytics, no community or user-generated content shared with others.
+Data: The catch log is stored only on the device. For the analysis, after consent, a resized photo without location or camera metadata, plus language, region, target species and an optional note, is sent through our relay (Cloudflare Workers, stores nothing) to OpenAI. Without consent nothing is sent; consent can be withdrawn under "Me". Separately, if the user allows location "while using", the app sends the approximate location (rounded to about 1 km) once to Apple WeatherKit when a fresh catch is saved, to add the weather; location is never sent to the AI service. The map of the user's own spots uses Apple Maps and shows only the user's own catches (place rounded to about 1 km, stored on the device). No ads, no tracking, no third-party analytics, no community or user-generated content shared with others.
 
 Subscriptions (auto-renewable, one group, two products, no weekly plan, no consumables): fangbuch.premium.yearly, [PRICE AS SET IN APP STORE CONNECT] per year with a 7-day free trial for new subscribers; fangbuch.premium.monthly, [PRICE AS SET IN APP STORE CONNECT] per month, no trial. The paywall shows price, period, trial length, date of first charge, restore purchases, terms of use and privacy policy. Restore and manage/cancel are also under "Me".
 
@@ -545,16 +560,16 @@ Fair-use limit (stated on the paywall and in the description): with a subscripti
 Kein Konto und keine Anmeldung nötig. Es gibt kein Demo-Konto, weil es keine Konten gibt.
 
 So sieht der Prüfer alles ohne Kauf:
-1. App starten. Die erste Seite zeigt ein echtes Beispiel-Ergebnis (Hecht, gemeinfreies Foto). Die kurzen Fragen durchgehen: Region („Bayern“ wählen, um die Regel-Tabelle zu sehen) und Zielfische; beides lässt sich überspringen.
-2. Den runden Knopf „Fang“ in der Mitte der Menüleiste antippen. Vor dem ersten Foto fragt die App nach der Zustimmung zur KI-Auswertung. „Einverstanden, weiter zur Kamera“ antippen.
-3. Einen Fisch fotografieren oder ein Foto aus der Mediathek wählen. Ein gemeinfreies Beispielfoto hängt an der Einreichung; bitte auf dem Testgerät in die Mediathek sichern. Die ersten 3 Fänge sind gratis, ein Kauf ist nicht nötig.
-4. Das Ergebnis zeigt die geschätzte Art, die geschätzte Länge auf dem Messbrett (nur wenn ein Bezug wie ein Maßband zu sehen ist) sowie Schonmaß und Schonzeit aus der Regel-Tabelle mit Verweis auf die amtliche Stelle. Gemessene Länge eintragen, dann ändert sich der Hinweis (zum Beispiel 40 cm beim Hecht in Bayern: „untermaßig, zurücksetzen“). Fang mit Gewässer und Köder speichern.
-5. Die Reiter „Heute“, „Gewässer“, „Beißzeit“ und „Ich“ (Fangbuch, Rekorde, Köder-Statistik, Fangliste, Einstellungen) gehen ohne Abo.
-6. Die Bezahlseite erscheint nach dem dritten Gratis-Fang oder jederzeit unter „Ich“ > „Premium freischalten“. Sie lässt sich mit dem X schließen.
+1. App starten. Die erste Seite zeigt einen Beispielfang (mit KI erzeugtes Beispielbild). Die kurzen Fragen durchgehen: Region („Bayern“ wählen, um die Regel-Tabelle zu sehen) und Zielfische; beides lässt sich überspringen.
+2. Auf „Heute“ den Knopf „Fang fotografieren“ antippen. Vor dem ersten Foto fragt die App nach der Zustimmung zur KI-Auswertung. „Einverstanden, weiter zur Kamera“ antippen.
+3. Einen Fisch fotografieren oder ein Foto aus der Mediathek wählen. Ein Beispielfoto (Hecht am Maßband, mit KI erzeugt) hängt an der Einreichung; bitte auf dem Testgerät in die Mediathek sichern. Die ersten 3 Fänge sind gratis, ein Kauf ist nicht nötig.
+4. Das Ergebnis zeigt die geschätzte Art, die geschätzte Länge auf dem Messbrett (nur wenn ein Bezug wie ein Maßband zu sehen ist) sowie Schonmaß und Schonzeit aus der Regel-Tabelle mit Verweis auf die amtliche Stelle. Gemessene Länge eintragen, dann ändert sich der Hinweis (zum Beispiel 40 cm beim Hecht in Bayern: „Unter dem Schonmaß“). Fang mit Gewässer und Köder speichern.
+5. Die Reiter „Heute“, „Gewässer“ (mit der Karte der eigenen Fangplätze), „Beißzeit“ und „Ich“ (Fangbuch, Rekorde, Köder-Statistik, Fangliste, Einstellungen) gehen ohne Abo.
+6. Die Bezahlseite erscheint nach dem dritten Gratis-Fang oder jederzeit unter „Ich“ > „Finmetra Plus“. Sie lässt sich mit dem X schließen.
 
-Was die KI tut: Sie schätzt Art und Länge aus dem Foto. Sie entscheidet keine Regel. Schonmaß und Schonzeit kommen aus Tabellen in der App für fünf Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen, Nordrhein-Westfalen), jeweils mit Rechtsquelle und Verweis auf den amtlichen Text. Diese Werte sind noch nicht am amtlichen Volltext bestätigt; die App sagt das und zeigt dafür nie Grün, nur Warnungen (untermaßig, Schonzeit, geschont). Alle anderen Regionen zeigen „Regeln noch nicht geprüft“. Jedes Ergebnis ist als Schätzung ohne Gewähr gekennzeichnet und keine Erlaubnis.
+Was die KI tut: Sie schätzt Art und Länge aus dem Foto. Sie entscheidet keine Regel. Schonmaß und Schonzeit kommen aus Tabellen in der App für fünf Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen, Nordrhein-Westfalen), jeweils mit Rechtsquelle und Verweis auf den amtlichen Text. Für vier Länder sind die Werte mit dem amtlichen Text verglichen; für Baden-Württemberg nicht, dort sagt die App das und zeigt nie Grün. Alle anderen Regionen zeigen „Regeln noch nicht geprüft“. Jedes Ergebnis ist als Schätzung ohne Gewähr gekennzeichnet und keine Erlaubnis.
 
-Daten: Das Fangbuch wird nur auf dem Gerät gespeichert. Zur Auswertung gehen nach Zustimmung ein verkleinertes Foto ohne Orts- und Kameradaten sowie Sprache, Region, Zielfische und eine freiwillige Notiz über unseren Vermittler (Cloudflare Workers, speichert nichts) an OpenAI. Ohne Zustimmung wird nichts gesendet; die Zustimmung lässt sich unter „Ich“ zurücknehmen. Getrennt davon: Erlaubt der Nutzer den Standort „beim Benutzen“, sendet die App beim Speichern eines frischen Fangs einmal den ungefähren Ort (auf etwa 1 km gerundet) an Apple WeatherKit, um das Wetter einzutragen. An den KI-Dienst geht nie ein Standort, eine Karte gibt es nicht. Keine Werbung, kein Tracking, keine Analyse-Werkzeuge, keine Community und keine Inhalte, die andere Nutzer sehen.
+Daten: Das Fangbuch wird nur auf dem Gerät gespeichert. Zur Auswertung gehen nach Zustimmung ein verkleinertes Foto ohne Orts- und Kameradaten sowie Sprache, Region, Zielfische und eine freiwillige Notiz über unseren Vermittler (Cloudflare Workers, speichert nichts) an OpenAI. Ohne Zustimmung wird nichts gesendet; die Zustimmung lässt sich unter „Ich“ zurücknehmen. Getrennt davon: Erlaubt der Nutzer den Standort „beim Benutzen“, sendet die App beim Speichern eines frischen Fangs einmal den ungefähren Ort (auf etwa 1 km gerundet) an Apple WeatherKit, um das Wetter einzutragen. An den KI-Dienst geht nie ein Standort. Die Karte der eigenen Fangplätze nutzt Apple-Karten und zeigt nur eigene Fänge (Ort auf etwa 1 km gerundet, nur auf dem Gerät). Keine Werbung, kein Tracking, keine Analyse-Werkzeuge, keine Community und keine Inhalte, die andere Nutzer sehen.
 
 Abos (verlängern sich automatisch, eine Gruppe, zwei Produkte, kein Wochenabo, keine Verbrauchskäufe): fangbuch.premium.yearly, [PREIS WIE IN APP STORE CONNECT] pro Jahr mit 7 Tagen gratis für neue Abonnenten; fangbuch.premium.monthly, [PREIS WIE IN APP STORE CONNECT] pro Monat, ohne Gratiszeit. Die Bezahlseite zeigt Preis, Zeitraum, Länge der Gratiszeit, Tag der ersten Abbuchung, „Käufe wiederherstellen“, Nutzungsbedingungen und Datenschutz. Wiederherstellen und Abo verwalten oder kündigen stehen auch unter „Ich“.
 
@@ -566,7 +581,7 @@ Faire Obergrenze (steht auf der Bezahlseite und in der Beschreibung): mit Abo bi
   App Store läuft immer die echte Auswertung (das eingebaute Beispiel-Ergebnis greift nur, wenn der Vermittler nicht eingerichtet
   ist); ohne Fischfoto sieht der Prüfer kein Ergebnis.
 - Die Auswertung muss beim Prüfer laufen: Vermittler veröffentlicht, Guthaben beim KI-Dienst aufgeladen.
-- Am iPhone nachsehen: Wo genau „Premium freischalten“ unter „Ich“ steht, ob die Mediathek-Auswahl in der Kamera vorhanden ist,
+- Am iPhone nachsehen: Ob die Mediathek-Auswahl in der Kamera vorhanden ist,
   und ob die Bezahlseite wirklich nach dem dritten Fang erscheint. Wortlaut dann angleichen.
 
 ## Offene Punkte
@@ -574,28 +589,22 @@ Faire Obergrenze (steht auf der Bezahlseite und in der Beschreibung): mit Abo bi
 1. **Name und Marke prüfen (Niels):** „Fangbuch“ ist ein gängiges deutsches Wort; ob der Name im App Store frei ist und ob eine
    eingetragene Marke entgegensteht, zeigt erst App Store Connect bzw. eine Markensuche (DPMA, EUIPO). Die Namens-Zusätze
    („Fische bestimmen“, „Fish ID & Catch Log“ …) sind Vorschläge.
-2. **Standort (Widerspruch):** Der Auftrag und `LEITBILD.md` sagen „ohne Standort“, `APP.md` sagt „Kein Standort-Zugriff“. Die App
-   fragt aber für das Wetter zum Fang nach der Standort-Freigabe „beim Benutzen“ (`project.yml`: `NSLocationWhenInUseUsageDescription`,
-   `CatchWeather.swift`) und sendet den gerundeten Ort an Apples Wetterdienst. Der Store-Text sagt das ehrlich. Entscheidung des
-   Inhabers: so lassen (dann `APP.md` Abschnitt „Besonderheiten“ berichtigen) oder Wetter ohne Standort.
-3. **Datenschutzseite unvollständig:** `docs/fangbuch/privacy.html` (Stand 28.11.) nennt das Wetter zum Fang und den Ort an Apple
-   WeatherKit nicht, und der englische Teil sagt pauschal „Everything you log stays on your iPhone“. Beides vor dem Einreichen
-   anpassen; außerdem fehlen dort noch Name und Anschrift (Niels). Auch Sprache und Land werden laut `APP.md` mitgesendet.
+2. **Standort:** erledigt, `APP.md` und Datenschutzseite nennen Wetter, Karte und gerundeten Ort. Name und Anschrift in
+   `docs/fangbuch/privacy.html` fehlen noch (Niels).
+3. **„Gestaltung zum Testen“** (`LookVariant.inThisBuild`) vor dem Einreichen auf `false` stellen, sonst sieht die Apple-Prüfung den Umschalter.
 4. **App-Datenschutz in App Store Connect:** Vorschlag: Nutzerinhalte (Fotos), Geräte-ID (zufällige Kennung) und ungefährer Standort (nur WeatherKit) für die
    App-Funktion, nicht mit der Person verknüpft, kein Tracking. Die Datenschutz-Datei nennt Fotos und Geräte-ID ebenso.
-5. **Endpreis:** Vorschlag 24,99 € im Jahr und 4,99 € im Monat (aus `APP.md`), nicht entschieden. Testzeit laut Code 7 Tage,
-   `APP.md` sagt 3 Tage: vereinheitlichen. Ob die Monats-Variante eine Gratiszeit bekommt, legt die Einrichtung in App Store Connect fest.
+5. **Endpreis:** 24,99 € im Jahr (7 Tage gratis) und 4,99 € im Monat, in App Store Connect anlegen und abgleichen.
 6. **Erledigt (16.12.2026): „Unbegrenzt“ auf der Bezahlseite.** Faire Obergrenze wie bei Wiederwert eingebaut (`Sources/FairCap.swift`);
    Bezahlseite („bis 25/Tag“, „ohne Grenze“ für die Regel-Tabelle, ehrlicher `paywall.sub`) und Store-Text in allen acht Sprachen angeglichen.
    Offen bleibt nur die endgültige Zahl: Die Werte sind vorläufig und stehen an einer Stelle (`FairCap`); der Inhaber kann sie ändern,
    dann den Absatz PREMIUM in allen acht Sprachen mitändern.
 7. **Store-Bilder je Sprache fehlen:** Die Zeilen in `screenshots.txt` gibt es für alle acht Sprachen. Offen: aufnehmen,
    ansehen (Texte abgeschnitten?) und Überschriften setzen. Ein Werkzeug dafür gibt es im Repo nicht.
-8. **Farben:** `APP.md` nennt Schilfoliv und Blinker-Gold, `Recipe.swift` setzt seit 14.12. Seeblau und Signalorange. Für
-   Symbol und Bild-Hintergründe die Farben aus dem Code nehmen; `APP.md` nachziehen.
+8. **Farben:** Petrol auf weißem Grund, Werte in `Sources/Style/FangStyle.swift`.
 9. **Märkte:** Für Länder außerhalb Deutschlands ist der Nutzen kleiner (keine Regel-Tabelle). Ob Fangbuch zum Start in allen
    175 Ländern oder zunächst nur in DE, AT, CH erscheint, entscheidet der Inhaber. Der Text ist für beides ehrlich.
 10. **Übersetzungen gegenlesen:** FR, ES, IT, PT, NL und PL sind für den Store frei formuliert, aber nicht von Muttersprachlern
     geprüft. Fachwörter (z. B. PT „defeso“, PL „wymiar ochronny“, NL „gesloten tijd“) vor dem Einreichen einmal gegenlesen lassen.
-11. **Regel-Tabellen (wichtigster Punkt vor dem Einreichen):** Kein Eintrag ist bisher am amtlichen Volltext bestätigt. Erst vergleichen
-    (`APP.md`, „Regel-Tabellen“), dann `proofs` füllen; erst danach dürfen Grün, Prüftag und Erinnerungen wieder in diesen Text.
+11. **Regel-Tabellen (wichtigster Punkt vor dem Einreichen):** Verglichen wurde über ein Lesewerkzeug, nicht am Rohtext. Eine Stichprobe von
+    Hand an den amtlichen Seiten steht aus; Baden-Württemberg ist noch gar nicht verglichen. Bis dahin bleibt der Satz im Store-Text so.

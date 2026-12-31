@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra prend une photo de ta prise pour identifier l'espèce et sa taille.";
 "NSLocationWhenInUseUsageDescription" = "Finmetra ajoute la météo quand tu enregistres une prise. Pour cela, ta position approximative est envoyée une fois au service météo d'Apple ; elle n'est enregistrée que sur ton iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

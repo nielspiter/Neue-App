@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra hace una foto de tu captura para identificar la especie y su tamaño.";
 "NSLocationWhenInUseUsageDescription" = "Finmetra añade el tiempo al guardar una captura. Para ello, tu ubicación aproximada se envía una vez al servicio meteorológico de Apple; solo se guarda en tu iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";
