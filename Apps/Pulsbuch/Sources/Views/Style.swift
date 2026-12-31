@@ -368,50 +368,6 @@ struct UnderlineTabs<Item: Hashable>: View {
     }
 }
 
-/// Neue Gestaltung: dieselbe Auswahl als eine Leiste über die ganze Breite, das gewählte Wort im hellen Feld. Größte Schrift und lange
-/// Wörter, die nicht nebeneinander passen: wie `UnderlineTabs`.
-struct FieldTabs<Item: Hashable>: View {
-    let items: [Item]
-    let title: (Item) -> String
-    @Binding var selection: Item
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var marker
-
-    var body: some View {
-        if dynamicTypeSize > .xxLarge {
-            UnderlineTabs(items: items, title: title, selection: $selection)
-        } else {
-            row
-        }
-    }
-
-    private var row: some View {
-        HStack(spacing: 0) {
-            ForEach(items, id: \.self) { item in
-                let on = item == selection
-                Button { selection = item } label: {
-                    Text(title(item)).font(Praxis.text(17, on ? .semibold : .regular, max: 23))
-                        .foregroundStyle(on ? Praxis.ink : Praxis.mute)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background {
-                            // Ein Feld für alle: Es gleitet zum neuen Zeitraum.
-                            if on { Capsule().fill(Praxis.chosen).matchedGeometryEffect(id: "marker", in: marker) }
-                        }
-                        .padding(2)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .background(Praxis.soft, in: Capsule())
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selection)
-    }
-}
-
 /// Zeile mit Beschriftung links und Wert rechts, Linie darunter. Passt beides nicht nebeneinander, steht der Wert darunter.
 struct LedgerRow<Trailing: View>: View {
     let label: String

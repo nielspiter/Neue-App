@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 import PDFKit
 
-/// Neue Gestaltung (`LookVariant.bold`): Zeitraum als eine Leiste mit hellem Feld, darunter groß „20 von 28 Morgen im Ziel“, dann die
+/// Neue Gestaltung (`LookVariant.bold`): Unter dem Zeitraum groß „20 von 28 Morgen im Ziel“, dann die
 /// Mittel als Umschalter und das Diagramm, deutlich höher.
 /// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter. Darunter groß, an wie vielen Tagen das Mittel im Ziel lag, und das Diagramm dazu:
 /// oberer und unterer Wert in zwei Spuren, je Tag ein Punkt. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
@@ -27,7 +27,7 @@ struct ReportView: View {
 
     /// Höhen einer Spur, die größte zuerst. Die neue Gestaltung gibt dem Diagramm den Platz, der sonst über dem Knopf leer bliebe.
     static let heights: [CGFloat] = [110, 80, 30]
-    static let boldHeights: [CGFloat] = [190, 160, 130, 104, 80, 50]
+    static let boldHeights: [CGFloat] = [200, 178, 156, 130, 100, 58]
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -44,11 +44,8 @@ struct ReportView: View {
             PageHead(title: T("tab.report"), size: isBold ? 22 : 32) { EmptyView() }
             FittingPage(sizes: isLarge ? [76] : sizes) { height in
                 VStack(alignment: .leading, spacing: 20) {
-                    if isBold {
-                        FieldTabs(items: Period.allCases, title: \.title, selection: $period)
-                    } else {
-                        UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
-                    }
+                    // Unterstrichen, auch in der neuen Gestaltung: Zwei graue Umschalter übereinander sahen gleich aus.
+                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {
@@ -227,8 +224,9 @@ struct ReportView: View {
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
+            // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone, 146 ab 390 Punkten Breite.
+            let isWide = isBold && UIScreen.main.bounds.width >= 390
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : (isWide ? 46 : 40), width: isLarge ? 260 : (isWide ? 146 : 128)),
                       check: target?.check(mean) ?? TargetCheck())
         }
     }
@@ -257,15 +255,22 @@ struct ReportView: View {
     }
 
     /// Groß das Ergebnis in einem Satz, „20 von 28 Morgen im Ziel“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
-    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), über dem Diagramm bleibt nur die Einheit.
+    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), die Einheit steht rechts neben „Oben“.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
             let isLarge = dynamicTypeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: 10) {
                 if isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
-                headline(result(part, mean, values: values), isBig: height >= 80).padding(.top, isLarge || isBold ? 0 : 12)
-                if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
+                if isBold, !isLarge, target != nil, Self.split(result(part, mean, values: values)) != nil {
+                    // Der Satz steht schon oben; die Einheit teilt sich die Zeile mit „Oben“.
+                    if !isLocked {
+                        tracks(part, all: all, values: values, height: height).overlay(alignment: .topTrailing) { unit.fixedSize() }
+                    }
+                } else {
+                    headline(result(part, mean, values: values), isBig: height >= 80).padding(.top, isLarge || isBold ? 0 : 12)
+                    if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
+                }
                 if !isLocked, let target, Self.hasOver(values, part, target: target) { OverKey(target: target) }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.
@@ -273,13 +278,14 @@ struct ReportView: View {
         }
     }
 
+    private var unit: some View {
+        Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+    }
+
     /// „20 von 28“ groß, „Morgen im Ziel“ darunter. Ohne Ziel eine leise Zeile.
     @ViewBuilder
     private func headline(_ text: String, isBig: Bool) -> some View {
-        let unit = Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-        if isBold, !dynamicTypeSize.isAccessibilitySize, target != nil, Self.split(text) != nil {
-            unit.fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
-        } else if target != nil, let parts = Self.split(text) {
+        if target != nil, let parts = Self.split(text) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(parts.count).font(Praxis.text(isBig ? 60 : 44, .semibold, relativeTo: .largeTitle, max: 72)).kerning(-1).foregroundStyle(Praxis.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
