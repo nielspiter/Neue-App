@@ -440,6 +440,8 @@ final class LeichtraumTests: XCTestCase {
     func testTermsNameAmountAndInterval() {
         let yearly = PlanLine(id: "y", isYearly: true, price: "26,99 €", perMonth: "2,25 €", trialDays: 7)
         XCTAssertTrue(yearly.terms(now: .now).contains("26,99 €"))
+        XCTAssertTrue(yearly.renewalLine.contains("26,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(yearly.renewalLine, T("paywall.renewsLine"))
         XCTAssertTrue(yearly.terms(now: .now).contains(T("paywall.renews.year")))
         let monthly = PlanLine(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
         XCTAssertTrue(monthly.terms(now: .now).contains(T("paywall.first.today", "5,99 €")))

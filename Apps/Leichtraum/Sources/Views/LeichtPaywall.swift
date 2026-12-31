@@ -14,6 +14,13 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { T(isYearly ? "paywall.perYear" : "paywall.perMonth", price) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         let charge = trialDays > 0
@@ -145,6 +152,7 @@ struct LeichtPaywall: View {
                     plans
                     if !isLarge { chargeText.padding(.top, 4) }
                     buyButton.padding(.top, 10)
+                    if isLarge { renewalLine.padding(.top, 6) }
                     notNowButton
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
@@ -377,6 +385,19 @@ struct LeichtPaywall: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("paywall.notNow")
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Style.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

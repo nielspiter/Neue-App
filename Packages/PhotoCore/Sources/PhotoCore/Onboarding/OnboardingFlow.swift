@@ -187,7 +187,13 @@ public struct OnboardingFlow: View {
 
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
-        if let product = core.purchases.yearly ?? core.purchases.monthly {
+        // Automatische Bildschirmfotos zeigen überall denselben Beispielpreis wie die Bezahlseite, nicht den US-Preis des Simulators.
+        #if DEBUG
+        let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil && !core.purchases.config.yearlyID.isEmpty
+        #else
+        let isShot = false
+        #endif
+        if !isShot, let product = core.purchases.yearly ?? core.purchases.monthly {
             // Gibt es Gratis-Tage, stehen sie mit im Satz (sonst wirkt das Angebot schlechter, als es ist).
             let trial = core.purchases.trialDays(for: product)
             // Ohne Gratis-Auswertungen steht kein Gratis-Zähler im Satz.

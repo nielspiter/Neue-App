@@ -371,6 +371,7 @@
 "zone.state.started" = "Begonnen";
 "zone.state.done" = "Klaar";
 "paywall.notNow" = "Niet nu";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 
 /* Sichern und Zurücknehmen */
 "save.failed.title" = "Niet opgeslagen";
