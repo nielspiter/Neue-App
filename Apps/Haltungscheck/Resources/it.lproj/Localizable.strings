@@ -966,3 +966,16 @@
 "me.goal.short.done" = "Raggiunto";
 "angle.about" = "%@, circa";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"video.fail.pose.you" = "Non ti si vedeva bene";
+"video.film.next" = "Per il prossimo video:";
+"video.film.height" = "iPhone all’altezza dei fianchi";
+"video.film.distance" = "A due o tre metri, di lato";
+"video.film.body" = "Tutto il corpo nell’inquadratura, buona luce";
+"first.bar.only" = "Solo il bilanciere";
+"first.bar.other" = "Altro bilanciere";
+"first.add" = "Aggiungi dischi";
+"first.add.side" = "per lato";
+"first.remove" = "Togli";
+"first.remove.a11y" = "Togli il disco esterno";
+"first.plate.a11y" = "Aggiungi %@ per lato";
+"first.log" = "Registra serie con %@";

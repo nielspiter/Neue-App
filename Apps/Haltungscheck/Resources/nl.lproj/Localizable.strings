@@ -966,3 +966,16 @@
 "me.goal.short.done" = "Gehaald";
 "angle.about" = "%@, ongeveer";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"video.fail.pose.you" = "Je was niet goed te zien";
+"video.film.next" = "Zo lukt het bij de volgende video:";
+"video.film.height" = "iPhone op heuphoogte zetten";
+"video.film.distance" = "Twee tot drie meter afstand, van opzij";
+"video.film.body" = "Hele lichaam in beeld, goed licht";
+"first.bar.only" = "Alleen de stang";
+"first.bar.other" = "Andere stang";
+"first.add" = "Schijven erop";
+"first.add.side" = "per kant";
+"first.remove" = "Eraf halen";
+"first.remove.a11y" = "Buitenste schijf eraf halen";
+"first.plate.a11y" = "%@ per kant erop doen";
+"first.log" = "Set met %@ noteren";

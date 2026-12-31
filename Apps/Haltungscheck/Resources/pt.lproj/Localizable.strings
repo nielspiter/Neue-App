@@ -966,3 +966,16 @@
 "me.goal.short.done" = "Atingido";
 "angle.about" = "%@, cerca de";
 "paywall.renewsLine" = "%@, renova automaticamente";
+"video.fail.pose.you" = "Não dava para te ver bem";
+"video.film.next" = "Para o próximo vídeo:";
+"video.film.height" = "iPhone à altura da anca";
+"video.film.distance" = "A dois ou três metros, de lado";
+"video.film.body" = "Corpo inteiro na imagem, boa luz";
+"first.bar.only" = "Só a barra";
+"first.bar.other" = "Outra barra";
+"first.add" = "Pôr anilhas";
+"first.add.side" = "por lado";
+"first.remove" = "Tirar";
+"first.remove.a11y" = "Tirar a anilha de fora";
+"first.plate.a11y" = "Pôr %@ por lado";
+"first.log" = "Registar série com %@";

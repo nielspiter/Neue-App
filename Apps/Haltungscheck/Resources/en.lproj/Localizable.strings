@@ -966,3 +966,16 @@
 "me.goal.short.done" = "Done";
 "angle.about" = "%@ about";
 "paywall.renewsLine" = "%@, renews automatically";
+"video.fail.pose.you" = "You were hard to make out";
+"video.film.next" = "For your next video:";
+"video.film.height" = "Set your iPhone at hip height";
+"video.film.distance" = "Two to three metres away, from the side";
+"video.film.body" = "Whole body in frame, good light";
+"first.bar.only" = "Just the bar";
+"first.bar.other" = "Other bar";
+"first.add" = "Add plates";
+"first.add.side" = "per side";
+"first.remove" = "Take off";
+"first.remove.a11y" = "Take off the outer plate";
+"first.plate.a11y" = "Add %@ per side";
+"first.log" = "Log set at %@";

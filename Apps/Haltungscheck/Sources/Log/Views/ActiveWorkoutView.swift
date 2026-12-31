@@ -50,6 +50,7 @@ struct ActiveWorkoutView: View {
     /// Der Satz ist nach oben gerollt, unter dem Fuß läuft also Inhalt durch.
     @State private var isScrolled = false
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     struct RPEPending: Equatable {
         let entry: UUID
@@ -290,7 +291,11 @@ struct ActiveWorkoutView: View {
         if current.entries.isEmpty {
             emptyWorkout
         } else if let focus {
-            focusBlock(focus, step: step, in: current, room: room)
+            if let step, let bar = step.bar {
+                firstBlock(focus, step: step, bar: bar, room: room)
+            } else {
+                focusBlock(focus, step: step, in: current, room: room)
+            }
         } else {
             allDone
         }
@@ -378,6 +383,8 @@ struct ActiveWorkoutView: View {
         /// Hat die Person den Vorschlag angenommen?
         let applied: Bool
         let caption: String
+        /// Neue Gestaltung, noch kein altes Gewicht: Gewicht der Stange in der gewählten Einheit, mit dem die Seite beginnt. Sonst `nil`.
+        var bar: Double?
     }
 
     private func currentStep(_ entry: LoggedExercise) -> CurrentStep? {
@@ -389,13 +396,22 @@ struct ActiveWorkoutView: View {
         let previous = today.previous
         let before = LogMath.previousSet(at: index, in: entry.sets, previous: previous, fallbackToLast: true)
         let set = entry.sets[index]
-        let ready = FocusSetValues.filled(set, previous: before, lift: lift, target: entry.targetReps)
+        var ready = FocusSetValues.filled(set, previous: before, lift: lift, target: entry.targetReps)
+        let bar: Double? = firstBar(entry, lift: lift, kind: set.kind, hasOldWeight: before != nil || !previous.isEmpty)
+        if let bar, ready.kg == nil { ready.kg = WeightUnit.current.kilograms(from: bar) }
         let isWork = set.kind.isWorking
         let offer = isWork ? today.offer : nil
         let applied = offer?.isApplied(to: set) ?? false
         let caption = AdviceText.line(advice: isWork ? today.advice : nil, offer: offer, measure: lift.measure, last: before,
                                       easy: rpeOn && LogMath.allSetsEasy(previous), brake: isWork ? today.brake : nil)
-        return CurrentStep(lift: lift, index: index, set: set, ready: ready, before: before, offer: offer, applied: applied, caption: caption)
+        return CurrentStep(lift: lift, index: index, set: set, ready: ready, before: before, offer: offer, applied: applied, caption: caption,
+                           bar: bar)
+    }
+
+    private func firstBar(_ entry: LoggedExercise, lift: Lift, kind: SetKind, hasOldWeight: Bool) -> Double? {
+        guard LookVariant.shown(lookRaw) == .bold,
+              FirstSetMath.applies(lift, kind: kind, hasOldWeight: hasOldWeight, hasDone: !entry.doneSets.isEmpty, barKg: entry.barKg) else { return nil }
+        return FirstSetMath.bar(entry.barKg, lift: lift, unit: .current)
     }
 
     private func showsWeight(_ entry: LoggedExercise, step: CurrentStep) -> Bool {
@@ -403,6 +419,37 @@ struct ActiveWorkoutView: View {
         case .weightReps: return true
         case .time: return false
         case .reps: return weighted.contains(entry.id) || (step.ready.kg ?? 0) > 0
+        }
+    }
+
+    /// Erster Satz ohne altes Gewicht: die leere Stange, dazu die Scheiben zum Auflegen.
+    private func firstBlock(_ entry: LoggedExercise, step: CurrentStep, bar: Double, room: CGFloat) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let plates = FirstSetView(set: step.set, kg: step.ready.kg ?? 0, bar: bar, room: room,
+                                  onChange: { session.update($0, in: entry.id) },
+                                  onBar: { kg in
+                                      let usual: Double = LiftLoad.bar(step.lift.equipment, unit: .current)
+                                      let isUsual: Bool = abs(WeightUnit.current.value(kg) - usual) < 0.02
+                                      session.setBar(isUsual ? nil : kg, for: entry.id)
+                                  })
+        return VStack(alignment: .leading, spacing: 0) {
+            heading(entry, lift: step.lift, caption: step.caption)
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+            if isLarge {
+                SetHero(set: step.set, ready: step.ready, lift: step.lift, showsWeight: true, onChange: { session.update($0, in: entry.id) })
+                    .id(step.set.id)
+                    .padding(.top, 8)
+                repsNumber(entry, step: step)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+            }
+            plates.id(entry.id)
+            if !isLarge {
+                repsNumber(entry, step: step, size: 52)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+            }
         }
     }
 
@@ -560,10 +607,10 @@ struct ActiveWorkoutView: View {
     }
 
     @ViewBuilder
-    private func repsNumber(_ entry: LoggedExercise, step: CurrentStep) -> some View {
+    private func repsNumber(_ entry: LoggedExercise, step: CurrentStep, size: CGFloat = 64) -> some View {
         if showsWeight(entry, step: step) {
             // Dieselbe Bedienung wie beim Gewicht darüber, nur kleiner; Tippen auf die Zahl öffnet die Tastatur.
-            AmountNumber(set: step.set, ready: step.ready, lift: step.lift, size: 64, cap: 96,
+            AmountNumber(set: step.set, ready: step.ready, lift: step.lift, size: size, cap: 96,
                          onChange: { session.update($0, in: entry.id) })
                 .id(step.set.id)
                 .padding(.bottom, 10)
@@ -572,6 +619,12 @@ struct ActiveWorkoutView: View {
 
     private func doneButton(_ entry: LoggedExercise, step: CurrentStep) -> some View {
         Button(doneTitle(step)) {
+            if step.bar != nil, step.set.kg == nil {
+                // Die Stange steht als Gewicht da: Sie gilt auch für die nächsten Sätze, wie ein selbst eingestelltes.
+                var weighed = step.set
+                weighed.kg = step.ready.kg
+                session.update(weighed, in: entry.id)
+            }
             if session.asksForWeight(step.ready, in: entry.id, lift: step.lift, previous: previousSets(entry.liftID)) {
                 withoutWeight = PendingSet(set: step.ready, entry: entry.id)
             } else {
@@ -584,6 +637,7 @@ struct ActiveWorkoutView: View {
 
     private func doneTitle(_ step: CurrentStep) -> String {
         if typeSize.isAccessibilitySize { return T("set.log.short") }
+        if step.bar != nil, let kg = step.ready.kg, kg > 0 { return T("first.log", WeightUnit.current.format(kg)) }
         return step.set.kind == .warmup ? T("set.log.warmup") : T("set.log")
     }
 

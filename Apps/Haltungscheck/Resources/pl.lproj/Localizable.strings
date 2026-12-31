@@ -966,3 +966,16 @@
 "me.goal.short.done" = "Zrobione";
 "angle.about" = "%@, około";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"video.fail.pose.you" = "Nie było cię dobrze widać";
+"video.film.next" = "Przy następnym nagraniu:";
+"video.film.height" = "iPhone na wysokości bioder";
+"video.film.distance" = "Dwa do trzech metrów dalej, z boku";
+"video.film.body" = "Całe ciało w kadrze, dobre światło";
+"first.bar.only" = "Sam gryf";
+"first.bar.other" = "Inny gryf";
+"first.add" = "Dołóż talerze";
+"first.add.side" = "na stronę";
+"first.remove" = "Zdejmij";
+"first.remove.a11y" = "Zdejmij zewnętrzny talerz";
+"first.plate.a11y" = "Dołóż %@ na stronę";
+"first.log" = "Zapisz serię z %@";

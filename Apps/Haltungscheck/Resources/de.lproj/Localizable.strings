@@ -966,3 +966,16 @@
 "me.goal.short.done" = "Geschafft";
 "angle.about" = "%@ etwa";
 "paywall.renewsLine" = "%@, verlängert sich";
+"video.fail.pose.you" = "Du warst nicht gut zu erkennen";
+"video.film.next" = "So klappt es beim nächsten Video:";
+"video.film.height" = "iPhone auf Hüfthöhe stellen";
+"video.film.distance" = "Zwei bis drei Meter weg, von der Seite";
+"video.film.body" = "Ganzer Körper im Bild, gutes Licht";
+"first.bar.only" = "Nur die Stange";
+"first.bar.other" = "Andere Stange";
+"first.add" = "Scheiben auflegen";
+"first.add.side" = "je Seite";
+"first.remove" = "Abnehmen";
+"first.remove.a11y" = "Äußerste Scheibe abnehmen";
+"first.plate.a11y" = "%@ je Seite auflegen";
+"first.log" = "Satz mit %@ eintragen";

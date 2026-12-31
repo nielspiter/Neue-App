@@ -37,7 +37,7 @@ struct VideoReportView: View {
     /// Neue Gestaltung: Das Kleingedruckte ist ganz aufgeklappt.
     @State private var showsAllNotes = false
 
-    /// Neue Gestaltung nur für ein fertiges Ergebnis; Auswerten und Fehlschlag sehen aus wie bisher.
+    /// Neue Gestaltung des fertigen Ergebnisses; ein Fehlschlag hat seine eigene Seite (`FilmGuidePage`), das Auswerten sieht aus wie bisher.
     private var isBold: Bool {
         guard case .done = phase else { return false }
         return LookVariant.shown(lookRaw) == .bold
@@ -54,7 +54,9 @@ struct VideoReportView: View {
             Group {
                 switch phase {
                 case .working: working
-                case .failed(let failure): failed(failure)
+                case .failed(let failure):
+                    // Eine Datei, die sich nicht öffnen lässt, wird durch besseres Filmen nicht lesbar: dort bleibt die bisherige Seite.
+                    if LookVariant.shown(lookRaw) == .bold, failure != .unreadable { boldFailed(failure) } else { failed(failure) }
                 case .done(let output):
                     if isBold { boldReport(output) } else { report(output) }
                 }
@@ -168,6 +170,21 @@ struct VideoReportView: View {
                 .frame(minHeight: geo.size.height)
             }
         }
+    }
+
+    private func boldFailed(_ failure: VideoAnalyzer.Failure) -> some View {
+        let photo: (() -> Void)? = Features.aiPhotoCheck ? { onPhoto(exercise) } : nil
+        let again: (() -> Void)? = onRetake == nil ? nil : { retake() }
+        return FilmGuidePage(exercise: exercise, title: failure == .unclear ? Self.failTitle(failure) : T("video.fail.pose.you"),
+                             reason: Self.failReason(failure, exercise: exercise), onPhoto: photo, onRetake: again, onClose: close)
+    }
+
+    /// Was außer dem Filmen noch zählt: wie viele Wiederholungen nötig sind und welcher Teil des Videos ausgewertet wird.
+    static func failReason(_ failure: VideoAnalyzer.Failure, exercise: Exercise) -> String? {
+        guard failure == .unclear else { return nil }
+        let limits: [String] = exercise == .pushup ? [T("video.fail.pushup")] : []
+        let all: [String] = [T("video.fail.unclear.d")] + limits + [T("video.first20")]
+        return all.joined(separator: " ")
     }
 
     static func failTitle(_ failure: VideoAnalyzer.Failure) -> String {

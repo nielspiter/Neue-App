@@ -28,6 +28,12 @@ light
 30-technik-check-neu -shotStage 2 -seedDemo YES -shotVideo deviation -lookVariant bold
 31-ich-neu -shotStage 2 -seedDemo YES -shotToday YES -startTab me -lookVariant bold
 32-start-groesste-schrift-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+36-video-nicht-erkannt -shotStage 2 -seedDemo YES -shotVideo unrecognised
+36-video-nicht-erkannt-neu -shotStage 2 -seedDemo YES -shotVideo unrecognised -lookVariant bold
+36-video-nicht-erkannt-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotVideo unrecognised -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+37-erster-satz -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat
+37-erster-satz-neu -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat -lookVariant bold
+37-erster-satz-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 15-start-dunkel -shotStage 2 -seedDemo YES
 16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -shotLift lat_pulldown
@@ -36,3 +42,5 @@ dark
 33-start-dunkel-neu -shotStage 2 -seedDemo YES -lookVariant bold
 34-technik-check-dunkel-neu -shotStage 2 -seedDemo YES -shotVideo deviation -lookVariant bold
 35-ich-dunkel-neu -shotStage 2 -seedDemo YES -shotToday YES -startTab me -lookVariant bold
+36-video-nicht-erkannt-dunkel-neu -shotStage 2 -seedDemo YES -shotVideo unrecognised -lookVariant bold
+37-erster-satz-dunkel-neu -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift front_squat -lookVariant bold

@@ -427,6 +427,12 @@ final class WorkoutSession {
         current?.entries[e].restChanged = true
     }
 
+    /// Andere Stange für diese Übung (`nil` = die übliche).
+    func setBar(_ kg: Double?, for entry: UUID) {
+        guard let e = index(of: entry) else { return }
+        current?.entries[e].barKg = kg
+    }
+
     /// Pause nach einem Satz dieser Übung (eigener Wert, im Supersatz der Wert der letzten Übung der Runde, sonst Standard).
     func restSeconds(for entry: UUID) -> Int {
         guard let entries = current?.entries, let e = index(of: entry) else { return max(restDefault, 0) }

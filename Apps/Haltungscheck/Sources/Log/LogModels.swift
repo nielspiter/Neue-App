@@ -70,6 +70,8 @@ struct LoggedExercise: Codable, Equatable, Identifiable {
     var restSeconds: Int?
     /// Pause wurde im laufenden Training geändert (wird beim Speichern in die Routine übernommen), sonst `nil`.
     var restChanged: Bool?
+    /// Gewicht der Stange in kg, wenn beim ersten Mal eine andere als die übliche gewählt wurde (`FirstSetView`), sonst `nil`.
+    var barKg: Double?
 
     var doneSets: [LoggedSet] { sets.filter(\.done) }
     var volume: Double { sets.reduce(0) { $0 + $1.volume } }
