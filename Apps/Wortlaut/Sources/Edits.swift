@@ -65,6 +65,22 @@ enum Edits {
 }
 
 extension Conversation {
+    /// Ändert den Text und sichert ihn. Lässt er sich nicht sichern, gilt wieder der Stand davor: Gezeigt wird nie etwas, das nach dem
+    /// nächsten Start anders ist.
+    func change(save: () throws -> Void, _ edit: (Conversation) -> Bool) -> EditSegmentView.Outcome {
+        let before = (data: segmentsData, isHandEdited: isHandEdited, isOutdated: isSummaryOutdated)
+        guard edit(self) else { return .outdated }
+        do {
+            try save()
+            return .saved
+        } catch {
+            segmentsData = before.data
+            isHandEdited = before.isHandEdited
+            isSummaryOutdated = before.isOutdated
+            return .notSaved
+        }
+    }
+
     /// Jede dieser Änderungen gibt `false` zurück, wenn es den Absatz nicht mehr gibt; dann muss die Ansicht es sagen.
     func rename(_ names: Edits.Names) -> Bool {
         let current = segments

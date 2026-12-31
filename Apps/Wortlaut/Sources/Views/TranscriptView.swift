@@ -1039,23 +1039,21 @@ struct TranscriptView: View {
     private func correct(_ segment: Segment, text: String) -> EditSegmentView.Outcome {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard clean != segment.text else { return .saved }
-        let before = (data: conversation.segmentsData, isHandEdited: conversation.isHandEdited, isOutdated: conversation.isSummaryOutdated)
-        guard conversation.correct(segment.id, text: clean) else { return .outdated }
-        guard (try? context.save()) != nil else {
-            conversation.segmentsData = before.data
-            conversation.isHandEdited = before.isHandEdited
-            conversation.isSummaryOutdated = before.isOutdated
-            return .notSaved
-        }
-        segments = conversation.segments
-        return .saved
+        let outcome = conversation.change(save: context.save) { $0.correct(segment.id, text: clean) }
+        if outcome == .saved { segments = conversation.segments }
+        return outcome
     }
 
     /// Löscht sofort und bietet einige Sekunden „Rückgängig“ an, statt vorher zu fragen: Der Ton bleibt ohnehin.
     private func remove(_ segment: Segment) {
         let copy = conversation.segments.first { $0.id == segment.id } ?? segment
-        guard withAnimation(motion, { change({ $0.removeParagraph(segment.id) }) }) else { tell(T("transcript.outdated")); return }
-        withAnimation(motion) { removed = copy }
+        let outcome = conversation.change(save: context.save) { $0.removeParagraph(segment.id) }
+        withAnimation(motion) {
+            segments = conversation.segments
+            if outcome == .saved { removed = copy }
+        }
+        // „Absatz gelöscht“ mit „Rückgängig“ gibt es nur, wenn er wirklich weg ist.
+        guard outcome == .saved else { tell(outcome == .outdated ? T("transcript.outdated") : T("save.failed")); return }
         AccessibilityNotification.Announcement(T("transcript.paragraph.deleted")).post()
     }
 

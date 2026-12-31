@@ -57,6 +57,24 @@ final class EditsTests: XCTestCase {
         }
     }
 
+    /// Voller Speicher: Der Absatz steht wieder da, sonst käme er nach dem nächsten Start überraschend zurück.
+    func testChangeThatCannotBeSavedIsTakenBack() throws {
+        let conversation = try visit()
+        conversation.summary = "Kurz"
+        try context.save()
+        let before = conversation.segments
+        let first = try XCTUnwrap(before.first)
+        func full() throws { throw CocoaError(.fileWriteOutOfSpace) }
+        XCTAssertEqual(conversation.change(save: full) { $0.removeParagraph(first.id) }, .notSaved)
+        XCTAssertEqual(conversation.change(save: full) { $0.correct(first.id, text: "Gute Nacht.") }, .notSaved)
+        XCTAssertEqual(conversation.segments, before)
+        XCTAssertNil(conversation.isHandEdited)
+        XCTAssertNil(conversation.isSummaryOutdated)
+        XCTAssertEqual(conversation.change(save: context.save) { $0.removeParagraph(first.id) }, .saved)
+        XCTAssertEqual(conversation.segments.count, before.count - 1)
+        XCTAssertEqual(conversation.change(save: context.save) { $0.removeParagraph(first.id) }, .outdated)
+    }
+
     func testOnlyRealChangesAreAskedAbout() {
         XCTAssertFalse(Edits.hasUnsaved("Guten Morgen.", original: "Guten Morgen."))
         XCTAssertFalse(Edits.hasUnsaved("Guten Morgen. \n", original: "Guten Morgen."), "Nur Leerraum: nichts zu verlieren")
