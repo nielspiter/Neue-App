@@ -125,7 +125,13 @@ final class LibraryStore {
         }
         switch shot.string(forKey: "shotState") {
         case "empty":
-            install(DemoLibrary.empty())
+            var tidy = DemoLibrary.empty()
+            if access == .limited {
+                // Freigegeben ist nur, was auch da ist.
+                tidy.scannedCount = tidy.items.count
+                tidy.scannedBytes = tidy.items.reduce(0) { $0 + $1.bytes }
+            }
+            install(tidy)
             return
         case "scanning":
             install(nil)

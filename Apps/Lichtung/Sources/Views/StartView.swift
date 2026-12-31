@@ -158,10 +158,13 @@ struct StartView: View {
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
+        let isLimited: Bool = isBold && BoldAccess.seesTooLittle(store.access, report)
+        let passTitle: String = T("start.passRow", Fmt.month(report.passMonth))
+        let shownFoot: AnyView = isLimited ? AnyView(BoldLimitedFoot(passTitle: passTitle, onPass: onPass)) : AnyView(foot)
 
-        return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: AnyView(foot), footRolls: false, hasMenu: true) {
-            if store.access == .limited { limitedHint }
-            if let primary { filled(report, next: primary.area) } else { empty(report) }
+        return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: shownFoot, footRolls: false, hasMenu: true) {
+            if store.access == .limited && !isLimited { limitedHint }
+            if isLimited { limited(report, passTitle) } else if let primary { filled(report, next: primary.area) } else { empty(report) }
             marked(report)
         }
         .refreshable { await store.scan() }
@@ -359,6 +362,19 @@ struct StartView: View {
             return unsure > 0 ? T("expired.unsure", unsure) : TCount("series.count", report.expired.count)
         case .duplicates: return TCount("dups.copies", report.count(.duplicates))
         default: return T("old.badge")
+        }
+    }
+
+    /// Neue Gestaltung: begrenzter Zugriff und nichts gefunden. Was noch zu prüfen ist, bleibt erreichbar.
+    private func limited(_ report: LibraryReport, _ passTitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BoldLimited(count: report.scannedCount, photos: Self.newest(report, without: store.choices.trashIDs))
+            blurry(report)
+            ForEach(Self.reviewed(report), id: \.self) { area in
+                ThinRule()
+                unread(area, report)
+            }
+            if typeSize.isAccessibilitySize { BoldPassButton(title: passTitle, action: onPass).padding(.top, 16) }
         }
     }
 

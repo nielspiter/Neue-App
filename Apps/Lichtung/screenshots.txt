@@ -7,9 +7,12 @@ light
 01b-begruessung-ziel -shotStage 0 -shotQuestion 1
 01c-fotozugriff -shotStage 1 -seedDemo YES -shotAccess ask
 01d-fotozugriff-abgelehnt -shotStage 1 -seedDemo YES -shotAccess denied
+01n-fotozugriff-abgelehnt-neu -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold
 02-start -shotStage 2 -seedDemo YES
 02b-start-info -shotStage 2 -seedDemo YES -shotDialog info
 02c-start-begrenzter-zugriff -shotStage 2 -seedDemo YES -shotAccess limited
+11b-start-leer-begrenzt -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty
+11n-start-leer-begrenzt-neu -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold
 02d-start-ohne-zugriff -shotStage 2 -seedDemo YES -shotAccess denied
 02e-start-erste-durchsicht -shotStage 2 -seedDemo YES -shotState scanning
 02h-start-durchsicht-funde -shotStage 2 -seedDemo YES -shotState scanningFound
@@ -66,6 +69,8 @@ dark
 14-start-dunkel -shotStage 2 -seedDemo YES
 02n-start-neu-durchsicht-dunkel -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
 01-begruessung-dunkel -shotStage 0
+01n-fotozugriff-abgelehnt-neu-dunkel -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold
+11n-start-leer-begrenzt-neu-dunkel -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold
 03-serien-dunkel -shotStage 2 -seedDemo YES -startTab series
 15-serie-dunkel -shotStage 2 -seedDemo YES -startTab serie
 05-geloescht-dunkel -shotStage 2 -seedDemo YES -shotBalance YES
@@ -83,6 +88,8 @@ light
 16-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02n-start-neu-durchsicht-groesste-schrift -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 01-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+01n-fotozugriff-abgelehnt-neu-groesste-schrift -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11n-start-leer-begrenzt-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-serien-groesste-schrift -shotStage 2 -seedDemo YES -startTab series -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18-serie-groesste-schrift -shotStage 2 -seedDemo YES -startTab serie -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 05-geloescht-groesste-schrift -shotStage 2 -seedDemo YES -shotBalance YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -102,6 +109,8 @@ light
 02-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
 02n-start-neu-durchsicht-polnisch -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -app.language pl
 02n-start-neu-durchsicht-franzoesisch -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -app.language fr
+01n-fotozugriff-abgelehnt-neu-polnisch -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold -app.language pl
+11n-start-leer-begrenzt-neu-polnisch -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold -app.language pl
 06-abgelaufen-polnisch -shotStage 2 -seedDemo YES -startTab expired -app.language pl
 07-duplikate-polnisch -shotStage 2 -seedDemo YES -startTab duplicates -shotBottom YES -app.language pl
 09-durchgang-polnisch -shotStage 2 -seedDemo YES -startTab pass -app.language pl
@@ -119,6 +128,10 @@ klein-01-begruessung -shotStage 0
 klein-01c-fotozugriff -shotStage 1 -seedDemo YES -shotAccess ask
 klein-02-start -shotStage 2 -seedDemo YES
 klein-02n-start-neu-durchsicht -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
+klein-01d-fotozugriff-abgelehnt -shotStage 1 -seedDemo YES -shotAccess denied
+klein-01n-fotozugriff-abgelehnt-neu -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold
+klein-11b-start-leer-begrenzt -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty
+klein-11n-start-leer-begrenzt-neu -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold
 klein-03-serien -shotStage 2 -seedDemo YES -startTab series
 klein-04-serie -shotStage 2 -seedDemo YES -startTab serie
 klein-05-geloescht -shotStage 2 -seedDemo YES -shotBalance YES

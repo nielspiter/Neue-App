@@ -6,6 +6,7 @@ import PhotoCore
 struct AccessView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Nach der Begrüßung: weiter in die App. In den Bereichen: nil.
     var onContinue: (() -> Void)? = nil
     /// Im Durchgang (Vollbild): schließen.
@@ -14,6 +15,12 @@ struct AccessView: View {
     var body: some View {
         let close = onClose.map { action in AnyView(RoundButton(symbol: "xmark", label: T("action.close"), action: action)) }
         LPage(title: "", head: .bare, trailing: close, foot: AnyView(buttons), hasMenu: onContinue == nil && onClose == nil) {
+            if store.access == .denied && LookVariant.shown(lookRaw) == .bold { BoldAccessDenied() } else { explained }
+        }
+    }
+
+    private var explained: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text(T("access.title")).lFont(.title).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(T("access.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
