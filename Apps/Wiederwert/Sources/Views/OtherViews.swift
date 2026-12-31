@@ -513,10 +513,16 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
+        // Zuerst die Teile: Lassen sie sich nicht löschen, ist noch alles da und die App sagt es (`SaveBar`).
+        guard context.keep(by: { store in
+            try store.delete(model: ClosetItem.self)
+            try store.save()
+        }) else {
+            context.rollback()
+            return
+        }
         // WW-0265 (ab Werk): alle geplanten und zugestellten Mitteilungen der App gehören zu den eigenen Daten.
         DataReset.clearNotifications()
-        try? context.delete(model: ClosetItem.self)
-        context.keep()
         badges.reset()
         goalStored = 0
         // WW-0070: PLZ und Börsen-Wahl gehören zu den eigenen Daten.

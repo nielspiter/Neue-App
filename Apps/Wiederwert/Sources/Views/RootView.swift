@@ -321,14 +321,15 @@ struct RootView: View {
             photoStackLoaded = true
         }
         // Kennung ohne Fotoinhalt, damit nicht bei jedem Zeichnen ganze Fotos verglichen werden.
-        .task(id: PhotoStackStore.signature(photoStack)) {
+        .task(id: PhotoStackStore.signature(photoStack) + ["\(SaveState.shared.queueAttempt)"]) {
             let signature = PhotoStackStore.signature(photoStack)
             guard photoStackLoaded, signature != photoStackSaved else { return }
             try? await Task.sleep(nanoseconds: PhotoStackStore.saveDelay)
             guard !Task.isCancelled else { return }
-            await PhotoStackStore.saveInBackground(photoStack, ticket: PhotoStackStore.ticket())
+            let saved = await PhotoStackStore.saveInBackground(photoStack, ticket: PhotoStackStore.ticket())
             guard !Task.isCancelled else { return }
-            photoStackSaved = signature
+            SaveState.shared.note(queueFailed: !saved)
+            if saved { photoStackSaved = signature }
         }
         // WW-0141: Beim Verlassen der App sofort sichern (die Wartezeit fürs Entprellen könnte sonst abgeschnitten werden).
         // WW-0170: Ansage, die beim Wechsel in eine andere App entstand (z. B. „App fehlt“), erst nach der Rückkehr sprechen.
@@ -343,6 +344,7 @@ struct RootView: View {
             // WW-0150: im Hintergrund schreiben, mit Schonfrist von iOS; neuere Nummer gewinnt gegen ältere Aufträge.
             let entries = photoStack
             let ticket = PhotoStackStore.ticket()
+            let before = photoStackSaved
             photoStackSaved = signature
             // WW-0156: Läuft die Schonfrist ab, wird sie sauber beendet (sonst beendet iOS die App).
             var grace = UIBackgroundTaskIdentifier.invalid
@@ -350,7 +352,10 @@ struct RootView: View {
                 if grace != .invalid { UIApplication.shared.endBackgroundTask(grace); grace = .invalid }
             }
             Task { @MainActor in
-                await PhotoStackStore.saveInBackground(entries, ticket: ticket)
+                let saved = await PhotoStackStore.saveInBackground(entries, ticket: ticket)
+                SaveState.shared.note(queueFailed: !saved)
+                // Nicht gesichert: gilt weiter als offen, sonst versuchte es niemand mehr.
+                if !saved { photoStackSaved = before }
                 if grace != .invalid { UIApplication.shared.endBackgroundTask(grace); grace = .invalid }
             }
         }
@@ -362,6 +367,7 @@ struct RootView: View {
             photoStack = []
             photoStackSaved = []
             activePhotoEntry = nil
+            SaveState.shared.note(queueFailed: false)
         }
     }
 

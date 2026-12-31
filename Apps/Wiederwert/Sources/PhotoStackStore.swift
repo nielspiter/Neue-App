@@ -10,22 +10,31 @@ enum PhotoStackStore {
         return folder.appendingPathComponent("wiederwert-fotostapel.json")
     }
 
-    static func load(base: URL? = nil) -> [PhotoStack.Entry] {
-        guard let data = try? Data(contentsOf: url(base: base)),
-              let entries = try? JSONDecoder().decode([PhotoStack.Entry].self, from: data) else { return [] }
-        return entries
+    /// Hierhin kommt eine Datei, die sich nicht lesen ließ: Der nächste Stand soll sie nicht überschreiben.
+    static func damagedURL(base: URL? = nil) -> URL {
+        url(base: base).deletingLastPathComponent().appendingPathComponent("wiederwert-fotostapel-beschaedigt.json")
     }
 
-    static func save(_ entries: [PhotoStack.Entry], base: URL? = nil) {
+    static func load(base: URL? = nil) -> [PhotoStack.Entry] {
+        guard let data = try? Data(contentsOf: url(base: base)) else { return [] }
+        if let entries = try? JSONDecoder().decode([PhotoStack.Entry].self, from: data) { return entries }
+        try? FileManager.default.removeItem(at: damagedURL(base: base))
+        try? FileManager.default.moveItem(at: url(base: base), to: damagedURL(base: base))
+        return []
+    }
+
+    /// `false`: Es ließ sich nicht sichern (Speicher voll); der vorige Stand liegt unverändert da.
+    @discardableResult
+    static func save(_ entries: [PhotoStack.Entry], base: URL? = nil) -> Bool {
         let target = url(base: base)
-        guard !entries.isEmpty else { clear(base: base); return }
+        guard !entries.isEmpty else { clear(base: base); return true }
         try? FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
         var resource = target
-        if let data = try? JSONEncoder().encode(entries), (try? data.write(to: target, options: .atomic)) != nil {
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try? resource.setResourceValues(values)
-        }
+        guard let data = try? JSONEncoder().encode(entries), (try? data.write(to: target, options: .atomic)) != nil else { return false }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? resource.setResourceValues(values)
+        return true
     }
 
     /// WW-0128: Wartezeit vor dem Speichern; jede weitere Änderung startet sie neu.
@@ -42,9 +51,12 @@ enum PhotoStackStore {
     }
 
     /// WW-0128: außerhalb des Hauptfadens speichern. WW-0150: mit `ticket` schreibt ein älterer Auftrag nie über einen neueren.
-    static func saveInBackground(_ entries: [PhotoStack.Entry], ticket: Int? = nil, base: URL? = nil) async {
-        await Task.detached(priority: .utility) {
-            if let ticket { PhotoStackStore.save(entries, ticket: ticket, base: base) } else { PhotoStackStore.save(entries, base: base) }
+    /// `false`: Es ließ sich nicht sichern. Ein überholter Auftrag ist kein Fehler.
+    @discardableResult
+    static func saveInBackground(_ entries: [PhotoStack.Entry], ticket: Int? = nil, base: URL? = nil) async -> Bool {
+        await Task.detached(priority: .utility) { () -> Bool in
+            guard let ticket else { return PhotoStackStore.save(entries, base: base) }
+            return PhotoStackStore.save(entries, ticket: ticket, base: base) || PhotoStackStore.isOutdated(ticket)
         }.value
     }
 
@@ -68,8 +80,12 @@ enum PhotoStackStore {
         order.lock(); defer { order.unlock() }
         guard ticket > written else { return false }
         written = ticket
-        save(entries, base: base)
-        return true
+        return save(entries, base: base)
+    }
+
+    private static func isOutdated(_ ticket: Int) -> Bool {
+        order.lock(); defer { order.unlock() }
+        return ticket < written
     }
 
     /// WW-0150: „Alle Daten löschen“: Datei weg, ältere Schreibaufträge verfallen, die offene Liste leert sich.
@@ -77,6 +93,7 @@ enum PhotoStackStore {
 
     static func clearAll() {
         save([], ticket: ticket())
+        try? FileManager.default.removeItem(at: damagedURL())
         NotificationCenter.default.post(name: clearedNotification, object: nil)
     }
 

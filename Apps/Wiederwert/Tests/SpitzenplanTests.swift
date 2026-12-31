@@ -18,6 +18,7 @@ final class SpitzenplanTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: AppLanguage.key)
         AppRecipe.speak("")
         SaveState.shared.note(failed: false)
+        SaveState.shared.note(queueFailed: false)
     }
 
     /// Eintrag nur in unserem Bereich, ohne die Sprachen des iPhones.
@@ -50,6 +51,32 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertTrue(context.keep())
         XCTAssertFalse(SaveState.shared.failed)
         XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<ClosetItem>()), 1)
+    }
+
+    /// „Fotos sortieren“: Lässt sich die Warteschlange nicht schreiben, meldet sie es. Eine beschädigte Datei wird beiseitegelegt.
+    func testPhotoQueueTellsAndKeepsADamagedFile() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let list = [PhotoStack.Entry(id: UUID(), photos: [Data([1])], uncertain: false)]
+        // Statt des Ordners liegt eine Datei da: Schreiben geht nicht.
+        try Data([0]).write(to: base)
+        XCTAssertFalse(PhotoStackStore.save(list, base: base))
+        let inBackground = await PhotoStackStore.saveInBackground(list, base: base)
+        XCTAssertFalse(inBackground)
+        try FileManager.default.removeItem(at: base)
+
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        let damaged = Data("kaputt".utf8)
+        try damaged.write(to: PhotoStackStore.url(base: base))
+        XCTAssertEqual(PhotoStackStore.load(base: base), [])
+        XCTAssertTrue(PhotoStackStore.save(list, base: base))
+        XCTAssertEqual(PhotoStackStore.load(base: base), list)
+        XCTAssertEqual(try Data(contentsOf: PhotoStackStore.damagedURL(base: base)), damaged)
+
+        SaveState.shared.note(queueFailed: true)
+        let before = SaveState.shared.queueAttempt
+        SaveState.shared.retryQueue()
+        XCTAssertEqual(SaveState.shared.queueAttempt, before + 1)
     }
 
     /// Kein stilles Sichern mehr, außer in den Bildfolgen für Entwickler.

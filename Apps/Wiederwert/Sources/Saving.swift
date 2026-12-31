@@ -8,6 +8,18 @@ import UIKit
 final class SaveState {
     static let shared = SaveState()
     private(set) var failed = false
+    /// Dasselbe für die Warteschlange von „Fotos sortieren“; sie liegt in einer eigenen Datei.
+    private(set) var queueFailed = false
+    /// Zählt mit jedem Tipp auf „Noch einmal“: Die Warteschlange wird dann erneut geschrieben.
+    private(set) var queueAttempt = 0
+
+    func note(queueFailed new: Bool) {
+        if queueFailed != new { queueFailed = new }
+    }
+
+    func retryQueue() {
+        if queueFailed { queueAttempt += 1 }
+    }
 
     func note(failed new: Bool) {
         if failed != new { failed = new }
@@ -44,7 +56,10 @@ private struct SaveBar: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("save.failed")).font(.subheadline).foregroundStyle(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { context.keep() } label: {
+            Button {
+                context.keep()
+                SaveState.shared.retryQueue()
+            } label: {
                 Text(T("core.common.retry")).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color).underline()
                     .frame(minHeight: 44).contentShape(Rectangle())
             }
@@ -64,7 +79,7 @@ private struct SaveBarHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .top, spacing: 0) {
-            if state.failed { SaveBar().dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+            if state.failed || state.queueFailed { SaveBar().dynamicTypeSize(...DynamicTypeSize.accessibility2) }
         }
     }
 }

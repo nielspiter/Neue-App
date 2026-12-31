@@ -1,7 +1,8 @@
 import XCTest
 @testable import Wiederwert
 
-/// WW-0265: „Alle Daten löschen“ sagt geplante Ladenhüter-Mitteilungen ab, bevor die Teile gelöscht werden.
+/// WW-0265: „Alle Daten löschen“ sagt geplante Ladenhüter-Mitteilungen ab. Zuerst müssen die Teile wirklich gelöscht sein: Scheitert das,
+/// bleibt alles, auch die Erinnerungen.
 final class WW0265DeleteAllRemindersTests: XCTestCase {
     private func source(_ path: String) throws -> String {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -11,11 +12,13 @@ final class WW0265DeleteAllRemindersTests: XCTestCase {
         return text
     }
 
-    func testAbsagenVorDemLoeschen() throws {
+    func testAbsagenErstNachGelungenemLoeschen() throws {
         let views = try source("Sources/Views/OtherViews.swift")
         let start = try XCTUnwrap(views.range(of: "private func deleteAll() {"))
-        let clear = try XCTUnwrap(views.range(of: "DataReset.clearNotifications()\n        try? context.delete(model: ClosetItem.self)"))
-        XCTAssertLessThan(start.lowerBound, clear.lowerBound)
+        let delete = try XCTUnwrap(views.range(of: "try store.delete(model: ClosetItem.self)", range: start.upperBound..<views.endIndex))
+        let clear = try XCTUnwrap(views.range(of: "DataReset.clearNotifications()", range: start.upperBound..<views.endIndex))
+        XCTAssertLessThan(delete.lowerBound, clear.lowerBound)
+        XCTAssertFalse(views.contains("try? context.delete(model:"), "kein stilles Löschen")
     }
 
     /// Die Absage läuft genau einmal über die eingesetzte Funktion (Standard: alle geplanten und zugestellten entfernen).
