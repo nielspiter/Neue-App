@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Homevia";
 "NSCameraUsageDescription" = "O Homevia usa a câmara apenas para ler o código QR do WireGuard do teu router. A imagem fica neste iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
