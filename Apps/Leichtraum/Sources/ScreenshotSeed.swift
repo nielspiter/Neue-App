@@ -5,6 +5,8 @@ import PhotoCore
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab spaces`, `-shotTimer YES`, `-shotRunning YES`,
 /// `-shotSpace open|done` öffnet einen Raum, `-shotItem YES` das erste offene Ding, `-shotAfter YES` das Nachher-Ergebnis,
+/// „Heute“: `-shotFresh YES` noch nichts geschafft, `-shotMany YES` viele Aufgaben und ein langer Zonenname, `-shotNoCutout YES` ohne
+/// Freisteller der Zone, `-shotAllDone YES` alles abgehakt ohne Nachher-Foto, `-shotNext YES` alle Räume fertig,
 /// `-shotSameRoom YES` die Frage nach demselben Raum, `-shotNoService YES` die Seite ohne Auswertung).
 @MainActor
 enum ScreenshotSeed {
@@ -78,10 +80,45 @@ enum ScreenshotSeed {
         }
         // `-shotNoTasks YES`: alle Aufgaben gestrichen.
         if UserDefaults.standard.bool(forKey: "shotNoTasks") { for task in corner.tasks { corner.strike(taskID: task.id) } }
+        seedToday(corner)
         AppRecipe.alwaysKeep = UserDefaults.standard.bool(forKey: "shotKeep") ? drawer.items.suffix(3).map(\.name) : []
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+    }
+
+    /// Zustände der Seite „Heute“.
+    private static func seedToday(_ corner: Space) {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "shotNoCutout") {
+            corner.zones = corner.zones.map { var zone = $0; zone.cutout = nil; return zone }
+        }
+        if defaults.bool(forKey: "shotFresh") {
+            corner.tasks = corner.tasks.map { var task = $0; task.isDone = false; return task }
+        }
+        if defaults.bool(forKey: "shotMany"), corner.zones.count > 1 {
+            let short = corner.zones[1].name
+            let long = "\(short), \(corner.name)"
+            corner.zones = corner.zones.map { var zone = $0; if zone.name == short { zone.name = long }; return zone }
+            var all = corner.tasks
+            for index in all.indices {
+                all[index].isDone = index < 2
+                if all[index].zone == short { all[index].zone = long }
+            }
+            let open = all.filter { !$0.isDone }
+            for number in 2...4 {
+                for task in open { all.append(PlanTask(title: "\(task.title) \(number)", zone: task.zone, why: task.why)) }
+            }
+            corner.tasks = all
+        }
+        let isNext = defaults.bool(forKey: "shotNext")
+        if defaults.bool(forKey: "shotAllDone") || isNext {
+            corner.tasks = corner.tasks.map { var task = $0; task.isDone = true; return task }
+        }
+        if isNext {
+            corner.afterPhoto = Demo.data(.cornerAfter)
+            corner.finishedAt = .now
+        }
     }
 
     private static func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now }

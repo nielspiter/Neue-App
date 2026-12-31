@@ -159,3 +159,41 @@ light
 dark
 20-foto-zu-dunkel-neu-dunkel -shotStage 2 -shotScan YES -shotProblem too_dark -lookVariant bold
 21-zeit-ist-um-neu-dunkel -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES -lookVariant bold
+# „Heute“ in der neuen Gestaltung (Runde 19): je Zustand hell, größte Schrift, Polnisch, kleines iPhone, dunkel
+light
+22-heute-leer-neu -shotStage 2 -lookVariant bold
+22-heute-leer-neu-groesste-schrift -shotStage 2 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-leer-neu-pl -shotStage 2 -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-leer-neu-klein -shotStage 2 -lookVariant bold -shotBreite 375
+22-heute-letzte-neu -shotStage 2 -seedDemo YES -lookVariant bold
+22-heute-letzte-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-letzte-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-letzte-neu-klein -shotStage 2 -seedDemo YES -lookVariant bold -shotBreite 375
+22-heute-mehrere-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotFresh YES
+22-heute-mehrere-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotFresh YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-mehrere-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -shotFresh YES -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-mehrere-neu-klein -shotStage 2 -seedDemo YES -lookVariant bold -shotFresh YES -shotBreite 375
+22-heute-voll-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotMany YES
+22-heute-voll-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotMany YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-voll-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -shotMany YES -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-voll-neu-klein -shotStage 2 -seedDemo YES -lookVariant bold -shotMany YES -shotBreite 375
+22-heute-ohne-freisteller-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotNoCutout YES
+22-heute-ohne-freisteller-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotNoCutout YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-ohne-freisteller-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -shotNoCutout YES -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-ohne-freisteller-neu-klein -shotStage 2 -seedDemo YES -lookVariant bold -shotNoCutout YES -shotBreite 375
+22-heute-alles-erledigt-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotAllDone YES
+22-heute-alles-erledigt-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotAllDone YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-alles-erledigt-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -shotAllDone YES -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-alles-erledigt-neu-klein -shotStage 2 -seedDemo YES -lookVariant bold -shotAllDone YES -shotBreite 375
+22-heute-raum-fertig-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotNext YES
+22-heute-raum-fertig-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotNext YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-heute-raum-fertig-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -shotNext YES -AppleLanguages (pl) -AppleLocale pl_PL
+22-heute-raum-fertig-neu-klein -shotStage 2 -seedDemo YES -lookVariant bold -shotNext YES -shotBreite 375
+dark
+22-heute-leer-neu-dunkel -shotStage 2 -lookVariant bold
+22-heute-letzte-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+22-heute-mehrere-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotFresh YES
+22-heute-voll-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotMany YES
+22-heute-ohne-freisteller-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotNoCutout YES
+22-heute-alles-erledigt-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotAllDone YES
+22-heute-raum-fertig-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotNext YES

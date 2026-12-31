@@ -134,6 +134,8 @@ struct Zone: Codable, Equatable, Hashable {
     var label: [Double]?
     /// Nur in den Beispielen: gerader Streifen [oben, Höhe] in Prozent für „Heute“ und „Räume“.
     var band: [Double]?
+    /// Nur in den Beispielen: Name des mitgelieferten Freistellers der ganzen Zone.
+    var cutout: String?
 
     /// Die Zone als gerader Streifen über die ganze Breite, sonst unverändert.
     var flat: Zone {
@@ -158,7 +160,7 @@ struct Zone: Codable, Equatable, Hashable {
         return zone
     }
 
-    enum CodingKeys: String, CodingKey { case name, note, outline, keep, label, band }
+    enum CodingKeys: String, CodingKey { case name, note, outline, keep, label, band, cutout }
 
     init(name: String, note: String = "", box: PhotoBox? = nil, outline: [[Double]]? = nil) {
         self.name = name; self.note = note; self.box = box; self.outline = outline
@@ -172,6 +174,7 @@ struct Zone: Codable, Equatable, Hashable {
         keep = Self.clean(try? c.decodeIfPresent([[Double]].self, forKey: .keep))
         label = (try? c.decodeIfPresent([Double].self, forKey: .label)).flatMap { $0.count == 2 ? $0 : nil }
         band = (try? c.decodeIfPresent([Double].self, forKey: .band)).flatMap { $0.count == 2 ? $0 : nil }
+        cutout = try? c.decodeIfPresent(String.self, forKey: .cutout)
         box = try? PhotoBox(from: decoder)
     }
 
@@ -183,6 +186,7 @@ struct Zone: Codable, Equatable, Hashable {
         try c.encodeIfPresent(keep, forKey: .keep)
         try c.encodeIfPresent(label, forKey: .label)
         try c.encodeIfPresent(band, forKey: .band)
+        try c.encodeIfPresent(cutout, forKey: .cutout)
         try box?.encode(to: encoder)
     }
 

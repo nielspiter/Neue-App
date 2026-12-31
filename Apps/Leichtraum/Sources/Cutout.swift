@@ -36,7 +36,11 @@ enum Cutouts {
     }
 
     static func name(_ item: PlanItem, photo: Data?) -> String? {
-        guard let photo, !photo.isEmpty, let box = item.box else { return nil }
+        name(item.box, photo: photo)
+    }
+
+    static func name(_ box: PhotoBox?, photo: Data?) -> String? {
+        guard let photo, !photo.isEmpty, let box else { return nil }
         return "\(PhotoStore.key(photo))|\(box.left)|\(box.top)|\(box.width)|\(box.height)"
     }
 
@@ -66,11 +70,15 @@ enum Cutouts {
         return !things.isEmpty
     }
 
-    private static func cut(_ photo: CGImage, _ box: PhotoBox) -> Cutout? {
-        // Etwas Luft um das Ding, sonst ist seine Kontur schon abgeschnitten.
+    /// Etwas Luft um das Ding, sonst ist seine Kontur schon abgeschnitten.
+    static func searchArea(_ box: PhotoBox) -> PhotoBox {
         let x = box.width * 0.12, y = box.height * 0.12
         let left = max(0, box.left - x), top = max(0, box.top - y)
-        let area = PhotoBox(left: left, top: top, width: min(1, box.right + x) - left, height: min(1, box.bottom + y) - top)
+        return PhotoBox(left: left, top: top, width: min(1, box.right + x) - left, height: min(1, box.bottom + y) - top)
+    }
+
+    private static func cut(_ photo: CGImage, _ box: PhotoBox) -> Cutout? {
+        let area = searchArea(box)
         guard area.width > 0, area.height > 0, let part = photo.cropping(to: pixelRect(area, photo)), part.width >= 32, part.height >= 32 else { return nil }
 
         let handler = VNImageRequestHandler(cgImage: part)

@@ -22,6 +22,10 @@ Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnitten
 **Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie ganz und so groß, wie über dem Knopf Platz ist. Die geschafften stehen als leere Fächer
 dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden, wieder Platz“ in derselben Schrift, ohne Schild, auf dem freien Boden selbst.
 
+**Neue Gestaltung von „Heute“** (Runde 19, nur in Testversionen): Was dran ist, steht freigestellt und groß auf der leeren Seite. Darunter die Aufgabe und
+eine Zeile „Wieder Platz: …“. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding ein weicher Bodenschatten, im Dunkeln dahinter ein heller Schein.
+Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos. Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
+
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
 

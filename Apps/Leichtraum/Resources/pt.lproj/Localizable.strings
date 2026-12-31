@@ -6,6 +6,7 @@
 "minutes.one" = "1 minuto";
 "minutes.many" = "%d minutos";
 "limit.title" = "O meu limite";
+"limit.lead" = "O meu limite:";
 "limit.most" = "no máximo";
 "limit.hour" = "1 hora";
 "limit.minutes" = "%d min";
@@ -182,6 +183,8 @@
 "home.start.short" = "Iniciar %d min";
 "home.camera.short" = "Novo canto";
 "home.after.row" = "Foto do depois: %@";
+"home.free.again" = "De novo com espaço: %@";
+"home.open.tasks" = "Tarefas por fazer: %d";
 "home.new.photo.a11y" = "Foto do depois: %@";
 
 /* Uhr */

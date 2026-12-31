@@ -6,6 +6,7 @@
 "minutes.one" = "1 minuut";
 "minutes.many" = "%d minuten";
 "limit.title" = "Mijn limiet";
+"limit.lead" = "Mijn limiet:";
 "limit.most" = "maximaal";
 "limit.hour" = "1 uur";
 "limit.minutes" = "%d min";
@@ -182,6 +183,8 @@
 "home.start.short" = "Start %d min";
 "home.camera.short" = "Nieuwe hoek";
 "home.after.row" = "Foto erna: %@";
+"home.free.again" = "Weer ruimte: %@";
+"home.open.tasks" = "Open taken: %d";
 "home.new.photo.a11y" = "Foto erna: %@";
 
 /* Uhr */
