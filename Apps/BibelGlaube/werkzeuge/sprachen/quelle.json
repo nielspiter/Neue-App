@@ -1965,6 +1965,61 @@
   "en": "Payment"
  },
  {
+  "key": "plans.way.shift",
+  "de": "Ab heute fortsetzen",
+  "en": "Continue from today"
+ },
+ {
+  "key": "plans.way.catchUp",
+  "de": "Nachholen",
+  "en": "Catch up"
+ },
+ {
+  "key": "plans.way.today",
+  "de": "Heute %@",
+  "en": "Today %@"
+ },
+ {
+  "key": "plans.way.chapters",
+  "de": "Offene Kapitel bis heute: %d",
+  "en": "Open chapters up to today: %d"
+ },
+ {
+  "key": "plans.way.end",
+  "de": "Der Plan endet am %@",
+  "en": "The plan ends on %@"
+ },
+ {
+  "key": "plans.way.note",
+  "de": "Gelesenes bleibt golden, egal wie du weiterliest.",
+  "en": "What you have read stays gold, whichever you choose."
+ },
+ {
+  "key": "search.noVerse",
+  "de": "%@: kein Vers mit",
+  "en": "%@: no verse with"
+ },
+ {
+  "key": "search.noVerseAll",
+  "de": "%@: kein Vers mit allen Wörtern",
+  "en": "%@: no verse with all of these words"
+ },
+ {
+  "key": "search.with",
+  "de": "Verse mit „%1$@“ (%2$d)",
+  "en": "Verses with “%1$@” (%2$d)"
+ },
+ {
+  "key": "search.hint",
+  "de": "Versuche ein anderes Wort oder nur den Anfang.",
+  "en": "Try another word or just its beginning."
+ },
+ {
+  "key": "search.byTopic",
+  "de": "Oder Verse zu einem Thema",
+  "en": "Or verses on a topic"
+ },
+ {
   "key": "book.GEN",
   "de": "1. Mose",
   "en": "Genesis"

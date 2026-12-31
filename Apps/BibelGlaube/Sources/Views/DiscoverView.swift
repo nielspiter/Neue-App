@@ -131,7 +131,7 @@ struct DiscoverView: View {
     private func topicList(without today: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(VerseTopic.all.filter { $0.id != today.id }) { topic in
-                NavigationLink(value: DiscoverRoute.topic(topic.id)) { row(topic) }
+                NavigationLink(value: DiscoverRoute.topic(topic.id)) { TopicRow(topic: topic, translation: translation) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isButton)
@@ -139,18 +139,24 @@ struct DiscoverView: View {
             }
         }
     }
+}
 
-    /// Ausschnitt aus dem Foto des Themas, sein Name und sein kürzester Vers, ganz.
-    private func row(_ topic: VerseTopic) -> some View {
+/// Zeile eines Themas: Ausschnitt aus seinem Foto, sein Name und sein kürzester Vers, ganz.
+struct TopicRow: View {
+    let topic: VerseTopic
+    let translation: Translation
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         let bible = Bible.text(translation)
         let ref = DailyTopic.shortest(topic) { bible?.text($0) }
         let verse = ref.flatMap { bible?.text($0) } ?? ""
         let shown = Bible.lines(Bible.quote(verse), book: ref?.book ?? "", in: translation)
-        return AdaptiveStack(alignment: .top, spacing: 14) {
+        AdaptiveStack(alignment: .top, spacing: 14) {
             TopicThumb(name: topic.photo)
             VStack(alignment: .leading, spacing: 3) {
                 Text(topic.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(joined(shown))
+                Text(typeSize.isAccessibilitySize ? shown : AppRecipe.keepLastWordsTogether(shown))
                     .font(AppFont.scripture(16))
                     .lineSpacing(16 * 0.13)
                     .foregroundStyle(Palette.muted)

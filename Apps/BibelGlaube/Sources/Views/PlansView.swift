@@ -34,6 +34,11 @@ struct PlansView: View {
     /// Neue Gestaltung (nur Testversionen): Der Knopf steht bei den Tagen. Bei großer Schrift bliebe er dort unter dem ersten Bild, dann
     /// gilt die bisherige.
     private var isBold: Bool { typeSize <= .xLarge && LookVariant.shown(lookRaw) == .bold }
+    /// Neue Gestaltung mit offenen Tagen: beide Wege stehen auf der Seite. Gilt in jeder Schriftgröße.
+    private var backlog: PlanBacklog? {
+        guard LookVariant.shown(lookRaw) == .bold, let e = selected, let plan = e.plan else { return nil }
+        return PlanBacklog.make(plan: plan, progress: e.progress, now: nav.today) { e.isPartDone(day: $0, $1) }
+    }
     /// Laufen weitere Pläne oder ist einer fertig, ist das Buch etwas kleiner: Sie stehen dann schon im ersten Bild.
     private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
     /// Niedriger Bildschirm: Dort bleibt das Buch dann noch kleiner, in der neuen Gestaltung immer, damit der Knopf zu sehen ist.
@@ -52,7 +57,9 @@ struct PlansView: View {
                     }
                     // Das Buch beginnt schon unter dem runden Knopf: Der bleibt ganz antippbar.
                     .zIndex(1)
-                    if let e = selected, let plan = e.plan { planSection(e, plan: plan) }
+                    if let e = selected, let plan = e.plan {
+                        if let backlog { backlogSection(e, plan: plan, backlog: backlog) } else { planSection(e, plan: plan) }
+                    }
                     if !others.isEmpty {
                         SectionTitle(T("plans.more")).padding(.top, 26)
                         ForEach(others) { e in
@@ -68,7 +75,7 @@ struct PlansView: View {
                 .padding(.bottom, isBold ? 44 : 28)
             }
             .statusBarCover()
-            .bottomAction(isFixed: selected != nil && !isLarge && !isBold, gap: 20) { NextChapterButton(enrollment: selected) }
+            .bottomAction(isFixed: selected != nil && !isLarge && !isBold && backlog == nil, gap: 20) { NextChapterButton(enrollment: selected) }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { id in
@@ -160,6 +167,33 @@ struct PlansView: View {
         }
     }
 
+    /// Neue Gestaltung mit offenen Tagen: was offen ist, dann die zwei Wege mit ihren Folgen und ein Knopf.
+    private func backlogSection(_ e: PlanEnrollment, plan: ReadingPlan, backlog: PlanBacklog) -> some View {
+        let overdue = e.progress.openDays(now: nav.today)
+        return VStack(alignment: .leading, spacing: 0) {
+            if !isLarge { planBook(e, plan: plan, overdue: overdue, width: isLow ? 200 : 300) }
+            planTitle(plan, isLead: false)
+            passageTitle(OpenDays.text(overdue))
+            Text(T("plans.way.note"))
+                .font(.body)
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            BacklogChoice(enrollment: e, backlog: backlog, now: nav.today) {
+                e.catchUp(now: nav.today)
+                if context.keep() { Haptics.success() }
+            }
+            .id(e.planID)
+            .padding(.top, 16)
+            .padding(.bottom, 16)
+            if isLarge { planBook(e, plan: plan, overdue: overdue).padding(.bottom, 16) }
+            Rectangle().fill(Palette.line).frame(height: 1)
+            Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
+                .buttonStyle(.plain)
+                .hairlineBelow()
+        }
+    }
+
     /// Der heutige Tag des Plans, solange er dran ist und nichts von früher offen steht.
     private func dueDay(_ e: PlanEnrollment, overdue: [Int]) -> Int? {
         overdue.isEmpty && e.progress.isDue(now: nav.today) ? e.progress.currentDay : nil
@@ -234,7 +268,7 @@ struct PlansView: View {
     }
 
     /// Alle Tage des Plans als stehende Blätter. Kurze Pläne (bis sieben Tage) nehmen das Buch von „Heute“. Tipp öffnet „Alle Tage“.
-    private func planBook(_ e: PlanEnrollment, plan: ReadingPlan, overdue: [Int]) -> some View {
+    private func planBook(_ e: PlanEnrollment, plan: ReadingPlan, overdue: [Int], width: CGFloat? = nil) -> some View {
         let done = Set(e.completedDays)
         let current = e.progress.currentDay
         let state = T("plans.daysRead", e.progress.doneCount, plan.length)
@@ -242,12 +276,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: bookWidth(small: 210, medium: 260, large: 290))
+                        .frame(maxWidth: width.map { $0 * 0.9 } ?? bookWidth(small: 210, medium: 260, large: 290))
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: bookWidth(small: 240, medium: isBold ? 280 : 304, large: 352))
+                        .frame(maxWidth: width ?? bookWidth(small: 240, medium: isBold ? 280 : 304, large: 352))
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)

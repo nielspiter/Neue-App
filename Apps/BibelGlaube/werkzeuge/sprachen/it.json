@@ -457,5 +457,16 @@
  "plus.step.today": "Oggi gratis",
  "plus.step.free": "gratis",
  "plus.step.remind": "Promemoria",
- "plus.step.charge": "Addebito"
+ "plus.step.charge": "Addebito",
+ "plans.way.shift": "Riprendi da oggi",
+ "plans.way.catchUp": "Recupera",
+ "plans.way.today": "Oggi %@",
+ "plans.way.chapters": "Capitoli da leggere fino a oggi: %d",
+ "plans.way.end": "Il piano finisce il %@",
+ "plans.way.note": "Ciò che hai letto resta dorato, qualunque sia la tua scelta.",
+ "search.noVerse": "%@: nessun versetto con",
+ "search.noVerseAll": "%@: nessun versetto con tutte queste parole",
+ "search.with": "Versetti con «%1$@» (%2$d)",
+ "search.hint": "Prova con un’altra parola o solo con l’inizio.",
+ "search.byTopic": "Oppure versetti su un tema"
 }

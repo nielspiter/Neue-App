@@ -391,6 +391,17 @@
 "plus.step.free" = "gratis";
 "plus.step.remind" = "Herinnering";
 "plus.step.charge" = "Afschrijving";
+"plans.way.shift" = "Vanaf vandaag verder";
+"plans.way.catchUp" = "Inhalen";
+"plans.way.today" = "Vandaag %@";
+"plans.way.chapters" = "Open hoofdstukken tot en met vandaag: %d";
+"plans.way.end" = "Het plan eindigt op %@";
+"plans.way.note" = "Wat je hebt gelezen, blijft goud, wat je ook kiest.";
+"search.noVerse" = "%@: geen vers met";
+"search.noVerseAll" = "%@: geen vers met al deze woorden";
+"search.with" = "Verzen met ‘%1$@’ (%2$d)";
+"search.hint" = "Probeer een ander woord of alleen het begin.";
+"search.byTopic" = "Of verzen over een thema";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

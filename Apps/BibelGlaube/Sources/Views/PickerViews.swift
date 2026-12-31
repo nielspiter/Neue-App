@@ -301,7 +301,8 @@ struct SearchPage: View {
     @Environment(AppNav.self) private var nav
 
     var body: some View {
-        SearchContent { ref in nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) }
+        SearchContent(onOpen: { ref in nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) },
+                      onTopic: { nav.discoverPath.append(.topic($0.id)) })
             .subPage(T("search.title"))
     }
 }
@@ -309,7 +310,12 @@ struct SearchPage: View {
 /// Suchfeld und Treffer (auch im Reiter „Entdecken“ benutzt). Die letzte Suche bleibt stehen, solange die App läuft.
 struct SearchContent: View {
     let onOpen: (VerseRef) -> Void
+    /// Öffnet die Seite eines Themas; `nil`, wo es von der Suche aus keinen Weg dorthin gibt.
+    var onTopic: ((VerseTopic) -> Void)? = nil
     @Environment(AppNav.self) private var nav
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Suchen, die statt der leeren etwas finden.
+    @State private var near: [SearchNear] = []
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var query = ""
     @State private var result = BibleText.SearchResult()
@@ -332,8 +338,17 @@ struct SearchContent: View {
                         .padding(.top, 8)
                 }
                 if !searched.isEmpty && !(!places.isEmpty && result.hits.isEmpty) {
-                    SectionLabel(countText).padding(.top, 20).padding(.bottom, 4)
-                    ForEach(result.hits.indices, id: \.self) { i in hitRow(result.hits[i]) }
+                    if result.total == 0 && isBold {
+                        NoHitsView(query: searched.trimmingCharacters(in: .whitespacesAndNewlines), near: near, translation: translation,
+                                   onSearch: { part in
+                                       focused = false
+                                       query = part
+                                   }, onTopic: onTopic)
+                            .padding(.top, 26)
+                    } else {
+                        SectionLabel(countText).padding(.top, 20).padding(.bottom, 4)
+                        ForEach(result.hits.indices, id: \.self) { i in hitRow(result.hits[i]) }
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -353,11 +368,15 @@ struct SearchContent: View {
         // Andere Übersetzung: dieselbe Suche im neuen Text.
         .onChange(of: translationRaw) { _, _ in if !searched.isEmpty { run() } }
         .onAppear {
-            if ShotArgs.once("showSearchDemo") { query = T("demo.search") } else if query.isEmpty { query = nav.searchQuery }
+            if let word = ShotArgs.text("shotSearch") {
+                query = word
+            } else if ShotArgs.once("showSearchDemo") { query = T("demo.search") } else if query.isEmpty { query = nav.searchQuery }
             // Neue Suche: gleich tippen. Mit gemerkter Suche stehen die Treffer frei.
             if query.isEmpty { focused = true }
         }
     }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     private var field: some View {
         SearchCapsule {
@@ -400,11 +419,21 @@ struct SearchContent: View {
     private func run() {
         let q = query
         let t = translation
+        let helps = isBold
         Task.detached(priority: .userInitiated) {
-            let found = Bible.text(t)?.search(q) ?? BibleText.SearchResult()
+            let bible = Bible.text(t)
+            let found = bible?.search(q) ?? BibleText.SearchResult()
+            var others: [SearchNear] = []
+            if helps, found.total == 0 {
+                // Wer noch tippt, wartet nicht auf Vorschläge zu einem halben Wort.
+                let isCurrent = await MainActor.run { q == query }
+                if isCurrent { others = bible?.near(q) ?? [] }
+            }
+            let nearby = others
             await MainActor.run {
                 if q == query {
                     result = found
+                    near = nearby
                     searched = q
                 }
             }

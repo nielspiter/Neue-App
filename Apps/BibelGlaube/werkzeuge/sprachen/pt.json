@@ -457,5 +457,16 @@
  "plus.step.today": "Hoje grátis",
  "plus.step.free": "grátis",
  "plus.step.remind": "Lembrete",
- "plus.step.charge": "Cobrança"
+ "plus.step.charge": "Cobrança",
+ "plans.way.shift": "Continuar a partir de hoje",
+ "plans.way.catchUp": "Recuperar",
+ "plans.way.today": "Hoje %@",
+ "plans.way.chapters": "Capítulos por ler até hoje: %d",
+ "plans.way.end": "O plano termina em %@",
+ "plans.way.note": "O que leste continua dourado, seja qual for a tua escolha.",
+ "search.noVerse": "%@: nenhum versículo com",
+ "search.noVerseAll": "%@: nenhum versículo com todas estas palavras",
+ "search.with": "Versículos com «%1$@» (%2$d)",
+ "search.hint": "Tenta outra palavra ou só o início.",
+ "search.byTopic": "Ou versículos sobre um tema"
 }

@@ -457,5 +457,16 @@
  "plus.step.today": "Dziś za darmo",
  "plus.step.free": "za darmo",
  "plus.step.remind": "Przypomnienie",
- "plus.step.charge": "Opłata"
+ "plus.step.charge": "Opłata",
+ "plans.way.shift": "Kontynuuj od dziś",
+ "plans.way.catchUp": "Nadrób zaległości",
+ "plans.way.today": "Dzisiaj %@",
+ "plans.way.chapters": "Rozdziały do przeczytania do dziś: %d",
+ "plans.way.end": "Koniec planu: %@",
+ "plans.way.note": "To, co przeczytane, pozostanie złote przy każdym wyborze.",
+ "search.noVerse": "%@: żaden werset nie zawiera",
+ "search.noVerseAll": "%@: żaden werset nie zawiera wszystkich słów",
+ "search.with": "Wersety ze słowem „%1$@” (%2$d)",
+ "search.hint": "Spróbuj innego słowa albo samego początku.",
+ "search.byTopic": "Albo wersety na wybrany temat"
 }

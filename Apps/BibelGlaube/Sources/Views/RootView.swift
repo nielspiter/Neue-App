@@ -183,6 +183,18 @@ enum ShotArgs {
         used.insert(key)
         return true
     }
+
+    /// Ein Wort aus dem Startargument, nur im Entwicklungsbau mit Beispieldaten (`-shotSearch Angstzustände`).
+    static func text(_ key: String) -> String? {
+        #if DEBUG
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "seedDemo"), !used.contains(key), let value = d.string(forKey: key), !value.isEmpty else { return nil }
+        used.insert(key)
+        return value.replacingOccurrences(of: "+", with: " ")
+        #else
+        return nil
+        #endif
+    }
 }
 
 /// Lesebändchen: Band mit Kerbe unten (wie `clip-path: polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)`).

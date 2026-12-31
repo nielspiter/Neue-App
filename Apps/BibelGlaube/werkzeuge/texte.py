@@ -397,6 +397,18 @@ X = [
  ("plus.step.today", "Heute gratis", "Free today"), ("plus.step.free", "gratis", "free"),
  ("plus.step.remind", "Erinnerung", "Reminder"),
  ("plus.step.charge", "Abbuchung", "Payment"),
+ # Offene Tage mit zwei Wegen, Suche ohne Treffer (31.12.2026, nur neue Gestaltung)
+ ("plans.way.shift", "Ab heute fortsetzen", "Continue from today"),
+ ("plans.way.catchUp", "Nachholen", "Catch up"),
+ ("plans.way.today", "Heute %@", "Today %@"),
+ ("plans.way.chapters", "Offene Kapitel bis heute: %d", "Open chapters up to today: %d"),
+ ("plans.way.end", "Der Plan endet am %@", "The plan ends on %@"),
+ ("plans.way.note", "Gelesenes bleibt golden, egal wie du weiterliest.", "What you have read stays gold, whichever you choose."),
+ ("search.noVerse", "%@: kein Vers mit", "%@: no verse with"),
+ ("search.noVerseAll", "%@: kein Vers mit allen Wörtern", "%@: no verse with all of these words"),
+ ("search.with", "Verse mit „%1$@“ (%2$d)", "Verses with “%1$@” (%2$d)"),
+ ("search.hint", "Versuche ein anderes Wort oder nur den Anfang.", "Try another word or just its beginning."),
+ ("search.byTopic", "Oder Verse zu einem Thema", "Or verses on a topic"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>

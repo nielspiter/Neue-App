@@ -391,6 +391,17 @@
 "plus.step.free" = "gratuit";
 "plus.step.remind" = "Rappel";
 "plus.step.charge" = "Prélèvement";
+"plans.way.shift" = "Reprendre aujourd’hui";
+"plans.way.catchUp" = "Rattraper";
+"plans.way.today" = "Aujourd’hui %@";
+"plans.way.chapters" = "Chapitres à lire jusqu’à aujourd’hui : %d";
+"plans.way.end" = "Le plan se termine le %@";
+"plans.way.note" = "Ce que tu as lu reste doré, quel que soit ton choix.";
+"search.noVerse" = "%@ : aucun verset avec";
+"search.noVerseAll" = "%@ : aucun verset avec tous ces mots";
+"search.with" = "Versets avec « %1$@ » (%2$d)";
+"search.hint" = "Essaie un autre mot ou seulement le début.";
+"search.byTopic" = "Ou des versets sur un thème";
 "book.GEN" = "Genèse";
 "book.EXO" = "Exode";
 "book.LEV" = "Lévitique";

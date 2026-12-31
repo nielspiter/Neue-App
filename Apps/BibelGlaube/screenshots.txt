@@ -67,3 +67,16 @@ light
 dark
 33-heute-dunkel-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
 light
+# Runde 13: offene Tage und Suche ohne Treffer, heute und neu
+34-rueckstand -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES
+34-rueckstand-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold
+35-suche-ohne-treffer -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Angstzustände
+35-suche-ohne-treffer-neu -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Angstzustände -lookVariant bold
+35-suche-zwei-woerter-neu -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Zukunft+Vergebung -lookVariant bold
+34-rueckstand-pl-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold -app.language pl -AppleLanguages (pl)
+34-rueckstand-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+35-suche-ohne-treffer-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Angstzustände -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+34-rueckstand-dunkel-neu -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -lookVariant bold
+35-suche-ohne-treffer-dunkel-neu -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -shotSearch Angstzustände -lookVariant bold
+light

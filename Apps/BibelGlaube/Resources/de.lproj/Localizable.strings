@@ -391,6 +391,17 @@
 "plus.step.free" = "gratis";
 "plus.step.remind" = "Erinnerung";
 "plus.step.charge" = "Abbuchung";
+"plans.way.shift" = "Ab heute fortsetzen";
+"plans.way.catchUp" = "Nachholen";
+"plans.way.today" = "Heute %@";
+"plans.way.chapters" = "Offene Kapitel bis heute: %d";
+"plans.way.end" = "Der Plan endet am %@";
+"plans.way.note" = "Gelesenes bleibt golden, egal wie du weiterliest.";
+"search.noVerse" = "%@: kein Vers mit";
+"search.noVerseAll" = "%@: kein Vers mit allen Wörtern";
+"search.with" = "Verse mit „%1$@“ (%2$d)";
+"search.hint" = "Versuche ein anderes Wort oder nur den Anfang.";
+"search.byTopic" = "Oder Verse zu einem Thema";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";

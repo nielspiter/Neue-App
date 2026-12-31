@@ -457,5 +457,16 @@
  "plus.step.today": "Hoy gratis",
  "plus.step.free": "gratis",
  "plus.step.remind": "Aviso",
- "plus.step.charge": "Cobro"
+ "plus.step.charge": "Cobro",
+ "plans.way.shift": "Continuar desde hoy",
+ "plans.way.catchUp": "Ponerse al día",
+ "plans.way.today": "Hoy %@",
+ "plans.way.chapters": "Capítulos pendientes hasta hoy: %d",
+ "plans.way.end": "El plan termina el %@",
+ "plans.way.note": "Lo que has leído sigue dorado, elijas lo que elijas.",
+ "search.noVerse": "%@: ningún versículo con",
+ "search.noVerseAll": "%@: ningún versículo con todas estas palabras",
+ "search.with": "Versículos con «%1$@» (%2$d)",
+ "search.hint": "Prueba con otra palabra o solo con el principio.",
+ "search.byTopic": "O versículos sobre un tema"
 }
