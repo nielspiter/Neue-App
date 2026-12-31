@@ -112,6 +112,10 @@ struct ProgressScreen: View {
             next.append(metric)
         } else if ScreenshotSupport.opensNutrients {
             next.append(ProgressPage.nutrients)
+            if let key = ScreenshotSupport.openNutrient, NutrientCatalog.spec(key) != nil,
+               ProtectionGate.display(.nutrients, gate).showsNumbers {
+                next.append(NutrientKeyItem(id: key))
+            }
         } else if ScreenshotSupport.opensReview {
             next.append(ProgressPage.yearReview)
         }

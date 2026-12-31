@@ -21,10 +21,10 @@ struct TodayView: View {
     /// Bleibt für `RootView`; „Anders eintragen“ steht jetzt in der Eintrag-Zeile (D-25).
     let onQuickAdd: () -> Void
 
-    @State private var showMyWeek = false
+    /// Unterseiten von „Heute“.
+    private enum Page: Hashable { case myWeek, weekPlan }
+    @State private var steps = PageSteps()
     @State private var showWeight = false
-    /// Teil „Wochenplan“ (zuschaltbar) und Bildschirmfotos (`-showWeekPlan YES`). Stammplatz ist Plan › Mein Essen.
-    @State private var showWeekPlan = false
     /// Nur für Bildschirmfotos (`-openCustomize YES`); Stammplatz ist App und Daten › Darstellung (`TodayCustomizeEntry`).
     @State private var showCustomize = false
     @AppStorage(TodayLayout.storageKey) private var layoutRaw = ""
@@ -101,7 +101,7 @@ struct TodayView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: GPSpace.section) {
@@ -133,7 +133,7 @@ struct TodayView: View {
                     RestoreNoticeRow()
                     // Fester Kern: lässt sich nicht abschalten. Tageskarte nach der Schutzprüfung (V3).
                     TodayDayCard(dayMeals: todayMeals, plan: planStore.plan, day: day,
-                                 onOpenWeek: { showMyWeek = true },
+                                 onOpenWeek: { steps.push(Page.myWeek) },
                                  display: ProtectionGate.display(.todayDayCard, gate),
                                  protection: gate.protection)
                     // Paket P5 (Nr. 25, 26): frei gestaltete Kacheln, ab Werk aus (`TodayTilesEditor`).
@@ -160,8 +160,13 @@ struct TodayView: View {
                 .gpReadableWidth()
             }
             .dayAsk(dayAsk)
-            .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
-            .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .myWeek: MyWeekView()
+                case .weekPlan: PremiumLocked(feature: .weekPlan) { WeekPlanView() }
+                }
+            }
+            .pageSteps()
             .sheet(isPresented: $showCustomize) {
                 TodayCustomizeSheet()
                     .presentationDetents([.large])
@@ -195,18 +200,19 @@ struct TodayView: View {
             // Paket P5 (Nr. 30): Wochenbericht beim Verlassen der App neu planen (nur, wenn eingeschaltet).
             .weeklyDigestRefresh(meals: meals, weights: weights, plan: planStore.plan)
         }
+        .environment(steps)
     }
 
     /// Nur Bildschirmfotos. Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ Seiten leer.
     private func applyScreenshotState() {
         if ScreenshotSupport.showsWeekPlan {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showWeekPlan = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { steps.push(Page.weekPlan) }
         }
         if ScreenshotSupport.opensCustomize {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCustomize = true }
         }
         if ScreenshotSupport.opensMyWeek {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showMyWeek = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { steps.push(Page.myWeek) }
         }
     }
 
@@ -419,7 +425,8 @@ struct TodayView: View {
     /// Zuschaltbarer Einstieg in den Wochenplan (Stammplatz Plan › Mein Essen). Neutral, ohne Farbe.
     private var weekPlanCard: some View {
         Button {
-            showWeekPlan = true
+            // Teil „Wochenplan“ (zuschaltbar); Stammplatz ist Plan › Mein Essen.
+            steps.push(Page.weekPlan)
         } label: {
             GPLinkRow(systemImage: "cart", title: T("week.card.title"), detail: T("week.card.body"))
                 .gpCard(vertical: GPSpace.row)

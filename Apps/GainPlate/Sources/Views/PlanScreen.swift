@@ -20,12 +20,11 @@ struct PlanScreen: View {
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var showHelp = false
-    @State private var showAppData = false
-    /// Unterseite aus dem Kopf oder einer Zeile (ein Ziel je Seite, `SettingsDestination`).
-    @State private var target: SettingsRoute?
+    /// Pfad der Unterseiten aus Kopf, Zeilen und „App und Daten“.
+    @State private var steps = PageSteps()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             ScrollViewReader { reader in
                 List {
                     if let plan = planStore.plan {
@@ -66,7 +65,7 @@ struct PlanScreen: View {
                     // Beschriftet statt eines Personen-Symbols (Altweg D-9).
                     // Sichtbar beschriftet (Urteil Aufgaben-1, B5/D-9): ein `Label` zeigt in der Leiste nur das Symbol.
                     Button {
-                        showAppData = true
+                        steps.open(.appData)
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "gearshape")
@@ -78,10 +77,7 @@ struct PlanScreen: View {
                     .accessibilityHint(T("plan3.data.purpose"))
                 }
             }
-            .navigationDestination(isPresented: $showAppData) { AppDataScreen() }
-            .navigationDestination(item: $target) { route in
-                SettingsDestination(page: route.page, anchor: route.anchor)
-            }
+            .pageSteps()
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
             }
@@ -91,21 +87,22 @@ struct PlanScreen: View {
             .onChange(of: TabRouter.shared.requestedSettings, initial: true) { _, route in
                 guard let route else { return }
                 TabRouter.shared.requestedSettings = nil
-                target = route
+                steps.open(.settings(route))
             }
         }
+        .environment(steps)
     }
 
     private func open(_ page: SettingsPage, anchor: String? = nil) {
-        target = SettingsRoute(page: page, anchor: anchor)
+        steps.open(.settings(SettingsRoute(page: page, anchor: anchor)))
     }
 
     /// Nur Bildschirmfotos: gleich eine Unterseite öffnen (Startargumente in `ScreenshotSupport`).
     private func openForScreenshot() {
         if ScreenshotSupport.opensAppData {
-            showAppData = true
+            steps.open(.appData)
         } else if let route = ScreenshotSupport.planRoute {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { target = route }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { steps.open(.settings(route)) }
         }
     }
 

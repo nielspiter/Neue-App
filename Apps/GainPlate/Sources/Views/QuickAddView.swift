@@ -103,6 +103,7 @@ struct QuickAddView: View {
     /// „Gegessen eintragen“ an einer Planposition mit Werten: Portion gleich zum Bestätigen.
     private let initialPortion: PortionDraft?
     @State private var tab: LogTab
+    @State private var steps = PageSteps()
     @State private var draft: BookingDraft
     @State private var toast: String?
     @State private var showPlate = false
@@ -148,7 +149,7 @@ struct QuickAddView: View {
     private var target: Double { planStore.plan?.kcalTarget(on: draft.day) ?? 2500 }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             VStack(spacing: 0) {
                 if rescueDate != nil { rescueNote }
                 BookingHeader(onPlanFuture: planFutureAction)
@@ -159,6 +160,7 @@ struct QuickAddView: View {
                 content
             }
             .onChange(of: tab) { _, new in LogTab.remember(new) }
+            .pageSteps()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Teller nur beim Eintragen; beim Planen wird genau eine Sache ausgewählt.
                 if !isPicking {
@@ -259,6 +261,7 @@ struct QuickAddView: View {
             }
         }
         .environment(draft)
+        .environment(steps)
         // Ganz deckend: ohne halbe Höhe scheint „Heute“ nicht mehr durch (Urteil Runde 1, Punkt 8).
         .presentationDetents([.large])
         // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
@@ -1256,6 +1259,8 @@ struct LogLibraryTab: View {
     }
 
     @Environment(\.modelContext) private var context
+    /// Pfad des Stapels, in dem diese Seite liegt (`PageSteps`).
+    @Environment(PageSteps.self) private var steps: PageSteps?
     let date: Date
     let onAdd: (Meal, Bool) -> Void
 
@@ -1265,12 +1270,6 @@ struct LogLibraryTab: View {
     @Query(sort: \OwnDish.created, order: .reverse) private var dishes: [OwnDish]
     @State private var part: Part = Part.initial
     @State private var query = ""
-    @State private var editingFood: OwnFood?
-    @State private var editingDish: OwnDish?
-    @State private var creatingFood = false
-    /// „Verwalten“ → `PL-EIG` mit dem passenden Filter.
-    @State private var managing = false
-    @State private var foodDraft: OwnFoodDraft?
     @State private var amountFood: OwnFood?
     @State private var amountDish: OwnDish?
     /// „+“ an Favorit, Gericht-Portion oder Verlauf: erst die Portion bestätigen, nie blind buchen (V1).
@@ -1315,7 +1314,8 @@ struct LogLibraryTab: View {
             }
             Section {
                 Button {
-                    managing = true
+                    // „Verwalten“ → `PL-EIG` mit dem passenden Filter.
+                    steps?.open(.ownLibrary(manageFilter))
                 } label: {
                     PurposeRow(title: T("own4.ei.manage"), purpose: T(Stage2Wording.key("own4.ei.manage.d")), systemImage: "books.vertical")
                 }
@@ -1331,10 +1331,6 @@ struct LogLibraryTab: View {
                 }
             }
         }
-        .navigationDestination(item: $editingFood) { food in OwnFoodEditor(food: food) }
-        .navigationDestination(item: $editingDish) { dish in OwnDishEditor(dish: dish) }
-        .navigationDestination(isPresented: $creatingFood) { OwnFoodEditor(food: nil, draft: foodDraft) }
-        .navigationDestination(isPresented: $managing) { OwnFoodsScreen(filter: manageFilter) }
         .sheet(item: $amountFood) { food in
             AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date), true) }
         }
@@ -1346,7 +1342,7 @@ struct LogLibraryTab: View {
         }
         .task {
             // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht zum Bearbeiten.
-            if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
+            if ScreenshotSupport.editsDish, let dish = dishes.first { steps?.open(.editDish(dish)) }
         }
     }
 
@@ -1414,13 +1410,13 @@ struct LogLibraryTab: View {
                           onAdd: { amountFood = food })
             .contextMenu {
                 // „Bearbeiten“ öffnet denselben Editor wie unter Plan (`PL-LM`).
-                Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                Button { steps?.open(.editFood(food)) } label: { Label(T("lib7.edit"), systemImage: "pencil") }
                 Button { toggleFavorite(food.meal(grams: food.defaultGrams, date: date)) } label: {
                     Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
                 }
             }
             .swipeActions(edge: .trailing) {
-                Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                Button { steps?.open(.editFood(food)) } label: { Label(T("lib7.edit"), systemImage: "pencil") }
             }
             .swipeActions(edge: .leading) {
                 Button { toggleFavorite(food.meal(grams: food.defaultGrams, date: date)) } label: {
@@ -1435,8 +1431,7 @@ struct LogLibraryTab: View {
             .contextMenu {
                 if let draft = OwnFoodDraft.from(meal: meal) {
                     Button {
-                        foodDraft = draft
-                        creatingFood = true
+                        steps?.open(.newFood(draft))
                     } label: {
                         Label(T("lib7.foods.saveAsOwn"), systemImage: "square.and.pencil")
                     }
@@ -1468,13 +1463,13 @@ struct LogLibraryTab: View {
                           onAdd: { open(dish) })
             .contextMenu {
                 // „Bearbeiten“ öffnet denselben Editor wie unter Plan (`PL-GER`).
-                Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                Button { steps?.open(.editDish(dish)) } label: { Label(T("lib7.edit"), systemImage: "pencil") }
                 Button { toggleFavorite(dish.portionMeal(date: date)) } label: {
                     Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
                 }
             }
             .swipeActions(edge: .trailing) {
-                Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                Button { steps?.open(.editDish(dish)) } label: { Label(T("lib7.edit"), systemImage: "pencil") }
             }
             .swipeActions(edge: .leading) {
                 Button { toggleFavorite(dish.portionMeal(date: date)) } label: {

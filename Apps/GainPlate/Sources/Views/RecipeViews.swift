@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ziel einer geöffneten Rezept-Ansicht: Gericht, Portionsfaktor (1 = Standardportion) und ob „Heute eintragen“ passt.
-struct RecipeRoute: Equatable {
+struct RecipeRoute: Hashable {
     let dish: PlanDish
     var factor: Double = 1
     var logsToday = true

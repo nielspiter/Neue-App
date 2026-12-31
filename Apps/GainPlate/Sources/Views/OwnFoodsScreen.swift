@@ -11,6 +11,8 @@ struct OwnFoodsScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    /// Pfad des Stapels, in dem diese Seite liegt (`PageSteps`).
+    @Environment(PageSteps.self) private var steps: PageSteps?
     @Query(sort: \OwnFood.name) private var foods: [OwnFood]
     @Query(sort: \OwnDish.created, order: .reverse) private var dishes: [OwnDish]
     @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
@@ -19,12 +21,6 @@ struct OwnFoodsScreen: View {
     @State private var filter: OwnLibrary.Filter
     @State private var query = ""
     @State private var favoritesEditMode: EditMode = .inactive
-    @State private var editingFood: OwnFood?
-    @State private var editingDish: OwnDish?
-    @State private var creatingFood = false
-    @State private var creatingDish = false
-    /// Gericht aus Foto oder Text (80): erst prüfen, dann speichern.
-    @State private var importingDish = false
     /// D112: auf der neuen Oberfläche bleibt ein gelöschtes Lebensmittel oder Gericht 5 Sekunden zurückholbar.
     @State private var pendingFood: OwnFood?
     @State private var pendingDish: OwnDish?
@@ -94,27 +90,23 @@ struct OwnFoodsScreen: View {
             ToolbarItem(placement: .primaryAction) {
                 // Hauptaktion „Neu“ → `PL-LM` oder `PL-GER`.
                 Menu {
-                    Button { creatingFood = true } label: { Label(T("own4.eig.new.food"), systemImage: "carrot") }
-                    Button { creatingDish = true } label: { Label(T("own4.eig.new.dish"), systemImage: "fork.knife") }
-                    Button { importingDish = true } label: { Label(T("dec5.recipe.new"), systemImage: "camera.viewfinder") }
+                    Button { steps?.open(.newFood(nil)) } label: { Label(T("own4.eig.new.food"), systemImage: "carrot") }
+                    Button { steps?.open(.newDish) } label: { Label(T("own4.eig.new.dish"), systemImage: "fork.knife") }
+                    // Gericht aus Foto oder Text (80): erst prüfen, dann speichern.
+                    Button { steps?.open(.importDish) } label: { Label(T("dec5.recipe.new"), systemImage: "camera.viewfinder") }
                 } label: {
                     Label(T("own4.eig.new"), systemImage: "plus")
                         .labelStyle(.titleAndIcon)
                 }
             }
         }
-        .navigationDestination(item: $editingFood) { food in OwnFoodEditor(food: food) }
-        .navigationDestination(item: $editingDish) { dish in OwnDishEditor(dish: dish) }
-        .navigationDestination(isPresented: $creatingFood) { OwnFoodEditor(food: nil) }
-        .navigationDestination(isPresented: $creatingDish) { OwnDishEditor() }
-        .navigationDestination(isPresented: $importingDish) { RecipeImportView() }
         .onChange(of: filter) { _, _ in favoritesEditMode = .inactive }
         .onDisappear { commitPending() }
         .task {
             // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht (Bild 14g).
-            if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
+            if ScreenshotSupport.editsDish, let dish = dishes.first { steps?.open(.editDish(dish)) }
             // Nur Bildschirmfotos: `-shotRecipe YES` öffnet „Gericht aus Foto oder Text“ mit Beispiel-Entwurf (Bild 15j).
-            if ScreenshotSupport.showsRecipeDraft { importingDish = true }
+            if ScreenshotSupport.showsRecipeDraft { steps?.open(.importDish) }
         }
     }
 
@@ -125,17 +117,17 @@ struct OwnFoodsScreen: View {
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "lib7.foods.empty"), action: T("own4.eig.new.food")) {
-                    creatingFood = true
+                    steps?.open(.newFood(nil))
                 }
             }
             ForEach(list) { food in
                 objectRow(symbol: "carrot", title: food.displayName,
                           detail: showsValues ? food.per100Text : food.sourceNote,
                           tolerable: food.tolerable) {
-                    editingFood = food
+                    steps?.open(.editFood(food))
                 }
                 .contextMenu {
-                    Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                    Button { steps?.open(.editFood(food)) } label: { Label(T("lib7.edit"), systemImage: "pencil") }
                     Button { duplicate(food) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
                     tolerableButton(food.tolerable) { food.tolerable.toggle() }
                     Button(role: .destructive) { delete(food) } label: { Label(T("common.delete"), systemImage: "trash") }
@@ -160,17 +152,17 @@ struct OwnFoodsScreen: View {
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "dish.empty"), action: T("own4.eig.new.dish")) {
-                    creatingDish = true
+                    steps?.open(.newDish)
                 }
             }
             ForEach(list) { dish in
                 objectRow(symbol: dish.displaySymbol, title: dish.name,
                           detail: showsValues ? dish.libraryDetail : dish.libraryNote,
                           tolerable: dish.tolerable) {
-                    editingDish = dish
+                    steps?.open(.editDish(dish))
                 }
                 .contextMenu {
-                    Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                    Button { steps?.open(.editDish(dish)) } label: { Label(T("lib7.edit"), systemImage: "pencil") }
                     Button { duplicate(dish) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
                     tolerableButton(dish.tolerable) { dish.tolerable.toggle() }
                     Button(role: .destructive) { delete(dish) } label: { Label(T("common.delete"), systemImage: "trash") }

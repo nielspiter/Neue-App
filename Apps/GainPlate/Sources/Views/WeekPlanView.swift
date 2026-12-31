@@ -8,6 +8,8 @@ struct WeekPlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
+    /// Pfad des Stapels, in dem diese Seite liegt (`PageSteps`).
+    @Environment(PageSteps.self) private var steps: PageSteps?
     /// 0 Mein Plan, 1 Einkauf, 2 Rezepte. `-weekTab` (nur Bildschirmfotos) oder `initialTab` (Plan › Mein Essen).
     @State private var tab: Int
     @State private var logged: String?
@@ -24,11 +26,9 @@ struct WeekPlanView: View {
     /// Gewählter Tag im Plan (0 = Montag); nil = heute. `-weekDay 2` (nur Bildschirmfotos) wählt Mittwoch.
     @State private var selectedDay: Int? = ScreenshotSupport.weekDay
     @State private var filter = RecipeFilter()
-    @State private var openRecipe: RecipeRoute?
     @State private var showSetup = false
     /// Kein passendes Gericht (G-39): die zwei Auswege „Filter ändern“ und „Eigenes Gericht“.
     @State private var showExclusions = false
-    @State private var showOwnDish = false
     /// GP-0371 (D8): für die Kerbe des Sollbereichs am Teller über dem Tagesplan.
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -81,9 +81,8 @@ struct WeekPlanView: View {
         Haptics.tick()
     }
 
-    private var recipeShown: Binding<Bool> {
-        Binding(get: { openRecipe != nil }, set: { if !$0 { openRecipe = nil } })
-    }
+    /// Das Rezept als eigener Schritt im Pfad.
+    private func show(_ route: RecipeRoute) { steps?.open(.recipe(route)) }
 
     var body: some View {
         let plan = plan
@@ -100,7 +99,7 @@ struct WeekPlanView: View {
                     shoppingList(plan)
                 case 2:
                     RecipeListSection(filter: $filter, kcalTarget: planStore.plan?.kcalTarget) { dish, factor in
-                        openRecipe = RecipeRoute(dish: dish, factor: factor, logsToday: canLog, forGoal: filter.fitsMe && planStore.plan != nil)
+                        show(RecipeRoute(dish: dish, factor: factor, logsToday: canLog, forGoal: filter.fitsMe && planStore.plan != nil))
                     }
                 default:
                     planDay(plan)
@@ -121,13 +120,8 @@ struct WeekPlanView: View {
             // Nur für Bildschirmfotos: Rezept gleich offen, kurz nach dem Öffnen dieser Seite.
             if let id = ScreenshotSupport.weekRecipe, let dish = PlanDish.all.first(where: { $0.id == id }) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    openRecipe = RecipeRoute(dish: dish, factor: 1, logsToday: canLog, forGoal: false)
+                    show(RecipeRoute(dish: dish, factor: 1, logsToday: canLog, forGoal: false))
                 }
-            }
-        }
-        .navigationDestination(isPresented: recipeShown) {
-            if let route = openRecipe {
-                RecipeDetailView(route: route)
             }
         }
         .dayAsk(dayAsk)
@@ -144,7 +138,6 @@ struct WeekPlanView: View {
                     }
             }
         }
-        .navigationDestination(isPresented: $showOwnDish) { OwnDishEditor() }
         .navigationTitle(T("week.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -287,7 +280,7 @@ struct WeekPlanView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         Button {
-                            showOwnDish = true
+                            steps?.open(.newDish)
                         } label: {
                             Label(T("plan3.fix.noDish.own"), systemImage: "fork.knife")
                                 .frame(maxWidth: .infinity)
@@ -396,7 +389,7 @@ struct WeekPlanView: View {
                         Label(T("week.swap"), systemImage: "arrow.triangle.2.circlepath")
                     }
                     Button {
-                        openRecipe = RecipeRoute(dish: dish, factor: day.factor, logsToday: isToday && canLog, forGoal: false)
+                        show(RecipeRoute(dish: dish, factor: day.factor, logsToday: isToday && canLog, forGoal: false))
                     } label: {
                         Label(T("recipe.show"), systemImage: "list.number")
                     }
@@ -438,7 +431,7 @@ struct WeekPlanView: View {
                         }
                     }
                     Button {
-                        openRecipe = RecipeRoute(dish: dish, factor: day.factor, logsToday: isToday && canLog, forGoal: false)
+                        show(RecipeRoute(dish: dish, factor: day.factor, logsToday: isToday && canLog, forGoal: false))
                     } label: {
                         Label(T("recipe.show"), systemImage: "list.number").font(.footnote.weight(.semibold))
                     }

@@ -306,14 +306,14 @@ struct Z2PaywallPage: View {
     }
 
     private func heroName(_ name: String) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: style.spacing.xs) {
             Image(systemName: "camera.viewfinder")
             Text(verbatim: name).fixedSize()
         }
         .font(.footnote.weight(.semibold))
         .dynamicTypeSize(.large) // 13 pt, Teil des Bildes
         .foregroundColor(Z2BoldTone.ink.color)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, style.spacing.s)
         .frame(height: Z2BoldPlateLayout.heroNameHeight)
         .background(Z2BoldTone.photoButton.color, in: Capsule())
     }

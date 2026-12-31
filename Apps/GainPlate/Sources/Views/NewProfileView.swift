@@ -223,18 +223,13 @@ struct NewProfileView: View {
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var previewProfile = ""
     /// GP-0357: in der App gewählte Sprache ("" = wie das iPhone); `.appLanguageRoot()` zeichnet danach alles neu.
     @AppStorage(AppLanguage.defaultsKey) private var appLanguageCode = ""
-    @State private var opened: NewProfileRows.Row?
-    /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
-    @State private var settingsTarget: SettingsRoute?
+    /// Pfad der Unterseiten: Zeilen, Zusatzseiten, neue Gliederung und Direktlinks auf Einstellungsseiten.
+    @State private var steps = PageSteps()
     @State private var confirmDelete = false
-    /// GP-0132: Zusatzseite aus „Ziele und Tracking“ oder „Support und Rechtliches“ (Ringfarben, PDF-Bericht; Stufe 2).
-    @State private var extraPage: Z2ProfileExtras.Extra?
     /// GP-0132 (Nr. 97): Gewichtsverlauf als Blatt, wie aus dem Fortschritt.
     @State private var showWeightLog = false
     /// GP-0099 (D269): Die Sprach-Zeile öffnet die App-Einstellungen von iOS.
     @Environment(\.openURL) private var openURL
-    /// GP-0355 Stufe 3 (I31–I37): Seite hinter einer Zeile der neuen Gliederung.
-    @State private var tenPage: Z2ProfileTen.Entry?
     /// GP-0355: Archiv-Schalter (ab Werk aus); lösen das Neuzeichnen aus.
     @AppStorage(Z2Archive.Item.profileOld.key) private var archiveProfileOld = false
     /// GP-0356: Profil nach Themen (Video 10) nur noch über das Archiv; ab Werk Gruppen nach Häufigkeit (Platz 3).
@@ -250,7 +245,7 @@ struct NewProfileView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             ScrollView {
                 VStack(spacing: style.spacing.s) {
                     // GP-0372: Titel wie auf „Fortschritt“ direkt oben, ohne leere Titelleiste darüber.
@@ -308,16 +303,16 @@ struct NewProfileView: View {
             .navigationBarTitleDisplayMode(.large)
             .surfaceStatusBarCover()
             .toolbar(stage2 ? .hidden : .automatic, for: .navigationBar)
-            .navigationDestination(item: $opened) { row in
+            .navigationDestination(for: NewProfileRows.Row.self) { row in
                 destinationView(row)
             }
-            .navigationDestination(item: $settingsTarget) { route in
-                SettingsDestination(page: route.page, anchor: route.anchor)
-            }
-            .navigationDestination(item: $extraPage) { extra in
+            .pageSteps()
+            // GP-0132: Zusatzseite aus „Ziele und Tracking“ oder „Support und Rechtliches“ (Ringfarben, PDF-Bericht; Stufe 2).
+            .navigationDestination(for: Z2ProfileExtras.Extra.self) { extra in
                 extraDestination(extra)
             }
-            .navigationDestination(item: $tenPage) { entry in
+            // GP-0355 Stufe 3 (I31–I37): Seite hinter einer Zeile der neuen Gliederung.
+            .navigationDestination(for: Z2ProfileTen.Entry.self) { entry in
                 tenDestination(entry)
             }
             .sheet(isPresented: $showWeightLog) {
@@ -325,11 +320,11 @@ struct NewProfileView: View {
             }
             // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
             .onAppear {
-                if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
+                if steps.path.isEmpty, let route = ScreenshotSupport.planRoute { steps.open(.settings(route)) }
                 // D130: `-adPage reminders` usw. öffnet eine Einstellungsseite direkt (nur Bildschirmfotos).
-                if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
+                if steps.path.isEmpty, let page = ScreenshotSupport.appDataPageArgument { steps.open(.settings(SettingsRoute(page: page))) }
                 // GP-0199: Belegfoto 5 (`-npRow subscription`), nur im Fotolauf.
-                if opened == nil, let row = Z2BelegShots.profileRow() { opened = row }
+                if steps.path.isEmpty, let row = Z2BelegShots.profileRow() { steps.push(row) }
                 if Z2StoreShots.asksDelete() { confirmDelete = true }
             }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -341,9 +336,10 @@ struct NewProfileView: View {
             .onChange(of: TabRouter.shared.requestedSettings, initial: true) { _, route in
                 guard let route else { return }
                 TabRouter.shared.requestedSettings = nil
-                settingsTarget = route
+                steps.open(.settings(route))
             }
         }
+        .environment(steps)
     }
 
     /// Stufe 2: Gruppen Ich, Ziele, Daten, Hilfe; in „Daten“ vorn die ehrliche Datenkarte (Nr. 20).
@@ -615,11 +611,11 @@ struct NewProfileView: View {
 
     private func openCompact(_ entry: Z2ProfileTen.Entry) {
         switch entry {
-        case .units, .fewNumbers, .moreSettings, .settingsExtras, .nutritionGoals, .goalWeight, .sources, .privacy: tenPage = entry
+        case .units, .fewNumbers, .moreSettings, .settingsExtras, .nutritionGoals, .goalWeight, .sources, .privacy: steps.push(entry)
         case .language: break
         case .deleteAll: confirmDelete = true
         default:
-            if let extra = entry.extra { openExtra(extra) } else if let row = entry.row { opened = row }
+            if let extra = entry.extra { openExtra(extra) } else if let row = entry.row { steps.push(row) }
         }
     }
 
@@ -683,7 +679,7 @@ struct NewProfileView: View {
 
     private func tenRow(_ entry: Z2ProfileTen.Entry, title: String, purpose: String, symbol: String) -> some View {
         Button {
-            tenPage = entry
+            steps.push(entry)
         } label: {
             HStack(spacing: style.spacing.m) {
                 Image(systemName: symbol)
@@ -942,7 +938,7 @@ struct NewProfileView: View {
     private func openExtra(_ extra: Z2ProfileExtras.Extra) {
         switch extra {
         case .weightHistory: showWeightLog = true
-        case .rings, .report: extraPage = extra
+        case .rings, .report: steps.push(extra)
         case .featureRequest: if let url = FeatureSuggestion.mailURL() { openURL(url) }
         case .supportMail: if let url = SupportMail.mailURL() { openURL(url) }
         }
@@ -977,7 +973,7 @@ struct NewProfileView: View {
         let destructive: Bool = row == .deleteAll
         let title: String = T(titleKey ?? Z2ProfileOrder.titleKey(row))
         return Button {
-            if row == .deleteAll { confirmDelete = true } else { opened = row }
+            if row == .deleteAll { confirmDelete = true } else { steps.push(row) }
         } label: {
             HStack(spacing: style.spacing.m) {
                 Image(systemName: stage2 ? row.stage2Symbol : row.symbol)
@@ -1073,9 +1069,7 @@ struct NewProfileSubpage: View {
             }
             // GP-0194: alle übrigen Einstellungen der alten Oberfläche, eine Ebene tiefer (nur Stufe 2).
             if showsLanguage, Z2MoreSettings.isOn() {
-                NavigationLink {
-                    Z2MoreSettingsView()
-                } label: {
+                NavigationLink(value: PageStep.moreSettings) {
                     PurposeRow(title: T("gp194.title"), purpose: T("gp194.d"), systemImage: "slider.horizontal.3")
                 }
             }

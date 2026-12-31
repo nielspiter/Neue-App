@@ -358,7 +358,7 @@ struct MealItem: Codable, Equatable, Identifiable {
     }
 }
 
-struct Nutrients: Codable, Equatable {
+struct Nutrients: Codable, Hashable {
     var kcal: Double
     var protein: Double
     var carbs: Double

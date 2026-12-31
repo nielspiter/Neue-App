@@ -17,9 +17,8 @@ struct Z2MoreSettingsView: View {
             ForEach(groups, id: \.area) { group in
                 Section(group.area.title) {
                     ForEach(group.pages) { page in
-                        NavigationLink {
-                            SettingsDestination(page: page, anchor: nil)
-                        } label: {
+                        // Als Schritt im Pfad: Wochenplan und eigene Lebensmittel öffnen darüber weitere Seiten.
+                        NavigationLink(value: PageStep.settings(SettingsRoute(page: page))) {
                             PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
                         }
                     }

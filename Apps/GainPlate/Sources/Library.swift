@@ -94,7 +94,7 @@ final class OwnFood {
 }
 
 /// Werte eines eigenen Lebensmittels, bevor es gespeichert ist (Formular, Etikett, Kopie aus der Datenbank).
-struct OwnFoodDraft: Equatable {
+struct OwnFoodDraft: Hashable {
     var name: String = ""
     var brand: String = ""
     var per100: Nutrients = .zero

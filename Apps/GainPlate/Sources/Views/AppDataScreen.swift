@@ -13,16 +13,15 @@ struct AppDataScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    /// Pfad des Stapels, in dem diese Seite liegt (`PageSteps`).
+    @Environment(PageSteps.self) private var steps: PageSteps?
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
     @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
 
     @State private var query = ScreenshotSupport.settingsSearch ?? ""
-    @State private var target: SettingsRoute?
     @State private var sheetPage: SettingsPage?
-    /// Nur Bildschirmfotos (`-shotPremiumOverview YES`, Bild 16e): „Was Premium enthält“ gleich öffnen.
-    @State private var showPremiumOverview = false
 
     /// Gruppen von „App und Daten“, die GainPlate selbst füllt (das Abo kommt aus dem Kern).
     private let groups: [SettingsIndex.Area] = [.help, .reminders, .connections, .display, .logging, .data]
@@ -54,13 +53,9 @@ struct AppDataScreen: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("plan3.search.prompt"))
         .navigationTitle(T("plan3.data.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $target) { route in
-            SettingsDestination(page: route.page, anchor: route.anchor)
-        }
         .sheet(item: $sheetPage) { page in
             SettingsDestination(page: page, anchor: nil)
         }
-        .navigationDestination(isPresented: $showPremiumOverview) { PremiumOverviewView() }
         .onAppear(perform: openForScreenshot)
     }
 
@@ -147,17 +142,18 @@ struct AppDataScreen: View {
         if page.opensAsSheet {
             sheetPage = page
         } else {
-            target = SettingsRoute(page: page, anchor: anchor)
+            steps?.open(.settings(SettingsRoute(page: page, anchor: anchor)))
         }
     }
 
-    /// Nur Bildschirmfotos: gleich in eine Unterseite (`-showBackup`, `-showHealth`, `-showSources`, `-showHelpCenter`).
+    /// Nur Bildschirmfotos: gleich in eine Unterseite (`-showBackup`, `-showHealth`, `-showSources`, `-showHelpCenter`,
+    /// `-shotPremiumOverview` für „Was Premium enthält“, Bild 16e).
     private func openForScreenshot() {
         if UserDefaults.standard.bool(forKey: "shotPremiumOverview") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showPremiumOverview = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { steps?.open(.premiumOverview) }
             return
         }
-        guard target == nil, let page = ScreenshotSupport.appDataPage else { return }
+        guard let page = ScreenshotSupport.appDataPage else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { open(page, anchor: nil) }
     }
 

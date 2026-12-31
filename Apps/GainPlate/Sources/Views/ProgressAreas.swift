@@ -25,6 +25,9 @@ extension View {
                 case .yearReview: YearReviewView()
                 }
             }
+            .navigationDestination(for: NutrientKeyItem.self) { item in
+                NutrientDetailView(key: item.id)
+            }
     }
 }
 

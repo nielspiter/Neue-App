@@ -30,7 +30,7 @@ struct NutrientKeyItem: Identifiable, Hashable {
 extension ScreenshotSupport {
     /// `-openNutrients YES`: auf „Fortschritt“ ist die Nährstoff-Übersicht gleich offen.
     static var opensNutrients: Bool { UserDefaults.standard.bool(forKey: "openNutrients") }
-    /// `-openNutrient calcium`: in der Übersicht ist dieser Nährstoff gleich offen.
+    /// `-openNutrient calcium` (mit `-openNutrients YES`): über der Übersicht ist dieser Nährstoff gleich offen.
     static var openNutrient: String? { UserDefaults.standard.string(forKey: "openNutrient") }
 }
 
@@ -61,8 +61,6 @@ struct NutrientOverviewView: View {
 
     @State private var scope: NutrientScope
     @State private var day: Date
-    @State private var detail: NutrientKeyItem?
-    @State private var didAutoOpen = false
 
     init(day: Date? = nil) {
         _scope = State(initialValue: day == nil ? .week : .day)
@@ -124,16 +122,6 @@ struct NutrientOverviewView: View {
         .screenBackground()
         .navigationTitle(T("nutrx.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $detail) { item in
-            NutrientDetailView(key: item.id)
-        }
-        .onAppear {
-            // Nur für Bildschirmfotos (`-openNutrient calcium`).
-            if !didAutoOpen, let key = ScreenshotSupport.openNutrient, NutrientCatalog.spec(key) != nil {
-                didAutoOpen = true
-                detail = NutrientKeyItem(id: key)
-            }
-        }
     }
 
     // MARK: Zeitraum
@@ -319,8 +307,8 @@ struct NutrientOverviewView: View {
         let target = showsTargets ? NutrientTargets.effective(spec.key, overrides: overrides, plan: planStore.plan) : nil
         let status = NutrientTargetStatus.make(total: total, target: target)
         let pinned = pins.contains(spec.key)
-        return Button {
-            detail = NutrientKeyItem(id: spec.key)
+        return NavigationLink {
+            NutrientDetailView(key: spec.key)
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

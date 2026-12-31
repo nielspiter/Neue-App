@@ -38,8 +38,8 @@ struct Z2MealsTabView: View {
     /// GP-0356 (Auswahl 13.12., Punkt 4): Reiter Alle, Zuletzt, Gemerkt unter dem Suchfeld (wie Platz 4).
     @State private var listTab: Z2MealsTab.ListTab = .all
     @State private var listTabOpen = false
-    /// GP-0370: geöffnete Planen-Seite.
-    @State private var planPage: SettingsPage?
+    /// GP-0370: geöffnete Planen-Seite und was sie öffnet.
+    @State private var steps = PageSteps()
     /// GP-0374: Strichcode direkt aus dem Suchfeld.
     @State private var showBarcode = false
     @State private var dayAsk = DayAsk()
@@ -68,7 +68,7 @@ struct Z2MealsTabView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             List {
                 titleRow
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -212,11 +212,12 @@ struct Z2MealsTabView: View {
             .navigationTitle(T("gp294.tab"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showBarcode) { NewBarcodeFlowView(onFinished: { showBarcode = false }) }
-            .navigationDestination(item: $planPage) { page in SettingsDestination(page: page, anchor: nil) }
+            .pageSteps()
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
             }
         }
+        .environment(steps)
     }
 
     // MARK: GP-0383 Tellerstücke
@@ -329,7 +330,7 @@ struct Z2MealsTabView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Z2MealsTab.planPages, id: \.self) { page in
                 Button {
-                    planPage = page
+                    steps.open(.settings(SettingsRoute(page: page)))
                 } label: {
                     HStack(spacing: style.spacing.s) {
                         Image(systemName: page.symbol)
