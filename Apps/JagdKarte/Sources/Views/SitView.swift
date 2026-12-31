@@ -5,6 +5,8 @@ import PhotoCore
 /// Ansitz: der Zeitplan für heute. Oben groß das Ende des Büchsenlichts, darunter der beste Sitz mit Tagesachse und Balken, die nächsten zwei
 /// Sitze als schmale Zeilen über derselben Achse, dann der Knopf und die übrigen Sitze. Die Karte sagt, wo es jetzt passt; hier steht, wann. Weiter unten Tageszeiten (aufklappbar), Sonne, Mond und Strecke je Sitz.
 struct SitView: View {
+    /// Öffnet einen Eintrag, z. B. den ersten Sitz.
+    let onEntry: (EntryKind) -> Void
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
     @Environment(CoreServices.self) private var core
@@ -25,6 +27,7 @@ struct SitView: View {
     /// Die Tabelle „Morgens, mittags, abends“ ist zu, bis man sie öffnet: Sie nennt dieselben Sitze noch einmal.
     @State private var showDayParts = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
@@ -390,6 +393,7 @@ struct SitView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("sit.noSeats.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
             Text(T("sit.noSeats.message")).jk(16).foregroundStyle(AppRecipe.muted)
+            Button(T("map.seat.add")) { onEntry(.facility) }.buttonStyle(.jkPrimary).padding(.top, 14)
             JKLine().padding(.top, 16)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -438,6 +442,11 @@ struct SitView: View {
         .accessibilityLabel(spoken)
     }
 
+    private func findPlace() {
+        guard location.isDenied else { return location.request() }
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    }
+
     @ViewBuilder private func lightPart(hasPlan: Bool) -> some View {
         if let day {
             VStack(alignment: .leading, spacing: 0) {
@@ -457,6 +466,9 @@ struct SitView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("sit.noPlace.title")).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
                 Text(T("sit.noPlace.message")).jk(15).foregroundStyle(AppRecipe.muted)
+                // Ist der Standort abgelehnt, fragt iOS nicht noch einmal: Dann hilft nur der Weg in die Einstellungen.
+                Button(T(location.isDenied ? "location.off.settings" : "map.locate"), action: findPlace)
+                    .buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 10)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 16)
@@ -567,7 +579,7 @@ struct SitView: View {
             Button { showAbout = true } label: { JKRow(title: T("about.title")) }.buttonStyle(.plain)
             JKLine()
             VStack(alignment: .leading, spacing: 4) {
-                Text(windSource)
+                if let windSource { Text(windSource) }
                 Text(T("sit.footer.short"))
             }
             .jk(13)
@@ -580,10 +592,9 @@ struct SitView: View {
     /// Steht hier gerade ein Wert von Apple Wetter? Dann gehört der Hinweis dazu.
     private var showsAppleWind: Bool { timeline.now?.isApple == true }
 
-    /// Herkunft und Uhrzeit des Windes.
-    private var windSource: String {
-        guard let slot = timeline.now else { return isToday ? T("sit.wind.why") : T("sit.wind.unknownDay.note") }
-        return SeatText.origin(slot, measured: wind.updatedAt)
+    /// Herkunft und Uhrzeit des Windes. Ohne Wind steht der Grund schon oben auf der Seite.
+    private var windSource: String? {
+        timeline.now.map { SeatText.origin($0, measured: wind.updatedAt) }
     }
 }
 
