@@ -3,3 +3,4 @@
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Com «Sempre», o Kilovia deteta viagens mesmo com a app fechada. Só são guardados início, destino, hora e quilómetros neste iPhone; os pontos de localização são apagados após a viagem. Desative em Mais.";
 "NSMotionUsageDescription" = "O Kilovia usa o sensor de movimento para saber se está no carro, para que caminhadas e bicicleta não contem como viagens.";
 "NSCameraUsageDescription" = "O Kilovia lê os quilómetros de uma foto do seu conta-quilómetros. A foto é processada só neste iPhone, sem ser guardada nem enviada.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";

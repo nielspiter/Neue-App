@@ -3,3 +3,4 @@
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Mit „Immer“ erkennt Kilovia Fahrten auch, wenn die App geschlossen ist. Gespeichert werden nur Start, Ziel, Uhrzeit und Kilometer auf diesem iPhone; die Standortpunkte werden nach der Fahrt gelöscht. Abschaltbar unter Mehr.";
 "NSMotionUsageDescription" = "Kilovia erkennt am Bewegungssensor, ob Sie im Auto sitzen, damit Fußwege und Radfahrten nicht als Fahrt zählen.";
 "NSCameraUsageDescription" = "Kilovia liest den Kilometerstand aus einem Foto Ihres Tachos. Das Foto wird nur auf diesem iPhone ausgewertet, nicht gespeichert und nicht gesendet.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";
