@@ -72,6 +72,8 @@ final class LibraryStore {
     static let passMonthKey = "lichtung.pass.month"
     /// Erste Funde der laufenden ersten Durchsicht: nur zum Ansehen, gelöscht wird erst danach.
     private(set) var finds: [LibItem] = []
+    /// Derselbe Zwischenstand mit seinen Gruppen, für die Bildfelder der neuen Gestaltung.
+    private(set) var foundSoFar: LibraryReport?
     /// Steigt bei „Alle Daten löschen“: Eine noch laufende Durchsicht von davor wird dann verworfen statt wieder gespeichert.
     @ObservationIgnored private var epoch = 0
     @ObservationIgnored private let cancelReminder: () -> Void
@@ -129,6 +131,19 @@ final class LibraryStore {
             install(nil)
             isScanning = true
             progress = 0.42
+            return
+        case "scanningFound":
+            // Wie kurz vor dem Ende: Screenshots, Kopien und Serien sind schon da.
+            var part = DemoLibrary.report()
+            part.series = Array(part.series.prefix(24))
+            part.duplicates = Array(part.duplicates.prefix(12))
+            part.oldScreenshots = Array(part.oldScreenshots.prefix(90))
+            let seen = part.applying(choices)
+            install(nil)
+            isScanning = true
+            progress = 0.89
+            finds = Self.finds(shown: seen)
+            foundSoFar = seen
             return
         case "areaEmpty":
             // Nur der gezeigte Bereich ist leer; der Hauptknopf führt zum nächsten mit Fund. Seine Bilder gibt es dann auch nicht, sonst
@@ -461,11 +476,13 @@ final class LibraryStore {
         let limit = Self.videoLimit
         let started = epoch
         finds = []
+        foundSoFar = nil
         // Nur bei der ersten Durchsicht ist die Seite noch leer; danach steht das letzte Ergebnis schon da.
         let decisions = choices
         let partial: @Sendable (LibraryReport) -> Void = { [weak self] snapshot in
-            let items = LibraryStore.finds(in: snapshot, choices: decisions)
-            Task { @MainActor [weak self] in self?.showFinds(items, epoch: started) }
+            let seen = snapshot.applying(decisions)
+            let items = LibraryStore.finds(shown: seen)
+            Task { @MainActor [weak self] in self?.showFinds(items, report: seen, epoch: started) }
         }
         let wantsFinds = report == nil
         var result: LibraryReport
@@ -491,6 +508,7 @@ final class LibraryStore {
         if let chosenMonth { result.passMonth = chosenMonth }
         install(result)
         finds = []
+        foundSoFar = nil
         knownCount = result.scannedCount
         isScanning = false
         progress = 1
@@ -502,14 +520,19 @@ final class LibraryStore {
 
     /// Was bisher gefunden ist und in die große Zahl zählen wird, jedes Bild einmal. Behaltenes und Favoriten fehlen.
     nonisolated static func finds(in report: LibraryReport, choices: Choices) -> [LibItem] {
-        let shown = report.applying(choices)
-        return LibraryReport.counted.flatMap { shown.photos($0) }
+        finds(shown: report.applying(choices))
+    }
+
+    /// Dasselbe für einen Bericht nach allen Entscheidungen.
+    nonisolated static func finds(shown report: LibraryReport) -> [LibItem] {
+        LibraryReport.counted.flatMap { report.photos($0) }
     }
 
     /// Ein verspäteter älterer Stand oder einer von vor „Alle Daten löschen“ zählt nicht.
-    func showFinds(_ items: [LibItem], epoch started: Int) {
+    func showFinds(_ items: [LibItem], report: LibraryReport? = nil, epoch started: Int) {
         guard started == epoch, isScanning, items.count >= finds.count else { return }
         finds = items
+        foundSoFar = report
     }
 
     /// Speichert im Hintergrund. Kam „Alle Daten löschen“ dazwischen, wird gleich wieder aufgeräumt.
@@ -905,9 +928,10 @@ final class LibraryStore {
         chosenMonth = nil
         isRestoredMonth = false
         finds = []
+        foundSoFar = nil
         tab = "start"
         for key in [Ledger.key, Choices.key, "lichtung.pass.kept", "lichtung.series.kept", Self.reminderKey, LichtLanguage.key, "core.positiveMoments",
-                    "core.reviewAskedVersion", FirstOffer.key, Self.passMonthKey] {
+                    "core.reviewAskedVersion", FirstOffer.key, Self.passMonthKey, LookVariant.storageKey] {
             defaults.removeObject(forKey: key)
         }
         if isDemo { return }

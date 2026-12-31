@@ -373,3 +373,8 @@
 "scan.found.hint" = "Tik op een foto om hem groot te zien. Er wordt niets gewist voor het zoeken klaar is.";
 "pass.month.open" = "%d open";
 "pass.month.done" = "klaar";
+"start.saldo.note.areas" = "Dit is de som van de onderdelen op deze pagina. Grote video’s, onscherpe losse foto’s en ongelezen screenshots tellen niet mee. De ruimte komt pas vrij als ‘Recent verwijderd’ leeg is.";
+"start.stays" = "blijft";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

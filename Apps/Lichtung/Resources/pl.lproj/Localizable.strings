@@ -373,3 +373,8 @@
 "scan.found.hint" = "Dotknij zdjęcia, aby je powiększyć. Nic nie zostanie usunięte przed końcem przeglądu.";
 "pass.month.open" = "do przejrzenia: %d";
 "pass.month.done" = "gotowe";
+"start.saldo.note.areas" = "To suma sekcji na tej stronie. Duże filmy, nieostre pojedyncze zdjęcia i nieodczytane zrzuty nie są wliczone. Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte”.";
+"start.stays" = "zostaje";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

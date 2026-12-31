@@ -373,3 +373,8 @@
 "scan.found.hint" = "Touche une image pour la voir en grand. Rien n’est supprimé avant la fin de la recherche.";
 "pass.month.open" = "%d à voir";
 "pass.month.done" = "terminé";
+"start.saldo.note.areas" = "C’est la somme des rubriques de cette page. Les grandes vidéos, les photos isolées floues et les captures non lues ne comptent pas. La place n’est libre qu’une fois « Supprimés récemment » vidé.";
+"start.stays" = "reste";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

@@ -54,6 +54,7 @@ struct StartView: View {
     @State private var showsInfo = false
     /// Im Band gewählter Bereich; ohne Wahl gilt der Vorschlag aus `primary`.
     @State private var picked: AreaKind?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onPass: () -> Void
 
     var body: some View {
@@ -64,13 +65,15 @@ struct StartView: View {
                 } else if let report = store.report {
                     page(report)
                 } else {
-                    LPage(title: "FotoSaldo") { ScanningBlock() }
+                    LPage(title: "FotoSaldo") { if isBold { BoldScanning() } else { ScanningBlock() } }
                 }
             }
             .hiddenWithItsPage()
             .startDestinations($path)
         }
     }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     // MARK: Rechnung
 
@@ -146,7 +149,7 @@ struct StartView: View {
     // MARK: Seite
 
     private func page(_ report: LibraryReport) -> some View {
-        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: picked)
+        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: isBold ? nil : picked)
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
@@ -157,7 +160,9 @@ struct StartView: View {
 
         return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: AnyView(foot), footRolls: false, hasMenu: true) {
             if store.access == .limited { limitedHint }
-            if let primary { filled(report, next: primary.area) } else { empty(report) }
+            if let primary {
+                if isBold { boldFilled(report) } else { filled(report, next: primary.area) }
+            } else { empty(report) }
             marked(report)
         }
         .refreshable { await store.scan() }
@@ -233,6 +238,34 @@ struct StartView: View {
                 .accessibilityIdentifier("start.area.videos")
         }
         blurry(report)
+    }
+
+    /// Neue Gestaltung (`LookVariant.bold`): große Zahl, Serien und Duplikate als Bildfelder, darunter alles Übrige als Liste.
+    @ViewBuilder private func boldFilled(_ report: LibraryReport) -> some View {
+        let onlyVideos: Bool = report.proposed.bytes == 0 && report.count(.videos) > 0
+        let main: ByteSum = onlyVideos ? report.sum(.videos) : report.proposed
+        let photos: Int = Self.bandParts(report).reduce(0) { $0 + $1.count }
+        let canGo: String = T("start.canGo") + ", " + count(photos)
+        let unsized: [AreaKind] = Self.rows(report).filter { report.bytes($0) == 0 }
+        BigNumber(bytes: main.bytes, isEstimate: main.isEstimate, size: LStyle.isShortScreen ? 60 : 76)
+            .padding(.bottom, LStyle.isShortScreen ? -8 : 0)
+            .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
+        infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
+        BoldFields(report: report, amounts: Self.amounts(report), onOpen: { open($0) })
+            .padding(.top, 4)
+            .padding(.bottom, 12)
+        ForEach(Array(BoldStart.list(report).enumerated()), id: \.element) { index, area in
+            if index > 0 { ThinRule() }
+            Button { open(area) } label: { BoldAreaRow(area: area, value: Self.size(area, report) ?? "") }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(AreaText.detail(area, report))
+                .accessibilityIdentifier("start.area.\(area.rawValue)")
+        }
+        ForEach(unsized, id: \.self) { area in
+            ThinRule()
+            unread(area, report)
+        }
     }
 
     /// Verwackelte Einzelfotos zum Prüfen, immer zuletzt: Die App schlägt sie nicht zum Löschen vor.
@@ -408,7 +441,8 @@ struct StartView: View {
     /// Hinter dem „i“: drei kurze Sätze zur großen Zahl und der Stand der Suche. Was noch nicht verglichen ist, steht auf den Seiten selbst.
     private func explanation(_ report: LibraryReport) -> String {
         let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
-        return T("start.saldo.note") + "\n\n" + T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"
+        let note: String = isBold ? T("start.saldo.note.areas") : T("start.saldo.note")
+        return note + "\n\n" + T("start.footer", Fmt.number(report.scannedCount), whole) + " (" + T("start.asOf", Fmt.stamp(report.scannedAt)) + ")"
     }
 
     private var limitedHint: some View {

@@ -373,3 +373,8 @@
 "scan.found.hint" = "Toca numa imagem para a ver em grande. Nada é apagado antes de a procura terminar.";
 "pass.month.open" = "por ver: %d";
 "pass.month.done" = "concluído";
+"start.saldo.note.areas" = "É a soma das secções desta página. Os vídeos grandes, as fotos soltas desfocadas e as capturas por ler não contam. O espaço só fica livre depois de esvaziar «Apagados recentemente».";
+"start.stays" = "fica";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

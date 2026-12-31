@@ -17,6 +17,7 @@ struct MeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(LichtLanguage.key) private var language = ""
     @AppStorage(LibraryStore.reminderKey) private var reminderOn = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var reminder = ReminderSwitch()
     @Binding var path: [MeRoute]
 
@@ -115,7 +116,24 @@ struct MeView: View {
             Button { path.append(.about) } label: { LineRow(title: T("me.about"), opens: true) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("me.about")
+            if LookVariant.isTestBuild {
+                ThinRule()
+                lookMenu
+            }
         }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            LineRow(title: T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title, opens: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("me.look")
     }
 
     private func setReminder(_ on: Bool) {

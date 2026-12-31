@@ -12,6 +12,12 @@ light
 02c-start-begrenzter-zugriff -shotStage 2 -seedDemo YES -shotAccess limited
 02d-start-ohne-zugriff -shotStage 2 -seedDemo YES -shotAccess denied
 02e-start-erste-durchsicht -shotStage 2 -seedDemo YES -shotState scanning
+02h-start-durchsicht-funde -shotStage 2 -seedDemo YES -shotState scanningFound
+02n-start-neu -shotStage 2 -seedDemo YES -lookVariant bold
+02n-start-neu-info -shotStage 2 -seedDemo YES -shotDialog info -lookVariant bold
+02n-start-neu-vorgemerkt -shotStage 2 -seedDemo YES -shotMarked YES -lookVariant bold
+02n-start-neu-durchsicht -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
+02n-start-neu-durchsicht-beginn -shotStage 2 -seedDemo YES -shotState scanning -lookVariant bold
 02f-start-vorgemerkt-unten -shotStage 2 -seedDemo YES -shotMarked YES -shotBottom YES
 03-serien -shotStage 2 -seedDemo YES -startTab series
 03b-serien-vorgemerkt -shotStage 2 -seedDemo YES -startTab series -shotMarked YES
@@ -61,6 +67,8 @@ light
 13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 14-start-dunkel -shotStage 2 -seedDemo YES
+02n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+02n-start-neu-durchsicht-dunkel -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
 01-begruessung-dunkel -shotStage 0
 03-serien-dunkel -shotStage 2 -seedDemo YES -startTab series
 15-serie-dunkel -shotStage 2 -seedDemo YES -startTab serie
@@ -77,6 +85,8 @@ dark
 13-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 16-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-neu-durchsicht-groesste-schrift -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 01-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-serien-groesste-schrift -shotStage 2 -seedDemo YES -startTab series -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18-serie-groesste-schrift -shotStage 2 -seedDemo YES -startTab serie -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -95,6 +105,8 @@ light
 20-bezahlseite-groesste-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Weitere Sprachen: Polnisch und Französisch haben die längsten Texte.
 02-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
+02n-start-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
+02n-start-neu-franzoesisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
 06-abgelaufen-polnisch -shotStage 2 -seedDemo YES -startTab expired -app.language pl
 07-duplikate-polnisch -shotStage 2 -seedDemo YES -startTab duplicates -shotBottom YES -app.language pl
 09-durchgang-polnisch -shotStage 2 -seedDemo YES -startTab pass -app.language pl
@@ -111,6 +123,8 @@ klein
 klein-01-begruessung -shotStage 0
 klein-01c-fotozugriff -shotStage 1 -seedDemo YES -shotAccess ask
 klein-02-start -shotStage 2 -seedDemo YES
+klein-02n-start-neu -shotStage 2 -seedDemo YES -lookVariant bold
+klein-02n-start-neu-durchsicht -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
 klein-03-serien -shotStage 2 -seedDemo YES -startTab series
 klein-04-serie -shotStage 2 -seedDemo YES -startTab serie
 klein-05-geloescht -shotStage 2 -seedDemo YES -shotBalance YES
