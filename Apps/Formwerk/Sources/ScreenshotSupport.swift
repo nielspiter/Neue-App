@@ -150,7 +150,7 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v7 \(care ?? "") \(story ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v8 \(care ?? "") \(story ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
         guard existing != (story == "one" ? 1 : story == "open" ? 2 : 3) || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)
@@ -219,7 +219,7 @@ enum ScreenshotSupport {
             context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, waistCm: waist))
         }
         for day in [-1, -3, -5, -8, -9, -11, -12, -15] {
-            context.insert(Workout(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, focus: ["shoulders"]))
+            context.insert(Workout(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, focus: ["shoulders", "core"]))
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

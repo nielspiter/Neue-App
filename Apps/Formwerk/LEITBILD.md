@@ -11,6 +11,10 @@ schwarz, im Dunkeln hell. Bei „gleich“, bei ungleichen Aufnahmen und beim er
 56 Punkte hoch, höchstens ein schwarzer je Seite. Listen sind Zeilen mit feiner Linie. Schrift ist die Systemschrift, Überschriften sind
 kurze Sätze mit Punkt.
 
+**Neue Startseite** (nur in Testversionen): Die Figur endet auf einer feinen Standlinie statt auszublenden. Links vom Kopf steht, was diese Woche im Training
+war; diese Bereiche sind ruhig grau gefüllt (Schwerpunkt der abgehakten Einheiten, keine Messung). Rechts steht, was das Foto über die Schultern sagt.
+Bei einem Schutzhinweis bleibt die Figur ohne beides.
+
 **Beispielpersonen:** Der Einstieg zeigt zwei gewöhnliche Menschen in Sportkleidung (Fotos mit KI erzeugt, so beschriftet) mit ihrer Körperlinie:
 kein Vorher und Nachher, keine Zahl, keine Bewertung.
 

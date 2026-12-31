@@ -240,12 +240,17 @@ struct GapFigure: View {
     var fillsBody = true
     /// Kleinster Abstand, ab dem schraffiert wird (siehe `Hatch`).
     var leastGap: CGFloat = 1.2
+    /// Ruhig gefüllte Bereiche in der Körperfläche, unter Spalt und Linie. `nil` = keine.
+    var marks: Path?
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
 
     var body: some View {
         ZStack {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
+            if let marks {
+                marks.fill(Ink.trained).clipShape(FigureShape(from: first, to: newest, place: place, part: part))
+            }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
                 if fillsBody {

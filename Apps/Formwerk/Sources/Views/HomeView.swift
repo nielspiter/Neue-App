@@ -138,6 +138,7 @@ struct HomeView: View {
         let reading: BoldHomeReading = boldReading(story)
         let title = BoldHomeTitle(hasPhoto: latest != nil, days: days, reading: reading)
         let facts = BoldHomeFacts(reading: reading, sides: story?.sides ?? LineGap.Sides(), title: title)
+        let trained: [BodyRegion] = TrainedAreas.shown(week, line: story?.newest ?? [], isProtected: care != nil)
         let fold: CGFloat = max(size.height - Self.boldTop - Self.boldFade, 0)
         // Bei einem Schutzhinweis weicht zuerst die Figur, nicht der Weg zu Foto und Training.
         return StageStack(fold: fold, least: 200, yields: careText != nil) {
@@ -148,7 +149,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, FormLayout.margin)
-            boldFigure(story, facts)
+            boldFigure(story, facts, trained)
                 .contentShape(Rectangle())
                 .onTapGesture { if checkIns.count >= 2 { onCompare() } }
                 .accessibilityElement(children: .contain)
@@ -156,17 +157,17 @@ struct HomeView: View {
                 .foldGap(8)
                 .stageRole(.figure)
             if let sentence = boldSentence(story, reading, facts) {
-                boldNote(sentence).padding(.horizontal, FormLayout.margin).foldGap(6)
+                boldNote(sentence).padding(.horizontal, FormLayout.margin).foldGap(12)
             }
             if let waist = reading.waist {
                 waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(0).stageRole(.extra)
             }
-            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(4).stageRole(.extra)
+            boldTraining(named: trained).padding(.horizontal, FormLayout.margin).foldGap(8).stageRole(.extra)
             if showsExercises, hasExercises {
                 boldDetails.padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
             }
             planOver.padding(.horizontal, FormLayout.margin).stageRole(.extra)
-            disclaimer.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, FormLayout.margin).foldGap(4)
+            disclaimer.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, FormLayout.margin).foldGap(8)
         }
         .padding(.top, Self.boldTop)
     }
@@ -186,7 +187,7 @@ struct HomeView: View {
             buttons.foldGap(16)
             VStack(alignment: .leading, spacing: 0) {
                 if let waist = reading.waist { waistRow(waist) }
-                boldTraining.padding(.top, 10)
+                boldTraining(named: []).padding(.top, 10)
                 if showsExercises, hasExercises { boldDetails.padding(.top, 8) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -216,11 +217,11 @@ struct HomeView: View {
         }
     }
 
-    private func boldFigure(_ story: LineStory?, _ facts: BoldHomeFacts) -> some View {
+    private func boldFigure(_ story: LineStory?, _ facts: BoldHomeFacts, _ trained: [BodyRegion]) -> some View {
         // Neben dem Kopf ist der Platz begrenzt: Dort wächst die Schrift nur ein Stück mit.
         GeometryReader { area in
             BoldHomeStage(story: story, photoID: latest?.id.uuidString ?? "", size: area.size,
-                          label: BoldHomeLabel(change: facts.change, legend: facts.legend))
+                          label: BoldHomeLabel(change: facts.change, legend: facts.legend), trained: trained)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
@@ -257,30 +258,33 @@ struct HomeView: View {
     private var focusNames: String { focus.map { BodyRegion.title(for: $0.region) }.joined(separator: ", ") }
     private var weekCount: String { T("home.week.count", week.count, weekGoal) }
 
-    private var boldTraining: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            boldWeek
+    /// - Parameter named: Bereiche, die schon an der Figur stehen. Deckt das den Schwerpunkt ab, nennt ihn die Zeile nicht noch einmal.
+    private func boldTraining(named: [BodyRegion]) -> some View {
+        let names: Set<String> = Set(named.map(\.rawValue))
+        let isNamed: Bool = focus.allSatisfy { names.contains($0.region) }
+        return VStack(alignment: .leading, spacing: 0) {
+            boldWeek(showsFocus: !isNamed)
             undoButton
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var boldWeek: some View {
+    private func boldWeek(showsFocus: Bool) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-                boldWeekText.lineLimit(1)
+                boldWeekText(showsFocus).lineLimit(1)
                 Spacer(minLength: 0)
                 TrainingRings(done: week.count, goal: weekGoal)
             }
             if typeSize <= .large {
                 HStack(spacing: 12) {
-                    boldWeekText.frame(maxWidth: .infinity, alignment: .leading)
+                    boldWeekText(showsFocus).frame(maxWidth: .infinity, alignment: .leading)
                     TrainingRings(done: week.count, goal: weekGoal)
                 }
             } else {
                 // Große Schrift: Neben den Ringen bräche ein langes Wort mitten durch.
                 VStack(alignment: .leading, spacing: 8) {
-                    boldWeekText
+                    boldWeekText(showsFocus)
                     TrainingRings(done: week.count, goal: weekGoal).padding(.bottom, 8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -290,45 +294,41 @@ struct HomeView: View {
 
     /// Mit Übungen klappt ein Tipp sie auf.
     @ViewBuilder
-    private var boldWeekText: some View {
+    private func boldWeekText(_ showsFocus: Bool) -> some View {
         let spoken: String = [T("home.week"), weekCount, focusNames].filter { !$0.isEmpty }.joined(separator: ", ")
         if hasExercises {
-            Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { boldWeekLabel }
+            Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { boldWeekLabel(showsFocus) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(spoken)
                 .accessibilityValue(showsExercises ? T("a11y.open") : T("a11y.closed"))
         } else {
-            boldWeekLabel
+            boldWeekLabel(showsFocus)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken)
         }
     }
 
-    private var boldWeekLabel: some View {
-        // Ohne Kreise (mehr als fünf Einheiten) oder ohne Schwerpunkt steht die Zahl als Text da.
-        let showsCount: Bool = focus.isEmpty || TrainingRings.count(done: week.count, goal: weekGoal) == 0
-        return VStack(alignment: .leading, spacing: 0) {
+    /// Die Zahl steht immer in Worten neben den Kreisen: „2 von 4 Einheiten“.
+    private func boldWeekLabel(_ showsFocus: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text(T("home.week")).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-            if showsCount { Text(weekCount).font(.subheadline).foregroundStyle(Ink.sub) }
-            if !focus.isEmpty {
-                HStack(spacing: 6) {
-                    Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub)
-                    if hasExercises {
-                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sub)
-                            .rotationEffect(.degrees(showsExercises ? 180 : 0))
-                    }
+            HStack(spacing: 6) {
+                Text(weekCount).font(.subheadline).foregroundStyle(Ink.sub).monospacedDigit()
+                if hasExercises {
+                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sub)
+                        .rotationEffect(.degrees(showsExercises ? 180 : 0))
                 }
             }
+            if showsFocus { Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub) }
         }
         .multilineTextAlignment(.leading)
         .frame(minHeight: 54)
         .contentShape(Rectangle())
     }
 
-    /// Aufgeklappt: Stand der Woche in Worten und die Übungen bis zum nächsten Foto.
+    /// Aufgeklappt: die Übungen bis zum nächsten Foto.
     private var boldDetails: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(weekCount).font(.subheadline).foregroundStyle(Ink.sub)
             focusTitle.foregroundStyle(Ink.text)
             exerciseList
         }
