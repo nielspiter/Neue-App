@@ -1590,7 +1590,7 @@ final class StorageTests: XCTestCase {
             first.note = "Gnade"
             first.changedAt = dates.first
             try c.save()
-            Upgrade.renumberMarks(in: c, translation: .segond1910)
+            try Upgrade.renumberMarks(in: c, translation: .segond1910)
             try c.save()
             let marks = try c.fetch(FetchDescriptor<VerseMark>())
             XCTAssertEqual(marks.map(\.note), [dates.note], "\(dates) umgekehrt eingefügt: \(reversed)")
@@ -2154,6 +2154,25 @@ final class StorageTests: XCTestCase {
         XCTAssertNil(d.object(forKey: Prefs.lastBookKey))
         XCTAssertNil(d.object(forKey: Prefs.reminderOnKey))
         XCTAssertEqual(d.string(forKey: AppLang.key), "de", "Sprache bleibt, so steht es in der Rückfrage")
+    }
+
+    /// Löschen misslingt: Einträge und Einstellungen bleiben, und die App sagt es.
+    func testFailedDeleteEverythingKeepsAll() throws {
+        struct Full: Error {}
+        let suite = "bibel.test.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        d.set("JHN", forKey: Prefs.lastBookKey)
+        let notice = SaveNotice.shared
+        notice.isShown = false
+        defer { notice.isShown = false }
+        let c = try open()
+        c.insert(Prayer(text: "Für Mama"))
+        XCTAssertTrue(c.keep())
+        XCTAssertFalse(AppReset.deleteEverything(in: c, defaults: d) { _ in throw Full() })
+        XCTAssertTrue(notice.isShown)
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<Prayer>()), 1)
+        XCTAssertEqual(d.string(forKey: Prefs.lastBookKey), "JHN")
     }
 
     func testNotesExport() throws {

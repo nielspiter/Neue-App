@@ -332,8 +332,9 @@ enum Upgrade {
     static func run(in context: ModelContext, defaults: UserDefaults = .standard, translation: Translation = Prefs.translation) {
         fillDayKeys(in: context)
         guard defaults.integer(forKey: numberingKey) < numbering else { return }
-        renumberMarks(in: context, translation: translation)
         do {
+            // Lassen sich die Einträge gerade nicht lesen, gilt die Umrechnung nicht als erledigt.
+            try renumberMarks(in: context, translation: translation)
             try context.save()
             // Erst nach dem Speichern merken: Bricht der Start ab, läuft die Umrechnung beim nächsten Mal von vorn.
             defaults.set(numbering, forKey: numberingKey)
@@ -354,9 +355,9 @@ enum Upgrade {
 
     /// Setzt alte Markierungen auf denselben Vers in der heutigen Zählung. Alt gezählt wurde wie in der Ausgabe, die
     /// eingestellt ist. Fallen zwei Einträge auf einen Vers, werden sie zusammengeführt.
-    static func renumberMarks(in context: ModelContext, translation: Translation) {
+    static func renumberMarks(in context: ModelContext, translation: Translation) throws {
         let table = Renumbering.load(translation)
-        let marks = ((try? context.fetch(FetchDescriptor<VerseMark>())) ?? [])
+        let marks = try context.fetch(FetchDescriptor<VerseMark>())
             // Bei gleichem Zeitpunkt entscheidet die alte Stelle: Der Speicher liefert keine feste Reihenfolge.
             .sorted { ($0.changedAt, $0.ref, $0.created) < ($1.changedAt, $1.ref, $1.created) }
         guard !table.isEmpty, !marks.isEmpty else { return }
@@ -384,16 +385,21 @@ enum Upgrade {
 enum AppReset {
     /// `false`: Es ließ sich nicht löschen, dann bleibt alles, auch die Einstellungen.
     @discardableResult
-    static func deleteEverything(in context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
-        func wipe<T: PersistentModel>(_ type: T.Type) {
-            for item in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(item) }
+    static func deleteEverything(in context: ModelContext, defaults: UserDefaults = .standard,
+                                 by write: @escaping (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        func wipe<T: PersistentModel>(_ type: T.Type) throws {
+            for item in try context.fetch(FetchDescriptor<T>()) { context.delete(item) }
         }
-        wipe(VerseMark.self)
-        wipe(Prayer.self)
-        wipe(PlanEnrollment.self)
-        wipe(ReadingDay.self)
-        wipe(ReadChapter.self)
-        guard context.keep() else { return false }
+        // Lässt sich eine Art von Einträgen nicht lesen, wäre sie sonst noch da, obwohl „gelöscht“ dasteht.
+        let isGone = context.keep { context in
+            try wipe(VerseMark.self)
+            try wipe(Prayer.self)
+            try wipe(PlanEnrollment.self)
+            try wipe(ReadingDay.self)
+            try wipe(ReadChapter.self)
+            try write(context)
+        }
+        guard isGone else { return false }
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("bibel.") {
             defaults.removeObject(forKey: key)
         }
