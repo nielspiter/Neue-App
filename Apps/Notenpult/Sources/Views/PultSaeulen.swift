@@ -153,13 +153,6 @@ private struct PultSaeule: View {
         // An der Ziellinie schließt die Säule gerade ab.
         let round: CGFloat = plan.top < 1 ? 0 : 8
         ZStack(alignment: .topLeading) {
-            ForEach(plan.lines, id: \.self) { line in
-                ForEach(plan.parts(of: line, width: size.width), id: \.lowerBound) { part in
-                    Capsule().fill(Stil.columnStep)
-                        .frame(width: part.upperBound - part.lowerBound, height: 2)
-                        .offset(x: part.lowerBound, y: line - 1)
-                }
-            }
             UnevenRoundedRectangle(topLeadingRadius: round, topTrailingRadius: round, style: .continuous)
                 .fill(isSelected ? Stil.accentFill : isClean ? Stil.columnDone : Stil.column)
                 .frame(width: size.width, height: size.height - plan.top)
