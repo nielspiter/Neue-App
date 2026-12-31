@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rasenrat";
 "NSCameraUsageDescription" = "Rasenrat robi zdjęcie trawnika lub chwastu, aby ocenić jego stan, znaleźć problemy i zaproponować właściwy plan pielęgnacji.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

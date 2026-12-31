@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rasenrat";
 "NSCameraUsageDescription" = "Rasenrat fotografía tu césped o una mala hierba para valorar su estado, encontrar problemas y proponer el plan de cuidados adecuado.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";
