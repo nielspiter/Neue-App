@@ -31,23 +31,43 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Links ist der ganze Schatten zu sehen, rechts bleibt genauso viel Luft neben dem zweiten Revier.
+    /// Das Gelände hat links und rechts gleich viel Rand, der Schatten endet im Bild.
     func testShadowEndsInsideTheScreen() {
         for width in [320, 375, 393, 420, 440] as [CGFloat] {
             let size = CGSize(width: width, height: 340)
             XCTAssertGreaterThanOrEqual(BoldTerrain.place(CGPoint(x: 13, y: 500), in: size).x, -0.01, "\(width)")
-            XCTAssertLessThanOrEqual(BoldTerrain.place(CGPoint(x: BoldTerrain.land.maxX, y: 300), in: size).x, width - 16, "\(width)")
+            XCTAssertGreaterThanOrEqual(BoldTerrain.place(CGPoint(x: BoldTerrain.land.minX, y: 500), in: size).x, 23.9, "\(width)")
+            XCTAssertLessThanOrEqual(BoldTerrain.place(CGPoint(x: BoldTerrain.land.maxX, y: 300), in: size).x, width - 23.9, "\(width)")
         }
         XCTAssertGreaterThan(BoldTerrain.above, 68, "höchste Statusleiste")
     }
 
-    /// Name und Urteil weichen einer Fahne aus, die nach oben zieht.
-    func testNameKeepsClearOfTheFlag() {
-        XCTAssertEqual(BoldTerrain.nameSide(nil), .left)
-        XCTAssertEqual(BoldTerrain.nameSide(.sw), .left)
-        XCTAssertEqual(BoldTerrain.nameSide(.s), .farLeft)
-        XCTAssertEqual(BoldTerrain.nameSide(.se), .right)
-        XCTAssertEqual(BoldTerrain.nameSide(.n), .left)
+    /// „2 Sitze passen“ heißt: zwei Kanzeln stehen da. Eine ist schon im Bild.
+    func testAsManySeatsAsTheTextSays() {
+        for count in 1...6 { XCTAssertEqual(1 + BoldTerrain.extras(count, isOther: false).count, count) }
+        for count in 1...2 { XCTAssertEqual(1 + BoldTerrain.extras(count, isOther: true).count, count) }
+        XCTAssertTrue(BoldTerrain.extras(0, isOther: false).isEmpty)
+        XCTAssertEqual(BoldTerrain.extras(40, isOther: false).count, 5)
+        XCTAssertFalse(BoldTerrain.extras(40, isOther: false).contains(BoldTerrain.feet.count - 1), "gehört zum zweiten Revier")
+        XCTAssertEqual(BoldTerrain.seats(isDark: false).count, BoldTerrain.feet.count)
+        XCTAssertEqual(BoldTerrain.seats(isDark: true).count, BoldTerrain.feet.count)
+    }
+
+    /// Der Name steht immer am Seitenrand, im Bild, links vom Schließen-Knopf und nie auf der Kanzel.
+    func testNameStandsBesideTheLand() {
+        for width in [375, 393, 440] as [CGFloat] {
+            for height in [150, 180, 206, 246, 300, 340] as [CGFloat] {
+                let size = CGSize(width: width, height: height)
+                let roof = BoldTerrain.place(BoldTerrain.roof, in: size)
+                for wind in WindDir.allCases {
+                    let label = BoldTerrain.ownLabel(in: size, wind: wind, length: 300, lines: 3, line: 21)
+                    XCTAssertEqual(label.frame.minX, 20)
+                    XCTAssertGreaterThanOrEqual(label.frame.minY, -0.01)
+                    XCTAssertLessThanOrEqual(label.frame.maxX, width - 72)
+                    XCTAssertTrue(label.frame.maxY <= roof.y || label.frame.maxX < roof.x, "\(width) x \(height), \(wind)")
+                }
+            }
+        }
     }
 
     /// Die Fahne beginnt am Sitz und zieht dorthin, wohin der Wind den Geruch trägt.

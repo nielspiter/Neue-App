@@ -80,7 +80,7 @@ Apple-Wetter-Hinweis (Logo + „Datenquellen“) steht auf Karte, Sitzseite, Ans
 - Keine Offline-Kartenpakete (MapKit bietet das nicht); ehrlich auf Bezahlseite und Hilfe.
 - Jagdzeiten erst mit geprüfter Tabelle (Quelle, Fassung, Prüfdatum je Land), bis dahin nicht angezeigt.
 - Streckenliste ist eine Vorlage, keine Meldung an Behörden.
-- Zweite Gestaltung zum Testen (`LookVariant`, nur Debug und TestFlight, „Ich“ ganz unten „Gestaltung zum Testen“): Bezahlseite mit zwei gerenderten Geländestücken (`BoldGrounds.swift`, Bilder `Resources/Bilder/reviere-*.webp`), Windfahne in echter Windrichtung an beiden Kanzeln, „2 Sitze passen“ in deren Farbe und beiden Preisen nebeneinander. In den Bedienungshilfen-Größen gilt die bisherige Seite ohne Kartenbild. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+- Zweite Gestaltung zum Testen (`LookVariant`, nur Debug und TestFlight, „Ich“ ganz unten „Gestaltung zum Testen“): Bezahlseite mit zwei gerenderten Geländestücken (`BoldGrounds.swift`, Bilder `Resources/Bilder/reviere-*.webp`), so vielen Kanzeln je Gelände, wie laut Text passen (`sitze-*.webp`, höchstens sechs im eigenen Revier), Windfahne in echter Windrichtung an jeder, Namen und „2 Sitze passen“ in deren Farbe linksbündig neben dem Gelände und beiden Preisen nebeneinander. In den Bedienungshilfen-Größen gilt die bisherige Seite ohne Kartenbild. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels). Name und Anschrift in `docs/jagdkarte/privacy.html`, Support-Adresse in `support.html` (Niels).

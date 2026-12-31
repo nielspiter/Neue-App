@@ -6,20 +6,23 @@ enum BoldTerrain {
     static let picture = CGSize(width: 1312, height: 935)
     /// Nur das Gelände, ohne die weichen Schatten am Rand.
     static let land = CGRect(x: 86, y: 74, width: 1158, height: 792)
-    /// Hier läuft der Schatten links aus. So viel Rand bleibt auf beiden Seiten: Der Schatten endet weich, und rechts steht das zweite Revier frei.
-    private static let shadeLeft: CGFloat = 13
+    /// Rand zwischen Gelände und Bildschirm, links wie rechts. Der weiche Schatten läuft darin aus.
+    static let margin: CGFloat = 24
+    /// Seitenrand der Seite: Hier beginnen und enden die Beschriftungen.
+    static let gutter: CGFloat = 20
     /// Fenster der Kanzel auf dem eigenen Revier: Dort beginnt die Windfahne.
     static let window = CGPoint(x: 452, y: 282)
     /// Dasselbe Fenster auf dem zweiten Revier.
     static let otherWindow = CGPoint(x: 1062, y: 196)
-    /// Dach der Kanzel: Darüber steht der Name des eigenen Reviers.
+    /// Dach der Kanzel: Links darüber steht der Name des eigenen Reviers.
     static let roof = CGPoint(x: 430, y: 234)
     /// Freie Fläche unter dem zweiten Revier: Dort steht dessen Name.
     static let corner = CGPoint(x: 925, y: 424)
     /// So weit reicht der Himmel unter die Statusleiste: mehr als die höchste Statusleiste (iPhone Air: 68), sonst bleibt am Bildrand ein Streifen.
     static let above: CGFloat = 120
-    /// Freier Schnee unter der Kanzel: Hier steht das Urteil, wenn über ihr kein Platz ist.
-    static let snow = CGPoint(x: 560, y: 500)
+    /// Linke Ecke dieses Dachs und des zweiten Reviers: So weit nach rechts darf der Name reichen.
+    private static let roofLeft: CGFloat = 397
+    private static let otherLeft: CGFloat = 780
     /// Unterkante des Schließen-Knopfs mit etwas Luft, und die Breite, die er an der rechten Seite braucht.
     private static let close = CGSize(width: 72, height: 44)
     private static let bottom: CGFloat = 6
@@ -27,7 +30,7 @@ enum BoldTerrain {
     /// Punkte je Bildpunkt: so breit wie der Bildschirm, wenn die Höhe reicht. Auf niedrigen Bildschirmen schmaler; dann steht das Gelände neben
     /// dem Schließen-Knopf statt darunter.
     static func scale(_ size: CGSize) -> CGFloat {
-        let under = min(size.width / (2 * (land.midX - shadeLeft)), (size.height - close.height - bottom) / land.height)
+        let under = min((size.width - 2 * margin) / land.width, (size.height - close.height - bottom) / land.height)
         let beside = min((size.width - 2 * close.width) / land.width, (size.height - bottom) / land.height)
         return max(under, beside, 0.05)
     }
@@ -38,15 +41,56 @@ enum BoldTerrain {
         return CGPoint(x: size.width / 2 + (point.x - land.midX) * k, y: size.height - bottom + (point.y - land.maxY) * k)
     }
 
-    /// Wo Name und Urteil über der Kanzel stehen, damit die Fahne sie nicht kreuzt: meist links bis knapp hinter das Dach; zieht der Geruch gerade
-    /// nach oben, weiter links; zieht er nach oben links, rechts vom Dach.
-    enum NameSide: Equatable { case left, farLeft, right }
+    // MARK: Weitere Kanzeln
 
-    static func nameSide(_ wind: WindDir?) -> NameSide {
-        guard let wind else { return .left }
-        let bearing = wind.scentDegrees.truncatingRemainder(dividingBy: 360)
-        if bearing > 290, bearing < 340 { return .right }
-        return bearing >= 340 || bearing < 20 ? .farLeft : .left
+    /// Eine Kanzel steht schon im Bild. Passen mehrere Sitze, kommen so viele dazu, dass man sie nachzählen kann. Fußpunkte in der Reihenfolge,
+    /// in der sie dazukommen, zugleich die Reihenfolge der Felder in `sitze-hell` und `sitze-dunkel`; das letzte Feld gehört zum zweiten Revier.
+    static let feet: [CGPoint] = [CGPoint(x: 719, y: 516), CGPoint(x: 348, y: 596), CGPoint(x: 545, y: 567), CGPoint(x: 798, y: 674),
+                                  CGPoint(x: 238, y: 699), CGPoint(x: 909, y: 259)]
+    /// Ein Feld ist so breit wie hoch; so liegt darin der Fußpunkt.
+    static let cell: CGFloat = 180
+    private static let footInCell = CGPoint(x: 130, y: 158)
+
+    /// Felder der Kanzeln, die zur ersten dazukommen, von hinten nach vorn. Platz ist für sechs Sitze im eigenen und zwei im zweiten Revier.
+    static func extras(_ count: Int, isOther: Bool) -> [Int] {
+        let last = feet.count - 1
+        if isOther { return count > 1 ? [last] : [] }
+        return Array(0..<min(max(count - 1, 0), last)).sorted { feet[$0].y < feet[$1].y }
+    }
+
+    /// Linke obere Ecke eines Felds im Bild.
+    static func corner(of index: Int) -> CGPoint { CGPoint(x: feet[index].x - footInCell.x, y: feet[index].y - footInCell.y) }
+    /// Fenster dieser Kanzel: Dort beginnt ihre Fahne.
+    static func window(of index: Int) -> CGPoint { CGPoint(x: feet[index].x + 6, y: feet[index].y - 72) }
+
+    // MARK: Name des eigenen Reviers
+
+    struct Label: Equatable {
+        let frame: CGRect
+        /// Wenig Höhe: Name und „Beispiel“ teilen sich eine Zeile, alles steht neben dem Dach statt darüber.
+        let isNarrow: Bool
+    }
+
+    /// Links oben am Seitenrand, über dem Gelände und über allem, was die Fahne der ersten Kanzel (`length`) dort erreicht.
+    static func ownLabel(in size: CGSize, wind: WindDir?, length: CGFloat, lines: Int, line: CGFloat) -> Label {
+        let k = scale(size)
+        let right = min(gutter + 170, place(CGPoint(x: otherLeft, y: 0), in: size).x - 8)
+        var bottom = place(roof, in: size).y - 10
+        if let wind {
+            let start = place(window, in: size)
+            for side in [-1.0, -0.5, 0, 0.5, 1] {
+                for point in streak(side: side, phase: 0.8, bearing: wind.scentDegrees) where start.x + point.x * length * k <= right {
+                    bottom = min(bottom, start.y + point.y * length * k - 5)
+                }
+            }
+        }
+        let height = CGFloat(lines) * line
+        if bottom >= height {
+            return Label(frame: CGRect(x: gutter, y: bottom - height, width: right - gutter, height: height), isNarrow: false)
+        }
+        let beside = max(place(CGPoint(x: roofLeft, y: 0), in: size).x - 8 - gutter, 60)
+        let low = min(CGFloat(lines), 2) * line
+        return Label(frame: CGRect(x: gutter, y: max(bottom - low, 0), width: beside, height: low), isNarrow: true)
     }
 
     /// Eine Linie der Windfahne, Anteile von 0 bis 1. `side`: -1 bis 1 quer zum Wind, `phase` verschiebt die Wellen.
@@ -68,6 +112,19 @@ enum BoldTerrain {
     static func image(isDark: Bool) -> UIImage? { isDark ? dark : light }
     private static let light = load("reviere-hell")
     private static let dark = load("reviere-dunkel")
+
+    /// Die weiteren Kanzeln mit ihrem Schatten, je Feld ein Bild.
+    static func seats(isDark: Bool) -> [UIImage] { isDark ? darkSeats : lightSeats }
+    private static let lightSeats = cut("sitze-hell")
+    private static let darkSeats = cut("sitze-dunkel")
+
+    private static func cut(_ name: String) -> [UIImage] {
+        guard let sheet = load(name)?.cgImage else { return [] }
+        return feet.indices.compactMap { index in
+            let field = CGRect(x: CGFloat(index) * cell, y: 0, width: cell, height: cell)
+            return sheet.cropping(to: field).map { UIImage(cgImage: $0) }
+        }
+    }
 
     private static func load(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let data = try? Data(contentsOf: url) else { return nil }
@@ -92,8 +149,10 @@ struct BoldGrounds: View {
 
     /// Höhe einer Zeile neben den Revieren.
     private static let line: CGFloat = 21
-    /// Luft zwischen Dach und Schrift.
-    private static let air: CGFloat = 12
+    /// Länge der Fahnen in Bildpunkten: an der ersten Kanzel, im zweiten Revier und an jeder weiteren.
+    private static let ownFlag: CGFloat = 300
+    private static let otherFlag: CGFloat = 200
+    private static let extraFlag: CGFloat = 150
 
     private var isStill: Bool { reduceMotion || ScreenshotSupport.isShot }
 
@@ -104,11 +163,22 @@ struct BoldGrounds: View {
             ZStack(alignment: .topLeading) {
                 sky(size)
                 terrain(size, k)
+                let own = BoldTerrain.extras(count, isOther: false)
+                let next = BoldTerrain.extras(other.count, isOther: true)
+                ForEach(own + next, id: \.self) { seat($0, size, k) }
                 // Ohne eigenen Sitz mit Windangabe gäbe es zur Fahne nichts zu sagen.
-                if let wind, fit != .unknown { flag(wind, fit, length: 300 * k, from: BoldTerrain.place(BoldTerrain.window, in: size)) }
-                flag(other.wind, other.fit, length: 200 * k, from: BoldTerrain.place(BoldTerrain.otherWindow, in: size))
+                if let wind, fit != .unknown {
+                    flag(wind, fit, length: Self.ownFlag * k, from: BoldTerrain.place(BoldTerrain.window, in: size))
+                    ForEach(own, id: \.self) { index in
+                        flag(wind, fit, length: Self.extraFlag * k, from: BoldTerrain.place(BoldTerrain.window(of: index), in: size))
+                    }
+                }
+                ForEach(next, id: \.self) { index in
+                    flag(other.wind, other.fit, length: Self.extraFlag * k, from: BoldTerrain.place(BoldTerrain.window(of: index), in: size))
+                }
+                flag(other.wind, other.fit, length: Self.otherFlag * k, from: BoldTerrain.place(BoldTerrain.otherWindow, in: size))
                 ownName(size)
-                exampleName(size, k)
+                exampleName(size)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             // Die Schrift im Bild hat feste Plätze.
@@ -128,6 +198,16 @@ struct BoldGrounds: View {
             let origin = BoldTerrain.place(.zero, in: size)
             Image(uiImage: image).resizable()
                 .frame(width: BoldTerrain.picture.width * k, height: BoldTerrain.picture.height * k)
+                .offset(x: origin.x, y: origin.y)
+        }
+    }
+
+    @ViewBuilder private func seat(_ index: Int, _ size: CGSize, _ k: CGFloat) -> some View {
+        let images = BoldTerrain.seats(isDark: scheme == .dark)
+        if images.indices.contains(index) {
+            let origin = BoldTerrain.place(BoldTerrain.corner(of: index), in: size)
+            Image(uiImage: images[index]).resizable()
+                .frame(width: BoldTerrain.cell * k, height: BoldTerrain.cell * k)
                 .offset(x: origin.x, y: origin.y)
         }
     }
@@ -156,51 +236,46 @@ struct BoldGrounds: View {
         }
     }
 
-    /// Über der Kanzel, an der die Fahne beginnt: der Name und in ihrer Farbe, was sie sagt. Ist dort zu wenig Höhe, steht das Urteil im Schnee.
-    @ViewBuilder private func ownName(_ size: CGSize) -> some View {
-        let at = BoldTerrain.place(BoldTerrain.roof, in: size)
-        let side = BoldTerrain.nameSide(wind)
-        let lines: CGFloat = isExample ? 3 : 2
-        let hasRoom = at.y >= lines * Self.line + Self.air
-        let edge: CGFloat = side == .farLeft ? at.x - 24 : at.x + 26
-        let room: CGFloat = side == .right ? 130 : max(edge - 12, 60)
-        let height: CGFloat = lines * Self.line
-        VStack(alignment: side == .right ? .leading : .trailing, spacing: 0) {
-            Text(name).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-            if isExample { exampleTag }
-            if hasRoom { verdict(fit, count) }
+    /// Links oben neben dem Gelände, bündig mit dem Text der Seite: der Name und in der Farbe der Fahnen, was sie sagen.
+    private func ownName(_ size: CGSize) -> some View {
+        let lines = 1 + (isExample ? 1 : 0) + (fit == .unknown ? 0 : 1)
+        let label = BoldTerrain.ownLabel(in: size, wind: fit == .unknown ? nil : wind, length: Self.ownFlag, lines: lines, line: Self.line)
+        return VStack(alignment: .leading, spacing: 0) {
+            if label.isNarrow {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    title(name)
+                    if isExample { exampleTag }
+                }
+            } else {
+                title(name)
+                if isExample { exampleTag }
+            }
+            verdict(fit, count)
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .minimumScaleFactor(0.6)
         .modifier(Halo())
-        .frame(width: room, height: height, alignment: side == .right ? .bottomLeading : .bottomTrailing)
-        .offset(x: side == .right ? edge : edge - room, y: at.y - (hasRoom ? Self.air : 6) - height)
-        if !hasRoom {
-            let snow = BoldTerrain.place(BoldTerrain.snow, in: size)
-            verdict(fit, count)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .modifier(Halo())
-                .frame(width: min(130, 620 * BoldTerrain.scale(size)), height: Self.line)
-                .position(x: snow.x, y: snow.y)
-        }
+        .frame(width: label.frame.width, height: label.frame.height, alignment: .bottomLeading)
+        .offset(x: label.frame.minX, y: label.frame.minY)
     }
 
-    private func exampleName(_ size: CGSize, _ k: CGFloat) -> some View {
+    /// Rechts unten neben dem zweiten Gelände, ebenso linksbündig und bis zum Seitenrand. Das Urteil darf dort zwei Zeilen haben.
+    private func exampleName(_ size: CGSize) -> some View {
         let at = BoldTerrain.place(BoldTerrain.corner, in: size)
-        let room = max(size.width - 12 - at.x, 60)
+        let room = max(size.width - BoldTerrain.gutter - at.x, 60)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("demo.revier2")).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-            // Auf niedrigen Bildschirmen reicht die Höhe bis zur Überschrift nur für zwei Zeilen.
-            if k >= 0.2 { verdict(other.fit, other.count) }
+            title(T("demo.revier2"))
             exampleTag
+            verdict(other.fit, other.count).lineLimit(2)
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .minimumScaleFactor(0.6)
         .modifier(Halo())
-        .frame(width: room, height: 3 * Self.line, alignment: .topLeading)
+        .frame(width: room, height: max(size.height - at.y, Self.line), alignment: .topLeading)
         .offset(x: at.x, y: at.y)
     }
+
+    private func title(_ text: String) -> some View { Text(text).jk(15, .semibold).foregroundStyle(AppRecipe.ink) }
 
     /// Was die Fahne heißt: „2 Sitze passen“. Ohne Wind oder ohne Sitze gibt es kein Urteil.
     @ViewBuilder private func verdict(_ fit: WindFit, _ count: Int) -> some View {
