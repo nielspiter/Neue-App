@@ -9,6 +9,8 @@ import PhotoCore
 /// Unterseiten eines Teils.
 enum DraftRoute: String, Identifiable, Hashable {
     case price, facts, shipping, photos, notes
+    /// Titel und Beschreibung (nur neue Gestaltung, `BoldDraftPage`).
+    case text
     var id: String { rawValue }
 }
 
@@ -687,7 +689,7 @@ struct DraftSubpage<Content: View>: View {
 }
 
 /// Unterseiten, die die Seite selbst öffnet: nur an der Wurzel ihres Stapels.
-private struct DraftOwnPages<Destination: View>: ViewModifier {
+struct DraftOwnPages<Destination: View>: ViewModifier {
     let isOn: Bool
     @Binding var route: DraftRoute?
     let destination: (DraftRoute) -> Destination

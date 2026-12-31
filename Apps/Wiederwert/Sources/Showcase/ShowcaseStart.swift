@@ -285,8 +285,8 @@ struct WareRow: View {
         let weak = cutout && !item.stage.isSold ? FreeWords.weak(weakness) : nil
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         layout {
-            if cutout, !large {
-                CutoutPicture(item: item, photo: content.photo, box: CGSize(width: 68, height: 56)) { weakness = $0 }
+            if cutout {
+                CutoutPicture(item: item, photo: content.photo, box: large ? CGSize(width: 150, height: 120) : CGSize(width: 68, height: 56)) { weakness = $0 }
             } else {
                 WareThumb(data: content.photo, side: large ? 120 : 64, shape: ItemShape.of(item.analysis))
             }

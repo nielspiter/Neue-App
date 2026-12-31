@@ -91,7 +91,53 @@ enum FreeSamples {
                 become(sample, item, daysBack: 0)
             }
         }
+        shape(all[0])
+        if UserDefaults.standard.bool(forKey: "shotAllSold") {
+            for item in all where !item.stage.isSold {
+                item.soldPrice = item.askingPrice
+                item.soldAt = soldDate(daysBack: 1)
+                item.stage = .done
+            }
+        }
         context.keep()
+    }
+
+    /// Weitere Zustände des ersten Teils: `-shotPiece shoes | trousers` (Größe fehlt), `-shotUnsure brand | condition`,
+    /// `-shotNoCutout YES` (Freistellen gelingt nicht, das Foto bleibt).
+    private static func shape(_ item: ClosetItem) {
+        let defaults = UserDefaults.standard
+        if let piece = defaults.string(forKey: "shotPiece"), var analysis = item.analysis {
+            let shoes = piece == "shoes"
+            let sample = shoes ? sold[0] : more[4]
+            analysis.item.title = sample.title
+            analysis.item.category = sample.category
+            analysis.item.brand = ""
+            analysis.item.color = ""
+            analysis.itemGroup = sample.group
+            analysis.condition.flaws = []
+            analysis.listing.title = sample.title
+            analysis.price = TaskShots.estimate(around: sample.price)
+            item.analysisData = try? JSONEncoder().encode(analysis)
+            item.title = sample.title
+            item.photo = photo(sample)
+            item.scanPhotosData = nil
+            item.croppedPhoto = nil
+            PriceStep.apply(PriceDecision(askingPrice: sample.price, origin: .own, kind: .negotiable), to: item)
+            if let name = sample.cutout { place(name, for: item) }
+        }
+        if let unsure = defaults.string(forKey: "shotUnsure"), var analysis = item.analysis {
+            if unsure == "brand" { analysis.brandConfidence = "low" } else { analysis.condition.grade = "new_with_tags" }
+            item.analysisData = try? JSONEncoder().encode(analysis)
+        }
+        if defaults.bool(forKey: "shotNoCutout"), let source = CutoutSource.data(item) {
+            CutoutStore.shared.save(nil, item: item.id, source: source, ticket: CutoutStore.shared.ticket(item.id))
+        }
+    }
+
+    /// Das Beispiel nach dem Foto ist noch kein gespeichertes Teil: sein Ausschnitt liegt unter der Kennung der Aufnahme.
+    static func placeDemo(_ id: UUID, source: Data) {
+        guard isOn, let png = cutoutData(pullover) else { return }
+        CutoutStore.shared.save(png, item: id, source: source, ticket: CutoutStore.shared.ticket(id))
     }
 
     /// Verkauft wird immer im laufenden Monat, sonst wäre der Streifen am Monatsanfang leer.

@@ -142,6 +142,19 @@ privat-w01n-start-moebel-neu -shotStage 2 -seedDemo YES -newSurface YES -startTa
 privat-w01n-start-dunkles-foto-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock dunkel -lookVariant bold
 privat-w01n-start-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w01n-start-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w01n-start-leer-neu -shotStage 2 -newSurface YES -shotEmpty YES -startTab home -lookVariant bold
+privat-w01n-start-leer-polnisch-neu -shotStage 2 -newSurface YES -shotEmpty YES -startTab home -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w01n-start-leer-groesste-schrift-neu -shotStage 2 -newSurface YES -shotEmpty YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w01n-start-nichts-offen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOnline YES -lookVariant bold
+privat-w01n-start-alles-verkauft-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotAllSold YES -lookVariant bold
+privat-w01n-start-preis-offen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotSized YES -shotSuggested YES -lookVariant bold
+privat-w01n-start-ohne-freistellung-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotNoCutout YES -lookVariant bold
+privat-w01n-start-suche-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotSearch hose -lookVariant bold
+privat-w01n-start-suche-nichts-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotSearch xyz -lookVariant bold
+privat-w01n-gruppe-pruefen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFilter toCheck -lookVariant bold
+privat-w01n-gruppe-online-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFilter online -lookVariant bold
+privat-w01n-start-12-teile-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w01n-start-12-teile-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Seite eines Teils aus der Startseite
 privat-w02-teil -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES
 privat-w02a-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
@@ -168,6 +181,37 @@ privat-w03a-entwurf-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES 
 privat-w03b-entwurf-ergebnis-hinweise -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo end
 privat-w03c-entwurf-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w03d-entwurf-ergebnis-englisch -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+# Neue Gestaltung der Seite eines Teils (`-lookVariant bold`): eine Frage als Überschrift. -shotPiece, -shotUnsure, -shotNoCutout: FreeSamples.
+privat-w03n-entwurf-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold
+privat-w03n-entwurf-groesse-da-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -lookVariant bold
+privat-w03n-entwurf-preis-da-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -lookVariant bold
+privat-w03n-entwurf-ohne-preis-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotNoPrice YES -lookVariant bold
+privat-w03n-entwurf-text-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -shotScrollTo text -lookVariant bold
+privat-w03n-entwurf-unten-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotDraftEnd YES -lookVariant bold
+privat-w03n-entwurf-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w03n-entwurf-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w02n-teil-groesse-fehlt-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -lookVariant bold
+privat-w02n-teil-schuhe-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotPiece shoes -lookVariant bold
+privat-w02n-teil-hose-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotPiece trousers -lookVariant bold
+privat-w02n-teil-zustand-unsicher-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotUnsure condition -lookVariant bold
+privat-w02n-teil-marke-unsicher-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotUnsure brand -lookVariant bold
+privat-w02n-teil-preis-offen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotSuggested YES -lookVariant bold
+privat-w02n-teil-naechste-frage-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -lookVariant bold
+privat-w02n-teil-alles-da-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotComplete YES -shotStackItem YES -lookVariant bold
+privat-w02n-teil-ohne-freistellung-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotNoCutout YES -lookVariant bold
+privat-w02n-teil-moebel-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES -lookVariant bold
+privat-w02n-teil-geraet-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock geraet -shotStackItem YES -lookVariant bold
+privat-w02n-teil-begonnen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotAsk YES -shotStackItem YES -lookVariant bold
+privat-w02n-teil-online-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotOnline YES -lookVariant bold
+privat-w02n-teil-verkauft-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotAllSold YES -lookVariant bold
+privat-w02n-teil-text-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotRoute text -lookVariant bold
+privat-w02n-teil-unten-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotDraftEnd YES -lookVariant bold
+privat-w02n-teil-schuhe-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotPiece shoes -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w02n-teil-zustand-unsicher-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotUnsure condition -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w02n-teil-preis-offen-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotSuggested YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w02n-teil-schuhe-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotPiece shoes -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w02n-teil-alles-da-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotComplete YES -shotStackItem YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w02n-teil-preis-offen-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotSuggested YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Preis
 privat-w04-preis -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotRoute price
 privat-w04a-preis-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price
@@ -280,6 +324,10 @@ privat-w09v-dunkel-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -star
 privat-w09w-dunkel-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
 privat-w09n-dunkel-start-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold
 privat-w09n-dunkel-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
+privat-w09n-dunkel-start-leer-neu -shotStage 2 -newSurface YES -shotEmpty YES -startTab home -lookVariant bold
+privat-w09n-dunkel-entwurf-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold
+privat-w09n-dunkel-teil-preis-offen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotSuggested YES -lookVariant bold
+privat-w09n-dunkel-teil-ohne-freistellung-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotNoCutout YES -lookVariant bold
 privat-w09x-dunkel-ohne-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold
 privat-w09y-dunkel-kein-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold
 light
@@ -333,6 +381,15 @@ privat-w12n-klein-start-1-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -s
 privat-w12n-klein-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
 privat-w12n-klein-start-12-teile-ende-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFreeEnd YES -lookVariant bold
 privat-w12n-klein-start-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w12n-klein-start-leer-neu -shotStage 2 -newSurface YES -shotEmpty YES -startTab home -lookVariant bold
+privat-w12n-klein-start-alles-verkauft-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotAllSold YES -lookVariant bold
+privat-w12n-klein-entwurf-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold
+privat-w12n-klein-entwurf-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w12n-klein-teil-schuhe-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotPiece shoes -lookVariant bold
+privat-w12n-klein-teil-preis-offen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotSuggested YES -lookVariant bold
+privat-w12n-klein-teil-alles-da-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotComplete YES -shotStackItem YES -lookVariant bold
+privat-w12n-klein-teil-zustand-unsicher-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -shotUnsure condition -lookVariant bold
+privat-w12n-klein-entwurf-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w12s-klein-ohne-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOffline YES -lookVariant bold
 privat-w12t-klein-kein-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotError YES -shotRejected YES -lookVariant bold
 privat-w13-320-start -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320

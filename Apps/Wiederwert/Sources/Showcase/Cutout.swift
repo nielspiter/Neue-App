@@ -324,7 +324,7 @@ actor CutoutMaker {
 
     /// Pixel der längeren Seite: für die Maske und für den fertigen Ausschnitt.
     static let workSide: CGFloat = 1280
-    static let keptSide: CGFloat = 720
+    static let keptSide: CGFloat = 1100
 
     static func make(_ data: Data) -> Outcome {
         guard let source = ImagePrep.downsampled(data: data, maxSide: workSide)?.cgImage else { return .failed }
@@ -375,10 +375,39 @@ enum CutoutSource {
 
 /// Ein Teil ohne Hintergrund, unten auf der Seite stehend; ohne sauberen Ausschnitt das runde Foto.
 struct CutoutPicture: View {
-    let item: ClosetItem
-    let photo: Data?
-    let box: CGSize
-    var onWeakness: (PhotoWeakness?) -> Void = { _ in }
+    /// Kennung des Teils (nach dem Foto die der Aufnahme).
+    private let id: UUID
+    /// Aus welchem Foto ausgeschnitten wird und was ohne Ausschnitt zu sehen ist.
+    private let source: Data?
+    private let photo: Data?
+    private let key: String
+    /// Möbel und Geräte zeigen auch ohne Ausschnitt das ganze Foto.
+    private let whole: Bool
+    private let box: CGSize
+    private let onWeakness: (PhotoWeakness?) -> Void
+
+    @MainActor
+    init(item: ClosetItem, photo: Data?, box: CGSize, onWeakness: @escaping (PhotoWeakness?) -> Void = { _ in }) {
+        id = item.id
+        source = CutoutSource.data(item)
+        self.photo = photo
+        key = CutoutSource.key(item, photo: photo)
+        whole = ItemShape.of(item.analysis).showsWhole
+        self.box = box
+        self.onWeakness = onWeakness
+    }
+
+    /// Ein Foto, zu dem es noch kein gespeichertes Teil gibt.
+    @MainActor
+    init(id: UUID, photo: Data?, shape: ItemShape, box: CGSize, onWeakness: @escaping (PhotoWeakness?) -> Void = { _ in }) {
+        self.id = id
+        source = photo
+        self.photo = photo
+        key = photo.map { ThumbCache.key($0, pixels: 0) } ?? "leer"
+        whole = shape.showsWhole
+        self.box = box
+        self.onWeakness = onWeakness
+    }
 
     private enum Stand { case cut(UIImage), photo }
     private struct Loaded {
@@ -396,14 +425,16 @@ struct CutoutPicture: View {
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
 
+    /// Verworfene Aufnahme: Ihr Ausschnitt geht mit.
+    static func discard(_ id: UUID) { CutoutStore.shared.forget(id) }
+
     private func stand(_ key: String) -> Stand? {
-        if let image = CutoutStore.shared.remembered(item.id, key: key) { return .cut(image) }
+        if let image = CutoutStore.shared.remembered(id, key: key) { return .cut(image) }
         guard let loaded, loaded.key == key else { return nil }
         return loaded.stand
     }
 
     var body: some View {
-        let key = CutoutSource.key(item, photo: photo)
         ZStack(alignment: .bottom) {
             switch stand(key) {
             case .cut(let image)?: StandingPiece(image: image, size: Self.fitted(image.size, in: box))
@@ -413,12 +444,12 @@ struct CutoutPicture: View {
         }
         .frame(width: box.width, height: box.height, alignment: .bottom)
         .accessibilityHidden(true)
-        .task(id: key) { await load(key) }
+        // Wird der Platz deutlich größer, noch einmal in höherer Auflösung laden.
+        .task(id: key + "-" + String(Int(side / 400))) { await load() }
     }
 
     private var roundPhoto: some View {
         let width = min(box.width, box.height * 1.25)
-        let whole = ItemShape.of(item.analysis).showsWhole
         return SurfaceStyle.current.secondaryButtonFill.color
             .frame(width: width, height: box.height)
             .overlay {
@@ -436,12 +467,13 @@ struct CutoutPicture: View {
     /// Schärfe wird erst an der großen Fassung geprüft (`PhotoLook`).
     private var points: CGFloat { box.height >= 140 ? 420 : box.height >= 80 ? 220 : 68 }
 
-    private func load(_ key: String) async {
-        let id = item.id
+    /// Gebrauchte Pixel der längeren Seite.
+    private var side: CGFloat { (max(box.width, box.height, 60) * 3).rounded(.up) }
+
+    private func load() async {
+        let id = self.id, key = self.key, side = self.side, source = self.source
         let store = CutoutStore.shared
         let ticket = store.ticket(id)
-        let side = (max(box.width, box.height) * 3).rounded(.up)
-        let source = CutoutSource.data(item)
         var tries = false
         if let source {
             let found = await Task.detached(priority: .userInitiated) { store.find(id, source: source, key: key, side: side) }.value
@@ -470,7 +502,7 @@ struct CutoutPicture: View {
 }
 
 /// Der Ausschnitt mit weichem Schatten am Boden. Im Dunkeln ein feiner heller Rand, damit auch schwarze Teile zu erkennen sind.
-private struct StandingPiece: View {
+struct StandingPiece: View {
     let image: UIImage
     let size: CGSize
     @Environment(\.colorScheme) private var scheme

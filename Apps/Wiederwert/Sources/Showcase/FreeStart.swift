@@ -2,73 +2,103 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung der Startseite (`LookVariant.bold`, Entwurf Runde 6): Die Teile stehen freigestellt auf dem Seitengrund, das wichtigste
-// groß mit Name, Preis und nächstem Schritt daneben. Erst alles, was noch zu verkaufen ist, dann ein Streifen mit den Verkäufen des Monats.
-// Die Daten und Wege liefert weiter `StackView`; bei sehr großer Schrift und unter 360 pt Breite bleibt der bisherige Aufbau.
+// Neue Gestaltung der Startseite (`LookVariant.bold`, Entwurf Runde 21 „stapel-a“): Der offene Schritt des dringendsten Teils ist die
+// Überschrift, das Teil steht groß darunter, ein Knopf führt weiter. Die übrigen Teile stehen klein zu dritt nebeneinander. Verkauftes und
+// die anderen Stände liegen im Menü „…“. Die Daten und Wege liefert weiter `StackView`.
 
 /// Aufbau der Seite (reine Regeln, testbar).
 enum FreeStartPlan {
-    enum Style: Equatable { case single, tiles, rows }
-    enum Block: Hashable { case hero, others, sold }
+    static let gap: CGFloat = 12
 
-    static func isUsed(_ look: LookVariant, largeType: Bool, width: CGFloat) -> Bool {
-        look == .bold && !largeType && width >= 360
+    static func isUsed(_ look: LookVariant) -> Bool { look == .bold }
+
+    /// Groß steht das erste Teil, das etwas braucht, sonst das neueste.
+    static func hero<Item>(_ items: [Item], needs: (Item) -> Bool, date: (Item) -> Date) -> Int? {
+        if let index = items.firstIndex(where: needs) { return index }
+        return items.indices.max { date(items[$0]) < date(items[$1]) }
     }
 
-    /// Bis drei Teile (auf hohen iPhones fünf) mit Kacheln, darüber Zeilen.
-    static func style(open: Int, short: Bool) -> Style {
-        if open <= 1 { return .single }
-        return open - 1 <= (short ? 2 : 4) ? .tiles : .rows
+    /// Drei kleine Teile nebeneinander; passt das längste Wort nicht in seine Spalte, zwei.
+    static func columns(count: Int, width: CGFloat, widest: CGFloat) -> Int {
+        guard count > 0 else { return 0 }
+        let most = min(3, count)
+        guard most == 3 else { return most }
+        let one: CGFloat = (width - 2 * gap) / 3
+        return widest * 1.06 <= one ? 3 : 2
     }
 
-    /// Verkauftes steht immer hinter allem, was noch offen ist.
-    static func blocks(open: Int, sold: Int) -> [Block] {
-        guard open > 0 else { return [] }
-        var blocks: [Block] = [.hero]
-        if open > 1 { blocks.append(.others) }
-        if sold > 0 { blocks.append(.sold) }
-        return blocks
+    /// Höhe des großen Bildes: so hoch, dass über der Suche noch die erste kleine Reihe ganz zu sehen ist.
+    static func pictureRange(alone: Bool, large: Bool, short: Bool) -> ClosedRange<CGFloat> {
+        if large { return 150...150 }
+        let least: CGFloat = short ? 150 : 200
+        return least...(alone ? 460 : 390)
     }
 
-    /// Groß steht das erste Teil, das etwas braucht, sonst das oberste.
-    static func hero<Item>(_ items: [Item], needs: (Item) -> Bool) -> Int? {
-        items.firstIndex(where: needs) ?? (items.isEmpty ? nil : 0)
+    static func smallHeight(short: Bool) -> CGFloat { short ? 70 : 100 }
+
+    static func rows<Item>(_ items: [Item], columns: Int) -> [[Item]] {
+        guard columns > 0 else { return [] }
+        return stride(from: 0, to: items.count, by: columns).map { start in
+            Array(items[start..<min(start + columns, items.count)])
+        }
+    }
+}
+
+/// Breite des längsten Wortes in der Schrift, in der es gezeigt wird: Kein Wort darf mitten im Wort brechen.
+enum WordWidth {
+    static func words(_ texts: [String]) -> [String] {
+        texts.flatMap { text in text.split { $0.isWhitespace }.map(String.init) }
     }
 
-    static func heroHeight(_ style: Style, size: CGSize) -> CGFloat {
-        let short = size.height < 700
-        switch style {
-        case .single: return max(200, min(340, size.height - 540))
-        case .tiles: return short ? 150 : 222
-        case .rows: return short ? 132 : 150
+    static func widest(_ texts: [String], style: UIFont.TextStyle, weight: UIFont.Weight, type: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(type))
+        let size: CGFloat = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
+        let font = UIFont.systemFont(ofSize: size, weight: weight)
+        let widths: [CGFloat] = words(texts).map { word in
+            (word as NSString).size(withAttributes: [.font: font]).width
+        }
+        return (widths.max() ?? 0).rounded(.up)
+    }
+}
+
+/// Was beim großen Teil ansteht: Überschrift, das Teil in einer Zeile und ein Knopf.
+struct FreeStep: Equatable {
+    enum Goal: Equatable { case item, sell, ship, scan }
+
+    let headline: String
+    let line: String
+    let button: String
+    let goal: Goal
+
+    @MainActor
+    static func make(_ content: StackRowContent, item: ClosetItem, allSold: Bool) -> FreeStep {
+        let price: String? = content.priceOpen ? nil : content.price
+        let line = FreeWords.spoken([content.title, price])
+        func step(_ headline: String, _ button: String, _ goal: Goal = .item) -> FreeStep {
+            FreeStep(headline: headline, line: line, button: button, goal: goal)
+        }
+        if item.stage.isSold {
+            let headline = T(allSold ? "free.allSold" : "stack.filter.sold")
+            return item.stage == .sold ? step(headline, T("stack.task.ship"), .ship) : step(headline, T("stack.scan.next"), .scan)
+        }
+        guard content.isOpen else {
+            if item.stage >= .listed { return step(T("stack.filter.online"), T("earn3.sell"), .sell) }
+            return step(T("show.state.started"), T("show.publish.continue.short"))
+        }
+        let missing = MissingCount.fields(item)
+        switch ask(missing, priceOpen: content.priceOpen) {
+        case .size?: return step(T("show.line.size"), T("size.question.add"))
+        case .price?: return step(T("price.step.open"), T("price.step.title"))
+        case let field?: return step(FreeLine.text(field, item: item), T("show.offer.complete"))
+        case nil: return step(content.nextTask ?? content.status, T("missing.next"))
         }
     }
 
-    static func tileHeight(short: Bool) -> CGFloat { short ? 92 : 128 }
-    static func soldHeight(short: Bool) -> CGFloat { short ? 44 : 66 }
-
-    static let rowHeight: CGFloat = 76
-
-    /// Zeilenhöhe, bei der über der Suchleiste eine ganze Zeile endet statt eines halben Bildes. `space`: Platz unter dem großen Teil.
-    static func rowHeight(space: CGFloat, count: Int) -> CGFloat {
-        guard count > 0, space > rowHeight, CGFloat(count) * rowHeight > space else { return rowHeight }
-        let fitting = (space / rowHeight).rounded(.down)
-        for rows in [fitting, fitting + 1] where rows > 0 {
-            let height = space / rows
-            if height >= 64, height <= 100 { return height }
-        }
-        return rowHeight
-    }
-
-    /// Verkäufe des laufenden Monats, neueste zuerst; dieselbe Grenze wie bei der Summe (`Selling.periodEarnings`).
-    static func soldThisMonth(_ items: [ClosetItem], now: Date = .now, calendar: Calendar = .app) -> [ClosetItem] {
-        guard let start = EarningsPeriod.month.start(now: now, calendar: calendar), let end = EarningsPeriod.month.end(now: now, calendar: calendar)
-        else { return [] }
-        let sold: [ClosetItem] = items.filter { item in
-            guard item.stage.isSold, let at = item.soldAt else { return false }
-            return at >= start && at < end
-        }
-        return sold.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }
+    /// Die Größe zuerst, dann der noch offene Preis, dann die übrigen Angaben.
+    static func ask(_ missing: [BoerseField], priceOpen: Bool) -> BoerseField? {
+        if missing.contains(.size) { return .size }
+        if priceOpen { return .price }
+        return missing.first
     }
 }
 
@@ -85,22 +115,26 @@ enum FreeLine {
     /// Die Größe fragen Käufer zuerst; sonst die erste offene Angabe.
     nonisolated static func first(_ fields: [BoerseField]) -> BoerseField? { fields.contains(.size) ? .size : fields.first }
 
-    private static func text(_ field: BoerseField, item: ClosetItem) -> String {
+    /// Unter einem kleinen Bild genügt der Stand; die Börse sagt VoiceOver.
+    static func short(_ line: WareLine, item: ClosetItem) -> String {
+        if item.stage.isSold { return WareLine.soldTiny(item) }
+        return line.open ? line.text : T(item.stage >= .listed ? "stack.filter.online" : "show.state.started")
+    }
+
+    static func text(_ field: BoerseField, item: ClosetItem) -> String {
         if field == .size { return T("show.line.size") }
         if field == .category, let part = MissingFlow.categoryPart(item) { return part.question }
         return T("show.offer.missing.one", BoerseAssistant.fieldName(field))
     }
 }
 
-/// Misst eine Stelle der Seite, ohne etwas zu zeigen.
+/// Misst die Höhe einer Stelle, ohne etwas zu zeigen.
 struct FreeProbe: View {
-    /// Name des Bereichs, in dem die Unterkante gezählt wird; `nil` = eigene Höhe.
-    var space: String?
     let read: (CGFloat) -> Void
 
     var body: some View {
         GeometryReader { proxy in
-            let value: CGFloat = space.map { proxy.frame(in: .named($0)).maxY } ?? proxy.size.height
+            let value: CGFloat = proxy.size.height
             Color.clear
                 .onAppear { read(value) }
                 .onChange(of: value) { _, new in read(new) }
@@ -109,164 +143,175 @@ struct FreeProbe: View {
     }
 }
 
-/// Das wichtigste Teil: Bild links, rechts Name, Preis und nächster Schritt. Als einziges Teil steht es groß über dem Text.
-struct FreeHero: View {
-    let item: ClosetItem
-    let content: StackRowContent
-    let style: FreeStartPlan.Style
-    @State private var weakness: PhotoWeakness?
+/// Text, Bild, Text: Das Bild in der Mitte nimmt, was bis zur Suche übrig bleibt. Passt es nicht, rollt die Seite.
+struct FreeFold: Layout {
+    let height: CGFloat
+    let range: ClosedRange<CGFloat>
 
-    var body: some View {
-        let line = FreeLine.make(content, item: item)
-        let price = content.priceOpen ? nil : content.price
-        let height = FreeStartPlan.heroHeight(style, size: PhoneSize.size)
-        Group {
-            if style == .single {
-                VStack(alignment: .leading, spacing: 18) {
-                    CutoutPicture(item: item, photo: content.photo, box: CGSize(width: PhoneSize.size.width - 40, height: height)) { weakness = $0 }
-                    words(line, price: price)
-                }
-                .padding(.horizontal, 20)
-            } else {
-                HStack(spacing: PhoneSize.size.width > 390 ? 18 : 14) {
-                    CutoutPicture(item: item, photo: content.photo, box: CGSize(width: (height * 0.885).rounded(), height: height)) { weakness = $0 }
-                    words(line, price: price)
-                }
-                .padding(.leading, 14)
-                .padding(.trailing, 20)
-            }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(FreeWords.spoken([content.title, price, line.text, FreeWords.weak(weakness)]))
-        .accessibilityHint(T("stack.row.menuHint"))
+    private func heights(_ width: CGFloat, _ subviews: Subviews) -> [CGFloat] {
+        let free = ProposedViewSize(width: width, height: nil)
+        var result: [CGFloat] = subviews.indices.map { index in index == 1 ? 0 : subviews[index].sizeThatFits(free).height }
+        guard result.count > 1 else { return result }
+        let content: CGFloat = result.reduce(0, +)
+        result[1] = FoldLayout.photoHeight(available: height, content: content, range: range)
+        return result
     }
 
-    private func words(_ line: WareLine, price: String?) -> some View {
-        let style = SurfaceStyle.current
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(content.title).font(.title3.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                .lineLimit(3)
-            if let price { BigNumber(text: price, size: self.style == .rows ? 36 : 40) }
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
-                if line.open { Image(systemName: "chevron.right").font(.caption.weight(.semibold)) }
-            }
-            .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
-            if let weak = FreeWords.weak(weakness) {
-                Text(weak).font(.subheadline.weight(.medium)).foregroundStyle(style.accentText.color)
-            }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 0
+        return CGSize(width: width, height: heights(width, subviews).reduce(0, +))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for (view, height) in zip(subviews, heights(bounds.width, subviews)) {
+            view.place(at: CGPoint(x: bounds.minX, y: y), proposal: ProposedViewSize(width: bounds.width, height: height))
+            y += height
         }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 @MainActor
 enum FreeWords {
     static func weak(_ weakness: PhotoWeakness?) -> String? { weakness.map { $0.text + " · " + T("show.photo.retake") } }
-    static func spoken(_ parts: [String?]) -> String { parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ") }
+    nonisolated static func spoken(_ parts: [String?]) -> String { parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ") }
+
+    /// „4 Teile, 115 €“: was noch zu verkaufen ist. Ist alles verkauft, wie viele es waren.
+    static func total(open: Int, sold: Int, money: String?) -> String {
+        guard open > 0 else { return StackFilter.sold.accessibilityLabel(count: sold) }
+        return spoken([open == 1 ? T("free.count.one") : T("free.count.many", open), money])
+    }
 }
 
-/// Die übrigen Teile, solange es wenige sind: zu zweit nebeneinander.
-struct FreeTile: View {
+/// Der offene Schritt als Überschrift, darunter das Teil.
+struct FreeHeadline: View {
+    let step: FreeStep
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 3) {
+            Balanced {
+                Text(step.headline).font((PhoneSize.isShort || large ? Font.title : .largeTitle).weight(.semibold))
+                    .foregroundStyle(style.primaryText.color)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(step.line).font(.body).foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(FreeWords.spoken([step.headline, step.line]))
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint(T("stack.row.menuHint"))
+    }
+}
+
+/// Das Teil groß in der Mitte, so hoch wie der freie Platz. Ein schwaches Foto steht darunter beim Namen.
+struct FreeHeroPicture: View {
     let item: ClosetItem
     let content: StackRowContent
     @State private var weakness: PhotoWeakness?
 
-    static let gap: CGFloat = 28
+    var body: some View {
+        VStack(spacing: 6) {
+            GeometryReader { proxy in
+                CutoutPicture(item: item, photo: content.photo, box: proxy.size) { weakness = $0 }
+            }
+            if !item.stage.isSold, let weak = FreeWords.weak(weakness) {
+                Text(weak).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+        }
+        .padding(.horizontal, 20)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(FreeWords.spoken([content.title, item.stage.isSold ? nil : FreeWords.weak(weakness)]))
+    }
+}
+
+/// Eines der übrigen Teile: klein, mit Name, Preis und Stand.
+struct FreeSmall: View {
+    let item: ClosetItem
+    let content: StackRowContent
+    @State private var weakness: PhotoWeakness?
+
+    static func title(_ content: StackRowContent) -> String { FreeWords.spoken([content.title, content.priceOpen ? nil : content.price]) }
 
     var body: some View {
         let style = SurfaceStyle.current
         let line = FreeLine.make(content, item: item)
-        let price = content.priceOpen ? nil : content.price
-        let width = ((PhoneSize.size.width - 40 - Self.gap) / 2).rounded(.down)
-        VStack(alignment: .leading, spacing: 0) {
-            CutoutPicture(item: item, photo: content.photo, box: CGSize(width: width, height: FreeStartPlan.tileHeight(short: PhoneSize.isShort))) { weakness = $0 }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(content.title).lineLimit(2).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                if let price { Text(price).lineLimit(1).layoutPriority(1) }
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(style.primaryText.color)
-            .padding(.top, PhoneSize.isShort ? 9 : 12)
-            Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
-                .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
-                .lineLimit(2).multilineTextAlignment(.leading)
-            if let weak = FreeWords.weak(weakness) {
-                Text(weak).font(.subheadline.weight(.medium)).foregroundStyle(style.accentText.color).multilineTextAlignment(.leading)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(FreeWords.spoken([content.title, price, line.text, FreeWords.weak(weakness)]))
-        .accessibilityHint(T("stack.row.menuHint"))
-    }
-}
-
-/// Vorn im Streifen: Erlös des laufenden Monats, ein Tipp öffnet die Gruppe „Verkauft“.
-struct FreeSoldSum: View {
-    let items: [ClosetItem]
-    let action: () -> Void
-
-    static let width: CGFloat = 104
-
-    var body: some View {
-        let style = SurfaceStyle.current
-        let sum = Money.exact(Selling.periodEarnings(items, period: .month).revenue, currency: EarningsOne.currency(of: items).code)
-        let caption = SoldHeader.caption(.month)
-        Button {
-            Haptics.tick()
-            action()
-        } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(sum).font(.title.weight(.light)).foregroundStyle(style.accentText.color)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                Text(caption).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .multilineTextAlignment(.leading)
-            .frame(width: Self.width, alignment: .leading)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(sum + " " + caption)
-        .accessibilityHint(T("stack.filter.hint"))
-        .accessibilityIdentifier("soldMonth")
-    }
-}
-
-/// Ein verkauftes Teil im Streifen: in seinen eigenen Farben, mit Name und Erlös.
-struct FreeSoldPiece: View {
-    let item: ClosetItem
-    let content: StackRowContent
-
-    static let gap: CGFloat = 14
-
-    var body: some View {
-        let style = SurfaceStyle.current
-        let currency = item.analysis?.price.normalized.currency ?? "EUR"
-        let price: String? = item.soldPrice > 0 ? Money.exact(item.soldPrice, currency: currency) : nil
-        let width = ((PhoneSize.size.width - 40 - FreeSoldSum.width - 2 * Self.gap) / 2).rounded(.down)
+        let weak: String? = item.stage.isSold ? nil : FreeWords.weak(weakness)
         VStack(spacing: 0) {
-            CutoutPicture(item: item, photo: content.photo, box: CGSize(width: width, height: FreeStartPlan.soldHeight(short: PhoneSize.isShort)))
-                .padding(.bottom, 7)
-            Text(content.title).font(.subheadline).foregroundStyle(style.primaryText.color)
-                .lineLimit(2)
-            if let price { Text(price).font(.subheadline.weight(.semibold)).foregroundStyle(style.accentText.color) }
+            GeometryReader { proxy in
+                CutoutPicture(item: item, photo: content.photo, box: proxy.size) { weakness = $0 }
+            }
+            .frame(height: FreeStartPlan.smallHeight(short: PhoneSize.isShort))
+            .padding(.bottom, 9)
+            Text(Self.title(content)).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .lineLimit(3)
+            Text(FreeLine.short(line, item: item)).font(.subheadline.weight(line.open ? .medium : .regular))
+                .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
+                .lineLimit(3)
+            if let weakness, weak != nil {
+                Text(weakness.text).font(.footnote.weight(.medium)).foregroundStyle(style.accentText.color)
+            }
         }
+        .minimumScaleFactor(0.8)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(width: width)
+        .frame(maxWidth: .infinity, alignment: .top)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(FreeWords.spoken([content.title, price, WareLine.soldText(item)]))
+        .accessibilityLabel(FreeWords.spoken([Self.title(content), line.text, weak]))
         .accessibilityHint(T("stack.row.menuHint"))
+    }
+}
+
+/// Leerer Start: Überschrift, ein Satz und ein Beispiel; das Wort „Beispiel“ hält es ehrlich. Ein Tipp aufs Bild öffnet die Kamera.
+struct FreeEmpty: View {
+    let onScan: () -> Void
+    @State private var image: UIImage?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let height: CGFloat = typeSize.isAccessibilitySize ? 150 : PhoneSize.isShort ? 230 : 350
+        let box = CGSize(width: PhoneSize.size.width - 40, height: height)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("show.empty.title")).font((PhoneSize.isShort ? Font.title : .largeTitle).weight(.semibold))
+                .foregroundStyle(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("show.empty.body")).font(.body).foregroundStyle(style.secondaryText.color).padding(.top, 4)
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                VStack(spacing: 14) {
+                    Group {
+                        if let image { StandingPiece(image: image, size: CutoutPicture.fitted(image.size, in: box)) } else { Color.clear }
+                    }
+                    .frame(width: box.width, height: box.height, alignment: .bottom)
+                    Text(T("corner.example")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, PhoneSize.isShort ? 14 : 28)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(T("stack.scan.first"))
+            .accessibilityIdentifier("emptyShowcase")
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20)
+        .task { image = FreeSamples.cutoutData(FreeSamples.pullover).flatMap(UIImage.init(data:)) }
     }
 }

@@ -83,10 +83,9 @@ struct StackView: View {
     @State private var showOffers = false
     /// „Schaufenster“: Zeitraum der Einnahmen in der Gruppe „Verkauft“, Wechsel zum Profil.
     @State private var soldPeriod: EarningsPeriod = .month
-    /// Neue Gestaltung zum Testen (`LookVariant`): freigestellte Teile; dazu Höhe der Seite über der Suchleiste und Ende des großen Teils.
+    /// Neue Gestaltung zum Testen (`LookVariant`): freigestellte Teile; dazu Höhe der Seite über der Suchleiste.
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var pageHeight: CGFloat = 0
-    @State private var heroEnd: CGFloat = 0
     @Environment(\.showcaseGo) private var go
     /// WW-0113: „Nicht jetzt“ beim Sammel-Vorschlag (14 Tage).
     @State private var bulkSuggestDismissed = BulkSuggest.dismissedAt()
@@ -461,83 +460,15 @@ struct StackView: View {
     }
 
     private var showcasePage: some View {
-        let style = SurfaceStyle.current
         let shown = shownItems
         let sold = stageFilter == .sold && !searching
         let free = usesFreeLook
-        let open: [ClosetItem] = free && stageFilter == .all && !searching ? shown.filter { !$0.stage.isSold } : []
-        let hero: Int? = free ? nil : StartLayout.hero(shown, showsAll: stageFilter == .all && !searching) { cache.content(for: $0, showPrice: showPrice).isOpen }
-        let rest = shown.enumerated().filter { $0.offset != hero }.map(\.element)
-        let large = stackTypeSize.isAccessibilitySize
-        let rows = free || StartLayout.style(count: shown.count, searching: searching, sold: sold, height: PhoneSize.size.height) == .rows
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                startHeader.padding(.horizontal, 20)
-                if !items.isEmpty, !searching {
-                    StatusFilterRow(counts: StackFilter.counts(in: cache.current, merged: mergesSections), selection: stageFilter) { stageFilter = $0 }
-                        .padding(.top, 4).padding(.bottom, 8)
-                }
-                if let failureNotice {
-                    VStack(alignment: .leading, spacing: 0) {
-                        QuietNoticeCard(notice: failureNotice, surfaced: true, announces: false, onAction: onFailureNotice)
-                        // Ohne Foto-Erkennung geht es trotzdem weiter.
-                        TextButton(T("manual.title"), action: onManual).padding(.horizontal, 16)
-                            .accessibilityIdentifier("manualFromNotice")
-                    }
-                    .padding(.horizontal, 16).padding(.bottom, 16)
-                }
-                if items.isEmpty {
-                    EmptyShowcase(onScan: onScan).padding(.top, 14)
-                } else if shown.isEmpty {
-                    Text(T(searching ? "show.search.none" : "stack.filter.empty.again"))
-                        .font(.body).foregroundStyle(style.secondaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(20)
-                }
-                if stageFilter != .all, !searching, !shown.isEmpty {
-                    VStack(alignment: .leading, spacing: 3) {
-                        // Sehr große Schrift: Die gewählte Gruppe steht schon in der Menüzeile. Voller Wortlaut des Inhabers als Überschrift der gewählten Gruppe.
-                        if !large {
-                            Text(stageFilter.tileLabel(merged: mergesSections))
-                                .font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        if stageFilter == .ready {
-                            Text(T("show.started.note")).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, sold ? 16 : 9)
-                }
-                if !open.isEmpty {
-                    freeStart(open)
-                } else if let hero {
-                    showcaseLink(shown[hero]) {
-                        WareTile(item: shown[hero], content: $0, hero: true, heroHeight: StartLayout.heroHeight(count: shown.count, size: PhoneSize.size))
-                    }
-                    .padding(.horizontal, 12).padding(.bottom, large ? 24 : !rows ? 20 : PhoneSize.isShort ? 2 : 14)
-                }
-                if !open.isEmpty {
-                    EmptyView()
-                } else if rows {
-                    ForEach(rest) { item in
-                        showcaseLink(item) { WareRow(item: item, content: $0, begun: stageFilter == .ready && !searching, cutout: free) }
-                            .padding(.horizontal, 20).padding(.vertical, 6)
-                    }
-                } else {
-                    let columns = large ? [GridItem(.flexible(), alignment: .topLeading)]
-                        : [GridItem(.flexible(), spacing: 8, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: large ? 24 : 20) {
-                        ForEach(rest) { item in
-                            showcaseLink(item) { WareTile(item: item, content: $0) }
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                }
+                if free { freePage(shown) } else { classicPage(shown) }
                 if !searching, stageFilter == .all, !items.isEmpty { showcaseNotes.padding(.horizontal, 20).padding(.top, 24) }
             }
             .padding(.bottom, 24)
-            .coordinateSpace(.named(Self.freeSpace))
         }
         // Nur für Belegbilder (`-shotFreeEnd YES`): das untere Ende der Seite.
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotFreeEnd") ? .bottom : nil)
@@ -563,76 +494,254 @@ struct StackView: View {
             // Nur für Belegbilder (`-shotFilter sold`): Gruppe gleich wählen.
             if let shot = UserDefaults.standard.string(forKey: "shotFilter"),
                let filter = StackFilter.heroFilters.first(where: { "\($0)" == shot }) { stageFilter = filter }
+            // Nur für Belegbilder (`-shotSearch uhr`): schon gesucht.
+            if let shot = UserDefaults.standard.string(forKey: "shotSearch") { search = shot }
         }
+    }
+
+    /// Bisherige Gestaltung: Summe groß, vier Zahlen, ein Teil groß, die übrigen als Kacheln oder Zeilen.
+    @ViewBuilder
+    private func classicPage(_ shown: [ClosetItem]) -> some View {
+        let sold = stageFilter == .sold && !searching
+        let hero: Int? = StartLayout.hero(shown, showsAll: stageFilter == .all && !searching) { cache.content(for: $0, showPrice: showPrice).isOpen }
+        let rest = shown.enumerated().filter { $0.offset != hero }.map(\.element)
+        let large = stackTypeSize.isAccessibilitySize
+        let rows = StartLayout.style(count: shown.count, searching: searching, sold: sold, height: PhoneSize.size.height) == .rows
+        startHeader.padding(.horizontal, 20)
+        if !items.isEmpty, !searching {
+            StatusFilterRow(counts: filterCounts, selection: stageFilter) { stageFilter = $0 }
+                .padding(.top, 4).padding(.bottom, 8)
+        }
+        failureBlock
+        if items.isEmpty {
+            EmptyShowcase(onScan: onScan).padding(.top, 14)
+        } else if shown.isEmpty {
+            nothingFound(T(searching ? "show.search.none" : "stack.filter.empty.again"))
+        }
+        if stageFilter != .all, !searching, !shown.isEmpty {
+            // Sehr große Schrift: Die gewählte Gruppe steht schon in der Menüzeile.
+            groupTitle(shows: !large).padding(.horizontal, 20).padding(.top, 6).padding(.bottom, sold ? 16 : 9)
+        }
+        if let hero {
+            showcaseLink(shown[hero]) {
+                WareTile(item: shown[hero], content: $0, hero: true, heroHeight: StartLayout.heroHeight(count: shown.count, size: PhoneSize.size))
+            }
+            .padding(.horizontal, 12).padding(.bottom, large ? 24 : !rows ? 20 : PhoneSize.isShort ? 2 : 14)
+        }
+        if rows {
+            ForEach(rest) { item in
+                showcaseLink(item) { WareRow(item: item, content: $0, begun: stageFilter == .ready && !searching) }
+                    .padding(.horizontal, 20).padding(.vertical, 6)
+            }
+        } else {
+            let columns = large ? [GridItem(.flexible(), alignment: .topLeading)]
+                : [GridItem(.flexible(), spacing: 8, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
+            LazyVGrid(columns: columns, alignment: .leading, spacing: large ? 24 : 20) {
+                ForEach(rest) { item in
+                    showcaseLink(item) { WareTile(item: item, content: $0) }
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+    }
+
+    private var filterCounts: [StackFilter: Int] { StackFilter.counts(in: cache.current, merged: mergesSections) }
+
+    @ViewBuilder
+    private var failureBlock: some View {
+        if let failureNotice {
+            VStack(alignment: .leading, spacing: 0) {
+                QuietNoticeCard(notice: failureNotice, surfaced: true, announces: false, onAction: onFailureNotice)
+                // Ohne Foto-Erkennung geht es trotzdem weiter.
+                TextButton(T("manual.title"), action: onManual).padding(.horizontal, 16)
+                    .accessibilityIdentifier("manualFromNotice")
+            }
+            .padding(.horizontal, 16).padding(.bottom, 16)
+        }
+    }
+
+    private func nothingFound(_ text: String) -> some View {
+        Text(text)
+            .font(.body).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(20)
+    }
+
+    /// Voller Wortlaut des Inhabers als Überschrift der gewählten Gruppe.
+    private func groupTitle(shows: Bool) -> some View {
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 3) {
+            if shows {
+                Text(stageFilter.tileLabel(merged: mergesSections))
+                    .font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if stageFilter == .ready {
+                Text(T("show.started.note")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Neue Gestaltung zum Testen (`LookVariant.bold`)
 
-    private static let freeSpace = "freeStart"
+    private var usesFreeLook: Bool { FreeStartPlan.isUsed(LookVariant.shown(lookRaw)) }
 
-    private var usesFreeLook: Bool {
-        FreeStartPlan.isUsed(LookVariant.shown(lookRaw), largeType: stackTypeSize.isAccessibilitySize, width: PhoneSize.size.width)
-    }
-
-    /// Erst das wichtigste Teil, dann alle übrigen offenen, zuletzt die Verkäufe des Monats.
+    /// Gesamtansicht: der offene Schritt als Überschrift; mit Filter oder Suche eine Liste.
     @ViewBuilder
-    private func freeStart(_ open: [ClosetItem]) -> some View {
-        let first = FreeStartPlan.hero(open) { cache.content(for: $0, showPrice: showPrice).isOpen } ?? 0
-        let others: [ClosetItem] = open.enumerated().filter { $0.offset != first }.map(\.element)
-        let style = FreeStartPlan.style(open: open.count, short: PhoneSize.isShort)
-        let sold = FreeStartPlan.soldThisMonth(items)
-        ForEach(FreeStartPlan.blocks(open: open.count, sold: sold.count), id: \.self) { block in
-            switch block {
-            case .hero:
-                showcaseLink(open[first]) { FreeHero(item: open[first], content: $0, style: style) }
-                    .padding(.top, style == .single || PhoneSize.isShort ? 0 : style == .rows ? 4 : 8)
-                    .padding(.bottom, style == .rows ? 10 : 0)
-                    .background { FreeProbe(space: Self.freeSpace) { heroEnd = $0 } }
-            case .others:
-                if style == .rows { freeRows(others) } else { freeTiles(others) }
-            case .sold:
-                freeSold(sold)
+    private func freePage(_ shown: [ClosetItem]) -> some View {
+        if !searching, stageFilter == .all, !shown.isEmpty {
+            freeStart(shown)
+        } else {
+            freeHeader.padding(.horizontal, 20)
+            if items.isEmpty {
+                failureBlock.padding(.top, 12)
+                FreeEmpty(onScan: onScan).padding(.top, PhoneSize.isShort ? 10 : 22)
+            } else {
+                if !searching { freeGroup.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 8) }
+                if shown.isEmpty { nothingFound(T(searching ? "show.search.none" : "stack.filter.empty")) }
+                ForEach(shown) { item in
+                    showcaseLink(item) { WareRow(item: item, content: $0, begun: stageFilter == .ready && !searching, cutout: true) }
+                        .padding(.horizontal, 20).padding(.vertical, 6)
+                }
             }
         }
     }
 
-    private func freeRows(_ others: [ClosetItem]) -> some View {
-        // 16 pt über der Suchleiste laufen die Zeilen weich aus.
-        let height = FreeStartPlan.rowHeight(space: pageHeight - heroEnd - 10, count: others.count)
-        return ForEach(others) { item in
-            showcaseLink(item) { WareRow(item: item, content: $0, cutout: true).frame(minHeight: height) }
-                .padding(.horizontal, 20)
+    /// Name der gewählten Gruppe und der Weg zurück zu allen Teilen.
+    private var freeGroup: some View {
+        let large = stackTypeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        let back = T("stack.filter.all") + " " + String(items.count)
+        return layout {
+            groupTitle(shows: true)
+            if !large { Spacer(minLength: 0) }
+            QuietPill(label: back, spoken: StackFilter.all.accessibilityLabel(count: items.count)) {
+                WWMotion.change { stageFilter = .all }
+            }
+            .accessibilityHint(T("stack.filter.hint.again"))
+            .accessibilityIdentifier("filterAll")
         }
     }
 
-    private func freeTiles(_ others: [ClosetItem]) -> some View {
-        let columns = [GridItem(.flexible(), spacing: FreeTile.gap, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
-        return LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+    /// Das dringendste Teil groß mit seinem Schritt, darunter die übrigen klein.
+    @ViewBuilder
+    private func freeStart(_ shown: [ClosetItem]) -> some View {
+        let first = freeHero(shown)
+        let item = shown[first]
+        let content = cache.content(for: item, showPrice: showPrice)
+        let step = FreeStep.make(content, item: item, allSold: shown.allSatisfy { $0.stage.isSold })
+        let others: [ClosetItem] = shown.enumerated().filter { $0.offset != first }.map(\.element)
+        let large = stackTypeSize.isAccessibilitySize
+        let rows: [[ClosetItem]] = large ? [] : freeRows(others)
+        // Vor dem ersten Messen: Bildschirm ohne die Ränder oben und unten.
+        let height: CGFloat = pageHeight > 0 ? pageHeight : PhoneSize.size.height - 190
+        FreeFold(height: height, range: FreeStartPlan.pictureRange(alone: others.isEmpty, large: large, short: PhoneSize.isShort)) {
+            VStack(alignment: .leading, spacing: 0) {
+                freeHeader.padding(.horizontal, 20)
+                failureBlock.padding(.top, 12)
+                showcaseLink(item) { _ in FreeHeadline(step: step) }
+                    .padding(.horizontal, 20)
+                    .padding(.top, PhoneSize.isShort ? 6 : 18).padding(.bottom, PhoneSize.isShort ? 10 : 16)
+            }
+            showcaseLink(item) { FreeHeroPicture(item: item, content: $0) }
+            VStack(alignment: .leading, spacing: 0) {
+                freeButton(step, item: item)
+                    .padding(.horizontal, 20).padding(.top, PhoneSize.isShort ? 14 : 20)
+                if let row = rows.first { freeRow(row, of: rows).padding(.top, PhoneSize.isShort ? 14 : 24) }
+            }
+            .padding(.bottom, 14)
+        }
+        ForEach(Array(rows.dropFirst().enumerated()), id: \.offset) { _, row in
+            freeRow(row, of: rows).padding(.top, 14)
+        }
+        if large {
             ForEach(others) { item in
-                showcaseLink(item) { FreeTile(item: item, content: $0) }
+                showcaseLink(item) { WareRow(item: item, content: $0, cutout: true) }
+                    .padding(.horizontal, 20).padding(.top, 20)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, PhoneSize.isShort ? 12 : 24)
     }
 
-    private func freeSold(_ sold: [ClosetItem]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SurfaceStyle.current.cardBorder.color.frame(height: 1).accessibilityHidden(true)
-            HStack(spacing: FreeSoldPiece.gap) {
-                FreeSoldSum(items: items) {
-                    soldPeriod = .month
-                    WWMotion.change { stageFilter = .sold }
-                }
-                ForEach(sold.prefix(2)) { item in
-                    showcaseLink(item) { FreeSoldPiece(item: item, content: $0) }
-                }
-                Spacer(minLength: 0)
+    private func freeHero(_ shown: [ClosetItem]) -> Int {
+        let allSold = shown.allSatisfy { $0.stage.isSold }
+        let index = FreeStartPlan.hero(shown, needs: { item in
+            allSold ? item.stage == .sold : cache.content(for: item, showPrice: showPrice).isOpen
+        }, date: { item in
+            allSold ? item.soldAt ?? item.createdAt : item.createdAt
+        })
+        return index ?? 0
+    }
+
+    private func freeRows(_ others: [ClosetItem]) -> [[ClosetItem]] {
+        let titles: [String] = others.map { FreeSmall.title(cache.content(for: $0, showPrice: showPrice)) }
+        let widest = WordWidth.widest(titles, style: .subheadline, weight: .semibold, type: stackTypeSize)
+        let columns = FreeStartPlan.columns(count: others.count, width: PhoneSize.size.width - 40, widest: widest)
+        return FreeStartPlan.rows(others, columns: columns)
+    }
+
+    /// `rows`: Auch in der letzten, kürzeren Reihe bleiben die Spalten gleich breit.
+    private func freeRow(_ row: [ClosetItem], of rows: [[ClosetItem]]) -> some View {
+        let empty = (rows.first?.count ?? row.count) - row.count
+        return HStack(alignment: .top, spacing: FreeStartPlan.gap) {
+            ForEach(row) { item in
+                showcaseLink(item) { FreeSmall(item: item, content: $0) }
             }
-            .padding(.top, PhoneSize.isShort ? 10 : 18)
+            ForEach(0..<max(empty, 0), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
         }
         .padding(.horizontal, 20)
-        .padding(.top, PhoneSize.isShort ? 14 : 20)
+    }
+
+    private func freeButton(_ step: FreeStep, item: ClosetItem) -> some View {
+        Button {
+            Haptics.tick()
+            switch step.goal {
+            case .item: steps.open(.item(item))
+            case .sell: steps.open(.plan(item, sell: true))
+            case .ship: steps.open(.plan(item, sell: false))
+            case .scan: onScan()
+            }
+        } label: { ButtonText(step.button) }
+            .buttonStyle(SurfacePrimaryButtonStyle())
+            .accessibilityHint(step.goal == .scan ? "" : step.line)
+            .accessibilityIdentifier("freeStep")
+    }
+
+    /// Oben links, was noch zu verkaufen ist und was gratis bleibt; in der Gruppe „Verkauft“ die Einnahmen.
+    private var freeHeader: some View {
+        let style = SurfaceStyle.current
+        let large = stackTypeSize.isAccessibilitySize
+        let earned = stageFilter == .sold && !searching
+        let sold = items.filter { $0.stage.isSold }.count
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 8) {
+                Group {
+                    if earned {
+                        SoldHeader(items: items, period: $soldPeriod)
+                    } else {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(items.isEmpty ? AppName.display
+                                 : FreeWords.total(open: items.count - sold, sold: sold, money: showPrice ? confirmedTotal : nil))
+                                .foregroundStyle(style.secondaryText.color)
+                            // Sehr große Schrift: Das steht dann unter den Teilen, damit diese oben bleiben.
+                            if !items.isEmpty, !large, !core.purchases.hasAccess {
+                                Text(T("show.free.left", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)
+                                    .accessibilityLabel(T("stack.free", core.gate.freeScansLeft))
+                                    .accessibilityIdentifier("freeLeft")
+                            }
+                        }
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .padding(.top, 9)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                headerButtons(filters: true)
+            }
+            if large, earned { SoldCaption(period: soldPeriod) }
+        }
     }
 
     /// Oben: Summe groß auf eigener Zeile, rechts „…“ und das Profil.
@@ -661,36 +770,7 @@ struct StackView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 8) {
-                if !items.isEmpty || onPhotoStack != nil {
-                    Menu {
-                        Button(action: onManual) { Label(T("manual.title"), systemImage: "square.and.pencil") }
-                            .accessibilityIdentifier("manualFromMenu")
-                        if Video12Offer.isOn, !items.isEmpty {
-                            Button { showOffers = true } label: { Label(T("ww277.offer.open"), systemImage: "paperplane") }
-                                .accessibilityIdentifier("openOffers")
-                        }
-                        moreItems
-                        // Aus dem Archiv zurückgeholte Bereiche (früher Reiter).
-                        if !Video12Archive.hides(.earningsTab) {
-                            Button { go("earnings") } label: { Label(T("tab.earnings"), systemImage: "banknote") }
-                        }
-                        if !Video12Archive.hides(.bargainTab) {
-                            Button { go("bargain") } label: { Label(T("tab.bargain"), systemImage: "magnifyingglass") }
-                        }
-                    } label: { RoundIcon(systemImage: "ellipsis", onPage: true) }
-                        .accessibilityLabel(T("stack.more"))
-                        .accessibilityHint(T("stack.more.hint"))
-                }
-                Button { go("profile") } label: {
-                    Image(systemName: "person").font(.system(size: 18, weight: .medium)).foregroundStyle(style.primaryText.color)
-                        .frame(width: 44, height: 44)
-                        .background(style.secondaryButtonFill.color, in: Circle())
-                }
-                .accessibilityLabel(T("tab.profile"))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 9)
+            headerButtons(filters: false)
         }
         // Über die volle Breite unter den runden Knöpfen.
         if wide, stageFilter == .sold, !searching {
@@ -701,6 +781,52 @@ struct StackView: View {
                          freeLeft: large || core.purchases.hasAccess ? nil : core.gate.freeScansLeft)
         }
         }
+    }
+
+    /// „…“ und das Profil. `filters`: Die Stände stehen im Menü statt als Zeile auf der Seite.
+    private func headerButtons(filters: Bool) -> some View {
+        let style = SurfaceStyle.current
+        return HStack(spacing: 8) {
+            if !items.isEmpty || onPhotoStack != nil {
+                Menu {
+                    if filters, !items.isEmpty { filterPicker }
+                    Button(action: onManual) { Label(T("manual.title"), systemImage: "square.and.pencil") }
+                        .accessibilityIdentifier("manualFromMenu")
+                    if Video12Offer.isOn, !items.isEmpty {
+                        Button { showOffers = true } label: { Label(T("ww277.offer.open"), systemImage: "paperplane") }
+                            .accessibilityIdentifier("openOffers")
+                    }
+                    moreItems
+                    // Aus dem Archiv zurückgeholte Bereiche (früher Reiter).
+                    if !Video12Archive.hides(.earningsTab) {
+                        Button { go("earnings") } label: { Label(T("tab.earnings"), systemImage: "banknote") }
+                    }
+                    if !Video12Archive.hides(.bargainTab) {
+                        Button { go("bargain") } label: { Label(T("tab.bargain"), systemImage: "magnifyingglass") }
+                    }
+                } label: { RoundIcon(systemImage: "ellipsis", onPage: true) }
+                    .accessibilityLabel(T("stack.more"))
+                    .accessibilityHint(T("stack.more.hint"))
+            }
+            Button { go("profile") } label: {
+                Image(systemName: "person").font(.system(size: 18, weight: .medium)).foregroundStyle(style.primaryText.color)
+                    .frame(width: 44, height: 44)
+                    .background(style.secondaryButtonFill.color, in: Circle())
+            }
+            .accessibilityLabel(T("tab.profile"))
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 9)
+    }
+
+    private var filterPicker: some View {
+        let counts = filterCounts
+        return Picker(T("stack.filter.title"), selection: Binding(get: { stageFilter }, set: { new in WWMotion.change { stageFilter = new } })) {
+            ForEach([StackFilter.all] + StackFilter.heroFilters) { filter in
+                Text(StatusFilterRow.short(filter) + " " + String(counts[filter] ?? 0)).tag(filter)
+            }
+        }
+        .pickerStyle(.inline)
     }
 
     private func showcaseLink<Label: View>(_ item: ClosetItem, @ViewBuilder label: (StackRowContent) -> Label) -> some View {
@@ -1392,6 +1518,8 @@ struct StackItemView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
     @AppStorage(Video12Offer.checkedKey) private var checkedRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    private var usesBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     private func openPlan(sell: Bool) { steps?.open(.plan(item, sell: sell)) }
 
@@ -1403,42 +1531,9 @@ struct StackItemView: View {
     }
 
     private func showcasePage(_ analysis: ResaleAnalysis) -> some View {
-        let cells = Video12Offer.cells(items: [item])
-        let online = Video12Offer.isOnlineSomewhere(item)
-        // Gibt es schon Inserate, fragt „Fehlendes ergänzen“; davor steht die nächste Frage hier.
-        let asksHere = firstTime
-        let asks = asksHere ? DraftAsk.list(createQuestions, analysis: analysis, confirmed: item.confirmedFacts) : []
-        let rows = showcaseRows(analysis, asks: asks)
-        return DraftPage(
-            photo: item.showcasePhoto, photos: item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos,
-            title: Selling.safeTitle(of: item), subtitle: DraftText.subtitle(analysis, confirmed: item.confirmedFacts),
-            price: showcaseCorner(analysis, online: online), shape: ItemShape.of(analysis),
-            missing: asksHere ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
-            rows: rows, closes: false, onClose: { dismiss() },
-            onRetake: { if RetakeCamera.isAvailable { showsRetake = true } else { route.wrappedValue = .photos } },
-            asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
-            onSize: { size in
-                if let size { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) } else { confirmed.insert("size.none") }
-                context.keep()
-            },
-            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: route, ownsPages: false,
-            menu: { showcaseMenu },
-            head: {
-                let left = MissingFlow.open(item, deselected: deselected, showPrice: showPrice).map(\.field)
-                if item.stage.isSold {
-                    Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
-                } else {
-                    MissingNamesLine(fields: left, part: MissingFlow.categoryPart(item), quiet: firstTime)
-                    // FM1: Neu auswerten geht hier nicht mehr (die Fotos der Aufnahme hat nur der Ablauf im Kern), darum nur der Hinweis.
-                    if Revaluation.hint(analysis) != nil, Revaluation.concerns(item, showPrice: showPrice) {
-                        RevalueNote(analysis: analysis).padding(.top, 6)
-                    }
-                }
-            },
-            markets: { if item.stage < .sold { showcaseMarkets(cells) } },
-            notes: { showcaseNotes(cells) },
-            destination: { _ in EmptyView() },
-            bottom: { showcaseButton })
+        Group {
+            if usesBold { boldDraft(analysis) } else { classicDraft(analysis) }
+        }
         .onAppear {
             // Nur für Belegbilder (`-shotRoute price`): Unterseite gleich öffnen.
             if let shot = UserDefaults.standard.string(forKey: "shotRoute").flatMap(DraftRoute.init(rawValue:)) {
@@ -1462,6 +1557,191 @@ struct StackItemView: View {
                 dismiss()
             }
         }
+    }
+
+    private func classicDraft(_ analysis: ResaleAnalysis) -> some View {
+        let cells = Video12Offer.cells(items: [item])
+        let online = Video12Offer.isOnlineSomewhere(item)
+        // Gibt es schon Inserate, fragt „Fehlendes ergänzen“; davor steht die nächste Frage hier.
+        let asksHere = firstTime
+        let asks = asksHere ? DraftAsk.list(createQuestions, analysis: analysis, confirmed: item.confirmedFacts) : []
+        let rows = showcaseRows(analysis, asks: asks)
+        return DraftPage(
+            photo: item.showcasePhoto, photos: item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos,
+            title: Selling.safeTitle(of: item), subtitle: DraftText.subtitle(analysis, confirmed: item.confirmedFacts),
+            price: showcaseCorner(analysis, online: online), shape: ItemShape.of(analysis),
+            missing: asksHere ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
+            rows: rows, closes: false, onClose: { dismiss() },
+            onRetake: { retake() },
+            asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
+            onSize: { takeSize($0, analysis) },
+            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: route, ownsPages: false,
+            menu: { showcaseMenu },
+            head: {
+                let left = MissingFlow.open(item, deselected: deselected, showPrice: showPrice).map(\.field)
+                if item.stage.isSold {
+                    Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    MissingNamesLine(fields: left, part: MissingFlow.categoryPart(item), quiet: firstTime)
+                    // FM1: Neu auswerten geht hier nicht mehr (die Fotos der Aufnahme hat nur der Ablauf im Kern), darum nur der Hinweis.
+                    if Revaluation.hint(analysis) != nil, Revaluation.concerns(item, showPrice: showPrice) {
+                        RevalueNote(analysis: analysis).padding(.top, 6)
+                    }
+                }
+            },
+            markets: { if item.stage < .sold { showcaseMarkets(cells) } },
+            notes: { showcaseNotes(cells) },
+            destination: { _ in EmptyView() },
+            bottom: { showcaseButton })
+    }
+
+    private func retake() {
+        if RetakeCamera.isAvailable { showsRetake = true } else { route.wrappedValue = .photos }
+    }
+
+    /// `nil`: bewusst ohne Größe.
+    private func takeSize(_ size: String?, _ analysis: ResaleAnalysis) {
+        if let size {
+            item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size))
+            confirmed.remove(FactPick.noneID(.size))
+        } else {
+            confirmed.insert(FactPick.noneID(.size))
+        }
+        context.keep()
+    }
+
+    // MARK: Neue Gestaltung zum Testen (`LookVariant.bold`)
+
+    /// Preis noch nicht entschieden (auch: nur vorgeschlagen).
+    private var priceOpen: Bool { showPrice && Selling.stackPrice(of: item) == nil && !Video12Offer.leavesPriceOut(item) }
+
+    /// Es gibt noch etwas zu teilen; sonst zeigt die Seite den Stand und seinen Knopf.
+    private var sharesHere: Bool {
+        guard item.stage < .sold else { return false }
+        return !createMarkets.isEmpty || !openOffers.isEmpty || firstTime
+    }
+
+    private func boldDraft(_ analysis: ResaleAnalysis) -> some View {
+        let cells = Video12Offer.cells(items: [item])
+        let shares = sharesHere
+        let questions: [MissingQuestion] = shares ? boldQuestions(analysis) : []
+        let asks = DraftAsk.list(questions, analysis: analysis, confirmed: item.confirmedFacts)
+        let missing: MissingField? = item.stage.isSold ? nil
+            : MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item))
+        let suggestion = Video12Offer.suggestedPrice(of: item, showPrice: showPrice).map { Money.exact($0, currency: analysis.price.normalized.currency) }
+        let photos = item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos
+        return BoldDraftPage(
+            picture: { size, onWeakness in CutoutPicture(item: item, photo: item.showcasePhoto, box: size, onWeakness: onWeakness) },
+            photos: photos, title: Selling.safeTitle(of: item),
+            focus: shares ? boldFocus(analysis, missing: missing, asks: asks) : .state(boldState),
+            analysis: analysis, confirmed: item.confirmedFacts, price: boldPrice(analysis), suggestion: suggestion,
+            missing: missing, asks: asks, rows: boldRows(photos: photos.count, asks: asks), sold: item.stage.isSold,
+            closes: false, onClose: { dismiss() }, onRetake: { retake() },
+            onAsk: { ask($0) }, onSize: { takeSize($0, analysis) },
+            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) },
+            onGrade: { grade in
+                item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
+                confirmed.insert(FactPick.Field.condition.rawValue)
+                context.keep()
+            },
+            onBrand: { confirmed.insert($0 ? FactPick.Field.brand.rawValue : FactPick.noneID(.brand)) },
+            onPrice: { takesSuggestion in
+                if takesSuggestion {
+                    Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
+                } else {
+                    PriceStep.apply(PriceStep.withoutPrice(), to: item)
+                }
+                context.keep()
+            },
+            share: shares ? boldShare(analysis, asks: asks) : nil, route: route, ownsPages: false,
+            menu: { showcaseMenu },
+            head: { boldHead(analysis) },
+            markets: { if item.stage < .sold { showcaseMarkets(cells) } },
+            notes: AnyView(showcaseNotes(cells)),
+            destination: { _ in EmptyView() },
+            bottom: { showcaseButton })
+    }
+
+    @ViewBuilder
+    private func boldHead(_ analysis: ResaleAnalysis) -> some View {
+        if item.stage.isSold {
+            Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+        } else if Revaluation.hint(analysis) != nil, Revaluation.concerns(item, showPrice: showPrice) {
+            RevalueNote(analysis: analysis).padding(.top, 6)
+        }
+    }
+
+    private func boldFocus(_ analysis: ResaleAnalysis, missing: MissingField?, asks: [DraftAsk]) -> DraftFocus {
+        BoldDraftRule.focus(missing: missing, sizes: SizeChoice.sizes(for: analysis, confirmed: item.confirmedFacts),
+                            conditionUnsure: BoldDraftRule.conditionUnsure(analysis, confirmed: item.confirmedFacts),
+                            brand: BoldDraftRule.unsureBrand(analysis, confirmed: item.confirmedFacts), priceOpen: priceOpen, asks: asks)
+    }
+
+    private var boldState: String {
+        if item.stage.isSold { return T("stack.filter.sold") }
+        if item.stage == .listed || Video12Offer.isOnlineSomewhere(item) { return T("stack.filter.online") }
+        return Video12Offer.resumable(item).isEmpty ? T("online.title") : T("show.state.started")
+    }
+
+    /// Dasselbe wie in der bisherigen Ecke, dazu das bewusste „Ohne Preis“.
+    private func boldPrice(_ analysis: ResaleAnalysis) -> DraftPrice? {
+        if showPrice, !item.stage.isSold, Selling.stackPrice(of: item) == nil, Video12Offer.leavesPriceOut(item) {
+            let kind = Selling.inseratPriceKind(of: item, showPrice: showPrice)
+            return DraftPrice(amount: T(kind == .giveaway ? "price.kind.giveaway" : "show.price.none"), note: nil)
+        }
+        return showcaseCorner(analysis, online: Video12Offer.isOnlineSomewhere(item))
+    }
+
+    private func boldRows(photos: Int, asks: [DraftAsk]) -> [DraftRow] {
+        var rows: [DraftRow] = []
+        if item.stage < .sold, !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
+            rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"),
+                                 value: item.shippingSelection.size == .unset ? "" : item.shippingSelection.size.title, open: false))
+        }
+        rows.append(DraftRow(route: .photos, title: T("boerse.field.photos"), value: String(photos), open: false))
+        return rows
+    }
+
+    /// Was den Inseraten fehlt, die der Knopf teilt. Ein nur vorgeschlagener Preis zählt als fehlend.
+    private func boldQuestions(_ analysis: ResaleAnalysis) -> [MissingQuestion] {
+        let decision = PriceDecision(askingPrice: item.askingPrice, origin: item.origin, kind: item.priceKind)
+        let fresh = MissingFlow.questionsBefore(analysis, confirmed: item.confirmedFacts, shipping: item.shippingSelection, decision: decision,
+                                                boersen: createMarkets, showPrice: showPrice)
+        let open = MissingFlow.questions(openOffers, items: [item], showPrice: showPrice)
+        return open + fresh.filter { question in !open.contains { $0.field == question.field } }
+    }
+
+    private func boldShare(_ analysis: ResaleAnalysis, asks: [DraftAsk]) -> BoldShare {
+        let priced = Selling.stackPrice(of: item) != nil && showPrice
+        let giveaway = Selling.inseratPriceKind(of: item, showPrice: showPrice) == .giveaway
+        let known = requiredConfirmed(analysis)
+        let sizeOpen = Selling.needsSize(analysis) && !Selling.backing(analysis, confirmed: item.confirmedFacts).size
+        return BoldShare(title: PriceStep.handoverTitle(hasPrice: priced || giveaway, needsConfirm: !known),
+                         enabled: !createMarkets.isEmpty || !openOffers.isEmpty,
+                         confirms: known ? nil : Selling.bulkSummary(analysis),
+                         gaps: BoldDraftRule.gaps(asks: asks, sizeOpen: sizeOpen, priceOpen: showPrice && !priced && !giveaway),
+                         action: { shareBold(analysis) })
+    }
+
+    /// Bestätigt die sicheren Angaben und teilt an die gewählten Börsen. Ein nur vorgeschlagener Preis bleibt draußen, wie der Knopf sagt.
+    private func shareBold(_ analysis: ResaleAnalysis) {
+        let markets = createMarkets
+        guard !markets.isEmpty || !openOffers.isEmpty else { return }
+        Haptics.tick()
+        let all = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
+        confirmed = all
+        item.confirmedFacts = all
+        if priceOpen { Selling.handOverWithoutPrice(item) }
+        if !markets.isEmpty { Video12Offer.create(on: item, boersen: markets, now: .now) }
+        also = []
+        context.keep()
+        publishOffers()
+    }
+
+    /// Eine Frage aus der Liste gleich beantworten.
+    private func ask(_ field: BoerseField) {
+        if field == .price { return route.wrappedValue = .price }
+        if createMarkets.isEmpty { completing = MissingRun(cells: openOffers, first: field) } else { createOffers(createMarkets, first: field) }
     }
 
     /// Betrag in der Ecke: Erlös, eigener Preis, Vorschlag oder „– €“; ohne Preisanzeige nur, was der Verkäufer selbst eingetragen hat.
@@ -1527,7 +1807,7 @@ struct StackItemView: View {
                 QuietNoticeCard(notice: notice, surfaced: true, announces: false, onAction: { _ in })
             }
             if item.stage < .sold, !cells.isEmpty, offerAction == .complete { alsoMarkets }
-            if typeSize.isAccessibilitySize { AnywayButton(action: offerAction) { publishOffers() } }
+            if typeSize.isAccessibilitySize, !usesBold { AnywayButton(action: offerAction) { publishOffers() } }
         }
     }
 
@@ -1601,7 +1881,8 @@ struct StackItemView: View {
     private func createOffers(_ boersen: [Boerse.ID], first: BoerseField? = nil) {
         guard !boersen.isEmpty else { return }
         Haptics.tick()
-        Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
+        // Neue Gestaltung: Der Vorschlag wird nur mit einem eigenen Tipp zum Preis.
+        if !usesBold { Video12Offer.takeSuggestedPrice(item, showPrice: showPrice) }
         let cells = Video12Offer.create(on: item, boersen: boersen, now: .now)
         also = []
         context.keep()
@@ -2027,6 +2308,10 @@ struct StackItemPage: View {
     @Bindable var item: ClosetItem
     let route: DraftRoute
     @State private var confirmed: Set<String>
+    @State private var textPlatform: ListingPlatform = .vinted
+    @State private var edits: [String: String] = [:]
+    @State private var originals: [String: String] = [:]
+    @State private var editsLoaded = false
 
     init(item: ClosetItem, route: DraftRoute) {
         _item = Bindable(wrappedValue: item)
@@ -2074,6 +2359,42 @@ struct StackItemPage: View {
             DraftSubpage(title: T("boerse.field.photos")) { ItemPhotosCard(item: item) }
         case .notes:
             EmptyView()
+        case .text:
+            text(analysis)
+        }
+    }
+
+    // Eigene Änderungen am Text gehen beim Verlassen der Seite in die Inserate.
+    private func text(_ analysis: ResaleAnalysis) -> some View {
+        let price = Selling.inseratPrice(of: item, showPrice: showPrice)
+        let kind = Selling.inseratPriceKind(of: item, showPrice: showPrice)
+        let owner = Selling.clipboardOwner(itemID: item.id, platform: textPlatform)
+        return DraftTextPage(
+            analysis: analysis, confirmed: confirmed, price: price, priceKind: price != nil || kind == .giveaway ? kind : nil,
+            shipping: item.shippingSelection, titleOverride: StackItemEdit.customTitle(of: item), dimensions: ItemDimensions.line(of: item),
+            platform: $textPlatform, edits: $edits,
+            onConfirm: { confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed) },
+            onCopied: {
+                HandoverClipboard.noteCopied(owner: owner)
+                guard item.listingReadyAt == nil else { return }
+                item.listingReadyAt = .now
+                context.keep()
+            })
+        .onAppear {
+            guard !editsLoaded else { return }
+            editsLoaded = true
+            textPlatform = platform
+            let known = DraftEdits.load(item, showPrice: showPrice)
+            originals = known
+            edits = known
+        }
+        .onChange(of: edits) { old, new in originals = DraftEdits.originals(originals, old: old, new: new) }
+        .onDisappear {
+            let changed = DraftEdits.changed(edits, originals: originals)
+            guard !changed.isEmpty, item.modelContext != nil else { return }
+            DraftEdits.keep(changed, in: item, showPrice: showPrice)
+            originals.merge(changed) { _, new in new }
+            context.keep()
         }
     }
 

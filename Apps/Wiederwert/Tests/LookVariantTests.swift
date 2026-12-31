@@ -4,7 +4,7 @@ import UIKit
 import XCTest
 @testable import Wiederwert
 
-/// Neue Gestaltung der Startseite (`LookVariant.bold`): Schalter, Urteil über Ausschnitte, Ablage und Löschen, Reihenfolge, Beispielteile.
+/// Neue Gestaltung (`LookVariant.bold`): Schalter, Ausschnitte, Ablage und Löschen, Aufbau der Startseite und der Seite eines Teils, Beispielteile.
 @MainActor
 final class LookVariantTests: XCTestCase {
     private var folder = FileManager.default.temporaryDirectory
@@ -30,11 +30,9 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(DataReset.isErased(LookVariant.storageKey), "„Alle Daten löschen“ stellt zurück")
     }
 
-    func testLargeTypeAndNarrowPhonesKeepTheOldPage() {
-        XCTAssertTrue(FreeStartPlan.isUsed(.bold, largeType: false, width: 375))
-        XCTAssertFalse(FreeStartPlan.isUsed(.classic, largeType: false, width: 420))
-        XCTAssertFalse(FreeStartPlan.isUsed(.bold, largeType: true, width: 420))
-        XCTAssertFalse(FreeStartPlan.isUsed(.bold, largeType: false, width: 320))
+    func testOnlyTheNewLookUsesTheNewPages() {
+        XCTAssertTrue(FreeStartPlan.isUsed(.bold))
+        XCTAssertFalse(FreeStartPlan.isUsed(.classic))
     }
 
     // MARK: Urteil
@@ -189,49 +187,148 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Aufbau
 
-    func testOpenItemsAlwaysComeBeforeSoldOnes() {
-        XCTAssertEqual(FreeStartPlan.blocks(open: 12, sold: 2), [.hero, .others, .sold])
-        XCTAssertEqual(FreeStartPlan.blocks(open: 3, sold: 2), [.hero, .others, .sold])
-        XCTAssertEqual(FreeStartPlan.blocks(open: 1, sold: 0), [.hero])
-        XCTAssertEqual(FreeStartPlan.blocks(open: 0, sold: 2), [], "nur Verkauftes: Liste")
-        XCTAssertEqual(FreeStartPlan.style(open: 1, short: false), .single)
-        XCTAssertEqual(FreeStartPlan.style(open: 3, short: true), .tiles)
-        XCTAssertEqual(FreeStartPlan.style(open: 4, short: true), .rows)
-        XCTAssertEqual(FreeStartPlan.style(open: 5, short: false), .tiles)
-        XCTAssertEqual(FreeStartPlan.style(open: 6, short: false), .rows)
-        XCTAssertEqual(FreeStartPlan.hero([1, 2, 3]) { $0 == 2 }, 1)
-        XCTAssertEqual(FreeStartPlan.hero([1, 2, 3]) { _ in false }, 0)
-        XCTAssertNil(FreeStartPlan.hero([Int]()) { _ in true })
+    /// Groß steht, was etwas braucht; sonst das neueste.
+    func testTheMostUrgentItemIsTheHero() {
+        let dates: [Int: Date] = [1: Date(timeIntervalSince1970: 10), 2: Date(timeIntervalSince1970: 30), 3: Date(timeIntervalSince1970: 20)]
+        func hero(_ items: [Int], needs: (Int) -> Bool) -> Int? {
+            FreeStartPlan.hero(items, needs: needs, date: { dates[$0] ?? .distantPast })
+        }
+        XCTAssertEqual(hero([1, 2, 3], needs: { $0 == 3 }), 2)
+        XCTAssertEqual(hero([1, 2, 3], needs: { _ in false }), 1, "nichts offen: das neueste")
+        XCTAssertEqual(hero([1], needs: { _ in false }), 0)
+        XCTAssertNil(hero([], needs: { _ in true }))
     }
 
-    /// Über der Suchleiste endet eine ganze Zeile.
-    func testRowsEndAtTheSearchBar() {
-        for space in stride(from: CGFloat(140), through: 620, by: 5) {
-            let height = FreeStartPlan.rowHeight(space: space, count: 20)
-            XCTAssertGreaterThanOrEqual(height, 64)
-            XCTAssertLessThanOrEqual(height, 100)
-            let rows = space / height
-            XCTAssertEqual(rows, rows.rounded(), accuracy: 0.001, "\(space)")
-        }
-        XCTAssertEqual(FreeStartPlan.rowHeight(space: 400, count: 3), 76, "alles passt")
-        XCTAssertEqual(FreeStartPlan.rowHeight(space: -40, count: 20), 76, "noch nicht gemessen")
-        XCTAssertEqual(FreeStartPlan.rowHeight(space: 400, count: 0), 76)
+    /// Kein Teil fällt weg, und kein Wort bricht in seiner Spalte.
+    func testSmallItemsKeepEveryItem() {
+        XCTAssertEqual(FreeStartPlan.columns(count: 0, width: 353, widest: 40), 0)
+        XCTAssertEqual(FreeStartPlan.columns(count: 1, width: 353, widest: 40), 1)
+        XCTAssertEqual(FreeStartPlan.columns(count: 11, width: 353, widest: 80), 3)
+        XCTAssertEqual(FreeStartPlan.columns(count: 11, width: 353, widest: 130), 2, "langes Wort")
+        XCTAssertEqual(FreeStartPlan.rows(Array(1...11), columns: 3).map(\.count), [3, 3, 3, 2])
+        XCTAssertEqual(FreeStartPlan.rows(Array(1...11), columns: 3).flatMap { $0 }, Array(1...11))
+        XCTAssertEqual(FreeStartPlan.rows([Int](), columns: 0).count, 0)
     }
 
-    func testStripShowsTheSameSalesAsItsSum() throws {
-        let calendar = Calendar.app
-        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 12)))
-        func sale(_ price: Double, _ day: Int, month: Int = 12, sold: Bool = true) -> ClosetItem {
-            let item = ClosetItem(restoringID: UUID())
-            item.stage = sold ? .done : .listed
-            item.soldPrice = price
-            item.soldAt = calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 9))
-            return item
+    func testHeadlineAsksSizeThenPriceThenTheRest() {
+        XCTAssertEqual(FreeStep.ask([.brand, .size], priceOpen: true), .size)
+        XCTAssertEqual(FreeStep.ask([.brand], priceOpen: true), .price)
+        XCTAssertEqual(FreeStep.ask([.brand, .category], priceOpen: false), .brand)
+        XCTAssertNil(FreeStep.ask([], priceOpen: false))
+    }
+
+    // MARK: Seite eines Teils
+
+    private func demo() throws -> ResaleAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
+        return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    private func focus(_ missing: MissingField? = nil, condition: Bool = false, brand: String? = nil, price: Bool = false,
+                       asks: [DraftAsk] = []) -> DraftFocus {
+        BoldDraftRule.focus(missing: missing, sizes: ["S", "M"], conditionUnsure: condition, brand: brand, priceOpen: price, asks: asks)
+    }
+
+    func testOneQuestionAtATime() {
+        let shipping = DraftAsk(field: .shipping, value: "", boersen: [.vinted])
+        XCTAssertEqual(focus(.size(shoes: false), condition: true, brand: "X", price: true, asks: [shipping]), .size(["S", "M"]))
+        XCTAssertEqual(focus(condition: true, brand: "X", price: true), .condition)
+        XCTAssertEqual(focus(brand: "X", price: true), .brand("X"))
+        XCTAssertEqual(focus(price: true, asks: [shipping]), .price)
+        XCTAssertEqual(focus(asks: [shipping]), .ask(shipping))
+        XCTAssertEqual(focus(.dimensions("")), .dimensions)
+        XCTAssertEqual(focus(.dimensions("40 cm")), .ready)
+        XCTAssertEqual(focus(), .ready)
+    }
+
+    func testUnsureFactsAreAskedOnce() throws {
+        var analysis = try demo()
+        XCTAssertFalse(BoldDraftRule.conditionUnsure(analysis, confirmed: []))
+        XCTAssertNil(BoldDraftRule.unsureBrand(analysis, confirmed: []))
+        analysis.brandConfidence = "low"
+        XCTAssertEqual(BoldDraftRule.unsureBrand(analysis, confirmed: []), "Lindholm Strick")
+        XCTAssertNil(BoldDraftRule.unsureBrand(analysis, confirmed: ["brand"]))
+        XCTAssertNil(BoldDraftRule.unsureBrand(analysis, confirmed: [FactPick.noneID(.brand)]))
+        XCTAssertFalse(Selling.bulkConfirm(analysis, alreadyConfirmed: []).contains("brand"), "der Knopf bestätigt nichts Unsicheres")
+        analysis.condition.grade = "new_with_tags"
+        XCTAssertTrue(BoldDraftRule.conditionUnsure(analysis, confirmed: []), "neu mit Etikett, aber mit Mangel")
+        XCTAssertFalse(BoldDraftRule.conditionUnsure(analysis, confirmed: ["condition"]))
+    }
+
+    /// Alles, was der Knopf bestätigt, steht vorher in der Zeile mit den Angaben.
+    func testEverythingTheButtonConfirmsIsShown() throws {
+        let analysis = PriceStep.withSize(try demo(), size: "M")
+        let row = BoldFacts.make(analysis, confirmed: [])
+        let shown = (row.title + " " + row.detail).lowercased()
+        for fact in Selling.requiredFacts(analysis) where fact.id != "condition" {
+            XCTAssertTrue(shown.contains(fact.value.lowercased()), fact.id)
         }
-        let items = [sale(55, 18), sale(28, 20), sale(99, 30, month: 11), sale(70, 22, sold: false)]
-        let shown = FreeStartPlan.soldThisMonth(items, now: now)
-        XCTAssertEqual(shown.map(\.soldPrice), [28, 55], "neueste zuerst")
-        XCTAssertEqual(shown.map(\.soldPrice).reduce(0, +), Selling.periodEarnings(items, period: .month, now: now).revenue)
+        XCTAssertTrue(shown.contains(analysis.condition.title.lowercased()))
+        XCTAssertTrue(shown.contains(Selling.flawsText(analysis).lowercased()))
+        XCTAssertFalse(row.checked)
+        XCTAssertTrue(BoldFacts.make(analysis, confirmed: Selling.bulkConfirm(analysis, alreadyConfirmed: [])).checked)
+    }
+
+    /// Ohne festgelegten Preis sagt der Knopf es, und der Hinweis nennt, was fehlt.
+    func testMissingPriceIsSaid() {
+        XCTAssertEqual(PriceStep.handoverTitle(hasPrice: false, needsConfirm: true, surfaceOn: false), T("result.cta.noPrice"))
+        let ask = DraftAsk(field: .shipping, value: "", boersen: [.vinted])
+        XCTAssertEqual(BoldDraftRule.gaps(asks: [ask], sizeOpen: true, priceOpen: true), [.size, .price, .shipping])
+        XCTAssertEqual(BoldDraftRule.gaps(asks: [], sizeOpen: false, priceOpen: false), [])
+        XCTAssertNil(BoldDraftRule.gapText([]))
+        let text = BoldDraftRule.gapText([.size, .price]) ?? ""
+        XCTAssertTrue(text.contains(BoerseAssistant.fieldName(.size)))
+        XCTAssertTrue(text.contains(BoerseAssistant.fieldName(.price)))
+        let four: [BoerseField] = [.size, .price, .shipping, .location]
+        XCTAssertFalse((BoldDraftRule.gapText(four) ?? "").contains(BoerseAssistant.fieldName(.location)))
+        XCTAssertTrue((BoldDraftRule.gapText(four, all: true) ?? "").contains(BoerseAssistant.fieldName(.location)), "VoiceOver hört alles")
+    }
+
+    func testSizesFitTheItem() throws {
+        var analysis = try demo()
+        XCTAssertEqual(SizeChoice.sizes(for: analysis), MissingField.letterSizes)
+        analysis.itemGroup = "sneakers_shoes"
+        analysis.item.title = "Sneaker"
+        analysis.item.category = "Sneaker"
+        XCTAssertEqual(SizeChoice.sizes(for: analysis), MissingField.shoeSizes)
+        analysis.itemGroup = "jeans_trousers"
+        analysis.item.title = "Jeans"
+        analysis.item.category = "Jeans"
+        XCTAssertNotEqual(SizeChoice.sizes(for: analysis), MissingField.letterSizes)
+        XCTAssertNotEqual(SizeChoice.sizes(for: analysis), MissingField.shoeSizes)
+    }
+
+    func testSizeButtonsAreWideEnough() {
+        XCTAssertEqual(SizeChoice.columns(6, widest: 30, width: 353, gap: 7), 6)
+        XCTAssertEqual(SizeChoice.columns(13, widest: 24, width: 353, gap: 7), 7)
+        for widest in stride(from: CGFloat(20), through: 120, by: 10) {
+            let count = SizeChoice.columns(13, widest: widest, width: 335, gap: 5)
+            let one: CGFloat = (335 - 5 * CGFloat(count - 1)) / CGFloat(count)
+            XCTAssertTrue(count == 2 || widest * 1.06 + 8 <= one, "\(widest)")
+        }
+    }
+
+    /// Der Knopf fragt nach, solange die Angaben noch nie ganz über ihm standen.
+    func testFactsCountAsSeenOnlyAboveTheButton() {
+        let facts = SeenFacts()
+        facts.note(bar: 600)
+        facts.note(row: 640, key: "a")
+        XCTAssertFalse(facts.saw("a"))
+        facts.note(row: 580, key: "a")
+        XCTAssertTrue(facts.saw("a"))
+        facts.note(row: 700, key: "a")
+        XCTAssertTrue(facts.saw("a"), "einmal gesehen genügt")
+        facts.note(row: 700, key: "b")
+        XCTAssertFalse(facts.saw("b"), "neuer Wortlaut")
+    }
+
+    func testOnlyOwnWordsCountAsChanges() {
+        let first = DraftEdits.originals([:], old: [:], new: ["vinted.title": "Pullover"])
+        XCTAssertEqual(first, ["vinted.title": "Pullover"])
+        let kept = DraftEdits.originals(first, old: ["vinted.title": "Pullover"], new: ["vinted.title": "Pulli"])
+        XCTAssertEqual(kept, first)
+        XCTAssertEqual(DraftEdits.changed(["vinted.title": "Pulli"], originals: kept), ["vinted.title": "Pulli"])
+        XCTAssertEqual(DraftEdits.changed(["vinted.title": "Pullover"], originals: kept), [:])
     }
 
     func testNextStepNamesTheSizeFirst() {

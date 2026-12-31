@@ -259,7 +259,10 @@ struct ItemResultView: View {
                     saveOnly()
                     onDone(savedItem != nil)
                 }
-                Button(T("result.close.discard"), role: .destructive) { onDone(false) }
+                Button(T("result.close.discard"), role: .destructive) {
+                    CutoutPicture.discard(handoverID)
+                    onDone(false)
+                }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
                 Text(T("result.close.body"))
@@ -482,7 +485,7 @@ struct ItemResultView: View {
             if defaults.bool(forKey: "shotCorrect"), canReanalyze { showCorrection = true }
             // „Schaufenster“: Preis, Angaben und Hinweise sind eigene Seiten.
             if showsShowcase {
-                let pages: [String: DraftRoute] = ["price": .price, "facts": .facts, "end": .notes, "shipping": .shipping]
+                let pages: [String: DraftRoute] = ["price": .price, "facts": .facts, "end": .notes, "shipping": .shipping, "text": .text]
                 let page = defaults.bool(forKey: "shotHandoverAsk") ? .price : pages[defaults.string(forKey: "shotScrollTo") ?? ""]
                 if let page { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { route = page } }
             }
@@ -709,6 +712,9 @@ struct ItemResultView: View {
     @State private var showcaseExtras: [Data] = []
     @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
     @AppStorage(Video12Offer.checkedKey) private var checkedRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Was beim Öffnen von „Ändern“ im Text stand: Nur Abweichungen davon gehen in die Inserate.
+    @State private var editOriginals: [String: String] = [:]
 
     /// Neue Seite ab Werk; holt der Inhaber den bisherigen Weg aus dem Archiv (`resultHandover`), erscheint das alte Formular.
     private var showsShowcase: Bool { newSurface && !showsOldPath }
@@ -727,54 +733,14 @@ struct ItemResultView: View {
     }
 
     private var showcaseDraft: some View {
-        let cells = savedItem.map { Video12Offer.cells(items: [$0]) } ?? []
-        let asks = cells.isEmpty ? DraftAsk.list(createQuestions, analysis: current, confirmed: confirmed) : []
-        // Dieselbe Zählung wie auf Start und in den Inseraten: vor dem Anlegen die Fragen, danach, was den Inseraten fehlt.
-        let left = cells.isEmpty ? createQuestions.map(\.field) : openMissing
-        var rows = [DraftRow.facts(told: !asks.isEmpty || !openMissing.isEmpty, confirmed: requiredConfirmed, published: false)]
-        if !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
-            rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false))
+        Group {
+            if usesBold { boldDraft } else { classicDraft }
         }
-        rows.append(DraftRow(route: .notes, title: T("show.row.notes"), value: "", open: false))
-        return DraftPage(
-            photo: showcaseData, photos: [showcaseData].compactMap { $0 } + showcaseExtras,
-            title: Selling.safeTitle(current, confirmed: confirmed), subtitle: DraftText.subtitle(current, confirmed: confirmed),
-            price: showcaseCorner, shape: ItemShape.of(current),
-            missing: sizeSkipped || !cells.isEmpty ? nil : MissingField.of(current, facts: confirmed, dimensions: savedItem.flatMap(ItemDimensions.line(of:))),
-            rows: rows, closes: true,
-            onClose: {
-                if ResultClose.shouldAsk(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil, storable: Selling.mayStore(current)) {
-                    confirmClose = true
-                } else {
-                    onDone(savedItem != nil)
-                }
-            },
-            onRetake: onRetake,
-            asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
-            onSize: { size in
-                if let size {
-                    sizeText = size
-                    applySize()
-                } else {
-                    // Bewusst ohne Größe: Das gilt auch für „Fehlendes ergänzen“, dort wird nicht noch einmal gefragt.
-                    sizeSkipped = true
-                    confirmed.insert(FactPick.noneID(.size))
-                    savedItem?.confirmedFacts = confirmed
-                }
-            },
-            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
-            menu: { showcaseMenu },
-            head: {
-                MissingNamesLine(fields: left, part: MissingFlow.categoryPart(current, confirmed: confirmed), quiet: cells.isEmpty)
-                if showsRevalueNote { RevalueNote(analysis: current, onRevalue: revalue).padding(.top, 6) }
-            },
-            markets: { showcaseMarkets(cells) },
-            notes: { showcaseNotes(cells) },
-            destination: { showcaseSubpage($0) },
-            bottom: { showcaseButton })
         .task(id: useStudio) {
             let image = listingImage
-            showcaseData = await Task.detached { image.jpegData(compressionQuality: 0.9) }.value
+            let data = await Task.detached { image.jpegData(compressionQuality: 0.9) }.value
+            if usesBold, isDemo, let data { FreeSamples.placeDemo(handoverID, source: data) }
+            showcaseData = data
             guard showcaseExtras.isEmpty, photos.count > 1 else { return }
             let more = Array(photos.dropFirst())
             showcaseExtras = await Task.detached { more.compactMap { $0.jpegData(compressionQuality: 0.85) } }.value
@@ -793,6 +759,219 @@ struct ItemResultView: View {
                 applyStudio()
             }
         }
+    }
+
+    private var classicDraft: some View {
+        let cells = savedItem.map { Video12Offer.cells(items: [$0]) } ?? []
+        let asks = cells.isEmpty ? DraftAsk.list(createQuestions, analysis: current, confirmed: confirmed) : []
+        // Dieselbe Zählung wie auf Start und in den Inseraten: vor dem Anlegen die Fragen, danach, was den Inseraten fehlt.
+        let left = cells.isEmpty ? createQuestions.map(\.field) : openMissing
+        var rows = [DraftRow.facts(told: !asks.isEmpty || !openMissing.isEmpty, confirmed: requiredConfirmed, published: false)]
+        if !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
+            rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false))
+        }
+        rows.append(DraftRow(route: .notes, title: T("show.row.notes"), value: "", open: false))
+        return DraftPage(
+            photo: showcaseData, photos: [showcaseData].compactMap { $0 } + showcaseExtras,
+            title: Selling.safeTitle(current, confirmed: confirmed), subtitle: DraftText.subtitle(current, confirmed: confirmed),
+            price: showcaseCorner, shape: ItemShape.of(current),
+            missing: sizeSkipped || !cells.isEmpty ? nil : MissingField.of(current, facts: confirmed, dimensions: savedItem.flatMap(ItemDimensions.line(of:))),
+            rows: rows, closes: true,
+            onClose: { closeDraft() },
+            onRetake: onRetake,
+            asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
+            onSize: { takeSize($0) },
+            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
+            menu: { showcaseMenu },
+            head: {
+                MissingNamesLine(fields: left, part: MissingFlow.categoryPart(current, confirmed: confirmed), quiet: cells.isEmpty)
+                if showsRevalueNote { RevalueNote(analysis: current, onRevalue: revalue).padding(.top, 6) }
+            },
+            markets: { showcaseMarkets(cells) },
+            notes: { showcaseNotes(cells) },
+            destination: { showcaseSubpage($0) },
+            bottom: { showcaseButton })
+    }
+
+    private func closeDraft() {
+        if ResultClose.shouldAsk(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil, storable: Selling.mayStore(current)) {
+            confirmClose = true
+        } else {
+            onDone(savedItem != nil)
+        }
+    }
+
+    private func takeSize(_ size: String?) {
+        if let size {
+            sizeText = size
+            applySize()
+        } else {
+            // Bewusst ohne Größe: Das gilt auch für „Fehlendes ergänzen“, dort wird nicht noch einmal gefragt.
+            sizeSkipped = true
+            confirmed.insert(FactPick.noneID(.size))
+            savedItem?.confirmedFacts = confirmed
+        }
+    }
+
+    // MARK: Neue Gestaltung zum Testen (`LookVariant.bold`)
+
+    private var usesBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Nur vorgeschlagen oder noch gar nichts gewählt.
+    private var priceOpen: Bool { showPrice && (pricePreselected || PriceStep.isOpen(decision)) }
+    /// Der Preis, der ins Inserat kommt: nie ein bloßer Vorschlag.
+    private var confirmedPrice: Double? { priceOpen ? nil : listingPrice }
+
+    private var boldDraft: some View {
+        let cells = savedItem.map { Video12Offer.cells(items: [$0]) } ?? []
+        // Alles übergeben und keine weitere Börse angehakt: Dann zeigt die Seite den Stand.
+        let shares = cells.isEmpty || !openOffers.isEmpty || !createMarkets.isEmpty
+        let asks = DraftAsk.list(shares ? boldQuestions : [], analysis: current, confirmed: confirmed)
+        let missing = sizeSkipped && Selling.needsSize(current) ? nil
+            : MissingField.of(current, facts: confirmed, dimensions: savedItem.flatMap(ItemDimensions.line(of:)))
+        let currency = current.price.normalized.currency
+        let suggestion = (pricePreselected ? listingPrice : nil) ?? Selling.orientationPrice(current)
+        // „Alle der Reihe nach“ legt ab und geht weiter; geteilt wird dort später.
+        let batch = onPutAway != nil && openOffers.isEmpty
+        let pictures: [Data] = [showcaseData].compactMap { $0 } + showcaseExtras
+        let suggested: String? = suggestion.map { Money.exact($0, currency: currency) }
+        return BoldDraftPage(
+            picture: { size, onWeakness in
+                CutoutPicture(id: handoverID, photo: showcaseData, shape: ItemShape.of(current), box: size, onWeakness: onWeakness)
+            },
+            photos: pictures, title: Selling.safeTitle(current, confirmed: confirmed),
+            focus: shares ? boldFocus(missing: missing, asks: asks) : .state(boldState),
+            analysis: current, confirmed: confirmed, price: boldPrice, suggestion: suggested,
+            missing: missing, asks: asks, rows: boldRows(asks),
+            closes: true, onClose: { closeDraft() }, onRetake: onRetake,
+            onAsk: { ask($0) }, onSize: { takeSize($0) },
+            onWorks: { answer(ItemFunction.set($0, in: confirmed)) },
+            onGrade: { grade in
+                pickGrade(grade)
+                answer(confirmed.union([FactPick.Field.condition.rawValue]))
+            },
+            onBrand: { answer(confirmed.union([$0 ? FactPick.Field.brand.rawValue : FactPick.noneID(.brand)])) },
+            onPrice: { takesSuggestion in
+                if takesSuggestion, let suggestion {
+                    setDecision(PriceDecision(askingPrice: suggestion, origin: .chosen, kind: decision?.kind))
+                } else {
+                    setDecision(PriceStep.withoutPrice())
+                }
+            },
+            share: shares && !batch ? boldShare(asks) : nil, route: $route,
+            menu: { showcaseMenu },
+            head: { if showsRevalueNote { RevalueNote(analysis: current, onRevalue: revalue).padding(.top, 6) } },
+            markets: { showcaseMarkets(cells) },
+            notes: AnyView(showcaseNotes(cells)),
+            destination: { showcaseSubpage($0) },
+            bottom: { showcaseButton })
+        .onChange(of: edits) { old, new in editOriginals = DraftEdits.originals(editOriginals, old: old, new: new) }
+    }
+
+    private func answer(_ facts: Set<String>) {
+        confirmed = facts
+        guard let savedItem else { return }
+        savedItem.confirmedFacts = facts
+        context.keep()
+    }
+
+    private func boldFocus(missing: MissingField?, asks: [DraftAsk]) -> DraftFocus {
+        BoldDraftRule.focus(missing: missing, sizes: SizeChoice.sizes(for: current, confirmed: confirmed),
+                            conditionUnsure: BoldDraftRule.conditionUnsure(current, confirmed: confirmed),
+                            brand: BoldDraftRule.unsureBrand(current, confirmed: confirmed), priceOpen: priceOpen, asks: asks)
+    }
+
+    private var boldState: String {
+        guard let savedItem, !Video12Offer.isOnlineSomewhere(savedItem) else { return T("stack.filter.online") }
+        return T("show.state.started")
+    }
+
+    private var boldPrice: DraftPrice? {
+        if showPrice, !priceOpen, listingPrice == nil {
+            return DraftPrice(amount: T(decision?.kind == .giveaway ? "price.kind.giveaway" : "show.price.none"), note: nil)
+        }
+        return showcaseCorner
+    }
+
+    private func boldRows(_ asks: [DraftAsk]) -> [DraftRow] {
+        var rows: [DraftRow] = []
+        if !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
+            rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false))
+        }
+        rows.append(DraftRow(route: .notes, title: T("show.row.notes"), value: "", open: false))
+        return rows
+    }
+
+    /// Was den Inseraten fehlt, die der Knopf teilt. Ein nur vorgeschlagener Preis zählt als fehlend.
+    private var boldQuestions: [MissingQuestion] {
+        let fresh = MissingFlow.questionsBefore(current, confirmed: confirmed, shipping: shipping, decision: priceOpen ? nil : decision,
+                                                boersen: createMarkets, showPrice: showPrice)
+        let open: [MissingQuestion] = savedItem.map { MissingFlow.questions(openOffers, items: [$0], showPrice: showPrice) } ?? []
+        return open + fresh.filter { question in !open.contains { $0.field == question.field } }
+    }
+
+    private func boldShare(_ asks: [DraftAsk]) -> BoldShare {
+        let giveaway = showPrice && decision?.kind == .giveaway
+        let priced = confirmedPrice != nil
+        let known = requiredConfirmed
+        let sizeOpen = Selling.needsSize(current) && !Selling.backing(current, confirmed: confirmed).size
+        return BoldShare(title: PriceStep.handoverTitle(hasPrice: priced || giveaway, needsConfirm: !known),
+                         enabled: !createMarkets.isEmpty || !openOffers.isEmpty,
+                         confirms: known ? nil : Selling.bulkSummary(current),
+                         gaps: BoldDraftRule.gaps(asks: asks, sizeOpen: sizeOpen, priceOpen: showPrice && !priced && !giveaway),
+                         action: { shareBold() })
+    }
+
+    /// Bestätigt die sicheren Angaben, legt das Teil ab und teilt an die gewählten Börsen. Ein nur vorgeschlagener Preis bleibt draußen, wie
+    /// der Knopf sagt.
+    private func shareBold() {
+        let markets = createMarkets
+        guard !markets.isEmpty || !openOffers.isEmpty else { return }
+        confirmed = Selling.bulkConfirm(current, alreadyConfirmed: confirmed)
+        if priceOpen {
+            pricePreselected = false
+            decision = PriceStep.withoutPrice()
+        }
+        saveOnly()
+        guard let savedItem else { return }
+        savedItem.confirmedFacts = confirmed
+        applyDecision()
+        applyShipping()
+        if !markets.isEmpty { Video12Offer.create(on: savedItem, boersen: markets, now: .now) }
+        keepEdits()
+        also = []
+        context.keep()
+        publishOffers()
+    }
+
+    /// Eine Frage aus der Liste gleich beantworten.
+    private func ask(_ field: BoerseField) {
+        if field == .price { return route = .price }
+        if createMarkets.isEmpty { completing = MissingRun(cells: openOffers, first: field) } else { createOffers(createMarkets, first: field) }
+    }
+
+    /// Eigene Änderungen an Titel und Beschreibung in die Inserate des abgelegten Teils schreiben.
+    private func keepEdits() {
+        guard usesBold, let savedItem else { return }
+        let changed = DraftEdits.changed(edits, originals: editOriginals)
+        guard !changed.isEmpty else { return }
+        DraftEdits.keep(changed, in: savedItem, showPrice: showPrice)
+        context.keep()
+    }
+
+    private var boldText: some View {
+        let giveaway = decision?.kind == .giveaway
+        return DraftTextPage(
+            analysis: current, confirmed: confirmed, price: confirmedPrice, priceKind: confirmedPrice != nil || giveaway ? listingKind : nil,
+            shipping: shipping, titleOverride: nil, dimensions: savedItem.flatMap(ItemDimensions.line(of:)), platform: $platform, edits: $edits,
+            onConfirm: { answer(Selling.bulkConfirm(current, alreadyConfirmed: confirmed)) },
+            onCopied: {
+                // Wie bisher: ablegen, dann merken, wem der kopierte Text gehört.
+                markCopied()
+                HandoverClipboard.noteCopied(owner: clipboardOwner)
+                sharedOwner = clipboardOwner
+            })
+        .onDisappear { keepEdits() }
     }
 
     /// Erst die Wahl der Börsen; gibt es Inserate, ihre Zeilen und darunter, wo es noch hin kann.
@@ -849,7 +1028,7 @@ struct ItemResultView: View {
                 .buttonStyle(.plain)
             }
             if !cells.isEmpty, offerAction == .complete { alsoMarkets }
-            if dynamicTypeSize.isAccessibilitySize { AnywayButton(action: offerAction) { publishOffers() } }
+            if dynamicTypeSize.isAccessibilitySize, !usesBold { AnywayButton(action: offerAction) { publishOffers() } }
             if showFillList { fillListCard }
             if isDemo { DemoPill() }
         }
@@ -893,14 +1072,16 @@ struct ItemResultView: View {
         savedItem.map { MissingFlow.questions(openOffers, items: [$0], showPrice: showPrice).map(\.field) } ?? []
     }
     private var createQuestions: [MissingQuestion] {
-        MissingFlow.questionsBefore(current, confirmed: confirmed, shipping: shipping, decision: decision, boersen: createMarkets, showPrice: showPrice)
+        MissingFlow.questionsBefore(current, confirmed: confirmed, shipping: shipping, decision: usesBold && priceOpen ? nil : decision,
+                                    boersen: createMarkets, showPrice: showPrice)
     }
 
     /// `first`: die Frage, die der Nutzer in der Liste angetippt hat.
     private func createOffers(_ boersen: [Boerse.ID], first: BoerseField? = nil) {
         guard !boersen.isEmpty else { return }
         // Der Vorschlag stand mit diesem Wort in der Ecke: Mit dem Tipp ist er der eigene Preis und kommt ins Inserat.
-        if pricePreselected, listingPrice != nil, let decision { setDecision(decision) }
+        // Neue Gestaltung: nur mit einem eigenen Tipp auf den Vorschlag.
+        if !usesBold, pricePreselected, listingPrice != nil, let decision { setDecision(decision) }
         saveOnly()
         guard let savedItem else { return }
         let cells = Video12Offer.create(on: savedItem, boersen: boersen, now: .now)
@@ -954,6 +1135,7 @@ struct ItemResultView: View {
                 Card { ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform) }
             }
         case .photos: EmptyView()
+        case .text: boldText
         case .notes:
             DraftSubpage(title: T("show.row.notes")) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -2151,6 +2333,7 @@ struct ItemResultView: View {
         undone = false
         applyDecision()
         applyShipping()
+        keepEdits()
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
     }
