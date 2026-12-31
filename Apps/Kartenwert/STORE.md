@@ -499,5 +499,4 @@ PREMIUM
 - **Preis in App Store Connect** anlegen; Vorschlag in `APP.md`.
 - **Datenschutz- und Hilfeseite:** Name, Anschrift und E-Mail trägt der Inhaber ein.
 - **Marken- und Datenrechte:** Spielnamen im Text und Nutzung der Preisdaten (TCGdex, YGOPRODeck) klärt der Inhaber.
-- **Datenschutzseite:** Sie nennt noch „Antworten vom Start“; heute sind es freiwillige „Fragen zur Sammlung“ im Profil.
 - Gegenlesen durch Muttersprachler (FR, ES, IT, PT, NL, PL).
