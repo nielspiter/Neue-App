@@ -46,6 +46,8 @@ final class LookVariantTests: XCTestCase {
                 }
             }
             XCTAssertFalse(StrassenPlan.crosses(sign.point, sign.foot, plan.texts.values.map(\.box)), "\(name): Strich über einer Zahl")
+            let others: [CGRect] = plan.signs.filter { $0 != sign }.map(\.box)
+            XCTAssertFalse(StrassenPlan.crosses(sign.point, sign.foot, others), "\(name): Strich über einem anderen Schild")
         }
     }
 
@@ -98,6 +100,41 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertTrue(stands.contains("84.283"), "\(size), \(selected)")
             }
         }
+    }
+
+    /// Nach dem Eintragen auf dem iPhone SE: Der Strich von „Meier GmbH“ lief quer durch das Schild „Büro“.
+    func testLinesNeverCrossTheOtherSign() {
+        let after: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.booked(.business), 24, "24 km"),
+                                     part(.open, 24, "24 km ?", anchor: true, selected: true), part(.booked(.commute), 13, "13 km"),
+                                     part(.open, 13, "13 km ?"), part(.ahead)]
+        let next = StrassenOrt(name: "Büro", stand: "84.307")
+        for size in sizes + [CGSize(width: 402, height: 302), CGSize(width: 375, height: 278)] {
+            let made = plan(after, size, start: end, end: next)
+            check(made, size, "eingetragen \(size)")
+            let stands: String = made.signs.map(\.place.stand).joined(separator: " ")
+            XCTAssertTrue(stands.contains("84.283"), "\(size)")
+            XCTAssertTrue(stands.contains("84.307"), "\(size)")
+        }
+    }
+
+    /// Unterwegs: Das Auto steht ganz im Bild auf dem Stück, das am Schild beginnt.
+    func testRunningTripShowsCarAndStart() {
+        let before: [StrassenTeil] = [part(.booked(.business), 24, "24 km"), part(.booked(.commute), 13, "13 km"), part(.open, 24, "24 km ?")]
+        for size in sizes {
+            for count in 1...3 {
+                let head: [StrassenTeil] = count < 3 ? [part(nil)] : []
+                let parts: [StrassenTeil] = head + Array(before.prefix(count)) + [part(.running, selected: true)]
+                let made = plan(parts, size, start: StrassenOrt(name: "Büro", stand: "84.307"), end: StrassenOrt(name: "", stand: ""))
+                check(made, size, "unterwegs \(size), \(count)")
+                XCTAssertEqual(made.signs.map(\.place.stand), ["84.307"], "\(size), \(count)")
+                XCTAssertEqual(made.texts.count, count, "\(size), \(count)")
+                let car: CGRect = made.carAt.map { made.road.carBody(at: $0) } ?? .null
+                XCTAssertTrue(CGRect(origin: .zero, size: size).contains(car), "\(size), \(count)")
+            }
+        }
+        XCTAssertEqual(Rules.roadBeforeRunning(count: 8), 5..<8)
+        XCTAssertEqual(Rules.roadBeforeRunning(count: 1), 0..<1)
+        XCTAssertTrue(Rules.roadBeforeRunning(count: 0).isEmpty)
     }
 
     func testGapAndFinishedMonth() {

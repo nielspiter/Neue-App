@@ -34,7 +34,11 @@ struct StrassenFarbe {
             top = kind.fill
             side = WegHex(0x858D9C, 0x555D6C).color
             ink = kind.ink
-        case .hole, .ahead, .running:
+        case .running:
+            top = kind.fill
+            side = WegHex(0x9DB5F0, 0x3256C4).color
+            ink = kind.ink
+        case .hole, .ahead:
             top = kind.fill
             side = WegHex(0xC9CEDA, 0x171A23).color
             ink = kind.ink
@@ -61,6 +65,8 @@ struct StrassenBild: View {
     /// Orte und Stände an beiden Enden der gewählten Stelle.
     var start: StrassenOrt?
     var end: StrassenOrt?
+    /// Es wird gerade gefahren: Startort und Stand. Das Auto steht dann auf dem Stück, das hier beginnt.
+    var running: StrassenOrt?
     /// Hinweis für VoiceOver bei offenen Fahrten, die nicht gewählt sind.
     var hint: String = ""
     let tap: (RoadStep) -> Void
@@ -78,7 +84,11 @@ struct StrassenBild: View {
             result.append(StrassenTeil(kind: kind, km: step.km, label: label(step, isSelected: isSelected),
                                        isAnchor: index == anchor, isSelected: isSelected))
         }
-        if hasCar { result.append(StrassenTeil(kind: .ahead)) }
+        if running != nil {
+            result.append(StrassenTeil(kind: .running, isSelected: true))
+        } else if hasCar {
+            result.append(StrassenTeil(kind: .ahead))
+        }
         return result
     }
 
@@ -97,7 +107,9 @@ struct StrassenBild: View {
     var body: some View {
         GeometryReader { geo in
             let parts: [StrassenTeil] = self.parts
-            let plan = StrassenPlan(parts, from: start, to: end, size: geo.size, hasCar: hasCar,
+            // Das Ende einer laufenden Fahrt ist noch offen.
+            let goal: StrassenOrt? = running == nil ? end : StrassenOrt(name: "", stand: "")
+            let plan = StrassenPlan(parts, from: running ?? start, to: goal, size: geo.size, hasCar: hasCar,
                                     span: { T("range", $0, $1) }, measure: Self.width)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in

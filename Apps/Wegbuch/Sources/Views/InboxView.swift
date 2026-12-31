@@ -51,6 +51,12 @@ struct InboxView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 head(state)
+                    // Neue Gestaltung: „24 km im Buch“ liegt kurz über Fahrzeug und Stand, unten verdeckte es die Fahrtarten.
+                    .accessibilityHidden(undoOnTop(state) && !store.pending.isEmpty)
+                    .overlay(alignment: .top) {
+                        if undoOnTop(state) { undo(bottom: 0).padding(.top, 4) }
+                    }
+                    .zIndex(1)
                 list(open, state: state)
                     .listStyle(.plain)
                     .listSectionSpacing(0)
@@ -61,7 +67,9 @@ struct InboxView: View {
                     .dynamicTypeSize(...(state.kind == .open ? DynamicTypeSize.accessibility1 : .accessibility2))
                 if state.kind == .running { stopButton }
             }
-            .overlay(alignment: .bottom) { undo }
+            .overlay(alignment: .bottom) {
+                if !undoOnTop(state) { undo(bottom: store.running == nil ? 8 : stopHeight + 8) }
+            }
             .wegScreen()
             .wegStatusBar()
             .toolbar(.hidden, for: .navigationBar)
@@ -80,6 +88,9 @@ struct InboxView: View {
             }
         }
     }
+
+    /// Während einer Fahrt ist unten Platz, in den Bedienungshilfen-Größen bleibt der bisherige Aufbau.
+    private func undoOnTop(_ state: InboxState) -> Bool { showsRoad && state.kind != .running }
 
     // MARK: Kopf
 
@@ -129,7 +140,7 @@ struct InboxView: View {
                 if state.kind == .open || state.kind == .running, !store.incompleteTrips.isEmpty { incompleteList }
                 if asksForReminder { reminderQuestion.wegMargin() }
                 if showsAutoStatus(state.kind) { autoStatus.wegMargin() }
-                Color.clear.frame(height: store.pending.isEmpty ? 24 : 88)
+                Color.clear.frame(height: store.pending.isEmpty || undoOnTop(state) ? 24 : 88)
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(W.bg)
@@ -167,7 +178,7 @@ struct InboxView: View {
         .wegMargin()
         .padding(.top, 4)
         // Über der Straße ist im Bild schon Luft.
-        .padding(.bottom, showsRoad && (state.kind == .open || state.kind == .gaps || state.kind == .done) ? 0 : 12)
+        .padding(.bottom, showsRoad && state.kind != .incomplete && state.kind != .first ? 0 : 12)
     }
 
     // MARK: Offene Fahrten
@@ -496,10 +507,15 @@ struct InboxView: View {
     private func runningPart(_ open: [Trip]) -> some View {
         if let running = store.running {
             let around = Rules.roadAround(running, in: store.roadTrips, readings: store.readings)
+            let before: [RoadStep] = showsRoad ? roadBefore(running) : []
             TimelineView(.everyMinute) { _ in
                 let minutes: Int = max(Int(WegClock.now.timeIntervalSince(running.start) / 60), 0)
-                RoadRunning(before: around.before, beforeKm: around.beforeKm, from: running.from.trimmed,
-                            label: T("inbox.minutes", minutes), stand: running.odoStart, height: runningHeight)
+                if before.isEmpty {
+                    RoadRunning(before: around.before, beforeKm: around.beforeKm, from: running.from.trimmed,
+                                label: T("inbox.minutes", minutes), stand: running.odoStart, height: runningHeight)
+                } else {
+                    runningRoad(running, before: before, label: T("inbox.minutes", minutes))
+                }
             }
             .padding(.bottom, 16)
             if !open.isEmpty {
@@ -507,6 +523,40 @@ struct InboxView: View {
                 restPart(open, title: TN("inbox.head.open", open.count), due: [])
                 confirmRow(open, listed: showsRest)
             }
+        }
+    }
+
+    /// Was vor der laufenden Fahrt auf der Straße liegt; leer vor der ersten Fahrt des Buchs.
+    private func roadBefore(_ running: Trip) -> [RoadStep] {
+        let others: [Trip] = store.roadTrips.filter { $0.id != running.id }
+        let all: [RoadStep] = Rules.road(others + [running], readings: store.readings, vehicleID: running.vehicleID)
+        return Array(all.prefix { step in
+            if case .trip(let trip) = step { return trip.id != running.id }
+            return true
+        })
+    }
+
+    /// Neue Gestaltung: das Auto auf dem Stück, das gerade gefahren wird, am Anfang Ort und Stand; darunter groß die Zeit.
+    private func runningRoad(_ running: Trip, before all: [RoadStep], label: String) -> some View {
+        let window: Range<Int> = Rules.roadBeforeRunning(count: all.count)
+        let steps: [RoadStep] = Array(all[window])
+        let from: String = running.from.trimmed
+        let stand: String = running.odoStart.map { T("field.odoStart") + " " + $0.odo } ?? ""
+        let words: String = [from.isEmpty ? "" : T("field.from") + " " + from, stand].filter { !$0.isEmpty }.joined(separator: ", ")
+        return VStack(alignment: .leading, spacing: 4) {
+            StrassenBild(steps: steps, anchor: steps.count, startsBook: window.lowerBound == 0,
+                         running: StrassenOrt(place: running.from, stand: running.odoStart)) { step in
+                opening(step)?()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(label).weg(.display).foregroundStyle(W.acText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                if !words.isEmpty { Text(words).wegNote() }
+            }
+            .wegMargin()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -655,17 +705,13 @@ struct InboxView: View {
                 // Gerade wurde die letzte Fahrt eingetragen: Das Bild schließt sich Reihe für Reihe.
                 if showsRoad { doneRoad(month) } else { RoadWall(parts: month.parts, closes: !store.pending.isEmpty && !reduceMotion) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("report.km", month.km.kmShort)).weg(.display).foregroundStyle(W.fg)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    Text(T(state.isSeamless ? "inbox.month.closed" : "inbox.inMonth", month.date.monthName)).wegSection()
+                    monthSum(month, words: T(state.isSeamless ? "inbox.month.closed" : "inbox.inMonth", month.date.monthName))
                     if !month.differenceKm.isEmpty {
                         Text(T("report.difference") + ": " + ReportBuilder.differenceValue(month.differenceKm)).wegNote().padding(.top, 4)
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .padding(.top, showsRoad ? 18 : 14)
+                .padding(.top, isTight ? 10 : (showsRoad ? 18 : 14))
             }
             if let trip = state.deviating {
                 WegRow(T("inbox.deviating"), sub: trip.localStart.dayYear + ", " + TripText.deviation(trip, store: store)) {
@@ -686,7 +732,7 @@ struct InboxView: View {
             if state.needsReading { WegRow(T("inbox.read")) { sheet = .odometer }.padding(.top, 8) }
             Button(T("plus.record")) { sheet = .record }
                 .buttonStyle(WegButtonStyle(kind: isOver ? .soft : .main))
-                .padding(.top, 22)
+                .padding(.top, isTight ? 14 : 22)
             // Der Bericht bietet den laufenden Monat und zwei davor an.
             if let month, month.back <= 2 {
                 Button(T("inbox.month.pdf", month.date.monthName.capitalizedFirst)) { openReport(month.back) }
@@ -702,6 +748,33 @@ struct InboxView: View {
         .wegMargin()
         .padding(.top, 4)
         .padding(.bottom, 12)
+    }
+
+    /// Neue Gestaltung auf dem iPhone SE: Beide Knöpfe sollen ganz über der Leiste stehen.
+    private var isTight: Bool { showsRoad && UIScreen.main.bounds.height < 700 }
+
+    /// Die Summe groß, darunter der Monat; auf dem iPhone SE kleiner und, wenn es passt, in einer Zeile.
+    @ViewBuilder
+    private func monthSum(_ month: BookMonth, words: String) -> some View {
+        let sum: String = T("report.km", month.km.kmShort)
+        if isTight {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(sum).weg(.screenTitle).foregroundStyle(W.fg).fixedSize()
+                    Text(words).weg(.section).foregroundStyle(W.fg).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(sum).weg(.screenTitle).foregroundStyle(W.fg).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(words).wegSection()
+                }
+            }
+        } else {
+            Text(sum).weg(.display).foregroundStyle(W.fg)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Text(words).wegSection()
+        }
     }
 
     /// Vor der ersten Fahrt: die freie Straße ab dem ersten Stand ist die Startfläche; darunter, was die drei Zeichen bedeuten.
@@ -815,7 +888,7 @@ struct InboxView: View {
     }
 
     @ViewBuilder
-    private var undo: some View {
+    private func undo(bottom: CGFloat) -> some View {
         if !store.pending.isEmpty {
             UndoBar(trips: store.pending.trips) {
                 withAnimation(.easeInOut(duration: 0.3)) {
@@ -823,7 +896,7 @@ struct InboxView: View {
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.bottom, store.running == nil ? 8 : stopHeight + 8)
+            .padding(.bottom, bottom)
             .transition(.opacity)
         }
     }
