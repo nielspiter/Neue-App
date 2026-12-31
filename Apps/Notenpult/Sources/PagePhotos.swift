@@ -6,8 +6,10 @@ extension PieceStore {
     var pagesFolder: URL { folder.appendingPathComponent("Pages", isDirectory: true) }
 
     /// Speichert die Fotos und trägt die Dateinamen ins Stück ein. `originals`: dieselben Fotos vor dem Richten.
-    func attachPhotos(_ images: [UIImage], originals: [UIImage] = [], to piece: inout Piece) {
-        guard !images.isEmpty else { return }
+    /// `false` = eine Seite ließ sich nicht sichern und fehlt im Stück.
+    @discardableResult
+    func attachPhotos(_ images: [UIImage], originals: [UIImage] = [], to piece: inout Piece) -> Bool {
+        guard !images.isEmpty else { return true }
         let pages = images.indices.prefix(Self.maximumPages).map { i in
             PreparedPage(images[i], original: originals.indices.contains(i) && originals[i] !== images[i] ? originals[i] : nil)
         }
@@ -15,6 +17,7 @@ extension PieceStore {
         piece.photoFiles = names.map { $0 ?? "" }
         // Ließ sich eine Seite nicht speichern, rücken die späteren nach, und mit ihnen die Lage der Abschnitte.
         for i in names.indices.reversed() where names[i] == nil { piece.removePage(i) }
+        return !names.contains { $0 == nil }
     }
 
     static let maximumPages = 4
@@ -42,12 +45,15 @@ extension PieceStore {
     }
 
     /// Eigene Notenfotos zu einem Stück ohne Auswertung hinzufügen: nur zum Ansehen beim Üben, nichts wird gesendet.
-    func addPages(_ images: [UIImage], to pieceID: UUID) {
+    @discardableResult
+    func addPages(_ images: [UIImage], to pieceID: UUID) -> Bool {
         addPages(images.map { PreparedPage.straightened($0) }, to: pieceID)
     }
 
-    func addPages(_ pages: [PreparedPage], to pieceID: UUID) {
-        guard var piece = self.piece(pieceID) else { return }
+    /// `false` = eine Seite ließ sich nicht sichern und fehlt im Stück.
+    @discardableResult
+    func addPages(_ pages: [PreparedPage], to pieceID: UUID) -> Bool {
+        guard var piece = self.piece(pieceID) else { return true }
         // Seiten, deren Datei fehlt, halten keinen Platz besetzt. Mit ihnen geht das Foto vor dem Richten, sonst bliebe es für immer liegen.
         var gone: [String] = []
         for (i, name) in (piece.photoFiles ?? []).enumerated().reversed() where !FileManager.default.fileExists(atPath: pagesFolder.appendingPathComponent(name).path) {
@@ -55,13 +61,16 @@ extension PieceStore {
             gone.append(name)
         }
         let old = piece.photoFiles ?? []
-        let new = pages.prefix(max(0, Self.maximumPages - old.count)).compactMap { writePage($0, pieceID) }
-        guard !new.isEmpty else { return }
+        let wanted = pages.prefix(max(0, Self.maximumPages - old.count))
+        let new = wanted.compactMap { writePage($0, pieceID) }
+        let isComplete = new.count == wanted.count
+        guard !new.isEmpty else { return isComplete }
         for name in gone { removeFiles(name) }
         piece.photoFiles = old + new
         // Auf der neuen Seite kann stehen, dass zurückgesprungen wird.
         piece.isStraight = nil
         update(piece)
+        return isComplete
     }
 
     func removePage(_ index: Int, of pieceID: UUID) {
@@ -122,8 +131,7 @@ extension PieceStore {
     }
 
     private func removeFiles(_ name: String) {
-        try? FileManager.default.removeItem(at: pagesFolder.appendingPathComponent(name))
-        try? FileManager.default.removeItem(at: originalURL(name))
+        discard([pagesFolder.appendingPathComponent(name), originalURL(name)])
     }
 
     /// Verkleinert und dreht aufrecht (danach passt `cgImage` zur Anzeige, wichtig für den Ausschnitt beim Üben).

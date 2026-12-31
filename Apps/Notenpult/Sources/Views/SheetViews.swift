@@ -135,6 +135,8 @@ struct SheetViewer: View {
     /// Das Foto, wie es aufgenommen wurde, statt der Druckseite.
     @State private var showsPhoto = false
     @State private var isAdding = false
+    /// Ein Foto ließ sich nicht sichern und fehlt.
+    @State private var photoMissing = false
 
     private var piece: Piece? { store.piece(pieceID) }
     private var section: PieceSection? { piece?.section(sectionID) }
@@ -173,6 +175,7 @@ struct SheetViewer: View {
         } message: {
             Text(T("sheet.page.remove.message"))
         }
+        .alert(T("save.failed"), isPresented: $photoMissing) { Button(T("common.done"), role: .cancel) {} }
     }
 
     private func close() {
@@ -349,7 +352,7 @@ struct SheetViewer: View {
         let photos = loaded
         let ready = await Task.detached(priority: .userInitiated) { photos.map { PreparedPage.straightened($0) } }.value
         let first = pictures.count
-        store.addPages(ready, to: pieceID)
+        photoMissing = !store.addPages(ready, to: pieceID)
         picks = []
         await load(keeping: first)
     }

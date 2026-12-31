@@ -26,6 +26,7 @@ struct SheetResultView: View {
     @State private var isLeaving = false
     @State private var leave: () -> Void = {}
     @State private var isAdopted = false
+    @State private var saveFailed = false
 
     init(scan: ScanResult<SheetMusicAnalysis>, onAdopted: @escaping () -> Void) {
         self.scan = scan
@@ -219,6 +220,7 @@ struct SheetResultView: View {
         .padding(.top, 12)
         .padding(.bottom, Stil.isSmall ? 12 : 4)
         .pultFooter()
+        .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.done"), role: .cancel) {} }
     }
 
     private func ask(_ next: @escaping () -> Void) {
@@ -228,9 +230,14 @@ struct SheetResultView: View {
 
     private func adopt(replacing old: Piece?) {
         guard !isAdopted else { return }
-        isAdopted = true
         var adopted = piece
-        store.attachPhotos(photos, originals: scan.images, to: &adopted)
+        guard store.attachPhotos(photos, originals: scan.images, to: &adopted) else {
+            // Kein Platz: Der Vorschlag bleibt offen, und das alte Stück bleibt, bis das neue ganz da ist.
+            store.removePhotos(of: adopted)
+            saveFailed = true
+            return
+        }
+        isAdopted = true
         if let old { store.replace(old.id, with: adopted) } else { store.add(adopted) }
         Haptics.success()
         onAdopted()

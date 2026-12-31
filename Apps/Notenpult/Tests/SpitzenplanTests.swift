@@ -1,4 +1,5 @@
 import PhotoCore
+import UIKit
 import XCTest
 @testable import Notenpult
 
@@ -51,6 +52,66 @@ final class SpitzenplanTests: XCTestCase {
         store.refreshDay()
         XCTAssertFalse(store.saveFailed)
         XCTAssertEqual(PieceStore(folder: folder).sessions.map(\.minutes), [10, 30])
+    }
+
+    private func page() -> PreparedPage {
+        PreparedPage(UIGraphicsImageRenderer(size: CGSize(width: 60, height: 80)).image { $0.fill(CGRect(x: 0, y: 0, width: 60, height: 80)) })
+    }
+
+    /// `true` = im Ordner lässt sich nichts mehr anlegen oder verschieben, die Unterordner bleiben offen.
+    private func lock(_ isLocked: Bool) throws {
+        try files.setAttributes([.posixPermissions: isLocked ? 0o555 : 0o755], ofItemAtPath: folder.path)
+    }
+
+    /// Die Fotos gehen erst, wenn der Stand ohne das Stück gesichert ist: Bis dahin steht es nach einem Neustart ganz da.
+    func testPhotosStayUntilTheDeletionIsSaved() throws {
+        let store = PieceStore(folder: folder)
+        let piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        XCTAssertTrue(store.addPages([page()], to: piece.id))
+        try lock(true)
+        defer { try? lock(false) }
+        store.delete(piece.id)
+        XCTAssertTrue(store.saveFailed)
+        let again = PieceStore(folder: folder)
+        XCTAssertEqual(again.storedPages(of: try XCTUnwrap(again.piece(piece.id))).count, 1)
+        try lock(false)
+        store.save()
+        XCTAssertFalse(store.saveFailed)
+        XCTAssertEqual(try files.contentsOfDirectory(atPath: store.pagesFolder.path), [])
+    }
+
+    func testPageThatCannotBeStoredIsTold() throws {
+        let store = PieceStore(folder: folder)
+        let piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        // An der Stelle des Ordners liegt eine Datei.
+        try Data("x".utf8).write(to: store.pagesFolder)
+        XCTAssertFalse(store.addPages([page()], to: piece.id))
+        XCTAssertTrue((store.piece(piece.id)?.photoFiles ?? []).isEmpty)
+    }
+
+    /// Lässt sich eine beschädigte Datei nicht beiseitelegen, wird sie auch nicht überschrieben.
+    func testDamagedFileThatCannotMoveIsNotOverwritten() throws {
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("notenpult.json"), rescued = file.appendingPathExtension("defekt")
+        try Data("kaputt".utf8).write(to: file)
+        try lock(true)
+        defer { try? lock(false) }
+        let store = PieceStore(folder: folder)
+        XCTAssertEqual(store.loaded, .locked)
+        store.addSession(session(10))
+        XCTAssertTrue(store.saveFailed)
+        XCTAssertEqual(try Data(contentsOf: file), Data("kaputt".utf8))
+        try lock(false)
+        store.refreshDay()
+        XCTAssertFalse(store.saveFailed)
+        XCTAssertEqual(try Data(contentsOf: rescued), Data("kaputt".utf8))
+        XCTAssertEqual(PieceStore(folder: folder).sessions.map(\.minutes), [10])
+        // Ein zweites Mal beschädigt: Die erste gerettete Datei bleibt liegen.
+        try Data("noch einmal".utf8).write(to: file)
+        XCTAssertEqual(PieceStore(folder: folder).loaded, .damaged)
+        XCTAssertEqual(try Data(contentsOf: rescued), Data("kaputt".utf8))
     }
 
     func testDeletedEntryComesBackToItsPlace() {

@@ -41,6 +41,9 @@ final class PieceStore {
     let folder: URL
     @ObservationIgnored var crops: [String: SheetPicture] = [:]
     @ObservationIgnored var plain: [String: PlainSheet] = [:]
+    /// Dateien von Gelöschtem. Sie gehen erst, wenn der Stand ohne sie gesichert ist: Sonst stünde nach einem Neustart ein Stück ohne seine
+    /// Fotos oder eine Aufnahme ohne Ton da.
+    @ObservationIgnored private var leftovers: [URL] = []
 
     init(folder: URL? = nil) {
         self.folder = folder ?? Self.defaultFolder
@@ -66,6 +69,8 @@ final class PieceStore {
     }
 
     var fileURL: URL { folder.appendingPathComponent("notenpult.json") }
+    /// Hier liegt eine Datei, die sich nicht lesen ließ.
+    private var damagedURL: URL { fileURL.appendingPathExtension("defekt") }
     var takesFolder: URL { folder.appendingPathComponent("Takes", isDirectory: true) }
 
     // MARK: Laden und Speichern
@@ -83,10 +88,16 @@ final class PieceStore {
         decoder.dateDecodingStrategy = .iso8601
         guard let snapshot = try? decoder.decode(Snapshot.self, from: data) else {
             // Nie überschreiben, was vielleicht noch zu retten ist.
-            let copy = fileURL.appendingPathExtension("defekt")
-            try? FileManager.default.removeItem(at: copy)
-            try? FileManager.default.moveItem(at: fileURL, to: copy)
-            loaded = .damaged
+            var copy = damagedURL
+            // Eine früher gerettete Datei bleibt auch liegen.
+            if FileManager.default.fileExists(atPath: copy.path) { copy = copy.appendingPathExtension(UUID().uuidString) }
+            do {
+                try FileManager.default.moveItem(at: fileURL, to: copy)
+                loaded = .damaged
+            } catch {
+                // Sie liegt noch an ihrem Platz: nichts darüber schreiben und es später noch einmal versuchen.
+                loaded = .locked
+            }
             return
         }
         loaded = .ok
@@ -119,10 +130,19 @@ final class PieceStore {
             let data = try encoder.encode(snapshot)
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             if saveFailed { saveFailed = false }
+            clearLeftovers()
         } catch {
             // Zum Beispiel Speicher voll: Die Daten bleiben bis zum nächsten Versuch im Arbeitsspeicher, und die App sagt es.
             saveFailed = true
         }
+    }
+
+    /// Dateien löschen, sobald der gesicherte Stand sie nicht mehr nennt.
+    func discard(_ files: [URL]) { leftovers += files }
+
+    private func clearLeftovers() {
+        for file in leftovers { try? FileManager.default.removeItem(at: file) }
+        leftovers = []
     }
 
     // MARK: Stücke
@@ -275,7 +295,7 @@ final class PieceStore {
     /// Dateien ohne Eintrag entfernen (App während einer Aufnahme beendet).
     func removeOrphanTakes() {
         // Nach einer beschädigten Datei nichts anfassen: Vielleicht lassen sich die Daten noch retten.
-        guard loaded == .ok, !FileManager.default.fileExists(atPath: fileURL.appendingPathExtension("defekt").path) else { return }
+        guard loaded == .ok, !saveFailed, !FileManager.default.fileExists(atPath: damagedURL.path) else { return }
         var known = Set(takes.map(\.fileName))
         if case .take(let take)? = removed { known.insert(take.fileName) }
         for file in (try? FileManager.default.contentsOfDirectory(atPath: takesFolder.path)) ?? [] where !known.contains(file) {
@@ -315,13 +335,14 @@ final class PieceStore {
     func forgetRemoved() {
         guard let removed else { return }
         self.removed = nil
-        if case .take(let take) = removed { try? FileManager.default.removeItem(at: takesFolder.appendingPathComponent(take.fileName)) }
+        guard case .take(let take) = removed else { return }
+        discard([takesFolder.appendingPathComponent(take.fileName)])
+        // Der Stand ohne die Aufnahme ist meist schon gesichert; sonst geht die Datei mit dem nächsten Sichern.
+        if !saveFailed { clearLeftovers() }
     }
 
     private func removeTakes(where match: (Take) -> Bool) {
-        for take in takes where match(take) {
-            try? FileManager.default.removeItem(at: takesFolder.appendingPathComponent(take.fileName))
-        }
+        discard(takes.filter(match).map { takesFolder.appendingPathComponent($0.fileName) })
         takes.removeAll(where: match)
     }
 
@@ -333,12 +354,19 @@ final class PieceStore {
         takes = []
         selectedPieceID = nil
         removed = nil
-        saveFailed = false
+        leftovers = []
         crops = [:]
         plain = [:]
         try? FileManager.default.removeItem(at: folder)
         loaded = .fresh
+        // Ist noch etwas da, sagt es die App; das nächste Sichern schreibt den leeren Stand und räumt den Rest weg.
+        saveFailed = FileManager.default.fileExists(atPath: folder.path)
+        if saveFailed { discard(files(in: takesFolder) + files(in: pagesFolder)) }
         UserDefaults.standard.removeObject(forKey: DemoContent.insertedKey)
+    }
+
+    private func files(in folder: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
     }
 
     // MARK: Beispiel
