@@ -973,6 +973,56 @@ final class WortfangTests: XCTestCase {
         }
     }
 
+    /// „Für heute geschafft“: Die Fäden kreuzen sich nicht und sind zusammen kurz. „il formaggio“ hängt am Käse, „la mela“ steht über dem Apfel.
+    func testLinesInTheSupermarketAreShortAndDoNotCross() throws {
+        let geuebt: Set<String> = ["supermarkt.apfel", "supermarkt.brot", "supermarkt.kaese"]
+        for language in AppSprache.supported {
+            let foto = try XCTUnwrap(try fotos(language).first { $0.id == "start-supermarkt" })
+            let words = foto.words.filter { geuebt.contains($0.starterID ?? "") }
+            let nachbarn = foto.words.filter { !geuebt.contains($0.starterID ?? "") }.map(flaeche)
+            let schilder = Schild.aus(words) { _ in .richtig }
+            let apfel = try XCTUnwrap(words.firstIndex { $0.starterID == "supermarkt.apfel" })
+            let kaese = try XCTUnwrap(words.firstIndex { $0.starterID == "supermarkt.kaese" })
+            for breite in [CGFloat(375), 402, 420] {
+                for hoehe in stride(from: CGFloat(160), through: 320, by: 20) {
+                    let rahmen = CGSize(width: breite, height: hoehe)
+                    let feld = Ausschnitt.alle.feld(bild: foto.bild, rahmen: rahmen, schilder: schilder)
+                    var dinge: [Schilder.Ding] = []
+                    for schild in schilder {
+                        let teil = try XCTUnwrap(Bildfeld.sicht(schild.lage, schild.umfang, in: feld, rahmen: rahmen))
+                        let mass = SzenenFoto.mass(schild.text, extra: 24, schrift: 15)
+                        dinge.append(Schilder.Ding(punkt: teil.punkt, groesse: teil.groesse, schild: mass, gefragt: true, entbehrlich: true))
+                    }
+                    let andere = Bildfeld.sichtbare(nachbarn, in: feld, rahmen: rahmen)
+                    let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, andere: andere)
+                    let name = "\(language) \(breite) \(hoehe)"
+                    XCTAssertEqual(Schilder.kreuzungen(dinge, plaetze), 0, name)
+                    var laengen: [CGFloat] = []
+                    for (ding, platz) in zip(dinge, plaetze) {
+                        let ende = Schilder.ansatz(ding.punkt, try XCTUnwrap(platz, name))
+                        laengen.append(hypot(ende.x - ding.punkt.x, ende.y - ding.punkt.y))
+                    }
+                    XCTAssertLessThan(laengen.reduce(0, +), 300, name)
+                    guard language == "it", hoehe >= 280 else { continue }
+                    let mela = try XCTUnwrap(plaetze[apfel], name)
+                    XCTAssertLessThan(mela.maxY, dinge[apfel].punkt.y, name)
+                    XCTAssertTrue(mela.minX < dinge[apfel].punkt.x && dinge[apfel].punkt.x < mela.maxX, name)
+                    XCTAssertLessThan(laengen[kaese], 60, name)
+                }
+            }
+        }
+    }
+
+    func testCrossingLinesAreCounted() {
+        let schild = CGSize(width: 40, height: 20)
+        let links = Schilder.Ding(punkt: CGPoint(x: 50, y: 200), groesse: schild, schild: schild, gefragt: true)
+        let rechts = Schilder.Ding(punkt: CGPoint(x: 250, y: 200), groesse: schild, schild: schild, gefragt: true)
+        let obenLinks = CGRect(x: 30, y: 40, width: 40, height: 20), obenRechts = CGRect(x: 230, y: 40, width: 40, height: 20)
+        XCTAssertEqual(Schilder.kreuzungen([links, rechts], [obenRechts, obenLinks]), 1)
+        XCTAssertEqual(Schilder.kreuzungen([links, rechts], [obenLinks, obenRechts]), 0)
+        XCTAssertEqual(Schilder.kreuzungen([links, rechts], [obenLinks, nil]), 0)
+    }
+
     /// Dieselbe Regel für jedes Foto mit allen Wörtern: Eher bleibt nur der Punkt, als dass ein Faden hinter einem fremden Schild läuft.
     func testNoLineRunsBehindAnotherLabelInAnyPhoto() throws {
         for rahmen in [CGSize(width: 402, height: 496), CGSize(width: 375, height: 300)] {

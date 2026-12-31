@@ -82,6 +82,7 @@ struct Schild: Identifiable, Equatable {
 /// Solange irgendwo Platz ist, liegt ein Schild auch auf keinem anderen benannten Ding (`tabu`): Sonst hinge die Lücke des Apfels an der Milch.
 /// Kein Faden läuft hinter einem fremden Schild durch, sonst gehörte es scheinbar zu zwei Dingen. Ausnahme: Ein gefragtes Wort fände sonst gar
 /// keinen Platz.
+/// Zuletzt werden alle Schilder gemeinsam gesetzt (`gemeinsam`): Fäden kreuzen sich möglichst nicht und sind zusammen möglichst kurz.
 enum Schilder {
     struct Ding {
         /// Punkt und Größe des Dings im Rahmen.
@@ -231,13 +232,188 @@ enum Schilder {
                 if neu.kosten < bestes.kosten - 0.01 { bestes = neu }
             }
         }
-        return bestes.plaetze
+        return gemeinsam(dinge, rahmen: rahmen, sperre: sperre, andere: andere, ausgang: bestes.plaetze)
+    }
+
+    /// Ein möglicher Platz mit dem, was er für sich allein kostet.
+    private struct Wahl {
+        let kosten: CGFloat
+        let platz: CGRect
+        let linie: Linie
+    }
+
+    /// Zahl der Fäden, die sich kreuzen.
+    static func kreuzungen(_ dinge: [Ding], _ plaetze: [CGRect?]) -> Int {
+        var linien: [Linie] = []
+        for i in dinge.indices {
+            guard let platz = plaetze[i] else { continue }
+            linien.append(Linie(von: dinge[i].punkt, nach: ansatz(dinge[i].punkt, platz)))
+        }
+        var zahl = 0
+        for i in linien.indices {
+            for j in linien.indices where j > i && kreuzt(linien[i], linien[j]) { zahl += 1 }
+        }
+        return zahl
+    }
+
+    /// Setzt alle Schilder auf einmal statt nacheinander: Beim Nacheinander nimmt ein Schild leicht den Platz weg, den das nächste braucht, und
+    /// dessen Faden läuft dann lang und quer durchs Bild. Bleibt beim `ausgang`, wenn nichts Besseres zu finden ist.
+    private static func gemeinsam(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], andere: [CGRect], ausgang: [CGRect?]) -> [CGRect?] {
+        let mitSchild = dinge.indices.filter { dinge[$0].schild != nil }
+        guard mitSchild.count > 1 else { return ausgang }
+        var auswahl: [[Wahl]] = []
+        for i in mitSchild {
+            let liste = plaetzeAmDing(i, dinge, rahmen: rahmen, sperre: sperre, andere: andere)
+            if liste.isEmpty { return ausgang }
+            auswahl.append(liste)
+        }
+        // Was die übrigen Schilder mindestens noch kosten.
+        var rest: [CGFloat] = Array(repeating: 0, count: auswahl.count + 1)
+        for stelle in auswahl.indices.reversed() { rest[stelle] = rest[stelle + 1] + auswahl[stelle][0].kosten }
+        var bestes: [Wahl] = []
+        var grenze = gesamt(dinge, ausgang, mitSchild, rahmen: rahmen, sperre: sperre, andere: andere)
+        // Begrenzt, damit die Seite auch mit vielen Schildern sofort steht.
+        var schritte = 0
+        func suche(_ gewaehlt: [Wahl], _ bisher: CGFloat) {
+            let stelle = gewaehlt.count
+            if stelle == auswahl.count {
+                bestes = gewaehlt
+                grenze = bisher
+                return
+            }
+            for wahl in auswahl[stelle] {
+                if schritte >= 3000 { return }
+                schritte += 1
+                var summe: CGFloat = bisher + wahl.kosten
+                // Sortiert: Alles Weitere kostet noch mehr.
+                if summe + rest[stelle + 1] >= grenze - 0.01 { return }
+                var passt = true
+                for andereWahl in gewaehlt {
+                    guard let dazu = zusammen(andereWahl, wahl) else {
+                        passt = false
+                        break
+                    }
+                    summe += dazu
+                }
+                if passt && summe + rest[stelle + 1] < grenze - 0.01 { suche(gewaehlt + [wahl], summe) }
+            }
+        }
+        suche([], 0)
+        guard bestes.count == mitSchild.count else { return ausgang }
+        var plaetze = ausgang
+        for (i, wahl) in zip(mitSchild, bestes) { plaetze[i] = wahl.platz }
+        return kreuzungen(dinge, plaetze) > kreuzungen(dinge, ausgang) ? ausgang : plaetze
+    }
+
+    /// Alle erlaubten Plätze eines Schilds neben seinem Ding, der günstigste zuerst. Andere Schilder zählen hier noch nicht.
+    private static func plaetzeAmDing(_ i: Int, _ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], andere: [CGRect]) -> [Wahl] {
+        guard let groesse = dinge[i].schild else { return [] }
+        let punkt = dinge[i].punkt
+        let eigenes = schutz(dinge[i], rahmen: rahmen)
+        let verboten = tabu(i, dinge, andere: andere, rahmen: rahmen)
+        let punktfelder = dinge.map { punktfeld($0) }
+        let gefragte = dinge.indices.filter { $0 != i && dinge[$0].gefragt }.map { schutz(dinge[$0], rahmen: rahmen) }
+        var moegliche = kandidaten(punkt, groesse, eigenes, rahmen)
+        moegliche += raster(groesse, rahmen)
+        moegliche += anKanten(punkt, groesse, [eigenes] + verboten + gefragte)
+        var liste: [Wahl] = []
+        for (roh, zuschlag) in moegliche {
+            let platz = begradigt(punkt, roh)
+            if platz.minX < 8 || platz.minY < 8 || platz.maxX > rahmen.width - 8 || platz.maxY > rahmen.height - 8 { continue }
+            let luft = platz.insetBy(dx: -6, dy: -6)
+            if sperre.contains(where: { stoesst($0, luft) }) || stoesst(eigenes, platz) { continue }
+            if punktfelder.contains(where: { stoesst($0, platz) }) || gefragte.contains(where: { stoesst($0, platz) }) { continue }
+            let strafe: CGFloat = verboten.contains(where: { stoesst($0, platz) }) ? 150 : 0
+            let kosten = einzeln(i, platz, dinge, rahmen: rahmen, sperre: sperre, andere: andere) + zuschlag + strafe
+            liste.append(Wahl(kosten: kosten, platz: platz, linie: Linie(von: punkt, nach: ansatz(punkt, platz))))
+        }
+        return liste.sorted { $0.kosten < $1.kosten }
+    }
+
+    /// Plätze, die genau an die Kanten der Flächen passen, die frei bleiben: So findet ein breites Schild auch eine schmale Lücke.
+    private static func anKanten(_ p: CGPoint, _ g: CGSize, _ felder: [CGRect]) -> [(CGRect, CGFloat)] {
+        var spalten: [CGFloat] = [p.x - g.width / 2]
+        var zeilen: [CGFloat] = [p.y - g.height / 2]
+        for feld in felder {
+            spalten.append(feld.minX - g.width - 1)
+            spalten.append(feld.maxX + 1)
+            zeilen.append(feld.minY - g.height - 1)
+            zeilen.append(feld.maxY + 1)
+        }
+        var liste: [(CGRect, CGFloat)] = []
+        for x in spalten {
+            for y in zeilen { liste.append((CGRect(origin: CGPoint(x: x, y: y), size: g), 6)) }
+        }
+        return liste
+    }
+
+    /// Was ein Platz ohne Blick auf die anderen Schilder kostet: die Maße aus `versuch`, dazu zählt ein langer Faden ab 60 Punkten doppelt und
+    /// der Weg über andere benannte Dinge halb.
+    private static func einzeln(_ i: Int, _ platz: CGRect, _ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], andere: [CGRect]) -> CGFloat {
+        let punkt = dinge[i].punkt
+        let linie = Linie(von: punkt, nach: ansatz(punkt, platz))
+        let quer = abs(linie.nach.x - punkt.x), hoch = abs(linie.nach.y - punkt.y)
+        let laenge = hypot(quer, hoch)
+        var kosten: CGFloat = laenge + max(laenge - 60, 0)
+        for j in dinge.indices where j != i {
+            kosten += 90 * deckt(platz, schutz(dinge[j], rahmen: rahmen))
+        }
+        for feld in andere { kosten += 90 * deckt(platz, feld) }
+        let uebrige = dinge.indices.filter { $0 != i }
+        // Liegt es näher an einem anderen Ding, liest man es leicht dort mit.
+        if uebrige.contains(where: { abstand(dinge[$0].punkt, platz) < laenge - 1 }) { kosten += 25 }
+        if schleift(linie, platz) { kosten += 70 }
+        if schief(linie.von, linie.nach) { kosten += 60 }
+        if min(quer, hoch) > 0.5 { kosten += 30 }
+        for feld in sperre { kosten += weg(linie, durch: feld) }
+        for feld in tabu(i, dinge, andere: andere, rahmen: rahmen) { kosten += 0.5 * weg(linie, durch: feld) }
+        if uebrige.contains(where: { kreuzt(linie, punktfeld(dinge[$0])) }) { kosten += 60 }
+        return kosten
+    }
+
+    /// Was zwei Schilder miteinander kosten; `nil`, wenn sie sich berühren oder ein Faden hinter dem anderen Schild läuft.
+    private static func zusammen(_ a: Wahl, _ b: Wahl) -> CGFloat? {
+        if stoesst(a.platz, b.platz.insetBy(dx: -6, dy: -6)) { return nil }
+        if laeuft(von: a.linie.von, nach: a.linie.nach, durch: b.platz.insetBy(dx: -2, dy: -2)) { return nil }
+        if laeuft(von: b.linie.von, nach: b.linie.nach, durch: a.platz.insetBy(dx: -2, dy: -2)) { return nil }
+        return kreuzt(a.linie, b.linie) ? 400 : 0
+    }
+
+    /// Kosten einer fertigen Anordnung mit denselben Maßen; fehlt ein Schild, ist jede vollständige besser.
+    private static func gesamt(_ dinge: [Ding], _ plaetze: [CGRect?], _ mitSchild: [Int], rahmen: CGSize, sperre: [CGRect],
+                               andere: [CGRect]) -> CGFloat {
+        var summe: CGFloat = 0
+        var gesetzt: [Wahl] = []
+        for i in mitSchild {
+            guard let platz = plaetze[i] else { return .greatestFiniteMagnitude }
+            var felder = tabu(i, dinge, andere: andere, rahmen: rahmen)
+            felder.append(schutz(dinge[i], rahmen: rahmen))
+            let strafe: CGFloat = felder.contains(where: { stoesst($0, platz) }) ? 150 : 0
+            let kosten = einzeln(i, platz, dinge, rahmen: rahmen, sperre: sperre, andere: andere) + strafe
+            let wahl = Wahl(kosten: kosten, platz: platz, linie: Linie(von: dinge[i].punkt, nach: ansatz(dinge[i].punkt, platz)))
+            summe += kosten
+            for andereWahl in gesetzt { summe += zusammen(andereWahl, wahl) ?? 1000 }
+            gesetzt.append(wahl)
+        }
+        return summe
+    }
+
+    /// Der Punkt am Ding mit etwas Luft.
+    private static func punktfeld(_ ding: Ding) -> CGRect {
+        CGRect(x: ding.punkt.x - 9, y: ding.punkt.y - 9, width: 18, height: 18)
+    }
+
+    /// Wie weit ein Punkt von einer Fläche entfernt ist; 0, wenn er darin liegt.
+    private static func abstand(_ punkt: CGPoint, _ feld: CGRect) -> CGFloat {
+        let quer = max(feld.minX - punkt.x, 0, punkt.x - feld.maxX)
+        let hoch = max(feld.minY - punkt.y, 0, punkt.y - feld.maxY)
+        return hypot(quer, hoch)
     }
 
     private static func versuch(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], andere: [CGRect], notfalls: Bool,
                                 reihenfolge: [Int]) -> (plaetze: [CGRect?], kosten: CGFloat) {
         let schutzfelder = dinge.map { schutz($0, rahmen: rahmen) }
-        let punktfelder = dinge.map { CGRect(x: $0.punkt.x - 9, y: $0.punkt.y - 9, width: 18, height: 18) }
+        let punktfelder = dinge.map { punktfeld($0) }
         var plaetze: [CGRect?] = Array(repeating: nil, count: dinge.count)
         var belegt: [CGRect] = []
         var linien: [Linie] = []
