@@ -94,6 +94,10 @@ light
 14-nl-start -seedDemo YES -plus YES -appLanguage nl
 14b-nl-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel -appLanguage nl
 14c-nl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage nl
+1d-gescheitert-neu -seedDemo YES -plus YES -demoZustand fehler -lookVariant bold
+1e-ohne-zuhause-neu -seedDemo YES -demoLeer YES -lookVariant bold
+10f-gescheitert-groesste-schrift-neu -seedDemo YES -plus YES -demoZustand fehler -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10x-ohne-zuhause-groesste-schrift-neu -seedDemo YES -demoLeer YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
@@ -115,3 +119,5 @@ dark
 8r-notbremse-ausgesetzt-dunkel -seedDemo YES -plus YES -demoZustand ausgesetzt
 8s-falsches-kennwort-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort
 8t-pruefung-gescheitert-dunkel -seedDemo YES -plus YES -startTab check -demoZustand fehler
+1d-gescheitert-neu-dunkel -seedDemo YES -plus YES -demoZustand fehler -lookVariant bold
+1e-ohne-zuhause-neu-dunkel -seedDemo YES -demoLeer YES -lookVariant bold

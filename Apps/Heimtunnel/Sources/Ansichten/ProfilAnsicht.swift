@@ -7,6 +7,7 @@ struct ProfilAnsicht: View {
     @EnvironmentObject private var plus: PlusStore
     @EnvironmentObject private var tunnel: TunnelController
     @AppStorage(AppLanguageChoice.storageKey) private var sprache = AppLanguageChoice.system.rawValue
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
     let zeigeBezahlseite: () -> Void
     let zeigeZuhause: () -> Void
     /// WLAN oder Mobilfunk ist da.
@@ -29,6 +30,7 @@ struct ProfilAnsicht: View {
                     Text(T("profile.version", ProfilAnsicht.appVersion))
                         .ht(.stunde, HTStyle.Farbe.leise)
                         .padding(.top, 10)
+                    if LookVariant.isTestBuild { gestaltungWaehlen.padding(.top, 20) }
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, platz.klein ? 6 : 9)
@@ -40,6 +42,20 @@ struct ProfilAnsicht: View {
         }
         .tint(HTStyle.Farbe.text)
         .sheet(isPresented: $zeigeGrenzen) { GrenzenBlatt(netzDa: netzDa).htBlatt() }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var gestaltungWaehlen: some View {
+        let gewaehlt = LookVariant(rawValue: gestaltung) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $gestaltung) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            HTZeile(titel: T("look.title"), wert: gewaehlt.title)
+        }
+        .accessibilityLabel(Text(T("look.title")))
+        .accessibilityValue(Text(gewaehlt.title))
     }
 
     static var appVersion: String {

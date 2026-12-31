@@ -19,6 +19,8 @@ struct StartAnsicht: View {
     /// Wächst mit der Schrift (1 bei normaler Einstellung).
     @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 1
     @Environment(\.dynamicTypeSize) private var schrift
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
     @State private var anmeldenLos = false
     @State private var bremseFragt = UserDefaults.standard.bool(forKey: "demoFrage")
     /// Sehr große Schrift: niedrigere Röhre, der ganze Text darüber in derselben Reihenfolge wie sonst.
@@ -37,9 +39,17 @@ struct StartAnsicht: View {
     private func seite(_ platz: HTPlatz, hoehe: CGFloat) -> some View {
         NavigationStack {
             HTSeite(fuellt: gross) {
-                inhalt(platz, luft: Self.luftUeber(platz, hoehe: hoehe, mass: mass))
+                if let neu = neueLage {
+                    neuerInhalt(neu, platz)
+                } else {
+                    inhalt(platz, luft: Self.luftUeber(platz, hoehe: hoehe, mass: mass))
+                }
             } fuss: {
-                unten(platz)
+                if let neu = neueLage {
+                    neuerFuss(neu, platz)
+                } else {
+                    unten(platz)
+                }
             }
             .htStatusleiste()
             .toolbar(.hidden, for: .navigationBar)
@@ -106,6 +116,112 @@ struct StartAnsicht: View {
         .padding(.horizontal, HTStyle.Mass.rand)
         // Bei sehr großer Schrift endet die Seite mit der Zeile „WLAN → Zuhause“: Sie klebt nicht an der Linie der Frage.
         .padding(.bottom, gross ? 16 : HTStyle.Mass.eng)
+    }
+
+    // MARK: Neue Gestaltung (`LookVariant.bold`): erster Start und „Zuhause antwortet nicht“
+
+    private enum NeueLage: Equatable {
+        case ersterStart
+        case keineAntwort(HomeTunnel)
+    }
+
+    private var neueLage: NeueLage? {
+        guard LookVariant.shown(gestaltung) == .bold, !tunnel.fragtNachBescheid else { return nil }
+        guard let home = daten.aktivesZuhause else {
+            return tunnel.zustand == .aus || tunnel.zustand == .nichtEingerichtet ? .ersterStart : nil
+        }
+        return StartHilfe.zeigtKeineAntwort(lage) ? .keineAntwort(home) : nil
+    }
+
+    @ViewBuilder
+    private func neuerInhalt(_ neu: NeueLage, _ platz: HTPlatz) -> some View {
+        switch neu {
+        case .ersterStart:
+            neueSeite(platz, titel: T("first.title"), schutz: StartHilfe.schutzOhneZuhause(daten.letzterBefund), saetze: [], art: .offen,
+                      punkte: StartHilfe.ersterStart, mitAuto: autoStand.brauchtTipp)
+        case .keineAntwort(let home):
+            neueSeite(platz, titel: titelText, schutz: lage.schutzZeile, saetze: neueSaetze, art: lage.art,
+                      punkte: StartHilfe.keineAntwort(home, befund: daten.letzterBefund?.zuhause), mitAuto: true)
+        }
+    }
+
+    /// Was jetzt gilt: Bank und E-Mail nur, wo gerade wirklich etwas offen ist; dazu, was der Auto-Schutz tut.
+    private var neueSaetze: [String] {
+        let vorsicht: String? = lage.schutz?.istRot == true ? "check.advice.notyet" : nil
+        return [vorsicht, lage.auto.grundKey].compactMap { $0 }.map { T($0) }
+    }
+
+    private func neueSeite(_ platz: HTPlatz, titel: String, schutz: Schutzlage?, saetze: [String], art: RoehrenArt, punkte: [HilfePunkt],
+                           mitAuto: Bool) -> some View {
+        let klein: Bool = platz.klein || platz.schmal
+        let groesse: RoehrenGroesse = klein || gross ? .winzig : .kompakt
+        return VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if mitAuto { kopfLeiste(platz) } else { markenZeile }
+            }
+            .padding(.top, platz.klein ? 0 : 3)
+            HTTitel(titel)
+                .padding(.top, platz.klein ? 4 : 9)
+            if let schutz { schutzBlock(schutz, platz).padding(.top, 6) }
+            if !saetze.isEmpty {
+                Text(saetze.joined(separator: " ").fest)
+                    .ht(.satz, HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+            StreckeAnsicht(art: art, groesse: groesse, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz,
+                           zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
+                .padding(.top, klein ? 4 : 18)
+            HilfeListe(punkte: punkte)
+                .padding(.top, klein ? 16 : 28)
+            WennInhalt(oben: HTStyle.Mass.abstand) { neueHinweise }
+            pruefZeile
+                .padding(.top, 20)
+        }
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.bottom, HTStyle.Mass.eng)
+    }
+
+    /// Vor dem ersten Einrichten gibt es noch keinen Auto-Schutz: Oben steht nur der Name.
+    private var markenZeile: some View {
+        Text(verbatim: "Homevia")
+            .ht(.marke, HTStyle.Farbe.text)
+            .lineLimit(1).fixedSize()
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+    }
+
+    /// Dieselben Hinweise wie in der bisherigen Gestaltung unter der Röhre, dazu der Rat für das eigene WLAN.
+    private var neueHinweise: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if daten.aktivesZuhause != nil, daten.letzterBefund?.vertraut == true { hinweis(T("fail.trusted")) }
+            if zeigtPause, let bis = tunnel.pauseBis { pauseZeile(bis) }
+            if let key = Self.roteZeile(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
+                Text(T(key).fest)
+                    .ht(.zusatz, HTStyle.Farbe.schlecht)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            hinweise
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func neuerFuss(_ neu: NeueLage, _ platz: HTPlatz) -> some View {
+        VStack(spacing: 0) {
+            if neu == .ersterStart {
+                Text(T("setup.pick.lead").fest)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+                    .padding(.bottom, 10)
+            }
+            // Dieselben Knöpfe wie bisher.
+            knoepfe(lage)
+        }
+        .padding(.top, neu == .ersterStart ? 0 : 8)
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.bottom, platz.klein ? 10 : 12)
     }
 
     /// Sehr große Schrift, und die Zeitwahl der Pause auf 320 Breite: Da rückt die Röhre an den Text heran, damit alles darunter zu sehen ist.
