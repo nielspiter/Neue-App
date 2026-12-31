@@ -142,7 +142,12 @@ struct Z2PaywallPage: View {
     /// Pflichtangaben stehen dort ganz am Ende.
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     @Environment(PlanStore.self) private var planStore: PlanStore?
+    /// Neue Gestaltung: Uhrzeit und Kopfleiste zusammen.
     @State private var topInset: CGFloat = 0
+    /// Nur die Uhrzeit; bis dorthin reicht der Verlauf über dem Foto.
+    @State private var clockInset: CGFloat = 0
+    /// Das Bild ist hinausgerollt: Die Kopfleiste bekommt einen deckenden Grund.
+    @State private var heroIsGone = false
     private var isNewLook: Bool { LookVariant.isBold(lookVariant) }
     /// Mit dem großen Teller.
     private var isBold: Bool { isNewLook && !isLarge }
@@ -183,6 +188,30 @@ struct Z2PaywallPage: View {
     private var scrolls: Bool { heroSpace + textHeight > room + (isBold ? topInset : 0) + 1 }
 
     var body: some View {
+        if isBold {
+            // Nur eine Kopfleiste macht Uhrzeit und Akku auf dem Foto weiß; dafür braucht sie einen „sichtbaren“, hier klaren Grund.
+            NavigationStack {
+                page
+                    .z2ClearTop(!heroIsGone)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { barCloseButton } }
+                    .toolbarBackground(heroIsGone ? style.background.color : Color.clear, for: .navigationBar)
+                    .toolbarBackground(.visible, for: .navigationBar)
+                    .toolbarColorScheme(heroIsGone ? nil : .dark, for: .navigationBar)
+            }
+            .background {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { clockInset = geo.safeAreaInsets.top }
+                        .onChange(of: geo.safeAreaInsets.top) { _, new in clockInset = new }
+                }
+            }
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(spacing: 0) {
                 if isBold { boldHero }
@@ -209,7 +238,7 @@ struct Z2PaywallPage: View {
         // GP-0388: Was nicht mehr passt, läuft über dem Fuß weich aus, statt mitten in einer Zeile abzubrechen.
         .overlay(alignment: .bottom) { if scrolls { Z2FootFade(height: 28) } }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
-        .overlay(alignment: .topLeading) { closeButton }
+        .overlay(alignment: .topLeading) { if !isBold { closeButton } }
         .background(style.background.color.ignoresSafeArea())
         .foregroundColor(style.primaryText.color)
         .task {
@@ -263,7 +292,7 @@ struct Z2PaywallPage: View {
     }
 
     /// Der Beispieltag als großer Teller, der oben und an den Seiten hinausragt; auf dem fotografierten Gericht ein weißes Schild
-    /// mit seiner Schätzung. Sucherecken und Name darüber zeigen den Weg dorthin: Foto, erkanntes Gericht, Zahl.
+    /// mit seiner Schätzung. Sucherecken und Name zeigen den Weg dorthin: Foto, erkanntes Gericht, Zahl. Die Mitte bleibt frei.
     private var boldHero: some View {
         let height: CGFloat = heroSpace
         let place: Z2BoldPlateLayout.Hero = Z2BoldPlateLayout.hero(bottom: height - style.spacing.l)
@@ -271,16 +300,20 @@ struct Z2PaywallPage: View {
             if let day = Z2PaywallHero.bold {
                 Z2BoldPlate(plate: day.plate, radius: place.radius, photos: day.photos)
                     .position(x: area.size.width / 2, y: place.centerY)
-                // Auf niedrigen Bildschirmen nie unter der Uhrzeit.
-                let numberY: CGFloat = max(place.centerY + place.radius * 0.57, topInset + 34)
-                let finder: Z2BoldPlateLayout.Finder? = Z2BoldPlateLayout.finder(place, numberY: numberY, topInset: topInset,
-                                                                                 showsNumber: heroShowsNumbers)
+                let numberY: CGFloat = Z2BoldPlateLayout.numberY(place, topInset: clockInset)
+                let finder: Z2BoldPlateLayout.Finder? = Z2BoldPlateLayout.finder(place, numberY: numberY, topInset: clockInset)
                 if let finder { heroFinder(finder, middle: area.size.width / 2) }
                 if heroShowsNumbers { heroNumber.position(x: area.size.width / 2, y: numberY) }
             }
         }
         .frame(height: height)
         .overlay(alignment: .top) { statusShade }
+        .background {
+            GeometryReader { geo in
+                let isGone: Bool = geo.frame(in: .global).maxY < topInset
+                Color.clear.onChange(of: isGone) { _, gone in heroIsGone = gone }
+            }
+        }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -330,15 +363,14 @@ struct Z2PaywallPage: View {
             .shadow(color: Z2BoldTone.foodShade.color.opacity(0.35), radius: 10, x: 0, y: 5)
     }
 
-    /// Uhrzeit und Akku bleiben auf dem Foto lesbar, in Hell und Dunkel (wie über dem Foto des Ergebnisses).
-    private var statusShade: some View {
-        let ground: Color = style.background.color
-        // Hinter der Uhrzeit ganz deckend, darunter ein kurzer Auslauf: kein Schleier über dem Essen.
-        let height: CGFloat = topInset + 16
-        let clear: CGFloat = max(topInset - 6, 0) / height
-        let stops: [Gradient.Stop] = [.init(color: ground, location: 0), .init(color: ground, location: clear),
-                                      .init(color: ground.opacity(0), location: 1)]
-        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).frame(height: height)
+    /// Weiße Uhrzeit auf dem Foto: ein weicher dunkler Verlauf, der ohne Kante ausläuft. In einem Blatt steht dort keine Uhrzeit.
+    @ViewBuilder private var statusShade: some View {
+        if clockInset > 0 {
+            let dark: Color = Z2BoldTone.foodEdge.color
+            let stops: [Gradient.Stop] = [.init(color: dark.opacity(0.6), location: 0), .init(color: dark.opacity(0.48), location: 0.45),
+                                          .init(color: dark.opacity(0.18), location: 0.75), .init(color: dark.opacity(0), location: 1)]
+            LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).frame(height: clockInset * 1.7)
+        }
     }
 
     /// Titel mit Haken am gewählten Tarif, Preis mit Zeitraum in einer Zeile, darunter der Monatspreis oder die
@@ -426,14 +458,36 @@ struct Z2PaywallPage: View {
             Image(systemName: "xmark")
                 .font(.body.weight(.semibold))
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .foregroundColor(isBold ? Z2BoldTone.ink.color : style.primaryText.color)
+                .foregroundColor(style.primaryText.color)
                 .frame(width: 44, height: 44)
-                .background(isBold ? Z2BoldTone.photoButton.color.opacity(0.94) : style.card.color, in: Circle())
+                .background(style.card.color, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .padding(.leading, style.pageMargin)
         .padding(.top, style.spacing.s)
+        .accessibilityLabel(CoreText.current("common.close"))
+    }
+
+    /// In der Kopfleiste: weiß auf dem Foto, sonst in Textfarbe. Vor iOS 26 mit eigenem dunklem Kreis; danach hat die Leiste ihren eigenen Grund.
+    private var barCloseButton: some View {
+        Button {
+            Haptics.tap()
+            onClose()
+        } label: {
+            let symbol = Image(systemName: "xmark")
+                .font(.body.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .foregroundColor(heroIsGone ? style.primaryText.color : Z2BoldTone.photoButton.color)
+                .frame(width: 44, height: 44)
+            if #available(iOS 26.0, *) {
+                symbol.contentShape(Circle())
+            } else {
+                symbol
+                    .background(Z2BoldTone.foodEdge.color.opacity(heroIsGone ? 0 : 0.5), in: Circle())
+                    .contentShape(Circle())
+            }
+        }
         .accessibilityLabel(CoreText.current("common.close"))
     }
 
@@ -794,5 +848,12 @@ struct Z2FinderCorners: Shape {
             }
         }
         return path
+    }
+}
+
+private extension View {
+    /// Das Foto reicht bis zur Oberkante: iOS 26 soll es dort nicht weichzeichnen.
+    @ViewBuilder func z2ClearTop(_ isClear: Bool) -> some View {
+        if #available(iOS 26.0, *) { scrollEdgeEffectHidden(isClear, for: .top) } else { self }
     }
 }

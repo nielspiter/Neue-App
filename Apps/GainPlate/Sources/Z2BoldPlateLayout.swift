@@ -1,7 +1,7 @@
 import UIKit
 
-/// Neue Gestaltung (`LookVariant.bold`): Maße des großen Tellers auf „Heute“, seine weiße Mitte mit der einen Zahl und die Beschriftung
-/// „Zielbereich“ daneben.
+/// Neue Gestaltung (`LookVariant.bold`): Maße des großen Tellers auf „Heute“, seine weiße Mitte mit der einen Zahl und das Bild der
+/// Bezahlseite.
 /// Reine Rechnung ohne Oberfläche; gezeichnet in `Z2BoldPlate`.
 enum Z2BoldPlateLayout {
     /// Mulde, in der das Essen liegt, und Lage des Zielbogens, als Anteile des Tellerradius.
@@ -17,13 +17,13 @@ enum Z2BoldPlateLayout {
     /// So viel enger stehen die Ziffern der großen Zahl, als Anteil ihrer Schriftgröße.
     static let tracking: CGFloat = 0.04
 
-    /// Radius auf „Heute“: so breit wie die Seite mit 20 pt Rand, auf niedrigen Bildschirmen so klein, dass Eiweiß, Kohlenhydrate und
-    /// Fett noch im ersten Bild und über der Leiste stehen. `bodySize`: Fließtext des iPhones (17 in Standardgröße); größere Schrift
-    /// braucht unter dem Teller mehr Platz.
+    /// Radius auf „Heute“: so breit wie die Seite mit 20 pt Rand, auf niedrigen Bildschirmen so klein, dass Eiweiß, Kohlenhydrate,
+    /// Fett und unter „Gegessen“ die erste Mahlzeit noch im ersten Bild und über der Leiste stehen. `bodySize`: Fließtext des iPhones
+    /// (17 in Standardgröße); größere Schrift braucht unter dem Teller mehr Platz.
     static func radius(screen: CGSize, bodySize: CGFloat = 17) -> CGFloat {
-        // Kopf, Woche, Satz, Nährwerte, Leiste und die Luft über dem Teller; mit Aussparung oben auch Uhrzeit und Balken unten.
+        // Kopf, Woche, Nährwerte, erste Mahlzeit, Leiste und die Luft über dem Teller; mit Aussparung oben auch Uhrzeit und Balken unten.
         let hasNotch: Bool = screen.height > screen.width * 2
-        let others: CGFloat = (hasNotch ? 490 : 415) + topGap + max(bodySize - 17, 0) * 7
+        let others: CGFloat = (hasNotch ? 505 : 425) + topGap + max(bodySize - 17, 0) * 8
         let wide: CGFloat = min(screen.width, 440) - 40
         return max(min(wide, screen.height - others), 200) / 2
     }
@@ -117,47 +117,9 @@ enum Z2BoldPlateLayout {
         return angle < 0 ? angle + 1 : angle
     }
 
-    // MARK: „Zielbereich“ neben dem Teller
-
-    struct RangeLabel: Equatable {
-        /// Das Wort, in zwei Zeilen, wo es in dieser Sprache zu breit ist.
-        let text: String
-        let size: CGFloat
-        /// Ende der feinen Linie am Zielbogen, von der linken oberen Ecke des Tellers; auf seiner Höhe steht das Wort.
-        let point: CGPoint
-    }
-
-    /// Das Wort steht in der freien Ecke links oben, ohne den Teller zu berühren; die Linie trifft den Bogen möglichst in seiner
-    /// Mitte. `left`: freier Platz links neben dem Teller. `nil` ohne Zielbereich, über ihm (dann zeigt kein Bogen mehr auf ihn)
-    /// oder ohne Platz.
-    static func rangeLabel(_ word: String, plate: Z2PlateDay, radius: CGFloat, left: CGFloat) -> RangeLabel? {
-        guard let start = plate.bandStart, let end = plate.bandEnd, plate.level != .over else { return nil }
-        let first: Double = max((start + end) / 2, 0.76)
-        let last: Double = end - 0.012
-        guard first <= last else { return nil }
-        // „Zakres / docelowy“, „Intervalo- / alvo“.
-        let stacked: String = word.replacingOccurrences(of: " ", with: "\n").replacingOccurrences(of: "-", with: "-\n")
-        // Erst eine Zeile, dann zwei, zuletzt etwas kleiner.
-        let forms: [(text: String, size: CGFloat)] = [(word, 15), (stacked, 15), (word, 13), (stacked, 12)]
-        for form in forms {
-            let lines: [String] = form.text.split(separator: "\n").map(String.init)
-            let width: CGFloat = lines.map { textWidth($0, size: form.size, weight: .semibold) }.max() ?? 0
-            let half: CGFloat = form.size * 0.63 * CGFloat(lines.count)
-            for step in 0...8 {
-                let turn: Double = first + (last - first) * Double(step) / 8
-                let point: CGPoint = Z2PlateRing.point(turn: turn, distance: radius * (band + bandWidth / 2), middle: radius)
-                // Linker Rand des Tellers in Höhe der Unterkante des Worts.
-                let below: CGFloat = min(point.y + half, radius)
-                let edge: CGFloat = radius - chord(radius - below, radius: radius) / 2
-                if width + 3 <= left + edge { return RangeLabel(text: form.text, size: form.size, point: point) }
-            }
-        }
-        return nil
-    }
-
     // MARK: Bezahlseite
 
-    /// Sucherecken um das fotografierte Gericht und die Lage seines Namens über der Zahl, von der Oberkante des Bildschirms.
+    /// Sucherecken um das fotografierte Gericht und die Lage seines Namens, von der Oberkante des Bildschirms.
     struct Finder: Equatable {
         /// Halbe Breite des Rahmens, waagerecht in der Tellermitte.
         let half: CGFloat
@@ -167,7 +129,7 @@ enum Z2BoldPlateLayout {
         let showsCorners: Bool
         /// Mitte des Namensschilds.
         let nameY: CGFloat
-        /// So breit darf es werden; reicht es über die Oberkante, bleibt es zwischen den Ecken.
+        /// So breit darf es werden: Es bleibt zwischen den Ecken.
         let nameWidth: CGFloat
     }
 
@@ -175,25 +137,27 @@ enum Z2BoldPlateLayout {
     static let heroNumberHeight: CGFloat = 52
     static let heroNameHeight: CGFloat = 26
 
-    /// Der Rahmen liegt ganz auf dem Gericht unten in der Mitte (`Z2PaywallHero.boldMeals`). `nil`, wo zwischen Uhrzeit und
-    /// Zahl kein Platz für den Namen ist; dann steht dort nur die Zahl.
-    static func finder(_ hero: Hero, numberY: CGFloat, topInset: CGFloat, showsNumber: Bool = true) -> Finder? {
+    /// Mitte des Schilds mit der Zahl: am unteren Rand des Gerichts, damit seine Mitte frei bleibt; nie unter der Uhrzeit.
+    static func numberY(_ hero: Hero, topInset: CGFloat) -> CGFloat {
+        max(hero.centerY + hero.radius * well - heroNumberHeight / 2 - 4, topInset + 34)
+    }
+
+    /// Der Rahmen liegt ganz auf dem Gericht unten in der Mitte (`Z2PaywallHero.boldMeals`), der Name auf seiner Oberkante, die Zahl
+    /// unten: Dazwischen ist das Gericht frei. `nil`, wo zwischen Uhrzeit und Zahl kein Platz für den Namen ist.
+    static func finder(_ hero: Hero, numberY: CGFloat, topInset: CGFloat) -> Finder? {
         let half: CGFloat = min(hero.radius * 0.4, 130)
+        let highest: CGFloat = topInset + 12 + heroNameHeight / 2
         // Das Gericht wird nach unten breiter: Ab hier liegen beide oberen Ecken darauf.
-        let top: CGFloat = max(hero.centerY + half * 1.03 + 4, topInset + 16)
+        let top: CGFloat = max(hero.centerY + half * 1.03 + 4, highest)
         let food: CGFloat = hero.radius * well - 10
         let bottom: CGFloat = hero.centerY + chord(half, radius: food) / 2
         let above: CGFloat = numberY - heroNumberHeight / 2
-        let showsCorners: Bool = half * 2 >= 224 && top <= above - 8 && bottom >= numberY + 16
-        let nameY: CGFloat = showsNumber ? above - 6 - heroNameHeight / 2 : numberY
-        guard nameY - heroNameHeight / 2 >= topInset + 12 else { return nil }
+        let showsCorners: Bool = half * 2 >= 224 && bottom > above && top + heroNameHeight / 2 + 24 <= above
+        let nameY: CGFloat = showsCorners ? top : highest
+        guard nameY + heroNameHeight / 2 + 4 <= above else { return nil }
         // Ohne Ecken bleibt neben dem Schließen-Knopf Platz.
-        guard showsCorners else {
-            return Finder(half: half, top: top, bottom: bottom, showsCorners: false, nameY: nameY, nameWidth: 220)
-        }
-        let isInside: Bool = nameY - heroNameHeight / 2 >= top + 4
-        return Finder(half: half, top: top, bottom: bottom, showsCorners: true, nameY: nameY,
-                      nameWidth: half * 2 - (isInside ? 16 : finderArm * 2 + 16))
+        return Finder(half: half, top: top, bottom: bottom, showsCorners: showsCorners, nameY: nameY,
+                      nameWidth: showsCorners ? half * 2 - finderArm * 2 - 16 : 180)
     }
 
     struct Hero: Equatable {

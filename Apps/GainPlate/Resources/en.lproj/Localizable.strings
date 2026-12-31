@@ -6111,5 +6111,3 @@
 "look.test.title" = "Design to test";
 "look.test.classic" = "Current";
 "look.test.bold" = "New";
-"look.today.open" = "kcal to go";
-"look.today.goal" = "Your goal: %1$@ to %2$@ kcal.";

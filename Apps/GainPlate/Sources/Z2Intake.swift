@@ -77,15 +77,6 @@ enum Z2Intake {
         return values.rangeHigh == nil ? "gp370.plate.over" : "gp371.plate.over"
     }
 
-    /// Neue Gestaltung: Steht „Zielbereich“ schon mit seiner Linie am Bogen, sagen Zahl und Satz es kürzer. Vorgelesen wird immer
-    /// der volle Text (`accessibilityText`), dort gibt es keinen Bogen.
-    static func boldLabelKey(_ values: Values, namesRange: Bool) -> String {
-        let key: String = plateLabelKey(values)
-        return namesRange && key == "gp374.plate.toRange" ? boldOpenKey : key
-    }
-    static let boldOpenKey = "look.today.open"
-    static let boldGoalKey = "look.today.goal"
-
     /// Vorlesetext (Zahlen schon in der gewählten Einheit, darum `Z2Units.sentence`).
     static func accessibilityText(_ values: Values) -> String {
         let number: String = Z2Units.energyNumber(values.eaten)

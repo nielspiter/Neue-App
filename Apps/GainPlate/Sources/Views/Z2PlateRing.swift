@@ -18,8 +18,8 @@ struct Z2PlateRing: View {
     var showsWords: Bool = false
     /// „Ziel“ unter der Kapsel (Ergebnis). Auf „Heute“ steht der Zielbereich mit seinen Grenzen neben dem Teller.
     var showsGoal: Bool = false
-    /// Neue Gestaltung des Ergebnisses: „Ziel“ steht auf einem eigenen Schild auch auf dem etwas kleineren Teller, die übrigen
-    /// Mahlzeiten sind kräftiger.
+    /// Neue Gestaltung des Ergebnisses: „Ziel“ steht auch auf dem etwas kleineren Teller, aber nur auf der freien Fläche mit Abstand zu
+    /// jedem Stück.
     var isCompactGoal: Bool = false
     /// Kommender Tag: nur ein leerer Rand.
     var isFuture: Bool = false
@@ -68,10 +68,8 @@ struct Z2PlateRing: View {
                 ForEach(plate.planned) { plannedPiece($0) }
             }
             band
-            if showsGoal, !isSmall, !isCompactGoal { goalWord }
+            if showsGoal, !isSmall { goalWord }
             if let segment = plate.segments.first(where: { $0.id == pulled }), !isSmall { pulledPiece(segment) }
-            // Darüber, damit kein Stück das Wort verdeckt.
-            if showsGoal, !isSmall, isCompactGoal { goalWord }
             if isSmall, !isFuture { smallMark }
         }
         .frame(width: side, height: side)
@@ -107,10 +105,27 @@ struct Z2PlateRing: View {
         Z2PlatePiece(start: segment.start, end: segment.end, inset: inset ?? Self.inset(side: side))
     }
 
-    private func strength(_ id: UUID) -> Double { highlighted == nil || highlighted == id ? 1 : (isCompactGoal ? 0.8 : 0.5) }
+    private func strength(_ id: UUID) -> Double { highlighted == nil || highlighted == id ? 1 : 0.5 }
 
     /// Breite der weißen Kante um ein herausgezogenes Stück.
     static func pulledEdge(side: CGFloat) -> CGFloat { max(4, side * 0.024) }
+
+    /// So weit ragt ein herausgezogenes Stück samt weißer Kante auf jeder Seite über den Teller hinaus; 0, wo es darin bleibt.
+    static func pulledOverhang(from start: Double, to end: Double, side: CGFloat, distance: CGFloat, scale wanted: CGFloat) -> EdgeInsets {
+        let scale: CGFloat = pulledScale(wanted, length: end - start)
+        let reach: CGFloat = foodRadius(side: side) * scale
+        let edge: CGFloat = pulledEdge(side: side) / 2 * scale
+        let way: CGPoint = point(turn: (start + end) / 2, distance: distance, middle: 0)
+        // Am weitesten draußen liegen die Spitze, die beiden Ecken oder der Bogen genau oben, rechts, unten, links.
+        let quarters: [Double] = [0, 0.25, 0.5, 0.75, 1].filter { $0 > start && $0 < end }
+        let ends: [CGPoint] = ([start, end] + quarters).map { point(turn: $0, distance: reach, middle: 0) }
+        let xs: [CGFloat] = ends.map(\.x) + [0]
+        let ys: [CGFloat] = ends.map(\.y) + [0]
+        let half: CGFloat = side / 2
+        func over(_ far: CGFloat) -> CGFloat { max(far + edge - half, 0) }
+        return EdgeInsets(top: over(-(ys.min() ?? 0) - way.y), leading: over(-(xs.min() ?? 0) - way.x),
+                          bottom: over((ys.max() ?? 0) + way.y), trailing: over((xs.max() ?? 0) + way.x))
+    }
 
     /// Herausgezogen: das Stück mit weißer Kante und Schatten, längs seiner Winkelhalbierenden nach außen geschoben.
     private func pulledPiece(_ segment: Z2PlateDay.Segment) -> some View {
@@ -272,15 +287,28 @@ struct Z2PlateRing: View {
         let least: CGFloat = isCompactGoal ? 120 : 150
         let share: CGFloat = isCompactGoal ? 0.27 : 0.22
         if let start = plate.bandStart, plate.level != .inside, plate.level != .over, side >= least, wide <= side * share {
-            Text(verbatim: word)
-                .font(.footnote.weight(.semibold))
-                .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
-                .foregroundColor(style.balanceGood.color)
-                .fixedSize()
-                .padding(.horizontal, isCompactGoal ? 5 : 0)
-                .background { if isCompactGoal { Capsule().fill(Z2PlateTone.porcelain.color) } }
-                .position(Self.point(turn: start, distance: side / 2 * (isCompactGoal ? 0.64 : 0.72), middle: side / 2))
+            let turn: Double = isCompactGoal ? Self.compactGoalTurn(start) : start
+            if !isCompactGoal || Self.isGoalFree(plate, turn: turn, side: side, wide: wide) {
+                Text(verbatim: word)
+                    .font(.footnote.weight(.semibold))
+                    .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
+                    .foregroundColor(style.balanceGood.color)
+                    .fixedSize()
+                    .position(Self.point(turn: turn, distance: side / 2 * (isCompactGoal ? Self.compactGoalShare : 0.72), middle: side / 2))
+            }
         }
+    }
+
+    /// Kleinerer Teller: „Ziel“ rückt vom ersten Stück oben rechts weg und liegt ganz in der Mulde.
+    static let compactGoalShare: CGFloat = 0.6
+    static func compactGoalTurn(_ bandStart: Double) -> Double { bandStart - 0.03 }
+
+    /// Bleibt zwischen dem Wort und dem letzten Stück (auch einem geplanten) eine Lücke von mindestens 6 pt?
+    static func isGoalFree(_ plate: Z2PlateDay, turn: Double, side: CGFloat, wide: CGFloat) -> Bool {
+        let last: Double = (plate.segments + plate.planned).map(\.end).max() ?? 0
+        let way: Double = Double(side / 2 * compactGoalShare)
+        let gap: Double = Double(wide / 2 + 6) / way / (2 * .pi)
+        return last <= turn - gap
     }
 
     // MARK: Rechnen

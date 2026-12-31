@@ -41,7 +41,7 @@ final class Z2Gp0348cKjRangeWordsTests: XCTestCase {
         "diary.ofTarget", "diary.rest.range", "gp291.kcalOf", "gp295.kcal.a11y", "gp300.goal.offsets",
         "gp300.goal.suggestion", "gp301.range.onTheWay", "gp302.before", "gp330.toGo", "gp375.range.band", "gp376.range.limits",
         "gx.goal.kcal.value",
-        "gx.history.kcalFrom", "log.counter.a11y", "look.today.goal", "nextcard.remaining.range", "ns.week.dayA11y",
+        "gx.history.kcalFrom", "log.counter.a11y", "nextcard.remaining.range", "ns.week.dayA11y",
         "p8.help.loseSafety.body", "prot4.zahl.preview.today.n", "s2.plate.a11y", "today.span", "training.footer.off",
     ]
 
@@ -175,12 +175,6 @@ final class Z2Gp0348cKjRangeWordsTests: XCTestCase {
         let approx = ApproxDisplay.counterA11y(eaten: 1000, target: 2500, estimate: true)
         XCTAssertEqual(approx, expected("log.counter.a11y", T("one.ca", n(4184)), n(10460)))
         assertBothOnce(approx, [4184, 10460])
-    }
-
-    /// „Dein Ziel: 2.740 bis 3.000 kcal.“ (Heute): Die Zahlen kommen schon umgerechnet, der Satz ändert nur das Wort.
-    func testTodayGoalNamesBothNumbersInKilojoule() {
-        let line = Z2Units.sentence(Z2Intake.boldGoalKey, Z2Units.energyNumber(2740), Z2Units.energyNumber(3000))
-        assertBothOnce(line, [11464, 12552])
     }
 
     /// Vorher rot: „Montag: 1.000 von 10.460 kJ“ (MyWeekView, Vorlesetext je Tag).

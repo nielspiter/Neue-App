@@ -21,8 +21,8 @@ struct Z2IntakeCard: View {
     var onOpenMeal: ((UUID) -> Void)? = nil
     var onCamera: (() -> Void)? = nil
     var onOpenDay: (() -> Void)? = nil
-    /// Neue Gestaltung (`LookVariant.bold`): der Teller so breit wie die Seite, die Zahl immer in seiner weißen Mitte; darunter wie
-    /// bisher der Satz. In Bedienungshilfen-Größen steht die Zahl darüber. Der erste Tag behält die bisherige Ansicht.
+    /// Neue Gestaltung (`LookVariant.bold`): der Teller so breit wie die Seite, die Zahl immer in seiner weißen Mitte; darunter
+    /// ein Satz nur, wenn er etwas Neues sagt. In Bedienungshilfen-Größen steht die Zahl darüber. Der erste Tag behält die bisherige Ansicht.
     var isBold: Bool = false
     @ScaledMetric(relativeTo: .body) private var wordSize: CGFloat = 17
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -93,28 +93,36 @@ struct Z2IntakeCard: View {
 
     private var numberText: String { Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–" }
 
-    /// Steht das Wort „Zielbereich“ am Bogen? Ist er erreicht, sagt es der grüne Satz unter dem ganz grünen Rand.
-    private func namesRange(_ plate: Z2PlateDay, radius: CGFloat) -> Bool {
-        guard plate.level == .below else { return false }
-        let left: CGFloat = max((UIScreen.main.bounds.width - style.pageMargin * 2) / 2 - radius, 0)
-        return Z2BoldPlateLayout.rangeLabel(T("gp376.range.title"), plate: plate, radius: radius, left: left) != nil
-    }
-
     private func boldCard(_ plate: Z2PlateDay) -> some View {
         let radius: CGFloat = Z2BoldPlateLayout.radius(screen: UIScreen.main.bounds.size, bodySize: wordSize)
-        let isNamed: Bool = namesRange(plate, radius: radius)
-        let words: String = Z2Units.sentence(Z2Intake.boldLabelKey(shown, namesRange: isNamed))
+        let words: String = Z2Units.sentence(Z2Intake.plateLabelKey(shown))
         let fit: Z2BoldPlateLayout.NumberFit = Z2BoldPlateLayout.number(numberText, words: words, radius: radius, wordSize: wordSize)
-        return VStack(alignment: .leading, spacing: style.spacing.l) {
+        return VStack(spacing: style.spacing.l) {
             boldPlate(plate, radius: radius, number: (text: numberText, words: words, fit: fit))
-                .overlay(alignment: .topLeading) { if isNamed { boldRangeLabel(plate, radius: radius) } }
                 .padding(.top, Z2BoldPlateLayout.topGap)
-            rangeSentence(bandKey: isNamed ? Z2Intake.boldGoalKey : Self.bandKey)
-                .contentShape(Rectangle())
-                .onTapGesture { onOpenDay?() }
+                // Platz für den Schatten des Tellers.
+                .padding(.bottom, boldNote == nil ? style.spacing.s : 0)
+            if let note = boldNote {
+                line(note.text, isGood: note.isGood)
+                    .multilineTextAlignment(.center)
+                    .contentShape(Rectangle())
+                    .onTapGesture { onOpenDay?() }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .modifier(spokenCard)
+    }
+
+    /// Satz mittig unter dem großen Teller, nur wenn er etwas Neues sagt. Vor dem Zielbereich steht das Ziel schon in der Mitte des
+    /// Tellers und als grüner Bogen an seinem Rand; seine Grenzen nennen die Tagesübersicht und der Vorlesetext.
+    private var boldNote: (text: String, isGood: Bool)? {
+        switch Z2Intake.sentence(shown, planned: planned, reachesProtein: reachesProtein) {
+        case .reached(let key)?: return (text: T(key), isGood: false)
+        case .inside(let low, let high)?:
+            return (text: Z2Units.sentence("gp374.range.inside", Z2Units.energyNumber(low), Z2Units.energyNumber(high)), isGood: true)
+        case .over?: return (text: T(Z2Intake.overSentenceKey), isGood: false)
+        case .band?, nil: return nil
+        }
     }
 
     private func boldPlate(_ plate: Z2PlateDay, radius: CGFloat,
@@ -126,26 +134,6 @@ struct Z2IntakeCard: View {
 
     /// In Bedienungshilfen-Größen klein, dort gehört der Platz der Schrift.
     private var boldLargeTypeRadius: CGFloat { typeSize >= .accessibility3 ? 100 : 130 }
-
-    /// „Zielbereich“ in der freien Ecke links oben, eine feine Linie führt zum grünen Bogen.
-    private func boldRangeLabel(_ plate: Z2PlateDay, radius: CGFloat) -> some View {
-        GeometryReader { geo in
-            let left: CGFloat = max((geo.size.width - radius * 2) / 2, 0)
-            if let label = Z2BoldPlateLayout.rangeLabel(T("gp376.range.title"), plate: plate, radius: radius, left: left) {
-                HStack(spacing: style.spacing.s) {
-                    Text(verbatim: label.text)
-                        .font(.system(size: label.size, weight: .semibold))
-                        .foregroundColor(style.balanceGood.color)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize()
-                    Rectangle().fill(Z2BoldTone.range.color).frame(minWidth: 0, maxWidth: .infinity).frame(height: 1.5)
-                }
-                .frame(width: max(left + label.point.x, 0), height: 40, alignment: .leading)
-                .offset(y: label.point.y - 20)
-            }
-        }
-        .allowsHitTesting(false)
-    }
 
     // MARK: Zielbereich neben dem Teller
 
@@ -268,18 +256,14 @@ struct Z2IntakeCard: View {
         .buttonStyle(.borderless)
     }
 
-    private var sentence: some View { rangeSentence(bandKey: Self.bandKey) }
-
-    /// `bandKey`: der Satz mit den Grenzen; am großen Teller ohne das Wort, das schon am Bogen steht.
-    @ViewBuilder private func rangeSentence(bandKey: String) -> some View {
+    @ViewBuilder private var sentence: some View {
         if isFirstDay {
             line(T("gp374.first.sentence"))
         } else {
             switch Z2Intake.sentence(shown, planned: planned, reachesProtein: reachesProtein) {
             case .reached(let key)?:
                 VStack(alignment: .leading, spacing: 0) {
-                    // Neben dem großen Teller stehen keine Grenzen, darum hier.
-                    if plate == nil || (showsBoldPlate && !typeSize.isAccessibilitySize), let low = shown.rangeLow, let high = shown.rangeHigh { line(Self.bandText(low, high, key: bandKey)) }
+                    if plate == nil, let low = shown.rangeLow, let high = shown.rangeHigh { line(Self.bandText(low, high)) }
                     // Größte Schrift: dasselbe gestrichelte Stück wie auf dem Teller zeigt, wovon der Satz spricht.
                     if typeSize.isAccessibilitySize, plate != nil {
                         Z2PlatePiece(start: 0.9, end: 1.1, inset: 2)
@@ -300,7 +284,7 @@ struct Z2IntakeCard: View {
                 }
             case .band(let low, let high)?:
                 // Größte Schrift: die Grenzen stehen schon als eigene Zeilen unter dem Teller.
-                if plate == nil || !typeSize.isAccessibilitySize { line(Self.bandText(low, high, key: bandKey)) }
+                if plate == nil || !typeSize.isAccessibilitySize { line(Self.bandText(low, high)) }
             case .over?:
                 line(T(Z2Intake.overSentenceKey))
             case nil: EmptyView()
@@ -309,9 +293,8 @@ struct Z2IntakeCard: View {
     }
 
     /// „Dein Zielbereich: 2.740 bis 3.000 kcal.“
-    private static let bandKey = "gp375.range.band"
-    private static func bandText(_ low: Double, _ high: Double, key: String = bandKey) -> String {
-        Z2Units.sentence(key, Z2Units.energyNumber(low), Z2Units.energyNumber(high))
+    private static func bandText(_ low: Double, _ high: Double) -> String {
+        Z2Units.sentence("gp375.range.band", Z2Units.energyNumber(low), Z2Units.energyNumber(high))
     }
 
     private func line(_ text: String, isGood: Bool = false) -> some View {

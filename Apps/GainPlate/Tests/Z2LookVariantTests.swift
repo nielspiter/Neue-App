@@ -1,8 +1,9 @@
+import SwiftUI
 import XCTest
 import PhotoCore
 @testable import GainPlate
 
-/// Neue Gestaltung zum Testen (`LookVariant`): Schalter, Zahl und Beschriftung am großen Teller, Heute-Zeichen, Foto und Zahl
+/// Neue Gestaltung zum Testen (`LookVariant`): Schalter, Zahl am großen Teller, Heute-Zeichen, Foto und Zahl
 /// des Ergebnisses, Bezahlseite; dazu die
 /// Nachbesserungen aus dem Blindvergleich (Satz ohne Worttrennung, Abstand der Stücke) und die Probezeit von 7 Tagen.
 @MainActor
@@ -45,10 +46,10 @@ final class Z2LookVariantTests: XCTestCase {
 
     func testPlateKeepsThePageMarginAndLeavesRoomForTheNutrients() {
         XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 420, height: 912)), 190, accuracy: 0.1)
-        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844)), 171, accuracy: 0.1)
-        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 375, height: 667)), 120, accuracy: 0.1)
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844)), 163.5, accuracy: 0.1)
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 375, height: 667)), 115, accuracy: 0.1)
         XCTAssertGreaterThanOrEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 320, height: 568)), 100)
-        XCTAssertLessThan(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844), bodySize: 23), 170, "große Schrift braucht Platz")
+        XCTAssertLessThan(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844), bodySize: 23), 163, "große Schrift braucht Platz")
         for size in [CGSize(width: 420, height: 912), CGSize(width: 375, height: 812), CGSize(width: 375, height: 667)] {
             let side: CGFloat = Z2BoldPlateLayout.radius(screen: size) * 2
             XCTAssertLessThanOrEqual(side, size.width - 40)
@@ -60,7 +61,7 @@ final class Z2LookVariantTests: XCTestCase {
     func testNumberAlwaysFitsIntoTheMiddle() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let texts = try table(language)
-            for key in ["gp374.plate.toRange", "gp374.plate.eaten", "gp370.plate.left", "gp370.plate.over", "gp371.plate.over", Z2Intake.boldOpenKey] {
+            for key in ["gp374.plate.toRange", "gp374.plate.eaten", "gp370.plate.left", "gp370.plate.over", "gp371.plate.over"] {
                 let words: String = try XCTUnwrap(texts[key], "\(language) \(key)")
                 for radius in [CGFloat(100), 120, 171, 190] {
                     for wordSize in [CGFloat(14), 17, 23] {
@@ -90,41 +91,11 @@ final class Z2LookVariantTests: XCTestCase {
         XCTAssertFalse(Z2BoldPlateLayout.fits(CGSize(width: 60, height: 16), at: .zero, from: 0, to: 1, inner: 90, outer: 150))
     }
 
-    /// „Zielbereich“ steht in jeder Sprache neben dem Teller, ohne ihn zu berühren, und zeigt auf den Bogen.
-    func testRangeLabelHasRoomInEveryLanguage() throws {
-        let day: Z2PlateDay = try plate([530, 370, 600])
-        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
-            let word: String = try XCTUnwrap(try table(language)["gp376.range.title"], language)
-            for (radius, left) in [(CGFloat(190), CGFloat(0)), (171, 4), (161, 6), (120, 47)] {
-                let label = try XCTUnwrap(Z2BoldPlateLayout.rangeLabel(word, plate: day, radius: radius, left: left), "\(language) \(radius)")
-                let turn: Double = Z2BoldPlateLayout.turn(x: label.point.x - radius, y: label.point.y - radius)
-                XCTAssertGreaterThanOrEqual(turn, try XCTUnwrap(day.bandStart))
-                XCTAssertLessThan(turn, 1)
-            }
-        }
-        let over: Z2PlateDay = try plate([3_300])
-        XCTAssertNil(Z2BoldPlateLayout.rangeLabel("Zielbereich", plate: over, radius: 190, left: 0))
-        XCTAssertNil(Z2BoldPlateLayout.rangeLabel("Zielbereich", plate: Z2PlateDay(segments: [], bandStart: nil, bandEnd: nil), radius: 190, left: 0))
-    }
-
-    /// „Zielbereich“ steht nur einmal: am Bogen. Fehlt es dort, sagen Zahl und Satz es wie bisher.
-    func testRangeIsNamedOnlyOnceAroundThePlate() throws {
-        func shown(_ eaten: Double) -> Z2Intake.Values {
-            Z2Intake.Values(goal: 2_870, eaten: eaten, hasEstimates: false, rangeLow: 2_740, rangeHigh: 3_000)
-        }
-        XCTAssertEqual(Z2Intake.boldLabelKey(shown(1_500), namesRange: true), Z2Intake.boldOpenKey)
-        XCTAssertEqual(Z2Intake.boldLabelKey(shown(1_500), namesRange: false), "gp374.plate.toRange")
-        XCTAssertEqual(Z2Intake.boldLabelKey(shown(2_800), namesRange: true), "gp374.plate.eaten")
-        XCTAssertEqual(Z2Intake.boldLabelKey(shown(3_300), namesRange: false), "gp371.plate.over")
-        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
-            let texts = try table(language)
-            let range: String = try XCTUnwrap(texts["gp376.range.title"], language).lowercased()
-            let open: String = try XCTUnwrap(texts[Z2Intake.boldOpenKey], language)
-            let goal: String = try XCTUnwrap(texts[Z2Intake.boldGoalKey], language)
-            XCTAssertTrue(open.contains("kcal"), language)
-            XCTAssertTrue(goal.contains("%1$@") && goal.contains("%2$@") && goal.contains("kcal"), language)
-            XCTAssertFalse(open.lowercased().contains(range) || goal.lowercased().contains(range), language)
-        }
+    /// „Zielbereich“ steht einmal am großen Teller, in seiner Mitte: „kcal bis zum Zielbereich“.
+    func testRangeIsNamedInTheMiddleOfThePlate() throws {
+        let open = Z2Intake.Values(goal: 2_870, eaten: 1_500, hasEstimates: false, rangeLow: 2_740, rangeHigh: 3_000)
+        XCTAssertEqual(Z2Intake.plateLabelKey(open), "gp374.plate.toRange")
+        XCTAssertEqual(try table("de")["gp374.plate.toRange"], "kcal bis zum Zielbereich")
     }
 
     /// Das Zeichen für heute folgt dem Stand; vergangene Tage behalten ihre Wertung.
@@ -158,15 +129,40 @@ final class Z2LookVariantTests: XCTestCase {
         XCTAssertLessThan(MealResultView.boldPlateSide(screenWidth: 420), MealResultView.plateSide)
     }
 
-    /// Das neue Stück bleibt mit seiner weißen Kante im Seitenrand, wohin es auch zeigt, und ist trotzdem größer als sein Platz.
+    /// Das neue Stück bleibt mit seiner weißen Kante im Platz, den die Seite ihm lässt, wohin es auch zeigt, und ist so groß wie bisher.
     func testNewPieceStaysInsideThePageMargin() {
         for width in [CGFloat(375), 390, 440] {
             let side: CGFloat = MealResultView.boldPlateSide(screenWidth: width)
-            let scale: CGFloat = MealResultView.boldPulledScale(side: side)
-            let piece: CGFloat = Z2PlateRing.foodRadius(side: side) + Z2PlateRing.pulledEdge(side: side) / 2
-            XCTAssertLessThanOrEqual(piece * scale + MealResultView.boldPullDistance, side / 2 + 0.01)
-            XCTAssertGreaterThan(scale, 1.05)
+            let scale: CGFloat = MealResultView.boldPulledScale
+            let reach: CGFloat = Z2PlateRing.foodRadius(side: side) * scale
+            let edge: CGFloat = Z2PlateRing.pulledEdge(side: side) / 2 * scale
+            for start in stride(from: 0.0, through: 0.8, by: 0.05) {
+                let end: Double = start + 0.2
+                let over: EdgeInsets = Z2PlateRing.pulledOverhang(from: start, to: end, side: side,
+                                                                  distance: MealResultView.boldPullDistance, scale: scale)
+                let way: CGPoint = Z2PlateRing.point(turn: (start + end) / 2, distance: MealResultView.boldPullDistance, middle: 0)
+                for step in 0...40 {
+                    let turn: Double = start + 0.2 * Double(step) / 40
+                    let rim: CGPoint = Z2PlateRing.point(turn: turn, distance: reach, middle: 0)
+                    XCTAssertLessThanOrEqual(rim.x + way.x + edge, side / 2 + over.trailing + 0.01, "\(width) \(turn)")
+                    XCTAssertLessThanOrEqual(-(rim.x + way.x) + edge, side / 2 + over.leading + 0.01, "\(width) \(turn)")
+                    XCTAssertLessThanOrEqual(rim.y + way.y + edge, side / 2 + over.bottom + 0.01, "\(width) \(turn)")
+                }
+            }
         }
+        let old: CGFloat = Z2PlateRing.foodRadius(side: MealResultView.plateSide) * MealResultView.pulledScale
+        let new: CGFloat = Z2PlateRing.foodRadius(side: MealResultView.boldPlateSide(screenWidth: 420)) * MealResultView.boldPulledScale
+        XCTAssertGreaterThan(new, old * 0.92, "so groß wie in der bisherigen Gestaltung")
+    }
+
+    /// „Ziel“ steht nur auf der freien Fläche: nicht neben einem Stück, das bis dorthin reicht.
+    func testGoalWordKeepsItsDistanceToThePieces() throws {
+        let turn: Double = Z2PlateRing.compactGoalTurn(2_740.0 / 3_000)
+        XCTAssertTrue(Z2PlateRing.isGoalFree(try plate([530, 370, 600]), turn: turn, side: 140, wide: 26))
+        XCTAssertFalse(Z2PlateRing.isGoalFree(try plate([2_600]), turn: turn, side: 140, wide: 26))
+        XCTAssertFalse(Z2PlateRing.isGoalFree(try plate([530], planned: [2_100]), turn: turn, side: 140, wide: 26))
+        let word: CGPoint = Z2PlateRing.point(turn: turn, distance: 70 * Z2PlateRing.compactGoalShare, middle: 0)
+        XCTAssertLessThan(word.x + 13, -6, "Abstand zum ersten Stück rechts der Mitte")
     }
 
     /// Sucherecken und Name liegen auf dem fotografierten Gericht, auf dem iPhone SE nur der Name; ohne Platz entfällt beides.
@@ -174,7 +170,7 @@ final class Z2LookVariantTests: XCTestCase {
         let dish: Z2PlateDay.Segment = try XCTUnwrap(Z2PaywallHero.boldPlate()).segments[2]
         for (bottom, inset) in [(CGFloat(400), CGFloat(59)), (300, 47), (212, 20)] {
             let hero: Z2BoldPlateLayout.Hero = Z2BoldPlateLayout.hero(bottom: bottom)
-            let numberY: CGFloat = hero.centerY + hero.radius * 0.57
+            let numberY: CGFloat = Z2BoldPlateLayout.numberY(hero, topInset: inset)
             let finder = try XCTUnwrap(Z2BoldPlateLayout.finder(hero, numberY: numberY, topInset: inset), "\(bottom)")
             XCTAssertEqual(finder.showsCorners, bottom > 212)
             for x in [-finder.half, finder.half] where finder.showsCorners {
@@ -186,6 +182,10 @@ final class Z2LookVariantTests: XCTestCase {
             }
             XCTAssertLessThan(finder.nameY + Z2BoldPlateLayout.heroNameHeight / 2, numberY - Z2BoldPlateLayout.heroNumberHeight / 2)
             XCTAssertGreaterThan(finder.nameWidth, 90)
+            // Zwischen Name und Zahl bleibt das Gericht frei.
+            let free: CGFloat = numberY - Z2BoldPlateLayout.heroNumberHeight / 2 - finder.nameY - Z2BoldPlateLayout.heroNameHeight / 2
+            XCTAssertGreaterThan(free, 45, "\(bottom)")
+            XCTAssertLessThan(numberY + Z2BoldPlateLayout.heroNumberHeight / 2, hero.centerY + hero.radius * Z2BoldPlateLayout.well)
         }
         XCTAssertNil(Z2BoldPlateLayout.finder(Z2BoldPlateLayout.hero(bottom: 126), numberY: 54, topInset: 20))
     }
