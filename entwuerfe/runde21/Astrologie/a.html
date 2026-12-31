@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+// a: Der Winkel als gefülltes Feld zwischen zwei benannten Körpern
+const SH=se?270:348,boden=se?48:60,cy=SH-boden,d=se?168:208,cx=se?158:182,r=se?46:58
+const P=(g,q)=>[cx+q*Math.cos(g*Math.PI/180),cy-q*Math.sin(g*Math.PI/180)],M=P(122.5,d),S=P(2.5,d)
+const T=P(56,d*.5)
+const bild=`<svg width=${W} height=${SH} style="display:block;flex:none"><rect width=${W} height=${cy} fill=#1B2350 /><rect y=${cy} width=${W} height=${boden} fill=#E9EDF7 />
+<path d="M${cx} ${cy}L${M}A${d} ${d} 0 0 1 ${S}Z" fill=#35449A />${mond(M[0],M[1],r)}
+<circle cx=${S[0]} cy=${S[1]} r=${se?11:14} fill=#F47B2B />
+<text x=${M[0]+r+(se?8:10)} y=${M[1]-r*.62-(se?6:4)} fill=#fff font-size=17 font-weight=600>Mond heute</text>
+<text x=${T[0]} y=${T[1]} fill=#fff text-anchor=middle font-size=${se?24:32} font-weight=600 style="letter-spacing:-.02em">günstig</text><text x=${T[0]} y=${T[1]+(se?21:26)} fill=#fff text-anchor=middle font-size=${se?15:17}>120° dazwischen</text>
+<circle cx=${cx} cy=${cy} r=7 fill=#1B2350 stroke=#fff stroke-width=2.500 /><text x=${cx} y=${cy+27} text-anchor=middle font-size=15 font-weight=600 fill=#111318>Du</text>
+<text x=${W-20} y=${cy+(se?21:28)} text-anchor=end font-size=${se?15:17} font-weight=600 fill=#A84306>Dein Geburts-Saturn</text><text x=${W-20} y=${cy+(se?39:48)} text-anchor=end font-size=${se?13:14} fill=#4A5164>Stand von 1992</text></svg>`
+document.body.innerHTML+=sb()+`<div class=g style="padding-top:${se?28:64}px"><div class="t15 m">${datum}</div><h1 style="margin:4px 0 ${se?12:18}px">${satz}</h1></div>${bild}
+<div class=g style="padding-top:${se?8:14}px"><div class=z><div><div class=b>Gut für Ausdauer</div><div class="t15 m">Warum, und alle Tipps für heute</div></div>${pf}</div>${se?'':`<div style="border-top:1px solid #E4E8F0;margin-top:9px">${tipps}</div>`}<div style="margin-top:${se?8:10}px">${knopf}</div><div class=h style="margin-top:12px">${hinweis}</div></div>`+tab+home
+</script>

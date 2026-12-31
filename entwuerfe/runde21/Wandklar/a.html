@@ -1,0 +1,12 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>a: Ein Foto, zwei Kringel</title><link rel=stylesheet href=gemeinsam.css><body><script src=ringe.js></script><script src=gemeinsam.js></script><script>
+document.body.innerHTML=sb+`<div id=f class=foto style="flex:1;min-height:0"></div>
+<div class=c><h1 style="font-size:${se?26:33}px;line-height:${se?31:39}px;margin-top:${se?12:18}px">Im Wohnzimmer wirkt<br>der Fleck größer</h1>
+<p style="margin:${se?4:8}px 0 ${se?9:14}px"><span class=w>Bald handeln</span> <span class=m>· aus Fotos, nicht gemessen</span></p>
+${box}
+${se?'<div style="height:10px"></div>':`<div class=z style="margin:6px 0 4px">Nächstes Kontrollfoto am 7. Januar<span class=m>${pf}</span></div>`}
+<div class=k style="margin-bottom:${se?8:12}px">Mängelanzeige schreiben</div></div>`+tab+home
+const f=document.getElementById('f'),h=f.clientHeight,top0=se?26:62
+const s=Math.max((h-top0-(se?14:26))/(0.268*1536),se?.41:.5),ox=(se?.36:.42)*W-.386*1024*s,oy=top0+4-.2519*1536*s,[X,Y]=lage(s,Math.min(0,ox),oy)
+f.innerHTML=`<img src=murento-ecke-3.jpg style="width:${1024*s}px;left:${Math.min(0,ox)}px;top:${oy}px"><svg width=${W} height=${h}>${alt(weg(R.alt,X,Y))}${neu(weg(R.neu,X,Y))}</svg>
+<div class=tag style="left:${X(.385)}px;top:${Y(.345)-15}px;color:#0369A1">24. Dez.</div><div class=tag style="left:${X(.50)}px;top:${Y(.435)-15}px;background:#0EA5E9;color:#0F1217">Heute</div>`
+</script>

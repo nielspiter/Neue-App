@@ -1,0 +1,10 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>b: Zwei echte Fotos nebeneinander</title><link rel=stylesheet href=gemeinsam.css><body><script src=ringe.js></script><script src=gemeinsam.js></script><script>
+document.body.innerHTML=sb+`<div class=c style="padding-top:${se?28:70}px"><h1 style="font-size:${se?26:33}px;line-height:${se?31:39}px">Nicht selbst entfernen,<br>Fachfirma holen</h1>
+<p style="margin:${se?5:10}px 0 ${se?11:18}px">Bei dir wohnen empfindliche Menschen: Nutzt das Wohnzimmer möglichst wenig.</p></div>
+<div id=f style="flex:1;min-height:0;display:flex;gap:3px"><div class=foto style="flex:1"></div><div class=foto style="flex:1"></div></div>
+<div class=c><p class=b style="margin-top:${se?9:16}px;font-size:${se?17:19}px;line-height:${se?22:25}px">Der Fleck im Wohnzimmer wirkt größer</p><p style="margin:${se?0:3}px 0 ${se?10:0}px"><span class=w>Bald handeln</span> <span class=m>· aus Fotos, nicht gemessen</span></p>
+${se?'':`<div class=z style="margin:6px 0 4px">Nächstes Kontrollfoto am 7. Januar<span class=m>${pf}</span></div>`}
+<div class=k style="margin-bottom:${se?8:12}px">Mängelanzeige schreiben</div></div>`+tab+home
+;[...document.querySelectorAll('.foto')].forEach((f,i)=>{const w=f.clientWidth,h=f.clientHeight,s=Math.min((w-24)/(.339*1024),(h-60)/(.268*1536)),ox=Math.min(0,w/2-.386*1024*s),oy=(h+(se?34:4))/2-.386*1536*s,[X,Y]=lage(s,ox,oy)
+f.innerHTML=`<img src=murento-ecke-${i+2}.jpg style="width:${1024*s}px;left:${ox}px;top:${oy}px"><svg width=${w} height=${h}>${neu(weg(i?R.neu:R.alt,X,Y))}</svg><div class=tag style="left:${i?12:20}px;top:12px">${i?'Heute':'24. Dez.'}</div>`})
+</script>

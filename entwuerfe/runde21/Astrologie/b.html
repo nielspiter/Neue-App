@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+// b: Der echte Mond von heute trägt den Satz; der Winkel steht als Satz mit orangem Punkt darunter
+const r=se?78:148,SH=se?370:592,my=se?208:362
+document.body.innerHTML+=`<div style="position:relative;background:#1B2350;color:#fff;height:${SH}px;flex:none">${sb(1)}<svg width=${W} height=${SH} style="position:absolute;inset:0">${mond(W/2,my,r)}</svg>
+<div class=g style="position:relative;padding-top:${se?28:64}px"><div class=t15 style="color:#CBD3F3">${datum}</div><h1 style="margin-top:4px">${satz}</h1></div>
+<div style="position:absolute;left:20px;right:20px;top:${my+r+(se?12:18)}px;text-align:center"><div class=b>Der Mond, jetzt 46° hoch im Osten</div><div class=t15 style="color:#fff;margin-top:5px;display:flex;align-items:center;justify-content:center;gap:7px"><i style="width:12px;height:12px;border-radius:6px;background:#F47B2B;flex:none"></i>Günstig zu deinem Geburts-Saturn${ic('<path d="M9 5l7 7-7 7"/>',16)}</div></div></div>
+<div class=g style="padding-top:${se?6:10}px">${tipps}<div style="margin-top:${se?8:12}px">${knopf}</div><div class=h style="margin-top:12px">${hinweis}</div></div>`+tab+home
+</script>
