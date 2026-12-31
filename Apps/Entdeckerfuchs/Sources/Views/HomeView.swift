@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var reader = ReadAloud()
     @State private var waiting: [URL] = []
     @State private var today = Date()
@@ -21,7 +22,7 @@ struct HomeView: View {
     private var solution: Find? {
         finds.first { Calendar.current.isDate($0.date, inSameDayAs: today) && mission.isMet(by: $0) }
     }
-    private var asleep: Bool { !core.purchases.hasAccess && DailyAllowance.left(now: today) == 0 }
+    private var asleep: Bool { ShotArgs.flag("shotAsleep") || !core.purchases.hasAccess && DailyAllowance.left(now: today) == 0 }
 
     var body: some View {
         let solution = self.solution
@@ -30,6 +31,10 @@ struct HomeView: View {
         GeometryReader { proxy in
             if typeSize.isAccessibilitySize {
                 bigPage(speech, solution, size: proxy.size)
+            } else if LookVariant.isBold(lookRaw, typeSize) {
+                BoldStart(speech: speech, dot: solution == nil ? mission.dotColor : nil, finds: others(than: solution, limit: 3),
+                          solution: solution, asleep: asleep, waiting: waiting, reader: reader, size: proxy.size,
+                          onDiscover: onDiscover, onParents: onParents)
             } else {
                 page(speech, solution, size: proxy.size)
             }
@@ -37,7 +42,7 @@ struct HomeView: View {
         .background { SkyAndEarth() }
         .topBar(.burrowSky)
         .followsTheDay($today)
-        .onAppear { waiting = PendingPhotos.all() }
+        .onAppear { waiting = ShotArgs.flag("shotWaiting") ? [URL(fileURLWithPath: "/1.jpg"), URL(fileURLWithPath: "/2.jpg")] : PendingPhotos.all() }
         .onDisappear { reader.stop() }
     }
 
@@ -135,8 +140,8 @@ struct HomeView: View {
         }
     }
 
-    private func others(than solution: Find?) -> [Find] {
-        Array(finds.filter { $0.persistentModelID != solution?.persistentModelID }.prefix(2))
+    private func others(than solution: Find?, limit: Int = 2) -> [Find] {
+        Array(finds.filter { $0.persistentModelID != solution?.persistentModelID }.prefix(limit))
     }
 }
 

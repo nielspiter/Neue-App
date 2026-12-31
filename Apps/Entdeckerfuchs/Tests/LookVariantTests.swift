@@ -1,0 +1,100 @@
+import SwiftUI
+import UIKit
+import XCTest
+import PhotoCore
+@testable import Entdeckerfuchs
+
+/// Neue Gestaltung (`LookVariant.bold`) und die Zeile über dem Namen.
+@MainActor
+final class LookVariantTests: XCTestCase {
+    private func demo() throws -> FindAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFind", withExtension: "json"))
+        return try JSONDecoder().decode(FindAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
+        XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true), "App Store")
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false), "zweite Sperre")
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic)
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+        XCTAssertFalse(LookVariant.isBold("bold", .accessibility1), "große Schrift: bisheriger Aufbau")
+        XCTAssertFalse(LookVariant.isBold("classic", .large))
+        XCTAssertTrue(ParentsView.keysToDelete.contains(LookVariant.storageKey))
+    }
+
+    /// „Sicher“ über dem Namen einer gefährlichen Sache läse ein Kind als „ungefährlich“.
+    func testNoWordForSureBesideAWarning() throws {
+        // Ein Ding, kein Tier: Bei Tieren gilt statt des Schilds der feste Satz „nur anschauen“.
+        var find = try demo().renamed(to: "Schere")
+        find.origin = nil
+        find.subjectKind = "thing"
+        find.category = FindCategory.home.rawValue
+        find.traits = []
+        for level in [SafetyLevel.askAdult, .keepAway] {
+            find.safety = level.rawValue
+            XCTAssertTrue(find.effectiveSafety.isAlarm)
+            for certainty in [Certainty.sure, .fairlySure] {
+                find.confidence = certainty.rawValue
+                XCTAssertNil(find.nameLead(confirmed: false), "\(level) \(certainty)")
+                let text = Find(analysis: find, photo: nil).certaintyText
+                XCTAssertFalse(text.contains(certainty.title), text)
+            }
+            find.confidence = Certainty.guess.rawValue
+            XCTAssertNotNil(find.nameLead(confirmed: false), "Geraten bleibt auch unter dem Schild ehrlich")
+        }
+    }
+
+    func testSureAlwaysSaysThatTheNameIsMeant() throws {
+        let alone: Set<String> = ["sicher", "ziemlich sicher", "sure", "fairly sure", "sûr", "assez sûr", "seguro", "bastante seguro",
+                                  "sicuro", "abbastanza sicuro", "zeker", "vrij zeker"]
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            for key in ["certainty.sure", "certainty.fairly_sure"] {
+                let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertFalse(alone.contains(text.lowercased()), "\(code): \(text)")
+            }
+        }
+    }
+
+    func testColourSpotOnlyForColourTasks() {
+        let spots = Mission.all.filter { $0.dotColor != nil }.map(\.id)
+        XCTAssertEqual(Set(spots), ["in.red", "in.blue", "in.yellow", "in.green", "red", "yellow"])
+        XCTAssertEqual(Mission.all.first { $0.id == "in.blue" }?.dotColor, .blue)
+    }
+
+    /// Fuchs, Knopf und Kammer liegen untereinander, von iPhone SE bis zum größten iPhone.
+    func testStartSceneFits() {
+        for height in stride(from: CGFloat(350), through: 700, by: 10) {
+            let plan = StartScene(height: height)
+            XCTAssertGreaterThanOrEqual(plan.foxHeight, 78, "\(height)")
+            XCTAssertGreaterThanOrEqual(plan.button, 100, "\(height)")
+            XCTAssertGreaterThan(plan.buttonTop - plan.ring, plan.hill, "\(height)")
+            XCTAssertGreaterThan(plan.roomTop, plan.buttonTop + plan.button + plan.ring, "\(height)")
+            XCTAssertLessThan(plan.roomTop + plan.roomHeight, height, "\(height)")
+        }
+    }
+
+    func testDangerSignsMatchTheSentence() {
+        XCTAssertEqual(DangerSign.all(for: .askAdult), [.noHands, .noMouth, .adult])
+        XCTAssertEqual(DangerSign.all(for: .keepAway), [.noHands, .adult])
+        XCTAssertTrue(DangerSign.all(for: .none).isEmpty)
+        for sign in [DangerSign.noHands, .noMouth, .adult] { XCTAssertNotNil(UIImage(systemName: sign.symbol), sign.symbol) }
+    }
+
+    /// Kein Wort des Schutzsatzes geht verloren, in keiner Sprache.
+    func testWarningKeepsEveryWord() {
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            for level in [SafetyLevel.askAdult, .keepAway, .dontEat] {
+                let note = bundle.localizedString(forKey: "safety.\(level.rawValue).note", value: nil, table: nil)
+                let parts = DangerHeader.split(note)
+                let whole = [parts.head, parts.rest].compactMap { $0 }.joined(separator: " ")
+                XCTAssertEqual(whole, note, code)
+                if level == .dontEat { XCTAssertNil(parts.head, code) } else { XCTAssertNotNil(parts.head, code) }
+            }
+        }
+        XCTAssertNotNil(DangerHeader.words(for: "Wir gucken nur.").head)
+    }
+}

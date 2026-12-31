@@ -8,6 +8,7 @@ struct FindResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var reader = ReadAloud()
 
     let image: UIImage
@@ -69,8 +70,15 @@ struct FindResultView: View {
         }
     }
 
+    /// Neue Gestaltung (nur Testversionen, nicht bei sehr großer Schrift).
+    private var isBold: Bool { LookVariant.isBold(lookRaw, typeSize) }
+
+    @ViewBuilder private var page: some View {
+        if isBold, analysis.effectiveSafety.isAlarm { dangerPage } else { resultPage }
+    }
+
     private var result: some View {
-        resultPage
+        page
         .topBar(.burrowSky)
         .overlay(alignment: .topTrailing) {
             CloseButton { onDone(false) }.padding(.trailing, 20).padding(.top, 2)
@@ -224,16 +232,20 @@ struct FindResultView: View {
         if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
     }
 
-    private var title: some View {
+    private var title: some View { title(scale: 1) }
+
+    private func title(scale: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(hidesName ? analysis.certainty.title : analysis.certainty.lead(name: analysis.name, displayName: analysis.displayName))
-                .font(.fox(.callout, .bold))
-                .foregroundStyle(Color.foxQuiet)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .fixedSize(horizontal: false, vertical: true)
+            if let lead = analysis.nameLead(confirmed: lookAnswer == true) {
+                Text(lead)
+                    .font(.fox(.callout, .bold))
+                    .foregroundStyle(Color.foxQuiet)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Bricht nie mitten im Wort um: Erst wird der Name kleiner, dann nimmt er eine zweite Zeile.
             Text(shownName)
-                .font(.system(size: nameSize, weight: .heavy, design: .rounded))
+                .font(.system(size: nameSize * scale, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color.foxInk)
                 .lineLimit(shownName.contains(" ") ? 2 : 1)
                 .minimumScaleFactor(0.4)
@@ -246,30 +258,135 @@ struct FindResultView: View {
     /// Der KI-Hinweis und klein darunter „Das stimmt nicht“.
     private var honesty: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("result.ai"))
-                .font(.fox(.footnote, .semibold))
-                .foregroundStyle(Color.foxQuiet)
-                .fixedSize(horizontal: false, vertical: true)
-            Button { showWrong = true } label: {
-                Text(T("result.wrong"))
-                    .font(.fox(.footnote, .bold))
-                    .underline()
-                    .foregroundStyle(Color.foxQuiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+            aiNote
+            if isBold {
+                WrongButton { showWrong = true }.padding(.top, 10)
+            } else {
+                wrongLink
             }
-            .buttonStyle(.plain)
         }
     }
 
-    @ViewBuilder private var explanation: some View {
+    private var wrongLink: some View {
+        Button { showWrong = true } label: {
+            Text(T("result.wrong"))
+                .font(.fox(.footnote, .bold))
+                .underline()
+                .foregroundStyle(Color.foxQuiet)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Gefahr (neue Gestaltung)
+
+    /// Zuerst die Warnung mit Zeichen, die ein Kind ohne Lesen versteht, darunter der Fund und sein Name.
+    /// Wie auf der bisherigen Seite: Erst wird alles kleiner, zuletzt rollt die Seite.
+    private var dangerPage: some View {
+        GeometryReader { area in
+            ViewThatFits(in: .vertical) {
+                dangerCard(.large)
+                dangerCard(.medium)
+                dangerCard(.small)
+                ScrollView { dangerCard(.small) }.scrollIndicators(.hidden)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .background(Color.earth)
+    }
+
+    private func dangerCard(_ measure: DangerSize) -> some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: measure.gap) {
+                DangerHeader(note: analysis.safetyText ?? "", measure: measure, scale: nameSize / 40)
+                DangerSigns(signs: DangerSign.all(for: analysis.effectiveSafety), size: measure.sign)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, isDemo ? 50 : 2)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.burrowSky)
+            dangerStage(measure)
+            FoldRooms(seed: 6, spacing: measure.gap, top: measure.gap + 12, bottom: 14, hasTunnel: false) {
+                title(scale: measure.words)
+                if asksFirst { question } else { explanation(scale: measure.words) }
+                dangerButtons
+                aiNote
+            }
+            .padding(.horizontal, 12)
+        }
+        .padding(.bottom, measure.gap)
+        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
+    }
+
+    /// Der Fuchs hält Abstand, der Fund liegt im Warnring.
+    private func dangerStage(_ measure: DangerSize) -> some View {
+        let sky = measure.stage - HillStage<EmptyView>.depth
+        let pose = FoxView.Pose.sit
+        let fox = sky * 0.94 * pose.box.width / pose.box.height
+        return HillStage(height: measure.stage, tufts: [0.03, 0.09, 0.9, 0.97]) {
+            HStack(alignment: .bottom, spacing: 0) {
+                FoxView(pose: pose, width: fox, look: CGPoint(x: 1, y: 0.2))
+                    .padding(.bottom, -6)
+                Spacer(minLength: 12)
+                dangerFind(side: sky * 0.92)
+            }
+            .padding(.horizontal, 26)
+        }
+    }
+
+    private func dangerFind(side: CGFloat) -> some View {
+        Group {
+            if let sticker {
+                StickerImage(image: sticker.image, size: side * 0.66)
+            } else {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: side, height: side)
+            }
+        }
+        .frame(width: side, height: side)
+        .background(Color.room)
+        .clipShape(Circle())
+        .overlay { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) }
+        .accessibilityElement()
+        .accessibilityLabel(shownName)
+        .accessibilityAddTraits(.isImage)
+    }
+
+    /// Passen beide Knöpfe nicht nebeneinander, stehen sie untereinander.
+    private var dangerButtons: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                ReadCapsule(reader: reader, parts: readParts).fixedSize()
+                WrongButton { showWrong = true }.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                ReadCapsule(reader: reader, parts: readParts)
+                WrongButton { showWrong = true }
+            }
+        }
+    }
+
+    private var aiNote: some View {
+        Text(T("result.ai"))
+            .font(.fox(.footnote, .semibold))
+            .foregroundStyle(Color.foxQuiet)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var explanation: some View { explanation(scale: 1) }
+
+    @ViewBuilder private func explanation(scale: CGFloat) -> some View {
         // Sehr große Schrift: jeder Satz für sich, damit nur ganze Sätze über dem Knopf stehen.
         let sentences = Array(analysis.explanation.prefix(2))
         let blocks = typeSize.isAccessibilitySize || sentences.isEmpty ? sentences : [sentences.joined(separator: " ")]
         ForEach(blocks, id: \.self) { block in
             Text(block)
-                .font(.system(size: textSize, weight: .semibold, design: .rounded))
+                .font(.system(size: textSize * scale, weight: .semibold, design: .rounded))
                 .lineSpacing(2)
                 .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)

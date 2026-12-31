@@ -87,6 +87,16 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
 - **Vor dem Hochladen das Rezept `kids` veröffentlichen** (`proxy/src/recipes/kids.ts`, neue Felder `group` und `lexicon_id`, keine Aufgaben mehr).
   Die App verträgt auch die alte Fassung, und das neue Rezept verträgt alte Apps.
 
+## Neue Gestaltung zum Testen
+- **Start:** Aufgabe groß mit Farbfleck (nur bei reinen Farbaufgaben, `Mission.dotColor`), „Vorlesen“ oben links, Schutzsatz fett mit Zeichen,
+  Fuchs auf der Wiese, großer runder Foto-Knopf, darunter die Kammer mit den letzten Funden oder den wartenden Fotos.
+- **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, der ganze Schutzsatz, Zeichen passend zur Stufe (`DangerSign`), dann Fund und Name.
+- Harmlose Funde: Seite wie bisher, „Das stimmt nicht“ als Knopf. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
+- Umschalten: Elternbereich, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+  Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
+In beiden Fassungen: Neben einem Warnschild steht nie „sicher“ über dem Namen (`FindAnalysis.nameLead`), sonst „Sicher erkannt“.
+
 ## Fotos vor dem Store
 Alle Beispielfotos sind gemeinfrei, unter Unsplash-Lizenz oder mit KI erzeugt (Taschenuhr, Stuhl; `Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
 - **Bagger oder Spielzeugauto:** seitlich, freigestellt; zeigt, dass die App nicht nur Natur kann.

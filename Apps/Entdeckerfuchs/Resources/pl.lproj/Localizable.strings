@@ -110,8 +110,8 @@
 "sleep.title" = "Lis śpi";
 "sleep.body" = "Dziś obejrzał już zdjęcia (%d). Jutro znów się obudzi! Nora i quiz działają zawsze.";
 "sleep.parents" = "Dla rodziców";
-"certainty.sure" = "Na pewno";
-"certainty.fairly_sure" = "Raczej tak";
+"certainty.sure" = "Na pewno rozpoznane";
+"certainty.fairly_sure" = "Raczej rozpoznane";
 "certainty.guess" = "Zgaduję";
 "result.look.no" = "Dzięki! W takim razie to może być %@.";
 "result.look.noAlt" = "Dzięki! W takim razie nie wiem na pewno. Zapytaj dorosłego.";
@@ -134,7 +134,7 @@
 "result.saved" = "Jest w norze!";
 "result.again" = "Jeszcze coś";
 "result.done" = "Do nory";
-"result.lead.sure" = "Na pewno: %@";
+"result.lead.sure" = "Na pewno rozpoznane: %@";
 "result.lead.fairly_sure" = "Raczej: %@";
 "result.lead.guess" = "Tylko zgaduję: %@";
 "result.unsure.title" = "Nie jestem pewien";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Nie zapisano";
 "save.failed.text" = "Może brakuje miejsca. Dorosły może je zwolnić, potem spróbuj ponownie.";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

@@ -92,6 +92,14 @@ struct FindAnalysis: Codable, Hashable {
         certainty == .guess && origin == nil && !confirmed && !effectiveSafety.isAlarm
     }
 
+    /// Zeile über dem Namen: wie gut der Name erkannt ist. Neben einem Warnschild fehlt sie, sobald sie „sicher“ sagen würde:
+    /// Ein Kind läse das als „ungefährlich“. „Nur geraten“ bleibt auch dort stehen.
+    func nameLead(confirmed: Bool) -> String? {
+        if hidesName(confirmed: confirmed) { return certainty.title }
+        if effectiveSafety.isAlarm, certainty != .guess { return nil }
+        return certainty.lead(name: name, displayName: displayName)
+    }
+
     /// Sicherheitsstufe der App. Ohne Hinweis bleibt nur, was sicher harmlos ist (`isSurelyHarmless`). Alles andere heißt mindestens
     /// „Erst einen Erwachsenen fragen“; Regeln und Warnliste verschärfen das bei erkannter Gefahr.
     var effectiveSafety: SafetyLevel {
@@ -281,7 +289,7 @@ enum Certainty: String, CaseIterable {
 
     var title: String { T("certainty.\(rawValue)") }
 
-    /// Zeile über dem Namen: „Ziemlich sicher ein“. Fehlt der Artikel (oder kennt ihn die Sprache nicht), steht nur die Sicherheit da.
+    /// Zeile über dem Namen: „Ziemlich sicher erkannt: ein“. Fehlt der Artikel (oder kennt ihn die Sprache nicht), steht nur die Sicherheit da.
     func lead(name: String, displayName: String) -> String {
         guard let article = Self.article(name: name, displayName: displayName) else { return title }
         switch self {
@@ -619,7 +627,11 @@ final class Find {
         switch confidenceRaw {
         case FindAnalysis.NameOrigin.family.rawValue: return T("detail.byFamily")
         case FindAnalysis.NameOrigin.unknown.rawValue: return T("detail.unknown")
-        default: return (Certainty(rawValue: confidenceRaw) ?? .guess).title + ". " + T("result.ai")
+        default:
+            let certainty = Certainty(rawValue: confidenceRaw) ?? .guess
+            // Neben einem Warnschild steht nirgends „sicher“ (siehe `FindAnalysis.nameLead`).
+            if certainty != .guess, let analysis, analysis.effectiveSafety.isAlarm { return T("result.ai") }
+            return certainty.title + ". " + T("result.ai")
         }
     }
 

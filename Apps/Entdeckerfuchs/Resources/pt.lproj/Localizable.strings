@@ -110,8 +110,8 @@
 "sleep.title" = "A raposa está a dormir";
 "sleep.body" = "Hoje já viu %d fotos. Amanhã está outra vez acordada! A toca e o quiz funcionam sempre.";
 "sleep.parents" = "Para os pais";
-"certainty.sure" = "De certeza";
-"certainty.fairly_sure" = "Quase de certeza";
+"certainty.sure" = "Bem reconhecido";
+"certainty.fairly_sure" = "Quase de certeza reconhecido";
 "certainty.guess" = "Só um palpite";
 "result.look.no" = "Obrigada! Então talvez seja %@.";
 "result.look.noAlt" = "Obrigada! Então não tenho a certeza. Pergunta a um adulto.";
@@ -134,7 +134,7 @@
 "result.saved" = "Está na toca!";
 "result.again" = "Mais uma";
 "result.done" = "Ir para a toca";
-"result.lead.sure" = "De certeza: %@";
+"result.lead.sure" = "Bem reconhecido: %@";
 "result.lead.fairly_sure" = "Quase de certeza: %@";
 "result.lead.guess" = "É só um palpite: %@";
 "result.unsure.title" = "Não tenho a certeza";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Não foi guardado";
 "save.failed.text" = "Talvez não haja espaço. Um adulto pode libertar espaço e depois tentar de novo.";
 "paywall.renewsLine" = "%@, renova automaticamente";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

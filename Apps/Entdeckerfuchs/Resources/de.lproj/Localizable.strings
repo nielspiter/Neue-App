@@ -110,8 +110,8 @@
 "sleep.title" = "Der Fuchs schläft";
 "sleep.body" = "Heute hat er schon %d Fotos angeschaut. Morgen ist er wieder wach! Bau und Quiz gehen immer.";
 "sleep.parents" = "Für Eltern";
-"certainty.sure" = "Sicher";
-"certainty.fairly_sure" = "Ziemlich sicher";
+"certainty.sure" = "Sicher erkannt";
+"certainty.fairly_sure" = "Ziemlich sicher erkannt";
 "certainty.guess" = "Nur geraten";
 "result.look.no" = "Danke! Dann ist es vielleicht eher %@.";
 "result.look.noAlt" = "Danke! Dann bin ich mir nicht sicher. Frag einen Erwachsenen.";
@@ -134,8 +134,8 @@
 "result.saved" = "Liegt im Bau!";
 "result.again" = "Weiter entdecken";
 "result.done" = "Zum Bau";
-"result.lead.sure" = "Sicher %@";
-"result.lead.fairly_sure" = "Ziemlich sicher %@";
+"result.lead.sure" = "Sicher erkannt: %@";
+"result.lead.fairly_sure" = "Ziemlich sicher erkannt: %@";
 "result.lead.guess" = "Nur geraten: %@";
 "result.unsure.title" = "Ich bin nicht sicher";
 "result.unsure.tip" = "Tipp für ein zweites Foto: Mach es hell, halte das iPhone ganz ruhig und bleib, wo du bist.";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Vielleicht ist der Speicher voll. Ein Erwachsener kann Platz schaffen, dann noch einmal versuchen.";
 "paywall.renewsLine" = "%@, verlängert sich";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

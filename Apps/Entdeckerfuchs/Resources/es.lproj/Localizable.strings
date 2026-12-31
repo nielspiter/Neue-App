@@ -110,8 +110,8 @@
 "sleep.title" = "El zorro duerme";
 "sleep.body" = "Hoy ya ha mirado %d fotos. ¡Mañana estará despierto! La guarida y el quiz funcionan siempre.";
 "sleep.parents" = "Para padres";
-"certainty.sure" = "Seguro";
-"certainty.fairly_sure" = "Bastante seguro";
+"certainty.sure" = "Bien reconocido";
+"certainty.fairly_sure" = "Bastante bien reconocido";
 "certainty.guess" = "Solo adivino";
 "result.look.no" = "¡Gracias! Entonces quizá sea %@.";
 "result.look.noAlt" = "¡Gracias! Entonces no estoy seguro. Pregunta a un adulto.";
@@ -134,8 +134,8 @@
 "result.saved" = "¡Ya está en la guarida!";
 "result.again" = "Otra más";
 "result.done" = "A la guarida";
-"result.lead.sure" = "Seguro: %@";
-"result.lead.fairly_sure" = "Casi seguro: %@";
+"result.lead.sure" = "Bien reconocido: %@";
+"result.lead.fairly_sure" = "Bastante bien reconocido: %@";
 "result.lead.guess" = "Solo adivino: %@";
 "result.unsure.title" = "No estoy seguro";
 "result.unsure.tip" = "Consejo para otra foto: busca buena luz, sujeta el iPhone muy quieto y quédate donde estás.";
@@ -435,3 +435,6 @@
 "save.failed.title" = "No se ha guardado";
 "save.failed.text" = "Quizá no queda espacio. Un adulto puede liberar sitio y luego inténtalo de nuevo.";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

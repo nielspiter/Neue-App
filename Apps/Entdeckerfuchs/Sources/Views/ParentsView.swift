@@ -16,6 +16,7 @@ struct ParentsView: View {
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     @AppStorage(Prefs.keepPhotos) private var keepPhotos = true
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var profile = FamilyProfile(answers: OnboardingStore.load())
     @State private var reminder = WeekendReminder.State.off
     @State private var cover: Cover?
@@ -459,9 +460,23 @@ struct ParentsView: View {
             }
             line
             button(T("parents.terms")) { openURL(AppRecipe.legal.terms) }
+            if LookVariant.isTestBuild { lookRows }
             line
             button(T("parents.delete"), destructive: true) { confirmDelete = true }
         }
+    }
+
+    /// Gestaltung zum Testen: nur in Testversionen zu sehen.
+    @ViewBuilder private var lookRows: some View {
+        line
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            row(T("look.title"), value: LookVariant.shown(lookRaw).title, symbol: "chevron.right")
+        }
+        .buttonStyle(.plain)
     }
 
     private func changeLanguage(_ code: String) {
@@ -502,6 +517,9 @@ struct ParentsView: View {
         if let url = URL(string: address) { openURL(url) }
     }
 
+    /// Einstellungen, die „Alles löschen“ zurücksetzt.
+    static let keysToDelete = [Prefs.keepPhotos, Prefs.seenIntro, Prefs.seenWelcome, LookVariant.storageKey]
+
     /// Löscht alles, was die Bestätigung nennt.
     private func deleteAll() {
         for find in finds { context.delete(find) }
@@ -520,7 +538,7 @@ struct ParentsView: View {
         ExplorerBook.removeOldFiles()
         ParentConsent.withdraw(core: core)
         let defaults = UserDefaults.standard
-        for key in [Prefs.keepPhotos, Prefs.seenIntro, Prefs.seenWelcome] { defaults.removeObject(forKey: key) }
+        for key in Self.keysToDelete { defaults.removeObject(forKey: key) }
         // Angaben zum Kind, zwischengespeicherte Antworten der KI und der Stand der Einrichtung.
         core.resetOnboarding()
         Task { _ = await WeekendReminder.set(false) }

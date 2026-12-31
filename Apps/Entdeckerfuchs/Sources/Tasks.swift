@@ -17,6 +17,12 @@ struct Mission: Identifiable, Hashable {
 
     var title: String { T("mission.\(id)") }
 
+    /// Farbfleck hinter der Aufgabe (neue Gestaltung): nur, wenn sie allein nach einer Farbe fragt. „Etwas, das wächst“ hat keinen.
+    var dotColor: KidColor? {
+        guard traits.count == 1, category == nil, let trait = traits.first else { return nil }
+        return KidColor(rawValue: trait)
+    }
+
     func isMet(by find: Find) -> Bool {
         let hasTrait = !find.traits.isDisjoint(with: traits)
         let hasCategory = category != nil && find.category == category

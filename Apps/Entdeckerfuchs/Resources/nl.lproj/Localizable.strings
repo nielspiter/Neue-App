@@ -110,8 +110,8 @@
 "sleep.title" = "De vos slaapt";
 "sleep.body" = "Vandaag heeft hij al %d foto's bekeken. Morgen is hij weer wakker! Hol en quiz kunnen altijd.";
 "sleep.parents" = "Voor ouders";
-"certainty.sure" = "Zeker";
-"certainty.fairly_sure" = "Vrij zeker";
+"certainty.sure" = "Zeker herkend";
+"certainty.fairly_sure" = "Vrij zeker herkend";
 "certainty.guess" = "Een gok";
 "result.look.no" = "Bedankt! Dan is het misschien %@.";
 "result.look.noAlt" = "Bedankt! Dan weet ik het niet zeker. Vraag het een volwassene.";
@@ -134,8 +134,8 @@
 "result.saved" = "Ligt in het hol!";
 "result.again" = "Nog een";
 "result.done" = "Naar het hol";
-"result.lead.sure" = "Zeker %@";
-"result.lead.fairly_sure" = "Vrij zeker %@";
+"result.lead.sure" = "Zeker herkend: %@";
+"result.lead.fairly_sure" = "Vrij zeker herkend: %@";
 "result.lead.guess" = "Alleen gegokt: %@";
 "result.unsure.title" = "Ik weet het niet zeker";
 "result.unsure.tip" = "Tip voor nog een foto: zorg voor licht, houd de iPhone heel stil en blijf waar je bent.";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Niet bewaard";
 "save.failed.text" = "Misschien is de opslag vol. Een volwassene kan ruimte maken, probeer het dan opnieuw.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

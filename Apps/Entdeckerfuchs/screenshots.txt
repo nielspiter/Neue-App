@@ -2,6 +2,7 @@
 # Leere Ansichten zuerst: Danach legen die anderen Fotos Beispiele an (jedes Mal frisch).
 light
 12-start-leer -shotStage 2 -shotMission red
+n0-neu-start-leer -shotStage 2 -shotMission in.red -lookVariant bold
 13-bau-leer -shotStage 2 -startTab album
 14-quiz-leer -shotStage 2 -startTab quiz
 # Die Seiten des Entwurfs, gleiche Namen wie in der Tafel
@@ -91,6 +92,18 @@ light
 8c-klein-nicht-moeglich -shotStage 2 -seedDemo YES -shotScan YES -shotCamera unavailable -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 8d-klein-elternsperre -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 8e-klein-fragen -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+# Neue Gestaltung zum Testen
+n1-neu-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -lookVariant bold
+n2-neu-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -lookVariant bold
+n3-neu-start-wartende-fotos -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -shotWaiting YES -lookVariant bold
+n4-neu-start-schlaeft -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -shotAsleep YES -lookVariant bold
+n5-neu-start-geschafft -shotStage 2 -seedDemo YES -shotMission red -lookVariant bold
+n6-neu-start-3-bis-5 -shotStage 2 -seedDemo YES -shotBefore YES -shotAge 3-5 -shotMission in.round -lookVariant bold
+n7-neu-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+n8-neu-pl-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
+n9-neu-pl-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
+na-neu-gross-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold
+nb-neu-gross-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red
 60-dunkel-einstieg -shotStage 0
@@ -111,3 +124,5 @@ dark
 98-dunkel-fragen -shotStage 0 -shotQuestion 2
 99-dunkel-ergebnis-harmlos -shotStage 2 -seedDemo YES -shotScan YES -shotResult harmless
 9a-dunkel-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger
+nc-neu-dunkel-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -lookVariant bold
+nd-neu-dunkel-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -lookVariant bold

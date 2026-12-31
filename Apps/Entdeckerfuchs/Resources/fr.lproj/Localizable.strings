@@ -110,8 +110,8 @@
 "sleep.title" = "Le renard dort";
 "sleep.body" = "Il a déjà regardé %d photos aujourd'hui. Demain, il sera réveillé ! Le terrier et le quiz marchent toujours.";
 "sleep.parents" = "Pour les parents";
-"certainty.sure" = "Sûr";
-"certainty.fairly_sure" = "Assez sûr";
+"certainty.sure" = "Bien reconnu";
+"certainty.fairly_sure" = "Assez bien reconnu";
 "certainty.guess" = "Je devine";
 "result.look.no" = "Merci ! Alors c'est peut-être %@.";
 "result.look.noAlt" = "Merci ! Alors je ne suis pas sûr. Demande à un adulte.";
@@ -134,8 +134,8 @@
 "result.saved" = "C'est dans le terrier !";
 "result.again" = "Encore une";
 "result.done" = "Vers le terrier";
-"result.lead.sure" = "C'est sûr : %@";
-"result.lead.fairly_sure" = "Presque sûr : %@";
+"result.lead.sure" = "Bien reconnu : %@";
+"result.lead.fairly_sure" = "Assez bien reconnu : %@";
 "result.lead.guess" = "Je devine : %@";
 "result.unsure.title" = "Je ne suis pas sûr";
 "result.unsure.tip" = "Astuce pour une deuxième photo : mets de la lumière, tiens bien l’iPhone sans bouger et reste où tu es.";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Non enregistré";
 "save.failed.text" = "Le stockage est peut-être plein. Un adulte peut libérer de la place, puis réessayez.";
 "paywall.renewsLine" = "%@, renouvellement automatique";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

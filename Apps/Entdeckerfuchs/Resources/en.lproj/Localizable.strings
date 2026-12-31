@@ -110,8 +110,8 @@
 "sleep.title" = "The fox is asleep";
 "sleep.body" = "He has looked at %d photos today. Tomorrow he will be awake again! Den and quiz always work.";
 "sleep.parents" = "For parents";
-"certainty.sure" = "Sure";
-"certainty.fairly_sure" = "Fairly sure";
+"certainty.sure" = "Sure of the name";
+"certainty.fairly_sure" = "Fairly sure of the name";
 "certainty.guess" = "Just a guess";
 "result.look.no" = "Thanks! Then maybe it's %@.";
 "result.look.noAlt" = "Thanks! Then I'm not sure. Ask a grown-up.";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Not saved";
 "save.failed.text" = "The storage may be full. A grown-up can free up space, then try again.";
 "paywall.renewsLine" = "%@, renews automatically";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

@@ -110,8 +110,8 @@
 "sleep.title" = "La volpe dorme";
 "sleep.body" = "Oggi ha già guardato %d foto. Domani sarà di nuovo sveglia! Tana e quiz funzionano sempre.";
 "sleep.parents" = "Per i genitori";
-"certainty.sure" = "Sicuro";
-"certainty.fairly_sure" = "Abbastanza sicuro";
+"certainty.sure" = "Riconosciuto bene";
+"certainty.fairly_sure" = "Riconosciuto abbastanza bene";
 "certainty.guess" = "Sto indovinando";
 "result.look.no" = "Grazie! Allora forse è %@.";
 "result.look.noAlt" = "Grazie! Allora non lo so di sicuro. Chiedi a un adulto.";
@@ -134,8 +134,8 @@
 "result.saved" = "È nella tana!";
 "result.again" = "Ancora una";
 "result.done" = "Alla tana";
-"result.lead.sure" = "Sicuro: %@";
-"result.lead.fairly_sure" = "Quasi sicuro: %@";
+"result.lead.sure" = "Riconosciuto bene: %@";
+"result.lead.fairly_sure" = "Riconosciuto abbastanza bene: %@";
 "result.lead.guess" = "Tiro a indovinare: %@";
 "result.unsure.title" = "Non sono sicuro";
 "result.unsure.tip" = "Consiglio per un’altra foto: cerca una buona luce, tieni l’iPhone ben fermo e resta dove sei.";
@@ -435,3 +435,6 @@
 "save.failed.title" = "Non salvato";
 "save.failed.text" = "Forse lo spazio è esaurito. Un adulto può liberarne, poi riprova.";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
