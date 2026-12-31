@@ -535,6 +535,7 @@
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "paywall.reminder" = "Promemoria al giorno %ld.";
 "paywall.reminder.ask" = "Promemoria al giorno %ld se consenti le notifiche.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "air.next" = "Prossima volta, %@ min";
 "profile.spot.due" = "Foto di controllo da fare";
 "profile.spot.next" = "Foto di controllo: %@";

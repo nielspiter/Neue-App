@@ -535,6 +535,7 @@
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "paywall.reminder" = "Herinnering op dag %ld.";
 "paywall.reminder.ask" = "Herinnering op dag %ld als je meldingen toestaat.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "air.next" = "Hierna, %@ min";
 "profile.spot.due" = "Controlefoto nodig";
 "profile.spot.next" = "Controlefoto op %@";

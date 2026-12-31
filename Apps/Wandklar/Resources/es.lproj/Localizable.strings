@@ -535,6 +535,7 @@
 "paywall.terms.today" = "%@, primer cobro hoy. Se renueva automáticamente. Cancelable hasta 24 horas antes del final.";
 "paywall.reminder" = "Aviso el día %ld.";
 "paywall.reminder.ask" = "Aviso el día %ld si permites las notificaciones.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "air.next" = "A continuación, %@ min";
 "profile.spot.due" = "Toca foto de control";
 "profile.spot.next" = "Foto de control: %@";

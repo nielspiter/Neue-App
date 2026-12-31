@@ -535,6 +535,7 @@
 "paywall.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
 "paywall.reminder" = "Erinnerung an Tag %ld.";
 "paywall.reminder.ask" = "Erinnerung an Tag %ld, wenn du Mitteilungen erlaubst.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "air.next" = "Als Nächstes, %@ Min.";
 "profile.spot.due" = "Kontrollfoto fällig";
 "profile.spot.next" = "Kontrollfoto am %@";

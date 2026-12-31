@@ -535,6 +535,7 @@
 "paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
 "paywall.reminder" = "Przypomnienie w dniu %ld.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %ld, jeśli zezwolisz na powiadomienia.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "air.next" = "Następne, %@ min";
 "profile.spot.due" = "Czas na zdjęcie kontrolne";
 "profile.spot.next" = "Zdjęcie kontrolne: %@";
