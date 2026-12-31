@@ -1,26 +1,56 @@
 [
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": true,
   "namen": ""
  },
  {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": true,
   "namen": ""
  },
  {
-  "app": "Pendelplan",
-  "zweig": "claude/pruef2-pendelplan",
-  "fotos": true,
-  "namen": "02-heute,02b-heute-wechseltag,05c-anfrage"
- },
- {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
+  "app": "Paketlotse",
+  "zweig": "claude/pruef2-paketlotse",
   "fotos": true,
   "namen": ""
+ },
+ {
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
+  "fotos": true,
+  "namen": ""
+ },
+ {
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
+  "fotos": true,
+  "namen": ""
+ },
+ {
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
+  "fotos": true,
+  "namen": ""
+ },
+ {
+  "app": "Restitu",
+  "zweig": "claude/pruef2-restitu",
+  "fotos": true,
+  "namen": "02b-fristen-frueh,02-fristen"
+ },
+ {
+  "app": "MedizinWissen",
+  "zweig": "claude/pruef2-medizinwissen",
+  "fotos": true,
+  "namen": "02-heute,10b-fallfrage-falsch,10c-fallfrage-aufgedeckt-nach-fehler,21g-pl-fallfrage-falsch"
+ },
+ {
+  "app": "Verabredet",
+  "zweig": "claude/pruef2-verabredet",
+  "fotos": true,
+  "namen": "02-woche,05d-treffen,05f-treffen-heute,05f-treffen-heute-pl"
  }
 ]
