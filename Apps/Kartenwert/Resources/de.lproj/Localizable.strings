@@ -699,3 +699,16 @@
 "lookup.check.again" = "Nochmal nachsehen";
 "save.failed.title" = "Nicht gesichert";
 "save.failed.body" = "Vermutlich ist auf deinem iPhone kein Speicher mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
+"change.up" = "Seit %@ im Preis gestiegen";
+"change.down" = "Seit %@ im Preis gefallen";
+"change.moved" = "Seit %@ im Preis verändert";
+"change.still" = "Seit %@ hat sich kein Preis bewegt.";
+"change.notYet" = "Steigende und fallende Preise siehst du hier, sobald es Preise aus zwei Monaten gibt.";
+"change.a11y" = "%1$@, vorher %2$@, jetzt %3$@, %4$@";
+"change.history" = "Preisverlauf";
+"change.history.line" = "Monat für Monat als Linie";
+"change.paid.title" = "Kaufpreis eintragen";
+"change.paid.body" = "%@: Dann siehst du den Unterschied zu heute";
+"change.rest.one" = "und %d weitere";
+"change.rest.few" = "und %d weitere";
+"change.rest.other" = "und %d weitere";

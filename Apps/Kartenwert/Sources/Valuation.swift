@@ -329,18 +329,41 @@ enum Valuation {
         let now: Double
         let change: Double
         var id: UUID { card.id }
+        /// Betrag am Anfang der Linie, auf Cent genau.
+        var before: Double { ((now - change) * 100).rounded() / 100 }
     }
 
     /// Welche Karten der Linie sich bewegt haben, die größte Veränderung zuerst. Gerechnet wie die Linie: vom ersten bis zum letzten Monat.
     static func moves(_ steady: [CollectedCard]) -> [Move] {
+        lots(steady).filter { abs($0.change) >= 0.005 }.sorted { abs($0.change) > abs($1.change) }
+    }
+
+    /// Alle Karten der Linie, auch die mit unverändertem Preis.
+    static func lots(_ steady: [CollectedCard]) -> [Move] {
         guard let first = history(steady).first?.month else { return [] }
-        let found: [Move] = steady.compactMap { card in
+        return steady.compactMap { card in
             guard let entry = marketSeries([card]).first, let last = entry.points.last,
                   let start = entry.points.last(where: { $0.month <= first }) else { return nil }
             let now = shownAmount(last.trend * entry.count), before = shownAmount(start.trend * entry.count)
-            return abs(now - before) >= 0.005 ? Move(card: card, now: now, change: now - before) : nil
+            return Move(card: card, now: now, change: now - before)
         }
-        return found.sorted { abs($0.change) > abs($1.change) }
+    }
+
+    /// Betrag einer Karte je Monat, alle gleichen zusammen und gerundet wie angezeigt; 0, solange sie keinen Preis hatte.
+    static func amounts(_ card: CollectedCard, months: [String]) -> [Double] {
+        guard let entry = marketSeries([card]).first else { return months.map { _ in 0 } }
+        return months.map { month in
+            guard let point = entry.points.last(where: { $0.month <= month }) else { return 0 }
+            return shownAmount(point.trend * entry.count)
+        }
+    }
+
+    /// Karten für Linie und Veränderung: nur solche, die auch in der Summe mit ihrem Marktpreis stehen.
+    static func shownSteady(_ cards: [CollectedCard]) -> [CollectedCard] {
+        steadyCards(cards.filter { card in
+            if case .market = card.priceBasis { return true }
+            return false
+        })
     }
 
     private static func marketSeries(_ cards: [CollectedCard]) -> [(points: [PricePoint], count: Double)] {

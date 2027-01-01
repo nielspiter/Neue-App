@@ -1,9 +1,10 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Derzeit 48 Fotos.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Derzeit 57 Fotos.
 # Nummern und Namen wie im Entwurf. Eigene Schalter:
 # -seedDemo YES (Beispielsammlung, ersetzt vorhandene Stücke), -shotEmpty YES (leere Sammlung), -shotFreeUsed YES (ohne Abo, alle Gratis-
-# Bestimmungen verbraucht), -core.devUnlock YES (mit Abo), -startTab start|binder|value|profile, -shotSheet detail|edition|coin|listing|bundle|lookup,
+# Bestimmungen verbraucht), -core.devUnlock YES (mit Abo), -startTab start|binder|value|profile, -shotSheet detail|edition|coin|listing|bundle|lookup|history,
 # -shotInspect centering|corners|edges|surface, -shotMeasure YES, -shotFiled YES (Karte abgelegt), -shotEnd YES (Seite ganz unten), -shotEdit YES, -shotGrades YES (Zustand wählen),
 # -shotPriceAsk YES (eigener Preis nach geändertem Zustand), -shotDoubt YES (auffällige Karte), -shotChecked YES (danach geprüft),
+# -shotFew YES (nur eine Karte ohne Verlauf), -shotMoves YES (gestiegene und gefallene Preise, mehr als drei Karten),
 # -shotRemoved YES (oberste Karte entfernt, Leiste „Rückgängig“),
 # -shotNoPrice YES (mit -shotScan: Karte ohne Marktpreis), -shotNoMatch YES (mit -shotSheet lookup: kein eindeutiger Preis),
 # -shotReading YES (mit -shotScan: das Lesen bleibt stehen; der Name enthält darum nicht „ergebnis“, bei allen fertigen Ergebnissen schon).
@@ -55,7 +56,17 @@ light
 42-kein-eindeutiger-preis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet lookup -shotNoMatch YES -kartenwert.lookup.german YES
 42-kein-eindeutiger-preis-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet lookup -shotNoMatch YES -kartenwert.lookup.german YES -lookVariant bold
 42-kein-eindeutiger-preis-groesste-schrift-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet lookup -shotNoMatch YES -kartenwert.lookup.german YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Wertseite: Summe, Veränderung und die Karten gleich hoch auf einer Linie (heute: 07-wert)
+07-wert-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value -lookVariant bold
+07-wert-wenig -shotStage 2 -seedDemo YES -shotFew YES -core.devUnlock YES -startTab value
+07-wert-neu-wenig -shotStage 2 -seedDemo YES -shotFew YES -core.devUnlock YES -startTab value -lookVariant bold
+07-wert-neu-gefallen -shotStage 2 -seedDemo YES -shotMoves YES -core.devUnlock YES -startTab value -lookVariant bold
+07-wert-neu-leer -shotStage 2 -shotEmpty YES -startTab value -lookVariant bold
+07-wert-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
+07-wert-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+43-preisverlauf-neu -shotStage 2 -seedDemo YES -shotMoves YES -core.devUnlock YES -shotSheet history -lookVariant bold
 dark
+07-wert-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value -lookVariant bold
 09-start-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start
 24-ergebnis-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card
 25-wert-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value

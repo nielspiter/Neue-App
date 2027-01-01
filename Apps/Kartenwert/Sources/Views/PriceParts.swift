@@ -655,7 +655,6 @@ func signedMoney(_ value: Double, currency: String) -> String {
 /// die Summe zusammensetzt (Linie heute und Stücke ohne Verlauf) und groß die Karten, deren Preis sich bewegt hat, jede mit ihrem Zuwachs.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let summary: Valuation.Summary
     /// Karten der Linie und ihre Monatswerte (mindestens zwei).
     let steady: [CollectedCard]
@@ -667,8 +666,8 @@ struct ValueHistoryChart: View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
-            HistoryLine(points: points, isLarge: isLarge, isStrong: isBold)
-                .padding(.top, isBold ? 12 : 4)
+            HistoryLine(points: points, isLarge: isLarge)
+                .padding(.top, 4)
                 .accessibilityHint(Self.names(steady))
             parts
             ValueMovers(steady: steady, cardWidth: cardWidth)
@@ -677,9 +676,6 @@ struct ValueHistoryChart: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    /// Neue Gestaltung: Die Linie ist höher und kräftiger, und auch ihr Betrag steht in der Legende.
-    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// „+17 € seit Juli“
     private var rise: String {
@@ -706,19 +702,18 @@ struct ValueHistoryChart: View {
         summary.currency == "EUR" ? Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) : nil
     }
 
-    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf  165 €“ (bisherige Gestaltung ohne Betrag, er steht schon am Ende
+    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf“ (ohne Betrag, er steht schon am Ende
     /// der Linie) und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist derselbe wie am Ende der Linie. Steckt alles in der Linie, steht hier nichts.
     @ViewBuilder
     private var parts: some View {
         if let rest {
-            let inLine: Double = shownAmount(points.last?.value ?? 0)
             VStack(spacing: 4) {
-                part(TN("history.with", included), isBold ? inLine : nil, isLine: true)
+                part(TN("history.with", included), nil, isLine: true)
                 part(TN("history.without", rest.count), rest.value, isLine: false)
             }
             .fixedSize(horizontal: false, vertical: true)
             // Klar getrennt von den Monatsnamen darüber.
-            .padding(.top, isBold ? 16 : 20)
+            .padding(.top, 20)
         }
     }
 
@@ -883,6 +878,8 @@ struct HistoryLine: View {
     let isLarge: Bool
     /// Neue Gestaltung: höher und kräftiger, das stärkste Bild der Seite.
     var isStrong = false
+    /// Schreibweise der beiden Beträge.
+    var text: (Double) -> String = { valueText(shownAmount($0)) }
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
@@ -960,7 +957,7 @@ struct HistoryLine: View {
         return found.min() ?? spots.first?.y ?? 0
     }
 
-    private func amount(_ point: Valuation.MonthValue?) -> String { valueText(shownAmount(point?.value ?? 0)) }
+    private func amount(_ point: Valuation.MonthValue?) -> String { text(point?.value ?? 0) }
 
     private func area(_ spots: [CGPoint], from first: CGPoint, to last: CGPoint, floor: CGFloat) -> some View {
         Path { path in

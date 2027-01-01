@@ -150,6 +150,7 @@ struct RootView: View {
         case "detail": if let card = shotCards.first(where: { $0.centering != nil }) ?? shotCards.first { ShotPage(.card(card)) }
         case "edition": if let card = shotCards.first(where: { !$0.identityConfirmed }) { ShotPage(.card(card)) }
         case "coin": if let coin = shotCoins.first { ShotPage(.coin(coin)) }
+        case "history": ShotPage(.value(.history))
         default: EmptyView()
         }
     }
