@@ -297,6 +297,17 @@ final class Runde7Tests: XCTestCase {
 
     // MARK: R11: Dateien
 
+    func testTabelleZeigtUmlauteUndNamenAlsText() throws {
+        let one = save(track([300]), day: 1)
+        let route = HomeRoute(name: "=Mühle, \"kurz\"", sport: .run, length: 5000, shape: [])
+        one.routeID = route.id
+        let data = try Data(contentsOf: try XCTUnwrap(Export.csv([one], routes: [route])))
+        XCTAssertEqual(Array(data.prefix(3)), [0xEF, 0xBB, 0xBF], "ohne Kennung zeigt Excel „MÃ¼hle“")
+        let text = try XCTUnwrap(String(data: data.dropFirst(3), encoding: .utf8))
+        XCTAssertTrue(text.hasSuffix(",\"'=Mühle, \"\"kurz\"\"\"\n"), text)
+        XCTAssertEqual(Export.csvCell("Seerunde"), "\"Seerunde\"")
+    }
+
     func testEinheitLoeschenNimmtIhreDateienMit() throws {
         let one = save(track([300]), day: 1), two = save(track([300]), day: 2)
         let gpx = try XCTUnwrap(Export.gpx(one)), other = try XCTUnwrap(Export.gpx(two))

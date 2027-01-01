@@ -475,10 +475,17 @@ enum Export {
         let iso = ISO8601DateFormatter()
         var s = "start,sport,distance_m,moving_s,ascent_m,route\n"
         for a in all.sorted(by: { $0.start < $1.start }) {
-            let name = routes.first { $0.id == a.routeID }?.name.replacingOccurrences(of: ",", with: " ") ?? ""
+            let name = csvCell(routes.first { $0.id == a.routeID }?.name ?? "")
             s += "\(iso.string(from: a.start)),\(a.sport.rawValue),\(Int(a.distance)),\(Int(a.moving)),\(Int(a.ascent)),\(name)\n"
         }
-        return write(s, name: "hausrunde-export.csv")
+        // Mit der Kennung am Anfang zeigt Excel Umlaute richtig an.
+        return write("\u{FEFF}" + s, name: "hausrunde-export.csv")
+    }
+
+    /// Ein selbst vergebener Name bleibt eine Zelle und ist Text, auch mit Komma oder Anführungszeichen oder wenn er wie eine Formel beginnt.
+    static func csvCell(_ text: String) -> String {
+        let value = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
+        return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 
     /// Eigener Ordner für alles, was zum Teilen entsteht: So lässt es sich vollständig wieder löschen.
