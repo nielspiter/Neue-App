@@ -230,6 +230,9 @@ struct Strasse {
         return 0
     }
 
+    /// Bei offenen Fahrten stehen Strecke, Vorschlag und Knöpfe darunter: auf großen iPhones etwas flacher.
+    static func openHeight(screen: CGFloat) -> CGFloat { min(height(screen: screen), 302) }
+
     /// Höhe des Bilds: auf dem iPhone SE flach, damit Knopf und Fahrtarten darunter ohne Rollen zu sehen sind.
     static func height(screen: CGFloat) -> CGFloat {
         min(max(214 + (screen - 667) * 0.435, 214), 320)
@@ -263,8 +266,8 @@ struct StrassenPlan {
     /// Breite eines Texts: Text, Schriftgröße, kräftig.
     typealias Measure = (String, CGFloat, Bool) -> CGFloat
 
-    /// `span` verbindet zwei Stände zu „84.259 bis 84.283“.
-    init(_ parts: [StrassenTeil], from start: StrassenOrt? = nil, to end: StrassenOrt? = nil, size: CGSize, hasCar: Bool,
+    /// `span` verbindet zwei Stände zu „84.259 bis 84.283“. `pairs`: Zwei Schilder haben möglichst dieselbe Form.
+    init(_ parts: [StrassenTeil], from start: StrassenOrt? = nil, to end: StrassenOrt? = nil, size: CGSize, hasCar: Bool, pairs: Bool = false,
          span: (String, String) -> String = { $0 + "–" + $1 }, measure: Measure) {
         // Vor der ersten Fahrt steht das Auto auf dem Anfang der Straße; ein Stück davon ist hinter ihm zu sehen.
         let isFresh: Bool = parts.allSatisfy { $0.kind == nil || $0.kind == .ahead }
@@ -325,7 +328,8 @@ struct StrassenPlan {
         }
         self.texts = texts
         let blocked: [CGRect] = taken.filter { !pins.contains($0) }
-        signs = spots.isEmpty ? [] : Self.signs(places, at: spots, both: both, pins: pins, road: road, blocked: blocked, measure: measure)
+        signs = spots.isEmpty ? [] : Self.signs(places, at: spots, both: both, pairs: pairs, pins: pins, road: road, blocked: blocked,
+                                                   measure: measure)
     }
 
     // MARK: Abschnitte
@@ -425,14 +429,16 @@ struct StrassenPlan {
     private static let cell: CGFloat = 4
 
     /// Beide Schilder so nah wie möglich an ihrer Stelle; ist es zu eng, einzeilig, und sonst ein Schild mit beiden Ständen.
-    private static func signs(_ places: [StrassenOrt], at spots: [CGPoint], both: StrassenOrt?, pins: [CGRect], road: Strasse,
-                              blocked: [CGRect], measure: Measure) -> [StrassenSchild] {
+    private static func signs(_ places: [StrassenOrt], at spots: [CGPoint], both: StrassenOrt?, pairs: Bool, pins: [CGRect],
+                              road: Strasse, blocked: [CGRect], measure: Measure) -> [StrassenSchild] {
         let map: [[Bool]] = roadMap(road)
         if places.count == 2 {
             let tries: [(first: Bool, second: Bool, lean: CGFloat)] = [
                 (true, true, 0), (true, false, 0), (true, false, -50), (false, true, 0), (false, false, 0), (false, false, -50),
             ]
-            for one in tries {
+            // Auf flachen Bildern sonst eines zweizeilig, eines einzeilig.
+            let forms = pairs ? tries.filter { $0.first == $0.second } + tries.filter { $0.first != $0.second } : tries
+            for one in forms {
                 var best: [StrassenSchild] = []
                 var length: CGFloat = .greatestFiniteMagnitude
                 for order in [[0, 1], [1, 0]] {

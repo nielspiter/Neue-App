@@ -179,24 +179,33 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Offene Fahrten: Nur die gefragte und die Lücke sind beschriftet, ohne Schilder.
-    func testQuietOpenRoadNamesOnlyTheTripInQuestion() {
-        for size in [CGSize(width: 420, height: 302), CGSize(width: 375, height: 196)] {
-            for selected in 1...4 where selected != 3 {
-                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.open, 24, anchor: true), part(.open, 24),
-                                             part(.booked(.commute), 13), part(.open, 13), part(.ahead)]
+    /// Offene Fahrten im Eingang: Kilometer auf jedem Abschnitt, Start und Ziel der gefragten an Schildern, auf dem iPhone SE beide einzeilig.
+    func testInboxRoadNamesEveryTripAndTheStandsInQuestion() {
+        let stands: [Int: (StrassenOrt, StrassenOrt)] = [
+            1: (start, end), 2: (end, StrassenOrt(name: "Büro", stand: "84.307")),
+            4: (StrassenOrt(name: "Büro", stand: "84.320"), StrassenOrt(name: "Zuhause", stand: "84.333")),
+        ]
+        for size in [CGSize(width: 440, height: 302), CGSize(width: 420, height: 302), CGSize(width: 402, height: 302), CGSize(width: 375, height: 214)] {
+            for (selected, places) in stands {
+                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.open, 24, "24 km", anchor: true), part(.open, 24, "24 km"),
+                                             part(.booked(.commute), 13, "13 km"), part(.open, 13, "13 km"), part(.ahead)]
                 parts[0].least = 30
                 parts[1].least = 32
                 parts[selected].isSelected = true
-                parts[selected].label = selected == 4 ? "13 km ?" : "24 km ?"
-                let made = plan(parts, size)
-                check(made, size, "ruhig \(size), \(selected)")
+                parts[selected].label += " ?"
+                let made = StrassenPlan(parts, from: places.0, to: places.1, size: size, hasCar: true, pairs: true,
+                                        span: { $0 + " bis " + $1 }, measure: StrassenBild.width)
+                check(made, size, "Eingang \(size), \(selected)")
                 XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
-                XCTAssertEqual(Set(made.texts.keys), [0, selected], "\(size), \(selected)")
+                XCTAssertEqual(Set(made.texts.keys), [0, 1, 2, 3, 4], "\(size), \(selected)")
                 XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "\(size), \(selected)")
-                XCTAssertTrue(made.signs.isEmpty)
+                let words: String = made.signs.map(\.place.stand).joined(separator: " ")
+                XCTAssertTrue(words.contains(places.0.stand) && words.contains(places.1.stand), "\(size), \(selected): \(words)")
+                XCTAssertEqual(Set(made.signs.map(\.isTall)).count, 1, "gleiche Form \(size), \(selected)")
             }
         }
+        XCTAssertEqual(Strasse.openHeight(screen: 667), 214)
+        XCTAssertEqual(Strasse.openHeight(screen: 912), 302)
         for count in 1...40 {
             for anchor in 0..<count {
                 let window = Rules.roadWindow(count: count, anchor: anchor, before: 1, sections: 6)

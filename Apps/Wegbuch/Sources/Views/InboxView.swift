@@ -290,16 +290,18 @@ struct InboxView: View {
     /// Nachbarstück öffnet dessen Fahrt. Nach dem Eintragen liegt das Band schon dort, wo die nächste Fahrt beginnt; deshalb
     /// wird nur noch überblendet.
     private func urgentStrip(_ trip: Trip, open: [Trip]) -> some View {
-        ZStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: showsRoad ? 6 : 12) {
-                if showsRoad { road(trip, open: open) } else { strip(trip) }
+        let road: StrassenBild? = showsRoad ? self.road(trip, open: open) : nil
+        let stands: String? = road.flatMap { missingStands(trip, on: $0) }
+        return ZStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: isTight ? 6 : 12) {
+                if let road { road } else { strip(trip) }
                 Button { sheet = .edit(trip) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(TripText.when(trip)).wegNote()
-                        if showsRoad, let stands = standWords(trip) { Text(stands).wegNote() }
+                        if let stands { Text(stands).wegNote() }
                     }
                     .wegMargin()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -330,8 +332,11 @@ struct InboxView: View {
 
     // MARK: Straße (neue Gestaltung)
 
-    /// „84.259 bis 84.283“; fehlt ein Stand, der andere mit Namen.
-    private func standWords(_ trip: Trip) -> String? {
+    /// „84.259 bis 84.283“ unter der Strecke, nur wenn für die Schilder kein Platz ist. Fehlt ein Stand, der andere mit
+    /// Namen.
+    private func missingStands(_ trip: Trip, on road: StrassenBild) -> String? {
+        let stands: [String] = [trip.odoStart, trip.odoEnd].compactMap { $0?.odo }
+        if road.showsStands(stands) { return nil }
         switch (trip.odoStart, trip.odoEnd) {
         case let (start?, end?): return T("range", start.odo, end.odo)
         case let (start?, nil): return T("field.odoStart") + " " + start.odo
@@ -340,9 +345,9 @@ struct InboxView: View {
         }
     }
 
-    /// Die letzten Fahrten als Straße, nur die gefragte beschriftet; Orte und Stände stehen darunter. Der Ausschnitt richtet sich nach der
-    /// Fahrt mit der nächsten Frist und bleibt stehen, wenn eine andere gewählt wird: Nur Farbe und Beschriftung wandern.
-    private func road(_ trip: Trip, open: [Trip]) -> some View {
+    /// Die letzten Fahrten als Straße mit ihren Kilometern, an der gefragten Ort und Stand von Start und Ziel. Der Ausschnitt richtet sich
+    /// nach der Fahrt mit der nächsten Frist und bleibt stehen, wenn eine andere gewählt wird: Nur Farbe und Schilder wandern.
+    private func road(_ trip: Trip, open: [Trip]) -> StrassenBild {
         let all: [RoadStep] = Rules.road(store.roadTrips, readings: store.readings, vehicleID: trip.vehicleID)
         func place(_ id: UUID?) -> Int? {
             all.firstIndex { step in
@@ -362,7 +367,9 @@ struct InboxView: View {
         return StrassenBild(steps: Array(all[window]), anchor: anchor - window.lowerBound, selected: own - window.lowerBound,
                             startsBook: window.lowerBound == 0, hasCar: window.upperBound == all.count,
                             target: isFilled ? purpose : nil, asks: !isFilled || lacks,
-                            hint: T("road.select"), isQuiet: true, height: StrassenBild.height - 18) { step in
+                            start: StrassenOrt(place: trip.from, stand: trip.odoStart), end: StrassenOrt(place: trip.to, stand: trip.odoEnd),
+                            hint: T("road.select"), isRoomy: true,
+                            height: Strasse.openHeight(screen: UIScreen.main.bounds.height)) { step in
             guard booking == nil else { return }
             if case .trip(let other) = step, other.id != trip.id, open.contains(where: { $0.id == other.id }) {
                 picked = other.id

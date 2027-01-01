@@ -69,8 +69,8 @@ struct StrassenBild: View {
     var running: StrassenOrt?
     /// Hinweis für VoiceOver bei offenen Fahrten, die nicht gewählt sind.
     var hint: String = ""
-    /// Nur die gewählte Fahrt und fehlende Kilometer sind beschriftet; die übrigen Stücke zeigen nur ihre Farbe (VoiceOver liest alles).
-    var isQuiet = false
+    /// Offene Fahrten: mehr Platz für die gefragte und zwei Schilder in derselben Form.
+    var isRoomy = false
     var height: CGFloat = StrassenBild.height
     let tap: (RoadStep) -> Void
 
@@ -84,9 +84,8 @@ struct StrassenBild: View {
         for (index, step) in steps.enumerated() {
             let isSelected: Bool = index == selected
             let kind: RoadKind = isSelected ? target.map { RoadKind.booked($0) } ?? step.kind : step.kind
-            let isNamed: Bool = !isQuiet || isSelected || step.kind == .hole
-            result.append(StrassenTeil(kind: kind, km: step.km, label: isNamed ? label(step, isSelected: isSelected) : "",
-                                       isAnchor: index == anchor, isSelected: isSelected, least: isQuiet ? least(index) : 0))
+            result.append(StrassenTeil(kind: kind, km: step.km, label: label(step, isSelected: isSelected),
+                                       isAnchor: index == anchor, isSelected: isSelected, least: isRoomy ? least(index) : 0))
         }
         if running != nil {
             result.append(StrassenTeil(kind: .running, isSelected: true))
@@ -96,7 +95,7 @@ struct StrassenBild: View {
         return result
     }
 
-    /// Im ruhigen Bild bekommt die gefragte Fahrt mehr Platz, und „13 km fehlen“ passt auch in das Stück, das links aus dem Bild läuft.
+    /// Die gefragte Fahrt bekommt mehr Platz, und „13 km fehlen“ passt auch in das Stück, das links aus dem Bild läuft.
     private func least(_ index: Int) -> Double {
         if index == anchor { return 32 }
         return index == 0 && !startsBook && steps[index].kind == .hole ? 30 : 0
@@ -109,18 +108,29 @@ struct StrassenBild: View {
             return gap.mayBeMeasuring ? TripText.km(gap.km) : T("gap.missing", gap.km.kmShort)
         case .trip(let trip):
             guard trip.distance > 0 else { return "" }
-            // Nur die gewählte Fahrt fragt; die übrigen offenen sind blass gelb.
+            // Nur die gewählte Fahrt fragt; die übrigen offenen sind blass gelb und tragen ihre Kilometer.
             return TripText.km(trip) + (isSelected && asks ? " ?" : "")
         }
+    }
+
+    private func plan(_ parts: [StrassenTeil], size: CGSize) -> StrassenPlan {
+        // Das Ende einer laufenden Fahrt ist noch offen.
+        let goal: StrassenOrt? = running == nil ? end : StrassenOrt(name: "", stand: "")
+        return StrassenPlan(parts, from: running ?? start, to: goal, size: size, hasCar: hasCar, pairs: isRoomy,
+                            span: { T("range", $0, $1) }, measure: Self.width)
+    }
+
+    /// Die Schilder nennen alle diese Stände. Bei sehr langen Namen auf schmalen iPhones haben sie keinen Platz.
+    func showsStands(_ stands: [String]) -> Bool {
+        let size = CGSize(width: UIScreen.main.bounds.width, height: height)
+        let words: String = plan(parts, size: size).signs.map { $0.place.name + " " + $0.place.stand }.joined(separator: " ")
+        return stands.allSatisfy { words.contains($0) }
     }
 
     var body: some View {
         GeometryReader { geo in
             let parts: [StrassenTeil] = self.parts
-            // Das Ende einer laufenden Fahrt ist noch offen.
-            let goal: StrassenOrt? = running == nil ? end : StrassenOrt(name: "", stand: "")
-            let plan = StrassenPlan(parts, from: running ?? start, to: goal, size: geo.size, hasCar: hasCar,
-                                    span: { T("range", $0, $1) }, measure: Self.width)
+            let plan: StrassenPlan = self.plan(parts, size: geo.size)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     var soft = context
