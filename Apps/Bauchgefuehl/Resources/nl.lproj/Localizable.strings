@@ -802,6 +802,7 @@
 "result.note.limit" = "Een foto laat niet alles zien.";
 "result.note.doubt" = "Schatting op basis van de foto, kan fout zijn. Bij twijfel of vragen over je gezondheid: vraag je verloskundige of arts.";
 "result.note.limits" = "Geen garantie en geen medisch advies.";
+"result.note.all" = "Schatting op basis van de foto, kan fout zijn. Geen garantie en geen medisch advies. Medicijnen en voedingssupplementen checken we niet. Bij twijfel of vragen over je gezondheid: vraag je verloskundige, arts of apotheker.";
 "urgent.title" = "Wanneer meteen bellen?";
 "urgent.number" = "Nummer van je ziekenhuis of verloskundige";
 "urgent.number.footer" = "Vul het nu in, dan is later één tik genoeg. Het blijft op je iPhone.";

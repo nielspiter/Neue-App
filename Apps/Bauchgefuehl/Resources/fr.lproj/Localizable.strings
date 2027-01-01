@@ -802,6 +802,7 @@
 "result.note.limit" = "Une photo ne montre pas tout.";
 "result.note.doubt" = "Estimation d’après la photo, elle peut se tromper. En cas de doute ou pour ta santé, demande à ta sage-femme ou à ton médecin.";
 "result.note.limits" = "Ni garantie, ni avis médical.";
+"result.note.all" = "Estimation d’après la photo, elle peut se tromper. Ni garantie, ni avis médical. Nous ne vérifions pas les médicaments ni les compléments alimentaires. En cas de doute ou pour ta santé, demande à ta sage-femme, à ton médecin ou à ton pharmacien.";
 "urgent.title" = "Quand appeler tout de suite ?";
 "urgent.number" = "Numéro de ta maternité ou sage-femme";
 "urgent.number.footer" = "Saisis-le maintenant : plus tard, un geste suffira. Il reste sur ton iPhone.";

@@ -388,6 +388,10 @@ struct CheckDetailContent: View {
         }
     }
 
+    /// Ohne offene Frage ist Platz: Dann stehen alle Grenzen in einem Hinweis, und „frag …“ steht nur einmal da. Mit Frage bleiben es zwei Blöcke,
+    /// damit der wichtigste im ersten Bild steht.
+    private var joinsNotices: Bool { isWide && editable && open == nil }
+
     private var noticeLimits: some View {
         noticeRow("\(T("result.note.limits")) \(T("disclaimer.noMedication"))", symbol: nil)
     }
@@ -413,7 +417,7 @@ struct CheckDetailContent: View {
                 if hasChecks, verdict != .avoid { wideBlock(isSmall ? 12 : 20) { checks } }
                 wideBlock(isSmall ? 10 : 16) { notice }
                 // Im Verlauf stehen diese Sätze schon am Ende der Seite.
-                if editable { wideBlock(6) { noticeLimits } }
+                if editable, !joinsNotices { wideBlock(6) { noticeLimits } }
                 // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
                 wideBlock(24) { itemStart }
                 Group { itemRest }.padding(.horizontal, Pass.side)
@@ -586,7 +590,7 @@ struct CheckDetailContent: View {
         let confidence: String = T("confidence.\(analysis.shownConfidence)")
         // „Passt“ sagt in der neuen Gestaltung hier, dass ein Foto nicht alles zeigt.
         let limit: String = isBold && verdict == .ok ? T("result.note.limit") + " " : ""
-        let doubt: String = T(isWide ? "result.note.doubt" : "result.estimate.note")
+        let doubt: String = T(joinsNotices ? "result.note.all" : isWide ? "result.note.doubt" : "result.estimate.note")
         let base: String = "\(limit)\(doubt) \(confidence)."
         return analysis.note.isEmpty ? base : "\(base) \(analysis.note)"
     }

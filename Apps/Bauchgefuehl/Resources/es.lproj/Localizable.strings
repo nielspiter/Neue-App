@@ -802,6 +802,7 @@
 "result.note.limit" = "Una foto no lo muestra todo.";
 "result.note.doubt" = "Estimación a partir de la foto, puede equivocarse. Si tienes dudas, también sobre tu salud, pregunta a tu matrona o a tu médico.";
 "result.note.limits" = "No es una garantía ni un consejo médico.";
+"result.note.all" = "Estimación a partir de la foto, puede equivocarse. No es una garantía ni un consejo médico. No revisamos medicamentos ni suplementos. Si tienes dudas, también sobre tu salud, pregunta a tu matrona, a tu médico o en la farmacia.";
 "urgent.title" = "¿Cuándo llamar enseguida?";
 "urgent.number" = "Teléfono de tu hospital o matrona";
 "urgent.number.footer" = "Anótalo ahora y luego bastará un toque. Se queda en tu iPhone.";

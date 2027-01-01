@@ -802,6 +802,7 @@
 "result.note.limit" = "Una foto non mostra tutto.";
 "result.note.doubt" = "Stima dalla foto, può sbagliare. Nel dubbio e per domande sulla salute chiedi all’ostetrica o al medico.";
 "result.note.limits" = "Nessuna garanzia e nessuna consulenza medica.";
+"result.note.all" = "Stima dalla foto, può sbagliare. Nessuna garanzia e nessuna consulenza medica. Non controlliamo farmaci e integratori. Nel dubbio e per domande sulla salute chiedi all’ostetrica, al medico o al farmacista.";
 "urgent.title" = "Quando chiamare subito?";
 "urgent.number" = "Numero dell'ospedale o dell'ostetrica";
 "urgent.number.footer" = "Inseriscilo ora: poi basterà un tocco. Resta sul tuo iPhone.";

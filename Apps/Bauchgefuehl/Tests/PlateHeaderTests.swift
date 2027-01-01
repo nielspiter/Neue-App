@@ -83,13 +83,18 @@ final class PlateHeaderTests: XCTestCase {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
             for key in ["result.ok.found", "result.ok.found.answered", "result.check.title", "result.check.done", "result.note.limit",
-                        "result.note.doubt", "result.note.limits", "disclaimer.noMedication"] {
+                        "result.note.doubt", "result.note.limits", "result.note.all", "disclaimer.noMedication"] {
                 XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)")
             }
             XCTAssertTrue(texts["result.check.done"]?.contains("?") == true, "\(code): eine Frage, keine Feststellung")
             // Der neue Hinweis beginnt wörtlich wie der bisherige: Schätzung, kann sich irren.
             let old = try XCTUnwrap(texts["result.estimate.note"]?.components(separatedBy: ". ").first, code)
             XCTAssertTrue(texts["result.note.doubt"]?.hasPrefix(old) == true, code)
+            // Der gemeinsame Hinweis lässt keine Grenze weg.
+            let all: String = try XCTUnwrap(texts["result.note.all"], code)
+            XCTAssertTrue(all.hasPrefix(old), code)
+            XCTAssertTrue(all.contains(try XCTUnwrap(texts["result.note.limits"])), code)
+            XCTAssertTrue(all.contains(try XCTUnwrap(texts["disclaimer.noMedication"]?.components(separatedBy: ". ").first)), code)
         }
     }
 

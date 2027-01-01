@@ -802,6 +802,7 @@
 "result.note.limit" = "A photo can't show everything.";
 "result.note.doubt" = "Estimate from the photo, it can be wrong. If in doubt or with health questions, ask your midwife or doctor.";
 "result.note.limits" = "No guarantee and no medical advice.";
+"result.note.all" = "Estimate from the photo, it can be wrong. No guarantee and no medical advice. We don't check medication or supplements. If in doubt or with health questions, ask your midwife, doctor or pharmacist.";
 "urgent.title" = "When to call right away";
 "urgent.number" = "Your hospital's or midwife's number";
 "urgent.number.footer" = "Enter it now and one tap will do later. It stays on your iPhone.";

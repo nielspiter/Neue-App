@@ -802,6 +802,7 @@
 "result.note.limit" = "Ein Foto zeigt nicht alles.";
 "result.note.doubt" = "Schätzung aus dem Foto, kann sich irren. Im Zweifel und bei Gesundheitsfragen Hebamme oder Praxis fragen.";
 "result.note.limits" = "Keine Garantie, keine medizinische Beratung.";
+"result.note.all" = "Schätzung aus dem Foto, kann sich irren. Keine Garantie, keine medizinische Beratung. Medikamente und Nahrungsergänzung prüfen wir nicht. Im Zweifel und bei Gesundheitsfragen Hebamme, Praxis oder Apotheke fragen.";
 "urgent.title" = "Wann sofort anrufen?";
 "urgent.number" = "Nummer deiner Klinik oder Hebamme";
 "urgent.number.footer" = "Trag sie jetzt ein, dann reicht später ein Tipp. Sie bleibt auf deinem iPhone.";

@@ -802,6 +802,7 @@
 "result.note.limit" = "Zdjęcie nie pokazuje wszystkiego.";
 "result.note.doubt" = "Szacunek na podstawie zdjęcia, może być błędny. W razie wątpliwości lub pytań o zdrowie zapytaj położną lub lekarza.";
 "result.note.limits" = "To nie gwarancja ani porada medyczna.";
+"result.note.all" = "Szacunek na podstawie zdjęcia, może być błędny. To nie gwarancja ani porada medyczna. Leków i suplementów nie sprawdzamy. W razie wątpliwości lub pytań o zdrowie zapytaj położną, lekarza lub w aptece.";
 "urgent.title" = "Kiedy od razu dzwonić?";
 "urgent.number" = "Numer szpitala lub położnej";
 "urgent.number.footer" = "Wpisz go teraz, potem wystarczy jedno dotknięcie. Zostaje na twoim iPhonie.";
