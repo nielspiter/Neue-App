@@ -316,6 +316,11 @@ enum ScreenshotSupport {
 
     /// Beispielbild für ein Stück: Ausschnitt aus dem gezeichneten Zimmer.
     private static func picture(_ entry: DetectedItem) -> Data? {
+        // Das Sofa steht schon in der Liste: wie im Leben mit einer eigenen, früheren Aufnahme.
+        if UserDefaults.standard.bool(forKey: "shotTwin"), entry.piece == .sofa,
+           let own = Bundle.main.path(forResource: "demo-sofa", ofType: "jpg").flatMap({ UIImage(contentsOfFile: $0) }) {
+            return Photo.small(own)
+        }
         guard let room = UIImage(named: "demo-scan") ?? file(), let x = entry.spotX, let y = entry.spotY else { return nil }
         return Photo.crop(room, spotX: x, spotY: y, share: entry.photoShare, wide: true)
     }
