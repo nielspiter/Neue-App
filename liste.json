@@ -1,12 +1,5 @@
 [
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "19-foto-neu-schon-da,19-foto-neu-fotos,klein-19-foto-neu-schon-da"
- },
- {
   "app": "Astrologie",
   "zweig": "claude/pruef2-astrologie",
   "fotos": true,
@@ -14,43 +7,15 @@
   "namen": "02-heute-neu,02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-quadrat-neu,02-heute-sextil-neu,02-heute-neu-pl,02-heute-neu-groesste-schrift"
  },
  {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu,02-karte-groesste-schrift-neu"
- },
- {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-kontrolle"
- },
- {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
+  "namen": "02-am-tisch-neu,02-am-tisch-ein-gericht-neu,k2-am-tisch-klein-neu,00-leer-am-tisch-neu"
  },
  {
   "app": "Wiederwert",
   "zweig": "claude/pruef2-wiederwert",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
   "fotos": false,
   "tests": "ja",
   "namen": ""
@@ -63,24 +28,31 @@
   "namen": ""
  },
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Stilfaden",
-  "zweig": "claude/pruef-stilfaden-end",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
-  "fotos": false,
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
+  "fotos": true,
   "tests": "ja",
-  "namen": ""
+  "namen": "04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht"
+ },
+ {
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis"
  }
 ]
