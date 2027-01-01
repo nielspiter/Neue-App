@@ -97,29 +97,33 @@ struct ReceiptsPage: View {
     private func addPhotos(_ items: [PhotosPickerItem]) async {
         working = true
         defer { working = false }
+        let id = file.uuid
         for item in items {
             let data = try? await item.loadTransferable(type: Data.self)
-            await add(data, name: "")
+            await add(data, name: "", to: id)
         }
     }
 
     private func addFiles(_ urls: [URL]) async {
         working = true
         defer { working = false }
+        let id = file.uuid
         for url in urls {
             let scoped = url.startAccessingSecurityScopedResource()
             let data = try? Data(contentsOf: url, options: .mappedIfSafe)
-            await add(data, name: url.lastPathComponent)
+            await add(data, name: url.lastPathComponent, to: id)
             if scoped { url.stopAccessingSecurityScopedResource() }
         }
     }
 
-    private func add(_ raw: Data?, name: String) async {
+    private func add(_ raw: Data?, name: String, to id: UUID) async {
         do {
             guard let raw else { throw ReceiptFile.Problem.unreadable }
             // Große Fotos nicht im Vordergrund verkleinern.
             let ready = try await Task.detached { try ReceiptFile(raw) }.value
-            try store.add(ready, name: name, to: file.uuid)
+            // Während ein Foto aus der iCloud lud, kann die Akte gelöscht worden sein.
+            guard file.modelContext != nil else { return }
+            try store.add(ready, name: name, to: id)
             // Die Akte muss gesichert sein, sonst gehörte der Beleg nach einem Abbruch zu niemandem.
             try? context.save()
         } catch {

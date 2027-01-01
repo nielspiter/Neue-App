@@ -1,4 +1,5 @@
 import XCTest
+import UserNotifications
 @testable import Restitu
 
 /// Fehlersuche 30.12.2026: gregorianische Daten, fremde Ziffern, Eingabe über den Reiterwechsel hinweg.
@@ -28,5 +29,26 @@ final class GrundfehlerTests: XCTestCase {
         XCTAssertEqual(nav.check.from, "", "Ein Flughafen darf nicht in die Zugfahrt wandern")
         nav.selectCheckMode(.flight)
         XCTAssertEqual(nav.check.to, "LIS")
+    }
+
+    func testUndoingAPaymentReturnsToTheRejectionAfterConciliation() {
+        let start = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 12))!
+        func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: start)! }
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        c.markSent(day(0)); c.markReminded(day(31)); c.markConciliation(day(62)); c.markRejected(day(120))
+        c.markPaid(amount: 400, day(121))
+        c.stepBack()
+        XCTAssertEqual(c.stage, .rejected)
+        c.stepBack()
+        XCTAssertEqual(c.stage, .conciliation)
+        // Kam die Absage vor der Schlichtung, geht es wie bisher zur Schlichtung zurück.
+        let early = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        early.markSent(day(0)); early.markRejected(day(10)); early.markConciliation(day(12)); early.markPaid(amount: 400, day(90))
+        early.stepBack()
+        XCTAssertEqual(early.stage, .conciliation)
+    }
+
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OpenAppReminders.shared)
     }
 }

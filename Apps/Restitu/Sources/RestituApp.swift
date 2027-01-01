@@ -12,6 +12,8 @@ struct RestituApp: App {
     /// und geht danach direkt in die App.
     @AppStorage("core.stage") private var coreStage = 0
 
+    init() { UNUserNotificationCenter.current().delegate = OpenAppReminders.shared }
+
     var body: some Scene {
         WindowGroup {
             // Kern-Texte (Bezahlseite, Abo, Löschen) folgen derselben Sprachwahl wie die App; vor dem Zeichnen setzen.
@@ -48,6 +50,17 @@ struct RestituApp: App {
                     .environment(\.locale, AppLang.locale)
                     .environment(\.calendar, TextLanguage.calendar)
             }
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

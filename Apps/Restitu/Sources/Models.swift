@@ -265,6 +265,8 @@ final class CaseFile {
         case .registered: return .draft
         case .waitingSecond: return .waitingFirst
         case .conciliation: return rejectedAt != nil ? .rejected : remindedAt != nil ? .waitingSecond : sentAt != nil ? .waitingFirst : .draft
+        // Erst nach der Schlichtung abgelehnt, dann aus Versehen „Geld ist da“: zurück zu „Abgelehnt“, nicht zur Schlichtung.
+        case .paid where (rejectedAt ?? .distantPast) > (conciliationAt ?? .distantFuture): return .rejected
         case .rejected, .paid: return stage == .paid && rejectedAt != nil && conciliationAt == nil ? .rejected : open()
         }
     }
