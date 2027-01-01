@@ -246,7 +246,7 @@
 "pay.cta.start" = "Inizia ora";
 "pay.year" = "Annuale";
 "pay.month" = "Mensile";
-"pay.per" = "al %@";
+"pay.per" = "ogni %@";
 "pay.trial.note" = "Prova gratuita di %d giorni";
 "pay.period.year" = "anno";
 "pay.period.month" = "mese";
@@ -266,10 +266,10 @@
 "pay.restore" = "Ripristina";
 "pay.terms" = "Condizioni";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "Primo addebito %1$@: %2$@ al %3$@, si rinnova automaticamente.";
-"pay.line" = "%1$@ al %2$@, si rinnova automaticamente.";
-"onb.price.trial" = "Uso gratuito. Plus è facoltativo: %1$d giorni gratis, poi %2$@ al %3$@.";
-"onb.price" = "Uso gratuito. Plus è facoltativo: %1$@ al %2$@.";
+"pay.line.trial" = "Primo addebito %1$@: %2$@ ogni %3$@, si rinnova automaticamente.";
+"pay.line" = "%1$@ ogni %2$@, si rinnova automaticamente.";
+"onb.price.trial" = "Uso gratuito. Plus è facoltativo: %1$d giorni gratis, poi %2$@ ogni %3$@.";
+"onb.price" = "Uso gratuito. Plus è facoltativo: %1$@ ogni %2$@.";
 "onb.price.none" = "Uso gratuito. Plus è facoltativo.";
 "q.welcome.line" = "Una foto, ogni riga spiegata.";
 "capture.foreign.doubt" = "Il tasso di cambio non corrisponde chiaramente all’importo finale. Confronti ogni valore con il documento.";
@@ -290,7 +290,7 @@
 "allowance.at.short" = "KESt trattenuta";
 "allowance.ch.short" = "Imposta preventiva";
 "depot.explain" = "Apri la spiegazione";
-"order.ask" = "Il %1$@ hai comprato e venduto “%2$@”. Cosa è avvenuto prima?";
+"order.ask" = "Il %1$@ ha comprato e venduto “%2$@”. Cosa è avvenuto prima?";
 "order.buy" = "Prima l’acquisto";
 "order.sell" = "Prima la vendita";
 "depot.from.hand" = "Inserito da Lei";
@@ -408,7 +408,7 @@
 "capture.foreign.rate" = "Documento in %1$@. Cambio indicato sul documento: %2$@.";
 "capture.foreign.unsure" = "Documento in %1$@. Il cambio non è stato letto con certezza. Inserisca gli importi in %2$@.";
 "capture.collective" = "Questo documento contiene più acquisti. Belego legge una sola operazione per documento; li inserisca a mano.";
-"capture.unread.title" = "Belego non è riuscito a leggere";
+"capture.unread.title" = "Belego non è riuscita a leggere";
 "capture.unread.photo" = "Appoggi il documento in piano e si avvicini.";
 "capture.unread.file" = "Legge documenti in tedesco.";
 "capture.again" = "Fotografa di nuovo";

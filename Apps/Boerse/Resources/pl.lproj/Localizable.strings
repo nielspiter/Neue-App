@@ -146,7 +146,7 @@
 "profile.delete.confirm" = "Usunąć wszystkie pozycje, transakcje i ustawienia z tego iPhone’a? Belego zacznie od nowa. Subskrypcja i licznik bezpłatnych odczytów pozostają.";
 
 "lock.reason" = "Odblokuj Belego";
-"lock.title" = "Belego jest zablokowana";
+"lock.title" = "Belego jest zablokowane";
 "lock.unlock" = "Odblokuj";
 "amounts.hide" = "Ukryj kwoty";
 "amounts.show" = "Pokaż kwoty";

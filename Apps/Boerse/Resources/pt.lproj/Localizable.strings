@@ -501,7 +501,7 @@
 "position.deleted" = "Posição eliminada";
 "undo.action" = "Anular";
 "shared.waiting.title" = "O seu ficheiro está à espera";
-"shared.waiting.text" = "O Belego lê-o assim que guardar ou descartar este documento.";
+"shared.waiting.text" = "A Belego lê-o assim que guardar ou descartar este documento.";
 "shared.unread.title" = "Não é possível abrir o ficheiro";
 "shared.unread.text" = "Partilhe o documento outra vez ou fotografe-o.";
 "other.title" = "Outros movimentos";

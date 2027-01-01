@@ -288,7 +288,7 @@
 "payouts.asof" = "Stand %@";
 "source.asof" = "Stuks × koers, stand %@";
 "allowance.at.short" = "Ingehouden KESt";
-"allowance.ch.short" = "Verrechnungssteuer";
+"allowance.ch.short" = "Bronbelasting";
 "depot.explain" = "Uitleg openen";
 "order.ask" = "Op %1$@ hebt u “%2$@” gekocht en verkocht. Wat was eerst?";
 "order.buy" = "Eerst de aankoop";
