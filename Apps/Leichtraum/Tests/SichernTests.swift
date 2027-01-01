@@ -60,6 +60,17 @@ final class SichernTests: XCTestCase {
         XCTAssertEqual(space.tasks.count, 3)
     }
 
+    func testZoneNameInUseIsToldAndChangesNothing() throws {
+        let space = try room("R", [PlanTask(title: "1", zone: "A"), PlanTask(title: "2", zone: "B")])
+        XCTAssertEqual(space.renameZone("A", to: " B "), .taken)
+        XCTAssertEqual(space.zones.map(\.name), ["A", "B"])
+        XCTAssertEqual(space.tasks.map(\.zone), ["A", "B"])
+        XCTAssertEqual(space.renameZone("A", to: "  "), .unchanged)
+        XCTAssertEqual(space.renameZone("A", to: "Regal"), .done)
+        XCTAssertEqual(space.zones.map(\.name), ["Regal", "B"])
+        XCTAssertEqual(space.tasks.map(\.zone), ["Regal", "B"])
+    }
+
     func testRenamedRoomKeepsItsBlocks() throws {
         let space = try room("Schrank", [])
         let block = FocusSession(minutes: 5, spaceName: "Schrank", taskTitle: "1")

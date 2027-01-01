@@ -146,6 +146,7 @@
 "task.menu" = "Modifica il compito";
 "zone.other" = "Altro";
 "zone.rename" = "Rinomina la zona";
+"zone.rename.taken" = "In questo spazio c'è già una zona «%@». Scegli un altro nome.";
 
 /* Nachher */
 "after.left" = "Che cosa resta";

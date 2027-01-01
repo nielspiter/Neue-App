@@ -146,6 +146,7 @@
 "task.menu" = "Zmień zadanie";
 "zone.other" = "Pozostałe";
 "zone.rename" = "Zmień nazwę strefy";
+"zone.rename.taken" = "W tym miejscu jest już strefa „%@”. Wybierz inną nazwę.";
 
 /* Nachher */
 "after.left" = "Co jeszcze zostało";

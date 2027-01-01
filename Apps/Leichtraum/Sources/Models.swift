@@ -524,6 +524,20 @@ final class Space {
         finishedAt = struck.finishedAt
     }
 
+    enum ZoneRename: Equatable { case done, unchanged, taken }
+
+    /// Eine Zone umbenennen, samt ihren Aufgaben und Dingen. `taken`: Eine andere Zone heißt schon so, nichts hat sich geändert.
+    func renameZone(_ old: String, to new: String) -> ZoneRename {
+        let name = new.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != old else { return .unchanged }
+        guard !zones.contains(where: { $0.name == name }) else { return .taken }
+        zones = zones.map { var zone = $0; if zone.name == old { zone.name = name }; return zone }
+        tasks = tasks.map { var task = $0; if task.zone == old { task.zone = name }; return task }
+        items = items.map { var item = $0; if item.zone == old { item.zone = name }; return item }
+        struckZones = struckZones.map { $0 == old ? name : $0 }
+        return .done
+    }
+
     /// Den Raum umbenennen; seine Blöcke im Verlauf gehen mit, außer ein anderer Raum trägt denselben alten Namen.
     func rename(_ new: String, sessions: [FocusSession], others: [Space]) {
         let name = new.trimmingCharacters(in: .whitespacesAndNewlines)

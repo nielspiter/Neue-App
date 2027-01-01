@@ -146,6 +146,7 @@
 "task.menu" = "Taak wijzigen";
 "zone.other" = "Overig";
 "zone.rename" = "Zone hernoemen";
+"zone.rename.taken" = "In deze ruimte is er al een zone “%@”. Kies een andere naam.";
 
 /* Nachher */
 "after.left" = "Wat er nog over is";

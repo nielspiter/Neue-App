@@ -18,6 +18,9 @@ struct SpaceDetailView: View {
     @State private var newTaskTitle = ""
     @State private var renamingZone: String?
     @State private var newZoneName = ""
+    /// Den neuen Namen trägt schon eine andere Zone; `takenZone` ist die, die umbenannt werden sollte.
+    @State private var zoneIsTaken = false
+    @State private var takenZone: String?
     @State private var renamingRoom = false
     @State private var newRoomName = ""
     /// Die zuletzt gestrichene Aufgabe. Jede andere Änderung nimmt das Angebot weg, damit „Zurücknehmen“ nichts Neues überschreibt.
@@ -104,6 +107,10 @@ struct SpaceDetailView: View {
             TextField(T("zone.rename"), text: $newZoneName)
             Button(T("task.add.save"), action: renameZone)
             Button(T("task.add.cancel"), role: .cancel) { renamingZone = nil }
+        }
+        .alert(T("zone.rename.taken", newZoneName.trimmingCharacters(in: .whitespacesAndNewlines)), isPresented: $zoneIsTaken) {
+            Button(T("zone.rename"), action: renameAgain)
+            Button(T("task.add.cancel"), role: .cancel) {}
         }
         .alert(T("space.rename"), isPresented: $renamingRoom) {
             TextField(T("space.rename"), text: $newRoomName)
@@ -354,13 +361,27 @@ struct SpaceDetailView: View {
     private func renameZone() {
         guard let old = renamingZone else { return }
         renamingZone = nil
-        let name = newZoneName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name != old, !space.zones.contains(where: { $0.name == name }) else { return }
-        space.zones = space.zones.map { var zone = $0; if zone.name == old { zone.name = name }; return zone }
-        space.tasks = space.tasks.map { var task = $0; if task.zone == old { task.zone = name }; return task }
-        space.items = space.items.map { var item = $0; if item.zone == old { item.zone = name }; return item }
-        space.struckZones = space.struckZones.map { $0 == old ? name : $0 }
-        save()
+        switch space.renameZone(old, to: newZoneName) {
+        case .done: save()
+        case .unchanged: break
+        case .taken:
+            takenZone = old
+            afterAlert { zoneIsTaken = true }
+        }
+    }
+
+    /// Zurück zum Eingabefeld, das Getippte steht noch darin.
+    private func renameAgain() {
+        let old = takenZone
+        afterAlert { renamingZone = old }
+    }
+
+    /// Erst muss die vorige Meldung weg sein, sonst erscheint die nächste nicht.
+    private func afterAlert(_ next: @escaping @MainActor () -> Void) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            next()
+        }
     }
 
     /// Jede andere Änderung nimmt das Angebot „Zurücknehmen“ weg.
