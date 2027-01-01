@@ -397,17 +397,15 @@
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Vraag eerst: %@";
 "table.likes" = "Jouw voorkeuren";
-"table.card.visit" = "Jouw laatste bezoek";
 "table.card.example" = "Zo ziet je resultaat eruit";
 "table.card.chosen" = "Jouw keuze";
 "table.card.suggested" = "Suggestie van de app";
-"table.card.open" = "Bezoek bekijken";
 "hunger.line.light" = "Weinig honger";
 "hunger.line.normal" = "Normale honger";
 "hunger.line.big" = "Veel honger";
 "table.likes.edit" = "Voorkeuren en allergieën wijzigen";
 "table.likes.why" = "Zo wil je eten";
-"table.before" = "Daarvoor bij %@";
-"bild.symbol" = "Ter illustratie";
+"table.visits" = "Laatste bezoeken";
+"bild.symbole" = "Ter illustratie";
 "example.chickpeas" = "Kikkererwten met tomaat";
 "example.vegetables" = "Gegrilde groenten";

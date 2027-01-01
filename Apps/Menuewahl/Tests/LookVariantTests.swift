@@ -129,11 +129,17 @@ final class LookVariantTests: XCTestCase {
             // Allergiesatz in einer Zeile, Kamera, PDF, Beschriftung und Vorlieben, Gratis-Stand.
             let unten: CGFloat = (klein ? 18 : 22) + 22 + 56 + 44 + (klein ? 2 : 6) + 17 + (klein ? 12 : 16) + 44
 
-            let masse = Kartenmasse.fuer(hoehe: geraet.hoehe)
-            let gericht: CGFloat = masse.teller + 16 + 4 + 16
-            let karte: CGFloat = kopf(masse) + gericht
-            // Vorlieben und Hunger in zwei Zeilen, ganz unten der Besuch davor.
-            XCTAssertLessThanOrEqual(titel + karte + 2 * masse.oben + unten + 45 + 44, platz, "\(geraet.hoehe)")
+            // Mit Besuchen: „So möchtest du essen“ mit zweizeiligem Rest, das Tuch (der Allergiesatz hat bis vier Zeilen), PDF, zwei Besuche.
+            let masse = Besuchsmasse.fuer(hoehe: geraet.hoehe)
+            let wunsch: CGFloat = (klein ? 20 : 24) + 20 + 1 + 22 + 1 + 40 + masse.unterWunsch
+            let tuch: CGFloat = 2 * masse.rand + max(masse.teller, 96) + masse.abstand + 56
+            let zeile: CGFloat = 16 + 22 + 1 + 20 + 1 + 20
+            let liste: CGFloat = masse.ueberListe + 22 + CGFloat(masse.besuche) * zeile
+            // Der Gratis-Stand darf auf dem SE darunter beginnen.
+            let gratis: CGFloat = klein ? 0 : 44
+            XCTAssertLessThanOrEqual(titel + wunsch + tuch + 44 + liste + gratis, platz, "\(geraet.hoehe)")
+            // Der Kamera-Knopf endet in der oberen Hälfte des Ausschnitts oder knapp darunter.
+            XCTAssertLessThan(titel + wunsch + tuch, platz * 0.6, "\(geraet.hoehe)")
 
             let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
             let blatt: CGFloat = kopf(beispiel) + beispiel.teller + 2 * beispiel.luft
@@ -143,27 +149,78 @@ final class LookVariantTests: XCTestCase {
 
     private func kopf(_ masse: Kartenmasse) -> CGFloat { masse.innen * 0.7 + 22 + 1 + 20 + 8 + 1 }
 
-    /// Ohne Besuch ist der Teller größer, und daneben passt der Name im Original in eine gut lesbare Zeile.
-    func testExamplePlateIsLargerAndTheOriginalNameFits() {
+    /// Auf der Beispielkarte passt neben den Teller der Name im Original in eine gut lesbare Zeile.
+    func testTheOriginalNameFitsBesideTheExamplePlate() {
         for (breite, hoehe) in [(CGFloat(375), CGFloat(667)), (375, 812), (390, 844), (402, 874), (420, 912), (440, 956)] {
             let masse = Kartenmasse.beispiel(hoehe: hoehe)
-            XCTAssertGreaterThan(masse.teller, Kartenmasse.fuer(hoehe: hoehe).teller)
             let text: CGFloat = breite - 2 * masse.seite - masse.innen - masse.teller - 20
             let schrift: CGFloat = Zeilenmass.groesse(["Cavolo riccio con uova"], wunsch: 15, breite: text * 0.98)
             XCTAssertGreaterThanOrEqual(schrift, 13, "\(hoehe)")
         }
     }
 
-    /// Unten steht der Besuch vor dem gezeigten, nie derselbe; beim ersten Besuch nichts.
-    func testVisitBeforeTheShownOne() throws {
+    /// Der Allergiesatz neben dem Teller bleibt in jeder Sprache lesbar groß und hat höchstens vier Zeilen; kein Wort bricht.
+    func testAllergySentenceFitsBesideThePlate() {
+        for (breite, hoehe) in [(CGFloat(375), CGFloat(667)), (375, 812), (390, 844), (420, 912)] {
+            let platz: CGFloat = breite - 48 - Besuchsmasse.fuer(hoehe: hoehe).gedeck - 14 - 28
+            for language in AppLanguageChoice.supported {
+                // Das Warnzeichen im Text ist etwa so breit wie zwei Ziffern.
+                let text: String = "00 " + AppLanguageChoice.text("profile.ask", language: language)
+                XCTAssertEqual(Tellertext.passend(text, groesse: 16, breite: platz * 0.94), 16, "\(language) \(hoehe)")
+                let box = CGSize(width: platz, height: 1000)
+                let schrift = UIFont.systemFont(ofSize: 16, weight: .semibold)
+                let gemessen: CGRect = (text as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin], attributes: [.font: schrift], context: nil)
+                XCTAssertLessThan(gemessen.height, 4.5 * schrift.lineHeight, "\(language) \(hoehe)")
+            }
+        }
+    }
+
+    /// „So möchtest du essen“: Allergien stehen zuerst, und nichts fällt weg.
+    func testWishesStartWithAllergies() {
+        let alles = Esswunsch(DinerProfile(goal: .lighter, restrictions: [.vegan, .pork, .nuts], dislikes: ["Pilze"], otherAllergies: ["Kiwi"]))
+        XCTAssertEqual(alles.zuerst, T("profile.without", Restriction.nuts.short + ", Kiwi").uppercasedFirst)
+        XCTAssertEqual(alles.danach.count, 3)
+        XCTAssertTrue(alles.danach[0].lowercased().contains(Restriction.vegan.short.lowercased()))
+        XCTAssertTrue(alles.danach[0].lowercased().contains(Restriction.pork.short.lowercased()))
+        XCTAssertEqual(alles.danach[1], T("profile.rather", "Pilze").uppercasedFirst)
+        XCTAssertEqual(alles.danach[2], DinerGoal.lighter.title)
+
+        let vegan = Esswunsch(DinerProfile(goal: .balanced, restrictions: [.vegan]))
+        XCTAssertEqual(vegan.zuerst, Restriction.vegan.short.uppercasedFirst)
+        XCTAssertEqual(vegan.danach, [DinerGoal.balanced.title])
+        let ohne = Esswunsch(DinerProfile(goal: .lighter, restrictions: []))
+        XCTAssertEqual(ohne.zuerst, DinerGoal.lighter.title)
+        XCTAssertEqual(ohne.danach, [])
+    }
+
+    /// Jede Zeile der Liste nennt Restaurant, Gericht und, wonach zu fragen ist, auch bei selbst Eingetragenem.
+    func testEveryVisitRowAsksForTheAllergy() throws {
         let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let analysis = try demo()
-        let visits: [Visit] = (0..<3).map { _ in Visit(analysis: analysis, goal: .lighter, photo: nil) }
-        visits.forEach { container.mainContext.insert($0) }
-        XCTAssertTrue(Kartenblatt.davor(visits, gezeigt: visits[0]) === visits[1])
-        XCTAssertTrue(Kartenblatt.davor(visits, gezeigt: visits[1]) === visits[2])
-        XCTAssertNil(Kartenblatt.davor(visits, gezeigt: visits[2]))
-        XCTAssertNil(Kartenblatt.davor([], gezeigt: visits[0]))
+        let visit = Visit(analysis: analysis, goal: .lighter, photo: nil)
+        container.mainContext.insert(visit)
+        let nuts = DinerProfile(goal: .lighter, restrictions: [.nuts]), frei = DinerProfile(goal: .lighter, restrictions: [])
+
+        let offen = Besuchseintrag(visit, profile: nuts)
+        XCTAssertTrue(offen.gericht.hasPrefix(T("table.card.suggested") + ": "))
+        XCTAssertNotNil(offen.nachfrage)
+        XCTAssertNil(offen.urteil)
+
+        visit.choose(analysis.top[1])
+        let gewaehlt = Besuchseintrag(visit, profile: nuts)
+        XCTAssertEqual(gewaehlt.ort, "Trattoria da Lucia")
+        XCTAssertEqual(gewaehlt.rang, analysis.top[1].rank)
+        XCTAssertFalse(gewaehlt.gericht.contains(T("table.card.suggested")))
+        XCTAssertNotNil(gewaehlt.nachfrage)
+        XCTAssertTrue(gewaehlt.vorgelesen(tag: "Heute").contains("Trattoria da Lucia. Heute. "))
+        XCTAssertNil(Besuchseintrag(visit, profile: frei).nachfrage)
+
+        visit.chooseOther("Pizza")
+        let anderes = Besuchseintrag(visit, profile: nuts)
+        XCTAssertEqual(anderes.gericht, "Pizza")
+        XCTAssertEqual(anderes.nachfrage, T("table.ask", Restriction.nuts.short))
+        XCTAssertNil(anderes.urteil)
+        XCTAssertFalse(anderes.zeigtHaken)
     }
 
     /// Die Nachfrage nennt, wonach zu fragen ist, und kein Lob steht daneben.
@@ -172,22 +229,20 @@ final class LookVariantTests: XCTestCase {
         let analysis = try demo()
         let visit = Visit(analysis: analysis, goal: .lighter, photo: nil, askedAllergies: [.nuts])
         container.mainContext.insert(visit)
-        let nuts = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [.nuts])))
+        let nuts = try XCTUnwrap(Kartenblatt.besuch(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [.nuts])))
         XCTAssertFalse(nuts.istBeispiel)
         XCTAssertEqual(nuts.nachfrage, T("table.ask", Restriction.nuts.short))
         XCTAssertNil(nuts.urteil)
         XCTAssertFalse(nuts.zeigtHaken)
-        XCTAssertEqual(nuts.aussage, T("table.card.visit"))
-        XCTAssertEqual(nuts.ortUndTag("Heute"), "Trattoria da Lucia · Heute")
-        XCTAssertTrue(nuts.vorgelesen(tag: "Heute").contains(T("table.ask", Restriction.nuts.short)))
+        XCTAssertTrue(nuts.vorgelesen.contains(T("table.ask", Restriction.nuts.short)))
 
-        let frei = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [])))
+        let frei = try XCTUnwrap(Kartenblatt.besuch(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [])))
         XCTAssertNil(frei.nachfrage)
         XCTAssertEqual(frei.urteil, T("fit.great"))
         XCTAssertTrue(frei.zeigtHaken)
 
         // Nach dem Besuch vegan geworden: kein Lob mehr.
-        let vegan = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [.vegan])))
+        let vegan = try XCTUnwrap(Kartenblatt.besuch(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [.vegan])))
         XCTAssertNotNil(vegan.einwand)
         XCTAssertNil(vegan.urteil)
         XCTAssertNil(vegan.bild)
@@ -200,15 +255,15 @@ final class LookVariantTests: XCTestCase {
         let visit = Visit(analysis: analysis, goal: .lighter, photo: nil)
         container.mainContext.insert(visit)
         let person = DinerProfile(goal: .lighter, restrictions: [])
-        let offen = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: person))
+        let offen = try XCTUnwrap(Kartenblatt.besuch(visit, analysis, profile: person))
         XCTAssertEqual(offen.gericht.rank, analysis.top[0].rank)
         XCTAssertEqual(offen.rolle, T("table.card.suggested"))
         visit.choose(analysis.top[1])
-        let gewaehlt = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: person))
+        let gewaehlt = try XCTUnwrap(Kartenblatt.besuch(visit, analysis, profile: person))
         XCTAssertEqual(gewaehlt.gericht.rank, analysis.top[1].rank)
         XCTAssertEqual(gewaehlt.rolle, T("table.card.chosen"))
         visit.chooseOther("Pizza")
-        let anderes = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: person))
+        let anderes = try XCTUnwrap(Kartenblatt.besuch(visit, analysis, profile: person))
         XCTAssertEqual(anderes.gericht.rank, analysis.top[0].rank)
         XCTAssertEqual(anderes.rolle, T("table.card.suggested"))
     }
@@ -222,9 +277,7 @@ final class LookVariantTests: XCTestCase {
         for person in profile {
             let blatt = try XCTUnwrap(Kartenblatt.beispiel(person))
             XCTAssertTrue(blatt.istBeispiel)
-            XCTAssertEqual(blatt.aussage, T("table.card.example"))
             XCTAssertEqual(blatt.rolle, T("table.card.suggested"))
-            XCTAssertEqual(blatt.ortUndTag(""), blatt.ort)
             XCTAssertNil(demo.objection(to: blatt.gericht, profile: person), "\(person.restrictions) \(blatt.gericht.dish)")
             XCTAssertEqual(blatt.nachfrage, T("table.ask", person.allergyText))
         }
@@ -240,7 +293,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 500), [80, 320, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700), [80, 360, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 400), [80, 300, 100])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, hoechstens: Tischseite.dehnungMitBesuch), [80, 320, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch), [80, 300, 140])
         XCTAssertEqual(Tischseite.hoehen([300], ausschnitt: 400), [300])
     }
 }

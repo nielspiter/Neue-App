@@ -18,7 +18,7 @@ enum Zeilenmass {
     }
 }
 
-/// Maße der Karte je Bildschirmhöhe, damit Karte, Allergiesatz, Knopf und Zeilen ohne Rollen zu sehen sind.
+/// Maße der Beispielkarte je Bildschirmhöhe, damit Karte, Allergiesatz, Knopf und Zeilen ohne Rollen zu sehen sind.
 struct Kartenmasse: Equatable {
     /// Rand zwischen Tuch und Karte.
     let seite: CGFloat
@@ -30,45 +30,40 @@ struct Kartenmasse: Equatable {
     /// Luft über und unter dem Gericht.
     var luft: CGFloat = 8
 
-    /// Ohne Besuch fehlt die Zeile zum vorigen Besuch: Teller und Karte nehmen den Platz.
     static func beispiel(hoehe: CGFloat) -> Kartenmasse {
         if hoehe < 750 { return Kartenmasse(seite: 22, oben: 18, innen: 16, teller: 122, name: 22, luft: 12) }
         if hoehe < 880 { return Kartenmasse(seite: 22, oben: 22, innen: 20, teller: 130, name: 23, luft: 16) }
         return Kartenmasse(seite: 26, oben: 30, innen: 20, teller: 160, name: 24, luft: 22)
     }
-
-    static func fuer(hoehe: CGFloat) -> Kartenmasse {
-        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 10, innen: 16, teller: 96, name: 21) }
-        if hoehe < 880 { return Kartenmasse(seite: 34, oben: 20, innen: 20, teller: 120, name: 23) }
-        return Kartenmasse(seite: 34, oben: 25, innen: 20, teller: 148, name: 23)
-    }
 }
 
-/// Seite aus Blöcken untereinander: Titel, Tuch mit Karte, Allergiesatz, Kamera, PDF, Vorlieben, Gratis-Stand, voriger Besuch. Das Tuch nimmt ein Stück des freien Platzes;
+/// Seite aus Blöcken untereinander, einer davon ist das Tuch. Es nimmt ein Stück des freien Platzes;
 /// reicht der Platz nicht, beginnt eine sonst halb verdeckte Zeile erst unter dem Ausschnitt (wie `WholeBlocks`).
 struct Tischseite: Layout {
     let ausschnitt: CGFloat
-    /// So viel höher als nötig darf das Tuch (Block Nummer 1) werden.
+    /// Welcher Block das Tuch ist.
+    var tuch: Int = 1
+    /// So viel höher als nötig darf das Tuch werden.
     static let dehnung: CGFloat = 60
-    /// Mit Besuch wächst es kaum: Der Kamera-Knopf soll möglichst weit oben stehen.
-    static let dehnungMitBesuch: CGFloat = 20
+    /// Mit Besuchen wächst es kaum: Kamera-Knopf und Liste sollen möglichst weit oben stehen.
+    static let dehnungMitBesuch: CGFloat = 40
     var hoechstens: CGFloat = Self.dehnung
     /// Der Kern hält unten 72 Punkt frei, die Menüleiste ist aber nur gut 50 hoch: So viel ist unter dem Ausschnitt noch zu sehen.
     /// Was nicht mehr passt, beginnt erst darunter.
     static let sichtbarDarunter: CGFloat = 24
 
-    static func hoehen(_ bloecke: [CGFloat], ausschnitt: CGFloat, hoechstens: CGFloat = Self.dehnung) -> [CGFloat] {
-        guard bloecke.count > 1 else { return bloecke }
+    static func hoehen(_ bloecke: [CGFloat], ausschnitt: CGFloat, tuch: Int = 1, hoechstens: CGFloat = Self.dehnung) -> [CGFloat] {
+        guard bloecke.indices.contains(tuch) else { return bloecke }
         var ergebnis = bloecke
         let rest: CGFloat = ausschnitt - bloecke.reduce(0, +)
-        ergebnis[1] += min(max(rest, 0), hoechstens)
+        ergebnis[tuch] += min(max(rest, 0), hoechstens)
         return ergebnis
     }
 
     private func blockhoehen(_ subviews: Subviews, breite: CGFloat?) -> [CGFloat] {
         let vorschlag = ProposedViewSize(width: breite, height: nil)
         let bloecke: [CGFloat] = subviews.map { $0.sizeThatFits(vorschlag).height }
-        return Self.hoehen(bloecke, ausschnitt: ausschnitt, hoechstens: hoechstens)
+        return Self.hoehen(bloecke, ausschnitt: ausschnitt, tuch: tuch, hoechstens: hoechstens)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -88,12 +83,10 @@ struct Tischseite: Layout {
     }
 }
 
-/// Die weiße Karte auf dem Tuch: was sie ist („Dein letzter Besuch“ oder ein Beispiel), ein einziges Gericht und, was ein Tipp tut.
+/// Die weiße Karte auf dem Tuch, solange es noch keinen Besuch gibt: ein Beispiel mit einem einzigen Gericht, nur zum Ansehen.
 struct KartenblattView: View {
     @ScaledMetric(relativeTo: .body) private var schriftmass: CGFloat = 1
     let blatt: Kartenblatt
-    /// „Heute“, „Gestern“, „5. Januar“; beim Beispiel leer.
-    let tag: String
     let masse: Kartenmasse
     /// Breite der ganzen Seite.
     let seitenbreite: CGFloat
@@ -140,23 +133,18 @@ struct KartenblattView: View {
 
     private var kopf: some View {
         VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(blatt.aussage)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Farbe.schwarz)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                // Die ganze Karte öffnet den Besuch; der Pfeil sagt es, ohne eine eigene Zeile zu brauchen.
-                if !blatt.istBeispiel { Pfeil() }
-            }
+            Text(T("table.card.example"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Farbe.schwarz)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(blatt.ortUndTag(tag))
+                Text(blatt.ort)
                     .font(.subheadline)
                     .foregroundStyle(Farbe.kartengrau)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if blatt.istBeispiel { Beispielmarke() }
+                Beispielmarke()
             }
         }
     }
@@ -165,19 +153,8 @@ struct KartenblattView: View {
         HStack(alignment: .center, spacing: Self.bildrand) {
             angaben.frame(width: textbreite, alignment: .leading)
             if let bild = blatt.bild {
-                VStack(spacing: 4) {
-                    Speiseteller(bild: bild, durchmesser: masse.teller)
-                    // Beim Beispiel steht schon oben an der Karte „Beispiel“.
-                    if !blatt.istBeispiel {
-                        Text(T("bild.symbol"))
-                            .font(.footnote)
-                            .foregroundStyle(Farbe.kartengrau)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .dynamicTypeSize(...DynamicTypeSize.large)
-                    }
-                }
-                .frame(width: masse.teller)
+                // Oben an der Karte steht schon „Beispiel“.
+                Speiseteller(bild: bild, durchmesser: masse.teller)
             }
         }
         .padding(.leading, masse.innen)
@@ -209,10 +186,9 @@ struct KartenblattView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Beim Beispiel bleibt der Name im Original in einer Zeile, notfalls etwas kleiner. Gemessen wird halbfett, also mit etwas Luft.
+    /// Der Name im Original bleibt in einer Zeile, notfalls etwas kleiner. Gemessen wird halbfett, also mit etwas Luft.
     private func originalschrift(_ original: String) -> Font {
-        guard blatt.istBeispiel else { return .subheadline }
-        return .system(size: Zeilenmass.groesse([original], wunsch: 15 * mass, breite: textbreite * 0.98, kleinste: 12))
+        .system(size: Zeilenmass.groesse([original], wunsch: 15 * mass, breite: textbreite * 0.98, kleinste: 12))
     }
 
     /// Nachfrage oder Urteil: nie gekürzt, und so groß, dass kein Wort bricht.
@@ -245,12 +221,11 @@ private struct Beispielmarke: View {
 struct KartenblattGross: View {
     @ScaledMetric(relativeTo: .title3) private var namensgroesse: CGFloat = 20
     let blatt: Kartenblatt
-    let tag: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if blatt.istBeispiel { Beispielmarke().dynamicTypeSize(...DynamicTypeSize.accessibility1) }
-            Text(blatt.aussage).font(.body).foregroundStyle(Farbe.kartengrau).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Beispielmarke().dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Text(T("table.card.example")).font(.body).foregroundStyle(Farbe.kartengrau).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             // Seitenrand 20 und Kartenrand 16 auf beiden Seiten; kein Wort bricht.
             Text(blatt.name)
                 .font(.system(size: Tellertext.passend(blatt.name, groesse: min(namensgroesse, 38), breite: (UIScreen.main.bounds.width - 72) * 0.94), weight: .semibold))
@@ -259,13 +234,8 @@ struct KartenblattGross: View {
             }
             if let urteil = blatt.urteil { Text(urteil).font(.body) }
             if let angabe = blatt.angabe { Text(angabe).font(.body) }
-            Text(blatt.rolle + ", " + blatt.ortUndTag(tag)).font(.body).foregroundStyle(Farbe.kartengrau)
+            Text(blatt.rolle + ", " + blatt.ort).font(.body).foregroundStyle(Farbe.kartengrau)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            if !blatt.istBeispiel {
-                (Text(T("table.card.open")) + Text(verbatim: " ") + Text(Image(systemName: "chevron.right")))
-                    .font(.body.weight(.semibold))
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .foregroundStyle(Farbe.schwarz)
@@ -279,20 +249,12 @@ struct KartenblattGross: View {
 }
 
 extension Kartenblatt {
-    /// Die eine Aussage, was diese Karte ist. Unter der Frage nach heute darf sie nicht wie eine neue Empfehlung wirken.
-    var aussage: String { istBeispiel ? T("table.card.example") : T("table.card.visit") }
-
     /// Warum gerade dieses Gericht dasteht: selbst gewählt oder Vorschlag der App.
     var rolle: String { gewaehlt ? T("table.card.chosen") : T("table.card.suggested") }
 
-    func ortUndTag(_ tag: String) -> String { tag.isEmpty ? ort : ort + " · " + tag }
-
-    /// Zum Vorlesen: erst was es ist, dann Gericht, Nachfrage und Urteil, zuletzt, was ein Tipp tut.
-    func vorgelesen(tag: String) -> String {
-        let marke: String? = istBeispiel ? T("example.label") : nil
-        let stelle: String = tag.isEmpty ? ort : ort + ", " + tag
-        let tipp: String? = istBeispiel ? nil : T("table.card.open")
-        let teile: [String?] = [marke, aussage, stelle, rolle + ": " + name, original, nachfrage, urteil, angabe, tipp]
+    /// Die Beispielkarte zum Vorlesen: erst was sie ist, dann Gericht, Nachfrage und Urteil.
+    var vorgelesen: String {
+        let teile: [String?] = [T("example.label"), T("table.card.example"), ort, rolle + ": " + name, original, nachfrage, urteil, angabe]
         return teile.compactMap { $0 }.joined(separator: ". ")
     }
 }

@@ -1,8 +1,8 @@
 import Foundation
 import PhotoCore
 
-/// Inhalt der weißen Karte auf „Am Tisch“ (neue Gestaltung): der letzte Besuch mit dem gewählten Gericht, ohne Wahl mit dem besten Vorschlag,
-/// oder vor der ersten Karte ein Beispiel. Reine Rechnung (getestet).
+/// Ein Gericht mit Nachfrage und Urteil für „Am Tisch“ (neue Gestaltung): aus einem Besuch das gewählte, ohne Wahl der beste Vorschlag,
+/// vor der ersten Karte ein Beispiel. Reine Rechnung (getestet).
 struct Kartenblatt {
     /// Tag des Besuchs; `nil` = Beispiel.
     let datum: Date?
@@ -46,9 +46,9 @@ struct Kartenblatt {
 
     // MARK: Woher der Inhalt kommt
 
-    /// Der letzte Besuch mit lesbarer Karte. Gezeigt wird das gewählte Gericht; ohne Wahl der beste Vorschlag, der auch zu den
+    /// Ein Besuch mit lesbarer Karte. Gezeigt wird das gewählte Gericht; ohne Wahl der beste Vorschlag, der auch zu den
     /// heutigen Angaben passt.
-    static func zuletzt(_ visit: Visit, _ analysis: MenuAnalysis, profile: DinerProfile) -> Kartenblatt? {
+    static func besuch(_ visit: Visit, _ analysis: MenuAnalysis, profile: DinerProfile) -> Kartenblatt? {
         let person: DinerProfile = visit.person(profile)
         guard let erstes = analysis.top.first else { return nil }
         let wahl: TopDish? = visit.chosenRank.flatMap { rang in analysis.top.first { $0.rank == rang } }
@@ -56,13 +56,6 @@ struct Kartenblatt {
         return Kartenblatt(datum: visit.date, ort: visit.displayName, gericht: gericht, gewaehlt: wahl != nil,
                            einwand: analysis.objection(to: gericht, profile: person),
                            person: analysis.person(person, fuer: gericht), bild: gericht.beispielbild(person))
-    }
-
-    /// Der Besuch vor dem gezeigten; `visits` beginnt mit dem neuesten.
-    static func davor(_ visits: [Visit], gezeigt: Visit) -> Visit? {
-        guard let stelle = visits.firstIndex(where: { $0 === gezeigt }) else { return nil }
-        let naechste: Int = stelle + 1
-        return naechste < visits.count ? visits[naechste] : nil
     }
 
     /// Beispiel vor der ersten Karte. Das Gericht passt zu den eigenen Angaben: kein Ei bei „vegan“, nichts aus „Mag ich nicht“.

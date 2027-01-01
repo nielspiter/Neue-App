@@ -397,17 +397,15 @@
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Pregunta antes: %@";
 "table.likes" = "Tus preferencias";
-"table.card.visit" = "Tu última visita";
 "table.card.example" = "Así se ve tu resultado";
 "table.card.chosen" = "Tu elección";
 "table.card.suggested" = "Sugerencia de la app";
-"table.card.open" = "Ver la visita";
 "hunger.line.light" = "Poca hambre";
 "hunger.line.normal" = "Hambre normal";
 "hunger.line.big" = "Mucha hambre";
 "table.likes.edit" = "Cambiar preferencias y alergias";
 "table.likes.why" = "Cómo quieres comer";
-"table.before" = "Antes en %@";
-"bild.symbol" = "Foto orientativa";
+"table.visits" = "Últimas visitas";
+"bild.symbole" = "Fotos orientativas";
 "example.chickpeas" = "Garbanzos con tomate";
 "example.vegetables" = "Verduras a la plancha";
