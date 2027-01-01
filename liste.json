@@ -1,65 +1,86 @@
 [
  {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Wegbuch",
-  "zweig": "claude/pruef2-wegbuch",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Ketoblick",
-  "zweig": "claude/pruef2-ketoblick",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Hausrunde",
-  "zweig": "claude/pruef2-hausrunde",
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Monatsrest",
-  "zweig": "claude/pruef2-monatsrest",
+  "app": "Rotstift",
+  "zweig": "claude/pruef2-rotstift",
   "fotos": false,
   "tests": "ja",
   "namen": ""
+ },
+ {
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "00-leer-am-tisch-neu,k2-am-tisch-klein-leer-neu,08-am-tisch-leer-neu-dunkel"
+ },
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-viele-preise-klein,04-wache-treffer-neu,03-wache-neu-teurer"
  }
 ]
