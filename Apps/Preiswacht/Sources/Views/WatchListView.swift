@@ -281,8 +281,11 @@ struct WatchListView: View {
             neueZeilen.padding(.horizontal, 20)
             neuerSchluss(top, trifft: trifft).padding(.horizontal, 20).hoehe($schlussHoch)
         }
-        .padding(.top, rand.titel).padding(.bottom, 16)
+        .padding(.top, rand.titel).padding(.bottom, Self.unten)
     }
+
+    /// Weiß unter der letzten Zeile: Sie klebt nie an der Menüleiste.
+    private static let unten: CGFloat = 16
 
     private func neuerKopf(_ top: Watch, trifft: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -338,6 +341,7 @@ struct WatchListView: View {
         // „Derzeit nicht lieferbar“ kann trotzdem heißen, dass der Preis im Boden liegt.
         let imBoden: Bool = ziel.map { letzter - $0 < 0.005 } ?? false
         let zeigtPreis: Bool = top.current != nil && imBoden
+        let gleich: Bool = ziel.map { abs(letzter - $0) < 0.005 } ?? false
         return VStack(alignment: .leading, spacing: 0) {
             if top.current == nil {
                 LeereStufen().frame(height: min(hoch, 220))
@@ -347,9 +351,10 @@ struct WatchListView: View {
                            ungeprueft: Pruefstand.stoerung(top) != nil)
             }
             Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
-                       preis: zeigtPreis ? letzter.money(top.currency) : nil,
+                       preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
                        tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil,
-                       spalte: Screen.width / CGFloat(max(1, wahl.stufen.count)))
+                       spalte: Screen.width / CGFloat(max(1, wahl.stufen.count)),
+                       erklaert: top.current != nil && ziel != nil && !flach)
                 .hoehe($bodenHoch)
         }
         .contentShape(Rectangle())
@@ -359,7 +364,7 @@ struct WatchListView: View {
     private func neueBildHoehe(_ sichtbar: CGFloat, schild: CGFloat) -> CGFloat {
         let fest: CGFloat = rand.titel + kopfHoch + bodenHoch + wacheHoch
         var darunter: [CGFloat] = watches.dropFirst().map { jeZeile[$0.uuid] ?? 60 }
-        darunter.append(schlussHoch)
+        darunter.append(schlussHoch + Self.unten)
         let hoechstens: CGFloat = big ? 240 : 360
         return Stufenmass.bild(sichtbar: sichtbar, fest: fest, zeilen: darunter, mindestens: Stufenmass.mindestens(schild: schild), hoechstens: hoechstens)
     }

@@ -117,12 +117,18 @@ struct BodenZeile: View {
     /// Beim ersten Preis ohne Plus steht hier „Jetzt prüfen“; was Plus ändert, sagen die Schritte darunter.
     let erster: Bool
     let pruefe: () -> Void
+    var mass = Mass()
     @Environment(\.jetzt) private var now
 
     static func text(_ stand: Pruefstand, mitVersand: Bool) -> String {
-        let satz: String = [stand.wann, stand.zuletzt].compactMap { $0 }.joined(separator: ", ")
+        let satz: String = [stand.wann, stand.zuletzt.map(zusammen)].compactMap { $0 }.joined(separator: ", ")
         guard mitVersand else { return satz }
         return T("stair.withShipping") + " · " + satz.prefix(1).lowercased() + String(satz.dropFirst())
+    }
+
+    /// „zuletzt 8:10“ bricht nie vor der Uhrzeit um; lange Sätze schon.
+    static func zusammen(_ text: String) -> String {
+        text.count <= 24 ? text.replacingOccurrences(of: " ", with: "\u{00A0}") : text
     }
 
     static func mitVersand(_ w: Watch) -> Bool { w.shippingText != nil }
@@ -130,8 +136,11 @@ struct BodenZeile: View {
     var body: some View {
         let laeuft: Bool = Laufend.shared.laeuft([watch])
         let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: Pruefstand.hintergrundErlaubt, laeuft: laeuft, now: now)
+        let text: String = Self.text(stand, mitVersand: Self.mitVersand(watch))
+        // Etwas kleiner, wenn der Satz nur so in eine Zeile passt.
+        let passt: Bool = Typo.width(text, mass.size(.neben), .regular) * 1.04 <= Screen.width - 40
         FlexRow {
-            Text(Self.text(stand, mitVersand: Self.mitVersand(watch))).schrift(Screen.width < 400 ? .klein : .neben).foregroundStyle(Palette.muted)
+            Text(text).schrift(Screen.width < 400 || !passt ? .klein : .neben).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             FlexGap()
             if erster {

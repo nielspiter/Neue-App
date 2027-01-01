@@ -325,6 +325,7 @@
 "list.head.left" = "Faltam %@\naté ao seu preço";
 "stair.today" = "hoje";
 "stair.withShipping" = "Com envio";
+"stair.height" = "Altura = diferença para o seu preço";
 "stair.some" = "A imagem mostra %1$d de %2$d preços. Todos estão no histórico de preços.";
 "row.left" = "faltam %@";
 "row.today" = "hoje %1$@, o seu preço %2$@";

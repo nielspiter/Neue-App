@@ -449,6 +449,7 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(Array(da.dropFirst()), [0, 0], "erreicht liegt im Boden")
         XCTAssertEqual(Stufenmass.hoehen([70], ziel: 75, platz: 200), [0])
         XCTAssertEqual(Stufenmass.hoehen([2349, 100.01], ziel: 100, platz: 200)[1], Stufenmass.kante, "auch ein Cent bleibt zu sehen")
+        XCTAssertGreaterThanOrEqual(Stufenmass.kante, 12, "als Stufe, nicht als Strich")
         let ohne = Stufenmass.hoehen([90, 80, 85], ziel: nil, platz: 200)
         XCTAssertEqual(ohne[0] - ohne[2], ohne[2] - ohne[1], accuracy: 0.01)
         XCTAssertGreaterThan(ohne[1], 0)
@@ -511,8 +512,8 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(Kopfsatz.text(wache(ziel: nil)), T("target.none"))
         XCTAssertEqual(Kopfsatz.text(wache(nil)), T("price.none"))
         let stand = Pruefstand(wann: "Prüft beim Öffnen", zuletzt: "zuletzt 9:41")
-        XCTAssertEqual(BodenZeile.text(stand, mitVersand: false), "Prüft beim Öffnen, zuletzt 9:41")
-        XCTAssertEqual(BodenZeile.text(stand, mitVersand: true), T("stair.withShipping") + " · prüft beim Öffnen, zuletzt 9:41")
+        XCTAssertEqual(BodenZeile.text(stand, mitVersand: false), "Prüft beim Öffnen, zuletzt\u{00A0}9:41")
+        XCTAssertEqual(BodenZeile.text(stand, mitVersand: true), T("stair.withShipping") + " · prüft beim Öffnen, zuletzt\u{00A0}9:41")
     }
 
     /// Ein Name wird kleiner gesetzt, bevor er mitten im Wort bricht.

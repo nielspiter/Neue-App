@@ -325,6 +325,7 @@
 "list.head.left" = "Nog %@\ntot uw prijs";
 "stair.today" = "vandaag";
 "stair.withShipping" = "Met verzending";
+"stair.height" = "Hoogte = afstand tot uw prijs";
 "stair.some" = "De afbeelding toont %1$d van %2$d prijzen. Alle prijzen staan in het prijsverloop.";
 "row.left" = "nog %@";
 "row.today" = "vandaag %1$@, uw prijs %2$@";

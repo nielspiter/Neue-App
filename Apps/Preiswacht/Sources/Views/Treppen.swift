@@ -660,8 +660,8 @@ struct Stufenwahl: Equatable {
 
 /// Wie hoch die Stufen sind und wo ihre Beschriftung steht.
 enum Stufenmass {
-    /// Eine Stufe über dem Wunschpreis bleibt als Kante sichtbar, auch wenn nur Cents fehlen.
-    static let kante: CGFloat = 2
+    /// So hoch bleibt eine Stufe über dem Wunschpreis mindestens, auch wenn nur Cents fehlen: Sonst sähe der Preis nach nichts aus.
+    static let kante: CGFloat = 14
     static let innen: CGFloat = 10
     static let darueber: CGFloat = 6
 
@@ -780,14 +780,18 @@ struct Stufenbild: View {
     }
 }
 
-/// Der gelbe Boden, auf dem die Stufen stehen: der Wunschpreis. Ist er erreicht, steht der heutige Preis rechts darin. Ohne Wunschpreis grau.
+/// Der gelbe Boden, auf dem die Stufen stehen: der Wunschpreis. Ist er erreicht, steht rechts darin, wann; liegt der Preis noch darunter, auch
+/// der Betrag. Ohne Wunschpreis grau.
 struct Preisboden: View {
     let ziel: String?
-    /// Der erreichte Preis und sein Tag.
+    /// Der erreichte Preis, nur wenn er vom Wunschpreis abweicht: Derselbe Betrag stünde sonst zweimal da.
     var preis: String? = nil
+    /// Sein Tag.
     var tag: String? = nil
     /// Breite der letzten Stufe: Der Preis steht mittig darunter.
     var spalte: CGFloat = 0
+    /// Stehen Stufen darüber, erklärt eine kleine Zeile ihre Höhe: Sie beginnt beim Wunschpreis, nicht bei null.
+    var erklaert = false
 
     var body: some View {
         inhalt
@@ -799,7 +803,7 @@ struct Preisboden: View {
     }
 
     @ViewBuilder private var inhalt: some View {
-        if let preis, let tag {
+        if let tag {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
                     wunsch.fixedSize().padding(.leading, 20)
@@ -818,12 +822,23 @@ struct Preisboden: View {
     }
 
     /// Dass der Wunschpreis fehlt, steht schon ganz oben; hier, was das heißt.
-    private var wunsch: some View { Text(ziel ?? T("target.clear")).schrift(ziel == nil ? .text : .abschnitt, ziel == nil ? .regular : .semibold) }
+    private var wunsch: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(ziel ?? T("target.clear")).schrift(ziel == nil ? .text : .abschnitt, ziel == nil ? .regular : .semibold)
+            if erklaert, ziel != nil {
+                Text(T("stair.height")).schrift(.bild).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+        }
+    }
 
-    private func stand(_ preis: String, _ tag: String, _ seite: HorizontalAlignment) -> some View {
+    private func stand(_ preis: String?, _ tag: String, _ seite: HorizontalAlignment) -> some View {
         VStack(alignment: seite, spacing: 0) {
-            Text(preis).schrift(.griff, .semibold)
-            Text(tag).schrift(.bild, .medium)
+            if let preis {
+                Text(preis).schrift(.griff, .semibold)
+                Text(tag).schrift(.bild, .medium)
+            } else {
+                Text(tag).schrift(.griff, .semibold)
+            }
         }
         .lineLimit(1).fixedSize()
     }
