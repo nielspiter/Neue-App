@@ -460,6 +460,28 @@ final class SafetyTests: XCTestCase {
         await recorder.stop()
         XCTAssertEqual(RescueStore.readableLength(of: store.audioURL(recorder.draft)) ?? 0, 3, accuracy: 0.3)
     }
+
+    /// Speicher voll, danach ein Anruf: Sein Ende startet die Aufnahme nicht von selbst wieder, der Hinweis bleibt stehen.
+    func testEndOfACallDoesNotRestartARecordingStoppedByFullStorage() async {
+        final class Disk { var free: Int64 = 900_000_000 }
+        let disk = Disk()
+        let recorder = recorder(freeBytes: { disk.free })
+        await recorder.start()
+        input.play(3)
+        disk.free = 5_000_000
+        await wait("angehalten") { recorder.phase == .interrupted && recorder.storageFull }
+        disk.free = 900_000_000
+        let ended = AVAudioSession.InterruptionType.ended.rawValue
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                                        userInfo: [AVAudioSessionInterruptionTypeKey: ended])
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(recorder.phase, .interrupted)
+        XCTAssertTrue(recorder.storageFull)
+        XCTAssertTrue(recorder.offersResume)
+        recorder.resume()
+        XCTAssertEqual(recorder.phase, .recording, "Von Hand geht es weiter")
+        await recorder.stop()
+    }
 }
 
 /// Sprache, Preise und Kleinigkeiten, die ein Nutzer sofort merkt.

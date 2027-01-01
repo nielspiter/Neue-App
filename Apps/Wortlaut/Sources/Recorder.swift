@@ -403,8 +403,9 @@ final class Recorder {
         alerts.schedule(after: 60, reason: .interruption)
     }
 
+    /// Steht die Aufnahme, weil der Speicher voll ist, setzt auch ein beendeter Anruf sie nicht von selbst fort.
     private func interruptionEnded() {
-        guard phase == .interrupted else { return }
+        guard phase == .interrupted, !storageFull else { return }
         continueWhenPossible()
     }
 
