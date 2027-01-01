@@ -1,1 +1,2 @@
-[{"app":"Heimtunnel","zweig":"claude/pruef2-heimtunnel","fotos":true,"tests":"ja","namen":"1-start-neu,1b-verbunden-neu,1d-gescheitert-neu,1e-ohne-zuhause-neu,1i-bescheid-neu,11-pl-start-neu,8-start-neu-dunkel,10-start-groesste-schrift-neu"}]
+[{"app":"Leichtraum","zweig":"claude/pruef2-leichtraum","fotos":true,"tests":"ja","namen":"22-heute-letzte-neu,22-heute-letzte-neu-dunkel,22-heute-letzte-neu-pl,22-heute-voll-neu-dunkel"},
+{"app":"Wohnidee","zweig":"claude/pruef2-wohnidee","fotos":true,"tests":"ja","namen":"02n-start-neu,48n-start-voll-neu,48n-start-ueber-budget-neu,48n-pl-start-voll-neu"}]
