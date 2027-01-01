@@ -44,6 +44,14 @@ struct ProfileScreen: View {
     @State private var showFacts = false
     @State private var protocolURL: URL?
     @State private var tableURL: URL?
+    /// Erst beim zweiten Versuch entstanden.
+    @State private var readyFile: ReadyFile?
+
+    private struct ReadyFile: Identifiable {
+        let url: URL
+        var id: URL { url }
+    }
+
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
@@ -88,6 +96,7 @@ struct ProfileScreen: View {
             }
         }
         .fullScreenCover(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
+        .sheet(item: $readyFile) { ShareSheet(items: [$0.url]) }
         .onAppear {
             prepareFiles()
             // Nur für Bildschirmfotos: `-shotPage plus|data|…` öffnet eine Unterseite.
@@ -255,11 +264,14 @@ struct ProfileScreen: View {
 
     /// Protokoll für den Arzttermin: mit Plus teilen, sonst zur Bezahlseite; ohne Nächte nur die Erklärung.
     @ViewBuilder private var protocolRow: some View {
-        if finished.isEmpty {
+        switch ShareFiles.logRow(hasNights: !finished.isEmpty, hasAccess: core.purchases.hasAccess, file: protocolURL) {
+        case .empty:
             protocolLabel(T("profile.pdf.empty"), locked: false, arrow: false)
-        } else if core.purchases.hasAccess, let protocolURL {
-            ShareLink(item: protocolURL) { protocolLabel(T("profile.pdf.share"), locked: false, arrow: true) }
-        } else {
+        case .share(let url):
+            ShareLink(item: url) { protocolLabel(T("profile.pdf.share"), locked: false, arrow: true) }
+        case .failed:
+            Button { retryFile { protocolURL } } label: { protocolLabel(T("profile.pdf.share"), locked: false, arrow: true) }
+        case .locked:
             Button { core.isPaywallPresented = true } label: { protocolLabel(T("profile.pdf.locked"), locked: true, arrow: true) }
         }
     }
@@ -363,6 +375,8 @@ struct ProfileScreen: View {
         SubPage(title: T("profile.section.privacy")) {
             if let tableURL, !entries.isEmpty {
                 ShareLink(item: tableURL) { ListRow(T("profile.csv")) }.buttonStyle(.plain)
+            } else if !entries.isEmpty {
+                row(T("profile.csv")) { retryFile { tableURL } }
             }
             row(T("profile.privacy")) { openURL(core.config.legal.privacy) }
             row(T("profile.terms")) { openURL(core.config.legal.terms) }
@@ -412,6 +426,12 @@ struct ProfileScreen: View {
         let files = ShareFiles.prepare(entries)
         protocolURL = files.log
         tableURL = files.table
+    }
+
+    /// Die Datei fehlte beim Öffnen der Seite: Jetzt noch einmal schreiben und gleich teilen, oder sagen, woran es liegt.
+    private func retryFile(_ file: () -> URL?) {
+        prepareFiles()
+        if let url = file() { readyFile = ReadyFile(url: url) } else { restoreMessage = T("profile.file.failed") }
     }
 
     /// Erst das Tagebuch: Misslingt es, bleibt alles, wie es war. Dann die Anzeige auf die Vorgaben und der Rest.

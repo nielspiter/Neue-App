@@ -557,6 +557,20 @@ final class FunktionTests: XCTestCase {
         ShareFiles.clear()
     }
 
+    /// Lässt sich die Datei nicht schreiben, führt die Zeile mit Plus nie zur Bezahlseite.
+    func testUnwritableLogIsAFailureNotALock() throws {
+        ShareFiles.clear()
+        // Eine Datei an der Stelle des Ordners: Darin lässt sich nichts anlegen.
+        try Data("x".utf8).write(to: URL(fileURLWithPath: ShareFiles.folder.path))
+        defer { ShareFiles.clear() }
+        let files = ShareFiles.prepare([night(date(12, 13, 23, 0, vienna), date(12, 14, 7, 0, vienna), zone: vienna)])
+        XCTAssertNil(files.log)
+        XCTAssertNil(files.table)
+        XCTAssertEqual(ShareFiles.logRow(hasNights: true, hasAccess: true, file: files.log), .failed)
+        XCTAssertEqual(ShareFiles.logRow(hasNights: true, hasAccess: false, file: files.log), .locked)
+        XCTAssertEqual(ShareFiles.logRow(hasNights: false, hasAccess: true, file: nil), .empty)
+    }
+
     /// Unter „Ich“ über „Vorhandenen Eintrag öffnen“ geändert: Die Zahl der Nächte bleibt gleich, Protokoll und Tabelle müssen trotzdem neu entstehen.
     func testChangedNightRenewsTheSharedFiles() throws {
         let context = try store()

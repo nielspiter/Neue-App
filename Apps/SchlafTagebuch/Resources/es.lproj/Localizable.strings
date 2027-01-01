@@ -245,6 +245,7 @@
 "profile.delete" = "Borrar todos los datos";
 "profile.delete.confirm" = "¿Borrar de este iPhone todas las noches, notas, ajustes de alarma y recordatorios? Una suscripción activa se mantiene.";
 "profile.disclaimer" = "Tintono muestra lo que anotas y no saca conclusiones. Si los problemas de sueño continúan, consulta a un médico.";
+"profile.file.failed" = "No se ha podido crear el archivo. Puede que el almacenamiento del iPhone esté lleno. Libera algo de espacio e inténtalo de nuevo.";
 "profile.help" = "Ayuda y contacto";
 "profile.language.footer" = "Cambia al instante. Las ventanas de iOS y las fechas de la página de suscripción cambian al volver a abrir la app.";
 "profile.need" = "Sueño que necesitas";

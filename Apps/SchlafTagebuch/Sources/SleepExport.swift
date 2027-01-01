@@ -42,6 +42,15 @@ enum ShareFiles {
         }
     }
 
+    /// Was die Protokoll-Zeile unter „Ich“ tut. `failed` = mit Plus, aber die Datei fehlt: noch einmal versuchen und es sagen, nie zur Bezahlseite.
+    enum LogRow: Equatable { case empty, share(URL), failed, locked }
+
+    static func logRow(hasNights: Bool, hasAccess: Bool, file: URL?) -> LogRow {
+        guard hasNights else { return .empty }
+        guard hasAccess else { return .locked }
+        return file.map { .share($0) } ?? .failed
+    }
+
     static func clear() { try? FileManager.default.removeItem(at: folder) }
 }
 

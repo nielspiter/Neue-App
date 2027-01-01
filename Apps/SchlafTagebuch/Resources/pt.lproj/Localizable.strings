@@ -245,6 +245,7 @@
 "profile.delete" = "Apagar todos os dados";
 "profile.delete.confirm" = "Apagar deste iPhone todas as noites, notas, definições do alarme e lembretes? Uma subscrição ativa mantém-se.";
 "profile.disclaimer" = "O Tintono mostra o que regista e não tira conclusões. Se os problemas de sono persistirem, consulte um médico.";
+"profile.file.failed" = "Não foi possível criar o ficheiro. O armazenamento do iPhone pode estar cheio. Liberte algum espaço e tente novamente.";
 "profile.help" = "Ajuda e contacto";
 "profile.language.footer" = "Muda de imediato. As janelas do iOS e as datas na página da subscrição mudam na próxima abertura.";
 "profile.need" = "Sono necessário";

@@ -245,6 +245,7 @@
 "profile.delete" = "Alle Daten löschen";
 "profile.delete.confirm" = "Alle Nächte, Notizen, Wecker-Einstellungen und Erinnerungen von diesem iPhone löschen? Ein laufendes Abo bleibt bestehen.";
 "profile.disclaimer" = "Tintono zeigt, was Sie eintragen, und stellt nichts fest. Bei anhaltenden Schlafproblemen fragen Sie bitte Ihre Ärztin oder Ihren Arzt.";
+"profile.file.failed" = "Die Datei ließ sich nicht erstellen. Vielleicht ist der Speicher des iPhones voll. Machen Sie etwas Platz und versuchen Sie es noch einmal.";
 "profile.help" = "Hilfe und Kontakt";
 "profile.language.footer" = "Wechselt sofort. Fenster von iOS und Datumsangaben auf der Bezahlseite folgen beim nächsten Start.";
 "profile.need" = "Schlafbedarf";

@@ -245,6 +245,7 @@
 "profile.delete" = "Alle gegevens wissen";
 "profile.delete.confirm" = "Alle nachten, notities, wekkerinstellingen en herinneringen van deze iPhone wissen? Een lopend abonnement blijft bestaan.";
 "profile.disclaimer" = "Tintono toont wat je invult en trekt geen conclusies. Raadpleeg bij aanhoudende slaapproblemen een arts.";
+"profile.file.failed" = "Het bestand kon niet worden gemaakt. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
 "profile.help" = "Hulp en contact";
 "profile.language.footer" = "Verandert meteen. Vensters van iOS en datums op de abonnementspagina volgen bij de volgende start.";
 "profile.need" = "Slaapbehoefte";

@@ -245,6 +245,7 @@
 "profile.delete" = "Elimina tutti i dati";
 "profile.delete.confirm" = "Eliminare da questo iPhone tutte le notti, le note, le impostazioni della sveglia e i promemoria? Un abbonamento attivo resta valido.";
 "profile.disclaimer" = "Tintono mostra ciò che inserisci e non trae conclusioni. Se i problemi di sonno persistono, consulta un medico.";
+"profile.file.failed" = "Impossibile creare il file. Forse la memoria dell’iPhone è piena. Libera un po’ di spazio e riprova.";
 "profile.help" = "Aiuto e contatti";
 "profile.language.footer" = "Cambia subito. Le finestre di iOS e le date nella pagina dell’abbonamento seguono al prossimo avvio.";
 "profile.need" = "Sonno necessario";

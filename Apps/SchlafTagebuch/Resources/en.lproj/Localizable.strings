@@ -245,6 +245,7 @@
 "profile.delete" = "Delete all data";
 "profile.delete.confirm" = "Delete all nights, notes, alarm settings and reminders from this iPhone? An active subscription stays in place.";
 "profile.disclaimer" = "Tintono shows what you enter and draws no conclusions. If sleep problems persist, please see a doctor.";
+"profile.file.failed" = "The file couldn’t be created. Your iPhone storage may be full. Free up some space and try again.";
 "profile.help" = "Help and contact";
 "profile.language.footer" = "Changes right away. iOS dialogs and dates on the subscription page follow at the next launch.";
 "profile.need" = "Sleep need";
