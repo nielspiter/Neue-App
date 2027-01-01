@@ -711,6 +711,7 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Neue Gestaltung, Mahlzeiten (nur Testfassungen, `LookVariant.bold`):** `Z2BoldMeals` zeigt die Tageszeit von jetzt als Teller im Raster,
   die anderen zugeklappt als Zeile. Auf- und Zugeklapptes gilt bis zum Tageswechsel (`Z2MealFolds`). Wochenplan, Einkaufsliste und feste
   Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben.
-  Die kcal einer Reihe stehen gleich hoch (`Z2BoldMealsLayout.balancedNames`); auf dem SE passen zwei Reihen über die Menüleiste. Fotozeilen 92 bis 100.
-  Der Teller von heute oben rechts heißt „Heute gegessen“ und hat hier keinen Punkt. Eine zugeklappte Zeile steht ganz über der Menüleiste
+  Namen haben höchstens zwei Zeilen, alle Felder einer Gruppe sind gleich hoch (`Z2BoldMealsLayout.needsTwoLines`). Auf dem SE stehen die
+  Gerichte als Zeilen, damit alle vier Tageszeiten über die Menüleiste passen. Fotozeilen 92 bis 100.
+  Oben rechts steht „Heute gegessen“ mit der Tageszahl (wie auf „Heute“, nie im Schutzfall oder zahlenarm). Eine zugeklappte Zeile steht ganz über der Menüleiste
   oder gar nicht da (`Z2BoldMealsLayout.rowOpacity`).

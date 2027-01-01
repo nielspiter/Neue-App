@@ -42,7 +42,7 @@ final class Z2BoldMealsTests: XCTestCase {
 
     func testEveryDishAppearsOnceAndNoFieldStaysEmpty() {
         for count in 0...9 {
-            let hasAdd: Bool = Z2BoldMealsLayout.addIsTile(shown: count)
+            let hasAdd: Bool = Z2BoldMealsLayout.addIsTile(shown: count, isShort: false)
             let lines: [Range<Int>] = Z2BoldMealsLayout.lines(dishes: count, hasAdd: hasAdd)
             XCTAssertEqual(lines.flatMap { Array($0) }, Array(0..<count))
             XCTAssertTrue(lines.allSatisfy { $0.count <= Z2BoldMealsLayout.columns })
@@ -54,9 +54,7 @@ final class Z2BoldMealsTests: XCTestCase {
 
     func testPlatesFitTheirColumn() {
         let tall = CGSize(width: 420, height: 760)
-        let small = CGSize(width: 375, height: 647)
         XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: false), 112)
-        XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: small, isFew: false), 88)
         XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: true), 160)
         for width: CGFloat in [320, 375, 390, 402, 420, 440] {
             for isFew in [true, false] {
@@ -68,16 +66,33 @@ final class Z2BoldMealsTests: XCTestCase {
         }
     }
 
-    func testShortScreenShowsTwoRowsAndALightAddCircle() {
+    func testShortScreenShowsAllTimesOfDay() {
+        typealias Layout = Z2BoldMealsLayout
         let small = CGSize(width: 375, height: 647)
         let mini = CGSize(width: 375, height: 679)
-        XCTAssertTrue(Z2BoldMealsLayout.isShort(small), "SE: Liste samt dem Teil hinter der Menüleiste")
-        XCTAssertFalse(Z2BoldMealsLayout.isShort(mini))
-        XCTAssertFalse(Z2BoldMealsLayout.isShort(.zero), "noch nicht gemessen")
-        XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: small, plate: 88, hasNeighbour: true), 56)
-        XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: small, plate: 88, hasNeighbour: false), 88)
-        XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: mini, plate: 118, hasNeighbour: true), 118)
-        XCTAssertLessThan(Z2BoldMealsLayout.miniSide, Z2BoldMealsLayout.foldedHeight)
+        XCTAssertTrue(Layout.isShort(small), "SE: Liste samt dem Teil hinter der Menüleiste")
+        XCTAssertFalse(Layout.isShort(mini))
+        XCTAssertFalse(Layout.isShort(.zero), "noch nicht gemessen")
+        for count in 0...4 { XCTAssertFalse(Layout.addIsTile(shown: count, isShort: true), "Zeilen statt Raster") }
+        // Auf dem Foto vom SE endet der Reiter-Block bei 184 Punkt, als die Kopfzeile noch 52 statt 44 Punkt hoch war.
+        let top: CGFloat = 184 - 8
+        let folded: CGFloat = Layout.foldedHeight(small)
+        let open: CGFloat = 44 + Layout.dishRowHeight * 3 + Layout.addRowHeight
+        XCTAssertLessThanOrEqual(top + folded * 3 + open, Layout.barTop(screen: 667, homeInset: 0),
+                                 "Frühstück, Mittag mit drei Gerichten, Abend und Sonstige Mahlzeit")
+    }
+
+    func testAddCircleIsLighterThanAPlateAndPhotosDoNotOverlap() {
+        typealias Layout = Z2BoldMealsLayout
+        let tall = CGSize(width: 420, height: 760)
+        XCTAssertLessThanOrEqual(Layout.addSide, Layout.plateSide(screen: tall, isFew: false) / 2)
+        XCTAssertLessThan(Layout.addSideAlone, Layout.plateSide(screen: tall, isFew: false))
+        XCTAssertGreaterThan(Layout.miniGap, 0)
+        for screen in [tall, CGSize(width: 375, height: 647)] {
+            XCTAssertGreaterThanOrEqual(Layout.miniSide(screen), 44)
+            XCTAssertLessThan(Layout.miniSide(screen), Layout.foldedHeight(screen))
+        }
+        XCTAssertLessThan(Layout.miniLimit(isBigText: true), Layout.miniLimit(isBigText: false))
     }
 
     func testFoldedRowsAreNeverCutByTheTabBar() {
@@ -95,16 +110,21 @@ final class Z2BoldMealsTests: XCTestCase {
 
     func testNamesOfARowBreakEvenly() {
         let measure: (String) -> CGFloat = { CGFloat($0.count) * 10 }
-        func names(_ list: [String], _ width: CGFloat) -> [String] {
-            Z2BoldMealsLayout.balancedNames(list, width: width, measure: measure)
+        func name(_ text: String, _ width: CGFloat) -> String {
+            Z2BoldMealsLayout.balancedName(text, width: width, measure: measure)
         }
-        let row: [String] = ["Kichererbsen-Curry mit Reis", "Tofu-Pfanne mit Gemüse"]
-        XCTAssertEqual(names(row, 250), ["Kichererbsen-Curry\nmit Reis", "Tofu-Pfanne\nmit Gemüse"])
-        XCTAssertEqual(names(row, 400), row, "alle passen in eine Zeile")
-        XCTAssertEqual(names(row, 0), row, "noch nicht gemessen")
-        XCTAssertEqual(names(["Hähnchen mit Kartoffeln und Bohnen", "Skyr"], 250),
-                       ["Hähnchen mit Kartoffeln\nund Bohnen", "Skyr"])
-        XCTAssertEqual(names(["Kichererbsen-Curry mit Reis"], 100), ["Kichererbsen-Curry mit Reis"], "keine Teilung passt")
+        func needsTwo(_ width: CGFloat) -> Bool {
+            Z2BoldMealsLayout.needsTwoLines(["Skyr", "Kichererbsen-Curry mit Reis"], width: width, measure: measure)
+        }
+        XCTAssertTrue(needsTwo(250), "ein langer Name gibt allen Feldern zwei Zeilen")
+        XCTAssertFalse(needsTwo(400), "alle passen in eine Zeile")
+        XCTAssertFalse(needsTwo(0), "noch nicht gemessen")
+        XCTAssertEqual(name("Kichererbsen-Curry mit Reis", 250), "Kichererbsen-Curry\nmit Reis")
+        XCTAssertEqual(name("Tofu-Pfanne mit Gemüse", 250), "Tofu-Pfanne\nmit Gemüse")
+        XCTAssertEqual(name("Hähnchen mit Kartoffeln und Bohnen", 250), "Hähnchen mit Kartoffeln\nund Bohnen")
+        XCTAssertEqual(name("Skyr", 250), "Skyr")
+        XCTAssertEqual(name("Kichererbsen-Curry mit Reis", 0), "Kichererbsen-Curry mit Reis", "noch nicht gemessen")
+        XCTAssertEqual(name("Kichererbsen-Curry mit Reis", 100), "Kichererbsen-Curry mit Reis", "keine Teilung passt")
         XCTAssertGreaterThan(Z2BoldMealsLayout.nameWidth("Reis", category: .extraExtraLarge),
                              Z2BoldMealsLayout.nameWidth("Reis", category: .small))
     }
@@ -122,6 +142,7 @@ final class Z2BoldMealsTests: XCTestCase {
         XCTAssertTrue(page.contains("usesListTabs && LookVariant.isBold(lookVariant)"))
         XCTAssertTrue(page.contains("detail: showsNumbers ? meal.kcalText : nil,\n                   picture:"))
         XCTAssertTrue(page.contains("isEmpty && ProtectionGate.shows(.weekPlan, gate)"))
+        XCTAssertTrue(page.contains("if showsNumbers, !today.isEmpty {"), "Tageszahl nie im Schutzfall oder zahlenarm")
         let bold = try source("Sources/Views/Z2BoldMeals.swift")
         XCTAssertTrue(bold.contains("ForEach(Z2MealsTab.planPages"))
         XCTAssertFalse(bold.contains("kcal"  + "Low"), "eine Zahl, keine Spanne")

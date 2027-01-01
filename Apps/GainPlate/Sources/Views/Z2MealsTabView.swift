@@ -238,39 +238,42 @@ struct Z2MealsTabView: View {
         if isBold { boldTitleRow } else { classicTitleRow }
     }
 
-    /// Neue Gestaltung: Daneben steht, was der Teller zeigt („Heute gegessen“), darum kein Punkt am Rand. Ist neben dem Titel
-    /// kein Platz, steht beides darunter.
+    /// Neue Gestaltung: rechts in Worten, was heute schon gegessen ist. Ist neben dem Titel kein Platz, steht es darunter.
     private var boldTitleRow: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: style.spacing.m) {
                 Z2PageTitle(T("gp294.tab"))
                 Spacer(minLength: 0)
-                todayEaten
+                todayEaten(.trailing)
             }
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Z2PageTitle(T("gp294.tab"))
-                todayEaten
+                todayEaten(.leading)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var todayEaten: some View {
-        if !typeSize.isAccessibilitySize, let plate = todayPlate {
-            let today: [Meal] = meals.on(.now)
+    /// Dieselbe Tageszahl wie auf „Heute“ (mit „ca.“, sobald eine Schätzung dabei ist); nur, wo Zahlen gezeigt werden.
+    @ViewBuilder private func todayEaten(_ side: HorizontalAlignment) -> some View {
+        let today: [Meal] = meals.on(.now)
+        if showsNumbers, !today.isEmpty {
             let words: String = T("z2b.meals.today")
-            HStack(spacing: style.spacing.s) {
-                // Immer zwei kurze Zeilen, ein Wort je Zeile.
-                Text(verbatim: words.replacingOccurrences(of: " ", with: "\n"))
-                    .font(.footnote.weight(.semibold))
+            let amount: String = ApproxDisplay.kcalText(today.totals.kcal, estimate: today.hasEstimates)
+            let names: String = today.map(\.name).joined(separator: ", ")
+            VStack(alignment: side, spacing: 0) {
+                Text(verbatim: words)
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                Text(verbatim: amount)
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize()
-                Z2PlateRing(plate: plate, side: 52, photos: Z2TodayPlate.photos(today), isRunning: true, showsMark: false)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: words))
-            .accessibilityValue(Text(verbatim: today.map(\.name).joined(separator: ", ")))
+            .accessibilityValue(Text(verbatim: amount + ". " + names))
         }
     }
 

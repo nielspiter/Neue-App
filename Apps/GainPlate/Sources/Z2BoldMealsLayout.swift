@@ -14,21 +14,34 @@ enum Z2BoldMealsLayout {
     /// Tippfläche des Plus und darin der blaue Kreis (außen bleibt ein Ring in der Farbe der Seite).
     static let plusTap: CGFloat = 44
     static let plusDot: CGFloat = 38
-    static let foldedHeight: CGFloat = 44
-    /// Kleine Fotos einer zugeklappten Gruppe.
-    static let miniSide: CGFloat = 40
-    static let miniOverlap: CGFloat = -10
-    static let miniLimit = 3
+    /// Luft über und unter den Fotos einer zugeklappten Zeile.
+    static let miniInset: CGFloat = 2
+    /// Die Fotos einer zugeklappten Gruppe liegen nebeneinander, nie übereinander.
+    static let miniGap: CGFloat = 4
+
+    /// Fotos einer zugeklappten Gruppe; auf einem kurzen Bildschirm etwas kleiner, damit alle Tageszeiten darauf passen.
+    static func miniSide(_ screen: CGSize) -> CGFloat { isShort(screen) ? 44 : 46 }
+    static func foldedHeight(_ screen: CGSize) -> CGFloat { miniSide(screen) + miniInset * 2 }
+    /// Mit größerer Schrift braucht der Name der Gruppe den Platz.
+    static func miniLimit(isBigText: Bool) -> Int { isBigText ? 2 : 3 }
+
     /// Anteil des Fotos am Teller; ringsum bleibt das Porzellan.
     static let foodShare: CGFloat = 0.856
-    /// Bis zu so vielen verschiedenen Gerichten erklärt ein Satz die Seite, und die Teller sind groß.
+    /// Bis zu so vielen verschiedenen Gerichten erklärt ein Satz die Seite, und der Teller ist groß.
     static let fewLimit = 1
 
     /// Bis zu dieser Höhe gilt der Bildschirm als kurz (iPhone SE). Gemessen wird die Liste samt dem Teil hinter der
     /// Menüleiste, am SE also 647; das nächstgrößere iPhone liegt über 670.
     static let shortLimit: CGFloat = 660
-    /// Gestrichelter Kreis neben Gerichten auf einem kurzen Bildschirm: deutlich leichter als ein Teller.
-    static let shortAddSide: CGFloat = 56
+    /// Dort stehen die Gerichte als Zeilen statt im Raster: So bleiben Abend und Sonstige Mahlzeit über der Menüleiste.
+    static let dishRowHeight: CGFloat = 58
+    static let dishRowPlate: CGFloat = 48
+    /// Zeile „Andere Mahlzeit“.
+    static let addRowHeight: CGFloat = 44
+    static let addRowCircle: CGFloat = 36
+    /// Gestrichelter Kreis neben einem Gericht: deutlich leichter als ein Teller. Ohne Gericht darf er etwas größer sein.
+    static let addSide: CGFloat = 56
+    static let addSideAlone: CGFloat = 88
 
     /// Höhe der Menüleiste ohne den Rand für den Home-Strich (Kern, `TabShell`).
     static let barHeight: CGFloat = 72
@@ -39,19 +52,16 @@ enum Z2BoldMealsLayout {
     /// Eine zugeklappte Zeile steht ganz über der Menüleiste oder gar nicht da. Nie ganz 0, damit VoiceOver sie weiter findet.
     /// Höhere Zeilen (größte Schrift) bleiben stehen. `bottom`: Unterkante der Zeile auf dem Bildschirm.
     static func rowOpacity(bottom: CGFloat, height: CGFloat, barTop: CGFloat) -> Double {
-        let inset: CGFloat = (foldedHeight - miniSide) / 2
-        return max(Z2RowClear.opacity(bottom: bottom, height: height, inset: inset, barTop: barTop, fade: 0), 0.011)
+        max(Z2RowClear.opacity(bottom: bottom, height: height, inset: miniInset, barTop: barTop, fade: 0), 0.011)
     }
 
     static func isShort(_ screen: CGSize) -> Bool { screen.height > 0 && screen.height < shortLimit }
 
     static func isFew(dishes: Int) -> Bool { dishes <= fewLimit }
 
-    /// Durchmesser eines Tellers. `screen` ist die Fläche der Liste; `.zero`, solange sie noch nicht gemessen ist.
+    /// Durchmesser eines Tellers im Raster. `screen` ist die Fläche der Liste; `.zero`, solange sie noch nicht gemessen ist.
     static func plateSide(screen: CGSize, isFew: Bool) -> CGFloat {
-        let isShort: Bool = Self.isShort(screen)
-        let wanted: CGFloat
-        if isFew { wanted = isShort ? 128 : 160 } else { wanted = isShort ? 88 : 112 }
+        let wanted: CGFloat = isFew ? 160 : 112
         guard screen.width > 0 else { return min(wanted, 148) }
         let column: CGFloat = columnWidth(screen)
         // Das Plus bleibt in seiner Spalte: links und rechts vom Teller je sein halber Überstand.
@@ -62,18 +72,18 @@ enum Z2BoldMealsLayout {
         max((screen.width - pageMargin * 2 - columnGap) / CGFloat(columns), 0)
     }
 
-    /// Kreis von „Andere Mahlzeit“. Allein in der Reihe bleibt er so groß wie ein Teller.
-    static func addSide(screen: CGSize, plate: CGFloat, hasNeighbour: Bool) -> CGFloat {
-        isShort(screen) && hasNeighbour ? min(shortAddSide, plate) : plate
+    /// Braucht ein Name der Gruppe zwei Zeilen, bekommen alle Platz für zwei: Alle Felder sind gleich hoch, und die kcal
+    /// einer Reihe stehen auf einer Linie. `measure` ist die Breite einer Zeile; 6 % Luft bleiben frei.
+    static func needsTwoLines(_ names: [String], width: CGFloat, measure: (String) -> CGFloat) -> Bool {
+        guard width > 0 else { return false }
+        let room: CGFloat = width / 1.06
+        return names.contains { measure($0) > room }
     }
 
-    /// Namen einer Reihe: Braucht einer zwei Zeilen, stehen alle in zwei, damit die kcal darunter gleich hoch stehen.
-    /// `measure` ist die Breite einer Zeile; 6 % Luft bleiben frei. Ohne gemessene Breite bleibt der Umbruch frei.
-    static func balancedNames(_ names: [String], width: CGFloat, measure: (String) -> CGFloat) -> [String] {
-        guard width > 0 else { return names }
-        let room: CGFloat = width / 1.06
-        guard names.contains(where: { measure($0) > room }) else { return names }
-        return names.map { twoLines($0, room: room, measure: measure) }
+    /// Der Name in zwei ausgewogenen Zeilen. Ohne gemessene Breite bleibt der Umbruch frei.
+    static func balancedName(_ name: String, width: CGFloat, measure: (String) -> CGFloat) -> String {
+        guard width > 0 else { return name }
+        return twoLines(name, room: width / 1.06, measure: measure)
     }
 
     /// Zwei möglichst gleich lange Zeilen; ein kurzes Wort („mit“, „und“, „z“) steht lieber am Anfang der zweiten.
@@ -105,8 +115,9 @@ enum Z2BoldMealsLayout {
         return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 
-    /// „Andere Mahlzeit“ füllt das freie Feld des Rasters; ist keins frei, steht sie als Zeile darunter.
-    static func addIsTile(shown: Int) -> Bool { shown % columns != 0 || shown == 0 }
+    /// „Andere Mahlzeit“ füllt das freie Feld des Rasters; ist keins frei oder gibt es kein Raster (`isShort`), steht sie
+    /// als Zeile darunter.
+    static func addIsTile(shown: Int, isShort: Bool) -> Bool { !isShort && (shown % columns != 0 || shown == 0) }
 
     /// Reihen des Rasters als Bereiche der Gerichte. Ist nur „Andere Mahlzeit“ da, bleibt eine Reihe ohne Gericht.
     static func lines(dishes: Int, hasAdd: Bool) -> [Range<Int>] {
