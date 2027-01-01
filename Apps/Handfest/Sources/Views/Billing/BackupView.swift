@@ -35,7 +35,12 @@ struct BackupView: View {
             Section {
                 row(T("backup.read"), isWorking: work == .reading) { picks = true }
                     .fileImporter(isPresented: $picks, allowedContentTypes: [.data]) { result in
-                        if case .success(let url) = result { read(url) }
+                        switch result {
+                        case .success(let url): read(url)
+                        case .failure:
+                            report = nil
+                            readProblem = .unopened
+                        }
                     }
             } footer: {
                 Text(readProblem.map { text($0) } ?? T("backup.read.footer"))
@@ -101,7 +106,7 @@ struct BackupView: View {
                 let isScoped = url.startAccessingSecurityScopedResource()
                 defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
                 do {
-                    return .success(try BusinessBackup.read(try Data(contentsOf: url)))
+                    return .success(try BusinessBackup.open(url))
                 } catch {
                     return .failure(error as? BusinessBackup.Problem ?? .damaged)
                 }
@@ -122,6 +127,7 @@ struct BackupView: View {
     private func text(_ problem: BusinessBackup.Problem) -> String {
         switch problem {
         case .damaged: T("backup.error.damaged")
+        case .unopened: T("backup.error.unopened")
         case .newer: T("backup.error.newer")
         case .unreadable: T("backup.error.unreadable")
         case .notSaved: T("backup.error.space")

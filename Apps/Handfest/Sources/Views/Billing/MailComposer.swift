@@ -13,8 +13,8 @@ struct MailDraft: Identifiable {
 
 struct MailComposer: UIViewControllerRepresentable {
     let draft: MailDraft
-    /// `true`, wenn die Mail wirklich gesendet (oder in den Ausgang gelegt) wurde.
-    let onFinish: (Bool) -> Void
+    /// `.sent`, wenn die Mail wirklich gesendet (oder in den Ausgang gelegt) wurde; `.failed` muss der Nutzer erfahren.
+    let onFinish: (MFMailComposeResult) -> Void
 
     static var canSend: Bool { MFMailComposeViewController.canSendMail() }
 
@@ -37,13 +37,13 @@ struct MailComposer: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
     final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
-        let onFinish: (Bool) -> Void
-        init(onFinish: @escaping (Bool) -> Void) { self.onFinish = onFinish }
+        let onFinish: (MFMailComposeResult) -> Void
+        init(onFinish: @escaping (MFMailComposeResult) -> Void) { self.onFinish = onFinish }
 
         func mailComposeController(_ controller: MFMailComposeViewController,
                                    didFinishWith result: MFMailComposeResult, error: Error?) {
             // Das Blatt schließt SwiftUI über die Bindung (`sheet(item:)`), nicht der Controller selbst.
-            onFinish(result == .sent)
+            onFinish(error == nil ? result : .failed)
         }
     }
 }

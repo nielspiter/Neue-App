@@ -1,3 +1,4 @@
+import MessageUI
 import SwiftUI
 import PhotoCore
 
@@ -32,6 +33,9 @@ struct SendView: View {
     @State private var showAllChecks = false
     @State private var showItems = false
     @State private var mailDraft: MailDraft?
+    /// Die Mail ging nicht hinaus: Das steht da, sobald das Mailfenster zu ist.
+    @State private var mailFailed = false
+    @State private var showsMailFailure = false
     @State private var share: ShareTarget?
     @State private var fixing: FixTarget?
     @State private var askSent = false
@@ -103,9 +107,13 @@ struct SendView: View {
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: doc, company: company)
         }
-        .sheet(item: $mailDraft) { draft in
-            MailComposer(draft: draft) { sent in
-                if sent, doc.sentAt == nil { store.markSent(doc.id, files: draft.attachments) }
+        .sheet(item: $mailDraft, onDismiss: {
+            if mailFailed { showsMailFailure = true }
+            mailFailed = false
+        }) { draft in
+            MailComposer(draft: draft) { result in
+                mailFailed = result == .failed
+                if result == .sent, doc.sentAt == nil { store.markSent(doc.id, files: draft.attachments) }
                 mailDraft = nil
             }
             .ignoresSafeArea()
@@ -143,6 +151,7 @@ struct SendView: View {
             today: { answerDate(movesToToday: true) },
             keep: { answerDate(movesToToday: false) }
         ))
+        .modifier(MailFailedAlert(isPresented: $showsMailFailure))
         .background { CloseOnRequest(isRequested: $wantsClose) }
         .onAppear {
             canMail = MailComposer.canSend
@@ -527,7 +536,17 @@ struct SendView: View {
         }
     }
 
+    /// Sind die Dateien aus dem Zwischenspeicher verschwunden, entstehen sie neu: Ohne Anhang geht nichts hinaus.
+    private func hasFiles(_ doc: BillingDocument) -> Bool {
+        guard !files.isEmpty else { return false }
+        if !files.allSatisfy({ FileManager.default.isReadableFile(atPath: $0.path) }) {
+            makeFiles(doc, xml: files.contains { $0.pathExtension.lowercased() == "xml" })
+        }
+        return !hasFailed
+    }
+
     private func start(_ way: Way, _ doc: BillingDocument) {
+        guard hasFiles(doc) else { return }
         switch way {
         case .pdfOnly: startShare(pdfOnly, doc)
         case .other: startShare(files, doc)
@@ -698,6 +717,7 @@ struct SendView: View {
                 .buttonStyle(InkPillStyle())
         } else if now.step == .remind {
             Button(canMail ? T("mail.reminder") : T("reminder.share")) {
+                guard hasFiles(doc) else { return }
                 let subject = T("reminder.subject", doc.number), text = reminderText(doc, company: company)
                 if MailComposer.canSend {
                     mailDraft = MailDraft(recipient: doc.customer.email, subject: subject, body: text, attachments: files)
@@ -796,6 +816,19 @@ private struct OldDateAlert: ViewModifier {
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(message)
+        }
+    }
+}
+
+/// Die Mail-App meldet einen Fehler: Es ging nichts hinaus, der Nutzer kann es gleich noch einmal versuchen.
+private struct MailFailedAlert: ViewModifier {
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        content.alert(T("mail.failed.title"), isPresented: $isPresented) {
+            Button(T("storage.damaged.ok"), role: .cancel) {}
+        } message: {
+            Text(T("mail.failed.message"))
         }
     }
 }

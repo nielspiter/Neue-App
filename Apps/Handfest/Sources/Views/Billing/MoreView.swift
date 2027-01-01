@@ -653,6 +653,7 @@ struct CSVExportSection: View {
     @Environment(BillingStore.self) private var store
     @State private var year = Calendar.inApp.component(.year, from: .now)
     @State private var file: URL?
+    @State private var hasFailed = false
     @State private var showsNote = false
 
     var body: some View {
@@ -681,6 +682,15 @@ struct CSVExportSection: View {
                 }
                 .buttonStyle(InkPillStyle())
                 .padding(.top, 10)
+            } else if hasFailed {
+                Text(T("archive.failed"))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.alert)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+                Button(T("storage.retry"), action: writeFile)
+                    .buttonStyle(InkPillStyle())
+                    .padding(.top, 8)
             }
             Text(T("csv.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
             if showsNote {
@@ -702,8 +712,13 @@ struct CSVExportSection: View {
         }
         .task(id: CSVKey(year: year, documents: store.data.documents)) {
             if let first = years.first, !years.contains(year) { year = first }
-            file = CSVExport.write(CSVExport.invoices(store.data.documents, year: year), year: year)
+            writeFile()
         }
+    }
+
+    private func writeFile() {
+        file = CSVExport.write(CSVExport.invoices(store.data.documents, year: year), year: year)
+        hasFailed = file == nil
     }
 }
 

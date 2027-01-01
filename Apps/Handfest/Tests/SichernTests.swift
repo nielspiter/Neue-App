@@ -148,6 +148,12 @@ final class SichernTests: XCTestCase {
         }
     }
 
+    /// Eine Datei, die noch in iCloud liegt, ist nicht „beschädigt“: Der Nutzer soll sie laden, nicht wegwerfen.
+    func testFileThatCannotBeOpenedIsNotCalledDamaged() {
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".metriva")
+        XCTAssertThrowsError(try BusinessBackup.open(missing)) { XCTAssertEqual($0 as? BusinessBackup.Problem, .unopened) }
+    }
+
     func testPathsAndDoubleDocumentsAreRefused() throws {
         let store = Cases.store()
         var doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())

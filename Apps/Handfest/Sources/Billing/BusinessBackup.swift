@@ -16,6 +16,8 @@ struct BusinessBackup: Sendable {
         case damaged
         /// Von einer neueren Fassung der App geschrieben.
         case newer
+        /// Die gewählte Datei selbst ließ sich nicht öffnen, zum Beispiel weil sie noch in iCloud liegt.
+        case unopened
         /// Ein Bild oder eine gesendete Datei ließ sich nicht lesen: lieber keine Sicherung als eine unvollständige.
         case unreadable
         /// Kein Platz zum Schreiben.
@@ -52,6 +54,12 @@ struct BusinessBackup: Sendable {
     static func fileName(_ date: Date) -> String {
         let day = Calendar.inApp.dateComponents([.year, .month, .day], from: date)
         return String(format: "Metriva-Sicherung-%04d-%02d-%02d.", day.year ?? 0, day.month ?? 0, day.day ?? 0) + fileExtension
+    }
+
+    /// Öffnet und prüft eine gewählte Datei. Nicht zu öffnen ist etwas anderes als beschädigt.
+    static func open(_ url: URL) throws -> BusinessBackup {
+        guard let content = try? Data(contentsOf: url) else { throw Problem.unopened }
+        return try read(content)
     }
 
     /// Sammelt Daten, Bilder und gesendete Dateien vom Gerät.
