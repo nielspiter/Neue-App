@@ -337,7 +337,7 @@
 "result.codes.some" = "A ementa tem códigos sem explicação. Pergunta ou fotografa também a página com a legenda.";
 "result.nofit.free" = "Esta ementa não conta como análise grátis.";
 "result.read.free" = "Uma vez por ementa, a nova foto não conta a mais.";
-"scan.consent.note" = "Também são enviados o teu objetivo, as tuas alergias e a tua alimentação, o que não gostas, a tua fome, a tua nota e os nomes dos pratos que avaliaste. Se abrires uma ementa em PDF, até três das suas páginas são enviadas como imagem.";
+"scan.consent.note" = "Também são enviados o teu objetivo, as tuas alergias e a tua alimentação, aquilo de que não gostas, a tua fome, a tua nota e os nomes dos pratos que avaliaste. Se abrires uma ementa em PDF, até três das suas páginas são enviadas como imagem.";
 "scan.off.title" = "De momento não é possível";
 "scan.off.d" = "O Menüwahl não consegue analisar ementas neste momento. Nada foi enviado nem contado. Os teus restaurantes e o balanço continuam a funcionar.";
 "language.title" = "Idioma";

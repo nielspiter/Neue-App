@@ -385,8 +385,8 @@
 
 /* Sichern fehlgeschlagen */
 "save.failed.title" = "Non enregistré";
-"save.failed.text" = "Votre iPhone n’a pas pu enregistrer. Vérifiez qu’il reste de l’espace libre et réessayez.";
-"waiter.notsaved" = "Non enregistré. Vérifiez l’espace libre.";
+"save.failed.text" = "Ton iPhone n’a pas pu enregistrer. Vérifie qu’il reste de l’espace libre et réessaie.";
+"waiter.notsaved" = "Non enregistré. Vérifie l’espace libre.";
 "table.open.none" = "Pas encore choisi";
 "table.open.choose" = "Choisir un plat";
 "table.open.other" = "Autre carte";
