@@ -172,8 +172,7 @@
 "ask.size" = "Maat juist?";
 "ask.price" = "Waarde juist?";
 "ask.value" = "Wat kost het nieuw?";
-"ask.count.n" = "Zijn het er %@?";
-"ask.size.n" = "Maat %@?";
+"ask.size.n" = "%@?";
 "item.hasreceipt" = "Bon aanwezig";
 "missing.photo" = "foto";
 "missing.date" = "aankoopdatum";

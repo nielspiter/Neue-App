@@ -172,8 +172,7 @@
 "ask.size" = "Taille juste ?";
 "ask.price" = "Valeur juste ?";
 "ask.value" = "Quel prix à neuf ?";
-"ask.count.n" = "Il y en a %@ ?";
-"ask.size.n" = "Taille %@ ?";
+"ask.size.n" = "%@ ?";
 "item.hasreceipt" = "Facture jointe";
 "missing.photo" = "photo";
 "missing.date" = "date d’achat";

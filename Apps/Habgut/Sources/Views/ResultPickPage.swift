@@ -8,6 +8,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title) private var scaledSum: CGFloat = 30
+    @ScaledMetric(relativeTo: .subheadline) private var honestSize: CGFloat = 14
 
     let images: [UIImage]
     let analysis: InventoryAnalysis
@@ -48,7 +49,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .bottomAction(isShown: !big, line: true) {
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 honest
                 saveButton
             }
@@ -136,7 +137,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PageGrid.side)
-        .padding(.bottom, 10)
+        .padding(.bottom, 6)
     }
 
     private var allButton: some View {
@@ -280,11 +281,12 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     // MARK: Raster
 
     private func plan(_ width: CGFloat) -> ResultGrid.Plan {
-        let hasLine: Bool = all.contains { line($0) != nil }
+        // Auch nach dem Bestätigen bleibt der Platz, damit das Raster nicht springt.
+        let hasLine: Bool = all.contains { line($0) != nil || analysis.items[$0].concreteQuestion(countConfirmed: false) != nil }
         var columns = 1
         var nameLines = 1
         if analysis.items.count > 1, typeSize <= .xLarge {
-            let names: [String] = all.map { coreName($0) }
+            let names: [String] = all.map { cellTitle($0) }
             if let lines = ResultGrid.nameLines(names, points: WholeWords.points(.subheadline, typeSize), width: width) {
                 columns = 2
                 nameLines = lines
@@ -300,15 +302,21 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         return trimmed.isEmpty ? T("item.unnamed") : trimmed
     }
 
-    /// Dritte Zeile eines Feldes: eine Rückfrage zum Antippen oder eine stille Angabe.
-    private enum CellLine: Equatable { case ask(String), note(String) }
+    /// „2 × Bücherregal“: die Anzahl gehört zum Namen; ob sie stimmt, fragt die Kapsel darunter.
+    private func cellTitle(_ index: Int) -> String {
+        let count: Int = item(index).count
+        return count > 1 ? "\(count)\u{00A0}× \(coreName(index))" : coreName(index)
+    }
+
+    /// Unterste Zeile eines Feldes: eine Rückfrage zum Antippen (Kapsel mit Zeichen) oder eine stille Angabe.
+    private enum CellLine: Equatable { case ask(String, symbol: String), note(String) }
 
     private func line(_ index: Int) -> CellLine? {
         if pick.isOpen(index) { return .note(T("twin.cell")) }
         if pick.same.contains(index) { return .note(T("twin.same")) }
         let entry: DetectedItem = item(index)
-        if let ask = entry.concreteQuestion(countConfirmed: counts[index] != nil) { return .ask(ask) }
-        return entry.count > 1 ? .note(T("qty.correct", "\(entry.count)")) : nil
+        guard let ask = entry.concreteQuestion(countConfirmed: counts[index] != nil) else { return nil }
+        return .ask(ask, symbol: ask == T("ask.count") ? "plus.forwardslash.minus" : "pencil")
     }
 
     private func price(_ index: Int) -> String {
@@ -329,7 +337,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, ResultGrid.margin)
-        .padding(.top, isFirst ? 8 : 4)
+        .padding(.top, isFirst ? 6 : 4)
     }
 
     private func cell(_ index: Int, _ plan: ResultGrid.Plan) -> some View {
@@ -363,7 +371,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                         Spacer(minLength: 0)
                         ResultCheck(state: mark, size: 36)
                     }
-                    WholeWordText(text: coreName(index), margin: PageGrid.side).foregroundStyle(Tone.ink)
+                    WholeWordText(text: cellTitle(index), margin: PageGrid.side).foregroundStyle(Tone.ink)
                     WholeWordText(text: price(index), style: .subheadline, margin: PageGrid.side).foregroundStyle(Tone.mute)
                 }
                 .multilineTextAlignment(.leading)
@@ -371,10 +379,13 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             }
             switch line(index) {
-            case .ask(let ask):
+            case .ask(let ask, let symbol):
                 askButton(ask, index) {
-                    lineText(ask, Tone.line)
+                    askLabel(ask, symbol)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background { askShape(22) }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -391,11 +402,11 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         .padding(.bottom, 4)
     }
 
-    /// Nummer, Name und Haken auf einer Linie, darunter der Preis, unten die dritte Zeile. Alle Felder sind gleich hoch.
+    /// Nummer, Name und Haken auf einer Linie, darunter der Preis, unten die Kapsel. Alle Felder sind gleich hoch.
     private func smallCell(_ index: Int, _ mark: ResultCheck.Mark, _ plan: ResultGrid.Plan) -> some View {
         let middle: CGFloat = ResultGrid.top + plan.textLine / 2
         return toggleButton(index, mark) {
-            HStack(alignment: .top, spacing: ResultGrid.space) {
+            HStack(alignment: .top, spacing: plan.space) {
                 NumberMark(number: index + 1, isOn: mark == .on, fixed: plan.mark)
                     .padding(.top, max(0, middle - plan.mark / 2))
                 VStack(alignment: .leading, spacing: 0) {
@@ -403,7 +414,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     Text(price(index)).font(.subheadline).foregroundStyle(Tone.mute).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .padding(.top, ResultGrid.top)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 ResultCheck(state: mark, size: ResultGrid.check)
                     .padding(.top, max(0, middle - ResultGrid.check / 2))
             }
@@ -417,19 +428,22 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     /// Die Rückfrage ist 44 Punkt hoch antippbar und lässt dem Haken-Kreis oben rechts seine eigenen 44 Punkt.
     @ViewBuilder private func smallLine(_ index: Int, _ mark: ResultCheck.Mark, _ plan: ResultGrid.Plan) -> some View {
         switch line(index) {
-        case .ask(let ask):
+        case .ask(let ask, let symbol):
             askButton(ask, index) {
-                lineText(ask, Tone.line)
+                askLabel(ask, symbol)
                     .lineLimit(1).minimumScaleFactor(0.75)
-                    .padding(.trailing, ResultGrid.inset)
+                    .padding(.horizontal, 9)
+                    .frame(height: plan.capsule)
+                    .background { askShape(plan.capsule / 2) }
+                    .padding(.horizontal, ResultGrid.inset)
                     .padding(.bottom, ResultGrid.bottom)
                     .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44, alignment: .bottomLeading)
                     .contentShape(ResultAskZone(cut: max(0, 88 - plan.height)))
             }
-            .padding(.leading, plan.textStart)
         case .note(let note):
             lineText(note, mark == .ask ? Tone.ink : Tone.mute)
                 .lineLimit(1).minimumScaleFactor(0.75)
+                .frame(height: plan.capsule)
                 .padding(.trailing, ResultGrid.inset)
                 .padding(.bottom, ResultGrid.bottom)
                 .padding(.leading, plan.textStart)
@@ -443,11 +457,12 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
 
     /// Ein sehr langes Wort wird kleiner, statt mitten im Wort umzubrechen; eine Zeile bleibt eine Zeile.
     private func cellName(_ index: Int, _ plan: ResultGrid.Plan) -> some View {
-        let name: String = coreName(index)
+        let name: String = cellTitle(index)
         let isOneLine: Bool = plan.columns == 2 && plan.nameLines == 1
         let wanted: CGFloat = WholeWords.points(.subheadline, typeSize)
-        let points: CGFloat = WholeWords.size(isOneLine ? ResultGrid.unbroken(name) : name, wanted: wanted,
-                                              width: ResultGrid.textWidth(plan.width, columns: plan.columns), weight: .semibold)
+        let room: CGFloat = ResultGrid.textWidth(plan.width, columns: plan.columns, points: wanted)
+        let points: CGFloat = isOneLine ? ResultGrid.oneLineSize(name, points: wanted, room: room)
+            : WholeWords.size(name, wanted: wanted, width: room, weight: .semibold)
         return Text(name).font(.system(size: points, weight: .semibold)).foregroundStyle(Tone.ink)
             .multilineTextAlignment(.leading)
             .lineLimit(isOneLine ? 1 : nil)
@@ -459,12 +474,24 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         Text(text).font(.footnote.weight(.semibold)).foregroundStyle(color).multilineTextAlignment(.leading)
     }
 
-    /// „Anzahl 2 stimmt?“: öffnet das Blatt, in dem sie sich berichtigen oder bestätigen lässt.
+    private func askLabel(_ ask: String, _ symbol: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(Tone.line).accessibilityHidden(true)
+            lineText(ask, Tone.line)
+        }
+    }
+
+    private func askShape(_ radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return shape.fill(Tone.page).overlay { shape.strokeBorder(Tone.line.opacity(0.6), lineWidth: 1) }
+    }
+
+    /// „Anzahl stimmt?“: öffnet das Blatt, in dem sie sich berichtigen oder bestätigen lässt.
     private func askButton<Content: View>(_ ask: String, _ index: Int, @ViewBuilder _ content: () -> Content) -> some View {
         let inner = content()
         return Button { detail = ResultDetail(id: index) } label: { inner }
             .buttonStyle(PressDim())
-            .accessibilityLabel("\(coreName(index)): \(ask)")
+            .accessibilityLabel("\(cellTitle(index)): \(ask)")
             .accessibilityIdentifier("result.ask.\(index + 1)")
     }
 
@@ -484,7 +511,8 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     // MARK: Hinweis und Hauptknopf
 
     private var honest: some View {
-        Text(T("result.honest")).font(.subheadline).foregroundStyle(Tone.ink)
+        // Minimal enger gesetzt, damit der deutsche Satz auf dem Air in zwei Zeilen passt.
+        Text(T("result.honest")).font(.system(size: honestSize)).kerning(-0.15).foregroundStyle(Tone.mute)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -596,10 +624,9 @@ extension DetectedItem {
         return isCountConfirmed ? "\(count) × \(shown)" : T("qty.about", "\(count)", shown)
     }
 
-    /// Wie `checkQuestion`, aber mit der Zahl, um die es geht: „Anzahl 2 stimmt?“, „Größe 160 × 230 cm?“.
+    /// Wie `checkQuestion`, aber bei der Größe mit dem Maß, um das es geht: „160 × 230 cm?“. Die Anzahl steht schon vor dem Namen.
     func concreteQuestion(countConfirmed: Bool) -> String? {
         guard let plain = checkQuestion(countConfirmed: countConfirmed) else { return nil }
-        if plain == T("ask.count") { return T("ask.count.n", "\(count)") }
         if plain == T("ask.size"), let size = sizeInName { return T("ask.size.n", size) }
         return plain
     }
@@ -746,16 +773,19 @@ enum ResultGrid {
     static let inset: CGFloat = 8
     static let gap: CGFloat = 6
     /// Im Feld: Abstand zwischen Nummer, Text und Haken, Luft oben und unten, Größe des Haken-Kreises.
-    static let space: CGFloat = 6
-    static let top: CGFloat = 6
-    static let bottom: CGFloat = 7
+    static func space(_ width: CGFloat) -> CGFloat { isNarrow(width) ? 4 : 6 }
+    static let top: CGFloat = 5
+    static let bottom: CGFloat = 5
     static let check: CGFloat = 22
+
+    /// iPhone SE: Dort zählt jeder Punkt für sechs ganze Felder unter dem Foto.
+    static func isNarrow(_ width: CGFloat) -> Bool { width < 390 }
 
     /// Aufteilung, die für alle Felder gilt: Darum sind sie gleich hoch.
     struct Plan: Equatable {
         let columns: Int
         let nameLines: Int
-        /// Hat irgendein Feld eine dritte Zeile, halten alle den Platz dafür frei.
+        /// Hat irgendein Feld eine Kapsel, halten alle den Platz dafür frei.
         let hasLine: Bool
         let width: CGFloat
         /// Zeilenhöhe von Name und Preis.
@@ -772,9 +802,12 @@ enum ResultGrid {
         }
 
         var mark: CGFloat { min(textLine + 6, 36) }
-        var textStart: CGFloat { ResultGrid.inset + mark + ResultGrid.space }
+        var space: CGFloat { ResultGrid.space(width) }
+        var textStart: CGFloat { ResultGrid.inset + mark + space }
+        /// Höhe der Kapsel mit der Rückfrage.
+        var capsule: CGFloat { smallLine + (ResultGrid.isNarrow(width) ? 6 : 9) }
         /// Platz unter dem Preis.
-        var below: CGFloat { ResultGrid.bottom + (hasLine ? smallLine + 1 : 0) }
+        var below: CGFloat { ResultGrid.bottom + (hasLine ? capsule + 2 : 0) }
         var height: CGFloat {
             let text: CGFloat = textLine * CGFloat(nameLines + 1)
             return max(44, ResultGrid.top + text + below)
@@ -790,24 +823,33 @@ enum ResultGrid {
         return stride(from: 0, to: all.count, by: step).map { start in Array(all[start..<min(start + step, all.count)]) }
     }
 
-    /// Platz für den Namen zwischen Nummer und Haken-Kreis.
-    static func textWidth(_ width: CGFloat, columns: Int) -> CGFloat {
+    /// Platz für den Namen zwischen Nummer und Haken-Kreis; `points` ist die Schriftgröße des Namens, nach der sich die Nummer richtet.
+    static func textWidth(_ width: CGFloat, columns: Int, points: CGFloat) -> CGFloat {
         let inner: CGFloat = width - 2 * margin
         let field: CGFloat = columns == 2 ? (inner - gap) / 2 : inner
-        let mark: CGFloat = columns == 2 ? 26 : 36
-        return field - 2 * inset - mark - check - 2 * space
+        let mark: CGFloat = min((points * 1.2).rounded(.up) + 6, 36)
+        return field - 2 * inset - mark - check - 2 * space(width)
     }
 
-    /// Der Name als ein Stück, um ihn für eine einzige Zeile zu messen.
-    static func unbroken(_ name: String) -> String { name.replacingOccurrences(of: " ", with: "\u{00A0}") }
+    /// Größte Schrift bis `points`, in halben Schritten, bei der der ganze Name in eine Zeile passt.
+    static func oneLineSize(_ name: String, points: CGFloat, room: CGFloat) -> CGFloat {
+        var size: CGFloat = points
+        while size > 8 {
+            let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+            let wide: CGFloat = (name as NSString).size(withAttributes: [.font: font]).width
+            if wide <= room * 0.98 { return size }
+            size -= 0.5
+        }
+        return size
+    }
 
     /// Zeilen je Name in einem halben Feld: 1, wenn alle (höchstens ein Fünftel kleiner) in eine Zeile passen, sonst 2.
     /// nil, wenn auch das nicht reicht; dann steht eine Sache je Zeile.
     static func nameLines(_ names: [String], points: CGFloat, width: CGFloat) -> Int? {
-        let room: CGFloat = textWidth(width, columns: 2)
+        let room: CGFloat = textWidth(width, columns: 2, points: points)
         guard room > 0 else { return nil }
         let least: CGFloat = points * 0.8
-        if names.allSatisfy({ WholeWords.size(unbroken($0), wanted: points, width: room, weight: .semibold) >= least }) { return 1 }
+        if names.allSatisfy({ oneLineSize($0, points: points, room: room) >= least }) { return 1 }
         let fits: Bool = names.allSatisfy { name in
             guard WholeWords.size(name, wanted: points, width: room, weight: .semibold) == points else { return false }
             return WholeWords.lines(name, size: points, width: room * 0.92).split(separator: "\n").count <= 2

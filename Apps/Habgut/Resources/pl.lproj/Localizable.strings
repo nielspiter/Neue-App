@@ -172,8 +172,7 @@
 "ask.size" = "Rozmiar się zgadza?";
 "ask.price" = "Wartość się zgadza?";
 "ask.value" = "Ile kosztuje nowe?";
-"ask.count.n" = "Liczba: %@?";
-"ask.size.n" = "Rozmiar %@?";
+"ask.size.n" = "%@?";
 "item.hasreceipt" = "Jest paragon";
 "missing.photo" = "zdjęcie";
 "missing.date" = "data zakupu";

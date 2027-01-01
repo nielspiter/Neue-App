@@ -172,8 +172,7 @@
 "ask.size" = "Size right?";
 "ask.price" = "Value right?";
 "ask.value" = "What does it cost new?";
-"ask.count.n" = "Are there %@?";
-"ask.size.n" = "Size %@?";
+"ask.size.n" = "%@?";
 "item.hasreceipt" = "Receipt on file";
 "missing.photo" = "photo";
 "missing.date" = "purchase date";

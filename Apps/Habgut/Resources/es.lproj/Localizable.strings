@@ -172,8 +172,7 @@
 "ask.size" = "¿Tamaño correcto?";
 "ask.price" = "¿Valor correcto?";
 "ask.value" = "¿Cuánto cuesta nuevo?";
-"ask.count.n" = "¿Son %@?";
-"ask.size.n" = "¿Tamaño %@?";
+"ask.size.n" = "¿%@?";
 "item.hasreceipt" = "Con recibo";
 "missing.photo" = "foto";
 "missing.date" = "fecha de compra";

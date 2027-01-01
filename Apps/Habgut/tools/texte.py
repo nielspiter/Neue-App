@@ -214,8 +214,7 @@ ask.count | Anzahl stimmt? | Count right? | Nombre juste ? | ¿Cantidad correcta
 ask.size | Größe stimmt? | Size right? | Taille juste ? | ¿Tamaño correcto? | Misura giusta? | Tamanho certo? | Maat juist? | Rozmiar się zgadza?
 ask.price | Wert stimmt? | Value right? | Valeur juste ? | ¿Valor correcto? | Valore giusto? | Valor certo? | Waarde juist? | Wartość się zgadza?
 ask.value | Was kostet es neu? | What does it cost new? | Quel prix à neuf ? | ¿Cuánto cuesta nuevo? | Quanto costa nuovo? | Quanto custa novo? | Wat kost het nieuw? | Ile kosztuje nowe?
-ask.count.n | Anzahl %@ stimmt? | Are there %@? | Il y en a %@ ? | ¿Son %@? | Sono %@? | São %@? | Zijn het er %@? | Liczba: %@?
-ask.size.n | Größe %@? | Size %@? | Taille %@ ? | ¿Tamaño %@? | Misura %@? | Tamanho %@? | Maat %@? | Rozmiar %@?
+ask.size.n | %@? | %@? | %@ ? | ¿%@? | %@? | %@? | %@? | %@?
 item.hasreceipt | Beleg vorhanden | Receipt on file | Facture jointe | Con recibo | Scontrino presente | Com recibo | Bon aanwezig | Jest paragon
 missing.photo | Foto | photo | photo | foto | foto | foto | foto | zdjęcie
 missing.date | Kaufdatum | purchase date | date d’achat | fecha de compra | data d’acquisto | data de compra | aankoopdatum | data zakupu

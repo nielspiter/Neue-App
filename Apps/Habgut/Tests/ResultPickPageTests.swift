@@ -52,6 +52,7 @@ final class ResultPickPageTests: XCTestCase {
 
     func testLongWordsGetAWholeRow() {
         XCTAssertEqual(ResultGrid.nameLines(["Sofa", "Bücherregal"], points: 15, width: 375), 1)
+        XCTAssertEqual(ResultGrid.nameLines(["Sofa", "2\u{00A0}× Bücherregal"], points: 15, width: 375), 1, "mit Anzahl auch auf dem SE eine Zeile")
         XCTAssertEqual(ResultGrid.nameLines(["Sofa", "Sessel mit hoher Lehne"], points: 15, width: 375), 2)
         XCTAssertNil(ResultGrid.nameLines(["Sofa", "Geschirrspülmaschinenbesteckkorb"], points: 15, width: 420))
     }
@@ -63,10 +64,11 @@ final class ResultPickPageTests: XCTestCase {
             return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
         }
         let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
-        for (width, room, count) in [(420, 526, 4), (375, 360, 3)] as [(CGFloat, CGFloat, Int)] {
+        for (width, room, count) in [(420, 550, 4), (375, 368, 3)] as [(CGFloat, CGFloat, Int)] {
             let plan = ResultGrid.Plan(columns: 2, nameLines: 1, hasLine: true, width: width, typeSize: .large)
             XCTAssertGreaterThanOrEqual(plan.height, 66, "44 Punkt für die Rückfrage, darüber der Name")
-            let rows: [CGFloat] = (0..<4).map { plan.height + ($0 == 0 ? 8 : 4) }
+            XCTAssertGreaterThanOrEqual(plan.capsule, 22)
+            let rows: [CGFloat] = (0..<4).map { plan.height + ($0 == 0 ? 6 : 4) }
             let least: CGFloat = ResultFold.least([shape], width: width)
             let photo: CGFloat = ResultFold.height(room: room, rows: rows, least: least, most: ResultFold.most(width: width))
             XCTAssertGreaterThanOrEqual(photo, least)
@@ -74,9 +76,9 @@ final class ResultPickPageTests: XCTestCase {
         }
     }
 
-    func testQuestionNamesTheNumberItAsksAbout() throws {
+    func testQuestionNamesTheSizeItAsksAbout() throws {
         let items: [DetectedItem] = try demo().items
-        XCTAssertEqual(items[3].concreteQuestion(countConfirmed: false), T("ask.count.n", "60"))
+        XCTAssertEqual(items[3].concreteQuestion(countConfirmed: false), T("ask.count"), "die Zahl steht vor dem Namen")
         // Im Beispiel steht vor „cm“ ein geschütztes Leerzeichen, damit Zahl und Einheit zusammenbleiben. Es bleibt auch in der Frage.
         let size: String = try XCTUnwrap(items[6].sizeInName)
         XCTAssertEqual(size.replacingOccurrences(of: "\u{00A0}", with: " "), "160 × 230 cm")
