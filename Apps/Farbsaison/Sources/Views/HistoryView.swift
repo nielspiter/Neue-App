@@ -105,7 +105,7 @@ struct HistoryView: View {
     /// Verlauf als CSV-Datei, frei und ohne Abo. Die Zwischendatei wird nach dem Teilen gelöscht.
     private func export() {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Farbsaison.csv")
-        guard let data = ("\u{FEFF}" + ColorInsights.exportCSV(readings)).data(using: .utf8),
+        guard let data = ("\u{FEFF}" + TableRegion.adapted(ColorInsights.exportCSV(readings))).data(using: .utf8),
               (try? data.write(to: url, options: .atomic)) != nil else {
             saveFailed = true
             return
