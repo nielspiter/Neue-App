@@ -7,6 +7,7 @@
 
 "archiv.beispiel" = "Voorbeeld";
 "archiv.fehler" = "Dat is niet gelukt. Je archief is niet veranderd. Misschien is de opslag vol.";
+"archiv.fehlt" = "De foto is niet in het archief gekomen. Misschien is de opslag vol. Maak wat ruimte vrij en deel de foto, dan staat hij daar ook.";
 "archiv.geloescht" = "Item verwijderd";
 "archiv.leer" = "Nog niets in het archief";
 "archiv.leer.text" = "Bewaar of deel je een verbeterde foto, dan zie je hem hier voor en na. Reeksen komen niet in het archief.";

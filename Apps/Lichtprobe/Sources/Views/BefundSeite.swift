@@ -331,7 +331,12 @@ struct BefundSeite: View {
     /// Nach dem Teilen. Gesichert wird in `sichern()` eingetragen.
     private func insArchiv() {
         let zeit = pruefung.zeit, k = geteilt
-        Task { @MainActor in pruefung.eintragen(await pruefung.archivEintrag(k), zeit: zeit, in: context) }
+        guard let k, pruefung.gehoertInsArchiv(k) else { return }
+        Task { @MainActor in
+            let steht = pruefung.eintragen(await pruefung.archivEintrag(k), zeit: zeit, in: context)
+            // Wie beim Sichern: Die Meldung gehört nur zu dem Foto, das noch offen ist.
+            if !steht, pruefung.zeit == zeit, fertig { meldung = T("archiv.fehlt") }
+        }
     }
 
     // MARK: Ergebnis
@@ -430,6 +435,7 @@ struct BefundSeite: View {
             case .gesichert:
                 Haptics.success()
                 core.notePositiveMoment()
+                if pruefung.archivFehlt { meldung = T("archiv.fehlt") }
             case .keinRecht: meldung = T("ergebnis.keinRecht")
             case .fehler: meldung = T("ergebnis.fehler")
             }

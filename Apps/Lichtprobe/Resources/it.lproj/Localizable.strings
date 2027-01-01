@@ -7,6 +7,7 @@
 
 "archiv.beispiel" = "Esempio";
 "archiv.fehler" = "Non ha funzionato. Il tuo archivio è rimasto com’era. Forse la memoria è piena.";
+"archiv.fehlt" = "La foto non è finita in archivio. Forse la memoria è piena. Libera un po’ di spazio e condividi la foto: così comparirà anche lì.";
 "archiv.geloescht" = "Voce eliminata";
 "archiv.leer" = "Ancora niente in archivio";
 "archiv.leer.text" = "Quando salvi o condividi una foto corretta, la vedi qui prima e dopo. Le serie non vengono archiviate.";

@@ -7,6 +7,7 @@
 
 "archiv.beispiel" = "Ejemplo";
 "archiv.fehler" = "No ha funcionado. Tu archivo no ha cambiado. Puede que el almacenamiento esté lleno.";
+"archiv.fehlt" = "La foto no se ha podido añadir al archivo. Puede que el almacenamiento esté lleno. Libera espacio y comparte la foto: así aparecerá también allí.";
 "archiv.geloescht" = "Entrada eliminada";
 "archiv.leer" = "Aún no hay nada en el archivo";
 "archiv.leer.text" = "Cuando guardes o compartas una foto corregida, la verás aquí antes y después. Las series no se archivan.";

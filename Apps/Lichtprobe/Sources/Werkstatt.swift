@@ -645,6 +645,10 @@ final class Pruefung {
     var verluste: [Bildwerk.Verlust] = []
     /// Wohin die Kopie geht. Nur in Tests anders.
     @ObservationIgnored var ablegen: @MainActor (Bildwerk.Datei) async -> Bildwerk.Sicherung = { await Bildwerk.inFotosSichern($0) }
+    /// Wie das Archiv schreibt. Nur in Tests anders.
+    @ObservationIgnored var archivSchreiben: ((ModelContext) throws -> Void)?
+    /// Das letzte Sichern in Fotos gelang, der Eintrag im Archiv nicht.
+    @ObservationIgnored private(set) var archivFehlt = false
     private var lauf = 0
     private var fertigeDatei: (korrektur: Korrektur, datei: Bildwerk.Datei)?
 
@@ -763,6 +767,7 @@ final class Pruefung {
     /// Geht jemand währenddessen zurück oder ändert etwas, gilt trotzdem die Fassung vom Tippen, und „Gesichert“ steht nur da, wenn sie noch zu sehen ist.
     func sichern(in context: ModelContext) async -> Bildwerk.Sicherung {
         let k = korrektur, zeit = self.zeit
+        archivFehlt = false
         let restzeit = Restzeit("Sichern")
         defer { restzeit.ende() }
         // Alles für den Eintrag jetzt festhalten: Beide Fassungen kommen aus demselben Foto, auch wenn inzwischen ein anderes offen ist.
@@ -771,7 +776,8 @@ final class Pruefung {
         let eintrag = await Self.abzug(k, von: klein, punkte: punkte)
         let ausgang = await ablegen(fertig)
         guard ausgang == .gesichert else { return ausgang }
-        eintragen(eintrag, zeit: zeit, in: context)
+        let steht = eintragen(eintrag, zeit: zeit, in: context)
+        archivFehlt = klein != nil && !steht
         if self.zeit == zeit, gerichtet != nil, korrektur == k {
             gesichert = true
             // Lief das Sichern im Hintergrund zu Ende, soll das Foto beim nächsten Start nicht noch einmal ungesichert dastehen.
@@ -827,19 +833,25 @@ final class Pruefung {
 
     /// Kommt ins Archiv, sobald das Foto wirklich gesichert oder geteilt ist. Eine nachgestellte Fassung ersetzt den Eintrag desselben Fotos.
     /// `zeit` = `zeit` des Fotos, aus dem `neu` stammt: Ist inzwischen ein anderes offen, bleibt dessen Eintrag unberührt.
-    func eintragen(_ neu: Abzug?, zeit: Date?, in context: ModelContext) {
-        guard let neu else { return }
-        if self.zeit == zeit {
-            if let alt = eintrag, alt.modelContext != nil { context.delete(alt) }
-            eintrag = neu
-        }
+    /// `false`: Es steht nichts Neues im Archiv. Ließ es sich nicht schreiben, ist es wie davor, auch der alte Eintrag.
+    @discardableResult
+    func eintragen(_ neu: Abzug?, zeit: Date?, in context: ModelContext) -> Bool {
+        guard let neu else { return false }
+        let alt = self.zeit == zeit ? eintrag : nil
+        if let alt, alt.modelContext != nil { context.delete(alt) }
         context.insert(neu)
+        guard context.sichern(durch: archivSchreiben) else { return false }
+        if self.zeit == zeit { eintrag = neu }
+        return true
     }
+
+    /// Das Beispiel und Unverändertes kommen nicht ins Archiv.
+    func gehoertInsArchiv(_ k: Korrektur) -> Bool { !istBeispiel && k != Korrektur() }
 
     /// Eintrag für das Archiv. Das Beispiel und Unverändertes bekommen keinen.
     func archivEintrag(_ fassung: Korrektur? = nil) async -> Abzug? {
         let k = fassung ?? korrektur
-        guard !istBeispiel, k != Korrektur() else { return nil }
+        guard gehoertInsArchiv(k) else { return nil }
         return await Self.abzug(k, von: vorschau, punkte: befunde.map(\.art.rawValue))
     }
 

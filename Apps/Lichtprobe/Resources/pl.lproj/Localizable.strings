@@ -7,6 +7,7 @@
 
 "archiv.beispiel" = "Przykład";
 "archiv.fehler" = "Nie udało się. Archiwum się nie zmieniło. Może brakuje miejsca.";
+"archiv.fehlt" = "Zdjęcie nie trafiło do archiwum. Może brakuje miejsca. Zwolnij trochę pamięci i udostępnij zdjęcie, a pojawi się także tam.";
 "archiv.geloescht" = "Usunięto wpis";
 "archiv.leer" = "W archiwum nic jeszcze nie ma";
 "archiv.leer.text" = "Gdy zapiszesz lub udostępnisz poprawione zdjęcie, zobaczysz je tutaj przed i po. Serie nie trafiają do archiwum.";

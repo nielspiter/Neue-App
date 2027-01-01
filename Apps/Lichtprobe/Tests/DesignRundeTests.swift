@@ -118,6 +118,32 @@ final class DesignRundeTests: XCTestCase {
         XCTAssertTrue(p.gesichert)
     }
 
+    /// Die Kopie ist in Fotos, das Archiv ließ sich nicht schreiben: Haken ja, aber die Seite sagt es. Später klappt es doch noch.
+    @MainActor
+    func testFehlenderArchivEintragWirdGemeldet() async throws {
+        struct Voll: Error {}
+        let lager = try archiv(), context = lager.mainContext
+        let foto = try daten(licht: -2), p = Pruefung()
+        await p.laden { foto }
+        p.uebernehmen(Korrektur(belichtung: 1))
+        await p.richten()
+        p.ablegen = { _ in .gesichert }
+        p.archivSchreiben = { _ in throw Voll() }
+        let ausgang = await p.sichern(in: context)
+        XCTAssertEqual(ausgang, .gesichert)
+        XCTAssertTrue(p.gesichert)
+        XCTAssertTrue(p.archivFehlt)
+        XCTAssertNil(p.eintrag)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Abzug>()), 0)
+        p.archivSchreiben = nil
+        let neu = await p.archivEintrag()
+        XCTAssertTrue(p.eintragen(neu, zeit: p.zeit, in: context))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Abzug>()), 1)
+        _ = await p.sichern(in: context)
+        XCTAssertFalse(p.archivFehlt)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Abzug>()), 1)
+    }
+
     // MARK: P2 Hinweise auch nach einem Abbruch
 
     @MainActor

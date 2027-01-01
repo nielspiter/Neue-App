@@ -7,6 +7,7 @@
 
 "archiv.beispiel" = "Exemple";
 "archiv.fehler" = "Ça n’a pas marché. Tes archives n’ont pas changé. La mémoire est peut-être pleine.";
+"archiv.fehlt" = "La photo n’a pas pu être ajoutée aux archives. La mémoire est peut-être pleine. Libère un peu de place et partage la photo, elle y figurera alors aussi.";
 "archiv.geloescht" = "Entrée supprimée";
 "archiv.leer" = "Rien dans les archives";
 "archiv.leer.text" = "Quand tu enregistres ou partages une photo corrigée, tu la vois ici avant et après. Les séries n’y figurent pas.";

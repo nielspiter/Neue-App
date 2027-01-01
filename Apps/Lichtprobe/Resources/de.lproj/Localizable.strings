@@ -7,6 +7,7 @@
 
 "archiv.beispiel" = "Beispiel";
 "archiv.fehler" = "Das hat nicht geklappt. Dein Archiv ist unverändert. Vielleicht ist der Speicher voll.";
+"archiv.fehlt" = "Ins Archiv kam das Foto nicht. Vielleicht ist der Speicher voll. Schaff etwas Platz und teile das Foto, dann steht es auch dort.";
 "archiv.geloescht" = "Eintrag gelöscht";
 "archiv.leer" = "Noch nichts im Archiv";
 "archiv.leer.text" = "Sicherst oder teilst du ein gerichtetes Foto, siehst du es hier davor und danach. Serien kommen nicht ins Archiv.";
