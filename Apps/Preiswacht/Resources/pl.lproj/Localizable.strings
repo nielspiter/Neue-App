@@ -328,6 +328,7 @@
 /* Neue Gestaltung: Wache mit festen Stufen */
 "list.head.left" = "Jeszcze %@\ndo Twojej ceny";
 "stair.today" = "dziś";
+"stair.highest" = "najwyższa %@";
 "stair.withShipping" = "Z wysyłką";
 "stair.some" = "Wykres pokazuje %1$d z %2$d cen od %3$@";
 "row.left" = "jeszcze %@";

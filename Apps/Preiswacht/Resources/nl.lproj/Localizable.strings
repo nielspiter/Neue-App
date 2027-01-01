@@ -328,6 +328,7 @@
 /* Neue Gestaltung: Wache mit festen Stufen */
 "list.head.left" = "Nog %@\ntot uw prijs";
 "stair.today" = "vandaag";
+"stair.highest" = "hoogste %@";
 "stair.withShipping" = "Met verzending";
 "stair.some" = "De grafiek toont %1$d van %2$d prijzen sinds %3$@";
 "row.left" = "nog %@";

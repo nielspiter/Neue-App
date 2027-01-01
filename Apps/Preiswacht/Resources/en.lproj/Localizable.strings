@@ -328,6 +328,7 @@
 /* Neue Gestaltung: Wache mit festen Stufen */
 "list.head.left" = "%@ to go\nuntil your price";
 "stair.today" = "today";
+"stair.highest" = "highest %@";
 "stair.withShipping" = "With shipping";
 "stair.some" = "The chart shows %1$d of %2$d prices since %3$@";
 "row.left" = "%@ to go";

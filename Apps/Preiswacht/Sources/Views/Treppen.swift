@@ -647,6 +647,40 @@ struct Stufenwahl: Equatable {
     }
 }
 
+/// War ein Preis zwischen dem ersten und dem heutigen der höchste, steht er an seiner Stufe. Sonst wirkte der erste wie der höchste.
+enum Stufenspitze {
+    /// Die Stufe mit dem höchsten Preis; nil, wenn sie als erste oder letzte schon beschriftet ist.
+    static func stufe(_ preise: [Double]) -> Int? {
+        guard let erster = preise.first, let letzter = preise.last, let hoch = preise.max() else { return nil }
+        guard hoch - erster >= 0.005, hoch - letzter >= 0.005 else { return nil }
+        return preise.firstIndex(of: hoch)
+    }
+
+    /// Ecke oben links der Beschriftung: über der Stufe, sonst rechts oder links neben ihrer Spitze; nil, wenn sie nirgends frei steht.
+    /// - Parameter belegt: die anderen Beschriftungen.
+    static func ort(_ i: Int, hoehen: [CGFloat], plaetze: [Stufenlage.Platz], bild: CGSize, text: CGSize, belegt: [CGRect]) -> CGPoint? {
+        guard hoehen.indices.contains(i), plaetze.count == hoehen.count, text.width <= bild.width else { return nil }
+        let eigen: Stufenlage.Platz = plaetze[i]
+        let spitze: CGFloat = bild.height - hoehen[i]
+        let mitte: CGFloat = eigen.x + eigen.breite / 2 - text.width / 2
+        let orte: [CGPoint] = [
+            CGPoint(x: min(max(0, mitte), bild.width - text.width), y: spitze - 4 - text.height),
+            CGPoint(x: eigen.x + eigen.breite + 6, y: spitze),
+            CGPoint(x: eigen.x - 6 - text.width, y: spitze),
+        ]
+        var voll: [CGRect] = belegt
+        for (platz, hoch) in zip(plaetze, hoehen) {
+            voll.append(CGRect(x: platz.x, y: bild.height - hoch, width: platz.breite, height: hoch))
+        }
+        return orte.first { ort in
+            let flaeche = CGRect(origin: ort, size: text)
+            guard flaeche.minX >= 0, flaeche.maxX <= bild.width, flaeche.minY >= 0, flaeche.maxY <= bild.height else { return false }
+            let mitLuft: CGRect = flaeche.insetBy(dx: -4, dy: -3)
+            return !voll.contains { $0.intersects(mitLuft) }
+        }
+    }
+}
+
 /// Wie hoch die Stufen sind und wie viel Platz für sie bleibt.
 enum Stufenmass {
     /// Fehlen nur Cents, bleibt ein Strich zu sehen. Mehr nicht: Jede größere Stufe steht im wahren Verhältnis zu den anderen.
@@ -757,6 +791,8 @@ struct Stufenbild: View {
     let istHeute: Bool
     /// Die App prüft diese Wache nicht selbst: Die letzte Stufe ist grau.
     var ungeprueft = false
+    /// Der Preis steht schon groß über dem Bild (Treffer): Dann nennt die letzte Stufe nur den Tag.
+    var nurTag = false
     var mass = Mass()
 
     private static let toene: [Color] = [Palette.dynamic(0xD3E9EA, 0x12343A), Palette.dynamic(0xBFDFE1, 0x17434A),
@@ -794,6 +830,10 @@ struct Stufenbild: View {
         let hoehen: [CGFloat] = Stufenmass.hoehen(preise, ziel: ziel, platz: platz)
         let imBoden: Bool = hoehen.count > 1 && hoehen.last == 0
         let blockX: CGFloat = imBoden ? (lage.plaetze.last?.x ?? 0) : innen - seite
+        let blockY: CGFloat = Stufenmass.daneben(stufe: hoehen.last ?? 0, hoehe: hoehe, block: blockHier)
+        let block = CGRect(x: blockX, y: blockY, width: seite, height: blockHier)
+        let erster: CGRect = anfangFlaeche(lage, erste: hoehen.first ?? 0, schild: schild, innen: innen)
+        let spitze: CGPoint? = hoechsterOrt(preise, hoehen: hoehen, lage: lage, innen: innen, belegt: [erster, block])
         ZStack(alignment: .topLeading) {
             ForEach(Array(hoehen.enumerated()), id: \.offset) { i, stufe in
                 let ort: Stufenlage.Platz = lage.plaetze[i]
@@ -812,8 +852,12 @@ struct Stufenbild: View {
                         .offset(x: 0, y: hoehe - erste - schild - Stufenmass.darueber)
                 }
             }
-            daneben(seite)
-                .offset(x: blockX, y: Stufenmass.daneben(stufe: hoehen.last ?? 0, hoehe: hoehe, block: blockHier))
+            if let spitze {
+                Text(hoechsterText).schrift(.bild, .medium).foregroundStyle(Palette.ink)
+                    .lineLimit(1).fixedSize()
+                    .offset(x: spitze.x, y: spitze.y)
+            }
+            daneben(seite).offset(x: blockX, y: blockY)
         }
         .frame(width: innen, height: hoehe, alignment: .topLeading)
         .padding(.horizontal, Self.rand)
@@ -859,26 +903,52 @@ struct Stufenbild: View {
         .lineLimit(1).minimumScaleFactor(0.7)
     }
 
+    /// Wo der erste Preis steht, mit seinem Strich zur Stufe.
+    private func anfangFlaeche(_ lage: Stufenlage, erste: CGFloat, schild: CGFloat, innen: CGFloat) -> CGRect {
+        guard wahl.zeigtAnfang else { return .null }
+        guard lage.verdeckt else {
+            return CGRect(x: 0, y: hoehe - erste - schild - Stufenmass.darueber, width: anfangBreite, height: schild)
+        }
+        let tag: CGFloat = Typo.width(anfangTag, mass.size(.bild), .regular)
+        let preis: CGFloat = Typo.width(anfangPreis, mass.size(.griff), .semibold)
+        return CGRect(x: 0, y: 0, width: min(innen, (tag + preis) * 1.06 + 6), height: schild)
+    }
+
+    // MARK: Der höchste Preis
+
+    private var hoechsterText: String { T("stair.highest", (wahl.stufen.map(\.price).max() ?? 0).money(currency)) }
+
+    private func hoechsterOrt(_ preise: [Double], hoehen: [CGFloat], lage: Stufenlage, innen: CGFloat, belegt: [CGRect]) -> CGPoint? {
+        guard let i = Stufenspitze.stufe(preise) else { return nil }
+        let breit: CGFloat = (Typo.width(hoechsterText, mass.size(.bild), .medium) * 1.06).rounded(.up)
+        let text = CGSize(width: breit, height: mass.line(.bild))
+        let bild = CGSize(width: innen, height: hoehe)
+        return Stufenspitze.ort(i, hoehen: hoehen, plaetze: lage.plaetze, bild: bild, text: text, belegt: belegt)
+    }
+
     // MARK: Der heutige Preis
 
     private var letzterPreis: String { wahl.stufen.last?.price.money(currency) ?? "" }
 
-    private var blockHier: CGFloat { Self.blockHoehe(mass) - (rest == nil ? mass.line(.bildBetrag) : 0) }
+    private var blockHier: CGFloat {
+        if nurTag { return mass.line(.bild) }
+        return Self.blockHoehe(mass) - (rest == nil ? mass.line(.bildBetrag) : 0)
+    }
 
     /// So breit wie die längste Zeile, höchstens die halbe Breite.
     private func seitenBreite(_ innen: CGFloat) -> CGFloat {
-        let preis: CGFloat = Typo.width(letzterPreis, mass.size(.griff), .semibold)
+        let preis: CGFloat = nurTag ? 0 : Typo.width(letzterPreis, mass.size(.griff), .semibold)
         let tag: CGFloat = Typo.width(letzterTag, mass.size(.bild), .medium)
-        let fehlt: CGFloat = rest.map { Typo.width($0, mass.size(.bildBetrag), .semibold) } ?? 0
+        let fehlt: CGFloat = nurTag ? 0 : rest.map { Typo.width($0, mass.size(.bildBetrag), .semibold) } ?? 0
         return min(innen / 2, (max(preis, tag, fehlt) * 1.06).rounded(.up))
     }
 
     private func daneben(_ seite: CGFloat) -> some View {
         let farbe: Color = ungeprueft ? Palette.ink : Palette.accent
         return VStack(alignment: .leading, spacing: 0) {
-            Text(letzterPreis).schrift(.griff, .semibold).foregroundStyle(Palette.ink)
+            if !nurTag { Text(letzterPreis).schrift(.griff, .semibold).foregroundStyle(Palette.ink) }
             Text(letzterTag).schrift(.bild, istHeute ? .medium : .regular).foregroundStyle(istHeute ? farbe : Palette.ink)
-            if let rest { Text(rest).schrift(.bildBetrag, .semibold).foregroundStyle(farbe) }
+            if !nurTag, let rest { Text(rest).schrift(.bildBetrag, .semibold).foregroundStyle(farbe) }
         }
         // Nur sehr lange Beträge in sehr großer Schrift werden etwas kleiner.
         .lineLimit(1).minimumScaleFactor(0.7)

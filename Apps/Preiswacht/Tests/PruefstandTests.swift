@@ -483,6 +483,35 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(Stufenlage(hoehen: [100], innen: 353, seite: 82, schild: 0).plaetze.first?.breite ?? 0, 261, accuracy: 0.01)
     }
 
+    /// War ein späterer Preis der höchste, steht er frei an seiner Stufe: nie auf einer anderen, nie auf einer Beschriftung.
+    func testHighestPriceIsNamedAtItsStep() throws {
+        XCTAssertNil(Stufenspitze.stufe([93.9, 89.9, 76.9]), "der erste ist der höchste")
+        XCTAssertNil(Stufenspitze.stufe([78.9, 81.9, 89.9]), "der heutige ist der höchste")
+        XCTAssertNil(Stufenspitze.stufe([80]))
+        XCTAssertNil(Stufenspitze.stufe([]))
+        let preise: [Double] = [93.9, 96.9, 91.4, 92.9, 84.9, 84.8, 82, 76.9]
+        XCTAssertEqual(Stufenspitze.stufe(preise), 1)
+        let text = CGSize(width: 90, height: 17)
+        for hoehe in [CGFloat(150), 240, 290] {
+            let h: [CGFloat] = Stufenmass.hoehen(preise, ziel: 75, platz: Stufenmass.platz(hoehe: hoehe, schild: 22))
+            let lage = Stufenlage(hoehen: h, innen: 335, seite: 82, schild: 62)
+            XCTAssertTrue(lage.verdeckt)
+            let zeile = CGRect(x: 0, y: 0, width: 115, height: 22)
+            let ort = try XCTUnwrap(Stufenspitze.ort(1, hoehen: h, plaetze: lage.plaetze, bild: CGSize(width: 335, height: hoehe), text: text,
+                                                     belegt: [zeile]))
+            XCTAssertEqual(ort.x, lage.plaetze[1].x + lage.plaetze[1].breite + 6, accuracy: 0.01, "rechts neben der Spitze")
+            XCTAssertEqual(ort.y, hoehe - h[1], accuracy: 0.01)
+        }
+        let orte: [Stufenlage.Platz] = [0, 54, 108].map { Stufenlage.Platz(x: $0, breite: 50) }
+        func ort(_ h: [CGFloat], _ breit: CGFloat, _ belegt: [CGRect] = []) -> CGPoint? {
+            Stufenspitze.ort(1, hoehen: h, plaetze: orte, bild: CGSize(width: 158, height: 100), text: CGSize(width: breit, height: 17), belegt: belegt)
+        }
+        XCTAssertEqual(ort([40, 70, 60], 90), CGPoint(x: 34, y: 9), "über der Stufe, wenn dort Platz ist")
+        XCTAssertNil(ort([95, 100, 95], 40), "kein Platz: dann lieber nichts")
+        XCTAssertNil(ort([40, 100, 40], 60), "zu breit für die Seite")
+        XCTAssertNil(ort([40, 70, 60], 90, [CGRect(x: 0, y: 0, width: 60, height: 20)]), "nie auf einer anderen Beschriftung")
+    }
+
     /// Der Knopf nennt den Preis nur mit dem Laden, zu dem er führt.
     func testShopButtonWithPrice() {
         let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 75, source: .web, targetPrice: 80)

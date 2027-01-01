@@ -373,7 +373,7 @@ struct WatchListView: View {
             } else if hoch > 0 {
                 Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
                            letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),
-                           ungeprueft: Pruefstand.stoerung(top) != nil)
+                           ungeprueft: Pruefstand.stoerung(top) != nil, nurTag: PriceRules.status(top) == .reached)
             }
             Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
                        preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,

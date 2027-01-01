@@ -328,6 +328,7 @@
 /* Neue Gestaltung: Wache mit festen Stufen */
 "list.head.left" = "Ancora %@\nfino al tuo prezzo";
 "stair.today" = "oggi";
+"stair.highest" = "massimo %@";
 "stair.withShipping" = "Con spedizione";
 "stair.some" = "Il grafico mostra %1$d prezzi su %2$d dal %3$@";
 "row.left" = "ancora %@";
