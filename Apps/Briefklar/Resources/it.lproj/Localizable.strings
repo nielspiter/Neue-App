@@ -541,7 +541,8 @@
 "day.count" = "Lettere: %d";
 "day.weekFrom" = "Settimana con inizio %@";
 "over.today" = "Chiarisci oggi";
-"over.day" = "Il giorno sicuro (%@) è passato.";
+"over.day" = "Il termine potrebbe essere finito il %@.";
+"over.why" = "Forse hai ancora tempo: conta quando è arrivata la lettera.";
 "first.q.what" = "Che cosa dice?";
 "first.q.when" = "Entro quando?";
 "first.q.do" = "Che cosa puoi fare?";

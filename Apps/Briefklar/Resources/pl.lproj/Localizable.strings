@@ -541,7 +541,8 @@
 "day.count" = "Pisma: %d";
 "day.weekFrom" = "Tydzień od %@";
 "over.today" = "Wyjaśnij dzisiaj";
-"over.day" = "Bezpieczny dzień (%@) minął.";
+"over.day" = "Termin mógł minąć %@.";
+"over.why" = "Być może masz jeszcze czas: liczy się, kiedy przyszło pismo.";
 "first.q.what" = "Co zawiera?";
 "first.q.when" = "Do kiedy?";
 "first.q.do" = "Co możesz zrobić?";

@@ -218,12 +218,22 @@ struct LaterLetter: View {
     /// Nur die neue Gestaltung weicht ab: auf schmalen iPhones knapper, auf großen größer.
     enum Size {
         case classic, standard, compact, roomy
+        /// Unter „Heute klären“: So passt „um 10:30 Uhr zum Termin gehen.“ in eine Zeile.
+        case calm, calmCompact
 
-        var line: CGFloat { self == .roomy ? 26 : 24 }
+        var line: CGFloat {
+            switch self {
+            case .classic, .standard, .compact: return 24
+            case .roomy: return 26
+            case .calm: return 22
+            case .calmCompact: return 20
+            }
+        }
         var note: CGFloat {
             switch self {
             case .classic, .standard: return 17
-            case .compact: return 15.5
+            case .compact, .calmCompact: return 15.5
+            case .calm: return 16
             case .roomy: return 18
             }
         }

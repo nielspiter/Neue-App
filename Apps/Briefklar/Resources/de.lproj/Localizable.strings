@@ -541,7 +541,8 @@
 "day.count" = "Briefe: %d";
 "day.weekFrom" = "Woche ab %@";
 "over.today" = "Heute klären";
-"over.day" = "Der sichere Tag (%@) ist vorbei.";
+"over.day" = "Die Frist kann am %@ geendet haben.";
+"over.why" = "Vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.";
 "first.q.what" = "Was steht drin?";
 "first.q.when" = "Bis wann?";
 "first.q.do" = "Was kannst du tun?";

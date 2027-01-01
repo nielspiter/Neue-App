@@ -541,7 +541,8 @@
 "day.count" = "Brieven: %d";
 "day.weekFrom" = "Week vanaf %@";
 "over.today" = "Vandaag regelen";
-"over.day" = "De veilige dag (%@) is voorbij.";
+"over.day" = "De termijn kan op %@ zijn afgelopen.";
+"over.why" = "Misschien heb je nog tijd: het telt wanneer de brief aankwam.";
 "first.q.what" = "Wat staat erin?";
 "first.q.when" = "Tot wanneer?";
 "first.q.do" = "Wat kun je doen?";

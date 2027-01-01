@@ -142,7 +142,9 @@ final class FristKalenderTests: XCTestCase {
         XCTAssertTrue(board.hasGap)
         XCTAssertTrue(board.weeks.indices.allSatisfy { board.band(inWeek: $0) == nil })
         XCTAssertEqual(columns(board, .block), ["2026-12-22", "2027-01-08"])
-        XCTAssertEqual(months(board), ["2026-12-21", "2027-01-04"])
+        XCTAssertEqual(months(board), ["2026-12-21"], "den Januar nennt die Trennzeile „Woche ab 4. Januar“")
+        XCTAssertTrue(board.namesMonth(inWeek: 0))
+        XCTAssertFalse(board.namesMonth(inWeek: 1))
         XCTAssertTrue(board.isBeforeLead(day(2026, 12, 30)))
         XCTAssertFalse(board.isBeforeLead(day(2027, 1, 9)))
     }
@@ -167,15 +169,18 @@ final class FristKalenderTests: XCTestCase {
         XCTAssertFalse(joined.hasGap)
     }
 
-    /// Jeder gezeigte Monat hat seinen Namen, nie unter heute oder einem Brief.
+    /// Jeder gezeigte Monat hat seinen Namen genau an seinem ersten gezeigten Tag, auch wenn dort ein Brief oder „heute“ steht.
     func testEveryMonthIsNamedOnce() throws {
         let visit = letter(day(2027, 1, 5), "10:30")
         let board = try XCTUnwrap(FristKalender(letters: [visit], leadID: visit.id, today: day(2027, 1, 1), calendar: gregorian()))
-        XCTAssertEqual(months(board), ["2026-12-28", "2027-01-02"])
+        XCTAssertEqual(months(board), ["2026-12-28", "2027-01-01"])
+        let over = letter(day(2026, 12, 28))
+        let past = try XCTUnwrap(FristKalender(letters: [over, visit], leadID: over.id, today: day(2027, 1, 1), calendar: gregorian()))
+        XCTAssertEqual(months(past), ["2026-12-28", "2027-01-01"], "„Dez“ gehört zum 28., nicht zum 29.")
         let us = gregorian(firstWeekday: 1)
         let american = try XCTUnwrap(FristKalender(letters: [visit], leadID: visit.id, today: day(2027, 1, 1), calendar: us))
         XCTAssertEqual(starts(american), ["2026-12-27", "2027-01-03"])
-        XCTAssertEqual(months(american), ["2026-12-27", "2027-01-02"])
+        XCTAssertEqual(months(american), ["2026-12-27", "2027-01-01"])
     }
 
     func testEstimatedDayIsDashedAndHasNoBand() throws {
@@ -256,13 +261,17 @@ final class FristKalenderTests: XCTestCase {
         try inLanguage("de") {
             let text = try XCTUnwrap(SafeDayOver(over, now: .now))
             XCTAssertEqual(text.today, "Heute klären")
-            XCTAssertEqual(text.day, "Der sichere Tag (\(due.date.dayMonth)) ist vorbei.")
+            XCTAssertEqual(text.day, "Die Frist kann am \(due.date.dayMonth) geendet haben.")
+            XCTAssertEqual(text.why, T("over.why"))
+            XCTAssertTrue(try XCTUnwrap(text.why).hasPrefix("Vielleicht"), "keine Zusage")
             XCTAssertEqual(text.what, Headline(over, now: .now).what)
             let spoken = try XCTUnwrap(KalenderBrief(over, now: .now)).spoken
             XCTAssertTrue(spoken.hasPrefix("Heute klären."), spoken)
             XCTAssertFalse(spoken.contains("Bis "), spoken)
             for word in ["zu spät", "abgelaufen", "verpasst"] { XCTAssertFalse(spoken.contains(word), spoken) }
         }
+        over.receivedAt = .now
+        XCTAssertNil(SafeDayOver(over, now: .now)?.why, "Der Ankunftstag ist schon angegeben")
         XCTAssertNil(SafeDayOver(try fixed("pay", inDays: 3), now: .now), "noch offen")
         XCTAssertNil(SafeDayOver(try fixed("pay", inDays: -3), now: .now), "festes Datum: kein sicherer Tag")
     }

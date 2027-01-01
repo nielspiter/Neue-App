@@ -21,8 +21,10 @@ struct KalenderStart: View {
     /// iPhone SE: kleinere Überschrift, flachere Wochen.
     static var isTight: Bool { UIScreen.main.bounds.height < 700 }
     /// Auf großen iPhones (Air, Plus, Pro Max) bleibt unter zwei Wochen Platz für größere Listeneinträge.
-    private static var letterSize: LaterLetter.Size {
+    /// Steht oben „Heute klären“, sind die übrigen Briefe kleiner.
+    private static func letterSize(isCrowded: Bool) -> LaterLetter.Size {
         let screen: CGSize = UIScreen.main.bounds.size
+        if isCrowded { return screen.width < 390 ? .calmCompact : .calm }
         if screen.width < 390 { return .compact }
         return screen.height >= 900 ? .roomy : .standard
     }
@@ -30,8 +32,8 @@ struct KalenderStart: View {
     var body: some View {
         let isTight: Bool = Self.isTight
         let asks: Bool = items.first.map { asksArrival($0) } ?? false
-        let calendarGap: CGFloat = isTight ? (asks ? 20 : 12) : (asks ? 24 : 18)
-        let listGap: CGFloat = isTight ? 4 : (asks ? 10 : 14)
+        let calendarGap: CGFloat = isTight ? (asks ? 14 : 10) : 18
+        let listGap: CGFloat = isTight ? 2 : (asks ? 8 : 14)
         VStack(alignment: .leading, spacing: 0) {
             if let first = items.first {
                 DringendLetter(item: first, isTight: isTight) { onOpen([.letter(first)]) }
@@ -39,10 +41,10 @@ struct KalenderStart: View {
                     // Der eine Schritt, der jetzt zählt, als dieselbe Frage wie auf der Seite dahinter („Ankunftstag angeben“ war unklar).
                     Button(T("receipt.title")) { onOpen([.letter(first), .part(.receipt)]) }
                         .buttonStyle(.ink)
-                        .padding(.top, isTight ? 16 : 18)
+                        .padding(.top, isTight ? 12 : 16)
                 }
             }
-            FristKalenderView(board: board, isTight: isTight) { id in
+            FristKalenderView(board: board, isTight: isTight, isQuiet: asks) { id in
                 if let item = items.first(where: { $0.id == id }) { onOpen([.letter(item)]) }
             }
             .padding(.top, calendarGap)
@@ -59,9 +61,8 @@ struct KalenderStart: View {
     private func others(isCrowded: Bool) -> some View {
         let rest: [LetterCase] = Array(items.dropFirst())
         let shown: [LetterCase] = Array(rest.prefix(Self.limit))
-        let size: LaterLetter.Size = Self.letterSize
-        let roomyGap: CGFloat = isCrowded ? 12 : 20
-        let gap: CGFloat = Self.isTight ? 4 : (size == .roomy ? roomyGap : 8)
+        let size: LaterLetter.Size = Self.letterSize(isCrowded: isCrowded)
+        let gap: CGFloat = Self.isTight ? 4 : (size == .roomy ? 20 : 8)
         return FoldStack(fold: listFold, gap: .greatestFiniteMagnitude, cue: cueHeight) {
             ForEach(shown) { item in
                 LaterLetter(item: item, size: size) { onOpen([.letter(item)]) }
@@ -155,7 +156,10 @@ private struct DringendLetter: View {
                         Text(when).lineLimit(1).minimumScaleFactor(0.5).marked(tail: 26).padding(.bottom, 2)
                     }
                     if let over {
-                        Text(over.day).font(.post(fixed: size * 0.6)).lineLimit(3).minimumScaleFactor(0.8)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(over.day).font(.post(fixed: size * 0.6)).lineLimit(3).minimumScaleFactor(0.8)
+                            if let why = over.why { Text(why).font(.post(size: isTight ? 16 : 17, like: .body)) }
+                        }
                     } else {
                         if let time = headline.time { Text(time) }
                         Text(headline.what).lineLimit(3).minimumScaleFactor(0.7)
@@ -194,13 +198,13 @@ private struct DringendLetter: View {
                 // iPhone SE: Passt beides in eine Zeile, gewinnt die Seite Luft.
                 if isTight, !item.sender.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(item.sender).foregroundStyle(Palette.soft).fixedSize()
                         Text(over.what).font(.post(.body, strong: true)).foregroundStyle(Palette.ink).fixedSize()
+                        Text(item.sender).foregroundStyle(Palette.soft).fixedSize()
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.soft) }
                     Text(over.what).font(.post(.body, strong: true)).foregroundStyle(Palette.ink)
+                    if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.soft) }
                 }
             }
             .font(.post(.body))
@@ -217,11 +221,13 @@ private struct FristKalenderView: View {
     @ScaledMetric(relativeTo: .caption) private var weekdaySize: CGFloat = 16
     let board: FristKalender
     let isTight: Bool
+    /// Unter „Heute klären“: flacher und mit grauen Wochentagen, damit Warnung und Knopf allein zählen.
+    let isQuiet: Bool
     let onOpen: (UUID) -> Void
 
-    /// 52 Punkt je Woche, auf dem SE 46.
+    /// 52 Punkt je Woche, unter „Heute klären“ 46, auf dem SE 44.
     private var rowHeight: CGFloat {
-        let base: CGFloat = isTight ? 46 : 52
+        let base: CGFloat = isTight ? 44 : (isQuiet ? 46 : 52)
         let growth: CGFloat = max(0, min(numberSize, 28) - 22) + max(0, min(wordSize, 18) - 13.5)
         return base + growth * 1.2
     }
@@ -234,11 +240,12 @@ private struct FristKalenderView: View {
                 }
             }
             .font(.post(fixed: min(weekdaySize, 20), strong: false))
-            .foregroundStyle(Palette.ink)
-            .padding(.bottom, 4)
+            .foregroundStyle(isQuiet ? Palette.soft : Palette.ink)
+            .padding(.bottom, board.namesMonth(inWeek: 0) ? 0 : 4)
             .accessibilityHidden(true)
             ForEach(board.weeks.indices, id: \.self) { index in
                 if index == 1, board.hasGap { gap }
+                if board.namesMonth(inWeek: index) { months(index) }
                 row(index)
             }
         }
@@ -261,6 +268,21 @@ private struct FristKalenderView: View {
         }
         .padding(.top, isTight ? 6 : 12)
         .padding(.bottom, 4)
+    }
+
+    /// Der Monatsname genau über dem ersten gezeigten Tag des Monats, auch wenn dieser Tag einen Brief trägt oder heute ist.
+    private func months(_ index: Int) -> some View {
+        HStack(spacing: 0) {
+            ForEach(board.weeks[index], id: \.self) { day in
+                Text(board.monthDays.contains(day) ? day.formatted(AppLang.dateStyle().month(.abbreviated)) : "")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .font(.post(fixed: min(wordSize, 18), strong: false))
+        .foregroundStyle(Palette.soft)
+        .accessibilityHidden(true)
     }
 
     private func row(_ index: Int) -> some View {
@@ -312,12 +334,11 @@ private struct FristKalenderView: View {
         return parts.joined(separator: ". ")
     }
 
-    /// Das kleine Wort unter der Zahl: Betrag oder Uhrzeit, sonst „heute“, am ersten freien Tag eines Monats sein Name.
+    /// Das kleine Wort unter der Zahl: Betrag oder Uhrzeit, sonst „heute“.
     private func word(_ day: Date, _ here: [KalenderBrief]) -> String? {
         if here.count > 1 { return T("day.count", here.count) }
         if let only = here.first { return only.text }
-        if board.isToday(day) { return T("deadline.today.appear") }
-        return board.monthDays.contains(day) ? day.formatted(AppLang.dateStyle().month(.abbreviated)) : nil
+        return board.isToday(day) ? T("deadline.today.appear") : nil
     }
 
     /// Kräftig sind nur heute und Tage mit Brief. Kommende Tage sind grau, vergangene ohne Brief blasser.
@@ -342,7 +363,7 @@ private struct FristKalenderView: View {
                 Text(small).font(.post(fixed: min(wordSize, 18), strong: isStrong))
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
-                    // Der Monatsname bleibt auch unter einem vergangenen Tag gut lesbar.
+                    // Der Betrag bleibt auch unter einem vergangenen Tag gut lesbar.
                     .foregroundStyle(style.isPast ? Palette.soft : color(style, hasLetter: !here.isEmpty))
                     .padding(.horizontal, style.hasRing ? 1 : 4)
             }

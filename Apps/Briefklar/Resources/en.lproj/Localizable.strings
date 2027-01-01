@@ -541,7 +541,8 @@
 "day.count" = "Letters: %d";
 "day.weekFrom" = "Week from %@";
 "over.today" = "Sort it out today";
-"over.day" = "The safe day (%@) has passed.";
+"over.day" = "The deadline may have ended on %@.";
+"over.why" = "You may still have time: what counts is when the letter arrived.";
 "first.q.what" = "What does it say?";
 "first.q.when" = "By when?";
 "first.q.do" = "What can you do?";

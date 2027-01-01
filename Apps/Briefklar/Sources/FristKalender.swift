@@ -31,8 +31,10 @@ enum Dringlichkeit {
 struct SafeDayOver: Equatable {
     /// „Heute klären“
     let today: String
-    /// „Der sichere Tag (24. Dezember) ist vorbei.“
+    /// „Die Frist kann am 24. Dezember geendet haben.“ „Sicherer Tag“ verstand hier niemand.
     let day: String
+    /// Warum der Ankunftstag zählt. `nil`, wenn er schon angegeben ist. Nie eine Zusage, dass die Zeit noch reicht.
+    let why: String?
     /// „412 € zahlen.“
     let what: String
 
@@ -41,6 +43,7 @@ struct SafeDayOver: Equatable {
         guard let due = item.nextDue(now: now), due.isSafeDayOver(now: now), !due.isOpen else { return nil }
         today = T("over.today")
         day = T("over.day", due.date.dayMonth)
+        why = item.receivedAt == nil ? T("over.why") : nil
         what = Headline(item, now: now).what
     }
 }
@@ -70,7 +73,7 @@ struct KalenderBrief: Equatable, Identifiable {
         var parts: [String] = [headline.when, headline.time, headline.what, headline.note].compactMap { $0 }
         if let over = SafeDayOver(item, now: now) {
             let what: String = item.sender.isEmpty ? over.what : item.sender + ": " + over.what
-            parts = [over.today + ".", what, over.day]
+            parts = [over.today + ".", what, over.day, over.why].compactMap { $0 }
         }
         self.init(id: item.id, day: due.date, text: Self.word(due, item), isEstimated: due.isOpen, spoken: parts.joined(separator: " "))
     }
@@ -135,7 +138,8 @@ struct FristKalender: Equatable {
     let letters: [KalenderBrief]
     /// Tag des Briefs in der Überschrift, wenn er im Kalender steht.
     let lead: Date?
-    /// Je gezeigtem Monat der erste Tag, unter dem Platz für den Monatsnamen ist (kein Brief, nicht „heute“).
+    /// Je gezeigtem Monat sein erster gezeigter Tag: Genau darüber steht der Monatsname. Den Beginn einer abgesetzten zweiten Woche nennt schon
+    /// ihre Trennzeile.
     let monthDays: Set<Date>
     private let isLeadEstimated: Bool
     private let calendar: Calendar
@@ -166,7 +170,7 @@ struct FristKalender: Equatable {
         self.today = today
         self.calendar = calendar
         letters = shown.map { $0.letter }
-        monthDays = Self.monthDays(weeks, taken: Set(shown.map { $0.day } + [today]), calendar)
+        monthDays = Self.monthDays(weeks, hasGap: hasGap, calendar)
         let leadRow = shown.first { $0.letter.id == leadID }
         lead = leadRow?.day
         isLeadEstimated = leadRow?.letter.isEstimated ?? false
@@ -177,13 +181,14 @@ struct FristKalender: Equatable {
         FristKalender(letters: open.compactMap { KalenderBrief($0, now: now) }, leadID: open.first?.id, today: now)
     }
 
-    private static func monthDays(_ weeks: [[Date]], taken: Set<Date>, _ calendar: Calendar) -> Set<Date> {
+    private static func monthDays(_ weeks: [[Date]], hasGap: Bool, _ calendar: Calendar) -> Set<Date> {
         var named: Set<Int> = []
         var found: Set<Date> = []
-        for day in weeks.flatMap({ $0 }) where !taken.contains(day) {
+        let gapStart: Date? = hasGap ? weeks.last?.first : nil
+        for day in weeks.flatMap({ $0 }) {
             // Zwei Wochen mit Abstand können in verschiedenen Jahren liegen.
             let month: Int = calendar.component(.year, from: day) * 12 + calendar.component(.month, from: day)
-            if named.insert(month).inserted { found.insert(day) }
+            if named.insert(month).inserted, day != gapStart { found.insert(day) }
         }
         return found
     }
@@ -197,6 +202,11 @@ struct FristKalender: Equatable {
 
     func letters(on day: Date) -> [KalenderBrief] {
         letters.filter { calendar.isDate($0.day, inSameDayAs: day) }
+    }
+
+    /// Beginnt in dieser Woche ein Monat (oder der Kalender)? Dann steht über ihr eine Zeile mit dem Namen.
+    func namesMonth(inWeek index: Int) -> Bool {
+        weeks.indices.contains(index) && weeks[index].contains { monthDays.contains($0) }
     }
 
     func isToday(_ day: Date) -> Bool { calendar.isDate(day, inSameDayAs: today) }
