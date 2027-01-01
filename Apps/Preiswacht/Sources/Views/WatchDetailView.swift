@@ -589,7 +589,9 @@ struct WatchDetailView: View {
         fragtSeite = true
         defer { fragtSeite = false }
         do {
-            let found = try await PriceFetcher().fetch(url)
+            var found = try await PriceFetcher().fetch(url)
+            // Nur noch eine Ausführung da, und nicht die gewählte: Auch dann wird gefragt, sonst käme man hier nie weiter.
+            if !found.needsChoice, !link.variantKey.isEmpty { found = try await PriceFetcher().fetch(url, variantKey: link.variantKey) }
             if found.needsChoice { variantChoice = VariantChoice(link: link.id, variants: found.variants) } else { await checkNow() }
         } catch {
             // Den neuen Grund zeigt die Seite. War nur kein Netz da, bliebe alles, wie es ist: Dann sagt es ein Fenster.

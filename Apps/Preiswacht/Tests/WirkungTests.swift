@@ -137,6 +137,38 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(chosen?.needsChoice, false)
     }
 
+    /// Die gewählte Ausführung (256 GB, 899 €) ist weg, nur 128 GB für 649 € bleibt: kein fremder Preis, kein Alarm, sondern die Frage.
+    func testVanishedVariantNeverTakesAnotherPrice() async {
+        let link = "https://s.example/p/handy"
+        func seite(_ sku: String, _ preis: String) -> String {
+            #"<script type="application/ld+json">{"@type":"ProductGroup","name":"Handy","hasVariant":[{"@type":"Product","name":"Handy \#(sku)","sku":"\#(sku)","offers":{"price":"\#(preis)","priceCurrency":"EUR"}}]}</script>"#
+        }
+        let w = Watch(title: "Handy", shop: "", urlString: link, price: 899, source: .web, targetPrice: 700)
+        w.waehle("H-256", for: w.links[0].id)
+        let center = FakeCenter()
+        await WatchService.check(w, fetcher: fetcher([link: seite("H-128", "649.00")]), center: center)
+        XCTAssertEqual(w.befund, "variants")
+        XCTAssertEqual(w.current, 899)
+        XCTAssertEqual(w.links[0].variantKey, "H-256")
+        var n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+        // Die übrige Ausführung steht zur Wahl, damit es weitergehen kann.
+        let frage = PriceParser.extract(html: seite("H-128", "649.00"), url: URL(string: link), variantKey: "H-256")
+        XCTAssertEqual(frage?.variants.map(\.key), ["H-128"])
+        // Auch ein Preis ohne jede Angabe zur Ausführung gilt nicht von selbst.
+        let meta = #"<meta property="product:price:amount" content="649.00"><meta property="product:price:currency" content="EUR">"#
+        let ohne = PriceParser.extract(html: meta, url: URL(string: link), variantKey: "H-256")
+        XCTAssertEqual(ohne?.variants.map(\.key), [""])
+        XCTAssertEqual(ohne?.variants.first?.anzeige, "s.example")
+        // Nur anders geschrieben: dieselbe Ausführung, der neue Schlüssel wird gemerkt.
+        await WatchService.check(w, fetcher: fetcher([link: seite("h256", "879.00")]), center: center)
+        XCTAssertEqual(w.befund, "")
+        XCTAssertEqual(w.current, 879)
+        XCTAssertEqual(w.links[0].variantKey, "h256")
+        n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+    }
+
     func testUnclearVariantNeverWritesAPrice() async {
         let w = Watch(title: "Schuh", shop: "", urlString: "https://s.example/p/schuh", price: 120, source: .manual, targetPrice: 100)
         let center = FakeCenter()
@@ -543,6 +575,28 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(n, 1)
         XCTAssertEqual(w.current, 349)
         XCTAssertNil(w.suggestedCurrency)
+    }
+
+    /// Ohne Preis gespeichert, Wunschpreis in Euro: Nennt der Shop später Zloty, wird gefragt statt still umgestellt.
+    func testTargetWithoutPriceKeepsItsCurrency() async {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", currency: "EUR", price: nil, source: .manual, targetPrice: 100)
+        let center = FakeCenter()
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": zloty("90.00")]), center: center)
+        XCTAssertEqual(w.currency, "EUR")
+        XCTAssertNil(w.current)
+        XCTAssertEqual(w.suggestedCurrency, "PLN")
+        XCTAssertEqual(PriceRules.status(w), .currency("PLN"))
+        var n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+        await WatchService.setCurrency("PLN", for: w, center: center)
+        XCTAssertEqual(w.current, 90)
+        XCTAssertNil(w.suggestedCurrency)
+        n = await center.delivered.count
+        XCTAssertEqual(n, 1)
+        // Ohne Wunschpreis gibt es nichts umzudeuten: Dann gilt weiter gleich die Währung des Shops.
+        let ohne = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", currency: "EUR", price: nil, source: .web)
+        await WatchService.check(ohne, fetcher: fetcher(["https://a.example/p": zloty("90.00")]), center: center)
+        XCTAssertEqual(ohne.currency, "PLN")
     }
 
     func testCurrencyQuestionOnlyWhenItIsClear() async {

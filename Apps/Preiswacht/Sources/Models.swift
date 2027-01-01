@@ -210,7 +210,7 @@ final class Watch {
     /// Alle gelesenen Shops nennen dieselbe andere Währung als die Wache: Dann ist wohl der eigene Preis falsch ausgezeichnet.
     var suggestedCurrency: String? {
         let read = Set(links.compactMap(\.currency))
-        guard canChangeCurrency, !marks.isEmpty else { return nil }
+        guard canChangeCurrency, !marks.isEmpty || targetPrice != nil else { return nil }
         // Kein Shop zählt mehr: auch bei mehreren fremden Währungen fragen, zuerst die des ersten Shops.
         if shopsLeftCurrency { return links.first?.currency }
         guard read.count == 1, let code = read.first, code != currency else { return nil }

@@ -185,11 +185,12 @@ enum WatchService {
         return ok
     }
 
-    /// Währung einer Seite merken. Solange noch kein Preis da ist, übernimmt sie auch die Wache; danach wechselt sie nur der Nutzer.
+    /// Währung einer Seite merken. Solange weder Preis noch Wunschpreis da ist, übernimmt sie auch die Wache; danach wechselt sie nur der
+    /// Nutzer: 100 € sind keine 100 £.
     private static func note(_ raw: String?, link: inout ShopLink, watch: Watch) {
         guard let code = Currencies.code(raw) else { return }
         link.currency = code
-        if watch.marks.isEmpty { watch.currency = code }
+        if watch.marks.isEmpty, watch.targetPrice == nil { watch.currency = code }
     }
 
     /// Der Nutzer stellt die Währung um: Schon gelesene Shop-Preise in dieser Währung zählen sofort, auch für den Alarm.

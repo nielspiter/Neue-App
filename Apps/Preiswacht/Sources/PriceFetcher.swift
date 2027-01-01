@@ -35,7 +35,7 @@ enum PriceParser {
 
     /// - Parameters:
     ///   - url: Adresse der Seite; damit wird die Ausführung getroffen, die der Link meint.
-    ///   - variantKey: früher gewählte Ausführung.
+    ///   - variantKey: früher gewählte Ausführung. Steht sie nicht mehr auf der Seite, gilt kein anderer Preis: Der Nutzer wählt neu.
     static func extract(html: String, url: URL? = nil, variantKey: String = "") -> Found? {
         let title = jsonLDName(html) ?? meta(html, "og:title")
         if var f = jsonLD(html, url: url, variantKey: variantKey) {
@@ -47,17 +47,31 @@ enum PriceParser {
         for key in ["product:price:amount", "og:price:amount"] {
             if let raw = meta(html, key), let p = machineNumber(raw) {
                 let cur = meta(html, "product:price:currency") ?? meta(html, "og:price:currency")
-                return Found(price: p, currency: cur, title: title, inStock: stock)
+                let f = Found(price: p, currency: cur, title: title, inStock: stock)
+                return variantKey.isEmpty ? f : asking(f, url: url)
             }
         }
         if let raw = firstMatch(html, #"itemprop=["']price["'][^>]*content=["']([^"']+)["']"#)
             ?? firstMatch(html, #"content=["']([^"']+)["'][^>]*itemprop=["']price["']"#),
            let p = machineNumber(raw) {
             let cur = firstMatch(html, #"itemprop=["']priceCurrency["'][^>]*content=["']([A-Za-z]{3})["']"#)
-            return Found(price: p, currency: cur, title: title, inStock: stock)
+            let f = Found(price: p, currency: cur, title: title, inStock: stock)
+            return variantKey.isEmpty ? f : asking(f, url: url)
         }
         return nil
     }
+
+    /// Die Seite nennt einen Preis, aber nicht mehr, zu welcher Ausführung er gehört: als einzige Möglichkeit zur Wahl stellen.
+    /// Der leere Schlüssel heißt: Ab dann gilt der eine Preis der Seite.
+    private static func asking(_ found: Found, url: URL?) -> Found {
+        let name: String = found.title ?? url?.host() ?? ""
+        var f = found
+        f.variants = [Variant(key: "", name: name, price: found.price, currency: found.currency, shipping: found.shipping, inStock: found.inStock)]
+        return f
+    }
+
+    /// Schlüssel ohne Groß- und Kleinschreibung und Trennzeichen: „H-256“ und „h256“ sind dieselbe Ausführung.
+    private static func plainKey(_ key: String) -> String { key.lowercased().filter { $0.isLetter || $0.isNumber } }
 
     // MARK: JSON-LD
 
@@ -212,6 +226,10 @@ enum PriceParser {
         if !variantKey.isEmpty {
             let chosen = all.filter { $0.key == variantKey }
             if let best = cheapest(chosen) { return found(best, key: variantKey) }
+            // Nur anders geschrieben und eindeutig: weiter dieselbe Ausführung, ab jetzt mit dem neuen Schlüssel.
+            let plain = plainKey(variantKey)
+            let similar = plain.isEmpty ? [] : all.filter { plainKey($0.key) == plain }
+            if Set(similar.map(\.key)).count == 1, let best = cheapest(similar) { return found(best, key: best.key) }
         }
         var pool = main
         if let url {
@@ -227,10 +245,13 @@ enum PriceParser {
         let perVariant = order.compactMap { k in cheapest(pool.filter { $0.key == k }) }
         guard let best = cheapest(perVariant) else { return nil }
         let prices = Set(perVariant.map { Int(($0.price * 100).rounded()) })
-        if perVariant.count > 1, prices.count > 1 {
-            let variants = perVariant.map {
-                Variant(key: $0.key, name: $0.name.isEmpty ? $0.sku : decodeEntities($0.name), price: $0.price, currency: $0.currency,
-                        shipping: $0.shipping, inStock: $0.inStock)
+        // Die gewählte Ausführung fehlt: fragen, auch wenn nur noch eine andere übrig ist. Ihr Preis wäre der einer fremden Ware.
+        let chosenIsGone = !variantKey.isEmpty
+        if chosenIsGone || (perVariant.count > 1 && prices.count > 1) {
+            let variants = perVariant.map { o -> Variant in
+                var name: String = o.name.isEmpty ? o.sku : decodeEntities(o.name)
+                if name.isEmpty, o.key.isEmpty { name = url?.host() ?? "" }
+                return Variant(key: o.key, name: name, price: o.price, currency: o.currency, shipping: o.shipping, inStock: o.inStock)
             }
             var f = found(best, key: "")
             f.variants = variants
