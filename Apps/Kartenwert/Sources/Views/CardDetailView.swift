@@ -74,6 +74,7 @@ struct CardDetailView: View {
             }
         }
         .task {
+            guard !card.isDeleted, card.modelContext != nil else { return }
             image = card.pageImage
             if let part = ScreenshotSupport.inspectionPart { inspect(part) }
             if Valuation.isStale(card.marketTriedAt ?? card.marketCheckedAt) { await refresh() }
@@ -345,7 +346,7 @@ struct CardDetailView: View {
     private func save() { card.saveChange(in: context, badges: badges) }
 
     private func refresh() async {
-        guard !isAsking, Valuation.canAskMarket(card) else { return }
+        guard !isAsking, !card.isDeleted, card.modelContext != nil, Valuation.canAskMarket(card) else { return }
         isAsking = true
         // Einen vorhandenen Preis nicht gegen einen Ladekreis tauschen.
         loadingLive = !card.priceBasis.isProven
