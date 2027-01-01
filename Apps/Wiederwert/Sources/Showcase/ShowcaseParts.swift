@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import AVFoundation
 import PhotoCore
 
 // Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026): kleine gemeinsame Bausteine. Farben nur aus `SurfaceStyle.current`.
@@ -381,15 +382,49 @@ struct WeakPhotoLine: View {
     }
 }
 
-/// Neues Foto für ein vorhandenes Teil (Systemkamera).
-struct RetakeCamera: UIViewControllerRepresentable {
+/// Neues Foto für ein vorhandenes Teil. Ist die Kamera nicht erlaubt, bliebe die Systemkamera ohne ein Wort schwarz:
+/// Dann steht hier der Grund mit dem Weg in die Einstellungen.
+struct RetakeCamera: View {
     static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
+    let onPhoto: (UIImage) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    /// Verweigert oder gesperrt (etwa durch Bildschirmzeit). Noch nicht gefragt zählt nicht: Dann fragt iOS selbst.
+    static func isBlocked(_ status: AVAuthorizationStatus) -> Bool { status == .denied || status == .restricted }
+
+    var body: some View {
+        if Self.isAvailable, Self.isBlocked(AVCaptureDevice.authorizationStatus(for: .video)) { blocked } else { SystemCamera(onPhoto: onPhoto) }
+    }
+
+    private var blocked: some View {
+        let style = SurfaceStyle.current
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Button { dismiss() } label: { RoundIcon(systemImage: "xmark", onPage: true) }
+                    .accessibilityLabel(T("common.close"))
+                Text(CoreText.current("capture.denied")).font(.body).foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { ShareFailure.openSettings() } label: { Text(T("share.photoDenied.action")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("cameraSettings")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+        }
+        // Die Aufrufer lassen die Kamera bis an den Rand laufen; dieser Text braucht den Abstand zur Statusleiste.
+        .safeAreaPadding(.top, 48)
+        .background(style.background.color)
+    }
+}
+
+/// Systemkamera, ohne Kamera (Simulator) die Mediathek.
+private struct SystemCamera: UIViewControllerRepresentable {
     let onPhoto: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
-        picker.sourceType = Self.isAvailable ? .camera : .photoLibrary
+        picker.sourceType = RetakeCamera.isAvailable ? .camera : .photoLibrary
         picker.delegate = context.coordinator
         return picker
     }
@@ -398,8 +433,8 @@ struct RetakeCamera: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let parent: RetakeCamera
-        init(_ parent: RetakeCamera) { self.parent = parent }
+        let parent: SystemCamera
+        init(_ parent: SystemCamera) { self.parent = parent }
 
         func imagePickerController(_ picker: UIImagePickerController,
                                    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {

@@ -1,5 +1,6 @@
 import XCTest
 import Photos
+import AVFoundation
 import UIKit
 import PhotoCore
 @testable import Wiederwert
@@ -141,6 +142,18 @@ final class WW0059ShareFailureTests: XCTestCase {
     func testEinstellungenWegFuehrtNichtZuUnbekanntenAdressen() {
         XCTAssertFalse(UIApplication.openSettingsURLString.isEmpty)
         XCTAssertNotNil(URL(string: UIApplication.openSettingsURLString))
+    }
+
+    // MARK: Kamera
+
+    /// Nur eine verweigerte Kamera zeigt den Hinweis statt der schwarzen Systemkamera; beim ersten Mal fragt iOS.
+    @MainActor
+    func testVerweigerteKameraBleibtNichtSchwarz() {
+        XCTAssertTrue(RetakeCamera.isBlocked(.denied))
+        XCTAssertTrue(RetakeCamera.isBlocked(.restricted))
+        XCTAssertFalse(RetakeCamera.isBlocked(.notDetermined))
+        XCTAssertFalse(RetakeCamera.isBlocked(.authorized))
+        XCTAssertNotEqual(CoreText.current("capture.denied"), "capture.denied")
     }
 
     // MARK: Texte
