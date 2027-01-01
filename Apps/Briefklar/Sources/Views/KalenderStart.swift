@@ -225,11 +225,19 @@ private struct FristKalenderView: View {
     let isQuiet: Bool
     let onOpen: (UUID) -> Void
 
-    /// 52 Punkt je Woche, unter „Heute klären“ 46, auf dem SE 44.
+    private var number: CGFloat { min(numberSize, 28) }
+    private var small: CGFloat { min(wordSize, 18) }
+    /// Feste Zeilen für Wort, Zahl und Wort: So stehen alle Zahlen einer Woche auf einer Linie, auch neben „heute“ und „Dez“.
+    private var numberLine: CGFloat { number * 1.12 }
+    private var wordLine: CGFloat { small * 1.15 }
+
+    /// 52 Punkt je Woche, unter „Heute klären“ 46, auf dem SE 44. Steht irgendwo ein Wort über der Zahl, werden beide Wochen gleich höher.
     private var rowHeight: CGFloat {
         let base: CGFloat = isTight ? 44 : (isQuiet ? 46 : 52)
-        let growth: CGFloat = max(0, min(numberSize, 28) - 22) + max(0, min(wordSize, 18) - 13.5)
-        return base + growth * 1.2
+        let growth: CGFloat = max(0, number - 22) + max(0, small - 13.5)
+        let plain: CGFloat = base + growth * 1.2
+        guard board.weeks.indices.contains(where: { board.hasWordAbove(inWeek: $0) }) else { return plain }
+        return max(plain, numberLine + 2 * wordLine + (isTight ? 1 : 4))
     }
 
     var body: some View {
@@ -241,11 +249,10 @@ private struct FristKalenderView: View {
             }
             .font(.post(fixed: min(weekdaySize, 20), strong: false))
             .foregroundStyle(isQuiet ? Palette.soft : Palette.ink)
-            .padding(.bottom, board.namesMonth(inWeek: 0) ? 0 : 4)
+            .padding(.bottom, 4)
             .accessibilityHidden(true)
             ForEach(board.weeks.indices, id: \.self) { index in
                 if index == 1, board.hasGap { gap }
-                if board.namesMonth(inWeek: index) { months(index) }
                 row(index)
             }
         }
@@ -270,52 +277,41 @@ private struct FristKalenderView: View {
         .padding(.bottom, 4)
     }
 
-    /// Der Monatsname genau über dem ersten gezeigten Tag des Monats, auch wenn dieser Tag einen Brief trägt oder heute ist.
-    private func months(_ index: Int) -> some View {
-        HStack(spacing: 0) {
-            ForEach(board.weeks[index], id: \.self) { day in
-                Text(board.monthDays.contains(day) ? day.formatted(AppLang.dateStyle().month(.abbreviated)) : "")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .font(.post(fixed: min(wordSize, 18), strong: false))
-        .foregroundStyle(Palette.soft)
-        .accessibilityHidden(true)
-    }
-
     private func row(_ index: Int) -> some View {
-        HStack(spacing: 0) {
+        let isTall: Bool = board.hasWordAbove(inWeek: index)
+        return HStack(spacing: 0) {
             ForEach(board.weeks[index].indices, id: \.self) { column in
-                cell(board.weeks[index][column], board.style(week: index, column: column))
+                cell(board.weeks[index][column], board.style(week: index, column: column), isTall: isTall)
             }
         }
         .background {
             if let band = board.band(inWeek: index) {
-                GeometryReader { geo in bandShape(band, geo.size) }
+                GeometryReader { geo in bandShape(band, geo.size, inset: Self.markerInset(isTall)) }
             }
         }
     }
 
+    /// Mit einem Wort über der Zahl füllt der Inhalt die Zeile: Dann reicht auch das Gelb über die ganze Höhe.
+    private static func markerInset(_ isTall: Bool) -> CGFloat { isTall ? 0 : 4 }
+
     /// Beginnt die Woche mit heute, kommt der Strich vom Rand des iPhones.
-    private func bandShape(_ band: ClosedRange<Int>, _ size: CGSize) -> some View {
+    private func bandShape(_ band: ClosedRange<Int>, _ size: CGSize, inset: CGFloat) -> some View {
         let column: CGFloat = size.width / 7
         let overhang: CGFloat = band.lowerBound == 0 ? Post.margin + 8 : 0
         let from: CGFloat = CGFloat(band.lowerBound) * column - overhang
         let to: CGFloat = CGFloat(band.upperBound + 1) * column
         return MarkerBand(seed: 2).fill(Palette.marker)
-            .frame(width: max(to - from, 1), height: max(size.height - 8, 1))
-            .offset(x: from, y: 4)
+            .frame(width: max(to - from, 1), height: max(size.height - 2 * inset, 1))
+            .offset(x: from, y: inset)
     }
 
     @ViewBuilder
-    private func cell(_ day: Date, _ style: FristKalender.DayStyle) -> some View {
+    private func cell(_ day: Date, _ style: FristKalender.DayStyle, isTall: Bool) -> some View {
         let here: [KalenderBrief] = board.letters(on: day)
         if here.isEmpty {
-            face(day, style, here).accessibilityHidden(true)
+            face(day, style, here, isTall: isTall).accessibilityHidden(true)
         } else if here.count == 1, let only = here.first {
-            Button { onOpen(only.id) } label: { face(day, style, here) }
+            Button { onOpen(only.id) } label: { face(day, style, here, isTall: isTall) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(spoken(day, here))
         } else {
@@ -323,7 +319,7 @@ private struct FristKalenderView: View {
                 ForEach(here) { letter in
                     Button(letter.spoken) { onOpen(letter.id) }
                 }
-            } label: { face(day, style, here) }
+            } label: { face(day, style, here, isTall: isTall) }
                 .accessibilityLabel(spoken(day, here))
         }
     }
@@ -334,7 +330,7 @@ private struct FristKalenderView: View {
         return parts.joined(separator: ". ")
     }
 
-    /// Das kleine Wort unter der Zahl: Betrag oder Uhrzeit, sonst „heute“.
+    /// Das kleine Wort am Tag: Betrag oder Uhrzeit, sonst „heute“. Es steht unter der Zahl, am ersten Tag eines Monats darüber.
     private func word(_ day: Date, _ here: [KalenderBrief]) -> String? {
         if here.count > 1 { return T("day.count", here.count) }
         if let only = here.first { return only.text }
@@ -348,33 +344,55 @@ private struct FristKalenderView: View {
         return hasLetter || style.hasRing ? Palette.ink : Palette.soft
     }
 
-    private func face(_ day: Date, _ style: FristKalender.DayStyle, _ here: [KalenderBrief]) -> some View {
+    private func face(_ day: Date, _ style: FristKalender.DayStyle, _ here: [KalenderBrief], isTall: Bool) -> some View {
         let isStrong: Bool = style.hasRing || (!here.isEmpty && !style.isPast)
-        // Heute: Der Ring umschließt nur die Zahl, das Wort steht frei darunter. Um beides herum stieß „dzisiaj“ an den Rand.
-        let number: CGFloat = min(numberSize, 28)
-        return VStack(spacing: style.hasRing ? 0 : -2) {
+        let note: String? = word(day, here)
+        let isAbove: Bool = board.putsWordAbove(day)
+        // Heute: Der Ring umschließt nur die Zahl, das Wort steht frei daran. Um beides herum stieß „dzisiaj“ an den Rand.
+        return VStack(spacing: 0) {
+            if isTall { wordText(isAbove ? note : nil, style, here) }
             Text(String(TextLanguage.calendar.component(.day, from: day)))
                 .font(.post(fixed: number, strong: isStrong))
                 .lineLimit(1)
-                .frame(height: style.hasRing ? number * 1.12 : nil)
+                .frame(height: numberLine)
                 .padding(.horizontal, style.hasRing ? 7 : 0)
                 .overlay { if style.hasRing { ring(style) } }
-            if let small = word(day, here) {
-                Text(small).font(.post(fixed: min(wordSize, 18), strong: isStrong))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    // Der Betrag bleibt auch unter einem vergangenen Tag gut lesbar.
-                    .foregroundStyle(style.isPast ? Palette.soft : color(style, hasLetter: !here.isEmpty))
-                    .padding(.horizontal, style.hasRing ? 1 : 4)
-            }
+            if board.namesMonth(day) { monthText(day, style) } else { wordText(note, style, here) }
         }
         .foregroundStyle(color(style, hasLetter: !here.isEmpty))
         .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight)
         .background {
-            if style.isFilled { MarkerBand(seed: 5).fill(Palette.marker).padding(.horizontal, 2).padding(.vertical, 4) }
+            if style.isFilled {
+                MarkerBand(seed: 5).fill(Palette.marker).padding(.horizontal, 2).padding(.vertical, Self.markerInset(isTall))
+            }
         }
         .overlay(alignment: .bottom) { underline(style.line) }
         .contentShape(Rectangle())
+    }
+
+    /// Ohne Wort bleibt die Zeile leer stehen, damit die Zahlen auf einer Linie bleiben.
+    private func wordText(_ text: String?, _ style: FristKalender.DayStyle, _ here: [KalenderBrief]) -> some View {
+        let isStrong: Bool = style.hasRing || (!here.isEmpty && !style.isPast)
+        return Text(text ?? " ")
+            .font(.post(fixed: small, strong: isStrong))
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            // Der Betrag bleibt auch an einem vergangenen Tag gut lesbar.
+            .foregroundStyle(style.isPast ? Palette.soft : color(style, hasLetter: !here.isEmpty))
+            .padding(.horizontal, style.hasRing ? 1 : 4)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: wordLine)
+    }
+
+    /// „Jan“ direkt unter der Zahl seines ersten gezeigten Tages, auf gleicher Höhe wie „Dez“.
+    private func monthText(_ day: Date, _ style: FristKalender.DayStyle) -> some View {
+        Text(day.formatted(AppLang.dateStyle().month(.abbreviated)))
+            .font(.post(fixed: small, strong: false))
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .foregroundStyle(style.isFilled || style.isOnBand ? Palette.markerInk : Palette.soft)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: wordLine)
     }
 
     private func ring(_ style: FristKalender.DayStyle) -> some View {
