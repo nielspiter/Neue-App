@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Fangbuch Ergebnis, Entwurf a</title><link rel="stylesheet" href="teile/fonts.css"><link rel="stylesheet" href="teile/stil.css"><body></body><script src="teile/teile.js"></script><script src="teile/seite.js"></script><script>
+const fh=se?208:Math.round(ih),fy=se?12:0,bh=se?34:40,by=fh;
+const mark=c=>`<div style="left:${X(c)-1}px;top:${se?72:96}px;width:2px;height:${fh-(se?72:96)}px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.5)"></div>`;
+const bar=(a,b,bg,co,t,ex='')=>`<div style="left:${a?X(a):0}px;width:${(b>=60?W:X(b))-(a?X(a):0)}px;top:${by}px;height:${bh}px;background:${bg};color:${co};font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;white-space:nowrap;${ex}">${t}</div>`;
+seite(foto(0,fh,fy)+`<div style="left:0;right:0;top:0;height:90px;background:linear-gradient(rgba(0,0,0,.45),transparent)"></div>`+kopf('w')+
+`<div class="rd" style="right:${se?12:20}px;top:${se?26:58}px">${icon(I.x,22,2)}</div>`+mark(26)+
+bar(0,26,'#DDE3E8','#0B0B0C','Schonmaß 26 cm')+bar(26,49,'#0A7F8A','#fff','23 cm darüber')+bar(49,55,'repeating-linear-gradient(115deg,#0A7F8A 0 3px,#BFE0E3 3px 7px)','#fff','')+bar(55,60,'#F5F6F8','#fff','')+
+`<div class="flow" style="top:${by+bh+(se?10:22)}px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between"><div class="z" style="font-size:${se?46:60}px;line-height:${se?48:62}px;letter-spacing:-2px">49 bis 55<i style="font-size:${se?18:22}px">cm</i></div></div>
+<div style="display:flex;justify-content:space-between;color:var(--sub);font-size:15px;margin-top:${se?0:2}px"><span>Aus dem Foto geschätzt</span><span class="lk">Nachmessen</span></div>
+<div style="font-weight:600;font-size:${se?20:24}px;line-height:${se?26:30}px;letter-spacing:-.5px;margin-top:${se?12:28}px">Ist es eine Bachforelle?</div>
+<div class="hinw" style="margin-top:${se?4:8}px;font-size:15px;line-height:20px">${warn('#8A5A00')}<div>${grenze}</div></div>
+${se?'':`<div class="row" style="margin-top:22px"><span>Schonzeit</span><span style="color:var(--sub)">1. Oktober bis 15. März</span></div>`}
+<div class="row" style="${se?'margin-top:10px':''}"><span>Bergfluss, Spinner</span><span style="display:flex;align-items:center;gap:6px;color:var(--sub)">Zurückgesetzt${chev}</span></div>
+<div class="q" style="border-top:1px solid var(--line);padding-top:${se?6:12}px">${se?'<span style="color:var(--ink)">Schonzeit 1. Oktober bis 15. März.</span> ':''}${quelle('var(--pet)')}</div></div>
+<div class="btn" style="bottom:${se?50:82}px;${se?'height:52px':''}">Ja, Bachforelle</div>
+<div class="tx" style="bottom:${se?4:32}px;justify-content:space-between;padding:0 14px"><span>Andere Art</span><span>Ins Fangbuch</span></div>`+(se?'':'<div class="hm"></div>'));
+</script></html>

@@ -1,0 +1,17 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>a</title><body><script src=gemeinsam.js></script><script>
+seite(`<h1 style="font-size:${se?36:45}px;line-height:${se?42:54}px">Noch ungeschützt</h1>`,'Unverschlüsseltes können andere hier mitlesen. <b>Bank und E-Mail noch nicht öffnen.</b>','Nach Hause tunneln',(W,H)=>{
+ const o=se?10:24,u=H-(se?4:14),rR=se?232:260,hh=se?82:118,M=u-hh-(se?42:66),hb=se?27:40,L=W*(se?.49:.5),X=W-20-hb-1.5,px=W*.235,pw=se?52:72,ph=se?98:142;
+ let g=`<rect x=20 y=${o} width=${rR-20} height=${u-o} rx=24 fill=#FCE9E8 />`;
+ g+=txt(36,o+(se?24:30),'Café Hawelka','font-weight=600 font-size='+(se?16:17))+txt(36,o+(se?43:51),'Offen, kein Kennwort',`style="fill:#B3261E"`)+chev(36+(se?153:153),o+(se?38:46),'#B3261E');
+ // Röhre: führt durch die Wand des Cafés nach Hause
+ g+=`<path d="M${L} ${M-hh}H${X}A${hb} ${hh} 0 0 1 ${X} ${M+hh}H${L}z" fill=#EEF1F4 stroke=${T} stroke-width=3 />`;
+ g+=`<ellipse cx=${X} cy=${M} rx=${hb} ry=${hh} fill=#fff stroke=${T} stroke-width=3 />`;
+ g+=`<ellipse cx=${L} cy=${M} rx=${hb} ry=${hh} fill=#CDD3DA stroke=${T} stroke-width=3 />`;
+ g+=haus(X,M,se?40:60);
+ // Daten laufen in den Raum, nicht in die Röhre
+ const d=se?[[-38,-40],[-52,-14],[-40,16],[-52,44],[36,-66],[-12,-66],[38,68],[-20,66],[8,76]]:[[-52,-62],[-66,-26],[-50,6],[-66,42],[-50,76],[4,92],[46,-96],[52,98],[-16,-96],[28,118],[-30,112],[-62,118]];
+ g+=d.map(([x,y],i)=>punkt(px+x,M+y,se?3.6:4.8,i%3==2?.45:1)).join('');
+ g+=tel(px,M,pw,ph);
+ g+=txt(W-20-12,M+hh+(se?24:29),'FRITZ!Box Wien','font-weight=600 text-anchor=end font-size='+(se?13.5:15))+chev(W-26,M+hh+(se?19.5:24));
+ return g});
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="gemeinsam.css"><style>
+h1{font-size:29px;line-height:36px;white-space:nowrap}.se h1{font-size:25.500px}.leg{display:flex;gap:18px;font-size:15px;line-height:20px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:14px;height:10px;border-radius:4px;margin-right:7px}
+#w{position:relative;margin-top:16px;flex:none}.se #w{margin-top:10px}
+#w svg.s{position:absolute;left:0;top:0}
+.row{position:relative;margin-left:36px;display:flex;gap:12px;padding-bottom:16px;align-items:flex-start}.row>div{flex:1}.row .m{font-size:15px}.se .row{padding-bottom:9px;font-size:16px;line-height:21px}
+.done{color:var(--mut)}.row .box{margin-top:-1px}
+.task{font:600 25px/30px "Inter Display",Inter;letter-spacing:-.02em}.se .task{font-size:19px;line-height:24px}
+.q{position:relative;margin:-4px 0 0 36px;background:linear-gradient(135deg,#8c1c9a,#661072);color:#fff;border-radius:20px;padding:13px 16px;font-size:18px;line-height:24px;font-weight:500}
+.q small{display:block;font-size:14px;line-height:19px;font-weight:400;margin-bottom:2px}
+.q svg{position:absolute;left:-15px;top:22px}
+.end{margin-top:auto}.btn{margin-bottom:12px}.se .btn{margin-bottom:8px}
+</style><body><script src="gemeinsam.js"></script><div class="main" id="m"></div><script>
+const R=[[0,'Blutwerte unauffällig, nur das Eisen ist etwas niedrig','00:00'],[67,'Drei Monate Eisentabletten','01:07'],[126,'Tabletten morgens einplanen','02:06',1],[214,'Kaffee und Tee erst eine Stunde nach der Tablette','03:34'],[330,'Wenn mir schwindelig wird: gleich anrufen','05:30'],[366,'Termin in drei Monaten vereinbaren','06:06',2]];
+m.innerHTML=`<h1>Eine Aufgabe ist noch offen</h1><div class="leg"><span><i style="background:#8c1c9a"></i>Dr. Brandt</span><span><i style="background:#111827"></i>Ich</span></div><div id="w">`+R.map(r=>`<div class="row ${r[3]==1?'done':''}">${r[3]?`<span class="box ${r[3]==1?'on':''}">${r[3]==1?ic('check',17,3):''}</span>`:''}<div class="${r[3]==2?'task':''}">${r[1]}${r[3]==1?' <br><span style="font-size:15px">Erledigt</span>':''}</div><span class="m">${r[2]}</span></div>`).join('')+(SE?'':`<div class="q"><svg width="18" height="22"><path d="M18 0C12 4 6 8 0 11C6 13 12 17 18 22Z" fill="#86199380"/><path d="M18 0C12 4 6 8 0 11C6 13 12 17 18 22Z" fill="#861993"/></svg><small>Dr. Brandt sagte dazu</small>Machen Sie vorn bitte einen Termin in drei Monaten. Dann messen wir das Eisen noch einmal.</div>`)+`</div><div class="end"><div class="btn">${play(18)}Stelle bei 06:06 anhören</div>${NOTE}</div>`;
+document.fonts.ready.then(()=>{const H=w.offsetHeight+(SE?4:10),ys=[...document.querySelectorAll('.row')].map(e=>e.offsetTop+11);ys[5]+=4;const T=R.map(r=>r[0]);const q=document.querySelector('.q'),B=q?q.offsetTop+48:0;
+const y=t=>{if(B&&t>=366)return t<=392?ys[5]-9+(t-366)/26*(B-ys[5]+9):B+(t-392)/112*(H-B);for(let i=5;i>=0;i--)if(t>=T[i]){const t1=i<5?T[i+1]:LEN,y1=i<5?ys[i+1]-9:H;const y0=i?ys[i]-9:ys[0]-9;return y0+(t-T[i])/(t1-T[i])*(y1-y0)}};
+let s='';for(let i=0;i<33;i++){const a=y(S[i]),b=y(S[i+1]),me=i%2,hit=T.includes(S[i]);s+=`<rect x="${hit?0:4}" y="${a+1}" width="${hit?18:10}" height="${Math.max(3,b-a-2)}" rx="${Math.min(4,(b-a-2)/2)}" fill="${me?'#111827':'#8c1c9a'}" opacity="${hit?1:.34}"/>`}
+w.insertAdjacentHTML('afterbegin',`<svg class="s" width="20" height="${H}" style="overflow:visible">${s}</svg>`)});
+</script></body>

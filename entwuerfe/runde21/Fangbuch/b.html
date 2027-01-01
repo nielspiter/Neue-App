@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Fangbuch Ergebnis, Entwurf b</title><link rel="stylesheet" href="teile/fonts.css"><link rel="stylesheet" href="teile/stil.css"><body></body><script src="teile/teile.js"></script><script src="teile/seite.js"></script><script>
+const top0=se?108:178,end=.668*ih,fh=se?136:end,wl=top0+fh,fl=26*cm,fhh=fl*431/1200;
+let t='';for(let c=0;c<=56;c++)t+=`<rect x="${X(c)-.6}" y="0" width="1.200" height="${c%10==0?13:c%5==0?10:6}" fill="#06323C"/>`;
+for(let c=0;c<=50;c+=10)t+=`<text x="${X(c)}" y="28" font-family="SFx" font-weight="600" font-size="13" fill="#06323C" text-anchor="${c?'middle':'start'}">${c}</text>`;
+const fy=wl+(se?36:48);
+seite(`<div style="left:0;right:0;top:0;height:${top0}px;background:linear-gradient(#A9C0E4,#C9D8EE)"></div>`+kopf('')+
+`<div style="left:20px;right:70px;top:${se?27:64}px;font-weight:600;font-size:${se?24:29}px;line-height:${se?28:34}px;letter-spacing:-.7px">Wohl 23 cm über<br>dem Schonmaß</div>
+<div style="left:20px;right:16px;top:${se?84:137}px;font-size:${se?15:17}px;line-height:${se?18:22}px;display:flex;justify-content:space-between;right:20px" class="nw"><span>Geschätzt 49 bis 55 cm</span><span style="font-weight:600;color:#07434F">Nachmessen</span></div>
+<div class="rd" style="right:${se?12:20}px;top:${se?28:62}px">${icon(I.x,22,2)}</div>`+foto(top0,fh,end-fh)+
+`<div style="left:0;right:0;top:${wl}px;bottom:0;background:linear-gradient(#7CCFD2 0,#1F8E98 ${se?34:42}px,#0B6975 ${se?80:112}px,#07434F 62%)"></div>
+<svg style="left:0;top:${wl}px" width="${W}" height="32">${t}</svg>
+<div style="left:${X(49)}px;width:${X(55)-X(49)}px;top:${wl-(se?84:118)}px;height:${(se?84:118)}px;background:rgba(255,255,255,.34);border-left:1.5px solid #fff;border-right:1.5px solid #fff"></div>
+<div style="left:${X(26)-1}px;width:2px;top:${wl-(se?74:104)}px;height:${fy-wl+fhh+(se?74:104)}px;background:#fff"></div>
+<img src="teile/fisch-forelle.png" style="left:${X(0)}px;top:${fy}px;width:${fl}px;height:${fhh}px;filter:drop-shadow(0 5px 7px rgba(0,30,38,.35))">
+<div style="left:${X(26)+12}px;top:${fy+(se?-3:-6)}px;color:#fff"><div class="z" style="font-size:${se?34:44}px;line-height:${se?38:46}px;letter-spacing:-1px">26<i style="font-size:18px;color:#fff">cm</i></div><div style="font-size:15px;line-height:20px;font-weight:500">Schonmaß in Bayern</div></div>
+<div class="flow" style="color:#fff;top:${fy+fhh+(se?12:40)}px">
+<div style="font-weight:600;font-size:${se?18:22}px;line-height:${se?24:28}px;letter-spacing:-.4px">Gilt nur, wenn es eine Bachforelle ist</div>
+<div style="font-size:15px;line-height:20px;margin-top:${se?3:8}px">${grenze}</div>
+<div class="row" style="border:0;${se?'min-height:36px':'margin-top:20px'}"><span>Bergfluss, Spinner</span><span style="display:flex;align-items:center;gap:6px">Zurückgesetzt${chev}</span></div>
+<div class="q" style="color:#fff;${se?'line-height:17px':''}"><b style="font-weight:600">Schonzeit 1. Oktober bis 15. März.</b> ${quelle('#9BE3E8')}</div></div>
+<div class="btn" style="bottom:${se?46:82}px;background:#fff;color:#07434F;${se?'height:50px':''}">Art bestätigen</div>
+<div class="tx" style="bottom:${se?1:32}px;color:#fff">Ins Fangbuch</div>`+(se?'':'<div class="hm" style="color:#fff"></div>'));
+</script></html>

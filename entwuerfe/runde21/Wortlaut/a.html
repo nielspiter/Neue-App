@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="gemeinsam.css"><style>
+.kick{font-weight:600;color:var(--mut);font-size:15px;line-height:20px;margin-bottom:5px}
+h1{font-size:31px;line-height:36px}.stage{position:relative;margin-top:14px;flex:none}.se .stage{margin-top:12px}
+.bub{background:linear-gradient(135deg,#8c1c9a,#661072);color:#fff;border-radius:22px;padding:14px 18px;font-size:20.500px;line-height:27px;font-weight:500;letter-spacing:-.017em}
+.se .bub{font-size:18px;line-height:24px;padding:12px 16px}
+.cap{display:flex;align-items:center;gap:12px;font-size:15px;line-height:20px;margin-top:10px;font-weight:600;letter-spacing:-.01em}.se .cap{margin-top:9px}
+.cap .p{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#661072;padding-left:2px}
+.cap small{display:block;font-size:14px;font-weight:400}
+svg.band{display:block;overflow:visible;margin-top:-1px}
+.btn{margin-top:10px}.se .btn{margin-top:12px}
+h2{font-size:20px;line-height:25px;font-weight:600;letter-spacing:-.018em;margin:20px 0 0}
+.p0{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line);align-items:center;line-height:21px;font-size:16px}h2+.p0{border:0;padding-top:4px}
+.p0 .m{font-size:15px}
+.dn{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:16px;margin-top:14px}.dn span:nth-child(2){flex:1}.dn .box{width:22px;height:22px}.dn em{font-style:normal;font-size:15px}.more{display:flex;align-items:center;justify-content:space-between;height:44px;border-top:1px solid var(--line);margin-top:14px;font-weight:600;font-size:16px}
+.end{margin-top:auto}
+</style><body><script src="gemeinsam.js"></script><div class="main" id="m"></div><script>
+const W=innerWidth-40,x=t=>t/LEN*W,tip=x(379);
+let b='';for(let i=0;i<33;i++){const a=x(S[i])+1.2,w=Math.max(3,x(S[i+1])-x(S[i])-2.4),me=i%2,hit=i==26;b+=`<rect x="${a}" y="${me?41:30}" width="${w}" height="8" rx="3" fill="${me?'#111827':'#8c1c9a'}" opacity="${hit?1:.38}"/>`}
+const f0=tip-26,tail=`<path d="M${f0} 0 C${f0+10} 0 ${tip-3} 14 ${tip} 27 C${tip+3} 14 ${tip+16} 0 ${tip+26} 0Z" fill="#6d1379"/>`;
+const pts=[['Blutwerte unauffällig, nur das Eisen ist etwas niedrig','00:00'],['Drei Monate Eisentabletten','01:07'],['Kaffee und Tee erst eine Stunde nach der Tablette','03:34'],['Wenn mir schwindelig wird: gleich anrufen','05:30']];
+m.innerHTML=`<div class="kick">Noch zu erledigen</div><h1>Termin in drei Monaten vereinbaren</h1>
+<div class="stage"><div class="bub">Machen Sie vorn bitte einen Termin in drei Monaten. Dann messen wir das Eisen noch einmal.<div class="cap"><div class="p">${play(20)}</div><div>Dr. Brandt<small>06:06 von 08:24</small></div></div></div>
+<svg class="band" width="${W}" height="50">${tail}${b}</svg></div>
+<div class="btn">${ic('check',22,2.6)}Als erledigt abhaken</div><div class="dn"><span class="box on">${ic("check",16,3)}</span><span>Tabletten morgens einplanen</span><em>Erledigt</em></div>`+(SE?`<div class="more"><span>Besprochen: 4 Punkte</span>${ic('chev',18)}</div>`:`<h2>Besprochen</h2>`+pts.map(p=>`<div class="p0"><span>${p[0]}</span><span class="m">${p[1]}</span></div>`).join(''))+`<div class="end">${NOTE}</div>`;
+</script></body>

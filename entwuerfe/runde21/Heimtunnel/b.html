@@ -1,0 +1,16 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>b</title><body><script src=gemeinsam.js></script><script>
+seite(`<h1 style="font-size:${se?28:36}px;line-height:${se?33:43}px">Ungeschützt im<br>offenen WLAN</h1>`,'Unverschlüsseltes können andere hier mitlesen. <b>Bank und E-Mail noch nicht öffnen.</b>','Nach Hause tunneln',(W,H)=>{
+ const cx=W/2,lab=se?24:30,top=se?6:16,ph=se?74:112,pw=se?40:58,py=H-lab-ph/2-4,A=Math.min(W/2-22,(H-lab-top-ph*.62)/2),cy=top+A;
+ const r=[1,.86,.7,.56].map(k=>k*A),y=[0,-.05,-.14,-.23].map(k=>cy+k*A),f=['#fff','#F4F6F8','#E3E7EC','#CDD3DA'];
+ let g='';
+ // fern = gebaut, nah = fehlt noch
+ g+=`<circle cx=${cx} cy=${y[0]} r=${r[0]} fill=#FCE9E8 stroke=${R} stroke-width=2.6 stroke-dasharray="8 10" stroke-linecap=round />`;
+ for(let i=1;i<4;i++)g+=`<circle cx=${cx} cy=${y[i]} r=${r[i]} fill=${f[i]} stroke=${T} stroke-width=${3.2-i*.3} />`;
+ const re=r[3]*.84,ye=y[3]-A*.03;const wy=y[1]+r[1];g+=`<clipPath id=c><circle cx=${cx} cy=${y[1]} r=${r[1]-1.5} /></clipPath><path clip-path=url(#c) d="M${cx-pw*1.75} ${wy+6}L${cx-pw*.55} ${ye+re*.8}h${pw*1.1}L${cx+pw*1.75} ${wy+6}z" fill=#fff />`;g+=`<circle cx=${cx} cy=${ye} r=${re} fill=#fff stroke=${T} stroke-width=2 />`;
+ const hb=se?40:62;g+=haus(cx,ye-(se?13:16),hb);
+ g+=txt(cx-5,ye+hb/2+(se?6:12),'FRITZ!Box Wien',`font-weight=600 text-anchor=middle font-size=${se?13:15}`)+chev(cx+(se?50:57),ye+hb/2+(se?1.5:7));
+ g+=tel(cx,py,pw,ph);
+ const n=se?4:5;for(const s of [-1,1])for(let i=0;i<n;i++)g+=punkt(cx+s*(pw/2+16+i*(se?22:25)),py+ph/2-(se?10:16)-i*i*.5,se?3.8:5,1-i*.15);
+ g+=txt(cx-6,H-7,'<tspan font-weight=600>Café Hawelka,</tspan> offen, kein Kennwort','text-anchor=middle')+chev(cx+(se?131:131),H-12);
+ return g});
+</script></body></html>

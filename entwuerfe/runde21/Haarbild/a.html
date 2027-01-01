@@ -1,0 +1,10 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>a: beide ganzen Fotos nebeneinander</title><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+const h=SE?206:276,y=SE?70:0,s=W/880
+document.body.style.setProperty('--h',h+'px')
+document.body.style.setProperty('--e',`${(400-y)*s}px 8px ${h-(800-y)*s}px 8px`)
+document.body.innerHTML=sb+`<main><h1 class=r ${gleich?`style="font-size:${SE?25:29}px"`:""}>${gleich?'Kein Unterschied erkennbar':'Ansatz deutlich lichter'}</h1>${tage(gleich?'4. November':'7. Oktober','30. Dezember')}
+<div class=paar>${foto('demo-ansatz-frueher',0,y,880,W,gleich?'':ecken)}<div class=naht></div>${foto(gleich?'demo-scan':'demo-ansatz-lichter',0,y,880,W,gleich?'':ecken)}</div>
+<div class="r kl"><span>${gleich?'Ansatz':'Weiße Ecken: Ansatz'}</span><span>Beispiele, mit KI erzeugt</span></div>`
++(gleich?zonen+`<div class="r rat"><h2>Langsamer Rückgang zeigt sich oft erst nach 6 Monaten oder später.</h2><p>Bei Sorgen, plötzlichem Ausfall, Rötung oder Schmerzen: Hautarztpraxis.</p></div><div class="r hin" style="margin-top:8px">${hinweis}</div><div class="r termin">${ic('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx=12 cy=13 r=3.500 />')}<span>Neuer Check in 26 Tagen</span>${ic('<path d="M9 5l7 7-7 7"/>',17)}</div>`
+:rat+zonen+`<div class="r hin" style="margin-top:${SE?6:14}px">${hinweis}</div>`)+`</main>`+unten
+</script>

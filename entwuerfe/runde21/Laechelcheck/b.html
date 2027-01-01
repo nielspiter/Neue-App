@@ -1,0 +1,8 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>b: Zwei Fotos, eine Leiste dazwischen</title><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+const danach=location.search.includes('danach'),h=SE?170:222,c=W/16
+document.body.style.setProperty('--l',(SE?50:62)+'px')
+const leiste=`<div class=leiste>${[...Array(16)].map((_,i)=>`<i style="background:${farbe(i)}"></i>`).join('')}<em style="left:20px">1 hell</em><em style="right:20px">16 dunkel</em>
+<b class=alt style="background:${farbe(10)};left:${9*c}px;width:${3*c}px">10–12</b><b class=neu style="background:${farbe(7)};left:${6*c}px;width:${3*c}px">7–9</b></div>`
+danach?zeige(SE?'Kein sicherer Unterschied':'<span style="font-size:33px">Kein sicherer Unterschied</span>','3 Stufen können am Schätzen liegen.',foto('beispiel-1',h,'3. Dez.')+leiste+foto('demo-scan',h,'Heute'),HIN,'Nächstes Foto am 7. Januar',1)
+:zeige('Noch zu früh fürs Urteil','Foto 4 ist heute dran, dann wird verglichen.',foto('beispiel-1',h,'3. Dez.')+leiste+foto('beispiel-4',h,'24. Dez.'),HIN)
+</script>

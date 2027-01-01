@@ -1,0 +1,11 @@
+<!doctype html><html lang=de><meta charset=utf-8><title>b: dieselbe Kopfhälfte aus der Nähe</title><link rel=stylesheet href=gemeinsam.css><body><script src=gemeinsam.js></script><script>
+const h=SE?184:252,y=SE?440:400,t=SE?40:54
+document.body.style.setProperty('--h',h+'px');document.body.style.setProperty('--t',t+'px')
+document.body.style.setProperty('--e',SE?'14px 12px 22px 12px':'30px 12px 54px 12px')
+const tw=(innerWidth-40-24)/4
+const ort=(n,bild,x,y,b,an)=>`<div class="${an?'an':''}"><div class=t style="background-image:url(${bild}.jpg);background-size:${tw*880/b}px auto;background-position:${-x*tw/b}px ${-y*tw/b}px"></div>${n}</div>`
+document.body.innerHTML=sb+`<main><h1 class=r>Ansatz deutlich lichter</h1>${tage('7. Oktober','30. Dezember')}
+<div class=paar>${foto('demo-ansatz-frueher',0,y,440,W,ecken)}<div class=naht></div>${foto('demo-ansatz-lichter',0,y,440,W,ecken)}</div>
+<div class="r kl"><span>Linke Bildhälfte</span><span>Beispiele, mit KI erzeugt</span></div>
+<div class="r orte">${ort('Links','demo-ansatz-lichter',0,480,440,1)}${ort('Rechts','demo-ansatz-lichter',440,480,440)}${ort('Oberkopf','demo-oberkopf',150,350,580)}${ort('Wirbel','demo-wirbel',150,350,580)}<div class="w s">Ansatz: deutlich lichter</div><div class=w>kein Unterschied</div></div>${rat}<div class="r hin" style="margin-top:${SE?4:12}px">${hinweis}</div></main>`+unten
+</script>
