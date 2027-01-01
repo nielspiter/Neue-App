@@ -591,32 +591,32 @@ struct EmptyStairs: View {
 
 // MARK: Feste Stufen (neue Gestaltung)
 
-/// Welche Preise als Stufen dastehen. Beschriftet sind nur der höchste und der heutige, darum haben viele nebeneinander Platz.
+/// Welche Preise als Stufen dastehen. Beschriftet sind nur der erste und der heutige. Gab es mehr als acht, steht unter dem Bild, wie viele
+/// es zeigt.
 struct Stufenwahl: Equatable {
     let stufen: [StairGeometry.Step]
     /// So viele verschiedene Preise hintereinander gab es insgesamt.
     let gesamt: Int
-    static let hoechstens = 14
+    static let hoechstens = 8
+    /// Bei sehr großer Schrift brauchen die Beschriftungen mehr Breite.
+    static let hoechstensGross = 5
 
-    init(_ steps: [StairGeometry.Step]) {
+    init(_ steps: [StairGeometry.Step], hoechstens: Int = Stufenwahl.hoechstens) {
         let staende: [StairGeometry.Step] = Self.staende(steps)
-        stufen = Self.wichtigste(staende, hoechstens: Self.hoechstens)
+        stufen = Self.wichtigste(staende, hoechstens: hoechstens)
         gesamt = staende.count
     }
 
-    /// Die höchste Stufe. Ist es die heutige, steht ihr Preis schon neben ihr.
-    var hoch: Int? {
-        guard let preis = stufen.map(\.price).max(), let i = stufen.firstIndex(where: { $0.price == preis }) else { return nil }
-        return stufen[stufen.count - 1].price == preis ? nil : i
-    }
+    /// Der erste Preis bekommt eine Beschriftung; gibt es nur den heutigen, steht der schon neben seiner Stufe.
+    var zeigtAnfang: Bool { stufen.count > 1 }
 
     /// Weiß zwischen zwei Stufen.
-    static func luft(_ zahl: Int) -> CGFloat { zahl > 7 ? 2 : 4 }
+    static let luft: CGFloat = 4
 
     /// Breite einer Stufe, wenn alle zusammen mit ihren Lücken genau die Breite füllen.
     static func spalte(_ zahl: Int, breite: CGFloat) -> CGFloat {
         guard zahl > 0 else { return 0 }
-        return max(1, (breite - CGFloat(zahl - 1) * luft(zahl)) / CGFloat(zahl))
+        return max(1, (breite - CGFloat(zahl - 1) * luft) / CGFloat(zahl))
     }
 
     /// Derselbe Preis mehrmals hintereinander ist eine Stufe, ab dem ersten Tag.
@@ -668,14 +668,24 @@ enum Stufenmass {
         }
     }
 
-    /// Platz für die Stufen selbst: Über der höchsten steht noch ihre Beschriftung.
-    static func platz(hoehe: CGFloat, schild: CGFloat) -> CGFloat { max(0, hoehe - (schild > 0 ? schild + darueber : 0)) }
+    /// Platz für die Stufen selbst: Über der ersten steht noch ihre Beschriftung.
+    /// - Parameter anteil: Höhe der ersten Stufe, gemessen an der höchsten. Ist die erste niedriger, dürfen die Stufen höher werden.
+    static func platz(hoehe: CGFloat, schild: CGFloat, anteil: CGFloat = 1) -> CGFloat {
+        guard schild > 0, anteil > 0 else { return max(0, hoehe) }
+        return max(0, min(hoehe, (hoehe - schild - darueber) / anteil))
+    }
+
+    /// Höhe der ersten Stufe, gemessen an der höchsten.
+    static func anteil(_ preise: [Double], ziel: Double?) -> CGFloat { (hoehen(preise, ziel: ziel, platz: 1000).first ?? 0) / 1000 }
 
     /// Oberkante der Beschriftung neben der letzten Stufe: auf Höhe des Preises, aber nie im gelben Boden.
     static func daneben(stufe: CGFloat, hoehe: CGFloat, block: CGFloat) -> CGFloat { max(0, hoehe - max(stufe, block + 4)) }
 
     /// Darunter wären die Stufen nicht mehr zu unterscheiden.
     static func mindestens(schild: CGFloat, block: CGFloat) -> CGFloat { max(schild + darueber + 54, block + 8) }
+
+    /// So hoch soll das Bild auf kleinen iPhones sein, bevor ein zweiter weiterer Preis darunter Platz bekommt.
+    static let gut: CGFloat = 150
 
     /// Auf kleinen iPhones: wie viele Zeilen ganz unter das Bild passen. Die übrigen stehen hinter „Alle Preise“.
     static func zeilenzahl(frei: CGFloat, zeilen: [CGFloat], schluss: CGFloat, hoechstens: Int) -> Int {
@@ -697,8 +707,47 @@ enum Stufenmass {
     }
 }
 
-/// Der Preisverlauf als feste Stufen mit Rand. Über der höchsten steht ihr Preis, neben der letzten der heutige und was noch fehlt.
-/// Darunter liegt `Preisboden` mit dem Wunschpreis.
+/// Wo jede Stufe waagerecht liegt. Alle sind gleich breit, mit zwei Ausnahmen: Die erste wird so breit wie ihre Beschriftung, wenn diese sonst
+/// über einer höheren Stufe stünde. Und ein heutiger Preis, der im gelben Boden liegt, ist so breit wie die Beschriftung über ihm.
+struct Stufenlage: Equatable {
+    struct Platz: Equatable {
+        let x: CGFloat
+        let breite: CGFloat
+    }
+    let plaetze: [Platz]
+    /// Zwischen der letzten Stufe und ihrer Beschriftung.
+    static let abstand: CGFloat = 10
+
+    /// - Parameter seite: Breite der Beschriftung des heutigen Preises am rechten Rand.
+    /// - Parameter schild: Breite der Beschriftung des ersten Preises; 0, wenn es keine gibt.
+    init(hoehen: [CGFloat], innen: CGFloat, seite: CGFloat, schild: CGFloat) {
+        let imBoden: Bool = hoehen.count > 1 && hoehen.last == 0
+        let zahl: Int = imBoden ? hoehen.count - 1 : hoehen.count
+        let saeulen: CGFloat = innen - seite - Self.abstand
+        var spalte: CGFloat = Stufenwahl.spalte(zahl, breite: saeulen)
+        var erste: CGFloat = spalte
+        let schritt: CGFloat = spalte + Stufenwahl.luft
+        let verdeckt: Bool = hoehen.prefix(zahl).enumerated().contains { i, hoch in
+            i > 0 && CGFloat(i) * schritt < schild && hoch > hoehen[0]
+        }
+        if verdeckt {
+            erste = schild
+            spalte = Stufenwahl.spalte(zahl - 1, breite: saeulen - schild - Stufenwahl.luft)
+        }
+        var out: [Platz] = []
+        var x: CGFloat = 0
+        for i in 0..<zahl {
+            let breite: CGFloat = i == 0 ? erste : spalte
+            out.append(Platz(x: x, breite: breite))
+            x += breite + Stufenwahl.luft
+        }
+        if imBoden { out.append(Platz(x: innen - seite, breite: seite)) }
+        plaetze = out
+    }
+}
+
+/// Der Preisverlauf als feste Stufen mit Rand. Über der ersten stehen ihr Preis und ihr Tag, bei der letzten der heutige und was noch fehlt,
+/// dazwischen nichts. Darunter liegt `Preisboden` mit dem Wunschpreis.
 struct Stufenbild: View {
     let wahl: Stufenwahl
     let ziel: Double?
@@ -709,8 +758,6 @@ struct Stufenbild: View {
     /// „heute“ oder der Tag, an dem der letzte Preis zuletzt stimmte.
     let letzterTag: String
     let istHeute: Bool
-    /// Falsch, wenn der Tag des höchsten Preises schon im Satz darüber steht.
-    var mitTag = true
     /// Die App prüft diese Wache nicht selbst: Die letzte Stufe ist grau.
     var ungeprueft = false
     var mass = Mass()
@@ -719,13 +766,12 @@ struct Stufenbild: View {
                                          Palette.dynamic(0xA9D4D7, 0x1C525B), Palette.dynamic(0x8FC7CB, 0x21616B)]
     private static let grau = Palette.dynamic(0x9AA8B8, 0x4A5865)
     static let rand: CGFloat = 20
-    /// Zwischen der letzten Stufe und ihrer Beschriftung.
-    private static let abstand: CGFloat = 10
+    /// Ein Preis am oder unter dem Wunsch hat keine Höhe: Er ist ein Strich im gelben Boden, bündig mit dessen Oberkante.
+    private static let strich: CGFloat = 4
 
-    /// Höhe der Beschriftung über der höchsten Stufe.
-    static func schildHoehe(_ wahl: Stufenwahl, mitTag: Bool, _ mass: Mass) -> CGFloat {
-        guard wahl.hoch != nil else { return 0 }
-        return mass.line(.griff) + (mitTag ? mass.line(.bild) : 0)
+    /// Höhe der Beschriftung über der ersten Stufe.
+    static func schildHoehe(_ wahl: Stufenwahl, _ mass: Mass) -> CGFloat {
+        wahl.zeigtAnfang ? mass.line(.griff) + mass.line(.bild) : 0
     }
 
     /// Höhe der drei Zeilen neben der letzten Stufe.
@@ -738,34 +784,32 @@ struct Stufenbild: View {
     }
 
     var body: some View {
-        let schild: CGFloat = Self.schildHoehe(wahl, mitTag: mitTag, mass)
-        let hoehen: [CGFloat] = Stufenmass.hoehen(wahl.stufen.map(\.price), ziel: ziel, platz: Stufenmass.platz(hoehe: hoehe, schild: schild))
-        let letzte: CGFloat = hoehen.last ?? 0
+        let schild: CGFloat = Self.schildHoehe(wahl, mass)
+        let preise: [Double] = wahl.stufen.map(\.price)
+        let platz: CGFloat = Stufenmass.platz(hoehe: hoehe, schild: schild, anteil: Stufenmass.anteil(preise, ziel: ziel))
+        let hoehen: [CGFloat] = Stufenmass.hoehen(preise, ziel: ziel, platz: platz)
         let innen: CGFloat = breite - 2 * Self.rand
-        // Ist der Wunschpreis erreicht, steht der letzte Preis im gelben Boden statt daneben.
-        let seite: CGFloat = letzte > 0 ? seitenBreite(innen) : 0
-        let saeulen: CGFloat = seite > 0 ? innen - seite - Self.abstand : innen
-        let spalte: CGFloat = Stufenwahl.spalte(hoehen.count, breite: saeulen)
-        let schritt: CGFloat = spalte + Stufenwahl.luft(hoehen.count)
+        let seite: CGFloat = seitenBreite(innen)
+        let lage = Stufenlage(hoehen: hoehen, innen: innen, seite: seite, schild: wahl.zeigtAnfang ? anfangBreite : 0)
         ZStack(alignment: .topLeading) {
             ForEach(Array(hoehen.enumerated()), id: \.offset) { i, stufe in
-                Rectangle().fill(farbe(i)).frame(width: spalte, height: stufe).offset(x: CGFloat(i) * schritt, y: hoehe - stufe)
+                let ort: Stufenlage.Platz = lage.plaetze[i]
+                Rectangle().fill(farbe(i)).frame(width: ort.breite, height: stufe > 0 ? stufe : Self.strich)
+                    .offset(x: ort.x, y: hoehe - stufe)
             }
-            if let hoch = wahl.hoch, hoehen[hoch] > 0 {
-                let x: CGFloat = max(0, min(CGFloat(hoch) * schritt, innen - hochBreite(hoch)))
-                let y: CGFloat = hoehe - hoehen[hoch] - schild - Stufenmass.darueber
-                hochSchild(hoch)
+            if wahl.zeigtAnfang, let erste = hoehen.first {
+                anfangSchild
                     .frame(height: schild, alignment: .bottomLeading)
-                    .offset(x: x, y: y)
+                    .offset(x: 0, y: hoehe - erste - schild - Stufenmass.darueber)
             }
-            if seite > 0 {
-                daneben(seite)
-                    .offset(x: innen - seite, y: Stufenmass.daneben(stufe: letzte, hoehe: hoehe, block: blockHier))
-            }
+            daneben(seite)
+                .offset(x: innen - seite, y: Stufenmass.daneben(stufe: hoehen.last ?? 0, hoehe: hoehe, block: blockHier))
         }
         .frame(width: innen, height: hoehe, alignment: .topLeading)
         .padding(.horizontal, Self.rand)
         .accessibilityHidden(true)
+        // Der Strich eines erreichten Preises liegt auf dem gelben Boden.
+        .zIndex(1)
     }
 
     private func farbe(_ i: Int) -> Color {
@@ -775,20 +819,21 @@ struct Stufenbild: View {
         return Self.toene[min(Self.toene.count - 1, max(0, ton))]
     }
 
-    // MARK: Der höchste Preis
+    // MARK: Der erste Preis
 
-    private func hochTag(_ i: Int) -> String { Preisstand.beschriftung(wahl.stufen[i].date, now: now) }
+    private var anfangPreis: String { wahl.stufen.first?.price.money(currency) ?? "" }
+    private var anfangTag: String { wahl.stufen.first.map { Preisstand.beschriftung($0.date, now: now) } ?? "" }
 
-    private func hochBreite(_ i: Int) -> CGFloat {
-        let preis: CGFloat = Typo.width(wahl.stufen[i].price.money(currency), mass.size(.griff), .semibold)
-        let tag: CGFloat = mitTag ? Typo.width(hochTag(i), mass.size(.bild), .regular) : 0
+    private var anfangBreite: CGFloat {
+        let preis: CGFloat = Typo.width(anfangPreis, mass.size(.griff), .semibold)
+        let tag: CGFloat = Typo.width(anfangTag, mass.size(.bild), .regular)
         return max(preis, tag) * 1.06
     }
 
-    private func hochSchild(_ i: Int) -> some View {
+    private var anfangSchild: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(wahl.stufen[i].price.money(currency)).schrift(.griff, .semibold)
-            if mitTag { Text(hochTag(i)).schrift(.bild) }
+            Text(anfangPreis).schrift(.griff, .semibold)
+            Text(anfangTag).schrift(.bild)
         }
         .foregroundStyle(Palette.ink)
         .lineLimit(1).fixedSize()
@@ -822,8 +867,8 @@ struct Stufenbild: View {
     }
 }
 
-/// Der gelbe Boden, auf dem die Stufen stehen: der Wunschpreis. Ist er erreicht, steht rechts darin, wann; liegt der Preis noch darunter, auch
-/// der Betrag. Ohne Wunschpreis grau.
+/// Der gelbe Boden, auf dem die Stufen stehen: der Wunschpreis mit Betrag. Gibt es darüber kein Bild, weil kein Preis je darüber lag, steht
+/// rechts darin, von wann der heutige ist; weicht er vom Wunschpreis ab, auch sein Betrag. Ohne Wunschpreis grau.
 struct Preisboden: View {
     let ziel: String?
     /// Der erreichte Preis, nur wenn er vom Wunschpreis abweicht: Derselbe Betrag stünde sonst zweimal da.
@@ -884,7 +929,7 @@ struct LeereStufen: View {
     var body: some View {
         GeometryReader { geo in
             let spalte: CGFloat = Stufenwahl.spalte(Self.anteile.count, breite: geo.size.width)
-            let schritt: CGFloat = spalte + Stufenwahl.luft(Self.anteile.count)
+            let schritt: CGFloat = spalte + Stufenwahl.luft
             ZStack(alignment: .topLeading) {
                 ForEach(Array(Self.anteile.enumerated()), id: \.offset) { i, anteil in
                     let hoch: CGFloat = geo.size.height * anteil

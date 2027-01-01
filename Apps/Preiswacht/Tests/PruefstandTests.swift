@@ -413,12 +413,12 @@ final class PruefstandTests: XCTestCase {
         return out
     }
 
-    /// Höchstens vierzehn Stufen, immer mit dem ersten, letzten, höchsten und tiefsten Preis, der Reihe nach und mit der wahren Gesamtzahl.
+    /// Höchstens acht Stufen, immer mit dem ersten, letzten, höchsten und tiefsten Preis, der Reihe nach und mit der wahren Gesamtzahl.
     func testStepsKeepTheImportantPrices() {
         func wahl(_ preise: [Double]) -> Stufenwahl { Stufenwahl(stufen(preise)) }
         XCTAssertEqual(wahl([80]).stufen.count, 1)
         XCTAssertEqual(wahl([]).stufen.count, 0)
-        XCTAssertNil(wahl([]).hoch)
+        XCTAssertFalse(wahl([80]).zeigtAnfang, "der einzige Preis steht neben seiner Stufe")
         XCTAssertEqual(wahl([80, 80, 80]).gesamt, 1, "gleicher Preis ist keine neue Stufe")
         XCTAssertEqual(wahl([93.9, 89.9, 86.9, 81.9, 76.9, 75]).stufen.count, 6, "sechs Preise passen alle ins Bild")
         var preise: [Double] = [90, 95, 88, 70]
@@ -429,8 +429,10 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(viele.stufen.count, Stufenwahl.hoechstens)
         XCTAssertEqual(viele.stufen.map(\.date), viele.stufen.map(\.date).sorted())
         for preis in [90.0, 95, 70, 79] { XCTAssertTrue(viele.stufen.contains { $0.price == preis }, "\(preis)") }
-        XCTAssertEqual(viele.hoch.map { viele.stufen[$0].price }, 95)
-        XCTAssertNil(wahl([74, 79]).hoch, "der höchste ist der heutige: Er steht schon neben seiner Stufe")
+        XCTAssertEqual(viele.stufen.first?.price, 90, "beschriftet ist der erste")
+        XCTAssertEqual(viele.stufen.last?.price, 79, "und der heutige")
+        let gross = Stufenwahl(stufen(preise), hoechstens: Stufenwahl.hoechstensGross)
+        for preis in [90.0, 95, 70, 79] { XCTAssertTrue(gross.stufen.contains { $0.price == preis }, "\(preis)") }
     }
 
     /// 1 € ist überall gleich hoch, der Boden ist der Wunschpreis, und wer teurer wird, steigt.
@@ -453,7 +455,35 @@ final class PruefstandTests: XCTestCase {
         XCTAssertGreaterThan(ohne[1], 0)
     }
 
-    /// Über der höchsten Stufe ist Platz für ihre Beschriftung, und die neben der letzten ragt weder oben noch in den gelben Boden hinaus.
+    /// Die Beschriftung des ersten Preises steht nie auf einer höheren Stufe, und der heutige im Boden liegt genau unter seiner.
+    func testStepPlacesKeepLabelsClear() {
+        let preise: [Double] = [93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 79.4, 76.9]
+        let platz: CGFloat = Stufenmass.platz(hoehe: 240, schild: 40, anteil: Stufenmass.anteil(preise, ziel: 75))
+        let h: [CGFloat] = Stufenmass.hoehen(preise, ziel: 75, platz: platz)
+        XCTAssertLessThanOrEqual(h[0] + 40 + Stufenmass.darueber, 240.01)
+        XCTAssertLessThanOrEqual(h[1], 240.01)
+        XCTAssertEqual(h[1] / h[0], 21.9 / 18.9, accuracy: 0.001, "das Verhältnis bleibt")
+        for innen in [CGFloat(335), 353] {
+            let lage = Stufenlage(hoehen: h, innen: innen, seite: 82, schild: 62).plaetze
+            XCTAssertEqual(lage.count, 8)
+            XCTAssertEqual(lage[0].breite, 62)
+            XCTAssertEqual(lage[7].x + lage[7].breite, innen - 82 - Stufenlage.abstand, accuracy: 0.01)
+            XCTAssertGreaterThan(lage[7].breite, 14)
+        }
+        let treffer = Stufenlage(hoehen: [100, 79, 63, 36, 10, 0], innen: 353, seite: 50, schild: 62).plaetze
+        XCTAssertEqual(treffer[5], Stufenlage.Platz(x: 303, breite: 50))
+        XCTAssertEqual(treffer[0].breite, treffer[4].breite, accuracy: 0.01, "fällt der Preis, sind alle gleich breit")
+        XCTAssertEqual(treffer[4].x + treffer[4].breite, 293, accuracy: 0.01)
+    }
+
+    /// Der Knopf nennt den Preis nur mit dem Laden, zu dem er führt.
+    func testShopButtonWithPrice() {
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 75, source: .web, targetPrice: 80)
+        XCTAssertEqual(w.shopButtonMitPreis, T("hit.shopPrice", 75.0.money("EUR"), w.shopName))
+        XCTAssertNil(Watch(title: "Ware", shop: "", price: 5, source: .manual).shopButtonMitPreis)
+    }
+
+    /// Über der ersten Stufe ist Platz für ihre Beschriftung, und die neben der letzten ragt weder oben noch in den gelben Boden hinaus.
     func testStepLabelsStayInThePicture() {
         for (schild, block) in [(CGFloat(0), CGFloat(60)), (40, 60), (58, 86)] {
             let hoehe: CGFloat = Stufenmass.mindestens(schild: schild, block: block)
@@ -472,7 +502,7 @@ final class PruefstandTests: XCTestCase {
     func testStepsFillTheWidth() {
         for zahl in 1...Stufenwahl.hoechstens {
             let s: CGFloat = Stufenwahl.spalte(zahl, breite: 220)
-            XCTAssertEqual(CGFloat(zahl) * s + CGFloat(zahl - 1) * Stufenwahl.luft(zahl), 220, accuracy: 0.01)
+            XCTAssertEqual(CGFloat(zahl) * s + CGFloat(zahl - 1) * Stufenwahl.luft, 220, accuracy: 0.01)
             XCTAssertGreaterThan(s, 10)
         }
     }
@@ -487,18 +517,18 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(zahl(400, []), 0)
     }
 
-    /// Beim Treffer sagt der Satz unter dem Knopf, was der Preis enthält und von wann er ist.
+    /// Die kurze Zeile unter dem Bild sagt, was der Preis enthält und von wann er ist.
     func testHitLineIsAPlainSentence() {
         let jetzt = Date()
         let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 70, source: .web, targetPrice: 80, now: jetzt)
         w.links = [ShopLink(urlString: "https://a.example/p", shop: "a.example", price: 70, readAt: jetzt, checkedAt: jetzt)]
         let stand = Pruefstand(wann: "Prüft beim Öffnen", zuletzt: "zuletzt 9:41")
         let zeit: String = jetzt.stempel(jetzt).replacingOccurrences(of: " ", with: "\u{00A0}")
-        XCTAssertEqual(BodenZeile.treffer(w, stand, now: jetzt), T("hit.checked", zeit))
+        XCTAssertEqual(BodenZeile.kurz(w, stand, now: jetzt), T("hit.checked", zeit))
         let laeuft = Pruefstand(wann: "Wird geprüft …")
-        XCTAssertEqual(BodenZeile.treffer(w, laeuft, now: jetzt), "Wird geprüft …")
+        XCTAssertEqual(BodenZeile.kurz(w, laeuft, now: jetzt), "Wird geprüft …")
         w.links[0].error = "network"
-        XCTAssertEqual(BodenZeile.treffer(w, stand, now: jetzt), BodenZeile.text(stand, mitVersand: false), "gescheitert bleibt gesagt")
+        XCTAssertEqual(BodenZeile.kurz(w, stand, now: jetzt), BodenZeile.text(stand, mitVersand: false), "gescheitert bleibt gesagt")
     }
 
     /// Unter dem Bild stehen nur ganze Zeilen, und das Bild wird nie zu niedrig.

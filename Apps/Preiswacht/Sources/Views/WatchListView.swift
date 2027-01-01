@@ -277,14 +277,14 @@ struct WatchListView: View {
 
     private func neueWache(_ top: Watch, sichtbar: CGFloat, rolle: ScrollViewProxy) -> some View {
         let trifft: Bool = PriceRules.status(top) == .reached
-        let kurz: Int = zeilenzahl(top, trifft: trifft, sichtbar: sichtbar)
+        let kurz: Int = zeilenzahl(top, sichtbar: sichtbar)
         let uebrige: [Watch] = Array(watches.dropFirst())
         let gezeigt: [Watch] = alleZeilen ? uebrige : Array(uebrige.prefix(kurz))
         let naechste: UUID? = gezeigt.count < uebrige.count ? uebrige[gezeigt.count].uuid : nil
         return VStack(alignment: .leading, spacing: 0) {
             neuerKopf(top, trifft: trifft).padding(.horizontal, 20).hoehe($kopfHoch)
             // Der Name darüber öffnet dieselbe Seite und liest alles vor.
-            open(top) { neuesBild(top, trifft: trifft, sichtbar: sichtbar, zeilen: kurz) }.accessibilityHidden(true)
+            open(top) { neuesBild(top, sichtbar: sichtbar, zeilen: kurz) }.accessibilityHidden(true)
             unterDemBoden(top, trifft: trifft).padding(.horizontal, 20).hoehe($wacheHoch)
             neueZeilen(gezeigt).padding(.horizontal, 20)
             neuerSchluss(top, trifft: trifft, alle: alleKnopf(naechste, rolle)).padding(.horizontal, 20).hoehe($schlussHoch)
@@ -333,28 +333,39 @@ struct WatchListView: View {
         if top.shopURL == nil, !top.shopName.isEmpty { satz(T("hit.at", top.shopName), .regular) }
     }
 
-    /// Der Preis steht schon groß darüber; der Knopf nennt nur den Laden.
+    /// Beim Treffer der Knopf zum Laden.
     @ViewBuilder private func zumShop(_ top: Watch) -> some View {
         if let url = top.shopURL {
-            BlockButton(title: top.shopButton, oneLine: true) { openURL(url) }.accessibilityIdentifier("hitShop")
+            let knopf = knopfText(top)
+            BlockButton(title: knopf.text, oneLine: knopf.einzeilig) { openURL(url) }.accessibilityIdentifier("hitShop")
         }
     }
 
-    /// Den Tag des ersten Preises nennt beim Treffer schon „18,90 € weniger als am 18. Nov.“.
-    private func nenntTag(_ top: Watch, _ wahl: Stufenwahl, trifft: Bool) -> Bool {
-        !(trifft && wahl.hoch == 0 && top.wenigerAlsAmAnfang != nil)
+    /// „Für 75 € zu shop-c.example“, solange der Preis von heute ist. In großer Schrift auf zwei Zeilen; nur wenn der Name des Ladens allein
+    /// schon breiter ist als der Knopf, steht dort bloß der Laden.
+    private func knopfText(_ top: Watch) -> (text: String, einzeilig: Bool) {
+        guard Preisstand.istHeute(top, now: now), let mitPreis = top.shopButtonMitPreis else { return (top.shopButton, true) }
+        let platz: CGFloat = Screen.width - 40 - 24
+        func breit(_ text: String) -> CGFloat { Typo.width(text, mass.size(.knopf), .medium) * 1.06 }
+        if breit(mitPreis) <= platz { return (mitPreis, true) }
+        return breit(top.shopName) <= platz ? (mitPreis, false) : (top.shopButton, true)
     }
 
-    private func neuesBild(_ top: Watch, trifft: Bool, sichtbar: CGFloat, zeilen: Int) -> some View {
-        let wahl = Stufenwahl(top.steps)
+    private func stufen(_ top: Watch) -> Stufenwahl {
+        Stufenwahl(top.steps, hoechstens: big ? Stufenwahl.hoechstensGross : Stufenwahl.hoechstens)
+    }
+
+    private func neuesBild(_ top: Watch, sichtbar: CGFloat, zeilen: Int) -> some View {
+        let wahl = stufen(top)
         let ziel: Double? = top.targetPrice
         // Liegt jeder Preis schon im Boden, gibt es darüber nichts zu zeichnen.
         let flach: Bool = wahl.stufen.allSatisfy { $0.price - (ziel ?? -1) < 0.005 }
-        let hoch: CGFloat = flach && !wahl.stufen.isEmpty ? 0 : neueBildHoehe(top, trifft: trifft, sichtbar: sichtbar, zeilen: zeilen)
+        let hoch: CGFloat = flach && !wahl.stufen.isEmpty ? 0 : neueBildHoehe(top, sichtbar: sichtbar, zeilen: zeilen)
         let letzter: Double = wahl.stufen.last?.price ?? 0
         // „Derzeit nicht lieferbar“ kann trotzdem heißen, dass der Preis im Boden liegt.
         let imBoden: Bool = ziel.map { letzter - $0 < 0.005 } ?? false
-        let zeigtPreis: Bool = top.current != nil && imBoden
+        // Steht ein Bild darüber, nennt es den heutigen Preis selbst.
+        let zeigtPreis: Bool = top.current != nil && imBoden && hoch == 0
         let gleich: Bool = ziel.map { abs(letzter - $0) < 0.005 } ?? false
         return VStack(alignment: .leading, spacing: 0) {
             if top.current == nil {
@@ -362,12 +373,10 @@ struct WatchListView: View {
             } else if hoch > 0 {
                 Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
                            letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),
-                           mitTag: nenntTag(top, wahl, trifft: trifft),
                            ungeprueft: Pruefstand.stoerung(top) != nil)
             }
-            // Beim Treffer steht der Preis schon groß oben: Hier nennt der Boden nur einen Betrag, der davon abweicht.
-            Preisboden(ziel: (top.current == nil && ziel == nil) || (trifft && gleich) ? T("empty.yours") : top.zielText,
-                       preis: zeigtPreis && !gleich && !trifft ? letzter.money(top.currency) : nil,
+            Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
+                       preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
                        tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil)
                 .hoehe($bodenHoch)
         }
@@ -378,29 +387,30 @@ struct WatchListView: View {
 
     private var zeilenHoehen: [CGFloat] { watches.dropFirst().map { jeZeile[$0.uuid] ?? 60 } }
 
-    private func bildMindestens(_ top: Watch, trifft: Bool) -> CGFloat {
-        let wahl = Stufenwahl(top.steps)
-        let schild: CGFloat = Stufenbild.schildHoehe(wahl, mitTag: nenntTag(top, wahl, trifft: trifft), mass)
-        return Stufenmass.mindestens(schild: schild, block: trifft ? 0 : Stufenbild.blockHoehe(mass))
+    private func bildMindestens(_ top: Watch) -> CGFloat {
+        let wahl = stufen(top)
+        let schild: CGFloat = Stufenbild.schildHoehe(wahl, mass)
+        return Stufenmass.mindestens(schild: schild, block: Stufenbild.blockHoehe(mass))
     }
 
-    /// Auf kleinen iPhones höchstens zwei weitere Preise, und nur ganze Zeilen. Bei sehr großer Schrift rollt die Seite ohnehin.
-    private func zeilenzahl(_ top: Watch, trifft: Bool, sichtbar: CGFloat) -> Int {
+    /// Auf kleinen iPhones höchstens zwei weitere Preise, und nur ganze Zeilen; lieber einer weniger als ein gestauchtes Bild.
+    /// Bei sehr großer Schrift rollt die Seite ohnehin.
+    private func zeilenzahl(_ top: Watch, sichtbar: CGFloat) -> Int {
         guard Screen.isSmall, !big else { return max(0, watches.count - 1) }
-        let frei: CGFloat = sichtbar - bildFest - bildMindestens(top, trifft: trifft)
+        let frei: CGFloat = sichtbar - bildFest - max(bildMindestens(top), Stufenmass.gut)
         return Stufenmass.zeilenzahl(frei: frei, zeilen: zeilenHoehen, schluss: schlussHoch + Self.unten, hoechstens: 2)
     }
 
     /// So hoch, dass darunter nur ganze Zeilen zu sehen sind.
-    private func neueBildHoehe(_ top: Watch, trifft: Bool, sichtbar: CGFloat, zeilen: Int) -> CGFloat {
+    private func neueBildHoehe(_ top: Watch, sichtbar: CGFloat, zeilen: Int) -> CGFloat {
         var darunter: [CGFloat] = Array(zeilenHoehen.prefix(zeilen))
         darunter.append(schlussHoch + Self.unten)
         let hoechstens: CGFloat = big ? 240 : 360
-        return Stufenmass.bild(sichtbar: sichtbar, fest: bildFest, zeilen: darunter, mindestens: bildMindestens(top, trifft: trifft), hoechstens: hoechstens)
+        return Stufenmass.bild(sichtbar: sichtbar, fest: bildFest, zeilen: darunter, mindestens: bildMindestens(top), hoechstens: hoechstens)
     }
 
     private func unterDemBoden(_ top: Watch, trifft: Bool) -> some View {
-        let wahl = Stufenwahl(top.steps)
+        let wahl = stufen(top)
         let gezeigt: Int = wahl.stufen.count
         let netz: String? = Pruefstand.stoerung(top) == nil ? StatusText.note(top) : nil
         return VStack(alignment: .leading, spacing: 0) {
@@ -408,7 +418,9 @@ struct WatchListView: View {
             neuerAusweg(top)
             BodenZeile(watch: top, plus: core.purchases.hasAccess, erster: istErster, trifft: trifft) { Task { await pruefeAlle() } }
             if let netz { nebensatz(netz) }
-            if gezeigt < wahl.gesamt, !trifft { nebensatz(T("stair.some", gezeigt, wahl.gesamt)) }
+            if gezeigt < wahl.gesamt, let erster = wahl.stufen.first {
+                nebensatz(T("stair.some", gezeigt, wahl.gesamt, Preisstand.beschriftung(erster.date, now: now)))
+            }
         }
         .padding(.top, 10).padding(.bottom, watches.count > 1 ? 4 : 8)
     }

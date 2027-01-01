@@ -110,13 +110,14 @@ struct GanzerName: View {
     }
 }
 
-/// Unter dem gelben Boden: „Mit Versand · prüft auch im Hintergrund, zuletzt 8:10“ und rechts höchstens eine Handlung.
+/// Unter dem gelben Boden: „Preis mit Versand. Zuletzt geprüft: 8:10“ und rechts höchstens eine Handlung. Prüft die App nur beim Öffnen,
+/// steht das dabei.
 struct BodenZeile: View {
     let watch: Watch
     let plus: Bool
     /// Beim ersten Preis ohne Plus steht hier „Jetzt prüfen“; was Plus ändert, sagen die Schritte darunter.
     let erster: Bool
-    /// Der Wunschpreis ist da: Dann zählt, was der Preis enthält und von wann er ist.
+    /// Der Wunschpreis ist da: Dann zählt nur, was der Preis enthält und von wann er ist.
     var trifft = false
     let pruefe: () -> Void
     var mass = Mass()
@@ -129,7 +130,7 @@ struct BodenZeile: View {
     }
 
     /// „Preis mit Versand. Zuletzt geprüft: 8:10“ Ging die letzte Prüfung schief oder läuft sie noch, gilt der übliche Satz.
-    static func treffer(_ w: Watch, _ stand: Pruefstand, now: Date) -> String {
+    static func kurz(_ w: Watch, _ stand: Pruefstand, now: Date) -> String {
         guard stand.zuletzt != nil, Pruefstand.gescheitert([w]) == nil, let um = Pruefstand.gelesen(w) else {
             return text(stand, mitVersand: mitVersand(w))
         }
@@ -146,8 +147,10 @@ struct BodenZeile: View {
 
     var body: some View {
         let laeuft: Bool = Laufend.shared.laeuft([watch])
-        let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: Pruefstand.hintergrundErlaubt, laeuft: laeuft, now: now)
-        let text: String = trifft ? Self.treffer(watch, stand, now: now) : Self.text(stand, mitVersand: Self.mitVersand(watch))
+        let hintergrund: Bool = Pruefstand.hintergrundErlaubt
+        let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: hintergrund, laeuft: laeuft, now: now)
+        // Dass auch im Hintergrund geprüft wird, ist mit Plus der Normalfall und steht auf der Seite der Wache.
+        let text: String = trifft || (plus && hintergrund) ? Self.kurz(watch, stand, now: now) : Self.text(stand, mitVersand: Self.mitVersand(watch))
         // Etwas kleiner, wenn der Satz nur so in eine Zeile passt.
         let passt: Bool = Typo.width(text, mass.size(.neben), .regular) * 1.04 <= Screen.width - 40
         FlexRow {

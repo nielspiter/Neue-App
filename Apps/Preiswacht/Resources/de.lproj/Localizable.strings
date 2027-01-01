@@ -196,6 +196,7 @@
 "ich.help" = "Datenschutz und Hilfe";
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in LimitBell unter „Ich“, „Abo verwalten oder kündigen“.";
 "hit.shopNamed" = "Zu %@";
+"hit.shopPrice" = "Für %1$@ zu %2$@";
 "hit.withShipping" = "Preis mit Versand.";
 "hit.checked" = "Zuletzt geprüft: %@";
 "list.all" = "Alle Preise";
@@ -328,7 +329,7 @@
 "list.head.left" = "Noch %@\nbis zu Ihrem Preis";
 "stair.today" = "heute";
 "stair.withShipping" = "Mit Versand";
-"stair.some" = "%1$d von %2$d Preisen im Bild";
+"stair.some" = "Das Bild zeigt %1$d von %2$d Preisen seit %3$@";
 "row.left" = "noch %@";
 "row.today" = "heute %1$@, Ihr Preis %2$@";
 "row.last" = "zuletzt %1$@, Ihr Preis %2$@";

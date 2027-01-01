@@ -145,6 +145,7 @@ probe-31-polnisch-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTa
 03-wache-neu-ohne-netz -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe netz -lookVariant bold
 03-wache-neu-franken -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe chf -lookVariant bold
 04-wache-treffer-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold
+04-wache-treffer-neu-viele-preise -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -shotLampe viele -lookVariant bold
 04-wache-treffer-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold -app.language pl
 04-wache-treffer-neu-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-wache-mit-problemen-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES -lookVariant bold
