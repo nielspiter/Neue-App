@@ -131,10 +131,9 @@ final class LookVariantTests: XCTestCase {
 
             let masse = Kartenmasse.fuer(hoehe: geraet.hoehe)
             let gericht: CGFloat = masse.teller + 16 + 4 + 16
-            let karte: CGFloat = kopf(masse) + gericht + 1 + masse.fuss
-            // Vorlieben und Hunger in zwei Zeilen; ab 880 Punkt Höhe steht darunter noch der Besuch davor.
-            let davor: CGFloat = geraet.hoehe >= 880 ? 44 : 0
-            XCTAssertLessThanOrEqual(titel + karte + 2 * masse.oben + unten + 45 + davor, platz, "\(geraet.hoehe)")
+            let karte: CGFloat = kopf(masse) + gericht
+            // Vorlieben und Hunger in zwei Zeilen, ganz unten der Besuch davor.
+            XCTAssertLessThanOrEqual(titel + karte + 2 * masse.oben + unten + 45 + 44, platz, "\(geraet.hoehe)")
 
             let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
             let blatt: CGFloat = kopf(beispiel) + beispiel.teller + 2 * beispiel.luft
@@ -241,6 +240,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 500), [80, 320, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700), [80, 360, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 400), [80, 300, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, hoechstens: Tischseite.dehnungMitBesuch), [80, 320, 100])
         XCTAssertEqual(Tischseite.hoehen([300], ausschnitt: 400), [300])
     }
 }

@@ -29,10 +29,8 @@ struct Kartenmasse: Equatable {
     let name: CGFloat
     /// Luft über und unter dem Gericht.
     var luft: CGFloat = 8
-    /// Höhe der Zeile „Besuch ansehen“. Die ganze Karte ist der Knopf, auf dem SE darf die Zeile deshalb flacher sein.
-    var fuss: CGFloat = 44
 
-    /// Ohne Besuch fehlen „Besuch ansehen“ und die Zeile zum vorigen Besuch: Teller und Karte nehmen den Platz.
+    /// Ohne Besuch fehlt die Zeile zum vorigen Besuch: Teller und Karte nehmen den Platz.
     static func beispiel(hoehe: CGFloat) -> Kartenmasse {
         if hoehe < 750 { return Kartenmasse(seite: 22, oben: 18, innen: 16, teller: 122, name: 22, luft: 12) }
         if hoehe < 880 { return Kartenmasse(seite: 22, oben: 22, innen: 20, teller: 130, name: 23, luft: 16) }
@@ -40,7 +38,7 @@ struct Kartenmasse: Equatable {
     }
 
     static func fuer(hoehe: CGFloat) -> Kartenmasse {
-        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 10, innen: 16, teller: 100, name: 21, fuss: 36) }
+        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 10, innen: 16, teller: 96, name: 21) }
         if hoehe < 880 { return Kartenmasse(seite: 34, oben: 20, innen: 20, teller: 120, name: 23) }
         return Kartenmasse(seite: 34, oben: 25, innen: 20, teller: 148, name: 23)
     }
@@ -52,22 +50,25 @@ struct Tischseite: Layout {
     let ausschnitt: CGFloat
     /// So viel höher als nötig darf das Tuch (Block Nummer 1) werden.
     static let dehnung: CGFloat = 60
+    /// Mit Besuch wächst es kaum: Der Kamera-Knopf soll möglichst weit oben stehen.
+    static let dehnungMitBesuch: CGFloat = 20
+    var hoechstens: CGFloat = Self.dehnung
     /// Der Kern hält unten 72 Punkt frei, die Menüleiste ist aber nur gut 50 hoch: So viel ist unter dem Ausschnitt noch zu sehen.
     /// Was nicht mehr passt, beginnt erst darunter.
     static let sichtbarDarunter: CGFloat = 24
 
-    static func hoehen(_ bloecke: [CGFloat], ausschnitt: CGFloat) -> [CGFloat] {
+    static func hoehen(_ bloecke: [CGFloat], ausschnitt: CGFloat, hoechstens: CGFloat = Self.dehnung) -> [CGFloat] {
         guard bloecke.count > 1 else { return bloecke }
         var ergebnis = bloecke
         let rest: CGFloat = ausschnitt - bloecke.reduce(0, +)
-        ergebnis[1] += min(max(rest, 0), dehnung)
+        ergebnis[1] += min(max(rest, 0), hoechstens)
         return ergebnis
     }
 
     private func blockhoehen(_ subviews: Subviews, breite: CGFloat?) -> [CGFloat] {
         let vorschlag = ProposedViewSize(width: breite, height: nil)
         let bloecke: [CGFloat] = subviews.map { $0.sizeThatFits(vorschlag).height }
-        return Self.hoehen(bloecke, ausschnitt: ausschnitt)
+        return Self.hoehen(bloecke, ausschnitt: ausschnitt, hoechstens: hoechstens)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -134,19 +135,20 @@ struct KartenblattView: View {
                 .padding(.bottom, 8)
             Haarlinie().padding(.horizontal, masse.innen)
             gericht
-            if !blatt.istBeispiel {
-                Haarlinie().padding(.horizontal, masse.innen)
-                fuss.padding(.horizontal, masse.innen)
-            }
         }
     }
 
     private var kopf: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(blatt.aussage)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Farbe.schwarz)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(blatt.aussage)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Farbe.schwarz)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                // Die ganze Karte öffnet den Besuch; der Pfeil sagt es, ohne eine eigene Zeile zu brauchen.
+                if !blatt.istBeispiel { Pfeil() }
+            }
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(blatt.ortUndTag(tag))
                     .font(.subheadline)
@@ -157,16 +159,6 @@ struct KartenblattView: View {
                 if blatt.istBeispiel { Beispielmarke() }
             }
         }
-    }
-
-    /// Was ein Tipp auf die Karte tut.
-    private var fuss: some View {
-        HStack(spacing: 8) {
-            Text(T("table.card.open")).font(.subheadline.weight(.semibold)).foregroundStyle(Farbe.schwarz)
-            Spacer(minLength: 0)
-            Pfeil()
-        }
-        .frame(minHeight: masse.fuss)
     }
 
     private var gericht: some View {

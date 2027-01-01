@@ -152,13 +152,13 @@ struct TableView: View {
     }
 
     /// Die Frage, der letzte Besuch (oder ein Beispiel) auf dem Tuch, Allergiesatz, Kamera-Knopf, darunter die Karte als PDF,
-    /// dann ein Feld für Vorlieben und Hunger, klein der Gratis-Stand und, wo Platz ist, der Besuch davor.
+    /// dann ein Feld für Vorlieben und Hunger, klein der Gratis-Stand und der Besuch davor.
     private var kartenseite: some View {
         let inhalt: Karteninhalt? = karte
         let davor: Visit? = voriger(inhalt)
         return GeometryReader { geo in
             ScrollView {
-                Tischseite(ausschnitt: geo.size.height) {
+                Tischseite(ausschnitt: geo.size.height, hoechstens: inhalt?.visit == nil ? Tischseite.dehnung : Tischseite.dehnungMitBesuch) {
                     kartentitel(breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 4 : 6)
@@ -249,11 +249,10 @@ struct TableView: View {
         .accessibilityIdentifier("table.pdf")
     }
 
-    /// Der Besuch vor dem gezeigten. Nur wo nach allen anderen Zeilen noch Platz ist: auf großen iPhones, oder wenn der Gratis-Stand fehlt.
+    /// Der Besuch vor dem gezeigten, auf jedem iPhone.
     private func voriger(_ inhalt: Karteninhalt?) -> Visit? {
         guard let gezeigt = inhalt?.visit else { return nil }
-        let hatPlatz: Bool = UIScreen.main.bounds.height >= 880 || core.purchases.hasAccess
-        return hatPlatz ? Kartenblatt.davor(visits, gezeigt: gezeigt) : nil
+        return Kartenblatt.davor(visits, gezeigt: gezeigt)
     }
 
     /// „Davor bei Levante Küche“ und der Tag; passt beides nicht in eine Zeile, steht der Tag darunter.
