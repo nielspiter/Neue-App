@@ -318,7 +318,7 @@
 "me.import.done" = "%d dias adicionados. Os dias já existentes ficam como estão.";
 "me.import.one" = "1 dia adicionado. Os dias já existentes ficam como estão.";
 "me.import.none" = "Não há dias novos neste ficheiro.";
-"me.import.failed" = "Isto não é uma cópia do Calendula. Escolhe o ficheiro guardado com «Guardar registos».";
+"me.import.failed" = "Isto não é uma cópia da Calendula. Escolhe o ficheiro guardado com «Guardar registos».";
 "me.rem.blocked" = "As notificações estão desligadas";
 "me.rem.blocked.d" = "Sem elas não chega nenhum lembrete. Liga-as aqui.";
 "me.rem.discreet" = "Texto neutro";
@@ -486,7 +486,7 @@
 "echo.symptom" = "%1$@: anotado no dia %2$d do ciclo em %3$d de %4$d ciclos.";
 "echo.bleeding" = "Sangramento anotado no dia %1$d do ciclo em %2$d de %3$d ciclos.";
 "echo.tooFew" = "Para comparar são precisos pelo menos %1$d ciclos. Ciclos com registo até agora: %2$d.";
-"echo.noDay" = "Quando anotares o início de um período, a app compara os dias do teu ciclo.";
+"echo.noDay" = "Quando anotares o início de uma menstruação, a app compara os dias do teu ciclo.";
 "report.span" = "%1$@ a %2$@";
 "file.failed" = "Não foi possível criar o ficheiro, talvez a memória esteja cheia. Liberta espaço e tenta de novo.";
 

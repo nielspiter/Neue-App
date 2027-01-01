@@ -68,7 +68,7 @@
 "sym.irritable" = "rozdrażniona";
 "sym.sad" = "smutna";
 "sym.anxious" = "niespokojna";
-"sym.moodSwings" = "zmienny";
+"sym.moodSwings" = "zmienna";
 "sym.energetic" = "pełna energii";
 "sym.cramps" = "skurcze";
 "sym.headache" = "ból głowy";
@@ -350,7 +350,7 @@
 "today.head.until" = "Szacunek: do %@";
 "today.head.next" = "Następny około %@";
 "branch.a11y" = "Twój cykl jako roślina. Dziś jest dzień %1$d. Następny okres, szacunek: %2$@.";
-"branch.hint" = "Trzy puste kwiaty pokazują najwcześniejszy, najbardziej prawdopodobny i najpóźniejszy dzień według twoich ostatnich cykli.";
+"branch.hint" = "Trzy otwarte kwiaty pokazują najwcześniejszy, najbardziej prawdopodobny i najpóźniejszy dzień według twoich ostatnich cykli.";
 "branch.margin" = "Dopóki nie zakończą się dwa cykle, aplikacja dla ostrożności liczy trzy dni wcześniej lub później.";
 "hist.head.label" = "Twoje cykle trwały";
 "hist.head.label.one" = "Twój cykl trwał";
