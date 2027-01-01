@@ -1,3 +1,1 @@
-[{"app":"Entdeckerfuchs","zweig":"claude/pruef2-entdeckerfuchs","fotos":true,"tests":"ja","namen":"n2-neu-gefahr,n9-neu-pl-gefahr,nd-neu-dunkel-gefahr,n7-neu-ergebnis,ne-neu-ergebnis-geraten"},
-{"app":"Preiswacht","zweig":"claude/pruef2-preiswacht","fotos":true,"tests":"ja","namen":"03-wache-neu,03-wache-neu-pl,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"},
-{"app":"Spurenfrei","zweig":"claude/pruef2-spurenfrei","fotos":true,"tests":"ja","namen":"3n-ergebnis-neu,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-moeglich,9n-pl-kein-treffer-neu"}]
+[{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-ein-check,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-fr-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter,09n-dunkel-heute-neu-deutlich-lichter"}]
