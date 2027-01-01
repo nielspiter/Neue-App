@@ -572,3 +572,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Strenge Noten: Homevia 7,9, TintaTempo 7,6, Formwerk 7,35, NotaVolta 7,3, Kalorama 7,15, Lächelcheck 6,85.
 - Testfehler durch Anhängen neuer Tests an die falsche Klasse (Preiswacht, Boerse): neue Tests immer in die Klasse setzen, deren Hilfen sie nutzen.
 - Befördert, 0 Fehler: Spurenfrei 373, Wiederwert 1316, Rezeptheft 244, Briefklar 213, Pendelplan 155, Habgut 132, SchlafTagebuch 218, Zyklus 188, Lichtprobe 171, BibelGlaube 165, Formwerk 198, Astrologie 151, Handfest 308, Ketoblick 118, Preiswacht 199, Monatsrest 212, Nachgefragt 106, Pfotencheck 195.
+
+## Nachtrag 1.1.2027, 16:10 Uhr Wien
+- **Tabellen nach Region:** 21 Apps teilten ihre Tabelle immer mit Semikolon; Excel mit Region USA zeigt dann alles in einer Spalte. Neuer kleiner Baustein `Sources/TableRegion.swift` (Dezimalkomma: Semikolon, Dezimalpunkt: Komma, Zellen mit Komma in Anführungszeichen), erst beim Schreiben der Datei angewandt, damit der übrige Code und die Tests gleich bleiben. Calendula liest beide Formen wieder ein. Liegt auf claude/pruef2-<app>, Tests laufen (Runde 99 und 100), also noch nicht bestätigt. Gruenteller, Startbahn, Hausrunde, Stilfaden und Monatsrest hatten bereits eigene Lösungen. Wunsch an den Kern: dort einmal für alle.
+- **Testversionen:** 51 Läufe heute erfolgreich; laut Apple-Liste alle geprüften Fassungen gültig und im internen Test, auf keinem Gerät installiert.
+- **Berechtigungen:** App-Gruppen kann der API-Schlüssel nicht anlegen (siehe FUER_NIELS_AM_ENDE.md). Kalorama braucht am 2.1. eine neue Testversion, weil der Rückfall heute auch Apple Health weggelassen hat.
+- **Nachgebessert nach strenger Note:** Finmetra (kürzere Seite, eindeutiger Knopf), Restitu (beschriftetes Fristband); Fotos stehen aus. Verabredet 168 Tests, 0 Fehler, auf dem App-Zweig.
+- **Noten heute:** 6,85 bis 8,25, Schnitt 7,44. Keine App hat eine 9.
