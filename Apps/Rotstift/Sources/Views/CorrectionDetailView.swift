@@ -359,7 +359,8 @@ struct CorrectionDetailView: View {
             defer { asking = false }
             do {
                 let reply = try await client.analyze(CorrectionAnalysis.self, imagesJPEG: pages, context: sent)
-                guard let current = correction.analysis else { return }
+                // Während der Antwort gelöscht: nichts mehr lesen oder schreiben.
+                guard !correction.isDeleted, correction.modelContext != nil, let current = correction.analysis else { return }
                 correction.update(current.merging(reply: reply))
                 correction.lastQuestion = sent["user_question"] ?? trimmed
                 correction.asksUsed += 1
