@@ -302,6 +302,9 @@ enum CycleReport {
         var inQuotes = false
         let scalars = Array(text.unicodeScalars)
         var i = 0
+        // Mit Dezimalpunkt in der Region trennt das Komma (TableRegion): Die Kopfzeile zeigt, welches Zeichen gilt.
+        let head: Substring = text.prefix(while: { !$0.isNewline })
+        let separator: Unicode.Scalar = !head.contains(";") && head.contains(",") ? "," : ";"
         func endField() { row.append(String(field)); field = String.UnicodeScalarView() }
         while i < scalars.count {
             let c = scalars[i]
@@ -313,7 +316,7 @@ enum CycleReport {
                 }
             } else if c == "\"" {
                 inQuotes = true
-            } else if c == ";" {
+            } else if c == separator {
                 endField()
             } else if c == "\n" {
                 endField()

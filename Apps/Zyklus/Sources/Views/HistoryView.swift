@@ -897,7 +897,7 @@ struct ReportSheet: View {
     private var shareButton: some View {
         Button {
             if csv {
-                shared = SharedFile.make(Data(CycleReport.csv(logs: rangeValues, facts: facts).utf8), name: T("report.file.csv"))
+                shared = SharedFile.make(Data(TableRegion.adapted(CycleReport.csv(logs: rangeValues, facts: facts)).utf8), name: T("report.file.csv"))
             } else {
                 shared = SharedFile.make(CycleReport.pdf(content), name: T("report.file.pdf"))
             }
