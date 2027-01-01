@@ -296,7 +296,7 @@
 "profile.redo" = "Repetir o questionário";
 "profile.lock" = "Bloquear com Face ID ou código";
 "profile.backup" = "Incluir na cópia do iPhone";
-"profile.backup.off" = "As fotos e o histórico não estão na cópia do iCloud nem do computador. Com um iPhone novo ou ao apagar a app, perdem-se. A não ser que as guardes num ficheiro em «Idioma, exportação, informação legal».";
+"profile.backup.off" = "As fotos e o histórico não estão na cópia do iCloud nem do computador. Com um iPhone novo ou ao apagar a app, perdem-se. A não ser que as guarde num ficheiro em «Idioma, exportação, informação legal».";
 "profile.backup.on" = "As fotos e o histórico vão na cópia do iPhone e, conforme as definições, no seu iCloud.";
 "profile.rem.checkin" = "Lembrar-me da próxima foto";
 "profile.rem.training" = "Treino às 18h";
@@ -502,13 +502,13 @@
 "backup.make" = "Criar ficheiro de cópia";
 "backup.share" = "Guardar ou enviar a cópia";
 "backup.restore" = "Ler uma cópia";
-"backup.footer" = "O ficheiro contém as tuas fotos com a cara visível e todos os valores, sem palavra-passe. Guarda-o só num local em que confies. Com ele recuperas tudo num iPhone novo. Sempre grátis.";
+"backup.footer" = "O ficheiro contém as suas fotos com a cara visível e todos os valores, sem palavra-passe. Guarde-o só num local em que confie. Com ele recupera tudo num iPhone novo. Sempre grátis.";
 "backup.done" = "Registos adicionados: %d. Já existiam: %d.";
-"backup.tooEarly" = "Não foram adicionados porque talvez sejam de antes dos teus 18 anos: %d.";
+"backup.tooEarly" = "Não foram adicionados porque talvez sejam de antes dos seus 18 anos: %d.";
 "backup.failed" = "Não foi possível criar a cópia. Nada foi alterado.";
-"backup.unreadable" = "Este ficheiro não é uma cópia da Formwerk ou está danificado.";
-"backup.newer" = "Esta cópia vem de uma versão mais recente. Atualiza primeiro a app.";
-"backup.restoreFailed" = "Não foi possível ler a cópia. Os teus dados atuais não mudaram.";
+"backup.unreadable" = "Este ficheiro não é uma cópia do Formwerk ou está danificado.";
+"backup.newer" = "Esta cópia vem de uma versão mais recente. Atualize primeiro a app.";
+"backup.restoreFailed" = "Não foi possível ler a cópia. Os seus dados atuais não mudaram.";
 "camera.leave.title" = "Descartar as fotos?";
 "camera.leave.d" = "Ainda não estão guardadas.";
 "measure.delete" = "Apagar entrada";
