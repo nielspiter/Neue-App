@@ -674,10 +674,12 @@ enum Hunger: String, CaseIterable, Identifiable {
     case light, normal, big
     var id: String { rawValue }
     var title: String { T("hunger.\(rawValue)") }
-    /// Für den Titel „Normaler Hunger, leichter essen“.
+    /// Für die Zeile „Normaler Hunger, leichter essen“.
     var satz: String { T("hunger.satz.\(rawValue)") }
     /// Kurz für die Liste bei großer Schrift: „Groß“ statt „Großer Hunger“.
     var shortTitle: String { self == .big ? T("hunger.big.short") : title }
+    /// Antwort auf „Wie hungrig?“ auf den Tellern der neuen Gestaltung: „Wenig“, „Normal“, „Sehr“.
+    var tellerwort: String { T("hunger.teller.\(rawValue)") }
     var promptValue: String {
         switch self {
         case .light: return "only a little hungry, a small dish or starter is fine"

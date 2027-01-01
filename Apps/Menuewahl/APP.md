@@ -42,8 +42,8 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“, Sprache; Premium, Datenschutz und Hilfe aus dem Kern.
 
 ## Neue Gestaltung zum Testen
-„Am Tisch“ heißt dort „Gedeck“ (`Sources/Views/Gedeck.swift`, `TableView.gedeckPage`): Titel aus Hunger und Ziel („Normaler Hunger, leichter essen“), Vorgaben mit „Ändern“ (Ziel und Allergien), Allergiesatz halbfett,
-drei Teller ineinander als Wahl (freier Rand je mindestens 44 Punkt), Knopf, PDF, Gratis-Karten. Das Tuch passt seine Höhe an. Der letzte Besuch steht unter „Restaurants“. Größte Schrift: Liste statt Teller, der Allergiesatz direkt danach.
+„Am Tisch“ heißt dort „Gedeck“ (`Sources/Views/Gedeck.swift`, `TableView.gedeckPage`): Titel „Was bestellst du heute?“, darunter die Wahl („Normaler Hunger, leichter essen“) und Vorgaben mit „Ändern“ (Ziel und Allergien), Allergiesatz halbfett,
+„Wie hungrig?“ über drei Tellern ineinander (freier Rand je mindestens 44 Punkt; gewählt: getönte Fläche, Ring und schwarze Marke mit Haken am Wort, `Wahlmarke`), Knopf, PDF, Gratis-Karten. Das Tuch passt seine Höhe an. Der letzte Besuch steht unter „Restaurants“. Größte Schrift: Liste statt Teller, der Allergiesatz direkt danach.
 Ist eine Karte höchstens sechs Stunden alt und noch kein Gericht gewählt, zeigt „Am Tisch“ in der neuen Gestaltung „Noch nichts gewählt“ (`Sources/Views/OffeneKarte.swift`): die drei passenden Gerichte
 mit Preis und Passung („Passt super, erst fragen“), darüber die Nachfrage zur Allergie, darunter „Gericht auswählen“ und „Andere Speisekarte“. Antippen öffnet den Besuch mit diesem Gericht. Hunger und Angaben sind darunter änderbar.
 In Bedienungshilfen-Schriftgrößen steht stattdessen die Zeile „Noch offen: …“ im Gedeck. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`;

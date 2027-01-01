@@ -396,6 +396,9 @@
 "hunger.satz.light" = "A little hungry";
 "hunger.satz.normal" = "Normal hunger";
 "hunger.satz.big" = "Very hungry";
+"hunger.teller.light" = "A little";
+"hunger.teller.normal" = "Normal";
+"hunger.teller.big" = "Very";
 "goal.satz.lighter" = "eating lighter";
 "goal.satz.muscle" = "more protein";
 "goal.satz.balanced" = "eating balanced";

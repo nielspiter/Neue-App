@@ -396,6 +396,9 @@
 "hunger.satz.light" = "Pouca fome";
 "hunger.satz.normal" = "Fome normal";
 "hunger.satz.big" = "Muita fome";
+"hunger.teller.light" = "Pouca";
+"hunger.teller.normal" = "Normal";
+"hunger.teller.big" = "Muita";
 "goal.satz.lighter" = "comer mais leve";
 "goal.satz.muscle" = "mais proteína";
 "goal.satz.balanced" = "prazer equilibrado";

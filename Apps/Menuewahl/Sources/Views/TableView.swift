@@ -115,36 +115,37 @@ struct TableView: View {
         }
     }
 
-    /// „Normaler Hunger, leichter essen“: Die Wahl steht als Titel über dem Gedeck.
-    private var bestellung: [String] { [hunger.satz + ",", profile.goal.satz] }
+    /// „Normaler Hunger, leichter essen“: die Wahl als Zeile unter dem Titel.
+    private var bestellung: String { hunger.satz + ", " + profile.goal.satz }
 
-    private func bestelltitel(wunsch: CGFloat, breite: CGFloat) -> some View {
-        let groesse: CGFloat = Zeilenmass.groesse(bestellung, wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.7)
-        return Text(bestellung.joined(separator: "\n"))
+    private func gedeckTitel(breite: CGFloat) -> some View {
+        let titel: String = T("table.scan.title")
+        let wunsch: CGFloat = (isSmall ? 28 : 34) * titelmass
+        let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.7)
+        return Text(titel)
             .font(.system(size: groesse, weight: .semibold))
             .tracking(-0.015 * groesse)
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(bestellung.joined(separator: " "))
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Auf einen Blick: Titel, Vorgaben, Allergiesatz, das Gedeck, Knopf, zwei Zeilen. Der letzte Besuch steht unter „Restaurants“.
+    /// Auf einen Blick: Titel, Wahl und Vorgaben, Allergiesatz, Frage, das Gedeck, Knopf, zwei Zeilen. Der letzte Besuch steht unter „Restaurants“.
     private var gedeckPage: some View {
         GeometryReader { geo in
             ScrollView {
                 Gedeckseite(ausschnitt: geo.size.height) {
                     gedeckKopf(breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
-                        .padding(.top, 2)
-                        .padding(.bottom, isSmall ? 10 : 18)
+                        .padding(.top, isSmall ? 12 : 6)
+                        .padding(.bottom, isSmall ? 6 : 10)
                     Gedeck(hunger: hunger, onChoose: choose)
                     scanButton(T("scan.button"))
                         .padding(.horizontal, 24)
-                        .padding(.top, isSmall ? 12 : 18)
+                        .padding(.top, isSmall ? 8 : 18)
                     if isSmall {
-                        kurzeZeilen.padding(.horizontal, 24)
+                        kurzeZeilen.padding(.horizontal, 24).padding(.top, 8)
                     } else {
                         pdfZeile.padding(.horizontal, 24)
                         if !core.purchases.hasAccess {
@@ -161,12 +162,16 @@ struct TableView: View {
 
     private func gedeckKopf(breite: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            bestelltitel(wunsch: (isSmall ? 28 : 34) * titelmass, breite: breite)
+            gedeckTitel(breite: breite).padding(.bottom, 2)
             Button(action: onShowProfile) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(vorgabenText)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                // „Ändern“ steht neben den Vorgaben, der Hunger wird auf den Tellern gewählt.
+                HStack(alignment: .lastTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(bestellung).font(.body)
+                        Text(vorgabenText)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Text(T("table.edit")).fixedSize()
                 }
@@ -177,12 +182,18 @@ struct TableView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("table.limits")
+            .padding(.bottom, 2)
             // Wenn es geht in einer Zeile, sonst ganz und umbrochen, nie gekürzt.
             ViewThatFits(in: .horizontal) {
                 allergiezeile(.body)
                 allergiezeile(.subheadline)
                 Warnzeile(text: T("profile.ask"))
             }
+            Text(T("table.hunger"))
+                .font((isSmall ? Font.body : Font.title3).weight(.semibold))
+                .foregroundStyle(Farbe.tinte)
+                .padding(.top, isSmall ? 8 : 14)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -199,6 +210,11 @@ struct TableView: View {
     /// Auch ohne Vorgaben führt „Ändern“ zu Ziel und Allergien.
     private var vorgabenText: String { vorgaben.isEmpty ? T("table.limits.none") : vorgaben.uppercasedFirst }
 
+    /// In größter Schrift steht das Ziel hier, denn die Zeile unter dem Titel entfällt zugunsten von Wahl und Allergiesatz.
+    private var zielUndVorgaben: String {
+        vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
+    }
+
     private var gratisUebrig: Int { ScreenshotSupport.freeLeft ?? core.gate.freeScansLeft }
 
     private var pdfZeile: some View {
@@ -213,18 +229,14 @@ struct TableView: View {
             .accessibilityIdentifier("table.free")
     }
 
-    /// Kleines iPhone: PDF und Gratis-Karten kurz nebeneinander; passt das nicht, untereinander.
+    /// Kleines iPhone: PDF und Gratis-Karten als zwei kurze Knöpfe nebeneinander; passt das nicht, untereinander.
     @ViewBuilder private var kurzeZeilen: some View {
         if core.purchases.hasAccess {
             pdfZeile
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 24) {
-                    kurzeZeile(T("table.pdf.short"), T("table.pdf"), id: "table.pdf", ausrichtung: .leading, action: onPDF)
-                    Spacer(minLength: 0)
-                    kurzeZeile(MenuInsights.freeTextShort(gratisUebrig), MenuInsights.freeText(gratisUebrig), id: "table.free",
-                               ausrichtung: .trailing) { core.isPaywallPresented = true }
-                }
+                kurzeKnoepfe(.body)
+                kurzeKnoepfe(.subheadline)
                 VStack(spacing: 0) {
                     pdfZeile
                     Haarlinie()
@@ -234,15 +246,32 @@ struct TableView: View {
         }
     }
 
-    private func kurzeZeile(_ text: String, _ vorgelesen: String, id: String, ausrichtung: Alignment, action: @escaping () -> Void) -> some View {
+    private func kurzeKnoepfe(_ stil: Font.TextStyle) -> some View {
+        HStack(spacing: 0) {
+            kurzerKnopf(T("table.pdf.short"), T("table.pdf"), id: "table.pdf", stil: stil, action: onPDF)
+            Spacer(minLength: 8)
+            kurzerKnopf(MenuInsights.freeTextShort(gratisUebrig), MenuInsights.freeText(gratisUebrig), id: "table.free", stil: stil) {
+                core.isPaywallPresented = true
+            }
+        }
+    }
+
+    private func kurzerKnopf(_ text: String, _ vorgelesen: String, id: String, stil: Font.TextStyle,
+                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text)
-                .font(.body)
-                .foregroundStyle(Farbe.tinte)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 88, minHeight: 48, alignment: ausrichtung)
-                .contentShape(Rectangle())
+            HStack(spacing: 5) {
+                Text(text)
+                    .font(.system(stil, weight: .medium))
+                    .foregroundStyle(Farbe.tinte)
+                    .lineLimit(1)
+                    .fixedSize()
+                Pfeil()
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(Farbe.flaeche, in: Capsule())
+            .overlay { Capsule().strokeBorder(Farbe.ring, lineWidth: 1) }
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(vorgelesen)
@@ -253,7 +282,8 @@ struct TableView: View {
     private var gedeckLargePage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                bestelltitel(wunsch: 38, breite: UIScreen.main.bounds.width - 40)
+                Seitentitel(titel: T("table.scan.title"))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
                 // Auf dem kleinen iPhone geht die Wahl vor dem Bild.
@@ -264,7 +294,7 @@ struct TableView: View {
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Hunger.allCases) { stufe in
                         Haarlinie()
-                        hungerRow(stufe)
+                        hungerRow(stufe, wort: stufe.tellerwort)
                     }
                     Haarlinie()
                     allergieGross.padding(.vertical, 20)
@@ -297,7 +327,7 @@ struct TableView: View {
     private var grosseZeilen: some View {
         VStack(spacing: 0) {
             Haarlinie()
-            Button(action: onShowProfile) { Zeile(titel: vorgabenText, wert: T("table.edit"), wertIstAktion: true, pfeil: false) }
+            Button(action: onShowProfile) { Zeile(titel: zielUndVorgaben, wert: T("table.edit"), wertIstAktion: true, pfeil: false) }
                 .accessibilityIdentifier("table.limits")
             Haarlinie()
             pdfZeile
@@ -420,7 +450,7 @@ struct TableView: View {
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Hunger.allCases) { stufe in
                         Haarlinie()
-                        hungerRow(stufe)
+                        hungerRow(stufe, wort: stufe.shortTitle)
                     }
                     rows.padding(.top, 24)
                     Allergiesatz().padding(.vertical, 12)
@@ -440,10 +470,10 @@ struct TableView: View {
         }
     }
 
-    private func hungerRow(_ stufe: Hunger) -> some View {
+    private func hungerRow(_ stufe: Hunger, wort: String) -> some View {
         Button { choose(stufe) } label: {
             HStack {
-                Text(stufe.shortTitle).fontWeight(stufe == hunger ? .semibold : .regular)
+                Text(wort).fontWeight(stufe == hunger ? .semibold : .regular)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Spacer(minLength: 8)

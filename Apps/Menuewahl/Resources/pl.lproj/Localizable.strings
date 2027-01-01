@@ -396,6 +396,9 @@
 "hunger.satz.light" = "Mały głód";
 "hunger.satz.normal" = "Normalny głód";
 "hunger.satz.big" = "Duży głód";
+"hunger.teller.light" = "Mały";
+"hunger.teller.normal" = "Normalny";
+"hunger.teller.big" = "Duży";
 "goal.satz.lighter" = "jeść lżej";
 "goal.satz.muscle" = "więcej białka";
 "goal.satz.balanced" = "smacznie i z umiarem";

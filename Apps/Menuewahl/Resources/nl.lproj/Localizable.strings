@@ -396,6 +396,9 @@
 "hunger.satz.light" = "Weinig honger";
 "hunger.satz.normal" = "Normale honger";
 "hunger.satz.big" = "Veel honger";
+"hunger.teller.light" = "Weinig";
+"hunger.teller.normal" = "Normaal";
+"hunger.teller.big" = "Veel";
 "goal.satz.lighter" = "lichter eten";
 "goal.satz.muscle" = "meer eiwit";
 "goal.satz.balanced" = "evenwichtig genieten";

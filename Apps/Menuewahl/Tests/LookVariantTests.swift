@@ -1,4 +1,5 @@
 import SwiftData
+import UIKit
 import XCTest
 @testable import Menuewahl
 
@@ -128,21 +129,23 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Jedes Wort steht im freien Rand seines Tellers und bleibt in allen Sprachen gut lesbar.
-    func testNestedPlateWordsFitInEveryLanguage() {
+    /// Jede Wahlmarke steht samt Haken im freien Rand ihres Tellers und bleibt in allen Sprachen gut lesbar.
+    func testNestedPlateLabelsFitInEveryLanguage() {
         for size in gedeckFlaechen {
             let masse = Gedeckmasse(size)
-            for (stufe, innen) in [(Hunger.big, Hunger.normal), (.normal, .light)] {
-                XCTAssertGreaterThan(masse.textlage(stufe) - 8, masse.durchmesser(innen) / 2 + 2)
-                XCTAssertLessThan(masse.textlage(stufe) + 12, masse.durchmesser(stufe) / 2 - 7)
-            }
             for language in AppLanguageChoice.supported {
                 for stufe in Hunger.allCases {
-                    let wort: String = AppLanguageChoice.text("hunger.\(stufe.rawValue)", language: language)
-                    let groesse: CGFloat = Zeilenmass.groesse([wort], wunsch: 17, breite: masse.textbreite(stufe))
+                    let wort: String = AppLanguageChoice.text("hunger.teller.\(stufe.rawValue)", language: language)
+                    XCTAssertFalse(wort.contains("teller."), language)
+                    let groesse: CGFloat = masse.markenschrift(wort, stufe, wunsch: 17)
                     XCTAssertGreaterThanOrEqual(groesse, 13, "\(language) \(wort) \(size)")
+                    let hoehe: CGFloat = groesse * Wahlmarke.hoehe
+                    let lage: CGFloat = masse.markenlage(stufe, hoehe: hoehe)
+                    XCTAssertLessThan(lage + hoehe / 2, masse.durchmesser(stufe) / 2 - 3, "\(language) \(wort) \(size)")
                 }
             }
+            XCTAssertGreaterThan(masse.markenlage(.big, hoehe: 28) - 14, masse.durchmesser(.normal) / 2)
+            XCTAssertGreaterThan(masse.markenlage(.normal, hoehe: 28) - 14, masse.durchmesser(.light) / 2)
         }
     }
 
@@ -154,17 +157,19 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Gedeckmasse.hoehen([300], ausschnitt: 580), [300])
     }
 
-    /// Titel aus Hunger und Ziel: jede Zeile passt auf dem kleinsten iPhone, ohne dass ein Wort bricht.
-    func testOrderTitleFitsInEveryLanguage() {
+    /// Der Titel passt auf dem kleinsten iPhone in eine Zeile; Hunger und Ziel gibt es in jeder Sprache.
+    func testTableTitleFitsInEveryLanguage() {
         let breite: CGFloat = (375 - 48) * 0.94
         for language in AppLanguageChoice.supported {
+            let titel: String = AppLanguageChoice.text("table.scan.title", language: language)
+            let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: 28, breite: breite, kleinste: 28 * 0.7)
+            let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
+            XCTAssertLessThanOrEqual((titel as NSString).size(withAttributes: [.font: schrift]).width, 375 - 48, "\(language) \(titel)")
             for stufe in Hunger.allCases {
-                for ziel in DinerGoal.allCases {
-                    let zeilen: [String] = [AppLanguageChoice.text("hunger.satz.\(stufe.rawValue)", language: language) + ",",
-                                            AppLanguageChoice.text("goal.satz.\(ziel.rawValue)", language: language)]
-                    XCTAssertFalse(zeilen.contains { $0.contains("satz.") }, language)
-                    XCTAssertGreaterThanOrEqual(Zeilenmass.groesse(zeilen, wunsch: 28, breite: breite), 24, "\(language) \(zeilen)")
-                }
+                XCTAssertFalse(AppLanguageChoice.text("hunger.satz.\(stufe.rawValue)", language: language).contains("satz."), language)
+            }
+            for ziel in DinerGoal.allCases {
+                XCTAssertFalse(AppLanguageChoice.text("goal.satz.\(ziel.rawValue)", language: language).contains("satz."), language)
             }
         }
     }

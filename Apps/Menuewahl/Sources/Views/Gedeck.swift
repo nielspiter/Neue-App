@@ -34,22 +34,36 @@ struct Gedeckmasse: Equatable {
         durchmesser(stufe) + (stufe == .big ? -8 : 3)
     }
 
-    /// Abstand des Wortes von der Mitte nach unten: im freien Rand des Tellers, innen genau in der Mitte.
-    func textlage(_ stufe: Hunger) -> CGFloat {
+    /// Abstand der Wahlmarke von der Mitte nach unten: gleich unter dem nächstkleineren Teller, innen genau in der Mitte.
+    func markenlage(_ stufe: Hunger, hoehe: CGFloat) -> CGFloat {
         switch stufe {
-        case .big: return durchmesser(.normal) / 2 + 17
-        case .normal: return durchmesser(.light) / 2 + 20
+        case .big: return durchmesser(.normal) / 2 + 3 + hoehe / 2
+        case .normal: return durchmesser(.light) / 2 + 3 + hoehe / 2
         case .light: return 0
         }
     }
 
-    /// Breite, die das Wort dort im Rund des Tellers hat, mit 6 % Luft.
-    func textbreite(_ stufe: Hunger) -> CGFloat {
-        if stufe == .light { return durchmesser(.light) * 0.86 }
-        let radius: CGFloat = durchmesser(stufe) / 2 - 7
-        let tiefe: CGFloat = textlage(stufe) + 6
-        let halbeSehne: CGFloat = max(radius * radius - tiefe * tiefe, 0).squareRoot()
-        return 2 * halbeSehne * 0.94
+    /// Größte Breite, bei der die Marke mit ihren runden Enden ganz auf ihrem Teller und innerhalb des Rings liegt.
+    func markenbreite(_ stufe: Hunger, hoehe: CGFloat) -> CGFloat {
+        let ende: CGFloat = hoehe / 2
+        let luft: CGFloat = stufe == .big ? 7 : 4
+        let radius: CGFloat = durchmesser(stufe) / 2 - luft - ende
+        let tiefe: CGFloat = markenlage(stufe, hoehe: hoehe)
+        guard radius > tiefe else { return 0 }
+        return 2 * ((radius * radius - tiefe * tiefe).squareRoot() + ende)
+    }
+
+    /// Schriftgröße, bei der die Marke samt Haken auf ihren Teller passt.
+    func markenschrift(_ wort: String, _ stufe: Hunger, wunsch: CGFloat) -> CGFloat {
+        var groesse: CGFloat = min(wunsch, 23)
+        while groesse > 9 {
+            let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
+            let text: CGFloat = (wort as NSString).size(withAttributes: [.font: schrift]).width
+            let breite: CGFloat = text * 1.02 + groesse * Wahlmarke.zugabe
+            if breite <= markenbreite(stufe, hoehe: groesse * Wahlmarke.hoehe) { break }
+            groesse -= 0.5
+        }
+        return groesse
     }
 
     /// Höhen der Blöcke einer Seite: Das Tuch (Nummer 1) nimmt den Platz, den die anderen lassen.
@@ -108,9 +122,43 @@ struct Gedeckseite: Layout {
     }
 }
 
+/// Beschriftung eines Tellers als Wahlknopf: gewählt schwarz gefüllt mit Haken vor dem Wort, sonst weiß mit Umriss.
+/// Die Farben sind fest, denn sie liegt auch im Dunkeln auf weißem Porzellan. Alle Maße im Verhältnis zur Schrift.
+struct Wahlmarke: View {
+    static let hoehe: CGFloat = 1.65
+    /// Breite neben dem Wort: Rand links und rechts, Haken und Abstand.
+    static let zugabe: CGFloat = 2 * rand + haken + abstand
+    private static let rand: CGFloat = 0.5
+    private static let haken: CGFloat = 0.8
+    private static let abstand: CGFloat = 0.25
+
+    let wort: String
+    let groesse: CGFloat
+    let gewaehlt: Bool
+
+    var body: some View {
+        HStack(spacing: groesse * Self.abstand) {
+            if gewaehlt {
+                Image(systemName: "checkmark")
+                    .font(.system(size: groesse * 0.72, weight: .bold))
+                    .frame(width: groesse * Self.haken)
+            }
+            Text(wort)
+                .font(.system(size: groesse, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .foregroundStyle(gewaehlt ? Color.white : Farbe.schwarz)
+        .padding(.horizontal, groesse * Self.rand)
+        .frame(height: groesse * Self.hoehe)
+        .background(gewaehlt ? Farbe.schwarz : Color.white, in: Capsule())
+        .overlay { Capsule().strokeBorder(Farbe.schwarz.opacity(gewaehlt ? 1 : 0.6), lineWidth: 1.5) }
+    }
+}
+
 /// Das Gedeck auf dem Tuch: Antippen wählt den Hunger.
 struct Gedeck: View {
-    /// Die Schrift wächst mit, aber nur so weit, wie das Wort in den Rand seines Tellers passt.
+    /// Die Schrift wächst mit, aber nur so weit, wie die Marke auf ihren Teller passt.
     @ScaledMetric(relativeTo: .body) private var wortgroesse: CGFloat = 17
     let hunger: Hunger
     let onChoose: (Hunger) -> Void
@@ -124,54 +172,61 @@ struct Gedeck: View {
                 ForEach(Gedeckmasse.stapel) { stufe in
                     teller(stufe, masse)
                 }
+                // Über allen Tellern, damit kein Schatten darauf fällt. Der Tipp geht an den Teller darunter.
+                ForEach(Gedeckmasse.stapel) { stufe in
+                    marke(stufe, masse)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .clipped()
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(T("table.hunger"))
+    }
+
+    private func schrift(_ stufe: Hunger, _ masse: Gedeckmasse) -> CGFloat {
+        masse.markenschrift(stufe.tellerwort, stufe, wunsch: wortgroesse)
+    }
+
+    private func lage(_ stufe: Hunger, _ masse: Gedeckmasse) -> CGFloat {
+        masse.markenlage(stufe, hoehe: schrift(stufe, masse) * Wahlmarke.hoehe)
     }
 
     private func teller(_ stufe: Hunger, _ masse: Gedeckmasse) -> some View {
         let durchmesser: CGFloat = masse.durchmesser(stufe)
-        let lage: CGFloat = masse.textlage(stufe)
+        let tippstelle: CGFloat = 0.5 + lage(stufe, masse) / durchmesser
         return Button { onChoose(stufe) } label: {
             Gedeckteller(durchmesser: durchmesser, ring: stufe == hunger ? masse.ring(stufe) : nil)
-                .overlay { wort(stufe, masse).offset(y: lage) }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("table.hunger.a11y", stufe.title))
         .accessibilityAddTraits(stufe == hunger ? .isSelected : [])
         // Die Mitte aller Teller ist der kleinste: Ausgelöst wird darum dort, wo das Wort steht.
-        .accessibilityActivationPoint(UnitPoint(x: 0.5, y: 0.5 + lage / durchmesser))
+        .accessibilityActivationPoint(UnitPoint(x: 0.5, y: tippstelle))
         // Vorgelesen wird von wenig nach viel.
         .accessibilitySortPriority(Double(Gedeckmasse.stapel.firstIndex(of: stufe) ?? 0))
         .accessibilityIdentifier("table.plate.\(stufe.rawValue)")
     }
 
-    private func wort(_ stufe: Hunger, _ masse: Gedeckmasse) -> some View {
-        let groesse: CGFloat = Zeilenmass.groesse([stufe.title], wunsch: min(wortgroesse, 23), breite: masse.textbreite(stufe))
-        return Text(stufe.title)
-            .font(.system(size: groesse, weight: .semibold))
-            .lineLimit(1)
-            .fixedSize()
-            .foregroundStyle(Farbe.schwarz)
+    private func marke(_ stufe: Hunger, _ masse: Gedeckmasse) -> some View {
+        Wahlmarke(wort: stufe.tellerwort, groesse: schrift(stufe, masse), gewaehlt: stufe == hunger)
+            .offset(y: lage(stufe, masse))
     }
 }
 
-/// Ein Teller des Gedecks, gewählt mit Ring und Haken. Ring und Haken sind immer schwarz, denn sie liegen auf weißem Porzellan.
+/// Ein Teller des Gedecks. Gewählt ist seine sichtbare Fläche getönt und schwarz umrandet; die kleineren Teller darauf bleiben weiß.
 private struct Gedeckteller: View {
     let durchmesser: CGFloat
     let ring: CGFloat?
-    var haken: CGFloat = 28
 
     var body: some View {
         ZStack {
             Tellerfoto(foto: Tischbild.teller, durchmesser: durchmesser)
             if let ring {
+                Circle().fill(Farbe.schwarz.opacity(0.12)).frame(width: min(ring, durchmesser), height: min(ring, durchmesser))
                 Circle().strokeBorder(Farbe.schwarz, lineWidth: 3).frame(width: ring, height: ring)
-                Tellerhaken(groesse: haken).offset(x: ring * 0.354, y: -ring * 0.354)
             }
         }
         .frame(width: durchmesser, height: durchmesser)
@@ -189,7 +244,7 @@ struct GedeckKlein: View {
                 ZStack {
                     ForEach(Gedeckmasse.stapel) { stufe in
                         let durchmesser: CGFloat = Self.durchmesser(stufe)
-                        Gedeckteller(durchmesser: durchmesser, ring: stufe == hunger ? durchmesser - 2 : nil, haken: 22)
+                        Gedeckteller(durchmesser: durchmesser, ring: stufe == hunger ? durchmesser - 2 : nil)
                     }
                 }
             }

@@ -396,6 +396,9 @@
 "hunger.satz.light" = "Petite faim";
 "hunger.satz.normal" = "Faim normale";
 "hunger.satz.big" = "Grande faim";
+"hunger.teller.light" = "Petite";
+"hunger.teller.normal" = "Normale";
+"hunger.teller.big" = "Grande";
 "goal.satz.lighter" = "manger plus léger";
 "goal.satz.muscle" = "plus de protéines";
 "goal.satz.balanced" = "plaisir équilibré";

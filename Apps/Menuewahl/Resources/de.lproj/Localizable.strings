@@ -396,6 +396,9 @@
 "hunger.satz.light" = "Wenig Hunger";
 "hunger.satz.normal" = "Normaler Hunger";
 "hunger.satz.big" = "Großer Hunger";
+"hunger.teller.light" = "Wenig";
+"hunger.teller.normal" = "Normal";
+"hunger.teller.big" = "Sehr";
 "goal.satz.lighter" = "leichter essen";
 "goal.satz.muscle" = "mehr Eiweiß";
 "goal.satz.balanced" = "ausgewogen genießen";
