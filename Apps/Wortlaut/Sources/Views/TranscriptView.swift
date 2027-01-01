@@ -1225,7 +1225,7 @@ struct TranscriptView: View {
         Task { @MainActor in
             let result = await Rescue.retry(conversation, context: context)
             isRestoring = false
-            guard let done = result else { return }
+            guard let done = result, !conversation.isDeleted, conversation.modelContext != nil else { return }
             audioWaits = !done
             if done { player.load(conversation.audioURL, fallbackDuration: conversation.duration) } else { problem = T("rescue.waiting.body") }
             reload()

@@ -277,7 +277,8 @@ struct RootView: View {
         let mark = Removal.log.count
         Task { @MainActor in
             guard let better = await OnDeviceTitle.write(paragraphs, languageCode: language),
-                  !Removal.wasDeleted(id, since: mark), conversation.title == suggested else { return }
+                  !Removal.wasDeleted(id, since: mark), !conversation.isDeleted, conversation.modelContext != nil,
+                  conversation.title == suggested else { return }
             conversation.title = better
             try? context.save()
         }
