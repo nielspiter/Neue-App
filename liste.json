@@ -1,3 +1,1 @@
-[{"app":"Startbahn","zweig":"claude/pruef2-startbahn","fotos":true,"tests":"ja","namen":"10-verspaetet-umstieg-zu-kurz-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu,10-verspaetet-umstieg-zu-kurz-neu-dunkel"},
-{"app":"Rasenrat","zweig":"claude/pruef2-rasenrat","fotos":true,"tests":"ja","namen":"n-rasen,n-leer,n-winter,n-fertig,n-pl-winter,n-d-leer"},
-{"app":"GainPlate","zweig":"claude/pruef2-gainplate","fotos":true,"tests":"ja","namen":"93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"}]
+[{"app":"Notenpult","zweig":"claude/pruef2-notenpult","fotos":true,"tests":"ja","namen":"n01-pult-neu,n04-pult-neu-blatt-unsicher,n06-pult-neu-leer,n07-pult-neu-polnisch"}]
