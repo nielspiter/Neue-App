@@ -538,6 +538,7 @@
 "day.documents" = "dokumenty";
 "day.other" = "termin";
 "day.count" = "Pisma: %d";
+"day.weekFrom" = "Tydzień od %@";
 "over.today" = "Wyjaśnij dzisiaj";
 "over.day" = "Bezpieczny dzień (%@) minął.";
 "first.q.what" = "Co zawiera?";

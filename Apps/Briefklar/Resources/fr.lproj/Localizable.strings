@@ -538,6 +538,7 @@
 "day.documents" = "papiers";
 "day.other" = "délai";
 "day.count" = "Lettres : %d";
+"day.weekFrom" = "Semaine à partir du %@";
 "over.today" = "À régler aujourd’hui";
 "over.day" = "Le jour sûr (%@) est passé.";
 "first.q.what" = "Que dit-il ?";

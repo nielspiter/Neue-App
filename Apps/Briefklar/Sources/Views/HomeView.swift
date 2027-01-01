@@ -22,10 +22,12 @@ struct HomeView: View {
     /// Neue Gestaltung vor dem ersten Brief; sie gilt in jeder Schriftgröße.
     private var showsFirstSheet: Bool { LookVariant.shown(lookRaw) == .bold && cases.isEmpty }
 
+    private var showsFooter: Bool { isBold && !cases.isEmpty }
+
     var body: some View {
         let open: [LetterCase] = isBold ? Dringlichkeit.sorted(cases, now: today) : Letters.sortedOpen(cases, now: today)
-        // Ohne einen einzigen Tag im Zeitraum gibt es keinen Kalender, dann steht hier die bisherige Seite.
-        let board: FristKalender? = isBold ? FristKalender.board(open, now: today, maxWeeks: KalenderStart.weeks) : nil
+        // Ohne einen einzigen Brief mit Tag gibt es keinen Kalender, dann steht hier die bisherige Seite.
+        let board: FristKalender? = isBold ? FristKalender.board(open, now: today) : nil
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -36,7 +38,7 @@ struct HomeView: View {
                     } else if cases.isEmpty {
                         firstLetter
                     } else if let board {
-                        KalenderStart(items: open, board: board, freeText: freeText, onOpen: { path = $0 }, onShowAll: onShowAll)
+                        KalenderStart(items: open, board: board, onOpen: { path = $0 }, onShowAll: onShowAll)
                             .padding(.top, 10)
                     } else if let next = open.first {
                         NextLetter(item: next) { path = [.letter(next)] }.padding(.top, 14)
@@ -44,7 +46,7 @@ struct HomeView: View {
                     } else {
                         allDone
                     }
-                    if board == nil, !showsFirstSheet, let freeText {
+                    if !showsFooter, !showsFirstSheet, let freeText {
                         Text(freeText).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 32)
@@ -56,11 +58,11 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Neue Gestaltung: Die Fußzeile steht immer ganz über der Leiste. Auf dem iPhone SE kommt sie nach den Briefen.
-                if board != nil, !KalenderStart.isTight {
+                // Neue Gestaltung: Die Fußzeile steht immer ganz über der Leiste, auch ohne Kalender und auf dem iPhone SE.
+                if showsFooter {
                     KalenderFooter(freeText: freeText)
                         .padding(.horizontal, Post.margin)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, KalenderStart.isTight ? 4 : 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.surface)
                 }
@@ -177,17 +179,42 @@ struct NextLetter: View {
 
 /// Ein späterer Brief in zwei Zeilen: „Bis 24. Dez. 412 € zahlen.“, darunter Absender und Restzeit. Das Datum ist nur unterstrichen.
 struct LaterLetter: View {
+    /// Nur die neue Gestaltung weicht ab: auf schmalen iPhones knapper, auf großen größer.
+    enum Size {
+        case classic, standard, compact, roomy
+
+        var line: CGFloat { self == .roomy ? 26 : 24 }
+        var note: CGFloat {
+            switch self {
+            case .classic, .standard: return 17
+            case .compact: return 15.5
+            case .roomy: return 18
+            }
+        }
+        /// Abstand zum Pfeil. Enger, damit „Krankenkasse Muster, keine Frist gefunden“ in eine Zeile passt.
+        var chevronGap: CGFloat { self == .classic ? 10 : 5 }
+    }
+
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title2) private var lineSize: CGFloat = 24
-    @ScaledMetric(relativeTo: .body) private var noteSize: CGFloat = 17
+    @ScaledMetric private var lineSize: CGFloat
+    @ScaledMetric private var noteSize: CGFloat
     let item: LetterCase
+    private let chevronGap: CGFloat
     let onOpen: () -> Void
+
+    init(item: LetterCase, size: Size = .classic, onOpen: @escaping () -> Void) {
+        self.item = item
+        self.onOpen = onOpen
+        chevronGap = size.chevronGap
+        _lineSize = ScaledMetric(wrappedValue: size.line, relativeTo: .title2)
+        _noteSize = ScaledMetric(wrappedValue: size.note, relativeTo: .body)
+    }
 
     var body: some View {
         let headline = Headline(item, now: today, short: true)
         Button(action: onOpen) {
-            HStack(spacing: 10) {
+            HStack(spacing: chevronGap) {
                 VStack(alignment: .leading, spacing: 4) {
                     line(headline)
                     Text(headline.note).font(.post(fixed: min(noteSize, 34), strong: false)).foregroundStyle(Palette.soft)

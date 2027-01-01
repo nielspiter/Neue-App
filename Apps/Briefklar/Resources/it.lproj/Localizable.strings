@@ -538,6 +538,7 @@
 "day.documents" = "documenti";
 "day.other" = "scadenza";
 "day.count" = "Lettere: %d";
+"day.weekFrom" = "Settimana con inizio %@";
 "over.today" = "Chiarisci oggi";
 "over.day" = "Il giorno sicuro (%@) è passato.";
 "first.q.what" = "Che cosa dice?";

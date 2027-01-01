@@ -100,14 +100,9 @@ struct KalenderBrief: Equatable, Identifiable {
     }
 }
 
-/// Der Kalender auf dem Start: höchstens sechs ganze Wochen mit allen datierten Briefen, die hineinpassen.
+/// Der Kalender auf dem Start: zwei ganze Wochen ab der laufenden. Liegt der nächste Tag später, stehen dort die Woche von heute und die
+/// Woche dieses Tages, sichtbar getrennt (`hasGap`). Alles Weitere steht in der Liste.
 struct FristKalender: Equatable {
-    static let maxWeeks = 6
-    /// So viele Wochen zeigt der Start, damit darunter noch Briefe stehen; auf dem iPhone SE eine weniger. Spätere Fristen stehen in der Liste.
-    static let shownWeeks = 5
-    static let shownWeeksTight = 4
-    static let minWeeks = 2
-
     enum Mark: Equatable {
         case none
         /// Teil des durchgehenden Strichs von heute bis zur nächsten Frist (nur innerhalb einer Woche).
@@ -131,50 +126,66 @@ struct FristKalender: Equatable {
         var line = Line.none
     }
 
+    /// Immer zwei Wochen zu sieben Tagen.
     let weeks: [[Date]]
+    /// Zwischen den beiden Wochen fehlen Wochen: Die Seite trennt sie und nennt den Beginn der zweiten.
+    let hasGap: Bool
     let today: Date
     /// Briefe, deren Tag im gezeigten Zeitraum liegt.
     let letters: [KalenderBrief]
     /// Tag des Briefs in der Überschrift, wenn er im Kalender steht.
     let lead: Date?
+    /// Je gezeigtem Monat der erste Tag, unter dem Platz für den Monatsnamen ist (kein Brief, nicht „heute“).
+    let monthDays: Set<Date>
     private let isLeadEstimated: Bool
     private let calendar: Calendar
 
     /// - Parameter letters: alle datierten offenen Briefe.
     /// - Parameter leadID: der Brief in der Überschrift.
-    /// `nil`, wenn kein Tag in den Zeitraum fällt: Dann bleibt die Seite ohne Kalender.
-    init?(letters all: [KalenderBrief], leadID: UUID?, today now: Date, calendar: Calendar = TextLanguage.calendar, maxWeeks: Int = FristKalender.maxWeeks) {
+    /// `nil`, wenn kein Brief einen Tag hat: Dann bleibt die Seite ohne Kalender.
+    init?(letters all: [KalenderBrief], leadID: UUID?, today now: Date, calendar: Calendar = TextLanguage.calendar) {
         let today = calendar.startOfDay(for: now)
         let rows: [(day: Date, letter: KalenderBrief)] = all.map { (day: calendar.startOfDay(for: $0.day), letter: $0) }
+        let days: [Date] = rows.map { $0.day }
         let leadDay: Date? = rows.first { $0.letter.id == leadID }?.day
-        var first = Self.weekStart(today, calendar)
-        // Liegt die Überschrift schon zurück, beginnt der Kalender dort, wenn die nächste Frist trotzdem noch hineinpasst.
-        if let leadDay, leadDay < first {
-            let earlier = Self.weekStart(leadDay, calendar)
-            let coming: Date = rows.map { $0.day }.filter { $0 >= today }.min() ?? today
-            if Self.weekIndex(coming, from: first, calendar) >= maxWeeks || Self.weekIndex(coming, from: earlier, calendar) < maxWeeks,
-               Self.weekIndex(today, from: earlier, calendar) < maxWeeks {
-                first = earlier
-            }
+        // Der nächste kommende Tag muss zu sehen sein. Ist alles vorbei, der Tag der Überschrift, sonst der jüngste.
+        let coming: Date? = days.filter { $0 >= today }.min()
+        guard let focus: Date = coming ?? leadDay ?? days.max() else { return nil }
+        let current = Self.weekStart(today, calendar)
+        let following: Date = calendar.date(byAdding: .day, value: 7, to: current) ?? current
+        let wanted = Self.weekStart(focus, calendar)
+        let other: Date = wanted == current ? following : wanted
+        let starts: [Date] = [current, other].sorted()
+        let weeks: [[Date]] = starts.map { start in
+            (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start).map { calendar.startOfDay(for: $0) } }
         }
-        let shown = rows.filter { $0.day >= first && Self.weekIndex($0.day, from: first, calendar) < maxWeeks }
-        guard !shown.isEmpty else { return nil }
-        let last: Date = max(shown.map { $0.day }.max() ?? today, today)
-        let count: Int = max(Self.minWeeks, Self.weekIndex(last, from: first, calendar) + 1)
-        weeks = (0..<count).map { week in
-            (0..<7).compactMap { calendar.date(byAdding: .day, value: week * 7 + $0, to: first) }
-        }
+        let shownDays = Set(weeks.flatMap { $0 })
+        let shown = rows.filter { shownDays.contains($0.day) }
+        self.weeks = weeks
+        hasGap = (calendar.dateComponents([.day], from: starts[0], to: starts[1]).day ?? 7) > 7
         self.today = today
         self.calendar = calendar
         letters = shown.map { $0.letter }
+        monthDays = Self.monthDays(weeks, taken: Set(shown.map { $0.day } + [today]), calendar)
         let leadRow = shown.first { $0.letter.id == leadID }
         lead = leadRow?.day
         isLeadEstimated = leadRow?.letter.isEstimated ?? false
     }
 
     /// Kalender zu den sortierten offenen Briefen; der erste steht in der Überschrift.
-    static func board(_ open: [LetterCase], now: Date, maxWeeks: Int = FristKalender.maxWeeks) -> FristKalender? {
-        FristKalender(letters: open.compactMap { KalenderBrief($0, now: now) }, leadID: open.first?.id, today: now, maxWeeks: maxWeeks)
+    static func board(_ open: [LetterCase], now: Date) -> FristKalender? {
+        FristKalender(letters: open.compactMap { KalenderBrief($0, now: now) }, leadID: open.first?.id, today: now)
+    }
+
+    private static func monthDays(_ weeks: [[Date]], taken: Set<Date>, _ calendar: Calendar) -> Set<Date> {
+        var named: Set<Int> = []
+        var found: Set<Date> = []
+        for day in weeks.flatMap({ $0 }) where !taken.contains(day) {
+            // Zwei Wochen mit Abstand können in verschiedenen Jahren liegen.
+            let month: Int = calendar.component(.year, from: day) * 12 + calendar.component(.month, from: day)
+            if named.insert(month).inserted { found.insert(day) }
+        }
+        return found
     }
 
     /// Erster Tag der Woche nach der Einstellung des iPhones (Region), nicht fest Montag.
@@ -182,10 +193,6 @@ struct FristKalender: Equatable {
         let start = calendar.startOfDay(for: day)
         let weekday = calendar.component(.weekday, from: start)
         return calendar.date(byAdding: .day, value: -((weekday - calendar.firstWeekday + 7) % 7), to: start) ?? start
-    }
-
-    private static func weekIndex(_ day: Date, from first: Date, _ calendar: Calendar) -> Int {
-        (calendar.dateComponents([.day], from: first, to: day).day ?? 0) / 7
     }
 
     func letters(on day: Date) -> [KalenderBrief] {

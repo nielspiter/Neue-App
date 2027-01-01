@@ -270,6 +270,14 @@ enum ScreenshotSupport {
         return ""
         #endif
     }
+    /// `-shotHome later|done`: Start ohne Tag in den nächsten zwei Wochen oder ganz ohne offenen Brief.
+    static var home: String {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "shotHome") ?? ""
+        #else
+        return ""
+        #endif
+    }
     /// `-shotDeposit yes|no`: Antwort auf „Lag der Brief bei der Post?“
     static var deposit: ArrivalChoice.Answer { UserDefaults.standard.string(forKey: "shotDeposit").flatMap { ArrivalChoice.Answer(rawValue: $0) } ?? .open }
     /// `-shotLater 6`: Auf der Ankunftsseite ist schon ein Tag angetippt, so viele Tage nach dem Vorschlag.
@@ -569,11 +577,13 @@ enum ScreenshotSupport {
         if UserDefaults.standard.bool(forKey: "shotCleared") { tax.clearSuspicion() }
         // „Nach deiner Angabe“: Der Brief kam zwei Tage nach seinem Datum.
         if sample == "stated", let sent = tax.analysis?.letterDay(now: tax.createdAt) { tax.confirmReceipt(min(sent.addingTimeInterval(2 * 86_400), .now)) }
+        if home == "done" { tax.closedAt = .now }
         context.insert(tax)
         for (index, sample) in samples.enumerated() {
             let item = LetterCase(analysis: analysis(of: sample, from: demo), pages: [])
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3 - 4, to: .now) ?? .now
             if sample.isClosed { item.closedAt = Calendar.current.date(byAdding: .day, value: -14, to: .now) }
+            if home == "done" || (home == "later" && (sample.days ?? 99) < 21) { item.closedAt = item.closedAt ?? .now }
             context.insert(item)
         }
         try? context.save()

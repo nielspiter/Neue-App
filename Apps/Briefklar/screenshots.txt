@@ -113,6 +113,9 @@ light
 29n-sicher-vorbei-start-neu -shotStage 2 -seedDemo YES -shotSample payover -lookVariant bold
 22n-betrug-start-neu -shotStage 2 -seedDemo YES -shotSample qrcode -lookVariant bold
 24n-ohne-briefdatum-start-neu -shotStage 2 -seedDemo YES -shotSample undated -lookVariant bold
+02n-start-spaeter-neu -shotStage 2 -seedDemo YES -shotHome later -lookVariant bold
+02n-start-erledigt-neu -shotStage 2 -seedDemo YES -shotHome done -lookVariant bold
+15n-start-spaeter-neu-pl -shotStage 2 -seedDemo YES -shotHome later -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 15n-start-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 15n-sicher-vorbei-start-neu-pl -shotStage 2 -seedDemo YES -shotSample payover -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 15n-start-neu-us -shotStage 2 -seedDemo YES -lookVariant bold -briefklar.language en -AppleLanguages (en) -AppleLocale en_US

@@ -538,6 +538,7 @@
 "day.documents" = "papéis";
 "day.other" = "prazo";
 "day.count" = "Cartas: %d";
+"day.weekFrom" = "Semana a partir de %@";
 "over.today" = "Trate disto hoje";
 "over.day" = "O dia seguro (%@) já passou.";
 "first.q.what" = "O que diz?";

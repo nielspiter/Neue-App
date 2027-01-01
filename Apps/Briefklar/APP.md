@@ -42,10 +42,10 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 
 ## Neue Gestaltung zum Testen
 „Start“ gibt es zusätzlich mit Kalender (`Sources/Views/KalenderStart.swift`, Logik `Sources/FristKalender.swift`). Groß steht das Dringendste (`Dringlichkeit`): heute, dann „sicherer Tag vorbei, heute klären“,
-dann die nächsten drei Tage, dann eine bis zu 21 Tage verpasste Pflicht, dann die gewohnte Reihenfolge. Ist der sichere Tag vorbei, heißt die Überschrift „Heute klären“, darunter „Der sichere Tag (24. Dezember) ist vorbei.“ Der Kalender zeigt höchstens fünf ganze Wochen (iPhone SE vier) mit allen datierten Briefen darin, spätere stehen in der Liste; die Woche beginnt nach der
+dann die nächsten drei Tage, dann eine bis zu 21 Tage verpasste Pflicht, dann die gewohnte Reihenfolge. Ist der sichere Tag vorbei, heißt die Überschrift „Heute klären“, darunter „Der sichere Tag (24. Dezember) ist vorbei.“ Der Kalender zeigt zwei ganze Wochen ab der laufenden, spätere Fristen stehen nur in der Liste. Liegt der nächste Tag später, stehen dort die Woche von heute und die Woche dieses Tages, getrennt durch eine Linie mit „Woche ab 25. Januar“. Der Monat steht unter dem ersten freien Tag jedes Monats, vergangene Tage sind blasser. „Gratis-Briefe übrig“ und „Keine Rechtsberatung“ stehen immer fest über der Leiste. Die Woche beginnt nach der
 Region des iPhones. Voll gelb ist nur die nächste Frist, in derselben Woche mit heute verbunden; heute hat einen Ring, spätere Fristen sind unterstrichen, geschätzte gestrichelt, vergangene grau. Bei Warnzeichen steht „prüfen“ statt eines Betrags.
-Ohne Tag im Zeitraum und bei sehr großer Schrift gilt der bisherige Aufbau. Umschalten: Profil, letzte Zeile, nur in Testversionen
-(`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`; Sonderzustand `-shotSample payover`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Ohne Brief mit Tag und bei sehr großer Schrift gilt der bisherige Aufbau. Umschalten: Profil, letzte Zeile, nur in Testversionen
+(`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`; Sonderzustand `-shotSample payover`, `-shotHome later|done`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 Ebenfalls neu nur mit diesem Schalter (`Sources/Views/ErsterBrief.swift`), auch bei größter Schrift: **Start ohne Brief** (ein Blatt im Kamerarahmen mit den drei Fragen
 „Was steht drin? Bis wann? Was kannst du tun?“, antippbar) und **kein Brief erkannt** (eigenes Bild neben dem Beispielbrief, drei Handgriffe, neues Foto oder PDF).

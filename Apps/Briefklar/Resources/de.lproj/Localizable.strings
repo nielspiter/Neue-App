@@ -538,6 +538,7 @@
 "day.documents" = "Unterlagen";
 "day.other" = "Frist";
 "day.count" = "Briefe: %d";
+"day.weekFrom" = "Woche ab %@";
 "over.today" = "Heute klären";
 "over.day" = "Der sichere Tag (%@) ist vorbei.";
 "first.q.what" = "Was steht drin?";

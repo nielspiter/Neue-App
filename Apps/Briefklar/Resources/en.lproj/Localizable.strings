@@ -538,6 +538,7 @@
 "day.documents" = "papers";
 "day.other" = "deadline";
 "day.count" = "Letters: %d";
+"day.weekFrom" = "Week from %@";
 "over.today" = "Sort it out today";
 "over.day" = "The safe day (%@) has passed.";
 "first.q.what" = "What does it say?";

@@ -7,15 +7,18 @@ struct KalenderStart: View {
     /// Nach Dringlichkeit; der erste steht in der Überschrift.
     let items: [LetterCase]
     let board: FristKalender
-    /// „Gratis-Briefe übrig: 2“; `nil` mit Abo.
-    let freeText: String?
     let onOpen: ([Stop]) -> Void
     let onShowAll: () -> Void
 
     private static let limit = 5
     /// iPhone SE: kleinere Überschrift, flachere Wochen.
     static var isTight: Bool { UIScreen.main.bounds.height < 700 }
-    static var weeks: Int { isTight ? FristKalender.shownWeeksTight : FristKalender.shownWeeks }
+    /// Auf großen iPhones (Air, Plus, Pro Max) bleibt unter zwei Wochen Platz für größere Listeneinträge.
+    private static var letterSize: LaterLetter.Size {
+        let screen: CGSize = UIScreen.main.bounds.size
+        if screen.width < 390 { return .compact }
+        return screen.height >= 900 ? .roomy : .standard
+    }
 
     var body: some View {
         let isTight: Bool = Self.isTight
@@ -33,8 +36,7 @@ struct KalenderStart: View {
                 if let item = items.first(where: { $0.id == id }) { onOpen([.letter(item)]) }
             }
             .padding(.top, isTight ? 12 : 18)
-            others.padding(.top, 10)
-            if isTight { KalenderFooter(freeText: freeText).padding(.top, 24) }
+            others.padding(.top, isTight ? 4 : 14)
         }
     }
 
@@ -45,9 +47,10 @@ struct KalenderStart: View {
 
     private var others: some View {
         let rest: [LetterCase] = Array(items.dropFirst())
-        return VStack(alignment: .leading, spacing: 4) {
+        let size: LaterLetter.Size = Self.letterSize
+        return VStack(alignment: .leading, spacing: Self.isTight ? 4 : size == .roomy ? 20 : 8) {
             ForEach(rest.prefix(Self.limit)) { item in
-                LaterLetter(item: item) { onOpen([.letter(item)]) }
+                LaterLetter(item: item, size: size) { onOpen([.letter(item)]) }
             }
             if rest.count > Self.limit {
                 Button(T("home.all"), action: onShowAll).buttonStyle(.textLink)
@@ -147,9 +150,9 @@ private struct FristKalenderView: View {
     let isTight: Bool
     let onOpen: (UUID) -> Void
 
-    /// Bis vier Wochen 52 Punkt je Woche, darüber 48, auf dem SE 46.
+    /// 52 Punkt je Woche, auf dem SE 46.
     private var rowHeight: CGFloat {
-        let base: CGFloat = isTight ? 46 : board.weeks.count > 4 ? 48 : 52
+        let base: CGFloat = isTight ? 46 : 52
         let growth: CGFloat = max(0, min(numberSize, 28) - 22) + max(0, min(wordSize, 18) - 13.5)
         return base + growth * 1.2
     }
@@ -165,9 +168,30 @@ private struct FristKalenderView: View {
             .foregroundStyle(Palette.soft)
             .padding(.bottom, 4)
             .accessibilityHidden(true)
-            ForEach(board.weeks.indices, id: \.self) { index in row(index) }
+            ForEach(board.weeks.indices, id: \.self) { index in
+                if index == 1, board.hasGap { gap }
+                row(index)
+            }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// Hier fehlen Wochen: eine Linie und der Beginn der nächsten gezeigten Woche, damit beide nicht wie aufeinanderfolgend aussehen.
+    private var gap: some View {
+        let start: Date = board.weeks[1].first ?? board.today
+        let calendar = TextLanguage.calendar
+        let sameYear: Bool = calendar.component(.year, from: start) == calendar.component(.year, from: board.today)
+        return HStack(spacing: 10) {
+            Text(T("day.weekFrom", sameYear ? start.dayMonth : start.dayMonthYear))
+                .font(.post(fixed: min(wordSize, 18) + 1.5, strong: true))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+            Rectangle().fill(Palette.ring).frame(height: 1).accessibilityHidden(true)
+        }
+        .padding(.top, isTight ? 6 : 12)
+        .padding(.bottom, 4)
     }
 
     private func row(_ index: Int) -> some View {
@@ -219,18 +243,18 @@ private struct FristKalenderView: View {
         return parts.joined(separator: ". ")
     }
 
-    /// Das kleine Wort unter der Zahl: Betrag oder Uhrzeit, sonst „heute“, am Ersten der Monat.
+    /// Das kleine Wort unter der Zahl: Betrag oder Uhrzeit, sonst „heute“, am ersten freien Tag eines Monats sein Name.
     private func word(_ day: Date, _ here: [KalenderBrief]) -> String? {
         if here.count > 1 { return T("day.count", here.count) }
         if let only = here.first { return only.text }
         if board.isToday(day) { return T("deadline.today.appear") }
-        return TextLanguage.calendar.component(.day, from: day) == 1 ? day.formatted(AppLang.dateStyle().month(.abbreviated)) : nil
+        return board.monthDays.contains(day) ? day.formatted(AppLang.dateStyle().month(.abbreviated)) : nil
     }
 
-    /// Kräftig sind nur heute und Tage mit Brief; alle übrigen Tage sind gleich grau.
+    /// Kräftig sind nur heute und Tage mit Brief. Kommende Tage sind grau, vergangene ohne Brief blasser.
     private func color(_ style: FristKalender.DayStyle, hasLetter: Bool) -> Color {
         if style.isFilled || style.isOnBand { return Palette.markerInk }
-        if style.isPast { return Palette.soft }
+        if style.isPast { return hasLetter ? Palette.soft : Palette.ring }
         return hasLetter || style.hasRing ? Palette.ink : Palette.soft
     }
 
@@ -249,6 +273,8 @@ private struct FristKalenderView: View {
                 Text(small).font(.post(fixed: min(wordSize, 18), strong: isStrong))
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
+                    // Der Monatsname bleibt auch unter einem vergangenen Tag gut lesbar.
+                    .foregroundStyle(style.isPast ? Palette.soft : color(style, hasLetter: !here.isEmpty))
                     .padding(.horizontal, style.hasRing ? 1 : 4)
             }
         }
