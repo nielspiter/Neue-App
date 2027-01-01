@@ -700,6 +700,9 @@ final class NachpruefungTests: XCTestCase {
         let due = try moment(5, 17)
         XCTAssertTrue(DentistPlan.isDue(due, now: try moment(5, 10)))
         XCTAssertFalse(DentistPlan.isDue(due, now: try moment(4, 23)))
+        // Der Plan sagt dasselbe.
+        XCTAssertEqual(PlanView.dentistText(due: due, isEstimate: false, now: try moment(5, 10)), T("plan.dentist.soon"))
+        XCTAssertNotEqual(PlanView.dentistText(due: due, isEstimate: false, now: try moment(4, 23)), T("plan.dentist.soon"))
     }
 
     /// „5-7“ liest Excel als Datum, und ohne Kennung werden Umlaute zu Zeichensalat.

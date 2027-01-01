@@ -19,9 +19,12 @@ struct PlanView: View {
 
     /// Nur mit bekanntem Termin (Fragebogen noch einmal beantwortet); sonst fragt „Heute“ nach dem ersten Foto danach.
     private var dentistDetail: String? {
-        guard let due = DentistPlan.upcoming else { return nil }
-        guard due > .now else { return T("plan.dentist.soon") }
-        return T("plan.dentist.detail", DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate))
+        DentistPlan.upcoming.map { Self.dentistText(due: $0, isEstimate: DentistPlan.isEstimate) }
+    }
+
+    nonisolated static func dentistText(due: Date, isEstimate: Bool, now: Date = .now) -> String {
+        if DentistPlan.isDue(due, now: now) { return T("plan.dentist.soon") }
+        return T("plan.dentist.detail", DentistPlan.monthText(due, isEstimate: isEstimate))
     }
 
     var body: some View {
