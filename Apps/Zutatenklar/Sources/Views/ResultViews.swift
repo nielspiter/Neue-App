@@ -104,13 +104,15 @@ struct ScanResultScreen: View {
             return
         }
         Task { @MainActor in
-            new.labelWords = await LabelReader.read(data)
+            let words = await LabelReader.read(data)
+            guard !new.isGone else { return }
+            new.labelWords = words
             persist()
             if check == nil { check = new }
         }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_500_000_000)
-            if check == nil { check = new }
+            if check == nil, !new.isGone { check = new }
         }
     }
 

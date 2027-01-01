@@ -374,7 +374,15 @@ struct AskMakerSheet: View {
         context.sichernOderMelden()
         Achievements.evaluate(context: context, badges: badges)
         Task { @MainActor in
+            guard !check.isGone else { return }
+            _ = AnswerReminder.identifier(for: check)
+            let reminderID = check.reminderID
             let planned = await AnswerReminder.schedule(for: check)
+            // Inzwischen gelöscht? Dann auch die Erinnerung weg, ohne die Prüfung noch einmal zu lesen.
+            guard !check.isGone else {
+                AnswerReminder.cancel(reminderID: reminderID)
+                return
+            }
             // Inzwischen zurückgenommen? Dann auch die Erinnerung wieder weg.
             guard check.askedMakerAt != nil else {
                 AnswerReminder.cancel(for: check)
