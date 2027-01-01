@@ -191,6 +191,11 @@ struct DoctorHint {
 
     init?(_ check: HairCheck) { self.init(check.analysis, symptoms: check.typedSymptoms, declined: check.declinedSymptoms) }
 
+    /// Plötzlicher Ausfall aus dem Fragebogen, solange kein anderer Hinweis auf die Praxis dasteht.
+    static func onsetNote(beside hint: DoctorHint?, plan: HairPlan?, now: Date = .now) -> String? {
+        hint == nil ? plan?.onsetNote(now: now) : nil
+    }
+
     var title: String { facts.isEmpty ? T("doctor.question") : T("doctor.title") }
     var text: String { (facts + [question].compactMap { $0 }).joined(separator: " ") }
     /// Für den geteilten Text: ohne die Frage, sie richtet sich an die Person selbst.

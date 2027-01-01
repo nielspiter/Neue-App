@@ -87,6 +87,10 @@ struct HairResultView: View {
                 .disabled(saved)
                 .padding(.top, top)
         }
+        // Aus dem Fragebogen: plötzlicher Ausfall. Steht bei jedem Ergebnis, aber nie neben einem anderen Hinweis auf die Praxis.
+        if let text = DoctorHint.onsetNote(beside: doctorHint, plan: planStore.plan) {
+            DoctorNote(text: text).padding(.top, top)
+        }
     }
 
     /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die Beispielbilder aller Bereiche zeigen, passend zur Auswertung.
@@ -147,9 +151,6 @@ struct HairResultView: View {
                     // Der Hinweis auf die Praxis hängt nicht davon ab, ob das Foto gelungen ist.
                     if analysis.issue != "looks_underage" {
                         doctorSection(top: 8)
-                        if doctorHint == nil, let text = planStore.plan?.onsetNote() {
-                            DoctorNote(text: text).padding(.top, 8)
-                        }
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)

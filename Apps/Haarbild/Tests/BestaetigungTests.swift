@@ -427,6 +427,10 @@ final class BestaetigungTests: XCTestCase {
         XCTAssertEqual(p.onsetNote(now: day(90, from: start)), T("doctor.sudden.past"))
         XCTAssertNotEqual(p.onsetPrompt(now: day(90, from: start)), p.onsetPrompt(now: start))
         XCTAssertNil(plan(["onset": "years"], start: start).onsetNote(now: start))
+        // Auf der Ergebnisseite: allein ja, neben einem anderen Hinweis nicht doppelt.
+        XCTAssertEqual(DoctorHint.onsetNote(beside: nil, plan: p, now: start), T("doctor.sudden"))
+        XCTAssertNil(DoctorHint.onsetNote(beside: DoctorHint(nil, symptoms: [.pain]), plan: p, now: start))
+        XCTAssertNil(DoctorHint.onsetNote(beside: nil, plan: nil, now: start))
     }
 
     // MARK: K7 Löschen
