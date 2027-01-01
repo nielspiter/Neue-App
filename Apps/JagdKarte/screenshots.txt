@@ -10,6 +10,7 @@ light
 03-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.dusk system
 04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.dusk system
 05-strecke -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
+02v-karte-vergleich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -lookVariant bold -jk.dusk system
 06-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
 07-karte-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 12-einstieg-ausprobieren -shotStage 1 -jk.dusk system
