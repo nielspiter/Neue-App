@@ -1,65 +1,51 @@
 [
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-dunkel,04n-ergebnis-neu-groesste-schrift"
+  "namen": "n2-neu-gefahr,n7-neu-ergebnis,ne-neu-ergebnis-geraten,ng-neu-ergebnis-foto,ni-neu-ergebnis-lang,nm-neu-ergebnis-pl"
  },
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Startbahn",
+  "zweig": "claude/pruef2-startbahn",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-start,02n-start-neu,02n-start-neu-pl,02n-neu-unsicher,02n-neu-heute-faellig,08n-start-neu-dunkel"
+  "namen": "10-verspaetet-umstieg-zu-kurz-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu,07-heute-boarding-in-5-min-neu"
  },
  {
-  "app": "Wohnidee",
-  "zweig": "claude/pruef2-wohnidee",
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,48n-start-voll-neu,48n-start-ueber-budget-neu,48n-pl-start-voll-neu"
+  "namen": "03-wache-neu,03-wache-neu-pl,03-wache-neu-viele-preise,03-wache-neu-groesste-schrift,04-wache-treffer-neu"
  },
  {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": true,
   "tests": "ja",
-  "namen": "22-heute-letzte-neu,22-heute-letzte-neu-dunkel,22-heute-letzte-neu-pl"
+  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-moeglich,3n-ergebnis-neu-unlesbar,3n-ergebnis-neu-alle-allergene,9n-pl-kein-treffer-neu"
  },
  {
-  "app": "Wiederwert",
-  "zweig": "claude/pruef2-wiederwert",
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
   "fotos": true,
   "tests": "ja",
-  "namen": "3-start,privat-w01n-start-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w02n-teil-alles-da-neu,privat-w01n-start-12-teile-polnisch-neu"
+  "namen": "02n-heute-neu,02n-heute-neu-ein-check,02n-heute-neu-deutlich-lichter,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter"
  },
  {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
-  "fotos": false,
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
+  "fotos": true,
   "tests": "ja",
-  "namen": ""
+  "namen": "02n-start-winzige-bereiche"
  },
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
-  "fotos": false,
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": true,
   "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Briefklar",
-  "zweig": "claude/pruef2-briefklar",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
+  "namen": "02n-garage-neu,02cn-garage-stopp-neu"
  }
 ]
