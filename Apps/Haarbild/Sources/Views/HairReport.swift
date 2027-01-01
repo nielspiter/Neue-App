@@ -68,7 +68,13 @@ enum HairReport {
             }
         }
         pdf.closePDF()
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        // Bei vollem Speicher liegt eine angefangene Datei da: kein halber Bericht für die Praxis.
+        return isComplete(url, pages: pages.count) ? url : nil
+    }
+
+    /// Lässt sich das PDF öffnen und hat es alle Seiten?
+    static func isComplete(_ url: URL, pages: Int) -> Bool {
+        CGPDFDocument(url as CFURL)?.numberOfPages == pages
     }
 
     /// Berichte enthalten Fotos: beim Start, vor jedem neuen Bericht und bei „Alle Daten löschen“ aufräumen.

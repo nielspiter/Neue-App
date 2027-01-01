@@ -541,6 +541,12 @@ struct HairResultView: View {
         let main = ImagePrep.resized(source.first ?? first, maxSide: 1280).jpegData(compressionQuality: 0.75)
         // Alle Zonen in guter Größe: sie werden später übereinander verglichen.
         let extras = source.dropFirst().prefix(2).compactMap { ImagePrep.resized($0, maxSide: 1280).jpegData(compressionQuality: 0.75) }
+        // Fehlt ein Foto, nicht still ohne es sichern: Das Ergebnis bleibt mit allen Fotos offen.
+        guard main != nil, extras.count == source.dropFirst().prefix(2).count else {
+            Haptics.warning()
+            saveFailed = true
+            return
+        }
         let check = HairCheck(date: resultDate, photo: main, extraPhotos: Array(extras), analysis: analysis)
         if isChanged {
             check.changes = changes.map(\.rawValue).joined(separator: ",")

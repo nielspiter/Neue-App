@@ -362,6 +362,8 @@ struct ImportPhotosSheet: View {
               let image = ImagePrep.downsampled(data: data, maxSide: 1600),
               let jpeg = image.jpegData(compressionQuality: 0.8) else {
             failed = true
+            // Dasselbe Foto lässt sich so gleich noch einmal antippen.
+            items[zone] = nil
             return
         }
         photos[zone] = jpeg

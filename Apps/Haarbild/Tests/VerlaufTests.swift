@@ -465,6 +465,15 @@ final class VerlaufTests: XCTestCase {
         withExtendedLifetime(container) {}
     }
 
+    /// Voller Speicher: Eine angefangene Datei geht nicht als Bericht hinaus.
+    func testHalfWrittenReportIsNotShared() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("halb-\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertFalse(HairReport.isComplete(url, pages: 1))
+        try Data("%PDF-1.3".utf8).write(to: url)
+        XCTAssertFalse(HairReport.isComplete(url, pages: 1))
+    }
+
     func testAskSheetSendsOnlyWhatWasTyped() {
         XCTAssertTrue(AskSheet.additions(question: "  ", fact: "\n").isEmpty)
         let sent = AskSheet.additions(question: " Schuppen? ", fact: "")
