@@ -469,7 +469,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(LogbookStats.make([f]).flights, 1)
         f.disruptionRaw = Eu261.Disruption.cancellation.rawValue
         XCTAssertEqual(LogbookStats.make([f]).flights, 0)
-        XCTAssertTrue(LogbookStats.csv([f]).contains(",cancelled"))
+        XCTAssertTrue(LogbookStats.csv([f], locale: Locale(identifier: "en_US")).contains(",cancelled"))
         f.rerouted = true
         XCTAssertEqual(LogbookStats.make([f]).flights, 1)
     }

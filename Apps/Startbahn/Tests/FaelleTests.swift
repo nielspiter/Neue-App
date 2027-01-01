@@ -439,7 +439,7 @@ final class FaelleTests: XCTestCase {
             XCTAssertTrue(ohne.paragraphs[3].contains(250.0.money()), code)
         }
         b.replacedBy = UUID()
-        XCTAssertTrue(LogbookStats.csv([b]).contains(",missed"))
+        XCTAssertTrue(LogbookStats.csv([b], locale: Locale(identifier: "en_US")).contains(",missed"))
     }
 
     // MARK: Größte Schrift

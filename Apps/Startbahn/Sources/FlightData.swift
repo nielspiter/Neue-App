@@ -193,8 +193,10 @@ struct LogbookStats: Equatable {
         return s
     }
 
-    /// Tabelle zum Teilen (Komma-getrennt, UTF-8). Zeiten in UTC, damit sie eindeutig sind.
-    static func csv(_ flights: [Flight]) -> String {
+    /// Tabelle zum Teilen (UTF-8). Zeiten in UTC, damit sie eindeutig sind.
+    /// Mit Dezimalkomma trennt das Semikolon, sonst das Komma: So öffnet Excel die Tabelle in der jeweiligen Region in Spalten.
+    static func csv(_ flights: [Flight], locale: Locale = .current) -> String {
+        let separator: Character = locale.decimalSeparator == "," ? ";" : ","
         let iso = ISO8601DateFormatter()
         /// Flugtag am Abflugort, wie er auf der Buchung steht.
         func localDay(_ f: Flight) -> String {
@@ -206,13 +208,16 @@ struct LogbookStats: Equatable {
         func q(_ text: String) -> String {
             // Was mit = + - @ beginnt, läse eine Tabelle als Formel.
             let s = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
-            return s.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s
+            return s.contains(where: { $0 == separator || $0 == "\"" || $0.isNewline }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s
         }
-        var lines = ["date,flight,from,to,departure_utc,arrival_utc,km,minutes,aircraft,seat,status"]
+        var lines = [["date", "flight", "from", "to", "departure_utc", "arrival_utc", "km", "minutes", "aircraft", "seat", "status"]
+            .joined(separator: String(separator))]
         for f in flights.filter({ !$0.isSample }).sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
-            lines.append([localDay(f), f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
-                          f.distanceKm.map { String(Int($0.rounded())) } ?? "", String(f.durationMinutes), q(f.aircraft),
-                          q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.isGrounded ? "denied" : f.isMissed ? "missed" : f.statusRaw].joined(separator: ","))
+            let km: String = f.distanceKm.map { String(Int($0.rounded())) } ?? ""
+            let status: String = f.isCancelled ? FlightStatus.cancelled.rawValue : f.isGrounded ? "denied" : f.isMissed ? "missed" : f.statusRaw
+            let cells: [String] = [localDay(f), q(f.number), q(f.origin), q(f.destination), iso.string(from: f.departure), iso.string(from: f.arrival),
+                                   km, String(f.durationMinutes), q(f.aircraft), q(f.seat), status]
+            lines.append(cells.joined(separator: String(separator)))
         }
         return lines.joined(separator: "\n") + "\n"
     }

@@ -116,8 +116,8 @@ final class Runde14Tests: XCTestCase {
     /// In der Tabelle zum Teilen stand er als „scheduled“.
     func testDeniedFlightInTheTable() {
         let (a, b) = reise()
-        XCTAssertTrue(LogbookStats.csv([a]).contains(",denied"))
-        XCTAssertFalse(LogbookStats.csv([b]).contains(",denied"))
+        XCTAssertTrue(LogbookStats.csv([a], locale: Locale(identifier: "en_US")).contains(",denied"))
+        XCTAssertFalse(LogbookStats.csv([b], locale: Locale(identifier: "en_US")).contains(",denied"))
     }
 
     /// Eine Ankunft mit dem Ersatz muss auch bei „Nicht mitgenommen“ zu keinem Plan passen.

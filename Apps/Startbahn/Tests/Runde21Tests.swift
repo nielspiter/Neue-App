@@ -198,9 +198,24 @@ final class Runde21Tests: XCTestCase {
     func testSharedTableIsSafeToOpen() {
         let f = flug("OS111", "VIE", "FRA", wien(1, 6, 50), 85)
         f.seat = "=1+1"
-        let csv = LogbookStats.csv([f])
+        let csv = LogbookStats.csv([f], locale: Locale(identifier: "en_US"))
         XCTAssertTrue(csv.contains(",'=1+1,"), csv)
         XCTAssertEqual(Array(LogbookFile(csv: csv).data.prefix(3)), [0xEF, 0xBB, 0xBF])
+    }
+
+    /// Deutsches Excel trennt Spalten am Semikolon; mit Komma stand alles in einer Spalte.
+    func testSharedTableOpensInColumnsInEveryRegion() {
+        let f = flug("OS111", "VIE", "FRA", wien(1, 6, 50), 85)
+        f.seat = "12A; Fenster, \"vorn\""
+        f.aircraft = "A320\r\nneo"
+        let german = LogbookStats.csv([f], locale: Locale(identifier: "de_DE"))
+        XCTAssertTrue(german.hasPrefix("date;flight;from;to;"), german)
+        XCTAssertTrue(german.contains(";OS111;VIE;FRA;"), german)
+        XCTAssertTrue(german.contains(";85;\"A320\r\nneo\";\"12A; Fenster, \"\"vorn\"\"\";"), german)
+        let american = LogbookStats.csv([f], locale: Locale(identifier: "en_US"))
+        XCTAssertTrue(american.hasPrefix("date,flight,from,to,"), american)
+        XCTAssertTrue(american.contains(",OS111,VIE,FRA,"), american)
+        XCTAssertTrue(american.contains(",\"12A; Fenster, \"\"vorn\"\"\","), american)
     }
 
     /// Gelöscht, während die Erinnerungen noch eingetragen werden: Danach ist keine mehr geplant.

@@ -190,7 +190,7 @@ final class FlightTests: XCTestCase {
         XCTAssertEqual(s.flights, 2) // annullierter Flug zählt nicht, kommende nicht
         XCTAssertTrue(s.airports.contains("PMI"))
         XCTAssertGreaterThan(s.km, 3000)
-        let csv = LogbookStats.csv(flights)
+        let csv = LogbookStats.csv(flights, locale: Locale(identifier: "en_US"))
         XCTAssertTrue(csv.hasPrefix("date,flight,from,to"))
         XCTAssertEqual(csv.split(separator: "\n").count, flights.count + 1)
     }
