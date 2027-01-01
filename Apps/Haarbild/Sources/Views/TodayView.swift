@@ -635,7 +635,11 @@ struct TodayView: View {
         if StoryNotes.isPracticeRow(line, story) {
             AdviceRow(title: T("advice.practice"), detail: T("advice.practice.d"), lead: lead, isSmall: isSmall)
         } else if line == T("treat.keep") {
-            AdviceRow(title: T("advice.treat"), detail: T("advice.treat.d"))
+            // Eine Linie trennt die beiden Ratschläge: erst die Praxis, dann die Behandlung.
+            VStack(spacing: isSmall ? 8 : 12) {
+                Hairline()
+                AdviceRow(title: T("advice.treat"), detail: T("advice.treat.d"))
+            }
         } else {
             let isAdvice: Bool = story.map { StoryNotes.isUrgent(line, $0) } ?? false
             AdviceText(text: line, isAdvice: isAdvice)
