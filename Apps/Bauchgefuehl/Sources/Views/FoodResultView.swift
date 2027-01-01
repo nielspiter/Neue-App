@@ -29,6 +29,7 @@ struct FoodResultView: View {
     @State private var showCorrection = false
     @State private var saveFailed = false
     @State private var looksUp = false
+    @State private var showsSources = false
     /// Höhe der festen Leiste unten.
     @State private var barHeight: CGFloat = 0
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
@@ -61,6 +62,8 @@ struct FoodResultView: View {
     var body: some View {
         GeometryReader { proxy in
             let top: CGFloat = proxy.safeAreaInsets.top
+            let air: CGFloat = isBold ? PlateSize.air(top) : 0
+            let inset: CGFloat = top + 52 + air
             let isSmall: Bool = PlateSize.isSmall(proxy.size.height)
             let plate: CGFloat = PlateSize.plate(proxy.size.height)
             let page: CGFloat = proxy.size.height + top
@@ -68,14 +71,14 @@ struct FoodResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if showsResult {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
-                                           topInset: top + 52, rise: PlateSize.rise, isSmall: isSmall, plate: plate,
-                                           viewport: hidesBar ? page : page - barHeight,
-                                           next: hidesBar ? page + proxy.safeAreaInsets.bottom : 0,
-                                           peek: hidesBar ? .infinity : 130, isDemo: isDemo)
-                        more.padding(.horizontal, Pass.side).padding(.top, 24)
+                                           topInset: inset, rise: PlateSize.rise, isSmall: isSmall, plate: plate,
+                                           viewport: hidesBar ? page : page - barHeight - Self.edge,
+                                           next: hidesBar ? page + proxy.safeAreaInsets.bottom : page - barHeight,
+                                           isDemo: isDemo, tail: tail)
+                        if tail.isEmpty { more.padding(.horizontal, Pass.side).padding(.top, 24) }
                     } else if showsHelp {
                         UnreadableHelp(photo: shownPhoto, note: analysis.note, isFood: analysis.isFood,
-                                       topInset: top + 52, plate: isSmall ? min(plate, 116) : plate, isSmall: isSmall)
+                                       topInset: inset, plate: isSmall ? min(plate, 116) : plate, isSmall: isSmall)
                     } else {
                         Group { if needsConfirmation { confirmCard } else { unusable } }
                             .padding(.horizontal, Pass.side)
@@ -86,10 +89,12 @@ struct FoodResultView: View {
                 }
                 .padding(.bottom, 20)
             }
-            .scrollIndicators(.hidden)
+            // Passt nicht alles ins erste Bild, zeigt der Rollbalken kurz, dass es weitergeht.
+            .scrollIndicators(isBold ? .automatic : .hidden)
+            .scrollIndicatorsFlash(onAppear: isBold)
             .clearTop()
             .ignoresSafeArea(edges: .top)
-            .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2) }
+            .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2 + air) }
             .safeAreaInset(edge: .bottom) {
                 if !isLarge, !hidesBar {
                     actions.background(Pass.background).overlay(alignment: .top) { softEdge }
@@ -118,11 +123,14 @@ struct FoodResultView: View {
         }
     }
 
+    /// Höhe des weichen Übergangs; im ersten Bild endet der Text darüber.
+    private static let edge: CGFloat = 16
+
     /// Weicher Übergang über dem Knopf: Beim Rollen wird keine Zeile hart durchgeschnitten.
     private var softEdge: some View {
         LinearGradient(colors: [Pass.background.opacity(0), Pass.background], startPoint: .top, endPoint: .bottom)
-            .frame(height: 16)
-            .offset(y: -16)
+            .frame(height: Self.edge)
+            .offset(y: -Self.edge)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -155,6 +163,46 @@ struct FoodResultView: View {
                 }
             }
             BauchSourceNote()
+        }
+    }
+
+    /// Neue Gestaltung: derselbe Inhalt in einzelnen Blöcken. Im ersten Bild endet die Seite so immer mit einem ganzen Block.
+    /// Erst der Schutz, dann die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
+    private var tail: [AnyView] {
+        guard isBold, !isLarge else { return [] }
+        var blocks: [AnyView] = []
+        if analysis.caffeineMg > 0 { blocks.append(AnyView(caffeineCard.padding(.top, 24))) }
+        if hidesBar, canSave {
+            blocks.append(AnyView(Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()).padding(.top, 20)))
+        }
+        blocks.append(AnyView(protection.padding(.top, 20)))
+        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle()).padding(.top, 12)))
+        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())))
+        if verdict >= .avoid, let support = core.config.legal.support {
+            blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())))
+        }
+        blocks.append(AnyView(sources))
+        return blocks
+    }
+
+    private var protection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("disclaimer.midwife"))
+            Text(T("disclaimer.noMedication"))
+        }
+        .font(Pass.body(15, relativeTo: .subheadline))
+        .foregroundStyle(Pass.ink)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var sources: some View {
+        if showsSources {
+            Text(T("disclaimer.sources")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        } else {
+            Button(T("week.source.show")) { showsSources = true }.buttonStyle(PassLinkStyle())
         }
     }
 
@@ -286,8 +334,9 @@ struct CheckDetailContent: View {
     var viewport: CGFloat = .infinity
     /// Siehe `WholeBlocks`.
     var next: CGFloat = 0
-    var peek: CGFloat = .infinity
     var isDemo = false
+    /// Nur neue Gestaltung: was nach den Zutaten kommt, als einzelne Blöcke.
+    var tail: [AnyView] = []
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
     @State private var showsFitting = false
@@ -330,7 +379,7 @@ struct CheckDetailContent: View {
     /// Neue Gestaltung: Teller, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
     private var wideBody: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WholeBlocks(viewport: viewport, next: next, peek: peek) {
+            WholeBlocks(viewport: viewport, next: next) {
                 wideHeader
                 // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
                 if hasTodo { wideBlock(isSmall ? 12 : 20) { whatToDo } }
@@ -338,13 +387,16 @@ struct CheckDetailContent: View {
                 wideBlock(isSmall ? 10 : 16) { estimate.fixedSize(horizontal: false, vertical: true) }
                 // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
                 wideBlock(24) { itemStart }
+                Group { itemRest }.padding(.horizontal, Pass.side)
+                // Je Abschnitt, damit ohne Abschnitte keine Lücke bleibt.
+                Group { furtherSections }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Pass.side)
+                    .padding(.top, 20)
+                ForEach(Array(tail.enumerated()), id: \.offset) { _, block in
+                    block.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Pass.side)
+                }
             }
-            itemRest.padding(.horizontal, Pass.side)
-            // Je Abschnitt, damit ohne Abschnitte keine Lücke bleibt.
-            Group { furtherSections }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Pass.side)
-                .padding(.top, 20)
         }
     }
 
@@ -382,7 +434,15 @@ struct CheckDetailContent: View {
         }
     }
 
-    private var safer: String { focus?.saferOption ?? "" }
+    /// Der bessere Weg zur strengsten Zutat. Neue Gestaltung: Steht er wörtlich schon im Grund darüber, kommt er nicht ein zweites Mal.
+    private var safer: String {
+        let text: String = focus?.saferOption ?? ""
+        if isBold, !isMenu, open == nil, !text.isEmpty, reason.contains(text) { return "" }
+        return text
+    }
+
+    /// Neue Gestaltung: Grund und Rat dieser Zutat stehen oben, in der Liste genügen Name, Risiko und Quelle. Nicht bei Speisekarten.
+    private func isToldAbove(_ item: FoodItem) -> Bool { isBold && !isMenu && focus?.name == item.name }
     /// Der Satz, was jetzt zu tun ist. Nach „Weiß ich nicht“ steht er schon oben bei der Frage.
     private var todo: String? {
         if editable, doesNotKnow { return nil }
@@ -424,7 +484,7 @@ struct CheckDetailContent: View {
         if isBold {
             if hasTodo { PassRule().padding(.bottom, isSmall ? 2 : 8) }
             if !analysis.checkYourself.isEmpty {
-                Text(T("result.check.title")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                Text(T("result.check.title")).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(analysis.checkYourself.enumerated()), id: \.offset) { _, line in
                     Text(line).font(Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
@@ -459,15 +519,16 @@ struct CheckDetailContent: View {
 
     // MARK: Kopf
 
-    /// Neue Gestaltung: Teller vor dem Bauch, darunter Urteil, Frage und Antworten über die ganze Breite. „Passt“ steht neben dem Teller.
+    /// Neue Gestaltung: Teller und Name, darunter Urteil, Frage und Antworten über die ganze Breite. Bei jeder Stufe gleich.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     private var wideHeader: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PlateHeader(photo: photo, isInside: verdict == .ok, top: topInset - rise, plate: plate, title: verdict == .ok ? headlineText : nil)
+            PlateHeader(photo: photo, top: topInset - rise, plate: plate, name: analysis.dishName,
+                        note: isDemo ? coreText("demo.pill") : "", clearance: rise)
             VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
                 VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
-                    wideHeadline
+                    BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36])
                     riskLine
                 }
                 explanation
@@ -479,15 +540,6 @@ struct CheckDetailContent: View {
 
     private var headlineText: String { T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)) }
     private var dishLine: String { isDemo ? "\(analysis.dishName) · \(coreText("demo.pill"))" : analysis.dishName }
-
-    private var wideHeadline: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(dishLine).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
-                .lineLimit(isDemo ? nil : 2)
-                .fixedSize(horizontal: false, vertical: true)
-            if verdict != .ok { BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36]) }
-        }
-    }
 
     private var questionFont: Font {
         // In den größten Schriften so groß wie die Überschrift: Die Frage ist dann die Hauptsache der Seite.
@@ -544,7 +596,7 @@ struct CheckDetailContent: View {
                 if verdict == .ok {
                     Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
                 }
-                Text(reason).font(Pass.body(verdict == .ok ? 15 : 16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                Text(reason).font(Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -678,22 +730,26 @@ struct CheckDetailContent: View {
         }
     }
 
+    /// Jede Zeile ist ein eigener Block von `WholeBlocks`: Keine wird vom Knopf durchgeschnitten.
+    @ViewBuilder
     private var itemRest: some View {
-        let rest: [FoodItem] = Array(listed.dropFirst())
-        return PassGroup {
-            if !rest.isEmpty {
-                PassRule()
-                rows(rest)
-            }
-            if foldsSettled {
+        ruledRows(Array(listed.dropFirst()))
+        if foldsSettled {
+            VStack(spacing: 0) {
                 PassRule()
                 settledToggle
-                if showsFitting {
-                    PassRule()
-                    rows(settled)
-                }
             }
-            if !raisesWash { washHint }
+            if showsFitting { ruledRows(settled) }
+        }
+        if !raisesWash { washHint }
+    }
+
+    private func ruledRows(_ list: [FoodItem]) -> some View {
+        ForEach(Array(list.enumerated()), id: \.offset) { _, item in
+            VStack(alignment: .leading, spacing: 0) {
+                PassRule()
+                itemRow(item).padding(.vertical, 14)
+            }
         }
     }
 
@@ -762,9 +818,9 @@ struct CheckDetailContent: View {
                 } else if level != .ok, let risk = RiskName.text(item.risk) {
                     Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
                 }
-                if !why.isEmpty { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
+                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
                 if isUnlisted, item.name == selfCheckName { selfCheck }
-                if !item.saferOption.isEmpty {
+                if !item.saferOption.isEmpty, !isToldAbove(item) {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 }

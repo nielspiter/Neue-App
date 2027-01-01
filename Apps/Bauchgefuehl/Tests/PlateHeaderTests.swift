@@ -17,40 +17,32 @@ final class PlateHeaderTests: XCTestCase {
         XCTAssertEqual(PlateSize.plate(2000), 200)
     }
 
-    /// Außen berührt der Bauch genau den Ring des Tellers, bei „Passt“ reicht er um ihn herum. Der Kopf bleibt unter der Uhr,
-    /// neben den Tasten und nimmt höchstens ein Drittel der Seite.
+    /// Der Teller hält Abstand zur Uhr und zu den Tasten, nimmt höchstens ein Drittel der Seite und lässt dem Namen Platz.
     func testHeaderIsLowAndClearOfTheButtons() {
         let phones: [(width: CGFloat, height: CGFloat, top: CGFloat, bottom: CGFloat)] = [
             (375, 647, 20, 0), (375, 728, 50, 34), (393, 759, 59, 34), (420, 810, 68, 34), (440, 860, 62, 34)
         ]
         for phone in phones {
+            let name = "\(phone.width) × \(phone.height)"
             let plate: CGFloat = PlateSize.plate(phone.height)
-            for isInside in [false, true] {
-                let belly = ResultBelly(isInside: isInside, plate: plate, top: phone.top + 52 - PlateSize.rise)
-                let name = "\(phone.width) × \(phone.height), innen \(isInside)"
-                let left: CGFloat = belly.plateX(width: phone.width)
-                let apex: CGFloat = belly.apexX(width: phone.width)
-                XCTAssertEqual(apex, isInside ? left + plate + 17 : left - 5, accuracy: 0.5, name)
-                let box: CGRect = belly.path(in: CGRect(x: 0, y: 0, width: phone.width, height: 400)).boundingRect
-                XCTAssertEqual(box.maxX, apex, accuracy: 0.5, name)
-                XCTAssertGreaterThanOrEqual(box.minY, phone.top, name)
-                let page: CGFloat = phone.top + phone.height + phone.bottom
-                XCTAssertLessThanOrEqual(box.maxY, page / 3, name)
-                // Linke runde Taste: 44 breit, 72 vom rechten Rand.
-                let dx: CGFloat = phone.width - 94 - (left + plate / 2)
-                let dy: CGFloat = belly.apexY - (phone.top + 24)
-                XCTAssertGreaterThan((dx * dx + dy * dy).squareRoot(), plate / 2 + PlateSize.ring + 22 + 6, name)
-            }
+            let plateTop: CGFloat = phone.top + 52 + PlateSize.air(phone.top) - PlateSize.rise
+            XCTAssertGreaterThanOrEqual(plateTop - PlateSize.ring, phone.top + (phone.top < 30 ? 10 : 0), name)
+            let page: CGFloat = phone.top + phone.height + phone.bottom
+            XCTAssertLessThanOrEqual(plateTop + plate + PlateSize.ring, page / 3, name)
+            // Zwei runde Tasten, je 44 breit, 8 dazwischen.
+            let buttonsLeft: CGFloat = phone.width - Pass.side - 96
+            XCTAssertGreaterThan(buttonsLeft - PlateSize.plateRight(plate), 20, name)
+            XCTAssertGreaterThan(phone.width - Pass.side - PlateSize.plateRight(plate) - PlateSize.gap, 140, name)
         }
+        XCTAssertEqual(PlateSize.air(0), 0, "noch nicht gemessen")
     }
 
-    /// Ohne feste Leiste beginnt Verschobenes erst unter dem Home-Balken; über einer Leiste genügt der Anfang eines Blocks.
+    /// Ohne feste Leiste beginnt Verschobenes erst unter dem Home-Balken.
     func testListStartsWholeOrBelowThePage() {
         XCTAssertEqual(WholeBlocks.tops([700, 200, 50], viewport: 800, next: 834).tops, [0, 834, 1034])
         XCTAssertEqual(WholeBlocks.tops([800, 200], viewport: 800, next: 834).tops, [0, 834], "Beginnt nie im Streifen am Home-Balken")
         XCTAssertEqual(WholeBlocks.tops([600, 200], viewport: 800, next: 834).tops, [0, 600])
-        XCTAssertEqual(WholeBlocks.tops([650, 200], viewport: 800, peek: 130).tops, [0, 650])
-        XCTAssertEqual(WholeBlocks.tops([700, 200], viewport: 800, peek: 130).tops, [0, 800])
+        XCTAssertEqual(WholeBlocks.tops([650, 200], viewport: 800).tops, [0, 800], "Über einer festen Leiste ebenso")
     }
 
     /// Jede Stufe für die Bildschirmfotos ist wirklich diese Stufe und hat einen Satz, was zu tun ist.

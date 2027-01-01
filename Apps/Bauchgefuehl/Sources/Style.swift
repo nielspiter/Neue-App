@@ -371,17 +371,15 @@ struct WholeBlocks: Layout {
     let viewport: CGFloat
     /// Wo ein verschobener Block beginnt, falls der Bildschirm noch tiefer reicht (Streifen am Home-Balken).
     var next: CGFloat = 0
-    /// Rollt der Inhalt unter einer festen Leiste weiter, genügt es, wenn so viel vom Anfang eines Blocks zu sehen ist.
-    var peek: CGFloat = .infinity
 
     /// Obere Kanten der Blöcke und die ganze Höhe.
-    static func tops(_ heights: [CGFloat], viewport: CGFloat, next: CGFloat = 0, peek: CGFloat = .infinity) -> (tops: [CGFloat], total: CGFloat) {
+    static func tops(_ heights: [CGFloat], viewport: CGFloat, next: CGFloat = 0) -> (tops: [CGFloat], total: CGFloat) {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         let start: CGFloat = max(viewport, next)
         for height in heights {
             // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
-            let isCut = y > 0 && y < start && y + min(height, peek) > viewport + 0.5
+            let isCut = y > 0 && y < start && y + height > viewport + 0.5
             if isCut && height <= viewport { y = start }
             tops.append(y)
             y += height
@@ -396,11 +394,11 @@ struct WholeBlocks: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         let width: CGFloat = proposal.width ?? ideal
-        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport, next: next, peek: peek).total)
+        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport, next: next).total)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport, next: next, peek: peek).tops
+        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport, next: next).tops
         for (index, subview) in subviews.enumerated() {
             subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
                           proposal: ProposedViewSize(width: bounds.width, height: nil))

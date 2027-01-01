@@ -25,11 +25,13 @@
 >   (`bauch.knowsGrip`). VoiceOver: einstellbar. Tipp in den Bauch öffnet die Woche, dort steht „kein Maß für deinen Bauch“.
 > - **Frühe Wehen:** genau die Regel des Wehen-Timers (`ContractionMath.advice == .early`) und die vorhandenen Schutztexte, dazu die letzten vier Wehen.
 >   Ohne eingetragene Nummer heißt der Knopf „Nummer eintragen“.
-> - **Foto-Ergebnis** (`Views/PlateHeader.swift`, Runde 21): Teller neben Teilen und Schließen, höchstens ein Drittel der Seite; er wartet vor dem Bauch (eine ruhige
->   Rundung), bei „Passt“ liegt er darin und das Urteil steht daneben. Darunter Urteil, Risiko, Frage, Antworten
->   und ohne Rollen der Satz, was zu tun ist; der Teller wird auf kleinen iPhones dafür kleiner (`PlateSize`). Fett ist dort nur ein Satz.
->   „Zutaten im Blick“ beginnt mit ganzer erster Zeile oder unter der sichtbaren Seite (`WholeBlocks`). „Rohes gut waschen“ steht beim Rat, bei „Lieber nicht“
->   bei den Zutaten. „Ohne Antwort speichern“ steht unter den Zutaten. Stufen zum Ansehen: `-shotResult ok|avoid|ask|many`.
+> - **Foto-Ergebnis** (`Views/PlateHeader.swift`): Das Foto führt, als Teller auf der Kante des Textes, höchstens ein Drittel der Seite; daneben der Name des
+>   Gerichts, darüber Teilen und Schließen. Kein Bauch auf dieser Seite. Darunter bei jeder Stufe gleich: Urteil, Risiko, Grund oder Frage mit Antworten, der
+>   Satz, was zu tun ist. Der Teller wird auf kleinen iPhones kleiner (`PlateSize`), dort bleibt Luft unter der Statusleiste (`PlateSize.air`).
+>   Grund und Rat der strengsten Zutat stehen nur einmal, oben; in der Liste hat sie Name, Risiko und Quelle. Nach den Zutaten: Schutzhinweise in Tinte,
+>   Berichtigen, Noch etwas prüfen, „Quellen“ (Antippen). Jede Zeile ist ein Block von `WholeBlocks`: Im ersten Bild schneidet der Knopf nichts an.
+>   „Rohes gut waschen“ steht beim Rat, bei „Lieber nicht“ bei den Zutaten. „Ohne Antwort speichern“ steht unter den Zutaten.
+>   Stufen zum Ansehen: `-shotResult ok|avoid|ask|many`.
 > - **Foto ohne Urteil:** erst „nicht essen“, dann drei Schritte zum besseren Foto, dazu „Ohne Foto nachschlagen“. Beispiel: `-shotScan YES -shotUnreadable YES`.
 > - **Bisheriger Aufbau:** ohne Termin und in den Bedienungshilfen-Schriftgrößen.
 

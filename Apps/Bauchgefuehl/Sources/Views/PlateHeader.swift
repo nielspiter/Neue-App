@@ -3,7 +3,7 @@ import PhotoCore
 
 // Neue Gestaltung des Foto-Ergebnisses (`LookVariant.bold`): Das Bild steht oben, der Text darunter hat die ganze Breite.
 
-/// Maße des Kopfes: höchstens ein Drittel der Seite. Das Foto führt, der Bauch daneben bleibt klein.
+/// Maße des Kopfes: höchstens ein Drittel der Seite. Das Foto führt, daneben steht nur, was erkannt wurde.
 enum PlateSize {
     /// Sichtbare Höhe ohne Uhr und Home-Balken; darunter liegen iPhone SE und mini.
     static func isSmall(_ height: CGFloat) -> Bool { height > 0 && height < 740 }
@@ -17,67 +17,83 @@ enum PlateSize {
 
     /// Weißer Rand um das Foto.
     static let ring: CGFloat = 5
-    /// So viel Bauch bleibt bei „Passt“ um den Teller.
-    static let margin: CGFloat = 12
     /// Der Teller steht neben Teilen und Schließen statt darunter: So weit rückt er unter den Platz der Tasten hinauf.
     static let rise: CGFloat = 46
+    /// Abstand zwischen Teller und Text.
+    static let gap: CGFloat = 14
+
+    /// iPhones ohne Aussparung haben eine niedrige Statusleiste: Dort bleibt darunter Luft, sonst klebt der Kopf an der Uhr.
+    static func air(_ safeTop: CGFloat) -> CGFloat { safeTop > 0 && safeTop < 30 ? 10 : 0 }
+
+    /// Rechte Kante des Tellers mit Ring; links beginnt er auf der Kante des Textes.
+    static func plateRight(_ plate: CGFloat) -> CGFloat { Pass.side + plate + 2 * ring }
 }
 
-/// Teller und Bauch als Kopf der Seite. Was passt, liegt im Bauch, daneben steht das Urteil; alles andere wartet davor.
+/// Kopf der Seite: das Foto als Teller auf der Kante des Textes, daneben der Name des Gerichts. Das Urteil steht darunter über die ganze Breite.
 struct PlateHeader: View {
     let photo: UIImage?
-    let isInside: Bool
     /// Oberkante des Bildes.
     let top: CGFloat
     let plate: CGFloat
-    /// Urteil neben dem Teller; nur bei „Passt“, dort ist es kurz.
-    var title: String?
+    /// Was erkannt wurde; ohne Namen steht der Teller allein.
+    var name: String = ""
+    /// Zweite, leise Zeile („Beispiel“).
+    var note: String = ""
+    /// So viel Platz brauchen Teilen und Schließen rechts über dem Namen.
+    var clearance: CGFloat = 0
 
     var body: some View {
-        let belly = ResultBelly(isInside: isInside, plate: plate, top: top)
-        VStack(spacing: 0) {
-            Color.clear.frame(height: belly.plateTop)
-            HStack(spacing: PlateSize.ring + PlateSize.margin + 14) {
-                PlatePhoto(image: photo, size: plate, ring: PlateSize.ring)
-                if let title {
-                    BigVerdict(text: title, sizes: [44, 36, 30])
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+        HStack(alignment: .center, spacing: PlateSize.ring + PlateSize.gap) {
+            PlatePhoto(image: photo, size: plate, ring: PlateSize.ring)
+            if !name.isEmpty || !note.isEmpty {
+                DishName(name: name, note: note).padding(.top, clearance)
             }
-            .padding(.leading, isInside ? Pass.side + PlateSize.ring : 0)
-            .padding(.trailing, isInside ? Pass.side : 0)
-            .frame(maxWidth: .infinity, alignment: isInside ? .leading : .center)
-            .frame(height: plate)
-            .padding(.bottom, isInside ? PlateSize.margin + 8 : 14)
         }
-        .background { belly.fill(Pass.belly).clipped().accessibilityHidden(true) }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, Pass.side + PlateSize.ring)
+        .padding(.trailing, Pass.side)
+        .padding(.top, top)
+        .padding(.bottom, PlateSize.gap)
     }
 }
 
-/// Der Bauch neben dem Teller: eine einzige ruhige Rundung vom Seitenrand, so hoch wie der Teller. Sie berührt ihn genau
-/// oder trägt ihn („Passt“).
-struct ResultBelly: Shape {
-    let isInside: Bool
-    let plate: CGFloat
-    let top: CGFloat
+/// Name neben dem Teller, so groß, dass kein Wort mitten im Wort umbricht. Lange Namen enden mit „…“, jede Zutat steht unten einzeln.
+private struct DishName: View {
+    let name: String
+    let note: String
 
-    private var room: CGFloat { isInside ? PlateSize.margin : 0 }
-    var plateTop: CGFloat { top + room }
-    var apexY: CGFloat { plateTop + plate / 2 }
-    var half: CGFloat { plate / 2 + room }
-
-    func plateX(width: CGFloat) -> CGFloat { isInside ? Pass.side + PlateSize.ring : (width - plate) / 2 }
-
-    /// Weiteste Stelle: außen am Ring des Tellers, oder mit etwas Luft um ihn herum.
-    func apexX(width: CGFloat) -> CGFloat {
-        let left: CGFloat = plateX(width: width)
-        return isInside ? left + plate + PlateSize.ring + PlateSize.margin : left - PlateSize.ring
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            lines(17).frame(minWidth: widest(17), idealWidth: widest(17), maxWidth: .infinity, alignment: .leading)
+            lines(15).frame(minWidth: widest(15), idealWidth: widest(15), maxWidth: .infinity, alignment: .leading)
+            lines(12).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 
-    func path(in rect: CGRect) -> Path {
-        let reach: CGFloat = apexX(width: rect.width)
-        // Die linke Hälfte liegt außerhalb der Seite.
-        return Path(ellipseIn: CGRect(x: rect.minX - reach, y: rect.minY + apexY - half, width: reach * 2, height: half * 2))
+    private func lines(_ size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !name.isEmpty {
+                Text(name).font(Pass.body(size, bold: true)).foregroundStyle(Pass.ink).lineLimit(3)
+            }
+            if !note.isEmpty {
+                Text(note).font(Pass.body(size - 3)).foregroundStyle(Pass.mute)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Das längste Wort mit etwas Luft.
+    private func widest(_ size: CGFloat) -> CGFloat {
+        let bold: CGFloat = Self.longest(name, TextMass.scaled(size), .semibold)
+        let plain: CGFloat = Self.longest(note, TextMass.scaled(size - 3), .regular)
+        return ceil(max(bold, plain) * 1.06)
+    }
+
+    private static func longest(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
+        let words: [String] = text.split(separator: " ").map(String.init)
+        return words.map { TextMass.width($0, size, weight) }.max() ?? 0
     }
 }
 
@@ -117,7 +133,7 @@ struct UnreadableHelp: View {
             if typeSize.isAccessibilitySize {
                 Color.clear.frame(height: topInset + 8)
             } else {
-                PlateHeader(photo: photo, isInside: false, top: topInset, plate: plate)
+                PlateHeader(photo: photo, top: topInset, plate: plate)
             }
             VStack(alignment: .leading, spacing: isSmall ? 10 : 14) {
                 Text(T("result.unusable.title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
