@@ -132,9 +132,11 @@ extension Preisskala {
     }
 }
 
-/// Unter dem Brett die Preisspanne: kleinster und größter Preis unter den Enden des Blaus, leise am Rand 0 und das Ende der Skala.
+/// Unter dem Brett die Preisspanne: kleinster und größter Preis unter den Enden des Blaus, kleiner am Rand 0 und das Ende der Skala.
 /// Darunter, solange der Zustand vom Foto gewählt ist, „wie auf dem Foto“.
 struct Brettskala: View {
+    /// Abstand der Zahlen zum Brett.
+    static let luft: CGFloat = 8
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
@@ -153,24 +155,52 @@ struct Brettskala: View {
                 preis(wert.low, skala.currency, farbe)
                 preis(wert.high, skala.currency, farbe).opacity(wert.low < wert.high ? 1 : 0)
                 if hatWort {
-                    Text(T("vitrine.photo")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    Text(T("vitrine.photo")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
                         .opacity(stage == eigene ? 1 : 0)
                 }
             }
             .monospacedDigit()
+            .overlay(alignment: .top) {
+                // Von den Kanten des Blaus hinunter zu ihren Zahlen: So gehört jede Zahl sichtbar zu einem Ende.
+                Kantenstriche(von: teil.von, bis: teil.bis).fill(Inv.stamp)
+                    .frame(height: Self.luft + 3).offset(y: -Self.luft)
+            }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: stage)
             .accessibilityHidden(true)
         }
     }
 
     private func rand(_ value: Double, _ currency: String) -> some View {
-        Text(Geld.format(value, currency: currency)).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+        Text(Geld.format(value, currency: currency)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
             .lineLimit(1).minimumScaleFactor(0.5)
     }
 
     private func preis(_ value: Double, _ currency: String, _ farbe: Color) -> some View {
-        Text(Geld.format(value, currency: currency)).font(InvFont.text(17, weight: .semibold)).foregroundStyle(farbe)
+        Text(Geld.format(value, currency: currency)).font(InvFont.text(19, weight: .semibold)).foregroundStyle(farbe)
             .lineLimit(1).minimumScaleFactor(0.5)
+    }
+}
+
+/// Zwei kurze Striche, bündig mit den Enden des Blaus an der Vorderkante des Bretts.
+struct Kantenstriche: Shape {
+    static let dicke: CGFloat = 2
+    var von: CGFloat
+    var bis: CGFloat
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(von, bis) }
+        set {
+            von = newValue.first
+            bis = newValue.second
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let ort = Preisteil.kanten(von: von, bis: bis, breite: rect.width)
+        var path = Path()
+        path.addRect(CGRect(x: rect.minX + ort.links, y: rect.minY, width: Self.dicke, height: rect.height))
+        path.addRect(CGRect(x: rect.minX + ort.rechts - Self.dicke, y: rect.minY, width: Self.dicke, height: rect.height))
+        return path
     }
 }
 

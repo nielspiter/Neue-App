@@ -283,7 +283,7 @@ struct FindResultView: View {
             actions.padding(.vertical, 12)
             kiHinweis
             if !gefunden.isEmpty {
-                KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: true).padding(.top, 12).id("klaerung")
+                KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: true, gegliedert: true).padding(.top, 12).id("klaerung")
             }
             Brettbuehne(foto: StueckFoto(image: image), analysis: analysis, stage: stage).frame(height: 200).padding(.top, 16)
             skalaUndSchalter
@@ -310,7 +310,7 @@ struct FindResultView: View {
                 Zustandsschalter(stufen: stufen, eigene: Valuation.conditionStage(analysis.condition), auswahl: $stage)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, Brettskala.luft)
     }
 
     /// Was im ersten Bild unter dem Brett steht. `muster` = dieselben Zeilen zugeklappt und unsichtbar, nur zum Messen.
@@ -320,9 +320,9 @@ struct FindResultView: View {
             if !gefunden.isEmpty {
                 // Der Hinweis zur Behörde wird nie ausgeblendet, auch wenn er einmal nicht ganz ins erste Bild passt.
                 if muster {
-                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false).padding(.top, 12)
+                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false, gegliedert: true).padding(.top, 12)
                 } else {
-                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false).padding(.top, 12).id("klaerung")
+                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false, gegliedert: true).padding(.top, 12).id("klaerung")
                 }
             }
             if let bekannt { bekanntZeile(bekannt).nurGanz(bis: kante) }

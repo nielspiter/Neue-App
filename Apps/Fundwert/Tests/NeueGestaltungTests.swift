@@ -105,6 +105,28 @@ final class NeueGestaltungTests: XCTestCase {
         }
     }
 
+    /// Die Striche stehen bündig unter den Enden des Blaus, die Zahlen mittig darunter.
+    func testTicksJoinTheBlueAndItsPrices() {
+        let rand = CGRect(x: 0, y: 0, width: 380, height: 11)
+        let striche = Kantenstriche(von: 0.25, bis: 2.0 / 3).path(in: rand).boundingRect
+        let blau = Preisteil.kanten(von: 0.25, bis: 2.0 / 3, breite: 380)
+        XCTAssertEqual(striche.minX, blau.links, accuracy: 0.01)
+        XCTAssertEqual(striche.maxX, blau.rechts, accuracy: 0.01)
+        let ort = Kantenpreise.orte(von: 0.25, bis: 2.0 / 3, breite: 380, klein: 60, gross: 60)
+        XCTAssertEqual(ort.klein + 30, blau.links, accuracy: 0.01)
+        XCTAssertEqual(ort.gross + 30, blau.rechts, accuracy: 0.01)
+    }
+
+    /// Der Hinweis zur Behörde ist gegliedert, aber Wort für Wort derselbe.
+    func testClearingHintKeepsEveryWord() throws {
+        for option in FundLanguage.options {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: option.id, ofType: "lproj"), option.id)
+            let text: String = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "clear.lead", value: nil, table: nil)
+            XCTAssertEqual(KlaerungBlock.saetze(text).count, 2, option.id)
+            XCTAssertEqual(KlaerungBlock.saetze(text).joined(separator: " "), text, option.id)
+        }
+    }
+
     func testScaleWordStaysOnTheBoard() {
         XCTAssertEqual(Spannenzeile.wort(mitte: 0.5, breite: 380, wort: 100), 140)
         XCTAssertEqual(Spannenzeile.wort(mitte: 0.05, breite: 380, wort: 100), 0)

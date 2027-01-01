@@ -7,12 +7,15 @@ struct KlaerungBlock: View {
     let gefunden: [Klaerung.Befund]
     /// Leer = nur lesen (in der vollständigen Einschätzung).
     var freigabe: Binding<String>?
+    /// Neue Gestaltung des Ergebnisses: größer, über die ganze Breite und jeder Satz für sich.
+    private let gegliedert: Bool
     @State private var showGuide = false
     /// Zugeklappt stehen Titel, Grund und Bitte da; aufgeklappt auch die zuständige Stelle, der Leitfaden und die Antworten.
     @State private var auf: Bool
 
-    init(gefunden: [Klaerung.Befund], freigabe: Binding<String>? = nil, startsOpen: Bool = true) {
+    init(gefunden: [Klaerung.Befund], freigabe: Binding<String>? = nil, startsOpen: Bool = true, gegliedert: Bool = false) {
         self.gefunden = gefunden
+        self.gegliedert = gegliedert
         self.freigabe = freigabe
         _auf = State(initialValue: startsOpen)
     }
@@ -38,7 +41,7 @@ struct KlaerungBlock: View {
 
     private func hinweis(_ arten: [Klaerung]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Button { withAnimation(.easeOut(duration: 0.2)) { auf.toggle() } } label: { kopf(arten) }
+            Button { withAnimation(.easeOut(duration: 0.2)) { auf.toggle() } } label: { if gegliedert { absaetze(arten) } else { kopf(arten) } }
                 .buttonStyle(.plain)
                 .accessibilityValue(auf ? T("inv.section.open") : T("inv.section.closed"))
             if auf {
@@ -81,6 +84,36 @@ extension KlaerungBlock {
                 .rotationEffect(.degrees(auf ? 180 : 0)).accessibilityHidden(true)
         }
         .contentShape(Rectangle())
+    }
+
+    /// Dieselben Worte wie `kopf`: Titel und Grund, darunter erst die Bitte, dann was bis dahin gilt.
+    fileprivate func absaetze(_ arten: [Klaerung]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Circle().fill(Inv.warn).frame(width: 9, height: 9).accessibilityHidden(true)
+                Text(T("clear.title")).font(InvFont.text(17, weight: .semibold))
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
+                    .rotationEffect(.degrees(auf ? 180 : 0)).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(arten.map(\.name).joined(separator: " · "))
+                ForEach(Self.saetze(T("clear.lead")), id: \.self) { Text($0) }
+            }
+            .font(InvFont.text(16, relativeTo: .callout))
+            .padding(.leading, 17)
+        }
+        .foregroundStyle(Inv.ink)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    /// Einzelne Sätze, jeder mit seinem Punkt; kein Wort geht verloren.
+    static func saetze(_ text: String) -> [String] {
+        let teile: [String] = text.components(separatedBy: ". ")
+        return teile.enumerated().map { index, teil in index < teile.count - 1 ? teil + "." : teil }
     }
 }
 
