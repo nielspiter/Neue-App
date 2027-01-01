@@ -62,6 +62,13 @@ struct MowPage: Equatable {
     /// Die Warnung vor einer giftigen Pflanze geht vor, damit sie nie erst auf der nächsten Seite steht.
     var follow: Row? { open.first(where: \.isAlarm) ?? open.first }
 
+    /// Die Überschrift zum Befund, „Moos, kahle Stellen“. Ausgerechtes Moos steht dort nicht mehr, sonst sähe die Arbeit ungetan aus.
+    func verdict(_ analysis: LawnAnalysis) -> String? {
+        let isRaked = done.contains { $0.id.hasSuffix("advice.rake") }
+        let left = analysis.problems.filter { !(isRaked && $0.kind == "moss") }
+        return left.isEmpty ? nil : LawnProblem.list(Array(left.prefix(2)))
+    }
+
     static func make(_ book: LawnBook, wholeLawn: Bool) -> MowPage {
         var page = thisMonth(book, wholeLawn: wholeLawn)
         if page.open.isEmpty { page.next = nextMonth(book) }
@@ -250,7 +257,7 @@ enum MowMarks {
 
     /// Abstand der Schilder zum Rand des Fotos.
     static let inset: CGFloat = 8
-    /// Abstand von „Neues Foto“ und „Beispiel“ zum Rand.
+    /// Abstand von „Beispiel“ und Mäher zum Rand.
     static let edge: CGFloat = 12
 
     /// Nur Stellen aus dem Befund. „Schatten“ ist hier nur dann eine Fundstelle, wenn er selbst das Problem ist.
@@ -262,8 +269,8 @@ enum MowMarks {
         }
     }
 
-    /// Lage des ganzen Fotos, wenn es den Rahmen füllt. Der Ausschnitt rückt so, dass die Fundstellen über dem Knopf unten liegen.
-    static func imageRect(_ image: CGSize, in frame: CGSize, marks: [PhotoMark], pill: CGFloat, clearBottom: CGFloat) -> CGRect {
+    /// Lage des ganzen Fotos, wenn es den Rahmen füllt. Der Ausschnitt rückt so, dass die Fundstellen in der Mitte liegen.
+    static func imageRect(_ image: CGSize, in frame: CGSize, marks: [PhotoMark], pill: CGFloat) -> CGRect {
         guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: frame) }
         let scale: CGFloat = max(frame.width / image.width, frame.height / image.height)
         let width: CGFloat = image.width * scale
@@ -272,7 +279,7 @@ enum MowMarks {
         let ys = marks.map { CGFloat($0.y) * height }
         let edge: CGFloat = inset + pill / 2
         let x = offset(xs, length: width, room: frame.width, middle: frame.width / 2, edge: edge)
-        let y = offset(ys, length: height, room: frame.height, middle: (frame.height - clearBottom) / 2, edge: edge)
+        let y = offset(ys, length: height, room: frame.height, middle: frame.height / 2, edge: edge)
         return CGRect(x: x, y: y, width: width, height: height)
     }
 

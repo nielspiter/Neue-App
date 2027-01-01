@@ -85,6 +85,21 @@ final class MowPageTests: XCTestCase {
         XCTAssertEqual(Set(page.open.map(\.id)).count, page.open.count)
     }
 
+    /// Oben steht der Befund. Ausgerechtes Moos verschwindet daraus, der Rest bleibt.
+    func testVerdictNamesWhatIsStillOpen() throws {
+        var found = analysis(["moss", "bare_patches"])
+        found.problems = [LawnProblem(kind: "moss", severity: "medium", title: "Moos", causes: []),
+                          LawnProblem(kind: "bare_patches", severity: "medium", title: "Kahle Stellen", causes: [])]
+        let before = MowPage.make(book(found, now: day(9, 10)), wholeLawn: false)
+        XCTAssertEqual(before.verdict(found), LawnProblem.list(found.problems))
+        let step = try XCTUnwrap(before.step)
+        let mark = CareMark(key: MowFinish.key(step, month: 9, year: 2027), date: day(9, 11))
+        let after = MowPage.make(book(found, marks: [mark], now: day(9, 10)), wholeLawn: false)
+        XCTAssertNil(after.step?.prep)
+        XCTAssertEqual(after.verdict(found), "Kahle Stellen")
+        XCTAssertNil(after.verdict(analysis([])), "Ohne Problem bleibt die Arbeit die Überschrift")
+    }
+
     func testPhotoIsLeftOutWhenItBelongsToOtherWork() {
         XCTAssertFalse(MowPage.make(book(now: day(9, 10)), wholeLawn: false).showsPhoto, "Ohne Befund kein Foto")
     }
@@ -265,20 +280,20 @@ final class MowPageTests: XCTestCase {
         XCTAssertEqual(MowMarks.shown(found).map(\.kind), ["shade", "moss", "thin"])
     }
 
-    /// Der Punkt liegt auf der Fundstelle, kein Schild ragt hinaus oder liegt auf „Neues Foto“.
+    /// Der Punkt liegt auf der Fundstelle, kein Schild ragt hinaus oder liegt auf „Beispiel“.
     func testLabelsSitOnTheirSpots() {
         let marks = Array(demoMarks.dropFirst()), pill: CGFloat = 34
-        for frame in [CGSize(width: 420, height: 345), CGSize(width: 375, height: 226), CGSize(width: 375, height: 205)] {
+        for frame in [CGSize(width: 420, height: 440), CGSize(width: 420, height: 345), CGSize(width: 375, height: 285), CGSize(width: 375, height: 226), CGSize(width: 375, height: 205)] {
             for image in [CGSize(width: 1024, height: 1024), CGSize(width: 768, height: 1024)] {
-                let rect = MowMarks.imageRect(image, in: frame, marks: marks, pill: pill, clearBottom: 48)
+                let rect = MowMarks.imageRect(image, in: frame, marks: marks, pill: pill)
                 XCTAssertLessThanOrEqual(rect.minX, 0)
                 XCTAssertLessThanOrEqual(rect.minY, 0)
                 XCTAssertGreaterThanOrEqual(rect.maxX, frame.width - 0.01)
                 XCTAssertGreaterThanOrEqual(rect.maxY, frame.height - 0.01)
-                let button = CGRect(x: frame.width - 152, y: frame.height - 56, width: 140, height: 44)
-                let placed = MowMarks.place(marks, image: rect, in: frame, pill: pill, blocked: [button]) { _ in 96 }
+                let tag = CGRect(x: frame.width - 102, y: 12, width: 90, height: 28)
+                let placed = MowMarks.place(marks, image: rect, in: frame, pill: pill, blocked: [tag]) { _ in 96 }
                 for item in placed {
-                    XCTAssertFalse(item.frame.intersects(button))
+                    XCTAssertFalse(item.frame.intersects(tag))
                     XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(item.frame))
                     let dot: CGFloat = item.isDotFirst ? item.frame.minX + pill / 2 : item.frame.maxX - pill / 2
                     XCTAssertEqual(dot, rect.minX + CGFloat(item.mark.x) * rect.width, accuracy: 0.01)
