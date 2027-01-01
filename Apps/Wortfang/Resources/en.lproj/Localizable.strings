@@ -428,10 +428,10 @@
 "round.weak.title.few" = "%d words come back tomorrow.";
 "today.question" = "What’s this called?";
 "today.question.word" = "How do you say “%@”?";
-"today.practice" = "Practice %d words today.";
-"today.practice.one" = "Practice %d word today.";
-"today.practice.few" = "Practice %d words today.";
-"today.practice.tomorrow" = "%d words to practice tomorrow.";
-"today.practice.tomorrow.one" = "%d word to practice tomorrow.";
-"today.practice.tomorrow.few" = "%d words to practice tomorrow.";
+"today.practice" = "Practise %d words today.";
+"today.practice.one" = "Practise %d word today.";
+"today.practice.few" = "Practise %d words today.";
+"today.practice.tomorrow" = "%d words to practise tomorrow.";
+"today.practice.tomorrow.one" = "%d word to practise tomorrow.";
+"today.practice.tomorrow.few" = "%d words to practise tomorrow.";
 "today.places.more" = "More places";

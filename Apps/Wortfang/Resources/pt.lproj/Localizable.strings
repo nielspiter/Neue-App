@@ -379,7 +379,7 @@
 "paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifica a ligação à internet.";
 "paywall.restore.unreachable" = "Não é possível aceder à App Store neste momento, por isso ainda não sabemos se existe uma compra. Tenta mais tarde.";
 "paywall.renewsLine" = "%@, renova automaticamente";
-"trial.notification" = "O teu teste grátis termina em breve. Se não quiseres continuar, cancela pelo menos 24 horas antes do fim: Definições do iPhone, o teu nome, Assinaturas.";
+"trial.notification" = "O teu teste grátis termina em breve. Se não quiseres continuar, cancela pelo menos 24 horas antes do fim: Definições do iPhone, o teu nome, Subscrições.";
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
 "common.back" = "Voltar";

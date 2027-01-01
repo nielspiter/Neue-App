@@ -300,7 +300,7 @@
 "example.a11y" = "Przykładowe zdjęcie ze słowami: %@";
 "gender.short.m" = "m.";
 "gender.short.f" = "ż.";
-"words.count" = "Twoje %d słów";
+"words.count" = "Twoje słowa: %d";
 "words.count.one" = "Twoje pierwsze słowo";
 "words.count.few" = "Twoje %d słowa";
 "words.mine.empty" = "Twoje słowa pojawią się tutaj po pierwszym zdjęciu lub pierwszej rundzie.";
@@ -417,7 +417,7 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
-"words.first.title" = "Czeka twoje pierwsze %d słów.";
+"words.first.title" = "Czeka twoich pierwszych %d słów.";
 "words.first.title.one" = "Czeka twoje pierwsze słowo.";
 "words.first.title.few" = "Czekają twoje pierwsze %d słowa.";
 "words.first.body" = "Po rundzie znajdziesz je tutaj.";
