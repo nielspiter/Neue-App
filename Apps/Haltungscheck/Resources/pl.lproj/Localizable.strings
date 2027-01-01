@@ -318,7 +318,7 @@
 "export.exercise" = "Ćwiczenie";
 "export.source" = "Sposób";
 "export.faults" = "Błędy";
-"export.anglesInside" = "Kąty w celu (szacunek iPhone’a)";
+"export.anglesInside" = "Kąty w zakresie (szac. iPhone’a)";
 "export.load" = "Obciążenie/powtórzenia";
 "export.note" = "Notatka";
 "export.video" = "Film";
@@ -374,8 +374,8 @@
 "pain.line" = "Ból? Przerwij od razu i skonsultuj to z lekarzem.";
 "confidence.check" = "Sprawdź ponownie";
 "fault.conf.check" = "Sprawdź ponownie";
-"share.angles" = "Kąty w celu: %d z %d (obliczone przez iPhone’a z punktów stawów)";
-"history.hits" = "Kąty w celu: %d z %d (szacunek iPhone’a)";
+"share.angles" = "Kąty w zakresie: %d z %d (obliczone przez iPhone’a z punktów stawów)";
+"history.hits" = "Kąty w zakresie: %d z %d (szacunek iPhone’a)";
 "progress.fixed.big" = "Poprawione błędy";
 "progress.fixed.none" = "Jeszcze żadnych. Przećwicz korektę, a potem nagraj ćwiczenie ponownie.";
 "chart.title" = "Błędy na nagranie";

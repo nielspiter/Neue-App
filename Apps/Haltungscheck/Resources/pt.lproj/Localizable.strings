@@ -710,7 +710,7 @@
 "measures.footer.units" = "Perímetros em cm; em polegadas com a unidade lb.";
 /* Umbau 12/2026: Pause, Bearbeiten, Sicherung, Datenschutz, Technik-Satz */
 "rest.denied" = "As notificações estão desativadas. Com o iPhone bloqueado, o fim da pausa não toca.";
-"rest.denied.open" = "Abrir Ajustes do iPhone";
+"rest.denied.open" = "Abrir Definições";
 "rest.notify.on" = "A notificação no fim da pausa está ativada";
 "focus.addweight" = "+ Peso";
 "advice.try" = "Tentar %@";
@@ -954,7 +954,7 @@
 "check.delete.msg" = "%@: a imagem, os ângulos e a nota perdem-se.";
 "video.close.q" = "Resultado ainda não guardado";
 "video.close.msg" = "Se o descartares, a análise também se perde.";
-"timer.blocked" = "O Setfolio não pode usar a câmara. Ativa-a nos Ajustes do iPhone, ou toca em «Cancelar» e escolhe um vídeo das Fotos.";
+"timer.blocked" = "O Setfolio não pode usar a câmara. Ativa-a nas Definições do iPhone, ou toca em «Cancelar» e escolhe um vídeo das Fotos.";
 "timer.failed" = "A gravação não começou. Tenta de novo, ou toca em «Cancelar» e escolhe um vídeo das Fotos.";
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";

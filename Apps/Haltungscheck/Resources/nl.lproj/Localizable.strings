@@ -26,7 +26,7 @@
 /* Joints */
 "joint.knee" = "Kniehoek";
 "joint.hip" = "Heuphoek";
-"joint.elbow" = "Elleboogshoek";
+"joint.elbow" = "Ellebooghoek";
 "joint.shoulder" = "Schouderhoek";
 "joint.trunk" = "Voorwaartse romphelling";
 "joint.line" = "Lichaamslijn";
