@@ -1,7 +1,8 @@
 import SwiftUI
 
 // Neue Gestaltung (`LookVariant.bold`) von zwei Lagen auf „Unterwegs“: noch kein Zuhause eingerichtet, und das Zuhause antwortet nicht.
-// Hier stehen die Schritte und ihre Zeichnung; zusammengesetzt wird die Seite in `StartAnsicht`, das Bild darin ist `RaumSzene`.
+// Beim ersten Start stehen die Schritte auf der Seite. Antwortet das Zuhause nicht, bleibt die Hauptseite, wie sie ist (`StartAnsicht`), und die
+// Schritte stehen einen Tipp weiter in `UrsacheBlatt`.
 
 /// Ein Schritt mit Titel und kurzem Satz, als Schlüssel; `wert` steht statt des Satzes da oder wird in ihn eingesetzt.
 struct HilfePunkt: Equatable, Identifiable {
@@ -87,9 +88,53 @@ enum StartHilfe {
         }
     }
 
-    /// Nur „Zuhause antwortet nicht“ bekommt die neue Seite. Vor Anmeldeseite, Notbremse im Hotel und ohne Netz bleibt die eigene.
+    /// Die Zeile über dem Knopf: was der Auto-Schutz gleich von selbst tut, sonst nur sein Stand.
+    static func autoZeile(_ lage: StartLage) -> String {
+        if lage.startetVonSelbst { return "start.auto.line" }
+        return zeigtKeineAntwort(lage) && lage.auto == .versucht ? "route.phone.autoretry" : lage.kopfKey
+    }
+
+    /// Unter „Zuhause antwortet nicht“: Bank und E-Mail nur, wo gerade wirklich etwas offen ist. Was der Auto-Schutz tut, nur wenn es nicht
+    /// schon in seiner Zeile über dem Knopf steht.
+    static func saetzeKeineAntwort(_ lage: StartLage, autoUnten: Bool) -> [String] {
+        let vorsicht: String? = lage.schutz?.istRot == true ? "check.advice.notyet" : nil
+        let auto: String? = autoUnten && lage.auto == .versucht ? nil : lage.auto.grundKey
+        return [vorsicht, auto].compactMap { $0 }
+    }
+
+    /// Nur bei „Zuhause antwortet nicht“ führt der zweite Knopf zu den Schritten. Anmeldeseite, Notbremse im Hotel und fehlendes
+    /// Netz haben ihren eigenen Weg.
     static func zeigtKeineAntwort(_ lage: StartLage) -> Bool {
         lage.gescheitert && lage.fehlerKey == "error.server.noanswer" && !lage.anmelden && !lage.hotel && lage.schutz != .keinNetz
+    }
+}
+
+/// „Ursache finden“: was nach „Zuhause antwortet nicht“ zu prüfen ist, der Reihe nach. Der Knopf öffnet die Zugangsdaten.
+struct UrsacheBlatt: View {
+    let punkte: [HilfePunkt]
+    let zumZugang: () -> Void
+    @Environment(\.dismiss) private var schliessen
+    @Environment(\.htPlatz) private var platz
+
+    var body: some View {
+        VStack(spacing: 0) {
+            BlattKopf(zurueck: nil) { Rundknopf(art: .kreuz, name: T("common.close")) { schliessen() }.padding(.trailing, -4) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HTTitel(T("fail.find"))
+                        .padding(.bottom, 24)
+                    HilfeListe(punkte: punkte)
+                }
+                .padding(.horizontal, HTStyle.Mass.rand)
+                .padding(.bottom, HTStyle.Mass.abstand * 2)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Button(T("start.fail.access"), action: zumZugang)
+                .buttonStyle(HTHauptKnopf())
+                .padding(.horizontal, HTStyle.Mass.rand)
+                .padding(.top, 8)
+                .padding(.bottom, platz.klein ? 10 : 12)
+        }
     }
 }
 

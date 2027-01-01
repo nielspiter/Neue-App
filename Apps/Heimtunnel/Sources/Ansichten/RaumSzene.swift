@@ -33,9 +33,8 @@ struct RaumLage: Hashable {
     /// Nur das Heimnetz läuft hindurch: schmale Röhre.
     let schmal: Bool
 
-    /// Vom iPhone laufen Daten offen in den Raum. Im Aufbau laufen die Punkte stattdessen in die Röhre. Nach einem Fehlversuch sagen es der rote
-    /// Raum, das offene Schloss und die rote Zeile darüber; das Bild bleibt ruhig, denn dort zählen die Schritte.
-    var offeneDaten: Bool { gefahr && art != .baut && art != .fehler }
+    /// Vom iPhone laufen Daten offen in den Raum. Im Aufbau laufen die Punkte stattdessen in die Röhre.
+    var offeneDaten: Bool { gefahr && art != .baut }
     var bewegt: Bool { offeneDaten || art == .baut || art == .steht }
 
     static func istUnsicher(_ b: WLANBefund?) -> Bool { b?.sicherheit == .offen || b?.sicherheit == .wep }
@@ -95,12 +94,14 @@ struct RaumMasse: Equatable {
     /// Halbe Breite des Namens unter dem Haus; 0 = kein Name im Bild.
     let zielHalb: CGFloat
 
+    /// Das iPhone und die Röhre sind das Bild der Seite: so groß, wie der Platz es hergibt.
+    static func hochstens(klein: Bool) -> CGFloat { klein ? 92 : 150 }
     /// Mitte der rechten Wand. Auf breiten iPhones bekommt der Weg nach draußen mehr Platz, auf schmalen der Name des WLANs.
     static func wand(_ breite: CGFloat) -> CGFloat { max(breite * 0.5, min(breite * 0.55, 186)).rounded() }
     static func ortWeite(_ breite: CGFloat) -> CGFloat { wand(breite) - einzug - 8 }
     static func zielWeite(_ breite: CGFloat) -> CGFloat { breite - wand(breite) - 4 - 2 * pfeil }
     /// Halbe Breite des Hauses mit Dachüberstand.
-    static func hausHalb(_ breite: CGFloat) -> CGFloat { (breite - wand(breite)) * 0.29 }
+    static func hausHalb(_ breite: CGFloat) -> CGFloat { (breite - wand(breite)) * 0.31 }
     /// Abstand der Mitte des Hauses vom rechten Rand. Der Name darunter steht auf derselben Mitte.
     static func hausRand(_ breite: CGFloat, zielHalb: CGFloat) -> CGFloat {
         max(hausHalb(breite) + strich / 2, zielHalb > 0 ? zielHalb + pfeil : 0)
@@ -111,7 +112,7 @@ struct RaumMasse: Equatable {
     private var mass: CGFloat { min(hochstens, hoehe * 0.4) }
     /// Öffnung in der Wand und Röhre dahinter.
     var halbHoch: CGFloat { mass * 0.4 }
-    var halbBreit: CGFloat { mass * 0.15 }
+    var halbBreit: CGFloat { min(18, mass * 0.15) }
     /// Die Öffnung sitzt genau in der Wand: Dort hört die Linie der Wand auf und geht darunter weiter.
     var links: CGFloat { wand }
     /// Mitte des Hauses.
@@ -145,7 +146,7 @@ struct RaumMasse: Equatable {
     private var frei: CGFloat { telefonOben - 2 * punkt - 8 }
     /// Punkte je Strahl; wo es eng ist, weniger.
     var reihen: Int { max(1, min(3, Int(frei / (2 * punkt + 3)))) }
-    var schritt: CGFloat { min(27, max(0, frei - 4) / CGFloat(reihen)) }
+    var schritt: CGFloat { min(max(27, mass * 0.25), max(0, frei - 4) / CGFloat(reihen)) }
 
     /// Mitte des Punkts auf Strahl `strahl` (-1, 0, 1), `weit` in Schritten vom iPhone weg.
     func strahl(_ strahl: Int, _ weit: CGFloat) -> CGPoint {
@@ -186,7 +187,7 @@ struct RaumSzene: View {
     /// Zweite Zeile am Raum.
     let schild: String
     let schildRot: Bool
-    /// Der Tunnel nimmt dem offenen WLAN die Gefahr, und `schild` sagt es: in Tinte statt grau.
+    /// Der Tunnel nimmt dem offenen WLAN die Gefahr, und `schild` sagt es: kräftig und in eigener Zeile.
     let entwarnung: Bool
     let ziel: String
     let zielDa: Bool
@@ -264,7 +265,7 @@ struct RaumSzene: View {
             let sekunden: Double = zeit.date.timeIntervalSinceReferenceDate
             let phase: Double? = ruhig ? nil : sekunden.truncatingRemainder(dividingBy: 8) / 8
             ZStack {
-                RaumBild(lage: lage, hochstens: istKlein ? 82 : 118, zielHalb: zielHalb, zielDa: zielDa, phase: phase)
+                RaumBild(lage: lage, hochstens: RaumMasse.hochstens(klein: istKlein), zielHalb: zielHalb, zielDa: zielDa, phase: phase)
                     .id(lage)
                     .transition(.opacity)
             }
@@ -280,8 +281,7 @@ struct RaumSzene: View {
     // MARK: Namen
 
     private var schildFarbe: Color {
-        if schildRot { return HTStyle.Farbe.raumRotText }
-        return entwarnung ? HTStyle.Farbe.text : HTStyle.Farbe.leise
+        schildRot ? HTStyle.Farbe.raumRotText : HTStyle.Farbe.text
     }
 
     @ViewBuilder private var ortKnopf: some View {
@@ -422,7 +422,7 @@ struct RaumBild: View {
             s.bruchstueck(von: m.ankunft, bis: loch + halb, -1, kante: kante)
         case .fehler:
             stumpf(s, m, bis: m.wand + frei * 0.24)
-            kreuz(s, m, x: anfang + frei * 0.62, q: min(8, frei * 0.16))
+            kreuz(s, m, x: anfang + frei * 0.62, q: min(11, frei * 0.17))
         case .offen, .baut, .steht, .gesperrt, .hotel, .tuer:
             s.flaeche(m.links, m.ankunft, steht ? HTStyle.Farbe.roehreInnen : HTStyle.Farbe.roehreBau)
             s.wand(m.links, m.ankunft, farbe, s.voll)

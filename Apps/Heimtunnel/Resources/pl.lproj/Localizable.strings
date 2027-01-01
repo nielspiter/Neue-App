@@ -553,3 +553,5 @@
 "homes.details" = "Szczegóły";
 "start.title.unsafe" = "Jeszcze bez ochrony";
 "start.auto.line" = "Ochrona autom. wł., zaraz ruszy sama";
+"fail.find" = "Znajdź przyczynę";
+"start.since" = "Od %@";

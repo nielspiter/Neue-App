@@ -553,3 +553,5 @@
 "homes.details" = "Details";
 "start.title.unsafe" = "Nog onbeveiligd";
 "start.auto.line" = "Autobeveiliging aan, start zo vanzelf";
+"fail.find" = "Oorzaak zoeken";
+"start.since" = "Al %@";

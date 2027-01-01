@@ -86,9 +86,25 @@ final class Runde16Tests: XCTestCase {
         XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen), fehler: "error.other")), [], "Bei einer Störung sagt es die Schutzlage")
         XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen, anmeldeseite: .vermutet))), [], "Die Anmeldeseite geht vor")
         for key in ["start.warn.open", "check.advice.bank", "check.advice.notyet", "check.val.open", "check.val.weak", "start.title.unsafe",
-                    "start.auto.line", "homes.details"] {
+                    "start.auto.line", "homes.details", "fail.find", "start.since", "route.phone.autoretry"] {
             XCTAssertNotEqual(T(key), key)
         }
+    }
+
+    /// „Zuhause antwortet nicht“: eine Warnung, und was der Auto-Schutz tut, steht nur an einer Stelle.
+    func testKeineAntwortSagtNichtsDoppelt() {
+        let key = "error.server.noanswer"
+        let offen = lage(.aus, befund(.offen), fehler: key, auto: .versucht)
+        XCTAssertEqual(StartHilfe.saetzeKeineAntwort(offen, autoUnten: true), ["check.advice.notyet"])
+        XCTAssertEqual(StartHilfe.autoZeile(offen), "route.phone.autoretry")
+        XCTAssertEqual(StartHilfe.saetzeKeineAntwort(offen, autoUnten: false), ["check.advice.notyet", "start.auto.retry"])
+        let ohneAuto = lage(.aus, befund(.wpaPersonal), fehler: key)
+        XCTAssertEqual(StartHilfe.saetzeKeineAntwort(ohneAuto, autoUnten: true), [])
+        XCTAssertEqual(StartHilfe.autoZeile(ohneAuto), ohneAuto.kopfKey)
+        let mobil = lage(.aus, befund(.keinWLAN), fehler: key, auto: .nurWLAN)
+        XCTAssertEqual(StartHilfe.saetzeKeineAntwort(mobil, autoUnten: true), ["start.auto.wifi"])
+        XCTAssertEqual(StartHilfe.autoZeile(lage(.aus, befund(.offen), auto: .startetGleich)), "start.auto.line")
+        XCTAssertNotEqual(StartHilfe.autoZeile(lage(.aus, befund(.offen), fehler: "error.other", auto: .versucht)), "route.phone.autoretry")
     }
 
     // MARK: Der Raum mit der Röhre
@@ -120,7 +136,8 @@ final class Runde16Tests: XCTestCase {
         XCTAssertFalse(ohneNetz.gefahr)
         XCTAssertEqual(ohneNetz.zeichen, .netz(.keines))
         XCTAssertTrue(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).gefahr)
-        XCTAssertFalse(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).bewegt, "Nach dem Fehlversuch ist das Bild ruhig")
+        XCTAssertTrue(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).offeneDaten, "Auch nach dem Fehlversuch ist hier alles offen")
+        XCTAssertFalse(RaumLage.von(lage(.aus, befund(.wpaPersonal), fehler: "error.other")).bewegt)
     }
 
     func testSchlossIstNurZuWennAllesBelegtIst() {
@@ -159,9 +176,9 @@ final class Runde16Tests: XCTestCase {
     /// iPhone im Raum, die Öffnung in der Wand, das Haus draußen mit sichtbarer Röhre davor; kein Punkt berührt Wand, Röhre oder Namen.
     func testBildPasstInJederGroesse() {
         for breite in [CGFloat(280), 335, 353, 362, 400] {
-            for hoehe in [CGFloat(96), 112, 128, 150, 200, 292, 360] {
+            for hoehe in [CGFloat(96), 112, 128, 150, 200, 292, 360, 420] {
                 for halb in [CGFloat(0), 24, min(54, RaumMasse.zielWeite(breite) / 2), RaumMasse.zielWeite(breite) / 2] {
-                    let m = RaumMasse(breite: breite, hoehe: hoehe, hochstens: breite < 340 ? 82 : 118, zielHalb: halb)
+                    let m = RaumMasse(breite: breite, hoehe: hoehe, hochstens: RaumMasse.hochstens(klein: breite < 340), zielHalb: halb)
                     let wo = "\(breite) × \(hoehe), \(halb)"
                     XCTAssertGreaterThan(m.telefonX - m.telefon.width / 2, 12, wo)
                     XCTAssertGreaterThan(m.links - m.halbBreit - m.telefonX - m.telefon.width / 2, 12, wo)

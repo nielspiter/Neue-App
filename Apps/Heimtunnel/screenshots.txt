@@ -122,6 +122,9 @@ light
 1o-sicheres-wlan-neu -seedDemo YES -plus YES -demoZustand sicher -lookVariant bold
 10e-verbunden-groesste-schrift-neu -seedDemo YES -plus YES -demoVerbunden YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10t-lange-namen-groesste-schrift-neu -seedDemo YES -plus YES -demoLang YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1d2-ursache-neu -seedDemo YES -plus YES -demoZustand fehler -demoUrsache YES -lookVariant bold
+1d3-pl-gescheitert-neu -seedDemo YES -plus YES -demoZustand fehler -appLanguage pl -lookVariant bold
+10y-ursache-groesste-schrift-neu -seedDemo YES -plus YES -demoZustand fehler -demoUrsache YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
@@ -149,3 +152,4 @@ dark
 8o-zuhause-neu-dunkel -seedDemo YES -plus YES -startTab homes -lookVariant bold
 8b-verbunden-neu-dunkel -seedDemo YES -plus YES -demoVerbunden YES -lookVariant bold
 8l-verbindet-neu-dunkel -seedDemo YES -plus YES -demoZustand verbindet -lookVariant bold
+1d2-ursache-neu-dunkel -seedDemo YES -plus YES -demoZustand fehler -demoUrsache YES -lookVariant bold

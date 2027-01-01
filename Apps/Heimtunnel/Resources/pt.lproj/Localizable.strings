@@ -553,3 +553,5 @@
 "homes.details" = "Detalhes";
 "start.title.unsafe" = "Ainda sem proteção";
 "start.auto.line" = "Proteção automática: começa já sozinha";
+"fail.find" = "Encontrar a causa";
+"start.since" = "Há %@";
