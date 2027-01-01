@@ -90,6 +90,38 @@ extension View {
     }
 }
 
+/// Ein Teil der Seite, der die Höhe nimmt, die im ersten Bild übrig ist (die großen Fotos auf „Heute“).
+struct PageFlex: Equatable {
+    /// So niedrig darf er werden, damit alles Nötige im ersten Bild steht.
+    var min: CGFloat
+    /// Erst ab dieser Höhe darf auch noch etwas mit ins erste Bild, das nicht sein muss.
+    var good: CGFloat
+    var max: CGFloat
+
+    /// - Parameter needs: Was mit ins erste Bild soll, von wenig bis viel: jeweils die Höhe aller Teile bis dorthin, ohne diesen.
+    ///   Der erste Eintrag muss hinein, die übrigen nur, wenn die Fotos groß genug bleiben.
+    func height(needs: [CGFloat], fold: CGFloat?) -> CGFloat {
+        guard let fold, let must = needs.first else { return max }
+        let room: (CGFloat) -> CGFloat = { (fold - 8 - $0).rounded(.down) }
+        let chosen: CGFloat = needs.dropFirst().last { room($0) >= good } ?? must
+        return Swift.min(Swift.max(room(chosen), min), max)
+    }
+}
+
+/// Was ein Teil einer `PageStack` über sich sagt.
+enum PageFit {
+    case free
+    /// Muss mit allem darüber ins erste Bild.
+    case must
+    /// Soll ins erste Bild, wenn die Fotos dabei groß genug bleiben.
+    case wish
+}
+
+struct PageFlexKey: LayoutValueKey { static let defaultValue: PageFlex? = nil }
+struct PageFitKey: LayoutValueKey { static let defaultValue: PageFit = .free }
+/// So viel muss unter diesem Teil noch ins erste Bild passen, sonst beginnt er erst darunter.
+struct PageRoomKey: LayoutValueKey { static let defaultValue: CGFloat = 0 }
+
 /// Senkrechte Seite, deren erstes Bild mit einer ganzen Zeile endet: Was am unteren Rand (`fold`) mitten im Text abgeschnitten
 /// wäre, beginnt erst darunter. Mehr als `maxGap` Luft entsteht dabei nie; dann läuft der Inhalt (ein Foto) einfach weiter.
 struct PageStack: Layout {
@@ -98,11 +130,14 @@ struct PageStack: Layout {
     var maxGap: CGFloat = 96
 
     /// Obere Kanten der Teile und die ganze Höhe.
-    static func tops(heights: [CGFloat], fold: CGFloat?, maxGap: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+    /// - Parameter rooms: Platz, den ein Teil unter sich im ersten Bild braucht (`PageRoomKey`).
+    static func tops(heights: [CGFloat], fold: CGFloat?, maxGap: CGFloat, rooms: [CGFloat] = []) -> (tops: [CGFloat], total: CGFloat) {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
-        for height in heights {
-            if let fold, height > 0, y < fold, y + height > fold - 6, fold - y <= maxGap { y = fold }
+        for (index, height) in heights.enumerated() {
+            let room: CGFloat = index < rooms.count ? rooms[index] : 0
+            let limit: CGFloat = room > 0 ? max(maxGap, height + room + 6) : maxGap
+            if let fold, height > 0, y < fold, y + height + room > fold - 6, fold - y <= limit { y = fold }
             tops.append(y)
             y += height
         }
@@ -110,20 +145,72 @@ struct PageStack: Layout {
     }
 
     private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
-        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        var heights: [CGFloat] = subviews.map { view -> CGFloat in
+            guard view[PageFlexKey.self] == nil else { return 0 }
+            return view.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+        }
+        guard let index = subviews.firstIndex(where: { $0[PageFlexKey.self] != nil }), let flex = subviews[index][PageFlexKey.self] else { return heights }
+        var must: CGFloat = 0
+        var wishes: [CGFloat] = []
+        var sum: CGFloat = 0
+        for (height, view) in zip(heights, subviews) {
+            sum += height
+            switch view[PageFitKey.self] {
+            case .must: must = sum
+            case .wish: wishes.append(sum)
+            case .free: break
+            }
+        }
+        let needs: [CGFloat] = [must] + wishes.filter { $0 > must }
+        heights[index] = flex.height(needs: needs, fold: fold)
+        return heights
+    }
+
+    private func place(_ subviews: Subviews, heights: [CGFloat]) -> (tops: [CGFloat], total: CGFloat) {
+        Self.tops(heights: heights, fold: fold, maxGap: maxGap, rooms: subviews.map { $0[PageRoomKey.self] })
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.replacingUnspecifiedDimensions().width
-        return CGSize(width: width, height: Self.tops(heights: heights(subviews, width: width), fold: fold, maxGap: maxGap).total)
+        return CGSize(width: width, height: place(subviews, heights: heights(subviews, width: width)).total)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let tops = Self.tops(heights: heights(subviews, width: bounds.width), fold: fold, maxGap: maxGap).tops
+        let heights: [CGFloat] = self.heights(subviews, width: bounds.width)
+        let tops: [CGFloat] = place(subviews, heights: heights).tops
         for (index, subview) in subviews.enumerated() {
+            let height: CGFloat? = subview[PageFlexKey.self] == nil ? nil : heights[index]
             subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
-                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+                          proposal: ProposedViewSize(width: bounds.width, height: height))
         }
+    }
+}
+
+/// Bricht einen Text so um, dass die Zeilen etwa gleich lang sind: Nie steht ein Wort allein in der letzten Zeile. Die Zahl der Zeilen
+/// bleibt gleich. Nur um einen einzelnen Text legen.
+struct Balanced: Layout {
+    /// Schmalste Breite, in der der Text nicht höher wird als in der vollen.
+    static func width(full: CGFloat, height: (CGFloat) -> CGFloat) -> CGFloat {
+        let limit: CGFloat = height(full) + 0.5
+        var low: CGFloat = full * 0.5
+        var high: CGFloat = full
+        for _ in 0..<7 {
+            let middle: CGFloat = (low + high) / 2
+            if height(middle) <= limit { high = middle } else { low = middle }
+        }
+        return min(high.rounded(.up), full)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        let line: CGSize = text.sizeThatFits(.unspecified)
+        guard let full = proposal.width, full.isFinite, full > 0, line.width > full else { return line }
+        let measure: (CGFloat) -> CGFloat = { text.sizeThatFits(ProposedViewSize(width: $0, height: nil)).height }
+        return CGSize(width: Self.width(full: full, height: measure), height: measure(full))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
     }
 }
 

@@ -530,7 +530,6 @@
 "today.since" = "sinds %@";
 "today.than" = "dan op %@";
 "today.photo.new" = "%@, nieuw";
-"today.pair.a11y" = "%@, twee foto’s naast elkaar. Links: %@. Rechts: %@.";
 "today.pair.stacked.a11y" = "%@, twee foto’s boven elkaar. Boven: %@. Onder: %@.";
 "today.probe.below" = "Onderaan je tegenproef. Verschillen na een paar dagen komen meestal door licht of hoek.";
 "today.start.below" = "Onder je startfoto komt dezelfde plek van je volgende check.";

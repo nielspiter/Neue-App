@@ -73,15 +73,15 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   „Neues Foto machen“; „Fotos nebeneinander ansehen“ ist der zweite Weg. Im Text stehen nur die Bereiche, deren Stufe sich geändert hat.
 
 ## Neue Gestaltung zum Testen
-„Heute“ gibt es zusätzlich als Montage „Nebeneinander“ (`Sources/Montage.swift` Regeln, Maße und Worte, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei Fotos
-derselben Stelle im gleichen Ausschnitt (`HairZone.pair`, 1,35-fach näher), links das Startbild, rechts das neueste („…, neu“), dazwischen die hellblaue Linie, darüber die Tage. Die Überschrift nennt den Bezug („seit …“, „als am …“).
-Weiße Ecken gibt es hier nicht, weil der Ausschnitt den Bereich schon zeigt; unter den Fotos steht sein Name („Ansatz“). In den größten Schriften liegen die Fotos übereinander.
-Die zwei anderen Bereiche stehen als kleine Bilder mit Wort darunter, bei „lichter“ und auf kleinen iPhones erst nach Rat und Pflichthinweis; liegen sie dann unter dem ersten Bild, nennt sie eine Zeile unter den Fotos („Oberkopf · Wirbel ↓“, ein Tipp rollt hin). Die Dichte-Stufe steht nicht auf dieser Seite: Jedes Bild öffnet die Einzelansicht des neuesten Checks, dort steht sie (auch unter „Vergleich“).
+„Heute“ gibt es zusätzlich als Montage „Übereinander“ (`Sources/Montage.swift` Regeln, Maße und Worte, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei Fotos
+derselben Stelle im gleichen Ausschnitt (`HairZone.pair`, randbreit: Ansatz und ein Streifen Stirn), oben das Startbild, unten das neueste („…, neu“), dazwischen die hellblaue Linie, der Tag auf jedem Foto. Die Überschrift nennt den Bezug („seit …“, „als am …“).
+Weiße Ecken gibt es hier nicht, weil der Ausschnitt den Bereich schon zeigt; unter den Fotos steht sein Name („Ansatz“). Die Höhe der Fotos ergibt sich aus dem Platz, den alles bis zum Pflichthinweis übrig lässt (`PageFlex`).
+Die zwei anderen Bereiche stehen als kleine Bilder mit Wort darunter, bei „lichter“ und auf kleinen iPhones erst nach Rat und Pflichthinweis; liegen sie dann unter dem ersten Bild, nennt sie ein grauer Knopf unter den Fotos („Oberkopf · Wirbel ↓“, ein Tipp rollt hin). Die Dichte-Stufe steht nicht auf dieser Seite: Jedes Bild öffnet die Einzelansicht des neuesten Checks, dort steht sie (auch unter „Vergleich“).
 Ziehbare Kante und dritter Check: im Vergleich. Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke ohne Hellblau (`HairMath.hasGap`).
 Bei „lichter“ stehen der Rat zur Hautarztpraxis und „Behandlung nicht wegen dieser Fotos beenden“ als zwei Blöcke (`AdviceRow`); steht „lichter“ nicht in der Überschrift, bleibt der ganze Absatz.
 Zählt das neueste Foto nicht, stehen der Grund in höchstens zwei Stichworten, der letzte gültige Stand in einem Satz, der Schutzhinweis und die passenden Regeln für das nächste Foto da,
 der Rest hinter „Mehr“ (`OutWords`); ein Rat wegen weniger Haar bleibt immer offen. Der Pflichthinweis steht in zwei Rängen: fett, wann in eine Hautarztpraxis (`StoryNotes.practiceSentence`), darunter „keine ärztliche Beratung“. „Langsamer Rückgang …“ steht mit fettem ersten Satz bei den Bereichen, der ganze Satz einen Tipp entfernt; bei „noch nicht sicher“, Neubeginn oder weniger Haar immer ganz.
-Startbild allein und leerer Stand: gleicher Aufbau, rechts der leere Platz mit Kamera. In den größten Schriften rollen die Knöpfe mit. Umschalten: „Ich“, Zeile „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`,
+Startbild allein und leerer Stand: gleicher Aufbau, darunter der leere Platz mit Kamera und Tag. „Pflege heute“ beginnt unter dem ersten Bild, wenn nicht mindestens zwei Zeilen hineinpassen. In den größten Schriften rollen die Knöpfe mit. Umschalten: „Ich“, Zeile „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`,
 voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Abstand zu den Geschwistern (Apple 4.3)

@@ -64,13 +64,13 @@ extension HairZone {
 }
 
 extension HairZone {
-    /// Die Hälfte des Paars auf „Heute“: 1,35-fach näher als das ganze Foto, damit ein Unterschied zu sehen ist. Der ganze Bereich (`spot`) bleibt
-    /// in voller Breite im Bild. Beide Fotos eines Paars nutzen immer genau diesen Ausschnitt.
+    /// Ein Foto des Paars auf „Heute“: randbreit und flach, mit dem Haaransatz und einem Streifen Stirn darunter. Beide Fotos eines Paars
+    /// nutzen immer genau diesen Ausschnitt.
     var pair: PhotoCrop {
         switch self {
-        case .hairline: return PhotoCrop(x: 0.5, y: 0.56, span: .width(0.74))
-        case .top: return PhotoCrop(x: 0.5, y: 0.49, span: .width(0.74))
-        case .crown: return PhotoCrop(x: 0.5, y: 0.46, span: .width(0.74))
+        case .hairline: return PhotoCrop(x: 0.5, y: 0.595, span: .width(1))
+        case .top: return PhotoCrop(x: 0.5, y: 0.5, span: .width(1))
+        case .crown: return PhotoCrop(x: 0.5, y: 0.46, span: .width(1))
         }
     }
 }

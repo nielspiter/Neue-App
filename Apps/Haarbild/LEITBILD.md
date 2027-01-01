@@ -8,7 +8,8 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
   Checks, die es noch nicht gibt.
 - **Die Stelle** wählt man in den Fragen am selben Streifen; „Pflege“ zeigt oben die Wochenfelder, darunter als Zeilen, was von Foto zu Foto getan wurde. „Ich“ beginnt mit dem nächsten Termin.
 - **Markierung:** Hat sich ein Bereich verändert, stehen an der Naht vier feine weiße Ecken um die Stelle (nicht auf „Heute“). Sonst nie.
-- **Nebeneinander (neue Gestaltung von „Heute“):** links alt, rechts neu, darüber die Tage, dazwischen eine 4 Punkt breite hellblaue Linie. Beide Fotos im genau gleichen Ausschnitt, 1,35-fach näher am Bereich als das ganze Foto, der Bereich in voller Breite im Bild; darum hier keine Ecken. Unter den Fotos steht der Bereich. Bei „lichter“ und auf kleinen iPhones folgt der ärztliche Rat direkt auf die Fotos, sonst nach den übrigen Bereichen: groß der Hauptsatz, darunter der Rest. In den größten Schriften liegen die Fotos übereinander.
+- **Übereinander (neue Gestaltung von „Heute“):** zwei randbreite, flache Ausschnitte, oben alt, unten neu, dazwischen eine 4 Punkt breite hellblaue Linie. Beide im genau gleichen Ausschnitt: der Ansatz und darunter ein Streifen Stirn. So ist ein lichterer Ansatz auf ganzer Breite zu sehen (Blindvergleich 2:1 gegen nebeneinander). Keine Ecken; der Tag steht auf einem kleinen dunklen Feld unten links, wo nur Stirn ist. Die Fotos nehmen die Höhe, die Urteil, Rat, Behandlungssatz und Hinweis übrig lassen: Auf kleinen iPhones werden die Fotos flacher, nie fällt ein Hinweis heraus.
+- **Text unter den Fotos in vier Rängen:** Rat als Überschrift, ein Satz, Behandlungssatz kleiner mit eigenem Zeichen, Hinweis. Kein Wort steht allein in der letzten Zeile (`Balanced`).
 - **Felder zählen etwas:** drei für licht, mittel, dicht; sieben für die Woche einer Pflege; je eins pro Check beim Takt. Nie Schmuck.
 - Das erste Bild einer Seite endet über dem Knopf mit einer ganzen Zeile (`PageStack`). Der Pflichthinweis steht ganz unten.
 - Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.
@@ -26,7 +27,7 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
 
 ## Maße
 Rand 20, auch für Streifen und die Tage darüber oder darunter (bündig zur Spalte). Fotos haben eckige Kanten. Fuge zwischen Streifen 2, Titel 34 halbfett (Ergebnis 29), Text 17, Knopf 54 hoch und rund. Schrift auf Fotos steht immer auf einem
-dunklen Verlauf. Die Leiste unten hat nur Wörter, in der neuen Gestaltung mit einem Zeichen darüber (gewählt gefüllt).
+dunklen Verlauf, auf „Heute“ (neue Gestaltung) auf einem dunklen Feld. Die Leiste unten hat nur Wörter, in der neuen Gestaltung mit einem Zeichen darüber (gewählt gefüllt).
 
 ## Bewegung
 Im Ergebnis fährt die Naht einmal hin und her und bleibt in der Mitte stehen. Bei „Bewegung reduzieren“ steht sie still, dazu ein kurzer Hinweis.

@@ -3,10 +3,10 @@ import Foundation
 import PhotoCore
 import SwiftUI
 
-// Die Montage der neuen Gestaltung (`LookVariant.bold`): welche zwei Fotos nebeneinander liegen, ob sie sich berühren und wie hoch
+// Die Montage der neuen Gestaltung (`LookVariant.bold`): welche zwei Fotos übereinander liegen, ob sie sich berühren und wie hoch
 // sie sind. Ohne Oberfläche, in `MontageTests` geprüft. Die Fotos werden nur zugeschnitten, nie verändert.
 
-/// Zwei Fotos derselben Stelle: links das ältere, rechts das neueste.
+/// Zwei Fotos derselben Stelle: oben das ältere, darunter das neueste.
 struct PhotoPair {
     /// `nil` = es gibt kein älteres Foto, das zählt.
     var before: HairCheck?
@@ -17,7 +17,7 @@ struct PhotoPair {
 }
 
 extension HairMath {
-    /// Das Paar zum Urteil. Zählt der neueste Check nicht mit, steht er trotzdem rechts, mit Lücke davor (`hasGap`).
+    /// Das Paar zum Urteil. Zählt der neueste Check nicht mit, steht er trotzdem unten, mit Lücke davor (`hasGap`).
     /// - Parameter has: Gibt es von diesem Check ein Foto des gewählten Bereichs?
     static func photoPair(_ checks: [HairCheck], story: Story?, has: (HairCheck) -> Bool) -> PhotoPair {
         guard let latest = lastCheck(checks) else { return PhotoPair() }
@@ -33,14 +33,14 @@ extension HairMath {
     /// Welches ältere Foto am besten passt, das passendste zuerst.
     /// - Parameter story: Urteil zu `after`; `nil` = dort liegt nicht der neueste Check.
     private static func candidates(_ earlier: [HairCheck], after: HairCheck, story: Story?, checks: [HairCheck]) -> [HairCheck] {
-        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild links.
+        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild oben.
         if isInterrupted(checks) { return earlier }
         let nearestFirst: [HairCheck] = Array(earlier.reversed())
         guard let story, after.countsForTrend else { return nearestFirst }
         let isMove = story.verdict == .thinner || story.verdict == .denser
         // Eine Gegenprobe nach wenigen Tagen gehört neben das Foto, das sie prüft.
         if !isMove, isTooSoon(last: earlier.last?.date, now: after.date) { return nearestFirst }
-        // Das Urteil gilt seit dem Startbild, also liegt es links.
+        // Das Urteil gilt seit dem Startbild, also liegt es oben.
         let reference: HairCheck? = isMove ? story.previousCheck : story.startCheck
         let first: [HairCheck] = earlier.filter { $0 === reference }
         let sameSeries: [HairCheck] = earlier.filter { !crossesNewStart($0, after, in: checks) }
@@ -153,19 +153,24 @@ enum Montage {
     /// Lücke zwischen zwei Fotos, die sich nicht vergleichen lassen.
     static let gap: CGFloat = 16
 
-    /// Höhe der beiden Fotos nebeneinander: so viel, dass Urteil, Rat und Pflichthinweis auf dem ersten Bild Platz haben.
+    /// Der Platz für den nächsten Check unter dem einzigen Foto.
+    static let slot: CGFloat = 76
+
+    /// Höhe der zwei Fotos zusammen. Sie nehmen, was neben Urteil, Rat und Pflichthinweis im ersten Bild übrig bleibt (`PageStack`): Auf
+    /// kleinen iPhones werden eher die Fotos flacher, als dass ein Schutzhinweis herausfällt.
     /// - Parameters:
-    ///   - page: sichtbare Höhe der Seite über dem Knopf.
-    ///   - isTight: Unter den Fotos steht mehr als der übliche Rat, etwa die Regeln für das nächste Foto.
-    ///   - title: Das Urteil; ein langes braucht eine Zeile mehr (etwa Französisch).
-    ///   - hasAdvice: Darunter steht der Rat wegen weniger Haar.
-    static func photoHeight(page: CGFloat, isTight: Bool, title: String = "", hasAdvice: Bool = false) -> CGFloat {
-        let extra: CGFloat = max(page - 500, 0)
-        if isTight { return min(156 + extra * 0.2, 200) }
-        var height: CGFloat = min(176 + extra * 0.42, 290)
-        if hasAdvice { height -= 8 }
-        if title.count > 27 { height -= 24 }
-        return max(height, 148)
+    ///   - isPair: Es gibt zwei Fotos; sonst liegt unter dem einen der Platz für den nächsten Check.
+    ///   - between: Linie oder Lücke zwischen den Fotos.
+    static func flex(width: CGFloat, isPair: Bool, between: CGFloat, isLarge: Bool) -> PageFlex {
+        if isLarge {
+            let both: CGFloat = 2 * 180 + between
+            return PageFlex(min: both, good: both, max: both)
+        }
+        guard isPair else {
+            let rest: CGFloat = slot + between
+            return PageFlex(min: 104 + rest, good: 180 + rest, max: (width * 0.7).rounded() + rest)
+        }
+        return PageFlex(min: 2 * 52 + between, good: 2 * 100 + between, max: 2 * (width * 0.4).rounded() + between)
     }
 
     /// Kleines iPhone: Der Rat steht vor den übrigen Bereichen, damit er ohne Rollen zu lesen ist.

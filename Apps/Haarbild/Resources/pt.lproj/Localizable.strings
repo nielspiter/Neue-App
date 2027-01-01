@@ -530,7 +530,6 @@
 "today.since" = "desde %@";
 "today.than" = "do que em %@";
 "today.photo.new" = "%@, nova";
-"today.pair.a11y" = "%@, duas fotos lado a lado. À esquerda: %@. À direita: %@.";
 "today.pair.stacked.a11y" = "%@, duas fotos, uma por cima da outra. Em cima: %@. Em baixo: %@.";
 "today.probe.below" = "Em baixo, a tua contraprova. Após poucos dias, as diferenças vêm em geral da luz ou do ângulo.";
 "today.start.below" = "Por baixo da tua foto inicial ficará a mesma zona do próximo registo.";

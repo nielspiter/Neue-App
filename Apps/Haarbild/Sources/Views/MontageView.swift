@@ -2,81 +2,60 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): zwei Fotos derselben Stelle nebeneinander, links alt, rechts neu.
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): zwei Fotos derselben Stelle randbreit übereinander, oben alt, unten neu.
 
-/// Ein Foto im Ausschnitt des Paars. Liegen die Fotos bei sehr großer Schrift übereinander, steht unten links sein Tag.
+/// Ein Foto im Ausschnitt des Paars. Sein Tag steht auf einem kleinen dunklen Feld unten links, wo beim Ansatz nur Stirn ist.
 struct DatedPhoto: View {
     let image: UIImage?
     let zone: HairZone
-    var day: String?
+    let day: String
 
     var body: some View {
         Color.clear
             .overlay {
                 if let image { CropPhoto(image: image, crop: zone.pair) } else { Ink.slot }
             }
-            .overlay(alignment: .bottom) {
-                if let day { label(day) }
-            }
+            .overlay(alignment: .bottomLeading) { label }
             .clipped()
     }
 
-    private func label(_ day: String) -> some View {
-        Text(day).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+    private var label: some View {
+        Text(day).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
             .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.5), radius: 4)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Ink.margin)
-            .padding(.top, 26)
-            .padding(.bottom, 7)
-            .background {
-                LinearGradient(stops: [.init(color: .black.opacity(0), location: 0),
-                                       .init(color: .black.opacity(0.5), location: 0.5),
-                                       .init(color: .black.opacity(0.74), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-            }
+            .padding(.leading, Ink.margin)
+            .padding(.trailing, 10)
+            .padding(.vertical, 2)
+            .background(Color.black.opacity(0.66))
     }
 }
 
-/// Die Tage über den zwei Fotos, immer beide gleich groß. Passt der längere nicht in eine Zeile, stehen beide erst kleiner, dann in zwei Zeilen.
-struct PairDays: View {
-    let first: String
-    let second: String
-    /// Rechts steht erst der nächste Termin, noch kein Foto.
-    var isOpen = false
+/// Der Platz unter dem einzigen Foto: wann der nächste Check dran ist, mit Kamera davor.
+struct NextPhotoPlace: View {
+    let title: String
+    /// Tag des nächsten Checks; `nil` = heute.
+    let day: String?
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 0) {
-            day(first, other: second, color: Ink.text)
-                .padding(.leading, Ink.margin)
-                .padding(.trailing, 4)
-            day(second, other: first, color: isOpen ? Ink.muted : Ink.text)
-                .padding(.horizontal, 12)
+        HStack(spacing: 14) {
+            Image(systemName: "camera")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Ink.text)
+                .frame(width: 44, height: 44)
+                .background(Ink.page, in: Circle())
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                if let day { Text(day).font(.subheadline).foregroundStyle(Ink.muted) }
+            }
+            .multilineTextAlignment(.leading)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Spacer(minLength: 0)
         }
-        .accessibilityHidden(true)
-    }
-
-    private func day(_ text: String, other: String, color: Color) -> some View {
-        ViewThatFits(in: .horizontal) {
-            both(text, other, font: .body, lines: 1)
-            both(text, other, font: .subheadline, lines: 1)
-            both(text, other, font: .subheadline, lines: nil)
-        }
-        .foregroundStyle(color)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Der andere Tag liegt unsichtbar darunter, damit beide Seiten dieselbe Größe wählen.
-    private func both(_ text: String, _ other: String, font: Font, lines: Int?) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            Text(other).hidden()
-            Text(text)
-        }
-        .font(font.weight(.semibold))
-        .lineLimit(lines)
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Ink.margin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Ink.slot)
+        .contentShape(Rectangle())
     }
 }
 
@@ -130,32 +109,38 @@ struct ZoneWord: View {
 struct AdviceRow: View {
     let title: String
     let detail: String
-    /// Größe des Hauptrats; `nil` = ein zweiter Rat in Lesegröße.
+    /// Größe des Hauptrats; `nil` = ein zweiter Rat, kleiner und mit eigenem Zeichen davor.
     var lead: Font?
+    /// Kleines iPhone: der Satz unter dem Hauptrat etwas kleiner.
+    var isSmall = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        Group {
             if let lead {
-                Text(whole(title)).font(lead.weight(.semibold))
-                Text(whole(detail)).font(.body)
+                words(title: lead, detail: isSmall ? .callout : .body, spacing: 2)
             } else {
-                // In eine Zeile, wenn das mit etwas kleinerer Schrift geht; sonst in Lesegröße über mehrere.
-                ViewThatFits(in: .horizontal) {
-                    Text(title).font(.body.weight(.semibold)).lineLimit(1)
-                    Text(title).font(.callout.weight(.semibold)).lineLimit(1)
-                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Text(whole(title)).font(.body.weight(.semibold))
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "pills").font(.title3).foregroundStyle(Ink.text)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .frame(minWidth: 26)
+                        .accessibilityHidden(true)
+                    words(title: .callout, detail: .subheadline, spacing: 1)
                 }
-                Text(whole(detail)).font(.callout)
             }
         }
         .foregroundStyle(Ink.text)
         .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...Montage.adviceLimit)
         .accessibilityElement(children: .combine)
+    }
+
+    private func words(title titleFont: Font, detail detailFont: Font, spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Balanced { Text(whole(title)).font(titleFont.weight(.semibold)) }
+            Balanced { Text(whole(detail)).font(detailFont) }
+        }
     }
 
     private func whole(_ text: String) -> String { typeSize.isAccessibilitySize ? text : Montage.keepingLastWords(text) }
@@ -189,8 +174,7 @@ struct PracticeNote: View {
     let text: String
 
     var body: some View {
-        Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-            .fixedSize(horizontal: false, vertical: true)
+        Balanced { Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text) }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(...Montage.adviceLimit)
     }
@@ -229,8 +213,8 @@ private struct FoldText: View {
         let last: Text = Text(hasLead ? parts.rest : parts.lead) + Text("\u{00A0}") + arrow
         return VStack(alignment: .leading, spacing: 2) {
             if hasLead, let lead {
-                Text(parts.lead).font(lead.weight(.semibold))
-                last.font(.body)
+                Balanced { Text(parts.lead).font(lead.weight(.semibold)) }
+                Balanced { last.font(.body) }
             } else {
                 last
             }

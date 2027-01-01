@@ -530,7 +530,6 @@
 "today.since" = "depuis le %@";
 "today.than" = "par rapport au %@";
 "today.photo.new" = "%@, nouvelle";
-"today.pair.a11y" = "%@, deux photos côte à côte. À gauche : %@. À droite : %@.";
 "today.pair.stacked.a11y" = "%@, deux photos l’une au-dessus de l’autre. En haut : %@. En bas : %@.";
 "today.probe.below" = "En bas, ta contre-épreuve. Après quelques jours, un écart vient surtout de la lumière ou de l’angle.";
 "today.start.below" = "La même zone, prise au prochain bilan, viendra sous ta photo de départ.";

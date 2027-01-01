@@ -530,7 +530,6 @@
 "today.since" = "od %@";
 "today.than" = "niż %@";
 "today.photo.new" = "%@, nowe";
-"today.pair.a11y" = "%@, dwa zdjęcia obok siebie. Po lewej: %@. Po prawej: %@.";
 "today.pair.stacked.a11y" = "%@, dwa zdjęcia jedno nad drugim. U góry: %@. U dołu: %@.";
 "today.probe.below" = "U dołu zdjęcie kontrolne. Różnice po kilku dniach wynikają zwykle ze światła lub kąta.";
 "today.start.below" = "Pod zdjęciem początkowym pojawi się to samo miejsce z następnej kontroli.";
