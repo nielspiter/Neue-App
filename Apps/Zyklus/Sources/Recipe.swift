@@ -228,8 +228,6 @@ enum Palette {
     /// Akzent für den Kern (Theme `accent`): derselbe Ton wie der Hauptknopf.
     static let coreAccent = action
     static let onCoreAccent = onAction
-    /// Vergangene Periode an der Pflanze: blasser als das, was kommt.
-    static let coralPast = dyn(0xF7A9A2, 0x9A4A43)
     /// Fruchtbare Tage (geschätzt): überall dieselbe hellblaue Fläche.
     static let fertileBand = dyn(0xC3DEFB, 0x1B4066)
     /// Kräftiges Blau, nur als Punkt: Eisprung, und je Tag im Bild zum Kinderwunsch (Einstieg). Nie Schrift.

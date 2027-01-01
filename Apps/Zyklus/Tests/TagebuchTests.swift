@@ -469,6 +469,43 @@ final class RechnenTests: XCTestCase {
         }
     }
 
+    /// Unter „Heute“ hat jedes Zeichen seine Zeile, egal an welchem Tag der letzte Eintrag war, auch auf dem kleinsten iPhone.
+    func testPastRowsNeverCollide() throws {
+        for isCompact in [false, true] {
+            for cycleDay in 7...29 {
+                let m = try model(CycleMath.add(cycleDay - 1, to: d(11, 26)))
+                let entries: [Int?] = [nil] + (6...cycleDay).map { Optional($0) }
+                for entry in entries {
+                    let layout = PlantLayout(m, entryDay: entry, isCompact: isCompact), name = "Tag \(cycleDay), Eintrag \(entry ?? 0)"
+                    let rows = try XCTUnwrap(layout.past, name)
+                    let ys = (1...m.today).map(layout.y)
+                    for (older, newer) in zip(ys, ys.dropFirst()) { XCTAssertGreaterThan(older, newer, name) }
+                    let lines = ([layout.todayY, rows.entry, rows.fertile, rows.period] as [CGFloat?]).compactMap { $0 }.sorted()
+                    for (upper, lower) in zip(lines, lines.dropFirst()) { XCTAssertGreaterThanOrEqual(lower - upper, 30, name) }
+                    if let own = rows.entry { XCTAssertTrue(lines.allSatisfy { $0 <= own || $0 >= own + 42 }, name) }
+                    XCTAssertEqual(rows.entry != nil, entry != nil, name)
+                    if let entry, let y = rows.entry, entry < m.today { XCTAssertEqual(layout.y(entry), y, accuracy: 0.01, name) }
+                    if let band = layout.fertileBand { XCTAssertLessThan(band.bottom, layout.y(m.periodDays), name) }
+                    XCTAssertEqual(layout.y(1), rows.period, accuracy: 0.01, name)
+                    XCTAssertLessThanOrEqual(layout.height, 430, name)
+                    for top in layout.tops { XCTAssertLessThan(top.center.y + top.radius, layout.fork, name) }
+                }
+            }
+        }
+        // Der übliche Fall passt auf dem iPhone SE ganz über die Knöpfe.
+        XCTAssertLessThanOrEqual(PlantLayout(try model(d(12, 19)), width: 375, entryDay: 23, isCompact: true).height, 318)
+    }
+
+    /// „Nicht zur Verhütung“ im Kopf entfällt nur, wenn der Satz darüber ihn wörtlich enthält.
+    func testFertileSentenceHoldsTheWarning() {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            inLanguage(language) {
+                XCTAssertTrue(T("today.fertile.until", "1").contains(T("plant.notContraception")), language)
+                XCTAssertFalse(T("today.until").contains(T("plant.notContraception")), language)
+            }
+        }
+    }
+
     /// Während der Periode zeigt die Pflanze nur die Periode.
     func testPlantShowsNoFertileDaysDuringThePeriod() throws {
         let m = try model(d(11, 28))

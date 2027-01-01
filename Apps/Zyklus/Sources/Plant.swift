@@ -203,9 +203,18 @@ struct PlantLayout: Equatable, Sendable {
     /// Vergangene mögliche Tage am Stiel (nur überfällig).
     let passed: [Top]
     let bottom: CGFloat
+    /// Vor der Periode: unter „Heute“ je Zeichen eine Zeile, links wann, rechts was. nil = dieses Bild hat keine Zeilen.
+    let past: PastRows?
     /// Laufende Periode: Platz für „Tag 2 / stark“ neben jeder Blüte.
     let labelsPeriodDays: Bool
     private let anchors: [Anchor]
+
+    /// Senkrechte Lage der Zeilen unter „Heute“, das Jüngste oben.
+    struct PastRows: Equatable, Sendable {
+        var entry: CGFloat?
+        var fertile: CGFloat?
+        var period: CGFloat
+    }
 
     private struct Anchor: Equatable, Sendable {
         var day: Int
@@ -213,6 +222,8 @@ struct PlantLayout: Equatable, Sendable {
     }
 
     static let gap: CGFloat = 28
+    /// Abstand der Worte links und rechts von der Mitte des Stiels.
+    static let columnGap: CGFloat = 22
     static let periodStep: CGFloat = 11
     /// Überfällig steht oben nur eine Blüte; dort haben die Tage der Periode mehr Platz.
     static let latePeriodStep: CGFloat = 13
@@ -232,7 +243,11 @@ struct PlantLayout: Equatable, Sendable {
     let focusSpacing: CGFloat
     let dotSpacing: CGFloat
 
-    init(_ model: PlantModel, width: CGFloat = 393) {
+    /// So hoch ist das kleinste iPhone höchstens; dort rückt das Bild zusammen, damit es über den Knöpfen Platz hat.
+    static let compactScreen: CGFloat = 700
+
+    /// `entryDay`: Tag des letzten Eintrags, der als Blatt am Stiel hängt.
+    init(_ model: PlantModel, width: CGFloat = 393, entryDay: Int? = nil, isCompact: Bool = false) {
         self.model = model
         x = (width / 2).rounded(.down) - 10
         let today = model.today
@@ -241,6 +256,7 @@ struct PlantLayout: Equatable, Sendable {
         var anchors: [Anchor] = []
         if model.isFertileFocus, let fertile = model.fertile {
             fork = 64
+            past = nil
             tops = [Top(day: model.span.expected, center: CGPoint(x: x, y: 34), radius: 18, isLikely: true)]
             passed = []
             labelsPeriodDays = false
@@ -268,6 +284,7 @@ struct PlantLayout: Equatable, Sendable {
             focusSpacing = Self.focusStep
             todayY = 118
             fork = 87
+            past = nil
             let span = model.span
             tops = [Top(day: today, center: CGPoint(x: x, y: 44), radius: 34, isLikely: true)]
             let days: [(Int, CGFloat, CGFloat)] = [(span.last, 164, 1), (span.expected, 188, -1), (span.first, 212, 1)]
@@ -284,32 +301,86 @@ struct PlantLayout: Equatable, Sendable {
             focusSpacing = Self.focusStep
             let ahead = !model.fertileAhead.isEmpty
             // Was kommt, hat den meisten Platz; das Vergangene darunter rückt zusammen.
-            fork = ahead ? 230 : 248
-            let now: CGFloat = ahead ? 322 : 252
+            let split: CGFloat = isCompact ? 196 : ahead ? 208 : 226
+            fork = split
+            let now: CGFloat = split + (ahead ? 92 : 4)
             todayY = now
             let span = model.span
-            tops = [Top(day: span.first, center: CGPoint(x: x - 120, y: 160), radius: 30, isLikely: false),
-                    Top(day: span.expected, center: CGPoint(x: x, y: 126), radius: 48, isLikely: true),
-                    Top(day: span.last, center: CGPoint(x: x + 136, y: 92), radius: 30, isLikely: false)]
+            let small: CGFloat = isCompact ? 26 : 30
+            let large: CGFloat = isCompact ? 42 : 48
+            let early = CGPoint(x: x - 120, y: isCompact ? 120 : 138)
+            let middle = CGPoint(x: x, y: isCompact ? 96 : 104)
+            let late = CGPoint(x: x + 136, y: isCompact ? 66 : 70)
+            tops = [Top(day: span.first, center: early, radius: small, isLikely: false),
+                    Top(day: span.expected, center: middle, radius: large, isLikely: true),
+                    Top(day: span.last, center: late, radius: small, isLikely: false)]
             passed = []
             anchors = [Anchor(day: today, y: now)]
             if model.stage == .period {
                 let count = max(1, bloomed)
                 let step = min(36, 72 / CGFloat(max(1, count - 1)))
                 labelsPeriodDays = step >= 34
+                past = nil
                 anchors += Self.period(bloomed, from: now + 44, step: step)
             } else {
                 labelsPeriodDays = false
-                let between = max(0, today - 1 - bloomed)
-                var room = 124 - CGFloat(max(0, bloomed - 1)) * Self.periodStep
-                if ahead { room -= 80 }
-                let step = between == 0 ? 0 : min(6.2, max(ahead ? 16 : 24, room) / CGFloat(between))
-                if between > 0 { anchors.append(Anchor(day: today - 1, y: now + Self.gap)) }
-                anchors += Self.period(bloomed, from: now + Self.gap + CGFloat(between) * step, step: Self.periodStep)
+                let below = Self.pastRows(model, now: now, entryDay: entryDay, isCompact: isCompact)
+                past = below.rows
+                anchors += below.anchors
             }
         }
         bottom = (anchors.last?.y ?? todayY) + 12
         self.anchors = anchors
+    }
+
+    /// Was unter „Heute“ liegt: letzter Eintrag und fruchtbare Tage in ihrer Reihenfolge, zuletzt der Beginn der Periode. Die
+    /// Zeilen stehen in festen Abständen, damit nie zwei ineinander laufen; die Tage dazwischen verteilen sich.
+    private static func pastRows(_ model: PlantModel, now: CGFloat, entryDay: Int?,
+                                 isCompact: Bool) -> (rows: PastRows, anchors: [Anchor]) {
+        let today = model.today
+        let days: [Int] = model.fertilePassed
+        // Kommen noch fruchtbare Tage, stehen die Worte dazu schon über „Heute“.
+        let hasRow = model.fertileAhead.isEmpty && !days.isEmpty
+        let own: Int? = entryDay.flatMap { $0 > model.periodDays ? min($0, today) : nil }
+        let first: CGFloat = isCompact ? 30 : 36
+        // Der Eintrag hat bis zu zwei Zeilen.
+        let entryStep: CGFloat = isCompact ? 42 : 50
+        let fertileStep: CGFloat = isCompact ? 30 : 42
+        let half: CGFloat = isCompact ? 8 : 12
+        var y: CGFloat = now + first
+        var entryY: CGFloat?
+        var fertileY: CGFloat?
+        let isEntryOlder: Bool = own.map { day in days.last.map { day < $0 } ?? false } ?? false
+        if hasRow, isEntryOlder {
+            fertileY = y
+            y += fertileStep
+        }
+        if own != nil {
+            entryY = y
+            y += entryStep
+        }
+        if hasRow, !isEntryOlder {
+            fertileY = y
+            y += fertileStep
+        }
+        if own == nil, !hasRow { y += 20 }
+        var anchors: [Anchor] = []
+        if let own, own < today, let entryY { anchors.append(Anchor(day: own, y: entryY)) }
+        if let oldest = days.first, let newest = days.last {
+            if let fertileY, newest < today, newest != own { anchors.append(Anchor(day: newest, y: fertileY - half)) }
+            if oldest < newest, oldest != own {
+                // Liegt der Eintrag mitten in den fruchtbaren Tagen, reicht die Fläche bis unter sein Blatt.
+                let isInside: Bool = own.map { $0 > oldest && $0 < newest } ?? false
+                var end: CGFloat = now + first / 3
+                if isInside, let entryY { end = entryY + half } else if let fertileY { end = fertileY + half }
+                anchors.append(Anchor(day: oldest, y: end))
+            }
+        }
+        let lastPeriodDay: Int = min(model.periodDays, today - 1)
+        if lastPeriodDay > 1 { anchors.append(Anchor(day: lastPeriodDay, y: y - 14)) }
+        anchors.append(Anchor(day: 1, y: y))
+        anchors.sort { $0.day > $1.day }
+        return (PastRows(entry: entryY, fertile: fertileY, period: y), anchors)
     }
 
     /// Periodentage: letzter oben, Tag 1 unten.

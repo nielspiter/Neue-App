@@ -36,6 +36,9 @@ L-fr-heute -shotStage 2 -seedDemo YES -appLanguage fr
 L-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage fr
 L-fr-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -shotDraft YES -appLanguage fr
 L-pl-heute -shotStage 2 -seedDemo YES -appLanguage pl
+L-it-heute -shotStage 2 -seedDemo YES -appLanguage it
+L-nl-heute -shotStage 2 -seedDemo YES -appLanguage nl
+03-heute-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
 L-pl-verlauf -shotStage 2 -seedDemo YES -startTab history -appLanguage pl
 L-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage pl
 dark

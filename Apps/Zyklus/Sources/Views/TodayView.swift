@@ -84,8 +84,11 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func head(_ head: TodayHead, detail: String, isChosen: Bool, info: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private func head(_ head: TodayHead, detail: String, isChosen: Bool, info: Bool, showsFertile: Bool = false) -> some View {
+        let warning: String = T("plant.notContraception")
+        // Mitten in den fruchtbaren Tagen enthält der Satz selbst den Hinweis.
+        let isInDetail: Bool = detail.contains(warning)
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
                 dateLine
                 Spacer(minLength: 0)
@@ -108,9 +111,17 @@ struct TodayView: View {
             .accessibilityAddTraits(.isHeader)
             Text(detail)
                 .font(Typo.body)
-                .foregroundStyle(isChosen ? Palette.ink : Palette.mute)
+                .foregroundStyle(isChosen || isInDetail ? Palette.ink : Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(!isChosen)
+            // Sobald fruchtbare Tage im Bild sind: hier oben, damit ihn auf keinem iPhone und bei keiner Schriftgröße die Knöpfe
+            // verdecken.
+            if showsFertile, !isInDetail {
+                Text(warning.sentenceStart)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             EchoRow()
         }
         .padding(.horizontal, Metrics.gutter)
@@ -124,7 +135,8 @@ struct TodayView: View {
         if let head = TodayHead.make(f, today: today, fertile: fertile),
            let model = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs),
                                        focusFertile: fertile != nil) {
-            self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true)
+            self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true,
+                      showsFertile: model.fertile != nil)
             largeFoot(f, spans)
             if head.isLate {
                 NoteText(LateText.make(f))

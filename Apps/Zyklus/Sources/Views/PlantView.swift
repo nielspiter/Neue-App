@@ -56,7 +56,7 @@ struct PlantView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = PlantLayout(model, width: proxy.size.width)
+            let layout = makeLayout(width: proxy.size.width)
             ZStack(alignment: .topLeading) {
                 picture(layout, width: proxy.size.width)
                     .contentShape(Rectangle())
@@ -65,13 +65,21 @@ struct PlantView: View {
                     .accessibilityLabel(T("branch.a11y", model.today, PlantText.span(model)))
                     .accessibilityValue(selected.map { PlantText.day($0, model) } ?? "")
                     .accessibilityAdjustableAction { step($0) }
-                if let entry { entryButton(entry, layout) }
+                if let entry {
+                    if let y = layout.past?.entry { entryRow(entry, y, layout) } else { entryButton(entry, layout) }
+                }
             }
         }
-        .frame(height: PlantLayout(model).height)
+        .frame(height: makeLayout(width: 393).height)
         // Die Beschriftung sitzt an festen Stellen der Zeichnung; größere Schrift bekommt eine eigene Anordnung (`PlantList`).
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .onAppear(perform: grow)
+    }
+
+    /// Die Höhe hängt nicht von der Breite ab.
+    private func makeLayout(width: CGFloat) -> PlantLayout {
+        let isCompact: Bool = UIScreen.main.bounds.height < PlantLayout.compactScreen
+        return PlantLayout(model, width: width, entryDay: entry?.day, isCompact: isCompact)
     }
 
     private func grow() {
@@ -104,7 +112,7 @@ struct PlantView: View {
                 .growsUp(growth, height: layout.height)
             Canvas { context, _ in PlantDrawing(layout: layout, selected: selected).tops(context) }
                 .opensLast(growth, zooms: true)
-            PlantLabels(layout: layout, width: width, showsStart: showsStart(layout), entryY: entry.map { entryY($0, layout) })
+            PlantLabels(layout: layout, width: width, entryY: entry.map { entryY($0, layout) })
                 .opensLast(growth)
         }
         .frame(width: width, height: layout.height, alignment: .topLeading)
@@ -116,19 +124,40 @@ struct PlantView: View {
         entry.day >= model.today ? layout.todayY + PlantLayout.gap : layout.y(entry.day)
     }
 
-    /// „↑ Zyklustag 1“ steht links unten, wo der Zyklus beginnt; hängt der Eintrag so tief, dass er dort stünde, entfällt es.
-    private func showsStart(_ layout: PlantLayout) -> Bool {
-        guard model.stage != .period else { return false }
-        return entry.map { entryY($0, layout) + 78 < layout.y(1) } ?? true
+    /// Der letzte Eintrag als Zeile: links wann, das Blatt am Stiel, rechts was. Von heute ist er gleich unter „Heute“.
+    private func entryRow(_ entry: PlantEntry, _ y: CGFloat, _ layout: PlantLayout) -> some View {
+        let left: CGFloat = max(10, layout.x - PlantLayout.columnGap - Metrics.gutter)
+        let isToday: Bool = entry.day >= model.today
+        return Button(action: openEntry) {
+            HStack(alignment: .top, spacing: 0) {
+                Text(entry.title).font(Typo.labelStrong)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .opacity(isToday ? 0 : 1)
+                    .frame(width: left, alignment: .trailing)
+                Color.clear.frame(width: 2 * PlantLayout.columnGap, height: 1)
+                EntryWords(text: entry.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(height: 44, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(entry.title + ", " + entry.text)
+        .accessibilityHint(T("entry.edit.hint"))
+        .padding(.horizontal, Metrics.gutter)
+        .offset(y: y - 10)
+        .opensLast(growth)
     }
 
-    /// Der Text steht rechtsbündig gleich neben seinem Blatt.
+    /// Kinderwunsch: Der Text steht links, rechtsbündig gleich neben seinem Blatt.
     private func entryButton(_ entry: PlantEntry, _ layout: PlantLayout) -> some View {
-        let y = entryY(entry, layout), isLate = model.stage == .late
+        let y = entryY(entry, layout)
         return Button(action: openEntry) {
             VStack(alignment: .trailing, spacing: 0) {
-                Text(entry.title).font(isLate ? Typo.labelStrong : Typo.label).foregroundStyle(Palette.ink)
-                Text(entry.text).font(Typo.label).foregroundStyle(Palette.mute)
+                Text(entry.title).font(Typo.labelStrong).foregroundStyle(Palette.ink)
+                Text(entry.text).font(Typo.label).foregroundStyle(Palette.ink)
                     .lineLimit(3)
             }
             .multilineTextAlignment(.trailing)
@@ -141,14 +170,39 @@ struct PlantView: View {
         .offset(x: Metrics.gutter, y: y - 13)
         .overlay(alignment: .topLeading) {
             Canvas { context, _ in
-                context.leaf(CGPoint(x: layout.x - 1, y: y + 3), degrees: 170, length: isLate ? 34 : 28,
-                             color: isLate ? Palette.ink : Palette.mute)
+                context.leaf(CGPoint(x: layout.x - 1, y: y + 3), degrees: 170, length: 28)
             }
                 .frame(width: layout.x + 4, height: layout.height)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
         .opensLast(growth)
+    }
+}
+
+/// Die Stichworte des Eintrags in höchstens zwei Zeilen, umbrochen nur nach einem Komma, nie in einem Wort.
+private struct EntryWords: View {
+    let text: String
+
+    var body: some View {
+        let words: [String] = text.components(separatedBy: ", ")
+        ViewThatFits(in: .horizontal) {
+            lines([text])
+            if words.count > 2 { lines(split(words, after: 2)) }
+            if words.count > 1 { lines(split(words, after: 1)) }
+        }
+    }
+
+    private func split(_ words: [String], after count: Int) -> [String] {
+        [words.prefix(count).joined(separator: ", ") + ",", words.dropFirst(count).joined(separator: ", ")]
+    }
+
+    private func lines(_ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(lines, id: \.self) { line in
+                Text(line).font(Typo.label).lineLimit(1).minimumScaleFactor(0.6)
+            }
+        }
     }
 }
 
@@ -203,17 +257,20 @@ private struct PlantDrawing {
         (flow?.bloomRadius ?? Flow.unknownRadius) * (model.stage == .period ? 1.35 : 1)
     }
 
-    /// Unter „Heute“ liegt Vergangenes: kleiner und blasser als die Tage, die kommen. Während der Periode ist sie das Jetzt;
-    /// überfällig bleibt sie kräftig, denn dort kommt nur noch eine Blüte.
+    /// Unter „Heute“ liegt Vergangenes: Die letzte Periode ist dort eine einzige volle Blüte am Fuß des Stiels, ihre Tage sind
+    /// das Stück Stiel in Koralle darüber. Während der Periode und überfällig hat jeder Tag seine Blüte.
     private var isPast: Bool { model.stage != .period && model.stage != .late }
 
     func stem(_ c: GraphicsContext) {
-        c.stem(from: CGPoint(x: x, y: layout.bottom), to: CGPoint(x: x, y: layout.todayY), width: isPast ? 4 : 5,
-               color: isPast ? Palette.stemSoft : Palette.stem)
+        c.stem(from: CGPoint(x: x, y: isPast ? layout.y(1) : layout.bottom), to: CGPoint(x: x, y: layout.todayY))
         for top in layout.passed { passed(top, c) }
-        for day in 1...max(1, model.periodDays) where day < model.today { period(day, c) }
+        if isPast { lastPeriod(c) } else {
+            for day in 1...max(1, model.periodDays) where day < model.today { period(day, c) }
+        }
         shoots(c)
         fertile(c)
+        // Spitze am Stiel, nach oben rechts, über den Worten.
+        if let y = layout.past?.entry { c.leaf(CGPoint(x: x + 1, y: y + 7), degrees: -52, length: 26) }
         if model.stage == .period, model.today <= model.periodDays { bloomOfToday(c) }
         c.dot(CGPoint(x: x, y: layout.todayY), 11, color: Palette.ink, ring: 3)
         if let selected, selected < model.today || model.fertileAhead.contains(selected) {
@@ -282,13 +339,22 @@ private struct PlantDrawing {
         }
     }
 
+    private func lastPeriod(_ c: GraphicsContext) {
+        let base = CGPoint(x: x, y: layout.y(1))
+        if model.periodDays > 1 {
+            c.stem(from: base, to: CGPoint(x: x, y: layout.y(model.periodDays)), color: Palette.coral)
+        }
+        c.fill(BloomShape.circle(base, 13), with: .color(Palette.bg))
+        c.bloom(base, 12, heart: true)
+    }
+
     private func period(_ day: Int, _ c: GraphicsContext) {
-        let y = layout.y(day), side = Self.side(day, model), radius = Self.radius(model.flows[day - 1], model) * (isPast ? 0.8 : 1)
+        let y = layout.y(day), side = Self.side(day, model), radius = Self.radius(model.flows[day - 1], model)
         var twig = Path()
         twig.move(to: CGPoint(x: x, y: y + 5))
         twig.addQuadCurve(to: CGPoint(x: x + side * 17, y: y - 2), control: CGPoint(x: x + side * 8, y: y + 4))
-        c.stem(twig, width: isPast ? 1.8 : 2.2, color: isPast ? Palette.stemSoft : Palette.stem)
-        c.bloom(CGPoint(x: x + side * (20 + radius / 2), y: y - 3), radius, color: isPast ? Palette.coralPast : Palette.coral, count: model.flows[day - 1]?.petals,
+        c.stem(twig, width: 2.2, color: Palette.stem)
+        c.bloom(CGPoint(x: x + side * (20 + radius / 2), y: y - 3), radius, count: model.flows[day - 1]?.petals,
                 heart: model.stage == .period ? true : nil)
     }
 
@@ -306,7 +372,6 @@ private struct PlantDrawing {
 private struct PlantLabels: View {
     let layout: PlantLayout
     let width: CGFloat
-    let showsStart: Bool
     /// Höhe des letzten Eintrags links am Stiel.
     let entryY: CGFloat?
 
@@ -316,10 +381,11 @@ private struct PlantLabels: View {
         ZStack(alignment: .topLeading) {
             Color.clear
             if model.isFertileFocus { focusLabels } else if model.stage == .late { lateLabels } else { topLabels }
-            today
-            fertile
-            period
-            if showsStart, !labelsPeriod { start }
+            if let past = layout.past { rows(past) } else {
+                today
+                focusFertile
+                period
+            }
         }
         .frame(width: width, height: layout.height)
     }
@@ -340,7 +406,7 @@ private struct PlantLabels: View {
 
     private func mute(_ s: String, size: Font = Typo.label) -> Text { Text(s).font(size).foregroundColor(Palette.mute) }
 
-    private var rightX: CGFloat { layout.x + (model.isFertileFocus ? 28 : 22) }
+    private var rightX: CGFloat { layout.x + (model.isFertileFocus ? 28 : PlantLayout.columnGap) }
     /// Bis zum rechten Rand der Seite, nicht des iPhones.
     private var rightWidth: CGFloat { width - rightX - Metrics.gutter }
 
@@ -389,6 +455,23 @@ private struct PlantLabels: View {
         }
     }
 
+    /// Vor der Periode: am Stiel entlang links wann, rechts was. So liest sich die Zeit von den nächsten Tagen oben über
+    /// „Heute“ bis zum Beginn des Zyklus unten. Die Zeile des letzten Eintrags ist ein Knopf (`PlantView.entryRow`).
+    @ViewBuilder private func rows(_ past: PlantLayout.PastRows) -> some View {
+        row(T("today.title"), Text(PlantText.todayDetail(model)).font(Typo.body).foregroundColor(Palette.ink), y: layout.todayY,
+            size: Typo.bodyStrong)
+        if let y = aheadMiddle ?? past.fertile {
+            row(PlantText.fertile(model), Text(T("flower.fertile")).font(Typo.labelStrong).foregroundColor(Palette.fertileText), y: y)
+        }
+        row(T("plant.from", NoBreak.all(model.start.dayMonth)).sentenceStart, ink(T("legend.period"), strong: false), y: past.period)
+    }
+
+    @ViewBuilder private func row(_ when: String, _ what: Text, y: CGFloat, size: Font = Typo.labelStrong) -> some View {
+        let left: CGFloat = layout.x - PlantLayout.columnGap
+        place(Text(when).font(size).foregroundColor(Palette.ink), x: left, y: y, width: left - Metrics.gutter, anchor: .trailing)
+        place(what, x: rightX, y: y, width: rightWidth, anchor: .leading)
+    }
+
     private var today: some View {
         // Ein einziger Text: So werden beide Teile gemeinsam kleiner, und der Zyklustag verliert auf schmalen iPhones nie seine Zahl.
         (Text(T("today.title")).font(Typo.bodyStrong).foregroundColor(Palette.ink) + mute("  " + PlantText.todayDetail(model)))
@@ -399,27 +482,9 @@ private struct PlantLabels: View {
     }
 
     /// Die Zeit läuft nach oben.
-    private func arrow(_ size: Font = Typo.label) -> Text { Text(Image(systemName: "arrow.up")).font(size).foregroundColor(Palette.mute) }
-
-    /// Wo der Zyklus beginnt und dass er nach oben wächst, wenn neben den Blüten kein Platz für „Periode, ab …“ ist.
-    private var start: some View {
-        let right = layout.x - 54
-        return place(arrow() + mute(" " + T("today.cycleDay", 1)), x: right, y: layout.y(1), width: right - Metrics.gutter,
-                     anchor: .trailing)
-    }
+    private var arrow: Text { Text(Image(systemName: "arrow.up")).font(Typo.label).foregroundColor(Palette.mute) }
 
     private var periodY: CGFloat { layout.y(min(3, max(1, model.periodDays))) }
-
-    /// Lage der Worte zu vergangenen fruchtbaren Tagen (erste Zeile). Mit den Tagen sind es drei Zeilen; ist zwischen heute
-    /// und der obersten Blüte zu wenig Platz, entfallen die Tage, danach das Wort „Periode“ (die Blüten stehen für sich).
-    private var fertilePlace: (y: CGFloat, hasDates: Bool)? {
-        let days = model.fertilePassed
-        guard !model.isFertileFocus, model.fertileAhead.isEmpty, let first = days.first, let last = days.last else { return nil }
-        let middle = (layout.y(first) + layout.y(last)) / 2
-        let highest = layout.todayY + 34, lowest = layout.y(model.periodDays) - 60
-        if lowest >= highest { return (min(max(highest, middle - 19), lowest), true) }
-        return (max(highest, min(middle - 6, periodY - 50)), false)
-    }
 
     /// Kinderwunsch: Die Worte stehen neben der Mitte der fruchtbaren Tage und weichen dem Punkt für heute aus.
     private var focusY: CGFloat? {
@@ -429,32 +494,23 @@ private struct PlantLabels: View {
         return layout.todayY + (layout.todayY >= middle ? -52 : 52)
     }
 
-    private var showsPeriod: Bool { fertilePlace.map { $0.y + ($0.hasDates ? 60 : 44) < periodY } ?? true }
-
-    /// Neben den Blüten steht „Periode, ↑ ab 2. Dez.“.
-    private var labelsPeriod: Bool { model.stage != .period && !layout.labelsPeriodDays && showsPeriod }
-
     private var aheadMiddle: CGFloat? {
         guard let first = model.fertileAhead.first, let last = model.fertileAhead.last else { return nil }
         return (layout.aheadY(first) + layout.aheadY(last)) / 2
     }
 
-    /// Was das Blau heißt, die Tage dazu und der Hinweis, vor und nach dem Fenster gleich.
-    @ViewBuilder private var fertile: some View {
-        if let middle = focusY ?? aheadMiddle {
-            let hasDates = !model.isFertileFocus || layout.fertileEnds(entryY: entryY).isEmpty
-            fertileLines(from: middle - (hasDates ? 19 : 10), hasDates: hasDates)
-        } else if let spot = fertilePlace {
-            fertileLines(from: spot.y, hasDates: spot.hasDates)
+    /// Kinderwunsch: was das Blau heißt, und die Tage dazu, wenn sie nicht schon links stehen. „nicht zur Verhütung“ steht im
+    /// Kopf der Seite (`TodayView.head`), wo es kein Knopf verdecken kann.
+    @ViewBuilder private var focusFertile: some View {
+        if let middle = focusY {
+            let hasDates: Bool = layout.fertileEnds(entryY: entryY).isEmpty
+            let y: CGFloat = hasDates ? middle - 10 : middle
+            place(Text(T("flower.fertile")).font(Typo.labelStrong).foregroundColor(Palette.fertileText), x: rightX, y: y,
+                  width: rightWidth, anchor: .leading)
+            if hasDates {
+                place(ink(PlantText.fertile(model), strong: false), x: rightX, y: y + 20, width: rightWidth, anchor: .leading)
+            }
         }
-    }
-
-    @ViewBuilder private func fertileLines(from y: CGFloat, hasDates: Bool) -> some View {
-        let isComing = model.isFertileFocus || !model.fertileAhead.isEmpty
-        let blue = Text(T("flower.fertile")).font(isComing ? Typo.labelStrong : Typo.label).foregroundColor(Palette.fertileText)
-        place(blue, x: rightX, y: y, width: rightWidth, anchor: .leading)
-        if hasDates { place(mute(PlantText.fertile(model)), x: rightX, y: y + 19, width: rightWidth, anchor: .leading) }
-        place(mute(T("plant.notContraception")), x: rightX, y: y + (hasDates ? 38 : 19), width: rightWidth, anchor: .leading)
     }
 
     @ViewBuilder private var period: some View {
@@ -462,14 +518,14 @@ private struct PlantLabels: View {
             ForEach(1..<max(2, model.today), id: \.self) { day in
                 if day <= model.periodDays, day < model.today { periodDay(day) }
             }
-        } else if labelsPeriod {
+        } else if model.isFertileFocus {
+            let from: String = T("plant.from", NoBreak.all(model.start.dayMonth))
+            place(ink(T("legend.period")) + ink(" " + from, strong: false), x: rightX, y: layout.y(1), width: rightWidth, anchor: .leading)
+        } else if model.stage == .late {
             let x = layout.x + 58, room = width - x - Metrics.gutter
-            let isLate = model.stage == .late
-            let size = isLate ? Typo.label : Typo.note
-            let title = isLate ? ink(T("legend.period")) : mute(T("legend.period"), size: size)
-            let from = mute(" " + T("plant.from", NoBreak.all(model.start.dayMonth)), size: size)
-            place(title, x: x, y: periodY - 3, width: room, anchor: .leading)
-            place(arrow(size) + from, x: x, y: periodY + (isLate ? 15 : 14), width: room, anchor: .leading)
+            let from = mute(" " + T("plant.from", NoBreak.all(model.start.dayMonth)))
+            place(ink(T("legend.period")), x: x, y: periodY - 3, width: room, anchor: .leading)
+            place(arrow + from, x: x, y: periodY + 15, width: room, anchor: .leading)
         }
     }
 
