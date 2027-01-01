@@ -460,3 +460,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Strenge Noten neu: Verabredet 7,7, Blattkunde 7,7, Wandklar 7,4, Autolupe 7,2, Menuewahl 7,0, Rasenrat 6,75. Außer Verabredet alle nachgebessert (Runde 30, ungetestet).
 - **Absturz Laechelcheck geklärt** (Absturzbericht aus dem Prüflauf): `.task { … check.photo }` las einen gelöschten SwiftData-Datensatz. Lehre für alle Apps: zu Beginn jeder Aufgabe und nach jedem `await` prüfen, ob der Datensatz noch lebt (`isGone`: `isDeleted || (modelContext == nil && persistentModelID.storeIdentifier != nil)`), oder den Wert vor dem Warten lesen. In 19 Apps abgesichert, Runde 31 testet.
 - Wartende Tests mit 2 Sekunden Frist scheitern auf vollen GitHub-Rechnern: Frist 15 Sekunden.
+
+## Nachtrag 1.1.2027, 2:20 Uhr Wien
+
+- Befördert (0 Fehler): Nachgefragt 108, MedizinWissen 140, Leichtraum 134, Wohnidee 168, Wortfang 148, Bauchgefuehl 214, Habgut 115, Stilfaden 158, Astrologie 147, Rasenrat 140, Verabredet 165, Wandklar 159, Blattkunde 117, Autolupe 214.
+- Astrologie gewinnt am Gerät 7,1:6,7 (3:0), jetzt 31 Apps. Endlose Rechnung ohne Geburtsstellen behoben (`DailyReading.choice`, nur im Beispiel erreichbar).
+- Strenge Noten nach Nachbesserung: MedizinWissen 7,45 (vorher 5,85), Wiederwert 7,45 (6,5), Formwerk 7,0 (6,65), Nachgefragt 7,35, Leichtraum 7,55, Restlos 7,35, Wohnidee 7,25, Wortfang 7,65, Bauchgefuehl 6,9. Ergebnis: gezielte Nachbesserung der von zwei Prüfern gemeinsam genannten Mängel bringt 0,1 bis 1,6 Punkte.
+- Häufigster gemeinsamer Mangel: Auf dem iPhone SE klebt der Titel an der Statusleiste (mindestens 10 bis 20 Punkt Luft lassen). Zweithäufigster: fester Knopf schneidet die letzte Zeile an.
+- Runde 33 (ungetestet): Bauchgefuehl, Formwerk, Wohnidee, Leichtraum, Wiederwert.
