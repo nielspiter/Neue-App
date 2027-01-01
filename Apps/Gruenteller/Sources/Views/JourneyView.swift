@@ -9,6 +9,7 @@ struct JourneyView: View {
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Environment(DayClock.self) private var clock
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
     @Query(sort: \SupplementLog.date) private var logs: [SupplementLog]
     @Query private var shopping: [ShoppingItem]
@@ -19,6 +20,8 @@ struct JourneyView: View {
 
     /// Unterkante der Seite: Auf hohen iPhones darf der Beispielteller größer sein.
     @State private var pageEnd: CGFloat = 0
+    /// Zählt hoch, wenn die Tabelle noch einmal geschrieben werden soll.
+    @State private var csvAttempt = 0
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
@@ -99,13 +102,21 @@ struct JourneyView: View {
             if !plates.isEmpty {
                 Menu {
                     ShareLink(item: exportText(weeks)) { Label(T("journey.share.text"), systemImage: "text.alignleft") }
-                    if let file = csvFile() {
+                    if let file = csvFile(attempt: csvAttempt) {
                         ShareLink(item: file) { Label(T("journey.share.csv"), systemImage: "tablecells") }
+                    } else {
+                        // Ließ sich nicht schreiben: Der Punkt bleibt stehen und sagt, was zu tun ist, statt still zu fehlen.
+                        Button {
+                            csvAttempt += 1
+                            SaveNotice.shared.isShown = true
+                        } label: { Label(T("journey.share.csv"), systemImage: "tablecells") }
                     }
                 } label: {
                     RoundSymbol(systemImage: "square.and.arrow.up")
                 }
                 .accessibilityLabel(T("journey.share"))
+                // Zurück aus den Einstellungen, vielleicht mit freiem Speicher: noch einmal versuchen.
+                .onChange(of: scenePhase) { _, phase in if phase == .active { csvAttempt += 1 } }
             }
         }
     }
@@ -342,7 +353,7 @@ struct JourneyView: View {
 
     /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei. nil = ließ sich nicht schreiben;
     /// eine ältere Datei von vorher wird dann nicht als die heutige geteilt.
-    private func csvFile() -> URL? {
+    private func csvFile(attempt: Int) -> URL? {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
         do {
             try HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
