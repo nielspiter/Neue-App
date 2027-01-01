@@ -98,6 +98,23 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertFalse(ResultFold.first(room: 560, question: 180, rows: [46], least: 155, most: 344).isCut, "wenig Sachen passen mit darunter")
     }
 
+    /// Die zwei Bilder zum Vergleichen sind groß, und Frage samt Antworten passt auch auf dem SE ganz unter das Foto.
+    func testComparisonFitsTheFirstScreen() {
+        for (page, above) in [(CGSize(width: 420, height: 646), 86), (CGSize(width: 375, height: 486), 84)] as [(CGSize, CGFloat)] {
+            let picture: CGFloat = ResultFold.twinPicture(page: page)
+            XCTAssertGreaterThanOrEqual(picture, 72)
+            // Überschrift, Beschriftung, Name, Preis, Antworten und Abstände.
+            let question: CGFloat = picture + 186
+            let least: CGFloat = ResultFold.leastAsking(width: page.width)
+            let most: CGFloat = ResultFold.mostAsking(width: page.width)
+            let first = ResultFold.first(room: page.height - above, question: question, rows: Array(repeating: 46, count: 7), least: least, most: most)
+            XCTAssertTrue(first.isCut)
+            XCTAssertGreaterThanOrEqual(first.photo, least)
+            XCTAssertLessThanOrEqual(first.photo + question, page.height - above - ResultFold.hint + 0.01, "nichts von der Frage ist verdeckt")
+            XCTAssertLessThanOrEqual(first.photo, page.width * 0.5)
+        }
+    }
+
     func testHiddenItemsAreCounted() {
         let bottoms: [Int: CGFloat] = [0: 200, 1: 246, 2: 292, 3: 338, 4: 384]
         XCTAssertEqual(ResultFold.below(bottoms, height: 290), [2, 3, 4])

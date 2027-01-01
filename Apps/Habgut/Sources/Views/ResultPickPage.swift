@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Ergebnis nach dem Foto in der neuen Gestaltung (`LookVariant.bold`): oben, was ausgewählt ist und was es neu kostet, dann das Foto mit
 /// Nummern, darunter dieselben Nummern als Liste zum Anhaken. Ist eine Sache vielleicht schon in der Liste, kommt zuerst diese eine Frage:
-/// großes Foto nur mit ihrer Nummer, darunter die zwei Antworten; die Liste folgt darunter. Nach Anzahl oder Größe fragt Habgut erst,
+/// niedriges Foto nur mit ihrer Nummer, darunter beide Sachen groß nebeneinander und die zwei Antworten; die Liste folgt darunter. Nach Anzahl oder Größe fragt Habgut erst,
 /// wenn die Sache ausgewählt ist. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -19,7 +19,8 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @Binding var detail: ResultDetail?
     let roomMenu: RoomMenu
     /// Frage „Ist das dieselbe Sache?“ zu einer Nummer oder die Antwort darauf, über die ganze Breite.
-    let question: (Int) -> Question
+    /// Dazu die Höhe der zwei Bilder zum Vergleichen.
+    let question: (Int, CGFloat) -> Question
     let onSave: () -> Void
     let onClose: () -> Void
     let onRetake: () -> Void
@@ -116,14 +117,14 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                 .id(Self.photoPlace)
                 .layoutValue(key: ResultPartKey.self, value: .photo)
             if let open = shownTwin {
-                question(open)
+                question(open, ResultFold.twinPicture(page: size))
                     .padding(.horizontal, PageGrid.side)
                     .padding(.top, 12)
                     .padding(.bottom, 10)
                     .layoutValue(key: ResultPartKey.self, value: .question)
             }
             ForEach(answeredTwins, id: \.self) { index in
-                question(index)
+                question(index, 0)
                     .padding(.horizontal, PageGrid.side)
                     .padding(.top, 4)
                     .layoutValue(key: ResultPartKey.self, value: .row)
@@ -286,9 +287,12 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     onePhoto(0, proxy.size)
                 }
             }
-            .overlay(alignment: .bottomTrailing) { if isDemo, !big { demoTag } }
+            .overlay(alignment: tagIsOnTop ? .topTrailing : .bottomTrailing) { if isDemo, !big { demoTag } }
         }
     }
+
+    /// Bei einer offenen Frage ist das Foto flach: Über den Seitenpunkten läge das Schild auf der Nummer.
+    private var tagIsOnTop: Bool { images.count > 1 && shownTwin != nil }
 
     /// Unten rechts auf dem freien Boden: Oben verdeckte das Schild das Regal. Bei mehreren Fotos steht es über den Seitenpunkten.
     private var demoTag: some View {
@@ -298,6 +302,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
             .background(Tone.page, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .padding(.horizontal, 12)
             .padding(.bottom, images.count > 1 ? 36 : 4)
+            .padding(.top, 4)
             .allowsHitTesting(false)
     }
 
@@ -893,6 +898,21 @@ enum ResultFold {
 
     static func most(width: CGFloat) -> CGFloat { width * 0.82 }
 
+    /// Bei einer offenen Frage zeigt das Foto nur, wo die Sache steht; verglichen wird mit den zwei Bildern darunter.
+    static func leastAsking(width: CGFloat) -> CGFloat { width * 0.22 }
+    static func mostAsking(width: CGFloat) -> CGFloat { width * 0.5 }
+
+    /// Zwischen den zwei Bildern; genauso weit stehen die Antworten darunter auseinander.
+    static let twinGap: CGFloat = 10
+
+    /// Höhe der zwei Bilder zum Vergleichen: auf hohen iPhones quer im Verhältnis 1 zu 0,62, auf kleinen flacher, damit beide Antworten
+    /// ins erste Bild passen.
+    static func twinPicture(page: CGSize) -> CGFloat {
+        let half: CGFloat = max(0, page.width - 2 * PageGrid.side - twinGap) / 2
+        let free: CGFloat = page.height * 0.25 - 46
+        return min(half * 0.62, max(72, free))
+    }
+
     /// Höhe der Zeile „Noch 3 Sachen“ am unteren Rand.
     static let hint: CGFloat = 44
 
@@ -903,7 +923,7 @@ enum ResultFold {
     }
 
     /// Erstes Bild: Passt alles, bekommt das Foto den Rest. Sonst bleibt unten Platz für die Zeile „Noch … Sachen“,
-    /// und eine offene Frage steht allein unter dem möglichst großen Foto.
+    /// und eine offene Frage steht allein unter dem Foto.
     static func first(room: CGFloat, question: CGFloat?, rows: [CGFloat], least: CGFloat, most: CGFloat) -> (photo: CGFloat, isCut: Bool) {
         let edge: CGFloat = 6
         let all: CGFloat = rows.reduce(question ?? 0, +)
@@ -974,12 +994,14 @@ struct ResultStack: Layout {
             if part == .question { question = height }
             if part == .other, rows.isEmpty { above += height }
         }
-        let least: CGFloat = ResultFold.least(shapes, width: width)
+        let isAsking: Bool = question != nil && fold != nil
+        let least: CGFloat = isAsking ? ResultFold.leastAsking(width: width) : ResultFold.least(shapes, width: width)
+        let most: CGFloat = isAsking ? ResultFold.mostAsking(width: width) : ResultFold.most(width: width)
         var photo: CGFloat = least
         /// Ende des ersten Bildes: der untere Rand oder die Oberkante der Zeile „Noch … Sachen“.
         var end: CGFloat?
         if let fold {
-            let first = ResultFold.first(room: fold - above, question: question, rows: rows, least: least, most: ResultFold.most(width: width))
+            let first = ResultFold.first(room: fold - above, question: question, rows: rows, least: least, most: most)
             photo = first.photo
             end = first.isCut ? fold - ResultFold.hint : fold
         }

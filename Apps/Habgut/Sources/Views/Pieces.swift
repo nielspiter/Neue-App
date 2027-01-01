@@ -291,9 +291,9 @@ enum Thumbs {
     /// Längste Seite in Bildpunkten; reicht für 96 Punkte Höhe auch bei quer geschnittenen Bildern.
     static let maxPixel = 480
 
-    static func image(_ data: Data) -> UIImage? {
+    static func image(_ data: Data, maxPixel: Int = Thumbs.maxPixel) -> UIImage? {
         // Länge und Prüfsumme des Endes unterscheiden Fotos sicher genug; die ganze Datei zu lesen, kostete bei jeder Zeile Zeit.
-        let key = "\(data.count)-\(ZipArchive.crc32(Data(data.suffix(2_048))))" as NSString
+        let key = "\(data.count)-\(ZipArchive.crc32(Data(data.suffix(2_048))))-\(maxPixel)" as NSString
         if let known = cache.object(forKey: key) { return known }
         let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
                        kCGImageSourceThumbnailMaxPixelSize: maxPixel] as CFDictionary

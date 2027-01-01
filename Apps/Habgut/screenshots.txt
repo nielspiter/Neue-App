@@ -179,5 +179,7 @@ klein-19-foto-neu-wenig -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bo
 klein-19-foto-neu-viele -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound many
 klein-19-foto-neu-fotos -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound photos
 klein-19-foto-neu-schon-da -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES
+klein-19-foto-neu-schon-da-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES -app.language pl
+klein-19-foto-neu-schon-da-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 klein-19-foto-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -app.language pl
 klein-19-foto-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

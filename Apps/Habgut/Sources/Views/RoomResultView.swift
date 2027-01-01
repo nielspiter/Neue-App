@@ -96,19 +96,21 @@ struct RoomResultView: View {
     private var pickPage: some View {
         ResultPickPage(
             images: images, analysis: analysis, isDemo: isDemo, pick: $pick, counts: $counts, detail: $detail, roomMenu: roomPicker,
-            question: { index in boldQuestion(index) },
+            question: { index, height in boldQuestion(index, height) },
             onSave: save, onClose: { leaving = .close }, onRetake: { leaving = .retake }
         )
     }
 
-    @ViewBuilder private func boldQuestion(_ index: Int) -> some View {
+    @ViewBuilder private func boldQuestion(_ index: Int, _ height: CGFloat) -> some View {
         if let twin = pick.twins[index] {
-            if pick.isOpen(index) { boldOpen(index, twin) } else { boldAnswered(index) }
+            if pick.isOpen(index) { boldOpen(index, twin, height) } else { boldAnswered(index) }
         }
     }
 
-    /// Eine Entscheidung: Das Foto darüber zeigt nur diese Nummer, hier steht, was es schon gibt, darunter zwei gleichwertige Antworten.
-    private func boldOpen(_ index: Int, _ twin: Twin) -> some View {
+    /// Eine Entscheidung: Das Foto darüber zeigt nur diese Nummer, hier stehen beide Sachen groß nebeneinander, darunter zwei gleichwertige
+    /// Antworten.
+    /// - Parameter height: Höhe der beiden Bilder.
+    private func boldOpen(_ index: Int, _ twin: Twin, _ height: CGFloat) -> some View {
         let answers = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         return VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
@@ -118,11 +120,20 @@ struct RoomResultView: View {
             switch twin {
             case .listed(let id):
                 if let known = roomItems.first(where: { $0.id == id }) {
-                    boldSide(index, T("twin.listed"), photo: known.photo, piece: Furniture.of(known), name: known.titleWithCount(known.displayName), value: known.valueLine)
+                    let name: String = known.titleWithCount(known.displayName)
+                    let right = TwinPicture(data: known.photo, piece: Furniture.of(known), color: PieceColor.of(name, kind: Furniture.of(known)),
+                                            height: height, title: T("twin.listed"))
+                    boldPair(left(index, height, T("twin.photo", "\(index + 1)")), right)
+                    boldKnown(T("twin.listed"), name: name, value: known.valueLine, isNamed: boldOwn(index, twin) != nil)
                 }
             case .suggested(let first):
                 let other: DetectedItem = item(first)
-                boldSide(index, T("twin.above", "\(first + 1)"), photo: cutouts[first], piece: other.piece, name: title(other, first), value: value(other))
+                let name: String = title(other, first)
+                let number: String = T("twin.above", "\(first + 1)")
+                let right = TwinPicture(data: cutouts[first], piece: other.piece, color: PieceColor.of(name, kind: other.piece),
+                                        height: height, number: cutouts[first] == nil ? nil : first + 1, title: number)
+                boldPair(left(index, height, T("twin.above", "\(index + 1)")), right)
+                boldKnown(number, name: name, value: value(other), isNamed: boldOwn(index, twin) != nil)
             }
             answers {
                 boldAnswer(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
@@ -149,28 +160,30 @@ struct RoomResultView: View {
         return own == known && isOnPhoto ? nil : "\(T("twin.above", "\(index + 1)")): \(own)"
     }
 
-    /// Links der Ausschnitt aus dem aktuellen Foto mit seiner Nummer, daneben die bekannte Sache. Ohne sicheren Ort auf dem Foto
-    /// (`picture`) fehlt der Ausschnitt; dann nennt `boldOwn` die neue Sache mit Namen.
-    private func boldSide(_ index: Int, _ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-        return layout {
-            HStack(spacing: 8) {
-                if let cut = cutouts[index] {
-                    ItemThumb(data: cut, piece: item(index).piece, size: 64)
-                        .overlay(alignment: .topLeading) {
-                            NumberMark(number: index + 1, isOn: false, onPhoto: true, fixed: 22).padding(3).accessibilityHidden(true)
-                        }
-                }
-                ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 64)
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(head).font(.subheadline).foregroundStyle(Tone.mute)
-                Text(name).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink)
-                Text(value).font(.subheadline).foregroundStyle(Tone.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+    /// Der Ausschnitt der neuen Sache. Ohne sicheren Ort auf dem Foto (`picture`) fehlt er; dann nennt `boldOwn` die neue Sache mit Namen.
+    private func left(_ index: Int, _ height: CGFloat, _ title: String) -> TwinPicture? {
+        guard let cut = cutouts[index] else { return nil }
+        return TwinPicture(data: cut, piece: item(index).piece, color: .neutral, height: height, number: index + 1, title: title)
+    }
+
+    /// Links die neue Sache, rechts die bekannte, je über die halbe Breite; unter jedem Bild steht, was es zeigt.
+    private func boldPair(_ new: TwinPicture?, _ known: TwinPicture) -> some View {
+        HStack(alignment: .top, spacing: ResultFold.twinGap) {
+            if let new { new }
+            known
+            // Ein einzelnes Bild bleibt halb so breit wie die Seite.
+            if new == nil { Color.clear.frame(maxWidth: .infinity).frame(height: 0) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Name und Preis der bekannten Sache. Steht darüber auch der Name der neuen (`isNamed`), ist dabei, zu welcher er gehört.
+    private func boldKnown(_ head: String, name: String, value: String, isNamed: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(isNamed ? "\(head): \(name)" : name).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink)
+            Text(value).font(.subheadline).foregroundStyle(Tone.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
@@ -638,6 +651,46 @@ enum RoomChoice: Equatable {
         let matching = rooms.filter { $0.kind == guess }
         if let match = matching.first(where: { $0.items.isEmpty }) ?? matching.first { return .existing(match.id) }
         return .new(guess)
+    }
+}
+
+/// Eines der zwei Bilder bei „Ist das dieselbe Sache?“, so breit wie sein Platz, mit Beschriftung darunter.
+struct TwinPicture: View {
+    let data: Data?
+    let piece: Furniture
+    let color: PieceColor
+    let height: CGFloat
+    /// Nummer auf dem Foto.
+    var number: Int?
+    let title: String
+
+    /// Halbe Seitenbreite in voller Schärfe.
+    private static let pixels = 900
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Tone.soft
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .overlay { picture }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(alignment: .topLeading) {
+                    if let number { NumberMark(number: number, isOn: false, onPhoto: true, fixed: 26).padding(6) }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            Text(title).font(.subheadline).foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let data, let image = Thumbs.image(data, maxPixel: Self.pixels) {
+            Image(uiImage: image).resizable().scaledToFill()
+        } else {
+            ItemThumb(data: nil, piece: piece, color: color, size: height)
+        }
     }
 }
 
