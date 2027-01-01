@@ -86,6 +86,7 @@ light
 42n-erster-tag-neu -shotStage 2 -shotEmpty YES -lookVariant bold
 43n-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 44n-heute-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+44n-heute-neu-fr -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (fr) -AppleLocale fr_FR
 44n-neue-runde-neu-pl -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 44n-neue-runde-neu-nl -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold -AppleLanguages (nl) -AppleLocale nl_NL
 # Erster Tag und fehlender Standort: heute und neu. „42n“ ist der erste Tag neu.

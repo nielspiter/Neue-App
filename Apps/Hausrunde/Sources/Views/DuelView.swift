@@ -26,7 +26,7 @@ struct RouteDuelView: View {
             if large { wordsBelow.padding(.top, 14) }
             Group {
                 if let left = duel.left {
-                    FinishStretch(meters: RouteDuel.metersText(left), sport: sport).opacity(grow)
+                    FinishStretch(meters: RouteDuel.metersText(left), name: duel.withoutTime.ownLine(sport), nameAndTime: duel.ownLine(sport)).opacity(grow)
                 } else {
                     Text(duel.caption(sport, isDark: scheme == .dark)).font(S.text(isLow ? 15 : 16)).foregroundStyle(S.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -94,7 +94,9 @@ struct RouteDuelView: View {
 /// Jede Linie trägt ihren Namen, darum braucht es keinen Satz zu den Farben. Das fehlende Stück ist immer gleich lang gezeichnet, die Zahl steht darunter.
 private struct FinishStretch: View {
     let meters: String
-    let sport: Sport
+    /// „Dein letzter Lauf“ und dasselbe mit seiner Zeit. Die Bestzeit steht schon groß im Bild, darum hier nur ihr Name.
+    let name: String
+    let nameAndTime: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -105,13 +107,11 @@ private struct FinishStretch: View {
             }
             lanes.frame(height: 32)
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    own
-                    Spacer(minLength: 0)
-                    behind
-                }
+                row(nameAndTime)
+                // Lange Sprache und über eine Stunde: lieber ohne die Zeit als eine Zeile mehr.
+                row(name)
                 VStack(alignment: .leading, spacing: 0) {
-                    own
+                    Text(verbatim: nameAndTime)
                     behind
                 }
             }
@@ -119,7 +119,13 @@ private struct FinishStretch: View {
         .font(S.text(16)).foregroundStyle(S.ink)
     }
 
-    private var own: some View { Text(T(sport == .run ? "duel.last.run" : "duel.last")) }
+    private func row(_ own: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: own)
+            Spacer(minLength: 0)
+            behind
+        }
+    }
 
     private var behind: some View { Text(T("duel.behind", meters)).font(S.text(16, weight: .bold)).foregroundStyle(S.behind) }
 

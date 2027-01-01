@@ -8,7 +8,7 @@ import PhotoCore
 @MainActor
 final class LookVariantTests: XCTestCase {
     /// Platz auf dem iPhone und dem iPhone SE, über der Zielgeraden.
-    private let places: [CGSize] = [CGSize(width: 361, height: 230), CGSize(width: 343, height: 196)]
+    private let places: [CGSize] = [CGSize(width: 361, height: 230), CGSize(width: 343, height: 192)]
     private let words = DuelPicture.Words(big: 142, small: 131)
 
     private func shape(_ meters: Double, _ wobble: Double, _ seed: Double) -> [GeoPoint] {
@@ -64,6 +64,11 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(one.state, .behind)
         XCTAssertTrue(one.isSlower)
         XCTAssertEqual(one.big, Units.gap(RouteMath.shownGap(data.runs[0].moving, data.runs[1].moving)))
+        XCTAssertEqual(one.lastTime, RouteMath.durationText(data.runs[0].moving))
+        XCTAssertTrue(one.ownLine(.run).hasSuffix(one.lastTime), "die Linie des letzten Laufs trägt seine Zeit")
+        XCTAssertEqual(one.withoutTime.ownLine(.run), T("duel.last.run"))
+        XCTAssertFalse(one.big.contains(one.lastTime) || one.small.contains(one.lastTime), "keine Zahl doppelt")
+        XCTAssertTrue(one.spoken(.run, isDark: false).contains(one.lastTime), "VoiceOver nennt sie auch")
         // 37 s bei 5:15 je km sind rund 115 m.
         let left = try XCTUnwrap(one.left)
         XCTAssertGreaterThan(left, 95)
@@ -79,6 +84,7 @@ final class LookVariantTests: XCTestCase {
         let best = duel(lake([308, 310, 320]))
         XCTAssertEqual(best.state, .best)
         XCTAssertGreaterThan(best.gain ?? 0, 10)
+        XCTAssertTrue(best.lastTime.isEmpty, "sie ist die Bestzeit und steht schon groß da")
         XCTAssertNil(best.left)
         let only = duel(lake([310]))
         XCTAssertEqual(only.state, .only)

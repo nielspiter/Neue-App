@@ -70,8 +70,8 @@ struct TodayView: View {
     /// So hoch, dass Start, Woche und die weiteren Runden darunter noch ganz zu sehen sind.
     private var duelHeight: CGFloat {
         if large { return isLow ? 170 : 226 }
-        if asks { return isLow ? 170 : 200 }
-        if isLow { return min(256, max(200, page.height - 327)) }
+        if asks { return isLow ? 166 : 200 }
+        if isLow { return min(252, max(200, page.height - 331)) }
         guard page.height > 0 else { return 290 }
         return min(290, max(214, page.height - 448))
     }
@@ -147,7 +147,8 @@ struct TodayView: View {
         let whole = RouteDuel.of(route, runs: runs, best: best)
         // Über einer offenen Frage ist für die Zielgerade kein Platz.
         let duel = asks ? whole.withoutMeters : whole
-        duelHead(sport, route, count: runs.count).padding(.top, isLow ? 2 : 4)
+        // Auf dem kleinen iPhone beginnt die Seite gleich unter der Uhrzeit: Dort braucht der Name mehr Luft.
+        duelHead(sport, route, count: runs.count).padding(.top, isLow ? 10 : 4)
         RouteDuelView(route: route, runs: runs, best: best, duel: duel, sport: sport, height: duelHeight, isLow: isLow).id(route.id)
             .padding(.top, isLow ? 10 : 14)
         BestNotes(route: route, best: best).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)

@@ -25,6 +25,8 @@ struct RouteDuel: Equatable {
     /// „zur Bestzeit 39:43“
     var small: String
     var isSlower = false
+    /// „40:19“: die Zeit des letzten Laufs (nur `behind`). Mit der Bestzeit daneben lässt sich der Abstand nachrechnen.
+    var lastTime = ""
     /// So viele Meter fehlten dem letzten Lauf, als die Bestzeit im Ziel war; nil, wenn seine Spur das nicht hergibt.
     var left: Double?
     /// Der letzte Lauf ging der Referenz entgegen.
@@ -53,7 +55,7 @@ struct RouteDuel: Equatable {
             return RouteDuel(state: .apart, big: time, small: T("routes.best"), note: note)
         }
         let gap = RouteMath.shownGap(last.moving, best.moving)
-        var out = RouteDuel(state: .behind, big: Units.gap(gap), small: T("duel.to", time), isSlower: gap > 0)
+        var out = RouteDuel(state: .behind, big: Units.gap(gap), small: T("duel.to", time), isSlower: gap > 0, lastTime: RouteMath.durationText(last.moving))
         if gap > 0, let rest = Library.rest(of: last, against: best, on: route) {
             out.left = rest.meters
             out.reversed = rest.reversed
@@ -65,6 +67,13 @@ struct RouteDuel: Equatable {
     var withoutMeters: RouteDuel {
         var out = self
         out.left = nil
+        return out
+    }
+
+    /// Ohne die Zeit des letzten Laufs: für eine Zeile, in der sie keinen Platz hat.
+    var withoutTime: RouteDuel {
+        var out = self
+        out.lastTime = ""
         return out
     }
 
@@ -96,10 +105,17 @@ struct RouteDuel: Equatable {
         }
     }
 
+    /// „Dein letzter Lauf 40:19“, die Beschriftung seiner Linie. Die Zeit bleibt am letzten Wort.
+    func ownLine(_ sport: Sport) -> String {
+        let name = T(sport == .run ? "duel.last.run" : "duel.last")
+        return lastTime.isEmpty ? name : name + "\u{00A0}" + lastTime
+    }
+
     /// Alles, was Bild und Zahl zeigen, als Satz.
     func spoken(_ sport: Sport, isDark: Bool) -> String {
         let head: String = [big, small].filter { !$0.isEmpty }.joined(separator: " ")
-        let text: String = head + ". " + caption(sport, isDark: isDark)
+        let own: String = lastTime.isEmpty ? "" : ownLine(sport) + ". "
+        let text: String = head + ". " + own + caption(sport, isDark: isDark)
         return left.map { text + " " + T("duel.left", Self.metersText($0)) } ?? text
     }
 
