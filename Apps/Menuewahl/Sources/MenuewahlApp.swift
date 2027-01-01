@@ -12,6 +12,7 @@ struct MenuewahlApp: App {
     @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
     init() {
+        OpenAppReminders.start()
         AppLanguageChoice.syncCore()
         // Vor den Diensten des Kerns: Er liest die Zustimmung beim Start.
         if Einwilligung.mussNeuFragen() { AIConsent.withdraw() }
