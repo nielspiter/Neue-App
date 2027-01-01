@@ -48,6 +48,20 @@ final class WerkstattTests: XCTestCase {
         XCTAssertTrue(gehalten.isDeleted || gehalten.modelContext == nil)
     }
 
+    /// Zweimal „Löschen“ auf denselben Eintrag: Das zweite Mal liest ihn nicht mehr.
+    @MainActor
+    func testZweitesLoeschenLiestDenGeloeschtenEintragNicht() throws {
+        let lager = try ModelContainer(for: Abzug.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = lager.mainContext
+        let abzug = Abzug(vorher: Data([1]), nachher: Data([2]), punkte: ["dunkel"])
+        context.insert(abzug)
+        XCTAssertTrue(context.sichern())
+        XCTAssertEqual(AbzugKopie.vorDemLoeschen(abzug)?.nachher, Data([2]))
+        context.delete(abzug)
+        XCTAssertTrue(context.sichern())
+        XCTAssertNil(AbzugKopie.vorDemLoeschen(abzug))
+    }
+
     @MainActor
     func testGescheitertesLoeschenLaesstDasArchivStehen() throws {
         struct Voll: Error {}

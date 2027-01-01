@@ -45,7 +45,7 @@ struct ArchivView: View {
     }
 
     private func loeschen(_ abzug: Abzug) {
-        let kopie = AbzugKopie(abzug)
+        guard let kopie = AbzugKopie.vorDemLoeschen(abzug) else { return }
         context.delete(abzug)
         guard context.sichern() else {
             fehler = true

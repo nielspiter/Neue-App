@@ -72,6 +72,9 @@ struct AbzugKopie {
         korrekturDaten = abzug.korrekturDaten
     }
 
+    /// nil, wenn der Eintrag schon gelöscht ist (zweimal schnell auf „Löschen“ getippt): Ihn noch einmal zu lesen, ließe die App abstürzen.
+    static func vorDemLoeschen(_ abzug: Abzug) -> AbzugKopie? { abzug.isGone ? nil : AbzugKopie(abzug) }
+
     /// Derselbe Eintrag noch einmal; das Datum bringt ihn an seinen alten Platz.
     func eintrag() -> Abzug {
         let neu = Abzug(datum: datum, vorher: vorher, nachher: nachher, punkte: punkte)
