@@ -1,3 +1,1 @@
-[{"app":"Nachgefragt","zweig":"claude/pruef2-nachgefragt","fotos":true,"tests":"ja","namen":"04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-vorsicht-neu-pl,04n-vorsicht-neu-dunkel"},
-{"app":"MedizinWissen","zweig":"claude/pruef2-medizinwissen","fotos":true,"tests":"ja","namen":"start-frage-neu,start-aufgedeckt-neu,start-nichts-faellig-neu,start-frage-neu-dunkel"},
-{"app":"Rasenrat","zweig":"claude/pruef2-rasenrat","fotos":true,"tests":"ja","namen":"n-rasen"}]
+[{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-erstes-heute,02n-heute-neu-nach-foto,02n-heute-neu-kontrolle"}]
