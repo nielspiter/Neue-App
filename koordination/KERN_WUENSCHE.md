@@ -17,3 +17,8 @@ Die Punkte 1 und 2 liegen als Änderung an `OnboardingFlow.swift`, `TextLanguage
 - `CoreSettingsView`: „Alle Daten löschen" setzt den Einstieg auch dann zurück, wenn das Löschen in der App scheiterte. Gewünscht: Rückgabewert der App abwarten und bei Fehler bleiben (betrifft Briefklar, Wiederwert, Zeilenweise, Habgut, Haarbild).
 - `ScanFlow`: „Noch dieses Foto machen" sollte das erste Foto behalten (Fundwert: heutige Seite verliert es).
 - `ScanFlow.onFailure`: den eigenen „Erneut versuchen"-Weg nach außen geben (Fangbuch startet dafür den Ablauf neu).
+
+## 1.1.2027 (aus der Fehlersuche)
+- Gemeinsamer Empfänger für Erinnerungen bei offener App (heute baut ihn jede App selbst).
+- „Alle Daten löschen“: bei Fehlschlag den Fragebogen nicht zurücksetzen (gilt weiter).
+- Gemeinsamer CSV-Baustein (Trennzeichen nach Region, Formelschutz) und gemeinsame Meldung, wenn Teilen oder Sichern scheitert.

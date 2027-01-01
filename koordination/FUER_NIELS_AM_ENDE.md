@@ -358,3 +358,9 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Quedo:** Widget-Kennung und App-Gruppe bei Apple anlegen, sonst scheitert das Hochladen; Grenze 150 Bons im Monat in Ordnung?
 - **Pfotencheck, Rasenrat, Wandklar:** Ergebnis der KI ist bewusst nicht von Hand änderbar (Schutz). Empfehlung: so lassen.
 - **Lapio:** Auf den vorbereiteten Hilfeseiten stehen Ersetzungsfehler („Lapion“). Korrektur vor der Veröffentlichung.
+
+## Aus der Fehlersuche vom 1.1.2027 (nichts davon eilt)
+- **Sepalio:** Die Giftnotruf-Nummern vor der Veröffentlichung einzeln auf den amtlichen Seiten prüfen; bisher nur aus Suchergebnissen.
+- **Pfotencheck:** In der Gift-Liste fehlen Efeu, Tulpe, Monstera, Buchsbaum und Hefe. Ergänzen, sobald ein Tierarzt die Liste prüft.
+- **Listinta:** Einige E-Nummern fehlen (E123, E127, E155, E626, E628 bis E634, E1103). Mit Fachleuten ergänzen.
+- **FotoSaldo:** In einer geteilten iCloud-Mediathek löscht die App Bilder für alle Teilnehmer. Am Gerät prüfen, ob ein Hinweis nötig ist.

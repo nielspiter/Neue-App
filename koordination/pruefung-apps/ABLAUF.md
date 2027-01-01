@@ -547,3 +547,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Blindvergleich: gewonnen Wandklar (3 Seiten 3:0), Briefklar 3:0, Menuewahl (3:0 und 2:1), Lichtprobe Start 3:0, Haarbild lichter 3:0 und SE 2:1. Verloren: MedizinWissen ohne Skriptregal 0:3, Haarbild „kein Unterschied“ 1:2. MedizinWissen und Briefklar danach nachgebessert (Runde 88).
 - Befördert: Wandklar 165, MedizinWissen 145, Menuewahl 150, Haarbild 178, Lichtprobe 169 (1 übersprungen).
 - TestFlight: Apple nimmt wieder an (Briefklar hochgeladen). 41 Uploads angestoßen, je App einmal. Apple-Hinweis: ab April 2027 muss mit dem iOS-27-SDK gebaut werden.
+
+## Nachtrag 1.1.2027, 13:10 Uhr Wien
+
+- Fehlersuche durch Lesen in allen 59 Apps (Aufträge mit Mustern, je App neue Tests): rund 140 Programmfehler behoben, liegen auf claude/pruef2-<app>, UNGETESTET, Prüfläufe Runden 77 bis 91. Ohne Fund: Handfest, SchlafTagebuch, Nachgefragt, Autolupe, Schaltpult.
+- Häufigste Muster, bei jeder neuen App zuerst prüfen: (1) Erinnerungen erscheinen nicht, solange die App offen ist (eigener Empfänger nötig), auch die vor der ersten Abbuchung; (2) spät geladenes Foto oder Ergebnis überschreibt eine neuere Wahl oder schreibt in einen gelöschten Datensatz; (3) Doppeltipp auf Löschen/Entscheiden trifft den nächsten Eintrag; (4) CSV-Felder mit „=“ oder „-“ am Anfang liest Excel als Formel; (5) Dateinamen mit Datum nach UTC statt Ortszeit, zu lange Dateinamen; (6) Beträge verlieren Cent; (7) stiller Fehlschlag beim Teilen oder Sichern; (8) Tagesrechnung mit fremdem Kalender oder an Sommerzeit-Tagen.
+- Blindvergleich r61 am Gerät: gewonnen Fangbuch (2 × 3:0), Wegbuch 3:0, Heimtunnel (2 × 3:0), Kartenwert gegen den vorigen Stand 3:0, GainPlate Liste 2:1, Notenpult 2:1. Verloren: Laechelcheck ohne Fotoreihe 0:3 klar, Entdeckerfuchs (2 Seiten) 0:3 knapp, Kartenwert gegen „Bisher“ 0:3 knapp (Verlauf nur als Textzeile). Alle drei Verlierer umgebaut, neue Fotos in Runde 91.
+- Lehre: Eine Bildreihe mit leerem Platz („Foto 4“) erklärt Fortschritt besser als jeder Satz. Bilder, die etwas erklären, nie durch Textzeilen ersetzen.
+- Befördert, 0 Fehler: Handfest 307, Hausakte 221, Notenpult 251, Kartenwert 240, Laechelcheck 103, Heimtunnel 290, Haltungscheck 316, JagdKarte 230.
