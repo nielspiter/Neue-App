@@ -183,18 +183,27 @@ struct CatchResultView: View {
     /// Derselbe Aufbau wie bisher, nur das Foto ist höher und der Fisch darin größer. Neu nur, wenn das Foto selbst misst: Länge bekannt,
     /// Maul und Schwanzende im Bild. Sonst und bei sehr großer Schrift bleibt die bisherige Karte.
     private var boldEnds: FishEnds? {
-        guard LookVariant.shown(lookRaw) == .bold, !large, lengthInfo.best != nil, let ends = analysis.ends?.checked else { return nil }
-        return boldReach(ends) == nil ? nil : ends
+        guard isBoldLook, !large, lengthInfo.best != nil, let ends = analysis.ends?.checked else { return nil }
+        return BoldPhotoMath.fits(image: image.size, ends: ends, screen: FangScreen.bounds.size) ? ends : nil
     }
 
-    private func boldReach(_ ends: FishEnds) -> BoldPhotoMath.Reach? {
-        BoldPhotoMath.shown(image: image.size, ends: ends, info: lengthInfo, minSize: minSize, screen: FangScreen.bounds.size)
+    private var isBoldLook: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Die eine Urteilszeile der neuen Gestaltung, auch wo sonst die bisherige Karte bleibt.
+    private var boldAnswer: CatchAnswer? {
+        guard isBoldLook else { return nil }
+        return CatchAnswer(text: verdictText, outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
+    }
+
+    /// Muss der Fisch zurück, sagt es in der neuen Gestaltung auch der Knopf. Gespeichert wird genau wie sonst.
+    private var saveTitle: String {
+        isBoldLook ? CatchAnswer.saveTitle(outcome.verdict, released: released) : T("result.save.short")
     }
 
     /// Foto, dann Art und Länge, Regel, Gewässer und Verbleib. Das Foto gibt so weit nach, dass alles davon über den Knöpfen steht.
     private func boldContent(_ ends: FishEnds) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            BoldHero(image: image, ends: ends, reach: boldReach(ends) ?? BoldPhotoMath.Reach(), info: lengthInfo, minSize: minSize, below: boldHeight)
+            BoldHero(image: image, ends: ends, info: lengthInfo, minSize: minSize, below: boldHeight)
             VStack(alignment: .leading, spacing: 0) {
                 HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, tapsNumber: tapsNumber, saysMeasure: boldSaysMeasure) { speciesHead }
                 facts.padding(.horizontal, FangStyle.gutter)
@@ -275,7 +284,8 @@ struct CatchResultView: View {
         if let ends = measuredEnds {
             if large {
                 FoldPhoto(image: image, ends: ends, usual: heroHeight, least: 110, below: answerHeight,
-                          minimum: PhotoMinimum(info: lengthInfo, minSize: minSize), span: PhotoFrame.spanShares(lengthInfo))
+                          minimum: isBoldLook ? nil : PhotoMinimum(info: lengthInfo, minSize: minSize),
+                          span: isBoldLook ? nil : PhotoFrame.spanShares(lengthInfo))
             }
         } else if large {
             FoldPhoto(image: image, ends: analysis.ends, usual: photoHeight, least: 72, below: answerHeight)
@@ -299,13 +309,9 @@ struct CatchResultView: View {
     private var figure: FishPicture { .drawing(.of(species)) }
     private var minSize: Double { outcome.rule?.minSizeCm ?? 0 }
 
-    /// Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
+    /// Bisherige Gestaltung: Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
     private var showsMinimum: Bool {
-        guard !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
-        if let ends = boldEnds {
-            guard let minimum = PhotoMinimum(info: lengthInfo, minSize: minSize) else { return false }
-            return minimum.share <= (boldReach(ends)?.last ?? 1)
-        }
+        guard !isBoldLook, !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
         if let ends = measuredEnds { return showsMinimumLine(ends) }
         return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight).plan.label != .none
     }
@@ -355,7 +361,7 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else if let ends = measuredEnds {
             MeasuredHero(image: image, ends: ends, info: lengthInfo, minSize: minSize, height: heroHeight, note: lengthNote,
-                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink) { speciesHead }
+                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink, isPlain: isBoldLook) { speciesHead }
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink) { speciesHead }
@@ -414,7 +420,7 @@ struct CatchResultView: View {
 
     /// `inset`: Platz, den die erste Zeile rechts für das Kreuz lässt.
     private func answer(inset: CGFloat = 0) -> some View {
-        VerdictBlock(text: verdictText, part: .answer, inset: inset) { showsRule = true }
+        VerdictBlock(text: verdictText, part: .answer, inset: inset, lead: boldAnswer) { showsRule = true }
             .padding(.horizontal, FangStyle.gutter)
             .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
     }
@@ -494,7 +500,7 @@ struct CatchResultView: View {
         let boldGap: CGFloat = isSmall ? 10 : 16
         return VStack(alignment: .leading, spacing: 0) {
             if isDoubtful { speciesChoices }
-            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, isAiry: isBold) { showsRule = true }
+            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, lead: boldAnswer) { showsRule = true }
                 .padding(.top, large ? 0 : (isBold ? boldGap : 8))
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? boldGap : 4)
             if isBold { boldEntry.padding(.top, isSmall ? 6 : 10) } else { entryRow }
@@ -613,12 +619,12 @@ struct CatchResultView: View {
     @ViewBuilder private var actions: some View {
         if Self.asksForSpecies(outcome) {
             Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangPrimaryButtonStyle())
-            Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
+            Button(saveTitle, action: save).buttonStyle(FangTextButtonStyle())
         } else if Self.asksForMeasure(outcome, length: lengthInfo) {
             Button(T("result.measure.action"), action: openMeasure).buttonStyle(FangPrimaryButtonStyle())
-            Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
+            Button(saveTitle, action: save).buttonStyle(FangTextButtonStyle())
         } else {
-            Button(T("result.save.short"), action: save).buttonStyle(FangPrimaryButtonStyle())
+            Button(saveTitle, action: save).buttonStyle(FangPrimaryButtonStyle())
         }
     }
 

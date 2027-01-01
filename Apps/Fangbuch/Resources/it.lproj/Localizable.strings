@@ -695,3 +695,6 @@
 "log.filter.all" = "Tutte le specie";
 "log.deleted" = "Eliminato: %@";
 "common.undo" = "Annulla";
+"verdict.reached" = "Misura raggiunta, nessun divieto";
+"result.short" = "%@ in meno";
+"result.save.released" = "Annota come rilasciato";

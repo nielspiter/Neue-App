@@ -695,3 +695,6 @@
 "log.filter.all" = "All species";
 "log.deleted" = "%@ deleted";
 "common.undo" = "Undo";
+"verdict.reached" = "Size reached, no closed season";
+"result.short" = "%@ too short";
+"result.save.released" = "Log as released";

@@ -106,6 +106,23 @@ light
 14-fangbuch-rueckgaengig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotOpen undo -lookVariant bold
 38-fangbuch-ende-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFocus logEnd -lookVariant bold
 56-fangbuch-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fangkarte, neu: Sonderfälle (dazu 71, 72, 75, 78, 91 und dunkel 77); „-shotFish …“ steht in RootView.swift
+101-ergebnis-gemessen-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -lookVariant bold
+102-ergebnis-schonzeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-11-10 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold
+103-ergebnis-schonzeit-gemessen-neu -shotStage 2 -seedDemo YES -shotDate 2026-11-10 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -lookVariant bold
+104-ergebnis-knapp-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotFish close -lookVariant bold
+105-ergebnis-untermassig-geschaetzt-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -lookVariant bold
+106-ergebnis-art-unsicher-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotFish doubt -lookVariant bold
+107-ergebnis-art-unbekannt-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotFish unknown -lookVariant bold
+108-ergebnis-ohne-schonmass-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-barsch.jpg -shotOpen measured -lookVariant bold
+109-ergebnis-ohne-enden-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotFish noends -lookVariant bold
+110-ergebnis-ohne-laenge-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotFish nolength -lookVariant bold
+111-ergebnis-pl-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold -app.language pl -AppleLanguages (pl)
+112-klein-pl-ergebnis-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotSmall YES -lookVariant bold -app.language pl -AppleLanguages (pl)
+113-fr-ergebnis-untermassig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotOpen short -lookVariant bold -app.language fr -AppleLanguages (fr)
+114-ergebnis-geschaetzt-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+115-ergebnis-untermassig-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotOpen short -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+116-klein-ergebnis-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotSmall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
@@ -123,3 +140,6 @@ dark
 99-ohne-netz-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold
 100-ergebnis-kein-fisch-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -lookVariant bold
 62-fangbuch-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -lookVariant bold
+117-ergebnis-untermassig-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotOpen short -lookVariant bold
+118-ergebnis-gemessen-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -lookVariant bold
+119-ergebnis-schonzeit-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-11-10 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold

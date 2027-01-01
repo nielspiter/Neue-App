@@ -695,3 +695,6 @@
 "log.filter.all" = "Alle soorten";
 "log.deleted" = "%@ verwijderd";
 "common.undo" = "Ongedaan maken";
+"verdict.reached" = "Maat gehaald, geen gesloten tijd";
+"result.short" = "%@ te kort";
+"result.save.released" = "Noteer als teruggezet";

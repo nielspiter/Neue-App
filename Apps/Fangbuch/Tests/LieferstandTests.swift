@@ -22,6 +22,24 @@ final class LieferstandTests: XCTestCase {
         text.range(of: "[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}", options: .regularExpression) != nil
     }
 
+    /// Bachforelle in Bayern, ausgelieferte Tabelle, Schonzeit 1. Oktober bis 15. März: Anfang, Ende und Jahreswechsel, beide Ränder
+    /// zählen mit. Auch kurz nach Mitternacht und kurz davor gilt der deutsche Kalendertag.
+    func testTroutSeasonAcrossNewYearInTheShippedTable() throws {
+        let days: [(day: Int, month: Int, year: Int, closed: Bool)] = [
+            (30, 9, 2026, false), (1, 10, 2026, true), (31, 12, 2026, true), (1, 1, 2027, true), (15, 3, 2027, true), (16, 3, 2027, false)
+        ]
+        for one in days {
+            for (hour, minute) in [(0, 1), (12, 0), (23, 59)] {
+                let parts = DateComponents(year: one.year, month: one.month, day: one.day, hour: hour, minute: minute)
+                let date = try XCTUnwrap(RuleCheck.calendar.date(from: parts))
+                let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: date, length: .measured(52))
+                let name = "\(one.day).\(one.month). \(hour):\(minute)"
+                XCTAssertEqual(outcome.verdict == .closedSeason, one.closed, name)
+                XCTAssertEqual(VerdictText.hasNoSeason(outcome, date: date), !one.closed, name)
+            }
+        }
+    }
+
     func testProofsMatchWhatWasCompared() {
         XCTAssertTrue(RulesTables.testTables.isEmpty, "Test-Tabellen dürfen nicht liegen bleiben")
         let expected: [FishingRegion: Int] = [.by: 38, .nw: 19, .he: 21, .ni: 17, .bw: 0]

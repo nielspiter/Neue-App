@@ -695,3 +695,6 @@
 "log.filter.all" = "Alle Arten";
 "log.deleted" = "%@ gelöscht";
 "common.undo" = "Rückgängig";
+"verdict.reached" = "Maß erreicht, keine Schonzeit";
+"result.short" = "%@ zu kurz";
+"result.save.released" = "Als zurückgesetzt eintragen";

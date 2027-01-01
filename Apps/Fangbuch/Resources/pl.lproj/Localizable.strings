@@ -695,3 +695,6 @@
 "log.filter.all" = "Wszystkie gatunki";
 "log.deleted" = "Usunięto: %@";
 "common.undo" = "Cofnij";
+"verdict.reached" = "Wymiar osiągnięty, bez okresu ochronnego";
+"result.short" = "Brakuje %@";
+"result.save.released" = "Zapisz jako wypuszczoną";

@@ -79,9 +79,7 @@ struct VerdictText: Equatable {
             guard free else { return text }
             return T(isToday ? "verdict.season.today.none" : "verdict.season.day.none", text)
         }
-        let size = rule.flatMap { rule in
-            Self.sizeText(rule).map { T(rule.maxSizeCm == nil ? "verdict.size.d" : "verdict.window.d", $0.glued, region.title) }
-        }
+        let size = rule.flatMap { Self.sizeLine($0, region: region) }
         let guessed = Self.isAboveByGuess(outcome, length: length)
         caveat = guessed ? T("verdict.guess.note") : nil
         isFree = free
@@ -120,11 +118,7 @@ struct VerdictText: Equatable {
 
         /// Steht die Schonzeit schon im Titel, folgt darunter nur, wann sie ist. Sonst sagt die Zeile selbst, ob heute Schonzeit ist.
         let range = rule.map(Self.seasonText)
-        let line = rule.flatMap { rule -> String? in
-            let dates = rule.seasons.filter { $0.area == nil }.map(\.text).joined(separator: ", ")
-            guard free, !dates.isEmpty else { return range }
-            return T(isToday ? "verdict.season.line.today" : "verdict.season.line.day", dates)
-        }
+        let line = rule.map { Self.seasonLine($0, isFree: free, isToday: isToday) }
 
         switch outcome.verdict {
         case .legal, .notVerified, .measure:
@@ -214,6 +208,18 @@ struct VerdictText: Equatable {
         return T(rule.seasons.isEmpty ? "verdict.season.none" : "verdict.season.area")
     }
 
+    /// „Heute keine Schonzeit (1. Oktober bis 15. März)“, sonst nur die Schonzeit.
+    static func seasonLine(_ rule: FishRule, isFree: Bool, isToday: Bool) -> String {
+        let dates = rule.seasons.filter { $0.area == nil }.map(\.text).joined(separator: ", ")
+        guard isFree, !dates.isEmpty else { return seasonText(rule) }
+        return T(isToday ? "verdict.season.line.today" : "verdict.season.line.day", dates)
+    }
+
+    /// „Mindestens 26 cm in Bayern“, mit Obergrenze das Entnahmefenster.
+    static func sizeLine(_ rule: FishRule, region: FishingRegion) -> String? {
+        sizeText(rule).map { T(rule.maxSizeCm == nil ? "verdict.size.d" : "verdict.window.d", $0.glued, region.title) }
+    }
+
     /// Nach der Tabelle spricht nichts gegen das Mitnehmen: Art bestätigt, kein Maß oder selbst gemessen darüber, keine Schonzeit. Nur dann steht
     /// „Entnommen“ ohne Warnung da. Reine Logik, getestet.
     static func isClear(_ outcome: RuleOutcome, length: LengthInfo) -> Bool {
@@ -261,8 +267,8 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
-    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen; die Quelle und der Weg zum Amt in einem Absatz.
-    var isAiry = false
+    /// Neue Gestaltung: eine Urteilszeile für alle Zustände, darunter Warnungen, Schonzeit und die Quelle in drei klaren Rängen.
+    var lead: CatchAnswer? = nil
     /// Im eigenen Fang: Spricht nichts dagegen, ist die Antwort kleiner als der Fang, aber weiter grün. Warnungen und Verbote bleiben, wie sie sind.
     var isQuiet = false
     let onOpen: () -> Void
@@ -273,7 +279,7 @@ struct VerdictBlock: View {
 
     private var factsSpacing: CGFloat {
         guard part == .facts, !large else { return 2 }
-        if isAiry { return 12 }
+        if lead != nil { return FangScreen.bounds.height >= 700 ? 12 : 8 }
         return FangScreen.bounds.height >= 700 ? 8 : 2
     }
 
@@ -290,15 +296,15 @@ struct VerdictBlock: View {
                     case .answer:
                         signal
                     case .facts:
-                        if text.folds, !large {
+                        if let lead {
+                            rankedFacts(lead)
+                        } else if text.folds, !large {
                             if namesSize { line(text.detail, 15) }
                             paragraph
                         } else if text.folds {
                             if namesSize { line(text.detail, 15) }
                             if let today = text.today { line(today, 15) }
                             sourceAndLink
-                        } else if isAiry, !large {
-                            airyFacts
                         } else {
                             facts
                             if !large { flowing(nil, 15) } else { sourceAndLink }
@@ -355,7 +361,7 @@ struct VerdictBlock: View {
     /// Zeile, wird die Antwort dafür etwas kleiner, sonst bricht sie um. Die Quelle steht hier gleich dabei, das Foto folgt weiter unten.
     @ViewBuilder private var largeSignal: some View {
         let symbol = Text(Image(systemName: text.mark.rawValue))
-        let answer: Text = symbol + Text(verbatim: " " + text.headline)
+        let answer: Text = symbol + Text(verbatim: " " + shownHeadline)
         ViewThatFits(in: .horizontal) {
             answer.font(FangStyle.font(24, .semibold)).lineLimit(1)
             answer.font(.system(size: 40, weight: .semibold)).lineLimit(1)
@@ -365,18 +371,24 @@ struct VerdictBlock: View {
         }
         .foregroundStyle(text.color)
         .wholeLines(24)
-        .accessibilityLabel(text.headline)
+        .accessibilityLabel(shownHeadline)
         signalLine
         words(text.source, 13, FangStyle.sub, .regular).wholeLines(13)
     }
 
+    private var shownHeadline: String { lead?.title ?? text.headline }
+
     private func headline(_ size: CGFloat) -> some View {
-        Text(text.headline).font(FangStyle.font(size, .semibold)).foregroundStyle(text.color)
+        Text(shownHeadline).font(FangStyle.font(size, .semibold)).foregroundStyle(text.color)
     }
 
-    /// Genau eine Angabe unter der Antwort. Der Vorbehalt einer Schätzung ist halbfett.
+    /// Genau eine Angabe unter der Antwort, in der neuen Gestaltung dazu immer das Schonmaß. Der Vorbehalt einer Schätzung ist halbfett.
     @ViewBuilder private var signalLine: some View {
-        if let under = text.under {
+        if let lead {
+            ForEach(lead.lines, id: \.self) { words in
+                line(words, 15, weight: words == lead.strong ? .semibold : .regular)
+            }
+        } else if let under = text.under {
             line(under, 15, weight: text.caveat == nil ? .regular : .semibold)
         } else if text.explains, !text.detail.isEmpty {
             line(text.detail, 15)
@@ -386,6 +398,7 @@ struct VerdictBlock: View {
     /// Das Schonmaß in Worten, wenn es weder am Lineal noch in der Antwort steht. Ein Entnahmefenster steht damit immer da.
     private var namesSize: Bool {
         guard !text.explains, !text.detail.isEmpty, !hidesSize else { return false }
+        if let lead { return !lead.lines.contains(text.detail) }
         return part == .all || text.under != text.detail
     }
 
@@ -457,12 +470,25 @@ struct VerdictBlock: View {
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
-    /// Neue Gestaltung: Die Schonzeit ist die wichtigste Angabe und steht halbfett in eigener Zeile vor den Hinweisen; die Quelle folgt zuletzt.
-    @ViewBuilder private var airyFacts: some View {
+    /// Neue Gestaltung, drei Ränge: zuerst jede Warnung mit Zeichen, dann die Schonzeit halbfett, zuletzt klein und grau die Quelle. Sie wird
+    /// nicht eingeklappt: Woher die Auskunft kommt und „ohne Gewähr“ stehen immer offen da.
+    @ViewBuilder private func rankedFacts(_ lead: CatchAnswer) -> some View {
+        ForEach(text.notes.filter { !lead.lines.contains($0) }, id: \.self) { warning($0) }
         if namesSize { line(text.detail, 15) }
-        if let season = text.season { line(season, 15, weight: .semibold) }
-        ForEach(text.notes.filter { $0 != text.under }, id: \.self) { note in line(note, 15) }
-        flowing(nil, 15)
+        if let season = lead.season { line(season, 15, weight: .semibold) }
+        if large { sourceAndLink } else { flowing(nil, 13) }
+    }
+
+    private func warning(_ words: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if !large {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 15))
+                    .foregroundStyle(FangStyle.warn)
+                    .accessibilityHidden(true)
+            }
+            line(words, 15)
+        }
     }
 
     /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
@@ -471,12 +497,12 @@ struct VerdictBlock: View {
     private func flowing(_ first: String?, _ size: CGFloat) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
         let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
-        let origin: Text = Text(verbatim: source + " ").foregroundColor(isAiry ? FangStyle.sub : FangStyle.ink)
+        let origin: Text = Text(verbatim: source + " ").foregroundColor(lead != nil ? FangStyle.sub : FangStyle.ink)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
         let whole: Text = today + origin + link
         return whole.font(FangStyle.font(size))
-            .lineSpacing(isAiry ? 5 : 3)
+            .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
     }
 

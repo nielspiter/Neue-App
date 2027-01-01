@@ -192,93 +192,51 @@ final class LookVariantTests: XCTestCase {
 
     private let phones = [CGSize(width: 375, height: 667), CGSize(width: 375, height: 812), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)]
 
-    /// Maul, Schwanzende und die letzte Linie bleiben bei jeder Höhe im Bild, und das Foto füllt seine Fläche.
+    /// Maul und Schwanzende bleiben bei jeder Höhe im Bild, auch gespiegelt, und das Foto füllt seine Fläche.
     func testWholeFishStaysVisible() {
         for (name, value) in DemoPhoto.ends {
-            for screen in phones {
-                XCTAssertTrue(BoldPhotoMath.fits(image: landscape, ends: value, reach: BoldPhotoMath.Reach(), screen: screen), name)
-                let most = BoldPhotoMath.usual(image: landscape, ends: value, reach: BoldPhotoMath.Reach(), screen: screen)
-                for height in stride(from: BoldPhotoMath.lowest(screen), through: most, by: 10) {
-                    check(value, BoldPhotoMath.Reach(), height, screen, name)
+            let mirrored = FishEnds(mouthX: 1 - value.mouthX, mouthY: value.mouthY, tailX: 1 - value.tailX, tailY: value.tailY)
+            for fish in [value, mirrored] {
+                for screen in phones {
+                    XCTAssertTrue(BoldPhotoMath.fits(image: landscape, ends: fish, screen: screen), name)
+                    let most = BoldPhotoMath.usual(image: landscape, ends: fish, screen: screen)
+                    for height in stride(from: BoldPhotoMath.lowest(screen), through: most, by: 10) { check(fish, height, screen, name) }
                 }
             }
         }
     }
 
-    private func check(_ ends: FishEnds, _ reach: BoldPhotoMath.Reach, _ height: CGFloat, _ screen: CGSize, _ name: String) {
+    private func check(_ ends: FishEnds, _ height: CGFloat, _ screen: CGSize, _ name: String) {
         let area = CGRect(x: 0, y: 0, width: screen.width, height: height)
-        let frame = BoldPhotoMath.frame(image: landscape, ends: ends, reach: reach, box: area.size)
+        let frame = BoldPhotoMath.frame(image: landscape, ends: ends, box: area.size)
         XCTAssertTrue(frame.insetBy(dx: -0.5, dy: -0.5).contains(area), "\(name) \(height)")
-        for share in [0, 1, reach.last] {
-            XCTAssertTrue(area.contains(BoldPhotoMath.point(ends, share, in: frame)), "\(name) \(height) \(share)")
-        }
+        for point in BoldPhotoMath.points(ends, in: frame) { XCTAssertTrue(area.contains(point), "\(name) \(height)") }
     }
 
     /// Das Foto ist höher und der Fisch größer als auf der bisherigen Karte (244 Punkte hoch, Bild so breit wie das iPhone).
     func testPhotoAndFishAreLargerThanBefore() {
         let screen = CGSize(width: 393, height: 852)
-        let reach = BoldPhotoMath.reach(ends, minimum: 0.5, span: 0.94...1.06)
-        XCTAssertEqual(reach.trail, BoldPhotoMath.trail)
-        let height = BoldPhotoMath.usual(image: landscape, ends: ends, reach: reach, screen: screen)
+        let height = BoldPhotoMath.usual(image: landscape, ends: ends, screen: screen)
         XCTAssertGreaterThan(height, 270)
         let box = CGSize(width: screen.width, height: height)
-        XCTAssertGreaterThan(BoldPhotoMath.frame(image: landscape, ends: ends, reach: reach, box: box).width, 393 * 1.08)
+        XCTAssertGreaterThan(BoldPhotoMath.frame(image: landscape, ends: ends, box: box).width, 393 * 1.08)
     }
 
     /// Eine Schätzung zeigt das Foto höchstens 298 hoch, der Fisch bleibt ganz im Bild.
     func testGuessKeepsThePhotoLow() {
         for screen in phones {
-            let reach = BoldPhotoMath.reach(ends, minimum: 0.5, span: 0.94...1.06)
-            let height = BoldPhotoMath.usual(image: landscape, ends: ends, reach: reach, screen: screen, isGuess: true)
+            let height = BoldPhotoMath.usual(image: landscape, ends: ends, screen: screen, isGuess: true)
             XCTAssertLessThanOrEqual(height, 298)
             XCTAssertGreaterThanOrEqual(height, 200)
-            check(ends, reach, height, screen, "geschätzt")
-            check(ends, reach, BoldPhotoMath.lowest(screen), screen, "geschätzt, niedrig")
+            check(ends, height, screen, "geschätzt")
+            let measured = BoldPhotoMath.usual(image: landscape, ends: ends, screen: screen)
+            XCTAssertEqual(height, min(measured, 298), accuracy: 0.001)
         }
-        let screen = CGSize(width: 393, height: 852)
-        let measured = BoldPhotoMath.usual(image: landscape, ends: ends, reach: BoldPhotoMath.Reach(), screen: screen)
-        let guessed = BoldPhotoMath.usual(image: landscape, ends: ends, reach: BoldPhotoMath.Reach(), screen: screen, isGuess: true)
-        XCTAssertEqual(guessed, min(measured, 298))
     }
 
     /// Ein stehender Fisch passt nicht in die Breite: Dann gilt die bisherige Karte.
     func testStandingFishKeepsTheOldCard() {
         let long = FishEnds(mouthX: 0.5, mouthY: 0.01, tailX: 0.5, tailY: 0.99)
-        XCTAssertNil(BoldPhotoMath.shown(image: CGSize(width: 900, height: 1600), ends: long, info: .measured(50), minSize: 26,
-                                         screen: CGSize(width: 393, height: 852)))
-    }
-
-    /// Untermaßig: Die Linie des Schonmaßes liegt hinter dem Schwanz und steht mit deutlichem Abstand zum Rand im Foto, auch gespiegelt.
-    func testMinimumLineBehindTheTailKeepsItsDistance() throws {
-        let small = try XCTUnwrap(DemoPhoto.ends["demo-forelle-klein"])
-        let mirrored = FishEnds(mouthX: 1 - small.mouthX, mouthY: small.mouthY, tailX: 1 - small.tailX, tailY: small.tailY)
-        for screen in phones {
-            for value in [small, mirrored] {
-                let reach = try XCTUnwrap(BoldPhotoMath.shown(image: landscape, ends: value, info: .measured(23), minSize: 26, screen: screen))
-                XCTAssertEqual(reach.last, 26.0 / 23, accuracy: 0.0001)
-                let height = BoldPhotoMath.usual(image: landscape, ends: value, reach: reach, screen: screen)
-                check(value, reach, height, screen, "klein")
-                let box = CGSize(width: screen.width, height: height)
-                let line = BoldPhotoMath.point(value, reach.last, in: BoldPhotoMath.frame(image: landscape, ends: value, reach: reach, box: box))
-                XCTAssertGreaterThan(min(line.x, screen.width - line.x), 44)
-            }
-        }
-    }
-
-    /// Das Schild steht unter dem Maßband, die Hand bleibt frei.
-    func testMinimumLabelSitsBelowTheTape() throws {
-        for screen in phones {
-            let reach = BoldPhotoMath.reach(ends, minimum: 0.5, span: nil)
-            let box = CGSize(width: screen.width, height: BoldPhotoMath.usual(image: landscape, ends: ends, reach: reach, screen: screen))
-            let frame = BoldPhotoMath.frame(image: landscape, ends: ends, reach: reach, box: box)
-            let label = try XCTUnwrap(PhotoFrame.lowLabel(ends, share: 0.5, in: frame, box: box, scale: 1))
-            XCTAssertGreaterThan(label.y - 14, frame.minY + frame.height * 771 / 1024 - 1, "\(screen.width)")
-        }
-    }
-
-    /// Liegt das Schonmaß neben dem Foto, zählt nur der Fisch.
-    func testMinimumOutsideThePhotoIsLeftOut() {
-        XCTAssertEqual(BoldPhotoMath.reach(ends, minimum: 60.0 / 23, span: nil), BoldPhotoMath.Reach())
-        XCTAssertEqual(BoldPhotoMath.reach(ends, minimum: 0.5, span: nil), BoldPhotoMath.Reach())
+        XCTAssertFalse(BoldPhotoMath.fits(image: CGSize(width: 900, height: 1600), ends: long, screen: CGSize(width: 393, height: 852)))
     }
 }

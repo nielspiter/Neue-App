@@ -695,3 +695,6 @@
 "log.filter.all" = "Todas as espécies";
 "log.deleted" = "Eliminado: %@";
 "common.undo" = "Anular";
+"verdict.reached" = "Tamanho atingido, sem defeso";
+"result.short" = "%@ a menos";
+"result.save.released" = "Registar como devolvido";

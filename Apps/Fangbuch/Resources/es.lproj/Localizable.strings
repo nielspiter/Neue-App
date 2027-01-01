@@ -695,3 +695,6 @@
 "log.filter.all" = "Todas las especies";
 "log.deleted" = "Eliminado: %@";
 "common.undo" = "Deshacer";
+"verdict.reached" = "Talla alcanzada, sin veda";
+"result.short" = "%@ de menos";
+"result.save.released" = "Anotar como devuelto";
