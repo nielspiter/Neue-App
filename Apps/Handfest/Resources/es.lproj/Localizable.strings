@@ -428,18 +428,18 @@
 "storage.unsaved.message" = "Probablemente no queda espacio. Libere algo y toque «Reintentar» antes de cerrar la app.";
 "storage.retry" = "Reintentar";
 "partial.tooMuch.title" = "Ahora toca la factura final";
-"partial.tooMuch.message" = "Con este anticipo ya se facturaría todo el presupuesto. Conviértelo mejor en factura; solo pedirá el resto.";
-"partial.tooLate" = "La factura %@ ya se ha enviado e incluye el importe de este anticipo. Borra el anticipo o anula antes la factura.";
+"partial.tooMuch.message" = "Con este anticipo ya se facturaría todo el presupuesto. Conviértalo mejor en factura; solo pedirá el resto.";
+"partial.tooLate" = "La factura %@ ya se ha enviado e incluye el importe de este anticipo. Borre el anticipo o anule antes la factura.";
 "editor.cancelInvoice.paid" = "Los pagos recibidos (%@) se quedan en la factura anulada.";
 "final.draftPartial" = "Aún sin enviar y por eso sin descontar: %@. En cuanto se envíe el anticipo, esta factura lo descuenta.";
-"final.mixedTax" = "El anticipo y la factura llevan distinto IVA porque cambió el ajuste de pequeña empresa. Se descuenta el importe total del anticipo. Consúltalo con tu asesor fiscal antes de enviar.";
+"final.mixedTax" = "El anticipo y la factura llevan distinto IVA porque cambió el ajuste de pequeña empresa. Se descuenta el importe total del anticipo. Consúltelo con su asesor fiscal antes de enviar.";
 "copy.paidOriginal" = "Se pagaron %2$@ de la factura anulada %1$@. Ese dinero no se descuenta aquí.";
-"lock.paid" = "Hay un pago registrado, por lo que está cerrada. Márcala como enviada o quita antes el pago.";
+"lock.paid" = "Hay un pago registrado, por lo que está cerrada. Márquela como enviada o quite antes el pago.";
 "check.partialTooLate" = "Anticipo antes de la factura final";
-"check.partialTooLate.fix" = "La factura final ya se ha enviado e incluye este importe. Borra este anticipo";
+"check.partialTooLate.fix" = "La factura final ya se ha enviado e incluye este importe. Borre este anticipo";
 "check.taxRate" = "Tipos de IVA acordes con la empresa";
-"check.taxRate.fix" = "Las pequeñas empresas no cobran IVA, las demás sí. Abre las líneas y comprueba el tipo";
-"note.contradiction" = "La nota dice «sin IVA según el § 19», pero la factura cobra IVA. Quita esa frase.";
+"check.taxRate.fix" = "Las pequeñas empresas no cobran IVA, las demás sí. Abra las líneas y compruebe el tipo";
+"note.contradiction" = "La nota dice «sin IVA según el § 19», pero la factura cobra IVA. Quite esa frase.";
 "party.country" = "País";
 // Hinweise für Privatkunden, Arbeitskosten, Gratis-Umfang, abgelaufene Angebote
 "note.smallBusiness.old" = "No se cobra IVA según el § 19 UStG (pequeña empresa, ley alemana del IVA).";

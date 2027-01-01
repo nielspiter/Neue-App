@@ -392,7 +392,7 @@
 "final.openDeduction" = "Odliczona zaliczka jeszcze nieopłacona: %@";
 "lock.sent" = "Wysłano %@, więc jest ostateczna. Aby zmienić: anuluj i skopiuj jako nową fakturę.";
 "lock.cancelled" = "Anulowana przez %@. Obie pozostają zapisane.";
-"lock.storno" = "Anulowanie %@. Musi dokładnie odpowiadać oryginałowi i nie można jej zmienić.";
+"lock.storno" = "Korekta %@. Musi dokładnie odpowiadać oryginałowi i nie można jej zmienić.";
 "lock.gap" = "Faktura jest już wystawiona. Uzupełnienie tylko przez anulowanie i nową fakturę.";
 "offer.openInvoice" = "Otwórz fakturę";
 "pay.draftHint" = "Płatności zapiszesz, gdy faktura będzie oznaczona jako wysłana.";
