@@ -106,16 +106,17 @@ struct BoldHomeFacts: Equatable {
     var change: OutlineComparison.Change?
     /// Erklärung zum Zeichen im Spalt, wenn kein Wert mit seinem Wort daneben steht (auch bei ausgeblendeten Zahlen).
     var legend = LineGap.Direction.same
-    /// An der Figur steht das Foto, mit dem verglichen wird: immer, wenn ein Ergebnis oder ein Spalt zu sehen ist.
+    /// An der Figur steht das Foto, mit dem verglichen wird: wenn ein Ergebnis oder ein Spalt zu sehen ist und die Überschrift es nicht nennt.
     var namesSince = false
     /// Auf der Seite steht ein gemessenes Ergebnis.
     var namesValue = false
 
     init(reading: BoldHomeReading, sides: LineGap.Sides, title: BoldHomeTitle) {
         change = title.namesChange ? nil : reading.shoulders
-        legend = change == nil ? sides.shoulders : .same
+        // Sagt die Überschrift schon „breiter“, braucht das Blau keine Erklärung, und der Vergleichstag steht direkt darunter.
+        legend = change == nil && !title.namesChange ? sides.shoulders : .same
         namesValue = reading.shoulders?.isOpen == false || reading.waist != nil
-        namesSince = namesValue || sides.shoulders != .same
+        namesSince = !title.namesChange && (namesValue || sides.shoulders != .same)
     }
 }
 
@@ -155,6 +156,27 @@ enum BoldHomeMath {
         return place.point(found ?? CGPoint(x: 0.123, y: CGFloat(arcRow)))
     }
 
+    /// Kräftiger Strich entlang `line` (Punkte im Bild): in der Mitte um `extra` dicker, an beiden Enden so dünn wie der Umriss. So gehört er zur Linie
+    /// und klebt nicht wie ein Stück darauf.
+    static func band(_ line: [CGPoint], width: CGFloat, extra: CGFloat) -> [CGPoint] {
+        guard line.count > 2 else { return [] }
+        let last: Int = line.count - 1
+        var outer: [CGPoint] = [], inner: [CGPoint] = []
+        for index in line.indices {
+            let before: CGPoint = line[max(index - 1, 0)]
+            let after: CGPoint = line[min(index + 1, last)]
+            let dx: CGFloat = after.x - before.x, dy: CGFloat = after.y - before.y
+            let length: CGFloat = max(hypot(dx, dy), 0.001)
+            let ease: CGFloat = min(1, CGFloat(min(index, last - index)) / 6)
+            let half: CGFloat = (width + extra * ease) / 2
+            let shift = CGPoint(x: dy / length * half, y: -dx / length * half)
+            let point: CGPoint = line[index]
+            outer.append(CGPoint(x: point.x + shift.x, y: point.y + shift.y))
+            inner.append(CGPoint(x: point.x - shift.x, y: point.y - shift.y))
+        }
+        return outer + inner.reversed()
+    }
+
     /// Abstand der Beschriftung zum Bogen der Schulter.
     static func stroke(_ place: FigurePlace) -> CGFloat { min(max(place.height * 0.05, 14), 34) }
 
@@ -181,9 +203,9 @@ struct BoldHomeStage: View {
     let photoID: String
     let size: CGSize
     let label: BoldHomeLabel
-    /// `nil` = ohne Datum (Schutzhinweis).
+    /// `nil` = ohne Datum (Schutzhinweis, oder die Überschrift sagt schon alles).
     var date: BoldLineDate?
-    /// Ergebnis an den Schultern. `nil` = nichts gemessen oder nichts zu nennen: Dann steht auch keine Messlinie da.
+    /// Ergebnis an den Schultern. Die Messlinie gehört zur Beschriftung: ohne Beschriftung bleibt die Figur frei.
     var shoulders: OutlineComparison.Change?
 
     var body: some View {
@@ -192,9 +214,16 @@ struct BoldHomeStage: View {
             figure(place)
                 .frame(width: size.width, height: max(size.height - BoldHomeMath.foot, 1))
                 .clipped()
-            if let story, let shoulders { measured(story, place, isOpen: shoulders.isOpen) }
+            if let story, let shoulders, !label.isEmpty { measured(story, place, isOpen: shoulders.isOpen) }
             if let story, !label.isEmpty { placed(story, place) }
             if let story, let date { dated(story, place, date) }
+            if let shoulders, label.isEmpty, date == nil {
+                // Ohne Beschriftung hat die Figur sonst für VoiceOver keinen Inhalt.
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityLabel(T("home.figure.line") + ": " + T("measure.shoulders") + " " + shoulders.phrase(.shoulders))
+                    .accessibilityAddTraits(.isImage)
+            }
         }
         // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur endet mit Abstand darüber.
         .overlay(alignment: .bottom) { Hairline().padding(.horizontal, FormLayout.margin).accessibilityHidden(true) }
@@ -209,10 +238,10 @@ struct BoldHomeStage: View {
             let width: CGFloat = BoldHomeMath.lineWidth(place)
             GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: sides.shoulders != .same) { part in
                 ZStack {
-                    GapFigure(first: story.first, newest: story.newest, sides: sides, place: place, lineWidth: width,
-                              bodyColor: Ink.figure, part: part)
+                    GapFigure(first: story.first, newest: story.newest, sides: sides, firstOnlyAtHatch: true,
+                              place: place, lineWidth: width, bodyColor: Ink.figure, part: part)
                     FigureBase(line: story.newest, place: place, width: width)
-                    if sides.shoulders == .wider { widerLine(story, place, width: width + 2.8).opacity(Double(part)) }
+                    if sides.shoulders == .wider { widerLine(story, place, width: width).opacity(Double(part)) }
                 }
             }
         } else {
@@ -226,8 +255,10 @@ struct BoldHomeStage: View {
     /// Der Umriss selbst ist blau, wo er breiter wurde: genau auf der gemessenen Linie, nur kräftiger. So ist auch ein kleiner Zuwachs zu sehen.
     private func widerLine(_ story: LineStory, _ place: FigurePlace, width: CGFloat) -> some View {
         var path = Path()
-        for edge in LineGap.widerEdges(from: story.first, to: story.newest) { path.addPath(SmoothLine.open(edge.map(place.point))) }
-        return path.stroke(Ink.gap, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+        for edge in LineGap.widerEdges(from: story.first, to: story.newest) {
+            path.addPath(SmoothLine.closed(BoldHomeMath.band(edge.map(place.point), width: width, extra: 3)))
+        }
+        return path.fill(Ink.gap)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

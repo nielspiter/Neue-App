@@ -135,7 +135,7 @@ struct HomeView: View {
         BoldHomeReading(comparison: story?.comparison, isProtected: care != nil, hidesNumbers: plan?.hidesNumbers == true, photos: checkIns.count)
     }
 
-    /// Überschrift mit Datum und einem Satz, der ganze Oberkörper mit Messlinie und Beschriftung, dann Taille, Training und Gesundheitshinweis.
+    /// Überschrift mit Datum und einem Satz, der ganze Oberkörper mit Messlinie und Beschriftung, dann Taille, Gesundheitshinweis und Training.
     private func boldPage(_ story: LineStory?, size: CGSize) -> some View {
         let reading: BoldHomeReading = boldReading(story)
         let title = BoldHomeTitle(hasPhoto: latest != nil, days: days, reading: reading)
@@ -147,7 +147,7 @@ struct HomeView: View {
         return StageStack(fold: fold, least: 200, yields: careText != nil) {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    boldHeading(title, isCompact: isCompact)
+                    boldHeading(title, since: story?.since, isCompact: isCompact)
                     if let note = reading.note { boldNote(note.text) }
                 }
                 // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
@@ -155,7 +155,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, FormLayout.margin)
-            boldFigure(story, reading, facts)
+            boldFigure(story, reading, facts, isQuiet: title.namesChange)
                 .contentShape(Rectangle())
                 .onTapGesture { if checkIns.count >= 2 { onCompare() } }
                 .accessibilityElement(children: .contain)
@@ -165,14 +165,15 @@ struct HomeView: View {
             if let waist = reading.waist {
                 waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(0).stageRole(.extra)
             }
-            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(14).stageRole(.extra)
-            if showsExercises, hasExercises {
-                boldDetails.padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
-            }
-            planOver.padding(.horizontal, FormLayout.margin).stageRole(.extra)
+            // Der Hinweis zur Schätzung steht bei den Messwerten, das Training direkt über seinem Knopf.
             boldDisclaimer(namesExample: facts.namesValue && ScreenshotSupport.showsExamples)
                 .padding(.horizontal, FormLayout.margin)
-                .foldGap(14)
+                .foldGap(12)
+            boldTraining(title).padding(.horizontal, FormLayout.margin).foldGap(10).stageRole(.extra)
+            if showsExercises, hasExercises {
+                boldDetails(title).padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
+            }
+            planOver.padding(.horizontal, FormLayout.margin).stageRole(.extra)
         }
         .padding(.top, top)
     }
@@ -183,7 +184,7 @@ struct HomeView: View {
         let title = BoldHomeTitle(hasPhoto: latest != nil, days: days, reading: reading)
         let facts = BoldHomeFacts(reading: reading, sides: story?.sides ?? LineGap.Sides(), title: title)
         return FoldStack(spacing: 20) {
-            boldHeading(title, isCompact: false)
+            boldHeading(title, since: story?.since, isCompact: false)
             if let careText { CareNote(text: careText) }
             if let change = facts.change {
                 BoldHomeLabel(change: change, legend: .same).dynamicTypeSize(...DynamicTypeSize.accessibility2).foldGap(12)
@@ -192,8 +193,8 @@ struct HomeView: View {
             buttons.foldGap(16)
             VStack(alignment: .leading, spacing: 0) {
                 if let waist = reading.waist { waistRow(waist) }
-                boldTraining.padding(.top, 10)
-                if showsExercises, hasExercises { boldDetails.padding(.top, 8) }
+                boldTraining(title).padding(.top, 10)
+                if showsExercises, hasExercises { boldDetails(title).padding(.top, 8) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             planOver
@@ -203,29 +204,41 @@ struct HomeView: View {
         .padding(.top, 9)
     }
 
-    private func boldHeading(_ title: BoldHomeTitle, isCompact: Bool) -> some View {
+    private func boldHeading(_ title: BoldHomeTitle, since: Date?, isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             PageTitle(typeSize <= .large ? title.text : title.oneLine, isCompact: isCompact)
-            if let detail = boldDetail(title) {
-                Text(detail).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+            if let detail = boldDetail(title, since: since) {
+                Text(detail).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
         }
     }
 
-    /// Direkt unter der Überschrift steht immer, wann das nächste Foto dran ist; nennt sie die Schultern, mit Beschriftung.
-    private func boldDetail(_ title: BoldHomeTitle) -> String? {
+    /// Der Satz der Überschrift zu Ende: seit wann die Schultern breiter sind oder an welchem Tag das nächste Foto dran ist.
+    private func boldDetail(_ title: BoldHomeTitle, since: Date?) -> String? {
         switch title {
         case .first, .due: return title.detail
         case .days: return next.weekdayDay
-        case .shoulders: return T("home.next.on", next.weekdayDay)
+        case .shoulders:
+            guard let since else { return nil }
+            // Tag und Monat bleiben in einer Zeile.
+            let day: String = since.dayWithYearIfOld(now: now).replacingOccurrences(of: " ", with: "\u{00A0}")
+            return T("gap.since", day)
         }
     }
 
-    private func boldFigure(_ story: LineStory?, _ reading: BoldHomeReading, _ facts: BoldHomeFacts) -> some View {
+    /// Nennt die Überschrift die Schultern, steht der Tag des nächsten Fotos beim Training: Bis dahin gilt es.
+    private var boldNext: some View {
+        Text(T("home.next.on", next.weekdayDay)).font(.subheadline).foregroundStyle(Ink.text)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func boldFigure(_ story: LineStory?, _ reading: BoldHomeReading, _ facts: BoldHomeFacts, isQuiet: Bool) -> some View {
         // Die Linie gehört zum neuesten Foto, auf dem der Körper ganz zu sehen ist; das muss nicht das letzte sein.
         let newest: Date? = PhotoSeries(checkIns).photos.last { !$0.isCutOff }?.date
-        let date = BoldLineDate(newest: newest, since: story?.since, namesSince: facts.namesSince, isProtected: care != nil)
+        let found = BoldLineDate(newest: newest, since: story?.since, namesSince: facts.namesSince, isProtected: care != nil)
+        // Ergebnis und Vergleichstag stehen in der Überschrift: Dann trägt die Figur nur das Blau.
+        let date: BoldLineDate? = isQuiet ? nil : found
         // Neben dem Kopf ist der Platz begrenzt: Dort wächst die Schrift nur ein Stück mit.
         return GeometryReader { area in
             BoldHomeStage(story: story, photoID: latest?.id.uuidString ?? "", size: area.size,
@@ -248,7 +261,7 @@ struct HomeView: View {
     }
 
     private func boldNote(_ text: String) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(Ink.text)
+        Text(text).font(.body).foregroundStyle(Ink.text)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -267,9 +280,11 @@ struct HomeView: View {
     private var weekCount: String { T("home.week.count", week.count, weekGoal) }
 
     /// Alles zum Training steht nur hier, nie auf der Figur: Dort steht, was aus den Fotos kommt.
-    private var boldTraining: some View {
+    private func boldTraining(_ title: BoldHomeTitle) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             boldWeek
+            // Ohne Übungen gibt es nichts aufzuklappen.
+            if title.namesChange, !hasExercises { boldNext.padding(.top, 2) }
             undoButton
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -334,8 +349,9 @@ struct HomeView: View {
     }
 
     /// Aufgeklappt: die Übungen bis zum nächsten Foto.
-    private var boldDetails: some View {
+    private func boldDetails(_ title: BoldHomeTitle) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            if title.namesChange { boldNext }
             focusTitle.foregroundStyle(Ink.text)
             exerciseList
         }

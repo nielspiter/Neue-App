@@ -112,8 +112,9 @@ final class LookVariantTests: XCTestCase {
         let change: BoldHomeReading = reading(Change(percent: 4), nil)
         let facts = BoldHomeFacts(reading: change, sides: .init(shoulders: .wider), title: title(change))
         XCTAssertNil(facts.change)
-        XCTAssertEqual(facts.legend, .wider)
-        XCTAssertTrue(facts.namesSince)
+        XCTAssertEqual(facts.legend, .same, "„breiter“ steht in der Überschrift")
+        XCTAssertFalse(facts.namesSince, "der Vergleichstag steht unter der Überschrift")
+        XCTAssertTrue(facts.namesValue)
         let quiet: BoldHomeReading = reading(same, Change(percent: -5))
         XCTAssertEqual(BoldHomeFacts(reading: quiet, sides: .init(waist: .narrower), title: title(quiet)).change, same)
         let open: BoldHomeReading = reading(unsure, Change(percent: -5))
@@ -201,6 +202,24 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(LineGap.widerEdges(from: [], to: newest).isEmpty)
     }
 
+    /// Das Blau läuft an beiden Enden in den Umriss aus und ist nirgends dicker als vorgesehen.
+    func testWiderBandTapersIntoTheOutline() throws {
+        let first = ExampleBody.curve(), newest = ExampleBody.curve(.init(shoulders: 0.0095))
+        let place = BoldHomeMath.place(size: CGSize(width: 420, height: 390))
+        for edge in LineGap.widerEdges(from: first, to: newest) {
+            let band: [CGPoint] = BoldHomeMath.band(edge.map(place.point), width: 3, extra: 3)
+            XCTAssertEqual(band.count, edge.count * 2)
+            let widths: [CGFloat] = edge.indices.map { index in
+                let a: CGPoint = band[index], b: CGPoint = band[band.count - 1 - index]
+                return hypot(a.x - b.x, a.y - b.y)
+            }
+            XCTAssertEqual(try XCTUnwrap(widths.first), 3, accuracy: 0.01)
+            XCTAssertEqual(try XCTUnwrap(widths.last), 3, accuracy: 0.01)
+            XCTAssertLessThanOrEqual(widths.max() ?? .infinity, 6.01)
+        }
+        XCTAssertTrue(BoldHomeMath.band([], width: 3, extra: 3).isEmpty)
+    }
+
     func testLabelWithoutAnOutlineStaysOnTheFigure() {
         let place = BoldHomeMath.place(size: CGSize(width: 420, height: 390))
         XCTAssertEqual(BoldHomeMath.anchor([], place: place).x, place.axisX + 0.134 * place.height, accuracy: 0.01)
@@ -247,16 +266,16 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Erstes Bild
 
-    /// Titel mit Datum und Satz, Figur, Taille, Training, aufgeklappte Übungen, Gesundheitshinweis.
+    /// Titel mit Datum und Satz, Figur, Taille, Gesundheitshinweis, Training, aufgeklappte Übungen.
     private func homeParts(header: CGFloat, isOpen: Bool = false) -> [StageStack.Part] {
         var parts: [StageStack.Part] = [
             .init(role: .fixed, height: header),
             .init(role: .figure, gap: 8),
             .init(role: .extra, height: 48),
+            .init(role: .fixed, height: 36, gap: 12),
             .init(role: .extra, height: 64, gap: 12)
         ]
         if isOpen { parts.append(.init(role: .unfolded, height: 150, gap: 8)) }
-        parts.append(.init(role: .fixed, height: 36, gap: 12))
         return parts
     }
 
@@ -297,8 +316,8 @@ final class LookVariantTests: XCTestCase {
         let closed = StageStack.frames(homeParts(header: 82), fold: 667, least: 200)
         let open = StageStack.frames(homeParts(header: 82, isOpen: true), fold: 667, least: 200)
         XCTAssertEqual(closed[1], open[1])
-        XCTAssertEqual(open[4].top, closed[3].bottom + 8)
-        XCTAssertEqual(open[5].top, open[4].bottom + 12, "der Gesundheitshinweis folgt darunter")
+        XCTAssertEqual(closed[3], open[3], "der Gesundheitshinweis bleibt stehen")
+        XCTAssertEqual(open[5].top, closed[4].bottom + 8)
     }
 
     // MARK: Unbrauchbares Foto

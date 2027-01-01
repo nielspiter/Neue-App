@@ -230,6 +230,8 @@ struct GapFigure: View {
     var sides = LineGap.Sides()
     /// Die erste Linie auch dann zeigen, wenn sich nichts messbar verändert hat.
     var showsFirst = false
+    /// Die erste Linie nur an einem schraffierten Spalt zeigen, nicht um den ganzen Körper: Sonst steht überall eine graue Linie ohne Erklärung.
+    var firstOnlyAtHatch = false
     let place: FigurePlace
     var lineWidth: CGFloat = 2.6
     var oldWidth: CGFloat = 1.4
@@ -249,7 +251,10 @@ struct GapFigure: View {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(bodyColor) }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
-                if fillsBody {
+                if firstOnlyAtHatch {
+                    GapShape(from: first, to: newest, sides: sides.only(.narrower), place: place, part: part)
+                        .stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
+                } else if fillsBody {
                     FigureShape(to: first, place: place).stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
                 } else {
                     // Auf dem Foto nur am Spalt: Eine verrutschte Ärmelkante stünde sonst als Haken neben der neuen Linie.
