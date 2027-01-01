@@ -355,13 +355,7 @@
 "befund.an" = "Wird gerichtet";
 "befund.aus" = "Bleibt, wie es ist";
 "paywall.renewsLine" = "%@, verlängert sich";
-"vorher.dunkel" = "Vorher zu dunkel.";
-"vorher.dunkel.horizont" = "Vorher zu dunkel und schief.";
-"vorher.hell" = "Vorher zu hell.";
-"vorher.hell.horizont" = "Vorher zu hell und schief.";
-"vorher.gesichtImSchatten" = "Vorher lag die Person im Schatten.";
-"vorher.gesichtImSchatten.horizont" = "Vorher lag die Person im Schatten, und der Horizont war schief.";
-"vorher.horizont" = "Vorher war der Horizont schief.";
+"befund.original" = "Dein Original bleibt, wie es war.";
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";

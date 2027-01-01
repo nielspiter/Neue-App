@@ -749,15 +749,6 @@ final class Pruefung {
         korrektur = vorschlag
     }
 
-    /// Steht genau das da, was Gradino vorschlägt?
-    var istVorschlag: Bool { korrektur == Korrektur.vorschlag(fuer: befunde, mitFarbe: false) }
-
-    /// Ergebnis zuerst (`LookVariant.bold`): Der schon gerechnete Vorschlag steht gleich als Ergebnis da. In Fotos kommt er erst mit `sichern`.
-    func vorschlagZeigen() {
-        guard gerichtet == nil, let vorschlagBild, istVorschlag, korrektur != Korrektur() else { return }
-        gerichtet = vorschlagBild
-    }
-
     /// Wendet die aktuelle Korrektur auf die Vorschau an.
     func richten() async {
         guard let vorschau else { return }

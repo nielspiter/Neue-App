@@ -1,10 +1,8 @@
 import SwiftUI
 import SwiftData
-import UIKit
 import PhotoCore
 
 /// Das geprüfte Foto: erst der Befund mit Original gegen Vorschlag, nach dem Richten das Ergebnis. Eigene Seite ohne Menüleiste.
-/// Neue Gestaltung (`LookVariant.bold`): Das gerichtete Foto steht sofort da, das ganze Original liegt klein darin (`ergebnisSeite`).
 struct BefundSeite: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -31,8 +29,6 @@ struct BefundSeite: View {
     @State private var bereitetVor = false
     @State private var rechnet = false
     @State private var meldung: String?
-    /// Die Startwerte für Bildschirmfotos wirken nur einmal.
-    @State private var geschaltet = false
     @State private var oberRand = FotoMass.OberRand.dunkel
     /// Fünf Fassungen, wenn es nur eine Sache zu richten gibt; 2 = Vorschlag.
     @State private var stufen: [UIImage] = []
@@ -42,17 +38,6 @@ struct BefundSeite: View {
     private var fertig: Bool { pruefung.gerichtet != nil }
     /// Richtet der Hauptknopf etwas? (Farbe zählt nicht, sie ist Geschmack.)
     private var richtbar: Bool { !BefundText.richtbar(pruefung.befunde).isEmpty }
-
-    private var neu: Bool { LookVariant.shown(lookRaw) == .bold }
-    private var ergebnisZuerst: Bool {
-        Self.ergebnisZuerst(neu: neu, fertig: fertig, geaendert: !unveraendert, richtbar: richtbar && pruefung.vorschlagBild != nil)
-    }
-
-    /// Nur, wo das Ergebnis wirklich etwas zeigt. Alles gut, nur unscharf, nur ein Farbton oder ganz auf Original gestellt: Aufbau wie bisher.
-    nonisolated static func ergebnisZuerst(neu: Bool, fertig: Bool, geaendert: Bool, richtbar: Bool) -> Bool {
-        guard neu else { return false }
-        return fertig ? geaendert : richtbar
-    }
 
     var body: some View {
         Group {
@@ -83,8 +68,6 @@ struct BefundSeite: View {
                     // Nichts geändert: keine Ergebnisseite für nichts.
                     if k != jetzige { richten(k) }
                 }
-            } else if ergebnisZuerst {
-                ergebnisSeite
             } else {
                 seite
             }
@@ -93,14 +76,12 @@ struct BefundSeite: View {
             TeilenBlatt(datei: ziel.datei) { insArchiv() }.presentationDetents([.medium, .large])
         }
         .onAppear {
-            if neu { pruefung.vorschlagZeigen() }
             if fertig { still = true; kante = 0 } else { kante = startKante }
         }
         // Foto und Vorschlag kommen oft erst nach der Seite: Die Farbe der Uhr richtet sich nach dem, was dann dort liegt.
         .onChange(of: [pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild], initial: true) { _, bilder in
             oberRand = FotoMass.oberRand(bilder)
         }
-        .onChange(of: lookRaw) { if neu { pruefung.vorschlagZeigen() } }
         .onChange(of: pruefung.zeit) { aus = [] }
         // Nach dem Wiederöffnen kommt das Ergebnis erst, wenn die Seite schon steht: Dann fehlen Linie und Griff sonst nicht.
         .onChange(of: fertig) { _, neu in
@@ -151,7 +132,7 @@ struct BefundSeite: View {
     private func vorschlag(_ art: BefundArt) -> Double { StreifenSeite.vorschlag(art, pruefung.befunde) }
 
     private func stufenRechnen() async {
-        guard !neu, let art = einzige?.art, let bild = pruefung.vorschau, stufen.isEmpty else { return }
+        guard let art = einzige?.art, let bild = pruefung.vorschau, stufen.isEmpty else { return }
         let fassungen = Korrektur.probestreifen(art, vorschlag: vorschlag(art))
         let gerechnet = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(fassungen, von: bild, kante: 1200) }.value
         guard !Task.isCancelled, gerechnet.count == 5 else { return }
@@ -233,16 +214,12 @@ struct BefundSeite: View {
     }
 
     private func zurueck() {
-        // Ergebnis zuerst: Der unveränderte Vorschlag ist schon die erste Seite, von dort geht es zum Start.
-        let ersteSeite = ergebnisZuerst && pruefung.istVorschlag
-        zeigeOriginal = false
-        if fertig && !pruefung.gesichert && !ersteSeite {
+        if fertig && !pruefung.gesichert {
             meldung = nil
             pruefung.zumBefund()
-            if neu { pruefung.vorschlagZeigen() }
             withAnimation(ruhig ? nil : .easeInOut(duration: 0.3)) {
-                still = fertig
-                kante = fertig ? 0 : startKante
+                still = false
+                kante = startKante
             }
         } else {
             pruefung.schliessen()
@@ -280,6 +257,8 @@ struct BefundSeite: View {
         if let vorher = pruefung.verworfen, vorher != jetzige {
             Verweis(titel: T("befund.zurueckholen")) { richten(vorher) }
         }
+        // Gesichert wird immer eine Kopie (`Pruefung.sichern`). Nach dem Richten sagt es `hinweis`.
+        if richtbar, LookVariant.shown(lookRaw) == .bold { Beitext(T("befund.original")).padding(.top, 10) }
     }
 
     /// Hohe Fotos füllen die Seite, darunter passen die Prüfpunkte nur in Kurzform.
@@ -358,11 +337,6 @@ struct BefundSeite: View {
 
     @ViewBuilder
     private var ergebnis: some View {
-        ergebnisTitel
-        if let text = meldung ?? (unveraendert ? nil : hinweis) { Beitext(text).padding(.top, 8) }
-    }
-
-    private var ergebnisTitel: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             // Der Haken steht nur da, wenn Fotos die Kopie angenommen hat.
             if pruefung.gesichert {
@@ -370,6 +344,7 @@ struct BefundSeite: View {
             }
             Satz(pruefung.gesichert ? T("ergebnis.gesichert") : BefundText.ergebnisSatz(pruefung.befunde, korrektur: pruefung.korrektur))
         }
+        if let text = meldung ?? (unveraendert ? nil : hinweis) { Beitext(text).padding(.top, 8) }
     }
 
     /// Alles auf Original gestellt: Eine Kopie davon wäre nur ein doppeltes Foto.
@@ -410,7 +385,15 @@ struct BefundSeite: View {
 
     /// Die Datei zum Teilen entsteht erst beim Tippen (volle Größe, ohne Aufnahmeort) und wird danach gelöscht.
     private var teilenKnopf: some View {
-        Button(action: teilenVorbereiten) {
+        Button {
+            bereitetVor = true
+            meldung = nil
+            geteilt = pruefung.korrektur
+            Task { @MainActor in
+                if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("teilen.fehler") }
+                bereitetVor = false
+            }
+        } label: {
             Group {
                 if bereitetVor {
                     ProgressView()
@@ -429,16 +412,6 @@ struct BefundSeite: View {
         .disabled(bereitetVor || rechnet)
         .accessibilityLabel(T("ergebnis.teilen"))
         .accessibilityHint(T("ergebnis.teilen.ohneOrt"))
-    }
-
-    private func teilenVorbereiten() {
-        bereitetVor = true
-        meldung = nil
-        geteilt = pruefung.korrektur
-        Task { @MainActor in
-            if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("teilen.fehler") }
-            bereitetVor = false
-        }
     }
 
     private func sichern() {
@@ -460,155 +433,10 @@ struct BefundSeite: View {
         }
     }
 
-    // MARK: Ergebnis zuerst (LookVariant.bold)
-
-    /// Das ganze gerichtete Foto führt, das ganze Original liegt klein darin. Einzelne Punkte ändern oder weglassen: „Selbst einstellen“;
-    /// Teilen, Zuschneiden und Schräg richten: Menü oben rechts.
-    private var ergebnisSeite: some View {
-        FotoSeite(bild: (pruefung.gerichtet ?? pruefung.vorschauBild)?.size ?? CGSize(width: 3, height: 4),
-                  inhaltHoehe: { ergebnisHoehe($0) },
-                  ueberFoto: { platz, breite, uhr in AnyView(kleinesOriginal(platz, breite, uhr)) },
-                  knopfRechts: { aufFoto in AnyView(mehrMenue(aufFoto)) },
-                  oberRand: oberRand, zurueck: zurueck, markeOben: zeigeOriginal ? T("streifen.original") : nil) { platz in
-            grossesFoto(platz)
-        } inhalt: {
-            ergebnisText
-        } fuss: {
-            VStack(spacing: 6) {
-                if pruefung.gesichert {
-                    HauptKnopf(titel: T("ergebnis.naechstes")) { onWaehlen() }
-                } else {
-                    HauptKnopf(titel: T("ergebnis.sichern"), aktiv: !rechnet) { sichern() }
-                }
-                einstellen
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func grossesFoto(_ platz: FotoPlatz) -> some View {
-        if let original = pruefung.vorschauBild {
-            VergleichFoto(original: original, vorschlag: rechtesBild ?? original, kante: .constant(zeigeOriginal ? 1 : 0),
-                          ruhig: true, unterUhr: platz.randlos,
-                          beschreibung: T(zeigeOriginal ? "streifen.original" : "ergebnis.bild"))
-                .overlay { HaltenFlaeche { zeigeOriginal = $0 }.accessibilityHidden(true) }
-        }
-    }
-
-    /// Solange das Original groß dasteht, ist das kleine Bild unsichtbar; die Fläche darüber bleibt, damit der Finger liegen bleiben kann.
-    @ViewBuilder
-    private func kleinesOriginal(_ platz: FotoPlatz, _ breite: CGFloat, _ uhr: CGFloat) -> some View {
-        let gesicht: CGRect? = pruefung.messung?.gesicht?.rahmen
-        // Zugeschnitten oder entzerrt liegt das Gesicht im großen Foto woanders.
-        let ganz = pruefung.korrektur.ausschnitt == nil && pruefung.korrektur.viereck == nil
-        if let original = pruefung.vorschauBild,
-           let r = FotoMass.kleinesOriginal(original.size, platz: platz, breite: breite, uhr: uhr, gesicht: ganz ? gesicht : nil) {
-            ZStack {
-                KleinesOriginal(bild: original, horizont: arten.contains(.horizont) ? pruefung.messung?.horizont : nil,
-                                gesicht: arten.contains(.gesichtImSchatten) ? gesicht : nil, groesse: r.size)
-                    .opacity(zeigeOriginal ? 0 : 1)
-                    .allowsHitTesting(false)
-                HaltenFlaeche { zeigeOriginal = $0 }
-                    .frame(width: r.width, height: r.height)
-                    .accessibilityElement()
-                    .accessibilityLabel(T("streifen.original"))
-                    .accessibilityValue(arten.isEmpty ? "" : BefundText.satz(arten))
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { zeigeOriginal.toggle() }
-            }
-            .offset(x: r.minX - KleinesOriginal.rand, y: r.minY - KleinesOriginal.rand)
-        }
-    }
-
-    private func mehrMenue(_ aufFoto: Bool) -> some View {
-        Menu {
-            Button(action: teilenVorbereiten) { Label(T("ergebnis.teilen"), systemImage: "square.and.arrow.up") }
-                .accessibilityHint(T("ergebnis.teilen.ohneOrt"))
-            Button { schneidet = true } label: { Label(T("zuschnitt.knopf"), systemImage: "crop") }
-            Button { entzerrt = true } label: { Label(T("entzerren.knopf"), systemImage: "perspective") }
-        } label: {
-            RundZeichen(symbol: "ellipsis", aufFoto: aufFoto, arbeitet: bereitetVor)
-        }
-        .disabled(bereitetVor || rechnet)
-        .accessibilityLabel(T("serie.mehr"))
-    }
-
-    private var ergebnisText: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ergebnisTitel
-            if let meldung {
-                Beitext(meldung).padding(.top, 6)
-            } else {
-                ForEach(Array(ergebnisSaetze(gesichert: pruefung.gesichert).enumerated()), id: \.offset) { i, satz in
-                    Beitext(satz).padding(.top, i == 0 ? 6 : 2)
-                }
-            }
-            if haltenSatz { Beitext(T(zeigeOriginal ? "streifen.original" : "ergebnis.halten")).padding(.top, 8) }
-            if let farbe = farbBefund { BefundZeile(befund: farbe, aktion: { streifen = farbe.art }).padding(.top, 6) }
-            if let vorher = zurueckholbar { Verweis(titel: T("befund.zurueckholen")) { richten(vorher) } }
-        }
-    }
-
-    /// Bei sehr großer Schrift ist das Wort im kleinen Bild zu klein, bei sehr schmalen Fotos fehlt das Bild: Dann steht es als Satz da.
-    private var haltenSatz: Bool {
-        schrift.isAccessibilitySize || !FotoMass.zeigtKlein(pruefung.vorschauBild?.size ?? .zero)
-    }
-
-    /// Ein Farbton ist Geschmack: Er wird genannt, bis ihn jemand selbst geändert hat.
-    private var farbBefund: Befund? {
-        pruefung.korrektur.waerme == 0 ? pruefung.befunde.first(where: \.art.istFarbe) : nil
-    }
-
-    private var zurueckholbar: Korrektur? { pruefung.verworfen == pruefung.korrektur ? nil : pruefung.verworfen }
-
-    /// Was vorher nicht stimmte, was sich nicht beheben lässt, dann die Kopie und was sie nicht mehr kann.
-    private func ergebnisSaetze(gesichert: Bool) -> [String] {
-        let k = pruefung.korrektur
-        var liste: [String] = []
-        if !gesichert, let vorher = BefundText.vorher(pruefung.befunde, korrektur: k) { liste.append(vorher) }
-        if arten.contains(.unscharf) { liste.append(T("satz.unscharf") + ". " + T("serie.grund.unscharf")) }
-        if k.belichtung < 0, pruefung.befunde.contains(where: \.ausgebrannt) { liste.append(T("serie.grund.ausgebrannt")) }
-        if !gesichert, arten == [.horizont], k.drehungGrad != 0 { liste.append(T("befund.rand")) }
-        liste.append(hinweis)
-        return liste
-    }
-
-    /// So viel Platz brauchen Text und Fuß. Immer mit den Sätzen vor dem Sichern gerechnet: Das Foto springt beim Sichern nicht.
-    private func ergebnisHoehe(_ breite: CGFloat) -> CGFloat {
-        let platz: CGFloat = (breite - 40) * 0.98
-        let titel: String = BefundText.ergebnisSatz(pruefung.befunde, korrektur: pruefung.korrektur)
-        let saetze: [String] = ergebnisSaetze(gesichert: false)
-        // Abstand unter dem Foto, unter dem Titel, unter dem Text; Fuß: 8 + 54 + 6 + 44 + 8.
-        var hoehe: CGFloat = 18 + 6 + 6 + 120
-        hoehe += Self.textHoehe(titel, .befund, stil: .title1, breite: platz)
-        for satz in saetze { hoehe += 2 + Self.textHoehe(satz, .text, stil: .body, breite: platz) }
-        if haltenSatz { hoehe += 30 }
-        if farbBefund != nil { hoehe += 58 }
-        if zurueckholbar != nil { hoehe += 44 }
-        return hoehe
-    }
-
-    private static func textHoehe(_ text: String, _ stufe: Schrift, stil: UIFont.TextStyle, breite: CGFloat) -> CGFloat {
-        let basis = UIFont.systemFont(ofSize: stufe.groesse, weight: stufe == .text ? .regular : .semibold)
-        let schrift: UIFont = UIFontMetrics(forTextStyle: stil).scaledFont(for: basis, maximumPointSize: stufe.hoechstens)
-        let feld = CGSize(width: breite, height: .greatestFiniteMagnitude)
-        let r: CGRect = (text as NSString).boundingRect(with: feld, options: [.usesLineFragmentOrigin, .usesFontLeading],
-                                                        attributes: [.font: schrift], context: nil)
-        return r.height.rounded(.up)
-    }
-
     /// Nur für Bildschirmfotos (`-seedDemo YES`): `-openStreifen YES`, `-openStreifenArt horizont`, `-openZuschnitt YES` oder `-shotRichten YES`.
     private func bildschirmfotoSchalter() {
         let d = UserDefaults.standard
-        guard d.bool(forKey: "seedDemo"), !geschaltet, !fertig || neu else { return }
-        geschaltet = true
-        #if DEBUG
-        // `-shotVerluste live,hdr`: Hinweise, die es bei den Beispielfotos nicht gibt. `-shotHalten YES`: Der Finger liegt auf dem Foto.
-        if let liste = d.string(forKey: "shotVerluste") {
-            pruefung.verluste = liste.split(separator: ",").compactMap { Bildwerk.Verlust(rawValue: String($0)) }
-        }
-        if d.bool(forKey: "shotHalten") { zeigeOriginal = true }
-        #endif
+        guard d.bool(forKey: "seedDemo"), !fertig else { return }
         if d.bool(forKey: "openStreifen") {
             streifen = BefundRegeln.zuerst(pruefung.befunde)
         } else if let art = d.string(forKey: "openStreifenArt").flatMap(BefundArt.init(rawValue:)) {

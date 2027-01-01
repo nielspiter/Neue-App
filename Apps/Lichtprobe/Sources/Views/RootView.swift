@@ -89,15 +89,8 @@ struct RootView: View {
         gestartet = true
         if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto, ziel == "licht" {
             // `-beispielFoto <Name>`: anderes mitgeliefertes Foto.
-            let name = defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto
-            var foto = Bildwerk.beispiel(name)
-            #if DEBUG
-            // `-shotLicht m2`: zwei Blenden dunkler gerechnet (nur dunkel, sonst nichts).
-            if let licht = defaults.string(forKey: "shotLicht").flatMap({ Double($0.replacingOccurrences(of: "m", with: "-")) }) {
-                foto = Bildwerk.beispiel(name, licht: licht, kante: 1400)
-            }
-            #endif
-            Task { [foto] in await pruefung.beispielLaden(foto) }
+            let foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto)
+            Task { await pruefung.beispielLaden(foto) }
             return
         }
         if defaults.bool(forKey: "shotLadefehler") {

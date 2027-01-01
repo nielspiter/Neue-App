@@ -355,13 +355,7 @@
 "befund.an" = "Vai ser corrigido";
 "befund.aus" = "Fica como está";
 "paywall.renewsLine" = "%@, renova automaticamente";
-"vorher.dunkel" = "Antes, demasiado escura.";
-"vorher.dunkel.horizont" = "Antes, demasiado escura e torta.";
-"vorher.hell" = "Antes, demasiado clara.";
-"vorher.hell.horizont" = "Antes, demasiado clara e torta.";
-"vorher.gesichtImSchatten" = "Antes, a pessoa estava na sombra.";
-"vorher.gesichtImSchatten.horizont" = "Antes, a pessoa estava na sombra e o horizonte torto.";
-"vorher.horizont" = "Antes, o horizonte estava torto.";
+"befund.original" = "O teu original fica como estava.";
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
