@@ -66,10 +66,22 @@ struct UrgencyDot: View {
 /// Der nächste Schritt in einer Fläche: rot, wenn Fachleute nötig sind oder niemand selbst Hand anlegen soll, sonst blassblau.
 struct NextStepBox: View {
     let decision: RemovalDecision
+    /// Nur auf dem neuen Start: wie dringend es ist, in derselben Fläche darüber.
+    var lead: [Lead] = []
+
+    struct Lead: Equatable {
+        let text: String
+        let tint: Color
+    }
 
     var body: some View {
         let text = decision.text
         VStack(alignment: .leading, spacing: 2) {
+            ForEach(lead, id: \.text) { line in
+                Text(line.text).font(Style.heading(17)).foregroundStyle(line.tint)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, line == lead.last ? 6 : 0)
+            }
             Text(text.title).font(Style.heading(17)).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(text.body).font(Style.text(17)).fixedSize(horizontal: false, vertical: true)

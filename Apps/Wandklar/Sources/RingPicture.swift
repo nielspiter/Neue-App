@@ -2,31 +2,61 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Ein Kringel mit dem Tag des Fotos, auf dem er gezogen wurde.
+/// Ein Kringel mit dem Tag des Fotos, auf dem er gezogen wurde. Liegen zwei deckungsgleich, ist es einer mit beiden Tagen.
 struct DatedRing: Equatable {
     var outline: Outline
     var day: String
     var isNewest: Bool
+    /// Tag des älteren Fotos, dessen Kringel genau hier liegt.
+    var sameDay: String?
+
+    var days: [String] { [sameDay, day].compactMap { $0 } }
 }
 
 /// Welche Kringel zusammen auf das neueste Foto gehören.
 enum RingPick {
     /// Der neueste Kringel und davor der, auf dem das Urteil beruht (`base`, siehe `Spot.strictest`): So passen Satz und Bild zusammen.
     /// Ein Kringel auf anderem Ausschnitt gehört nicht an dieselbe Stelle der Wand und fehlt. Ohne Kringel auf dem neuesten Foto leer.
-    static func rings(_ timeline: [SpotCheck], base: SpotCheck?) -> [DatedRing] {
+    /// `isSame`: Auch das Urteil heißt „gleich groß“. Nur dann werden zwei deckungsgleiche Kringel zu einem.
+    static func rings(_ timeline: [SpotCheck], base: SpotCheck?, isSame: Bool = false) -> [DatedRing] {
         guard let latest = timeline.last, let now = latest.outline, now.isUsable else { return [] }
-        let newest = DatedRing(outline: now, day: ComparePhoto.day(latest), isNewest: true)
+        var newest = DatedRing(outline: now, day: ComparePhoto.day(latest), isNewest: true)
         guard let base, base.id != latest.id, let old = base.outline, old.isComparable(to: now) else { return [newest] }
+        if isSame, covers(old, now) {
+            newest.sameDay = ComparePhoto.day(base)
+            return [newest]
+        }
         return [DatedRing(outline: old, day: ComparePhoto.day(base), isNewest: false), newest]
+    }
+
+    /// Die Linien liegen überall so dicht beieinander, dass man zwei nicht unterscheiden könnte (3 % der Größe des Flecks).
+    static func covers(_ old: Outline, _ now: Outline) -> Bool {
+        let field = CGRect(x: 0, y: 0, width: now.aspect, height: 1)
+        let first: [CGPoint] = old.samples(in: field, steps: 4), second: [CGPoint] = now.samples(in: field, steps: 4)
+        guard !first.isEmpty, !second.isEmpty else { return false }
+        let box: CGRect = Outline(points: second, aspect: 1).bounds
+        let limit: CGFloat = hypot(box.width, box.height) * 0.03
+        func isNear(_ line: [CGPoint], _ other: [CGPoint]) -> Bool {
+            line.allSatisfy { point in other.contains { hypot($0.x - point.x, $0.y - point.y) <= limit } }
+        }
+        return isNear(first, second) && isNear(second, first)
     }
 }
 
 /// Lage von Foto, Kringeln und Daten: Die Schilder stehen neben dem Fleck; nur wo dafür kein Platz ist, auf der eigenen Linie.
+/// Ein Strich führt von jedem Schild zu seinem Kringel.
 struct RingPlan {
     /// Lage des ganzen Fotos; es ist meist größer als die Fläche.
     let photo: CGRect
     /// Ein Schild je Kringel, in derselben Reihenfolge.
     let labels: [CGRect]
+    /// Je Schild der Strich zu seinem Kringel; `nil`, wenn das Schild schon auf der Linie sitzt.
+    let leads: [Lead?]
+
+    struct Lead: Equatable {
+        let from: CGPoint
+        let to: CGPoint
+    }
 
     static let labelPadding = CGSize(width: 9, height: 4)
     /// Abstand der Schilder voneinander und vom Rand.
@@ -39,7 +69,7 @@ struct RingPlan {
     private static let zoom: CGFloat = 1.8
     /// Ein kleiner bis auf das 2,8-Fache, damit nicht fast nur leere Wand zu sehen ist; er füllt dann höchstens diesen Teil des Platzes.
     private static let closeZoom: CGFloat = 2.8
-    private static let closeShare: CGFloat = 0.72
+    private static let closeShare: CGFloat = 0.74
     /// Abstand der Schilder zum Kringel.
     private static let beside: CGFloat = 8
 
@@ -50,6 +80,7 @@ struct RingPlan {
         guard !rings.isEmpty, image.width > 0, image.height > 0, frame.width > 0, frame.height > 0 else {
             self.photo = PhotoFit.wall(image: image, frame: frame, focus: nil)
             self.labels = []
+            self.leads = []
             return
         }
         let focus: CGRect = rings.dropFirst().reduce(rings[0].outline.bounds) { $0.union($1.outline.bounds) }
@@ -61,12 +92,36 @@ struct RingPlan {
         let area: CGRect = Self.place(image: image, frame: frame, top: top, focus: focus, label: widest)
         let curves: [[CGPoint]] = rings.map { $0.outline.samples(in: area) }
         self.photo = area
-        self.labels = Self.outside(curves, sizes: sizes, frame: frame, top: top) ?? Self.signs(curves, sizes: sizes, frame: frame, top: top)
+        let labels: [CGRect] = Self.outside(curves, sizes: sizes, frame: frame, top: top)
+            ?? Self.signs(curves, sizes: sizes, frame: frame, top: top)
+        self.labels = labels
+        self.leads = labels.indices.map { index in
+            Self.lead(from: labels[index], to: curves[index], around: labels.indices.filter { $0 != index }.map { labels[$0] })
+        }
+    }
+
+    /// Der kürzeste Weg vom Rand des Schilds zu seiner Linie, der kein anderes Schild kreuzt.
+    static func lead(from label: CGRect, to curve: [CGPoint], around others: [CGRect]) -> Lead? {
+        guard !curve.contains(where: { label.contains($0) }) else { return nil }
+        var best: (length: CGFloat, lead: Lead)?
+        for point in curve {
+            let start = CGPoint(x: min(max(point.x, label.minX), label.maxX), y: min(max(point.y, label.minY), label.maxY))
+            let length: CGFloat = hypot(point.x - start.x, point.y - start.y)
+            if let best, length >= best.length { continue }
+            let isFree: Bool = (0...12).allSatisfy { step in
+                let share: CGFloat = CGFloat(step) / 12
+                let way = CGPoint(x: start.x + (point.x - start.x) * share, y: start.y + (point.y - start.y) * share)
+                return !others.contains { $0.contains(way) }
+            }
+            if isFree { best = (length, Lead(from: start, to: point)) }
+        }
+        return best?.lead
     }
 
     /// Foto so, dass alle Kringel ganz und mit Luft unter der Uhr zu sehen sind, etwas links der Mitte: Rechts ist dann Platz für die Schilder.
     private static func place(image: CGSize, frame: CGSize, top: CGFloat, focus: CGRect, label: CGFloat) -> CGRect {
-        let above: CGFloat = top + 24, below: CGFloat = 20
+        // Klarer Abstand zur Statusleiste: Auf dem iPhone SE stieß der Kringel sonst fast an die Uhr.
+        let above: CGFloat = top + 30, below: CGFloat = 20
         let fill: CGFloat = max(frame.width / image.width, frame.height / image.height)
         let wide: CGFloat = max(0.001, focus.width * image.width), tall: CGFloat = max(0.001, focus.height * image.height)
         let byWidth: CGFloat = max(60, frame.width - 2 * side) / wide
@@ -84,7 +139,9 @@ struct RingPlan {
         let highX: CGFloat = max(lowX, frame.width - side - half)
         let besideLabel: CGFloat = frame.width - edge - label - beside - half
         let middleX: CGFloat = min(max(min(frame.width * 0.44, besideLabel), lowX), highX)
-        let middleY: CGFloat = above + (frame.height - above - below) / 2
+        // Ist es eng, geht die Luft oben zuerst weg, nicht die Linie unten.
+        let lowest: CGFloat = frame.height - 8 - tall * scale / 2
+        let middleY: CGFloat = min(above + (frame.height - above - below) / 2, lowest)
         let x: CGFloat = shift(middleX - focus.midX * size.width, length: size.width, available: frame.width)
         let y: CGFloat = shift(middleY - focus.midY * size.height, length: size.height, available: frame.height)
         return CGRect(x: x, y: y, width: size.width, height: size.height)
@@ -222,6 +279,7 @@ struct RingPlan {
 }
 
 /// Neue Gestaltung: das neueste Foto bis unter die Uhr, darauf der Kringel von heute und gestrichelt der letzte Vergleich.
+/// Jedes Schild hängt mit einem Strich in der Art seiner Linie an seinem Kringel.
 struct RingPicture: View {
     @Environment(\.colorScheme) private var scheme
     /// Nur damit die Schilder neu gemessen werden, wenn sich die Textgröße ändert.
@@ -248,6 +306,9 @@ struct RingPicture: View {
                 if scheme == .dark { Color.black.opacity(0.2) }
                 // Die gestrichelte Linie liegt oben: Fast gleiche Kringel verdecken sich sonst.
                 ForEach(rings.indices.reversed(), id: \.self) { index in line(rings[index], photo: plan.photo) }
+                ForEach(plan.leads.indices, id: \.self) { index in
+                    if let lead = plan.leads[index] { leadLine(lead, isNewest: rings[index].isNewest) }
+                }
                 ForEach(plan.labels.indices, id: \.self) { index in sign(rings[index], at: plan.labels[index]) }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -266,11 +327,28 @@ struct RingPicture: View {
         }
     }
 
+    /// Blau durchgezogen oder gestrichelt wie der Kringel, mit einem Punkt auf ihm.
+    @ViewBuilder private func leadLine(_ lead: RingPlan.Lead, isNewest: Bool) -> some View {
+        let path = Path { path in
+            path.move(to: lead.from)
+            path.addLine(to: lead.to)
+        }
+        let dot = Path(ellipseIn: CGRect(x: lead.to.x - 4.5, y: lead.to.y - 4.5, width: 9, height: 9))
+        let tint: Color = isNewest ? Style.kringel : Style.kringelOld
+        path.stroke(Color.white, lineWidth: 5)
+        path.stroke(tint, style: StrokeStyle(lineWidth: 3, dash: isNewest ? [] : [5, 3]))
+        dot.fill(tint)
+        dot.stroke(Color.white, lineWidth: 1.5)
+    }
+
+    private static func text(_ ring: DatedRing) -> String { ring.days.joined(separator: "\n") }
+
     private func sign(_ ring: DatedRing, at rect: CGRect) -> some View {
-        Text(ring.day)
+        Text(Self.text(ring))
             .font(.system(size: Self.font.pointSize, weight: .semibold))
             .foregroundStyle(ring.isNewest ? Self.ink : Self.oldInk)
-            .lineLimit(1).fixedSize()
+            .multilineTextAlignment(.center)
+            .fixedSize()
             .frame(width: rect.width, height: rect.height)
             .background(ring.isNewest ? Style.kringel : Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             // Gestrichelt wie die Linie, zu der es gehört.
@@ -290,7 +368,7 @@ struct RingPicture: View {
     }
 
     private static func measure(_ ring: DatedRing) -> CGSize {
-        let size: CGSize = (ring.day as NSString).size(withAttributes: [.font: font])
+        let size: CGSize = (text(ring) as NSString).size(withAttributes: [.font: font])
         return CGSize(width: (size.width * 1.06).rounded(.up), height: size.height.rounded(.up))
     }
 }

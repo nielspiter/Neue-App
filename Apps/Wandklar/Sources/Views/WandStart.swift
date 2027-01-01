@@ -178,8 +178,9 @@ struct WandStartColumn: Layout {
     }
 }
 
-/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto bis unter die Uhr mit zwei datierten Kringeln, ein Satz dazu, die
-/// Dringlichkeit, der Schutzhinweis und ein Knopf. In den größten Schriften steht der Rat vor dem Foto.
+/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto bis unter die Uhr mit zwei datierten Kringeln, darunter drei Stufen:
+/// groß der Satz dazu, in einer Fläche Dringlichkeit und Schutzhinweis, klein und grau Quelle und Kontrollfoto. Dann ein Knopf.
+/// In den größten Schriften steht der Rat vor dem Foto.
 struct WandStart<Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
@@ -192,16 +193,16 @@ struct WandStart<Footer: View>: View {
     /// Wirkliche Höhe des Fotos (`WandStartColumn`), für den Schleier unter der Uhr.
     @State private var photoHeight: CGFloat?
 
-    /// Mängelanzeige vorn nur im Ernstfall und nur, wenn sie auch auf der Seite der Stelle ansteht.
-    private func letterFirst(_ decision: RemovalDecision?) -> Bool {
-        guard spot.isSerious(decision) else { return false }
-        return spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, householdKnown: AppRecipe.householdKnown,
+    /// „Fachfirma holen“ heißt zur Miete: die Vermietung anschreiben. Steht das an (dieselbe Regel wie auf der Seite der Stelle), ist die
+    /// Mängelanzeige der Knopf und nicht das Kontrollfoto, auch wenn der Fleck nicht wächst.
+    private var letterFirst: Bool {
+        spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, householdKnown: AppRecipe.householdKnown,
                           airingActive: false).letterIsNext
     }
 
     var body: some View {
         let decision: RemovalDecision? = AppRecipe.decision(for: spot)
-        let letter: Bool = letterFirst(decision)
+        let letter: Bool = letterFirst
         Group {
             if typeSize.isAccessibilitySize { large(decision, letter: letter) } else { page(decision, letter: letter) }
         }
@@ -227,16 +228,17 @@ struct WandStart<Footer: View>: View {
                                 Color.clear.onChange(of: photo.size.height, initial: true) { _, new in photoHeight = new }
                             }
                         }
-                    title(decision, small: small)
+                    headline(decision, small: small)
                         .padding(.top, small ? 10 : 16)
                         .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
                     if let decision {
-                        urgency(decision)
-                            .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
                         if showsStep(decision) {
-                            NextStepBox(decision: decision)
+                            step(decision)
                                 .padding(.bottom, small ? 0 : 4)
                                 .layoutValue(key: WandStartColumn.RoleKey.self, value: decision.step.isWarning ? .warning : .core)
+                        } else {
+                            urgency(decision)
+                                .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
                         }
                     }
                     nextPhoto(letter: letter)
@@ -286,7 +288,7 @@ struct WandStart<Footer: View>: View {
     // MARK: Blöcke
 
     private func picture(_ image: UIImage?, top: CGFloat) -> some View {
-        let rings: [DatedRing] = RingPick.rings(spot.timeline, base: spot.strictest?.base)
+        let rings: [DatedRing] = RingPick.rings(spot.timeline, base: spot.strictest?.base, isSame: spot.trend == .stable)
         return Button { onOpen(spot) } label: {
             if let image {
                 RingPicture(image: image, rings: rings, top: top)
@@ -296,7 +298,7 @@ struct WandStart<Footer: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("a11y.wall", spot.title))
-        .accessibilityValue(rings.map(\.day).joined(separator: ", "))
+        .accessibilityValue(rings.flatMap(\.days).joined(separator: ", "))
         .accessibilityHint(T("a11y.openSpot"))
     }
 
@@ -304,9 +306,44 @@ struct WandStart<Footer: View>: View {
         PageTitle(text: WandStartText.headline(spot, level: decision?.urgency), style: small ? .title : .largeTitle)
     }
 
+    /// Der Satz und direkt darunter klein, worauf er beruht.
+    private func headline(_ decision: RemovalDecision?, small: Bool) -> some View {
+        let boxed: Bool = decision.map { showsStep($0) } ?? false
+        let source: String? = boxed ? WandStartText.source(spot.strictest?.comparison) : nil
+        return VStack(alignment: .leading, spacing: 4) {
+            title(decision, small: small)
+            if let source { note(Self.capitalized(source)) }
+        }
+        .padding(.bottom, boxed ? 12 : 0)
+    }
+
+    /// Dringlichkeit und Rat in einer Fläche: eine Aussage. Führt zur Stelle.
+    private func step(_ decision: RemovalDecision) -> some View {
+        Button { onOpen(spot) } label: { NextStepBox(decision: decision, lead: lead(decision)).multilineTextAlignment(.leading) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("a11y.openSpot"))
+    }
+
+    /// „Bald handeln“, im Ernstfall mit Frist. Drängt schon die Überschrift, steht hier auch, dass der Fleck größer wirkt.
+    private func lead(_ decision: RemovalDecision) -> [NextStepBox.Lead] {
+        let level: Urgency = decision.urgency
+        let isPressing: Bool = spot.isSerious(decision) || level == .actNow && spot.trend == .growing
+        var lines = [NextStepBox.Lead(text: isPressing ? level.line : level.title, tint: level.tint)]
+        if level == .actNow, spot.trend == .growing { lines.append(NextStepBox.Lead(text: spot.trendLine, tint: Style.warn)) }
+        return lines
+    }
+
+    /// Dritte Stufe: klein und grau.
+    private func note(_ text: String) -> some View {
+        Text(text).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+    }
+
     /// Der Hinweis zum Selbst-Entfernen verweist auf die Anleitung und steht deshalb nur auf der Seite der Stelle.
     private func showsStep(_ decision: RemovalDecision) -> Bool { decision.step != .selfRemoval }
 
+    /// Dringlichkeit ohne Fläche: wenn kein Rat darunter steht, und in den größten Schriften nach dem Rat.
     /// „Bald handeln · aus Fotos, nicht gemessen“; im Ernstfall mit Frist und zweizeilig. Führt zur Stelle.
     private func urgency(_ decision: RemovalDecision) -> some View {
         let level: Urgency = decision.urgency
@@ -365,7 +402,8 @@ struct WandStart<Footer: View>: View {
         let next: String = WandStartText.next(spot)
         if letter {
             Button { onRecheck(spot) } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "camera").font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink).accessibilityHidden(true)
                     nextLine(next)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute).accessibilityHidden(true)
                 }
@@ -379,9 +417,7 @@ struct WandStart<Footer: View>: View {
     }
 
     private func nextLine(_ next: String) -> some View {
-        Text(next).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .multilineTextAlignment(.leading)
+        note(next)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }

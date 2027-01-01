@@ -89,6 +89,47 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(rings.first).outline.share, start.share, accuracy: 0.0005)
     }
 
+    /// Zwei deckungsgleiche Linien kann niemand unterscheiden: ein Kringel mit beiden Tagen, aber nur, wenn auch das Urteil „gleich groß“ heißt.
+    func testSameRingsBecomeOneWithBothDays() throws {
+        let context = try memory(), corner = DemoOutline.corner
+        let near = spot([moved(corner[1], x: 0.001, y: 0.001), corner[1]], try demo(), context)
+        let one = RingPick.rings(near.timeline, base: near.strictest?.base, isSame: near.trend == .stable)
+        XCTAssertEqual(one.count, 1)
+        XCTAssertEqual(try XCTUnwrap(one.first).days, near.timeline.map { ComparePhoto.day($0) })
+        XCTAssertEqual(RingPick.rings(near.timeline, base: near.strictest?.base).count, 2)
+        XCTAssertFalse(RingPick.covers(moved(corner[1], x: 0.012, y: 0.012), corner[1]), "zwei sichtbare Linien bleiben zwei")
+        XCTAssertFalse(RingPick.covers(corner[1], corner[2]))
+    }
+
+    /// Jedes Schild hängt an seinem eigenen Kringel: Der Strich endet auf dessen Linie und läuft über kein anderes Schild.
+    func testEverySignIsTiedToItsOwnRing() throws {
+        let outlines = [DemoOutline.corner[1], DemoOutline.corner[2]]
+        for (frame, top) in [(CGSize(width: 420, height: 468), CGFloat(62)), (CGSize(width: 375, height: 223), 20)] {
+            let plan = self.plan(outlines, frame: frame, top: top)
+            XCTAssertEqual(plan.leads.count, 2)
+            for (index, outline) in outlines.enumerated() {
+                let line: [CGPoint] = outline.samples(in: plan.photo)
+                guard let lead = plan.leads[index] else {
+                    XCTAssertTrue(line.contains { plan.labels[index].contains($0) }, "sonst sitzt das Schild auf der Linie")
+                    continue
+                }
+                XCTAssertTrue(line.contains(lead.to), "\(frame) \(index)")
+                let middle = CGPoint(x: (lead.from.x + lead.to.x) / 2, y: (lead.from.y + lead.to.y) / 2)
+                XCTAssertFalse(plan.labels[1 - index].contains(middle), "\(frame) \(index)")
+            }
+        }
+    }
+
+    /// iPhone SE: klarer Abstand zwischen Statusleiste (20 Punkt) und Kringel.
+    func testRingKeepsClearOfTheStatusBar() {
+        for height in [CGFloat(215), 223, 245] {
+            let plan = self.plan([DemoOutline.corner[1], DemoOutline.corner[2]], frame: CGSize(width: 375, height: height), top: 20)
+            let box = Outline(points: DemoOutline.corner[2].samples(in: plan.photo), aspect: 1).bounds
+            XCTAssertGreaterThanOrEqual(box.minY, 45, "\(height)")
+            XCTAssertLessThanOrEqual(box.maxY, height - 7.5, "\(height)")
+        }
+    }
+
     private func plan(_ outlines: [Outline], image: CGSize = CGSize(width: 1024, height: 1536), frame: CGSize, top: CGFloat,
                       text: CGSize = CGSize(width: 60, height: 21)) -> RingPlan {
         let rings = outlines.enumerated().map { DatedRing(outline: $0.element, day: "", isNewest: $0.offset == outlines.count - 1) }
