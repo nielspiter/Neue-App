@@ -1,3 +1,4 @@
-[{"app":"Rasenrat","zweig":"claude/pruef2-rasenrat","fotos":true,"tests":"ja","namen":"n-rasen,n-gift-rasen,n-fertig,n-pl-rasen"},
-{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-kontrolle,19n-pl-heute-neu"},
-{"app":"Heimtunnel","zweig":"claude/pruef2-heimtunnel","fotos":true,"tests":"ja","namen":"1-start-neu,1d-gescheitert-neu,1b-verbunden-neu,1d2-ursache-neu"}]
+[{"app":"Wegbuch","zweig":"claude/pruef2-wegbuch","fotos":true,"tests":"ja","namen":"03n-eingang-neu,03n-eingang-neu-dritte-gewaehlt,16n-erste-fahrt-neu,19n-dunkel-eingang-neu,26n-pl-eingang-neu"},
+{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-fr-deutlich-lichter"},
+{"app":"Habgut","zweig":"claude/pruef2-habgut","fotos":true,"tests":"ja","namen":"19-foto-neu,19-foto-neu-schon-da,19-foto-neu-pl,19-foto-neu-fotos"},
+{"app":"Pendelplan","zweig":"claude/pruef2-pendelplan","fotos":true,"tests":"ja","namen":"03-brief-pruefen,02-heute,20-pl-heute"}]
