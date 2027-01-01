@@ -579,3 +579,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Berechtigungen:** App-Gruppen kann der API-Schlüssel nicht anlegen (siehe FUER_NIELS_AM_ENDE.md). Kalorama braucht am 2.1. eine neue Testversion, weil der Rückfall heute auch Apple Health weggelassen hat.
 - **Nachgebessert nach strenger Note:** Finmetra (kürzere Seite, eindeutiger Knopf), Restitu (beschriftetes Fristband); Fotos stehen aus. Verabredet 168 Tests, 0 Fehler, auf dem App-Zweig.
 - **Noten heute:** 6,85 bis 8,25, Schnitt 7,44. Keine App hat eine 9.
+
+## Nachtrag 1.1.2027, 18:20 Uhr Wien
+- **Blindvergleich am Gerät (je drei Prüfer, vorige gegen neue Fassung):** gewonnen Aspekta ruhiger Tag und gleiche Stelle je 3:0, Rasenrat 3:0, Finmetra drei Seiten je 3:0, Stilfaden ohne Faden über der Kleidung 3:0, Entdeckerfuchs drei Seiten je 3:0. Verloren Briefklar Monatsnamen unter den Tagen 0:3, zurückgenommen.
+- **Strenge Noten (zwei Prüfer):** Stilfaden 7,5 (vorher 6,85), Entdeckerfuchs 7,4, Rasenrat 7,35 (7,05), Finmetra 7,3 (7,05), Aspekta 7,0 (7,05).
+- **Briefklar „Heute klären“:** beide Prüfer fanden den Kalender dort rätselhaft (6,55 für diesen Zustand); er entfällt, die nächsten Briefe folgen direkt. Fotos und Tests laufen.
+- **GitHub verwirft wartende Mac-Jobs nach rund 2 bis 5 Stunden** („not acquired by Runner“, Hinweis auf knappe arm64-Rechner). Das ist kein Testfehler. Mit `luecke.sh` nachsehen und neu starten, besser kleine Runden von höchstens etwa 12 Apps.
+- **Testversionen:** 54 heute erfolgreich hochgeladen, Finmetra und Stilfaden angestoßen, Lapio fehlt noch.
