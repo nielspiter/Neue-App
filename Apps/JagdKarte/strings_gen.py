@@ -493,6 +493,7 @@ S = {
  "map.wind.ask.hint": ("Tippe im Ring auf die Richtung. Dann siehst du, ob ein Sitz passt.", "Tap the direction in the ring. Then you’ll see whether a stand fits."),
  "map.nearest": ("Am nächsten dran", "Closest to a fit"),
  "map.nearest.open": ("%@ ansehen", "View %@"),
+ "fit.windNow": ("Wind passt jetzt", "wind is good now"), "map.dark": ("dunkel", "dark"),
  "map.nearest.when": ("Wann passt einer? Vorhersage holen", "When will one fit? Get the forecast"),
 }
 

@@ -565,4 +565,6 @@
 "map.wind.ask.hint" = "Tap the direction in the ring. Then you’ll see whether a stand fits.";
 "map.nearest" = "Closest to a fit";
 "map.nearest.open" = "View %@";
+"fit.windNow" = "wind is good now";
+"map.dark" = "dark";
 "map.nearest.when" = "When will one fit? Get the forecast";

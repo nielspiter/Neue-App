@@ -567,6 +567,8 @@
  "map.wind.ask.hint": "Tocca la direzione nell’anello. Così vedi se una postazione va bene.",
  "map.nearest": "La più vicina ad andar bene",
  "map.nearest.open": "Vedi %@",
+ "fit.windNow": "vento buono ora",
+ "map.dark": "buio",
  "map.nearest.when": "Quando ne va bene una? Scarica la previsione",
  "look.test": "Aspetto da provare"
 }

@@ -73,6 +73,21 @@ L-pl-04-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shot
 05-strecke-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 05-strecke-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 21-sichtungen-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -shotOpen logSightings -lookVariant bold -jk.dusk system
+# Karte mit bekanntem Wind, neu (heute: 02, 07, 13, 23). „-shotMany YES“: acht Sitze mehr, „-shotNight YES“: 19:30, nach dem Büchsenlicht
+02v-karte-vergleich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -lookVariant bold -jk.dusk system
+02-karte-16-uhr-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotHour last -lookVariant bold -jk.dusk system
+02-karte-wind-von-hand-neu -shotStage 2 -seedDemo YES -shotWind sw -lookVariant bold -jk.dusk system
+02-karte-ohne-netz-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOffline YES -lookVariant bold -jk.dusk system
+02-karte-viele-sitze-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotMany YES -lookVariant bold -jk.dusk system
+02-karte-nacht-neu -shotStage 2 -seedDemo YES -shotWind sw -shotNight YES -lookVariant bold -jk.dusk system
+02-karte-luftbild-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -map.kind hybrid -lookVariant bold -jk.dusk system
+02-karte-pl-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -lookVariant bold -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+02-karte-fr-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -lookVariant bold -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
+02-karte-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+55-karte-kein-sitz-passt-vorhersage-neu -shotStage 2 -seedDemo YES -shotWind e -shotForecast YES -lookVariant bold -jk.dusk system
+55-karte-kein-sitz-passt-pl-neu -shotStage 2 -seedDemo YES -shotWind e -lookVariant bold -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+54-karte-ohne-wind-pl-neu -shotStage 2 -seedDemo YES -shotWind none -lookVariant bold -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+10-karte-leer-neu -shotStage 2 -lookVariant bold -jk.dusk system
 dark
 08-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
 09-sitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -jk.dusk system
@@ -85,3 +100,5 @@ dark
 54-karte-ohne-wind-dunkel-neu -shotStage 2 -seedDemo YES -shotWind none -lookVariant bold -jk.dusk system
 55-karte-kein-sitz-passt-dunkel-neu -shotStage 2 -seedDemo YES -shotWind e -lookVariant bold -jk.dusk system
 32-strecke-dunkel-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -lookVariant bold -jk.dusk system
+02-karte-dunkel-neu -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -lookVariant bold -jk.dusk system
+02-karte-nacht-dunkel-neu -shotStage 2 -seedDemo YES -shotWind sw -shotNight YES -lookVariant bold -jk.dusk system

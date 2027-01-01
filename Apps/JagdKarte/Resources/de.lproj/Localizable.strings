@@ -565,4 +565,6 @@
 "map.wind.ask.hint" = "Tippe im Ring auf die Richtung. Dann siehst du, ob ein Sitz passt.";
 "map.nearest" = "Am nächsten dran";
 "map.nearest.open" = "%@ ansehen";
+"fit.windNow" = "Wind passt jetzt";
+"map.dark" = "dunkel";
 "map.nearest.when" = "Wann passt einer? Vorhersage holen";

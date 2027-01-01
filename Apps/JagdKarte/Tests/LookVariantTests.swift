@@ -166,14 +166,17 @@ final class LookVariantTests: XCTestCase {
         for (screen, top, bottom) in [(CGSize(width: 375, height: 667), 78, 266), (CGSize(width: 420, height: 912), 118, 316)] as [(CGSize, CGFloat, CGFloat)] {
             let ask = WindAskLayout(screen: screen, top: top, bottom: bottom)
             XCTAssertGreaterThanOrEqual(ask.center.y - ask.outer, top)
-            XCTAssertLessThanOrEqual(ask.center.y + ask.outer, screen.height - bottom)
+            XCTAssertLessThanOrEqual(ask.center.y + ask.outer, screen.height - bottom - CreditRoom.least + 0.01, "Apples Angaben bleiben frei")
+            XCTAssertGreaterThan(ask.outer, WindAskLayout.smallest)
             XCTAssertLessThan(ask.outer, screen.width / 2)
             XCTAssertGreaterThanOrEqual(ask.outer - ask.inner, 44)
             let region = try XCTUnwrap(ask.region(around: DemoData.boundary))
             let perPoint = region.span.latitudeDelta / Double(ask.free.height)
             let narrow = cos(region.center.latitude * .pi / 180)
+            // Die Kartenmitte ist die Mitte der freien Fläche, der Ring steht etwas darüber.
+            let middle = region.center.latitude + perPoint * Double(top + ask.free.height / 2 - ask.center.y)
             for c in DemoData.boundary {
-                let far = hypot(c.lat - region.center.latitude, (c.lon - region.center.longitude) * narrow) / perPoint
+                let far = hypot(c.lat - middle, (c.lon - region.center.longitude) * narrow) / perPoint
                 XCTAssertLessThan(far, Double(ask.inner))
             }
         }
@@ -221,6 +224,63 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(words.verdict, SeatText.capital(T("fit.bad")) + ".")
         XCTAssertEqual(words.note, T("seat.fitsFrom", SeatText.hour(later)))
         XCTAssertEqual(SeatText.nearest(only(.e).outlook(good: [.n, .ne]), good: [.n, .ne]).note, T("seat.goodWith", andList([WindDir.n.title, WindDir.ne.title])))
+    }
+
+    // MARK: Karte mit bekanntem Wind
+
+    /// „passt bis …“ nur mit Vorhersage; sonst sagt die Überschrift nur, was der Wind von jetzt hergibt.
+    @MainActor
+    func testHeadlineOnlyPromisesWhatTheForecastKnows() {
+        let start = Date(timeIntervalSince1970: 0), later = start.addingTimeInterval(3600), dusk = later.addingTimeInterval(1800)
+        var now = WindSlot(date: start, isNow: true, direction: .sw, strength: 3)
+        let next = WindSlot(date: later, isNow: false, direction: .w, strength: 4)
+        let day = WindTimeline(slots: [now, next], lightEnd: dusk)
+        XCTAssertEqual(MapHeadline.words(day.outlook(good: [.sw, .w]), slot: now), T("fit.goodUntil", dusk.clock))
+        XCTAssertEqual(MapHeadline.words(day.outlook(good: [.sw]), slot: now), T("fit.goodUntil", SeatText.hour(later)))
+        let picked = day.starting(at: later)
+        XCTAssertEqual(MapHeadline.words(picked.outlook(good: [.w]), slot: picked.now), SeatText.hour(later) + ", " + T("fit.goodUntil", dusk.clock))
+        let byHand = WindTimeline(slots: [now])
+        XCTAssertEqual(MapHeadline.words(byHand.outlook(good: [.sw]), slot: now), T("fit.windNow"))
+        now.old = start
+        XCTAssertEqual(MapHeadline.words(byHand.outlook(good: [.sw]), slot: now), SeatText.atPresent(.good, slot: now), "ein älterer Wind heißt nie jetzt")
+    }
+
+    /// Zwischen Reviergrenze und Blatt bleiben die Quellen frei, auch auf dem kleinen iPhone und mit zwei Zeilen.
+    func testRoomForTheSources() {
+        for map in [150, 229, 300, 430] as [CGFloat] {
+            for credit in [0, 14, 38] as [CGFloat] {
+                let room = CreditRoom.height(credit: credit)
+                let below = CreditRoom.below(map: map, room: room, above: 0.025, least: 0.145)
+                XCTAssertGreaterThanOrEqual(room, 34)
+                let free = Double(map) * below / (1.025 + below)
+                if map >= 3 * room { XCTAssertGreaterThanOrEqual(free, Double(room) - 0.01, "\(map) \(credit)") }
+                XCTAssertGreaterThanOrEqual(below, 0.145)
+            }
+        }
+        XCTAssertEqual(CreditRoom.below(map: 0, room: 34, above: 0.025, least: 0.145), 0.145, "noch nicht gemessen")
+    }
+
+    /// „Dein Geruch“ steht neben der Spitze, weicht Zeichen und Grenze aus und fehlt, wo nichts frei ist.
+    func testScentLabelNeverCoversAnything() throws {
+        let bounds = CGRect(x: 0, y: 0, width: 360, height: 300), size = CGSize(width: 86, height: 18), tip = CGPoint(x: 180, y: 120)
+        func spot(_ boxes: [CGRect], _ borders: [[CGPoint]] = []) -> CGPoint? {
+            ScentTag.spot(tip: tip, size: size, around: boxes, in: bounds, avoiding: borders, plumes: [])
+        }
+        XCTAssertGreaterThan(try XCTUnwrap(spot([])).x, tip.x)
+        let pin = CGRect(x: 200, y: 90, width: 60, height: 60)
+        XCTAssertLessThan(try XCTUnwrap(spot([pin])).x, tip.x)
+        XCTAssertNil(spot([bounds]))
+        let wall = [CGPoint(x: 190, y: 0), CGPoint(x: 190, y: 300), CGPoint(x: 191, y: 300), CGPoint(x: 191, y: 0)]
+        XCTAssertLessThan(try XCTUnwrap(spot([], [wall])).x, tip.x)
+    }
+
+    /// Das dunkle Ende mit seinem Wort nimmt dem Licht nur Breite, der Maßstab bleibt gleichmäßig.
+    func testLabeledBandKeepsItsScale() {
+        let start = Date(timeIntervalSince1970: 0), end = start.addingTimeInterval(7200)
+        let scale = LightScale(start: start, end: end, width: 335, tail: 71)
+        XCTAssertEqual(scale.dusk, 264)
+        XCTAssertEqual(scale.x(end), 264)
+        XCTAssertEqual(scale.x(start.addingTimeInterval(3600)), (LightScale.knob + 264) / 2, accuracy: 0.01)
     }
 
     func testPicturesAreBundled() {

@@ -4,7 +4,7 @@ import PhotoCore
 
 // Neue Gestaltung der Karte (`LookVariant.bold`): der Ring, in dem man den Wind antippt, und der Sitz, der am nächsten dran ist.
 
-/// Lage des Rings zwischen Kopf und Blatt. Seine Mitte ist die Mitte der freien Karte, dorthin rückt auch das Revier.
+/// Lage des Rings zwischen Kopf und Blatt. Er steht etwas höher als die Mitte der freien Karte, damit unter ihm die Quellen frei bleiben; das Revier rückt mit.
 struct WindAskLayout: Equatable {
     let center: CGPoint
     let outer: CGFloat
@@ -14,15 +14,19 @@ struct WindAskLayout: Equatable {
 
     /// Seitenrand der Karte, wie bei `safeAreaPadding`.
     static let side: CGFloat = 16
-    /// Unter dem Ring bleibt Platz für Apples Zeichen und „Rechtliche Informationen“.
-    static let air: CGFloat = 16
-    static let smallest: CGFloat = 110
+    /// Unter dem Ring bleibt eine ganze Zeile frei für Apples Zeichen und „Rechtliche Informationen“, auch auf dem kleinen iPhone.
+    static let air: CGFloat = CreditRoom.least
+    static let above: CGFloat = 4
+    /// Kleiner wären die Felder zu schmal für den Daumen.
+    static let smallest: CGFloat = 96
+    /// So weit steht die Mitte des Rings über der Mitte der freien Karte.
+    var lift: CGFloat { (Self.air - Self.above) / 2 }
 
     init(screen: CGSize, top: CGFloat, bottom: CGFloat) {
         let height = max(screen.height - top - bottom, 1)
         free = CGSize(width: max(screen.width - 2 * Self.side, 1), height: height)
-        center = CGPoint(x: screen.width / 2, y: top + height / 2)
-        let radius = max(min(screen.width / 2 - 18, height / 2 - Self.air), Self.smallest)
+        center = CGPoint(x: screen.width / 2, y: top + (height - Self.air + Self.above) / 2)
+        let radius = max(min(screen.width / 2 - 18, (height - Self.air - Self.above) / 2), Self.smallest)
         outer = radius
         // Jedes Feld ist mindestens 44 breit.
         inner = radius - (radius >= 170 ? 50 : 46)
@@ -44,7 +48,9 @@ struct WindAskLayout: Equatable {
         let far = max(points.map { hypot($0.lat - lat, ($0.lon - lon) * narrow) }.max() ?? 0, 0.002)
         let perPoint = far / Double(inner * 0.9)
         let span = MKCoordinateSpan(latitudeDelta: perPoint * Double(free.height), longitudeDelta: perPoint * Double(free.width) / narrow)
-        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: lat, longitude: lon), span: span)
+        // Die Karte mittelt die freie Fläche; der Ring steht höher, also rückt die Kartenmitte um so viel nach Süden.
+        let middle = lat - perPoint * Double(lift)
+        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: middle, longitude: lon), span: span)
     }
 }
 

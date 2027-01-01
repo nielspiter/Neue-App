@@ -33,7 +33,10 @@ enum ScreenshotSupport {
         let d = Date()
         guard isShot else { return d }
         let year = HuntingYear.startYear(of: d)
-        return LanguageChoice.calendar().date(from: DateComponents(year: year, month: 12, day: 20, hour: 9, minute: 41)) ?? d
+        // `-shotNight YES`: 19:30, nach dem Büchsenlicht.
+        let isNight = UserDefaults.standard.bool(forKey: "shotNight")
+        let time = DateComponents(year: year, month: 12, day: 20, hour: isNight ? 19 : 9, minute: isNight ? 30 : 41)
+        return LanguageChoice.calendar().date(from: time) ?? d
     }
 
     /// Das Beispiel-Revier liegt in Hessen: Fotos rechnen in deutscher Zeit, auch wenn der Rechner woanders steht. Vor allem anderen aufrufen.
@@ -115,6 +118,17 @@ enum DemoData {
             let f = Facility(name: seat.name, kind: seat.kind, at: seat.coord, goodWinds: seat.winds, revierID: revier.id)
             context.insert(f)
             ids[seat.key] = f.id
+        }
+        // `-shotMany YES`: acht weitere Sitze, dicht gestellt.
+        if UserDefaults.standard.bool(forKey: "shotMany") {
+            let spots: [(Double, Double, [WindDir])] = [
+                (0.0062, -0.0020, [.sw]), (0.0018, -0.0085, [.n]), (0.0022, 0.0010, [.w, .sw]), (0.0030, 0.0095, [.se]),
+                (-0.0012, 0.0105, [.nw]), (-0.0035, -0.0030, [.s, .sw]), (-0.0078, -0.0040, [.e]), (-0.0028, -0.0105, [.w])
+            ]
+            for (i, spot) in spots.enumerated() {
+                let name = FacilityKind.highSeat.title + " \(i + 1)"
+                context.insert(Facility(name: name, kind: .highSeat, at: p(spot.0, spot.1), goodWinds: spot.2, revierID: revier.id))
+            }
         }
         let cal = LanguageChoice.calendar()
         let year = HuntingYear.startYear(of: ScreenshotSupport.now)
@@ -310,6 +324,8 @@ struct FacilityPin: View {
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
     var plume: ScentPlumeView?
+    /// Mitte von „Dein Geruch“ gegenüber dem Zeichen (neue Gestaltung), `nil` = ohne.
+    var scentTag: CGPoint?
     /// So weit rückt das Zeichen zur Seite, wenn es sonst auf einem Nachbarn läge.
     var shift = CGPoint.zero
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -405,6 +421,15 @@ struct FacilityPin: View {
         .contentShape(Circle())
         .background { plume }
         .overlay { if let name { caption(name, large) } }
+        .overlay {
+            if let scentTag {
+                Text(T("welcome.scent")).font(.system(size: ScentTag.size, weight: .semibold)).foregroundStyle(AppRecipe.color(fit))
+                    .lineLimit(1).fixedSize()
+                    .modifier(Halo())
+                    .offset(x: scentTag.x, y: scentTag.y)
+                    .allowsHitTesting(false)
+            }
+        }
         .offset(x: shift.x, y: shift.y)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(isSeat, fit))

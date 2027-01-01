@@ -567,6 +567,8 @@
  "map.wind.ask.hint": "Tik in de ring op de richting. Dan zie je of er een zitplaats past.",
  "map.nearest": "Komt het dichtst in de buurt",
  "map.nearest.open": "%@ bekijken",
+ "fit.windNow": "wind past nu",
+ "map.dark": "donker",
  "map.nearest.when": "Wanneer past er een? Verwachting ophalen",
  "look.test": "Vormgeving om te testen"
 }

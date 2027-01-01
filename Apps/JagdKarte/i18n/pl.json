@@ -567,6 +567,8 @@
  "map.wind.ask.hint": "Dotknij kierunku na pierścieniu. Zobaczysz, czy pasuje któraś ambona.",
  "map.nearest": "Najbliżej dopasowania",
  "map.nearest.open": "Pokaż: %@",
+ "fit.windNow": "wiatr teraz pasuje",
+ "map.dark": "ciemno",
  "map.nearest.when": "Kiedy któraś będzie pasować? Pobierz prognozę",
  "look.test": "Wygląd do testów"
 }

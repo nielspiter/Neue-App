@@ -2263,6 +2263,14 @@
   "de": "%@ ansehen",
   "en": "View %@"
  },
+ "fit.windNow": {
+  "de": "Wind passt jetzt",
+  "en": "wind is good now"
+ },
+ "map.dark": {
+  "de": "dunkel",
+  "en": "dark"
+ },
  "map.nearest.when": {
   "de": "Wann passt einer? Vorhersage holen",
   "en": "When will one fit? Get the forecast"

@@ -399,8 +399,10 @@ struct LightScale: Equatable {
     let start: Date
     let end: Date
     let width: CGFloat
+    /// Breite des dunklen Stücks am Ende.
+    var tail: CGFloat = LightScale.night
 
-    var dusk: CGFloat { max(width - Self.night, Self.knob) }
+    var dusk: CGFloat { max(width - tail, Self.knob) }
 
     func x(_ date: Date) -> CGFloat {
         let whole = end.timeIntervalSince(start)

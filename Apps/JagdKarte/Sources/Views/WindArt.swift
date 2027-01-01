@@ -917,13 +917,17 @@ struct LightBand: View {
     let timeline: WindTimeline
     /// Gewählte Stunde, `nil` = jetzt.
     @Binding var hour: Date?
+    /// Neue Gestaltung: Das dunkle Ende trägt sein Wort und die Uhrzeit, und der Wind steht auch unter „Jetzt“ und der gewählten Stunde.
+    var isLabeled = false
+    /// Neue Gestaltung, vor Tagesanbruch: Bis dahin ist auch der Anfang dunkel.
+    var dawn: Date?
 
     private var chosen: WindSlot? { timeline.starting(at: hour).now }
 
     var body: some View {
         GeometryReader { g in
             if let first = timeline.slots.first, let end = timeline.lightEnd {
-                let scale = LightScale(start: first.date, end: end, width: g.size.width)
+                let scale = LightScale(start: first.date, end: end, width: g.size.width, tail: tail)
                 VStack(spacing: 0) {
                     band(scale).frame(height: 36)
                     captions(scale).frame(height: captionHeight)
@@ -959,27 +963,88 @@ struct LightBand: View {
         hour = slot.isNow ? nil : slot.date
     }
 
+    /// Platz für „dunkel“ neben dem Griff und für die Uhrzeit darunter.
+    private var tail: CGFloat {
+        guard isLabeled else { return LightScale.night }
+        let word = Self.width(T("map.dark"), 14, .medium) + 26
+        let time = Self.width(timeline.lightEnd?.clock ?? "", 16, .regular) + 4
+        return max(word, time).rounded(.up)
+    }
+
     private func band(_ scale: LightScale) -> some View {
-        Canvas { ctx, size in
+        let half: CGFloat = isLabeled ? 12 : 7
+        return Canvas { ctx, size in
             let mid = size.height / 2
-            let whole = Path(roundedRect: CGRect(x: 0, y: mid - 7, width: size.width, height: 14), cornerRadius: 7)
+            let whole = Path(roundedRect: CGRect(x: 0, y: mid - half, width: size.width, height: 2 * half), cornerRadius: half)
             ctx.fill(whole, with: .color(AppRecipe.night))
             var light = ctx
             light.clip(to: whole)
-            light.fill(Path(CGRect(x: 0, y: mid - 7, width: scale.dusk, height: 14)), with: .color(AppRecipe.yellow))
+            light.fill(Path(CGRect(x: 0, y: mid - half, width: scale.dusk, height: 2 * half)), with: .color(AppRecipe.yellow))
+            let first: CGFloat = dawn.map { scale.x($0) } ?? 0
+            if first > 0 { light.fill(Path(CGRect(x: 0, y: mid - half, width: first, height: 2 * half)), with: .color(AppRecipe.night)) }
+            if isLabeled {
+                let word = Text(T("map.dark")).font(.system(size: 14, weight: .medium)).foregroundColor(.white)
+                ctx.draw(ctx.resolve(word), at: CGPoint(x: (scale.dusk + size.width) / 2, y: mid))
+            }
             func dot(_ x: CGFloat, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: x - r, y: mid - r, width: 2 * r, height: 2 * r)) }
             let x = scale.x(chosen?.date ?? scale.start)
             // Neben dem Griff kein halber Punkt.
-            for s in timeline.slots where abs(scale.x(s.date) - x) >= 19 { ctx.fill(dot(scale.x(s.date), s.id == timeline.turn?.id ? 5 : 3), with: .color(AppRecipe.onYellow)) }
+            for s in timeline.slots where abs(scale.x(s.date) - x) >= 19 {
+                let place = scale.x(s.date)
+                ctx.fill(dot(place, s.id == timeline.turn?.id ? 5 : 3), with: .color(place < first ? .white : AppRecipe.onYellow))
+            }
             ctx.fill(dot(x, 14.5), with: .color(AppRecipe.page))
             ctx.fill(dot(x, 11.5), with: .color(AppRecipe.ink))
         }
     }
 
     /// Eine Zeile Uhrzeiten; die zweite nur, wenn der Wind dreht.
-    private var captionHeight: CGFloat { SeatText.windChanges(captioned).isEmpty ? 26 : 44 }
+    private var captionHeight: CGFloat { isLabeled ? 44 : SeatText.windChanges(captioned).isEmpty ? 26 : 44 }
 
-    private func captions(_ scale: LightScale) -> some View {
+    @ViewBuilder private func captions(_ scale: LightScale) -> some View {
+        if isLabeled { labels(scale) } else { plainCaptions(scale) }
+    }
+
+    /// Neue Gestaltung: Stunden mit ihrem Wind, unter dem dunklen Stück die Uhrzeit, ab der es gilt. Der Wind steht unter „Jetzt“, der gewählten Stunde
+    /// und dort, wo er dreht.
+    private func labels(_ scale: LightScale) -> some View {
+        let winds: Set<Date> = SeatText.windChanges(captioned).union([chosen?.date, timeline.now?.date].compactMap { $0 })
+        var texts: [Caption] = captioned.map { slot in
+            Caption(id: slot.date, top: Self.title(slot), bottom: winds.contains(slot.date) ? SeatText.wind(slot.direction, slot.strength) : nil)
+        }
+        let end: Date? = timeline.lightEnd
+        if let end { texts.append(Caption(id: end, top: end.clock, bottom: nil)) }
+        func middle(_ id: Date) -> CGFloat { id == end ? (scale.dusk + scale.width) / 2 : scale.x(id) }
+        // Vorrang: gewählte Stunde, die Stunde, in der der Wind dreht, jetzt, das Ende des Lichts, die übrigen.
+        let first: [Date] = [chosen?.date, timeline.turn?.date, timeline.now?.date, end].compactMap { $0 }
+        let order: [Caption] = first.compactMap { id in texts.first { $0.id == id } } + texts.filter { !first.contains($0.id) }
+        let wanted: [(id: Date, x: CGFloat, width: CGFloat)] = order.map { text in
+            (id: text.id, x: middle(text.id), width: Self.width(text.top, 16, .semibold))
+        }
+        let below: [(id: Date, x: CGFloat, width: CGFloat)] = order.compactMap { text in
+            guard let bottom = text.bottom else { return nil }
+            return (id: text.id, x: middle(text.id), width: Self.width(bottom, 15, .medium))
+        }
+        let places = LightScale.labels(wanted, in: scale.width, gap: 12, slack: 20)
+        let notes = LightScale.labels(below, in: scale.width, gap: 10, slack: 24)
+        return ZStack(alignment: .topLeading) {
+            ForEach(texts) { text in
+                if let x = places[text.id] {
+                    Text(text.top).font(.system(size: 16, weight: text.id == chosen?.date ? .semibold : .regular))
+                        .foregroundStyle(text.id == end ? AppRecipe.caption : AppRecipe.ink)
+                        .monospacedDigit().lineLimit(1).fixedSize()
+                        .position(x: x, y: 11)
+                    if let bottom = text.bottom, let under = notes[text.id] {
+                        Text(bottom).font(.system(size: 15, weight: .medium)).foregroundStyle(AppRecipe.caption)
+                            .monospacedDigit().lineLimit(1).fixedSize()
+                            .position(x: under, y: 32)
+                    }
+                }
+            }
+        }
+    }
+
+    private func plainCaptions(_ scale: LightScale) -> some View {
         let changes = SeatText.windChanges(captioned)
         let texts: [Caption] = captioned.map { slot in
             Caption(id: slot.date, top: Self.title(slot), bottom: changes.contains(slot.date) ? T("map.wind", SeatText.wind(slot.direction, slot.strength)) : nil)
