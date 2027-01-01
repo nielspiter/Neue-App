@@ -104,6 +104,7 @@ struct ValueView: View {
         let points = ValueChange.points(steady), plan = ValueChange.plan(steady)
         let width = max(page.width - 2 * KWStyle.side, 200)
         let isTall = page.height > 640
+        let scope = Self.scope(steady, summary)
         // Weitere Karten gehen vor; die übrigen Zeilen folgen dann beim Rollen.
         let hasRest = !plan.rest.isEmpty
         let hasHistory = points.count >= 2
@@ -113,7 +114,7 @@ struct ValueView: View {
         ValueFirstScreen(sizes: Self.fits(rest: plan.rest.count)) { fit in
             VStack(alignment: .leading, spacing: 0) {
                 changePicture(summary, plan, points, steady, width: width, fit: fit, isTall: isTall)
-                if hasHistory && historyFirst { historyRow(points, isTall: isTall) }
+                if hasHistory && historyFirst { historyRow(points, scope: scope, isTall: isTall) }
                 if othersFirst { paidRow(summary) }
                 if saleFirst { saleList }
             }
@@ -121,13 +122,19 @@ struct ValueView: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         VStack(alignment: .leading, spacing: 0) {
-            if hasHistory && !historyFirst { historyRow(points, isTall: isTall) }
+            if hasHistory && !historyFirst { historyRow(points, scope: scope, isTall: isTall) }
             if !othersFirst { paidRow(summary) }
             if !saleFirst { saleList }
             milestones
         }
         .id("more")
         ValueSources(summary: summary).padding(.top, 20)
+    }
+
+    /// „für 6 von 8 Stück“, wenn der Verlauf nicht die ganze Sammlung zeigt; sonst leer.
+    private static func scope(_ steady: [CollectedCard], _ summary: Valuation.Summary) -> String {
+        let included: Int = steady.reduce(0) { $0 + $1.pieces }
+        return included < summary.pieceCount ? T("history.pieces", included, summary.pieceCount) : ""
     }
 
     @ViewBuilder
@@ -138,8 +145,7 @@ struct ValueView: View {
         let size: CGFloat = isTall ? 84 : (plan.rest.isEmpty ? 68 : 56)
         ChangeHeadline(summary: summary, isShort: hasMoved, size: size).padding(.bottom, 14)
         if hasMoved {
-            let included = steady.reduce(0) { $0 + $1.pieces }
-            let scope = included < summary.pieceCount ? T("history.pieces", included, summary.pieceCount) : ""
+            let scope = Self.scope(steady, summary)
             ChangeTitle(total: plan.total, since: since, scope: scope).padding(.bottom, 12)
             ChangeView(plan: plan, width: width, scale: fit.scale, rows: fit.rows, rowPicture: isTall ? 41 : 32)
         } else {
@@ -187,13 +193,13 @@ struct ValueView: View {
     }
 
     /// Der Verlauf klein als Linie; Antippen zeigt ihn groß mit jeder Karte. Bei zu wenigen Monaten bleibt es eine Textzeile.
-    private func historyRow(_ points: [Valuation.MonthValue], isTall: Bool) -> some View {
+    private func historyRow(_ points: [Valuation.MonthValue], scope: String, isTall: Bool) -> some View {
         VStack(spacing: 0) {
             KWHairline()
             if points.count >= ChangeLine.least, let first = points.first, let last = points.last {
                 let before = ValueChange.amount(first.value), now = ValueChange.amount(last.value)
-                let title = T("change.history") + ", " + TN("history.a11y", points.count)
-                NavigationLink(value: CardStep.value(.history)) { HistoryRow(points: points, isTall: isTall) }
+                let title = T("change.history") + (scope.isEmpty ? "" : " " + scope) + ", " + TN("history.a11y", points.count)
+                NavigationLink(value: CardStep.value(.history)) { HistoryRow(points: points, scope: scope, isTall: isTall) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("change.a11y", title, before, now, ValueChange.signed(ValueChange.cents(last.value - first.value))))
@@ -370,6 +376,8 @@ private struct ValueRow: View {
 private struct HistoryRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let points: [Valuation.MonthValue]
+    /// Die Linie endet sonst ohne Erklärung bei einem anderen Betrag als die Sammlung oben.
+    let scope: String
     /// Auf kleinen iPhones etwas niedriger, damit sie ganz über der Menüleiste steht.
     let isTall: Bool
 
@@ -381,7 +389,11 @@ private struct HistoryRow: View {
                 Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: KWStyle.narrowest - 24))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !scope.isEmpty, !isLarge {
+                    Text(scope).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute)
             }
             ChangeLine(points: points, height: isLarge ? 84 : (isTall ? 62 : 52), isLarge: isLarge)
