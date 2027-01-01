@@ -435,7 +435,10 @@ struct BackupImportFlow: View {
 
     private func pick(_ result: Result<URL, Error>) {
         error = nil
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            error = T("bk9.error.read")
+            return
+        }
         let scoped: Bool = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else {

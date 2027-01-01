@@ -258,14 +258,14 @@ enum FullExport {
         return formatter.string(from: date)
     }
 
-    /// Eine Nachkommastelle mit Punkt (wie die Gewichtsspalte des bisherigen Exports).
-    static func decimal(_ value: Double) -> String { String(format: "%.1f", value) }
+    /// Eine Nachkommastelle, Komma oder Punkt wie in der Gewichtsspalte des bisherigen Exports.
+    static func decimal(_ value: Double) -> String { DiaryExport.decimal(value) }
 
     /// Kleine Werte (Vitamine in µg) mit bis zu zwei Nachkommastellen, große ganz.
     static func amount(_ value: Double) -> String {
         if value >= 10 { return String(Int(value.rounded())) }
-        if value >= 1 { return String(format: "%.1f", value) }
-        return String(format: "%.2f", value)
+        if value >= 1 { return DiaryExport.decimal(value) }
+        return DiaryExport.decimal(value, digits: 2)
     }
 
     private static func clean(_ text: String) -> String {
@@ -315,7 +315,7 @@ struct FullExportControls: View {
                 }
             }
             if let file {
-                ShareLink(item: file, preview: SharePreview(file.fileName)) {
+                ShareFileButton(write: { try file.write() }) {
                     Label(T("p5.export.share"), systemImage: "square.and.arrow.up")
                 }
             } else {

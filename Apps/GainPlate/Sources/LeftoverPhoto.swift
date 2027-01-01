@@ -63,7 +63,10 @@ struct LeftoverPhotoSection: View {
 
     @MainActor
     private func estimate(_ image: UIImage) async {
-        guard let jpeg = ImagePrep.uploadJPEG(image) else { return }
+        guard let jpeg = ImagePrep.uploadJPEG(image) else {
+            note = T("rest6.failed")
+            return
+        }
         working = true
         defer { working = false }
         let served: Double = LeftoverPhoto.servedKcal(of: meal)

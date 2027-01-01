@@ -2,8 +2,6 @@ import Foundation
 import SwiftUI
 import UIKit
 import MessageUI
-import CoreTransferable
-import UniformTypeIdentifiers
 
 /// GP-0132 (Inventar Nr. 106): Zusammenfassungsbericht als PDF für einen gewählten Zeitraum: Mahlzeiten je Tag,
 /// Bewegung, Gewichtsverlauf, Kalorien und Makros im Schnitt. Entsteht nur auf Tipp auf diesem iPhone, wird nirgends
@@ -200,15 +198,14 @@ struct SummaryReport: Equatable {
 }
 
 /// Zum Teilen als Datei „GainPlate-Zusammenfassung.pdf“ (temporäre Datei, die iOS selbst aufräumt).
-struct SummaryReportFile: Transferable {
+struct SummaryReportFile {
     let report: SummaryReport
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { file in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(file.report.fileName)
-            try file.report.pdf().write(to: url, options: .atomic)
-            return SentTransferredFile(url)
-        }
+    /// Schreibt das PDF zum Teilen in den Zwischenordner (aufgeräumt von `AppDataWipe`).
+    func write(to folder: URL = FileManager.default.temporaryDirectory) throws -> URL {
+        let url = folder.appendingPathComponent(report.fileName)
+        try report.pdf().write(to: url, options: .atomic)
+        return url
     }
 }
 

@@ -283,6 +283,8 @@
 "kern.consent.agree" = "Rozumiem, zrób zdjęcie posiłku";
 "kern.capture.private" = "Twój dziennik jest zapisany na tym iPhonie. Zdjęcia i opisy jedzenia (danie, menu, opakowanie, przepis) wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę.";
 "export.button" = "Eksportuj dziennik jako tabelę";
+"export.failed.title" = "Nie utworzono pliku";
+"export.failed" = "Nie udało się utworzyć pliku. Zwolnij trochę miejsca i spróbuj ponownie.";
 "export.footer" = "Wszystkie posiłki i pomiary wagi w pliku CSV, np. do Excela lub Numbers. Zawsze za darmo.";
 "export.col.type" = "Typ";
 "export.col.date" = "Data";
@@ -2245,7 +2247,7 @@
 "bk9.error.password" = "Hasło jest nieprawidłowe lub plik został zmieniony. Nic się nie zmieniło na tym iPhone.";
 "bk9.error.damaged" = "Nie udało się odczytać kopii zapasowej. Nic się nie zmieniło na tym iPhone.";
 "bk9.error.weak" = "Hasło musi mieć co najmniej %d znaków.";
-"bk9.error.read" = "Nie udało się otworzyć pliku.";
+"bk9.error.read" = "Nie udało się otworzyć pliku. Najpierw pobierz go na iPhone’a w aplikacji Pliki, a potem spróbuj ponownie.";
 "bk9.error.notReadable" = "Nie udało się odczytać wszystkich wpisów lub zdjęć, dlatego nie utworzono kopii zapasowej. Spróbuj ponownie.";
 "care9.rem.dinner.gentle" = "Jak smakowała kolacja? Nawet mała porcja się liczy.";
 "care9.siri.empty" = "Nie ma jeszcze danych na dziś. Otwórz Kalorama, by dodać wpis.";

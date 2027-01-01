@@ -283,6 +283,8 @@
 "kern.consent.agree" = "Oké, maak een foto";
 "kern.capture.private" = "Je dagboek staat op deze iPhone. We versturen foto's en beschrijvingen van je eten (bord, menukaart, verpakking, recept) alleen voor analyse als je daarvoor kiest en toestemming hebt gegeven.";
 "export.button" = "Dagboek exporteren als tabel";
+"export.failed.title" = "Bestand niet gemaakt";
+"export.failed" = "Het bestand kon niet worden gemaakt. Maak wat opslagruimte vrij en probeer het opnieuw.";
 "export.footer" = "Alle maaltijden en gewichtsmetingen in een CSV-bestand, bijvoorbeeld voor Excel of Numbers. Altijd gratis.";
 "export.col.type" = "Soort";
 "export.col.date" = "Datum";
@@ -2245,7 +2247,7 @@
 "bk9.error.password" = "Het wachtwoord klopt niet of het bestand is gewijzigd. Er is niets gewijzigd op deze iPhone.";
 "bk9.error.damaged" = "De back-up kon niet worden gelezen. Er is niets gewijzigd op deze iPhone.";
 "bk9.error.weak" = "Je wachtwoord moet minstens %d tekens lang zijn.";
-"bk9.error.read" = "Het bestand kon niet worden geopend.";
+"bk9.error.read" = "Het bestand kon niet worden geopend. Download het eerst op je iPhone in de app Bestanden en probeer het opnieuw.";
 "bk9.error.notReadable" = "Niet alle gegevens of foto’s konden worden gelezen. Daarom is er geen back-up gemaakt. Probeer het opnieuw.";
 "care9.rem.dinner.gentle" = "Hoe was je avondeten? Ook een kleine portie telt mee.";
 "care9.siri.empty" = "Je hebt vandaag nog niets ingevoerd. Open Kalorama om iets toe te voegen.";

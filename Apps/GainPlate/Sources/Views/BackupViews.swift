@@ -117,7 +117,8 @@ struct BackupCreateSheet: View {
             } catch let failure as BackupError {
                 error = failure.message
             } catch {
-                self.error = T("bk9.error.damaged")
+                // Hier scheitert nur noch das Schreiben der Datei.
+                self.error = T("export.failed")
             }
         }
     }

@@ -1,8 +1,6 @@
 import Foundation
 import SwiftUI
 import UIKit
-import CoreTransferable
-import UniformTypeIdentifiers
 
 /// Bericht fürs Arztgespräch (Soll G-A11): eine Seite als PDF für einen gewählten Zeitraum. Gewichtsverlauf, und beim
 /// Essen streng getrennt: „wenig gegessen“ (eingetragen, deutlich unter dem Ziel), „unvollständig eingetragen“ (selbst
@@ -146,16 +144,15 @@ struct DoctorReport: Equatable {
 }
 
 /// Zum Teilen als Datei „GainPlate-Bericht.pdf“.
-struct DoctorReportFile: Transferable {
+struct DoctorReportFile {
     let report: DoctorReport
     var fileName: String { "\(AppName.display)-\(T("doc6.file")).pdf" }
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { file in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(file.fileName)
-            try file.report.pdf().write(to: url, options: .atomic)
-            return SentTransferredFile(url)
-        }
+    /// Schreibt das PDF zum Teilen in den Zwischenordner (aufgeräumt von `AppDataWipe`).
+    func write(to folder: URL = FileManager.default.temporaryDirectory) throws -> URL {
+        let url = folder.appendingPathComponent(fileName)
+        try report.pdf().write(to: url, options: .atomic)
+        return url
     }
 }
 
@@ -185,7 +182,7 @@ struct DoctorReportSection: View {
                                            marks: DayCompleteness.load(), days: period.rawValue,
                                            includeNumbers: !needsConsent || includeValues)
             let file = DoctorReportFile(report: report)
-            ShareLink(item: file, preview: SharePreview(file.fileName)) {
+            ShareFileButton(write: { try file.write() }) {
                 Label(T("doc6.button"), systemImage: "doc.richtext")
             }
             .disabled(meals.isEmpty && weights.isEmpty)

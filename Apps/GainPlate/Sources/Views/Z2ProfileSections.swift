@@ -105,7 +105,7 @@ struct Z2SummaryReportView: View {
                     .disabled(empty)
                     .accessibilityHint(T("gp132.report.mail.hint", recipient))
                 }
-                ShareLink(item: file, preview: SharePreview(report.fileName)) {
+                ShareFileButton(write: { try file.write() }) {
                     Label(T("gp132.report.share"), systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }

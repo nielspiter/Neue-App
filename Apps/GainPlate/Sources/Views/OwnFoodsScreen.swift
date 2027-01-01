@@ -359,6 +359,7 @@ struct OwnShareSheet: View {
     @State private var includeValues = false
     @State private var loaded = false
     @State private var fileURL: URL?
+    @State private var failed = false
 
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
@@ -396,6 +397,10 @@ struct OwnShareSheet: View {
                         ShareLink(item: fileURL) {
                             Label(T("own4.share.action"), systemImage: "square.and.arrow.up")
                         }
+                    } else if failed {
+                        Text(T("export.failed"))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T(Z2SaveGuard.retryKey)) { write() }
                     }
                 } footer: {
                     Text(T("own4.share.where"))
@@ -424,8 +429,10 @@ struct OwnShareSheet: View {
         do {
             try current.encoded().write(to: url, options: [.atomic])
             fileURL = url
+            failed = false
         } catch {
             fileURL = nil
+            failed = true
         }
     }
 }

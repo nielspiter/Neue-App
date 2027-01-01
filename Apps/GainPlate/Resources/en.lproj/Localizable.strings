@@ -282,6 +282,8 @@
 "kern.consent.agree" = "Got it, snap my plate";
 "kern.capture.private" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed.";
 "export.button" = "Export diary as a table";
+"export.failed.title" = "File not created";
+"export.failed" = "The file could not be created. Free up some storage and try again.";
 "export.footer" = "All meals and weights as a CSV file, e.g. for Excel or Numbers. Always free.";
 "export.col.type" = "Type";
 "export.col.date" = "Date";
@@ -2244,7 +2246,7 @@
 "bk9.error.password" = "Wrong password or the file was changed. Nothing on this iPhone was changed.";
 "bk9.error.damaged" = "The backup could not be read. Nothing on this iPhone was changed.";
 "bk9.error.weak" = "The password needs at least %d characters.";
-"bk9.error.read" = "The file could not be opened.";
+"bk9.error.read" = "The file could not be opened. Download it to your iPhone in the Files app first, then try again.";
 "bk9.error.notReadable" = "Not all entries or photos could be read, so no backup was created. Please try again.";
 "care9.rem.dinner.gentle" = "How was your dinner? A small portion counts too.";
 "care9.siri.empty" = "There are no values for today yet. Open Kalorama to log.";

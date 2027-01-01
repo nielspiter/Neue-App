@@ -1,9 +1,9 @@
 import Foundation
+import PhotoCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Tagebuch und Gewicht als Tabelle (CSV) zum Mitnehmen, immer frei, auch ohne Abo (Messlatte A17).
-struct DiaryExport: Transferable {
+struct DiaryExport {
     let csv: String
     var fileName = "\(AppName.display).csv"
 
@@ -78,7 +78,7 @@ struct DiaryExport: Transferable {
             let fatCell: String = ApproxDisplay.exportCell(total.fat, estimate: estimate, isKcal: false)
             lines.append([formatter.string(from: day), kcalCell, num(kcal.low), num(kcal.high),
                           proteinCell, num(protein.low), num(protein.high), carbsCell, fatCell,
-                          String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
+                          String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { decimal($0.kg) } ?? ""].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
     }
@@ -103,9 +103,15 @@ struct DiaryExport: Transferable {
                           clean(meal.originText), proteinCell, num(protein.low), num(protein.high), carbsCell, fatCell, ""].joined(separator: ";"))
         }
         for entry in weights.sorted(by: { $0.date < $1.date }) {
-            lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
+            lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", "", "", decimal(entry.kg)].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
+    }
+
+    /// Zahl mit Nachkommastellen, mit dem Dezimalzeichen der Region: Excel liest „70.5“ auf einem deutschen Rechner sonst als
+    /// Datum oder Text. Ohne Tausenderpunkt; das „;“ zwischen den Spalten passt zu beidem.
+    static func decimal(_ value: Double, digits: Int = 1, locale: Locale = .current) -> String {
+        String(format: "%.\(digits)f", locale: locale, value)
     }
 
     private static func num(_ value: Double) -> String { String(Int(value.rounded())) }
@@ -126,11 +132,42 @@ struct DiaryExport: Transferable {
     /// Inhalt der Datei. Ohne das Kennzeichen am Anfang zeigt Excel Umlaute als Zeichensalat.
     var fileData: Data { Data(("\u{FEFF}" + csv).utf8) }
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .commaSeparatedText) { export in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(export.fileName)
-            try export.fileData.write(to: url, options: .atomic)
-            return SentTransferredFile(url)
+    /// Schreibt die Datei zum Teilen in den Zwischenordner (aufgeräumt von `AppDataWipe`).
+    func write(to folder: URL = FileManager.default.temporaryDirectory) throws -> URL {
+        let url = folder.appendingPathComponent(fileName)
+        try fileData.write(to: url, options: .atomic)
+        return url
+    }
+}
+
+/// „Teilen“ für eine Datei, die erst beim Tippen entsteht. Anders als bei `ShareLink` erfährt die Person, wenn sie sich nicht
+/// schreiben lässt (Speicher voll), und kann es gleich noch einmal versuchen.
+struct ShareFileButton<Title: View>: View {
+    let write: () throws -> URL
+    @ViewBuilder let title: Title
+    @State private var file: SharedFile?
+    @State private var failed = false
+
+    private struct SharedFile: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
+
+    var body: some View {
+        Button {
+            do { file = SharedFile(url: try write()) } catch { failed = true }
+        } label: {
+            title
+        }
+        .sheet(item: $file) { item in
+            ShareSheet(items: [item.url]) { _ in file = nil }
+                .presentationDetents([.medium, .large])
+                .ignoresSafeArea()
+        }
+        .alert(T("export.failed.title"), isPresented: $failed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("export.failed"))
         }
     }
 }
@@ -176,7 +213,7 @@ struct ExportOptions: View {
                 ForEach(DiaryExport.Style.allCases) { Text($0.title).tag($0) }
             }
             let file = DiaryExport.make(meals: meals, weights: weights, period: period, style: style)
-            ShareLink(item: file, preview: SharePreview(file.fileName)) {
+            ShareFileButton(write: { try file.write() }) {
                 Label(T("export.button"), systemImage: "square.and.arrow.up")
             }
             .disabled(meals.isEmpty && weights.isEmpty)

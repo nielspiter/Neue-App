@@ -29,6 +29,24 @@ final class Fehlersuche270101Tests: XCTestCase {
         XCTAssertEqual(Array(file.prefix(3)), [0xEF, 0xBB, 0xBF])
     }
 
+    /// „70.5“ liest Excel auf einem deutschen Rechner nicht als Zahl; kein Tausenderpunkt, sonst wird aus 1234,5 etwas anderes.
+    func testDecimalsFollowTheRegion() {
+        XCTAssertEqual(DiaryExport.decimal(70.5, locale: Locale(identifier: "de_DE")), "70,5")
+        XCTAssertEqual(DiaryExport.decimal(70.5, locale: Locale(identifier: "en_US")), "70.5")
+        XCTAssertEqual(DiaryExport.decimal(1234.5, locale: Locale(identifier: "de_DE")), "1234,5")
+        XCTAssertEqual(DiaryExport.decimal(0.25, digits: 2, locale: Locale(identifier: "pl_PL")), "0,25")
+    }
+
+    /// Lässt sich die Datei nicht schreiben, kommt ein Fehler an, den die Seite zeigen kann.
+    func testExportThatCannotBeWrittenFailsLoudly() throws {
+        let export = DiaryExport(csv: "Käse", fileName: "probe.csv")
+        let folder: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        XCTAssertThrowsError(try export.write(to: folder))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        XCTAssertEqual(try Data(contentsOf: export.write(to: folder)), export.fileData)
+    }
+
     func testNamesAreNotReadAsFormulas() {
         XCTAssertEqual(DiaryExport.clean("+Protein Riegel"), "'+Protein Riegel")
         XCTAssertEqual(DiaryExport.clean("=1+1"), "'=1+1")

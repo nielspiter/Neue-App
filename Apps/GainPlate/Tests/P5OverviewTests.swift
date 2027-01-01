@@ -51,14 +51,14 @@ final class P5OverviewTests: XCTestCase {
         XCTAssertEqual(rows[1][0], "2026-11-03")
         XCTAssertEqual(rows[1][1], "1000")              // feste Zahlen ohne „ca.“
         XCTAssertEqual(rows[1][5], "2")                 // zwei Mahlzeiten
-        XCTAssertEqual(rows[1][6], "70.0")              // Gewicht
+        XCTAssertEqual(rows[1][6], DiaryExport.decimal(70))              // Gewicht
         XCTAssertEqual(rows[2][0], "2026-11-04")
         XCTAssertEqual(rows[2][1], "")                  // kein Essen: leer, nie 0
-        XCTAssertEqual(rows[2][7], "70.0")              // Trend läuft weiter
+        XCTAssertEqual(rows[2][7], DiaryExport.decimal(70))              // Trend läuft weiter
         XCTAssertTrue(header.contains { $0.hasSuffix(" %") })   // Körperfett
         XCTAssertTrue(header.contains { $0.hasSuffix(" cm") })  // nur die gemessene Stelle
         XCTAssertEqual(header.filter { $0.hasSuffix(" cm") }.count, 1)
-        XCTAssertEqual(rows[3].last(where: { !$0.isEmpty }), "18.5")
+        XCTAssertEqual(rows[3].last(where: { !$0.isEmpty }), DiaryExport.decimal(18.5))
     }
 
     func testFullExportOnlyChosenParts() {
@@ -80,7 +80,7 @@ final class P5OverviewTests: XCTestCase {
         let range = ExportRange.make(day(2026, 11, 3), day(2026, 11, 3), calendar: calendar)
         let rows = FullExport.rows(input, range: range, parts: [.nutrients], now: day(2026, 11, 4), calendar: calendar)
         XCTAssertEqual(rows[0].count, 3)    // Datum, Ballaststoffe, „bekannt aus“
-        XCTAssertEqual(rows[1][1], "4.0")
+        XCTAssertEqual(rows[1][1], DiaryExport.decimal(4))
         XCTAssertEqual(rows[1][2], T("p5.export.basis", 1, 2))
     }
 

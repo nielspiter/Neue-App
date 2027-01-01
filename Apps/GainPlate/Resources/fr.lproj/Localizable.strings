@@ -283,6 +283,8 @@
 "kern.consent.agree" = "Compris, je prends mon plat en photo";
 "kern.capture.private" = "Ton journal reste sur cet iPhone. Tes photos et descriptions (plat, menu, emballage, recette) ne sont envoyées pour analyse que si tu le demandes et que tu as donné ton accord.";
 "export.button" = "Exporter le journal en tableau";
+"export.failed.title" = "Fichier non créé";
+"export.failed" = "Impossible de créer le fichier. Libère un peu d’espace et réessaie.";
 "export.footer" = "Tous tes repas et relevés de poids dans un fichier CSV, par exemple pour Excel ou Numbers. Toujours gratuit.";
 "export.col.type" = "Type";
 "export.col.date" = "Date";
@@ -2245,7 +2247,7 @@
 "bk9.error.password" = "Le mot de passe est incorrect ou le fichier a été modifié. Rien n’a été modifié sur cet iPhone.";
 "bk9.error.damaged" = "Impossible de lire la sauvegarde. Rien n’a été modifié sur cet iPhone.";
 "bk9.error.weak" = "Le mot de passe doit contenir au moins %d caractères.";
-"bk9.error.read" = "Impossible d’ouvrir le fichier.";
+"bk9.error.read" = "Impossible d’ouvrir le fichier. Télécharge-le d’abord sur l’iPhone dans l’app Fichiers, puis réessaie.";
 "bk9.error.notReadable" = "Certaines entrées ou photos n’ont pas pu être lues. Aucune sauvegarde n’a donc été créée. Réessaie.";
 "care9.rem.dinner.gentle" = "Comment était ton dîner ? Même une petite portion compte.";
 "care9.siri.empty" = "Tu n’as encore rien noté aujourd’hui. Ouvre Kalorama pour remplir ton journal.";

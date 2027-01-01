@@ -311,12 +311,21 @@ struct WeightEntrySheet: View {
         }
         // GP-0355 (H29): Gewicht und Foto zusammen; das Foto bekommt das Datum der Wiegung und bleibt auf dem iPhone.
         if entry == nil, let jpeg = photoJPEG {
-            Z2WeightPhoto.attach(jpeg, date: stored, in: context)
+            if !Z2WeightPhoto.attach(jpeg, date: stored, in: context) {
+                // Die Wiegung ist gesichert, das Foto nicht: sagen und noch einmal versuchen lassen.
+                Self.retryPhoto(jpeg, date: stored, in: context)
+            }
             photoJPEG = nil
         }
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         withAnimation(.snappy) { savedDate = stored }
+    }
+
+    private static func retryPhoto(_ jpeg: Data, date: Date, in context: ModelContext) {
+        SaveTrouble.tell(bodyKey: "photos.failed") {
+            if !Z2WeightPhoto.attach(jpeg, date: date, in: context) { retryPhoto(jpeg, date: date, in: context) }
+        }
     }
 
     /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein

@@ -37,9 +37,9 @@ enum SaveTrouble {
         if unsaved?.hasChanges == true { waiting.append(action) } else { action() }
     }
 
-    /// Meldung, mit `retry` auch „Nochmal“.
-    static func tell(retry: (() -> Void)? = nil) {
-        Task { @MainActor in await SaveTroubleAlert.present(retry: retry) }
+    /// Meldung, mit `retry` auch „Nochmal“. `bodyKey`: wenn nur ein Teil fehlt, zum Beispiel das Foto zur Wiegung.
+    static func tell(bodyKey: String = Z2SaveGuard.bodyKey, retry: (() -> Void)? = nil) {
+        Task { @MainActor in await SaveTroubleAlert.present(bodyKey: bodyKey, retry: retry) }
     }
 }
 
@@ -48,12 +48,12 @@ private enum SaveTroubleAlert {
     private static weak var shown: UIAlertController?
 
     /// Wartet, bis ein gerade schließendes Blatt weg ist; sonst verschluckt iOS die Meldung.
-    static func present(retry: (() -> Void)?) async {
+    static func present(bodyKey: String, retry: (() -> Void)?) async {
         for _ in 0..<12 {
             try? await Task.sleep(nanoseconds: 300_000_000)
             if shown?.presentingViewController != nil { return }
             guard let page = topPage() else { continue }
-            let alert = UIAlertController(title: T(Z2SaveGuard.titleKey), message: T(Z2SaveGuard.bodyKey), preferredStyle: .alert)
+            let alert = UIAlertController(title: T(Z2SaveGuard.titleKey), message: T(bodyKey), preferredStyle: .alert)
             if let retry { alert.addAction(UIAlertAction(title: T(Z2SaveGuard.retryKey), style: .default) { _ in retry() }) }
             alert.addAction(UIAlertAction(title: T("common.close"), style: .cancel))
             shown = alert
