@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import UIKit
 import PhotoCore
 @testable import Briefklar
@@ -52,6 +53,25 @@ final class UmbauTests: XCTestCase {
         XCTAssertEqual(fires.filter(\.isOpen).count, 3)
         XCTAssertEqual(Set(fires.map(\.id)).count, 6)
         XCTAssertTrue(Set(fires.map(\.id)).isSubset(of: Set(ReminderPlan.identifiers(id))))
+    }
+
+    /// Ratenplan mit acht Terminen, sechs sind vorbei: Die letzten beiden werden trotzdem erinnert.
+    func testPastInstalmentsDoNotUseUpTheReminders() {
+        let id = UUID()
+        let due = [1, 4, 7, 10, 13, 16, 24, 28].map { DueDate(kind: "pay", date: moment($0), isOpen: false) }
+        let fires = ReminderPlan.fires(id: id, dueDates: due, now: moment(17), calendar: calendar)
+        XCTAssertEqual(fires.map(\.date), [moment(21, 9), moment(23, 9), moment(24, 9), moment(25, 9), moment(27, 9), moment(28, 9)])
+        XCTAssertTrue(Set(fires.map(\.id)).isSubset(of: Set(ReminderPlan.identifiers(id))))
+    }
+
+    func testNoReminderAfterAnEarlyAppointment() {
+        let early = [DueDate(kind: "appear", date: moment(28), isOpen: false, time: ClockTime(hour: 6, minute: 30))]
+        let fires = ReminderPlan.fires(id: UUID(), dueDates: early, now: moment(1), calendar: calendar)
+        XCTAssertEqual(fires.map(\.date), [moment(25, 9), moment(27, 9)])
+    }
+
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OpenAppReminders.shared)
     }
 
     func testReminderStateNeverClaimsMoreThanPlanned() {

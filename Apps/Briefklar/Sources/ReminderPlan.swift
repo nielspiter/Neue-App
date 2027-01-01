@@ -44,7 +44,9 @@ enum ReminderPlan {
     static func fires(id: UUID, dueDates: [DueDate], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [ReminderFire] {
         // Zwei Fristen am selben Tag (Zahlung und Einspruch) ergeben eine Mitteilung.
         var days: [DueDate] = []
-        for due in dueDates.sorted(by: { $0.date < $1.date }) {
+        // Vergangene Tage zählen nicht mit: Sonst verbrauchen bezahlte Raten die Plätze, und die nächste bleibt ohne Erinnerung.
+        let coming = dueDates.filter { Letters.daysLeft(until: $0.date, now: now, calendar: calendar) >= 0 }
+        for due in coming.sorted(by: { $0.date < $1.date }) {
             if let same = days.firstIndex(where: { calendar.isDate($0.date, inSameDayAs: due.date) }) {
                 days[same].isOpen = days[same].isOpen && due.isOpen
                 if days[same].kind != due.kind { days[same].kind = "other" }
@@ -61,6 +63,8 @@ enum ReminderPlan {
                 let hour = offset == 0 && (due.time?.hour ?? 12) < 11 ? earlyHour : Self.hour
                 guard let day = calendar.date(byAdding: .day, value: -offset, to: due.date),
                       let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), date > now else { continue }
+                // Termin um 6:30 Uhr: Eine Mitteilung um 7 käme zu spät, es bleibt die am Vortag.
+                if offset == 0, due.isAppointment, let time = due.time, time.hour * 60 + time.minute <= hour * 60 { continue }
                 result.append(ReminderFire(id: identifier(id, index, offset), date: date, daysBefore: offset, isOpen: due.isOpen,
                                            isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen, isOwnWord: due.isOwnWord))
             }
