@@ -186,9 +186,16 @@ enum AppReset {
     @discardableResult
     static func wipe(context: ModelContext, badges: BadgeStore, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         // Einzeln statt `delete(model:)`: Offene Listen (`@Query`) sehen die Löschung so sofort.
-        for check in (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? [] { context.delete(check) }
-        for entry in (try? context.fetch(FetchDescriptor<StainEntry>())) ?? [] { context.delete(entry) }
-        guard write == nil ? context.sichernOderMelden() : context.sichern(write) else { return false }
+        // Lassen sich die Einträge nicht lesen, ist auch nichts gelöscht: Das gilt dann als Fehler, nicht als „leer“.
+        let isGone = context.sichern { store in
+            for check in try store.fetch(FetchDescriptor<SmileCheck>()) { store.delete(check) }
+            for entry in try store.fetch(FetchDescriptor<StainEntry>()) { store.delete(entry) }
+            if let write { try write(store) } else { try store.save() }
+        }
+        guard isGone else {
+            if write == nil { Sicherungsfehler.zeigen() }
+            return false
+        }
         badges.reset()
         BrushLog.reset()
         DentistPlan.reset()

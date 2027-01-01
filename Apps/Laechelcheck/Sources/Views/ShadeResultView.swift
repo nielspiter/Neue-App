@@ -429,7 +429,11 @@ struct ShadeResultView: View {
     private func save() {
         guard savedID == nil else { return }
         let counts = !isMisleading
-        let photo = scan.image.jpegData(compressionQuality: 0.7)
+        // Nie still ohne das Foto sichern: Das Ergebnis bleibt offen, und die App sagt es.
+        guard let photo = scan.image.jpegData(compressionQuality: 0.7) else {
+            saveFailed = true
+            return
+        }
         guard let id = SmileSaver.save(analysis, photo: photo, light: light, captureID: scan.captureID, date: day, in: context) else {
             saveFailed = true
             return
