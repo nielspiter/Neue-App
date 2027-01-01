@@ -13,6 +13,7 @@ struct NachgefragtApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        OpenAppReminders.start()
         ScreenshotSupport.prepare()
         let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         AppLanguageChoice.syncCore()
