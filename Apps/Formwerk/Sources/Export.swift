@@ -38,7 +38,7 @@ struct CheckInExport: Transferable {
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { export in
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("Formwerk.csv")
-            try Data(export.csv.utf8).write(to: url, options: .atomic)
+            try Data(TableRegion.adapted(export.csv).utf8).write(to: url, options: .atomic)
             return SentTransferredFile(url)
         }
     }
