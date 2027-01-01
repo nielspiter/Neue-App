@@ -482,3 +482,8 @@ extension Array where Element == Workout {
         return filter { week.contains($0.date) }
     }
 }
+
+/// Gelöscht? Nach dem Löschen darf niemand mehr Felder lesen oder schreiben (SwiftData stürzt sonst ab).
+extension PersistentModel {
+    var isGone: Bool { isDeleted || modelContext == nil }
+}

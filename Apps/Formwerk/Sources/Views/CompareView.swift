@@ -825,7 +825,10 @@ struct CheckInDetailView: View {
         .navigationTitle(checkIn.date.fullDay)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .task { extras = checkIn.extraPhotoData.compactMap { UIImage(data: $0) } }
+        .task {
+            guard !checkIn.isGone else { return }
+            extras = checkIn.extraPhotoData.compactMap { UIImage(data: $0) }
+        }
         .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive, action: delete)
         } message: {
@@ -926,7 +929,7 @@ struct CheckInDetailView: View {
         Task { @MainActor in
             // Erst löschen, wenn die Seite weg ist: Sie zeigt diesen Eintrag noch, solange sie hinausgleitet.
             try? await Task.sleep(nanoseconds: 600_000_000)
-            CheckInStore.delete(checkIn, in: context)
+            if !checkIn.isGone { CheckInStore.delete(checkIn, in: context) }
             await CheckInReminder.reschedule(plan: plan, last: remaining, asks: false)
         }
     }
