@@ -217,7 +217,7 @@ private struct RestrictionsPage: View {
                         .font(.body)
                         .padding(16)
                         .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .onChange(of: other) { _, new in profile.otherAllergies = DinerProfile.parseDislikes(new) }
+                        .onChange(of: other) { _, new in profile.otherAllergies = DinerProfile.parseAllergies(new) }
                     Text(T("profile.other.footer")).font(.subheadline).foregroundStyle(Farbe.neben)
                 }
                 .fixedSize(horizontal: false, vertical: true)

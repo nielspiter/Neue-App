@@ -199,7 +199,19 @@ final class AllergenTests: XCTestCase {
         XCTAssertTrue(card.ownQuestion?.contains("Kiwi") ?? false)
         var answers: [String: String] = [:]
         answers["otherAllergies"] = "Kiwi, Mais"
-        XCTAssertEqual(DinerProfile.parseDislikes(answers["otherAllergies"] ?? ""), ["Kiwi", "Mais"])
+        XCTAssertEqual(DinerProfile.parseAllergies(answers["otherAllergies"] ?? ""), ["Kiwi", "Mais"])
+    }
+
+    /// Auch die elfte selbst getippte Allergie und ein langer Eintrag kommen ganz im Satz fürs Personal an.
+    func testNoTypedAllergyIsDropped() {
+        let long = "Konservierungsstoffe auf Basis von Benzoesäure"
+        let typed = ["Kiwi", "Mais", "Knoblauch", "Zwiebel", "Tomate", "Paprika", "Apfel", "Birne", "Kirsche", "Banane", "Ananas", long]
+        var answers = OnboardingAnswers()
+        answers["otherAllergies"] = typed.joined(separator: ", ")
+        let person = DinerProfile(answers: answers)
+        XCTAssertEqual(person.otherAllergies, typed)
+        XCTAssertTrue(person.allergyText.contains("Ananas"))
+        XCTAssertTrue(person.allergyText.contains(long))
     }
 
     func testDislikeCategoriesFindCompoundWords() {

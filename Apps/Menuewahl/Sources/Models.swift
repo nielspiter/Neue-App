@@ -717,7 +717,7 @@ struct DinerProfile: Equatable {
         goal = DinerGoal(rawValue: answers["goal"] ?? "") ?? .balanced
         restrictions = answers.list("restrictions").compactMap(Restriction.init(rawValue:))
         dislikes = DinerProfile.parseDislikes(answers["dislikes"] ?? "")
-        otherAllergies = DinerProfile.parseDislikes(answers["otherAllergies"] ?? "")
+        otherAllergies = DinerProfile.parseAllergies(answers["otherAllergies"] ?? "")
     }
 
     var allergies: [Restriction] { restrictions.filter(\.isAllergy) }
@@ -763,12 +763,17 @@ struct DinerProfile: Equatable {
 
     /// Kommagetrennte Eingabe in saubere Einträge zerlegen (höchstens zehn, je höchstens 40 Zeichen).
     static func parseDislikes(_ text: String) -> [String] {
+        Array(entries(text, letters: 40).prefix(10))
+    }
+
+    /// Selbst getippte Allergien: Hier fällt nichts weg und nichts wird gekürzt, sonst fragte der Satz fürs Personal nicht danach.
+    static func parseAllergies(_ text: String) -> [String] { entries(text, letters: .max) }
+
+    private static func entries(_ text: String, letters: Int) -> [String] {
         var seen = Set<String>()
         return text.components(separatedBy: CharacterSet(charactersIn: ",;\n"))
-            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
+            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(letters)) }
             .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
-            .prefix(10)
-            .map { $0 }
     }
 
     /// Angaben für die KI. Vegan schließt vegetarisch ein, doppelte Angaben fallen weg.

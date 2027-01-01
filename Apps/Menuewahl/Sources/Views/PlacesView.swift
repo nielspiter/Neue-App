@@ -274,6 +274,8 @@ struct VisitDetailView: View {
     var startRank = 1
 
     @State private var selectedRank = 1
+    /// Nur beim ersten Öffnen vorwählen: Zurück von „Alle Gerichte“ bleibt das selbst angetippte Gericht stehen.
+    @State private var vorgewaehlt = false
     @State private var orderCard: OrderCard?
     @State private var confirmDelete = false
     @State private var renaming = false
@@ -316,7 +318,10 @@ struct VisitDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
-            selectedRank = max(visit.chosenRank ?? startRank, 1)
+            if !vorgewaehlt {
+                vorgewaehlt = true
+                selectedRank = max(visit.chosenRank ?? startRank, 1)
+            }
             profile = DinerProfile(answers: OnboardingStore.load())
         }
         .fullScreenCover(item: $orderCard) { card in
