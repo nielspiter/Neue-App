@@ -361,7 +361,7 @@
 "tox.band.title" = "giftig für %@";
 "tox.cat" = "Katze";
 "tox.cat.short" = "Katze";
-"tox.conflict" = "Die Angaben zur Giftigkeit widersprechen sich: wie giftig behandeln.";
+"tox.conflict" = "Die Angaben zur Giftigkeit widersprechen sich. Bitte wie eine giftige Pflanze behandeln.";
 "tox.dog" = "Hund";
 "tox.dog.short" = "Hund";
 "tox.household.harmful" = "In Ihrem Haushalt betroffen: %@";
@@ -375,7 +375,7 @@
 "tox.level.toxic" = "giftig";
 "tox.level.unknown" = "unbekannt";
 "tox.source" = "Gift-Einstufung: %@";
-"tox.unsure" = "Nicht sicher bestimmt: wie giftig behandeln.";
+"tox.unsure" = "Nicht sicher bestimmt. Bitte wie eine giftige Pflanze behandeln.";
 "undo" = "Rückgängig";
 "undo.name" = "Rückgängig: %@";
 "unsure.away" = "Vorsichtshalber fernhalten";
