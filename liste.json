@@ -1,3 +1,86 @@
-[{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-nicht-dran,02n-heute-neu-kontrolle"},
-{"app":"Menuewahl","zweig":"claude/pruef2-menuewahl","fotos":true,"tests":"ja","namen":"00-leer-am-tisch-neu,02-am-tisch-neu,02-am-tisch-ein-gericht-neu,l-pl-1-am-tisch-neu-pl,k2-am-tisch-klein-neu,k2-am-tisch-klein-leer-neu,08-am-tisch-neu-dunkel,07-am-tisch-neu-groesste-schrift"},
-{"app":"Astrologie","zweig":"claude/pruef2-astrologie","fotos":true,"tests":"ja","namen":"02-heute-neu,02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-neu-dunkel,02-heute-neu-pl,02-heute-neu-groesste-schrift"}]
+[
+ {
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Haltungscheck",
+  "zweig": "claude/pruef2-haltungscheck",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "SchlafTagebuch",
+  "zweig": "claude/pruef2-schlaftagebuch",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Zyklus",
+  "zweig": "claude/pruef2-zyklus",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ }
+]
