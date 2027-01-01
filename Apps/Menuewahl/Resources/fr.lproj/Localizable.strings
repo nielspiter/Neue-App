@@ -90,7 +90,7 @@
 "waiter.speak" = "Lire à voix haute";
 "waiter.hint" = "En haut pour le personnel, en bas pour toi.";
 
-"table.scan.title" = "Que commandes-tu aujourd’hui ?";
+"table.scan.title" = "Que commander aujourd’hui ?";
 "table.scan.sub" = "Choisis l’assiette selon ta faim.";
 "table.pdf" = "Ouvrir une carte en PDF";
 "table.hunger" = "Quelle faim ?";
