@@ -43,11 +43,11 @@ Offene Punkte:
   Ohne Fund: graue Lupe, hohle Kreise, keine Schnur (nie ein Häkchen). Auf niedrigen Bildschirmen (unter 740 pt) stehen Schritte und Anruf vor der
   Nachricht; fest bleibt eine schlanke Zeile mit „Vorlesen“ und „Schon geklickt oder bezahlt?“, Notruf und KI-Hinweis folgen gleich nach dem Anruf.
 - **Neue Fassung des Ergebnisses** (31.12.2026, `LookVariant.bold`, nur in Testversionen, Profil letzte Zeile „Gestaltung zum Testen“,
-  `-lookVariant bold`; vor dem Einreichen `LookVariant.inThisBuild` auf `false`): Bei „Vorsicht“ hängt die Nachricht schräg am Haken, die Schnur kommt
-  unter der Statusleiste vom rechten Rand (iPhone SE: gerade von oben). Erster Bildschirm: Urteil, Nachricht, drei Regeln, Vorlesen; fest unten auf
-  jedem Gerät und in jeder Schrift der Anruf, „Schon geklickt oder bezahlt?“ und (außer in größter Schrift, dort oben) „In Not? 112 anrufen“.
-  Alles Weitere beginnt darunter, „Mehr dazu lesen“ rollt dorthin (erste Zeile: Titel der KI). „Unklar“ (Fragezeichen) und „Kein klares Zeichen“ (Lupe, hohle Kreise)
-  haben eine gerade Karte ohne Schnur und Haken, auf allen außer den höchsten iPhones nach den drei Regeln. Maße je Bildschirmhöhe in `HookFit`.
+  `-lookVariant bold`; vor dem Einreichen `LookVariant.inThisBuild` auf `false`): keine Schnur mehr auf dieser Seite. Urteil mit Zeichen daneben
+  (Haken, Fragezeichen, Lupe), darunter die Nachricht gerade auf ihrer Karte, bei „Vorsicht“ mit dem wichtigsten Grund im selben Kasten, dann die
+  drei Regeln und „Mehr dazu lesen“. Fest unten in jedem Urteil: Anruf, „Schon geklickt oder bezahlt?“, „Vorlesen“ und „In Not? 112 anrufen“
+  (größte Schrift: „Vorlesen“ und Notruf oben). Was neben den Regeln Platz hat, rechnet `ResultPlan`; auf dem iPhone SE beginnt die Nachricht samt
+  Grund gleich unter dem ersten Bildschirm. Maße je Bildschirmhöhe in `ResultFit`.
 - Eigener Einstieg (`KlariloRoot`) und eigene Bezahlseite (`KlariloPaywall`, 40 Perlen, die hellen sind gratis); der Kern bleibt unverändert.
 - Rot nur bei „Vorsicht“, „Schon geklickt oder bezahlt?“ und Notruf. Das Wort „Zettel“ gibt es für Nutzer nicht mehr, es heißt „Antwort“.
 - Beispieldaten (`-seedDemo YES`) ersetzen vorhandene Antworten und tragen eine erfundene Vertrauensperson mit Filmnummer ein.

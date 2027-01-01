@@ -63,7 +63,7 @@ dark
 04n-unklar-neu-dunkel -shotStage 2 -seedDemo YES -shotNote scam -shotScam unclear -lookVariant bold
 04n-kein-klares-zeichen-neu-dunkel -shotStage 2 -seedDemo YES -shotNote harmless -lookVariant bold
 light
-# Neue Gestaltung des Ergebnisses: Die Nachricht hängt am Haken
+# Neue Gestaltung des Ergebnisses: Urteil, Nachricht mit Grund, drei Regeln
 04n-vorsicht-neu -shotStage 2 -seedDemo YES -shotNote scam -lookVariant bold
 04n-vorsicht-neu-lang -shotStage 2 -seedDemo YES -shotNote scam -shotScam long -lookVariant bold
 04n-vorsicht-neu-nur-foto -shotStage 2 -seedDemo YES -shotNote scam -shotScam photo -lookVariant bold

@@ -560,121 +560,136 @@ struct HookPicture: View {
     }
 }
 
-// MARK: Neue Gestaltung (`LookVariant.bold`): Die Nachricht hängt am Haken
+// MARK: Neue Gestaltung (`LookVariant.bold`): Urteil, Nachricht und Grund als ein Block
 
 /// Maße der neuen Ergebnis-Seite nach Höhe des Bildschirms (ohne Statusleiste). Die Textgrößen bleiben überall gleich,
-/// nur auf iPhone SE und mini ist das große Wort 52 statt 62 pt hoch und die Nachricht kleiner, damit die drei Regeln Platz haben.
-/// Der Anruf steht auf jedem Gerät fest unten.
-enum HookFit {
+/// nur auf iPhone SE und mini ist das große Wort 52 statt 62 pt hoch. Der Anruf steht auf jedem Gerät fest unten.
+enum ResultFit {
     case low, compact, roomy
 
-    static func of(_ height: CGFloat) -> HookFit {
+    static func of(_ height: CGFloat) -> ResultFit {
         if NoteScreen.isLow(height) { return .low }
         return height < 800 ? .compact : .roomy
     }
 
-    /// Größe des Hakens.
-    var scale: CGFloat {
-        switch self {
-        case .low: return 0.56
-        case .compact: return 0.66
-        case .roomy: return 0.94
-        }
-    }
-    var cordWidth: CGFloat { self == .roomy ? 10 : 7 }
     /// Platz für „Zurück“ über dem Urteil.
     var top: CGFloat {
         switch self {
-        case .low: return 50
-        case .compact: return 54
-        case .roomy: return 62
+        case .low: return 54
+        case .compact: return 56
+        case .roomy: return 60
         }
     }
-    /// Luft über und unter der Nachricht am Haken.
-    var cardPadding: CGFloat {
-        switch self {
-        case .low: return 3
-        case .compact: return 10
-        case .roomy: return 20
-        }
-    }
-    /// Zwischen Urteil und Karte: Dort sitzt die Öse.
-    var aboveCard: CGFloat {
-        switch self {
-        case .low: return 10
-        case .compact: return 14
-        case .roomy: return 34
-        }
-    }
-    /// Zwischen Karte und Schritten; die schräge Karte ragt links unten bis zu 12 pt weiter herunter.
-    var belowCard: CGFloat {
-        switch self {
-        case .low: return 10
-        case .compact: return 14
-        case .roomy: return 24
-        }
-    }
-    var stepGap: CGFloat {
-        switch self {
-        case .low: return 2
-        case .compact: return 4
-        case .roomy: return 10
-        }
-    }
+    /// Zwischen Urteil, Nachricht und Regeln.
+    var gap: CGFloat { self == .roomy ? 17 : 14 }
+    /// Luft über und unter der Nachricht auf ihrer Karte.
+    var cardPadding: CGFloat { self == .roomy ? 14 : 10 }
+    var stepGap: CGFloat { self == .roomy ? 8 : 7 }
     /// Höhe des festen Anruf-Knopfs.
     var callHeight: CGFloat { self == .low ? 56 : Look.mainButtonHeight }
-    /// Ohne Haken steht die Nachricht nur auf hohen Bildschirmen vor den Regeln; sonst folgt sie danach.
-    var showsMessageFirst: Bool { self == .roomy }
     /// Weicher Auslauf über der festen Zeile; auf niedrigen Bildschirmen zählt jeder Punkt.
     var fade: CGFloat { self == .low ? 0 : 8 }
     var maxLines: Int { self == .roomy ? 3 : 2 }
-    /// So viele Zeilen bleiben von einer gekürzten Nachricht; darunter steht „Ganze Nachricht zeigen“.
-    var cutLines: Int { self == .low ? 1 : 2 }
-
-    /// Abstand der Öse vom rechten Rand der Karte.
-    var eyeInset: CGFloat { 7 + 76 * scale }
-    /// Freier Rand rechts neben Urteil und Satz, damit die Schnur nie durch Wörter läuft.
-    var headMargin: CGFloat { eyeInset + 8 }
-    /// Freier Rand rechts neben der Nachricht.
-    var textMargin: CGFloat { eyeInset + 14 }
-    /// So hoch ist die Karte mindestens, damit der Bogen des Hakens darauf liegt.
-    var cardHeight: CGFloat { 82 * scale + 14 }
 }
 
-/// Die geprüfte Nachricht. Bei „Vorsicht“ hängt sie schräg am Haken, der ganz vor der Karte liegt. Bei jedem anderen Urteil liegt sie gerade da, ohne Schnur und Haken.
-struct HangingMessage: View {
+/// Was neben Urteil und Regeln auf den ersten Bildschirm passt. Die drei Regeln gehen immer vor; was hier fehlt, beginnt gleich darunter.
+enum ResultPlan: Equatable {
+    case rules, message, messageAndReason
+
+    struct Content {
+        let subtitle: String
+        let message: String
+        /// Wichtigster Grund, nur bei „Vorsicht“.
+        let reason: String?
+        let steps: [String]
+        /// Höhe des großen Worts.
+        let verdictHeight: CGFloat
+    }
+
+    /// Zeile „Mehr dazu lesen“ samt Abstand und etwas Luft für Rundungen.
+    private static let moreRow: CGFloat = 54
+    /// Hinweis zur KI, der auf niedrigen Bildschirmen auf der Seite steht.
+    private static let warningRow: CGFloat = 30
+
+    /// Reine Rechnung; `width` ist die Breite des Inhalts, `viewport` der sichtbare Ausschnitt.
+    nonisolated static func of(_ content: Content, width: CGFloat, viewport: CGFloat, fit: ResultFit, typeSize: DynamicTypeSize) -> ResultPlan {
+        func tall(_ text: String, _ style: UIFont.TextStyle, _ wide: CGFloat) -> CGFloat {
+            TextFit.height(text, style: style, width: wide, typeSize: typeSize)
+        }
+        let inner: CGFloat = width - 2 * CheckedMessage.sidePadding
+        var base: CGFloat = fit.top + content.verdictHeight + 2 + tall(content.subtitle, .body, width)
+        let rules: [CGFloat] = content.steps.map { tall($0, .body, width - FixedSteps.plainSide - 12) }
+        base += fit.gap + rules.reduce(0, +) + fit.stepGap * CGFloat(max(rules.count - 1, 0)) + moreRow
+        if fit == .low { base += warningRow }
+
+        let card: CGFloat = {
+            let wording = CheckedMessage.wording(content.message, width: inner, maxLines: fit.maxLines, typeSize: typeSize)
+            let whole: CGFloat = tall(content.message, wording.uiStyle, inner)
+            let cut: CGFloat = tall("A\nA", wording.uiStyle, inner) + 44
+            return (wording.isCut ? cut : whole) + 2 * fit.cardPadding + fit.gap
+        }()
+        if let reason = content.reason {
+            let extra: CGFloat = CheckedMessage.reasonGap + tall(CheckedMessage.signSpace + reason, .subheadline, inner)
+            if base + card + extra <= viewport { return .messageAndReason }
+        }
+        return base + card <= viewport ? .message : .rules
+    }
+}
+
+/// Höhe eines Textes, wie ihn die Seite setzt (halbfett, Zeilenabstand der Textstufen des Systems).
+enum TextFit {
+    nonisolated static func height(_ text: String, style: UIFont.TextStyle, width: CGFloat, typeSize: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size: CGFloat = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
+        let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+        // 2 % Luft, damit eine knappe Zeile als zwei zählt.
+        let box = CGSize(width: width / 1.02, height: .greatestFiniteMagnitude)
+        let bounds: CGRect = (text as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil)
+        let lines: CGFloat = max((bounds.height / font.lineHeight).rounded(), 1)
+        return lines * font.lineHeight * 1.065
+    }
+}
+
+/// Die geprüfte Nachricht, gerade auf ihrer Karte. Bei „Vorsicht“ steht darunter, was daran auffällt: So verbindet ein Satz die
+/// Nachricht mit dem Urteil, keine Zeichnung.
+struct CheckedMessage: View {
     let caption: String
     let message: String
     /// Nur Fotos, kein Text: Dann steht ein Bildzeichen vor der Anzahl.
     let isPhoto: Bool
-    let hangs: Bool
-    let fit: HookFit
+    let reason: String?
+    let isReadingReason: Bool
+    let verdict: ScamVerdict
+    let fit: ResultFit
     /// Breite der Karte.
     let width: CGFloat
-    /// Mit Dynamic Island oder Aussparung kommt die Schnur vom rechten Rand statt von oben.
-    let entersFromSide: Bool
     @State private var showsAll = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Raum, in dem die Karte ihren Abstand vom oberen Rand der Seite misst.
-    static let space = "hanging"
-    /// Länge der Schnur über dem oberen Rand, damit beim Ziehen nach unten kein Ende zu sehen ist.
-    nonisolated static let reach: CGFloat = 494
+    nonisolated static let sidePadding: CGFloat = 20
+    nonisolated static let reasonGap: CGFloat = 6
+    /// So breit wie das Zeichen vor dem Grund, für die Rechnung.
+    nonisolated static let signSpace = "MM "
+    /// So viele Zeilen bleiben von einer gekürzten Nachricht; darunter steht „Ganze Nachricht zeigen“.
+    private static let cutLines = 2
 
     /// Schrift und Kürzung einer Nachricht.
     struct Wording: Equatable {
         let style: Font.TextStyle
         let isCut: Bool
+
+        var uiStyle: UIFont.TextStyle {
+            style == .body ? .body : .subheadline
+        }
     }
 
     /// Größte Schrift, in der die Nachricht ganz auf die Karte passt und kein Wort mitten im Wort bricht (6 % Luft).
     /// Passt auch die kleinste nicht, wird gekürzt und ein Knopf zeigt den Rest.
-    nonisolated static func wording(_ message: String, width: CGFloat, maxLines: Int, typeSize: DynamicTypeSize, isSmall: Bool = false) -> Wording {
+    nonisolated static func wording(_ message: String, width: CGFloat, maxLines: Int, typeSize: DynamicTypeSize) -> Wording {
         guard message.count <= 300 else { return Wording(style: .subheadline, isCut: true) }
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        let small: [(Font.TextStyle, UIFont.TextStyle)] = [(.subheadline, .subheadline)]
-        let styles: [(Font.TextStyle, UIFont.TextStyle)] = isSmall ? small : [(.title3, .title3), (.body, .body)] + small
+        let styles: [(Font.TextStyle, UIFont.TextStyle)] = [(.body, .body), (.subheadline, .subheadline)]
         let words: [String] = message.split(whereSeparator: \.isWhitespace).map(String.init)
         for (style, uiStyle) in styles {
             let size: CGFloat = UIFont.preferredFont(forTextStyle: uiStyle, compatibleWith: traits).pointSize
@@ -691,35 +706,28 @@ struct HangingMessage: View {
         return Wording(style: .subheadline, isCut: true)
     }
 
-    /// Auf niedrigen Bildschirmen gehen die Regeln vor: kleine Nachricht am Haken.
-    private var isSmall: Bool { hangs && fit == .low }
-    private var eyeX: CGFloat { width - fit.eyeInset }
-    private var eyeY: CGFloat { -52 * fit.scale }
-
     var body: some View {
-        let margin: CGFloat = hangs ? fit.textMargin : 20
-        let wording = Self.wording(message, width: width - 20 - margin, maxLines: fit.maxLines, typeSize: typeSize, isSmall: isSmall)
-        let tilt: Double = hangs && !showsAll ? -2 : 0
-        let anchor = UnitPoint(x: eyeX / max(width, 1), y: 0)
-        return card(wording)
-            .padding(.leading, 20)
-            .padding(.trailing, margin)
-            .padding(.vertical, hangs ? fit.cardPadding : max(fit.cardPadding, 10))
-            .frame(maxWidth: .infinity, minHeight: hangs ? fit.cardHeight : nil, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Look.card)
-                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
-            }
-            .rotationEffect(.degrees(tilt), anchor: anchor)
-            .overlay(alignment: .topLeading) { if hangs { rope } }
+        let inner: CGFloat = width - 2 * Self.sidePadding
+        let wording = Self.wording(message, width: inner, maxLines: fit.maxLines, typeSize: typeSize)
+        return VStack(alignment: .leading, spacing: Self.reasonGap) {
+            quote(wording)
+            if let reason { reasonLine(reason) }
+        }
+        .padding(.horizontal, Self.sidePadding)
+        .padding(.vertical, fit.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Look.card)
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
+        }
     }
 
-    private func card(_ wording: Wording) -> some View {
+    private func quote(_ wording: Wording) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isPhoto { Image(systemName: "photo").foregroundStyle(Look.mute).accessibilityHidden(true) }
                 Text(verbatim: message)
-                    .lineLimit(wording.isCut && !showsAll ? fit.cutLines : nil)
+                    .lineLimit(wording.isCut && !showsAll ? Self.cutLines : nil)
             }
             .font(.system(wording.style, design: .default, weight: wording.isCut ? .regular : .semibold))
             .foregroundStyle(Look.ink)
@@ -733,50 +741,21 @@ struct HangingMessage: View {
                 .font(Look.linkFont)
                 .foregroundStyle(Look.accentText)
                 .multilineTextAlignment(.leading)
-                .frame(minHeight: isSmall ? 28 : 44)
+                .frame(minHeight: 44)
             }
         }
-        .contentShape(Rectangle())
-        // Auf der kleinen Karte ist das Wort nur 28 pt hoch: Dort öffnet ein Tipp auf die ganze Nachricht.
-        .gesture(TapGesture().onEnded { showsAll.toggle() }, including: wording.isCut && isSmall ? .all : .subviews)
     }
 
-    /// Schnur und Haken liegen ganz vor der Karte: nichts, was wie ein Loch oder Fleck aussieht.
-    private var rope: some View {
-        GeometryReader { proxy in
-            let above: CGFloat = proxy.frame(in: .named(Self.space)).minY
-            let top: CGFloat = above + Self.reach
-            let points: [CGPoint] = Self.points(width: width, above: above, fit: fit, entersFromSide: entersFromSide)
-            let eye = CGPoint(x: eyeX, y: top + eyeY)
-            Canvas { context, _ in
-                let track = CordTrack(through: points, width: fit.cordWidth)
-                CordInk.draw(track, width: fit.cordWidth, tone: .red, ground: Look.paper, in: context)
-                CordInk.hook(eye: eye, scale: fit.scale, tone: .red, in: context)
-            }
-            // Bis über den Bildschirmrand, dort kommt die Schnur herein.
-            .frame(width: width + Self.sideReach, height: top + 90 * fit.scale)
-            .offset(y: -top)
-        }
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-
-    /// So weit rechts neben der Karte beginnt die Schnur: hinter dem Rand des Bildschirms (Seitenrand 20).
-    nonisolated static let sideReach: CGFloat = 40
-
-    /// Verlauf der Schnur im Maß von `rope` (y = 0 liegt `reach` über dem oberen Rand der Seite). Mit Dynamic Island oder Aussparung kommt
-    /// sie unter der Statusleiste vom rechten Rand herein und biegt zur Öse ab; sonst hängt sie gerade von oben.
-    nonisolated static func points(width: CGFloat, above: CGFloat, fit: HookFit, entersFromSide: Bool) -> [CGPoint] {
-        let eye: CGFloat = width - fit.eyeInset
-        let end: CGFloat = reach + above - 60 * fit.scale
-        guard entersFromSide else { return [CGPoint(x: eye, y: 0), CGPoint(x: eye, y: end)] }
-        let start: CGFloat = width + sideReach
-        let way: CGFloat = start - eye
-        return [
-            CGPoint(x: start, y: reach + 6), CGPoint(x: eye + way * 0.5, y: reach + 12),
-            CGPoint(x: eye + way * 0.16, y: reach + 30), CGPoint(x: eye + way * 0.03, y: reach + 52),
-            CGPoint(x: eye, y: reach + 72), CGPoint(x: eye, y: end)
-        ]
+    /// Das Zeichen steht im Text, damit die zweite Zeile die volle Breite hat.
+    private func reasonLine(_ reason: String) -> some View {
+        let sign = Text(Image(systemName: "exclamationmark.circle.fill")).foregroundStyle(verdict.color)
+        return Text("\(sign) \(Text(verbatim: reason))")
+            .font(.system(.subheadline))
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .spokenMark(isReadingReason)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(T("scam.reasons")). \(reason)")
     }
 }
 

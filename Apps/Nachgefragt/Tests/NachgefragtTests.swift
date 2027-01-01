@@ -902,7 +902,7 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertTrue(NoteScreen.stacksFoot(width: 300, words: ["Vorlesen", "Weiterlesen"], typeSize: .xxxLarge), "schmal gilt dasselbe")
     }
 
-    // MARK: Neue Gestaltung (`LookVariant.bold`): Die Nachricht hängt am Haken
+    // MARK: Neue Gestaltung (`LookVariant.bold`): Urteil, Nachricht und Grund als ein Block
 
     func testNewLookOnlyInTestBuilds() {
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
@@ -916,62 +916,48 @@ final class NachgefragtTests: XCTestCase {
     }
 
     @MainActor
-    func testHookFitFollowsTheScreenHeight() {
-        XCTAssertEqual(HookFit.of(647), .low)
-        XCTAssertEqual(HookFit.of(728), .low)
-        XCTAssertEqual(HookFit.of(763), .compact)
-        XCTAssertEqual(HookFit.of(778), .compact)
-        XCTAssertEqual(HookFit.of(810), .roomy)
+    func testResultFitFollowsTheScreenHeight() {
+        XCTAssertEqual(ResultFit.of(647), .low)
+        XCTAssertEqual(ResultFit.of(728), .low)
+        XCTAssertEqual(ResultFit.of(763), .compact)
+        XCTAssertEqual(ResultFit.of(778), .compact)
+        XCTAssertEqual(ResultFit.of(810), .roomy)
     }
 
-    /// Der Bogen (bis 82 × Größe unter der Oberkante) liegt auf der Karte, die Schnur läuft rechts neben Wort und Satz und nie durch
-    /// Dynamic Island oder Statusleiste.
+    /// Die drei Regeln gehen vor: Auf dem iPhone SE beginnt die Nachricht darunter, auf hohen Bildschirmen steht bei „Vorsicht“ auch der Grund da.
     @MainActor
-    func testHookStaysOnTheCardAndCordBesideTheWords() {
-        for (fit, width) in [(HookFit.low, 335), (.compact, 350), (.compact, 362), (.roomy, 380), (.roomy, 400)] as [(HookFit, CGFloat)] {
-            XCTAssertGreaterThanOrEqual(fit.cardHeight, 82 * fit.scale)
-            XCTAssertGreaterThan(fit.headMargin, fit.eyeInset)
-            let points = HangingMessage.points(width: width, above: 140, fit: fit, entersFromSide: true)
-            XCTAssertTrue(points.allSatisfy { $0.y > HangingMessage.reach }, "unter der Statusleiste")
-            XCTAssertGreaterThan(points[0].x, width + Look.gutter, "beginnt hinter dem Bildschirmrand")
-            XCTAssertTrue(points.allSatisfy { $0.x >= width - fit.eyeInset }, "nie über die Wörter")
-            XCTAssertEqual(points.last?.x, width - fit.eyeInset)
-            XCTAssertEqual(points.map(\.y), points.map(\.y).sorted(), "nie nach oben")
-            let straight = HangingMessage.points(width: width, above: 140, fit: fit, entersFromSide: false)
-            XCTAssertTrue(straight.allSatisfy { $0.x == width - fit.eyeInset })
+    func testFirstScreenTakesWhatFitsBesideTheRules() {
+        func plan(_ width: CGFloat, _ viewport: CGFloat, _ fit: ResultFit, reason: String? = nil, message: String = "Ihr Paket wartet, bitte Gebühr zahlen") -> ResultPlan {
+            let content = ResultPlan.Content(
+                subtitle: "Das sieht nach Betrug aus.", message: message, reason: reason,
+                steps: [
+                    "Nichts zahlen, nichts antippen.", "Keine Daten, Codes oder Karten herausgeben.",
+                    "Rufen Sie selbst an: unter einer Nummer, die Sie schon kennen, nicht der aus der Nachricht."
+                ],
+                verdictHeight: 64
+            )
+            return ResultPlan.of(content, width: width, viewport: viewport, fit: fit, typeSize: .xxxLarge)
         }
+        let reason = "Eine kleine Gebühr soll schnell über einen Link bezahlt werden."
+        XCTAssertEqual(plan(335, 479, .low, reason: reason), .rules)
+        XCTAssertEqual(plan(380, 610, .roomy, reason: reason), .messageAndReason)
+        XCTAssertEqual(plan(380, 610, .roomy), .message, "ohne Grund nie eine leere Zeile")
+        XCTAssertEqual(plan(380, 610, .roomy, reason: String(repeating: "lang ", count: 80)), .message, "ein langer Grund steht erst darunter")
+        XCTAssertEqual(plan(380, 300, .roomy, reason: reason), .rules)
+        XCTAssertGreaterThanOrEqual(ResultFit.low.callHeight, 44)
     }
 
-    /// iPhone SE: kleine Nachricht am Haken; ohne Haken stehen die Regeln vor der Nachricht.
+    /// Kurze Nachrichten stehen ganz da, lange gekürzt mit Knopf, lange Wörter brechen nie mitten im Wort.
     @MainActor
-    func testLowScreensPutTheRulesFirst() {
-        let small = HangingMessage.wording("Ihr Paket wartet, bitte Gebühr zahlen", width: 252, maxLines: 2, typeSize: .xxxLarge, isSmall: true)
-        XCTAssertEqual(small, HangingMessage.Wording(style: .subheadline, isCut: false))
-        XCTAssertEqual(HookFit.low.cutLines, 1)
-        XCTAssertFalse(HookFit.low.showsMessageFirst)
-        XCTAssertFalse(HookFit.compact.showsMessageFirst)
-        XCTAssertTrue(HookFit.roomy.showsMessageFirst)
-        XCTAssertGreaterThanOrEqual(HookFit.low.callHeight, 44)
-    }
-
-    /// Kurze Nachrichten stehen groß und ganz da, lange gekürzt mit Knopf, lange Wörter brechen nie mitten im Wort.
-    @MainActor
-    func testMessageOnTheHookFitsOrIsCut() {
-        func wording(_ text: String, _ width: CGFloat, _ lines: Int) -> HangingMessage.Wording {
-            HangingMessage.wording(text, width: width, maxLines: lines, typeSize: .xxxLarge)
+    func testCheckedMessageFitsOrIsCut() {
+        func wording(_ text: String, _ width: CGFloat, _ lines: Int) -> CheckedMessage.Wording {
+            CheckedMessage.wording(text, width: width, maxLines: lines, typeSize: .xxxLarge)
         }
-        let short = wording("Ihr Paket wartet, bitte Gebühr zahlen", 268, 3)
-        XCTAssertEqual(short, HangingMessage.Wording(style: .title3, isCut: false))
-        XCTAssertFalse(wording("Ihr Paket wartet, bitte Gebühr zahlen", 251, 2).isCut)
+        XCTAssertEqual(wording("Ihr Paket wartet, bitte Gebühr zahlen", 340, 3), CheckedMessage.Wording(style: .body, isCut: false))
+        XCTAssertFalse(wording("Ihr Paket wartet, bitte Gebühr zahlen", 295, 2).isCut)
         XCTAssertTrue(wording(T("demo.scam.long"), 268, 3).isCut)
         XCTAssertTrue(wording(String(repeating: "ab ", count: 200), 268, 3).isCut)
-        XCTAssertNotEqual(wording("Zustellungsbenachrichtigung", 268, 3).style, .title3)
-    }
-
-    @MainActor
-    func testListenRowStacksForLongWords() {
-        XCTAssertFalse(NoteScreen.stacksListen(width: 420, words: ["Vorlesen", "Pause", "Weiterlesen"], more: "Mehr dazu lesen", typeSize: .large))
-        XCTAssertTrue(NoteScreen.stacksListen(width: 320, words: ["Przeczytaj na głos"], more: "Czytaj więcej", typeSize: .xxxLarge))
+        XCTAssertNotEqual(wording("Zustellungsbenachrichtigung", 268, 3).style, .body)
     }
 
     /// „Kein klares Zeichen“ hängt nie am Haken und sagt es auch nicht.

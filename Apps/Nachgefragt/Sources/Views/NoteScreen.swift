@@ -6,8 +6,8 @@ import PhotoCore
 /// Betrugs-Check: das Urteil groß, die Nachricht, der feste Rat in drei Schritten und der Anruf. Unten fest „Vorlesen“, „In Not? 112“ und
 /// „Schon geklickt oder bezahlt?“. Auf niedrigen Bildschirmen, und wo die Wörter zu lang sind, steht unten nur eine schlanke Zeile, der Rest rollt mit.
 /// Der gerade vorgelesene Satz ist hinterlegt.
-/// Neue Gestaltung (`LookVariant.bold`, nur Betrugs-Check): Die Nachricht hängt am Haken, darunter die drei Regeln. Der Anruf steht fest
-/// unten, auf jedem Gerät und in jeder Schrift. Alles Weitere beginnt erst unter dem ersten Bildschirm; „Mehr dazu lesen“ rollt dorthin.
+/// Neue Gestaltung (`LookVariant.bold`, nur Betrugs-Check): Urteil, die Nachricht mit dem wichtigsten Grund, die drei Regeln. Anruf, Hilfe
+/// nach einem Klick, „Vorlesen“ und Notruf stehen fest unten, auf jedem Gerät; der Anruf in jeder Schrift. Alles Weitere beginnt erst unter dem ersten Bildschirm; „Mehr dazu lesen“ rollt dorthin.
 struct NoteScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
@@ -35,8 +35,6 @@ struct NoteScreen: View {
     /// Höhe des Bildschirms ohne Statusleiste; unabhängig von der festen Zeile, damit nichts hin und her springt.
     @State private var screenHeight: CGFloat = 800
     @State private var screenWidth: CGFloat = 402
-    /// Höhe der Statusleiste: danach richtet sich, wo die Schnur herkommt.
-    @State private var topInset: CGFloat = 59
 
     let noteID: UUID
 
@@ -70,7 +68,6 @@ struct NoteScreen: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
-        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
         .background(Look.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
@@ -314,9 +311,11 @@ struct NoteScreen: View {
     }
 
     @ViewBuilder
-    private func reasons(_ note: HelperNote, pageHeight: CGFloat) -> some View {
+    private func reasons(_ note: HelperNote, pageHeight: CGFloat, skipsFirst: Bool = false) -> some View {
         let lowest = pageHeight - reasonsLine
-        if !note.shortAnswer.isEmpty || !note.shownReasons.isEmpty {
+        // Der erste Grund steht in der neuen Gestaltung schon bei der Nachricht.
+        let listed = Array(note.shownReasons.enumerated().dropFirst(skipsFirst ? 1 : 0))
+        if !note.shortAnswer.isEmpty || !listed.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 heading(T("scam.reasons"))
                     // Nie allein über der festen Zeile: Das Wort erscheint erst, wenn auch die erste Zeile darunter zu sehen ist.
@@ -327,7 +326,7 @@ struct NoteScreen: View {
                 if !note.shortAnswer.isEmpty {
                     Text(answerText(note)).font(Look.lead).foregroundStyle(Look.ink)
                 }
-                ForEach(Array(note.shownReasons.enumerated()), id: \.offset) { index, reason in
+                ForEach(listed, id: \.offset) { index, reason in
                     Text(reason)
                         .font(Look.lead)
                         .foregroundStyle(Look.ink)
@@ -356,25 +355,19 @@ struct NoteScreen: View {
 
     private func isBold(_ zettel: Zettel) -> Bool { zettel.mode == .scam && LookVariant.shown(lookRaw) == .bold }
 
-    private var hookFit: HookFit { HookFit.of(screenHeight) }
+    private var resultFit: ResultFit { ResultFit.of(screenHeight) }
     /// Auslauf über der festen Zeile; bei sehr großer Schrift rollt der Rat darunter durch.
     private var boldFade: CGFloat {
-        guard isLarge else { return hookFit.fade }
-        return hookFit == .low ? 16 : 30
+        guard isLarge else { return resultFit.fade }
+        return resultFit == .low ? 16 : 30
     }
 
-    /// Am Haken hängt die Nachricht nur bei „Vorsicht“. Mit Notfall- oder Krisen-Kasten dazwischen liefe die Schnur darüber; dort und bei
-    /// sehr großer Schrift steht ein kleiner Haken neben dem Wort oder nur das Wort.
-    private func hangs(_ zettel: Zettel) -> Bool {
-        zettel.note.verdict == .caution && zettel.showsNeedLine && !isLarge
-    }
-
-    /// Erster Bildschirm: Urteil, Nachricht, die drei Regeln, Vorlesen; der Anruf steht fest darunter (`boldFoot`). Danach
-    /// alles Weitere, ohne dass etwas halb verdeckt ist.
+    /// Erster Bildschirm: Urteil, Nachricht mit Grund, die drei Regeln, „Mehr dazu lesen“; alles andere Wichtige steht fest darunter
+    /// (`boldFoot`). Danach alles Weitere, ohne dass etwas halb verdeckt ist.
     @ViewBuilder
     private func boldPage(_ zettel: Zettel, pageHeight: CGFloat, onMore: @escaping () -> Void) -> some View {
         if isLarge {
-            VStack(alignment: .leading, spacing: hookFit == .low ? Look.tight : Look.gap) {
+            VStack(alignment: .leading, spacing: resultFit == .low ? Look.tight : Look.gap) {
                 boldHead(zettel)
                 alerts(zettel)
                 player(zettel)
@@ -385,46 +378,71 @@ struct NoteScreen: View {
                 boldRest(zettel, pageHeight: pageHeight)
             }
         } else {
+            let plan = resultPlan(zettel, viewport: pageHeight - resultFit.fade)
             VStack(spacing: 0) {
-                WholeBlocks(viewport: pageHeight - hookFit.fade) {
-                    boldAnswer(zettel)
-                    if !showsMessageFirst(zettel) { boldMessage(zettel).padding(.top, Look.gap) }
-                    boldListen(zettel, onMore: onMore)
+                WholeBlocks(viewport: pageHeight - resultFit.fade) {
+                    boldAnswer(zettel, plan: plan)
+                    moreLink(onMore).frame(maxWidth: .infinity, alignment: .leading)
+                    // Auf hohen Bildschirmen steht der Hinweis fest unten.
+                    if resultFit == .low { shortWarning(zettel.note).frame(maxWidth: .infinity, alignment: .leading) }
                 }
-                .coordinateSpace(.named(HangingMessage.space))
                 .frame(minHeight: pageHeight, alignment: .top)
-                boldRest(zettel, pageHeight: pageHeight)
-                    // Unter „Zurück“, das beim Rollen stehen bleibt.
-                    .padding(.top, 64)
-                    .id(Self.restID)
+                VStack(alignment: .leading, spacing: Look.gap) {
+                    if plan == .rules { boldMessage(zettel, reason: firstReason(zettel)) }
+                    boldRest(zettel, pageHeight: pageHeight, skipsReason: plan != .message && firstReason(zettel) != nil)
+                }
+                // Unter „Zurück“, das beim Rollen stehen bleibt.
+                .padding(.top, 64)
+                .id(Self.restID)
             }
         }
     }
 
-    private func showsMessageFirst(_ zettel: Zettel) -> Bool { hangs(zettel) || hookFit.showsMessageFirst }
+    /// Der wichtigste Grund, nur bei „Vorsicht“: Bei „Unklar“ klänge er neben der Nachricht schon wie ein Urteil.
+    private func firstReason(_ zettel: Zettel) -> String? {
+        zettel.note.verdict == .caution ? zettel.note.shownReasons.first : nil
+    }
 
-    private func boldMessage(_ zettel: Zettel) -> some View {
+    private func resultPlan(_ zettel: Zettel, viewport: CGFloat) -> ResultPlan {
+        // Mit Notfall- oder Krisen-Kasten gehört der Platz dem Kasten und den Regeln.
+        guard zettel.showsNeedLine else { return .rules }
+        let verdict = zettel.note.verdict
+        let isLong = isLongTitle(verdict)
+        let word: CGFloat = verdictPoints(verdict) * 1.2
+        let content = ResultPlan.Content(
+            subtitle: ScamWords.subtitle(verdict), message: boldText(zettel), reason: firstReason(zettel), steps: FixedSteps.items,
+            verdictHeight: isLong ? 2 * word : word - 10
+        )
+        return ResultPlan.of(content, width: screenWidth - 2 * Look.gutter, viewport: viewport, fit: resultFit, typeSize: typeSize)
+    }
+
+    private func isLongTitle(_ verdict: ScamVerdict) -> Bool { ScamWords.title(verdict).count > 14 }
+
+    private func verdictPoints(_ verdict: ScamVerdict) -> CGFloat {
+        if isLongTitle(verdict) { return longVerdictSize }
+        return resultFit == .low && !isLarge ? verdictSize * 52 / 62 : verdictSize
+    }
+
+    private func boldText(_ zettel: Zettel) -> String {
         let text: String = cardText(zettel)
-        return HangingMessage(
-            caption: ScamWords.caption(zettel.note.verdict, source: zettel.source),
-            message: text.isEmpty ? ScamWords.kind(zettel.source) : text,
-            isPhoto: zettel.question.isEmpty && zettel.photoCount > 0, hangs: hangs(zettel), fit: hookFit,
-            width: screenWidth - 2 * Look.gutter, entersFromSide: topInset > 30
+        return text.isEmpty ? ScamWords.kind(zettel.source) : text
+    }
+
+    private func boldMessage(_ zettel: Zettel, reason: String?) -> some View {
+        CheckedMessage(
+            caption: ScamWords.caption(zettel.note.verdict, source: zettel.source), message: boldText(zettel),
+            isPhoto: zettel.question.isEmpty && zettel.photoCount > 0, reason: reason, isReadingReason: current == "reason.0",
+            verdict: zettel.note.verdict, fit: resultFit, width: screenWidth - 2 * Look.gutter
         )
     }
 
-    private func boldAnswer(_ zettel: Zettel) -> some View {
-        let fit = hookFit
-        let isHanging = hangs(zettel)
-        let isFirst = showsMessageFirst(zettel)
-        return VStack(alignment: .leading, spacing: 0) {
+    private func boldAnswer(_ zettel: Zettel, plan: ResultPlan) -> some View {
+        let fit = resultFit
+        return VStack(alignment: .leading, spacing: fit.gap) {
             boldHead(zettel)
-            if !zettel.showsNeedLine {
-                VStack(alignment: .leading, spacing: Look.gap) { alerts(zettel) }.padding(.top, Look.gap)
-            }
-            if isFirst { boldMessage(zettel).padding(.top, isHanging ? fit.aboveCard : Look.gap) }
+            if !zettel.showsNeedLine { alerts(zettel) }
+            if plan != .rules { boldMessage(zettel, reason: plan == .messageAndReason ? firstReason(zettel) : nil) }
             FixedSteps(verdict: zettel.note.verdict, isReading: current == "fixed", showsCord: false, gap: fit.stepGap)
-                .padding(.top, isFirst ? fit.belowCard : Look.gap)
         }
     }
 
@@ -432,10 +450,8 @@ struct NoteScreen: View {
     private func boldHead(_ zettel: Zettel) -> some View {
         let verdict = zettel.note.verdict
         let title = ScamWords.title(verdict)
-        let isHanging = hangs(zettel)
-        let isLong = title.count > 14
-        let tall: CGFloat = hookFit == .low && !isLarge ? verdictSize * 52 / 62 : verdictSize
-        let size: CGFloat = isLong ? longVerdictSize : tall
+        let isLong = isLongTitle(verdict)
+        let size: CGFloat = verdictPoints(verdict)
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 12) {
                 Text(title)
@@ -447,19 +463,18 @@ struct NoteScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, isLarge || isLong ? 0 : -5)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if !isHanging, !isLarge { verdictSign(verdict) }
+                if !isLarge { verdictSign(verdict) }
             }
             Text(ScamWords.subtitle(verdict))
                 .font(isLarge ? Look.noteTitle : Look.bodyStrong)
                 .foregroundStyle(Look.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.trailing, isHanging ? hookFit.headMargin : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .spokenMark(current == "verdict")
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-        .padding(.top, isLarge ? Self.belowBackTight : hookFit.top)
+        .padding(.top, isLarge ? Self.belowBackTight : resultFit.top)
     }
 
     @ViewBuilder
@@ -474,44 +489,6 @@ struct NoteScreen: View {
                 .foregroundStyle(verdict.color)
                 .accessibilityHidden(true)
         }
-    }
-
-    /// „Vorlesen“ und „Mehr dazu lesen“ nebeneinander, bei langen Wörtern untereinander. Auf niedrigen Bildschirmen steht „Vorlesen“
-    /// fest unten, hier dafür der Hinweis zur KI.
-    @ViewBuilder
-    private func boldListen(_ zettel: Zettel, onMore: @escaping () -> Void) -> some View {
-        if hookFit == .low {
-            VStack(alignment: .leading, spacing: 0) {
-                shortWarning(zettel.note)
-                moreLink(onMore)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 8)
-        } else if Self.stacksListen(width: screenWidth, words: Self.playWords, more: T("note.more"), typeSize: typeSize) {
-            playButton(zettel).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
-            moreLink(onMore).frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(spacing: 12) {
-                playButton(zettel).fixedSize()
-                Spacer(minLength: 0)
-                moreLink(onMore).fixedSize()
-            }
-            .padding(.top, 6)
-        }
-    }
-
-    /// Reine Rechnung zu `boldListen`, mit dem längsten Wort des Knopfs, damit beim Vorlesen nichts umspringt.
-    nonisolated static func stacksListen(width: CGFloat, words: [String], more: String, typeSize: DynamicTypeSize) -> Bool {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        func wide(_ text: String, _ style: UIFont.TextStyle) -> CGFloat {
-            let size: CGFloat = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
-            let font = UIFont.systemFont(ofSize: size, weight: .semibold)
-            return (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
-        }
-        let word: CGFloat = words.map { wide($0, .body) }.max() ?? 0
-        // Knopf 48, Abstände 12, Pfeil mit Abstand 26.
-        let needed: CGFloat = 48 + 12 + word + 12 + wide(more, .subheadline) + 26
-        return needed > width - 2 * Look.gutter
     }
 
     private func moreLink(_ action: @escaping () -> Void) -> some View {
@@ -529,7 +506,7 @@ struct NoteScreen: View {
     }
 
     /// Alles, was nicht auf den ersten Bildschirm gehört: Rat und Gründe zu dieser Nachricht, Krisentelefon, Schicken, Melden, Löschen.
-    private func boldRest(_ zettel: Zettel, pageHeight: CGFloat) -> some View {
+    private func boldRest(_ zettel: Zettel, pageHeight: CGFloat, skipsReason: Bool = false) -> some View {
         let note = zettel.note
         return VStack(alignment: .leading, spacing: Look.gap) {
             // Ohne Fund sagte die Überschrift nur noch einmal dasselbe wie das Urteil.
@@ -537,7 +514,7 @@ struct NoteScreen: View {
                 heading(note.title).spokenMark(current == "title")
             }
             furtherAdvice(note)
-            reasons(note, pageHeight: pageHeight)
+            reasons(note, pageHeight: pageHeight, skipsFirst: skipsReason)
             carefulBox(note)
             unsurePart(note)
             VStack(alignment: .leading, spacing: Look.gap) {
@@ -566,28 +543,43 @@ struct NoteScreen: View {
                 AlarmRow(radius: 32) { openAftermath() }
             }
             .padding(.vertical, 4)
-        } else if hookFit == .low {
+        } else {
+            let isLowFit = resultFit == .low
             VStack(alignment: .leading, spacing: 0) {
-                askSomeone(zettel, minHeight: hookFit.callHeight).padding(.bottom, 6)
-                HStack(spacing: 10) {
-                    playButton(zettel, showsWord: false)
-                    AlarmRow(isSlim: true, radius: 28) { openAftermath() }
+                askSomeone(zettel, minHeight: resultFit.callHeight).padding(.bottom, 6)
+                if isLowFit, zettel.showsNeedLine, Self.stacksFoot(width: screenWidth, words: Self.playWords, typeSize: typeSize) {
+                    // Zu lange Wörter für eine Zeile: „Vorlesen“ nur als Zeichen, damit der Fuß nicht höher wird.
+                    HStack(spacing: 10) {
+                        playButton(zettel, showsWord: false)
+                        AlarmRow(isSlim: true, radius: 28) { openAftermath() }
+                    }
+                    EmergencyLink(minHeight: 44)
+                } else {
+                    AlarmRow(isSlim: true, radius: 28, isSingleLine: isLowFit) { openAftermath() }
+                        .padding(.bottom, 4)
+                    boldListen(zettel)
                 }
-                if zettel.showsNeedLine { EmergencyLink(minHeight: 44) }
+                if !isLowFit { shortWarning(zettel.note) }
             }
             .padding(.horizontal, Look.gutter)
-            .padding(.vertical, 2)
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                askSomeone(zettel, minHeight: hookFit.callHeight).padding(.horizontal, Look.gutter).padding(.bottom, 8)
-                AlarmRow(radius: 32) { openAftermath() }
-                VStack(alignment: .leading, spacing: 0) {
-                    if zettel.showsNeedLine { EmergencyLink(minHeight: 44) }
-                    shortWarning(zettel.note)
-                }
-                .padding(.horizontal, Look.gutter)
+            .padding(.vertical, isLowFit ? 2 : 4)
+        }
+    }
+
+    /// „Vorlesen“ links, „In Not? 112 anrufen“ rechts. Auf schmalen iPhones etwas enger, damit beides in einer Zeile steht.
+    private func boldListen(_ zettel: Zettel) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                playButton(zettel).fixedSize()
+                Spacer(minLength: 12)
+                if zettel.showsNeedLine { EmergencyLink().fixedSize() }
             }
-            .padding(.vertical, 4)
+            HStack(spacing: 0) {
+                playButton(zettel, isTight: true).fixedSize()
+                Spacer(minLength: 8)
+                if zettel.showsNeedLine { EmergencyLink().fixedSize() }
+            }
+            listenOrCall(zettel)
         }
     }
 
@@ -701,7 +693,7 @@ struct NoteScreen: View {
     }
 
     /// Ohne Wort nur in der schlanken Zeile; VoiceOver nennt es immer.
-    private func playButton(_ zettel: Zettel, showsWord: Bool = true) -> some View {
+    private func playButton(_ zettel: Zettel, showsWord: Bool = true, isTight: Bool = false) -> some View {
         let isQuiet = zettel.mode == .scam
         return Button {
             switch reader.state {
@@ -710,11 +702,11 @@ struct NoteScreen: View {
             case .paused: reader.resume()
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: isTight ? 8 : 12) {
                 playSymbol(isQuiet: isQuiet).accessibilityHidden(true)
                 if showsWord {
                     Text(playTitle)
-                        .font(Look.button)
+                        .font(isTight ? Look.linkFont : Look.button)
                         .foregroundStyle(Look.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

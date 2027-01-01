@@ -181,24 +181,26 @@ struct AlarmRow: View {
     /// Neben „Vorlesen“ auf niedrigen Bildschirmen: weniger Luft, eigener Seitenrand entfällt.
     var isSlim = false
     var radius: CGFloat = 20
+    /// iPhone SE, eigene Zeile über die ganze Breite: eine Spur kleiner, damit die Frage in einer Zeile steht.
+    var isSingleLine = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: isSingleLine ? 8 : 10) {
                 Text(T("after.row"))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").accessibilityHidden(true)
             }
-            .font(Look.quietButton)
+            .font(isSingleLine ? Look.linkFont : Look.quietButton)
             .foregroundStyle(Look.alarmInk)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.leading, 18)
-            .padding(.trailing, 16)
+            .padding(.leading, isSingleLine ? 16 : 18)
+            .padding(.trailing, isSingleLine ? 14 : 16)
             .padding(.vertical, isSlim ? 5 : 10)
-            .frame(minHeight: isSlim ? 56 : 64)
+            .frame(minHeight: isSingleLine ? 50 : isSlim ? 56 : 64)
             .background(Look.alarmFill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .contentShape(Rectangle())
         }

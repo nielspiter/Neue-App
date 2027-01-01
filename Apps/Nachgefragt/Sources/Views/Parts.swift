@@ -332,13 +332,13 @@ struct FixedSteps: View {
     let isReading: Bool
     /// Steht keine Karte darüber, beginnt die Schnur mit einem umwickelten Ende.
     var startsHere = false
-    /// Neue Gestaltung (`LookVariant.bold`): Die Schnur trägt den Haken, die Schritte stehen ohne sie, mit Kreisen am linken Rand.
+    /// Neue Gestaltung (`LookVariant.bold`): Die Schritte stehen ohne Schnur, mit Kreisen am linken Rand.
     var showsCord = true
     var gap: CGFloat = 10
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
     /// Kreis ohne Schnur: so hoch wie eine Zeile der Werkseinstellung.
-    static let plainSide: CGFloat = 28
+    nonisolated static let plainSide: CGFloat = 28
     /// So weit läuft die Schnur hinter Karte und Knopf, damit an den runden Ecken keine Lücke bleibt.
     private static let overlap: CGFloat = 8
 
