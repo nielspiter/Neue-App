@@ -414,7 +414,8 @@ struct BoerseAssistantView: View {
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
             // WW-0194: Stand „An <Börse> übergeben“, nur wenn App oder Webseite der Börse wirklich aufging.
-            if result != .failed {
+            // Inzwischen gelöscht: nichts mehr eintragen.
+            if result != .failed, item.modelContext != nil, !item.isDeleted {
                 item.recordHandedOver(boerse.id, now: .now, values: snapshot)
                 context.keep()
             }

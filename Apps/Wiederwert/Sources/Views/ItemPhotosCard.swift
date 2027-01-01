@@ -79,6 +79,8 @@ struct ItemPhotosCard: View {
                         images.append(image)
                     }
                 }
+                // Während des Ladens gelöscht: nichts mehr lesen oder schreiben.
+                guard item.modelContext != nil, !item.isDeleted else { return }
                 update(ItemPhotos.adding(ItemPhotos.stored(from: images), to: item.scanPhotos, handover: item.handoverPhoto))
                 if !images.isEmpty { photosChangedFor = item.id }
                 failedNotice = QuietNotice.photosFailed(ItemPhotos.failedCount(requested: new.count, loaded: images.count))
