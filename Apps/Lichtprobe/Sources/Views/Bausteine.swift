@@ -136,16 +136,18 @@ struct Umschalter<Wert: Hashable>: View {
 struct FotoMarke: View {
     let text: String
     var schmal = false
+    /// Dunkel auf Weiß: fällt auf einem dunklen Foto sofort auf (das Wort „Beispiel“ auf dem neuen Start).
+    var hell = false
 
     var body: some View {
         Text(text)
             .schrift(schmal ? .streifenMarke : .marke)
-            .foregroundStyle(.white)
+            .foregroundStyle(hell ? Farbe.dunkelImFoto : Color.white)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, schmal ? 6 : 11)
             .padding(.vertical, schmal ? 4 : 5)
-            .background(Farbe.dunkelImFoto.opacity(schmal ? 0.74 : 0.62), in: Capsule())
+            .background(hell ? Color.white : Farbe.dunkelImFoto.opacity(schmal ? 0.74 : 0.62), in: Capsule())
             .accessibilityHidden(true)
     }
 }

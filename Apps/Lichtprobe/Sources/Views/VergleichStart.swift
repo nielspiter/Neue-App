@@ -32,7 +32,7 @@ struct VergleichStart: View {
 
         /// Original und Vorschlag des Beispiels liegen klein und fertig in der App und stehen sofort da.
         static let anfang: Stand = {
-            let paar = Bildwerk.fertigesPaar(AppRecipe.beispielFoto)
+            let paar = Bildwerk.fertigesPaar(AppRecipe.beispielFotoNeu)
             let befunde = [Befund(art: .horizont, wert: 2.5), Befund(art: .dunkel, wert: 2)]
             return Stand(vorher: paar?.vorher, nachher: paar?.nachher, fehler: befunde.map(\.art), befunde: befunde,
                          korrektur: Korrektur.vorschlag(fuer: befunde, mitFarbe: false))
@@ -40,7 +40,7 @@ struct VergleichStart: View {
 
         /// Dasselbe scharf gerechnet und am Foto gemessen, mit der Lage des Horizonts.
         static func gemessen() -> Stand {
-            let bild = Bildwerk.beispiel(AppRecipe.beispielFoto)
+            let bild = Bildwerk.beispiel(AppRecipe.beispielFotoNeu)
             let messung = Bildwerk.labor.messen(bild)
             let befunde: [Befund] = BefundRegeln.befunde(aus: messung).filter { !$0.art.istFarbe }
             let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
@@ -67,7 +67,7 @@ struct VergleichStart: View {
                     VStack(alignment: .leading, spacing: 0) {
                         kopf(niedrig)
                         vergleich.frame(height: ganz * 0.34)
-                        worte
+                        worte(niedrig)
                         privat.padding(.top, 20).padding(.horizontal, 20)
                     }
                     .padding(.bottom, 20)
@@ -81,16 +81,17 @@ struct VergleichStart: View {
                     VStack(alignment: .leading, spacing: 0) {
                         kopf(niedrig)
                         vergleich.frame(maxHeight: geo.size.width * 1.2)
-                        worte
+                        worte(niedrig)
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
-                    VStack(spacing: niedrig ? 0 : 4) {
+                    // Den Platz für die Luft gibt das Foto her.
+                    VStack(spacing: niedrig ? 4 : 8) {
                         knoepfe
                         privat
                     }
                     .padding(.horizontal, 20)
-                    .padding(.top, niedrig ? 10 : 16)
-                    .padding(.bottom, niedrig ? 10 : 16)
+                    .padding(.top, niedrig ? 20 : 24)
+                    .padding(.bottom, 16)
                 }
             }
         }
@@ -118,32 +119,54 @@ struct VergleichStart: View {
         stand.eigen ? (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")) : (links: T("streifen.original"), rechts: T("streifen.mitte"))
     }
 
-    /// Jeder Satz steht unter seiner Hälfte: links, was am Original nicht stimmt, rechts, was danach anders ist.
-    private var worte: some View {
-        let anordnung = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return anordnung {
-            if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte) }
-            if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.akzent) }
+    /// Jeder Satz steht mittig unter seiner Hälfte: links, was am Original nicht stimmt, rechts, was danach anders ist.
+    /// Fehlt rechts der Satz (eigenes Foto), bleibt die Hälfte leer, damit der linke nicht unter das ganze Foto rückt.
+    @ViewBuilder
+    private func worte(_ niedrig: Bool) -> some View {
+        if gross {
+            VStack(alignment: .leading, spacing: 10) {
+                if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte, .textStark) }
+                if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.akzent, .textStark) }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+        } else if !stand.fehler.isEmpty || stand.ergebnis != nil {
+            // Auf dem SE eine Stufe kleiner: So bleibt jeder Satz auf Deutsch in einer Zeile.
+            let stufe: Schrift = niedrig ? .nebenStark : .textStark
+            HStack(alignment: .top, spacing: 0) {
+                haelfte { if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte, stufe) } }
+                haelfte { if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.akzent, stufe) } }
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, niedrig ? 14 : 16)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
+    }
+
+    /// Genau so breit wie eine Bildhälfte.
+    private func haelfte<Inhalt: View>(@ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        ZStack(alignment: .top) {
+            Color.clear.frame(height: 1)
+            inhalt()
+        }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity)
     }
 
     /// Bei sehr großer Schrift zeigt `VergleichFoto` keine Wörter im Bild: Dann stehen sie hier darüber.
-    private func wort(_ seite: String, _ satz: String, _ farbe: Color) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+    private func wort(_ seite: String, _ satz: String, _ farbe: Color, _ stufe: Schrift) -> some View {
+        VStack(alignment: gross ? .leading : .center, spacing: 1) {
             if gross { Text(seite).schrift(.neben).foregroundStyle(Farbe.leise) }
-            Text(satz).schrift(.textStark).foregroundStyle(farbe)
+            Text(satz).schrift(stufe).foregroundStyle(farbe)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(seite): \(satz)")
     }
 
     private var knoepfe: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
             HauptKnopf(titel: T("scan.button"), aktion: pruefen)
             unten
         }
@@ -183,7 +206,7 @@ struct VergleichStart: View {
                           marken: marken, fuellt: true, lage: 0.3, schieber: true,
                           vergleichsName: T(stand.eigen ? "start.vergleich.eigen" : "start.vergleich"))
                 .overlay(alignment: .topLeading) {
-                    if !stand.eigen { FotoMarke(text: T("archiv.beispiel")).padding(12).allowsHitTesting(false) }
+                    if !stand.eigen { FotoMarke(text: T("archiv.beispiel"), hell: true).padding(12).allowsHitTesting(false) }
                 }
                 .accessibilityIdentifier("startVergleich")
         } else {

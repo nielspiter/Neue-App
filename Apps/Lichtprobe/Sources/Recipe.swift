@@ -128,6 +128,12 @@ enum AppRecipe {
     static let gratisProWoche = 5
     /// Beispielfoto auf dem Start und beim Ausprobieren: Hochformat, 2 Stufen zu dunkel, 2,5° schief.
     static let beispielFoto = "meer"
+    /// Dasselbe Meer für die neue Gestaltung: ebenso dunkel, aber mit tiefen Schatten und kräftiger Farbe statt grau.
+    static let beispielFotoNeu = "meer-satt"
+    /// Was Start und „Mit Beispielfoto ausprobieren“ gerade zeigen: immer dasselbe Foto.
+    static var beispielFotoGezeigt: String {
+        LookVariant.shown(UserDefaults.standard.string(forKey: LookVariant.storageKey) ?? "") == .bold ? beispielFotoNeu : beispielFoto
+    }
     /// Höchstzahl Fotos einer Serie.
     static let serieMax = 50
 }

@@ -89,7 +89,7 @@ struct RootView: View {
         gestartet = true
         if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto, ziel == "licht" {
             // `-beispielFoto <Name>`: anderes mitgeliefertes Foto.
-            let foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto)
+            let foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFotoGezeigt)
             Task { await pruefung.beispielLaden(foto) }
             return
         }
@@ -100,7 +100,7 @@ struct RootView: View {
         #if DEBUG
         if defaults.bool(forKey: "shotPrueft") {
             // Das Foto ist da und wird gemessen, ohne dass die Messung fertig wird.
-            pruefung.inArbeit = Bildwerk.ui(Bildwerk.verkleinert(Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto), kante: 1400))
+            pruefung.inArbeit = Bildwerk.ui(Bildwerk.verkleinert(Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFotoGezeigt), kante: 1400))
             pruefung.arbeitet = true
             return
         }

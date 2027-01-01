@@ -671,7 +671,7 @@ final class Pruefung {
         arbeitet = true
         inArbeit = nil
         ladefehler = false
-        await pruefen(foto ?? Bildwerk.beispiel(AppRecipe.beispielFoto), quelle: nil, istLive: false, beispiel: true, dieser: lauf)
+        await pruefen(foto ?? Bildwerk.beispiel(AppRecipe.beispielFotoGezeigt), quelle: nil, istLive: false, beispiel: true, dieser: lauf)
     }
 
     @discardableResult

@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreImage
 import SwiftUI
 import XCTest
 @testable import Lichtprobe
@@ -30,9 +31,28 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(anfang.eigen, "trägt die Marke „Beispiel“")
         let vorher = try XCTUnwrap(anfang.vorher), nachher = try XCTUnwrap(anfang.nachher)
         XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, nachher.size), "sonst passen die Hälften nicht aneinander")
-        XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, Bildwerk.beispiel(AppRecipe.beispielFoto).extent.size), "sonst liegt die Horizontlinie falsch")
+        XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, Bildwerk.beispiel(AppRecipe.beispielFotoNeu).extent.size), "sonst liegt die Horizontlinie falsch")
         let horizont = try XCTUnwrap(gemessen.horizont)
         XCTAssertGreaterThan(abs(horizont.grad), 1.5, "links muss die Linie sichtbar schief sein")
+    }
+
+    /// Das Beispiel der neuen Gestaltung ist dunkel, aber nicht grau: gleicher Befund wie bisher, tiefere Schatten. Nach dem Richten ist alles weg.
+    func testNeuesBeispielIstDunkelAberNichtFlau() throws {
+        func tiefe(_ bild: CIImage) -> Double { Raster.anteil(Bildwerk.labor.raster(bild).leuchtdichten(), 0.1) }
+        let alt = Bildwerk.beispiel(AppRecipe.beispielFoto), neu = Bildwerk.beispiel(AppRecipe.beispielFotoNeu)
+        let befunde: [Befund] = BefundRegeln.befunde(aus: Bildwerk.labor.messen(neu))
+        XCTAssertEqual(Set(befunde.map(\.art)), [.horizont, .dunkel])
+        XCTAssertLessThan(tiefe(neu), tiefe(alt) * 0.6)
+        let gerichtet = Bildwerk.labor.anwenden(Korrektur.vorschlag(fuer: befunde, mitFarbe: false), auf: neu)
+        XCTAssertFalse(BefundRegeln.befunde(aus: Bildwerk.labor.messen(gerichtet)).contains { $0.reparierbar })
+        // Das fertige Paar zeigt, was die App rechnet.
+        let fertig = try XCTUnwrap(Bildwerk.fertigesPaar(AppRecipe.beispielFotoNeu))
+        let gerechnet = try XCTUnwrap(Bildwerk.beispielPaar(AppRecipe.beispielFotoNeu, licht: 0, kante: 1200))
+        for (a, b) in [(fertig.vorher, gerechnet.vorher), (fertig.nachher, gerechnet.nachher)] {
+            let links = CIImage(cgImage: try XCTUnwrap(a.cgImage)), rechts = CIImage(cgImage: try XCTUnwrap(b.cgImage))
+            XCTAssertEqual(tiefe(links), tiefe(rechts), accuracy: 0.02)
+            XCTAssertEqual(LichtMass(Bildwerk.labor.raster(links)).median, LichtMass(Bildwerk.labor.raster(rechts)).median, accuracy: 0.03)
+        }
     }
 
     /// „Schräg richten“ klang wie das Gegenteil von „Gerade drehen“.

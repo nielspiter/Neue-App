@@ -27,4 +27,5 @@ Aufbau-Variante: eigene (Foto randlos, Vergleichslinie und fünf Streifen, kein 
 - Der Befund nennt zusätzlich „Dein Original bleibt, wie es war.“ Sonst bleibt er unverändert (gewann im Blindvergleich).
 - Kein Kamera-Zeichen im Knopf: Gradino nimmt keine Fotos auf.
 - Umschalten: Profil, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+- 1.1.2027: Eigenes Beispielfoto `meer-satt` (`AppRecipe.beispielFotoNeu`): Auf dem alten lag kein Schleier, die Datei selbst war gleichmäßig abgedunkelt und darum grau. Die Sätze stehen mittig unter ihrer Hälfte, „Beispiel“ dunkel auf Weiß.
 - 1.1.2027: Die Seite „Jetzt hell und gerade“ verlor am Gerät 0:3 (7,6:7,8) gegen den Vorher-Nachher-Schieber und wurde zurückgenommen.
