@@ -1,2 +1,2 @@
-[{"app":"Wortlaut","zweig":"claude/pruef-alt-wortlaut","fotos":true,"tests":"nein","namen":"05-zusammenfassung-neu"},
-{"app":"JagdKarte","zweig":"claude/pruef-alt-jagdkarte","fotos":true,"tests":"nein","namen":"02v-karte-vergleich"}]
+[{"app":"Wortlaut","zweig":"claude/pruef2-wortlaut","fotos":true,"tests":"ja","namen":"05-zusammenfassung-neu,05-zusammenfassung-neu-offen,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-ohne-stelle,05-zusammenfassung-neu-pl,05-zusammenfassung-neu-groesste-schrift,05-zusammenfassung-neu-dunkel"},
+{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":true,"tests":"ja","namen":"02v-karte-vergleich,02-karte-ohne-netz-neu,02-karte-viele-sitze-neu,02-karte-nacht-neu,02-karte-pl-neu,55-karte-kein-sitz-passt-vorhersage-neu,02-karte-dunkel-neu"}]
