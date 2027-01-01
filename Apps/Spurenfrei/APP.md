@@ -56,11 +56,11 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 Startseite und Ergebnis gibt es zusätzlich ohne Leinen und Beleg (`Sources/Views/BoldStart.swift`, Regeln `Sources/FoodArt.swift`). Start: Kamera-Kreis, darum bis zu vier
 gesuchte Lebensmittel mit Namen; ab fünf „+n“, ohne Allergene „Allergene wählen“. Ein Tipp auf Bild, Name oder „+n“ öffnet das Profil. Ergebnis (`Sources/Views/BoldResult.swift`):
 Der Teller antwortet. Oben „enthalten“ mit ganzen Lebensmitteln, darunter „Spur“ als Krümel (die Stufe steht immer über ihren Bildern, die untere in der Trennlinie; eine einzelne Reihe bekommt einen kleineren Kreis), „möglich“ mit „?“; passt nicht alles lesbar in den Kreis (mehr als zwei je Stufe,
-drei Stufen, lange Namen, größere Schrift), wird er zur Tafel mit allen Namen. „Kein Treffer“ und „unklar“: zuerst groß der Rat, dann Warnungen und Treffer anderer Personen, erst danach ein kleiner gestrichelter Kreis, bei „Kein Treffer“ mit den blassen gesuchten Lebensmitteln
-(„gesucht, nicht gefunden“); nie grün, nie ein Haken. Unklar trägt „?“ und „Besseres Foto machen“.
+drei Stufen, lange Namen, größere Schrift), wird er zur Tafel mit allen Namen. Unter dem Urteil steht genau ein großer Satz, alle übrigen Schutzsätze ruhig und im vollen Wortlaut in der Leiste über dem Produkt (`BoldWords`, `SafetyFoot`), immer ohne Rollen sichtbar. „Kein Treffer“ und „unklar“: dann Warnungen und Treffer anderer Personen, erst danach ein gestrichelter Kreis, bei „Kein Treffer“ mit den blassen gesuchten Lebensmitteln,
+darunter in Lesegröße „Gesucht und nicht gefunden: …“; nie grün, nie ein Haken. Unklar trägt „?“ und „Besseres Foto machen“.
 Zutatenliste, Fundstellen, weitere Allergene, Suchwörter, „Text berichtigen“, Herstellerangaben und die langen Hinweise liegen hinter der Produktzeile über dem Hauptknopf.
 Auf der Seite selbst bleiben: Urteil, Garantie-Hinweis, Treffer für andere Personen, geänderte Rezeptur, unvollständige Liste, fehlender Spurenhinweis, Gerichte der Speisekarte.
-„Keine Garantie“ steht genau einmal und immer im Kopf (bei „Kein Treffer“ in der Überschrift).
+„Keine Garantie“ steht genau einmal: bei „Kein Treffer“ in der Überschrift, sonst in der Leiste. Ein Beispiel-Ergebnis ist neben dem Produktnamen gekennzeichnet; „Weiterer Inhalt ↓“ erscheint nur, wenn wirklich etwas unter der Leiste liegt.
 Auf dem kleinen iPhone zeigt „Zuletzt geprüft“ Urteil und Trefferzahl in einer Zeile. Alle Schutzsätze, 112 und der Gratis-Umfang sind gleich.
 Die Bilder sind selbst gerechnet (`food_art.html`, `food_art.js`, `food_art.py`). Sellerie und eigene Einträge haben eine neutrale Scheibe, Kiwi ist gelb mit brauner Schale (kein Grün neben einem Urteil).
 Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Profil, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).

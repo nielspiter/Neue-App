@@ -197,7 +197,8 @@ struct CheckResultView: View {
                 // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
                 // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
                 report(.answer)
-                if isDemo { DemoPill() }
+                // Neue Gestaltung: Das Beispiel ist in der Produktzeile gekennzeichnet, dort wird es nie angeschnitten.
+                if isDemo && !isBold { DemoPill() }
             }
             // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“ in der Leiste.
             .reportsContentEnd()
@@ -217,7 +218,7 @@ struct CheckResultView: View {
         // Lauf 24 (AB2, Sicherheit): Hinweis, solange Begründungen unter der Kante liegen.
         // Lauf 25 (AE1): der Hinweis steht in der Fertig-Leiste über dem Knopf, nicht mehr schwebend über dem Text.
         // Lauf 28 (AK3/AK4): auch für anderen Inhalt unter der Leiste (Fußtext, weitere Karten).
-        .modifier(ReasonEdgeHint(more: $moreReasons, fade: CheckResultView.fadeHeight, barTop: isBold ? barTop : nil))
+        .modifier(ReasonEdgeHint(more: $moreReasons, fade: CheckResultView.fadeHeight, barTop: isBold ? barTop.map { $0 - CheckResultView.barTop } : nil))
         // Lauf 26 (AG3): feine Trennlinie unter der Kopfzeile „Prüfbericht“ – gescrollter Inhalt („ZUTATENLISTE“) klebte
         // ohne Kante am Titel (Bild 3-ergebnis-zutaten y ≈ 118–130). Gleiche Linie wie über der Knopfleiste.
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -233,7 +234,7 @@ struct CheckResultView: View {
                     .accessibilityHidden(true)
             }
         }
-        .safeAreaInset(edge: .bottom) { actions(proxy: proxy).reportsTop($barTop) }
+        .safeAreaInset(edge: .bottom) { actions(proxy: proxy) }
         }
     }
 
@@ -242,14 +243,24 @@ struct CheckResultView: View {
     @State private var moreReasons: ReasonEdgeHint.More = .nothing
     @State private var barTop: CGFloat?
 
+    /// Ruhige Schutzsätze und die Produktzeile. Gemessen wird ab hier, ohne „Weiterer Inhalt ↓“: Sonst hielte die Taste sich selbst fest.
+    private var boldFoot: some View {
+        let verdict: Verdict = AllergenCheck.verdict(for: current, profile: profile)
+        let words: BoldWords = CheckReport.boldWords(verdict, profile: profile, personName: person.isMe ? nil : person.name, theme: theme)
+        return VStack(alignment: .leading, spacing: CheckResultView.barSpacing) {
+            SafetyFoot(lines: words.quiet)
+            ReportRow(analysis: current, verdict: verdict, productName: current.product.name, isDemo: isDemo) { showsDetails = true }
+        }
+        .reportsTop($barTop)
+    }
+
     private func actions(proxy: ScrollViewProxy) -> some View {
         VStack(spacing: CheckResultView.barSpacing) {
             // Lauf 25 (AE1, Sicherheit): „Weitere Begründungen ↓“ in der Leiste selbst, über dem Fertig-Knopf.
             // Lauf 28 (AK3/AK4): „Weiterer Inhalt ↓“, wenn sonst etwas unter der Leiste weitergeht.
-            if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons) }
+            if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons, isBold: isBold) }
             if isBold {
-                ReportRow(analysis: current, verdict: AllergenCheck.verdict(for: current, profile: profile),
-                          productName: current.product.name) { showsDetails = true }
+                boldFoot
             }
             switch current.kind {
             case .dish, .menu:

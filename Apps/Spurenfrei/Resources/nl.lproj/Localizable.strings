@@ -505,7 +505,7 @@
 "home.food.hint" = "Opent je profiel, waar je je allergenen wijzigt.";
 "result.noguarantee" = "Geen garantie: recepten veranderen en de AI kan fouten maken.";
 "verdict.none.warning" = "Lees bij een ernstige allergie het etiket altijd zelf. Recepten veranderen en de AI kan fouten maken.";
-"verdict.none.mark" = "gezocht, niet gevonden";
+"result.demo" = "Voorbeeld (demo)";
 "result.row.places" = "Bekijk waar het staat";
 "result.row.list" = "Bekijk de gelezen lijst";
 "result.row.notes" = "Bekijk details";

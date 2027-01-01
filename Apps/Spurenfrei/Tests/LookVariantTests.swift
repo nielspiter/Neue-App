@@ -199,10 +199,45 @@ final class LookVariantTests: XCTestCase {
     func testSearchedCircleNamesEverything() {
         let mia: [FoodItem] = FoodItem.all(AllergyProfile(allergens: [.milk, .eggs, .peanuts]))
         let every: [FoodItem] = FoodItem.all(AllergyProfile(allergens: Allergen.allCases, custom: ["Kiwi"]))
-        XCTAssertFalse(SearchedCircle.namesInside(every))
         for item in mia { XCTAssertTrue(SearchedCircle.sentence(mia).contains(item.name)) }
         for item in every { XCTAssertTrue(SearchedCircle.sentence(every).contains(item.name)) }
-        XCTAssertLessThanOrEqual(SearchedCircle.diameter, 200)
+        XCTAssertLessThanOrEqual(SearchedCircle.narrow, 130, "kleines iPhone: der Satz darunter bleibt im ersten Bild")
+    }
+
+    /// Ein Hauptsatz, der Rest ruhig in der Leiste: Kein Schutzsatz fehlt, keiner ist gekürzt oder steht doppelt.
+    func testEverySafetySentenceIsKept() {
+        let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
+        let theme: Theme = AppRecipe.theme
+        func words(_ read: AllergenAnalysis) -> BoldWords {
+            CheckReport.boldWords(AllergenCheck.verdict(for: read, profile: profile), profile: profile, personName: nil, theme: theme)
+        }
+        let none = words(label(["Mais", "Salz"]))
+        let parts: [String] = [none.main].compactMap { $0 } + none.quiet
+        XCTAssertEqual(parts.joined(separator: " "), T("verdict.none.warning"))
+        XCTAssertEqual(parts.count, 2)
+
+        let found = words(label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten."))
+        XCTAssertEqual(found, BoldWords(main: T("bon.severe.note"), reason: nil, quiet: [T("result.noguarantee")]))
+
+        let partial = words(label(["Mais", "Salz"], readable: .partial))
+        XCTAssertEqual(partial, BoldWords(main: T("next.retake"), reason: T("verdict.unclear.unreadable"), quiet: [T("result.noguarantee")]))
+
+        let possible: Verdict = verdict([hit(.soy, .possible)], level: .unclear, severe: false)
+        let maybe = CheckReport.boldWords(possible, profile: profile, personName: nil, theme: theme)
+        XCTAssertEqual(maybe.main, AllergenCheck.nextStep(possible, personName: nil))
+        XCTAssertEqual(maybe.quiet, [T("verdict.unclear.sub"), T("result.noguarantee")])
+    }
+
+    /// „Kein Treffer“ hat in jeder Sprache genau zwei Sätze: den Rat und den Grund.
+    func testTheWarningSplitsInEveryLanguage() throws {
+        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let text: String = bundle.localizedString(forKey: "verdict.none.warning", value: nil, table: nil)
+            let parts = BoldWords.split(text)
+            XCTAssertFalse(parts.rest.isEmpty, code)
+            XCTAssertEqual(parts.lead + " " + parts.rest, text, code)
+        }
     }
 
     /// Ist die Liste nur zum Teil gelesen, sagt das die erste Seite, nicht erst die zweite Ebene.
@@ -231,7 +266,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(ReportRow.title(productName: ""), T("result.title"))
     }
 
-    /// „Keine Garantie“ steht je Bildschirm genau einmal: in der Überschrift („Kein Treffer“) oder als Zeile im Kopf.
+    /// „Keine Garantie“ steht je Bildschirm genau einmal: in der Überschrift („Kein Treffer“) oder ruhig in der Leiste.
     func testGuaranteeStandsExactlyOnce() {
         let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)
         let hit = AllergenCheck.verdict(for: label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten."), profile: profile)

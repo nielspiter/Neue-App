@@ -505,7 +505,7 @@
 "home.food.hint" = "Apre il profilo, dove cambi i tuoi allergeni.";
 "result.noguarantee" = "Nessuna garanzia: le ricette cambiano e l’IA può sbagliare.";
 "verdict.none.warning" = "Con un’allergia grave leggi sempre tu l’etichetta. Le ricette cambiano e l’IA può sbagliare.";
-"verdict.none.mark" = "cercato, non trovato";
+"result.demo" = "Esempio (demo)";
 "result.row.places" = "Vedi dove compare";
 "result.row.list" = "Vedi l’elenco letto";
 "result.row.notes" = "Vedi i dettagli";

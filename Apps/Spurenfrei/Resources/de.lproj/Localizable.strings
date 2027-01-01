@@ -505,7 +505,7 @@
 "home.food.hint" = "Öffnet das Profil, dort änderst du deine Allergene.";
 "result.noguarantee" = "Keine Garantie: Rezepturen ändern sich, die KI kann Fehler machen.";
 "verdict.none.warning" = "Bei schwerer Allergie das Etikett immer selbst lesen. Rezepturen ändern sich, die KI kann Fehler machen.";
-"verdict.none.mark" = "gesucht, nicht gefunden";
+"result.demo" = "Beispiel (Demo)";
 "result.row.places" = "Fundstellen ansehen";
 "result.row.list" = "Gelesene Liste ansehen";
 "result.row.notes" = "Einzelheiten ansehen";

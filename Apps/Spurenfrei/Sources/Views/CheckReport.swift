@@ -1367,8 +1367,8 @@ struct CheckReport: View {
 
 // MARK: Neue Gestaltung
 
-/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil mit Garantie-Hinweis, dann der Teller
-/// mit den Treffern, ohne Treffer zuerst Rat und Warnungen, dann der Kreis. Zweite Ebene
+/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil, ein Hauptsatz, dann der Teller mit den Treffern, ohne Treffer
+/// zuerst die Warnungen zu anderen Personen, dann der Kreis. Die übrigen Schutzsätze stehen in der Leiste (`SafetyFoot`). Zweite Ebene
 /// (`boldDetails`, hinter der Produktzeile): gelesene Liste, Fundstellen, weitere Allergene, Suchwörter, berichtigen, lange Hinweise.
 private extension CheckReport {
     var boldAnswer: some View {
@@ -1376,10 +1376,11 @@ private extension CheckReport {
         let plate: ResultPlate = ResultPlate.of(verdict)
         return VStack(alignment: .leading, spacing: 12) {
             boldHead
-            // Mit Treffern gibt der Teller die Antwort. Ohne Treffer kommen Rat und Warnungen zuerst und der Kreis danach: Auf dem
+            // Mit Treffern gibt der Teller die Antwort. Ohne Treffer kommen Warnungen zuerst und der Kreis danach: Auf dem
             // kleinen iPhone lag „Für dich: nicht geeignet“ sonst unter der Leiste, und der Kreis wirkte wie eine Entwarnung.
-            if plate == .foods { FoodPlate(verdict: verdict) } else { boldAdvice(plate) }
-            if showsNextStep && !verdict.hits.isEmpty { nextStepLine }
+            if plate == .foods { FoodPlate(verdict: verdict) }
+            // Bei „unklar“ ist der nächste Schritt schon der Hauptsatz.
+            if showsNextStep && !verdict.hits.isEmpty && verdict.level != .unclear { nextStepLine }
             if let open = CheckReport.openListText(verdict: verdict, analysis: analysis) { boldOpenList(open) }
             if CheckReport.showsNoTracesHint(verdict: verdict, analysis: analysis) { noTracesLine }
             ForEach(flagged) { other in
@@ -1392,7 +1393,8 @@ private extension CheckReport {
     }
 
     var boldHead: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let words: BoldWords = CheckReport.boldWords(verdict, profile: profile, personName: personName, theme: theme)
+        return VStack(alignment: .leading, spacing: 4) {
             VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
                           includesReadNote: false, showsSymbol: verdict.level != .nothingFound)
             if CheckReport.showsReadNote(verdict, readFor: readFor) {
@@ -1400,26 +1402,16 @@ private extension CheckReport {
                          showsTime: CheckReport.readNoteShowsTime)
             }
             if CheckReport.showsChangeNotice(changes) { changeNotice }
-            if let reason = CheckReport.boldReasonText(verdict, profile: profile, personName: personName, theme: theme) {
+            if let main = words.main { BigWarning(text: main) }
+            if let reason = words.reason {
                 Text(reason)
                     .font(theme.font(.body))
-                    .foregroundStyle(BoldLook.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if CheckReport.showsHitGuarantee(verdict) {
-                Text(T("result.noguarantee"))
-                    .font(theme.font(.body, weight: .bold))
                     .foregroundStyle(BoldLook.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
-    }
-
-    func boldAdvice(_ plate: ResultPlate) -> some View {
-        let text: String = plate == .noHit ? T("verdict.none.warning") : AllergenCheck.nextStep(verdict, personName: personName)
-        return BigWarning(text: text)
     }
 
     @ViewBuilder
@@ -1534,6 +1526,21 @@ extension CheckReport {
         if verdict.level == .nothingFound { return nil }
         if showsSevereNote(verdict) && verdict.avoid { return T("bon.severe.note") }
         return reason(verdict, profile: profile, personName: personName, theme: theme)
+    }
+
+    /// Rangfolge der Schutzsätze, jeder im vollen Wortlaut: ein Hauptsatz unter dem Urteil, bei „unklar“ ohne Treffer darunter der
+    /// Grund, alles Übrige in der Leiste (`SafetyFoot`), wo es auch beim Rollen stehen bleibt.
+    static func boldWords(_ verdict: Verdict, profile: AllergyProfile, personName: String?, theme: Theme) -> BoldWords {
+        if verdict.level == .nothingFound {
+            let parts: (lead: String, rest: String) = BoldWords.split(T("verdict.none.warning"))
+            return BoldWords(main: parts.lead, reason: nil, quiet: parts.rest.isEmpty ? [] : [parts.rest])
+        }
+        let reason: String? = boldReasonText(verdict, profile: profile, personName: personName, theme: theme)
+        let guarantee: [String] = showsHitGuarantee(verdict) ? [T("result.noguarantee")] : []
+        guard verdict.level == .unclear else { return BoldWords(main: reason, reason: nil, quiet: guarantee) }
+        let step: String = AllergenCheck.nextStep(verdict, personName: personName)
+        if verdict.hits.isEmpty { return BoldWords(main: step, reason: reason, quiet: guarantee) }
+        return BoldWords(main: step, reason: nil, quiet: [reason].compactMap { $0 } + guarantee)
     }
 
     /// Treffer, aber die Liste ist nicht ganz geprüft: Es kann mehr drin sein. Die Lücke im Text steht erst in der zweiten Ebene,
@@ -1766,6 +1773,8 @@ struct ReasonEdgeHint: ViewModifier {
 struct ReasonMoreButton: View {
     let proxy: ScrollViewProxy
     var more: ReasonEdgeHint.More = .reasons
+    /// Neue Gestaltung: als kleine Taste statt als lose Zeile. Sie erscheint nur bei langem Inhalt.
+    var isBold = false
 
     var body: some View {
         Button {
@@ -1779,8 +1788,11 @@ struct ReasonMoreButton: View {
         } label: {
             Text(ReasonEdgeHint.hintText(for: more))
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: ReasonEdgeHint.buttonHeight)
+                .foregroundStyle(isBold ? BoldLook.ink : Palette.ink)
+                .padding(.horizontal, isBold ? 16 : 0)
+                .frame(minHeight: ReasonEdgeHint.buttonHeight)
+                .background(Capsule().fill(isBold ? BoldLook.fill : Color.clear))
+                .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

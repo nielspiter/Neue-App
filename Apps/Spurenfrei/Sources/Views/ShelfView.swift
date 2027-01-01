@@ -677,10 +677,10 @@ struct CheckDetailView: View {
         // Lauf 24 (AB2, Sicherheit): wie nach dem Foto der Hinweis auf weitere Begründungen über der Menüleiste.
         // Lauf 25 (AE1): als eigene Leiste unter dem Inhalt (nie über dem Text), nur solange Begründungen darunter liegen.
         // Lauf 28 (AK3/AK4): auch, solange anderer Inhalt darunter liegt („Weiterer Inhalt ↓“).
-        .modifier(ReasonEdgeHint(more: $moreReasons, barTop: isBold ? barTop : nil))
+        .modifier(ReasonEdgeHint(more: $moreReasons, barTop: isBold ? barTop.map { $0 - CheckDetailView.boldBarEdge } : nil))
         .safeAreaInset(edge: .bottom) {
             if isBold {
-                boldBar(proxy).reportsTop($barTop)
+                boldBar(proxy)
             } else if moreReasons != .nothing {
                 ReasonMoreButton(proxy: proxy, more: moreReasons)
                     .padding(.horizontal, AppLayout.edge)
@@ -769,17 +769,26 @@ struct CheckDetailView: View {
         }
     }
 
-    /// Neue Gestaltung: Zeile zur zweiten Ebene, immer sichtbar über der Menüleiste.
+    static let boldBarEdge: CGFloat = 6
+
+    /// Neue Gestaltung: ruhige Schutzsätze und Zeile zur zweiten Ebene, immer sichtbar über der Menüleiste.
     @ViewBuilder
     private func boldBar(_ proxy: ScrollViewProxy) -> some View {
         if let analysis = check.analysis {
+            let verdict: Verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
+            let words: BoldWords = CheckReport.boldWords(verdict, profile: person.profile, personName: person.isMe ? nil : person.name,
+                                                         theme: theme)
             VStack(spacing: 4) {
-                if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons) }
-                ReportRow(analysis: analysis, verdict: AllergenCheck.verdict(for: analysis, profile: person.profile),
-                          productName: check.productName) { showsDetails = true }
+                if moreReasons != .nothing { ReasonMoreButton(proxy: proxy, more: moreReasons, isBold: true) }
+                // Wie im Ergebnis nach dem Foto: gemessen ohne „Weiterer Inhalt ↓“.
+                VStack(alignment: .leading, spacing: 4) {
+                    SafetyFoot(lines: words.quiet)
+                    ReportRow(analysis: analysis, verdict: verdict, productName: check.productName) { showsDetails = true }
+                }
+                .reportsTop($barTop)
             }
             .padding(.horizontal, AppLayout.edge)
-            .padding(.vertical, 6)
+            .padding(.vertical, CheckDetailView.boldBarEdge)
             .background(BoldLook.ground)
             .overlay(alignment: .top) {
                 Rectangle()

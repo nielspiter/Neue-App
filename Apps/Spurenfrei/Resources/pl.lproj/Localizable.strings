@@ -505,7 +505,7 @@
 "home.food.hint" = "Otwiera profil, w którym zmienisz alergeny.";
 "result.noguarantee" = "Bez gwarancji: receptury się zmieniają, a AI może się mylić.";
 "verdict.none.warning" = "Przy ciężkiej alergii zawsze czytaj etykietę samodzielnie. Receptury się zmieniają, a AI może się mylić.";
-"verdict.none.mark" = "szukano, nie znaleziono";
+"result.demo" = "Przykład (demo)";
 "result.row.places" = "Zobacz, gdzie to jest";
 "result.row.list" = "Zobacz odczytaną listę";
 "result.row.notes" = "Zobacz szczegóły";

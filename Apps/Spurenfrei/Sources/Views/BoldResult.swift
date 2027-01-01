@@ -158,82 +158,74 @@ struct FoodPlate: View {
     }
 }
 
-/// „Kein Treffer“: kleiner gestrichelter Kreis, darin blass, wonach gesucht wurde. Kein Haken, kein Grün;
-/// er steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
+/// „Kein Treffer“: gestrichelter Kreis mit den blassen gesuchten Lebensmitteln, darunter in Lesegröße alles, wonach gesucht wurde.
+/// Kein Haken, kein Grün; er steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
 struct SearchedCircle: View {
     @Environment(\.theme) private var theme
-    /// Wächst mit der Schrift, damit das Wort im Kreis lesbar bleibt.
-    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
     let items: [FoodItem]
 
-    static let diameter: CGFloat = 196
+    static let wide: CGFloat = 208
+    /// Auf schmalen iPhones, damit auch der Satz darunter ins erste Bild passt.
+    static let narrow: CGFloat = 128
     static let most = 3
-
-    /// Namen stehen im Kreis, wenn es höchstens drei kurze sind; sonst alle als Satz darunter.
-    static func namesInside(_ items: [FoodItem]) -> Bool {
-        guard items.count <= most else { return false }
-        return items.allSatisfy { $0.name.count <= (items.count == 1 ? 16 : 9) }
-    }
 
     static func sentence(_ items: [FoodItem]) -> String {
         T("verdict.none.searched", items.map(\.name).joined(separator: ", "))
     }
 
-    var body: some View {
-        let isInside: Bool = SearchedCircle.namesInside(items)
-        VStack(spacing: 10) {
-            circle(isInside)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(SearchedCircle.sentence(items))
-                .accessibilityHidden(!isInside)
-            if !isInside {
-                Text(SearchedCircle.sentence(items))
-                    .font(theme.font(.body))
-                    .foregroundStyle(BoldLook.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 4)
+    /// Bildgröße im Kreis: eins groß, zwei nebeneinander, drei als Dreieck.
+    static func picture(_ count: Int, diameter: CGFloat) -> CGFloat {
+        if count == 1 { return diameter * 0.5 }
+        return diameter * (count == 2 ? 0.36 : 0.33)
     }
 
-    private func circle(_ isInside: Bool) -> some View {
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            content(SearchedCircle.wide).frame(minWidth: 345, idealWidth: 345, maxWidth: .infinity)
+            content(SearchedCircle.narrow).frame(idealWidth: 200, maxWidth: .infinity)
+        }
+    }
+
+    private func content(_ diameter: CGFloat) -> some View {
+        VStack(spacing: 10) {
+            circle(diameter).accessibilityHidden(true)
+            Text(SearchedCircle.sentence(items))
+                .font(theme.font(.body))
+                .foregroundStyle(BoldLook.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func circle(_ diameter: CGFloat) -> some View {
         let shown: [FoodItem] = Array(items.prefix(SearchedCircle.most))
         let more: Int = items.count - shown.count
-        let picture: CGFloat = shown.count == 1 ? 64 : (shown.count == 2 ? 54 : 40)
-        let width: CGFloat = shown.count == 1 ? 140 : (shown.count == 2 ? 74 : 55)
-        return VStack(spacing: 8 * unit) {
-            HStack(alignment: .top, spacing: 3 * unit) {
-                ForEach(shown) { item in
-                    VStack(spacing: 2) {
-                        FoodPicture(image: item.image, size: picture * unit, hasBack: false)
-                            .saturation(0.55)
-                            .opacity(0.55)
-                        if isInside {
-                            Text(item.name)
-                                .font(.system(size: 13 * unit, weight: .semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
-                        }
-                    }
-                    .frame(width: width * unit)
-                }
-            }
+        let size: CGFloat = SearchedCircle.picture(shown.count, diameter: diameter)
+        let isTriangle: Bool = shown.count == 3
+        let top: [FoodItem] = isTriangle ? Array(shown.prefix(1)) : shown
+        let bottom: [FoodItem] = isTriangle ? Array(shown.dropFirst()) : []
+        return VStack(spacing: 2) {
+            pictures(top, size: size)
+            if !bottom.isEmpty { pictures(bottom, size: size) }
             if more > 0 {
-                Text(verbatim: "+\(more)").font(.system(size: 14 * unit, weight: .semibold))
+                Text(verbatim: "+\(more)")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(BoldLook.muted)
             }
-            Text(T("verdict.none.mark"))
-                .font(.system(size: 13 * unit, weight: .medium))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .frame(width: 128 * unit)
         }
-        .foregroundStyle(BoldLook.muted)
-        .frame(width: SearchedCircle.diameter * unit, height: SearchedCircle.diameter * unit)
+        .frame(width: diameter, height: diameter)
         .background(Circle().fill(BoldLook.fill))
-        .overlay(DashedRing(color: Palette.blueGrey))
+        .overlay(DashedRing(color: Palette.blueGrey, width: 3))
+    }
+
+    private func pictures(_ foods: [FoodItem], size: CGFloat) -> some View {
+        HStack(spacing: size * 0.16) {
+            ForEach(foods) { item in
+                FoodPicture(image: item.image, size: size, hasBack: false)
+                    .saturation(0.6)
+                    .opacity(0.65)
+            }
+        }
     }
 }
 
@@ -243,10 +235,17 @@ struct QuestionCircle: View {
     let tone: VerdictTone
 
     var body: some View {
-        let size: CGFloat = 132 * unit
-        VStack(spacing: 4 * unit) {
+        ViewThatFits(in: .horizontal) {
+            circle(152).frame(minWidth: 345, idealWidth: 345, maxWidth: .infinity)
+            circle(116).frame(idealWidth: 200, maxWidth: .infinity)
+        }
+    }
+
+    private func circle(_ diameter: CGFloat) -> some View {
+        let size: CGFloat = diameter * unit
+        return VStack(spacing: 4 * unit) {
             Image(systemName: FindingStatus.possible.symbol)
-                .font(.system(size: 46 * unit, weight: .bold))
+                .font(.system(size: diameter * 0.35 * unit, weight: .bold))
                 .accessibilityHidden(true)
             // Ohne gewählte Allergene ist nicht das Etikett unklar, es fehlt die Auswahl.
             if tone != .neutral {
@@ -257,8 +256,6 @@ struct QuestionCircle: View {
         .frame(width: size, height: size)
         .background(Circle().fill(tone == .neutral ? BoldLook.fill : tone.tint))
         .overlay(DashedRing(color: tone.symbolColor))
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 }
@@ -266,9 +263,44 @@ struct QuestionCircle: View {
 /// Gestrichelter Rand ganz innerhalb des Kreises.
 private struct DashedRing: View {
     let color: Color
+    var width: CGFloat = 4
 
     var body: some View {
-        Circle().strokeBorder(color, style: StrokeStyle(lineWidth: 4, dash: [11, 7]))
+        Circle().strokeBorder(color, style: StrokeStyle(lineWidth: width, dash: [11, 7]))
+    }
+}
+
+/// Was auf der Ergebnisseite gesagt wird, nach Rang. Zusammen sind es immer alle Schutzsätze im vollen Wortlaut.
+struct BoldWords: Equatable {
+    /// Der eine große Satz unter dem Urteil.
+    var main: String?
+    /// Grund darunter, nur bei „unklar“ ohne Treffer.
+    var reason: String?
+    /// Übrige Hinweise, ruhig in der Leiste.
+    var quiet: [String]
+
+    /// Erster Satz und Rest; ohne zweiten Satz bleibt alles vorn.
+    static func split(_ text: String) -> (lead: String, rest: String) {
+        guard let end = text.range(of: ". ") else { return (text, "") }
+        let lead: String = String(text[..<end.lowerBound]) + "."
+        return (lead, String(text[end.upperBound...]))
+    }
+}
+
+/// Die übrigen Schutzsätze über der Produktzeile: ruhig, aber in voller Textfarbe, ohne Rollen und auf jeder Höhe der Seite zu lesen.
+struct SafetyFoot: View {
+    @Environment(\.theme) private var theme
+    let lines: [String]
+
+    var body: some View {
+        if !lines.isEmpty {
+            Text(lines.joined(separator: " "))
+                .font(theme.font(.callout))
+                .foregroundStyle(BoldLook.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("result.safety")
+        }
     }
 }
 
@@ -346,6 +378,8 @@ struct ReportRow: View {
     let analysis: AllergenAnalysis
     let verdict: Verdict
     let productName: String
+    /// Beispiel-Ergebnis: steht neben dem Namen, immer ganz sichtbar.
+    var isDemo = false
     let action: () -> Void
 
     static func title(productName: String) -> String {
@@ -367,10 +401,20 @@ struct ReportRow: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(ReportRow.title(productName: productName))
-                        .font(theme.font(.body, weight: .semibold))
-                        .foregroundStyle(BoldLook.ink)
-                        .lineLimit(2)
+                    if isDemo {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                name
+                                demoMark
+                            }
+                            VStack(alignment: .leading, spacing: 1) {
+                                name
+                                demoMark
+                            }
+                        }
+                    } else {
+                        name
+                    }
                     Text(ReportRow.detail(analysis, verdict: verdict))
                         .font(theme.font(.subheadline))
                         .foregroundStyle(BoldLook.muted)
@@ -389,6 +433,19 @@ struct ReportRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("result.details")
+    }
+
+    private var name: some View {
+        Text(ReportRow.title(productName: productName))
+            .font(theme.font(.body, weight: .semibold))
+            .foregroundStyle(BoldLook.ink)
+            .lineLimit(2)
+    }
+
+    private var demoMark: some View {
+        Text(T("result.demo"))
+            .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(Palette.amberInk)
     }
 }
 
