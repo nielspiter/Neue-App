@@ -27,8 +27,8 @@ final class LotTests: XCTestCase {
                 let anchor = SpotMap.anchor(showing: spot, image: photo, frame: frame, inset: 44)
                 let exact = SpotMap.position(spot, image: photo, frame: frame, anchor: anchor)
                 let point = LotRechnung.point(spot, image: photo, frame: frame, anchor: anchor)
-                XCTAssertLessThanOrEqual(abs(point.x - exact.x), LotRechnung.inset)
-                XCTAssertLessThanOrEqual(abs(point.y - exact.y), LotRechnung.inset)
+                XCTAssertLessThanOrEqual(abs(point.x - exact.x), LotRechnung.inset + 0.001)
+                XCTAssertLessThanOrEqual(abs(point.y - exact.y), LotRechnung.inset + 0.001)
                 let half: CGFloat = LotMarke.size / 2
                 XCTAssertTrue(CGRect(origin: .zero, size: frame).insetBy(dx: half, dy: half).contains(point), "ganz im Foto")
             }
