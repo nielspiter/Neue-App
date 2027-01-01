@@ -135,6 +135,20 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(again.entries, backup.entries)
     }
 
+    /// Früher fehlte ein unlesbarer Befund ohne ein Wort, oder es hieß sogar „Alles war schon da“.
+    func testUnreadableCheckInBackupIsReported() throws {
+        var backup = Backup()
+        backup.checks = [Backup.Check(id: UUID(), date: Date(timeIntervalSince1970: 1_776_000_000), mode: "lawn", spot: "", headline: "",
+                                      analysis: Data("kaputt".utf8), photo: nil)]
+        let store = try makeStore()
+        let counts = try backup.restore(into: store.mainContext)
+        XCTAssertEqual(counts.checks, 0)
+        XCTAssertEqual(counts.unreadable, 1)
+        XCTAssertEqual(counts.message, T("backup.unreadable", 1))
+        XCTAssertEqual(Backup.Counts().message, T("backup.nothing"))
+        XCTAssertEqual(Backup.Counts(checks: 2, unreadable: 1).message, T("backup.done", 2, 0) + " " + T("backup.unreadable", 1))
+    }
+
     // MARK: Mitteilung
 
     /// Früher fiel die Mitteilung des Tages aus, wenn jemand die App am Ersten vor 9 Uhr öffnete.

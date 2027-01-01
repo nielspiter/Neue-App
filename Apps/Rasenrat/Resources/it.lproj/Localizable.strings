@@ -264,6 +264,7 @@
 "backup.footer" = "Un file con controlli, foto, diario e dati. Conservalo in File o iCloud Drive; l’app non lo carica da nessuna parte. Il ripristino aggiunge ciò che manca; su un nuovo iPhone valgono superficie e dati del backup.";
 "backup.failed" = "Questo file non è un backup di Rasenrat.";
 "backup.nothing" = "Tutto il contenuto del backup era già presente.";
+"backup.unreadable" = "Controlli non leggibili: %d. Conserva il backup e riprova dopo il prossimo aggiornamento dell’app.";
 "backup.done" = "Ripristinato: %d controlli e %d voci del diario.";
 "share.finding.title" = "Controllo del prato del %@";
 "share.finding.spot" = "Zona: %@";

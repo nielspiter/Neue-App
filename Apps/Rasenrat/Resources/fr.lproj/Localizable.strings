@@ -264,6 +264,7 @@
 "backup.footer" = "Un fichier avec analyses, photos, journal et réglages. Garde-le dans Fichiers ou iCloud Drive ; l’app ne l’envoie nulle part. La restauration ajoute ce qui manque ; sur un nouvel iPhone, la surface et les réglages de la sauvegarde s’appliquent.";
 "backup.failed" = "Ce fichier n’est pas une sauvegarde Rasenrat.";
 "backup.nothing" = "Tout le contenu de la sauvegarde était déjà là.";
+"backup.unreadable" = "Analyses illisibles : %d. Garde la sauvegarde et réessaie après la prochaine mise à jour de l’app.";
 "backup.done" = "Restauré : %d analyses et %d entrées du journal.";
 "share.finding.title" = "Analyse du gazon du %@";
 "share.finding.spot" = "Zone : %@";

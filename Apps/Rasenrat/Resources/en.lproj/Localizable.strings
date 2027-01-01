@@ -264,6 +264,7 @@
 "backup.footer" = "One file with findings, photos, diary and details. Keep it in Files or iCloud Drive; the app uploads it nowhere. Restoring adds what is missing; on a new iPhone, the area and details from the backup apply.";
 "backup.failed" = "This file is not a Rasenrat backup.";
 "backup.nothing" = "Everything in the backup was already here.";
+"backup.unreadable" = "Checks that could not be read: %d. Keep the backup and try again after the next app update.";
 "backup.done" = "Restored: %d checks and %d diary entries.";
 "share.finding.title" = "Lawn check from %@";
 "share.finding.spot" = "Spot: %@";

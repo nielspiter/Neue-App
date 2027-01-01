@@ -264,6 +264,7 @@
 "backup.footer" = "Een bestand met controles, foto’s, dagboek en gegevens. Bewaar het in Bestanden of iCloud Drive; de app uploadt het nergens. Bij het terugzetten komt erbij wat ontbreekt; op een nieuwe iPhone gelden oppervlakte en gegevens uit de reservekopie.";
 "backup.failed" = "Dit bestand is geen reservekopie van Rasenrat.";
 "backup.nothing" = "Alles uit de reservekopie stond er al.";
+"backup.unreadable" = "Controles die niet te lezen zijn: %d. Bewaar de reservekopie en probeer het na de volgende app-update opnieuw.";
 "backup.done" = "Teruggezet: %d controles en %d dagboeknotities.";
 "share.finding.title" = "Gazoncontrole van %@";
 "share.finding.spot" = "Plek: %@";

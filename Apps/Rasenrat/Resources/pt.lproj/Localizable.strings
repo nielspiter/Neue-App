@@ -264,6 +264,7 @@
 "backup.footer" = "Um ficheiro com verificações, fotos, diário e dados. Guarda-o em Ficheiros ou no iCloud Drive; a app não o envia para lado nenhum. Ao restaurar, junta-se o que falta; num iPhone novo valem a área e os dados da cópia.";
 "backup.failed" = "Este ficheiro não é uma cópia do Rasenrat.";
 "backup.nothing" = "Tudo o que está na cópia já cá estava.";
+"backup.unreadable" = "Verificações que não foi possível ler: %d. Guarda a cópia e tenta de novo depois da próxima atualização da app.";
 "backup.done" = "Restaurado: %d verificações e %d entradas do diário.";
 "share.finding.title" = "Verificação do relvado de %@";
 "share.finding.spot" = "Zona: %@";

@@ -264,6 +264,7 @@
 "backup.footer" = "Jeden plik z kontrolami, zdjęciami, dziennikiem i danymi. Trzymaj go w Plikach lub iCloud Drive; aplikacja nigdzie go nie wysyła. Przywracanie dodaje to, czego brakuje; na nowym iPhonie obowiązują powierzchnia i dane z kopii.";
 "backup.failed" = "Ten plik nie jest kopią Rasenrat.";
 "backup.nothing" = "Wszystko z kopii już tu było.";
+"backup.unreadable" = "Kontrole, których nie udało się odczytać: %d. Zachowaj kopię i spróbuj ponownie po następnej aktualizacji aplikacji.";
 "backup.done" = "Przywrócono: kontrole: %d, wpisy w dzienniku: %d.";
 "share.finding.title" = "Kontrola trawnika, %@";
 "share.finding.spot" = "Miejsce: %@";

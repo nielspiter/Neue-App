@@ -351,7 +351,21 @@ struct Backup: Codable, Equatable {
         var checks = 0
         var marks = 0
         var entries = 0
+        /// Befunde, die in der Datei stehen, sich aber nicht lesen lassen. Sie fehlen danach, also sagt die App es.
+        var unreadable = 0
         var total: Int { checks + marks + entries }
+
+        /// Was nach dem Wiederherstellen zu sagen ist.
+        var message: String {
+            var parts: [String] = []
+            if total > 0 {
+                parts.append(T("backup.done", checks, marks + entries))
+            } else if unreadable == 0 {
+                parts.append(T("backup.nothing"))
+            }
+            if unreadable > 0 { parts.append(T("backup.unreadable", unreadable)) }
+            return parts.joined(separator: " ")
+        }
     }
 
     enum Failure: Error { case notOurs }
@@ -420,7 +434,10 @@ struct Backup: Codable, Equatable {
         let haveMarks = Set(try context.fetch(FetchDescriptor<CareMark>()).map(\.key))
         let haveEntries = Set(try context.fetch(FetchDescriptor<DiaryEntry>()).map(\.id))
         for item in checks where !haveChecks.contains(item.id) {
-            guard let data = item.analysis, var analysis = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else { continue }
+            guard let data = item.analysis, var analysis = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else {
+                counts.unreadable += 1
+                continue
+            }
             // Eine Datei kann von überall kommen: immer neu aufräumen.
             analysis.checkedBy = nil
             let check = LawnCheck(analysis: analysis, mode: CheckMode(rawValue: item.mode) ?? .lawn, spot: item.spot, photo: item.photo)

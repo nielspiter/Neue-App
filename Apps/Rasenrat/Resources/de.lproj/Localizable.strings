@@ -264,6 +264,7 @@
 "backup.footer" = "Eine Datei mit Befunden, Fotos, Tagebuch und Angaben. Leg sie in „Dateien“ oder iCloud Drive ab; die App lädt sie nirgends hoch. Beim Wiederherstellen kommt dazu, was fehlt; auf einem neuen iPhone gelten Fläche und Angaben aus der Sicherung.";
 "backup.failed" = "Diese Datei ist keine Rasenrat-Sicherung.";
 "backup.nothing" = "Alles aus der Sicherung war schon da.";
+"backup.unreadable" = "Nicht lesbare Befunde: %d. Heb die Sicherung auf und versuch es nach dem nächsten App-Update noch einmal.";
 "backup.done" = "Wiederhergestellt: %d Befunde und %d Tagebuch-Einträge.";
 "share.finding.title" = "Rasen-Befund vom %@";
 "share.finding.spot" = "Stelle: %@";

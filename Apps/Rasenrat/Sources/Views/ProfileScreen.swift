@@ -215,7 +215,7 @@ struct ProfileScreen: View {
         }
         profile = LawnProfile(answers: OnboardingStore.load())
         Achievements.evaluate(context: context, badges: badges)
-        restoreMessage = counts.total == 0 ? T("backup.nothing") : T("backup.done", counts.checks, counts.marks + counts.entries)
+        restoreMessage = counts.message
     }
 
     private func deleteAll() {
