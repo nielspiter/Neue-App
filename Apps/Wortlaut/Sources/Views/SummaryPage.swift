@@ -124,7 +124,7 @@ struct SummaryPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             lead
-            if !typeSize.isAccessibilitySize || plan.lead == nil { CheckNote().padding(.top, 14) }
+            if showsNote && !noteFollowsTasks { CheckNote().padding(.top, 14) }
             if !plan.moreOpen.isEmpty {
                 heading(T("summary.alsoOpen")).padding(.top, 30)
                 ForEach(Array(plan.moreOpen.enumerated()), id: \.offset) { _, task in openRow(task) }
@@ -135,9 +135,18 @@ struct SummaryPage: View {
                 }
                 .padding(.top, plan.moreOpen.isEmpty ? 10 : 0)
             }
+            if showsNote && noteFollowsTasks { CheckNote().padding(.top, 12) }
             if !plan.points.isEmpty { points.padding(.top, 32) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var showsNote: Bool { !typeSize.isAccessibilitySize || plan.lead == nil }
+
+    /// Der Rat trennt keine Aufgabenliste; er folgt auf sie, solange er sicher im ersten Bild bleibt.
+    private var noteFollowsTasks: Bool {
+        guard !typeSize.isAccessibilitySize, plan.moreOpen.isEmpty else { return false }
+        return plan.done.count <= (plan.lead == nil ? 4 : 1)
     }
 
     // MARK: Oben
