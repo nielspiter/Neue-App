@@ -23,7 +23,7 @@
 "q.allergies.lactose" = "Lactose";
 "q.allergies.nuts" = "Noten";
 "q.allergies.eggs" = "Eieren";
-"q.allergies.fish" = "Vis en schaaldieren";
+"q.allergies.fish" = "Vis en zeevruchten";
 "q.servings.title" = "Voor hoeveel mensen kook je meestal?";
 "q.servings.1" = "Alleen voor mezelf";
 "q.servings.2" = "Met z'n tweeën";

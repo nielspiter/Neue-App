@@ -65,7 +65,7 @@
 "scan.step.2" = "Sprawdzam, co trzeba szybko zużyć …";
 "scan.step.3" = "Szukam pasujących przepisów …";
 
-"result.found" = "znalezionych składników";
+"result.found" = "składniki – znalezione";
 "result.found.sub" = "Z tego możesz dziś ugotować:";
 "result.none.title" = "Nie rozpoznano składników";
 "result.none.body" = "Spróbuj zdjęcia, na którym jedzenie jest dobrze widoczne.";
@@ -410,7 +410,7 @@
 "timeline.word.later" = "później";
 "recipe.flow" = "Kroki";
 "progress.ring.of" = "Cel %d";
-"progress.ring.title" = "%d produktów zużytych na czas";
+"progress.ring.title" = "Produkty zużyte na czas: %d";
 "progress.ring.title.one" = "1 produkt zużyty na czas";
 "progress.calendar.cell" = "%1$d: uratowano %2$d";
 "progress.calendar.legend" = "Liczba = uratowane tego dnia";
