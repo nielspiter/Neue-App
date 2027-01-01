@@ -18,15 +18,16 @@ enum LotRechnung {
         return CGPoint(x: x, y: y)
     }
 
-    /// Nennt ein langer Schritt mehreres, steht das Erste als Titel und der Rest darunter. Kurze Namen und solche, die mit einem
-    /// einzelnen Eigenschaftswort beginnen („Große, helle Leuchte …“), bleiben ganz.
+    /// Nennt ein langer Schritt zwei Dinge, steht das erste als Titel und das zweite als „Dazu gehört: …“ darunter. Kurze Namen und solche,
+    /// die mit einem einzelnen Eigenschaftswort beginnen („Große, helle Leuchte …“), bleiben ganz. Ebenso, wenn es nach dem Komma klein
+    /// weitergeht: Dann ist es eine nähere Angabe („… aus Eiche, rund und niedrig“) und kein zweites Ding.
     static func parts(_ title: String) -> (first: String, rest: String?) {
         guard title.count > 44 else { return (title, nil) }
         var from: String.Index = title.startIndex
         while let comma = title.range(of: ", ", range: from..<title.endIndex) {
             let first = String(title[..<comma.lowerBound])
             let rest = String(title[comma.upperBound...])
-            if first.count >= 12, first.contains(" "), !rest.isEmpty { return (first, rest) }
+            if first.count >= 12, first.contains(" "), rest.first?.isUppercase == true { return (first, rest) }
             from = comma.upperBound
         }
         return (title, nil)
@@ -120,7 +121,7 @@ struct SchrittName: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(parts.first).font(.custom(Grundriss.strongFont, fixedSize: size)).tracking(-0.5)
-                if let rest = parts.rest { Text(rest).font(Grundriss.body) }
+                if let rest = parts.rest { Text(T("start.with", rest)).font(Grundriss.body) }
                 if let note { Text(note).font(Grundriss.strong) }
             }
             .multilineTextAlignment(.leading)
@@ -143,6 +144,8 @@ struct RaumMitLot: View {
     let height: CGFloat
     let onSelect: (Int) -> Void
     let onOpen: () -> Void
+    /// Zeigt das Foto einen alten Stand, führt das Schild darauf zum neuen Foto.
+    var onPhoto: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.uhrHoehe) private var clock
 
@@ -207,12 +210,17 @@ struct RaumMitLot: View {
         if let text = RoomHero.sign(for: room) {
             let isRight: Bool = (point?.x ?? width) < width / 2
             let free: CGFloat = point.map { isRight ? width - $0.x : $0.x } ?? width
-            FotoSchild(text: text, lines: 2)
+            signLabel(text)
                 .frame(maxWidth: max(free - Grundriss.gutter - LotMarke.size / 2 - 6, 80), alignment: isRight ? .trailing : .leading)
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.bottom, 14)
                 .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
         }
+    }
+
+    @ViewBuilder
+    private func signLabel(_ text: String) -> some View {
+        if let onPhoto { StandPille(text: text, action: onPhoto) } else { FotoSchild(text: text, lines: 2) }
     }
 
     /// Name des Raums. Liegt die Stelle links oben, rückt er nach rechts und lässt sie frei.
@@ -224,6 +232,30 @@ struct RaumMitLot: View {
         return FotoPille(title: room.name, hint: T("ideas.open"), id: "ideas.active", gap: UnterUhr.roomy(clock), action: onOpen)
             .frame(maxWidth: max(most, 120), alignment: isRight ? .trailing : .leading)
             .frame(width: width, alignment: isRight ? .trailing : .leading)
+    }
+}
+
+/// „Vor dem Start“ mit Kamera: sagt, was das Foto zeigt, und macht beim Antippen ein neues vom heutigen Stand.
+struct StandPille: View {
+    let text: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Text(text).font(Grundriss.smallStrong).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+                Image(systemName: "camera").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color(hex: Grundriss.inkHex))
+            .padding(.horizontal, 13)
+            .frame(minHeight: PremiumMetrics.tapTarget)
+            .background(Capsule().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityLabel(text + ", " + T("photo.progress"))
+        .accessibilityIdentifier("ideas.progress")
     }
 }
 

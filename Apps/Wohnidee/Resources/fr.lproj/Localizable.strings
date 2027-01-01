@@ -475,5 +475,6 @@
 "problem.example" = "Bon exemple";
 "plan.example.d" = "Après la première photo, les étapes pour votre pièce apparaissent ici. Voici un aperçu :";
 "start.left" = "À la fin, il restera";
+"start.with" = "Aussi dans cette étape : %@";
 "start.left.of" = "%@ sur %@";
 "start.over.fix" = "Vérifier les étapes et les prix";

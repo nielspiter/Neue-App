@@ -41,6 +41,8 @@ final class LotTests: XCTestCase {
         XCTAssertEqual(two.first, "Flacher Couchtisch aus heller Eiche")
         XCTAssertEqual(two.rest, "Große Papierleuchte statt der kleinen Lampe")
         XCTAssertNil(LotRechnung.parts("Couchtisch aus Eiche, rund").rest, "kurz genug")
+        let detail = "Flacher Couchtisch aus heller Eiche, rund und mit niedriger Ablage"
+        XCTAssertEqual(LotRechnung.parts(detail).first, detail, "nähere Angabe, kein zweites Ding")
         let adjective = "Große, helle Papierleuchte statt der kleinen Lampe an der Decke"
         XCTAssertEqual(LotRechnung.parts(adjective).first, adjective)
         XCTAssertNil(LotRechnung.parts(adjective).rest)

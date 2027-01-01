@@ -128,8 +128,10 @@ struct IdeasView: View {
         let changes: [InteriorProposal.Change] = room.proposal?.changes ?? []
         // Auf kleinen iPhones wird zuerst das Foto kürzer, damit keine Zeile halb hinter dem Knopf verschwindet.
         let least: CGFloat = isTight ? 236 : 320
+        // Das neue Foto vom Stand beginnt am Schild im alten Foto; in sehr großer Schrift ist es eine eigene Zeile. Beides steht auch im Raum.
+        let onPhoto: (() -> Void)? = canAddProgress(room) && !isLarge ? { newPhoto = room } : nil
         return FotoSeite(height: isLarge ? .fills(least: 320, most: 390) : .fills(least: least, most: 620)) { height in
-            RaumMitLot(room: room, selected: focus, height: height, onSelect: pick) { onOpen(room) }
+            RaumMitLot(room: room, selected: focus, height: height, onSelect: pick, onOpen: { onOpen(room) }, onPhoto: onPhoto)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if !changes.isEmpty {
@@ -142,8 +144,8 @@ struct IdeasView: View {
                 }
                 stepBold(room, changes, focus)
                 if room.stepCount > 0 { ending(room) }
-                if canAddProgress(room) {
-                    Hairline().padding(.top, isTight ? 8 : 14)
+                if isLarge, canAddProgress(room) {
+                    Hairline().padding(.top, 14)
                     progressRow(room)
                 }
                 SchrittZurueck(room: room, onChange: onChange)

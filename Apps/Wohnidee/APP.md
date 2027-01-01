@@ -44,7 +44,7 @@ Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Li
 
 ## Neue Gestaltung zum Testen
 „Start“ mit Raum in Arbeit gibt es zusätzlich als „Lot“ (`Sources/Views/Lot.swift`): das ganze Zimmer mit nur der Stelle des nächsten Schritts, markiert mit einem Ring. Davon getrennt darunter die Schrittleiste: ein gleich breites Feld je Schritt, darunter in Worten „2 von 5 erledigt“.
-Nennt ein langer Schritt mehreres, steht das Erste als Titel und der Rest darunter. Der Preis steht unter dem Namen. Reicht das Budget nicht, steht der Betrag mit Warnzeichen darunter und öffnet den Raum mit allen Schritten und Preisen. Der Name öffnet das Blatt mit Maßen, Suche und Beispielstück;
+Nennt ein langer Schritt mehreres, steht das Erste als Titel und das Zweite als „Dazu gehört: …“ darunter. Zeigt das Foto einen alten Stand, öffnet das Schild „Vor dem Start“ mit Kamera das neue Foto (auch im Raum; in sehr großer Schrift eine eigene Zeile). Der Preis steht unter dem Namen. Reicht das Budget nicht, steht der Betrag mit Warnzeichen darunter und öffnet den Raum mit allen Schritten und Preisen. Der Name öffnet das Blatt mit Maßen, Suche und Beispielstück;
 die Preise der anderen Schritte stehen dort nach Antippen ihres Felds und im Fahrplan, „… von … bezahlt“ steht im Raum. Vor dem ersten Foto zeigt das Beispielzimmer alle Schritte als Preisschild (`Sources/Views/PreisMarken.swift`, `Sources/PreisAnordnung.swift`).
 Umschalten: Profil, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

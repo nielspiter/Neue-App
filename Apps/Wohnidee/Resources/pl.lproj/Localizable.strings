@@ -475,5 +475,6 @@
 "problem.example" = "Tak się uda: przykład";
 "plan.example.d" = "Po pierwszym zdjęciu pojawią się tu kroki dla Twojego pokoju. Tak to wygląda:";
 "start.left" = "Na koniec zostanie";
+"start.with" = "W tym kroku także: %@";
 "start.left.of" = "%@ z %@";
 "start.over.fix" = "Sprawdź kroki i ceny";
