@@ -51,8 +51,10 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: scanClosed) { scanFlow }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.pdf]) { result in
-            guard case .success(let url) = result else { return }
-            open(url)
+            switch result {
+            case .success(let url): open(url)
+            case .failure: pdfFailed = true
+            }
         }
         .alert(T("pdf.failed.title"), isPresented: $pdfFailed) {
             Button(T("common.ok"), role: .cancel) {}
