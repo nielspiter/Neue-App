@@ -176,6 +176,10 @@ private struct SliderCompare: View {
     @State private var new: SmilePicture?
 
     var body: some View {
+        if !before.isGone, !after.isGone { compare }
+    }
+
+    private var compare: some View {
         VStack(spacing: 6) {
             GeometryReader { geo in pair(geo.size) }
                 .frame(height: 240)
@@ -188,14 +192,16 @@ private struct SliderCompare: View {
                 .accessibilityLabel(T("history.view.slider"))
         }
         .task(id: [before.id, after.id]) {
+            guard !before.isGone else { return }
             old = await SmileAlbum.picture(before.id.uuidString, data: before.photo)
+            guard !after.isGone else { return }
             new = await SmileAlbum.picture(after.id.uuidString, data: after.photo)
         }
     }
 
     @ViewBuilder
     private func pair(_ size: CGSize) -> some View {
-        if let old, let new {
+        if let old, let new, !before.isGone, !after.isGone {
             let place = PairPlacement(old: old, new: new, strip: size)
             let edge = size.width * CGFloat(split)
             ZStack(alignment: .topLeading) {
@@ -268,16 +274,17 @@ struct ShareCard: View {
 
     @MainActor
     static func image(before: SmileCheck, after: SmileCheck, title: String) async -> Image? {
-        let old = await side(before)
-        let new = await side(after)
+        guard let old = await side(before), let new = await side(after) else { return nil }
         let renderer = ImageRenderer(content: ShareCard(before: old, after: new, title: title))
         renderer.scale = 3
         return renderer.uiImage.map { Image(uiImage: $0) }
     }
 
     @MainActor
-    private static func side(_ check: SmileCheck) async -> Side {
-        Side(picture: await SmileAlbum.picture(check.id.uuidString, data: check.photo), date: Day.short(check.date),
-             range: T("strip.a11y.range", check.lowStage, check.highStage))
+    private static func side(_ check: SmileCheck) async -> Side? {
+        guard !check.isGone else { return nil }
+        // Vor dem Warten lesen: Währenddessen kann das Foto gelöscht werden.
+        let date = Day.short(check.date), range = T("strip.a11y.range", check.lowStage, check.highStage)
+        return Side(picture: await SmileAlbum.picture(check.id.uuidString, data: check.photo), date: date, range: range)
     }
 }

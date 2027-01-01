@@ -408,7 +408,12 @@ struct CheckStrip: View {
 
     private var title: String { label ?? Day.short(check.date) }
 
+    /// Gerade gelöscht: Bis die Liste ohne das Foto dasteht, bleibt nur sein Platz.
     var body: some View {
+        if check.isGone { Color.clear.frame(height: height) } else { strip }
+    }
+
+    private var strip: some View {
         VStack(alignment: .leading, spacing: 6) {
             if typeSize.isAccessibilitySize {
                 StripDate(title, value: value).padding(.horizontal, Smile.margin)
@@ -416,7 +421,11 @@ struct CheckStrip: View {
             SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height,
                        label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY, hasTag: hasTag)
         }
-        .task(id: check.id) { picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo) }
+        .task(id: check.id) {
+            // Zwischen Aufbau und Start der Aufgabe kann das Foto gelöscht worden sein.
+            guard !check.isGone else { return }
+            picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
     }

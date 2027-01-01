@@ -172,6 +172,23 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertTrue(HistoryExport.csv([first, poor]).contains(T("export.inTrend.no")))
     }
 
+    /// Absturz unter iOS 17: Eine Aufgabe las das Foto eines gerade gelöschten Eintrags. `isGone` muss das vorher sagen.
+    @MainActor
+    func testDeletedCheckIsGoneButUnsavedIsNot() throws {
+        let container = try ModelContainer(for: SmileCheck.self, StainEntry.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let check = SmileCheck(analysis: try demo(), photo: Data([1, 2, 3]))
+        XCTAssertFalse(check.isGone, "nie eingefügt: Beispiele bleiben lesbar")
+        context.insert(check)
+        XCTAssertFalse(check.isGone)
+        try context.save()
+        XCTAssertFalse(check.isGone)
+        context.delete(check)
+        try context.save()
+        XCTAssertTrue(check.isGone)
+    }
+
     // MARK: Aussagen (SmileStory)
 
     private func check(_ nearest: String, daysAgo: Int = 0, lighting: String = "daylight", paper: Bool = true) throws -> SmileCheck {

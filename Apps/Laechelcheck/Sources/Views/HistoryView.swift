@@ -160,7 +160,12 @@ struct HistoryView: View {
         }
     }
 
+    @ViewBuilder
     private func row(_ check: SmileCheck) -> some View {
+        if !check.isGone { shownRow(check) }
+    }
+
+    private func shownRow(_ check: SmileCheck) -> some View {
         Button { path.append(.photo(check.id)) } label: {
             let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
             layout {

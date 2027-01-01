@@ -299,7 +299,14 @@ private struct PhotoThumb: View {
     @State private var picture: SmilePicture?
 
     var body: some View {
-        SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: Self.height)
-            .task(id: check.id) { picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo) }
+        if check.isGone {
+            Color.clear
+        } else {
+            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: Self.height)
+                .task(id: check.id) {
+                    guard !check.isGone else { return }
+                    picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo)
+                }
+        }
     }
 }

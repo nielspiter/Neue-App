@@ -78,7 +78,7 @@ struct CapturePage: View {
             }
         }
         .frame(minHeight: 240, maxHeight: .infinity)
-        .task(id: last.id) { lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo) }
+        .task(id: last.id) { await loadLast(last) }
     }
 
     /// Größte Schrift: Für zwei Bilder fehlt der Platz. Das laufende Bild trägt „Jetzt“ und die Mundkontur vom letzten Foto.
@@ -86,7 +86,12 @@ struct CapturePage: View {
     private func largeLive(_ last: SmileCheck) -> some View {
         GeometryReader { geo in live(geo.size) }
             .frame(minHeight: 160, maxHeight: 230)
-            .task(id: last.id) { lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo) }
+            .task(id: last.id) { await loadLast(last) }
+    }
+
+    private func loadLast(_ last: SmileCheck) async {
+        guard !last.isGone else { return }
+        lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo)
     }
 
     /// Lippenrand des letzten Fotos an derselben Stelle wie im Streifen darüber. In den Bildschirmfotos liegt der Mund des
