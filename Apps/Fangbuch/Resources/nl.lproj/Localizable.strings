@@ -383,7 +383,7 @@
 "cap.reached.day" = "De %d herkenningen per foto voor vandaag zijn op. Morgen kun je verder. Tot dan noteer je vangsten zonder foto, met de regels uit de tabel.";
 "cap.reached.month" = "De %d herkenningen per foto voor deze maand zijn op. Op de 1e van volgende maand kun je verder. Tot dan noteer je vangsten zonder foto, met de regels uit de tabel.";
 "cap.reached.trial" = "De %d herkenningen per foto van de proefweek zijn op. Met het abonnement kun je na de proefweek verder. Tot dan noteer je vangsten zonder foto, met de regels uit de tabel.";
-"cap.stillWorks" = "Logboek, records, beettijden en vangstlijst werken gewoon door. Er wordt alleen op deze iPhone geteld.";
+"cap.stillWorks" = "Logboek, records, bijttijden en vangstlijst werken gewoon door. Er wordt alleen op deze iPhone geteld.";
 "core.terms" = "Voorwaarden";
 "core.delete.message" = "Vangsten, foto's, records, verenigingsregels, herinneringen en instellingen worden van deze iPhone verwijderd. Back-upbestanden die je zelf hebt bewaard blijven bestaan. Je abonnement en het aantal al gebruikte controles blijven staan.";
 "reminder.nothing" = "Niets gepland: er is geen bevestigde datum voor de gesloten tijd van je doelvissen in de periode waarvoor onze tabel geldt.";

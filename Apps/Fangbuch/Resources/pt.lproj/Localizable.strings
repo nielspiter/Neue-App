@@ -320,7 +320,7 @@
 "tab.me" = "Eu";
 "waters.empty.title" = "Ainda sem locais";
 "waters.empty.body" = "Introduz o nome do local ao registares uma captura. Aqui vês depois as tuas capturas, espécies e o melhor isco de cada local.";
-"waters.footer" = "A lista usa apenas os nomes de águas que introduziu.";
+"waters.footer" = "A lista usa apenas os nomes de águas que introduziste.";
 "bite.empty.title" = "Ainda sem capturas";
 "bite.empty.body" = "O Finmetra calcula as horas de picada apenas a partir das tuas capturas. Depois de algumas capturas vês aqui quando picam para ti.";
 "me.log" = "Diário";
@@ -373,10 +373,10 @@
 "bite.moon" = "Lua";
 "bite.seasons" = "Períodos de defeso %@";
 "waters.baits" = "Melhor isco por espécie aqui";
-"waters.baits.none" = "Após duas capturas de uma espécie aqui, aparece o seu melhor isco.";
+"waters.baits.none" = "Após duas capturas de uma espécie aqui, aparece o teu melhor isco.";
 "waters.baits.row" = "%@, %@ (%d capturas)";
 "waters.route" = "Percurso em Mapas";
-"waters.route.hint" = "Local aproximado das suas capturas aqui (arredondado a cerca de 1 km).";
+"waters.route.hint" = "Local aproximado das tuas capturas aqui (arredondado a cerca de 1 km).";
 "cap.hint" = "Hoje ainda tens %d identificações por foto";
 "cap.hint.one" = "Hoje ainda tens 1 identificação por foto";
 "cap.title" = "Limite justo atingido";
