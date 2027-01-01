@@ -142,7 +142,7 @@ enum Export {
                 }
             }
         }
-        zip.add("\(fileName(T("file.inventory"))).csv", Data(csv(sections: sections).utf8))
+        zip.add("\(fileName(T("file.inventory"))).csv", Data(TableRegion.adapted(csv(sections: sections)).utf8))
         return zip.finished()
     }
 
