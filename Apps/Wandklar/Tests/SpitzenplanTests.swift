@@ -14,6 +14,7 @@ final class SpitzenplanTests: XCTestCase {
         func once(id: String, at date: Date, title: String, body: String) async {}
         func daily(id: String, hour: Int, title: String, body: String) async {}
         func cancel(_ ids: [String]) {}
+        func clearDelivered() {}
     }
 
     override func tearDown() async throws {

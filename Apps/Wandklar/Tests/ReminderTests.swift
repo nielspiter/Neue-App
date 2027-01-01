@@ -11,6 +11,7 @@ final class FakeReminders: ReminderScheduling {
     private(set) var asked = 0
     private(set) var pending: [String: (date: Date?, hour: Int?, body: String)] = [:]
     private(set) var cancelled: [String] = []
+    private(set) var deliveredCleared = 0
 
     init(_ state: Reminders.Promise, afterAsking: Reminders.Promise = .sure) {
         self.state = state
@@ -29,6 +30,7 @@ final class FakeReminders: ReminderScheduling {
         cancelled += ids
         ids.forEach { pending[$0] = nil }
     }
+    func clearDelivered() { deliveredCleared += 1 }
 }
 
 /// Kontroll- und Lüftungs-Erinnerungen: Geplant wird nur, was iOS erlaubt, und angezeigt nur, was geplant ist.

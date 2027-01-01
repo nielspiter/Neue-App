@@ -590,5 +590,6 @@ final class WandklarTests: XCTestCase {
         XCTAssertTrue((defaults.persistentDomain(forName: suite) ?? [:]).isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         XCTAssertTrue(Set(CheckReminder.ids(for: spot.id) + AiringLog.reminderIDs).isSubset(of: Set(fake.cancelled)))
+        XCTAssertEqual(fake.deliveredCleared, 1, "zugestellte Mitteilungen nennen die Stelle")
     }
 }

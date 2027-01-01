@@ -11,6 +11,8 @@ protocol ReminderScheduling {
     func once(id: String, at date: Date, title: String, body: String) async
     func daily(id: String, hour: Int, title: String, body: String) async
     func cancel(_ ids: [String])
+    /// Schon zugestellte Mitteilungen aus der Mitteilungszentrale nehmen.
+    func clearDelivered()
 }
 
 struct SystemReminders: ReminderScheduling {
@@ -29,6 +31,7 @@ struct SystemReminders: ReminderScheduling {
     func once(id: String, at date: Date, title: String, body: String) async { await Reminders.scheduleOnce(id: id, at: date, title: title, body: body) }
     func daily(id: String, hour: Int, title: String, body: String) async { await Reminders.scheduleDaily(id: id, hour: hour, minute: 0, title: title, body: body) }
     func cancel(_ ids: [String]) { Reminders.cancel(ids) }
+    func clearDelivered() { UNUserNotificationCenter.current().removeAllDeliveredNotifications() }
 }
 
 /// Kontrollfoto-Erinnerungen: um 18 Uhr am fälligen Tag und, wenn kein Foto kam, noch einmal drei Tage später.
@@ -124,7 +127,12 @@ final class ReminderCenter {
 
     func cancel(spot: UUID) { round += 1; system.cancel(CheckReminder.ids(for: spot)) }
 
-    func cancelAll(spots: [UUID]) { round += 1; system.cancel(spots.flatMap(CheckReminder.ids(for:)) + AiringLog.reminderIDs) }
+    /// Für „Alle Daten löschen“: auch die zugestellten, denn sie nennen die Stelle.
+    func cancelAll(spots: [UUID]) {
+        round += 1
+        system.cancel(spots.flatMap(CheckReminder.ids(for:)) + AiringLog.reminderIDs)
+        system.clearDelivered()
+    }
 }
 
 /// Nimmt das Antippen einer Mitteilung an und zeigt Mitteilungen auch bei offener App.
