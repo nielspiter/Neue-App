@@ -1,84 +1,63 @@
 [
  {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Haltungscheck",
-  "zweig": "claude/pruef2-haltungscheck",
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Wortlaut",
-  "zweig": "claude/pruef2-wortlaut",
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "SchlafTagebuch",
-  "zweig": "claude/pruef2-schlaftagebuch",
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
+  "app": "Wegbuch",
+  "zweig": "claude/pruef2-wegbuch",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Handfest",
-  "zweig": "claude/pruef2-handfest",
+  "app": "Ketoblick",
+  "zweig": "claude/pruef2-ketoblick",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
   "fotos": false,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Wohnidee",
-  "zweig": "claude/pruef2-wohnidee",
+  "app": "Monatsrest",
+  "zweig": "claude/pruef2-monatsrest",
   "fotos": false,
   "tests": "ja",
   "namen": ""
