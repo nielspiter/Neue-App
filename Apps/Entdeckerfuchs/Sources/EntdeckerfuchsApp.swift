@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -17,6 +18,7 @@ struct EntdeckerfuchsApp: App {
     private var asking: Bool { coreStage == 0 }
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         ExplorerBook.removeOldFiles()
         _core = State(initialValue: Self.makeCore())
         _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
@@ -73,6 +75,23 @@ struct EntdeckerfuchsApp: App {
             }
         }
         .modelContainer(for: Find.self)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die zugesagte
+/// Erinnerung vor der ersten Abbuchung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    /// Der Samstags-Tipp ist für die Eltern: Spielt das Kind gerade, wartet er still in der Mitteilungszentrale.
+    static func options(for id: String) -> UNNotificationPresentationOptions {
+        id == TrialReminder.id ? [.banner, .list, .sound] : [.list]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler(Self.options(for: notification.request.identifier))
     }
 }
 

@@ -49,6 +49,8 @@ struct DiscoverFlow: View {
     @State private var phase: Phase = .intro
     @State private var pickerItem: PhotosPickerItem?
     @State private var task: Task<Void, Never>?
+    /// Lädt das ausgesuchte Foto (kann aus der iCloud dauern). Nur die letzte Auswahl zählt.
+    @State private var loading: Task<Void, Never>?
     @State private var reasks = 0
     @State private var openWaiting: URL?
     @State private var showSettingsGate = false
@@ -63,12 +65,18 @@ struct DiscoverFlow: View {
             .foxBackground()
             .saveAlert($keepFailed)
             .onAppear(perform: begin)
-            .onDisappear { task?.cancel() }
+            .onDisappear {
+                loading?.cancel()
+                task?.cancel()
+            }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 pickerItem = nil
-                Task {
-                    if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) {
+                loading?.cancel()
+                loading = Task { @MainActor in
+                    let data = try? await item.loadTransferable(type: Data.self)
+                    guard !Task.isCancelled else { return }
+                    if let data, let image = ImagePrep.downsampled(data: data) {
                         check(image)
                     } else {
                         phase = .notChecked
@@ -203,6 +211,7 @@ struct DiscoverFlow: View {
     }
 
     private func openCamera() {
+        loading?.cancel()
         seenIntro = true
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:

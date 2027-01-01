@@ -13,6 +13,8 @@ struct HomeView: View {
     @State private var waiting: [URL] = []
     @State private var today = Date()
     @ScaledMetric(relativeTo: .largeTitle) private var taskSize: CGFloat = 40
+    /// Etwas liegt gerade darüber. Danach kann ein wartendes Foto dazugekommen oder weg sein.
+    var isCovered = false
     /// Mit einem Foto, das ohne Internet gewartet hat, sonst `nil`.
     let onDiscover: (URL?) -> Void
     let onParents: () -> Void
@@ -42,8 +44,15 @@ struct HomeView: View {
         .background { SkyAndEarth() }
         .topBar(.burrowSky)
         .followsTheDay($today)
-        .onAppear { waiting = ShotArgs.flag("shotWaiting") ? [URL(fileURLWithPath: "/1.jpg"), URL(fileURLWithPath: "/2.jpg")] : PendingPhotos.all() }
+        .onAppear(perform: readWaiting)
+        .onChange(of: isCovered) { _, covered in
+            if !covered { readWaiting() }
+        }
         .onDisappear { reader.stop() }
+    }
+
+    private func readWaiting() {
+        waiting = ShotArgs.flag("shotWaiting") ? [URL(fileURLWithPath: "/1.jpg"), URL(fileURLWithPath: "/2.jpg")] : PendingPhotos.all()
     }
 
     private func page(_ speech: [String], _ solution: Find?, size: CGSize) -> some View {

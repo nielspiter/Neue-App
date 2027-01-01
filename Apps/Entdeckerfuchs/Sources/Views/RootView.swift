@@ -44,7 +44,7 @@ struct RootView: View {
             Group {
                 switch tab {
                 case .home:
-                    HomeView(onDiscover: discover, onParents: openParents)
+                    HomeView(isCovered: cover != nil, onDiscover: discover, onParents: openParents)
                 case .album:
                     AlbumView(onDiscover: { discover(nil) }, onParents: openParents)
                 case .quiz:

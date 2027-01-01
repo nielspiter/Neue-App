@@ -15,6 +15,8 @@ struct FindDetailView: View {
     @State private var showDeleteGate = false
     @State private var showWrong = false
     @State private var saveFailed = false
+    /// Ein zweiter Tipp auf „Löschen“ träfe einen schon gelöschten Fund.
+    @State private var isRemoving = false
     let find: Find
     var isNew = false
     var onDone: (() -> Void)?
@@ -273,6 +275,8 @@ struct FindDetailView: View {
     }
 
     private func remove() {
+        guard !isRemoving else { return }
+        isRemoving = true
         reader.stop()
         let doomed = find
         Task { @MainActor in
