@@ -344,7 +344,7 @@ struct ProfilView: View {
     }
 
     /// Mit der Kennung für UTF-8 am Anfang: Ohne sie zeigt Excel „MÃ¼nchener“ statt „Münchener“.
-    static func tabellenDatei(_ csv: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(csv.utf8) }
+    static func tabellenDatei(_ csv: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(TableRegion.adapted(csv).utf8) }
 
     private func allesLoeschen() {
         // Einzeln, damit offene Listen jede Löschung mitbekommen.
