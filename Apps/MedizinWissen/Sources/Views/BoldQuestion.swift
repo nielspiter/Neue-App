@@ -97,7 +97,8 @@ enum QuestionFit {
         // Das längste Wort passt mit etwas Luft in eine Zeile.
         let room = screen - 2 * Palette.margin
         let font = titleFont(base, scale)
-        let words = text.glued.split(separator: " ")
+        // Am Bindestrich darf die Zeile wechseln („Nüchtern-Plasmaglukose“).
+        let words = text.glued.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
         let widest: CGFloat = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard widest * 1.06 > room, room > 0 else { return base }
         return max(14, base * room / (widest * 1.06))
