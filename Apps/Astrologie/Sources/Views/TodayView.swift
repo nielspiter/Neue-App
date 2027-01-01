@@ -105,21 +105,28 @@ struct TodayView: View {
     @ViewBuilder private func newDay(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, room: TodayRoom) -> some View {
         let place = SkyPlace.current(birth: birth)
         let headline = T(reading.headlineKey)
+        let isQuiet: Bool = reading.lead == nil
+        // Am ruhigen Tag ist das Bild flach, und das Tagebuch rückt nach oben.
+        let showsDiaryFirst: Bool = isQuiet && place != nil && !big
         if let place {
-            FirstScreen(room: room, id: "\(headline) \(typeSize)") {
+            let isFlat: Bool = isQuiet || reading.lead?.kind == .conjunction
+            FirstScreen(room: room, id: "\(headline) \(typeSize)", ideal: isFlat ? MoonBlock.ideal(room, isQuiet: isQuiet) : nil, least: isQuiet ? 0 : nil) {
                 newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
-                stage(reading, natal: natal, now: now, place: place, isCompact: room.isCompact)
-                firstBlock(reading, natal: natal, isCompact: room.isCompact)
+                stage(reading, natal: natal, now: now, place: place, room: room)
+                firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: true)
+                if showsDiaryFirst {
+                    DiaryTeaser(onOpen: onOpenDiary).padding(.top, room.isCompact ? 14 : 24).padding(.horizontal, Ink.gutter)
+                }
             }
         } else {
             newTitle(headline, now: now, room: room)
-            firstBlock(reading, natal: natal, isCompact: room.isCompact)
+            firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: false)
         }
         VStack(alignment: .leading, spacing: 0) {
             if big { proofRow(reading, natal: natal).padding(.top, 20) }
             if big { newTips(reading, isCompact: false).padding(.top, 14) }
-            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
-            outlook(natal: natal, now: now).padding(.top, 16)
+            if !showsDiaryFirst { DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24) }
+            outlook(natal: natal, now: now).padding(.top, showsDiaryFirst ? 26 : 16)
             transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
             if let note = place?.note {
@@ -139,33 +146,42 @@ struct TodayView: View {
     }
 
     /// Grund, Tipps, Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
-    private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            advice(reading, natal: natal, isCompact: isCompact).padding(.top, isCompact ? 6 : 10)
+    private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool, hasPicture: Bool) -> some View {
+        // Am ruhigen Tag steht der Grund schon im Bild; er steht nicht zweimal da.
+        let isTold: Bool = hasPicture && reading.lead == nil
+        return VStack(alignment: .leading, spacing: 0) {
+            if !isTold { advice(reading, natal: natal, isCompact: isCompact).padding(.top, isCompact ? 6 : 10) }
             if !big {
-                Hairline().padding(.top, isCompact ? 4 : 6)
-                newTips(reading, isCompact: isCompact)
+                if !isTold { Hairline().padding(.top, isCompact ? 4 : 6) }
+                newTips(reading, isCompact: isCompact).padding(.top, isTold ? (isCompact ? 2 : 6) : 0)
+                if isTold { moreTipsRow(isCompact: isCompact) }
             }
-            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, isCompact ? 4 : 8)
+            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, big && isTold ? 18 : (isCompact ? 4 : 8))
             protection.padding(.top, isCompact ? 8 : 12)
         }
         .padding(.horizontal, Ink.gutter)
     }
 
     /// Antippen öffnet wie die Zeile darunter „So gerechnet“ mit Grad und Jahr.
-    @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace, isCompact: Bool) -> some View {
+    @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace, room: TodayRoom) -> some View {
         if let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
             let scene = AngleScene(proof: proof, place: place)
-            AngleStage(scene: StageScene(scene), words: StageWords(scene), isCompact: isCompact)
-                .contentShape(Rectangle())
-                .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
+            Group {
+                if lead.kind == .conjunction {
+                    MoonBlock.same(scene, room: room)
+                } else {
+                    AngleStage(scene: StageScene(scene), words: StageWords(scene), isCompact: room.isCompact)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
         } else {
-            AngleStage(scene: .quiet(at: now, place: place), words: .quiet, isCompact: isCompact)
+            MoonBlock.quiet(at: now, place: place, room: room)
         }
     }
 
     /// „Gut für Ausdauer“ und in einem Satz, aus welcher Stellung das kommt; auf dem kleinsten iPhone in einem Absatz. An Tagen ohne
-    /// Winkel steht hier das.
+    /// Winkel steht das hier nur, wenn es kein Bild gibt.
     @ViewBuilder private func advice(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool) -> some View {
         if let lead = reading.lead {
             Button { show(lead, natal: natal, reference: reading.reference, tips: reading) } label: {
@@ -327,6 +343,20 @@ struct TodayView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// Ruhiger Tag mit Bild: unter den Tipps, in ihrer Spalte.
+    private func moreTipsRow(isCompact: Bool) -> some View {
+        Button {
+            withAnimation(ease) { showAllHints.toggle() }
+        } label: {
+            Text(T(showAllHints ? "today.less" : "today.more")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                .fixedSize()
+                .frame(minHeight: isCompact ? 30 : 36)
+                .contentShape(Rectangle().inset(by: -5))
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, TodayRoom.tipLabel + 12)
     }
 
     // MARK: Teilen

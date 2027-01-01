@@ -641,10 +641,10 @@ T = {
 "none.fixed": ("Geprüft wird nur an festen Tagen. Wer jeden Tag nachrechnet, findet irgendwann zufällig etwas.", "Checks happen only on fixed days. Anyone who recalculates daily will eventually find something by chance."),
 "stage.today": ("%@ heute", "%@ today"),
 "stage.tense": ("angespannt", "tense"),
-"stage.none": ("kein Winkel", "no angle"),
+"stage.quiet": ("Ruhiger Mond", "Quiet Moon"),
+"stage.quiet.why": ("Er trifft heute keinen deiner Geburtsplaneten.", "It doesn't meet any of your birth planets today."),
 "stage.you": ("Du", "You"),
 "stage.atbirth": ("bei deiner Geburt", "at your birth"),
-"stage.same": ("stand bei deiner Geburt hier", "was here at your birth"),
 "stage.same.why": ("%1$@ steht heute dort, wo bei deiner Geburt %2$@ stand.", "Today %1$@ is where %2$@ was when you were born."),
 "today.whyall": ("Warum, und alle Tipps für heute", "Why, and all tips for today"),
 }

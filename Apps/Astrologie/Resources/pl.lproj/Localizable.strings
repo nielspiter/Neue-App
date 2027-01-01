@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Decyzja należy do ciebie";
 "core.consent.local.detail" = "Bez konta. Twój horoskop jest obliczany na urządzeniu.";
 "core.consent.local.title" = "Imię, data urodzenia, zdania i nastrój zostają na tym iPhonie";
-"core.consent.send.detail" = "Zdjęcie trafia w formie zaszyfrowanej do usługi AI, wraz z językiem, krajem i losowym identyfikatorem. Nie zapisujemy go i nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Lokalizacja i dane aparatu są usuwane.";
+"core.consent.send.detail" = "Tylko zdjęcie trafia w formie zaszyfrowanej do usługi AI. Nie zapisujemy go i nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Lokalizacja i dane aparatu są usuwane.";
 "core.consent.send.title" = "%@ odczytuje słowa kluczowe ze zdjęcia w dzienniku";
 "core.consent.title" = "Zanim obejrzymy twoje zdjęcie";
 "core.error.notConfigured" = "Analiza zdjęć jest teraz niedostępna. Nic nie zostało wysłane. Możesz zapisać dzień bez zdjęcia.";
@@ -354,7 +354,7 @@
 "mood.3" = "okej";
 "mood.4" = "dobry";
 "mood.5" = "jasny";
-"none.days" = "Tak wyglądało twoich %d dni";
+"none.days" = "Tak wyglądało twoje %d dni";
 "none.fixed" = "Sprawdzamy tylko w ustalone dni. Kto liczy codziennie, w końcu trafi na coś przypadkiem.";
 "none.next" = "Następne sprawdzenie po %d dniach";
 "none.progress" = "Dni z wpisem: %1$d z %2$d";
@@ -400,7 +400,7 @@
 "pay.button.trial" = "Wypróbuj %d dni za darmo";
 "pay.button.year" = "Zacznij rocznie";
 "pay.cancel" = "anuluj w każdej chwili";
-"pay.charge" = "%@, płatne od razu i dopóki nie anulujesz. Anulować można do 24 godzin przed końcem okresu.";
+"pay.charge" = "%@, od teraz i dopóki nie anulujesz. Anulować można do 24 godzin przed końcem okresu.";
 "pay.charge.trial" = "Od %1$@ %2$@, dopóki nie anulujesz. Anulować można do 24 godzin przed końcem okresu.";
 "pay.month" = "%@ miesięcznie";
 "pay.monthly" = "Miesięcznie";
@@ -538,8 +538,8 @@
 "sky.uselocation" = "Użyj mojej lokalizacji";
 "sky.w" = "Zach";
 "stage.atbirth" = "w chwili twoich narodzin";
-"stage.none" = "brak kąta";
-"stage.same" = "tu w chwili twoich narodzin";
+"stage.quiet" = "Spokojny Księżyc";
+"stage.quiet.why" = "Dziś nie spotyka żadnej z planet z chwili twoich narodzin.";
 "stage.same.why" = "%1$@ jest dziś tam, gdzie %2$@ w chwili twoich narodzin.";
 "stage.tense" = "napięcie";
 "stage.today" = "%@ dzisiaj";

@@ -641,10 +641,10 @@
  "none.fixed": "Só se verifica em dias fixos. Quem calcula todos os dias acaba por encontrar algo por acaso.",
  "stage.today": "%@ hoje",
  "stage.tense": "tenso",
- "stage.none": "nenhum ângulo",
+ "stage.quiet": "Lua tranquila",
+ "stage.quiet.why": "Hoje ela não encontra nenhum dos planetas do seu nascimento.",
  "stage.you": "Você",
  "stage.atbirth": "no seu nascimento",
- "stage.same": "estava aqui no seu nascimento",
  "stage.same.why": "Hoje %1$@ está onde %2$@ estava no seu nascimento.",
  "today.whyall": "Por quê, e todas as dicas de hoje"
 }

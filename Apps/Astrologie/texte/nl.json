@@ -641,10 +641,10 @@
  "none.fixed": "Er wordt alleen op vaste dagen gecontroleerd. Wie elke dag opnieuw rekent, vindt ooit toevallig iets.",
  "stage.today": "%@ vandaag",
  "stage.tense": "gespannen",
- "stage.none": "geen hoek",
+ "stage.quiet": "Rustige maan",
+ "stage.quiet.why": "Hij raakt vandaag geen van je geboorteplaneten.",
  "stage.you": "Jij",
  "stage.atbirth": "bij je geboorte",
- "stage.same": "stond hier bij je geboorte",
  "stage.same.why": "%1$@ staat vandaag waar %2$@ stond bij je geboorte.",
  "today.whyall": "Waarom, en alle tips voor vandaag"
 }

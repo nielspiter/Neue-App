@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Tú decides";
 "core.consent.local.detail" = "Sin cuenta. Tu carta se calcula en el dispositivo.";
 "core.consent.local.title" = "Nombre, fecha de nacimiento, frases y estado de ánimo se quedan en este iPhone";
-"core.consent.send.detail" = "La foto se envía cifrada a un servicio de IA, solo con el idioma, el país y un identificador aleatorio. No la guardamos y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. La ubicación y los datos de la cámara se eliminan.";
+"core.consent.send.detail" = "Solo la foto se envía cifrada a un servicio de IA. No la guardamos y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. La ubicación y los datos de la cámara se eliminan.";
 "core.consent.send.title" = "%@ extrae palabras clave de la foto de tu diario";
 "core.consent.title" = "Antes de mirar tu foto";
 "core.error.notConfigured" = "El análisis de fotos no está disponible por ahora. No se ha enviado nada. Puedes anotar el día sin foto.";
@@ -400,7 +400,7 @@
 "pay.button.trial" = "Probar %d días gratis";
 "pay.button.year" = "Empezar con el plan anual";
 "pay.cancel" = "cancela cuando quieras";
-"pay.charge" = "%@, se cobra ahora y hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.";
+"pay.charge" = "%@, desde ahora y hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.";
 "pay.charge.trial" = "A partir del %1$@, %2$@ hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.";
 "pay.month" = "%@ al mes";
 "pay.monthly" = "Mensual";
@@ -538,8 +538,8 @@
 "sky.uselocation" = "Usar mi ubicación";
 "sky.w" = "O";
 "stage.atbirth" = "cuando naciste";
-"stage.none" = "ningún ángulo";
-"stage.same" = "estaba aquí cuando naciste";
+"stage.quiet" = "Luna tranquila";
+"stage.quiet.why" = "Hoy no se encuentra con ninguno de tus planetas de nacimiento.";
 "stage.same.why" = "Hoy %1$@ está donde estaba %2$@ cuando naciste.";
 "stage.tense" = "tenso";
 "stage.today" = "%@ hoy";

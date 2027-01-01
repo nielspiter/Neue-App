@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Tu gardes la main";
 "core.consent.local.detail" = "Sans compte. Ton thème est calculé sur l’appareil.";
 "core.consent.local.title" = "Nom, date de naissance, phrases et humeur restent sur cet iPhone";
-"core.consent.send.detail" = "La photo est envoyée, chiffrée, à un service d’IA, avec seulement la langue, le pays et un identifiant aléatoire. Nous ne la conservons pas et elle ne sert pas à l’entraînement ; le service d’IA peut garder les requêtes brièvement. La position et les données de l’appareil photo sont retirées.";
+"core.consent.send.detail" = "Seule la photo est envoyée, chiffrée, à un service d’IA. Nous ne la conservons pas et elle ne sert pas à l’entraînement ; le service d’IA peut garder les requêtes brièvement. La position et les données de l’appareil photo sont retirées.";
 "core.consent.send.title" = "%@ lit des mots-clés dans la photo de ton journal";
 "core.consent.title" = "Avant de regarder ta photo";
 "core.error.notConfigured" = "L’analyse des photos n’est pas disponible pour le moment. Rien n’a été envoyé. Tu peux noter la journée sans photo.";
@@ -538,8 +538,8 @@
 "sky.uselocation" = "Utiliser ma position";
 "sky.w" = "O";
 "stage.atbirth" = "à ta naissance";
-"stage.none" = "aucun angle";
-"stage.same" = "était ici à ta naissance";
+"stage.quiet" = "Lune calme";
+"stage.quiet.why" = "Elle ne rencontre aujourd’hui aucune de tes planètes de naissance.";
 "stage.same.why" = "Aujourd’hui, %1$@ est là où était %2$@ à ta naissance.";
 "stage.tense" = "tendu";
 "stage.today" = "%@ aujourd’hui";

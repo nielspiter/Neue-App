@@ -101,11 +101,13 @@ das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inT
 Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, nachgebessert 1.1.2027): Der Winkel ist ein gefülltes Feld zwischen Mond und Geburtsstelle, blau „günstig“, violett
 „angespannt“, das Wort steht immer dabei. Die Namen stehen direkt an den Körpern: „Mond heute“, „Du“, „Saturn, bei deiner Geburt“. Eine kleine Fassung mit den Namen
 daneben hat im Vergleich 0:3 verloren: Sie wirkte wie ein Symbol ohne Bedeutung. Die Winkel sind die gerechneten, verschoben und vergrößert wird nur das ganze Bild;
-liegen beide fast aufeinander, sitzt der orange Punkt auf dem Mond („Mars, stand bei deiner Geburt hier“). `StageLayout` sucht für jedes Schild einen freien Platz
+`StageLayout` sucht für jedes Schild einen freien Platz
 (Tests `StageTests`). Darunter Rat und Stellung in einem Satz (`TransitText.stageReason`), Grad und Jahr erst nach dem Antippen in „So gerechnet“. `FirstScreen` gibt dem
 Bild die Höhe, die bis zum Schutzhinweis übrig bleibt, auch auf dem SE mit „Eher tun“ und „Eher lassen“; Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen
 erst unter der Menüleiste. Bei Bedienungshilfen-Schriftgrößen stehen die Tipps unter dem Knopf. „Tag eintragen“ öffnet die Wahl Foto oder nur Text. Ohne Ort gibt es
-kein Bild, nur den Satz.
+kein Bild, nur den Satz. Zwei Tage haben kein Feld und zeigen `MoonBlock` (Mond groß auf dunkler Fläche, ohne Horizont, Linie und „Du“; mit ihnen hatten beide im
+Blindvergleich 0:3 verloren): „gleiche Stelle“ mit dem Geburtsplaneten samt Namen auf dem Mond und zwei Zeilen Legende, und der Tag ohne Winkel („Ruhiger Mond“).
+Dort ist die Fläche flach, „Mehr Tipps“ steht unter den Tipps, und das Tagebuch steht im ersten Ausschnitt, wenn es ganz hineinpasst, sonst ganz darunter.
 
 ## Bezahlseite
 Das Abo heißt überall „Aspekta Plus“; die Kern-Texte mit „Premium“ ersetzt `AppRecipe.coreTexts`.

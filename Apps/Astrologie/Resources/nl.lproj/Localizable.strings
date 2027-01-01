@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Jij hebt de regie";
 "core.consent.local.detail" = "Zonder account. Je horoscoop wordt op het apparaat berekend.";
 "core.consent.local.title" = "Naam, geboortedatum, zinnen en stemming blijven op deze iPhone";
-"core.consent.send.detail" = "De foto gaat versleuteld naar een AI-dienst, met alleen je taal, je land en een willekeurige code. Wij bewaren hem niet en hij wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens worden verwijderd.";
+"core.consent.send.detail" = "Alleen de foto gaat versleuteld naar een AI-dienst. Wij bewaren hem niet en hij wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens worden verwijderd.";
 "core.consent.send.title" = "%@ haalt trefwoorden uit je dagboekfoto";
 "core.consent.title" = "Voordat we je foto bekijken";
 "core.error.notConfigured" = "De foto-analyse is nu niet beschikbaar. Er is niets verstuurd. Je kunt de dag zonder foto noteren.";
@@ -400,7 +400,7 @@
 "pay.button.trial" = "Probeer %d dagen gratis";
 "pay.button.year" = "Start jaarlijks";
 "pay.cancel" = "altijd opzegbaar";
-"pay.charge" = "%@, meteen verschuldigd en tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.";
+"pay.charge" = "%@, vanaf nu en tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.";
 "pay.charge.trial" = "Vanaf %1$@ %2$@, tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.";
 "pay.month" = "%@ per maand";
 "pay.monthly" = "Maandelijks";
@@ -538,8 +538,8 @@
 "sky.uselocation" = "Mijn locatie gebruiken";
 "sky.w" = "W";
 "stage.atbirth" = "bij je geboorte";
-"stage.none" = "geen hoek";
-"stage.same" = "stond hier bij je geboorte";
+"stage.quiet" = "Rustige maan";
+"stage.quiet.why" = "Hij raakt vandaag geen van je geboorteplaneten.";
 "stage.same.why" = "%1$@ staat vandaag waar %2$@ stond bij je geboorte.";
 "stage.tense" = "gespannen";
 "stage.today" = "%@ vandaag";

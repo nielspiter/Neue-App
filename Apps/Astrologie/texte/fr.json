@@ -641,10 +641,10 @@
  "none.fixed": "La vérification n’a lieu qu’à des jours fixes. À force de recalculer chaque jour, on finit par trouver quelque chose par hasard.",
  "stage.today": "%@ aujourd’hui",
  "stage.tense": "tendu",
- "stage.none": "aucun angle",
+ "stage.quiet": "Lune calme",
+ "stage.quiet.why": "Elle ne rencontre aujourd’hui aucune de tes planètes de naissance.",
  "stage.you": "Toi",
  "stage.atbirth": "à ta naissance",
- "stage.same": "était ici à ta naissance",
  "stage.same.why": "Aujourd’hui, %1$@ est là où était %2$@ à ta naissance.",
  "today.whyall": "Pourquoi, et tous les conseils du jour"
 }

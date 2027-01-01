@@ -30,12 +30,15 @@ light
 02-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-konjunktion-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction
 02-heute-konjunktion-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-konjunktion-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 02-heute-sextil-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind sextile
 02-heute-quadrat-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind square
 02-heute-quadrat-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind square -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 02-heute-opposition-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind opposition
 02-heute-opposition-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind opposition -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 02-heute-ohne-winkel-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind none
+02-heute-ohne-winkel-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind none -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-heute-ohne-winkel-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind none -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-rechnung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
 03-tag-eintragen -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
 03-tag-eintragen-tastatur -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -shotKeyboard YES
@@ -89,6 +92,7 @@ dark
 02-heute-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold
 02-heute-quadrat-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind square
 02-heute-konjunktion-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction
+02-heute-ohne-winkel-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind none
 08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240
 02-rechnung-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
 03-tag-eintragen-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES

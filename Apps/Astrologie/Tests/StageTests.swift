@@ -8,7 +8,7 @@ import PhotoCore
 final class StageTests: XCTestCase {
     private let evening = Date(timeIntervalSince1970: 1_797_963_240)
     private let vienna = SkyPlace(latitude: 48.2082, longitude: 16.3738, timeZone: TimeZone(identifier: "Europe/Vienna")!, birthPlace: "Wien", lastSeen: nil)
-    private let kinds: [AspectKind] = [.conjunction, .sextile, .square, .trine, .opposition]
+    private let kinds: [AspectKind] = [.sextile, .square, .trine, .opposition]
 
     override func setUp() async throws { UserDefaults.standard.set("de", forKey: AspektaLanguage.key) }
     override func tearDown() async throws { UserDefaults.standard.removeObject(forKey: AspektaLanguage.key) }
@@ -34,7 +34,7 @@ final class StageTests: XCTestCase {
             XCTAssertTrue(layout.frame.isFree(label.rect, inside: label.isInside), name)
             for other in layout.labels[(i + 1)...] { XCTAssertFalse(label.rect.intersects(other.rect), name) }
         }
-        for disc in [layout.frame.body, layout.frame.dot].compactMap({ $0 }) {
+        for disc in [layout.frame.body, layout.frame.dot] {
             let box = CGRect(x: disc.center.x - disc.radius, y: disc.center.y - disc.radius, width: 2 * disc.radius, height: 2 * disc.radius)
             XCTAssertTrue(page.contains(box), name)
         }
@@ -58,10 +58,9 @@ final class StageTests: XCTestCase {
                     let name = "\(language) \(kind) \(sky) \(form.size)"
                     let layout = try XCTUnwrap(StageLayout.make(scene: StageScene(scene), words: StageWords(scene), size: form.size, isBig: form.isBig,
                                                                 isCompact: form.isCompact), name)
-                    let roles: Set<StageLabel.Role> = kind == .conjunction ? [.you, .birth, .sky] : [.word, .you, .birth, .sky]
-                    XCTAssertEqual(Set(layout.labels.map(\.role)), roles, name)
+                    XCTAssertEqual(Set(layout.labels.map(\.role)), [.word, .you, .birth, .sky], name)
                     check(layout, name)
-                    let dot = try XCTUnwrap(layout.frame.dot)
+                    let dot = layout.frame.dot
                     let c = layout.frame.center
                     XCTAssertEqual(Aspects.separation(direction(layout.frame.body.center, c), direction(dot.center, c)), scene.angle, accuracy: 0.01, name)
                     XCTAssertEqual(layout.frame.sweep, scene.angle, accuracy: 0.01, name)
@@ -73,16 +72,30 @@ final class StageTests: XCTestCase {
         }
     }
 
-    /// Mond und Geburtsstelle fast aufeinander: Der Punkt sitzt auf dem Mond, beide Namen stehen frei daneben.
-    func testConjunctionPutsThePointOnTheMoon() throws {
-        for apart in [0.0, 1, 4] {
-            let scene = try makeScene(.conjunction, sky: 70, apart: apart)
-            let layout = try XCTUnwrap(StageLayout.make(scene: StageScene(scene), words: StageWords(scene), size: CGSize(width: 393, height: 300),
-                                                        isBig: false, isCompact: false))
-            XCTAssertTrue(layout.frame.overlaps)
-            check(layout, "\(apart)")
-            XCTAssertEqual(layout.labels.count, 3)
+    /// „Gleiche Stelle“ und der ruhige Tag: alle Worte da, in jeder Sprache, und kein Wort bricht, auch auf dem SE und bei großer Schrift.
+    func testMoonBlockSaysWhatIsGoingOn() throws {
+        let rooms = [TodayRoom(width: 375, viewport: 575, isBig: false), TodayRoom(width: 420, viewport: 745, isBig: false), TodayRoom(width: 375, viewport: 575, isBig: true)]
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            let scene = try makeScene(.conjunction, sky: 70, apart: 1, natal: .mars)
+            for room in rooms {
+                let same = MoonBlock.same(scene, room: room)
+                XCTAssertEqual(same.planet, TransitText.body(.mars))
+                XCTAssertEqual(same.lines.map(\.isBirth), [false, true])
+                let quiet = MoonBlock.quiet(at: evening, place: vienna, room: room)
+                XCTAssertNil(quiet.planet)
+                for block in [same, quiet] {
+                    XCTAssertFalse(block.spoken.contains("%") || block.spoken.contains("°") || block.spoken.contains("stage.") || block.spoken.contains("phase."),
+                                   "\(option.id): \(block.spoken)")
+                    let whole = block.fixedSize(horizontal: false, vertical: true)
+                    let height = UIHostingController(rootView: whole).sizeThatFits(in: CGSize(width: room.width, height: 5000)).height
+                    XCTAssertGreaterThanOrEqual(height, 104)
+                    if !room.isBig { XCTAssertLessThan(height, 210, "\(option.id): \(block.title)") }
+                }
+            }
         }
+        let wide = MoonBlock.fit("Geburtsplaneten", size: 16, weight: .semibold, width: 300), narrow = MoonBlock.fit("Geburtsplaneten", size: 16, weight: .semibold, width: 90)
+        XCTAssertLessThan(narrow, wide)
     }
 
     /// Die Farbe steht nie allein: Zu jedem gefärbten Winkel gehört ein Wort, in jeder Sprache. Grad und Jahr stehen erst im Detail.
@@ -93,30 +106,26 @@ final class StageTests: XCTestCase {
                 let scene = try makeScene(kind, sky: 80, apart: kind.rawValue)
                 let words = StageWords(scene)
                 XCTAssertEqual(StageScene(scene).isTense, kind == .square || kind == .opposition)
-                XCTAssertEqual(words.word == nil, kind == .conjunction)
+                let word = try XCTUnwrap(words.word)
                 let hit = TransitHit(transiting: .moon, natal: .mercury, kind: kind, exactness: 0, weight: 1)
-                let birth = try XCTUnwrap(words.birth), origin = try XCTUnwrap(words.origin)
-                for shown in [words.you, words.sky, birth, origin, words.word ?? "-", TransitText.stageReason(hit), words.spoken] {
+                let origin = try XCTUnwrap(words.origin)
+                for shown in [words.you, words.sky, words.birth, origin, word, TransitText.stageReason(hit), words.spoken] {
                     XCTAssertFalse(shown.isEmpty || shown.contains("%") || shown.contains("°"), "\(option.id): \(shown)")
                     XCTAssertFalse(["stage.", "plain.", "body.", "word."].contains { shown.hasPrefix($0) }, "\(option.id): \(shown)")
                 }
             }
+            let same = TransitText.stageReason(TransitHit(transiting: .moon, natal: .mars, kind: .conjunction, exactness: 0, weight: 1))
+            XCTAssertFalse(same.contains("%") || same.contains("stage."), "\(option.id): \(same)")
             XCTAssertNotEqual(StageWords.word(.trine), StageWords.word(.square), option.id)
         }
     }
 
-    func testQuietDayAndWelcome() throws {
-        let quiet = StageScene.quiet(at: evening, place: vienna)
-        XCTAssertNil(quiet.birthTurn)
+    func testWelcome() throws {
         let size = CGSize(width: 375, height: 200)
-        let calm = try XCTUnwrap(StageLayout.make(scene: quiet, words: .quiet, size: size, isBig: false, isCompact: true))
-        XCTAssertNil(calm.frame.dot)
-        XCTAssertEqual(Set(calm.labels.map(\.role)), [.you, .sky])
-        check(calm, "ohne Winkel")
         let start = try XCTUnwrap(StageLayout.make(scene: .welcome(at: evening), words: .welcome, size: size, isBig: false, isCompact: true))
         XCTAssertEqual(Set(start.labels.map(\.role)), [.you, .birth, .sky])
         check(start, "ohne Geburtsdaten")
-        XCTAssertNil(StageLayout.make(scene: quiet, words: .quiet, size: .zero, isBig: false, isCompact: false))
+        XCTAssertNil(StageLayout.make(scene: .welcome(at: evening), words: .welcome, size: .zero, isBig: false, isCompact: false))
     }
 
     /// Ohne Geburtsstellen steht sofort ein ruhiger Satz da, und er wechselt jeden Tag.
@@ -134,9 +143,9 @@ final class StageTests: XCTestCase {
         XCTAssertTrue(small.isCompact)
         XCTAssertFalse(large.isCompact)
         for room in [small, large] {
-            XCTAssertEqual(FirstScreen.stage(room, others: room.viewport - FirstScreen.fade - 200), 200)
-            XCTAssertEqual(FirstScreen.stage(room, others: room.viewport), room.least)
-            XCTAssertEqual(FirstScreen.stage(room, others: 0), room.ideal)
+            XCTAssertEqual(FirstScreen.fit(room, others: room.viewport - FirstScreen.fade - 200).stage, 200)
+            XCTAssertEqual(FirstScreen.fit(room, others: room.viewport).stage, room.least)
+            XCTAssertEqual(FirstScreen.fit(room, others: 0).stage, room.ideal)
         }
         let text = T("day.saturn.trine.1")
         XCTAssertLessThan(small.titleSize(String(repeating: text, count: 2)), small.titleSize("Kurz."))
@@ -157,10 +166,29 @@ final class StageTests: XCTestCase {
         }
     }
 
+    /// Ruhiger Tag: Das Tagebuch steht ganz im ersten Ausschnitt oder ganz darunter, nie halb.
+    func testDiaryIsNeverCutByTheTabBar() {
+        let room = TodayRoom(width: 375, viewport: 575, isBig: false)
+        let inside = FirstScreen.fit(room, others: 300, extra: 120, least: 110, ideal: 188)
+        XCTAssertEqual(inside, FirstScreen.Fit(stage: 127, holdsExtra: true))
+        let below = FirstScreen.fit(room, others: 330, extra: 120, least: 110, ideal: 188)
+        XCTAssertEqual(below, FirstScreen.Fit(stage: 188, holdsExtra: false))
+        for (rest, expected) in [(CGFloat(200), CGFloat(547)), (230, 547 + FirstScreen.drop + 120)] {
+            let view = FirstScreen(room: room, id: "test", ideal: 188, least: 0) {
+                Color.clear.frame(height: 100)
+                Color.clear.frame(minHeight: 110)
+                Color.clear.frame(height: rest)
+                Color.clear.frame(height: 120)
+            }
+            let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 375, height: 5000))
+            XCTAssertEqual(size.height, expected, accuracy: 0.5, "\(rest)")
+        }
+    }
+
     /// Die Beispieltage der Bildschirmfotos gibt es wirklich.
     func testSampleDaysExist() throws {
         let natal = NatalChart(birth: .demo).reliable
-        for kind in kinds {
+        for kind in kinds + [.conjunction] {
             let day = try XCTUnwrap(StageSample.firstDay("\(kind)", natal: natal, from: evening), "\(kind)")
             XCTAssertEqual(DailyReading(natal: natal, date: day).lead?.kind, kind)
         }

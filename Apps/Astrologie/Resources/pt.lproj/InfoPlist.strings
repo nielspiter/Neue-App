@@ -1,3 +1,2 @@
 "NSCameraUsageDescription" = "O Aspekta usa a câmera para a foto do seu diário e para mostrar os planetas no céu real.";
 "NSLocationWhenInUseUsageDescription" = "O Aspekta calcula no seu iPhone onde estão agora o Sol, a Lua e os planetas acima de você. A sua localização nunca sai do dispositivo.";
-"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
