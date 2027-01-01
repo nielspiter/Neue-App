@@ -192,6 +192,32 @@ final class SpitzenTests: XCTestCase {
         XCTAssertEqual(notes.current([high], person: "", now: later), high)
     }
 
+    /// Zeit einer sehr hohen Messung nachträglich auf vorgestern gestellt: Der offene Hinweis bleibt, bis ihn jemand schließt.
+    @MainActor
+    func testChangingTheTimeKeepsTheOpenNotice() throws {
+        let notes = VeryHighNotes(defaults: try freshDefaults())
+        let container = try ModelContainer(for: Reading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let reading = try ReadingStore.save(ReadingDraft(systolic: 184, diastolic: 100), over: nil, person: "", in: context, now: start)
+        notes.update([reading.value], person: "", now: start)
+        let old = reading.value.instant, earlier = start.addingTimeInterval(-2 * 24 * 3600)
+        _ = try ReadingStore.save(ReadingDraft(systolic: 184, diastolic: 100, date: earlier), over: reading, person: "", in: context, now: start)
+        notes.move(from: old, to: reading.value.instant, person: "")
+        notes.update([reading.value], person: "", now: start)
+        XCTAssertEqual(notes.current([reading.value], person: "", now: start), reading.value)
+
+        // Auf einen gewöhnlichen Wert berichtigt: kein Hinweis mehr.
+        let moved = reading.value.instant
+        _ = try ReadingStore.save(ReadingDraft(systolic: 134, diastolic: 80, date: start), over: reading, person: "", in: context, now: start)
+        notes.move(from: moved, to: reading.value.instant, person: "")
+        notes.update([reading.value], person: "", now: start)
+        XCTAssertFalse(notes.hasOpen)
+
+        // Schon geschlossen: Ändern öffnet einen alten Hinweis nicht neu.
+        notes.move(from: earlier, to: start, person: "")
+        XCTAssertFalse(notes.hasOpen)
+    }
+
     @MainActor
     func testUndoOfAMedicationAndOfIgnoring() throws {
         let defaults = try freshDefaults()

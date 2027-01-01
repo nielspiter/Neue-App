@@ -75,6 +75,13 @@ final class VeryHighNotes {
         save()
     }
 
+    /// Der Zeitpunkt der Messung wurde geändert: Ein offener Hinweis zieht mit, auch wenn sie danach älter als ein Tag ist. Vor `update` rufen;
+    /// ist der Wert nicht mehr sehr hoch, fällt der Hinweis dort weg.
+    func move(from old: Date, to new: Date, person: String) {
+        guard isOpen(old, person: person) else { return }
+        reopen(new, person: person)
+    }
+
     /// Eine Person wurde entfernt.
     func forget(_ person: String) {
         marks[person] = nil

@@ -537,6 +537,7 @@ struct EntryView: View {
         // Nur Messungen der Hauptperson, die nicht selbst aus Apple Health stammen, gehen dorthin.
         let owner = existing?.person ?? people.activeID
         let exports = HealthSync.writes && owner == Person.mainID && (existing?.healthID ?? "").isEmpty
+        let oldInstant = existing?.value.instant
         let saved: Reading
         do {
             saved = try ReadingStore.save(draft, over: existing, person: owner, exports: exports, in: context)
@@ -548,6 +549,7 @@ struct EntryView: View {
         if exports { HealthSync.push(saved.exportID, from: context) }
         undo.clear()
         let all = ((try? context.fetch(FetchDescriptor<Reading>())) ?? []).filter { $0.person == people.activeID }.map(\.value)
+        if let oldInstant { notes.move(from: oldInstant, to: saved.value.instant, person: owner) }
         // Vor dem Schließen: „Heute“ und die Frage nach einer Bewertung wissen dann schon von einem sehr hohen Wert.
         notes.update(all, person: people.activeID)
         if VeryHighNotes.isQuietDay(all, now: AppClock.now) {
