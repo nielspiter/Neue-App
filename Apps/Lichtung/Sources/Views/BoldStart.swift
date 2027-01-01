@@ -64,15 +64,26 @@ enum BoldStart {
         let free: CGFloat = CGFloat(max(0, 4 - rows)) * 45
         return base + min(90, free)
     }
+
+    /// Bildfläche, wenn es nur große Videos gibt: Sie nimmt den Platz des Balkens und der fehlenden Zeilen. `rows` = Zeilen ohne Betrag,
+    /// `hasMore` = darunter steht noch die Gruppe mit Unscharfem.
+    static func videoHeight(large: Bool, screen: CGFloat, rows: Int, hasMore: Bool) -> CGFloat {
+        if large { return 150 }
+        let base: CGFloat = LStyle.isShort(screen) ? 64 : min(210, max(64, screen - 750))
+        let free: CGFloat = max(0, 150 - CGFloat(rows) * 45)
+        return base + free + (hasMore ? 0 : 70)
+    }
 }
 
-/// Was nicht zur großen Zahl gehört: große Videos und Unscharfes, abgesetzt und kleiner als die gezählten Zeilen. Der Betrag der Videos ist
-/// oft größer als die große Zahl; darum sagt die Zeile darüber, dass er nicht darin steckt.
+/// Was nicht zur großen Zahl gehört: große Videos und Unscharfes, als eigene Gruppe mit Namen, in derselben Schrift wie die Zeilen darüber.
+/// Der Betrag der Videos ist oft größer als die große Zahl; darum steht neben dem Namen, dass er nicht mitzählt.
 struct NotCounted: View {
     let areas: [AreaKind]
     let report: LibraryReport
-    /// Die große Zahl der Seite.
-    let total: Int64
+    /// „nicht mitgezählt“. Entfällt, wenn es nur große Videos gibt: Dann ist ihre Summe die große Zahl.
+    let hasNote: Bool
+    /// Kleine iPhones: enger, damit der Block ganz über dem Knopf steht.
+    let isTight: Bool
     let open: (AreaKind) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -82,29 +93,39 @@ struct NotCounted: View {
         return all.filter { $0 != shown && report.count($0) > 0 }
     }
 
-    static func heading(_ total: Int64) -> String {
-        guard total > 0 else {
-            let text: String = T("videos.pick")
-            return text.prefix(1).uppercased() + text.dropFirst()
-        }
-        return T("start.notIncluded", Fmt.size(ByteSum(bytes: total, isEstimate: false)))
-    }
-
     var body: some View {
         if !areas.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(Self.heading(total)).lFont(.small).foregroundStyle(LStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: isTight ? 3 : 6) {
+                heading
                 if typeSize.isAccessibilitySize {
                     VStack(spacing: 8) { tiles }
                 } else {
                     HStack(spacing: 8) { tiles }
                 }
             }
-            .padding(.top, 10)
+            .padding(.top, isTight ? 6 : 12)
         }
     }
+
+    /// Name der Gruppe, rechts daneben „nicht mitgezählt“; passt das nicht in eine Zeile, darunter.
+    private var heading: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                title.fixedSize()
+                Spacer(minLength: 0)
+                if hasNote { note.fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                title.fixedSize(horizontal: false, vertical: true)
+                if hasNote { note.fixedSize(horizontal: false, vertical: true) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var title: some View { Text(T("start.also")).lFont(.strong).foregroundStyle(LStyle.fg) }
+    private var note: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
 
     private var tiles: some View {
         ForEach(areas, id: \.self) { area in
@@ -117,19 +138,19 @@ struct NotCounted: View {
     }
 
     private func tile(_ area: AreaKind) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Image(systemName: area == .videos ? "play.fill" : "eye")
-                .font(.system(size: 13)).foregroundStyle(LStyle.mute).frame(width: 18).accessibilityHidden(true)
+                .font(.system(size: 13)).foregroundStyle(LStyle.mute).frame(width: 14).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(area.title).lFont(.small).foregroundStyle(LStyle.fg)
-                Text(StartView.size(area, report) ?? "").lFont(.tiny).foregroundStyle(LStyle.mute)
+                Text(area.title).lFont(.body).foregroundStyle(LStyle.fg)
+                Text(StartView.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 4)
+        .padding(.horizontal, 8)
+        .padding(.vertical, typeSize.isAccessibilitySize ? 10 : (isTight ? 3 : 5))
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(LStyle.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())

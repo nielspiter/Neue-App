@@ -49,21 +49,29 @@ enum LStyle {
         }
     }
 
-    /// Neue Gestaltung: dieselben vier Rottöne, aber mit deutlichen Helligkeitsstufen. So sind sie auch ohne Farbsehen zu unterscheiden.
-    static func clearTone(_ area: AreaKind?) -> Color {
-        switch area {
-        case .series?: return dynamic(0xC62828, 0xFF7A70)
-        case .duplicates?: return dynamic(0xF08A80, 0xB5352F)
-        case .oldScreenshots?: return dynamic(0xFCD5CF, 0x5A1A19)
-        case .expired?: return dynamic(0x560C10, 0xFFE0DC)
-        case .videos?, .blurry?, nil: return ring
+    /// Neue Gestaltung: eine Stufenleiter statt fester Töne. Der größte Bereich hat das tiefste, satteste Rot, jeder kleinere das nächsthellere,
+    /// in Hell und Dunkel in derselben Folge. Jede Stufe hebt sich mindestens 3:1 vom Grund ab und mindestens 1,5:1 von der nächsten.
+    /// `rank` = Platz nach Größe ab 0.
+    static func clearTone(rank: Int) -> Color {
+        switch rank {
+        case ...0: return dynamic(0x650A14, 0xC92A2A)
+        case 1: return dynamic(0xA31A1E, 0xF0655A)
+        case 2: return dynamic(0xD5362F, 0xFF9F93)
+        default: return dynamic(0xF06A5B, 0xFFD9D3)
         }
     }
 
-    /// Umriss für den Ton, der dem Grund am nächsten ist: Sonst verlöre sich seine Fläche auf Weiß und auf Schwarz.
-    static func clearEdge(_ area: AreaKind?) -> Color? {
-        area == .oldScreenshots ? dynamic(0xC25A52, 0xC0605A) : nil
+    /// Farbe je Fläche des Balkens. Was in keinem gezählten Bereich steht, bleibt grau und verbraucht keine Stufe.
+    static func clearTones(_ areas: [AreaKind?]) -> [Color] {
+        var rank = 0
+        return areas.map { area in
+            guard let area, LibraryReport.counted.contains(area) else { return ring }
+            let tone: Color = clearTone(rank: rank)
+            rank += 1
+            return tone
+        }
     }
+
     static let openRing = dynamic(0x7A8291, 0x7A8291)
 
     // MARK: Maße
@@ -442,6 +450,9 @@ struct SpaceBand: View, Animatable {
         set { fall = newValue }
     }
 
+    /// Lücke zwischen den Flächen; in der neuen Gestaltung breiter, damit jede für sich steht.
+    static func gap(isClear: Bool) -> CGFloat { isClear ? 4 : 2 }
+
     /// Höhe eines Abschnitts: 26 gewählt, 18 die übrigen.
     static func partHeight(_ index: Int, selected: Int?, of height: CGFloat) -> CGFloat {
         selected == nil || selected == index ? height : (height * 18 / 26).rounded()
@@ -449,18 +460,16 @@ struct SpaceBand: View, Animatable {
 
     var body: some View {
         GeometryReader { geo in
-            let parts = SpaceLayout.segments(bytes, width: geo.size.width)
-            let gone = SpaceLayout.goneShares(bytes, freed: freed)
             let isClear: Bool = LookVariant.shown(lookRaw) == .bold
+            let parts = SpaceLayout.segments(bytes, width: geo.size.width, gap: Self.gap(isClear: isClear))
+            let gone = SpaceLayout.goneShares(bytes, freed: freed)
+            let tones: [Color] = isClear ? LStyle.clearTones(areas) : areas.map { LStyle.tone($0) }
             Canvas { context, size in
                 for rank in parts.indices {
                     let high = Self.partHeight(rank, selected: selected, of: size.height)
                     let rect = CGRect(x: parts[rank].start, y: size.height - high, width: parts[rank].width, height: high)
-                    let area: AreaKind? = areas.indices.contains(rank) ? areas[rank] : nil
-                    draw(rect, tone: isClear ? LStyle.clearTone(area) : LStyle.tone(area), gone: CGFloat(gone[rank]), context)
-                    if isClear, let edge = LStyle.clearEdge(area) {
-                        context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 3.5), with: .color(edge), lineWidth: 1)
-                    }
+                    let tone: Color = tones.indices.contains(rank) ? tones[rank] : LStyle.ring
+                    draw(rect, tone: tone, gone: CGFloat(gone[rank]), context)
                 }
             }
         }
@@ -497,6 +506,7 @@ struct GroupBand: View {
     /// Höhe der Flächen.
     let height: CGFloat
     let onPick: (AreaKind) -> Void
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Die Tippfläche ist mindestens 44 hoch. Was dem Balken fehlt, nimmt sie sich je zur Hälfte darüber und darunter.
     private var reach: CGFloat { max(44, height) }
@@ -505,7 +515,9 @@ struct GroupBand: View {
         SpaceBand(areas: parts.map(\.area), bytes: parts.map(\.bytes), height: height, selected: selected)
             .overlay {
                 GeometryReader { geo in
-                    let widths = SpaceLayout.touchWidths(SpaceLayout.slotWidths(SpaceLayout.segments(parts.map(\.bytes), width: geo.size.width)))
+                    let gap: CGFloat = SpaceBand.gap(isClear: LookVariant.shown(lookRaw) == .bold)
+                    let drawn = SpaceLayout.segments(parts.map(\.bytes), width: geo.size.width, gap: gap)
+                    let widths = SpaceLayout.touchWidths(SpaceLayout.slotWidths(drawn))
                     HStack(spacing: 0) {
                         ForEach(parts.indices, id: \.self) { i in button(i, width: widths[i]) }
                     }
@@ -530,18 +542,15 @@ struct GroupBand: View {
 /// Kleine Fläche im Ton eines Bereichs: verbindet die Zeile mit ihrem Stück im Balken.
 struct SpaceKey: View {
     let area: AreaKind
+    /// Platz des Bereichs nach Größe ab 0, derselbe wie im Balken.
+    let rank: Int
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 12
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var isClear: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isClear ? LStyle.clearTone(area) : LStyle.tone(area))
-            .overlay {
-                if isClear, let edge = LStyle.clearEdge(area) {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(edge, lineWidth: 1)
-                }
-            }
+        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isClear ? LStyle.clearTone(rank: rank) : LStyle.tone(area))
             .frame(width: 12, height: min(side, 24))
             .accessibilityHidden(true)
     }

@@ -34,28 +34,40 @@ final class BoldStartTests: XCTestCase {
 
     // MARK: Start nach der Durchsicht
 
-    /// Die vier Töne unterscheiden sich in der Helligkeit, hell und dunkel: So kommt es nicht auf den Farbton an.
-    func testClearTonesDifferInLightness() {
-        let areas: [AreaKind] = [.series, .duplicates, .oldScreenshots, .expired]
+    /// Vier Stufen von tief nach hell, in Hell und Dunkel gleich gereiht; jede gut vom Grund und von der nächsten zu trennen.
+    func testClearTonesAreOneLadder() {
         for style in [UIUserInterfaceStyle.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)
-            let levels: [Double] = areas.map { lightness(UIColor(LStyle.clearTone($0)).resolvedColor(with: traits)) }.sorted()
-            for (low, high) in zip(levels, levels.dropFirst()) { XCTAssertGreaterThan(high - low, 18, "\(levels)") }
+            let ground: Double = luminance(UIColor(LStyle.bg).resolvedColor(with: traits))
+            let levels: [Double] = (0..<4).map { luminance(UIColor(LStyle.clearTone(rank: $0)).resolvedColor(with: traits)) }
+            for level in levels { XCTAssertGreaterThanOrEqual(contrast(level, ground), 3, "\(levels)") }
+            for (deep, light) in zip(levels, levels.dropFirst()) {
+                XCTAssertGreaterThan(light, deep, "größter Bereich am tiefsten")
+                XCTAssertGreaterThanOrEqual(contrast(light, deep), 1.5, "\(levels)")
+            }
         }
-        XCTAssertNotNil(LStyle.clearEdge(.oldScreenshots))
-        XCTAssertNil(LStyle.clearEdge(.series))
     }
 
-    /// Helligkeit L* von 0 bis 100.
-    private func lightness(_ color: UIColor) -> Double {
+    /// Der Ton folgt dem Platz nach Größe; was nicht gezählt wird, verbraucht keine Stufe.
+    func testTonesFollowTheOrder() {
+        let tones = LStyle.clearTones([.oldScreenshots, nil, .expired])
+        let wanted: [Color] = [LStyle.clearTone(rank: 0), LStyle.ring, LStyle.clearTone(rank: 1)]
+        let traits = UITraitCollection(userInterfaceStyle: .light)
+        func values(_ colors: [Color]) -> [Double] { colors.map { luminance(UIColor($0).resolvedColor(with: traits)) } }
+        XCTAssertEqual(values(tones), values(wanted))
+    }
+
+    private func contrast(_ a: Double, _ b: Double) -> Double { (max(a, b) + 0.05) / (min(a, b) + 0.05) }
+
+    /// Leuchtdichte von 0 bis 1.
+    private func luminance(_ color: UIColor) -> Double {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
         color.getRed(&r, green: &g, blue: &b, alpha: nil)
         func linear(_ value: CGFloat) -> Double {
             let v = Double(value)
             return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
         }
-        let y: Double = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-        return 116 * pow(y, 1.0 / 3.0) - 16
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
     }
 
     func testPictureTakesTheRoomOfMissingAreas() {
@@ -66,13 +78,19 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(BoldStart.pictureHeight(large: true, screen: 667, rows: 1), 150)
     }
 
+    /// Nur große Videos: Das Bild füllt den Platz von Balken und Zeilen.
+    func testVideosFillThePage() {
+        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 667, rows: 0, hasMore: true), 214)
+        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 912, rows: 0, hasMore: true), 312)
+        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 912, rows: 1, hasMore: false), 337)
+        XCTAssertEqual(BoldStart.videoHeight(large: true, screen: 912, rows: 0, hasMore: true), 150)
+    }
+
     func testNotCountedStandsApart() {
         let report = DemoLibrary.report()
         XCTAssertEqual(NotCounted.areas(report, shown: .series), [.videos, .blurry])
         XCTAssertEqual(NotCounted.areas(report, shown: .videos), [.blurry])
         XCTAssertTrue(NotCounted.areas(LibraryReport(), shown: nil).isEmpty)
-        XCTAssertTrue(NotCounted.heading(2_430_000_000).contains(Fmt.size(ByteSum(bytes: 2_430_000_000, isEstimate: false))))
-        XCTAssertFalse(NotCounted.heading(0).contains("0"))
     }
 
     /// Ein Bildfeld haben nur Serien und Duplikate, und nur mit echtem Fund.

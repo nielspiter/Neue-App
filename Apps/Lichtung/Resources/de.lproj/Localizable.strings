@@ -244,7 +244,7 @@
 "intro.goal.sub" = "Damit fängt FotoSaldo an.";
 "start.since" = "Seit %@ gelöscht";
 "videos.pick" = "nicht mitgezählt";
-"start.notIncluded" = "Nicht in den %@ enthalten";
+"start.also" = "Auch zum Durchsehen";
 "gesture.hint" = "Antippen wählt aus, gedrückt halten zeigt groß.";
 "pass.marked.note" = "vorgemerkt, noch nicht gelöscht";
 "pay.yearly" = "Im Jahr";

@@ -203,21 +203,22 @@ struct StartView: View {
         if !parts.isEmpty {
             GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, isTight ? 10 : 12)
+                .padding(.bottom, isTight ? 8 : 12)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: pictureHeight(report), fillsFrame: isBold && shown == .oldScreenshots)
+                    NextPicture(parts: NextPicture.parts(shown, report), height: pictureHeight(report, onlyVideos: onlyVideos), fillsFrame: isBold && shown == .oldScreenshots)
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
-                    row(shown, report, isNext: true).padding(.top, isBold ? 6 : 16)
+                    // Steht die Summe der Videos als große Zahl da, sind sie mitgezählt.
+                    row(shown, report, isNext: true, hasNote: !(isBold && onlyVideos)).padding(.top, isBold ? 6 : 16)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityHint(AreaText.detail(shown, report))
+            .accessibilityHint(isBold && onlyVideos ? "" : AreaText.detail(shown, report))
             .accessibilityIdentifier("start.area.\(shown.rawValue)")
             // Ohne Band (nur Videos) braucht das Bild eigene Luft.
             .padding(.top, parts.isEmpty ? 18 : 0)
@@ -235,7 +236,7 @@ struct StartView: View {
             unread($0, report)
         }
         if isBold {
-            NotCounted(areas: NotCounted.areas(report, shown: shown), report: report, total: main.bytes, open: open)
+            NotCounted(areas: NotCounted.areas(report, shown: shown), report: report, hasNote: !onlyVideos, isTight: isTight, open: open)
         } else {
             uncounted(report, shown: shown)
         }
@@ -272,12 +273,15 @@ struct StartView: View {
         return LStyle.isShort(screen) ? 72 : max(108, 132 + min(0, screen - 852))
     }
 
-    private func pictureHeight(_ report: LibraryReport) -> CGFloat {
+    private func pictureHeight(_ report: LibraryReport, onlyVideos: Bool) -> CGFloat {
         let large: Bool = typeSize.isAccessibilitySize
         let screen: CGFloat = UIScreen.main.bounds.height
         guard isBold else { return Self.pictureHeight(large: large, screen: screen) }
         // Vorgemerktes und der Hinweis zum Zugriff brauchen den freien Platz selbst.
         let hasRoom: Bool = store.choices.trash.isEmpty && store.access != .limited
+        if onlyVideos && hasRoom {
+            return BoldStart.videoHeight(large: large, screen: screen, rows: Self.rows(report).count, hasMore: report.count(.blurry) > 0)
+        }
         return BoldStart.pictureHeight(large: large, screen: screen, rows: hasRoom ? Self.rows(report).count : 4)
     }
 
@@ -287,13 +291,15 @@ struct StartView: View {
     }
 
     /// Ton aus dem Balken, Name und Betrag. Videos und Unscharfes wählt man selbst, sie haben ein Zeichen statt des Tons.
-    private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false) -> some View {
+    private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false, hasNote: Bool = true) -> some View {
         let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
         let sum = Text(Self.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
         let isOwnChoice = !LibraryReport.counted.contains(area)
+        let showsNote: Bool = isOwnChoice && hasNote
+        let rank: Int = Self.rows(report).firstIndex(of: area) ?? 0
         return HStack(spacing: 10) {
             Group {
-                if !isOwnChoice { SpaceKey(area: area) } else {
+                if !isOwnChoice { SpaceKey(area: area, rank: rank) } else {
                     Image(systemName: area == .videos ? "play.fill" : "eye").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
                 }
             }
@@ -302,14 +308,14 @@ struct StartView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     title
                     sum
-                    if isOwnChoice { videoNote }
+                    if showsNote { videoNote }
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     title
-                    if isOwnChoice { videoNote }
+                    if showsNote { videoNote }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 8)

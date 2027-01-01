@@ -244,7 +244,7 @@
 "intro.goal.sub" = "FotoSaldo inizierà da qui.";
 "start.since" = "Eliminati da %@";
 "videos.pick" = "non contati";
-"start.notIncluded" = "Non compreso nei %@";
+"start.also" = "Anche da rivedere";
 "gesture.hint" = "Tocca per scegliere, tieni premuto per vedere in grande.";
 "pass.marked.note" = "segnati, non ancora eliminati";
 "pay.yearly" = "All’anno";
