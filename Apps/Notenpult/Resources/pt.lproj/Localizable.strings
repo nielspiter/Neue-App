@@ -1,5 +1,5 @@
 /* Notenpult – pt */
-"a11y.bpm" = "%d batidas por minuto";
+"a11y.bpm" = "%d batimentos por minuto";
 "a11y.faster" = "Mais rápido";
 "a11y.ladder" = "Escada de andamento: agora %1$d, início %2$d, meta %3$d";
 "a11y.photo" = "Foto da partitura";
@@ -390,7 +390,7 @@
 "undo.action" = "Anular";
 "undo.entry" = "Entrada apagada";
 "undo.take" = "Gravação apagada";
-"save.failed" = "Não foi guardado. Liberta algum espaço no teu iPhone e tenta de novo.";
+"save.failed" = "Não foi guardado. Liberte algum espaço no seu iPhone e tente de novo.";
 "paywall.renewsLine" = "%@, renova automaticamente";
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
@@ -404,4 +404,4 @@
 "pult.today" = "Hoje %1$d de %2$d min";
 "pult.today.done" = "Hoje %d min, feito";
 "pult.performance.set" = "Adicionar atuação";
-"a11y.goal" = "Andamento meta: %d batidas por minuto";
+"a11y.goal" = "Andamento meta: %d batimentos por minuto";

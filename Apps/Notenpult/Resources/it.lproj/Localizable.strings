@@ -203,7 +203,7 @@
 "pay.cta.start" = "Inizia ora";
 "pay.year" = "Annuale";
 "pay.month" = "Mensile";
-"pay.per" = "al %@";
+"pay.per" = "ogni %@";
 "pay.period.year" = "anno";
 "pay.period.month" = "mese";
 "pay.perMonthValue" = "%@ al mese";
@@ -221,8 +221,8 @@
 "pay.restore.none.message" = "Con questo ID Apple non c'è nessun abbonamento attivo a NotaVolta.";
 "pay.notification" = "La tua prova gratuita termina il %@. Se non vuoi continuare, annulla almeno 24 ore prima: «%@», «%@».";
 "pay.terms" = "Condizioni";
-"pay.line.trial" = "Primo addebito %@: %@ al %@.";
-"pay.line" = "%@ al %@.";
+"pay.line.trial" = "Primo addebito %@: %@ ogni %@.";
+"pay.line" = "%@ ogni %@.";
 "pay.renews" = "Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "premium.active" = "Plus è attivo: tutti i brani che vuoi, piano fino all’esibizione e confronto delle registrazioni.";
 "consent.withdraw" = "Revoca il consenso all’analisi delle foto";
@@ -303,8 +303,8 @@
 "unit.eighth" = "Ottavo";
 "unit.quarter" = "Quarto";
 "unit.dotted_quarter" = "Quarto puntato";
-"unit.half" = "Metà";
-"unit.dotted_half" = "Metà puntata";
+"unit.half" = "Minima";
+"unit.dotted_half" = "Minima puntata";
 "piece.unit" = "Clic su";
 "a11y.page" = "Pagina %1$d di %2$d";
 "sheet.page.number" = "Pagina %1$d di %2$d";

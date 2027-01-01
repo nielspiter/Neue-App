@@ -390,7 +390,7 @@
 "undo.action" = "Annuler";
 "undo.entry" = "Entrée supprimée";
 "undo.take" = "Enregistrement supprimé";
-"save.failed" = "Non enregistré. Libère un peu d’espace sur ton iPhone et réessaie.";
+"save.failed" = "Non enregistré. Libérez un peu d’espace sur votre iPhone et réessayez.";
 "paywall.renewsLine" = "%@, renouvellement automatique";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
