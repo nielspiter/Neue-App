@@ -70,7 +70,7 @@ enum ArchiveExport {
             try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
             try fm.copyItem(at: pdfURL(entry.doc), to: target)
         }
-        try Data(csv(list, person: person).utf8).write(to: folder.appendingPathComponent(clean(T("export.index")) + ".csv"))
+        try Data(TableRegion.adapted(csv(list, person: person)).utf8).write(to: folder.appendingPathComponent(clean(T("export.index")) + ".csv"))
 
         // Das System packt einen Ordner beim „Hochladen“ als ZIP; die Datei gilt nur innerhalb des Blocks.
         let zip = workDirectory.appendingPathComponent(name + ".zip")
