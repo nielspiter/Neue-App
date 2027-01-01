@@ -1,2 +1,3 @@
-[{"app":"Blattkunde","zweig":"claude/pruef2-blattkunde","fotos":true,"tests":"ja","namen":"v1-unsicher-neu,v1-unsicher-pl-neu,v3-giftig-neu,v3-ungiftig-neu"},
-{"app":"Preiswacht","zweig":"claude/pruef2-preiswacht","fotos":true,"tests":"ja","namen":"03-wache-neu,03-wache-neu-teurer,03-wache-neu-viele-preise,04-wache-treffer-neu,03-wache-neu-pl"}]
+[{"app":"Nachgefragt","zweig":"claude/pruef2-nachgefragt","fotos":true,"tests":"ja","namen":"04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-vorsicht-neu-pl,04n-vorsicht-neu-dunkel"},
+{"app":"MedizinWissen","zweig":"claude/pruef2-medizinwissen","fotos":true,"tests":"ja","namen":"start-frage-neu,start-aufgedeckt-neu,start-nichts-faellig-neu,start-frage-neu-dunkel"},
+{"app":"Rasenrat","zweig":"claude/pruef2-rasenrat","fotos":true,"tests":"ja","namen":"n-rasen"}]
