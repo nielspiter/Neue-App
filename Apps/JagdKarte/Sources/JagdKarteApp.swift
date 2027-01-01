@@ -16,6 +16,7 @@ struct JagdKarteApp: App {
     @MainActor
     private static func services() -> CoreServices {
         ScreenshotSupport.prepare()
+        OpenAppReminders.start()
         LanguageChoice.syncCore()
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         // Die App zeigt ihre eigene Bezahlseite (`PremiumView`, geöffnet über `MapFocus`), nie die des Kerns.
