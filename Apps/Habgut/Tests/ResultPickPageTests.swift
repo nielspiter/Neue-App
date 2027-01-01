@@ -77,8 +77,10 @@ final class ResultPickPageTests: XCTestCase {
     func testQuestionNamesTheNumberItAsksAbout() throws {
         let items: [DetectedItem] = try demo().items
         XCTAssertEqual(items[3].concreteQuestion(countConfirmed: false), T("ask.count.n", "60"))
-        XCTAssertEqual(items[6].sizeInName, "160 × 230 cm")
-        XCTAssertEqual(items[6].concreteQuestion(countConfirmed: false), T("ask.size.n", "160 × 230 cm"))
+        // Im Beispiel steht vor „cm“ ein geschütztes Leerzeichen, damit Zahl und Einheit zusammenbleiben. Es bleibt auch in der Frage.
+        let size: String = try XCTUnwrap(items[6].sizeInName)
+        XCTAssertEqual(size.replacingOccurrences(of: "\u{00A0}", with: " "), "160 × 230 cm")
+        XCTAssertEqual(items[6].concreteQuestion(countConfirmed: false), T("ask.size.n", size))
         XCTAssertNil(items[0].concreteQuestion(countConfirmed: false))
         XCTAssertNil(items[1].sizeInName, "Zoll ist keine Kantenlänge")
         var odd: DetectedItem = items[6]
