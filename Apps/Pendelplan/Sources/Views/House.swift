@@ -226,6 +226,8 @@ struct StreetLook: Equatable {
     static let week = StreetLook(height: 228, roof: 70, edge: 11, nameSize: 22, nameCenter: 136)
     /// „Heute“ auf niedrigen Bildschirmen.
     static let compact = StreetLook(height: 164, roof: 50, edge: 9, nameSize: 20, nameCenter: 94, windowHeight: 40, windowCenter: 44)
+    /// „Heute“ auf niedrigen Bildschirmen mit einer Tauschanfrage: Anfrage, Antwort und zwei Zeilen zum Einpacken passen darunter.
+    static let low = StreetLook(height: 92, roof: 28, edge: 7, nameSize: 17, nameCenter: 52, windowHeight: 26, windowCenter: 23)
     /// „Heute“ bei größter Schrift: flach, damit die erste Zeile zum Einpacken im Bild ist.
     static let large = StreetLook(height: 132, roof: 40, edge: 8, nameSize: 28, nameCenter: 66, windowHeight: 34, windowCenter: 28,
                                   isPlain: true)
@@ -250,7 +252,13 @@ struct StreetLook: Equatable {
     /// Mit einer Tauschanfrage auch auf höheren Bildschirmen flacher: So stehen ihre beiden Knöpfe noch über dem Hauptknopf.
     static func today(room: CGFloat, hasRequest: Bool = false) -> StreetLook {
         let enough: CGFloat = hasRequest ? 740 : 610
-        return room <= 0 || room >= enough ? week : compact
+        if room <= 0 || room >= enough { return week }
+        return hasRequest && room < 585 ? low : compact
+    }
+
+    /// Wo der Titel von „Heute“ etwas kleiner steht, damit er meist in eine Zeile passt und die Liste darunter Platz hat.
+    static func hasSmallTitle(room: CGFloat, hasRequest: Bool) -> Bool {
+        room > 0 && room < (hasRequest ? 640 : 560)
     }
 
     func roof(nights: Int) -> CGFloat { nights <= 2 ? shortRoof ?? roof : roof }

@@ -109,19 +109,25 @@ struct TodayView: View {
     private func withPlan(_ calculator: PlanCalculator) -> some View {
         let large = typeSize.isAccessibilitySize
         let request = self.request
+        let look: StreetLook = large ? .large : .today(room: room, hasRequest: request != nil)
+        let isLow = look == .low
+        let isSmall = !large && StreetLook.hasSmallTitle(room: room, hasRequest: request != nil)
         return FooterPage(isPinned: true) {
-            // Bei großer Schrift oder mit einer Anfrage bliebe sonst eine Zeile halb unter dem Knopf stehen.
-            FoldColumn(isActive: large || request != nil) {
-                hero(calculator)
+            // Bei großer Schrift, mit einer Anfrage oder wenig Höhe bliebe sonst eine Zeile halb unter dem Knopf stehen.
+            FoldColumn(isActive: large || isSmall || request != nil) {
+                hero(calculator, isSmall: isSmall)
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 12)
-                    .padding(.bottom, large ? 12 : 30)
-                StayStreet(calculator: calculator, today: today, names: store.houseNames,
-                           look: large ? .large : .today(room: room, hasRequest: request != nil)) { showDay = $0 }
+                    .padding(.bottom, large || isSmall ? 12 : 30)
+                StayStreet(calculator: calculator, today: today, names: store.houseNames, look: look) { showDay = $0 }
+                    // Unter den Tagen ist auf niedrigen Bildschirmen weniger Luft.
+                    .padding(.bottom, isLow ? -10 : 0)
                     .takesSlack()
                 Group {
-                    packing(calculator)
-                    if let request { requestRows(request) }
+                    // Auf niedrigen Bildschirmen steht die Anfrage zuerst: So ist sie auch bei langer Packliste im ersten Bild.
+                    if isLow, let request { requestRows(request) }
+                    packing(calculator, isLow: isLow)
+                    if !isLow, let request { requestRows(request) }
                     openItems(hidden: request?.openID)
                     events
                 }
@@ -138,10 +144,10 @@ struct TodayView: View {
         .onPreferenceChange(TodayRoom.self) { room = $0 - Style.buttonHeight - 24 }
     }
 
-    private func hero(_ calculator: PlanCalculator) -> some View {
+    private func hero(_ calculator: PlanCalculator, isSmall: Bool) -> some View {
         let words = TodaySentence(store: store, calculator: calculator)
-        return VStack(alignment: .leading, spacing: 4) {
-            ScreenTitle(words.title, highlight: words.highlight, color: Style.homeText(words.role))
+        return VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
+            ScreenTitle(words.title, highlight: words.highlight, color: Style.homeText(words.role), isSmall: isSmall)
             Text(words.detail)
                 .font(Style.text(.body))
                 .foregroundStyle(Style.ink)
@@ -160,7 +166,7 @@ struct TodayView: View {
 
     /// Was zur nächsten Übergabe mitgeht, jede Zeile für sich. Wann sie ist, sagt der Satz oben; wo sie ist, steht im Tagesblatt.
     @ViewBuilder
-    private func packing(_ calculator: PlanCalculator) -> some View {
+    private func packing(_ calculator: PlanCalculator, isLow: Bool) -> some View {
         if let next = calculator.nextChangeover(after: today, nowMinutes: store.nowMinutes) {
             let items = store.packItems
             let large = typeSize.isAccessibilitySize
@@ -168,7 +174,7 @@ struct TodayView: View {
             Group {
                 packHeader(done ? T("today.packed") : packTitle(next.day), canEdit: !items.isEmpty && !large)
                     .padding(.top, large ? 0 : 6)
-                ForEach(items) { packRow($0, day: next.day) }
+                ForEach(items) { packRow($0, day: next.day, height: isLow ? Style.tap : Style.rowHeight) }
                 if items.isEmpty {
                     AddRow(text: T("today.pack.add")) { editPack = true }.rowRule()
                 } else if large {
@@ -200,7 +206,7 @@ struct TodayView: View {
     }
 
     /// Abgehakt gilt nur für diese eine Übergabe.
-    private func packRow(_ item: PackItem, day: CivilDay) -> some View {
+    private func packRow(_ item: PackItem, day: CivilDay, height: CGFloat) -> some View {
         let checked = item.isChecked(for: day)
         return Button { toggle(item, day: day) } label: {
             HStack(spacing: 14) {
@@ -213,7 +219,7 @@ struct TodayView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 6)
-            .frame(minHeight: Style.rowHeight)
+            .frame(minHeight: height)
             .rowRule()
             .contentShape(Rectangle())
         }

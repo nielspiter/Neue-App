@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 import UIKit
 import Vision
 
@@ -103,11 +103,13 @@ enum LetterFinder {
         draft.hasTime ? timePattern(minutes: draft.minutes) : dayPattern(draft.day, month: Fmt.monthName(draft.day))
     }
 
-    static func find(in image: UIImage, quote: String, pattern: String, language: String) async -> LetterSpot? {
+    static func find(in image: UIImage, quote: String, pattern: String, language: String,
+                     reach: Int) async -> LetterCut? {
         guard !quote.isEmpty, let source = image.cgImage else { return nil }
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
         return await Task.detached(priority: .userInitiated) {
             search(source, orientation: orientation, quote: quote, pattern: pattern, language: language)
+                .flatMap { LetterCut(image: image, spot: $0, reach: reach) }
         }.value
     }
 
@@ -156,82 +158,5 @@ extension CGImagePropertyOrientation {
         case .rightMirrored: self = .rightMirrored
         @unknown default: self = .up
         }
-    }
-}
-
-/// Lage des Fotos in einem Ausschnitt voller Breite: Die gesuchte Zeile reicht von Rand zu Rand und liegt etwas unter der Mitte.
-struct LetterCrop: Equatable {
-    /// Größe des ganzen Fotos und seine linke obere Ecke im Ausschnitt.
-    let size: CGSize
-    let origin: CGPoint
-    /// Zeile im Ausschnitt.
-    let line: CGRect
-    /// Rahmen um die Angabe, immer innerhalb des Seitenrands.
-    let mark: CGRect
-
-    init(spot: LetterSpot, image: CGSize, room: CGSize, margin: CGFloat = Style.gutter) {
-        let inner = max(room.width - 2 * margin, 1)
-        let width = min(max(inner / max(spot.line.width, 0.05), room.width), room.width * 2.6)
-        let height = width * image.height / max(image.width, 1)
-        size = CGSize(width: width, height: height)
-        // Nie über den Rand des Fotos hinaus, sonst entstünde eine leere Kante.
-        let left = min(max(margin - spot.line.minX * width, room.width - width), 0)
-        let top = min(max(room.height * 0.56 - spot.line.midY * height, room.height - height), 0)
-        origin = CGPoint(x: left, y: top)
-        func place(_ box: CGRect) -> CGRect {
-            CGRect(x: left + box.minX * width, y: top + box.minY * height, width: box.width * width, height: box.height * height)
-        }
-        line = place(spot.line)
-        let wide = place(spot.value ?? spot.line).insetBy(dx: -6, dy: -5)
-        let start = max(wide.minX, margin)
-        let end = min(wide.maxX, room.width - margin)
-        mark = CGRect(x: start, y: wide.minY, width: max(end - start, 0), height: wide.height)
-    }
-}
-
-/// Der Ausschnitt des Briefs: Nachbarzeilen blasser, um die Angabe ein Rahmen. Hell läuft das Papier oben und unten aus; dunkel bleibt es
-/// weiß bis zur Kante, sonst stünde schwarze Schrift auf Schwarz.
-struct LetterCutout: View {
-    @Environment(\.colorScheme) private var scheme
-    let image: UIImage
-    let spot: LetterSpot
-    let height: CGFloat
-
-    var body: some View {
-        GeometryReader { proxy in
-            let crop = LetterCrop(spot: spot, image: image.size, room: proxy.size)
-            ZStack(alignment: .topLeading) {
-                Image(uiImage: image)
-                    .resizable()
-                    .frame(width: crop.size.width, height: crop.size.height)
-                    .offset(x: crop.origin.x, y: crop.origin.y)
-                veil(crop.line, height: proxy.size.height)
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .strokeBorder(Style.onLight, lineWidth: 2.5)
-                    .frame(width: crop.mark.width, height: crop.mark.height)
-                    .offset(x: crop.mark.minX, y: crop.mark.minY)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-            .clipped()
-            .mask {
-                if scheme == .dark { Rectangle() } else { fade }
-            }
-        }
-        .frame(height: height)
-    }
-
-    private var fade: some View {
-        let stops = [Gradient.Stop(color: .clear, location: 0), Gradient.Stop(color: .black, location: 0.2),
-                     Gradient.Stop(color: .black, location: 0.8), Gradient.Stop(color: .clear, location: 1)]
-        return LinearGradient(gradient: Gradient(stops: stops), startPoint: .top, endPoint: .bottom)
-    }
-
-    private func veil(_ line: CGRect, height: CGFloat) -> some View {
-        func part(_ y: CGFloat) -> CGFloat { min(max(y / max(height, 1), 0), 1) }
-        let pale = Color.white.opacity(0.4)
-        let clear = Color.white.opacity(0)
-        let stops = [Gradient.Stop(color: pale, location: part(line.minY - 40)), Gradient.Stop(color: clear, location: part(line.minY - 22)),
-                     Gradient.Stop(color: clear, location: part(line.maxY + 22)), Gradient.Stop(color: pale, location: part(line.maxY + 40))]
-        return LinearGradient(gradient: Gradient(stops: stops), startPoint: .top, endPoint: .bottom)
     }
 }

@@ -500,9 +500,12 @@ struct ScreenTitle: View {
     var color: Color = Style.ink
     /// Platz für das längste Wort.
     var width: CGFloat = 340
+    /// Eine Stufe kleiner, für niedrige Bildschirme.
+    var isSmall = false
 
-    init(_ text: String, highlight: String = "", color: Color = Style.ink, width: CGFloat = 340) {
+    init(_ text: String, highlight: String = "", color: Color = Style.ink, width: CGFloat = 340, isSmall: Bool = false) {
         self.text = text
+        self.isSmall = isSmall
         self.width = width
         self.highlight = highlight
         self.color = color
@@ -510,7 +513,7 @@ struct ScreenTitle: View {
 
     var body: some View {
         Text(Highlight.text(text, highlight: highlight, color: color))
-            .font(Style.hero)
+            .font(isSmall ? Style.head(.title) : Style.hero)
             .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
             .keepsWords(text, kind: .title, width: width)

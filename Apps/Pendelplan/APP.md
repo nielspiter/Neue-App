@@ -27,8 +27,8 @@ Zuhause. Schwarzer Kreis = Termin, Strich = Feiertag, gestrichelt = noch nicht v
 Weißer Grund, keine Karten, Knöpfe schwarz; Blau bedeutet immer nur die andere Person. Dunkel sind „Du“-Tage dunkelrot, nicht braun.
 
 Regeln der Seiten:
-- Brief: je unsicherer Angabe eine Frage mit der Stelle aus dem Foto (Texterkennung nur auf dem iPhone, `LetterFinder`; nicht gefunden = Foto
-  und gelesener Satz), dann „Wer geht hin?“, dann alle Termine über der Straße. Erst deren Knopf trägt sie in den Plan ein.
+- Brief: je unsicherer Angabe eine Frage mit der Stelle aus dem Foto (Texterkennung nur auf dem iPhone, `LetterFinder`; `LetterStrip` rückt sie
+  gerade und misst Zeilen und Wortlücken im Foto, der Rahmen folgt ganzen Wörtern; nicht gefunden = Foto und gelesener Satz), dann „Wer geht hin?“, dann alle Termine über der Straße. Erst deren Knopf trägt sie in den Plan ein.
 - Tausch: Anfragen trägt man selbst ein, auch die des anderen Elternteils. Jede nennt, wer die Kinder dann hat und was dafür zurückkommt
   (`returnDay`; `PlanCalculator.settled` zählt nur Nächte, die laut Plan wirklich wechseln, und gibt genauso viele zurück). Frage und Antwort gehen nur über das Teilen-Menü hinaus. Die Zahl am Reiter „Plan“ = offene Anfragen.
 - Ausgaben: „Als bezahlt markieren“ fragt nach und ist nur der eigene Eintrag; die App überweist nichts.

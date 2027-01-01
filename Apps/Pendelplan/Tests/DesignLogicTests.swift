@@ -87,6 +87,11 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(StreetLook.today(room: 0), .week, "noch nicht gemessen")
         XCTAssertEqual(StreetLook.today(room: 700), .week)
         XCTAssertEqual(StreetLook.today(room: 520), .compact)
+        XCTAssertEqual(StreetLook.today(room: 510, hasRequest: true), .low, "iPhone SE: Anfrage und Packliste im ersten Bild")
+        XCTAssertLessThan(StreetLook.low.height, StreetLook.compact.height)
+        XCTAssertTrue(StreetLook.hasSmallTitle(room: 510, hasRequest: false))
+        XCTAssertFalse(StreetLook.hasSmallTitle(room: 655, hasRequest: true))
+        XCTAssertFalse(StreetLook.hasSmallTitle(room: 0, hasRequest: true), "noch nicht gemessen")
         XCTAssertEqual(StreetLook.today(room: 655, hasRequest: true), .compact, "Platz für die Antwort")
         XCTAssertEqual(StreetLook.today(room: 0, hasRequest: true), .week, "noch nicht gemessen")
         XCTAssertLessThan(StreetLook.large.height, StreetLook.compact.height)
@@ -315,23 +320,57 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(hit("on March 18 at", LetterFinder.dayPattern(CivilDay(2027, 3, 18), month: "March")), "March 18")
     }
 
-    /// Der Ausschnitt lässt keine leere Kante, und der Rahmen bleibt im Seitenrand.
-    func testLetterCrop() {
-        let room = CGSize(width: 393, height: 282)
-        let image = CGSize(width: 1200, height: 1600)
-        let spots = [LetterSpot(line: CGRect(x: 0.1, y: 0.5, width: 0.7, height: 0.02), value: CGRect(x: 0.7, y: 0.5, width: 0.1, height: 0.02)),
-                     LetterSpot(line: CGRect(x: 0, y: 0, width: 1, height: 0.02), value: nil),
-                     LetterSpot(line: CGRect(x: 0.6, y: 0.97, width: 0.4, height: 0.02), value: nil)]
-        for spot in spots {
-            let crop = LetterCrop(spot: spot, image: image, room: room)
-            XCTAssertLessThanOrEqual(crop.origin.x, 0)
-            XCTAssertLessThanOrEqual(crop.origin.y, 0)
-            XCTAssertGreaterThanOrEqual(crop.origin.x + crop.size.width, room.width - 0.01)
-            XCTAssertGreaterThanOrEqual(crop.origin.y + crop.size.height, room.height - 0.01)
-            XCTAssertGreaterThanOrEqual(crop.mark.minX, 20)
-            XCTAssertLessThanOrEqual(crop.mark.maxX, 373.01)
-            XCTAssertGreaterThan(crop.mark.width, 0)
+    /// Drei schiefe Zeilen aus Balken statt Wörtern; die mittlere endet mit zwei kurzen Wörtern wie „19 Uhr“.
+    private func slantedLetter(_ degrees: Double, lines: [[ClosedRange<Double>]]) throws -> GrayPhoto {
+        let angle = degrees * .pi / 180
+        var pixels = [UInt8](repeating: 210, count: 800 * 600)
+        for y in 0..<600 {
+            for x in 0..<800 {
+                let across = Double(x) - 400
+                let down = Double(y) - 300
+                let column = across * cos(angle) + down * sin(angle)
+                let row = down * cos(angle) - across * sin(angle)
+                for (index, line) in lines.enumerated() {
+                    let middle = Double(index - 1) * 40
+                    if abs(row - middle) <= 10, line.contains(where: { $0.contains(column) }) { pixels[y * 800 + x] = 50 }
+                }
+            }
         }
+        return try XCTUnwrap(GrayPhoto(width: 800, height: 600, pixels: pixels))
+    }
+
+    /// Der Ausschnitt steht gerade, und der Rahmen umschließt die Angabe ganz, auch wenn die Texterkennung daneben liegt.
+    func testLetterStripIsStraightAndFramesWholeWords() throws {
+        let middle: [ClosedRange<Double>] = [-200 ... -80, -70 ... 90, 100 ... 130, 140 ... 190]
+        let photo = try slantedLetter(-3, lines: [[-200 ... -50], middle, [-200 ... 20]])
+        let line = CGRect(x: 0.25, y: 0.45, width: 0.4875, height: 0.1)
+        for shift in [-0.012, 0, 0.012] {
+            let value = CGRect(x: 0.625 + shift, y: 0.47, width: 0.1125, height: 0.04)
+            let strip = try XCTUnwrap(LetterStrip(photo: photo, spot: LetterSpot(line: line, value: value)))
+            XCTAssertEqual(strip.angle, -3, accuracy: 0.5)
+            XCTAssertEqual(strip.lineHeight, 21, accuracy: 4)
+            XCTAssertGreaterThan(strip.height, 90, "die Zeilen darüber und darunter ganz")
+            XCTAssertLessThan(strip.height, 115)
+            // Der linke Rand liegt etwas vor dem ersten Wort bei -200.
+            let start = strip.mark.minX - 200 - 0.35 * strip.lineHeight
+            XCTAssertGreaterThan(start, 90, "schneidet das Wort davor nicht an")
+            XCTAssertLessThan(start, 100)
+            XCTAssertGreaterThan(start + strip.mark.width, 190, "umschließt das letzte Wort")
+            XCTAssertLessThanOrEqual(strip.mark.maxX, CGFloat(strip.width) + 1)
+            XCTAssertEqual(strip.pixels.count, strip.width * strip.height)
+        }
+        XCTAssertNotNil(LetterStrip(photo: photo, spot: LetterSpot(line: line, value: nil)))
+        let blank = try slantedLetter(0, lines: [])
+        XCTAssertNil(LetterStrip(photo: blank, spot: LetterSpot(line: line, value: nil)), "ohne Schrift zeigt die Seite Foto und Satz")
+    }
+
+    /// Lange Zeile: ganze Wörter um die Angabe, zuerst die davor.
+    func testLongLineKeepsWholeWords() {
+        let words = [0, 100, 200, 300, 400].map { StraightPage.Span(start: $0, end: $0 + 90) }
+        let mark = LetterStrip.marked(words, value: StraightPage.Span(start: 310, end: 380))
+        XCTAssertEqual(mark, StraightPage.Span(start: 300, end: 390))
+        XCTAssertEqual(LetterStrip.shortened(words, around: mark, most: 200), StraightPage.Span(start: 200, end: 390))
+        XCTAssertEqual(LetterStrip.shortened(words, around: mark, most: 400), StraightPage.Span(start: 0, end: 390))
         XCTAssertEqual(LetterFinder.flipped(CGRect(x: 0, y: 0.75, width: 0.5, height: 0.25)).minY, 0)
     }
 

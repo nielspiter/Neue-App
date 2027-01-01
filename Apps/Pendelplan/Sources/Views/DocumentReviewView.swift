@@ -298,14 +298,14 @@ private struct ValueQuestion: View {
     /// Suche nach der Stelle auf dem Foto.
     private enum Search: Equatable {
         case running, missing
-        case found(LetterSpot)
+        case found(LetterCut)
     }
 
     @State private var search = Search.running
 
     private var large: Bool { typeSize.isAccessibilitySize }
-    /// Bei großer Schrift so flach, dass über der Stelle kein Rest der vorigen Zeilen steht.
-    private var letterHeight: CGFloat { large ? 116 : 282 }
+    /// Breite des Ausschnitts in Zeilenhöhen: Bei großer Schrift nur die Wörter um die Angabe, dafür doppelt so groß.
+    private var reach: Int { large ? 12 : 25 }
     private var valueSize: CGFloat { min(scaledValue, 128) }
 
     var body: some View {
@@ -316,7 +316,7 @@ private struct ValueQuestion: View {
                 ScreenTitle(title)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Style.gutter)
-                    .padding(.top, 14)
+                    .padding(.top, 24)
                 value
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Style.gutter)
@@ -345,8 +345,8 @@ private struct ValueQuestion: View {
     private var letter: some View {
         Button(action: onPhoto) {
             switch search {
-            case .running: Color.clear.frame(height: letterHeight)
-            case .found(let spot): LetterCutout(image: image, spot: spot, height: letterHeight)
+            case .running: Color.clear.frame(height: large ? 88 : 118)
+            case .found(let cut): LetterCutout(cut: cut)
             case .missing: quoteBox
             }
         }
@@ -355,10 +355,10 @@ private struct ValueQuestion: View {
         .accessibilityLabel(draft.quote.isEmpty ? T("review.original") : T("review.quote.label") + ": " + draft.quote)
         .accessibilityHint(T("review.original"))
         .task {
-            let spot = await LetterFinder.find(in: image, quote: draft.quote, pattern: LetterFinder.pattern(draft),
-                                               language: LanguageSettings.effectiveCode)
+            let cut = await LetterFinder.find(in: image, quote: draft.quote, pattern: LetterFinder.pattern(draft),
+                                              language: LanguageSettings.effectiveCode, reach: reach)
             guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.2)) { search = spot.map(Search.found) ?? .missing }
+            withAnimation(.easeOut(duration: 0.2)) { search = cut.map(Search.found) ?? .missing }
         }
     }
 

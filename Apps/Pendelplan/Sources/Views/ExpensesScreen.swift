@@ -29,7 +29,8 @@ struct ExpensesScreen: View {
 
     var body: some View {
         FooterPage {
-            VStack(alignment: .leading, spacing: 0) {
+            // Jeder Posten ist ein eigenes Kind: Passt einer nicht mehr ganz über den Knopf, beginnt sein Abschnitt tiefer.
+            FoldColumn(offset: 12, isActive: !showsSample && !expenses.isEmpty) {
                 if showsStart {
                     PaidByStart(names: store.houseNames) { editing = newExpense(paidBy: $0) }
                 } else if expenses.isEmpty {
@@ -37,20 +38,21 @@ struct ExpensesScreen: View {
                     EmptyHouses(height: 170).padding(.horizontal, -Style.gutter).padding(.top, 32)
                 } else {
                     head
-                    houses
+                    houses.takesSlack()
                     openRows
                     settled
                 }
                 if !showsSample {
                     ArrowRow(text: T("expenses.split.title"), detail: T("expenses.split.sub")) { showSplit = true }
                         .padding(.top, 18)
+                        .takesSlack()
                 }
                 if !showsSample, !open.isEmpty {
                     ArrowRow(text: T("expenses.send"), detail: T("expenses.send.sub")) {
                         message = ShareItems(items: [ShareText.balance(store.data, today: store.today, names: store.publicNames)])
                     }
                 }
-                note
+                note.takesSlack()
             }
             .padding(.horizontal, Style.gutter)
             .padding(.top, 12)
@@ -236,17 +238,22 @@ struct ExpensesScreen: View {
     @ViewBuilder
     private var settled: some View {
         let items = expenses.filter { $0.status != .open }.sorted { $0.day > $1.day }
-        if !items.isEmpty {
+        if let first = items.first {
+            // Die Überschrift steht nie allein über dem Knopf.
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("expenses.settled")).padding(.bottom, 4)
-                ForEach(items) { expense in
-                    ArrowRow(text: title(expense), detail: settledDetail(expense), value: settledState(expense),
-                             mark: HouseMark(expense.paidBy, isPlanned: expense.status == .declined)) { editing = expense }
-                        .rowRule()
-                }
+                settledRow(first)
             }
             .padding(.top, 24)
+            .takesSlack()
+            ForEach(items.dropFirst()) { settledRow($0) }
         }
+    }
+
+    private func settledRow(_ expense: Expense) -> some View {
+        ArrowRow(text: title(expense), detail: settledDetail(expense), value: settledState(expense),
+                 mark: HouseMark(expense.paidBy, isPlanned: expense.status == .declined)) { editing = expense }
+            .rowRule()
     }
 
     /// „bezahlt 5. März“
