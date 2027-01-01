@@ -22,6 +22,9 @@ struct ProfilView: View {
     @State private var freistellungText = ""
     @State private var depotgebuehrText = ""
     @State private var exportURL: URL?
+    /// Es gibt etwas zu teilen, aber die Datei ließ sich nicht schreiben.
+    @State private var exportMisslungen = false
+    @State private var teiltExport = false
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
@@ -50,6 +53,7 @@ struct ProfilView: View {
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
             .sheet(item: $erklaerung) { BelegBlatt(herkunft: $0) }
+            .sheet(isPresented: $teiltExport) { if let exportURL { ShareSheet(items: [exportURL]) } }
             .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("profile.delete"), role: .destructive, action: allesLoeschen)
             }
@@ -129,6 +133,12 @@ struct ProfilView: View {
                 knopf(T("profile.export.locked")) { Kasse.shared.offen = true }
             } else if let exportURL {
                 ShareLink(item: exportURL) { pfeilZeile(T("profile.export")) }.buttonStyle(.plain)
+            } else if exportMisslungen {
+                // Beim Tippen ein neuer Versuch; geht es wieder nicht, sagt die App, woran es liegt.
+                knopf(T("profile.export")) {
+                    exportErstellen()
+                    if exportMisslungen { restoreMessage = T("profile.export.failed") } else { teiltExport = exportURL != nil }
+                }
             } else {
                 Text(T("profile.export.empty")).font(stil.reihe).foregroundStyle(stil.gedaempft).frame(minHeight: 52)
             }
@@ -309,6 +319,7 @@ struct ProfilView: View {
     }
 
     private func exportErstellen() {
+        exportMisslungen = false
         let positionen = positionen.filter { !$0.beispiel }, buchungen = buchungen.filter { !$0.beispiel }
         guard !positionen.isEmpty || !buchungen.isEmpty else {
             exportURL = nil
@@ -318,12 +329,17 @@ struct ProfilView: View {
         for position in positionen { namen[position.isin] = position.name }
         for buchung in buchungen where namen[buchung.isin] == nil { namen[buchung.isin] = buchung.name }
         let text = Rechner.csv(positionen: positionen.map(\.daten), buchungen: buchungen.map(\.daten), namen: namen)
-        let url = Eingang.app.export
+        exportURL = Self.schreibe(text, nach: Eingang.app.export)
+        exportMisslungen = exportURL == nil
+    }
+
+    /// `nil`: Die Datei ließ sich nicht schreiben.
+    static func schreibe(_ csv: String, nach url: URL) -> URL? {
         do {
-            try Self.tabellenDatei(text).write(to: url, options: .atomic)
-            exportURL = url
+            try tabellenDatei(csv).write(to: url, options: .atomic)
+            return url
         } catch {
-            exportURL = nil
+            return nil
         }
     }
 

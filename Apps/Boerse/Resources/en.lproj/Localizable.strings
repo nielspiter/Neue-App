@@ -523,3 +523,5 @@
 "flaeche.gewaehlt.ohne" = "%1$@: value %2$@, purchase price missing";
 "flaeche.neuer" = "Add a newer statement";
 "flaeche.hinweis" = "Only your own figures, not a recommendation.";
+"capture.camera.failed" = "The camera cannot be opened. Allow it in your iPhone settings or choose a photo or PDF below.";
+"profile.export.failed" = "The CSV file could not be created. Free up some space on your iPhone and try again.";

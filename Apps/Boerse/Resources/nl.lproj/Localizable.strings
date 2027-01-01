@@ -523,3 +523,5 @@
 "flaeche.gewaehlt.ohne" = "%1$@: waarde %2$@, aankoopprijs ontbreekt";
 "flaeche.neuer" = "Nieuwer overzicht invoeren";
 "flaeche.hinweis" = "Alleen uw eigen cijfers, geen aanbeveling.";
+"capture.camera.failed" = "De camera kan niet worden geopend. Sta de camera toe in de iPhone-instellingen of kies hieronder een foto of pdf.";
+"profile.export.failed" = "Het CSV-bestand kon niet worden gemaakt. Maak wat ruimte vrij op de iPhone en probeer het opnieuw.";

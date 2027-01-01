@@ -92,7 +92,13 @@ struct ErfassenView: View {
             }
         }
         .fullScreenCover(isPresented: $zeigeKamera) {
-            DokumentKamera { bilder in
+            DokumentKamera(onFehler: {
+                zeigeKamera = false
+                unlesbares = nil
+                hinweisIstFehler = true
+                hinweis = T("capture.camera.failed")
+                UIAccessibility.post(notification: .announcement, argument: T("capture.camera.failed"))
+            }) { bilder in
                 zeigeKamera = false
                 guard !bilder.isEmpty else { return }
                 lies([Quelle(vorschau: { bilder.first }, lies: { await DokumentLeser.lies(aus: bilder) })])
@@ -100,7 +106,10 @@ struct ErfassenView: View {
             .ignoresSafeArea()
         }
         .fileImporter(isPresented: $zeigeDatei, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { ergebnis in
-            if case let .success(urls) = ergebnis, !urls.isEmpty { liesDateien(urls) }
+            switch ergebnis {
+            case .success(let urls): if !urls.isEmpty { liesDateien(urls) }
+            case .failure: meldung.wrappedValue = .unlesbar
+            }
         }
         .onChange(of: fotoAuswahl) { _, neu in
             guard !neu.isEmpty else { return }
@@ -1744,9 +1753,11 @@ enum PruefFeld: String, CaseIterable, Hashable {
 
 /// Apples Dokument-Kamera (erkennt Seitenränder, mehrere Seiten). Bilder bleiben auf dem Gerät.
 struct DokumentKamera: UIViewControllerRepresentable {
+    /// Die Kamera ging nicht auf, meist weil sie für Belego nicht erlaubt ist.
+    let onFehler: () -> Void
     let onFertig: ([UIImage]) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(onFertig: onFertig) }
+    func makeCoordinator() -> Coordinator { Coordinator(onFehler: onFehler, onFertig: onFertig) }
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let kamera = VNDocumentCameraViewController()
@@ -1757,9 +1768,11 @@ struct DokumentKamera: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: VNDocumentCameraViewController, context: Context) {}
 
     final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
+        let onFehler: () -> Void
         let onFertig: ([UIImage]) -> Void
 
-        init(onFertig: @escaping ([UIImage]) -> Void) {
+        init(onFehler: @escaping () -> Void, onFertig: @escaping ([UIImage]) -> Void) {
+            self.onFehler = onFehler
             self.onFertig = onFertig
         }
 
@@ -1776,7 +1789,7 @@ struct DokumentKamera: UIViewControllerRepresentable {
         }
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            onFertig([])
+            onFehler()
         }
     }
 }

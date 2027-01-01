@@ -523,3 +523,5 @@
 "flaeche.gewaehlt.ohne" = "%1$@: valor %2$@, falta o preço de compra";
 "flaeche.neuer" = "Adicionar um extrato mais recente";
 "flaeche.hinweis" = "Apenas os seus próprios números, não uma recomendação.";
+"capture.camera.failed" = "Não é possível abrir a câmara. Permita o acesso nas Definições do iPhone ou escolha abaixo uma foto ou um PDF.";
+"profile.export.failed" = "Não foi possível criar o ficheiro CSV. Liberte algum espaço no iPhone e tente novamente.";

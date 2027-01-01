@@ -1808,6 +1808,17 @@ final class RundeNeunTests: XCTestCase {
         XCTAssertEqual(Array(datei.prefix(3)), [0xEF, 0xBB, 0xBF])
         XCTAssertEqual(String(decoding: datei.dropFirst(3), as: UTF8.self), "Münchener")
     }
+
+    // Ließ sich die Tabelle nicht schreiben, stand da „Noch nichts zu exportieren“.
+    func testFailedExportIsNoticed() throws {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let ziel = ordner.appendingPathComponent("Belego.csv")
+        XCTAssertNil(ProfilView.schreibe("a;b", nach: ziel))
+        try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: ordner) }
+        XCTAssertEqual(ProfilView.schreibe("a;b", nach: ziel), ziel)
+        XCTAssertEqual(try Data(contentsOf: ziel), ProfilView.tabellenDatei("a;b"))
+    }
 }
 
 private final class Merker: @unchecked Sendable { var an = false }

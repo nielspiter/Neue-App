@@ -523,3 +523,5 @@
 "flaeche.gewaehlt.ohne" = "%1$@: Wert %2$@, Kaufpreis fehlt";
 "flaeche.neuer" = "Neueren Depotauszug erfassen";
 "flaeche.hinweis" = "Nur Ihre eigenen Zahlen, keine Empfehlung.";
+"capture.camera.failed" = "Die Kamera lässt sich nicht öffnen. Erlauben Sie sie in den iPhone-Einstellungen oder wählen Sie unten ein Foto oder PDF.";
+"profile.export.failed" = "Die CSV-Datei ließ sich nicht erstellen. Schaffen Sie etwas Platz auf dem iPhone und versuchen Sie es noch einmal.";
