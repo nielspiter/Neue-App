@@ -496,7 +496,7 @@ struct MeView: View {
                     let count = await HealthSync.importNew(into: context, waits: true)
                     guard healthRead else { return }
                     // Kam nichts Neues, sagt die Zeile darunter, was schon da ist oder wo der Zugriff steht.
-                    healthNote = count > 0 ? T("health.imported", TN("count.readings", count)) : nil
+                    healthNote = Self.importNote(count: count, problem: HealthSync.activity.problem)
                 }
             }))
             .tint(Praxis.action)
@@ -535,6 +535,16 @@ struct MeView: View {
                 }
             }
         } footer: { Text(T("health.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
+    }
+
+    /// Was die Übernahme gebracht hat oder woran sie scheiterte. `nil`: nichts Neues.
+    static func importNote(count: Int, problem: HealthActivity.Problem?) -> String? {
+        if count > 0 { return T("health.imported", TN("count.readings", count)) }
+        switch problem {
+        case .unread: return T("health.failed")
+        case .unsaved: return T("entry.failed.message")
+        case nil: return nil
+        }
     }
 
     /// Warum eigene Einträge nicht in Apple Health ankommen. `nil`: Alles ist dort, oder es geht gerade hinaus.

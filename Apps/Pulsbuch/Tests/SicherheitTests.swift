@@ -371,6 +371,20 @@ final class SicherheitTests: XCTestCase {
         XCTAssertEqual(try all(context).count, 1)
     }
 
+    /// Voller Speicher bei der Übernahme: Die Einstellungen sagen das, statt „nichts gefunden“.
+    @MainActor
+    func testFailedImportIsReported() throws {
+        struct FullDisk: Error {}
+        let container = try freshContainer()
+        let item = candidate("a", date(14, 7))
+        XCTAssertEqual(HealthSync.merge([item], into: container.mainContext, defaults: try freshDefaults(), commit: { _ in throw FullDisk() }), 0)
+        XCTAssertEqual(HealthSync.activity.problem, .unsaved)
+        XCTAssertTrue(try all(container.mainContext).isEmpty)
+        XCTAssertEqual(MeView.importNote(count: 0, problem: .unsaved), T("entry.failed.message"))
+        XCTAssertEqual(MeView.importNote(count: 0, problem: .unread), T("health.failed"))
+        XCTAssertNil(MeView.importNote(count: 0, problem: nil))
+    }
+
     // MARK: Reise und Zeitumstellung
 
     func testNewestIsByRealTimeAfterFlyingWest() throws {

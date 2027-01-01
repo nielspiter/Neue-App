@@ -116,7 +116,11 @@ struct HealthImportSummary: Equatable {
 @MainActor
 @Observable
 final class HealthActivity {
+    enum Problem { case unread, unsaved }
+
     fileprivate(set) var isReading = false
+    /// Warum beim letzten Abgleich nichts ankam. `nil`: Er lief durch.
+    fileprivate(set) var problem: Problem?
 }
 
 /// Apple Health in beide Richtungen, beides ab Werk aus und einzeln schaltbar. Alles geschieht auf dem iPhone.
@@ -203,8 +207,12 @@ enum HealthSync {
 
     private static func readNew(into context: ModelContext, now: Date) async -> Int {
         guard reads, isAvailable else { return 0 }
+        activity.problem = nil
         let since = Calendar.current.date(byAdding: .year, value: -1, to: now) ?? now
-        let samples = await readPressure(since: since, until: now)
+        guard let samples = await readPressure(since: since, until: now) else {
+            activity.problem = .unread
+            return 0
+        }
         // Während des Lesens ausgeschaltet oder alles gelöscht: nichts mehr anlegen.
         guard reads, !samples.isEmpty else { return 0 }
         // Erst Bekanntes aussortieren, dann nur zu neuen Messungen den Puls suchen: Sonst wären es bei jedem Öffnen Hunderte Abfragen.
@@ -226,14 +234,21 @@ enum HealthSync {
     }
 
     /// Legt an, was neu ist, und merkt sich, was schon von Hand eingetragen war. Gibt die Anzahl zurück.
-    static func merge(_ candidates: [HealthMerge.Candidate], into context: ModelContext, defaults: UserDefaults = .standard) -> Int {
+    static func merge(_ candidates: [HealthMerge.Candidate], into context: ModelContext, defaults: UserDefaults = .standard,
+                      commit: ReadingStore.Commit = ReadingStore.commit) -> Int {
         let found = plan(candidates, in: context, defaults: defaults)
         for item in found.fresh {
             context.insert(Reading(date: item.date, systolic: item.systolic, diastolic: item.diastolic, pulse: item.pulse,
                                    utcOffset: item.utcOffset, healthID: item.id))
         }
         if !found.fresh.isEmpty {
-            do { try context.save() } catch { context.rollback(); return 0 }
+            do {
+                try commit(context)
+            } catch {
+                context.rollback()
+                activity.problem = .unsaved
+                return 0
+            }
         }
         let old = Set(defaults.stringArray(forKey: matchedKey) ?? [])
         if !found.matched.isSubset(of: old) { defaults.set(old.union(found.matched).sorted(), forKey: matchedKey) }
@@ -261,9 +276,10 @@ enum HealthSync {
         let pair: HKCorrelation
     }
 
-    private static func readPressure(since: Date, until: Date) async -> [Sample] {
+    /// `nil`: Apple Health hat nicht geantwortet.
+    private static func readPressure(since: Date, until: Date) async -> [Sample]? {
         let period = HKQuery.predicateForSamples(withStart: since, end: until, options: .strictStartDate)
-        let samples = await query(pressureType, predicate: period, limit: 2000)
+        guard let samples = await query(pressureType, predicate: period, limit: 2000) else { return nil }
         var result: [Sample] = []
         for sample in samples {
             guard let pair = sample as? HKCorrelation, pair.sourceRevision.source != HKSource.default(),
@@ -286,16 +302,16 @@ enum HealthSync {
                                                end: pair.startDate.addingTimeInterval(120), options: [])
         let source = HKQuery.predicateForObjects(from: pair.sourceRevision.source)
         let both = NSCompoundPredicate(andPredicateWithSubpredicates: [time, source])
-        guard let sample = await query(pulseType, predicate: both, limit: 1).first as? HKQuantitySample else { return 0 }
+        guard let sample = await query(pulseType, predicate: both, limit: 1)?.first as? HKQuantitySample else { return 0 }
         let value = Int(sample.quantity.doubleValue(for: beats).rounded())
         return Insights.pulseRange.contains(value) ? value : 0
     }
 
-    private static func query(_ type: HKSampleType, predicate: NSPredicate, limit: Int) async -> [HKSample] {
-        await withCheckedContinuation { (continuation: CheckedContinuation<[HKSample], Never>) in
+    private static func query(_ type: HKSampleType, predicate: NSPredicate, limit: Int) async -> [HKSample]? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<[HKSample]?, Never>) in
             let newestFirst = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
             let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: limit, sortDescriptors: [newestFirst]) { @Sendable _, samples, _ in
-                continuation.resume(returning: samples ?? [])
+                continuation.resume(returning: samples)
             }
             store.execute(query)
         }
