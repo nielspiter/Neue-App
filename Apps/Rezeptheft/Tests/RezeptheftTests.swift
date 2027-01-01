@@ -197,6 +197,27 @@ final class QuantityFormatTests: XCTestCase {
         XCTAssertEqual(back.unit, .ml)
         XCTAssertEqual(back.quantity, 475)
     }
+
+    /// Ein Rezept für zwölf auf eine Portion verkleinert: Keine Zutat steht mit „0“ da.
+    func testSmallAmountsNeverBecomeZero() {
+        func one(_ quantity: Double, _ unit: MeasureUnit) -> IngredientLine {
+            let line = IngredientLine(quantity: quantity, unit: unit, name: "Butter", raw: "", confident: true)
+            return IngredientFormat.display(line, factor: 1.0 / 12, units: .metric)
+        }
+        let butter = one(0.1, .kg)
+        XCTAssertEqual(butter.unit, .g)
+        XCTAssertEqual(butter.quantity ?? 0, 8.333, accuracy: 0.01)
+        let milk = one(0.12, .l)
+        XCTAssertEqual(milk.unit, .ml)
+        XCTAssertEqual(milk.quantity ?? 0, 10, accuracy: 0.01)
+        XCTAssertEqual(one(0.125, .cup).quantity, 2)
+        XCTAssertEqual(one(0.125, .oz).quantity ?? 0, 0.295, accuracy: 0.01)
+        for line in [butter, milk, one(0.125, .cup), one(0.125, .oz)] { XCTAssertNotEqual(Quantity.format(line.quantity ?? 0), "0") }
+        // Übliche Mengen bleiben, wie sie im Rezept stehen.
+        let half = UnitSystem.convert(IngredientParser.parse("0,5 kg Mehl"), to: .metric)
+        XCTAssertEqual(half.unit, .kg)
+        XCTAssertEqual(half.quantity, 0.5)
+    }
 }
 
 final class RecipeReaderTests: XCTestCase {

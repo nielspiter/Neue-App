@@ -1438,13 +1438,24 @@ enum UnitSystem: String, CaseIterable, Sendable {
                 set(.tsp) { kitchen($0 * factor / MeasureUnit.tsp.toBase!) }
             }
         case (.metric, .oz), (.metric, .lb):
-            if q * factor >= 1000 { set(.kg) { $0 * factor / 1000 } } else { set(.g) { ($0 * factor).rounded() } }
+            if q * factor >= 1000 { set(.kg) { $0 * factor / 1000 } } else { set(.g) { visible(($0 * factor).rounded(), exact: $0 * factor) } }
         case (.metric, .cup), (.metric, .floz):
-            if q * factor >= 1000 { set(.l) { $0 * factor / 1000 } } else { set(.ml) { ($0 * factor / 5).rounded() * 5 } }
+            if q * factor >= 1000 { set(.l) { $0 * factor / 1000 } } else { set(.ml) { visible(($0 * factor / 5).rounded() * 5, exact: $0 * factor) } }
+        // Auf wenige Portionen verkleinert: „0,1 kg“ für zwölf wären für eine „0 kg“.
+        case (.metric, .kg) where q * factor < 100:
+            set(.g) { $0 * factor }
+        case (.metric, .l) where q * factor < 100:
+            set(.ml) { $0 * factor }
         default:
             break
         }
         return out
+    }
+
+    /// Eine kleine Menge wird nie auf 0 gerundet: Die Zutat gehört ins Rezept.
+    private static func visible(_ rounded: Double, exact: Double) -> Double {
+        if rounded > 0 { return rounded }
+        return exact >= 1 ? exact.rounded() : exact
     }
 
     private static let spoons: Set<MeasureUnit> = [.tsp, .tbsp]
