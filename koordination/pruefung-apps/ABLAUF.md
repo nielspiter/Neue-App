@@ -537,3 +537,13 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Im Prüflauf, UNGETESTET (Runden 77 bis 84, claude/pruef2-<app>): Astrologie, Menuewahl, Lichtprobe, MedizinWissen, Wandklar, Rasenrat, Laechelcheck, Heimtunnel, Wegbuch, Haarbild, Habgut, Pendelplan, Formwerk, Hausrunde, Entdeckerfuchs, Wortlaut, Hausakte, GainPlate, Fangbuch, Kartenwert, Notenpult, Stilfaden.
 - Hausakte: Testfehler war ein zweideutiges englisches Datum (07/02/2027) in den Beispieldaten; dort steht der Monat nun als Wort.
 - TestFlight: ab 11:28 Uhr angestoßen, zuerst Briefklar, JagdKarte, Zyklus, Monatsrest; nimmt Apple sie an, folgen die übrigen grünen.
+
+## Nachtrag 1.1.2027, 12:15 Uhr Wien
+
+- Alle 59 Apps in acht Sprachen gegengelesen (Auftrag: nur klare Fehler, direkt in den .strings-Dateien): rund 870 Korrekturen. Wichtigste Fehlerarten: unvollständige oder abgeschwächte Warnungen (Ketoblick pl, Nachgefragt fr/it/pl, Briefklar nl), verkehrte Kündigungsfristen („höchstens 24 Stunden vorher“ in pt, „entro“ in it), italienische Preiszeilen „al anno“ statt „ogni anno“, brasilianisches Portugiesisch, gemischte Anrede, Kalorama nannte nur zwei statt acht Sprachen.
+- FALLE: Die Generator-Skripte (Astrologie, MedizinWissen, JagdKarte, Hausrunde, Heimtunnel, Habgut, Pfotencheck) enthalten noch den alten Wortlaut. Nie starten, sonst sind die Korrekturen weg.
+- Neue Apps: Gegenlesen je Sprache gehört vor den ersten TestFlight-Stand, zuerst Warn-, Geld- und Fristtexte.
+- Die korrigierten Texte liegen auf claude/pruef2-<app> und laufen in den Runden 85 bis 89, UNGETESTET.
+- Blindvergleich: gewonnen Wandklar (3 Seiten 3:0), Briefklar 3:0, Menuewahl (3:0 und 2:1), Lichtprobe Start 3:0, Haarbild lichter 3:0 und SE 2:1. Verloren: MedizinWissen ohne Skriptregal 0:3, Haarbild „kein Unterschied“ 1:2. MedizinWissen und Briefklar danach nachgebessert (Runde 88).
+- Befördert: Wandklar 165, MedizinWissen 145, Menuewahl 150, Haarbild 178, Lichtprobe 169 (1 übersprungen).
+- TestFlight: Apple nimmt wieder an (Briefklar hochgeladen). 41 Uploads angestoßen, je App einmal. Apple-Hinweis: ab April 2027 muss mit dem iOS-27-SDK gebaut werden.
