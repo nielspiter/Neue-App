@@ -1,5 +1,12 @@
 [
  {
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
   "app": "JagdKarte",
   "zweig": "claude/pruef2-jagdkarte",
   "fotos": true,
@@ -7,24 +14,17 @@
   "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu"
  },
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"
- },
- {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu-nach-foto,02n-heute-neu-kontrolle,02n-heute-neu,02n-heute-neu-nach-foto-pl,08n-heute-dunkel-neu-nach-foto"
- },
- {
   "app": "Habgut",
   "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
   "namen": "19-foto-neu-schon-da,19-foto-neu-fotos,klein-19-foto-neu-schon-da,klein-19-foto-neu-fotos"
+ },
+ {
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-heute-neu,02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-quadrat-neu,02-heute-sextil-neu,02-heute-neu-pl,02-heute-neu-groesste-schrift"
  }
 ]
