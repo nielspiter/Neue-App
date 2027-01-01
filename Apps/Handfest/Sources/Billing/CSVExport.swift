@@ -56,7 +56,7 @@ enum CSVExport {
     }
 
     static func write(_ csv: String, year: Int) -> URL? {
-        SharedFiles.write(Data(csv.utf8), name: "Rechnungen_\(year).csv", folder: "csv")
+        SharedFiles.write(Data(TableRegion.adapted(csv).utf8), name: "Rechnungen_\(year).csv", folder: "csv")
     }
 
     /// Jahre, in denen es Rechnungen gibt (neueste zuerst).
