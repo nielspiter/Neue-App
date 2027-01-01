@@ -37,7 +37,7 @@
 "core.capture.unavailable" = "Aparat jest niedostępny. Wybierz zdjęcie z biblioteki w lewym dolnym rogu.";
 "core.consent.agree" = "Zgoda, sfotografuj roślinę";
 "core.consent.control.detail" = "Zgodę można wycofać w profilu.";
-"core.consent.control.title" = "Decyzja należy do Państwa";
+"core.consent.control.title" = "Decyzja należy do Ciebie";
 "core.consent.details.text" = "Wysyłane jest tylko to, czego potrzebuje analiza, np. gdzie rośnie roślina. Dane o domownikach zostają na iPhonie. Zgodnie z warunkami usługi zapytania nie służą do trenowania AI. Jak długo usługa je przechowuje, opisuje jej polityka prywatności.";
 "core.consent.fine" = "Bez zgody żadne zdjęcie nie zostanie wysłane.";
 "core.consent.local.detail" = "Bez konta. Informacje o domownikach (dzieci, zwierzęta) nigdy nie są wysyłane.";
@@ -118,7 +118,7 @@
 "doc.disclaimer" = "Szacunek, nie gwarancja. Jeśli dziecko lub zwierzę zjadło część rośliny: od razu szukać pomocy.";
 "doc.followup" = "Zrób zdjęcie kontrolne";
 "doc.healed" = "Zdrowa · zamknij przypadek";
-"doc.intro" = "Zdjęcia chorego miejsca, całej rośliny i ziemi: otrzymują Państwo jedną rzecz, która pomoże teraz, i termin kontroli.";
+"doc.intro" = "Zdjęcia chorego miejsca, całej rośliny i ziemi: dostajesz jedną rzecz, która pomoże teraz, i termin kontroli.";
 "doc.more.causes" = "Inne przyczyny (%d)";
 "doc.more.causes.one" = "Jeszcze jedna przyczyna";
 "doc.new" = "Nowy przypadek · 1–4 zdjęcia";
@@ -370,7 +370,7 @@
 "tox.humans" = "dzieci";
 "tox.kids" = "Dzieci";
 "tox.level.mild" = "lekko trująca";
-"tox.level.mild.partly" = "lekko trująca, częściowo nieznane";
+"tox.level.mild.partly" = "lekko trująca, częściowo nieznana";
 "tox.level.safe" = "nietrująca";
 "tox.level.toxic" = "trująca";
 "tox.level.unknown" = "nieznane";

@@ -370,7 +370,7 @@
 "tox.humans" = "bambini";
 "tox.kids" = "Bambini";
 "tox.level.mild" = "lievemente tossica";
-"tox.level.mild.partly" = "lievemente tossica, in parte sconosciuto";
+"tox.level.mild.partly" = "lievemente tossica, in parte sconosciuta";
 "tox.level.safe" = "non tossica";
 "tox.level.toxic" = "tossica";
 "tox.level.unknown" = "sconosciuto";

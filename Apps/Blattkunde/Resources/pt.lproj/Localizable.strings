@@ -179,7 +179,7 @@
 "history.remove" = "Remover entrada";
 "history.water" = "Regada";
 "label.number.full" = "Exemplar n.º %@ · %@";
-"light.denied" = "Sem a câmara, o Sepalio não consegue estimar a luz. Permita o acesso nos Ajustes.";
+"light.denied" = "Sem a câmara, a Sepalio não consegue estimar a luz. Permita o acesso nas Definições.";
 "light.done" = "OK";
 "light.fits.0" = "Escuro demais para quase todas as plantas. Aproxime da janela ou use uma lâmpada de cultivo.";
 "light.fits.1" = "Adequado a plantas de sombra como espada-de-são-jorge, zamioculca ou jiboia.";
@@ -357,7 +357,7 @@
 "tab.profile" = "Perfil";
 "tab.start" = "Início";
 "tox.band.help" = "Em caso de dúvida, peça ajuda de imediato, sem esperar pelos sintomas.";
-"tox.band.mild" = "pouco tóxica para %@";
+"tox.band.mild" = "ligeiramente tóxica para %@";
 "tox.band.title" = "tóxica para %@";
 "tox.cat" = "gatos";
 "tox.cat.short" = "Gato";
@@ -369,8 +369,8 @@
 "tox.household.unknown" = "Desconhecido para %@ da sua casa. Tenha cuidado.";
 "tox.humans" = "crianças";
 "tox.kids" = "Crianças";
-"tox.level.mild" = "pouco tóxica";
-"tox.level.mild.partly" = "pouco tóxica, em parte desconhecido";
+"tox.level.mild" = "ligeiramente tóxica";
+"tox.level.mild.partly" = "ligeiramente tóxica, em parte desconhecida";
 "tox.level.safe" = "não tóxica";
 "tox.level.toxic" = "tóxica";
 "tox.level.unknown" = "desconhecido";
