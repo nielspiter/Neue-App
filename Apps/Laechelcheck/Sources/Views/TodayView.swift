@@ -165,7 +165,7 @@ private struct ComparisonToday: View {
         .padding(.bottom, 20)
     }
 
-    private var isDentistDue: Bool { DentistPlan.upcoming.map { $0 <= .now } ?? false }
+    private var isDentistDue: Bool { DentistPlan.upcoming.map { DentistPlan.isDue($0) } ?? false }
     private var hasDentistRow: Bool { isDentistDue || DentistPlan.isOffered(photos: checks.count) }
 
     /// Fällige Kontrolle oder das Angebot, den letzten Termin einzutragen; in beiden Gestaltungen gleich.

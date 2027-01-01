@@ -168,6 +168,8 @@ struct DiaryView: View {
     }
 
     private func remove(_ entry: StainEntry) {
+        // Zweiter Tipp auf denselben Eintrag: Er ist schon weg und darf nicht mehr gelesen werden.
+        guard !entry.isGone else { return }
         let undo = DiaryUndo(kind: entry.kind, date: entry.date)
         context.delete(entry)
         guard context.sichernOderMelden() else { return }

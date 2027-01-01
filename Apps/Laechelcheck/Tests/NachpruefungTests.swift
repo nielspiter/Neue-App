@@ -1,6 +1,7 @@
 import ImageIO
 import SwiftData
 import UIKit
+import UserNotifications
 import XCTest
 import PhotoCore
 @testable import Laechelcheck
@@ -686,6 +687,31 @@ final class NachpruefungTests: XCTestCase {
         case .darker: return 1
         default: return 0
         }
+    }
+
+    // MARK: Fehlersuche Januar 2027
+
+    /// Letzter Besuch nachmittags eingetragen: Um 10 Uhr kommt die Mitteilung, also muss die App die Kontrolle dann auch zeigen.
+    func testCheckUpIsDueAllDay() throws {
+        let calendar = TextLanguage.calendar
+        func moment(_ day: Int, _ hour: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 7, day: day, hour: hour)))
+        }
+        let due = try moment(5, 17)
+        XCTAssertTrue(DentistPlan.isDue(due, now: try moment(5, 10)))
+        XCTAssertFalse(DentistPlan.isDue(due, now: try moment(4, 23)))
+    }
+
+    /// „5-7“ liest Excel als Datum, und ohne Kennung werden Umlaute zu Zeichensalat.
+    func testTableOpensCleanlyInExcel() throws {
+        let check = SmileCheck(analysis: try analysis(), photo: nil)
+        let csv = HistoryExport.csv([check])
+        XCTAssertTrue(csv.contains(";\(check.lowStage)–\(check.highStage);"), csv)
+        XCTAssertEqual(Array(HistoryTable(csv: csv).data.prefix(3)), [0xEF, 0xBB, 0xBF])
+    }
+
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
     }
 
     // MARK: S6

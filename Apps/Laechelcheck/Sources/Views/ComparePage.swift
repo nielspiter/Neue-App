@@ -70,7 +70,12 @@ struct ComparePage: View {
         .firstScreen()
         Fact(title: reason, detail: ShadeTrend.rule)
         shareButton
-            .task(id: [before.id, after.id]) { shareImage = await ShareCard.image(before: before, after: after, title: story.title) }
+            .task(id: [before.id, after.id]) {
+                // Nach dem Umschalten nie noch das Bild des anderen Paares teilen.
+                shareImage = nil
+                let made = await ShareCard.image(before: before, after: after, title: story.title)
+                if !Task.isCancelled { shareImage = made }
+            }
     }
 
     @ViewBuilder

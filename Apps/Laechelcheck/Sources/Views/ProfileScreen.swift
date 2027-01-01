@@ -95,7 +95,7 @@ struct ProfileScreen: View {
     private var dataRows: some View {
         row(T("me.badges"), value: T("me.badges.count", badges.unlocked.count, badges.all.count)) { path.append(.badges) }
         Rule()
-        ShareLink(item: HistoryExport.csv(checks), preview: SharePreview(T("export.title"))) {
+        ShareLink(item: HistoryTable(csv: HistoryExport.csv(checks)), preview: SharePreview(T("export.title"))) {
             label(T("export.action"), value: nil, symbol: "square.and.arrow.up")
         }
         .buttonStyle(.plain)
@@ -137,7 +137,7 @@ struct ProfileScreen: View {
 
     private var dentistText: String {
         guard let due = DentistPlan.upcoming else { return T("me.dentist.open") }
-        return due <= .now ? T("me.dentist.due") : DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate)
+        return DentistPlan.isDue(due) ? T("me.dentist.due") : DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate)
     }
 
     private var whiteningText: String {

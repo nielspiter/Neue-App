@@ -1,6 +1,8 @@
+import CoreTransferable
 import Foundation
 import PhotoCore
 import SwiftData
+import UniformTypeIdentifiers
 
 /// Putz-Protokoll morgens und abends (nur auf dem iPhone, UserDefaults).
 enum BrushLog {
@@ -228,6 +230,11 @@ enum DentistPlan {
     static func nextDue(lastVisit: Date?, months: Int, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let lastVisit else { return nil }
         return calendar.date(byAdding: .month, value: months, to: lastVisit)
+    }
+
+    /// Fällig ist die Kontrolle den ganzen Tag, nicht erst ab der Uhrzeit, zu der der letzte Besuch eingetragen wurde: Die Mitteilung kommt um 10 Uhr.
+    static func isDue(_ due: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
+        calendar.startOfDay(for: due) <= now
     }
 
     static var upcoming: Date? { nextDue(lastVisit: lastVisit, months: intervalMonths) }
@@ -600,11 +607,26 @@ enum HistoryExport {
             [
                 check.date.inTextLanguage(date: .numeric),
                 "\(check.stage)",
-                "\(check.lowStage)-\(check.highStage)",
+                // Mit einfachem Bindestrich macht Excel aus „3-5“ den 3. Mai.
+                "\(check.lowStage)–\(check.highStage)",
                 T("comparability.\(check.comparabilityRaw)"),
                 T(check.countsInTrend ? "export.inTrend.yes" : "export.inTrend.no")
             ].joined(separator: ";")
         }
         return ([header] + rows).joined(separator: "\n")
+    }
+}
+
+/// Der Verlauf als Datei. Als bloßer Text geteilt, käme eine Textdatei an, die Excel nicht als Tabelle öffnet.
+struct HistoryTable: Transferable {
+    static let fileName = "Laechelcheck.csv"
+    let csv: String
+
+    /// Mit UTF-8-Kennung am Anfang: Ohne sie zeigt Excel Umlaute als Zeichensalat.
+    var data: Data { Data(("\u{FEFF}" + csv).utf8) }
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { table in table.data }
+            .suggestedFileName(fileName)
     }
 }

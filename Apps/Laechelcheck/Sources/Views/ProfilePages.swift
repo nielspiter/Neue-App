@@ -295,7 +295,7 @@ struct DentistPage: View {
     var body: some View {
         SubPage(T("profile.dentist")) {
             if let due {
-                TitleBlock(title: due <= .now ? T("today.dentist.overdue") : DentistPlan.monthText(due, isEstimate: isEstimate),
+                TitleBlock(title: DentistPlan.isDue(due) ? T("today.dentist.overdue") : DentistPlan.monthText(due, isEstimate: isEstimate),
                            detail: T("profile.dentist.next"))
                 if isEstimate { Text(T("dentist.approx.detail")).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true) }
             } else {
