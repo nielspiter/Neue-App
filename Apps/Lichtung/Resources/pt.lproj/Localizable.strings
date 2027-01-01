@@ -320,6 +320,8 @@
 "gone.photos.one" = "1 foto apagada";
 "gone.mixed" = "%d fotos e vídeos apagados";
 "gone.mixed.one" = "1 foto ou vídeo apagado";
+"gone.left" = "O iOS não deixou apagar %d, por exemplo imagens transferidas do computador. Continuam cá. Apaga-as no sítio de onde vieram.";
+"gone.left.one" = "O iOS não deixou apagar 1, por exemplo uma imagem transferida do computador. Continua cá. Apaga-a no sítio de onde veio.";
 "start.empty.kept" = "As tuas fotografias mais recentes ficam";
 "dups.copies" = "%d cópias";
 "dups.copies.one" = "1 cópia";

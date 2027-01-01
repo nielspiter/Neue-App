@@ -320,6 +320,8 @@
 "gone.photos.one" = "1 foto eliminada";
 "gone.mixed" = "%d fotos y vídeos eliminados";
 "gone.mixed.one" = "1 foto o vídeo eliminado";
+"gone.left" = "iOS no ha permitido borrar %d, por ejemplo imágenes pasadas desde un ordenador. Siguen ahí. Bórralas donde estaban al principio.";
+"gone.left.one" = "iOS no ha permitido borrar 1, por ejemplo una imagen pasada desde un ordenador. Sigue ahí. Bórrala donde estaba al principio.";
 "start.empty.kept" = "Tus fotos más recientes se quedan";
 "dups.copies" = "%d copias";
 "dups.copies.one" = "1 copia";

@@ -320,6 +320,8 @@
 "gone.photos.one" = "1 foto verwijderd";
 "gone.mixed" = "%d foto’s en video’s verwijderd";
 "gone.mixed.one" = "1 foto of video verwijderd";
+"gone.left" = "iOS liet er %d niet verwijderen, bijvoorbeeld foto’s die vanaf een computer zijn overgezet. Ze zijn er nog. Verwijder ze waar ze vandaan komen.";
+"gone.left.one" = "iOS liet er 1 niet verwijderen, bijvoorbeeld een foto die vanaf een computer is overgezet. Die is er nog. Verwijder hem waar hij vandaan komt.";
 "start.empty.kept" = "Je nieuwste foto’s blijven";
 "dups.copies" = "%d kopieën";
 "dups.copies.one" = "1 kopie";

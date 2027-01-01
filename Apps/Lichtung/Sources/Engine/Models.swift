@@ -650,4 +650,6 @@ struct DeletionResult: Identifiable, Equatable {
     /// Was danach noch als Vorschlag übrig ist („Kann noch weg“), nach derselben Rechenregel wie auf dem Start.
     var remaining = ByteSum()
     var isEstimate = false
+    /// So viele aus dem Auftrag ließ iOS nicht löschen; sie sind noch da.
+    var refused = 0
 }

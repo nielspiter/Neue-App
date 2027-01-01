@@ -695,6 +695,7 @@ final class LibraryStore {
         var gone = Set(unique.map(\.id))
         // Schon vorher nicht mehr da: aus den Listen nehmen, aber nicht zählen.
         var missing = Set<String>()
+        var refused = 0
         if !isDemo {
             let library = self.library
             let check = DeletionGuard.idsToCheck(unique.map(\.id), in: before, choices: choices) + (replacement.map { [$0] } ?? [])
@@ -729,6 +730,7 @@ final class LibraryStore {
             missing = gone.subtracting(ids)
             do {
                 gone = try await library.delete(ids)
+                refused = Set(ids).subtracting(gone).count
             } catch {
                 isDeleting = false
                 // „Nicht erlauben“ in der iOS-Rückfrage ist kein Fehler; alles andere sagen wir.
@@ -767,7 +769,7 @@ final class LibraryStore {
         pending = nil
         lastDeletion = DeletionResult(bytes: bytes, count: deleted.count, area: area, date: now,
                                       areas: Self.areas(for: deleted, before: before, after: report), kept: kept,
-                                      remaining: report?.proposed ?? ByteSum(), isEstimate: estimated)
+                                      remaining: report?.proposed ?? ByteSum(), isEstimate: estimated, refused: refused)
         return true
     }
 

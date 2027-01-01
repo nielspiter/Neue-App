@@ -320,6 +320,8 @@
 "gone.photos.one" = "1 photo deleted";
 "gone.mixed" = "%d photos and videos deleted";
 "gone.mixed.one" = "1 photo or video deleted";
+"gone.left" = "iOS didn’t allow %d to be deleted, for example pictures synced from a computer. They are still there. Delete them where they came from.";
+"gone.left.one" = "iOS didn’t allow 1 to be deleted, for example a picture synced from a computer. It is still there. Delete it where it came from.";
 "start.empty.kept" = "Your latest photos stay";
 "dups.copies" = "%d copies";
 "dups.copies.one" = "1 copy";

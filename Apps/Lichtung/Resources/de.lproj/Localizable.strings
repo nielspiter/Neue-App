@@ -320,6 +320,8 @@
 "gone.photos.one" = "1 Bild gelöscht";
 "gone.mixed" = "%d Bilder und Videos gelöscht";
 "gone.mixed.one" = "1 Bild oder Video gelöscht";
+"gone.left" = "%d ließ iOS nicht löschen, zum Beispiel vom Computer übertragene Bilder. Sie sind noch da. Lösche sie dort, wo sie herkommen.";
+"gone.left.one" = "1 ließ iOS nicht löschen, zum Beispiel ein vom Computer übertragenes Bild. Es ist noch da. Lösche es dort, wo es herkommt.";
 "start.empty.kept" = "Deine neuesten Bilder bleiben";
 "dups.copies" = "%d Kopien";
 "dups.copies.one" = "1 Kopie";

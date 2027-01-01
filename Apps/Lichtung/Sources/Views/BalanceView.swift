@@ -22,6 +22,11 @@ struct BalanceView: View {
             Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
+            if result.refused > 0 {
+                Text(TCount("gone.left", result.refused)).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("balance.refused")
+            }
             SpaceBand(areas: result.areas.map(\.kind), bytes: result.areas.map(\.total), freed: result.areas.map(\.freed), fall: isStill ? 1 : fall).padding(.top, 18)
             VStack(alignment: .leading, spacing: 2) {
                 BigNumber(bytes: result.bytes, isEstimate: result.isEstimate)

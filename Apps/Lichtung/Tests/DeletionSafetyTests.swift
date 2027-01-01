@@ -179,6 +179,7 @@ final class DeletionSafetyTests: XCTestCase {
         XCTAssertEqual(library.deleteCalls, [["a", "b"]])
         XCTAssertEqual(store.lastDeletion?.bytes, 5_000_000)
         XCTAssertEqual(store.lastDeletion?.count, 1)
+        XCTAssertEqual(store.lastDeletion?.refused, 1, "Was iOS nicht löschen ließ, wird genannt; schon Verschwundenes nicht")
         XCTAssertEqual(store.lastDeletion?.areas.reduce(0) { $0 + $1.freed }, 5_000_000)
         XCTAssertEqual(store.ledger.totalFreed, 5_000_000)
         XCTAssertEqual(store.freeLeft, FreeAllowance.limit - 1)

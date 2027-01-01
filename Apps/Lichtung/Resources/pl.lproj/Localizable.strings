@@ -320,6 +320,8 @@
 "gone.photos.one" = "Usunięte zdjęcia: 1";
 "gone.mixed" = "Usunięte zdjęcia i filmy: %d";
 "gone.mixed.one" = "Usunięte zdjęcia i filmy: 1";
+"gone.left" = "iOS nie pozwolił usunąć wszystkiego (zostało: %d), na przykład zdjęć przeniesionych z komputera. Usuń je tam, skąd pochodzą.";
+"gone.left.one" = "iOS nie pozwolił usunąć wszystkiego (zostało: 1), na przykład zdjęcia przeniesionego z komputera. Usuń je tam, skąd pochodzi.";
 "start.empty.kept" = "Twoje najnowsze zdjęcia zostają";
 "dups.copies" = "Kopie: %d";
 "dups.copies.one" = "Kopie: 1";
