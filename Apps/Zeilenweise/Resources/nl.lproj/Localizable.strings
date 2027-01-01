@@ -281,6 +281,7 @@
 "scan.pdf.sent" = "De pagina's gaan als afbeeldingen naar de AI-dienst, net als foto's.";
 "scan.pdf.broken.title" = "De PDF kan niet worden geopend";
 "scan.pdf.broken.text" = "Hij is leeg, beschadigd of beveiligd met een wachtwoord. Er is niets verzonden.";
+"scan.pdf.missing.text" = "Uw iPhone kan nu niet bij het bestand. Download het in de app Bestanden naar uw iPhone en kies het dan opnieuw. Er is niets verzonden.";
 "folder.search" = "Zoeken in de map";
 "folder.search.none" = "Geen pagina gevonden. Probeer een korter woord of een andere spelling.";
 "edit.failed.title" = "Wijziging niet bewaard";

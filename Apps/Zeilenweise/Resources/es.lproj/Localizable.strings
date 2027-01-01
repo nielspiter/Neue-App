@@ -281,6 +281,7 @@
 "scan.pdf.sent" = "Las páginas se envían al servicio de IA como imágenes, igual que las fotos.";
 "scan.pdf.broken.title" = "No se puede abrir el PDF";
 "scan.pdf.broken.text" = "Está vacío, dañado o protegido con contraseña. No se ha enviado nada.";
+"scan.pdf.missing.text" = "El iPhone no puede acceder al archivo en este momento. Descárguelo en el iPhone desde la app Archivos y elíjalo de nuevo. No se ha enviado nada.";
 "folder.search" = "Buscar en la carpeta";
 "folder.search.none" = "No se encontró ninguna página. Pruebe una palabra más corta u otra grafía.";
 "edit.failed.title" = "Cambio no guardado";

@@ -14,6 +14,8 @@ struct ScanScreen: View {
     @State private var picked: PDFPages.Picked?
     @State private var asksToRead = false
     @State private var isUnreadable = false
+    /// Die Datei war da, kam aber nicht an (etwa noch in iCloud, ohne Netz).
+    @State private var isMissing = false
 
     var body: some View {
         ScanFlowView<HandwritingReading, AnyView>(
@@ -27,8 +29,10 @@ struct ScanScreen: View {
         }
         .id(round)
         .fileImporter(isPresented: $picksPDF, allowedContentTypes: [.pdf]) { answer in
-            guard case .success(let url) = answer else { return }
-            open(url)
+            switch answer {
+            case .success(let url): open(url)
+            case .failure: showMissing()
+            }
         }
         // Wie „Auswerten“ nach einem Foto: Erst dieser Tipp gibt die Seiten in die Lesung.
         .alert(T("scan.pdf.title"), isPresented: $asksToRead, presenting: picked) { found in
@@ -44,12 +48,27 @@ struct ScanScreen: View {
                 Text(T("scan.pdf.broken.text"))
             }
         }
+        .background {
+            Color.clear.alert(T("scan.pdf.broken.title"), isPresented: $isMissing) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("scan.pdf.missing.text"))
+            }
+        }
     }
 
     /// Wie viele Seiten gelesen werden, bei langen PDFs auch, dass der Rest wegbleibt.
     static func message(for found: PDFPages.Picked) -> String {
         let count = found.total == 1 ? T("folder.pages.one") : T("folder.pages", found.total)
         return [count, found.isCut ? T("scan.pdf.first", found.images.count) : "", T("scan.pdf.sent")].filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    private func showMissing() {
+        Task {
+            // Erst muss die Dateiauswahl zu sein, sonst kann iOS den Hinweis nicht zeigen.
+            try? await Task.sleep(for: .milliseconds(500))
+            isMissing = true
+        }
     }
 
     private func open(_ url: URL) {

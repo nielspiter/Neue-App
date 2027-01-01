@@ -281,6 +281,7 @@
 "scan.pdf.sent" = "Strony trafiają do usługi AI jako obrazy, tak samo jak zdjęcia.";
 "scan.pdf.broken.title" = "Nie można otworzyć pliku PDF";
 "scan.pdf.broken.text" = "Jest pusty, uszkodzony lub chroniony hasłem. Nic nie zostało wysłane.";
+"scan.pdf.missing.text" = "iPhone nie ma teraz dostępu do pliku. Proszę pobrać go na iPhone’a w aplikacji Pliki i wybrać jeszcze raz. Nic nie zostało wysłane.";
 "folder.search" = "Szukaj w teczce";
 "folder.search.none" = "Nie znaleziono strony. Proszę spróbować krótszego słowa lub innej pisowni.";
 "edit.failed.title" = "Zmiana niezapisana";

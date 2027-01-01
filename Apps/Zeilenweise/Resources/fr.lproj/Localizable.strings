@@ -281,6 +281,7 @@
 "scan.pdf.sent" = "Les pages sont envoyées au service d'IA sous forme d'images, comme des photos.";
 "scan.pdf.broken.title" = "Impossible d'ouvrir le PDF";
 "scan.pdf.broken.text" = "Il est vide, endommagé ou protégé par un mot de passe. Rien n'a été envoyé.";
+"scan.pdf.missing.text" = "L’iPhone n’arrive pas à accéder au fichier pour le moment. Téléchargez-le sur l’iPhone dans l’app Fichiers, puis choisissez-le à nouveau. Rien n’a été envoyé.";
 "folder.search" = "Chercher dans le dossier";
 "folder.search.none" = "Aucune page trouvée. Essayez un mot plus court ou une autre orthographe.";
 "edit.failed.title" = "Modification non enregistrée";

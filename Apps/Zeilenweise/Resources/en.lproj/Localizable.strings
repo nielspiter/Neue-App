@@ -281,6 +281,7 @@
 "scan.pdf.sent" = "The pages go to the AI service as images, just like photos.";
 "scan.pdf.broken.title" = "The PDF can't be opened";
 "scan.pdf.broken.text" = "It is empty, damaged or protected with a password. Nothing was sent.";
+"scan.pdf.missing.text" = "Your iPhone can't get to the file right now. Download it to your iPhone in the Files app, then choose it again. Nothing was sent.";
 "folder.search" = "Search the folder";
 "folder.search.none" = "No page found. Try a shorter word or another spelling.";
 "edit.failed.title" = "Change not saved";

@@ -281,6 +281,7 @@
 "scan.pdf.sent" = "Die Seiten gehen als Bilder an den KI-Dienst, genau wie Fotos.";
 "scan.pdf.broken.title" = "Die PDF lässt sich nicht öffnen";
 "scan.pdf.broken.text" = "Sie ist leer, beschädigt oder mit einem Passwort geschützt. Es wurde nichts gesendet.";
+"scan.pdf.missing.text" = "Das iPhone kommt gerade nicht an die Datei. Laden Sie sie in der App „Dateien“ auf das iPhone und wählen Sie sie dann noch einmal. Es wurde nichts gesendet.";
 "folder.search" = "In der Mappe suchen";
 "folder.search.none" = "Keine Seite gefunden. Versuchen Sie ein kürzeres Wort oder eine andere Schreibweise.";
 "edit.failed.title" = "Änderung nicht gesichert";
