@@ -3,7 +3,7 @@ import SwiftUI
 import PhotoCore
 @testable import Aspekta
 
-/// Neue Gestaltung von „Heute“: Das Bild zeigt den gerechneten Winkel, und Mond und Geburtsstelle verdecken das Feld nie.
+/// Neue Gestaltung von „Heute“: Das Bild zeigt den gerechneten Winkel, und kein Schild verdeckt etwas.
 @MainActor
 final class StageTests: XCTestCase {
     private let evening = Date(timeIntervalSince1970: 1_797_963_240)
@@ -26,51 +26,66 @@ final class StageTests: XCTestCase {
         return scene
     }
 
-    private func box(_ disc: StageDisc) -> CGRect {
-        CGRect(x: disc.center.x - disc.radius, y: disc.center.y - disc.radius, width: 2 * disc.radius, height: 2 * disc.radius)
+    private func check(_ layout: StageLayout, _ name: String) {
+        let page = CGRect(origin: .zero, size: layout.frame.size)
+        XCTAssertFalse(layout.labels.isEmpty, name)
+        for (i, label) in layout.labels.enumerated() {
+            XCTAssertTrue(page.contains(label.rect), name)
+            XCTAssertTrue(layout.frame.isFree(label.rect, inside: label.isInside), name)
+            for other in layout.labels[(i + 1)...] { XCTAssertFalse(label.rect.intersects(other.rect), name) }
+        }
+        for disc in [layout.frame.body, layout.frame.dot].compactMap({ $0 }) {
+            let box = CGRect(x: disc.center.x - disc.radius, y: disc.center.y - disc.radius, width: 2 * disc.radius, height: 2 * disc.radius)
+            XCTAssertTrue(page.contains(box), name)
+        }
     }
 
     private func direction(_ p: CGPoint, _ c: CGPoint) -> Double { Double(atan2(c.y - p.y, p.x - c.x)) * 180 / .pi }
-    private func apart(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
 
-    /// Jeder Winkel, auch knapp daneben, auf SE, großem iPhone und bei großer Schrift: echt gemessen, ganz im Bild, das Feld bleibt frei.
-    func testAnglesAreRealAndTheFieldStaysFree() throws {
-        let sizes = [CGSize(width: 161, height: 111), CGSize(width: 182, height: 138), CGSize(width: 201, height: 104)]
-        for kind in kinds {
-            for (step, size) in sizes.enumerated() {
-                for off in [-2.0, 0, 2] {
-                    let scene = try makeScene(kind, sky: Double(step * 110 + 10), apart: kind.rawValue + off, transiting: step == 2 ? .venus : .moon)
-                    let name = "\(kind) \(off) \(size)"
-                    let figure = StageFigure(scene: StageScene(scene), size: size)
-                    let dot = try XCTUnwrap(figure.dot, name)
-                    let page = CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5)
-                    XCTAssertTrue(page.contains(box(figure.body)) && page.contains(box(dot)), name)
-                    XCTAssertEqual(figure.sweep, scene.angle, accuracy: 0.01, name)
-                    let measured = Aspects.separation(direction(figure.body.center, figure.tip), direction(dot.center, figure.tip))
-                    XCTAssertEqual(measured, scene.angle, accuracy: 0.01, name)
-                    XCTAssertLessThanOrEqual(figure.body.center.x, dot.center.x + 0.01, name)
-                    XCTAssertEqual(figure.hasField, kind != .conjunction, name)
-                    guard figure.hasField else { continue }
-                    for disc in [figure.body, dot] { XCTAssertGreaterThan(apart(disc.center, figure.tip) - disc.radius, figure.radius, name) }
-                    XCTAssertGreaterThan(apart(figure.body.center, dot.center), figure.body.radius + dot.radius, name)
-                    XCTAssertGreaterThan(figure.radius, 30, name)
+    /// Jeder Winkel, rund um den Horizont, auch knapp daneben: Alle Schilder haben Platz, das Bild misst den echten Winkel.
+    func testLabelsNeverOverlapAndAnglesAreReal() throws {
+        let sizes: [(size: CGSize, isBig: Bool, isCompact: Bool)] = [(CGSize(width: 393, height: 290), false, false), (CGSize(width: 375, height: 190), false, true),
+                                                                      (CGSize(width: 375, height: 248), true, true)]
+        for (n, language) in ["de", "pl"].enumerated() {
+            UserDefaults.standard.set(language, forKey: AspektaLanguage.key)
+            for kind in kinds {
+                for step in 0..<6 {
+                    let sky = Double(step * 60 + n * 30 + 10)
+                    let off = Double(step % 3)
+                    let sign: Double = step % 2 == 0 ? 1 : -1
+                    let scene = try makeScene(kind, sky: sky, apart: sign * (kind.rawValue + off), transiting: step % 3 == 2 ? .venus : .moon)
+                    let form = sizes[step % sizes.count]
+                    let name = "\(language) \(kind) \(sky) \(form.size)"
+                    let layout = try XCTUnwrap(StageLayout.make(scene: StageScene(scene), words: StageWords(scene), size: form.size, isBig: form.isBig,
+                                                                isCompact: form.isCompact), name)
+                    let roles: Set<StageLabel.Role> = kind == .conjunction ? [.you, .birth, .sky] : [.word, .you, .birth, .sky]
+                    XCTAssertEqual(Set(layout.labels.map(\.role)), roles, name)
+                    check(layout, name)
+                    let dot = try XCTUnwrap(layout.frame.dot)
+                    let c = layout.frame.center
+                    XCTAssertEqual(Aspects.separation(direction(layout.frame.body.center, c), direction(dot.center, c)), scene.angle, accuracy: 0.01, name)
+                    XCTAssertEqual(layout.frame.sweep, scene.angle, accuracy: 0.01, name)
+                    // Über dem Horizont bleibt über dem Horizont.
+                    XCTAssertEqual(Aspects.separation(direction(layout.frame.body.center, c), scene.skyTurn), 0, accuracy: 0.01, name)
+                    XCTAssertEqual(Aspects.separation(direction(dot.center, c), scene.birthTurn), 0, accuracy: 0.01, name)
                 }
             }
         }
     }
 
-    /// Mond und Geburtsstelle an derselben Stelle: Der Punkt sitzt ganz auf dem Mond.
+    /// Mond und Geburtsstelle fast aufeinander: Der Punkt sitzt auf dem Mond, beide Namen stehen frei daneben.
     func testConjunctionPutsThePointOnTheMoon() throws {
-        for off in [0.0, 1, 4] {
-            let scene = try makeScene(.conjunction, sky: 70, apart: off)
-            let figure = StageFigure(scene: StageScene(scene), size: CGSize(width: 161, height: 111))
-            let dot = try XCTUnwrap(figure.dot)
-            XCTAssertFalse(figure.hasField)
-            XCTAssertLessThan(apart(dot.center, figure.body.center) + dot.radius, figure.body.radius, "\(off)")
+        for apart in [0.0, 1, 4] {
+            let scene = try makeScene(.conjunction, sky: 70, apart: apart)
+            let layout = try XCTUnwrap(StageLayout.make(scene: StageScene(scene), words: StageWords(scene), size: CGSize(width: 393, height: 300),
+                                                        isBig: false, isCompact: false))
+            XCTAssertTrue(layout.frame.overlaps)
+            check(layout, "\(apart)")
+            XCTAssertEqual(layout.labels.count, 3)
         }
     }
 
-    /// Die Farbe steht nie allein: Zu jedem Winkel gehören ein Wort und ein ganzer Satz, in jeder Sprache. Grad und Jahr stehen erst im Detail.
+    /// Die Farbe steht nie allein: Zu jedem gefärbten Winkel gehört ein Wort, in jeder Sprache. Grad und Jahr stehen erst im Detail.
     func testEveryAngleHasItsWordAndSentence() throws {
         for option in AspektaLanguage.options {
             UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
@@ -78,27 +93,30 @@ final class StageTests: XCTestCase {
                 let scene = try makeScene(kind, sky: 80, apart: kind.rawValue)
                 let words = StageWords(scene)
                 XCTAssertEqual(StageScene(scene).isTense, kind == .square || kind == .opposition)
-                let sentence = TransitText.plain(.moon, kind, .mercury) + " " + T("stands.mercury")
-                for shown in [words.sky, try XCTUnwrap(words.birth), try XCTUnwrap(words.word), sentence, words.spoken] {
+                XCTAssertEqual(words.word == nil, kind == .conjunction)
+                let hit = TransitHit(transiting: .moon, natal: .mercury, kind: kind, exactness: 0, weight: 1)
+                let birth = try XCTUnwrap(words.birth), origin = try XCTUnwrap(words.origin)
+                for shown in [words.you, words.sky, birth, origin, words.word ?? "-", TransitText.stageReason(hit), words.spoken] {
                     XCTAssertFalse(shown.isEmpty || shown.contains("%") || shown.contains("°"), "\(option.id): \(shown)")
-                    XCTAssertFalse(["stage.", "plain.", "stands.", "your."].contains { shown.hasPrefix($0) }, "\(option.id): \(shown)")
+                    XCTAssertFalse(["stage.", "plain.", "body.", "word."].contains { shown.hasPrefix($0) }, "\(option.id): \(shown)")
                 }
             }
             XCTAssertNotEqual(StageWords.word(.trine), StageWords.word(.square), option.id)
-            XCTAssertNotEqual(StageWords.word(.conjunction), StageWords.word(.opposition), option.id)
         }
     }
 
-    func testQuietDayAndWelcome() {
-        let size = CGSize(width: 161, height: 111)
-        let quiet = StageFigure(scene: .quiet(at: evening, place: vienna), size: size)
-        XCTAssertNil(quiet.dot)
-        XCTAssertFalse(quiet.hasField)
-        XCTAssertEqual(quiet.body.center.x, 80.5, accuracy: 0.1)
-        XCTAssertEqual(quiet.body.center.y, 55.5, accuracy: 0.1)
-        XCTAssertNil(StageWords.quiet.birth)
-        XCTAssertTrue(StageFigure(scene: .welcome(at: evening), size: size).hasField)
-        XCTAssertNil(StageWords.welcome.word)
+    func testQuietDayAndWelcome() throws {
+        let quiet = StageScene.quiet(at: evening, place: vienna)
+        XCTAssertNil(quiet.birthTurn)
+        let size = CGSize(width: 375, height: 200)
+        let calm = try XCTUnwrap(StageLayout.make(scene: quiet, words: .quiet, size: size, isBig: false, isCompact: true))
+        XCTAssertNil(calm.frame.dot)
+        XCTAssertEqual(Set(calm.labels.map(\.role)), [.you, .sky])
+        check(calm, "ohne Winkel")
+        let start = try XCTUnwrap(StageLayout.make(scene: .welcome(at: evening), words: .welcome, size: size, isBig: false, isCompact: true))
+        XCTAssertEqual(Set(start.labels.map(\.role)), [.you, .birth, .sky])
+        check(start, "ohne Geburtsdaten")
+        XCTAssertNil(StageLayout.make(scene: quiet, words: .quiet, size: .zero, isBig: false, isCompact: false))
     }
 
     /// Ohne Geburtsstellen steht sofort ein ruhiger Satz da, und er wechselt jeden Tag.
@@ -110,21 +128,33 @@ final class StageTests: XCTestCase {
         XCTAssertTrue(keys.allSatisfy { $0.hasPrefix("day.quiet.") })
     }
 
-    /// Auf dem kleinsten iPhone stehen Satz, Bild, Grund, beide Tipps, Knopf und Schutzhinweis im ersten Ausschnitt.
+    /// Das Bild füllt genau, was bis zum weichen Rand über der Menüleiste frei ist: nie winzig, nie höher als nötig.
     func testRoomForThePicture() {
-        let text = T("day.saturn.trine.1"), reason = TransitText.plain(.moon, .trine, .saturn) + " " + T("stands.saturn")
-        let hints = [T("do.saturn"), T("dont.moon")]
-        let small = TodayRoom(width: 375, viewport: 598, isBig: false), large = TodayRoom(width: 420, viewport: 767, isBig: false)
+        let small = TodayRoom(width: 375, viewport: 575, isBig: false), large = TodayRoom(width: 420, viewport: 745, isBig: false)
         XCTAssertTrue(small.isCompact)
         XCTAssertFalse(large.isCompact)
         for room in [small, large] {
-            // Nichts muss weichen: Das Bild hat seine volle Höhe, etwa die Hälfte der früheren.
-            XCTAssertEqual(room.stage(headline: text, reason: reason, hints: hints), room.picture)
-            XCTAssertLessThan(room.picture, room.width * 0.42)
+            XCTAssertEqual(FirstScreen.stage(room, others: room.viewport - FirstScreen.fade - 200), 200)
+            XCTAssertEqual(FirstScreen.stage(room, others: room.viewport), room.least)
+            XCTAssertEqual(FirstScreen.stage(room, others: 0), room.ideal)
         }
-        XCTAssertEqual(small.stage(headline: String(repeating: text, count: 6), reason: reason, hints: hints), TodayRoom.least)
+        let text = T("day.saturn.trine.1")
         XCTAssertLessThan(small.titleSize(String(repeating: text, count: 2)), small.titleSize("Kurz."))
         XCTAssertEqual(large.titleSize(text), 34)
+    }
+
+    /// Titel, Bild und Rest füllen den ersten Ausschnitt; was folgt, beginnt erst darunter. Ist der Rest zu hoch, rollt die Seite.
+    func testFirstScreenEndsAtTheTabBar() {
+        let room = TodayRoom(width: 375, viewport: 575, isBig: false)
+        for (rest, expected) in [(CGFloat(250), CGFloat(547)), (100, 547), (500, 770)] {
+            let view = FirstScreen(room: room, id: "test") {
+                Color.clear.frame(height: 100)
+                Color.clear
+                Color.clear.frame(height: rest)
+            }
+            let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 375, height: 5000))
+            XCTAssertEqual(size.height, expected, accuracy: 0.5, "\(rest)")
+        }
     }
 
     /// Die Beispieltage der Bildschirmfotos gibt es wirklich.

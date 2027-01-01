@@ -2,12 +2,13 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Bild der neuen Gestaltung von „Heute“ (`LookVariant.bold`): links Mond, Winkel und Geburtsstelle, rechts daneben, was das ist. Der Winkel
-/// ist der gerechnete, das Bild steht aber immer gleich: der Himmelskörper links, die Geburtsstelle rechts, das Feld nach oben offen.
-/// Grad, Jahr und Horizont stehen in „So gerechnet“ (`AngleDome`).
+/// Bild der neuen Gestaltung von „Heute“ (`LookVariant.bold`): Der Winkel ist ein gefülltes Feld zwischen zwei benannten Körpern. Gestellt
+/// ist es wie `AngleDome`: links Osten, die Kante zwischen dunkel und hell ist der Horizont, gemessen wird im Tierkreis.
 struct StageScene: Equatable {
-    /// Winkel in Grad, 0…180. nil: An diesem Tag gibt es keinen, zu sehen ist nur der Mond.
-    var angle: Double?
+    /// Bildschirmwinkel in Grad: 0 = rechts, gegen den Uhrzeigersinn.
+    var skyTurn: Double
+    /// nil: An diesem Tag gibt es keinen Winkel, zu sehen ist nur der Mond.
+    var birthTurn: Double?
     var isMoon: Bool
     var look: MoonLook
     var isTense: Bool
@@ -15,221 +16,545 @@ struct StageScene: Equatable {
     var isOpen = false
 
     init(_ scene: AngleScene) {
-        angle = scene.angle
+        skyTurn = scene.skyTurn
+        birthTurn = scene.birthTurn
         isMoon = scene.transiting == .moon
         look = scene.moon
         isTense = scene.kind.isTense
     }
 
-    private init(angle: Double?, look: MoonLook, isOpen: Bool) {
-        self.angle = angle
-        isMoon = true
+    /// Für Tests und die Begrüßung.
+    init(skyTurn: Double, birthTurn: Double?, isMoon: Bool = true, look: MoonLook, isTense: Bool = false, isOpen: Bool = false) {
+        self.skyTurn = skyTurn
+        self.birthTurn = birthTurn
+        self.isMoon = isMoon
         self.look = look
-        isTense = false
+        self.isTense = isTense
         self.isOpen = isOpen
     }
 
-    /// Ein Tag ohne Winkel.
+    /// Ein Tag ohne Winkel: der Mond dort, wo er in diesem Augenblick steht.
     static func quiet(at date: Date, place: SkyPlace) -> StageScene {
-        StageScene(angle: nil, look: MoonLook(at: date, place: place), isOpen: false)
+        let jd = Ephemeris.julianDay(date)
+        let ascendant: Double = Ephemeris.angles(jdUT: jd, latitude: place.latitude, longitude: place.longitude).ascendant
+        let moon: Double = Ephemeris.position(of: .moon, jdUT: jd).longitude
+        return StageScene(skyTurn: AngleScene.turn(moon, ascendant: ascendant), birthTurn: nil, look: MoonLook(at: date, place: place))
     }
 
     /// Erklärbild, solange die Geburtsdaten fehlen.
     static func welcome(at date: Date) -> StageScene {
-        StageScene(angle: 96, look: MoonLook(at: date), isOpen: true)
+        StageScene(skyTurn: 118, birthTurn: 22, look: MoonLook(at: date), isOpen: true)
+    }
+
+    /// Anfang und Weite des Felds, auf dem kürzeren Weg.
+    var arc: (from: Double, sweep: Double) {
+        guard let birthTurn else { return (skyTurn, 0) }
+        let ahead = Ephemeris.norm(skyTurn - birthTurn)
+        return ahead <= 180 ? (birthTurn, ahead) : (skyTurn, 360 - ahead)
     }
 }
 
-/// Alle Worte im Bild.
+/// Alle Worte im Bild. Grad und Jahr stehen nur in „So gerechnet“.
 struct StageWords: Equatable {
+    var you: String
+    /// „Mond heute“.
     var sky: String
+    /// „Saturn“, darunter `origin`: „bei deiner Geburt“.
     var birth: String?
-    /// „günstig“ oder „angespannt“ steht immer da, die Farbe allein sagt es nie.
+    var origin: String?
+    /// Zweite Zeile unter dem Mond an einem Tag ohne Winkel.
+    var note: String?
     var word: String?
 
+    /// „günstig“ oder „angespannt“ steht immer da, die Farbe allein sagt es nie.
     init(_ scene: AngleScene) {
+        you = T("stage.you")
         sky = T("stage.today", TransitText.body(scene.transiting))
-        birth = T("your.\(scene.natal.rawValue)")
+        birth = TransitText.body(scene.natal)
+        // An derselben Stelle sagt es das Schild selbst: „Mars“, „stand bei deiner Geburt hier“.
+        origin = T(scene.kind == .conjunction ? "stage.same" : "stage.atbirth")
         word = Self.word(scene.kind)
     }
 
-    private init(sky: String, birth: String?, word: String?) {
+    private init(sky: String, birth: String? = nil, note: String? = nil) {
+        you = T("stage.you")
         self.sky = sky
         self.birth = birth
-        self.word = word
+        self.note = note
     }
 
-    static var quiet: StageWords { StageWords(sky: T("stage.today", TransitText.body(.moon)), birth: nil, word: T("stage.none")) }
-    static var welcome: StageWords { StageWords(sky: T("welcome.moon"), birth: T("welcome.birth"), word: nil) }
+    static var quiet: StageWords { StageWords(sky: T("stage.today", TransitText.body(.moon)), note: T("stage.none")) }
+    static var welcome: StageWords { StageWords(sky: T("welcome.moon"), birth: T("welcome.birth")) }
 
-    static func word(_ kind: AspectKind) -> String {
+    /// nil an derselben Stelle: Dort gibt es kein Feld, das eine Farbe hätte.
+    static func word(_ kind: AspectKind) -> String? {
         switch kind {
-        case .conjunction: return T("word.conjunction")
+        case .conjunction: return nil
         case .sextile, .trine: return T("word.trine.short")
         case .square, .opposition: return T("stage.tense")
         }
     }
 
-    /// Was VoiceOver zum Bild sagt; der Satz dazu steht in der Zeile darunter.
-    var spoken: String { [sky, birth, word].compactMap { $0 }.joined(separator: ", ") }
+    /// Was VoiceOver zum Bild sagt; der ganze Satz steht in der Zeile darunter.
+    var spoken: String {
+        let born: String = [birth, origin].compactMap { $0 }.joined(separator: " ")
+        return [sky, note ?? "", born, word ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+}
+
+/// Eine Zeile Schrift im Bild.
+struct StageLine: Equatable {
+    let text: String
+    let size: CGFloat
+    let isStrong: Bool
+
+    var font: Font { .system(size: size, weight: isStrong ? .semibold : .regular) }
+
+    /// Breite mit 6 % Luft.
+    var box: CGSize {
+        let font = UIFont.systemFont(ofSize: size, weight: isStrong ? .semibold : .regular)
+        let width: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+        return CGSize(width: ceil(width * 1.06), height: ceil(font.lineHeight))
+    }
+}
+
+/// Ein Schild mit seinem festen Platz.
+struct StageLabel: Equatable {
+    enum Role { case word, you, birth, sky }
+    let role: Role
+    let rect: CGRect
+    let lines: [StageLine]
+    /// Im gefüllten Feld ist die Schrift immer weiß.
+    let isInside: Bool
 }
 
 /// Ein Kreis: der Himmelskörper oder die Geburtsstelle.
 struct StageDisc: Equatable {
     let center: CGPoint
     let radius: CGFloat
+
+    /// Abstand vom Rand des Kreises zur Fläche.
+    func gap(to rect: CGRect) -> CGFloat { StageFrame.distance(center, rect) - radius }
 }
 
-/// Maße der Zeichnung, ohne Oberfläche und darum prüfbar. Himmelskörper und Geburtsstelle stehen außen vor dem Feld und verdecken es nie.
-struct StageFigure {
-    /// Spitze des Felds. Ohne Feld liegt sie außerhalb des Bilds.
-    let tip: CGPoint
+/// Mittelpunkt, Halbmesser und Kreise. Verschoben und vergrößert wird immer das ganze Bild; die Winkel bleiben die gerechneten.
+struct StageFrame {
+    let size: CGSize
+    let center: CGPoint
     let radius: CGFloat
-    /// Anfang und Weite des Felds in Grad: 0 = rechts, gegen den Uhrzeigersinn.
     let from: Double
     let sweep: Double
-    /// Liegen beide an derselben Stelle oder gibt es keinen Winkel, gibt es kein Feld; der Punkt sitzt dann auf dem Mond.
-    let hasField: Bool
     let body: StageDisc
     let dot: StageDisc?
+    /// Punkte auf dem Rand des Felds, eng genug, dass keine Schriftzeile dazwischenpasst.
+    private let edge: [CGPoint]
 
-    /// Halbmesser und Abstand als Anteil am Halbmesser des Felds.
-    private static let moon: CGFloat = 0.3
-    private static let planet: CGFloat = 0.17
-    private static let point: CGFloat = 0.13
-    private static let gap: CGFloat = 0.08
-    /// Darunter ist das Feld nur noch ein Strich. Gerechnete Winkel liegen nahe 0° oder über 50°.
-    private static let narrow: Double = 30
+    private static let inset: CGFloat = 12
+    private static let margin: CGFloat = 14
 
-    init(scene: StageScene, size: CGSize) {
-        let angle: Double = scene.angle ?? 0
-        let isField = angle >= Self.narrow
-        let own: CGFloat = scene.isMoon ? Self.moon : Self.planet
-        let half: CGFloat = CGFloat(angle / 2 * .pi / 180)
-        let toBody: CGFloat = 1 + Self.gap + own
-        let toDot: CGFloat = isField ? 1 + Self.gap + Self.point : toBody
+    /// `shift`: 0 links, 0,5 mittig, 1 rechts. `isFloating`: Der Horizont darf in die Mitte rücken. nil, wenn es so nicht hineinpasst.
+    init?(scene: StageScene, size: CGSize, radius d: CGFloat, shift: CGFloat, isFloating: Bool, isCompact: Bool) {
+        let arc = scene.arc
+        // Ohne Feld gehört der Platz dem Mond.
+        let moonShare: CGFloat = arc.sweep < 30 ? 0.38 : (isCompact ? 0.31 : 0.28)
+        let bodyShare: CGFloat = scene.isMoon ? moonShare : 0.1
+        let bodyRadius: CGFloat = bodyShare * d
+        let dotRadius: CGFloat = max(0.067 * d, 9)
 
-        // Ausdehnung um die Spitze, in Halbmessern.
-        let bodyX: CGFloat = -toBody * sin(half), bodyY: CGFloat = toBody * cos(half)
-        let dotX: CGFloat = toDot * sin(half), dotY: CGFloat = toDot * cos(half)
-        var left: CGFloat = bodyX - own, right: CGFloat = bodyX + own
-        var low: CGFloat = bodyY - own, high: CGFloat = bodyY + own
-        if scene.angle != nil {
-            left = min(left, dotX - Self.point)
-            right = max(right, dotX + Self.point)
-            low = min(low, dotY - Self.point)
-            high = max(high, dotY + Self.point)
+        // Wie weit reicht das Bild vom Mittelpunkt aus in jede Richtung?
+        var left: CGFloat = 8, right: CGFloat = 8, up: CGFloat = 8, down: CGFloat = 8
+        func include(_ turn: Double, _ r: CGFloat) {
+            let p = DomeLayout.point(.zero, d, turn)
+            left = max(left, r - p.x)
+            right = max(right, r + p.x)
+            up = max(up, r - p.y)
+            down = max(down, r + p.y)
         }
-        if isField {
-            low = min(low, 0)
-            high = max(high, 1)
+        include(scene.skyTurn, bodyRadius)
+        if let birthTurn = scene.birthTurn {
+            include(birthTurn, dotRadius)
+            for i in 0...24 { include(arc.from + arc.sweep * Double(i) / 24, 0) }
         }
-        // Ein einzelner Mond füllt die Höhe nicht ganz.
-        let share: CGFloat = isField ? 1 : 0.75
-        let fit: CGFloat = min(size.width / (right - left), size.height / (high - low))
-        let r: CGFloat = max(0, fit * share)
-        let x: CGFloat = size.width / 2 - r * (left + right) / 2
-        let y: CGFloat = size.height / 2 + r * (low + high) / 2
+        let lowest: CGFloat = Self.inset + left
+        let highest: CGFloat = size.width - Self.inset - right
+        guard highest >= lowest else { return nil }
 
-        tip = CGPoint(x: x, y: y)
-        radius = r
-        from = 90 - angle / 2
-        sweep = angle
-        hasField = isField
-        body = StageDisc(center: CGPoint(x: x + r * bodyX, y: y - r * bodyY), radius: r * own)
-        dot = scene.angle == nil ? nil : StageDisc(center: CGPoint(x: x + r * dotX, y: y - r * dotY), radius: r * Self.point)
+        let band: CGFloat = isCompact ? 48 : 60
+        let above: CGFloat = max(up + Self.margin, band)
+        let below: CGFloat = max(down + Self.margin, band)
+        let spare: CGFloat = size.height - above - below
+        guard spare >= 0 else { return nil }
+        let y: CGFloat
+        if below <= band, !isFloating {
+            y = size.height - below
+        } else if above <= band, !isFloating {
+            y = above
+        } else {
+            y = above + spare / 2
+        }
+
+        let c = CGPoint(x: lowest + (highest - lowest) * shift, y: y)
+        self.size = size
+        center = c
+        radius = d
+        from = arc.from
+        sweep = arc.sweep
+        body = StageDisc(center: DomeLayout.point(c, d, scene.skyTurn), radius: bodyRadius)
+        dot = scene.birthTurn.map { StageDisc(center: DomeLayout.point(c, d, $0), radius: dotRadius) }
+        edge = scene.birthTurn == nil ? [] : Self.outline(c, d, arc.from, arc.sweep)
+    }
+
+    private static func outline(_ c: CGPoint, _ d: CGFloat, _ from: Double, _ sweep: Double) -> [CGPoint] {
+        var points: [CGPoint] = []
+        let steps = max(1, Int((d / 8).rounded(.up)))
+        for i in 0...steps {
+            let r: CGFloat = d * CGFloat(i) / CGFloat(steps)
+            points.append(DomeLayout.point(c, r, from))
+            points.append(DomeLayout.point(c, r, from + sweep))
+        }
+        let length: Double = Double(d) * sweep * .pi / 180
+        let bows = max(1, Int((length / 8).rounded(.up)))
+        for i in 0...bows { points.append(DomeLayout.point(c, d, from + sweep * Double(i) / Double(bows))) }
+        return points
+    }
+
+    static func distance(_ p: CGPoint, _ rect: CGRect) -> CGFloat {
+        let dx: CGFloat = max(rect.minX - p.x, 0, p.x - rect.maxX)
+        let dy: CGFloat = max(rect.minY - p.y, 0, p.y - rect.maxY)
+        return hypot(dx, dy)
+    }
+
+    enum Side { case inside, outside, across }
+
+    /// Liegt die Fläche ganz im Feld, ganz daneben oder auf seinem Rand?
+    func side(of rect: CGRect, gap: CGFloat = 5) -> Side {
+        guard dot != nil else { return .outside }
+        let wide = rect.insetBy(dx: -gap, dy: -gap)
+        for p in edge where wide.contains(p) { return .across }
+        let dx: CGFloat = rect.midX - center.x
+        let dy: CGFloat = center.y - rect.midY
+        guard hypot(dx, dy) < radius else { return .outside }
+        let turn: Double = Double(atan2(dy, dx)) * 180 / .pi
+        return Ephemeris.norm(turn - from) < sweep ? .inside : .outside
+    }
+
+    /// Frei von Mittelpunkt, Himmelskörper und Geburtsstelle, und außerhalb des Felds nie quer über dem Horizont.
+    func isFree(_ rect: CGRect, inside: Bool) -> Bool {
+        if !inside, rect.maxY > center.y - 4, rect.minY < center.y + 4 { return false }
+        if Self.distance(center, rect) < 10 { return false }
+        if body.gap(to: rect) < 7 { return false }
+        if let dot, dot.gap(to: rect) < 6 { return false }
+        return side(of: rect) == (inside ? .inside : .outside)
+    }
+
+    /// Mond und Geburtsstelle liegen (fast) aufeinander.
+    var isClose: Bool {
+        guard let dot else { return false }
+        let apart: CGFloat = hypot(dot.center.x - body.center.x, dot.center.y - body.center.y)
+        return apart < body.radius + dot.radius + 20
+    }
+    var overlaps: Bool {
+        guard let dot else { return false }
+        return hypot(dot.center.x - body.center.x, dot.center.y - body.center.y) < body.radius + dot.radius
     }
 }
 
-/// Das Bild über die ganze Breite. Bei großer Schrift stehen die Worte unter der Zeichnung.
+/// Plätze aller Schilder, ohne Oberfläche und darum prüfbar: Keines berührt ein anderes, einen Körper oder den Rand des Felds.
+struct StageLayout {
+    let frame: StageFrame
+    /// Leer nur, wenn wirklich nichts passt; dann stehen die Namen unter dem Bild.
+    let labels: [StageLabel]
+
+    /// So groß wie möglich: zuerst die Schrift, dann das Bild. nil nur, solange die Fläche noch keine brauchbare Größe hat.
+    static func make(scene: StageScene, words: StageWords, size: CGSize, isBig: Bool, isCompact: Bool) -> StageLayout? {
+        guard size.width >= 200, size.height >= 120 else { return nil }
+        let largest: CGFloat = min(size.width * 0.495, size.height * (isCompact ? 0.72 : 0.66))
+
+        func search(_ k: CGFloat, _ sizes: [CGFloat], inside: Bool, least: CGFloat) -> StageLayout? {
+            var d: CGFloat = largest
+            while d >= largest * least {
+                for isFloating in [false, true] {
+                    for shift in [CGFloat(0.5), 0, 1] {
+                        guard let frame = StageFrame(scene: scene, size: size, radius: d, shift: shift, isFloating: isFloating, isCompact: isCompact) else { continue }
+                        var placing = StagePlacing(frame: frame, words: words, scale: k, sizes: sizes, inside: inside)
+                        if placing.run() { return StageLayout(frame: frame, labels: placing.labels) }
+                    }
+                }
+                d *= 0.9
+            }
+            return nil
+        }
+
+        let scales: [CGFloat] = isBig ? [1.25, 1.1, 1, 0.9, 0.8] : [1, 0.9, 0.8]
+        if words.word != nil, scene.arc.sweep > 30 {
+            for k in scales {
+                if let found = search(k, [32, 26, 20], inside: true, least: 0.55) { return found }
+                if let found = search(k, [28, 22, 17], inside: true, least: 0.45) { return found }
+            }
+        }
+        for k in scales + [0.7] {
+            if let found = search(k, [24, 20, 17], inside: false, least: 0.4) { return found }
+        }
+        var d: CGFloat = largest
+        while d > 20 {
+            if let frame = StageFrame(scene: scene, size: size, radius: d, shift: 0.5, isFloating: true, isCompact: true) { return StageLayout(frame: frame, labels: []) }
+            d *= 0.9
+        }
+        return nil
+    }
+}
+
+/// Verteilt die Schilder in einem festen Bild.
+private struct StagePlacing {
+    let frame: StageFrame
+    let words: StageWords
+    let scale: CGFloat
+    let sizes: [CGFloat]
+    let inside: Bool
+    private(set) var labels: [StageLabel] = []
+
+    init(frame: StageFrame, words: StageWords, scale: CGFloat, sizes: [CGFloat], inside: Bool) {
+        self.frame = frame
+        self.words = words
+        self.scale = scale
+        self.sizes = sizes
+        self.inside = inside
+    }
+
+    /// Steht das Wort im Feld, hat es Vorrang; sonst kommen erst die Namen, dann das Wort neben „Du“.
+    mutating func run() -> Bool {
+        if inside { return placeWord() && placeYou() && placeNames() }
+        return placeYou() && placeNames() && placeWord()
+    }
+
+    private static func middle(_ rect: CGRect) -> CGPoint { CGPoint(x: rect.midX, y: rect.midY) }
+    private static func apart(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
+
+    private mutating func placeWord() -> Bool {
+        guard let word = words.word else { return true }
+        let c = frame.center
+        let share: CGFloat = frame.sweep < 100 ? 0.62 : 0.52
+        let wish = DomeLayout.point(c, frame.radius * share, frame.from + frame.sweep / 2)
+        for size in sizes {
+            let lines = [StageLine(text: word, size: size * scale, isStrong: true)]
+            let done: Bool
+            if inside {
+                done = place(.word, lines, inside: true, near: c, reach: frame.radius) { Self.apart(Self.middle($0), wish) }
+            } else {
+                // Nicht in einer Zeile mit „Du“, sonst liest man „Du günstig“.
+                let you: CGRect = labels.first { $0.role == .you }?.rect ?? .null
+                done = place(.word, lines, inside: false, near: c, reach: frame.radius * 1.3) { rect in
+                    let beside: CGFloat = rect.minY < you.maxY && rect.maxY > you.minY ? 60 : 0
+                    return StageFrame.distance(c, rect) + Self.apart(Self.middle(rect), c) * 0.2 + beside
+                }
+            }
+            if done { return true }
+        }
+        return false
+    }
+
+    private mutating func placeYou() -> Bool {
+        let c = frame.center
+        let line = StageLine(text: words.you, size: 15 * scale, isStrong: true)
+        return place(.you, [line], inside: false, near: c, reach: 34, limit: 34) { rect in
+            let above: CGFloat = rect.minY < c.y ? 3 : 0
+            return StageFrame.distance(c, rect) + above + abs(rect.midX - c.x) * 0.3
+        }
+    }
+
+    private mutating func placeNames() -> Bool {
+        if let dot = frame.dot, let birth = words.birth {
+            var lines = [StageLine(text: birth, size: 17 * scale, isStrong: true)]
+            if let origin = words.origin { lines.append(StageLine(text: origin, size: 14 * scale, isStrong: false)) }
+            let limit: CGFloat = frame.isClose ? frame.body.radius * 2 + 44 : 58
+            guard placeName(.birth, lines, of: dot, other: frame.body, limit: limit) else { return false }
+        }
+        var lines = [StageLine(text: words.sky, size: 17 * scale, isStrong: true)]
+        if let note = words.note { lines.append(StageLine(text: note, size: 14 * scale, isStrong: false)) }
+        return placeName(.sky, lines, of: frame.body, other: frame.dot, limit: 44)
+    }
+
+    /// Ein Name steht immer näher an seinem eigenen Körper als am anderen (außer sie liegen aufeinander; dann trennt sie die Farbe).
+    private mutating func placeName(_ role: StageLabel.Role, _ lines: [StageLine], of own: StageDisc, other: StageDisc?, limit: CGFloat) -> Bool {
+        let rival = frame.isClose ? nil : other
+        return place(role, lines, inside: false, near: own.center, reach: own.radius + limit, limit: limit) { rect in
+            let gap: CGFloat = own.gap(to: rect)
+            if let rival, gap > rival.gap(to: rect) { return .infinity }
+            return gap + Self.apart(Self.middle(rect), own.center) * 0.1
+        }
+    }
+
+    /// Der beste freie Platz im Umkreis; `cost` ist klein, wo es gut ist.
+    private mutating func place(_ role: StageLabel.Role, _ lines: [StageLine], inside: Bool, near p: CGPoint, reach: CGFloat,
+                                limit: CGFloat = 100_000, cost: (CGRect) -> CGFloat) -> Bool {
+        let boxes: [CGSize] = lines.map(\.box)
+        let width: CGFloat = boxes.map(\.width).max() ?? 0
+        let height: CGFloat = boxes.reduce(0) { $0 + $1.height }
+        let left: CGFloat = max(Ink.gutter, p.x - reach - width)
+        let right: CGFloat = min(frame.size.width - Ink.gutter - width, p.x + reach)
+        let top: CGFloat = max(8, p.y - reach - height)
+        let bottom: CGFloat = min(frame.size.height - 6 - height, p.y + reach)
+        guard right >= left, bottom >= top else { return false }
+
+        // Der letzte Schritt liegt genau am rechten Seitenrand.
+        var columns: [CGFloat] = Array(stride(from: left, to: right, by: 6))
+        columns.append(right)
+        var best: (rect: CGRect, cost: CGFloat)?
+        for y in stride(from: top, through: bottom, by: 5) {
+            for x in columns {
+                let rect = CGRect(x: x, y: y, width: width, height: height)
+                let price: CGFloat = cost(rect)
+                if price > limit { continue }
+                if let best, best.cost <= price { continue }
+                let wide = rect.insetBy(dx: -8, dy: -2)
+                if labels.contains(where: { $0.rect.intersects(wide) }) { continue }
+                if frame.isFree(rect, inside: inside) { best = (rect, price) }
+            }
+        }
+        guard let found = best else { return false }
+        labels.append(StageLabel(role: role, rect: found.rect, lines: lines, isInside: inside))
+        return true
+    }
+}
+
+/// Merkt sich die letzte Verteilung: Gesucht wird nur neu, wenn sich Himmel, Worte oder Größe ändern, nicht bei jedem Zeichnen.
+final class StageMemory {
+    private struct Key: Equatable {
+        let scene: StageScene
+        let words: StageWords
+        let size: CGSize
+        let isBig: Bool
+        let isCompact: Bool
+    }
+    private var last: (key: Key, layout: StageLayout?)?
+
+    func layout(_ scene: StageScene, _ words: StageWords, _ size: CGSize, isBig: Bool, isCompact: Bool) -> StageLayout? {
+        let key = Key(scene: scene, words: words, size: size, isBig: isBig, isCompact: isCompact)
+        if let last, last.key == key { return last.layout }
+        let layout = StageLayout.make(scene: scene, words: words, size: size, isBig: isBig, isCompact: isCompact)
+        last = (key, layout)
+        return layout
+    }
+}
+
+/// Das Bild über die ganze Breite; es füllt die Höhe, die `FirstScreen` ihm gibt.
 struct AngleStage: View {
     let scene: StageScene
     let words: StageWords
-    let width: CGFloat
-    /// Mindesthöhe; lange Namen in großer Schrift dürfen das Bild höher machen.
-    let height: CGFloat
+    var isCompact = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var memory = StageMemory()
 
+    private static let ground = Ink.dynamic(0xE9EDF7, 0x1D2342)
     private static let good = Ink.dynamic(0x35449A, 0x4557C0)
     /// Nicht orange: Das ist die Geburt.
     private static let tense = Ink.dynamic(0x7A2F63, 0x9A3F7E)
     private static let birthOnSky = Color(hex: 0xFF9A57)
-    private static let margin: CGFloat = 12
+    private static let birthOnGround = Ink.dynamic(0xA84306, 0xFF9A57)
+    private static let muteOnGround = Ink.dynamic(0x4A5164, 0xC3C8D6)
 
     var body: some View {
-        let isBig = typeSize.isAccessibilitySize
-        let layout = isBig ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 18))
-        let inner: CGFloat = max(0, width - 2 * Ink.gutter)
-        let side: CGFloat = (isBig ? inner * 0.6 : inner * 0.48).rounded()
-        let tall: CGFloat = max(60, isBig ? height * 0.6 : height - 2 * Self.margin)
-        layout {
-            Canvas { context, size in draw(context, StageFigure(scene: scene, size: size)) }
-                .frame(width: side, height: tall)
-            names
-        }
-        .padding(.horizontal, Ink.gutter)
-        .padding(.vertical, Self.margin)
-        .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
-        .background(Ink.sky)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(words.spoken)
-        .accessibilityAddTraits(.isImage)
+        GeometryReader { geo in picture(geo.size) }
+            .background(Ink.sky)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(words.spoken)
+            .accessibilityAddTraits(.isImage)
     }
 
-    private var names: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let word = words.word {
-                Text(word).font(InkFont.title(24)).tracking(-0.4).foregroundStyle(Ink.onSky)
-                    .padding(.bottom, 2)
-            }
-            name(words.sky, color: Ink.onSky, isOpen: false)
-            if let birth = words.birth { name(birth, color: Self.birthOnSky, isOpen: scene.isOpen) }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Ein Punkt in der Farbe des Körpers, dahinter sein Name.
-    private func name(_ text: String, color: Color, isOpen: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 7) {
-            Circle()
-                .strokeBorder(color, lineWidth: isOpen ? 2 : 5)
-                .frame(width: 9, height: 9)
-            Text(text).font(InkFont.text(15, weight: .semibold)).foregroundStyle(color)
+    @ViewBuilder private func picture(_ size: CGSize) -> some View {
+        if let layout = memory.layout(scene, words, size, isBig: typeSize.isAccessibilitySize, isCompact: isCompact) {
+            Canvas { context, _ in draw(context, layout) }
+                .overlay(alignment: .bottomLeading) { if layout.labels.isEmpty { legend } }
         }
     }
 
-    private static func circle(_ disc: StageDisc, wider: CGFloat = 0) -> Path {
-        let r: CGFloat = disc.radius + wider
-        return Path(ellipseIn: CGRect(x: disc.center.x - r, y: disc.center.y - r, width: 2 * r, height: 2 * r))
+    /// Rückfall, wenn kein Schild ins Bild passt.
+    private var legend: some View {
+        Text(words.spoken)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Ink.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.gutter)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Self.ground)
     }
 
-    private func draw(_ context: GraphicsContext, _ figure: StageFigure) {
-        if figure.hasField { drawField(context, figure) }
+    private static func circle(_ center: CGPoint, _ radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+    }
+
+    private func draw(_ context: GraphicsContext, _ layout: StageLayout) {
+        let frame = layout.frame
+        let c = frame.center, size = frame.size
+        context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: c.y)), with: .color(Ink.sky))
+        context.fill(Path(CGRect(x: 0, y: c.y, width: size.width, height: max(0, size.height - c.y))), with: .color(Self.ground))
+        if frame.dot != nil { drawField(context, frame) }
+
+        let isUp = frame.body.center.y <= c.y + 0.5
         if scene.isMoon {
-            MoonDisc.draw(in: context, center: figure.body.center, radius: figure.body.radius, look: scene.look)
+            MoonDisc.draw(in: context, center: frame.body.center, radius: frame.body.radius, look: scene.look)
         } else {
-            context.fill(Self.circle(figure.body), with: .color(Ink.onSky))
+            context.fill(Self.circle(frame.body.center, frame.body.radius), with: .color(isUp ? Ink.onSky : Ink.midnight))
         }
-        guard let dot = figure.dot else { return }
+        if let dot = frame.dot { drawBirth(context, dot, overlaps: frame.overlaps) }
+        CenterMark.draw(context, at: c, radius: 7)
+        for label in layout.labels { drawLabel(context, label, frame) }
+    }
+
+    /// Das Feld. Bei einem Winkel nahe 0° ist es nur der Rand: die Blickrichtung von „Du“ zum Mond.
+    private func drawField(_ context: GraphicsContext, _ frame: StageFrame) {
+        var field = Path()
+        field.move(to: frame.center)
+        for i in 0...90 {
+            field.addLine(to: DomeLayout.point(frame.center, frame.radius, frame.from + frame.sweep * Double(i) / 90))
+        }
+        field.closeSubpath()
+        let color: Color = scene.isTense ? Self.tense : Self.good
+        context.fill(field, with: .color(color))
+        context.stroke(field, with: .color(color), style: StrokeStyle(lineWidth: frame.sweep < 30 ? 5 : 3, lineCap: .round, lineJoin: .round))
+    }
+
+    private func drawBirth(_ context: GraphicsContext, _ dot: StageDisc, overlaps: Bool) {
         if scene.isOpen {
-            context.stroke(Self.circle(dot, wider: -1.5), with: .color(Ink.birth), style: StrokeStyle(lineWidth: 3, dash: [5, 4]))
+            context.fill(Self.circle(dot.center, dot.radius), with: .color(Ink.sky))
+            context.stroke(Self.circle(dot.center, dot.radius), with: .color(Ink.birth), style: StrokeStyle(lineWidth: 3, dash: [5, 4]))
             return
         }
         // Auf dem Mond trennt ein dunkler Ring den Punkt von der Scheibe.
-        if !figure.hasField { context.fill(Self.circle(dot, wider: 2.5), with: .color(Color(hex: 0x1B2350))) }
-        context.fill(Self.circle(dot), with: .color(Ink.birth))
+        if overlaps { context.fill(Self.circle(dot.center, dot.radius + 2.5), with: .color(Color(hex: 0x1B2350))) }
+        context.fill(Self.circle(dot.center, dot.radius), with: .color(Ink.birth))
     }
 
-    private func drawField(_ context: GraphicsContext, _ figure: StageFigure) {
-        var field = Path()
-        field.move(to: figure.tip)
-        for i in 0...90 {
-            field.addLine(to: DomeLayout.point(figure.tip, figure.radius, figure.from + figure.sweep * Double(i) / 90))
+    private func color(_ label: StageLabel, line: Int, isUp: Bool) -> Color {
+        if label.isInside { return Ink.onSky }
+        if line > 0 { return isUp ? Ink.skyMute : Self.muteOnGround }
+        if label.role == .birth { return isUp ? Self.birthOnSky : Self.birthOnGround }
+        return isUp ? Ink.onSky : Ink.ink
+    }
+
+    /// Namen beginnen auf der Seite ihres Körpers, Wort und „Du“ stehen mittig in ihrer Fläche.
+    private func drawLabel(_ context: GraphicsContext, _ label: StageLabel, _ frame: StageFrame) {
+        let isUp = label.rect.midY < frame.center.y
+        let anchor: UnitPoint
+        let x: CGFloat
+        switch label.role {
+        case .word, .you:
+            anchor = .center
+            x = label.rect.midX
+        case .birth, .sky:
+            let own: CGFloat = label.role == .sky ? frame.body.center.x : (frame.dot?.center.x ?? 0)
+            let isLeft = label.rect.midX < own
+            anchor = isLeft ? .trailing : .leading
+            x = isLeft ? label.rect.maxX : label.rect.minX
         }
-        field.closeSubpath()
-        context.fill(field, with: .color(scene.isTense ? Self.tense : Self.good))
+        var y: CGFloat = label.rect.minY
+        for (index, line) in label.lines.enumerated() {
+            let height: CGFloat = line.box.height
+            let text = Text(line.text).font(line.font).foregroundColor(color(label, line: index, isUp: isUp))
+            context.draw(text, at: CGPoint(x: x, y: y + height / 2), anchor: anchor)
+            y += height
+        }
     }
 }
 
@@ -258,7 +583,7 @@ struct DayEntryMenu: View {
     }
 }
 
-/// Wie hoch das Bild sein darf, damit Satz, Grund, Tipps, Knopf und Schutzhinweis im ersten Ausschnitt stehen.
+/// Maße des ersten Ausschnitts von „Heute“.
 struct TodayRoom {
     let width: CGFloat
     let viewport: CGFloat
@@ -266,11 +591,12 @@ struct TodayRoom {
 
     /// iPhone SE: kleinerer Titel, engere Abstände.
     var isCompact: Bool { viewport < 640 }
-    static let least: CGFloat = 104
     /// Breite der Spalte „Eher tun“, „Eher lassen“ (`DayTips`).
     static var tipLabel: CGFloat { min(150, 98 * InkFont.scaled(15) / 15) }
 
-    private var inner: CGFloat { width - 2 * Ink.gutter }
+    /// Kleiner wird das Bild nie; dann rollt die Seite.
+    var least: CGFloat { isBig ? ideal : 170 }
+    var ideal: CGFloat { (width * (isBig ? 0.66 : 0.88)).rounded() }
 
     static func textHeight(_ text: String, size: CGFloat, isStrong: Bool, width: CGFloat) -> CGFloat {
         let font = UIFont.systemFont(ofSize: InkFont.scaled(size), weight: isStrong ? .semibold : .regular)
@@ -282,26 +608,58 @@ struct TodayRoom {
     /// Braucht ein Tagessatz auf dem kleinsten iPhone mehr als zwei Zeilen, wird der Titel noch etwas kleiner.
     func titleSize(_ headline: String) -> CGFloat {
         guard isCompact else { return 34 }
-        let height: CGFloat = Self.textHeight(headline, size: 28, isStrong: true, width: inner)
+        let height: CGFloat = Self.textHeight(headline, size: 28, isStrong: true, width: width - 2 * Ink.gutter)
         return height > InkFont.scaled(28) * 1.2 * 2.5 ? 24 : 28
     }
+}
 
-    /// Höhe des Bilds ohne Geburtsdaten und bei großer Schrift; sonst die Obergrenze.
-    var picture: CGFloat { (width * (isBig ? 0.46 : (isCompact ? 0.36 : 0.385))).rounded() }
+/// Der erste Ausschnitt: Titel, Bild, alles bis zum Schutzhinweis, in dieser Reihenfolge. Das Bild bekommt die Höhe, die übrig bleibt, und
+/// was danach kommt, beginnt erst unter der Menüleiste: Über ihr steht keine angeschnittene Zeile.
+struct FirstScreen: Layout {
+    let room: TodayRoom
+    /// Solange sie gleich bleibt, behält das Bild seine Höhe, auch wenn darunter ein Tipp aufklappt.
+    let id: String
 
-    /// `hints`: die beiden Tipps, die auf der Seite stehen.
-    func stage(headline: String, reason: String, hints: [String]) -> CGFloat {
-        if isBig { return picture }
-        let title: CGFloat = Self.textHeight(headline, size: titleSize(headline), isStrong: true, width: inner)
-        let why: CGFloat = Self.textHeight(reason, size: 15, isStrong: false, width: inner - 24)
-        let note: CGFloat = Self.textHeight(T("note.entertainment"), size: 13, isStrong: false, width: inner)
-        let column: CGFloat = inner - Self.tipLabel - 12
-        let tips: CGFloat = hints.reduce(0) { $0 + Self.textHeight($1, size: 15, isStrong: false, width: column) + 22 }
-        // Einzeilige Texte (Datum, Rat, auf großen iPhones der Weg zu allen Tipps), dann Abstände, Linien, Knopf, weicher Rand über der Leiste.
-        let growth: CGFloat = InkFont.scaled(17) / 17
-        let lines: CGFloat = (isCompact ? 39 : 59) * growth
-        let fixed: CGFloat = isCompact ? 144 : 156
-        let rest: CGFloat = viewport - title - why - note - tips - lines - fixed
-        return min(picture, max(Self.least, rest)).rounded()
+    /// Weicher Rand über der Leiste (`fadesIntoTabBar`).
+    static let fade: CGFloat = 28
+
+    struct Memory {
+        var key = ""
+        var heights: [CGFloat: CGFloat] = [:]
+    }
+
+    /// Höhe des Bilds, wenn Titel und Rest zusammen `others` hoch sind.
+    static func stage(_ room: TodayRoom, others: CGFloat) -> CGFloat {
+        min(room.ideal, max(room.least, room.viewport - fade - others)).rounded(.down)
+    }
+
+    func makeCache(subviews: Subviews) -> Memory { Memory() }
+    func updateCache(_ cache: inout Memory, subviews: Subviews) {}
+
+    private func heights(_ subviews: Subviews, width: CGFloat, cache: inout Memory) -> [CGFloat] {
+        let free = ProposedViewSize(width: width, height: nil)
+        var result: [CGFloat] = subviews.enumerated().map { $0.offset == 1 ? 0 : $0.element.sizeThatFits(free).height }
+        guard result.count > 1 else { return result }
+        let key = "\(id) \(room.viewport) \(room.isBig)"
+        if cache.key != key { cache = Memory(key: key) }
+        let stage: CGFloat = cache.heights[width] ?? Self.stage(room, others: result.reduce(0, +))
+        cache.heights[width] = stage
+        result[1] = stage
+        return result
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Memory) -> CGSize {
+        let width: CGFloat = proposal.width ?? room.width
+        let content: CGFloat = heights(subviews, width: width, cache: &cache).reduce(0, +)
+        return CGSize(width: width, height: max(content, room.viewport - Self.fade))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Memory) {
+        let all = heights(subviews, width: bounds.width, cache: &cache)
+        var y: CGFloat = bounds.minY
+        for (subview, height) in zip(subviews, all) {
+            subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: height))
+            y += height
+        }
     }
 }

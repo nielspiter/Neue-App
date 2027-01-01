@@ -537,9 +537,13 @@
 "sky.updatelocation" = "Update location";
 "sky.uselocation" = "Use my location";
 "sky.w" = "W";
+"stage.atbirth" = "at your birth";
 "stage.none" = "no angle";
+"stage.same" = "was here at your birth";
+"stage.same.why" = "Today %1$@ is where %2$@ was when you were born.";
 "stage.tense" = "tense";
 "stage.today" = "%@ today";
+"stage.you" = "You";
 "stands.jupiter" = "It stands for optimism.";
 "stands.mars" = "It stands for drive.";
 "stands.mercury" = "It stands for your thinking.";

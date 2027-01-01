@@ -537,9 +537,13 @@
 "sky.updatelocation" = "Odśwież lokalizację";
 "sky.uselocation" = "Użyj mojej lokalizacji";
 "sky.w" = "Zach";
+"stage.atbirth" = "w chwili twoich narodzin";
 "stage.none" = "brak kąta";
+"stage.same" = "tu w chwili twoich narodzin";
+"stage.same.why" = "%1$@ jest dziś tam, gdzie %2$@ w chwili twoich narodzin.";
 "stage.tense" = "napięcie";
 "stage.today" = "%@ dzisiaj";
+"stage.you" = "Ty";
 "stands.jupiter" = "Temat: optymizm.";
 "stands.mars" = "Temat: energia.";
 "stands.mercury" = "Temat: myślenie.";

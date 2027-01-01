@@ -642,5 +642,9 @@
  "stage.today": "%@ aujourd’hui",
  "stage.tense": "tendu",
  "stage.none": "aucun angle",
+ "stage.you": "Toi",
+ "stage.atbirth": "à ta naissance",
+ "stage.same": "était ici à ta naissance",
+ "stage.same.why": "Aujourd’hui, %1$@ est là où était %2$@ à ta naissance.",
  "today.whyall": "Pourquoi, et tous les conseils du jour"
 }

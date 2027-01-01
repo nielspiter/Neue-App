@@ -537,9 +537,13 @@
 "sky.updatelocation" = "Locatie vernieuwen";
 "sky.uselocation" = "Mijn locatie gebruiken";
 "sky.w" = "W";
+"stage.atbirth" = "bij je geboorte";
 "stage.none" = "geen hoek";
+"stage.same" = "stond hier bij je geboorte";
+"stage.same.why" = "%1$@ staat vandaag waar %2$@ stond bij je geboorte.";
 "stage.tense" = "gespannen";
 "stage.today" = "%@ vandaag";
+"stage.you" = "Jij";
 "stands.jupiter" = "Hij staat voor optimisme.";
 "stands.mars" = "Hij staat voor daadkracht.";
 "stands.mercury" = "Hij staat voor je denken.";

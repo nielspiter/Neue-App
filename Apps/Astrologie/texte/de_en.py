@@ -642,5 +642,9 @@ T = {
 "stage.today": ("%@ heute", "%@ today"),
 "stage.tense": ("angespannt", "tense"),
 "stage.none": ("kein Winkel", "no angle"),
+"stage.you": ("Du", "You"),
+"stage.atbirth": ("bei deiner Geburt", "at your birth"),
+"stage.same": ("stand bei deiner Geburt hier", "was here at your birth"),
+"stage.same.why": ("%1$@ steht heute dort, wo bei deiner Geburt %2$@ stand.", "Today %1$@ is where %2$@ was when you were born."),
 "today.whyall": ("Warum, und alle Tipps für heute", "Why, and all tips for today"),
 }
