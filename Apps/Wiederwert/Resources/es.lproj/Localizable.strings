@@ -1787,6 +1787,8 @@
 "free.allSold" = "Todo vendido";
 "free.count.one" = "1 artículo";
 "free.count.many" = "%d artículos";
+"free.total.all" = "%@, %@ en total";
+"free.total.sofar" = "%@, %@ por ahora";
 "draft.ask.size" = "¿Qué talla?";
 "draft.size.later" = "Sin talla, la añades allí tú mismo.";
 "draft.ask.condition" = "¿En qué estado?";

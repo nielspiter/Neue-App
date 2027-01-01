@@ -1787,6 +1787,8 @@
 "free.allSold" = "Wszystko sprzedane";
 "free.count.one" = "1 rzecz";
 "free.count.many" = "Rzeczy: %d";
+"free.total.all" = "%@, razem %@";
+"free.total.sofar" = "%@, na razie %@";
 "draft.ask.size" = "Jaki rozmiar?";
 "draft.size.later" = "Bez rozmiaru uzupełnisz go tam samodzielnie.";
 "draft.ask.condition" = "Jaki stan?";

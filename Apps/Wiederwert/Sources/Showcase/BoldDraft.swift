@@ -236,7 +236,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     }
 
     var body: some View {
-        FoldPage(range: photoRange, ownHeight: large, top: 24) {
+        FoldPage(range: photoRange, ownHeight: large, top: 24, next: AnyView(marketRows)) {
             cutout
         } fold: {
             VStack(alignment: .leading, spacing: 0) {
@@ -248,8 +248,6 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
             .padding(.horizontal, 20)
         } rest: {
             VStack(alignment: .leading, spacing: 0) {
-                RowLine()
-                markets()
                 moreRows
                 if large, let gap = share.flatMap({ BoldDraftRule.gapText($0.gaps, all: true) }) { gapLine(gap).padding(.top, 20) }
                 notes.padding(.top, 20)
@@ -277,6 +275,14 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         } message: {
             Text(shareNote)
         }
+    }
+
+    private var marketRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            RowLine()
+            markets()
+        }
+        .padding(.horizontal, 20)
     }
 
     // MARK: Bild und Kopf

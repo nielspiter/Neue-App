@@ -56,6 +56,8 @@ struct FoldPage<Photo: View, Fold: View, Rest: View>: View {
     var ownHeight = false
     /// Abstand über dem Foto.
     var top: CGFloat = 0
+    /// Folgt direkt auf die Angabe: beim Öffnen ganz über dem Knopf zu sehen oder gar nicht, nie angeschnitten.
+    var next: AnyView?
     @ViewBuilder let photo: () -> Photo
     @ViewBuilder let fold: () -> Fold
     @ViewBuilder let rest: () -> Rest
@@ -63,9 +65,10 @@ struct FoldPage<Photo: View, Fold: View, Rest: View>: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                FoldLayout(height: proxy.size.height - top, range: range, ownHeight: ownHeight) {
+                FoldLayout(height: proxy.size.height - top, range: range, ownHeight: ownHeight, whole: next != nil) {
                     VStack(spacing: 0) { photo() }
                     VStack(alignment: .leading, spacing: 0) { fold() }.frame(maxWidth: .infinity, alignment: .leading)
+                    if let next { next.frame(maxWidth: .infinity, alignment: .leading) }
                     VStack(alignment: .leading, spacing: 0) { rest() }.frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.top, top)
@@ -84,17 +87,36 @@ struct FoldLayout: Layout {
     let height: CGFloat
     let range: ClosedRange<CGFloat>
     var ownHeight = false
+    /// Was auf die Angabe folgt, endet nie halb hinter dem Knopf.
+    var whole = false
 
     /// Höhe des Fotos (reine Rechnung, testbar).
     static func photoHeight(available: CGFloat, content: CGFloat, range: ClosedRange<CGFloat>) -> CGFloat {
         min(max((available - content).rounded(.down), range.lowerBound), range.upperBound)
     }
 
+    /// Bliebe unter dem höchsten Foto noch Platz, kommt der nächste Block ganz dazu. Passt er nicht, füllt das Foto den Rest: So ist
+    /// am Knopf nie eine Zeile angeschnitten. `next`: Höhen der folgenden Blöcke.
+    static func wholeHeight(available: CGFloat, content: CGFloat, next: [CGFloat], range: ClosedRange<CGFloat>) -> CGFloat {
+        var height: CGFloat = (available - content).rounded(.down)
+        // Der weiche Übergang über dem Knopf soll die letzte Zeile nicht bleichen.
+        var air: CGFloat = 10
+        for block in next where height > range.upperBound {
+            let less: CGFloat = (height - block - air).rounded(.down)
+            if less < range.lowerBound { return height }
+            height = less
+            air = 0
+        }
+        return min(max(height, range.lowerBound), range.upperBound)
+    }
+
     private func heights(_ width: CGFloat, _ subviews: Subviews) -> [CGFloat] {
         let free = ProposedViewSize(width: width, height: nil)
         let content = subviews.dropFirst().map { $0.sizeThatFits(free).height }
         guard let first = subviews.first else { return [] }
-        let photo = ownHeight ? first.sizeThatFits(free).height
+        if ownHeight { return [first.sizeThatFits(free).height] + content }
+        let photo: CGFloat = whole
+            ? Self.wholeHeight(available: height, content: content.first ?? 0, next: Array(content.dropFirst()), range: range)
             : Self.photoHeight(available: height, content: content.first ?? 0, range: range)
         return [photo] + content
     }

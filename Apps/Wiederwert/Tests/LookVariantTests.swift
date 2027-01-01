@@ -199,6 +199,16 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(hero([], needs: { _ in true }))
     }
 
+    /// Der Betrag sagt, wofür er steht, und gibt sich nicht als Summe aus, solange ein Preis fehlt.
+    @MainActor
+    func testTotalSaysWhatItIs() {
+        let many = T("free.count.many", 3)
+        XCTAssertEqual(FreeWords.total(open: 3, sold: 1, money: "175 €"), T("free.total.all", many, "175 €"))
+        XCTAssertEqual(FreeWords.total(open: 3, sold: 1, money: "175 €", pricesOpen: true), T("free.total.sofar", many, "175 €"))
+        XCTAssertEqual(FreeWords.total(open: 3, sold: 1, money: nil), many)
+        XCTAssertEqual(FreeWords.total(open: 1, sold: 0, money: "30 €"), T("free.count.one") + ", 30 €")
+    }
+
     /// Kein Teil fällt weg, und kein Wort bricht in seiner Spalte.
     func testSmallItemsKeepEveryItem() {
         XCTAssertEqual(FreeStartPlan.columns(count: 0, width: 353, widest: 40), 0)

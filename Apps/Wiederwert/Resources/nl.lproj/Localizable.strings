@@ -1787,6 +1787,8 @@
 "free.allSold" = "Alles verkocht";
 "free.count.one" = "1 item";
 "free.count.many" = "%d items";
+"free.total.all" = "%@, samen %@";
+"free.total.sofar" = "%@, tot nu toe %@";
 "draft.ask.size" = "Welke maat?";
 "draft.size.later" = "Zonder maat vul je die daar zelf in.";
 "draft.ask.condition" = "Welke staat?";

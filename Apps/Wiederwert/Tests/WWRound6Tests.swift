@@ -283,6 +283,15 @@ final class WWRound6Tests: XCTestCase {
         XCTAssertEqual(FoldLayout.photoHeight(available: 695, content: 323, range: 190...420), 372)
         XCTAssertEqual(FoldLayout.photoHeight(available: 900, content: 100, range: 190...420), 420)
         XCTAssertEqual(FoldLayout.photoHeight(available: 400, content: 380, range: 190...420), 190, "dann rollt die Seite")
+        func whole(_ available: CGFloat, _ next: [CGFloat]) -> CGFloat {
+            FoldLayout.wholeHeight(available: available, content: 300, next: next, range: 190...380)
+        }
+        XCTAssertEqual(whole(600, [70, 500]), 300, "füllt die Seite genau")
+        XCTAssertEqual(whole(734, [70, 500]), 354, "die Börse kommt ganz dazu")
+        XCTAssertEqual(whole(734, [260, 500]), 434, "passt sie nicht, füllt das Bild den Rest")
+        XCTAssertEqual(whole(734, [1, 500]), 423, "ohne Börsen ebenso")
+        XCTAssertEqual(whole(400, [70, 500]), 190, "dann rollt die Seite")
+        XCTAssertEqual(whole(900, [20]), 380, "alles zu sehen")
     }
 
     func testSizesFitInOneRow() {

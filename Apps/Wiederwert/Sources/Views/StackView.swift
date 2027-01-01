@@ -721,12 +721,13 @@ struct StackView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(items.isEmpty ? AppName.display
-                                 : FreeWords.total(open: items.count - sold, sold: sold, money: showPrice ? confirmedTotal : nil))
-                                .foregroundStyle(style.secondaryText.color)
+                                 : FreeWords.total(open: items.count - sold, sold: sold, money: showPrice ? confirmedTotal : nil,
+                                                   pricesOpen: cache.current.openPriceCount > 0))
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(style.primaryText.color)
                             // Sehr große Schrift: Das steht dann unter den Teilen, damit diese oben bleiben.
                             if !items.isEmpty, !large, !core.purchases.hasAccess {
-                                Text(T("show.free.left", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)
-                                    .accessibilityLabel(T("stack.free", core.gate.freeScansLeft))
+                                Text(T("stack.free", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)
                                     .accessibilityIdentifier("freeLeft")
                             }
                         }

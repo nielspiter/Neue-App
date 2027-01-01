@@ -176,10 +176,12 @@ enum FreeWords {
     static func weak(_ weakness: PhotoWeakness?) -> String? { weakness.map { $0.text + " · " + T("show.photo.retake") } }
     nonisolated static func spoken(_ parts: [String?]) -> String { parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ") }
 
-    /// „4 Teile, 115 €“: was noch zu verkaufen ist. Ist alles verkauft, wie viele es waren.
-    static func total(open: Int, sold: Int, money: String?) -> String {
+    /// „4 Teile, zusammen 115 €“: was noch zu verkaufen ist; „bisher“, solange ein Preis offen ist. Ist alles verkauft, wie viele es waren.
+    static func total(open: Int, sold: Int, money: String?, pricesOpen: Bool = false) -> String {
         guard open > 0 else { return StackFilter.sold.accessibilityLabel(count: sold) }
-        return spoken([open == 1 ? T("free.count.one") : T("free.count.many", open), money])
+        let count: String = open == 1 ? T("free.count.one") : T("free.count.many", open)
+        guard let money, open > 1 else { return spoken([count, money]) }
+        return T(pricesOpen ? "free.total.sofar" : "free.total.all", count, money)
     }
 }
 

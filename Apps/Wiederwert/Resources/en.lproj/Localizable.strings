@@ -1787,6 +1787,8 @@
 "free.allSold" = "Everything sold";
 "free.count.one" = "1 item";
 "free.count.many" = "%d items";
+"free.total.all" = "%@, %@ in total";
+"free.total.sofar" = "%@, %@ so far";
 "draft.ask.size" = "Which size?";
 "draft.size.later" = "Without a size, you add it there yourself.";
 "draft.ask.condition" = "What condition?";
