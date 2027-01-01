@@ -3,7 +3,7 @@ import PhotoCore
 import XCTest
 @testable import Wohnidee
 
-/// Neue Gestaltung von „Start“: eine Stelle im Foto, die Linie zu ihrem Feld in der Schrittleiste, darunter der Stand in Worten.
+/// Neue Gestaltung von „Start“: eine Stelle im Foto, davon getrennt die Schrittleiste und der Stand in Worten.
 @MainActor
 final class LotTests: XCTestCase {
     private let photo = CGSize(width: 1536, height: 1152)
@@ -18,44 +18,40 @@ final class LotTests: XCTestCase {
         return list
     }
 
-    private func weg(_ spot: PhotoSpot, _ field: ClosedRange<CGFloat>, _ frame: CGSize) -> LotRechnung.Weg {
-        let anchor = LotRechnung.anchor(spot, field: field, image: photo, frame: frame)
-        return LotRechnung.weg(SpotMap.position(spot, image: photo, frame: frame, anchor: anchor), field: field, frame: frame)
-    }
-
-    /// Tisch, Leuchte und Pflanze stehen gerade über ihrem Feld, auch auf dem kleinsten iPhone.
-    func testLineIsStraightInTheExampleRoom() throws {
+    /// Die Marke sitzt genau auf ihrer Stelle und ist auch am Rand des Fotos ganz zu sehen.
+    func testMarkSitsOnItsSpot() throws {
         let list = try changes()
+        let edge = [PhotoSpot(x: 97, y: 60), PhotoSpot(x: 100, y: 100), PhotoSpot(x: 0, y: 0)]
         for frame in [air, small] {
-            let fields = LotRechnung.fields(list.count, total: frame.width)
-            for index in 2..<5 {
-                let way = weg(try XCTUnwrap(list[index].spot), fields[index], frame)
-                XCTAssertFalse(way.isBent, "Schritt \(index + 1), \(frame)")
-                XCTAssertTrue(fields[index].contains(way.end))
+            for spot in try (2..<5).map({ try XCTUnwrap(list[$0].spot) }) + edge {
+                let anchor = SpotMap.anchor(showing: spot, image: photo, frame: frame, inset: 44)
+                let exact = SpotMap.position(spot, image: photo, frame: frame, anchor: anchor)
+                let point = LotRechnung.point(spot, image: photo, frame: frame, anchor: anchor)
+                XCTAssertLessThanOrEqual(abs(point.x - exact.x), LotRechnung.inset)
+                XCTAssertLessThanOrEqual(abs(point.y - exact.y), LotRechnung.inset)
+                let half: CGFloat = LotMarke.size / 2
+                XCTAssertTrue(CGRect(origin: .zero, size: frame).insetBy(dx: half, dy: half).contains(point), "ganz im Foto")
             }
         }
     }
 
-    /// Reicht das Foto nicht weit genug, knickt die Linie und kommt trotzdem im richtigen Feld an.
-    func testLineBendsToAFieldFurtherAway() throws {
-        let list = try changes()
-        for frame in [air, small] {
-            let fields = LotRechnung.fields(list.count, total: frame.width)
-            for spot in [PhotoSpot(x: 97, y: 60), PhotoSpot(x: 100, y: 100), PhotoSpot(x: 100, y: 0)] {
-                let way = weg(spot, fields[2], frame)
-                XCTAssertTrue(way.isBent)
-                XCTAssertTrue(fields[2].contains(way.end))
-                XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(way.point), "Stelle ganz im Foto")
-                XCTAssertLessThanOrEqual(way.point.y, frame.height - LotRechnung.bend)
-            }
-        }
-    }
-
-    func testVeryNarrowFieldsStillGetALine() {
-        let field: ClosedRange<CGFloat> = 100...104
-        XCTAssertEqual(LotRechnung.nearest(300, in: field), 102)
-        XCTAssertEqual(LotRechnung.nearest(0, in: field), 102)
+    /// Ein Schritt mit zwei Anschaffungen: die erste als Titel, die zweite darunter.
+    func testOnlyTheFirstPurchaseIsTheTitle() {
+        let two = LotRechnung.parts("Flacher Couchtisch aus heller Eiche, Große Papierleuchte statt der kleinen Lampe")
+        XCTAssertEqual(two.first, "Flacher Couchtisch aus heller Eiche")
+        XCTAssertEqual(two.rest, "Große Papierleuchte statt der kleinen Lampe")
+        XCTAssertNil(LotRechnung.parts("Couchtisch aus Eiche, rund").rest, "kurz genug")
+        let adjective = "Große, helle Papierleuchte statt der kleinen Lampe an der Decke"
+        XCTAssertEqual(LotRechnung.parts(adjective).first, adjective)
+        XCTAssertNil(LotRechnung.parts(adjective).rest)
         XCTAssertTrue(LotRechnung.fields(0, total: 300).isEmpty)
+    }
+
+    /// Ohne Aussparung steht der Name des Raums weiter unter der Uhrzeile.
+    func testRoomNameKeepsClearOfTheClock() {
+        XCTAssertEqual(UnterUhr.roomy(20), 10)
+        XCTAssertEqual(UnterUhr.roomy(59), 3)
+        XCTAssertEqual(UnterUhr.roomy(0), 3)
     }
 
     /// Alle Felder gleich breit, gleich was die Schritte kosten; zusammen genau so breit wie das Foto.

@@ -2,21 +2,34 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung von „Start“ (`LookVariant.bold`), Raum in Arbeit: das Zimmer mit einer einzigen Stelle, von ihr eine Linie hinunter
-// zum Feld dieses Schritts in der Schrittleiste. Darunter in Worten, wie viele Schritte erledigt sind.
+// Neue Gestaltung von „Start“ (`LookVariant.bold`), Raum in Arbeit: das Zimmer mit einer einzigen Stelle, dem nächsten Schritt.
+// Davon getrennt darunter die Schrittleiste und in Worten, wie viele Schritte erledigt sind.
 
-/// Wo die Stelle liegt und wo die Linie ankommt. Reine Rechnung, ohne Oberfläche.
+/// Wo die Stelle liegt, wie breit die Felder sind und was als Titel steht. Reine Rechnung, ohne Oberfläche.
 enum LotRechnung {
-    /// So weit innen im Feld kommt eine Linie mit Knick an.
-    static let inset: CGFloat = 14
-    /// So hoch über der Unterkante des Fotos knickt sie ab; tiefer sitzt auch keine Stelle.
-    static let bend: CGFloat = 16
+    /// So weit bleibt die Mitte der Marke vom Rand des Fotos weg: Der Ring ist immer ganz zu sehen.
+    static let inset: CGFloat = 20
 
-    struct Weg: Equatable {
-        let point: CGPoint
-        /// Wo die Linie auf die Schrittleiste trifft.
-        let end: CGFloat
-        var isBent: Bool { abs(end - point.x) > 0.5 }
+    /// Mitte der Marke im Foto.
+    static func point(_ spot: PhotoSpot, image: CGSize, frame: CGSize, anchor: CGPoint) -> CGPoint {
+        let place: CGPoint = SpotMap.position(spot, image: image, frame: frame, anchor: anchor)
+        let x: CGFloat = min(max(place.x, inset), max(frame.width - inset, inset))
+        let y: CGFloat = min(max(place.y, inset), max(frame.height - inset, inset))
+        return CGPoint(x: x, y: y)
+    }
+
+    /// Nennt ein langer Schritt mehreres, steht das Erste als Titel und der Rest darunter. Kurze Namen und solche, die mit einem
+    /// einzelnen Eigenschaftswort beginnen („Große, helle Leuchte …“), bleiben ganz.
+    static func parts(_ title: String) -> (first: String, rest: String?) {
+        guard title.count > 44 else { return (title, nil) }
+        var from: String.Index = title.startIndex
+        while let comma = title.range(of: ", ", range: from..<title.endIndex) {
+            let first = String(title[..<comma.lowerBound])
+            let rest = String(title[comma.upperBound...])
+            if first.count >= 12, first.contains(" "), !rest.isEmpty { return (first, rest) }
+            from = comma.upperBound
+        }
+        return (title, nil)
     }
 
     /// Von wo bis wo jedes Feld der Schrittleiste reicht: alle gleich breit, unabhängig vom Preis.
@@ -27,31 +40,6 @@ enum LotRechnung {
             let start: CGFloat = CGFloat(index) * (width + gap)
             return start...(start + width)
         }
-    }
-
-    /// Stelle im Feld, die am nächsten liegt, mit Abstand zu seinen Rändern.
-    static func nearest(_ x: CGFloat, in field: ClosedRange<CGFloat>) -> CGFloat {
-        let room: CGFloat = min(inset, (field.upperBound - field.lowerBound) / 2)
-        return min(max(x, field.lowerBound + room), field.upperBound - room)
-    }
-
-    /// Ausschnitt des Fotos: so nah an der Mitte wie möglich, aber so, dass die Stelle über ihrem Feld steht, wenn das Foto das hergibt.
-    static func anchor(_ spot: PhotoSpot, field: ClosedRange<CGFloat>, image: CGSize, frame: CGSize) -> CGPoint {
-        let usual: CGPoint = SpotMap.anchor(showing: spot, image: image, frame: frame, inset: 44)
-        let area: CGRect = SpotMap.fill(image, frame, SpotMap.center)
-        let over: CGFloat = area.width - frame.width
-        guard over > 0.5 else { return usual }
-        let place: CGFloat = area.width * CGFloat(spot.x) / 100
-        let wanted: CGFloat = nearest(place - over / 2, in: field)
-        return CGPoint(x: min(max((place - wanted) / over, 0), 1), y: usual.y)
-    }
-
-    /// Senkrecht, wo die Stelle über ihrem Feld steht, sonst mit einem Knick kurz über der Schrittleiste.
-    static func weg(_ point: CGPoint, field: ClosedRange<CGFloat>, frame: CGSize) -> Weg {
-        let x: CGFloat = min(max(point.x, inset), max(frame.width - inset, inset))
-        let y: CGFloat = min(max(point.y, inset), max(frame.height - bend, inset))
-        let isOver: Bool = x >= field.lowerBound + 4 && x <= field.upperBound - 4
-        return Weg(point: CGPoint(x: x, y: y), end: isOver ? x : nearest(x, in: field))
     }
 
     /// Schriftgröße, in der auch das längste Wort in die Zeile passt: Kein Wort bricht im Wort.
@@ -118,18 +106,21 @@ struct SchrittName: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var unit: CGFloat = 32
 
+    private var parts: (first: String, rest: String?) { LotRechnung.parts(title) }
+
     private var size: CGFloat {
         let isLarge: Bool = typeSize.isAccessibilitySize
-        let isLong: Bool = title.count > 44
+        let isLong: Bool = parts.first.count > 44
         let base: CGFloat = isLarge ? 22 : (isTight ? (isLong ? 23 : 27) : (isLong ? 26 : 32))
         let width: CGFloat = UIScreen.main.bounds.width - Grundriss.gutter * 2 - (hasArrow ? 28 : 0)
-        return LotRechnung.wordSafe(title, wanted: unit * base / 32, width: width)
+        return LotRechnung.wordSafe(parts.first, wanted: unit * base / 32, width: width)
     }
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.custom(Grundriss.strongFont, fixedSize: size)).tracking(-0.5)
+                Text(parts.first).font(.custom(Grundriss.strongFont, fixedSize: size)).tracking(-0.5)
+                if let rest = parts.rest { Text(rest).font(Grundriss.body) }
                 if let note { Text(note).font(Grundriss.strong) }
             }
             .multilineTextAlignment(.leading)
@@ -145,7 +136,7 @@ struct SchrittName: View {
     }
 }
 
-/// Das eigene Zimmer, eine Stelle und die Linie zu ihrem Feld in der Schrittleiste darunter. `height` gilt für beides zusammen.
+/// Das eigene Zimmer mit einer Stelle, mit Abstand darunter die Schrittleiste. `height` gilt für beides zusammen.
 struct RaumMitLot: View {
     let room: SavedRoom
     let selected: Int?
@@ -156,33 +147,32 @@ struct RaumMitLot: View {
     @Environment(\.uhrHoehe) private var clock
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var bar: CGFloat { isLarge ? 14 : 10 }
+    private var bar: CGFloat { isLarge ? 14 : 8 }
+    /// Zwischen Foto und Leiste: Sie gehört zum Text darunter, nicht zum Bild.
+    private static let gap: CGFloat = 14
 
     var body: some View {
         GeometryReader { geo in block(geo.size.width) }
             .frame(height: height)
     }
 
-    /// Lage der gewählten Stelle: der Ausschnitt des Fotos und die Linie. `nil` ohne Foto oder ohne Stelle.
+    /// Lage der gewählten Stelle: der Ausschnitt des Fotos und die Marke darin. `nil` ohne Foto oder ohne Stelle.
     private struct Ziel {
         let anchor: CGPoint
-        let weg: LotRechnung.Weg
+        let point: CGPoint
         let isDone: Bool
     }
 
     private func ziel(_ changes: [InteriorProposal.Change], image: UIImage?, frame: CGSize) -> Ziel? {
         guard let image, let selected, changes.indices.contains(selected), let spot = changes[selected].spot, spot.isVisible else { return nil }
-        let fields: [ClosedRange<CGFloat>] = LotRechnung.fields(changes.count, total: frame.width)
-        guard fields.indices.contains(selected) else { return nil }
-        let field: ClosedRange<CGFloat> = fields[selected]
-        let anchor: CGPoint = LotRechnung.anchor(spot, field: field, image: image.size, frame: frame)
-        let point: CGPoint = SpotMap.position(spot, image: image.size, frame: frame, anchor: anchor)
-        return Ziel(anchor: anchor, weg: LotRechnung.weg(point, field: field, frame: frame), isDone: room.done.contains(selected))
+        let anchor: CGPoint = SpotMap.anchor(showing: spot, image: image.size, frame: frame, inset: 44)
+        let point: CGPoint = LotRechnung.point(spot, image: image.size, frame: frame, anchor: anchor)
+        return Ziel(anchor: anchor, point: point, isDone: room.done.contains(selected))
     }
 
     private func block(_ width: CGFloat) -> some View {
         let changes: [InteriorProposal.Change] = room.proposal?.changes ?? []
-        let strip: CGFloat = changes.isEmpty ? 0 : bar + 2
+        let strip: CGFloat = changes.isEmpty ? 0 : bar + Self.gap
         let frame = CGSize(width: width, height: max(height - strip, 1))
         let image: UIImage? = room.stageImage
         let ziel: Ziel? = self.ziel(changes, image: image, frame: frame)
@@ -191,13 +181,12 @@ struct RaumMitLot: View {
                 photo(image, frame: frame, ziel: ziel)
                 if !changes.isEmpty {
                     SchrittLeiste(changes: changes, stand: room.budgetStand, done: room.done, selected: selected, height: bar, onSelect: onSelect)
-                        .padding(.top, 2)
+                        .padding(.horizontal, Grundriss.gutter)
+                        .padding(.top, Self.gap)
                 }
             }
-            if let ziel {
-                LotLinie(weg: ziel.weg, bottom: frame.height + 2, bend: frame.height - LotRechnung.bend, isDone: ziel.isDone)
-            }
-            pill(ziel?.weg, width: width)
+            if let ziel { LotMarke(isDone: ziel.isDone).position(ziel.point) }
+            pill(ziel?.point, width: width)
         }
         .frame(width: width, height: height, alignment: .topLeading)
     }
@@ -206,34 +195,33 @@ struct RaumMitLot: View {
     private func photo(_ image: UIImage?, frame: CGSize, ziel: Ziel?) -> some View {
         if let image {
             RaumFoto(image: image, marks: .none, height: frame.height, isUnderClock: true, crop: ziel?.anchor)
-                .overlay(alignment: .bottom) { sign(ziel?.weg, width: frame.width) }
+                .overlay(alignment: .bottom) { sign(ziel?.point, width: frame.width) }
         } else {
             RoomHero(room: room, marks: .none, height: frame.height, isUnderClock: true)
         }
     }
 
-    /// Was das Foto zeigt („Vor dem Start“, „Farbprobe“), auf der Seite neben der Linie; über dem Knick, falls sie einen hat.
+    /// Was das Foto zeigt („Vor dem Start“, „Farbprobe“), auf der Seite neben der Marke.
     @ViewBuilder
-    private func sign(_ weg: LotRechnung.Weg?, width: CGFloat) -> some View {
+    private func sign(_ point: CGPoint?, width: CGFloat) -> some View {
         if let text = RoomHero.sign(for: room) {
-            let isRight: Bool = (weg?.point.x ?? width) < width / 2
-            let free: CGFloat = weg.map { isRight ? width - $0.point.x : $0.point.x } ?? width
-            let lift: CGFloat = weg?.isBent ?? false ? LotRechnung.bend + 14 : 14
+            let isRight: Bool = (point?.x ?? width) < width / 2
+            let free: CGFloat = point.map { isRight ? width - $0.x : $0.x } ?? width
             FotoSchild(text: text, lines: 2)
-                .frame(maxWidth: max(free - Grundriss.gutter - 14, 80), alignment: isRight ? .trailing : .leading)
+                .frame(maxWidth: max(free - Grundriss.gutter - LotMarke.size / 2 - 6, 80), alignment: isRight ? .trailing : .leading)
                 .padding(.horizontal, Grundriss.gutter)
-                .padding(.bottom, lift)
+                .padding(.bottom, 14)
                 .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
         }
     }
 
     /// Name des Raums. Liegt die Stelle links oben, rückt er nach rechts und lässt sie frei.
-    private func pill(_ weg: LotRechnung.Weg?, width: CGFloat) -> some View {
-        let isHigh: Bool = weg.map { $0.point.y < clock + 3 + PremiumMetrics.tapTarget + 14 } ?? false
-        let x: CGFloat = weg?.point.x ?? width
+    private func pill(_ point: CGPoint?, width: CGFloat) -> some View {
+        let isHigh: Bool = point.map { $0.y < clock + UnterUhr.roomy(clock) + PremiumMetrics.tapTarget + LotMarke.size / 2 + 4 } ?? false
+        let x: CGFloat = point?.x ?? width
         let isRight: Bool = isHigh && x < width / 2
-        let most: CGFloat = isHigh ? max(x, width - x) - 14 : width
-        return FotoPille(title: room.name, hint: T("ideas.open"), id: "ideas.active", action: onOpen)
+        let most: CGFloat = isHigh ? max(x, width - x) - LotMarke.size / 2 : width
+        return FotoPille(title: room.name, hint: T("ideas.open"), id: "ideas.active", gap: UnterUhr.roomy(clock), action: onOpen)
             .frame(maxWidth: max(most, 120), alignment: isRight ? .trailing : .leading)
             .frame(width: width, alignment: isRight ? .trailing : .leading)
     }
@@ -269,10 +257,10 @@ struct SchrittLeiste: View {
         let isDone: Bool = done.contains(index)
         let isNow: Bool = selected == index
         let color: Color = isDone ? Grundriss.done : (isNow ? Grundriss.ink : Grundriss.later)
-        return Rectangle().fill(color)
+        return Capsule().fill(color)
             .overlay {
                 // Ein erledigter Schritt, der gerade angesehen wird, bekommt einen Rahmen.
-                if isDone, isNow { Rectangle().strokeBorder(Grundriss.ink, lineWidth: 3) }
+                if isDone, isNow { Capsule().strokeBorder(Grundriss.ink, lineWidth: 2) }
             }
             .contentShape(TippForm())
             .onTapGesture { onSelect(index) }
@@ -297,7 +285,7 @@ struct SchrittLeiste: View {
 /// Die Felder sind flach, antippen lassen sie sich trotzdem auf mindestens 44 Punkt Höhe: das meiste davon über dem Foto.
 private struct TippForm: Shape {
     func path(in rect: CGRect) -> Path {
-        let area = CGRect(x: rect.minX, y: rect.minY - 24, width: rect.width, height: rect.height + 34)
+        let area = CGRect(x: rect.minX, y: rect.minY - 24, width: rect.width, height: rect.height + 36)
         return Path(area)
     }
 }
@@ -332,52 +320,19 @@ struct UeberBudget: View {
     }
 }
 
-/// Punkt an der Stelle und Linie zum Feld, in der Farbe des Felds mit Saum: auf hellen und dunklen Fotos zu sehen.
-struct LotLinie: View {
-    let weg: LotRechnung.Weg
-    let bottom: CGFloat
-    let bend: CGFloat
+/// Ring genau an der Stelle des gewählten Schritts, in der Farbe seines Felds, mit Saum: auf hellen und dunklen Fotos zu sehen.
+struct LotMarke: View {
+    static let size: CGFloat = 32
     var isDone = false
 
     var body: some View {
         let color: Color = isDone ? Grundriss.done : Grundriss.ink
         let rim: Color = isDone ? Grundriss.onDone : Grundriss.onInk
-        let line = LotForm(point: weg.point, end: weg.end, bend: bend, bottom: bottom)
-        ZStack(alignment: .topLeading) {
-            line.stroke(rim, style: StrokeStyle(lineWidth: 6, lineJoin: .round))
-            line.stroke(color, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
-            Circle().fill(rim)
-                .overlay(Circle().strokeBorder(color, lineWidth: 4))
-                .frame(width: 22, height: 22)
-                .position(weg.point)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct LotForm: Shape {
-    var point: CGPoint
-    var end: CGFloat
-    let bend: CGFloat
-    let bottom: CGFloat
-
-    var animatableData: AnimatablePair<CGPoint.AnimatableData, CGFloat> {
-        get { AnimatablePair(point.animatableData, end) }
-        set {
-            point.animatableData = newValue.first
-            end = newValue.second
-        }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: point)
-        if abs(end - point.x) > 0.5 {
-            path.addLine(to: CGPoint(x: point.x, y: bend))
-            path.addLine(to: CGPoint(x: end, y: bend))
-        }
-        path.addLine(to: CGPoint(x: end, y: bottom))
-        return path
+        Circle().fill(rim)
+            .overlay(Circle().strokeBorder(color, lineWidth: 6).padding(3))
+            .frame(width: Self.size, height: Self.size)
+            .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

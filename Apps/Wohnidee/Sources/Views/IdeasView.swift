@@ -121,12 +121,13 @@ struct IdeasView: View {
 
     // MARK: Raum in Arbeit, neue Gestaltung
 
-    /// Das ganze Zimmer mit einer Stelle, die Linie führt zu ihrem Feld in der Schrittleiste. Darunter, wie viele Schritte erledigt sind,
+    /// Das ganze Zimmer mit einer Stelle. Davon getrennt die Schrittleiste, darunter, wie viele Schritte erledigt sind,
     /// Name und Preis des gewählten, was am Ende bleibt, ein Knopf.
     private func workingBold(_ room: SavedRoom) -> some View {
         let focus: Int? = Self.focus(room, picked: picked)
         let changes: [InteriorProposal.Change] = room.proposal?.changes ?? []
-        let least: CGFloat = isTight ? 290 : 320
+        // Auf kleinen iPhones wird zuerst das Foto kürzer, damit keine Zeile halb hinter dem Knopf verschwindet.
+        let least: CGFloat = isTight ? 236 : 320
         return FotoSeite(height: isLarge ? .fills(least: 320, most: 390) : .fills(least: least, most: 620)) { height in
             RaumMitLot(room: room, selected: focus, height: height, onSelect: pick) { onOpen(room) }
         } content: {
@@ -384,9 +385,13 @@ struct IdeasView: View {
 
 /// Setzt einen Knopf, der auf dem Foto liegt, direkt unter die Uhrzeile.
 struct UnterUhr: ViewModifier {
+    var gap: CGFloat = 3
     @Environment(\.uhrHoehe) private var clock
 
-    func body(content: Content) -> some View { content.padding(.top, clock + 3) }
+    /// Neue Gestaltung: Auf iPhones ohne Aussparung reicht die Uhrzeile bis an ihre Unterkante, dort braucht ein Knopf mehr Abstand.
+    static func roomy(_ clock: CGFloat) -> CGFloat { clock > 0 && clock < 30 ? 10 : 3 }
+
+    func body(content: Content) -> some View { content.padding(.top, clock + gap) }
 }
 
 /// Beispielzimmer für den ersten Start, immer als Beispiel beschriftet: Ein Feld der Strecke antippen zeigt das Zimmer nach diesem
@@ -399,6 +404,7 @@ struct BeispielZimmer: View {
     let onOpen: () -> Void
     static let budget = 800
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.uhrHoehe) private var clock
 
     var body: some View {
         let changes = DemoProposal.proposal?.changes ?? []
@@ -421,7 +427,9 @@ struct BeispielZimmer: View {
     }
 
     /// Wie der Name des Raums auf Start, hier mit „Beispiel“.
-    private var sign: some View { FotoPille(title: T("ideas.example.label"), hint: T("example.open"), id: "ideas.example", action: onOpen) }
+    private var sign: some View {
+        FotoPille(title: T("ideas.example.label"), hint: T("example.open"), id: "ideas.example", gap: isBold ? UnterUhr.roomy(clock) : 3, action: onOpen)
+    }
 }
 
 /// Weiße Pille auf dem Foto, unter der Uhr: Name des Raums mit Pfeil, öffnet ihn.
@@ -429,6 +437,8 @@ struct FotoPille: View {
     let title: String
     let hint: String
     let id: String
+    /// Abstand zur Uhrzeile.
+    var gap: CGFloat = 3
     let action: () -> Void
 
     var body: some View {
@@ -446,7 +456,7 @@ struct FotoPille: View {
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Grundriss.gutter)
-        .modifier(UnterUhr())
+        .modifier(UnterUhr(gap: gap))
         .accessibilityHint(hint)
         .accessibilityIdentifier(id)
     }
