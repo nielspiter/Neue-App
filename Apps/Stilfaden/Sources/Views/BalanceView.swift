@@ -174,14 +174,14 @@ struct MonthCalendar: View {
     @State private var selectedDay: Int?
     @State private var editing: DayEdit?
 
-    private var isCurrent: Bool { Calendar.current.isDate(month, equalTo: .now, toGranularity: .month) }
+    private var isCurrent: Bool { TextLanguage.calendar.isDate(month, equalTo: .now, toGranularity: .month) }
 
     /// Anfangsbuchstaben der Wochentage, beginnend wie im Kalender des iPhones.
     private var weekdays: [String] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = AppLang.locale
         let names = calendar.shortStandaloneWeekdaySymbols
-        let first = Calendar.current.firstWeekday - 1
+        let first = TextLanguage.calendar.firstWeekday - 1
         return names.indices.map { String(names[($0 + first) % names.count].prefix(3)).replacingOccurrences(of: ".", with: "") }
     }
 
@@ -222,8 +222,8 @@ struct MonthCalendar: View {
         guard let shot = UserDefaults.standard.string(forKey: "shotOpen"), ["dayedit", "daylist", "dayremove"].contains(shot) else { return }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
-            let last: Date = events.map(\.date).filter { Calendar.current.isDate($0, equalTo: month, toGranularity: .month) }.max() ?? .now
-            let day = Calendar.current.component(.day, from: last)
+            let last: Date = events.map(\.date).filter { TextLanguage.calendar.isDate($0, equalTo: month, toGranularity: .month) }.max() ?? .now
+            let day = TextLanguage.calendar.component(.day, from: last)
             selectedDay = day
             if shot == "dayremove", let entry = entries(day).first { remove(entry) }
             if shot == "dayedit" { editing = DayEdit(day: last, event: entries(day).first) }
@@ -238,18 +238,15 @@ struct MonthCalendar: View {
     }
 
     /// Der Tag im gezeigten Monat.
-    private func date(_ day: Int) -> Date {
-        let start = Calendar.current.dateInterval(of: .month, for: month)?.start ?? month
-        return Calendar.current.date(byAdding: .day, value: day - 1, to: start) ?? month
-    }
+    private func date(_ day: Int) -> Date { WearCalendar.date(day, in: month) }
 
     /// Alle Einträge eines Tages, der letzte zuerst.
     private func entries(_ day: Int) -> [WearEvent] {
         let wanted = date(day)
-        return events.filter { Calendar.current.isDate($0.date, inSameDayAs: wanted) }.sorted { $0.date > $1.date }
+        return events.filter { TextLanguage.calendar.isDate($0.date, inSameDayAs: wanted) }.sorted { $0.date > $1.date }
     }
 
-    private var today: Int? { isCurrent ? Calendar.current.component(.day, from: .now) : nil }
+    private var today: Int? { isCurrent ? TextLanguage.calendar.component(.day, from: .now) : nil }
 
     private func pieces(_ ids: [UUID]) -> [Garment] { ids.compactMap { id in garments.first { $0.uid == id } } }
 
@@ -355,7 +352,7 @@ struct MonthCalendar: View {
     }
 
     private func shift(_ months: Int) {
-        if let next = Calendar.current.date(byAdding: .month, value: months, to: month) {
+        if let next = TextLanguage.calendar.date(byAdding: .month, value: months, to: month) {
             withAnimation(Moves.snappy) { month = next; selectedDay = nil }
         }
     }

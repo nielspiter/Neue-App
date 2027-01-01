@@ -402,3 +402,13 @@ final class WearEvent {
         }
     }
 }
+
+extension Garment {
+    /// Neues Bild des Teils sichern. `false`: nicht gesichert, oder das Teil wurde gelöscht, während das Foto noch vorbereitet wurde.
+    @MainActor
+    func store(photo data: Data?, in context: ModelContext) -> Bool {
+        guard !isDeleted, modelContext != nil else { return false }
+        photo = data
+        return context.keep()
+    }
+}

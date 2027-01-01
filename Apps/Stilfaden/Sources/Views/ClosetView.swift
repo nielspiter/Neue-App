@@ -379,11 +379,10 @@ struct GarmentDetailView: View {
         cutting = true
         UndoCenter.shared.clear()
         let ready = await Cutout.prepare(image)
-        garment.photo = ready.photo
         personSeen = ready.person
         unreadable = false
         cutting = false
-        if context.keep() { Haptics.success() }
+        if garment.store(photo: ready.photo, in: context) { Haptics.success() }
     }
 
     private func removePhoto() {

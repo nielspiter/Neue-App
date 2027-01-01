@@ -486,7 +486,9 @@ enum ClosetExport {
         }
         func cell(_ text: String) -> String {
             let line = text.components(separatedBy: .newlines).joined(separator: " ")
-            let clean = line.replacingOccurrences(of: "\"", with: "\"\"")
+            // Beginnt ein Name mit = + - @, hielte Excel ihn für eine Formel; das Hochkomma davor macht ihn zu Text.
+            let isFormula = line.first.map { "=+-@".contains($0) } ?? false
+            let clean = (isFormula ? "'" + line : line).replacingOccurrences(of: "\"", with: "\"\"")
             return clean.contains(";") || clean.contains("\"") ? "\"\(clean)\"" : clean
         }
         // Der Tag gilt am Ort des iPhones: Um 0:30 Uhr eingetragen ist heute, nicht gestern.
@@ -513,6 +515,12 @@ enum WearCalendar {
               let range = calendar.range(of: .day, in: .month, for: month) else { return (0, 30) }
         let weekday = calendar.component(.weekday, from: interval.start)
         return ((weekday - calendar.firstWeekday + 7) % 7, range.count)
+    }
+
+    /// Der Tag in diesem Monat, mit demselben Kalender wie `layout`: Sonst zeigte ein iPhone mit islamischem Kalender andere Tage.
+    static func date(_ day: Int, in month: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
+        let start = calendar.dateInterval(of: .month, for: month)?.start ?? month
+        return calendar.date(byAdding: .day, value: day - 1, to: start) ?? month
     }
 }
 

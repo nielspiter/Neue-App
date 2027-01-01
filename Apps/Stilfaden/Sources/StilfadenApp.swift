@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -13,6 +14,7 @@ struct StilfadenApp: App {
         _core = State(initialValue: AppRecipe.services())
         _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
         PlanStore.purge()
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
     }
 
     var body: some Scene {
@@ -43,5 +45,16 @@ struct StilfadenApp: App {
             }
         }
         .modelContainer(for: [Garment.self, Look.self, WearEvent.self])
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
