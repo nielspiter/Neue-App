@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotoCore
+import UserNotifications
 
 @main
 struct VorfahrtApp: App {
@@ -13,6 +14,7 @@ struct VorfahrtApp: App {
     @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
 
     @MainActor init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         // Preise und Zahlen des Kerns in der Schreibweise der gewählten Sprache.
         TextLanguage.chosen = AppLang.current
         _core = State(initialValue: AppRecipe.services())
@@ -170,5 +172,15 @@ struct FirstPlanView: View {
         if !choices.isEmpty { parts.insert(T("plan.hint"), at: 0) }
         if store.planningDays() == nil { parts.insert(T("plan.fourWeeks"), at: 0) }
         return parts.joined(separator: " ")
+    }
+}
+
+/// Fällige Erinnerungen auch zeigen, wenn die App gerade offen ist: iOS verschluckt sie sonst. Ohne Ton, damit niemand mitten in einer Frage erschrickt.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list])
     }
 }

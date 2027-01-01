@@ -156,7 +156,8 @@ final class LearningStore {
         countPractice(started: legTime, now: now)
         apply(q, correct: correct, now: now)
         // Gleich hier und nicht erst auf der Schlussseite: Wer nach der letzten Antwort schließt, hat die Etappe trotzdem geschafft.
-        if leg { finishLeg(now: legTime) }
+        // Auch andere Runden können eine begonnene Etappe beenden: Die Gratis-Grenze ist erreicht oder keine Frage mehr offen.
+        if leg || isLegStarted(now: legTime) { finishLeg(now: legTime) }
         save()
     }
 

@@ -526,6 +526,20 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertFalse(store.todayQuestions(now: noon).isEmpty)
     }
 
+    /// Etappe begonnen, dann die Gratis-Grenze mit Themenfragen aufgebraucht: Mehr geht heute nicht, also zählt der Tag für die Serie.
+    @MainActor func testStartedLegIsDoneWhenOtherRoundsUseUpTheLimit() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.setAccess(false, now: noon)
+        for q in store.todayQuestions(now: noon).prefix(7) { store.record(q, correct: true, leg: true, now: noon) }
+        XCTAssertFalse(store.isLegDone(now: noon))
+        for q in store.bank.suffix(7) { store.record(q, correct: true, now: noon) }
+        XCTAssertFalse(store.isLegDone(now: noon), "Eine Frage ist noch frei")
+        for q in store.bank.suffix(1) { store.record(q, correct: true, now: noon) }
+        XCTAssertEqual(store.practiceLeft(now: noon), 0)
+        XCTAssertTrue(store.isLegDone(now: noon))
+        XCTAssertEqual(store.streak(now: noon), 1)
+    }
+
     /// Die Etappen-Nummer: rückt mit jeder Antwort vor und nach der Etappe auf den nächsten Tag.
     @MainActor func testRoadMovesForward() {
         let store = LearningStore(bank: bank("de"), url: nil)
