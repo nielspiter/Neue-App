@@ -152,7 +152,7 @@ struct SkySketch {
     static func reach(_ kind: AspectKind?) -> CGFloat {
         switch kind {
         case .conjunction: return 0
-        case .sextile: return 0.42
+        case .sextile: return 0.46
         case .square, .none: return 0.5
         case .trine: return 0.58
         case .opposition: return 0.66
