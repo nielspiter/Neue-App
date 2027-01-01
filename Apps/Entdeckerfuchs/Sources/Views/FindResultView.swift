@@ -353,7 +353,10 @@ struct FindResultView: View {
                 ForEach(sizes, id: \.self) { size in
                     findCard(size, width: width, fold: nil)
                 }
-                if asksFirst { findCard(.tiny, width: width, fold: nil) }
+                if asksFirst {
+                    findCard(.tinyWide, width: width, fold: nil)
+                    findCard(.tiny, width: width, fold: nil)
+                }
                 rolling { fold in
                     findCard(last, width: width, fold: belowHead(fold), isRolling: true)
                 }
@@ -412,13 +415,13 @@ struct FindResultView: View {
         return VStack(spacing: 0) {
             findHead(size, width: width)
                 .background { headMeter }
-            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + (isTiny ? 8 : 12), bottom: size.stage < 100 ? 10 : 16, hasTunnel: false) {
+            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + (isTiny ? 8 : 12), bottom: size.stage < 100 ? 10 : (size.stage < 200 ? 12 : 16), hasTunnel: false) {
                 if !noteComesFirst { note }
                 if isTiny {
                     HStack(spacing: 12) {
-                        FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName, wide: 96, tall: 96)
-                            .frame(width: 96)
-                        leadText(scale: size.words, width: inner - 108)
+                        FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName, wide: size.beside, tall: size.beside)
+                            .frame(width: size.beside)
+                        leadText(scale: size.words, width: inner - size.beside - 12)
                     }
                 } else {
                     leadText(scale: size.words, width: inner)
@@ -564,7 +567,8 @@ struct FindResultView: View {
             let width: CGFloat = area.size.width
             ViewThatFits(in: .vertical) {
                 ForEach(DangerSize.all, id: \.self) { size in dangerCard(size, width: width) }
-                rolling { fold in dangerCard(.tiny, width: width, fold: belowHead(fold), isRolling: true) }
+                dangerCard(.compact, width: width)
+                rolling { fold in dangerCard(.compact, width: width, fold: belowHead(fold), isRolling: true) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
@@ -577,7 +581,7 @@ struct FindResultView: View {
         return VStack(spacing: 0) {
             dangerHead(measure, width: width)
                 .background { headMeter }
-            FoldRooms(seed: 6, fold: fold, spacing: measure.gap, top: isTiny ? 14 : measure.gap + 12, bottom: 14, hasTunnel: false) {
+            FoldRooms(seed: 6, fold: fold, spacing: measure.gap, top: isTiny ? 16 : measure.gap + 8, bottom: 12, hasTunnel: false) {
                 if isTiny {
                     dangerRow(measure, width: inner)
                 } else {
@@ -609,28 +613,34 @@ struct FindResultView: View {
             .padding(.top, isDemo ? 50 : 2)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.burrowSky)
             if measure.stage > 0 {
-                // Der Fuchs hält Abstand, der Fund steht groß auf der Wiese, mit einem Warndreieck daran.
+                // Der Fuchs hält Abstand, der Fund steht groß und frei vor dem Himmel, das Warndreieck mit Luft daneben.
                 FindMeadow(find: sticker?.image ?? image, name: shownName, mood: nil, width: width, height: measure.stage,
                            pose: .sit, isRound: sticker?.isCutout != true, warns: true)
             } else {
                 grassStrip
             }
         }
+        .background(Color.burrowSky)
     }
 
-    /// Kleine iPhones: der Fund groß neben Name und Satz.
+    /// Kleine iPhones: der Fund groß, daneben Warndreieck, Name und Satz an einer Kante.
     private func dangerRow(_ measure: DangerSize, width: CGFloat) -> some View {
-        HStack(spacing: 12) {
-            FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName, wide: 112, tall: 132, warns: true)
-                .frame(width: 112)
-            VStack(alignment: .leading, spacing: 4) {
+        // Rechts darf der Text näher an die Wand der Kammer: Der Platz gehört dem Bild.
+        let extra: CGFloat = 10
+        let wide: CGFloat = measure.beside
+        return HStack(spacing: 12) {
+            FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName,
+                        wide: wide, tall: wide * 1.18, warns: true)
+                .frame(width: wide)
+            VStack(alignment: .leading, spacing: 2) {
+                WarningMark(size: 32)
                 title(scale: measure.name)
-                leadText(scale: measure.words, width: width - 124)
+                leadText(scale: measure.words, width: width + extra - wide - 12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.trailing, -extra)
     }
 
     /// „Vorlesen“ und „Mehr vom Fuchs“ nebeneinander, notfalls enger; ein langes „Vorlesen“ nimmt zwei Zeilen.

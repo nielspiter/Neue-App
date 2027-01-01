@@ -90,12 +90,12 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
 ## Neue Gestaltung zum Testen
 - **Start:** Aufgabe groß mit Farbfleck (nur bei reinen Farbaufgaben, `Mission.dotColor`), „Vorlesen“ oben links, Schutzsatz fett mit Zeichen,
   Fuchs auf der Wiese, großer runder Foto-Knopf, darunter die Kammer mit den letzten Funden oder den wartenden Fotos.
-- **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, darunter drei große Zeichen mit Wort (`DangerSign`), der Fund groß auf der Wiese mit Warndreieck, Name und ein Satz.
+- **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, darunter drei große Zeichen mit Wort (`DangerSign`), der Fund groß und frei auf der Wiese, das Warndreieck mit Abstand daneben, Name und ein Satz.
   Der Schutzsatz steht nicht noch einmal da, wird aber immer vorgelesen (auch von VoiceOver). Nur bei „Stopp! Bleib weg davon“ bleibt er stehen: Das sagt kein Zeichen.
-  Auf kleinen iPhones steht der Fund in der Kammer neben Name und Satz.
+  Auf kleinen iPhones steht der Fund in der Kammer neben Warndreieck, Name und Satz.
   Batterien und Knopfzellen haben eigene Sätze (`FindFacts.battery`), zuerst immer: verschluckt sehr gefährlich.
 - **Ergebnis** (`BoldFind.swift`): Name groß oben („Ein Marienkäfer“), darunter die Sicherheit, der Fund riesig auf der Kuppe der Wiese, der Fuchs klein daneben.
-  In der Kammer Schutzsatz und ein Satz. Die übrigen Sätze liest „Vorlesen“ vor, zu lesen sind sie unter „Mehr vom Fuchs“ (`FoxMoreSheet`). Beide Knöpfe stehen immer im ersten Bild.
+  In der Kammer Schutzsatz (Zeichen am Satzanfang) und ein Satz, beide an derselben linken Kante. Die übrigen Sätze liest „Vorlesen“ vor, zu lesen sind sie unter „Mehr vom Fuchs“ (`FoxMoreSheet`). Beide Knöpfe stehen immer im ersten Bild.
   KI-Hinweis und leise daneben „Das stimmt nicht“ stehen fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
 - **„Ich bin nicht sicher“:** Die Ja/Nein-Frage ist die eine Aufgabe. Foto-Tipp und „Das stimmt nicht“ kommen erst nach der Antwort. Auf kleinen iPhones steht der Fund neben der Frage.
 - Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz steht größer und vor der Erklärung, bei Ausschnitten auch vor dem Bild. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.

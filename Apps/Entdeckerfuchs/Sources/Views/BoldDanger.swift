@@ -55,20 +55,29 @@ struct DangerSize: Hashable {
     let words: CGFloat
     /// Der Name, 1 = wie auf der bisherigen Seite.
     let name: CGFloat
+    /// Ohne Wiese: Breite des Funds neben seinem Namen.
+    var beside: CGFloat = 136
 
-    static let large = DangerSize(title: 54, note: .title2, sign: 100, stage: 300, gap: 14, words: 1.25, name: 1)
+    static let large = DangerSize(title: 54, note: .title2, sign: 100, stage: 310, gap: 14, words: 1.25, name: 1)
     /// Kleine iPhones: Warnung, Zeichen, Fund, Name und Satz stehen zusammen im ersten Bild.
     static let tiny = DangerSize(title: 40, note: .title3, sign: 68, stage: 0, gap: 8, words: 0.95, name: 0.8)
+    /// Lange Sätze auf kleinen iPhones: dasselbe mit schmalerem Fund, notfalls rollend.
+    static let compact = DangerSize(title: 40, note: .title3, sign: 68, stage: 0, gap: 8, words: 0.95, name: 0.8, beside: 112)
 
     /// Von groß nach klein in kleinen Schritten: So bleibt unter der Kammer kein leeres Feld.
     static let all: [DangerSize] = [
         large,
-        DangerSize(title: 52, note: .title2, sign: 96, stage: 270, gap: 14, words: 1.25, name: 1),
-        DangerSize(title: 50, note: .title2, sign: 92, stage: 245, gap: 12, words: 1.2, name: 1),
-        DangerSize(title: 48, note: .title3, sign: 88, stage: 222, gap: 12, words: 1.15, name: 0.95),
-        DangerSize(title: 46, note: .title3, sign: 82, stage: 204, gap: 10, words: 1.1, name: 0.9),
-        DangerSize(title: 44, note: .title3, sign: 76, stage: 188, gap: 10, words: 1.05, name: 0.85),
-        DangerSize(title: 42, note: .title3, sign: 72, stage: 172, gap: 8, words: 1, name: 0.8),
+        DangerSize(title: 52, note: .title2, sign: 96, stage: 290, gap: 14, words: 1.25, name: 1),
+        DangerSize(title: 50, note: .title2, sign: 92, stage: 268, gap: 12, words: 1.2, name: 1),
+        DangerSize(title: 48, note: .title3, sign: 88, stage: 250, gap: 10, words: 1.15, name: 0.95),
+        // Zuerst geben Abstände und Schrift nach, dann die Wiese, und erst danach die Zeichen.
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 238, gap: 8, words: 1.05, name: 0.85),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 230, gap: 8, words: 1.05, name: 0.85),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 222, gap: 8, words: 1.05, name: 0.85),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 214, gap: 8, words: 1.05, name: 0.85),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 204, gap: 8, words: 1.05, name: 0.85),
+        DangerSize(title: 44, note: .title3, sign: 76, stage: 190, gap: 8, words: 1.05, name: 0.85),
+        DangerSize(title: 42, note: .title3, sign: 72, stage: 174, gap: 8, words: 1, name: 0.8),
         tiny
     ]
 }

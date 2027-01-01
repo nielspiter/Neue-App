@@ -150,6 +150,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Set(stages).count, stages.count)
         XCTAssertEqual(FindSize.all.last, .smallest)
         XCTAssertFalse(FindSize.all.contains(.tiny), "Ohne Wiese nur, wenn der Fuchs fragt")
+        XCTAssertGreaterThan(FindSize.tinyWide.beside, FindSize.tiny.beside)
     }
 
     /// Jeder Satz steht für sich, und kein Wort des Schutzsatzes geht verloren.
@@ -225,6 +226,9 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(stages, stages.sorted(by: >))
         XCTAssertEqual(DangerSize.all.last, .tiny)
         XCTAssertEqual(stages.filter { $0 == 0 }.count, 1)
+        // Der schmalere Fund für lange Sätze nimmt den Zeichen nichts weg.
+        XCTAssertEqual(DangerSize.compact.sign, DangerSize.tiny.sign)
+        XCTAssertLessThan(DangerSize.compact.beside, DangerSize.tiny.beside)
     }
 
     /// Das Beispiel der Gefahr-Seite trägt in jeder Sprache das Schild und erklärt genau diese Gefahr.
