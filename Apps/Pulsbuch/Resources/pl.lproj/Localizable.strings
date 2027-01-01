@@ -187,7 +187,7 @@
 "q.target.both" = "Obie wartości poniżej";
 "q.target.home" = "Chodzi o cel dla pomiarów w domu. Należy ustalić go z lekarzem: często jest nieco niższy niż cel dla gabinetu.";
 "q.target.other" = "Inna wartość";
-"q.target.other.sub" = "Obie liczby wpisujesz samodzielnie.";
+"q.target.other.sub" = "Obie liczby wpisuje się samodzielnie.";
 "q.target.sub" = "TensiNote tylko porównuje z tą wartością i niczego nie interpretuje.";
 "q.target.title" = "Czy lekarz podał cel?";
 "q.target.unknown" = "Nie wiem / później";
@@ -281,7 +281,7 @@
 "veryhigh.title" = "Bardzo wysoki wynik";
 "week.done.one" = "Brakuje tylko jednego: %1$@, %2$@.";
 "week.done.text" = "Taki tydzień najlepiej zabrać ze sobą do lekarza.";
-"week.done.title" = "Siedem dni za Tobą";
+"week.done.title" = "Siedem dni minęło";
 "week.measuring" = "Tydzień pomiarów";
 "week.report" = "Otwórz raport dla lekarza";
 "week.spoken" = "Ostatnie 7 dni: pomiar rano w %1$d z 7 dni, wieczorem w %2$d z 7.";
@@ -367,7 +367,7 @@
 "veryhigh.measured" = "Pomiar: %@";
 "veryhigh.from" = "od około %@";
 "goal.page.title" = "%@ dotyczy zwykle pomiarów w gabinecie";
-"goal.page.yours" = "Twój cel, gabinet";
+"goal.page.yours" = "Cel, gabinet";
 "goal.page.home" = "W domu podwyższone od";
 "goal.page.1" = "TensiNote zachowuje %@ bez zmian.";
 "goal.page.2" = "Nie porównuje z tym celem. To możliwe tylko dla celów do 145/85.";
