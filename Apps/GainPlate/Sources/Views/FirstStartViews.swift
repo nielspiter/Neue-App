@@ -468,6 +468,9 @@ struct BackupImportFlow: View {
         let preview: BackupPreview = BackupPreview.make(payload, current: gate)
         // N7: Das Einlesen ersetzt auch die Gesundheits-Angabe; „trifft zu“ von diesem iPhone bleibt.
         let healthBefore: String? = HealthAnswer.current()
+        // Offenes „Rückgängig“ gehört zu den alten Einträgen, die gleich ersetzt werden.
+        UndoBar.shared.commitPending()
+        MealUndo.shared.pending = nil
         do {
             try BackupArchive.restore(payload, into: context)
         } catch {
@@ -489,6 +492,8 @@ struct BackupImportFlow: View {
         // Eingelesene Einstellungen gelten erst nach der Schutzprüfung (Bilanz, Abzeichen, Wiege-Erinnerung).
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         let plan: GainPlan? = planStore.plan
+        // Hatte dieses iPhone Essens-Erinnerungen und die Sicherung nicht, kämen sie sonst weiter, obwohl der Schalter aus ist.
+        Reminders.cancel(MealReminders.ids + MealReminders.afterPauseMealIDs)
         Task { await MealReminders.refresh(plan: plan) }
         Haptics.success()
         if mode == .firstStart {

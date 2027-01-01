@@ -39,5 +39,6 @@ extension MealSnapshot {
         meal.confirmed = confirmed
         meal.confidence = confidence
         meal.proteinConfidence = proteinConfidence
+        meal.originValuesData = originValuesData
     }
 }

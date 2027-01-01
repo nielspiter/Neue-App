@@ -91,6 +91,20 @@ enum HealthMerge {
 
     static func weightKey(_ date: Date) -> String { "w-\(Int(date.timeIntervalSince1970))" }
 
+    typealias OwnWeight = (key: String, date: Date, kg: Double)
+
+    /// Merker einer geschriebenen Wiegung: Kennung und Zahl. Nur mit der Kennung bliebe nach einer Berichtigung (gleiche Uhrzeit,
+    /// andere Zahl) für immer die alte Zahl in Health stehen.
+    static func weightMark(_ weight: OwnWeight) -> String { weight.key + "|" + String(format: "%.2f", weight.kg) }
+
+    /// Neue und berichtigte Wiegungen schreiben, Kennungen gelöschter entfernen. Merker aus früheren Fassungen (ohne Zahl)
+    /// werden einmal neu geschrieben; Health ersetzt den Wert über die Kennung.
+    static func weightDiff(own: [OwnWeight], written: Set<String>) -> (write: [OwnWeight], remove: [String]) {
+        let keys: Set<String> = Set(own.map(\.key))
+        let writtenKeys: Set<String> = Set(written.map { String($0.prefix { $0 != "|" }) })
+        return (own.filter { !written.contains(weightMark($0)) }, writtenKeys.subtracting(keys).sorted())
+    }
+
     /// Durchschnitt der Tage mit Schritten (Tage ohne Messung zählen nicht als 0).
     static func averageSteps(_ days: [Reading]) -> Double? {
         let counted = days.filter { $0.value > 0 }
@@ -283,9 +297,14 @@ enum HealthSync {
         let calendar = Calendar.app
         let importStart = calendar.date(byAdding: .day, value: -HealthMerge.importDays, to: calendar.startOfDay(for: .now)) ?? .now
 
-        let weights = (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        // Die eigenen Einträge immer erst nach dem Warten auf Health lesen: Läuft ein zweiter Abgleich daneben (Öffnen der App und
+        // „Jetzt abgleichen“), käme sonst jede Wiegung doppelt, und eine inzwischen gelöschte würde noch angefasst.
+        func storedWeights() -> [WeightEntry] {
+            (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        }
         if HealthSettings.isOn(HealthSettings.readWeight) {
             let readings = await HealthBridge.samples(.bodyMass, unit: .gramUnit(with: .kilo), since: importStart)
+            let weights: [WeightEntry] = storedWeights()
             let picked = HealthMerge.toImport(readings: readings,
                                               ownDays: weights.filter { $0.source.isEmpty }.map(\.date),
                                               importedDays: weights.filter { $0.source == "health" }.map(\.date),
@@ -299,9 +318,9 @@ enum HealthSync {
         }
 
         if HealthSettings.isOn(HealthSettings.readBodyFat) {
-            let fats = (try? context.fetch(FetchDescriptor<BodyFatEntry>())) ?? []
             let readings = await HealthBridge.samples(.bodyFatPercentage, unit: .percent(), since: importStart)
                 .map { HealthMerge.Reading(date: $0.date, value: $0.value * 100) }
+            let fats = (try? context.fetch(FetchDescriptor<BodyFatEntry>())) ?? []
             let picked = HealthMerge.toImport(readings: readings,
                                               ownDays: fats.filter { $0.source.isEmpty }.map(\.date),
                                               importedDays: fats.filter { $0.source == "health" }.map(\.date),
@@ -338,12 +357,12 @@ enum HealthSync {
 
         if HealthSettings.isOn(HealthSettings.writeWeight) {
             // Nur eigene Wiegungen (übernommene stammen schon aus Health).
-            let own = weights.filter { $0.source.isEmpty }.map { (key: HealthMerge.weightKey($0.date), date: $0.date, kg: $0.kg) }
+            let own: [HealthMerge.OwnWeight] = storedWeights().filter { $0.source.isEmpty }
+                .map { (key: HealthMerge.weightKey($0.date), date: $0.date, kg: $0.kg) }
             let written = Set(defaults.stringArray(forKey: HealthSettings.writtenWeights) ?? [])
-            let current = Set(own.map(\.key))
-            let fresh = own.filter { !written.contains($0.key) }
-            await HealthBridge.writeWeights(fresh, remove: Array(written.subtracting(current)))
-            defaults.set(Array(current), forKey: HealthSettings.writtenWeights)
+            let change = HealthMerge.weightDiff(own: own, written: written)
+            await HealthBridge.writeWeights(change.write, remove: change.remove)
+            defaults.set(own.map { HealthMerge.weightMark($0) }, forKey: HealthSettings.writtenWeights)
         }
         defaults.set(Date().timeIntervalSince1970, forKey: HealthSettings.lastSync)
         return result

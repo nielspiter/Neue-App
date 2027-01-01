@@ -121,6 +121,8 @@ struct MealSnapshot: Equatable {
     let plateID: String
     /// Eigene Eiweiß-Stufe (Rezept-Fassung 6) kommt mit zurück.
     let proteinConfidence: String
+    /// Ursprungswerte für „Zurücksetzen“ kommen mit zurück.
+    let originValuesData: Data?
 
     init(_ meal: Meal) {
         id = meal.id
@@ -148,6 +150,7 @@ struct MealSnapshot: Equatable {
         slotID = meal.slotID
         plateID = meal.plateID
         proteinConfidence = meal.proteinConfidence
+        originValuesData = meal.originValuesData
     }
 
     /// Derselbe Eintrag als neues Objekt.
@@ -168,6 +171,7 @@ struct MealSnapshot: Equatable {
         meal.slotID = slotID
         meal.plateID = plateID
         meal.proteinConfidence = proteinConfidence
+        meal.originValuesData = originValuesData
         return meal
     }
 }

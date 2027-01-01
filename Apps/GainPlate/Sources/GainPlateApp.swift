@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 /// Bildet die Bezahlseite neu, wenn die Schrift in die Bedienungshilfen-Größen wechselt oder daraus zurück.
 private struct PaywallTypeSize: ViewModifier {
@@ -23,6 +24,7 @@ struct GainPlateApp: App {
     @UIApplicationDelegateAdaptor(GainPlateAppDelegate.self) private var appDelegate
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         // Nachprüfung 28.12. (N1): das Beispiel-Ergebnis nur für automatische Bildschirmfotos und Bedien-Tests.
         let demo: Data? = DemoAnswer.isAllowed()
             ? Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) } : nil
@@ -108,5 +110,17 @@ struct GainPlateApp: App {
         }
         // Eine Liste für Speicher und Sicherung (`GainPlateStore.modelTypes` in Backup.swift, G-28).
         .modelContainer(for: GainPlateStore.modelTypes)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst gingen Essens- und
+/// Wiege-Erinnerung, der Wochenbericht und die Erinnerung vor dem Ende des Tests verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

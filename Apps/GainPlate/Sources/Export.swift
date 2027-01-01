@@ -46,7 +46,7 @@ struct DiaryExport: Transferable {
         let from = start(of: period, now: now, calendar: calendar)
         let m = from.map { f in meals.filter { $0.date >= f } } ?? meals
         let w = from.map { f in weights.filter { $0.date >= f } } ?? weights
-        var export = style == .quick ? daily(meals: m, weights: w, calendar: calendar) : make(meals: m, weights: w)
+        var export = style == .quick ? daily(meals: m, weights: w, calendar: calendar) : make(meals: m, weights: w, timeZone: calendar.timeZone)
         export.fileName = "\(AppName.display)-\(style.rawValue)-\(period.rawValue).csv"
         return export
     }
@@ -83,10 +83,12 @@ struct DiaryExport: Transferable {
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
     }
 
-    static func make(meals: [Meal], weights: [WeightEntry]) -> DiaryExport {
+    static func make(meals: [Meal], weights: [WeightEntry], timeZone: TimeZone = Calendar.app.timeZone) -> DiaryExport {
         var lines = ["\(T("export.col.type"));\(T("export.col.date"));\(T("export.col.name"));kcal;\(T("export.col.low"));\(T("export.col.high"));\(T("export.col.origin"));\(T("macro.protein")) g;\(T("export.col.proteinLow"));\(T("export.col.proteinHigh"));\(T("macro.carbs")) g;\(T("macro.fat")) g;kg"]
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
+        // Ohne diese Angabe schreibt der Formatierer die Uhrzeit von Greenwich: Ein später Eintrag stünde am falschen Tag.
+        iso.timeZone = timeZone
         for meal in meals.sorted(by: { $0.date < $1.date }) {
             // Gleiche Spanne und Herkunft wie in der App: eine Schätzung wird in der Tabelle nicht zur festen Zahl.
             let span = meal.kcalSpan
@@ -110,12 +112,24 @@ struct DiaryExport: Transferable {
 
     /// Schätzwert mit „ca.“ (Gegenprüfung G-15 Fassung d: „ca.“ auch im Export); die Spalten von/bis bleiben als Daten.
     static func approx(_ cell: String, _ estimate: Bool) -> String { estimate ? T("one.ca", cell) : cell }
-    private static func clean(_ text: String) -> String { text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ") }
+
+    /// Freier Text als Zelle: eine Zeile, kein Trennzeichen. Ein Name wie „+Protein Riegel“ oder „=…“ gilt Excel sonst als Formel und
+    /// wird zum Fehler; Anführungszeichen nach der CSV-Regel.
+    static func clean(_ text: String) -> String {
+        let line: String = text.components(separatedBy: .newlines).joined(separator: " ").replacingOccurrences(of: ";", with: ",")
+        let isFormula: Bool = line.first.map { "=+-@".contains($0) } ?? false
+        let safe: String = isFormula ? "'" + line : line
+        guard safe.contains("\"") else { return safe }
+        return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
+    /// Inhalt der Datei. Ohne das Kennzeichen am Anfang zeigt Excel Umlaute als Zeichensalat.
+    var fileData: Data { Data(("\u{FEFF}" + csv).utf8) }
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { export in
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(export.fileName)
-            try Data(export.csv.utf8).write(to: url, options: .atomic)
+            try export.fileData.write(to: url, options: .atomic)
             return SentTransferredFile(url)
         }
     }

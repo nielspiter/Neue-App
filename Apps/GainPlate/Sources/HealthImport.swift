@@ -226,10 +226,12 @@ enum HealthImportSync {
         let protection = Protection(plan: plan).isActive
 
         if ExerciseRules.importsWorkouts(stored: defaults.bool(forKey: HealthImportSettings.readWorkouts), protection: protection) {
+            // Erst warten, dann lesen, was schon da ist: Sonst käme ein Training bei zwei Abgleichen nebeneinander doppelt.
+            let found: [HealthImport.Workout] = await HealthImportBridge.workouts(since: start)
             let known = Set(defaults.stringArray(forKey: HealthImportSettings.workoutIDs) ?? [])
             let stored = (try? context.fetch(FetchDescriptor<ExerciseEntry>())) ?? []
             let present = Set(stored.map(\.healthID).filter { !$0.isEmpty })
-            let picked = HealthImport.workoutsToImport(await HealthImportBridge.workouts(since: start), known: known.union(present))
+            let picked = HealthImport.workoutsToImport(found, known: known.union(present))
             let weights = (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
             let kg: Double = weights.first?.kg ?? plan?.startWeight ?? ExerciseMET.fallbackKg
             for w in picked {

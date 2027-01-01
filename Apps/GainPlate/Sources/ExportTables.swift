@@ -242,7 +242,7 @@ enum FullExport {
     static func detailed(meals: [Meal], weights: [WeightEntry], range: ExportRange, calendar: Calendar = .app) -> DiaryExport {
         let m: [Meal] = meals.filter { range.contains($0.date, calendar: calendar) }
         let w: [WeightEntry] = weights.filter { range.contains($0.date, calendar: calendar) }
-        var export: DiaryExport = DiaryExport.make(meals: m, weights: w)
+        var export: DiaryExport = DiaryExport.make(meals: m, weights: w, timeZone: calendar.timeZone)
         export.fileName = "\(AppName.display)-\(DiaryExport.Style.detailed.rawValue)-\(dayString(range.from))-\(dayString(range.to)).csv"
         return export
     }

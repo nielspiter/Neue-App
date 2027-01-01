@@ -174,6 +174,9 @@ struct AppDataScreen: View {
     /// Der eine Löschweg (auch vom neuen Profil benutzt, `NewProfileView`).
     /// `false`: Es ging nicht und die Meldung steht da; dann ist alles noch vorhanden.
     static func deleteAllData(context: ModelContext, planStore: PlanStore, badges: BadgeStore) -> Bool {
+        // Offenes „Rückgängig“ zuerst abschließen: Es griffe danach auf Gelöschtes zu oder holte einen Eintrag zurück.
+        UndoBar.shared.commitPending()
+        MealUndo.shared.pending = nil
         // Jede gespeicherte Art aus `GainPlateStore.modelTypes`, auch die von einer Tagessumme ersetzten Einträge
         // (`ReplacedMeal`) und jede künftige Art (F9: nichts bleibt zurück).
         guard GainPlateStore.deleteAll(in: context) else {

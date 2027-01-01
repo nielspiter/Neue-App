@@ -755,16 +755,22 @@ struct LogSearchTab: View {
             // Eine Strichcode-Nummer im Suchfeld wird direkt nachgeschlagen.
             if OpenFoodFacts.isValidBarcode(q) {
                 let product = try await OpenFoodFacts.product(code: q, language: language)
+                guard searchedQuery == q else { return }
                 results = [product]
                 selected = product
             } else {
-                results = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
+                let found = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
+                // Inzwischen wurde etwas anderes gesucht: Die alte Antwort überschreibt die neue nicht.
+                guard searchedQuery == q else { return }
+                results = found
             }
             state = results.isEmpty ? .empty : .idle
         } catch OpenFoodFacts.LookupError.notFound {
+            guard searchedQuery == q else { return }
             results = []
             state = .notFound
         } catch {
+            guard searchedQuery == q else { return }
             results = []
             state = .offline
         }
