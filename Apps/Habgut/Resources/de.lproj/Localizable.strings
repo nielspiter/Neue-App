@@ -102,6 +102,7 @@
 "result.valuable.hint" = "Vielleicht eine Wertsache. Dann hilft nur ein Kaufbeleg oder ein Gutachten, keine Schätzung.";
 "result.honest" = "Die Werte sind aus dem Foto geschätzt und kein Nachweis. Was in Schränken liegt, trägst du von Hand nach.";
 "result.demo" = "Beispiel, nicht aus deinem Foto";
+"result.demo.short" = "Beispiel";
 "result.photo.a11y" = "Dein Foto mit Nummern an den gefundenen Sachen";
 "result.save" = "%1$@ von %2$@ übernehmen";
 "result.save.none" = "Hake ab, was in die Liste soll";

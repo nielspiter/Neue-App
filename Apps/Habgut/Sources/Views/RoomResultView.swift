@@ -558,16 +558,22 @@ struct RoomResultView: View {
     private func compare() {
         pick.setTwins(ResultPick.findTwins(analysis.items, listed: roomItems.map { ($0.id, $0.traits) }, photos: images.count))
         for (index, twin) in pick.twins {
-            if cutouts[index] == nil { cutouts[index] = picture(analysis.items[index]) }
-            if case .suggested(let first) = twin, cutouts[first] == nil { cutouts[first] = picture(analysis.items[first]) }
+            if cutouts[index] == nil { cutouts[index] = twinPicture(analysis.items[index]) }
+            if case .suggested(let first) = twin, cutouts[first] == nil { cutouts[first] = twinPicture(analysis.items[first]) }
         }
     }
 
+    /// Bild zum Vergleichen. Nur in der neuen Gestaltung enger als das Bild, das in die Liste kommt (`Furniture.twinShare`).
+    private func twinPicture(_ entry: DetectedItem) -> Data? {
+        guard LookVariant.shown(lookRaw) == .bold else { return picture(entry) }
+        return picture(entry, isTwin: true)
+    }
+
     /// Ausschnitt aus dem Foto, auf dem die Sache wirklich ist. Ohne sicheren Ort kein Bild: Das ganze Zimmer wäre kein Foto der Sache.
-    private func picture(_ entry: DetectedItem) -> Data? {
-        if let photo = PhotoFiling.spot(of: entry, photos: images.count), let x = entry.spotX, let y = entry.spotY,
-           let cut = Photo.crop(images[photo], spotX: x, spotY: y, share: entry.photoShare, wide: true) {
-            return cut
+    private func picture(_ entry: DetectedItem, isTwin: Bool = false) -> Data? {
+        if let photo = PhotoFiling.spot(of: entry, photos: images.count), let x = entry.spotX, let y = entry.spotY {
+            let share: CGFloat = isTwin ? entry.twinShare(photo: images[photo].size) : entry.photoShare
+            if let cut = Photo.crop(images[photo], spotX: x, spotY: y, share: share, wide: true) { return cut }
         }
         return analysis.isSingle ? images.first.flatMap { Photo.small($0) } : nil
     }

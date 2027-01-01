@@ -287,7 +287,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     onePhoto(0, proxy.size)
                 }
             }
-            .overlay(alignment: tagIsOnTop ? .topTrailing : .bottomTrailing) { if isDemo, !big { demoTag } }
+            .overlay(alignment: tagIsOnTop ? .topTrailing : .bottomTrailing) { if isDemo, !big { demoTag(proxy.size.height) } }
         }
     }
 
@@ -295,8 +295,9 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     private var tagIsOnTop: Bool { images.count > 1 && shownTwin != nil }
 
     /// Unten rechts auf dem freien Boden: Oben verdeckte das Schild das Regal. Bei mehreren Fotos steht es über den Seitenpunkten.
-    private var demoTag: some View {
-        Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
+    /// Auf einem flachen Foto (iPhone SE) verdeckte der ganze Satz die Sachen: Dort steht nur „Beispiel“.
+    private func demoTag(_ height: CGFloat) -> some View {
+        Text(ResultFold.isShortTag(height) ? T("result.demo.short") : T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(Tone.page, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -304,6 +305,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
             .padding(.bottom, images.count > 1 ? 36 : 4)
             .padding(.top, 4)
             .allowsHitTesting(false)
+            .accessibilityLabel(T("result.demo"))
     }
 
     @ViewBuilder private func onePhoto(_ number: Int, _ area: CGSize) -> some View {
@@ -901,6 +903,9 @@ enum ResultFold {
     /// Bei einer offenen Frage zeigt das Foto nur, wo die Sache steht; verglichen wird mit den zwei Bildern darunter.
     static func leastAsking(width: CGFloat) -> CGFloat { width * 0.22 }
     static func mostAsking(width: CGFloat) -> CGFloat { width * 0.5 }
+
+    /// So flach ist das Foto, dass auf dem Schild darin nur „Beispiel“ steht.
+    static func isShortTag(_ height: CGFloat) -> Bool { height < 150 }
 
     /// Zwischen den zwei Bildern; genauso weit stehen die Antworten darunter auseinander.
     static let twinGap: CGFloat = 10

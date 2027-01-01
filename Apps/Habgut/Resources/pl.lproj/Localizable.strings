@@ -102,6 +102,7 @@
 "result.valuable.hint" = "To może być rzecz wartościowa. Wtedy pomoże tylko dowód zakupu lub wycena rzeczoznawcy.";
 "result.honest" = "Wartości oszacowano na podstawie zdjęcia, nie są dowodem. Zawartość szafek dopisz ręcznie.";
 "result.demo" = "Przykład, nie z Twojego zdjęcia";
+"result.demo.short" = "Przykład";
 "result.photo.a11y" = "Twoje zdjęcie z numerami przy znalezionych rzeczach";
 "result.save" = "Dodaj %1$@ z %2$@";
 "result.save.none" = "Zaznacz, co ma trafić na listę";

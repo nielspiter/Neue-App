@@ -102,6 +102,7 @@
 "result.valuable.hint" = "Peut-être un objet de valeur. Il faut alors une facture ou une expertise, pas une estimation.";
 "result.honest" = "Les valeurs sont estimées d’après la photo et ne sont pas une preuve. Ajoutez à la main ce que contiennent les placards.";
 "result.demo" = "Exemple, pas d’après votre photo";
+"result.demo.short" = "Exemple";
 "result.photo.a11y" = "Votre photo avec des numéros sur les objets trouvés";
 "result.save" = "Ajouter %1$@ sur %2$@";
 "result.save.none" = "Cochez ce qui va dans la liste";

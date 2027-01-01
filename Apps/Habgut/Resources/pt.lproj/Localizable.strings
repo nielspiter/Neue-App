@@ -102,6 +102,7 @@
 "result.valuable.hint" = "Talvez um objeto de valor. Nesse caso é preciso um recibo ou uma avaliação, não uma estimativa.";
 "result.honest" = "Os valores são estimados a partir da foto e não são prova. Acrescente à mão o que está nos armários.";
 "result.demo" = "Exemplo, não da sua foto";
+"result.demo.short" = "Exemplo";
 "result.photo.a11y" = "A sua foto com números nos objetos encontrados";
 "result.save" = "Adicionar %1$@ de %2$@";
 "result.save.none" = "Marque o que vai para a lista";

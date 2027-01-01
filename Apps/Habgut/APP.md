@@ -52,7 +52,7 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   Nummern als Liste mit Haken-Kreis, eine Sache je Zeile; bei mehreren Stücken steht „zusammen“ am Betrag. Erst bei einer ausgewählten Sache
   fragt die Kapsel „Anzahl stimmt?“ oder „Größe 160 × 230 cm?“ und öffnet das Blatt dazu. Passt nicht alles ins erste Bild, steht unten „Noch 3 Sachen“
   (Tippen rollt weiter; ist noch keine Sache zu sehen, „Alle 7 Sachen zeigen“). „Ist Nummer 1 dieselbe Sache?“ kommt vor der Liste, eine Frage nach der anderen,
-  das Foto ist dabei niedrig und zeigt nur diese Nummer; darunter stehen ihr Ausschnitt und das Bild der bekannten Sache je halb so breit wie die Seite, beide beschriftet;
+  das Foto ist dabei niedrig und zeigt nur diese Nummer; darunter stehen ihr Ausschnitt (auf einem Querfoto bei breiten, niedrigen Sachen enger) und das Bild der bekannten Sache je halb so breit wie die Seite, beide beschriftet;
   voller Name, Begründung, Seriennummer und Wertsachen-Hinweis stehen darunter unter „Anzahl und Einzelheiten“. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 

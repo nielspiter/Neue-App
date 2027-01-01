@@ -102,6 +102,7 @@
 "result.valuable.hint" = "Forse un oggetto di valore. Serve allora uno scontrino o una perizia, non una stima.";
 "result.honest" = "I valori sono stimati dalla foto e non sono una prova. Aggiungi a mano ciò che sta negli armadi.";
 "result.demo" = "Esempio, non dalla tua foto";
+"result.demo.short" = "Esempio";
 "result.photo.a11y" = "La tua foto con i numeri sugli oggetti trovati";
 "result.save" = "Aggiungi %1$@ di %2$@";
 "result.save.none" = "Spunta ciò che va nell’elenco";

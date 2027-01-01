@@ -102,6 +102,7 @@
 "result.valuable.hint" = "Possibly a valuable. That needs a receipt or an appraisal, not an estimate.";
 "result.honest" = "The values are estimated from the photo and are not proof. Add what’s inside cupboards by hand.";
 "result.demo" = "Example, not from your photo";
+"result.demo.short" = "Example";
 "result.photo.a11y" = "Your photo with numbers on the things found";
 "result.save" = "Add %1$@ of %2$@";
 "result.save.none" = "Tick what belongs on the list";

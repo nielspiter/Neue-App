@@ -112,7 +112,20 @@ final class ResultPickPageTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(first.photo, least)
             XCTAssertLessThanOrEqual(first.photo + question, page.height - above - ResultFold.hint + 0.01, "nichts von der Frage ist verdeckt")
             XCTAssertLessThanOrEqual(first.photo, page.width * 0.5)
+            XCTAssertEqual(ResultFold.isShortTag(first.photo), page.width == 375, "auf dem SE verdeckt das Schild nicht das Foto")
         }
+    }
+
+    /// Zum Vergleichen wird eine breite, niedrige Sache auf einem Querfoto enger ausgeschnitten; Hohes bleibt ganz.
+    func testComparisonCutsCloserOnWidePhotos() throws {
+        let wide = CGSize(width: 1_600, height: 1_280), tall = CGSize(width: 1_280, height: 1_600)
+        XCTAssertLessThan(Furniture.sofa.twinShare(photo: wide), Furniture.sofa.photoShare)
+        XCTAssertEqual(Furniture.sofa.twinShare(photo: tall), Furniture.sofa.photoShare)
+        for piece in [Furniture.shelf, .wardrobe, .lamp, .rug, .bed] {
+            XCTAssertEqual(piece.twinShare(photo: wide), piece.photoShare, piece.rawValue)
+        }
+        let sofa: DetectedItem = try demo().items[0]
+        XCTAssertLessThan(sofa.twinShare(photo: wide), sofa.photoShare)
     }
 
     func testHiddenItemsAreCounted() {

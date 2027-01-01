@@ -102,6 +102,7 @@
 "result.valuable.hint" = "Misschien iets kostbaars. Dan helpt alleen een aankoopbon of taxatie, geen schatting.";
 "result.honest" = "De waarden zijn geschat vanaf de foto en geen bewijs. Wat in de kasten ligt, voeg je zelf toe.";
 "result.demo" = "Voorbeeld, niet van jouw foto";
+"result.demo.short" = "Voorbeeld";
 "result.photo.a11y" = "Je foto met nummers bij de gevonden spullen";
 "result.save" = "%1$@ van %2$@ toevoegen";
 "result.save.none" = "Vink aan wat op de lijst moet";

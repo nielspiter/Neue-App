@@ -115,6 +115,16 @@ enum Furniture: String, CaseIterable {
         }
     }
 
+    /// Anteil für das Bild zum Vergleichen (neue Gestaltung). Auf einem Querfoto ist die Sache kleiner als auf einem Hochfoto, darum wird eine
+    /// breite, niedrige enger ausgeschnitten. Was hoch oder sehr breit ist, wäre dann abgeschnitten.
+    func twinShare(photo: CGSize) -> CGFloat {
+        guard photo.width > photo.height else { return photoShare }
+        switch self {
+        case .sofa, .tv, .table, .dresser, .desk, .books: return photoShare * 0.7
+        default: return photoShare
+        }
+    }
+
     /// Platz an der Rückwand, wenn die KI keinen Ort genannt hat (0 = ganz links, 1 = ganz rechts).
     var usualPlace: CGFloat {
         switch self {
