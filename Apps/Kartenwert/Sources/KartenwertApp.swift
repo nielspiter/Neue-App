@@ -15,6 +15,7 @@ struct KartenwertApp: App {
     @AppStorage("core.stage") private var coreStage = 0
 
     init() {
+        OpenAppReminders.start()
         // Vor dem ersten Zeichnen: Texte des Kerns in der hier gewählten Sprache.
         CoreText.apply(language: AppLang.choice())
         // Die App zeichnet ihre Menüleiste selbst (`KWShell`). Die leere von iOS blitzte sonst auf, bis ein Reiter sie ausgeblendet hat.
