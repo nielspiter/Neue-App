@@ -125,6 +125,12 @@ enum Repetition {
         return counts
     }
 
+    /// Kalendertag zu Eintrag `index` von `forecast`. Zwischen 0 und 4 Uhr ist „heute“ noch der Lerntag von gestern.
+    static func forecastDay(_ index: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
+        let today = studyDay(now, calendar: calendar)
+        return calendar.date(byAdding: .day, value: index, to: today) ?? today
+    }
+
     /// Nächster Termin nach `now` (Kalendertag oder genaue Uhrzeit) und wie viele Karten an diesem Tag dran sind.
     static func nextUp(_ cards: [StudyCard], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> (date: Date, count: Int)? {
         let later = cards.filter { !$0.isDue(now, calendar: calendar) }

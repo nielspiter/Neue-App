@@ -116,6 +116,18 @@ final class StudyFlowTests: XCTestCase {
         XCTAssertEqual(cards[0].due, day("2026-12-15 00:00"))
     }
 
+    /// Nachts um 1 Uhr gehört noch zum Lerntag davor: Die Karte vom Dienstag steht im Profil unter Dienstag, nicht unter Mittwoch.
+    func testForecastDayMatchesItsCountAfterMidnight() throws {
+        let card = StudyCard(front: "F", back: "A")
+        card.due = day("2026-12-15 00:00")
+        for (now, first) in [("2026-12-14 09:00", "2026-12-14 00:00"), ("2026-12-15 01:00", "2026-12-14 00:00"), ("2026-12-15 05:00", "2026-12-15 00:00")] {
+            let counts = Repetition.forecast([card], now: day(now), calendar: calendar())
+            let index = try XCTUnwrap(counts.firstIndex(of: 1))
+            XCTAssertEqual(Repetition.forecastDay(index, now: day(now), calendar: calendar()), day("2026-12-15 00:00"), now)
+            XCTAssertEqual(Repetition.forecastDay(0, now: day(now), calendar: calendar()), day(first), now)
+        }
+    }
+
     /// Prüfung heute oder vorbei: normale Abstände, kein Lernplan.
     func testExamTodayOrPast() {
         let now = day("2026-12-14 09:00")

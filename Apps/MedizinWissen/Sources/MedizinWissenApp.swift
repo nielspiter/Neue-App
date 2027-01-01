@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 @main
 struct MedizinWissenApp: App {
@@ -14,6 +15,7 @@ struct MedizinWissenApp: App {
 
     init() {
         ScreenshotSupport.prepare()
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         AppRecipe.applyCoreLanguage()
         _core = State(initialValue: CoreServices(
             config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: AppRecipe.demoResult()
@@ -93,5 +95,15 @@ enum PhotoStore {
             image.draw(in: CGRect(origin: .zero, size: size))
         }
         return small.jpegData(compressionQuality: 0.6)
+    }
+}
+
+/// Fällige Erinnerungen auch zeigen, wenn die App gerade offen ist: iOS verschluckt sie sonst. Ohne Ton, damit niemand mitten in einer Frage erschrickt.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list])
     }
 }

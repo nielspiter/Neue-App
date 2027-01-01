@@ -144,6 +144,8 @@ struct DecksView: View {
     private func delete(_ card: StudyCard) {
         selected = nil
         afterDismissal {
+            // Zweimal schnell getippt: „Rückgängig“ vom ersten Mal bleibt stehen.
+            guard !card.isGone else { return }
             removed = StudyStore.remove(card, in: context)
             deleteFailed = removed == nil
         }
@@ -472,6 +474,8 @@ struct DeckDetailView: View {
             CardDetailSheet(card: card) {
                 selected = nil
                 afterDismissal {
+                    // Zweimal schnell getippt: „Rückgängig“ vom ersten Mal bleibt stehen.
+                    guard !card.isGone else { return }
                     removed = [StudyStore.remove(card, in: context)].compactMap { $0 }
                     deleteFailed = removed.isEmpty
                     refreshExport()

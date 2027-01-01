@@ -39,6 +39,22 @@ final class SafetyTests: XCTestCase {
         XCTAssertTrue(back.needsCheck)
     }
 
+    /// Zweimal schnell auf „Karte löschen“ getippt: Der zweite Versuch rührt den gelöschten Datensatz nicht an, „Rückgängig“ geht weiter.
+    func testDeletingTwiceIsHarmless() throws {
+        let container = try store()
+        let context = container.mainContext
+        let deck = Deck(title: "Niere", subject: "physiology")
+        context.insert(deck)
+        let card = StudyCard(front: "Frage?", back: "Antwort")
+        deck.add(card)
+        try context.save()
+        let backup = try XCTUnwrap(StudyStore.remove(card, in: context))
+        XCTAssertTrue(card.isGone)
+        XCTAssertNil(StudyStore.remove(card, in: context))
+        XCTAssertTrue(backup.restore(in: context))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<StudyCard>()), 1)
+    }
+
     func testAFailedSaveIsReported() throws {
         struct Full: Error {}
         let container = try store()

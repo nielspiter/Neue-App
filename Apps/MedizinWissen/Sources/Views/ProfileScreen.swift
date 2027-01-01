@@ -123,7 +123,7 @@ struct ProfileScreen: View {
     }
 
     private func dayRow(_ i: Int, _ count: Int) -> some View {
-        let date = Calendar.current.date(byAdding: .day, value: i, to: .now) ?? .now
+        let date = Repetition.forecastDay(i)
         let name = i == 0 ? T("day.today") : date.local(.dateTime.weekday(typeSize.isAccessibilitySize ? .wide : .abbreviated))
         return HStack(spacing: 0) {
             Text(name).fontWeight(i == 0 ? .semibold : .regular)

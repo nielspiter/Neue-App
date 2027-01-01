@@ -329,6 +329,8 @@ enum StudyStore {
 
     /// Eine Karte löschen; zurück kommt alles, was sie ausmachte, für „Rückgängig“. `nil`: Es ließ sich nicht sichern, die Karte ist noch da.
     static func remove(_ card: StudyCard, in context: ModelContext, saving: (ModelContext) throws -> Void = { try $0.save() }) -> CardBackup? {
+        // Zweimal schnell getippt: Die Karte ist schon weg, und einen gelöschten Datensatz darf niemand mehr lesen.
+        guard !card.isGone else { return nil }
         let backup = CardBackup(card)
         context.delete(card)
         return keepOrUndo(context, saving: saving) ? backup : nil
