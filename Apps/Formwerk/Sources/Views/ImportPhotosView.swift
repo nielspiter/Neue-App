@@ -26,6 +26,8 @@ struct ImportPhotosView: View {
     @State private var items: [Item] = ScreenshotSupport.opensImport ? [Item(image: ScreenshotSupport.livePicture, date: ScreenshotSupport.oldDate, fileDate: ScreenshotSupport.oldDate)] : []
     @State private var isWorking = false
     @State private var failed = false
+    /// Am Speichern lag es, nicht am Foto. Was noch nicht gespeichert ist, bleibt in der Liste.
+    @State private var notSaved = false
     /// Auf allen diesen Fotos dieselbe Kleidung? `nil` = noch nicht beantwortet, dann ohne Vergleich.
     @State private var sameClothes: Bool?
     /// „Dasselbe wie am …“: mit welchem früheren Foto diese Kleidung übereinstimmt.
@@ -94,6 +96,7 @@ struct ImportPhotosView: View {
             Task { await load(new) }
         }
         .alert(T("import.failed"), isPresented: $failed) { Button(T("common.ok")) {} }
+        .saveAlert($notSaved)
         .privacyShield()
     }
 
@@ -199,7 +202,7 @@ struct ImportPhotosView: View {
             do {
                 try CheckInStore.add(images: [item.image], date: date, outline: outline, analysis: nil, in: context)
             } catch {
-                failed = true
+                notSaved = true
                 return
             }
             // Schon gespeicherte nicht noch einmal anlegen, falls ein späteres Foto scheitert.

@@ -298,6 +298,7 @@
 "profile.backup" = "Include in iPhone backup";
 "profile.backup.off" = "Photos and history are not in your iCloud or computer backup. With a new iPhone or after deleting the app they are gone. Unless you save them as a file under “Language, export, legal”.";
 "profile.backup.on" = "Photos and history go into your iPhone backup, and into your iCloud if you use it.";
+"profile.backup.failed" = "The iPhone backup setting could not be changed, so it stays as it was. Try again.";
 "profile.rem.checkin" = "Remind me of the next photo";
 "profile.rem.training" = "Training at 6 pm";
 "profile.rem.footer" = "Notifications come from your iPhone, not from a server.";

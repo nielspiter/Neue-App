@@ -298,6 +298,7 @@
 "profile.backup" = "Includi nel backup dell’iPhone";
 "profile.backup.off" = "Foto e cronologia non sono nel backup iCloud o del computer. Con un nuovo iPhone o eliminando l’app vanno persi. A meno che tu non li salvi in un file in «Lingua, esportazione, note legali».";
 "profile.backup.on" = "Foto e cronologia vanno nel backup dell’iPhone e, se attivo, nel tuo iCloud.";
+"profile.backup.failed" = "Non è stato possibile modificare l’impostazione del backup dell’iPhone: resta com’era. Riprova.";
 "profile.rem.checkin" = "Ricordami la prossima foto";
 "profile.rem.training" = "Allenamento alle 18";
 "profile.rem.footer" = "Le notifiche partono dal tuo iPhone, non da un server.";

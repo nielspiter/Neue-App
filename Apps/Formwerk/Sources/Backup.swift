@@ -218,7 +218,12 @@ struct BackupSection: View {
     }
 
     private func restore(_ picked: Result<URL, Error>) {
-        guard case .success(let url) = picked else { return }
+        // Abbrechen kommt hier nicht an. Ein Fehler schon, etwa wenn die Datei nicht aus iCloud geladen werden konnte.
+        guard case .success(let url) = picked else {
+            message = T("backup.restoreFailed")
+            return
+        }
+        message = nil
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {

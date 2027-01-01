@@ -28,6 +28,19 @@ final class PrivacyTests: XCTestCase {
         XCTAssertNil(PhotoVault.load(name, in: folder))
     }
 
+    /// Der Schalter darf nur umspringen, wenn wirklich beide Ordner umgestellt sind.
+    func testBackupChoiceSaysWhenItFailed() throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("choice-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let photos = base.appendingPathComponent("Fotos", isDirectory: true)
+        XCTAssertTrue(PhotoVault.applyBackupChoice(false, photos: photos, store: base.appendingPathComponent("Verlauf", isDirectory: true)))
+        // Unter einer Datei lässt sich kein Ordner anlegen.
+        let file = base.appendingPathComponent("Datei")
+        try Data([1]).write(to: file)
+        XCTAssertFalse(PhotoVault.applyBackupChoice(true, photos: photos, store: file.appendingPathComponent("Verlauf", isDirectory: true)))
+        XCTAssertEqual(try URL(fileURLWithPath: photos.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+    }
+
     func testVaultNeverLeavesItsFolder() {
         XCTAssertNil(PhotoVault.load("../Verlauf/Formwerk.store"))
         XCTAssertNil(PhotoVault.load(""))

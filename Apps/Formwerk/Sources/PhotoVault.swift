@@ -51,10 +51,19 @@ enum PhotoVault {
         try target.setResourceValues(values)
     }
 
-    /// Nach dem Umlegen des Schalters im Profil.
-    static func applyBackupChoice() {
-        try? prepare(folder, protection: .complete)
-        try? prepare(storeFolder, protection: .completeUnlessOpen)
+    /// Nimmt Fotos und Verlauf in die iPhone-Sicherung auf oder heraus. `false`: ging nicht, dann gilt weiter die bisherige Wahl.
+    @discardableResult
+    static func applyBackupChoice(_ inBackup: Bool = PhotoVault.isInBackup, photos: URL = PhotoVault.folder,
+                                  store: URL = PhotoVault.storeFolder) -> Bool {
+        do {
+            try prepare(photos, protection: .complete, inBackup: inBackup)
+            try prepare(store, protection: .completeUnlessOpen, inBackup: inBackup)
+            return true
+        } catch {
+            // Nicht nur die Hälfte umstellen.
+            try? prepare(photos, protection: .complete, inBackup: !inBackup)
+            return false
+        }
     }
 
     /// Zwischendateien (Tabelle, Teilen-Bilder) und zwischengespeicherte KI-Antworten löschen.

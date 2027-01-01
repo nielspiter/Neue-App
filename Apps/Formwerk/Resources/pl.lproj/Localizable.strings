@@ -298,6 +298,7 @@
 "profile.backup" = "Dołącz do kopii iPhone’a";
 "profile.backup.off" = "Zdjęcia i historia nie trafiają do kopii iCloud ani komputera. Po zmianie iPhone’a lub usunięciu aplikacji przepadną. Chyba że zapiszesz je w pliku w „Język, eksport, informacje prawne”.";
 "profile.backup.on" = "Zdjęcia i historia trafiają do kopii iPhone’a, a zależnie od ustawień także do iCloud.";
+"profile.backup.failed" = "Nie udało się zmienić ustawienia kopii iPhone’a, pozostaje bez zmian. Spróbuj ponownie.";
 "profile.rem.checkin" = "Przypomnij o następnym zdjęciu";
 "profile.rem.training" = "Trening o 18:00";
 "profile.rem.footer" = "Powiadomienia wysyła twój iPhone, nie serwer.";

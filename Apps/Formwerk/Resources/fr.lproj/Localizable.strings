@@ -298,6 +298,7 @@
 "profile.backup" = "Inclure dans la sauvegarde iPhone";
 "profile.backup.off" = "Photos et historique ne sont pas dans la sauvegarde iCloud ou ordinateur. Avec un nouvel iPhone ou si vous supprimez l’app, ils sont perdus. Sauf si vous les enregistrez dans un fichier sous « Langue, export, mentions légales ».";
 "profile.backup.on" = "Photos et historique font partie de la sauvegarde, et d’iCloud selon vos réglages.";
+"profile.backup.failed" = "Le réglage de la sauvegarde iPhone n’a pas pu être modifié, il reste comme avant. Réessayez.";
 "profile.rem.checkin" = "Me rappeler la prochaine photo";
 "profile.rem.training" = "Entraînement à 18 h";
 "profile.rem.footer" = "Les notifications viennent de votre iPhone, pas d’un serveur.";

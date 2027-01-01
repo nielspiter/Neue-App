@@ -298,6 +298,7 @@
 "profile.backup" = "Incluir na cópia do iPhone";
 "profile.backup.off" = "As fotos e o histórico não estão na cópia do iCloud nem do computador. Com um iPhone novo ou ao apagar a app, perdem-se. A não ser que as guarde num ficheiro em «Idioma, exportação, informação legal».";
 "profile.backup.on" = "As fotos e o histórico vão na cópia do iPhone e, conforme as definições, no seu iCloud.";
+"profile.backup.failed" = "Não foi possível alterar a opção da cópia do iPhone; fica como estava. Tente de novo.";
 "profile.rem.checkin" = "Lembrar-me da próxima foto";
 "profile.rem.training" = "Treino às 18h";
 "profile.rem.footer" = "As notificações vêm do seu iPhone, não de um servidor.";

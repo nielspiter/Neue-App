@@ -298,6 +298,7 @@
 "profile.backup" = "In iPhone-Sicherung aufnehmen";
 "profile.backup.off" = "Fotos und Verlauf sind nicht in der iCloud- oder Computer-Sicherung. Bei einem neuen iPhone oder nach dem Löschen der App sind sie weg. Außer du sicherst sie unter „Sprache, Export, Rechtliches“ als Datei.";
 "profile.backup.on" = "Fotos und Verlauf gehen mit deiner iPhone-Sicherung mit, je nach Einstellung auch in deine iCloud.";
+"profile.backup.failed" = "Die iPhone-Sicherung ließ sich nicht umstellen, es bleibt wie bisher. Versuch es noch einmal.";
 "profile.rem.checkin" = "An das nächste Foto erinnern";
 "profile.rem.training" = "Training um 18 Uhr";
 "profile.rem.footer" = "Mitteilungen kommen von deinem iPhone, nicht von einem Server.";

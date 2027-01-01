@@ -22,6 +22,7 @@ struct ProfileScreen: View {
     @State private var plannedDate: Date?
     @State private var notAllowed = false
     @State private var lockFailed = false
+    @State private var backupFailed = false
 
     var body: some View {
         NavigationStack {
@@ -34,6 +35,7 @@ struct ProfileScreen: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .alert(T("lock.failed"), isPresented: $lockFailed) { Button(T("common.ok")) {} }
+        .alert(T("profile.backup.failed"), isPresented: $backupFailed) { Button(T("common.ok")) {} }
         .task { await refresh() }
         .task { await core.purchases.loadProducts() }
         .onChange(of: scenePhase) { _, phase in
@@ -74,7 +76,10 @@ struct ProfileScreen: View {
             row { Toggle(T("profile.lock"), isOn: Binding(get: { lock.isOn }, set: { on in
                 Task { if !(await lock.set(on)) { lockFailed = true } }
             })) }
-            row { Toggle(T("profile.backup"), isOn: $inBackup) }
+            // Erst umstellen, dann anzeigen: Sonst verließe man sich auf eine Sicherung, in der die Fotos fehlen.
+            row { Toggle(T("profile.backup"), isOn: Binding(get: { inBackup }, set: { on in
+                if PhotoVault.applyBackupChoice(on) { inBackup = on } else { backupFailed = true }
+            })) }
             if let plan = planStore.plan {
                 row { rhythmMenu(plan) }
             }

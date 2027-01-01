@@ -298,6 +298,7 @@
 "profile.backup" = "Meenemen in iPhone-reservekopie";
 "profile.backup.off" = "Foto’s en geschiedenis zitten niet in je iCloud- of computerreservekopie. Bij een nieuwe iPhone of na het verwijderen van de app zijn ze weg. Behalve als je ze als bestand bewaart via ‘Taal, export, juridisch’.";
 "profile.backup.on" = "Foto’s en geschiedenis gaan mee in je iPhone-reservekopie, en in je iCloud als je die gebruikt.";
+"profile.backup.failed" = "De instelling voor de iPhone-reservekopie kon niet worden gewijzigd en blijft zoals die was. Probeer het opnieuw.";
 "profile.rem.checkin" = "Herinner me aan de volgende foto";
 "profile.rem.training" = "Training om 18 uur";
 "profile.rem.footer" = "Meldingen komen van je iPhone, niet van een server.";
