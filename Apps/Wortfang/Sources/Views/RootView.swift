@@ -101,7 +101,11 @@ struct RootView: View {
         // Nach einer Runde: Sind die meisten Wörter geübt, kommen die nächsten Szenen dazu.
         .onChange(of: store.rundenTage.count) { _, _ in startpaket(target) }
         // Neuer Tag oder andere Zeitzone: beim Öffnen, um Mitternacht und nach dem Umstellen der Uhr.
-        .onChange(of: scenePhase) { _, phase in if phase == .active { neuerStand() } }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            neuerStand()
+            store.nachholen()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
             neuerStand()
         }
@@ -109,15 +113,11 @@ struct RootView: View {
             .receive(on: DispatchQueue.main)) { _ in
             neuerStand()
         }
-        .alert(store.speicherfehler ? T("store.failed.title") : T("store.damaged.title"), isPresented: Binding(
-            get: { store.speicherfehler || store.beschaedigt },
-            set: { if !$0 { store.hinweisGelesen() } }
-        )) {
-            Button(T("common.close"), role: .cancel) {}
-        } message: {
-            Text(store.speicherfehler ? T("store.failed.body") : T("store.damaged.body"))
-        }
+        .onChange(of: brauchtHinweis, initial: true) { _, braucht in if braucht { Speicherhinweis.zeigen(store) } }
     }
+
+    /// Nicht mitten in der Runde: Dort käme er nach jeder Antwort wieder. Danach sofort.
+    private var brauchtHinweis: Bool { runde == nil && (store.speicherfehler || store.beschaedigt) }
 
     /// Nach dem Sichern: ein Knopf für eine kurze Übung mit genau diesen Wörtern, wegtippbar.
     private var jetztUeben: some View {

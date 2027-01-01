@@ -278,7 +278,7 @@
 "reminder.denied" = "Mitteilungen sind für Pictolex ausgeschaltet. Ohne sie kann die App dich nicht erinnern.";
 "reminder.openSettings" = "iPhone-Einstellungen öffnen";
 "store.failed.title" = "Nicht gesichert";
-"store.failed.body" = "Die letzte Änderung konnte nicht gesichert werden. Vielleicht ist der Speicher deines iPhones voll.";
+"store.failed.body" = "Die letzte Änderung konnte nicht gesichert werden. Vielleicht ist der Speicher deines iPhones voll. Mach etwas Platz frei und öffne Pictolex wieder, dann wird sie gesichert. Beende die App bis dahin nicht.";
 "store.damaged.title" = "Lernstand nicht lesbar";
 "store.damaged.body" = "Die Datei mit deinen Wörtern ist beschädigt. Sie bleibt als Sicherung auf dem iPhone, die App beginnt neu.";
 

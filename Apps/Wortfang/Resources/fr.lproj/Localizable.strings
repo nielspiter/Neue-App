@@ -278,7 +278,7 @@
 "reminder.denied" = "Les notifications sont désactivées pour Pictolex. Sans elles, l’app ne peut pas te faire de rappel.";
 "reminder.openSettings" = "Ouvrir les réglages de l’iPhone";
 "store.failed.title" = "Non enregistré";
-"store.failed.body" = "La dernière modification n’a pas pu être enregistrée. Le stockage de ton iPhone est peut-être plein.";
+"store.failed.body" = "La dernière modification n’a pas pu être enregistrée. Le stockage de ton iPhone est peut-être plein. Libère un peu d’espace et reviens dans Pictolex, elle sera alors enregistrée. Ne ferme pas l’app d’ici là.";
 "store.damaged.title" = "Progression illisible";
 "store.damaged.body" = "Le fichier contenant tes mots est endommagé. Il reste sur l’iPhone comme sauvegarde et l’app repart de zéro.";
 

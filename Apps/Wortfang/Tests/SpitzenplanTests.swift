@@ -29,6 +29,29 @@ final class SpitzenplanTests: XCTestCase {
         let szene = store.addScene(title: "Küche", language: "it", words: [wort("piatto")], image: bild)
         XCTAssertNil(szene.photoFile)
         XCTAssertTrue(store.speicherfehler)
+        // Wieder Platz: Bei der Rückkehr in die App kommt das Foto doch noch dazu.
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("Fotos"))
+        store.nachholen()
+        XCTAssertFalse(store.speicherfehler)
+        XCTAssertNotNil(WortSpeicher(folder: folder).scene(id: szene.id)?.photoFile)
+    }
+
+    /// Nicht gesicherte Wörter kommen bei der Rückkehr in die App nach, auch wenn der Hinweis schon weggetippt ist.
+    func testUnsavedWordsAreSavedOnReturn() throws {
+        let folder = ordner()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let store = WortSpeicher(folder: folder)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        let szene = store.addScene(title: "Küche", language: "it", words: [wort("piatto")], image: nil)
+        XCTAssertTrue(store.speicherfehler)
+        store.hinweisGelesen()
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        store.nachholen()
+        XCTAssertFalse(store.speicherfehler)
+        XCTAssertNotNil(WortSpeicher(folder: folder).scene(id: szene.id))
     }
 
     /// Lässt sich das Löschen einer Szene nicht sichern, bleibt ihr Foto liegen.

@@ -278,7 +278,7 @@
 "reminder.denied" = "Notifications are off for Pictolex. Without them the app can’t remind you.";
 "reminder.openSettings" = "Open iPhone Settings";
 "store.failed.title" = "Not saved";
-"store.failed.body" = "The last change could not be saved. Your iPhone storage may be full.";
+"store.failed.body" = "The last change could not be saved. Your iPhone storage may be full. Free up some space and come back to Pictolex, then it will be saved. Don’t close the app until then.";
 "store.damaged.title" = "Progress can’t be read";
 "store.damaged.body" = "The file with your words is damaged. It stays on your iPhone as a backup, and the app starts fresh.";
 

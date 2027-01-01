@@ -278,7 +278,7 @@
 "reminder.denied" = "As notificações estão desligadas para o Pictolex. Sem elas, a app não te pode lembrar.";
 "reminder.openSettings" = "Abrir as definições do iPhone";
 "store.failed.title" = "Não guardado";
-"store.failed.body" = "Não foi possível guardar a última alteração. Talvez o armazenamento do iPhone esteja cheio.";
+"store.failed.body" = "Não foi possível guardar a última alteração. Talvez o armazenamento do iPhone esteja cheio. Liberta algum espaço e volta ao Pictolex; ela será então guardada. Até lá, não feches a app.";
 "store.damaged.title" = "Progresso ilegível";
 "store.damaged.body" = "O ficheiro com as tuas palavras está danificado. Fica no iPhone como cópia e a app começa do início.";
 

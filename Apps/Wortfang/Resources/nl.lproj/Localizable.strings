@@ -278,7 +278,7 @@
 "reminder.denied" = "Meldingen staan uit voor Pictolex. Zonder meldingen kan de app je niet herinneren.";
 "reminder.openSettings" = "iPhone-instellingen openen";
 "store.failed.title" = "Niet opgeslagen";
-"store.failed.body" = "De laatste wijziging kon niet worden opgeslagen. Misschien is de opslag van je iPhone vol.";
+"store.failed.body" = "De laatste wijziging kon niet worden opgeslagen. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en ga terug naar Pictolex, dan wordt ze opgeslagen. Sluit de app tot die tijd niet af.";
 "store.damaged.title" = "Voortgang niet leesbaar";
 "store.damaged.body" = "Het bestand met je woorden is beschadigd. Het blijft als reservekopie op je iPhone en de app begint opnieuw.";
 

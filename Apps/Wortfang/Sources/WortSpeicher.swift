@@ -39,6 +39,10 @@ final class WortSpeicher {
     /// Nach „Alle Daten löschen“ legt erst der nächste Start des Hauptbereichs das Startpaket wieder an.
     @ObservationIgnored private var geloescht = false
     @ObservationIgnored private let bilder = NSCache<NSString, UIImage>()
+    /// Das letzte Sichern ist misslungen; der Stand liegt nur im Arbeitsspeicher, bis `nachholen` es schafft.
+    @ObservationIgnored private var ungesichert = false
+    /// Fotos, die sich nicht schreiben ließen, je Szene.
+    @ObservationIgnored private var offeneFotos: [UUID: Data] = [:]
 
     private var file: URL { folder.appendingPathComponent("wortfang.json") }
     private var photoFolder: URL { folder.appendingPathComponent("Fotos", isDirectory: true) }
@@ -79,6 +83,31 @@ final class WortSpeicher {
         verankere(calendar: calendar)
         let heute = Kalendertag.text(now, calendar: calendar)
         if heute != tag { tag = heute }
+    }
+
+    /// Bei der Rückkehr in die App: noch einmal sichern, was vorher nicht ging (der Nutzer hat vielleicht Platz geschaffen).
+    func nachholen() {
+        guard gelesen, ungesichert || !offeneFotos.isEmpty else { return }
+        for (id, data) in offeneFotos {
+            guard let index = scenes.firstIndex(where: { $0.id == id }) else { offeneFotos[id] = nil; continue }
+            guard let name = schreibeFoto(data) else { continue }
+            scenes[index].photoFile = name
+            offeneFotos[id] = nil
+        }
+        save()
+        if !offeneFotos.isEmpty { speicherfehler = true }
+    }
+
+    /// Name der Datei; `nil`, wenn das iPhone sie nicht schreiben konnte.
+    private func schreibeFoto(_ data: Data) -> String? {
+        let name = UUID().uuidString + ".jpg"
+        do {
+            try FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)
+            try data.write(to: photoFolder.appendingPathComponent(name), options: .atomic)
+            return name
+        } catch {
+            return nil
+        }
     }
 
     private func verankere(calendar: Calendar = TextLanguage.calendar) {
@@ -246,16 +275,10 @@ final class WortSpeicher {
     func addScene(title: String, language: String, words: [WordCard], image: UIImage?, zeilen: [TextLine] = [],
                   frei: [[Double]]? = nil, now: Date = CoreClock.now) -> SceneEntry {
         var photoName: String?
-        var fotoFehlt = false
+        var offen: Data?
         if let image, let data = Self.jpeg(image) {
-            try? FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)
-            let name = UUID().uuidString + ".jpg"
-            do {
-                try data.write(to: photoFolder.appendingPathComponent(name), options: .atomic)
-                photoName = name
-            } catch {
-                fotoFehlt = true
-            }
+            photoName = schreibeFoto(data)
+            if photoName == nil { offen = data }
         }
         let scene = SceneEntry(title: title.trimmingCharacters(in: .whitespacesAndNewlines), language: language, date: now,
                                photoFile: photoName, symbol: "camera", words: mitStand(words, language: language),
@@ -263,7 +286,10 @@ final class WortSpeicher {
         scenes.append(scene)
         save()
         // Erst nach dem Sichern melden: Das geglückte Sichern der Wörter nähme die Meldung sonst gleich wieder weg.
-        if fotoFehlt { speicherfehler = true }
+        if let offen {
+            offeneFotos[scene.id] = offen
+            speicherfehler = true
+        }
         return scene
     }
 
@@ -329,6 +355,7 @@ final class WortSpeicher {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
         let foto = scenes[index].photoFile
         scenes.remove(at: index)
+        offeneFotos[id] = nil
         save()
         // Das Foto geht erst, wenn die Szene wirklich weg ist: Sonst käme sie beim nächsten Öffnen ohne Foto zurück.
         if let foto, !speicherfehler {
@@ -471,6 +498,8 @@ final class WortSpeicher {
         rundenSprachen = []
         angefangen = []
         geliefert = [:]
+        offeneFotos = [:]
+        ungesichert = false
         bilder.removeAllObjects()
         let inhalt = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for datei in inhalt { try? FileManager.default.removeItem(at: datei) }
@@ -588,8 +617,10 @@ final class WortSpeicher {
                                                        geliefert: geliefert.isEmpty ? nil : geliefert.mapValues { $0.sorted() }))
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            ungesichert = false
             if speicherfehler { speicherfehler = false }
         } catch {
+            ungesichert = true
             speicherfehler = true
         }
     }

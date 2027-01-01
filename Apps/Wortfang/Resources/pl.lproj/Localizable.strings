@@ -278,7 +278,7 @@
 "reminder.denied" = "Powiadomienia dla Pictolex są wyłączone. Bez nich aplikacja nie może ci przypominać.";
 "reminder.openSettings" = "Otwórz ustawienia iPhone’a";
 "store.failed.title" = "Nie zapisano";
-"store.failed.body" = "Nie udało się zapisać ostatniej zmiany. Być może pamięć iPhone’a jest pełna.";
+"store.failed.body" = "Nie udało się zapisać ostatniej zmiany. Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i wróć do Pictolex, wtedy zmiana zostanie zapisana. Do tego czasu nie zamykaj aplikacji.";
 "store.damaged.title" = "Nie można odczytać postępów";
 "store.damaged.body" = "Plik z twoimi słowami jest uszkodzony. Zostaje na iPhonie jako kopia, a aplikacja zaczyna od nowa.";
 
