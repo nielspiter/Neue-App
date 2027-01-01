@@ -315,8 +315,11 @@
 "result.more.care" = "Zobacz pielęgnację";
 "result.water" = "Podlewać co %d dni";
 "result.water.one" = "Podlewać codziennie";
+"save.difference" = "Ogród: z planem podlewania. Zielnik: bez planu.";
 "save.failed.body" = "Być może brakuje miejsca. Zwolnić trochę pamięci i spróbować ponownie.";
 "save.failed.title" = "Nie zapisano";
+"save.garden.what" = "Z planem podlewania";
+"save.herbar.what" = "Tylko jako znalezisko, bez planu podlewania";
 "delete.failed" = "Nie udało się usunąć. Wszystko nadal jest na miejscu. Spróbować ponownie.";
 "scan.button" = "Rozpoznaj";
 "scan.extra.bark" = "Kora, owoc";

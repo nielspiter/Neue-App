@@ -62,7 +62,7 @@ struct RootView: View {
             refreshDay()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in refreshDay() }
-        .fullScreenCover(isPresented: $showScan, onDismiss: offerAfterFirstResult) { plantFlow.modifier(WholeWords()) }
+        .fullScreenCover(isPresented: $showScan, onDismiss: offerAfterFirstResult) { plantFlow.modifier(WholeWords()).modifier(SteadyTop()) }
         .fullScreenCover(isPresented: $showDoctor) { doctorFlow.modifier(WholeWords()) }
         .reviewPrompt(core: core, isBusy: showScan || showDoctor)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -399,5 +399,15 @@ extension Diagnosis {
     var rejection: ScanRejection? {
         if isArtificial { return ScanRejection(title: T("reject.fake.title"), tip: T("reject.fake.tip")) }
         return isUsable ? nil : ScanRejection(title: T("reject.none.title"), tip: shown.tip.isEmpty ? T("reject.none.tip") : shown.tip)
+    }
+}
+
+/// Neue Gestaltung: Die Statusleiste bleibt von der Kamera bis zum Ergebnis ausgeblendet. Kommt sie dazwischen zurück, rutscht auf iPhones
+/// mit Home-Taste die ganze Seite um ihre Höhe nach unten, und die unteren Knöpfe sind angeschnitten.
+private struct SteadyTop: ViewModifier {
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    func body(content: Content) -> some View {
+        if LookVariant.shown(lookRaw) == .bold { content.statusBarHidden() } else { content }
     }
 }

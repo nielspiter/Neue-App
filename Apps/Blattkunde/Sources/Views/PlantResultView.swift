@@ -248,7 +248,7 @@ struct PlantResultView: View {
                         Color.clear.onChange(of: box.frame(in: .global).minY, initial: true) { _, now in barTop = now }
                     }
                 }
-                .bottomBarBackground(fades: fadesBar)
+                .bottomBarBackground(fades: fadesBar, height: 12)
         } else if !isScrolled {
             moreBelow
         }
@@ -262,31 +262,38 @@ struct PlantResultView: View {
                     Label(onAddPhoto == nil ? T("more.button") : UnsurePlant.photoButton(analysis.needMore), systemImage: "camera")
                 }
                 .buttonStyle(BlockButtonStyle())
-                Text(photoNote)
-                    .font(HerbFont.scaled(15))
-                    .foregroundStyle(Herb.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.top, 8)
+                barNote(photoNote)
             } else {
                 Button(action: addToGarden) { Text(T("result.garden")) }
                     .buttonStyle(BlockButtonStyle())
+                // Ohne Gießabstand hätte auch der Garten keinen Plan.
+                if raw.care.waterEveryDays > 0 { barNote(T("save.difference")) }
             }
-            // Als Paar in der Mitte unter dem Knopf, nicht an den Rändern. Passen beide nicht nebeneinander, stehen sie untereinander.
+            // Zweite Stufe ist das Sichern als helle Pille, dritte der Sprung zur Pflege. Passen beide nicht nebeneinander, stehen sie
+            // untereinander.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 32) {
+                HStack(spacing: 16) {
                     saveLink.fixedSize()
                     careJump(reader).fixedSize()
                 }
-                VStack(spacing: 0) {
+                VStack(spacing: 4) {
                     saveLink
                     careJump(reader)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 4)
+            .padding(.top, 10)
         }
+    }
+
+    private func barNote(_ text: String) -> some View {
+        Text(text)
+            .font(HerbFont.scaled(15))
+            .foregroundStyle(Herb.mute)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.top, 8)
     }
 
     /// Ergänzen ist frei; „Neu aufnehmen“ zählt, und der Knopf nennt den fehlenden Teil dann nicht.
@@ -295,18 +302,26 @@ struct PlantResultView: View {
         return T("more.title", partName(analysis.needMore)) + ". " + T("unsure.counts")
     }
 
-    /// Sicher bestimmt: „Nur ins Herbar“. Sonst öffnet sich die Wahl zwischen Garten und Herbar.
+    /// Sicher bestimmt: „Nur ins Herbar“. Sonst öffnet sich die Wahl zwischen Garten und Herbar, je mit einem Satz zum Unterschied.
     @ViewBuilder private var saveLink: some View {
         if analysis.asksForMorePhotos {
             Menu {
-                Button { addToGarden() } label: { Label(T("result.garden"), systemImage: "drop") }
-                Button { save(inGarden: false) } label: { Label(T("result.herbar"), systemImage: "leaf") }
+                Button { addToGarden() } label: {
+                    Text(T("result.garden"))
+                    if raw.care.waterEveryDays > 0 { Text(T("save.garden.what")) }
+                    Image(systemName: "drop")
+                }
+                Button { save(inGarden: false) } label: {
+                    Text(T("result.herbar"))
+                    Text(T("save.herbar.what"))
+                    Image(systemName: "leaf")
+                }
             } label: {
-                linkLabel(T("unsure.save"))
+                pillLabel(T("unsure.save"))
             }
             .menuOrder(.fixed)
         } else {
-            Button { save(inGarden: false) } label: { linkLabel(T("result.herbar")) }
+            Button { save(inGarden: false) } label: { pillLabel(T("result.herbar")) }
                 .buttonStyle(.plain)
         }
     }
@@ -323,12 +338,22 @@ struct PlantResultView: View {
         .buttonStyle(.plain)
     }
 
-    private func linkLabel(_ title: String, symbol: String? = nil) -> some View {
+    private func pillLabel(_ title: String) -> some View {
+        Text(title)
+            .font(HerbFont.scaled(17, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Herb.ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .background(Herb.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(Rectangle())
+    }
+
+    private func linkLabel(_ title: String, symbol: String) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(HerbFont.scaled(17, weight: .semibold)).multilineTextAlignment(.center)
-            if let symbol {
-                Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true)
-            }
+            Text(title).font(HerbFont.scaled(17)).multilineTextAlignment(.center)
+            Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true)
         }
         .foregroundStyle(Herb.jade)
         .frame(minHeight: 44)
@@ -607,15 +632,16 @@ struct PlantResultView: View {
 extension View {
     /// Ruhige Fläche unter festen Knöpfen mit kurzem weichem Übergang nach oben: Inhalt läuft aus, statt als halbe Zeile abzubrechen.
     /// `fades: false` = darüber endet eine Fläche genau an den Knöpfen, nichts läuft darunter durch.
-    func bottomBarBackground(fades: Bool = true) -> some View {
+    /// `height`: Höhe des Übergangs.
+    func bottomBarBackground(fades: Bool = true, height: CGFloat = 24) -> some View {
         background {
             VStack(spacing: 0) {
                 LinearGradient(colors: [Herb.sheet.opacity(0), Herb.sheet], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
+                    .frame(height: height)
                     .opacity(fades ? 1 : 0)
                 Herb.sheet
             }
-            .padding(.top, -24)
+            .padding(.top, -height)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }

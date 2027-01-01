@@ -3,23 +3,52 @@ import PhotoCore
 
 /// Zeile mit Hörer: öffnet die Nummern für das eigene Land.
 struct PoisonHelpRow: View {
-    /// Weiß auf dem orangeroten Warnfeld, sonst Warnschrift.
-    var color: Color = Herb.warn
+    /// Auf dem orangeroten Warnfeld ein heller Knopf, sonst eine Zeile in Warnschrift.
+    var onWarning = false
     @State private var showsHelp = false
 
     var body: some View {
         Button { showsHelp = true } label: {
-            Label(T("poison.open"), systemImage: "phone")
-                .font(HerbFont.scaled(17, weight: .semibold))
-                .foregroundStyle(color)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            if onWarning { filled } else { line }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("poison.open")
         .sheet(isPresented: $showsHelp) { PoisonHelpView() }
+    }
+
+    private var line: some View {
+        Label(T("poison.open"), systemImage: "phone")
+            .font(HerbFont.scaled(17, weight: .semibold))
+            .foregroundStyle(Herb.warn)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+
+    /// Hell wie dunkel Orangerot auf Weiß, damit der Anruf auf dem Warnfeld nicht wie eine weitere Textzeile aussieht.
+    private var filled: some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        return ViewThatFits(in: .horizontal) {
+            call(17).lineLimit(1)
+            call(16).lineLimit(1)
+            call(17).fixedSize(horizontal: false, vertical: true)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .foregroundStyle(Herb.toxic)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(Color.white, in: shape)
+        .contentShape(shape)
+    }
+
+    private func call(_ size: CGFloat) -> some View {
+        Adaptive(spacing: 7) {
+            Image(systemName: "phone.fill").accessibilityHidden(true)
+            Text(T("poison.open")).multilineTextAlignment(.leading)
+        }
+        .font(HerbFont.scaled(size, weight: .semibold))
     }
 }
 

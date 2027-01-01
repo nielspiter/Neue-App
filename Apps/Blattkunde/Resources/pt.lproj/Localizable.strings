@@ -315,8 +315,11 @@
 "result.more.care" = "Ver cuidados";
 "result.water" = "Regar a cada %d dias";
 "result.water.one" = "Regar todos os dias";
+"save.difference" = "Jardim: com plano de rega. Herbário: sem plano.";
 "save.failed.body" = "O armazenamento pode estar cheio. Liberte espaço e tente novamente.";
 "save.failed.title" = "Não foi guardado";
+"save.garden.what" = "Com plano de rega";
+"save.herbar.what" = "Só como achado, sem plano de rega";
 "delete.failed" = "Não foi possível apagar. Ainda está tudo aí. Tente novamente.";
 "scan.button" = "Identificar";
 "scan.extra.bark" = "Casca, fruto";

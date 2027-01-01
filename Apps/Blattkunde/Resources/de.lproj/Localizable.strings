@@ -315,8 +315,11 @@
 "result.more.care" = "Pflege ansehen";
 "result.water" = "Alle %d Tage gießen";
 "result.water.one" = "Jeden Tag gießen";
+"save.difference" = "Garten: mit Gießplan. Herbar: nur als Fund.";
 "save.failed.body" = "Vielleicht ist der Speicher voll. Schaffen Sie etwas Platz und versuchen Sie es noch einmal.";
 "save.failed.title" = "Nicht gesichert";
+"save.garden.what" = "Mit Gießplan";
+"save.herbar.what" = "Nur als Fund, ohne Gießplan";
 "delete.failed" = "Löschen hat nicht geklappt. Es ist noch alles da. Versuchen Sie es noch einmal.";
 "scan.button" = "Bestimmen";
 "scan.extra.bark" = "Rinde, Frucht";

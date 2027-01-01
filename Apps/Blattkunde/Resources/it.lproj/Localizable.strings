@@ -315,8 +315,11 @@
 "result.more.care" = "Vedi le cure";
 "result.water" = "Annaffiare ogni %d giorni";
 "result.water.one" = "Annaffiare ogni giorno";
+"save.difference" = "Giardino: con piano di annaffiatura. Erbario: senza.";
 "save.failed.body" = "Forse lo spazio è esaurito. Liberi un po' di spazio e riprovi.";
 "save.failed.title" = "Non salvato";
+"save.garden.what" = "Con un piano di annaffiatura";
+"save.herbar.what" = "Solo come scoperta, senza piano di annaffiatura";
 "delete.failed" = "Eliminazione non riuscita. È ancora tutto al suo posto. Riprovi.";
 "scan.button" = "Identifica";
 "scan.extra.bark" = "Corteccia, frutto";

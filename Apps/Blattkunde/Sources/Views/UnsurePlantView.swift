@@ -49,7 +49,8 @@ enum UnsurePlant {
     }
 }
 
-/// Ein Warnfeld über die ganze Breite: wie giftig behandeln, für wen nichts bekannt ist, fernhalten, und wo man anruft.
+/// Ein Warnfeld über die ganze Breite in drei Stufen: groß „wie giftig behandeln“, darunter in einer Schrift für wen nichts bekannt ist,
+/// fernhalten und Hilfe holen, dann wo man anruft als heller Knopf.
 /// Weiß auf Orangerot, hell wie dunkel gleich, wie „giftig“ im Giftfeld.
 struct UnsureWarning: View {
     let toxicity: Toxicity
@@ -57,28 +58,35 @@ struct UnsureWarning: View {
     @AppStorage(Household.revisionKey) private var householdRevision = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "exclamationmark.triangle").font(HerbFont.scaled(20, weight: .semibold)).accessibilityHidden(true)
-                Text(T("unsure.treat")).font(HerbFont.scaled(24, weight: .semibold)).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 6) {
+            // Bei sehr großer Schrift steht das Zeichen darüber: So bleibt „behandeln“ ganz.
+            Adaptive(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill").font(HerbFont.scaled(20, weight: .semibold)).accessibilityHidden(true)
+                Text(T("unsure.treat")).font(HerbFont.scaled(24, weight: .bold)).accessibilityAddTraits(.isHeader)
             }
-            // Je Aussage eine Zeile; das Wichtigste, das Fernhalten, steht fett.
             VStack(alignment: .leading, spacing: 4) {
-                if let unknown = UnsurePlant.unknownLine(toxicity) { Text(unknown).font(HerbFont.scaled(17)) }
-                Text(T("unsure.away")).font(HerbFont.scaled(17, weight: .semibold))
-                Text(T("tox.band.help")).font(HerbFont.scaled(17))
+                who
+                Text(T("tox.band.help"))
             }
+            .font(HerbFont.scaled(17))
             .accessibilityElement(children: .combine)
-            PoisonHelpRow(color: .white)
+            PoisonHelpRow(onWarning: true).padding(.top, 6)
         }
         .modifier(WholeWords(always: true))
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(.white)
         .padding(.horizontal, 20)
         .padding(.top, 14)
-        .padding(.bottom, 6)
+        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Herb.toxic)
         .id(householdRevision)
+    }
+
+    /// „Unbekannt für Katze, Hund und Kinder. Bitte fernhalten.“ Das Fernhalten steht fett.
+    private var who: Text {
+        let away: Text = Text(T("unsure.away")).fontWeight(.semibold)
+        guard let unknown = UnsurePlant.unknownLine(toxicity) else { return away }
+        return Text(unknown + " ") + away
     }
 }

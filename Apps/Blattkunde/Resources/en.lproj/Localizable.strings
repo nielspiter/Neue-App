@@ -315,8 +315,11 @@
 "result.more.care" = "See care";
 "result.water" = "Water every %d days";
 "result.water.one" = "Water every day";
+"save.difference" = "Garden: with a watering plan. Herbarium: find only.";
 "save.failed.body" = "Your storage may be full. Free up some space and try again.";
 "save.failed.title" = "Not saved";
+"save.garden.what" = "With a watering plan";
+"save.herbar.what" = "As a find, no watering plan";
 "delete.failed" = "Deleting did not work. Everything is still there. Please try again.";
 "scan.button" = "Identify";
 "scan.extra.bark" = "Bark, fruit";

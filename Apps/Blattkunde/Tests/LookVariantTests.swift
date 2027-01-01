@@ -68,7 +68,7 @@ final class LookVariantTests: XCTestCase {
         let safe = Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "")
         XCTAssertNil(UnsurePlant.unknownLine(safe, members: []))
         // Fernhalten und Hilfe holen sind eigene Zeilen und in jeder Sprache da.
-        for key in ["unsure.away", "tox.band.help", "unsure.treat"] {
+        for key in ["unsure.away", "tox.band.help", "unsure.treat", "poison.open", "save.difference", "save.garden.what", "save.herbar.what"] {
             XCTAssertNotEqual(T(key), key)
             XCTAssertFalse(T(key).isEmpty)
         }

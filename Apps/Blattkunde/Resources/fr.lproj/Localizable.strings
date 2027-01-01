@@ -315,8 +315,11 @@
 "result.more.care" = "Voir l'entretien";
 "result.water" = "Arroser tous les %d jours";
 "result.water.one" = "Arroser tous les jours";
+"save.difference" = "Jardin : avec plan d'arrosage. Herbier : sans.";
 "save.failed.body" = "L'espace de stockage est peut-être plein. Libérez de la place et réessayez.";
 "save.failed.title" = "Non enregistré";
+"save.garden.what" = "Avec un plan d'arrosage";
+"save.herbar.what" = "Comme trouvaille, sans plan d'arrosage";
 "delete.failed" = "La suppression a échoué. Tout est encore là. Réessayez.";
 "scan.button" = "Identifier";
 "scan.extra.bark" = "Écorce, fruit";

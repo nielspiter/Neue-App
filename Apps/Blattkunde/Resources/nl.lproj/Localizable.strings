@@ -315,8 +315,11 @@
 "result.more.care" = "Verzorging bekijken";
 "result.water" = "Om de %d dagen water geven";
 "result.water.one" = "Elke dag water geven";
+"save.difference" = "Tuin: met gietschema. Herbarium: zonder.";
 "save.failed.body" = "Misschien is de opslag vol. Maak wat ruimte vrij en probeer het opnieuw.";
 "save.failed.title" = "Niet bewaard";
+"save.garden.what" = "Met gietschema";
+"save.herbar.what" = "Alleen als vondst, zonder gietschema";
 "delete.failed" = "Verwijderen is niet gelukt. Alles is er nog. Probeer het opnieuw.";
 "scan.button" = "Herkennen";
 "scan.extra.bark" = "Schors, vrucht";
