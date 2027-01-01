@@ -794,6 +794,10 @@
 "act.little" = "Nur wenig davon";
 "act.caffeine" = "Koffein mitzählen";
 "result.ok.answered" = "Mit deinen Antworten bleibt nichts Auffälliges. Was das Foto nicht zeigt, steht unten bei den Zutaten.";
+"result.ok.found" = "In diesem Bild nichts Auffälliges gefunden.";
+"result.ok.found.answered" = "Mit deinen Antworten bleibt nichts Auffälliges.";
+"result.ok.limit" = "Ein Foto zeigt nicht alles, zum Beispiel ob etwas ganz durchgegart ist.";
+"result.ok.limit.check" = "Was das Foto nicht zeigt, steht unter „Selbst prüfen“.";
 "urgent.title" = "Wann sofort anrufen?";
 "urgent.number" = "Nummer deiner Klinik oder Hebamme";
 "urgent.number.footer" = "Trag sie jetzt ein, dann reicht später ein Tipp. Sie bleibt auf deinem iPhone.";

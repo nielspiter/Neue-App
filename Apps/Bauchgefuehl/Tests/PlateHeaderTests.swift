@@ -13,8 +13,8 @@ final class PlateHeaderTests: XCTestCase {
         XCTAssertFalse(PlateSize.isSmall(0), "noch nicht gemessen")
         let sizes: [CGFloat] = [647, 728, 759, 810, 860].map { PlateSize.plate($0) }
         XCTAssertEqual(sizes, sizes.sorted())
-        XCTAssertEqual(PlateSize.plate(810), 196)
-        XCTAssertEqual(PlateSize.plate(2000), 200)
+        XCTAssertEqual(PlateSize.plate(810), 168)
+        XCTAssertEqual(PlateSize.plate(2000), 180)
     }
 
     /// Der Teller hält Abstand zur Uhr und zu den Tasten, nimmt höchstens ein Drittel der Seite und lässt dem Namen Platz.
@@ -67,6 +67,17 @@ final class PlateHeaderTests: XCTestCase {
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
             let short = try XCTUnwrap(texts["todo.answer.short"], code)
             XCTAssertTrue(texts["todo.answer"]?.hasSuffix(short) == true && !short.isEmpty, code)
+        }
+    }
+
+    /// „Passt“ verweist nur auf „Selbst prüfen“, und der Name des Abschnitts stimmt in jeder Sprache wörtlich.
+    func testFittingPointsToTheRealSection() throws {
+        for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
+            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            let title = try XCTUnwrap(texts["result.check.title"], code)
+            XCTAssertTrue(texts["result.ok.limit.check"]?.contains(title) == true, code)
+            for key in ["result.ok.found", "result.ok.found.answered", "result.ok.limit"] { XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)") }
         }
     }
 

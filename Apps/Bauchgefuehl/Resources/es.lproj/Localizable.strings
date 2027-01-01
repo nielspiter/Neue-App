@@ -794,6 +794,10 @@
 "act.little" = "Solo un poco";
 "act.caffeine" = "Contar la cafeína";
 "result.ok.answered" = "Con tus respuestas no queda nada destacable. Lo que la foto no muestra aparece abajo, en los ingredientes.";
+"result.ok.found" = "No he visto nada destacable en esta imagen.";
+"result.ok.found.answered" = "Con tus respuestas no queda nada destacable.";
+"result.ok.limit" = "Una foto no lo muestra todo, por ejemplo si algo está bien cocinado por dentro.";
+"result.ok.limit.check" = "Lo que la foto no muestra está en «Compruébalo tú».";
 "urgent.title" = "¿Cuándo llamar enseguida?";
 "urgent.number" = "Teléfono de tu hospital o matrona";
 "urgent.number.footer" = "Anótalo ahora y luego bastará un toque. Se queda en tu iPhone.";

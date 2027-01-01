@@ -794,6 +794,10 @@
 "act.little" = "Tylko trochę";
 "act.caffeine" = "Policz kofeinę";
 "result.ok.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości. Czego zdjęcie nie pokazuje, znajdziesz niżej przy składnikach.";
+"result.ok.found" = "Na tym zdjęciu nie znaleziono nic niepokojącego.";
+"result.ok.found.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości.";
+"result.ok.limit" = "Zdjęcie nie pokazuje wszystkiego, na przykład czy coś jest w pełni ugotowane lub usmażone.";
+"result.ok.limit.check" = "Czego zdjęcie nie pokazuje, znajdziesz w części „Sprawdź sama”.";
 "urgent.title" = "Kiedy od razu dzwonić?";
 "urgent.number" = "Numer szpitala lub położnej";
 "urgent.number.footer" = "Wpisz go teraz, potem wystarczy jedno dotknięcie. Zostaje na twoim iPhonie.";

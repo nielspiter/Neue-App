@@ -10,9 +10,9 @@ enum PlateSize {
 
     static func plate(_ height: CGFloat) -> CGFloat {
         guard height > 0 else { return 160 }
-        if isSmall(height) { return height < 660 ? 124 : 140 }
-        let grown: CGFloat = 196 + (height - 810) * 0.6
-        return min(200, max(164, grown))
+        if isSmall(height) { return height < 660 ? 112 : 128 }
+        let grown: CGFloat = 168 + (height - 810) * 0.4
+        return min(180, max(148, grown))
     }
 
     /// Weißer Rand um das Foto.
@@ -64,6 +64,10 @@ private struct DishName: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
+            // Kurze Namen so groß wie die Frage darunter: Sie stehen als eigene Überschrift neben dem Teller.
+            if name.count <= 24 {
+                lines(22).frame(minWidth: widest(22), idealWidth: widest(22), maxWidth: .infinity, alignment: .leading)
+            }
             lines(17).frame(minWidth: widest(17), idealWidth: widest(17), maxWidth: .infinity, alignment: .leading)
             lines(15).frame(minWidth: widest(15), idealWidth: widest(15), maxWidth: .infinity, alignment: .leading)
             lines(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -77,22 +81,24 @@ private struct DishName: View {
                 Text(name).font(Pass.body(size, bold: true)).foregroundStyle(Pass.ink).lineLimit(3)
             }
             if !note.isEmpty {
-                Text(note).font(Pass.body(size - 3)).foregroundStyle(Pass.mute)
+                Text(note).font(Pass.body(Self.noteSize(size))).foregroundStyle(Pass.mute)
             }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Das längste Wort mit etwas Luft.
+    private static func noteSize(_ size: CGFloat) -> CGFloat { size > 17 ? 17 : size }
+
+    /// Das längste Wort mit etwas Luft; nach einem Bindestrich darf die Zeile enden.
     private func widest(_ size: CGFloat) -> CGFloat {
         let bold: CGFloat = Self.longest(name, TextMass.scaled(size), .semibold)
-        let plain: CGFloat = Self.longest(note, TextMass.scaled(size - 3), .regular)
+        let plain: CGFloat = Self.longest(note, TextMass.scaled(Self.noteSize(size)), .regular)
         return ceil(max(bold, plain) * 1.06)
     }
 
     private static func longest(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
-        let words: [String] = text.split(separator: " ").map(String.init)
+        let words: [String] = text.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map(String.init)
         return words.map { TextMass.width($0, size, weight) }.max() ?? 0
     }
 }

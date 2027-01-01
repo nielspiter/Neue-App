@@ -190,7 +190,7 @@ struct FoodResultView: View {
             Text(T("disclaimer.midwife"))
             Text(T("disclaimer.noMedication"))
         }
-        .font(Pass.body(15, relativeTo: .subheadline))
+        .font(Pass.body(17))
         .foregroundStyle(Pass.ink)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -370,10 +370,19 @@ struct CheckDetailContent: View {
         if isBold, !typeSize.isAccessibilitySize { wideBody } else { stackedBody }
     }
 
+    /// Neue Gestaltung in gewöhnlichen Schriften. Darin gibt es nur drei Stufen: das Urteil, die Frage oder den Satz, was zu tun ist (`lead`),
+    /// und alles Übrige in einer Größe (`plain`), Schutzhinweise eingeschlossen.
+    private var isWide: Bool { isBold && !typeSize.isAccessibilitySize }
+    private var plainSize: CGFloat { isSmall ? 16 : 17 }
+    private var lead: Font { Pass.head(isSmall ? 20 : 22, relativeTo: .title2) }
+    private func plain(bold: Bool = false) -> Font { Pass.body(plainSize, bold: bold) }
+    /// Text in den Zeilen der Zutaten.
+    private func rowFont(bold: Bool = false) -> Font { isWide ? plain(bold: bold) : Pass.body(15, bold: bold, relativeTo: .subheadline) }
+
     private var estimate: some View {
         Text(estimateNote)
-            .font(Pass.body(14, relativeTo: .footnote))
-            .foregroundStyle(Pass.mute)
+            .font(isWide ? plain() : Pass.body(14, relativeTo: .footnote))
+            .foregroundStyle(isWide ? Pass.ink : Pass.mute)
     }
 
     /// Neue Gestaltung: Teller, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
@@ -382,8 +391,8 @@ struct CheckDetailContent: View {
             WholeBlocks(viewport: viewport, next: next) {
                 wideHeader
                 // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
-                if hasTodo { wideBlock(isSmall ? 12 : 20) { whatToDo } }
-                if hasChecks { wideBlock(isSmall ? 10 : 16) { checks } }
+                if hasAdviceBelow { wideBlock(isSmall ? 10 : 16) { wideAdvice } }
+                if hasChecks { wideBlock(isSmall ? 12 : 20) { checks } }
                 wideBlock(isSmall ? 10 : 16) { estimate.fixedSize(horizontal: false, vertical: true) }
                 // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
                 wideBlock(24) { itemStart }
@@ -452,6 +461,21 @@ struct CheckDetailContent: View {
     }
 
     private var hasTodo: Bool { todo != nil || !safer.isEmpty }
+    /// Neue Gestaltung: Ist keine Frage offen, steht der Satz, was zu tun ist, groß gleich unter dem Risiko; darunter bleibt nur der Weg dorthin.
+    /// Bei „Passt“ folgt er auf den Grund.
+    private var leadTodo: String? { isWide && open == nil && verdict != .ok ? todo : nil }
+    private var hasAdviceBelow: Bool { !safer.isEmpty || (todo != nil && leadTodo == nil) }
+    private var saferText: String { isMenu ? T("result.menu.ask", safer) : safer }
+
+    /// „Weißt du es nicht, iss es nicht.“ und der Weg dorthin als ein Absatz.
+    private var wideAdvice: some View {
+        let key: String? = leadTodo == nil ? todo : nil
+        let rule: String = key.map { (name: String) -> String in T(name) } ?? ""
+        let gap: String = rule.isEmpty || safer.isEmpty ? "" : " "
+        let words: Text = Text(verbatim: rule + gap).fontWeight(.semibold) + Text(verbatim: safer.isEmpty ? "" : saferText).fontWeight(isSaferBold ? .semibold : .regular)
+        return words.font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
     private var hasChecks: Bool { !analysis.checkYourself.isEmpty || raisesWash }
     /// Neue Gestaltung: Fett ist nur der eine Satz, was jetzt zu tun ist. Steht er schon bei der Frage oder darüber, bleibt der Weg dorthin normal.
     private var isSaferBold: Bool { !isBold || (todo == nil && !(editable && doesNotKnow)) }
@@ -484,10 +508,10 @@ struct CheckDetailContent: View {
         if isBold {
             if hasTodo { PassRule().padding(.bottom, isSmall ? 2 : 8) }
             if !analysis.checkYourself.isEmpty {
-                Text(T("result.check.title")).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
+                Text(T("result.check.title")).font(isWide ? plain(bold: true) : Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(analysis.checkYourself.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(line).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
         } else if !analysis.checkYourself.isEmpty {
@@ -495,7 +519,7 @@ struct CheckDetailContent: View {
             lines(T("result.check.title"), analysis.checkYourself)
         }
         if raisesWash {
-            Text(T("result.wash")).font(Pass.body(16)).foregroundStyle(Pass.ink)
+            Text(T("result.wash")).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -525,7 +549,7 @@ struct CheckDetailContent: View {
     private var wideHeader: some View {
         VStack(alignment: .leading, spacing: 0) {
             PlateHeader(photo: photo, top: topInset - rise, plate: plate, name: analysis.dishName,
-                        note: isDemo ? coreText("demo.pill") : "", clearance: rise)
+                        note: isDemo ? T("paywall.example") : "", clearance: isSmall ? rise : 8)
             VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
                 VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
                     BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36])
@@ -544,7 +568,7 @@ struct CheckDetailContent: View {
     private var questionFont: Font {
         // In den größten Schriften so groß wie die Überschrift: Die Frage ist dann die Hauptsache der Seite.
         if typeSize.isAccessibilitySize { return Pass.head(26, relativeTo: .title2) }
-        return isBold ? Pass.head(22, relativeTo: .title2) : Pass.body(17)
+        return isBold ? lead : Pass.body(17)
     }
 
     private var headline: some View {
@@ -585,18 +609,21 @@ struct CheckDetailContent: View {
             if editable {
                 mainAnswers(open)
                 if doesNotKnow {
-                    Text(T("todo.ask")).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                    Text(T("todo.ask")).font(isWide ? plain(bold: true) : Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     if isBold { unsureButton(open).buttonStyle(PassOutlineStyle()) } else { unsureButton(open).buttonStyle(PassLinkStyle()) }
                 }
             }
         } else {
+            if let leadTodo {
+                Text(T(leadTodo)).font(lead).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+            }
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 if verdict == .ok {
                     Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
                 }
-                Text(reason).font(Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                Text(reason).font(isWide ? plain() : Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -651,6 +678,7 @@ struct CheckDetailContent: View {
     }
 
     private var reason: String {
+        if verdict == .ok, isBold { return okReason }
         if verdict == .ok { return answers.isEmpty ? T("result.ok.sub") : T("result.ok.answered") }
         if verdict == .caution, analysis.isListCut, open == nil { return T("result.cut") }
         // Nichts Einzelnes mehr offen, aber die Liste war nicht ganz zu lesen: das sagen, statt den alten Grund zu wiederholen.
@@ -658,6 +686,13 @@ struct CheckDetailContent: View {
         if isUnlisted, ResultHeadline.yellowItem(analysis, answers: answers) == nil, let label = SafetyRules.unknownLabelReason(analysis) { return label }
         let why = SafetyRules.reason(analysis, verdict: verdict, answers: answers)
         return analysis.containsAlcohol ? "\(T("result.alcohol")). \(why)" : why
+    }
+
+    /// Neue Gestaltung: verweist nur auf „Selbst prüfen“, wenn es diesen Abschnitt gibt. Sonst sagt der Satz selbst, was ein Foto nicht zeigt.
+    private var okReason: String {
+        let found: String = T(answers.isEmpty ? "result.ok.found" : "result.ok.found.answered")
+        let limit: String = T(analysis.checkYourself.isEmpty ? "result.ok.limit" : "result.ok.limit.check")
+        return found + " " + limit
     }
 
     // MARK: Antworten
@@ -796,7 +831,7 @@ struct CheckDetailContent: View {
     @ViewBuilder
     private var washHint: some View {
         if needsWash {
-            Text(T("result.wash")).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+            Text(T("result.wash")).font(rowFont()).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 34).padding(.bottom, 12)
         }
@@ -812,20 +847,20 @@ struct CheckDetailContent: View {
         return HStack(alignment: .top, spacing: 12) {
             VerdictDot(verdict: level, size: 18)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.name).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                Text(item.name).font(isWide ? plain(bold: true) : Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                 if isUnlisted {
-                    Text(T("ask.title")).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
+                    Text(T("ask.title")).font(rowFont()).foregroundStyle(level.color)
                 } else if level != .ok, let risk = RiskName.text(item.risk) {
-                    Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
+                    Text(risk).font(rowFont()).foregroundStyle(level.color)
                 }
-                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
+                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
                 if isUnlisted, item.name == selfCheckName { selfCheck }
                 if !item.saferOption.isEmpty, !isToldAbove(item) {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
-                        .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+                        .font(rowFont()).foregroundStyle(Pass.mute)
                 }
                 ForEach(questions, id: \.key) { question in questionRow(question) }
-                Text(table.map { T("result.from.table", $0.sourceText) } ?? T(isUnlisted ? "ask.risk" : "result.from.ai")).font(Pass.caption).foregroundStyle(Pass.mute)
+                Text(table.map { T("result.from.table", $0.sourceText) } ?? T(isUnlisted ? "ask.risk" : "result.from.ai")).font(isWide ? rowFont() : Pass.caption).foregroundStyle(Pass.mute)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -839,8 +874,8 @@ struct CheckDetailContent: View {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(SafetyRules.selfCheck) { entry in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.name).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
-                        Text(entry.detail).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                        Text(entry.name).font(rowFont(bold: true)).foregroundStyle(Pass.ink)
+                        Text(entry.detail).font(rowFont()).foregroundStyle(Pass.ink)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
@@ -849,7 +884,7 @@ struct CheckDetailContent: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)
         } label: {
-            Text(T("ask.check")).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+            Text(T("ask.check")).font(rowFont(bold: true)).foregroundStyle(Pass.ink)
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
         .tint(Pass.ink)
@@ -857,25 +892,25 @@ struct CheckDetailContent: View {
 
     @ViewBuilder
     private func questionRow(_ question: FoodQuestion) -> some View {
-        Text(question.text).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink).padding(.top, 4)
+        Text(question.text).font(rowFont(bold: true)).foregroundStyle(Pass.ink).padding(.top, 4)
         if editable {
             answerButtons(question)
         } else if let answer = answers[question.key] {
-            Text(answer ? T("answer.was.yes") : T("answer.was.no")).font(Pass.caption).foregroundStyle(Pass.mute)
+            Text(answer ? T("answer.was.yes") : T("answer.was.no")).font(isWide ? rowFont() : Pass.caption).foregroundStyle(Pass.mute)
         }
     }
 
     // MARK: Weitere Abschnitte
 
     private func title(_ text: String) -> some View {
-        Text(text).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+        Text(text).font(isWide ? plain(bold: true) : Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
     }
 
     private func lines(_ heading: String, _ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             title(heading)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(line).font(Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                Text(line).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -883,7 +918,7 @@ struct CheckDetailContent: View {
     private var labelText: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 6) {
-                Text(analysis.labelText).font(Pass.body(15, relativeTo: .subheadline)).textSelection(.enabled)
+                Text(analysis.labelText).font(rowFont()).textSelection(.enabled)
                 Text(T("result.label.hint")).font(Pass.caption).foregroundStyle(Pass.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

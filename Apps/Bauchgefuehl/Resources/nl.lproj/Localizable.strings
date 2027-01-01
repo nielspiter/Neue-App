@@ -794,6 +794,10 @@
 "act.little" = "Alleen een beetje";
 "act.caffeine" = "Cafeïne meetellen";
 "result.ok.answered" = "Met jouw antwoorden valt er niets op. Wat de foto niet laat zien, staat hieronder bij de ingrediënten.";
+"result.ok.found" = "In deze afbeelding niets bijzonders gevonden.";
+"result.ok.found.answered" = "Met jouw antwoorden valt er niets op.";
+"result.ok.limit" = "Een foto laat niet alles zien, bijvoorbeeld of iets helemaal gaar is.";
+"result.ok.limit.check" = "Wat de foto niet laat zien, staat onder ‘Zelf controleren’.";
 "urgent.title" = "Wanneer meteen bellen?";
 "urgent.number" = "Nummer van je ziekenhuis of verloskundige";
 "urgent.number.footer" = "Vul het nu in, dan is later één tik genoeg. Het blijft op je iPhone.";

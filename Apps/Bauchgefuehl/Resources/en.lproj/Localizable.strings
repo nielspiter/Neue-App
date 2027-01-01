@@ -794,6 +794,10 @@
 "act.little" = "Only a little";
 "act.caffeine" = "Count the caffeine";
 "result.ok.answered" = "With your answers, nothing stands out. What the photo does not show is listed below with the ingredients.";
+"result.ok.found" = "Nothing stands out in this picture.";
+"result.ok.found.answered" = "With your answers, nothing stands out.";
+"result.ok.limit" = "A photo can't show everything, for example whether something is cooked through.";
+"result.ok.limit.check" = "What the photo can't show is listed under “Check yourself”.";
 "urgent.title" = "When to call right away";
 "urgent.number" = "Your hospital's or midwife's number";
 "urgent.number.footer" = "Enter it now and one tap will do later. It stays on your iPhone.";
