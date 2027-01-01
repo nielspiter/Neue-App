@@ -176,7 +176,7 @@
 "drape.menu" = "Changer ou supprimer la photo";
 "drape.local" = "Cette photo reste sur l’iPhone et n’est pas transmise.";
 "drape.session" = "Votre dernier selfie. Il n’est pas conservé et disparaît à la fermeture de l’app.";
-"drape.swipe" = "Ou glisse sur le tissu pour comparer deux couleurs.";
+"drape.swipe" = "Ou glissez sur le tissu pour comparer deux couleurs.";
 "drape.pin" = "Comparer";
 "drape.unpin" = "Arrêter";
 "drape.empty.title" = "Des tissus sous votre visage";
@@ -211,8 +211,8 @@
 "trait.low" = "faible";
 "trait.high" = "élevé";
 "trait.depth" = "Profondeur";
-"trait.light" = "clair";
-"trait.deep" = "foncé";
+"trait.light" = "claire";
+"trait.deep" = "foncée";
 "trait.chroma" = "Éclat";
 "trait.soft" = "doux";
 "trait.bright" = "vif";
@@ -581,12 +581,12 @@
 "demo.cool.difference" = "Les taches de rousseur évoqueraient l’Automne doux. Le teint rosé indique l’Été doux.";
 "demo.cool.skin" = "Teint clair aux nuances rosées, ce qui indique un sous-ton froid.";
 "demo.cool.hair" = "Châtain foncé aux nuances cendrées.";
-"reading.used" = "Tes réponses prises en compte";
+"reading.used" = "Vos réponses prises en compte";
 "items.deleted" = "Article supprimé";
 "undo.action" = "Annuler";
 "save.failed.title" = "Non enregistré";
-"save.failed.text" = "L’article n’a pas été enregistré. Libère de la place sur ton iPhone et touche à nouveau Enregistrer.";
-"save.failed.change" = "Rien n’a été modifié. Libère de la place sur ton iPhone et réessaie.";
+"save.failed.text" = "L’article n’a pas été enregistré. Libérez de la place sur votre iPhone et touchez à nouveau Enregistrer.";
+"save.failed.change" = "Rien n’a été modifié. Libérez de la place sur votre iPhone et réessayez.";
 "test.quit.title" = "Arrêter le test ?";
 "test.quit.confirm" = "Arrêter et perdre les choix";
 "test.quit.keep" = "Continuer";

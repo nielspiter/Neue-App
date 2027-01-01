@@ -211,11 +211,11 @@
 "trait.low" = "bajo";
 "trait.high" = "alto";
 "trait.depth" = "Profundidad";
-"trait.light" = "claro";
-"trait.deep" = "oscuro";
+"trait.light" = "clara";
+"trait.deep" = "oscura";
 "trait.chroma" = "Intensidad";
-"trait.soft" = "apagado";
-"trait.bright" = "vivo";
+"trait.soft" = "apagada";
+"trait.bright" = "viva";
 "undertone.warm" = "Cálido";
 "undertone.cool" = "Frío";
 "undertone.neutral" = "Neutro";

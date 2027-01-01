@@ -211,8 +211,8 @@
 "trait.low" = "basso";
 "trait.high" = "alto";
 "trait.depth" = "Profondità";
-"trait.light" = "chiaro";
-"trait.deep" = "scuro";
+"trait.light" = "chiara";
+"trait.deep" = "scura";
 "trait.chroma" = "Intensità";
 "trait.soft" = "tenue";
 "trait.bright" = "vivace";

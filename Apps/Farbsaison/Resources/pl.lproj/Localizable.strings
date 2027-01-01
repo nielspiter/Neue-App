@@ -306,7 +306,7 @@
 "season.winter" = "Zima";
 "season.spring.rules" = "Ciepło, czysto i świeżo: koral, brzoskwinia, turkus. Czerń szybko przytłacza.";
 "season.summer.rules" = "Chłodno i miękko: przydymiony błękit, róż, lawenda. Pomarańcz i złota żółć raczej męczą cerę.";
-"season.autumn.rules" = "Ciepło i nasycenie: rdza, musztarda, oliwka, petrol. Chłodne pastele raczej bledną.";
+"season.autumn.rules" = "Ciepłe i nasycone: rdza, musztarda, oliwka, petrol. Chłodne pastele raczej bledną.";
 "season.winter.rules" = "Chłodno, czysto i mocno, także czerń i czysta biel. Zgaszony beż raczej matowi cerę.";
 "season.spring.makeup" = "Brzoskwinia i koral na usta i policzki, ciepły brąz na oczy.";
 "season.summer.makeup" = "Róż, jagoda i mauve na usta i policzki, szarość lub taupe na oczy.";
@@ -335,7 +335,7 @@
 "type.soft_autumn" = "Stonowana jesień";
 "type.soft_autumn.short" = "Stonowanie i ciepło, naturalnie i miękko";
 "type.warm_autumn" = "Ciepła jesień";
-"type.warm_autumn.short" = "Nasycenie i złoto jak jesienne liście";
+"type.warm_autumn.short" = "Nasycone i złote jak jesienne liście";
 "type.deep_autumn" = "Głęboka jesień";
 "type.deep_autumn.short" = "Głęboko, ciepło i intensywnie";
 "type.deep_winter" = "Głęboka zima";
