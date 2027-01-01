@@ -215,6 +215,8 @@ enum TextGuard {
         if addressPatterns.contains(where: { matches($0, text) }) { return true }
         // Datumsangaben zuerst entfernen („24.12.2026“), dann erst nach Rufnummern suchen (ab 9 Ziffern).
         let rest = text.replacingOccurrences(of: #"(?<![\d./])\d{1,2}[./]\s?\d{1,2}[./]\s?(\d{2,4})?(?![./]?\d)"#, with: " | ", options: .regularExpression)
+            // Auch „09.30 - 11.00“ ist keine Rufnummer.
+            .replacingOccurrences(of: #"(?<![\d./+(-])(?<![\d./+(-] )(?:[01]?\d|2[0-3])\.[0-5]\d\s?-\s?(?:[01]?\d|2[0-3])\.[0-5]\d(?!\s?[\d./(-]\s?\d|\d)"#, with: " | ", options: .regularExpression)
         guard let regex = try? NSRegularExpression(pattern: #"\+?\d[\d \-/().]{6,}\d"#) else { return false }
         let ns = rest as NSString
         return regex.matches(in: rest, range: NSRange(location: 0, length: ns.length)).contains { match in

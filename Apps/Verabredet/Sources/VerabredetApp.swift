@@ -22,6 +22,7 @@ struct VerabredetApp: App {
             NSTimeZone.resetSystemTimeZone()
         }
         #endif
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         LocalOnly.excludeResults()
         _core = State(initialValue: Self.makeCore())
     }
@@ -79,6 +80,17 @@ struct VerabredetApp: App {
     private func dayMayHaveChanged() {
         nav.tick()
         dating.refresh(now: nav.now)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 
