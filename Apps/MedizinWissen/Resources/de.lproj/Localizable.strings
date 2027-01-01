@@ -310,6 +310,8 @@
 "tab.learn" = "Lernen";
 "tab.me" = "Ich";
 "tab.practice" = "Üben";
+"today.done" = "Für heute bist du fertig.";
+"today.done.next" = "Die nächste Frage kommt %@.";
 "today.goal" = "Eine Runde dauert höchstens %d Min.";
 "today.minutes" = "Etwa %d Minuten.";
 "today.minutes.one" = "Etwa %d Minute.";

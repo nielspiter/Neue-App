@@ -310,6 +310,8 @@
 "tab.learn" = "Réviser";
 "tab.me" = "Moi";
 "tab.practice" = "S'entraîner";
+"today.done" = "C'est fini pour aujourd'hui.";
+"today.done.next" = "Prochaine question : %@.";
 "today.goal" = "Une série dure au plus %d min.";
 "today.minutes" = "Environ %d minutes.";
 "today.minutes.one" = "Environ %d minute.";

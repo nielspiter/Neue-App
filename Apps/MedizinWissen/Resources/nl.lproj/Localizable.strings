@@ -310,6 +310,8 @@
 "tab.learn" = "Leren";
 "tab.me" = "Ik";
 "tab.practice" = "Oefenen";
+"today.done" = "Je bent klaar voor vandaag.";
+"today.done.next" = "De volgende vraag komt %@.";
 "today.goal" = "Een ronde duurt hooguit %d min.";
 "today.minutes" = "Ongeveer %d minuten.";
 "today.minutes.one" = "Ongeveer %d minuut.";

@@ -310,6 +310,8 @@
 "tab.learn" = "Nauka";
 "tab.me" = "Ja";
 "tab.practice" = "Ćwicz";
+"today.done" = "Na dziś to wszystko.";
+"today.done.next" = "Następne pytanie: %@.";
 "today.goal" = "Jedna runda trwa najwyżej %d min.";
 "today.minutes" = "Około %d min.";
 "today.minutes.one" = "Około %d min.";

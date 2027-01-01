@@ -239,6 +239,8 @@ struct StripShape: View, Animatable {
     var resting = false
     /// Stille Lücke statt Streifen; verdeckt genauso vollständig.
     var blank = false
+    /// Farbe des Papiers links und rechts an dieser Stelle; ohne sie ein fester Ton.
+    var paper: [Color] = []
     @Environment(\.colorScheme) private var scheme
 
     var animatableData: CGFloat {
@@ -262,7 +264,10 @@ struct StripShape: View, Animatable {
     }
 
     private func drawBlank(in context: GraphicsContext, dark: Bool) {
-        context.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)), with: .color(Color(hex: dark ? 0x282A2F : 0xEBECEE)))
+        let tone = Color(hex: dark ? 0x282A2F : 0xEBECEE)
+        let colors: [Color] = paper.isEmpty ? [tone, tone] : paper
+        context.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)),
+                     with: .linearGradient(Gradient(colors: colors), startPoint: CGPoint(x: w * 0.25, y: 0), endPoint: CGPoint(x: w * 0.75, y: 0)))
         let line = CGRect(x: h * 0.05, y: h * 0.86, width: max(1, w - h * 0.1), height: 1)
         context.fill(Path(line), with: .color(Color(hex: dark ? 0x7C8291 : 0x8D94A3)))
     }
@@ -324,6 +329,55 @@ struct StripShape: View, Animatable {
     }
 }
 
+/// Farbe des Papiers rund um eine Stelle, aus dem Foto selbst: So ist eine stille Lücke wirklich leeres Papier und kein aufgeklebtes Rechteck.
+@MainActor
+enum PaperTone {
+    private static let known = NSMapTable<UIImage, NSMutableDictionary>.weakToStrongObjects()
+    private static let wide = 64
+    private static let high = 16
+
+    /// Linke und rechte Hälfte; leer, wenn sich das Foto nicht lesen lässt.
+    static func colors(of image: UIImage, at rect: CGRect) -> [Color] {
+        let key = NSCoder.string(for: rect) as NSString
+        if let colors = known.object(forKey: image)?[key] as? [Color] { return colors }
+        let colors = read(image, rect).map { Color(.sRGB, red: $0[0], green: $0[1], blue: $0[2], opacity: 1) }
+        let all = known.object(forKey: image) ?? NSMutableDictionary()
+        all[key] = colors
+        known.setObject(all, forKey: image)
+        return colors
+    }
+
+    /// Je Hälfte der mittlere Wert: Die Schrift bedeckt viel weniger als die halbe Fläche und zählt deshalb nicht mit.
+    static func read(_ image: UIImage, _ rect: CGRect) -> [[Double]] {
+        guard image.imageOrientation == .up, let photo = image.cgImage else { return [] }
+        let size = CGSize(width: photo.width, height: photo.height)
+        let area = CGRect(x: rect.minX * size.width, y: (rect.minY - rect.height * 0.15) * size.height,
+                          width: rect.width * size.width, height: rect.height * 1.3 * size.height)
+        guard area.width >= 2, area.height >= 2, let piece = photo.cropping(to: area.integral),
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return [] }
+        var pixels = [UInt8](repeating: 0, count: wide * high * 4)
+        let isDrawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let small = CGContext(data: buffer.baseAddress, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: wide * 4,
+                                        space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+            // Einzelne Bildpunkte statt Mittelwerte, sonst mischte sich die Schrift hinein.
+            small.interpolationQuality = .none
+            small.draw(piece, in: CGRect(x: 0, y: 0, width: wide, height: high))
+            return true
+        }
+        guard isDrawn else { return [] }
+        return [0, wide / 2].map { from -> [Double] in
+            (0..<3).map { channel -> Double in
+                var values: [UInt8] = []
+                for y in 0..<high {
+                    for x in from..<(from + wide / 2) { values.append(pixels[(y * wide + x) * 4 + channel]) }
+                }
+                values.sort()
+                return Double(values[values.count / 2]) / 255
+            }
+        }
+    }
+}
+
 /// Eine Skriptseite mit ihren Klebestreifen und Markern.
 struct ScriptPage: View {
     let image: UIImage
@@ -359,11 +413,16 @@ struct ScriptPage: View {
                 .accessibilityHidden(true)
             ForEach(marks) { mark in
                 ForEach(Array(mark.rects.enumerated()), id: \.offset) { index, rect in
-                    strip(mark, box(for: rect), isFirst: index == 0)
+                    strip(mark, box(for: rect), isFirst: index == 0, paper: paper(mark, rect))
                 }
             }
         }
         .frame(width: width, height: height, alignment: .topLeading)
+    }
+
+    /// Nur für stille Lücken. Solange das Foto vorläufig getönt ist, passt seine eigene Farbe nicht.
+    private func paper(_ mark: PageMark, _ rect: CGRect) -> [Color] {
+        mark.look == .blank && tone == .none ? PaperTone.colors(of: image, at: rect) : []
     }
 
     /// Etwas größer als die erkannten Wörter, damit nichts hervorschaut.
@@ -378,7 +437,7 @@ struct ScriptPage: View {
     }
 
     @ViewBuilder
-    private func strip(_ mark: PageMark, _ box: CGRect, isFirst: Bool) -> some View {
+    private func strip(_ mark: PageMark, _ box: CGRect, isFirst: Bool, paper: [Color]) -> some View {
         RoundedRectangle(cornerRadius: 3, style: .continuous)
             .fill(scheme == .dark ? Color(hex: 0x34D27A, opacity: 0.30) : Color(hex: 0x26C468, opacity: 0.30))
             .opacity(showsMarker(mark.look) ? 1 : 0)
@@ -387,7 +446,7 @@ struct ScriptPage: View {
             // Immer dieselbe Ansicht, damit der Streifen vom Verdecken bis zum Abziehen durchgehend läuft.
             .overlay {
                 StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true), resting: mark.look == .resting,
-                           blank: mark.look == .blank)
+                           blank: mark.look == .blank, paper: paper)
             }
         .overlay { if let onMark { touch(mark, isFirst: isFirst, action: onMark) } }
         .overlay { if mark.id == pullID { pull(box) } }
@@ -704,15 +763,26 @@ struct PageWindow: View {
 }
 
 extension PageWindow {
-    /// Großer Ausschnitt entlang der erkannten Zeilen. Auch die längste Zeile der Seite bleibt rechts im Bild, soweit die Breite reicht.
+    /// Großer Ausschnitt entlang der erkannten Zeilen. Endet er mitten in einem Abschnitt, wird die Seite bis zu ein Zehntel kleiner, wenn der
+    /// Abschnitt dann ganz hineinpasst. Auch die längste Zeile der Seite bleibt rechts im Bild, soweit die Breite reicht.
     static func tall(_ place: Place, rows: PageRows, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat,
                      reach: CGFloat = 0) -> (page: CGRect, height: CGFloat) {
         let line = place.line
         let left: CGFloat = min(line.minX, rows.boxes.map(\.minX).min() ?? line.minX)
         let right: CGFloat = max(reach, rows.boxes.map(\.maxX).max() ?? reach)
         let focus = CGRect(x: left, y: line.minY, width: line.maxX - left, height: line.height)
-        let sheet = Self.place(focus, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: right)
-        let found = rows.edges(around: line, limit: target / max(sheet.height, 1))
+        func fitted(_ zoom: CGFloat) -> (sheet: CGRect, found: (top: CGFloat, bottom: CGFloat, isWhole: Bool)) {
+            let sheet = Self.place(focus, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: right)
+            return (sheet, rows.edges(around: line, limit: target / max(sheet.height, 1)))
+        }
+        var (sheet, found) = fitted(zoom)
+        if !found.isWhole {
+            let smaller: [CGFloat] = [0.04, 0.08, 0.12]
+            for step in smaller {
+                let next = fitted(zoom - step)
+                if next.found.isWhole { (sheet, found) = next; break }
+            }
+        }
         let x = min(0, max(view - sheet.width, Palette.margin - left * sheet.width))
         let height = (found.bottom - found.top) * sheet.height
         return (CGRect(x: x, y: -found.top * sheet.height, width: sheet.width, height: sheet.height), height)

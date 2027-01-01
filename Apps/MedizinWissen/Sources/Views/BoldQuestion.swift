@@ -110,12 +110,26 @@ enum QuestionFit {
         return min(mostHeight, max(leastHeight, min(left, after - answer)))
     }
 
-    /// Platz unter dem Ausschnitt für die Antwort, samt „bitte prüfen“.
+    /// Platz unter dem Ausschnitt für die Antwort: Abstand, Text, die Zeile „Aus deinem Foto“ und der Rand unten, samt „bitte prüfen“.
     private static func answerHeight(_ card: StudyCard, width: CGFloat, scale: CGFloat) -> CGFloat {
-        var sum: CGFloat = 26 + height(LearnView.headline(card.back), font: titleFont(LearnView.answerSize(card.back), scale), width: width)
+        var sum: CGFloat = 86 + height(LearnView.headline(card.back), font: titleFont(LearnView.answerSize(card.back), scale), width: width)
         if let rest = LearnView.remainder(card.back) { sum += 12 + height(rest, font: UIFont.preferredFont(forTextStyle: .body), width: width) }
         if card.needsCheck { sum += 60 }
         return sum
+    }
+
+    /// Nichts mehr offen: Höhe unter Titel und Nebenzeile bis zum Knopf.
+    static func doneRoom(_ title: String, _ line: String, size: CGSize, scale: CGFloat) -> CGFloat {
+        let width = size.width - 2 * Palette.margin
+        let head = height(title, font: titleFont(34, scale), width: width) + height(line, font: UIFont.preferredFont(forTextStyle: .body), width: width)
+        return max(leastHeight, size.height - head - 12 - 6 - 20 - 16)
+    }
+
+    /// Ganzes Blatt statt eines Ausschnitts, wenn es dabei fast so breit wie der Bildschirm bleibt. `nil` auf kleinen iPhones.
+    static func wholeWidth(room: CGFloat, screen: CGFloat) -> CGFloat? {
+        let most = screen - 2 * Palette.margin
+        let width = min(most, room / PageTile.ratio)
+        return width >= most * 0.8 ? width : nil
     }
 
     static func height(_ text: String, font: UIFont, width: CGFloat) -> CGFloat {

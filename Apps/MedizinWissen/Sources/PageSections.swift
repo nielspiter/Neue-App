@@ -130,9 +130,10 @@ struct PageRows: Equatable, Sendable {
     }
 
     /// Ober- und Unterkante des Ausschnitts um `line`, höchstens `limit` hoch (alles in Anteilen des Fotos). Er beginnt mit der Überschrift,
-    /// solange die Zeile dann noch hineinpasst, und endet nie mit einer Überschrift ohne Text.
-    func edges(around line: CGRect, limit: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
-        guard !boxes.isEmpty else { return (line.minY, line.maxY) }
+    /// solange die Zeile dann noch hineinpasst, und endet nie mit einer Überschrift ohne Text. Lieber hört er am Ende eines Abschnitts auf
+    /// als mitten im nächsten, solange er dabei wenigstens halb so hoch bleibt. `isWhole`: Er endet mit einem Abschnitt oder der Seite.
+    func edges(around line: CGRect, limit: CGFloat) -> (top: CGFloat, bottom: CGFloat, isWhole: Bool) {
+        guard !boxes.isEmpty else { return (line.minY, line.maxY, false) }
         let inside = boxes.indices.filter { boxes[$0].midY >= line.minY && boxes[$0].midY <= line.maxY }
         let nearest = boxes.indices.min { abs(boxes[$0].midY - line.midY) < abs(boxes[$1].midY - line.midY) } ?? 0
         let from = inside.first ?? nearest
@@ -156,9 +157,12 @@ struct PageRows: Equatable, Sendable {
             } else if !startsAtHead {
                 while start > 0, height(start - 1, end) <= limit { start -= 1 }
             }
+        } else if let next = heads.last(where: { $0 > to && $0 <= end }), height(start, next - 1) >= limit * 0.5 {
+            end = next - 1
         }
         if end > to, heads.contains(end) { end -= 1 }
-        return (min(topEdge(start), line.minY), max(bottomEdge(end), line.maxY))
+        let isWhole = end == boxes.count - 1 || heads.contains(end + 1)
+        return (min(topEdge(start), line.minY), max(bottomEdge(end), line.maxY), isWhole)
     }
 
     private func topEdge(_ i: Int) -> CGFloat {

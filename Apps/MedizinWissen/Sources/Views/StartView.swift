@@ -194,8 +194,13 @@ struct StartView: View {
             parts.append(TN("today.minutes", minutes))
             if minutes > goal { parts.append(T("today.goal", goal)) }
         }
-        if let examLeft, examLeft >= 0 { parts.append(examLeft == 0 ? T("start.exam.today") : TN("start.exam.in", examLeft)) }
+        if let examText { parts.append(examText) }
         return parts.joined(separator: " ")
+    }
+
+    private var examText: String? {
+        guard let examLeft, examLeft >= 0 else { return nil }
+        return examLeft == 0 ? T("start.exam.today") : TN("start.exam.in", examLeft)
     }
 
     /// Seite der ältesten offenen Stelle, sonst die zuletzt fotografierte.
@@ -220,6 +225,8 @@ struct StartView: View {
     private var boldToday: some View {
         let queue = TodayQueue.order(due)
         let next = queue.first
+        // Unter einer Skriptseite stehen Minuten und Prüfungstag gleich dort, wo nach dem Aufdecken die Antwort erscheint; sonst über den Skripten.
+        let isUnderPage: Bool = !isLarge && next?.isQuestion == false && next?.page != nil && next?.place != nil
         return GeometryReader { geo in
             ScrollView {
                 // Auf kleinen iPhones ist die Reihe der Skripte mehr als halb so hoch wie das Bild und beginnt trotzdem ganz darunter.
@@ -229,9 +236,12 @@ struct StartView: View {
                     } else {
                         boldDone(size: geo.size)
                     }
+                    if isUnderPage {
+                        Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                    }
                     // Größte Schrift: Der Hinweis steht gleich unter der Frage statt über dem Knopf.
                     if isLarge { notice.padding(.top, 20) }
-                    more(width: geo.size.width, intro: next == nil ? nil : subtitle, showsNotice: false)
+                    more(width: geo.size.width, intro: next == nil || isUnderPage ? nil : subtitle, showsNotice: false)
                 }
                 .padding(.horizontal, Palette.margin)
             }
@@ -372,8 +382,8 @@ struct StartView: View {
     @ViewBuilder
     private func boldDone(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            PageTitle(T("today.none"))
-            Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            PageTitle(T("today.done"))
+            Text(doneLine).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .padding(.top, 12)
@@ -381,10 +391,16 @@ struct StartView: View {
             let page = shown.deck.page(shown.page)
             let label = pageLabel(shown.deck, shown.page)
             let marks = shown.deck.marks(page: shown.page, now: now)
+            let room: CGFloat = isLarge ? QuestionFit.largeHeight : QuestionFit.doneRoom(T("today.done"), doneLine, size: size, scale: titleScale)
             Group {
-                if let place = nextCard(shown.deck, shown.page)?.place ?? shown.deck.section(page: shown.page, now: now) {
-                    let room: CGFloat = isLarge ? QuestionFit.largeHeight : min(QuestionFit.mostHeight, max(QuestionFit.leastHeight, size.height - 230))
-                    QuestionWindow(page: page, marks: marks, place: place, target: room, reach: shown.deck.reach(page: shown.page))
+                if !isLarge, let width = QuestionFit.wholeWidth(room: room, screen: size.width) {
+                    // Genug Platz: das ganze Blatt, nichts daran ist abgeschnitten.
+                    SheetView(page: page, marks: marks, label: label, bleeds: false)
+                        .frame(width: width, height: width * PageTile.ratio, alignment: .topLeading)
+                        .frame(maxWidth: .infinity)
+                } else if let place = nextCard(shown.deck, shown.page)?.place ?? shown.deck.section(page: shown.page, now: now) {
+                    QuestionWindow(page: page, marks: marks, place: place, target: min(QuestionFit.mostHeight, room),
+                                   reach: shown.deck.reach(page: shown.page))
                         .id(page.key)
                         .padding(.horizontal, -Palette.margin)
                         .accessibilityElement(children: .ignore)
@@ -395,6 +411,14 @@ struct StartView: View {
             }
             .padding(.top, 20)
         }
+    }
+
+    /// Wann die nächste Frage kommt, und der Prüfungstag.
+    private var doneLine: String {
+        var parts: [String] = []
+        if let next = Repetition.nextUp(cards, now: now) { parts.append(T("today.done.next", NextDay.name(next.date, now: now))) }
+        if let examText { parts.append(examText) }
+        return parts.joined(separator: " ")
     }
 
     /// Erstes Mal: dieselbe Seite mit dem Beispielskript, eine Stelle grün, die übrigen stille Lücken.

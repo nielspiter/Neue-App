@@ -47,6 +47,42 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(rows.boxes.first { $0.midY > edges.top }?.minY, rows.boxes.first?.minY)
     }
 
+    /// Der Ausschnitt hört mit einem ganzen Abschnitt auf, auf großen wie auf kleinen iPhones.
+    func testWindowEndsWithAWholeSection() throws {
+        let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page("diabetes", language: "de")).lines))
+        let place = try XCTUnwrap(SampleDeck.analysis("diabetes", language: "de")?.cards.first?.place)
+        let screens: [(view: CGFloat, target: CGFloat)] = [(420, 458), (393, 420), (375, 295)]
+        for screen in screens {
+            let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: screen.view, target: screen.target, zoom: 1.27, rows: rows)
+            let bottom = (crop.height - crop.page.minY) / crop.page.height
+            let last = try XCTUnwrap(rows.boxes.indices.last { rows.boxes[$0].midY < bottom })
+            XCTAssertTrue(rows.heads.contains(last + 1), "\(screen.view)")
+            XCTAssertGreaterThan(crop.height, screen.target * 0.5)
+        }
+    }
+
+    /// Eine stille Lücke nimmt die Farbe des Papiers an, nicht die der Schrift.
+    func testBlankTakesThePaperColor() throws {
+        let size = CGSize(width: 200, height: 40)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor(red: 0.8, green: 0.8, blue: 0.8, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor.black.setFill()
+            for x in stride(from: 10, to: 190, by: 10) { context.fill(CGRect(x: x, y: 12, width: 2, height: 16)) }
+        }
+        let tones = PaperTone.read(image, CGRect(x: 0, y: 0.2, width: 1, height: 0.6))
+        XCTAssertEqual(tones.count, 2)
+        for tone in tones.flatMap({ $0 }) { XCTAssertEqual(tone, 0.8, accuracy: 0.02) }
+    }
+
+    /// Nichts mehr offen: auf großen iPhones das ganze Blatt, auf dem SE ein Ausschnitt.
+    func testWholeSheetOnlyWhereItStaysReadable() {
+        XCTAssertNotNil(QuestionFit.wholeWidth(room: 480, screen: 420))
+        XCTAssertNil(QuestionFit.wholeWidth(room: 290, screen: 375))
+    }
+
     func testRowsSurviveStorage() throws {
         let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page("kidney", language: "de")).lines))
         XCTAssertEqual(PageRows(numbers: rows.numbers), rows)
