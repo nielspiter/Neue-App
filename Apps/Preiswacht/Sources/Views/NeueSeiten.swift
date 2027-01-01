@@ -116,6 +116,8 @@ struct BodenZeile: View {
     let plus: Bool
     /// Beim ersten Preis ohne Plus steht hier „Jetzt prüfen“; was Plus ändert, sagen die Schritte darunter.
     let erster: Bool
+    /// Zeigt das Bild nicht alle Preise, steht das im selben Satz.
+    var zusatz: String? = nil
     let pruefe: () -> Void
     var mass = Mass()
     @Environment(\.jetzt) private var now
@@ -136,7 +138,8 @@ struct BodenZeile: View {
     var body: some View {
         let laeuft: Bool = Laufend.shared.laeuft([watch])
         let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: Pruefstand.hintergrundErlaubt, laeuft: laeuft, now: now)
-        let text: String = Self.text(stand, mitVersand: Self.mitVersand(watch))
+        let satz: String = Self.text(stand, mitVersand: Self.mitVersand(watch))
+        let text: String = [satz, zusatz].compactMap { $0 }.joined(separator: " · ")
         // Etwas kleiner, wenn der Satz nur so in eine Zeile passt.
         let passt: Bool = Typo.width(text, mass.size(.neben), .regular) * 1.04 <= Screen.width - 40
         FlexRow {

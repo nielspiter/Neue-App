@@ -455,21 +455,34 @@ final class PruefstandTests: XCTestCase {
         XCTAssertGreaterThan(ohne[1], 0)
     }
 
-    /// Jede Beschriftung liegt ganz im Bild und entweder ganz in ihrer Stufe oder ganz darüber.
-    func testStepLabelsNeverSitOnAnEdge() {
+    /// Jede Beschriftung liegt ganz im Bild und immer über ihrer Stufe, nie darin.
+    func testStepLabelsAlwaysSitAboveTheStep() {
         for schild: CGFloat in [32, 39, 60] {
-            let platz: CGFloat = Stufenmass.mindestens(schild: schild)
-            for hoehe in stride(from: CGFloat(0), through: platz, by: 1) {
-                for letzte in [false, true] {
-                    let ort = Stufenmass.schild(stufe: hoehe, platz: platz, schild: schild, letzte: letzte)
-                    let was = "\(schild) \(hoehe) \(letzte)"
-                    XCTAssertGreaterThanOrEqual(ort.y, 0, was)
-                    XCTAssertLessThanOrEqual(ort.y + schild, platz + 0.01, was)
-                    let kante: CGFloat = platz - hoehe
-                    XCTAssertTrue(ort.drin ? ort.y >= kante : ort.y + schild <= kante + 0.01, was)
-                }
+            let hoehe: CGFloat = Stufenmass.mindestens(schild: schild)
+            let platz: CGFloat = Stufenmass.platz(hoehe: hoehe, schild: schild)
+            XCTAssertGreaterThanOrEqual(platz, 2 * Stufenmass.kante)
+            for stufe in stride(from: CGFloat(0), through: platz, by: 1) {
+                let y: CGFloat = Stufenmass.schild(stufe: stufe, hoehe: hoehe, schild: schild)
+                XCTAssertGreaterThanOrEqual(y, 0, "\(schild) \(stufe)")
+                XCTAssertLessThanOrEqual(y + schild, hoehe - stufe, "\(schild) \(stufe)")
             }
         }
+    }
+
+    /// Die letzte Stufe ist breiter, und alle zusammen füllen genau die Breite.
+    func testLastStepIsWider() {
+        for zahl in 1...5 {
+            let s = Stufenwahl.spalten(zahl, breite: 375)
+            XCTAssertEqual(CGFloat(zahl - 1) * s.eine + s.letzte, 375, accuracy: 0.01)
+            if zahl > 1 { XCTAssertGreaterThan(s.letzte, s.eine) }
+        }
+    }
+
+    /// Der Knopf nennt den Preis nur mit dem Laden, zu dem er führt.
+    func testShopButtonWithPrice() {
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 75, source: .web, targetPrice: 80)
+        XCTAssertEqual(w.shopButtonMitPreis, T("hit.shopPrice", 75.0.money("EUR"), w.shopName))
+        XCTAssertNil(Watch(title: "Ware", shop: "", price: 5, source: .manual).shopButtonMitPreis)
     }
 
     /// Unter dem Bild stehen nur ganze Zeilen, und das Bild wird nie zu niedrig.

@@ -196,6 +196,7 @@
 "ich.help" = "Confidentialité et aide";
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans LimitBell, « Moi », « Gérer ou résilier l'abonnement ».";
 "hit.shopNamed" = "Aller sur %@";
+"hit.shopPrice" = "À %1$@ sur %2$@";
 "hit.at" = "chez %@";
 "add.pasteLink" = "Coller le lien";
 "add.link.missing" = "Aucun lien trouvé. Copiez-le dans la boutique ou saisissez-le.";
@@ -325,8 +326,7 @@
 "list.head.left" = "Encore %@\njusqu’à votre prix";
 "stair.today" = "aujourd’hui";
 "stair.withShipping" = "Livraison comprise";
-"stair.height" = "Hauteur = écart avec votre prix";
-"stair.some" = "L’image montre %1$d prix sur %2$d. Tous sont dans l’historique des prix.";
+"stair.some" = "%1$d prix sur %2$d dans l’image";
 "row.left" = "encore %@";
 "row.today" = "aujourd’hui %1$@, votre prix %2$@";
 "row.last" = "dernier prix %1$@, votre prix %2$@";

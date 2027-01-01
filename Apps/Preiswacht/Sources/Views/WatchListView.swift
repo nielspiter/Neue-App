@@ -305,17 +305,28 @@ struct WatchListView: View {
         .padding(.bottom, big ? 16 : Screen.isSmall ? 8 : 14)
     }
 
+    /// Der heutige Preis groß, darunter die Ersparnis.
     @ViewBuilder private func neuerTreffer(_ top: Watch) -> some View {
-        if let unter = top.unterWunsch { satz(unter, .semibold) }
-        if let weniger = top.wenigerAlsAmAnfang { satz(weniger, .regular) }
+        BigPrice(top.priceText)
+        if let weniger = top.wenigerAlsAmAnfang {
+            Text(weniger).schrift(.abschnitt, .semibold).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
+        }
+        if let unter = top.unterWunsch { satz(unter, top.wenigerAlsAmAnfang == nil ? .semibold : .regular) }
         // Den Laden nennt sonst der Knopf.
         if top.shopURL == nil, !top.shopName.isEmpty { satz(T("hit.at", top.shopName), .regular) }
     }
 
     @ViewBuilder private func zumShop(_ top: Watch) -> some View {
         if let url = top.shopURL {
-            BlockButton(title: top.shopButton, oneLine: true) { openURL(url) }.accessibilityIdentifier("hitShop")
+            BlockButton(title: knopfText(top), oneLine: true) { openURL(url) }.accessibilityIdentifier("hitShop")
         }
+    }
+
+    /// „Für 75 € zu shop-c.example“, solange der Preis von heute ist und der Satz in eine Zeile passt; sonst nur der Laden.
+    private func knopfText(_ top: Watch) -> String {
+        guard Preisstand.istHeute(top, now: now), let mitPreis = top.shopButtonMitPreis else { return top.shopButton }
+        let breit: CGFloat = Typo.width(mitPreis, mass.size(.knopf), .medium) * 1.06
+        return breit <= Screen.width - 40 - 24 ? mitPreis : top.shopButton
     }
 
     /// Wie breit die Beschriftungen in voller Größe wären.
@@ -353,8 +364,7 @@ struct WatchListView: View {
             Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
                        preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
                        tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil,
-                       spalte: Screen.width / CGFloat(max(1, wahl.stufen.count)),
-                       erklaert: top.current != nil && ziel != nil && !flach)
+                       spalte: Stufenwahl.spalten(wahl.stufen.count, breite: Screen.width).letzte)
                 .hoehe($bodenHoch)
         }
         .contentShape(Rectangle())
@@ -376,9 +386,9 @@ struct WatchListView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if trifft, !big { zumShop(top).padding(.bottom, 10) }
             neuerAusweg(top)
-            BodenZeile(watch: top, plus: core.purchases.hasAccess, erster: istErster) { Task { await pruefeAlle() } }
+            BodenZeile(watch: top, plus: core.purchases.hasAccess, erster: istErster,
+                       zusatz: gezeigt < wahl.gesamt ? T("stair.some", gezeigt, wahl.gesamt) : nil) { Task { await pruefeAlle() } }
             if let netz { nebensatz(netz) }
-            if gezeigt < wahl.gesamt { nebensatz(T("stair.some", gezeigt, wahl.gesamt)) }
         }
         .padding(.top, 10).padding(.bottom, watches.count > 1 ? 4 : 8)
     }

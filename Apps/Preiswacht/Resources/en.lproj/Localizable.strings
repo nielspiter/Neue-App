@@ -196,6 +196,7 @@
 "ich.help" = "Privacy and help";
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in LimitBell under “Me”, “Manage or cancel subscription”.";
 "hit.shopNamed" = "Go to %@";
+"hit.shopPrice" = "For %1$@ at %2$@";
 "hit.at" = "at %@";
 "add.pasteLink" = "Paste link";
 "add.link.missing" = "No link found. Copy it in the shop or type it in.";
@@ -325,8 +326,7 @@
 "list.head.left" = "%@ to go\nuntil your price";
 "stair.today" = "today";
 "stair.withShipping" = "With shipping";
-"stair.height" = "Height = distance from your price";
-"stair.some" = "The picture shows %1$d of %2$d prices. All are in the price history.";
+"stair.some" = "%1$d of %2$d prices shown";
 "row.left" = "%@ to go";
 "row.today" = "today %1$@, your price %2$@";
 "row.last" = "last %1$@, your price %2$@";

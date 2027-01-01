@@ -196,6 +196,7 @@
 "ich.help" = "Prywatność i pomoc";
 "pay.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Jeśli nie chcesz kontynuować, zrezygnuj najpóźniej 24 godziny przed końcem: w LimitBell „Ja”, „Zarządzaj subskrypcją lub zrezygnuj”.";
 "hit.shopNamed" = "Przejdź do %@";
+"hit.shopPrice" = "Za %1$@ w %2$@";
 "hit.at" = "w %@";
 "add.pasteLink" = "Wklej link";
 "add.link.missing" = "Nie znaleziono linku. Skopiuj go w sklepie lub wpisz.";
@@ -325,8 +326,7 @@
 "list.head.left" = "Jeszcze %@\ndo Twojej ceny";
 "stair.today" = "dziś";
 "stair.withShipping" = "Z wysyłką";
-"stair.height" = "Wysokość = różnica do Twojej ceny";
-"stair.some" = "Na obrazie widać ceny: %1$d z %2$d. Wszystkie są w historii cen.";
+"stair.some" = "ceny na obrazie: %1$d z %2$d";
 "row.left" = "jeszcze %@";
 "row.today" = "dziś %1$@, Twoja cena %2$@";
 "row.last" = "ostatnio %1$@, Twoja cena %2$@";

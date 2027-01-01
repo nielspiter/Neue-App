@@ -196,6 +196,7 @@
 "ich.help" = "Privacidade e ajuda";
 "pay.notification" = "O seu teste grátis termina em dois dias. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: no LimitBell, «Eu», «Gerir ou cancelar subscrição».";
 "hit.shopNamed" = "Ir para %@";
+"hit.shopPrice" = "Por %1$@ em %2$@";
 "hit.at" = "em %@";
 "add.pasteLink" = "Colar link";
 "add.link.missing" = "Nenhum link encontrado. Copie-o na loja ou escreva-o.";
@@ -325,8 +326,7 @@
 "list.head.left" = "Faltam %@\naté ao seu preço";
 "stair.today" = "hoje";
 "stair.withShipping" = "Com envio";
-"stair.height" = "Altura = diferença para o seu preço";
-"stair.some" = "A imagem mostra %1$d de %2$d preços. Todos estão no histórico de preços.";
+"stair.some" = "%1$d de %2$d preços na imagem";
 "row.left" = "faltam %@";
 "row.today" = "hoje %1$@, o seu preço %2$@";
 "row.last" = "último %1$@, o seu preço %2$@";

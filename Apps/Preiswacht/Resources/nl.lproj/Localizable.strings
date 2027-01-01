@@ -196,6 +196,7 @@
 "ich.help" = "Privacy en hulp";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in LimitBell onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
 "hit.shopNamed" = "Naar %@";
+"hit.shopPrice" = "Voor %1$@ bij %2$@";
 "hit.at" = "bij %@";
 "add.pasteLink" = "Link plakken";
 "add.link.missing" = "Geen link gevonden. Kopieer hem in de winkel of typ hem in.";
@@ -325,8 +326,7 @@
 "list.head.left" = "Nog %@\ntot uw prijs";
 "stair.today" = "vandaag";
 "stair.withShipping" = "Met verzending";
-"stair.height" = "Hoogte = afstand tot uw prijs";
-"stair.some" = "De afbeelding toont %1$d van %2$d prijzen. Alle prijzen staan in het prijsverloop.";
+"stair.some" = "%1$d van %2$d prijzen in beeld";
 "row.left" = "nog %@";
 "row.today" = "vandaag %1$@, uw prijs %2$@";
 "row.last" = "laatst %1$@, uw prijs %2$@";
