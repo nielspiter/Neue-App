@@ -715,6 +715,7 @@
 "plan.9" = "Was ist dir bei einem Kaiserschnitt wichtig?";
 "plan.10" = "Gibt es Ängste, die das Team kennen sollte?";
 "bump.add" = "Foto hinzufügen";
+"bump.failed" = "Das Foto ließ sich nicht laden. Liegt es in iCloud, prüfe die Internetverbindung, oder wähle ein anderes.";
 "bump.empty" = "Noch kein Bauchfoto. Ein Foto je Woche zeigt später schön, wie dein Bauch gewachsen ist.";
 "bump.week" = "Woche %d";
 "bump.a11y" = "Bauchfoto aus Woche %d";
@@ -725,6 +726,7 @@
 "report.note" = "Selbst eingetragen mit der App Trinota. Keine Diagnose.";
 "report.file" = "Trinota-Bericht";
 "report.footer" = "Die letzten 4 Wochen. Das PDF entsteht auf deinem iPhone und verlässt es nur, wenn du es teilst.";
+"report.failed" = "Das PDF ließ sich nicht erstellen. Schaffe etwas Platz auf dem iPhone und versuche es noch einmal.";
 "profile.language" = "Sprache";
 "profile.language.footer" = "Gilt sofort für die ganze App.";
 "profile.end" = "Begleitung beenden";
@@ -1049,6 +1051,7 @@
 "undo.deleted" = "Gelöscht";
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
+"save.failed.kept" = "Deine Eingaben stehen noch da. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";

@@ -432,6 +432,7 @@ struct ChecklistView: View {
                     }
                 }
                 .onDelete { offsets in
+                    guard keepTyped() else { return }
                     context.remove(offsets.map { items[$0] }, undo: undo)
                 }
                 if canAdd { HStack {
@@ -449,7 +450,7 @@ struct ChecklistView: View {
         .passBackground()
         .navigationTitle(T("tool.\(list)"))
         .onAppear { if !closed { Checklists.seedIfNeeded(context: context) } }
-        .onDisappear { context.keep() }
+        .onDisappear { keepTyped() }
         .toolbar {
             if list != "names" {
                 ShareLink(item: shareText) { Label(T("common.share"), systemImage: "square.and.arrow.up") }
@@ -457,8 +458,13 @@ struct ChecklistView: View {
         }
     }
 
+    /// Getippte Antworten zuerst sichern. Geht es nicht, bleiben sie stehen, statt mit der nächsten Änderung zurückgenommen zu werden.
+    @discardableResult
+    private func keepTyped() -> Bool { context.keep(reverts: false) }
+
     private func checkRow(_ item: ListItem) -> some View {
         Button {
+            guard keepTyped() else { return }
             item.done.toggle()
             context.keep()
         } label: {
@@ -479,7 +485,7 @@ struct ChecklistView: View {
 
     private func add() {
         let text = newText.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty, keepTyped() else { return }
         context.insert(ListItem(list: list, custom: text, order: (items.map(\.order).max() ?? 0) + 1))
         guard context.keep() else { return }
         newText = ""
@@ -512,6 +518,7 @@ struct BumpPhotosView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \BumpPhoto.date, order: .reverse) private var photos: [BumpPhoto]
     @State private var pick: PhotosPickerItem?
+    @State private var failed = false
     @Environment(UndoCenter.self) private var undo: UndoCenter?
 
     var body: some View {
@@ -550,16 +557,20 @@ struct BumpPhotosView: View {
         }
         .passBackground()
         .navigationTitle(T("tool.bump"))
+        .alert(T("bump.failed"), isPresented: $failed) { Button(CoreText.current("common.ok"), role: .cancel) {} }
         .onChange(of: pick) { _, item in
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data, maxSide: 1600) {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data, maxSide: 1600),
+                   let small = image.jpegData(compressionQuality: 0.8) {
                     // Ein älteres Foto gehört zur Woche, in der es entstand. Ohne Angabe im Foto gilt heute.
                     let taken = ImagePrep.captureDate(data: data) ?? .now
                     let week = BumpPhoto.week(on: taken, due: Pregnancy.storedDue)
                     // Neu gezeichnet: Ort und Kameradaten des Fotos werden nicht mit gespeichert, nur der Aufnahmetag.
-                    context.insert(BumpPhoto(date: taken, week: week, photo: image.jpegData(compressionQuality: 0.8)))
+                    context.insert(BumpPhoto(date: taken, week: week, photo: small))
                     context.keep()
+                } else {
+                    failed = true
                 }
                 pick = nil
             }

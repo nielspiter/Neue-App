@@ -715,6 +715,7 @@
 "plan.9" = "¿Qué es importante para ti en una cesárea?";
 "plan.10" = "¿Hay miedos que el equipo deba conocer?";
 "bump.add" = "Añadir foto";
+"bump.failed" = "No se pudo cargar la foto. Si está en iCloud, comprueba la conexión a internet o elige otra.";
 "bump.empty" = "Todavía no hay foto de la barriga. Una foto por semana mostrará después cómo ha crecido tu barriga.";
 "bump.week" = "Semana %d";
 "bump.a11y" = "Foto de la barriga de la semana %d";
@@ -725,6 +726,7 @@
 "report.note" = "Anotado por ti con la app Trinota. No es un diagnóstico.";
 "report.file" = "Trinota-Informe";
 "report.footer" = "Las últimas 4 semanas. El PDF se crea en tu iPhone y solo sale de él si lo compartes.";
+"report.failed" = "No se pudo crear el PDF. Libera algo de espacio en el iPhone e inténtalo de nuevo.";
 "profile.language" = "Idioma";
 "profile.language.footer" = "Se aplica al instante a toda la app.";
 "profile.end" = "Cerrar el seguimiento";
@@ -1049,6 +1051,7 @@
 "undo.deleted" = "Eliminado";
 "save.failed.title" = "No guardado";
 "save.failed.text" = "No se ha cambiado nada. Puede que el iPhone no tenga espacio libre. Libera algo de espacio e inténtalo de nuevo.";
+"save.failed.kept" = "Lo que has escrito sigue ahí. Puede que el iPhone no tenga espacio libre. Libera algo de espacio e inténtalo de nuevo.";
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";

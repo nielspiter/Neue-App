@@ -715,6 +715,7 @@
 "plan.9" = "Qu'est-ce qui compte pour toi en cas de césarienne ?";
 "plan.10" = "Y a-t-il des peurs que l'équipe devrait connaître ?";
 "bump.add" = "Ajouter une photo";
+"bump.failed" = "Impossible de charger la photo. Si elle est dans iCloud, vérifie ta connexion Internet, ou choisis-en une autre.";
 "bump.empty" = "Pas encore de photo du ventre. Une photo par semaine montrera joliment plus tard comment ton ventre a grandi.";
 "bump.week" = "Semaine %d";
 "bump.a11y" = "Photo du ventre de la semaine %d";
@@ -725,6 +726,7 @@
 "report.note" = "Saisi par toi-même avec l'appli Trinota. Pas un diagnostic.";
 "report.file" = "Trinota-Rapport";
 "report.footer" = "Les 4 dernières semaines. Le PDF est créé sur ton iPhone et ne le quitte que si tu le partages.";
+"report.failed" = "Le PDF n’a pas pu être créé. Libère un peu d’espace sur ton iPhone et réessaie.";
 "profile.language" = "Langue";
 "profile.language.footer" = "S'applique tout de suite à toute l'appli.";
 "profile.end" = "Clôturer le suivi";
@@ -1049,6 +1051,7 @@
 "undo.deleted" = "Supprimé";
 "save.failed.title" = "Non enregistré";
 "save.failed.text" = "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";
+"save.failed.kept" = "Ce que tu as saisi est toujours là. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";

@@ -101,6 +101,22 @@ final class SpitzenTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<SymptomLog>()), 0)
     }
 
+    /// Getippte Antworten (Geburtsplan) dürfen nicht verschwinden, nur weil der Speicher voll ist.
+    func testFailedSaveLeavesTypedTextStanding() throws {
+        struct Full: Error {}
+        defer { SaveNotice.shared.isShown = false }
+        let item = ListItem(list: "plan", custom: "", order: 0)
+        context.insert(item)
+        try context.save()
+        item.custom = "Mit Musik"
+        XCTAssertFalse(context.keep(reverts: false, by: { _ in throw Full() }))
+        XCTAssertEqual(item.custom, "Mit Musik")
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertTrue(SaveNotice.shared.keepsEdits)
+        XCTAssertTrue(context.keep())
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ListItem>()).map(\.custom), ["Mit Musik"])
+    }
+
     func testFailedEraseKeepsEverythingAndIsSaid() throws {
         struct Full: Error {}
         let name = "bauch.erase.\(UUID().uuidString)"

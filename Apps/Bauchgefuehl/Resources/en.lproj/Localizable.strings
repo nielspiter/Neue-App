@@ -715,6 +715,7 @@
 "plan.9" = "What matters to you if you have a caesarean?";
 "plan.10" = "Are there fears the team should know about?";
 "bump.add" = "Add photo";
+"bump.failed" = "The photo could not be loaded. If it is in iCloud, check your internet connection, or choose another one.";
 "bump.empty" = "No bump photo yet. One photo a week shows nicely, later on, how your bump has grown.";
 "bump.week" = "Week %d";
 "bump.a11y" = "Bump photo from week %d";
@@ -725,6 +726,7 @@
 "report.note" = "Entered by yourself in the Trinota app. Not a diagnosis.";
 "report.file" = "Trinota-Report";
 "report.footer" = "The last 4 weeks. The PDF is created on your iPhone and only leaves it if you share it.";
+"report.failed" = "The PDF could not be created. Free up some space on your iPhone and try again.";
 "profile.language" = "Language";
 "profile.language.footer" = "Applies to the whole app right away.";
 "profile.end" = "End tracking";
@@ -1049,6 +1051,7 @@
 "undo.deleted" = "Deleted";
 "save.failed.title" = "Not saved";
 "save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";
+"save.failed.kept" = "What you entered is still there. Your iPhone may be out of space. Free up some space and try again.";
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";

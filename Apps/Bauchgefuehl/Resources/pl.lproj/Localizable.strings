@@ -715,6 +715,7 @@
 "plan.9" = "Co jest dla ciebie ważne przy cesarskim cięciu?";
 "plan.10" = "Czy są obawy, o których zespół powinien wiedzieć?";
 "bump.add" = "Dodaj zdjęcie";
+"bump.failed" = "Nie udało się wczytać zdjęcia. Jeśli jest w iCloud, sprawdź połączenie z internetem albo wybierz inne.";
 "bump.empty" = "Jeszcze nie ma zdjęcia brzuszka. Jedno zdjęcie na tydzień pięknie pokaże potem, jak rósł twój brzuch.";
 "bump.week" = "Tydzień %d";
 "bump.a11y" = "Zdjęcie brzuszka z tygodnia %d";
@@ -725,6 +726,7 @@
 "report.note" = "Wpisane samodzielnie w aplikacji Trinota. To nie jest diagnoza.";
 "report.file" = "Trinota-Raport";
 "report.footer" = "Ostatnie 4 tygodnie. PDF powstaje na twoim iPhonie i opuszcza go tylko wtedy, gdy go udostępnisz.";
+"report.failed" = "Nie udało się utworzyć pliku PDF. Zwolnij trochę miejsca na iPhonie i spróbuj ponownie.";
 "profile.language" = "Język";
 "profile.language.footer" = "Obowiązuje od razu w całej aplikacji.";
 "profile.end" = "Zakończ śledzenie";
@@ -1049,6 +1051,7 @@
 "undo.deleted" = "Usunięto";
 "save.failed.title" = "Nie zapisano";
 "save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
+"save.failed.kept" = "Wpisane dane nadal tu są. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";

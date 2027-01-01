@@ -102,6 +102,7 @@ struct ReportView: View {
     @Query private var symptoms: [SymptomLog]
     @Query private var appointments: [Appointment]
     @State private var url: URL?
+    @State private var failed = false
 
     private var input: ReportBuilder.Input {
         ReportBuilder.Input(due: Pregnancy.storedDue, values: values, kicks: kicks, contractions: contractions, symptoms: symptoms, appointments: appointments)
@@ -109,6 +110,13 @@ struct ReportView: View {
 
     var body: some View {
         List {
+            // Ohne PDF fehlt oben der Knopf zum Teilen: Das steht dann da.
+            if failed {
+                Section {
+                    Text(T("report.failed")).font(Pass.body(15)).foregroundStyle(Pass.ink)
+                    Button(CoreText.current("common.retry"), action: make).foregroundStyle(Pass.ink)
+                }
+            }
             Section {
                 ForEach(Array(ReportBuilder.lines(input).enumerated()), id: \.offset) { _, line in
                     Text(line.text)
@@ -126,7 +134,12 @@ struct ReportView: View {
                 ShareLink(item: url) { Label(T("common.share"), systemImage: "square.and.arrow.up") }
             }
         }
-        .task { url = ReportBuilder.pdf(input) }
+        .task { make() }
+    }
+
+    private func make() {
+        url = ReportBuilder.pdf(input)
+        failed = url == nil
     }
 }
 
