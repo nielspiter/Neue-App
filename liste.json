@@ -1,9 +1,16 @@
 [
  {
-  "app": "Fangbuch",
-  "zweig": "claude/fangbuch-leitbild",
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
   "fotos": true,
-  "tests": "nein",
-  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu"
+  "tests": "ja",
+  "namen": "n01-pult-neu,n03-pult-neu-alles-sauber,n04-pult-neu-blatt-unsicher,n18-pult-neu-sechs,n24-pult-neu-andere-saeule,n26-pult-neu-sechs-polnisch,n27-pult-neu-sechs-gross,n31-dunkel-pult-neu-sechs"
+ },
+ {
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu,77-ergebnis-geschaetzt-dunkel-neu,102-ergebnis-schonzeit-neu,104-ergebnis-knapp-neu,106-ergebnis-art-unsicher-neu,108-ergebnis-ohne-schonmass-neu,111-ergebnis-pl-neu,114-ergebnis-geschaetzt-groesste-schrift-neu"
  }
 ]
