@@ -160,7 +160,7 @@
 "pay.cta.start" = "Inizia ora";
 "pay.year" = "Annuale";
 "pay.month" = "Mensile";
-"pay.per" = "al %@";
+"pay.per" = "ogni %@";
 "pay.trial.note" = "Prova gratuita di %d giorni";
 "pay.period.year" = "anno";
 "pay.period.month" = "mese";
@@ -180,10 +180,10 @@
 "pay.restore" = "Ripristina";
 "pay.terms" = "Condizioni";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "Primo addebito %1$@: %2$@ al %3$@";
-"pay.line" = "Addebito oggi: %1$@ al %2$@";
-"onb.price.trial" = "Uso gratuito. Plus è facoltativo: %1$d giorni gratis, poi %2$@ al %3$@.";
-"onb.price" = "Uso gratuito. Plus è facoltativo: %1$@ al %2$@.";
+"pay.line.trial" = "Primo addebito %1$@: %2$@ ogni %3$@";
+"pay.line" = "Addebito oggi: %1$@ ogni %2$@";
+"onb.price.trial" = "Uso gratuito. Plus è facoltativo: %1$d giorni gratis, poi %2$@ ogni %3$@.";
+"onb.price" = "Uso gratuito. Plus è facoltativo: %1$@ ogni %2$@.";
 "onb.price.none" = "Uso gratuito. Plus è facoltativo.";
 "ich.plusActive" = "Plus è attivo";
 "ich.manage" = "Gestisci o annulla l’abbonamento";
@@ -215,7 +215,7 @@
 "action.less" = "Meno";
 "pay.perMonthValue" = "equivale a %@ al mese";
 "detail.duration" = "Durata del volo";
-"q.welcome.b1" = "Scansiona la carta, vedi la coincidenza, verifica l’indennizzo.";
+"q.welcome.b1" = "Scansioni la carta, veda la coincidenza, verifichi l’indennizzo.";
 "hero.today" = "Oggi da %@";
 "hero.tomorrow" = "Domani da %@";
 "hero.from" = "Da %@";
@@ -224,7 +224,7 @@
 "next.in.boarding" = "Imbarco tra %@";
 "next.in.departure" = "Partenza tra %@";
 "next.in.arrival" = "Arrivo tra %@";
-"next.now.leave" = "Parti ora";
+"next.now.leave" = "Parta ora";
 "next.now.boarding" = "Imbarco ora";
 "next.now.departure" = "Partenza ora";
 "next.now.arrival" = "Arrivo ora";
@@ -245,7 +245,7 @@
 "rights.perPersonDepends" = "a persona, se il motivo dipende dalla compagnia";
 "rights.others" = "Altri";
 "rights.promise" = "Da %1$d h di ritardo, probabilmente %2$@";
-"rights.yours" = "I tuoi diritti";
+"rights.yours" = "I suoi diritti";
 "add.date" = "Data";
 "day.today.short" = "Oggi";
 "paywall.nolimit" = "illimitati";
@@ -253,7 +253,7 @@
 "me.help" = "Dati e aiuto";
 "edit.dayFooter" = "Questi orari compaiono sulla pista.";
 "conn.title" = "Coincidenza %@";
-"pay.notification" = "La tua prova gratuita termina tra due giorni. Se non vuoi continuare, annulla almeno 24 ore prima della fine: in Avinota, «Io», «Gestisci o annulla l’abbonamento».";
+"pay.notification" = "La sua prova gratuita termina tra due giorni. Se non vuole continuare, annulli almeno 24 ore prima della fine: in Avinota, «Io», «Gestisci o annulla l’abbonamento».";
 "conn.after" = "oltre il riferimento di %d min";
 "q.finish" = "Iniziamo";
 "runway.departure" = "Partenza";

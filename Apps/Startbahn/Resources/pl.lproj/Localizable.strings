@@ -88,7 +88,7 @@
 "log.titleAll" = "Dziennik – wszystko";
 "log.all" = "Wszystkie lata";
 "log.change" = "Rok";
-"log.summary" = "%d lotów · %@ w powietrzu";
+"log.summary" = "Loty: %d · %@ w powietrzu";
 "log.summary.one" = "%d lot · %@ w powietrzu";
 "log.earth" = "Okrążenie Ziemi nr %d";
 "log.earthLeft" = "jeszcze %@ km";

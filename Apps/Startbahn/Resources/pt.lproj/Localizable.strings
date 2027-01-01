@@ -112,7 +112,7 @@
 "sheet.local.2" = "O verificador calcula no iPhone (tabela de aeroportos incluída).";
 "sheet.local.3" = "Os lembretes são agendados no iPhone.";
 "sheet.out.title" = "Sai do iPhone";
-"sheet.out.1" = "Nada. A Avinota não consulta dados de voo; todos os horários são introduzidos por si.";
+"sheet.out.1" = "Nada. O Avinota não consulta dados de voo; todos os horários são introduzidos por si.";
 "sheet.never.title" = "Nunca";
 "sheet.never.1" = "Sem conta nem início de sessão.";
 "sheet.never.2" = "Sem anúncios nem revenda.";
@@ -496,7 +496,7 @@
 "log.airlines.one" = "Companhia";
 
 /* Eingabe behalten, Löschen zurücknehmen, Sichern */
-"undo.action" = "Desfazer";
+"undo.action" = "Anular";
 "undo.flight" = "%@ apagado";
 "save.failed.title" = "Não guardado";
 "save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberte algum espaço e tente de novo.";

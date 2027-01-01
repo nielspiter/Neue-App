@@ -215,7 +215,7 @@
 "action.less" = "Menos";
 "pay.perMonthValue" = "equivale a %@ al mes";
 "detail.duration" = "Tiempo de vuelo";
-"q.welcome.b1" = "Escanea la tarjeta, mira la conexión, comprueba la compensación.";
+"q.welcome.b1" = "Escanee la tarjeta, mire la conexión, compruebe la compensación.";
 "hero.today" = "Hoy desde %@";
 "hero.tomorrow" = "Mañana desde %@";
 "hero.from" = "Desde %@";
@@ -224,7 +224,7 @@
 "next.in.boarding" = "Embarque en %@";
 "next.in.departure" = "Salida en %@";
 "next.in.arrival" = "Llegada en %@";
-"next.now.leave" = "Sal ahora";
+"next.now.leave" = "Salga ahora";
 "next.now.boarding" = "Embarque ahora";
 "next.now.departure" = "Salida ahora";
 "next.now.arrival" = "Llegada ahora";
@@ -245,7 +245,7 @@
 "rights.perPersonDepends" = "por persona, si la aerolínea es responsable";
 "rights.others" = "Otros";
 "rights.promise" = "Desde %1$d h de retraso, probablemente %2$@";
-"rights.yours" = "Tus derechos";
+"rights.yours" = "Sus derechos";
 "add.date" = "Fecha";
 "day.today.short" = "Hoy";
 "paywall.nolimit" = "sin límite";
@@ -253,7 +253,7 @@
 "me.help" = "Datos y ayuda";
 "edit.dayFooter" = "Estas horas aparecen en la pista.";
 "conn.title" = "Conexión %@";
-"pay.notification" = "Tu prueba gratuita termina en dos días. Si no quieres continuar, cancela al menos 24 horas antes del final: en Avinota, «Yo», «Gestionar o cancelar la suscripción».";
+"pay.notification" = "Su prueba gratuita termina en dos días. Si no quiere continuar, cancele al menos 24 horas antes del final: en Avinota, «Yo», «Gestionar o cancelar la suscripción».";
 "conn.after" = "sobre la referencia de %d min";
 "q.finish" = "Vamos";
 "runway.departure" = "Salida";

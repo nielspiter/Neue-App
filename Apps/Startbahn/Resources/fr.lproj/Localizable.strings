@@ -496,7 +496,7 @@
 "log.airlines.one" = "Compagnie";
 
 /* Eingabe behalten, Löschen zurücknehmen, Sichern */
-"undo.action" = "Rétablir";
+"undo.action" = "Annuler";
 "undo.flight" = "%@ supprimé";
 "save.failed.title" = "Non enregistré";
 "save.failed.text" = "Rien n’a été modifié. Votre iPhone n’a peut-être plus de place. Libérez un peu d’espace et réessayez.";
