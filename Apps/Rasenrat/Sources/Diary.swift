@@ -412,6 +412,16 @@ struct Backup: Codable, Equatable {
         return url
     }
 
+    /// Alle Sicherungen im Zwischenordner, auch von früheren Tagen.
+    static func removeFiles() {
+        let files = FileManager.default
+        let folder: URL = files.temporaryDirectory
+        let names: [String] = (try? files.contentsOfDirectory(atPath: folder.path)) ?? []
+        for name in names where name.hasPrefix("Rasenrat-") && name.hasSuffix(".json") {
+            try? files.removeItem(at: folder.appendingPathComponent(name))
+        }
+    }
+
     static func decode(_ data: Data) throws -> Backup {
         let backup = try decoder.decode(Backup.self, from: data)
         guard backup.app == "rasenrat" else { throw Failure.notOurs }

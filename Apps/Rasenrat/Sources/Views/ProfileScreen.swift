@@ -234,6 +234,7 @@ struct ProfileScreen: View {
         UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
         FirstUse.set(Heute.now)
         backupURL = nil
+        Backup.removeFiles()
         badges.reset()
         CareReminders.cancelAll()
         UserDefaults.standard.removeObject(forKey: CareReminders.storageKey)

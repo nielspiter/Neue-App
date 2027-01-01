@@ -135,6 +135,19 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(again.entries, backup.entries)
     }
 
+    /// „Alle Daten löschen“ nimmt auch die Sicherungen im Zwischenordner mit, heutige wie ältere.
+    func testBackupFilesAreRemoved() throws {
+        let store = try makeStore(), files = FileManager.default
+        let today: URL = try Backup.writeFile(context: store.mainContext)
+        let older: URL = files.temporaryDirectory.appendingPathComponent("Rasenrat-2026-05-01.json")
+        let other: URL = files.temporaryDirectory.appendingPathComponent("tests-anderes.json")
+        for file in [older, other] { try Data("x".utf8).write(to: file) }
+        defer { try? files.removeItem(at: other) }
+        Backup.removeFiles()
+        for file in [today, older] { XCTAssertFalse(files.fileExists(atPath: file.path), file.lastPathComponent) }
+        XCTAssertTrue(files.fileExists(atPath: other.path))
+    }
+
     /// Früher fehlte ein unlesbarer Befund ohne ein Wort, oder es hieß sogar „Alles war schon da“.
     func testUnreadableCheckInBackupIsReported() throws {
         var backup = Backup()
