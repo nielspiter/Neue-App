@@ -70,7 +70,12 @@ enum DemoPaper {
 
     /// Ein Datum, das mit dem heutigen Tag der Beispiel-Akte wandert: Fristen und alles, was zu ihnen gehört.
     private static func moved(_ d: Int, _ m: Int, _ y: Int, by shift: Int = AppClock.demoShift) -> String {
-        movedDate(d, m, y, by: shift)?.numeric ?? ""
+        guard let date = movedDate(d, m, y, by: shift) else { return "" }
+        let parts = DateScan.calendar.dateComponents([.month, .day], from: date)
+        let month = parts.month ?? 1, day = parts.day ?? 1
+        // „07/02/2027“ ist auf Englisch zweideutig: Dann steht der Monat als Wort auf dem Musterpapier.
+        guard day <= 12, day != month, date.numeric.hasPrefix(String(format: "%02d/%02d/", month, day)) else { return date.numeric }
+        return date.formatted(Date.FormatStyle(locale: Locale(identifier: "en_US"), calendar: DateScan.calendar).month(.abbreviated).day().year())
     }
 
     private static func movedDate(_ d: Int, _ m: Int, _ y: Int, by shift: Int) -> Date? {
