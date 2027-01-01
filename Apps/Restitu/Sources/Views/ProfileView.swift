@@ -255,7 +255,13 @@ struct ProfileView: View {
             if !cases.isEmpty {
                 Button {
                     let receipts = cases.map { ($0.uuid, ReceiptStore.shared.records($0.uuid)) }
-                    backup = BackupDocument(cases: cases, receipts: Dictionary(receipts, uniquingKeysWith: { first, _ in first }))
+                    let document = BackupDocument(cases: cases, receipts: Dictionary(receipts, uniquingKeysWith: { first, _ in first }))
+                    // Nie eine leere Datei als gelungene Sicherung ausgeben.
+                    guard !document.data.isEmpty else {
+                        note = T("backup.failed")
+                        return
+                    }
+                    backup = document
                     exporting = true
                 } label: { LinkRow(title: T("backup.export")) }
                     .buttonStyle(.plain)
@@ -281,10 +287,12 @@ struct ProfileView: View {
 
     /// Alles weg: Akten, geplante und gezeigte Mitteilungen, Belege, vorgemerkte Klagen, eigene Einstellungen (Sprache, Aussehen, Erinnerungen, Auswahl vom Start).
     private func deleteAll() {
+        guard CaseStore.remove(cases, from: context) else {
+            note = T("delete.failed")
+            return
+        }
         deleting = true
         ReminderPlanner.cancelAll()
-        for file in cases { context.delete(file) }
-        try? context.save()
         ReceiptStore.shared.removeAll()
         Prefs.reset()
         CatalogStore.shared.forget()
@@ -299,12 +307,10 @@ struct ProfileView: View {
         guard let data = try? Data(contentsOf: url), let records = BackupDocument.read(data) else { return T("backup.unreadable") }
         let known = Set(cases.map(\.uuid))
         let fresh = records.filter { !known.contains($0.uuid) }
+        // Erst die Akten, dann ihre Belege: Ohne Akte gehörten sie zu niemandem.
+        guard CaseStore.add(fresh.map { $0.makeCase() }, to: context) else { return T("save.failed") }
         var lost = 0
-        for record in fresh {
-            context.insert(record.makeCase())
-            lost += ReceiptStore.shared.restore(record.receipts ?? [], to: record.uuid)
-        }
-        try? context.save()
+        for record in fresh { lost += ReceiptStore.shared.restore(record.receipts ?? [], to: record.uuid) }
         return T("backup.imported", fresh.count) + (lost > 0 ? " " + T("receipts.lost", lost) : "")
     }
 }

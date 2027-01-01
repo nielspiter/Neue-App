@@ -16,6 +16,7 @@ struct CheckView: View {
     @State private var scanning = false
     @State private var noCamera = false
     @State private var cameraDenied = false
+    @State private var problem: String?
     /// Nach dem Scan geht das Eingabefeld erst auf, wenn die Kamera zu ist.
     @State private var editAfterScan = false
     @State private var fromScan = false
@@ -119,6 +120,7 @@ struct CheckView: View {
         } message: {
             Text(T("check.cameraOff.sub"))
         }
+        .tellsProblem($problem)
         .onAppear(perform: shotDemo)
     }
 
@@ -422,12 +424,26 @@ struct CheckView: View {
         }
         let c = input.makeCase(r)
         Ledger.prefill(c, from: cases)
-        context.insert(c)
-        try? context.save()
+        // Geht es nicht, bleibt die Prüfung mit allen Angaben stehen.
+        guard CaseStore.add([c], to: context) else {
+            problem = T("save.failed")
+            return
+        }
         Haptics.success()
         reset()
         nav.tab = .files
         nav.openCase = c
+    }
+}
+
+extension View {
+    /// Sagt in einem Satz, was nicht ging. Liegt im Hintergrund, damit er neben einem anderen Hinweis derselben Seite erscheint.
+    func tellsProblem(_ problem: Binding<String?>) -> some View {
+        background {
+            Color.clear.alert(problem.wrappedValue ?? "", isPresented: Binding(get: { problem.wrappedValue != nil }, set: { if !$0 { problem.wrappedValue = nil } })) {
+                Button(T("common.done"), role: .cancel) {}
+            }
+        }
     }
 }
 

@@ -7,6 +7,8 @@
 "common.close" = "Zamknij";
 "common.done" = "Gotowe";
 "common.save" = "Zapisz";
+"save.failed" = "Nie udało się zapisać. Proszę zwolnić trochę miejsca na iPhonie i spróbować ponownie.";
+"delete.failed" = "Nie udało się usunąć. Wszystko jest nadal na miejscu. Proszę zwolnić trochę miejsca na iPhonie i spróbować ponownie.";
 "common.hm" = "%1$d godz. %2$d min";
 "q.welcome.title" = "Odzyskaj pieniądze bez pośredników";
 "q.welcome.sub" = "Restitu liczy według prawa UE i pisze pismo. Bez prowizji.";

@@ -7,6 +7,8 @@
 "common.close" = "Cerrar";
 "common.done" = "Listo";
 "common.save" = "Guardar";
+"save.failed" = "No se ha podido guardar. Libere algo de espacio en el iPhone e inténtelo de nuevo.";
+"delete.failed" = "No se ha podido eliminar. Todo sigue ahí. Libere algo de espacio en el iPhone e inténtelo de nuevo.";
 "common.hm" = "%1$d h %2$d min";
 "q.welcome.title" = "Reclame usted mismo su dinero";
 "q.welcome.sub" = "Restitu calcula según el derecho de la UE y redacta su carta. Sin comisión.";

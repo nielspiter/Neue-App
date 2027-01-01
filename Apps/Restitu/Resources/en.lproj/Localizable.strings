@@ -7,6 +7,8 @@
 "common.close" = "Close";
 "common.done" = "Done";
 "common.save" = "Save";
+"save.failed" = "This could not be saved. Free up some storage on your iPhone and try again.";
+"delete.failed" = "Deleting did not work. Everything is still there. Free up some storage on your iPhone and try again.";
 "common.hm" = "%1$d h %2$d min";
 "q.welcome.title" = "Claim your money back yourself";
 "q.welcome.sub" = "Restitu calculates under EU law and writes your letter. No commission.";

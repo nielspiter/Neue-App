@@ -320,6 +320,7 @@ struct ProceedingDetail: View {
     @State private var store = CatalogStore.shared
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var problem: String?
     let proceeding: Proceeding
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -381,6 +382,7 @@ struct ProceedingDetail: View {
         }
         .background(Palette.paper)
         .onAppear { store.markSeen(proceeding.id) }
+        .tellsProblem($problem)
         .fixedFooter(shown: state != .closed && !big) { prepareButton }
         .fixedHeader { SheetHeader(title: proceeding.localTitle(), font: Typo.lead(.semibold), lines: 3) { dismiss() } }
     }
@@ -427,8 +429,10 @@ struct ProceedingDetail: View {
             return
         }
         let c = Self.newCase(proceeding)
-        context.insert(c)
-        try? context.save()
+        guard CaseStore.add([c], to: context) else {
+            problem = T("save.failed")
+            return
+        }
         dismiss()
         nav.tab = .files
         nav.openCase = c

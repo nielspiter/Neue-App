@@ -7,6 +7,8 @@
 "common.close" = "Sluiten";
 "common.done" = "Gereed";
 "common.save" = "Bewaren";
+"save.failed" = "Opslaan is niet gelukt. Maak wat ruimte vrij op de iPhone en probeer het opnieuw.";
+"delete.failed" = "Verwijderen is niet gelukt. Alles is er nog. Maak wat ruimte vrij op de iPhone en probeer het opnieuw.";
 "common.hm" = "%1$d u %2$d min";
 "q.welcome.title" = "Vraag zelf uw geld terug";
 "q.welcome.sub" = "Restitu rekent volgens EU-recht en schrijft uw brief. Zonder commissie.";

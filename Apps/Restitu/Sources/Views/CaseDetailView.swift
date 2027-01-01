@@ -19,6 +19,7 @@ struct CaseDetailView: View {
     @State private var paying = false
     @State private var showsOther = false
     @State private var confirmDelete = false
+    @State private var problem: String?
     /// Mitteilungen abgelehnt: kurzer Hinweis, dass keine Erinnerung kommt (Sammelklagen-P3).
     @State private var remindersOff = false
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
@@ -97,15 +98,20 @@ struct CaseDetailView: View {
         }
         .confirmationDialog(T("case.delete.q", file.listTitle), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("case.delete"), role: .destructive) {
-                ReceiptStore.shared.removeAll(of: file.uuid)
-                context.delete(file)
-                try? context.save()
+                let id = file.uuid
+                // Die Belege erst danach: Ist die Akte noch da, sind sie es auch.
+                guard CaseStore.remove([file], from: context) else {
+                    problem = T("delete.failed")
+                    return
+                }
+                ReceiptStore.shared.removeAll(of: id)
                 dismiss()
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             if !ReceiptStore.shared.list(file.uuid).isEmpty { Text(T("receipts.deleted")) }
         }
+        .tellsProblem($problem)
     }
 
     private var subtitle: String {

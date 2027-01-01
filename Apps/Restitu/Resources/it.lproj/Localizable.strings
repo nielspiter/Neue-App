@@ -7,6 +7,8 @@
 "common.close" = "Chiudi";
 "common.done" = "Fine";
 "common.save" = "Salva";
+"save.failed" = "Il salvataggio non è riuscito. Liberi un po’ di spazio sull’iPhone e riprovi.";
+"delete.failed" = "L’eliminazione non è riuscita. È ancora tutto al suo posto. Liberi un po’ di spazio sull’iPhone e riprovi.";
 "common.hm" = "%1$d h %2$d min";
 "q.welcome.title" = "Richieda Lei stesso i Suoi soldi";
 "q.welcome.sub" = "Restitu calcola secondo il diritto dell’UE e scrive la Sua lettera. Senza commissione.";

@@ -7,6 +7,8 @@
 "common.close" = "Fermer";
 "common.done" = "Terminé";
 "common.save" = "Enregistrer";
+"save.failed" = "L’enregistrement a échoué. Libérez un peu d’espace sur l’iPhone et réessayez.";
+"delete.failed" = "La suppression a échoué. Rien n’a été supprimé. Libérez un peu d’espace sur l’iPhone et réessayez.";
 "common.hm" = "%1$d h %2$d min";
 "q.welcome.title" = "Réclamez vous-même votre argent";
 "q.welcome.sub" = "Restitu calcule selon le droit de l’UE et rédige votre lettre. Sans commission.";

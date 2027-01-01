@@ -7,6 +7,8 @@
 "common.close" = "Schließen";
 "common.done" = "Fertig";
 "common.save" = "Sichern";
+"save.failed" = "Das ließ sich nicht speichern. Machen Sie auf dem iPhone etwas Speicher frei und versuchen Sie es noch einmal.";
+"delete.failed" = "Das Löschen hat nicht geklappt. Es ist noch alles da. Machen Sie auf dem iPhone etwas Speicher frei und versuchen Sie es noch einmal.";
 "common.hm" = "%1$d Std. %2$d Min.";
 "q.welcome.title" = "Fordern Sie selbst Ihr Geld zurück";
 "q.welcome.sub" = "Restitu rechnet nach EU-Recht und schreibt Ihren Brief. Ohne Provision.";
