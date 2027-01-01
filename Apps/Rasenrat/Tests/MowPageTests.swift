@@ -85,7 +85,7 @@ final class MowPageTests: XCTestCase {
         XCTAssertEqual(Set(page.open.map(\.id)).count, page.open.count)
     }
 
-    /// Oben steht der Befund. Ausgerechtes Moos verschwindet daraus, der Rest bleibt.
+    /// Unter der Überschrift steht der Befund. Ausgerechtes Moos verschwindet daraus, der Rest bleibt.
     func testVerdictNamesWhatIsStillOpen() throws {
         var found = analysis(["moss", "bare_patches"])
         found.problems = [LawnProblem(kind: "moss", severity: "medium", title: "Moos", causes: []),
@@ -97,7 +97,7 @@ final class MowPageTests: XCTestCase {
         let after = MowPage.make(book(found, marks: [mark], now: day(9, 10)), wholeLawn: false)
         XCTAssertNil(after.step?.prep)
         XCTAssertEqual(after.verdict(found), "Kahle Stellen")
-        XCTAssertNil(after.verdict(analysis([])), "Ohne Problem bleibt die Arbeit die Überschrift")
+        XCTAssertNil(after.verdict(analysis([])), "Ohne Problem steht unter der Arbeit kein Befund")
     }
 
     func testPhotoIsLeftOutWhenItBelongsToOtherWork() {
@@ -290,7 +290,7 @@ final class MowPageTests: XCTestCase {
                 XCTAssertLessThanOrEqual(rect.minY, 0)
                 XCTAssertGreaterThanOrEqual(rect.maxX, frame.width - 0.01)
                 XCTAssertGreaterThanOrEqual(rect.maxY, frame.height - 0.01)
-                let tag = CGRect(x: frame.width - 102, y: 12, width: 90, height: 28)
+                let tag = CGRect(x: frame.width - 102, y: 12, width: 90, height: 30)
                 let placed = MowMarks.place(marks, image: rect, in: frame, pill: pill, blocked: [tag]) { _ in 96 }
                 for item in placed {
                     XCTAssertFalse(item.frame.intersects(tag))

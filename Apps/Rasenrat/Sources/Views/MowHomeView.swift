@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Neue Startseite (`LookVariant.bold`): oben der Befund und was jetzt dagegen zu tun ist, darunter groß das Foto der Stelle; darauf liegen nur
-/// die Fundstellen. Es füllt die Seite, darunter eine Arbeit danach und eine Zeile mit „alle Arbeiten“ und „Neues Foto“. Fest unten der Knopf mit dem Namen der Arbeit. Ohne passendes eigenes Foto steht dort ein Beispielfoto
+/// Neue Startseite (`LookVariant.bold`): oben die jetzige Arbeit mit Ort und Befund, darunter groß das Foto der Stelle; darauf liegen nur
+/// die Fundstellen. Es füllt die Seite, darunter eine Arbeit danach und eine Zeile mit „alle Arbeiten“, dem Stand und „Neues Foto“. Fest unten der Knopf mit dem Namen der Arbeit. Ohne passendes eigenes Foto steht dort ein Beispielfoto
 /// zur Arbeit (`MowExample`), beim Mähen und Laub der Mäher. In der Winterruhe steht das eigene Foto unter seinem Datum, nie ohne.
 struct MowHomeView: View {
     @Environment(\.modelContext) private var context
@@ -30,6 +30,9 @@ struct MowHomeView: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// Schrift der Schilder auf dem Bild.
     private var pillFont: CGFloat { min(labelSize, 21) }
+    /// Schrift von „Beispiel“.
+    private var tagFont: CGFloat { min(max(labelSize - 1, 14), 17) }
+    private static let tagHeight: CGFloat = 30
 
     var body: some View {
         let page = MowPage.make(book, wholeLawn: wholeLawn)
@@ -111,13 +114,13 @@ struct MowHomeView: View {
         let room: CGFloat = width - 2 * Rasen.margin
         return VStack(alignment: .leading, spacing: 6) {
             if let current = page.current {
-                let verdict = hero != nil && page.showsPhoto ? self.verdict(page) : nil
+                let finding = hero != nil && page.showsPhoto ? placedVerdict(page) : nil
                 NavigationLink(value: route(current)) {
-                    headLink(current, verdict: verdict, room: room, isSmall: isSmall)
+                    headLink(current, finding: finding, room: room, isSmall: isSmall)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("home.now")
-                details(current, showsHint: !Self.hintStandsAbove(current, verdict: verdict))
+                details(current, showsHint: !Self.hintStandsAbove(current, finding: finding))
                 if let hold = page.hold { holdBlock(hold).padding(.top, 6) }
             } else {
                 let text = T(page.done.isEmpty ? "home.month.none" : "home.month.allDone")
@@ -137,17 +140,16 @@ struct MowHomeView: View {
     private func base(_ isSmall: Bool) -> CGFloat { (isSmall ? 30 : 34) * titleScale }
 
     /// Ohne Menge und Befund steht der Hinweis der Arbeit gleich unter der Überschrift, neben „So geht’s“.
-    private static func hintStandsAbove(_ row: MowPage.Row, verdict: String?) -> Bool { verdict == nil && row.line == nil && row.hint != nil }
+    private static func hintStandsAbove(_ row: MowPage.Row, finding: String?) -> Bool { finding == nil && row.line == nil && row.hint != nil }
 
-    /// Mit Befund: „Moos, kahle Stellen“ groß, darunter wo und was jetzt zu tun ist. Ohne: die Arbeit selbst als Überschrift.
+    /// Die Arbeit groß („Moos ausrechen“), darunter klein wo und warum („Am Zaun: Moos, kahle Stellen“), dann die Menge.
     /// Der Tipp führt zur Anleitung. Das sagt „So geht’s“ daneben, ein Pfeil allein wäre zu wenig.
-    private func headLink(_ current: MowPage.Row, verdict: String?, room: CGFloat, isSmall: Bool) -> some View {
-        let title = verdict ?? current.title
-        return VStack(alignment: .leading, spacing: 1) {
-            titleText(title, size: MowTitle.size(title, room: room, base: base(isSmall)))
-            if verdict != nil {
-                withGuide { headLine(placed(current.title), font: .body.weight(.semibold)) }
-                if let line = current.line { headLine(line, font: .body) }
+    private func headLink(_ current: MowPage.Row, finding: String?, room: CGFloat, isSmall: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            titleText(current.title, size: MowTitle.size(current.title, room: room, base: base(isSmall)))
+            if let finding {
+                withGuide { headLine(finding, font: .body) }
+                if let line = current.line { headLine(line, font: .body.weight(.semibold)) }
             } else if let line = current.line {
                 withGuide { headLine(line, font: .title3.weight(.semibold)) }
             } else if let hint = current.hint {
@@ -205,13 +207,10 @@ struct MowHomeView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// „Moos, kahle Stellen“; nur wenn der Befund Probleme nennt.
-    private func verdict(_ page: MowPage) -> String? { book.latest?.analysis.flatMap { page.verdict($0) } }
-
-    /// „Am Zaun: Moos ausrechen“
-    private func placed(_ work: String) -> String {
-        guard let check = book.latest else { return work }
-        return T("finding.place", spotName(check), work)
+    /// „Am Zaun: Moos, kahle Stellen“, nur was noch offen ist; `nil`, wenn der Befund kein Problem nennt.
+    private func placedVerdict(_ page: MowPage) -> String? {
+        guard let check = book.latest, let analysis = check.analysis, let verdict = page.verdict(analysis) else { return nil }
+        return T("finding.place", spotName(check), verdict)
     }
 
     /// „Am Zaun: Moos, kahle Stellen“
@@ -260,7 +259,7 @@ struct MowHomeView: View {
 
     /// Der Tipp auf das Foto führt zur Stelle. Auf dem Bild liegt kein Knopf: Jedes Schild darauf benennt eine Fundstelle.
     private func photo(_ hero: Hero) -> some View {
-        let tag: CGSize? = DemoPhoto.isSeeded ? CGSize(width: MowPill.width(T("example"), size: min(labelSize, 17)), height: 28) : nil
+        let tag: CGSize? = DemoPhoto.isSeeded ? CGSize(width: MowPill.width(T("example"), size: tagFont), height: Self.tagHeight) : nil
         return ZStack {
             if let check = book.latest {
                 NavigationLink(value: spotRoute(check)) {
@@ -274,7 +273,18 @@ struct MowHomeView: View {
         .overlay(alignment: .topTrailing) { if tag != nil { exampleTag } }
     }
 
-    private var exampleTag: some View { ExampleTag().allowsHitTesting(false) }
+    /// „Beispiel“ halbfett auf vollem Weiß, auch über hellem Gras in der Sonne lesbar.
+    private var exampleTag: some View {
+        Text(T("example")).font(.system(size: tagFont, weight: .semibold))
+            .foregroundStyle(MowPill.ink)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 13)
+            .frame(minHeight: Self.tagHeight)
+            .background(Color.white, in: Capsule())
+            .padding(MowMarks.edge)
+            .allowsHitTesting(false)
+    }
 
     private func photoLabel(_ hero: Hero) -> String {
         let place = findingLine ?? ""
@@ -344,18 +354,18 @@ struct MowHomeView: View {
         .padding(.top, isSmall ? 4 : 8)
     }
 
-    /// Solange unten abgehakt wird: links „September: alle Arbeiten“, rechts „Neues Foto“. Der Stand steht auf der Seite des Monats.
+    /// Solange unten abgehakt wird: links „September: alle Arbeiten“ und darunter der Stand, rechts „Neues Foto“.
     /// Sonst ist unten schon die Kamera, und rechts steht der Stand. Bei größter Schrift hat „Neues Foto“ einen eigenen Knopf darunter.
     @ViewBuilder private func lastRow(_ page: MowPage) -> some View {
         if page.canFinish, !isLarge {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
-                    monthLink.lineLimit(1)
+                    monthLink(page).lineLimit(1)
                     Spacer(minLength: 16)
                     photoLink.lineLimit(1)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    monthLink
+                    monthLink(page)
                     photoLink
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -368,10 +378,14 @@ struct MowHomeView: View {
         }
     }
 
-    private var monthLink: some View {
+    private func monthLink(_ page: MowPage) -> some View {
         NavigationLink(value: Route.month(book.month, year: book.year)) {
             HStack(spacing: 6) {
-                monthName.multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    monthName
+                    if showsCount(page) { monthCount(page).fontWeight(.regular) }
+                }
+                .multilineTextAlignment(.leading)
                 Chevron()
             }
             .frame(minHeight: 44)
@@ -426,7 +440,7 @@ struct MowHomeView: View {
 
     private var monthName: some View { Text(T("home.month.all", MonthName.long(book.month))).wholeWords() }
 
-    private func monthCount(_ page: MowPage) -> some View { Text(T("calendar.lane", page.done.count, page.total)) }
+    private func monthCount(_ page: MowPage) -> Text { Text(T("calendar.lane", page.done.count, page.total)) }
 
     /// Neben „alles gemacht“ steht nie „3 von 4“: Eine übersprungene Vorarbeit zählt sonst als offen.
     private func showsCount(_ page: MowPage) -> Bool { !page.isQuiet || page.done.count == page.total }

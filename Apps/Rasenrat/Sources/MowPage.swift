@@ -62,7 +62,7 @@ struct MowPage: Equatable {
     /// Die Warnung vor einer giftigen Pflanze geht vor, damit sie nie erst auf der nächsten Seite steht.
     var follow: Row? { open.first(where: \.isAlarm) ?? open.first }
 
-    /// Die Überschrift zum Befund, „Moos, kahle Stellen“. Ausgerechtes Moos steht dort nicht mehr, sonst sähe die Arbeit ungetan aus.
+    /// Der Befund in der Zeile unter der Überschrift, „Moos, kahle Stellen“. Ausgerechtes Moos steht dort nicht mehr, sonst sähe die Arbeit ungetan aus.
     func verdict(_ analysis: LawnAnalysis) -> String? {
         let isRaked = done.contains { $0.id.hasSuffix("advice.rake") }
         let left = analysis.problems.filter { !(isRaked && $0.kind == "moss") }
