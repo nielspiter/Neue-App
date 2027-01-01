@@ -1,5 +1,58 @@
-[{"app":"Haltungscheck","zweig":"claude/pruef2-haltungscheck","fotos":false,"tests":"ja","namen":""},
-{"app":"Pulsbuch","zweig":"claude/pruef2-pulsbuch","fotos":false,"tests":"ja","namen":""},
-{"app":"SchlafTagebuch","zweig":"claude/pruef2-schlaftagebuch","fotos":false,"tests":"ja","namen":""},
-{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":false,"tests":"ja","namen":""},
-{"app":"Handfest","zweig":"claude/pruef2-handfest","fotos":false,"tests":"ja","namen":""}]
+[
+{
+"app": "Zyklus",
+"zweig": "claude/pruef2-zyklus",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Bauchgefuehl",
+"zweig": "claude/pruef2-bauchgefuehl",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Blattkunde",
+"zweig": "claude/pruef2-blattkunde",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "MedizinWissen",
+"zweig": "claude/pruef2-medizinwissen",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Briefklar",
+"zweig": "claude/pruef2-briefklar",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Zutatenklar",
+"zweig": "claude/pruef2-zutatenklar",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Ketoblick",
+"zweig": "claude/pruef2-ketoblick",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Pfotencheck",
+"zweig": "claude/pruef2-pfotencheck",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+}
+]
