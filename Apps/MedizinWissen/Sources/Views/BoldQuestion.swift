@@ -76,7 +76,8 @@ extension Deck {
 /// Maße der Seite „Frage oben, Skript darunter“: Titel ohne Bruch im Wort, und so viel Skript, wie darunter Platz hat.
 @MainActor
 enum QuestionFit {
-    static let mostHeight: CGFloat = 600
+    /// Auch ein langer Abschnitt wird keine Textwand.
+    static let mostHeight: CGFloat = 340
     static let leastHeight: CGFloat = 180
     /// Größte Schrift: wenige Zeilen, damit Frage und Seite zusammen zu sehen sind.
     static let largeHeight: CGFloat = 160
@@ -100,8 +101,8 @@ enum QuestionFit {
         return max(14, base * room / (widest * 1.06))
     }
 
-    /// Höhe des Skriptausschnitts: Er füllt den Platz unter der Frage. `room` ist die sichtbare Höhe ohne Knöpfe, `used` was über der Frage
-    /// steht, `after` die sichtbare Höhe nach dem Aufdecken: Dann rückt die Frage nach oben weg, und Seite und Antwort passen zusammen ins Bild.
+    /// Größte Höhe des Skriptausschnitts: der Platz unter der Frage. `room` ist die sichtbare Höhe ohne Knöpfe, `used` was sonst noch
+    /// im ersten Bild steht, `after` die sichtbare Höhe nach dem Aufdecken: Dann rückt die Frage nach oben weg, und Seite und Antwort passen zusammen ins Bild.
     static func target(_ card: StudyCard, room: CGFloat, after: CGFloat, used: CGFloat, screen: CGFloat, scale: CGFloat) -> CGFloat {
         let width = screen - 2 * Palette.margin
         let title = height(card.front, font: titleFont(size(card.front, screen: screen, scale: scale), scale), width: width)
@@ -118,18 +119,28 @@ enum QuestionFit {
         return sum
     }
 
+    /// Höhe des Bereichs unten, wenn dort nur der Knopf steht.
+    static let barHeight: CGFloat = 82
+
+    /// Was unter dem Ausschnitt steht, samt Abständen: die Nebenzeile (falls es eine gibt) und der Hinweis „keine Diagnose“.
+    static func textsHeight(_ line: String?, width: CGFloat) -> CGFloat {
+        let note: CGFloat = 16 + height(T("disclaimer.short"), font: .preferredFont(forTextStyle: .subheadline), width: width)
+        guard let line else { return note }
+        return note - 6 + 16 + height(line, font: .preferredFont(forTextStyle: .body), width: width)
+    }
+
+    /// Passt der Hinweis mit Frage und Ausschnitt sicher ins erste Bild? Sonst bleibt er über dem Knopf. `room` ist die Höhe über dem Knopf.
+    static func showsTexts(_ card: StudyCard, line: String, room: CGFloat, used: CGFloat, screen: CGFloat, scale: CGFloat) -> Bool {
+        let width = screen - 2 * Palette.margin
+        let title = height(card.front, font: titleFont(size(card.front, screen: screen, scale: scale), scale), width: width)
+        return used + title + 20 + leastHeight + textsHeight(line, width: width) + 12 <= room
+    }
+
     /// Nichts mehr offen: Höhe unter Titel und Nebenzeile bis zum Knopf.
     static func doneRoom(_ title: String, _ line: String, size: CGSize, scale: CGFloat) -> CGFloat {
         let width = size.width - 2 * Palette.margin
         let head = height(title, font: titleFont(34, scale), width: width) + height(line, font: UIFont.preferredFont(forTextStyle: .body), width: width)
-        return max(leastHeight, size.height - head - 12 - 6 - 20 - 16)
-    }
-
-    /// Ganzes Blatt statt eines Ausschnitts, wenn es dabei fast so breit wie der Bildschirm bleibt. `nil` auf kleinen iPhones.
-    static func wholeWidth(room: CGFloat, screen: CGFloat) -> CGFloat? {
-        let most = screen - 2 * Palette.margin
-        let width = min(most, room / PageTile.ratio)
-        return width >= most * 0.8 ? width : nil
+        return size.height - head - 12 - 6 - 20 - 12
     }
 
     static func height(_ text: String, font: UIFont, width: CGFloat) -> CGFloat {
@@ -143,7 +154,18 @@ enum QuestionFit {
     }
 }
 
-/// Großer Ausschnitt über die volle Breite: beginnt mit der Überschrift und zeigt so viele ganze Zeilen, wie in `target` passen.
+/// Freie Höhe in gleichen Teilen: So verteilt sich, was übrig bleibt, auf mehrere Stellen der Seite statt auf eine leere Fläche.
+struct FreeSpace: View {
+    let parts: Int
+
+    init(_ parts: Int) { self.parts = parts }
+
+    var body: some View {
+        ForEach(0..<parts, id: \.self) { _ in Spacer(minLength: 0) }
+    }
+}
+
+/// Großer Ausschnitt über die volle Breite: der Abschnitt mit der gefragten Zeile, höchstens `target` hoch, mit auslaufenden Kanten.
 struct QuestionWindow: View {
     let page: PageRef
     let marks: [PageMark]
@@ -163,14 +185,19 @@ struct QuestionWindow: View {
 
     private var rows: PageRows? { found ?? PageRows.known(page.key) }
     private var height: CGFloat { isFrozen ? (kept ?? target) : target }
+    /// Ein Abschnitt mit kurzen Zeilen darf größer werden als die Seite sonst; ohne erkannte Zeilen bleiben die Nachbarzeilen ganz.
+    private var zoom: CGFloat {
+        if rows != nil { return 1.6 }
+        return typeSize.isAccessibilitySize ? 1.3 : 1.27
+    }
 
     var body: some View {
         // Ohne erkannte Zeilen der kleinere Ausschnitt um die Stelle, auch solange die Seite noch gelesen wird: nie eine leere Fläche.
         // Bis dahin bleibt der Platz frei, damit darunter nichts springt.
         PageWindow(page: page, marks: marks, place: place, target: rows == nil ? min(height, 215) : height,
-                   zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27, reach: reach, rows: rows, pullID: pullID,
+                   zoom: zoom, reach: reach, rows: rows, isSoft: true, placeholder: min(height, 190), pullID: pullID,
                    onPull: onPull, onPullEnd: onPullEnd, onPullTap: onPullTap)
-        .frame(minHeight: rows == nil && !hasLooked ? height : nil, alignment: .top)
+        .frame(minHeight: rows == nil && !hasLooked ? min(height, 190) : nil, alignment: .top)
         .frame(maxWidth: .infinity)
         .onChange(of: target, initial: true) { _, new in if !isFrozen { kept = new } }
         .task(id: page.key) {

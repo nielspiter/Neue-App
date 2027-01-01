@@ -247,11 +247,15 @@ struct LearnView: View {
 
     /// Oben die Frage, darunter die eigene Seite, die Antwort an ihrer Stelle. Beim Aufdecken rückt die Seite nur so weit nach oben, wie die Antwort Platz braucht.
     private func boldCard(_ card: StudyCard, size: CGSize) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // Wie auf dem Start: Was an Höhe übrig ist, verteilt sich. Nach dem Aufdecken braucht die Antwort den Platz.
+        let spreads: Bool = !isLarge && card.page != nil && card.place != nil
+        return VStack(alignment: .leading, spacing: 0) {
+            if spreads { FreeSpace(1) }
             PageTitle(card.front, size: QuestionFit.size(card.front, screen: size.width, scale: titleScale))
                 .padding(.horizontal, Palette.margin)
                 .padding(.top, 8)
             if let page = card.page, let place = card.place {
+                if spreads { FreeSpace(2) }
                 boldPage(card, page: page, place: place, target: boldTarget(card, size: size))
                     .padding(.top, 20)
                     .id(Self.pageID)
@@ -259,7 +263,9 @@ struct LearnView: View {
             if revealed {
                 boldAnswer(card).padding(.horizontal, Palette.margin).padding(.top, 18)
             }
+            if spreads { FreeSpace(4) }
         }
+        .frame(minHeight: spreads ? max(0, size.height - 12) : nil, alignment: .top)
     }
 
     /// Die erste Seite ist so hoch wie auf dem Start, damit beim Aufdecken nichts springt. 38 Punkt höher werden danach die Knöpfe.

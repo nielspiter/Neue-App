@@ -109,8 +109,8 @@ enum PageSections {
     }
 }
 
-/// Alle Zeilen einer Seite von oben nach unten und welche davon Überschriften sind. Damit endet auch ein großer Ausschnitt über mehrere
-/// Abschnitte immer zwischen zwei Zeilen. Nur Zahlen, auf dem iPhone gemerkt.
+/// Alle Zeilen einer Seite von oben nach unten und welche davon Überschriften sind. Damit zeigt der große Ausschnitt genau einen
+/// Abschnitt und endet immer zwischen zwei Zeilen. Nur Zahlen, auf dem iPhone gemerkt.
 struct PageRows: Equatable, Sendable {
     var boxes: [CGRect]
     /// Plätze der Überschriften in `boxes`.
@@ -126,55 +126,83 @@ struct PageRows: Equatable, Sendable {
         let boxes = SourceFinder.rows(lines)
         guard boxes.count >= 3 else { return nil }
         let tops = SourceFinder.sections(lines).map(\.top)
-        self.init(boxes: boxes, heads: boxes.indices.filter { i in tops.contains { abs($0 - boxes[i].minY) < 0.0005 } })
+        // Randnotizen neben einer Zeile zählen zu ihrer Breite, sonst schnitte ein vergrößerter Abschnitt sie ab.
+        let wide: [CGRect] = boxes.map { row in
+            let beside = lines.map(\.box).filter { box in
+                let shared: CGFloat = min(row.maxY, box.maxY) - max(row.minY, box.minY)
+                return shared > min(row.height, box.height) * 0.5
+            }
+            let left: CGFloat = beside.map(\.minX).min() ?? row.minX
+            let right: CGFloat = beside.map(\.maxX).max() ?? row.maxX
+            return CGRect(x: left, y: row.minY, width: right - left, height: row.height)
+        }
+        self.init(boxes: wide, heads: boxes.indices.filter { i in tops.contains { abs($0 - boxes[i].minY) < 0.0005 } })
     }
 
-    /// Ober- und Unterkante des Ausschnitts um `line`, höchstens `limit` hoch (alles in Anteilen des Fotos). Er beginnt mit der Überschrift,
-    /// solange die Zeile dann noch hineinpasst, und endet nie mit einer Überschrift ohne Text. Lieber hört er am Ende eines Abschnitts auf
-    /// als mitten im nächsten, solange er dabei wenigstens halb so hoch bleibt. `isWhole`: Er endet mit einem Abschnitt oder der Seite.
+    /// Zeilen des Abschnitts, in dem `line` steht, von der Überschrift bis zur letzten Zeile. Ein Abschnitt aus ein oder zwei Zeilen
+    /// bekommt Nachbarzeilen dazu, damit man sieht, wo auf der Seite man ist.
+    func block(around line: CGRect) -> ClosedRange<Int> {
+        guard boxes.count > 1 else { return 0...0 }
+        let asked = span(line)
+        var first = heads.last { $0 <= asked.lowerBound } ?? 0
+        var last = (heads.first { $0 > asked.upperBound } ?? boxes.count) - 1
+        if last - first < 2 { first = max(0, last - 2) }
+        if last - first < 2 {
+            last = min(boxes.count - 1, first + 2)
+            if last > asked.upperBound, heads.contains(last) { last -= 1 }
+        }
+        return first...last
+    }
+
+    /// Ober- und Unterkante des Ausschnitts um `line`, höchstens `limit` hoch (alles in Anteilen des Fotos): nur der eigene Abschnitt, keine
+    /// Zeile aus dem nächsten. Ist er zu lang, beginnt der Ausschnitt mit der Überschrift, solange die Zeile dann noch hineinpasst.
+    /// `isWhole`: Der Abschnitt ist ganz zu sehen.
     func edges(around line: CGRect, limit: CGFloat) -> (top: CGFloat, bottom: CGFloat, isWhole: Bool) {
         guard !boxes.isEmpty else { return (line.minY, line.maxY, false) }
-        let inside = boxes.indices.filter { boxes[$0].midY >= line.minY && boxes[$0].midY <= line.maxY }
-        let nearest = boxes.indices.min { abs(boxes[$0].midY - line.midY) < abs(boxes[$1].midY - line.midY) } ?? 0
-        let from = inside.first ?? nearest
-        let to = inside.last ?? nearest
         func height(_ a: Int, _ b: Int) -> CGFloat { bottomEdge(b) - topEdge(a) }
 
-        let head = heads.last { $0 <= from }
-        var start = head ?? from
-        var startsAtHead = head != nil
-        if height(start, to) > limit || !startsAtHead {
-            startsAtHead = false
-            start = from
-            while start > 0, height(start - 1, to) <= limit * 0.6 { start -= 1 }
-        }
-        var end = to
-        while end + 1 < boxes.count, height(start, end + 1) <= limit { end += 1 }
-        if end == boxes.count - 1 {
-            // Unten ist die Seite zu Ende: Der Platz gehört den Abschnitten darüber.
-            if let earlier = heads.first(where: { $0 < start && height($0, end) <= limit }) {
-                start = earlier
-            } else if !startsAtHead {
-                while start > 0, height(start - 1, end) <= limit { start -= 1 }
+        let block = self.block(around: line)
+        let asked = span(line)
+        var start = block.lowerBound
+        var end = block.upperBound
+        let isWhole = height(start, end) <= limit
+        if !isWhole {
+            end = asked.upperBound
+            if height(start, end) > limit {
+                start = asked.lowerBound
+                while start > block.lowerBound, height(start - 1, end) <= limit * 0.6 { start -= 1 }
             }
-        } else if let next = heads.last(where: { $0 > to && $0 <= end }), height(start, next - 1) >= limit * 0.5 {
-            end = next - 1
+            while end < block.upperBound, height(start, end + 1) <= limit { end += 1 }
+            while start > block.lowerBound, height(start - 1, end) <= limit { start -= 1 }
+            if end > asked.upperBound, heads.contains(end) { end -= 1 }
         }
-        if end > to, heads.contains(end) { end -= 1 }
-        let isWhole = end == boxes.count - 1 || heads.contains(end + 1)
         return (min(topEdge(start), line.minY), max(bottomEdge(end), line.maxY), isWhole)
     }
 
+    /// Plätze der Zeilen, über die `line` reicht.
+    private func span(_ line: CGRect) -> ClosedRange<Int> {
+        let inside = boxes.indices.filter { boxes[$0].midY >= line.minY && boxes[$0].midY <= line.maxY }
+        if let first = inside.first, let last = inside.last { return first...last }
+        let nearest = boxes.indices.min { abs(boxes[$0].midY - line.midY) < abs(boxes[$1].midY - line.midY) } ?? 0
+        return nearest...nearest
+    }
+
+    /// Vor einer Überschrift ist Platz: Dort bleibt eine Zeile Papier frei, in der die Kante auslaufen kann.
     private func topEdge(_ i: Int) -> CGFloat {
         let box = boxes[i]
-        let wanted = box.minY - box.height * (heads.contains(i) ? 0.7 : 0.35)
-        return i > 0 ? max(wanted, (boxes[i - 1].maxY + box.minY) / 2) : max(0, wanted)
+        let isHead = heads.contains(i)
+        guard i > 0 else { return max(0, box.minY - box.height * (isHead ? 0.7 : 0.35)) }
+        let middle = (boxes[i - 1].maxY + box.minY) / 2
+        guard isHead else { return max(box.minY - box.height * 0.35, middle) }
+        return max(box.minY - box.height, min(middle, boxes[i - 1].maxY + box.height * 0.4))
     }
 
     private func bottomEdge(_ i: Int) -> CGFloat {
         let box = boxes[i]
-        let wanted = box.maxY + box.height * (heads.contains(i + 1) ? 0.7 : 0.35)
-        return i + 1 < boxes.count ? min(wanted, (box.maxY + boxes[i + 1].minY) / 2) : min(1, wanted)
+        guard i + 1 < boxes.count else { return min(1, box.maxY + box.height * 0.7) }
+        let middle = (box.maxY + boxes[i + 1].minY) / 2
+        guard heads.contains(i + 1) else { return min(box.maxY + box.height * 0.35, middle) }
+        return min(box.maxY + box.height, max(middle, boxes[i + 1].minY - box.height * 0.4))
     }
 }
 
