@@ -507,7 +507,7 @@
 "draw.file.next" = "Autre surface";
 "draw.file.discard" = "Abandonner";
 "draw.file.failed" = "Fichier non importé";
-"draw.file.unreadable" = "Ce n’est pas un fichier KML ou GPX lisible. Enregistrez d’abord un fichier KMZ au format KML. Rien n’a été modifié.";
+"draw.file.unreadable" = "Ce n’est pas un fichier KML ou GPX lisible. Enregistre d’abord un fichier KMZ au format KML. Rien n’a été modifié.";
 "draw.file.noBorder" = "Le fichier ne contient aucune surface pouvant être un territoire de chasse. Rien n’a été modifié.";
 "draw.file.tooBig" = "Le fichier dépasse 10 Mo. Rien n’a été modifié.";
 "sit.weather" = "Température et pluie";
