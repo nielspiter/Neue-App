@@ -1,1 +1,51 @@
-[{"app":"Astrologie","zweig":"claude/pruef2-astrologie","fotos":true,"tests":"ja","namen":"02-heute,02-heute-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu"}]
+[
+ {
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3-start"
+ },
+ {
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "MedizinWissen",
+  "zweig": "claude/pruef2-medizinwissen",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Briefklar",
+  "zweig": "claude/pruef2-briefklar",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ }
+]
