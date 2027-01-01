@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "De foto laat niet zien of het vlees helemaal gaar is.";
 "demo.s.tofu" = "Roergebakken tofu";
-"demo.s.tofu.r" = "Gebakken tofu met groente is prima.";
+"demo.s.tofu.r" = "Lijkt op gebakken tofu met groente. Helemaal gaar is dat waarschijnlijk prima.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "Alleen prima als ze helemaal doorgebakken zijn.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "Gekookte kikkererwten in hete saus zijn prima.";
+"demo.s.curry.r" = "Lijkt op gekookte kikkererwten in hete saus. Als dat klopt, is het waarschijnlijk prima.";
 "demo.s.oats" = "Havermout";
-"demo.s.oats.r" = "Gekookte havermout is prima.";
+"demo.s.oats.r" = "Lijkt op gekookte havermout. Als dat klopt, is het waarschijnlijk prima.";
 "food.belly" = "In de buik ligt wat past.";
 "food.yolk" = "Dooier niet gestold";
 "act.ask" = "Niet zeker, vraag het na";

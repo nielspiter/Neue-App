@@ -124,9 +124,10 @@ struct PassButtonStyle: ButtonStyle {
     }
 }
 
-/// Zweiter Knopf: nur Rand, 48 pt.
+/// Zweiter Knopf: nur Rand, sonst 48 pt hoch.
 struct PassOutlineStyle: ButtonStyle {
     var isQuiet = false
+    var height: CGFloat = 48
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -134,7 +135,7 @@ struct PassOutlineStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .foregroundStyle(Pass.ink)
             .padding(.horizontal, 14).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background { PassPill().stroke(isQuiet ? Pass.rule : Pass.ink, lineWidth: 1.5).padding(0.75) }
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())

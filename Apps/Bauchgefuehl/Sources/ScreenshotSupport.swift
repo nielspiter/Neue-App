@@ -51,7 +51,8 @@ enum ScreenshotSupport {
     }
 
     /// Das Foto zum gezeigten Ergebnis (`-shotResult ok|avoid|ask|many`, siehe `DemoCheck.result`).
-    static var resultPhoto: String {
+    /// Über die ganze Breite das große Foto vom selben Toast, sonst der Ausschnitt für den Teller.
+    static func resultPhoto(isWide: Bool) -> String {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "shotResult") {
         case "ok": return "demo-falafel"
@@ -59,7 +60,7 @@ enum ScreenshotSupport {
         default: break
         }
         #endif
-        return "demo-fruehstueck"
+        return isWide ? "demo-scan" : "demo-fruehstueck"
     }
 
     /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.

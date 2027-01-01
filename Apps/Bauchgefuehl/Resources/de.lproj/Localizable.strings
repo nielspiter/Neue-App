@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "Ob das Fleisch ganz durchgegart ist, zeigt das Foto nicht.";
 "demo.s.tofu" = "Tofu-Pfanne";
-"demo.s.tofu.r" = "Gebratener Tofu mit Gemüse passt.";
+"demo.s.tofu.r" = "Sieht nach gebratenem Tofu mit Gemüse aus. Ganz durchgegart passt das wahrscheinlich.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "Passen nur, wenn sie durchgebraten sind.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "Gekochte Kichererbsen in heißer Soße passen.";
+"demo.s.curry.r" = "Sieht nach gekochten Kichererbsen in heißer Soße aus. Dann passt das wahrscheinlich.";
 "demo.s.oats" = "Haferbrei";
-"demo.s.oats.r" = "Gekochte Haferflocken passen.";
+"demo.s.oats.r" = "Sieht nach gekochten Haferflocken aus. Dann passt das wahrscheinlich.";
 "food.belly" = "Im Bauch liegt, was passt.";
 "food.yolk" = "Dotter nicht fest";
 "act.ask" = "Nicht sicher, frag nach";

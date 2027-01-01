@@ -25,10 +25,10 @@
 >   (`bauch.knowsGrip`). VoiceOver: einstellbar. Tipp in den Bauch öffnet die Woche, dort steht „kein Maß für deinen Bauch“.
 > - **Frühe Wehen:** genau die Regel des Wehen-Timers (`ContractionMath.advice == .early`) und die vorhandenen Schutztexte, dazu die letzten vier Wehen.
 >   Ohne eingetragene Nummer heißt der Knopf „Nummer eintragen“.
-> - **Foto-Ergebnis** (`Views/PlateHeader.swift`): Das Foto führt, als Teller auf der Kante des Textes, höchstens ein Drittel der Seite; daneben der Name des
->   Gerichts, darüber Teilen und Schließen. Kein Bauch auf dieser Seite. Darunter bei jeder Stufe gleich: Urteil, Risiko, Frage mit Antworten oder der
+> - **Foto-Ergebnis** (`Views/PlateHeader.swift`): Das Foto führt über die ganze Breite bis an den oberen Rand (gut ein Drittel der Seite, `PhotoHeader`); unten darauf der Name des
+>   Gerichts, oben Teilen und Schließen. Das Urteil steht direkt darunter in seiner Farbe, die drei Antworten in einer Zeile. Kein Bauch auf dieser Seite. Darunter bei jeder Stufe gleich: Urteil, Risiko, Frage mit Antworten oder der
 >   Satz, was zu tun ist, dann Grund und Hinweise. Drei Stufen: Urteil (44), Frage oder Satz (22), alles Übrige in einer Größe (17, kleine iPhones 16), auch die
->   Schutzhinweise. Was zu tun ist, steht als Liste mit Zeichen unter „Selbst prüfen“ (bei „Passt“ immer mindestens „ganz durchgegart?“), darunter mit Linie abgesetzt EIN Hinweis: Schätzung, Hebamme oder Praxis, Erkennung, keine Garantie, keine Medikamente. Der Teller wird auf kleinen iPhones kleiner (`PlateSize`), dort bleibt Luft unter der Statusleiste (`PlateSize.air`).
+>   Schutzhinweise. Was zu tun ist, steht als Liste mit Zeichen unter „Selbst prüfen“ (bei „Passt“ immer mindestens „ganz durchgegart?“), darunter mit Linie abgesetzt EIN Hinweis: Schätzung, Hebamme oder Praxis, Erkennung, keine Garantie, keine Medikamente. Auf kleinen iPhones ist das Foto niedriger (`PlateSize.photo`), dort beginnt es unter der Statusleiste. Bei „Lieber nicht“ steht „Selbst prüfen“ erst bei den Zutaten.
 >   Grund und Rat der strengsten Zutat stehen nur einmal, oben; in der Liste hat sie Name, Risiko und Quelle. Nach den Zutaten:
 >   Berichtigen, Noch etwas prüfen, „Quellen“ (Antippen). Jede Zeile ist ein Block von `WholeBlocks`: Im ersten Bild schneidet der Knopf nichts an.
 >   „Rohes gut waschen“ steht beim Rat, bei „Lieber nicht“ bei den Zutaten. „Ohne Antwort speichern“ steht unter den Zutaten.

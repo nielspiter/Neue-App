@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "Zdjęcie nie pokazuje, czy mięso jest dobrze ugotowane.";
 "demo.s.tofu" = "Smażone tofu";
-"demo.s.tofu.r" = "Smażone tofu z warzywami jest w porządku.";
+"demo.s.tofu.r" = "Wygląda na smażone tofu z warzywami. Jeśli jest dobrze usmażone, prawdopodobnie jest w porządku.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "W porządku tylko wtedy, gdy są dobrze usmażone w środku.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "Gotowana ciecierzyca w gorącym sosie jest w porządku.";
+"demo.s.curry.r" = "Wygląda na gotowaną ciecierzycę w gorącym sosie. Jeśli tak, prawdopodobnie jest w porządku.";
 "demo.s.oats" = "Owsianka";
-"demo.s.oats.r" = "Gotowane płatki owsiane są w porządku.";
+"demo.s.oats.r" = "Wygląda na gotowane płatki owsiane. Jeśli tak, prawdopodobnie są w porządku.";
 "food.belly" = "W brzuchu leży to, co w porządku.";
 "food.yolk" = "Żółtko nieścięte";
 "act.ask" = "Nie wiadomo, zapytaj";

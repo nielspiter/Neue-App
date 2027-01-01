@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "La photo ne montre pas si la viande est bien cuite.";
 "demo.s.tofu" = "Poêlée de tofu";
-"demo.s.tofu.r" = "Le tofu poêlé aux légumes convient.";
+"demo.s.tofu.r" = "On dirait du tofu poêlé aux légumes. Bien cuit, il convient probablement.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "Conviennent seulement s’ils sont bien cuits à cœur.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "Des pois chiches cuits dans une sauce chaude conviennent.";
+"demo.s.curry.r" = "On dirait des pois chiches cuits dans une sauce chaude. Si c’est le cas, cela convient probablement.";
 "demo.s.oats" = "Porridge";
-"demo.s.oats.r" = "Les flocons d’avoine cuits conviennent.";
+"demo.s.oats.r" = "On dirait des flocons d’avoine cuits. Si c’est le cas, cela convient probablement.";
 "food.belly" = "Dans le ventre : ce qui convient.";
 "food.yolk" = "Jaune pas ferme";
 "act.ask" = "Pas sûr, demande conseil";

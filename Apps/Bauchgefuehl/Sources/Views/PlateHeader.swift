@@ -1,12 +1,19 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung des Foto-Ergebnisses (`LookVariant.bold`): Das Bild steht oben, der Text darunter hat die ganze Breite.
+// Neue Gestaltung des Foto-Ergebnisses (`LookVariant.bold`): Das Foto führt über die ganze Breite, direkt darunter steht das Urteil.
 
-/// Maße des Kopfes: höchstens ein Drittel der Seite. Das Foto führt, daneben steht nur, was erkannt wurde.
+/// Maße des Kopfes.
 enum PlateSize {
     /// Sichtbare Höhe ohne Uhr und Home-Balken; darunter liegen iPhone SE und mini.
     static func isSmall(_ height: CGFloat) -> Bool { height > 0 && height < 740 }
+
+    /// Unterkante des Fotos über dem Urteil, gerechnet von der Oberkante der Seite (`page` mit Statusleiste). Auf kleinen iPhones niedriger,
+    /// damit Frage, Antworten und Hinweis im ersten Bild bleiben.
+    static func photo(page: CGFloat, isSmall: Bool) -> CGFloat {
+        let share: CGFloat = isSmall ? 0.3 : 0.345
+        return min(320, max(200, page * share))
+    }
 
     static func plate(_ height: CGFloat) -> CGFloat {
         guard height > 0 else { return 160 }
@@ -17,54 +24,102 @@ enum PlateSize {
 
     /// Weißer Rand um das Foto.
     static let ring: CGFloat = 5
-    /// Der Teller steht neben Teilen und Schließen statt darunter: So weit rückt er unter den Platz der Tasten hinauf.
-    static let rise: CGFloat = 46
-    /// Abstand zwischen Teller und Text.
+    /// Abstand zwischen Bild und Text.
     static let gap: CGFloat = 14
 
     /// iPhones ohne Aussparung haben eine niedrige Statusleiste: Dort bleibt darunter Luft, sonst klebt der Kopf an der Uhr.
     static func air(_ safeTop: CGFloat) -> CGFloat { safeTop > 0 && safeTop < 30 ? 10 : 0 }
-
-    /// Rechte Kante des Tellers mit Ring; links beginnt er auf der Kante des Textes.
-    static func plateRight(_ plate: CGFloat) -> CGFloat { Pass.side + plate + 2 * ring }
 }
 
-/// Kopf der Seite: das Foto als Teller auf der Kante des Textes, daneben der Name des Gerichts. Das Urteil steht darunter über die ganze Breite.
+/// Kopf des Ergebnisses: das Foto über die ganze Breite bis an den oberen Rand, unten darauf der Name des Gerichts. Direkt darunter steht das Urteil.
+struct PhotoHeader: View {
+    let photo: UIImage?
+    /// Unterkante des Fotos.
+    let height: CGFloat
+    /// Höhe der Statusleiste; 0 auf Seiten mit eigener Titelleiste.
+    let clock: CGFloat
+    /// Abstand ohne Foto: Dann stehen nur Name und Urteil da.
+    let topInset: CGFloat
+    let name: String
+    /// Zweite Zeile („Beispiel“).
+    var note: String = ""
+
+    /// iPhones ohne Aussparung haben eine deckende Statusleiste: Dort beginnt das Foto darunter.
+    private var start: CGFloat { clock < 30 ? clock : 0 }
+
+    var body: some View {
+        if let photo {
+            picture(photo)
+                .frame(height: max(height - start, 0))
+                .padding(.top, start)
+        } else {
+            DishName(name: name, note: note, onPhoto: false)
+                .padding(.horizontal, Pass.side)
+                .padding(.top, topInset)
+        }
+    }
+
+    private func picture(_ photo: UIImage) -> some View {
+        Color.clear
+            .overlay {
+                Image(uiImage: photo).resizable().interpolation(.high).scaledToFill().accessibilityHidden(true)
+            }
+            .overlay(alignment: .top) { if start < clock { veil } }
+            .overlay(alignment: .bottom) { label }
+            .clipped()
+            // Das gefüllte Bild ragt unsichtbar über seinen Rahmen und finge sonst Tipps daneben ab.
+            .allowsHitTesting(false)
+    }
+
+    /// Uhr und Akku bleiben auch auf dunklen Fotos lesbar.
+    private var veil: some View {
+        LinearGradient(colors: [Pass.background.opacity(0.85), Pass.background.opacity(0)], startPoint: .top, endPoint: .bottom)
+            .frame(height: clock + 16)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var label: some View {
+        if !name.isEmpty || !note.isEmpty {
+            DishName(name: name, note: note, onPhoto: true)
+                .padding(.horizontal, Pass.side)
+                .padding(.top, 44)
+                .padding(.bottom, 12)
+                .background {
+                    LinearGradient(stops: [.init(color: Color.black.opacity(0), location: 0), .init(color: Color.black.opacity(0.62), location: 0.5),
+                                           .init(color: Color.black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
+                }
+        }
+    }
+}
+
+/// Kopf der Hilfe zu einem Foto ohne Urteil: das Foto klein als Teller, denn hier führen die Schritte zum nächsten.
 struct PlateHeader: View {
     let photo: UIImage?
     /// Oberkante des Bildes.
     let top: CGFloat
     let plate: CGFloat
-    /// Was erkannt wurde; ohne Namen steht der Teller allein.
-    var name: String = ""
-    /// Zweite, leise Zeile („Beispiel“).
-    var note: String = ""
-    /// So viel Platz brauchen Teilen und Schließen rechts über dem Namen.
-    var clearance: CGFloat = 0
 
     var body: some View {
-        HStack(alignment: .center, spacing: PlateSize.ring + PlateSize.gap) {
-            PlatePhoto(image: photo, size: plate, ring: PlateSize.ring)
-            if !name.isEmpty || !note.isEmpty {
-                DishName(name: name, note: note).padding(.top, clearance)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, Pass.side + PlateSize.ring)
-        .padding(.trailing, Pass.side)
-        .padding(.top, top)
-        .padding(.bottom, PlateSize.gap)
+        PlatePhoto(image: photo, size: plate, ring: PlateSize.ring)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, Pass.side + PlateSize.ring)
+            .padding(.trailing, Pass.side)
+            .padding(.top, top)
+            .padding(.bottom, PlateSize.gap)
     }
 }
 
-/// Name neben dem Teller, so groß, dass kein Wort mitten im Wort umbricht. Lange Namen enden mit „…“, jede Zutat steht unten einzeln.
+/// Name des Gerichts, so groß, dass kein Wort mitten im Wort umbricht. Lange Namen enden mit „…“, jede Zutat steht unten einzeln.
 private struct DishName: View {
     let name: String
     let note: String
+    /// Weiß auf dem Verlauf des Fotos, sonst in Tinte.
+    let onPhoto: Bool
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            // Kurze Namen so groß wie die Frage darunter: Sie stehen als eigene Überschrift neben dem Teller.
+            // Kurze Namen so groß wie die Frage darunter: Sie stehen als eigene Überschrift auf dem Foto.
             if name.count <= 24 {
                 lines(22).frame(minWidth: widest(22), idealWidth: widest(22), maxWidth: .infinity, alignment: .leading)
             }
@@ -78,10 +133,10 @@ private struct DishName: View {
     private func lines(_ size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if !name.isEmpty {
-                Text(name).font(Pass.body(size, bold: true)).foregroundStyle(Pass.ink).lineLimit(3)
+                Text(name).font(Pass.body(size, bold: true)).foregroundStyle(onPhoto ? Color.white : Pass.ink).lineLimit(onPhoto ? 2 : 3)
             }
             if !note.isEmpty {
-                Text(note).font(Pass.body(Self.noteSize(size))).foregroundStyle(Pass.mute)
+                Text(note).font(Pass.body(Self.noteSize(size))).foregroundStyle(onPhoto ? Color.white : Pass.mute)
             }
         }
         .multilineTextAlignment(.leading)
@@ -108,6 +163,8 @@ struct BigVerdict: View {
     let text: String
     /// Von groß nach klein.
     let sizes: [CGFloat]
+    /// Farbe des Urteils; Zeichen und Worte darunter sagen dasselbe.
+    var color: Color = Pass.ink
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -116,7 +173,7 @@ struct BigVerdict: View {
             }
             Text(text).font(Pass.head(sizes.last ?? 36, relativeTo: .largeTitle)).fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(Pass.ink)
+        .foregroundStyle(color)
         .accessibilityAddTraits(.isHeader)
     }
 }

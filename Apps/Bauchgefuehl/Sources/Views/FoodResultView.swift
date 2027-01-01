@@ -37,7 +37,7 @@ struct FoodResultView: View {
     /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
     /// Im Beispiel-Modus für Bildschirmfotos ein echtes, gemeinfreies Foto statt des Platzhalters.
     private var shownPhoto: UIImage? {
-        (ScreenshotSupport.isActive && isDemo ? ScreenshotSupport.photo(ScreenshotSupport.resultPhoto) : nil) ?? images.first
+        (ScreenshotSupport.isActive && isDemo ? ScreenshotSupport.photo(ScreenshotSupport.resultPhoto(isWide: isBold)) : nil) ?? images.first
     }
 
     private var needsConfirmation: Bool {
@@ -71,7 +71,8 @@ struct FoodResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if showsResult {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
-                                           topInset: inset, rise: PlateSize.rise, isSmall: isSmall, plate: plate,
+                                           topInset: inset, clock: top, isSmall: isSmall,
+                                           photoHeight: PlateSize.photo(page: page, isSmall: isSmall),
                                            viewport: hidesBar ? page : page - barHeight - Self.edge,
                                            next: hidesBar ? page + proxy.safeAreaInsets.bottom : page - barHeight,
                                            isDemo: isDemo, tail: tail)
@@ -137,7 +138,7 @@ struct FoodResultView: View {
 
     private var topButtons: some View {
         HStack(spacing: 8) {
-            // In der neuen Gestaltung steht „Beispiel“ beim Namen des Gerichts, dort verdeckt das Schild den Bauch nicht.
+            // In der neuen Gestaltung steht „Beispiel“ beim Namen des Gerichts, dort verdeckt das Schild das Foto nicht.
             if isDemo, !(isBold && showsResult) { DemoPill() }
             if showsResult {
                 ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) { PassRound(symbol: "square.and.arrow.up") }
@@ -314,11 +315,12 @@ struct CheckDetailContent: View {
     var editable = true
     /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
     var topInset: CGFloat = 16
-    /// Nur neue Gestaltung: So weit darf der Teller neben die Tasten hinaufrücken.
-    var rise: CGFloat = 0
+    /// Nur neue Gestaltung: Höhe der Statusleiste, unter der das Foto durchläuft.
+    var clock: CGFloat = 0
     /// Nur neue Gestaltung: kleine iPhones bekommen kleinere Abstände, damit Frage, Antworten und Rat im ersten Bild stehen.
     var isSmall = false
-    var plate: CGFloat = 160
+    /// Nur neue Gestaltung: Unterkante des Fotos.
+    var photoHeight: CGFloat = 220
     /// Unterkante des ersten Bildes; was dort nicht mehr ganz hinpasst, beginnt darunter.
     var viewport: CGFloat = .infinity
     /// Siehe `WholeBlocks`.
@@ -398,20 +400,22 @@ struct CheckDetailContent: View {
         }
     }
 
-    /// Neue Gestaltung: Teller, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
+    /// Neue Gestaltung: Foto, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
     private var wideBody: some View {
         VStack(alignment: .leading, spacing: 0) {
             WholeBlocks(viewport: viewport, next: next) {
                 wideHeader
                 // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
                 if hasAdviceBelow { wideBlock(isSmall ? 10 : 16) { wideAdvice } }
-                if hasChecks { wideBlock(isSmall ? 12 : 20) { checks } }
+                if hasChecks, verdict != .avoid { wideBlock(isSmall ? 12 : 20) { checks } }
                 wideBlock(isSmall ? 10 : 16) { notice }
                 // Im Verlauf stehen diese Sätze schon am Ende der Seite.
                 if editable { wideBlock(6) { noticeLimits } }
                 // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
                 wideBlock(24) { itemStart }
                 Group { itemRest }.padding(.horizontal, Pass.side)
+                // „Lieber nicht“: „Blüten nur essen, wenn …“ gleich unter „nicht essen“ klänge, als ginge es doch. Darum bei den Zutaten.
+                if hasChecks, verdict == .avoid { wideBlock(20) { checks } }
                 // Je Abschnitt, damit ohne Abschnitte keine Lücke bleibt.
                 Group { furtherSections }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -586,22 +590,23 @@ struct CheckDetailContent: View {
 
     // MARK: Kopf
 
-    /// Neue Gestaltung: Teller und Name, darunter Urteil, Frage und Antworten über die ganze Breite. Bei jeder Stufe gleich.
+    /// Neue Gestaltung: Foto mit Name, darunter Urteil, Frage und Antworten über die ganze Breite. Bei jeder Stufe gleich.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     private var wideHeader: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PlateHeader(photo: photo, top: topInset - rise, plate: plate, name: analysis.dishName,
-                        note: isDemo ? T("paywall.example") : "", clearance: isSmall ? rise : 8)
+            PhotoHeader(photo: photo, height: photoHeight, clock: clock, topInset: topInset, name: analysis.dishName,
+                        note: isDemo ? T("paywall.example") : "")
             VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
                 VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
-                    BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36])
+                    BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36], color: verdict.color)
                     riskLine
                 }
                 explanation
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Pass.side)
+            .padding(.top, PlateSize.gap)
         }
     }
 
@@ -619,7 +624,7 @@ struct CheckDetailContent: View {
             PassCaption(dishLine).lineLimit(isDemo && isBold ? nil : 2)
             Text(T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)))
                 .font(Pass.head(36, relativeTo: .largeTitle))
-                .foregroundStyle(Pass.ink)
+                .foregroundStyle(isBold ? verdict.color : Pass.ink)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -650,11 +655,11 @@ struct CheckDetailContent: View {
                 .font(questionFont).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if editable {
-                mainAnswers(open)
+                if isWide, !doesNotKnow { answerRow(open) } else { mainAnswers(open) }
                 if doesNotKnow {
                     Text(T("todo.ask")).font(isWide ? plain(bold: true) : Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                } else {
+                } else if !isWide {
                     if isBold { unsureButton(open).buttonStyle(PassOutlineStyle()) } else { unsureButton(open).buttonStyle(PassLinkStyle()) }
                 }
             }
@@ -745,6 +750,27 @@ struct CheckDetailContent: View {
         }
         .buttonStyle(PassButtonStyle(height: isBold && isSmall ? 48 : 52))
         .padding(.top, 4)
+    }
+
+    /// Neue Gestaltung: drei Antworten auf eine Frage in einer Zeile. Passen sie nicht ganz nebeneinander, steht „Weiß ich nicht“ darunter.
+    private func answerRow(_ question: FoodQuestion) -> some View {
+        let height: CGFloat = isSmall ? 48 : 52
+        let size: CGFloat = TextMass.scaled(17, .headline)
+        let word: CGFloat = max(TextMass.width(T("answer.yes"), size), TextMass.width(T("answer.no"), size))
+        let short: CGFloat = ceil(word * 1.06) + 36
+        let unsure: CGFloat = ceil(TextMass.width(T("answer.unsure"), TextMass.scaled(16)) * 1.06) + 28
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 9) {
+                Button(T("answer.yes")) { set(question.key, true) }.buttonStyle(PassButtonStyle(height: height)).frame(minWidth: short)
+                Button(T("answer.no")) { set(question.key, false) }.buttonStyle(PassButtonStyle(height: height)).frame(minWidth: short)
+                unsureButton(question).buttonStyle(PassOutlineStyle(height: height)).frame(width: unsure)
+            }
+            .padding(.top, 4)
+            VStack(spacing: 9) {
+                mainAnswers(question)
+                unsureButton(question).buttonStyle(PassOutlineStyle())
+            }
+        }
     }
 
     private func answerButtons(_ question: FoodQuestion) -> some View {

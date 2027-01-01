@@ -3,7 +3,7 @@ import XCTest
 import PhotoCore
 @testable import Bauchgefuehl
 
-/// Neue Gestaltung des Foto-Ergebnisses: Kopf mit Teller und die Seite, wenn das Foto kein Urteil hergibt.
+/// Neue Gestaltung des Foto-Ergebnisses: Kopf mit Foto und die Seite, wenn das Foto kein Urteil hergibt.
 @MainActor
 final class PlateHeaderTests: XCTestCase {
     func testPlateGrowsWithTheScreen() {
@@ -17,24 +17,31 @@ final class PlateHeaderTests: XCTestCase {
         XCTAssertEqual(PlateSize.plate(2000), 180)
     }
 
-    /// Der Teller hält Abstand zur Uhr und zu den Tasten, nimmt höchstens ein Drittel der Seite und lässt dem Namen Platz.
-    func testHeaderIsLowAndClearOfTheButtons() {
-        let phones: [(width: CGFloat, height: CGFloat, top: CGFloat, bottom: CGFloat)] = [
-            (375, 647, 20, 0), (375, 728, 50, 34), (393, 759, 59, 34), (420, 810, 68, 34), (440, 860, 62, 34)
-        ]
+    /// Das Foto führt, lässt aber mindestens 60 % der Seite für Urteil, Frage und Hinweis und ist höher als Uhr, Tasten und Name zusammen.
+    func testPhotoLeadsAndLeavesRoomForTheVerdict() {
+        let phones: [(height: CGFloat, top: CGFloat)] = [(647, 20), (728, 50), (759, 59), (810, 68), (860, 62)]
         for phone in phones {
-            let name = "\(phone.width) × \(phone.height)"
-            let plate: CGFloat = PlateSize.plate(phone.height)
-            let plateTop: CGFloat = phone.top + 52 + PlateSize.air(phone.top) - PlateSize.rise
-            XCTAssertGreaterThanOrEqual(plateTop - PlateSize.ring, phone.top + (phone.top < 30 ? 10 : 0), name)
-            let page: CGFloat = phone.top + phone.height + phone.bottom
-            XCTAssertLessThanOrEqual(plateTop + plate + PlateSize.ring, page / 3, name)
-            // Zwei runde Tasten, je 44 breit, 8 dazwischen.
-            let buttonsLeft: CGFloat = phone.width - Pass.side - 96
-            XCTAssertGreaterThan(buttonsLeft - PlateSize.plateRight(plate), 20, name)
-            XCTAssertGreaterThan(phone.width - Pass.side - PlateSize.plateRight(plate) - PlateSize.gap, 140, name)
+            let page: CGFloat = phone.height + phone.top
+            let photo: CGFloat = PlateSize.photo(page: page, isSmall: PlateSize.isSmall(phone.height))
+            XCTAssertLessThanOrEqual(photo, page * 0.4, "\(phone.height)")
+            XCTAssertGreaterThanOrEqual(photo - phone.top, 175, "\(phone.height)")
         }
+        XCTAssertLessThanOrEqual(PlateSize.photo(page: 667, isSmall: true), 201, "iPhone SE: Der Hinweis bleibt im ersten Bild")
+        XCTAssertEqual(PlateSize.photo(page: 2000, isSmall: false), 320)
         XCTAssertEqual(PlateSize.air(0), 0, "noch nicht gemessen")
+    }
+
+    /// Tofu, Curry und Haferbrei sind Vermutungen aus dem Foto, keine Feststellungen.
+    func testExamplesSoundLikeGuesses() throws {
+        let words: [String: String] = ["de": "wahrscheinlich", "en": "probably", "fr": "probablement", "es": "probablemente",
+                                       "it": "probabilmente", "pt": "provavelmente", "nl": "waarschijnlijk", "pl": "prawdopodobnie"]
+        for (code, word) in words {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
+            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            for key in ["demo.s.tofu.r", "demo.s.curry.r", "demo.s.oats.r"] {
+                XCTAssertTrue(texts[key]?.contains(word) == true, "\(code): \(key)")
+            }
+        }
     }
 
     /// Ohne feste Leiste beginnt Verschobenes erst unter dem Home-Balken.

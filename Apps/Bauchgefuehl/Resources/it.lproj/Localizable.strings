@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "La foto non mostra se la carne è ben cotta.";
 "demo.s.tofu" = "Tofu saltato";
-"demo.s.tofu.r" = "Il tofu saltato con verdure va bene.";
+"demo.s.tofu.r" = "Sembra tofu saltato con verdure. Se è ben cotto, probabilmente va bene.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "Vanno bene solo se sono ben cotti all’interno.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "I ceci cotti in salsa calda vanno bene.";
+"demo.s.curry.r" = "Sembrano ceci cotti in salsa calda. Se è così, probabilmente vanno bene.";
 "demo.s.oats" = "Porridge";
-"demo.s.oats.r" = "I fiocchi d’avena cotti vanno bene.";
+"demo.s.oats.r" = "Sembrano fiocchi d’avena cotti. Se è così, probabilmente vanno bene.";
 "food.belly" = "Nella pancia: ciò che va bene.";
 "food.yolk" = "Tuorlo non sodo";
 "act.ask" = "Non certo, chiedi";

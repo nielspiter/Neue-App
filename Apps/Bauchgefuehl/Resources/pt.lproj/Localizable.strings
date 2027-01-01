@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "A foto não mostra se a carne está bem passada.";
 "demo.s.tofu" = "Tofu salteado";
-"demo.s.tofu.r" = "O tofu salteado com legumes está bem.";
+"demo.s.tofu.r" = "Parece tofu salteado com legumes. Se estiver bem cozinhado, provavelmente está bem.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "Estão bem só se estiverem bem fritos por dentro.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "O grão-de-bico cozido em molho quente está bem.";
+"demo.s.curry.r" = "Parece grão-de-bico cozido em molho quente. Se for, provavelmente está bem.";
 "demo.s.oats" = "Papas de aveia";
-"demo.s.oats.r" = "Os flocos de aveia cozidos estão bem.";
+"demo.s.oats.r" = "Parecem flocos de aveia cozidos. Se forem, provavelmente estão bem.";
 "food.belly" = "Na barriga: o que está bem.";
 "food.yolk" = "Gema não firme";
 "act.ask" = "Sem certeza, pergunta";

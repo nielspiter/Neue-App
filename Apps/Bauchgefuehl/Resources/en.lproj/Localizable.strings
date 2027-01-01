@@ -965,13 +965,13 @@
 "demo.s.bolognese" = "Bolognese";
 "demo.s.bolognese.r" = "The photo does not show whether the meat is cooked through.";
 "demo.s.tofu" = "Tofu stir-fry";
-"demo.s.tofu.r" = "Fried tofu with vegetables is fine.";
+"demo.s.tofu.r" = "Looks like fried tofu with vegetables. If it’s cooked through, it’s probably fine.";
 "demo.s.falafel" = "Falafel";
 "demo.s.falafel.r" = "Fine only if fried right through.";
 "demo.s.curry" = "Curry";
-"demo.s.curry.r" = "Cooked chickpeas in hot sauce are fine.";
+"demo.s.curry.r" = "Looks like cooked chickpeas in hot sauce. If so, it’s probably fine.";
 "demo.s.oats" = "Porridge";
-"demo.s.oats.r" = "Cooked oats are fine.";
+"demo.s.oats.r" = "Looks like cooked oats. If so, it’s probably fine.";
 "food.belly" = "In the belly: what is fine.";
 "food.yolk" = "Yolk not firm";
 "act.ask" = "Not sure, please ask";
