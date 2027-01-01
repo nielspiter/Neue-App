@@ -8,6 +8,9 @@ import MapKit
 enum RouteKm {
     enum Failure: Error { case address, route }
 
+    /// Gehört eine Antwort noch zur Fahrt? Wurden Start oder Ziel während der Suche geändert, gälten ihre Kilometer der alten Strecke.
+    static func stillAsked(from: String, to: String, for trip: Trip) -> Bool { trip.from == from && trip.to == to }
+
     /// Bis zu drei Routenlängen in km (gerundet, aufsteigend, ohne Doppelte).
     @MainActor
     static func options(from: String, to: String) async throws -> [Double] {

@@ -423,13 +423,19 @@ enum Rules {
     /// Nächster Zeitpunkt für die Erinnerung an eine offene Fahrt: 9 Uhr zwei Tage vor Fristende, danach noch einmal
     /// 9 Uhr am letzten Tag. Liegt beides zurück: `nil` (sonst käme bei jedem Öffnen der App eine neue Mitteilung).
     static func reminderDate(of trip: Trip, now: Date, calendar: Calendar = TextLanguage.calendar) -> Date? {
+        reminderDates(of: trip, now: now, calendar: calendar).first
+    }
+
+    /// Alle noch kommenden Erinnerungen einer Fahrt. Geplant werden immer beide: Wer die App dazwischen nicht öffnet, bekäme
+    /// sonst die vom letzten Tag nie.
+    static func reminderDates(of trip: Trip, now: Date, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let last = deadline(of: trip, calendar: calendar)
         let days: [Int] = [-reminderLeadDays, 0]
         let dates: [Date] = days.compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: last) else { return nil }
             return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day)
         }
-        return dates.first { $0 > now }
+        return dates.filter { $0 > now }
     }
 
     /// Ganze Tage bis Fristende (0 = läuft heute ab, negativ = abgelaufen).

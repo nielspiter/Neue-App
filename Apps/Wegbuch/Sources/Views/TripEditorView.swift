@@ -759,12 +759,18 @@ struct TripEditorView: View {
     private func loadRoutes() async {
         routeState = .loading
         routeOptions = []
+        let from: String = trip.from
+        let to: String = trip.to
         do {
-            routeOptions = try await RouteKm.options(from: address(for: trip.from), to: address(for: trip.to))
+            let found: [Double] = try await RouteKm.options(from: address(for: from), to: address(for: to))
+            guard RouteKm.stillAsked(from: from, to: to, for: trip) else { return }
+            routeOptions = found
             routeState = .idle
         } catch RouteKm.Failure.address {
+            guard RouteKm.stillAsked(from: from, to: to, for: trip) else { return }
             routeState = .failed(T("route.error.address"))
         } catch {
+            guard RouteKm.stillAsked(from: from, to: to, for: trip) else { return }
             routeState = .failed(T("route.error.route"))
         }
     }

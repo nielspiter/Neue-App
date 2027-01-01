@@ -887,6 +887,24 @@ final class WegbuchTests: XCTestCase {
         XCTAssertNil(Rules.reminderDate(of: t, now: date(2026, 12, 14, 10), calendar: cal))
     }
 
+    /// Beide Erinnerungen werden auf einmal geplant, auch wenn die App dazwischen nie geöffnet wird.
+    func testBothRemindersArePlannedAtOnce() {
+        let t = trip(date(2026, 12, 7))
+        XCTAssertEqual(Rules.reminderDates(of: t, now: date(2026, 12, 8), calendar: cal), [date(2026, 12, 12, 9), date(2026, 12, 14, 9)])
+        XCTAssertEqual(Rules.reminderDates(of: t, now: date(2026, 12, 13), calendar: cal), [date(2026, 12, 14, 9)])
+        XCTAssertTrue(Rules.reminderDates(of: t, now: date(2026, 12, 14, 10), calendar: cal).isEmpty)
+    }
+
+    /// Ziel während der Kilometersuche geändert: Die Antwort zur alten Strecke zählt nicht mehr.
+    func testRouteAnswerForOldDestinationIsDropped() {
+        var t = trip(date(2026, 12, 7))
+        t.from = "Büro"
+        t.to = "Kunde A"
+        XCTAssertTrue(RouteKm.stillAsked(from: "Büro", to: "Kunde A", for: t))
+        t.to = "Kunde B"
+        XCTAssertFalse(RouteKm.stillAsked(from: "Büro", to: "Kunde A", for: t))
+    }
+
     func testReturnOfOlderTripFollowsDirectlyAndNeverInFuture() {
         let t = trip(date(2026, 12, 7), minutes: 40, odo: (1000, 1042), purpose: .business, to: "Kunde")
         let later = Rules.returnTrip(of: t, now: date(2026, 12, 10), calendar: cal)

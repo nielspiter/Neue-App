@@ -801,9 +801,10 @@ enum DeadlineReminders {
             return
         }
         let now = Date()
-        let items: [DueItem] = open.compactMap { trip in
-            guard let date = Rules.reminderDate(of: trip, now: now) else { return nil }
-            return DueItem(id: trip.id.uuidString, date: date, text: T("reminder.trip", trip.end.dayMonth))
+        let items: [DueItem] = open.flatMap { trip -> [DueItem] in
+            let dates: [Date] = Rules.reminderDates(of: trip, now: now)
+            let text: String = T("reminder.trip", trip.end.dayMonth)
+            return dates.map { DueItem(id: trip.id.uuidString, date: $0, text: text) }
         }
         await DueReminders.cancelAll(group: group)
         guard !items.isEmpty else { return }
