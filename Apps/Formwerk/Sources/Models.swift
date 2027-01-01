@@ -373,7 +373,9 @@ enum CheckInStore {
     }
 
     /// Fotos aus früheren Fassungen in den geschützten Ordner umziehen und fehlende Körperlinien nachziehen.
-    static func bringUpToDate(in context: ModelContext) async {
+    /// - Parameter find: sucht die Linie; nur in Tests ersetzt.
+    static func bringUpToDate(in context: ModelContext,
+                              find: (UIImage) async -> BodyOutline? = { await OutlineVision.outline(from: $0) }) async {
         let all = (try? context.fetch(FetchDescriptor<CheckIn>())) ?? []
         for checkIn in all where checkIn.photoFile.isEmpty {
             guard let old = checkIn.photo, let names = moveOut([old] + checkIn.extraPhotoData, save: { try PhotoVault.save($0) },
@@ -384,10 +386,11 @@ enum CheckInStore {
             checkIn.extraPhotos = nil
             context.keep(tells: false)
         }
-        for checkIn in all where !checkIn.outlineChecked {
-            guard let image = checkIn.photoData.flatMap({ UIImage(data: $0) }) else { continue }
-            let outline = await OutlineVision.outline(from: image)
-            guard !checkIn.isDeleted, checkIn.modelContext != nil else { continue }
+        for checkIn in all {
+            // Während die vorige Linie gesucht wurde, kann der Nutzer diesen Eintrag gelöscht haben: Dann nichts mehr daraus lesen.
+            guard !checkIn.isGone, !checkIn.outlineChecked, let image = checkIn.photoData.flatMap({ UIImage(data: $0) }) else { continue }
+            let outline = await find(image)
+            guard !checkIn.isGone else { continue }
             checkIn.outlineData = outline.flatMap { try? JSONEncoder().encode($0) }
             checkIn.outlineChecked = true
             try? context.save()

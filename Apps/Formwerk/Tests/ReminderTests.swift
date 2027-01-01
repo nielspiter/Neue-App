@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 import PhotoCore
 @testable import Formwerk
@@ -39,6 +40,11 @@ final class ReminderTests: XCTestCase {
         // Noch nicht fällig: am Termin um 9 Uhr, danach keine zweite.
         XCTAssertEqual(delivered(opening: 8, from: 1, to: 30, last: day(0, hour: 18)), [day(14, hour: 9)])
         XCTAssertEqual(delivered(opening: 10, from: 1, to: 30, last: day(0, hour: 18)), [day(14, hour: 9)])
+    }
+
+    /// Ohne eigenen Delegaten zeigt iOS bei offener App nichts, und eine zweite Erinnerung gibt es nicht.
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
     }
 
     func testANewPhotoStartsANewReminder() {

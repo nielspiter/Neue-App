@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -16,6 +17,7 @@ struct FormwerkApp: App {
     private let isPersistent: Bool
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         let defaults = UserDefaults.standard
         // Stand des Einstiegs im Kern: 0 = Fragebogen, 1 = Plan, 2 = fertig.
         let isSetUp = defaults.integer(forKey: "core.stage") > 0
@@ -104,5 +106,17 @@ struct FormwerkApp: App {
                 RootView(isPersistent: isPersistent)
             }
         )
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren:
+/// `CheckInReminder` setzt je Termin nur eine.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

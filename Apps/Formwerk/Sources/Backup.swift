@@ -180,7 +180,9 @@ enum Backup {
 struct BackupSection: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
+    /// Keine Fotos und keine Maße. Auch wer nur Training abhakt, kann sichern.
     let isEmpty: Bool
+    @Query private var workouts: [Workout]
 
     @State private var file: URL?
     @State private var picking = false
@@ -191,7 +193,7 @@ struct BackupSection: View {
             if let file {
                 ShareLink(item: file) { Text(T("backup.share")).frame(minHeight: 44) }
             } else {
-                Button(T("backup.make")) { make() }.frame(minHeight: 44).disabled(isEmpty)
+                Button(T("backup.make")) { make() }.frame(minHeight: 44).disabled(isEmpty && workouts.isEmpty)
             }
             // Am Knopf und nicht am Abschnitt: Sonst hinge die Auswahl an jeder Zeile.
             Button(T("backup.restore")) { picking = true }.frame(minHeight: 44)

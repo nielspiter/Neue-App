@@ -37,6 +37,24 @@ final class SavingTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<CheckIn>()).count, 1)
     }
 
+    /// Ein Eintrag, den der Nutzer löscht, während die Linie eines anderen gesucht wird, wird nicht mehr angefasst.
+    func testDeletingWhileLinesAreSearchedIsSafe() async throws {
+        let context = try memory()
+        let image = ExampleBody.room(size: CGSize(width: 300, height: 400))
+        for _ in 0..<2 { try CheckInStore.add(images: [image], outline: nil, analysis: nil, in: context) }
+        let names = try context.fetch(FetchDescriptor<CheckIn>()).map(\.photoFile)
+        defer { PhotoVault.remove(names) }
+        var searched = 0
+        await CheckInStore.bringUpToDate(in: context) { _ in
+            searched += 1
+            for checkIn in (try? context.fetch(FetchDescriptor<CheckIn>())) ?? [] { context.delete(checkIn) }
+            try? context.save()
+            return nil
+        }
+        XCTAssertEqual(searched, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<CheckIn>()).count, 0)
+    }
+
     func testDeletingEverythingThatFailsKeepsEntriesAndPhotos() throws {
         let context = try memory()
         try CheckInStore.add(images: [ExampleBody.room(size: CGSize(width: 300, height: 400))], outline: nil, analysis: nil, in: context)
