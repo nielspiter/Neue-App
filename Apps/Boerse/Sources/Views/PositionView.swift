@@ -76,6 +76,7 @@ struct PositionView: View {
                 // Erst nach dem Zurückgehen löschen, damit die Ansicht nichts Gelöschtes mehr liest.
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 600_000_000)
+                    guard !weg.isDeleted, weg.modelContext != nil else { return }
                     Zuruecknahme.shared.biete(T("position.deleted"), Verbuchung.loesche(weg, in: context))
                 }
             }
@@ -598,7 +599,9 @@ struct PositionAngabenView: View {
             onLeer()
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 600_000_000)
-                Zuruecknahme.shared.biete(T("booking.deleted"), Verbuchung.loesche(weg, in: context))
+                let da = weg.filter { !$0.isDeleted && $0.modelContext != nil }
+                guard !da.isEmpty else { return }
+                Zuruecknahme.shared.biete(T("booking.deleted"), Verbuchung.loesche(da, in: context))
             }
         }
     }
