@@ -328,3 +328,8 @@ enum Tally {
         ids.compactMap { $0 }.reduce(into: [:]) { $0[$1, default: 0] += 1 }
     }
 }
+
+/// Gelöscht? Nach dem Löschen darf niemand mehr Felder lesen oder schreiben (SwiftData stürzt sonst ab).
+extension PersistentModel {
+    var isGone: Bool { isDeleted || modelContext == nil }
+}

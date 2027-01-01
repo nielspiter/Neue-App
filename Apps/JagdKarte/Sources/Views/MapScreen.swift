@@ -115,7 +115,9 @@ struct MapScreen: View {
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var currentRevier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
+    private var currentRevier: Revier? {
+        reviere.first { !$0.isGone && $0.id.uuidString == revierRaw } ?? reviere.first { !$0.isGone }
+    }
     /// Sitze des gewählten Reviers (mit Premium kann es mehrere geben): nur für sie gelten Wind und Licht im Kopf.
     private var revierSeats: [Facility] { facilities.filter { $0.kind.isSeat && $0.belongs(to: currentRevier, known: reviere) } }
     /// Sitze, für die es ein Urteil gibt: alle eigenen; die eines Mitjägers beim Probieren oder mit Abo.
