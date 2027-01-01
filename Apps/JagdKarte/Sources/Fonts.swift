@@ -243,6 +243,8 @@ private extension View {
 
 /// Hauptknopf: 54 hoch, voll rund. Gesperrt bleibt er gut lesbar (Grau mit dunkler Schrift statt blasser Tinte).
 struct JKPrimaryStyle: ButtonStyle {
+    /// Kleiner nur, wo auf dem kleinen iPhone jede Zeile zählt; nie unter 44.
+    var minHeight: CGFloat = 54
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -254,8 +256,8 @@ struct JKPrimaryStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? AppRecipe.onAction : AppRecipe.disabledText)
             .padding(.horizontal, PremiumMetrics.outer)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 54)
-            .background(isEnabled ? AppRecipe.action : AppRecipe.disabledFill, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 38 : 27, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : minHeight)
+            .background(isEnabled ? AppRecipe.action : AppRecipe.disabledFill, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 38 : minHeight / 2, style: .continuous))
             .contentShape(Rectangle())
             .jkPressed(configuration.isPressed, dim: 0.82, reduceMotion: reduceMotion)
             .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, isPressed in isPressed }

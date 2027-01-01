@@ -178,11 +178,11 @@ struct MapScreen: View {
     /// Neuer Aufbau. Bei sehr großer Schrift gilt für beide Gestaltungen derselbe: Dort steht die Antwort schon oben.
     private var isNew: Bool { isBold && !big }
     /// Oberer Rand der freien Karte. Neu beginnt sie unter dem deckenden Kopf und seinem kurzen Auslauf.
-    private var mapTop: CGFloat { headBottom + (big ? 34 : isNew ? (isShortScreen ? 10 : 14) : 10) }
+    private var mapTop: CGFloat { headBottom + (big ? 34 : isNew ? (isShortScreen ? 8 : 14) : 10) }
     /// So viel bleibt zwischen Revier und Blatt frei für die Quellen von Karte und Wetter.
     private var creditRoom: CGFloat {
         let hasCredit = !reviere.isEmpty && timeline.now?.isApple == true
-        return CreditRoom.height(credit: hasCredit ? creditHeight : 0)
+        return CreditRoom.height(credit: hasCredit ? creditHeight : 0, isSmall: isNew && isShortScreen)
     }
     /// Passt keiner: der Sitz, der am nächsten dran ist. Er trägt auf der Karte den Ring, ohne als Empfehlung zu gelten.
     private var nearest: Facility? {
@@ -550,6 +550,8 @@ struct MapScreen: View {
         var plumes: [UUID: CGVector] = [:]
         var shifts: [UUID: CGPoint] = [:]
         var traces: [UUID: CGPoint] = [:]
+        /// Neue Gestaltung, viele Sitze im Bild (`SeatNames.isMany`): nur Namen, keine zweite Zeile.
+        var isBare = false
         /// „Dein Geruch“ an der Fahne des empfohlenen Sitzes, gegenüber seinem Zeichen.
         var scentTag: CGPoint?
     }
@@ -560,7 +562,8 @@ struct MapScreen: View {
         let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: hasChoice)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: hasChoice && f.id != chosen) }
         return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isNearest: !hasChoice,
-                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, isFramed: isBold, isDark: isDark,
+                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, isBare: marks.isBare,
+                           isTight: marks.isBare && isShortScreen, isFramed: isBold, isDark: isDark,
                            name: marks.names[f.id], plume: plume,
                            scentTag: f.id == chosen ? marks.scentTag : nil, shift: marks.shifts[f.id] ?? .zero)
     }
@@ -588,6 +591,16 @@ struct MapScreen: View {
         guard !facilities.isEmpty else { return Marks(traces: traces(proxy, around: [])) }
         var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
         let isDark = self.isDark
+        // Nur wo die Karte frei liegt: nicht unter dem Kopf mit seinem Verlauf und nicht unter dem Blatt.
+        let top: CGFloat = headBottom + (big ? 30 : isNew ? (isShortScreen ? MapField.smallHeadGap : MapField.headGap) : 0)
+        // Neu läuft auch kein Name durch die Quellen über dem Blatt. Bei sehr großer Schrift steht Apples Angabe höher.
+        let sources: CGFloat = big ? (isBold ? 60 : 44) : isNew ? creditRoom - 6 : 0
+        let open: CGRect = MapField.open(size: mapSize, top: top, bottom: mapBottom + sources, shift: isBold ? fieldShift(proxy) : .zero)
+        if isNew {
+            let seats: [CGPoint] = facilities.filter { $0.kind.isSeat }.compactMap { proxy.convert($0.coord.clCoordinate, to: .named(Self.space)) }
+            result.isBare = SeatNames.isMany(seats, in: open)
+        }
+        let isBare: Bool = result.isBare, isTight: Bool = isBare && isShortScreen
         // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz. Neu folgen die passenden (`nameRank`).
         var rest: [Facility] = facilities.filter { $0.id != chosen }
         if isNew {
@@ -601,12 +614,13 @@ struct MapScreen: View {
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: hasChoice)
             let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded,
-                                                      isDark: isDark, large: big) : []
+                                                      isBare: isBare, isTight: isTight, isDark: isDark, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, isFramed: isBold, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
-                                         radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown, large: big),
-                                         size: FacilityPin.size(lines)))
+                                         radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown,
+                                                                    isTight: isTight, large: big),
+                                         size: FacilityPin.size(lines), isMinor: isQuiet || !isSeat))
         }
         let points = SpotLayout.nudged(items.map(\.point), radii: items.map(\.radius), fixed: items.firstIndex { $0.id == chosen })
         for i in items.indices {
@@ -615,7 +629,7 @@ struct MapScreen: View {
         }
         // Der Haken am gewählten Sitz ragt über dessen Ring hinaus.
         if isBold, let i = items.firstIndex(where: { $0.id == chosen && $0.isSeat }), day.now != nil {
-            let radius: CGFloat = FacilityPin.disc(isChosen: true, isQuiet: false, hasFit: true, large: big)
+            let radius: CGFloat = FacilityPin.disc(isChosen: true, isQuiet: false, hasFit: true, isTight: isTight, large: big)
             items[i].mark = SeatPin.markBox(at: items[i].point, radius: radius, markLeads: SeatPin.markLeads(slot?.direction))
         }
         var flags: [[CGPoint]] = [], leadReach: CGVector?
@@ -625,6 +639,8 @@ struct MapScreen: View {
             if item.id == chosen {
                 reach = PlumeRoom.leading(reach, from: item.point, start: item.radius, others: others)
                 leadReach = reach
+            } else if isBare {
+                reach = PlumeRoom.stub(reach, start: item.radius)
             } else {
                 if hasChoice { reach = PlumeRoom.quiet(reach, start: item.radius) }
                 reach = PlumeRoom.trimmed(reach, from: item.point, start: item.radius, others: others)
@@ -637,12 +653,7 @@ struct MapScreen: View {
         let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
             points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
         }
-        // Nur wo die Karte frei liegt: nicht unter dem Kopf mit seinem Verlauf und nicht unter dem Blatt.
-        let top: CGFloat = headBottom + (big ? 30 : isNew ? (isShortScreen ? MapField.smallHeadGap : MapField.headGap) : 0)
-        // Neu läuft auch kein Name durch die Quellen über dem Blatt. Bei sehr großer Schrift steht Apples Angabe höher.
-        let sources: CGFloat = big ? (isBold ? 60 : 44) : isNew ? creditRoom - 6 : 0
-        let open: CGRect = MapField.open(size: mapSize, top: top, bottom: mapBottom + sources, shift: isBold ? fieldShift(proxy) : .zero)
-        // Bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
+        // Neu und bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
         result.names = isBold ? SeatNames.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
             : NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
         var boxes: [CGRect] = items.flatMap { item -> [CGRect] in
@@ -652,7 +663,7 @@ struct MapScreen: View {
             return [sign, CGRect(x: item.point.x + spot.offset.x - size.width / 2, y: item.point.y + spot.offset.y - size.height / 2,
                                  width: size.width, height: size.height)]
         }
-        if isNew, hasChoice, !isCrowded, askLayout == nil, let lead = items.first(where: { $0.id == chosen }), let reach = leadReach {
+        if isNew, hasChoice, !isCrowded, !isBare, askLayout == nil, let lead = items.first(where: { $0.id == chosen }), let reach = leadReach {
             let tip = CGPoint(x: lead.point.x + reach.dx, y: lead.point.y + reach.dy), size = ScentTag.box
             if let middle = ScentTag.spot(tip: tip, size: size, around: boxes, in: open, avoiding: borders, plumes: flags) {
                 result.scentTag = CGPoint(x: middle.x - lead.point.x, y: middle.y - lead.point.y)
@@ -715,7 +726,7 @@ struct MapScreen: View {
                         tools
                     }
                 }
-                if !reviere.isEmpty || !revierSeats.isEmpty { if big { bigAnswer } else if hasHeadline { headline } else { conditions } }
+                if !reviere.isEmpty || !revierSeats.isEmpty { if big { bigAnswer } else if hasHeadline { headline.padding(.top, isShortScreen ? -4 : 0) } else { conditions } }
                 // Die Empfehlung zuerst, wie auf der Sitzseite: Sie steht oben, das Licht unten.
                 if leadsWithBest, !isNew { choice(timeline.starting(at: hour)).padding(.top, 4) }
                 if let running = sittings.running {
@@ -759,7 +770,7 @@ struct MapScreen: View {
 
     /// Neue Gestaltung: Unter Namen und Aussage liegt die Seite ganz deckend, erst darunter läuft sie kurz in die Karte aus.
     private var calmGround: some View {
-        let fade: CGFloat = kind == .standard ? (isShortScreen ? 14 : 20) : 40
+        let fade: CGFloat = kind == .standard ? (isShortScreen ? 10 : 20) : 40
         let solid = headBottom / (headBottom + fade)
         let stops: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page, location: solid),
                                       .init(color: AppRecipe.page.opacity(0), location: 1)]
@@ -1147,7 +1158,9 @@ struct MapScreen: View {
     private func bestPart(_ seat: Facility, day: WindTimeline) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             lightWithBand(day)
-            Button(T("map.nearest.open", seat.name)) { focus.seatID = seat.id }.buttonStyle(.jkPrimary).padding(.top, isShortScreen ? 6 : 10)
+            Button(T("map.nearest.open", seat.name)) { focus.seatID = seat.id }
+                .buttonStyle(JKPrimaryStyle(minHeight: isShortScreen ? 48 : 54))
+                .padding(.top, isShortScreen ? 4 : 10)
             // Ohne Grenze: Sie kommt, wann man will.
             if reviere.isEmpty {
                 Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 8)
@@ -1155,7 +1168,7 @@ struct MapScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .padding(.top, isShortScreen ? 10 : 14)
+        .padding(.top, isShortScreen ? 8 : 14)
         .padding(.bottom, isShortScreen ? 2 : 10)
     }
 
@@ -1169,9 +1182,9 @@ struct MapScreen: View {
     @ViewBuilder private func lightWithBand(_ day: WindTimeline) -> some View {
         if let light {
             if day.hasForecast {
-                VStack(alignment: .leading, spacing: isShortScreen ? -2 : 2) {
+                VStack(alignment: .leading, spacing: isShortScreen ? 0 : 2) {
                     if let remaining { LightLeft(remaining: remaining) } else { LightWords(light: light) }
-                    LightBand(timeline: day, hour: Binding(get: { hour }, set: { pickedHour = $0 }), isLabeled: true, dawn: dawn)
+                    LightBand(timeline: day, hour: Binding(get: { hour }, set: { pickedHour = $0 }), isLabeled: true, isLow: isShortScreen, dawn: dawn)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 0) {

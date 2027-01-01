@@ -919,6 +919,8 @@ struct LightBand: View {
     @Binding var hour: Date?
     /// Neue Gestaltung: Das dunkle Ende trägt sein Wort und die Uhrzeit, und der Wind steht auch unter „Jetzt“ und der gewählten Stunde.
     var isLabeled = false
+    /// Kleines iPhone: etwas niedriger, damit die Karte mehr Höhe hat. Ziehen und Tippen gehen auf der ganzen Fläche samt Uhrzeiten.
+    var isLow = false
     /// Neue Gestaltung, vor Tagesanbruch: Bis dahin ist auch der Anfang dunkel.
     var dawn: Date?
 
@@ -929,14 +931,14 @@ struct LightBand: View {
             if let first = timeline.slots.first, let end = timeline.lightEnd {
                 let scale = LightScale(start: first.date, end: end, width: g.size.width, tail: tail)
                 VStack(spacing: 0) {
-                    band(scale).frame(height: 36)
+                    band(scale).frame(height: bandHeight)
                     captions(scale).frame(height: captionHeight)
                 }
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { pick(scale.nearest($0.location.x, in: timeline.slots)) })
             }
         }
-        .frame(height: 36 + captionHeight)
+        .frame(height: bandHeight + captionHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(timeline.lightEnd.map { T("light.until", $0.clock) } ?? "")
         .accessibilityValue(chosen.map { Self.title($0) + ", " + WindText.spoken($0.direction, $0.strength) } ?? "")
@@ -998,8 +1000,10 @@ struct LightBand: View {
         }
     }
 
+    private var bandHeight: CGFloat { isLow ? 30 : 36 }
+
     /// Eine Zeile Uhrzeiten; die zweite nur, wenn der Wind dreht.
-    private var captionHeight: CGFloat { isLabeled ? 44 : SeatText.windChanges(captioned).isEmpty ? 26 : 44 }
+    private var captionHeight: CGFloat { isLabeled ? (isLow ? 42 : 44) : SeatText.windChanges(captioned).isEmpty ? 26 : 44 }
 
     @ViewBuilder private func captions(_ scale: LightScale) -> some View {
         if isLabeled { labels(scale) } else { plainCaptions(scale) }

@@ -31,7 +31,7 @@ struct MapHeadline: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var largest: CGFloat { isSmall ? 28 : 36 }
+    private var largest: CGFloat { isSmall ? 27 : 36 }
 
     private var tone: Color { isDark ? AppRecipe.caption : AppRecipe.good }
 
@@ -144,12 +144,19 @@ enum ScentTag {
 
 /// Namen an den Sitzen (neue Gestaltung). Jeder steht direkt an seinem Zeichen und näher daran als an jedem anderen, sonst entfällt er. Erst bekommt
 /// jeder seinen Namen, in der Reihenfolge der Liste, danach die Zeile darunter, wo noch Platz ist. Findet einer keinen, darf ein Nachbar an eine andere
-/// Seite seines Zeichens rücken. Auf der Grenze steht ein Name nur, wenn es sonst nirgends geht, dann auf deckendem Grund (`Spot.isBacked`).
+/// Seite seines Zeichens rücken. Nie steht ein Name auf der Grenze oder auf einer Fahne; lieber fehlt er, das Zeichen bleibt antippbar.
 struct SeatNames {
     /// Abstand der Schrift zum eigenen Zeichen.
     static let reach: CGFloat = 4
     /// So viel näher steht ein Name mindestens am eigenen Zeichen als an jedem anderen.
-    static let margin: CGFloat = 1.5
+    static let margin: CGFloat = 3
+    /// Dasselbe für weniger wichtige (`Item.isMinor`): Bei ihnen fehlt der Name eher, als dass man rät, wem er gehört.
+    static let minorMargin: CGFloat = 8
+    /// Ab so vielen Sitzen im Bild stehen nur noch Namen da (`isMany`).
+    static let many = 7
+
+    /// Viele Sitze im Bild: keine zweite Zeile, kurze Fahnen.
+    static func isMany(_ points: [CGPoint], in field: CGRect) -> Bool { points.filter { field.contains($0) }.count >= many }
     /// Ab hier stört ein fremdes Zeichen nicht mehr.
     private static let calm: CGFloat = 14
     /// So viel schlechter darf der Platz mit Zeile sein als der nur für den Namen.
@@ -164,16 +171,9 @@ struct SeatNames {
         let cost: CGFloat
     }
 
-    /// Plätze im Freien und auf der Grenze, die besten zuerst.
-    private struct Places {
-        var inland: [Place] = []
-        var onBorder: [Place] = []
-    }
-
     private struct Named {
         var place: Place
         var isShort: Bool
-        var isBacked: Bool
     }
 
     private let items: [NameLayout.Item]
@@ -181,18 +181,18 @@ struct SeatNames {
     private let borders: [[CGPoint]]
     private let plumes: [(area: [CGPoint], frame: CGRect)]
     private let strict: Bool
-    private var brief: [Int: Places] = [:]
-    private var whole: [Int: Places] = [:]
+    private var brief: [Int: [Place]] = [:]
+    private var whole: [Int: [Place]] = [:]
     private var named: [Int: Named] = [:]
 
-    /// `items`: der wichtigste zuerst. `short`: Größe nur mit Namen. `strict` (sehr große Schrift): nie auf der Grenze.
+    /// `items`: der wichtigste zuerst. `short`: Größe nur mit Namen. `strict` (sehr große Schrift): mehr Luft um Kirrung und Suhle.
     static func spots(_ items: [NameLayout.Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [],
                       plumes: [[CGPoint]] = [], strict: Bool = false) -> [UUID: NameLayout.Spot] {
         var layout = SeatNames(items: items, bounds: bounds, borders: borders, plumes: plumes, strict: strict)
         layout.fill(short)
         var result: [UUID: NameLayout.Spot] = [:]
         for (i, name) in layout.named {
-            result[items[i].id] = NameLayout.Spot(offset: name.place.offset, isShort: name.isShort, isBacked: name.isBacked)
+            result[items[i].id] = NameLayout.Spot(offset: name.place.offset, isShort: name.isShort)
         }
         return result
     }
@@ -220,15 +220,14 @@ struct SeatNames {
             whole[i] = small == items[i].size ? brief[i] : places(i, items[i].size)
         }
         for i in order {
-            let isPlaced: Bool = put(i, isShort: true, onBorder: false)
-            if !isPlaced, !strict { _ = put(i, isShort: true, onBorder: true) }
+            put(i, isShort: true)
         }
         for i in order {
             guard let now = named[i] else { continue }
             if (short[items[i].id] ?? items[i].size) == items[i].size {
                 named[i]?.isShort = false
             } else {
-                _ = put(i, isShort: false, onBorder: false, below: now.place.cost + Self.slack)
+                put(i, isShort: false, below: now.place.cost + Self.slack)
             }
         }
     }
@@ -266,12 +265,12 @@ struct SeatNames {
         return result
     }
 
-    private func places(_ i: Int, _ size: CGSize) -> Places {
+    private func places(_ i: Int, _ size: CGSize) -> [Place] {
         let item = items[i]
-        var result = Places()
+        var result: [Place] = []
         guard size.width > 0 else { return result }
         // Bei sehr großer Schrift brauchen Kirrung und Suhle mehr Luft: Lieber steht dort nur ihr Zeichen als ein Name dicht an einem Sitz.
-        let margin: CGFloat = strict && !item.isSeat ? 10 : Self.margin
+        let margin: CGFloat = strict ? (item.isSeat ? 1.5 : 10) : item.isMinor ? Self.minorMargin : Self.margin
         for option in tries(item.radius, size) {
             let box = CGRect(x: item.point.x + option.offset.x - size.width / 2, y: item.point.y + option.offset.y - size.height / 2,
                              width: size.width, height: size.height)
@@ -283,16 +282,18 @@ struct SeatNames {
             for j in items.indices where j != i { nearest = min(nearest, gap(box, items[j])) }
             guard nearest >= own + margin else { continue }
             var cost: CGFloat = option.cost + 1.5 * max(Self.calm - nearest, 0)
-            if plumes.contains(where: { $0.frame.intersects(text) && NameLayout.covers($0.area, text) }) { cost += 5 }
-            let place = Place(offset: option.offset, box: box, cost: cost)
+            let under = plumes.filter { $0.frame.intersects(text) && NameLayout.covers($0.area, text.insetBy(dx: -2, dy: -1)) }
+            guard !under.contains(where: { !Self.isWide($0.frame) }) else { continue }
+            if !under.isEmpty { cost += 5 }
             // Samt halber Linie und etwas Luft.
-            let wide: CGRect = box.insetBy(dx: -3, dy: 1)
-            if borders.contains(where: { NameLayout.crosses($0, wide) }) { result.onBorder.append(place) } else { result.inland.append(place) }
+            guard !borders.contains(where: { NameLayout.crosses($0, text.insetBy(dx: -5, dy: -4)) }) else { continue }
+            result.append(Place(offset: option.offset, box: box, cost: cost))
         }
-        result.inland.sort { $0.cost < $1.cost }
-        result.onBorder.sort { $0.cost < $1.cost }
-        return result
+        return result.sorted { $0.cost < $1.cost }
     }
+
+    /// Nah herangezoomt deckt eine Fahne in echter Länge halbe Bilder; dort darf ein Name auf ihr stehen, sonst hätte keiner mehr Platz.
+    private static func isWide(_ frame: CGRect) -> Bool { hypot(frame.width, frame.height) > PlumeRoom.leadLongest * 1.15 }
 
     // MARK: Namen untereinander
 
@@ -324,9 +325,8 @@ struct SeatNames {
     }
 
     /// Setzt den Namen an den günstigsten Platz unter `limit`; dafür darf ein Nachbar ausweichen.
-    private mutating func put(_ i: Int, isShort: Bool, onBorder: Bool, below limit: CGFloat = .infinity) -> Bool {
-        let all: Places = (isShort ? brief[i] : whole[i]) ?? Places()
-        let places: [Place] = onBorder ? all.onBorder : all.inland
+    private mutating func put(_ i: Int, isShort: Bool, below limit: CGFloat = .infinity) {
+        let places: [Place] = (isShort ? brief[i] : whole[i]) ?? []
         let direct = best(places, for: i, skipping: [i], below: limit)
         var least: CGFloat = direct?.cost ?? limit
         var chosen: Place? = direct?.place
@@ -334,19 +334,18 @@ struct SeatNames {
         for place in places {
             guard place.cost + Self.moving < least else { break }
             let blocking: [Int] = named.keys.filter { $0 != i && blocks(place.box, named[$0]?.place.box ?? .null, for: i) }
-            guard blocking.count == 1, let k = blocking.first, let other = named[k], !other.isBacked else { continue }
+            guard blocking.count == 1, let k = blocking.first, let other = named[k] else { continue }
             guard let sum = cost(place, for: i, skipping: [i, k]) else { continue }
-            let free: [Place] = (other.isShort ? brief[k] : whole[k])?.inland ?? []
+            let free: [Place] = (other.isShort ? brief[k] : whole[k]) ?? []
             let rest: CGFloat = least - sum - Self.moving + other.place.cost
             guard let next = best(free, for: k, skipping: [i, k], and: place.box, below: rest) else { continue }
             least = sum + Self.moving + next.cost - other.place.cost
             chosen = place
             moved = (index: k, place: next.place)
         }
-        guard let chosen else { return false }
+        guard let chosen else { return }
         if let moved { named[moved.index]?.place = moved.place }
-        named[i] = Named(place: chosen, isShort: isShort, isBacked: onBorder)
-        return true
+        named[i] = Named(place: chosen, isShort: isShort)
     }
 }
 
@@ -357,8 +356,8 @@ enum MapField {
     /// So viel Karte bleibt mindestens über dem Revier frei, damit die Grenze nicht am Titel klebt.
     static let topRoom: CGFloat = 16
     /// Kleines iPhone: beides knapper, damit das Revier die Höhe füllt.
-    static let smallHeadGap: CGFloat = 14
-    static let smallTopRoom: CGFloat = 8
+    static let smallHeadGap: CGFloat = 12
+    static let smallTopRoom: CGFloat = 5
 
     /// Um so viel liegt die Umrechnung der Karte neben dem Bild: Sie zählt nicht verlässlich ab der Bildschirmecke, sondern um die Ränder versetzt.
     /// `middle`: wo sie die Kartenmitte sieht. Wirklich liegt die in der Mitte zwischen den Rändern `top` und `bottom`.
@@ -383,9 +382,11 @@ enum MapField {
 enum CreditRoom {
     /// Eine Zeile mit Luft nach oben und unten.
     static let least: CGFloat = 34
+    /// Kleines iPhone: Die Zeile selbst bleibt frei, nur die Luft darüber ist knapper.
+    static let small: CGFloat = 29
 
     /// `credit`: gemessene Höhe unserer Zeile; in langen Sprachen steht sie über Apples Angabe, dann braucht es mehr.
-    static func height(credit: CGFloat) -> CGFloat { max(least, credit + 16) }
+    static func height(credit: CGFloat, isSmall: Bool = false) -> CGFloat { isSmall ? max(small, credit + 13) : max(least, credit + 16) }
 
     /// Rand unter dem Revier als Anteil seiner Höhe, sodass zwischen Grenze und Blatt mindestens `room` Punkte frei bleiben.
     /// `map`: freie Höhe der Karte, `above`: Rand darüber als Anteil.
