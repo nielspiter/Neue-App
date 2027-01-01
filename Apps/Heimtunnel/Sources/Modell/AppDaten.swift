@@ -286,7 +286,7 @@ final class AppDaten: ObservableObject {
         let beispiele: [Beispiel] = [
             Beispiel(tage: 0, stunde: 7, minute: 40, dauer: 45, wlan: "Bibliothek Gast", automatisch: true),
             Beispiel(tage: 1, stunde: 23, minute: 56, dauer: 150, wlan: "ÖBB Railjet", automatisch: false),
-            Beispiel(tage: 1, stunde: 19, minute: 5, dauer: 90, wlan: "Café Hawelka", automatisch: true),
+            Beispiel(tage: 1, stunde: 19, minute: 5, dauer: 90, wlan: "Café Lindeneck", automatisch: true),
             Beispiel(tage: 1, stunde: 14, minute: 10, dauer: 0, wlan: "Hotel Sacher Gast", automatisch: nil),
             Beispiel(tage: 2, stunde: 9, minute: 30, dauer: 165, wlan: "Bibliothek Gast", automatisch: true),
             Beispiel(tage: 3, stunde: 16, minute: 0, dauer: 0, wlan: "Flughafen WLAN", automatisch: nil),
@@ -297,7 +297,7 @@ final class AppDaten: ObservableObject {
                             geschuetzt: b.dauer > 0, zuhauseName: b.dauer > 0 ? wien.name : nil, automatisch: b.automatisch)
         })
         let zeigtAnmeldeseite = demo == "anmeldeseite" || demo == "wartet" || demo == "ausgesetzt"
-        letzterBefund = WLANBefund(name: lang ? "WIFIonICE-Gastzugang_Bibliothek-Nord" : "Café Hawelka", sicherheit: .offen,
+        letzterBefund = WLANBefund(name: lang ? "WIFIonICE-Gastzugang_Bibliothek-Nord" : "Café Lindeneck", sicherheit: .offen,
                                    anmeldeseite: zeigtAnmeldeseite ? .vermutet : .keine, zuhause: .adresseGefunden, vertraut: false)
         if demo == "sicher" { letzterBefund?.sicherheit = .wpaPersonal }
         if demo == "mobilfunk" { letzterBefund = letzterBefund?.imNetz(.mobilfunk) }

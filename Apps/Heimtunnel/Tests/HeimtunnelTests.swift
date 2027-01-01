@@ -37,14 +37,14 @@ final class AutoSchutzRegelnTests: XCTestCase {
     func testIstVertraut() {
         let e = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["Zuhause "], mobilfunkSchuetzen: false)
         XCTAssertTrue(e.istVertraut("Zuhause"))
-        XCTAssertFalse(e.istVertraut("Café Hawelka"))
+        XCTAssertFalse(e.istVertraut("Café Lindeneck"))
         XCTAssertFalse(e.istVertraut(nil))
     }
 }
 
 final class WLANBewertungTests: XCTestCase {
     func testOffenesCafeWLANIstRot() {
-        let b = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: .keine, zuhause: .adresseGefunden)
+        let b = WLANBefund(name: "Café Lindeneck", sicherheit: .offen, anmeldeseite: .keine, zuhause: .adresseGefunden)
         let z = WLANBewertung.zeugnis(b)
         XCTAssertEqual(z.ampel, .rot)
         XCTAssertEqual(z.zeilen.map(\.thema), [.verschluesselung, .anmeldeseite, .zuhause])
@@ -194,7 +194,7 @@ final class ModellTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: ordner) }
         let ablage = Ablage(ordner: ordner)
         var tb = Tagebuch()
-        tb.hinzufuegen(TagebuchEintrag(beginn: Date(timeIntervalSince1970: 1_800_000_000), wlanName: "Café Hawelka", dauer: 5_400, geschuetzt: true))
+        tb.hinzufuegen(TagebuchEintrag(beginn: Date(timeIntervalSince1970: 1_800_000_000), wlanName: "Café Lindeneck", dauer: 5_400, geschuetzt: true))
         XCTAssertTrue(ablage.speichern(tb, als: "tagebuch"))
         XCTAssertEqual(ablage.laden("tagebuch", als: Tagebuch.self), tb)
         XCTAssertNil(ablage.laden("fehlt", als: Tagebuch.self))

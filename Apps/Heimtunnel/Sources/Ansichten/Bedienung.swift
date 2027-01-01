@@ -396,6 +396,8 @@ struct TunnelWippe: View {
     let zeigeEinrichten: () -> Void
     /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss. Darum nur mit Rand und mit eigenem Wort.
     var kommtVonSelbst = false
+    /// Auch als Abkürzung volle Fläche (neue Gestaltung): Direkt darüber steht, dass der Tunnel gleich von selbst kommt.
+    var betont = false
     /// Die Notbremse hält das Internet an: „Notbremse aussetzen …“ fragt damit nach.
     var bremseFragen: (() -> Void)?
     var netzDa = true
@@ -456,7 +458,7 @@ struct TunnelWippe: View {
                 Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
             }
             .accessibilityHint(Text(T("start.sub.target", home.name)))
-            if abkuerzung {
+            if abkuerzung, !betont {
                 start.buttonStyle(HTTrennKnopf())
             } else {
                 start.buttonStyle(HTHauptKnopf())

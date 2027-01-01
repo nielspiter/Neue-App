@@ -643,9 +643,9 @@ final class Runde14Tests: XCTestCase {
             if breite > 300 { XCTAssertEqual(p.ort, ["WIFIonICE-Gastzugang_", "Bibliothek-Nord"], "\(breite)") }
             let links = p.ort.map { NamenZeilen.breite($0, punkt) }.max() ?? 0, rechts = p.ziel.map { NamenZeilen.breite($0, punkt) }.max() ?? 0
             XCTAssertLessThanOrEqual(links + 12 + rechts + 12, breite, "\(breite)")
-            let kurz = NamenPlan.von(telefon: "iPhone", ort: "Café Hawelka", ziel: "FRITZ!Box Wien", breite: breite, pfeil: 12, punkt: punkt)
+            let kurz = NamenPlan.von(telefon: "iPhone", ort: "Café Lindeneck", ziel: "FRITZ!Box Wien", breite: breite, pfeil: 12, punkt: punkt)
             XCTAssertTrue(kurz.mitTelefon)
-            XCTAssertEqual(kurz.ort.joined(separator: " "), "Café Hawelka")
+            XCTAssertEqual(kurz.ort.joined(separator: " "), "Café Lindeneck")
         }
         XCTAssertEqual("Gast WIFIonICE-Gastzugang_Nord".unterRoehre.filter { $0 == "\u{200B}" }.count, 2, "auch mit Leerzeichen im Namen")
     }

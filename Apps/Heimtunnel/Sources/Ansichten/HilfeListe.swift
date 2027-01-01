@@ -97,6 +97,7 @@ enum StartHilfe {
 struct HilfeListe: View {
     let punkte: [HilfePunkt]
     @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var schrift
 
     private var kreis: CGFloat { min(34, 22 * mass) }
 
@@ -111,8 +112,8 @@ struct HilfeListe: View {
 
     private func schritt(_ punkt: HilfePunkt, nummer: Int?, letzter: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(T(punkt.titelKey).fest).ht(.zeile, HTStyle.Farbe.text)
-            if let satz = punkt.satz { Text(satz.fest).ht(.zusatz, HTStyle.Farbe.leise) }
+            Text(T(punkt.titelKey).fest).ht(.zeileStark, HTStyle.Farbe.text)
+            if let satz = punkt.satz { Text(satz.fest).ht(schrift.isAccessibilitySize ? .zusatz : .satz, HTStyle.Farbe.text) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)

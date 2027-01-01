@@ -119,7 +119,8 @@ final class Runde16Tests: XCTestCase {
         let ohneNetz = RaumLage.von(lage(.verbindet, befund(.offen), unterbrochen: true, netzDa: false))
         XCTAssertFalse(ohneNetz.gefahr)
         XCTAssertEqual(ohneNetz.zeichen, .netz(.keines))
-        XCTAssertTrue(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).offeneDaten)
+        XCTAssertTrue(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).gefahr)
+        XCTAssertFalse(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).bewegt, "Nach dem Fehlversuch ist das Bild ruhig")
     }
 
     func testSchlossIstNurZuWennAllesBelegtIst() {
@@ -141,18 +142,37 @@ final class Runde16Tests: XCTestCase {
         XCTAssertEqual(StartHilfe.titelKey(lage(.aus, befund(.wep))), "start.title.weak")
     }
 
-    /// iPhone und Öffnung stehen im Raum, der Körper reicht hinaus, und kein Punkt berührt Wand, Röhre oder Namen.
+    /// Die Entwarnung am Raum gibt es nur mit stehendem Tunnel, der auch das Internet trägt, und „geschützt“ nur, wo es belegt ist.
+    func testEntwarnungNurWennSieStimmt() {
+        func key(_ b: WLANBefund?, verbunden: Bool = true, heim: Bool = false, belegt: Bool = false) -> String? {
+            RaumLage.entwarnungKey(b, verbunden: verbunden, nurHeimnetz: heim, belegt: belegt)
+        }
+        XCTAssertEqual(key(befund(.offen)), "start.check.safe.open.tunnel")
+        XCTAssertEqual(key(befund(.offen), belegt: true), "start.check.safe.open")
+        XCTAssertEqual(key(befund(.wep)), "start.check.safe.weak.tunnel")
+        XCTAssertNil(key(befund(.offen), verbunden: false))
+        XCTAssertNil(key(befund(.offen), heim: true))
+        XCTAssertNil(key(befund(.wpaPersonal)))
+        XCTAssertNil(key(nil))
+    }
+
+    /// iPhone im Raum, die Öffnung in der Wand, das Haus draußen mit sichtbarer Röhre davor; kein Punkt berührt Wand, Röhre oder Namen.
     func testBildPasstInJederGroesse() {
         for breite in [CGFloat(280), 335, 353, 362, 400] {
-            for hoehe in [CGFloat(112), 130, 150, 200, 292, 360] {
-                for halb in [CGFloat(0), 24, 54, RaumMasse.zielWeite(breite) / 2] {
+            for hoehe in [CGFloat(96), 112, 128, 150, 200, 292, 360] {
+                for halb in [CGFloat(0), 24, min(54, RaumMasse.zielWeite(breite) / 2), RaumMasse.zielWeite(breite) / 2] {
                     let m = RaumMasse(breite: breite, hoehe: hoehe, hochstens: breite < 340 ? 82 : 118, zielHalb: halb)
                     let wo = "\(breite) × \(hoehe), \(halb)"
                     XCTAssertGreaterThan(m.telefonX - m.telefon.width / 2, 12, wo)
                     XCTAssertGreaterThan(m.links - m.halbBreit - m.telefonX - m.telefon.width / 2, 12, wo)
-                    XCTAssertLessThan(m.links + m.halbBreit, m.wand - 8, wo)
-                    XCTAssertGreaterThan(m.rechts - m.halbBreit, m.wand + m.halbBreit, "Draußen ist die Röhre zu sehen: \(wo)")
-                    XCTAssertLessThanOrEqual(m.rechts + m.halbBreit + 1.5, breite + 0.01, wo)
+                    XCTAssertEqual(m.links, m.wand, "Die Öffnung sitzt in der Wand: \(wo)")
+                    XCTAssertGreaterThan(m.ankunft - m.wand - m.halbBreit, 18, "Draußen ist die Röhre zu sehen: \(wo)")
+                    XCTAssertLessThanOrEqual(m.rechts + m.hausHalb + 1.5, breite + 0.01, wo)
+                    XCTAssertLessThan(m.halbHoch, m.hausWand - 5, "Die Röhre trifft die Hauswand, nicht das Dach: \(wo)")
+                    XCTAssertGreaterThanOrEqual(m.mitte - m.hausWand - m.dach, 2, wo)
+                    XCTAssertLessThanOrEqual(m.mitte + m.telefon.height / 2 + 1.4, hoehe, wo)
+                    XCTAssertGreaterThanOrEqual(m.ruhePunkte.count, 3, wo)
+                    for x in m.ruhePunkte { XCTAssertGreaterThan(abs(abs(x - m.wand) - m.halbBreit), m.punkt + 1.5, "\(x), \(wo)") }
                     XCTAssertGreaterThanOrEqual(m.telefonOben, 20, wo)
                     for strahl in -1...1 {
                         let p = m.strahl(strahl, CGFloat(m.reihen - 1))
@@ -160,6 +180,22 @@ final class Runde16Tests: XCTestCase {
                         XCTAssertGreaterThanOrEqual(p.y - m.punkt, 0, wo)
                         XCTAssertLessThan(p.x + m.punkt, m.links, wo)
                     }
+                }
+            }
+        }
+    }
+
+    /// Die Entwarnung passt in jeder Sprache in zwei Zeilen neben den Pfeil.
+    func testEntwarnungPasstInZweiZeilen() {
+        defer { UserDefaults.standard.removeObject(forKey: AppLanguageChoice.storageKey) }
+        for sprache in AppLanguageChoice.supported {
+            UserDefaults.standard.set(sprache, forKey: AppLanguageChoice.storageKey)
+            for key in ["start.check.safe.open", "start.check.safe.weak", "start.check.safe.open.tunnel", "start.check.safe.weak.tunnel"] {
+                let teile = T(key).components(separatedBy: ", ")
+                XCTAssertEqual(teile.count, 2, "\(sprache) \(key)")
+                for teil in teile {
+                    let weite = RaumMasse.ortWeite(335) - RaumMasse.pfeil - 2
+                    XCTAssertLessThanOrEqual(HTMessung.breite(teil, punkt: 15, gewicht: .semibold) * 1.06, weite, "\(sprache) \(teil)")
                 }
             }
         }

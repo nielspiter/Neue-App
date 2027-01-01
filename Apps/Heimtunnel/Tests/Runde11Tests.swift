@@ -316,7 +316,7 @@ final class Runde11Tests: XCTestCase {
     /// Lange WLAN-Namen, in jeder Breite: höchstens zwei Zeilen, nichts ragt hinaus, getrennt nur an einer Fuge, und wenn etwas fehlt, dann das
     /// Ende. Kurze Namen bleiben ganz. (Seit der Prüfung vom 28.12.; vorher fehlte die Mitte.)
     func testLangeNamenBrechenNieImWort() {
-        for name in ["WIFIonICE-Gastzugang_Bibliothek-Nord", "Donaudampfschifffahrtsgesellschaft", "Hotel Zur Goldenen Birne Gastzugang Nord", "Gast_Bibliothek", "Café Hawelka"] {
+        for name in ["WIFIonICE-Gastzugang_Bibliothek-Nord", "Donaudampfschifffahrtsgesellschaft", "Hotel Zur Goldenen Birne Gastzugang Nord", "Gast_Bibliothek", "Café Lindeneck"] {
             for weite in stride(from: 90.0, through: 300, by: 7) as StrideThrough<CGFloat> {
                 let zeilen = NamenZeilen.von(name, weite: weite, punkt: 15), wo = "\(name) \(weite): \(zeilen)"
                 XCTAssertTrue((1...2).contains(zeilen.count), wo)
@@ -330,7 +330,7 @@ final class Runde11Tests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(NamenZeilen.von("Café Hawelka", weite: 140, punkt: 15), ["Café Hawelka"])
+        XCTAssertEqual(NamenZeilen.von("Café Lindeneck", weite: 140, punkt: 15), ["Café Lindeneck"])
     }
 
     /// Der Umbruch eines mehrzeiligen Felds kommt nie ins Kennwort und heißt „Weiter“.
@@ -350,7 +350,7 @@ final class Runde11Tests: XCTestCase {
     /// Vor dem ersten Schritt steht, wo man ihn am besten macht; mit dem Namen des WLANs bleibt es bei zwei Zeilen über der Röhre.
     func testHinweisVorDemErstenSchritt() {
         XCTAssertEqual(StartLage(zustand: .aus, hatZuhause: false).satzKey, "start.sub.nohome")
-        XCTAssertLessThanOrEqual(("Café Hawelka. " + T("start.sub.nohome")).count, StartAnsicht.zweiZeilen)
+        XCTAssertLessThanOrEqual(("Café Lindeneck. " + T("start.sub.nohome")).count, StartAnsicht.zweiZeilen)
         for key in ["start.sub.nohome", "setup.pick.lead", "pause.end"] { XCTAssertNotEqual(T(key), key) }
     }
 }

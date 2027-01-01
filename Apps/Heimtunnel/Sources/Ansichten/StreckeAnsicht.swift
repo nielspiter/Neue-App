@@ -51,7 +51,7 @@ struct StreckeAnsicht: View {
             .accessibilityLabel(vorleseText)
             // Die Namen darunter liest VoiceOver nicht einzeln vor.
             .accessibilityValue(Text(mitNamen && art != .tuer ? ortName : ""))
-            // Bei sehr großer Schrift passen drei Spalten nicht: Dort steht „Café Hawelka → FRITZ!Box Wien“ in einer Zeile.
+            // Bei sehr großer Schrift passen drei Spalten nicht: Dort steht „Café Lindeneck → FRITZ!Box Wien“ in einer Zeile.
             if mitNamen {
                 if schriftGroesse.isAccessibilitySize { wegZeile } else { namen }
             }

@@ -178,7 +178,7 @@ struct WLANAnsicht: View {
         return T(WLANBewertung.zeugnis(befund).ampel.textKey)
     }
 
-    /// „Café Hawelka · geprüft um 9:41“.
+    /// „Café Lindeneck · geprüft um 9:41“.
     private var ortZeile: String {
         let befund = daten.letzterBefund
         let name = (befund?.name ?? T(befund?.netzKey ?? "check.unknownNetwork")).unterRoehre
@@ -233,7 +233,7 @@ struct WLANAnsicht: View {
     /// Der Rat spricht nur vom Warten auf den Tunnel, er nennt keinen anderen Weg.
     static func ersetztRat(_ rat: String) -> Bool { rat == T("check.advice.bank") || rat == T("check.advice.building") }
 
-    /// Was unter „Café Hawelka · geprüft um 9:41“ steht: kräftig, was der Tunnel tut, darunter, was das für dich heißt.
+    /// Was unter „Café Lindeneck · geprüft um 9:41“ steht: kräftig, was der Tunnel tut, darunter, was das für dich heißt.
     /// Der Umriss-Knopf steht nie ohne „startet gleich von selbst“, und nach einem Fehlversuch steht nie nur der Fehler da.
     static func zeilen(status: (key: String, rot: Bool)?, rat: String, fehlerKey: String?, startetVonSelbst: Bool) -> (kopf: (key: String, rot: Bool)?, rat: String?) {
         if let status {

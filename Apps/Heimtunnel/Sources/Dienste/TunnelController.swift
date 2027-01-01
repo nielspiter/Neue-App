@@ -114,7 +114,7 @@ final class TunnelController: ObservableObject {
         if demoZustand == "pause" { autoPausiert = true }
         if demoZustand == "kennwort" { fehlerKey = "error.auth" }
         if ["fehler", "anmeldeseite", "wartet", "hotel", "mobilfunk"].contains(demoZustand) { fehlerKey = "error.server.noanswer" }
-        if demoZustand == "ausgesetzt" { anmeldung = AnmeldeAusnahme(wlan: "Café Hawelka", jetzt: Date(), notbremse: true) }
+        if demoZustand == "ausgesetzt" { anmeldung = AnmeldeAusnahme(wlan: "Café Lindeneck", jetzt: Date(), notbremse: true) }
         if demoZustand == "wireguard" { bescheidAn = true }
         if beispiel {
             // Ohne Plus gibt es keine Regeln: Sonst stünde „in iOS noch an“ da.

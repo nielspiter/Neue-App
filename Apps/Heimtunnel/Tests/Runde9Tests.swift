@@ -146,7 +146,7 @@ final class Runde9Tests: XCTestCase {
             }
         }
         XCTAssertEqual("WIFIonICE-Gastzugang_Bibliothek-Nord".unterRoehre.filter { $0 == "\u{200B}" }.count, 3)
-        XCTAssertEqual("Café Hawelka".unterRoehre, "Café Hawelka".nurAmLeerzeichen)
+        XCTAssertEqual("Café Lindeneck".unterRoehre, "Café Lindeneck".nurAmLeerzeichen)
         XCTAssertEqual("Donaudampfschifffahrtsgesellschaft".unterRoehre, "Donaudampfschifffahrtsgesellschaft", "bricht notfalls im Wort")
     }
 

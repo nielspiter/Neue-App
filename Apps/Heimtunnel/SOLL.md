@@ -83,7 +83,7 @@ DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil (Wie das iPhone + 8), so
 ## Kein KI-Look (Nachtrag 18:15 B, feste Anforderung)
 Keine runden Schatten-Karten, kein 2×2-Kachelraster, kein Fortschrittsring/Glüh-Schild als Hauptelement, keine Lila/Blau-Verläufe, kein Glas, keine Emoji,
 keine „Guten Morgen“-Köpfe, keine Symbol-in-Kreis-Zeilen. Stattdessen: eigenes Hauptelement (Tunnel-Strecke Handy → WLAN → Zuhause als Linie mit Stationen),
-eigene Schrift-Rangordnung, Symbole im App-Stil, echte Beispielinhalte („Café Hawelka – offenes WLAN“), Tonfall: ruhig, handwerklich, wie ein guter Hausmeister.
+eigene Schrift-Rangordnung, Symbole im App-Stil, echte Beispielinhalte („Café Lindeneck – offenes WLAN“), Tonfall: ruhig, handwerklich, wie ein guter Hausmeister.
 
 ## Grundstil leicht und modern (Nachträge 22:55 und 23:00, feste Anforderung)
 - Vorbild Cal AI (nicht kopieren): hell, luftig, viel Weißraum, moderne Grotesk, große leichte Zahlen, Haarlinien oder dezente Schatten statt Rahmen,

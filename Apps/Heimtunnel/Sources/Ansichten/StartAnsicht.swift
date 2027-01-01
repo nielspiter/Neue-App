@@ -174,7 +174,8 @@ struct StartAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
-            raum(schutz: schutz, hoehe: klein || gross ? 112 : 150)
+            // Niedrig, damit die Schritte darunter zu sehen sind.
+            raum(schutz: schutz, hoehe: klein || gross ? 96 : 128)
                 .padding(.top, klein ? 10 : 16)
             HilfeListe(punkte: punkte)
                 .padding(.top, klein ? 16 : 24)
@@ -208,7 +209,7 @@ struct StartAnsicht: View {
         return VStack(alignment: .leading, spacing: 0) {
             if steht, let seit = tunnel.verbundenSeit {
                 Text(titelText)
-                    .ht(.verbunden, HTStyle.Farbe.text)
+                    .ht(.aussage, HTStyle.Farbe.text)
                     .accessibilityAddTraits(.isHeader)
                 dauerZeile(seit)
             } else if gross {
@@ -228,7 +229,8 @@ struct StartAnsicht: View {
                     .padding(.top, key == warnung.first ? 4 : 0)
             }
             ForEach(ruhigeSaetze(l), id: \.self) { text in
-                satz(text).padding(.top, 4)
+                // Trägt der Tunnel alles, ist dieser Satz die Entwarnung und steht so kräftig da wie sonst die Warnung.
+                satz(text, stark: steht && !nurHeimnetz).padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -245,10 +247,12 @@ struct StartAnsicht: View {
         let l: StartLage = lage
         let bild: RaumLage = RaumLage.von(l)
         let b: WLANBefund? = daten.letzterBefund
-        let schild: String = daten.pruefungLaeuft ? "check.running" : RaumLage.schildKey(b, zustandsZeile: schutz != nil)
-        let istWarnung: Bool = bild.gefahr && schild.hasPrefix("check.val.")
         let verbunden: Bool = tunnel.zustand == .verbunden
-        return RaumSzene(lage: bild, ort: b?.name ?? T(b?.netzKey ?? "route.network"), schild: T(schild), schildRot: istWarnung,
+        let gut: String? = daten.pruefungLaeuft ? nil : RaumLage.entwarnungKey(b, verbunden: verbunden, nurHeimnetz: nurHeimnetz, belegt: belegt)
+        let sonst: String = daten.pruefungLaeuft ? "check.running" : RaumLage.schildKey(b, zustandsZeile: schutz != nil)
+        let schild: String = gut ?? sonst
+        let istWarnung: Bool = bild.gefahr && schild.hasPrefix("check.val.")
+        return RaumSzene(lage: bild, ort: b?.name ?? T(b?.netzKey ?? "route.network"), schild: T(schild), schildRot: istWarnung, entwarnung: gut != nil,
                          ziel: ziel?.name ?? T("route.home"), zielDa: ziel != nil || daten.aktivesZuhause != nil,
                          vorlesen: StreckeAnsicht.vorlesen(bild.art, ziel: ziel?.name, befund: b, nurHeimnetz: nurHeimnetz),
                          ergebnis: b.map { vorlesen($0, verbunden: verbunden) } ?? "",
@@ -524,7 +528,7 @@ struct StartAnsicht: View {
         return [Self.lageZeile(ort: ort, autoKey: auto), titelSatz].compactMap { $0 }
     }
 
-    /// „Café Hawelka. Der Tunnel startet gleich von selbst.“
+    /// „Café Lindeneck. Der Tunnel startet gleich von selbst.“
     static func lageZeile(ort: String?, autoKey: String?) -> String? {
         guard let auto = autoKey.map({ T($0) }) else { return ort }
         return ort.map { $0 + ". " + auto } ?? auto
@@ -864,7 +868,7 @@ struct StartAnsicht: View {
             Button(T("start.brake.free")) { anmeldenLos = true }.buttonStyle(HTHauptKnopf())
             Button(T("start.button.retry")) { verbinden(home) }.buttonStyle(HTTextKnopf())
         } else {
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: l.startetVonSelbst && !istNeu,
+            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: l.startetVonSelbst, betont: istNeu,
                         bremseFragen: l.bremseHaelt ? fragen : nil, netzDa: netzDa)
             if l.gescheitert, let home = daten.aktivesZuhause {
                 Button(T("start.fail.access")) { zeigeZugang(home) }.buttonStyle(HTTextKnopf())

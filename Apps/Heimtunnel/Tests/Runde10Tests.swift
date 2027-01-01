@@ -83,8 +83,8 @@ final class Runde10Tests: XCTestCase {
 
     /// Größte Schrift: WLAN und Ziel stehen in einer Zeile, der Pfeil bleibt beim Ziel.
     func testWegBeiGroessterSchrift() {
-        let weg = StreckeAnsicht.weg(von: "Café Hawelka", nach: "FRITZ!Box Wien")
-        XCTAssertEqual(weg.replacingOccurrences(of: "\u{2060}", with: ""), "Café Hawelka →\u{00A0}FRITZ!Box Wien")
+        let weg = StreckeAnsicht.weg(von: "Café Lindeneck", nach: "FRITZ!Box Wien")
+        XCTAssertEqual(weg.replacingOccurrences(of: "\u{2060}", with: ""), "Café Lindeneck →\u{00A0}FRITZ!Box Wien")
     }
 
     /// „Ferienwohnung“ passt auch auf 320 Breite in eine Zeile, und die Zeitwahl der Pause nennt keine leeren Minuten.
