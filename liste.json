@@ -39,13 +39,27 @@
   "zweig": "claude/pruef2-lichtung",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-winzige-bereiche"
+  "namen": "02-start,02n-start-neu,02n-start-zwei-bereiche,02n-start-winzige-bereiche,02n-start-neu-nur-videos,02n-start-neu-dunkel,02n-start-neu-polnisch,02n-start-neu-groesste-schrift"
  },
  {
   "app": "Autolupe",
   "zweig": "claude/pruef2-autolupe",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-garage-neu,02cn-garage-stopp-neu"
+  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,pl2en-garage-mehrere-neu-polnisch"
+ },
+ {
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "v1-unsicher-neu,v1-unsicher-pl-neu,v1-unsicher-gross-neu,v1-unsicher-dunkel-neu,v3-giftig-neu"
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,07-am-tisch-neu-groesste-schrift,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl"
  }
 ]
