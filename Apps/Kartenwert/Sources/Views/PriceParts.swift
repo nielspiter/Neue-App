@@ -884,7 +884,7 @@ struct HistoryLine: View {
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
     /// Über dem höchsten Punkt ist Platz für seinen Betrag.
-    private static let plotTop: CGFloat = 26
+    static let plotTop: CGFloat = 26
     /// Unter der Linie ist Platz für den Monat.
     private var foot: CGFloat { isLarge ? 40 : 30 }
     private var least: CGFloat { isLarge ? 188 : (isStrong ? 164 : 138) }

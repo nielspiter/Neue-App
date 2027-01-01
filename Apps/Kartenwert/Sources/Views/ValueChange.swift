@@ -399,6 +399,104 @@ struct ChangeRow: View {
 
 // MARK: - Preisverlauf
 
+/// Die kleine Linie in der Zeile „Preisverlauf“: dieselben Monatswerte und dieselbe Achse wie auf der Seite dahinter. Anfang und Ende
+/// stehen mit Betrag und Monat neben der Linie auf der Höhe ihres Punkts; so braucht sie keine Zeile für sich.
+struct ChangeLine: View {
+    /// Mit zwei Monaten wäre sie nur ein Strich: Dann bleibt es bei der Textzeile.
+    static let least = 3
+    /// Platz für den Punkt am Rand der Linie.
+    static let inset: CGFloat = 7
+    private static let gap: CGFloat = 5
+
+    let points: [Valuation.MonthValue]
+    let height: CGFloat
+    let isLarge: Bool
+
+    private var big: CGFloat { isLarge ? 22 : min(KWStyle.scaled(15, .subheadline), 20) }
+    private var small: CGFloat { isLarge ? 18 : min(KWStyle.scaled(13, .footnote), 17) }
+    private var labelHeight: CGFloat { (big + small) * 1.22 }
+
+    /// Lage der Punkte in einem Feld ohne Ränder für Betrag und Monat.
+    static func spots(_ points: [Valuation.MonthValue], width: CGFloat, height: CGFloat) -> [CGPoint] {
+        let side: CGFloat = HistoryLine.inset - inset
+        let wide = HistoryLine.spots(points, width: width + 2 * side, height: height)
+        return wide.map { CGPoint(x: $0.x - side, y: $0.y - HistoryLine.plotTop) }
+    }
+
+    /// Mitte der Beschriftung: auf der Höhe des Punkts, aber ganz im Feld.
+    static func middle(_ y: CGFloat, label: CGFloat, height: CGFloat) -> CGFloat {
+        guard height > label else { return height / 2 }
+        return min(max(y, label / 2), height - label / 2)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let most: CGFloat = proxy.size.width * 0.3
+            let left: CGFloat = min(labelWidth(points.first, .regular), most)
+            let right: CGFloat = min(labelWidth(points.last, .semibold), most)
+            let room: CGFloat = max(proxy.size.width - left - right - 2 * Self.gap, 1)
+            let spots = Self.spots(points, width: room, height: height)
+            if let first = spots.first, let last = spots.last, spots.count > 1 {
+                ZStack(alignment: .topLeading) {
+                    line(spots, from: first, to: last)
+                        .frame(width: room, height: height)
+                        .offset(x: left + Self.gap)
+                    label(points.first, isLast: false)
+                        .frame(width: left, alignment: .leading)
+                        .position(x: left / 2, y: Self.middle(first.y, label: labelHeight, height: height))
+                    label(points.last, isLast: true)
+                        .frame(width: right, alignment: .trailing)
+                        .position(x: proxy.size.width - right / 2, y: Self.middle(last.y, label: labelHeight, height: height))
+                }
+            }
+        }
+        .frame(height: height)
+    }
+
+    private func line(_ spots: [CGPoint], from first: CGPoint, to last: CGPoint) -> some View {
+        ZStack(alignment: .topLeading) {
+            Path { path in
+                path.addLines(spots)
+                path.addLine(to: CGPoint(x: last.x, y: height))
+                path.addLine(to: CGPoint(x: first.x, y: height))
+                path.closeSubpath()
+            }
+            .fill(LinearGradient(colors: [KWStyle.ac.opacity(0.26), KWStyle.ac.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+            Path { path in
+                path.move(to: first)
+                path.addLine(to: CGPoint(x: last.x, y: first.y))
+            }
+            .stroke(KWStyle.scale, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.5, 5]))
+            Path { path in path.addLines(spots) }
+                .stroke(KWStyle.ac, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            Circle().fill(KWStyle.bg).overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2.5) }
+                .frame(width: 12, height: 12).position(first)
+            Circle().fill(KWStyle.ac).frame(width: 12, height: 12).position(last)
+        }
+    }
+
+    private func label(_ point: Valuation.MonthValue?, isLast: Bool) -> some View {
+        VStack(alignment: isLast ? .trailing : .leading, spacing: 0) {
+            Text(ValueChange.amount(point?.value ?? 0))
+                .font(.system(size: big, weight: isLast ? .semibold : .regular)).monospacedDigit()
+                .foregroundStyle(isLast ? KWStyle.fg : KWStyle.mute)
+            Text(ValueHistoryChart.monthShort(point?.date ?? .now))
+                .font(.system(size: small)).foregroundStyle(KWStyle.mute)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+
+    /// Gemessene Breite von Betrag und Monat mit 6 % Luft.
+    private func labelWidth(_ point: Valuation.MonthValue?, _ weight: UIFont.Weight) -> CGFloat {
+        let amount = ValueChange.amount(point?.value ?? 0) as NSString
+        let month = ValueHistoryChart.monthShort(point?.date ?? .now) as NSString
+        let amountWidth: CGFloat = amount.size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: big, weight: weight)]).width
+        let monthWidth: CGFloat = month.size(withAttributes: [.font: UIFont.systemFont(ofSize: small)]).width
+        return (max(amountWidth, monthWidth) * 1.06).rounded(.up)
+    }
+}
+
 /// Hinter der Wertseite: die Linie über alle Monate, woraus die Summe besteht, und jede Karte, deren Preis sich bewegt hat.
 struct ChangeHistoryPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize

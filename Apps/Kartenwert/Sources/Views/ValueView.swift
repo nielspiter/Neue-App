@@ -4,7 +4,8 @@ import PhotoCore
 
 /// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter die Linie, groß die Karten, die das ausmachen, und der
 /// Unterschied zum Kaufpreis; das füllt genau das erste Bild. Beim Rollen folgen Verkaufen und Abzeichen. Gerechnet wird nur mit belegten Preisen.
-/// Neue Gestaltung (`LookVariant.bold`): Summe, Veränderung und die Karten dahinter aus `ValueChange`; die Linie steht hinter „Preisverlauf“.
+/// Neue Gestaltung (`LookVariant.bold`): Summe, Veränderung und die Karten dahinter aus `ValueChange`, darunter
+/// klein die Linie (`ChangeLine`); groß steht sie hinter „Preisverlauf“.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -107,24 +108,22 @@ struct ValueView: View {
         let hasRest = !plan.rest.isEmpty
         let hasHistory = points.count >= 2
         let historyFirst = isTall || !hasRest, othersFirst = isTall && !hasRest
+        // Die Linie braucht mehr Höhe als die Textzeile. Wo es eng wird, folgt das Verkaufen beim Rollen, statt dass die Karten schrumpfen.
+        let saleFirst = othersFirst && (points.count < ChangeLine.least || page.height > 730)
         ValueFirstScreen(sizes: Self.fits(rest: plan.rest.count)) { fit in
             VStack(alignment: .leading, spacing: 0) {
                 changePicture(summary, plan, points, steady, width: width, fit: fit, isTall: isTall)
-                if hasHistory && historyFirst { historyRow }
-                if othersFirst {
-                    paidRow(summary)
-                    saleList
-                }
+                if hasHistory && historyFirst { historyRow(points, isTall: isTall) }
+                if othersFirst { paidRow(summary) }
+                if saleFirst { saleList }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
         }
         VStack(alignment: .leading, spacing: 0) {
-            if hasHistory && !historyFirst { historyRow }
-            if !othersFirst {
-                paidRow(summary)
-                saleList
-            }
+            if hasHistory && !historyFirst { historyRow(points, isTall: isTall) }
+            if !othersFirst { paidRow(summary) }
+            if !saleFirst { saleList }
             milestones
         }
         .id("more")
@@ -187,12 +186,22 @@ struct ValueView: View {
         }
     }
 
-    /// Der Weg zur Linie. Ohne Beträge: Auf dieser Seite gibt es nur die Summe und die Veränderung.
-    private var historyRow: some View {
+    /// Der Verlauf klein als Linie; Antippen zeigt ihn groß mit jeder Karte. Bei zu wenigen Monaten bleibt es eine Textzeile.
+    private func historyRow(_ points: [Valuation.MonthValue], isTall: Bool) -> some View {
         VStack(spacing: 0) {
             KWHairline()
-            NavigationLink(value: CardStep.value(.history)) { ValueRow(title: T("change.history"), detail: T("change.history.line"), value: "") }
-                .buttonStyle(.plain)
+            if points.count >= ChangeLine.least, let first = points.first, let last = points.last {
+                let before = ValueChange.amount(first.value), now = ValueChange.amount(last.value)
+                let title = T("change.history") + ", " + TN("history.a11y", points.count)
+                NavigationLink(value: CardStep.value(.history)) { HistoryRow(points: points, isTall: isTall) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("change.a11y", title, before, now, ValueChange.signed(ValueChange.cents(last.value - first.value))))
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                NavigationLink(value: CardStep.value(.history)) { ValueRow(title: T("change.history"), detail: T("change.history.line"), value: "") }
+                    .buttonStyle(.plain)
+            }
         }
     }
 
@@ -354,6 +363,33 @@ private struct ValueRow: View {
         .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Preisverlauf“ mit Pfeil, darunter über die volle Breite die kleine Linie.
+private struct HistoryRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let points: [Valuation.MonthValue]
+    /// Auf kleinen iPhones etwas niedriger, damit sie ganz über der Menüleiste steht.
+    let isTall: Bool
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let title = T("change.history")
+        VStack(alignment: .leading, spacing: isLarge ? 12 : 0) {
+            HStack(spacing: 10) {
+                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: KWStyle.narrowest - 24))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute)
+            }
+            ChangeLine(points: points, height: isLarge ? 84 : (isTall ? 62 : 52), isLarge: isLarge)
+        }
+        .foregroundStyle(KWStyle.fg)
+        .padding(.top, isLarge ? 14 : (isTall ? 8 : 6))
+        .padding(.bottom, isLarge ? 14 : 6)
+        .contentShape(Rectangle())
     }
 }
 

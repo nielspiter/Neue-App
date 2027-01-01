@@ -248,6 +248,24 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertTrue(HistoryLine.spots([], width: 353).isEmpty)
     }
 
+    /// Die kleine Linie der Wertseite zeigt denselben Verlauf und bleibt samt Beschriftung in ihrem Feld.
+    func testSmallHistoryLineStaysInItsField() throws {
+        let points = ["2026-08", "2026-09", "2026-10", "2027-01"].enumerated().map { Valuation.MonthValue(month: $0.element, value: 148 + 5 * Double($0.offset)) }
+        XCTAssertGreaterThanOrEqual(points.count, ChangeLine.least)
+        for height in [CGFloat(52), 62, 84] {
+            let spots = ChangeLine.spots(points, width: 240, height: height)
+            XCTAssertEqual(try XCTUnwrap(spots.first).x, ChangeLine.inset, accuracy: 0.01)
+            XCTAssertEqual(try XCTUnwrap(spots.last).x, 240 - ChangeLine.inset, accuracy: 0.01)
+            XCTAssertTrue(spots.allSatisfy { $0.y >= 0 && $0.y <= height })
+            XCTAssertLessThan(spots[3].y, spots[0].y, "Mehr wert steht höher")
+        }
+        XCTAssertEqual(ChangeLine.middle(2, label: 34, height: 62), 17)
+        XCTAssertEqual(ChangeLine.middle(30, label: 34, height: 62), 30)
+        XCTAssertEqual(ChangeLine.middle(60, label: 34, height: 62), 45)
+        XCTAssertEqual(ChangeLine.middle(10, label: 70, height: 62), 31)
+        XCTAssertTrue(ChangeLine.spots([], width: 240, height: 62).isEmpty)
+    }
+
     /// Fehlt der Preis, sagt die Liste, was zu tun ist.
     func testListOffersTheNextStepInsteadOfUnknown() {
         XCTAssertEqual(PieceRow.price(.unknown, currency: "EUR"), T("coin.price.add"))
