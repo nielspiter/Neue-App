@@ -514,6 +514,7 @@ struct ReminderRow: View {
 
     private func turn(on: Bool) {
         Task {
+            guard item.modelContext != nil else { return }
             if on {
                 set(await ReminderPlan.enable(item))
             } else {

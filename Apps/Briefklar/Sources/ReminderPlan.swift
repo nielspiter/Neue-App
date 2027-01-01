@@ -156,6 +156,7 @@ enum ReminderPlan {
     /// Der Nutzer hat „erinnern“ getippt: jetzt fragen, erst nach dem Ja planen.
     @MainActor
     static func enable(_ item: LetterCase) async -> ReminderState {
+        guard item.modelContext != nil else { return .nothing }
         item.remindersOn = true
         await Reminders.requestPermission()
         return await sync(item)
