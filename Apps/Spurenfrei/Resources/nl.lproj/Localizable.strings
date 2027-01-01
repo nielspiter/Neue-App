@@ -118,6 +118,7 @@
 "lookup.groups" = "Intoleranties";
 "lookup.intro" = "Allergenen staan onder deze namen in ingrediëntenlijsten. Spurenfrei vergelijkt op je iPhone precies met deze lijst (stand %@). Zonder garantie; de lijst is niet volledig.";
 "lookup.link.footer" = "Zie welke namen bij een allergeen horen. Gratis.";
+"lookup.none" = "Niet gevonden betekent niet ‘veilig’: de lijst is niet volledig.";
 "lookup.search" = "Zoek een naam, bijv. wei";
 "lookup.title" = "Verborgen namen opzoeken";
 "lookup.unsure" = "Herkomst vaak onduidelijk (telt als ‘mogelijk’): %@";

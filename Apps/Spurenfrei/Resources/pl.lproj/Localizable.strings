@@ -118,6 +118,7 @@
 "lookup.groups" = "Nietolerancje";
 "lookup.intro" = "Alergeny występują w składach pod tymi nazwami. Spurenfrei porównuje na twoim iPhonie dokładnie z tą listą (stan na %@). Bez gwarancji; lista nie jest pełna.";
 "lookup.link.footer" = "Zobacz, które nazwy należą do alergenu. Bezpłatnie.";
+"lookup.none" = "Brak wyniku nie oznacza „bezpieczne”: lista nie jest kompletna.";
 "lookup.search" = "Szukaj nazwy, np. serwatka";
 "lookup.title" = "Ukryte nazwy";
 "lookup.unsure" = "Pochodzenie często niejasne (liczy się jako „możliwe”): %@";

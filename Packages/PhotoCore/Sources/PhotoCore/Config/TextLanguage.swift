@@ -3,7 +3,7 @@ import Foundation
 /// Schreibweise von Zahlen, Preisen und Datum: immer passend zur Sprache der Texte, nicht zur Region des iPhones.
 /// Sonst steht „34.99 €“ oder „December 28“ im deutschen Satz, wenn im iPhone die USA oder eine andere Sprache eingestellt ist.
 public enum TextLanguage {
-    /// Nur für Apps mit eigener Sprachwahl: der gewählte Code, z. B. "de". Beim Start und bei jedem Wechsel setzen.
+    /// Eigene Sprachwahl der App, z. B. "de". `CoreText.apply(language:)` setzt sie mit; wer das nicht benutzt, setzt sie beim Start und bei jedem Wechsel.
     /// `nil` = die Sprache, in der iOS die Texte des Kerns zeigt.
     public static var chosen: String?
 

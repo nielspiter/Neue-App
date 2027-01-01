@@ -38,7 +38,10 @@ struct StartRoot: View {
     }
 
     private var questions: some View {
-        OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge, initial: answers, finishTitle: T("q.finish")) { result in
+        // Frisch gelesen statt `answers` (Stand beim Start der App): Nach „Alle Daten löschen“ stünden sonst die alten Angaben,
+        // auch Allergien, wieder im Fragebogen.
+        OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge, initial: OnboardingStore.load(),
+                       finishTitle: T("q.finish")) { result in
             answers = result
             OnboardingStore.save(result)
             withAnimation(.easeInOut) { stage = 1 }

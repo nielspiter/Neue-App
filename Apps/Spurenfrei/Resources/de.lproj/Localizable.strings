@@ -118,6 +118,7 @@
 "lookup.groups" = "Unverträglichkeiten";
 "lookup.intro" = "Unter diesen Namen stehen Allergene in Zutatenlisten. Mit genau dieser Liste gleicht Spurenfrei auf deinem iPhone ab (Stand %@). Ohne Gewähr, die Liste ist nicht vollständig.";
 "lookup.link.footer" = "Ohne Foto nachsehen, welche Namen dazugehören. Gratis.";
+"lookup.none" = "Nicht gefunden heißt nicht „unbedenklich“: Die Liste ist nicht vollständig.";
 "lookup.search" = "Name suchen, z. B. Molke";
 "lookup.title" = "Decknamen nachschlagen";
 "lookup.unsure" = "Herkunft oft unklar (gilt als „möglich“): %@";

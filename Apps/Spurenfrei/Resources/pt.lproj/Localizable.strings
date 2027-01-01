@@ -118,6 +118,7 @@
 "lookup.groups" = "Intolerâncias";
 "lookup.intro" = "Os alergénios aparecem nas listas de ingredientes com estes nomes. O Spurenfrei compara exatamente com esta lista no teu iPhone (atualizada a %@). Sem garantia; a lista não está completa.";
 "lookup.link.footer" = "Vê que nomes pertencem a um alergénio. Grátis.";
+"lookup.none" = "Não encontrado não significa «seguro»: a lista não está completa.";
 "lookup.search" = "Procura um nome, p. ex. soro de leite";
 "lookup.title" = "Procurar nomes escondidos";
 "lookup.unsure" = "Origem muitas vezes incerta (conta como “possível”): %@";

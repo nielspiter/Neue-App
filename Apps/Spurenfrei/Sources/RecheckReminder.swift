@@ -85,7 +85,9 @@ enum RecheckReminder {
         let current = Set(ShelfInsights.latestPerProduct(checks).map(announceKey(for:)))
         var out = old.filter { current.contains($0.key) }
         for plan in plans {
-            for key in plan.keys where out[key] == nil { out[key] = plan.date }
+            // Auch verschobene Zeitpunkte: Bliebe der alte stehen, gälte die Mitteilung nach diesem Tag als gekommen und
+            // würde beim nächsten Öffnen gestrichen.
+            for key in plan.keys { out[key] = plan.date }
         }
         return out
     }

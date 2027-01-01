@@ -118,6 +118,7 @@
 "lookup.groups" = "Intolérances";
 "lookup.intro" = "Les allergènes apparaissent sous ces noms dans les listes d’ingrédients. Spurenfrei compare exactement avec cette liste sur ton iPhone (état au %@). Sans garantie ; la liste n’est pas complète.";
 "lookup.link.footer" = "Vois quels noms appartiennent à un allergène. Gratuit.";
+"lookup.none" = "Non trouvé ne veut pas dire « sans risque » : la liste n’est pas complète.";
 "lookup.search" = "Chercher un nom, p. ex. lactosérum";
 "lookup.title" = "Noms cachés";
 "lookup.unsure" = "Origine souvent incertaine (compte comme « possible ») : %@";

@@ -167,7 +167,7 @@ enum AllergenTable {
         ),
         .eggs: Entry(
             anywhere: ["eier", "eigelb", "eidotter", "eiklar", "eipulver", "vollei", "hühnerei", "ovalbumin", "lysozym", "mayonnaise",
-                       "trockenei", "flüssigei", "frischei", "eischnee", "eiprodukt", "rührei", "baiser", "eischaum", "aioli",
+                       "trockenei", "flüssigei", "frischei", "eischnee", "eiprodukt", "e1105", "rührei", "baiser", "eischaum", "aioli",
                        // Lauf 4 (N4).
                        "spiegelei", "eiprotein", "ovoalbumin",
                        // Lauf 7 (Q6): einzeln, nicht "-ei" allgemein (sonst "Brei", "Bäckerei", "Partei").
@@ -778,7 +778,7 @@ struct TextMatch: Equatable {
 }
 
 enum Detector {
-    private static let eNumber = try? NSRegularExpression(pattern: "\\be (\\d{3})\\b")
+    private static let eNumber = try? NSRegularExpression(pattern: "\\be (\\d{3,4}[a-z]?)\\b")
 
     /// Text für den Abgleich: klein, ohne Akzente, Satzzeichen als Leerzeichen, "E 322" wird "e322".
     static func normalize(_ text: String) -> String {

@@ -44,19 +44,37 @@ struct AliasLookupView: View {
         .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
     }
 
-    private func matches(_ title: String, _ terms: [String]) -> Bool {
-        let q = Matching.key(search)
-        guard !q.isEmpty else { return true }
-        return Matching.key(title).contains(q) || terms.contains { Matching.key($0).contains(q) }
+    /// Steht das Gesuchte für dieses Allergen? Gesucht wird in den gezeigten Namen, auch den „möglichen“ (Lecithin, E 322), und
+    /// mit demselben Abgleich wie im Foto („Weizenmehl“, „noisette“). Sonst sähe „nichts gefunden“ wie eine Entwarnung aus.
+    static func finds(_ allergen: Allergen, search: String) -> Bool {
+        let entry: AllergenTable.Entry = AllergenTable.entries[allergen] ?? AllergenTable.Entry()
+        let sure: [String] = entry.anywhere + entry.wordStart + entry.exact
+        let open: [String] = entry.unsure + entry.unsureDespite + entry.unsureExact
+        return matches([allergen.title] + sure + open, search: search) || Detector.find(allergen, in: search) != nil
+    }
+
+    static func finds(_ group: IntoleranceGroup, search: String) -> Bool {
+        matches([group.title] + group.terms + group.unsure, search: search) || group.status(in: search) != nil
+    }
+
+    private static func matches(_ terms: [String], search: String) -> Bool {
+        let wanted: String = Detector.normalize(search)
+        guard !wanted.isEmpty else { return true }
+        return terms.contains { Detector.normalize($0).contains(wanted) }
     }
 
     var body: some View {
-        List {
+        let allergens: [Allergen] = Allergen.allCases.filter { Self.finds($0, search: search) }
+        let groups: [IntoleranceGroup] = IntoleranceGroup.all.filter { Self.finds($0, search: search) }
+        return List {
             Section {
                 Text(T("lookup.intro", AllergenTable.stand)).font(.footnote).foregroundStyle(.secondary)
+                if allergens.isEmpty && groups.isEmpty {
+                    Text(T("lookup.none")).font(.subheadline.weight(.semibold))
+                }
             }
             Section(T("lookup.allergens")) {
-                ForEach(Allergen.allCases.filter { matches($0.title, names(of: $0)) }) { allergen in
+                ForEach(allergens) { allergen in
                     DisclosureGroup {
                         Text(names(of: allergen).joined(separator: " · ")).font(.subheadline)
                         if !unsure(of: allergen).isEmpty {
@@ -78,7 +96,7 @@ struct AliasLookupView: View {
                 }
             }
             Section {
-                ForEach(IntoleranceGroup.all.filter { matches($0.title, $0.terms) }) { group in
+                ForEach(groups) { group in
                     DisclosureGroup {
                         Text(Self.pretty(group.terms).joined(separator: " · ")).font(.subheadline)
                         // Lauf 18 (G2): Wörter, die nur „möglich“ ergeben (Fruktose: Fruchtsaft, Trockenfrüchte).

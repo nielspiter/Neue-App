@@ -118,6 +118,7 @@
 "lookup.groups" = "Intolerances";
 "lookup.intro" = "Allergens appear in ingredient lists under these names. Spurenfrei matches against exactly this list on your iPhone (as of %@). Without guarantee; the list is not complete.";
 "lookup.link.footer" = "See which names belong to an allergen. Free.";
+"lookup.none" = "Not found does not mean “safe”: the list is not complete.";
 "lookup.search" = "Search a name, e.g. whey";
 "lookup.title" = "Look up hidden names";
 "lookup.unsure" = "Source often unclear (counts as “possible”): %@";

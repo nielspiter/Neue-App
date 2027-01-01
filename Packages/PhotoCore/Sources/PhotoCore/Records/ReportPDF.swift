@@ -47,17 +47,21 @@ public struct ReportPDF {
     public var blocks: [ReportBlock]
     /// Vermerk links im Fuß jeder Seite, z. B. „Fahrtenbuch 1.0 · Kopf-Prüfsumme 3fa1…".
     public var footerNote: String?
+    /// Seitenzahl im Fuß, z. B. für Apps mit eigener Sprachwahl. `nil` = „Seite x von y“ in der Sprache des iPhones.
+    public var pageLabel: ((_ page: Int, _ count: Int) -> String)?
 
     public static let pageSize = CGSize(width: 595, height: 842)
     static let margin: CGFloat = 40
     static let top: CGFloat = 64
     static let bottom: CGFloat = 842 - 64
 
-    public init(title: String, subtitle: String? = nil, blocks: [ReportBlock] = [], footerNote: String? = nil) {
+    public init(title: String, subtitle: String? = nil, blocks: [ReportBlock] = [], footerNote: String? = nil,
+                pageLabel: ((_ page: Int, _ count: Int) -> String)? = nil) {
         self.title = title
         self.subtitle = subtitle
         self.blocks = blocks
         self.footerNote = footerNote
+        self.pageLabel = pageLabel
     }
 
     /// Anhang „Änderungsprotokoll": Prüfergebnis der Kette und jede Korrektur mit Zeitpunkt und Grund.
@@ -107,7 +111,7 @@ public struct ReportPDF {
                 let footerY = Self.pageSize.height - 44
                 UIColor.lightGray.setFill()
                 UIRectFill(CGRect(x: Self.margin, y: footerY - 6, width: Self.pageSize.width - 2 * Self.margin, height: 0.5))
-                let pageText = NSAttributedString(string: L("report.page", number + 1, pages.count), attributes: Style.small(.right))
+                let pageText = NSAttributedString(string: pageLabel?(number + 1, pages.count) ?? L("report.page", number + 1, pages.count), attributes: Style.small(.right))
                 pageText.draw(in: CGRect(x: Self.pageSize.width - Self.margin - 120, y: footerY, width: 120, height: 14))
                 if let footerNote {
                     NSAttributedString(string: footerNote, attributes: Style.smallText).draw(

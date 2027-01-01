@@ -514,9 +514,10 @@ enum AllergenCheck {
     }
 
     /// Gericht auf der Speisekarte mit eigenen Allergenen? (KI-Vermutung und Text-Abgleich im Namen)
+    /// Auch offene Wörter zählen („Meeresfrüchte“, „Pesto“), sonst stünde das Gericht unter „Nichts erkannt“.
     static func personalHits(_ dish: MenuDish, profile: AllergyProfile) -> [String] {
         let fromAI = dish.allergens.filter(profile.contains)
-        let fromText = profile.allergens.filter { Detector.find($0, in: dish.name + " " + dish.note)?.sure == true }
+        let fromText = profile.allergens.filter { Detector.find($0, in: dish.name + " " + dish.note) != nil }
         let allergens = Allergen.allCases.filter { fromAI.contains($0) || fromText.contains($0) }
         return allergens.map(\.title) + profile.custom.filter { Detector.findCustom($0, in: dish.name + " " + dish.note) }
             .map { AllergyProfile.displayName($0) }
