@@ -481,20 +481,13 @@ struct PhotoCloseButton: View {
 /// Unterschied bleibt so auch ohne Farbe erkennbar.
 struct StopNotice: View {
     let stops: [DriveStop]
-    /// Als Überschrift der neuen Garage: der Titel noch größer, der Wortlaut derselbe.
-    var isLead = false
 
     var body: some View {
         if !stops.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 LupeStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "exclamationmark.octagon.fill").font(.title3.weight(.bold)).accessibilityHidden(true)
-                    if isLead {
-                        Text(DriveStop.title(stops)).lupeSize(26, .semibold, relativeTo: .title).tracking(-0.4)
-                            .accessibilityAddTraits(.isHeader)
-                    } else {
-                        Text(DriveStop.title(stops)).lupe(.head)
-                    }
+                    Text(DriveStop.title(stops)).lupe(.head)
                     LupeSpacer()
                 }
                 ForEach(stops, id: \.self) { stop in
@@ -510,6 +503,85 @@ struct StopNotice: View {
             .background(Lupe.warn, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
             .accessibilityElement(children: .combine)
         }
+    }
+}
+
+/// Ein Hinweis in zwei Stufen: der erste Satz nennt, was ist, der Rest, was zu tun ist. Zusammen immer der ganze Wortlaut (getestet).
+struct NoticeWords: Equatable {
+    let head: String
+    let rest: String?
+
+    /// `softBreaks`: weiche Trennstellen aus den Texten nur bei sehr großer Schrift behalten.
+    init(_ full: String, softBreaks: Bool = true) {
+        let text: String = softBreaks ? full : full.replacingOccurrences(of: "\u{00AD}", with: "")
+        guard let end = text.range(of: ". ") else {
+            head = text
+            rest = nil
+            return
+        }
+        head = String(text[..<end.lowerBound]) + "."
+        rest = String(text[end.upperBound...])
+    }
+}
+
+/// „Nicht weiterfahren“ als Überschrift der neuen Garage: die einzige rote Fläche, groß der Titel, dann die Ursache, dann was zu tun ist.
+/// Derselbe Wortlaut wie in `StopNotice`.
+struct StopLead: View {
+    let stops: [DriveStop]
+    let isShort: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "exclamationmark.octagon.fill").font(.title2.weight(.bold)).accessibilityHidden(true)
+                Text(DriveStop.title(stops)).lupeSize(isShort ? 27 : 31, .bold, relativeTo: .title).tracking(-0.5)
+                    .accessibilityAddTraits(.isHeader)
+                LupeSpacer()
+            }
+            ForEach(stops, id: \.self) { stop in cause(stop) }
+        }
+        .foregroundStyle(Lupe.onAc)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Lupe.warn, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func cause(_ stop: DriveStop) -> some View {
+        let words = NoticeWords(stop.text, softBreaks: typeSize.isAccessibilitySize)
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(words.head).lupe(.head)
+            if let rest = words.rest { Text(rest).font(.body.weight(.medium)) }
+            if stop.isBrakeLight { Text(T("stop.handbrake")).font(.body.weight(.medium)) }
+        }
+    }
+}
+
+/// Alles unterhalb von „Nicht weiterfahren“ in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat.
+struct NoticeRow: View {
+    let sign: String
+    let head: String
+    let lines: [String]
+    /// Nur ohne rote Fläche darüber: Dann ist diese Zeile das Wichtigste und ihr erster Satz rot.
+    var isRed = false
+    let isShort: Bool
+
+    var body: some View {
+        LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.warn)
+                .frame(minWidth: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(head).lupe(.rowTitle).foregroundStyle(isRed ? Lupe.warn : Lupe.fg)
+                ForEach(lines, id: \.self) { Text($0).font(isShort ? .subheadline : .body).foregroundStyle(Lupe.fg) }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

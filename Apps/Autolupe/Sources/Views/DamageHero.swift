@@ -211,21 +211,28 @@ struct DamageLayout {
 struct GarageFit: Equatable {
     /// Flacher wären die Reihen der Tafel keine 44 Punkt mehr hoch.
     static let lowest: CGFloat = 232
+    /// Auto und Schadenfoto haben keine Reihen und bleiben auch flacher gut zu lesen.
+    static let lowestDamage: CGFloat = 170
     static let highest: CGFloat = 424
     /// Kopf, Abstände und Taste.
     static let rest: CGFloat = 154
-    /// Eine Zeile unter der Taste.
-    static let row: CGFloat = 50
+    /// Eine Zeile unter der Taste, mit Luft zur Menüleiste.
+    static let row: CGFloat = 64
+
+    /// Niedriges iPhone mit Home-Taste.
+    static func isShort(_ screen: CGFloat) -> Bool { screen < 640 }
+    /// Zusätzliche Luft zwischen Taste und Menüleiste; auf niedrigen iPhones zählt jeder Punkt für das Bild.
+    static func air(_ screen: CGFloat) -> CGFloat { isShort(screen) ? 0 : 10 }
 
     let height: CGFloat
     /// `false`: Lange Hinweise lassen dem Bild keinen Platz. Dann steht die Taste vor dem Bild, damit sie nicht aus dem Blick gerät.
     let isWhole: Bool
 
     /// `texts`: Höhe von allem Text über der Taste. `hasRow`: Unter der Taste folgen Zeilen; bei „Nicht weiterfahren“ endet das erste
-    /// Bild mit der Taste.
-    init(screen: CGFloat, texts: CGFloat, hasRow: Bool = true) {
-        let free: CGFloat = screen - Self.rest - texts
-        guard free >= Self.lowest else {
+    /// Bild mit der Taste. `least`: So flach darf das Bild werden.
+    init(screen: CGFloat, texts: CGFloat, hasRow: Bool = true, least: CGFloat = GarageFit.lowest) {
+        let free: CGFloat = screen - Self.rest - Self.air(screen) - texts
+        guard free >= least else {
             isWhole = false
             height = min(max(screen * 0.42, Self.lowest), 320)
             return

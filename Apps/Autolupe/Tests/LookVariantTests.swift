@@ -153,17 +153,53 @@ final class LookVariantTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(fit.height, GarageFit.lowest)
             XCTAssertLessThanOrEqual(fit.height + texts + GarageFit.rest, screen)
         }
-        XCTAssertGreaterThan(GarageFit(screen: 753, texts: 190).height, 340)
+        XCTAssertGreaterThan(GarageFit(screen: 753, texts: 190).height, 330)
         let long = GarageFit(screen: 590, texts: 420)
         XCTAssertFalse(long.isWhole)
         XCTAssertGreaterThanOrEqual(long.height, GarageFit.lowest)
-        XCTAssertEqual(GarageFit(screen: 753, texts: 260, hasRow: false).height, 339)
+        XCTAssertEqual(GarageFit(screen: 753, texts: 260, hasRow: false).height, 329)
+        // iPhone SE: Frage mit Anrede, große Beträge, lange Zeile darunter. Auto und Schadenfoto bleiben ganz im ersten Blick.
+        let flat = GarageFit(screen: 590, texts: 262, least: GarageFit.lowestDamage)
+        XCTAssertTrue(flat.isWhole)
+        XCTAssertEqual(flat.height, 174)
+        XCTAssertFalse(GarageFit(screen: 590, texts: 262).isWhole, "die Tafel braucht mehr Höhe")
+    }
+
+    /// Zeile unter der Taste nur mit Luft zur Menüleiste.
+    func testRowBelowTheButtonKeepsItsDistance() {
+        for texts in stride(from: CGFloat(150), through: 420, by: 5) {
+            let fit = GarageFit(screen: 753, texts: texts, least: GarageFit.lowestDamage)
+            guard fit.isWhole else { continue }
+            let below: CGFloat = 753 - GarageFit.rest - texts - fit.height
+            XCTAssertTrue(below < 45 || below >= 64, "\(texts): \(below)")
+        }
+    }
+
+    /// Warnungen in zwei Stufen verlieren kein Wort, in keiner Sprache.
+    func testNoticesKeepEveryWord() {
+        let defaults = UserDefaults.standard
+        let before = LupeLanguage.current
+        defer { defaults.set(before, forKey: LupeLanguage.key) }
+        for language in languages {
+            defaults.set(language, forKey: LupeLanguage.key)
+            let stops: [DriveStop] = [.light("X"), .brakeLight("X"), .blink("X"), .brake("X"), .tire("X")]
+            let issues: [StationIssue] = [.handbrakeLights(["X"]), .manualLights(["X"]), .unknownLights(["X"]), .warningLights(["X"]), .lowTread]
+            for text in stops.map(\.text) + issues.map(\.text) {
+                let words = NoticeWords(text)
+                XCTAssertEqual([words.head, words.rest].compactMap { $0 }.joined(separator: " "), text, language)
+            }
+            for stop in stops {
+                let words = NoticeWords(stop.text)
+                XCTAssertTrue(words.head.contains("X"), "\(language): Ursache im ersten Satz")
+                XCTAssertNotNil(words.rest, language)
+            }
+        }
     }
 
     /// Auto und Foto überdecken sich nie, der Ring steht ganz im Foto und über dem Schild, die Linie endet am Ring.
     func testCarPhotoAndRingNeverCollide() throws {
         let image = CGSize(width: 1040, height: 780)
-        let areas: [CGSize] = [CGSize(width: 375, height: 232), CGSize(width: 375, height: 290), CGSize(width: 420, height: 363), CGSize(width: 440, height: 424)]
+        let areas: [CGSize] = [CGSize(width: 375, height: GarageFit.lowestDamage), CGSize(width: 375, height: 232), CGSize(width: 375, height: 290), CGSize(width: 420, height: 363), CGSize(width: 440, height: 424)]
         let maps: [CGPoint] = StationID.allCases.map(\.mapPoint)
         for area in areas {
             for map in maps {

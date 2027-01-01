@@ -199,6 +199,20 @@ extension View {
     func lupeWholeLine() -> some View { modifier(WholeLine()) }
 }
 
+extension View {
+    /// Ganze Wörter statt „weiterfah-ren“. Bei sehr großer Schrift bleibt die Trennung an, sonst brächen überlange Wörter ohne Strich.
+    func lupeWholeWords() -> some View { modifier(WholeWords()) }
+}
+
+/// Für Indonesisch hat iOS kein Trennwörterbuch; am Wortlaut ändert die Angabe nichts.
+private struct WholeWords: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.typesettingLanguage(Locale.Language(identifier: "id"), isEnabled: !typeSize.isAccessibilitySize)
+    }
+}
+
 /// Bei sehr großer Schrift ohne Wirkung: Dort kann eine Zeile höher sein als der Bildschirm.
 private struct WholeLine: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
