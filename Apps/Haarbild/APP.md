@@ -69,7 +69,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   Checks, die Termine des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
 - **Pflege zum Abhaken** aus den eigenen Angaben (Haartyp, Wäschen, bisherige Pflege auf der Pflege-Seite) und aus dem letzten Check, Bericht für die Praxis als PDF (A4, mehrere Seiten).
 
-- **Kein Knopf ohne Aufgabe:** Stehen auf „Heute“ (neue Gestaltung) schon zwei vergleichbare Fotos und ist kein Check fällig, entfällt der feste Knopf „Fotos vergleichen“ (`comparesAlready`); die Fotos werden größer, verglichen wird im Reiter „Vergleich“.
+- **Kein Knopf ohne Aufgabe:** Stehen auf „Heute“ (neue Gestaltung) schon zwei vergleichbare Fotos ohne Veränderung und ist kein Check fällig, entfällt der feste Knopf „Fotos vergleichen“ (`comparesAlready`); die Fotos werden größer, verglichen wird im Reiter „Vergleich“.
 - **Kein Widerspruch am Knopf:** Ist gerade kein Vergleich möglich (Haar zu oft verändert oder das neueste Foto zählt nicht), heißt der Hauptknopf auf „Heute“
   „Neues Foto machen“; „Fotos nebeneinander ansehen“ ist der zweite Weg. Im Text stehen nur die Bereiche, deren Stufe sich geändert hat.
 

@@ -764,6 +764,8 @@ struct TodayView: View {
     /// den Fotos. Sobald etwas zu tun ist (neuer Check, neues oder älteres Foto), ist der Knopf da.
     private func comparesAlready(_ board: Board?) -> Bool {
         guard let board, latest != nil, !board.isOut, board.pair.isComplete else { return false }
+        // Hat sich etwas verändert, will man genauer hinsehen: Dann bleibt der Knopf.
+        if let story = board.story, HairZone.allCases.contains(where: { HairWords.isMove(story.change.trends[$0]) }) { return false }
         return !isDue && !wantsOlderPhoto && !needsNewPhoto(board.story) && trend.count >= 2
     }
 
