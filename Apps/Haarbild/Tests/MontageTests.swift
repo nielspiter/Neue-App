@@ -290,7 +290,7 @@ final class MontageTests: XCTestCase {
         for key in ["slow.once", "slow.once.short", "disclaimer.once"] { XCTAssertNotEqual(T(key), key) }
     }
 
-    /// Der Pflichthinweis wird nur umgestellt: erst der Rat, dann „keine ärztliche Beratung“. Kein Wort fehlt, in keiner Sprache.
+    /// Der Pflichthinweis wird nur umgestellt: „keine ärztliche Beratung“ unter den Fotos, der Rat darunter. Kein Wort fehlt, in keiner Sprache.
     func testTheDisclaimerIsOnlyReordered() throws {
         let practice = try XCTUnwrap(StoryNotes.practiceSentence)
         XCTAssertEqual(StoryNotes.disclaimer(once: true) + " " + practice, T("disclaimer"))
@@ -301,6 +301,18 @@ final class MontageTests: XCTestCase {
             let first: String = bundle.localizedString(forKey: "disclaimer.once", value: nil, table: nil)
             XCTAssertTrue(whole.hasPrefix(first + " "), code)
         }
+    }
+
+    /// Nur eine weitere Veränderung steht schon unter den Fotos; ohne sie gibt es dort keinen Knopf.
+    func testOnlyAnotherChangeIsAnnouncedUnderThePhotos() throws {
+        let less = try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)])
+        XCTAssertEqual(Montage.otherZones(besides: .hairline), [.top, .crown])
+        XCTAssertEqual(Montage.movedZones(besides: .hairline, story: less), [])
+        XCTAssertEqual(Montage.movedZones(besides: .top, story: less), [.hairline])
+    }
+
+    func testEveryAdviceHasASign() {
+        for sign in Montage.Sign.allCases { XCTAssertNotNil(UIImage(systemName: sign.rawValue), sign.rawValue) }
     }
 
     func testEveryTabHasASymbol() {

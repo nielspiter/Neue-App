@@ -66,16 +66,21 @@ struct ZoneWord: View {
     let word: String
     /// Hat sich hier etwas verändert, steht das Wort fett da.
     let isMove: Bool
+    /// Kleines iPhone: Bild so breit wie die Spalte, das Ergebnis darunter.
+    var isTile = false
     let onOpen: () -> Void
 
     var body: some View {
+        let layout = isTile ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
         Button(action: onOpen) {
-            HStack(spacing: 10) {
-                Group {
-                    if let image { CropPhoto(image: image, crop: zone.thumb) } else { Ink.slot }
-                }
-                .frame(width: 52, height: 52)
-                .clipped()
+            layout {
+                Color.clear
+                    .overlay {
+                        if let image { CropPhoto(image: image, crop: zone.thumb) } else { Ink.slot }
+                    }
+                    .frame(minWidth: 52, maxWidth: isTile ? .infinity : 52)
+                    .frame(height: isTile ? 88 : 52)
+                    .clipped()
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
                         Text(zone.title).font(.callout.weight(.medium)).foregroundStyle(Ink.text)
@@ -105,11 +110,32 @@ struct ZoneWord: View {
     }
 }
 
+/// Ein Rat mit seinem Zeichen davor. Alle Texte beginnen an derselben Kante; bei sehr großer Schrift steht das Zeichen darüber, damit lange
+/// Wörter wie „Hautarztpraxis“ die ganze Breite haben.
+private struct SignedAdvice<Content: View>: View {
+    let sign: Montage.Sign
+    let font: Font
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        layout {
+            Image(systemName: sign.rawValue).font(font).foregroundStyle(Ink.text)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(minWidth: 28)
+                .accessibilityHidden(true)
+            content().frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 /// Ärztlicher Rat in zwei Rängen: fett, was zu tun ist, darunter wann oder wie.
 struct AdviceRow: View {
     let title: String
     let detail: String
-    /// Größe des Hauptrats; `nil` = ein zweiter Rat, kleiner und mit eigenem Zeichen davor.
+    /// Größe des Hauptrats (Praxis); `nil` = der Rat zur Behandlung, kleiner.
     var lead: Font?
     /// Kleines iPhone: der Satz unter dem Hauptrat etwas kleiner.
     var isSmall = false
@@ -118,13 +144,11 @@ struct AdviceRow: View {
     var body: some View {
         Group {
             if let lead {
-                words(title: lead, detail: isSmall ? .callout : .body, spacing: 2)
+                SignedAdvice(sign: .practice, font: lead) {
+                    words(title: lead, detail: isSmall ? .callout : .body, spacing: 2)
+                }
             } else {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "pills").font(.title3).foregroundStyle(Ink.text)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .frame(minWidth: 26)
-                        .accessibilityHidden(true)
+                SignedAdvice(sign: .treatment, font: .title3) {
                     words(title: .callout, detail: .subheadline, spacing: 1)
                 }
             }
@@ -169,7 +193,7 @@ struct NextCheckRow: View {
     }
 }
 
-/// Wann in eine Hautarztpraxis, als Hauptsatz des Blocks. Darunter folgt klein, dass es keine ärztliche Beratung ist.
+/// Wann in eine Hautarztpraxis, als Hauptsatz. Dass es keine ärztliche Beratung ist, steht klein unter den Fotos.
 struct PracticeNote: View {
     let text: String
 
@@ -184,13 +208,16 @@ struct PracticeNote: View {
 /// den ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
 struct SlowNoteRow: View {
     /// Größe des fetten ersten Satzes.
-    var lead: Font = .title2
+    var lead: Font = .title3
+    /// Kleines iPhone: der Satz darunter etwas kleiner, wie bei `AdviceRow`.
+    var isSmall = false
     @State private var isOpen = false
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, lead: lead)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            SignedAdvice(sign: .slow, font: lead) {
+                FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, lead: lead, detail: isSmall ? .callout : .body)
+            }
                 .dynamicTypeSize(...Montage.adviceLimit)
                 .contentShape(Rectangle())
         }
@@ -205,6 +232,7 @@ private struct FoldText: View {
     let isOpen: Bool
     /// Der erste Satz steht in dieser Größe als eigener Absatz fett da.
     var lead: Font?
+    var detail: Font = .body
 
     var body: some View {
         let arrow = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
@@ -214,7 +242,7 @@ private struct FoldText: View {
         return VStack(alignment: .leading, spacing: 2) {
             if hasLead, let lead {
                 Balanced { Text(parts.lead).font(lead.weight(.semibold)) }
-                last.font(.body)
+                last.font(detail)
             } else {
                 last
             }

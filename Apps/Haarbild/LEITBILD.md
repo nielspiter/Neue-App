@@ -8,10 +8,10 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
   Checks, die es noch nicht gibt.
 - **Die Stelle** wählt man in den Fragen am selben Streifen; „Pflege“ zeigt oben die Wochenfelder, darunter als Zeilen, was von Foto zu Foto getan wurde. „Ich“ beginnt mit dem nächsten Termin.
 - **Markierung:** Hat sich ein Bereich verändert, stehen an der Naht vier feine weiße Ecken um die Stelle (nicht auf „Heute“). Sonst nie.
-- **Übereinander (neue Gestaltung von „Heute“):** zwei randbreite, flache Ausschnitte, oben alt, unten neu, dazwischen eine 4 Punkt breite hellblaue Linie. Beide im genau gleichen Ausschnitt: der Ansatz und darunter ein Streifen Stirn. So ist ein lichterer Ansatz auf ganzer Breite zu sehen (Blindvergleich 2:1 gegen nebeneinander). Keine Ecken; der Tag steht auf einem kleinen dunklen Feld unten links, wo nur Stirn ist. Die Fotos nehmen die Höhe, die Urteil, Rat, Behandlungssatz und Hinweis übrig lassen: Auf kleinen iPhones werden die Fotos flacher, nie fällt ein Hinweis heraus.
-- **Text unter den Fotos in vier Rängen:** Rat als Überschrift, ein Satz, Behandlungssatz kleiner mit eigenem Zeichen, Hinweis. Kein Wort steht allein in der letzten Zeile (`Balanced`).
+- **Übereinander (neue Gestaltung von „Heute“):** zwei randbreite, flache Ausschnitte, oben alt, unten neu, dazwischen eine 4 Punkt breite hellblaue Linie. Beide im genau gleichen Ausschnitt: der Ansatz und darunter ein Streifen Stirn. So ist ein lichterer Ansatz auf ganzer Breite zu sehen (Blindvergleich 2:1 gegen nebeneinander). Keine Ecken; der Tag steht auf einem kleinen dunklen Feld unten links, wo nur Stirn ist. Die Fotos nehmen die Höhe, die Urteil, Hinweis, Rat und Behandlungssatz übrig lassen: Auf kleinen iPhones werden die Fotos flacher, nie fällt ein Hinweis heraus.
+- **Text unter den Fotos in klaren Rängen:** direkt unter den Fotos klein der Pflichthinweis (immer dort, volle Schriftfarbe; nur in den größten Schriften nach dem Rat), dann ein Hauptrat groß mit Zeichen und einem Satz, dann der Behandlungssatz mit eigenem Zeichen auf einem grauen, randbreiten, eckigen Streifen. Kein Wort steht allein in der letzten Zeile (`Balanced`).
 - **Felder zählen etwas:** drei für licht, mittel, dicht; sieben für die Woche einer Pflege; je eins pro Check beim Takt. Nie Schmuck.
-- Das erste Bild einer Seite endet über dem Knopf mit einer ganzen Zeile (`PageStack`). Der Pflichthinweis steht ganz unten.
+- Das erste Bild einer Seite endet über dem Knopf mit einer ganzen Zeile (`PageStack`). Der Pflichthinweis steht ganz unten, auf „Heute“ (neue Gestaltung) direkt unter den Fotos.
 - Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.
 
 ## Farbe

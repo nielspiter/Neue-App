@@ -156,7 +156,7 @@ enum Montage {
     /// Der Platz für den nächsten Check unter dem einzigen Foto.
     static let slot: CGFloat = 76
 
-    /// Höhe der zwei Fotos zusammen. Sie nehmen, was neben Urteil, Rat und Pflichthinweis im ersten Bild übrig bleibt (`PageStack`): Auf
+    /// Höhe der zwei Fotos zusammen. Sie nehmen, was neben Urteil, Pflichthinweis und Rat im ersten Bild übrig bleibt (`PageStack`): Auf
     /// kleinen iPhones werden eher die Fotos flacher, als dass ein Schutzhinweis herausfällt.
     /// - Parameters:
     ///   - isPair: Es gibt zwei Fotos; sonst liegt unter dem einen der Platz für den nächsten Check.
@@ -213,6 +213,21 @@ enum Montage {
         case .first, .pending, .notComparable:
             return nil
         }
+    }
+
+    /// Die Bereiche, die nicht im großen Bild liegen.
+    static func otherZones(besides shown: HairZone) -> [HairZone] { HairZone.allCases.filter { $0 != shown } }
+
+    /// Davon die, in denen sich auch etwas verändert hat.
+    static func movedZones(besides shown: HairZone, story: HairMath.Story) -> [HairZone] {
+        otherZones(besides: shown).filter { HairWords.isMove(story.change.trends[$0]) }
+    }
+
+    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung, zum langsamen Rückgang.
+    enum Sign: String, CaseIterable {
+        case practice = "stethoscope"
+        case treatment = "pills"
+        case slow = "hourglass"
     }
 
     /// Ein Wort zu einem Bereich, der nicht im großen Bild liegt. Die Dichte-Stufe steht in der Einzelansicht.
