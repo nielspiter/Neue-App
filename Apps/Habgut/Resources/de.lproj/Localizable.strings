@@ -524,3 +524,11 @@
 "claim.start.2" = "Markieren oder eintragen, was betroffen ist";
 "claim.start.3" = "Schadensliste als PDF weitergeben";
 "claim.step.next" = "Erledigt, weiter";
+"result.picked" = "%d Sachen ausgewählt";
+"result.picked.one" = "%d Sache ausgewählt";
+"result.picked.none" = "Noch nichts ausgewählt";
+"result.pick.all" = "Alle auswählen";
+"result.pick.clear" = "Auswahl aufheben";
+"result.pick.novalue" = "%d davon noch ohne Wert";
+"result.details" = "Anzahl und Einzelheiten";
+"result.later" = "Name und Wert kannst du nach dem Übernehmen ändern.";

@@ -1,0 +1,778 @@
+import SwiftUI
+import PhotoCore
+
+/// Ergebnis nach dem Foto in der neuen Gestaltung (`LookVariant.bold`): oben, was ausgewählt ist und was es neu kostet, dann das Foto mit
+/// Nummern, darunter dieselben Nummern als Raster zum Anhaken. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
+struct ResultPickPage<RoomMenu: View, Question: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .title) private var scaledSum: CGFloat = 30
+
+    let images: [UIImage]
+    let analysis: InventoryAnalysis
+    let isDemo: Bool
+    @Binding var pick: ResultPick
+    @Binding var counts: [Int: Int]
+    @Binding var detail: ResultDetail?
+    let roomMenu: RoomMenu
+    /// Frage „Ist das dieselbe Sache?“ zu einer Nummer, über die ganze Breite.
+    let question: (Int) -> Question
+    let onSave: () -> Void
+    let onClose: () -> Void
+    let onRetake: () -> Void
+
+    @State private var shownPhoto = 0
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var all: [Int] { Array(analysis.items.indices) }
+
+    /// Vorschlag mit der Anzahl, die der Nutzer gesehen und ggf. berichtigt hat.
+    private func item(_ index: Int) -> DetectedItem {
+        var entry: DetectedItem = analysis.items[index]
+        if let count = counts[index] { entry.quantity = count }
+        return entry
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let split: Int = columns(geo.size.width)
+            let rows: [[Int]] = ResultGrid.rows(all, columns: split)
+            ScrollView {
+                ResultStack(fold: big ? nil : geo.size.height, shapes: shapes) {
+                    head
+                    if big { honest.padding(.horizontal, PageGrid.side).padding(.bottom, 14) }
+                    photo.layoutValue(key: ResultPartKey.self, value: .photo)
+                    ForEach(rows, id: \.self) { row in
+                        gridRow(row, isFirst: row.first == 0, isSplit: split == 2, width: geo.size.width)
+                            .layoutValue(key: ResultPartKey.self, value: .row)
+                    }
+                    if big { saveButton.padding(.horizontal, PageGrid.side).padding(.top, 18) }
+                    notes
+                    details
+                    retake
+                }
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar }
+        .bottomAction(isShown: !big, line: true) {
+            VStack(spacing: 8) {
+                honest
+                saveButton
+            }
+        }
+        .sheet(item: $detail) { shown in
+            ResultDetailSheet(number: shown.id + 1, entry: item(shown.id), isCountConfirmed: counts[shown.id] != nil,
+                              count: countBinding(shown.id)) { detail = nil }
+        }
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            roomMenu
+            Spacer(minLength: 0)
+            RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
+                .accessibilityIdentifier("result.close")
+        }
+        .padding(.horizontal, PageGrid.side)
+        .padding(.top, 4)
+        .background(Tone.page)
+    }
+
+    // MARK: Oben
+
+    private var sum: ResultSum { ResultSum(all.map { item($0) }, selected: pick.selected) }
+
+    private var head: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        let picked: Int = pick.selected.count
+        return VStack(alignment: .leading, spacing: 0) {
+            // In sehr großer Schrift verdeckte das Schild das Foto.
+            if isDemo, big { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true) }
+            layout {
+                Text(picked == 0 ? T("result.title", analysis.items.count) : T("result.picked", picked))
+                    .font(.subheadline).foregroundStyle(Tone.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !big { Spacer(minLength: 0) }
+                if analysis.items.count > 1 { allButton }
+            }
+            .frame(minHeight: 44)
+            sumLine
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, PageGrid.side)
+        .padding(.bottom, 10)
+    }
+
+    private var allButton: some View {
+        Button(pick.hasAll ? T("result.pick.clear") : T("result.pick.all")) {
+            Haptics.tick()
+            change { pick.toggleAll() }
+        }
+        .disabled(pick.free.isEmpty)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(pick.free.isEmpty ? Tone.mute : Tone.line)
+        .frame(minWidth: 44, minHeight: 44, alignment: big ? .leading : .trailing)
+        .fixedSize()
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("result.all")
+    }
+
+    /// Die Summe der ausgewählten Sachen; ohne Auswahl nie „0 €“, sondern was jetzt zu tun ist.
+    @ViewBuilder private var sumLine: some View {
+        if let number = sum.number {
+            VStack(alignment: .leading, spacing: 2) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        about
+                        sumText(number).lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        about
+                        sumText(number).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
+                    }
+                }
+                if sum.withoutValue > 0 {
+                    Text(T("result.pick.novalue", sum.withoutValue)).font(.subheadline).foregroundStyle(Tone.mute)
+                }
+            }
+            .frame(minHeight: 36, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("result.sum")
+        } else {
+            Text(prompt).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 36, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("result.prompt")
+        }
+    }
+
+    private var about: some View { Text(T("home.value.short")).font(.subheadline).foregroundStyle(Tone.mute) }
+
+    private func sumText(_ number: String) -> some View {
+        Text(number).font(.system(size: min(scaledSum, 48))).kerning(-0.6).monospacedDigit().foregroundStyle(Tone.ink)
+            .contentTransition(reduceMotion ? .identity : .numericText())
+    }
+
+    private var prompt: String {
+        // Ausgewählt, aber für keine davon gibt es einen Wert.
+        if !pick.selected.isEmpty { return T("value.none") }
+        if !pick.free.isEmpty { return T("result.save.none") }
+        return all.contains { pick.isOpen($0) } ? T("twin.ask") : T("twin.listed")
+    }
+
+    // MARK: Foto
+
+    private var shapes: [ResultFold.Shape] {
+        images.indices.map { number in
+            let spots: [CGPoint] = all.compactMap { spot($0, photo: number) }
+            return ResultFold.Shape(image: images[number].size, spots: spots)
+        }
+    }
+
+    private func spot(_ index: Int, photo: Int) -> CGPoint? {
+        let entry: DetectedItem = analysis.items[index]
+        guard PhotoFiling.spot(of: entry, photos: images.count) == photo, let x = entry.spotX, let y = entry.spotY else { return nil }
+        return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
+    }
+
+    private var photo: some View {
+        GeometryReader { proxy in
+            Group {
+                if images.count > 1 {
+                    TabView(selection: $shownPhoto) {
+                        ForEach(images.indices, id: \.self) { number in onePhoto(number, proxy.size).tag(number) }
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .always))
+                } else {
+                    onePhoto(0, proxy.size)
+                }
+            }
+            .overlay(alignment: .topLeading) { if isDemo, !big { demoTag } }
+        }
+    }
+
+    private var demoTag: some View {
+        Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Tone.page, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal, PageGrid.side)
+            .padding(.top, 6)
+            .allowsHitTesting(false)
+    }
+
+    @ViewBuilder private func onePhoto(_ number: Int, _ area: CGSize) -> some View {
+        if images.indices.contains(number) {
+            let drawn: CGRect = ResultFold.drawn(shapes[number], in: area)
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: images[number]).resizable()
+                    .frame(width: drawn.width, height: drawn.height)
+                    .position(x: drawn.midX, y: drawn.midY)
+                    .allowsHitTesting(false)
+                    .accessibilityLabel(T("result.photo.a11y"))
+                ForEach(all, id: \.self) { index in
+                    if let point = place(index, photo: number, drawn: drawn, area: area) {
+                        Button { toggle(index) } label: {
+                            NumberMark(number: index + 1, isOn: pick.selected.contains(index), onPhoto: true)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressDim())
+                        .position(point)
+                        // Vorgelesen und bedient wird dieselbe Sache im Raster.
+                        .accessibilityHidden(true)
+                    }
+                }
+            }
+            .frame(width: area.width, height: area.height)
+            .clipped()
+        }
+    }
+
+    private func place(_ index: Int, photo: Int, drawn: CGRect, area: CGSize) -> CGPoint? {
+        guard let found = spot(index, photo: photo), area.width > 40, area.height > 40 else { return nil }
+        let x: CGFloat = drawn.minX + found.x * drawn.width
+        let y: CGFloat = drawn.minY + found.y * drawn.height
+        guard x >= 0, y >= 0, x <= area.width, y <= area.height else { return nil }
+        // Am Rand bleibt die Nummer ganz im Bild.
+        return CGPoint(x: min(max(x, 20), area.width - 20), y: min(max(y, 20), area.height - 20))
+    }
+
+    // MARK: Raster
+
+    private func columns(_ width: CGFloat) -> Int {
+        guard analysis.items.count > 1, typeSize <= .xLarge else { return 1 }
+        let names: [String] = all.map { shortTitle($0) }
+        return ResultGrid.fitsTwo(names, points: WholeWords.points(.subheadline, typeSize), width: width) ? 2 : 1
+    }
+
+    /// „60 × Bücher“: Im Raster steht der Kern des Namens, der volle unter „Anzahl und Einzelheiten“.
+    private func shortTitle(_ index: Int) -> String {
+        let entry: DetectedItem = item(index)
+        let start: String = entry.name.split(separator: ",").first.map(String.init) ?? ""
+        let trimmed: String = start.trimmingCharacters(in: .whitespaces)
+        let name: String = trimmed.isEmpty ? T("item.unnamed") : trimmed
+        return entry.count > 1 ? "\(entry.count)\u{00A0}× \(name)" : name
+    }
+
+    private func price(_ index: Int) -> String {
+        let range: ValueRange = item(index).range
+        return range.isZero ? T("source.none") : range.compact(approximate: true)
+    }
+
+    private func state(_ index: Int) -> ResultCheck.Mark {
+        if pick.isOpen(index) { return .ask }
+        if pick.same.contains(index) { return .same }
+        return pick.selected.contains(index) ? .on : .off
+    }
+
+    /// Eine Zeile des Rasters, darunter über die ganze Breite die Frage nach einer möglichen Doppelten.
+    private func gridRow(_ row: [Int], isFirst: Bool, isSplit: Bool, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: ResultGrid.gap) {
+                ForEach(row, id: \.self) { index in cell(index, isSplit: isSplit, width: width) }
+                if isSplit, row.count == 1 { Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, ResultGrid.margin)
+            ForEach(row.filter { pick.twins[$0] != nil }, id: \.self) { index in
+                question(index).padding(.horizontal, PageGrid.side)
+            }
+        }
+        .padding(.top, isFirst ? 10 : 4)
+    }
+
+    private func cell(_ index: Int, isSplit: Bool, width: CGFloat) -> some View {
+        let mark: ResultCheck.Mark = state(index)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { toggle(index) } label: {
+                cellText(index, mark, isSplit: isSplit, width: width)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressDim())
+            .accessibilityLabel(spoken(index))
+            .accessibilityAddTraits(mark == .on ? [.isButton, .isSelected] : .isButton)
+            .accessibilityIdentifier("result.item.\(index + 1)")
+            if let ask = item(index).checkQuestion(countConfirmed: counts[index] != nil) { askChip(ask, index) }
+        }
+        .padding(.horizontal, ResultGrid.inset)
+        .padding(.top, 6)
+        .padding(.bottom, 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(mark == .on ? Tone.line.opacity(0.1) : Color.clear, in: shape)
+    }
+
+    @ViewBuilder private func cellText(_ index: Int, _ mark: ResultCheck.Mark, isSplit: Bool, width: CGFloat) -> some View {
+        let number = NumberMark(number: index + 1, isOn: mark == .on)
+        if big {
+            // Größte Schrift: Der Name bekommt die ganze Breite, damit kein Wort zerbricht.
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 12) {
+                    number
+                    Spacer(minLength: 0)
+                    ResultCheck(state: mark, size: 36)
+                }
+                WholeWordText(text: shortTitle(index), margin: PageGrid.side).foregroundStyle(Tone.ink)
+                WholeWordText(text: price(index), style: .subheadline, margin: PageGrid.side).foregroundStyle(Tone.mute)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 6)
+        } else if isSplit {
+            HStack(alignment: .top, spacing: 6) {
+                number.padding(.top, 1)
+                VStack(alignment: .leading, spacing: 0) {
+                    cellName(index, width: ResultGrid.textWidth(width, columns: 2))
+                    HStack(spacing: 4) {
+                        cellPrice(index)
+                        Spacer(minLength: 0)
+                        ResultCheck(state: mark, size: 24)
+                    }
+                }
+            }
+        } else {
+            HStack(spacing: 10) {
+                number
+                VStack(alignment: .leading, spacing: 1) {
+                    cellName(index, width: ResultGrid.textWidth(width, columns: 1))
+                    cellPrice(index)
+                }
+                Spacer(minLength: 0)
+                ResultCheck(state: mark, size: 28)
+            }
+        }
+    }
+
+    /// Ein sehr langes Wort wird kleiner, statt mitten im Wort umzubrechen.
+    private func cellName(_ index: Int, width: CGFloat) -> some View {
+        let name: String = shortTitle(index)
+        let points: CGFloat = WholeWords.size(name, wanted: WholeWords.points(.subheadline, typeSize), width: width, weight: .semibold)
+        return Text(name).font(.system(size: points, weight: .semibold)).foregroundStyle(Tone.ink)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func cellPrice(_ index: Int) -> some View {
+        Text(price(index)).font(.subheadline).foregroundStyle(Tone.mute).lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    /// „Anzahl stimmt?“ als kleiner Knopf: öffnet das Blatt, in dem sie sich berichtigen oder bestätigen lässt.
+    private func askChip(_ ask: String, _ index: Int) -> some View {
+        let isCount: Bool = item(index).count > 1 && counts[index] == nil
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return Button { detail = ResultDetail(id: index) } label: {
+            HStack(spacing: 5) {
+                Image(systemName: isCount ? "plus.forwardslash.minus" : "pencil").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                Text(ask).font(.footnote.weight(.semibold)).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Tone.line)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(Tone.page, in: shape)
+            .overlay { shape.strokeBorder(Tone.line.opacity(0.55), lineWidth: 1) }
+            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressDim())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityLabel("\(shortTitle(index)): \(ask)")
+        .accessibilityIdentifier("result.ask.\(index + 1)")
+    }
+
+    private func spoken(_ index: Int) -> String {
+        let entry: DetectedItem = item(index)
+        let value: String = entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
+        let base: String = "\(T("twin.above", "\(index + 1)")), \(fullTitle(index)), \(value)"
+        switch state(index) {
+        case .ask: return "\(base), \(T("twin.ask"))"
+        case .same: return "\(base), \(T("twin.same.done"))"
+        case .on, .off: return base
+        }
+    }
+
+    private func fullTitle(_ index: Int) -> String { item(index).fullTitle(isCountConfirmed: counts[index] != nil) }
+
+    // MARK: Hinweis und Hauptknopf
+
+    private var honest: some View {
+        Text(T("result.honest")).font(.footnote).foregroundStyle(Tone.mute)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("result.honest")
+    }
+
+    /// Alles war schon in der Liste: Das neue Foto des Raums lässt sich trotzdem behalten.
+    private var keepsPhotoOnly: Bool { pick.selected.isEmpty && !pick.same.isEmpty }
+
+    private var saveTitle: String {
+        if keepsPhotoOnly { return T("result.save.photo") }
+        if pick.selected.isEmpty { return T("result.picked.none") }
+        return ResultSelection.saveTitle(selected: pick.selected.count, of: analysis.items.count)
+    }
+
+    private var saveButton: some View {
+        Button(saveTitle, action: onSave)
+            .buttonStyle(MainButton())
+            .disabled(pick.selected.isEmpty && !keepsPhotoOnly)
+            .accessibilityIdentifier("result.save")
+    }
+
+    // MARK: Darunter
+
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("result.sub")).foregroundStyle(Tone.mute)
+            if !analysis.missedHint.isEmpty { Text(analysis.missedHint).foregroundStyle(Tone.ink) }
+            if !analysis.note.isEmpty { Text(analysis.note).foregroundStyle(Tone.mute) }
+        }
+        .font(.callout)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, PageGrid.side)
+        .padding(.top, 18)
+    }
+
+    /// Voller Name, Begründung, Marke, Seriennummer und Anzahl jeder Sache: je eine Zeile, die das Blatt dazu öffnet.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PartTitle(T("result.details")).padding(.bottom, 8)
+            ForEach(all, id: \.self) { index in
+                LineRow(title: fullTitle(index), detail: rowDetail(index)) { detail = ResultDetail(id: index) }
+                    .accessibilityIdentifier("result.more.\(index + 1)")
+            }
+            Rule()
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, PageGrid.side)
+        .padding(.top, 24)
+    }
+
+    private func rowDetail(_ index: Int) -> String {
+        let number: String = T("twin.above", "\(index + 1)")
+        return analysis.items[index].isValuable ? "\(number) · \(T("valuable.hint"))" : number
+    }
+
+    private var retake: some View {
+        Button(action: onRetake) {
+            Text(T("result.retake")).font(.body).foregroundStyle(Tone.line)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressDim())
+        .accessibilityIdentifier("result.retake")
+        .padding(.horizontal, PageGrid.side)
+        .padding(.top, 4)
+        .padding(.bottom, 20)
+    }
+
+    // MARK: Ändern
+
+    private func change(_ body: () -> Void) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { body() }
+    }
+
+    private func toggle(_ index: Int) {
+        // Solange offen ist, ob es die Sache schon gibt, entscheidet die Frage darunter.
+        guard pick.free.contains(index) else { return Haptics.warning() }
+        Haptics.tick()
+        change { pick.toggle(index) }
+    }
+
+    private func countBinding(_ index: Int) -> Binding<Int> {
+        Binding(get: { counts[index] ?? analysis.items[index].count }, set: { counts[index] = max(1, $0) })
+    }
+}
+
+/// Sache, deren Blatt offen ist.
+struct ResultDetail: Identifiable, Equatable {
+    /// Platz in der Auswertung, ab 0.
+    let id: Int
+}
+
+extension DetectedItem {
+    /// „etwa 60 × Bücher“; nach dem Bestätigen ohne „etwa“.
+    func fullTitle(isCountConfirmed: Bool) -> String {
+        let shown: String = name.trimmingCharacters(in: .whitespaces).isEmpty ? T("item.unnamed") : name
+        guard count > 1 else { return shown }
+        return isCountConfirmed ? "\(count) × \(shown)" : T("qty.about", "\(count)", shown)
+    }
+}
+
+/// Einzelheiten zu einer Sache: Anzahl berichtigen oder bestätigen, dazu alles, was die Auswertung über sie sagt.
+private struct ResultDetailSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let number: Int
+    let entry: DetectedItem
+    let isCountConfirmed: Bool
+    @Binding var count: Int
+    let onClose: () -> Void
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var hasCount: Bool { entry.count > 1 || isCountConfirmed }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 12) {
+                    NumberMark(number: number, isOn: false).accessibilityLabel(T("twin.above", "\(number)"))
+                    Spacer(minLength: 0)
+                    RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
+                        .accessibilityIdentifier("result.detail.close")
+                }
+                PartTitle(entry.fullTitle(isCountConfirmed: isCountConfirmed))
+                Text(value).font(.body).foregroundStyle(Tone.mute)
+                if hasCount {
+                    Stepper(T("qty.correct", "\(entry.count)"), value: $count, in: 1...999)
+                        .font(.body).foregroundStyle(Tone.ink)
+                        .frame(minHeight: 52)
+                        .accessibilityIdentifier("result.count")
+                    if big { confirmButton }
+                }
+                facts
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, PageGrid.side)
+            .padding(.top, 20)
+            .padding(.bottom, 24)
+        }
+        .bottomAction(isShown: hasCount && !big) { confirmButton }
+        .background(Tone.page.ignoresSafeArea())
+        .presentationBackground(Tone.page)
+        .presentationDetents(big ? [.large] : [.medium, .large])
+    }
+
+    private var value: String {
+        entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
+    }
+
+    private var confirmButton: some View {
+        Button(T("qty.confirm")) {
+            Haptics.tick()
+            count = entry.count
+            onClose()
+        }
+        .buttonStyle(MainButton())
+        .accessibilityIdentifier("result.count.confirm")
+    }
+
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if entry.isValuable { Text(T("result.valuable.hint")).foregroundStyle(Tone.ink) }
+            if !entry.brandModel.isEmpty { Text(entry.brandModel).foregroundStyle(Tone.ink) }
+            if !entry.reason.isEmpty { Text(entry.reason).foregroundStyle(Tone.mute) }
+            if !entry.serialHint.isEmpty { Text(T("result.serial", entry.serialHint)).foregroundStyle(Tone.mute) }
+            Text(T("result.later")).foregroundStyle(Tone.mute)
+        }
+        .font(.subheadline)
+    }
+}
+
+/// Haken-Kreis im Raster. Jeder Zustand hat ein eigenes Zeichen, nicht nur eine Farbe.
+struct ResultCheck: View {
+    enum Mark: Equatable { case on, off, ask, same }
+    let state: ResultCheck.Mark
+    let size: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(state == .on ? Tone.line : Tone.page)
+            .overlay { Circle().strokeBorder(state == .on || state == .ask ? Tone.line : Tone.quiet, lineWidth: 1.6) }
+            .overlay {
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(tint)
+                }
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+
+    private var tint: Color {
+        switch state {
+        case .on: return Tone.onLine
+        case .ask: return Tone.line
+        case .off, .same: return Tone.mute
+        }
+    }
+
+    private var symbol: String? {
+        switch state {
+        case .on: return "checkmark"
+        case .off: return nil
+        case .ask: return "questionmark"
+        case .same: return "equal"
+        }
+    }
+}
+
+/// Summe der ausgewählten Sachen: addiert genau die Spannen, die im Raster stehen, wie später die Raumsumme (`Totals`).
+struct ResultSum: Equatable {
+    private(set) var range: ValueRange = .zero
+    /// Ausgewählte Sachen, für die es keinen Wert gibt.
+    private(set) var withoutValue = 0
+
+    init(_ items: [DetectedItem], selected: Set<Int>) {
+        for index in items.indices where selected.contains(index) {
+            let one: ValueRange = items[index].range
+            if one.isZero { withoutValue += 1 } else { range = range + one.rounded }
+        }
+    }
+
+    /// nil statt „0 €“, wenn nichts mit einem Wert ausgewählt ist.
+    var number: String? { range.isZero ? nil : range.nearestTen.headline(approximate: false) }
+}
+
+/// Maße des Rasters.
+enum ResultGrid {
+    /// Rand außen und Einzug der getönten Felder; zusammen der Seitenrand.
+    static let margin: CGFloat = 12
+    static let inset: CGFloat = 8
+    static let gap: CGFloat = 6
+
+    static func rows(_ all: [Int], columns: Int) -> [[Int]] {
+        let step: Int = max(columns, 1)
+        return stride(from: 0, to: all.count, by: step).map { start in Array(all[start..<min(start + step, all.count)]) }
+    }
+
+    /// Platz für den Namen in einem Feld.
+    static func textWidth(_ width: CGFloat, columns: Int) -> CGFloat {
+        let inner: CGFloat = width - 2 * margin
+        // Neben dem Namen stehen die Nummer, in einer Spalte auch der Haken-Kreis.
+        if columns == 2 { return (inner - gap) / 2 - 2 * inset - 38 }
+        return inner - 2 * inset - 88
+    }
+
+    /// Passt jedes Wort ganz in ein halbes Feld? Sonst steht eine Sache je Zeile.
+    static func fitsTwo(_ names: [String], points: CGFloat, width: CGFloat) -> Bool {
+        let room: CGFloat = textWidth(width, columns: 2)
+        guard room > 0 else { return false }
+        return names.allSatisfy { WholeWords.size($0, wanted: points, width: room, weight: .semibold) == points }
+    }
+}
+
+/// Höhe und Ausschnitt des Fotos auf der Ergebnis-Seite.
+enum ResultFold {
+    /// Ein Foto und die Stellen der Sachen darauf, je 0 bis 1.
+    struct Shape: Equatable {
+        let image: CGSize
+        let spots: [CGPoint]
+        var isEmpty: Bool { image.width <= 0 || image.height <= 0 }
+    }
+
+    /// Flacher wird das Foto nicht; ein hohes Foto bekommt mehr, damit möglichst wenige Nummern wegfallen.
+    static func least(_ shapes: [Shape], width: CGFloat) -> CGFloat {
+        var out: CGFloat = width * 0.46
+        for shape in shapes where !shape.isEmpty {
+            let whole: CGFloat = width * shape.image.height / shape.image.width
+            let needed: CGFloat = whole * min(1, span(shape.spots.map(\.y)) + 0.1)
+            out = max(out, min(needed, width * 0.62))
+        }
+        return out
+    }
+
+    static func most(width: CGFloat) -> CGFloat { width * 0.82 }
+
+    /// So hoch, dass darunter möglichst viele ganze Zeilen ins erste Bild passen; der Rest gehört dem Foto.
+    static func height(room: CGFloat, rows: [CGFloat], least: CGFloat, most: CGFloat) -> CGFloat {
+        var used: CGFloat = rows.reduce(0, +)
+        for row in rows.reversed() {
+            let left: CGFloat = room - used
+            if left >= least { return min(left, most) }
+            used -= row
+        }
+        return least
+    }
+
+    /// Lage des ganzen Fotos, wenn es die Fläche füllt und die Sachen in der Mitte liegen.
+    static func drawn(_ shape: Shape, in area: CGSize) -> CGRect {
+        guard !shape.isEmpty, area.width > 0, area.height > 0 else { return .zero }
+        let scale: CGFloat = max(area.width / shape.image.width, area.height / shape.image.height)
+        let size = CGSize(width: shape.image.width * scale, height: shape.image.height * scale)
+        let midX: CGFloat = centre(shape.spots.map(\.x), seen: area.width / size.width)
+        let midY: CGFloat = centre(shape.spots.map(\.y), seen: area.height / size.height)
+        return CGRect(x: area.width / 2 - midX * size.width, y: area.height / 2 - midY * size.height, width: size.width, height: size.height)
+    }
+
+    private static func span(_ values: [CGFloat]) -> CGFloat {
+        guard let low = values.min(), let high = values.max() else { return 0 }
+        return high - low
+    }
+
+    /// Mitte des sichtbaren Teils; der Ausschnitt bleibt immer ganz im Foto.
+    private static func centre(_ values: [CGFloat], seen: CGFloat) -> CGFloat {
+        let half: CGFloat = min(seen, 1) / 2
+        guard let low = values.min(), let high = values.max() else { return 0.5 }
+        return min(max((low + high) / 2, half), 1 - half)
+    }
+}
+
+/// Rolle eines Teils der Ergebnis-Seite.
+enum ResultPart { case photo, row, other }
+
+struct ResultPartKey: LayoutValueKey {
+    static let defaultValue: ResultPart = .other
+}
+
+/// Senkrechte Seite, deren Foto so hoch wird, dass das erste Bild mit einer ganzen Rasterzeile endet. Was die Unterkante trotzdem
+/// anschneiden würde, beginnt darunter (wie `FoldStack`).
+struct ResultStack: Layout {
+    /// Höhe des ersten Bildes; nil = einfach untereinander.
+    var fold: CGFloat?
+    var shapes: [ResultFold.Shape]
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> (tops: [CGFloat], heights: [CGFloat], total: CGFloat) {
+        let edge: CGFloat = 6
+        let maxGap: CGFloat = 96
+        var heights: [CGFloat] = []
+        var rows: [CGFloat] = []
+        var above: CGFloat = 0
+        for subview in subviews {
+            let part: ResultPart = subview[ResultPartKey.self]
+            let height: CGFloat = part == .photo ? 0 : subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+            heights.append(height)
+            if part == .row { rows.append(height) }
+            if part == .other, rows.isEmpty { above += height }
+        }
+        let least: CGFloat = ResultFold.least(shapes, width: width)
+        var photo: CGFloat = least
+        if let fold {
+            photo = ResultFold.height(room: fold - edge - above, rows: rows, least: least, most: ResultFold.most(width: width))
+        }
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for (index, subview) in subviews.enumerated() {
+            let isPhoto: Bool = subview[ResultPartKey.self] == .photo
+            if isPhoto { heights[index] = photo }
+            let bottom: CGFloat = y + heights[index]
+            if let fold, !isPhoto, heights[index] > 0, y < fold, bottom > fold + 0.5, fold - y <= maxGap { y = fold }
+            tops.append(y)
+            y += heights[index]
+        }
+        return (tops, heights, y)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width: CGFloat = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: arrange(subviews, width: width).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let plan = arrange(subviews, width: bounds.width)
+        for (index, subview) in subviews.enumerated() {
+            let isPhoto: Bool = subview[ResultPartKey.self] == .photo
+            let height: CGFloat? = isPhoto ? plan.heights[index] : nil
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + plan.tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: height))
+        }
+    }
+}

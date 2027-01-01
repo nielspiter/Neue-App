@@ -524,3 +524,11 @@
 "claim.start.2" = "Marquer ou ajouter ce qui est touché";
 "claim.start.3" = "Transmettre la liste des dommages en PDF";
 "claim.step.next" = "Fait, suivant";
+"result.picked" = "%d objets sélectionnés";
+"result.picked.one" = "%d objet sélectionné";
+"result.picked.none" = "Rien de sélectionné";
+"result.pick.all" = "Tout sélectionner";
+"result.pick.clear" = "Tout désélectionner";
+"result.pick.novalue" = "dont %d encore sans valeur";
+"result.details" = "Nombre et détails";
+"result.later" = "Vous pourrez modifier le nom et la valeur après l’ajout.";

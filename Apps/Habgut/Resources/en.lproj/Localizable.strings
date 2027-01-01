@@ -524,3 +524,11 @@
 "claim.start.2" = "Mark or add what is affected";
 "claim.start.3" = "Pass on the claim list as a PDF";
 "claim.step.next" = "Done, next";
+"result.picked" = "%d items selected";
+"result.picked.one" = "%d item selected";
+"result.picked.none" = "Nothing selected yet";
+"result.pick.all" = "Select all";
+"result.pick.clear" = "Clear selection";
+"result.pick.novalue" = "%d of them without a value yet";
+"result.details" = "Quantity and details";
+"result.later" = "You can change the name and value after adding it.";

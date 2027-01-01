@@ -33,6 +33,8 @@ struct RoomResultView: View {
     @State private var counts: [Int: Int] = [:]
     @State private var leaving: Leave?
     @State private var saveFailed = false
+    /// Nur neue Gestaltung (`ResultPickPage.swift`): Sache, deren Blatt offen ist.
+    @State private var detail: ResultDetail?
 
     enum Leave { case close, retake }
 
@@ -66,7 +68,7 @@ struct RoomResultView: View {
     var body: some View {
         Group {
             if analysis.isUsable {
-                content
+                if LookVariant.shown(lookRaw) == .bold { pickPage } else { content }
             } else if LookVariant.shown(lookRaw) == .bold {
                 NothingFoundPage(image: images.first, note: analysis.note, onRetake: onRetake, onByHand: onByHand) { onDone(nil) }
             } else {
@@ -87,6 +89,20 @@ struct RoomResultView: View {
         } message: { _ in
             Text(T("result.leave.message"))
         }
+    }
+
+    // MARK: Neue Gestaltung
+
+    private var pickPage: some View {
+        ResultPickPage(
+            images: images, analysis: analysis, isDemo: isDemo, pick: $pick, counts: $counts, detail: $detail, roomMenu: roomPicker,
+            question: { index in boldQuestion(index) },
+            onSave: save, onClose: { leaving = .close }, onRetake: { leaving = .retake }
+        )
+    }
+
+    @ViewBuilder private func boldQuestion(_ index: Int) -> some View {
+        if let twin = pick.twins[index] { question(index, item(index), twin, indent: 0) }
     }
 
     // MARK: Nichts erkannt
@@ -359,7 +375,7 @@ struct RoomResultView: View {
     // MARK: Vielleicht schon in der Liste
 
     /// Beide nebeneinander, dann die Frage. Bis zur Antwort kommt der Vorschlag nicht in die Liste.
-    private func question(_ index: Int, _ entry: DetectedItem, _ twin: Twin) -> some View {
+    private func question(_ index: Int, _ entry: DetectedItem, _ twin: Twin, indent: CGFloat = 44) -> some View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         return VStack(alignment: .leading, spacing: 10) {
             if pick.isOpen(index) {
@@ -390,7 +406,7 @@ struct RoomResultView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, big ? 0 : 44)
+        .padding(.leading, big ? 0 : indent)
         .padding(.top, 4)
         .padding(.bottom, 12)
     }
@@ -448,6 +464,11 @@ struct RoomResultView: View {
         prepared = true
         choice = RoomChoice.suggested(rooms: rooms, target: target, guess: analysis.room)
         compare()
+        #if DEBUG
+        if LookVariant.shown(lookRaw) == .bold, ScreenshotSupport.shotSheet == "details" {
+            detail = analysis.items.indices.first { analysis.items[$0].count > 1 }.map { ResultDetail(id: $0) }
+        }
+        #endif
     }
 
     private func save() {

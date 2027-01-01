@@ -524,3 +524,11 @@
 "claim.start.2" = "Zaznaczyć lub wpisać, czego dotyczy szkoda";
 "claim.start.3" = "Przekazać listę szkód w PDF";
 "claim.step.next" = "Zrobione, dalej";
+"result.picked" = "Wybrano %d rzeczy";
+"result.picked.one" = "Wybrano %d rzecz";
+"result.picked.none" = "Nic jeszcze nie wybrano";
+"result.pick.all" = "Wybierz wszystkie";
+"result.pick.clear" = "Cofnij wybór";
+"result.pick.novalue" = "z tego %d jeszcze bez wartości";
+"result.details" = "Liczba i szczegóły";
+"result.later" = "Nazwę i wartość możesz zmienić po dodaniu.";

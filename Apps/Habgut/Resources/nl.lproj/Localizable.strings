@@ -524,3 +524,11 @@
 "claim.start.2" = "Aanvinken of invullen wat getroffen is";
 "claim.start.3" = "Schadelijst als pdf doorgeven";
 "claim.step.next" = "Gedaan, verder";
+"result.picked" = "%d spullen gekozen";
+"result.picked.one" = "%d ding gekozen";
+"result.picked.none" = "Nog niets gekozen";
+"result.pick.all" = "Alles kiezen";
+"result.pick.clear" = "Keuze wissen";
+"result.pick.novalue" = "%d daarvan nog zonder waarde";
+"result.details" = "Aantal en details";
+"result.later" = "Naam en waarde kun je na het toevoegen wijzigen.";

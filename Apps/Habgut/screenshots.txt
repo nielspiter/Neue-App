@@ -54,6 +54,23 @@ n-02-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -app.languag
 13-nichts-erkannt-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-nichts-erkannt-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold -app.language pl
 
+# Neue Gestaltung: Ergebnis nach dem Foto mit Raster zum Anhaken (kein Hausrat erkannt: 13-nichts-erkannt-neu)
+19-foto-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+19-foto-neu-leer -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound open
+19-foto-neu-wenig -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound one
+19-foto-neu-unsicher -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound unsure
+19-foto-neu-viele -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound many
+19-foto-neu-lange-namen -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound long
+19-foto-neu-fotos -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound photos
+19-foto-neu-schon-da -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES
+19-foto-neu-einzelheiten -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotSheet details
+19-foto-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -app.language pl
+19-foto-neu-leer-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound open -app.language pl
+19-foto-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-foto-neu-leer-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound open -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-foto-neu-schon-da-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-foto-neu-einzelheiten-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotSheet details -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
 # Größte Schrift
 07-zuhause-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -79,6 +96,11 @@ n-02-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -app.languag
 
 # Dunkel
 dark
+19-foto-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+19-foto-neu-leer-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound open
+19-foto-neu-viele-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound many
+19-foto-neu-schon-da-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES
+19-foto-neu-einzelheiten-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotSheet details
 13-schaden-start-neu-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause -lookVariant bold
 13-schaden-dringend-neu-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold
 13-nichts-erkannt-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold
@@ -151,3 +173,11 @@ klein-11-ich -shotStage 2 -seedDemo YES -startTab profile
 klein-13-schaden-start-neu -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart cause -lookVariant bold
 klein-13-schaden-dringend-neu -shotStage 2 -seedDemo YES -startTab check -openClaim YES -shotClaimStart water -lookVariant bold
 klein-13-nichts-erkannt-neu -shotStage 2 -seedDemo YES -shotScan YES -shotNothing YES -lookVariant bold
+klein-19-foto-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+klein-19-foto-neu-leer -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound open
+klein-19-foto-neu-wenig -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound one
+klein-19-foto-neu-viele -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound many
+klein-19-foto-neu-fotos -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound photos
+klein-19-foto-neu-schon-da -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES
+klein-19-foto-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -app.language pl
+klein-19-foto-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

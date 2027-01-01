@@ -597,6 +597,18 @@ look.classic | Bisher | Current | Actuelle | Actual | Attuale | Atual | Huidig |
 look.bold | Neu | New | Nouvelle | Nuevo | Nuovo | Novo | Nieuw | Nowy
 """)
 
+add("""
+# Ergebnis mit Raster unter dem Foto (neue Gestaltung)
+result.picked | %d Sachen ausgewählt | %d items selected | %d objets sélectionnés | %d cosas seleccionadas | %d oggetti selezionati | %d objetos selecionados | %d spullen gekozen | Wybrano %d rzeczy
+result.picked.one | %d Sache ausgewählt | %d item selected | %d objet sélectionné | %d cosa seleccionada | %d oggetto selezionato | %d objeto selecionado | %d ding gekozen | Wybrano %d rzecz
+result.picked.none | Noch nichts ausgewählt | Nothing selected yet | Rien de sélectionné | Nada seleccionado todavía | Ancora nessuna selezione | Nada selecionado ainda | Nog niets gekozen | Nic jeszcze nie wybrano
+result.pick.all | Alle auswählen | Select all | Tout sélectionner | Seleccionar todo | Seleziona tutto | Selecionar tudo | Alles kiezen | Wybierz wszystkie
+result.pick.clear | Auswahl aufheben | Clear selection | Tout désélectionner | Quitar selección | Deseleziona tutto | Limpar seleção | Keuze wissen | Cofnij wybór
+result.pick.novalue | %d davon noch ohne Wert | %d of them without a value yet | dont %d encore sans valeur | %d de ellas aún sin valor | di cui %d ancora senza valore | dos quais %d ainda sem valor | %d daarvan nog zonder waarde | z tego %d jeszcze bez wartości
+result.details | Anzahl und Einzelheiten | Quantity and details | Nombre et détails | Cantidad y detalles | Numero e dettagli | Quantidade e detalhes | Aantal en details | Liczba i szczegóły
+result.later | Name und Wert kannst du nach dem Übernehmen ändern. | You can change the name and value after adding it. | Vous pourrez modifier le nom et la valeur après l’ajout. | Podrás cambiar el nombre y el valor después de añadirla. | Potrai cambiare nome e valore dopo l’aggiunta. | Pode alterar o nome e o valor depois de adicionar. | Naam en waarde kun je na het toevoegen wijzigen. | Nazwę i wartość możesz zmienić po dodaniu.
+""")
+
 INFO = {
     "CFBundleDisplayName": ["Habgut"] * 8,
     "NSCameraUsageDescription": [
