@@ -319,6 +319,7 @@
 "me.import.one" = "1 day added. Days you already had stay as they are.";
 "me.import.none" = "No new days in this file.";
 "me.import.failed" = "This isn’t a Calendula backup. Choose the file you saved with “Back up entries”.";
+"me.import.unopened" = "The file couldn’t be opened. If it is still in iCloud, download it to your iPhone in Files first.";
 "me.rem.blocked" = "Notifications are off";
 "me.rem.blocked.d" = "No reminder will arrive without them. Turn them on here.";
 "me.rem.discreet" = "Neutral wording";

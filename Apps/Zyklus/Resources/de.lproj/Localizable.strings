@@ -319,6 +319,7 @@
 "me.import.one" = "1 Tag übernommen. Vorhandene Tage bleiben, wie sie sind.";
 "me.import.none" = "Keine neuen Tage in dieser Datei.";
 "me.import.failed" = "Das ist keine Sicherung von Calendula. Wähle die Datei, die du mit „Einträge sichern“ gespeichert hast.";
+"me.import.unopened" = "Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, lade sie in „Dateien“ zuerst auf das iPhone.";
 "me.rem.blocked" = "Mitteilungen sind aus";
 "me.rem.blocked.d" = "Ohne sie kommt keine Erinnerung. Hier einschalten.";
 "me.rem.discreet" = "Neutraler Text";

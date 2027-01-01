@@ -345,6 +345,7 @@ S = {
  "me.import.one": ("1 Tag übernommen. Vorhandene Tage bleiben, wie sie sind.", "1 day added. Days you already had stay as they are."),
  "me.import.none": ("Keine neuen Tage in dieser Datei.", "No new days in this file."),
  "me.import.failed": ("Das ist keine Sicherung von Calendula. Wähle die Datei, die du mit „Einträge sichern“ gespeichert hast.", "This isn’t a Calendula backup. Choose the file you saved with “Back up entries”."),
+ "me.import.unopened": ("Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, lade sie in „Dateien“ zuerst auf das iPhone.", "The file couldn’t be opened. If it is still in iCloud, download it to your iPhone in Files first."),
  "me.rem.blocked": ("Mitteilungen sind aus", "Notifications are off"),
  "me.rem.blocked.d": ("Ohne sie kommt keine Erinnerung. Hier einschalten.", "No reminder will arrive without them. Turn them on here."),
  "me.rem.discreet": ("Neutraler Text", "Neutral wording"),

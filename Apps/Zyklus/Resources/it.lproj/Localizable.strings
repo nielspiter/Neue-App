@@ -319,6 +319,7 @@
 "me.import.one" = "1 giorno aggiunto. I giorni già presenti restano invariati.";
 "me.import.none" = "Nessun giorno nuovo in questo file.";
 "me.import.failed" = "Non è un backup di Calendula. Scegli il file salvato con «Salva le registrazioni».";
+"me.import.unopened" = "Non è stato possibile aprire il file. Se è ancora su iCloud, scaricalo prima sull’iPhone in File.";
 "me.rem.blocked" = "Le notifiche sono disattivate";
 "me.rem.blocked.d" = "Senza, non arriva nessun promemoria. Attivale qui.";
 "me.rem.discreet" = "Testo neutro";

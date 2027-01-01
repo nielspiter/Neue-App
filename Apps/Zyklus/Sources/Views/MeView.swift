@@ -386,11 +386,12 @@ struct MeView: View {
 
     /// Gewählte Datei lesen und neue Tage übernehmen. Rückgabe: Satz für die Nutzerin.
     private func readBackup(_ result: Result<URL, Error>) -> String? {
-        guard case .success(let url) = result else { return T("me.import.failed") }
+        guard case .success(let url) = result else { return T("me.import.unopened") }
         let isScoped = url.startAccessingSecurityScopedResource()
         defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url),
-              let file = CycleReport.read(csv: CycleReport.text(data), today: store.today) else {
+        // Nicht lesbar (etwa noch in iCloud) heißt nicht „keine Sicherung“.
+        guard let data = try? Data(contentsOf: url) else { return T("me.import.unopened") }
+        guard let file = CycleReport.read(csv: CycleReport.text(data), today: store.today) else {
             return T("me.import.failed")
         }
         let added = Diary.importDays(file.values, today: store.today, in: context)

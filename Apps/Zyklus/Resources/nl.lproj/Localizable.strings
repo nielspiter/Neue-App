@@ -319,6 +319,7 @@
 "me.import.one" = "1 dag toegevoegd. Bestaande dagen blijven zoals ze zijn.";
 "me.import.none" = "Geen nieuwe dagen in dit bestand.";
 "me.import.failed" = "Dit is geen back-up van Calendula. Kies het bestand dat je met ‘Invoer bewaren’ hebt opgeslagen.";
+"me.import.unopened" = "Het bestand kon niet worden geopend. Staat het nog in iCloud, download het dan eerst naar je iPhone in Bestanden.";
 "me.rem.blocked" = "Meldingen staan uit";
 "me.rem.blocked.d" = "Zonder meldingen komt er geen herinnering. Zet ze hier aan.";
 "me.rem.discreet" = "Neutrale tekst";

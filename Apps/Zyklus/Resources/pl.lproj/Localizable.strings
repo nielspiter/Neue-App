@@ -319,6 +319,7 @@
 "me.import.one" = "Dodano 1 dzień. Dni, które już są, pozostają bez zmian.";
 "me.import.none" = "W tym pliku nie ma nowych dni.";
 "me.import.failed" = "To nie jest kopia z Calendula. Wybierz plik zapisany przez „Zapisz wpisy”.";
+"me.import.unopened" = "Nie udało się otworzyć pliku. Jeśli jest jeszcze w iCloud, najpierw pobierz go na iPhone’a w aplikacji Pliki.";
 "me.rem.blocked" = "Powiadomienia są wyłączone";
 "me.rem.blocked.d" = "Bez nich nie przyjdzie żadne przypomnienie. Włącz je tutaj.";
 "me.rem.discreet" = "Neutralny tekst";
