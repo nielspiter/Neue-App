@@ -238,6 +238,7 @@
 "sheet.share" = "Korrekturbogen";
 "sheet.title" = "Korrekturbogen";
 "sheet.filename" = "Korrekturbogen %@";
+"sheet.failed" = "Das PDF ließ sich nicht erstellen. Prüfe, ob noch Speicher frei ist, und versuche es noch einmal.";
 "sheet.answer" = "Antwort: %@";
 "sheet.correct" = "Richtig wäre: %@";
 "sheet.grade" = "Notenvorschlag %@ (%@)";

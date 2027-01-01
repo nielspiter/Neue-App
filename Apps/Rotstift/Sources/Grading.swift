@@ -302,8 +302,10 @@ enum FollowUp {
         }
     }
 
-    static func cancelRepeatReminder(for correction: Correction) {
-        Reminders.cancel([repeatReminderID(for: correction)])
+    /// Schon am Vormittag wiederholt: Die Erinnerung um 17 Uhr fällt weg.
+    static func dropRepeatReminder(for correction: Correction, cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
+        guard correction.repeatedAt != nil else { return }
+        cancel([repeatReminderID(for: correction)])
     }
 
     /// Arbeiten löschen und danach ihre Erinnerungen beim Mitteilungs-Center abbestellen (Rotstift-P6, P6b):

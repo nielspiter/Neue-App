@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -12,6 +13,7 @@ struct RotstiftApp: App {
     @State private var tab = "home"
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         AppSprache.syncCore()
         // PDFs vom letzten Teilen nicht liegen lassen.
         LocalTraces.clearSheets()
@@ -52,5 +54,16 @@ struct RotstiftApp: App {
             }
         }
         .modelContainer(for: Correction.self)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

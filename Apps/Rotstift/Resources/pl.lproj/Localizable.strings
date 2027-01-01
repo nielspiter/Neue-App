@@ -238,6 +238,7 @@
 "sheet.share" = "Arkusz oceny";
 "sheet.title" = "Arkusz oceny";
 "sheet.filename" = "Arkusz oceny %@";
+"sheet.failed" = "Nie udało się utworzyć pliku PDF. Sprawdź, czy jest jeszcze wolne miejsce, i spróbuj ponownie.";
 "sheet.answer" = "Odpowiedź: %@";
 "sheet.correct" = "Poprawnie byłoby: %@";
 "sheet.grade" = "Proponowana ocena %@ (%@)";

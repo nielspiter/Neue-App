@@ -238,6 +238,7 @@
 "sheet.share" = "Fiche de correction";
 "sheet.title" = "Fiche de correction";
 "sheet.filename" = "Fiche de correction %@";
+"sheet.failed" = "Impossible de créer le PDF. Vérifiez s’il reste de l’espace libre, puis réessayez.";
 "sheet.answer" = "Réponse : %@";
 "sheet.correct" = "Réponse juste : %@";
 "sheet.grade" = "Note proposée %@ (%@)";

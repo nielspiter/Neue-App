@@ -329,7 +329,7 @@ enum PracticeSheet {
 
     @MainActor
     static func makePDF(items: [Item], date: Date) -> URL? {
-        let name = T("collection.filename", date.formatted(.iso8601.year().month().day()))
+        let name = T("collection.filename", CorrectionSheet.fileDay(date))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
         return SheetPager.render(pages(items: items, date: date), to: url) ? url : nil
     }

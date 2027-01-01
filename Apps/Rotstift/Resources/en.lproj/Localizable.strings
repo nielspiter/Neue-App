@@ -238,6 +238,7 @@
 "sheet.share" = "Marking sheet";
 "sheet.title" = "Marking sheet";
 "sheet.filename" = "Marking sheet %@";
+"sheet.failed" = "The PDF could not be created. Check whether there is still free storage and try again.";
 "sheet.answer" = "Answer: %@";
 "sheet.correct" = "Correct: %@";
 "sheet.grade" = "Suggested grade %@ (%@)";

@@ -9,9 +9,14 @@ enum CorrectionSheet {
     /// Höhe einer A4-Seite in Punkten (Seitenverhältnis 1 : 1,414).
     static let pageHeight: CGFloat = 842
 
+    /// „2027-01-01“ nach der Uhr des iPhones. `.iso8601` allein rechnet in Weltzeit: kurz nach Mitternacht stünde der Vortag da.
+    static func fileDay(_ date: Date, timeZone: TimeZone = .current) -> String {
+        date.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
+    }
+
     @MainActor
     static func makePDF(analysis: CorrectionAnalysis, date: Date) -> URL? {
-        let name = T("sheet.filename", date.formatted(.iso8601.year().month().day()))
+        let name = T("sheet.filename", CorrectionSheet.fileDay(date))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
         return SheetPager.render(pages(analysis: analysis, date: date), to: url) ? url : nil
     }
@@ -322,6 +327,8 @@ struct SheetPreview<Page: View>: View {
     let page: Page
     let makePDF: @MainActor () -> URL?
     @State private var url: URL?
+    /// Das PDF ließ sich nicht schreiben, etwa weil das iPhone voll ist.
+    @State private var hasFailed = false
     /// Gemessene Höhe der Seite in voller Größe (595 pt breit).
     @State private var pageHeight: CGFloat = CorrectionSheet.pageHeight
 
@@ -357,12 +364,18 @@ struct SheetPreview<Page: View>: View {
                 ToolbarItem(placement: .primaryAction) {
                     if let url {
                         ShareLink(item: url) { Label(T("sheet.share"), systemImage: "square.and.arrow.up") }
-                    } else {
+                    } else if !hasFailed {
                         ProgressView()
                     }
                 }
             }
-            .task { @MainActor in url = makePDF() }
+            .task { @MainActor in
+                url = makePDF()
+                hasFailed = url == nil
+            }
+            .alert(T("sheet.failed"), isPresented: $hasFailed) {
+                Button(T("common.close"), role: .cancel) { dismiss() }
+            }
         }
         // Gleicher Untergrund wie die übrigen Fenster der App (Rotstift-D28).
         .presentationBackground(Color.ground)

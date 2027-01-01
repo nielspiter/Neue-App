@@ -469,6 +469,7 @@ struct CorrectionDetailView: View {
         case .practice: break
         case .repeatLater:
             mark { correction.repeatedAt = .now }
+            FollowUp.dropRepeatReminder(for: correction)
         }
     }
 

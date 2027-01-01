@@ -238,6 +238,7 @@
 "sheet.share" = "Nakijkblad";
 "sheet.title" = "Nakijkblad";
 "sheet.filename" = "Nakijkblad %@";
+"sheet.failed" = "De pdf kon niet worden gemaakt. Controleer of er nog opslagruimte vrij is en probeer het opnieuw.";
 "sheet.answer" = "Antwoord: %@";
 "sheet.correct" = "Goed zou zijn: %@";
 "sheet.grade" = "Cijfervoorstel %@ (%@)";

@@ -238,6 +238,7 @@
 "sheet.share" = "Hoja de corrección";
 "sheet.title" = "Hoja de corrección";
 "sheet.filename" = "Hoja de corrección %@";
+"sheet.failed" = "No se ha podido crear el PDF. Comprueba si queda espacio libre e inténtalo de nuevo.";
 "sheet.answer" = "Respuesta: %@";
 "sheet.correct" = "Lo correcto sería: %@";
 "sheet.grade" = "Nota propuesta %@ (%@)";
