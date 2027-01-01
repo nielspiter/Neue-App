@@ -118,7 +118,12 @@ struct BackupFile: Codable, Equatable {
     }
 
     static func message(for error: Error) -> String {
-        (error as? Failure) == .newerVersion ? T("export.restore.newer") : T("export.restore.failed")
+        switch error as? Failure {
+        case .newerVersion: return T("export.restore.newer")
+        case .unreadable: return T("export.restore.failed")
+        // Die Datei selbst war nicht zu lesen, etwa weil sie noch in iCloud liegt: Beschädigt ist sie deshalb nicht.
+        case nil: return T("file.unopened")
+        }
     }
 
     /// Datei zum Teilen. Als gesichert gilt die Liste erst, wenn das Teilen wirklich abgeschlossen ist (`noteSaved`).

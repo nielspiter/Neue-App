@@ -500,6 +500,9 @@
 "receipt.file.cut" = "De eerste %1$@ van %2$@ pagina’s zijn toegevoegd.";
 "receipt.file.locked" = "Deze pdf is beveiligd met een wachtwoord. Bewaar hem zonder wachtwoord of fotografeer de bon.";
 "receipt.file.failed" = "Dit bestand kan niet als bon worden geopend.";
+"file.unopened" = "Het bestand kon niet worden geopend. Staat het nog in iCloud, download het dan eerst naar je iPhone in Bestanden.";
+"photo.load.failed" = "De foto kon niet worden geladen. Staat die nog in iCloud, controleer dan je internetverbinding en kies de foto opnieuw.";
+"photos.load.failed" = "Foto’s niet geladen: %1$@ van %2$@. Controleer je internetverbinding en kies de ontbrekende opnieuw.";
 "edit.foreign" = "Aankoopprijs volgens bon: %@";
 "edit.foreign.d" = "Voor alle stuks samen. Habgut rekent het niet om en telt het niet mee.";
 "edit.foreign.remove" = "Dit bedrag verwijderen";

@@ -500,6 +500,9 @@
 "receipt.file.cut" = "Dodano pierwsze strony: %1$@ z %2$@.";
 "receipt.file.locked" = "Ten plik PDF jest chroniony hasłem. Zapisz go bez hasła albo sfotografuj paragon.";
 "receipt.file.failed" = "Tego pliku nie da się otworzyć jako paragonu.";
+"file.unopened" = "Nie udało się otworzyć pliku. Jeśli jest jeszcze w iCloud, najpierw pobierz go na iPhone’a w aplikacji Pliki.";
+"photo.load.failed" = "Nie udało się wczytać zdjęcia. Jeśli jest jeszcze w iCloud, sprawdź połączenie z internetem i wybierz je jeszcze raz.";
+"photos.load.failed" = "Niewczytane zdjęcia: %1$@ z %2$@. Sprawdź połączenie z internetem i wybierz brakujące jeszcze raz.";
 "edit.foreign" = "Cena zakupu według paragonu: %@";
 "edit.foreign.d" = "Za wszystkie sztuki razem. Habgut nie przelicza tej kwoty i nie wlicza jej do sumy.";
 "edit.foreign.remove" = "Usuń tę kwotę";

@@ -500,6 +500,9 @@
 "receipt.file.cut" = "The first %1$@ of %2$@ pages were added.";
 "receipt.file.locked" = "This PDF is password-protected. Save it without a password or photograph the receipt.";
 "receipt.file.failed" = "This file can’t be opened as a receipt.";
+"file.unopened" = "The file couldn’t be opened. If it is still in iCloud, download it to your iPhone in Files first.";
+"photo.load.failed" = "The photo couldn’t be loaded. If it is still in iCloud, check your internet connection and choose it again.";
+"photos.load.failed" = "Photos not loaded: %1$@ of %2$@. Check your internet connection and choose the missing ones again.";
 "edit.foreign" = "Purchase price per receipt: %@";
 "edit.foreign.d" = "For all pieces together. Habgut doesn’t convert it and doesn’t count it.";
 "edit.foreign.remove" = "Remove this amount";

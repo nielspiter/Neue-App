@@ -500,6 +500,9 @@
 "receipt.file.cut" = "Übernommen sind die ersten %1$@ von %2$@ Seiten.";
 "receipt.file.locked" = "Diese PDF ist mit einem Passwort geschützt. Speichere sie ohne Passwort oder fotografiere den Beleg.";
 "receipt.file.failed" = "Diese Datei lässt sich nicht als Beleg öffnen.";
+"file.unopened" = "Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, lade sie in „Dateien“ zuerst auf das iPhone.";
+"photo.load.failed" = "Das Foto ließ sich nicht laden. Liegt es noch in iCloud, prüfe die Internetverbindung und wähle es noch einmal aus.";
+"photos.load.failed" = "Fotos nicht geladen: %1$@ von %2$@. Prüfe die Internetverbindung und wähle die fehlenden noch einmal aus.";
 "edit.foreign" = "Kaufpreis laut Beleg: %@";
 "edit.foreign.d" = "Für alle Stücke zusammen. Habgut rechnet nicht um und zählt den Betrag nicht mit.";
 "edit.foreign.remove" = "Diesen Betrag entfernen";

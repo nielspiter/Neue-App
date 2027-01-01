@@ -500,6 +500,9 @@
 "receipt.file.cut" = "Foram adicionadas as primeiras %1$@ de %2$@ páginas.";
 "receipt.file.locked" = "Este PDF está protegido por palavra-passe. Guarde-o sem ela ou fotografe o recibo.";
 "receipt.file.failed" = "Não é possível abrir este ficheiro como recibo.";
+"file.unopened" = "Não foi possível abrir o ficheiro. Se ainda estiver no iCloud, descarregue-o primeiro para o iPhone em Ficheiros.";
+"photo.load.failed" = "Não foi possível carregar a foto. Se ainda estiver no iCloud, verifique a ligação à internet e escolha-a outra vez.";
+"photos.load.failed" = "Fotos não carregadas: %1$@ de %2$@. Verifique a ligação à internet e escolha outra vez as que faltam.";
 "edit.foreign" = "Preço de compra segundo recibo: %@";
 "edit.foreign.d" = "Para todas as peças juntas. O Habgut não converte nem soma este valor.";
 "edit.foreign.remove" = "Remover este valor";

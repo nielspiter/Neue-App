@@ -500,6 +500,9 @@
 "receipt.file.cut" = "Sono state aggiunte le prime %1$@ pagine di %2$@.";
 "receipt.file.locked" = "Questo PDF è protetto da password. Salvalo senza password o fotografa lo scontrino.";
 "receipt.file.failed" = "Questo file non si può aprire come scontrino.";
+"file.unopened" = "Non è stato possibile aprire il file. Se è ancora su iCloud, scaricalo prima sull’iPhone in File.";
+"photo.load.failed" = "Non è stato possibile caricare la foto. Se è ancora su iCloud, controlla la connessione a internet e sceglila di nuovo.";
+"photos.load.failed" = "Foto non caricate: %1$@ di %2$@. Controlla la connessione a internet e scegli di nuovo quelle mancanti.";
 "edit.foreign" = "Prezzo d’acquisto da scontrino: %@";
 "edit.foreign.d" = "Per tutti i pezzi insieme. Habgut non lo converte e non lo somma.";
 "edit.foreign.remove" = "Rimuovi questo importo";

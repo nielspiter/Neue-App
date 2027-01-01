@@ -392,14 +392,23 @@ struct RoomDetailView: View {
         guard !picks.isEmpty else { return }
         Task {
             // Erst aufnehmen, später ordnen: je Foto ein Eintrag ohne Pflichtfelder, keine KI.
+            var missing = 0
             for pick in picks {
-                guard let data = await ItemEditView.load(pick), !room.isGone else { continue }
+                guard let data = await ItemEditView.load(pick) else {
+                    missing += 1
+                    continue
+                }
+                guard !room.isGone else { continue }
                 let item = Item(name: "", category: .other)
                 item.photo = data
                 context.insert(item)
                 item.room = room
             }
-            if context.sichernOderMelden() { ChangeLog.note() }
+            // Scheitert schon das Sichern, steht dieser Hinweis da; beide zugleich gehen nicht.
+            if context.sichernOderMelden() {
+                ChangeLog.note()
+                if let note = ItemEditView.loadNote(missing: missing, of: picks.count) { Sicherungsfehler.zeigen(note) }
+            }
             quickPicks = []
         }
     }

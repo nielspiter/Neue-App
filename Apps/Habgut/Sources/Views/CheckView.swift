@@ -273,9 +273,8 @@ struct FilesView: View {
     }
 
     private func read(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
         do {
-            let file = try BackupFile.open(url)
+            let file = try BackupFile.open(result.get())
             // Nur nachfragen, wenn etwas auf dem iPhone überschrieben würde.
             let change = file.preview(existing: rooms)
             if change.updated > 0 || change.other {

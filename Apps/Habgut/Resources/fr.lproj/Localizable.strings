@@ -500,6 +500,9 @@
 "receipt.file.cut" = "Les %1$@ premières pages sur %2$@ ont été ajoutées.";
 "receipt.file.locked" = "Ce PDF est protégé par un mot de passe. Enregistrez-le sans mot de passe ou photographiez la facture.";
 "receipt.file.failed" = "Ce fichier ne peut pas être ouvert comme facture.";
+"file.unopened" = "Impossible d’ouvrir le fichier. S’il est encore dans iCloud, téléchargez-le d’abord sur l’iPhone dans Fichiers.";
+"photo.load.failed" = "La photo n’a pas pu être chargée. Si elle est encore dans iCloud, vérifiez la connexion internet et choisissez-la à nouveau.";
+"photos.load.failed" = "Photos non chargées : %1$@ sur %2$@. Vérifiez la connexion internet et choisissez à nouveau celles qui manquent.";
 "edit.foreign" = "Prix d’achat selon facture : %@";
 "edit.foreign.d" = "Pour toutes les pièces ensemble. Habgut ne convertit pas ce montant et ne le compte pas.";
 "edit.foreign.remove" = "Retirer ce montant";

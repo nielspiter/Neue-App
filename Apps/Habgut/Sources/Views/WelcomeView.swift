@@ -78,9 +78,8 @@ struct WelcomeView: View {
     }
 
     private func read(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
         do {
-            let file = try BackupFile.open(url)
+            let file = try BackupFile.open(result.get())
             guard Self.restore(file, context: context, claim: claim) else {
                 message = T("restore.unsaved")
                 return

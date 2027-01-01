@@ -469,6 +469,21 @@ final class HabgutTests: XCTestCase {
         XCTAssertThrowsError(try BackupFile.decode(try newer.encoded()))
     }
 
+    /// Eine Datei, die sich gar nicht öffnen lässt (etwa noch in iCloud), heißt nicht „beschädigt“.
+    func testUnopenedBackupIsNotCalledDamaged() {
+        let gone = FileManager.default.temporaryDirectory.appendingPathComponent("gibt-es-nicht-\(UUID().uuidString)")
+        XCTAssertThrowsError(try BackupFile.open(gone)) { XCTAssertEqual(BackupFile.message(for: $0), T("file.unopened")) }
+        XCTAssertEqual(BackupFile.message(for: BackupFile.Failure.unreadable), T("export.restore.failed"))
+        XCTAssertEqual(BackupFile.message(for: BackupFile.Failure.newerVersion), T("export.restore.newer"))
+    }
+
+    /// Fotos, die sich nicht laden ließen, werden genannt; sind alle da, kommt kein Hinweis.
+    func testMissingPhotosAreReported() {
+        XCTAssertNil(ItemEditView.loadNote(missing: 0, of: 3))
+        XCTAssertEqual(ItemEditView.loadNote(missing: 1, of: 1), T("photo.load.failed"))
+        XCTAssertEqual(ItemEditView.loadNote(missing: 2, of: 5), T("photos.load.failed", "2", "5"))
+    }
+
     /// Format der Sicherung bleibt lesbar: eine fest gespeicherte Fassung 1 muss sich immer einlesen lassen.
     func testBackupVersionOneStaysReadable() throws {
         let json = """

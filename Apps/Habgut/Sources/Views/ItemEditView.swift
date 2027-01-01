@@ -653,6 +653,7 @@ struct ItemEditView: View {
             picks = []
             target = wanted
             use(pages)
+            if let note = Self.loadNote(missing: new.count - pages.count, of: new.count) { Sicherungsfehler.zeigen(note) }
         }
     }
 
@@ -677,7 +678,10 @@ struct ItemEditView: View {
     }
 
     private func openFile(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            fileNote = T("file.unopened")
+            return
+        }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         do {
@@ -687,8 +691,10 @@ struct ItemEditView: View {
             readReceipt(file.pages, isDocument: file.isDocument)
         } catch ReceiptFile.Failure.locked {
             fileNote = T("receipt.file.locked")
-        } catch {
+        } catch ReceiptFile.Failure.unreadable {
             fileNote = T("receipt.file.failed")
+        } catch {
+            fileNote = T("file.unopened")
         }
     }
 
@@ -795,6 +801,12 @@ struct ItemEditView: View {
     static func load(_ pick: PhotosPickerItem?) async -> Data? {
         guard let pick, let data = try? await pick.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return nil }
         return Photo.small(image, maxSide: 1_400)
+    }
+
+    /// Satz zu Fotos, die sich nicht laden ließen (etwa noch in iCloud); `nil`, wenn alle da sind.
+    nonisolated static func loadNote(missing: Int, of count: Int) -> String? {
+        guard missing > 0 else { return nil }
+        return count == 1 ? T("photo.load.failed") : T("photos.load.failed", "\(missing)", "\(count)")
     }
 }
 
