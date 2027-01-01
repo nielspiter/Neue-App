@@ -460,6 +460,7 @@
 "photo.add" = "Foto hinzufügen";
 "photo.change" = "Foto ändern";
 "photo.remove" = "Foto entfernen";
+"photo.failed" = "Ein ausgewähltes Foto ließ sich nicht laden. Liegt es in iCloud, prüfen Sie bitte das Internet und wählen Sie es dann noch einmal aus.";
 "review.minutes" = "Dauer";
 "review.minutes.none" = "unbekannt";
 "review.ask.go" = "Noch %d Fragen";

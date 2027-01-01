@@ -697,20 +697,16 @@ struct AddRecipeSheet: View {
     private func importScreenshots(_ items: [PhotosPickerItem]) async {
         guard !flow.busy else { return }
         flow.busy = true
-        var images: [UIImage] = []
-        for item in items {
-            if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                images.append(image)
-            }
-        }
+        var loaded: [Data?] = []
+        for item in items { loaded.append(try? await item.loadTransferable(type: Data.self)) }
         pickerItems = []
         flow.busy = false
         guard !Task.isCancelled else {
             flow.importCancelled()
             return
         }
-        guard !images.isEmpty else {
-            flow.error = T("import.error.notext")
+        guard let images = RezeptFoto.complete(loaded) else {
+            flow.error = T("photo.failed")
             flow.partial = nil
             return
         }

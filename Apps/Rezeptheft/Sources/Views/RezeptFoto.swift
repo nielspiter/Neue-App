@@ -14,6 +14,8 @@ private struct FotoWahl: ViewModifier {
     @Environment(\.modelContext) private var context
     @State private var item: PhotosPickerItem?
     @State private var failed = false
+    /// Das gewählte Foto kam nicht an (z. B. nur in iCloud und kein Internet). Gespeichert ist dann nichts.
+    @State private var notLoaded = false
 
     func body(content: Content) -> some View {
         content
@@ -31,6 +33,11 @@ private struct FotoWahl: ViewModifier {
                 Button(T("common.cancel"), role: .cancel) {}
             }
             .saveFailedAlert(isPresented: $failed)
+            .alert(T(recipe.imageData == nil ? "photo.add" : "photo.change"), isPresented: $notLoaded) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("photo.failed"))
+            }
     }
 
     @MainActor
@@ -38,7 +45,7 @@ private struct FotoWahl: ViewModifier {
         let raw = try? await picked.loadTransferable(type: Data.self)
         item = nil
         guard let data = raw.flatMap({ RezeptFoto.prepared($0) }) else {
-            failed = true
+            notLoaded = true
             return
         }
         recipe.imageData = data
@@ -50,6 +57,12 @@ enum RezeptFoto {
     /// Bilddaten der Mediathek klein genug für die Ablage im Rezept (JPEG, längste Seite 1200).
     static func prepared(_ data: Data) -> Data? {
         UIImage(data: data).flatMap { Importer.shrink($0) }
+    }
+
+    /// Alle gewählten Bilder oder `nil`, wenn eines nicht ankam: Ein Rezept, dem still eine Seite fehlt, hilft niemandem.
+    static func complete(_ loaded: [Data?]) -> [UIImage]? {
+        let images: [UIImage] = loaded.compactMap { data in data.flatMap { UIImage(data: $0) } }
+        return images.count == loaded.count ? images : nil
     }
 }
 

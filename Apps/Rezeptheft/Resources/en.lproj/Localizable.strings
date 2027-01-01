@@ -460,6 +460,7 @@
 "photo.add" = "Add photo";
 "photo.change" = "Change photo";
 "photo.remove" = "Remove photo";
+"photo.failed" = "A selected photo couldn’t be loaded. If it is stored in iCloud, please check your internet connection and select it again.";
 "review.minutes" = "Time";
 "review.minutes.none" = "not set";
 "review.ask.go" = "%d questions left";

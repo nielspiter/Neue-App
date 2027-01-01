@@ -460,6 +460,7 @@
 "photo.add" = "Foto toevoegen";
 "photo.change" = "Foto wijzigen";
 "photo.remove" = "Foto verwijderen";
+"photo.failed" = "Een gekozen foto kon niet worden geladen. Staat de foto in iCloud, controleer dan de internetverbinding en kies de foto opnieuw.";
 "review.minutes" = "Duur";
 "review.minutes.none" = "onbekend";
 "review.ask.go" = "Nog %d vragen";

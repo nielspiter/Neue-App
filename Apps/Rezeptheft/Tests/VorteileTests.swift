@@ -79,6 +79,15 @@ final class SicherungTests: XCTestCase {
         _ = container
     }
 
+    /// Kommt eines der gewählten Bilder nicht an, wird nichts gelesen und die App sagt es, statt eine Seite still wegzulassen.
+    func testMissingPictureIsNotDroppedSilently() throws {
+        let picture = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4)) }
+        let data = try XCTUnwrap(picture.pngData())
+        XCTAssertEqual(RezeptFoto.complete([data, data])?.count, 2)
+        XCTAssertNil(RezeptFoto.complete([data, nil]))
+        XCTAssertNil(RezeptFoto.complete([Data([1, 2, 3])]))
+    }
+
     func testForeignFilesAreRefused() {
         XCTAssertThrowsError(try RecipeArchiveFile.read(Data("kein json".utf8)))
         XCTAssertThrowsError(try RecipeArchiveFile.read(Data(#"{"app":"andere","version":1,"recipes":[],"books":[]}"#.utf8)))

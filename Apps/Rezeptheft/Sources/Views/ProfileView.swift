@@ -87,7 +87,10 @@ struct ProfileView: View {
         }
         .saveFailedAlert(isPresented: $deleteFailed)
         .fileImporter(isPresented: $picking, allowedContentTypes: [.json]) { result in
-            if case .success(let url) = result { importArchive(url) }
+            switch result {
+            case .success(let url): importArchive(url)
+            case .failure: fileNote = T("backup.failed")
+            }
         }
         .alert(T("profile.restoreFile"), isPresented: Binding(get: { fileNote != nil }, set: { if !$0 { fileNote = nil } })) {
             Button(T("common.close"), role: .cancel) { fileNote = nil }
