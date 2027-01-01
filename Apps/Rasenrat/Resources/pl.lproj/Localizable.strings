@@ -540,7 +540,7 @@
 "safety.found.unknown" = "%@: aplikacja nie wie, czy ta roślina jest trująca. Zachowaj ostrożność.";
 "diary.feed.knows" = "Podaj ilość";
 "diary.feed.unknown" = "Bez podania ilości aplikacja szacuje zwykłą dawkę: %@ g azotu na m².";
-"ask.fedAgain" = "Nawożone ponownie od %@";
+"ask.fedAgain" = "Nawożony ponownie od %@";
 "feed.ask" = "Czy na opakowaniu jest więcej niż 28 % azotu? To pierwsza z trzech liczb.";
 "feed.ask.no" = "Nie, najwyżej 28 %";
 "feed.ask.yes" = "Tak, więcej";
