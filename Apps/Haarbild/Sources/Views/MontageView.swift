@@ -138,8 +138,8 @@ struct AdviceRow: View {
 
     private func words(title titleFont: Font, detail detailFont: Font, spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
-            Balanced { Text(whole(title)).font(titleFont.weight(.semibold)) }
-            Balanced { Text(whole(detail)).font(detailFont) }
+            Text(whole(title)).font(titleFont.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(whole(detail)).font(detailFont).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -174,7 +174,7 @@ struct PracticeNote: View {
     let text: String
 
     var body: some View {
-        Balanced { Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text) }
+        Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(...Montage.adviceLimit)
     }
@@ -214,7 +214,7 @@ private struct FoldText: View {
         return VStack(alignment: .leading, spacing: 2) {
             if hasLead, let lead {
                 Balanced { Text(parts.lead).font(lead.weight(.semibold)) }
-                Balanced { last.font(.body) }
+                last.font(.body)
             } else {
                 last
             }

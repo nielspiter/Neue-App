@@ -638,7 +638,7 @@ struct TodayView: View {
             AdviceRow(title: T("advice.treat"), detail: T("advice.treat.d"))
         } else {
             let isAdvice: Bool = story.map { StoryNotes.isUrgent(line, $0) } ?? false
-            Balanced { AdviceText(text: line, isAdvice: isAdvice) }
+            AdviceText(text: line, isAdvice: isAdvice)
         }
     }
 

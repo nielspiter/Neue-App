@@ -187,7 +187,8 @@ struct PageStack: Layout {
 }
 
 /// Bricht einen Text so um, dass die Zeilen etwa gleich lang sind: Nie steht ein Wort allein in der letzten Zeile. Die Zahl der Zeilen
-/// bleibt gleich. Nur um einen einzelnen Text legen.
+/// bleibt gleich. Nur um einen einzelnen Text legen. Nach außen meldet er die volle Breite: Sonst bekäme er beim nächsten Durchgang nur noch
+/// die schmale und würde immer enger. Nicht für Sätze mit langen Wörtern (Hautarztpraxis), die trennt iOS in der schmaleren Breite.
 struct Balanced: Layout {
     /// Schmalste Breite, in der der Text nicht höher wird als in der vollen.
     static func width(full: CGFloat, height: (CGFloat) -> CGFloat) -> CGFloat {
@@ -205,12 +206,14 @@ struct Balanced: Layout {
         guard let text = subviews.first else { return .zero }
         let line: CGSize = text.sizeThatFits(.unspecified)
         guard let full = proposal.width, full.isFinite, full > 0, line.width > full else { return line }
-        let measure: (CGFloat) -> CGFloat = { text.sizeThatFits(ProposedViewSize(width: $0, height: nil)).height }
-        return CGSize(width: Self.width(full: full, height: measure), height: measure(full))
+        return CGSize(width: full, height: text.sizeThatFits(ProposedViewSize(width: full, height: nil)).height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+        guard let text = subviews.first else { return }
+        let measure: (CGFloat) -> CGFloat = { text.sizeThatFits(ProposedViewSize(width: $0, height: nil)).height }
+        let width: CGFloat = Self.width(full: bounds.width, height: measure)
+        text.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: width, height: nil))
     }
 }
 
