@@ -403,7 +403,7 @@ struct CheckDetailContent: View {
                 Image(systemName: symbol ?? "info.circle").font(Pass.body(18)).foregroundStyle(Pass.mute)
                     .frame(minWidth: 24).opacity(symbol == nil ? 0 : 1).accessibilityHidden(true)
             }
-            Text(text).font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(joinsNotices ? Pass.body(15, relativeTo: .subheadline) : plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -759,7 +759,7 @@ struct CheckDetailContent: View {
         .padding(.top, 4)
     }
 
-    /// Neue Gestaltung: drei Antworten auf eine Frage in einer Zeile. Passen sie nicht ganz nebeneinander, steht „Weiß ich nicht“ darunter.
+    /// Neue Gestaltung: drei gleich aussehende Antworten auf eine Frage in einer Zeile; gefüllt wirkten „Ja“ und „Nein“ wie schon gewählt. Passen sie nicht ganz nebeneinander, steht „Weiß ich nicht“ darunter.
     private func answerRow(_ question: FoodQuestion) -> some View {
         let height: CGFloat = isSmall ? 48 : 52
         let size: CGFloat = TextMass.scaled(17, .headline)
@@ -768,15 +768,20 @@ struct CheckDetailContent: View {
         let unsure: CGFloat = ceil(TextMass.width(T("answer.unsure"), TextMass.scaled(16)) * 1.06) + 28
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 9) {
-                Button(T("answer.yes")) { set(question.key, true) }.buttonStyle(PassButtonStyle(height: height)).frame(minWidth: short)
-                Button(T("answer.no")) { set(question.key, false) }.buttonStyle(PassButtonStyle(height: height)).frame(minWidth: short)
+                Button(T("answer.yes")) { set(question.key, true) }.buttonStyle(PassOutlineStyle(height: height)).frame(minWidth: short)
+                Button(T("answer.no")) { set(question.key, false) }.buttonStyle(PassOutlineStyle(height: height)).frame(minWidth: short)
                 unsureButton(question).buttonStyle(PassOutlineStyle(height: height)).frame(width: unsure)
             }
             .padding(.top, 4)
             VStack(spacing: 9) {
-                mainAnswers(question)
-                unsureButton(question).buttonStyle(PassOutlineStyle())
+                HStack(spacing: 9) {
+                    Button(T("answer.yes")) { set(question.key, true) }
+                    Button(T("answer.no")) { set(question.key, false) }
+                }
+                .padding(.top, 4)
+                unsureButton(question)
             }
+            .buttonStyle(PassOutlineStyle(height: height))
         }
     }
 
