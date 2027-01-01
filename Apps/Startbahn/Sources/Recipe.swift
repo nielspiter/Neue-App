@@ -87,6 +87,8 @@ enum Palette {
     static let onAccent = dynamic(0xFFFFFF, 0x0B1A06)
     static let ink = dynamic(0x142338, 0xEEF2F8)
     static let muted = dynamic(0x55617A, 0x9AA8BB)
+    /// Nebenzeilen der neuen Startseite: leiser als `ink`, aber auch draußen gut zu lesen.
+    static let side = dynamic(0x3B4860, 0xBCC7D6)
     static let danger = dynamic(0xB3261E, 0xFF8A80)
     /// Zwischen gut und zu kurz: knapper Umstieg (hell 4,9:1, dunkel 11:1), immer mit dem Wort „Knapp“.
     static let caution = dynamic(0xA85A00, 0xFFB454)

@@ -43,6 +43,8 @@ struct FlightsView: View {
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var bold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Nebenzeilen: in der neuen Gestaltung dunkler.
+    private var side: Color { bold ? Palette.side : Palette.muted }
     private var upcoming: [Flight] { StartPage.upcoming(flights, now: now) }
 
     var body: some View {
@@ -326,9 +328,9 @@ struct FlightsView: View {
         DayRunway(parts: DayPlan.parts(f, transfers: transfers, now: now), now: now,
                   share: RouteTrace.enRoute(departure: f.departure, arrival: f.arrival, now: now)) { guide = $0 }
             .padding(.top, Screen.isSmall ? 6 : 20)
-        if !big, let alarm { stepsButton(alarm).padding(.top, Screen.isSmall ? 12 : 16) }
+        if !big, let alarm { stepsButton(alarm).padding(.top, Screen.isSmall ? 8 : 16) }
         source(f, delay: delayTitle(f, inAir: inAir), completes: f.seat.isEmpty && f.leaveAt == nil && f.boardingAt == nil && !f.isSample && !inAir)
-            .padding(.top, Screen.isSmall ? 4 : 8)
+            .padding(.top, alarm == nil || big ? 8 : Screen.isSmall ? 12 : 20)
         dayList(f, transfers: transfers, inAir: inAir)
         // Woher die Zeiten kommen, steht schon über der Liste.
         if flights.contains(where: \.isSample) || nav.remindersDenied { foot }
@@ -341,12 +343,12 @@ struct FlightsView: View {
         .buttonStyle(BlockButtonStyle(low: true)).accessibilityIdentifier("nextSteps")
     }
 
-    /// „Von Ihnen eingetragen, keine Live-Daten“ und gleich daneben, womit man sie ändert.
+    /// Schluss der Bahn, unter einer Linie: „Von Ihnen eingetragen, keine Live-Daten“ und gleich daneben, womit man die Zeiten ändert.
     @ViewBuilder private func source(_ f: Flight, delay: String?, completes: Bool) -> some View {
         if !f.isSample {
             VStack(alignment: .leading, spacing: 0) {
-                Row(stacks: true, line: false, tight: true) {
-                    Text(T("day.source")).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                Row(stacks: true, tight: true) {
+                    Text(T("day.source")).schrift(.t15).foregroundStyle(Palette.side).fixedSize(horizontal: false, vertical: true)
                 } value: {
                     delayLink(f, delay)
                 }
@@ -358,19 +360,29 @@ struct FlightsView: View {
         }
     }
 
-    /// Was nicht auf der Bahn steht: offene Fragen, spätere Flüge, sonst der Weg zu den Rechten.
+    /// Was nicht auf der Bahn steht: offene Fragen, spätere Flüge unter „Danach“, sonst der Weg zu den Rechten.
     private func dayList(_ f: Flight, transfers: [DayTransfer], inAir: Bool) -> some View {
         let rest: [Flight] = others(besides: [f.uuid] + transfers.map { $0.next.uuid })
         let missed: Flight? = StartPage.perhapsMissed(f, in: flights, now: now) ?? (inAir ? Plan.risk(for: f, in: flights) : nil)
         let feeder: Flight? = StartPage.feeder(of: f, in: flights, now: now)
-        let quiet = missed == nil && feeder == nil
         return VStack(spacing: 0) {
             if let missed { missedRow(missed, f) }
             if let feeder { landedRow(feeder) }
-            ForEach(rest, id: \.uuid) { other in row(other, line: !quiet || other.uuid != rest.first?.uuid) }
-            if rest.isEmpty, !f.isSample { FlightRightsRow(flight: f) }
+            if !rest.isEmpty { laterTitle }
+            ForEach(rest, id: \.uuid) { other in row(other, line: other.uuid != rest.first?.uuid) }
+            if rest.isEmpty, !f.isSample { FlightRightsRow(flight: f, tone: Palette.side) }
         }
-        .padding(.top, Screen.isSmall ? 0 : 8)
+        .padding(.top, Screen.isSmall ? 0 : 12)
+    }
+
+    /// Linie und „Danach“ über den späteren Flügen. Rückt an die erste Zeile, die oben selbst Luft hat.
+    private var laterTitle: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Line()
+            Text(T("day.after")).schrift(.t13b).foregroundStyle(Palette.side).padding(.top, 12).accessibilityAddTraits(.isHeader)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, -10)
     }
 
     /// Am Ziel: das Flugzeug steht am Ende der Bahn, die große Zahl ist die Ankunft laut Plan.
@@ -494,7 +506,7 @@ struct FlightsView: View {
             let ask = T("flights.landed.rowAsk")
             Button { editing = Edit(flight: f, start: .arrival) } label: {
                 Row(stacks: true) {
-                    NameText(name: T("flights.landed.row", f.displayNumber.unbroken, f.arrival.clock(in: f.destinationAirport?.timeZone)), parts: [ask])
+                    NameText(name: T("flights.landed.row", f.displayNumber.unbroken, f.arrival.clock(in: f.destinationAirport?.timeZone)), parts: [ask], tone: side)
                 } value: {
                     Text(T("action.enter")).schrift(.t15b).foregroundStyle(Palette.accent).fixedSize()
                 }
@@ -508,7 +520,7 @@ struct FlightsView: View {
     /// Zu wenig Zeit am Umsteigeort: Ob der Anschluss weg ist, sagt der Nutzer; dahinter stehen die nächsten Schritte.
     private func missedRow(_ first: Flight, _ next: Flight) -> some View {
         Button { steps = Steps(reason: first.isGrounded ? .cancelled : .short, first: first, next: next) } label: {
-            Row { NameText(name: T("conn.missedAsk"), parts: [next.displayNumber.unbroken, T("steps.new")]) } value: { Arrow() }
+            Row { NameText(name: T("conn.missedAsk"), parts: [next.displayNumber.unbroken, T("steps.new")], tone: side) } value: { Arrow() }
                 .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
@@ -544,7 +556,7 @@ struct FlightsView: View {
             Button { openRights(f) } label: {
                 Row {
                     VStack(alignment: .leading, spacing: 4) {
-                        NameText(name: f.route, parts: Array(parts.prefix(3)))
+                        NameText(name: f.route, parts: Array(parts.prefix(3)), tone: side)
                         StateLine(text: FlightDetailView.mark(f, flights: flights, now: now).text)
                     }
                 } value: { Arrow() }
@@ -559,7 +571,7 @@ struct FlightsView: View {
                     NavigationLink(value: f.uuid) {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .top, spacing: 12) {
-                                NameText(name: f.route, parts: parts).frame(maxWidth: .infinity, alignment: .leading)
+                                NameText(name: f.route, parts: parts, tone: side).frame(maxWidth: .infinity, alignment: .leading)
                                 Arrow().padding(.top, 5)
                             }
                             StateLine(text: T("state.risk"))
@@ -575,7 +587,7 @@ struct FlightsView: View {
             }
         } else {
             NavigationLink(value: f.uuid) {
-                Row(line: line) { NameText(name: f.route, parts: parts) } value: { Arrow() }.accessibilityElement(children: .combine)
+                Row(line: line) { NameText(name: f.route, parts: parts, tone: side) } value: { Arrow() }.accessibilityElement(children: .combine)
             }
             .buttonStyle(.plain)
         }

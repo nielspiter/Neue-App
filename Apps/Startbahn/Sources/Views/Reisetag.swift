@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung (`LookVariant.bold`) des Starts: der Reisetag als senkrechte Bahn. Oben die Startbahn bis zum Abflug, darunter Ankunft,
+// Neue Gestaltung (`LookVariant.bold`) des Starts: der Reisetag als senkrechte Zeitlinie. Oben das Flugzeug beim nächsten Halt, darunter Abflug, Ankunft,
 // Umstieg und der nächste Flug, rechts je eine Uhrzeit. Nur bei einer Änderung steht daneben, was geplant war.
 
 // MARK: Was auf der Bahn steht
@@ -16,9 +16,9 @@ struct DayTransfer {
 /// Eine Zeile der Bahn.
 struct DayStop: Identifiable, Equatable {
     enum Mark: Equatable {
-        /// Auf der Startbahn, vor dem Abflug.
+        /// Am Boden, vor dem Abflug. Am ersten Halt steht das Flugzeug.
         case lane
-        /// Der Abflug: Hier endet die Startbahn.
+        /// Der Abflug.
         case takeoff
         /// Ein Punkt auf der Strecke.
         case ring
@@ -34,6 +34,8 @@ struct DayStop: Identifiable, Equatable {
     var word = ""
     /// Fassungen der Nebenzeile, die liebste zuerst; jede besteht aus ihren Zeilen.
     var subs: [[String]] = []
+    /// Gate oder Terminal des Anschlusses: steht in der Nebenzeile und dort fett.
+    var gate = ""
     /// Durchgestrichen daneben, nur ab 15 Minuten Änderung.
     var planned = ""
     var clock = ""
@@ -121,7 +123,7 @@ enum DayPlan {
         let gate = f.gate.isEmpty ? "" : T("detail.gate") + "\u{00A0}" + f.gate.unbroken
         let hall = f.terminal.isEmpty || !gate.isEmpty ? "" : T("detail.terminal") + "\u{00A0}" + f.terminal.unbroken
         let town = f.destinationAirport?.town ?? f.destination
-        var stops = [departure(f, id: id, mark: .ring, word: f.displayNumber.unbroken, sub: [town, gate, hall], base: base, strong: false)]
+        var stops = [departure(f, id: id, mark: .ring, word: f.displayNumber.unbroken, sub: [town, gate, hall], gate: gate.isEmpty ? hall : gate, base: base, strong: false)]
         if lands { stops.append(arrival(f, id: id + "arrival", base: base, strong: false)) }
         let said: [String] = [f.route] + stops.map(\.spoken)
         return DayPart(id: id, flight: f.uuid, stops: stops, spoken: said.joined(separator: ", "))
@@ -153,13 +155,13 @@ enum DayPlan {
         ])
     }
 
-    private static func departure(_ f: Flight, id: String, mark: DayStop.Mark, word: String, sub: [String], base: Flight, strong: Bool) -> DayStop {
+    private static func departure(_ f: Flight, id: String, mark: DayStop.Mark, word: String, sub: [String], gate: String = "", base: Flight, strong: Bool) -> DayStop {
         let zone = f.originAirport?.timeZone, late = f.departureDelayMinutes
         let changed = abs(late) >= 15
         let delay = changed ? T(late > 0 ? "day.later" : "flights.earlier", abs(late).hoursMinutes) : ""
         let parts = sub + [delay]
         let said: [String] = [word + " " + f.departure.clock(in: zone, unless: base.departure), FlightsView.planned(f) ?? ""] + parts
-        return DayStop(id: id, mark: mark, word: word, subs: lines(parts), planned: changed ? f.scheduledDeparture.clock(in: zone) : "",
+        return DayStop(id: id, mark: mark, word: word, subs: lines(parts), gate: gate, planned: changed ? f.scheduledDeparture.clock(in: zone) : "",
                        clock: f.departure.clock(in: zone), shift: shift(f.departure, zone, from: base), strong: strong,
                        spoken: said.filter { !$0.isEmpty }.joined(separator: ", "))
     }
@@ -207,7 +209,7 @@ enum DayPlan {
         /// Vor dem Richtwert, fett in der Farbe des Urteils.
         var strong = ""
         var before = ""
-        /// „Richtwert 65 min“, gepunktet unterstrichen: Dahinter steht, woraus er besteht.
+        /// „Richtwert 65 min“, unterstrichen und mit „i“: Dahinter steht, woraus er besteht.
         var guide = ""
         var after = ""
         /// Was dazu noch zu sagen ist.
@@ -300,7 +302,7 @@ struct DayHead: View {
                     VStack(alignment: .leading, spacing: 0) { place }
                 }
             }
-            if !line.isEmpty { DotText(line).schrift(.t15).foregroundStyle(Palette.muted).padding(.top, 2) }
+            if !line.isEmpty { DotText(line).schrift(.t15).foregroundStyle(Palette.side).padding(.top, 2) }
             if !bad.isEmpty {
                 Text(bad).schrift(.t17b).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
@@ -312,7 +314,7 @@ struct DayHead: View {
 
     @ViewBuilder private var place: some View {
         Text(strong).schrift(.urgent).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-        if !rest.isEmpty { DotText(rest).schrift(.t17).foregroundStyle(Palette.muted) }
+        if !rest.isEmpty { DotText(rest).schrift(.t17).foregroundStyle(Palette.side) }
     }
 }
 
@@ -342,7 +344,7 @@ private struct DaySizes {
     static func of(big: Bool) -> DaySizes {
         let small = Screen.isSmall
         if big { return DaySizes(lane: 26, text: 40, plane: 22, row: 60, gap: 80, now: 0, clock: 30, strong: 32, planned: 20) }
-        return small ? DaySizes(lane: 28, text: 44, plane: 24, row: 54, gap: 72, now: 80, clock: 28, strong: 30, planned: 18)
+        return small ? DaySizes(lane: 28, text: 44, plane: 24, row: 50, gap: 64, now: 80, clock: 28, strong: 30, planned: 18)
             : DaySizes(lane: 30, text: 50, plane: 26, row: 70, gap: 92, now: 92, clock: 32, strong: 34, planned: 20)
     }
 }
@@ -390,7 +392,7 @@ struct DayRunway: View {
     private var columns: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Spacer(minLength: sizes.text)
-            Text(T("day.planned")).schrift(.t15).foregroundStyle(Palette.muted)
+            Text(T("day.planned")).schrift(.t15).foregroundStyle(Palette.side)
             Text(T("day.now")).schrift(.t15b).foregroundStyle(Palette.ink).frame(minWidth: sizes.now - 8, alignment: .trailing)
         }
         .padding(.trailing, dayColumn)
@@ -434,12 +436,7 @@ struct DayRunway: View {
         .contentShape(Rectangle())
     }
 
-    private func height(_ stop: DayStop) -> CGFloat {
-        if stop.mark == .air { return sizes.gap - 16 }
-        // Steht nur noch der Abflug auf der Bahn, brauchen Flugzeug und Mittellinie trotzdem beide Platz.
-        let alone = stop.mark == .takeoff && stops.first?.id == stop.id && !changed
-        return sizes.row + (alone ? 22 : 0)
-    }
+    private func height(_ stop: DayStop) -> CGFloat { stop.mark == .air ? sizes.gap - 16 : sizes.row }
 
     // MARK: Eine Zeile
 
@@ -487,14 +484,22 @@ struct DayRunway: View {
             ViewThatFits(in: .horizontal) {
                 ForEach(stop.subs.indices, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(stop.subs[i].indices, id: \.self) { n in Text(stop.subs[i][n]).lineLimit(1) }
+                        ForEach(stop.subs[i].indices, id: \.self) { n in marked(stop.subs[i][n], stop.gate).lineLimit(1) }
                     }
                 }
-                Text(whole.joined(separator: " ")).fixedSize(horizontal: false, vertical: true)
+                marked(whole.joined(separator: " "), stop.gate).fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
-            .schrift(.t15).foregroundStyle(Palette.muted)
+            .schrift(.t15).foregroundStyle(Palette.side)
         }
+    }
+
+    /// Das Gate des Anschlusses fett und dunkel: Dorthin muss man beim Umsteigen.
+    private func marked(_ line: String, _ gate: String) -> Text {
+        guard !gate.isEmpty, let range = line.range(of: gate) else { return Text(line) }
+        let before = String(line[..<range.lowerBound]), after = String(line[range.upperBound...])
+        let strong: Text = Text(gate).font(Schrift.t15b.font(at: typeSize)).foregroundColor(Palette.ink)
+        return Text(before) + strong + Text(after)
     }
 
     /// Die Uhrzeit, rechts daneben „+1“, wenn sie auf einen anderen Tag fällt.
@@ -545,8 +550,8 @@ struct DayRunway: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(words.title).schrift(Screen.isSmall ? Self.titelKlein : Self.titel).foregroundStyle(t.link.buffer == .good ? Palette.ink : tone)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            note(words, tone).schrift(.t17)
-            ForEach(words.more, id: \.self) { Text($0).schrift(.t15).foregroundStyle(Palette.muted) }
+            note(words, tone).schrift(noteFace.plain)
+            ForEach(words.more, id: \.self) { Text($0).schrift(.t15).foregroundStyle(Palette.ink) }
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         .padding(.leading, sizes.text).padding(.vertical, 8)
@@ -555,16 +560,21 @@ struct DayRunway: View {
         .anchorPreference(key: DayBounds.self, value: .bounds) { [p.id: $0] }
     }
 
+    /// Wie die anderen Nebenzeilen, damit „45 min Reserve über Richtwert 65 min“ mit dem „i“ auch auf schmalen iPhones in eine Zeile passt.
+    private var noteFace: (plain: Schrift, strong: Schrift) { big ? (.t17, .t17b) : (.t15, .t15b) }
+
+    /// Die ganze Zeile öffnet die Erklärung; Unterstreichung und „i“ in der Farbe aller Knöpfe zeigen, dass man tippen kann.
     private func note(_ words: DayPlan.Words, _ tone: Color) -> Text {
-        let strong: Text = Text(words.strong).font(Schrift.t17b.font(at: typeSize)).foregroundColor(tone)
+        let strong: Text = Text(words.strong).font(noteFace.strong.font(at: typeSize)).foregroundColor(tone)
         let before: Text = Text(words.before).foregroundColor(Palette.ink)
-        let guide: Text = Text(words.guide).underline(true, pattern: .dot, color: Palette.muted).foregroundColor(Palette.ink)
+        let guide: Text = Text(words.guide).underline(true, color: Palette.accent).foregroundColor(Palette.ink)
+        let sign: Text = words.guide.isEmpty ? Text(verbatim: "") : Text(verbatim: "\u{202F}") + Text(Image(systemName: "info.circle")).font(.footnote).foregroundColor(Palette.accent)
         let after: Text = Text(words.after).foregroundColor(Palette.ink)
-        return strong + before + guide + after
+        return strong + before + guide + sign + after
     }
 }
 
-/// Alles links der Texte: schmale Startbahn mit Flugzeug und Mittellinie, Punkte und Strecke dazwischen. Die Lage folgt den Zeilen, wie hoch sie auch werden.
+/// Alles links der Texte: das Flugzeug am nächsten Halt, Punkte und Strecke dazwischen. Die Lage folgt den Zeilen, wie hoch sie auch werden.
 private struct DayDrawing: View {
     struct Spot {
         let mark: DayStop.Mark
@@ -581,28 +591,16 @@ private struct DayDrawing: View {
 
     var body: some View {
         Canvas { ctx, _ in
-            lane(ctx)
             closed(ctx)
             course(ctx)
         }
     }
 
-    // MARK: Startbahn
+    // MARK: Gesperrte Bahn
 
     private func tarmac(_ ctx: GraphicsContext, _ top: CGFloat, _ end: CGFloat) {
         ctx.fill(Path(CGRect(x: 0, y: top, width: width, height: end - top)), with: .color(Palette.surface))
         for x in [0, width - 1.5] { ctx.fill(Path(CGRect(x: x, y: top, width: 1.5, height: end - top)), with: .color(Palette.runwayAhead)) }
-    }
-
-    /// Ein schmaler, leiser Streifen: Das Flugzeug wartet, die gestrichelte Mittellinie führt zum Abflug und läuft als Strecke weiter.
-    private func lane(_ ctx: GraphicsContext) {
-        guard let last = rows.first(where: { $0.mark == .takeoff }), let first = rows.first else { return }
-        let top: CGFloat = 4, end = last.frame.maxY - 8
-        tarmac(ctx, top, end)
-        let lowest = end - 12 - plane / 2
-        let at = max(top + 4 + plane / 2, min(first.frame.midY - 6, lowest))
-        line(ctx, at + plane / 2 + 4, end, Palette.ghost, StrokeStyle(lineWidth: 3, dash: [7, 5]))
-        draw(ctx, at: at)
     }
 
     /// So sperrt man echte Bahnen: mit Kreuzen.
@@ -631,8 +629,14 @@ private struct DayDrawing: View {
         for spot in rows {
             let y = spot.frame.midY
             switch spot.mark {
-            case .lane, .closed: break
-            case .takeoff: from = spot.frame.maxY - 2
+            case .closed: break
+            case .lane, .takeoff:
+                // Das Flugzeug wartet am nächsten Halt; jeder weitere bis zum Abflug ist ein Punkt.
+                if let from {
+                    line(ctx, from, y - 11, Palette.ghost, StrokeStyle(lineWidth: 3, dash: [7, 5]))
+                    ring(ctx, y)
+                } else { draw(ctx, at: y) }
+                from = y + (from == nil ? plane / 2 + 4 : 11)
             case .air: flies = true
             case .gap(let b): buffer = b
             case .ring:

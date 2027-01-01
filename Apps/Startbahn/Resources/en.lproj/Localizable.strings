@@ -523,3 +523,4 @@
 "day.guess" = "%@, estimated";
 "day.short" = "Connection %@ too short";
 "day.source" = "Entered by you, no live data";
+"day.after" = "After that";

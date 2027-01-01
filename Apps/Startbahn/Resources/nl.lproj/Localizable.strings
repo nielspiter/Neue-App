@@ -523,3 +523,4 @@
 "day.guess" = "%@, geschat";
 "day.short" = "Overstap %@ te kort";
 "day.source" = "Door u ingevuld, geen live gegevens";
+"day.after" = "Daarna";

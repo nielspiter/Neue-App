@@ -402,11 +402,12 @@ struct RowText: View {
 struct NameText: View {
     let name: String
     let parts: [String]
+    var tone = Palette.muted
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(name).schrift(.t17b).foregroundStyle(Palette.ink)
-            DotText(parts).schrift(.t15).foregroundStyle(Palette.muted)
+            DotText(parts).schrift(.t15).foregroundStyle(tone)
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
     }

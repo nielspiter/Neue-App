@@ -160,6 +160,7 @@ struct RightsEntry {
 /// Zeile „Ihre Rechte“, im Flug und auf dem Start: immer die offene Frage oder die Aussicht. Ohne beides entfällt sie.
 struct FlightRightsRow: View {
     @Bindable var flight: Flight
+    var tone = Palette.muted
     @Environment(AppNav.self) private var nav
     @Environment(\.jetzt) private var now
     @Query private var flights: [Flight]
@@ -175,12 +176,12 @@ struct FlightRightsRow: View {
             } label: {
                 // Fehlt noch, wer fliegt, sagt die Zeile, was zu tun ist und wozu.
                 if entry.picksAirline {
-                    Row(stacks: true) { NameText(name: T("flights.airline"), parts: [T("flights.airline.why")]) } value: {
+                    Row(stacks: true) { NameText(name: T("flights.airline"), parts: [T("flights.airline.why")], tone: tone) } value: {
                         Text(T("action.choose")).schrift(.t17b).foregroundStyle(Palette.accent).fixedSize()
                     }
                     .accessibilityElement(children: .combine)
                 } else {
-                    Row { NameText(name: T("rights.yours"), parts: [entry.text]) } value: { Arrow() }.accessibilityElement(children: .combine)
+                    Row { NameText(name: T("rights.yours"), parts: [entry.text], tone: tone) } value: { Arrow() }.accessibilityElement(children: .combine)
                 }
             }
             .buttonStyle(.plain)

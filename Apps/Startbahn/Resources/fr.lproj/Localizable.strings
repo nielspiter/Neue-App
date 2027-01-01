@@ -523,3 +523,4 @@
 "day.guess" = "%@, estimée";
 "day.short" = "Correspondance trop courte de %@";
 "day.source" = "Saisi par vous, pas de données en direct";
+"day.after" = "Ensuite";

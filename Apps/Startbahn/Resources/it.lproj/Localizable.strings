@@ -523,3 +523,4 @@
 "day.guess" = "%@, stimato";
 "day.short" = "Mancano %@ per la coincidenza";
 "day.source" = "Inserito da lei, nessun dato in tempo reale";
+"day.after" = "Dopo";

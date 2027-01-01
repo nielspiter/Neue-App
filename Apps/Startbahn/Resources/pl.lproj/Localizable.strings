@@ -523,3 +523,4 @@
 "day.guess" = "%@, szacowany";
 "day.short" = "Przesiadka o %@ za krótka";
 "day.source" = "Wpisane przez Ciebie, bez danych na żywo";
+"day.after" = "Potem";

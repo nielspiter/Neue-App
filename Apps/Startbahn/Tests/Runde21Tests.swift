@@ -54,6 +54,20 @@ final class Runde21Tests: XCTestCase {
         XCTAssertTrue(part.spoken.contains("Frankfurt, geschätzt") && part.spoken.contains("geplant 06:50"), part.spoken)
     }
 
+    /// Das Gate des Anschlusses steht fett in der Nebenzeile; ohne Gate das Terminal.
+    func testOnwardFlightMarksGate() throws {
+        let (f, next) = reise()
+        XCTAssertEqual(DayPlan.onward(next, base: f, lands: false, id: "n").stops.first?.gate, "")
+        next.terminal = "1"
+        XCTAssertEqual(DayPlan.onward(next, base: f, lands: false, id: "n").stops.first?.gate, T("detail.terminal") + "\u{00A0}1")
+        next.gate = "Z 50"
+        let stop = try XCTUnwrap(DayPlan.onward(next, base: f, lands: false, id: "n").stops.first)
+        XCTAssertEqual(stop.gate, T("detail.gate") + "\u{00A0}Z\u{00A0}50")
+        let lines: [String] = stop.subs.flatMap { $0 }
+        XCTAssertTrue(lines.contains { $0.contains(stop.gate) })
+        XCTAssertEqual(DayPlan.lead(f, now: wien(24, 6, 5)).stops.map(\.gate), ["", "", ""])
+    }
+
     /// Was vorbei ist, fehlt. In der Luft bleiben beide Enden, das Ziel ist hervorgehoben.
     func testPassedStopsLeaveAndFlightShowsBothEnds() {
         let (f, _) = reise()

@@ -523,3 +523,4 @@
 "day.guess" = "%@, estimada";
 "day.short" = "Faltan %@ para la conexión";
 "day.source" = "Introducido por usted, sin datos en directo";
+"day.after" = "Después";

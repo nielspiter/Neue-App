@@ -523,3 +523,4 @@
 "day.guess" = "%@, geschätzt";
 "day.short" = "Umstieg %@ zu kurz";
 "day.source" = "Von Ihnen eingetragen, keine Live-Daten";
+"day.after" = "Danach";
