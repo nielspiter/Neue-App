@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Take back my yes";
 "settings.consentRow" = "Yes to photo AI";
 "settings.data" = "Your data";
+"settings.delete.failed.title" = "Not deleted";
+"settings.delete.failed.text" = "Your profile photos couldn't be fully deleted from the iPhone. Your profile, plans and messages are still there. Restart your iPhone, then delete all data again.";
 "settings.language" = "Language";
 "settings.language.system" = "Like the iPhone";
 "settings.noPlan" = "none";

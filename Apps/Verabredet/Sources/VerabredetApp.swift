@@ -276,9 +276,14 @@ enum PhotoStore {
         try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
     }
 
-    static func deleteAll() {
+    /// `false`: Es liegen noch Fotos auf dem iPhone. `target` nur für Tests.
+    @discardableResult
+    static func deleteAll(in target: URL? = nil) -> Bool {
         cache.removeAllObjects()
-        try? FileManager.default.removeItem(at: folder)
+        // Einmal lesen: `folder` legt den Ordner beim Lesen neu an.
+        let target = target ?? folder
+        try? FileManager.default.removeItem(at: target)
+        return !FileManager.default.fileExists(atPath: target.path)
     }
 
     static func downscale(_ image: UIImage, maxSide: CGFloat) -> UIImage {

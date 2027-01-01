@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Retirar o meu sim";
 "settings.consentRow" = "Sim à IA de fotos";
 "settings.data" = "Os seus dados";
+"settings.delete.failed.title" = "Não eliminado";
+"settings.delete.failed.text" = "Não foi possível eliminar por completo as suas fotos de perfil do iPhone. O perfil, os planos e as mensagens continuam guardados. Reinicie o iPhone e elimine de novo todos os dados.";
 "settings.language" = "Idioma";
 "settings.language.system" = "Como o iPhone";
 "settings.noPlan" = "nenhuma";

@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Cofnij zgodę";
 "settings.consentRow" = "Zgoda na AI";
 "settings.data" = "Twoje dane";
+"settings.delete.failed.title" = "Nie usunięto";
+"settings.delete.failed.text" = "Nie udało się całkowicie usunąć zdjęć profilowych z iPhone’a. Profil, plany i wiadomości nadal są zapisane. Uruchom iPhone’a ponownie i jeszcze raz usuń wszystkie dane.";
 "settings.language" = "Język";
 "settings.language.system" = "Jak iPhone";
 "settings.noPlan" = "brak";

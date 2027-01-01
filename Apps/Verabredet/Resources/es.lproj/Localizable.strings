@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Retirar mi sí";
 "settings.consentRow" = "Sí a la IA de fotos";
 "settings.data" = "Tus datos";
+"settings.delete.failed.title" = "No se ha borrado";
+"settings.delete.failed.text" = "No se pudieron borrar del todo tus fotos de perfil del iPhone. Tu perfil, tus planes y tus mensajes siguen ahí. Reinicia el iPhone y vuelve a borrar todos los datos.";
 "settings.language" = "Idioma";
 "settings.language.system" = "Como el iPhone";
 "settings.noPlan" = "ninguna";

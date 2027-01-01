@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Mijn ja intrekken";
 "settings.consentRow" = "Ja tegen foto-AI";
 "settings.data" = "Jouw gegevens";
+"settings.delete.failed.title" = "Niet gewist";
+"settings.delete.failed.text" = "Je profielfoto's konden niet helemaal van de iPhone worden gewist. Je profiel, plannen en berichten zijn er nog. Start je iPhone opnieuw op en wis dan nog eens alle gegevens.";
 "settings.language" = "Taal";
 "settings.language.system" = "Zoals de iPhone";
 "settings.noPlan" = "geen";

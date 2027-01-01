@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Revoca il mio sì";
 "settings.consentRow" = "Sì all’IA foto";
 "settings.data" = "I tuoi dati";
+"settings.delete.failed.title" = "Non eliminato";
+"settings.delete.failed.text" = "Non è stato possibile eliminare del tutto le tue foto del profilo dall’iPhone. Profilo, piani e messaggi ci sono ancora. Riavvia l’iPhone e poi elimina di nuovo tutti i dati.";
 "settings.language" = "Lingua";
 "settings.language.system" = "Come l’iPhone";
 "settings.noPlan" = "nessuno";

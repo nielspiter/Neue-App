@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Retirer mon oui";
 "settings.consentRow" = "Oui à l’IA photo";
 "settings.data" = "Vos données";
+"settings.delete.failed.title" = "Non supprimé";
+"settings.delete.failed.text" = "Vos photos de profil n’ont pas pu être entièrement supprimées de l’iPhone. Votre profil, vos projets et vos messages sont toujours là. Redémarrez l’iPhone, puis supprimez à nouveau toutes les données.";
 "settings.language" = "Langue";
 "settings.language.system" = "Comme l’iPhone";
 "settings.noPlan" = "aucun";

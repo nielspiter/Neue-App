@@ -376,6 +376,8 @@ struct ChatView: View {
     @State private var showSafety = false
     /// Das Bild ist weggerollt: Hinter den Knöpfen steht wieder der Seitengrund.
     @State private var covered = false
+    /// Das Verlängern ging nicht, etwa weil das Gespräch gerade geschlossen hat.
+    @State private var extendFailed = false
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
@@ -409,6 +411,8 @@ struct ChatView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             if big { head(meeting, partner: partner) } else { facts(meeting, partner: partner) }
                             thread(meeting, partner: partner)
+                            // Ohne Platz auf dem iPhone steht die Nachricht hier, ist aber nicht gesichert.
+                            SaveNotice()
                             ending(meeting, partner: partner, open: open)
                             Color.clear.frame(height: 1).id("chatEnd")
                         }
@@ -509,9 +513,15 @@ struct ChatView: View {
             }
             if ChatRule.canExtend(meeting, now: nav.now), meeting.start < nav.now {
                 LinkButton(sample ? T("chat.extend.sample") : T("chat.extend")) {
-                    try? dating.requestExtension(meetingID: meeting.id, now: nav.now)
+                    do {
+                        try dating.requestExtension(meetingID: meeting.id, now: nav.now)
+                        extendFailed = false
+                    } catch {
+                        extendFailed = true
+                    }
                 }
                 .padding(.top, 6)
+                if extendFailed { Txt(T("propose.error"), .note, Palette.warn, weight: .medium) }
             }
             FootLine(text: T("chat.note", ChatRule.hours(meeting), ChatRule.closesAt(meeting).at(dating.calendar(of: meeting)).shortDayTime)).padding(.top, 18)
         } else {

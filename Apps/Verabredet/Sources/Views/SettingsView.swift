@@ -41,8 +41,11 @@ struct SettingsView: View {
         .pushedPage()
         .confirmationDialog(C("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(C("settings.delete.confirm"), role: .destructive) {
-                deleteAll()
-                core.resetOnboarding()
+                if deleteAll() {
+                    core.resetOnboarding()
+                } else {
+                    notice = Notice(title: T("settings.delete.failed.title"), message: T("settings.delete.failed.text"))
+                }
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
@@ -170,9 +173,10 @@ struct SettingsView: View {
         OnboardingStore.save(answers)
     }
 
-    private func deleteAll() {
+    /// `false`: Die Fotos ließen sich nicht löschen. Dann bleibt auch der Rest, und der Nutzer kann es noch einmal versuchen.
+    private func deleteAll() -> Bool {
+        guard PhotoStore.deleteAll() else { return false }
         Companion.forget(dating.meetings)
-        PhotoStore.deleteAll()
         dating.deleteAll(now: .now)
         nav.reset()
         UserDefaults.standard.removeObject(forKey: Prefs.checkInKey)
@@ -186,6 +190,7 @@ struct SettingsView: View {
             let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(CheckIn.prefix) }
             center.removePendingNotificationRequests(withIdentifiers: ids)
         }
+        return true
     }
 }
 

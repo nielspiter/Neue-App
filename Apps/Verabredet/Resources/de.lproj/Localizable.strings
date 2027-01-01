@@ -448,6 +448,8 @@
 "settings.consent.takeBack" = "Ja zurücknehmen";
 "settings.consentRow" = "Ja zur Foto-KI";
 "settings.data" = "Ihre Daten";
+"settings.delete.failed.title" = "Nicht gelöscht";
+"settings.delete.failed.text" = "Ihre Profilfotos ließen sich nicht ganz vom iPhone löschen. Steckbrief, Pläne und Nachrichten sind noch da. Starten Sie das iPhone neu und löschen Sie dann noch einmal alle Daten.";
 "settings.language" = "Sprache";
 "settings.language.system" = "Wie das iPhone";
 "settings.noPlan" = "kein Abo";
