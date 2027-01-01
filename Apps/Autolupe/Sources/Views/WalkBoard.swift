@@ -114,6 +114,7 @@ struct BoardSizes: Equatable {
 
 /// Eine Kachel: Foto oder Zeichnung, darauf in einer freien Ecke das Zeichen für den Stand.
 private struct StationTileView: View {
+    @Environment(\.quietFindings) private var isQuiet
     let tile: StationTile
     let paint: CarPaint?
     let form: CarForm
@@ -264,20 +265,22 @@ private struct StationTileView: View {
         }
     }
 
+    private var foundColor: Color { isQuiet ? Lupe.plate : Lupe.warn }
+
     @ViewBuilder
     private func foundLabel(_ names: [String]) -> some View {
         if let small = TileWords.names(names, width: size.width - 18, largest: 14), small.size >= 12 {
             label(small)
-                .foregroundStyle(Lupe.onAc)
+                .foregroundStyle(isQuiet ? Color.white : Lupe.onAc)
                 .padding(.horizontal, 9)
                 .frame(minHeight: 26)
-                .background(Lupe.warn, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
+                .background(foundColor, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
         } else {
             label(TileWords.names(names, width: stripWidth, largest: 14, most: mostLines, height: textRoom) ?? Self.last(names.first ?? ""))
-                .foregroundStyle(Lupe.onAc)
+                .foregroundStyle(isQuiet ? Color.white : Lupe.onAc)
                 .padding(.vertical, Self.stripRoom / 2)
                 .frame(maxWidth: .infinity, minHeight: 22)
-                .background(Lupe.warn)
+                .background(foundColor)
         }
     }
 
@@ -322,7 +325,7 @@ private struct StationTileView: View {
     private var edge: some View {
         switch tile.mark {
         case .found:
-            shape.strokeBorder(Lupe.warn, lineWidth: 3)
+            shape.strokeBorder(foundColor, lineWidth: 3)
         case .next:
             shape.strokeBorder(Lupe.btn, lineWidth: 3)
         case .open:

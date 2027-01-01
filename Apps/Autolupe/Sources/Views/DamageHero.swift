@@ -3,7 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Neue Gestaltung der Garage nach dem Rundgang: links das Auto, daneben das Foto des wichtigsten Schadens. Eine rote Linie führt vom
-/// Bauteil zur eingekreisten Stelle, unten im Foto steht der Name. Liegt der Schaden links am Auto, tauschen Auto und Foto die Seite.
+/// Bauteil zur eingekreisten Stelle, unten im Foto steht der Name. Unter „Nicht weiterfahren“ sind Linie und Schild
+/// dunkel. Liegt der Schaden links am Auto, tauschen Auto und Foto die Seite.
 struct DamageHero: View {
     let finding: Finding
     let paint: CarPaint?
@@ -14,7 +15,8 @@ struct DamageHero: View {
     let height: CGFloat
     let onTap: () -> Void
 
-    /// Höhe des roten Schilds; danach richtet sich, wo Platz für den Ring ist.
+    @Environment(\.quietFindings) private var isQuiet
+    /// Höhe des Schilds; danach richtet sich, wo Platz für den Ring ist.
     @State private var tag: CGFloat = 58
     @ScaledMetric(relativeTo: .subheadline) private var wordSize: CGFloat = 15
 
@@ -58,7 +60,7 @@ struct DamageHero: View {
             photo(layout, target)
                 .frame(width: layout.panel.width, height: layout.panel.height)
                 .overlay(alignment: .bottom) { label(layout.panel.width) }
-                .clipShape(shape(layout.isMirrored))
+                .clipShape(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
                 .offset(x: layout.panel.minX, y: layout.panel.minY)
             ForEach(Array(items.enumerated().dropFirst()), id: \.element.id) { index, item in
                 FindingNumber(number: index + 1).position(layout.point(item.map))
@@ -66,14 +68,6 @@ struct DamageHero: View {
             pointer(layout, target)
         }
         .frame(width: layout.area.width, height: layout.area.height, alignment: .topLeading)
-    }
-
-    /// Das Foto läuft am Bildschirmrand aus, rund ist nur die Seite zum Auto.
-    private func shape(_ isMirrored: Bool) -> UnevenRoundedRectangle {
-        let left: CGFloat = isMirrored ? 0 : 20
-        let right: CGFloat = isMirrored ? 20 : 0
-        return UnevenRoundedRectangle(topLeadingRadius: left, bottomLeadingRadius: left, bottomTrailingRadius: right,
-                                      topTrailingRadius: right, style: .continuous)
     }
 
     /// Ohne Foto steht dort die Zeichnung der Stelle.
@@ -108,11 +102,11 @@ struct DamageHero: View {
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(Lupe.onAc)
+        .foregroundStyle(isQuiet ? Color.white : Lupe.onAc)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .frame(width: width, alignment: .leading)
-        .background(Lupe.warn)
+        .background(isQuiet ? Lupe.plate : Lupe.warn)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tag = $0 }
     }
 
@@ -143,8 +137,10 @@ struct DamageHero: View {
         return smallest
     }
 
+    private var lineColor: Color { isQuiet ? Lupe.plate : Lupe.pin }
+
     private func dot(_ size: CGFloat) -> some View {
-        Circle().fill(Lupe.pin).padding(2).background(Color.white, in: Circle()).frame(width: size, height: size)
+        Circle().fill(lineColor).padding(2).background(Color.white, in: Circle()).frame(width: size, height: size)
     }
 
     /// Weiß unterlegt: So bleibt die Linie auf jedem Lack und jedem Foto zu sehen.
@@ -160,9 +156,9 @@ struct DamageHero: View {
                 .frame(width: DamageLayout.ring, height: DamageLayout.ring)
                 .position(ring)
         }
-        line.stroke(Lupe.pin, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        line.stroke(lineColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
         if let ring = target.ring {
-            Circle().stroke(Lupe.pin, lineWidth: 3)
+            Circle().stroke(lineColor, lineWidth: 3)
                 .frame(width: DamageLayout.ring, height: DamageLayout.ring)
                 .position(ring)
         }
@@ -177,13 +173,14 @@ struct DamageHero: View {
 /// Nummer eines Funds, am Auto und vor seiner Zeile gleich: So ist jeder Punkt benannt.
 struct FindingNumber: View {
     let number: Int
+    @Environment(\.quietFindings) private var isQuiet
 
     var body: some View {
         Text(String(number))
             .font(.system(size: 13, weight: .bold).monospacedDigit())
-            .foregroundStyle(Lupe.onAc)
+            .foregroundStyle(isQuiet ? Color.white : Lupe.onAc)
             .frame(width: 21, height: 21)
-            .background(Lupe.warn, in: Circle())
+            .background(isQuiet ? Lupe.plate : Lupe.warn, in: Circle())
             .padding(2)
             .background(Color.white, in: Circle())
             .accessibilityHidden(true)
@@ -214,15 +211,14 @@ struct DamageLayout {
     let dot: CGPoint
 
     init(area: CGSize, map: CGPoint) {
-        let edge: CGFloat = 18
         let gap: CGFloat = 14
         // Das Foto bekommt immer die größere Hälfte.
         let widest: CGFloat = max(1, area.width * 0.46)
         let tall: CGFloat = min(max(1, area.height), widest / CarPlace.aspect)
         let wide: CGFloat = tall * CarPlace.aspect
         let isLeft: Bool = map.x < 50
-        let middle: CGFloat = isLeft ? area.width - edge - wide / 2 : edge + wide / 2
-        let room: CGFloat = max(1, area.width - edge - wide - gap)
+        let middle: CGFloat = isLeft ? area.width - wide / 2 : wide / 2
+        let room: CGFloat = max(1, area.width - wide - gap)
         let center = CGPoint(x: middle, y: area.height / 2)
         self.area = area
         isMirrored = isLeft
@@ -257,7 +253,7 @@ struct GarageFit: Equatable {
     /// Flacher wären die Reihen der Tafel keine 44 Punkt mehr hoch.
     static let lowest: CGFloat = 232
     /// Auto und Schadenfoto haben keine Reihen und bleiben auch flacher gut zu lesen.
-    static let lowestDamage: CGFloat = 170
+    static let lowestDamage: CGFloat = 160
     static let highest: CGFloat = 424
     /// Kopf, Abstände und Taste.
     static let rest: CGFloat = 154

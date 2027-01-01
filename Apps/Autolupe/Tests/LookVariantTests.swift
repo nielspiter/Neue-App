@@ -243,7 +243,9 @@ final class LookVariantTests: XCTestCase {
     /// Auto und Foto überdecken sich nie, der Ring steht ganz im Foto und über dem Schild, die Linie endet am Ring.
     func testCarPhotoAndRingNeverCollide() throws {
         let image = CGSize(width: 1040, height: 780)
-        let areas: [CGSize] = [CGSize(width: 375, height: GarageFit.lowestDamage), CGSize(width: 375, height: StopFit.lowest), CGSize(width: 375, height: 232), CGSize(width: 375, height: 290), CGSize(width: 420, height: 363), CGSize(width: 440, height: 424)]
+        // Breite zwischen den Seitenrändern.
+        let sizes: [(CGFloat, CGFloat)] = [(335, GarageFit.lowestDamage), (335, StopFit.lowest), (335, 232), (335, 290), (380, 363), (400, 424)]
+        let areas: [CGSize] = sizes.map { CGSize(width: $0.0, height: $0.1) }
         let maps: [CGPoint] = StationID.allCases.map(\.mapPoint)
         for area in areas {
             for map in maps {
@@ -252,10 +254,12 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertEqual(layout.isMirrored, map.x < 50)
                 if layout.isMirrored {
                     XCTAssertLessThan(layout.panel.maxX, layout.car.x - half)
-                    XCTAssertLessThanOrEqual(layout.car.x + half, area.width)
+                    XCTAssertEqual(layout.car.x + half, area.width, accuracy: 0.01, "bündig mit dem Seitenrand")
+                    XCTAssertEqual(layout.panel.minX, 0, accuracy: 0.01)
                 } else {
                     XCTAssertGreaterThan(layout.panel.minX, layout.car.x + half)
-                    XCTAssertGreaterThanOrEqual(layout.car.x - half, 0)
+                    XCTAssertEqual(layout.car.x - half, 0, accuracy: 0.01, "bündig mit dem Seitenrand")
+                    XCTAssertEqual(layout.panel.maxX, area.width, accuracy: 0.01)
                 }
                 XCTAssertGreaterThan(layout.panel.width, area.width * 0.4)
                 XCTAssertLessThanOrEqual(layout.carHeight, area.height)
@@ -279,7 +283,7 @@ final class LookVariantTests: XCTestCase {
 
     /// Ohne Foto oder ohne bekannte Stelle: kein Ring, die Linie endet am Rand des Fotos.
     func testWithoutPhotoOrSpotThereIsNoRing() {
-        let area = CGSize(width: 420, height: 363)
+        let area = CGSize(width: 380, height: 363)
         let layout = DamageLayout(area: area, map: StationID.fenderFR.mapPoint)
         for target in [layout.target(image: nil, spot: CGPoint(x: 0.5, y: 0.5), tag: 58),
                        layout.target(image: CGSize(width: 780, height: 1040), spot: nil, tag: 58)] {

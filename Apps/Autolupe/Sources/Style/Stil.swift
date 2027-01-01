@@ -52,6 +52,8 @@ enum Lupe {
     static let openRingHex = LupeHex(0x84949D, 0xDFE7EA)
     /// Linien zwischen den Stellplätzen im Vergleich.
     static let bayHex = LupeHex(0xB9C6CB, 0x3A484E)
+    /// Ruhige dunkle Fläche auf einem Foto; die Schrift darauf ist in Hell und Dunkel weiß.
+    static let plateHex = LupeHex(0x22303A, 0x2F3D44)
     /// Preisschild am Bild.
     static let tagHex = LupeHex(0xFFFFFF, 0x24302F)
 
@@ -69,6 +71,7 @@ enum Lupe {
     static let openFill = openFillHex.color
     static let openRing = openRingHex.color
     static let bay = bayHex.color
+    static let plate = plateHex.color
     static let tag = tagHex.color
 
     /// Seitenrand.
@@ -197,6 +200,35 @@ extension View {
 extension View {
     /// Ganz oder gar nicht: Eine Zeile, die der untere Rand anschneiden würde, bleibt unsichtbar, bis sie ganz hereinrollt.
     func lupeWholeLine() -> some View { modifier(WholeLine()) }
+
+    /// An der rollenden Seite: Ihre ganzen Zeilen (`lupeWholeLine`) messen selbst, ob sie über der Menüleiste enden. Auf iPhones ohne
+    /// Home-Taste reicht die Rollfläche unter die Leiste; ohne das Maß gälte eine halb verdeckte Zeile als ganz sichtbar.
+    /// `height`: sichtbare Höhe der Seite; `nil` lässt alles beim Alten.
+    func lupeFold(_ height: CGFloat?) -> some View {
+        coordinateSpace(.named(LupeFoldKey.space)).environment(\.lupeFold, height)
+    }
+}
+
+private struct LupeFoldKey: EnvironmentKey {
+    static let space = "lupe.fold"
+    static let defaultValue: CGFloat? = nil
+}
+
+private struct QuietFindingsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    fileprivate var lupeFold: CGFloat? {
+        get { self[LupeFoldKey.self] }
+        set { self[LupeFoldKey.self] = newValue }
+    }
+
+    /// Unter „Nicht weiterfahren“: Rot ist nur die Warnfläche, Schilder, Nummern und Zeichen der Funde sind dunkel.
+    var quietFindings: Bool {
+        get { self[QuietFindingsKey.self] }
+        set { self[QuietFindingsKey.self] = newValue }
+    }
 }
 
 extension View {
@@ -216,17 +248,29 @@ private struct WholeWordsModifier: ViewModifier {
 /// Bei sehr großer Schrift ohne Wirkung: Dort kann eine Zeile höher sein als der Bildschirm.
 private struct WholeLine: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.lupeFold) private var fold
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     func body(content: Content) -> some View {
         if typeSize.isAccessibilitySize {
             content
+        } else if let fold {
+            content.visualEffect { line, proxy in
+                let frame: CGRect = proxy.frame(in: .named(LupeFoldKey.space))
+                return line.opacity(WholeLine.shown(WholeLine.hidden(frame, fold: fold), isStrict: true))
+            }
         } else {
             let isStrict: Bool = LookVariant.shown(lookRaw) == .bold
             content.scrollTransition(topLeading: .identity, bottomTrailing: .interactive.threshold(.visible)) { line, phase in
                 line.opacity(WholeLine.shown(phase.value, isStrict: isStrict))
             }
         }
+    }
+
+    /// Anteil der Zeile unterhalb der sichtbaren Höhe.
+    nonisolated private static func hidden(_ frame: CGRect, fold: CGFloat) -> Double {
+        let below: CGFloat = max(0, frame.maxY - fold)
+        return Double(min(1, below / max(frame.height, 1)))
     }
 
     /// Der Rest von 2 Prozent hält die Zeile für die Sprachausgabe erreichbar.

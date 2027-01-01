@@ -517,6 +517,8 @@ struct ParkedCar: View {
     /// Durchmesser der Fotos; 0 = nur das Auto mit seinen Punkten.
     var lens: CGFloat = 0
 
+    @Environment(\.quietFindings) private var isQuiet
+
     /// Mehr Fotos passen nicht nebeneinander; die Zahl der Funde steht darunter in Worten.
     private static let photos = 3
     private static let gap: CGFloat = 8
@@ -545,7 +547,7 @@ struct ParkedCar: View {
 
     private var dot: some View {
         let size: CGFloat = max(11, height * 0.062)
-        return Circle().fill(Lupe.pin).padding(2).background(Lupe.bg, in: Circle()).frame(width: size, height: size)
+        return Circle().fill(isQuiet ? Lupe.plate : Lupe.pin).padding(2).background(isQuiet ? Color.white : Lupe.bg, in: Circle()).frame(width: size, height: size)
     }
 
     /// Reichen die Fotos nicht nebeneinander, liegen sie wie Karten; der wichtigste Fund liegt vorn.

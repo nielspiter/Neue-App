@@ -48,6 +48,7 @@ struct GarageView: View {
                 .padding(.bottom, Lupe.groupGap)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
+            .lupeFold(isNew ? screen : nil)
             .lupeTopBar()
             .lupeScreen()
             .toolbar(.hidden, for: .navigationBar)
@@ -208,7 +209,7 @@ struct GarageView: View {
         if inspection.driveStops.isEmpty {
             calmFile(car, inspection)
         } else {
-            stopFile(car, inspection)
+            Group { stopFile(car, inspection) }.environment(\.quietFindings, true)
         }
         carRows(car)
     }
@@ -235,7 +236,7 @@ struct GarageView: View {
         }
     }
 
-    /// „Nicht weiterfahren“: rote Fläche, kleines Bild, dann jede Warnung mit „nicht fahren“ ganz und der Rest als Zeile zum Antippen.
+    /// „Nicht weiterfahren“: rote Fläche als einziges Rot, kleines Bild, dann jede Warnung mit „nicht fahren“ ganz und der Rest als Zeile zum Antippen.
     /// Frage und Beträge stehen hier nicht, nur im Prüfbericht.
     @ViewBuilder
     private func stopFile(_ car: Car, _ inspection: Inspection) -> some View {
@@ -357,7 +358,6 @@ struct GarageView: View {
         } else if let first = inspection.counted.first {
             DamageHero(finding: first, paint: car.paint, form: car.form, items: items(inspection, car.form),
                        image: store.image(of: first, in: inspection), height: height) { openReport(inspection.id) }
-                .padding(.horizontal, -Lupe.margin)
         } else {
             // Die Karte hat oben und unten 16 Punkt eigene Luft.
             CarMap(inspection: inspection, paint: car.paint, form: car.form, height: height - 32,
@@ -378,12 +378,7 @@ struct GarageView: View {
                         .padding(.bottom, 8)
                 }
                 question(inspection)
-                // Betrag und „Kein Gutachten“ erscheinen nur zusammen.
-                VStack(alignment: .leading, spacing: 6) {
-                    amounts(sums)
-                    basis(isSample: inspection.hasSample)
-                }
-                .lupeWholeLine()
+                money(sums, isSample: inspection.hasSample).lupeWholeLine()
             } else {
                 verdict(inspection, car).lupeWholeLine().padding(.bottom, 8)
                 if sums.hasRange {
@@ -419,18 +414,36 @@ struct GarageView: View {
         }
     }
 
+    /// Betrag, wofür er gilt und woher er kommt: eine Fläche, erscheint nur zusammen.
+    private func money(_ sums: CarSums, isSample: Bool) -> some View {
+        // „Beispiel“ steht neben dem Betrag; ohne Betrag vor „Von der KI geschätzt“.
+        let isTagged: Bool = isSample && sums.hasRange
+        return VStack(alignment: .leading, spacing: 2) {
+            amounts(sums, isSample: isTagged)
+            basis(isSample: isSample && !isTagged)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, GarageFit.isShort(screen) ? 8 : 12)
+        .background(Lupe.soft, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
     /// Ein Betrag, ein Satz: „500–900 €“, darunter „Spielraum beim Angebot von 12.900 €“.
     @ViewBuilder
-    private func amounts(_ sums: CarSums) -> some View {
+    private func amounts(_ sums: CarSums, isSample: Bool) -> some View {
         if sums.hasRange {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(sums.rangeText).font(.title2.weight(.semibold).monospacedDigit())
+            VStack(alignment: .leading, spacing: 2) {
+                LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(sums.rangeText).font(.title2.weight(.semibold).monospacedDigit())
+                    LupeSpacer()
+                    if isSample { Text(T("demo.tag")).lupe(.body) }
+                }
                 Text(roomLine(sums.askingText)).font(.subheadline.monospacedDigit())
             }
             .foregroundStyle(Lupe.fg)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
         } else if let asking = sums.askingText {
             offer(asking)
         }

@@ -562,7 +562,8 @@ struct StopLead: View {
     }
 }
 
-/// Alles unterhalb von „Nicht weiterfahren“ in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat.
+/// Hinweis in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat. Unter „Nicht weiterfahren“
+/// (`quietFindings`) läuft beides als eine ruhige Zeile mit dunklem Zeichen weiter; der Wortlaut bleibt vollständig.
 struct NoticeRow: View {
     let sign: String
     let head: String
@@ -570,16 +571,31 @@ struct NoticeRow: View {
     /// Nur ohne rote Fläche darüber: Dann ist diese Zeile das Wichtigste und ihr erster Satz rot.
     var isRed = false
     let isShort: Bool
+    @Environment(\.quietFindings) private var isQuiet
+
+    /// „Handbremsleuchte an: Handbremse. Handbremse lösen. …“, der erste Satz halbfett.
+    private var flowing: AttributedString {
+        let bold: Font = .body.weight(.semibold)
+        var text = AttributedString(head)
+        text.font = bold
+        for line in lines { text.append(AttributedString(" " + line)) }
+        return text
+    }
 
     var body: some View {
         LupeStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.warn)
+            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(isQuiet ? Lupe.fg : Lupe.warn)
                 .frame(minWidth: 24)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(head).lupe(.rowTitle).foregroundStyle(isRed ? Lupe.warn : Lupe.fg)
-                ForEach(lines, id: \.self) { Text($0).font(isShort ? .subheadline : .body).foregroundStyle(Lupe.fg) }
+            if isQuiet {
+                Text(flowing).font(.body).foregroundStyle(Lupe.fg)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(head).lupe(.rowTitle).foregroundStyle(isRed ? Lupe.warn : Lupe.fg)
+                    ForEach(lines, id: \.self) { Text($0).font(isShort ? .subheadline : .body).foregroundStyle(Lupe.fg) }
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -604,7 +620,7 @@ struct NoticeLink: View {
             action()
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.warn)
+                Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.fg)
                     .frame(minWidth: 24)
                     .accessibilityHidden(true)
                 Text(words).font(.body).foregroundStyle(Lupe.fg)
