@@ -708,10 +708,11 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Neue Gestaltung, schwache Zustände (nur Testfassungen, `LookVariant.bold`):** `Z2BoldStates` zeigt ein gescheitertes oder abgelehntes Foto
   als eigene Karte mit Foto, Grund und nächstem Schritt und den unbekannten Strichcode als Seite mit Code zum Vergleichen und drei Schritten.
   Wege und Regeln kommen unverändert aus `Z2ErrorStates` und `NewBarcodeLogic`. Fotozeilen 82 bis 91.
-- **Neue Gestaltung, Mahlzeiten (nur Testfassungen, `LookVariant.bold`):** `Z2BoldMeals` zeigt die Tageszeit von jetzt als Teller im Raster,
+- **Neue Gestaltung, Mahlzeiten (nur Testfassungen, `LookVariant.bold`):** `Z2BoldMeals` zeigt die Tageszeit von jetzt mit einer Zeile je Gericht,
   die anderen zugeklappt als Zeile. Auf- und Zugeklapptes gilt bis zum Tageswechsel (`Z2MealFolds`). Wochenplan, Einkaufsliste und feste
   Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben.
-  Namen haben höchstens zwei Zeilen, alle Felder einer Gruppe sind gleich hoch (`Z2BoldMealsLayout.needsTwoLines`). Auf dem SE stehen die
-  Gerichte als Zeilen, damit alle vier Tageszeiten über die Menüleiste passen. Fotozeilen 92 bis 100.
+  Auf jedem iPhone steht ein Gericht in einer Zeile: Foto links (64 pt, auf dem SE 48), Name mit höchstens zwei Zeilen und kcal, Plus rechts.
+  Bei wenigen Gerichten erklärt ein Hinweis die Seite (`Z2BoldMealsLayout.showsHint`), auf größeren iPhones als Karte mit dem Weg zu den
+  eingebauten Gerichten. Fotozeilen 92 bis 100.
   Oben rechts steht „Heute gegessen“ mit der Tageszahl (wie auf „Heute“, nie im Schutzfall oder zahlenarm). Eine zugeklappte Zeile steht ganz über der Menüleiste
   oder gar nicht da (`Z2BoldMealsLayout.rowOpacity`).

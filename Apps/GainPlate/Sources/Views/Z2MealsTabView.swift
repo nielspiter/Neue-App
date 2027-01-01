@@ -45,11 +45,13 @@ struct Z2MealsTabView: View {
     @State private var dayAsk = DayAsk()
     /// Ab Werk (ohne Vorschau-Plätze 2/3 und ohne „Zuletzt gegessen“-Vorschau) gilt die Auswahl des Inhabers vom 13.12.
     private var usesListTabs: Bool { !mealsRank2 && !mealsRank3 && !previewRecent }
-    /// Neue Gestaltung zum Testen: Teller im Raster, nur die Tageszeit von jetzt offen (`Z2BoldMeals`).
+    /// Neue Gestaltung zum Testen: eine Zeile je Gericht, nur die Tageszeit von jetzt offen (`Z2BoldMeals`).
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     private var isBold: Bool { usesListTabs && LookVariant.isBold(lookVariant) }
     @State private var listArea: CGSize = .zero
     @State private var scrollTarget: String?
+    /// Suchen-Blatt mit den eingebauten Gerichten (Hinweis bei wenigen Mahlzeiten).
+    @State private var showDishes = false
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
     private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -223,6 +225,7 @@ struct Z2MealsTabView: View {
             .navigationTitle(T("gp294.tab"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showBarcode) { NewBarcodeFlowView(onFinished: { showBarcode = false }) }
+            .sheet(isPresented: $showDishes) { NewSearchSheet(onFinished: { showDishes = false }, initialTab: .dishes) }
             .pageSteps()
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
@@ -263,10 +266,10 @@ struct Z2MealsTabView: View {
             let names: String = today.map(\.name).joined(separator: ", ")
             VStack(alignment: side, spacing: 0) {
                 Text(verbatim: words)
-                    .font(.footnote)
+                    .font(.subheadline.weight(.medium))
                     .foregroundColor(style.secondaryText.color)
                 Text(verbatim: amount)
-                    .font(.body.weight(.semibold))
+                    .font(.title3.weight(.bold))
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
             }
@@ -455,13 +458,14 @@ struct Z2MealsTabView: View {
         let isSearching: Bool = !query.trimmingCharacters(in: .whitespaces).isEmpty
         let groups: [Z2BoldDishGroup] = listTab == .all ? boldTimeGroups : [boldTabGroup]
         return Z2BoldMeals(groups: groups, isSearching: isSearching,
-                           isFew: listTab == .all && Z2BoldMealsLayout.isFew(dishes: groups.reduce(0) { $0 + $1.dishes.count }),
+                           canHint: listTab == .all,
                            showsPlan: showsPlan, screen: listArea, scrollTarget: $scrollTarget,
                            onAdd: { kind in
                                mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),
                                                                 slots: MealSlots.decode(slotsRaw))
                            },
-                           onPlan: { page in steps.open(.settings(SettingsRoute(page: page))) })
+                           onPlan: { page in steps.open(.settings(SettingsRoute(page: page))) },
+                           onDishes: { showDishes = true })
     }
 
     /// Die Tageszeiten in ihrer Reihenfolge, danach Gemerktes, das noch nie gegessen wurde.
