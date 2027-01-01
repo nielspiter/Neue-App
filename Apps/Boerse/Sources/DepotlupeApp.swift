@@ -9,6 +9,7 @@ struct DepotlupeApp: App {
     @AppStorage(AppSprache.key) private var language = ""
 
     init() {
+        OpenAppReminders.start()
         Stil.richteLeisteEin()
         DepotEinstellung.berichtigeFreistellung()
     }
