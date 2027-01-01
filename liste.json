@@ -1,4 +1,3 @@
-[{"app":"Wegbuch","zweig":"claude/pruef2-wegbuch","fotos":true,"tests":"ja","namen":"03n-eingang-neu,03n-eingang-neu-dritte-gewaehlt,16n-erste-fahrt-neu,19n-dunkel-eingang-neu,26n-pl-eingang-neu"},
-{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-fr-deutlich-lichter"},
-{"app":"Habgut","zweig":"claude/pruef2-habgut","fotos":true,"tests":"ja","namen":"19-foto-neu,19-foto-neu-schon-da,19-foto-neu-pl,19-foto-neu-fotos"},
-{"app":"Pendelplan","zweig":"claude/pruef2-pendelplan","fotos":true,"tests":"ja","namen":"03-brief-pruefen,02-heute,20-pl-heute"}]
+[{"app":"Formwerk","zweig":"claude/pruef2-formwerk","fotos":true,"tests":"ja","namen":"02n-start-neu,02n-neu-unsicher-pl,08n-start-neu-dunkel,02n-start-neu-pl"},
+{"app":"Hausrunde","zweig":"claude/pruef2-hausrunde","fotos":true,"tests":"ja","namen":"40n-heute-neu,40n-heute-neu-bestzeit,40n-heute-neu-weit-zurueck,44n-heute-neu-fr"},
+{"app":"Entdeckerfuchs","zweig":"claude/pruef2-entdeckerfuchs","fotos":true,"tests":"ja","namen":"n2-neu-gefahr,n7-neu-ergebnis,n9-neu-pl-gefahr,ne-neu-ergebnis-geraten"}]
