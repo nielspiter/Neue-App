@@ -301,11 +301,26 @@ final class Runde7Tests: XCTestCase {
         let one = save(track([300]), day: 1)
         let route = HomeRoute(name: "=Mühle, \"kurz\"", sport: .run, length: 5000, shape: [])
         one.routeID = route.id
-        let data = try Data(contentsOf: try XCTUnwrap(Export.csv([one], routes: [route])))
+        let data = try Data(contentsOf: try XCTUnwrap(Export.csv([one], routes: [route], locale: Locale(identifier: "en_US"))))
         XCTAssertEqual(Array(data.prefix(3)), [0xEF, 0xBB, 0xBF], "ohne Kennung zeigt Excel „MÃ¼hle“")
         let text = try XCTUnwrap(String(data: data.dropFirst(3), encoding: .utf8))
         XCTAssertTrue(text.hasSuffix(",\"'=Mühle, \"\"kurz\"\"\"\n"), text)
         XCTAssertEqual(Export.csvCell("Seerunde"), "\"Seerunde\"")
+    }
+
+    /// Deutsches Excel trennt Spalten am Semikolon; mit Komma stand alles in einer Spalte.
+    func testTabelleOeffnetSichInJederRegionInSpalten() throws {
+        let one = save(track([300]), day: 1)
+        let route = HomeRoute(name: "See; Wald, \"kurz\"", sport: .run, length: 5000, shape: [])
+        one.routeID = route.id
+        for (region, separator) in [("de_DE", ";"), ("en_US", ",")] {
+            let url = try XCTUnwrap(Export.csv([one], routes: [route], locale: Locale(identifier: region)))
+            let text = try XCTUnwrap(String(data: try Data(contentsOf: url).dropFirst(3), encoding: .utf8))
+            let head = ["start", "sport", "distance_m", "moving_s", "ascent_m", "route"].joined(separator: separator)
+            XCTAssertTrue(text.hasPrefix(head + "\n"), text)
+            XCTAssertTrue(text.contains(separator + "run" + separator + String(Int(one.distance)) + separator), text)
+            XCTAssertTrue(text.hasSuffix(separator + "\"See; Wald, \"\"kurz\"\"\"\n"), text)
+        }
     }
 
     func testEinheitLoeschenNimmtIhreDateienMit() throws {

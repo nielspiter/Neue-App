@@ -471,18 +471,21 @@ enum Export {
         }
     }
 
-    static func csv(_ all: [Activity], routes: [HomeRoute]) -> URL? {
+    /// Mit Dezimalkomma trennt das Semikolon, sonst das Komma: So öffnet Excel die Tabelle in der jeweiligen Region in Spalten.
+    static func csv(_ all: [Activity], routes: [HomeRoute], locale: Locale = .current) -> URL? {
         let iso = ISO8601DateFormatter()
-        var s = "start,sport,distance_m,moving_s,ascent_m,route\n"
+        let separator: String = locale.decimalSeparator == "," ? ";" : ","
+        var s: String = ["start", "sport", "distance_m", "moving_s", "ascent_m", "route"].joined(separator: separator) + "\n"
         for a in all.sorted(by: { $0.start < $1.start }) {
             let name = csvCell(routes.first { $0.id == a.routeID }?.name ?? "")
-            s += "\(iso.string(from: a.start)),\(a.sport.rawValue),\(Int(a.distance)),\(Int(a.moving)),\(Int(a.ascent)),\(name)\n"
+            let cells: [String] = [iso.string(from: a.start), a.sport.rawValue, String(Int(a.distance)), String(Int(a.moving)), String(Int(a.ascent)), name]
+            s += cells.joined(separator: separator) + "\n"
         }
         // Mit der Kennung am Anfang zeigt Excel Umlaute richtig an.
         return write("\u{FEFF}" + s, name: "hausrunde-export.csv")
     }
 
-    /// Ein selbst vergebener Name bleibt eine Zelle und ist Text, auch mit Komma oder Anführungszeichen oder wenn er wie eine Formel beginnt.
+    /// Ein selbst vergebener Name bleibt eine Zelle und ist Text, auch mit Komma, Semikolon oder Anführungszeichen oder wenn er wie eine Formel beginnt.
     static func csvCell(_ text: String) -> String {
         let value = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
         return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
