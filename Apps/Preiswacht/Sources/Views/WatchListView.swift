@@ -367,24 +367,18 @@ struct WatchListView: View {
         // Steht ein Bild darüber, nennt es den heutigen Preis selbst.
         let zeigtPreis: Bool = top.current != nil && imBoden && hoch == 0
         let gleich: Bool = ziel.map { abs(letzter - $0) < 0.005 } ?? false
-        let hatAchse: Bool = top.current != nil && hoch > 0
         return VStack(alignment: .leading, spacing: 0) {
             if top.current == nil {
                 LeereStufen().frame(height: min(hoch, 220))
             } else if hoch > 0 {
                 Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
-                           letzterTag: Preisstand.wort(top, now: now), ungeprueft: Pruefstand.stoerung(top) != nil)
+                           letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),
+                           ungeprueft: Pruefstand.stoerung(top) != nil)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                if hatAchse {
-                    Zeitachse(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width,
-                              letzterTag: Preisstand.wort(top, now: now))
-                }
-                Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
-                           preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
-                           tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil, unterAchse: hatAchse)
-            }
-            .hoehe($bodenHoch)
+            Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
+                       preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
+                       tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil)
+                .hoehe($bodenHoch)
         }
         .contentShape(Rectangle())
     }

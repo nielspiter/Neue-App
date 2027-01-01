@@ -455,8 +455,8 @@ final class PruefstandTests: XCTestCase {
         XCTAssertGreaterThan(ohne[1], 0)
     }
 
-    /// Alle Stufen sind gleich breit. Der erste Preis steht nie auf einer höheren Stufe, sondern dann beim Tag, und der heutige im Boden
-    /// hat rechts Platz für seine Beschriftung.
+    /// Alle Stufen sind gleich breit. Der erste Preis steht nie auf einer höheren Stufe, sondern dann in der Zeile über dem Bild, und der heutige
+    /// im Boden hat rechts Platz für seine Beschriftung.
     func testStepPlacesKeepLabelsClear() {
         let preise: [Double] = [93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 79.4, 76.9]
         let platz: CGFloat = Stufenmass.platz(hoehe: 240, schild: 40, anteil: Stufenmass.anteil(preise, ziel: 75))
@@ -464,6 +464,8 @@ final class PruefstandTests: XCTestCase {
         XCTAssertLessThanOrEqual(h[0] + 40 + Stufenmass.darueber, 240.01)
         XCTAssertLessThanOrEqual(h[1], 240.01)
         XCTAssertEqual(h[1] / h[0], 21.9 / 18.9, accuracy: 0.001, "das Verhältnis bleibt")
+        let unterZeile: [CGFloat] = Stufenmass.hoehen(preise, ziel: 75, platz: Stufenmass.platz(hoehe: 240, schild: 22))
+        XCTAssertLessThanOrEqual((unterZeile.max() ?? 0) + 22 + Stufenmass.darueber, 240.01, "keine Stufe reicht in die Zeile über dem Bild")
         for innen in [CGFloat(335), 353] {
             let lage = Stufenlage(hoehen: h, innen: innen, seite: 82, schild: 62).plaetze
             XCTAssertEqual(lage.count, 8)
@@ -541,10 +543,9 @@ final class PruefstandTests: XCTestCase {
         func bild(_ sichtbar: CGFloat, _ zeilen: [CGFloat]) -> CGFloat {
             Stufenmass.bild(sichtbar: sichtbar, fest: 200, zeilen: zeilen, mindestens: 110, hoechstens: 360)
         }
-        XCTAssertEqual(bild(600, [60, 60, 60, 30]), 142.5, accuracy: 0.01, "alles passt: ein Viertel bleibt weiß")
-        XCTAssertEqual(bild(550, [60, 60, 60, 30]), 130, "aber nie so niedrig, dass die Stufen verschwimmen")
+        XCTAssertEqual(bild(600, [60, 60, 60, 30]), 190)
         XCTAssertEqual(bild(500, [60, 60, 60, 30]), 120, "die letzte beginnt erst unter dem Rand")
-        XCTAssertEqual(bild(900, []), 270, accuracy: 0.01)
+        XCTAssertEqual(bild(900, []), 360)
         XCTAssertEqual(bild(250, [60]), 110)
     }
 
