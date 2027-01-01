@@ -112,7 +112,7 @@ struct PultView: View {
         header(piece, width: width)
         Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
         sectionMenu(piece, section).padding(.top, large ? 20 : isSmall ? 8 : 20)
-        Text(TempoGap.text(section.state, target: piece.targetBpm)).stil(isSmall ? .subheadline : .body, .regular, Stil.muted)
+        Text(TempoGap.text(section.state, target: piece.targetBpm)).stil(isSmall ? .subheadline : .body)
         if large {
             PultBalken(piece: piece, selected: section.id) { focusID = $0 }.padding(.top, 20)
             Spacer(minLength: 0)
@@ -151,45 +151,50 @@ struct PultView: View {
         return [line(piece), T("pult.example")].joined(separator: " · ")
     }
 
-    /// Heute geübt und der Auftritt in einer leisen Zeile; passt sie nicht, untereinander.
+    /// Heute geübt und der Auftritt in einer Zeile, so groß, wie sie hineinpasst; passt sie gar nicht, untereinander.
     private func foot(_ piece: Piece) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                footMinutes
-                Spacer(minLength: 16)
-                footPerformance(piece)
-            }
+            footLine(piece, .body)
+            footLine(piece, .subheadline)
             VStack(alignment: .leading, spacing: 0) {
-                footMinutes
-                footPerformance(piece)
+                footMinutes(.subheadline)
+                footPerformance(piece, .subheadline)
             }
         }
         .padding(.top, Stil.isSmall ? 0 : 6)
         .padding(.bottom, Stil.isSmall ? 0 : 6)
     }
 
-    private var footMinutes: some View {
+    private func footLine(_ piece: Piece, _ style: Font.TextStyle) -> some View {
+        HStack(spacing: 0) {
+            footMinutes(style)
+            Spacer(minLength: 16)
+            footPerformance(piece, style)
+        }
+    }
+
+    private func footMinutes(_ style: Font.TextStyle) -> some View {
         let minutes = DiaryMath.minutes(store.sessions, on: store.today)
         let text = minutes >= goal ? T("pult.today.done", minutes) : T("pult.today", minutes, goal)
-        return Button { nav.show(.diary) } label: { footText(text, Stil.muted) }
+        return Button { nav.show(.diary) } label: { footText(text, style, Stil.ink) }
             .buttonStyle(.plain)
             .accessibilityHint(T("tab.diary"))
             .accessibilityIdentifier("footMinutes")
     }
 
-    private func footPerformance(_ piece: Piece) -> some View {
+    private func footPerformance(_ piece: Piece, _ style: Font.TextStyle) -> some View {
         let isSet = piece.performanceDate != nil
         return Button {
             if isSet { nav.open(piece) } else { showDate = true }
-        } label: { footText(shortPerformance(piece), isSet ? Stil.muted : Stil.accent) }
+        } label: { footText(shortPerformance(piece), style, isSet ? Stil.ink : Stil.accent) }
             .buttonStyle(.plain)
             // Vorgelesen auch das Datum selbst.
             .accessibilityLabel(isSet ? T("pult.performance") + ", " + performance(piece) : T("pult.performance.set"))
             .accessibilityIdentifier("footPerformance")
     }
 
-    private func footText(_ text: String, _ color: Color) -> some View {
-        Text(text).stil(.subheadline, .regular, color).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
+    private func footText(_ text: String, _ style: Font.TextStyle, _ color: Color) -> some View {
+        Text(text).stil(style, .regular, color).lineLimit(1).frame(minHeight: 44).contentShape(Rectangle())
     }
 
     /// „Auftritt in 41 Tagen“. Das Datum steht beim Stück, dahin führt der Tipp.

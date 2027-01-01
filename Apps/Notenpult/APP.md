@@ -52,7 +52,8 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 ## Neue Gestaltung des Pults (nur Testversionen)
 Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Testen“ unter „Aussehen“, oder `-lookVariant bold` (`LookVariant.swift`). Vor dem Einreichen
 `LookVariant.inThisBuild` auf `false`; in einer Fassung aus dem App Store gilt immer die bisherige.
-- Das Stück als Säulen (Runde 17, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine, so hoch wie sein Tempo, oben die Linie des Zieltempos.
+- Das Stück als Säulen (Runde 17, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine blasse Bahn bis zur Linie des Zieltempos, darin kräftig
+  das erreichte Tempo. Blau ist dran, dunkel mit Haken unter der Zahl ist geschafft.
   Ein Tipp wählt den Abschnitt; auf ihm steht die Note, darüber zart höchstens jede zweite Stufe. Bis vier Säulen fest, mehr rollen seitlich mit Anschnitt.
 - „Noch 44 Schläge bis zum Zieltempo 120.“ rechnet `TempoGap` aus Tempo und Ziel, derselbe Satz steht im Vorlesetext jeder Säule.
 - „Alles sauber“: eine niedrige Fläche mit dem Tempo, darauf die Note, darunter je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult. „Zieltempo erreicht“ nur, wenn

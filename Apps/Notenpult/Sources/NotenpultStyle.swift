@@ -24,8 +24,9 @@ struct NotenpultStyle {
     let danger = Color.np(0xC81E1E, 0xDC2626)
     /// Zarte Fläche in der Akzentfarbe.
     let tint = Color.np(0xEAF1FF, 0x1A2744)
-    /// Säulen auf dem Pult: noch unterwegs, schon sauber, und die Striche der Stufen, die noch fehlen.
-    let column = Color.np(0xE3E8EF, 0x2A3341)
+    /// Säulen auf dem Pult: die blasse Bahn bis zum Ziel, darin das erreichte Tempo; „alles sauber“, und die Striche der Stufen, die noch fehlen.
+    let column = Color.np(0xE9EDF3, 0x232B37)
+    let columnFill = Color.np(0x9DAEC6, 0x56657B)
     let columnDone = Color.np(0xDCE7FD, 0x1D2E55)
     let columnStep = Color.np(0xC9D9FB, 0x2C4275)
 

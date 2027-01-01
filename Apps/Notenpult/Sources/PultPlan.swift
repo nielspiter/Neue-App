@@ -27,13 +27,15 @@ struct PultColumns: Equatable {
     }
 }
 
-/// Eine Säule: so hoch wie ihr Tempo, die Oberkante der Fläche ist das Zieltempo. Alle Lagen von oben.
+/// Eine Säule: die Bahn reicht bis zum Zieltempo, gefüllt ist sie so hoch wie ihr Tempo. Alle Lagen von oben.
 struct ColumnPlan: Equatable {
     /// Oberkante der Säule.
     let top: CGFloat
     /// Oberkante der Zahl.
     let figureY: CGFloat
     let figureHeight: CGFloat
+    /// Oberkante des Hakens, dicht unter der Zahl; nur bei einem sauberen Abschnitt.
+    let markY: CGFloat?
     /// Nur beim gewählten Abschnitt. Sie steht auf der Säule; ist darüber kein Platz mehr, darin.
     let note: CGRect?
     let isNoteInside: Bool
@@ -42,23 +44,29 @@ struct ColumnPlan: Equatable {
 
     /// Kleiner wird die Note auf der Säule nicht.
     static let leastNote: CGFloat = 36
+    /// Höhe des Hakens.
+    static let mark: CGFloat = 20
     /// Dichter stehen die Striche nicht, sonst wäre es ein Raster.
     static let lineGap: CGFloat = 18
 
-    init(bpm: Int, ladder: TempoLadder, size: CGSize, figure: CGFloat, note wanted: CGFloat, isSelected: Bool) {
+    init(bpm: Int, ladder: TempoLadder, size: CGSize, figure: CGFloat, note wanted: CGFloat, isSelected: Bool, isClean: Bool = false) {
         let target = CGFloat(max(1, ladder.targetBpm))
         let share: CGFloat = min(1, max(0, CGFloat(bpm) / target))
         let high: CGFloat = max(8, size.height * share)
         let edge: CGFloat = max(0, size.height - high)
-        let box: CGFloat = figure * 1.05
+        let number: CGFloat = figure * 1.05
+        // Zahl und Haken gehören zusammen und wandern gemeinsam.
+        let box: CGFloat = isClean ? number + Self.mark : number
         // Eine sehr niedrige Säule trägt ihre Zahl obenauf.
-        let isFigureInside = high >= box + 16
+        let isFigureInside = high >= box + (isClean ? 12 : 16)
         let foot: CGFloat = isFigureInside ? edge : edge - box - 4
         top = edge
-        figureHeight = box
+        figureHeight = number
 
         guard isSelected else {
-            figureY = isFigureInside ? edge + 8 : foot
+            let y: CGFloat = isFigureInside ? edge + 8 : foot
+            figureY = y
+            markY = isClean ? y + number : nil
             note = nil
             isNoteInside = false
             lines = []
@@ -71,7 +79,10 @@ struct ColumnPlan: Equatable {
         let noteY: CGFloat = isAbove ? foot - tall : edge + 10
         note = CGRect(x: (size.width - wide) / 2, y: noteY, width: wide, height: tall)
         isNoteInside = !isAbove
-        if isAbove { figureY = isFigureInside ? edge + 8 : foot } else { figureY = noteY + tall + 4 }
+        let above: CGFloat = isFigureInside ? edge + 8 : foot
+        let y: CGFloat = isAbove ? above : noteY + tall + 4
+        figureY = y
+        markY = isClean ? y + number : nil
 
         var shown: [CGFloat] = []
         var last: CGFloat = edge

@@ -63,8 +63,6 @@ final class LookVariantTests: XCTestCase {
                         XCTAssertGreaterThanOrEqual(note.height, ColumnPlan.leastNote, name)
                         if plan.isNoteInside {
                             XCTAssertGreaterThan(note.minY, plan.top, name)
-                            // Unten steht bei einem sauberen Abschnitt noch der Haken.
-                            XCTAssertLessThanOrEqual(figure.maxY, height - 34, name)
                         } else {
                             XCTAssertLessThanOrEqual(note.maxY, plan.top + 0.01, name)
                             XCTAssertEqual(note.maxY, min(plan.top, figure.minY), accuracy: 0.01, "nicht in der Luft: " + name)
@@ -73,6 +71,28 @@ final class LookVariantTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Der Haken gehört zur Zahl, auch wenn das Ziel nach „sauber“ höher gestellt wurde, und bleibt in der Fläche.
+    func testCheckmarkSitsRightUnderTheNumber() throws {
+        for height in [CGFloat(180), 280, 416] {
+            for bpm in stride(from: 30, through: 240, by: 1) {
+                for isSelected in [false, true] {
+                    let name = "\(height), \(bpm), \(isSelected)"
+                    let plan = ColumnPlan(bpm: bpm, ladder: TempoLadder(start: 30, target: 240), size: CGSize(width: 74, height: height), figure: 38,
+                                          note: 64, isSelected: isSelected, isClean: true)
+                    let mark = try XCTUnwrap(plan.markY)
+                    XCTAssertEqual(mark, plan.figureY + plan.figureHeight, accuracy: 0.01, name)
+                    XCTAssertGreaterThanOrEqual(plan.figureY, 0, name)
+                    XCTAssertLessThanOrEqual(mark + ColumnPlan.mark, height, name)
+                    // Ganz auf der Füllung oder ganz darüber: Sonst wäre er halb unsichtbar.
+                    XCTAssertTrue(plan.figureY >= plan.top || mark + ColumnPlan.mark <= plan.top, name)
+                    if let note = plan.note, !plan.isNoteInside { XCTAssertLessThanOrEqual(note.maxY, min(plan.top, plan.figureY) + 0.01, name) }
+                }
+            }
+        }
+        let open = ColumnPlan(bpm: 76, ladder: TempoLadder(start: 60, target: 120), size: CGSize(width: 74, height: 280), figure: 38, note: 64, isSelected: false)
+        XCTAssertNil(open.markY)
     }
 
     func testFewStepLinesThatLeaveTheNoteFree() throws {

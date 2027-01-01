@@ -1,17 +1,19 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung des Pults (`LookVariant.bold`): das ganze Stück als Säulen, jede so hoch wie ihr Tempo, oben die Linie des Zieltempos.
+// Neue Gestaltung des Pults (`LookVariant.bold`): das ganze Stück als Säulen. Eine blasse Bahn reicht bis zur Linie des Zieltempos,
+// darin steht kräftig das erreichte Tempo: Die Lücke ist, was noch fehlt.
 
 /// Haken im Kreis: Dieser Abschnitt ist sauber.
 private struct DoneMark: View {
     var circle: Color = Stil.ink
     var tick: Color = Stil.paper
+    var size: CGFloat = 22
 
     var body: some View {
         Image(systemName: "checkmark.circle.fill")
             .symbolRenderingMode(.palette)
-            .font(.system(size: 22, weight: .medium))
+            .font(.system(size: size, weight: .medium))
             .foregroundStyle(tick, circle)
             .accessibilityHidden(true)
     }
@@ -96,11 +98,8 @@ struct PultSaeulen: View {
         let columns = PultColumns(count: piece.sections.count, screen: width, margin: Stil.margin, gap: Self.gap)
         let names = ColumnNames(piece.sections, width: columns.width + 4)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("ladder.target", piece.targetBpm)).stil(.subheadline, .medium).lineLimit(1)
-                Spacer(minLength: 0)
-                Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
-            }
+            // Zahl und Einheit in einem Stück: „Ziel 120 Schläge/Min.“
+            Text(T("ladder.target", piece.targetBpm) + " " + T("metronome.unit")).stil(.subheadline, .medium).lineLimit(1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("a11y.goal", piece.targetBpm))
             .padding(.bottom, 4)
@@ -148,13 +147,19 @@ private struct PultSaeule: View {
     var body: some View {
         let isClean = state.status == .clean
         let figure: CGFloat = Stil.isSmall ? 34 : 38
-        let plan = ColumnPlan(bpm: state.currentBpm, ladder: ladder, size: size, figure: figure, note: Stil.isSmall ? 52 : 64, isSelected: isSelected)
+        let plan = ColumnPlan(bpm: state.currentBpm, ladder: ladder, size: size, figure: figure, note: Stil.isSmall ? 52 : 64,
+                              isSelected: isSelected, isClean: isClean)
         let isFigureInside = plan.figureY >= plan.top
         // An der Ziellinie schließt die Säule gerade ab.
         let round: CGFloat = plan.top < 1 ? 0 : 8
+        // Auf Blau und auf dem Dunkel des fertigen Abschnitts steht die Zahl hell.
+        let onFill: Color = isSelected ? Stil.onAccent : isClean ? Stil.paper : Stil.ink
+        let fill: Color = isSelected ? Stil.accentFill : isClean ? Stil.ink : Stil.columnFill
+        let figureColor: Color = isFigureInside ? onFill : Stil.ink
         ZStack(alignment: .topLeading) {
+            Rectangle().fill(Stil.column).frame(width: size.width, height: size.height)
             UnevenRoundedRectangle(topLeadingRadius: round, topTrailingRadius: round, style: .continuous)
-                .fill(isSelected ? Stil.accentFill : isClean ? Stil.columnDone : Stil.column)
+                .fill(fill)
                 .frame(width: size.width, height: size.height - plan.top)
                 .offset(y: plan.top)
             if let note = plan.note {
@@ -162,16 +167,16 @@ private struct PultSaeule: View {
                     .offset(x: note.minX, y: note.minY)
             }
             Text(verbatim: "\(state.currentBpm)")
-                .font(.custom(NotenpultStyle.face(isSelected ? .regular : .light), fixedSize: figure))
-                .foregroundStyle(isSelected && isFigureInside ? Stil.onAccent : Stil.ink)
+                .font(.custom(NotenpultStyle.face(isSelected || isClean ? .regular : .light), fixedSize: figure))
+                .foregroundStyle(figureColor)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(width: size.width, height: plan.figureHeight)
                 .offset(y: plan.figureY)
-            if isClean {
-                DoneMark(circle: isSelected ? Stil.onAccent : Stil.ink, tick: isSelected ? Stil.accentFill : Stil.columnDone)
-                    .frame(width: size.width, height: 24)
-                    .offset(y: size.height - 34)
+            if let markY = plan.markY {
+                DoneMark(circle: figureColor, tick: isFigureInside ? fill : Stil.column, size: 18)
+                    .frame(width: size.width, height: ColumnPlan.mark)
+                    .offset(y: markY)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -292,7 +297,7 @@ struct PultBalken: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Stil.column)
-                    Capsule().fill(on ? Stil.accentFill : Stil.ink).frame(width: geo.size.width * share)
+                    Capsule().fill(on ? Stil.accentFill : isClean ? Stil.ink : Stil.columnFill).frame(width: geo.size.width * share)
                 }
             }
             .frame(height: 12)
