@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotoCore
+import UserNotifications
 
 @main
 struct WortfangApp: App {
@@ -28,6 +29,7 @@ struct WortfangApp: App {
             UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "shotQuestion") > 0, forKey: GrundFrageView.storageKey)
         }
         AppSprache.anwenden()
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         // Ohne Adresse des Netzdienstes meldet der Kern ehrlich, dass keine Auswertung möglich ist. Ein Beispiel gibt es nur für Bildschirmfotos.
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoDaten.beispiel()))
     }
@@ -108,5 +110,15 @@ struct WortfangApp: App {
         .accessibilityLabel(T("common.back"))
         .padding(.leading, 18)
         .padding(.top, 10)
+    }
+}
+
+/// Fällige Erinnerungen auch zeigen, wenn die App gerade offen ist: iOS verschluckt sie sonst. Ohne Ton: Nachsprechen und Vorlesen laufen weiter.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list])
     }
 }
