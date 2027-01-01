@@ -13,7 +13,7 @@ enum TableRegion {
         var quoted: Bool = false
         func finish() {
             // Die App kann auf Deutsch stehen, das iPhone auf Region USA: „1,50“ läse Excel dort als 150.
-            if cell.range(of: "^-?[0-9]+,[0-9]{1,2}$", options: .regularExpression) != nil { cell = cell.replacingOccurrences(of: ",", with: ".") }
+            if cell.range(of: "^\"?-?[0-9]+,[0-9]{1,2}\"?$", options: .regularExpression) != nil { cell = cell.replacingOccurrences(of: ",", with: ".") }
             let needsQuotes: Bool = cell.contains(",") && !cell.hasPrefix("\"")
             result += needsQuotes ? "\"" + cell + "\"" : cell
             cell = ""
