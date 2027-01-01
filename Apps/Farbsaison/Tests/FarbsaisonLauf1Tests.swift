@@ -404,6 +404,20 @@ final class FarbsaisonLauf1Tests: XCTestCase {
         XCTAssertEqual(try all().first?.detected, .coolSummer)
     }
 
+    /// Haarfarbe berichtigt, Auswertung abgebrochen: Das alte Ergebnis bleibt unter den alten Angaben, die spätere Berichtigung zählt.
+    func testCancelledCorrectionDoesNotBlockTheNextOne() throws {
+        let first = try shoot(analysis(.softSummer), back: 0, picture: "bild")
+        let back = try XCTUnwrap(SelfieLog.record(analysis(.softSummer), photoHash: "bild+rot", imageHash: "bild", readings: try all(), context: context))
+        XCTAssertTrue(back.reading === first.reading)
+        XCTAssertNil(back.stored)
+        XCTAssertEqual(first.reading.photoHash, "bild+")
+        let again = try XCTUnwrap(SelfieLog.record(analysis(.softAutumn), photoHash: "bild+rot", imageHash: "bild", readings: try all(), context: context))
+        XCTAssertNil(again.stored)
+        XCTAssertEqual(try all().count, 1)
+        XCTAssertEqual(try all().first?.detected, .softAutumn)
+        XCTAssertEqual(try all().first?.photoHash, "bild+rot")
+    }
+
     func testFirstSelfieFollowsItsCorrection() throws {
         try shoot(analysis(.softSummer), back: 0, picture: "bild")
         _ = SelfieLog.record(analysis(.softAutumn), photoHash: "bild+rot", imageHash: "bild", readings: try all(), context: context)

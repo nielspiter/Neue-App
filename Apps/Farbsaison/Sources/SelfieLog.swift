@@ -25,6 +25,9 @@ enum SelfieLog {
         if let known = ColorInsights.samePicture(imageHash, in: readings) {
             // Dasselbe Foto mit berichtigten Angaben: ersetzt den alten Eintrag und zählt nicht doppelt.
             let previous = readings.first { $0 !== known && $0.date < known.date }?.type
+            // Berichtigt und dann abgebrochen: Es ist noch das alte Ergebnis. Unter den neuen Angaben gespeichert, würde es deren echte
+            // Auswertung später verdrängen.
+            if known.analysis == analysis { return Entry(reading: known, previous: previous, stored: nil, isNew: false) }
             // Was man selbst gewählt hat, bleibt gewählt. Nur beim allerersten Selfie ohne eigene Wahl gilt das neue Ergebnis.
             let valid = previous == nil && !known.differs ? nil : known.type
             known.replace(with: analysis, photoHash: photoHash, previous: valid)
