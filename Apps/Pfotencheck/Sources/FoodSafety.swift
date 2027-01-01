@@ -48,26 +48,29 @@ enum FoodSafety {
     ]
 
     /// Kleingeschriebene Suchwörter in den acht Sprachen der App. Ab 5 Zeichen genügt ein Teilwort, kürzere müssen ganz passen;
-    /// mit Leerzeichen wird die ganze Zeile durchsucht.
+    /// mit Leerzeichen wird die ganze Zeile durchsucht. Ein Leerzeichen am Ende heißt: nur als ganzes Wort („weine“ steckt in „Schweinefleisch“).
     static let keywords: [String: [String]] = [
         "xylitol": ["xylit", "xilit", "ksylit", "birkenzucker", "birch sugar", "sucre de bouleau", "azúcar de abedul", "zucchero di betulla",
                     "açúcar de bétula", "berkensuiker", "cukier brzozowy", "e967", "e 967"],
         "grapes": ["traube", "rosine", "rosien", "trockenfrücht", "trockenobst", "dried fruit", "sultanin", "korinth", "grape", "raisin", "sultana", "currant", "pasas", "uva", "uvas", "uvetta",
-                   "passas", "druif", "druiven", "rozijn", "krenten", "winogron", "rodzyn", "sułtan", "weintraube", "studentenfutter", "trail mix", "studentenhaver", "mieszanka studenck", "mélange étudiant", "christmas pudding", "mince pie", "fruit cake", "fruitcake", "panettone", "stollen", "früchtebrot", "hot cross bun"],
-        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin", "schoki", "schokki", "nutella", "brownie", "milka", "choclate", "chocolat", "rumkugel", "zartbitter", "m m", "m ms", "hershey", "snickers", "twix", "kitkat", "kit kat", "oreo", "toblerone", "ferrero", "lindt", "pralin", "kinderriegel", "kinder bueno", "mars riegel", "mars bar", "cadbury", "ritter sport", "mon chéri", "after eight", "kinderschok", "halloween candy"],
+                   "passas", "druif", "druiven", "rozijn", "krenten", "winogron", "rodzyn", "sułtan", "weintraube", "studentenfutter", "trail mix", "studentenhaver", "mieszanka studenck", "mélange étudiant", "christmas pudding", "mince pie", "fruit cake", "fruitcake", "panettone", "stollen", "früchtebrot", "hot cross bun", "uve", "weinbeere", "zibeben"],
+        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin", "schoki", "schokki", "nutella", "brownie", "milka", "choclate", "chocolat", "rumkugel", "zartbitter", "m m", "m ms", "hershey", "snickers", "twix", "kitkat", "kit kat", "oreo", "toblerone", "ferrero", "lindt", "pralin", "kinderriegel", "kinder bueno", "mars riegel", "mars bar", "cadbury", "ritter sport", "mon chéri", "after eight", "kinderschok", "halloween candy", "hagelslag"],
         "onion": ["zwiebel", "knoblauch", "knobi", "guacamole", "lauch", "porree", "onion", "garlic", "leek", "leeks", "chive", "shallot", "schalotte", "oignon",
                   "ail", "ails", "poireau", "ciboulette", "échalote", "cebolla", "ajo", "ajos", "puerro", "cebollino", "cipoll", "aglio",
-                  "porro", "porri", "cebola", "alho", "cebolinho", "uien", "knoflook", "prei", "bieslook", "cebul", "czosn", "szczypior", "uiensoep", "ajuin"],
+                  "porro", "porri", "cebola", "alho", "cebolinho", "uien", "knoflook", "prei", "bieslook", "cebul", "czosn", "szczypior", "uiensoep", "ajuin",
+                  "scallion", "scalogn", "sjalot", "szalotk", "chalota", "ciboule", "cébette", "bosui", "dymka"],
         "macadamia": ["macadamia", "makadamia", "macadâmia"],
         "lily": ["lilie", "lily", "lilies", "lys", "lirio", "azucena", "giglio", "gigli", "lírio", "lelie", "lilia", "lilium", "hemerocallis", "lilii"],
         "avocado": ["avocado", "guacamole", "avocat", "aguacate", "abacate", "awokado", "persin"],
         "caffeine": ["kaffee", "koffein", "espresso", "tee", "tees", "schwarztee", "grüntee", "coffee", "caffein", "tea", "café", "caféine", "thé",
                      "cafeín", "té", "caffè", "caffe", "tè", "cafeí", "chá", "koffie", "cafeïne", "thee", "kawa", "kawy", "kawę", "kofein",
-                     "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola", "redbull", "red bull", "monster energy", "rockstar energy", "matcha", "club mate", "pre workout"],
+                     "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola", "redbull", "red bull", "monster energy", "rockstar energy", "matcha", "club mate", "pre workout",
+                     "teas", "cafés", "thés", "tés", "chás", "cappuccino", "latte macchiato", "eistee"],
         "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "weizenbier", "starkbier", "bockbier", "glühbier", "malzbier", "altbier", "craftbier", "bierchen", "radler", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
                      "likör", "liqueur", "schnaps", "vodka", "wodka", "wódka", "whisky", "whiskey", "vin", "bière", "vino", "cerveza",
                     "birra", "vinho", "cerveja", "wijn", "wino", "piwo", "champagn", "hefeteig", "yeast dough", "bread dough", "pâte à pain",
-                    "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe", "glühwein", "punsch", "cocktail", "aperol", "prosecco", "jägermeister", "desinfektion", "sanitizer", "sanitiser", "vin chaud", "licor", "liquore", "rum", "gin"],
+                    "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe", "glühwein", "punsch", "cocktail", "aperol", "prosecco", "jägermeister", "desinfektion", "sanitizer", "sanitiser", "vin chaud", "licor", "liquore", "rum", "gin",
+                     "beers", "wines", "weine ", "vins", "vinos ", "birre", "vini", "wijnen ", "biertje", "piwa", "wina", "pizzateig", "raw dough", "pizza dough"],
         "painkiller": ["schmerzmittel", "painkiller", "antidouleur", "analgésico", "antidolorific", "pijnstiller", "przeciwbólow", "paracetamol", "paracétamol", "ibuprof", "acetaminophen", "diclofenac", "diklofenak", "naprox", "aspirin", "aspiryn",
                        "acetylsal", "tachipirin", "doliprane", "schmerztablette", "schmerzgel", "schmerzsalbe", "pain killer", "ibu", "ibus", "ibuflam", "nurofen", "voltaren", "voltarol", "thomapyrin", "ben u ron", "benuron", "apap", "advil", "motrin", "aleve", "tylenol", "panadol", "calpol", "lemsip", "efferalgan", "dafalgan", "algifor", "dolormin", "novalgin", "metamizol", "nolotil", "dalsy", "espidifen", "enantyum", "gelocatil", "brufen", "momendol", "aulin", "nimesulid", "buscofen", "ketoprofen", "codein", "codeina", "codéine", "tramadol", "tilidin", "pyralgin", "ketonal", "grippostad", "wick medinait", "wick daymed", "gripex", "neuralgin", "diclo", "diklo", "ibuprom", "mefenam"],
         "bait": ["schneckengift", "slug poison", "gift gegen", "poison contre", "veleno per", "gif tegen", "rattengift", "mäusegift", "giftköder", "rodentizid", "rat poison", "mouse poison", "rodenticide", "mort aux rats", "raticid",
@@ -108,7 +111,7 @@ enum FoodSafety {
         "es": ["mushroom": ["hongo", "hongos"], "grapes": ["pasa"], "plant": ["tejo"], "cannabis": ["porro", "porros"], "cleaner": ["pila", "pilas"], "medicine": ["pastilla"]],
         "it": ["mushroom": ["fungo"], "grapes": ["uva passa"], "painkiller": ["moment", "oki"], "plant": ["tasso"], "medicine": ["compressa"]],
         "pt": ["mushroom": ["fungo", "fungos"], "plant": ["tejo"]],
-        "fr": ["mushroom": ["champignon", "champignons"], "plant": ["if"]]
+        "fr": ["mushroom": ["champignon", "champignons"], "plant": ["if"], "lily": ["lis"]]
     ]
 
     /// Wörter, die ein Suchwort enthalten, aber etwas anderes meinen (Traubenzucker ist Glukose, ein Gartenschlauch kein Lauch). Nur dieser Teil
@@ -116,7 +119,7 @@ enum FoodSafety {
     private static let exceptions = ["grapefruit", "grapeseed", "traubenkern", "zwiebelmuster", "schlauch", "archive", "traubenzucker", "druivensuiker", "blackcurrant", "redcurrant", "koffeinfrei",
                                      "schokobraun", "schokofarb", "schokoladenbraun", "wurmtablette", "hautpilz", "champignonfrei", "haschee"]
     /// Farbe und Rasse, kein Futter.
-    private static let harmlessPhrases = ["chocolate lab", "chocolate brown", "chocolate labrador", "couleur chocolat", "color chocolate", "color cioccolato", "cor chocolate", "composta di "]
+    private static let harmlessPhrases = ["chocolate lab", "chocolate brown", "chocolate labs", "chocolate labrador", "chocolate labradors", "couleur chocolat", "color chocolate", "color cioccolato", "cor chocolate", "composta di "]
     /// Liegen einen Buchstaben neben einem Alltagswort („current“, „Kompott“, „Champignon“).
     private static let exactOnly: Set<String> = ["currant", "bateri", "kompost", "compost", "champagn"]
 
@@ -125,7 +128,11 @@ enum FoodSafety {
     /// Alle Gifte aus der festen Liste, die in den Texten vorkommen, das gefährlichste zuerst.
     static func matches(in texts: [String], species: Species, language: String = AppLang.current) -> [Toxin] {
         var joined = texts.joined(separator: " ").lowercased()
-        for phrase in harmlessPhrases { joined = joined.replacingOccurrences(of: phrase, with: " ") }
+        for phrase in harmlessPhrases where joined.contains(phrase) {
+            // Nur als ganze Wörter: „chocolate brownie“ beginnt wie „chocolate brown“ und ist Schokolade.
+            let pattern = NSRegularExpression.escapedPattern(for: phrase) + (phrase.hasSuffix(" ") ? "" : "(?!\\p{L})")
+            joined = joined.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+        }
         let tokens = joined
             .components(separatedBy: CharacterSet.letters.union(.decimalDigits).inverted)
             .map { token in exceptions.reduce(token) { $0.replacingOccurrences(of: $1, with: "") } }

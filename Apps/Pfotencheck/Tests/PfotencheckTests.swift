@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import Vision
 import PhotoCore
 @testable import Pfotencheck
@@ -882,6 +883,12 @@ final class PfotencheckTests: XCTestCase {
 
     // MARK: - Futter
 
+    /// Ist die App gerade offen, zeigt iOS eine fällige Erinnerung nur mit diesem Empfänger.
+    @MainActor
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
+    }
+
     func testToxinsAreFoundInEveryLanguage() {
         let samples: [(String, String, String)] = [
             ("de", "Schokokekse", "chocolate"), ("de", "Schmerzmittel", "painkiller"), ("de", "Schneckengift", "bait"),
@@ -896,6 +903,20 @@ final class PfotencheckTests: XCTestCase {
         for (language, text, id) in samples {
             let found = FoodSafety.matches(in: [text], species: .dog, language: language).map(\.id)
             XCTAssertTrue(found.contains(id), "\(language): \(text) -> \(found)")
+        }
+        // Mehrzahl und regionale Namen derselben Stoffe.
+        let others: [(String, String, String)] = [
+            ("en", "chocolate brownie", "chocolate"), ("en", "chocolate brownies", "chocolate"), ("it", "uve", "grapes"), ("de", "Weinbeeren", "grapes"),
+            ("en", "scallions", "onion"), ("it", "scalogno", "onion"), ("nl", "sjalotten", "onion"), ("pl", "szalotka", "onion"),
+            ("en", "two beers", "alcohol"), ("de", "Weine", "alcohol"), ("es", "vinos", "alcohol"), ("pl", "kieliszek wina", "alcohol"), ("fr", "cafés", "caffeine")
+        ]
+        for (language, text, id) in others {
+            let found = FoodSafety.matches(in: [text], species: .dog, language: language).map(\.id)
+            XCTAssertTrue(found.contains(id), "\(language): \(text) -> \(found)")
+        }
+        XCTAssertEqual(FoodSafety.matches(in: ["bouquet de lis"], species: .cat, language: "fr").map(\.id), ["lily"])
+        for (language, text) in [("de", "Schweinefleisch"), ("nl", "zwijnenvlees, zwijnen"), ("es", "huesos bovinos"), ("en", "my chocolate lab"), ("en", "chocolate brown fur")] {
+            XCTAssertEqual(FoodSafety.matches(in: [text], species: .dog, language: language).map(\.id), [], text)
         }
         XCTAssertTrue(FoodSafety.matches(in: ["por favor, arroz con pollo"], species: .dog, language: "es").isEmpty)
         XCTAssertTrue(FoodSafety.matches(in: ["looks good, chicken and rice"], species: .dog, language: "en").isEmpty)

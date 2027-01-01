@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -11,6 +12,7 @@ struct PfotencheckApp: App {
     @AppStorage(AppLang.key) private var language = ""
 
     @MainActor init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         _core = State(initialValue: AppRecipe.services())
     }
 
@@ -47,6 +49,17 @@ struct PfotencheckApp: App {
             }
         }
         .modelContainer(for: [Pet.self, HealthCheck.self])
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 
