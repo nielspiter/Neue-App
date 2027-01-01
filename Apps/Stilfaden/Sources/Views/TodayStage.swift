@@ -2,7 +2,8 @@ import PhotoCore
 import SwiftUI
 import UIKit
 
-// „Heute“ in der neuen Gestaltung: eine Aussage, darunter die Kombi groß, daneben nur Name und ein leises „Tauschen“.
+// „Heute“ in der neuen Gestaltung: eine Aussage, darunter die Kombi groß, direkt daneben Name und „Tauschen“. Kein Faden über der Kleidung:
+// Genäht wird erst, was getragen ist (`WornView`).
 // Schrift und Platz der Namen werden gemessen, nicht geschätzt: Kein Wort bricht mittendrin, kein Name liegt auf einem anderen.
 
 /// Die eine Aussage der Seite. Passt sie nicht in eine Zeile, wird sie kleiner und darf umbrechen.
@@ -110,7 +111,7 @@ struct NameFit {
             need = most
         }
         var quiet: UIFont = Self.font(side, .regular, typeSize)
-        let swapWide: CGFloat = Self.widest([swap], quiet) + Self.iconRoom(quiet)
+        let swapWide: CGFloat = Self.widest([swap], quiet) + Self.iconRoom(quiet) + 2 * Self.pad(quiet)
         let quietNeed: CGFloat = max(swapWide, Self.widest(notes, quiet)) * Self.margin
         if quietNeed > most { quiet = .systemFont(ofSize: quiet.pointSize * most / quietNeed) }
         name = big
@@ -120,6 +121,9 @@ struct NameFit {
 
     /// Platz für das Zeichen vor „Tauschen“ samt Abstand.
     static func iconRoom(_ font: UIFont) -> CGFloat { font.pointSize * 1.2 + 5 }
+
+    /// Luft links und rechts in der Kapsel; wächst und schrumpft mit der Schrift.
+    static func pad(_ font: UIFont) -> CGFloat { font.pointSize * 0.8 }
 
     static func font(_ style: UIFont.TextStyle, _ weight: UIFont.Weight, _ typeSize: DynamicTypeSize) -> UIFont {
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
@@ -140,8 +144,11 @@ struct NameFit {
         return box.height.rounded(.up) + 1
     }
 
-    /// Höhe der Zeile „Tauschen“.
-    var swapRow: CGFloat { max(small.lineHeight + 8, isCompact ? 24 : 32) }
+    /// Höhe der Kapsel „Tauschen“. Zu treffen ist die ganze Fläche samt Name.
+    var capsule: CGFloat { max(small.lineHeight + (isCompact ? 8 : 14), isCompact ? 28 : 36) }
+    /// Zwischen Name und Kapsel.
+    var capsuleGap: CGFloat { isCompact ? 2 : 6 }
+    var swapRow: CGFloat { capsule + capsuleGap }
 
     /// Höhe des Bildes neben Tasche und Zubehör.
     var picture: CGFloat { isCompact ? 40 : 64 }
@@ -157,7 +164,7 @@ struct NameFit {
     }
 
     /// Luft zwischen zwei Namen.
-    var gap: CGFloat { isCompact ? 4 : 10 }
+    var gap: CGFloat { isCompact ? 6 : 12 }
 
     /// So hoch muss die Fläche mindestens sein, damit alle Namen untereinander passen.
     func least(_ items: [StageName]) -> CGFloat {
@@ -168,12 +175,12 @@ struct NameFit {
 
 // MARK: - Plan
 
-/// Wo Figur, Namen, Faden und Nadel liegen. Die Teile selbst liegen wie überall (`StagePlan.frame`, Figur von 207 × 612).
+/// Wo Figur und Namen liegen. Die Teile selbst liegen wie überall (`StagePlan.frame`, Figur von 207 × 612).
 struct CalmPlan {
-    static let left: CGFloat = 28
-    /// Zwischen Figur und Namen; der Faden schwingt dort hinein.
-    static let gap: CGFloat = 27
-    static let right: CGFloat = 20
+    static let left: CGFloat = 20
+    /// Zwischen einem Teil und seinem Namen.
+    static let gap: CGFloat = 14
+    static let right: CGFloat = 16
     /// Kleiner wird die Fläche der Kombi nie; darunter rollt die Seite.
     static let least: CGFloat = 320
 
@@ -181,65 +188,70 @@ struct CalmPlan {
     let hem: CGFloat
     let scale: CGFloat
     let x: CGFloat
-    let labelX: CGFloat
+    /// Linke Kante je Name. Neben der schmaleren Hose rückt er heran.
+    let labelXs: [CGFloat]
     let labelWidth: CGFloat
     let heights: [CGFloat]
     let tops: [CGFloat]
-    /// Steil zwischen Figur und Namen, wenn unter den Namen kein Platz für die liegende Nadel ist.
-    let isAside: Bool
-    /// Öhr der Nadel in Maßen der Figur.
-    let eye: CGPoint
-    /// Länge der Nadel in Punkten der Fläche.
-    let length: CGFloat
 
-    var angle: Double { Self.angle(isAside) }
-    static func angle(_ aside: Bool) -> Double { aside ? -50 : -10 }
+    static func tall(_ kinds: [GarmentCategory], hem: CGFloat) -> CGFloat { hem + (kinds.contains(.shoes) ? 100 : 2) }
 
-    static func tall(_ kinds: [GarmentCategory], hem: CGFloat) -> CGFloat { hem + (kinds.contains(.shoes) ? 100 : 6) }
+    /// Rechte Kante der Hose in Maßen der Figur; `aspect` ist Breite durch Höhe des Bildes.
+    static func bottomEdge(aspect: CGFloat) -> CGFloat {
+        guard aspect > 0, let frame = StagePlan.frame(.bottom, among: [.bottom]) else { return StagePlan.size.width }
+        return frame.midX + min(frame.width, frame.height * aspect) / 2
+    }
 
-    init(_ items: [StageName], hem: CGFloat, size: CGSize, fit: NameFit) {
+    /// `bottomEdge`: rechte Kante der Hose, wenn eine dabei ist.
+    init(_ items: [StageName], hem: CGFloat, size: CGSize, fit: NameFit, bottomEdge: CGFloat? = nil) {
         let kinds: [GarmentCategory] = items.map(\.kind)
-        let hasShoes: Bool = kinds.contains(.shoes)
-        let byHeight: CGFloat = (size.height - 6) / Self.tall(kinds, hem: hem)
-        let byWidth: CGFloat = (size.width - Self.left - Self.gap - Self.right - fit.column) / StagePlan.size.width
-        let scale: CGFloat = max(min(byHeight, byWidth), 0.3)
-        let wide: CGFloat = StagePlan.size.width * scale
-        // Bleibt neben kleiner Figur viel frei, rückt sie ein wenig zur Mitte.
-        let spare: CGFloat = size.width - Self.left - wide - Self.gap - Self.right - fit.column
-        let x: CGFloat = Self.left + min(max(spare, 0) / 3, 14)
-        let labelX: CGFloat = x + wide + Self.gap
+        let byHeight: CGFloat = (size.height - 2) / Self.tall(kinds, hem: hem)
+        let room: CGFloat = size.width - Self.left - Self.gap - Self.right - fit.column
+        // Mantel und zwei Lagen Oberteile ragen links und rechts gleich weit über die Figur hinaus.
+        let over: CGFloat = kinds.filter { $0 == .top }.count > 1 ? 24 : kinds.contains(.outerwear) ? 8 : 0
+        let span: CGFloat = StagePlan.size.width + 2 * over
+        let scale: CGFloat = max(min(byHeight, room / span), 0.3)
+        let wide: CGFloat = span * scale
+        // Was frei bleibt, schiebt die Figur zur Mitte, so weit die Namen es zulassen, nie darüber hinaus.
+        let spare: CGFloat = max(room - wide, 0)
+        let middle: CGFloat = (size.width - wide) / 2
+        let start: CGFloat = max(min(Self.left + spare, middle), Self.left)
+        let x: CGFloat = start + over * scale
+        let labelX: CGFloat = start + wide + Self.gap
         let labelWidth: CGFloat = max(size.width - labelX - Self.right, 60)
         let heights: [CGFloat] = items.map { fit.height($0, width: labelWidth) }
-        let sum: CGFloat = heights.reduce(0, +) + fit.gap * CGFloat(max(items.count - 1, 0))
-
-        let lying = CGPoint(x: 225, y: hasShoes ? hem + 74 : hem - 28)
-        let needleTop: CGFloat = (lying.y - 18) * scale - 8
-        let isAside: Bool = fit.isCompact || sum > needleTop
-        let limit: CGFloat = isAside ? size.height : min(needleTop, size.height)
+        let tops: [CGFloat] = Self.places(kinds, hem: hem, scale: scale, heights: heights, gap: fit.gap, limit: size.height)
 
         self.kinds = kinds
         self.hem = hem
         self.scale = scale
         self.x = x
-        self.labelX = labelX
         self.labelWidth = labelWidth
         self.heights = heights
-        self.isAside = isAside
-        tops = Self.places(kinds, hem: hem, scale: scale, heights: heights, gap: fit.gap, limit: limit)
-        if isAside {
-            let eye = CGPoint(x: 180, y: hasShoes ? hem + 76 : hem - 14)
-            let turn = CGFloat(Self.angle(true) * Double.pi / 180)
-            let room: CGFloat = wide + Self.gap - 8 - eye.x * scale
-            self.eye = eye
-            // Der Rahmen der Nadel ist drei Punkte länger als sie selbst.
-            length = min(104 * scale, room / cos(turn) - 3)
-        } else {
-            eye = lying
-            // Die Spitze bleibt auch auf breiter Figur im Bild.
-            let turn = CGFloat(Self.angle(false) * Double.pi / 180)
-            let room: CGFloat = size.width - x - lying.x * scale - 6
-            length = min(104 * scale, room / cos(turn) - 3)
+        self.tops = tops
+        let low: CGFloat = x + Self.lowEdge(kinds, bottomEdge: bottomEdge) * scale + Self.gap
+        let isClear: Bool = !fit.isCompact && Self.isClear(kinds, tops: tops, hem: hem, scale: scale)
+        labelXs = kinds.map { isClear && Self.isLow($0) ? min(low, labelX) : labelX }
+    }
+
+    private static func isLow(_ kind: GarmentCategory) -> Bool { kind == .bottom || kind == .shoes }
+
+    /// Rechte Kante von Hose und Schuhen zusammen: Ihre Namen stehen in einer Flucht.
+    private static func lowEdge(_ kinds: [GarmentCategory], bottomEdge: CGFloat?) -> CGFloat {
+        let shoes: CGFloat = kinds.contains(.shoes) ? StagePlan.frame(.shoes, among: kinds)?.maxX ?? 0 : 0
+        let bottom: CGFloat = kinds.contains(.bottom) ? bottomEdge ?? StagePlan.size.width : 0
+        return max(shoes, bottom)
+    }
+
+    /// Die Namen von Hose und Schuhen dürfen nur heranrücken, wenn neben ihnen kein Ärmel, Mantel oder Kleid mehr liegt.
+    private static func isClear(_ kinds: [GarmentCategory], tops: [CGFloat], hem: CGFloat, scale: CGFloat) -> Bool {
+        guard !kinds.contains(where: { StagePlan.isBeside($0) }) else { return false }
+        var end: CGFloat = 0
+        for kind in kinds where !isLow(kind) {
+            let low: CGFloat = kind == .dress ? hem : StagePlan.frame(kind, among: kinds)?.maxY ?? 0
+            end = max(end, low * scale)
         }
+        return zip(kinds, tops).allSatisfy { !isLow($0.0) || $0.1 >= end }
     }
 
     /// Jeder Name auf Höhe seines Teils, in fester Reihenfolge, alle über `limit`.
@@ -278,53 +290,17 @@ struct CalmPlan {
         case .accessory: return 420
         }
     }
-
-    /// Vom Rand der Seite ins Oberteil, an der Hüfte heraus und in die Hose. Mit Schuhen führt ein zweiter Bogen zum Saum.
-    var arcs: Path {
-        let edge: CGFloat = -(x + 12) / scale
-        let isDress: Bool = kinds.contains(.dress)
-        var path = Path()
-        path.move(to: CGPoint(x: edge, y: 126))
-        path.addCurve(to: CGPoint(x: isDress ? 64 : 44, y: 118), control1: CGPoint(x: max(edge + 8, -4), y: 98), control2: CGPoint(x: 16, y: 104))
-        path.move(to: isDress ? CGPoint(x: 147, y: 206) : CGPoint(x: 154, y: 200))
-        path.addCurve(to: CGPoint(x: 147, y: 276), control1: CGPoint(x: 226, y: 190), control2: CGPoint(x: 232, y: 284))
-        guard kinds.contains(.shoes) else { return path }
-        if isDress {
-            path.move(to: CGPoint(x: 160, y: 333))
-            path.addCurve(to: CGPoint(x: 150, y: 412), control1: CGPoint(x: 232, y: 326), control2: CGPoint(x: 240, y: 396))
-        } else {
-            let from: CGFloat = 205 + (hem - 205) * 0.43
-            let to: CGFloat = hem - 34
-            path.move(to: CGPoint(x: 150, y: from))
-            path.addCurve(to: CGPoint(x: 140, y: to), control1: CGPoint(x: 236, y: from), control2: CGPoint(x: 247, y: from + (to - from) * 0.72))
-        }
-        return path
-    }
-
-    /// Aus den Schuhen oder dem Bein bis ins Öhr der Nadel.
-    var tail: Path {
-        let hasShoes: Bool = kinds.contains(.shoes)
-        let start = hasShoes ? CGPoint(x: 140, y: hem + 44) : CGPoint(x: 145, y: 205 + (hem - 205) * 0.65)
-        let first = CGPoint(x: start.x + (hasShoes ? 18 : 26), y: start.y + (hasShoes ? 42 : 32))
-        var path = Path()
-        path.move(to: start)
-        path.addCurve(to: eye, control1: first, control2: Needle.before(eye, angle: angle, by: isAside ? 24 : 40))
-        return path
-    }
 }
 
 // MARK: - Ansicht
 
-/// Die Kombi groß wie angezogen, durch sie der Faden, rechts die Namen mit „Tauschen“.
+/// Die Kombi groß wie angezogen, rechts an jedem Teil sein Name mit „Tauschen“.
 struct CalmStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     let pieces: [Garment]
     let owned: [GarmentCategory: Int]
-    /// Nur die sichtbare Seite näht.
-    let active: Bool
     let onTap: (Garment) -> Void
-    @State private var drawn: CGFloat = 1
 
     static func shown(_ pieces: [Garment]) -> [Garment] {
         Array(BodyOrder.sorted(pieces) { $0.category }.prefix(StagePlan.maxPieces))
@@ -344,24 +320,20 @@ struct CalmStage: View {
             let names: [StageName] = items.map { StageName($0, owned: owned) }
             let fit = NameFit(names, swap: T("today.swap"), width: geo.size.width, typeSize: typeSize)
             let worn: [FigurePiece] = items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) }
-            let plan = CalmPlan(names, hem: StagePlan.hemLine(of: worn), size: geo.size, fit: fit)
+            let edge: CGFloat? = worn.first(where: { $0.category == .bottom }).map { CalmPlan.bottomEdge(aspect: $0.aspect) }
+            let plan = CalmPlan(names, hem: StagePlan.hemLine(of: worn), size: geo.size, fit: fit, bottomEdge: edge)
             ZStack(alignment: .topLeading) {
                 Color.clear
                 figures(items, plan: plan)
-                Twine(line: ThreadPath(line: plan.arcs.fitted(plan.scale, x: plan.x)), width: 3.4, drawn: drawn, ends: .both).zIndex(19)
-                Twine(line: ThreadPath(line: plan.tail.fitted(plan.scale, x: plan.x)), width: 3.4, drawn: drawn, ends: .start).zIndex(20)
-                Needle(x: plan.x + plan.eye.x * plan.scale, y: plan.eye.y * plan.scale, angle: plan.angle, length: plan.length).zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
                     CalmName(garment: garment, item: names[index], fit: fit) { onTap(garment) }
                         .frame(width: plan.labelWidth, alignment: .leading)
-                        .offset(x: plan.labelX, y: plan.tops[index])
+                        .offset(x: plan.labelXs[index], y: plan.tops[index])
                         .zIndex(30)
                 }
             }
             .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: ids)
         }
-        .onChange(of: ids) { _, _ in sew() }
-        .onChange(of: active) { _, now in if now { sew() } }
     }
 
     private func figures(_ items: [Garment], plan: CalmPlan) -> some View {
@@ -390,13 +362,6 @@ struct CalmStage: View {
         .transition(.opacity)
         // Der Name rechts trägt dieselbe Handlung, darum liest VoiceOver das Bild nicht noch einmal vor.
         .accessibilityHidden(true)
-    }
-
-    /// Der Faden wird neu gezogen.
-    private func sew() {
-        guard !reduceMotion else { return }
-        drawn = 0
-        withAnimation(.easeInOut(duration: 0.3)) { drawn = 1 }
     }
 }
 
@@ -438,7 +403,10 @@ struct CalmName: View {
                 Text(only).font(Font(fit.small)).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
             } else {
                 SwapWord(font: Font(fit.small), icon: Font.system(size: fit.small.pointSize * 0.87, weight: .medium))
-                    .frame(height: fit.swapRow)
+                    .padding(.horizontal, NameFit.pad(fit.small))
+                    .frame(height: fit.capsule)
+                    .background(Tone.soft, in: Capsule())
+                    .padding(.top, fit.capsuleGap)
             }
         }
         .multilineTextAlignment(.leading)
@@ -447,7 +415,7 @@ struct CalmName: View {
     }
 }
 
-/// Zeichen und Wort, ohne Kapsel.
+/// Zeichen und Wort; die Kapsel darum gibt die Ansicht dazu.
 struct SwapWord: View {
     let font: Font
     let icon: Font
@@ -457,6 +425,6 @@ struct SwapWord: View {
             Image(systemName: "arrow.up.arrow.down").font(icon).accessibilityHidden(true)
             Text(T("today.swap")).font(font).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .foregroundStyle(Tone.muted)
+        .foregroundStyle(Tone.ink)
     }
 }

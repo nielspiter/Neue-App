@@ -47,14 +47,14 @@ final class LookVariantTests: XCTestCase {
     }
 
     /// Neue Gestaltung, übliche und volle Kombis auf iPhone Air und SE in allen normalen Schriftgrößen: Kein Wort ist breiter als seine
-    /// Spalte, kein Name liegt auf einem anderen oder auf der Nadel, alle enden in der Fläche.
+    /// Spalte, kein Name liegt auf einem anderen oder auf einem Teil, alle enden in der Fläche.
     func testCalmNamesHaveRoom() {
         let names: [GarmentCategory: String] = [
             .outerwear: "Wollmantel", .top: "Hellblaues Hemd", .dress: "Gelbes Sommerkleid", .bottom: "Dunkelblaue Chino",
             .shoes: "Lederschuhe", .bag: "Schwarze Tasche", .accessory: "Strickschal"
         ]
         let sets: [[GarmentCategory]] = [
-            [.top, .bottom], [.dress], [.dress, .shoes], [.top, .bottom, .shoes], [.outerwear, .top, .bottom], [.top, .bottom, .bag],
+            [.top, .bottom], [.dress], [.dress, .shoes], [.top, .bottom, .shoes], [.outerwear, .top, .bottom], [.top, .bottom, .bag], [.top, .top, .bottom],
             [.top, .bottom, .shoes, .bag], [.outerwear, .top, .bottom, .shoes, .bag], [.outerwear, .top, .bottom, .shoes, .bag, .accessory]
         ]
         let sizes: [DynamicTypeSize] = [.xSmall, .large, .xLarge, .xxxLarge]
@@ -74,10 +74,25 @@ final class LookVariantTests: XCTestCase {
         let fit = NameFit(items, swap: "Tauschen", width: area.width, typeSize: typeSize)
         let least: CGFloat = max(fit.least(items), CalmPlan.least)
         let size = CGSize(width: area.width, height: max(area.height, least))
-        let plan = CalmPlan(items, hem: hem, size: size, fit: fit)
+        let bottomEdge: CGFloat = CalmPlan.bottomEdge(aspect: 0.44)
+        let plan = CalmPlan(items, hem: hem, size: size, fit: fit, bottomEdge: bottomEdge)
         let note: String = "\(items.map(\.kind.rawValue)) \(area) \(typeSize) \(hem)"
         XCTAssertLessThanOrEqual(NameFit.widest(items.map(\.name), fit.name), plan.labelWidth, note)
-        XCTAssertLessThanOrEqual(plan.labelX + plan.labelWidth, area.width - CalmPlan.right + 0.01, note)
+        for (index, kind) in plan.kinds.enumerated() {
+            let left: CGFloat = plan.labelXs[index], top: CGFloat = plan.tops[index]
+            XCTAssertLessThanOrEqual(left + plan.labelWidth, area.width - CalmPlan.right + 0.01, note)
+            // Der Name steht neben allem, was auf seiner Höhe liegt.
+            for other in plan.kinds {
+                guard let frame = StagePlan.frame(other, among: plan.kinds, hem: hem) else { continue }
+                // Ein Kleid endet an seinem Saum.
+                let low: CGFloat = other == .dress ? hem : frame.maxY
+                guard top < low * plan.scale,
+                      top + plan.heights[index] > frame.minY * plan.scale else { continue }
+                let end: CGFloat = other == .bottom ? bottomEdge : frame.maxX
+                XCTAssertGreaterThanOrEqual(left, plan.x + end * plan.scale, "\(kind.rawValue) " + note)
+            }
+        }
+        XCTAssertGreaterThanOrEqual(plan.x, CalmPlan.left - 0.01, note)
         XCTAssertGreaterThanOrEqual(fit.name.pointSize, 11, note)
         var free: CGFloat = 0
         for index in plan.tops.indices {
@@ -85,13 +100,18 @@ final class LookVariantTests: XCTestCase {
             free = plan.tops[index] + plan.heights[index]
         }
         XCTAssertLessThanOrEqual(free, size.height + 0.01, note)
-        let turn = CGFloat(plan.angle * Double.pi / 180)
-        let tipX: CGFloat = plan.x + plan.eye.x * plan.scale + plan.length * cos(turn)
-        let tipY: CGFloat = plan.eye.y * plan.scale + plan.length * sin(turn)
-        XCTAssertGreaterThan(plan.length, 20, note)
-        XCTAssertLessThan(plan.eye.y * plan.scale, size.height, note)
-        XCTAssertLessThan(tipX, plan.isAside ? plan.labelX : area.width, note)
-        if !plan.isAside { XCTAssertLessThanOrEqual(free, tipY, note) }
+    }
+
+    /// Hemd und Jeans: Die Figur steht näher an der Mitte als früher (28 Punkte vom Rand), und der Name der Hose rückt an die Hose heran.
+    func testTrouserNameSitsCloseToTheTrousers() {
+        let items: [StageName] = [StageName(kind: .top, name: "Hellblaues Hemd"), StageName(kind: .bottom, name: "Dunkle Jeans")]
+        for size in [CGSize(width: 420, height: 566), CGSize(width: 375, height: 400)] {
+            let fit = NameFit(items, swap: "Tauschen", width: size.width, typeSize: .large)
+            let plan = CalmPlan(items, hem: 503, size: size, fit: fit, bottomEdge: CalmPlan.bottomEdge(aspect: 0.44))
+            XCTAssertGreaterThan(plan.x, 28)
+            XCTAssertLessThan(plan.labelXs[1], plan.labelXs[0])
+            XCTAssertEqual(plan.labelXs[0] - (plan.x + 207 * plan.scale), CalmPlan.gap, accuracy: 0.01)
+        }
     }
 
     /// Ein sehr langes Wort macht die Schrift kleiner, statt mittendrin zu brechen; „T-Shirt“ bleibt ganz.

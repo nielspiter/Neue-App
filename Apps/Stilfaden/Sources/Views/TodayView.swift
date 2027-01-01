@@ -354,7 +354,7 @@ struct TodayView: View {
         }
         // Eine Stufe unter der größten Schrift: Der Knopf bleibt einzeilig, darüber passt „Tauschen“ ganz ins Bild.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
+        .padding(.horizontal, 24).padding(.top, isBold ? 4 : 8).padding(.bottom, isBold ? 12 : 16)
         .background(Tone.page)
         .softEdge(isBold ? Self.calmEdge : StagePlan.softEdge)
     }
@@ -501,8 +501,10 @@ struct TodayView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Weicher Rand über den Knöpfen; Figur und Nadel enden darüber.
+    /// Weicher Rand über den Knöpfen; die Figur endet darüber.
     private static let calmEdge: CGFloat = 14
+    /// Zwischen Überschrift und Figur.
+    private static let calmTop: CGFloat = 6
 
     /// Eine Aussage als Überschrift, darunter die Kombi groß. Alles Weitere steht im Plus.
     @ViewBuilder
@@ -541,18 +543,18 @@ struct TodayView: View {
     private func calmLeast(_ width: CGFloat) -> CGFloat {
         let kinds: [GarmentCategory: Int] = owned
         let needs: [CGFloat] = list.map { CalmStage.least(pieces($0), owned: kinds, width: width, typeSize: typeSize) }
-        return (needs.max() ?? 0) + 10 + Self.calmEdge
+        return (needs.max() ?? 0) + Self.calmTop + Self.calmEdge
     }
 
     private var calmStage: some View {
         TabView(selection: $page) {
             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
-                CalmStage(pieces: pieces(item), owned: owned, active: page == index) { sheet = .swap($0.uid) }
+                CalmStage(pieces: pieces(item), owned: owned) { sheet = .swap($0.uid) }
                     .tag(index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .padding(.top, 10).padding(.bottom, Self.calmEdge)
+        .padding(.top, Self.calmTop).padding(.bottom, Self.calmEdge)
     }
 
     @ViewBuilder
@@ -652,22 +654,21 @@ struct TodayView: View {
 
     private func calmTitle(_ item: OutfitSuggestion) -> String {
         if wornEvent(item) != nil, !hasOpen(item) { return T("today.worn") }
+        // Als Frage, auf die „Trage ich heute“ die Antwort ist: Vorgemerkt ist noch nicht getragen.
+        if isPlanned(item), !hasOpen(item), gap(item) == nil { return T("today.plan.ask") }
         let text: String = captionText(item)
         return text.isEmpty ? T("today.share.title") : text
     }
 
-    /// Leise neben dem Hauptknopf: nur das Wort.
+    /// Ruhige zweite Taste neben dem Hauptknopf.
     private var calmNext: some View {
         let isLarge: Bool = typeSize > .xLarge
         return Button(action: next) {
-            Text(nextTitle).font(Face.strong).multilineTextAlignment(.leading)
-                .lineLimit(isLarge ? 2 : 1).minimumScaleFactor(0.75)
-                .frame(minHeight: 56)
+            Text(nextTitle).lineLimit(isLarge ? 2 : 1).minimumScaleFactor(0.75)
         }
-        .buttonStyle(TextButtonStyle())
-        .frame(width: isLarge ? 124 : nil, alignment: .leading)
+        .buttonStyle(InkButtonStyle(quiet: true, wide: isLarge))
+        .frame(width: isLarge ? 148 : nil)
         .fixedSize(horizontal: !isLarge, vertical: false)
-        .padding(.trailing, 4)
     }
 
     // MARK: Wetter nachfragen
@@ -1055,7 +1056,7 @@ struct OutfitRow: View {
     let owned: [GarmentCategory: Int]
     /// Das Bild mit dem ersten Teil, sonst die übrigen Namen: Sie beginnen erst unter dem ersten Bildschirm.
     let first: Bool
-    /// Neue Gestaltung: „Tauschen“ leise mit Zeichen, Schrift etwas begrenzt.
+    /// Neue Gestaltung: kein Faden über der Kleidung, „Tauschen“ mit Zeichen, Schrift etwas begrenzt.
     var isCalm = false
     let onSwap: (Garment) -> Void
 
@@ -1086,7 +1087,9 @@ struct OutfitRow: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Twine(line: ThreadPath(line: Self.thread(sizes.map { $0.width * factor }, in: geo.size)), width: 3.6, ends: .both)
+                if !isCalm {
+                    Twine(line: ThreadPath(line: Self.thread(sizes.map { $0.width * factor }, in: geo.size)), width: 3.6, ends: .both)
+                }
             }
         }
         .frame(height: 190)
@@ -1116,7 +1119,8 @@ struct OutfitRow: View {
             } else {
                 Button { onSwap(garment) } label: {
                     SwapWord(font: Face.body, icon: .system(.subheadline, weight: .medium))
-                        .frame(minHeight: 48).contentShape(Rectangle())
+                        .padding(.horizontal, 20).frame(minHeight: 48)
+                        .background(Tone.soft, in: Capsule()).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("today.swap") + ", " + garment.name)

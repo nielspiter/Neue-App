@@ -4,7 +4,8 @@
 Vor dem Tragen wartet die Nadel, danach hat jedes Teil einen Stich mehr. Das kann nur eine App, die den eigenen Schrank und jeden Tragetag kennt.
 
 ## Was man sieht
-- **Heute:** eine Kombi, angeordnet wie am Körper, der Faden läuft durch alle Teile. Daneben Name und „Tauschen“.
+- **Heute:** eine Kombi, angeordnet wie am Körper, daneben an jedem Teil Name und „Tauschen“. In der neuen Fassung (1.1.2027) ohne Faden und
+  Nadel: Quer über Hemd und Hose wirkten sie wie ein Darstellungsfehler. Ein Faden kreuzt auf „Heute“ keine Kleidung und ist nie angeschnitten; genäht wird beim Tragen („Getragen“).
 - **Getragen:** jedes Teil mit seiner Naht, der neue Stich steht kräftig am Ende.
 - **Vor dem Kauf:** das Teil aus dem Laden, von dem Fäden zu den Kombis mit den eigenen Sachen führen.
 - **Genäht:** Der verbindende Faden bleibt durchgehend; wo er in ein Teil geht oder herauskommt, sitzt ein kleiner Einstich mit Schatten.

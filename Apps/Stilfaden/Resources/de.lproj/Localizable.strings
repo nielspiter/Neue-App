@@ -498,6 +498,7 @@
 "today.miss.top" = "Für diesen Anlass fehlt dir noch ein passendes Oberteil.";
 "today.more" = "Mehr zu dieser Kombi";
 "today.next" = "Andere Kombi";
+"today.plan.ask" = "Heute wie geplant?";
 "today.plan.drop" = "Für heute nicht mehr vormerken";
 "today.plan.today" = "Für heute vorgemerkt";
 "today.plan.tomorrow" = "Für morgen vormerken";

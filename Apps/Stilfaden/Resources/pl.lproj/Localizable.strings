@@ -498,6 +498,7 @@
 "today.miss.top" = "Na tę okazję brakuje Ci jeszcze odpowiedniej góry.";
 "today.more" = "Więcej opcji";
 "today.next" = "Inny zestaw";
+"today.plan.ask" = "Dziś zgodnie z planem?";
 "today.plan.drop" = "Usuń z planu na dziś";
 "today.plan.today" = "Zaplanowane na dziś";
 "today.plan.tomorrow" = "Zaplanuj na jutro";

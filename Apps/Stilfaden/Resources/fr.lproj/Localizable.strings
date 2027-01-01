@@ -498,6 +498,7 @@
 "today.miss.top" = "Pour cette occasion, il vous manque encore un haut adapté.";
 "today.more" = "Plus d’options";
 "today.next" = "Autre tenue";
+"today.plan.ask" = "Comme prévu aujourd’hui ?";
 "today.plan.drop" = "Retirer du programme du jour";
 "today.plan.today" = "Prévu pour aujourd’hui";
 "today.plan.tomorrow" = "Prévoir pour demain";
