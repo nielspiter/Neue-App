@@ -24,20 +24,20 @@
 "today.week" = "Tydzień";
 "week.a11y" = "W tym tygodniu %1$@ %2$@ z %3$@";
 "routes.title" = "Domowe pętle";
-"routes.summary" = "%1$d wykryte · %2$d razy";
+"routes.summary" = "Wykryte: %1$d · przejścia: %2$d";
 "routes.all" = "Wszystkie";
 "routes.empty" = "Brak pętli. Pokonaj tę samą trasę dwa razy, a pojawi się tu z rekordem.";
 "routes.best" = "Rekord";
 "routes.last" = "ostatnio %@";
 "route.name" = "Nazwa pętli";
-"route.runs" = "%d treningów";
+"route.runs" = "Treningi: %d";
 "route.remove" = "Usuń pętlę";
 "route.remove.footer" = "Treningi zostają w historii, znika tylko pętla.";
 "rec.minimize" = "Ukryj, zapis trwa dalej";
 "rec.gps.a11y" = "Sygnał GPS %d z 3";
 "rec.recognized" = "%@ rozpoznana";
-"rec.behind.a11y" = "%d sekund za rekordem";
-"rec.ahead.a11y" = "%d sekund przed rekordem";
+"rec.behind.a11y" = "Strata do rekordu w sekundach: %d";
+"rec.ahead.a11y" = "Przewaga nad rekordem w sekundach: %d";
 "rec.legend.you" = "Ty";
 "rec.time" = "Czas";
 "rec.pace" = "Tempo";
@@ -63,7 +63,7 @@
 "sum.delete.confirm" = "Usunąć ten trening na stałe?";
 "plus.title" = "Plus";
 "history.title" = "Historia";
-"history.summary" = "%1$d treningów od %2$@";
+"history.summary" = "Treningi: %1$d od %2$@";
 "history.week" = "Tydzień";
 "history.month" = "Miesiąc";
 "history.year" = "Rok";
@@ -71,9 +71,9 @@
 "history.plusTeaser" = "Podsumowania miesięczne i roczne są w Plus: dystans, czas i pętle w miesiącu i roku. Tydzień zostaje za darmo.";
 "history.kw" = "Tydz. %d";
 "history.kwRange" = "Tydzień %1$d · %2$@ – %3$@";
-"history.units" = "%d treningów";
+"history.units" = "Treningi: %d";
 "history.free" = "Wolna trasa";
-"history.periodLine" = "%1$d treningów · czas %2$@ · %3$d na pętlach";
+"history.periodLine" = "Treningi: %1$d · czas %2$@ · na pętlach: %3$d";
 "me.goal" = "Cel tygodniowy";
 "me.goal.less" = "Zmniejsz cel";
 "me.goal.more" = "Zwiększ cel";
@@ -144,7 +144,7 @@
 
 /* Apple Health */
 "me.health.detail" = "Zapisuj tam treningi, przenoś biegi z Apple Watch i zobacz tętno";
-"me.health.imported" = "Przeniesiono %d treningów ze Zdrowia";
+"me.health.imported" = "Treningi przeniesione ze Zdrowia: %d";
 "source.health" = "Apple Zdrowie";
 
 /* Kern-Texte in Lapios Sprachen (AppConfig texts:, Schlüssel core.<kern>) */
