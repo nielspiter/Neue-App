@@ -375,31 +375,6 @@ enum DemoPhoto {
     }
 }
 
-#if DEBUG
-extension CatchAnalysis {
-    /// Sonderfälle der Fangkarte für Bildschirmfotos: `-shotFish doubt` (Art unsicher), `unknown` (Art außerhalb der Liste), `close` (die
-    /// Schätzung berührt das Schonmaß der Forelle), `noends` (Maul und Schwanzende unbekannt), `nolength` (kein Maßband im Bild).
-    mutating func applyShot(_ name: String) {
-        switch name {
-        case "doubt":
-            species.confidence = "medium"
-        case "unknown":
-            species = SpeciesInfo(speciesID: FishSpecies.other.rawValue, commonName: "Gadus morhua", latinName: "Gadus morhua", confidence: "high")
-        case "close":
-            (lengthLowCm, lengthCm, lengthHighCm) = (24, 26, 28)
-        case "noends":
-            ends = nil
-        case "nolength":
-            hasReference = false
-            (lengthLowCm, lengthCm, lengthHighCm) = (0, 0, 0)
-            ends = nil
-        default:
-            break
-        }
-    }
-}
-#endif
-
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab log`).
 @MainActor
 enum ScreenshotSupport {

@@ -695,11 +695,3 @@
 "log.filter.all" = "Tutte le specie";
 "log.deleted" = "Eliminato: %@";
 "common.undo" = "Annulla";
-"result.ask" = "%@, è giusto?";
-"result.bar.window" = "Fascia di prelievo";
-"result.bar.club" = "La tua regola";
-"result.bar.above" = "%@ sopra";
-"result.bar.short" = "%@ in meno";
-"result.bar.long" = "%@ in più";
-"result.bar.maybeShort" = "Forse troppo corto";
-"result.bar.maybeLong" = "Forse troppo lungo";

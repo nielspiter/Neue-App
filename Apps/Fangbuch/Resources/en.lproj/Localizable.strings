@@ -695,11 +695,3 @@
 "log.filter.all" = "All species";
 "log.deleted" = "%@ deleted";
 "common.undo" = "Undo";
-"result.ask" = "%@, is that right?";
-"result.bar.window" = "Harvest slot";
-"result.bar.club" = "Your rule";
-"result.bar.above" = "%@ above";
-"result.bar.short" = "%@ too short";
-"result.bar.long" = "%@ too long";
-"result.bar.maybeShort" = "May be too short";
-"result.bar.maybeLong" = "May be too long";

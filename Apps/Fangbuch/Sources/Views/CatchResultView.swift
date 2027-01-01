@@ -62,6 +62,8 @@ struct CatchResultView: View {
     @State private var editingEntry = false
     /// Große Schrift: Höhe von Zahl und Antwort unter dem Foto.
     @State private var answerHeight: CGFloat = 0
+    /// Neue Gestaltung: Höhe aller Worte unter dem Foto.
+    @State private var boldHeight: CGFloat = 0
     @State private var showsRule = false
     @State private var shareCard: Image?
     /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist. Bei einem Foto aus der Mediathek die
@@ -97,8 +99,6 @@ struct CatchResultView: View {
                 nothingFound
             } else if measuring {
                 measurePage
-            } else if isBold {
-                boldCard
             } else {
                 card
             }
@@ -116,15 +116,14 @@ struct CatchResultView: View {
                          showsBasis: !measure.isMeasured, selection: Binding(get: { species }, set: { setSpecies($0) }))
         }
         .sheet(isPresented: $editingEntry) {
-            EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note, released: isBold ? fate : nil,
-                       warning: !released && !clear ? T("result.log.keepWarning") : nil)
+            EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note)
         }
         .sheet(isPresented: $asksWhen) { WhenSheet(onDone: setMoment) }
         .sheet(isPresented: $showsRule) { RuleSheet(species: outcome.lookalike ?? species, region: $region, water: water) }
     }
 
     @ViewBuilder private var nothingFound: some View {
-        if isBold {
+        if LookVariant.shown(lookRaw) == .bold {
             BoldNoFish(image: image, tip: analysis.tip, region: region, onRetake: onRetake, onManual: onManual) { onDone(false) }
         } else {
             classicNothingFound
@@ -181,167 +180,52 @@ struct CatchResultView: View {
 
     // MARK: Neue Gestaltung
 
-    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
-    private var isSmall: Bool { FangScreen.bounds.height < 700 }
-
-    /// Foto mit Balken, darunter Länge, Art und Regel (`BoldCatchPage`). Das Urteil rechnet weiter nur `RuleCheck`.
-    private var boldCard: some View {
-        let outcome = self.outcome
-        let text = verdictText
-        let judged: FishSpecies = outcome.lookalike ?? species
-        return BoldCatchPage(image: image, ends: analysis.ends?.checked, info: lengthInfo,
-                             gauge: CatchGauge(outcome: outcome, club: club, length: lengthInfo),
-                             species: judged == .other ? speciesName : judged.title,
-                             isSettled: text.mark == .passes, isArea: outcome.verdict == .checkArea,
-                             onClose: { if hasInput { asksDiscard = true } else { onDone(false) } }) {
-            boldWords(outcome, text)
-        } more: {
-            if outcome.needsSpecies {
-                Text(T("species.notAll"))
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
-                    .padding(.bottom, 20)
-            }
-        } actions: {
-            boldActions(outcome)
-        }
-        .onChange(of: clear) { _, new in
-            if !releaseTouched { released = !new }
-        }
+    /// Derselbe Aufbau wie bisher, nur das Foto ist höher und der Fisch darin größer. Neu nur, wenn das Foto selbst misst: Länge bekannt,
+    /// Maul und Schwanzende im Bild. Sonst und bei sehr großer Schrift bleibt die bisherige Karte.
+    private var boldEnds: FishEnds? {
+        guard LookVariant.shown(lookRaw) == .bold, !large, lengthInfo.best != nil, let ends = analysis.ends?.checked else { return nil }
+        return boldReach(ends) == nil ? nil : ends
     }
 
-    /// Ist nur die Art offen, fragt die Seite danach, statt ein Urteil zu zeigen. Jedes andere Urteil steht zuerst da.
-    private func boldWords(_ outcome: RuleOutcome, _ text: VerdictText) -> some View {
-        let showsAnswer: Bool = outcome.verdict != .confirmSpecies
-        let notes: [String] = text.notes.filter { !showsAnswer || $0 != text.under }
-        return VStack(alignment: .leading, spacing: 0) {
-            if showsAnswer {
-                VerdictBlock(text: text, part: .answer) { showsRule = true }
-                    .padding(.top, isSmall ? 10 : 16)
-                    .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
-            }
-            BoldLength(info: lengthInfo, onMeasure: offersMeasure ? { openMeasure() } : nil)
-                .padding(.top, showsAnswer || isSmall ? 6 : 12)
-            boldSpecies(asks: Self.asksForSpecies(outcome))
-                .padding(.top, isSmall ? 8 : 14)
-            ForEach(notes, id: \.self) { BoldNotice(text: $0).padding(.top, isSmall ? 4 : 8) }
-            boldFacts(outcome, text, showsAnswer: showsAnswer)
-                .padding(.top, isSmall ? 10 : 16)
-        }
+    private func boldReach(_ ends: FishEnds) -> BoldPhotoMath.Reach? {
+        BoldPhotoMath.shown(image: image.size, ends: ends, info: lengthInfo, minSize: minSize, screen: FangScreen.bounds.size)
     }
 
-    /// „Bachforelle, stimmt das?“, bei Zweifel zwei bis drei Arten zur Wahl, danach die Art selbst.
-    @ViewBuilder private func boldSpecies(asks: Bool) -> some View {
-        if isDoubtful {
-            boldQuestion(T("species.choice.title"), isOpen: asks)
-            ForEach(SpeciesChoice.list(for: analysis)) { choiceRow($0) }
-            FangLink(title: T("result.species.edit")) { checksSpecies = true }
-        } else if asks {
-            boldQuestion(T("result.ask", speciesName), isOpen: true)
-        } else {
-            speciesHead
-        }
-    }
-
-    /// `isOpen`: Die Regel hängt an der Antwort. Ein Verbot gilt auch ohne sie, dann steht der Satz nicht da.
-    private func boldQuestion(_ title: String, isOpen: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(FangStyle.font(isSmall ? 20 : 24, .semibold))
-                .foregroundStyle(FangStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            if isOpen {
-                Text(T("verdict.confirmSpecies.short"))
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if isDemo { demoNote }
-        }
-    }
-
-    /// Schonzeit, Gewässer mit Verbleib und die Quelle mit dem Weg zum Amt.
-    @ViewBuilder private func boldFacts(_ outcome: RuleOutcome, _ text: VerdictText, showsAnswer: Bool) -> some View {
-        let season = CatchSeasonLine(outcome: outcome, text: text)
-        // Auf dem kleinsten iPhone steht die Schonzeit vor der Quelle im selben Absatz; läuft sie gerade, immer in eigener Zeile.
-        let joins: Bool = isSmall && !large && season?.isRunning == false
-        let lead: [String?] = [text.today, joins ? season?.sentence : nil]
+    /// Foto, dann Art und Länge, Regel, Gewässer und Verbleib. Das Foto gibt so weit nach, dass alles davon über den Knöpfen steht.
+    private func boldContent(_ ends: FishEnds) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let season, !joins { boldSeason(season) }
+            BoldHero(image: image, ends: ends, reach: boldReach(ends) ?? BoldPhotoMath.Reach(), info: lengthInfo, minSize: minSize, below: boldHeight)
+            VStack(alignment: .leading, spacing: 0) {
+                HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, tapsNumber: tapsNumber, saysMeasure: boldSaysMeasure) { speciesHead }
+                facts.padding(.horizontal, FangStyle.gutter)
+            }
+            .readsHeight($boldHeight)
+        }
+    }
+
+    /// Ist erst die Art zu bestätigen, führt nur dieser Knopf. „Nachmessen“ steht dann als Wort unter der geschätzten Länge, danach wieder als Knopf.
+    private var boldSaysMeasure: Bool { lengthInfo.span != nil && Self.asksForSpecies(outcome) }
+
+    /// Gewässer und Köder links, der Umschalter „Zurückgesetzt / Entnommen“ rechts: So bleibt darüber Platz für das Foto.
+    private var boldEntry: some View {
+        HStack(spacing: 10) {
             Button { editingEntry = true } label: {
-                BoldFactRow(title: place.isEmpty ? T("entry.empty") : place,
-                            value: T(released ? "result.log.released" : "result.log.kept"), hasChevron: true)
+                HStack(spacing: 4) {
+                    Text(place.isEmpty ? T("entry.empty") : place)
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.leading)
+                    FangChevron()
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("water.at.change"))
-            keepWarning.padding(.bottom, released || clear ? 0 : 8)
-            if origin != .camera || !moment.isHere {
-                Rectangle().fill(FangStyle.hairline).frame(height: 1)
-                whenRow
-            }
-            Rectangle().fill(FangStyle.hairline).frame(height: 1)
-            // Bei sehr großer Schrift steht die Quelle schon bei der Antwort, dann folgt nur der Weg zum Amt.
-            boldSource(lead: lead.compactMap { $0 }, source: large && showsAnswer ? nil : text.source)
-                .padding(.top, isSmall ? 8 : 12)
-        }
-    }
-
-    @ViewBuilder private func boldSeason(_ season: CatchSeasonLine) -> some View {
-        if let dates = season.dates {
-            BoldFactRow(title: T("result.rules.season"), value: dates, valueTint: season.isRunning ? FangStyle.bad : FangStyle.sub,
-                        isStrong: season.isRunning)
-                .accessibilityElement(children: .combine)
-        } else {
-            Text(season.sentence)
-                .font(FangStyle.font(17))
-                .foregroundStyle(FangStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
-        }
-    }
-
-    /// „… verglichen am …, ohne Gewähr. Beim Amt prüfen“. Der ganze Absatz öffnet die Regel.
-    private func boldSource(lead: [String], source: String?) -> some View {
-        let first: Text = Text(verbatim: lead.map { $0 + ". " }.joined()).foregroundColor(FangStyle.ink)
-        let ended: String = source.map { $0.hasSuffix(".") ? $0 + " " : $0 + ". " } ?? ""
-        let origin: Text = Text(verbatim: ended).foregroundColor(FangStyle.sub)
-        let link: Text = Text(verbatim: T("verdict.rule").glued).foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
-        let whole: Text = first + origin + link
-        return Button { showsRule = true } label: {
-            whole
-                .font(FangStyle.font(15))
-                .lineSpacing(1)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("verdict.rule"))
-    }
-
-    /// Ein voller Knopf für den nächsten Schritt, darunter „Andere Art“ und „Ins Fangbuch“.
-    @ViewBuilder private func boldActions(_ outcome: RuleOutcome) -> some View {
-        let asksSpecies: Bool = Self.asksForSpecies(outcome)
-        let asksMeasure: Bool = Self.asksForMeasure(outcome, length: lengthInfo)
-        if asksSpecies {
-            // Immer über das Art-Blatt: Dort steht vor dem Bestätigen, dass die App nicht alle geschützten Arten kennt.
-            Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangPrimaryButtonStyle())
-        } else if asksMeasure {
-            Button(T("result.measure.action"), action: openMeasure).buttonStyle(FangPrimaryButtonStyle())
-        } else {
-            Button(T("result.save.short"), action: save).buttonStyle(FangPrimaryButtonStyle())
-        }
-        if asksSpecies || asksMeasure {
-            FangStack(spacing: large ? 0 : 12) {
-                Button(T("result.species.other")) { checksSpecies = true }.buttonStyle(FangTextButtonStyle())
-                Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
-            }
+            FateSwitch(released: fate).frame(width: 224)
         }
     }
 
@@ -362,10 +246,14 @@ struct CatchResultView: View {
                     .padding(.top, 4)
             }
             FangActionPage(holds: true) {
-                VStack(alignment: .leading, spacing: 0) {
-                    picture
-                    if large { largeTop } else { top }
-                    facts.padding(.horizontal, FangStyle.gutter)
+                if let boldEnds {
+                    boldContent(boldEnds)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        picture
+                        if large { largeTop } else { top }
+                        facts.padding(.horizontal, FangStyle.gutter)
+                    }
                 }
             } actions: {
                 actions
@@ -414,6 +302,10 @@ struct CatchResultView: View {
     /// Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
     private var showsMinimum: Bool {
         guard !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
+        if let ends = boldEnds {
+            guard let minimum = PhotoMinimum(info: lengthInfo, minSize: minSize) else { return false }
+            return minimum.share <= (boldReach(ends)?.last ?? 1)
+        }
         if let ends = measuredEnds { return showsMinimumLine(ends) }
         return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight).plan.label != .none
     }
@@ -596,14 +488,18 @@ struct CatchResultView: View {
 
     /// Schonzeit mit Datum und der Weg zum Amt, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let isBold: Bool = boldEnds != nil
+        // Auf dem kleinsten iPhone rückt alles etwas zusammen, damit es über den beiden Knöpfen steht.
+        let isSmall: Bool = FangScreen.bounds.height < 700
+        let boldGap: CGFloat = isSmall ? 10 : 16
+        return VStack(alignment: .leading, spacing: 0) {
             if isDoubtful { speciesChoices }
-            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
-                .padding(.top, large ? 0 : 8)
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
-            entryRow
+            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, isAiry: isBold) { showsRule = true }
+                .padding(.top, large ? 0 : (isBold ? boldGap : 8))
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? boldGap : 4)
+            if isBold { boldEntry.padding(.top, isSmall ? 6 : 10) } else { entryRow }
             if origin != .camera || !moment.isHere { whenRow }
-            FateSwitch(released: fate).padding(.top, 12)
+            if !isBold { FateSwitch(released: fate).padding(.top, 12) }
             keepWarning
         }
         .onChange(of: clear) { _, new in

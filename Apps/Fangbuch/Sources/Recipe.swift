@@ -117,9 +117,6 @@ enum AppRecipe {
         demo.handling = T(isTrout ? "demo.handling" : "demo.handling.fish")
         demo.funFact = ""
         demo.tip = T("demo.tip")
-        #if DEBUG
-        demo.applyShot(UserDefaults.standard.string(forKey: "shotFish") ?? "")
-        #endif
         return (try? JSONEncoder().encode(demo)) ?? data
     }
 
