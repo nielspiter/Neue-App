@@ -453,3 +453,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Runde 26 (ungetestet): Preiswacht, Startbahn, Entdeckerfuchs mit neuer Hauptseite; Entwürfe auf claude/entwuerfe-spitze, runde21. Entdeckerfuchs: Text „oft richtig“ über die KI in 8 Sprachen entfernt.
 - Heimtunnel `texte/gen_strings.py` nicht laufen lassen: vier neue Texte stehen nur in den .strings.
 - Gesperrt fürs Hochladen: Lichtung, Laechelcheck (möglicher Startabsturz; Prüflauf mit Absturzbericht wartet).
+
+## Nachtrag 1.1.2027, 1:35 Uhr Wien
+
+- Blindvergleiche am Gerät (neu:heute): Verabredet 7,8:6,9, Blattkunde 7,7:5,8, Wandklar 7,7:6,6, Menuewahl 7,6:6,6, Autolupe 7,5:7,2 (je 3:0), Rasenrat 7,0:6,7 (2:1). Lichtprobe verliert 7,6:7,8 (0:3) und ist zurückgenommen. Jetzt 30 Apps mit gewonnener neuer Seite.
+- Strenge Noten neu: Verabredet 7,7, Blattkunde 7,7, Wandklar 7,4, Autolupe 7,2, Menuewahl 7,0, Rasenrat 6,75. Außer Verabredet alle nachgebessert (Runde 30, ungetestet).
+- **Absturz Laechelcheck geklärt** (Absturzbericht aus dem Prüflauf): `.task { … check.photo }` las einen gelöschten SwiftData-Datensatz. Lehre für alle Apps: zu Beginn jeder Aufgabe und nach jedem `await` prüfen, ob der Datensatz noch lebt (`isGone`: `isDeleted || (modelContext == nil && persistentModelID.storeIdentifier != nil)`), oder den Wert vor dem Warten lesen. In 19 Apps abgesichert, Runde 31 testet.
+- Wartende Tests mit 2 Sekunden Frist scheitern auf vollen GitHub-Rechnern: Frist 15 Sekunden.
