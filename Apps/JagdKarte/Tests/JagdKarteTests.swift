@@ -84,6 +84,9 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(lines.first { $0.sex == .male }?.count, 2)
         let csv = Tally.csv(title: "T", lines: lines)
         XCTAssertTrue(csv.hasSuffix(";;;4"))
+        // Der Name des Reviers ist eigener Text.
+        XCTAssertTrue(Tally.csv(title: "Wald; \"Nord\", 2026/27", lines: lines).hasPrefix("\"Wald; \"\"Nord\"\", 2026/27\"\n"))
+        XCTAssertTrue(Tally.csv(title: "=1+1", lines: lines).hasPrefix("'=1+1\n"))
         XCTAssertEqual(Tally.perFacility([nil, UUID(uuidString: "00000000-0000-0000-0000-000000000001"), UUID(uuidString: "00000000-0000-0000-0000-000000000001")]).values.first, 2)
         XCTAssertFalse(GameName.name(.reh, .male, .adult).isEmpty)
         XCTAssertNotEqual(GameName.name(.schwarzwild, .male, .adult), GameName.name(.schwarzwild, .female, .adult))

@@ -296,9 +296,17 @@ enum Tally {
         }
     }
 
+    /// Eigener Text in einer Zelle, hier der Name des Reviers: Ein Semikolon darin teilt die Zeile nicht, und nichts wird als Formel gerechnet.
+    private static func field(_ text: String) -> String {
+        let isFormula = text.first.map { "=+-@".contains($0) } ?? false
+        let safe = isFormula ? "'" + text : text
+        guard safe.contains(where: { $0 == ";" || $0 == "\"" || $0.isNewline }) else { return safe }
+        return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
     /// Streckenliste als CSV (Semikolon, für Tabellen in deutscher Einstellung). Vorlage für die Meldung, keine Meldung.
     static func csv(title: String, lines: [Line]) -> String {
-        var out = [title, "\(T("csv.species"));\(T("csv.sex"));\(T("csv.age"));\(T("csv.count"))"]
+        var out = [field(title), "\(T("csv.species"));\(T("csv.sex"));\(T("csv.age"));\(T("csv.count"))"]
         for l in lines {
             out.append("\(l.species.title);\(l.sex.title);\(l.age.title(for: l.species));\(l.count)")
         }

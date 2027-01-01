@@ -19,6 +19,8 @@ extension ModelContext {
     func deleteAfterDismiss(_ model: some PersistentModel, focus: MapFocus) {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(500))
+            // Zweiter Tipp auf „Löschen“: Der Eintrag ist schon weg.
+            guard !model.isGone else { return }
             self.delete(model)
             if !self.saveOrRestore() { focus.reportNotSaved() }
         }

@@ -630,12 +630,14 @@ struct LogView: View {
     }
 
     /// `copy`: gleicher Eintrag außerhalb der Datenbank. „Rückgängig“ setzt davon eine frische Abschrift ein, damit es auch ein zweites Mal geht.
-    private func remove<Entry: PersistentModel>(_ item: Entry, name: String, copy: @escaping (Entry) -> Entry) {
-        let kept = copy(item)
+    private func remove<Entry: PersistentModel>(_ item: Entry, name: @autoclosure () -> String, copy: @escaping (Entry) -> Entry) {
+        // Zweiter Tipp, während die Zeile noch verschwindet: Einen gelöschten Eintrag zu lesen, bräche die App ab.
+        guard !item.isGone else { return }
+        let kept = copy(item), title = name()
         animated {
             context.delete(item)
             guard context.saveOrRestore() else { focus.reportNotSaved(); return }
-            undo = UndoStep(name: name) {
+            undo = UndoStep(name: title) {
                 context.insert(copy(kept))
                 return context.saveOrRestore()
             }

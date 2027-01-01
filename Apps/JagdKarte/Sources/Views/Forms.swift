@@ -744,8 +744,11 @@ struct HarvestForm: View {
 
     private func loadPhoto(_ item: PhotosPickerItem) async {
         loadingPhoto = true
-        defer { loadingPhoto = false }
+        // Inzwischen ein anderes Foto gewählt: Dann lädt jenes noch.
+        defer { if photoItem == nil || photoItem == item { loadingPhoto = false } }
         let raw = try? await item.loadTransferable(type: Data.self)
+        // Ein spät fertiges altes Foto ersetzt weder das neue noch ein entferntes.
+        guard photoItem == item else { return }
         // Verkleinert und ohne Kameradaten: ein 48-Megapixel-Foto würde sonst jeden Eintrag um viele Megabyte vergrößern.
         guard let raw, let image = ImagePrep.downsampled(data: raw, maxSide: 2000), let jpeg = image.jpegData(compressionQuality: 0.8) else {
             photoFailed = true
