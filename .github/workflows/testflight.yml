@@ -156,7 +156,8 @@ jobs:
           if ! hochladen "$RUNNER_TEMP/$APP.xcarchive"; then
             # Nur wenn es schon an der Signierung scheiterte (nichts hochgeladen): wie früher ohne Berechtigungen, mit Warnung.
             if grep -qiE "provisioning profile|capabilit|No profiles|doesn.t (include|support)" "$RUNNER_TEMP/hoch.txt" && ! grep -qiE "Upload limit|upload succeeded|Uploaded" "$RUNNER_TEMP/hoch.txt"; then
-              echo "::warning::$APP: Berechtigungen ließen sich nicht signieren, Testversion ohne Health, Widget-Daten oder Teilen."
+              echo "::warning::$APP: Berechtigungen ließen sich nicht signieren, Testversion ohne App-Gruppe (Widget-Daten, Teilen)."
+              (cd "Apps/$APP" && OHNE_GRUPPE=1 python3 "$GITHUB_WORKSPACE/_werkzeug/scripts/archiv_berechtigungen.py" "$APP" "$RUNNER_TEMP/ohne.xcarchive" "$APPLE_TEAM_ID")
               hochladen "$RUNNER_TEMP/ohne.xcarchive"
             else
               exit 1

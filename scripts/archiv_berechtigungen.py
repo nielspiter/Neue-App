@@ -41,6 +41,9 @@ for huelle in sorted(huellen, key=lambda p: (-p.count("/"), p)):
         text = open(datei, encoding="utf-8").read()
         text = text.replace("$(AppIdentifierPrefix)", team + ".").replace("$(TeamIdentifierPrefix)", team + ".")
         werte = plistlib.loads(text.encode())
+        if os.environ.get("OHNE_GRUPPE"):
+            # Die App-Gruppe muss einmal von Hand im Entwicklerkonto stehen; der Schlüssel darf sie nicht anlegen.
+            werte.pop("com.apple.security.application-groups", None)
         ziel = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "ber.plist")
         plistlib.dump(werte, open(ziel, "wb"))
         befehl += ["--entitlements", ziel, "--generate-entitlement-der"]
