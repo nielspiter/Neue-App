@@ -181,6 +181,8 @@
 "report.seal.ok" = "Unverändert seit Speicherung, %ld Einträge";
 "report.seal.hash" = "Prüfsumme %@";
 "report.preparing" = "PDF wird vorbereitet …";
+"report.failed" = "PDF oder Tabelle konnte nicht erstellt werden. Bitte prüfen Sie den freien Speicherplatz und versuchen Sie es noch einmal.";
+"report.retry" = "Erneut versuchen";
 "more.since.none" = "Noch keine Einträge";
 "more.vehicle.switch" = "Fahrzeug wechseln oder bearbeiten";
 "more.plate.add" = "Kennzeichen eintragen";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld Fahrten aus der Sicherung eingelesen.";
 "backup.restore.done.one" = "%ld Fahrt aus der Sicherung eingelesen.";
 "backup.restore.bad" = "Diese Datei ist keine gültige Kilovia-Sicherung oder wurde verändert. Ihr Buch ist unverändert.";
+"backup.restore.unopened" = "Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, laden Sie sie in „Dateien“ zuerst auf das iPhone. Ihr Buch ist unverändert.";
 "setup.plate.example" = "B AB 123";
 "demo.adviser" = "Steuerbüro Lenz";
 "demo.correction" = "Tacho falsch abgelesen";

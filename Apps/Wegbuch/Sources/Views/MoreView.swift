@@ -395,10 +395,20 @@ struct BackupView: View {
 
     /// Gewählte Datei lesen und prüfen. Steht schon etwas im Buch, erst nachfragen.
     private func readBackup(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            backupMessage = T("backup.restore.unopened")
+            Haptics.warning()
+            return
+        }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url), let found = ReportBuilder.readBackup(data) else {
+        // Nicht lesbar (etwa noch in iCloud) heißt nicht „keine gültige Sicherung“.
+        guard let data = try? Data(contentsOf: url) else {
+            backupMessage = T("backup.restore.unopened")
+            Haptics.warning()
+            return
+        }
+        guard let found = ReportBuilder.readBackup(data) else {
             backupMessage = T("backup.restore.bad")
             Haptics.warning()
             return
@@ -430,6 +440,8 @@ struct VehiclesView: View {
         WegPage(T("more.vehicles"), lead: .back, onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(store.vehicles) { vehicle in row(vehicle) }
+                // „Wieder nutzen“ steht auch im Buch; ließ es sich dort nicht festhalten, bleibt das Fahrzeug stillgelegt.
+                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.top, 10) }
                 Text(T("vehicle.footer")).wegNote().padding(.top, 14)
             }
             .wegMargin()

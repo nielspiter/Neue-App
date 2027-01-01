@@ -181,6 +181,8 @@
 "report.seal.ok" = "Unaltered since saving, %ld entries";
 "report.seal.hash" = "Checksum %@";
 "report.preparing" = "Preparing PDF …";
+"report.failed" = "The PDF or table could not be created. Please check your free storage and try again.";
+"report.retry" = "Try again";
 "more.since.none" = "No entries yet";
 "more.vehicle.switch" = "Switch or edit vehicle";
 "more.plate.add" = "Add licence plate";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld trips restored from the backup.";
 "backup.restore.done.one" = "%ld trip restored from the backup.";
 "backup.restore.bad" = "This file is not a valid Kilovia backup or has been altered. Your logbook is unchanged.";
+"backup.restore.unopened" = "The file could not be opened. If it is still in iCloud, download it to the iPhone in Files first. Your logbook is unchanged.";
 "setup.plate.example" = "AB12 CDE";
 "demo.adviser" = "Lenz Accounting";
 "demo.correction" = "Odometer misread";

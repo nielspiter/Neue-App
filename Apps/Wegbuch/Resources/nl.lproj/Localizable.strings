@@ -181,6 +181,8 @@
 "report.seal.ok" = "Ongewijzigd sinds het opslaan, %ld regels";
 "report.seal.hash" = "Controlesom %@";
 "report.preparing" = "Pdf wordt voorbereid …";
+"report.failed" = "De pdf of de tabel kon niet worden gemaakt. Controleer de vrije opslagruimte en probeer het opnieuw.";
+"report.retry" = "Opnieuw proberen";
 "more.since.none" = "Nog geen regels";
 "more.vehicle.switch" = "Voertuig wisselen of bewerken";
 "more.plate.add" = "Kenteken invullen";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld ritten teruggezet uit de back-up.";
 "backup.restore.done.one" = "%ld rit teruggezet uit de back-up.";
 "backup.restore.bad" = "Dit bestand is geen geldige Kilovia-back-up of is gewijzigd. Je logboek is niet veranderd.";
+"backup.restore.unopened" = "Het bestand kon niet worden geopend. Staat het nog in iCloud, download het dan eerst naar je iPhone in Bestanden. Je logboek is niet veranderd.";
 "setup.plate.example" = "AB-123-C";
 "demo.adviser" = "Kantoor Lenz";
 "demo.correction" = "Stand verkeerd afgelezen";

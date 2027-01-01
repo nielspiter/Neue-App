@@ -181,6 +181,8 @@
 "report.seal.ok" = "Invariato dal salvataggio, %ld voci";
 "report.seal.hash" = "Checksum %@";
 "report.preparing" = "Preparazione PDF …";
+"report.failed" = "Non è stato possibile creare il PDF o la tabella. Controlla lo spazio libero e riprova.";
+"report.retry" = "Riprova";
 "more.since.none" = "Ancora nessuna voce";
 "more.vehicle.switch" = "Cambia o modifica veicolo";
 "more.plate.add" = "Aggiungi targa";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld viaggi ripristinati dal backup.";
 "backup.restore.done.one" = "%ld viaggio ripristinato dal backup.";
 "backup.restore.bad" = "Questo file non è un backup Kilovia valido o è stato alterato. Il tuo registro non è cambiato.";
+"backup.restore.unopened" = "Non è stato possibile aprire il file. Se è ancora su iCloud, scaricalo prima sull'iPhone in File. Il tuo registro non è cambiato.";
 "setup.plate.example" = "AB 123 CD";
 "demo.adviser" = "Studio Lenz";
 "demo.correction" = "Lettura sbagliata";

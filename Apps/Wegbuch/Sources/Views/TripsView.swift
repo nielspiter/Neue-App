@@ -457,6 +457,8 @@ struct TripDetailView: View {
             if !trip.deleted {
                 MeasureCheckButton(trip: trip)
                 confirmStands(trip)
+                // Ließ sich eine Bestätigung nicht ins Buch schreiben.
+                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.vertical, 8) }
             }
             if byLocation { WegLine(T("field.km.gps"), TripText.km(trip)) }
             WegLine(T("field.purpose"), trip.deleted ? T("trip.deleted") : trip.purpose.map { T($0.titleKey) } ?? T("report.open"))

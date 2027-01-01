@@ -181,6 +181,8 @@
 "report.seal.ok" = "Inchangé depuis l'enregistrement, %ld entrées";
 "report.seal.hash" = "Somme de contrôle %@";
 "report.preparing" = "Préparation du PDF …";
+"report.failed" = "Le PDF ou le tableau n'a pas pu être créé. Vérifiez l'espace libre et réessayez.";
+"report.retry" = "Réessayer";
 "more.since.none" = "Aucune entrée";
 "more.vehicle.switch" = "Changer ou modifier le véhicule";
 "more.plate.add" = "Ajouter l'immatriculation";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld trajets restaurés depuis la sauvegarde.";
 "backup.restore.done.one" = "%ld trajet restauré depuis la sauvegarde.";
 "backup.restore.bad" = "Ce fichier n'est pas une sauvegarde Kilovia valable ou a été modifié. Votre carnet n'a pas changé.";
+"backup.restore.unopened" = "Le fichier n'a pas pu être ouvert. S'il est encore dans iCloud, téléchargez-le d'abord sur l'iPhone dans Fichiers. Votre carnet n'a pas changé.";
 "setup.plate.example" = "AB-123-CD";
 "demo.adviser" = "Cabinet Lenz";
 "demo.correction" = "Compteur mal lu";

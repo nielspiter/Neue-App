@@ -181,6 +181,8 @@
 "report.seal.ok" = "Sin cambios desde que se guardó, %ld entradas";
 "report.seal.hash" = "Suma de control %@";
 "report.preparing" = "Preparando PDF …";
+"report.failed" = "No se pudo crear el PDF o la tabla. Comprueba el espacio libre e inténtalo de nuevo.";
+"report.retry" = "Reintentar";
 "more.since.none" = "Sin entradas aún";
 "more.vehicle.switch" = "Cambiar o editar vehículo";
 "more.plate.add" = "Añadir matrícula";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld viajes recuperados de la copia.";
 "backup.restore.done.one" = "%ld viaje recuperado de la copia.";
 "backup.restore.bad" = "Este archivo no es una copia válida de Kilovia o fue alterado. Tu libro no ha cambiado.";
+"backup.restore.unopened" = "No se pudo abrir el archivo. Si sigue en iCloud, descárgalo primero al iPhone en Archivos. Tu libro no ha cambiado.";
 "setup.plate.example" = "1234 BCD";
 "demo.adviser" = "Asesoría Lenz";
 "demo.correction" = "Lectura equivocada";

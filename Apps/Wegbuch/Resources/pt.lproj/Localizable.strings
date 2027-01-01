@@ -181,6 +181,8 @@
 "report.seal.ok" = "Inalterado desde que foi guardado, %ld registos";
 "report.seal.hash" = "Soma de controlo %@";
 "report.preparing" = "A preparar PDF …";
+"report.failed" = "Não foi possível criar o PDF ou a tabela. Verifique o espaço livre e tente novamente.";
+"report.retry" = "Tentar novamente";
 "more.since.none" = "Ainda sem registos";
 "more.vehicle.switch" = "Mudar ou editar veículo";
 "more.plate.add" = "Adicionar matrícula";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "%ld viagens repostas a partir da cópia.";
 "backup.restore.done.one" = "%ld viagem reposta a partir da cópia.";
 "backup.restore.bad" = "Este ficheiro não é uma cópia válida do Kilovia ou foi alterado. O seu livro não mudou.";
+"backup.restore.unopened" = "Não foi possível abrir o ficheiro. Se ainda estiver no iCloud, descarregue-o primeiro para o iPhone em Ficheiros. O seu livro não mudou.";
 "setup.plate.example" = "AA 12 BB";
 "demo.adviser" = "Contabilidade Lenz";
 "demo.correction" = "Leitura errada";

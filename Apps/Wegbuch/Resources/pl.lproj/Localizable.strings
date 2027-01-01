@@ -181,6 +181,8 @@
 "report.seal.ok" = "Bez zmian od zapisania, wpisy: %ld";
 "report.seal.hash" = "Suma kontrolna %@";
 "report.preparing" = "Przygotowanie PDF …";
+"report.failed" = "Nie udało się utworzyć pliku PDF lub tabeli. Sprawdź wolne miejsce i spróbuj ponownie.";
+"report.retry" = "Spróbuj ponownie";
 "more.since.none" = "Brak wpisów";
 "more.vehicle.switch" = "Zmień lub edytuj pojazd";
 "more.plate.add" = "Dodaj numer rejestracyjny";
@@ -356,6 +358,7 @@
 "backup.restore.done" = "Przywrócone przejazdy: %ld.";
 "backup.restore.done.one" = "Przywrócone przejazdy: %ld.";
 "backup.restore.bad" = "Ten plik nie jest prawidłową kopią Kilovii lub został zmieniony. Twoja ewidencja pozostała bez zmian.";
+"backup.restore.unopened" = "Nie udało się otworzyć pliku. Jeśli jest jeszcze w iCloud, najpierw pobierz go na iPhone'a w aplikacji Pliki. Twoja ewidencja pozostała bez zmian.";
 "setup.plate.example" = "WA 12345";
 "demo.adviser" = "Biuro Lenz";
 "demo.correction" = "Błędny odczyt licznika";

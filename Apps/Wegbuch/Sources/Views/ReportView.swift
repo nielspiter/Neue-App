@@ -30,6 +30,8 @@ struct ReportView: View {
     var openTab: (String) -> Void = { _ in }
     @State private var pdfURL: URL?
     @State private var csvURL: URL?
+    /// PDF oder Tabelle ließ sich nicht schreiben (Speicher voll).
+    @State private var filesFailed = false
     @State private var isVisible = false
     /// Freier Zeitraum: Vorjahr oder von–bis.
     @State private var custom: ReportBuilder.Period?
@@ -133,9 +135,8 @@ struct ReportView: View {
     }
 
     private func select(_ next: ReportChoice) {
+        // Die Dateien erneuert `onChange`. Hier geleert, blieben sie beim zweiten Tipp auf denselben Zeitraum für immer „in Vorbereitung“.
         choice = next
-        pdfURL = nil
-        csvURL = nil
         Haptics.tick()
     }
 
@@ -145,6 +146,7 @@ struct ReportView: View {
         let facts = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval, checks: store.checks)
         pdfURL = ReportBuilder.file(ReportBuilder.pdf(store: store, vehicle: vehicle, period: period), name: fileName(period, "pdf"))
         csvURL = ReportBuilder.file(ReportBuilder.csvFile(facts: facts, vehicle: vehicle), name: fileName(period, "csv"))
+        filesFailed = pdfURL == nil || csvURL == nil
     }
 
     // MARK: Zeitraum
@@ -306,20 +308,28 @@ struct ReportView: View {
     /// Steht direkt unter der Liste dessen, was fehlt, damit niemand ein lückenhaftes PDF für vollständig hält.
     private var shareButtons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            if let pdfURL {
-                ShareLink(item: pdfURL) { Text(T("report.share.pdf")) }
-                    .buttonStyle(WegButtonStyle())
-            } else {
-                Button(T("report.preparing")) {}
-                    .buttonStyle(WegButtonStyle())
-                    .disabled(true)
+        return VStack(alignment: .leading, spacing: 10) {
+            if filesFailed { Text(T("report.failed")).wegNote(W.danger) }
+            layout {
+                if let pdfURL {
+                    ShareLink(item: pdfURL) { Text(T("report.share.pdf")) }
+                        .buttonStyle(WegButtonStyle())
+                } else if filesFailed {
+                    Button(T("report.retry"), action: prepareFiles)
+                        .buttonStyle(WegButtonStyle())
+                } else {
+                    Button(T("report.preparing")) {}
+                        .buttonStyle(WegButtonStyle())
+                        .disabled(true)
+                }
+                if let csvURL {
+                    ShareLink(item: csvURL) { Text(T("report.share.csv")) }
+                        .buttonStyle(WegButtonStyle(kind: .soft))
+                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 126)
+                }
             }
-            if let csvURL {
-                ShareLink(item: csvURL) { Text(T("report.share.csv")) }
-                    .buttonStyle(WegButtonStyle(kind: .soft))
-                    .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 126)
-            }
+            // Nur die Tabelle fehlt: Das PDF bleibt teilbar.
+            if filesFailed, pdfURL != nil { WegTextButton(title: T("report.retry"), action: prepareFiles) }
         }
     }
 
