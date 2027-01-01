@@ -10,6 +10,8 @@ struct HausrundeApp: App {
     /// Stand des Einstiegs im Kern: 0 = Fragebogen, 1 = Plan, 2 = fertig. Den Fragebogen zeigt Lapio selbst (Hausschrift).
     @AppStorage("core.stage") private var stage = 0
 
+    init() { OpenAppReminders.start() }
+
     var body: some Scene {
         WindowGroup {
             // Preise, Tage und Kern-Texte folgen der Sprache in Lapio, auch gleich nach einem Wechsel.
