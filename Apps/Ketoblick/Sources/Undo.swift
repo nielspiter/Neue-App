@@ -22,10 +22,13 @@ final class UndoCenter {
         offer = Offer(text: text, restore: restore)
     }
 
-    /// Klappt das Zurückholen nicht, bleibt das Angebot stehen.
-    func undo() {
-        guard let current = offer, current.restore() else { return }
+    /// `false`: Das Zurückholen ließ sich nicht speichern. Dann bleibt das Angebot stehen, und die Leiste sagt es.
+    @discardableResult
+    func undo() -> Bool {
+        guard let current = offer else { return true }
+        guard current.restore() else { return false }
         clear()
+        return true
     }
 
     func clear() { offer = nil }

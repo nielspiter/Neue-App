@@ -40,6 +40,17 @@ final class UndoTests: XCTestCase {
         XCTAssertNil(undo.offer)
     }
 
+    /// Voller Speicher: Die Leiste erfährt davon, und die Mahlzeit lässt sich später noch zurückholen.
+    func testFailedUndoIsReportedAndStaysOffered() {
+        let undo = UndoCenter()
+        undo.propose("Omelett") { false }
+        XCTAssertFalse(undo.undo())
+        XCTAssertNotNil(undo.offer)
+        undo.propose("Omelett") { true }
+        XCTAssertTrue(undo.undo())
+        XCTAssertNil(undo.offer)
+    }
+
     func testDayClockMovesOn() {
         var now = Date(timeIntervalSince1970: 1_800_000_000)
         let clock = DayClock(source: { now })

@@ -4,6 +4,7 @@ import PhotoCore
 /// Über den unteren Knöpfen: was gerade gelöscht wurde und „Rückgängig“. Läuft nicht ab; das Kreuz nimmt es weg.
 struct UndoBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var failed = false
     private var undo: UndoCenter { .shared }
 
     var body: some View {
@@ -16,6 +17,7 @@ struct UndoBar: View {
         }
         .clipped()
         .animation(.easeOut(duration: 0.25), value: undo.offer?.id)
+        .saveFailedAlert($failed)
     }
 
     private func bar(_ text: String) -> some View {
@@ -51,7 +53,7 @@ struct UndoBar: View {
     private var undoButton: some View {
         Button(T("undo.action")) {
             Haptics.tick()
-            undo.undo()
+            if !undo.undo() { failed = true }
         }
         .font(.body.weight(.semibold))
         .foregroundStyle(Tone.ink)
