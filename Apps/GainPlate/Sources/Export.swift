@@ -132,7 +132,7 @@ struct DiaryExport {
     }
 
     /// Inhalt der Datei. Ohne das Kennzeichen am Anfang zeigt Excel Umlaute als Zeichensalat.
-    var fileData: Data { Data(("\u{FEFF}" + csv).utf8) }
+    var fileData: Data { Data(("\u{FEFF}" + TableRegion.adapted(csv)).utf8) }
 
     /// Schreibt die Datei zum Teilen in den Zwischenordner (aufgeräumt von `AppDataWipe`).
     func write(to folder: URL = FileManager.default.temporaryDirectory) throws -> URL {
