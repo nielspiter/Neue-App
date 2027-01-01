@@ -1,3 +1,2 @@
-[{"app":"Wandklar","zweig":"claude/pruef2-wandklar","fotos":true,"tests":"ja","namen":"02n-pruefen-neu-eins,02n-pruefen-neu-sonder,02n-pruefen-neu-gleich,p2n-pruefen-neu-polnisch-sonder"},
-{"app":"Hausrunde","zweig":"claude/pruef2-hausrunde","fotos":true,"tests":"ja","namen":"40n-heute-neu,40n-heute-neu-bestzeit,40n-heute-neu-weit-zurueck"},
-{"app":"Restlos","zweig":"claude/pruef2-restlos","fotos":true,"tests":"ja","namen":"3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-alles-haelt,klein-3n-start-neu-abgelaufen"}]
+[{"app":"Pendelplan","zweig":"claude/pruef2-pendelplan","fotos":true,"tests":"ja","namen":"03-brief-pruefen,02-heute,09-ausgaben,20-pl-heute"},
+{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu-deutlich-lichter,02n-heute-neu"}]
