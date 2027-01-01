@@ -1,5 +1,5 @@
 import XCTest
-@testable import Astrologie
+@testable import Aspekta
 
 final class TableRegionTests: XCTestCase {
     private let table: String = "Datum;Name;Wert\n1.1.2027;\"Tee; \"\"grün\"\"\";1,50\n"
