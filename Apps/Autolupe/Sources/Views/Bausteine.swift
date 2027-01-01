@@ -119,6 +119,8 @@ struct LinkRow: View {
     let title: String
     var value: String?
     var height: CGFloat = 52
+    /// Nummer des Funds am Auto.
+    var number: Int?
     let action: () -> Void
 
     var body: some View {
@@ -127,6 +129,7 @@ struct LinkRow: View {
             action()
         } label: {
             HStack(spacing: 10) {
+                if let number { FindingNumber(number: number) }
                 LupeStack(spacing: 4) {
                     Text(title).font(.body).foregroundStyle(Lupe.fg)
                         .multilineTextAlignment(.leading)

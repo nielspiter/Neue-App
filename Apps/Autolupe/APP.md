@@ -86,6 +86,7 @@ Eigene Fotos füllen die Kacheln, sonst die Zeichnung. Grüner Haken nur ohne Fu
 Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station.
 Schrift in den Kacheln (`Sources/Views/TileWords.swift`): nie abgeschnitten, nie unter 10 Punkt; lange Wörter gehen auf einen Streifen mit mehreren Zeilen und trennen nur an den Stellen aus `tile.breaks`.
 Nach dem fertigen Rundgang (`Sources/Views/DamageHero.swift`): Urteil als Überschrift, das Auto neben dem Foto des wichtigsten Schadens, rote Linie vom Bauteil zur Stelle, darunter „Frag den Verkäufer“ mit der Frage, dann groß Spielraum und Angebot. Ohne Fund steht dort das Auto mit dem Stand jeder Station.
+Bei mehreren Schäden tragen die Punkte am Auto Nummern; dieselbe Nummer steht mit Namen im roten Schild (die ersten zwei weiteren) und vor der Zeile unter der Taste.
 „Nicht weiterfahren“, Warnleuchten, Profil, Tacho und „nicht geprüft“ stehen immer ganz und über dem Bild. Lassen sie dem Bild keinen Platz, kommt die Taste davor und das Bild beginnt erst unterhalb des ersten Blicks, nie angeschnitten (`GarageFit`).
 Stufen: Rot gefüllt ist nur „Nicht weiterfahren“ (`StopLead`); alles andere sind Zeilen mit Zeichen, fettem ersten Satz und dunklem Rat (`NoticeRow`, Wortlaut vollständig). Ohne rote Fläche ist der erste Satz rot.
 Autowahl, Angaben und Fahrgestellnummer liegen hinter dem Namen im Kopf; unter der Taste stehen weitere Schäden, Stellen ohne Fund, neuer Rundgang, Fahrgestellnummer, voller Name mit Erstzulassung, Kilometern und Ort.

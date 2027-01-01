@@ -255,6 +255,12 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(text.contains(T("garage.more", 1)))
     }
 
+    /// Zwei weitere Funde stehen mit Nummer im Schild, der Rest als Zahl; zusammen fehlt keiner.
+    func testNumberedDamageIsNeverLost() {
+        XCTAssertEqual([0, 1, 2, 5].map { DamageHero.named(others: $0) }, [0, 1, 2, 2])
+        XCTAssertEqual(DamageHero.named(others: -1), 0)
+    }
+
     /// Lange Wörter werden kleiner statt im Wort zu brechen.
     func testLongWordsInTheLabelShrink() {
         XCTAssertEqual(DamageHero.wordSize("Riss", width: 140, largest: 15), 15)

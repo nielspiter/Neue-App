@@ -8,7 +8,7 @@ struct DamageHero: View {
     let finding: Finding
     let paint: CarPaint?
     let form: CarForm
-    /// Alle Funde am Auto, der wichtigste zuerst; die übrigen sind kleine Punkte.
+    /// Alle Funde am Auto, der wichtigste zuerst; bei mehreren tragen die Punkte dieselben Nummern wie das Schild und die Zeilen darunter.
     let items: [LensItem]
     let image: UIImage?
     let height: CGFloat
@@ -25,7 +25,13 @@ struct DamageHero: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private var detail: String? { Self.detail(finding, others: items.count - 1) }
+    /// So viele weitere Funde nennt das Schild mit Nummer.
+    static func named(others: Int) -> Int { min(max(0, others), 2) }
+
+    private var isNumbered: Bool { items.count > 1 }
+    private var named: [LensItem] { Array(items.dropFirst().prefix(Self.named(others: items.count - 1))) }
+    /// Was nicht mit Nummer genannt ist, bleibt als Zahl stehen.
+    private var detail: String? { Self.detail(finding, others: items.count - 1 - named.count) }
 
     var body: some View {
         Button {
@@ -41,7 +47,7 @@ struct DamageHero: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel([finding.title, detail].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(([finding.title] + named.map(\.name) + [detail]).compactMap { $0 }.joined(separator: ", "))
     }
 
     private func picture(_ layout: DamageLayout) -> some View {
@@ -54,8 +60,8 @@ struct DamageHero: View {
                 .overlay(alignment: .bottom) { label(layout.panel.width) }
                 .clipShape(shape(layout.isMirrored))
                 .offset(x: layout.panel.minX, y: layout.panel.minY)
-            ForEach(items.dropFirst()) { item in
-                dot(12).position(layout.point(item.map))
+            ForEach(Array(items.enumerated().dropFirst()), id: \.element.id) { index, item in
+                FindingNumber(number: index + 1).position(layout.point(item.map))
             }
             pointer(layout, target)
         }
@@ -89,8 +95,15 @@ struct DamageHero: View {
 
     private func label(_ width: CGFloat) -> some View {
         let size: CGFloat = Self.wordSize(finding.title, width: width - 28, largest: wordSize)
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: 3) {
             Text(finding.title).font(.system(size: size, weight: .semibold)).lineLimit(5)
+            if !named.isEmpty {
+                // Am liebsten in einer Zeile: So bleibt auch im niedrigen Bild Platz für den Ring.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { others(width - 28) }.fixedSize()
+                    VStack(alignment: .leading, spacing: 2) { others(width - 28) }
+                }
+            }
             if let detail { Text(detail).font(.system(size: min(size, 13))) }
         }
         .multilineTextAlignment(.leading)
@@ -101,6 +114,18 @@ struct DamageHero: View {
         .frame(width: width, alignment: .leading)
         .background(Lupe.warn)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tag = $0 }
+    }
+
+    private func others(_ width: CGFloat) -> some View {
+        ForEach(Array(named.enumerated()), id: \.element.id) { index, item in other(index + 2, item.name, width: width) }
+    }
+
+    /// „2 Delle“: dieselbe Nummer wie am Auto, in einem hellen Kreis.
+    private func other(_ number: Int, _ name: String, width: CGFloat) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "\(number).circle.fill").font(.system(size: 15, weight: .semibold))
+            Text(name).font(.system(size: Self.wordSize(name, width: width - 24, largest: 14), weight: .medium)).lineLimit(2)
+        }
     }
 
     /// So groß, dass auch das längste Wort mit 6 Prozent Luft in eine Zeile passt: Kein Wort bricht im Wort.
@@ -141,7 +166,27 @@ struct DamageHero: View {
                 .frame(width: DamageLayout.ring, height: DamageLayout.ring)
                 .position(ring)
         }
-        dot(18).position(layout.dot)
+        if isNumbered {
+            FindingNumber(number: 1).position(layout.dot)
+        } else {
+            dot(18).position(layout.dot)
+        }
+    }
+}
+
+/// Nummer eines Funds, am Auto und vor seiner Zeile gleich: So ist jeder Punkt benannt.
+struct FindingNumber: View {
+    let number: Int
+
+    var body: some View {
+        Text(String(number))
+            .font(.system(size: 13, weight: .bold).monospacedDigit())
+            .foregroundStyle(Lupe.onAc)
+            .frame(width: 21, height: 21)
+            .background(Lupe.warn, in: Circle())
+            .padding(2)
+            .background(Color.white, in: Circle())
+            .accessibilityHidden(true)
     }
 }
 

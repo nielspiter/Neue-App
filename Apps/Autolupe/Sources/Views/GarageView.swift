@@ -390,7 +390,7 @@ struct GarageView: View {
     private func amount(_ value: String, _ word: String, _ side: HorizontalAlignment = .leading) -> some View {
         VStack(alignment: side, spacing: 0) {
             Text(value).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
-            Text(word).font(.subheadline).foregroundStyle(Lupe.mute)
+            Text(word).font(.subheadline).foregroundStyle(Lupe.fg)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
@@ -413,7 +413,7 @@ struct GarageView: View {
     /// „Beispiel. Von der KI geschätzt. Kein Gutachten.“
     private func basis(isSample: Bool) -> some View {
         let source: String = T("report.basis")
-        return Text(isSample ? T("demo.tag") + ". " + source : source).lupe(.body).foregroundStyle(Lupe.mute)
+        return Text(isSample ? T("demo.tag") + ". " + source : source).lupe(.body).foregroundStyle(Lupe.fg)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -422,8 +422,8 @@ struct GarageView: View {
         let others: [Finding] = isLarge ? [] : Array(inspection.counted.dropFirst())
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.isComplete {
-                ForEach(others) { finding in
-                    boldRow(finding.title) { openReport(inspection.id) }
+                ForEach(Array(others.enumerated()), id: \.element.id) { index, finding in
+                    boldRow(finding.title, number: index + 2) { openReport(inspection.id) }
                 }
                 if inspection.clearCount > 0 { boldRow(Fmt.clear(inspection.clearCount)) { openReport(inspection.id) } }
                 boldRow(T("garage.newWalk")) { newWalk(car.id) }
@@ -452,9 +452,9 @@ struct GarageView: View {
         }
     }
 
-    private func boldRow(_ title: String, _ value: String? = nil, action: @escaping () -> Void) -> some View {
+    private func boldRow(_ title: String, _ value: String? = nil, number: Int? = nil, action: @escaping () -> Void) -> some View {
         VStack(spacing: 0) {
-            LinkRow(title: title, value: value, height: Self.row, action: action)
+            LinkRow(title: title, value: value, height: Self.row, number: number, action: action)
             LupeRule()
         }
         .lupeWholeLine()
