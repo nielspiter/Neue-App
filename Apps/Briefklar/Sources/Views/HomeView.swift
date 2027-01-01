@@ -10,6 +10,9 @@ struct HomeView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \LetterCase.createdAt, order: .reverse) private var cases: [LetterCase]
     @State private var path: [Stop] = []
+    /// Der sichtbare Teil der Seite über der Fußzeile, in Bildschirmkoordinaten (nur neue Gestaltung).
+    @State private var window: CGRect = .zero
+    @State private var hasMoreBelow = false
     let onScan: () -> Void
     let onImport: () -> Void
     let onShowAll: () -> Void
@@ -55,12 +58,17 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Post.margin)
                 .padding(.top, 12)
-                .padding(.bottom, 24)
+                .padding(.bottom, Self.bottomPadding)
+                .coordinateSpace(name: KalenderStart.contentSpace)
+                .environment(\.postFold, firstScreen)
+                .background { if showsFooter { endReader } }
             }
+            .overlay { if showsFooter { windowReader } }
+            .overlay(alignment: .bottom) { if showsFooter, board != nil, hasMoreBelow { MoreLettersCue() } }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Neue Gestaltung: Die Fußzeile steht immer ganz über der Leiste, auch ohne Kalender und auf dem iPhone SE.
                 if showsFooter {
-                    KalenderFooter(freeText: freeText)
+                    KalenderFooter(freeText: freeText, isFixed: true)
                         .padding(.horizontal, Post.margin)
                         .padding(.vertical, KalenderStart.isTight ? 4 : 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,6 +86,34 @@ struct HomeView: View {
                     path = [.letter(tax)] + ScreenshotSupport.firstStops
                 }
             }
+        }
+    }
+
+    private static let bottomPadding: CGFloat = 24
+
+    private var firstScreen: PostFold? {
+        guard showsFooter, window.height > 0 else { return nil }
+        return PostFold(limit: window.height, next: window.height)
+    }
+
+    private var windowReader: some View {
+        GeometryReader { geo in
+            let frame: CGRect = geo.frame(in: .global)
+            Color.clear
+                .onAppear { window = frame }
+                .onChange(of: frame) { _, new in window = new }
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Kommen unter dem sichtbaren Teil noch Briefe? Der leere Rand am Ende zählt nicht.
+    private var endReader: some View {
+        GeometryReader { geo in
+            let end: CGFloat = geo.frame(in: .global).maxY - Self.bottomPadding
+            let isMore: Bool = window.height > 0 && end > window.maxY + 8
+            Color.clear
+                .onAppear { hasMoreBelow = isMore }
+                .onChange(of: isMore) { _, new in hasMoreBelow = new }
         }
     }
 

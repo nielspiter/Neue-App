@@ -97,6 +97,8 @@ struct FoldStack: Layout {
     var fold: PostFold?
     /// So viel darf leer bleiben. Einstieg und Bezahlseite auf dem kleinen iPhone erlauben mehr, damit dort nie eine Zeile angeschnitten ist.
     var gap: CGFloat = FoldStack.maxGap
+    /// Platz für einen Hinweis über der Unterkante, falls nicht alles auf das erste Bild passt.
+    var cue: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width: CGFloat = proposal.replacingUnspecifiedDimensions().width
@@ -115,9 +117,16 @@ struct FoldStack: Layout {
     private func arrange(width: CGFloat, subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
         let offer = ProposedViewSize(width: width, height: nil)
         let heights: [CGFloat] = subviews.map { $0.sizeThatFits(offer).height }
-        let tops = Self.tops(heights: heights, fold: fold, gap: gap)
+        let tops = Self.tops(heights: heights, fold: Self.fold(fold, leaving: cue, for: heights), gap: gap)
         guard let top = tops.last, let height = heights.last else { return ([], 0) }
         return (tops, top + height)
+    }
+
+    /// Passt alles auf das erste Bild, braucht es keinen Hinweis und keinen Platz dafür.
+    static func fold(_ fold: PostFold?, leaving cue: CGFloat, for heights: [CGFloat]) -> PostFold? {
+        guard let fold, cue > 0 else { return fold }
+        let total: CGFloat = heights.reduce(0, +)
+        return total <= fold.limit ? fold : PostFold(limit: fold.limit - cue, next: fold.next)
     }
 
     /// So viel darf höchstens leer bleiben. Mehr wäre beim Rollen als Loch in der Seite zu sehen.

@@ -292,6 +292,20 @@ final class FristKalenderTests: XCTestCase {
         }
     }
 
+    // MARK: Erstes Bild
+
+    /// Kein Brief steht halb unter der Fußzeile. Passt alles, bleibt kein Platz für „Weitere Briefe“ frei.
+    func testListNeverCutsALetterAtTheFooter() {
+        let edge = PostFold(limit: 200, next: 200)
+        func tops(_ heights: [CGFloat]) -> [CGFloat] {
+            FoldStack.tops(heights: heights, fold: FoldStack.fold(edge, leaving: 24, for: heights), gap: .greatestFiniteMagnitude)
+        }
+        XCTAssertEqual(tops([100, 100]), [0, 100], "alles passt")
+        XCTAssertEqual(tops([100, 70, 80]), [0, 100, 200], "der dritte beginnt ganz darunter")
+        XCTAssertEqual(tops([100, 90, 80]), [0, 200, 290], "der zweite läge unter dem Hinweis")
+        XCTAssertNil(FoldStack.fold(nil, leaving: 24, for: [100]))
+    }
+
     // MARK: Wort unter dem Tag
 
     func testWordShowsAmountOnlyWhenCertain() throws {

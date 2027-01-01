@@ -4,6 +4,11 @@ import PhotoCore
 /// Neue Gestaltung des Starts (`LookVariant.bold`): das Dringendste groß, darunter der Kalender mit allen datierten Briefen, dann die Liste.
 struct KalenderStart: View {
     @Environment(\.today) private var today
+    /// Unterkante des ersten Bilds, vom Anfang des Inhalts gezählt (`HomeView` misst sie).
+    @Environment(\.postFold) private var fold
+    @ScaledMetric(relativeTo: .subheadline) private var cueHeight: CGFloat = MoreLettersCue.height
+    /// Wo die Liste im Inhalt beginnt.
+    @State private var listTop: CGFloat?
     /// Nach Dringlichkeit; der erste steht in der Überschrift.
     let items: [LetterCase]
     let board: FristKalender
@@ -11,6 +16,8 @@ struct KalenderStart: View {
     let onShowAll: () -> Void
 
     private static let limit = 5
+    /// Koordinaten des rollenden Inhalts auf dem Start.
+    static let contentSpace = "startInhalt"
     /// iPhone SE: kleinere Überschrift, flachere Wochen.
     static var isTight: Bool { UIScreen.main.bounds.height < 700 }
     /// Auf großen iPhones (Air, Plus, Pro Max) bleibt unter zwei Wochen Platz für größere Listeneinträge.
@@ -22,21 +29,24 @@ struct KalenderStart: View {
 
     var body: some View {
         let isTight: Bool = Self.isTight
+        let asks: Bool = items.first.map { asksArrival($0) } ?? false
+        let calendarGap: CGFloat = isTight ? (asks ? 20 : 12) : (asks ? 24 : 18)
+        let listGap: CGFloat = isTight ? 4 : (asks ? 10 : 14)
         VStack(alignment: .leading, spacing: 0) {
             if let first = items.first {
                 DringendLetter(item: first, isTight: isTight) { onOpen([.letter(first)]) }
-                if asksArrival(first) {
-                    // Der eine Schritt, der jetzt zählt: Hauptknopf, nicht nur eine graue Fläche.
-                    Button(NextMove.askArrival.title) { onOpen([.letter(first), .part(.receipt)]) }
+                if asks {
+                    // Der eine Schritt, der jetzt zählt, als dieselbe Frage wie auf der Seite dahinter („Ankunftstag angeben“ war unklar).
+                    Button(T("receipt.title")) { onOpen([.letter(first), .part(.receipt)]) }
                         .buttonStyle(.ink)
-                        .padding(.top, 12)
+                        .padding(.top, isTight ? 16 : 18)
                 }
             }
             FristKalenderView(board: board, isTight: isTight) { id in
                 if let item = items.first(where: { $0.id == id }) { onOpen([.letter(item)]) }
             }
-            .padding(.top, isTight ? 12 : 18)
-            others.padding(.top, isTight ? 4 : 14)
+            .padding(.top, calendarGap)
+            others(isCrowded: asks).padding(.top, listGap)
         }
     }
 
@@ -45,33 +55,66 @@ struct KalenderStart: View {
         return NextMove.pick(for: item, analysis, asksReminder: false, now: today) == .askArrival
     }
 
-    private var others: some View {
+    /// Kein Brief steht beim Öffnen halb unter der Fußzeile: Er beginnt ganz darunter, und `MoreLettersCue` sagt, dass noch etwas kommt.
+    private func others(isCrowded: Bool) -> some View {
         let rest: [LetterCase] = Array(items.dropFirst())
+        let shown: [LetterCase] = Array(rest.prefix(Self.limit))
         let size: LaterLetter.Size = Self.letterSize
-        return VStack(alignment: .leading, spacing: Self.isTight ? 4 : size == .roomy ? 20 : 8) {
-            ForEach(rest.prefix(Self.limit)) { item in
+        let roomyGap: CGFloat = isCrowded ? 12 : 20
+        let gap: CGFloat = Self.isTight ? 4 : (size == .roomy ? roomyGap : 8)
+        return FoldStack(fold: listFold, gap: .greatestFiniteMagnitude, cue: cueHeight) {
+            ForEach(shown) { item in
                 LaterLetter(item: item, size: size) { onOpen([.letter(item)]) }
+                    .padding(.top, item.id == shown.first?.id ? 0 : gap)
             }
             if rest.count > Self.limit {
-                Button(T("home.all"), action: onShowAll).buttonStyle(.textLink)
+                Button(T("home.all"), action: onShowAll).buttonStyle(.textLink).padding(.top, gap)
             }
         }
+        .background {
+            GeometryReader { geo in
+                let top: CGFloat = geo.frame(in: .named(Self.contentSpace)).minY
+                Color.clear
+                    .onAppear { listTop = top }
+                    .onChange(of: top) { _, new in listTop = new }
+            }
+        }
+    }
+
+    private var listFold: PostFold? {
+        guard let fold, let listTop else { return nil }
+        return PostFold(limit: fold.limit - listTop, next: fold.next - listTop)
+    }
+}
+
+/// Steht über der Fußzeile, solange darunter noch Briefe kommen. Ohne diesen Hinweis sähe die Liste fertig aus.
+struct MoreLettersCue: View {
+    static let height: CGFloat = 24
+    @ScaledMetric(relativeTo: .subheadline) private var scaledHeight: CGFloat = MoreLettersCue.height
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(T("home.more")).font(.post(.subheadline, strong: true)).lineLimit(1)
+            Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold))
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, minHeight: scaledHeight, maxHeight: scaledHeight)
+        .background(Palette.surface)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
 /// „Gratis-Briefe übrig“ und „Keine Rechtsberatung“, nebeneinander oder untereinander.
 struct KalenderFooter: View {
     let freeText: String?
+    /// Fest über der Leiste: größer und in Tinte statt grau.
+    var isFixed = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                if let freeText {
-                    Text(freeText).fixedSize()
-                    Spacer(minLength: 0)
-                }
-                Text(T("home.noAdvice")).fixedSize()
-            }
+            if isFixed { line.font(.post(size: 16, like: .subheadline)) }
+            line
             VStack(alignment: .leading, spacing: 4) {
                 if let freeText { Text(freeText) }
                 Text(T("home.noAdvice"))
@@ -79,7 +122,17 @@ struct KalenderFooter: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .font(.post(.subheadline))
-        .foregroundStyle(Palette.soft)
+        .foregroundStyle(isFixed ? Palette.ink : Palette.soft)
+    }
+
+    private var line: some View {
+        HStack(spacing: 12) {
+            if let freeText {
+                Text(freeText).fixedSize()
+                Spacer(minLength: 0)
+            }
+            Text(T("home.noAdvice")).fixedSize()
+        }
     }
 }
 
@@ -97,7 +150,7 @@ private struct DringendLetter: View {
         let size: CGFloat = min(bigSize, 50) * (isTight ? 0.85 : 1)
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: isTight ? 2 : 4) {
+                VStack(alignment: .leading, spacing: lineGap(isOver: over != nil)) {
                     if let when = over?.today ?? headline.when {
                         Text(when).lineLimit(1).minimumScaleFactor(0.5).marked(tail: 26).padding(.bottom, 2)
                     }
@@ -115,7 +168,7 @@ private struct DringendLetter: View {
                     Spacer(minLength: 0)
                     Chevron()
                 }
-                .padding(.top, 6)
+                .padding(.top, over == nil ? 6 : 10)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -128,12 +181,27 @@ private struct DringendLetter: View {
         .accessibilityHint(item.title)
     }
 
+    /// Unter „Heute klären“ steht ein kleinerer Satz: Er braucht Abstand zum gelben Strich.
+    private func lineGap(isOver: Bool) -> CGFloat {
+        if isOver { return isTight ? 8 : 10 }
+        return isTight ? 2 : 4
+    }
+
     @ViewBuilder
     private func note(_ headline: Headline, _ over: SafeDayOver?) -> some View {
         if let over {
-            VStack(alignment: .leading, spacing: 2) {
-                if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.soft) }
-                Text(over.what).font(.post(.body, strong: true)).foregroundStyle(Palette.ink)
+            ViewThatFits(in: .horizontal) {
+                // iPhone SE: Passt beides in eine Zeile, gewinnt die Seite Luft.
+                if isTight, !item.sender.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(item.sender).foregroundStyle(Palette.soft).fixedSize()
+                        Text(over.what).font(.post(.body, strong: true)).foregroundStyle(Palette.ink).fixedSize()
+                    }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.soft) }
+                    Text(over.what).font(.post(.body, strong: true)).foregroundStyle(Palette.ink)
+                }
             }
             .font(.post(.body))
         } else {
@@ -146,6 +214,7 @@ private struct DringendLetter: View {
 private struct FristKalenderView: View {
     @ScaledMetric(relativeTo: .body) private var numberSize: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var wordSize: CGFloat = 13.5
+    @ScaledMetric(relativeTo: .caption) private var weekdaySize: CGFloat = 16
     let board: FristKalender
     let isTight: Bool
     let onOpen: (UUID) -> Void
@@ -164,8 +233,8 @@ private struct FristKalenderView: View {
                     Text(name).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                 }
             }
-            .font(.post(fixed: min(wordSize, 18), strong: false))
-            .foregroundStyle(Palette.soft)
+            .font(.post(fixed: min(weekdaySize, 20), strong: false))
+            .foregroundStyle(Palette.ink)
             .padding(.bottom, 4)
             .accessibilityHidden(true)
             ForEach(board.weeks.indices, id: \.self) { index in
