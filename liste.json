@@ -1,1 +1,37 @@
-[{"app":"Lichtprobe","zweig":"claude/pruef2-lichtprobe","fotos":false,"tests":"ja","namen":""}]
+[
+ {
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-rasen,n-rasen,n-winter,n-leer,n-fertig,n-g-rasen,n-k-pl-rasen,n-d-rasen"
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-am-tisch,02-am-tisch-neu,02-am-tisch-leer-neu,07-am-tisch-neu-groesste-schrift,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl"
+ },
+ {
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-garage,02n-garage-neu,02cn-garage-stopp-neu,02dn-garage-ohne-fund-neu,02en-garage-mehrere-neu,08n-garage-gross-neu,pl2n-garage-neu-polnisch"
+ },
+ {
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "v1-unsicher,v1-unsicher-neu,v1-unsicher-gross-neu,v1-unsicher-pl-neu,v3-ungiftig-neu,v3-giftig-neu"
+ },
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-pruefen-sonder,02n-pruefen-neu-sonder,02n-pruefen-neu-eins,02n-pruefen-neu-fastgleich,07n-pruefen-neu-gross,p2n-pruefen-neu-polnisch-sonder"
+ }
+]
