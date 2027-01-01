@@ -44,6 +44,7 @@ struct HandfestApp: App {
     @State private var store = BillingStore()
 
     init() {
+        OpenAppReminders.start()
         ScreenshotSupport.seedAnswersIfRequested()
         AppRecipe.keepQuestionAfterUpdate()
         SharedFiles.removeAll()  // geteilte Dateien vom letzten Mal
