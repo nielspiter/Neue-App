@@ -244,8 +244,8 @@
 "grade.poor" = "Poor (mocno grana)";
 "grade.poor.help" = "Mocno grana: zagięcia, rozdarcia lub plamy.";
 "grade.poor.short" = "PO";
-"grade.mint.word" = "jak nowa";
-"grade.near_mint.word" = "prawie nowa";
+"grade.mint.word" = "jak nowy";
+"grade.near_mint.word" = "prawie nowy";
 "grade.excellent.word" = "bardzo dobry";
 "grade.good.word" = "dobry";
 "grade.light_played.word" = "lekko grana";

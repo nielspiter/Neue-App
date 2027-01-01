@@ -244,8 +244,8 @@
 "grade.poor" = "Poor (muito jogada)";
 "grade.poor.help" = "Muito jogada: vincos, rasgões ou manchas.";
 "grade.poor.short" = "PO";
-"grade.mint.word" = "como nova";
-"grade.near_mint.word" = "quase nova";
+"grade.mint.word" = "como novo";
+"grade.near_mint.word" = "quase novo";
 "grade.excellent.word" = "muito bom";
 "grade.good.word" = "bom";
 "grade.light_played.word" = "pouco jogada";
@@ -449,7 +449,7 @@
 
 /* result */
 "result.add" = "Adicionar à coleção";
-"result.added" = "Adicionado à tua coleção";
+"result.added" = "Adicionada à tua coleção";
 "result.authenticity" = "Verificar autenticidade";
 "result.authenticity.body" = "Algo parece invulgar. Compara a carta com um exemplar genuíno conhecido antes de comprar ou vender.";
 "result.conditionLine" = "Estado: %@";
@@ -509,7 +509,7 @@
 "start.free.one" = "Resta %d análise grátis";
 "start.free.other" = "Restam %d análises grátis";
 "start.noPrice" = "Ainda sem preço";
-"start.recent" = "Identificados recentemente";
+"start.recent" = "Identificadas recentemente";
 "start.scan" = "Fotografar carta ou moeda";
 "start.total" = "A tua coleção";
 "start.priced.one" = "%1$d de %2$d peça com preço";

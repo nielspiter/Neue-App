@@ -244,8 +244,8 @@
 "grade.poor" = "Poor (très jouée)";
 "grade.poor.help" = "Très jouée : plis, déchirures ou taches.";
 "grade.poor.short" = "PO";
-"grade.mint.word" = "comme neuve";
-"grade.near_mint.word" = "presque neuve";
+"grade.mint.word" = "comme neuf";
+"grade.near_mint.word" = "presque neuf";
 "grade.excellent.word" = "très bon";
 "grade.good.word" = "bon";
 "grade.light_played.word" = "peu jouée";
@@ -449,7 +449,7 @@
 
 /* result */
 "result.add" = "Ajouter à la collection";
-"result.added" = "Ajouté à ta collection";
+"result.added" = "Ajoutée à ta collection";
 "result.authenticity" = "Vérifier l’authenticité";
 "result.authenticity.body" = "Quelque chose semble inhabituel. Compare la carte avec un exemplaire authentique connu avant de l’acheter ou de la vendre.";
 "result.conditionLine" = "État : %@";
@@ -509,7 +509,7 @@
 "start.free.one" = "Encore %d analyse gratuite";
 "start.free.other" = "Encore %d analyses gratuites";
 "start.noPrice" = "Pas encore de prix";
-"start.recent" = "Identifiés récemment";
+"start.recent" = "Identifiées récemment";
 "start.scan" = "Photographier une carte ou une pièce";
 "start.total" = "Ta collection";
 "start.priced.one" = "%1$d pièce sur %2$d avec un prix";

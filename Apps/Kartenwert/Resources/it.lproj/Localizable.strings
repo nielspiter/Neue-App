@@ -449,7 +449,7 @@
 
 /* result */
 "result.add" = "Aggiungi alla collezione";
-"result.added" = "Aggiunto alla tua collezione";
+"result.added" = "Aggiunta alla tua collezione";
 "result.authenticity" = "Verifica l’autenticità";
 "result.authenticity.body" = "Qualcosa sembra insolito. Confronta la carta con un esemplare autentico noto prima di comprarla o venderla.";
 "result.conditionLine" = "Condizione: %@";
@@ -509,7 +509,7 @@
 "start.free.one" = "Ancora %d analisi gratis";
 "start.free.other" = "Ancora %d analisi gratis";
 "start.noPrice" = "Ancora nessun prezzo";
-"start.recent" = "Identificati di recente";
+"start.recent" = "Identificate di recente";
 "start.scan" = "Fotografa una carta o moneta";
 "start.total" = "La tua collezione";
 "start.priced.one" = "%1$d di %2$d pezzo con prezzo";
