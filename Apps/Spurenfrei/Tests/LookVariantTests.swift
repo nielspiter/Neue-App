@@ -196,12 +196,16 @@ final class LookVariantTests: XCTestCase {
     }
 
     /// „Kein Treffer“ nennt immer alles, wonach gesucht wurde.
-    func testSearchedCircleNamesEverything() {
+    func testSearchedFoodsNameEverything() {
         let mia: [FoodItem] = FoodItem.all(AllergyProfile(allergens: [.milk, .eggs, .peanuts]))
         let every: [FoodItem] = FoodItem.all(AllergyProfile(allergens: Allergen.allCases, custom: ["Kiwi"]))
-        for item in mia { XCTAssertTrue(SearchedCircle.sentence(mia).contains(item.name)) }
-        for item in every { XCTAssertTrue(SearchedCircle.sentence(every).contains(item.name)) }
-        XCTAssertLessThanOrEqual(SearchedCircle.narrow, 130, "kleines iPhone: der Satz darunter bleibt im ersten Bild")
+        for item in mia { XCTAssertTrue(SearchedFoods.sentence(mia).contains(item.name)) }
+        for item in every { XCTAssertTrue(SearchedFoods.sentence(every).contains(item.name)) }
+        XCTAssertLessThanOrEqual(SearchedFoods.narrow, 80, "kleines iPhone: der ganze Block bleibt im ersten Bild")
+        XCTAssertTrue(SearchedFoods.showsNames(mia))
+        XCTAssertFalse(SearchedFoods.showsNames(every), "mehr als drei: der ganze Satz")
+        XCTAssertFalse(SearchedFoods.caption.hasSuffix(":"))
+        XCTAssertTrue(SearchedFoods.sentence(mia).hasPrefix(SearchedFoods.caption))
     }
 
     /// Ein Hauptsatz, der Rest ruhig in der Leiste: Kein Schutzsatz fehlt, keiner ist gekürzt oder steht doppelt.

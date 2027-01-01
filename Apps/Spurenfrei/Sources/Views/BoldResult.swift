@@ -158,72 +158,96 @@ struct FoodPlate: View {
     }
 }
 
-/// „Kein Treffer“: gestrichelter Kreis mit den blassen gesuchten Lebensmitteln, darunter in Lesegröße alles, wonach gesucht wurde.
-/// Kein Haken, kein Grün; er steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
-struct SearchedCircle: View {
+/// „Kein Treffer“: Direkt über den Bildern steht mit Lupe „Gesucht und nicht gefunden“, darunter jedes gesuchte Lebensmittel grau und blass
+/// in einem eigenen leeren Ring. Bewusst kein gemeinsamer Teller: Auf dem liegt nur, was im Produkt steckt. Kein Haken, kein Grün;
+/// der Block steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
+struct SearchedFoods: View {
     @Environment(\.theme) private var theme
     let items: [FoodItem]
 
-    static let wide: CGFloat = 208
-    /// Auf schmalen iPhones, damit auch der Satz darunter ins erste Bild passt.
-    static let narrow: CGFloat = 128
+    /// Durchmesser eines Rings.
+    static let wide: CGFloat = 92
+    /// Auf schmalen iPhones, damit der ganze Block ins erste Bild passt.
+    static let narrow: CGFloat = 68
     static let most = 3
 
     static func sentence(_ items: [FoodItem]) -> String {
         T("verdict.none.searched", items.map(\.name).joined(separator: ", "))
     }
 
-    /// Bildgröße im Kreis: eins groß, zwei nebeneinander, drei als Dreieck.
-    static func picture(_ count: Int, diameter: CGFloat) -> CGFloat {
-        if count == 1 { return diameter * 0.5 }
-        return diameter * (count == 2 ? 0.36 : 0.33)
+    /// „Gesucht und nicht gefunden“, derselbe Satz ohne die Namen.
+    static var caption: String {
+        T("verdict.none.searched", "").trimmingCharacters(in: CharacterSet(charactersIn: ": \u{00A0}\u{202F}"))
+    }
+
+    /// Passen alle Namen unter ihre Bilder? Sonst steht der ganze Satz darunter, und kein Name fehlt.
+    static func showsNames(_ items: [FoodItem]) -> Bool {
+        items.count <= most && items.allSatisfy { PlateZone.longestWord($0.name) <= 13 }
     }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            content(SearchedCircle.wide).frame(minWidth: 345, idealWidth: 345, maxWidth: .infinity)
-            content(SearchedCircle.narrow).frame(idealWidth: 200, maxWidth: .infinity)
+            content(SearchedFoods.wide).frame(minWidth: 345, idealWidth: 345, maxWidth: .infinity)
+            content(SearchedFoods.narrow).frame(idealWidth: 200, maxWidth: .infinity)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SearchedFoods.sentence(items))
     }
 
     private func content(_ diameter: CGFloat) -> some View {
-        VStack(spacing: 10) {
-            circle(diameter).accessibilityHidden(true)
-            Text(SearchedCircle.sentence(items))
-                .font(theme.font(.body))
-                .foregroundStyle(BoldLook.ink)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func circle(_ diameter: CGFloat) -> some View {
-        let shown: [FoodItem] = Array(items.prefix(SearchedCircle.most))
-        let more: Int = items.count - shown.count
-        let size: CGFloat = SearchedCircle.picture(shown.count, diameter: diameter)
-        let isTriangle: Bool = shown.count == 3
-        let top: [FoodItem] = isTriangle ? Array(shown.prefix(1)) : shown
-        let bottom: [FoodItem] = isTriangle ? Array(shown.dropFirst()) : []
-        return VStack(spacing: 2) {
-            pictures(top, size: size)
-            if !bottom.isEmpty { pictures(bottom, size: size) }
-            if more > 0 {
-                Text(verbatim: "+\(more)")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(BoldLook.muted)
+        let hasNames: Bool = SearchedFoods.showsNames(items)
+        let more: Int = items.count - SearchedFoods.most
+        return VStack(spacing: 10) {
+            if hasNames { captionLine }
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(items.prefix(SearchedFoods.most)) { item in
+                    food(item, diameter: diameter, hasName: hasNames)
+                }
+                if more > 0 {
+                    Text(verbatim: "+\(more)")
+                        .font(theme.font(.headline, weight: .semibold))
+                        .foregroundStyle(BoldLook.muted)
+                        .frame(height: diameter)
+                }
             }
+            if !hasNames { longLine }
         }
-        .frame(width: diameter, height: diameter)
-        .background(Circle().fill(BoldLook.fill))
-        .overlay(DashedRing(color: Palette.blueGrey, width: 3))
+        .padding(.top, 6)
     }
 
-    private func pictures(_ foods: [FoodItem], size: CGFloat) -> some View {
-        HStack(spacing: size * 0.16) {
-            ForEach(foods) { item in
-                FoodPicture(image: item.image, size: size, hasBack: false)
-                    .saturation(0.6)
-                    .opacity(0.65)
+    private var captionLine: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").fontWeight(.bold)
+            Text(SearchedFoods.caption).multilineTextAlignment(.center)
+        }
+        .font(theme.font(.headline, weight: .semibold))
+        .foregroundStyle(BoldLook.ink)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var longLine: some View {
+        Text(SearchedFoods.sentence(items))
+            .font(theme.font(.body))
+            .foregroundStyle(BoldLook.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func food(_ item: FoodItem, diameter: CGFloat, hasName: Bool) -> some View {
+        VStack(spacing: 4) {
+            FoodPicture(image: item.image, size: diameter * 0.62, hasBack: false)
+                .saturation(0)
+                .opacity(0.38)
+                .frame(width: diameter, height: diameter)
+                .overlay(DashedRing(color: Palette.blueGrey, width: 2))
+            if hasName {
+                Text(item.name)
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(BoldLook.muted)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(PlateZone.lines(item.name, most: 2))
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: diameter + 24)
             }
         }
     }
@@ -266,7 +290,7 @@ private struct DashedRing: View {
     var width: CGFloat = 4
 
     var body: some View {
-        Circle().strokeBorder(color, style: StrokeStyle(lineWidth: width, dash: [11, 7]))
+        Circle().strokeBorder(color, style: StrokeStyle(lineWidth: width, dash: width < 3 ? [6, 5] : [11, 7]))
     }
 }
 

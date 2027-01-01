@@ -1419,7 +1419,7 @@ private extension CheckReport {
         switch plate {
         case .foods: EmptyView()
         case .question: QuestionCircle(tone: VerdictTone.of(verdict))
-        case .noHit: SearchedCircle(items: FoodItem.all(profile))
+        case .noHit: SearchedFoods(items: FoodItem.all(profile))
         }
     }
 
