@@ -361,9 +361,9 @@
 "spots.today" = "Oggi";
 "spots.trend.single" = "Solo una foto";
 "spots.single.note" = "Con la prossima foto di controllo dallo stesso punto vedrai se qualcosa cambia.";
-"spots.trend.growing" = "Sembra più grande che il %@";
-"spots.trend.shrinking" = "Sembra più piccola che il %@";
-"spots.trend.stable" = "Sembra grande come il %@";
+"spots.trend.growing" = "Sembra più grande rispetto al %@";
+"spots.trend.shrinking" = "Sembra più piccola rispetto al %@";
+"spots.trend.stable" = "Sembra invariata rispetto al %@";
 "spots.trend.gone" = "Visibile il %@, non nella nuova foto";
 "spots.recheck" = "Foto di controllo";
 "air.band.now" = "Ho appena arieggiato";
@@ -547,7 +547,7 @@
 "guide.safety.gear" = "Sempre con mascherina FFP2, guanti e occhiali protettivi.";
 "home.hero.returned" = "%@ la zona è tornata.";
 "spots.trend.returned" = "È tornata";
-"spots.trend.growing.unsure" = "Sembra più grande che il %@ (non misurato)";
+"spots.trend.growing.unsure" = "Sembra più grande rispetto al %@ (non misurato)";
 "keep.title" = "Conserva la foto";
 "keep.body" = "L'analisi non è riuscita. La foto va nella cronologia senza valutazione e puoi farla più tardi. L'app non ha ancora valutato nulla.";
 "keep.body.rated" = "Per questa foto c'è già un risultato. Salvalo qui e resterà nel tuo storico.";

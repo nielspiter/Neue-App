@@ -476,7 +476,7 @@
 "core.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "core.paywall.calm.free" = "Sem subscrição, mantém %d análises grátis.";
 "core.consent.fine" = "Sem o seu consentimento, nenhuma fotografia é enviada.";
-"core.consent.who.lead" = "Não guardamos a sua fotografia. %@ pode conservar os pedidos por breves instantes para detetar abusos.";
+"core.consent.who.lead" = "Não guardamos a sua fotografia. %@ pode conservar os pedidos durante pouco tempo para detetar abusos.";
 "core.consent.stays.title" = "No seu iPhone ficam os resultados e o histórico";
 "core.consent.stays.lead" = "Sem conta. Pode retirar o seu consentimento a qualquer momento no perfil.";
 "core.quality.dark.tip" = "Aproxime-se de uma janela ou ative o flash, em cima à direita. Assim, a análise reconhece muito mais.";
@@ -574,7 +574,7 @@
 "result.next.unrated.body" = "A foto mais recente ainda não foi analisada. Até lá, a app não mostra passos para remover por conta própria.";
 "result.pro.returned" = "A zona voltou a aparecer. Provavelmente a causa não está resolvida: peça uma verificação no local.";
 "result.pro.water" = "A foto ou as suas respostas apontam para uma possível fuga ou humidade vinda de baixo. Mande procurar a origem antes de remover algo.";
-"result.today.water" = "Se ainda corre água, feche a torneira ou a válvula geral. Não toque em tomadas e interruptores molhados e só desligue a luz se lá chegar em seco. Se não parar, chame um serviço de urgência.";
+"result.today.water" = "Se ainda corre água, feche a torneira ou a válvula geral. Não toque em tomadas e interruptores molhados e só corte a eletricidade aí se lá chegar em seco. Se não parar, chame um serviço de urgência.";
 "result.today.water.tenant" = "Ligar já ao senhorio e depois informar por escrito.";
 "step.landlord.water" = "Primeiro ligue já. Depois por escrito, com data e fotos.";
 "urg.reason.pro" = "Um profissional deve ver isto, por isso é melhor agir em breve.";
