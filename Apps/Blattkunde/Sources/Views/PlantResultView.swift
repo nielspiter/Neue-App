@@ -213,7 +213,7 @@ struct PlantResultView: View {
     private func boldFirst(_ reader: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if UnsurePlant.showsOneWarning(analysis) {
-                UnsureWarning(toxicity: analysis.toxicity)
+                UnsureWarning()
             } else {
                 ToxicBand(raw, fitted: true)
             }
@@ -343,12 +343,14 @@ struct PlantResultView: View {
         .buttonStyle(.plain)
     }
 
+    /// Unsicher sind beide Wege gleich leise; sicher bestimmt führt die Pflege.
     private func linkLabel(_ title: String, size: CGFloat, symbol: String? = nil) -> some View {
-        HStack(spacing: 6) {
+        let weight: Font.Weight = symbol == nil || analysis.asksForMorePhotos ? .regular : .semibold
+        return HStack(spacing: 6) {
             Text(title)
-                .font(HerbFont.scaled(size, weight: symbol == nil ? .regular : .semibold))
+                .font(HerbFont.scaled(size, weight: weight))
                 .multilineTextAlignment(.center)
-            if let symbol { Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true) }
+            if let symbol { Image(systemName: symbol).font(HerbFont.scaled(13, weight: weight)).accessibilityHidden(true) }
         }
         .foregroundStyle(Herb.jade)
         .frame(minHeight: 44)

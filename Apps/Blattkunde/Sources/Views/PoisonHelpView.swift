@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Zeile mit Hörer: öffnet die Nummern für das eigene Land.
 struct PoisonHelpRow: View {
-    /// Solange die Bestimmung unsicher ist, ein voller Knopf, sonst eine Zeile in Warnschrift.
+    /// Im Warnfeld der unsicheren Bestimmung ein weißer Knopf, sonst eine Zeile in Warnschrift.
     var filled = false
     @State private var showsHelp = false
 
@@ -26,7 +26,7 @@ struct PoisonHelpRow: View {
             .contentShape(Rectangle())
     }
 
-    /// Getönt in der Warnfarbe: deutlich ein Knopf, ohne dem grünen Hauptknopf zu gleichen.
+    /// Weiß auf dem orangeroten Warnfeld, hell wie dunkel gleich.
     private var pill: some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         return ViewThatFits(in: .horizontal) {
@@ -35,11 +35,11 @@ struct PoisonHelpRow: View {
             call(17).fixedSize(horizontal: false, vertical: true)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .foregroundStyle(Herb.onMildField)
+        .foregroundStyle(Herb.toxic)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 48)
-        .background(Herb.mildField, in: shape)
+        .background(Color.white, in: shape)
         .contentShape(shape)
     }
 

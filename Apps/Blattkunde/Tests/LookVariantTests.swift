@@ -54,17 +54,17 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Die Dreierleiste nennt immer alle drei Gruppen, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
+    /// Das Warnfeld nennt immer alle drei, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
     func testTheWarningNamesEveryone() {
+        let names: [String] = [T("tox.cat.short"), T("tox.dog.short"), T("tox.kids")]
         for members in [[], ["none"], ["cat"], ["dog", "kids"], ["cat", "dog", "kids"]] {
-            let groups = UnsurePlant.groups(.unknown, members: members)
-            XCTAssertEqual(Set(groups.map { $0.id }), ["cat", "dog", "kids"])
-            XCTAssertTrue(groups.allSatisfy { $0.level == .unknown && $0.level.label == T("tox.level.unknown") })
+            let line = UnsurePlant.everyone(members: members).lowercased()
+            XCTAssertTrue(names.allSatisfy { line.contains($0.lowercased()) }, line)
         }
-        XCTAssertEqual(UnsurePlant.groups(.unknown, members: ["dog"]).map { $0.id }, ["dog", "cat", "kids"])
-        XCTAssertEqual(UnsurePlant.groups(.unknown, members: ["dog"]).filter { $0.isHome }.map { $0.id }, ["dog"])
-        let mixed = Toxicity(humans: .mild, dogs: .unknown, cats: .toxic, note: "", source: "")
-        XCTAssertEqual(UnsurePlant.groups(mixed, members: []).map { $0.level }, [.toxic, .unknown, .mild])
+        XCTAssertTrue(UnsurePlant.everyone(members: []).hasPrefix(names[0]))
+        XCTAssertTrue(UnsurePlant.everyone(members: ["dog"]).hasPrefix(names[1]))
+        XCTAssertTrue(UnsurePlant.everyone(members: [], language: "de").contains(names[1]))
+        XCTAssertTrue(UnsurePlant.everyone(members: [], language: "en").contains(names[1].lowercased()))
         // Fernhalten, der Grund dafür, Hilfe holen und ob das Foto zählt: in jeder Sprache da.
         for key in ["unsure.away", "tox.unsure", "tox.band.help", "poison.open", "unsure.free", "unsure.counts", "save.difference",
                     "save.garden.what", "save.herbar.what"] {
