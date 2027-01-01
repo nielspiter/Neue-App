@@ -39,7 +39,7 @@
 "exam.all" = "Alle %ld\U00A0Übungsprüfungen";
 "exam.back" = "Zurück";
 "exam.basis" = "Berechnet aus %ld\U00A0eigenen Antworten.";
-"exam.basis.one" = "Berechnet aus %ld\U00A0eigenen Antwort.";
+"exam.basis.one" = "Berechnet aus %ld\U00A0eigener Antwort.";
 "exam.failedShort" = "nicht bestanden";
 "exam.fiveNote" = "Wo das Auto trotz genug Punkten vor der Linie steht, waren zwei Fragen mit 5\U00A0Punkten falsch.";
 "exam.fiveRule" = "Zwei falsche Fragen mit 5\U00A0Punkten heißen immer: nicht bestanden (FeV Anlage 7).";
