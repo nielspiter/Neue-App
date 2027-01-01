@@ -503,3 +503,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Auf den App-Zweigen, 0 Fehler: Lächelcheck (101 Tests), NotaVolta (250), Habgut (123), Etikami (1309, davon 1 übersprungen).
 - Lehre: Zweispaltige Raster gewinnen durch Überblick, verlieren aber durch ungleich hohe Felder. Felder gleich hoch, höchstens eine Rückfrage je Feld als ruhige Zeile.
 - Lehre: Ein hellgrauer Knopf wirkt gesperrt. Zweitrangig heißt Rand oder kräftige Schrift, nicht Grau auf Grau.
+
+## Nachtrag 1.1.2027, 8:25 Uhr Wien
+- Nachgebesserte Seiten gegen den vorigen Stand am Gerät (drei blinde Prüfer): Rondaro, Trinota, Leichtraum, Etapio, Entdeckerfuchs (zwei Seiten), FotoSaldo und Haarbild (Normalfall) gewinnen 3:0, Homevia 2:1, VentoMap 3:0 knapp. Menüwahl, Sepalio und Haarbild (Zustand "lichter") verlieren 0:3 und sind danach umgebaut.
+- Strenge Noten neu: Homevia 7,1, VentoMap 7,2, Menüwahl 6,55, Rondaro 6,95, Trinota 6,95, Leichtraum 7,55, Etapio 7,5, Sepalio 7,35, Entdeckerfuchs 7,25, Haarbild 6,55, FotoSaldo 7,4.
+- Auf den App-Zweigen, 0 Fehler: Menüwahl (151 Tests), Rondaro (220), Trinota (215), Leichtraum (135), Etapio (170), Homevia (287), VentoMap (225), Sepalio (117), Entdeckerfuchs (156), Haarbild (176), FotoSaldo (260).
+- UNGETESTET auf claude/pruef2-<app>: Lächelcheck, Kalorama, Habgut, Etikami, Homevia, VentoMap, Menüwahl, Rondaro, Sepalio, Haarbild; im Prüflauf: LimitBell, Klarilo, Rasenrat, TintaTempo.
+- Lehre: Der Kern hält unten 72 Punkt frei, die Menüleiste ist rund 52 Punkt hoch. In diesem Streifen lugt leicht eine halbe Zeile hervor (Menüwahl verlor deshalb). Was folgt, muss ganz sichtbar sein oder unter der Leiste beginnen.
+- Lehre: Ein Layout, das Zeilen ausgleicht (Haarbild `Balanced`), darf nach außen nie die schmalere Breite melden, sonst wird der Text bei jedem Durchgang enger. Nicht für Sätze mit langen Wörtern verwenden, iOS trennt sie dann.
+- Beispielinhalte: keine echten Lokale nennen (Café Hawelka ersetzt); Originalname und Übersetzung eines Gerichts müssen zusammenpassen.
