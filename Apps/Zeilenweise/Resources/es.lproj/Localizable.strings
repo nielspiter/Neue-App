@@ -284,7 +284,7 @@
 "folder.search" = "Buscar en la carpeta";
 "folder.search.none" = "No se encontró ninguna página. Pruebe una palabra más corta u otra grafía.";
 "edit.failed.title" = "Cambio no guardado";
-"edit.failed.text" = "El iPhone no ha podido guardar el cambio. Puede que no quede espacio. Libera espacio y vuelve a hacer el cambio.";
+"edit.failed.text" = "El iPhone no ha podido guardar el cambio. Puede que no quede espacio. Libere espacio y vuelva a hacer el cambio.";
 "line.discard.title" = "¿Descartar los cambios?";
 "line.keep" = "Seguir editando";
 "look.title" = "Diseño de prueba";

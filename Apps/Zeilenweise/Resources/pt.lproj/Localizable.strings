@@ -22,15 +22,15 @@
 "common.save" = "Guardar";
 "consent.note" = "São também enviados a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório.";
 "core.capture.freeLeft" = "Páginas gratuitas restantes: %d";
-"core.paywall.calm.free" = "Sem assinatura: %d páginas gratuitas no total.";
+"core.paywall.calm.free" = "Sem subscrição: %d páginas gratuitas no total.";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Condições";
 "core.plan.pack" = "%d páginas";
-"core.settings.delete.message" = "São apagadas todas as páginas da pasta com fotos, leituras e alterações, os resultados temporários, os emblemas, as suas respostas e o consentimento para a leitura. A assinatura, as páginas compradas, o contador de páginas lidas, o identificador aleatório e a língua da app mantêm-se.";
+"core.settings.delete.message" = "São apagadas todas as páginas da pasta com fotos, leituras e alterações, os resultados temporários, os emblemas, as suas respostas e o consentimento para a leitura. A subscrição, as páginas compradas, o contador de páginas lidas, o identificador aleatório e a língua da app mantêm-se.";
 "core.settings.freeLeft" = "Páginas gratuitas restantes";
 "core.settings.freeLeft.card" = "de %d páginas gratuitas por usar";
 "core.settings.getPremium.card" = "Ler mais páginas";
-"core.settings.privacy.body" = "Sem conta, sem nuvem. As fotos, a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório vão para o serviço de IA %@ apenas para análise. Nós não guardamos nada disso; o serviço pode conservar os pedidos por breves instantes. Os resultados e o histórico ficam apenas neste iPhone.";
+"core.settings.privacy.body" = "Sem conta, sem nuvem. As fotos, a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório vão para o serviço de IA %@ apenas para análise. Nós não guardamos nada disso; o serviço pode conservar os pedidos durante pouco tempo. Os resultados e o histórico ficam apenas neste iPhone.";
 "credits.changes" = "As páginas de exemplo vêm de coleções públicas. Recortámos as imagens e aumentámos o contraste da escrita esbatida. A ortografia atual e as traduções são nossas.";
 "credits.title" = "Créditos das imagens";
 "demo.aarau.role.fiertz" = "Companheiro de viagem";
@@ -111,7 +111,7 @@
 "layer.original" = "Transcrição";
 "layer.resolved" = "Desdobrado";
 "layer.today" = "Ortografia atual";
-"limit.text" = "As páginas mensais da assinatura e todas as páginas compradas em pacote esgotaram-se. Pode continuar a partir de %@. A pasta continua acessível.";
+"limit.text" = "As páginas mensais da subscrição e todas as páginas compradas em pacote esgotaram-se. Pode continuar a partir de %@. A pasta continua acessível.";
 "limit.title" = "%d páginas lidas este mês";
 "line.edit" = "Alterar linha";
 "line.edited" = "alterado à mão";
@@ -135,7 +135,7 @@
 "me.consent.given" = "dado";
 "me.consent.none" = "não dado";
 "me.data.noConsent" = "De momento, não aceita o envio das suas fotos para o serviço de leitura. O ManuLinea pergunta antes da próxima foto.";
-"me.data.text" = "Ao serviço de leitura vão as suas fotos, a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório. Nós não guardamos nada disso; o serviço de IA pode conservar os pedidos por breves instantes. A pasta, as leituras e as alterações estão só neste iPhone.";
+"me.data.text" = "Ao serviço de leitura vão as suas fotos, a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório. Nós não guardamos nada disso; o serviço de IA pode conservar os pedidos durante pouco tempo. A pasta, as leituras e as alterações estão só neste iPhone.";
 "me.data.withdraw" = "Retirar consentimento";
 "me.delete" = "Apagar todos os dados";
 "me.free" = "%d páginas grátis";
@@ -147,7 +147,7 @@
 "me.pages.month" = "Páginas lidas este mês: %1$d de %2$d";
 "me.pages.pack" = "Restam %d páginas do pacote";
 "me.pages.pack.one" = "Resta 1 página do pacote";
-"me.pages.pack.rule" = "Com a assinatura, são usadas depois de lidas as %d páginas do mês.";
+"me.pages.pack.rule" = "Com a subscrição, são usadas depois de lidas as %d páginas do mês.";
 "me.pages.rule" = "Uma leitura com até quatro fotos conta como uma página. A contagem recomeça em %@.";
 "me.target" = "Traduzir para";
 "me.target.hint" = "Aplica-se a novas páginas. A app reconhece sozinha a escrita e a língua de origem.";
@@ -157,7 +157,7 @@
 "paywall.b.words" = "Palavras incertas com leituras possíveis";
 "paywall.buy" = "Subscrever";
 "paywall.buy.pack" = "Comprar %d páginas";
-"paywall.free" = "As primeiras %d páginas são gratuitas, sem assinatura.";
+"paywall.free" = "As primeiras %d páginas são gratuitas, sem subscrição.";
 "paywall.headline" = "Ler mais páginas";
 "paywall.inMonth" = "%@ por mês";
 "paywall.once" = "pagamento único";
@@ -180,7 +180,7 @@
 "q.next" = "Continuar";
 "q.target.sub" = "Vê sempre o original e a grafia atual. Para novas páginas, pode alterar isto a qualquer momento em “Eu”.";
 "q.target.title" = "Traduzir para que idioma?";
-"q.welcome.foot" = "As fotos vão para um serviço de IA para serem lidas. O serviço pode conservá-las por breves instantes; nós não as guardamos.";
+"q.welcome.foot" = "As fotos vão para um serviço de IA para serem lidas. O serviço pode conservá-las durante pouco tempo; nós não as guardamos.";
 "q.welcome.sample" = "Querido Wilhelm,\na mãe quer ir.";
 "q.welcome.source" = "Fanny Mendelssohn a Wilhelm Hensel, 1829";
 "q.welcome.sub" = "Fotografe uma página e por baixo de cada linha verá o que diz. %d páginas são gratuitas.";
@@ -209,7 +209,7 @@
 "scan.extra.page2" = "Agora a página 2";
 "scan.extra.page3" = "Agora a página 3";
 "scan.extra.page4" = "Agora a página 4";
-"scan.privacy" = "A foto vai para o serviço de IA apenas para ser lida. Nós não a guardamos; o serviço pode conservá-la por breves instantes.";
+"scan.privacy" = "A foto vai para o serviço de IA apenas para ser lida. Nós não a guardamos; o serviço pode conservá-la durante pouco tempo.";
 "scan.step.1" = "A reconhecer a escrita";
 "scan.step.2" = "A encontrar as linhas";
 "scan.step.3" = "A ler palavra a palavra";
@@ -231,7 +231,7 @@
 "tab.home" = "Ler";
 "tab.me" = "Eu";
 "translation.consent.agree" = "Aceitar e traduzir";
-"translation.consent.text" = "Para traduzir, o texto lido com as suas alterações vai para o serviço de IA %@, com a língua de origem e de destino, a língua da app, o país e um identificador aleatório. Nenhuma foto. Nós não guardamos nada; o serviço pode conservar os pedidos por breves instantes. O consentimento vale também para novas fotos e pode ser retirado em “Eu”.";
+"translation.consent.text" = "Para traduzir, o texto lido com as suas alterações vai para o serviço de IA %@, com a língua de origem e de destino, a língua da app, o país e um identificador aleatório. Nenhuma foto. Nós não guardamos nada; o serviço pode conservar os pedidos durante pouco tempo. O consentimento vale também para novas fotos e pode ser retirado em “Eu”.";
 "translation.consent.title" = "Enviar o texto a %@?";
 "translation.in" = "Tradução (%@)";
 "translation.outdated" = "A tradução ainda não corresponde ao texto, linhas: %d";
