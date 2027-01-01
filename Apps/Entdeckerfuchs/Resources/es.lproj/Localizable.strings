@@ -69,7 +69,7 @@
 "num.19" = "diecinueve";
 "consent.title" = "Así mira el zorro las fotos";
 "consent.photo.title" = "La foto se envía a una IA";
-"consent.photo" = "Cada foto se envía cifrada, a través de nuestro intermediario (Cloudflare), al servicio de IA %@, sin datos de ubicación. Se añaden el idioma, el país y tu pista si corriges un nombre. La edad y los temas favoritos se quedan en el iPhone. El intermediario ve además un identificador aleatorio del dispositivo. No guardamos la foto. El servicio de IA puede conservar las solicitudes un tiempo breve para detectar abusos.";
+"consent.photo" = "Cada foto se envía cifrada, a través de nuestro intermediario (Cloudflare), al servicio de IA %@, sin datos de ubicación. Se añaden el idioma, el país y vuestra pista si corregís un nombre. La edad y los temas favoritos se quedan en el iPhone. El intermediario ve además un identificador aleatorio del dispositivo. No guardamos la foto. El servicio de IA puede conservar las solicitudes un tiempo breve para detectar abusos.";
 "consent.people.title" = "No fotografiéis a personas";
 "consent.people" = "Antes de enviar, el propio iPhone busca caras y personas y retiene esas fotos. Casi siempre funciona, pero no siempre. Tampoco cartas, documentos de identidad ni etiquetas con nombres.";
 "consent.ai.title" = "El zorro puede equivocarse";
@@ -275,7 +275,7 @@
 "paywall.terms" = "Condiciones";
 "paywall.inside" = "Sin suscripción, %d al día siguen gratis";
 "paywall.permonth" = "%@ al mes";
-"paywall.anytime" = "cancela cuando quieras";
+"paywall.anytime" = "cancelad cuando queráis";
 "trial.title" = "La prueba gratis termina pronto";
 "trial.body" = "Para padres: si no queréis seguir, cancelad al menos 24 horas antes del final: Ajustes del iPhone, vuestro nombre, Suscripciones.";
 "parents.week.pages" = "Temas";

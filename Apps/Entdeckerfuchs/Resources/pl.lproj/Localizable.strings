@@ -275,7 +275,7 @@
 "paywall.terms" = "Warunki";
 "paywall.inside" = "Bez subskrypcji %d dziennie nadal za darmo";
 "paywall.permonth" = "%@ miesięcznie";
-"paywall.anytime" = "anuluj w każdej chwili";
+"paywall.anytime" = "anulujcie w każdej chwili";
 "trial.title" = "Darmowy okres wkrótce się kończy";
 "trial.body" = "Dla rodziców: jeśli nie chcecie kontynuować, anulujcie najpóźniej 24 godziny przed końcem: Ustawienia iPhone'a, imię i nazwisko, Subskrypcje.";
 "parents.week.pages" = "Tematy";
