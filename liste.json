@@ -1,16 +1,9 @@
 [
  {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
+  "app": "Fangbuch",
+  "zweig": "claude/fangbuch-leitbild",
   "fotos": true,
-  "tests": "ja",
-  "namen": "02n-pruefen-neu-sonder,02n-pruefen-neu-fastgleich,02n-pruefen-neu-gleich,02n-pruefen-neu-eins,07n-pruefen-neu-gross,p2n-pruefen-neu-polnisch-sonder,08n-pruefen-neu-dunkel-sonder"
- },
- {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "n-rasen,n-leer,n-g-leer,n-d-leer,n-winter,n-g-winter,n-pl-winter,n-fertig,n-anderes-foto"
+  "tests": "nein",
+  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu"
  }
 ]
