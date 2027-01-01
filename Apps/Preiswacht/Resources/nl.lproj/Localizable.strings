@@ -175,6 +175,7 @@
 "bought.on" = "Gekocht %@";
 "bought.until" = "t/m %@";
 "hit.title" = "Uw prijs is er.";
+"hit.titlePrice" = "Uw prijs is er: %@";
 "empty.yours" = "Uw prijs";
 "add.photo.short" = "Prijskaartje of schermafbeelding";
 "add.library" = "Foto kiezen";

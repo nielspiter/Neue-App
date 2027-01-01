@@ -263,7 +263,7 @@ struct WatchListView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Oben der Satz zur ersten Wache, darunter ihr Verlauf als feste Stufen auf dem gelben Boden, dann die übrigen als ruhige Zeilen.
+    /// Oben der Satz zur ersten Wache, darunter ihr Verlauf als Linie bis auf das gelbe Band (`Preisbild`), dann die übrigen als ruhige Zeilen.
     private var neueListe: some View {
         GeometryReader { geo in
             ScrollViewReader { rolle in
@@ -316,15 +316,17 @@ struct WatchListView: View {
                 .modifier(WacheVorlesen(watch: top))
             }
             .padding(.top, big ? 16 : 10)
-            // Bei sehr großer Schrift steht der Weg zum Shop vor dem Bild.
-            if trifft, big { zumShop(top).padding(.top, 16) }
+            // Bei sehr großer Schrift und mit der Linie steht der Weg zum Shop vor dem Bild.
+            if trifft, knopfOben { zumShop(top).padding(.top, 16) }
         }
         .padding(.bottom, big ? 16 : Screen.isSmall ? 8 : 14)
     }
 
-    /// Der heutige Preis groß, darunter die Ersparnis.
+    private var knopfOben: Bool { big || Preisbild.hier == .linie }
+
+    /// Die Ersparnis; der heutige Preis steht im Titel (`Kopfsatz`), bei den Balken groß darüber.
     @ViewBuilder private func neuerTreffer(_ top: Watch) -> some View {
-        BigPrice(top.priceText)
+        if Preisbild.hier == .balken { BigPrice(top.priceText) }
         if let weniger = top.wenigerAlsAmAnfang {
             Text(weniger).schrift(.abschnitt, .semibold).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
         }
@@ -369,16 +371,24 @@ struct WatchListView: View {
         let gleich: Bool = ziel.map { abs(letzter - $0) < 0.005 } ?? false
         return VStack(alignment: .leading, spacing: 0) {
             if top.current == nil {
-                LeereStufen().frame(height: min(hoch, 220))
+                LeeresBild().frame(height: min(hoch, 220))
+            } else if hoch > 0, Preisbild.hier == .linie {
+                Preislinie(steps: top.steps, ziel: ziel, currency: top.currency, now: now, ende: Preisstand.tag(top) ?? now,
+                           letzterTag: Preisstand.wort(top, now: now), breite: Screen.width, hoehe: hoch,
+                           ungeprueft: Pruefstand.stoerung(top) != nil, trifft: PriceRules.status(top) == .reached,
+                           boden: Preisboden(ziel: top.zielText), bodenHoch: $bodenHoch)
             } else if hoch > 0 {
                 Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
                            letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),
                            ungeprueft: Pruefstand.stoerung(top) != nil, nurTag: PriceRules.status(top) == .reached)
             }
-            Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
-                       preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
-                       tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil)
-                .hoehe($bodenHoch)
+            // Unter der Linie gehören das Band und die beiden Tage zum Bild.
+            if top.current == nil || hoch == 0 || Preisbild.hier == .balken {
+                Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
+                           preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
+                           tag: zeigtPreis ? Preisstand.wort(top, now: now) : nil)
+                    .hoehe($bodenHoch)
+            }
         }
         .contentShape(Rectangle())
     }
@@ -414,11 +424,12 @@ struct WatchListView: View {
         let gezeigt: Int = wahl.stufen.count
         let netz: String? = Pruefstand.stoerung(top) == nil ? StatusText.note(top) : nil
         return VStack(alignment: .leading, spacing: 0) {
-            if trifft, !big { zumShop(top).padding(.bottom, 10) }
+            if trifft, !knopfOben { zumShop(top).padding(.bottom, 10) }
             neuerAusweg(top)
             BodenZeile(watch: top, plus: core.purchases.hasAccess, erster: istErster, trifft: trifft) { Task { await pruefeAlle() } }
             if let netz { nebensatz(netz) }
-            if gezeigt < wahl.gesamt, let erster = wahl.stufen.first {
+            // Die Linie zeigt alle Preise.
+            if Preisbild.hier == .balken, gezeigt < wahl.gesamt, let erster = wahl.stufen.first {
                 nebensatz(T("stair.some", gezeigt, wahl.gesamt, Preisstand.beschriftung(erster.date, now: now)))
             }
         }
@@ -481,7 +492,7 @@ struct WatchListView: View {
         }
     }
 
-    /// Noch nichts bewacht: blasse Stufen bis auf den gelben Boden, eine Frage und zwei Wege.
+    /// Noch nichts bewacht: eine blasse Linie bis auf das gelbe Band, eine Frage und zwei Wege.
     private var neuerAnfang: some View {
         ViewThatFits(in: .vertical) {
             neuLeer(mindest: 90)
@@ -496,7 +507,7 @@ struct WatchListView: View {
                 Text(T("empty.how")).schrift(.text).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             }
             .padding(.horizontal, 20)
-            LeereStufen().frame(minHeight: mindest, idealHeight: mindest, maxHeight: .infinity).padding(.top, 20)
+            LeeresBild().frame(minHeight: mindest, idealHeight: mindest, maxHeight: .infinity).padding(.top, 20)
             Preisboden(ziel: T("empty.yours"))
             VStack(spacing: 4) {
                 BlockButton(title: T("empty.link")) { open(byPhoto: false) }.accessibilityIdentifier("emptyLink")

@@ -175,6 +175,7 @@
 "bought.on" = "Bought %@";
 "bought.until" = "through %@";
 "hit.title" = "Your price is here.";
+"hit.titlePrice" = "Your price is here: %@";
 "empty.yours" = "Your price";
 "add.photo.short" = "Price tag or screenshot";
 "add.library" = "Choose a photo";

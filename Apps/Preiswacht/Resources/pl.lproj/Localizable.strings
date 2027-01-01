@@ -175,6 +175,7 @@
 "bought.on" = "Kupiono %@";
 "bought.until" = "do %@";
 "hit.title" = "Twoja cena już jest.";
+"hit.titlePrice" = "Twoja cena już jest: %@";
 "empty.yours" = "Twoja cena";
 "add.photo.short" = "Metka z ceną lub zrzut ekranu";
 "add.library" = "Wybierz zdjęcie";

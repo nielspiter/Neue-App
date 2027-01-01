@@ -483,6 +483,71 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(Stufenlage(hoehen: [100], innen: 353, seite: 82, schild: 0).plaetze.first?.breite ?? 0, 261, accuracy: 0.01)
     }
 
+    private func linie(_ preise: [Double], tage: [Double], ziel: Double? = 75, breite: CGFloat = 240, hoehe: CGFloat = 200,
+                       schild: CGSize = CGSize(width: 62, height: 40)) -> Linienlage {
+        let ende = Date()
+        let steps: [StairGeometry.Step] = zip(tage, preise).map { .init(date: ende.addingTimeInterval(-$0 * 86_400), price: $1) }
+        return Linienlage(steps, ziel: ziel, ende: ende, breite: breite, hoehe: hoehe, schild: schild)
+    }
+
+    /// Waagrecht zählt die Zeit, senkrecht der Euro ab dem Wunschpreis; die Linie zeigt jeden Preis und endet am letzten Tag.
+    func testPriceLineIsTrueToTimeAndPrice() {
+        let lage = linie([95, 85, 80], tage: [40, 30, 10])
+        XCTAssertEqual(lage.ecken.count, 6)
+        XCTAssertEqual(lage.ecken.map { Double($0.x) }.map { ($0 * 10).rounded() / 10 }, [0, 60, 60, 180, 180, 240])
+        let hoch: [CGFloat] = lage.ecken.map { 200 - $0.y }
+        XCTAssertEqual(hoch[2] / hoch[0], 0.5, accuracy: 0.001, "10 € über dem Wunsch sind halb so hoch wie 20 €")
+        XCTAssertEqual(hoch[5] / hoch[0], 0.25, accuracy: 0.001)
+        XCTAssertEqual(lage.schildY, 0, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(lage.schildY + 40 + Stufenmass.darueber, lage.ecken[0].y + 0.01)
+        let viele: [Double] = (0..<60).map { 120 - Double($0) / 2 }
+        XCTAssertEqual(linie(viele, tage: (0..<60).map { Double(60 - $0) }).ecken.count, 120, "alle Preise, keine Auswahl")
+    }
+
+    /// Erreicht liegt das Ende genau auf dem Band, sonst bleibt auch bei einem Cent ein Spalt.
+    func testPriceLineTouchesTheBandOnlyWhenReached() {
+        XCTAssertEqual(linie([95, 75], tage: [30, 0]).ecken.last, CGPoint(x: 240, y: 200))
+        XCTAssertEqual(linie([95, 70], tage: [30, 0]).ecken.last?.y ?? 0, 200, accuracy: 0.01)
+        XCTAssertEqual(linie([95, 75.01], tage: [30, 2]).ecken.last?.y ?? 0, 200 - Linienlage.spalt, accuracy: 0.01)
+        XCTAssertGreaterThan(Linienlage.spalt, 5, "der Endpunkt berührt das Band nicht")
+    }
+
+    /// Der erste Preis steht nie auf der Linie, auch wenn sie gleich danach steigt, und nichts ragt aus dem Bild.
+    func testStartPriceStaysClearOfTheLine() {
+        let reihen: [([Double], [Double])] = [
+            ([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], [36, 34, 31, 28, 24, 21, 2]), ([78.9, 81.9, 86.9, 89.9], [36, 28, 9, 2]),
+            ([76, 120, 90], [36, 35, 1]), ([75, 99], [10, 5]), ([90, 90, 80], [3, 2, 1]),
+        ]
+        for (preise, tage) in reihen {
+            for hoehe in [CGFloat(100), 150, 240, 360] {
+                for schild in [CGSize(width: 62, height: 40), CGSize(width: 110, height: 58)] {
+                    let lage = linie(preise, tage: tage, hoehe: hoehe, schild: schild)
+                    XCTAssertGreaterThanOrEqual(lage.schildY, 0)
+                    for ecke in lage.ecken {
+                        XCTAssertGreaterThanOrEqual(ecke.y, -0.01, "\(preise) \(hoehe)")
+                        XCTAssertLessThanOrEqual(ecke.y, hoehe + 0.01)
+                        if ecke.x < schild.width { XCTAssertGreaterThanOrEqual(ecke.y, lage.schildY + schild.height, "\(preise) \(hoehe)") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Ein einziger Preis ist eine ruhige Gerade in voller Breite, mit und ohne Wunschpreis.
+    func testSinglePriceIsAFlatLine() {
+        for ziel in [Double?.some(75), nil] {
+            for tage in [0.0, 3] {
+                let lage = linie([80], tage: [tage], ziel: ziel, schild: .zero)
+                XCTAssertEqual(lage.ecken.first?.x, 0)
+                XCTAssertEqual(lage.ecken.last?.x, 240)
+                XCTAssertEqual(Set(lage.ecken.map(\.y)).count, 1)
+                XCTAssertGreaterThan(lage.ecken[0].y, 20)
+                XCTAssertLessThan(lage.ecken[0].y, 199)
+            }
+        }
+        XCTAssertTrue(linie([], tage: []).ecken.isEmpty)
+    }
+
     /// War ein späterer Preis der höchste, steht er frei an seiner Stufe: nie auf einer anderen, nie auf einer Beschriftung.
     func testHighestPriceIsNamedAtItsStep() throws {
         XCTAssertNil(Stufenspitze.stufe([93.9, 89.9, 76.9]), "der erste ist der höchste")
@@ -602,7 +667,7 @@ final class PruefstandTests: XCTestCase {
         w.links[0].error = "blocked"
         XCTAssertEqual(Kopfsatz.text(w), T("row.blocked"))
         XCTAssertTrue(Kopfsatz.nenntGrund(w))
-        XCTAssertEqual(Kopfsatz.text(wache(90)), T("hit.title"))
+        XCTAssertEqual(Kopfsatz.text(wache(90)), T("hit.titlePrice", 90.0.money("EUR")))
         XCTAssertTrue(Wachzeile.inhalt(wache(90), now: jetzt).da)
         XCTAssertEqual(Kopfsatz.text(wache(ziel: nil)), T("target.none"))
         XCTAssertEqual(Kopfsatz.text(wache(nil)), T("price.none"))

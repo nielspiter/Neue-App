@@ -52,6 +52,7 @@ enum ShotDemo {
     private static var long: Bool { an("shotLong") }
     /// `-shotLampe eins|viele|ohneziel|ausverkauft|gesperrt|netz|chf`: Stand der Stehleuchte.
     private static var lampe: String { wort("shotLampe") ?? "" }
+    /// `-shotPreisbild balken`: neue Wache mit Balken statt der Linie (`Preisbild`).
     /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink|wahl|waehrung`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
     private static var bought: String { wort("shotBought") ?? "" }
     private static var saved: Bool { an("shotSaved") }

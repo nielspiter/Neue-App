@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung (`LookVariant.bold`): die Bausteine der Wache mit festen Stufen, der erste Preis ohne Plus und eine Shop-Seite ohne
+// Neue Gestaltung (`LookVariant.bold`): die Bausteine der Wache, der erste Preis ohne Plus und eine Shop-Seite ohne
 // lesbaren Preis.
 
 /// Der erste Preis ohne Plus: Unter dem Bild steht, wie es weitergeht.
@@ -21,7 +21,8 @@ struct Kopfsatz: View {
     static func text(_ w: Watch) -> String {
         if let frage = w.ohnePreis { return frage }
         switch PriceRules.status(w) {
-        case .reached: return T("hit.title")
+        // Bei den Balken steht der Preis groß darunter.
+        case .reached: return Preisbild.hier == .linie ? T("hit.titlePrice", w.priceText) : T("hit.title")
         case .left(let gap): return T("list.head.left", gap.money(w.currency))
         case .soldOut: return T("status.soldOut")
         case .currency(let code): return T("status.currency", code)
