@@ -20,12 +20,10 @@ struct RouteDuel: Equatable {
     }
 
     var state: State
-    /// Das Urteil ganz oben: „36 s langsamer“.
-    var title: String
-    /// Der Rest des Satzes: „als deine Bestzeit“; kann leer sein.
-    var detail = ""
-    /// Die Bestzeit in der Runde, „39:43“; leer, solange es keine gibt.
-    var big = ""
+    /// „+36 s“ oder „39:43“; leer ohne Bestzeit.
+    var big: String
+    /// „zur Bestzeit 39:43“
+    var small: String
     var isSlower = false
     /// So viele Meter fehlten dem letzten Lauf, als die Bestzeit im Ziel war; nil, wenn seine Spur das nicht hergibt.
     var left: Double?
@@ -35,41 +33,30 @@ struct RouteDuel: Equatable {
     var note = ""
     /// So viele Sekunden schneller als die Bestzeit davor (nur `best`).
     var gain: TimeInterval?
-    /// Das fehlende Stück ist auf der Runde gut zu sehen: Dann ist es dort gepunktet, und der Satz darunter sagt, was es heißt.
-    var isFar = false
-    /// Was unter der Zahl in der Runde steht.
-    var small: String { big.isEmpty ? "" : T("routes.best") }
 
     var showsLast: Bool { state == .behind }
 
     @MainActor static func of(_ route: HomeRoute, runs: [Activity], best: Activity?) -> RouteDuel {
         let last: Activity? = runs.first
         let note: String = last.map { Library.lastText($0, best: best, on: route) } ?? ""
-        guard let best else { return RouteDuel(state: .open, title: T("duel.open"), detail: note.isEmpty ? "" : upperFirst(note), note: note) }
+        guard let best else { return RouteDuel(state: .open, big: "", small: T("duel.open"), note: note) }
         let time = RouteMath.durationText(best.moving)
         guard let last, last.id != best.id else {
-            var out = RouteDuel(state: runs.count > 1 ? .best : .only, title: T("duel.mine"), big: time)
+            var out = RouteDuel(state: runs.count > 1 ? .best : .only, big: time, small: T("routes.best"))
             if let before = Library.best(of: route, in: runs, without: best.id) {
                 let gap = RouteMath.shownGap(before.moving, best.moving)
-                if gap > 0 {
-                    out.gain = gap
-                    out.title = T("duel.new")
-                    out.detail = T("duel.gain", gapText(gap))
-                }
+                out.gain = gap > 0 ? gap : nil
             }
             return out
         }
         guard Library.fit(last, on: route) == .whole else {
-            return RouteDuel(state: .apart, title: upperFirst(note), detail: T("duel.apart"), big: time, note: note)
+            return RouteDuel(state: .apart, big: time, small: T("routes.best"), note: note)
         }
         let gap = RouteMath.shownGap(last.moving, best.moving)
-        let isSlower = gap > 0
-        var out = RouteDuel(state: .behind, title: isSlower ? T("duel.slower", gapText(gap)) : T("duel.same"),
-                            detail: T(isSlower ? "duel.slower.than" : "duel.same.as"), big: time, isSlower: isSlower)
+        var out = RouteDuel(state: .behind, big: Units.gap(gap), small: T("duel.to", time), isSlower: gap > 0)
         if gap > 0, let rest = Library.rest(of: last, against: best, on: route) {
             out.left = rest.meters
             out.reversed = rest.reversed
-            out.isFar = rest.meters >= 0.08 * max(route.length, 1)
         }
         return out
     }
@@ -78,13 +65,7 @@ struct RouteDuel: Equatable {
     var withoutMeters: RouteDuel {
         var out = self
         out.left = nil
-        out.isFar = false
         return out
-    }
-
-    /// „36 s“, ab einer Minute „1:05 min“.
-    static func gapText(_ seconds: TimeInterval) -> String {
-        abs(seconds.rounded()) >= 60 ? Units.gapPlain(seconds) + " min" : Units.gapPlain(seconds)
     }
 
     /// „90 m“, ab einem Kilometer „1,2 km“.
@@ -94,33 +75,32 @@ struct RouteDuel: Equatable {
     }
 
     /// Was die Farben heißen. Im Dunkeln ist der Ring des letzten Laufs weiß.
+    /// Mit `left` entfällt der Satz auf der Seite: Dann sind die Linien selbst beschriftet (`FinishStretch`).
     func caption(_ sport: Sport, isDark: Bool) -> String {
         let isRun = sport == .run
         switch state {
         case .behind:
             let ink = T(isDark ? "duel.white" : "duel.black")
-            let text = T(isRun ? "duel.rings.run" : "duel.rings", ink)
-            guard isFar, let left else { return text }
-            return text + " " + T("duel.left", Self.metersText(left))
+            return T(isRun ? "duel.rings.run" : "duel.rings", ink)
         case .best:
-            return T(isRun ? "duel.best.run" : "duel.best")
+            let text = T(isRun ? "duel.best.run" : "duel.best")
+            guard let gain else { return text }
+            let wide = abs(gain) >= 60 ? Units.gapPlain(gain) + " min" : Units.gapPlain(gain)
+            return text + " " + T("duel.gain", wide)
         case .only:
             return T("duel.green") + " " + T("duel.next")
         case .apart:
-            return T("duel.green")
+            return T("duel.green") + " " + T("duel.none", Self.upperFirst(note))
         case .open:
-            return ""
+            return T("duel.none", Self.upperFirst(note))
         }
     }
 
-    /// Urteil, Bild und Zahl als Sätze.
+    /// Alles, was Bild und Zahl zeigen, als Satz.
     func spoken(_ sport: Sport, isDark: Bool) -> String {
-        let verdict: String = [title, detail].filter { !$0.isEmpty }.joined(separator: state == .behind ? " " : ", ")
-        let time: String = [small, big].filter { !$0.isEmpty }.joined(separator: " ")
-        let head: String = [verdict, time].filter { !$0.isEmpty }.map { $0 + "." }.joined(separator: " ")
-        let words: String = caption(sport, isDark: isDark)
-        let meters: String = !isFar ? left.map { T("duel.left", Self.metersText($0)) } ?? "" : ""
-        return [head, words, meters].filter { !$0.isEmpty }.joined(separator: " ")
+        let head: String = [big, small].filter { !$0.isEmpty }.joined(separator: " ")
+        let text: String = head + ". " + caption(sport, isDark: isDark)
+        return left.map { text + " " + T("duel.left", Self.metersText($0)) } ?? text
     }
 
     static func upperFirst(_ text: String) -> String {
@@ -219,7 +199,7 @@ struct DuelPicture: Equatable, Sendable {
         let outer = grid.ring(radius: 9.5, round: level)
         out.last = RingPicture.started(outer.count > 2 ? outer : line, on: line, reversed: false)
         guard let left, isRing else { return out }
-        // Nur ein Stück, das auf der Runde gut zu sehen ist, fehlt auch im Ring. Ein kurzes nennt die Seite der Runde.
+        // Nur ein Stück, das auf der Runde gut zu sehen ist, fehlt auch im Ring. Ein kurzes zeigt allein die Zielgerade darunter.
         let share: Double = left / max(RouteMath.length(shape), 1)
         if CGFloat(share) * length(line) >= 40 { out.cut(line: line, share: share) }
         return out
@@ -245,8 +225,8 @@ struct DuelPicture: Equatable, Sendable {
         guard let box = PointBox.of(best), let first = best.first else { return }
         let ring: [CGPoint] = best + [first]
         let middle = CGPoint(x: box.midX, y: box.midY)
-        // Nie größer als das Urteil über dem Bild.
-        let sizes: [CGFloat] = [42, 38, 34]
+        let top: CGFloat = size.height < 225 ? 46 : 56
+        let sizes: [CGFloat] = [56, 50, 46, 42, 38, 34].filter { $0 <= top }
         for plain in sizes {
             let wanted = Self.block(plain, text)
             guard let found = Self.inside(wanted.size, ring: ring, box: box, middle: middle) else { continue }

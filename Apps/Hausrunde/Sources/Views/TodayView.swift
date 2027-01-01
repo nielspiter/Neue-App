@@ -70,10 +70,10 @@ struct TodayView: View {
     /// So hoch, dass Start, Woche und die weiteren Runden darunter noch ganz zu sehen sind.
     private var duelHeight: CGFloat {
         if large { return isLow ? 170 : 226 }
-        if asks { return isLow ? 140 : 170 }
-        if isLow { return min(240, max(170, page.height - 382)) }
-        guard page.height > 0 else { return 230 }
-        return min(290, max(190, page.height - 486))
+        if asks { return isLow ? 170 : 200 }
+        if isLow { return min(256, max(200, page.height - 327)) }
+        guard page.height > 0 else { return 290 }
+        return min(290, max(214, page.height - 448))
     }
 
     private var weekTop: CGFloat {
@@ -141,40 +141,35 @@ struct TodayView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Name, das Urteil als Satz, die eigene Runde als Bild, darunter die Vorbehalte zur Bestzeit.
+    /// Name und Länge, der Vergleich in der eigenen Runde, darunter die Vorbehalte zur Bestzeit.
     @ViewBuilder
     private func duelMain(_ sport: Sport, _ route: HomeRoute, runs: [Activity], best: Activity?) -> some View {
         let whole = RouteDuel.of(route, runs: runs, best: best)
-        // Über einer offenen Frage ist für den Satz zu den Metern kein Platz.
+        // Über einer offenen Frage ist für die Zielgerade kein Platz.
         let duel = asks ? whole.withoutMeters : whole
-        duelHead(sport, route).padding(.top, isLow ? 2 : 4)
-        DuelVerdict(duel: duel, isLow: isLow).padding(.top, isLow ? 2 : 6)
+        duelHead(sport, route, count: runs.count).padding(.top, isLow ? 2 : 4)
         RouteDuelView(route: route, runs: runs, best: best, duel: duel, sport: sport, height: duelHeight, isLow: isLow).id(route.id)
-            .padding(.top, isLow ? 8 : 14)
+            .padding(.top, isLow ? 10 : 14)
         BestNotes(route: route, best: best).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Worum es geht: die Runde und „Dein letzter Lauf“, in einer Zeile, wenn beides passt. Länge und Zahl der Läufe stehen unter „Runden“.
-    private func duelHead(_ sport: Sport, _ route: HomeRoute) -> some View {
+    /// Name und Länge in einer Zeile, wenn beides passt; ein langer Name bekommt die ganze Breite.
+    private func duelHead(_ sport: Sport, _ route: HomeRoute, count: Int) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 duelName(route).lineLimit(1).fixedSize()
                 Spacer(minLength: 0)
-                lastWord(sport).lineLimit(1).fixedSize()
+                facts(sport, route, count: count, best: nil).fixedSize()
             }
             VStack(alignment: .leading, spacing: 0) {
                 duelName(route).lineLimit(large ? nil : 3).fixedSize(horizontal: false, vertical: true)
-                lastWord(sport).fixedSize(horizontal: false, vertical: true)
+                facts(sport, route, count: count, best: nil)
             }
         }
     }
 
-    private func lastWord(_ sport: Sport) -> some View {
-        Text(T(sport == .run ? "duel.last.run" : "duel.last")).font(S.text(17)).foregroundStyle(S.ink)
-    }
-
     private func duelName(_ route: HomeRoute) -> some View {
-        Text(verbatim: Hyphens.soft(route.name)).font(S.text(20, weight: .medium)).foregroundStyle(S.ink).hrLine(20, 26)
+        Text(verbatim: Hyphens.soft(route.name)).font(S.head(30)).foregroundStyle(S.ink).hrLine(30, 36)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -424,32 +419,26 @@ struct TodayView: View {
 
     private var week: some View {
         let band = Library.weekBand(activities, weekOf: today)
-        let total = Units.distance(band.total * Units.unitMeters), goal = Units.distance(band.goalKm * Units.unitMeters)
-        let amount = "\(total) / \(goal) \(Units.distanceUnit)"
-        let spoken = T("week.a11y", total, Units.distanceUnit, goal)
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return VStack(alignment: .leading, spacing: 0) {
             layout {
                 Text(T("today.week")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
                 if !large { Spacer(minLength: 0) }
-                Text(verbatim: amount)
+                Text("\(Units.distance(band.total * Units.unitMeters)) / \(Units.distance(band.goalKm * Units.unitMeters)) \(Units.distanceUnit)")
                     .font(S.num(20, bold: false)).foregroundStyle(S.ink)
                     .monospacedDigit().hrLine(20, 24)
-                    .accessibilityLabel(isNew ? spoken : amount)
             }
-            // Neue Gestaltung: Die Zahl genügt, ein Balken stünde gegen das Bild der Runde.
-            if !isNew {
-                GeometryReader { geo in
-                    Capsule().fill(S.track)
-                        .overlay(alignment: .leading) {
-                            if band.goalShare > 0 { Capsule().fill(S.ink).frame(width: max(8, geo.size.width * band.goalShare)) }
-                        }
-                }
-                .frame(height: 8)
-                .padding(.top, 4).padding(.bottom, 6)
-                .accessibilityElement()
-                .accessibilityLabel(spoken)
+            GeometryReader { geo in
+                Capsule().fill(S.track)
+                    .overlay(alignment: .leading) {
+                        if band.goalShare > 0 { Capsule().fill(S.ink).frame(width: max(8, geo.size.width * band.goalShare)) }
+                    }
             }
+            .frame(height: 8)
+            .padding(.top, 4).padding(.bottom, 6)
+            .accessibilityElement()
+            .accessibilityLabel(T("week.a11y", Units.distance(band.total * Units.unitMeters), Units.distanceUnit,
+                                  Units.distance(band.goalKm * Units.unitMeters)))
             // Neue Gestaltung: Was noch fehlt, steht unter „Verlauf“; hier nur, wenn es geschafft ist.
             if !isNew || band.missing < 0.05 {
                 Text(Self.goalText(band, today: today)).font(S.text(15)).foregroundStyle(S.sub)

@@ -181,7 +181,6 @@ struct RouteDetailView: View {
     @Environment(\.dynamicTypeSize) private var size
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @State private var open: Activity?
-    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(UndoCenter.self) private var undo
     @State private var renames = false
     @State private var newName = ""
@@ -218,11 +217,6 @@ struct RouteDetailView: View {
                     .accessibilityValue(runs.first { $0.id == chosen }.map { Self.spoken($0, best: best, on: route) } ?? "")
                     .accessibilityAdjustableAction { chosen = Self.next(chosen, in: runs, older: $0 == .decrement) }
                     .padding(.top, 10).padding(.bottom, 14)
-                // Neue Gestaltung: „Heute“ nennt die Meter nur, wenn der letzte Lauf weit zurück war; hier stehen sie immer.
-                if LookVariant.shown(lookRaw) == .bold, let meters = RouteDuel.of(route, runs: runs, best: best).left {
-                    Text(T("duel.left", RouteDuel.metersText(meters))).font(S.text(16)).foregroundStyle(S.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.bottom, 14)
-                }
                 Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
                     .buttonStyle(StartButtonStyle())
                     .padding(.bottom, 12)
