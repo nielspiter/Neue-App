@@ -106,7 +106,7 @@ enum Export {
     static func writeCSV(sections: [Section]) -> URL? {
         let url = fileURL(T("file.inventory"), ext: "csv")
         do {
-            try csv(sections: sections).write(to: url, atomically: true, encoding: .utf8)
+            try TableRegion.adapted(csv(sections: sections)).write(to: url, atomically: true, encoding: .utf8)
             return url
         } catch {
             return nil
