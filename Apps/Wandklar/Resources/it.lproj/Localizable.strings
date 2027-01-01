@@ -551,6 +551,7 @@
 "keep.title" = "Conserva la foto";
 "keep.body" = "L'analisi non è riuscita. La foto va nella cronologia senza valutazione e puoi farla più tardi. L'app non ha ancora valutato nulla.";
 "keep.body.rated" = "Per questa foto c'è già un risultato. Salvalo qui e resterà nel tuo storico.";
+"keep.unsafe" = "Questa foto non è ancora salvata: forse la memoria dell'iPhone è piena. Non chiudere l'app. Libera spazio e poi tocca «Salva foto».";
 "keep.new" = "Conserva la foto senza analisi";
 "keep.spot" = "Aggiungi la foto alla zona senza analisi";
 "keep.save" = "Salva foto";

@@ -551,6 +551,7 @@
 "keep.title" = "Foto behalten";
 "keep.body" = "Die Auswertung hat nicht geklappt. Das Foto kommt ohne Einschätzung in den Verlauf, du kannst sie dort später nachholen. Die App hat noch nichts beurteilt.";
 "keep.body.rated" = "Zu diesem Foto gibt es schon einen Befund. Speichere ihn hier, dann bleibt er in deinem Verlauf.";
+"keep.unsafe" = "Dieses Foto ist noch nicht gesichert, vielleicht ist der Speicher voll. Beende die App nicht. Mach etwas Platz und tippe dann auf „Foto speichern“.";
 "keep.new" = "Foto ohne Auswertung behalten";
 "keep.spot" = "Foto ohne Auswertung zur Stelle legen";
 "keep.save" = "Foto speichern";

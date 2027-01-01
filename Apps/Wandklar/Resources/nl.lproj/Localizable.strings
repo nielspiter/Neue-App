@@ -551,6 +551,7 @@
 "keep.title" = "Foto bewaren";
 "keep.body" = "De analyse is niet gelukt. De foto komt zonder inschatting in het verloop; die kun je daar later laten maken. De app heeft nog niets beoordeeld.";
 "keep.body.rated" = "Er is al een resultaat voor deze foto. Sla het hier op, dan blijft het in je verloop.";
+"keep.unsafe" = "Deze foto is nog niet opgeslagen; misschien is de iPhone vol. Sluit de app niet af. Maak wat ruimte vrij en tik dan op ‘Foto opslaan’.";
 "keep.new" = "Foto zonder analyse bewaren";
 "keep.spot" = "Foto zonder analyse bij de plek zetten";
 "keep.save" = "Foto opslaan";

@@ -91,6 +91,8 @@ struct KeptPhoto: Identifiable {
     /// Befund zu demselben Foto, wenn nur eine Rückfrage gescheitert ist.
     var analysis: MoldAnalysis?
     var outline: Outline?
+    /// `false`: Die Datei zum Foto ließ sich nicht schreiben. Dann wäre es mit dem Ende der App weg, und das Blatt sagt es.
+    var isStored = true
 }
 
 /// Behaltenes Foto als Datei auf dem iPhone, bis es gespeichert oder verworfen ist: Es übersteht auch das Beenden der App.
@@ -107,10 +109,17 @@ struct KeptDraft: Codable {
     static let defaultURL = (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory)
         .appendingPathComponent("wandklar-kept-photo.json")
 
-    func write(to url: URL = defaultURL) {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: url, options: .atomic)
+    /// `false`: ließ sich nicht ablegen, meist ist der Speicher voll.
+    @discardableResult
+    func write(to url: URL = defaultURL) -> Bool {
+        do {
+            let data = try JSONEncoder().encode(self)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
     }
 
     static func read(from url: URL = defaultURL) -> KeptDraft? {

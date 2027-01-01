@@ -627,6 +627,15 @@ final class VerlaufTests: XCTestCase {
         XCTAssertNil(KeptDraft.read(from: url))
     }
 
+    /// Voller Speicher: Lässt sich die Datei nicht schreiben, erfährt das Blatt davon.
+    func testKeptPhotoSaysWhenItCouldNotBeStored() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("tests-kept-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data([1]).write(to: file)
+        // Unter einer Datei lässt sich nichts anlegen.
+        XCTAssertFalse(KeptDraft(id: UUID(), photo: Data([1])).write(to: file.appendingPathComponent("foto.json")))
+    }
+
     func testKeptPhotoFindsItsSpotAgain() throws {
         let context = try memory(), spot = newSpot(context)
         let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { UIColor.gray.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 40, height: 40)) }

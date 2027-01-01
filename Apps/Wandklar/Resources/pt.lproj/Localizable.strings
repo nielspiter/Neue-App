@@ -551,6 +551,7 @@
 "keep.title" = "Guardar a foto";
 "keep.body" = "A análise não funcionou. A foto fica no histórico sem avaliação e pode fazê-la mais tarde. A app ainda não avaliou nada.";
 "keep.body.rated" = "Já existe um resultado para esta foto. Guarde-o aqui para ficar no seu histórico.";
+"keep.unsafe" = "Esta foto ainda não está guardada; o iPhone pode estar sem espaço. Não feche a app. Liberte algum espaço e toque em «Guardar foto».";
 "keep.new" = "Guardar a foto sem análise";
 "keep.spot" = "Juntar a foto à zona sem análise";
 "keep.save" = "Guardar foto";

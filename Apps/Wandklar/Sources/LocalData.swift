@@ -9,11 +9,19 @@ enum LocalData {
     nonisolated static let prefix = "wandklar."
 
     static func deleteAll(context: ModelContext, badges: BadgeStore, reminders: ReminderCenter, defaults: UserDefaults = .standard) {
-        let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-        let ids = spots.map(\.id)
-        for spot in spots { context.delete(spot) }
-        for check in (try? context.fetch(FetchDescriptor<SpotCheck>())) ?? [] { context.delete(check) }
-        for reading in (try? context.fetch(FetchDescriptor<ClimateReading>())) ?? [] { context.delete(reading) }
+        let ids: [UUID]
+        do {
+            let spots = try context.fetch(FetchDescriptor<Spot>())
+            let checks = try context.fetch(FetchDescriptor<SpotCheck>()), readings = try context.fetch(FetchDescriptor<ClimateReading>())
+            ids = spots.map(\.id)
+            for spot in spots { context.delete(spot) }
+            for check in checks { context.delete(check) }
+            for reading in readings { context.delete(reading) }
+        } catch {
+            // Nicht lesbar heißt nicht gelöscht: Alles bleibt stehen, und die App sagt es.
+            SaveNotice.show()
+            return
+        }
         // Ging das Löschen nicht, bleibt alles stehen, und die App sagt es.
         guard context.keep() else { return }
         reminders.cancelAll(spots: ids)

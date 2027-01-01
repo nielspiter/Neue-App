@@ -551,6 +551,7 @@
 "keep.title" = "Zachowaj zdjęcie";
 "keep.body" = "Analiza się nie udała. Zdjęcie trafi do historii bez oceny i możesz ją wykonać później. Aplikacja niczego jeszcze nie oceniła.";
 "keep.body.rated" = "Do tego zdjęcia jest już wynik. Zapisz go tutaj, a zostanie w twojej historii.";
+"keep.unsafe" = "To zdjęcie nie jest jeszcze zapisane, być może na iPhonie brakuje miejsca. Nie zamykaj aplikacji. Zwolnij trochę miejsca i stuknij „Zapisz zdjęcie”.";
 "keep.new" = "Zachowaj zdjęcie bez analizy";
 "keep.spot" = "Dodaj zdjęcie do miejsca bez analizy";
 "keep.save" = "Zapisz zdjęcie";

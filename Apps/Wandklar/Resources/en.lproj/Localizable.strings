@@ -551,6 +551,7 @@
 "keep.title" = "Keep the photo";
 "keep.body" = "The analysis did not work. The photo goes into the history without an assessment, and you can run it there later. The app has not judged anything yet.";
 "keep.body.rated" = "There is already a finding for this photo. Save it here to keep it in your history.";
+"keep.unsafe" = "This photo is not stored yet; the iPhone storage may be full. Do not quit the app. Free up some space, then tap “Save photo”.";
 "keep.new" = "Keep photo without analysis";
 "keep.spot" = "Add photo to the spot without analysis";
 "keep.save" = "Save photo";

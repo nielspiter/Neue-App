@@ -90,8 +90,13 @@ struct RootView: View {
 
     /// Schon beim Scheitern auf dem iPhone ablegen: Sonst wäre das Foto weg, wenn die App vor „Foto speichern“ endet.
     private func keep(_ photo: KeptPhoto?) {
+        guard var photo else {
+            keptWaiting = nil
+            KeptDraft.remove()
+            return
+        }
+        photo.isStored = photo.draft?.write() ?? false
         keptWaiting = photo
-        if let draft = photo?.draft { draft.write() } else { KeptDraft.remove() }
     }
 
     private func restoreKept() {

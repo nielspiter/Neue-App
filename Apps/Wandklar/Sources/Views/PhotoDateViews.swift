@@ -115,6 +115,10 @@ struct KeepPhotoSheet: View {
                         .accessibilityHidden(true)
                     Text(photo.analysis == nil ? T("keep.body") : T("keep.body.rated")).font(Style.text(17)).foregroundStyle(Style.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                    if !photo.isStored {
+                        Text(T("keep.unsafe")).font(Style.text(17)).foregroundStyle(Style.ink)
+                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).softCard(padding: 12)
+                    }
                     if let target = photo.target {
                         Text(target.title).font(Style.heading(17)).foregroundStyle(Style.ink).fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -143,6 +147,12 @@ struct KeepPhotoSheet: View {
 
     private func save() {
         guard let date, !isSaved else { return }
+        // Ohne Befund bleibt das Foto so groß, wie es zur Auswertung ginge: Sie lässt sich dann nachholen.
+        // Nie still ohne das Foto speichern: Das Blatt bleibt offen, und die App sagt es.
+        guard let data = photo.analysis == nil ? ImagePrep.uploadJPEG(photo.image) : ImagePrep.thumbnailJPEG(photo.image) else {
+            SaveNotice.show()
+            return
+        }
         let spot: Spot
         if let target = photo.target {
             spot = target
@@ -152,8 +162,6 @@ struct KeepPhotoSheet: View {
             context.insert(spot)
         }
         let days = photo.analysis.map { Rules.recheckDays($0, sensitive: AppRecipe.isSensitive) } ?? 7
-        // Ohne Befund bleibt das Foto so groß, wie es zur Auswertung ginge: Sie lässt sich dann nachholen.
-        let data = photo.analysis == nil ? ImagePrep.uploadJPEG(photo.image) : ImagePrep.thumbnailJPEG(photo.image)
         SpotStore.add(photo.analysis, photo: data, outline: photo.outline, date: date, to: spot,
                       nextCheck: Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now, context: context)
         // Nicht gespeichert: Das Foto bleibt behalten, und das Blatt bleibt offen.

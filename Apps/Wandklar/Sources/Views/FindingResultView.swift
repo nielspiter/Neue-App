@@ -493,6 +493,12 @@ struct FindingResultView: View {
     /// Speichert das Foto als neue Stelle oder im Verlauf einer bestehenden und plant das nächste Kontrollfoto.
     private func save(into existing: Spot?, room: Room, label: String, remind: Bool, letter: Bool) {
         guard let photoDate, !isSaved else { return }
+        let photo = images.first.flatMap(ImagePrep.thumbnailJPEG), followUp = keptFollowUp.flatMap { ImagePrep.uploadJPEG($0) }
+        // Nie still ohne eines der Fotos speichern: Der Befund bleibt offen, und die App sagt es.
+        guard images.isEmpty || photo != nil, keptFollowUp == nil || followUp != nil else {
+            SaveNotice.show()
+            return
+        }
         let spot: Spot
         if let existing {
             spot = existing
@@ -500,10 +506,10 @@ struct FindingResultView: View {
             spot = Spot(room: room, label: label.trimmingCharacters(in: .whitespacesAndNewlines), kind: analysis.kind)
             context.insert(spot)
         }
-        let check = SpotStore.add(analysis, photo: images.first.flatMap(ImagePrep.thumbnailJPEG), outline: outline, date: photoDate, to: spot,
+        let check = SpotStore.add(analysis, photo: photo, outline: outline, date: photoDate, to: spot,
                       replacing: rating, completing: completing, nextCheck: nextCheck, context: context)
-        if let kept = keptFollowUp.flatMap({ ImagePrep.uploadJPEG($0) }) {
-            SpotStore.addUnconfirmed(kept, after: photoDate, to: spot, nextCheck: nextCheck, context: context)
+        if let followUp {
+            SpotStore.addUnconfirmed(followUp, after: photoDate, to: spot, nextCheck: nextCheck, context: context)
         }
         spot.remindsMe = remind
         // Nicht gespeichert: Der Befund bleibt offen, nichts geht verloren.
