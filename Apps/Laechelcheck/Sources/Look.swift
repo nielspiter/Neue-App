@@ -172,7 +172,8 @@ struct PageSection<Content: View>: View {
 
 /// Großer Knopf als Pille, 54 hoch.
 struct PillStyle: ButtonStyle {
-    enum Kind { case main, soft }
+    /// `line`: Umriss in der Farbe der App, für eine Handlung, die heute möglich, aber nicht dran ist. Grau sähe sie abgeschaltet aus.
+    enum Kind { case main, soft, line }
 
     var kind: Kind = .main
     /// Füllt die Höhe der Zeile, damit zwei Knöpfe nebeneinander gleich hoch sind.
@@ -190,13 +191,24 @@ struct PillStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.6)
-            .foregroundStyle(kind == .main ? Smile.onAccent : Smile.ink)
+            .foregroundStyle(kind == .main ? Smile.onAccent : kind == .line ? Smile.accent : Smile.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 54, maxHeight: fillsHeight ? .infinity : nil)
-            .background(kind == .main ? Smile.accent : Smile.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .background(ground, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .overlay {
+                if kind == .line { RoundedRectangle(cornerRadius: 27, style: .continuous).strokeBorder(Smile.accent, lineWidth: 2) }
+            }
             .contentShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+    }
+
+    private var ground: Color {
+        switch kind {
+        case .main: return Smile.accent
+        case .soft: return Smile.soft
+        case .line: return Smile.page
+        }
     }
 }
 

@@ -313,7 +313,7 @@ struct TodayActions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.mute)
+            Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 Haptics.tap()
@@ -321,7 +321,7 @@ struct TodayActions: View {
             } label: {
                 CameraLabel(number.map { T("scan.button.number", $0) } ?? T("scan.button"))
             }
-            .buttonStyle(PillStyle(isDue ? .main : .soft))
+            .buttonStyle(PillStyle(isDue ? .main : .line))
         }
     }
 }
