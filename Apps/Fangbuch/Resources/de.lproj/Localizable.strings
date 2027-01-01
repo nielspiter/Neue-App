@@ -405,6 +405,7 @@
 "backup.restored" = "Eingelesene Fänge: %d, schon vorhanden: %d";
 "backup.tooNew" = "Diese Sicherung stammt aus einer neueren Version. Bitte zuerst die App aktualisieren.";
 "backup.unreadable" = "Diese Datei ist keine lesbare Finmetra-Sicherung. An deinem Fangbuch wurde nichts geändert.";
+"backup.unopened" = "Die Datei ließ sich nicht öffnen. Leg sie in der App „Dateien“ auf deinem iPhone ab und versuch es noch einmal. An deinem Fangbuch wurde nichts geändert.";
 "save.failed.title" = "Nicht gespeichert";
 "save.failed.body" = "Der Fang konnte nicht gespeichert werden. Ist auf dem iPhone noch Platz frei? Deine Angaben stehen noch da, versuch es noch einmal.";
 "share.water" = "Gewässernamen mitschicken";

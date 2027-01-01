@@ -405,6 +405,7 @@
 "backup.restored" = "Capturas restauradas: %d, já existentes: %d";
 "backup.tooNew" = "Esta cópia é de uma versão mais recente. Atualiza primeiro a app.";
 "backup.unreadable" = "Este ficheiro não é uma cópia legível do Finmetra. Nada foi alterado no teu diário.";
+"backup.unopened" = "Não foi possível abrir o ficheiro. Guarda-o no teu iPhone na app Ficheiros e tenta de novo. Nada foi alterado no teu diário.";
 "save.failed.title" = "Não guardado";
 "save.failed.body" = "Não foi possível guardar a captura. Ainda há espaço no iPhone? Os teus dados continuam aqui, tenta de novo.";
 "share.water" = "Incluir o nome do local";

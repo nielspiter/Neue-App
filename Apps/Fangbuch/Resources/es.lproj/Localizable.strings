@@ -405,6 +405,7 @@
 "backup.restored" = "Capturas restauradas: %d, ya existentes: %d";
 "backup.tooNew" = "Esta copia es de una versión más reciente. Actualiza primero la app.";
 "backup.unreadable" = "Este archivo no es una copia de Finmetra legible. No se ha cambiado nada en tu cuaderno.";
+"backup.unopened" = "No se ha podido abrir el archivo. Guárdalo en tu iPhone con la app Archivos e inténtalo de nuevo. No se ha cambiado nada en tu cuaderno.";
 "save.failed.title" = "No guardado";
 "save.failed.body" = "No se ha podido guardar la captura. ¿Queda espacio en tu iPhone? Tus datos siguen aquí, inténtalo de nuevo.";
 "share.water" = "Incluir el nombre del agua";

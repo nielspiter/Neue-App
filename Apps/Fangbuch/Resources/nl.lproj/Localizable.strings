@@ -405,6 +405,7 @@
 "backup.restored" = "Ingelezen vangsten: %d, al aanwezig: %d";
 "backup.tooNew" = "Deze back-up komt uit een nieuwere versie. Werk eerst de app bij.";
 "backup.unreadable" = "Dit bestand is geen leesbare Finmetra-back-up. Er is niets in je logboek veranderd.";
+"backup.unopened" = "Het bestand kon niet worden geopend. Bewaar het op je iPhone in de app Bestanden en probeer het opnieuw. Er is niets in je logboek veranderd.";
 "save.failed.title" = "Niet bewaard";
 "save.failed.body" = "De vangst kon niet worden bewaard. Is er nog ruimte op je iPhone? Je gegevens staan er nog, probeer het opnieuw.";
 "share.water" = "Naam van het water meesturen";

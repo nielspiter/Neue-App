@@ -443,6 +443,7 @@ final class AblaufTests: XCTestCase {
         XCTAssertEqual(try phone.mainContext.fetchCount(FetchDescriptor<Catch>()), 0)
         XCTAssertEqual(BackupView.message(reading: CatchBackup.BackupError.tooNew), T("backup.tooNew"))
         XCTAssertEqual(BackupView.message(reading: CatchBackup.BackupError.notOurs), T("backup.unreadable"))
+        XCTAssertEqual(BackupView.message(reading: CocoaError(.fileReadNoPermission)), T("backup.unopened"))
         XCTAssertNotEqual(T("backup.restore.failed"), T("backup.unreadable"))
     }
 

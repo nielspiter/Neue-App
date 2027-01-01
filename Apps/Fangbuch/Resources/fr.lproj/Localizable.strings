@@ -405,6 +405,7 @@
 "backup.restored" = "Prises importées : %d, déjà présentes : %d";
 "backup.tooNew" = "Cette sauvegarde provient d'une version plus récente. Mets d'abord l'app à jour.";
 "backup.unreadable" = "Ce fichier n'est pas une sauvegarde Finmetra lisible. Rien n'a été modifié dans ton carnet.";
+"backup.unopened" = "Impossible d'ouvrir le fichier. Enregistre-le sur ton iPhone dans l'app Fichiers et réessaie. Rien n'a été modifié dans ton carnet.";
 "save.failed.title" = "Non enregistré";
 "save.failed.body" = "La prise n'a pas pu être enregistrée. Reste-t-il de la place sur ton iPhone ? Tes saisies sont toujours là, réessaie.";
 "share.water" = "Ajouter le nom du plan d'eau";

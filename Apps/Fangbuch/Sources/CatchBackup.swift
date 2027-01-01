@@ -340,7 +340,9 @@ struct BackupView: View {
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 switch result {
                 case .success(let url): restore(url)
-                case .failure: message = T("backup.unreadable")
+                case .failure(let error):
+                    // Selbst abgebrochen ist kein Fehler.
+                    if (error as? CocoaError)?.code != .userCancelled { message = Self.message(reading: error) }
                 }
             }
         } footer: {
@@ -394,6 +396,8 @@ struct BackupView: View {
     /// Meldung, wenn die Datei selbst nicht zu lesen ist.
     static func message(reading error: Error) -> String {
         if case CatchBackup.BackupError.tooNew = error { return T("backup.tooNew") }
+        // Die Datei ging gar nicht erst auf (iCloud ohne Netz, kein Zugriff): Über ihren Inhalt sagt das nichts.
+        if error is CocoaError { return T("backup.unopened") }
         return T("backup.unreadable")
     }
 }

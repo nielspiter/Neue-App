@@ -405,6 +405,7 @@
 "backup.restored" = "Wczytane połowy: %d, już obecne: %d";
 "backup.tooNew" = "Ta kopia pochodzi z nowszej wersji. Najpierw zaktualizuj aplikację.";
 "backup.unreadable" = "Ten plik nie jest czytelną kopią Finmetra. W dzienniku nic się nie zmieniło.";
+"backup.unopened" = "Nie udało się otworzyć pliku. Zapisz go na iPhonie w aplikacji Pliki i spróbuj ponownie. W dzienniku nic się nie zmieniło.";
 "save.failed.title" = "Nie zapisano";
 "save.failed.body" = "Nie udało się zapisać połowu. Czy na iPhonie jest wolne miejsce? Twoje dane nadal tu są, spróbuj ponownie.";
 "share.water" = "Dołącz nazwę łowiska";

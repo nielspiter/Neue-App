@@ -405,6 +405,7 @@
 "backup.restored" = "Catture ripristinate: %d, già presenti: %d";
 "backup.tooNew" = "Questo backup proviene da una versione più recente. Aggiorna prima l'app.";
 "backup.unreadable" = "Questo file non è un backup di Finmetra leggibile. Nel tuo diario non è cambiato nulla.";
+"backup.unopened" = "Impossibile aprire il file. Salvalo sul tuo iPhone nell'app File e riprova. Nel tuo diario non è cambiato nulla.";
 "save.failed.title" = "Non salvato";
 "save.failed.body" = "Impossibile salvare la cattura. C'è ancora spazio sull'iPhone? I tuoi dati sono ancora qui, riprova.";
 "share.water" = "Includi il nome delle acque";
