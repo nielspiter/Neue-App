@@ -2,7 +2,7 @@
 import UIKit
 
 /// Beispiel-Akte für Bildschirmfotos in der CI (`-seedDemo YES`), nur im Testbau. Die Seiten sind erfundene Musterpapiere; Fristen
-/// entstehen wie im echten Ablauf aus der Zeile auf dem Papier (DeadlineFinder). Heute ist dabei immer `AppClock.demo`.
+/// entstehen wie im echten Ablauf aus der Zeile auf dem Papier (DeadlineFinder). Heute ist der Tag des Geräts (`AppClock.demo`).
 enum DemoData {
     struct Sample {
         let paper: DemoPaper.Kind

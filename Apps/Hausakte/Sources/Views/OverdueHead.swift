@@ -8,6 +8,8 @@ struct OverdueHead: View {
     let deadline: Deadline
     let today: Date
     let more: Int
+    /// Neue Gestaltung: dichter, und das Jahr entfällt, weil „vor 4 Tagen“ daneben steht.
+    var isCalm = false
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -90,10 +92,12 @@ struct OverdueHead: View {
     /// Das Datum groß; bleibt neben dem Knopf zu wenig Platz („31. Dezember 2026“), der Monat kurz.
     private func day(room: CGFloat) -> some View {
         let size: CGFloat = Typo.contentWidth < 350 && !isStacked ? 52 : 60
-        let long = deadline.date.plainDay(from: today)
+        let isNear = isCalm && daysAgo < 300
+        let long = isNear ? deadline.date.longDay : deadline.date.plainDay(from: today)
+        let short = isNear ? deadline.date.shortDay : deadline.date.plainShortDay(from: today)
         let isTight = Typo.bigSize(long, size, limit: 94, width: room) < 40
-        return BigText(text: isTight ? deadline.date.plainShortDay(from: today) : long, size: size, limit: 94, width: room, color: Palette.warn)
-            .frame(minHeight: 60)
+        return BigText(text: isTight ? short : long, size: size, limit: 94, width: room, color: Palette.warn)
+            .frame(minHeight: isCalm ? 52 : 60)
     }
 
     private var moreRow: some View {

@@ -15,9 +15,10 @@ Frist groß mit ihrer Originalzeile in der Klammer, darunter die Zeitliste nach 
 Musterpapiere tragen leichte Scan-Spuren, die Ausweise erfundene Passfotos (BILDNACHWEISE.md). Farben in `Recipe.swift` (`Palette`), Bausteine in `Views/Brand.swift` und `Views/Paper.swift`,
 Suche der Fundstelle und Zuschnitt der Vorschau (`PaperHead`) in `Logic/QuoteLocator.swift`.
 Funktionen dazu: Namensfrage mit beiden Lesarten, „Als gekündigt markieren“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
-Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo YES`, Datum fest 11.01.2027), ersetzt bei jedem Start die alte.
+Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo YES`, Daten wandern mit dem Tag des Geräts, `AppClock.demoShift`), ersetzt bei jedem Start die alte.
 Neue Gestaltung zum Testen (1.1.2027, ersetzt den Papierstapel, der am Gerät gegen „Bisher“ verlor): „Akte“ wie bisher, aber ohne Klammerkasten
 (die Fundstelle steht nach dem Antippen der Frist auf dem Papier in der Klammer), fehlende Fristen als Zeile direkt unter der großen Frist (`OpenPoint`)
-und flachere Mappen-Bilder mit Kopf oder Firmenzeichen statt Kleintext, Passfoto klein neben der Aufschrift (`Logic/TileFace.swift`). Umschalten unter „Ich“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+Abgelaufenes führt allein groß, die nächste Frist steht dann als Zeile darunter (`NextLine`),
+und flachere Mappen-Bilder nur mit Titel oder Firmenzeichen, ohne Kleintext und Anschnitt, Passfoto klein neben der Aufschrift (`Logic/TileFace.swift`). Umschalten unter „Ich“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Aufbau-Variante (docs/VARIANTEN.md auf cznay1): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold.

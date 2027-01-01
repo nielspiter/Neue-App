@@ -9,14 +9,15 @@ enum DemoPaper {
     }
 
     /// Die Zeile mit der Frist, wörtlich wie auf dem Papier; `nil`, wenn dieses Papier keine nennt.
-    static func quote(_ kind: Kind) -> String? {
+    /// `shift`: So viele Tage wandern die Daten mit (`AppClock.demoShift`).
+    static func quote(_ kind: Kind, shift: Int = AppClock.demoShift) -> String? {
         switch kind {
-        case .idCard: return DemoWords.text("validUntil") + " " + day(14, 4, 2029)
-        case .passport: return DemoWords.text("validUntil") + " " + day(23, 11, 2027)
-        case .contents: return T("q.sample", day(15, 5, 2027))
-        case .liability: return T("q.sample", day(31, 3, 2028))
-        case .registration: return DemoWords.text("inspection") + " 04/27"
-        case .receipt: return DemoWords.text("warranty") + " " + day(19, 3, 2025)
+        case .idCard: return DemoWords.text("validUntil") + " " + moved(14, 4, 2029, by: shift)
+        case .passport: return DemoWords.text("validUntil") + " " + moved(23, 11, 2027, by: shift)
+        case .contents: return T("q.sample", moved(15, 5, 2027, by: shift))
+        case .liability: return T("q.sample", moved(31, 3, 2028, by: shift))
+        case .registration: return DemoWords.text("inspection") + " " + inspectionMonth(by: shift)
+        case .receipt: return DemoWords.text("warranty") + " " + moved(19, 3, 2025, by: shift)
         case .electricity: return WelcomeSample.make()?.quote
         default: return nil
         }
@@ -65,6 +66,28 @@ enum DemoPaper {
 
     static func day(_ d: Int, _ m: Int, _ y: Int) -> String {
         DateScan.make(d, m, y, DateScan.calendar)?.numeric ?? ""
+    }
+
+    /// Ein Datum, das mit dem heutigen Tag der Beispiel-Akte wandert: Fristen und alles, was zu ihnen gehört.
+    private static func moved(_ d: Int, _ m: Int, _ y: Int, by shift: Int = AppClock.demoShift) -> String {
+        movedDate(d, m, y, by: shift)?.numeric ?? ""
+    }
+
+    private static func movedDate(_ d: Int, _ m: Int, _ y: Int, by shift: Int) -> Date? {
+        DateScan.make(d, m, y, DateScan.calendar).flatMap { DateScan.calendar.date(byAdding: .day, value: shift, to: $0) }
+    }
+
+    /// Jahr (zweistellig), Monat und Tag eines wandernden Datums, je mit führender Null.
+    private static func digits(_ d: Int, _ m: Int, _ y: Int, by shift: Int) -> (year: String, month: String, day: String) {
+        guard let date = movedDate(d, m, y, by: shift) else { return ("27", "01", "01") }
+        let parts = DateScan.calendar.dateComponents([.year, .month, .day], from: date)
+        func two(_ value: Int?) -> String { String(format: "%02d", (value ?? 1) % 100) }
+        return (two(parts.year), two(parts.month), two(parts.day))
+    }
+
+    private static func inspectionMonth(by shift: Int = AppClock.demoShift) -> String {
+        let due = digits(15, 4, 2027, by: shift)
+        return due.month + "/" + due.year
     }
 
     private static func w(_ key: String) -> String { DemoWords.text(key) }
@@ -271,7 +294,7 @@ enum DemoPaper {
         stacked(w("surname"), "BERGER", 234, 322, 19, bold: true)
         stacked(w("firstName"), "JANA", 234, 368, 19, bold: true)
         stacked(w("birthday"), day(6, 9, 1986), 234, 414, 17)
-        stacked(w("validUntil"), day(14, 4, 2029), 234, 462, 19, bold: true)
+        stacked(w("validUntil"), moved(14, 4, 2029), 234, 462, 19, bold: true)
         put("L01X00T47", 420, 500, 17, width: 130, mono: true)
     }
 
@@ -282,11 +305,12 @@ enum DemoPaper {
         portrait("muster-pass-tobias", 60, 281)
         stacked(w("surname"), "BERGER", 234, 281, 18, bold: true)
         stacked(w("firstName"), "TOBIAS", 234, 325, 18, bold: true)
-        stacked(w("issued"), day(24, 11, 2017), 234, 369, 16)
-        stacked(w("validUntil"), day(23, 11, 2027), 234, 415, 18, bold: true)
+        stacked(w("issued"), moved(24, 11, 2017), 234, 369, 16)
+        stacked(w("validUntil"), moved(23, 11, 2027), 234, 415, 18, bold: true)
         box(30, 515, 535, 92, .white)
         put("P<MUSBERGER<<TOBIAS<<<<<<<<<<<<<<<<<<", 60, 533, 16, mono: true)
-        put("C01X00T478MUS8409217M2711239<<<<<<<<", 60, 561, 16, mono: true)
+        let end = digits(23, 11, 2027, by: AppClock.demoShift)
+        put("C01X00T478MUS8409217M" + end.year + end.month + end.day + "9<<<<<<<<", 60, 561, 16, mono: true)
     }
 
     private static func registration() {
@@ -305,7 +329,7 @@ enum DemoPaper {
         let middle = [(w("make"), "Kalda"), (w("model"), "Viso Kombi"), (w("engine"), "1498 cm³"), (w("power"), "96 kW"),
                       (w("colour"), w("greyColour")), (w("seats"), "5")]
         for (i, row) in middle.enumerated() { stacked(row.0, row.1, 220, 234 + CGFloat(i) * 50, 14, small: 9, green) }
-        stacked(w("inspection"), "04/27", 404, 234, 17, bold: true, small: 10, green)
+        stacked(w("inspection"), inspectionMonth(), 404, 234, 17, bold: true, small: 10, green)
         rule(300, edge, x: 404, width: 142)
         rule(350, edge, x: 404, width: 142)
     }
@@ -318,11 +342,11 @@ enum DemoPaper {
         put("Halvern Versicherung AG", 110, 56, 17, bold: true, blue, width: 270)
         letterhead("Halvern Versicherung AG\n" + w("service") + "\nPostfach 12 04\n20001 Musterstadt")
         address(w("family") + " Berger")
-        put("Musterstadt, " + day(2, 5, 2025), 375, 206, 11, gray, width: 160, right: true)
+        put("Musterstadt, " + moved(2, 5, 2025), 375, 206, 11, gray, width: 160, right: true)
         put(w("policy"), 60, 262, 20, bold: true)
         put(w("contents"), 60, 290, 14)
         rule(326)
-        fields([(w("policyNo"), "HR 4471 208"), (w("area"), "92 m²"), (w("start"), day(15, 5, 2025))], y: 346)
+        fields([(w("policyNo"), "HR 4471 208"), (w("area"), "92 m²"), (w("start"), moved(15, 5, 2025))], y: 346)
         deadline(quote, y: 427)
         fields([(w("premium"), "84,20 € " + w("perYear")), (w("payment"), w("debit"))], y: 454)
         paragraphs(["contents1", "report", "renewal"], y: 530)
@@ -339,10 +363,10 @@ enum DemoPaper {
         put("Kornau Versicherung AG", 112, 54, 19, bold: true, teal)
         put(w("liability"), 112, 80, 12, gray)
         address("Jana Berger")
-        put(day(10, 3, 2025), 375, 206, 11, gray, width: 160, right: true)
+        put(moved(10, 3, 2025), 375, 206, 11, gray, width: 160, right: true)
         put(w("policy"), 60, 258, 20, bold: true)
         rule(300, teal)
-        fields([(w("policyNo"), "PH 2210 846"), (w("insured"), "Jana Berger"), (w("start"), day(1, 4, 2025))], y: 318)
+        fields([(w("policyNo"), "PH 2210 846"), (w("insured"), "Jana Berger"), (w("start"), moved(1, 4, 2025))], y: 318)
         deadline(quote, y: 399)
         fields([(w("premium"), "61,50 € " + w("perYear")), (w("cover"), "10.000.000 €")], y: 426)
         rule(484)
@@ -375,7 +399,7 @@ enum DemoPaper {
         put("Halmbeck", 50, 28, 50, bold: true, .white)
         put("Bahnhofstraße 8, 20099 Musterstadt", 52, 96, 18, .white)
         put(w("invoice") + " 25-0318", 50, 190, 22, bold: true, width: 320)
-        put(day(19, 3, 2025), 375, 192, 20, width: 170, right: true)
+        put(moved(19, 3, 2025), 375, 192, 20, width: 170, right: true)
         rule(236, ink, x: 50, width: 495, height: 2)
         let rows = [(w("washer") + " Kalmo W7", "499,00 €"), (w("delivery"), "39,00 €"), (w("oldDevice"), "0,00 €")]
         for (i, row) in rows.enumerated() {
@@ -439,7 +463,8 @@ enum DemoPaper {
         box(36, 36, 523, 150, hex(0xE9EDF2))
         put("Muster Logistik GmbH", 60, 50, 15, bold: true)
         put(w("payslip"), 60, 76, 27, bold: true)
-        put("12/2026", 60, 116, 15, gray)
+        let paid = digits(15, 12, 2026, by: AppClock.demoShift)
+        put(paid.month + "/20" + paid.year, 60, 116, 15, gray)
         put("Tobias Berger, Nr. 1184", 60, 150, 13)
         box(60, 186, 475, 28, hex(0x35506E))
         put(w("payItem"), 72, 192, 12, bold: true, .white, width: 250)

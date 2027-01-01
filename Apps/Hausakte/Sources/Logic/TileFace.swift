@@ -1,8 +1,8 @@
 import UIKit
 
 /// Ruhiges, flaches Bild einer Mappe in der neuen Gestaltung von „Akte“: nur der Kopf des Papiers, groß genug zum Lesen. Ausweis: kleines
-/// Passfoto neben der Aufschrift. Brief: farbiges Firmenzeichen oder Titel mit höchstens einer Zeile darunter. Kleintext bleibt weg. Gemessen
-/// wird nur am Bild, auf dem Gerät.
+/// Passfoto neben der Aufschrift. Karte ohne Foto: ihre Aufschrift ohne Rahmen. Brief: Firmenzeichen oder Titel allein. Kleintext bleibt
+/// weg, angeschnitten ist nichts. Gemessen wird nur am Bild, auf dem Gerät.
 enum TileFace {
     /// Bildpunkte, rund drei je Punkt.
     static let size = CGSize(width: 560, height: 236)
@@ -10,6 +10,8 @@ enum TileFace {
     /// Höhe des Passfotos im Bild.
     static let photoHeight: CGFloat = 148
     private static let side: CGFloat = 40
+    /// Schmaler Rand für Aufschriften: So bleiben auch lange Namen lesbar.
+    private static let margin: CGFloat = 32
 
     static func cut(_ page: UIImage) -> UIImage? {
         guard let cg = page.cgImage, let gray = PaperHead.measured(cg) else { return nil }
@@ -17,12 +19,13 @@ enum TileFace {
             if let photo = PaperFeature.photo(gray.values, cols: gray.cols, card: card),
                let heading = PaperFeature.heading(gray.values, cols: gray.cols, card: card, photo: photo),
                let image = pass(cg, cols: gray.cols, photo: photo, heading: heading) { return image }
-            return strip(cg, cols: gray.cols, area: cardArea(gray.values, cols: gray.cols, rows: gray.rows, card: card))
+            let corner = cardArea(gray.values, cols: gray.cols, rows: gray.rows, card: card)
+            if let heading = cardHeading(gray.values, cols: gray.cols, area: corner),
+               let image = sign(cg, gray: gray, title: heading) { return image }
+            return strip(cg, cols: gray.cols, area: corner)
         }
-        if let title = PaperFeature.title(gray.values, cols: gray.cols, rows: gray.rows) {
-            if let image = sign(cg, cols: gray.cols, title: title) { return image }
-            return strip(cg, cols: gray.cols, area: titleArea(gray.values, cols: gray.cols, rows: gray.rows, title: title))
-        }
+        if let title = PaperFeature.title(gray.values, cols: gray.cols, rows: gray.rows),
+           let image = sign(cg, gray: gray, title: title) { return image }
         // Blatt ohne deutlichen Titel: sein oberer Rand, unten zwischen zwei Zeilen abgeschnitten.
         var area = PaperHead.crop(gray.values, cols: gray.cols, rows: gray.rows)
         let top = Int(area.minY), high = Int(area.width * ratio)
@@ -36,30 +39,66 @@ enum TileFace {
 
     // MARK: Messen
 
-    /// Der Titel und, wenn sie dicht folgt, die nächste Zeile; in Bildpunkten von `gray`.
-    static func titleArea(_ gray: [UInt8], cols: Int, rows: Int, title: CGRect) -> CGRect {
-        guard cols > 0, rows > 0, gray.count >= cols * rows, title.width > 0, title.height > 0 else { return .zero }
-        let byWidth: CGFloat = (size.width - 2 * side) / title.width
-        let byHeight: CGFloat = 64 / title.height
-        let scale = max(min(byWidth, byHeight), size.width / CGFloat(cols))
-        let width = size.width / scale
-        let x = min(max(0, title.minX - side / scale), CGFloat(cols) - width)
-        let columns = Int(x)..<min(cols, Int(x + width))
-        func isBlank(_ row: Int) -> Bool { isCalmRow(gray, cols: cols, row: row, columns, tolerance: 0) }
+    /// Aufschrift einer Karte ohne Foto: die ersten dicht stehenden Zeilen in `area`, links. Rahmenlinien und Angaben rechts daneben zählen
+    /// nicht. Alles in Bildpunkten von `gray`.
+    static func cardHeading(_ gray: [UInt8], cols: Int, area: CGRect) -> CGRect? {
+        let columns = Int(area.minX)..<Int(area.maxX), rows = Int(area.minY)..<Int(area.maxY)
+        guard cols > 0, columns.count > 40, rows.count > 20, columns.lowerBound >= 0, columns.upperBound <= cols, rows.lowerBound >= 0,
+              rows.upperBound * cols <= gray.count else { return nil }
+        let wide = columns.count, high = rows.count
+        var values: [Int] = []
+        values.reserveCapacity(wide * high)
+        for row in rows { for column in columns { values.append(Int(gray[row * cols + column])) } }
+        let ground = values.sorted()[values.count / 2]
+        var ink: [Bool] = values.map { abs($0 - ground) > 40 }
 
-        let first = Int(title.minY), last = min(rows, Int(title.maxY))
-        // Zwei leere Zeilen: Die äußere wird beim Zeichnen nach oben und unten fortgesetzt und darf keine Schrift enthalten.
-        let over = stride(from: first - 1, through: max(1, first - 10), by: -1).first { isBlank($0) && isBlank($0 - 1) }
-        let top = over.map { $0 - 1 } ?? max(0, first - 3)
-        let under = (last..<min(rows, last + 10)).first { isBlank($0) && isBlank($0 + 1) }
-        var bottom = under.map { $0 + 2 } ?? min(rows, last + 3)
-        let reach = min(rows, bottom + Int(title.height * 1.2))
-        if bottom < reach, let start = (bottom..<reach).first(where: { !isBlank($0) }) {
-            let limit = min(rows, start + Int(title.height * 1.1))
-            if let end = (start..<limit).first(where: { isBlank($0) && isBlank($0 + 1) }) { bottom = end + 2 }
+        // Rahmen: lange durchgehende Linien samt ihrem weichen Rand, auch blasse. Die Karte liegt leicht schief, darum zwei Bildpunkte mehr.
+        let faint: [Bool] = values.map { abs($0 - ground) > 18 }
+        func longest(from start: Int, step: Int, count: Int) -> Int {
+            var best = 0, run = 0
+            for place in 0..<count {
+                run = faint[start + place * step] ? run + 1 : 0
+                best = max(best, run)
+            }
+            return best
         }
-        let tallest = size.height / scale
-        return CGRect(x: x, y: CGFloat(top), width: width, height: min(CGFloat(max(bottom - top, 1)), tallest))
+        let ruledColumns = (0..<wide).filter { longest(from: $0, step: wide, count: high) * 100 > high * 35 }
+        let ruledRows = (0..<high).filter { longest(from: $0 * wide, step: 1, count: wide) * 100 > wide * 25 }
+        for index in ink.indices where ink[index] {
+            let x = index % wide, y = index / wide
+            if ruledColumns.contains(where: { abs($0 - x) <= 2 }) || ruledRows.contains(where: { abs($0 - y) <= 2 }) { ink[index] = false }
+        }
+
+        // Zeilen von oben; die Aufschrift endet an der ersten Lücke, die höher ist als eine Zeile.
+        let filled: [Bool] = (0..<high).map { y in ink[(y * wide)..<((y + 1) * wide)].contains(true) }
+        var lines: [Range<Int>] = []
+        var start: Int?
+        for y in 0...high {
+            if y < high, filled[y] {
+                if start == nil { start = y }
+            } else if let from = start {
+                if y - from >= 6 { lines.append(from..<y) }
+                start = nil
+            }
+        }
+        guard let first = lines.first else { return nil }
+        var bottom = first.upperBound
+        for line in lines.dropFirst() {
+            guard line.lowerBound - bottom <= first.count else { break }
+            bottom = line.upperBound
+        }
+
+        // Von links bis zur ersten breiten Lücke.
+        let used: [Bool] = (0..<wide).map { x in (first.lowerBound..<bottom).contains { y in ink[y * wide + x] } }
+        guard let left = used.firstIndex(of: true) else { return nil }
+        let limit = max(8, first.count * 3 / 2)
+        var right = left
+        for x in left..<wide where used[x] {
+            if x - right > limit { break }
+            right = x
+        }
+        let found = CGRect(x: columns.lowerBound + left, y: rows.lowerBound + first.lowerBound, width: right - left + 1, height: bottom - first.lowerBound)
+        return found.width >= 40 && found.height <= 80 && found.width > found.height ? found : nil
     }
 
     /// Karte ohne Foto: ihre obere linke Ecke, rechts und unten zwischen zwei Angaben abgeschnitten.
@@ -143,19 +182,33 @@ enum TileFace {
         }
     }
 
-    /// Farbiges Firmenzeichen auf der Farbe seines Papiers; `nil` bei einem schwarzen Titel.
-    private static func sign(_ page: CGImage, cols: Int, title: CGRect) -> UIImage? {
-        let area = title.insetBy(dx: -4, dy: -4)
+    /// Firmenzeichen oder Aufschrift allein auf der Farbe ihres Papiers.
+    private static func sign(_ page: CGImage, gray: PaperHead.Gray, title: CGRect) -> UIImage? {
+        let cols = gray.cols
+        let area = clear(gray.values, cols: cols, rows: gray.rows, around: title)
         let edge = CGRect(x: area.minX, y: area.minY, width: area.width, height: 3)
-        guard let ground = tone(page, cols: cols, area: edge), let mark = piece(page, cols: cols, area: area),
-              PaperFeature.isColored(mark) else { return nil }
+        guard area.width > 0, area.height > 0, let ground = tone(page, cols: cols, area: edge) else { return nil }
         let unit = SheetGeometry.width / CGFloat(cols)
-        let scale = min((size.width - 2 * side) / area.width, 84 / area.height)
+        let scale = min((size.width - 2 * margin) / area.width, 92 / area.height)
         let high = area.height * scale
-        let target = CGRect(x: side, y: (size.height - high) / 2, width: area.width * scale, height: high)
+        let target = CGRect(x: margin, y: (size.height - high) / 2, width: area.width * scale, height: high)
         return picture(ground) {
             PaperHead.draw(page, x: area.minX * unit, width: area.width * unit, from: area.minY * unit, to: area.maxY * unit, in: target)
         }
+    }
+
+    /// Bis zu vier Bildpunkte Luft um die Schrift, oben und unten nur, solange dort nichts steht: Keine Nachbarzeile ragt herein.
+    static func clear(_ gray: [UInt8], cols: Int, rows: Int, around title: CGRect) -> CGRect {
+        let page = CGRect(x: 0, y: 0, width: cols, height: rows)
+        let wide = title.insetBy(dx: -4, dy: 0).intersection(page)
+        guard !wide.isNull, wide.width >= 1, wide.height >= 1 else { return .zero }
+        let columns = Int(wide.minX)..<Int(wide.maxX)
+        var top = Int(wide.minY), bottom = Int(wide.maxY)
+        for _ in 0..<4 {
+            if isCalmRow(gray, cols: cols, row: top - 1, columns, tolerance: 0) { top -= 1 }
+            if isCalmRow(gray, cols: cols, row: bottom, columns, tolerance: 0) { bottom += 1 }
+        }
+        return CGRect(x: wide.minX, y: CGFloat(top), width: wide.width, height: CGFloat(bottom - top))
     }
 
     private static func piece(_ page: CGImage, cols: Int, area: CGRect) -> CGImage? {

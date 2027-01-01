@@ -19,6 +19,9 @@ struct ArchiveView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmRebuild = false
     @State private var editing: Doc?
+    @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
+    /// Noch nicht gerollt: Dann liegt in der neuen Gestaltung keine Reihe Mappen halb unter der Leiste.
+    @State private var isAtTop = true
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -36,7 +39,7 @@ struct ArchiveView: View {
                         let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
                         // Die Suche bleibt dieselbe Ansicht, auch wenn die Frist verschwindet: So bleibt die Tastatur offen.
                         if isLarge { VStack(alignment: .leading, spacing: 0) { if !isSearching { next } } }
-                        searchField.padding(.top, isLarge ? 22 : 14)
+                        searchField.padding(.top, isLarge ? 22 : isBold ? 8 : 14)
                         if !isLarge, !isSearching { next }
                         if isSearching {
                             SearchResults(query: query)
@@ -47,6 +50,12 @@ struct ArchiveView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
+                .background {
+                    GeometryReader { geo in
+                        let isResting: Bool = geo.frame(in: .named(Self.space)).minY > -4
+                        Color.clear.onChange(of: isResting, initial: true) { _, resting in isAtTop = resting }
+                    }
+                }
             }
             .coordinateSpace(.named(Self.space))
             // Nur für Bildschirmfotos der CI: `-shotScreen mappen` zeigt das Ende der Seite.
@@ -121,18 +130,21 @@ struct ArchiveView: View {
     @ViewBuilder private var next: some View {
         let overdue = store.overdue(from: nav.today)
         if let doc = overdue.first, let d = doc.deadline {
-            OverdueHead(doc: doc, deadline: d, today: nav.today, more: overdue.count - 1, onEdit: { editing = doc })
+            OverdueHead(doc: doc, deadline: d, today: nav.today, more: overdue.count - 1, isCalm: isBold, onEdit: { editing = doc })
                 // Je Papier ein eigener Knopf: Der nächste übernimmt keinen angefangenen Tipp.
                 .id(doc.id)
-                .padding(.top, 18)
+                .padding(.top, isBold && !isLarge ? 12 : 18)
         }
         if let next = store.upcoming(from: nav.today).first {
-            if isLarge {
+            if isBold, !overdue.isEmpty {
+                // Nur eine Frist führt: Die nächste steht als Zeile darunter.
+                NextLine(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.count > 1 ? 0 : 6)
+            } else if isLarge {
                 NextDeadline(doc: next, today: nav.today, isCalm: isBold) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 26)
             } else {
                 // Steht darüber Abgelaufenes groß, tritt die nächste Frist zurück.
                 CompactDeadline(doc: next, today: nav.today, size: overdue.isEmpty ? 60 : 36, isCalm: isBold) { editing = next }
-                    .padding(.top, overdue.count > 1 ? 10 : 18)
+                    .padding(.top, isBold ? 12 : overdue.count > 1 ? 10 : 18)
             }
         } else {
             Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("archive.noDeadlines") : T("deadlines.noneUpcoming"))
@@ -141,14 +153,14 @@ struct ArchiveView: View {
                 .padding(.top, 14)
         }
         if isBold, !store.missingDeadlines.isEmpty {
-            OpenPoint(missing: store.missingDeadlines) { enter(store.missingDeadlines) }.padding(.top, isLarge ? 14 : 8)
+            OpenPoint(missing: store.missingDeadlines) { enter(store.missingDeadlines) }.padding(.top, overdue.isEmpty ? (isLarge ? 14 : 8) : 0)
         }
     }
 
     @ViewBuilder private var folders: some View {
         let isTight = isBold && !store.missingDeadlines.isEmpty
-        let space: CGFloat = isTight ? 12 : isBold ? 20 : 28
-        FolderGrid(onEnter: enter, isCalm: isBold).padding(.top, isLarge ? 10 : space)
+        let space: CGFloat = isTight ? 10 : isBold ? 20 : 28
+        FolderGrid(onEnter: enter, isCalm: isBold, showsWholeRows: isBold && isAtTop && !isSpoken).padding(.top, isLarge ? 10 : space)
         if isLarge { importMenu.padding(.top, 20) }
     }
 
@@ -450,12 +462,70 @@ struct OpenPoint: View {
     }
 }
 
+/// Neue Gestaltung: die nächste Frist, solange darüber eine abgelaufene groß steht. Eine Zeile wie `OpenPoint`: „Hausrat kündbar bis 15. Feb“.
+struct NextLine: View {
+    let doc: Doc
+    let today: Date
+    let onEdit: () -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        if let d = doc.deadline {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { nav.openDoc = doc } label: {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            sentence(d)
+                            // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
+                            if d.certainty == .likely {
+                                Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                            }
+                        }
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Chevron()
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(spoken(d))
+                .accessibilityIdentifier("nextLine")
+                .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
+                if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.bottom, 6) }
+            }
+            .overlay(alignment: .top) { Hairline() }
+        }
+    }
+
+    private func sentence(_ d: Deadline) -> Text {
+        let isSoon = isUrgent(daysUntil(d.date, from: today))
+        let name = Text(MissingLine.short(doc.listTitle(among: store.docs))).font(Typo.text(16, .medium)).foregroundColor(Palette.ink)
+        let kind = Text(" " + d.kind.shortLabel + " ").font(Typo.text(16)).foregroundColor(Palette.quiet)
+        let day = Text(d.date.plainShortDay(from: today)).font(Typo.text(16, .medium)).foregroundColor(isSoon ? Palette.warn : Palette.ink)
+        return name + kind + day
+    }
+
+    private func spoken(_ d: Deadline) -> String {
+        let name = doc.listTitle(among: store.docs) + " " + d.kind.shortLabel
+        var parts = [name, d.date.plainDay(from: today), timeLeftText(daysUntil(d.date, from: today))]
+        if d.certainty == .likely { parts.append(T("certainty.check")) }
+        return parts.joined(separator: ", ")
+    }
+}
+
 /// Alle Mappen in fester Reihenfolge, je zwei nebeneinander; bei sehr großer Schrift als Zeilen.
 struct FolderGrid: View {
     /// Tipp auf die rote Zeile unter einer Mappe, mit ihren Papieren ohne Frist.
     let onEnter: ([Doc]) -> Void
     /// Neue Gestaltung: flachere, ruhige Bilder (`PaperTile`); was fehlt, steht schon oben (`OpenPoint`).
     var isCalm = false
+    /// Eine Reihe, die nicht ganz über die Leiste passt, erscheint erst beim Rollen.
+    var showsWholeRows = false
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -471,11 +541,13 @@ struct FolderGrid: View {
         } else {
             let width = ((Typo.contentWidth - Self.gap) / 2).rounded(.down)
             let all = Folder.allCases
+            let rowGuard: CGFloat = isCalm ? 16 : 0
             VStack(alignment: .leading, spacing: isCalm ? 16 : 20) {
                 ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { start in
                     HStack(alignment: .top, spacing: Self.gap) {
                         ForEach(Array(all[start..<min(start + 2, all.count)])) { tile($0, width: width) }
                     }
+                    .padding(.bottom, rowGuard).wholeOnly(showsWholeRows).padding(.bottom, -rowGuard)
                 }
             }
         }

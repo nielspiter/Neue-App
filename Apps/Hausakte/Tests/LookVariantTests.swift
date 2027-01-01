@@ -131,24 +131,77 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Ein Titel nimmt höchstens die nächste Zeile mit; der Kleintext darunter bleibt weg, und keine Zeile ist halb zu sehen.
-    func testTitleTakesOnlyTheNextLine() {
+    /// Ein Titel steht allein: Luft nur dort, wo keine Nachbarzeile steht.
+    func testTitleStandsAlone() {
         let cols = 595, rows = 842
         var gray = [UInt8](repeating: 255, count: cols * rows)
         func fill(_ r: CGRect) {
             for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) { gray[y * cols + x] = 30 } }
         }
         let title = CGRect(x: 60, y: 60, width: 200, height: 25)
-        let above = CGRect(x: 60, y: 30, width: 90, height: 14), next = CGRect(x: 60, y: 100, width: 120, height: 9)
-        let small = CGRect(x: 60, y: 126, width: 300, height: 40)
-        [title, above, next, small].forEach(fill)
-        let area = TileFace.titleArea(gray, cols: cols, rows: rows, title: title)
-        XCTAssertTrue(area.contains(title), "\(area)")
-        XCTAssertTrue(CGRect(x: 0, y: 0, width: cols, height: rows).contains(area), "\(area)")
-        XCTAssertGreaterThanOrEqual(area.minY, above.maxY)
-        XCTAssertGreaterThanOrEqual(area.maxY, next.maxY)
-        XCTAssertLessThanOrEqual(area.maxY, small.minY)
-        XCTAssertEqual(TileFace.titleArea([], cols: 0, rows: 0, title: title), .zero)
+        fill(title)
+        fill(CGRect(x: 60, y: 87, width: 120, height: 9))
+        XCTAssertEqual(TileFace.clear(gray, cols: cols, rows: rows, around: title), CGRect(x: 56, y: 56, width: 208, height: 31))
+        XCTAssertEqual(TileFace.clear([], cols: 0, rows: 0, around: title), .zero)
+    }
+
+    /// Fahrzeugschein: nur die Aufschrift, in jeder Sprache ohne Rahmen, zweite Spalte und Kleintext.
+    func testCardWithoutPhotoShowsOnlyItsHeading() throws {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            let cg = try XCTUnwrap(DemoPaper.scan(.registration).cgImage)
+            let gray = try XCTUnwrap(PaperHead.measured(cg))
+            let card = try XCTUnwrap(PaperHead.card(gray.values, cols: gray.cols, rows: gray.rows), code)
+            let corner = TileFace.cardArea(gray.values, cols: gray.cols, rows: gray.rows, card: card)
+            let found = try XCTUnwrap(TileFace.cardHeading(gray.values, cols: gray.cols, area: corner), code)
+            XCTAssertEqual(found.minX, 36, accuracy: 5, code)
+            XCTAssertGreaterThan(found.minY, 226, code)
+            XCTAssertLessThan(found.maxX, 200, code)
+            XCTAssertLessThan(found.maxY, 275, code)
+            if DemoWords.text("registration").contains("\n") { XCTAssertGreaterThan(found.height, 18, "beide Zeilen, " + code) }
+        }
+        XCTAssertNil(TileFace.cardHeading([], cols: 0, area: .zero))
+    }
+
+    // MARK: Beispiel-Akte am Tag des Geräts
+
+    /// An jedem Tag bleibt die Hausratversicherung die nächste Frist, rund fünf Wochen entfernt; abgelaufen ist, was vor vier Tagen endete.
+    func testDemoDeadlinesFollowTheDay() throws {
+        let calendar = Calendar.current
+        let base = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 11)))
+        XCTAssertEqual(AppClock.shift(to: base), 0)
+        XCTAssertEqual(AppClock.demoShift, 0, "ohne Beispiel-Akte bleiben die Papiere, wie sie sind")
+        for days in [-10, 0, 21, 48, 170, 400] {
+            let now = try XCTUnwrap(calendar.date(byAdding: .day, value: days, to: base))
+            XCTAssertEqual(AppClock.shift(to: now), days)
+            let quote = try XCTUnwrap(DemoPaper.quote(.contents, shift: days))
+            let next = try XCTUnwrap(DeadlineFinder.find(pages: [quote], now: now)?.deadline, quote)
+            XCTAssertEqual(next.kind, .cancelBy, quote)
+            XCTAssertTrue((30...37).contains(daysUntil(next.date, from: now)), quote)
+            for paper in [DemoPaper.Kind.idCard, .passport, .registration, .receipt] {
+                let line = try XCTUnwrap(DemoPaper.quote(paper, shift: days))
+                let date = try XCTUnwrap(DeadlineFinder.find(pages: [line], now: now)?.date, line)
+                XCTAssertGreaterThan(daysUntil(date, from: now), 37, line)
+            }
+        }
+    }
+
+    /// Neben dem großen Abgelaufenen ist die nächste Frist nur eine Zeile.
+    func testNextDeadlineIsOneLineBelowTheOverdueOne() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let deadline = Deadline(kind: .cancelBy, date: today.addingTimeInterval(35 * 86_400), certainty: .manual)
+        let doc = Doc(title: "Hausrat", kind: .contents, folder: .insurance, pageCount: 1, pageTexts: ["x"], deadline: deadline)
+        let view = NextLine(doc: doc, today: today, onEdit: {})
+            .environment(DocStore(root: root)).environment(AppNav()).environment(\.dynamicTypeSize, .large)
+        let fit = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: Typo.contentWidth, height: 2_000))
+        XCTAssertLessThanOrEqual(fit.width, Typo.contentWidth + 1)
+        XCTAssertEqual(fit.height, 44, accuracy: 1)
     }
 
     // MARK: Texte
