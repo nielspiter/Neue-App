@@ -40,7 +40,7 @@ enum CollectionExport {
         let url = folder.appendingPathComponent(T("csv.file") + ".csv")
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Data(("\u{FEFF}" + csv(cards: cards, coins: coins)).utf8).write(to: url, options: [.atomic, .completeFileProtection])
+            try Data(("\u{FEFF}" + TableRegion.adapted(csv(cards: cards, coins: coins))).utf8).write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
             return nil
