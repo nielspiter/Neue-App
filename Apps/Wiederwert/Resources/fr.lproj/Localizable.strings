@@ -18,7 +18,7 @@
 "q.month.sub" = "C'est un souhait, pas une promesse. Tu peux le modifier ici à tout moment.";
 "q.month.amount" = "%d € par mois";
 "q.month.none" = "Pas d'objectif";
-"q.fills.title" = "Ce que Etikami remplit";
+"q.fills.title" = "Ce qu'Etikami remplit";
 "q.fills.photo" = "depuis la photo";
 "q.fills.confirm" = "tu confirmes";
 "q.fills.title.row" = "Titre";
@@ -507,7 +507,7 @@
 "boerse.assist.less" = "Afficher moins";
 "boerse.assist.copiedMark" = "copié";
 "boerse.assist.tapWord" = "Touche exactement ce mot sur %@.";
-"boerse.assist.ownWord" = "Formulation de Etikami : choisis toi-même l'option correspondante sur %@.";
+"boerse.assist.ownWord" = "Formulation d'Etikami : choisis toi-même l'option correspondante sur %@.";
 "boerse.assist.probableWord" = "Ça s'appelle probablement ainsi sur %@ – compare, s'il te plaît.";
 /* WW-0116 */
 "boerse.assist.aiCategory" = "Suggestion de l'IA pour %@ – vérifie et choisis-la toi-même sur la plateforme.";
@@ -1134,7 +1134,7 @@
 "backup.read" = "Lire une sauvegarde";
 "backup.read.note" = "Les objets déjà dans ta pile restent inchangés.";
 "backup.read.done" = "Importé : %1$d nouveaux, %2$d déjà présents.";
-"backup.tooNew" = "Cette sauvegarde provient d'une version plus récente de Etikami. Mets d'abord l'app à jour.";
+"backup.tooNew" = "Cette sauvegarde provient d'une version plus récente d'Etikami. Mets d'abord l'app à jour.";
 "backup.failed" = "Ça n'a pas fonctionné. S'agit-il d'une sauvegarde Etikami ? Réessaie, s'il te plaît.";
 /* WW-0151 */
 "backup.partial" = "Arrêté après l'import de %d objets (le stockage est-il plein ?). Ces objets restent dans ta pile. Relis le fichier et seul le reste sera ajouté.";
@@ -1200,7 +1200,7 @@
 "after.action.handOver" = "Transmettre";
 "after.action.apply" = "Appliquer la modification";
 "after.action.update" = "Modifier via %@";
-"after.detail.unknown" = "Etikami ne sait pas ce que la plateforme affiche : tu as transmis cette annonce avant que Etikami puisse en assurer le suivi.";
+"after.detail.unknown" = "Etikami ne sait pas ce que la plateforme affiche : tu as transmis cette annonce avant qu'Etikami puisse en assurer le suivi.";
 "after.detail.unchanged" = "Inchangée depuis la transmission.";
 "after.detail.changed" = "Modifiée depuis la transmission : %@";
 "queue.check.progress" = "Annonce %1$d sur %2$d";
@@ -1733,7 +1733,7 @@
 "corner.hint" = "Touche deux fois pour modifier";
 "facts.confirmed" = "confirmé";
 "pay.line.nowYear" = "%1$@ maintenant, puis chaque année.";
-"pay.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
+"pay.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifie ta connexion Internet.";
 "pay.dev" = "Débloquer l'accès test (TestFlight uniquement)";
 "pay.error.title" = "Achat non finalisé";
 "pay.pending.title" = "Achat en attente d'approbation";
@@ -1741,7 +1741,7 @@
 "pay.restore.none.title" = "Aucun abonnement actif trouvé";
 "pay.restore.none.message" = "Avec cet identifiant Apple, il n'y a actuellement aucun abonnement actif pour cette app.";
 "pay.cta.plain" = "Commencer";
-"core.settings.cancel.helpFree" = "Vous n'avez actuellement aucun abonnement, rien ne vous sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d'Apple : Réglages de l'iPhone, votre nom, Abonnements.";
+"core.settings.cancel.helpFree" = "Tu n'as actuellement aucun abonnement, rien ne te sera prélevé. Les abonnements se souscrivent et se résilient toujours directement chez Apple : Réglages de l'iPhone, ton nom, Abonnements.";
 "show.free.left" = "gratuits : %d";
 "show.ask.enter" = "Indiquer maintenant";
 "show.ask.why.one" = "%@ le demande.";

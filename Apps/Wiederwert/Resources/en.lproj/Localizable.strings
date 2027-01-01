@@ -1135,7 +1135,7 @@
 "backup.read.note" = "Items already in {area.your} stay unchanged.";
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
 "backup.tooNew" = "This backup comes from a newer version of Etikami. Please update the app first.";
-"backup.failed" = "That did not work. Is it a Etikami backup? Please try again.";
+"backup.failed" = "That did not work. Is it an Etikami backup? Please try again.";
 /* WW-0151 */
 "backup.partial" = "Stopped after %d items were read in (is storage full?). Those items stay in {area.your}. Read the file in again and only the rest will be added.";
 "backup.partial.one" = "Stopped after 1 item was read in (is storage full?). It stays in {area.your}. Read the file in again and only the rest will be added.";

@@ -390,7 +390,7 @@
 "stack.row.check" = "Confirmar dados";
 "stack.online" = "Marcar como online";
 "stack.plan" = "Continuar a vender";
-"result.handover" = "Partilhar anúncio por %@";
+"result.handover" = "Partilhar anúncio para %@";
 "result.next.only" = "Fotografar o próximo artigo";
 "shipping.unset" = "Omitir";
 "shipping.ship" = "Só envio";
@@ -725,7 +725,7 @@
 "result.ownPrice.useOrientation" = "Usar ideia aproximada: %@";
 "result.ownPrice.useLastSale" = "Como na última venda: %@";
 "check.unsure" = "Incerto: só entra no anúncio se tocares";
-"result.handover.confirm" = "Os dados estão certos, partilhar anúncio por %@";
+"result.handover.confirm" = "Os dados estão certos, partilhar anúncio para %@";
 "result.handover.summary" = "Confirmas: %@";
 "verdict.line.worthIt" = "Vale a pena anunciar: provavelmente sozinho";
 "verdict.line.bundle" = "Vale a pena anunciar: provavelmente só em lote";
@@ -1636,7 +1636,7 @@
 "show.goal.left" = "faltam %1$@ para %2$@";
 "show.menu.online" = "Já está online";
 "show.field.missing" = "em falta";
-"show.fields.note" = "É assim que a Etikami o introduz em %@. Toca para alterar.";
+"show.fields.note" = "É assim que o Etikami o introduz em %@. Toca para alterar.";
 "manual.title" = "Preencher à mão";
 "manual.note" = "Sem análise. Não conta para os teus artigos grátis.";
 "manual.close.title" = "Descartar o que escreveste?";
@@ -1702,7 +1702,7 @@
 "online.undo" = "Afinal não está online";
 "show.offer.notonline" = "não está online";
 "facts.confirm" = "Confirmar";
-"setup.lead" = "A Etikami lembra-se da tua escolha.";
+"setup.lead" = "O Etikami lembra-se da tua escolha.";
 "earn3.which" = "O que vendeste?";
 "earn3.online" = "Marcaste estes artigos como online.";
 "setup.privacy" = "Fica na app neste iPhone.";
@@ -1733,7 +1733,7 @@
 "corner.hint" = "Toca duas vezes para alterar";
 "facts.confirmed" = "confirmado";
 "pay.line.nowYear" = "%1$@ agora, depois todos os anos.";
-"pay.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
+"pay.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifica a ligação à internet.";
 "pay.dev" = "Desbloquear acesso de teste (apenas TestFlight)";
 "pay.error.title" = "Compra não concluída";
 "pay.pending.title" = "Compra a aguardar aprovação";
@@ -1741,7 +1741,7 @@
 "pay.restore.none.title" = "Nenhuma subscrição ativa encontrada";
 "pay.restore.none.message" = "Com este ID Apple, não existe neste momento nenhuma subscrição ativa para esta app.";
 "pay.cta.plain" = "Começar agora";
-"core.settings.cancel.helpFree" = "De momento não tem nenhuma subscrição, por isso nada lhe é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o seu nome, Subscrições.";
+"core.settings.cancel.helpFree" = "De momento não tens nenhuma subscrição, por isso nada te é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o teu nome, Subscrições.";
 "show.free.left" = "grátis: %d";
 "show.ask.enter" = "Indicar agora";
 "show.ask.why.one" = "%@ pede isto.";
@@ -1756,9 +1756,9 @@
 "missing.category.all" = "Para todos";
 "show.facts.check" = "por verificar";
 "show.price.conflict" = "O texto diz %1$@ e o campo do preço %2$@.";
-"sold.soldOn.more" = "Outra";
+"sold.soldOn.more" = "Outro";
 "sold.stillOnline.ask" = "Onde ainda está online?";
-"sold.stillOnline.tap" = "Toca e a Etikami lembra-te de apagar.";
+"sold.stillOnline.tap" = "Toca e o Etikami lembra-te de apagar.";
 "bargain.scale.compare" = "Comparação %@";
 "revalue.hint" = "Este preço foi estimado para o estado «%1$@», não para «%2$@».";
 "revalue.button" = "Reavaliar para «%@»";

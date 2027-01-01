@@ -200,7 +200,7 @@
 "ship.t4" = "Wyślij kupującemu numer śledzenia";
 "done.title" = "Zakończone";
 "done.body" = "Sprzedane za %@ i wysłane.";
-"done.aboveEstimate" = "Co najmniej tyle, ile w orientacji";
+"done.aboveEstimate" = "Co najmniej tyle, ile orientacyjna cena";
 "earn.earned" = "Dotąd otrzymano";
 "earn.goal.done" = "Cel oszczędnościowy %@ osiągnięty";
 "earn.goal.left" = "Brakuje %1$@ do twojego celu %2$@";
@@ -390,7 +390,7 @@
 "stack.row.check" = "Potwierdź dane";
 "stack.online" = "Oznacz jako w sieci";
 "stack.plan" = "Sprzedawaj dalej";
-"result.handover" = "Udostępnij ogłoszenie za %@";
+"result.handover" = "Udostępnij ogłoszenie dla %@";
 "result.next.only" = "Sfotografuj następny przedmiot";
 "shipping.unset" = "Pomiń";
 "shipping.ship" = "Tylko wysyłka";
@@ -450,7 +450,7 @@
 "board.finish" = "Gotowe";
 "board.done" = "Wszystkie ogłoszenia są przygotowane.";
 "boerse.setup.title" = "Gdzie sprzedajesz?";
-"boerse.setup.lead" = "Ustaw to raz, a Etikami nie będzie już pytać. Wstępnie wybrane dla: %@. Logujesz się tylko w aplikacjach platform, nigdy we Etikami.";
+"boerse.setup.lead" = "Ustaw to raz, a Etikami nie będzie już pytać. Wstępnie wybrane dla: %@. Logujesz się tylko w aplikacjach platform, nigdy w Etikami.";
 "boerse.country.de" = "Niemcy";
 "boerse.country.at" = "Austria";
 "boerse.country.ch" = "Szwajcaria";
@@ -484,7 +484,7 @@
 "ebay.connect.disconnect" = "Rozłącz";
 "ebay.connect.failed" = "Połączenie się nie udało. Przyciski kopiowania poniżej nadal działają.";
 "boerse.card.title" = "Wystaw na platformach";
-"boerse.card.lead" = "Kopiuj pole po polu; platforma otworzy się przy tym (aplikacja lub strona). Ogłoszenie dodajesz sam(a), bez logowania we Etikami.";
+"boerse.card.lead" = "Kopiuj pole po polu; platforma otworzy się przy tym (aplikacja lub strona). Ogłoszenie dodajesz sam(a), bez logowania w Etikami.";
 "boerse.card.change" = "Zmień platformy";
 "boerse.card.listed" = "wystawione";
 "boerse.card.open" = "otwarte";
@@ -725,7 +725,7 @@
 "result.ownPrice.useOrientation" = "Użyj orientacji: %@";
 "result.ownPrice.useLastSale" = "Jak ostatnia sprzedaż: %@";
 "check.unsure" = "Niepewne: trafia do ogłoszenia tylko wtedy, gdy to dotkniesz";
-"result.handover.confirm" = "Dane są poprawne, udostępnij ogłoszenie za %@";
+"result.handover.confirm" = "Dane są poprawne, udostępnij ogłoszenie dla %@";
 "result.handover.summary" = "Potwierdzasz: %@";
 "verdict.line.worthIt" = "Warto wystawić: pewnie osobno";
 "verdict.line.bundle" = "Warto wystawić: pewnie tylko w zestawie";
@@ -920,12 +920,12 @@
 "gap.and" = "i";
 "stack.task.completeAtPlatform" = "Uzupełnij na platformie";
 "stack.task.completeAtPlatform.named" = "Dodaj %1$@ na %2$@";
-"stack.state.atPlatform" = "Gotowe we Etikami. Dodaj %1$@ na %2$@.";
-"stack.section.atPlatform" = "Gotowe we Etikami, uzupełnij na platformie";
-"stack.atPlatform.one" = "1 przedmiot jest gotowy we Etikami, platforma wymaga jeszcze jednego szczegółu";
-"stack.atPlatform.many" = "Przedmioty gotowe we Etikami, a platforma wymaga jeszcze szczegółu: %d";
+"stack.state.atPlatform" = "Gotowe w Etikami. Dodaj %1$@ na %2$@.";
+"stack.section.atPlatform" = "Gotowe w Etikami, uzupełnij na platformie";
+"stack.atPlatform.one" = "1 przedmiot jest gotowy w Etikami, platforma wymaga jeszcze jednego szczegółu";
+"stack.atPlatform.many" = "Przedmioty gotowe w Etikami, a platforma wymaga jeszcze szczegółu: %d";
 "stackitem.gap.before" = "W ogłoszeniu dla %1$@ nadal brakuje: %2$@. Etikami tego nie zmyśla. Dodajesz to na %1$@ samodzielnie.";
-"stackitem.atPlatform.title" = "Gotowe we Etikami";
+"stackitem.atPlatform.title" = "Gotowe w Etikami";
 "stackitem.atPlatform.body" = "Jeszcze do dodania na %1$@: %2$@. Dopiero wtedy przekazanie jest kompletne.";
 "scan.incomplete.title" = "Analiza była niepełna";
 "scan.incomplete.body" = "Nie wróciło żadne użyteczne ogłoszenie. Nic nie zostało zapisane i żaden darmowy przedmiot nie został policzony. Sfotografuj przedmiot ponownie.";
@@ -1429,7 +1429,7 @@
 "earn3.line" = "%1$@: sprzedane %2$d, łącznie %3$@";
 "earn3.gap.title" = "Czas między twoimi wpisami „w sieci” i „sprzedane”";
 "earn3.gap" = "Średnio %1$d dni (policzone sprzedaże: %2$d)";
-"earn3.note" = "Tylko z twoich własnych wpisów we Etikami. Dni liczone są od twojego wpisu „w sieci” do twojego wpisu „sprzedane”, a nie od czasu, jak długo ogłoszenie wisiało na platformie. Opłaty i wysyłka nie są odliczane.";
+"earn3.note" = "Tylko z twoich własnych wpisów w Etikami. Dni liczone są od twojego wpisu „w sieci” do twojego wpisu „sprzedane”, a nie od czasu, jak długo ogłoszenie wisiało na platformie. Opłaty i wysyłka nie są odliczane.";
 "flow.stand.sold.open" = "Przejdź do zarobków";
 "done.next" = "Gotowe, wróć";
 "labs.choice.asNow" = "Jak teraz";
@@ -1531,7 +1531,7 @@
 /* WW-0083: Fenster der Börse in der App */
 "ww.window.open" = "Wystaw na %@ (test)";
 "ww.window.note" = "Sam logujesz się do %@. Etikami wypełnia pola, które rozpozna. Wysyłasz ty.";
-"ww.window.hint" = "Zaloguj się do %@ i otwórz „Dodaj ogłoszenie”. Etikami wypełni je wtedy samo.";
+"ww.window.hint" = "Zaloguj się do %@ i otwórz „Dodaj ogłoszenie”. Etikami wypełni je wtedy sam.";
 "ww.window.fill" = "Wypełnij ponownie";
 "ww.window.filled" = "Wpisano: %@. Resztę wybierz w formularzu i wyślij sam.";
 "ww.window.none" = "Na tej stronie %@ nie znaleziono pasującego pola. Najpierw się zaloguj i otwórz „Dodaj ogłoszenie”, potem dotknij ponownie.";

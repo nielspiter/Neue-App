@@ -390,7 +390,7 @@
 "stack.row.check" = "Confirmar datos";
 "stack.online" = "Marcar como publicado";
 "stack.plan" = "Seguir vendiendo";
-"result.handover" = "Compartir anuncio por %@";
+"result.handover" = "Compartir anuncio para %@";
 "result.next.only" = "Fotografiar el siguiente artículo";
 "shipping.unset" = "Omitir";
 "shipping.ship" = "Solo envío";
@@ -487,7 +487,7 @@
 "boerse.card.lead" = "Copia campo por campo; el marketplace se abre a la vez (app o web). El anuncio lo publicas tú mismo, sin iniciar sesión en Etikami.";
 "boerse.card.change" = "Cambiar marketplaces";
 "boerse.card.listed" = "publicado";
-"boerse.card.open" = "abrir";
+"boerse.card.open" = "pendiente";
 "boerse.assist.title" = "Publicar en %@";
 "boerse.assist.lead" = "El primer toque pone las fotos al principio de tu fototeca, copia un campo y abre %@. Pégalo allí y vuelve a Etikami: el siguiente campo está listo.";
 "boerse.assist.aiTitle" = "La app de %@ sugiere el título ella misma a partir de la primera foto. Por eso Etikami no copia ningún título, solo los demás campos, incluida la descripción con estado y medidas.";
@@ -725,7 +725,7 @@
 "result.ownPrice.useOrientation" = "Usar guía: %@";
 "result.ownPrice.useLastSale" = "Como la última venta: %@";
 "check.unsure" = "Incierto: solo entra en el anuncio si lo tocas";
-"result.handover.confirm" = "Los datos son correctos, compartir anuncio por %@";
+"result.handover.confirm" = "Los datos son correctos, compartir anuncio para %@";
 "result.handover.summary" = "Confirmas: %@";
 "verdict.line.worthIt" = "Merece publicarlo: probablemente por separado";
 "verdict.line.bundle" = "Merece publicarlo: probablemente solo en lote";
@@ -898,8 +898,8 @@
 "purchase.remove" = "Quitar precio de compra";
 "purchase.note" = "Solo se usa para la cifra de beneficio en Ingresos. No se envía para el análisis y no aparece en ningún anuncio. Forma parte de los datos de la app, que también pueden incluirse en una copia de seguridad de tu dispositivo.";
 "stackitem.price.none" = "Continuar sin precio";
-"stackitem.handover.noPrice" = "Compartir por %@ sin precio";
-"stackitem.handover.noPrice.confirm" = "Los datos son correctos, compartir por %@ sin precio";
+"stackitem.handover.noPrice" = "Compartir para %@ sin precio";
+"stackitem.handover.noPrice.confirm" = "Los datos son correctos, compartir para %@ sin precio";
 "stackitem.online.body" = "Toca solo cuando tu anuncio esté realmente publicado en %@.";
 "steps.title" = "Entregar a %@ paso a paso";
 "steps.body" = "Si al compartir no se traspasa todo: copia título y texto uno por uno y pégalos en la plataforma.";
@@ -1756,7 +1756,7 @@
 "missing.category.all" = "Para todos";
 "show.facts.check" = "por revisar";
 "show.price.conflict" = "El texto dice %1$@ y el campo de precio %2$@.";
-"sold.soldOn.more" = "Otra";
+"sold.soldOn.more" = "Otro";
 "sold.stillOnline.ask" = "¿Dónde sigue publicado?";
 "sold.stillOnline.tap" = "Tócalo y Etikami te recordará borrarlo.";
 "bargain.scale.compare" = "Comparación %@";

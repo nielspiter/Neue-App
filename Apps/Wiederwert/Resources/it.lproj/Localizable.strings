@@ -85,7 +85,7 @@
 /* WW-0106 */
 "photos.loading" = "Caricamento foto …";
 "photos.failed.title" = "Non tutte le foto sono state caricate";
-"photos.failed.body" = "Non caricate: %d. Se le foto sono su iCloud, collegati a internet e scegline di nuovo.";
+"photos.failed.body" = "Non caricate: %d. Se le foto sono su iCloud, collegati a internet e sceglile di nuovo.";
 "photos.failed.ok" = "Ho capito";
 "photos.a11y" = "Foto %d";
 "photos.a11y.main" = "Foto %d, foto principale";
@@ -484,7 +484,7 @@
 "ebay.connect.disconnect" = "Scollega";
 "ebay.connect.failed" = "Il collegamento non ha funzionato. I pulsanti di copia qui sotto funzionano ancora.";
 "boerse.card.title" = "Pubblica sulle piattaforme";
-"boerse.card.lead" = "Copia campo per campo; la piattaforma si apre con te (app o sito). L'annuncio lo pubblichi tu, senza accesso in Etikami.";
+"boerse.card.lead" = "Copia campo per campo; la piattaforma si apre intanto (app o sito). L'annuncio lo pubblichi tu, senza accesso in Etikami.";
 "boerse.card.change" = "Cambia piattaforme";
 "boerse.card.listed" = "pubblicato";
 "boerse.card.open" = "aperto";
@@ -1404,7 +1404,7 @@
 "sold.soldOn.other" = "Altra piattaforma / non indicare";
 "sold.soldOn.other.note" = "I guadagni contano allora sotto «Piattaforma non indicata».";
 "sold.reason.empty" = "Inserisci quanto hai ricevuto. Regalato? Allora 0.";
-"sold.reason.notNumber" = "Non è un importo. Usa solo cifre, con i centesimi dopo il punto.";
+"sold.reason.notNumber" = "Non è un importo. Usa solo cifre, con i centesimi dopo la virgola.";
 "sold.reason.tooLarge" = "L'importo è troppo grande. Resta sotto 100.000.";
 "plan.header.given" = "Regalato";
 "done.body.given" = "Regalato e spedito.";
