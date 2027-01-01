@@ -29,7 +29,8 @@ enum BoldPhotoMath {
     static func usual(image: CGSize, ends: FishEnds, screen: CGSize, isGuess: Bool = false) -> CGFloat {
         guard image.width > 0 else { return lowest(screen) }
         let widest: CGFloat = (screen.width - lead - trail) / part(ends)
-        let most: CGFloat = isGuess ? guessed : screen.height * 0.42
+        let share: CGFloat = screen.height * 0.42
+        let most: CGFloat = isGuess ? min(guessed, share) : share
         return max(min(most, widest * image.height / image.width), lowest(screen))
     }
 
