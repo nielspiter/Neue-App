@@ -69,6 +69,26 @@ final class ResultPickPageTests: XCTestCase {
         }
     }
 
+    /// Zwischen Nummer und Haken bleibt Platz für Name, Rückfrage und die Luft daneben; große iPhones bekommen höhere Zeilen.
+    func testRowsGetMoreAirWhereThereIsRoom() {
+        let small = ResultRow(width: 375, typeSize: .large)
+        let large = ResultRow(width: 420, typeSize: .large)
+        XCTAssertGreaterThan(large.air, small.air)
+        XCTAssertGreaterThan(large.askGap, small.askGap)
+        XCTAssertEqual(small.taken("Anzahl stimmt?"), small.askWidth("Anzahl stimmt?") + ResultRow.gap, accuracy: 0.01)
+    }
+
+    /// Der Hinweis wird nur so weit enger gesetzt, wie es für zwei Zeilen nötig ist; sonst bleibt er in voller Größe.
+    func testHintStaysReadable() {
+        let german = "Die Werte sind aus dem Foto geschätzt und kein Nachweis. Was in Schränken liegt, trägst du von Hand nach."
+        XCTAssertEqual(ResultHint.fitting(german, size: 14, width: 380), .normal)
+        let small: ResultHint = ResultHint.fitting(german, size: 14, width: 335)
+        XCTAssertLessThanOrEqual(small.lines(german, size: 14, width: 335), 2)
+        XCTAssertGreaterThanOrEqual(small.factor * 14, 12.5 - 0.01)
+        XCTAssertEqual(ResultHint.fitting(german, size: 14, width: 200), .normal, "passt nie in zwei Zeilen: volle Größe")
+        XCTAssertEqual(ResultHint.fitting(german, size: 14, width: 0), .normal)
+    }
+
     /// Eine offene Frage steht allein unter dem Foto; die Liste ist darunter angekündigt.
     func testOpenQuestionComesFirst() {
         let rows: [CGFloat] = Array(repeating: 46, count: 7)

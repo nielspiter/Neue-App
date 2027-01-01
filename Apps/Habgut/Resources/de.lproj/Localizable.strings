@@ -536,4 +536,6 @@
 "result.details" = "Anzahl und Einzelheiten";
 "result.below" = "Noch %d Sachen";
 "result.below.one" = "Noch %d Sache";
+"result.below.all" = "Alle %d Sachen zeigen";
+"result.below.all.one" = "%d Sache zeigen";
 "result.later" = "Name und Wert kannst du nach dem Übernehmen ändern.";

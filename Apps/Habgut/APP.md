@@ -51,7 +51,8 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   Nach dem Foto (`ResultPickPage.swift`): oben Anzahl und Summe der ausgewählten Sachen, dann das Foto mit Nummern, darunter dieselben
   Nummern als Liste mit Haken-Kreis, eine Sache je Zeile; bei mehreren Stücken steht „zusammen“ am Betrag. Erst bei einer ausgewählten Sache
   fragt die Kapsel „Anzahl stimmt?“ oder „Größe 160 × 230 cm?“ und öffnet das Blatt dazu. Passt nicht alles ins erste Bild, steht unten „Noch 3 Sachen“
-  (Tippen rollt weiter). „Ist Nummer 1 dieselbe Sache?“ kommt vor der Liste, eine Frage nach der anderen, das Foto zeigt dabei nur diese Nummer;
+  (Tippen rollt weiter; ist noch keine Sache zu sehen, „Alle 7 Sachen zeigen“). „Ist Nummer 1 dieselbe Sache?“ kommt vor der Liste, eine Frage nach der anderen,
+  das Foto zeigt dabei nur diese Nummer, und ihr Ausschnitt steht neben dem Bild der bekannten Sache;
   voller Name, Begründung, Seriennummer und Wertsachen-Hinweis stehen darunter unter „Anzahl und Einzelheiten“. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 

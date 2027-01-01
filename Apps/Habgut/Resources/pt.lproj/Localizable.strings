@@ -536,4 +536,6 @@
 "result.details" = "Quantidade e detalhes";
 "result.below" = "Mais %d objetos";
 "result.below.one" = "Mais %d objeto";
+"result.below.all" = "Ver os %d objetos";
+"result.below.all.one" = "Ver %d objeto";
 "result.later" = "Pode alterar o nome e o valor depois de adicionar.";

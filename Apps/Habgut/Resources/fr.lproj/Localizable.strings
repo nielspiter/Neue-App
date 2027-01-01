@@ -536,4 +536,6 @@
 "result.details" = "Nombre et détails";
 "result.below" = "Encore %d objets";
 "result.below.one" = "Encore %d objet";
+"result.below.all" = "Voir les %d objets";
+"result.below.all.one" = "Voir %d objet";
 "result.later" = "Vous pourrez modifier le nom et la valeur après l’ajout.";

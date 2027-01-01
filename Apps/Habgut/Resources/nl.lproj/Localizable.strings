@@ -536,4 +536,6 @@
 "result.details" = "Aantal en details";
 "result.below" = "Nog %d spullen";
 "result.below.one" = "Nog %d ding";
+"result.below.all" = "Toon alle %d spullen";
+"result.below.all.one" = "Toon %d ding";
 "result.later" = "Naam en waarde kun je na het toevoegen wijzigen.";

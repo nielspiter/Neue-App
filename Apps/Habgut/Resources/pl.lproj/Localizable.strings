@@ -536,4 +536,6 @@
 "result.details" = "Liczba i szczegóły";
 "result.below" = "Jeszcze %d rzeczy";
 "result.below.one" = "Jeszcze %d rzecz";
+"result.below.all" = "Pokaż wszystkie rzeczy (%d)";
+"result.below.all.one" = "Pokaż %d rzecz";
 "result.later" = "Nazwę i wartość możesz zmienić po dodaniu.";

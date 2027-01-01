@@ -611,6 +611,8 @@ result.pick.novalue | %d davon noch ohne Wert | %d of them without a value yet |
 result.details | Anzahl und Einzelheiten | Quantity and details | Nombre et détails | Cantidad y detalles | Numero e dettagli | Quantidade e detalhes | Aantal en details | Liczba i szczegóły
 result.below | Noch %d Sachen | %d more items | Encore %d objets | %d cosas más | Ancora %d oggetti | Mais %d objetos | Nog %d spullen | Jeszcze %d rzeczy
 result.below.one | Noch %d Sache | %d more item | Encore %d objet | %d cosa más | Ancora %d oggetto | Mais %d objeto | Nog %d ding | Jeszcze %d rzecz
+result.below.all | Alle %d Sachen zeigen | Show all %d items | Voir les %d objets | Ver las %d cosas | Mostra tutti i %d oggetti | Ver os %d objetos | Toon alle %d spullen | Pokaż wszystkie rzeczy (%d)
+result.below.all.one | %d Sache zeigen | Show %d item | Voir %d objet | Ver %d cosa | Mostra %d oggetto | Ver %d objeto | Toon %d ding | Pokaż %d rzecz
 result.later | Name und Wert kannst du nach dem Übernehmen ändern. | You can change the name and value after adding it. | Vous pourrez modifier le nom et la valeur après l’ajout. | Podrás cambiar el nombre y el valor después de añadirla. | Potrai cambiare nome e valore dopo l’aggiunta. | Pode alterar o nome e o valor depois de adicionar. | Naam en waarde kun je na het toevoegen wijzigen. | Nazwę i wartość możesz zmienić po dodaniu.
 """)
 

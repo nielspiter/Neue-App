@@ -536,4 +536,6 @@
 "result.details" = "Quantity and details";
 "result.below" = "%d more items";
 "result.below.one" = "%d more item";
+"result.below.all" = "Show all %d items";
+"result.below.all.one" = "Show %d item";
 "result.later" = "You can change the name and value after adding it.";

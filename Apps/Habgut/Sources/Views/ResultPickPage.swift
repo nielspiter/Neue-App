@@ -30,6 +30,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @State private var jumps = 0
     /// Sachen, die noch unter dem Bildrand liegen.
     @State private var below: [Int] = []
+    @State private var pageWidth: CGFloat = 0
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var all: [Int] { Array(analysis.items.indices) }
@@ -55,6 +56,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                             moreButton { change { reader.scrollTo(Self.rowPlace(next), anchor: .top) } }
                         }
                     }
+                    .onChange(of: geo.size.width, initial: true) { _, width in pageWidth = width }
                     .onChange(of: jumps) { _, _ in
                         change { reader.scrollTo(Self.photoPlace, anchor: .top) }
                     }
@@ -81,11 +83,16 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     private static var photoPlace: String { "result.photo" }
     private static func rowPlace(_ index: Int) -> String { "result.row.\(index)" }
 
-    /// „Noch 3 Sachen“: Was unter der Fußzeile liegt, ist angekündigt und mit einem Tippen da.
+    /// „Noch 3 Sachen“; steht bei einer offenen Frage noch keine Sache im Bild, zählt „Noch 7“ falsch: dann „Alle 7 Sachen zeigen“.
+    private var belowTitle: String {
+        below.count == all.count ? T("result.below.all", below.count) : T("result.below", below.count)
+    }
+
+    /// Was unter der Fußzeile liegt, ist angekündigt und mit einem Tippen da.
     private func moreButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(T("result.below", below.count)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(belowTitle).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
             }
             .font(.subheadline.weight(.semibold))
@@ -306,7 +313,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                 ForEach(marked, id: \.self) { index in
                     if let point = place(index, photo: number, drawn: drawn, area: area) {
                         Button { toggle(index) } label: {
-                            NumberMark(number: index + 1, isOn: pick.selected.contains(index), onPhoto: true, fixed: shownTwin == nil ? nil : 38)
+                            NumberMark(number: index + 1, isOn: pick.selected.contains(index), onPhoto: true, fixed: markSize(area.width))
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -320,6 +327,13 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
             .frame(width: area.width, height: area.height)
             .clipped()
         }
+    }
+
+    /// Auf dem kleinen iPhone ist das Foto flach: Kleinere Nummern verdecken weniger davon. Die Tippfläche bleibt 44 Punkt.
+    private func markSize(_ width: CGFloat) -> CGFloat {
+        let isSmall: Bool = width < 390
+        if shownTwin != nil { return isSmall ? 28 : 38 }
+        return isSmall ? 23 : 28
     }
 
     private func place(_ index: Int, photo: Int, drawn: CGRect, area: CGSize) -> CGPoint? {
@@ -427,10 +441,10 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         let scale: CGFloat? = ask.flatMap { sizes.scale(name: name, price: price(index), ask: $0) }
         let isBeside: Bool = scale != nil
         return VStack(alignment: .leading, spacing: 0) {
-            toggleButton(index) { rowLabel(index, name, sizes, scale: scale, taken: isBeside ? sizes.askWidth(ask ?? "") + ResultRow.gap : 0) }
+            toggleButton(index) { rowLabel(index, name, sizes, scale: scale, taken: isBeside ? sizes.taken(ask ?? "") : 0) }
                 .overlay(alignment: .trailing) {
                     if let ask, isBeside {
-                        smallAsk(ask, index).padding(.trailing, ResultRow.check + ResultRow.gap)
+                        smallAsk(ask, index).padding(.trailing, ResultRow.check + sizes.askGap)
                     }
                 }
             if let ask, !isBeside {
@@ -460,7 +474,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
             .padding(.trailing, taken)
             ResultCheck(state: mark, size: ResultRow.check)
         }
-        .padding(.vertical, ResultRow.air)
+        .padding(.vertical, sizes.air)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
@@ -509,9 +523,12 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
 
     // MARK: Hinweis und Hauptknopf
 
+    /// Minimal enger gesetzt, damit der deutsche Satz auf dem Air in zwei Zeilen passt; wo er dafür kleiner werden muss, steht er dunkler.
     private var honest: some View {
-        // Minimal enger gesetzt, damit der deutsche Satz auf dem Air in zwei Zeilen passt.
-        Text(T("result.honest")).font(.system(size: honestSize)).kerning(-0.15).foregroundStyle(Tone.mute)
+        let text: String = T("result.honest")
+        let fit: ResultHint = big ? .normal : ResultHint.fitting(text, size: honestSize, width: pageWidth - 2 * PageGrid.side)
+        return Text(text).font(.system(size: honestSize * fit.factor)).kerning(fit.kerning)
+            .foregroundStyle(fit == .normal ? Tone.mute : Tone.ink)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -768,12 +785,34 @@ struct ResultSum: Equatable {
     var number: String? { range.isZero ? nil : range.nearestTen.headline(approximate: false) }
 }
 
+/// Satz des Hinweises über dem Hauptknopf: so groß, dass er in zwei Zeilen passt, aber nie kleiner als 12,5 Punkt.
+struct ResultHint: Equatable {
+    let factor: CGFloat
+    let kerning: CGFloat
+
+    static let normal = ResultHint(factor: 1, kerning: -0.15)
+    private static let tighter: [ResultHint] = [ResultHint(factor: 13 / 14, kerning: -0.25), ResultHint(factor: 12.5 / 14, kerning: -0.3)]
+
+    /// Passt er auch kleiner nicht in zwei Zeilen, bleibt er in voller Größe und wird höher.
+    static func fitting(_ text: String, size: CGFloat, width: CGFloat) -> ResultHint {
+        guard width > 0 else { return .normal }
+        let all: [ResultHint] = [.normal] + tighter
+        return all.first { $0.lines(text, size: size, width: width) <= 2 } ?? .normal
+    }
+
+    func lines(_ text: String, size: CGFloat, width: CGFloat) -> Int {
+        let font = UIFont.systemFont(ofSize: size * factor)
+        let room = CGSize(width: width - 2, height: .greatestFiniteMagnitude)
+        let marks: [NSAttributedString.Key: Any] = [.font: font, .kern: kerning]
+        let box: CGRect = (text as NSString).boundingRect(with: room, options: [.usesLineFragmentOrigin], attributes: marks, context: nil)
+        return Int((box.height / font.lineHeight).rounded())
+    }
+}
+
 /// Maße einer Zeile der Liste.
 struct ResultRow {
     static let gap: CGFloat = 8
     static let check: CGFloat = 24
-    /// Luft oben und unten.
-    static let air: CGFloat = 5
     static let askInset: CGFloat = 10
     /// Kleiner werden Name und Preis neben einer Rückfrage nicht.
     static let least: CGFloat = 0.86
@@ -793,18 +832,25 @@ struct ResultRow {
         askFont = UIFont.systemFont(ofSize: small, weight: .semibold)
     }
 
+    /// Luft oben und unten: auf großen iPhones mehr, auf kleineren so, dass keine Sache aus dem ersten Bild fällt.
+    var air: CGFloat { width >= 410 ? 8 : 6 }
+    /// Luft links und rechts der Rückfrage.
+    var askGap: CGFloat { width >= 390 ? 12 : Self.gap }
     var mark: CGFloat { min(textLine + 8, 36) }
     var textStart: CGFloat { mark + Self.gap }
     /// Höhe einer Zeile, deren Name in eine Zeile passt.
-    var height: CGFloat { max(44, 2 * textLine + 2 * Self.air) }
+    var height: CGFloat { max(44, 2 * textLine + 2 * air) }
     /// Platz zwischen Nummer und Haken.
     var textWidth: CGFloat { width - 2 * PageGrid.side - mark - Self.check - 2 * Self.gap }
 
     func askWidth(_ ask: String) -> CGFloat { (Self.measure(ask, askFont) * 1.03).rounded(.up) + 2 * Self.askInset }
 
+    /// Was die Rückfrage samt Luft dem Text nimmt; ein Abstand zum Haken ist in `textWidth` schon abgezogen.
+    func taken(_ ask: String) -> CGFloat { askWidth(ask) + 2 * askGap - Self.gap }
+
     /// So weit müssen Name und Preis schrumpfen (höchstens 1), damit die Rückfrage daneben passt; nil, wenn das zu klein würde.
     func scale(name: String, price: String, ask: String) -> CGFloat? {
-        let room: CGFloat = textWidth - askWidth(ask) - Self.gap
+        let room: CGFloat = textWidth - taken(ask)
         let wideName: CGFloat = Self.measure(name, UIFont.systemFont(ofSize: points, weight: .semibold))
         let widePrice: CGFloat = Self.measure(price, UIFont.systemFont(ofSize: points))
         let widest: CGFloat = max(wideName, widePrice, 1) * 1.03

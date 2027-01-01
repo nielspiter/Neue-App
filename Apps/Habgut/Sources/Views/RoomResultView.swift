@@ -118,11 +118,11 @@ struct RoomResultView: View {
             switch twin {
             case .listed(let id):
                 if let known = roomItems.first(where: { $0.id == id }) {
-                    boldSide(T("twin.listed"), photo: known.photo, piece: Furniture.of(known), name: known.titleWithCount(known.displayName), value: known.valueLine)
+                    boldSide(index, T("twin.listed"), photo: known.photo, piece: Furniture.of(known), name: known.titleWithCount(known.displayName), value: known.valueLine)
                 }
             case .suggested(let first):
                 let other: DetectedItem = item(first)
-                boldSide(T("twin.above", "\(first + 1)"), photo: cutouts[first], piece: other.piece, name: title(other, first), value: value(other))
+                boldSide(index, T("twin.above", "\(first + 1)"), photo: cutouts[first], piece: other.piece, name: title(other, first), value: value(other))
             }
             answers {
                 boldAnswer(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
@@ -149,9 +149,20 @@ struct RoomResultView: View {
         return own == known && isOnPhoto ? nil : "\(T("twin.above", "\(index + 1)")): \(own)"
     }
 
-    private func boldSide(_ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 64)
+    /// Links der Ausschnitt aus dem aktuellen Foto mit seiner Nummer, daneben die bekannte Sache. Ohne sicheren Ort auf dem Foto
+    /// (`picture`) fehlt der Ausschnitt; dann nennt `boldOwn` die neue Sache mit Namen.
+    private func boldSide(_ index: Int, _ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        return layout {
+            HStack(spacing: 8) {
+                if let cut = cutouts[index] {
+                    ItemThumb(data: cut, piece: item(index).piece, size: 64)
+                        .overlay(alignment: .topLeading) {
+                            NumberMark(number: index + 1, isOn: false, onPhoto: true, fixed: 22).padding(3).accessibilityHidden(true)
+                        }
+                }
+                ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 64)
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text(head).font(.subheadline).foregroundStyle(Tone.mute)
                 Text(name).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink)
