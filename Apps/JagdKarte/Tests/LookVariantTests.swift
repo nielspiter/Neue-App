@@ -319,8 +319,8 @@ final class LookVariantTests: XCTestCase {
                 ("Hochsitz 1", 0.0062, -0.0020, 15, CGSize(width: 106, height: 36), CGSize(width: 80, height: 19)),
                 ("Hochsitz 3", 0.0022, 0.0010, 15, CGSize(width: 101, height: 36), CGSize(width: 81, height: 19)),
                 ("Hochsitz 6", -0.0035, -0.0030, 15, CGSize(width: 106, height: 36), CGSize(width: 81, height: 19)),
-                ("Bachsitz", -0.0020, 0.0040, 15, CGSize(width: 104, height: 36), CGSize(width: 65, height: 19)),
-                ("Hochsitz 8", -0.0028, -0.0105, 15, CGSize(width: 104, height: 36), CGSize(width: 81, height: 19)),
+                ("Bachsitz", -0.0020, 0.0040, 12, CGSize(width: 104, height: 36), CGSize(width: 59, height: 18)),
+                ("Hochsitz 8", -0.0028, -0.0105, 12, CGSize(width: 104, height: 36), CGSize(width: 74, height: 18)),
                 ("Hochsitz 2", 0.0018, -0.0085, 7, CGSize(width: 66, height: 16), CGSize(width: 66, height: 16)),
                 ("Hochsitz 4", 0.0030, 0.0095, 7, CGSize(width: 66, height: 16), CGSize(width: 66, height: 16)),
                 ("Hochsitz 5", -0.0012, 0.0105, 7, CGSize(width: 66, height: 16), CGSize(width: 66, height: 16)),
@@ -328,9 +328,9 @@ final class LookVariantTests: XCTestCase {
                 ("Wiesenleiter", 0.0060, 0.0070, 7, CGSize(width: 78, height: 16), CGSize(width: 78, height: 16))
             ]
             for seat in seats where only?.contains(seat.name) ?? true {
-                let isChosen: Bool = seat.radius == 28, isFaint: Bool = seat.radius == 7
+                let isChosen: Bool = seat.radius == 28, isFaint: Bool = seat.radius == 7, isMild: Bool = seat.radius == 12
                 let radius: CGFloat = FacilityPin.radius(isSeat: true, isChosen: isChosen, isQuiet: false, hasFit: true, isTight: isTight,
-                                                         isFaint: isFaint, isRaised: !isChosen && !isFaint, large: false)
+                                                         isFaint: isFaint, isMild: isMild, isRaised: !isChosen && !isFaint && !isMild, large: false)
                 var name: CGSize = seat.short
                 if isTight, !isFaint { name.width *= isChosen ? 15.0 / 16 : 14.0 / 16 }
                 let item = NameLayout.Item(id: UUID(), isSeat: true, point: point(seat.lat, seat.lon), radius: radius,
@@ -451,7 +451,7 @@ final class LookVariantTests: XCTestCase {
         check(scene, spots, loose: ["Hochsitz 1", "Hochsitz 8"])
     }
 
-    /// Neben einer Empfehlung: unpassende nur als kleines Kreuz im Kreis, passende und knappe größer. Nah herangezoomt, geöffnet oder wenn keiner passt, nicht.
+    /// Neben einer Empfehlung: unpassende nur als kleines Kreuz im Kreis, knappe kleiner als passende. Nah herangezoomt, geöffnet oder wenn keiner passt, nicht.
     @MainActor
     func testUnfitSeatsAreSmallCrosses() {
         func role(_ fit: WindFit, isChosen: Bool = false, isOpen: Bool = false, hasChoice: Bool = true, isBold: Bool = true, near: Bool = false) -> FacilityPin.Role {
@@ -459,7 +459,7 @@ final class LookVariantTests: XCTestCase {
         }
         XCTAssertEqual(role(.bad), FacilityPin.Role(isFaint: true))
         XCTAssertEqual(role(.good), FacilityPin.Role(isRaised: true))
-        XCTAssertEqual(role(.borderline), FacilityPin.Role(isRaised: true))
+        XCTAssertEqual(role(.borderline), FacilityPin.Role(isMild: true))
         XCTAssertEqual(role(.unknown), FacilityPin.Role())
         XCTAssertEqual(role(.good, isChosen: true), FacilityPin.Role())
         XCTAssertEqual(role(.bad, isOpen: true), FacilityPin.Role(), "der geöffnete behält seinen Namen")
@@ -469,11 +469,30 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(role(.borderline, isBold: false), FacilityPin.Role(isQuiet: true))
         XCTAssertEqual(role(.good, isBold: false), FacilityPin.Role())
         func disc(_ role: FacilityPin.Role, isTight: Bool) -> CGFloat {
-            FacilityPin.disc(isChosen: false, isQuiet: role.isQuiet, hasFit: true, isTight: isTight, isFaint: role.isFaint, isRaised: role.isRaised, large: false)
+            FacilityPin.disc(isChosen: false, isQuiet: role.isQuiet, hasFit: true, isTight: isTight, isFaint: role.isFaint, isMild: role.isMild,
+                             isRaised: role.isRaised, large: false)
         }
         for isTight in [false, true] {
-            XCTAssertLessThan(1.6 * disc(role(.bad), isTight: isTight), disc(role(.borderline), isTight: isTight))
+            XCTAssertLessThan(1.4 * disc(role(.bad), isTight: isTight), disc(role(.borderline), isTight: isTight))
+            XCTAssertLessThan(1.2 * disc(role(.borderline), isTight: isTight), disc(role(.good), isTight: isTight))
             XCTAssertGreaterThan(disc(role(.good), isTight: isTight), disc(FacilityPin.Role(), isTight: isTight))
+        }
+    }
+
+    /// Der Name eines knappen Sitzes ist nicht fett und kleiner als der eines passenden, aber nie weg.
+    func testMildSeatsHaveALighterName() throws {
+        let seat = Facility(name: "Bachsitz", kind: .highSeat, at: Coord(lat: 50.5, lon: 9.2), goodWinds: [.w])
+        func name(isMild: Bool, isTight: Bool) throws -> FacilityPin.Line {
+            try XCTUnwrap(FacilityPin.lines(seat, outlook: SeatOutlook(fit: isMild ? .borderline : .good), wind: .e, isChosen: false, isBare: true,
+                                            isTight: isTight, isMild: isMild, isRaised: !isMild, large: false).first)
+        }
+        for isTight in [false, true] {
+            let mild = try name(isMild: true, isTight: isTight), good = try name(isMild: false, isTight: isTight)
+            XCTAssertEqual(mild.text, "Bachsitz")
+            XCTAssertEqual(mild.weight, .regular)
+            XCTAssertEqual(good.weight, .semibold)
+            XCTAssertLessThan(mild.box.width, good.box.width)
+            XCTAssertGreaterThanOrEqual(mild.size, 14)
         }
     }
 

@@ -320,7 +320,9 @@ struct FacilityPin: View {
     var isQuiet = false
     /// Neue Gestaltung, neben einer Empfehlung: passt nicht, nur ein kleines Kreuz im Kreis ohne Fahne, mit Namen nur bei freiem Platz (`Role`).
     var isFaint = false
-    /// Neue Gestaltung, neben einer Empfehlung: passt auch oder knapp, etwas größer (`Role`).
+    /// Neue Gestaltung, neben einer Empfehlung: passt knapp, kleiner als die passenden und mit leichterem Namen (`Role`).
+    var isMild = false
+    /// Neue Gestaltung, neben einer Empfehlung: passt auch, etwas größer (`Role`).
     var isRaised = false
     /// Nur der Name, ohne Zeile darunter: In der Übersicht stehen schon viele andere Zeichen.
     var isBrief = false
@@ -343,9 +345,10 @@ struct FacilityPin: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
-    static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false, isRaised: Bool = false,
-                     large: Bool) -> CGFloat {
+    static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false, isMild: Bool = false,
+                     isRaised: Bool = false, large: Bool) -> CGFloat {
         if isFaint { return large ? 11 : isTight ? 6 : 7 }
+        if isMild { return large ? 14 : isTight ? 9 : 10 }
         if isRaised, !large { return isTight ? 11 : 13 }
         if isTight, !large { return isChosen ? 18 : isQuiet ? 8 : hasFit ? 10 : 14 }
         if isChosen { return large ? 28 : 22 }
@@ -356,9 +359,10 @@ struct FacilityPin: View {
 
     /// Halber Durchmesser mit Ring oder Rand.
     static func radius(isSeat: Bool, isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false,
-                       isRaised: Bool = false, large: Bool) -> CGFloat {
+                       isMild: Bool = false, isRaised: Bool = false, large: Bool) -> CGFloat {
         guard isSeat else { return large ? 16 : 11 }
-        let inner: CGFloat = disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: hasFit, isTight: isTight, isFaint: isFaint, isRaised: isRaised, large: large)
+        let inner: CGFloat = disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: hasFit, isTight: isTight, isFaint: isFaint, isMild: isMild, isRaised: isRaised,
+                                 large: large)
         return inner + (isChosen ? 6 : 2)
     }
 
@@ -366,18 +370,21 @@ struct FacilityPin: View {
     struct Role: Equatable {
         var isQuiet = false
         var isFaint = false
+        var isMild = false
         var isRaised = false
     }
 
     /// Bisher treten knappe und unpassende neben der Empfehlung gleich weit zurück. In der neuen Gestaltung (`isBold`) bleibt von den unpassenden nur ein
-    /// kleines Kreuz im Kreis, sein Name nur, wo nach allen anderen noch Platz ist; passende und knappe tragen ihren Namen und sind etwas größer. Nah
-    /// herangezoomt (`near`) zählen auch die unpassenden wieder mit, und der gerade geöffnete (`isOpen`) tritt nie zurück. Passt keiner, bleiben alle gleich.
+    /// kleines Kreuz im Kreis, sein Name nur, wo nach allen anderen noch Platz ist; passende und knappe tragen immer ihren Namen, die passenden groß und
+    /// halbfett, die knappen kleiner und leichter (`isMild`), damit sie nicht mit ihnen konkurrieren. Nah herangezoomt (`near`)
+    /// zählen auch die unpassenden wieder mit, und der gerade geöffnete (`isOpen`) tritt nie zurück. Passt keiner, bleiben alle gleich.
     static func role(_ fit: WindFit, isChosen: Bool, isOpen: Bool, hasChoice: Bool, isBold: Bool, near: Bool) -> Role {
         let stepsBack: Bool = isQuiet(fit, isChosen: isChosen, hasChoice: hasChoice)
         guard isBold else { return Role(isQuiet: stepsBack) }
         guard hasChoice, !isChosen else { return Role() }
         switch fit {
-        case .good, .borderline: return Role(isRaised: true)
+        case .good: return Role(isRaised: true)
+        case .borderline: return Role(isMild: true)
         case .bad: return isOpen ? Role() : near ? Role(isQuiet: true) : Role(isFaint: true)
         case .unknown: return Role()
         }
@@ -398,22 +405,26 @@ struct FacilityPin: View {
         let text: String
         let size: CGFloat
         var isNote = false
+        /// Name eines knappen Sitzes neben einer Empfehlung: ebenso dunkel, aber nicht fett.
+        var isLight = false
 
-        var weight: UIFont.Weight { isNote ? .medium : .semibold }
+        var weight: UIFont.Weight { isLight ? .regular : isNote ? .medium : .semibold }
+        var face: Font.Weight { isLight ? .regular : isNote ? .medium : .semibold }
         var box: CGSize { (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]) }
     }
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
     static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, isBrief: Bool = false,
-                      isBare: Bool = false, isTight: Bool = false, isDark: Bool = false, isFaint: Bool = false, isRaised: Bool = false, large: Bool) -> [Line] {
+                      isBare: Bool = false, isTight: Bool = false, isDark: Bool = false, isFaint: Bool = false, isMild: Bool = false, isRaised: Bool = false,
+                      large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         if isFaint { return [Line(text: f.name, size: large ? 18 : otherName, isNote: true)] }
-        if isTight, !large { return [Line(text: f.name, size: isChosen ? 15 : isQuiet ? 13 : 14, isNote: isQuiet)] }
+        if isTight, !large { return [Line(text: f.name, size: isChosen ? 15 : isQuiet ? 13 : 14, isNote: isQuiet, isLight: isMild)] }
         let usual: CGFloat = isChosen ? 19 : isQuiet ? 14 : isRaised ? 16 : 15
-        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isQuiet)]
+        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isQuiet, isLight: isMild)]
         // Zwischen vielen Zeichen (`isBrief`) steht der Grund nur, wo der Wind jetzt nicht ganz passt.
         let isGood: Bool = outlook.fit == .good
         let hidesNote: Bool = isBare || (isBrief && isGood)
@@ -430,7 +441,7 @@ struct FacilityPin: View {
     private static let framedName: CGFloat = 16
     static func shortened(_ lines: [Line], isFramed: Bool = false, large: Bool) -> [Line] {
         let most: CGFloat = large ? smallName : isFramed ? framedName : .infinity
-        return lines.prefix(1).map { Line(text: $0.text, size: min($0.size, most), isNote: $0.isNote) }
+        return lines.prefix(1).map { Line(text: $0.text, size: min($0.size, most), isNote: $0.isNote, isLight: $0.isLight) }
     }
     static func shortSize(_ lines: [Line], isFramed: Bool = false, large: Bool) -> CGSize { size(shortened(lines, isFramed: isFramed, large: large)) }
 
@@ -443,7 +454,7 @@ struct FacilityPin: View {
         let isSeat = facility.kind.isSeat, large = typeSize.isAccessibilitySize
         let fit = isSeat ? outlook.fit : .unknown
         let disc = Self.disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: fit != .unknown, isTight: isTight, isFaint: isFaint,
-                             isRaised: isRaised, large: large)
+                             isMild: isMild, isRaised: isRaised, large: large)
         let touch: CGFloat = isChosen ? (large ? 70 : 56) : 52
         Group {
             if !isSeat {
@@ -487,12 +498,12 @@ struct FacilityPin: View {
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
         let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, isBrief: isBrief,
-                             isBare: isBare, isTight: isTight, isDark: isDark, isFaint: isFaint, isRaised: isRaised, large: large)
+                             isBare: isBare, isTight: isTight, isDark: isDark, isFaint: isFaint, isMild: isMild, isRaised: isRaised, large: large)
         let lines = spot.isShort ? Self.shortened(all, isFramed: isFramed, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
                 Text(item.element.text)
-                    .font(.system(size: item.element.size, weight: item.element.isNote ? .medium : .semibold))
+                    .font(.system(size: item.element.size, weight: item.element.face))
                     .foregroundStyle(item.element.isNote ? AppRecipe.caption : AppRecipe.ink)
             }
         }
