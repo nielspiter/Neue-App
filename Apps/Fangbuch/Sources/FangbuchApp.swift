@@ -14,6 +14,7 @@ struct FangbuchApp: App {
     @AppStorage(LocalData.saveFailedKey) private var saveFailed = false
 
     init() {
+        OpenAppReminders.start()
         FangLanguage.syncSystem()
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoForThisRun))
         FangLanguage.syncCore()

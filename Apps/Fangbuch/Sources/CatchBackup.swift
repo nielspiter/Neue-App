@@ -396,6 +396,8 @@ struct BackupView: View {
     /// Meldung, wenn die Datei selbst nicht zu lesen ist.
     static func message(reading error: Error) -> String {
         if case CatchBackup.BackupError.tooNew = error { return T("backup.tooNew") }
+        // Der Inhalt passt nicht. Zuerst fragen: Auch dieser Fehler gehört zu Apples Fehlerbereich `CocoaError`.
+        if error is DecodingError { return T("backup.unreadable") }
         // Die Datei ging gar nicht erst auf (iCloud ohne Netz, kein Zugriff): Über ihren Inhalt sagt das nichts.
         if error is CocoaError { return T("backup.unopened") }
         return T("backup.unreadable")

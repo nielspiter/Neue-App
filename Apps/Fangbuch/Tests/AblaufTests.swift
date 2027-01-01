@@ -444,6 +444,8 @@ final class AblaufTests: XCTestCase {
         XCTAssertEqual(BackupView.message(reading: CatchBackup.BackupError.tooNew), T("backup.tooNew"))
         XCTAssertEqual(BackupView.message(reading: CatchBackup.BackupError.notOurs), T("backup.unreadable"))
         XCTAssertEqual(BackupView.message(reading: CocoaError(.fileReadNoPermission)), T("backup.unopened"))
+        let broken = DecodingError.valueNotFound(String.self, DecodingError.Context(codingPath: [], debugDescription: "test"))
+        XCTAssertEqual(BackupView.message(reading: broken), T("backup.unreadable"))
         XCTAssertNotEqual(T("backup.restore.failed"), T("backup.unreadable"))
     }
 

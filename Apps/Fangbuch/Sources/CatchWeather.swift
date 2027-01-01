@@ -92,7 +92,7 @@ enum CatchWeather {
         guard let location = await OneShotLocation().fetch() else { return }
         let coordinate = rounded(location.coordinate)
         // Während der Frage nach dem Standort kann der Nutzer den Fang gelöscht oder auf einen anderen Tag gelegt haben.
-        guard CatchStore.exists(uid: uid, in: context), isFresh(item.date) else { return }
+        guard !item.isDeleted, item.modelContext != nil, CatchStore.exists(uid: uid, in: context), isFresh(item.date) else { return }
         // Der Ort gehört zum Fang, auch wenn der Wetterdienst nicht antwortet (am Wasser oft kein Netz).
         item.autoDate = item.date
         if !item.placeFromPhoto { item.store(place: coordinate) }
@@ -106,7 +106,7 @@ enum CatchWeather {
             case .steady: trend = .steady
             @unknown default: trend = nil
             }
-            guard CatchStore.exists(uid: uid, in: context), isFresh(item.date) else { return }
+            guard !item.isDeleted, item.modelContext != nil, CatchStore.exists(uid: uid, in: context), isFresh(item.date) else { return }
             item.apply(Snapshot(temperatureC: current.temperature.converted(to: .celsius).value,
                                 pressureHPa: current.pressure.converted(to: .hectopascals).value,
                                 sky: Sky.from(symbolName: current.symbolName), trend: trend),
