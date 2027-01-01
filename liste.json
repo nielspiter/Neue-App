@@ -1,1 +1,3 @@
-[{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-ein-check,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-fr-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter,09n-dunkel-heute-neu-deutlich-lichter"}]
+[{"app":"Startbahn","zweig":"claude/pruef2-startbahn","fotos":true,"tests":"ja","namen":"10-verspaetet-umstieg-zu-kurz-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu,10-verspaetet-umstieg-zu-kurz-neu-dunkel"},
+{"app":"Rasenrat","zweig":"claude/pruef2-rasenrat","fotos":true,"tests":"ja","namen":"n-rasen,n-leer,n-winter,n-fertig,n-pl-winter,n-d-leer"},
+{"app":"GainPlate","zweig":"claude/pruef2-gainplate","fotos":true,"tests":"ja","namen":"93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"}]
