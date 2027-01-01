@@ -102,7 +102,7 @@
 "why.rail.forceMajeure" = "Bij overmacht (bijv. zwaar weer) mag de spoorwegonderneming compensatie weigeren.";
 "why.bus.under250" = "Het traject is korter dan 250 km.";
 "why.bus.under120" = "Het vertrek was niet meer dan 120 minuten vertraagd.";
-"why.bus.choiceOffered" = "U kreeg omleiding of terugbetaling aangeboden.";
+"why.bus.choiceOffered" = "U kreeg verder reizen of terugbetaling aangeboden.";
 "why.bus.50" = "Zonder keuze tussen verder reizen en terugbetaling: 50% van de ticketprijs.";
 "proc.intro" = "Zaken uit Duitsland: gratis meedoen via het register van het Duitse federale bureau voor justitie.";
 "proc.kind.data" = "Gegevens";
@@ -311,7 +311,7 @@
 "why.ground.late" = "De 3 maanden voor de aanvraag zijn voorbij. Sommige bedrijven accepteren die langer; Deutsche Bahn noemt zelf tot 12 maanden.";
 "why.rail.return" = "Retour: alleen de getroffen rit telt, dus de halve prijs.";
 "why.rail.season" = "Abonnement: vanaf 60 minuten geldt een vast bedrag per geval, samen hoogstens een kwart van de prijs (tarieven Deutsche Bahn).";
-"why.rail.collect" = "Onder 4 € wordt niet uitbetaald. Verzamel meerdere gevallen en dien ze samen in.";
+"why.rail.collect" = "Onder € 4 wordt niet uitbetaald. Verzamel meerdere gevallen en dien ze samen in.";
 "why.rail.season20" = "Abonnement onder 60 minuten: sommige spoorwegen tellen kleine vertragingen op. Vraag het na en noteer de gevallen.";
 "why.rail.refund" = "Niet gereisd door de uitval? Dan kunt u de ritprijs terugvragen (artikel 18).";
 "why.bus.distanceUnknown" = "Open is of het traject minstens 250 km lang is. Alleen dan geldt deze vergoeding.";

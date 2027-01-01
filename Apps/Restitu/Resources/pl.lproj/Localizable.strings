@@ -112,7 +112,7 @@
 "proc.kind.travel" = "Podróże";
 "proc.kind.consumer" = "Zakupy";
 "proc.kindof.abhilfe" = "Powództwo o naprawienie szkody: sąd może bezpośrednio nakazać rekompensatę dla wszystkich zgłoszonych.";
-"proc.kindof.muster" = "Powództwo wzorcowe o ustalenie: sąd rozstrzyga kwestię prawną; następnie pieniądze dochodzi się samodzielnie.";
+"proc.kindof.muster" = "Powództwo wzorcowe o ustalenie: sąd rozstrzyga kwestię prawną; następnie pieniędzy dochodzi się samodzielnie.";
 "proc.unverified.long" = "Te dane pochodzą z komunikatów organizacji. Przed zgłoszeniem proszę sprawdzić sygnaturę akt i stan sprawy w rejestrze.";
 "proc.affected" = "Kogo może dotyczyć";
 "proc.court" = "Sąd";
@@ -200,7 +200,7 @@
 "ds.reminders" = "Przypomnienia";
 "ds.reminders.where" = "Powiadomienia iPhone’a, bez serwera.";
 "ds.catalog" = "Lista pozwów";
-"ds.catalog.where" = "Zawarta w aplikacji i odświeżana z publicznego pliku (GitHub): po otwarciu „Pozwy” oraz przy starcie aplikacji, jeśli jest otwarta sprawa z pozwem. Nic o Panu/Pani nie jest wysyłane. Które pozwy są nowe lub obserwowane, zapisane jest tylko na tym iPhonie.";
+"ds.catalog.where" = "Zawarta w aplikacji i odświeżana z publicznego pliku (GitHub): po otwarciu zakładki „Pozwy” oraz przy starcie aplikacji, jeśli jest otwarta sprawa z pozwem. Nic o Panu/Pani nie jest wysyłane. Które pozwy są nowe lub obserwowane, zapisane jest tylko na tym iPhonie.";
 "ds.purchase" = "Subskrypcja";
 "ds.purchase.where" = "Obsługiwana przez Apple; Restitu nie widzi danych płatniczych.";
 "demo.heating" = "Ceny ciepła systemowego";
@@ -560,7 +560,7 @@
 "other.question.title" = "Pytanie zwrotne";
 "other.question" = "To jeszcze nie odmowa. Proszę odpowiedzieć pisemnie i zachować dowód.";
 "other.note" = "Restitu liczy termin dalej, dopóki sprawa nie zostanie zamknięta.";
-"proc.begun" = "Rozpoczęte, w „Sprawy”";
+"proc.begun" = "Rozpoczęte, w zakładce „Sprawy”";
 "reg.s1" = "Otworzyć rejestr";
 "reg.s2" = "Wpisać tam dane podane niżej";
 "reg.s3" = "Dotknąć tutaj „%@”";
@@ -652,8 +652,8 @@
 "proc.nowOpen" = "Zgłoszenie jest już możliwe";
 "watch.title" = "Przypomnij o zgłoszeniu";
 "watch.note" = "Po włączeniu aplikacja najpóźniej po czterech tygodniach przypomni, aby ponownie tu zajrzeć.";
-"watch.on" = "Restitu sprawdza to po otwarciu „Pozwy”. Aplikacja przypomni najpóźniej %@.";
-"watch.blocked" = "Powiadomienia są wyłączone w iOS lub w „Ja”, więc przypomnienia nie będzie. Lista pokaże, kiedy zgłoszenia są otwarte.";
+"watch.on" = "Restitu sprawdza to po otwarciu zakładki „Pozwy”. Aplikacja przypomni najpóźniej %@.";
+"watch.blocked" = "Powiadomienia są wyłączone w iOS lub w zakładce „Ja”, więc przypomnienia nie będzie. Lista pokaże, kiedy zgłoszenia są otwarte.";
 "watch.open.body" = "Według listy można już zgłosić się do pozwu. Proszę sprawdzić w rejestrze.";
 "watch.look.body" = "Proszę otworzyć „Pozwy”: Restitu sprawdzi, czy zgłoszenie jest już możliwe.";
 "receipts.title" = "Załączniki";

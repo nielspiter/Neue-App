@@ -677,14 +677,14 @@
 "privacy.line" = "Nessun account, nessun numero di telefono, nessuna pubblicità. I Suoi dati restano su questo iPhone.";
 
 // Was betrifft Sie?
-"match.title" = "Cosa la riguarda?";
+"match.title" = "Cosa La riguarda?";
 "match.three" = "3 domande";
 "match.on" = "filtrato";
-"match.note" = "Sono mostrate solo le azioni controllate nel registro che corrispondono alle sue risposte. Apra un’azione per leggere se la riguarda davvero.";
-"match.none" = "Nessuna azione controllata corrisponde alle sue risposte. Guardi anche l’elenco completo o il registro.";
+"match.note" = "Sono mostrate solo le azioni controllate nel registro che corrispondono alle Sue risposte. Apra un’azione per leggere se La riguarda davvero.";
+"match.none" = "Nessuna azione controllata corrisponde alle Sue risposte. Guardi anche l’elenco completo o il registro.";
 "match.reset" = "Mostra tutte le azioni";
 "match.show" = "Mostra le azioni adatte";
-"match.q.area" = "Di che cosa si tratta nel suo caso?";
+"match.q.area" = "Di che cosa si tratta nel Suo caso?";
 "match.q.company" = "Di quale azienda era o è cliente?";
 "match.q.open" = "Vuole vedere solo le azioni a cui può iscriversi ora?";
 "match.open.yes" = "Sì, solo queste";
