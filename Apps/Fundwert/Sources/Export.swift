@@ -55,7 +55,7 @@ extension Valuation {
     }
 
     /// Datei-Inhalt für Tabellenprogramme: Mit der Kennung am Anfang zeigt Excel Umlaute richtig an.
-    static func csvFile(_ text: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(text.utf8) }
+    static func csvFile(_ text: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(TableRegion.adapted(text).utf8) }
 
     /// Woher der Wert stammt, in Worten (Spalte der Tabelle).
     static func valueSource(_ find: Find) -> String {
