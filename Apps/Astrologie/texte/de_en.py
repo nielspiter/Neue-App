@@ -639,12 +639,8 @@ T = {
 "none.worth.early": ("Nach 14 Tagen fällt selbst ein deutlicher Zusammenhang selten auf, nach 28 Tagen meistens.", "After 14 days even a clear connection rarely shows. After 28 days it usually does."),
 "none.worth.late": ("Ein deutlicher Zusammenhang wäre nach so vielen Tagen meistens schon aufgefallen.", "After this many days, a clear connection would usually have shown."),
 "none.fixed": ("Geprüft wird nur an festen Tagen. Wer jeden Tag nachrechnet, findet irgendwann zufällig etwas.", "Checks happen only on fixed days. Anyone who recalculates daily will eventually find something by chance."),
-"stage.you": ("Du", "You"),
 "stage.today": ("%@ heute", "%@ today"),
 "stage.tense": ("angespannt", "tense"),
 "stage.none": ("kein Winkel", "no angle"),
-"stage.about": ("etwa %d°", "about %d°"),
-"stage.between": ("%d° dazwischen", "%d° apart"),
-"stage.between.about": ("etwa %d° dazwischen", "about %d° apart"),
 "today.whyall": ("Warum, und alle Tipps für heute", "Why, and all tips for today"),
 }

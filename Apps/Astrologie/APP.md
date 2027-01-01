@@ -98,9 +98,11 @@ Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), i
 Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im App Store gilt immer die bisherige. Zwei Zustände (31.12.2026): das leere Tagebuch
 (`DiaryStart`: Stimmung gleich antippen, darunter der Weg bis zur ersten Prüfung) und „Kein Zusammenhang“ (`PatternNone`: Tage nach Stimmung, nächste Prüfung, was
 das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
-Dazu die Startseite „Heute“ (Runde 21, `AngleStage`): Der Winkel ist ein gefülltes Feld zwischen Mond und Geburtsstelle, blau „günstig“, violett „angespannt“, das Wort
-steht immer dabei. Die Winkel sind die gerechneten, verschoben und vergrößert wird nur das ganze Bild; liegen beide fast aufeinander, sitzt der orange Punkt auf dem
-Mond. `StageLayout` sucht für jedes Schild einen freien Platz (Tests `StageTests`). „Tag eintragen“ öffnet die Wahl Foto oder nur Text, der Schutzhinweis steht direkt
+Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, nachgebessert 1.1.2027): links Mond, gefülltes Winkelfeld und Geburtsstelle, rechts daneben Wort und Namen. Blau
+heißt „günstig“, violett „angespannt“, das Wort steht immer dabei. Der Winkel ist der gerechnete (`StageFigure`, Tests `StageTests`), das Bild steht aber immer gleich,
+der Mond links vor dem Feld, nie darauf; liegen beide fast aufeinander, sitzt der orange Punkt auf dem Mond. Darunter Rat und Grund in ganzen Sätzen
+(`TransitText.because`). Grad, Jahr und Horizont stehen nach dem Antippen in „So gerechnet“. „Eher tun“ und „Eher lassen“ stehen auch auf dem SE über dem Knopf
+(`TodayRoom` misst die Texte), nur bei Bedienungshilfen-Schriftgrößen darunter. „Tag eintragen“ öffnet die Wahl Foto oder nur Text, der Schutzhinweis steht direkt
 unter dem Knopf, Tagebuch, Ausblick, „Tiefer schauen“ und Teilen darunter. Ohne Ort gibt es kein Bild, nur den Satz.
 
 ## Bezahlseite

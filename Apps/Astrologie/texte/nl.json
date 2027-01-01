@@ -639,12 +639,8 @@
  "none.worth.early": "Na 14 dagen valt zelfs een duidelijk verband zelden op, na 28 dagen meestal wel.",
  "none.worth.late": "Na zoveel dagen was een duidelijk verband meestal al opgevallen.",
  "none.fixed": "Er wordt alleen op vaste dagen gecontroleerd. Wie elke dag opnieuw rekent, vindt ooit toevallig iets.",
- "stage.you": "Jij",
  "stage.today": "%@ vandaag",
  "stage.tense": "gespannen",
  "stage.none": "geen hoek",
- "stage.about": "ongeveer %d°",
- "stage.between": "%d° ertussen",
- "stage.between.about": "ongeveer %d° ertussen",
  "today.whyall": "Waarom, en alle tips voor vandaag"
 }

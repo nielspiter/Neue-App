@@ -537,13 +537,9 @@
 "sky.updatelocation" = "Odśwież lokalizację";
 "sky.uselocation" = "Użyj mojej lokalizacji";
 "sky.w" = "Zach";
-"stage.about" = "około %d°";
-"stage.between" = "odległość %d°";
-"stage.between.about" = "odległość około %d°";
 "stage.none" = "brak kąta";
 "stage.tense" = "napięcie";
 "stage.today" = "%@ dzisiaj";
-"stage.you" = "Ty";
 "stands.jupiter" = "Temat: optymizm.";
 "stands.mars" = "Temat: energia.";
 "stands.mercury" = "Temat: myślenie.";

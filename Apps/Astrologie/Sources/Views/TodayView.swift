@@ -89,11 +89,9 @@ struct TodayView: View {
             let sample = StageSample.current(birth: birth, now: now)
             newDay(DailyReading(natal: sample.natal, date: sample.date), birth: birth, natal: sample.natal, now: sample.date, room: room)
         } else {
-            let height: CGFloat = room.width * (big ? 0.5 : (room.isCompact ? 0.66 : 0.83))
             VStack(alignment: .leading, spacing: 18) {
                 PageTitle(text: T("tab.today")).padding(.horizontal, Ink.gutter)
-                AngleStage(scene: .welcome(at: now), words: .welcome, size: CGSize(width: room.width, height: height.rounded()),
-                           isCompact: room.isCompact, spoken: T("welcome.moon") + ", " + T("welcome.birth"))
+                AngleStage(scene: .welcome(at: now), words: .welcome, width: room.width, height: room.picture)
                 SetupCard(onSetup: onSetup).padding(.horizontal, Ink.gutter)
                 protection.padding(.horizontal, Ink.gutter)
             }
@@ -103,26 +101,26 @@ struct TodayView: View {
     @ViewBuilder private func newDay(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, room: TodayRoom) -> some View {
         let place = SkyPlace.current(birth: birth)
         let headline = T(reading.headlineKey)
-        // Auf dem kleinsten iPhone und bei großer Schrift kommt der Knopf vor den Tipps.
-        let isTipsLast = room.isCompact || big
+        let hints: [String] = [reading.dos.first, reading.donts.first].compactMap { $0 }.map { T($0.key) }
+        let height: CGFloat = room.stage(headline: headline, reason: TransitText.because(reading), hints: hints)
         VStack(alignment: .leading, spacing: 4) {
             Text(big ? DateText.dayShort(now) : DateText.day(now)).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-            Headline(text: headline, size: room.titleSize)
+            Headline(text: headline, size: room.titleSize(headline))
         }
         .padding(.horizontal, Ink.gutter)
         .padding(.top, 8)
         if let place {
-            stage(reading, birth: birth, natal: natal, now: now, place: place,
-                  size: CGSize(width: room.width, height: room.stage(headline: headline)), isCompact: room.isCompact)
+            stage(reading, natal: natal, now: now, place: place, width: room.width, height: height)
                 .padding(.top, room.isCompact ? 12 : 18)
         }
         VStack(alignment: .leading, spacing: 0) {
-            advice(reading, natal: natal, hasStage: place != nil).padding(.top, room.isCompact ? 6 : 10)
-            if !isTipsLast { newTips(reading, hasRule: true) }
+            advice(reading, natal: natal, isCompact: room.isCompact).padding(.top, room.isCompact ? 6 : 10)
+            // Bei großer Schrift kommt der Knopf vor den Tipps.
+            if !big { newTips(reading, hasRule: true) }
             DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, 8)
             protection.padding(.top, 12)
             if big { proofRow(reading, natal: natal).padding(.top, 20) }
-            if isTipsLast { newTips(reading, hasRule: false).padding(.top, 14) }
+            if big { newTips(reading, hasRule: false).padding(.top, 14) }
             DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
             outlook(natal: natal, now: now).padding(.top, 16)
             transits(reading, natal: natal)
@@ -134,39 +132,35 @@ struct TodayView: View {
         .padding(.horizontal, Ink.gutter)
     }
 
-    @ViewBuilder private func stage(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace,
-                                    size: CGSize, isCompact: Bool) -> some View {
+    /// Antippen öffnet wie die Zeile darunter „So gerechnet“ mit Grad, Jahr und Horizont.
+    @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace,
+                                    width: CGFloat, height: CGFloat) -> some View {
         if let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
             let scene = AngleScene(proof: proof, place: place)
-            let words = StageWords(scene, year: DateText.year(birth), timeKnown: birth.timeKnown)
-            AngleStage(scene: StageScene(scene), words: words, size: size, isCompact: isCompact, spoken: spoken(scene, words))
+            AngleStage(scene: StageScene(scene), words: StageWords(scene), width: width, height: height)
+                .contentShape(Rectangle())
+                .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
         } else {
-            let words = StageWords.quiet
-            AngleStage(scene: .quiet(at: now, place: place), words: words, size: size, isCompact: isCompact,
-                       spoken: [words.sky, words.word ?? ""].joined(separator: ", "))
+            AngleStage(scene: .quiet(at: now, place: place), words: .quiet, width: width, height: height)
         }
     }
 
-    private func spoken(_ scene: AngleScene, _ words: StageWords) -> String {
-        let angle: String = [words.word, words.detail].compactMap { $0 }.joined(separator: ", ")
-        let sky: String = words.sky + ": " + TransitText.degree(scene.sky)
-        let born: String = (words.birth ?? "") + ": " + TransitText.degree(scene.birth)
-        return [TransitText.plain(scene.transiting, scene.kind, scene.natal), angle.firstUpper + ".", sky + ".", born].joined(separator: " ")
-    }
-
-    /// „Gut für Ausdauer“, darunter, wohin die Zeile führt. Ohne Bild, bei großer Schrift und an Tagen ohne Winkel steht hier der ganze Satz.
-    @ViewBuilder private func advice(_ reading: DailyReading, natal: [Planet: EclipticPosition], hasStage: Bool) -> some View {
-        if let lead = reading.lead, hasStage, !big {
+    /// „Gut für Ausdauer“, darunter in einem Satz, aus welchem Winkel das kommt und wofür die Geburtsstelle steht. An Tagen ohne Winkel
+    /// steht hier das.
+    @ViewBuilder private func advice(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool) -> some View {
+        if let lead = reading.lead {
             Button { show(lead, natal: natal, reference: reading.reference, tips: reading) } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TransitText.bridge(lead).advice.firstUpper).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                        Text(T("today.whyall")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                        Text(TransitText.because(reading)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                        // Auf dem kleinsten iPhone gehört der Platz den Tipps; bei großer Schrift steht „So gerechnet“ unter dem Knopf.
+                        if !big, !isCompact { Text(T("today.whyall")).font(InkFont.text(15)).foregroundStyle(Ink.mute) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    RowArrow()
+                    if !big { RowArrow() }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())
@@ -492,7 +486,7 @@ struct DayTips: View {
         return layout {
             Text(title).font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: big ? nil : min(150, 98 * InkFont.scaled(15) / 15), alignment: .leading)
+                .frame(width: big ? nil : TodayRoom.tipLabel, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(hints.prefix(limit)) { hint in hintLine(hint) }

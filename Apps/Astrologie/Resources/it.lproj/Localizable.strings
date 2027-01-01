@@ -537,13 +537,9 @@
 "sky.updatelocation" = "Aggiorna posizione";
 "sky.uselocation" = "Usa la mia posizione";
 "sky.w" = "O";
-"stage.about" = "circa %d°";
-"stage.between" = "%d° di distanza";
-"stage.between.about" = "circa %d° di distanza";
 "stage.none" = "nessun angolo";
 "stage.tense" = "teso";
 "stage.today" = "%@ oggi";
-"stage.you" = "Tu";
 "stands.jupiter" = "Rappresenta l'ottimismo.";
 "stands.mars" = "Rappresenta lo slancio.";
 "stands.mercury" = "Rappresenta il pensiero.";
