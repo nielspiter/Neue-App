@@ -778,7 +778,8 @@
 "draft.keep" = "Verder bewerken";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "home.titleUntil" = "%1$@ tot en met %2$@";
-"home.month.count" = "%1$@: %2$d van %3$d gedaan";
+"home.finish" = "%@: gedaan";
+"home.month.all" = "%@: alle taken";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";

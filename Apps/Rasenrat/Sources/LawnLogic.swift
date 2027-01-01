@@ -104,6 +104,8 @@ struct CareTask: Identifiable, Equatable {
 
     var isFindingOnly: Bool { Self.findingOnly.contains(id) }
     var feedSlot: FeedSlot? { FeedSlot(rawValue: id) }
+    /// Winterruhe: nichts zu tun, also auch nichts abzuhaken. Die neue Gestaltung zeigt sie als Zustand, die bisherige als Arbeit.
+    var isRest: Bool { id == "winter_rest" }
 
     /// „water_dry“ heißt überall wie „water“, „weeds_dig_now“ wie „weeds_dig“.
     static func textID(_ id: String) -> String { ["water_dry": "water", "weeds_dig_now": "weeds_dig"][id] ?? id }

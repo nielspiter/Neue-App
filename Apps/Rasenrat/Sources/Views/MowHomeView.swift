@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Neue Startseite (`LookVariant.bold`): die jetzige Arbeit oben, darunter das Foto der Stelle mit den Fundstellen, der Rasenstreifen des
-/// Monats mit dem Mäher, was danach kommt, und fest unten „Erledigt“. Gehört kein Foto zur Arbeit, steht der Mäher groß an seiner Stelle.
+/// Neue Startseite (`LookVariant.bold`): die jetzige Arbeit oben, darunter groß das Foto der Stelle mit den Fundstellen, eine Arbeit danach
+/// und die Zeile zu allen Arbeiten des Monats. Fest unten der Knopf mit dem Namen der Arbeit. Gehört das Foto zu anderer Arbeit, steht der Mäher an seiner Stelle.
 struct MowHomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -27,7 +27,7 @@ struct MowHomeView: View {
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Schrift der Schilder auf Bild und Gras; bei größter Schrift stehen „Neues Foto“ und der Stand als Text darunter.
+    /// Schrift der Schilder auf Bild und Gras; bei größter Schrift steht „Neues Foto“ als eigene Zeile darunter.
     private var pillFont: CGFloat { min(labelSize, 21) }
 
     var body: some View {
@@ -44,7 +44,7 @@ struct MowHomeView: View {
     }
 
     private func content(_ page: MowPage, _ hero: Hero?, size: CGSize, isSmall: Bool) -> some View {
-        let share: CGFloat = isLarge ? 0.34 : (isSmall ? 0.44 : 0.5)
+        let share: CGFloat = isLarge ? 0.34 : (isSmall ? 0.5 : 0.58)
         let least: CGFloat = isSmall || isLarge ? 170 : 240
         return MowStack(viewport: size.height, least: least, most: size.height * share) {
             head(page, hero, width: size.width, isSmall: isSmall)
@@ -52,20 +52,22 @@ struct MowHomeView: View {
             if let hero {
                 photo(hero, page)
                     .layoutValue(key: MowPartKey.self, value: .photo)
+            } else {
+                lawn(page, width: size.width, isSmall: isSmall)
+                    .layoutValue(key: MowPartKey.self, value: .fixed)
             }
-            lawn(page, isBig: hero == nil && (page.current != nil || page.done.isEmpty), width: size.width, isSmall: isSmall)
-                .layoutValue(key: MowPartKey.self, value: .fixed)
-            openRows(page, isSmall: isSmall)
+            work(page, caption: hero != nil && !page.showsPhoto ? findingLine : nil, isSmall: isSmall)
                 .layoutValue(key: MowPartKey.self, value: .fixed)
             rest(page, showsFinding: hero == nil)
                 .layoutValue(key: MowPartKey.self, value: .below)
         }
     }
 
+    /// Das Foto führt, wenn es zur Arbeit gehört oder nichts zu tun ist. Dann ohne Schilder: Sie würden wie offene Arbeit aussehen.
     private func hero(_ page: MowPage) -> Hero? {
-        guard page.current != nil, page.showsPhoto, let check = book.latest, let analysis = check.analysis else { return nil }
+        guard page.showsPhoto || page.isQuiet, let check = book.latest, let analysis = check.analysis else { return nil }
         guard let data = check.photo, let image = UIImage(data: data) else { return nil }
-        return Hero(image: image, marks: MowMarks.shown(analysis))
+        return Hero(image: image, marks: page.isQuiet ? [] : MowMarks.shown(analysis))
     }
 
     // MARK: Kopf
@@ -75,7 +77,7 @@ struct MowHomeView: View {
         return VStack(alignment: .leading, spacing: 6) {
             if let current = page.current {
                 NavigationLink(value: route(current)) {
-                    headLink(current, finding: hero == nil ? nil : findingLine, room: room - 30, isSmall: isSmall)
+                    headLink(current, finding: hero != nil && page.showsPhoto ? findingLine : nil, room: room - 30, isSmall: isSmall)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("home.now")
@@ -177,7 +179,7 @@ struct MowHomeView: View {
 
     // MARK: Foto der Stelle
 
-    /// Der Tipp auf das Foto führt zur Stelle, „Neues Foto“ zur Kamera. Unten fest steht dann „Erledigt“.
+    /// Der Tipp auf das Foto führt zur Stelle, „Neues Foto“ zur Kamera. Unten fest steht dann der Knopf zum Abhaken.
     private func photo(_ hero: Hero, _ page: MowPage) -> some View {
         let showsButton = page.canFinish && !isLarge
         let button: CGSize? = showsButton ? CGSize(width: MowPill.width(T("result.retake"), size: pillFont) + 32, height: 44) : nil
@@ -191,12 +193,12 @@ struct MowHomeView: View {
                 .accessibilityLabel(photoLabel(hero))
                 .accessibilityIdentifier("home.finding")
             }
-            if showsButton { photoButton.padding(MowStrip.edge) }
+            if showsButton { photoButton.padding(MowMarks.edge) }
         }
         .overlay(alignment: .topTrailing) {
             if tag != nil {
                 Text(T("example")).modifier(MowPill(size: 13, height: 30))
-                    .padding(MowStrip.edge)
+                    .padding(MowMarks.edge)
                     .allowsHitTesting(false)
             }
         }
@@ -221,80 +223,27 @@ struct MowHomeView: View {
         .accessibilityIdentifier("home.scan")
     }
 
-    // MARK: Der Rasen des Monats
+    // MARK: Ohne passendes Foto
 
-    /// Gemäht ist der gemachte Anteil des Monats. Klein unter dem Foto, groß an seiner Stelle.
-    @ViewBuilder private func lawn(_ page: MowPage, isBig: Bool, width: CGFloat, isSmall: Bool) -> some View {
-        let field = MowField(isBig: isBig, isSmall: isSmall, hasLabels: !isLarge)
-        VStack(alignment: .leading, spacing: 8) {
-            if isBig {
-                bigLawn(page, field, width: width)
-            } else {
-                smallLawn(page, field, width: width)
-            }
-            if isLarge {
-                Text(longCount(page)).font(.subheadline).foregroundStyle(Rasen.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.horizontal, Rasen.margin)
-                    .accessibilityIdentifier("home.month")
-            }
-        }
-        .padding(.bottom, isSmall ? 6 : 14)
-    }
-
-    private func share(_ page: MowPage) -> CGFloat {
-        page.total > 0 ? CGFloat(page.done.count) / CGFloat(page.total) : 0
-    }
-
-    private func smallLawn(_ page: MowPage, _ field: MowField, width: CGFloat) -> some View {
-        let long = longCount(page), short = shortCount(page)
-        // Ist alles gemacht, ist die ganze Bahn gemäht und der Mäher weg.
-        let hasMower = page.current != nil
-        let place = MowStrip.place(share: share(page), width: width, back: hasMower ? field.back : 0, front: hasMower ? field.front : 0,
-                                   long: MowPill.width(long, size: pillFont), short: MowPill.width(short, size: pillFont))
-        return ZStack(alignment: .topLeading) {
-            MowMeadow(field: field, width: width, front: hasMower ? (page.done.isEmpty ? 0 : place.mower) : nil)
-            if hasMower { mower(field).position(x: place.mower, y: field.mowerY) }
-            if !isLarge {
-                countPill(place.isLong ? long : short, label: long)
-                    .frame(width: max(width - 2 * MowStrip.edge, 0), alignment: hasMower && !place.isRight ? .leading : .trailing)
-                    .position(x: width / 2, y: field.sky + field.ground / 2 + 2)
-            }
-        }
-        .frame(width: width, height: field.height)
-    }
-
-    /// Ohne passendes Foto. In der Pause steht der Mäher still auf gemähtem Rasen.
-    private func bigLawn(_ page: MowPage, _ field: MowField, width: CGFloat) -> some View {
-        let start = field.back + MowStrip.edge
-        let end = max(width - field.front - MowStrip.edge, start)
-        let isPause = page.current == nil
-        let wanted: CGFloat = isPause ? width / 2 : width * share(page)
-        let x: CGFloat = min(max(wanted, start), end)
-        let front: CGFloat? = isPause ? nil : (page.done.isEmpty ? 0 : x)
+    /// Links gemäht ist der gemachte Anteil des Monats, dort steht der Mäher. Ist nichts zu tun, ruht der Rasen ganz gemäht und ohne Mäher.
+    private func lawn(_ page: MowPage, width: CGFloat, isSmall: Bool) -> some View {
+        let hasButton = page.canFinish && !isLarge
+        let field = MowField(isSmall: isSmall, hasMower: !page.isQuiet, hasButton: hasButton)
+        let start: CGFloat = field.back + MowMarks.edge
+        let end: CGFloat = max(width - field.front - MowMarks.edge, start)
+        let share: CGFloat = page.total > 0 ? CGFloat(page.done.count) / CGFloat(page.total) : 0
+        let x: CGFloat = min(max(width * share, start), end)
+        let front: CGFloat? = page.isQuiet ? nil : (page.done.isEmpty ? 0 : x)
         return ZStack(alignment: .topLeading) {
             MowMeadow(field: field, width: width, front: front)
-            mower(field).position(x: x, y: field.mowerY)
-            if !isLarge {
-                ViewThatFits(in: .horizontal) {
-                    bigLabels(page, longCount(page))
-                    bigLabels(page, shortCount(page))
-                }
-                .padding(.horizontal, MowStrip.edge)
-                .frame(width: width, height: field.height - MowStrip.edge, alignment: .bottom)
+            if !page.isQuiet { mower(field).position(x: x, y: field.mowerY) }
+            if hasButton {
+                photoButton
+                    .padding(.trailing, MowMarks.edge)
+                    .frame(width: width, height: field.height - MowMarks.edge, alignment: .bottomTrailing)
             }
         }
         .frame(width: width, height: field.height)
-    }
-
-    private func bigLabels(_ page: MowPage, _ text: String) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            countPill(text, label: longCount(page))
-            Spacer(minLength: 0)
-            if page.canFinish { photoButton }
-        }
-        .frame(minHeight: 44)
     }
 
     private func mower(_ field: MowField) -> some View {
@@ -303,41 +252,68 @@ struct MowHomeView: View {
             .allowsHitTesting(false)
     }
 
-    private func countPill(_ text: String, label: String) -> some View {
-        Text(text).modifier(MowPill(size: pillFont, height: 34))
-            .accessibilityLabel(label)
-            .accessibilityIdentifier("home.month")
-    }
-
-    /// „September: 1 von 4 gemacht“; ohne Arbeiten nur der Monat.
-    private func longCount(_ page: MowPage) -> String {
-        let month = MonthName.long(book.month)
-        return showsCount(page) ? T("home.month.count", month, page.done.count, page.total) : month
-    }
-
-    private func shortCount(_ page: MowPage) -> String {
-        showsCount(page) ? T("calendar.lane", page.done.count, page.total) : MonthName.long(book.month)
-    }
-
-    /// Neben „alles gemacht“ steht nie „3 von 4“: Eine übersprungene Vorarbeit zählt sonst als offen.
-    private func showsCount(_ page: MowPage) -> Bool {
-        page.total > 0 && (page.current != nil || page.done.count == page.total)
-    }
-
     // MARK: Was danach kommt
 
-    private func openRows(_ page: MowPage, isSmall: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(page.open) { row in
+    /// Eine Arbeit danach mit ihren Schutzhinweisen, darunter ruhig der Stand des Monats; er führt zu allen Arbeiten.
+    private func work(_ page: MowPage, caption: String?, isSmall: Bool) -> some View {
+        let gap: CGFloat = isSmall ? 3 : 6
+        return VStack(alignment: .leading, spacing: 0) {
+            if let caption {
+                // Gehört zum Foto darüber; VoiceOver liest es dort.
+                Text(caption).font(.subheadline).foregroundStyle(Rasen.ink)
+                    .wholeWords()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, Rasen.margin)
+                    .padding(.vertical, 6)
+                    .accessibilityHidden(true)
+            }
+            if let row = page.follow {
                 openRow(row, month: book.month, year: book.year)
-                    .padding(.vertical, isSmall ? 3 : 6)
+                    .padding(.vertical, gap)
+                    .wholeLine()
+            }
+            if page.total > 0 {
+                if page.follow != nil { Hairline().padding(.horizontal, Rasen.margin) }
+                monthRow(page)
+                    .padding(.vertical, gap)
                     .wholeLine()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, isSmall ? 4 : 8)
     }
 
-    /// Unter den offenen Arbeiten: das jüngste Foto, wenn es oben nicht steht, das Gemachte und der nächste Monat.
+    /// „September: alle Arbeiten“, darunter klein „1 von 4 gemacht“.
+    private func monthRow(_ page: MowPage) -> some View {
+        NavigationLink(value: Route.month(book.month, year: book.year)) {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("home.month.all", MonthName.long(book.month))).font(.body).foregroundStyle(Rasen.ink)
+                        .wholeWords()
+                        .fixedSize(horizontal: false, vertical: true)
+                    if showsCount(page) {
+                        Text(T("calendar.lane", page.done.count, page.total)).font(.subheadline).foregroundStyle(Rasen.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Rasen.margin)
+        .accessibilityIdentifier("home.month")
+    }
+
+    /// Neben „alles gemacht“ steht nie „3 von 4“: Eine übersprungene Vorarbeit zählt sonst als offen.
+    private func showsCount(_ page: MowPage) -> Bool { !page.isQuiet || page.done.count == page.total }
+
+    /// Unter den offenen Arbeiten: das jüngste Foto, wenn es oben nicht steht, und der nächste Monat. Das Gemachte steht auf der Seite des Monats.
     private func rest(_ page: MowPage, showsFinding: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if isLarge, page.canFinish {
@@ -349,7 +325,6 @@ struct MowHomeView: View {
                     .wholeLine()
             }
             if showsFinding { findingRow.wholeLine() }
-            ForEach(page.done) { row in doneRow(row).wholeLine() }
             if let next = page.next { nextMonth(next) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -442,24 +417,6 @@ struct MowHomeView: View {
         details(row)
     }
 
-    private func doneRow(_ row: MowPage.Row) -> some View {
-        NavigationLink(value: route(row)) {
-            HStack(alignment: .center, spacing: 10) {
-                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Rasen.halm)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .accessibilityHidden(true)
-                rowTitle(row.title)
-                Spacer(minLength: 0)
-                Chevron()
-            }
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityValue(T("home.markDone"))
-        .padding(.horizontal, Rasen.margin)
-    }
-
     /// Bei größter Schrift begrenzt, sonst bricht „Schattenrasen“ mitten im Wort.
     private func rowTitle(_ text: String) -> some View {
         Text(text).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
@@ -473,12 +430,11 @@ struct MowHomeView: View {
 
     // MARK: Der Knopf unten
 
-    /// „Erledigt“, solange eine Arbeit dran ist. Sonst (Frage offen, gesperrt, Pause, alles gemacht) die Kamera.
+    /// „Moos ausrechen: erledigt“, solange eine Arbeit dran ist. Sonst (Frage offen, gesperrt, Winterruhe, Pause, alles gemacht) die Kamera.
     @ViewBuilder private func mainButton(_ page: MowPage) -> some View {
         if let step = page.step, page.canFinish {
-            Button { finish(step) } label: { Text(T("home.markDone")) }
+            Button { finish(step) } label: { Text(MowFinish.message(step)) }
                 .buttonStyle(PillStyle())
-                .accessibilityLabel(T("step.markDone", T(step.titleKey)))
                 .accessibilityIdentifier("home.done")
         } else {
             Button(action: scan) { Label(scanTitle, systemImage: "camera") }
@@ -606,7 +562,7 @@ private struct MowPhoto: View {
 
     private func blocked(_ frame: CGSize) -> [CGRect] {
         var result: [CGRect] = []
-        let edge = MowStrip.edge
+        let edge = MowMarks.edge
         if let button {
             result.append(CGRect(x: frame.width - edge - button.width, y: frame.height - edge - button.height, width: button.width, height: button.height))
         }
@@ -617,9 +573,9 @@ private struct MowPhoto: View {
     }
 }
 
-/// Maße des Rasenstreifens: `sky` = Platz für die Halmspitzen, `ground` = Gras darunter.
+/// Maße des Rasens ohne passendes Foto: `sky` = Platz für die Halmspitzen, `ground` = Gras darunter.
 struct MowField: Equatable {
-    /// Breite des Mähwerks (`MowerImage.deck`); groß so breit wie bisher auf der Mäher-Bahn.
+    /// Breite des Mähwerks (`MowerImage.deck`).
     let deck: CGFloat
     let sky: CGFloat
     let ground: CGFloat
@@ -627,22 +583,16 @@ struct MowField: Equatable {
     let mowerY: CGFloat
     let blade: CGFloat
 
-    init(isBig: Bool, isSmall: Bool, hasLabels: Bool) {
-        let deck: CGFloat = isBig ? (isSmall ? 66 : 92) : (isSmall ? 39 : 52)
+    init(isSmall: Bool, hasMower: Bool, hasButton: Bool) {
+        let deck: CGFloat = isSmall ? 66 : 92
         let mower: CGFloat = deck * 1.43
-        let sky: CGFloat = isSmall ? 12 : (isBig ? 20 : 30)
-        let ground: CGFloat
-        if isBig {
-            // Unter dem Mäher die Zeile mit den Schildern.
-            ground = mower + 20 + (hasLabels ? 44 + MowStrip.edge : 0)
-            mowerY = sky + 10 + mower / 2
-        } else {
-            ground = isSmall ? 48 : 64
-            mowerY = sky + ground / 2
-        }
+        let sky: CGFloat = isSmall ? 12 : 20
+        // Unter dem Mäher die Zeile mit „Neues Foto“.
+        let button: CGFloat = hasButton ? 44 + MowMarks.edge : 0
         self.deck = deck
         self.sky = sky
-        self.ground = ground
+        ground = hasMower ? mower + 20 + button : mower
+        mowerY = sky + 10 + mower / 2
         blade = isSmall ? 0.8 : 1.15
     }
 

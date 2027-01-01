@@ -39,6 +39,9 @@ enum LookVariant: String, CaseIterable, Identifiable {
         testBuild ? LookVariant(rawValue: raw) ?? .classic : .classic
     }
 
+    /// Nur die bisherige Gestaltung hakt die Winterruhe ab.
+    static func ticksRest(_ raw: String) -> Bool { shown(raw) == .classic }
+
     /// „Alles löschen“ setzt auch die Gestaltung zurück.
     static func reset(_ defaults: UserDefaults = .standard) { defaults.removeObject(forKey: storageKey) }
 }

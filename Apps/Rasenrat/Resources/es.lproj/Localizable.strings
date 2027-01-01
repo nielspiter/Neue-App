@@ -778,7 +778,8 @@
 "draft.keep" = "Seguir editando";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
 "home.titleUntil" = "%1$@ hasta %2$@";
-"home.month.count" = "%1$@: %2$d de %3$d hechos";
+"home.finish" = "%@: hecho";
+"home.month.all" = "%@: todas las tareas";
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";

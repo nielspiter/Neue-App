@@ -39,13 +39,14 @@ benutzen wollen oder dürfen.
 
 ## Neue Gestaltung der Startseite (Foto und Mäher, nur zum Testen)
 Umschaltbar unter „Ich“ („Gestaltung zum Testen“, nur Entwicklungs-Fassung und TestFlight, `LookVariant`); voreingestellt bleibt „Bisher“. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
-- **Aufbau** (`MowHomeView`): die jetzige Arbeit mit dem Befund, das Foto der Stelle über die ganze Breite, der Rasenstreifen des Monats, was danach kommt, fest unten „Erledigt“ (lässt sich rückgängig machen, `MowFinish`). Die Ziehgeste ist entfallen.
+- **Aufbau** (`MowHomeView`): die jetzige Arbeit mit dem Befund, groß das Foto der Stelle über die ganze Breite, eine Arbeit danach mit ihren Schutzhinweisen, die Zeile „September: alle Arbeiten“ mit „1 von 4 gemacht“ (führt zur Seite des Monats, dort auch alles Gemachte). Fest unten der Knopf mit dem Namen der Arbeit, „Moos ausrechen: erledigt“ (lässt sich rückgängig machen, `MowFinish`).
 - **Schilder im Foto** nur dort, wo der Befund Fundstellen liefert (`MowMarks`); „Schatten“ nur, wenn er selbst das Problem ist. Alle Fundstellen stehen weiter auf der Seite zum Befund, dorthin führt der Tipp auf das Foto.
-- **Rasenstreifen:** Links gemäht ist der gemachte Anteil des Monats (`MowStrip`), daneben „September: 1 von 4 gemacht“.
-- **Kein passendes Foto** (leer, Pause, Arbeit ohne Bezug zum Befund): Der Mäher steht groß an seiner Stelle, das jüngste Foto mit Befund als Zeile unter den Arbeiten. Alles gemacht: ganz gemähter Streifen ohne Mäher, unten „Neues Foto“.
-- **Danach:** nur die nächste Arbeit heißt „Danach …“, jede weitere trägt ihre Frist im Namen. Giftwarnung und Dünger-Hinweis stehen in der Warnfarbe mit Zeichen; das Foto wird kleiner, damit sie ohne Rollen zu sehen sind. Gemachtes und der nächste Monat (`MowPage.next`, ohne Menge) stehen darunter.
+- **Foto gehört zu anderer Arbeit oder fehlt:** Der Mäher steht groß an seiner Stelle, links gemäht ist der gemachte Anteil; das jüngste Foto mit Befund steht als Zeile darunter.
+- **Nichts zu tun** (alles gemacht, Pause, Winterruhe): das jüngste Foto ohne Schilder, sonst gemähter Rasen ohne Mäher; unten „Neues Foto“.
+- **Winterruhe** ist ein Zustand ohne Abhaken (`MowPage.isResting`, `CareTask.isRest`), in der neuen Gestaltung auch auf der Schritt-Seite, im Monat und im Kalender.
+- **Danach:** genau eine Arbeit (`MowPage.follow`); die Warnung vor einer giftigen Pflanze geht vor. Giftwarnung und Dünger-Hinweis stehen in der Warnfarbe mit Zeichen immer bei ihrer Arbeit; das Foto wird kleiner, damit sie ohne Rollen zu sehen sind. Bleibt im Monat nichts offen, steht darunter der nächste (`MowPage.next`, ohne Menge).
 - **Gesperrt oder Frage offen:** Unter der Überschrift stehen die Frage zur Packung oder der Satz, warum der Dünger warten muss; unten steht dann die Kamera.
-- **Größte Schrift:** derselbe Aufbau; der Stand und „Neues Foto“ stehen als eigene Zeilen statt auf dem Bild.
+- **Größte Schrift:** derselbe Aufbau; „Neues Foto“ steht als eigene Zeile statt auf dem Bild.
 
 ## Besonderheiten
 - **Keine Mittel empfehlen, die verboten sind:** Die KI-Anweisung verbietet Unkrautvernichter, Pflanzenschutzmittel,

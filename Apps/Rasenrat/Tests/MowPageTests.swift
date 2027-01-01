@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 @testable import Rasenrat
 
-/// Neue Gestaltung der Startseite (`LookVariant.bold`): Schalter, Reihenfolge, Sperren, ein fetter Hinweis, Schilder im Foto, der Mäher und der Weg zurück.
+/// Neue Gestaltung der Startseite (`LookVariant.bold`): Schalter, Reihenfolge, Sperren, ein fetter Hinweis, Schilder im Foto, Winterruhe und der Weg zurück.
 @MainActor
 final class MowPageTests: XCTestCase {
     private let calendar: Calendar = {
@@ -147,7 +147,7 @@ final class MowPageTests: XCTestCase {
         }
     }
 
-    // MARK: Foto, Schilder, Mäher
+    // MARK: Foto, Schilder, Ruhe
 
     /// „Danach“ steht nur vor der nächsten Arbeit; die Frist jeder weiteren steht in ihrem Namen.
     func testOnlyTheNextWorkIsCalledNext() {
@@ -175,10 +175,49 @@ final class MowPageTests: XCTestCase {
                 CareCalendar.tasks(in: month, of: [task]).map { CareMark(key: CareCalendar.markKey($0, year: 2027, month: month), date: day(month, 11)) }
             }
             let page = MowPage.make(book(found, marks: all, now: day(month, 11)), wholeLawn: false)
-            XCTAssertNil(page.current, "\(month)")
+            XCTAssertNil(page.step, "\(month)")
+            XCTAssertTrue(page.isQuiet)
+            XCTAssertEqual(page.current != nil, page.isResting, "nur die Winterruhe steht oben, auch wenn sie früher abgehakt wurde")
             XCTAssertFalse(page.showsPhoto)
             XCTAssertTrue(page.open.isEmpty)
         }
+    }
+
+    /// Winterruhe ist ein Zustand: nichts abzuhaken, nichts gezählt, im Rasenjahr nie versäumt.
+    func testWinterRestHasNothingToTickOff() throws {
+        for month in [12, 1] {
+            let book = book(analysis(["moss"]), now: day(month, 11))
+            let page = MowPage.make(book, wholeLawn: false)
+            XCTAssertTrue(page.isResting, "\(month)")
+            XCTAssertNil(page.step)
+            XCTAssertFalse(page.canFinish)
+            XCTAssertEqual(page.total, 0)
+            XCTAssertEqual(page.current?.title, T("care.winter_rest.now"))
+            XCTAssertEqual(page.current?.hint, T("care.winter_rest.d"))
+            XCTAssertNotNil(page.next)
+            XCTAssertEqual(book.progress(ticksRest: false), 1)
+            XCTAssertEqual(book.shares(ticksRest: false)[month - 1], 1)
+            XCTAssertEqual(book.shares(ticksRest: true), book.shares, "Bisher bleibt es beim Abhaken")
+        }
+        let autumn = book(now: day(9, 10))
+        XCTAssertEqual(autumn.shares(ticksRest: false)[11], 0, "Der kommende Dezember sieht nicht gemacht aus")
+        XCTAssertFalse(MowPage.make(autumn, wholeLawn: false).isResting)
+    }
+
+    /// Unter dem Foto steht eine Arbeit; eine giftige Pflanze geht dabei vor.
+    func testOnlyOneWorkFollowsAndPoisonGoesFirst() {
+        for kinds in [["moss", "bare_patches"], ["moss", "bare_patches", "weeds"]] {
+            let page = MowPage.make(book(analysis(kinds, toxic: kinds.contains("weeds")), now: day(5, 10)), wholeLawn: false)
+            let alarm = ([page.current].compactMap { $0 } + page.open).first(where: \.isAlarm)
+            XCTAssertEqual(alarm != nil, kinds.contains("weeds"))
+            if let alarm { XCTAssertTrue(page.current == alarm || page.follow == alarm) } else { XCTAssertEqual(page.follow, page.open.first) }
+        }
+    }
+
+    func testButtonNamesTheWork() throws {
+        let step = try XCTUnwrap(MowPage.make(book(analysis(["moss", "bare_patches"]), now: day(9, 10)), wholeLawn: false).step)
+        XCTAssertEqual(MowFinish.message(step), T("home.finish", T("advice.rake")))
+        XCTAssertTrue(MowFinish.message(step).contains(T("advice.rake")))
     }
 
     private let demoMarks = [PhotoMark(kind: "shade", x: 0.545, y: 0.5), PhotoMark(kind: "moss", x: 0.245, y: 0.375), PhotoMark(kind: "thin", x: 0.43, y: 0.7)]
@@ -212,25 +251,6 @@ final class MowPageTests: XCTestCase {
                     XCTAssertEqual(item.frame.midY, rect.minY + CGFloat(item.mark.y) * rect.height, accuracy: 0.01)
                 }
                 if image.width == image.height { XCTAssertEqual(placed.count, 2, "\(frame)") }
-            }
-        }
-    }
-
-    /// Das Schild liegt nie auf dem Mäher, und der steht höchstens ein kleines Stück neben dem gemachten Anteil.
-    func testCountNeverCoversTheMower() {
-        for (width, back, front) in [(CGFloat(420), CGFloat(77), CGFloat(33)), (375, 58, 25)] {
-            for total in 1...6 {
-                for done in 0..<total {
-                    let share = CGFloat(done) / CGFloat(total)
-                    let long: CGFloat = 235, short: CGFloat = 148
-                    let strip = MowStrip.place(share: share, width: width, back: back, front: front, long: long, short: short)
-                    let label = strip.isLong ? long : short
-                    let left: CGFloat = strip.isRight ? width - MowStrip.edge - label : MowStrip.edge
-                    let isFree = strip.isRight ? strip.mower + front <= left : left + label <= strip.mower - back
-                    XCTAssertTrue(isFree, "\(done) von \(total)")
-                    let nearest = min(max(width * share, back + MowStrip.edge), width - front - MowStrip.edge)
-                    XCTAssertEqual(strip.mower, nearest, accuracy: 25)
-                }
             }
         }
     }

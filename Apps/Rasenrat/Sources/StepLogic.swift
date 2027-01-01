@@ -56,6 +56,16 @@ enum YearShares {
         }
     }
 
+    /// Ruhemonate haben nichts zum Abhaken: Ist einer erreicht, ist seine Bahn gemäht und er gilt nicht als versäumt.
+    static func resting(_ shares: [CGFloat], tasks: [CareTask], until month: Int, first: Int = 1) -> [CGFloat] {
+        shares.enumerated().map { index, share -> CGFloat in
+            let lane = index + 1
+            let current = CareCalendar.tasks(in: lane, of: tasks)
+            guard lane >= first, lane <= month, !current.isEmpty, current.allSatisfy(\.isRest) else { return share }
+            return 1
+        }
+    }
+
     /// Ein vergangener Monat hat noch offene Schritte. Monate vor dem Start zählen nicht.
     static func hasMissed(_ shares: [CGFloat], before month: Int, first: Int = 1) -> Bool {
         shares.prefix(max(month - 1, 0)).dropFirst(max(first - 1, 0)).contains { $0 < 1 }

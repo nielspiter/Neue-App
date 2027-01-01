@@ -10,6 +10,7 @@ struct CareCalendarView: View {
     @Query(sort: \DiaryEntry.date, order: .reverse) private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: (CheckMode, String) -> Void
 
     @State private var path: [Route] = []
@@ -19,6 +20,7 @@ struct CareCalendarView: View {
     @State private var addingEntry = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var ticksRest: Bool { LookVariant.ticksRest(lookRaw) }
 
     var body: some View {
         let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
@@ -51,13 +53,13 @@ struct CareCalendarView: View {
     }
 
     private func page(_ book: LawnBook) -> some View {
-        let shares = book.shares
+        let shares = book.shares(ticksRest: ticksRest)
         let picked = lane ?? book.month
         let state = laneText(book.monthSteps(picked, year: book.year, wholeLawn: seedsWholeLawn), month: picked, book)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(book)
-                YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, first: book.firstMonth, height: isLarge ? 150 : 212,
+                YearField(current: book.month, progress: CGFloat(book.progress(ticksRest: ticksRest)), shares: shares, first: book.firstMonth, height: isLarge ? 150 : 212,
                           wide: 72, deck: isLarge ? 42 : 50,
                           selected: picked,
                           onMonth: { month in
@@ -108,7 +110,8 @@ struct CareCalendarView: View {
     }
 
     /// „3 von 4 gemacht“.
-    private func laneText(_ steps: [WorkStep], month: Int, _ book: LawnBook) -> String {
+    private func laneText(_ all: [WorkStep], month: Int, _ book: LawnBook) -> String {
+        let steps = all.filter { ticksRest || !$0.task.isRest }
         guard !steps.isEmpty else { return T("calendar.pause") }
         let done = steps.filter(\.isDone).count
         if done == 0, month < book.firstMonth { return T("calendar.lane.before") }
@@ -119,7 +122,7 @@ struct CareCalendarView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 TitleText(T("calendar.year", String(book.year)))
-                Text(T("calendar.year.d", book.doneCount, book.tasks.count)).font(.body).foregroundStyle(Rasen.mute)
+                Text(T("calendar.year.d", book.doneCount(ticksRest: ticksRest), book.tasks.filter { ticksRest || !$0.isRest }.count)).font(.body).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -237,6 +240,7 @@ struct MonthView: View {
     @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
@@ -258,8 +262,11 @@ struct MonthView: View {
     }
 
     /// `nil` = nichts mehr offen, die Bahn ist ganz gemäht.
-    private func progress(_ steps: [WorkStep], _ book: LawnBook) -> CGFloat? {
+    private func progress(_ all: [WorkStep], _ book: LawnBook) -> CGFloat? {
+        let steps = all.filter { LookVariant.ticksRest(lookRaw) || !$0.task.isRest }
         if steps.isEmpty, isBeforeStart(book) { return 0 }
+        // Ein Ruhemonat, der noch kommt, sieht aus wie jeder andere vor ihm.
+        if steps.isEmpty, !all.isEmpty, !isNow, !isPast { return 0 }
         let done = steps.filter(\.isDone).count
         guard done < steps.count else { return nil }
         let share = CGFloat(done) / CGFloat(steps.count)
@@ -289,6 +296,7 @@ struct MonthSteps: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         VStack(spacing: 0) {
@@ -304,22 +312,10 @@ struct MonthSteps: View {
 
     private func row(_ step: WorkStep) -> some View {
         let task = step.task
-        let done = step.isDone
+        let isRest = task.isRest && !LookVariant.ticksRest(lookRaw)
+        let done = step.isDone && !isRest
         return HStack(spacing: 8) {
-            Button {
-                CareMarks.set(step, done: !done, month: month, year: year, book: book, context: context, badges: badges)
-            } label: {
-                Image(systemName: done ? "checkmark" : "circle")
-                    .font(.title3.weight(done ? .semibold : .regular))
-                    .foregroundStyle(done ? Rasen.halm : Rasen.quiet)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, -10)
-            // Ein Eintrag im Tagebuch lässt sich nur dort zurücknehmen.
-            .disabled(step.byDiary)
-            .accessibilityLabel(step.byDiary ? T("step.byDiary") : (done ? T("step.undo") : T("step.markDone", T(step.titleKey))))
+            if !isRest { ring(step, done) }
             NavigationLink(value: Route.step(task.id, month: month, year: year)) {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -338,6 +334,24 @@ struct MonthSteps: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// Der Kreis zum Abhaken. In der neuen Gestaltung hat die Winterruhe keinen.
+    private func ring(_ step: WorkStep, _ done: Bool) -> some View {
+        Button {
+            CareMarks.set(step, done: !done, month: month, year: year, book: book, context: context, badges: badges)
+        } label: {
+            Image(systemName: done ? "checkmark" : "circle")
+                .font(.title3.weight(done ? .semibold : .regular))
+                .foregroundStyle(done ? Rasen.halm : Rasen.quiet)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, -10)
+        // Ein Eintrag im Tagebuch lässt sich nur dort zurücknehmen.
+        .disabled(step.byDiary)
+        .accessibilityLabel(step.byDiary ? T("step.byDiary") : (done ? T("step.undo") : T("step.markDone", T(step.titleKey))))
     }
 
     /// Hinweise am Schritt; gesperrtes Düngen braucht keine.

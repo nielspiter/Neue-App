@@ -17,6 +17,7 @@ struct StepView: View {
     @Query private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
     @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showsLime = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -35,6 +36,8 @@ struct StepView: View {
 
     @ViewBuilder private func page(_ task: CareTask, _ book: LawnBook) -> some View {
         let isDone = CareCalendar.isDone(task, marks: book.markKeys, year: year, month: month)
+        // In der neuen Gestaltung gibt es beim Ruhenlassen nichts abzuhaken.
+        let isRest = task.isRest && !LookVariant.ticksRest(lookRaw)
         let content = ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 picture(task, book)
@@ -53,7 +56,7 @@ struct StepView: View {
                     } else if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
                         amounts(task, plan, book).padding(.top, 14)
                     }
-                    if isLarge { doneButton(task, book, isDone).padding(.top, 20) }
+                    if isLarge, !isRest { doneButton(task, book, isDone).padding(.top, 20) }
                     // Beim Dünger stehen Gehalt und Hinweise ausführlich da.
                     if task.feedSlot == nil { StepNoteList(notes: book.notes(task)).padding(.top, 14) }
                     steps(task, book).padding(.top, 14)
@@ -66,7 +69,7 @@ struct StepView: View {
             }
         }
         Group {
-            if isLarge { content } else { content.bottomBar { doneButton(task, book, isDone) } }
+            if isLarge || isRest { content } else { content.bottomBar { doneButton(task, book, isDone) } }
         }
         .rasenSubpage("")
     }

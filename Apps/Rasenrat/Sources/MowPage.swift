@@ -2,9 +2,9 @@ import Foundation
 import SwiftData
 import PhotoCore
 
-// Neue Startseite (`LookVariant.bold`): was wo steht, wo die Schilder im Foto liegen und wo der Mäher hält. Ohne Oberfläche, in den Tests geprüft.
+// Neue Startseite (`LookVariant.bold`): was wo steht und wo die Schilder im Foto liegen. Ohne Oberfläche, in den Tests geprüft.
 
-/// Ein Bild der Startseite: oben eine Arbeit, darunter die übrigen, zuletzt das Gemachte.
+/// Ein Bild der Startseite: oben eine Arbeit, darunter eine danach; alle übrigen und das Gemachte stehen auf der Seite des Monats.
 struct MowPage: Equatable {
     /// Warum es gerade kein „Erledigt“ gibt.
     enum Hold: Equatable {
@@ -34,13 +34,15 @@ struct MowPage: Equatable {
     /// Offene Arbeiten danach.
     let open: [Row]
     let done: [Row]
-    /// Der Befund auf dem Foto gehört zur jetzigen Arbeit; sonst steht statt des Fotos der Mäher groß da.
+    /// Der Befund auf dem Foto gehört zur jetzigen Arbeit; gehört es zu einer anderen, steht statt des Fotos der Mäher groß da.
     let showsPhoto: Bool
 
     /// Alle Arbeiten des Monats, gezählt wie im Kalender.
     let total: Int
     /// Was in einem späteren Monat neu dazukommt; nur, wenn diesen Monat nach der jetzigen Arbeit nichts mehr offen ist.
     var next: NextMonth?
+    /// Winterruhe: ein Zustand ohne Abhaken. `current` nennt dann, warum der Rasen in Ruhe bleibt.
+    var isResting = false
 
     struct NextMonth: Equatable {
         let month: Int
@@ -49,7 +51,14 @@ struct MowPage: Equatable {
     }
 
     /// „Erledigt“ gibt es nur ohne offene Frage und ohne Sperre.
-    var canFinish: Bool { current != nil && hold == nil }
+    var canFinish: Bool { step != nil && hold == nil }
+
+    /// Nichts zu tun: alles gemacht, Pause oder Winterruhe.
+    var isQuiet: Bool { step == nil }
+
+    /// Die eine Arbeit, die unter dem Foto steht; alle übrigen stehen auf der Seite des Monats.
+    /// Die Warnung vor einer giftigen Pflanze geht vor, damit sie nie erst auf der nächsten Seite steht.
+    var follow: Row? { open.first(where: \.isAlarm) ?? open.first }
 
     static func make(_ book: LawnBook, wholeLawn: Bool) -> MowPage {
         var page = thisMonth(book, wholeLawn: wholeLawn)
@@ -83,11 +92,17 @@ struct MowPage: Equatable {
 
     private static func thisMonth(_ book: LawnBook, wholeLawn: Bool) -> MowPage {
         let agenda = book.agenda
-        let all = book.monthSteps(book.month, year: book.year, wholeLawn: wholeLawn)
+        let all = book.monthSteps(book.month, year: book.year, wholeLawn: wholeLawn).filter { !$0.task.isRest }
         let done = all.filter(\.isDone).map { Row(id: "done-" + $0.id, taskID: $0.task.id, title: T($0.titleKey)) }
         let isAlone = agenda.now.map { openSteps($0, book, wholeLawn: wholeLawn).count < 2 } ?? true
-        var later = agenda.later.enumerated().map { index, task in
+        var later = agenda.later.filter { !$0.isRest }.enumerated().map { index, task in
             laterRow(task, book, wholeLawn: wholeLawn, isNext: isAlone && index == 0)
+        }
+        // Auch eine früher abgehakte Winterruhe bleibt ein Ruhemonat.
+        let pause = CareCalendar.tasks(in: book.month, of: book.tasks).first(where: \.isRest)
+        if let pause, agenda.now?.isRest ?? true {
+            let row = Row(id: pause.id, taskID: pause.id, title: T(pause.nowKey), hint: T(pause.detailKey))
+            return MowPage(step: nil, current: row, hold: nil, open: later, done: done, showsPhoto: false, total: all.count, isResting: true)
         }
         guard let task = agenda.now else {
             return MowPage(step: nil, current: nil, hold: nil, open: later, done: done, showsPhoto: false, total: all.count)
@@ -204,6 +219,8 @@ enum MowMarks {
 
     /// Abstand der Schilder zum Rand des Fotos.
     static let inset: CGFloat = 8
+    /// Abstand von „Neues Foto“ und „Beispiel“ zum Rand.
+    static let edge: CGFloat = 12
 
     /// Nur Stellen aus dem Befund. „Schatten“ ist hier nur dann eine Fundstelle, wenn er selbst das Problem ist.
     static func shown(_ analysis: LawnAnalysis) -> [PhotoMark] {
@@ -263,38 +280,6 @@ enum MowMarks {
     }
 }
 
-/// Wo auf dem Rasenstreifen der Mäher hält und wo das Schild „September: 1 von 4 gemacht“ steht.
-struct MowStrip: Equatable {
-    /// Mitte des Mähwerks; links davon ist gemäht.
-    let mower: CGFloat
-    /// Das Schild nennt auch den Monat; sonst nur „1 von 4 gemacht“.
-    let isLong: Bool
-    let isRight: Bool
-
-    /// Abstand zum Rand und zwischen Mäher und Schild.
-    static let edge: CGFloat = 12
-    static let gap: CGFloat = 8
-
-    /// Der Mäher steht beim gemachten Anteil. Fehlt neben ihm der Platz für das Schild, rückt er ein kleines Stück.
-    /// - Parameter back: so weit reicht der Griff nach links, `front`: so weit das Gehäuse nach rechts.
-    static func place(share: CGFloat, width: CGFloat, back: CGFloat, front: CGFloat, long: CGFloat, short: CGFloat) -> MowStrip {
-        let start = back + edge
-        let end = max(width - front - edge, start)
-        let base = min(max(width * share, start), end)
-        var best = MowStrip(mower: base, isLong: false, isRight: base < width / 2)
-        var smallest = CGFloat.infinity
-        for (isLong, isRight) in [(true, true), (true, false), (false, true), (false, false)] {
-            let label = isLong ? long : short
-            let limit: CGFloat = isRight ? width - edge - label - gap - front : edge + label + gap + back
-            let x: CGFloat = isRight ? min(base, limit) : max(base, limit)
-            guard x >= start, x <= end, abs(x - base) < smallest else { continue }
-            smallest = abs(x - base)
-            best = MowStrip(mower: x, isLong: isLong, isRight: isRight)
-        }
-        return best
-    }
-}
-
 /// Höhe des Fotos: so groß wie vorgesehen, aber nur so groß, dass die offenen Arbeiten mit ihren Schutzhinweisen darunter noch zu sehen sind.
 enum MowPhotoHeight {
     static func fit(viewport: CGFloat, needed: CGFloat, least: CGFloat, most: CGFloat) -> CGFloat {
@@ -310,8 +295,8 @@ enum MowFinish {
         return PrepWork.markKey(prep, for: step.task, year: year, month: month)
     }
 
-    /// „Moos ausrechen: Erledigt“.
-    static func message(_ step: WorkStep) -> String { "\(T(step.titleKey)): \(T("home.markDone"))" }
+    /// „Moos ausrechen: erledigt“, auf dem Knopf und in der Zeile „Rückgängig machen“.
+    static func message(_ step: WorkStep) -> String { T("home.finish", T(step.titleKey)) }
 
     @discardableResult
     static func finish(_ step: WorkStep, book: LawnBook, context: ModelContext, badges: BadgeStore) -> Bool {

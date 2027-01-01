@@ -153,6 +153,14 @@ struct LawnBook {
     /// Gemähter Anteil je Monatsbahn dieses Jahres.
     var shares: [CGFloat] { YearShares.make(tasks: tasks, marks: markKeys, year: year, first: firstMonth) }
 
+    /// Dasselbe für die neue Gestaltung (`ticksRest` = false): Winterruhe wird dort nicht abgehakt.
+    func shares(ticksRest: Bool) -> [CGFloat] {
+        ticksRest ? shares : YearShares.resting(shares, tasks: tasks, until: month, first: firstMonth)
+    }
+
+    /// Jetzige Bahn im Rasenjahr; im Ruhemonat ist ohne Abhaken nichts offen.
+    func progress(ticksRest: Bool) -> Double { !ticksRest && agenda.now?.isRest == true ? 1 : agenda.progress }
+
     /// Erster Monat dieses Jahres mit der App; Fotos und Haken von früher zählen mit.
     var firstMonth: Int {
         let dates = checks.map(\.date) + marks.map(\.date) + [FirstUse.date]
@@ -329,7 +337,9 @@ struct LawnBook {
         MonthLine.upcoming(from: month, year: year, tasks: tasks, marks: markKeys, limit: limit)
     }
 
-    var doneCount: Int { tasks.filter { CareCalendar.isDone($0, marks: markKeys, year: year, month: month) }.count }
+    func doneCount(ticksRest: Bool) -> Int {
+        tasks.filter { (ticksRest || !$0.isRest) && CareCalendar.isDone($0, marks: markKeys, year: year, month: month) }.count
+    }
 }
 
 /// Einträge im Tagebuch, die einen Kalender-Schritt erledigen: gedüngt, nachgesät, zum ersten Mal gemäht.
