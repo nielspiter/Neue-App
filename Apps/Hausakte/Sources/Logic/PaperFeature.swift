@@ -74,6 +74,18 @@ enum PaperFeature {
         return CGRect(x: best.left, y: best.top, width: best.width, height: best.height)
     }
 
+    /// Aufschrift einer Karte über dem Passfoto („REISEPASS“): die linke breite Zeile. Ein Zusatz rechts daneben zählt nicht.
+    static func heading(_ gray: [UInt8], cols: Int, card: CGRect, photo: CGRect) -> CGRect? {
+        let first = Int(card.minY) + 8, last = Int(photo.minY) - 4
+        guard cols > 0, last > first + 8, gray.count >= last * cols else { return nil }
+        let found = blobs(gray, cols: cols, rows: first..<last).filter { blob in
+            guard CGFloat(blob.left) > card.minX + 8, CGFloat(blob.right) < card.maxX - 8 else { return false }
+            return (9...60).contains(blob.height) && blob.width >= 50 && blob.width > blob.height * 2
+        }
+        guard let best = found.min(by: { $0.left < $1.left }) else { return nil }
+        return CGRect(x: best.left, y: best.top, width: best.width, height: best.height)
+    }
+
     /// Alle Flecken dieser Zeilen. Der Grund ist je Zeile ihr mittlerer Wert, so zählt auch helle Schrift auf dunklem Band.
     private static func blobs(_ gray: [UInt8], cols: Int, rows: Range<Int>) -> [Blob] {
         var out: [Blob] = []

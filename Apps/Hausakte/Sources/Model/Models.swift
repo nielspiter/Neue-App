@@ -205,9 +205,14 @@ extension Deadline {
     /// Zeile zwischen dem großen Datum und der Zeile aus dem Papier, wenn dort ein anderes Datum steht: „3 Monate vor dem 15.05.2027“. Ist
     /// die Stelle unklar gelesen oder passt die Rechnung nicht zum Datum, nur „Im Papier:“. `nil`, wenn das Datum wörtlich im Papier steht.
     var origin: String? {
-        guard quote != nil, let reckoning else { return nil }
-        if certainty != .likely, reckoning.result == date, let text = reckoning.text { return text }
-        return T("found.label")
+        guard quote != nil, reckoning != nil else { return nil }
+        return explanation ?? T("found.label")
+    }
+
+    /// Nur die Rechnung, wenn sie sicher gelesen ist und zum Datum passt; sonst `nil`.
+    var explanation: String? {
+        guard quote != nil, certainty != .likely, let reckoning, reckoning.result == date else { return nil }
+        return reckoning.text
     }
 }
 

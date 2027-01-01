@@ -386,13 +386,13 @@ enum PageThumbs {
         return made
     }
 
-    /// Obere Kante des Papiers für den Stapel der neuen Startseite (`PaperBand`), sonst der Kopf wie in den Mappen.
-    static func band(for url: URL) async -> UIImage? {
-        let key = "\(url.lastPathComponent)|kante" as NSString
+    /// Ruhiges Bild einer Mappe in der neuen Gestaltung (`TileFace`).
+    static func tile(for url: URL) async -> UIImage? {
+        let key = "\(url.lastPathComponent)|kachel" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         let made = await Task.detached(priority: .utility) { () -> UIImage? in
             guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
-            return PaperBand.cut(PDFMaker.image(of: page, width: 1190))
+            return TileFace.cut(PDFMaker.image(of: page, width: 1190))
         }.value
         if let made { cache.setObject(made, forKey: key) }
         return made

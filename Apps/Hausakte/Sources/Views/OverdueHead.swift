@@ -1,0 +1,141 @@
+import SwiftUI
+import PhotoCore
+
+/// Eine abgelaufene Frist groß in Rot, in beiden Gestaltungen von „Akte“, daneben gleich der Knopf zum Abhaken; bei sehr großer Schrift
+/// darunter. Sind es mehrere, führt „+2 weitere“ zu „Fristen“.
+struct OverdueHead: View {
+    let doc: Doc
+    let deadline: Deadline
+    let today: Date
+    let more: Int
+    let onEdit: () -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    /// Gelesen, damit sich der Knopf beim Ändern der Schriftgröße neu misst.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// „Als gekündigt markieren“ ist zu lang für einen Platz neben dem Datum.
+    private var isLong: Bool { deadline.kind == .cancelBy }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Der Knopf steht unter dem Datum statt daneben.
+    private var isStacked: Bool { isLong || isLarge }
+
+    var body: some View {
+        let title = deadline.kind.doneButton
+        let points: CGFloat = min(UIFontMetrics(forTextStyle: .body).scaledValue(for: 17), 21)
+        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        VStack(alignment: .leading, spacing: 4) {
+            Button { nav.openDoc = doc } label: { titleRow.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(spoken)
+                .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
+            layout {
+                Button { nav.openDoc = doc } label: {
+                    day(room: isStacked ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 24).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+                // Der Abstandhalter hat auf beiden Seiten 12 Punkt, darum oben 24.
+                if !isStacked { Spacer(minLength: 0) }
+                if isLarge {
+                    Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
+                } else {
+                    Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
+                }
+            }
+            // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
+            if deadline.certainty == .likely {
+                Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+            }
+            if more > 0 { moreRow }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var daysAgo: Int { max(1, -daysUntil(deadline.date, from: today)) }
+
+    private var spoken: String {
+        let name = doc.listTitle(among: store.docs) + " " + deadline.kind.shortLabel
+        return [name, deadline.date.plainDay(from: today), T("doc.daysAgo", count: daysAgo)].joined(separator: ", ")
+    }
+
+    private var titleRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                headline
+                Spacer(minLength: 0)
+                ago
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                headline
+                ago
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var headline: some View {
+        let name = doc.listTitle(among: store.docs)
+        let title = Text(name).font(Typo.fitting(name, 19, .semibold, .title3, inset: 40)).foregroundColor(Palette.ink)
+        let kind = Text(" " + deadline.kind.shortLabel).font(Typo.text(19, .regular, .title3)).foregroundColor(Palette.quiet)
+        return (title + kind).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+    }
+
+    private var ago: some View {
+        Text(T("days.ago", count: daysAgo)).font(Typo.text(16)).foregroundStyle(Palette.warn).fixedSize()
+    }
+
+    /// Das Datum groß; bleibt neben dem Knopf zu wenig Platz („31. Dezember 2026“), der Monat kurz.
+    private func day(room: CGFloat) -> some View {
+        let size: CGFloat = Typo.contentWidth < 350 && !isStacked ? 52 : 60
+        let long = deadline.date.plainDay(from: today)
+        let isTight = Typo.bigSize(long, size, limit: 94, width: room) < 40
+        return BigText(text: isTight ? deadline.date.plainShortDay(from: today) : long, size: size, limit: 94, width: room, color: Palette.warn)
+            .frame(minHeight: 60)
+    }
+
+    private var moreRow: some View {
+        Button { nav.tab = .deadlines } label: {
+            HStack(spacing: 8) {
+                Text(T("archive.moreOverdue", count: more)).font(Typo.text(16, .medium)).foregroundStyle(Palette.warn)
+                Chevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("archive.overdue", count: more + 1))
+        .accessibilityHint(T("tab.deadlines"))
+    }
+
+    private static func pillWidth(_ title: String, _ points: CGFloat) -> CGFloat {
+        let text = (title as NSString).size(withAttributes: [.font: Typo.uiFont(points, .medium)]).width
+        return text.rounded(.up) + 2 * StackDoneStyle.side + 2
+    }
+}
+
+/// Der dunkle Knopf neben dem abgelaufenen Datum.
+struct StackDoneStyle: ButtonStyle {
+    static let side: CGFloat = 22
+    let points: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.fixed(points, .medium)).foregroundStyle(Palette.onInk)
+            .lineLimit(1).fixedSize()
+            .padding(.horizontal, Self.side)
+            .frame(height: 48)
+            .background(Palette.ink, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension View {
+    /// Text am unteren Rand der Seite steht ganz da oder noch gar nicht; die Leiste schneidet nie durch eine Zeile.
+    func hidesHalfLines() -> some View {
+        padding(.bottom, 16).wholeOnly(true).padding(.bottom, -16)
+    }
+}

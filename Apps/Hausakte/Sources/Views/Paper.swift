@@ -518,6 +518,24 @@ struct PaperPreview: View {
     }
 }
 
+/// Ruhiges, flaches Bild einer Mappe in der neuen Gestaltung von „Akte“ (`TileFace`).
+struct PaperTile: View {
+    let url: URL
+    let width: CGFloat
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Color.white
+            if let image { Image(uiImage: image).resizable().interpolation(.high) }
+        }
+        .frame(width: width, height: width * TileFace.ratio)
+        .paperSheet(10, isMini: true)
+        .accessibilityHidden(true)
+        .task(id: url) { await ShotSignal.during { image = await PageThumbs.tile(for: url) } }
+    }
+}
+
 /// Aufgefächerte Papiere der Bezahlseite: vorn das neueste mit Fundstelle in der Klammer, dahinter höchstens zwei je Seite. Unten läuft
 /// der Fächer weich aus.
 struct PaperFan: View {

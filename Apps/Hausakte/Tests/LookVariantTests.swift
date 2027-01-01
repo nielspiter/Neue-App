@@ -3,24 +3,10 @@ import UIKit
 import XCTest
 @testable import Hausakte
 
-/// Neue Startseite (`LookVariant.bold`): der Schalter, die Reihenfolge des Stapels, der Streifen auf seinem Papier und die Papierkanten.
+/// Neue Startseite (`LookVariant.bold`): der Schalter, die Rechnung unter dem Datum, die Zeile für Fehlendes und die Bilder der Mappen.
 @MainActor
 final class LookVariantTests: XCTestCase {
     private let today = Date(timeIntervalSince1970: 1_799_625_600)
-
-    private func paper(_ title: String, _ folder: Folder, in days: Int? = nil, quote: String? = nil, kind: DocKind = .other) -> Doc {
-        let deadline = days.map { count -> Deadline in
-            var d = Deadline(kind: .expires, date: today.addingTimeInterval(Double(count) * 86_400), certainty: .manual)
-            d.quote = quote
-            return d
-        }
-        return Doc(title: title, kind: kind, folder: folder, pageCount: 1, pageTexts: ["x"], deadline: deadline)
-    }
-
-    private func plan(overdue: [Doc] = [], upcoming: [Doc] = [], others: [Doc] = []) -> FolderStackPlan {
-        let all = others + overdue + upcoming
-        return FolderStackPlan(overdue: overdue, upcoming: upcoming) { folder in all.filter { $0.folder == folder } }
-    }
 
     func testNewLookOnlyInTestBuilds() {
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
@@ -41,59 +27,6 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
     }
 
-    // MARK: Reihenfolge
-
-    func testFoldersFollowTheirDeadlines() {
-        let result = plan(upcoming: [paper("Hausrat", .insurance, in: 35, quote: "zum 15.05."), paper("Garantie", .warranty, in: 67),
-                                     paper("TÜV", .car, in: 109), paper("Pass", .ids, in: 316)],
-                          others: [paper("Mietvertrag", .home), paper("Lohn", .work)])
-        XCTAssertEqual(result.rows.map(\.folder), [.insurance, .warranty, .car, .ids, .home, .work, .health], "leere Mappe zuletzt")
-        XCTAssertEqual(result.head?.title, "Hausrat")
-        XCTAssertEqual(result.strip?.title, "Hausrat")
-        XCTAssertEqual(result.more, 0)
-        XCTAssertNil(result.rows.last?.paper)
-    }
-
-    /// Gleicher Tag: feste Reihenfolge der Mappen, bei jedem Aufruf dieselbe.
-    func testSameDayKeepsTheFixedOrder() {
-        let docs = [paper("A", .work, in: 10), paper("B", .car, in: 20), paper("C", .home, in: 20), paper("D", .ids, in: 20)]
-        for _ in 0..<5 {
-            XCTAssertEqual(plan(upcoming: docs).rows.map(\.folder), [.work, .ids, .home, .car, .insurance, .health, .warranty])
-        }
-    }
-
-    func testOverdueLeadsAndStripStaysOnItsPaper() {
-        let power = paper("Stromvertrag", .home, in: -4), old = paper("Haftpflicht", .insurance, in: -9)
-        let contents = paper("Hausrat", .insurance, in: 35, quote: "zum 15.05.")
-        let result = plan(overdue: [power, old, paper("Pass", .ids, in: -12)], upcoming: [contents], others: [paper("Mietvertrag", .home)])
-        XCTAssertEqual(result.head?.id, power.id)
-        XCTAssertEqual(result.more, 2)
-        XCTAssertEqual(result.rows.prefix(3).map(\.folder), [.home, .ids, .insurance])
-        XCTAssertEqual(result.rows.first?.paper?.id, power.id, "nicht das neueste, sondern das Papier der Frist")
-        XCTAssertEqual(result.rows.first { $0.folder == .insurance }?.paper?.id, contents.id, "unter dem Streifen liegt sein Papier")
-    }
-
-    func testNoStripWithoutAFoundLine() {
-        let result = plan(upcoming: [paper("Pass", .ids, in: 20), paper("Hausrat", .insurance, in: 35, quote: "zum 15.05.")])
-        XCTAssertNil(result.strip, "Der Streifen gehört nur zur nächsten Frist")
-    }
-
-    func testStatusNamesPaperOrDeadline() throws {
-        let power = paper("Stromvertrag, Lumera", .home, in: -4), contents = paper("Hausrat, Halvern", .insurance, in: 35, quote: "zum 15.05.")
-        let pass = paper("Pass", .ids, in: 60)
-        let result = plan(overdue: [power], upcoming: [contents, pass], others: [paper("Lohn", .work)])
-        func status(_ folder: Folder) throws -> String {
-            let row = try XCTUnwrap(result.rows.first { $0.folder == folder })
-            return FolderStack.status(row, plan: result, today: today)
-        }
-        XCTAssertEqual(try status(.home), "Stromvertrag")
-        XCTAssertTrue(try status(.insurance).hasPrefix("Hausrat "))
-        XCTAssertFalse(try status(.insurance).contains("Halvern"))
-        XCTAssertFalse(try status(.ids).contains("Pass "), "Das Papier liegt sichtbar daneben")
-        XCTAssertEqual(try status(.work), T("me.papers", count: 1))
-        XCTAssertEqual(try status(.health), T("folder.empty"))
-    }
-
     // MARK: Zwei Daten, eine Frist
 
     /// Das große Datum und das Datum im Papier: Die Zeile dazwischen sagt, wie beide zusammengehören.
@@ -101,14 +34,17 @@ final class LookVariantTests: XCTestCase {
         let found = try XCTUnwrap(DeadlineFinder.find(pages: ["Kündigungsfrist 3 Monate zum 15.05.2027"], now: today)?.deadline)
         XCTAssertEqual(found.reckoning?.result, found.date)
         XCTAssertEqual(found.origin, found.reckoning?.text)
+        XCTAssertEqual(found.explanation, found.reckoning?.text)
         XCTAssertTrue(found.origin?.contains("2027") == true)
         // Unklar gelesen oder ein anderes Datum: nichts behaupten, nur die Zeile als Wortlaut kennzeichnen.
         var unclear = found
         unclear.certainty = .likely
         XCTAssertEqual(unclear.origin, T("found.label"))
+        XCTAssertNil(unclear.explanation, "Ohne die Zeile aus dem Papier stünde „Im Papier:“ allein da")
         var moved = found
         moved.date = found.date.addingTimeInterval(20 * 86_400)
         XCTAssertEqual(moved.origin, T("found.label"))
+        XCTAssertNil(moved.explanation)
         // Wörtlich im Papier, selbst eingetragen oder ohne Fundstelle: keine Zeile.
         XCTAssertNil(DeadlineFinder.find(pages: ["Gültig bis 14.04.2029"], now: today)?.deadline.origin)
         XCTAssertNil(Deadline(kind: .expires, date: today, certainty: .manual).origin)
@@ -127,6 +63,22 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(try result(14, .day, "2027-01-10", after: false), "2026-12-27")
         XCTAssertEqual(try result(2, .year, "2025-03-19", after: true), "2027-03-19")
         XCTAssertNil(Reckoning(value: 1, unit: .day, base: "quatsch", isAfter: true).result)
+    }
+
+    /// Die Zeile für Fehlendes bleibt in jeder Sprache in der Seite und gut zu treffen.
+    func testOpenPointFitsThePage() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            let doc = Doc(title: DocKind.carInsurance.title, kind: .carInsurance, folder: .car, pageCount: 1, pageTexts: ["x"])
+            for missing in [[doc], [doc, doc]] {
+                let host = UIHostingController(rootView: OpenPoint(missing: missing, onTap: {}))
+                let fit = host.sizeThatFits(in: CGSize(width: Typo.contentWidth, height: 2_000))
+                XCTAssertLessThanOrEqual(fit.width, Typo.contentWidth + 1, code)
+                XCTAssertGreaterThanOrEqual(fit.height, 44, code)
+            }
+        }
     }
 
     /// Beide Gestaltungen: Abgelaufenes steht mit Tag und Knopf oben, in jeder Sprache und Schriftgröße innerhalb der Seite.
@@ -154,43 +106,49 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    func testColumnsFillThePage() {
-        for page in [CGFloat(375), 390, 402, 440] {
-            let left = FolderStackLayout.paperLeft(page: page), width = FolderStackLayout.paperWidth(page: page)
-            XCTAssertEqual(left + width, page - 20, accuracy: 0.01)
-            XCTAssertLessThan(20 + FolderStackLayout.wordsWidth(page: page), left)
-        }
-    }
+    // MARK: Bilder der Mappen
 
-    // MARK: Papierkante
-
-    func testEveryDemoPaperHasABand() {
+    func testEveryDemoPaperHasATile() {
         for kind in DemoPaper.Kind.allCases {
-            XCTAssertEqual(PaperBand.cut(DemoPaper.scan(kind))?.size, PaperBand.size, "\(kind)")
+            XCTAssertEqual(TileFace.cut(DemoPaper.scan(kind))?.size, TileFace.size, "\(kind)")
         }
-        XCTAssertEqual(PaperBand.size.height / PaperBand.size.width, PaperBand.ratio, accuracy: 0.001)
-        // Papier, Streifen und Überstand passen auf das Bild: Unter der Klammer geht dasselbe Papier weiter.
-        XCTAssertGreaterThanOrEqual(220 * PaperBand.ratio, FolderStackLayout.step + 48 + FolderStackLayout.tail)
+        XCTAssertEqual(TileFace.size.height / TileFace.size.width, TileFace.ratio, accuracy: 0.001)
+        XCTAssertLessThan(TileFace.ratio, PaperHead.ratio, "flacher als bisher, damit mehr Mappen auf die Seite passen")
     }
 
-    /// Titel ganz zu sehen, darunter keine halbe Zeile.
-    func testWindowEndsBetweenLines() {
+    /// Ausweise: Die Aufschrift über dem Foto wird gefunden, das Foto nimmt höchstens ein Viertel der Breite ein.
+    func testCardShowsItsHeadingBesideASmallPhoto() throws {
+        for kind in [DemoPaper.Kind.idCard, .passport] {
+            let cg = try XCTUnwrap(DemoPaper.scan(kind).cgImage)
+            let gray = try XCTUnwrap(PaperHead.measured(cg))
+            let card = try XCTUnwrap(PaperHead.card(gray.values, cols: gray.cols, rows: gray.rows))
+            let photo = try XCTUnwrap(PaperFeature.photo(gray.values, cols: gray.cols, card: card))
+            let heading = try XCTUnwrap(PaperFeature.heading(gray.values, cols: gray.cols, card: card, photo: photo))
+            XCTAssertLessThan(heading.maxY, photo.minY, "\(kind)")
+            XCTAssertEqual(heading.minX, photo.minX, accuracy: 12, "\(kind)")
+            XCTAssertLessThan(heading.maxX, card.midX + card.width * 0.2, "ohne den Zusatz rechts")
+            XCTAssertLessThan(photo.width * TileFace.photoHeight / photo.height, TileFace.size.width * 0.25, "\(kind)")
+        }
+    }
+
+    /// Ein Titel nimmt höchstens die nächste Zeile mit; der Kleintext darunter bleibt weg, und keine Zeile ist halb zu sehen.
+    func testTitleTakesOnlyTheNextLine() {
         let cols = 595, rows = 842
         var gray = [UInt8](repeating: 255, count: cols * rows)
         func fill(_ r: CGRect) {
             for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) { gray[y * cols + x] = 30 } }
         }
         let title = CGRect(x: 60, y: 60, width: 200, height: 25)
-        fill(title)
-        let lines = [CGRect(x: 60, y: 30, width: 90, height: 14), CGRect(x: 60, y: 110, width: 120, height: 9), CGRect(x: 60, y: 126, width: 300, height: 40)]
-        lines.forEach(fill)
-        let area = PaperBand.window(gray, cols: cols, rows: rows, title: title)
+        let above = CGRect(x: 60, y: 30, width: 90, height: 14), next = CGRect(x: 60, y: 100, width: 120, height: 9)
+        let small = CGRect(x: 60, y: 126, width: 300, height: 40)
+        [title, above, next, small].forEach(fill)
+        let area = TileFace.titleArea(gray, cols: cols, rows: rows, title: title)
         XCTAssertTrue(area.contains(title), "\(area)")
         XCTAssertTrue(CGRect(x: 0, y: 0, width: cols, height: rows).contains(area), "\(area)")
-        for line in lines {
-            for edge in [area.minY, area.maxY] { XCTAssertFalse(edge > line.minY && edge < line.maxY, "\(edge) in \(line)") }
-        }
-        XCTAssertEqual(PaperBand.window([], cols: 0, rows: 0, title: title), .zero)
+        XCTAssertGreaterThanOrEqual(area.minY, above.maxY)
+        XCTAssertGreaterThanOrEqual(area.maxY, next.maxY)
+        XCTAssertLessThanOrEqual(area.maxY, small.minY)
+        XCTAssertEqual(TileFace.titleArea([], cols: 0, rows: 0, title: title), .zero)
     }
 
     // MARK: Texte

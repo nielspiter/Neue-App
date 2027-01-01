@@ -15,14 +15,13 @@ struct ArchiveView: View {
     @State private var query = UserDefaults.standard.string(forKey: "shotSearch") ?? ""
     @State private var path: [Folder] = UserDefaults.standard.string(forKey: "shotScreen") == "mappe"
         ? [UserDefaults.standard.string(forKey: "shotFolder").flatMap(Folder.init(rawValue:)) ?? .home] : []
-    /// Neue Gestaltung zum Testen (`FolderStackStart`).
+    /// Neue Gestaltung zum Testen: ohne Klammerkasten, Fehlendes gleich unter der Frist, flachere Mappen.
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmRebuild = false
     @State private var editing: Doc?
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Bei sehr großer Schrift bleibt der bisherige Aufbau.
-    private var isBold: Bool { !isLarge && LookVariant.shown(lookRaw) == .bold }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -38,11 +37,9 @@ struct ArchiveView: View {
                         // Die Suche bleibt dieselbe Ansicht, auch wenn die Frist verschwindet: So bleibt die Tastatur offen.
                         if isLarge { VStack(alignment: .leading, spacing: 0) { if !isSearching { next } } }
                         searchField.padding(.top, isLarge ? 22 : 14)
-                        if !isLarge, !isBold, !isSearching { next }
+                        if !isLarge, !isSearching { next }
                         if isSearching {
                             SearchResults(query: query)
-                        } else if isBold {
-                            FolderStackStart(onEnter: enter) { editing = $0 }
                         } else {
                             folders
                         }
@@ -131,10 +128,10 @@ struct ArchiveView: View {
         }
         if let next = store.upcoming(from: nav.today).first {
             if isLarge {
-                NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 26)
+                NextDeadline(doc: next, today: nav.today, isCalm: isBold) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 26)
             } else {
                 // Steht darüber Abgelaufenes groß, tritt die nächste Frist zurück.
-                CompactDeadline(doc: next, today: nav.today, size: overdue.isEmpty ? 60 : 36) { editing = next }
+                CompactDeadline(doc: next, today: nav.today, size: overdue.isEmpty ? 60 : 36, isCalm: isBold) { editing = next }
                     .padding(.top, overdue.count > 1 ? 10 : 18)
             }
         } else {
@@ -143,10 +140,15 @@ struct ArchiveView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
         }
+        if isBold, !store.missingDeadlines.isEmpty {
+            OpenPoint(missing: store.missingDeadlines) { enter(store.missingDeadlines) }.padding(.top, isLarge ? 14 : 8)
+        }
     }
 
     @ViewBuilder private var folders: some View {
-        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 28)
+        let isTight = isBold && !store.missingDeadlines.isEmpty
+        let space: CGFloat = isTight ? 12 : isBold ? 20 : 28
+        FolderGrid(onEnter: enter, isCalm: isBold).padding(.top, isLarge ? 10 : space)
         if isLarge { importMenu.padding(.top, 20) }
     }
 
@@ -205,6 +207,8 @@ struct CompactDeadline: View {
     let today: Date
     /// Größe des Datums bei normaler Schrift.
     var size: CGFloat = 60
+    /// Neue Gestaltung: nur Datum und Rechnung. Die Zeile im Papier steht nach dem Antippen in der Klammer (`DocumentView`).
+    var isCalm = false
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -215,8 +219,8 @@ struct CompactDeadline: View {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, isCompact: true, size: size, hasReckoning: d.quote == nil)
-                        DeadlineOrigin(deadline: d).padding(.top, 6)
-                        proof(d).padding(.top, 8)
+                        DeadlineOrigin(deadline: d, isCalm: isCalm).padding(.top, 6)
+                        if !isCalm || d.quote == nil { proof(d).padding(.top, 8) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -248,6 +252,8 @@ struct CompactDeadline: View {
 struct NextDeadline: View {
     let doc: Doc
     let today: Date
+    /// Wie in `CompactDeadline`.
+    var isCalm = false
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -258,8 +264,8 @@ struct NextDeadline: View {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, hasReckoning: d.quote == nil)
-                        DeadlineOrigin(deadline: d).padding(.top, 8)
-                        proof(d).padding(.top, 10)
+                        DeadlineOrigin(deadline: d, isCalm: isCalm).padding(.top, 8)
+                        if !isCalm || d.quote == nil { proof(d).padding(.top, 10) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -284,9 +290,11 @@ struct NextDeadline: View {
 /// Erklärt über der Zeile aus dem Papier, wie das große Datum und das Datum darin zusammengehören (`Deadline.origin`).
 struct DeadlineOrigin: View {
     let deadline: Deadline
+    /// Ohne die Zeile aus dem Papier darunter steht hier nur eine Rechnung, die stimmt, nie „Im Papier:“.
+    var isCalm = false
 
     var body: some View {
-        if let text = deadline.origin {
+        if let text = isCalm ? deadline.explanation : deadline.origin {
             Text(text).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -417,10 +425,37 @@ enum MissingLine {
     }
 }
 
+/// Neue Gestaltung: was noch fehlt, als ruhige Zeile gleich unter der großen Frist. Fehlt eine Frist, öffnet der Tipp ihr Eingabefeld, bei
+/// mehreren „Fristen“.
+struct OpenPoint: View {
+    let missing: [Doc]
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 8) {
+                Text(MissingLine.text(missing)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Hairline() }
+        .accessibilityHint(missing.count == 1 ? T("deadline.add") : T("tab.deadlines"))
+        .accessibilityIdentifier("openPoint")
+    }
+}
+
 /// Alle Mappen in fester Reihenfolge, je zwei nebeneinander; bei sehr großer Schrift als Zeilen.
 struct FolderGrid: View {
     /// Tipp auf die rote Zeile unter einer Mappe, mit ihren Papieren ohne Frist.
     let onEnter: ([Doc]) -> Void
+    /// Neue Gestaltung: flachere, ruhige Bilder (`PaperTile`); was fehlt, steht schon oben (`OpenPoint`).
+    var isCalm = false
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -436,7 +471,7 @@ struct FolderGrid: View {
         } else {
             let width = ((Typo.contentWidth - Self.gap) / 2).rounded(.down)
             let all = Folder.allCases
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: isCalm ? 16 : 20) {
                 ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { start in
                     HStack(alignment: .top, spacing: Self.gap) {
                         ForEach(Array(all[start..<min(start + 2, all.count)])) { tile($0, width: width) }
@@ -448,7 +483,8 @@ struct FolderGrid: View {
 
     /// Das Merkmal des neuesten Papiers, darunter Name und nächste Frist; ohne Frist die Zahl der Papiere.
     private func tile(_ folder: Folder, width: CGFloat) -> some View {
-        let docs = store.docs(in: folder), missing = docs.filter(\.missingDeadline)
+        let docs = store.docs(in: folder), missing = isCalm ? [] : docs.filter(\.missingDeadline)
+        let guardLine: CGFloat = isCalm ? 16 : 0
         return VStack(alignment: .leading, spacing: 0) {
             NavigationLink(value: folder) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -456,9 +492,11 @@ struct FolderGrid: View {
                     Text(folder.title).font(Typo.inColumn(folder.title, 17, .medium, columns: 2)).foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, guardLine).wholeOnly(isCalm).padding(.bottom, -guardLine)
                         .padding(.top, 8)
                     status(folder, count: docs.count, isNamed: !missing.isEmpty)
                         .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                        .padding(.bottom, guardLine).wholeOnly(isCalm).padding(.bottom, -guardLine)
                 }
                 .frame(width: width, alignment: .leading)
                 .contentShape(Rectangle())
@@ -486,18 +524,20 @@ struct FolderGrid: View {
     }
 
     @ViewBuilder private func face(_ doc: Doc?, width: CGFloat) -> some View {
-        if let doc {
+        if let doc, isCalm {
+            PaperTile(url: store.pdfURL(for: doc), width: width)
+        } else if let doc {
             PaperPreview(url: store.pdfURL(for: doc), width: width, radius: 10)
         } else {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(Palette.empty, style: StrokeStyle(lineWidth: 1.25, dash: [3.5, 3]))
-                .frame(width: width, height: width * PaperHead.ratio)
+                .frame(width: width, height: width * (isCalm ? TileFace.ratio : PaperHead.ratio))
                 .accessibilityHidden(true)
         }
     }
 
     private func row(_ folder: Folder) -> some View {
-        let missing = store.docs(in: folder).filter(\.missingDeadline)
+        let missing = isCalm ? [] : store.docs(in: folder).filter(\.missingDeadline)
         return VStack(alignment: .leading, spacing: 0) {
             NavigationLink(value: folder) {
                 HStack(spacing: 10) {
