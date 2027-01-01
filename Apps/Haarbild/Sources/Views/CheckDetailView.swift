@@ -301,6 +301,7 @@ struct ImportPhotosSheet: View {
     @State private var items: [HairZone: PhotosPickerItem] = [:]
     @State private var photos: [HairZone: Data] = [:]
     @State private var failed = false
+    @State private var isSaved = false
 
     var body: some View {
         SheetFrame(title: T("import.title"), button: T("common.save"), disabled: photos.isEmpty,
@@ -354,7 +355,10 @@ struct ImportPhotosSheet: View {
         failed = false
         guard let item else { return }
         // Neu kodiert und verkleinert: Ort und Kameradaten aus dem Original fallen dabei weg.
-        guard let data = try? await item.loadTransferable(type: Data.self),
+        let loaded = try? await item.loadTransferable(type: Data.self)
+        // Inzwischen ein anderes Foto gewählt (das alte kam erst aus iCloud): Das spätere gilt.
+        guard items[zone] == item else { return }
+        guard let data = loaded,
               let image = ImagePrep.downsampled(data: data, maxSide: 1600),
               let jpeg = image.jpegData(compressionQuality: 0.8) else {
             failed = true
@@ -364,10 +368,13 @@ struct ImportPhotosSheet: View {
     }
 
     private func save() {
+        // Ein schneller zweiter Tipp legt dasselbe Foto sonst zweimal in den Verlauf.
+        guard !isSaved else { return }
         let check = HairCheck(importedOn: date, photos: photos)
         context.insert(check)
         do {
             try context.save()
+            isSaved = true
             Haptics.success()
             dismiss()
         } catch {

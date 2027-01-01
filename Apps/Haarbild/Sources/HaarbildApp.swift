@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -14,6 +15,7 @@ struct HaarbildApp: App {
     @State private var showsWelcome = !UserDefaults.standard.bool(forKey: Welcome.seenKey)
 
     @MainActor init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         AppLang.applyToCore()
         HairReport.removeOldFiles()
         let store = PlanStore()
@@ -89,5 +91,16 @@ struct HaarbildApp: App {
             }
         }
         .modelContainer(for: [HairCheck.self, CareLog.self, Treatment.self])
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

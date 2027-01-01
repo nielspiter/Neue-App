@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import PhotoCore
 @testable import Haarbild
 
@@ -16,6 +17,10 @@ final class PraxisTests: XCTestCase {
                      pattern: "", hairType: "", scalp: "healthy", scalpNote: "", carePlan: [], changeVsPrevious: "",
                      comparable: "yes", comparableNote: "", seeDoctor: false, doctorReason: "", summary: "", note: "",
                      capture: capture, captureIssues: [])
+    }
+
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
     }
 
     private func store() throws -> (ModelContainer, ModelContext) {
