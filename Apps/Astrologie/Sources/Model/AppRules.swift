@@ -150,7 +150,7 @@ enum DiaryExport {
     static func write(_ entries: [DiaryEntry], birth: BirthData?) -> URL? {
         do {
             // BOM: Excel erkennt so die Umlaute.
-            try ("\u{FEFF}" + text(entries, birth: birth)).write(to: url, atomically: true, encoding: .utf8)
+            try ("\u{FEFF}" + TableRegion.adapted(text(entries, birth: birth))).write(to: url, atomically: true, encoding: .utf8)
             return url
         } catch {
             return nil
