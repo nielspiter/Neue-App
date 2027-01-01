@@ -248,6 +248,7 @@ struct Grade: Equatable {
 /// in Tests eine Attrappe, die mitschreibt, welche Kennungen abbestellt werden.
 protocol RepeatReminderCenter: AnyObject {
     func removePendingNotificationRequests(withIdentifiers identifiers: [String])
+    func removeAllDeliveredNotifications()
     func pendingReminderIDs() async -> [String]
 }
 
@@ -350,14 +351,17 @@ enum FollowUp {
     }
 
     /// „Alle Daten löschen“: alle Wiederhol-Erinnerungen und Lernziel-Erinnerungen abbestellen, Lernziel-Protokoll leeren.
+    /// Auch schon zugestellte Mitteilungen verschwinden: Sie nennen Lernziele und Arbeiten, die es nicht mehr gibt.
     @MainActor
-    static func cancelAllReminders(cancel: @escaping ([String]) -> Void = { Reminders.cancel($0) }) {
+    static func cancelAllReminders(center: RepeatReminderCenter = UNUserNotificationCenter.current(),
+                                   cancel: @escaping ([String]) -> Void = { Reminders.cancel($0) }) {
         LocalTraces.clearResultCache()
         LocalTraces.clearSheets()
         cancel(GoalLog.ids)
         GoalLog.clear()
+        center.removeAllDeliveredNotifications()
         Task { @MainActor in
-            await cancelPendingRepeatReminders(in: UNUserNotificationCenter.current(), cancel: cancel)
+            await cancelPendingRepeatReminders(in: center, cancel: cancel)
         }
     }
 

@@ -427,6 +427,14 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertTrue(empty.removed.isEmpty, "nichts abbestellen, wenn nichts von Margino geplant ist")
     }
 
+    /// „Alle Daten löschen“ räumt auch weg, was schon in der Mitteilungszentrale steht.
+    @MainActor
+    func testDeleteAllClearsDeliveredNotifications() {
+        let center = FakeReminderCenter()
+        FollowUp.cancelAllReminders(center: center, cancel: { _ in })
+        XCTAssertEqual(center.clearedDelivered, 1)
+    }
+
     @MainActor
     func testDeleteAllFindsEveryRepeatReminderAndClearsGoalLog() {
         let pending = ["rotstift.repeat.A", "core.trial", "rotstift.repeat.B", "hare|math|ie"]
@@ -507,10 +515,13 @@ enum AlterSpeicher {
 private final class FakeReminderCenter: RepeatReminderCenter {
     var pending: [String] = []
     var removed: [[String]] = []
+    var clearedDelivered = 0
 
     func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
         removed.append(identifiers)
     }
+
+    func removeAllDeliveredNotifications() { clearedDelivered += 1 }
 
     func pendingReminderIDs() async -> [String] { pending }
 }

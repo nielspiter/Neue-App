@@ -92,7 +92,13 @@ enum SheetPager {
             }
         }
         pdf.closePDF()
-        return true
+        return isComplete(url, pages: pages.count)
+    }
+
+    /// Erst nach dem Schließen zeigt sich, ob alles auf dem iPhone ankam (Speicher voll): Die Datei muss sich öffnen lassen und jede Seite haben.
+    static func isComplete(_ url: URL, pages: Int) -> Bool {
+        guard let document = CGPDFDocument(url as CFURL) else { return false }
+        return document.numberOfPages == pages
     }
 }
 

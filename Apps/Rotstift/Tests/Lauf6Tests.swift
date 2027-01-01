@@ -201,6 +201,19 @@ final class Lauf6Tests: XCTestCase {
         XCTAssertEqual(box.height, CorrectionSheet.pageHeight, accuracy: 1)
     }
 
+    /// Eine abgeschnittene oder fehlende Datei gilt nicht als fertiger Bogen.
+    func testBrokenSheetIsNotReportedAsDone() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertFalse(SheetPager.isComplete(url, pages: 1))
+        try Data("kein PDF".utf8).write(to: url)
+        XCTAssertFalse(SheetPager.isComplete(url, pages: 1))
+        let items = [PracticeSheet.Item(question: "7 · 7 =", hint: "", answer: "49")]
+        XCTAssertTrue(SheetPager.render(PracticeSheet.pages(items: items, date: .now), to: url))
+        XCTAssertTrue(SheetPager.isComplete(url, pages: 2))
+        XCTAssertFalse(SheetPager.isComplete(url, pages: 3))
+    }
+
     func testPracticeSheetStartsSolutionsOnTheirOwnPage() throws {
         let items = [PracticeSheet.Item(question: "7 · 7 =", hint: "", answer: "49")]
         XCTAssertEqual(PracticeSheet.pages(items: items, date: .now).count, 2)
