@@ -527,4 +527,5 @@
 "home.shoulders.wider" = "Os ombros estão\n%d\U00A0%% mais largos.";
 "home.next.on" = "Próxima foto: %@";
 "home.compared" = "Em comparação com a sua foto de %@.";
-"home.figure.training" = "No treino";
+"home.figure.line" = "A sua linha";
+"home.figure.compared" = "Em comparação com";

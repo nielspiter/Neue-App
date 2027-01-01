@@ -133,7 +133,7 @@ final class LookVariantTests: XCTestCase {
     // MARK: Maße
 
     private var stages: [CGSize] {
-        let widths: [CGFloat] = [375, 393, 420, 440], heights: [CGFloat] = [200, 222, 260, 300, 390, 520]
+        let widths: [CGFloat] = [375, 393, 420, 440], heights: [CGFloat] = [184, 200, 222, 260, 300, 390, 520]
         var sizes: [CGSize] = []
         for width in widths {
             for height in heights { sizes.append(CGSize(width: width, height: height)) }
@@ -168,7 +168,7 @@ final class LookVariantTests: XCTestCase {
             let nearest: CGFloat = distances.min() ?? .infinity
             XCTAssertLessThan(nearest, 5, "\(size)")
             let left: CGFloat = BoldHomeMath.labelLeft(lines: [newest, first], place: place, anchor: anchor)
-            let bottom: CGFloat = anchor.y - BoldHomeMath.stroke(place)
+            let bottom: CGFloat = BoldHomeMath.arc(newest, place: place).y - BoldHomeMath.stroke(place)
             XCTAssertLessThan(left, anchor.x)
             XCTAssertGreaterThan(size.width - 24 - left, 105, "Platz für ein langes Wort: \(size)")
             XCTAssertGreaterThan(bottom, 40, "Platz für zwei Zeilen: \(size)")
@@ -179,52 +179,60 @@ final class LookVariantTests: XCTestCase {
 
     func testLabelWithoutAnOutlineStaysOnTheFigure() {
         let place = BoldHomeMath.place(size: CGSize(width: 420, height: 390))
-        XCTAssertEqual(BoldHomeMath.anchor([], place: place).x, place.axisX + 0.123 * place.height, accuracy: 0.01)
+        XCTAssertEqual(BoldHomeMath.anchor([], place: place).x, place.axisX + 0.134 * place.height, accuracy: 0.01)
     }
 
-    // MARK: Training auf der Figur
-
-    /// Gefüllt wird nur, was eine erledigte Einheit als Schwerpunkt hatte und was von vorn zu sehen ist.
-    func testOnlyTickedOffAreasAreShownOnTheFigure() {
-        let line = ExampleBody.curve()
-        let week = [Workout(focus: ["core", "back"]), Workout(focus: ["shoulders", "core"]), Workout()]
-        XCTAssertEqual(TrainedAreas.shown(week, line: line, isProtected: false), [.shoulders, .core])
-        XCTAssertTrue(TrainedAreas.shown(week, line: line, isProtected: true).isEmpty, "beim Schutzhinweis ohne Aussage")
-        XCTAssertTrue(TrainedAreas.shown([], line: line, isProtected: false).isEmpty)
-        XCTAssertTrue(TrainedAreas.shown(week, line: [], isProtected: false).isEmpty, "ohne Linie")
-        XCTAssertTrue(TrainedAreas.shown([Workout(focus: ["legs", "glutes"])], line: line, isProtected: false).isEmpty)
-    }
-
-    func testAreasLieOnTheFigureAndTheLabelStaysClearOfTheHead() {
+    /// Die Messlinie liegt dort, wo gemessen wird: außen an beiden Schultern, auf einer Höhe.
+    func testMeasuringLineRunsFromShoulderToShoulder() {
         let line = ExampleBody.curve()
         for size in stages {
             let place = BoldHomeMath.place(size: size)
-            for region in TrainedAreas.visible {
-                let area: CGRect = TrainedAreas.path([region], line: line, place: place).boundingRect
-                XCTAssertGreaterThan(area.width, 10, "\(region) \(size)")
-                XCTAssertEqual(area.midX, place.axisX, accuracy: place.height * 0.03, "beide Seiten: \(region)")
-                XCTAssertLessThan(area.maxY, size.height, "\(region) \(size)")
-                XCTAssertNotNil(TrainedAreas.target(region, line))
-            }
-            let right: CGFloat = BoldHomeMath.labelRight(lines: [line], place: place)
-            XCTAssertLessThan(right, place.axisX)
-            XCTAssertGreaterThan(right - 24, 95, "Platz für ein langes Wort: \(size)")
+            let left: CGPoint = BoldHomeMath.anchor(line, right: false, place: place)
+            let right: CGPoint = BoldHomeMath.anchor(line, place: place)
+            XCTAssertEqual(left.y, right.y, accuracy: 0.01)
+            XCTAssertEqual(right.y, place.point(CGPoint(x: 0, y: 0.2)).y, accuracy: 0.01)
+            XCTAssertEqual((left.x + right.x) / 2, place.axisX, accuracy: place.height * 0.01)
+            XCTAssertLessThan(BoldHomeMath.arc(line, place: place).y, right.y)
+            let edge: CGFloat = BoldHomeMath.labelRight(lines: [line], place: place)
+            XCTAssertLessThan(edge, place.axisX)
+            XCTAssertGreaterThan(edge - 24, 95, "Platz für ein langes Datum: \(size)")
         }
+    }
+
+    func testFigureNamesTheComparedPhotoOrItsOwnDay() {
+        let newest = Date(timeIntervalSinceReferenceDate: 800_000_000), since = newest.addingTimeInterval(-42 * 86_400)
+        XCTAssertEqual(BoldLineDate(newest: newest, since: since, namesSince: true, isProtected: false), .compared(since))
+        XCTAssertEqual(BoldLineDate(newest: newest, since: since, namesSince: false, isProtected: false), .own(newest), "noch unsicher")
+        XCTAssertEqual(BoldLineDate(newest: newest, since: nil, namesSince: false, isProtected: false), .own(newest))
+        XCTAssertNil(BoldLineDate(newest: newest, since: since, namesSince: true, isProtected: true), "beim Schutzhinweis ohne Aussage")
+        XCTAssertNil(BoldLineDate(newest: nil, since: nil, namesSince: false, isProtected: false))
+    }
+
+    /// Der Beispiel-Verlauf der Bildschirmfotos zeigt belegte Werte: Das mittlere Foto bestätigt beide.
+    func testExampleStoryIsConfirmed() throws {
+        let lines = [ScreenshotSupport.beginning, ScreenshotSupport.between, ScreenshotSupport.today]
+        let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let photos: [BodyPhoto] = zip([-44.0, -16, -2], lines).map { days, line in
+            BodyPhoto(date: now.addingTimeInterval(days * 86_400), outline: ScreenshotSupport.line(line))
+        }
+        let found = try XCTUnwrap(LineStory(PhotoSeries(photos: photos))?.comparison)
+        XCTAssertEqual(found.shoulders?.percent, 4)
+        XCTAssertEqual(found.waist?.percent, -5)
+        XCTAssertFalse(found.isOpen)
     }
 
     // MARK: Erstes Bild
 
-    /// Titel mit Datum, Figur, Satz, Taille, Training, aufgeklappte Übungen, Gesundheitshinweis.
-    private func homeParts(header: CGFloat, note: CGFloat = 0, isOpen: Bool = false) -> [StageStack.Part] {
+    /// Titel mit Datum und Satz, Figur, Taille, Training, aufgeklappte Übungen, Gesundheitshinweis.
+    private func homeParts(header: CGFloat, isOpen: Bool = false) -> [StageStack.Part] {
         var parts: [StageStack.Part] = [
             .init(role: .fixed, height: header),
             .init(role: .figure, gap: 8),
-            .init(role: .fixed, height: note, gap: 12),
             .init(role: .extra, height: 48),
-            .init(role: .extra, height: 54, gap: 8)
+            .init(role: .extra, height: 64, gap: 12)
         ]
         if isOpen { parts.append(.init(role: .unfolded, height: 150, gap: 8)) }
-        parts.append(.init(role: .fixed, height: 36, gap: 8))
+        parts.append(.init(role: .fixed, height: 36, gap: 12))
         return parts
     }
 
@@ -234,7 +242,7 @@ final class LookVariantTests: XCTestCase {
             for header in [68, 128, 175, 300] as [CGFloat] {
                 for note in [0, 44, 64, 90] as [CGFloat] {
                     for yields in [false, true] {
-                        let frames = StageStack.frames(homeParts(header: header, note: note), fold: fold, least: 200, yields: yields)
+                        let frames = StageStack.frames(homeParts(header: header + note), fold: fold, least: 200, yields: yields)
                         for frame in frames {
                             let isCut: Bool = frame.top < fold - 0.01 && frame.bottom > fold + 0.01
                             XCTAssertFalse(isCut, "\(fold) \(header) \(note)")
@@ -246,18 +254,18 @@ final class LookVariantTests: XCTestCase {
     }
 
     func testEverythingFitsOnSmallAndLargePhones() {
-        let small = StageStack.frames(homeParts(header: 96, note: 20), fold: 508, least: 200)
-        XCTAssertEqual(small[5].bottom, 508, accuracy: 0.01, "keine Lücke über den Knöpfen")
+        let small = StageStack.frames(homeParts(header: 96), fold: 496, least: 200)
+        XCTAssertEqual(small[4].bottom, 496, accuracy: 0.01, "keine Lücke über den Knöpfen")
         XCTAssertGreaterThan(small[1].height, 210)
-        let large = StageStack.frames(homeParts(header: 110, note: 40), fold: 667, least: 200)
-        XCTAssertEqual(large[5].bottom, 667, accuracy: 0.01)
+        let large = StageStack.frames(homeParts(header: 150), fold: 667, least: 200)
+        XCTAssertEqual(large[4].bottom, 667, accuracy: 0.01)
         XCTAssertGreaterThan(large[1].height, 330)
     }
 
     /// Ein langer Schutzhinweis auf dem kleinen Gerät: Die Figur weicht, Training und Gesundheitshinweis bleiben im Bild.
     func testFigureStepsBackForALongCareNote() {
         let frames = StageStack.frames(homeParts(header: 300), fold: 508, least: 200, yields: true)
-        XCTAssertLessThanOrEqual(frames[5].bottom, 508)
+        XCTAssertLessThanOrEqual(frames[4].bottom, 508)
         XCTAssertGreaterThanOrEqual(frames[1].top, 508 + FoldStack.edge)
     }
 
@@ -265,8 +273,8 @@ final class LookVariantTests: XCTestCase {
         let closed = StageStack.frames(homeParts(header: 82), fold: 667, least: 200)
         let open = StageStack.frames(homeParts(header: 82, isOpen: true), fold: 667, least: 200)
         XCTAssertEqual(closed[1], open[1])
-        XCTAssertEqual(open[5].top, closed[4].bottom + 8)
-        XCTAssertEqual(open[6].top, open[5].bottom + 8, "der Gesundheitshinweis folgt darunter")
+        XCTAssertEqual(open[4].top, closed[3].bottom + 8)
+        XCTAssertEqual(open[5].top, open[4].bottom + 12, "der Gesundheitshinweis folgt darunter")
     }
 
     // MARK: Unbrauchbares Foto

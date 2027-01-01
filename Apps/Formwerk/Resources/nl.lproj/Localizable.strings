@@ -527,4 +527,5 @@
 "home.shoulders.wider" = "Je schouders zijn\n%d\U00A0%% breder.";
 "home.next.on" = "Volgende foto: %@";
 "home.compared" = "Vergeleken met je foto van %@.";
-"home.figure.training" = "In training";
+"home.figure.line" = "Je lijn";
+"home.figure.compared" = "Vergeleken met";

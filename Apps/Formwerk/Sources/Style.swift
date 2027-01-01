@@ -15,8 +15,8 @@ enum Ink {
     static let soft = dynamic(0xF1F3F7, 0x1B1D25)
     /// Körperfläche hinter der Linie.
     static let body = dynamic(0xF3F5F9, 0x17181F)
-    /// Trainierte Bereiche auf der Figur: ruhig, kein Zeichen für eine Veränderung.
-    static let trained = dynamic(0xD3D9E3, 0x3A3F4D)
+    /// Körperfläche der großen Figur auf der neuen Startseite: kräftiger, damit sie als Körper steht und nicht als leerer Umriss.
+    static let figure = dynamic(0xDCE2EB, 0x2A2E3A)
     /// Erste Körperlinie, offene Kreise.
     static let lineOld = dynamic(0xA4ACBB, 0x626A7C)
     static let gap = dynamic(0x3D3DF5, 0x7C7CFF)

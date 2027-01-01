@@ -43,6 +43,8 @@ enum ScreenshotSupport {
     /// Gerade so viel, dass die App es nennt: Schultern +4 %, Taille −5 %.
     static let beginning = ExampleBody.Variation(waist: 0.005)
     static let today = ExampleBody.Variation(shoulders: 0.0078)
+    /// Das Foto dazwischen muss beides bestätigen (`OutlineComparison.witnessShare`), sonst steht überall „noch unsicher“.
+    static let between = ExampleBody.Variation(shoulders: 0.0072, waist: 0.0003)
     static let liveOutline: BodyOutline? = line(today)
     /// Alle Beispielfotos: dieselbe Kleidung, iPhone gleich geneigt.
     static let capture = CaptureInfo(pitch: 2, height: 0.55, outfit: "beispiel")
@@ -150,7 +152,7 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v8 \(care ?? "") \(story ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v9 \(care ?? "") \(story ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
         guard existing != (story == "one" ? 1 : story == "open" ? 2 : 3) || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)
@@ -180,7 +182,7 @@ enum ScreenshotSupport {
         }
         var steps = [
             Step(days: -44, photo: .first, line: beginning, weight: 84.2, low: 17, high: 21, scores: [2.5, 6.5, 6, 3.5, 7.5]),
-            Step(days: -16, photo: .first, line: .init(shoulders: 0.0062, waist: 0.001), weight: 0),
+            Step(days: -16, photo: .first, line: between, weight: 0),
             Step(days: -2, photo: .now, line: today, weight: 0, low: 16, high: 20, scores: [4.5, 6.5, 6, 3.5, 7.5])
         ]
         switch story ?? "" {

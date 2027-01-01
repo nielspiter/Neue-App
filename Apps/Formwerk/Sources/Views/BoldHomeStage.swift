@@ -1,12 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Start“ (`LookVariant.bold`): der ganze Oberkörper mittig im Bild, die Schultern direkt an der Linie beschriftet.
+// Neue Gestaltung von „Start“ (`LookVariant.bold`): der ganze Oberkörper mittig im Bild, die Schultern direkt an der Messlinie beschriftet.
+// Auf der Figur steht nur, was aus Fotos kommt; das Training hat seine eigene Zeile darunter.
 // Die Taille steht nur in einer Zeile. Gezeigt wird nichts, was die bisherige Gestaltung verschweigt.
 
 /// Was auf der Figur und darunter steht.
 struct BoldHomeReading: Equatable {
-    /// Satz unter der Figur, wenn es (noch) keine Zahl gibt.
+    /// Satz unter der Überschrift, wenn es (noch) keine Zahl gibt.
     enum Note: Equatable {
         /// `nextPhoto`: „noch unsicher“ steht schon in der Figur; der Satz sagt nur, was es klärt.
         case onePhoto, notComparable, unsure, nextPhoto, hidden
@@ -99,13 +100,13 @@ enum BoldHomeTitle: Equatable {
     }
 }
 
-/// Was an der Schulter und im Satz darunter steht. Nichts davon wiederholt die Überschrift.
+/// Was an der Figur steht. Nichts davon wiederholt die Überschrift.
 struct BoldHomeFacts: Equatable {
     /// Wert der Schultern, wenn die Überschrift ihn nicht nennt: „gleich“, „noch unsicher“ oder eine Zahl am Tag des nächsten Fotos.
     var change: OutlineComparison.Change?
     /// Erklärung zum Zeichen im Spalt, wenn kein Wert mit seinem Wort daneben steht (auch bei ausgeblendeten Zahlen).
     var legend = LineGap.Direction.same
-    /// Der Satz nennt das Foto, mit dem verglichen wird: immer, wenn ein Ergebnis oder ein Spalt zu sehen ist.
+    /// An der Figur steht das Foto, mit dem verglichen wird: immer, wenn ein Ergebnis oder ein Spalt zu sehen ist.
     var namesSince = false
     /// Auf der Seite steht ein gemessenes Ergebnis.
     var namesValue = false
@@ -125,8 +126,10 @@ enum BoldHomeMath {
     static let bottom: CGFloat = 0.548
     /// So breit ist die Figur mit beiden Händen (wie `AlignedPhoto.wide`).
     static let wide: CGFloat = 0.42
-    /// Höhe der beschrifteten Stelle: der Bogen der Schulter.
-    static let shoulderRow: Double = 0.182
+    /// Höhe, in der die Schulterbreite gemessen wird: Mitte der Zeilen in `BodyOutline.trace`.
+    static let shoulderRow: Double = 0.2
+    /// Bogen der Schulter: Darüber ist Platz für die Beschriftung.
+    private static let arcRow: Double = 0.182
     private static let headGap: CGFloat = 13
 
     static func place(size: CGSize) -> FigurePlace {
@@ -138,13 +141,19 @@ enum BoldHomeMath {
     /// Auf kleinen Geräten feiner, sonst deckt die Linie den Spalt zu.
     static func lineWidth(_ place: FigurePlace) -> CGFloat { min(max(place.height * 0.0042, 2.2), 3) }
 
-    /// Beschriftete Stelle auf der neuesten Linie, an der im Bild rechten Schulter.
-    static func anchor(_ line: [CGPoint], place: FigurePlace) -> CGPoint {
-        let found: CGPoint? = LineGap.edge(line, part: .shoulders, right: true, at: shoulderRow)
-        return place.point(found ?? CGPoint(x: 0.123, y: CGFloat(shoulderRow)))
+    /// Gemessene Stelle auf der neuesten Linie, an der im Bild linken oder rechten Schulter.
+    static func anchor(_ line: [CGPoint], right: Bool = true, place: FigurePlace) -> CGPoint {
+        let found: CGPoint? = LineGap.edge(line, part: .shoulders, right: right, at: shoulderRow)
+        return place.point(found ?? CGPoint(x: right ? 0.134 : -0.134, y: CGFloat(shoulderRow)))
     }
 
-    /// Länge des Strichs zwischen Beschriftung und Linie.
+    /// Oberhalb dieser Stelle stehen die Beschriftungen.
+    static func arc(_ line: [CGPoint], place: FigurePlace) -> CGPoint {
+        let found: CGPoint? = LineGap.edge(line, part: .shoulders, right: true, at: arcRow)
+        return place.point(found ?? CGPoint(x: 0.123, y: CGFloat(arcRow)))
+    }
+
+    /// Abstand der Beschriftung zum Bogen der Schulter.
     static func stroke(_ place: FigurePlace) -> CGFloat { min(max(place.height * 0.05, 14), 34) }
 
     /// Linker Rand der Beschriftung: rechts neben Kopf und Hals, aber nie rechts von ihrem Strich.
@@ -162,108 +171,6 @@ enum BoldHomeMath {
     }
 }
 
-/// Welche Bereiche die erledigten Einheiten dieser Woche als Schwerpunkt hatten und wo sie auf der eigenen Linie liegen.
-/// Das ist, was abgehakt wurde, keine Messung am Körper.
-enum TrainedAreas {
-    /// Von vorn und bis zur Hüfte zu sehen; der erste bekommt den Strich der Beschriftung.
-    static let visible: [BodyRegion] = [.shoulders, .arms, .chest, .core]
-    private static let armRows: ClosedRange<Double> = 0.285...0.365
-
-    /// - Parameters:
-    ///   - week: erledigte Einheiten dieser Woche.
-    ///   - line: neueste Körperlinie; ohne sie gibt es nichts zu füllen.
-    ///   - isProtected: Ein Schutzhinweis steht über der Figur (`Care`). Dann bleibt sie ohne Aussage.
-    static func shown(_ week: [Workout], line: [CGPoint], isProtected: Bool) -> [BodyRegion] {
-        guard !isProtected else { return [] }
-        var trained: Set<String> = []
-        for workout in week { trained.formUnion(workout.focus.split(separator: ",").map(String.init)) }
-        return visible.filter { trained.contains($0.rawValue) && target($0, line) != nil }
-    }
-
-    /// Alle Bereiche als eine Fläche. Was über den Körper hinausragt, schneidet `GapFigure` ab.
-    static func path(_ regions: [BodyRegion], line: [CGPoint], place: FigurePlace) -> Path {
-        var path = Path()
-        for region in regions {
-            for right in [false, true] { path.addPath(piece(region, line, right: right, place: place)) }
-        }
-        return path
-    }
-
-    /// Dorthin zeigt der Strich, an der im Bild linken Seite. `nil` = Die Stelle ist auf dieser Linie nicht zu finden.
-    static func target(_ region: BodyRegion, _ line: [CGPoint]) -> CGPoint? {
-        switch region {
-        case .shoulders: return shoulder(line, right: false)
-        case .arms:
-            let arm: [CGPoint] = armMiddle(line, right: false).points
-            return armMiddle(line, right: true).points.isEmpty ? nil : arm.first
-        case .chest: return line.isEmpty ? nil : CGPoint(x: -0.05, y: 0.235)
-        case .core: return coreHalf(line) == nil ? nil : CGPoint(x: -0.03, y: 0.36)
-        case .back, .legs, .glutes: return nil
-        }
-    }
-
-    private static func piece(_ region: BodyRegion, _ line: [CGPoint], right: Bool, place: FigurePlace) -> Path {
-        switch region {
-        case .shoulders:
-            guard let middle = shoulder(line, right: right) else { return Path() }
-            return Path(ellipseIn: rect(x: middle.x - 0.034, y: middle.y - 0.05, width: 0.068, height: 0.1, place))
-        case .arms:
-            let arm = armMiddle(line, right: right)
-            guard !arm.points.isEmpty else { return Path() }
-            let style = StrokeStyle(lineWidth: arm.width * 0.7 * place.height, lineCap: .round, lineJoin: .round)
-            return SmoothLine.open(arm.points.map(place.point)).strokedPath(style)
-        case .chest:
-            let area: CGRect = rect(x: right ? 0.006 : -0.078, y: 0.203, width: 0.072, height: 0.066, place)
-            return Path(roundedRect: area, cornerRadius: 0.024 * place.height)
-        case .core:
-            // Eine Fläche für beide Seiten.
-            guard right, let half = coreHalf(line) else { return Path() }
-            let area: CGRect = rect(x: -half, y: 0.31, width: 2 * half, height: 0.145, place)
-            return Path(roundedRect: area, cornerRadius: 0.045 * place.height)
-        case .back, .legs, .glutes: return Path()
-        }
-    }
-
-    private static func shoulder(_ line: [CGPoint], right: Bool) -> CGPoint? {
-        guard let edge = LineGap.edge(line, part: .shoulders, right: right, at: 0.21) else { return nil }
-        return CGPoint(x: edge.x + (right ? -0.022 : 0.022), y: 0.21)
-    }
-
-    /// Mitte des Oberarms und seine Breite. Leer, wenn der Arm am Rumpf anliegt: Dann ist er auf der Linie nicht zu trennen.
-    private static func armMiddle(_ line: [CGPoint], right: Bool) -> (points: [CGPoint], width: CGFloat) {
-        let count: Int = Int(((armRows.upperBound - armRows.lowerBound) / LineGap.step).rounded()) + 1
-        var points: [CGPoint] = []
-        var width: CGFloat = .infinity
-        for (index, found) in LineGap.crossings(line, from: armRows.lowerBound, count: count).enumerated() {
-            let side: [CGFloat] = found.filter { right ? $0 > 0 : $0 < 0 }.map { abs($0) }.sorted()
-            guard side.count >= 3 else { return ([], 0) }
-            let outer: CGFloat = side[side.count - 1]
-            let inner: CGFloat = side[side.count - 2]
-            let middle: CGFloat = (outer + inner) / 2
-            points.append(CGPoint(x: right ? middle : -middle, y: CGFloat(armRows.lowerBound + Double(index) * LineGap.step)))
-            width = min(width, outer - inner)
-        }
-        return points.count > 1 ? (points, width) : ([], 0)
-    }
-
-    /// Halbe Breite der Fläche am Rumpf, mit Abstand zur Linie.
-    private static func coreHalf(_ line: [CGPoint]) -> CGFloat? {
-        var half: CGFloat = .infinity
-        for height in [0.33, 0.38, 0.44] {
-            for right in [false, true] {
-                guard let edge = LineGap.edge(line, part: .waist, right: right, at: height) else { return nil }
-                half = min(half, abs(edge.x))
-            }
-        }
-        return half > 0.04 ? min(half * 0.62, 0.07) : nil
-    }
-
-    private static func rect(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, _ place: FigurePlace) -> CGRect {
-        let origin: CGPoint = place.point(CGPoint(x: x, y: y))
-        return CGRect(x: origin.x, y: origin.y, width: width * place.height, height: height * place.height)
-    }
-}
-
 /// Der Oberkörper: neueste Linie, erste Linie und der Spalt an den Schultern, alles im selben Maßstab.
 struct BoldHomeStage: View {
     /// `nil` = noch kein Foto: gestrichelte Vorlage.
@@ -272,8 +179,10 @@ struct BoldHomeStage: View {
     let photoID: String
     let size: CGSize
     let label: BoldHomeLabel
-    /// Bereiche der erledigten Einheiten dieser Woche (`TrainedAreas.shown`).
-    var trained: [BodyRegion] = []
+    /// `nil` = ohne Datum (Schutzhinweis).
+    var date: BoldLineDate?
+    /// Ergebnis an den Schultern. `nil` = nichts gemessen oder nichts zu nennen: Dann steht auch keine Messlinie da.
+    var shoulders: OutlineComparison.Change?
 
     var body: some View {
         let place: FigurePlace = BoldHomeMath.place(size: size)
@@ -281,10 +190,9 @@ struct BoldHomeStage: View {
             figure(place)
                 .frame(width: size.width, height: size.height)
                 .clipped()
+            if let story, let shoulders { measured(story, place, isOpen: shoulders.isOpen) }
             if let story, !label.isEmpty { placed(story, place) }
-            if let story, let first = trained.first, let target = TrainedAreas.target(first, story.newest) {
-                training(story, place, target: place.point(target))
-            }
+            if let story, let date { dated(story, place, date) }
         }
         // Die Figur steht auf einer Linie: ein klarer Abschluss statt eines ausgeblendeten Rands.
         .overlay(alignment: .bottom) {
@@ -301,76 +209,121 @@ struct BoldHomeStage: View {
             // Nur die Schultern tragen ein Zeichen; die Taille steht ruhig in ihrer Zeile.
             let sides = LineGap.Sides(shoulders: story.sides.shoulders)
             let width: CGFloat = BoldHomeMath.lineWidth(place)
-            let marks: Path? = trained.isEmpty ? nil : TrainedAreas.path(trained, line: story.newest, place: place)
             GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: sides.shoulders != .same) { part in
-                GapFigure(first: story.first, newest: story.newest, sides: sides, place: place, lineWidth: width, marks: marks, part: part)
+                GapFigure(first: story.first, newest: story.newest, sides: sides, place: place, lineWidth: width,
+                          bodyColor: Ink.figure, part: part)
             }
         } else {
             TemplateFigure(place: place)
         }
     }
 
+    /// Messlinie von Schulter zu Schulter, genau dort, wo Formwerk misst. Gepunktet, solange das Ergebnis noch unsicher ist.
+    @ViewBuilder
+    private func measured(_ story: LineStory, _ place: FigurePlace, isOpen: Bool) -> some View {
+        let left: CGPoint = BoldHomeMath.anchor(story.newest, right: false, place: place)
+        let right: CGPoint = BoldHomeMath.anchor(story.newest, place: place)
+        let dash: [CGFloat] = isOpen ? [0.1, 5] : []
+        Path { path in
+            path.move(to: left)
+            path.addLine(to: right)
+        }
+        .stroke(Ink.text, style: StrokeStyle(lineWidth: isOpen ? 2 : 1.5, lineCap: .round, dash: dash))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        dot(at: left)
+        dot(at: right)
+    }
+
+    private func dot(at point: CGPoint) -> some View {
+        Circle().fill(Ink.text)
+            .frame(width: 8, height: 8)
+            .offset(x: point.x - 4, y: point.y - 4)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     /// Beschriftung über der Schulter, ein kurzer Strich führt bis auf die Linie.
     @ViewBuilder
     private func placed(_ story: LineStory, _ place: FigurePlace) -> some View {
         let anchor: CGPoint = BoldHomeMath.anchor(story.newest, place: place)
-        let stroke: CGFloat = BoldHomeMath.stroke(place)
+        let top: CGFloat = BoldHomeMath.arc(story.newest, place: place).y - BoldHomeMath.stroke(place)
         let lines: [[CGPoint]] = [story.newest, story.first]
         let left: CGFloat = BoldHomeMath.labelLeft(lines: lines, place: place, anchor: anchor)
         let width: CGFloat = max(size.width - FormLayout.margin - left, 80)
-        let bottom: CGFloat = max(anchor.y - stroke - 3, 1)
+        let bottom: CGFloat = max(top - 3, 1)
         label
             .frame(width: width, height: bottom, alignment: .bottomLeading)
             .offset(x: left)
         Rectangle().fill(Ink.text)
-            .frame(width: 1.5, height: stroke)
-            .offset(x: anchor.x - 0.75, y: anchor.y - stroke)
+            .frame(width: 1.5, height: max(anchor.y - top, 1))
+            .offset(x: anchor.x - 0.75, y: top)
             .accessibilityHidden(true)
-        Circle().fill(Ink.text)
-            .frame(width: 8, height: 8)
-            .offset(x: anchor.x - 4, y: anchor.y - 4)
-            .accessibilityHidden(true)
+        dot(at: anchor)
     }
 
-    /// Links vom Kopf, was die gefüllten Bereiche heißen; der Strich endet in einem davon. Auf einer Höhe mit der Beschriftung rechts.
-    @ViewBuilder
-    private func training(_ story: LineStory, _ place: FigurePlace, target: CGPoint) -> some View {
-        let bottom: CGFloat = max(BoldHomeMath.anchor(story.newest, place: place).y - BoldHomeMath.stroke(place) - 3, 1)
+    /// Links vom Kopf: wessen Linie das ist oder womit sie verglichen wird. Auf einer Höhe mit der Beschriftung rechts, ohne Strich.
+    private func dated(_ story: LineStory, _ place: FigurePlace, _ note: BoldLineDate) -> some View {
+        let bottom: CGFloat = max(BoldHomeMath.arc(story.newest, place: place).y - BoldHomeMath.stroke(place) - 3, 1)
         let right: CGFloat = BoldHomeMath.labelRight(lines: [story.newest, story.first], place: place)
-        let start = CGPoint(x: min(target.x, right - 8), y: bottom + 3)
-        BoldTrainedLabel(regions: trained)
+        return BoldLineDateLabel(date: note)
             .frame(width: max(right - FormLayout.margin, 80), height: bottom, alignment: .bottomTrailing)
             .offset(x: FormLayout.margin)
-        Path { path in
-            path.move(to: start)
-            path.addLine(to: target)
-        }
-        .stroke(Ink.text, lineWidth: 1.5)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        Circle().fill(Ink.text)
-            .frame(width: 8, height: 8)
-            .offset(x: target.x - 4, y: target.y - 4)
-            .accessibilityHidden(true)
     }
 }
 
-/// „Im Training: Schultern, Rumpf“ neben den gefüllten Bereichen der Figur.
-struct BoldTrainedLabel: View {
-    let regions: [BodyRegion]
+/// Was die Linie zeigt: den Tag des eigenen Fotos oder, sobald es ein Ergebnis gibt, das Foto, mit dem verglichen wird.
+enum BoldLineDate: Equatable {
+    case own(Date), compared(Date)
 
-    private var names: String { regions.map(\.title).joined(separator: ", ") }
+    /// `nil` bei einem Schutzhinweis (`Care`): Dann bleibt die Figur ohne Aussage.
+    init?(newest: Date?, since: Date?, namesSince: Bool, isProtected: Bool) {
+        guard !isProtected else { return nil }
+        if namesSince, let since {
+            self = .compared(since)
+        } else if let newest {
+            self = .own(newest)
+        } else {
+            return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .own: return T("home.figure.line")
+        case .compared: return T("home.figure.compared")
+        }
+    }
+
+    /// Tag und Monat bleiben in einer Zeile.
+    var day: String {
+        switch self {
+        case .own(let date), .compared(let date): return date.dayWithYearIfOld().replacingOccurrences(of: " ", with: "\u{00A0}")
+        }
+    }
+
+    var spoken: String {
+        switch self {
+        case .own: return title + ": " + day
+        case .compared: return T("home.compared", day)
+        }
+    }
+}
+
+/// „Deine Linie, 30. Dezember“ neben dem Kopf der Figur.
+struct BoldLineDateLabel: View {
+    let date: BoldLineDate
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
-            Text(T("home.figure.training")).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
-            Text(names).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.65)
+            Text(date.title).font(.subheadline)
+            Text(date.day).font(.body.weight(.semibold))
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.65)
         .foregroundStyle(Ink.text)
-        .multilineTextAlignment(.trailing)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("home.week") + ": " + names)
+        .accessibilityLabel(date.spoken)
     }
 }
 
@@ -473,7 +426,7 @@ struct StageStack: Layout {
     }
 
     /// Ab dieser Höhe der Figur ist Platz für weitere Blöcke.
-    static let comfortable: CGFloat = 200
+    static let comfortable: CGFloat = 184
     static let most: CGFloat = 520
 
     /// Unterer Rand des ersten Bilds in den Maßen dieser Fläche.

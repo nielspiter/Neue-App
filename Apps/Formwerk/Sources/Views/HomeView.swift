@@ -63,7 +63,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge, isBold {
-                        boldLargePage(story)
+                        boldLargePage(story, top: geo.size.height < 640 ? Self.boldTopSmall : 9)
                     } else if isLarge {
                         largePage(story)
                     } else {
@@ -126,6 +126,8 @@ struct HomeView: View {
     }
 
     private static let boldTop: CGFloat = 8
+    /// Ohne Aussparung (iPhone SE) ist die Statusleiste niedrig: Die Überschrift braucht dort eigenen Abstand zur Uhrzeit.
+    private static let boldTopSmall: CGFloat = 20
     private static let boldFade: CGFloat = 12
     private static let detailsID = "home.details"
 
@@ -133,47 +135,50 @@ struct HomeView: View {
         BoldHomeReading(comparison: story?.comparison, isProtected: care != nil, hidesNumbers: plan?.hidesNumbers == true, photos: checkIns.count)
     }
 
-    /// Überschrift mit Datum, der ganze Oberkörper mit der Beschriftung an der Schulter, ein Satz, dann Taille, Training und Gesundheitshinweis.
+    /// Überschrift mit Datum und einem Satz, der ganze Oberkörper mit Messlinie und Beschriftung, dann Taille, Training und Gesundheitshinweis.
     private func boldPage(_ story: LineStory?, size: CGSize) -> some View {
         let reading: BoldHomeReading = boldReading(story)
         let title = BoldHomeTitle(hasPhoto: latest != nil, days: days, reading: reading)
         let facts = BoldHomeFacts(reading: reading, sides: story?.sides ?? LineGap.Sides(), title: title)
-        let trained: [BodyRegion] = TrainedAreas.shown(week, line: story?.newest ?? [], isProtected: care != nil)
-        let fold: CGFloat = max(size.height - Self.boldTop - Self.boldFade, 0)
+        let isCompact: Bool = size.height < 540
+        let top: CGFloat = isCompact ? Self.boldTopSmall : Self.boldTop
+        let fold: CGFloat = max(size.height - top - Self.boldFade, 0)
         // Bei einem Schutzhinweis weicht zuerst die Figur, nicht der Weg zu Foto und Training.
         return StageStack(fold: fold, least: 200, yields: careText != nil) {
             VStack(alignment: .leading, spacing: 16) {
-                boldHeading(title, isCompact: size.height < 540)
+                VStack(alignment: .leading, spacing: 6) {
+                    boldHeading(title, isCompact: isCompact)
+                    if let note = reading.note { boldNote(note.text) }
+                }
                 // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
                 if let careText { CareNote(text: careText) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, FormLayout.margin)
-            boldFigure(story, facts, trained)
+            boldFigure(story, reading, facts)
                 .contentShape(Rectangle())
                 .onTapGesture { if checkIns.count >= 2 { onCompare() } }
                 .accessibilityElement(children: .contain)
                 .accessibilityAction(named: T("tab.compare")) { if checkIns.count >= 2 { onCompare() } }
                 .foldGap(8)
                 .stageRole(.figure)
-            if let sentence = boldSentence(story, reading, facts) {
-                boldNote(sentence).padding(.horizontal, FormLayout.margin).foldGap(12)
-            }
             if let waist = reading.waist {
                 waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(0).stageRole(.extra)
             }
-            boldTraining(named: trained).padding(.horizontal, FormLayout.margin).foldGap(8).stageRole(.extra)
+            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(12).stageRole(.extra)
             if showsExercises, hasExercises {
                 boldDetails.padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
             }
             planOver.padding(.horizontal, FormLayout.margin).stageRole(.extra)
-            disclaimer.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, FormLayout.margin).foldGap(8)
+            boldDisclaimer(namesExample: facts.namesValue && ScreenshotSupport.showsExamples)
+                    .padding(.horizontal, FormLayout.margin)
+                .foldGap(12)
         }
-        .padding(.top, Self.boldTop)
+        .padding(.top, top)
     }
 
     /// Größte Schrift: ohne Figur, alles untereinander und rollend. Nebentexte wachsen nur bis zu einer Grenze, Hinweise immer mit.
-    private func boldLargePage(_ story: LineStory?) -> some View {
+    private func boldLargePage(_ story: LineStory?, top: CGFloat) -> some View {
         let reading: BoldHomeReading = boldReading(story)
         let title = BoldHomeTitle(hasPhoto: latest != nil, days: days, reading: reading)
         let facts = BoldHomeFacts(reading: reading, sides: story?.sides ?? LineGap.Sides(), title: title)
@@ -187,7 +192,7 @@ struct HomeView: View {
             buttons.foldGap(16)
             VStack(alignment: .leading, spacing: 0) {
                 if let waist = reading.waist { waistRow(waist) }
-                boldTraining(named: []).padding(.top, 10)
+                boldTraining.padding(.top, 10)
                 if showsExercises, hasExercises { boldDetails.padding(.top, 8) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -217,16 +222,19 @@ struct HomeView: View {
         }
     }
 
-    private func boldFigure(_ story: LineStory?, _ facts: BoldHomeFacts, _ trained: [BodyRegion]) -> some View {
+    private func boldFigure(_ story: LineStory?, _ reading: BoldHomeReading, _ facts: BoldHomeFacts) -> some View {
+        // Die Linie gehört zum neuesten Foto, auf dem der Körper ganz zu sehen ist; das muss nicht das letzte sein.
+        let newest: Date? = PhotoSeries(checkIns).photos.last { !$0.isCutOff }?.date
+        let date = BoldLineDate(newest: newest, since: story?.since, namesSince: facts.namesSince, isProtected: care != nil)
         // Neben dem Kopf ist der Platz begrenzt: Dort wächst die Schrift nur ein Stück mit.
-        GeometryReader { area in
+        return GeometryReader { area in
             BoldHomeStage(story: story, photoID: latest?.id.uuidString ?? "", size: area.size,
-                          label: BoldHomeLabel(change: facts.change, legend: facts.legend), trained: trained)
+                          label: BoldHomeLabel(change: facts.change, legend: facts.legend), date: date, shoulders: reading.shoulders)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 
-    /// Ein kurzer Satz unter der Figur: was noch offen ist oder womit verglichen wurde (auch bei „gleich“).
+    /// Größte Schrift, ohne Figur: was noch offen ist oder womit verglichen wurde (auch bei „gleich“).
     private func boldSentence(_ story: LineStory?, _ reading: BoldHomeReading, _ facts: BoldHomeFacts) -> String? {
         var parts: [String] = []
         if let note = reading.note { parts.append(note.text) }
@@ -258,33 +266,31 @@ struct HomeView: View {
     private var focusNames: String { focus.map { BodyRegion.title(for: $0.region) }.joined(separator: ", ") }
     private var weekCount: String { T("home.week.count", week.count, weekGoal) }
 
-    /// - Parameter named: Bereiche, die schon an der Figur stehen. Deckt das den Schwerpunkt ab, nennt ihn die Zeile nicht noch einmal.
-    private func boldTraining(named: [BodyRegion]) -> some View {
-        let names: Set<String> = Set(named.map(\.rawValue))
-        let isNamed: Bool = focus.allSatisfy { names.contains($0.region) }
-        return VStack(alignment: .leading, spacing: 0) {
-            boldWeek(showsFocus: !isNamed)
+    /// Alles zum Training steht nur hier, nie auf der Figur: Dort steht, was aus den Fotos kommt.
+    private var boldTraining: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            boldWeek
             undoButton
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func boldWeek(showsFocus: Bool) -> some View {
+    private var boldWeek: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-                boldWeekText(showsFocus).lineLimit(1)
+                boldWeekText.lineLimit(1)
                 Spacer(minLength: 0)
                 TrainingRings(done: week.count, goal: weekGoal)
             }
             if typeSize <= .large {
                 HStack(spacing: 12) {
-                    boldWeekText(showsFocus).frame(maxWidth: .infinity, alignment: .leading)
+                    boldWeekText.frame(maxWidth: .infinity, alignment: .leading)
                     TrainingRings(done: week.count, goal: weekGoal)
                 }
             } else {
                 // Große Schrift: Neben den Ringen bräche ein langes Wort mitten durch.
                 VStack(alignment: .leading, spacing: 8) {
-                    boldWeekText(showsFocus)
+                    boldWeekText
                     TrainingRings(done: week.count, goal: weekGoal).padding(.bottom, 8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,32 +300,32 @@ struct HomeView: View {
 
     /// Mit Übungen klappt ein Tipp sie auf.
     @ViewBuilder
-    private func boldWeekText(_ showsFocus: Bool) -> some View {
+    private var boldWeekText: some View {
         let spoken: String = [T("home.week"), weekCount, focusNames].filter { !$0.isEmpty }.joined(separator: ", ")
         if hasExercises {
-            Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { boldWeekLabel(showsFocus) }
+            Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { boldWeekLabel }
                 .buttonStyle(.plain)
                 .accessibilityLabel(spoken)
                 .accessibilityValue(showsExercises ? T("a11y.open") : T("a11y.closed"))
         } else {
-            boldWeekLabel(showsFocus)
+            boldWeekLabel
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken)
         }
     }
 
     /// Die Zahl steht immer in Worten neben den Kreisen: „2 von 4 Einheiten“.
-    private func boldWeekLabel(_ showsFocus: Bool) -> some View {
+    private var boldWeekLabel: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("home.week")).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+            Text(weekCount).font(.subheadline).foregroundStyle(Ink.text).monospacedDigit()
             HStack(spacing: 6) {
-                Text(weekCount).font(.subheadline).foregroundStyle(Ink.sub).monospacedDigit()
+                if !focusNames.isEmpty { Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub) }
                 if hasExercises {
                     Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sub)
                         .rotationEffect(.degrees(showsExercises ? 180 : 0))
                 }
             }
-            if showsFocus { Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub) }
         }
         .multilineTextAlignment(.leading)
         .frame(minHeight: 54)
@@ -378,6 +384,12 @@ struct HomeView: View {
             planOver
             disclaimer.padding(.top, 12)
         }
+    }
+
+    /// Derselbe Hinweis; in Bildschirmfotos mit Zahlen steht davor, dass es Beispielwerte sind.
+    private func boldDisclaimer(namesExample: Bool) -> some View {
+        let text: String = (namesExample ? T("example.values") + ". " : "") + T("home.disclaimer")
+        return Text(text).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 
     private var disclaimer: some View {

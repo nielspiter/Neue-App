@@ -527,4 +527,5 @@
 "home.shoulders.wider" = "Deine Schultern\nsind %d\U00A0%% breiter.";
 "home.next.on" = "Nächstes Foto: %@";
 "home.compared" = "Verglichen mit deinem Foto vom %@.";
-"home.figure.training" = "Im Training";
+"home.figure.line" = "Deine Linie";
+"home.figure.compared" = "Verglichen mit";
