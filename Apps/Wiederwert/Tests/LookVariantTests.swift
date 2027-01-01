@@ -235,7 +235,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(focus(condition: true, brand: "X", price: true), .condition)
         XCTAssertEqual(focus(brand: "X", price: true), .brand("X"))
         XCTAssertEqual(focus(price: true, asks: [shipping]), .price)
-        XCTAssertEqual(focus(asks: [shipping]), .ask(shipping))
+        XCTAssertEqual(focus(asks: [shipping]), .missing(shipping))
         XCTAssertEqual(focus(.dimensions("")), .dimensions)
         XCTAssertEqual(focus(.dimensions("40 cm")), .ready)
         XCTAssertEqual(focus(), .ready)

@@ -15,7 +15,7 @@ enum DraftFocus: Equatable {
     case condition
     case brand(String)
     case price
-    case ask(DraftAsk)
+    case missing(DraftAsk)
     /// Alles da.
     case ready
     /// Schon übergeben, online oder verkauft: der Stand.
@@ -35,7 +35,7 @@ enum BoldDraftRule {
         if conditionUnsure { return .condition }
         if let brand { return .brand(brand) }
         if priceOpen { return .price }
-        if let ask = asks.first(where: { $0.field != .size && $0.field != .price }) { return .ask(ask) }
+        if let ask = asks.first(where: { $0.field != .size && $0.field != .price }) { return .missing(ask) }
         return .ready
     }
 
@@ -342,7 +342,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         case .condition: return (T("draft.ask.condition"), T("draft.unsure"))
         case .brand(let name): return (T("draft.ask.brand", name), T("draft.unsure"))
         case .price: return (T("draft.ask.price"), T("draft.price.rule"))
-        case .ask(let ask): return (ask.part?.question ?? T("show.offer.missing.one", ask.title), DraftAsk.why(ask.boersen))
+        case .missing(let ask): return (ask.part?.question ?? T("show.offer.missing.one", ask.title), DraftAsk.why(ask.boersen))
         case .ready: return (T("draft.ready"), title)
         case .state(let text): return (text, title)
         }
@@ -376,7 +376,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
                    Chip(label: T("check.edit")) { route = .facts }])
         case .price:
             chips(priceChips)
-        case .ask(let ask):
+        case .missing(let ask):
             AnswerButton(text: ask.value.isEmpty || ask.part != nil ? T("show.ask.enter") : ask.value) { onAsk(ask.field) }
                 .padding(.top, 14)
                 .accessibilityIdentifier("ask." + ask.field.rawValue)
@@ -488,7 +488,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     /// Größe und Preis stehen schon oben.
     private var openAsks: [DraftAsk] {
         var current: BoerseField?
-        if case .ask(let ask) = shownFocus { current = ask.field }
+        if case .missing(let ask) = shownFocus { current = ask.field }
         return asks.filter { $0.field != current && $0.field != .size && $0.field != .price }
     }
 

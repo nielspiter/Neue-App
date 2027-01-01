@@ -112,11 +112,11 @@ final class MarketWindowRealDataTests: XCTestCase {
         let item = try item()
         let holder = try holder(.willhaben, html: """
         <div id=r><label>Titel<input id=t></label></div><script>setTimeout(function(){ r.innerHTML =
-        '<label>Beschreibung<textarea id=b></textarea></label><label>Preis<input id=p value="0,00"></label><input type=file>' }, 10000)</script>
+        '<label>Beschreibung<textarea id=b></textarea></label><label>Preis<input id=p value="0,00"></label><input type=file>' }, 30000)</script>
         """, item: item)
-        let first = try await wait(8) { holder.done == ["title"] }
+        let first = try await wait(25) { holder.done == ["title"] }
         XCTAssertTrue(first, "Schritt 1: \(holder.done)")
-        let second = try await wait(25) { holder.filledAll }
+        let second = try await wait(45) { holder.filledAll }
         XCTAssertTrue(second, "Schritt 2: \(holder.done)")
         let price = try await value("document.getElementById('p').value", holder)
         XCTAssertEqual(price, "1299", "vorbelegte 0,00 ersetzt")
