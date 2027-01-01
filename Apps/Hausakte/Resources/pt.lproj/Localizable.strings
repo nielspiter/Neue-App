@@ -232,7 +232,7 @@
 /* Papier und Mappen (24.12.2026) */
 "folder.gap.named" = "Falta: %@";
 "check.elsewhere" = "%@ está em “%@”.";
-"remind.asks" = "Ao guardar, o iPhone pergunta se o Folenda pode enviar-lhe lembretes.";
+"remind.asks" = "Ao guardar, o iPhone pergunta se a Folenda pode enviar-lhe lembretes.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Excerto do documento: %@";
@@ -413,7 +413,7 @@
 /* Seiten bearbeiten, Ausweis auf einem Blatt */
 "pages.edit" = "Editar páginas";
 "pages.add" = "Adicionar página";
-"pages.turn" = "Girar página";
+"pages.turn" = "Rodar página";
 "pages.remove" = "Remover página";
 "pages.failed" = "Não funcionou. O documento continua igual. O armazenamento do iPhone está cheio?";
 "pages.discard.title" = "Descartar as alterações?";
