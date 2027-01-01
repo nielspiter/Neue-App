@@ -158,6 +158,23 @@ final class NachpruefungTagebuchTests: XCTestCase {
         XCTAssertFalse(Diary.endedFlag(d(12, 1)))
     }
 
+    /// Periode beendet, danach für heute „keine Blutung“ eingetragen, dann „Rückgängig“: Der Tag ist wieder ein Periodentag und
+    /// trägt nicht zugleich „keine Blutung“. Andere Antworten bleiben.
+    func testUndoOfTheEndTakesBackNoBleeding() throws {
+        let context = try makeContext()
+        for day in 1...3 { enter(.light, on: d(12, day), today: d(12, 3), context) }
+        let undo = Diary.finishPeriod(PeriodSpan(start: d(12, 1), length: 3), lastDay: d(12, 2), in: context)
+        var draft = EntryDraft.from(Diary.log(for: d(12, 3), in: context), day: d(12, 3))
+        draft.declined = [.flow, .group(.mood)]
+        Diary.save(draft, on: d(12, 3), today: d(12, 3), in: context)
+        XCTAssertTrue(Diary.endedFlag(d(12, 1)), "„Rückgängig“ steht noch da")
+        Diary.undoFinish(undo, in: context)
+        let log = try XCTUnwrap(Diary.log(for: d(12, 3), in: context))
+        XCTAssertTrue(log.isPeriod)
+        XCTAssertEqual(log.flow, .light)
+        XCTAssertEqual(log.declined, [.group(.mood)])
+    }
+
     /// Beispieldaten der Bildschirmfotos: Jeder neue Fall zeigt den Stand, für den er da ist.
     func testDemoCasesOfTheNewPages() {
         let today = d(12, 25)

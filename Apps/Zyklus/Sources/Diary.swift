@@ -251,6 +251,10 @@ enum Diary {
             let log = ensureLog(for: day, in: context)
             log.isPeriod = true
             log.flowRaw = flowRaw
+            // Seit dem Ende „keine Blutung“ eingetragen: Ein Periodentag kann nicht beides sein (wie in `startPeriod`).
+            var declined = log.declined
+            declined.remove(.flow)
+            log.declined = declined
         }
         if commit(context) { reopenPeriod(startedOn: undo.start) }
     }
