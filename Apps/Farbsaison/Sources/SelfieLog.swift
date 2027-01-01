@@ -41,16 +41,20 @@ enum SelfieLog {
 
     /// „Das bin nicht ich“: Der Eintrag verschwindet; Typ, Zähler und eigenes Tücher-Foto sind wie vor dem Selfie.
     /// `selfie` ist das Foto dieses Eintrags: Wurde genau dieses als Tücher-Foto behalten, geht es mit weg.
-    /// `false`: Es ließ sich nicht sichern, der Eintrag ist noch da.
+    /// War es das einzige Selfie, gibt es nichts mehr zu bestätigen: Die Erinnerung an das zweite geht mit.
+    /// `false`: Es ließ sich nicht sichern, der Eintrag ist noch da. `cancelReminder` nur für Tests.
     @discardableResult
     static func remove(_ entry: Entry, selfie: Data?, readings: [TypeReading], context: ModelContext,
-                       write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+                       write: ((ModelContext) throws -> Void)? = nil, cancelReminder: () -> Void = { ConfirmReminder.cancel() }) -> Bool {
         let reading = entry.reading
         if let previous = entry.previous, reading.type != previous { reading.choose(previous) }
         if let photo = reading.photo, photo == selfie { reading.photo = nil }
         ColorInsights.prepareDeletion(of: reading, in: readings)
+        let isLast = readings.allSatisfy { $0 === reading }
         context.delete(reading)
-        return context.keep(by: write)
+        guard context.keep(by: write) else { return false }
+        if isLast { cancelReminder() }
+        return true
     }
 
     /// Erst beim Schließen des Ergebnisses: Vorher ersetzt oder löscht der Schalter nichts. `false`: Es ließ sich nicht sichern, das Foto ist wie vorher.

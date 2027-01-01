@@ -49,6 +49,8 @@ final class SelfieMemory {
 enum DrapePhoto {
     /// `false`: Es ließ sich nicht sichern, das bisherige Foto ist noch da. `write` nur für Tests.
     static func store(_ image: UIImage?, readings: [TypeReading], context: ModelContext, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        // Ein Foto aus der Cloud lädt manchmal lange: Was inzwischen gelöscht ist, darf nicht mehr beschrieben werden.
+        let readings = readings.filter { !$0.isDeleted && $0.modelContext != nil }
         readings.forEach { $0.photo = nil }
         if let image {
             readings.first?.photo = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 @main
 struct FarbsaisonApp: App {
@@ -12,6 +13,7 @@ struct FarbsaisonApp: App {
         // Nach dem Kern: Er setzt beim Start seine eigenen Texte in der Sprache des iPhones.
         SeasonLanguage.applyToCore()
         Face.applyToNavigationBar()
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
     }
 
     var body: some Scene {
@@ -51,5 +53,16 @@ enum Achievements {
     static func mark(_ key: String, context: ModelContext, badges: BadgeStore) {
         UserDefaults.standard.set(true, forKey: key)
         evaluate(context: context, badges: badges)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

@@ -319,6 +319,7 @@ struct CheckedItemsView: View {
     let type: SeasonType
     /// Gelöschte Teile, das letzte zuerst zurück. Die Leiste läuft nicht von selbst ab.
     @State private var removed: [CheckedItemBackup] = []
+    @State private var saveFailed = false
 
     var body: some View {
         List {
@@ -330,13 +331,17 @@ struct CheckedItemsView: View {
                     let gone = offsets.map { items[$0] }
                     let backups = gone.map { CheckedItemBackup($0) }
                     gone.forEach { context.delete($0) }
-                    guard context.keep() else { return }
+                    guard context.keep() else {
+                        saveFailed = true
+                        return
+                    }
                     removed.append(contentsOf: backups)
                     AccessibilityNotification.Announcement(T("items.deleted")).post()
                 }
         }
         .listStyle(.plain)
         .navigationTitle(T("items.title"))
+        .saveFailedAlert($saveFailed)
         .toolbar { if !items.isEmpty { EditButton() } }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !removed.isEmpty { undoBar }
@@ -357,7 +362,10 @@ struct CheckedItemsView: View {
     private func undo() {
         guard let last = removed.last else { return }
         context.insert(last.item())
-        guard context.keep() else { return }
+        guard context.keep() else {
+            saveFailed = true
+            return
+        }
         removed.removeLast()
         Haptics.tick()
     }
