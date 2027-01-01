@@ -396,8 +396,21 @@
 "hunger.teller.light" = "Small";
 "hunger.teller.normal" = "Normal";
 "hunger.teller.big" = "Big";
-"hunger.frage" = "How big is your appetite?";
 "table.pdf.short" = "Menu as a PDF";
 "table.free.none.short" = "Premium";
 "table.free.one.short" = "1 free left";
 "table.free.many.short" = "%d free left";
+
+/* „Am Tisch“, neue Gestaltung: die gelesene Karte */
+"table.example.title" = "Photograph the menu,\nfind your dish";
+"table.last.best" = "Last time: %d dishes,\none suited you best";
+"table.last.read" = "Last menu read:\n%d dishes";
+"table.last.one" = "Last menu read:\none dish";
+"table.ask" = "Ask first: %@";
+"table.fit.goal" = "Good fit for your goal";
+"table.more" = "and %d more";
+"table.likes" = "Your preferences";
+"table.hunger.label" = "Hunger";
+"bild.symbol" = "For illustration";
+"example.chickpeas" = "Chickpeas with tomatoes";
+"example.vegetables" = "Grilled vegetables";

@@ -42,11 +42,11 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“, Sprache; Premium, Datenschutz und Hilfe aus dem Kern.
 
 ## Neue Gestaltung zum Testen
-„Am Tisch“ heißt dort „Gedeck“ (`Sources/Views/Gedeck.swift`, `TableView.gedeckPage`): Titel „Was bestellst du heute?“, darunter EINE Zeile mit den Vorgaben und „Ändern“ (Ziel und Allergien; ohne Einschränkung steht dort das Ziel), Allergiesatz halbfett,
-„Wie viel Hunger?“ mit drei Feldern Wenig, Normal, Viel (`Hungerwahl`, gewählt schwarz mit Haken), darunter drei Teller ineinander, die die Wahl zeigen und sich auch antippen lassen, Knopf, PDF, Gratis-Karten. Das Tuch passt seine Höhe an. Der letzte Besuch steht unter „Restaurants“. Größte Schrift: Liste statt Teller, der Allergiesatz direkt danach.
+„Am Tisch“ zeigt dort die zuletzt gelesene Speisekarte als weiße Karte auf dem Tuch (`Sources/Kartenblatt.swift`, `Sources/Views/KartenblattView.swift`, `TableView.kartenseite`): Lokal und Tag, das Gericht, das am besten passte, groß mit „Symbolbild“ (ohne passendes Bild nur Worte), die Nachbarn der Karte klein. Die Nachfrage („Erst fragen: Nüsse“) steht als eigene Zeile vor dem Urteil („Passt gut zum Ziel“). Antippen öffnet den Besuch.
+Ohne Besuch steht dort ein Beispiel mit genau einem Schild „Beispiel“; das Gericht passt immer zu den eigenen Angaben (vegan: Kichererbsen). Darunter Allergiesatz, Kamera-Knopf, „Deine Vorlieben“, „Hunger“ (Menü mit Wenig, Normal, Viel), PDF und Gratis-Karten; auf dem kleinen iPhone zwei Zeilen. Größte Schrift: die Karte nur in Worten, der Allergiesatz direkt danach.
 Ist eine Karte höchstens sechs Stunden alt und noch kein Gericht gewählt, zeigt „Am Tisch“ in der neuen Gestaltung „Noch nichts gewählt“ (`Sources/Views/OffeneKarte.swift`): die drei passenden Gerichte
 mit Preis und Passung („Passt super, erst fragen“), darüber die Nachfrage zur Allergie, darunter „Gericht auswählen“ und „Andere Speisekarte“. Antippen öffnet den Besuch mit diesem Gericht. Hunger und Angaben sind darunter änderbar.
-In Bedienungshilfen-Schriftgrößen steht stattdessen die Zeile „Noch offen: …“ im Gedeck. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`;
+In Bedienungshilfen-Schriftgrößen steht stattdessen die Zeile „Noch offen: …“ unter der Karte. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`;
 Bildschirmfoto `-shotOpen YES`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Besonderheiten

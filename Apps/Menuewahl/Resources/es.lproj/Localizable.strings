@@ -396,8 +396,21 @@
 "hunger.teller.light" = "Poca";
 "hunger.teller.normal" = "Normal";
 "hunger.teller.big" = "Mucha";
-"hunger.frage" = "¿Cuánta hambre?";
 "table.pdf.short" = "Carta en PDF";
 "table.free.none.short" = "Premium";
 "table.free.one.short" = "Queda 1 gratis";
 "table.free.many.short" = "Quedan %d gratis";
+
+/* „Am Tisch“, neue Gestaltung: die gelesene Karte */
+"table.example.title" = "Fotografía la carta,\nencuentra tu plato";
+"table.last.best" = "Última vez: %d platos,\nuno encajaba mejor";
+"table.last.read" = "Última carta leída:\n%d platos";
+"table.last.one" = "Última carta leída:\nun plato";
+"table.ask" = "Pregunta antes: %@";
+"table.fit.goal" = "Encaja con tu objetivo";
+"table.more" = "y %d más";
+"table.likes" = "Tus preferencias";
+"table.hunger.label" = "Hambre";
+"bild.symbol" = "Foto orientativa";
+"example.chickpeas" = "Garbanzos con tomate";
+"example.vegetables" = "Verduras a la plancha";

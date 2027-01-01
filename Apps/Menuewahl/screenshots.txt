@@ -3,17 +3,21 @@
 light
 # Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
 00-leer-am-tisch -shotStage 2 -startTab table
+00-leer-am-tisch-neu -shotStage 2 -seedEmpty YES -shotProfile none -startTab table -lookVariant bold
+00-leer-am-tisch-vegan-neu -shotStage 2 -seedEmpty YES -shotProfile vegan -startTab table -lookVariant bold
 00b-leere-restaurants -shotStage 2 -startTab places
 00c-leere-bilanz -shotStage 2 -startTab record
 01-einstieg -shotStage 0
 01b-frage-ziel -shotStage 0 -shotQuestion 0
 01c-frage-achten -shotStage 0 -shotQuestion 1
 02-am-tisch -shotStage 2 -seedDemo YES
-# „Gedeck“: neue Gestaltung von „Am Tisch“.
+# Neue Gestaltung von „Am Tisch“: die zuletzt gelesene Karte, sonst ein Beispiel.
 02-am-tisch-neu -shotStage 2 -seedDemo YES -lookVariant bold
 02-am-tisch-wenig-neu -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger light
 02-am-tisch-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big
 02-am-tisch-leer-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotProfile none
+02-am-tisch-ein-gericht-neu -shotStage 2 -seedDemo YES -seedBefore YES -lookVariant bold
+02-am-tisch-ohne-bild-neu -shotStage 2 -seedDemo YES -shotSince 30 -lookVariant bold
 02-am-tisch-ohne-gratis-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotFreeLeft 0
 # Karte fotografiert, noch nichts gewählt: neue Gestaltung, zum Vergleich die bisherige.
 02n-noch-nichts-gewaehlt-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold
@@ -49,6 +53,7 @@ g14b-notiz-bestellen-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan 
 07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-am-tisch-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07b-am-tisch-neu-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -lookVariant bold -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07c-am-tisch-leer-neu-groesste-schrift -shotStage 2 -seedEmpty YES -shotProfile none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07p-am-tisch-neu-pl-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -appLanguage pl -AppleLanguages (pl)
 07n-noch-nichts-gewaehlt-gross -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -71,6 +76,7 @@ g13d-sprache-gross -shotStage 2 -seedDemo YES -startTab profile -shotPage langua
 dark
 08-am-tisch-dunkel -shotStage 2 -seedDemo YES
 08-am-tisch-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+08-am-tisch-leer-neu-dunkel -shotStage 2 -seedEmpty YES -shotProfile none -lookVariant bold
 08-am-tisch-gross-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big
 08n-noch-nichts-gewaehlt-dunkel-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold
 d1-einstieg-dunkel -shotStage 0
@@ -136,6 +142,7 @@ l-nl-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage nl -
 l-nl-9-ich -shotStage 2 -seedDemo YES -startTab profile -appLanguage nl -AppleLanguages (nl)
 l-pl-1-am-tisch -shotStage 2 -seedDemo YES -appLanguage pl -AppleLanguages (pl)
 l-pl-1-am-tisch-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big -appLanguage pl -AppleLanguages (pl)
+l-pl-1-am-tisch-leer-neu-pl -shotStage 2 -seedEmpty YES -shotProfile vegan -lookVariant bold -appLanguage pl -AppleLanguages (pl)
 l-pl-1n-noch-nichts-gewaehlt-neu -shotStage 2 -seedDemo YES -shotOpen YES -lookVariant bold -appLanguage pl -AppleLanguages (pl)
 l-pl-3-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -appLanguage pl -AppleLanguages (pl)
 l-pl-3b-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES -appLanguage pl -AppleLanguages (pl)
@@ -147,6 +154,7 @@ klein
 k1-einstieg-klein -shotStage 0
 k2-am-tisch-klein -shotStage 2 -seedDemo YES
 k2-am-tisch-klein-neu -shotStage 2 -seedDemo YES -lookVariant bold
+k2-am-tisch-klein-leer-neu -shotStage 2 -seedEmpty YES -shotProfile none -lookVariant bold
 k2-am-tisch-klein-ohne-gratis-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotFreeLeft 0
 k2-am-tisch-klein-neu-nl -shotStage 2 -seedDemo YES -lookVariant bold -appLanguage nl -AppleLanguages (nl)
 k2-am-tisch-klein-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -appLanguage pl -AppleLanguages (pl)

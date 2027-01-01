@@ -5,6 +5,7 @@ import PhotoCore
 /// Hauptseite „Am Tisch“: Teller nach Hunger wählen, Speisekarte fotografieren.
 struct TableView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.heute) private var heute
     @Environment(\.dynamicTypeSize) private var schriftgrad
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
@@ -13,7 +14,7 @@ struct TableView: View {
     /// Wächst wie ein großer Titel des Systems.
     @ScaledMetric(relativeTo: .largeTitle) private var titelmass: CGFloat = 1
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
-    /// Geöffnete Karte aus „Noch nichts gewählt“. Sie hängt am Stapel, nicht an der Zeile: Die verschwindet, sobald gewählt ist.
+    /// Geöffneter Besuch aus „Noch nichts gewählt“ oder von der Karte. Er hängt am Stapel, nicht an der Zeile: Die verschwindet, sobald gewählt ist.
     @State private var opened: OpenedVisit?
     let onScan: () -> Void
     /// Karte als PDF aus „Dateien“ öffnen.
@@ -23,6 +24,12 @@ struct TableView: View {
     private struct OpenedVisit: Hashable {
         let visit: Visit
         let rank: Int
+    }
+
+    /// Was auf der Karte steht, und der Besuch dazu (`nil` = Beispiel).
+    private struct Karteninhalt {
+        let blatt: Kartenblatt
+        let visit: Visit?
     }
 
     private var hunger: Hunger { Hunger(rawValue: hungerRaw) ?? .normal }
@@ -107,105 +114,107 @@ struct TableView: View {
 
     @ViewBuilder private var boldPage: some View {
         if isLarge {
-            gedeckLargePage
+            kartenseiteGross
         } else if let openDecision, let analysis = openDecision.analysis {
             openPage(openDecision, analysis)
         } else {
-            gedeckPage
+            kartenseite
         }
     }
 
-    private func gedeckTitel(breite: CGFloat) -> some View {
-        let titel: String = T("table.scan.title")
+    /// Letzter Besuch mit lesbarer Karte und sein Inhalt; ohne Besuch das Beispiel.
+    private var karte: Karteninhalt? {
+        for visit in visits {
+            guard let analysis = visit.analysis, analysis.isUsable else { continue }
+            guard let blatt = Kartenblatt.zuletzt(visit, analysis, profile: profile) else { continue }
+            return Karteninhalt(blatt: blatt, visit: visit)
+        }
+        return Kartenblatt.beispiel(profile).map { Karteninhalt(blatt: $0, visit: nil) }
+    }
+
+    private func tagtext(_ blatt: Kartenblatt) -> String {
+        guard let datum = blatt.datum else { return "" }
+        return MenuInsights.dayText(datum, now: max(heute ?? .distantPast, CoreClock.now))
+    }
+
+    private func kartentitel(_ titel: String, breite: CGFloat) -> some View {
         let wunsch: CGFloat = (isSmall ? 28 : 34) * titelmass
-        let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.7)
+        let zeilen: [String] = titel.components(separatedBy: "\n")
+        let groesse: CGFloat = Zeilenmass.groesse(zeilen, wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.6)
         return Text(titel)
             .font(.system(size: groesse, weight: .semibold))
             .tracking(-0.015 * groesse)
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(titel.replacingOccurrences(of: "\n", with: " "))
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Auf einen Blick: Titel, Vorgaben, Allergiesatz, Frage mit drei Antworten, das Gedeck, Knopf, zwei Zeilen. Der letzte Besuch steht unter „Restaurants“.
-    private var gedeckPage: some View {
-        GeometryReader { geo in
+    /// Titel, die zuletzt gelesene Karte (oder ein Beispiel) auf dem Tuch, Allergiesatz, Knopf, Vorlieben, Hunger, PDF und Gratis-Karten.
+    private var kartenseite: some View {
+        let inhalt: Karteninhalt? = karte
+        return GeometryReader { geo in
             ScrollView {
-                Gedeckseite(ausschnitt: geo.size.height) {
-                    gedeckKopf(breite: geo.size.width - 48)
+                Tischseite(ausschnitt: geo.size.height) {
+                    kartentitel(inhalt?.blatt.titel ?? T("table.example.title"), breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
-                        .padding(.top, isSmall ? 12 : 6)
-                        .padding(.bottom, isSmall ? 10 : 14)
-                    Gedeck(hunger: hunger, onChoose: choose)
+                        .padding(.top, isSmall ? 4 : 6)
+                        .padding(.bottom, isSmall ? 8 : 12)
+                    kartenknopf(inhalt, seitenbreite: geo.size.width)
+                    allergiesatzZeile
+                        .padding(.horizontal, 24)
+                        .padding(.top, isSmall ? 10 : 12)
+                        .padding(.bottom, isSmall ? 8 : 10)
                     scanButton(T("scan.button"))
                         .padding(.horizontal, 24)
-                        .padding(.top, isSmall ? 14 : 18)
+                        .padding(.bottom, 4)
                     if isSmall {
-                        kurzeZeilen.padding(.horizontal, 24).padding(.top, 8)
-                    } else {
-                        pdfZeile.padding(.horizontal, 24)
-                        if !core.purchases.hasAccess {
-                            gratisZeile
-                                .overlay(alignment: .top) { Haarlinie() }
-                                .padding(.horizontal, 24)
+                        HStack(alignment: .top, spacing: 16) {
+                            vorliebenZelle
+                            hungerZelle.fixedSize(horizontal: true, vertical: false)
                         }
+                        .padding(.horizontal, 24)
+                    } else {
+                        vorliebenZelle.padding(.horizontal, 24)
+                        hungerZeile.overlay(alignment: .top) { Haarlinie() }.padding(.horizontal, 24)
                     }
+                    pdfUndGratis.overlay(alignment: .top) { Haarlinie() }.padding(.horizontal, 24)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
         }
     }
 
-    private func gedeckKopf(breite: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            gedeckTitel(breite: breite).padding(.bottom, isSmall ? 6 : 10)
-            Button(action: onShowProfile) {
-                ViewThatFits(in: .horizontal) {
-                    vorgabenzeile(.body, einzeilig: true)
-                    vorgabenzeile(.subheadline, einzeilig: true)
-                    vorgabenzeile(.body, einzeilig: false)
-                }
-                .foregroundStyle(Farbe.tinte)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .contentShape(Rectangle())
+    /// Die Karte des letzten Besuchs öffnet ihn; das Beispiel ist nur zum Ansehen.
+    @ViewBuilder private func kartenknopf(_ inhalt: Karteninhalt?, seitenbreite: CGFloat) -> some View {
+        if let inhalt {
+            let tag: String = tagtext(inhalt.blatt)
+            let masse = Kartenmasse.fuer(hoehe: UIScreen.main.bounds.height)
+            let ansicht = KartenblattView(blatt: inhalt.blatt, tag: tag, masse: masse, seitenbreite: seitenbreite)
+            if let visit = inhalt.visit {
+                Button { opened = OpenedVisit(visit: visit, rank: inhalt.blatt.gericht.rank) } label: { ansicht }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(inhalt.blatt.vorgelesen(tag: tag))
+                    .accessibilityIdentifier("table.card")
+            } else {
+                ansicht
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(inhalt.blatt.vorgelesen(tag: tag))
             }
-            .buttonStyle(.plain)
-            // Das Ziel steht nicht in der Zeile, wird aber vorgelesen; geändert wird beides auf derselben Seite.
-            .accessibilityLabel(zielUndVorgaben + ", " + T("table.edit"))
-            .accessibilityIdentifier("table.limits")
-            .padding(.bottom, isSmall ? 6 : 10)
-            // Wenn es geht in einer Zeile, sonst ganz und umbrochen, nie gekürzt.
-            ViewThatFits(in: .horizontal) {
-                allergiezeile(.body)
-                allergiezeile(.subheadline)
-                Warnzeile(text: T("profile.ask"))
-            }
-            Text(T("hunger.frage"))
-                .font((isSmall ? Font.body : Font.title3).weight(.semibold))
-                .foregroundStyle(Farbe.tinte)
-                .padding(.top, isSmall ? 12 : 20)
-                .padding(.bottom, isSmall ? 6 : 10)
-                .accessibilityAddTraits(.isHeader)
-            Hungerwahl(hunger: hunger, breite: breite, onChoose: choose)
+        } else {
+            Tischtuch().frame(minHeight: 200)
         }
     }
 
-    /// Was wegbleiben soll und dicht daneben „Ändern“. Nie gekürzt: Passt es nicht in eine Zeile, bricht es um.
-    private func vorgabenzeile(_ stil: Font.TextStyle, einzeilig: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(vorgabenText)
-                .fontWeight(.semibold)
-                .multilineTextAlignment(.leading)
-                .lineLimit(einzeilig ? 1 : nil)
-                .fixedSize(horizontal: einzeilig, vertical: true)
-            Spacer(minLength: 0)
-            Text(T("table.edit")).underline().fixedSize()
+    /// Wenn es geht in einer Zeile, sonst ganz und umbrochen, nie gekürzt.
+    private var allergiesatzZeile: some View {
+        ViewThatFits(in: .horizontal) {
+            allergiezeile(.body)
+            allergiezeile(.subheadline)
+            Warnzeile(text: T("profile.ask"))
         }
-        .font(.system(stil))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func allergiezeile(_ stil: Font.TextStyle) -> some View {
@@ -226,6 +235,72 @@ struct TableView: View {
         vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
     }
 
+    /// „Deine Vorlieben“ und darunter, was gilt. Auf dem kleinen iPhone steht daneben der Hunger, dann trägt der Pfeil das „Ändern“.
+    private var vorliebenZelle: some View {
+        Button(action: onShowProfile) {
+            HStack(spacing: 8) {
+                beschriftet(T("table.likes"), vorgabenText)
+                Spacer(minLength: 0)
+                if !isSmall { Text(T("table.edit")).font(.body).foregroundStyle(Farbe.tinte).fixedSize() }
+                Pfeil()
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("table.likes") + ": " + zielUndVorgaben + ", " + T("table.edit"))
+        .accessibilityIdentifier("table.limits")
+    }
+
+    /// Kleine Beschriftung über dem Wert; der Wert bricht um und wird nie gekürzt.
+    private func beschriftet(_ titel: String, _ wert: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(titel).font(.footnote).foregroundStyle(Farbe.neben)
+            Text(wert).font(isSmall ? .subheadline : .body).foregroundStyle(Farbe.tinte)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 5)
+    }
+
+    private func hungerMenue<Inhalt: View>(@ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        Menu {
+            Picker(T("table.hunger"), selection: $hungerRaw) {
+                ForEach(Hunger.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            inhalt()
+        }
+        .accessibilityLabel(T("table.hunger.a11y", hunger.title))
+        .accessibilityIdentifier("table.hunger")
+    }
+
+    private var hungerZelle: some View {
+        hungerMenue {
+            HStack(spacing: 8) {
+                beschriftet(T("table.hunger.label"), hunger.tellerwort)
+                Pfeil(symbol: "chevron.down")
+            }
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+    }
+
+    private var hungerZeile: some View {
+        hungerMenue {
+            HStack(spacing: 8) {
+                Text(T("table.hunger.label"))
+                Spacer(minLength: 8)
+                Text(hunger.tellerwort)
+                Pfeil(symbol: "chevron.down")
+            }
+            .font(.body)
+            .foregroundStyle(Farbe.tinte)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .contentShape(Rectangle())
+        }
+    }
+
     private var gratisUebrig: Int { ScreenshotSupport.freeLeft ?? core.gate.freeScansLeft }
 
     private var pdfZeile: some View {
@@ -240,8 +315,8 @@ struct TableView: View {
             .accessibilityIdentifier("table.free")
     }
 
-    /// Kleines iPhone: PDF und Gratis-Karten als zwei kurze Knöpfe nebeneinander; passt das nicht, untereinander.
-    @ViewBuilder private var kurzeZeilen: some View {
+    /// PDF links, Gratis-Karten rechts; passt das nicht nebeneinander, untereinander.
+    @ViewBuilder private var pdfUndGratis: some View {
         if core.purchases.hasAccess {
             pdfZeile
         } else {
@@ -260,7 +335,7 @@ struct TableView: View {
     private func kurzeKnoepfe(_ stil: Font.TextStyle) -> some View {
         HStack(spacing: 0) {
             kurzerKnopf(T("table.pdf.short"), T("table.pdf"), id: "table.pdf", stil: stil, action: onPDF)
-            Spacer(minLength: 8)
+            Spacer(minLength: 20)
             kurzerKnopf(MenuInsights.freeTextShort(gratisUebrig), MenuInsights.freeText(gratisUebrig), id: "table.free", stil: stil) {
                 core.isPaywallPresented = true
             }
@@ -270,51 +345,34 @@ struct TableView: View {
     private func kurzerKnopf(_ text: String, _ vorgelesen: String, id: String, stil: Font.TextStyle,
                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 5) {
-                Text(text)
-                    .font(.system(stil, weight: .medium))
-                    .foregroundStyle(Farbe.tinte)
-                    .lineLimit(1)
-                    .fixedSize()
+            HStack(spacing: 8) {
+                Text(text).font(.system(stil)).foregroundStyle(Farbe.tinte).lineLimit(1).fixedSize()
                 Pfeil()
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(Farbe.flaeche, in: Capsule())
-            .overlay { Capsule().strokeBorder(Farbe.ring, lineWidth: 1) }
-            .contentShape(Capsule())
+            .frame(minHeight: 46)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(vorgelesen)
         .accessibilityIdentifier(id)
     }
 
-    /// Größte Schrift: die drei Stufen als Liste, dann der Allergiesatz in voller Größe, danach erst Vorgaben und Zeilen.
-    private var gedeckLargePage: some View {
-        ScrollView {
+    /// Größte Schrift: die Karte nur in Worten, dann der Allergiesatz in voller Größe, danach erst Vorlieben, Hunger und die übrigen Zeilen.
+    private var kartenseiteGross: some View {
+        let inhalt: Karteninhalt? = karte
+        let titel: String = inhalt?.blatt.titel ?? T("table.example.title")
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Seitentitel(titel: T("table.scan.title"))
+                Seitentitel(titel: titel.replacingOccurrences(of: "\n", with: " "))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(.horizontal, 20)
                     .padding(.vertical, 8)
-                // Auf dem kleinen iPhone geht die Wahl vor dem Bild.
-                if !isSmall { GedeckKlein(hunger: hunger) }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("hunger.frage")).font(.body.weight(.semibold)).padding(.vertical, 8)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(Hunger.allCases) { stufe in
-                        Haarlinie()
-                        hungerRow(stufe, wort: stufe.tellerwort)
-                    }
-                    Haarlinie()
-                    allergieGross.padding(.vertical, 20)
-                    grosseZeilen.dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                }
-                .foregroundStyle(Farbe.tinte)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                if let inhalt { karteGross(inhalt).padding(.top, 4) }
+                allergieGross.padding(.vertical, 20)
+                grosseZeilen.dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
+            .foregroundStyle(Farbe.tinte)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
         }
         // Bildschirmfoto der unteren Hälfte (`-shotEnd YES`).
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotEnd") ? .bottom : .top)
@@ -324,6 +382,19 @@ struct TableView: View {
                 .padding(.vertical, 10)
                 .background(Farbe.grund)
                 .weicheOberkante()
+        }
+    }
+
+    @ViewBuilder private func karteGross(_ inhalt: Karteninhalt) -> some View {
+        let tag: String = tagtext(inhalt.blatt)
+        if let visit = inhalt.visit {
+            Button { opened = OpenedVisit(visit: visit, rank: inhalt.blatt.gericht.rank) } label: { KartenblattGross(blatt: inhalt.blatt, tag: tag) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(inhalt.blatt.vorgelesen(tag: tag))
+        } else {
+            KartenblattGross(blatt: inhalt.blatt, tag: tag)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(inhalt.blatt.vorgelesen(tag: tag))
         }
     }
 
@@ -338,8 +409,10 @@ struct TableView: View {
     private var grosseZeilen: some View {
         VStack(spacing: 0) {
             Haarlinie()
-            Button(action: onShowProfile) { Zeile(titel: zielUndVorgaben, wert: T("table.edit"), wertIstAktion: true, pfeil: false) }
+            Button(action: onShowProfile) { Zeile(titel: T("table.likes") + ": " + zielUndVorgaben, wert: T("table.edit"), wertIstAktion: true, pfeil: false) }
                 .accessibilityIdentifier("table.limits")
+            Haarlinie()
+            hungerMenu
             Haarlinie()
             pdfZeile
             if let openDecision {
@@ -382,14 +455,7 @@ struct TableView: View {
 
     /// Ohne die Teller bleibt der Hunger für die nächste Karte hier einstellbar.
     private var hungerMenu: some View {
-        Menu {
-            Picker(T("table.hunger"), selection: $hungerRaw) {
-                ForEach(Hunger.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-        } label: {
-            Zeile(titel: T("table.hunger.a11y", hunger.title), wert: T("table.edit"), wertIstAktion: true, pfeil: false)
-        }
-        .accessibilityIdentifier("table.hunger")
+        hungerMenue { Zeile(titel: T("table.hunger.a11y", hunger.title), wert: T("table.edit"), wertIstAktion: true, pfeil: false) }
     }
 
     // MARK: Teller nebeneinander (bisherige Gestaltung)

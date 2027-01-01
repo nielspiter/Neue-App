@@ -161,11 +161,12 @@ enum ScreenshotSupport {
     }
 
     /// Profil der Beispielperson (nur Bildschirmfotos).
-    /// `-shotProfile none` ohne Einschränkung, `-shotProfile pork` kein Schwein.
+    /// `-shotProfile none` ohne Einschränkung, `-shotProfile pork` kein Schwein, `-shotProfile vegan` vegan und ohne Nüsse.
     static var person: DinerProfile {
         switch UserDefaults.standard.string(forKey: "shotProfile") {
         case "none": return DinerProfile(goal: .lighter, restrictions: [])
         case "pork": return DinerProfile(goal: .lighter, restrictions: [.pork])
+        case "vegan": return DinerProfile(goal: .balanced, restrictions: [.vegan, .nuts])
         default: return DinerProfile(goal: .lighter, restrictions: [.nuts], dislikes: [T("demo.mushrooms")])
         }
     }
@@ -180,9 +181,12 @@ enum ScreenshotSupport {
         return copy
     }
 
-    /// Vor der ersten Ansicht: Das Profil der Beispielperson ersetzt das eigene (`-seedDemo YES`).
+    /// Vor der ersten Ansicht: Das Profil der Beispielperson ersetzt das eigene (`-seedDemo YES`; bei leeren Seiten
+    /// `-seedEmpty YES` nur zusammen mit `-shotProfile`).
     static func seedProfileIfRequested() {
-        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        let defaults = UserDefaults.standard
+        let isEmptyWithProfile = defaults.bool(forKey: "seedEmpty") && defaults.string(forKey: "shotProfile") != nil
+        guard defaults.bool(forKey: "seedDemo") || isEmptyWithProfile else { return }
         var answers = OnboardingStore.load()
         person.apply(to: &answers)
         OnboardingStore.save(answers)
@@ -203,7 +207,9 @@ enum ScreenshotSupport {
         try? context.deleteEach(Visit.self)
         badges.reset()
         let isOpen = defaults.bool(forKey: "shotOpen")
-        for sample in samples(trattoria: trattoria) where !(defaults.bool(forKey: "seedBefore") && sample.daysAgo == 0) {
+        // `-shotSince 30`: nur Besuche, die mindestens so viele Tage her sind (letzte Karte ohne passendes Bild).
+        let since = defaults.integer(forKey: "shotSince")
+        for sample in samples(trattoria: trattoria) where !(defaults.bool(forKey: "seedBefore") && sample.daysAgo == 0) && sample.daysAgo >= since {
             let isTrattoria = sample.analysis.restaurant.name == trattoria.restaurant.name
             // Nur die Besuche der Trattoria passen zum Beispielbild der Karte.
             let visit = Visit(analysis: sample.analysis, goal: person.goal, photo: isTrattoria ? sampleThumbnail : nil,

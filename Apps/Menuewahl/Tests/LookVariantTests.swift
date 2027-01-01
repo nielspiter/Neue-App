@@ -107,57 +107,99 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    // MARK: Gedeck (neue Gestaltung)
+    // MARK: Die gelesene Karte auf dem Tuch (neue Gestaltung)
 
-    private let gedeckFlaechen = [CGSize(width: 375, height: 204), CGSize(width: 375, height: 250), CGSize(width: 393, height: 270),
-                                  CGSize(width: 420, height: 288), CGSize(width: 440, height: 288)]
+    private let titelschluessel = ["table.example.title", "table.last.best", "table.last.read", "table.last.one"]
 
-    /// Drei deutlich verschieden große Teller, oben und unten Luft, und alles bleibt samt Besteck auf dem Tuch.
-    func testNestedPlatesStayOnTheCloth() {
-        for size in gedeckFlaechen {
-            let masse = Gedeckmasse(size)
-            let big: CGFloat = masse.durchmesser(.big), normal: CGFloat = masse.durchmesser(.normal), light: CGFloat = masse.durchmesser(.light)
-            XCTAssertGreaterThanOrEqual((big - normal) / 2, 22, "\(size)")
-            XCTAssertGreaterThanOrEqual((normal - light) / 2, 22, "\(size)")
-            XCTAssertGreaterThanOrEqual(light, 64, "\(size)")
-            XCTAssertLessThanOrEqual(big + 36, size.height)
-            // Besteck, siehe `Besteck(anteil: 0.7, luft: 7)`: Gabel 0,155 und Messer 0,109 so breit wie hoch, beide etwas nach rechts gerückt.
-            let hoehe: CGFloat = big * 0.7
-            let versatz: CGFloat = hoehe * 0.015
-            XCTAssertGreaterThan(size.width / 2 - big / 2 - 7 - hoehe * 0.155 + versatz, 3, "\(size)")
-            XCTAssertLessThan(size.width / 2 + big / 2 + 7 + hoehe * 0.109 + versatz, size.width - 3, "\(size)")
-        }
-    }
-
-    /// Jede Antwort passt samt Haken in ihr Feld und bleibt auf dem kleinsten iPhone in allen Sprachen gut lesbar.
-    func testHungerAnswersFitInEveryLanguage() {
-        for language in AppLanguageChoice.supported {
-            let woerter: [String] = Hunger.allCases.map { AppLanguageChoice.text("hunger.teller.\($0.rawValue)", language: language) }
-            XCTAssertFalse(woerter.contains { $0.contains("teller.") }, language)
-            XCTAssertEqual(Set(woerter).count, 3, language)
-            XCTAssertFalse(AppLanguageChoice.text("hunger.frage", language: language).contains("frage"), language)
-            XCTAssertGreaterThanOrEqual(Hungerwahl.schrift(woerter, breite: 375 - 48, wunsch: 17), 15, "\(language) \(woerter)")
-            XCTAssertLessThan(Hungerwahl.schrift(woerter, breite: 375 - 48, wunsch: 40), 25, language)
-        }
-    }
-
-    /// Das Tuch gibt nach, damit alles ohne Rollen passt; bei wenig Platz bleibt es groß genug für die Teller.
-    func testClothTakesTheRemainingSpace() {
-        XCTAssertEqual(Gedeckmasse.hoehen([220, 9, 70, 52], ausschnitt: 598), [220, 256, 70, 52])
-        XCTAssertEqual(Gedeckmasse.hoehen([180, 9, 74, 52, 53], ausschnitt: 760), [180, 288, 74, 52, 53])
-        XCTAssertEqual(Gedeckmasse.hoehen([300, 9, 74, 48], ausschnitt: 580), [300, 204, 74, 48])
-        XCTAssertEqual(Gedeckmasse.hoehen([300], ausschnitt: 580), [300])
-    }
-
-    /// Der Titel passt auf dem kleinsten iPhone in eine Zeile.
-    func testTableTitleFitsInEveryLanguage() {
+    /// Der Titel hat in jeder Sprache genau zwei Zeilen und passt auf dem kleinsten iPhone.
+    func testTitlesAreTwoLinesInEveryLanguage() {
         let breite: CGFloat = (375 - 48) * 0.94
         for language in AppLanguageChoice.supported {
-            let titel: String = AppLanguageChoice.text("table.scan.title", language: language)
-            let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: 28, breite: breite, kleinste: 28 * 0.7)
-            let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
-            XCTAssertLessThanOrEqual((titel as NSString).size(withAttributes: [.font: schrift]).width, 375 - 48, "\(language) \(titel)")
+            for key in titelschluessel {
+                let titel: String = AppLanguageChoice.text(key, language: language).replacingOccurrences(of: "%d", with: "128")
+                let zeilen: [String] = titel.components(separatedBy: "\n")
+                XCTAssertEqual(zeilen.count, 2, "\(language) \(key)")
+                XCTAssertGreaterThanOrEqual(Zeilenmass.groesse(zeilen, wunsch: 28, breite: breite), 22, "\(language) \(titel)")
+            }
         }
+    }
+
+    func testNeighboursOnTheCard() {
+        let karte: [String] = (0..<12).map { "G\($0)" }
+        let mitte = Kartenblatt.nachbarn(karte, stelle: 2, zeilen: 4)
+        XCTAssertEqual(mitte, Kartenblatt.Nachbarn(vorher: ["G0", "G1"], nachher: ["G3", "G4"], weitere: 7))
+        XCTAssertEqual(Kartenblatt.nachbarn(karte, stelle: 0, zeilen: 2), Kartenblatt.Nachbarn(vorher: [], nachher: ["G1", "G2"], weitere: 9))
+        XCTAssertEqual(Kartenblatt.nachbarn(karte, stelle: 11, zeilen: 2), Kartenblatt.Nachbarn(vorher: ["G9", "G10"], nachher: [], weitere: 9))
+        XCTAssertEqual(Kartenblatt.nachbarn(["A"], stelle: 0, zeilen: 4), Kartenblatt.Nachbarn(vorher: [], nachher: [], weitere: 0))
+        // „und 1 weitere“ gibt es nicht.
+        XCTAssertEqual(Kartenblatt.nachbarn(["A", "B", "C", "D"], stelle: 0, zeilen: 2).nachher, ["B", "C", "D"])
+    }
+
+    /// Nachfrage und Urteil stehen getrennt, und die Nachfrage nennt, wonach zu fragen ist.
+    func testLastMenuAsksForTheAllergyByName() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo()
+        let visit = Visit(analysis: analysis, goal: .lighter, photo: nil, askedAllergies: [.nuts])
+        container.mainContext.insert(visit)
+        let nuts = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [.nuts])))
+        XCTAssertFalse(nuts.istBeispiel)
+        XCTAssertEqual(nuts.nachfrage, T("table.ask", Restriction.nuts.short))
+        XCTAssertEqual(nuts.urteil, T("table.fit.goal"))
+        XCTAssertFalse(nuts.zeigtHaken)
+        XCTAssertEqual(nuts.titel, T("table.last.best", 12))
+        XCTAssertEqual(nuts.namen[nuts.stelle], analysis.top[0].originalName)
+
+        let frei = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [])))
+        XCTAssertNil(frei.nachfrage)
+        XCTAssertEqual(frei.urteil, T("fit.great"))
+        XCTAssertTrue(frei.zeigtHaken)
+
+        // Nach dem Besuch vegan geworden: kein Lob und kein „passte am besten“ mehr.
+        let vegan = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [.vegan])))
+        XCTAssertNotNil(vegan.einwand)
+        XCTAssertNil(vegan.urteil)
+        XCTAssertNil(vegan.bild)
+        XCTAssertEqual(vegan.titel, T("table.last.read", 12))
+    }
+
+    func testSingleDishHasItsOwnTitle() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var analysis = try demo()
+        analysis.top = [analysis.top[0]]
+        analysis.dishesRead = [analysis.top[0].originalName]
+        let visit = Visit(analysis: analysis, goal: .lighter, photo: nil)
+        container.mainContext.insert(visit)
+        let blatt = try XCTUnwrap(Kartenblatt.zuletzt(visit, analysis, profile: DinerProfile(goal: .lighter, restrictions: [])))
+        XCTAssertEqual(blatt.titel, T("table.last.one"))
+        XCTAssertEqual(blatt.nachbarn(4), Kartenblatt.Nachbarn(vorher: [], nachher: [], weitere: 0))
+    }
+
+    /// Das Beispiel widerspricht keiner Angabe, und wonach zu fragen ist, steht auch dort.
+    func testExampleFitsEveryProfile() throws {
+        let demo = try demo()
+        var profile: [DinerProfile] = Restriction.allCases.map { DinerProfile(goal: .balanced, restrictions: [$0]) }
+        profile.append(DinerProfile(goal: .lighter, restrictions: [.vegan, .gluten, .nuts, .celery]))
+        profile.append(DinerProfile(goal: .lighter, restrictions: [.vegan], dislikes: [T("bild.curry")]))
+        for person in profile {
+            let blatt = try XCTUnwrap(Kartenblatt.beispiel(person))
+            XCTAssertTrue(blatt.istBeispiel)
+            XCTAssertEqual(blatt.titel, T("table.example.title"))
+            XCTAssertNil(demo.objection(to: blatt.gericht, profile: person), "\(person.restrictions) \(blatt.gericht.dish)")
+            XCTAssertEqual(blatt.nachfrage, T("table.ask", person.allergyText))
+        }
+        let vegan = try XCTUnwrap(Kartenblatt.beispiel(DinerProfile(goal: .balanced, restrictions: [.vegan])))
+        XCTAssertEqual(vegan.bild, .curry)
+        let muskeln = try XCTUnwrap(Kartenblatt.beispiel(DinerProfile(goal: .muscle, restrictions: [])))
+        XCTAssertEqual(muskeln.gericht.protein, "high")
+        XCTAssertNil(muskeln.nachfrage)
+    }
+
+    /// Das Tuch nimmt freien Platz, aber nicht beliebig viel, und wird nie niedriger als die Karte.
+    func testClothTakesSomeOfTheRemainingSpace() {
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 500), [80, 320, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700), [80, 360, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 400), [80, 300, 100])
+        XCTAssertEqual(Tischseite.hoehen([300], ausschnitt: 400), [300])
     }
 
     func testShortFreeText() {

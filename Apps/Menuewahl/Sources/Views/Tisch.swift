@@ -17,6 +17,8 @@ enum Farbe {
     /// Schrift auf den Karten; sie sind auf jeder Seite weiß, auch im Dunkeln.
     static let schwarz = Color(hex: 0x14151A)
     static let grauAufWeiss = Color(hex: 0x626875)
+    /// Kleine graue Schrift auf der gelesenen Karte: dunkler, Kontrast über 8 zu 1.
+    static let kartengrau = Color(hex: 0x4A4F5B)
     static let schatten = Color(hex: 0x14161E)
 
     static func dynamisch(_ hell: UInt32, _ dunkel: UInt32) -> Color {
@@ -269,14 +271,10 @@ struct Wahlkreis: View {
 /// Gabel links und Messer rechts neben einem Teller, in natürlicher Größe dazu.
 struct Besteck: View {
     let durchmesser: CGFloat
-    /// Höhe im Verhältnis zum Teller.
-    var anteil: CGFloat = 0.86
-    /// Fester Abstand zum Teller; ohne Angabe wächst er mit.
-    var luft: CGFloat?
 
-    private var hoehe: CGFloat { durchmesser * anteil }
+    private var hoehe: CGFloat { durchmesser * 0.86 }
     /// Neben dem Ring des gewählten Tellers bleibt Luft.
-    private var abstand: CGFloat { luft ?? max(durchmesser * 0.045, 9) }
+    private var abstand: CGFloat { max(durchmesser * 0.045, 9) }
     /// Der schmale Gabelstiel steht weiter vom Teller weg als das gerade Messer. Beides etwas nach rechts gerückt,
     /// ist die engste Stelle auf beiden Seiten gleich weit vom Auswahlring entfernt (an den Bildern gemessen).
     private var ausgleich: CGFloat { hoehe * 0.015 }
