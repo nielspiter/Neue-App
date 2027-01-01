@@ -134,7 +134,7 @@
 "paywall.renewsLine" = "%@, renouvellement automatique";
 "plan.exam" = "Examen";
 "plan.exam.none" = "pas de date";
-"plan.forecast" = "À découvrir ces prochains jours";
+"plan.forecast" = "Ce qui sera masqué";
 "plan.how" = "Ce que vous savez n'est masqué à nouveau qu'après quelques jours. Le reste revient tout de suite.";
 "plan.minutes" = "Chaque jour";
 "plan.phase.collect" = "Rassembler les cours";
@@ -351,9 +351,9 @@
 "pdf.error.locked" = "Ce PDF est protégé par un mot de passe. Enregistrez-le sans mot de passe et réessayez.";
 "start.standing" = "Sûr à la dernière réponse";
 "learn.source.pdf" = "PDF page %d · %@";
-"learn.source.pdf.photo" = "Voir la page %d de ton PDF";
-"result.unplaced" = "%d propositions sans passage dans ton cours ne sont pas retenues. Tu peux les reprendre plus bas.";
-"result.unplaced.one" = "%d proposition sans passage dans ton cours n’est pas retenue. Tu peux la reprendre plus bas.";
+"learn.source.pdf.photo" = "Voir la page %d de votre PDF";
+"result.unplaced" = "%d propositions sans passage dans votre cours ne sont pas retenues. Vous pouvez les reprendre plus bas.";
+"result.unplaced.one" = "%d proposition sans passage dans votre cours n’est pas retenue. Vous pouvez la reprendre plus bas.";
 "strike.mode" = "Exclure des réponses";
 "strike.mode.done" = "Terminer l’exclusion";
 "undo.card" = "Fiche supprimée";

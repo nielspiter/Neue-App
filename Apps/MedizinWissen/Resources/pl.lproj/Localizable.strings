@@ -237,7 +237,7 @@
 "result.questions.n.one" = "przypadki: %d";
 "result.restore" = "Przywróć";
 "result.retake" = "Inne zdjęcie";
-"result.save.both" = "Zapisz. %@, %@";
+"result.save.both" = "Zapisz: %@ i %@";
 "result.save.cards" = "Zapisz fiszki (%d)";
 "result.save.cards.one" = "Zapisz fiszki (%d)";
 "result.save.questions" = "Zapisz przypadki (%d)";
@@ -254,7 +254,7 @@
 "sample.a11y" = "Przykład: strona skryptu o cukrzycy, odpowiedzi są zakryte zielonymi paskami";
 "sample.label" = "Przykład: strona z wymyślonego skryptu, po angielsku";
 "scan.button" = "Sfotografuj skrypt";
-"scan.consent" = "Fotografuj tylko materiały, których wolno Ci do tego użyć, nigdy nazwiska ani dane pacjentów. Wybrane strony PDF także trafiają jako obrazy do usługi AI.";
+"scan.consent" = "Fotografuj tylko materiały, których wolno Ci do tego użyć, nigdy nazwisk ani danych pacjentów. Wybrane strony PDF także trafiają jako obrazy do usługi AI.";
 "scan.describe" = "Opcjonalnie: temat lub egzamin (np. „LEK, nerka”)";
 "scan.extra.hint" = "Opcjonalnie: więcej stron, więcej fiszek";
 "scan.extra.page2" = "Teraz strona 2";
@@ -351,9 +351,9 @@
 "pdf.error.locked" = "Ten plik PDF jest chroniony hasłem. Zapisz go bez hasła i spróbuj ponownie.";
 "start.standing" = "Ostatnio na pewno";
 "learn.source.pdf" = "PDF strona %d · %@";
-"learn.source.pdf.photo" = "Zobacz stronę %d z twojego PDF";
-"result.unplaced" = "Propozycje bez miejsca w twoich notatkach: %d. Nie są wybrane, niżej możesz je przywrócić.";
-"result.unplaced.one" = "Propozycje bez miejsca w twoich notatkach: %d. Nie jest wybrana, niżej możesz ją przywrócić.";
+"learn.source.pdf.photo" = "Zobacz stronę %d z Twojego PDF";
+"result.unplaced" = "Propozycje bez miejsca w Twoich notatkach: %d. Nie są wybrane, niżej możesz je przywrócić.";
+"result.unplaced.one" = "Propozycje bez miejsca w Twoich notatkach: %d. Nie jest wybrana, niżej możesz ją przywrócić.";
 "strike.mode" = "Wykluczaj odpowiedzi";
 "strike.mode.done" = "Zakończ wykluczanie";
 "undo.card" = "Fiszka usunięta";
