@@ -413,6 +413,18 @@ extension SavedRoom {
         return list
     }
 
+    /// Gelöscht, während etwas noch lud: Der Raum lässt sich nicht mehr beschreiben.
+    var isGone: Bool { isDeleted || modelContext == nil }
+
+    /// Erstes Foto oder Foto vom fertigen Raum. Ein Bild aus der Cloud lädt manchmal lange; ist der Raum inzwischen gelöscht, passiert nichts.
+    @discardableResult
+    func attach(photo data: Data, isAfter: Bool) -> Bool {
+        guard !isGone else { return false }
+        if isAfter { afterPhoto = data } else { photo = data }
+        editedAt = Date()
+        return true
+    }
+
     /// Neues Foto vom Stand der Arbeit. Die Farbprobe lag auf dem alten Foto und entfällt; Farbton und Liter bleiben am Schritt stehen.
     /// `keepsSpots`: Das Foto zeigt denselben Ausschnitt, die Nummern sitzen also weiter richtig.
     func updateProgress(photo data: Data, keepsSpots: Bool = true) {

@@ -235,8 +235,7 @@ struct RoomDetailView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("room.photo.add")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
                 PhotoButtons { data in
-                    room.photo = data
-                    room.editedAt = .now
+                    guard room.attach(photo: data, isAfter: false) else { return }
                     saveChanges()
                 }
             }
@@ -340,8 +339,7 @@ struct RoomDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             PhotoButtons(ghost: room.photoImage) { data in
-                room.afterPhoto = data
-                room.editedAt = .now
+                guard room.attach(photo: data, isAfter: true) else { return }
                 removedAfter = nil
                 if room.isFinished {
                     room.finishedAt = .now
