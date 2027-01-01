@@ -127,16 +127,36 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Wie im Entwurf: Jedes Schild sitzt auf der eigenen Linie, das neueste rechts unten.
-    func testSampleSignsSitOnTheirLines() {
+    /// Die Schilder verdecken weder Fleck noch Linie; das neueste steht unten.
+    func testSampleSignsStandBesideTheSpot() {
         for (frame, top) in [(CGSize(width: 420, height: 468), CGFloat(62)), (CGSize(width: 375, height: 245), 20)] {
             let outlines = [DemoOutline.corner[1], DemoOutline.corner[2]]
             let plan = self.plan(outlines, frame: frame, top: top)
             XCTAssertTrue(PhotoFit.covers(plan.photo, frame), "Foto füllt die Fläche")
-            for (outline, label) in zip(outlines, plan.labels) {
-                XCTAssertTrue(outline.samples(in: plan.photo).contains { label.contains($0) }, "\(frame): \(label)")
+            for outline in outlines {
+                let path = outline.path(in: plan.photo)
+                for label in plan.labels {
+                    XCTAssertFalse(outline.samples(in: plan.photo).contains { label.contains($0) }, "\(frame): \(label)")
+                    XCTAssertFalse(path.contains(CGPoint(x: label.midX, y: label.midY)), "\(frame): \(label)")
+                }
             }
             XCTAssertGreaterThan(plan.labels[1].minY, plan.labels[0].maxY)
+        }
+    }
+
+    /// Ein kleiner Fleck wird herangeholt, bleibt aber mit Luft unter der Uhr, und die Schilder stehen frei daneben.
+    func testASmallSpotIsShownCloser() {
+        let small = DemoOutline.corner[1]
+        for (frame, top, least) in [(CGSize(width: 420, height: 460), CGFloat(62), CGFloat(220)), (CGSize(width: 375, height: 245), 20, 125)] {
+            for outlines in [[small], [small, moved(small, x: 0.001, y: 0.001)]] {
+                let plan = self.plan(outlines, frame: frame, top: top)
+                let line: [CGPoint] = small.samples(in: plan.photo)
+                let box = Outline(points: line, aspect: 1).bounds
+                XCTAssertGreaterThan(box.height, least, "\(frame)")
+                XCTAssertGreaterThan(box.minY, top + 20, "\(frame)")
+                XCTAssertTrue(PhotoFit.covers(plan.photo, frame))
+                for label in plan.labels { XCTAssertFalse(line.contains { label.contains($0) }, "\(frame): \(label)") }
+            }
         }
     }
 

@@ -21,7 +21,7 @@ enum RingPick {
     }
 }
 
-/// Lage von Foto, Kringeln und Daten: Jedes Datum sitzt als Schild auf der eigenen Linie.
+/// Lage von Foto, Kringeln und Daten: Die Schilder stehen neben dem Fleck; nur wo dafür kein Platz ist, auf der eigenen Linie.
 struct RingPlan {
     /// Lage des ganzen Fotos; es ist meist größer als die Fläche.
     let photo: CGRect
@@ -35,8 +35,13 @@ struct RingPlan {
     /// So weit reicht ein Schild über seine Linie.
     private static let overlap: CGFloat = 8
     private static let side: CGFloat = 14
-    /// Der Fleck wird höchstens auf das 1,8-Fache herangeholt.
+    /// Ein großer Fleck wird höchstens auf das 1,8-Fache herangeholt.
     private static let zoom: CGFloat = 1.8
+    /// Ein kleiner bis auf das 2,8-Fache, damit nicht fast nur leere Wand zu sehen ist; er füllt dann höchstens diesen Teil des Platzes.
+    private static let closeZoom: CGFloat = 2.8
+    private static let closeShare: CGFloat = 0.72
+    /// Abstand der Schilder zum Kringel.
+    private static let beside: CGFloat = 8
 
     /// - Parameters:
     ///   - top: Höhe unter Uhr und Akku; dort liegt kein Schild.
@@ -48,24 +53,26 @@ struct RingPlan {
             return
         }
         let focus: CGRect = rings.dropFirst().reduce(rings[0].outline.bounds) { $0.union($1.outline.bounds) }
-        let area: CGRect = Self.place(image: image, frame: frame, top: top, focus: focus)
-        let curves: [[CGPoint]] = rings.map { $0.outline.samples(in: area) }
         let sizes: [CGSize] = rings.map { ring in
             let text: CGSize = measure(ring)
             return CGSize(width: text.width + 2 * Self.labelPadding.width, height: text.height + 2 * Self.labelPadding.height)
         }
+        let widest: CGFloat = sizes.map(\.width).max() ?? 0
+        let area: CGRect = Self.place(image: image, frame: frame, top: top, focus: focus, label: widest)
+        let curves: [[CGPoint]] = rings.map { $0.outline.samples(in: area) }
         self.photo = area
-        self.labels = Self.signs(curves, sizes: sizes, frame: frame, top: top)
+        self.labels = Self.outside(curves, sizes: sizes, frame: frame, top: top) ?? Self.signs(curves, sizes: sizes, frame: frame, top: top)
     }
 
-    /// Foto so, dass alle Kringel ganz zu sehen sind, etwas links der Mitte: Rechts ist dann Platz für die Schilder.
-    private static func place(image: CGSize, frame: CGSize, top: CGFloat, focus: CGRect) -> CGRect {
-        let above: CGFloat = top + 8, below: CGFloat = 20
+    /// Foto so, dass alle Kringel ganz und mit Luft unter der Uhr zu sehen sind, etwas links der Mitte: Rechts ist dann Platz für die Schilder.
+    private static func place(image: CGSize, frame: CGSize, top: CGFloat, focus: CGRect, label: CGFloat) -> CGRect {
+        let above: CGFloat = top + 24, below: CGFloat = 20
         let fill: CGFloat = max(frame.width / image.width, frame.height / image.height)
         let wide: CGFloat = max(0.001, focus.width * image.width), tall: CGFloat = max(0.001, focus.height * image.height)
         let byWidth: CGFloat = max(60, frame.width - 2 * side) / wide
         let byHeight: CGFloat = max(60, frame.height - above - below) / tall
-        var scale: CGFloat = min(byWidth, byHeight, fill * zoom)
+        let close: CGFloat = min(fill * closeZoom, min(byWidth, byHeight) * closeShare)
+        var scale: CGFloat = min(byWidth, byHeight, max(fill * zoom, close))
         // Kleiner als die Fläche wird das Foto nur, wenn der Kringel sonst auch ohne Luft ringsum nicht ganz zu sehen wäre.
         if scale < fill {
             let byTightHeight: CGFloat = max(byHeight, (frame.height - top - 16) / tall)
@@ -75,7 +82,8 @@ struct RingPlan {
         let half: CGFloat = wide * scale / 2
         let lowX: CGFloat = side + half
         let highX: CGFloat = max(lowX, frame.width - side - half)
-        let middleX: CGFloat = min(max(frame.width * 0.44, lowX), highX)
+        let besideLabel: CGFloat = frame.width - edge - label - beside - half
+        let middleX: CGFloat = min(max(min(frame.width * 0.44, besideLabel), lowX), highX)
         let middleY: CGFloat = above + (frame.height - above - below) / 2
         let x: CGFloat = shift(middleX - focus.midX * size.width, length: size.width, available: frame.width)
         let y: CGFloat = shift(middleY - focus.midY * size.height, length: size.height, available: frame.height)
@@ -89,6 +97,62 @@ struct RingPlan {
     }
 
     // MARK: Schilder
+
+    /// Alle Schilder neben dem Fleck, das neueste zuletzt: rechts, links, darunter oder darüber. `nil`, wenn nirgends Platz ist.
+    static func outside(_ curves: [[CGPoint]], sizes: [CGSize], frame: CGSize, top: CGFloat) -> [CGRect]? {
+        let points: [CGPoint] = curves.flatMap { $0 }
+        guard !points.isEmpty, !sizes.isEmpty else { return nil }
+        let field = CGRect(x: edge, y: top + 4, width: max(1, frame.width - 2 * edge), height: max(1, frame.height - top - 4 - edge))
+        let box: CGRect = Outline(points: points, aspect: 1).bounds
+        for right in [true, false] {
+            if let found = column(points, box: box, sizes: sizes, field: field, right: right) { return found }
+        }
+        let high: CGFloat = sizes.map(\.height).max() ?? 0
+        for y in [box.maxY + beside, box.minY - beside - high] {
+            if let found = row(y: y, middle: box.midX, sizes: sizes, field: field) { return found }
+        }
+        return nil
+    }
+
+    /// Untereinander neben dem Fleck, jedes so nah, wie die Linien auf seiner Höhe es erlauben.
+    private static func column(_ points: [CGPoint], box: CGRect, sizes: [CGSize], field: CGRect, right: Bool) -> [CGRect]? {
+        let heights: CGFloat = sizes.map(\.height).reduce(0, +)
+        let total: CGFloat = heights + gap * CGFloat(sizes.count - 1)
+        guard total <= field.height else { return nil }
+        var y: CGFloat = min(max(box.midY - total / 2, field.minY), field.maxY - total)
+        var found: [CGRect] = []
+        for size in sizes {
+            let low: CGFloat = y - beside, high: CGFloat = y + size.height + beside
+            let level: [CGFloat] = points.filter { $0.y >= low && $0.y <= high }.map(\.x)
+            let x: CGFloat
+            if right {
+                x = (level.max() ?? box.midX) + beside
+            } else {
+                x = (level.min() ?? box.midX) - beside - size.width
+            }
+            let rect = CGRect(x: x, y: y, width: size.width, height: size.height)
+            guard field.insetBy(dx: -0.01, dy: -0.01).contains(rect) else { return nil }
+            found.append(rect)
+            y += size.height + gap
+        }
+        return found
+    }
+
+    /// Nebeneinander unter oder über dem Fleck.
+    private static func row(y: CGFloat, middle: CGFloat, sizes: [CGSize], field: CGRect) -> [CGRect]? {
+        let widths: CGFloat = sizes.map(\.width).reduce(0, +)
+        let total: CGFloat = widths + gap * CGFloat(sizes.count - 1)
+        guard total <= field.width else { return nil }
+        var x: CGFloat = min(max(middle - total / 2, field.minX), field.maxX - total)
+        var found: [CGRect] = []
+        for size in sizes {
+            let rect = CGRect(x: x, y: y, width: size.width, height: size.height)
+            guard field.insetBy(dx: -0.01, dy: -0.01).contains(rect) else { return nil }
+            found.append(rect)
+            x += size.width + gap
+        }
+        return found
+    }
 
     /// Ein Schild je Linie, das neueste zuerst: bevorzugt rechts an der Linie, nie über einem anderen Schild und nie aus dem Bild.
     /// Liegen zwei Kringel fast aufeinander, rückt das ältere Schild an eine andere Stelle seiner Linie.
@@ -209,6 +273,13 @@ struct RingPicture: View {
             .lineLimit(1).fixedSize()
             .frame(width: rect.width, height: rect.height)
             .background(ring.isNewest ? Style.kringel : Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            // Gestrichelt wie die Linie, zu der es gehört.
+            .overlay {
+                if !ring.isNewest {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(Style.kringelOld, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                }
+            }
             .offset(x: rect.minX, y: rect.minY)
     }
 

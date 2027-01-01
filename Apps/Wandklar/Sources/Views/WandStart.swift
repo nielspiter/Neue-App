@@ -62,10 +62,11 @@ enum WandStartText {
         }
     }
 
-    /// Wann das nächste Kontrollfoto dran ist.
-    static func next(_ spot: Spot) -> String? {
-        if spot.isCheckDue { return T("spot.next.due") }
-        return spot.nextCheckAt.map { T("spot.next", $0.dayAndMonth) }
+    /// Welche Stelle und wann ihr nächstes Kontrollfoto dran ist, in einer Zeile.
+    static func next(_ spot: Spot) -> String {
+        if spot.isCheckDue { return T("home.due.line", spot.name) }
+        if let date = spot.nextCheckAt { return T("home.next.line", spot.name, date.dayAndMonth) }
+        return spot.name
     }
 }
 
@@ -234,8 +235,7 @@ struct WandStart<Footer: View>: View {
                             .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
                         if showsStep(decision) {
                             NextStepBox(decision: decision)
-                                .padding(.top, 2)
-                                .padding(.bottom, small ? 2 : 6)
+                                .padding(.bottom, small ? 0 : 4)
                                 .layoutValue(key: WandStartColumn.RoleKey.self, value: decision.step.isWarning ? .warning : .core)
                         }
                     }
@@ -340,8 +340,10 @@ struct WandStart<Footer: View>: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            // Dicht unter der Überschrift, Luft erst vor dem Schutzhinweis: Beides zusammen ist eine Aussage.
+            .padding(.top, 3)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -358,13 +360,13 @@ struct WandStart<Footer: View>: View {
 
     private static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + String(text.dropFirst()) }
 
-    /// Nächstes Kontrollfoto und welche Stelle gemeint ist. Steht unten die Mängelanzeige, macht man das Foto von hier aus.
+    /// Fußzeile: welche Stelle und wann das nächste Kontrollfoto. Steht unten die Mängelanzeige, macht man das Foto von hier aus.
     @ViewBuilder private func nextPhoto(letter: Bool) -> some View {
-        let next: String? = WandStartText.next(spot)
+        let next: String = WandStartText.next(spot)
         if letter {
             Button { onRecheck(spot) } label: {
                 HStack(spacing: 12) {
-                    nextLines(next ?? T("home.due.button"))
+                    nextLine(next)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute).accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())
@@ -372,20 +374,16 @@ struct WandStart<Footer: View>: View {
             .buttonStyle(.plain)
             .accessibilityHint(T("a11y.recheck", spot.title))
         } else {
-            nextLines(next)
+            nextLine(next)
         }
     }
 
-    private func nextLines(_ next: String?) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            if let next { Text(next).font(Style.text(17)).foregroundStyle(Style.ink).fixedSize(horizontal: false, vertical: true) }
-            Text(spot.name).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .multilineTextAlignment(.leading)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    private func nextLine(_ next: String) -> some View {
+        Text(next).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private var otherSpots: some View {
