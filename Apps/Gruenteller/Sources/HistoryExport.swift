@@ -47,7 +47,9 @@ enum HistoryExport {
     /// Mit Dezimalkomma trennt das Semikolon, sonst das Komma: So öffnet Excel die Tabelle in der jeweiligen Region in Spalten.
     static func csv(_ rows: [Row], targets: NutrientTargets, locale: Locale = .current) -> String {
         let comma: Bool = locale.decimalSeparator == ","
-        let separator: String = comma ? ";" : ","
+        // Schweiz und Liechtenstein: Dezimalpunkt, aber Excel trennt dort mit Semikolon.
+        let isSwiss: Bool = ["CH", "LI"].contains(locale.region?.identifier ?? "")
+        let separator: String = comma || isSwiss ? ";" : ","
         func number(_ pattern: String, _ value: Double) -> String {
             let text = String(format: pattern, value)
             return comma ? text.replacingOccurrences(of: ".", with: ",") : text
