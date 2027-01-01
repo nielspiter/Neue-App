@@ -1,56 +1,189 @@
 [
 {
-"app": "Zyklus",
-"zweig": "claude/pruef2-zyklus",
+"app": "Gruenteller",
+"zweig": "claude/pruef2-gruenteller",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "Bauchgefuehl",
-"zweig": "claude/pruef2-bauchgefuehl",
+"app": "Rezeptheft",
+"zweig": "claude/pruef2-rezeptheft",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "Blattkunde",
-"zweig": "claude/pruef2-blattkunde",
+"app": "Wiederwert",
+"zweig": "claude/pruef2-wiederwert",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "MedizinWissen",
-"zweig": "claude/pruef2-medizinwissen",
+"app": "Preiswacht",
+"zweig": "claude/pruef2-preiswacht",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "Briefklar",
-"zweig": "claude/pruef2-briefklar",
+"app": "Spurenfrei",
+"zweig": "claude/pruef2-spurenfrei",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "Zutatenklar",
-"zweig": "claude/pruef2-zutatenklar",
+"app": "Boerse",
+"zweig": "claude/pruef2-boerse",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "Ketoblick",
-"zweig": "claude/pruef2-ketoblick",
+"app": "Nachgefragt",
+"zweig": "claude/pruef2-nachgefragt",
 "fotos": false,
 "tests": "ja",
 "namen": ""
 },
 {
-"app": "Pfotencheck",
-"zweig": "claude/pruef2-pfotencheck",
+"app": "Verabredet",
+"zweig": "claude/pruef2-verabredet",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Autolupe",
+"zweig": "claude/pruef2-autolupe",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Monatsrest",
+"zweig": "claude/pruef2-monatsrest",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Astrologie",
+"zweig": "claude/pruef2-astrologie",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Vorfahrt",
+"zweig": "claude/pruef2-vorfahrt",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Restlos",
+"zweig": "claude/pruef2-restlos",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Wortfang",
+"zweig": "claude/pruef2-wortfang",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Farbsaison",
+"zweig": "claude/pruef2-farbsaison",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Fundwert",
+"zweig": "claude/pruef2-fundwert",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Leichtraum",
+"zweig": "claude/pruef2-leichtraum",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Menuewahl",
+"zweig": "claude/pruef2-menuewahl",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Rotstift",
+"zweig": "claude/pruef2-rotstift",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Lichtung",
+"zweig": "claude/pruef2-lichtung",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Wandklar",
+"zweig": "claude/pruef2-wandklar",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Wohnidee",
+"zweig": "claude/pruef2-wohnidee",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Zeilenweise",
+"zweig": "claude/pruef2-zeilenweise",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Paketlotse",
+"zweig": "claude/pruef2-paketlotse",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Schaltpult",
+"zweig": "claude/pruef2-schaltpult",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Startbahn",
+"zweig": "claude/pruef2-startbahn",
+"fotos": false,
+"tests": "ja",
+"namen": ""
+},
+{
+"app": "Restitu",
+"zweig": "claude/pruef2-restitu",
 "fotos": false,
 "tests": "ja",
 "namen": ""
