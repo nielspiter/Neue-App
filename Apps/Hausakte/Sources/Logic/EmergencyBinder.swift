@@ -113,7 +113,7 @@ enum EmergencyBinder {
         }
         let layout = plan(sections: sections, hasContacts: !contacts.isEmpty, contactPages: contactPages(contacts).count) { docPDFs[$0.id]?.pageCount ?? 0 }
 
-        let front = PDFDocument(data: cover(title: title, household: household, date: date, plan: layout)) ?? PDFDocument()
+        guard let front = PDFDocument(data: cover(title: title, household: household, date: date, plan: layout)) else { throw BuildError.failed }
         let outline = PDFOutline()
         var cursor = front.pageCount
         for section in sections {
@@ -123,10 +123,9 @@ enum EmergencyBinder {
                 guard let source = docPDFs[doc.id] else { continue }
                 let first = cursor
                 for i in 0..<source.pageCount {
-                    if let page = source.page(at: i)?.copy() as? PDFPage {
-                        front.insert(page, at: cursor)
-                        cursor += 1
-                    }
+                    guard let page = source.page(at: i)?.copy() as? PDFPage else { throw BuildError.missingPDF }
+                    front.insert(page, at: cursor)
+                    cursor += 1
                 }
                 let item = PDFOutline()
                 item.label = doc.title
@@ -138,7 +137,8 @@ enum EmergencyBinder {
                 outline.insertChild(sectionItem, at: outline.numberOfChildren)
             }
         }
-        if !contacts.isEmpty, let contactsDoc = PDFDocument(data: contactSheet(contacts)) {
+        if !contacts.isEmpty {
+            guard let contactsDoc = PDFDocument(data: contactSheet(contacts)) else { throw BuildError.failed }
             let first = cursor
             for i in 0..<contactsDoc.pageCount {
                 guard let page = contactsDoc.page(at: i)?.copy() as? PDFPage else { throw BuildError.failed }

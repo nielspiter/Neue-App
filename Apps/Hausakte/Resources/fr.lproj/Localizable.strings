@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda trouve l’échéance, propose un dossier et vous prévient à temps.";
 "archive.empty.import" = "Importer une photo ou un PDF";
 "import.failed" = "Importation impossible. Seuls les PDF et les images sont acceptés.";
+"import.notLoaded" = "La sélection n’a pas pu être chargée. Vérifiez la connexion Internet et réessayez.";
 "deadline.notFound" = "Échéance non reconnue. Veuillez la saisir.";
 "deadline.setCancelled" = "Marquer comme résilié";
 "deadline.setDone" = "Marquer comme fait";

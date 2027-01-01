@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda finds the deadline, suggests a folder and reminds you in time.";
 "archive.empty.import" = "Import a photo or PDF";
 "import.failed" = "This can’t be imported. PDFs and images are supported.";
+"import.notLoaded" = "Your selection could not be loaded. Check your internet connection and try again.";
 "deadline.notFound" = "No deadline found. Please enter one.";
 "deadline.setCancelled" = "Mark as cancelled";
 "deadline.setDone" = "Mark as done";

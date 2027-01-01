@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda trova la scadenza, propone una cartella e Le ricorda tutto in tempo.";
 "archive.empty.import" = "Importa una foto o un PDF";
 "import.failed" = "Importazione non riuscita. Sono supportati PDF e immagini.";
+"import.notLoaded" = "Non è stato possibile caricare la selezione. Controlli la connessione a internet e riprovi.";
 "deadline.notFound" = "Nessuna scadenza rilevata. Inserire la data.";
 "deadline.setCancelled" = "Segna come disdetto";
 "deadline.setDone" = "Segna come fatto";

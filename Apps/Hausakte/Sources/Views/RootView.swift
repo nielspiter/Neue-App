@@ -19,7 +19,7 @@ struct ScannedPages: Identifiable {
 
 /// Hinweise beim Scannen und Einlesen.
 enum ScanNotice: String, Identifiable {
-    case cameraDenied, cameraFailed, unreadable, locked
+    case cameraDenied, cameraFailed, unreadable, locked, notLoaded
     var id: String { rawValue }
 
     var title: String {
@@ -28,6 +28,7 @@ enum ScanNotice: String, Identifiable {
         case .cameraFailed: return T("camera.failed")
         case .unreadable: return T("import.failed")
         case .locked: return T("import.locked")
+        case .notLoaded: return T("import.notLoaded")
         }
     }
 }
@@ -122,7 +123,10 @@ struct RootView: View {
             .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 10, selectionBehavior: .ordered, matching: .images)
             .onChange(of: pickerItems) { _, items in loadPicked(items) }
             .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .image]) { result in
-                if case .success(let url) = result { importFile(url) }
+                switch result {
+                case .success(let url): importFile(url)
+                case .failure: notice = .notLoaded
+                }
             }
             .fullScreenCover(item: $scanned, onDismiss: filingClosed) { pages in
                 FilingFlow(pages: pages, expected: expected, folderHint: hint, onOrdered: { intake.secure($0, id: pages.id, store: store) },
@@ -390,15 +394,18 @@ struct RootView: View {
         Task {
             defer { isLoadingPhotos = false }
             var images: [UIImage] = []
+            var hasLoaded = true
             for item in items {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                    images.append(image)
+                guard let data = try? await item.loadTransferable(type: Data.self) else {
+                    hasLoaded = false
+                    continue
                 }
+                if let image = UIImage(data: data) { images.append(image) }
             }
             pickerItems = []
             // Lieber sagen, dass etwas fehlt, als ein Papier mit fehlenden Seiten ablegen.
             guard images.count == items.count else {
-                notice = .unreadable
+                notice = hasLoaded ? .unreadable : .notLoaded
                 return
             }
             // Mehrere Fotos zeigen zuerst ihre Reihenfolge; gesichert sind sie da schon.
@@ -412,6 +419,9 @@ struct RootView: View {
             receive(ScannedPages(source: try PageSource.read(url)), done: done)
         } catch PageSource.ReadError.locked {
             notice = .locked
+            done?()
+        } catch PageSource.ReadError.notLoaded {
+            notice = .notLoaded
             done?()
         } catch {
             notice = .unreadable

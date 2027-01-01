@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda findet die Frist, schlägt eine Mappe vor und erinnert Sie rechtzeitig.";
 "archive.empty.import" = "Foto oder PDF importieren";
 "import.failed" = "Das lässt sich nicht importieren. Möglich sind PDFs und Bilder.";
+"import.notLoaded" = "Die Auswahl ließ sich nicht laden. Prüfen Sie die Internetverbindung und versuchen Sie es noch einmal.";
 "deadline.notFound" = "Keine Frist erkannt. Bitte eintragen.";
 "deadline.setCancelled" = "Als gekündigt markieren";
 "deadline.setDone" = "Als erledigt markieren";

@@ -60,7 +60,10 @@ struct PageEditView: View {
         .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 10, selectionBehavior: .ordered, matching: .images)
         .onChange(of: pickerItems) { _, items in loadPicked(items) }
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .image]) { result in
-            if case .success(let url) = result { addFile(url) }
+            switch result {
+            case .success(let url): addFile(url)
+            case .failure: notice = .notLoaded
+            }
         }
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }), presenting: notice) { item in
             if item == .cameraDenied, let url = URL(string: UIApplication.openSettingsURLString) {
@@ -138,13 +141,18 @@ struct PageEditView: View {
         isBusy = true
         Task {
             var images: [UIImage] = []
+            var hasLoaded = true
             for item in items {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { images.append(image) }
+                guard let data = try? await item.loadTransferable(type: Data.self) else {
+                    hasLoaded = false
+                    continue
+                }
+                if let image = UIImage(data: data) { images.append(image) }
             }
             pickerItems = []
             isBusy = false
             guard images.count == items.count else {
-                notice = .unreadable
+                notice = hasLoaded ? .unreadable : .notLoaded
                 return
             }
             add(.images(images))
@@ -156,6 +164,8 @@ struct PageEditView: View {
             add(try PageSource.read(url))
         } catch PageSource.ReadError.locked {
             notice = .locked
+        } catch PageSource.ReadError.notLoaded {
+            notice = .notLoaded
         } catch {
             notice = .unreadable
         }

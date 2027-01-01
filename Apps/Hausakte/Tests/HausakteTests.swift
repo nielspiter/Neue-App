@@ -769,6 +769,13 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(left, [])
     }
 
+    /// Eine Datei, die noch in iCloud liegt, ist nicht die falsche Art von Datei.
+    func testFileThatDoesNotArriveIsNotCalledUnsupported() {
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        XCTAssertThrowsError(try PageSource.read(missing)) { XCTAssertEqual($0 as? PageSource.ReadError, .notLoaded) }
+        XCTAssertThrowsError(try PageSource.read(Data("kein Bild".utf8))) { XCTAssertEqual($0 as? PageSource.ReadError, .unreadable) }
+    }
+
     /// Fehlt eine PDF, gibt es keine unvollständige Notfallmappe.
     func testEmergencyBinderFailsLoudly() throws {
         let store = DocStore(root: root)

@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda vindt de termijn, stelt een map voor en herinnert u op tijd.";
 "archive.empty.import" = "Foto of pdf importeren";
 "import.failed" = "Importeren lukt niet. Pdf’s en afbeeldingen zijn mogelijk.";
+"import.notLoaded" = "Uw selectie kon niet worden geladen. Controleer de internetverbinding en probeer het opnieuw.";
 "deadline.notFound" = "Geen termijn gevonden. Vul de datum in.";
 "deadline.setCancelled" = "Markeren als opgezegd";
 "deadline.setDone" = "Markeren als afgehandeld";

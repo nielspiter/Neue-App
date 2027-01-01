@@ -305,6 +305,7 @@
 "archive.empty.body" = "A Folenda encontra o prazo, sugere uma pasta e avisa-o a tempo.";
 "archive.empty.import" = "Importar uma fotografia ou um PDF";
 "import.failed" = "Não é possível importar. São aceites PDF e imagens.";
+"import.notLoaded" = "Não foi possível carregar a seleção. Verifique a ligação à internet e tente novamente.";
 "deadline.notFound" = "Prazo não detetado. Introduza a data.";
 "deadline.setCancelled" = "Marcar como cancelado";
 "deadline.setDone" = "Marcar como tratado";

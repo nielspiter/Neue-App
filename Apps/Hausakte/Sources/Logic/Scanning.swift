@@ -217,13 +217,14 @@ enum PageSource {
 
     func texts() async -> [String] { await read().texts }
 
-    enum ReadError: Error { case unreadable, locked }
+    /// `notLoaded`: Die Datei selbst kam nicht an, etwa weil sie noch in iCloud liegt. Das ist etwas anderes als eine falsche Art von Datei.
+    enum ReadError: Error { case unreadable, locked, notLoaded }
 
     /// Datei aus „Dateien“ einlesen: PDF (ohne Passwort) oder Bild.
     static func read(_ url: URL) throws -> PageSource {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { throw ReadError.unreadable }
+        guard let data = try? Data(contentsOf: url) else { throw ReadError.notLoaded }
         return try read(data)
     }
 

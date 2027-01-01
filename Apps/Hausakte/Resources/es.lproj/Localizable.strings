@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda encuentra el plazo, propone una carpeta y le avisa a tiempo.";
 "archive.empty.import" = "Importar una foto o un PDF";
 "import.failed" = "No se puede importar. Se admiten PDF e imágenes.";
+"import.notLoaded" = "No se pudo cargar la selección. Compruebe la conexión a internet e inténtelo de nuevo.";
 "deadline.notFound" = "Plazo no reconocido. Introdúzcalo, por favor.";
 "deadline.setCancelled" = "Marcar como cancelado";
 "deadline.setDone" = "Marcar como hecho";

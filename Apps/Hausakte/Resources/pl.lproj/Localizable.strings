@@ -305,6 +305,7 @@
 "archive.empty.body" = "Folenda znajduje termin, proponuje teczkę i przypomina na czas.";
 "archive.empty.import" = "Importuj zdjęcie lub PDF";
 "import.failed" = "Nie można zaimportować. Obsługiwane są pliki PDF i obrazy.";
+"import.notLoaded" = "Nie udało się wczytać wybranych elementów. Proszę sprawdzić połączenie z internetem i spróbować ponownie.";
 "deadline.notFound" = "Nie wykryto terminu. Proszę podać datę.";
 "deadline.setCancelled" = "Oznacz jako wypowiedziane";
 "deadline.setDone" = "Oznacz jako załatwione";
