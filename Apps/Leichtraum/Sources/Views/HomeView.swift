@@ -162,12 +162,12 @@ struct HomeView: View {
         return openZones.count == 1 && space.tasks.contains { $0.isDone } ? T("home.left.one", zone) : T("home.now", zone)
     }
 
-    /// Neue Gestaltung: „Letzte Aufgabe“ statt „Nur noch: Stuhl“ über „Den Kleiderstuhl leeren“. Was zu tun ist, sagt die Aufgabe unter dem Bild.
+    /// Neue Gestaltung: „Nur noch: Stuhl“, wenn es die letzte offene Aufgabe überhaupt ist, sonst „Jetzt: Stuhl“. „Letzte Aufgabe“ hieße auch „zuletzt erledigt“.
     private func todayTitle(_ space: Space, _ task: PlanTask) -> String {
         let id: PersistentIdentifier = space.persistentModelID
         let othersOpen: Bool = openSpaces.contains { $0.persistentModelID != id && $0.nextTask != nil }
-        if TodayRoom.isLast(space.tasks, othersOpen: othersOpen) { return T("home.last") }
-        return T("home.now", task.zone.isEmpty ? space.name : task.zone)
+        let zone: String = task.zone.isEmpty ? space.name : task.zone
+        return T(TodayRoom.isLast(space.tasks, othersOpen: othersOpen) ? "home.left.one" : "home.now", zone)
     }
 
     private func picture(_ space: Space) -> some View {

@@ -175,7 +175,6 @@
 "home.empty.title" = "Nessun compito nel piano";
 "home.empty.sub" = "Puoi aggiungere un compito tuo o fare una foto del dopo.";
 "home.left.one" = "Manca solo: %@";
-"home.last" = "Ultimo compito";
 "home.now" = "Ora: %@";
 "home.open" = "Apri lo spazio";
 "home.open.hint" = "Apre lo spazio";
@@ -184,7 +183,7 @@
 "home.start.short" = "Avvia %d min";
 "home.camera.short" = "Nuovo angolo";
 "home.after.row" = "Foto del dopo: %@";
-"home.free.again" = "Di nuovo spazio: %@";
+"home.done.zones" = "Già fatto: %@";
 "home.open.tasks" = "Attività rimaste: %d";
 "home.new.photo.a11y" = "Foto del dopo: %@";
 

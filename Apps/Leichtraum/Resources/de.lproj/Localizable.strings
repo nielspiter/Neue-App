@@ -175,7 +175,6 @@
 "home.empty.title" = "Keine Aufgaben mehr im Plan";
 "home.empty.sub" = "Du kannst eine eigene Aufgabe hinzufügen oder ein Nachher-Foto machen.";
 "home.left.one" = "Nur noch: %@";
-"home.last" = "Letzte Aufgabe";
 "home.now" = "Jetzt: %@";
 "home.open" = "Raum öffnen";
 "home.open.hint" = "Öffnet den Raum";
@@ -184,7 +183,7 @@
 "home.start.short" = "%d Min. starten";
 "home.camera.short" = "Neue Ecke";
 "home.after.row" = "Nachher-Foto: %@";
-"home.free.again" = "Wieder Platz: %@";
+"home.done.zones" = "Schon geschafft: %@";
 "home.open.tasks" = "Offene Aufgaben: %d";
 "home.new.photo.a11y" = "Nachher-Foto: %@";
 

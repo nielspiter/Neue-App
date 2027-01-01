@@ -175,7 +175,6 @@
 "home.empty.title" = "No tasks left in the plan";
 "home.empty.sub" = "You can add your own task or take an after photo.";
 "home.left.one" = "Only left: %@";
-"home.last" = "Last task";
 "home.now" = "Now: %@";
 "home.open" = "Open space";
 "home.open.hint" = "Opens the space";
@@ -184,7 +183,7 @@
 "home.start.short" = "Start %d min";
 "home.camera.short" = "New corner";
 "home.after.row" = "After photo: %@";
-"home.free.again" = "Room again: %@";
+"home.done.zones" = "Already done: %@";
 "home.open.tasks" = "Open tasks: %d";
 "home.new.photo.a11y" = "After photo: %@";
 

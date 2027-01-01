@@ -23,10 +23,10 @@ Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnitten
 dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden, wieder Platz“ in derselben Schrift, ohne Schild, auf dem freien Boden selbst.
 
 **Neue Gestaltung von „Heute“** (Runde 19, nur in Testversionen): Was dran ist, steht freigestellt und groß auf der leeren Seite. Darunter die Aufgabe und
-eine Zeile „Wieder Platz: …“. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding ein weicher Bodenschatten, im Dunkeln dahinter ein heller Schein.
-Im Dunkeln ist der Schein unten am stärksten, dazu ein feiner heller Saum. Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos;
+eine Zeile „Schon geschafft: …“ ohne Haken. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding ein weicher Bodenschatten, im Dunkeln steht es
+vor einer mittelgrauen Fläche, randlos wie ein Foto: Davor sind auch schwarze Stuhlbeine zu sehen, ohne Schein und ohne Saum. Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos;
 kennt die App die Lage der Zone, bleibt diese klar und der Rest tritt zurück. Eine Zeit führt: die auf dem Knopf. Das Limit steht im Menü „Zeitlimit ändern“ darunter.
-Bei der letzten offenen Aufgabe heißt die Seite „Letzte Aufgabe“. Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
+Bei der letzten offenen Aufgabe heißt die Seite „Nur noch: Stuhl“ („Letzte Aufgabe“ hieße auch „zuletzt erledigt“). Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
 
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.

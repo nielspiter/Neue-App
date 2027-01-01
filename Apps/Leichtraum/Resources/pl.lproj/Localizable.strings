@@ -175,7 +175,6 @@
 "home.empty.title" = "W planie nie ma już zadań";
 "home.empty.sub" = "Możesz dodać własne zadanie albo zrobić zdjęcie „po”.";
 "home.left.one" = "Zostało tylko: %@";
-"home.last" = "Ostatnie zadanie";
 "home.now" = "Teraz: %@";
 "home.open" = "Otwórz miejsce";
 "home.open.hint" = "Otwiera miejsce";
@@ -184,7 +183,7 @@
 "home.start.short" = "Start: %d min";
 "home.camera.short" = "Nowy kąt";
 "home.after.row" = "Zdjęcie „po”: %@";
-"home.free.again" = "Znowu wolne: %@";
+"home.done.zones" = "Już zrobione: %@";
 "home.open.tasks" = "Zadania do zrobienia: %d";
 "home.new.photo.a11y" = "Zdjęcie „po”: %@";
 

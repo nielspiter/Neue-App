@@ -175,7 +175,6 @@
 "home.empty.title" = "Geen taken meer in het plan";
 "home.empty.sub" = "Je kunt een eigen taak toevoegen of een foto erna maken.";
 "home.left.one" = "Alleen nog: %@";
-"home.last" = "Laatste taak";
 "home.now" = "Nu: %@";
 "home.open" = "Ruimte openen";
 "home.open.hint" = "Opent de ruimte";
@@ -184,7 +183,7 @@
 "home.start.short" = "Start %d min";
 "home.camera.short" = "Nieuwe hoek";
 "home.after.row" = "Foto erna: %@";
-"home.free.again" = "Weer ruimte: %@";
+"home.done.zones" = "Al klaar: %@";
 "home.open.tasks" = "Open taken: %d";
 "home.new.photo.a11y" = "Foto erna: %@";
 

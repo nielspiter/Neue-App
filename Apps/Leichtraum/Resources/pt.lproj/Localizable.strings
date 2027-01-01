@@ -175,7 +175,6 @@
 "home.empty.title" = "Sem mais tarefas no plano";
 "home.empty.sub" = "Pode adicionar uma tarefa ou tirar uma foto do depois.";
 "home.left.one" = "Só falta: %@";
-"home.last" = "Última tarefa";
 "home.now" = "Agora: %@";
 "home.open" = "Abrir espaço";
 "home.open.hint" = "Abre o espaço";
@@ -184,7 +183,7 @@
 "home.start.short" = "Iniciar %d min";
 "home.camera.short" = "Novo canto";
 "home.after.row" = "Foto do depois: %@";
-"home.free.again" = "De novo com espaço: %@";
+"home.done.zones" = "Já feito: %@";
 "home.open.tasks" = "Tarefas por fazer: %d";
 "home.new.photo.a11y" = "Foto do depois: %@";
 

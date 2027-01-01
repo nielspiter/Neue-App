@@ -106,22 +106,20 @@ struct TodayPage: View {
         .padding(.top, 16)
     }
 
-    /// „Wieder Platz: Regal, Boden“. Der Platz der Zeile ist schon frei, bevor sie erscheint: So rückt nichts.
+    /// „Schon geschafft: Regal, Boden“, ohne Haken: Der stünde direkt unter der offenen Aufgabe und hakte scheinbar sie ab.
+    /// Der Platz der Zeile ist schon frei, bevor sie erscheint: So rückt nichts.
     @ViewBuilder private var freeAgain: some View {
         let reached: Set<String> = space.goneZones
         let shown: Set<String> = done.intersection(reached)
         let names: [String] = space.zones.map(\.name).filter { (shown.isEmpty ? reached : shown).contains($0) }
         if !names.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(Style.ink)
-                Text(T("home.free.again", TodayRoom.short(names))).font(.body).foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 6)
-            .opacity(shown.isEmpty ? 0 : 1)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("home.free.again", names.joined(separator: ", ")))
-            .accessibilityHidden(shown.isEmpty)
+            Text(T("home.done.zones", TodayRoom.short(names))).font(.body).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+                .opacity(shown.isEmpty ? 0 : 1)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("home.done.zones", names.joined(separator: ", ")))
+                .accessibilityHidden(shown.isEmpty)
         }
     }
 
@@ -159,7 +157,7 @@ enum TodayRoom {
         return names.prefix(3).joined(separator: ", ") + " +\(names.count - 3)"
     }
 
-    /// „Letzte Aufgabe“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
+    /// „Nur noch: …“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
     static func isLast(_ tasks: [PlanTask], othersOpen: Bool) -> Bool {
         let open: Int = tasks.filter { !$0.isDone }.count
         return open == 1 && tasks.count > 1 && !othersOpen
@@ -221,6 +219,7 @@ enum HeroFit {
 /// darum rückt nichts, wenn der Freisteller fertig ist.
 struct ZoneHero: View {
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var scheme
     let space: Space
     let zoneName: String
     let width: CGFloat
@@ -241,10 +240,15 @@ struct ZoneHero: View {
         let name: String? = own == nil ? Cutouts.name(zone?.box, photo: space.beforePhoto) : nil
         let picture: UIImage? = own ?? cutout(name, zone)
         let wide: CGFloat = width > 0 ? width : UIScreen.main.bounds.width
-        let free = CGSize(width: wide - 2 * Style.gutter, height: height)
+        // Im Dunkeln liegt das Ding auf einer grauen Fläche und stößt oben und unten nicht an.
+        let edge: CGFloat = scheme == .dark ? 16 : 0
+        let free = CGSize(width: wide - 2 * Style.gutter, height: height - 2 * edge)
         ZStack {
             if let picture, let size = HeroFit.size(pixels: Self.pixels(picture), room: free, display: displayScale) {
-                FreeThing(image: picture, size: size).transition(.opacity)
+                FreeThing(image: picture, size: size)
+                    .frame(width: wide, height: height)
+                    .background(scheme == .dark ? FreeThing.wall : .clear)
+                    .transition(.opacity)
             } else {
                 crop(zone, CGSize(width: wide, height: height))
                     .opacity(name == nil || picture != nil || givenUp == name ? 1 : 0)
@@ -316,9 +320,10 @@ struct ZoneHero: View {
     }
 }
 
-/// Ein freigestelltes Ding, das auf dem Boden steht. Im Dunkeln liegt statt des Schattens ein heller Schein dahinter, am stärksten in der
-/// unteren Hälfte, dazu ein feiner heller Saum: Sonst verschwänden dunkle Teile wie Stuhlbeine im Grund.
+/// Ein freigestelltes Ding, das auf dem Boden steht. Im Dunkeln steht es vor einer ruhigen mittelgrauen Fläche, randlos wie ein Foto:
+/// Davor heben sich schwarze Stuhlbeine und helle Wolle gleich gut ab.
 private struct FreeThing: View {
+    static let wall = Color(hex: 0x80848F)
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let size: CGSize
@@ -328,23 +333,9 @@ private struct FreeThing: View {
             .resizable()
             .frame(width: size.width, height: size.height)
             .photoTone(scheme)
-            .shadow(color: scheme == .dark ? Self.light.opacity(0.25) : .clear, radius: 1.5)
-            .background(alignment: scheme == .dark ? .center : .bottom) {
-                if scheme == .dark { glow } else { ground }
-            }
+            .background(alignment: .bottom) { ground }
             .accessibilityHidden(true)
     }
-
-    private var glow: some View {
-        let strong: Color = Self.light.opacity(0.5)
-        let stops: [Gradient.Stop] = [.init(color: strong, location: 0), .init(color: strong, location: 0.3),
-                                      .init(color: Self.light.opacity(0), location: 1)]
-        return EllipticalGradient(stops: stops, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-            .frame(width: size.width * 1.35, height: size.height * 1.12)
-            .offset(y: size.height * 0.06)
-    }
-
-    private static let light = Color(hex: 0xF3F4F7)
 
     private var ground: some View {
         let side: CGFloat = size.width * 0.9
