@@ -432,7 +432,7 @@
 "setup.term.secret" = "Shared secret";
 "setup.src.address" = "Internet › MyFRITZ!-account";
 "setup.src.user" = "je FRITZ!Box-gebruiker";
-"setup.src.vpn" = "„VPN-instellingen weergeven”";
+"setup.src.vpn" = "‘VPN-instellingen weergeven’";
 "setup.q.address" = "Je MyFRITZ!-adres";
 "setup.q.address.help" = "Het eindigt op .myfritz.net. Je eigen DynDNS-naam kan ook.";
 "setup.q.access" = "Je toegang";
@@ -464,10 +464,10 @@
 "limit.home" = "Thuis antwoordt niet";
 "limit.home.sub" = "Je surft zonder tunnel, behalve met de noodstop.";
 "limit.trusted.sub" = "Daar verbreekt iOS de tunnel.";
-"limit.cell.sub" = "Alleen als je dat aanzet onder „Ik”.";
+"limit.cell.sub" = "Alleen als je dat aanzet onder ‘Ik’.";
 "limit.portal" = "Aanmeldpagina in het hotel";
 "limit.portal.sub" = "Rust daar tot je bent aangemeld en terug bent in Homevia.";
-"limit.pause" = "Pauze na „Verbreken”";
+"limit.pause" = "Pauze na ‘Verbreken’";
 "limit.pause.sub" = "Tot je Homevia opent als de tijd om is. Zonder gekozen tijd tot je weer verbindt.";
 "limit.notice" = "Homevia kan je alleen met WireGuard waarschuwen.";
 "start.portal.brake" = "Meld je aan en kom terug, dan werkt de noodstop weer.";
@@ -526,7 +526,7 @@
 "setup.discard.keep" = "Verder invullen";
 "pay.retry" = "Opnieuw proberen";
 "pay.price.missing" = "De App Store reageert nu niet. Controleer je internetverbinding.";
-"profile.trusted.undo" = "“%@” weer toevoegen";
+"profile.trusted.undo" = "‘%@’ weer toevoegen";
 "wg.camera.off" = "Homevia mag de camera niet gebruiken. Sta dit toe in Instellingen of open het bestand.";
 "wg.camera.settings" = "Instellingen openen";
 "fail.address" = "Klopt het adres?";

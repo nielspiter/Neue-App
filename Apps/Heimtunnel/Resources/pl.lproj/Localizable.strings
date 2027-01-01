@@ -177,7 +177,7 @@
 "plus.show" = "Zobacz Homevia Plus";
 "profile.auto" = "Automatyczna ochrona";
 "profile.auto.cellular" = "Także w sieci komórkowej";
-"profile.auto.help" = "iOS otwiera tunel w każdej sieci Wi-Fi spoza Twojej listy – nawet gdy Homevia jest zamknięty. W zaufanych sieciach Wi-Fi iOS rozłącza tunel.";
+"profile.auto.help" = "iOS otwiera tunel w każdej sieci Wi-Fi spoza Twojej listy – nawet gdy Homevia jest zamknięta. W zaufanych sieciach Wi-Fi iOS rozłącza tunel.";
 "profile.auto.killswitch.help" = "Wyłącznik awaryjny blokuje internet tam, gdzie działa automatyczna ochrona, aż powstanie tunel. W zaufanych sieciach, podczas przerwy i w sieci komórkowej bez automatycznej ochrony niczego nie blokuje. Drukarki i telewizory w tej samej sieci Wi-Fi zwykle pozostają dostępne. Jeśli dom jest nieosiągalny, do tego czasu nie masz internetu. Gdy logujesz się do Wi-Fi w hotelu przez Homevia, ta ochrona odpoczywa, aż wrócisz do aplikacji.";
 "profile.auto.locked" = "Automatyczna ochrona w obcych sieciach Wi-Fi jest dostępna w Homevia Plus.";
 "profile.cellular.row" = "Sieć komórkowa";
@@ -301,7 +301,7 @@
 "start.check.view" = "Zobacz sprawdzenie";
 "check.row.reading.short" = "Czy ktoś podgląda: nie da się sprawdzić";
 "pay.list.plus.4" = "Wyłącznik awaryjny";
-"vpninfo.short.1.why" = "Tunel prowadzi prosto do twojego routera. Nie mamy serwerów VPN.";
+"vpninfo.short.1.why" = "Tunel prowadzi prosto do Twojego routera. Nie mamy serwerów VPN.";
 "vpninfo.short.2.why" = "Hasła i klucze są w pęku kluczy tego iPhone’a.";
 "vpninfo.short.3.why" = "Czasy i nazwy Wi-Fi zapisuje tylko ta aplikacja. Możesz usunąć wszystko.";
 "profile.killswitch.homeonly" = "Wyłączone dla tego domu: tunel przyjmuje tylko sieć domową. Z wyłącznikiem nie byłoby internetu.";

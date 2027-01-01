@@ -526,7 +526,7 @@
 "setup.discard.keep" = "Continua a inserire";
 "pay.retry" = "Riprova";
 "pay.price.missing" = "L’App Store non risponde al momento. Controlla la connessione a internet.";
-"profile.trusted.undo" = "Rimetti “%@”";
+"profile.trusted.undo" = "Rimetti «%@»";
 "wg.camera.off" = "Homevia non può usare la fotocamera. Consentila nelle Impostazioni oppure apri il file.";
 "wg.camera.settings" = "Apri Impostazioni";
 "fail.address" = "L’indirizzo è giusto?";

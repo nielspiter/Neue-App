@@ -374,7 +374,7 @@
 "start.portal.back.all" = "Sign in and come back; auto-protect rests on every Wi-Fi until then.";
 "start.portal.back.all.brake" = "Auto-protect and kill switch rest everywhere until you’re back.";
 "start.auto.cable" = "Auto-protect doesn’t cover wired connections.";
-"start.auto.rests" = "Auto-protect rests until the Wi-Fi is open.";
+"start.auto.rests" = "Auto-protect rests until the Wi-Fi is free.";
 "route.phone.autocable" = "Auto-protect not on cable";
 "route.phone.autorests" = "Auto-protect resting";
 "start.place.cable" = "Cable";

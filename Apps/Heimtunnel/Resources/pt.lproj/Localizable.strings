@@ -464,7 +464,7 @@
 "limit.home" = "A casa não responde";
 "limit.home.sub" = "Navegas sem túnel, exceto com o corte.";
 "limit.trusted.sub" = "Aí o iOS fecha o túnel.";
-"limit.cell.sub" = "Só se os ativares em «Eu».";
+"limit.cell.sub" = "Só se a ativares em «Eu».";
 "limit.portal" = "Página de acesso do hotel";
 "limit.portal.sub" = "Espera lá que inicies sessão e voltes ao Homevia.";
 "limit.pause" = "Pausa depois de «Desligar»";

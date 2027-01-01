@@ -505,7 +505,7 @@
 "setup.ios.then" = "Ensuite, Homevia se connecte tout de suite une fois à ton domicile.";
 "setup.done.end" = "Tu peux couper le tunnel à tout moment dans « En route ».";
 "setup.done.saved" = "Tu le trouves dans « Domiciles ». Le tunnel actuel reste tel quel.";
-"setup.done.paused" = "La protection auto est en pause. Homevia ne se connecte donc pas toute seule maintenant.";
+"setup.done.paused" = "La protection auto est en pause. Homevia ne se connecte donc pas tout seul maintenant.";
 "setup.done.nonet" = "Il n’y a pas de réseau pour le moment. Réessaie dès que tu es en ligne.";
 "setup.done.brake" = "L’arrêt d’urgence bloque Internet jusqu’à ce que le tunnel soit établi.";
 "setup.done.ended" = "La connexion a fonctionné. Le tunnel est de nouveau coupé.";
