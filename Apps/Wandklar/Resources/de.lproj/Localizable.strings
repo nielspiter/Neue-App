@@ -635,5 +635,12 @@
 "home.hero.unclear" = "%@ ist kein klarer Unterschied zu sehen.";
 "home.hero.single" = "%@ gibt es erst ein Foto.";
 "home.hero.nocompare" = "%@ ist noch kein Vergleich möglich.";
-"home.fromPhotos" = "aus Fotos, nicht gemessen";
-"home.letter.button" = "Mängelanzeige schreiben";
+"home.verdict.observe" = "%@ weiter beobachten.";
+"home.verdict.soon" = "%@ bald handeln.";
+"home.verdict.days" = "%@ in den nächsten Tagen handeln.";
+"home.verdict.now" = "%@ jetzt handeln.";
+"home.letter.button" = "Vermietung anschreiben";
+"home.notMeasured" = "(nicht gemessen)";
+"home.photo.last" = "Letztes Foto: %@";
+"home.photo.due" = "Letztes Foto: %@ · Kontrollfoto fällig";
+"home.photo.next" = "Letztes Foto: %1$@ · nächstes am %2$@";

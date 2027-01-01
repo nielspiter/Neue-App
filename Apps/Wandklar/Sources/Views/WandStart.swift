@@ -30,13 +30,28 @@ extension Spot {
 
 /// Sätze des neuen Starts.
 enum WandStartText {
-    /// Was die Fotos zeigen, in einem Satz: „Im Wohnzimmer wirkt der Fleck größer.“ Eilt es, geht das vor.
-    /// Gleich groß oder kleiner ist keine Entwarnung und heißt auch nicht so.
-    static func headline(_ spot: Spot, level: Urgency?) -> String {
+    /// Das Urteil in einem Satz: „Im Wohnzimmer bald handeln.“, im Ernstfall mit Frist. Nur wenn es nicht drängt und der Fleck trotzdem
+    /// größer wirkt, oder wenn noch kein Foto ausgewertet ist, steht dort der Vergleich.
+    static func headline(_ spot: Spot, level: Urgency?, serious: Bool = false) -> String {
+        let room: String = spot.room.inRoom
+        guard let level, leadsWithVerdict(spot, level: level) else { return comparison(spot) }
+        switch level {
+        case .observe: return T("home.verdict.observe", room)
+        case .actSoon: return T(serious ? "home.verdict.days" : "home.verdict.soon", room)
+        case .actNow: return T("home.verdict.now", room)
+        }
+    }
+
+    private static func leadsWithVerdict(_ spot: Spot, level: Urgency?) -> Bool {
+        guard let level else { return false }
+        return level > .observe || spot.trend != .growing
+    }
+
+    /// „Im Wohnzimmer wirkt der Fleck größer.“ Gleich groß oder kleiner ist keine Entwarnung und heißt auch nicht so.
+    private static func comparison(_ spot: Spot) -> String {
         let room: String = spot.room.inRoom
         let crack: Bool = spot.kind == .crack
         let trend: Growth.Trend = spot.trend
-        if level == .actNow { return T("home.hero.now", room) }
         if trend == .growing { return T(crack ? "home.hero.growing.crack" : "home.hero.growing", room) }
         if spot.showsReturn || trend == .returned { return T("home.hero.returned", room) }
         switch trend {
@@ -49,24 +64,34 @@ enum WandStartText {
         }
     }
 
-    /// „aus Fotos, nicht gemessen“, sobald der Satz einen Vergleich nennt, der nicht auf eigenen Messungen beruht.
-    static func source(_ comparison: Growth.Comparison?) -> String? {
-        guard let comparison else { return nil }
-        switch comparison.trend {
-        case .unknown, .notComparable: return nil
-        case .growing, .stable, .shrinking, .gone, .returned, .unclear: break
-        }
-        switch comparison.basis {
-        case .outlines, .estimate: return T("home.fromPhotos")
-        case .measured, .none: return nil
+    /// Was die Fotos zeigen: „Wirkt größer als am 25. Dez. (nicht gemessen)“, bei einem Foto „Erst ein Foto“.
+    /// `nil`, wenn die Überschrift schon dasselbe sagt.
+    static func evidence(_ spot: Spot, level: Urgency?) -> String? {
+        let verdict: Bool = leadsWithVerdict(spot, level: level)
+        guard let judged = spot.strictest else { return verdict ? T("spots.trend.single") : nil }
+        let trend: Growth.Trend = judged.comparison.trend
+        if spot.showsReturn, trend != .growing { return verdict ? T("spots.trend.returned") : nil }
+        let day: String = judged.base.date.shortDay + (judged.base.isDateConfirmed ? "" : " ?")
+        let sentence: String = judged.comparison.sentence(day)
+        switch trend {
+        case .unknown, .notComparable, .returned: return verdict ? sentence : nil
+        // „größer“ trägt den Vorbehalt schon im Satz, „nicht zu sehen“ ist kein Größenvergleich.
+        case .growing, .gone: return sentence
+        case .stable, .shrinking, .unclear:
+            return judged.comparison.basis == .measured ? sentence : sentence + " " + T("home.notMeasured")
         }
     }
 
-    /// Welche Stelle und wann ihr nächstes Kontrollfoto dran ist, in einer Zeile.
-    static func next(_ spot: Spot) -> String {
-        if spot.isCheckDue { return T("home.due.line", spot.name) }
-        if let date = spot.nextCheckAt { return T("home.next.line", spot.name, date.dayAndMonth) }
-        return spot.name
+    /// Von wann das gezeigte Foto ist und wann das nächste dran ist, in einer Zeile. Der Name der Stelle steht nur davor, wenn es im
+    /// selben Raum noch eine offene gibt.
+    static func photos(_ spot: Spot, named: Bool) -> String {
+        let prefix: String = named ? spot.name + " · " : ""
+        guard let latest = spot.latest else { return spot.name }
+        let isToday: Bool = Calendar.current.isDateInToday(latest.date)
+        let last: String = isToday ? ComparePhoto.day(latest).lowercased() : ComparePhoto.day(latest)
+        if spot.isCheckDue { return prefix + T("home.photo.due", last) }
+        if let date = spot.nextCheckAt { return prefix + T("home.photo.next", last, date.shortDay) }
+        return prefix + T("home.photo.last", last)
     }
 }
 
@@ -178,8 +203,8 @@ struct WandStartColumn: Layout {
     }
 }
 
-/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto bis unter die Uhr mit zwei datierten Kringeln, darunter drei Stufen:
-/// groß der Satz dazu, in einer Fläche Dringlichkeit und Schutzhinweis, klein und grau Quelle und Kontrollfoto. Dann ein Knopf.
+/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto ohne Text bis unter die Uhr, darunter groß
+/// das Urteil, eine Zeile, was die Fotos zeigen, in einer Fläche der Schutzhinweis, eine Zeile zum Kontrollfoto. Dann ein Knopf.
 /// In den größten Schriften steht der Rat vor dem Foto.
 struct WandStart<Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -231,15 +256,10 @@ struct WandStart<Footer: View>: View {
                     headline(decision, small: small)
                         .padding(.top, small ? 10 : 16)
                         .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
-                    if let decision {
-                        if showsStep(decision) {
-                            step(decision)
-                                .padding(.bottom, small ? 0 : 4)
-                                .layoutValue(key: WandStartColumn.RoleKey.self, value: decision.step.isWarning ? .warning : .core)
-                        } else {
-                            urgency(decision)
-                                .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
-                        }
+                    if let decision, showsStep(decision) {
+                        step(decision)
+                            .padding(.bottom, small ? 0 : 4)
+                            .layoutValue(key: WandStartColumn.RoleKey.self, value: decision.step.isWarning ? .warning : .core)
                     }
                     nextPhoto(letter: letter)
                         .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
@@ -262,10 +282,8 @@ struct WandStart<Footer: View>: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 title(decision, small: true).padding(.top, 10).padding(.bottom, 10)
-                if let decision {
-                    if warns { NextStepBox(decision: decision).padding(.bottom, 6) }
-                    urgency(decision).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                }
+                if let decision, warns { NextStepBox(decision: decision).padding(.bottom, 10) }
+                evidence(decision).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 picture(image, top: 0)
                     .frame(height: 220)
                     .padding(.horizontal, -Style.gutter)
@@ -287,8 +305,12 @@ struct WandStart<Footer: View>: View {
 
     // MARK: Blöcke
 
+    private var rings: [DatedRing] {
+        RingPick.rings(spot.timeline, base: spot.strictest?.base, isSame: spot.trend == .stable)
+    }
+
     private func picture(_ image: UIImage?, top: CGFloat) -> some View {
-        let rings: [DatedRing] = RingPick.rings(spot.timeline, base: spot.strictest?.base, isSame: spot.trend == .stable)
+        let rings: [DatedRing] = self.rings
         return Button { onOpen(spot) } label: {
             if let image {
                 RingPicture(image: image, rings: rings, top: top)
@@ -298,108 +320,69 @@ struct WandStart<Footer: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("a11y.wall", spot.title))
-        .accessibilityValue(rings.flatMap(\.days).joined(separator: ", "))
+        .accessibilityValue(rings.map(\.day).joined(separator: ", "))
         .accessibilityHint(T("a11y.openSpot"))
     }
 
     private func title(_ decision: RemovalDecision?, small: Bool) -> some View {
-        PageTitle(text: WandStartText.headline(spot, level: decision?.urgency), style: small ? .title : .largeTitle)
+        let serious: Bool = spot.isSerious(decision)
+        // Der Satz mit Frist ist länger: So bleibt er zweizeilig, und das Foto behält seinen Platz.
+        let long: Bool = serious && decision?.urgency == .actSoon
+        return PageTitle(text: WandStartText.headline(spot, level: decision?.urgency, serious: serious),
+                         style: small || long ? .title : .largeTitle)
     }
 
-    /// Der Satz und direkt darunter klein, worauf er beruht.
+    /// Das Urteil und direkt darunter, was die Fotos zeigen.
     private func headline(_ decision: RemovalDecision?, small: Bool) -> some View {
-        let boxed: Bool = decision.map { showsStep($0) } ?? false
-        let source: String? = boxed ? WandStartText.source(spot.strictest?.comparison) : nil
-        return VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: small ? 4 : 6) {
             title(decision, small: small)
-            if let source { note(Self.capitalized(source)) }
+            evidence(decision)
         }
-        .padding(.bottom, boxed ? 12 : 0)
+        .padding(.bottom, small ? 12 : 14)
     }
 
-    /// Dringlichkeit und Rat in einer Fläche: eine Aussage. Führt zur Stelle.
+    /// „Wirkt größer als am 25. Dez. (nicht gemessen)“. Liegt ein gestrichelter Kringel auf dem Foto, steht sein Strich davor.
+    /// Gibt es darunter keinen Rat, führt die Zeile mit Pfeil zur Stelle; dort steht die Anleitung.
+    @ViewBuilder private func evidence(_ decision: RemovalDecision?) -> some View {
+        if let text = WandStartText.evidence(spot, level: decision?.urgency) {
+            let grows: Bool = spot.trend == .growing
+            let line = HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if rings.count == 2 { DashSample() }
+                Text(text)
+                    .font(Style.text(17, bold: grows)).foregroundStyle(grows ? Style.warn : Style.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let decision, !showsStep(decision) {
+                Button { onOpen(spot) } label: {
+                    HStack(spacing: 10) {
+                        line.frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute).accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("a11y.openSpot"))
+            } else {
+                line.accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    /// Der Rat in einer Fläche. Führt zur Stelle.
     private func step(_ decision: RemovalDecision) -> some View {
-        Button { onOpen(spot) } label: { NextStepBox(decision: decision, lead: lead(decision)).multilineTextAlignment(.leading) }
+        Button { onOpen(spot) } label: { NextStepBox(decision: decision).multilineTextAlignment(.leading) }
             .buttonStyle(.plain)
             .accessibilityHint(T("a11y.openSpot"))
-    }
-
-    /// „Bald handeln“, im Ernstfall mit Frist. Drängt schon die Überschrift, steht hier auch, dass der Fleck größer wirkt.
-    private func lead(_ decision: RemovalDecision) -> [NextStepBox.Lead] {
-        let level: Urgency = decision.urgency
-        let isPressing: Bool = spot.isSerious(decision) || level == .actNow && spot.trend == .growing
-        var lines = [NextStepBox.Lead(text: isPressing ? level.line : level.title, tint: level.tint)]
-        if level == .actNow, spot.trend == .growing { lines.append(NextStepBox.Lead(text: spot.trendLine, tint: Style.warn)) }
-        return lines
-    }
-
-    /// Dritte Stufe: klein und grau.
-    private func note(_ text: String) -> some View {
-        Text(text).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .multilineTextAlignment(.leading)
     }
 
     /// Der Hinweis zum Selbst-Entfernen verweist auf die Anleitung und steht deshalb nur auf der Seite der Stelle.
     private func showsStep(_ decision: RemovalDecision) -> Bool { decision.step != .selfRemoval }
 
-    /// Dringlichkeit ohne Fläche: wenn kein Rat darunter steht, und in den größten Schriften nach dem Rat.
-    /// „Bald handeln · aus Fotos, nicht gemessen“; im Ernstfall mit Frist und zweizeilig. Führt zur Stelle.
-    private func urgency(_ decision: RemovalDecision) -> some View {
-        let level: Urgency = decision.urgency
-        let serious: Bool = spot.isSerious(decision)
-        let source: String? = WandStartText.source(spot.strictest?.comparison)
-        // Drängt schon die Überschrift, steht hier, dass der Fleck größer wirkt (auch das „nicht gemessen“).
-        let grows: String? = level == .actNow && spot.trend == .growing ? spot.trendLine : nil
-        return Button { onOpen(spot) } label: {
-            Group {
-                if let grows {
-                    VStack(alignment: .leading, spacing: 2) {
-                        strong(level.line, level.tint)
-                        strong(grows, Style.warn)
-                    }
-                } else if serious {
-                    VStack(alignment: .leading, spacing: 0) {
-                        strong(level.line, level.tint)
-                        if let source { quiet(Self.capitalized(source)) }
-                    }
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 0) {
-                            strong(level.title, level.tint)
-                            if let source { quiet(" · " + source) }
-                        }
-                        VStack(alignment: .leading, spacing: 0) {
-                            strong(level.title, level.tint)
-                            if let source { quiet(Self.capitalized(source)) }
-                        }
-                    }
-                }
-            }
-            .multilineTextAlignment(.leading)
-            // Dicht unter der Überschrift, Luft erst vor dem Schutzhinweis: Beides zusammen ist eine Aussage.
-            .padding(.top, 3)
-            .padding(.bottom, 12)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("a11y.openSpot"))
-    }
-
-    private func strong(_ text: String, _ tint: Color) -> some View {
-        Text(text).font(Style.heading(17)).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func quiet(_ text: String) -> some View {
-        Text(text).font(Style.text(17)).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + String(text.dropFirst()) }
-
-    /// Fußzeile: welche Stelle und wann das nächste Kontrollfoto. Steht unten die Mängelanzeige, macht man das Foto von hier aus.
+    /// Eine Zeile: von wann das Foto ist und wann das nächste dran ist. Steht unten die Mängelanzeige, macht man das Foto von hier aus.
     @ViewBuilder private func nextPhoto(letter: Bool) -> some View {
-        let next: String = WandStartText.next(spot)
+        let next: String = WandStartText.photos(spot, named: others.contains { $0.room == spot.room })
         if letter {
             Button { onRecheck(spot) } label: {
                 HStack(spacing: 10) {
@@ -417,7 +400,9 @@ struct WandStart<Footer: View>: View {
     }
 
     private func nextLine(_ next: String) -> some View {
-        note(next)
+        Text(next).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
@@ -431,7 +416,8 @@ struct WandStart<Footer: View>: View {
         }
     }
 
-    /// Der eine Knopf der Seite, immer zu sehen. In den größten Schriften die kurzen Wörter, damit keines zerbricht.
+    /// Der eine Knopf der Seite, immer zu sehen. Zur Miete nennt er, an wen man sich für die Fachfirma wendet.
+    /// In den größten Schriften die kurzen Wörter, damit keines zerbricht.
     private func button(letter: Bool) -> some View {
         let short: Bool = typeSize.isAccessibilitySize
         return Group {
@@ -447,6 +433,20 @@ struct WandStart<Footer: View>: View {
         .padding(.top, 8).padding(.bottom, 10)
         .frame(maxWidth: .infinity)
         .background(Style.paper)
+    }
+}
+
+/// Ein kurzer Strich wie der gestrichelte Kringel auf dem Foto.
+private struct DashSample: View {
+    var body: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: 2))
+            path.addLine(to: CGPoint(x: 29, y: 2))
+        }
+        .stroke(Style.kringelOld, style: StrokeStyle(lineWidth: 3, dash: [8, 2.5]))
+        .frame(width: 29, height: 4)
+        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }
+        .accessibilityHidden(true)
     }
 }
 

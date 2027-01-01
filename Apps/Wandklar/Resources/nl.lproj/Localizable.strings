@@ -635,5 +635,12 @@
 "home.hero.unclear" = "%@ is geen duidelijk verschil te zien.";
 "home.hero.single" = "%@ is er pas één foto.";
 "home.hero.nocompare" = "%@ is nog geen vergelijking mogelijk.";
-"home.fromPhotos" = "uit foto's, niet gemeten";
-"home.letter.button" = "Gebreken melden";
+"home.verdict.observe" = "%@ in de gaten houden.";
+"home.verdict.soon" = "%@ snel handelen.";
+"home.verdict.days" = "%@ de komende dagen handelen.";
+"home.verdict.now" = "%@ nu handelen.";
+"home.letter.button" = "Verhuurder aanschrijven";
+"home.notMeasured" = "(niet gemeten)";
+"home.photo.last" = "Laatste foto: %@";
+"home.photo.due" = "Laatste foto: %@ · controlefoto nodig";
+"home.photo.next" = "Laatste foto: %1$@ · volgende op %2$@";

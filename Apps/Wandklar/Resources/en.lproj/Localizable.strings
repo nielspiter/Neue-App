@@ -635,5 +635,12 @@
 "home.hero.unclear" = "%@, there is no clear difference.";
 "home.hero.single" = "%@, there is only one photo so far.";
 "home.hero.nocompare" = "%@, no comparison is possible yet.";
-"home.fromPhotos" = "from photos, not measured";
-"home.letter.button" = "Write defect notice";
+"home.verdict.observe" = "%@, keep watching.";
+"home.verdict.soon" = "%@, act soon.";
+"home.verdict.days" = "%@, act in the next few days.";
+"home.verdict.now" = "%@, act now.";
+"home.letter.button" = "Write to the landlord";
+"home.notMeasured" = "(not measured)";
+"home.photo.last" = "Last photo: %@";
+"home.photo.due" = "Last photo: %@ · check photo due";
+"home.photo.next" = "Last photo: %1$@ · next on %2$@";

@@ -89,35 +89,14 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(rings.first).outline.share, start.share, accuracy: 0.0005)
     }
 
-    /// Zwei deckungsgleiche Linien kann niemand unterscheiden: ein Kringel mit beiden Tagen, aber nur, wenn auch das Urteil „gleich groß“ heißt.
-    func testSameRingsBecomeOneWithBothDays() throws {
-        let context = try memory(), corner = DemoOutline.corner
-        let near = spot([moved(corner[1], x: 0.001, y: 0.001), corner[1]], try demo(), context)
-        let one = RingPick.rings(near.timeline, base: near.strictest?.base, isSame: near.trend == .stable)
-        XCTAssertEqual(one.count, 1)
-        XCTAssertEqual(try XCTUnwrap(one.first).days, near.timeline.map { ComparePhoto.day($0) })
-        XCTAssertEqual(RingPick.rings(near.timeline, base: near.strictest?.base).count, 2)
-        XCTAssertFalse(RingPick.covers(moved(corner[1], x: 0.012, y: 0.012), corner[1]), "zwei sichtbare Linien bleiben zwei")
-        XCTAssertFalse(RingPick.covers(corner[1], corner[2]))
-    }
-
-    /// Jedes Schild hängt an seinem eigenen Kringel: Der Strich endet auf dessen Linie und läuft über kein anderes Schild.
-    func testEverySignIsTiedToItsOwnRing() throws {
-        let outlines = [DemoOutline.corner[1], DemoOutline.corner[2]]
-        for (frame, top) in [(CGSize(width: 420, height: 468), CGFloat(62)), (CGSize(width: 375, height: 223), 20)] {
-            let plan = self.plan(outlines, frame: frame, top: top)
-            XCTAssertEqual(plan.leads.count, 2)
-            for (index, outline) in outlines.enumerated() {
-                let line: [CGPoint] = outline.samples(in: plan.photo)
-                guard let lead = plan.leads[index] else {
-                    XCTAssertTrue(line.contains { plan.labels[index].contains($0) }, "sonst sitzt das Schild auf der Linie")
-                    continue
-                }
-                XCTAssertTrue(line.contains(lead.to), "\(frame) \(index)")
-                let middle = CGPoint(x: (lead.from.x + lead.to.x) / 2, y: (lead.from.y + lead.to.y) / 2)
-                XCTAssertFalse(plan.labels[1 - index].contains(middle), "\(frame) \(index)")
-            }
-        }
+    /// Heißt das Urteil „gleich groß“, liegt nur der neueste Kringel auf dem Foto; zwei verschobene Linien sähen nach einem Unterschied aus.
+    func testSameSizeShowsOneRing() throws {
+        let corner = DemoOutline.corner
+        let same = spot([moved(corner[1], x: 0.012, y: 0.012), corner[1]], try demo(), try memory())
+        XCTAssertEqual(same.trend, .stable)
+        let one = RingPick.rings(same.timeline, base: same.strictest?.base, isSame: same.trend == .stable)
+        XCTAssertEqual(one.map(\.isNewest), [true])
+        XCTAssertEqual(try XCTUnwrap(one.first).day, ComparePhoto.day(try XCTUnwrap(same.latest)))
     }
 
     /// iPhone SE: klarer Abstand zwischen Statusleiste (20 Punkt) und Kringel.
@@ -130,14 +109,13 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    private func plan(_ outlines: [Outline], image: CGSize = CGSize(width: 1024, height: 1536), frame: CGSize, top: CGFloat,
-                      text: CGSize = CGSize(width: 60, height: 21)) -> RingPlan {
+    private func plan(_ outlines: [Outline], image: CGSize = CGSize(width: 1024, height: 1536), frame: CGSize, top: CGFloat) -> RingPlan {
         let rings = outlines.enumerated().map { DatedRing(outline: $0.element, day: "", isNewest: $0.offset == outlines.count - 1) }
-        return RingPlan(image: image, frame: frame, top: top, rings: rings) { _ in text }
+        return RingPlan(image: image, frame: frame, top: top, rings: rings)
     }
 
-    /// Jeder Kringel ganz zu sehen, jedes Schild im Bild und nicht unter der Uhr, nie zwei übereinander, auch bei gleichen Kringeln.
-    func testSignsNeverOverlapOrLeaveThePhoto() {
+    /// Jeder Kringel ist ganz zu sehen, auch am Rand, sehr klein oder auf niedrigen Fotos.
+    func testRingsNeverLeaveThePhoto() {
         let corner = DemoOutline.corner, wall = DemoOutline.wardrobe
         let edge = moved(corner[2], x: 0.42, y: 0), high = moved(corner[2], x: 0, y: -0.24)
         let tiny = Outline(points: corner[0].points.map { CGPoint(x: 0.9 + $0.x * 0.25, y: 0.9 + $0.y * 0.2) }, aspect: corner[0].aspect)
@@ -148,44 +126,31 @@ final class LookVariantTests: XCTestCase {
                                            (CGSize(width: 375, height: 245), 20), (CGSize(width: 375, height: 150), 20),
                                            (CGSize(width: 375, height: 220), 0)]
         for (frame, top) in phones {
-            for text in [CGSize(width: 60, height: 21), CGSize(width: 117, height: 28)] {
-                for (number, outlines) in sets.enumerated() {
-                    let plan = self.plan(outlines, frame: frame, top: top, text: text)
-                    let field = CGRect(origin: .zero, size: frame)
-                    let name = "\(frame) \(text) \(number)"
-                    XCTAssertEqual(plan.labels.count, outlines.count, name)
-                    for outline in outlines {
-                        let box = Outline(points: outline.samples(in: plan.photo), aspect: 1).bounds
-                        XCTAssertTrue(field.insetBy(dx: -0.5, dy: -0.5).contains(box), "\(name): Kringel \(box)")
-                    }
-                    for label in plan.labels {
-                        XCTAssertTrue(field.contains(label), "\(name): Schild \(label)")
-                        XCTAssertGreaterThanOrEqual(label.minY, top, name)
-                    }
-                    if plan.labels.count == 2 { XCTAssertFalse(plan.labels[0].intersects(plan.labels[1]), name) }
+            for (number, outlines) in sets.enumerated() {
+                let plan = self.plan(outlines, frame: frame, top: top)
+                let field = CGRect(origin: .zero, size: frame).insetBy(dx: -0.5, dy: -0.5)
+                for outline in outlines {
+                    let box = Outline(points: outline.samples(in: plan.photo), aspect: 1).bounds
+                    XCTAssertTrue(field.contains(box), "\(frame) \(number): Kringel \(box)")
                 }
             }
         }
     }
 
-    /// Die Schilder verdecken weder Fleck noch Linie; das neueste steht unten.
-    func testSampleSignsStandBesideTheSpot() {
+    /// Der Fleck führt das Bild: Er steht in der Mitte, und das Foto füllt die Fläche.
+    func testTheSpotStandsInTheMiddle() {
         for (frame, top) in [(CGSize(width: 420, height: 468), CGFloat(62)), (CGSize(width: 375, height: 245), 20)] {
-            let outlines = [DemoOutline.corner[1], DemoOutline.corner[2]]
-            let plan = self.plan(outlines, frame: frame, top: top)
-            XCTAssertTrue(PhotoFit.covers(plan.photo, frame), "Foto füllt die Fläche")
-            for outline in outlines {
-                let path = outline.path(in: plan.photo)
-                for label in plan.labels {
-                    XCTAssertFalse(outline.samples(in: plan.photo).contains { label.contains($0) }, "\(frame): \(label)")
-                    XCTAssertFalse(path.contains(CGPoint(x: label.midX, y: label.midY)), "\(frame): \(label)")
-                }
-            }
-            XCTAssertGreaterThan(plan.labels[1].minY, plan.labels[0].maxY)
+            let plan = self.plan([DemoOutline.corner[1], DemoOutline.corner[2]], frame: frame, top: top)
+            XCTAssertTrue(PhotoFit.covers(plan.photo, frame), "\(frame)")
+            let focus: CGRect = DemoOutline.corner[1].bounds.union(DemoOutline.corner[2].bounds)
+            let middle: CGFloat = plan.photo.minX + focus.midX * plan.photo.width
+            // Liegt der Fleck am Rand des Fotos, endet die Verschiebung an dessen Kante.
+            let atEdge: Bool = plan.photo.minX > -0.5 || plan.photo.maxX < frame.width + 0.5
+            XCTAssertTrue(atEdge || abs(middle - frame.width / 2) < 1, "\(frame): \(middle)")
         }
     }
 
-    /// Ein kleiner Fleck wird herangeholt, bleibt aber mit Luft unter der Uhr, und die Schilder stehen frei daneben.
+    /// Ein kleiner Fleck wird herangeholt, bleibt aber mit Luft unter der Uhr.
     func testASmallSpotIsShownCloser() {
         let small = DemoOutline.corner[1]
         for (frame, top, least) in [(CGSize(width: 420, height: 460), CGFloat(62), CGFloat(220)), (CGSize(width: 375, height: 245), 20, 125)] {
@@ -196,7 +161,6 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertGreaterThan(box.height, least, "\(frame)")
                 XCTAssertGreaterThan(box.minY, top + 20, "\(frame)")
                 XCTAssertTrue(PhotoFit.covers(plan.photo, frame))
-                for label in plan.labels { XCTAssertFalse(line.contains { label.contains($0) }, "\(frame): \(label)") }
             }
         }
     }
@@ -228,8 +192,7 @@ final class LookVariantTests: XCTestCase {
     }
 
     func testPhotoWithoutRingFillsTheArea() {
-        let plan = RingPlan(image: CGSize(width: 1024, height: 683), frame: CGSize(width: 402, height: 400), top: 54, rings: []) { _ in .zero }
-        XCTAssertTrue(plan.labels.isEmpty)
+        let plan = RingPlan(image: CGSize(width: 1024, height: 683), frame: CGSize(width: 402, height: 400), top: 54, rings: [])
         XCTAssertTrue(plan.photo.insetBy(dx: -0.5, dy: -0.5).contains(CGRect(x: 0, y: 0, width: 402, height: 400)))
     }
 
@@ -281,34 +244,61 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Sätze
 
-    func testHeadlineSaysWhatThePhotosShow() throws {
-        let context = try memory(), corner = DemoOutline.corner
-        func text(_ outlines: [Outline?], _ level: Urgency? = .actSoon, crack: Bool = false) throws -> String {
-            let spot = self.spot(outlines, try demo(), context)
-            if crack { spot.kindRaw = FindingKind.crack.rawValue }
-            return WandStartText.headline(spot, level: level)
+    /// Oben steht immer das Urteil, auch bei einem Foto oder gleicher Größe; der Vergleich steht in der Zeile darunter.
+    func testHeadlineIsTheVerdict() throws {
+        let context = try memory(), corner = DemoOutline.corner, room = Room.living.inRoom
+        func text(_ outlines: [Outline?], _ level: Urgency?, serious: Bool = false) throws -> String {
+            WandStartText.headline(spot(outlines, try demo(), context), level: level, serious: serious)
         }
-        let room = Room.living.inRoom
-        XCTAssertEqual(try text([corner[1], corner[2]]), T("home.hero.growing", room))
-        XCTAssertEqual(try text([corner[1], corner[2]], .actNow), T("home.hero.now", room), "Eile geht vor")
-        XCTAssertEqual(try text([corner[1], corner[1]]), T("home.hero.same", room))
-        XCTAssertEqual(try text([corner[1], corner[1]], crack: true), T("home.hero.same.crack", room))
-        XCTAssertEqual(try text([corner[2], corner[1]]), T("home.hero.smaller", room))
-        XCTAssertEqual(try text([corner[0]]), T("home.hero.single", room))
-
-        let mixed = spot([DemoOutline.wardrobe[0], corner[1]], try demo(), context)
-        try XCTUnwrap(mixed.first).setMeasured(widthCm: 10, heightCm: 12)
-        XCTAssertEqual(mixed.trend, .notComparable)
-        XCTAssertEqual(WandStartText.headline(mixed, level: .actSoon), T("home.hero.nocompare", room))
+        XCTAssertEqual(try text([corner[1], corner[2]], .actSoon), T("home.verdict.soon", room))
+        XCTAssertEqual(try text([corner[1], corner[2]], .actSoon, serious: true), T("home.verdict.days", room), "mit Frist")
+        XCTAssertEqual(try text([corner[1], corner[2]], .actNow, serious: true), T("home.verdict.now", room))
+        XCTAssertEqual(try text([corner[1], corner[1]], .actSoon), T("home.verdict.soon", room), "gleich groß ist keine Entwarnung")
+        XCTAssertEqual(try text([corner[0]], .actSoon), T("home.verdict.soon", room))
+        XCTAssertEqual(try text([corner[0]], .observe), T("home.verdict.observe", room))
+        XCTAssertEqual(try text([corner[1], corner[2]], .observe), T("home.hero.growing", room), "Wachstum geht vor „beobachten“")
+        XCTAssertEqual(try text([corner[0]], nil), T("home.hero.single", room), "noch nicht ausgewertet")
+        XCTAssertEqual(try text([corner[2], corner[1]], nil), T("home.hero.smaller", room))
     }
 
-    /// „aus Fotos, nicht gemessen“ steht bei jedem Vergleich aus Fotos, aber nicht bei eigenen Messungen.
-    func testSourceIsNamedUnlessMeasured() {
-        XCTAssertEqual(WandStartText.source(Growth.Comparison(trend: .growing, basis: .outlines)), T("home.fromPhotos"))
-        XCTAssertEqual(WandStartText.source(Growth.Comparison(trend: .stable, basis: .estimate)), T("home.fromPhotos"))
-        XCTAssertNil(WandStartText.source(Growth.Comparison(trend: .growing, basis: .measured)))
-        XCTAssertNil(WandStartText.source(Growth.Comparison(trend: .notComparable, basis: .none)))
-        XCTAssertNil(WandStartText.source(nil))
+    /// Was die Fotos zeigen, mit Tag und Vorbehalt; eigene Messungen ohne.
+    func testEvidenceNamesDayAndDoubt() throws {
+        let context = try memory(), corner = DemoOutline.corner
+        func made(_ outlines: [Outline?]) throws -> Spot { spot(outlines, try demo(), context) }
+        func day(_ spot: Spot) throws -> String { try XCTUnwrap(spot.strictest).base.date.shortDay }
+
+        let grown = try made([corner[1], corner[2]])
+        let grownText: String = try XCTUnwrap(WandStartText.evidence(grown, level: .actSoon))
+        XCTAssertTrue(grownText.contains(try day(grown)))
+
+        let same = try made([corner[1], corner[1]])
+        let sameText: String = try XCTUnwrap(WandStartText.evidence(same, level: .actSoon))
+        XCTAssertTrue(sameText.contains(try day(same)))
+        XCTAssertTrue(sameText.hasSuffix(T("home.notMeasured")))
+        for check in same.checks { check.setMeasured(widthCm: 10, heightCm: 12) }
+        XCTAssertEqual(same.trend, .stable)
+        XCTAssertFalse(try XCTUnwrap(WandStartText.evidence(same, level: .actSoon)).contains(T("home.notMeasured")))
+
+        let single = try made([corner[0]])
+        XCTAssertEqual(WandStartText.evidence(single, level: .actSoon), T("spots.trend.single"))
+        XCTAssertNil(WandStartText.evidence(single, level: nil), "steht schon in der Überschrift")
+
+        let mixed = try made([DemoOutline.wardrobe[0], corner[1]])
+        try XCTUnwrap(mixed.first).setMeasured(widthCm: 10, heightCm: 12)
+        XCTAssertEqual(mixed.trend, .notComparable)
+        XCTAssertEqual(WandStartText.evidence(mixed, level: .actSoon), T("spots.trend.none"))
+    }
+
+    /// Ohne Schild auf dem Foto nennt die Zeile darunter den Tag des gezeigten Fotos.
+    func testPhotoLineNamesTheShownDay() throws {
+        let spot = self.spot([DemoOutline.corner[0]], try demo(), try memory())
+        let day: String = ComparePhoto.day(try XCTUnwrap(spot.latest))
+        spot.nextCheckAt = .now.addingTimeInterval(-60)
+        XCTAssertEqual(WandStartText.photos(spot, named: false), T("home.photo.due", day))
+        let next = Date.now.addingTimeInterval(5 * 86_400)
+        spot.nextCheckAt = next
+        XCTAssertEqual(WandStartText.photos(spot, named: false), T("home.photo.next", day, next.shortDay))
+        XCTAssertTrue(WandStartText.photos(spot, named: true).hasPrefix(spot.name), "zwei Stellen im selben Raum")
     }
 
     /// Zustände für die Bildschirmfotos.

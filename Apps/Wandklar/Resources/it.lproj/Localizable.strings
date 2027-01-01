@@ -635,5 +635,12 @@
 "home.hero.unclear" = "%@ non si vede una differenza chiara.";
 "home.hero.single" = "%@ per ora c'è solo una foto.";
 "home.hero.nocompare" = "%@ non è ancora possibile un confronto.";
-"home.fromPhotos" = "dalle foto, non misurato";
-"home.letter.button" = "Scrivi la segnalazione";
+"home.verdict.observe" = "%@ continua a osservare.";
+"home.verdict.soon" = "%@ intervieni presto.";
+"home.verdict.days" = "%@ intervieni nei prossimi giorni.";
+"home.verdict.now" = "%@ intervieni ora.";
+"home.letter.button" = "Scrivi al padrone di casa";
+"home.notMeasured" = "(non misurato)";
+"home.photo.last" = "Ultima foto: %@";
+"home.photo.due" = "Ultima foto: %@ · è ora del controllo";
+"home.photo.next" = "Ultima foto: %1$@ · prossima il %2$@";
