@@ -427,3 +427,9 @@
 "only.step.stop" = "Termine de hablar y luego *%@*";
 "only.step.allow" = "Permita el reconocimiento de voz en los ajustes del iPhone";
 "only.step.redo" = "En la conversación: *%@*";
+"summary.open" = "Aún por hacer";
+"summary.alsoOpen" = "También pendiente";
+"summary.allDone" = "Todo hecho";
+"summary.check" = "Marcar como hecho";
+"summary.place" = "%1$@ de %2$@";
+"summary.none" = "Aún no hay resumen";

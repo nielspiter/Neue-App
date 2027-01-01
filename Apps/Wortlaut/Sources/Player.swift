@@ -39,6 +39,9 @@ final class Player {
     /// Beispiel-Gespräche für Bildschirmfotos haben keinen Ton; die Bedienung soll dort trotzdem normal aussehen.
     var hasAudio: Bool { player != nil || UserDefaults.standard.bool(forKey: "seedDemo") }
 
+    /// Es läuft nur eine einzelne Stelle (`play(from:until:)`), nicht das ganze Gespräch.
+    var playsPassage: Bool { isPlaying && stopsAt != nil }
+
     func toggle() {
         stopsAt = nil
         guard let player else { return }

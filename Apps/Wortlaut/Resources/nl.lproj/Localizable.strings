@@ -427,3 +427,9 @@
 "only.step.stop" = "Praat rustig uit, dan *%@*";
 "only.step.allow" = "Sta spraakherkenning toe in de instellingen van de iPhone";
 "only.step.redo" = "In het gesprek: *%@*";
+"summary.open" = "Nog te doen";
+"summary.alsoOpen" = "Ook nog open";
+"summary.allDone" = "Alles gedaan";
+"summary.check" = "Markeren als gedaan";
+"summary.place" = "%1$@ van %2$@";
+"summary.none" = "Nog geen samenvatting";

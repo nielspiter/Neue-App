@@ -216,4 +216,94 @@ final class LookVariantTests: XCTestCase {
             XCTAssertEqual(BandRows(talk.band, lane: 10).voices, [.first, .me], talk.title)
         }
     }
+
+    // MARK: Zusammenfassung mit dem gesprochenen Satz
+
+    private func line(_ text: String, _ isTask: Bool) -> SummaryLine { SummaryLine(text: text, isTask: isTask) }
+
+    func testNextOpenTaskStandsOnTop() {
+        let lines: [SummaryLine] = [line("Punkt 1", false), line("Punkt 2", false), line("A", true), line("B", true), line("C", true)]
+        let open = SummaryPlan(lines, done: ["A"])
+        XCTAssertEqual(open.lead, "B")
+        XCTAssertTrue(open.leadIsTask)
+        XCTAssertEqual(open.moreOpen, ["C"])
+        XCTAssertEqual(open.done, ["A"])
+        XCTAssertEqual(open.points, ["Punkt 1", "Punkt 2"])
+        XCTAssertFalse(open.isAllDone)
+
+        let finished = SummaryPlan(lines, done: ["A", "B", "C"])
+        XCTAssertNil(finished.lead)
+        XCTAssertTrue(finished.isAllDone)
+        XCTAssertEqual(finished.done, ["A", "B", "C"])
+        XCTAssertEqual(finished.points.count, 2)
+
+        let none = SummaryPlan(Array(lines.prefix(2)), done: [])
+        XCTAssertEqual(none.lead, "Punkt 1")
+        XCTAssertFalse(none.leadIsTask)
+        XCTAssertFalse(none.isAllDone, "ohne Aufgaben ist nichts „erledigt“")
+        XCTAssertEqual(none.points, ["Punkt 2"], "der erste steht schon oben")
+    }
+
+    /// In jeder Sprache steht in der Blase genau der Absatz der Abschrift, von der richtigen Person und Zeit.
+    func testQuoteIsTheTranscriptWordForWord() throws {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let segments: [Segment] = DemoData.appointment()
+            let task: String = try XCTUnwrap(SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text, code)
+            let quote: SummaryQuote = try XCTUnwrap(SummaryQuote.find(task, in: segments), code)
+            XCTAssertEqual(quote.segment, segments[26], code)
+            XCTAssertEqual(quote.text, segments[26].text, code)
+        }
+    }
+
+    func testNoQuoteWithoutOneClearPlace() {
+        let place = Segment(start: 9, end: 20, text: "Den Eisenwert kontrollieren wir im Januar noch einmal.")
+        let twin = Segment(start: 30, end: 40, text: place.text)
+        XCTAssertNotNil(SummaryQuote.find("Eisenwert im Januar kontrollieren", in: [place]))
+        XCTAssertNil(SummaryQuote.find("Eisenwert im Januar kontrollieren", in: [place, twin]), "zwei gleich gute Stellen")
+        XCTAssertNil(SummaryQuote.find("Zahnarzt anrufen", in: [place]))
+        XCTAssertNil(SummaryQuote.find("Eisenwert im Januar kontrollieren", in: []))
+    }
+
+    /// Aus einem langen Absatz stehen die passenden Sätze da, wörtlich; was fehlt, ist gezeigt.
+    func testLongQuoteKeepsTheMatchingSentence() {
+        let filler: String = Array(repeating: "Das Blut braucht seine Zeit und ein wenig Geduld.", count: 8).joined(separator: " ")
+        let wanted = "Machen Sie vorn bitte einen Termin in drei Monaten."
+        let task = "Termin in drei Monaten vereinbaren"
+        let middle: String = SummaryQuote.excerpt(filler + " " + wanted + " " + filler, about: task, limit: 180)
+        XCTAssertTrue(middle.contains(wanted), middle)
+        XCTAssertTrue(middle.hasPrefix("… ") && middle.hasSuffix(" …"), middle)
+        XCTAssertLessThanOrEqual(middle.count, 184)
+        XCTAssertTrue((filler + " " + wanted + " " + filler).contains(String(middle.dropFirst(2).dropLast(2))), "nichts umformuliert")
+        let start: String = SummaryQuote.excerpt(wanted + " " + filler, about: task, limit: 180)
+        XCTAssertTrue(start.hasPrefix(wanted) && start.hasSuffix(" …"), start)
+        let end: String = SummaryQuote.excerpt(filler + " " + wanted, about: task, limit: 180)
+        XCTAssertTrue(end.hasPrefix("… ") && end.hasSuffix(wanted), end)
+    }
+
+    /// Ohne jedes Satzende bleibt ein Stück um die Stelle, an Wortgrenzen.
+    func testEndlessParagraphIsCutAtWords() {
+        let filler: String = Array(repeating: "und dann noch", count: 60).joined(separator: " ")
+        let whole: String = filler + " einen Termin in drei Monaten " + filler
+        let text: String = SummaryQuote.excerpt(whole, about: "Termin in drei Monaten vereinbaren", limit: 180)
+        XCTAssertTrue(text.contains("Termin in drei Monaten"), text)
+        XCTAssertLessThanOrEqual(text.count, 184)
+        let words = Set(whole.split(separator: " "))
+        XCTAssertTrue(text.split(separator: " ").allSatisfy { $0 == "…" || words.contains($0) }, text)
+    }
+
+    func testLongTasksStandSmaller() {
+        XCTAssertEqual(SummaryTitle.size(34, isNarrow: false), 31)
+        XCTAssertEqual(SummaryTitle.size(34, isNarrow: true), 28)
+        XCTAssertLessThan(SummaryTitle.size(80, isNarrow: false), 31)
+        XCTAssertLessThan(SummaryTitle.size(200, isNarrow: false), SummaryTitle.size(80, isNarrow: false))
+    }
+
+    /// Ohne Ton läuft nichts, also auch keine einzelne Stelle.
+    @MainActor
+    func testPassageNeedsSound() {
+        let player = Player()
+        player.play(from: 3, until: 9)
+        XCTAssertFalse(player.playsPassage)
+    }
 }

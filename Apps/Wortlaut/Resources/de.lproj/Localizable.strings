@@ -427,3 +427,9 @@
 "only.step.stop" = "Sprechen Sie zu Ende, dann *%@*";
 "only.step.allow" = "Spracherkennung in den Einstellungen des iPhones erlauben";
 "only.step.redo" = "Im Gespräch *%@*";
+"summary.open" = "Noch zu erledigen";
+"summary.alsoOpen" = "Außerdem offen";
+"summary.allDone" = "Alles erledigt";
+"summary.check" = "Als erledigt abhaken";
+"summary.place" = "%1$@ von %2$@";
+"summary.none" = "Noch keine Zusammenfassung";

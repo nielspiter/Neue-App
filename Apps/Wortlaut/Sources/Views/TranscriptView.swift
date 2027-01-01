@@ -59,6 +59,10 @@ struct TranscriptView: View {
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     /// Oberkante des Abspielers auf dem Bildschirm; darunter blenden die Sprechblasen aus.
     @State private var playerTop: CGFloat = .infinity
+    /// Neue Gestaltung: In der Zusammenfassung steht der Abspieler nur, wenn beim Öffnen schon etwas lief.
+    @State private var keepsPlayer = false
+    /// Neue Gestaltung: warum die Zusammenfassung nicht gelang; steht auf der Seite statt in einem Fenster.
+    @State private var summaryProblem: String?
 
     enum Tab: Hashable { case text, summary, marked }
     private typealias P = AppRecipe.Palette
@@ -96,6 +100,8 @@ struct TranscriptView: View {
                 .onPreferenceChange(ParagraphFrames.self) { value in follow(value) }
             }
             .coordinateSpace(name: Self.space)
+            // Auf kleinen iPhones liegt „Besprochen“ unter dem Rand: Der Rollbalken zeigt kurz, dass es weitergeht.
+            .scrollIndicatorsFlash(trigger: showsBoldSummary)
             .background(HeightReader { scroll.viewHeight = $0 })
             .background(FocusWatcher(player: player, segments: segments) { _ in
                 if isFollowing { show(player.currentTime, proxy) }
@@ -130,6 +136,11 @@ struct TranscriptView: View {
             }
             .onChange(of: tab) { _, tab in
                 if tab == .text { followAgain(proxy) } else if tab == .summary { cueToTask(proxy) }
+                if showsBoldSummary {
+                    keepsPlayer = player.isPlaying
+                    // Die Aufgabe steht oben, auch wenn die Abschrift weit geblättert war.
+                    DispatchQueue.main.async { proxy.scrollTo(Self.titleID, anchor: .top) }
+                }
             }
             .onChange(of: conversation.segmentsData) { _, _ in reload() }
             .onChange(of: conversation.gapsData) { _, _ in reload() }
@@ -260,10 +271,14 @@ struct TranscriptView: View {
                     .padding(.horizontal, AppRecipe.margin)
                     .padding(.top, 4).padding(.bottom, 6)
             }
-            playerKeys(proxy)
-                .padding(.horizontal, AppRecipe.margin)
-                .padding(.top, 10)
-                .padding(.bottom, ScreenEdge.gap(38))
+            if showsPlayer {
+                playerKeys(proxy)
+                    .padding(.horizontal, AppRecipe.margin)
+                    .padding(.top, 10)
+                    .padding(.bottom, ScreenEdge.gap(38))
+            } else {
+                Color.clear.frame(height: max(0, ScreenEdge.gap(38)))
+            }
         }
         .background {
             P.paper.ignoresSafeArea(edges: .bottom)
@@ -291,7 +306,7 @@ struct TranscriptView: View {
             let cuts: [Double] = gaps.filter { $0.kind == .crash || $0.end - $0.start < 0.01 }.map(\.start)
             TalkPlayer(player: player, note: playerNote,
                        track: TalkTrack(player: player, duration: duration, pieces: TalkPiece.list(segments, duration: duration),
-                                        names: TalkNames(segments), cuts: cuts, isSpoken: showsTalk || segments.isEmpty) { jump(to: $0, proxy) },
+                                        names: TalkNames(segments), cuts: cuts, isSpoken: showsTalk || showsBoldSummary || segments.isEmpty) { jump(to: $0, proxy) },
                        isMarked: { isMarked($0) }, canMark: !segments.isEmpty, onMark: { markCurrent() }, onMove: { followAgain(proxy) })
         } else {
             PlayerBand(player: player, duration: duration, note: playerNote, isMarked: { isMarked($0) }, canMark: !segments.isEmpty,
@@ -473,7 +488,7 @@ struct TranscriptView: View {
             }
             if showsTalk {
                 talkLegend
-            } else if !segments.isEmpty {
+            } else if !segments.isEmpty, !showsBoldSummary {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
                           names: BandLegend.groups(BandCache.people(for: conversation)),
@@ -483,7 +498,7 @@ struct TranscriptView: View {
             }
         }
         .background(alignment: .bottom) {
-            Rectangle().fill(P.line).frame(height: 1).opacity(isScrolled && (showsTalk || threaded == nil) ? 1 : 0)
+            Rectangle().fill(P.line).frame(height: 1).opacity(isScrolled && (showsTalk || showsBoldSummary || threaded == nil) ? 1 : 0)
         }
         .background(P.paper)
         .background(HeightReader { scroll.tabHeight = $0 })
@@ -493,7 +508,11 @@ struct TranscriptView: View {
         })
     }
 
-    /// Die Abschrift als Sprechblasen; „Markiert“ und Zusammenfassung behalten ihren Kopf.
+    /// Neue Gestaltung der Zusammenfassung (`SummaryPage`): Streifen und Abspielen stehen dort bei ihrem Satz.
+    private var showsBoldSummary: Bool { isBold && tab == .summary }
+    private var showsPlayer: Bool { !showsBoldSummary || keepsPlayer }
+
+    /// Die Abschrift als Sprechblasen; „Markiert“ behält seinen Kopf.
     private var showsTalk: Bool { isBold && tab == .text && !segments.isEmpty }
 
     /// Fehlen Namen, steht an dieser Stelle „Wer spricht?“; bei sehr großer Schrift stehen die Namen nur in den Blasen.
@@ -508,7 +527,7 @@ struct TranscriptView: View {
 
     /// Farben und Namen nur in der Zusammenfassung (in der Abschrift steht der Name an jedem Absatz) und nur, wo Platz ist.
     private var showsLegend: Bool {
-        guard tab == .summary, conversation.summary?.isEmpty == false else { return false }
+        guard !isBold, tab == .summary, conversation.summary?.isEmpty == false else { return false }
         guard typeSize <= .xLarge, UIScreen.main.bounds.height >= 800 else { return false }
         return !segments.isEmpty && segments.allSatisfy { !($0.speaker ?? "").isEmpty }
     }
@@ -788,11 +807,41 @@ struct TranscriptView: View {
 
     @ViewBuilder
     private var summaryBlock: some View {
-        if let text = conversation.summary, !text.isEmpty {
+        if isBold {
+            boldSummary
+        } else if let text = conversation.summary, !text.isEmpty {
             summaryText(SummaryLine.parse(text))
         } else {
             summaryOffer.pageText()
         }
+    }
+
+    @ViewBuilder
+    private var boldSummary: some View {
+        let lines: [SummaryLine] = SummaryLine.parse(conversation.summary ?? "")
+        if lines.isEmpty {
+            SummaryOffer(canSummarize: canSummarize, problem: summaryProblem, progress: isSummarizing ? summaryProgress : nil, hasText: !segments.isEmpty,
+                         onMake: { makeSummary() }, onShowMarked: { tab = .marked })
+                .padding(.top, 16)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                summaryState.pageText()
+                SummaryPage(plan: SummaryPlan(lines, done: conversation.doneTasks), segments: segments, band: BandCache.band(for: conversation),
+                            people: BandCache.people(for: conversation), player: player, onToggle: { toggleTask($0) }, onJump: { summaryJump = $0 })
+                    .padding(.top, 16)
+                gapsNote
+                if !pinsOnDeviceNote { onDeviceNote.padding(.top, 14) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// `-shotAI YES` und `-shotAI NO` nur für Bildschirmfotos: Ein Simulator hat kein Sprachmodell.
+    private var canSummarize: Bool {
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: "shotAI") != nil { return UserDefaults.standard.bool(forKey: "shotAI") }
+        #endif
+        return OnDeviceSummary.isAvailable
     }
 
     @ViewBuilder
@@ -857,16 +906,21 @@ struct TranscriptView: View {
                     pointRow(text)
                 }
             }
-            if gaps.contains(where: \.isLoss) {
-                Text(T("summary.gaps")).font(.subheadline).foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .pageText()
-                    .padding(.top, 14)
-            }
+            gapsNote
             // Bei sehr großer Schrift am Ende des Texts, sonst fest über dem Abspieler (`playerCard`).
             if typeSize.isAccessibilitySize { onDeviceNote.padding(.top, 14) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Ein Teil des Gesprächs fehlt, also auch in der Zusammenfassung.
+    @ViewBuilder private var gapsNote: some View {
+        if gaps.contains(where: \.isLoss) {
+            Text(T("summary.gaps")).font(.subheadline).foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .pageText()
+                .padding(.top, 14)
+        }
     }
 
     private var onDeviceNote: some View {
@@ -877,7 +931,8 @@ struct TranscriptView: View {
 
     /// Der Hinweis steht am Ende der Zusammenfassung und ist immer ganz zu lesen, nie halb hinter dem Abspieler.
     private var pinsOnDeviceNote: Bool {
-        tab == .summary && conversation.summary?.isEmpty == false && !typeSize.isAccessibilitySize
+        // Ohne Abspieler ist auch bei sehr großer Schrift unten Platz.
+        tab == .summary && conversation.summary?.isEmpty == false && (!typeSize.isAccessibilitySize || !showsPlayer)
     }
 
     /// Veraltet oder gerade in Arbeit.
@@ -957,18 +1012,23 @@ struct TranscriptView: View {
 
     private func checkbox(_ text: String, isDone: Bool) -> some View {
         Button {
-            Haptics.tick()
-            // Erledigtes rückt sichtbar zu den übrigen Aufgaben.
-            withAnimation(motion) {
-                conversation.doneTasks = isDone ? conversation.doneTasks.filter { $0 != text } : conversation.doneTasks + [text]
-                persist()
-            }
+            toggleTask(text)
         } label: {
             TaskBox(isDone: isDone).largerTapArea()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(text)
         .accessibilityAddTraits(isDone ? .isSelected : [])
+    }
+
+    private func toggleTask(_ text: String) {
+        Haptics.tick()
+        let done: [String] = conversation.doneTasks
+        // Erledigtes rückt sichtbar zu den übrigen Aufgaben.
+        withAnimation(motion) {
+            conversation.doneTasks = done.contains(text) ? done.filter { $0 != text } : done + [text]
+            persist()
+        }
     }
 
     private func taskRow(_ text: String, isDone: Bool) -> some View {
@@ -1246,6 +1306,7 @@ struct TranscriptView: View {
         case "delete": confirmDelete = true
         case "edit": editing = segments.first
         case "undo": if segments.count > 1 { remove(segments[1]) }
+        case "summaryError" where isBold: summaryProblem = OnDeviceSummary.message(for: OnDeviceSummary.Failure.failed)
         case "summaryError": problem = OnDeviceSummary.message(for: OnDeviceSummary.Failure.failed)
         default: break
         }
@@ -1264,6 +1325,7 @@ struct TranscriptView: View {
     private func makeSummary() {
         guard FreePlan.allowsSummary(hasAccess: core.purchases.hasPlus) else { openPlus(); return }
         guard summary.job == nil else { problem = T("summary.other"); return }
+        summaryProblem = nil
         summary.start(conversation, context: context)
     }
 
@@ -1298,7 +1360,12 @@ struct TranscriptView: View {
 
     private func showSummaryMessage() {
         guard !work.isRecording, let message = summary.takeMessage(for: conversation.id) else { return }
-        tell(message)
+        if showsBoldSummary, conversation.summary?.isEmpty != false {
+            summaryProblem = message
+            AccessibilityNotification.Announcement(message).post()
+        } else {
+            tell(message)
+        }
     }
 
     /// Erst die Ansicht schließen, dann löschen: SwiftData stürzt ab, wenn eine sichtbare Ansicht ein gelöschtes Objekt liest.

@@ -85,6 +85,11 @@ Ton und Text werden von der App nie übertragen.
   auf der bisherigen aufgebaut, aus dem gesprochenen Satz (violette Sprechblase, `SpeechBubble`) wird die Aufgabe, „verlängert sich“ steht nur in der Zeile unter dem Knopf; ohne Zusammenfassung vier Gesprächsstreifen untereinander (`DemoData.week`) und der
   Hinweis mit eigenem Platz über den Häkchen. Tarife und Zeitstrahl unverändert. Bei großer Schrift bleibt der Aufbau der bisherigen Seite, nur mit diesem Bild. Profil: Gesamtdauer 46, flacheres Bild, Einstellungen in drei Gruppen. Gespräche: nur das neueste mit Sprechblase statt Faden, ganzer Satz, Spitze an seiner Stelle im Streifen. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
+- Neue Gestaltung der Zusammenfassung (`SummaryPage.swift`, nur `LookVariant.bold`): oben groß die nächste offene Aufgabe, darunter ihr Satz aus der
+  Abschrift als Sprechblase mit Abspielen, Name und Zeit; die Spitze zeigt auf die Stelle im Streifen, darunter die Legende. Das Zitat ist immer der echte
+  Wortlaut (`SummaryQuote`; aus sehr langen Absätzen die passenden Sätze, Auslassung mit „…“); ohne eindeutige Stelle gibt es keine Blase. Dann „Als erledigt
+  abhaken“, weitere offene, erledigte, „Besprochen“. Der Abspieler steht dort nur, wenn beim Öffnen schon etwas lief, sonst in der Abschrift. Ein misslungener
+  Versuch steht auf der Seite statt in einem Fenster. Beispiele: `-demoSummary open|none|done|missing|long|one|noPlace`.
 - Neue Gestaltung der Abschrift (`TalkView.swift`, nur `LookVariant.bold`): ruhige Sprechblasen, „Ich“ rechts, andere links; die gehörte Stelle ist
   etwas größer und trägt eine farbige Kante. Name in jeder Blase, sobald mehr als eine andere Person spricht oder Namen fehlen (`TalkNames`); jede
   Person hat eine eigene Farbe (`TalkTone`). Unten eine Leiste mit Zeit, Dauer und Sprecherfarben in 20 Feldern ohne Splitter (`TalkTrack`,

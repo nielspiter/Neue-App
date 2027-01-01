@@ -427,3 +427,9 @@
 "only.step.stop" = "Terminez de parler, puis *%@*";
 "only.step.allow" = "Autorisez la reconnaissance vocale dans les réglages de l’iPhone";
 "only.step.redo" = "Dans la conversation : *%@*";
+"summary.open" = "Encore à faire";
+"summary.alsoOpen" = "Également à faire";
+"summary.allDone" = "Tout est fait";
+"summary.check" = "Marquer comme fait";
+"summary.place" = "%1$@ sur %2$@";
+"summary.none" = "Pas encore de résumé";

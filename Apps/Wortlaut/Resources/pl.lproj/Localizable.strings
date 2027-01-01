@@ -427,3 +427,9 @@
 "only.step.stop" = "Dokończ rozmowę, potem *%@*";
 "only.step.allow" = "Zezwól na rozpoznawanie mowy w ustawieniach iPhone’a";
 "only.step.redo" = "W rozmowie: *%@*";
+"summary.open" = "Jeszcze do zrobienia";
+"summary.alsoOpen" = "Również do zrobienia";
+"summary.allDone" = "Wszystko zrobione";
+"summary.check" = "Oznacz jako zrobione";
+"summary.place" = "%1$@ z %2$@";
+"summary.none" = "Nie ma jeszcze podsumowania";

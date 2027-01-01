@@ -59,9 +59,13 @@ enum WordFit {
         let metrics = uiStyle(style)
         let wanted = isStyleSize ? UIFont.preferredFont(forTextStyle: metrics, compatibleWith: traits).pointSize
             : UIFontMetrics(forTextStyle: metrics).scaledValue(for: size, compatibleWith: traits)
+        return self.size(wanted: wanted, measured: widest(text, weight: weight), width: width)
+    }
+
+    /// Breite des breitesten Worts bei 100 Punkt.
+    static func widest(_ text: String, weight: Font.Weight) -> CGFloat {
         let sample = UIFont.systemFont(ofSize: 100, weight: isStrong(weight) ? .semibold : .regular)
-        let widest = words(text).map { ($0 as NSString).size(withAttributes: [NSAttributedString.Key.font: sample]).width }.max() ?? 0
-        return self.size(wanted: wanted, measured: widest, width: width)
+        return words(text).map { ($0 as NSString).size(withAttributes: [NSAttributedString.Key.font: sample]).width }.max() ?? 0
     }
 
     private static func isStrong(_ weight: Font.Weight) -> Bool { weight == .semibold || weight == .bold }

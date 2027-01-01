@@ -427,3 +427,9 @@
 "only.step.stop" = "Finish talking, then *%@*";
 "only.step.allow" = "Allow speech recognition in the iPhone settings";
 "only.step.redo" = "In the conversation: *%@*";
+"summary.open" = "Still to do";
+"summary.alsoOpen" = "Also open";
+"summary.allDone" = "All done";
+"summary.check" = "Mark as done";
+"summary.place" = "%1$@ of %2$@";
+"summary.none" = "No summary yet";

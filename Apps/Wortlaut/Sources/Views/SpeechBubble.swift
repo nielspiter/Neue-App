@@ -58,7 +58,7 @@ struct SpeechBubble: View {
     private typealias P = AppRecipe.Palette
     /// Kopiertinte als Fläche: in beiden Darstellungen dunkel genug für weiße Schrift (mindestens 6 : 1).
     private static let light = AppRecipe.dynamic(0x8C1C9A, 0x9A2BA8)
-    private static let deep = AppRecipe.dynamic(0x661072, 0x741A81)
+    static let deep = AppRecipe.dynamic(0x661072, 0x741A81)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -80,14 +80,14 @@ struct SpeechBubble: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { geo in
-                BubbleShape(tip: tip(geo.size)).fill(fill)
+                BubbleShape(tip: tip(geo.size)).fill(Self.fill(voice, isFlat: isFlat))
             }
         }
     }
 
     /// „Ich“ behält auch hier seine Farbe aus der Legende; alle anderen sprechen in Kopiertinte.
-    private var fill: LinearGradient {
-        let colors: [Color] = voice == .me ? [P.fir, P.fir] : isFlat ? [Self.light, Self.light] : [Self.light, Self.deep]
+    static func fill(_ voice: Band.Voice, isFlat: Bool = false) -> LinearGradient {
+        let colors: [Color] = voice == .me ? [P.fir, P.fir] : isFlat ? [light, light] : [light, deep]
         return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }

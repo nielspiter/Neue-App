@@ -82,7 +82,25 @@ abschrift-kurz-neu-wenig -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFir
 abschrift-anfang-neu-pl -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold
 abschrift-anfang-neu-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 abschrift-luecke-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298 -lookVariant bold
+# Zusammenfassung mit dem gesprochenen Satz (Runde 21): „heute“ ist 05-zusammenfassung
+05-zusammenfassung-neu -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -lookVariant bold
+05-zusammenfassung-neu-offen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary open -lookVariant bold
+05-zusammenfassung-neu-keine-aufgabe -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary none -lookVariant bold
+05-zusammenfassung-neu-alles-erledigt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary done -lookVariant bold
+05-zusammenfassung-neu-langes-zitat -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary long -lookVariant bold
+05-zusammenfassung-neu-ein-sprecher -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary one -lookVariant bold
+05-zusammenfassung-neu-ohne-stelle -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary noPlace -lookVariant bold
+05-zusammenfassung-neu-ohne-namen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoNaming YES -lookVariant bold
+05-zusammenfassung-neu-leer -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary missing -shotAI YES -lookVariant bold
+05-zusammenfassung-neu-nicht-moeglich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary missing -shotAI NO -lookVariant bold
+05-zusammenfassung-neu-fehler -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary missing -shotAI YES -shotSheet summaryError -lookVariant bold
+05-zusammenfassung-neu-pl -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold
+05-zusammenfassung-neu-fr -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -wortlaut.appLanguage fr -wortlaut.language fr-FR -lookVariant bold
+05-zusammenfassung-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-zusammenfassung-neu-pl-groesste-schrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -wortlaut.appLanguage pl -wortlaut.language pl-PL -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+05-zusammenfassung-neu-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -lookVariant bold
+05-zusammenfassung-neu-leer-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -demoSummary missing -shotAI YES -lookVariant bold
 abschrift-anfang-neu-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -lookVariant bold
 04-abschrift-drei-personen-neu-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 4 -shotTime 90 -lookVariant bold
 light

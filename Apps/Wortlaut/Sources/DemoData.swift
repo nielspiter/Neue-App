@@ -12,7 +12,8 @@ enum DemoData {
 
     /// Legt Ordner und Gespräche an und gibt sie zurück, das neueste zuerst. `-demoFresh YES`: das neueste ist frisch
     /// aufgenommen (ohne Namen, ohne Ordner), `-demoNaming YES`: die ersten 5 Absätze haben schon Namen, `-demoGap YES`: mit
-    /// einer Stelle ohne Text, `-demoBreak YES`: mit einer Unterbrechung ohne Ton, `-demoCount 2`: nur die ersten zwei, `-demoShort YES`: das neueste dauert nur gut eine Minute.
+    /// einer Stelle ohne Text, `-demoBreak YES`: mit einer Unterbrechung ohne Ton, `-demoCount 2`: nur die ersten zwei, `-demoShort YES`: das neueste dauert nur gut eine Minute,
+    /// `-demoSummary open|none|done|missing|long|one|noPlace`: Zustände der Zusammenfassung (`setSummary`).
     @MainActor
     @discardableResult
     static func seed(into context: ModelContext, now: Date = AppClock.now) -> [Conversation] {
@@ -76,6 +77,7 @@ enum DemoData {
             first.segments = Array(first.segments.prefix(6))
             first.duration = first.segments.last?.end ?? first.duration
         }
+        if let state = defaults.string(forKey: "demoSummary") { setSummary(state, of: first) }
         if defaults.bool(forKey: "demoGap") {
             let segments = first.segments
             guard segments.count > 8 else { return }
@@ -83,6 +85,33 @@ enum DemoData {
             first.segments = segments.filter { $0.start < from || $0.start > to }
             first.gaps = [Gap(kind: .text, start: from, end: to)] + first.gaps
         }
+    }
+
+    /// `open`: nichts erledigt, `none`: keine Aufgabe, `done`: alles erledigt, `missing`: keine Zusammenfassung, `long`: Der Absatz zur Aufgabe ist
+    /// sehr lang, `one`: nur eine Person, `noPlace`: Zur Aufgabe passen zwei Absätze gleich gut.
+    private static func setSummary(_ state: String, of first: Conversation) {
+        let lines: [SummaryLine] = SummaryLine.parse(first.summary ?? "")
+        var segments: [Segment] = first.segments
+        switch state {
+        case "open": first.doneTasks = []
+        case "none":
+            first.summary = lines.filter { !$0.isTask }.map { "• " + $0.text }.joined(separator: "\n")
+            first.doneTasks = []
+        case "done": first.doneTasks = lines.filter(\.isTask).map(\.text)
+        case "missing":
+            first.summary = nil
+            first.doneTasks = []
+        case "long" where segments.count > 30:
+            segments[26].text = [18, 20, 22, 26, 28, 30].map { segments[$0].text }.joined(separator: " ")
+        case "one":
+            let name: String? = segments.first?.speaker
+            for index in segments.indices { segments[index].speaker = name }
+        case "noPlace" where segments.count > 27: segments[27].text = segments[26].text
+        default: break
+        }
+        if segments != first.segments { first.segments = segments }
+        // Das Beispiel gehört genau zu diesem Text.
+        first.isSummaryOutdated = nil
     }
 
     /// Belegter Speicher der Beispiele: so viel, wie ihre Dauer als Tondatei bräuchte.
