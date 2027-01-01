@@ -1207,8 +1207,8 @@
 "known.row" = "Peut-être déjà enregistré : %@";
 
 "save.failed.title" = "Non enregistré";
-"save.failed.text" = "L’objet n’a pas pu être enregistré. Le stockage de votre iPhone est-il plein ? Libérez de la place et touchez à nouveau Enregistrer.";
-"save.failed.change" = "La modification n’a pas pu être enregistrée. Le stockage de votre iPhone est-il plein ? Libérez de la place et réessayez.";
+"save.failed.text" = "L’objet n’a pas pu être enregistré. Le stockage de ton iPhone est-il plein ? Libère de la place et touche à nouveau Enregistrer.";
+"save.failed.change" = "La modification n’a pas pu être enregistrée. Le stockage de ton iPhone est-il plein ? Libère de la place et réessaie.";
 "undo.action" = "Annuler";
 "split.person.removed" = "%@ supprimé(e)";
 "look.title" = "Présentation à tester";

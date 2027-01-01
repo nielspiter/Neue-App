@@ -664,7 +664,7 @@
 "mw.step.work" = "Fazer o trabalho";
 "mw.step.work.done" = "Feito";
 "mw.step.work.none" = "Basta uma limpeza a fundo.";
-"mw.tab.bench" = "Meus móveis";
+"mw.tab.bench" = "Os meus móveis";
 "mw.tab.guide" = "Guia";
 "mw.tab.pieces" = "Peças";
 "mw.tab.profile" = "Perfil";
@@ -828,7 +828,7 @@
 "export.pdf.collection" = "Coleção em PDF";
 "export.csv" = "Como folha de cálculo (CSV)";
 "export.failed" = "Não foi possível criar o ficheiro. Tenta outra vez.";
-"shelf.all" = "Todos";
+"shelf.all" = "Todas";
 "shelf.move" = "Pôr numa prateleira";
 "shelf.new" = "Nova prateleira …";
 "shelf.remove" = "Retirar da prateleira";
@@ -1207,8 +1207,8 @@
 "known.row" = "Talvez já registado: %@";
 
 "save.failed.title" = "Não guardado";
-"save.failed.text" = "Não foi possível guardar a peça. O armazenamento do seu iPhone está cheio? Liberte espaço e toque novamente em guardar.";
-"save.failed.change" = "Não foi possível guardar a alteração. O armazenamento do seu iPhone está cheio? Liberte espaço e tente novamente.";
+"save.failed.text" = "Não foi possível guardar a peça. O armazenamento do teu iPhone está cheio? Liberta espaço e toca novamente em guardar.";
+"save.failed.change" = "Não foi possível guardar a alteração. O armazenamento do teu iPhone está cheio? Liberta espaço e tenta novamente.";
 "undo.action" = "Anular";
 "split.person.removed" = "%@ removido";
 "look.title" = "Visual para testar";
