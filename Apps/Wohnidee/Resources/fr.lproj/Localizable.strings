@@ -202,6 +202,7 @@
 "photo.denied" = "Pas d’accès à l’appareil photo";
 "photo.denied.d" = "Vous pouvez autoriser l’appareil photo dans les réglages de l’iPhone ou choisir une photo dans la photothèque.";
 "photo.settings" = "Ouvrir les réglages";
+"photo.failed" = "La photo n’a pas pu être utilisée. Veuillez réessayer.";
 "camera.take" = "Déclencher";
 "camera.ghost" = "Afficher l’ancienne photo en transparence";
 "camera.ghost.hint" = "Placez-vous de façon à superposer l’ancienne photo à la pièce.";

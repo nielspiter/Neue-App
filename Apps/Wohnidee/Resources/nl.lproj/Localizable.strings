@@ -202,6 +202,7 @@
 "photo.denied" = "Geen toegang tot de camera";
 "photo.denied.d" = "U kunt de camera toestaan in de iPhone-instellingen of een foto uit de bibliotheek kiezen.";
 "photo.settings" = "Instellingen openen";
+"photo.failed" = "De foto kon niet worden gebruikt. Probeer het opnieuw.";
 "camera.take" = "Foto maken";
 "camera.ghost" = "Oude foto doorschijnend tonen";
 "camera.ghost.hint" = "Ga zo staan dat de oude foto overeenkomt met de ruimte.";

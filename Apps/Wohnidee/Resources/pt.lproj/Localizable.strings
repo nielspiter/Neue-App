@@ -202,6 +202,7 @@
 "photo.denied" = "Sem acesso à câmara";
 "photo.denied.d" = "Pode permitir a câmara nas definições do iPhone ou escolher uma foto da fototeca.";
 "photo.settings" = "Abrir definições";
+"photo.failed" = "Não foi possível usar a foto. Tente novamente.";
 "camera.take" = "Disparar";
 "camera.ghost" = "Mostrar a foto antiga em transparência";
 "camera.ghost.hint" = "Coloque-se de forma que a foto antiga coincida com o espaço.";

@@ -202,6 +202,7 @@
 "photo.denied" = "Brak dostępu do aparatu";
 "photo.denied.d" = "Możesz zezwolić na aparat w ustawieniach iPhone’a albo wybrać zdjęcie z biblioteki.";
 "photo.settings" = "Otwórz ustawienia";
+"photo.failed" = "Nie udało się użyć zdjęcia. Spróbuj ponownie.";
 "camera.take" = "Zrób zdjęcie";
 "camera.ghost" = "Pokaż stare zdjęcie półprzezroczyście";
 "camera.ghost.hint" = "Stań tak, aby stare zdjęcie pokrywało się z pokojem.";

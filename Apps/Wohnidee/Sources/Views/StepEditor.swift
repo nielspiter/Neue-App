@@ -298,6 +298,9 @@ struct PhotoButtons: View {
     @State private var opensCamera = false
     @State private var isDenied = false
     @State private var didFail = false
+    @State private var problem = ""
+    /// Die Aufnahme kam nicht an. Gesagt wird es erst, wenn die Kamera zu ist.
+    @State private var cameraFailed = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -315,12 +318,17 @@ struct PhotoButtons: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { Text(T("photo.denied.d")) }
-        .alert(coreText("capture.loadFailed"), isPresented: $didFail) {
+        .alert(problem, isPresented: $didFail) {
             Button(coreText("common.ok"), role: .cancel) {}
         }
-        .fullScreenCover(isPresented: $opensCamera) {
+        .fullScreenCover(isPresented: $opensCamera, onDismiss: {
+            guard cameraFailed else { return }
+            cameraFailed = false
+            problem = T("photo.failed")
+            didFail = true
+        }) {
             GhostCameraScreen(ghost: ghost) { image in
-                if let data = PhotoData.jpeg(image) { onPhoto(data) }
+                if let data = image.flatMap({ PhotoData.jpeg($0) }) { onPhoto(data) } else { cameraFailed = true }
             }
         }
         .onChange(of: item) { _, picked in
@@ -329,6 +337,7 @@ struct PhotoButtons: View {
                 if let raw = try? await picked.loadTransferable(type: Data.self), let data = PhotoData.jpeg(raw) {
                     onPhoto(data)
                 } else {
+                    problem = coreText("capture.loadFailed")
                     didFail = true
                 }
                 item = nil

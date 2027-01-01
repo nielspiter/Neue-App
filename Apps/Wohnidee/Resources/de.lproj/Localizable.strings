@@ -202,6 +202,7 @@
 "photo.denied" = "Kein Zugriff auf die Kamera";
 "photo.denied.d" = "Sie können die Kamera in den iPhone-Einstellungen erlauben oder ein Foto aus der Mediathek wählen.";
 "photo.settings" = "Einstellungen öffnen";
+"photo.failed" = "Das Foto ließ sich nicht übernehmen. Bitte versuchen Sie es noch einmal.";
 "camera.take" = "Auslösen";
 "camera.ghost" = "Altes Foto durchscheinen lassen";
 "camera.ghost.hint" = "Stellen Sie sich so hin, dass das alte Foto mit dem Raum übereinstimmt.";

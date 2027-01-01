@@ -197,7 +197,8 @@ enum BeforeAfterImage {
 /// Kamera für das Nachher-Foto: Das alte Foto liegt durchscheinend darüber, damit derselbe Blick entsteht.
 struct GhostCameraScreen: View {
     let ghost: UIImage?
-    let onPhoto: (UIImage) -> Void
+    /// `nil` = die Kamera hat kein Bild geliefert.
+    let onPhoto: (UIImage?) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var showsGhost = true
     @State private var shutter = CameraShutter()
@@ -277,7 +278,7 @@ final class CameraShutter {
 
 private struct CameraFeed: UIViewControllerRepresentable {
     let shutter: CameraShutter
-    let onPhoto: (UIImage) -> Void
+    let onPhoto: (UIImage?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onPhoto: onPhoto) }
 
@@ -293,11 +294,12 @@ private struct CameraFeed: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        private let onPhoto: (UIImage) -> Void
-        init(onPhoto: @escaping (UIImage) -> Void) { self.onPhoto = onPhoto }
+        private let onPhoto: (UIImage?) -> Void
+        init(onPhoto: @escaping (UIImage?) -> Void) { self.onPhoto = onPhoto }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            if let image = info[.originalImage] as? UIImage { onPhoto(image) }
+            // Auch ohne Bild melden: Sonst bliebe die Kamera offen und der Auslöser tot.
+            onPhoto(info[.originalImage] as? UIImage)
         }
     }
 }

@@ -202,6 +202,7 @@
 "photo.denied" = "Nessun accesso alla fotocamera";
 "photo.denied.d" = "Puoi consentire la fotocamera nelle impostazioni dell’iPhone o scegliere una foto dalla libreria.";
 "photo.settings" = "Apri impostazioni";
+"photo.failed" = "Impossibile usare la foto. Riprova.";
 "camera.take" = "Scatta";
 "camera.ghost" = "Mostra la vecchia foto in trasparenza";
 "camera.ghost.hint" = "Mettiti in modo che la vecchia foto combaci con la stanza.";

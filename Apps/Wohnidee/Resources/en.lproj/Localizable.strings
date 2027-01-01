@@ -202,6 +202,7 @@
 "photo.denied" = "No access to the camera";
 "photo.denied.d" = "You can allow the camera in the iPhone settings or choose a photo from your library.";
 "photo.settings" = "Open settings";
+"photo.failed" = "The photo couldn’t be used. Please try again.";
 "camera.take" = "Take picture";
 "camera.ghost" = "Show the old photo faintly";
 "camera.ghost.hint" = "Stand so that the old photo lines up with the room.";
