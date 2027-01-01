@@ -210,8 +210,8 @@
 "wipe.keepOne" = "Tieni una foto per soggetto";
 "wipe.all" = "Elimina tutte";
 "kern.settings.ios" = "FotoSaldo nelle Impostazioni iOS";
-"kern.price" = "La revisione è gratis, l’eliminazione fino a 150 foto al mese. Senza limiti con FotoSaldo Completo: %1$@ al %2$@, disdici quando vuoi.";
-"kern.price.trial" = "La revisione è gratis, l’eliminazione fino a 150 foto al mese. Senza limiti con FotoSaldo Completo: %3$d giorni gratis, poi %1$@ al %2$@, disdici quando vuoi.";
+"kern.price" = "La revisione è gratis, l’eliminazione fino a 150 foto al mese. Senza limiti con FotoSaldo Completo: %1$@ ogni %2$@, disdici quando vuoi.";
+"kern.price.trial" = "La revisione è gratis, l’eliminazione fino a 150 foto al mese. Senza limiti con FotoSaldo Completo: %3$d giorni gratis, poi %1$@ ogni %2$@, disdici quando vuoi.";
 "kern.price.unknown" = "La revisione è gratis, l’eliminazione fino a 150 foto al mese. Vedi il prezzo per averne di più prima di ogni addebito.";
 "kern.paywall.charge" = "%d giorni gratis, il primo addebito arriva solo dopo.";
 "kern.paywall.fine" = "%1$d giorni gratis, poi il prezzo sul pulsante. Si rinnova automaticamente. Disdici quando vuoi, al più tardi 24 ore prima della scadenza.";
@@ -222,7 +222,7 @@
 "kern.du.remind.ask" = "Se consenti le notifiche, ti avviseremo al giorno\U00A0%d, prima che la prova gratuita termini.";
 "kern.du.remind" = "Ti avviseremo al giorno\U00A0%d con una notifica, prima che la prova gratuita termini.";
 "kern.du.cancel" = "Puoi annullare in qualsiasi momento direttamente presso Apple, anche durante i giorni gratuiti.";
-"kern.du.fine" = "%1$d giorni gratis. Primo addebito il %2$@: %3$@ al %4$@. Si rinnova automaticamente. Annullabile in qualsiasi momento, almeno 24 ore prima della scadenza.";
+"kern.du.fine" = "%1$d giorni gratis. Primo addebito il %2$@: %3$@ ogni %4$@. Si rinnova automaticamente. Annullabile in qualsiasi momento, almeno 24 ore prima della scadenza.";
 "kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell’iPhone, il tuo nome, Abbonamenti. Dopo l’annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
 "kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell’iPhone, il tuo nome, Abbonamenti.";
 "start.canGo" = "possono andare";

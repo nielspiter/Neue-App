@@ -56,7 +56,7 @@
 "expired.empty" = "Nenhuma captura expirada encontrada.";
 "expired.title" = "Expirados";
 "kern.consent.none" = "Sem envio: a análise de imagens da %@ corre no iPhone.";
-"kern.delete.message" = "São apagados o balanço, as capturas lidas, a última revisão, o que mantiveste e marcaste, o idioma e o lembrete. Ficam: o contador grátis deste mês, as tuas fotos e a assinatura.";
+"kern.delete.message" = "São apagados o balanço, as capturas lidas, a última revisão, o que mantiveste e marcaste, o idioma e o lembrete. Ficam: o contador grátis deste mês, as tuas fotos e a subscrição.";
 "kern.demoMode" = "Toda a análise corre no iPhone.";
 "kern.noFree" = "Apagar: 150 fotos por mês grátis";
 "kern.paywall.free" = "Sempre grátis: ver e apagar 150 fotos por mês.";
@@ -273,7 +273,7 @@
 "marked.keep" = "Manter afinal";
 "marked.open" = "Ver";
 "marked.title" = "Marcadas";
-"me.about" = "Assinatura, privacidade e ajuda";
+"me.about" = "Subscrição, privacidade e ajuda";
 "me.help" = "Ajuda";
 "help.pull" = "Na página «FotoSaldo», puxa para baixo para procurar de novo.";
 "help.estimate" = "«aprox.»: tamanho de ficheiro estimado.";
