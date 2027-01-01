@@ -1113,7 +1113,8 @@ struct PasteBar: UIViewRepresentable {
         override func paste(itemProviders: [NSItemProvider]) {
             guard let first = itemProviders.first(where: { $0.canLoadObject(ofClass: NSString.self) }) else { return }
             _ = first.loadObject(ofClass: NSString.self) { [weak self] value, _ in
-                guard let text = value as? String else { return }
+                // Nichts Lesbares kommt leer an: Dann sagt die App, dass keine Nummer da war.
+                let text = value as? String ?? ""
                 DispatchQueue.main.async { self?.onText?(text) }
             }
         }

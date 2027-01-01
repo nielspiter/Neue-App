@@ -1201,6 +1201,24 @@ final class RundeSiebenTests: XCTestCase {
         XCTAssertEqual(Carriers.fieldText(from: text), "1Z999AA10123456784")
     }
 
+    /// Lässt sich das Eingefügte nicht laden, kommt es leer an, und das Blatt sagt, dass keine Nummer da war.
+    func testUnreadablePasteIsNotSilent() {
+        let host = PasteBar.Host()
+        let kaputt = NSItemProvider()
+        kaputt.registerDataRepresentation(forTypeIdentifier: "public.utf8-plain-text", visibility: .all) { fertig in
+            fertig(nil, CocoaError(.fileReadUnknown))
+            return nil
+        }
+        XCTAssertTrue(host.canPaste([kaputt]))
+        let da = expectation(description: "Meldung möglich")
+        host.onText = {
+            XCTAssertEqual(Carriers.fieldText(from: $0), "")
+            da.fulfill()
+        }
+        host.paste(itemProviders: [kaputt])
+        wait(for: [da], timeout: 5)
+    }
+
     // MARK: D6
 
     /// Paket auswählen, Code eintragen, speichern: Danach steht genau diese Abholung mit ihrem Code oben. Vorher ändert sich nichts.
