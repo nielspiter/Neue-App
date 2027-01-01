@@ -42,6 +42,11 @@ struct DayStop: Identifiable, Equatable {
     var strong = false
     var struck = false
     var spoken = ""
+
+    /// Grün heißt „gilt, in Ordnung“: nur die hervorgehobene Zeit, wenn sie dem Plan entspricht. Eine verschobene bleibt dunkel.
+    var isOnPlan: Bool { strong && !struck && planned.isEmpty }
+    /// „+1“, über die Datumsgrenze „−1“; am selben Tag leer.
+    var shiftText: String { shift == 0 ? "" : shift > 0 ? "+\(shift)" : "\u{2212}\(-shift)" }
 }
 
 /// Zusammen antippbar: ein Flug oder ein Umstieg.
@@ -336,9 +341,9 @@ private struct DaySizes {
     @MainActor
     static func of(big: Bool) -> DaySizes {
         let small = Screen.isSmall
-        if big { return DaySizes(lane: 30, text: 44, plane: 26, row: 60, gap: 80, now: 0, clock: 30, strong: 32, planned: 20) }
-        return small ? DaySizes(lane: 44, text: 58, plane: 34, row: 54, gap: 72, now: 80, clock: 28, strong: 30, planned: 18)
-            : DaySizes(lane: 54, text: 70, plane: 40, row: 70, gap: 92, now: 92, clock: 32, strong: 34, planned: 20)
+        if big { return DaySizes(lane: 26, text: 40, plane: 22, row: 60, gap: 80, now: 0, clock: 30, strong: 32, planned: 20) }
+        return small ? DaySizes(lane: 28, text: 44, plane: 24, row: 54, gap: 72, now: 80, clock: 28, strong: 30, planned: 18)
+            : DaySizes(lane: 30, text: 50, plane: 26, row: 70, gap: 92, now: 92, clock: 32, strong: 34, planned: 20)
     }
 }
 
@@ -357,6 +362,8 @@ struct DayRunway: View {
     private var stops: [DayStop] { parts.flatMap(\.stops) }
     /// Zwei Spalten nur, wenn sich eine Zeit geändert hat.
     private var changed: Bool { stops.contains { !$0.planned.isEmpty } }
+    /// Fällt eine Zeit auf einen anderen Tag, bekommt „+1“ eine eigene schmale Spalte: So stehen alle Ziffern weiter untereinander.
+    private var dayColumn: CGFloat { !big && stops.contains { $0.shift != 0 } ? 20 : 0 }
     /// Ohne Uhrzeiten ist es nur das leere Bild.
     private var isBlank: Bool { stops.allSatisfy(\.clock.isEmpty) }
 
@@ -386,6 +393,7 @@ struct DayRunway: View {
             Text(T("day.planned")).schrift(.t15).foregroundStyle(Palette.muted)
             Text(T("day.now")).schrift(.t15b).foregroundStyle(Palette.ink).frame(minWidth: sizes.now - 8, alignment: .trailing)
         }
+        .padding(.trailing, dayColumn)
         .lineLimit(1)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .frame(minHeight: 24)
@@ -428,7 +436,7 @@ struct DayRunway: View {
 
     private func height(_ stop: DayStop) -> CGFloat {
         if stop.mark == .air { return sizes.gap - 16 }
-        // Steht nur noch der Abflug auf der Bahn, brauchen Flugzeug und Schwelle trotzdem beide Platz.
+        // Steht nur noch der Abflug auf der Bahn, brauchen Flugzeug und Mittellinie trotzdem beide Platz.
         let alone = stop.mark == .takeoff && stops.first?.id == stop.id && !changed
         return sizes.row + (alone ? 22 : 0)
     }
@@ -460,7 +468,7 @@ struct DayRunway: View {
                 if !stop.planned.isEmpty { before(stop.planned).padding(.leading, 9).layoutPriority(1) }
                 if stop.mark != .air {
                     Group { if stop.clock.isEmpty { dashes } else { clock(stop) } }
-                        .frame(minWidth: sizes.now, alignment: .trailing).padding(.leading, 6).layoutPriority(1)
+                        .frame(minWidth: sizes.now + dayColumn, alignment: .trailing).padding(.leading, 6).layoutPriority(1)
                 }
             }
             .padding(.vertical, 4)
@@ -489,21 +497,25 @@ struct DayRunway: View {
         }
     }
 
+    /// Die Uhrzeit, rechts daneben „+1“, wenn sie auf einen anderen Tag fällt.
     private func clock(_ stop: DayStop) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            digits(stop)
+            if stop.shift != 0 || dayColumn > 0 {
+                Text(verbatim: stop.shiftText).schrift(.t13b).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                    .dynamicTypeSize(...(big ? DynamicTypeSize.accessibility1 : .large))
+                    .frame(width: dayColumn > 0 ? dayColumn - 3 : nil, alignment: .leading)
+            }
+        }
+    }
+
+    private func digits(_ stop: DayStop) -> some View {
         let face = stop.strong ? Schrift(face: .head, size: sizes.strong, line: 36, style: .title2) : Schrift.light(sizes.clock, 36)
-        let color: Color = stop.struck ? Palette.muted : stop.strong ? Palette.accent : Palette.ink
+        let color: Color = stop.struck ? Palette.muted : stop.isOnPlan ? Palette.accent : Palette.ink
         return Text(stop.clock).schrift(face).foregroundStyle(color).lineLimit(1).fixedSize()
             .contentTransition(.numericText())
             .animation(Moving.animation(.easeInOut(duration: 0.3), reduced: reduceMotion), value: stop.clock)
             .overlay { if stop.struck { strike } }
-            // Hängt am Rand, damit die Ziffern untereinander stehen.
-            .overlay(alignment: .topTrailing) {
-                if stop.shift != 0 {
-                    Text(verbatim: stop.shift > 0 ? "+\(stop.shift)" : "\u{2212}\(-stop.shift)").schrift(.t13b).foregroundStyle(Palette.ink).fixedSize()
-                        .dynamicTypeSize(...DynamicTypeSize.large)
-                        .alignmentGuide(.trailing) { $0[.leading] - 1 }
-                }
-            }
             .dynamicTypeSize(...(big ? DynamicTypeSize.accessibility1 : .xLarge))
     }
 
@@ -552,7 +564,7 @@ struct DayRunway: View {
     }
 }
 
-/// Alles links der Texte: Startbahn mit Flugzeug und Schwelle, Punkte und Strecke dazwischen. Die Lage folgt den Zeilen, wie hoch sie auch werden.
+/// Alles links der Texte: schmale Startbahn mit Flugzeug und Mittellinie, Punkte und Strecke dazwischen. Die Lage folgt den Zeilen, wie hoch sie auch werden.
 private struct DayDrawing: View {
     struct Spot {
         let mark: DayStop.Mark
@@ -582,18 +594,15 @@ private struct DayDrawing: View {
         for x in [0, width - 1.5] { ctx.fill(Path(CGRect(x: x, y: top, width: 1.5, height: end - top)), with: .color(Palette.runwayAhead)) }
     }
 
+    /// Ein schmaler, leiser Streifen: Das Flugzeug wartet, die gestrichelte Mittellinie führt zum Abflug und läuft als Strecke weiter.
     private func lane(_ ctx: GraphicsContext) {
         guard let last = rows.first(where: { $0.mark == .takeoff }), let first = rows.first else { return }
-        let top: CGFloat = 4, end = last.frame.maxY - 8, key: CGFloat = 22
+        let top: CGFloat = 4, end = last.frame.maxY - 8
         tarmac(ctx, top, end)
-        // Fünf Streifen der Schwelle: Hier hebt man ab.
-        let step = width * 0.176, stripe = min(4, step * 0.5)
-        for i in -2...2 {
-            let bar = CGRect(x: middle + CGFloat(i) * step - stripe / 2, y: end - key - 4, width: stripe, height: key)
-            ctx.fill(Path(roundedRect: bar, cornerRadius: 1), with: .color(isBlank ? Palette.ghost : Palette.accent))
-        }
-        let lowest = end - key - 8 - plane / 2
-        draw(ctx, at: max(top + 3 + plane / 2, min(first.frame.midY - 6, lowest)))
+        let lowest = end - 12 - plane / 2
+        let at = max(top + 4 + plane / 2, min(first.frame.midY - 6, lowest))
+        line(ctx, at + plane / 2 + 4, end, Palette.ghost, StrokeStyle(lineWidth: 3, dash: [7, 5]))
+        draw(ctx, at: at)
     }
 
     /// So sperrt man echte Bahnen: mit Kreuzen.
@@ -601,7 +610,7 @@ private struct DayDrawing: View {
         let shut = rows.filter { $0.mark == .closed }
         guard let first = shut.first, let last = shut.last else { return }
         tarmac(ctx, first.frame.minY + 4, last.frame.maxY - 4)
-        let arm = width * 0.22
+        let arm = width * 0.28
         for spot in shut {
             let y = spot.frame.midY
             var p = Path()

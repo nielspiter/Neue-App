@@ -38,6 +38,7 @@ final class Runde21Tests: XCTestCase {
         XCTAssertEqual(part.stops.map(\.clock), ["06:10", "06:50", "08:15"])
         XCTAssertTrue(part.stops.allSatisfy { $0.planned.isEmpty })
         XCTAssertEqual(part.stops.filter(\.strong).map(\.id), ["departure"])
+        XCTAssertEqual(part.stops.filter(\.isOnPlan).map(\.id), ["departure"])
         XCTAssertEqual(part.flight, f.uuid)
     }
 
@@ -46,6 +47,8 @@ final class Runde21Tests: XCTestCase {
         let (f, _) = reise(spaeter: 60), part = DayPlan.lead(f, now: wien(24, 7, 5))
         XCTAssertEqual(part.stops.map(\.clock), ["07:10", "07:50", "09:15"])
         XCTAssertEqual(part.stops.map(\.planned), ["", "06:50", "08:15"])
+        XCTAssertTrue(part.stops[1].strong)
+        XCTAssertFalse(part.stops.contains(where: \.isOnPlan), "eine verspätete Zeit ist nie grün")
         XCTAssertEqual(glatt(part.stops[1].subs.first?.first), "1 h später")
         XCTAssertEqual(part.stops[2].subs, [["Frankfurt, geschätzt"], ["FRA, geschätzt"]])
         XCTAssertTrue(part.spoken.contains("Frankfurt, geschätzt") && part.spoken.contains("geplant 06:50"), part.spoken)
@@ -63,6 +66,9 @@ final class Runde21Tests: XCTestCase {
     func testNightFlightSaysNextDay() throws {
         let f = flug("OS25", "VIE", "BKK", wien(24, 23, 25), 605), arrival = try XCTUnwrap(DayPlan.lead(f, now: wien(24, 22, 35)).stops.last)
         XCTAssertEqual(arrival.shift, 1)
+        XCTAssertEqual(arrival.shiftText, "+1")
+        XCTAssertEqual(DayStop(id: "x", mark: .ring, shift: -1).shiftText, "\u{2212}1")
+        XCTAssertEqual(DayStop(id: "x", mark: .ring).shiftText, "")
         XCTAssertEqual(arrival.clock, "15:30")
         XCTAssertTrue(arrival.spoken.contains(f.arrival.shortDay(in: f.destinationAirport?.timeZone)))
         XCTAssertEqual(DayPlan.shift(wien(24, 8, 0), .gmt, from: wien(24, 7, 0), .gmt), 0)
