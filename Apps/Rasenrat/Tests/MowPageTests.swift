@@ -104,11 +104,16 @@ final class MowPageTests: XCTestCase {
     }
 
     func testFeedingWaitsForTheQuestionInsteadOfTheMower() throws {
-        let book = book(now: day(4, 14))
+        // Im April kommt zuerst der erste Schnitt. Er ist abgehakt, also ist der Dünger dran.
+        let mowing = try XCTUnwrap(self.book(now: day(4, 14)).tasks.first { $0.id == "first_mow" })
+        let mark = CareMark(key: CareCalendar.markKey(mowing, year: 2027, month: 4), date: day(4, 3))
+        let book = self.book(marks: [mark], now: day(4, 14))
+        XCTAssertEqual(book.agenda.now?.id, FeedSlot.spring.rawValue)
         let task = try XCTUnwrap(book.agenda.now)
+        XCTAssertEqual(book.asksPack(task), .spring)
         let page = MowPage.make(book, wholeLawn: false)
-        guard let slot = book.asksPack(task) else { throw XCTSkip("Im April ist zuerst etwas anderes dran") }
-        XCTAssertEqual(page.hold, .pack(slot))
+        XCTAssertEqual(page.step?.task.id, FeedSlot.spring.rawValue)
+        XCTAssertEqual(page.hold, .pack(.spring))
         XCTAssertFalse(page.canFinish)
         XCTAssertNil(page.current?.line, "Vor der Antwort keine Menge")
     }
@@ -212,6 +217,25 @@ final class MowPageTests: XCTestCase {
             XCTAssertEqual(alarm != nil, kinds.contains("weeds"))
             if let alarm { XCTAssertTrue(page.current == alarm || page.follow == alarm) } else { XCTAssertEqual(page.follow, page.open.first) }
         }
+    }
+
+    /// Ohne eigenes Foto steht ein mitgeliefertes da, das zur Arbeit passt; in der Winterruhe keines.
+    func testExamplePhotoFitsTheWork() throws {
+        XCTAssertEqual(MowExample.photo(task: "overseed"), "demo-verlauf-1", "lückiger Rasen zum Nachsäen")
+        XCTAssertEqual(MowExample.photo(task: "weeds_dig_now"), "demo-loewenzahn")
+        XCTAssertNil(MowExample.photo(task: "first_mow"), "zum Mähen gehört der Mäher")
+        for month in 1...12 {
+            let page = MowPage.make(book(now: day(month, 11)), wholeLawn: false)
+            let name = MowExample.photo(page)
+            if page.isResting { XCTAssertNil(name, "\(month)") }
+            if let name { XCTAssertNotNil(DemoPhoto.data(name), name) }
+        }
+    }
+
+    func testPhotoDayNamesTheYearOnlyWhenItIsAnother() {
+        let taken = day(9, 9)
+        XCTAssertFalse(MowPhotoDay.title(taken, year: 2027).contains("2027"))
+        XCTAssertTrue(MowPhotoDay.title(taken, year: 2028).contains("2027"))
     }
 
     func testButtonNamesTheWork() throws {

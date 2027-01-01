@@ -780,6 +780,8 @@
 "home.titleUntil" = "%1$@ do %2$@";
 "home.finish" = "%@: zrobione";
 "home.month.all" = "%@: wszystkie prace";
+"home.month.next" = "%@: następne prace";
+"home.photo.day" = "Zdjęcie z %@";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";

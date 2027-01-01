@@ -10,4 +10,4 @@
 | Rasen auf allen Seiten | Halme | rechnet die App (`Sources/Style/Bahn.swift`) | eigen |
 
 Alle Bilder in `DemoPhotos` tragen in der App das Schild „Beispiel“. Die drei Verlaufsbilder zeigen keinen echten Garten und keinen echten Erfolg;
-sie stehen nur in den Beispieldaten und dürfen nirgends als Vorher und Nachher eines Kunden erscheinen.
+sie stehen in den Beispieldaten und, einzeln, auf der neuen Startseite ohne eigenes Foto (`MowExample`, ebenso der Löwenzahn), und dürfen nirgends als Vorher und Nachher eines Kunden erscheinen.

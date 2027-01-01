@@ -780,6 +780,8 @@
 "home.titleUntil" = "%1$@ tot en met %2$@";
 "home.finish" = "%@: gedaan";
 "home.month.all" = "%@: alle taken";
+"home.month.next" = "%@: volgende taken";
+"home.photo.day" = "Foto van %@";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";

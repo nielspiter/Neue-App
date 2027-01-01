@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Neue Startseite (`LookVariant.bold`): die jetzige Arbeit oben, darunter groß das Foto der Stelle mit den Fundstellen, eine Arbeit danach
-/// und die Zeile zu allen Arbeiten des Monats. Fest unten der Knopf mit dem Namen der Arbeit. Gehört das Foto zu anderer Arbeit, steht der Mäher an seiner Stelle.
+/// und die Zeile zu allen Arbeiten des Monats. Fest unten der Knopf mit dem Namen der Arbeit. Ohne passendes eigenes Foto steht dort ein Beispielfoto
+/// zur Arbeit (`MowExample`), beim Mähen und Laub der Mäher. In der Winterruhe steht das eigene Foto klein und mit Datum darunter.
 struct MowHomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -33,17 +34,18 @@ struct MowHomeView: View {
     var body: some View {
         let page = MowPage.make(book, wholeLawn: wholeLawn)
         let hero = self.hero(page)
+        let example = hero == nil ? self.example(page) : nil
         return GeometryReader { proxy in
             let isSmall = max(tallest, proxy.size.height) < 560
             ScrollView {
-                content(page, hero, size: proxy.size, isSmall: isSmall)
+                content(page, hero, example, size: proxy.size, isSmall: isSmall)
             }
             .onChange(of: proxy.size.height, initial: true) { _, height in tallest = max(tallest, height) }
         }
         .bottomBar(fade: 12) { mainButton(page) }
     }
 
-    private func content(_ page: MowPage, _ hero: Hero?, size: CGSize, isSmall: Bool) -> some View {
+    private func content(_ page: MowPage, _ hero: Hero?, _ example: UIImage?, size: CGSize, isSmall: Bool) -> some View {
         let share: CGFloat = isLarge ? 0.34 : (isSmall ? 0.5 : 0.58)
         let least: CGFloat = isSmall || isLarge ? 170 : 240
         return MowStack(viewport: size.height, least: least, most: size.height * share) {
@@ -52,7 +54,10 @@ struct MowHomeView: View {
             if let hero {
                 photo(hero, page)
                     .layoutValue(key: MowPartKey.self, value: .photo)
-            } else {
+            } else if let example {
+                examplePhoto(example, page)
+                    .layoutValue(key: MowPartKey.self, value: .photo)
+            } else if !page.isQuiet {
                 lawn(page, width: size.width, isSmall: isSmall)
                     .layoutValue(key: MowPartKey.self, value: .fixed)
             }
@@ -63,11 +68,16 @@ struct MowHomeView: View {
         }
     }
 
-    /// Das Foto führt, wenn es zur Arbeit gehört oder nichts zu tun ist. Dann ohne Schilder: Sie würden wie offene Arbeit aussehen.
+    /// Das Foto führt, wenn es zur Arbeit gehört oder alles gemacht ist. Dann ohne Schilder: Sie würden wie offene Arbeit aussehen.
+    /// In der Winterruhe nicht: Ein sattgrünes Foto vom September neben „bei Frost nicht betreten“ sähe nach heute aus.
     private func hero(_ page: MowPage) -> Hero? {
-        guard page.showsPhoto || page.isQuiet, let check = book.latest, let analysis = check.analysis else { return nil }
+        guard !page.isResting, page.showsPhoto || page.isQuiet, let check = book.latest, let analysis = check.analysis else { return nil }
         guard let data = check.photo, let image = UIImage(data: data) else { return nil }
         return Hero(image: image, marks: page.isQuiet ? [] : MowMarks.shown(analysis))
+    }
+
+    private func example(_ page: MowPage) -> UIImage? {
+        MowExample.photo(page).flatMap { DemoPhoto.data($0) }.flatMap { UIImage(data: $0) }
     }
 
     // MARK: Kopf
@@ -181,8 +191,7 @@ struct MowHomeView: View {
 
     /// Der Tipp auf das Foto führt zur Stelle, „Neues Foto“ zur Kamera. Unten fest steht dann der Knopf zum Abhaken.
     private func photo(_ hero: Hero, _ page: MowPage) -> some View {
-        let showsButton = page.canFinish && !isLarge
-        let button: CGSize? = showsButton ? CGSize(width: MowPill.width(T("result.retake"), size: pillFont) + 32, height: 44) : nil
+        let button: CGSize? = showsPhotoButton(page) ? CGSize(width: MowPill.width(T("result.retake"), size: pillFont) + 32, height: 44) : nil
         let tag: CGSize? = DemoPhoto.isSeeded ? CGSize(width: MowPill.width(T("example"), size: 13), height: 30) : nil
         return ZStack(alignment: .bottomTrailing) {
             if let check = book.latest {
@@ -193,15 +202,17 @@ struct MowHomeView: View {
                 .accessibilityLabel(photoLabel(hero))
                 .accessibilityIdentifier("home.finding")
             }
-            if showsButton { photoButton.padding(MowMarks.edge) }
+            if button != nil { photoButton.padding(MowMarks.edge) }
         }
-        .overlay(alignment: .topTrailing) {
-            if tag != nil {
-                Text(T("example")).modifier(MowPill(size: 13, height: 30))
-                    .padding(MowMarks.edge)
-                    .allowsHitTesting(false)
-            }
-        }
+        .overlay(alignment: .topTrailing) { if tag != nil { exampleTag } }
+    }
+
+    private func showsPhotoButton(_ page: MowPage) -> Bool { page.canFinish && !isLarge }
+
+    private var exampleTag: some View {
+        Text(T("example")).modifier(MowPill(size: 13, height: 30))
+            .padding(MowMarks.edge)
+            .allowsHitTesting(false)
     }
 
     private func photoLabel(_ hero: Hero) -> String {
@@ -225,18 +236,28 @@ struct MowHomeView: View {
 
     // MARK: Ohne passendes Foto
 
-    /// Links gemäht ist der gemachte Anteil des Monats, dort steht der Mäher. Ist nichts zu tun, ruht der Rasen ganz gemäht und ohne Mäher.
+    /// Mitgeliefertes Foto zur Arbeit, immer mit „Beispiel“: Es zeigt nicht den Rasen des Nutzers und führt deshalb nirgends hin.
+    private func examplePhoto(_ image: UIImage, _ page: MowPage) -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            MowPhoto(image: image, marks: [], fontSize: pillFont, button: nil, tag: nil)
+                .accessibilityHidden(true)
+            if showsPhotoButton(page) { photoButton.padding(MowMarks.edge) }
+        }
+        .overlay(alignment: .topTrailing) { exampleTag.accessibilityHidden(true) }
+    }
+
+    /// Beim Mähen und Laub: Links gemäht ist der gemachte Anteil des Monats, dort steht der Mäher.
     private func lawn(_ page: MowPage, width: CGFloat, isSmall: Bool) -> some View {
-        let hasButton = page.canFinish && !isLarge
-        let field = MowField(isSmall: isSmall, hasMower: !page.isQuiet, hasButton: hasButton)
+        let hasButton = showsPhotoButton(page)
+        let field = MowField(isSmall: isSmall, hasButton: hasButton)
         let start: CGFloat = field.back + MowMarks.edge
         let end: CGFloat = max(width - field.front - MowMarks.edge, start)
         let share: CGFloat = page.total > 0 ? CGFloat(page.done.count) / CGFloat(page.total) : 0
         let x: CGFloat = min(max(width * share, start), end)
-        let front: CGFloat? = page.isQuiet ? nil : (page.done.isEmpty ? 0 : x)
+        let front: CGFloat = page.done.isEmpty ? 0 : x
         return ZStack(alignment: .topLeading) {
             MowMeadow(field: field, width: width, front: front)
-            if !page.isQuiet { mower(field).position(x: x, y: field.mowerY) }
+            mower(field).position(x: x, y: field.mowerY)
             if hasButton {
                 photoButton
                     .padding(.trailing, MowMarks.edge)
@@ -324,18 +345,49 @@ struct MowHomeView: View {
                     .padding(.vertical, 10)
                     .wholeLine()
             }
-            if showsFinding { findingRow.wholeLine() }
+            if page.isResting {
+                restingPhoto.wholeLine()
+            } else if showsFinding {
+                findingRow.wholeLine()
+            }
             if let next = page.next { nextMonth(next) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 28)
     }
 
-    @ViewBuilder private var findingRow: some View {
+    /// Winterruhe: das letzte eigene Foto klein, mit dem Tag als Überschrift, damit es nicht für heute steht.
+    @ViewBuilder private var restingPhoto: some View {
+        if let check = book.latest, check.analysis != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                Hairline().padding(.horizontal, Rasen.margin)
+                sectionTitle(MowPhotoDay.title(check.date, year: book.year)).padding(.top, 14)
+                findingLink(size: 104)
+            }
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text).font(.title3.weight(.semibold)).foregroundStyle(Rasen.ink)
+            .wholeWords()
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, Rasen.margin)
+            .padding(.bottom, 4)
+    }
+
+    private var findingRow: some View { findingLink(size: 52) }
+
+    @ViewBuilder private func findingLink(size: CGFloat) -> some View {
         if let check = book.latest, let analysis = check.analysis {
             NavigationLink(value: spotRoute(check)) {
                 HStack(alignment: .center, spacing: 12) {
-                    if let photo = check.photo { LawnThumb(data: photo, size: 52) }
+                    if let photo = check.photo {
+                        LawnThumb(data: photo, size: size)
+                            .overlay(alignment: .bottomLeading) { if size >= 100, DemoPhoto.isSeeded { ExampleTag() } }
+                    }
                     VStack(alignment: .leading, spacing: 0) {
                         rowTitle(spotName(check))
                         Text(analysis.shortFinding).font(.subheadline).foregroundStyle(Rasen.ink)
@@ -360,13 +412,13 @@ struct MowHomeView: View {
     /// Bleibt diesen Monat nichts mehr offen, steht hier, was als Nächstes kommt.
     private func nextMonth(_ next: MowPage.NextMonth) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(MonthName.long(next.month)).font(.title3.weight(.semibold)).foregroundStyle(Rasen.ink)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("home.next")
-                .padding(.horizontal, Rasen.margin)
-                .padding(.top, 14)
-                .padding(.bottom, 4)
-                .wholeLine()
+            VStack(alignment: .leading, spacing: 14) {
+                Hairline().padding(.horizontal, Rasen.margin)
+                sectionTitle(T("home.month.next", MonthName.long(next.month)))
+                    .accessibilityIdentifier("home.next")
+            }
+            .padding(.top, 4)
+            .wholeLine()
             ForEach(next.rows) { row in
                 openRow(row, month: next.month, year: next.year)
                     .padding(.vertical, 6)
@@ -583,7 +635,7 @@ struct MowField: Equatable {
     let mowerY: CGFloat
     let blade: CGFloat
 
-    init(isSmall: Bool, hasMower: Bool, hasButton: Bool) {
+    init(isSmall: Bool, hasButton: Bool) {
         let deck: CGFloat = isSmall ? 66 : 92
         let mower: CGFloat = deck * 1.43
         let sky: CGFloat = isSmall ? 12 : 20
@@ -591,7 +643,7 @@ struct MowField: Equatable {
         let button: CGFloat = hasButton ? 44 + MowMarks.edge : 0
         self.deck = deck
         self.sky = sky
-        ground = hasMower ? mower + 20 + button : mower
+        ground = mower + 20 + button
         mowerY = sky + 10 + mower / 2
         blade = isSmall ? 0.8 : 1.15
     }
@@ -606,8 +658,8 @@ struct MowField: Equatable {
 private struct MowMeadow: View {
     let field: MowField
     let width: CGFloat
-    /// Bis hierher ist gemäht; `nil` = alles, 0 = noch nichts.
-    let front: CGFloat?
+    /// Bis hierher ist gemäht; 0 = noch nichts.
+    let front: CGFloat
 
     /// Breite des Übergangs von gemäht zu hoch.
     private static let softness: CGFloat = 24
@@ -615,9 +667,7 @@ private struct MowMeadow: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             grass(.light).mask(alignment: .leading) { mownMask }
-            if let front {
-                grass(.tall).mask(alignment: .leading) { tallMask(front) }
-            }
+            grass(.tall).mask(alignment: .leading) { tallMask }
         }
         .frame(width: width, height: field.height, alignment: .bottomLeading)
         .allowsHitTesting(false)
@@ -628,21 +678,17 @@ private struct MowMeadow: View {
         GrassImage(shape: .meadow(kind), width: width, height: field.ground + GrassSpec.meadowSky, blade: field.blade)
     }
 
-    @ViewBuilder private var mownMask: some View {
-        if let front {
-            HStack(spacing: 0) {
-                Color.black.frame(width: max(front, 0))
-                if front > 0 {
-                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Self.softness / 2)
-                }
-                Color.clear
+    private var mownMask: some View {
+        HStack(spacing: 0) {
+            Color.black.frame(width: max(front, 0))
+            if front > 0 {
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Self.softness / 2)
             }
-        } else {
-            Color.black
+            Color.clear
         }
     }
 
-    private func tallMask(_ front: CGFloat) -> some View {
+    private var tallMask: some View {
         HStack(spacing: 0) {
             Color.clear.frame(width: max(front - Self.softness / 2, 0))
             if front > 0 {

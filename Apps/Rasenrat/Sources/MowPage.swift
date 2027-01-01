@@ -34,7 +34,7 @@ struct MowPage: Equatable {
     /// Offene Arbeiten danach.
     let open: [Row]
     let done: [Row]
-    /// Der Befund auf dem Foto gehört zur jetzigen Arbeit; gehört es zu einer anderen, steht statt des Fotos der Mäher groß da.
+    /// Der Befund auf dem Foto gehört zur jetzigen Arbeit; gehört es zu einer anderen, steht dort ein Beispielfoto oder der Mäher.
     let showsPhoto: Bool
 
     /// Alle Arbeiten des Monats, gezählt wie im Kalender.
@@ -205,6 +205,35 @@ extension LawnBook {
         if let end = CareCalendar.windowEnd(task, month: month), end != month { return T("home.until", MonthName.long(end)) }
         guard asksPack(task) == nil, let plan = self.plan(task, wholeLawn: wholeLawn) else { return nil }
         return T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area))
+    }
+}
+
+/// Mitgeliefertes Foto, das zur Arbeit passt, wenn es kein eigenes dazu gibt. In der App immer mit „Beispiel“.
+enum MowExample {
+    /// `nil`: Zur Arbeit passt keines (Mähen, Laub, Winterruhe).
+    static func photo(_ page: MowPage) -> String? {
+        if page.isResting { return nil }
+        guard let step = page.step else { return "demo-verlauf-3" }
+        return photo(task: step.task.id)
+    }
+
+    static func photo(task id: String) -> String? {
+        switch CareTask.textID(id) {
+        // Lückiger, müder Rasen.
+        case "overseed", "scarify", "aerate", "soil_test", "feed_spring", "feed_summer", "feed_autumn", "water", "rinse", "nematodes":
+            return "demo-verlauf-1"
+        case "weeds_dig": return "demo-loewenzahn"
+        default: return nil
+        }
+    }
+}
+
+/// „Foto vom 9. September“; aus einem anderen Jahr mit der Jahreszahl.
+enum MowPhotoDay {
+    static func title(_ date: Date, year: Int, calendar: Calendar = TextLanguage.calendar) -> String {
+        let day = Date.FormatStyle.appDateTime.day().month(.wide).locale(AppLocale.current)
+        let isThisYear = calendar.component(.year, from: date) == year
+        return T("home.photo.day", date.formatted(isThisYear ? day : day.year()))
     }
 }
 
