@@ -404,9 +404,8 @@
  "unsure.photo.whole_plant": "Fotografiar la planta entera",
  "unsure.save": "Guardar igualmente",
  "unsure.treat": "Trátela como tóxica",
- "unsure.unknown": "Desconocido para %@. Manténgala lejos de ellos.",
- "unsure.unknown.both": "Desconocido para %1$@ de su hogar, también para %2$@. Manténgala lejos de ellos.",
- "unsure.unknown.home": "Desconocido para %@ de su hogar. Manténgala lejos de ellos.",
+ "unsure.away": "Manténgala lejos de ellos.",
+ "unsure.unknown": "Desconocido para %@.",
  "poison.say": "Por teléfono, diga qué planta, cuánto, cuándo, la edad y el peso.",
  "paywall.renewsLine": "%@, se renueva automáticamente"
 }

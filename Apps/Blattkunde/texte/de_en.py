@@ -405,9 +405,8 @@ T = {
     "unsure.photo.whole_plant": ("Ganze Pflanze fotografieren", "Photograph the whole plant"),
     "unsure.save": ("Trotzdem sichern", "Save anyway"),
     "unsure.treat": ("Wie giftig behandeln", "Treat it as toxic"),
-    "unsure.unknown": ("Unbekannt für %@. Bitte fernhalten.", "Unknown for %@. Please keep them away."),
-    "unsure.unknown.both": ("Unbekannt für %1$@ in Ihrem Haushalt, auch für %2$@. Bitte fernhalten.", "Unknown for %1$@ in your household, and for %2$@. Please keep them away."),
-    "unsure.unknown.home": ("Unbekannt für %@ in Ihrem Haushalt. Bitte fernhalten.", "Unknown for %@ in your household. Please keep them away."),
+    "unsure.away": ("Bitte fernhalten.", "Please keep them away."),
+    "unsure.unknown": ("Unbekannt für %@.", "Unknown for %@."),
     "poison.say": ("Sagen Sie am Telefon: welche Pflanze, wie viel, wann, Alter und Gewicht.", "On the phone, say which plant, how much, when, age and weight."),
     "paywall.renewsLine": ("%@, verlängert sich", "%@, renews automatically"),
 }

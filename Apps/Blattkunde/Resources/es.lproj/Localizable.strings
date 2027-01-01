@@ -375,6 +375,7 @@
 "tox.unsure" = "Identificación no segura: trátela como tóxica.";
 "undo" = "Deshacer";
 "undo.name" = "Deshacer: %@";
+"unsure.away" = "Manténgala lejos de ellos.";
 "unsure.counts" = "Cuenta como una nueva identificación.";
 "unsure.free" = "No cuenta como otro análisis.";
 "unsure.likely" = "Probablemente: %@";
@@ -386,9 +387,7 @@
 "unsure.photo.whole_plant" = "Fotografiar la planta entera";
 "unsure.save" = "Guardar igualmente";
 "unsure.treat" = "Trátela como tóxica";
-"unsure.unknown" = "Desconocido para %@. Manténgala lejos de ellos.";
-"unsure.unknown.both" = "Desconocido para %1$@ de su hogar, también para %2$@. Manténgala lejos de ellos.";
-"unsure.unknown.home" = "Desconocido para %@ de su hogar. Manténgala lejos de ellos.";
+"unsure.unknown" = "Desconocido para %@.";
 "water.a11y" = "%@, riego: %@";
 "water.check" = "Es solo orientativo: primero meta un dedo en la tierra. Si aún está húmeda, espere.";
 "water.check.winter" = "En invierno la app calcula intervalos más largos. Es solo orientativo: primero meta un dedo en la tierra, antes si la calefacción reseca el aire. Si aún está húmeda, espere.";

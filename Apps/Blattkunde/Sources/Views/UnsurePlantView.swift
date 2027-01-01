@@ -25,7 +25,7 @@ enum UnsurePlant {
         return !analysis.isCertain && ![tox.humans, tox.dogs, tox.cats].contains { $0.isHarmful }
     }
 
-    /// Für wen nichts bekannt ist, zuerst wer im Haushalt lebt, und dass man die Pflanze fernhält.
+    /// Für wen nichts bekannt ist, zuerst wer im Haushalt lebt.
     static func unknownLine(_ toxicity: Toxicity, members: [String] = Household.members) -> String? {
         let all: [(id: String, name: String, level: ToxicLevel)] = [
             ("cat", T("tox.cat"), toxicity.cats), ("dog", T("tox.dog"), toxicity.dogs), ("kids", T("tox.humans"), toxicity.humans)
@@ -34,9 +34,7 @@ enum UnsurePlant {
         guard !unknown.isEmpty else { return nil }
         let home: [String] = unknown.filter { members.contains($0.id) }.map { $0.name }
         let other: [String] = unknown.filter { !members.contains($0.id) }.map { $0.name }
-        if home.isEmpty { return T("unsure.unknown", PlantLanguage.list(other)) }
-        if other.isEmpty { return T("unsure.unknown.home", PlantLanguage.list(home)) }
-        return T("unsure.unknown.both", PlantLanguage.list(home), PlantLanguage.list(other))
+        return T("unsure.unknown", PlantLanguage.list(home + other))
     }
 
     /// Der Hauptknopf nennt gleich den Teil, der fehlt; ohne Angabe hilft die ganze Pflanze.
@@ -58,19 +56,19 @@ struct UnsureWarning: View {
     /// Haushalt im Profil geändert: sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
 
-    private var advice: String {
-        let help = T("tox.band.help")
-        guard let unknown = UnsurePlant.unknownLine(toxicity) else { return help }
-        return unknown + " " + help
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "exclamationmark.triangle").font(HerbFont.scaled(20, weight: .semibold)).accessibilityHidden(true)
                 Text(T("unsure.treat")).font(HerbFont.scaled(24, weight: .semibold)).accessibilityAddTraits(.isHeader)
             }
-            Text(advice).font(HerbFont.scaled(17))
+            // Je Aussage eine Zeile; das Wichtigste, das Fernhalten, steht fett.
+            VStack(alignment: .leading, spacing: 4) {
+                if let unknown = UnsurePlant.unknownLine(toxicity) { Text(unknown).font(HerbFont.scaled(17)) }
+                Text(T("unsure.away")).font(HerbFont.scaled(17, weight: .semibold))
+                Text(T("tox.band.help")).font(HerbFont.scaled(17))
+            }
+            .accessibilityElement(children: .combine)
             PoisonHelpRow(color: .white)
         }
         .modifier(WholeWords(always: true))

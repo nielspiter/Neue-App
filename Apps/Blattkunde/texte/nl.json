@@ -404,9 +404,8 @@
  "unsure.photo.whole_plant": "Hele plant fotograferen",
  "unsure.save": "Toch bewaren",
  "unsure.treat": "Behandel hem als giftig",
- "unsure.unknown": "Onbekend voor %@. Houd ze uit de buurt.",
- "unsure.unknown.both": "Onbekend voor %1$@ in uw huishouden, ook voor %2$@. Houd ze uit de buurt.",
- "unsure.unknown.home": "Onbekend voor %@ in uw huishouden. Houd ze uit de buurt.",
+ "unsure.away": "Houd ze uit de buurt.",
+ "unsure.unknown": "Onbekend voor %@.",
  "poison.say": "Vertel aan de telefoon: welke plant, hoeveel, wanneer, leeftijd en gewicht.",
  "paywall.renewsLine": "%@, wordt automatisch verlengd"
 }

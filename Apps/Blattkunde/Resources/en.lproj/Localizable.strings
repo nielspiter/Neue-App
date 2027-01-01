@@ -375,6 +375,7 @@
 "tox.unsure" = "Not identified for certain: treat it as toxic.";
 "undo" = "Undo";
 "undo.name" = "Undo: %@";
+"unsure.away" = "Please keep them away.";
 "unsure.counts" = "Counts as a new identification.";
 "unsure.free" = "Doesn't count as another analysis.";
 "unsure.likely" = "Probably %@";
@@ -386,9 +387,7 @@
 "unsure.photo.whole_plant" = "Photograph the whole plant";
 "unsure.save" = "Save anyway";
 "unsure.treat" = "Treat it as toxic";
-"unsure.unknown" = "Unknown for %@. Please keep them away.";
-"unsure.unknown.both" = "Unknown for %1$@ in your household, and for %2$@. Please keep them away.";
-"unsure.unknown.home" = "Unknown for %@ in your household. Please keep them away.";
+"unsure.unknown" = "Unknown for %@.";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
 "water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first, sooner if heating dries the air. If it's still moist, wait.";

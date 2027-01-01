@@ -154,7 +154,7 @@ struct PlantResultView: View {
                 .overlay(alignment: .bottom) { heroCaption(size: proxy.size, top: top) }
         }
         .overlay(alignment: .topTrailing) {
-            CloseCircle(onPhoto: true) { close() }
+            CloseCircle(onPhoto: true, strong: true) { close() }
                 .padding(.trailing, 16)
                 .padding(.top, top + 8)
         }
@@ -242,7 +242,7 @@ struct PlantResultView: View {
             boldActions(reader)
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
-                .padding(.bottom, 4)
+                .padding(.bottom, 10)
                 .background {
                     GeometryReader { box in
                         Color.clear.onChange(of: box.frame(in: .global).minY, initial: true) { _, now in barTop = now }
@@ -273,11 +273,10 @@ struct PlantResultView: View {
                 Button(action: addToGarden) { Text(T("result.garden")) }
                     .buttonStyle(BlockButtonStyle())
             }
-            // Passen beide Wörter nicht nebeneinander, stehen sie untereinander.
+            // Als Paar in der Mitte unter dem Knopf, nicht an den Rändern. Passen beide nicht nebeneinander, stehen sie untereinander.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) {
+                HStack(spacing: 32) {
                     saveLink.fixedSize()
-                    Spacer(minLength: 16)
                     careJump(reader).fixedSize()
                 }
                 VStack(spacing: 0) {

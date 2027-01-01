@@ -410,9 +410,8 @@
  "unsure.photo.whole_plant": "Sfotografuj całą roślinę",
  "unsure.save": "Zapisz mimo to",
  "unsure.treat": "Traktować jak trującą",
- "unsure.unknown": "Nieznane dla %@. Trzymać z dala od nich.",
- "unsure.unknown.both": "Nieznane dla %1$@ w Twoim domu, także dla %2$@. Trzymać z dala od nich.",
- "unsure.unknown.home": "Nieznane dla %@ w Twoim domu. Trzymać z dala od nich.",
+ "unsure.away": "Trzymać z dala od nich.",
+ "unsure.unknown": "Nieznane dla %@.",
  "poison.say": "Przez telefon podać: jaka roślina, ile, kiedy, wiek i waga.",
  "paywall.renewsLine": "%@, odnawia się automatycznie"
 }

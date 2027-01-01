@@ -67,6 +67,11 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(dog.lowerBound, cat.lowerBound)
         let safe = Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "")
         XCTAssertNil(UnsurePlant.unknownLine(safe, members: []))
+        // Fernhalten und Hilfe holen sind eigene Zeilen und in jeder Sprache da.
+        for key in ["unsure.away", "tox.band.help", "unsure.treat"] {
+            XCTAssertNotEqual(T(key), key)
+            XCTAssertFalse(T(key).isEmpty)
+        }
     }
 
     /// Kein Wort bricht: Ein langes Wort macht den ganzen Namen kleiner, ein kurzes behält die volle Größe.

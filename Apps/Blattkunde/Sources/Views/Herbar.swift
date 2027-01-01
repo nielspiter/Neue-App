@@ -287,6 +287,8 @@ struct ArrowRow: View {
 /// Rundes Kreuz zum Schließen, auf dem Foto dunkel, sonst auf ruhiger Fläche. Wächst nicht mit, damit es nichts verdeckt.
 struct CloseCircle: View {
     var onPhoto = false
+    /// Dunkler und mit weißem Rand: auch auf hellem oder unruhigem Laub gut zu finden.
+    var strong = false
     let action: () -> Void
 
     var body: some View {
@@ -295,7 +297,8 @@ struct CloseCircle: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(onPhoto ? Color.white : Herb.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(onPhoto ? Herb.shade.opacity(0.62) : Herb.card))
+                .background(Circle().fill(onPhoto ? Herb.shade.opacity(strong ? 0.88 : 0.62) : Herb.card))
+                .overlay { if strong { Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5) } }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

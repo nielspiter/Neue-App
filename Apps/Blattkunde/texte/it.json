@@ -404,9 +404,8 @@
  "unsure.photo.whole_plant": "Fotografare la pianta intera",
  "unsure.save": "Salvare comunque",
  "unsure.treat": "La tratti come tossica",
- "unsure.unknown": "Sconosciuto per %@. Tenere fuori dalla loro portata.",
- "unsure.unknown.both": "Sconosciuto per %1$@ della Sua casa, anche per %2$@. Tenere fuori dalla loro portata.",
- "unsure.unknown.home": "Sconosciuto per %@ della Sua casa. Tenere fuori dalla loro portata.",
+ "unsure.away": "Tenere fuori dalla loro portata.",
+ "unsure.unknown": "Sconosciuto per %@.",
  "poison.say": "Al telefono dica quale pianta, quanta, quando, l’età e il peso.",
  "paywall.renewsLine": "%@, si rinnova automaticamente"
 }
