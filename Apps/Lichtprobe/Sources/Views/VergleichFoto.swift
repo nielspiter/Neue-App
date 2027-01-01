@@ -18,12 +18,18 @@ struct VergleichFoto: View {
     /// Reicht die Fläche bis unter die Uhr? Dann beginnt die Linie erst darunter.
     var unterUhr = true
     var marken: (links: String, rechts: String) = (links: T("streifen.original"), rechts: T("streifen.mitte"))
-    /// Füllt die Fläche, statt das ganze Foto zu zeigen (nur Bezahlseite, nie das geprüfte Foto).
+    /// Füllt die Fläche, statt das ganze Foto zu zeigen (nur Bezahlseite und neuer Start, nie das geprüfte Foto).
     var fuellt = false
+    /// Welcher Teil bleibt, wenn `fuellt` oben und unten beschneidet: 0 = oberer, 0,5 = Mitte, 1 = unterer.
+    var lage: CGFloat = 0.5
+    /// Neue Gestaltung: runder weißer Schieber statt des Griffs mit den fünf Balken.
+    var schieber = false
     /// Nur der Griff bewegt die Linie: für Seiten und Listen, auf denen das Foto beim Rollen nicht stören darf.
     var nurGriff = false
     /// Zum Vorlesen, wenn es nichts zu vergleichen gibt.
     var beschreibung = T("streifen.original")
+    /// Zum Vorlesen, solange die Linie da ist; nil = „Vergleich, Original und Vorschlag“.
+    var vergleichsName: String?
 
     @Environment(\.dynamicTypeSize) private var schrift
 
@@ -38,7 +44,7 @@ struct VergleichFoto: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let rahmen = fuellt ? FotoMass.gefuellt(original.size, in: geo.size) : FotoMass.eingepasst(original.size, in: geo.size)
+            let rahmen = fuellt ? gefuellt(original, geo.size) : FotoMass.eingepasst(original.size, in: geo.size)
             let x = kante * w
             // Nach Zuschneiden oder Entzerren hat das Ergebnis eine andere Form: Dann darf das Original nicht daneben hervorschauen.
             let andereForm = !fuellt && !Self.gleicheForm(original.size, vorschlag.size)
@@ -60,7 +66,7 @@ struct VergleichFoto: View {
                     marke(marken.links, platz: x, .bottomLeading, geo.size)
                     marke(marken.rechts, platz: w - x, .bottomTrailing, geo.size)
                 }
-                Griff()
+                Group { if schieber { Schieber() } else { Griff() } }
                     .gesture(ziehen(w))
                     .position(x: x, y: fuellt ? h * 0.6 : griffHoehe(rahmen))
                     .opacity(ruhig ? 0 : 1)
@@ -73,7 +79,7 @@ struct VergleichFoto: View {
         }
         .coordinateSpace(name: "vergleich")
         .accessibilityElement()
-        .accessibilityLabel(ruhig ? beschreibung : T("vergleich.name"))
+        .accessibilityLabel(ruhig ? beschreibung : vergleichsName ?? T("vergleich.name"))
         .accessibilityValue(ruhig ? "" : "\(marken.links) \(Int((kante * 100).rounded())) %")
         .accessibilityAdjustableAction { richtung in
             guard !ruhig else { return }
@@ -84,13 +90,20 @@ struct VergleichFoto: View {
     private var grosseSchrift: Bool { schrift.isAccessibilitySize }
     private var obenFrei: CGFloat { unterUhr ? 58 : 0 }
 
+    private func gefuellt(_ b: UIImage, _ groesse: CGSize) -> CGRect {
+        var r = FotoMass.gefuellt(b.size, in: groesse)
+        r.origin.y = (groesse.height - r.height) * lage
+        return r
+    }
+
     @ViewBuilder
     private func bild(_ b: UIImage, _ groesse: CGSize) -> some View {
         if fuellt {
-            let r = FotoMass.gefuellt(b.size, in: groesse)
+            let r = gefuellt(b, groesse)
             Image(uiImage: b).resizable()
                 .frame(width: r.width, height: r.height)
-                .frame(width: groesse.width, height: groesse.height)
+                .offset(x: r.minX, y: r.minY)
+                .frame(width: groesse.width, height: groesse.height, alignment: .topLeading)
                 .clipped()
         } else {
             FotoGanz(bild: b, groesse: groesse)
@@ -242,5 +255,24 @@ struct Griff: View {
 
     private func pfeil(_ name: String) -> some View {
         Image(systemName: name).font(.system(size: 11, weight: .bold)).foregroundStyle(Farbe.griff)
+    }
+}
+
+/// Schieber der neuen Gestaltung, auf Start und Befund gleich: runder weißer Knopf mit zwei Pfeilen.
+struct Schieber: View {
+    static let groesse: CGFloat = 52
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "chevron.left")
+            Image(systemName: "chevron.right")
+        }
+        .font(.system(size: 16, weight: .bold))
+        .foregroundStyle(Farbe.dynamisch(0x006F91, 0x006F91)) // in Hell und Dunkel weißer Grund
+        .frame(width: Self.groesse, height: Self.groesse)
+        .background(Color.white, in: Circle())
+        .shadow(color: .black.opacity(0.3), radius: 5, y: 2)
+        .contentShape(Circle())
+        .accessibilityHidden(true)
     }
 }

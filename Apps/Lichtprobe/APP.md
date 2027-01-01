@@ -20,8 +20,10 @@ Aufbau-Variante: eigene (Foto randlos, Vergleichslinie und fünf Streifen, kein 
 - Tests: `BefundTests`, `WerkstattTests`, `WirkungTests`, `NachUmbauTests`, `DesignRundeTests`. Texte: 8 Sprachen, Mehrzahl über `TZahl` (`.eins/.wenige/.viele`).
 
 ## Neue Gestaltung des Starts (nur zum Testen)
-- `StufenStart` (`LookVariant.bold`): eine Frage, darunter das Foto in fünf Stufen vom Original bis zum gerichteten Foto. Griff ziehen, Stufe antippen oder VoiceOver wählt eine Stufe, sie wird breit. Maße rein in `StufenMass`.
-- Was am Original nicht stimmt, steht direkt unter der ersten Stufe, das Ergebnis unter der letzten. Beim eigenen Foto heißt es dort nur „Nachher“, weil die Restneigung nicht gespeichert ist.
+- `VergleichStart` (`LookVariant.bold`): eine Frage, darunter das Foto mit einem Schnitt zwischen Original und Vorschlag (`VergleichFoto`), derselbe runde Schieber (`Schieber`) wie im neuen Befund. Das Beispiel trägt die Marke „Beispiel“.
+- Unter jeder Hälfte ihr Satz: was am Original nicht stimmt, was danach anders ist. Beim eigenen Foto heißen die Marken „Vorher“ und „Nachher“, und rechts steht kein Satz, weil die Restneigung nicht gespeichert ist.
+- 1.1.2027: Fünf gestaffelte Stufen auf dem Start wieder entfernt: Beide Prüfer hielten sie für einen Bildfehler.
+- Im neuen Befund heißt das Entzerren über vier Ecken „Perspektive korrigieren“ statt „Schräg richten“ (klang wie das Gegenteil von „Gerade drehen“).
 - Der Befund nennt zusätzlich „Dein Original bleibt, wie es war.“ Sonst bleibt er unverändert (gewann im Blindvergleich).
 - Kein Kamera-Zeichen im Knopf: Gradino nimmt keine Fotos auf.
 - Umschalten: Profil, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

@@ -361,4 +361,7 @@
 "look.bold" = "Novo";
 "start.frage" = "O que falha na tua foto?";
 "start.privat" = "A Gradino não envia fotos.";
-"start.stufe" = "Passo %1$d de %2$d";
+"entzerren.knopf.neu" = "Corrigir a perspetiva";
+"entzerren.knopf.kurz" = "Perspetiva";
+"start.vergleich" = "Foto de exemplo, comparação entre original e sugestão";
+"start.vergleich.eigen" = "A tua última foto, comparação entre antes e depois";

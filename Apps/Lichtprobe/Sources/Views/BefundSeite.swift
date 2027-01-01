@@ -34,6 +34,7 @@ struct BefundSeite: View {
     @State private var stufen: [UIImage] = []
     @State private var stufe = 2
 
+    private var neu: Bool { LookVariant.shown(lookRaw) == .bold }
     private var arten: [BefundArt] { pruefung.befunde.map(\.art) }
     private var fertig: Bool { pruefung.gerichtet != nil }
     /// Richtet der Hauptknopf etwas? (Farbe zählt nicht, sie ist Geschmack.)
@@ -186,7 +187,7 @@ struct BefundSeite: View {
                           gesicht: arten.contains(.gesichtImSchatten) ? pruefung.messung?.gesicht?.rahmen : nil,
                           ruhig: still || pruefung.vorschlagBild == nil, unterUhr: unterUhr,
                           marken: (links: T("streifen.original"), rechts: rechteMarke),
-                          beschreibung: T(fertig ? "ergebnis.bild" : "streifen.original"))
+                          schieber: neu, beschreibung: T(fertig ? "ergebnis.bild" : "streifen.original"))
                 .overlay {
                     // Erst nach dem Richten: Vorher gehört jeder Finger der Linie.
                     if fertig {
@@ -258,7 +259,7 @@ struct BefundSeite: View {
             Verweis(titel: T("befund.zurueckholen")) { richten(vorher) }
         }
         // Gesichert wird immer eine Kopie (`Pruefung.sichern`). Nach dem Richten sagt es `hinweis`.
-        if richtbar, LookVariant.shown(lookRaw) == .bold { Beitext(T("befund.original")).padding(.top, 10) }
+        if richtbar, neu { Beitext(T("befund.original")).padding(.top, 10) }
     }
 
     /// Hohe Fotos füllen die Seite, darunter passen die Prüfpunkte nur in Kurzform.
@@ -374,14 +375,16 @@ struct BefundSeite: View {
     /// Von Hand: einstellen und zuschneiden.
     private var vonHand: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) { einstellen; zuschneiden; entzerrenVerweis }.fixedSize(horizontal: true, vertical: false)
-            VStack(spacing: 0) { einstellen; zuschneiden; entzerrenVerweis }
+            HStack(spacing: 20) { einstellen; zuschneiden; perspektive }.fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: 0) { einstellen; zuschneiden; perspektive }
         }
     }
 
     private var einstellen: some View { Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) } }
     private var zuschneiden: some View { Verweis(titel: T("zuschnitt.knopf")) { schneidet = true } }
-    private var entzerrenVerweis: some View { Verweis(titel: T("entzerren.knopf")) { entzerrt = true } }
+    private var entzerrenVerweis: some View { Verweis(titel: T(neu ? "entzerren.knopf.neu" : "entzerren.knopf")) { entzerrt = true } }
+    /// Neben „Selbst einstellen“ und „Zuschneiden“ reicht ein Wort.
+    private var perspektive: some View { Verweis(titel: T(neu ? "entzerren.knopf.kurz" : "entzerren.knopf")) { entzerrt = true } }
 
     /// Die Datei zum Teilen entsteht erst beim Tippen (volle Größe, ohne Aufnahmeort) und wird danach gelöscht.
     private var teilenKnopf: some View {

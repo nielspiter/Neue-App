@@ -361,4 +361,7 @@
 "look.bold" = "Nieuw";
 "start.frage" = "Wat klopt er niet aan je foto?";
 "start.privat" = "Gradino uploadt geen foto’s.";
-"start.stufe" = "Stap %1$d van %2$d";
+"entzerren.knopf.neu" = "Perspectief corrigeren";
+"entzerren.knopf.kurz" = "Perspectief";
+"start.vergleich" = "Voorbeeldfoto, origineel en voorstel vergeleken";
+"start.vergleich.eigen" = "Je laatste foto, voor en na vergeleken";

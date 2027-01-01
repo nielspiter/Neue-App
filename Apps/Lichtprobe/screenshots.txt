@@ -77,11 +77,12 @@ dark
 36e-dunkel-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotScan YES
 36f-dunkel-bezahlseite -shotStage 2 -showPaywall YES
 36g-dunkel-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES
+36h-befund-neu-dunkel-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotScan YES
 light
-# Neue Gestaltung des Starts (`-lookVariant bold`); `-shotStartStufe 0` bis `4` wählt eine Stufe.
+# Neue Gestaltung des Starts (`-lookVariant bold`); `-shotStartKante 0.08` bis `0.92` schiebt die Linie.
 01n-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES
-01n-start-neu-original-ergebnis -shotStage 2 -lookVariant bold -shotStartStufe 0 -shotScan YES
-01n-start-neu-mitte-ergebnis -shotStage 2 -lookVariant bold -shotStartStufe 2 -shotScan YES
+01n-start-neu-original-ergebnis -shotStage 2 -lookVariant bold -shotStartKante 0.85 -shotScan YES
+01n-start-neu-vorschlag-ergebnis -shotStage 2 -lookVariant bold -shotStartKante 0.15 -shotScan YES
 01n-start-neu-eigenes-ergebnis -shotStage 2 -seedArchiv YES -lookVariant bold -shotScan YES
 19n-erster-start-neu-ergebnis -shotStage 0 -lookVariant bold -shotScan YES
 22n-start-neu-woche-verbraucht-ergebnis -shotStage 2 -shotVerbraucht 5 -lookVariant bold -shotScan YES
@@ -89,6 +90,9 @@ light
 18n-start-neu-pl-ergebnis -shotStage 2 -lookVariant bold -app.language pl -shotScan YES
 18n-start-neu-fr-ergebnis -shotStage 2 -lookVariant bold -app.language fr -shotScan YES
 02n-befund-neu-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotScan YES
+02n-befund-neu-pl-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl -shotScan YES
+02n-befund-neu-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04n-gerichtet-neu-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -lookVariant bold -shotScan YES
 klein
 40n-klein-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES
 40n-klein-start-neu-fr-ergebnis -shotStage 2 -lookVariant bold -app.language fr -shotScan YES

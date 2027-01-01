@@ -361,4 +361,7 @@
 "look.bold" = "New";
 "start.frage" = "What’s wrong with your photo?";
 "start.privat" = "Gradino uploads no photos.";
-"start.stufe" = "Step %1$d of %2$d";
+"entzerren.knopf.neu" = "Fix perspective";
+"entzerren.knopf.kurz" = "Perspective";
+"start.vergleich" = "Sample photo, original and suggested compared";
+"start.vergleich.eigen" = "Your last photo, before and after compared";

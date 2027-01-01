@@ -361,4 +361,7 @@
 "look.bold" = "Nuovo";
 "start.frage" = "Cosa non va nella tua foto?";
 "start.privat" = "Gradino non carica foto.";
-"start.stufe" = "Passo %1$d di %2$d";
+"entzerren.knopf.neu" = "Correggi la prospettiva";
+"entzerren.knopf.kurz" = "Prospettiva";
+"start.vergleich" = "Foto di esempio, confronto tra originale e proposta";
+"start.vergleich.eigen" = "La tua ultima foto, confronto tra prima e dopo";

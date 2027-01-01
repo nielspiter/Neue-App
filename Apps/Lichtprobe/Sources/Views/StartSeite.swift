@@ -26,7 +26,7 @@ struct StartSeite: View {
 
     var body: some View {
         if LookVariant.shown(lookRaw) == .bold {
-            StufenStart(letztes: letztes, rest: rest, pruefen: pruefen, beispiel: beispiel)
+            VergleichStart(letztes: letztes, rest: rest, pruefen: pruefen, beispiel: beispiel)
         } else {
             bisherige
         }

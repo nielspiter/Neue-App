@@ -361,4 +361,7 @@
 "look.bold" = "Nouvelle";
 "start.frage" = "Qu’est-ce qui cloche sur ta photo ?";
 "start.privat" = "Gradino n’envoie aucune photo.";
-"start.stufe" = "Étape %1$d sur %2$d";
+"entzerren.knopf.neu" = "Corriger la perspective";
+"entzerren.knopf.kurz" = "Perspective";
+"start.vergleich" = "Photo d’exemple, comparaison de l’original et de la version proposée";
+"start.vergleich.eigen" = "Ta dernière photo, comparaison avant et après";

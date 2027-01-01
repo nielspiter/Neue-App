@@ -361,4 +361,7 @@
 "look.bold" = "Nowy";
 "start.frage" = "Co jest nie tak z twoim zdjęciem?";
 "start.privat" = "Gradino nie wysyła zdjęć.";
-"start.stufe" = "Krok %1$d z %2$d";
+"entzerren.knopf.neu" = "Popraw perspektywę";
+"entzerren.knopf.kurz" = "Perspektywa";
+"start.vergleich" = "Przykładowe zdjęcie, porównanie oryginału i propozycji";
+"start.vergleich.eigen" = "Twoje ostatnie zdjęcie, porównanie przed i po";
