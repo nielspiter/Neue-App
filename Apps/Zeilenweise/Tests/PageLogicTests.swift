@@ -306,7 +306,7 @@ final class PageLogicTests: XCTestCase {
 
     func testPrivacyTextsSayTheSameInEveryLanguage() throws {
         let country = ["de": "Land", "en": "country", "fr": "pays", "es": "país", "it": "Paese", "pt": "país", "nl": "land", "pl": "kraj"]
-        let briefly = ["de": "kurz vorhalten", "en": "briefly", "fr": "brièvement", "es": "brevemente", "it": "per breve tempo", "pt": "breves instantes",
+        let briefly = ["de": "kurz vorhalten", "en": "briefly", "fr": "brièvement", "es": "brevemente", "it": "per breve tempo", "pt": "durante pouco tempo",
                        "nl": "kort bewaren", "pl": "krótko przechowywać"]
         for code in AppLang.codes {
             let all = try texts(code)
