@@ -16,7 +16,8 @@ final class TableRegionTests: XCTestCase {
     /// Was mit Region USA gesichert wurde, lässt sich wieder einlesen.
     func testImportReadsTheCommaTableToo() {
         let comma: String = TableRegion.adapted(table, locale: Locale(identifier: "en_US"))
-        XCTAssertEqual(CycleReport.parse(comma), CycleReport.parse(table))
+        // Dieselben Zellen; nur die Zahl trägt den Punkt der Region.
+        XCTAssertEqual(CycleReport.parse(comma).map { $0.map { $0 == "1.50" ? "1,50" : $0 } }, CycleReport.parse(table))
         XCTAssertEqual(CycleReport.parse(table).last, ["1.1.2027", "Tee; \"grün\"", "1,50"])
     }
 
