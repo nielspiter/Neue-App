@@ -641,9 +641,13 @@
  "none.fixed": "Só se verifica em dias fixos. Quem calcula todos os dias acaba por encontrar algo por acaso.",
  "stage.today": "%@ hoje",
  "stage.tense": "tenso",
- "stage.quiet": "Lua tranquila",
- "stage.quiet.why": "Hoje ela não encontra nenhum dos planetas do seu nascimento.",
- "stage.you": "Você",
+ "advice.quiet": "bom para respirar com calma",
+ "stage.sketch": "Esquema",
+ "stage.line.good": "%1$@ e %2$@ formam um ângulo favorável.",
+ "stage.line.tense": "%1$@ e %2$@ formam um ângulo tenso.",
+ "stage.line.opposite": "%1$@ e %2$@ estão frente a frente.",
+ "stage.line.same": "Hoje %1$@ está onde %2$@ estava no seu nascimento.",
+ "stage.quiet.why": "Hoje a Lua não encontra nenhum dos planetas do seu nascimento.",
  "stage.atbirth": "no seu nascimento",
  "today.whyall": "Por quê, e todas as dicas de hoje"
 }

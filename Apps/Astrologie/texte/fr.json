@@ -641,9 +641,13 @@
  "none.fixed": "La vérification n’a lieu qu’à des jours fixes. À force de recalculer chaque jour, on finit par trouver quelque chose par hasard.",
  "stage.today": "%@ aujourd’hui",
  "stage.tense": "tendu",
- "stage.quiet": "Lune calme",
- "stage.quiet.why": "Elle ne rencontre aujourd’hui aucune de tes planètes de naissance.",
- "stage.you": "Toi",
+ "advice.quiet": "bon pour souffler un peu",
+ "stage.sketch": "Schéma",
+ "stage.line.good": "%1$@ et %2$@ forment un angle favorable.",
+ "stage.line.tense": "%1$@ et %2$@ forment un angle tendu.",
+ "stage.line.opposite": "%1$@ et %2$@ se font face.",
+ "stage.line.same": "Aujourd’hui, %1$@ est là où était %2$@ à ta naissance.",
+ "stage.quiet.why": "La Lune ne rencontre aujourd’hui aucune de tes planètes de naissance.",
  "stage.atbirth": "à ta naissance",
  "today.whyall": "Pourquoi, et tous les conseils du jour"
 }

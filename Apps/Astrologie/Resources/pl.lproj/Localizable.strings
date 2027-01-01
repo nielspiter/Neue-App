@@ -8,6 +8,7 @@
 "advice.good.sun" = "dobry czas, by się pokazać";
 "advice.good.uranus" = "dobry czas na coś nowego";
 "advice.good.venus" = "dobry czas na czułość";
+"advice.quiet" = "dobry czas na oddech";
 "advice.tense.jupiter" = "lepiej odrobinę skromniej";
 "advice.tense.mars" = "zwolnij tempo";
 "advice.tense.mercury" = "daj słowom czas";
@@ -538,11 +539,14 @@
 "sky.uselocation" = "Użyj mojej lokalizacji";
 "sky.w" = "Zach";
 "stage.atbirth" = "w chwili twoich narodzin";
-"stage.quiet" = "Spokojny Księżyc";
-"stage.quiet.why" = "Dziś nie spotyka żadnej z planet z chwili twoich narodzin.";
+"stage.line.good" = "%1$@ i %2$@ są w korzystnym układzie.";
+"stage.line.opposite" = "%1$@ i %2$@ stoją naprzeciw siebie.";
+"stage.line.same" = "%1$@ jest dziś tam, gdzie %2$@ w chwili twoich narodzin.";
+"stage.line.tense" = "%1$@ i %2$@ są w napiętym układzie.";
+"stage.quiet.why" = "Księżyc nie spotyka dziś żadnej z planet z chwili twoich narodzin.";
+"stage.sketch" = "Szkic";
 "stage.tense" = "napięcie";
 "stage.today" = "%@ dzisiaj";
-"stage.you" = "Ty";
 "stands.jupiter" = "Temat: optymizm.";
 "stands.mars" = "Temat: energia.";
 "stands.mercury" = "Temat: myślenie.";

@@ -98,17 +98,14 @@ Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), i
 Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im App Store gilt immer die bisherige. Zwei Zustände (31.12.2026): das leere Tagebuch
 (`DiaryStart`: Stimmung gleich antippen, darunter der Weg bis zur ersten Prüfung) und „Kein Zusammenhang“ (`PatternNone`: Tage nach Stimmung, nächste Prüfung, was
 das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
-Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, nachgebessert 1.1.2027): Der Winkel ist ein gefülltes Feld zwischen Mond und Geburtsstelle, blau „günstig“, violett
-„angespannt“, das Wort steht immer dabei. Die Namen stehen direkt an den Körpern: „Mond heute“, „Du“, „Saturn, bei deiner Geburt“. Eine kleine Fassung mit den Namen
-daneben hat im Vergleich 0:3 verloren: Sie wirkte wie ein Symbol ohne Bedeutung. Die Winkel sind die gerechneten, verschoben und vergrößert wird nur das ganze Bild;
-`StageLayout` sucht für jedes Schild einen freien Platz
-(Tests `StageTests`). Darunter ein einziger Satz, die Aussage fett (`TransitText.daySentence`), dann „Eher tun“ (Haken) und „Eher lassen“ (Kreuz) und am Ende die Zeile
-„Warum, und alle Tipps für heute“; Grad und Jahr stehen erst dort in „So gerechnet“. `FirstScreen` gibt dem
-Bild die Höhe, die bis zum Schutzhinweis übrig bleibt, auch auf dem SE mit „Eher tun“ und „Eher lassen“; Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen
-erst unter der Menüleiste. Bei Bedienungshilfen-Schriftgrößen stehen die Tipps unter dem Knopf. „Tag eintragen“ öffnet die Wahl Foto oder nur Text. Ohne Ort gibt es
-kein Bild, nur den Satz. Zwei Tage haben kein Feld und zeigen `MoonBlock` (Mond groß auf dunkler Fläche, ohne Horizont, Linie und „Du“; mit ihnen hatten beide im
-Blindvergleich 0:3 verloren): „gleiche Stelle“ mit dem Geburtsplaneten samt Namen auf dem Mond und zwei Zeilen Legende, und der Tag ohne Winkel („Ruhiger Mond“).
-Dort ist die Fläche flach, „Mehr Tipps“ steht als Zeile am Ende der Tipps, und das Tagebuch steht im ersten Ausschnitt, wenn es ganz hineinpasst, sonst ganz darunter.
+Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, neu gezeichnet am 1.1.2027, weil zwei Prüfer den gefüllten Winkel mit „Du“ und den Planeten auf dem Mond nicht
+verstanden): eine Skizze des Himmels mit Bogen über dem Horizont. Links der Himmelskörper von heute („Mond heute“), rechts der Planet „bei deiner Geburt“, dazwischen eine
+Linie mit „günstig“ (durchgezogen) oder „angespannt“ (gestrichelt), unter dem Horizont der ganze Satz. Bei „gleiche Stelle“ stehen beide dicht nebeneinander, ohne Linie;
+am Tag ohne Winkel steht der Mond allein. Die Abstände sind nicht maßstäblich, darum steht „Skizze“ im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
+Die gerechneten Winkel zeigt „So gerechnet“. Das Bild ist in allen Zuständen gleich hoch (`TodayRoom.stage`). Darunter für jeden Tag dasselbe: die Aussage groß
+(„Gut für Ausdauer“), „Eher tun“ und „Eher lassen“, leise die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto
+oder nur Text) und der Schutzhinweis. Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen erst unter der Menüleiste. Bei Bedienungshilfen-Schriftgrößen stehen die
+Tipps unter dem Knopf. Ohne Ort gibt es kein Bild, nur den Satz.
 
 ## Bezahlseite
 Das Abo heißt überall „Aspekta Plus“; die Kern-Texte mit „Premium“ ersetzt `AppRecipe.coreTexts`.

@@ -8,6 +8,7 @@
 "advice.good.sun" = "goed om jezelf te laten zien";
 "advice.good.uranus" = "goed voor iets nieuws";
 "advice.good.venus" = "goed voor genegenheid";
+"advice.quiet" = "goed om op adem te komen";
 "advice.tense.jupiter" = "liever een maatje kleiner";
 "advice.tense.mars" = "doe het rustig aan";
 "advice.tense.mercury" = "geef woorden de tijd";
@@ -538,11 +539,14 @@
 "sky.uselocation" = "Mijn locatie gebruiken";
 "sky.w" = "W";
 "stage.atbirth" = "bij je geboorte";
-"stage.quiet" = "Rustige maan";
-"stage.quiet.why" = "Hij raakt vandaag geen van je geboorteplaneten.";
+"stage.line.good" = "%1$@ en %2$@ staan gunstig ten opzichte van elkaar.";
+"stage.line.opposite" = "%1$@ en %2$@ staan tegenover elkaar.";
+"stage.line.same" = "%1$@ staat vandaag waar %2$@ stond bij je geboorte.";
+"stage.line.tense" = "%1$@ en %2$@ vormen een gespannen hoek.";
+"stage.quiet.why" = "De Maan raakt vandaag geen van je geboorteplaneten.";
+"stage.sketch" = "Schets";
 "stage.tense" = "gespannen";
 "stage.today" = "%@ vandaag";
-"stage.you" = "Jij";
 "stands.jupiter" = "Hij staat voor optimisme.";
 "stands.mars" = "Hij staat voor daadkracht.";
 "stands.mercury" = "Hij staat voor je denken.";

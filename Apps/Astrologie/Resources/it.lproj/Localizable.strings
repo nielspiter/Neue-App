@@ -8,6 +8,7 @@
 "advice.good.sun" = "buono per farti vedere";
 "advice.good.uranus" = "buono per provare cose nuove";
 "advice.good.venus" = "buono per l'affetto";
+"advice.quiet" = "buono per riprendere fiato";
 "advice.tense.jupiter" = "pensa un po' più in piccolo";
 "advice.tense.mars" = "vai con calma";
 "advice.tense.mercury" = "dai tempo alle parole";
@@ -538,11 +539,14 @@
 "sky.uselocation" = "Usa la mia posizione";
 "sky.w" = "O";
 "stage.atbirth" = "alla tua nascita";
-"stage.quiet" = "Luna tranquilla";
-"stage.quiet.why" = "Oggi non incontra nessuno dei tuoi pianeti di nascita.";
+"stage.line.good" = "%1$@ e %2$@ formano un angolo favorevole.";
+"stage.line.opposite" = "%1$@ e %2$@ si trovano di fronte.";
+"stage.line.same" = "Oggi %1$@ è dove si trovava %2$@ alla tua nascita.";
+"stage.line.tense" = "%1$@ e %2$@ formano un angolo teso.";
+"stage.quiet.why" = "Oggi la Luna non incontra nessuno dei tuoi pianeti di nascita.";
+"stage.sketch" = "Schizzo";
 "stage.tense" = "teso";
 "stage.today" = "%@ oggi";
-"stage.you" = "Tu";
 "stands.jupiter" = "Rappresenta l'ottimismo.";
 "stands.mars" = "Rappresenta lo slancio.";
 "stands.mercury" = "Rappresenta il pensiero.";

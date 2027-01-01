@@ -641,9 +641,13 @@
  "none.fixed": "Si verifica solo in giorni fissi. Chi ricalcola ogni giorno prima o poi trova qualcosa per caso.",
  "stage.today": "%@ oggi",
  "stage.tense": "teso",
- "stage.quiet": "Luna tranquilla",
- "stage.quiet.why": "Oggi non incontra nessuno dei tuoi pianeti di nascita.",
- "stage.you": "Tu",
+ "advice.quiet": "buono per riprendere fiato",
+ "stage.sketch": "Schizzo",
+ "stage.line.good": "%1$@ e %2$@ formano un angolo favorevole.",
+ "stage.line.tense": "%1$@ e %2$@ formano un angolo teso.",
+ "stage.line.opposite": "%1$@ e %2$@ si trovano di fronte.",
+ "stage.line.same": "Oggi %1$@ è dove si trovava %2$@ alla tua nascita.",
+ "stage.quiet.why": "Oggi la Luna non incontra nessuno dei tuoi pianeti di nascita.",
  "stage.atbirth": "alla tua nascita",
  "today.whyall": "Perché, e tutti i consigli di oggi"
 }

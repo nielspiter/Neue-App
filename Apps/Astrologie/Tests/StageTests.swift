@@ -3,7 +3,7 @@ import SwiftUI
 import PhotoCore
 @testable import Aspekta
 
-/// Neue Gestaltung von „Heute“: Das Bild zeigt den gerechneten Winkel, und kein Schild verdeckt etwas.
+/// Neue Gestaltung von „Heute“: Die Skizze sagt in Worten, was sie zeigt, und kein Name verdeckt etwas.
 @MainActor
 final class StageTests: XCTestCase {
     private let evening = Date(timeIntervalSince1970: 1_797_963_240)
@@ -26,113 +26,114 @@ final class StageTests: XCTestCase {
         return scene
     }
 
-    private func check(_ layout: StageLayout, _ name: String) {
-        let page = CGRect(origin: .zero, size: layout.frame.size)
-        XCTAssertFalse(layout.labels.isEmpty, name)
-        for (i, label) in layout.labels.enumerated() {
-            XCTAssertTrue(page.contains(label.rect), name)
-            XCTAssertTrue(layout.frame.isFree(label.rect, inside: label.isInside), name)
-            for other in layout.labels[(i + 1)...] { XCTAssertFalse(label.rect.intersects(other.rect), name) }
-        }
-        for disc in [layout.frame.body, layout.frame.dot] {
-            let box = CGRect(x: disc.center.x - disc.radius, y: disc.center.y - disc.radius, width: 2 * disc.radius, height: 2 * disc.radius)
-            XCTAssertTrue(page.contains(box), name)
-        }
+    private let rooms = [TodayRoom(width: 375, viewport: 575, isBig: false), TodayRoom(width: 375, viewport: 656, isBig: false),
+                         TodayRoom(width: 390, viewport: 691, isBig: false), TodayRoom(width: 420, viewport: 745, isBig: false),
+                         TodayRoom(width: 375, viewport: 575, isBig: true)]
+
+    private func sketch(_ scene: StageScene, _ words: StageWords, _ room: TodayRoom) -> SkySketch {
+        SkySketch(scene: scene, words: words, size: CGSize(width: room.width, height: room.sky), scale: room.isBig ? 1.3 : 1.15)
     }
 
-    private func direction(_ p: CGPoint, _ c: CGPoint) -> Double { Double(atan2(c.y - p.y, p.x - c.x)) * 180 / .pi }
-
-    /// Jeder Winkel, rund um den Horizont, auch knapp daneben: Alle Schilder haben Platz, das Bild misst den echten Winkel.
-    func testLabelsNeverOverlapAndAnglesAreReal() throws {
-        let sizes: [(size: CGSize, isBig: Bool, isCompact: Bool)] = [(CGSize(width: 393, height: 290), false, false), (CGSize(width: 375, height: 190), false, true),
-                                                                      (CGSize(width: 375, height: 248), true, true)]
-        for (n, language) in ["de", "pl"].enumerated() {
-            UserDefaults.standard.set(language, forKey: AspektaLanguage.key)
-            for kind in kinds {
-                for step in 0..<6 {
-                    let sky = Double(step * 60 + n * 30 + 10)
-                    let off = Double(step % 3)
-                    let sign: Double = step % 2 == 0 ? 1 : -1
-                    let scene = try makeScene(kind, sky: sky, apart: sign * (kind.rawValue + off), transiting: step % 3 == 2 ? .venus : .moon)
-                    let form = sizes[step % sizes.count]
-                    let name = "\(language) \(kind) \(sky) \(form.size)"
-                    let layout = try XCTUnwrap(StageLayout.make(scene: StageScene(scene), words: StageWords(scene), size: form.size, isBig: form.isBig,
-                                                                isCompact: form.isCompact), name)
-                    XCTAssertEqual(Set(layout.labels.map(\.role)), [.word, .you, .birth, .sky], name)
-                    check(layout, name)
-                    let dot = layout.frame.dot
-                    let c = layout.frame.center
-                    XCTAssertEqual(Aspects.separation(direction(layout.frame.body.center, c), direction(dot.center, c)), scene.angle, accuracy: 0.01, name)
-                    XCTAssertEqual(layout.frame.sweep, scene.angle, accuracy: 0.01, name)
-                    // Über dem Horizont bleibt über dem Horizont.
-                    XCTAssertEqual(Aspects.separation(direction(layout.frame.body.center, c), scene.skyTurn), 0, accuracy: 0.01, name)
-                    XCTAssertEqual(Aspects.separation(direction(dot.center, c), scene.birthTurn), 0, accuracy: 0.01, name)
-                }
-            }
+    private func check(_ sketch: SkySketch, _ name: String) {
+        let page = CGRect(origin: .zero, size: sketch.size)
+        let discs: [StageDisc] = [sketch.sky, sketch.birth].compactMap { $0 }
+        for (i, label) in sketch.labels.enumerated() {
+            XCTAssertTrue(page.contains(label.rect), "\(name) \(label.rect)")
+            for other in sketch.labels[(i + 1)...] { XCTAssertFalse(label.rect.intersects(other.rect), name) }
+            for disc in discs { XCTAssertFalse(label.rect.intersects(disc.box), name) }
+            for line in label.lines { XCTAssertGreaterThanOrEqual(line.size, 11, "\(name) \(line.text)") }
         }
+        for disc in discs { XCTAssertTrue(page.contains(disc.box), name) }
+        if discs.count == 2 { XCTAssertFalse(discs[0].box.intersects(discs[1].box), "nebeneinander, nie übereinander: \(name)") }
     }
 
-    /// „Gleiche Stelle“ und der ruhige Tag: alle Worte da, in jeder Sprache, und kein Wort bricht, auch auf dem SE und bei großer Schrift.
-    func testMoonBlockSaysWhatIsGoingOn() throws {
-        let rooms = [TodayRoom(width: 375, viewport: 575, isBig: false), TodayRoom(width: 420, viewport: 745, isBig: false), TodayRoom(width: 375, viewport: 575, isBig: true)]
-        for option in AspektaLanguage.options {
-            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
-            let scene = try makeScene(.conjunction, sky: 70, apart: 1, natal: .mars)
-            for room in rooms {
-                let same = MoonBlock.same(scene, room: room)
-                XCTAssertEqual(same.planet, TransitText.body(.mars))
-                XCTAssertEqual(same.lines.map(\.isBirth), [false, true])
-                let quiet = MoonBlock.quiet(at: evening, place: vienna, room: room)
-                XCTAssertNil(quiet.planet)
-                for block in [same, quiet] {
-                    XCTAssertFalse(block.spoken.contains("%") || block.spoken.contains("°") || block.spoken.contains("stage.") || block.spoken.contains("phase."),
-                                   "\(option.id): \(block.spoken)")
-                    let whole = block.fixedSize(horizontal: false, vertical: true)
-                    let height = UIHostingController(rootView: whole).sizeThatFits(in: CGSize(width: room.width, height: 5000)).height
-                    XCTAssertGreaterThanOrEqual(height, 104)
-                    if !room.isBig { XCTAssertLessThan(height, 210, "\(option.id): \(block.title)") }
-                }
-            }
-        }
-        let wide = MoonBlock.fit("Geburtsplaneten", size: 16, weight: .semibold, width: 300), narrow = MoonBlock.fit("Geburtsplaneten", size: 16, weight: .semibold, width: 90)
-        XCTAssertLessThan(narrow, wide)
-    }
-
-    /// Die Farbe steht nie allein: Zu jedem gefärbten Winkel gehört ein Wort, in jeder Sprache. Grad und Jahr stehen erst im Detail.
-    func testEveryAngleHasItsWordAndSentence() throws {
-        for option in AspektaLanguage.options {
-            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
-            for kind in kinds {
-                let scene = try makeScene(kind, sky: 80, apart: kind.rawValue)
-                let words = StageWords(scene)
-                XCTAssertEqual(StageScene(scene).isTense, kind == .square || kind == .opposition)
-                let word = try XCTUnwrap(words.word)
-                let hit = TransitHit(transiting: .moon, natal: .mercury, kind: kind, exactness: 0, weight: 1)
-                let origin = try XCTUnwrap(words.origin)
-                for shown in [words.you, words.sky, words.birth, origin, word, String(TransitText.daySentence(hit).characters), words.spoken] {
-                    XCTAssertFalse(shown.isEmpty || shown.contains("%") || shown.contains("°"), "\(option.id): \(shown)")
-                    XCTAssertFalse(["stage.", "bridge.", "body.", "word."].contains { shown.hasPrefix($0) }, "\(option.id): \(shown)")
-                }
-            }
-            XCTAssertNotEqual(StageWords.word(.trine), StageWords.word(.square), option.id)
-        }
-    }
-
-    /// Unter dem Bild steht ein Satz, und nur die Aussage darin ist fett, in jeder Sprache und bei jeder Stelle.
-    func testOneSentenceWithTheAdviceInBold() {
+    /// Jede Stellung zu jedem Geburtsplaneten, in jeder Sprache, auf jedem iPhone: Namen und Körper haben Platz und berühren sich nicht.
+    func testNamesAndBodiesNeverOverlap() throws {
         for option in AspektaLanguage.options {
             UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
             for natal in DailyReading.bodies {
                 for kind in kinds + [.conjunction] {
-                    let hit = TransitHit(transiting: .moon, natal: natal, kind: kind, exactness: 0, weight: 1)
-                    let sentence = TransitText.daySentence(hit)
-                    let parts = TransitText.bridge(hit)
-                    let strong: String = sentence.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
-                        .map { String(sentence[$0.range].characters) }.joined()
-                    XCTAssertEqual(strong, parts.advice, "\(option.id) \(natal) \(kind)")
-                    XCTAssertEqual(String(sentence.characters), T("bridge.fmt", parts.angle, parts.advice), option.id)
+                    let scene = try makeScene(kind, sky: 70, apart: kind.rawValue, natal: natal)
+                    for room in rooms {
+                        let words = StageWords(scene)
+                        let found = sketch(StageScene(scene), words, room)
+                        let roles: Set<StageLabel.Role> = kind == .conjunction ? [.sky, .birth] : [.sky, .birth, .word]
+                        XCTAssertEqual(Set(found.labels.map(\.role)), roles)
+                        XCTAssertEqual(found.link == nil, kind == .conjunction)
+                        check(found, "\(option.id) \(kind) \(natal) \(room.width) x \(room.viewport)")
+                    }
                 }
             }
+            for room in rooms {
+                let quiet = sketch(.quiet(at: evening, place: vienna), .quiet, room)
+                XCTAssertNil(quiet.birth)
+                check(quiet, option.id)
+                let start = sketch(.welcome(at: evening), .welcome, room)
+                XCTAssertEqual(start.labels.map(\.role), [.sky, .birth])
+                check(start, option.id)
+            }
+        }
+    }
+
+    /// Nicht maßstäblich, aber nie falsch herum: Ein größerer Winkel steht weiter auseinander.
+    func testWiderAnglesStandFurtherApart() {
+        let order: [AspectKind] = [.conjunction, .sextile, .square, .trine, .opposition]
+        for (near, far) in zip(order, order.dropFirst()) { XCTAssertLessThan(SkySketch.reach(near), SkySketch.reach(far)) }
+        XCTAssertLessThan(SkySketch.reach(.opposition), 1)
+    }
+
+    /// Winkel, „gleiche Stelle“ und ruhiger Tag sind in jeder Sprache gleich hoch: Der Satz hat immer zwei Zeilen Platz.
+    func testThePictureIsAlwaysTheSameHeight() throws {
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            for room in rooms where !room.isBig {
+                var views: [AngleStage] = [AngleStage(scene: .quiet(at: evening, place: vienna), words: .quiet, room: room)]
+                for kind in kinds + [.conjunction] {
+                    for natal in [Planet.moon, .mercury] {
+                        let scene = try makeScene(kind, sky: 70, apart: kind.rawValue, natal: natal)
+                        views.append(AngleStage(scene: StageScene(scene), words: StageWords(scene), room: room))
+                    }
+                }
+                for view in views {
+                    let height = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: room.width, height: 5000)).height
+                    XCTAssertEqual(height, room.stage, accuracy: 0.5, "\(option.id) \(view.words.sentence ?? "")")
+                }
+            }
+        }
+    }
+
+    /// Die Farbe steht nie allein: Zu jeder Linie gehört ein Wort und ein ganzer Satz, in jeder Sprache. Grad und Jahr stehen erst im Detail.
+    func testEveryAngleHasItsWordAndSentence() throws {
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            for natal in [Planet.mercury, .moon] {
+                for kind in kinds + [.conjunction] {
+                    let scene = try makeScene(kind, sky: 80, apart: kind.rawValue, natal: natal)
+                    let words = StageWords(scene)
+                    XCTAssertEqual(StageScene(scene).isTense, kind == .square || kind == .opposition)
+                    XCTAssertEqual(words.word == nil, kind == .conjunction)
+                    let birth = try XCTUnwrap(words.birth), origin = try XCTUnwrap(words.origin), sentence = try XCTUnwrap(words.sentence)
+                    for shown in [words.sky, birth, origin, sentence, words.spoken] {
+                        XCTAssertFalse(shown.isEmpty || shown.contains("%") || shown.contains("°"), "\(option.id): \(shown)")
+                        XCTAssertFalse(["stage.", "the.", "body.", "word.", "proof."].contains { shown.contains($0) }, "\(option.id): \(shown)")
+                    }
+                }
+            }
+            XCTAssertNotEqual(StageWords.word(.trine), StageWords.word(.square), option.id)
+        }
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertEqual(StageWords.sentence(.moon, .trine, .saturn), "Der Mond und Saturn stehen günstig zueinander.")
+        XCTAssertEqual(StageWords.sentence(.moon, .conjunction, .mars), "Der Mond steht heute dort, wo bei deiner Geburt Mars stand.")
+        XCTAssertEqual(StageWords.sentence(.moon, .square, .moon), "Mond heute und Mond bei deiner Geburt stehen angespannt zueinander.")
+    }
+
+    /// Auch am Tag ohne Winkel steht unter dem Bild eine Aussage.
+    func testEveryDayHasItsAdvice() {
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            let quiet: String = TransitText.dayAdvice(DailyReading(natal: [:], date: evening))
+            XCTAssertFalse(quiet.lowercased().hasPrefix("advice."), option.id)
+            XCTAssertEqual(quiet, quiet.firstUpper)
         }
     }
 
@@ -179,14 +180,6 @@ final class StageTests: XCTestCase {
         }
     }
 
-    func testWelcome() throws {
-        let size = CGSize(width: 375, height: 200)
-        let start = try XCTUnwrap(StageLayout.make(scene: .welcome(at: evening), words: .welcome, size: size, isBig: false, isCompact: true))
-        XCTAssertEqual(Set(start.labels.map(\.role)), [.you, .birth, .sky])
-        check(start, "ohne Geburtsdaten")
-        XCTAssertNil(StageLayout.make(scene: .welcome(at: evening), words: .welcome, size: .zero, isBig: false, isCompact: false))
-    }
-
     /// Ohne Geburtsstellen steht sofort ein ruhiger Satz da, und er wechselt jeden Tag.
     func testNoBirthPointsAnswersAtOnce() {
         let started = Date()
@@ -196,50 +189,28 @@ final class StageTests: XCTestCase {
         XCTAssertTrue(keys.allSatisfy { $0.hasPrefix("day.quiet.") })
     }
 
-    /// Das Bild füllt genau, was bis zum weichen Rand über der Menüleiste frei ist: nie winzig, nie höher als nötig.
+    /// Das Bild hat je iPhone eine feste Höhe, und auf dem SE wird ein langer Tagessatz kleiner.
     func testRoomForThePicture() {
         let small = TodayRoom(width: 375, viewport: 575, isBig: false), large = TodayRoom(width: 420, viewport: 745, isBig: false)
         XCTAssertTrue(small.isCompact)
         XCTAssertFalse(large.isCompact)
-        for room in [small, large] {
-            XCTAssertEqual(FirstScreen.fit(room, others: room.viewport - FirstScreen.fade - 200).stage, 200)
-            XCTAssertEqual(FirstScreen.fit(room, others: room.viewport).stage, room.least)
-            XCTAssertEqual(FirstScreen.fit(room, others: 0).stage, room.ideal)
-        }
+        XCTAssertLessThan(small.stage, large.stage)
+        for room in rooms { XCTAssertEqual(room.sky + room.ground, room.stage) }
         let text = T("day.saturn.trine.1")
         XCTAssertLessThan(small.titleSize(String(repeating: text, count: 2)), small.titleSize("Kurz."))
         XCTAssertEqual(large.titleSize(text), 34)
     }
 
-    /// Titel, Bild und Rest füllen den ersten Ausschnitt; was folgt, beginnt erst darunter. Ist der Rest zu hoch, rollt die Seite.
+    /// Was nach dem ersten Ausschnitt folgt, beginnt erst unter der Menüleiste. Ist der Inhalt zu hoch, rollt die Seite.
     func testFirstScreenEndsAtTheTabBar() {
         let room = TodayRoom(width: 375, viewport: 575, isBig: false)
-        for (rest, expected) in [(CGFloat(250), CGFloat(547)), (100, 547), (500, 770)] {
-            let view = FirstScreen(room: room, id: "test") {
+        for (rest, expected) in [(CGFloat(250), CGFloat(547)), (100, 547), (500, 600)] {
+            let view = FirstScreen(room: room) {
                 Color.clear.frame(height: 100)
-                Color.clear
+                Spacer(minLength: 0)
                 Color.clear.frame(height: rest)
             }
-            let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 375, height: 5000))
-            XCTAssertEqual(size.height, expected, accuracy: 0.5, "\(rest)")
-        }
-    }
-
-    /// Ruhiger Tag: Das Tagebuch steht ganz im ersten Ausschnitt oder ganz darunter, nie halb.
-    func testDiaryIsNeverCutByTheTabBar() {
-        let room = TodayRoom(width: 375, viewport: 575, isBig: false)
-        let inside = FirstScreen.fit(room, others: 300, extra: 120, least: 110, ideal: 188)
-        XCTAssertEqual(inside, FirstScreen.Fit(stage: 127, holdsExtra: true))
-        let below = FirstScreen.fit(room, others: 330, extra: 120, least: 110, ideal: 188)
-        XCTAssertEqual(below, FirstScreen.Fit(stage: 188, holdsExtra: false))
-        for (rest, expected) in [(CGFloat(200), CGFloat(547)), (230, 547 + FirstScreen.drop + 120)] {
-            let view = FirstScreen(room: room, id: "test", ideal: 188, least: 0) {
-                Color.clear.frame(height: 100)
-                Color.clear.frame(minHeight: 110)
-                Color.clear.frame(height: rest)
-                Color.clear.frame(height: 120)
-            }
-            let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 375, height: 5000))
+            let size = UIHostingController(rootView: view.fixedSize(horizontal: false, vertical: true)).sizeThatFits(in: CGSize(width: 375, height: 5000))
             XCTAssertEqual(size.height, expected, accuracy: 0.5, "\(rest)")
         }
     }

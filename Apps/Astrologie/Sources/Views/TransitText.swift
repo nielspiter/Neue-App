@@ -70,10 +70,9 @@ enum TransitText {
         return plain(lead) + " " + T("stands.\(lead.natal.rawValue)")
     }
 
-    /// Der eine Satz unter dem Bild von „Heute“ (neue Gestaltung), die Aussage fett: „Mond günstig zu Saturn: **gut für Ausdauer**“.
-    static func daySentence(_ hit: TransitHit) -> AttributedString {
-        let parts = bridge(hit)
-        return T("bridge.fmt", parts.angle, "**" + parts.advice + "**").markdown
+    /// Die Aussage des Tages unter dem Bild von „Heute“ (neue Gestaltung): „Gut für Ausdauer“.
+    static func dayAdvice(_ reading: DailyReading) -> String {
+        (reading.lead.map { bridge($0).advice } ?? T("advice.quiet")).firstUpper
     }
 
     /// Die leise Zeile darunter: „Trigon, 120°, genau um 19:11“; ohne Geburtszeit wäre die Minute geraten, dann nur „heute“.

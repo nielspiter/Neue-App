@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Startseite „Heute“: der Tagessatz, darunter der Winkel, aus dem er kommt, das Thema, Tun und Lassen, ein Hauptknopf.
+/// Startseite „Heute“: der Tagessatz, darunter der Winkel, aus dem er kommt, die Aussage, Tun und Lassen, ein Hauptknopf.
 struct TodayView: View {
     let birth: BirthData?
     let sensors: SkySensors
@@ -89,12 +89,12 @@ struct TodayView: View {
             let sample = StageSample.current(birth: birth, now: now)
             newDay(DailyReading(natal: sample.natal, date: sample.date), birth: birth, natal: sample.natal, now: sample.date, room: room)
         } else {
-            FirstScreen(room: room, id: "start \(typeSize)") {
+            FirstScreen(room: room) {
                 PageTitle(text: T("tab.today")).padding(.horizontal, Ink.gutter).padding(.bottom, 18)
-                AngleStage(scene: .welcome(at: now), words: .welcome, isCompact: room.isCompact)
+                AngleStage(scene: .welcome(at: now), words: .welcome, room: room)
                 VStack(alignment: .leading, spacing: 18) {
                     SetupCard(onSetup: onSetup)
-                    protection
+                    newProtection
                 }
                 .padding(.horizontal, Ink.gutter)
                 .padding(.top, 18)
@@ -105,27 +105,15 @@ struct TodayView: View {
     @ViewBuilder private func newDay(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, room: TodayRoom) -> some View {
         let place = SkyPlace.current(birth: birth)
         let headline = T(reading.headlineKey)
-        let isQuiet: Bool = reading.lead == nil
-        // Am ruhigen Tag ist das Bild flach, und das Tagebuch rückt nach oben.
-        let showsDiaryFirst: Bool = isQuiet && place != nil && !big
-        if let place {
-            let isFlat: Bool = isQuiet || reading.lead?.kind == .conjunction
-            FirstScreen(room: room, id: "\(headline) \(typeSize)", ideal: isFlat ? MoonBlock.ideal(room, isQuiet: isQuiet) : nil, least: isQuiet ? 0 : nil) {
-                newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
-                stage(reading, natal: natal, now: now, place: place, room: room)
-                firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: true)
-                if showsDiaryFirst {
-                    DiaryTeaser(onOpen: onOpenDiary).padding(.top, room.isCompact ? 14 : 24).padding(.horizontal, Ink.gutter)
-                }
-            }
-        } else {
-            newTitle(headline, now: now, room: room)
-            firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: false)
+        FirstScreen(room: room) {
+            newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
+            if let place { stage(reading, natal: natal, now: now, place: place, room: room) }
+            firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: place != nil)
         }
         VStack(alignment: .leading, spacing: 0) {
             if big { tipsBlock(reading, natal: natal, isCompact: false).padding(.top, 20) }
-            if !showsDiaryFirst { DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24) }
-            outlook(natal: natal, now: now).padding(.top, showsDiaryFirst ? 26 : 16)
+            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
+            outlook(natal: natal, now: now).padding(.top, 16)
             transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
             if let note = place?.note {
@@ -144,46 +132,54 @@ struct TodayView: View {
         .padding(.top, 8)
     }
 
-    /// Ein Satz, Tipps mit der Zeile zum Warum, Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
-    private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool, hasPicture: Bool) -> some View {
-        // Am ruhigen Tag steht der Grund schon im Bild; er steht nicht zweimal da.
-        let isTold: Bool = hasPicture && reading.lead == nil
-        return VStack(alignment: .leading, spacing: 0) {
-            if !isTold { daySentence(reading, isCompact: isCompact).padding(.top, isCompact ? 6 : 14) }
-            if !big { tipsBlock(reading, natal: natal, isCompact: isCompact).padding(.top, isCompact ? 2 : 6) }
+    /// Die Aussage groß, dann die Tipps mit der Zeile zum Warum, unten Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
+    /// Jeder Tag ist gleich aufgebaut, auch der ohne Winkel.
+    @ViewBuilder private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool, hasPicture: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Woher sie kommt, steht im Bild; nur ohne Ort gibt es keins.
+            if !hasPicture {
+                Text(TransitText.because(reading)).font(InkFont.text(17)).foregroundStyle(Ink.ink).padding(.bottom, 10)
+            }
+            Text(TransitText.dayAdvice(reading))
+                .font(InkFont.text(isCompact ? 19 : 21, weight: .semibold))
+                .foregroundStyle(Ink.ink)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Ink.gutter)
+        .padding(.top, isCompact ? 8 : 16)
+        if !big {
+            tipsBlock(reading, natal: natal, isCompact: isCompact)
+                .padding(.horizontal, Ink.gutter)
+                .padding(.top, isCompact ? 2 : 6)
+            // Was frei bleibt, steht hier: Knopf und Hinweis sind jeden Tag an derselben Stelle.
+            Spacer(minLength: 0)
+        }
+        VStack(alignment: .leading, spacing: 0) {
             DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, big ? 18 : (isCompact ? 2 : 8))
-            protection.padding(.top, isCompact ? 6 : 12)
+            newProtection.padding(.top, isCompact ? 6 : 12)
         }
         .padding(.horizontal, Ink.gutter)
+    }
+
+    /// Derselbe Hinweis, etwas größer; die Farbe hat auf dem Grund mehr als 4,5 zu 1 Kontrast.
+    private var newProtection: some View {
+        Text(T("note.entertainment"))
+            .font(InkFont.small(14))
+            .foregroundStyle(Ink.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Antippen öffnet wie die Zeile darunter „So gerechnet“ mit Grad und Jahr.
     @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace, room: TodayRoom) -> some View {
         if let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
             let scene = AngleScene(proof: proof, place: place)
-            Group {
-                if lead.kind == .conjunction {
-                    MoonBlock.same(scene, room: room)
-                } else {
-                    AngleStage(scene: StageScene(scene), words: StageWords(scene), isCompact: room.isCompact)
-                }
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
+            AngleStage(scene: StageScene(scene), words: StageWords(scene), room: room)
+                .contentShape(Rectangle())
+                .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
         } else {
-            MoonBlock.quiet(at: now, place: place, room: room)
+            AngleStage(scene: .quiet(at: now, place: place), words: .quiet, room: room)
         }
-    }
-
-    /// „Mond günstig zu Saturn: **gut für Ausdauer**“. An Tagen ohne Winkel steht hier das, aber nur, wenn es kein Bild gibt.
-    private func daySentence(_ reading: DailyReading, isCompact: Bool) -> some View {
-        let sentence: AttributedString = reading.lead.map { TransitText.daySentence($0) } ?? AttributedString(TransitText.because(reading))
-        return Text(sentence)
-            .font(InkFont.text(isCompact ? 16 : 17))
-            .foregroundStyle(Ink.ink)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Die zwei Tipps und ganz am Ende die Zeile, die weiterführt: zum Warum und allen Tipps, am ruhigen Tag nur zu mehr Tipps.
@@ -191,7 +187,6 @@ struct TodayView: View {
         let isQuiet: Bool = reading.lead == nil
         return VStack(alignment: .leading, spacing: 0) {
             DayTips(reading: reading, limit: isQuiet && showAllHints ? 3 : 1, isTight: isCompact, isClear: true)
-            Hairline()
             if let lead = reading.lead {
                 linkRow(T("today.whyall"), arrow: "chevron.right", isCompact: isCompact) {
                     show(lead, natal: natal, reference: reading.reference, tips: reading)
@@ -210,15 +205,15 @@ struct TodayView: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(InkFont.text(isCompact ? 16 : 17, weight: .medium))
+                    .font(InkFont.text(15, weight: .medium))
                     .foregroundStyle(Ink.midnight)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 RowArrow(systemImage: arrow)
             }
-            .frame(maxWidth: .infinity, minHeight: isCompact ? 38 : 46, alignment: .leading)
-            .contentShape(Rectangle().inset(by: isCompact ? -3 : 0))
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 34 : 44, alignment: .leading)
+            .contentShape(Rectangle().inset(by: isCompact ? -5 : 0))
         }
         .buttonStyle(.plain)
     }
@@ -511,7 +506,7 @@ struct DayTips: View {
     let limit: Int
     /// iPhone SE, neue Gestaltung: etwas engere Zeilen.
     var isTight = false
-    /// Neue Gestaltung: größere Schrift, und ein Zeichen vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
+    /// Neue Gestaltung: Der Tipp ist größer und dunkel, das Wort davor klein und grau, und ein Zeichen vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
     var isClear = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -522,7 +517,7 @@ struct DayTips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             hintRow(title: T("today.do"), symbol: "checkmark.circle.fill", hints: reading.dos)
-            if !big { Hairline() }
+            if !big, !isClear { Hairline() }
             hintRow(title: T("today.dont"), symbol: "xmark.circle", hints: reading.donts)
         }
     }
@@ -557,7 +552,7 @@ struct DayTips: View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: isClear ? 10 : 12))
         return layout {
             label(title, symbol: symbol)
-                .font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
+                .font(InkFont.text(big ? 17 : 15, weight: isClear ? .regular : .semibold)).foregroundStyle(isClear ? Ink.mute : Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: labelWidth, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
