@@ -335,6 +335,7 @@
 "share.intro" = "J’ai demandé dans Klarilo :";
 "share.linkRemoved" = "[lien supprimé]";
 "share.other" = "Envoyer autrement";
+"share.failed" = "Cet appareil ne peut pas envoyer de message. Touchez « %@ ».";
 "share.send" = "Envoyer la réponse";
 "share.setTrusted" = "Astuce : dans le profil, vous pouvez indiquer une personne de confiance. Vous lui envoyez alors une réponse d’un seul geste.";
 "share.toTrusted" = "Envoyer à %@";

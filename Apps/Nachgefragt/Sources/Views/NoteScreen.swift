@@ -32,6 +32,8 @@ struct NoteScreen: View {
     @State private var showsMore = false
     @State private var showsReport = false
     @State private var showsAftermath = false
+    /// Das Gerät kann keine Nachricht an die Vertrauensperson schicken.
+    @State private var sendFailed = false
     /// Höhe des Bildschirms ohne Statusleiste; unabhängig von der festen Zeile, damit nichts hin und her springt.
     @State private var screenHeight: CGFloat = 800
     @State private var screenWidth: CGFloat = 402
@@ -912,8 +914,11 @@ struct NoteScreen: View {
         let text = shareText(zettel)
         return VStack(alignment: .leading, spacing: Look.tight) {
             if let url = person.messageURL(body: text) {
-                Button(T("share.toTrusted", person.displayName)) { openURL(url) }
-                    .buttonStyle(.wordOutlined)
+                Button(T("share.toTrusted", person.displayName)) {
+                    openURL(url) { accepted in sendFailed = !accepted }
+                }
+                .buttonStyle(.wordOutlined)
+                if sendFailed { NoticeLine(text: T("share.failed", T("share.other"))) }
             }
             ShareLink(item: text) {
                 Text(person.isSet ? T("share.other") : T("share.send"))

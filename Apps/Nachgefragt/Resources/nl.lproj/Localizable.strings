@@ -335,6 +335,7 @@
 "share.intro" = "Ik heb in Klarilo gevraagd:";
 "share.linkRemoved" = "[link verwijderd]";
 "share.other" = "Op een andere manier sturen";
+"share.failed" = "Met dit apparaat kunt u geen bericht sturen. Tik op ‘%@’.";
 "share.send" = "Antwoord sturen";
 "share.setTrusted" = "Tip: in uw profiel kunt u een vertrouwenspersoon invullen. Dan stuurt u die persoon antwoorden met één tik.";
 "share.toTrusted" = "Naar %@ sturen";

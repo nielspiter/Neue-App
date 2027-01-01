@@ -266,6 +266,7 @@ struct ProfileView: View {
             Button(T("profile.notes.delete")) { confirmNotes = true }
                 .buttonStyle(.wordOutlined)
                 .disabled(store.notes.isEmpty)
+            if store.deleteFailed { NoticeLine(text: T("notes.deleteFailed")) }
             Text(T("profile.notes.footer"))
                 .smallText()
                 .foregroundStyle(Look.mute)
@@ -309,6 +310,7 @@ struct MyDataSheet: View {
                 Button(T("profile.notes.delete")) { confirmsDelete = true }
                     .buttonStyle(.wordOutlined)
                     .disabled(store.notes.isEmpty)
+                if store.deleteFailed { NoticeLine(text: T("notes.deleteFailed")) }
                 Button(T("common.done")) { dismiss() }
                     .buttonStyle(.word)
             }

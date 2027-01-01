@@ -454,6 +454,7 @@ T = {
     "share.toTrusted": ["An %@ schicken", "Send to %@", "Envoyer à %@", "Enviar a %@", "Inviare a %@", "Enviar a %@", "Naar %@ sturen", "Wyślij do: %@"],
     "share.send": ["Antwort schicken", "Send answer", "Envoyer la réponse", "Enviar la respuesta", "Inviare la risposta", "Enviar a resposta", "Antwoord sturen", "Wyślij odpowiedź"],
     "share.other": ["Anders schicken", "Send another way", "Envoyer autrement", "Enviar de otra forma", "Inviare in altro modo", "Enviar de outra forma", "Op een andere manier sturen", "Wyślij inaczej"],
+    "share.failed": ["Von diesem Gerät aus lässt sich keine Nachricht schicken. Bitte tippen Sie auf „%@“.", "This device cannot send messages. Please tap “%@”.", "Cet appareil ne peut pas envoyer de message. Touchez « %@ ».", "Este dispositivo no puede enviar mensajes. Toque «%@».", "Questo dispositivo non può inviare messaggi. Tocchi «%@».", "Este dispositivo não consegue enviar mensagens. Toque em «%@».", "Met dit apparaat kunt u geen bericht sturen. Tik op ‘%@’.", "Z tego urządzenia nie można wysłać wiadomości. Proszę dotknąć „%@”."],
     "share.setTrusted": [
         "Tipp: Im Profil können Sie eine Vertrauensperson eintragen. Dann schicken Sie ihr Antworten mit einem Tipp.",
         "Tip: in your profile you can add a trusted person. Then you can send them answers with one tap.",

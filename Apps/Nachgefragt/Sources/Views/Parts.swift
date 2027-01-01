@@ -392,14 +392,30 @@ struct FixedSteps: View {
     }
 }
 
+private extension View {
+    /// Das Gerät kann nicht telefonieren: Überschrift ist der getippte Text mit der Nummer, darunter, was jetzt hilft.
+    func callFailedAlert(_ title: Binding<String?>) -> some View {
+        alert(title.wrappedValue ?? "", isPresented: Binding(get: { title.wrappedValue != nil }, set: { if !$0 { title.wrappedValue = nil } })) {
+            Button(coreText("common.ok"), role: .cancel) {}
+        } message: {
+            Text(T("call.failed"))
+        }
+    }
+}
+
 /// „In Not? 112 anrufen“ als kurzer roter Verweis neben „Vorlesen“. Ohne belegte Nummer der Satz „örtlicher Notruf“.
 struct EmergencyLink: View {
     var minHeight: CGFloat = 48
     @Environment(\.openURL) private var openURL
+    @State private var failedCall: String?
 
     var body: some View {
         if let number = EmergencyNumber.current {
-            Button { if let url = EmergencyNumber.dialURL(number) { openURL(url) } } label: {
+            Button {
+                let title = T("need.call", number)
+                guard let url = EmergencyNumber.dialURL(number) else { failedCall = title; return }
+                openURL(url) { accepted in if !accepted { failedCall = title } }
+            } label: {
                 Text(T("need.call", number))
                     .font(Look.linkFont)
                     .foregroundStyle(Look.alarmInk)
@@ -409,6 +425,7 @@ struct EmergencyLink: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .callFailedAlert($failedCall)
         } else {
             NeedLine(part: .emergency)
         }
@@ -424,6 +441,7 @@ struct NeedLine: View {
     /// Nur eine der beiden Zeilen, wo beide auf dem kleinen iPhone nicht zusammenstehen können.
     var part = Part.both
     @Environment(\.openURL) private var openURL
+    @State private var failedCall: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: isStrong ? 6 : 0) {
@@ -431,6 +449,7 @@ struct NeedLine: View {
             if part != .emergency { crisis }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .callFailedAlert($failedCall)
     }
 
     @ViewBuilder
@@ -459,7 +478,11 @@ struct NeedLine: View {
     }
 
     private func link(_ title: String, url: URL?) -> some View {
-        Button { if let url { openURL(url) } } label: {
+        Button {
+            guard let url else { failedCall = title; return }
+            // Nur beim Telefonieren: Die Liste der Krisentelefone ist eine Seite im Internet.
+            openURL(url) { accepted in if !accepted, url.scheme == "tel" { failedCall = title } }
+        } label: {
             Text(title)
                 .font(Look.bodyStrong)
                 .foregroundStyle(Look.accentText)

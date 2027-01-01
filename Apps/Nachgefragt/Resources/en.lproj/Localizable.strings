@@ -335,6 +335,7 @@
 "share.intro" = "I asked in Klarilo:";
 "share.linkRemoved" = "[link removed]";
 "share.other" = "Send another way";
+"share.failed" = "This device cannot send messages. Please tap “%@”.";
 "share.send" = "Send answer";
 "share.setTrusted" = "Tip: in your profile you can add a trusted person. Then you can send them answers with one tap.";
 "share.toTrusted" = "Send to %@";

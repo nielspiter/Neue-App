@@ -335,6 +335,7 @@
 "share.intro" = "He preguntado en Klarilo:";
 "share.linkRemoved" = "[enlace eliminado]";
 "share.other" = "Enviar de otra forma";
+"share.failed" = "Este dispositivo no puede enviar mensajes. Toque «%@».";
 "share.send" = "Enviar la respuesta";
 "share.setTrusted" = "Consejo: en el perfil puede añadir una persona de confianza. Así le enviará respuestas con un toque.";
 "share.toTrusted" = "Enviar a %@";

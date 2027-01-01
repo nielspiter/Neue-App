@@ -335,6 +335,7 @@
 "share.intro" = "Ich habe in Klarilo gefragt:";
 "share.linkRemoved" = "[Link entfernt]";
 "share.other" = "Anders schicken";
+"share.failed" = "Von diesem Gerät aus lässt sich keine Nachricht schicken. Bitte tippen Sie auf „%@“.";
 "share.send" = "Antwort schicken";
 "share.setTrusted" = "Tipp: Im Profil können Sie eine Vertrauensperson eintragen. Dann schicken Sie ihr Antworten mit einem Tipp.";
 "share.toTrusted" = "An %@ schicken";
