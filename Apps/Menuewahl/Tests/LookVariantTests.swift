@@ -124,17 +124,47 @@ final class LookVariantTests: XCTestCase {
         let geraete: [(hoehe: CGFloat, rand: CGFloat)] = [(667, 20), (812, 84), (844, 81), (912, 102)]
         for geraet in geraete {
             let klein: Bool = geraet.hoehe < 750
-            let masse = Kartenmasse.fuer(hoehe: geraet.hoehe)
+            let platz: CGFloat = geraet.hoehe - geraet.rand - 72
             let titel: CGFloat = klein ? 46 : 59
-            let kopf: CGFloat = masse.innen * 0.7 + 22 + 1 + 20 + 8 + 1
-            let gericht: CGFloat = masse.teller + 36 + 4
-            // Linie und „Besuch ansehen“.
-            let fuss: CGFloat = 45
-            let tuch: CGFloat = kopf + gericht + fuss + 2 * masse.oben
-            // Allergiesatz in zwei Zeilen, Knöpfe, Vorlieben in zwei Zeilen, Gratis-Stand.
-            let unten: CGFloat = (klein ? 18 : 22) + 42 + 66 + 65 + 44
-            XCTAssertLessThanOrEqual(titel + tuch + unten, geraet.hoehe - geraet.rand - 72, "\(geraet.hoehe)")
+            // Allergiesatz in einer Zeile, Kamera, PDF, Beschriftung und Vorlieben, Gratis-Stand.
+            let unten: CGFloat = (klein ? 18 : 22) + 22 + 56 + 44 + (klein ? 2 : 6) + 17 + (klein ? 12 : 16) + 44
+
+            let masse = Kartenmasse.fuer(hoehe: geraet.hoehe)
+            let gericht: CGFloat = masse.teller + 16 + 4 + 16
+            let karte: CGFloat = kopf(masse) + gericht + 1 + masse.fuss
+            // Vorlieben und Hunger in zwei Zeilen; ab 880 Punkt Höhe steht darunter noch der Besuch davor.
+            let davor: CGFloat = geraet.hoehe >= 880 ? 44 : 0
+            XCTAssertLessThanOrEqual(titel + karte + 2 * masse.oben + unten + 45 + davor, platz, "\(geraet.hoehe)")
+
+            let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
+            let blatt: CGFloat = kopf(beispiel) + 6 + beispiel.teller + 16
+            XCTAssertLessThanOrEqual(titel + blatt + 2 * beispiel.oben + unten + 22, platz, "Beispiel \(geraet.hoehe)")
         }
+    }
+
+    private func kopf(_ masse: Kartenmasse) -> CGFloat { masse.innen * 0.7 + 22 + 1 + 20 + 8 + 1 }
+
+    /// Ohne Besuch ist der Teller deutlich größer, er bleibt im Bild, und daneben ist Platz für den Namen.
+    func testExamplePlateIsLargerAndStaysOnTheScreen() {
+        for (breite, hoehe) in [(CGFloat(375), CGFloat(667)), (375, 812), (390, 844), (402, 874), (420, 912), (440, 956)] {
+            let masse = Kartenmasse.beispiel(hoehe: hoehe)
+            XCTAssertGreaterThan(masse.teller, Kartenmasse.fuer(hoehe: hoehe).teller * 1.2)
+            XCTAssertGreaterThan(masse.seite + masse.rechts, 8, "\(hoehe)")
+            let text: CGFloat = breite - 2 * masse.seite - masse.innen - 10 - masse.teller - masse.rechts
+            XCTAssertGreaterThan(text, 125, "\(hoehe)")
+        }
+    }
+
+    /// Unten steht der Besuch vor dem gezeigten, nie derselbe; beim ersten Besuch nichts.
+    func testVisitBeforeTheShownOne() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo()
+        let visits: [Visit] = (0..<3).map { _ in Visit(analysis: analysis, goal: .lighter, photo: nil) }
+        visits.forEach { container.mainContext.insert($0) }
+        XCTAssertTrue(Kartenblatt.davor(visits, gezeigt: visits[0]) === visits[1])
+        XCTAssertTrue(Kartenblatt.davor(visits, gezeigt: visits[1]) === visits[2])
+        XCTAssertNil(Kartenblatt.davor(visits, gezeigt: visits[2]))
+        XCTAssertNil(Kartenblatt.davor([], gezeigt: visits[0]))
     }
 
     /// Die Nachfrage nennt, wonach zu fragen ist, und kein Lob steht daneben.

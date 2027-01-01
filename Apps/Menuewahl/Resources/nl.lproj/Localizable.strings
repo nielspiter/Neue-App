@@ -406,6 +406,8 @@
 "hunger.line.normal" = "Normale honger";
 "hunger.line.big" = "Veel honger";
 "table.likes.edit" = "Voorkeuren en allergieën wijzigen";
+"table.likes.why" = "Hier kiest de app op";
+"table.before" = "Daarvoor bij %@";
 "bild.symbol" = "Ter illustratie";
 "example.chickpeas" = "Kikkererwten met tomaat";
 "example.vegetables" = "Gegrilde groenten";

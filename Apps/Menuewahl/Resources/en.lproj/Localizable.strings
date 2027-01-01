@@ -406,6 +406,8 @@
 "hunger.line.normal" = "Normal hunger";
 "hunger.line.big" = "Very hungry";
 "table.likes.edit" = "Edit preferences and allergies";
+"table.likes.why" = "The app picks dishes to match";
+"table.before" = "Before that at %@";
 "bild.symbol" = "For illustration";
 "example.chickpeas" = "Chickpeas with tomatoes";
 "example.vegetables" = "Grilled vegetables";

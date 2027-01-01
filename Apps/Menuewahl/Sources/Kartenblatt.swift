@@ -58,6 +58,13 @@ struct Kartenblatt {
                            person: analysis.person(person, fuer: gericht), bild: gericht.beispielbild(person))
     }
 
+    /// Der Besuch vor dem gezeigten; `visits` beginnt mit dem neuesten.
+    static func davor(_ visits: [Visit], gezeigt: Visit) -> Visit? {
+        guard let stelle = visits.firstIndex(where: { $0 === gezeigt }) else { return nil }
+        let naechste: Int = stelle + 1
+        return naechste < visits.count ? visits[naechste] : nil
+    }
+
     /// Beispiel vor der ersten Karte. Das Gericht passt zu den eigenen Angaben: kein Ei bei „vegan“, nichts aus „Mag ich nicht“.
     static func beispiel(_ profile: DinerProfile) -> Kartenblatt? {
         guard let data = DemoMenu.data, let demo = try? JSONDecoder().decode(MenuAnalysis.self, from: data).cleaned else { return nil }

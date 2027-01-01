@@ -151,10 +151,11 @@ struct TableView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Die Frage, der letzte Besuch (oder ein Beispiel) auf dem Tuch, Allergiesatz, Kamera-Knopf mit PDF daneben,
-    /// dann ein Feld für Vorlieben und Hunger und klein der Gratis-Stand.
+    /// Die Frage, der letzte Besuch (oder ein Beispiel) auf dem Tuch, Allergiesatz, Kamera-Knopf, darunter die Karte als PDF,
+    /// dann ein Feld für Vorlieben und Hunger, klein der Gratis-Stand und, wo Platz ist, der Besuch davor.
     private var kartenseite: some View {
         let inhalt: Karteninhalt? = karte
+        let davor: Visit? = voriger(inhalt)
         return GeometryReader { geo in
             ScrollView {
                 Tischseite(ausschnitt: geo.size.height) {
@@ -167,11 +168,13 @@ struct TableView: View {
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 10 : 12)
                         .padding(.bottom, isSmall ? 8 : 10)
-                    knoepfe
+                    scanButton(T("scan.button")).padding(.horizontal, 24)
+                    pdfKnopf
                         .padding(.horizontal, 24)
-                        .padding(.bottom, 10)
+                        .padding(.bottom, isSmall ? 2 : 6)
                     wunschfeld.padding(.horizontal, 24)
                     if !core.purchases.hasAccess { gratisStand.padding(.horizontal, 24) }
+                    if let davor { vorigerBesuch(davor).padding(.horizontal, 24) }
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -182,7 +185,8 @@ struct TableView: View {
     @ViewBuilder private func kartenknopf(_ inhalt: Karteninhalt?, seitenbreite: CGFloat) -> some View {
         if let inhalt {
             let tag: String = tagtext(inhalt.blatt)
-            let masse = Kartenmasse.fuer(hoehe: UIScreen.main.bounds.height)
+            let hoehe: CGFloat = UIScreen.main.bounds.height
+            let masse: Kartenmasse = inhalt.visit == nil ? .beispiel(hoehe: hoehe) : .fuer(hoehe: hoehe)
             let ansicht = KartenblattView(blatt: inhalt.blatt, tag: tag, masse: masse, seitenbreite: seitenbreite)
             if let visit = inhalt.visit {
                 Button { opened = OpenedVisit(visit: visit, rank: inhalt.blatt.gericht.rank) } label: { ansicht }
@@ -227,31 +231,64 @@ struct TableView: View {
         vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
     }
 
-    /// Die Kamera breit, daneben klein der zweite Weg: die Karte als PDF.
-    private var knoepfe: some View {
-        HStack(spacing: 10) {
-            scanButton(T("scan.button"))
-            Button(action: onPDF) {
-                Text(verbatim: "PDF")
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .foregroundStyle(Farbe.tinte)
-                    .padding(.horizontal, 6)
-                    .frame(width: 56)
-                    .frame(minHeight: 56, maxHeight: .infinity)
-                    .overlay { Capsule().strokeBorder(Farbe.tinte, lineWidth: 1.5) }
-                    .contentShape(Capsule())
+    /// Der zweite Weg, klar schwächer als die Kamera: nur Zeichen und Worte, ohne Fläche und Rand.
+    private var pdfKnopf: some View {
+        Button(action: onPDF) {
+            HStack(spacing: 8) {
+                Image(systemName: "doc.text").accessibilityHidden(true)
+                Text(T("table.pdf"))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("table.pdf"))
-            .accessibilityIdentifier("table.pdf")
+            .font(.body.weight(.medium))
+            .foregroundStyle(Farbe.tinte)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("table.pdf")
     }
 
-    /// „Ohne Nüsse, lieber ohne Pilze · Normaler Hunger“: wonach ausgesucht wird, in einem Feld. Ein Tipp öffnet beides.
+    /// Der Besuch vor dem gezeigten. Nur wo nach allen anderen Zeilen noch Platz ist: auf großen iPhones, oder wenn der Gratis-Stand fehlt.
+    private func voriger(_ inhalt: Karteninhalt?) -> Visit? {
+        guard let gezeigt = inhalt?.visit else { return nil }
+        let hatPlatz: Bool = UIScreen.main.bounds.height >= 880 || core.purchases.hasAccess
+        return hatPlatz ? Kartenblatt.davor(visits, gezeigt: gezeigt) : nil
+    }
+
+    /// „Davor bei Levante Küche“ und der Tag; passt beides nicht in eine Zeile, steht der Tag darunter.
+    private func vorigerBesuch(_ visit: Visit) -> some View {
+        let name: String = T("table.before", visit.displayName)
+        let tag: String = MenuInsights.dayText(visit.date, now: max(heute ?? .distantPast, CoreClock.now))
+        return NavigationLink { VisitDetailView(visit: visit) } label: {
+            HStack(spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        Text(name).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(tag).foregroundStyle(Farbe.neben).lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(name)
+                        Text(tag).foregroundStyle(Farbe.neben)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Pfeil()
+            }
+            .font(.subheadline)
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Farbe.tinte)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .overlay(alignment: .top) { Haarlinie() }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("table.before")
+    }
+
+    /// „Ohne Nüsse, lieber ohne Pilze · Normaler Hunger“: wonach die App aussucht, in einem Feld mit Beschriftung. Ein Tipp öffnet beides.
     private var wunschfeld: some View {
         Menu {
             Picker(T("table.hunger"), selection: $hungerRaw) {
@@ -261,11 +298,17 @@ struct TableView: View {
             Button(T("table.likes.edit"), action: onShowProfile)
         } label: {
             HStack(spacing: 10) {
-                wunschtext.frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("table.likes.why")).font(.footnote).foregroundStyle(Farbe.neben)
+                    wunschtext
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Pfeil(symbol: "chevron.up.chevron.down")
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.vertical, isSmall ? 6 : 8)
             .frame(minHeight: 52)
             .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
@@ -275,7 +318,7 @@ struct TableView: View {
     }
 
     private var wunschVorgelesen: String {
-        let teile: [String] = [T("table.likes") + ": " + zielUndVorgaben, hunger.zeilentext, T("table.edit")]
+        let teile: [String] = [T("table.likes.why"), T("table.likes") + ": " + zielUndVorgaben, hunger.zeilentext, T("table.edit")]
         return teile.joined(separator: ", ")
     }
 

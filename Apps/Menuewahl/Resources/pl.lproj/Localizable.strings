@@ -406,6 +406,8 @@
 "hunger.line.normal" = "Normalny głód";
 "hunger.line.big" = "Duży głód";
 "table.likes.edit" = "Zmień preferencje i alergie";
+"table.likes.why" = "Według tego wybiera aplikacja";
+"table.before" = "Wcześniej: %@";
 "bild.symbol" = "Zdjęcie poglądowe";
 "example.chickpeas" = "Ciecierzyca z pomidorami";
 "example.vegetables" = "Grillowane warzywa";

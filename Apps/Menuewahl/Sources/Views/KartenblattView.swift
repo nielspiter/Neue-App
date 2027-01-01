@@ -27,15 +27,26 @@ struct Kartenmasse: Equatable {
     let innen: CGFloat
     let teller: CGFloat
     let name: CGFloat
+    /// Luft rechts vom Teller bis zum Kartenrand; negativ steht er ein Stück über die Karte hinaus auf dem Tuch.
+    var rechts: CGFloat = 10
+    /// Höhe der Zeile „Besuch ansehen“. Die ganze Karte ist der Knopf, auf dem SE darf die Zeile deshalb flacher sein.
+    var fuss: CGFloat = 44
+
+    /// Ohne Besuch fehlen „Besuch ansehen“ und die Zeile zum vorigen Besuch: Der Teller nimmt den Platz.
+    static func beispiel(hoehe: CGFloat) -> Kartenmasse {
+        if hoehe < 750 { return Kartenmasse(seite: 24, oben: 18, innen: 16, teller: 134, name: 22, rechts: -10) }
+        if hoehe < 880 { return Kartenmasse(seite: 26, oben: 22, innen: 20, teller: 170, name: 24, rechts: -12) }
+        return Kartenmasse(seite: 26, oben: 32, innen: 20, teller: 200, name: 25, rechts: -12)
+    }
 
     static func fuer(hoehe: CGFloat) -> Kartenmasse {
-        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 18, innen: 16, teller: 108, name: 21) }
+        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 10, innen: 16, teller: 100, name: 21, fuss: 36) }
         if hoehe < 880 { return Kartenmasse(seite: 34, oben: 20, innen: 20, teller: 120, name: 23) }
         return Kartenmasse(seite: 34, oben: 25, innen: 20, teller: 148, name: 23)
     }
 }
 
-/// Seite aus Blöcken untereinander: Titel, Tuch mit Karte, Allergiesatz, Knöpfe, Vorlieben, Gratis-Stand. Das Tuch nimmt ein Stück des freien Platzes;
+/// Seite aus Blöcken untereinander: Titel, Tuch mit Karte, Allergiesatz, Kamera, PDF, Vorlieben, Gratis-Stand, voriger Besuch. Das Tuch nimmt ein Stück des freien Platzes;
 /// reicht der Platz nicht, beginnt eine sonst halb verdeckte Zeile erst unter dem Ausschnitt (wie `WholeBlocks`).
 struct Tischseite: Layout {
     let ausschnitt: CGFloat
@@ -94,7 +105,7 @@ struct KartenblattView: View {
     private var textbreite: CGFloat {
         let innen: CGFloat = kartenbreite - 2 * masse.innen
         guard blatt.bild != nil else { return innen }
-        return kartenbreite - masse.innen - masse.teller - 2 * Self.bildrand
+        return kartenbreite - masse.innen - Self.bildrand - masse.teller - masse.rechts
     }
 
     var body: some View {
@@ -155,7 +166,7 @@ struct KartenblattView: View {
             Spacer(minLength: 0)
             Pfeil()
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: masse.fuss)
     }
 
     private var gericht: some View {
@@ -179,6 +190,8 @@ struct KartenblattView: View {
         }
         .padding(.leading, masse.innen)
         .padding(.vertical, blatt.bild == nil ? 14 : 8)
+        // Ein überstehender Teller darf die Karte nicht breiter machen.
+        .frame(width: kartenbreite, alignment: .leading)
     }
 
     private var angaben: some View {
