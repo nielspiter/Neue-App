@@ -48,6 +48,12 @@ final class NotificationOpener: NSObject, UNUserNotificationCenterDelegate {
 
     init(store: LibraryStore) { self.store = store }
 
+    /// Ohne das zeigt iOS eine fällige Mitteilung nicht, solange die App offen ist.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let id = response.notification.request.identifier

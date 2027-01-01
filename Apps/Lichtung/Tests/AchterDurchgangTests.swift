@@ -1,5 +1,6 @@
 import PhotoCore
 import SwiftUI
+import UserNotifications
 import XCTest
 @testable import Lichtung
 
@@ -8,6 +9,13 @@ final class AchterDurchgangTests: XCTestCase {
     private func text(_ key: String, _ language: String) throws -> String {
         let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
         return try XCTUnwrap(Bundle(path: path)).localizedString(forKey: key, value: nil, table: nil)
+    }
+
+    /// Fällige Erinnerungen erscheinen auch, während die App offen ist. Ohne diese Antwort zeigt iOS sie nicht.
+    @MainActor func testDueReminderShowsWhileAppIsOpen() {
+        let opener = NotificationOpener(store: LibraryStore(demo: true))
+        let answer = #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))
+        XCTAssertTrue(opener.responds(to: answer))
     }
 
     // MARK: E1 Leere Bereiche
