@@ -144,7 +144,7 @@ enum WatchService {
     /// Ergebnis einer Seite übernehmen: Shop-Zeile, Treppe, Alarm.
     static func apply(_ result: Result<PriceParser.Found, PriceFetcher.Failure>, link id: UUID, to watch: Watch,
                       center: AlertCenter, now: Date = Date()) async -> Bool {
-        guard let i = watch.links.firstIndex(where: { $0.id == id }) else { return false }
+        guard !watch.isGone, let i = watch.links.firstIndex(where: { $0.id == id }) else { return false }
         var link = watch.links[i], ohneNetz = false
         switch result {
         case .failure(.cancelled):
@@ -193,7 +193,7 @@ enum WatchService {
 
     /// Der Nutzer stellt die Währung um: Schon gelesene Shop-Preise in dieser Währung zählen sofort, auch für den Alarm.
     static func setCurrency(_ code: String, for watch: Watch, center: AlertCenter = SystemAlertCenter(), now: Date = Date()) async {
-        guard code != watch.currency, watch.canChangeCurrency else { return }
+        guard !watch.isGone, code != watch.currency, watch.canChangeCurrency else { return }
         watch.changeCurrency(to: code)
         guard let best = settle(watch, now: now), let price = best.price, best.inStock != false else { return }
         await notifyIfNeeded(watch, price: price, center: center)
@@ -252,12 +252,14 @@ enum WatchService {
     /// Treffer sofort melden. Der Preis gilt erst als gemeldet, wenn iOS die Mitteilung angenommen hat;
     /// sonst versucht es die nächste Prüfung noch einmal.
     static func notifyIfNeeded(_ watch: Watch, price: Double, center: AlertCenter = SystemAlertCenter()) async {
+        guard !watch.isGone else { return }
         guard let alert = PriceRules.alert(for: watch, newPrice: price) else {
             // Wieder teurer als das Ziel: Der nächste Treffer zählt neu.
             if PriceRules.isAboveGoal(watch, price: price) { watch.notifiedPrice = nil }
             return
         }
-        guard alarmsOn, await center.isAuthorized() else { return }
+        // Während des Wartens kann die Wache gelöscht werden.
+        guard alarmsOn, await center.isAuthorized(), !watch.isGone else { return }
         let body: String
         switch alert {
         case .reached(let p):
@@ -266,7 +268,7 @@ enum WatchService {
             body = T("alarm.after", p.money(watch.currency), saving.money(watch.currency))
         }
         let id = notifyPrefix + watch.uuid.uuidString + "." + String(Int((price * 100).rounded()))
-        if await center.deliver(id: id, title: watch.name, body: body) { watch.notifiedPrice = price }
+        if await center.deliver(id: id, title: watch.name, body: body), !watch.isGone { watch.notifiedPrice = price }
     }
 
     /// Wann an die Frist eines Kaufs erinnert wird: zwei Tage vorher um zehn. `nil`, wenn es nichts mehr zu erinnern gibt.

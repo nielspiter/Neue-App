@@ -600,7 +600,7 @@ struct BoughtSheet: View {
             // Ohne Erlaubnis keine Erinnerung an die Frist: hier fragen, dann sofort planen.
             _ = await Reminders.requestPermission()
             await WatchService.replanDeadlines(context)
-            if neu, kauf.url != nil {
+            if neu, !kauf.isGone, kauf.url != nil {
                 await WatchService.check(kauf)
                 try? context.save()
             }

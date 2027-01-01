@@ -643,3 +643,9 @@ enum Currencies {
         return upper.count == 3 && upper.allSatisfy { $0.isASCII && $0.isLetter } ? upper : nil
     }
 }
+
+/// Gelöscht? Nach dem Löschen darf niemand mehr Felder lesen oder schreiben (SwiftData stürzt sonst ab).
+/// Ein Eintrag, der noch nie gespeichert war, gilt nicht als gelöscht: Seine Felder lassen sich lesen.
+extension PersistentModel {
+    var isGone: Bool { isDeleted || (modelContext == nil && persistentModelID.storeIdentifier != nil) }
+}
