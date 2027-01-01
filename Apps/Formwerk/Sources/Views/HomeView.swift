@@ -165,14 +165,14 @@ struct HomeView: View {
             if let waist = reading.waist {
                 waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(0).stageRole(.extra)
             }
-            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(12).stageRole(.extra)
+            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(14).stageRole(.extra)
             if showsExercises, hasExercises {
                 boldDetails.padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
             }
             planOver.padding(.horizontal, FormLayout.margin).stageRole(.extra)
             boldDisclaimer(namesExample: facts.namesValue && ScreenshotSupport.showsExamples)
-                    .padding(.horizontal, FormLayout.margin)
-                .foldGap(12)
+                .padding(.horizontal, FormLayout.margin)
+                .foldGap(14)
         }
         .padding(.top, top)
     }
@@ -314,21 +314,22 @@ struct HomeView: View {
         }
     }
 
-    /// Die Zahl steht immer in Worten neben den Kreisen: „2 von 4 Einheiten“.
+    /// Die Zahl steht immer in Worten neben den Kreisen: „2 von 4 Einheiten“. Welche Stellen dran sind, steht aufgeklappt über den Übungen;
+    /// nur ohne Übungen gibt es nichts aufzuklappen, dann stehen sie hier.
     private var boldWeekLabel: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(T("home.week")).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-            Text(weekCount).font(.subheadline).foregroundStyle(Ink.text).monospacedDigit()
             HStack(spacing: 6) {
-                if !focusNames.isEmpty { Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub) }
+                Text(weekCount).font(.body).foregroundStyle(Ink.text).monospacedDigit()
                 if hasExercises {
-                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.sub)
+                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.sub)
                         .rotationEffect(.degrees(showsExercises ? 180 : 0))
                 }
             }
+            if !hasExercises, !focusNames.isEmpty { Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub) }
         }
         .multilineTextAlignment(.leading)
-        .frame(minHeight: 54)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
     }
 
@@ -389,7 +390,7 @@ struct HomeView: View {
     /// Derselbe Hinweis; in Bildschirmfotos mit Zahlen steht davor, dass es Beispielwerte sind.
     private func boldDisclaimer(namesExample: Bool) -> some View {
         let text: String = (namesExample ? T("example.values") + ". " : "") + T("home.disclaimer")
-        return Text(text).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+        return Text(text).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 
     private var disclaimer: some View {

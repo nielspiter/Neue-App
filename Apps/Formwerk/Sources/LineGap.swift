@@ -99,6 +99,30 @@ enum LineGap {
         return result
     }
 
+    /// Wo die neueste Linie an den Schultern merklich weiter außen liegt, als Stücke genau auf ihr (höchstens eins je Seite). Eine kräftige Linie dort
+    /// zeigt auch einen Zuwachs, dessen Fläche schmaler ist als der Umriss, und macht ihn nicht größer.
+    static func widerEdges(from old: [CGPoint], to new: [CGPoint]) -> [[CGPoint]] {
+        guard old.count > 2, new.count > 2 else { return [] }
+        var result: [[CGPoint]] = []
+        for right in [false, true] {
+            let before = edge(old, part: .shoulders, right: right), after = edge(new, part: .shoulders, right: right)
+            let gaps: [CGFloat] = zip(before, after).map { a, b in
+                guard let a, let b else { return 0 }
+                let gap: CGFloat = abs(b.x) - abs(a.x)
+                return gap > 0 && gap < implausible ? gap : 0
+            }
+            let least: CGFloat = 0.3 * (gaps.max() ?? 0)
+            guard least > 0 else { continue }
+            var run: [CGPoint] = [], longest: [CGPoint] = []
+            for (gap, point) in zip(gaps, after) {
+                if gap > least, let point { run.append(point) } else { run = [] }
+                if run.count > longest.count { longest = run }
+            }
+            if longest.count > 5 { result.append(longest) }
+        }
+        return result
+    }
+
     /// Erste Zeile, ab der die Kante ohne Sprung nach unten läuft. Der Sprung ist die Achsel: Darüber liegt nur noch die Außenseite des Arms.
     private static func trunkStart(_ edge: [CGPoint?]) -> Int {
         for index in edge.indices.reversed() where index > 0 {

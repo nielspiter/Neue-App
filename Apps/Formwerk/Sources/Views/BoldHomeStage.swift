@@ -131,9 +131,11 @@ enum BoldHomeMath {
     /// Bogen der Schulter: Darüber ist Platz für die Beschriftung.
     private static let arcRow: Double = 0.182
     private static let headGap: CGFloat = 13
+    /// Luft zwischen Figur und Trennlinie: Hände und Hüfte berühren sie nicht.
+    static let foot: CGFloat = 10
 
     static func place(size: CGSize) -> FigurePlace {
-        let tall: CGFloat = max(size.height, 1) / (bottom - top)
+        let tall: CGFloat = max(size.height - foot, 1) / (bottom - top)
         let height: CGFloat = min(tall, max(size.width, 1) / wide)
         return FigurePlace(height: height, axisX: size.width / 2, crownY: -top * height)
     }
@@ -188,18 +190,14 @@ struct BoldHomeStage: View {
         let place: FigurePlace = BoldHomeMath.place(size: size)
         ZStack(alignment: .topLeading) {
             figure(place)
-                .frame(width: size.width, height: size.height)
+                .frame(width: size.width, height: max(size.height - BoldHomeMath.foot, 1))
                 .clipped()
             if let story, let shoulders { measured(story, place, isOpen: shoulders.isOpen) }
             if let story, !label.isEmpty { placed(story, place) }
             if let story, let date { dated(story, place, date) }
         }
-        // Die Figur steht auf einer Linie: ein klarer Abschluss statt eines ausgeblendeten Rands.
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Ink.lineOld).frame(height: 1.5)
-                .padding(.horizontal, FormLayout.margin)
-                .accessibilityHidden(true)
-        }
+        // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur endet mit Abstand darüber.
+        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, FormLayout.margin).accessibilityHidden(true) }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
@@ -210,12 +208,28 @@ struct BoldHomeStage: View {
             let sides = LineGap.Sides(shoulders: story.sides.shoulders)
             let width: CGFloat = BoldHomeMath.lineWidth(place)
             GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: sides.shoulders != .same) { part in
-                GapFigure(first: story.first, newest: story.newest, sides: sides, place: place, lineWidth: width,
-                          bodyColor: Ink.figure, part: part)
+                ZStack {
+                    GapFigure(first: story.first, newest: story.newest, sides: sides, place: place, lineWidth: width,
+                              bodyColor: Ink.figure, part: part)
+                    FigureBase(line: story.newest, place: place, width: width)
+                    if sides.shoulders == .wider { widerLine(story, place, width: width + 2.8).opacity(Double(part)) }
+                }
             }
         } else {
-            TemplateFigure(place: place)
+            ZStack {
+                TemplateFigure(place: place)
+                FigureBase(line: ExampleBody.curve(), place: place, color: Ink.lineOld)
+            }
         }
+    }
+
+    /// Der Umriss selbst ist blau, wo er breiter wurde: genau auf der gemessenen Linie, nur kräftiger. So ist auch ein kleiner Zuwachs zu sehen.
+    private func widerLine(_ story: LineStory, _ place: FigurePlace, width: CGFloat) -> some View {
+        var path = Path()
+        for edge in LineGap.widerEdges(from: story.first, to: story.newest) { path.addPath(SmoothLine.open(edge.map(place.point))) }
+        return path.stroke(Ink.gap, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     /// Messlinie von Schulter zu Schulter, genau dort, wo Formwerk misst. Gepunktet, solange das Ergebnis noch unsicher ist.

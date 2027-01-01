@@ -177,6 +177,30 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Hände und Hüfte enden über der Trennlinie.
+    func testFigureStaysClearOfTheDivider() {
+        for size in stages {
+            let place = BoldHomeMath.place(size: size)
+            XCTAssertLessThanOrEqual(place.point(CGPoint(x: 0, y: BoldHomeMath.bottom)).y, size.height - BoldHomeMath.foot + 0.01, "\(size)")
+        }
+    }
+
+    /// Das kräftige Blau liegt auf der neuesten Linie und nur dort, wo sie weiter außen ist.
+    func testWiderEdgeLiesOnTheNewestLine() {
+        let first = ExampleBody.curve(), newest = ExampleBody.curve(.init(shoulders: 0.0095))
+        let edges: [[CGPoint]] = LineGap.widerEdges(from: first, to: newest)
+        XCTAssertEqual(edges.count, 2)
+        for point in edges.joined() {
+            let right: Bool = point.x > 0, height = Double(point.y)
+            let now: CGFloat = LineGap.edge(newest, part: .shoulders, right: right, at: height)?.x ?? 0
+            let before: CGFloat = LineGap.edge(first, part: .shoulders, right: right, at: height)?.x ?? 0
+            XCTAssertEqual(now, point.x, accuracy: 0.0005)
+            XCTAssertGreaterThan(abs(now), abs(before))
+        }
+        XCTAssertTrue(LineGap.widerEdges(from: newest, to: first).isEmpty, "schmaler ist nie blau")
+        XCTAssertTrue(LineGap.widerEdges(from: [], to: newest).isEmpty)
+    }
+
     func testLabelWithoutAnOutlineStaysOnTheFigure() {
         let place = BoldHomeMath.place(size: CGSize(width: 420, height: 390))
         XCTAssertEqual(BoldHomeMath.anchor([], place: place).x, place.axisX + 0.134 * place.height, accuracy: 0.01)

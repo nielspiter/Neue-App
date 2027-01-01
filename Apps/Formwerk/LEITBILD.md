@@ -11,7 +11,8 @@ schwarz, im Dunkeln hell. Bei „gleich“, bei ungleichen Aufnahmen und beim er
 56 Punkte hoch, höchstens ein schwarzer je Seite. Listen sind Zeilen mit feiner Linie. Schrift ist die Systemschrift, Überschriften sind
 kurze Sätze mit Punkt.
 
-**Neue Startseite** (nur in Testversionen): Die Figur endet auf einer feinen Standlinie statt auszublenden. Auf der Figur steht nur, was aus Fotos kommt:
+**Neue Startseite** (nur in Testversionen): Die Figur endet an der Hüfte mit ihrer eigenen Linie, darunter Luft und erst dann die Trennlinie.
+Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie; der Abstand wird nie vergrößert gezeichnet. Auf der Figur steht nur, was aus Fotos kommt:
 eine Messlinie von Schulter zu Schulter (gepunktet, solange das Ergebnis unsicher ist), rechts das Ergebnis, links das Datum der Linie oder des Fotos,
 mit dem verglichen wird. Das Training steht nur in seiner Zeile darunter. Bei einem Schutzhinweis bleibt die Figur ohne alles.
 
