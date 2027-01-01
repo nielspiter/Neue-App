@@ -196,7 +196,9 @@
 "ich.help" = "Datenschutz und Hilfe";
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in LimitBell unter „Ich“, „Abo verwalten oder kündigen“.";
 "hit.shopNamed" = "Zu %@";
-"hit.shopPrice" = "Für %1$@ zu %2$@";
+"hit.withShipping" = "Preis mit Versand.";
+"hit.checked" = "Zuletzt geprüft: %@";
+"list.all" = "Alle Preise";
 "hit.at" = "bei %@";
 "add.pasteLink" = "Link einfügen";
 "add.link.missing" = "Kein Link gefunden. Kopieren Sie ihn im Shop, oder tippen Sie ihn ein.";

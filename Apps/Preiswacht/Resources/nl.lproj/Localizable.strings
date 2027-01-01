@@ -196,7 +196,9 @@
 "ich.help" = "Privacy en hulp";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in LimitBell onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
 "hit.shopNamed" = "Naar %@";
-"hit.shopPrice" = "Voor %1$@ bij %2$@";
+"hit.withShipping" = "Prijs met verzending.";
+"hit.checked" = "Laatst gecontroleerd: %@";
+"list.all" = "Alle prijzen";
 "hit.at" = "bij %@";
 "add.pasteLink" = "Link plakken";
 "add.link.missing" = "Geen link gevonden. Kopieer hem in de winkel of typ hem in.";

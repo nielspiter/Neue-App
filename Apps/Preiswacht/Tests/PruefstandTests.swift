@@ -413,26 +413,24 @@ final class PruefstandTests: XCTestCase {
         return out
     }
 
-    /// Höchstens fünf Stufen, immer mit dem ersten, letzten, höchsten und tiefsten Preis, der Reihe nach und mit der wahren Gesamtzahl.
+    /// Höchstens vierzehn Stufen, immer mit dem ersten, letzten, höchsten und tiefsten Preis, der Reihe nach und mit der wahren Gesamtzahl.
     func testStepsKeepTheImportantPrices() {
-        func wahl(_ preise: [Double], breite: CGFloat = 393, wort: CGFloat = 60) -> Stufenwahl {
-            Stufenwahl(stufen(preise), breite: breite) { _ in .init(preis: wort, tag: 40) }
-        }
+        func wahl(_ preise: [Double]) -> Stufenwahl { Stufenwahl(stufen(preise)) }
         XCTAssertEqual(wahl([80]).stufen.count, 1)
         XCTAssertEqual(wahl([]).stufen.count, 0)
+        XCTAssertNil(wahl([]).hoch)
         XCTAssertEqual(wahl([80, 80, 80]).gesamt, 1, "gleicher Preis ist keine neue Stufe")
-        let viele = wahl([90, 95, 88, 86, 70, 85, 84, 83, 79])
-        XCTAssertEqual(viele.gesamt, 9)
-        XCTAssertEqual(viele.stufen.count, 5)
+        XCTAssertEqual(wahl([93.9, 89.9, 86.9, 81.9, 76.9, 75]).stufen.count, 6, "sechs Preise passen alle ins Bild")
+        var preise: [Double] = [90, 95, 88, 70]
+        for i in 0..<16 { preise.append(i.isMultiple(of: 2) ? 85 : 84) }
+        preise.append(79)
+        let viele = wahl(preise)
+        XCTAssertEqual(viele.gesamt, 21)
+        XCTAssertEqual(viele.stufen.count, Stufenwahl.hoechstens)
         XCTAssertEqual(viele.stufen.map(\.date), viele.stufen.map(\.date).sorted())
         for preis in [90.0, 95, 70, 79] { XCTAssertTrue(viele.stufen.contains { $0.price == preis }, "\(preis)") }
-        // Breite Beträge: lieber weniger Stufen als unlesbare.
-        let breit = wahl([90, 95, 88, 86, 70, 79], wort: 98)
-        XCTAssertLessThan(breit.stufen.count, 5)
-        XCTAssertGreaterThanOrEqual(breit.preisMal, 0.8)
-        XCTAssertEqual(breit.stufen.last?.price, 79)
-        let spalte: CGFloat = 393 / CGFloat(breit.stufen.count)
-        XCTAssertLessThanOrEqual(98 * 1.06 * breit.preisMal, spalte - Stufenwahl.luft + 0.01)
+        XCTAssertEqual(viele.hoch.map { viele.stufen[$0].price }, 95)
+        XCTAssertNil(wahl([74, 79]).hoch, "der höchste ist der heutige: Er steht schon neben seiner Stufe")
     }
 
     /// 1 € ist überall gleich hoch, der Boden ist der Wunschpreis, und wer teurer wird, steigt.
@@ -449,40 +447,58 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(Array(da.dropFirst()), [0, 0], "erreicht liegt im Boden")
         XCTAssertEqual(Stufenmass.hoehen([70], ziel: 75, platz: 200), [0])
         XCTAssertEqual(Stufenmass.hoehen([2349, 100.01], ziel: 100, platz: 200)[1], Stufenmass.kante, "auch ein Cent bleibt zu sehen")
-        XCTAssertGreaterThanOrEqual(Stufenmass.kante, 12, "als Stufe, nicht als Strich")
+        XCTAssertLessThanOrEqual(Stufenmass.kante, 4, "nicht höher, als es der Maßstab hergibt")
         let ohne = Stufenmass.hoehen([90, 80, 85], ziel: nil, platz: 200)
         XCTAssertEqual(ohne[0] - ohne[2], ohne[2] - ohne[1], accuracy: 0.01)
         XCTAssertGreaterThan(ohne[1], 0)
     }
 
-    /// Jede Beschriftung liegt ganz im Bild und immer über ihrer Stufe, nie darin.
-    func testStepLabelsAlwaysSitAboveTheStep() {
-        for schild: CGFloat in [32, 39, 60] {
-            let hoehe: CGFloat = Stufenmass.mindestens(schild: schild)
+    /// Über der höchsten Stufe ist Platz für ihre Beschriftung, und die neben der letzten ragt weder oben noch in den gelben Boden hinaus.
+    func testStepLabelsStayInThePicture() {
+        for (schild, block) in [(CGFloat(0), CGFloat(60)), (40, 60), (58, 86)] {
+            let hoehe: CGFloat = Stufenmass.mindestens(schild: schild, block: block)
             let platz: CGFloat = Stufenmass.platz(hoehe: hoehe, schild: schild)
-            XCTAssertGreaterThanOrEqual(platz, 2 * Stufenmass.kante)
+            XCTAssertGreaterThanOrEqual(platz, 50)
+            XCTAssertLessThanOrEqual(platz + schild, hoehe)
             for stufe in stride(from: CGFloat(0), through: platz, by: 1) {
-                let y: CGFloat = Stufenmass.schild(stufe: stufe, hoehe: hoehe, schild: schild)
+                let y: CGFloat = Stufenmass.daneben(stufe: stufe, hoehe: hoehe, block: block)
                 XCTAssertGreaterThanOrEqual(y, 0, "\(schild) \(stufe)")
-                XCTAssertLessThanOrEqual(y + schild, hoehe - stufe, "\(schild) \(stufe)")
+                XCTAssertLessThan(y + block, hoehe, "\(schild) \(stufe)")
             }
         }
     }
 
-    /// Die letzte Stufe ist breiter, und alle zusammen füllen genau die Breite.
-    func testLastStepIsWider() {
-        for zahl in 1...5 {
-            let s = Stufenwahl.spalten(zahl, breite: 375)
-            XCTAssertEqual(CGFloat(zahl - 1) * s.eine + s.letzte, 375, accuracy: 0.01)
-            if zahl > 1 { XCTAssertGreaterThan(s.letzte, s.eine) }
+    /// Alle Stufen zusammen füllen mit ihren Lücken genau die Breite.
+    func testStepsFillTheWidth() {
+        for zahl in 1...Stufenwahl.hoechstens {
+            let s: CGFloat = Stufenwahl.spalte(zahl, breite: 220)
+            XCTAssertEqual(CGFloat(zahl) * s + CGFloat(zahl - 1) * Stufenwahl.luft(zahl), 220, accuracy: 0.01)
+            XCTAssertGreaterThan(s, 10)
         }
     }
 
-    /// Der Knopf nennt den Preis nur mit dem Laden, zu dem er führt.
-    func testShopButtonWithPrice() {
-        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 75, source: .web, targetPrice: 80)
-        XCTAssertEqual(w.shopButtonMitPreis, T("hit.shopPrice", 75.0.money("EUR"), w.shopName))
-        XCTAssertNil(Watch(title: "Ware", shop: "", price: 5, source: .manual).shopButtonMitPreis)
+    /// Auf kleinen iPhones stehen nur ganze Zeilen unter dem Bild, der Rest hinter „Alle Preise“.
+    func testSmallPhonesShowOnlyWholeRows() {
+        func zahl(_ frei: CGFloat, _ zeilen: [CGFloat]) -> Int { Stufenmass.zeilenzahl(frei: frei, zeilen: zeilen, schluss: 47, hoechstens: 2) }
+        XCTAssertEqual(zahl(400, [60, 60, 60]), 2)
+        XCTAssertEqual(zahl(167, [60, 60]), 2)
+        XCTAssertEqual(zahl(166, [60, 60]), 1)
+        XCTAssertEqual(zahl(20, [60, 60]), 1, "eine bleibt immer")
+        XCTAssertEqual(zahl(400, []), 0)
+    }
+
+    /// Beim Treffer sagt der Satz unter dem Knopf, was der Preis enthält und von wann er ist.
+    func testHitLineIsAPlainSentence() {
+        let jetzt = Date()
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 70, source: .web, targetPrice: 80, now: jetzt)
+        w.links = [ShopLink(urlString: "https://a.example/p", shop: "a.example", price: 70, readAt: jetzt, checkedAt: jetzt)]
+        let stand = Pruefstand(wann: "Prüft beim Öffnen", zuletzt: "zuletzt 9:41")
+        let zeit: String = jetzt.stempel(jetzt).replacingOccurrences(of: " ", with: "\u{00A0}")
+        XCTAssertEqual(BodenZeile.treffer(w, stand, now: jetzt), T("hit.checked", zeit))
+        let laeuft = Pruefstand(wann: "Wird geprüft …")
+        XCTAssertEqual(BodenZeile.treffer(w, laeuft, now: jetzt), "Wird geprüft …")
+        w.links[0].error = "network"
+        XCTAssertEqual(BodenZeile.treffer(w, stand, now: jetzt), BodenZeile.text(stand, mitVersand: false), "gescheitert bleibt gesagt")
     }
 
     /// Unter dem Bild stehen nur ganze Zeilen, und das Bild wird nie zu niedrig.

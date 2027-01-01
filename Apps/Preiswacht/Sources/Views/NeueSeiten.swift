@@ -116,8 +116,8 @@ struct BodenZeile: View {
     let plus: Bool
     /// Beim ersten Preis ohne Plus steht hier „Jetzt prüfen“; was Plus ändert, sagen die Schritte darunter.
     let erster: Bool
-    /// Zeigt das Bild nicht alle Preise, steht das im selben Satz.
-    var zusatz: String? = nil
+    /// Der Wunschpreis ist da: Dann zählt, was der Preis enthält und von wann er ist.
+    var trifft = false
     let pruefe: () -> Void
     var mass = Mass()
     @Environment(\.jetzt) private var now
@@ -126,6 +126,15 @@ struct BodenZeile: View {
         let satz: String = [stand.wann, stand.zuletzt.map(zusammen)].compactMap { $0 }.joined(separator: ", ")
         guard mitVersand else { return satz }
         return T("stair.withShipping") + " · " + satz.prefix(1).lowercased() + String(satz.dropFirst())
+    }
+
+    /// „Preis mit Versand. Zuletzt geprüft: 8:10“ Ging die letzte Prüfung schief oder läuft sie noch, gilt der übliche Satz.
+    static func treffer(_ w: Watch, _ stand: Pruefstand, now: Date) -> String {
+        guard stand.zuletzt != nil, Pruefstand.gescheitert([w]) == nil, let um = Pruefstand.gelesen(w) else {
+            return text(stand, mitVersand: mitVersand(w))
+        }
+        let geprueft: String = T("hit.checked", um.stempel(now).replacingOccurrences(of: " ", with: "\u{00A0}"))
+        return mitVersand(w) ? T("hit.withShipping") + " " + geprueft : geprueft
     }
 
     /// „zuletzt 8:10“ bricht nie vor der Uhrzeit um; lange Sätze schon.
@@ -138,8 +147,7 @@ struct BodenZeile: View {
     var body: some View {
         let laeuft: Bool = Laufend.shared.laeuft([watch])
         let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: Pruefstand.hintergrundErlaubt, laeuft: laeuft, now: now)
-        let satz: String = Self.text(stand, mitVersand: Self.mitVersand(watch))
-        let text: String = [satz, zusatz].compactMap { $0 }.joined(separator: " · ")
+        let text: String = trifft ? Self.treffer(watch, stand, now: now) : Self.text(stand, mitVersand: Self.mitVersand(watch))
         // Etwas kleiner, wenn der Satz nur so in eine Zeile passt.
         let passt: Bool = Typo.width(text, mass.size(.neben), .regular) * 1.04 <= Screen.width - 40
         FlexRow {

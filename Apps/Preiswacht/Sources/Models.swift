@@ -317,13 +317,6 @@ final class Watch {
     /// „Zu shop-c.example“; ohne Namen „Zum Shop“.
     var shopButton: String { shopName.isEmpty ? T("hit.shop") : T("hit.shopNamed", shopName) }
 
-    /// „Für 75 € zu shop-c.example“: nur, wenn der Laden und sein Preis bekannt sind und es wirklich dieser Preis ist.
-    var shopButtonMitPreis: String? {
-        guard !shopName.isEmpty, let total = currentTotal, let current, let link = currentLink, link.id == bestLink?.id,
-              let gelesen = link.price, abs(gelesen - current) < 0.005 else { return nil }
-        return T("hit.shopPrice", total.money(currency), shopName)
-    }
-
     /// Messung löschen. Die letzte verbliebene bleibt; zurück kommt die gelöschte, damit sie sich wiederherstellen lässt.
     func removeMark(_ id: UUID) -> PriceMark? {
         guard marks.count > 1, let i = marks.firstIndex(where: { $0.id == id }) else { return nil }

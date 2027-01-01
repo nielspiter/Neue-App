@@ -196,7 +196,9 @@
 "ich.help" = "Privacy and help";
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in LimitBell under “Me”, “Manage or cancel subscription”.";
 "hit.shopNamed" = "Go to %@";
-"hit.shopPrice" = "For %1$@ at %2$@";
+"hit.withShipping" = "Price with shipping.";
+"hit.checked" = "Last checked: %@";
+"list.all" = "All prices";
 "hit.at" = "at %@";
 "add.pasteLink" = "Paste link";
 "add.link.missing" = "No link found. Copy it in the shop or type it in.";

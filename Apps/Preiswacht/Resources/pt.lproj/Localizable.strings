@@ -196,7 +196,9 @@
 "ich.help" = "Privacidade e ajuda";
 "pay.notification" = "O seu teste grátis termina em dois dias. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: no LimitBell, «Eu», «Gerir ou cancelar subscrição».";
 "hit.shopNamed" = "Ir para %@";
-"hit.shopPrice" = "Por %1$@ em %2$@";
+"hit.withShipping" = "Preço com envio.";
+"hit.checked" = "Última verificação: %@";
+"list.all" = "Todos os preços";
 "hit.at" = "em %@";
 "add.pasteLink" = "Colar link";
 "add.link.missing" = "Nenhum link encontrado. Copie-o na loja ou escreva-o.";

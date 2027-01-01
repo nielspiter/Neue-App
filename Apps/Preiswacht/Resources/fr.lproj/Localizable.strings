@@ -196,7 +196,9 @@
 "ich.help" = "Confidentialité et aide";
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans LimitBell, « Moi », « Gérer ou résilier l'abonnement ».";
 "hit.shopNamed" = "Aller sur %@";
-"hit.shopPrice" = "À %1$@ sur %2$@";
+"hit.withShipping" = "Prix livraison comprise.";
+"hit.checked" = "Dernière vérification : %@";
+"list.all" = "Tous les prix";
 "hit.at" = "chez %@";
 "add.pasteLink" = "Coller le lien";
 "add.link.missing" = "Aucun lien trouvé. Copiez-le dans la boutique ou saisissez-le.";
