@@ -1,2 +1,3 @@
-[{"app":"Pendelplan","zweig":"claude/pruef2-pendelplan","fotos":true,"tests":"ja","namen":"03-brief-pruefen,02-heute,09-ausgaben,20-pl-heute"},
-{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu-deutlich-lichter,02n-heute-neu"}]
+[{"app":"Zyklus","zweig":"claude/pruef2-zyklus","fotos":true,"tests":"ja","namen":"03-heute,L-pl-heute,L-it-heute,31-fruchtbar-breit"},
+{"app":"Wegbuch","zweig":"claude/pruef2-wegbuch","fotos":true,"tests":"ja","namen":"03n-eingang-neu,14n-unterwegs-neu,16n-erste-fahrt-neu,26n-pl-eingang-neu"},
+{"app":"Habgut","zweig":"claude/pruef2-habgut","fotos":true,"tests":"ja","namen":"19-foto-neu,19-foto-neu-schon-da,19-foto-neu-pl"}]
