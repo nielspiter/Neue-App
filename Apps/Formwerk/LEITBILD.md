@@ -12,10 +12,9 @@ schwarz, im Dunkeln hell. Bei „gleich“, bei ungleichen Aufnahmen und beim er
 kurze Sätze mit Punkt.
 
 **Neue Startseite** (nur in Testversionen): Die Figur endet an der Hüfte mit ihrer eigenen Linie, darunter Luft und erst dann die Trennlinie.
-Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie und an beiden Enden in sie auslaufend; der Abstand wird nie vergrößert gezeichnet. Nennt die Überschrift
-die Veränderung, steht darunter „Seit dem …“, und die Figur trägt nur das Blau, ohne Wort und Messlinie. Sonst steht auf der Figur nur, was aus Fotos kommt:
-eine Messlinie von Schulter zu Schulter (gepunktet, solange das Ergebnis unsicher ist), rechts das Ergebnis, links das Datum der Linie oder des Fotos,
-mit dem verglichen wird. Das Training steht nur in seiner Zeile darunter. Bei einem Schutzhinweis bleibt die Figur ohne alles.
+Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie und an beiden Enden in sie auslaufend; der Abstand wird nie vergrößert gezeichnet. Auf der Figur steht nur, was aus Fotos kommt:
+rechts mit kurzem Strich, was das Blau heißt („Blau: breiter“), oder das Ergebnis, links das Datum der Linie oder des Fotos,
+mit dem verglichen wird. Ohne Blau und Schraffur zeigt eine Messlinie von Schulter zu Schulter, wo gemessen wird (gepunktet, solange das Ergebnis unsicher ist). Eine graue Vergleichslinie gibt es nicht. Das Training steht nur in seiner Zeile darunter. Bei einem Schutzhinweis bleibt die Figur ohne alles.
 
 **Beispielpersonen:** Der Einstieg zeigt zwei gewöhnliche Menschen in Sportkleidung (Fotos mit KI erzeugt, so beschriftet) mit ihrer Körperlinie:
 kein Vorher und Nachher, keine Zahl, keine Bewertung.

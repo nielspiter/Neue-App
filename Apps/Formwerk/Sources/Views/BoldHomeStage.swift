@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Start“ (`LookVariant.bold`): der ganze Oberkörper mittig im Bild, die Schultern direkt an der Messlinie beschriftet.
+// Neue Gestaltung von „Start“ (`LookVariant.bold`): der ganze Oberkörper mittig im Bild, die Schultern direkt an der Figur beschriftet.
 // Auf der Figur steht nur, was aus Fotos kommt; das Training hat seine eigene Zeile darunter.
 // Die Taille steht nur in einer Zeile. Gezeigt wird nichts, was die bisherige Gestaltung verschweigt.
 
@@ -106,17 +106,17 @@ struct BoldHomeFacts: Equatable {
     var change: OutlineComparison.Change?
     /// Erklärung zum Zeichen im Spalt, wenn kein Wert mit seinem Wort daneben steht (auch bei ausgeblendeten Zahlen).
     var legend = LineGap.Direction.same
-    /// An der Figur steht das Foto, mit dem verglichen wird: wenn ein Ergebnis oder ein Spalt zu sehen ist und die Überschrift es nicht nennt.
+    /// An der Figur steht das Foto, mit dem verglichen wird: immer, wenn ein Ergebnis oder ein Spalt zu sehen ist.
     var namesSince = false
     /// Auf der Seite steht ein gemessenes Ergebnis.
     var namesValue = false
 
     init(reading: BoldHomeReading, sides: LineGap.Sides, title: BoldHomeTitle) {
         change = title.namesChange ? nil : reading.shoulders
-        // Sagt die Überschrift schon „breiter“, braucht das Blau keine Erklärung, und der Vergleichstag steht direkt darunter.
-        legend = change == nil && !title.namesChange ? sides.shoulders : .same
+        // Das Blau ist auch dann an der Figur erklärt, wenn die Überschrift die Zahl nennt: Sonst bleibt offen, was die Farbe heißt.
+        legend = change == nil ? sides.shoulders : .same
         namesValue = reading.shoulders?.isOpen == false || reading.waist != nil
-        namesSince = !title.namesChange && (namesValue || sides.shoulders != .same)
+        namesSince = namesValue || sides.shoulders != .same
     }
 }
 
@@ -131,7 +131,19 @@ enum BoldHomeMath {
     static let shoulderRow: Double = 0.2
     /// Bogen der Schulter: Darüber ist Platz für die Beschriftung.
     private static let arcRow: Double = 0.182
-    private static let headGap: CGFloat = 13
+    /// Auf dieser Höhe zeigt der Strich auf Blau oder Schraffur: im kräftigen Teil, nicht am auslaufenden Ende.
+    static let gapRow: Double = 0.212
+    /// So viel dicker als der Umriss ist das Blau in seiner Mitte.
+    static let bandExtra: CGFloat = 3
+    /// Diese Breite braucht ein langes Datum neben dem Kopf.
+    private static let dayWidth: CGFloat = 112
+
+    /// Luft zwischen Kopf und Beschriftung: 20 Punkte, weniger nur, wenn sonst das Datum nicht passt.
+    private static func headGap(head: CGFloat, place: FigurePlace) -> CGFloat {
+        let free: CGFloat = place.axisX - FormLayout.margin - head * place.height
+        return min(max(free - dayWidth, 13), 20)
+    }
+
     /// Luft zwischen Figur und Trennlinie: Hände und Hüfte berühren sie nicht.
     static let foot: CGFloat = 10
 
@@ -145,9 +157,9 @@ enum BoldHomeMath {
     static func lineWidth(_ place: FigurePlace) -> CGFloat { min(max(place.height * 0.0042, 2.2), 3) }
 
     /// Gemessene Stelle auf der neuesten Linie, an der im Bild linken oder rechten Schulter.
-    static func anchor(_ line: [CGPoint], right: Bool = true, place: FigurePlace) -> CGPoint {
-        let found: CGPoint? = LineGap.edge(line, part: .shoulders, right: right, at: shoulderRow)
-        return place.point(found ?? CGPoint(x: right ? 0.134 : -0.134, y: CGFloat(shoulderRow)))
+    static func anchor(_ line: [CGPoint], right: Bool = true, at row: Double = shoulderRow, place: FigurePlace) -> CGPoint {
+        let found: CGPoint? = LineGap.edge(line, part: .shoulders, right: right, at: row)
+        return place.point(found ?? CGPoint(x: right ? 0.134 : -0.134, y: CGFloat(row)))
     }
 
     /// Oberhalb dieser Stelle stehen die Beschriftungen.
@@ -184,14 +196,14 @@ enum BoldHomeMath {
     static func labelLeft(lines: [[CGPoint]], place: FigurePlace, anchor: CGPoint) -> CGFloat {
         var head: CGFloat = 0
         for point in lines.joined() where point.y < 0.142 { head = max(head, point.x) }
-        return min(place.axisX + head * place.height + headGap, anchor.x - 8)
+        return min(place.axisX + head * place.height + headGap(head: head, place: place), anchor.x - 8)
     }
 
     /// Rechter Rand der Beschriftung auf der anderen Seite: links neben Kopf und Hals.
     static func labelRight(lines: [[CGPoint]], place: FigurePlace) -> CGFloat {
         var head: CGFloat = 0
         for point in lines.joined() where point.y < 0.142 { head = min(head, point.x) }
-        return place.axisX + head * place.height - headGap
+        return place.axisX + head * place.height - headGap(head: -head, place: place)
     }
 }
 
@@ -203,9 +215,9 @@ struct BoldHomeStage: View {
     let photoID: String
     let size: CGSize
     let label: BoldHomeLabel
-    /// `nil` = ohne Datum (Schutzhinweis, oder die Überschrift sagt schon alles).
+    /// `nil` = ohne Datum (Schutzhinweis).
     var date: BoldLineDate?
-    /// Ergebnis an den Schultern. Die Messlinie gehört zur Beschriftung: ohne Beschriftung bleibt die Figur frei.
+    /// Ergebnis an den Schultern. `nil` = nichts gemessen oder nichts zu nennen.
     var shoulders: OutlineComparison.Change?
 
     var body: some View {
@@ -214,21 +226,17 @@ struct BoldHomeStage: View {
             figure(place)
                 .frame(width: size.width, height: max(size.height - BoldHomeMath.foot, 1))
                 .clipped()
-            if let story, let shoulders, !label.isEmpty { measured(story, place, isOpen: shoulders.isOpen) }
+            // Blau und Schraffur zeigen selbst, wo gemessen wurde; eine Messlinie deckte sie nur zu.
+            if let story, let shoulders, !label.isEmpty, !showsGap { measured(story, place, isOpen: shoulders.isOpen) }
             if let story, !label.isEmpty { placed(story, place) }
             if let story, let date { dated(story, place, date) }
-            if let shoulders, label.isEmpty, date == nil {
-                // Ohne Beschriftung hat die Figur sonst für VoiceOver keinen Inhalt.
-                Color.clear
-                    .accessibilityElement()
-                    .accessibilityLabel(T("home.figure.line") + ": " + T("measure.shoulders") + " " + shoulders.phrase(.shoulders))
-                    .accessibilityAddTraits(.isImage)
-            }
         }
         // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur endet mit Abstand darüber.
         .overlay(alignment: .bottom) { Hairline().padding(.horizontal, FormLayout.margin).accessibilityHidden(true) }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
+
+    private var showsGap: Bool { story.map { $0.sides.shoulders != .same } ?? false }
 
     @ViewBuilder
     private func figure(_ place: FigurePlace) -> some View {
@@ -256,7 +264,7 @@ struct BoldHomeStage: View {
     private func widerLine(_ story: LineStory, _ place: FigurePlace, width: CGFloat) -> some View {
         var path = Path()
         for edge in LineGap.widerEdges(from: story.first, to: story.newest) {
-            path.addPath(SmoothLine.closed(BoldHomeMath.band(edge.map(place.point), width: width, extra: 3)))
+            path.addPath(SmoothLine.closed(BoldHomeMath.band(edge.map(place.point), width: width, extra: BoldHomeMath.bandExtra)))
         }
         return path.fill(Ink.gap)
             .allowsHitTesting(false)
@@ -288,23 +296,27 @@ struct BoldHomeStage: View {
             .accessibilityHidden(true)
     }
 
-    /// Beschriftung über der Schulter, ein kurzer Strich führt bis auf die Linie.
+    /// Beschriftung über der Schulter. Ein kurzer Strich führt bis auf die Messlinie oder, wo sich etwas verändert hat, bis an das Blau oder die Schraffur.
     @ViewBuilder
     private func placed(_ story: LineStory, _ place: FigurePlace) -> some View {
-        let anchor: CGPoint = BoldHomeMath.anchor(story.newest, place: place)
+        let row: Double = showsGap ? BoldHomeMath.gapRow : BoldHomeMath.shoulderRow
+        let anchor: CGPoint = BoldHomeMath.anchor(story.newest, at: row, place: place)
+        // Der Strich endet außen am Blau, statt es zu durchschneiden.
+        let edge: CGFloat = showsGap ? (BoldHomeMath.lineWidth(place) + BoldHomeMath.bandExtra) / 2 : 0
         let top: CGFloat = BoldHomeMath.arc(story.newest, place: place).y - BoldHomeMath.stroke(place)
         let lines: [[CGPoint]] = [story.newest, story.first]
         let left: CGFloat = BoldHomeMath.labelLeft(lines: lines, place: place, anchor: anchor)
-        let width: CGFloat = max(size.width - FormLayout.margin - left, 80)
+        // Bevor ein Wort in die nächste Zeile und damit neben den Kopf rutscht, darf es etwas in den Rand ragen.
+        let width: CGFloat = max(size.width - FormLayout.margin + 8 - left, 80)
         let bottom: CGFloat = max(top - 3, 1)
         label
             .frame(width: width, height: bottom, alignment: .bottomLeading)
             .offset(x: left)
         Rectangle().fill(Ink.text)
-            .frame(width: 1.5, height: max(anchor.y - top, 1))
+            .frame(width: 1.5, height: max(anchor.y - edge - top, 1))
             .offset(x: anchor.x - 0.75, y: top)
             .accessibilityHidden(true)
-        dot(at: anchor)
+        if !showsGap { dot(at: anchor) }
     }
 
     /// Links vom Kopf: wessen Linie das ist oder womit sie verglichen wird. Auf einer Höhe mit der Beschriftung rechts, ohne Strich.
@@ -383,16 +395,26 @@ struct BoldHomeLabel: View {
         VStack(alignment: .leading, spacing: 0) {
             if let change {
                 Text(T("measure.shoulders")).font(.subheadline)
-                Text(change.phrase(.shoulders)).font(.body.weight(.semibold)).monospacedDigit()
+                strong(change.phrase(.shoulders)).monospacedDigit()
                     .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
             }
-            if legend == .wider { Text(T("legend.wider")).font(.body.weight(.semibold)).foregroundStyle(Ink.gapText) }
-            if legend == .narrower { Text(T("legend.narrower")).font(.body.weight(.semibold)) }
+            if legend == .wider { strong(T("legend.wider")).foregroundStyle(Ink.gapText) }
+            if legend == .narrower { strong(T("legend.narrower")) }
         }
         .foregroundStyle(Ink.text)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Lieber etwas kleiner in einer Zeile als hoch gestapelt neben dem Kopf; erst danach bricht der Text um.
+    private func strong(_ text: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text).font(.body.weight(.semibold)).lineLimit(1)
+            Text(text).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Text(text).font(.footnote.weight(.semibold)).lineLimit(1)
+            Text(text).font(.body.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

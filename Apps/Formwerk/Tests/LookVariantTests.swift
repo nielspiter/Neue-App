@@ -112,8 +112,8 @@ final class LookVariantTests: XCTestCase {
         let change: BoldHomeReading = reading(Change(percent: 4), nil)
         let facts = BoldHomeFacts(reading: change, sides: .init(shoulders: .wider), title: title(change))
         XCTAssertNil(facts.change)
-        XCTAssertEqual(facts.legend, .same, "„breiter“ steht in der Überschrift")
-        XCTAssertFalse(facts.namesSince, "der Vergleichstag steht unter der Überschrift")
+        XCTAssertEqual(facts.legend, .wider, "das Blau ist an der Figur erklärt")
+        XCTAssertTrue(facts.namesSince, "der Vergleichstag steht an der Figur")
         XCTAssertTrue(facts.namesValue)
         let quiet: BoldHomeReading = reading(same, Change(percent: -5))
         XCTAssertEqual(BoldHomeFacts(reading: quiet, sides: .init(waist: .narrower), title: title(quiet)).change, same)
@@ -220,6 +220,28 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(BoldHomeMath.band([], width: 3, extra: 3).isEmpty)
     }
 
+    /// Der Strich zeigt in den kräftigen Teil des Blaus, nicht auf sein auslaufendes Ende.
+    func testPointerMeetsTheStrongPartOfTheBlue() throws {
+        let first = ExampleBody.curve(), newest = ExampleBody.curve(.init(shoulders: 0.0095))
+        let right: [CGPoint] = try XCTUnwrap(LineGap.widerEdges(from: first, to: newest).last)
+        let above: Int = right.filter { Double($0.y) < BoldHomeMath.gapRow }.count
+        XCTAssertGreaterThanOrEqual(above, 3)
+        XCTAssertLessThan(above, right.count / 2)
+    }
+
+    /// iPhone SE und Air: Die Beschriftungen halten Abstand zum Kopf.
+    func testLabelsKeepTheirDistanceFromTheHead() {
+        let line = ExampleBody.curve()
+        for size in [CGSize(width: 375, height: 235), CGSize(width: 420, height: 390)] {
+            let place = BoldHomeMath.place(size: size)
+            let head: [CGFloat] = line.filter { $0.y < 0.142 }.map { place.point($0).x }
+            let left: CGFloat = BoldHomeMath.labelRight(lines: [line], place: place)
+            let right: CGFloat = BoldHomeMath.labelLeft(lines: [line], place: place, anchor: BoldHomeMath.anchor(line, place: place))
+            XCTAssertGreaterThanOrEqual((head.min() ?? 0) - left, 18, "\(size)")
+            XCTAssertGreaterThanOrEqual(right - (head.max() ?? .infinity), 15, "\(size)")
+        }
+    }
+
     func testLabelWithoutAnOutlineStaysOnTheFigure() {
         let place = BoldHomeMath.place(size: CGSize(width: 420, height: 390))
         XCTAssertEqual(BoldHomeMath.anchor([], place: place).x, place.axisX + 0.134 * place.height, accuracy: 0.01)
@@ -266,16 +288,16 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Erstes Bild
 
-    /// Titel mit Datum und Satz, Figur, Taille, Gesundheitshinweis, Training, aufgeklappte Übungen.
+    /// Titel mit Datum und Satz, Figur, Taille, Training, aufgeklappte Übungen, Gesundheitshinweis.
     private func homeParts(header: CGFloat, isOpen: Bool = false) -> [StageStack.Part] {
         var parts: [StageStack.Part] = [
             .init(role: .fixed, height: header),
             .init(role: .figure, gap: 8),
             .init(role: .extra, height: 48),
-            .init(role: .fixed, height: 36, gap: 12),
             .init(role: .extra, height: 64, gap: 12)
         ]
         if isOpen { parts.append(.init(role: .unfolded, height: 150, gap: 8)) }
+        parts.append(.init(role: .fixed, height: 36, gap: 12))
         return parts
     }
 
@@ -316,8 +338,8 @@ final class LookVariantTests: XCTestCase {
         let closed = StageStack.frames(homeParts(header: 82), fold: 667, least: 200)
         let open = StageStack.frames(homeParts(header: 82, isOpen: true), fold: 667, least: 200)
         XCTAssertEqual(closed[1], open[1])
-        XCTAssertEqual(closed[3], open[3], "der Gesundheitshinweis bleibt stehen")
-        XCTAssertEqual(open[5].top, closed[4].bottom + 8)
+        XCTAssertEqual(open[4].top, closed[3].bottom + 8)
+        XCTAssertEqual(open[5].top, open[4].bottom + 12, "der Gesundheitshinweis folgt darunter")
     }
 
     // MARK: Unbrauchbares Foto
