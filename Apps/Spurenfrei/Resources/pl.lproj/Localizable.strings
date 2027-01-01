@@ -19,7 +19,7 @@
 "allergen.nuts" = "Orzechy";
 "allergen.nuts.ex" = "Migdał, orzech laskowy, włoski, nerkowiec, pistacja";
 "allergen.peanuts" = "Orzeszki ziemne";
-"allergen.peanuts.ex" = "Także olej i masło orzechowe";
+"allergen.peanuts.ex" = "Także olej arachidowy i masło orzechowe";
 "allergen.sesame" = "Sezam";
 "allergen.sesame.ex" = "Także tahini, olej sezamowy";
 "allergen.soy" = "Soja";
