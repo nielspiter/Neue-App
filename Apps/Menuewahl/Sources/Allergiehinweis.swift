@@ -73,9 +73,9 @@ extension MenuAnalysis {
     }
 
     private static func hinweis(eigene: String, karte: [String], vermutet: [String]) -> Allergiehinweis? {
-        func offen(_ text: String) -> Bool { !Dislikes.found([eigene], in: [text]).isEmpty }
+        func offen(_ text: String) -> Bool { !Dislikes.found([eigene], in: [text], isAllergy: true).isEmpty }
         func ueblich(_ text: String) -> Bool {
-            Zutat.zu(eigene)?.steckt(in: Allergenpruefung.suchtext(name: [], beschreibung: [text])) == true
+            Zutat.steckt(eigene, in: Allergenpruefung.suchtext(name: [], beschreibung: [text]))
         }
         if let text = karte.first(where: offen) {
             let stufe: Allergiehinweis.Stufe = Allergenpruefung.nurSpuren(text) ? .moeglich : .enthaelt

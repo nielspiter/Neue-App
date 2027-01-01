@@ -215,6 +215,30 @@ final class AllergenTests: XCTestCase {
         XCTAssertTrue(person.allergyText.contains(long))
     }
 
+    /// „Kiwi und Mango“ blieb ein Eintrag, und der Satz fürs Personal nannte nur Kiwi.
+    func testJoinedAllergiesAreAllAskedFor() throws {
+        for text in ["Kiwi und Mango", "Kiwi/Mango", "Kiwi & Mango", "Kiwi and Mango", "Kiwi UND Mango", "Kiwi. Mango", "Kiwi, Mango"] {
+            XCTAssertEqual(DinerProfile.parseAllergies(text), ["Kiwi", "Mango"], text)
+        }
+        XCTAssertNil(Zutat.zu("Kiwi Mango"), "erklärt nur einen Teil")
+        let card = OrderCard(dish: dish("Zuppa"), language: "it", question: "", questionTranslation: "", askedAllergies: [], allergies: [], otherAllergies: ["Kiwi Mango"])
+        XCTAssertTrue(try XCTUnwrap(card.fixedQuestion).contains("Mango"))
+        XCTAssertEqual(card.unuebersetzt, "Kiwi Mango")
+        XCTAssertTrue(menu([dish("Salat", description: "mit Kiwi")]).respecting(profile(others: ["Kiwi Mango"])).top.isEmpty)
+    }
+
+    /// Bei einer Allergie zählen auch Öl und Wortende; bei „Mag ich nicht“ bleibt es wie bisher.
+    func testTypedAllergyIsFoundInOilAndAtTheEndOfWords() {
+        for (entry, name) in [("Trüffel", "Pommes mit Trüffelöl"), ("Kokos", "Gemüse in Kokosöl"), ("Mais", "Salat mit Zuckermais"), ("Mohn", "Kuchen mit Blaumohn")] {
+            XCTAssertEqual(Dislikes.found([entry], in: [name], isAllergy: true), [entry], name)
+            XCTAssertTrue(menu([dish("Teller", description: name)]).respecting(profile(others: [entry])).top.isEmpty, name)
+        }
+        for (entry, name) in [("Wein", "Schweinebraten vom Schwein"), ("Reis", "Tagespreis"), ("Trüffel", "Pasta ohne Trüffel")] {
+            XCTAssertEqual(Dislikes.found([entry], in: [name], isAllergy: true), [], name)
+        }
+        XCTAssertEqual(Dislikes.found(["Trüffel"], in: ["Pommes mit Trüffelöl"]), [])
+    }
+
     func testDislikeCategoriesFindCompoundWords() {
         for (entry, name) in [("Nüsse", "Spätzle mit Walnusssoße"), ("Ei", "Rührei mit Speck"), ("Eier", "Spiegelei"), ("Fisch", "Lachsfilet")] {
             XCTAssertEqual(Dislikes.found([entry], in: [name]), [entry], name)

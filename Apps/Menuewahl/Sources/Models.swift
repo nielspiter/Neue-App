@@ -175,7 +175,7 @@ struct MenuAnalysis: Codable, Equatable {
         }
         if profile.schwanger, Allergenpruefung.trifft("raw", in: Allergenpruefung.suchtext(name: names, beschreibung: description)) { return T("avoid.pregnancy") }
         let texte = Allergenpruefung.suchtext(name: names, beschreibung: description)
-        let typed = profile.otherAllergies.filter { !Dislikes.found([$0], in: names + description).isEmpty || Zutat.zu($0)?.steckt(in: texte) == true }
+        let typed = profile.otherAllergies.filter { !Dislikes.found([$0], in: names + description, isAllergy: true).isEmpty || Zutat.steckt($0, in: texte) }
         return typed.isEmpty ? nil : T("avoid.usual", typed.joined(separator: ", "))
     }
 
@@ -228,7 +228,8 @@ struct MenuAnalysis: Codable, Equatable {
 enum Dislikes {
     private static let without: Set<String> = ["ohne", "without", "no", "senza", "sans", "sin"]
 
-    static func found(_ dislikes: [String], in names: [String]) -> [String] {
+    /// - Parameter isAllergy: Bei einer Allergie lieber einmal zu viel: Auch „Trüffelöl“ zählt als Trüffel und „Zuckermais“ als Mais.
+    static func found(_ dislikes: [String], in names: [String], isAllergy: Bool = false) -> [String] {
         let texts = names.map(words)
         let prepared = Allergenpruefung.suchtext(name: [], beschreibung: names)
         return dislikes.filter { entry in
@@ -236,7 +237,7 @@ enum Dislikes {
             guard !term.isEmpty else { return false }
             // „Nüsse“ steckt auch in „Walnusssoße“ und „Ei“ in „Rührei“: Dafür zählen die offenen Wörter der Wortliste, nicht die Gerichte.
             if term.count == 1, let code = categories[term[0]], Allergenpruefung.trifft(code, in: prepared, nurOffen: true) { return true }
-            return texts.contains { term.count == 1 ? hasWord(term[0], in: $0) : hasPhrase(term, in: $0) }
+            return texts.contains { term.count == 1 ? hasWord(term[0], in: $0, isAllergy: isAllergy) : hasPhrase(term, in: $0) }
         }
     }
 
@@ -268,14 +269,24 @@ enum Dislikes {
         return word
     }
 
-    private static func hasWord(_ term: String, in text: [String]) -> Bool {
+    /// Endet zufällig gleich: „Schwein“ ist kein Wein.
+    private static let falseEnds: [String: String] = ["wein": "schwein", "reis": "preis", "rice": "price"]
+
+    private static func isEnd(_ term: String, of word: String) -> Bool {
+        guard term.count >= 4, word.hasSuffix(term) else { return false }
+        return falseEnds[term].map { !word.hasSuffix($0) } ?? true
+    }
+
+    private static func hasWord(_ term: String, in text: [String], isAllergy: Bool) -> Bool {
         let root = stem(term)
         return text.indices.contains { index in
             let word = text[index]
             // Kurze Wörter nur ganz („Ei“ steckt sonst in „Wein“), lange auch in zusammengesetzten.
             let matches = word == term || (root.count >= 4 && word.hasPrefix(root)) || (term.count >= 5 && word.contains(term))
+                || (isAllergy && isEnd(term, of: word))
             guard matches else { return false }
             if index > 0, without.contains(text[index - 1]) { return false }
+            if isAllergy { return true }
             // „Olivenöl“ und „olive oil“ sind keine Oliven.
             let isOil = word.hasSuffix("ol") && !term.hasSuffix("ol")
             let oilFollows = index + 1 < text.count && ["oil", "ol"].contains(text[index + 1])
@@ -767,7 +778,18 @@ struct DinerProfile: Equatable {
     }
 
     /// Selbst getippte Allergien: Hier fällt nichts weg und nichts wird gekürzt, sonst fragte der Satz fürs Personal nicht danach.
-    static func parseAllergies(_ text: String) -> [String] { entries(text, letters: .max) }
+    /// „Kiwi und Mango“ sind zwei Allergien: Als ein Eintrag stünde im Satz fürs Personal nur die erste.
+    static func parseAllergies(_ text: String) -> [String] {
+        var rest: String = text
+        for word in joiners { rest = rest.replacingOccurrences(of: word, with: ",", options: .caseInsensitive) }
+        // „Kiwi. Mango“, aber nicht „z. B.“
+        rest = rest.replacingOccurrences(of: "(?<=\\p{L}{3})\\.\\s", with: ",", options: .regularExpression)
+        return entries(rest, letters: .max)
+    }
+
+    /// Bindewörter der acht Sprachen und Zeichen, mit denen man Allergien aufzählt.
+    private static let joiners: [String] = [" und ", " oder ", " and ", " or ", " et ", " ou ", " y ", " o ", " e ", " en ", " i ", " lub ",
+                                            "/", "+", "&", "•", "·"]
 
     private static func entries(_ text: String, letters: Int) -> [String] {
         var seen = Set<String>()

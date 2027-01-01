@@ -20,7 +20,16 @@ struct Zutat: Equatable {
         let worte = Allergenpruefung.woerter(eintrag)
         guard (1...3).contains(worte.count) else { return nil }
         let gefunden = genannt(worte)
-        return gefunden.count == 1 ? gefunden[0] : nil
+        guard gefunden.count == 1, let eine = gefunden.first else { return nil }
+        // „Kiwi Mango“ ist mehr als Kiwi: Erklärt die Zutat nur einen Teil der Wörter, bliebe der Rest im Satz fürs Personal unerwähnt.
+        let eigene = Set(eine.namen.flatMap { Allergenpruefung.woerter($0) })
+        let erklaert: Int = worte.filter { eigene.contains($0) || genannt([$0]).contains(eine) }.count
+        return erklaert == 0 || erklaert == worte.count ? eine : nil
+    }
+
+    /// Steht eine der Zutaten eines getippten Eintrags in den Texten?
+    static func steckt(_ eintrag: String, in texte: [Allergenpruefung.Suchtext]) -> Bool {
+        genannt(Allergenpruefung.woerter(eintrag)).contains { $0.steckt(in: texte) }
     }
 
     static func genannt(_ worte: [String]) -> [Zutat] {
