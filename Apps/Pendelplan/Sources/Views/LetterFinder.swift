@@ -104,12 +104,12 @@ enum LetterFinder {
     }
 
     static func find(in image: UIImage, quote: String, pattern: String, language: String,
-                     reach: Int) async -> LetterCut? {
+                     reach: Int, lines: Int) async -> LetterCut? {
         guard !quote.isEmpty, let source = image.cgImage else { return nil }
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
         return await Task.detached(priority: .userInitiated) {
             search(source, orientation: orientation, quote: quote, pattern: pattern, language: language)
-                .flatMap { LetterCut(image: image, spot: $0, reach: reach) }
+                .flatMap { LetterCut(image: image, spot: $0, reach: reach, lines: lines) }
         }.value
     }
 

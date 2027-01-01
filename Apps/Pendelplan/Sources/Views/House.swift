@@ -227,7 +227,9 @@ struct StreetLook: Equatable {
     /// „Heute“ auf niedrigen Bildschirmen.
     static let compact = StreetLook(height: 164, roof: 50, edge: 9, nameSize: 20, nameCenter: 94, windowHeight: 40, windowCenter: 44)
     /// „Heute“ auf niedrigen Bildschirmen mit einer Tauschanfrage: Anfrage, Antwort und zwei Zeilen zum Einpacken passen darunter.
-    static let low = StreetLook(height: 92, roof: 28, edge: 7, nameSize: 17, nameCenter: 52, windowHeight: 26, windowCenter: 23)
+    static let low = StreetLook(height: 100, roof: 31, edge: 7, nameSize: 17, nameCenter: 57, windowHeight: 28, windowCenter: 25)
+    /// So viel höher wird `low`, wo unter der Straße sonst nur eine halbe Zeile Platz hätte.
+    static let lowStretch: CGFloat = 32
     /// „Heute“ bei größter Schrift: flach, damit die erste Zeile zum Einpacken im Bild ist.
     static let large = StreetLook(height: 132, roof: 40, edge: 8, nameSize: 28, nameCenter: 66, windowHeight: 34, windowCenter: 28,
                                   isPlain: true)
@@ -259,6 +261,20 @@ struct StreetLook: Equatable {
     /// Wo der Titel von „Heute“ etwas kleiner steht, damit er meist in eine Zeile passt und die Liste darunter Platz hat.
     static func hasSmallTitle(room: CGFloat, hasRequest: Bool) -> Bool {
         room > 0 && room < (hasRequest ? 640 : 560)
+    }
+
+    /// Dieselbe Straße höher, in denselben Verhältnissen.
+    func taller(by extra: CGFloat) -> StreetLook {
+        guard extra > 0, height > 0 else { return self }
+        let factor: CGFloat = (height + extra) / height
+        var look = self
+        look.height = height + extra
+        look.roof = roof * factor
+        look.nameCenter = nameCenter * factor
+        look.nameSize = min(nameSize * factor, nameSize + 3)
+        look.windowHeight = windowHeight * factor
+        look.windowCenter = windowCenter * factor
+        return look
     }
 
     func roof(nights: Int) -> CGFloat { nights <= 2 ? shortRoof ?? roof : roof }
@@ -508,6 +524,24 @@ struct StayStreet: View {
         .scrollIndicators(.hidden)
         // Die Dachkante ragt ein Stück über die Straße hinaus.
         .scrollClipDisabled()
+    }
+}
+
+/// Die Straße auf niedrigen Bildschirmen: Ihre Häuser wachsen in die Luft, die eine `FoldColumn` sonst über ihr ließe.
+struct StretchingStayStreet: View {
+    let calculator: PlanCalculator
+    let today: CivilDay
+    let names: ParentNames
+    let look: StreetLook
+    let most: CGFloat
+    let onPick: (CivilDay) -> Void
+
+    var body: some View {
+        let least: CGFloat = look.height + Style.ground + DayRow.height
+        GeometryReader { proxy in
+            StayStreet(calculator: calculator, today: today, names: names, look: look.taller(by: proxy.size.height - least), onPick: onPick)
+        }
+        .frame(minHeight: least, idealHeight: least, maxHeight: least + most)
     }
 }
 

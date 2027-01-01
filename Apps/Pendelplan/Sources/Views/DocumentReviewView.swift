@@ -302,10 +302,14 @@ private struct ValueQuestion: View {
     }
 
     @State private var search = Search.running
+    /// Höhe der Seite; 0 = noch nicht gemessen.
+    @State private var room: CGFloat = 0
 
     private var large: Bool { typeSize.isAccessibilitySize }
     /// Breite des Ausschnitts in Zeilenhöhen: Bei großer Schrift nur die Wörter um die Angabe, dafür doppelt so groß.
     private var reach: Int { large ? 12 : 25 }
+    /// Zeilen über und unter der Angabe: Wo unter der Frage viel frei bliebe, ist mehr vom Brief zu sehen.
+    private var lines: Int { room >= 640 && typeSize <= .xLarge ? 2 : 1 }
     private var valueSize: CGFloat { min(scaledValue, 128) }
 
     var body: some View {
@@ -334,6 +338,14 @@ private struct ValueQuestion: View {
                 }
             }
         }
+        .background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: proxy.size.height, initial: true) { _, height in
+                    // Nur einmal: Sonst spränge der Ausschnitt.
+                    if room == 0 { room = height }
+                }
+            }
+        }
     }
 
     private var title: String {
@@ -341,11 +353,11 @@ private struct ValueQuestion: View {
         return draft.hasTime ? T("review.question.time") : T("review.question.day")
     }
 
-    /// Die Stelle aus dem Brief mit Rahmen; Antippen zeigt das ganze Foto. Nicht gefunden: kleines Foto mit dem gelesenen Satz.
+    /// Die markierte Stelle aus dem Brief; Antippen zeigt das ganze Foto. Nicht gefunden: kleines Foto mit dem gelesenen Satz.
     private var letter: some View {
         Button(action: onPhoto) {
             switch search {
-            case .running: Color.clear.frame(height: large ? 88 : 118)
+            case .running: Color.clear.frame(height: large ? 88 : lines > 1 ? 210 : 95)
             case .found(let cut): LetterCutout(cut: cut)
             case .missing: quoteBox
             }
@@ -354,9 +366,10 @@ private struct ValueQuestion: View {
         .contentShape(Rectangle())
         .accessibilityLabel(draft.quote.isEmpty ? T("review.original") : T("review.quote.label") + ": " + draft.quote)
         .accessibilityHint(T("review.original"))
-        .task {
+        .task(id: room) {
+            guard room > 0 else { return }
             let cut = await LetterFinder.find(in: image, quote: draft.quote, pattern: LetterFinder.pattern(draft),
-                                              language: LanguageSettings.effectiveCode, reach: reach)
+                                              language: LanguageSettings.effectiveCode, reach: reach, lines: lines)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) { search = cut.map(Search.found) ?? .missing }
         }

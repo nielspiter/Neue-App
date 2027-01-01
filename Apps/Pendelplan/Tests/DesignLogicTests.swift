@@ -89,6 +89,12 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(StreetLook.today(room: 520), .compact)
         XCTAssertEqual(StreetLook.today(room: 510, hasRequest: true), .low, "iPhone SE: Anfrage und Packliste im ersten Bild")
         XCTAssertLessThan(StreetLook.low.height, StreetLook.compact.height)
+        let taller: StreetLook = StreetLook.low.taller(by: 25)
+        XCTAssertEqual(taller.height, StreetLook.low.height + 25)
+        XCTAssertLessThan(taller.windowCenter + taller.windowHeight / 2, taller.nameCenter - taller.nameSize / 2, "Name über den Fenstern")
+        XCTAssertLessThan(taller.nameCenter + taller.nameSize / 2, taller.height - taller.roof + 10, "Name unter dem Dach")
+        XCTAssertEqual(StreetLook.low.taller(by: 0), .low)
+        XCTAssertLessThan(StreetLook.low.taller(by: StreetLook.lowStretch).height, StreetLook.compact.height)
         XCTAssertTrue(StreetLook.hasSmallTitle(room: 510, hasRequest: false))
         XCTAssertFalse(StreetLook.hasSmallTitle(room: 655, hasRequest: true))
         XCTAssertFalse(StreetLook.hasSmallTitle(room: 0, hasRequest: true), "noch nicht gemessen")
@@ -339,7 +345,19 @@ final class DesignLogicTests: XCTestCase {
         return try XCTUnwrap(GrayPhoto(width: 800, height: 600, pixels: pixels))
     }
 
-    /// Der Ausschnitt steht gerade, und der Rahmen umschließt die Angabe ganz, auch wenn die Texterkennung daneben liegt.
+    /// Mit mehr Platz stehen zwei ganze Zeilen darüber und darunter; gibt es keine weitere, bleibt es bei einer.
+    func testLetterStripShowsMoreOfTheLetter() throws {
+        let middle: [ClosedRange<Double>] = [-200 ... -80, -70 ... 90, 100 ... 130, 140 ... 190]
+        let spot = LetterSpot(line: CGRect(x: 0.25, y: 0.45, width: 0.4875, height: 0.1), value: nil)
+        let few = try slantedLetter(0, lines: [[-200 ... -50], middle, [-200 ... 20]])
+        let one = try XCTUnwrap(LetterStrip(photo: few, spot: spot))
+        XCTAssertEqual(try XCTUnwrap(LetterStrip(photo: few, spot: spot, lines: 2)).height, one.height)
+        let many = try slantedLetter(0, lines: [[-200 ... -50], middle, [-200 ... 20], [-200 ... 150]])
+        let two = try XCTUnwrap(LetterStrip(photo: many, spot: spot, lines: 2))
+        XCTAssertEqual(Double(two.height - one.height), 40, accuracy: 4)
+    }
+
+    /// Der Ausschnitt steht gerade, und die Markierung umschließt die Angabe ganz, auch wenn die Texterkennung daneben liegt.
     func testLetterStripIsStraightAndFramesWholeWords() throws {
         let middle: [ClosedRange<Double>] = [-200 ... -80, -70 ... 90, 100 ... 130, 140 ... 190]
         let photo = try slantedLetter(-3, lines: [[-200 ... -50], middle, [-200 ... 20]])

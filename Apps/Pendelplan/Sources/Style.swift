@@ -409,6 +409,11 @@ struct FoldLayout: Layout {
         static let defaultValue = false
     }
 
+    /// So viel von der Luft über einer Zeile nimmt sie höchstens selbst und wird dafür höher.
+    struct Stretch: LayoutValueKey {
+        static let defaultValue: CGFloat = 0
+    }
+
     /// Mehr Luft als das sähe leer aus.
     static let limit: CGFloat = 130
     let fold: CGFloat
@@ -444,9 +449,11 @@ struct FoldLayout: Layout {
         let extra = gaps(sizes, subviews: subviews)
         var top = bounds.minY
         for index in subviews.indices {
-            top += extra[index]
-            subviews[index].place(at: CGPoint(x: bounds.minX, y: top), anchor: .topLeading, proposal: room)
-            top += sizes[index].height
+            let grown: CGFloat = min(extra[index], subviews[index][Stretch.self])
+            let size: ProposedViewSize = grown > 0 ? ProposedViewSize(width: bounds.width, height: sizes[index].height + grown) : room
+            top += extra[index] - grown
+            subviews[index].place(at: CGPoint(x: bounds.minX, y: top), anchor: .topLeading, proposal: size)
+            top += sizes[index].height + grown
         }
     }
 
@@ -458,6 +465,9 @@ struct FoldLayout: Layout {
 extension View {
     /// Über dieser Zeile einer `FoldColumn` darf mehr Luft stehen.
     func takesSlack() -> some View { layoutValue(key: FoldLayout.Slack.self, value: true) }
+
+    /// Diese Zeile füllt die Luft bis zu dieser Höhe selbst aus, statt sie über sich zu lassen.
+    func stretches(_ most: CGFloat) -> some View { layoutValue(key: FoldLayout.Stretch.self, value: most) }
 }
 
 /// Knopfbereich am unteren Rand, 12 pt über der Menüleiste. Deckender Grund; eine feine Oberkante nur, solange

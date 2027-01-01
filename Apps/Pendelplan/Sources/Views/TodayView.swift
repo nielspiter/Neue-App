@@ -119,10 +119,11 @@ struct TodayView: View {
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 12)
                     .padding(.bottom, large || isSmall ? 12 : 30)
-                StayStreet(calculator: calculator, today: today, names: store.houseNames, look: look) { showDay = $0 }
+                street(calculator, look: look, isLow: isLow)
                     // Unter den Tagen ist auf niedrigen Bildschirmen weniger Luft.
                     .padding(.bottom, isLow ? -10 : 0)
                     .takesSlack()
+                    .stretches(isLow ? StreetLook.lowStretch : 0)
                 Group {
                     // Auf niedrigen Bildschirmen steht die Anfrage zuerst: So ist sie auch bei langer Packliste im ersten Bild.
                     if isLow, let request { requestRows(request) }
@@ -142,6 +143,16 @@ struct TodayView: View {
         }
         // Knopf samt Rand ist 78 pt hoch.
         .onPreferenceChange(TodayRoom.self) { room = $0 - Style.buttonHeight - 24 }
+    }
+
+    @ViewBuilder
+    private func street(_ calculator: PlanCalculator, look: StreetLook, isLow: Bool) -> some View {
+        if isLow {
+            StretchingStayStreet(calculator: calculator, today: today, names: store.houseNames, look: look,
+                                 most: StreetLook.lowStretch) { showDay = $0 }
+        } else {
+            StayStreet(calculator: calculator, today: today, names: store.houseNames, look: look) { showDay = $0 }
+        }
     }
 
     private func hero(_ calculator: PlanCalculator, isSmall: Bool) -> some View {

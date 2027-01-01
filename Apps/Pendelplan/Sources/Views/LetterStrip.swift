@@ -103,14 +103,14 @@ struct GrayPhoto: Sendable {
     }
 }
 
-/// Der gerade gerückte Ausschnitt: die gefragte Zeile ganz, darüber und darunter höchstens je eine ganze Zeile, um die Angabe der
-/// Rahmen. Die Texterkennung sagt nur ungefähr, wo etwas steht; Neigung, Zeilen und Wortlücken werden deshalb im Foto selbst
-/// gemessen. So schneidet weder der Rand noch der Rahmen durch Schrift.
+/// Der gerade gerückte Ausschnitt: die gefragte Zeile ganz, darüber und darunter höchstens `lines` ganze Zeilen, auf der Angabe die
+/// Markierung. Die Texterkennung sagt nur ungefähr, wo etwas steht; Neigung, Zeilen und Wortlücken werden deshalb im Foto selbst
+/// gemessen. So schneidet der Rand nicht durch Schrift, und die Markierung beginnt erst hinter dem Wort davor.
 struct LetterStrip: Equatable, Sendable {
     let width: Int
     let height: Int
     let pixels: [UInt8]
-    /// Rahmen in Punkten des Ausschnitts; darf oben und unten etwas überstehen.
+    /// Markierung in Punkten des Ausschnitts; darf oben und unten etwas überstehen.
     let mark: CGRect
     /// Höhe der gefragten Zeile.
     let lineHeight: CGFloat
@@ -118,7 +118,7 @@ struct LetterStrip: Equatable, Sendable {
     let angle: Double
 
     /// `reach`: größte Breite in Zeilenhöhen. Ist die Zeile länger, bleiben die ganzen Wörter vor und hinter der Angabe.
-    init?(photo: GrayPhoto, spot: LetterSpot, reach: Int = 25) {
+    init?(photo: GrayPhoto, spot: LetterSpot, reach: Int = 25, lines: Int = 1) {
         guard let page = StraightPage(photo: photo, line: spot.line) else { return nil }
         let wide = Double(photo.width)
         let middle = page.centerX
@@ -135,13 +135,15 @@ struct LetterStrip: Equatable, Sendable {
         if span.length > most {
             span = Self.shortened(words, around: marked, most: most)
         } else {
-            for step in [-1, 1] {
-                guard let next = page.neighbour(step, beside: span) else { continue }
-                let both = StraightPage.Span(start: min(span.start, next.span.start), end: max(span.end, next.span.end))
-                guard both.length <= most else { continue }
-                span = both
-                top = min(top, next.top)
-                bottom = max(bottom, next.bottom)
+            for side in [-1, 1] {
+                for count in 1...max(lines, 1) {
+                    guard let next = page.neighbour(side * count, beside: span, above: top, below: bottom) else { break }
+                    let both = StraightPage.Span(start: min(span.start, next.span.start), end: max(span.end, next.span.end))
+                    guard both.length <= most else { break }
+                    span = both
+                    top = min(top, next.top)
+                    bottom = max(bottom, next.bottom)
+                }
             }
         }
         let pad = size * 35 / 100
@@ -151,8 +153,8 @@ struct LetterStrip: Equatable, Sendable {
         let before = words.last { $0.end <= marked.start }
         let after = words.first { $0.start >= marked.end }
         let free = Double(size) * 0.3
-        let leading = before.map { min(free, Double(marked.start - $0.end) * 0.7) } ?? free
-        let trailing = after.map { min(free, Double($0.start - marked.end) * 0.7) } ?? free
+        let leading = before.map { min(free, Double(marked.start - $0.end) * 0.35) } ?? free
+        let trailing = after.map { min(free, Double($0.start - marked.end) * 0.35) } ?? free
         let rise = Double(size) * 0.22
         mark = CGRect(x: Double(marked.start - left) - leading, y: Double(page.top - top) - rise,
                       width: Double(marked.length) + leading + trailing, height: Double(size) + 2 * rise)
@@ -374,15 +376,25 @@ struct StraightPage {
         return all.filter { $0.start >= whole.start && $0.end <= whole.end }
     }
 
-    /// Die Zeile darüber (-1) oder darunter (1) mit ihrer Breite; nil, wenn sie zu weit weg ist.
-    func neighbour(_ step: Int, beside span: Span) -> (top: Int, bottom: Int, span: Span)? {
+    /// Die Zeile darüber (-1, -2 …) oder darunter (1, 2 …) mit ihrer Breite; nil, wenn sie zu weit weg ist. `edgeTop` und `edgeBottom`
+    /// begrenzen, was schon im Ausschnitt ist.
+    func neighbour(_ step: Int, beside span: Span, above edgeTop: Int, below edgeBottom: Int) -> (top: Int, bottom: Int, span: Span)? {
         let other = index + step
         guard bands.indices.contains(other) else { return nil }
         let upper = edge(from: bands[other].start, step: -1) - depth
         let lower = edge(from: bands[other].end, step: 1) - depth
-        let middle = (top + bottom) / 2
-        guard lower > upper, max(middle - upper, lower - middle) <= lineHeight * 3 else { return nil }
-        return (upper, lower, grown(span, over: words(top: upper, bottom: lower)))
+        guard lower > upper else { return nil }
+        if abs(step) == 1 {
+            let middle = (top + bottom) / 2
+            guard max(middle - upper, lower - middle) <= lineHeight * 3 else { return nil }
+            return (upper, lower, grown(span, over: words(top: upper, bottom: lower)))
+        }
+        // Weiter weg: eine Zeile, die ganz gemessen ist. Auch was dazwischen steht (eine kurze Überschrift), zählt zur Breite.
+        guard bands[other].start > lineHeight / 2, bands[other].end < profile.count - lineHeight / 2 else { return nil }
+        let first = step < 0 ? upper : edgeBottom
+        let last = step < 0 ? edgeTop : lower
+        guard last > first, last - first <= lineHeight * 5 else { return nil }
+        return (upper, lower, grown(span, over: words(top: first, bottom: last)))
     }
 
     /// Papier wird weiß, Schrift kräftig. Die Reihenfolge der Töne bleibt: Eine verwischte Zahl sieht weiter verwischt aus.
@@ -404,8 +416,8 @@ struct LetterCut: Equatable, Sendable {
     let strip: LetterStrip
     let image: UIImage
 
-    init?(image: UIImage, spot: LetterSpot, reach: Int) {
-        guard let photo = GrayPhoto(image), let strip = LetterStrip(photo: photo, spot: spot, reach: reach),
+    init?(image: UIImage, spot: LetterSpot, reach: Int, lines: Int) {
+        guard let photo = GrayPhoto(image), let strip = LetterStrip(photo: photo, spot: spot, reach: reach, lines: lines),
               let picture = strip.image else { return nil }
         self.strip = strip
         self.image = picture
@@ -414,6 +426,7 @@ struct LetterCut: Equatable, Sendable {
 
 /// Der Ausschnitt auf einem weißen Zettel, auch im Dunkeln weiß wie das Papier.
 struct LetterCutout: View {
+    @Environment(\.colorSchemeContrast) private var contrast
     let cut: LetterCut
 
     /// Füllt die Breite; eine kurze Zeile wird nicht riesig.
@@ -429,6 +442,8 @@ struct LetterCutout: View {
             .overlay {
                 GeometryReader { proxy in marker(strip.mark, scale: proxy.size.width / CGFloat(strip.width)) }
             }
+            // Die Markierung mischt sich nur mit dem Bild darunter.
+            .compositingGroup()
             .frame(maxWidth: widest)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
@@ -438,9 +453,14 @@ struct LetterCutout: View {
             .padding(.horizontal, Style.gutter)
     }
 
+    /// Wie mit dem Textmarker: Die Schrift bleibt schwarz und ganz sichtbar. Bei „Kontrast erhöhen“ kommt eine Linie darunter dazu.
     private func marker(_ mark: CGRect, scale: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .strokeBorder(Style.onLight, lineWidth: 2)
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(Style.light.opacity(0.75))
+            .overlay(alignment: .bottom) {
+                if contrast == .increased { Rectangle().fill(Style.onLight).frame(height: 2) }
+            }
+            .blendMode(.multiply)
             .frame(width: mark.width * scale, height: mark.height * scale)
             .offset(x: mark.minX * scale, y: mark.minY * scale)
     }
