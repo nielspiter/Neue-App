@@ -1,6 +1,5 @@
-[{"app":"Hausakte","zweig":"claude/pruef2-hausakte","fotos":false,"tests":"ja","namen":""},
-{"app":"GainPlate","zweig":"claude/pruef2-gainplate","fotos":true,"tests":"ja","namen":"93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"},
-{"app":"Fangbuch","zweig":"claude/pruef2-fangbuch","fotos":true,"tests":"ja","namen":"71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu,102-ergebnis-schonzeit-neu,104-ergebnis-knapp-neu,75-klein-ergebnis-geschaetzt-neu,112-klein-pl-ergebnis-neu"},
-{"app":"Kartenwert","zweig":"claude/pruef2-kartenwert","fotos":true,"tests":"ja","namen":"07-wert,07-wert-neu,07-wert-neu-gefallen,07-wert-neu-wenig,07-wert-neu-pl,43-preisverlauf-neu"},
-{"app":"Notenpult","zweig":"claude/pruef2-notenpult","fotos":true,"tests":"ja","namen":"n01-pult-neu,n04-pult-neu-blatt-unsicher,n07-pult-neu-polnisch,n18-pult-neu-sechs"},
-{"app":"Stilfaden","zweig":"claude/pruef-stilfaden-end","fotos":true,"tests":"ja","namen":"80n-heute,80n-heute-drei,80n-heute-kalt-jacke-da,80n-pl-heute"}]
+[{"app":"Haltungscheck","zweig":"claude/pruef2-haltungscheck","fotos":false,"tests":"ja","namen":""},
+{"app":"Pulsbuch","zweig":"claude/pruef2-pulsbuch","fotos":false,"tests":"ja","namen":""},
+{"app":"SchlafTagebuch","zweig":"claude/pruef2-schlaftagebuch","fotos":false,"tests":"ja","namen":""},
+{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":false,"tests":"ja","namen":""},
+{"app":"Handfest","zweig":"claude/pruef2-handfest","fotos":false,"tests":"ja","namen":""}]
