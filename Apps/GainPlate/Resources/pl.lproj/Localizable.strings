@@ -4269,7 +4269,7 @@
 "p8.help.protein.where" = "Plan › Mój cel › Cele dzienne i Program";
 "p8.help.macros.title" = "Węglowodany, tłuszcz i gotowe ustawienia";
 "p8.help.macros.body" = "Po uwzględnieniu białka pozostałe kalorie dzielą się między węglowodany i tłuszcz. Dla masy ciała liczy się przede wszystkim łączna liczba kalorii. Ich podział to w dużej mierze kwestia gustu (przegląd badań: Hall i Guo, Gastroenterology, 2017). Domyślnie aplikacja przeznacza 28% kalorii na tłuszcz, a resztę na węglowodany. W programie (w trybie współpracy lub ręcznym) możesz samodzielnie zmienić proporcje albo wybrać gotowe ustawienie: Zbilansowane, Mniej węglowodanów, Mniej tłuszczu lub Bardzo mało węglowodanów (keto). To tylko proporcje na start, a nie zalecenia dietetyczne ani obietnica korzyści zdrowotnych. Tłuszcz to zawsze co najmniej 0,6 g na kg masy ciała. Jeśli chorujesz, omów swój sposób odżywiania z lekarzem.";
-"p8.help.macros.where" = "Plan › Mój cel › Program: Wspólny lub Ręczny";
+"p8.help.macros.where" = "Plan › Mój cel › Program: Mieszany lub Ręczny";
 "p8.help.weightTrend.title" = "Dlaczego twoja waga zmienia się z dnia na dzień?";
 "p8.help.weightTrend.body" = "Na wynik na wadze wpływają nie tylko mięśnie i tłuszcz. Woda, sól, zapasy węglowodanów, zawartość jelit, a u wielu kobiet także cykl miesiączkowy mogą powodować wyraźne wahania z dnia na dzień. Dlatego pojedynczy pomiar niewiele mówi. Aplikacja wygładza trend na podstawie kilku pomiarów i tylko ten trend uwzględnia w podsumowaniu tygodnia. Jednorazowy wzrost lub spadek wagi nie jest powodem, by coś zmieniać.";
 "p8.help.weightTrend.where" = "Postępy: waga i linia trendu";
@@ -4294,8 +4294,8 @@
 "p8.help.training.title" = "Dni treningowe i dodatkowe kalorie";
 "p8.help.training.body" = "Możesz wybrać dni tygodnia, w które trenujesz, i ustawić dla nich dodatkową liczbę kcal. Te kalorie zwiększają cel dzienny, a w programie z prowadzeniem są doliczane w postaci węglowodanów. W dni odpoczynku obowiązuje zwykły cel. Jeśli w ankiecie podasz, że trenujesz głównie wytrzymałościowo, aplikacja zaplanuje nieco więcej węglowodanów i mniej tłuszczu (25% zamiast 28% kalorii z tłuszczu). Łączna liczba kalorii się nie zmieni.";
 "p8.help.training.where" = "Plan › Mój cel › Dni treningowe";
-"p8.help.programStyles.title" = "Prowadzony, Wspólny lub Ręczny";
-"p8.help.programStyles.body" = "W sekcji Program wybierasz, kto ustala cele. Prowadzony: aplikacja ustala kalorie i makroskładniki, a w podsumowaniu tygodnia może zaproponować nowy cel. Wspólny: ustawiasz ilość białka i proporcje węglowodanów do tłuszczu, a aplikacja ustala kalorie. Ręczny: ustawiasz wszystko samodzielnie, w razie potrzeby osobno dla każdego dnia tygodnia. Podsumowanie tygodnia pokazuje wtedy tylko, jak zmienia się waga. Tryb możesz zmienić w każdej chwili. Cele z wcześniejszych dni pozostaną bez zmian.";
+"p8.help.programStyles.title" = "Automatyczny, Mieszany, Ręczny";
+"p8.help.programStyles.body" = "W sekcji Program wybierasz, kto ustala cele. Automatyczny: aplikacja ustala kalorie i makroskładniki, a w podsumowaniu tygodnia może zaproponować nowy cel. Mieszany: ustawiasz ilość białka i proporcje węglowodanów do tłuszczu, a aplikacja ustala kalorie. Ręczny: ustawiasz wszystko samodzielnie, w razie potrzeby osobno dla każdego dnia tygodnia. Podsumowanie tygodnia pokazuje wtedy tylko, jak zmienia się waga. Tryb możesz zmienić w każdej chwili. Cele z wcześniejszych dni pozostaną bez zmian.";
 "p8.help.programStyles.where" = "Plan › Mój cel › Program";
 "p8.help.weekBudget.title" = "Rozkład kalorii w ciągu tygodnia";
 "p8.help.weekBudget.body" = "Budżet tygodniowy pozwala przesuwać kalorie między dniami, np. zaplanować więcej na weekend, a trochę mniej w pozostałe dni. Suma kalorii w tygodniu się nie zmienia. To opcjonalne i nie wpływa na twój cel. Dodatkowe kalorie na dni treningowe są doliczane osobno.";
