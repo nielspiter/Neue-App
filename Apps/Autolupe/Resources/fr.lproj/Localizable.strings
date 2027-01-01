@@ -102,7 +102,7 @@
 "scan.extra.2" = "Encore une photo : autre angle";
 "scan.extra.3" = "Encore une photo : détail";
 "scan.extra.hint" = "Facultatif. Une lumière rasante montre le mieux bosses et écarts de peinture.";
-"scan.consent" = "Les photos partent telles que vous les validez, plaques et personnes comprises. À l'extérieur et au coffre, vous pouvez les masquer avant l'envoi, si l'option est active dans le profil. Pas pour le moteur, l'habitacle et les pneus. L'IA a pour consigne de ne pas analyser plaques et personnes. Avec les photos partent l'étape, la langue, le pays et un identifiant aléatoire, et, si tu les as indiqués, le modèle, la première immatriculation, le kilométrage et le type de vendeur (particulier ou professionnel).";
+"scan.consent" = "Les photos partent telles que vous les validez, plaques et personnes comprises. À l'extérieur et au coffre, vous pouvez les masquer avant l'envoi, si l'option est active dans le profil. Pas pour le moteur, l'habitacle et les pneus. L'IA a pour consigne de ne pas analyser plaques et personnes. Avec les photos partent l'étape, la langue, le pays et un identifiant aléatoire, et, si vous les avez indiqués, le modèle, la première immatriculation, le kilométrage et le type de vendeur (particulier ou professionnel).";
 "scan.privacy" = "Les photos de ce poste vont au service d'IA, plaque visible comprise. Nous ne les conservons pas.";
 "scan.reject" = "Aucune voiture n'est visible. Reculez un peu et photographiez la zone de ce poste.";
 "result.ask" = "Demandez au vendeur";
@@ -539,7 +539,7 @@
 "lamp.glow.hint" = "S'il ne s'éteint pas ou s'il clignote, il y a le plus souvent un défaut. Faites lire la mémoire des défauts par un garage avant l'achat.";
 "paywall.notIncluded" = "Non inclus : historique des accidents et du kilométrage.";
 "paywall.renewsLine" = "%@, renouvellement automatique";
-"save.failed" = "Tout n’a pas été enregistré. Libère de l’espace sur ton iPhone avant de fermer l’app.";
+"save.failed" = "Tout n’a pas été enregistré. Libérez de l’espace sur votre iPhone avant de fermer l’app.";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";

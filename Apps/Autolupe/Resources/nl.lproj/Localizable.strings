@@ -337,7 +337,7 @@
 "vin.other.title" = "Deze auto heeft al een ander nummer. Wat wil je doen?";
 "vin.other.fix" = "Nummer verbeteren: %@";
 "vin.other.new" = "Nieuwe auto toevoegen";
-"form.firstReg.hint" = "De eerste registratie konden we niet lezen. Schrijf het zo: 03/2016";
+"form.firstReg.hint" = "De eerste toelating konden we niet lezen. Schrijf het zo: 03/2016";
 "form.leave.title" = "Wijzigingen weggooien?";
 "form.leave.discard" = "Weggooien";
 "form.leave.stay" = "Verder bewerken";
