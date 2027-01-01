@@ -366,7 +366,7 @@ final class GruentellerTests: XCTestCase {
         XCTAssertTrue(HistoryExport.textLine(table).contains(T("export.source.table")))
 
         // CSV: Foto-Teller mit Unter- und Obergrenze, Tabellen-Teller mit gleichem Wert in beiden Spalten.
-        let lines = HistoryExport.csv([photo, table], targets: .fallback).split(separator: "\n").map(String.init)
+        let lines = HistoryExport.csv([photo, table], targets: .fallback, locale: Locale(identifier: "en_US")).split(separator: "\n").map(String.init)
         XCTAssertTrue(lines[0].contains("protein_g_from,protein_g_to,iron_mg_from,iron_mg_to"))
         XCTAssertTrue(lines[1].contains(",18,28,3,6,"), lines[1])
         XCTAssertTrue(lines[2].contains(",23,23,4.6,4.6,"), lines[2])
@@ -376,11 +376,25 @@ final class GruentellerTests: XCTestCase {
     func testTableIsSafeForExcel() {
         func table(_ name: String) -> String {
             HistoryExport.csv([HistoryExport.Row(date: wednesday, name: name, source: "table", amounts: .zero, confidence: "medium",
-                                                 veganStatus: "own", plants: [])], targets: .fallback)
+                                                 veganStatus: "own", plants: [])], targets: .fallback, locale: Locale(identifier: "en_US"))
         }
         XCTAssertTrue(table("Grünkohl").hasPrefix("\u{FEFF}date,"))
         XCTAssertTrue(table("Grünkohl").contains(",\"Grünkohl\","))
         for start in ["=", "+", "-", "@"] { XCTAssertTrue(table(start + "Bowl").contains(",\"'\(start)Bowl\","), start) }
+    }
+
+    /// Deutsches Excel trennt Spalten am Semikolon und liest 4,6 als Zahl; mit Komma stand alles in einer Spalte.
+    func testTableOpensInColumnsInEveryRegion() {
+        let row = HistoryExport.Row(date: wednesday, name: "Reis; \"scharf\", mild", source: "table", amounts: NutrientAmounts(protein: 23, iron: 4.6),
+                                    confidence: "medium", veganStatus: "own", plants: [])
+        let german = HistoryExport.csv([row], targets: .fallback, locale: Locale(identifier: "de_DE"))
+        XCTAssertTrue(german.hasPrefix("\u{FEFF}date;meal;source;"), german)
+        XCTAssertTrue(german.contains(";\"Reis; \"\"scharf\"\", mild\";table;"), german)
+        XCTAssertTrue(german.contains(";23;23;4,6;4,6;"), german)
+        let american = HistoryExport.csv([row], targets: .fallback, locale: Locale(identifier: "en_US"))
+        XCTAssertTrue(american.hasPrefix("\u{FEFF}date,meal,source,"), american)
+        XCTAssertTrue(american.contains(",\"Reis; \"\"scharf\"\", mild\",table,"), american)
+        XCTAssertTrue(american.contains(",23,23,4.6,4.6,"), american)
     }
 
     // MARK: Der laufende Tag zählt ab zwei Mahlzeiten

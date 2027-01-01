@@ -44,7 +44,14 @@ enum HistoryExport {
         return ((value * (1 - spread)).rounded(.down), (value * (1 + spread)).rounded(.up))
     }
 
-    static func csv(_ rows: [Row], targets: NutrientTargets) -> String {
+    /// Mit Dezimalkomma trennt das Semikolon, sonst das Komma: So öffnet Excel die Tabelle in der jeweiligen Region in Spalten.
+    static func csv(_ rows: [Row], targets: NutrientTargets, locale: Locale = .current) -> String {
+        let comma: Bool = locale.decimalSeparator == ","
+        let separator: String = comma ? ";" : ","
+        func number(_ pattern: String, _ value: Double) -> String {
+            let text = String(format: pattern, value)
+            return comma ? text.replacingOccurrences(of: ".", with: ",") : text
+        }
         func cell(_ text: String) -> String {
             // Ein Name wie „=Bowl“ oder „+ Salat“ wäre in Excel sonst eine Formel.
             let isFormula = text.first.map { "=+-@".contains($0) } ?? false
@@ -53,17 +60,17 @@ enum HistoryExport {
         let wordNutrients = Nutrient.allCases.filter { !$0.photoEstimable }
         let header = ["date", "meal", "source", "certainty", "vegan", "protein_g_from", "protein_g_to", "iron_mg_from", "iron_mg_to"]
             + wordNutrients.map(\.rawValue) + ["plants"]
-        var lines = [header.joined(separator: ",")]
+        var lines = [header.joined(separator: separator)]
         for row in rows {
             var fields = [row.date.formatted(.iso8601), cell(row.name), row.source, cell(certaintyLabel(row)), cell(veganLabel(row))]
             for nutrient in [Nutrient.protein, .iron] {
                 let (lo, hi) = bounds(nutrient, row)
                 let pattern = nutrient == .iron && row.source == "table" ? "%.1f" : "%.0f"
-                fields += [String(format: pattern, lo), String(format: pattern, hi)]
+                fields += [number(pattern, lo), number(pattern, hi)]
             }
             fields += wordNutrients.map { cell(level($0, row, targets: targets)) }
             fields.append(cell(row.plants.joined(separator: "; ")))
-            lines.append(fields.joined(separator: ","))
+            lines.append(fields.joined(separator: separator))
         }
         // Mit BOM, damit Excel die Umlaute richtig liest.
         return "\u{FEFF}" + lines.joined(separator: "\n")
