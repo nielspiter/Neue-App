@@ -358,13 +358,13 @@
 "gap.label" = "Przerwano o godz. %@";
 "gap.label.pause" = "Pauza o godz. %@";
 "speaker.alternate.how" = "Do końca: %@";
-"plus.f.noLanguage" = "Podsumowanie: jeszcze nie w języku Państwa rozmów.";
+"plus.f.noLanguage" = "Podsumowanie: jeszcze nie w języku Twoich rozmów.";
 "speaker.many" = "Wybierz kilka";
 "speaker.between" = "Wybierz też te pomiędzy";
 "me.export.preview" = "Tak wygląda udostępniony tekst";
 "speaker.maybe" = "%@?";
 "speaker.toCheck" = "Do sprawdzenia: %d";
-"speaker.guess" = "Propozycja do końca, proszę sprawdzić";
+"speaker.guess" = "Propozycja do końca, sprawdź";
 "speaker.oneByOne" = "Dalej pojedynczo";
 "speaker.swap" = "Zamień też dalej";
 "speaker.outdated" = "Transkrypcja została właśnie utworzona ponownie, dlatego okno „Kto mówi?” się zamknęło. Otwórz je jeszcze raz; nadane wcześniej imiona są zapisane.";

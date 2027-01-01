@@ -215,7 +215,7 @@
 "rescue.lost.title" = "Falta uma gravação muito curta";
 "rescue.lost.body" = "Terminou logo após o início, ainda não havia nada guardado.";
 "player.waiting" = "O áudio está guardado, mas ainda por juntar.";
-"gap.title.audio" = "%@ por gravar";
+"gap.title.audio" = "%@ em falta";
 "gap.title.text" = "Faltam aqui %@ de texto";
 "gap.title.pause" = "%@ de pausa";
 "gap.title.crash" = "A gravação é interrompida aqui";
