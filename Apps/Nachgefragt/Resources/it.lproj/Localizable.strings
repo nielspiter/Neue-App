@@ -165,9 +165,9 @@
 "net.answer.caution" = "Contiene qualcosa di tipico delle truffe.";
 "net.answer.harmless" = "Klarilo non ha trovato segnali noti di truffa. Non sempre riconosce i trucchi nuovi.";
 "net.answer.unclear" = "Contiene qualcosa che usano anche i truffatori. Potrebbe comunque essere vero.";
-"net.approve" = "Le chiedono di autorizzare qualcosa nell’app della banca. Potrebbe essere un pagamento.";
+"net.approve" = "Le chiedono di autorizzare qualcosa nell’app della banca. Potrebbe essere un pagamento fatto da lei.";
 "net.call" = "Le chiedono di chiamare un numero indicato nel messaggio.";
-"net.gift" = "Si chiede di pagare con carte regalo.";
+"net.gift" = "Si chiede di pagare con carte regalo o prepagate.";
 "net.link" = "Un link porta a una pagina che Klarilo non conosce.";
 "net.localOnly" = "Controllato solo sull’iPhone, senza IA.";
 "net.money" = "Riguarda soldi da pagare, prestare o ricevere.";

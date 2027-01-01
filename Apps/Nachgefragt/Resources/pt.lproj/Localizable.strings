@@ -167,7 +167,7 @@
 "net.answer.unclear" = "Contém algo que os burlões também usam. Ainda assim, pode ser real.";
 "net.approve" = "Pedem-lhe que aprove algo na aplicação do banco. Pode ser um pagamento seu.";
 "net.call" = "Pedem-lhe que ligue para um número indicado na mensagem.";
-"net.gift" = "Pede-se pagamento com cartões-presente.";
+"net.gift" = "Pede-se pagamento com cartões-oferta ou pré-pagos.";
 "net.link" = "Uma ligação leva a uma página que o Klarilo não conhece.";
 "net.localOnly" = "Verificado só no iPhone, sem IA.";
 "net.money" = "Trata-se de dinheiro a pagar, emprestar ou receber.";
@@ -255,8 +255,8 @@
 "profile.size.label" = "Tamanho da letra: %@";
 "profile.size.sample" = "A letra tem este tamanho.";
 "profile.smaller" = "Mais pequeno";
-"profile.sub.text" = "Apagar a app não termina uma assinatura. Pode cancelar a qualquer momento nas Definições do iPhone: o seu nome em cima → Assinaturas.";
-"profile.sub.title" = "Bom saber sobre a assinatura";
+"profile.sub.text" = "Apagar a app não termina uma subscrição. Pode cancelar a qualquer momento nas Definições do iPhone: o seu nome em cima → Subscrições.";
+"profile.sub.title" = "Bom saber sobre a subscrição";
 "profile.title" = "Perfil";
 "profile.trusted" = "Pessoa de confiança";
 "profile.trusted.change" = "Alterar pessoa de confiança";

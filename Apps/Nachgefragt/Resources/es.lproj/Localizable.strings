@@ -167,7 +167,7 @@
 "net.answer.unclear" = "Contiene algo que también usan los estafadores. Aun así, puede ser real.";
 "net.approve" = "Le piden aprobar algo en la aplicación del banco. Puede ser un pago suyo.";
 "net.call" = "Le piden llamar a un número que figura en el mensaje.";
-"net.gift" = "Se pide pagar con tarjetas regalo.";
+"net.gift" = "Se pide pagar con tarjetas regalo o prepago.";
 "net.link" = "Un enlace lleva a una página que Klarilo no conoce.";
 "net.localOnly" = "Comprobado solo en el iPhone, sin IA.";
 "net.money" = "Se trata de dinero que debe pagar, prestar o recibir.";

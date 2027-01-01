@@ -165,7 +165,7 @@
 "net.answer.caution" = "Il y a là un élément typique des arnaques.";
 "net.answer.harmless" = "Klarilo n’a trouvé aucun signe connu d’arnaque. Il ne reconnaît pas toujours les nouvelles ruses.";
 "net.answer.unclear" = "Il y a là un élément que les escrocs utilisent aussi. Cela peut être vrai.";
-"net.approve" = "On vous demande de valider quelque chose dans l’application de la banque. C’est peut-être un paiement.";
+"net.approve" = "On vous demande de valider quelque chose dans l’application de la banque. C’est peut-être vous qui payez.";
 "net.call" = "On vous demande d’appeler un numéro indiqué dans le message.";
 "net.gift" = "Il faudrait payer avec des cartes cadeaux ou prépayées.";
 "net.link" = "Un lien mène à une page que Klarilo ne connaît pas.";
@@ -318,7 +318,7 @@
 "scam.fixed" = "Ne payez rien, ne touchez à rien. Ne donnez ni données, ni codes, ni carte. Appelez vous-même : à un numéro que vous connaissez déjà, pas celui du message.";
 "scam.howto.text" = "Ouvrez le message. Appuyez ensuite brièvement et en même temps sur le bouton latéral à droite et sur le bouton « volume + » à gauche. Si votre iPhone a un bouton rond à l’avant, appuyez sur celui-ci et sur le bouton latéral.";
 "scam.howto.title" = "Comment faire une capture d’écran ?";
-"scam.never" = "Votre banque et la police ne demandent jamais votre code secret ni votre mot de passe.";
+"scam.never" = "Votre banque et la police ne demandent jamais votre code secret, vos codes de validation ni votre mot de passe.";
 "scam.new" = "Nouveau message";
 "scam.other" = "Montrer autrement";
 "scam.question" = "Un message vous semble bizarre ?";

@@ -165,9 +165,9 @@
 "net.answer.caution" = "Jest w tym coś typowego dla oszustwa.";
 "net.answer.harmless" = "Klarilo nie znalazło znanych oznak oszustwa. Nowych sztuczek nie zawsze rozpozna.";
 "net.answer.unclear" = "Jest w tym coś, czego używają też oszuści. Może to jednak być prawda.";
-"net.approve" = "Mają Państwo zatwierdzić coś w aplikacji banku. To może być płatność.";
+"net.approve" = "Mają Państwo zatwierdzić coś w aplikacji banku. Może to być Państwa własna płatność.";
 "net.call" = "Trzeba zadzwonić pod numer podany w wiadomości.";
-"net.gift" = "Płatność ma być kartami podarunkowymi.";
+"net.gift" = "Płatność ma być kartami podarunkowymi lub doładowaniami.";
 "net.link" = "Link prowadzi na stronę, której Klarilo nie zna.";
 "net.localOnly" = "Sprawdzono tylko na iPhonie, bez AI.";
 "net.money" = "Chodzi o pieniądze do zapłaty, pożyczenia lub odebrania.";

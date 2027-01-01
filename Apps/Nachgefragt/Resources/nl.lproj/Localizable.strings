@@ -167,7 +167,7 @@
 "net.answer.unclear" = "Hier zit iets in dat oplichters ook gebruiken. Het kan ook echt zijn.";
 "net.approve" = "U moet iets goedkeuren in de app van uw bank. Misschien betaalt u daarmee zelf.";
 "net.call" = "U moet een nummer bellen dat in het bericht staat.";
-"net.gift" = "Er moet betaald worden met cadeaukaarten.";
+"net.gift" = "Er moet betaald worden met cadeau- of tegoedkaarten.";
 "net.link" = "Een link gaat naar een pagina die Klarilo niet kent.";
 "net.localOnly" = "Alleen op de iPhone gecontroleerd, zonder AI.";
 "net.money" = "Het gaat om geld dat u moet betalen, lenen of krijgen.";

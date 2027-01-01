@@ -167,7 +167,7 @@
 "net.answer.unclear" = "It contains something scammers also use. It may still be real.";
 "net.approve" = "You are asked to approve something in your banking app. That may be a payment you make.";
 "net.call" = "You are to call a number given in the message.";
-"net.gift" = "Payment is to be made with gift cards.";
+"net.gift" = "Payment is to be made with gift or prepaid cards.";
 "net.link" = "A link leads to a page Klarilo does not know.";
 "net.localOnly" = "Checked on this iPhone only, without AI.";
 "net.money" = "It is about money to be paid, lent or received.";
