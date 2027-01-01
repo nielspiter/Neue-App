@@ -80,28 +80,6 @@ struct Tischseite: Layout {
     }
 }
 
-/// Vier Ecken eines Kamerasuchers um die Karte.
-private struct Sucherecken: Shape {
-    func path(in rect: CGRect) -> Path {
-        let arm: CGFloat = 25
-        let radius: CGFloat = 8
-        var path = Path()
-        for rechts in [false, true] {
-            for unten in [false, true] {
-                let x: CGFloat = rechts ? rect.maxX : rect.minX
-                let y: CGFloat = unten ? rect.maxY : rect.minY
-                let dx: CGFloat = rechts ? -1 : 1
-                let dy: CGFloat = unten ? -1 : 1
-                path.move(to: CGPoint(x: x, y: y + dy * arm))
-                path.addLine(to: CGPoint(x: x, y: y + dy * radius))
-                path.addQuadCurve(to: CGPoint(x: x + dx * radius, y: y), control: CGPoint(x: x, y: y))
-                path.addLine(to: CGPoint(x: x + dx * arm, y: y))
-            }
-        }
-        return path
-    }
-}
-
 /// Die zuletzt gelesene Speisekarte auf dem Tuch: Lokal, das beste Gericht groß, seine Nachbarn klein.
 struct KartenblattView: View {
     @ScaledMetric(relativeTo: .body) private var schriftmass: CGFloat = 1
@@ -132,11 +110,6 @@ struct KartenblattView: View {
             }
             // Die Karte ist auch im Dunkeln weiß, ihre Schrift also immer dunkel.
             .environment(\.colorScheme, .light)
-            .overlay {
-                Sucherecken()
-                    .stroke(Farbe.tinte, style: StrokeStyle(lineWidth: 3, lineCap: .butt, lineJoin: .round))
-                    .padding(-10)
-            }
             .padding(.vertical, masse.oben)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { Tischtuch() }
