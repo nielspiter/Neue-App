@@ -7,8 +7,8 @@ import PhotoCore
 /// Neue Gestaltung (`LookVariant.bold`): der Schalter, der letzte Lauf gegen die Bestzeit und das Bild zur Frage nach der neuen Runde.
 @MainActor
 final class LookVariantTests: XCTestCase {
-    /// Platz auf dem iPhone Air und dem iPhone SE.
-    private let places: [CGSize] = [CGSize(width: 388, height: 290), CGSize(width: 343, height: 256)]
+    /// Platz auf dem iPhone und dem iPhone SE, über der Zielgeraden.
+    private let places: [CGSize] = [CGSize(width: 361, height: 230), CGSize(width: 343, height: 196)]
     private let words = DuelPicture.Words(big: 142, small: 131)
 
     private func shape(_ meters: Double, _ wobble: Double, _ seed: Double) -> [GeoPoint] {
@@ -70,9 +70,9 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(left, 135)
         XCTAssertFalse(one.reversed)
         XCTAssertNil(one.withoutMeters.left)
-        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter der Lupe")
-        XCTAssertTrue(one.caption(.run, isDark: true, tellsMeters: false).contains(T("duel.white")), "im Dunkeln ist der Ring weiß")
-        XCTAssertFalse(one.caption(.run, isDark: true, tellsMeters: false).contains(T("duel.black")))
+        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter der Zielgeraden")
+        XCTAssertTrue(one.caption(.run, isDark: true).contains(T("duel.white")), "im Dunkeln ist der Ring weiß")
+        XCTAssertFalse(one.caption(.run, isDark: true).contains(T("duel.black")))
     }
 
     func testBestOnlyAndUncomparedRuns() {
@@ -118,8 +118,8 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Bild
 
-    /// Überall gestartet, in beide Richtungen: Alles bleibt im Bild, und die Zahl liegt frei von Ring und Lupe.
-    func testNumberKeepsClearOfRingAndLens() {
+    /// Überall gestartet, in beide Richtungen: Alles bleibt im Bild, und die Zahl liegt frei vom Ring; die Runde bleibt ganz.
+    func testNumberKeepsClearOfTheRing() {
         let round = shape(7400, 0.22, 1)
         for size in places {
             for part in [0, 0.25, 0.5, 0.75] as [Double] {
@@ -127,18 +127,12 @@ final class LookVariantTests: XCTestCase {
                 let moved: [GeoPoint] = Array(round[from...]) + Array(round.dropFirst().prefix(from))
                 for reversed in [false, true] {
                     let made = DuelPicture.make(shape: moved, size: size, showsLast: true, left: 90, reversed: reversed, words: words)
-                    guard let lens = made.lens else { XCTFail("ohne Lupe \(size) \(part)"); continue }
                     let field = CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5)
                     XCTAssertTrue(made.best.allSatisfy { field.contains($0) } && made.last.allSatisfy { field.contains($0) })
-                    let round = CGRect(x: lens.center.x - lens.radius, y: lens.center.y - lens.radius, width: 2 * lens.radius, height: 2 * lens.radius)
-                    XCTAssertTrue(field.contains(round))
-                    XCTAssertEqual(lens.dot.y - lens.goal.y, 52 * lens.radius / 76, accuracy: 0.5)
-                    XCTAssertFalse(lens.missing.isEmpty)
-                    XCTAssertEqual(lens.beyond.count, 2)
+                    XCTAssertTrue(made.rest.isEmpty, "90 m sind auf der Runde nicht zu sehen")
                     guard let box = made.words else { continue }
                     XCTAssertTrue(field.contains(box))
                     XCTAssertGreaterThanOrEqual(RouteRace.gap(box, made.best), 8.9)
-                    XCTAssertGreaterThanOrEqual(RouteRace.gap(box, [lens.center, lens.center]), lens.radius + 6.9)
                 }
             }
             let usual = DuelPicture.make(shape: round, size: size, showsLast: true, left: 90, reversed: false, words: words)
@@ -149,14 +143,12 @@ final class LookVariantTests: XCTestCase {
 
     func testFarBehindIsShownOnTheLoop() throws {
         let made = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: true, left: 1_700, reversed: false, words: words)
-        XCTAssertNil(made.lens)
         XCTAssertGreaterThan(made.rest.count, 10)
         XCTAssertEqual(made.last.last, made.rest.first)
         let share: CGFloat = DuelPicture.length(made.rest) / (DuelPicture.length(made.rest) + DuelPicture.length(made.last))
         XCTAssertEqual(share, 1_700 / 7_400, accuracy: 0.05)
         let best = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: false, left: nil, reversed: false, words: words)
         XCTAssertTrue(best.last.isEmpty && best.rest.isEmpty)
-        XCTAssertNil(best.lens)
     }
 
     /// Hin und auf demselben Weg zurück, von A nach B, und Wörter, die nirgends hineinpassen.

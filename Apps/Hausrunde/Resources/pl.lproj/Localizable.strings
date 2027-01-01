@@ -348,8 +348,9 @@
 "duel.goal" = "Meta";
 "duel.black" = "Czarny";
 "duel.white" = "Biały";
-"duel.finish.run" = "Zielony: rekord na mecie. %@: ostatni bieg.";
-"duel.finish" = "Zielony: rekord na mecie. %@: ostatni trening.";
+"duel.last.run" = "Ostatni bieg";
+"duel.last" = "Ostatni trening";
+"duel.behind" = "%@ z tyłu";
 "duel.rings.run" = "Zielony: rekord. %@: ostatni bieg.";
 "duel.rings" = "Zielony: rekord. %@: ostatni trening.";
 "duel.left" = "Gdy rekord był na mecie, brakowało jeszcze około %@.";

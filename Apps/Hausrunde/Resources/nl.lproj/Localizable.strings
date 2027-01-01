@@ -348,8 +348,9 @@
 "duel.goal" = "Finish";
 "duel.black" = "Zwart";
 "duel.white" = "Wit";
-"duel.finish.run" = "Groen: beste tijd bij de finish. %@: je laatste run.";
-"duel.finish" = "Groen: beste tijd bij de finish. %@: de laatste keer.";
+"duel.last.run" = "Je laatste run";
+"duel.last" = "Laatste keer";
+"duel.behind" = "%@ erachter";
 "duel.rings.run" = "Groen: beste tijd. %@: je laatste run.";
 "duel.rings" = "Groen: beste tijd. %@: de laatste keer.";
 "duel.left" = "Toen de beste tijd bij de finish was, was het nog ongeveer %@.";

@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der letzte Lauf gegen die Bestzeit, groß in der eigenen Runde, mit der Lupe am Ziel.
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der letzte Lauf gegen die Bestzeit, groß in der eigenen Runde, darunter die Zielgerade.
 
-/// Das Bild und darunter, was seine Farben heißen. Kommt ein Lauf dazu, läuft sein Ring einmal um die Runde.
+/// Das Bild und darunter die beschriftete Zielgerade, ohne Meter ein Satz zu den Farben. Kommt ein Lauf dazu, läuft sein Ring einmal um die Runde.
 struct RouteDuelView: View {
     let route: HomeRoute
     let runs: [Activity]
@@ -13,8 +13,6 @@ struct RouteDuelView: View {
     let height: CGFloat
     var isLow = false
     @State private var grow = 1.0
-    /// Die Meter stehen nicht im Bild, dann nennt sie der Satz.
-    @State private var tellsMeters = false
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -24,13 +22,18 @@ struct RouteDuelView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            picture.frame(height: height)
+            picture.frame(height: pictureHeight)
             if large { wordsBelow.padding(.top, 14) }
-            Text(duel.caption(sport, isDark: scheme == .dark, tellsMeters: tellsMeters))
-                .font(S.text(isLow ? 15 : 16)).foregroundStyle(S.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, isLow ? 4 : 12)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            Group {
+                if let left = duel.left {
+                    FinishStretch(meters: RouteDuel.metersText(left), sport: sport).opacity(grow)
+                } else {
+                    Text(duel.caption(sport, isDark: scheme == .dark)).font(S.text(isLow ? 15 : 16)).foregroundStyle(S.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, isLow ? 4 : 12)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(duel.spoken(sport, isDark: scheme == .dark))
@@ -44,6 +47,9 @@ struct RouteDuelView: View {
             }
         }
     }
+
+    /// Die Zielgerade ist höher als der Satz, an dessen Stelle sie steht: So viel gibt das Bild ab, damit darunter nichts rückt.
+    private var pictureHeight: CGFloat { large || duel.left == nil ? height : max(160, height - 60) }
 
     /// Sehr große Schrift: Zahl und Zeile stehen unter dem Bild und wachsen mit.
     private var wordsBelow: some View {
@@ -67,14 +73,12 @@ struct RouteDuelView: View {
 
     private var picture: some View {
         GeometryReader { geo in
-            let size = geo.size, words = measured, goal = TextWidth.of(T("duel.goal"), "Jost-Regular", 15)
+            let size = geo.size, words = measured
             let showsLast = duel.showsLast, left = duel.left, reversed = duel.reversed
-            MadeLoader(key: key(size, words) + " \(Int(goal))", input: { route.shape }, make: { shape in
-                DuelPicture.make(shape: shape, size: size, showsLast: showsLast, left: left, reversed: reversed, words: words, goalWidth: goal)
+            MadeLoader(key: key(size, words), input: { route.shape }, make: { shape in
+                DuelPicture.make(shape: shape, size: size, showsLast: showsLast, left: left, reversed: reversed, words: words)
             }, content: { made in
                 DuelDrawing(picture: made, duel: duel, hasWords: words != nil, grow: grow)
-                    .onAppear { tellsMeters = left != nil && made.lens == nil }
-                    .onChange(of: made) { _, new in tellsMeters = left != nil && new.lens == nil }
             })
         }
     }
@@ -86,11 +90,72 @@ struct RouteDuelView: View {
     }
 }
 
+/// Die Zielgerade im Augenblick, als die Bestzeit im Ziel war: oben die Bestzeit an der Ziellinie, darunter der letzte Lauf und was ihm noch fehlte.
+/// Jede Linie trägt ihren Namen, darum braucht es keinen Satz zu den Farben. Das fehlende Stück ist immer gleich lang gezeichnet, die Zahl steht darunter.
+private struct FinishStretch: View {
+    let meters: String
+    let sport: Sport
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(T("routes.best"))
+                Spacer(minLength: 0)
+                Text(T("duel.goal"))
+            }
+            lanes.frame(height: 32)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    own
+                    Spacer(minLength: 0)
+                    behind
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    own
+                    behind
+                }
+            }
+        }
+        .font(S.text(16)).foregroundStyle(S.ink)
+    }
+
+    private var own: some View { Text(T(sport == .run ? "duel.last.run" : "duel.last")) }
+
+    private var behind: some View { Text(T("duel.behind", meters)).font(S.text(16, weight: .bold)).foregroundStyle(S.behind) }
+
+    private var lanes: some View {
+        Canvas { ctx, size in
+            let goal: CGFloat = size.width - 2, top: CGFloat = 8, low: CGFloat = 24
+            let here: CGFloat = goal - 0.34 * size.width
+            func lane(_ from: CGFloat, _ to: CGFloat, _ y: CGFloat) -> Path {
+                Path { path in
+                    path.move(to: CGPoint(x: from, y: y))
+                    path.addLine(to: CGPoint(x: to, y: y))
+                }
+            }
+            ctx.stroke(lane(0, goal, top), with: .color(S.flagEdge), style: StrokeStyle(lineWidth: 10))
+            ctx.stroke(lane(0, goal, top), with: .color(S.flag), style: StrokeStyle(lineWidth: 9))
+            ctx.stroke(lane(0, here, low), with: .color(S.ink), style: StrokeStyle(lineWidth: 7))
+            ctx.stroke(lane(here + 16, goal - 6, low), with: .color(S.behind), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.5, 8]))
+            ctx.dot(CGPoint(x: here, y: low), radius: 8, color: S.ink)
+            let finish = Path { path in
+                path.move(to: CGPoint(x: goal, y: 1.5))
+                path.addLine(to: CGPoint(x: goal, y: size.height - 1))
+            }
+            ctx.stroke(finish, with: .color(S.ink), style: RingDrawing.round(3.5))
+        }
+        // Links laufen die Linien aus: Davor liegt der Rest der Runde.
+        .mask(LinearGradient(stops: [Gradient.Stop(color: .clear, location: 0), Gradient.Stop(color: .black, location: 0.12)],
+                             startPoint: .leading, endPoint: .trailing))
+        .accessibilityHidden(true)
+    }
+}
+
 private struct DuelDrawing: View, Animatable {
     let picture: DuelPicture
     let duel: RouteDuel
     let hasWords: Bool
-    /// 0…1: Wie weit der letzte Lauf schon herum ist. Zahl und Lupe kommen danach.
+    /// 0…1: Wie weit der letzte Lauf schon herum ist. Die Zahl kommt danach.
     var grow = 1.0
 
     var animatableData: Double {
@@ -102,7 +167,6 @@ private struct DuelDrawing: View, Animatable {
         Canvas { ctx, _ in
             rings(ctx)
             guard grow >= 1 else { return }
-            if let lens = picture.lens { draw(lens, ctx) }
             if hasWords { write(ctx) }
         }
         .accessibilityHidden(true)
@@ -138,55 +202,6 @@ private struct DuelDrawing: View, Animatable {
         ctx.stroke(shown, with: .color(S.flagEdge), style: RingDrawing.round(8))
         ctx.stroke(shown, with: .color(S.flag), style: RingDrawing.round(7))
         if !picture.rest.isEmpty, grow >= 1, let tip = picture.last.last { ctx.dot(tip, radius: 7, color: S.ink) }
-    }
-
-    private func draw(_ lens: DuelPicture.Lens, _ ctx: GraphicsContext) {
-        let c = lens.center, r = lens.radius
-        func circle(_ radius: CGFloat) -> Path { Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: 2 * radius, height: 2 * radius)) }
-        ctx.fill(circle(r + 2), with: .color(S.bg))
-        if let foot = lens.foot {
-            let far: CGFloat = max(hypot(foot.x - c.x, foot.y - c.y), 1)
-            let edge = CGPoint(x: c.x + (foot.x - c.x) / far * r, y: c.y + (foot.y - c.y) / far * r)
-            ctx.stroke(line([edge, foot]), with: .color(S.ink), style: RingDrawing.round(2))
-            ctx.dot(foot, radius: 4.5, color: S.ink, rim: 1.5)
-        }
-        var inner = ctx
-        inner.clip(to: circle(r))
-        let flat = StrokeStyle(lineWidth: 11, lineCap: .butt, lineJoin: .round)
-        for part in lens.beyond { inner.stroke(line(part), with: .color(S.track), style: flat) }
-        inner.stroke(line(lens.green), with: .color(S.flagEdge), style: StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round))
-        inner.stroke(line(lens.green), with: .color(S.flag), style: flat)
-        inner.stroke(line(lens.ink), with: .color(S.ink), style: flat)
-        inner.stroke(line(lens.missing), with: .color(S.behind), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round, dash: [0.5, 8]))
-        goal(lens, inner)
-        ctx.stroke(circle(r), with: .color(S.ink), lineWidth: 2)
-    }
-
-    /// Ziellinie, der Punkt des letzten Laufs und die beiden Wörter; ein langes Wort wird kleiner, nie abgeschnitten.
-    private func goal(_ lens: DuelPicture.Lens, _ ctx: GraphicsContext) {
-        let r = lens.radius, c = lens.center, p = lens.goal
-        let bar = line([CGPoint(x: p.x - 27, y: p.y), CGPoint(x: p.x + 27, y: p.y)])
-        ctx.stroke(bar, with: .color(S.bg), style: StrokeStyle(lineWidth: 9, lineCap: .butt))
-        ctx.stroke(bar, with: .color(S.ink), style: RingDrawing.round(3.5))
-        ctx.dot(lens.dot, radius: 10, color: S.ink)
-        let word = T("duel.goal")
-        let up: CGFloat = p.y - c.y
-        let half: CGFloat = (r * r - up * up).squareRoot()
-        let before: CGFloat = p.x - 33 - (c.x - half) - 4
-        let size = Self.fitting(word, "Jost-Regular", 15, room: before)
-        ctx.draw(Text(verbatim: word).font(.custom("Jost-Regular", fixedSize: size)).foregroundStyle(S.ink), at: CGPoint(x: p.x - 33, y: p.y), anchor: .trailing)
-        guard let left = duel.left else { return }
-        let meters = RouteDuel.metersText(left)
-        let x: CGFloat = p.x + 24
-        let wide = Self.fitting(meters, "Jost-SemiBold", 17, room: c.x + 0.97 * r - x - 5)
-        // Die Mitte zwischen Ziel und Punkt.
-        ctx.draw(Text(verbatim: meters).font(.custom("Jost-SemiBold", fixedSize: wide)).foregroundStyle(S.behind),
-                 at: CGPoint(x: x, y: (p.y + lens.dot.y) / 2 - 2), anchor: .leading)
-    }
-
-    private static func fitting(_ text: String, _ font: String, _ size: CGFloat, room: CGFloat) -> CGFloat {
-        let wide: CGFloat = TextWidth.of(text, font, size) * 1.06
-        return wide > room ? size * max(room, 10) / wide : size
     }
 
     private func write(_ ctx: GraphicsContext) {

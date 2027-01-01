@@ -345,11 +345,12 @@
 "loc.s3.d" = "Vous pourrez alors partir aussitôt.";
 "duel.to" = "sur le record %@";
 "duel.open" = "Pas encore de record";
-"duel.goal" = "Fin";
+"duel.goal" = "Arrivée";
 "duel.black" = "Noir";
 "duel.white" = "Blanc";
-"duel.finish.run" = "Vert : record à l’arrivée. %@ : votre dernière course.";
-"duel.finish" = "Vert : record à l’arrivée. %@ : votre dernière sortie.";
+"duel.last.run" = "Votre dernière course";
+"duel.last" = "Votre dernière sortie";
+"duel.behind" = "%@ derrière";
 "duel.rings.run" = "Vert : record. %@ : votre dernière course.";
 "duel.rings" = "Vert : record. %@ : votre dernière sortie.";
 "duel.left" = "Quand le record était à l’arrivée, il restait environ %@.";

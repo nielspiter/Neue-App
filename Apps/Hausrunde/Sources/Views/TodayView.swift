@@ -145,7 +145,7 @@ struct TodayView: View {
     @ViewBuilder
     private func duelMain(_ sport: Sport, _ route: HomeRoute, runs: [Activity], best: Activity?) -> some View {
         let whole = RouteDuel.of(route, runs: runs, best: best)
-        // Über einer offenen Frage ist für die Lupe kein Platz.
+        // Über einer offenen Frage ist für die Zielgerade kein Platz.
         let duel = asks ? whole.withoutMeters : whole
         duelHead(sport, route, count: runs.count).padding(.top, isLow ? 2 : 4)
         RouteDuelView(route: route, runs: runs, best: best, duel: duel, sport: sport, height: duelHeight, isLow: isLow).id(route.id)

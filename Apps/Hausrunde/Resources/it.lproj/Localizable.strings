@@ -348,8 +348,9 @@
 "duel.goal" = "Arrivo";
 "duel.black" = "Nero";
 "duel.white" = "Bianco";
-"duel.finish.run" = "Verde: record all’arrivo. %@: la tua ultima corsa.";
-"duel.finish" = "Verde: record all’arrivo. %@: la tua ultima uscita.";
+"duel.last.run" = "La tua ultima corsa";
+"duel.last" = "La tua ultima uscita";
+"duel.behind" = "%@ indietro";
 "duel.rings.run" = "Verde: record. %@: la tua ultima corsa.";
 "duel.rings" = "Verde: record. %@: la tua ultima uscita.";
 "duel.left" = "Quando il record era all’arrivo, mancavano circa %@.";

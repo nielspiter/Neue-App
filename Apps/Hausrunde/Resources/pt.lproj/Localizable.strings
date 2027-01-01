@@ -345,11 +345,12 @@
 "loc.s3.d" = "Aí você já pode começar.";
 "duel.to" = "vs. melhor tempo %@";
 "duel.open" = "Ainda sem melhor tempo";
-"duel.goal" = "Fim";
+"duel.goal" = "Chegada";
 "duel.black" = "Preto";
 "duel.white" = "Branco";
-"duel.finish.run" = "Verde: melhor tempo no fim. %@: a sua última corrida.";
-"duel.finish" = "Verde: melhor tempo no fim. %@: o último treino.";
+"duel.last.run" = "A sua última corrida";
+"duel.last" = "O último treino";
+"duel.behind" = "%@ atrás";
 "duel.rings.run" = "Verde: melhor tempo. %@: a sua última corrida.";
 "duel.rings" = "Verde: melhor tempo. %@: o último treino.";
 "duel.left" = "Quando o melhor tempo chegou ao fim, faltavam cerca de %@.";

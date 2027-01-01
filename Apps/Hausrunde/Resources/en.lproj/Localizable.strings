@@ -348,8 +348,9 @@
 "duel.goal" = "Finish";
 "duel.black" = "Black";
 "duel.white" = "White";
-"duel.finish.run" = "Green: best time at the finish. %@: your last run.";
-"duel.finish" = "Green: best time at the finish. %@: your last time.";
+"duel.last.run" = "Your last run";
+"duel.last" = "Last time";
+"duel.behind" = "%@ behind";
 "duel.rings.run" = "Green: best time. %@: your last run.";
 "duel.rings" = "Green: best time. %@: your last time.";
 "duel.left" = "When the best time finished, about %@ were left.";
