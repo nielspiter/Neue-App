@@ -247,7 +247,7 @@
 "sum.long" = "com desvio";
 "sum.other" = "outro caminho";
 "sum.reversed" = "No sentido contrário: só o tempo total é comparado.";
-"split.km" = "quilómetro %d";
+"split.km" = "quilómetro %d";
 "split.mi" = "milha %d";
 "split.rest" = "%1$@ %2$@ no final";
 "sum.say.third" = "Um terço perde-se no %@.";
