@@ -112,7 +112,7 @@ enum ResultPlate: Equatable {
     case foods
     /// Fragezeichen: unlesbar, unklar oder noch keine Allergene gewählt.
     case question
-    /// Gestrichelter Kreis mit den gesuchten Lebensmitteln, nie grün; „keine Garantie“ steht in der Überschrift.
+    /// Neutrales Feld mit den gesuchten Lebensmitteln ohne Farbe, nie grün; „keine Garantie“ steht in der Überschrift.
     case noHit
 
     static func of(_ verdict: Verdict) -> ResultPlate {
@@ -141,28 +141,9 @@ struct PlateZone: Identifiable, Equatable {
         return zones.filter { !$0.hits.isEmpty }
     }
 
-    /// Höchstens zwei nebeneinander.
-    var rows: [[Hit]] {
-        stride(from: 0, to: hits.count, by: 2).map { start -> [Hit] in
-            Array(hits[start..<min(start + 2, hits.count)])
-        }
-    }
-
-    /// Rund, wenn alles lesbar hineinpasst: eine Stufe mit bis zu vier oder zwei Stufen mit je bis zu zwei Treffern und kurzen
-    /// Namen. Sonst dieselbe Fläche als Tafel, die mitwächst.
-    static func isRound(_ zones: [PlateZone]) -> Bool {
-        guard zones.count == 1 || zones.count == 2 else { return false }
-        let limit: Int = zones.count == 1 ? 4 : 2
-        guard zones.allSatisfy({ $0.hits.count <= limit }) else { return false }
-        let names: [String] = zones.flatMap(\.hits).map { HitList.shortName($0) }
-        return names.allSatisfy { fitsRound($0) }
-    }
-
-    /// Ein Wort bis 13 Zeichen, mehrere Wörter in zwei Zeilen.
-    static func fitsRound(_ name: String) -> Bool {
-        let words: [Substring] = name.split(separator: " ")
-        guard words.count > 1 else { return name.count <= 13 }
-        return name.count <= 17 && longestWord(name) <= 9
+    /// Farbe des Felds: rot, was zu meiden ist, sonst Bernstein.
+    func tone(tracesMatter: Bool) -> VerdictTone {
+        status == .contains || tracesMatter ? .avoid : .caution
     }
 
     static func longestWord(_ name: String) -> Int {
@@ -175,56 +156,36 @@ struct PlateZone: Identifiable, Equatable {
     }
 }
 
-/// Maße des runden Tellers je Breite. Schrift nie unter 15 Punkt.
+/// Maße der Felder je Breite der Seite. Die Schrift folgt den Textstilen.
 struct PlatePlan: Equatable {
-    let diameter: CGFloat
-    let picture: CGFloat
-    let itemWidth: CGFloat
-    let gap: CGFloat
-    let nameSize: CGFloat
-    let captionSize: CGFloat
-    /// Halbe Höhe der Trennlinie mit dem Stufenwort darin; so weit bleiben Bilder und Namen von der Mitte weg.
-    let edge: CGFloat
-    /// Luft über und unter dem Teller.
-    let air: CGFloat
-    /// Ab dieser Breite der Seite.
+    /// Ab dieser Breite.
     let room: CGFloat
+    /// Zwei Treffer nebeneinander.
+    let picture: CGFloat
+    /// Ein Treffer allein.
+    let single: CGFloat
+    /// Gesuchte Lebensmittel bei „Kein Treffer“: bis zu drei nebeneinander, mit „+n“ kleiner.
+    let searched: CGFloat
+    let searchedMany: CGFloat
+    /// Luft oben und unten im Feld.
+    let edge: CGFloat
 
-    static let border: CGFloat = 4
-    static let nameGap: CGFloat = 2
+    static let corner: CGFloat = 24
+    static let zoneGap: CGFloat = 8
     static let rowGap: CGFloat = 4
+    static let nameGap: CGFloat = 2
 
-    static let large = PlatePlan(diameter: 380, picture: 82, itemWidth: 104, gap: 26, nameSize: 18, captionSize: 19, edge: 15, air: 14,
-                                 room: 380)
-    static let medium = PlatePlan(diameter: 326, picture: 64, itemWidth: 94, gap: 14, nameSize: 17, captionSize: 18, edge: 14, air: 12,
-                                  room: 345)
-    static let small = PlatePlan(diameter: 296, picture: 52, itemWidth: 86, gap: 12, nameSize: 16, captionSize: 17, edge: 13, air: 0,
-                                 room: 296)
-    static let tiny = PlatePlan(diameter: 264, picture: 44, itemWidth: 78, gap: 8, nameSize: 15, captionSize: 15, edge: 12, air: 0,
-                                room: 264)
-    static let all: [PlatePlan] = [large, medium, small, tiny]
+    static let large = PlatePlan(room: 378, picture: 124, single: 136, searched: 112, searchedMany: 92, edge: 14)
+    static let medium = PlatePlan(room: 345, picture: 104, single: 128, searched: 102, searchedMany: 84, edge: 14)
+    static let small = PlatePlan(room: 280, picture: 68, single: 100, searched: 80, searchedMany: 72, edge: 10)
+    static let all: [PlatePlan] = [large, medium, small]
 
-    /// Nur eine Reihe: kleiner Kreis, der seinen Inhalt füllt, statt eines großen mit viel leerer Fläche.
-    static let rowWide = PlatePlan(diameter: 288, picture: 72, itemWidth: 96, gap: 14, nameSize: 17, captionSize: 18, edge: 14, air: 6,
-                                   room: 345)
-    static let rowSmall = PlatePlan(diameter: 232, picture: 60, itemWidth: 80, gap: 8, nameSize: 16, captionSize: 17, edge: 13, air: 0,
-                                    room: 232)
-    static let oneRow: [PlatePlan] = [rowWide, rowSmall]
+    /// Mehr als zwei Treffer einer Stufe: Raster, bei vielen kleiner.
+    static func gridPicture(count: Int) -> CGFloat { count > 6 ? 60 : 76 }
 
-    /// Maße zum Inhalt, das größte zuerst.
-    static func fitting(_ zones: [PlateZone]) -> [PlatePlan] {
-        zones.count == 1 && zones[0].rows.count == 1 ? oneRow : all
-    }
-
-    /// Bilder bei nur einer Stufe: eine Reihe groß, zwei Reihen etwas kleiner.
-    func singlePicture(rows: Int) -> CGFloat { rows == 1 ? picture * 1.25 : picture * 0.85 }
-    /// Halbe Breite einer Reihe mit zwei Lebensmitteln.
-    var halfRow: CGFloat { itemWidth + gap / 2 }
-
-    /// Halbe Breite des Kreises innen in dieser Höhe über oder unter der Mitte.
-    func halfChord(at height: CGFloat) -> CGFloat {
-        let inner: CGFloat = diameter / 2 - PlatePlan.border
-        let rest: CGFloat = inner * inner - height * height
-        return rest > 0 ? rest.squareRoot() : 0
-    }
+    /// Höhe eines Felds mit zwei Treffern bei normaler Schrift und einzeiligen Namen.
+    var pairHeight: CGFloat { edge * 2 + PlatePlan.lineHeight * 2 + PlatePlan.rowGap + PlatePlan.nameGap + picture }
+    var singleHeight: CGFloat { edge * 2 + single }
+    /// Zeile in „headline“ bei normaler Schrift.
+    static let lineHeight: CGFloat = 22
 }

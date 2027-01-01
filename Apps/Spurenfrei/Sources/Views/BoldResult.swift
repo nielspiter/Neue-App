@@ -1,123 +1,88 @@
 import PhotoCore
 import SwiftUI
 
-// Neue Gestaltung (`LookVariant.bold`), Ergebnis: Der Teller gibt die Antwort. Regeln und Maße: `FoodArt.swift`.
+// Neue Gestaltung (`LookVariant.bold`), Ergebnis: Die Lebensmittel geben die Antwort. Regeln und Maße: `FoodArt.swift`.
 
-/// Teller mit den Treffern, nach Stufen geteilt: enthalten oben, Spur darunter. Rund, solange alles lesbar hineinpasst, sonst
-/// dieselbe Fläche als Tafel. Jeder Treffer steht mit Namen da.
+/// Die Antwort in Bildern: je Stufe ein Feld über die ganze Breite, enthalten oben, Spur darunter. Kein Rahmen, keine Trennlinie:
+/// Die Fläche gehört den Lebensmitteln. Jeder Treffer steht mit Namen da.
 struct FoodPlate: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let verdict: Verdict
 
-    private var tone: VerdictTone { VerdictTone.of(verdict) }
     private var zones: [PlateZone] { PlateZone.all(verdict) }
 
     var body: some View {
-        // Größere Schrift bekommt die Tafel, damit die Namen mitwachsen.
-        if dynamicTypeSize <= .large && PlateZone.isRound(zones) {
-            ViewThatFits(in: .horizontal) {
-                ForEach(PlatePlan.fitting(zones), id: \.diameter) { plan in round(plan) }
-                panel
+        ViewThatFits(in: .horizontal) {
+            ForEach(PlatePlan.all, id: \.room) { plan in
+                content(plan).frame(minWidth: plan.room, idealWidth: plan.room, maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
-        } else {
-            panel.padding(.vertical, 8)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func content(_ plan: PlatePlan) -> some View {
+        VStack(spacing: PlatePlan.zoneGap) {
+            ForEach(zones) { zone in field(zone, plan: plan) }
         }
     }
 
-    // MARK: Rund
-
-    private func round(_ plan: PlatePlan) -> some View {
-        Group {
-            if zones.count == 2 {
-                halves(zones[0], zones[1], plan: plan)
-            } else if let zone = zones.first {
-                single(zone, plan: plan)
-            }
-        }
-        .frame(width: plan.diameter, height: plan.diameter)
-        .background(Circle().fill(tone.tint))
-        .overlay(Circle().strokeBorder(tone.headline, lineWidth: PlatePlan.border))
-        .padding(.vertical, plan.air)
-        // Der große Kreis kommt erst ab dieser Breite; auf dem kleinen iPhone bliebe sonst sein unterer Teil unter der Leiste.
-        .frame(minWidth: plan.room, idealWidth: plan.room, maxWidth: .infinity)
-    }
-
-    /// Die Stufe steht immer über ihren Lebensmitteln; die untere sitzt in der Trennlinie, wo der Kreis am breitesten ist.
-    private func halves(_ top: PlateZone, _ bottom: PlateZone, plan: PlatePlan) -> some View {
-        let side: CGFloat = plan.diameter / 2 - plan.edge
-        return VStack(spacing: 0) {
-            VStack(spacing: PlatePlan.rowGap) {
-                caption(top.status, size: plan.captionSize)
-                foods(top.hits, picture: plan.picture, plan: plan)
-            }
-            .frame(height: side, alignment: .bottom)
-            HStack(spacing: 10) {
-                divider
-                caption(bottom.status, size: plan.captionSize).fixedSize()
-                divider
-            }
-            .frame(height: plan.edge * 2)
-            foods(bottom.hits, picture: plan.picture, plan: plan)
-                .frame(height: side, alignment: .top)
-        }
-        .frame(width: plan.diameter)
-    }
-
-    private var divider: some View {
-        Rectangle()
-            .fill(tone.headline.opacity(0.35))
-            .frame(height: 2)
-            .accessibilityHidden(true)
-    }
-
-    private func single(_ zone: PlateZone, plan: PlatePlan) -> some View {
-        let rows: [[Hit]] = zone.rows
-        let picture: CGFloat = plan.singlePicture(rows: rows.count)
-        return VStack(spacing: PlatePlan.rowGap) {
-            caption(zone.status, size: plan.captionSize)
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                foods(row, picture: picture, plan: plan)
-            }
-        }
-    }
-
-    private func foods(_ hits: [Hit], picture: CGFloat, plan: PlatePlan) -> some View {
-        HStack(alignment: .top, spacing: plan.gap) {
-            ForEach(hits) { hit in
-                item(hit, picture: picture, font: .system(size: plan.nameSize, weight: .semibold), lines: 2)
-                    .frame(width: plan.itemWidth)
-            }
-        }
-    }
-
-    private func caption(_ status: FindingStatus, size: CGFloat) -> some View {
-        captionLabel(status).font(.system(size: size, weight: .semibold))
-    }
-
-    // MARK: Tafel
-
-    private var panel: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        return VStack(spacing: 14) {
-            ForEach(Array(zones.enumerated()), id: \.element.id) { index, zone in
-                if index > 0 { divider }
-                VStack(spacing: 10) {
-                    captionLabel(zone.status).font(theme.font(.headline, weight: .semibold))
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(zone.hits) { hit in
-                            item(hit, picture: 60, font: theme.font(.subheadline, weight: .semibold), lines: 3)
-                        }
+    private func field(_ zone: PlateZone, plan: PlatePlan) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PlatePlan.corner, style: .continuous)
+        return Group {
+            if zone.hits.count == 1, let hit = zone.hits.first {
+                single(hit, plan: plan)
+            } else {
+                VStack(spacing: PlatePlan.rowGap) {
+                    caption(zone.status)
+                    if zone.hits.count == 2 {
+                        pair(zone.hits, plan: plan)
+                    } else {
+                        grid(zone.hits)
                     }
                 }
-                .padding(.horizontal, 12)
             }
         }
-        .padding(.vertical, 16)
+        .padding(.horizontal, 12)
+        .padding(.vertical, plan.edge)
         .frame(maxWidth: .infinity)
-        .background(shape.fill(tone.tint))
-        .overlay(shape.strokeBorder(tone.headline, lineWidth: PlatePlan.border))
+        .background(shape.fill(zone.tone(tracesMatter: verdict.tracesMatter).tint))
+    }
+
+    /// Ein einzelner Treffer: großes Bild, Stufe und Name groß daneben. So bleibt auf dem kleinen iPhone auch die Warnung für eine
+    /// andere Person im ersten Bild.
+    private func single(_ hit: Hit, plan: PlatePlan) -> some View {
+        let food: FoodItem = FoodItem.of(hit)
+        return HStack(spacing: 16) {
+            FoodPicture(image: food.image, size: plan.single, hasBack: false)
+            VStack(alignment: .leading, spacing: 2) {
+                caption(hit.status)
+                Text(food.name)
+                    .font(theme.font(.title, weight: .bold))
+                    .foregroundStyle(BoldLook.ink)
+                    .lineLimit(PlateZone.lines(food.name, most: 3))
+                    .minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(food, hit.status))
+    }
+
+    private func pair(_ hits: [Hit], plan: PlatePlan) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(hits) { hit in
+                item(hit, picture: plan.picture, font: theme.font(.headline, weight: .bold)).frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func grid(_ hits: [Hit]) -> some View {
+        LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(hits) { hit in
+                item(hit, picture: PlatePlan.gridPicture(count: verdict.hits.count), font: theme.font(.subheadline, weight: .semibold))
+            }
+        }
     }
 
     /// Drei nebeneinander, bei langen Namen oder größerer Schrift zwei.
@@ -127,48 +92,46 @@ struct FoodPlate: View {
         return [GridItem(.adaptive(minimum: isWide ? 128 : 88), spacing: 6, alignment: .top)]
     }
 
-    // MARK: Teile
-
-    private func captionLabel(_ status: FindingStatus) -> some View {
+    private func caption(_ status: FindingStatus) -> some View {
         HStack(spacing: 6) {
             Image(systemName: status.symbol)
                 .fontWeight(.bold)
                 .accessibilityHidden(true)
             Text(CheckReport.statusWord(status, tracesMatter: verdict.tracesMatter))
         }
+        .font(theme.font(.headline, weight: .semibold))
         .foregroundStyle(status.ink(tracesMatter: verdict.tracesMatter))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func item(_ hit: Hit, picture: CGFloat, font: Font, lines: Int) -> some View {
+    private func item(_ hit: Hit, picture: CGFloat, font: Font) -> some View {
         let food: FoodItem = FoodItem.of(hit)
-        let word: String = CheckReport.statusWord(hit.status, tracesMatter: verdict.tracesMatter)
         return VStack(spacing: PlatePlan.nameGap) {
             FoodPicture(image: food.image, size: picture, hasBack: false)
             Text(food.name)
                 .font(font)
                 .foregroundStyle(BoldLook.ink)
-                .lineLimit(PlateZone.lines(food.name, most: lines))
-                .minimumScaleFactor(0.7)
+                .lineLimit(PlateZone.lines(food.name, most: 3))
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(food.name + ", " + word)
+        .accessibilityLabel(spoken(food, hit.status))
+    }
+
+    private func spoken(_ food: FoodItem, _ status: FindingStatus) -> String {
+        food.name + ", " + CheckReport.statusWord(status, tracesMatter: verdict.tracesMatter)
     }
 }
 
-/// „Kein Treffer“: Direkt über den Bildern steht mit Lupe „Gesucht und nicht gefunden“, darunter jedes gesuchte Lebensmittel grau und blass
-/// in einem eigenen leeren Ring. Bewusst kein gemeinsamer Teller: Auf dem liegt nur, was im Produkt steckt. Kein Haken, kein Grün;
-/// der Block steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
+/// „Kein Treffer“: ein neutrales Feld, oben mit Lupe „Gesucht und nicht gefunden“, darunter die gesuchten Lebensmittel groß, aber ohne
+/// Farbe: Farbig liegt nur da, was im Produkt steckt. Kein Haken, kein Grün, kein Durchstreichen (das sähe aus wie ein „frei von“-Siegel);
+/// kein gestrichelter Ring, der bedeutet „Spur“. Das Feld steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
 struct SearchedFoods: View {
     @Environment(\.theme) private var theme
     let items: [FoodItem]
 
-    /// Durchmesser eines Rings.
-    static let wide: CGFloat = 92
-    /// Auf schmalen iPhones, damit der ganze Block ins erste Bild passt.
-    static let narrow: CGFloat = 68
     static let most = 3
 
     static func sentence(_ items: [FoodItem]) -> String {
@@ -187,32 +150,37 @@ struct SearchedFoods: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            content(SearchedFoods.wide).frame(minWidth: 345, idealWidth: 345, maxWidth: .infinity)
-            content(SearchedFoods.narrow).frame(idealWidth: 200, maxWidth: .infinity)
+            ForEach(PlatePlan.all, id: \.room) { plan in
+                content(plan).frame(minWidth: plan.room, idealWidth: plan.room, maxWidth: .infinity)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SearchedFoods.sentence(items))
     }
 
-    private func content(_ diameter: CGFloat) -> some View {
+    private func content(_ plan: PlatePlan) -> some View {
         let hasNames: Bool = SearchedFoods.showsNames(items)
         let more: Int = items.count - SearchedFoods.most
         return VStack(spacing: 10) {
             if hasNames { captionLine }
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: 4) {
                 ForEach(items.prefix(SearchedFoods.most)) { item in
-                    food(item, diameter: diameter, hasName: hasNames)
+                    food(item, size: more > 0 ? plan.searchedMany : plan.searched, hasName: hasNames)
                 }
                 if more > 0 {
                     Text(verbatim: "+\(more)")
-                        .font(theme.font(.headline, weight: .semibold))
-                        .foregroundStyle(BoldLook.muted)
-                        .frame(height: diameter)
+                        .font(theme.font(.title3, weight: .bold))
+                        .foregroundStyle(BoldLook.ink)
+                        .fixedSize()
+                        .frame(height: plan.searchedMany)
                 }
             }
             if !hasNames { longLine }
         }
-        .padding(.top, 6)
+        .padding(.horizontal, 8)
+        .padding(.vertical, plan.edge + 2)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: PlatePlan.corner, style: .continuous).fill(BoldLook.fill))
     }
 
     private var captionLine: some View {
@@ -231,25 +199,24 @@ struct SearchedFoods: View {
             .foregroundStyle(BoldLook.ink)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 8)
     }
 
-    private func food(_ item: FoodItem, diameter: CGFloat, hasName: Bool) -> some View {
-        VStack(spacing: 4) {
-            FoodPicture(image: item.image, size: diameter * 0.62, hasBack: false)
+    private func food(_ item: FoodItem, size: CGFloat, hasName: Bool) -> some View {
+        VStack(spacing: PlatePlan.nameGap) {
+            FoodPicture(image: item.image, size: size, hasBack: false)
                 .saturation(0)
-                .opacity(0.38)
-                .frame(width: diameter, height: diameter)
-                .overlay(DashedRing(color: Palette.blueGrey, width: 2))
+                .opacity(0.8)
             if hasName {
                 Text(item.name)
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(BoldLook.muted)
+                    .font(theme.font(.headline, weight: .semibold))
+                    .foregroundStyle(BoldLook.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(PlateZone.lines(item.name, most: 2))
                     .minimumScaleFactor(0.6)
-                    .frame(maxWidth: diameter + 24)
             }
         }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -287,10 +254,9 @@ struct QuestionCircle: View {
 /// Gestrichelter Rand ganz innerhalb des Kreises.
 private struct DashedRing: View {
     let color: Color
-    var width: CGFloat = 4
 
     var body: some View {
-        Circle().strokeBorder(color, style: StrokeStyle(lineWidth: width, dash: width < 3 ? [6, 5] : [11, 7]))
+        Circle().strokeBorder(color, style: StrokeStyle(lineWidth: 4, dash: [11, 7]))
     }
 }
 
@@ -410,7 +376,7 @@ struct ReportRow: View {
         productName.isEmpty ? T("result.title") : productName
     }
 
-    /// „10 Zutaten gelesen · Fundstellen ansehen“. Nur teilweise gelesen steht auch hier.
+    /// „Fundstellen ansehen“. Ist die Liste nicht ganz gelesen, steht das davor; die Zahl der Zutaten steht in der zweiten Ebene.
     static func detail(_ analysis: AllergenAnalysis, verdict: Verdict) -> String {
         let what: String
         if analysis.ingredients.isEmpty {
@@ -418,7 +384,8 @@ struct ReportRow: View {
         } else {
             what = verdict.hits.isEmpty ? T("result.row.list") : T("result.row.places")
         }
-        return [CheckReport.readDone(analysis), what].filter { !$0.isEmpty }.joined(separator: " · ")
+        let gap: String = analysis.listReadable == .full ? "" : CheckReport.readDone(analysis)
+        return [gap, what].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     var body: some View {
@@ -440,8 +407,8 @@ struct ReportRow: View {
                         name
                     }
                     Text(ReportRow.detail(analysis, verdict: verdict))
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(BoldLook.muted)
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(Palette.petrol)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

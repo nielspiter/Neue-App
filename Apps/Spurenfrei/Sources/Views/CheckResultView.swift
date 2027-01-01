@@ -201,7 +201,7 @@ struct CheckResultView: View {
                 if isDemo && !isBold { DemoPill() }
             }
             // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“ in der Leiste.
-            .reportsContentEnd()
+            .reportsContentEnd(onScreen: isBold)
             .padding(.horizontal, AppLayout.edge)
             .padding(.top, CheckResultView.pageTop)
             // D24: genug Luft über der Knopfleiste, keine angeschnittene Zeile.

@@ -132,61 +132,30 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Set(zones.flatMap(\.hits).map(\.id)), Set(hits.map(\.id)))
         for zone in zones {
             XCTAssertTrue(zone.hits.allSatisfy { $0.status == zone.status })
-            XCTAssertEqual(zone.rows.flatMap { $0 }, zone.hits)
-            XCTAssertTrue(zone.rows.allSatisfy { $0.count <= 2 })
+            XCTAssertEqual(zone.tone(tracesMatter: true), .avoid, "schwere Allergie: jede Stufe ist zu meiden")
+            XCTAssertEqual(zone.tone(tracesMatter: false), zone.status == .contains ? .avoid : .caution)
         }
-        XCTAssertFalse(PlateZone.isRound(zones), "drei Stufen: Tafel")
         XCTAssertTrue(PlateZone.all(verdict([], level: .nothingFound)).isEmpty)
     }
 
-    func testRoundPlateOnlyWhenEverythingFits() {
-        let two: [Hit] = [hit(.milk, .contains), hit(.eggs, .contains)]
-        let traces: [Hit] = [hit(.fish, .traces), hit(.soy, .traces)]
-        XCTAssertTrue(PlateZone.isRound(PlateZone.all(verdict(two, level: .contains))))
-        XCTAssertTrue(PlateZone.isRound(PlateZone.all(verdict(traces, level: .traces, severe: false))))
-        XCTAssertTrue(PlateZone.isRound(PlateZone.all(verdict(two + traces, level: .contains))))
-        XCTAssertFalse(PlateZone.isRound(PlateZone.all(verdict(two + traces + [hit(.lupin, .traces)], level: .contains))))
-        XCTAssertFalse(PlateZone.isRound([]))
-        XCTAssertTrue(PlateZone.fitsRound("Orzeszki ziemne"))
-        XCTAssertFalse(PlateZone.fitsRound("Schwefeldioxid und Sulfite"))
-        XCTAssertFalse(PlateZone.fitsRound("Johannisbrotkernmehl"))
+    /// Die Bilder passen zu zweit bzw. zu dritt in jede Breite, ab der ihre Maße gelten.
+    func testFoodsFitTheirField() {
+        for plan in PlatePlan.all {
+            XCTAssertLessThanOrEqual(plan.picture * 2 + 8 + 24, plan.room)
+            XCTAssertLessThanOrEqual(plan.searched * 3 + 8 + 16, plan.room)
+            XCTAssertLessThanOrEqual(plan.searchedMany * 3 + 12 + 16 + 30, plan.room, "Platz für „+n“")
+            XCTAssertLessThanOrEqual(plan.single + 16 + 24 + 120, plan.room, "Platz für den Namen")
+        }
+        XCTAssertEqual(PlatePlan.all.map(\.room), PlatePlan.all.map(\.room).sorted(by: >), "das größte zuerst")
         XCTAssertEqual(PlateZone.lines("Krebstiere", most: 2), 1, "ein Wort wird nie mitten im Wort getrennt")
     }
 
-    /// Namen, Bilder und Stufenwort liegen auf jeder Größe innerhalb des Kreises, auch mit zweizeiligen Namen.
-    func testFoodsStayInsideTheRoundPlate() {
-        for plan in PlatePlan.all {
-            let name: CGFloat = (plan.nameSize * 1.22).rounded(.up)
-            let caption: CGFloat = (plan.captionSize * 1.22).rounded(.up)
-            XCTAssertGreaterThanOrEqual(plan.edge * 2, caption, "Stufenwort passt in die Trennlinie")
-            let picturesTop: CGFloat = plan.edge + name * 2 + PlatePlan.nameGap + plan.picture
-            XCTAssertGreaterThanOrEqual(plan.halfChord(at: picturesTop), plan.halfRow, "\(plan.diameter) zwei Stufen")
-            let captionEnd: CGFloat = picturesTop + PlatePlan.rowGap + caption
-            XCTAssertGreaterThanOrEqual(plan.halfChord(at: captionEnd), plan.captionSize * 3.1, "\(plan.diameter) Stufenwort")
-            let row: CGFloat = plan.singlePicture(rows: 2) + PlatePlan.nameGap + name * 2
-            let single: CGFloat = (caption + PlatePlan.rowGap * 2 + row * 2) / 2
-            XCTAssertGreaterThanOrEqual(plan.halfChord(at: single), plan.halfRow, "\(plan.diameter) eine Stufe")
-            XCTAssertGreaterThanOrEqual(plan.nameSize, 15)
-        }
-        for plan in PlatePlan.oneRow {
-            let name: CGFloat = (plan.nameSize * 1.22).rounded(.up)
-            let caption: CGFloat = (plan.captionSize * 1.22).rounded(.up)
-            let content: CGFloat = caption + PlatePlan.rowGap + plan.singlePicture(rows: 1) + PlatePlan.nameGap + name * 2
-            XCTAssertGreaterThanOrEqual(plan.halfChord(at: content / 2), plan.halfRow, "\(plan.diameter) eine Reihe")
-            XCTAssertGreaterThanOrEqual(plan.nameSize, 15)
-        }
-    }
-
-    /// Auf dem kleinen iPhone (335 Punkt Breite) passt der Teller zwischen Kopf und Leiste, statt unten abgeschnitten zu sein.
-    func testPlateFitsTheSmallPhone() throws {
-        let one: [PlateZone] = PlateZone.all(verdict([hit(.soy, .possible)], level: .unclear))
-        let two: [PlateZone] = PlateZone.all(verdict([hit(.nuts, .contains), hit(.sesame, .traces)], level: .contains))
-        for (zones, most) in [(one, CGFloat(232)), (two, CGFloat(296))] {
-            let plans: [PlatePlan] = PlatePlan.fitting(zones)
-            let small: PlatePlan = try XCTUnwrap(plans.first { $0.room <= 335 })
-            XCTAssertLessThanOrEqual(small.diameter + small.air * 2, most)
-            for plan in plans { XCTAssertGreaterThanOrEqual(plan.room, plan.diameter) }
-        }
+    /// Kleines iPhone (335 Punkt Breite): Beide Felder passen zwischen Kopf und Leiste, und bei einem Treffer bleibt Platz für die
+    /// Warnung zu einer anderen Person.
+    func testAnswerFitsTheSmallPhone() throws {
+        let small: PlatePlan = try XCTUnwrap(PlatePlan.all.first { $0.room <= 335 })
+        XCTAssertLessThanOrEqual(small.pairHeight * 2 + PlatePlan.zoneGap, 300)
+        XCTAssertLessThanOrEqual(small.singleHeight + 12 + 56, 220)
     }
 
     /// Ohne graue Scheibe bleiben auch dunkle Krümel im Dunkeln sichtbar.
@@ -201,7 +170,6 @@ final class LookVariantTests: XCTestCase {
         let every: [FoodItem] = FoodItem.all(AllergyProfile(allergens: Allergen.allCases, custom: ["Kiwi"]))
         for item in mia { XCTAssertTrue(SearchedFoods.sentence(mia).contains(item.name)) }
         for item in every { XCTAssertTrue(SearchedFoods.sentence(every).contains(item.name)) }
-        XCTAssertLessThanOrEqual(SearchedFoods.narrow, 80, "kleines iPhone: der ganze Block bleibt im ersten Bild")
         XCTAssertTrue(SearchedFoods.showsNames(mia))
         XCTAssertFalse(SearchedFoods.showsNames(every), "mehr als drei: der ganze Satz")
         XCTAssertFalse(SearchedFoods.caption.hasSuffix(":"))
@@ -264,9 +232,12 @@ final class LookVariantTests: XCTestCase {
         let found = label(["Zucker", "Haselnüsse"])
         let none = label(["Mais", "Salz"])
         XCTAssertEqual(ReportRow.detail(found, verdict: AllergenCheck.verdict(for: found, profile: profile)),
-                       T("bon.read.done", 2) + " · " + T("result.row.places"))
+                       T("result.row.places"))
         XCTAssertEqual(ReportRow.detail(none, verdict: AllergenCheck.verdict(for: none, profile: profile)),
-                       T("bon.read.done", 2) + " · " + T("result.row.list"))
+                       T("result.row.list"))
+        let partial = label(["Mais", "Salz"], readable: .partial)
+        XCTAssertEqual(ReportRow.detail(partial, verdict: AllergenCheck.verdict(for: partial, profile: profile)),
+                       CheckReport.readDone(partial) + " · " + T("result.row.list"), "nicht ganz gelesen steht immer da")
         XCTAssertEqual(ReportRow.title(productName: ""), T("result.title"))
     }
 

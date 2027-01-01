@@ -669,7 +669,7 @@ struct CheckDetailView: View {
                     }
                 }
                 // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“.
-                .reportsContentEnd()
+                .reportsContentEnd(onScreen: isBold)
                 .padding(.horizontal, AppLayout.edge)
                 .padding(.bottom, 24)
             }

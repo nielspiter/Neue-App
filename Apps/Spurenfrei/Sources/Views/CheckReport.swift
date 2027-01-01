@@ -1367,8 +1367,8 @@ struct CheckReport: View {
 
 // MARK: Neue Gestaltung
 
-/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil, ein Hauptsatz, dann der Teller mit den Treffern, ohne Treffer
-/// zuerst die Warnungen zu anderen Personen, dann der Kreis. Die übrigen Schutzsätze stehen in der Leiste (`SafetyFoot`). Zweite Ebene
+/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil, ein Hauptsatz, dann die Felder mit den Treffern, ohne Treffer
+/// zuerst die Warnungen zu anderen Personen, dann Kreis oder Feld. Die übrigen Schutzsätze stehen in der Leiste (`SafetyFoot`). Zweite Ebene
 /// (`boldDetails`, hinter der Produktzeile): gelesene Liste, Fundstellen, weitere Allergene, Suchwörter, berichtigen, lange Hinweise.
 private extension CheckReport {
     var boldAnswer: some View {
@@ -1376,8 +1376,8 @@ private extension CheckReport {
         let plate: ResultPlate = ResultPlate.of(verdict)
         return VStack(alignment: .leading, spacing: 12) {
             boldHead
-            // Mit Treffern gibt der Teller die Antwort. Ohne Treffer kommen Warnungen zuerst und der Kreis danach: Auf dem
-            // kleinen iPhone lag „Für dich: nicht geeignet“ sonst unter der Leiste, und der Kreis wirkte wie eine Entwarnung.
+            // Mit Treffern geben die Felder die Antwort. Ohne Treffer kommen Warnungen zuerst und das Bild danach: Auf dem
+            // kleinen iPhone lag „Für dich: nicht geeignet“ sonst unter der Leiste, und das Bild wirkte wie eine Entwarnung.
             if plate == .foods { FoodPlate(verdict: verdict) }
             // Bei „unklar“ ist der nächste Schritt schon der Hauptsatz.
             if showsNextStep && !verdict.hits.isEmpty && verdict.level != .unclear { nextStepLine }
@@ -1723,8 +1723,9 @@ struct ReasonEdgeHint: ViewModifier {
             .onPreferenceChange(ContentEndKey.self) { value in contentEnd = value }
             .background(
                 GeometryReader { geo in
-                    let bottom: CGFloat = barTop.map { $0 - geo.frame(in: .global).minY }
-                        ?? (geo.size.height - geo.safeAreaInsets.bottom)
+                    // Inhalt und Leiste im selben Maß (Bildschirm), sonst kann „Weiterer Inhalt ↓“ erscheinen,
+                    // obwohl alles zu sehen ist (kleines iPhone, Bild vom 1.1.).
+                    let bottom: CGFloat = barTop ?? (geo.size.height - geo.safeAreaInsets.bottom)
                     Color.clear
                         .onAppear { visibleBottom = bottom }
                         .onChange(of: bottom) { _, new in visibleBottom = new }
@@ -1820,11 +1821,12 @@ extension View {
     }
 
     /// Lauf 28 (AK3/AK4): meldet die Unterkante dieses Inhalts an `ReasonEdgeHint` und ist das Ziel von
-    /// „Weiterer Inhalt ↓“.
-    func reportsContentEnd() -> some View {
+    /// „Weiterer Inhalt ↓“. `onScreen`: auf dem Bildschirm gemessen, passend zu `ReasonEdgeHint.barTop`.
+    func reportsContentEnd(onScreen: Bool = false) -> some View {
         background(
             GeometryReader { geo in
-                Color.clear.preference(key: ContentEndKey.self, value: geo.frame(in: .named(CheckReport.scrollSpace)).maxY)
+                let space: CoordinateSpace = onScreen ? .global : .named(CheckReport.scrollSpace)
+                Color.clear.preference(key: ContentEndKey.self, value: geo.frame(in: space).maxY)
             }
         )
         .id(CheckReport.contentEndID)

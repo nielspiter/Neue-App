@@ -347,7 +347,7 @@ struct VerdictHeader: View {
     /// Lauf 12 (L2): Der Bericht setzt den Vermerk selbst unter den Querverweis (der rote Treffer einer anderen
     /// Person steht direkt unter der Überschrift). false = kein Vermerk hier.
     var includesReadNote = true
-    /// Neue Gestaltung: „Kein Treffer“ ohne Zeichen, der gestrichelte Kreis darunter trägt die Aussage.
+    /// Neue Gestaltung: „Kein Treffer“ ohne Zeichen, das Feld darunter trägt die Aussage.
     var showsSymbol = true
 
     var body: some View {
