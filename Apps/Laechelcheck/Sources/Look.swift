@@ -64,9 +64,10 @@ enum Day {
         let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
         return date.formatted(style(isEarlierYear(date, now: now) ? day.year() : day))
     }
-    /// Unter kleinen Fotos: „14. Nov.“; das Jahr steht erst dabei, wenn der Tag ohne es nicht mehr eindeutig wäre (ab elf Monaten).
+    /// An den Fotos auf „Heute“: „14. Nov.“; das Jahr steht erst dabei, wenn das Foto älter als ein Jahr ist.
     static func mini(_ date: Date, now: Date = .now) -> String {
-        let isOld: Bool = now.timeIntervalSince(date) > 330 * 86_400
+        let yearAgo: Date = TextLanguage.calendar.date(byAdding: .year, value: -1, to: now) ?? now
+        let isOld: Bool = date < yearAgo
         return isOld ? short(date, now: now) : date.formatted(style(.dateTime.day().month(.abbreviated)))
     }
     /// „14. November“, in einem früheren Jahr „14. November 2024“

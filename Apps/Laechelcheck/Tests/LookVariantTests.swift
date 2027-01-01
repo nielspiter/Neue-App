@@ -64,13 +64,63 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(T("scan.button.number", 4).contains("4"))
     }
 
-    /// Kurz nach Neujahr bleibt „24. Dez.“ kurz; ein Foto von vor über elf Monaten nennt sein Jahr.
+    /// Kurz nach Neujahr bleibt „24. Dez.“ kurz; ein Foto, das älter als ein Jahr ist, nennt sein Jahr.
     func testMiniDateNamesTheYearOnlyWhenNeeded() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let old: Date = now.addingTimeInterval(-400 * 86_400)
         XCTAssertEqual(Day.mini(old, now: now), Day.short(old, now: now))
         let recent: Date = now.addingTimeInterval(-30 * 86_400)
         XCTAssertFalse(Day.mini(recent, now: now).contains("20"))
+        let almost: Date = now.addingTimeInterval(-350 * 86_400)
+        XCTAssertFalse(Day.mini(almost, now: now).contains("202"), "noch kein Jahr her")
+    }
+
+    /// Der Mund füllt die Breite, vom Blatt bleibt ein schmaler Rand, und die Schneidezähne sind nie abgeschnitten.
+    func testCloseCropShowsTheMouthAndOnlyAnEdgeOfThePaper() throws {
+        let image = CGSize(width: 1400, height: 820)
+        let strips = [CGSize(width: 420, height: 249), CGSize(width: 375, height: 142), CGSize(width: 375, height: 96),
+                      CGSize(width: 375, height: 84), CGSize(width: 84, height: 56), CGSize(width: 79, height: 32)]
+        for sample in [Sample.first, .second, .fourth, .today] {
+            let mouth: CGRect = try XCTUnwrap(sample.lips).box
+            for strip in strips {
+                let frame: CGRect = StripCrop.closeFrame(image: image, mouth: mouth, strip: strip)
+                XCTAssertEqual(mouth.width * frame.width, strip.width * StripCrop.closeShare, accuracy: 0.5)
+                XCTAssertEqual(frame.width / frame.height, image.width / image.height, accuracy: 0.001, "nie verzerrt")
+                // Die Blattkante liegt in den Beispielen bei rund 29 % der Bildbreite.
+                let paper: CGFloat = (frame.minX + 0.29 * frame.width) / strip.width
+                XCTAssertGreaterThan(paper, 0.06)
+                XCTAssertLessThan(paper, 0.16)
+                // Obere Schneidezähne: 20 bis 60 % der Mundhöhe.
+                XCTAssertLessThanOrEqual(frame.minY + (mouth.minY + 0.2 * mouth.height) * frame.height, strip.height)
+                XCTAssertGreaterThanOrEqual(frame.minY + (mouth.minY + 0.2 * mouth.height) * frame.height, 0)
+                XCTAssertLessThanOrEqual(frame.minY + (mouth.minY + 0.6 * mouth.height) * frame.height, strip.height)
+                XCTAssertLessThanOrEqual(frame.minX, 0.01)
+                XCTAssertLessThanOrEqual(frame.minY, 0.01)
+                XCTAssertGreaterThanOrEqual(frame.maxX, strip.width - 0.01)
+                XCTAssertGreaterThanOrEqual(frame.maxY, strip.height - 0.01)
+            }
+        }
+    }
+
+    /// Die Vorschau ist klein und hat bei den Beispielen schon den richtigen Ausschnitt.
+    func testPreviewIsSmallAndPlacedLikeThePhoto() throws {
+        let data = try XCTUnwrap(Sample.today.data)
+        let small = try XCTUnwrap(SmileFinder.preview(data))
+        XCTAssertLessThanOrEqual(max(small.image.size.width, small.image.size.height), 480)
+        XCTAssertEqual(small.look.lips, Sample.today.lips)
+        XCTAssertFalse(small.look.isMirrored)
+        XCTAssertNil(SmileFinder.preview(Data()))
+    }
+
+    /// Erst die Vorschau, dann das untersuchte Foto; danach liegt es bereit.
+    func testLoadingShowsThePreviewFirst() async throws {
+        let photo = try check()
+        photo.photo = Sample.today.data
+        var widths: [CGFloat] = []
+        await SmileAlbum.load(photo, hasPreview: true) { widths.append($0.image.size.width) }
+        XCTAssertEqual(widths.count, 2)
+        XCTAssertLessThan(try XCTUnwrap(widths.first), try XCTUnwrap(widths.last))
+        XCTAssertNotNil(SmileAlbum.cached(photo.id.uuidString))
     }
 
     func testNextPhotoBeforeTheComparison() {

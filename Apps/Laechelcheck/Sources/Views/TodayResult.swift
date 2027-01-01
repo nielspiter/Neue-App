@@ -146,7 +146,7 @@ struct TodayResult<Row: View>: View {
         let isComparing: Bool = comparable.count >= ShadeTrend.photosForMeans
         let fitting: CGFloat = TodaySize.photo(screen: screenHeight, hasRow: hasRow, isComparing: isComparing)
         heading(SmileStory.todayShade(newest))
-        strip(newest, height: isLarge ? (isTight ? 84 : 104) : fitting)
+        strip(newest, height: isLarge ? (isTight ? 84 : 104) : fitting, isClose: true)
             .padding(.top, isTight ? 8 : 16)
         BigLadder(range: newest.shadeRange, bar: isTight ? 40 : 52, isInside: true)
             .padding(.horizontal, Smile.margin)
@@ -204,10 +204,11 @@ struct TodayResult<Row: View>: View {
 
     // MARK: Bausteine
 
-    static func label(_ date: Date) -> String { TextLanguage.calendar.isDateInToday(date) ? T("tab.today") : Day.short(date) }
+    static func label(_ date: Date) -> String { TextLanguage.calendar.isDateInToday(date) ? T("tab.today") : Day.mini(date) }
 
-    private func strip(_ check: SmileCheck, height: CGFloat) -> some View {
-        CheckStrip(check: check, height: height, label: Self.label(check.date))
+    /// Zählt das neueste Foto nicht, geht es um das Blatt (weiß gegen gelb): Dort bleibt es breit im Bild.
+    private func strip(_ check: SmileCheck, height: CGFloat, isClose: Bool = false) -> some View {
+        CheckStrip(check: check, height: height, label: Self.label(check.date), hasCornerDate: true, isClose: isClose)
     }
 
     private func heading(_ story: SmileStory) -> some View {
@@ -367,12 +368,11 @@ private struct MiniPhoto: View {
 
     private var photo: some View {
         VStack(alignment: .leading, spacing: 4) {
-            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height)
+            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height, isClose: true)
             MiniDate(text: TextLanguage.calendar.isDateInToday(check.date) ? T("tab.today") : Day.mini(check.date), isStrong: false)
         }
         .task(id: check.persistentModelID) {
-            guard !check.isGone else { return }
-            picture = await SmileAlbum.picture(check.id.uuidString, data: check.photo)
+            await SmileAlbum.load(check, hasPreview: true) { picture = $0 }
         }
     }
 }
