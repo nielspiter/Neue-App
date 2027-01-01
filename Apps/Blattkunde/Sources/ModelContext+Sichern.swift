@@ -36,6 +36,8 @@ enum Sicherungsfehler {
 
     static func zeigen() { zeigen(T("save.failed.title"), T("save.failed.body")) }
     static func zeigenNichtGeloescht() { zeigen(T("delete.failed"), nil) }
+    /// Aufgenommen oder gewählt, aber es kam kein brauchbares Bild an.
+    static func zeigenFotoFehler() { zeigen(T("photo.failed"), nil) }
 
     private static func zeigen(_ titel: String, _ text: String?) {
         guard !wartet else { return }

@@ -321,6 +321,7 @@
 "save.garden.what" = "Con plan de riego";
 "save.herbar.what" = "Solo como hallazgo, sin plan de riego";
 "delete.failed" = "No se ha podido borrar. Todo sigue ahí. Inténtelo otra vez.";
+"photo.failed" = "No se ha podido usar la foto. Inténtelo de nuevo.";
 "scan.button" = "Identificar";
 "scan.extra.bark" = "Corteza, fruto";
 "scan.extra.bark.hint" = "En árboles y arbustos: corteza o fruto de cerca.";

@@ -585,7 +585,11 @@ struct CaseDetailView: View {
         }) {
             PhotoCapture { image in
                 showsCamera = false
-                guard let image, let photo = PhotoStore.jpeg(image) else { return }
+                guard let image else { return }
+                guard let photo = PhotoStore.jpeg(image) else {
+                    Sicherungsfehler.zeigenFotoFehler()
+                    return
+                }
                 doctorCase.addFollowUp(photo: photo)
                 context.sichernOderMelden()
                 reschedule()
@@ -729,7 +733,10 @@ struct PhotoCapture: UIViewControllerRepresentable {
         init(onFinish: @escaping (UIImage?) -> Void) { self.onFinish = onFinish }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            onFinish(info[.originalImage] as? UIImage)
+            let image = info[.originalImage] as? UIImage
+            // Ohne Bild sähe es sonst aus wie „Abbrechen“.
+            if image == nil { Task { @MainActor in Sicherungsfehler.zeigenFotoFehler() } }
+            onFinish(image)
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { onFinish(nil) }

@@ -321,6 +321,7 @@
 "save.garden.what" = "Con un piano di annaffiatura";
 "save.herbar.what" = "Solo come scoperta, senza piano di annaffiatura";
 "delete.failed" = "Eliminazione non riuscita. È ancora tutto al suo posto. Riprovi.";
+"photo.failed" = "Impossibile usare la foto. Riprovi.";
 "scan.button" = "Identifica";
 "scan.extra.bark" = "Corteccia, frutto";
 "scan.extra.bark.hint" = "Per alberi e arbusti: corteccia o frutto da vicino.";

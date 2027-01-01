@@ -321,6 +321,7 @@
 "save.garden.what" = "With a watering plan";
 "save.herbar.what" = "As a find, no watering plan";
 "delete.failed" = "Deleting did not work. Everything is still there. Please try again.";
+"photo.failed" = "The photo couldn’t be used. Please try again.";
 "scan.button" = "Identify";
 "scan.extra.bark" = "Bark, fruit";
 "scan.extra.bark.hint" = "For trees and shrubs: bark or fruit up close.";

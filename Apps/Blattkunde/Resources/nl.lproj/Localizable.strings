@@ -321,6 +321,7 @@
 "save.garden.what" = "Met gietschema";
 "save.herbar.what" = "Alleen als vondst, zonder gietschema";
 "delete.failed" = "Verwijderen is niet gelukt. Alles is er nog. Probeer het opnieuw.";
+"photo.failed" = "De foto kon niet worden gebruikt. Probeer het opnieuw.";
 "scan.button" = "Herkennen";
 "scan.extra.bark" = "Schors, vrucht";
 "scan.extra.bark.hint" = "Bij bomen en struiken: schors of vrucht van dichtbij.";

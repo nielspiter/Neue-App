@@ -321,6 +321,7 @@
 "save.garden.what" = "Mit Gießplan";
 "save.herbar.what" = "Nur als Fund, ohne Gießplan";
 "delete.failed" = "Löschen hat nicht geklappt. Es ist noch alles da. Versuchen Sie es noch einmal.";
+"photo.failed" = "Das Foto ließ sich nicht übernehmen. Bitte versuchen Sie es noch einmal.";
 "scan.button" = "Bestimmen";
 "scan.extra.bark" = "Rinde, Frucht";
 "scan.extra.bark.hint" = "Bei Bäumen und Sträuchern: Rinde oder Frucht aus der Nähe.";

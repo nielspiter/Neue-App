@@ -33,7 +33,8 @@ struct PlantCapturePage: View {
     @State private var shots: [UIImage] = UserDefaults.standard.bool(forKey: "shotCameraPreview") ? [PhotoCache.demo(PlantCamera.firstShotName)].compactMap { $0 } : []
     @State private var pickerItem: PhotosPickerItem?
     @State private var isCapturing = false
-    @State private var loadFailed = false
+    /// Warum das letzte Foto fehlt; steht anstelle des Hinweises, bis eines da ist.
+    @State private var problem: String?
     @State private var asksDiscard = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -168,7 +169,7 @@ struct PlantCapturePage: View {
                 .lineLimit(3)
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            Text(loadFailed ? coreText("capture.loadFailed") : current.hint)
+            Text(problem ?? current.hint)
                 .font(HerbFont.scaled(17))
                 .lineLimit(isLarge ? 4 : 3)
                 .minimumScaleFactor(0.7)
@@ -299,7 +300,13 @@ struct PlantCapturePage: View {
         withAnimation(.easeOut(duration: 0.12)) { isCapturing = true }
         camera.capture { image in
             withAnimation(.easeOut(duration: 0.12)) { isCapturing = false }
-            if let image { add(image) }
+            if let image {
+                problem = nil
+                add(image)
+            } else {
+                Haptics.warning()
+                problem = T("photo.failed")
+            }
         }
     }
 
@@ -313,11 +320,11 @@ struct PlantCapturePage: View {
     @MainActor private func load(_ item: PhotosPickerItem) async {
         defer { pickerItem = nil }
         if let data = try? await item.loadTransferable(type: Data.self), let image = PhotoCache.image(data, maxPixels: 2048) {
-            loadFailed = false
+            problem = nil
             add(image)
         } else {
             Haptics.warning()
-            loadFailed = true
+            problem = coreText("capture.loadFailed")
         }
     }
 }

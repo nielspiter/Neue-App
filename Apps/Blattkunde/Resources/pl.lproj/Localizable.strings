@@ -321,6 +321,7 @@
 "save.garden.what" = "Z planem podlewania";
 "save.herbar.what" = "Tylko jako znalezisko, bez planu podlewania";
 "delete.failed" = "Nie udało się usunąć. Wszystko nadal jest na miejscu. Spróbować ponownie.";
+"photo.failed" = "Nie udało się użyć zdjęcia. Proszę spróbować ponownie.";
 "scan.button" = "Rozpoznaj";
 "scan.extra.bark" = "Kora, owoc";
 "scan.extra.bark.hint" = "Przy drzewach i krzewach: kora lub owoc z bliska.";

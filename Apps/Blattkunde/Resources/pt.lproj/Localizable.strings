@@ -321,6 +321,7 @@
 "save.garden.what" = "Com plano de rega";
 "save.herbar.what" = "Só como achado, sem plano de rega";
 "delete.failed" = "Não foi possível apagar. Ainda está tudo aí. Tente novamente.";
+"photo.failed" = "Não foi possível usar a foto. Tente novamente.";
 "scan.button" = "Identificar";
 "scan.extra.bark" = "Casca, fruto";
 "scan.extra.bark.hint" = "Em árvores e arbustos: casca ou fruto de perto.";

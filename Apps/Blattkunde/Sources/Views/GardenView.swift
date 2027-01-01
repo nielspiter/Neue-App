@@ -434,7 +434,11 @@ struct SpecimenDetailView: View {
         .fullScreenCover(isPresented: $showsCamera) {
             PhotoCapture { image in
                 showsCamera = false
-                guard let image, let photo = PhotoStore.jpeg(image) else { return }
+                guard let image else { return }
+                guard let photo = PhotoStore.jpeg(image) else {
+                    Sicherungsfehler.zeigenFotoFehler()
+                    return
+                }
                 specimen.laterPhotos.append(FollowUp(date: .now, photo: photo))
                 save()
             }
