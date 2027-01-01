@@ -145,10 +145,12 @@ struct MapScreen: View {
     }
     /// Dann tragen die übrigen Sitze nur ihren Namen. Haken, Halbkreis oder Kreuz bleiben, die Zeile kommt beim Hineinzoomen und steht immer im „Ansitz“.
     static func isCrowded(extras: Int, near: Bool) -> Bool { !near && extras >= 5 }
-    /// Neue Gestaltung, viele Sitze in der Übersicht: Nur die passenden tragen ihre Zeile, die übrigen ihren Namen, wo Platz ist. Antippen und
-    /// Vorlesen sagen immer alles.
-    private var isFull: Bool { isNew && Self.isFull(seats: shownFacilities.filter { $0.kind.isSeat }.count, near: near) }
-    static func isFull(seats: Int, near: Bool) -> Bool { !near && seats >= 6 }
+    /// Wer in der neuen Gestaltung zuerst einen Platz für seinen Namen bekommt: wer passt, wer heute noch passt, wer nicht passt, zuletzt ohne Urteil.
+    static func nameRank(_ outlook: SeatOutlook) -> Int {
+        if outlook.fit == .good { return 0 }
+        if outlook.fit == .unknown { return 3 }
+        return outlook.nextGood != nil ? 1 : 2
+    }
 
     /// Beispiel nur, solange wirklich noch nichts eingetragen ist.
     private var showsExample: Bool {
@@ -558,7 +560,7 @@ struct MapScreen: View {
         let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: hasChoice)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: hasChoice && f.id != chosen) }
         return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isNearest: !hasChoice,
-                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, isFull: isFull, isDark: isDark,
+                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, isFramed: isBold, isDark: isDark,
                            name: marks.names[f.id], plume: plume,
                            scentTag: f.id == chosen ? marks.scentTag : nil, shift: marks.shifts[f.id] ?? .zero)
     }
@@ -585,25 +587,22 @@ struct MapScreen: View {
         let facilities = shownFacilities
         guard !facilities.isEmpty else { return Marks(traces: traces(proxy, around: [])) }
         var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
-        let isFull = self.isFull, isDark = self.isDark
-        var important: Set<UUID> = []
-        // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz. Neu folgen die passenden, dann die knappen.
+        let isDark = self.isDark
+        // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz. Neu folgen die passenden (`nameRank`).
         var rest: [Facility] = facilities.filter { $0.id != chosen }
         if isNew {
-            let ranks: [WindFit] = [.good, .borderline, .bad, .unknown]
-            let ranked: [(fit: WindFit, seat: Facility)] = rest.map { (fit: day.outlook(good: winds($0)).fit, seat: $0) }
-            rest = ranks.flatMap { (rank: WindFit) -> [Facility] in ranked.filter { $0.fit == rank }.map { $0.seat } }
+            let ranked: [(rank: Int, seat: Facility)] = rest.map { (rank: Self.nameRank(day.outlook(good: winds($0))), seat: $0) }
+            rest = (0...3).flatMap { (rank: Int) -> [Facility] in ranked.filter { $0.rank == rank }.map { $0.seat } }
         }
         for f in facilities.filter({ $0.id == chosen }) + rest {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: winds(f))
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: hasChoice)
-            if isSeat, isChosen || outlook.fit == .good { important.insert(f.id) }
             let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded,
-                                                      isFull: isFull, isDark: isDark, large: big) : []
-            short[f.id] = FacilityPin.shortSize(lines, large: big)
+                                                      isDark: isDark, large: big) : []
+            short[f.id] = FacilityPin.shortSize(lines, isFramed: isBold, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
                                          radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown, large: big),
@@ -613,6 +612,11 @@ struct MapScreen: View {
         for i in items.indices {
             result.shifts[items[i].id] = CGPoint(x: points[i].x - items[i].point.x, y: points[i].y - items[i].point.y)
             items[i].point = points[i]
+        }
+        // Der Haken am gewählten Sitz ragt über dessen Ring hinaus.
+        if isBold, let i = items.firstIndex(where: { $0.id == chosen && $0.isSeat }), day.now != nil {
+            let radius: CGFloat = FacilityPin.disc(isChosen: true, isQuiet: false, hasFit: true, large: big)
+            items[i].mark = SeatPin.markBox(at: items[i].point, radius: radius, markLeads: SeatPin.markLeads(slot?.direction))
         }
         var flags: [[CGPoint]] = [], leadReach: CGVector?
         for item in items {
@@ -639,8 +643,8 @@ struct MapScreen: View {
         let sources: CGFloat = big ? (isBold ? 60 : 44) : isNew ? creditRoom - 6 : 0
         let open: CGRect = MapField.open(size: mapSize, top: top, bottom: mapBottom + sources, shift: isBold ? fieldShift(proxy) : .zero)
         // Bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
-        result.names = NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big,
-                                        isFramed: isBold, important: isFull ? important : nil)
+        result.names = isBold ? SeatNames.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
+            : NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
         var boxes: [CGRect] = items.flatMap { item -> [CGRect] in
             let sign = CGRect(x: item.point.x - item.radius, y: item.point.y - item.radius, width: 2 * item.radius, height: 2 * item.radius)
             guard let spot = result.names[item.id] else { return [sign] }

@@ -320,8 +320,8 @@ struct FacilityPin: View {
     var isQuiet = false
     /// Nur der Name, ohne Zeile darunter: In der Übersicht stehen schon viele andere Zeichen.
     var isBrief = false
-    /// Viele Sitze (neue Gestaltung): Nur die passenden tragen ihre Zeile.
-    var isFull = false
+    /// Neue Gestaltung: Wo es eng ist, wird auch der Name des gewählten Sitzes etwas kleiner (`SeatNames`).
+    var isFramed = false
     /// Neue Gestaltung, kein Büchsenlicht: Ein Haken heißt dann nur, dass der Wind passt.
     var isDark = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = keine oder kein Platz.
@@ -371,15 +371,14 @@ struct FacilityPin: View {
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
     static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, isBrief: Bool = false,
-                      isFull: Bool = false, isDark: Bool = false, large: Bool) -> [Line] {
+                      isDark: Bool = false, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 14 : 15, isNote: isQuiet)]
         // Zwischen vielen Zeichen (`isBrief`) steht der Grund nur, wo der Wind jetzt nicht ganz passt.
-        // Zwischen vielen Sitzen (`isFull`) umgekehrt nur dort, wo er passt.
         let isGood: Bool = outlook.fit == .good
-        let hidesNote: Bool = (isBrief && isGood) || (isFull && !isGood)
+        let hidesNote: Bool = isBrief && isGood
         let words: String? = isDark && isGood ? T("fit.windOnly") : SeatText.mapLine(outlook, good: f.goodWinds, wind: wind)
         if !isChosen, !hidesNote, !large, let note = words {
             result.append(Line(text: note, size: isQuiet ? 13 : 14, isNote: true))
@@ -389,10 +388,13 @@ struct FacilityPin: View {
 
     /// Wo die ganze Beschriftung keinen Platz hat: nur der Name, bei sehr großer Schrift der Name kleiner.
     private static let smallName: CGFloat = 18
-    static func shortened(_ lines: [Line], large: Bool) -> [Line] {
-        lines.prefix(1).map { large ? Line(text: $0.text, size: min($0.size, smallName), isNote: $0.isNote) : $0 }
+    /// Dasselbe in der neuen Gestaltung bei üblicher Schrift; betrifft nur den gewählten Sitz, die übrigen sind ohnehin kleiner.
+    private static let framedName: CGFloat = 16
+    static func shortened(_ lines: [Line], isFramed: Bool = false, large: Bool) -> [Line] {
+        let most: CGFloat = large ? smallName : isFramed ? framedName : .infinity
+        return lines.prefix(1).map { Line(text: $0.text, size: min($0.size, most), isNote: $0.isNote) }
     }
-    static func shortSize(_ lines: [Line], large: Bool) -> CGSize { size(shortened(lines, large: large)) }
+    static func shortSize(_ lines: [Line], isFramed: Bool = false, large: Bool) -> CGSize { size(shortened(lines, isFramed: isFramed, large: large)) }
 
     static func size(_ lines: [Line]) -> CGSize {
         let boxes = lines.map(\.box)
@@ -444,8 +446,8 @@ struct FacilityPin: View {
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
         let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, isBrief: isBrief,
-                             isFull: isFull, isDark: isDark, large: large)
-        let lines = spot.isShort ? Self.shortened(all, large: large) : all
+                             isDark: isDark, large: large)
+        let lines = spot.isShort ? Self.shortened(all, isFramed: isFramed, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
                 Text(item.element.text)
@@ -456,6 +458,9 @@ struct FacilityPin: View {
         .lineLimit(1)
         .fixedSize()
         .modifier(Halo())
+        // Auf der Grenze deckt ein heller Grund die Linie zu, damit der Name voll lesbar bleibt.
+        .padding(.horizontal, 3)
+        .background { if spot.isBacked { RoundedRectangle(cornerRadius: 4).fill(AppRecipe.page) } }
         .offset(x: spot.offset.x, y: spot.offset.y)
         .allowsHitTesting(false)
     }
@@ -585,6 +590,15 @@ struct SeatPin: View {
     /// Wind aus Südost, Ost oder Süd: Die Fahne zieht nach Nordwest, West oder Nord.
     static func markLeads(_ wind: WindDir?) -> Bool { wind.map { ![.se, .e, .s].contains($0) } ?? true }
 
+    private static let markShift = CGSize(width: 8, height: 7)
+    private static func markSize(_ radius: CGFloat) -> CGFloat { max(14, radius * 0.66) }
+
+    /// Fläche der Marke um einen Sitz bei `seat`: Sie ragt über den Ring hinaus, dort steht kein Name.
+    static func markBox(at seat: CGPoint, radius: CGFloat, markLeads: Bool) -> CGRect {
+        let side: CGFloat = markSize(radius) + 4, out: CGFloat = radius + markShift.width
+        return CGRect(x: markLeads ? seat.x - out : seat.x + out - side, y: seat.y - radius - markShift.height, width: side, height: side)
+    }
+
     var body: some View {
         Circle().fill(fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit))
             .overlay(Circle().strokeBorder(AppRecipe.page, lineWidth: radius * 0.156))
@@ -598,7 +612,7 @@ struct SeatPin: View {
             }
             .overlay(alignment: markLeads ? .topLeading : .topTrailing) {
                 if showsMark, let symbol = fit.symbol {
-                    let size = max(14, radius * 0.66)
+                    let size = Self.markSize(radius)
                     Image(systemName: symbol).resizable()
                         .foregroundStyle(AppRecipe.color(fit))
                         .background(AppRecipe.page, in: Circle())
@@ -606,7 +620,7 @@ struct SeatPin: View {
                         .padding(2)
                         .background(AppRecipe.page, in: Circle())
                         // So weit außen, dass sie das Dach des Hochsitzes nicht berührt.
-                        .offset(x: markLeads ? -8 : 8, y: -7)
+                        .offset(x: markLeads ? -Self.markShift.width : Self.markShift.width, y: -Self.markShift.height)
                 }
             }
     }
@@ -633,19 +647,22 @@ enum NameLayout {
         var radius: CGFloat
         /// Größe des Namens.
         var size: CGSize
+        /// Marke, die über das Zeichen hinausragt (`SeatPin.markBox`).
+        var mark: CGRect?
     }
 
     /// Wo eine Beschriftung steht und ob nur der Name Platz hat.
     struct Spot: Equatable {
         var offset: CGPoint
         var isShort = false
+        /// Steht auf der Grenze und braucht einen deckenden Grund (neue Gestaltung).
+        var isBacked = false
     }
 
     /// Erst mit Urteil und Grund; wo das nicht passt oder auf einer Fahne oder der Grenze läge, nur der Name (`short`).
-    /// `isFramed`: siehe `place`. `important`: Sitze, deren Name mehr zählt als die Zeilen darunter, `nil` = alle.
     static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
-                      strict: Bool = false, isFramed: Bool = false, important: Set<UUID>? = nil) -> [UUID: Spot] {
-        let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict, isFramed: isFramed)
+                      strict: Bool = false) -> [UUID: Spot] {
+        let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
         // Wer keine Beschriftung haben soll, braucht auch keinen Platz dafür.
         let named = items.filter { $0.size.width > 0 }
         let tight = Set(named.filter { item in
@@ -661,12 +678,12 @@ enum NameLayout {
                 if ids.contains(item.id) { item.size = short[item.id] ?? item.size }
                 return item
             }
-            let placed = place(smaller, in: bounds, avoiding: borders, plumes: plumes, strict: strict, isFramed: isFramed)
+            let placed = place(smaller, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
             return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: ids.contains($0.key))) })
         }
         let some = shortened(tight)
         // Stehen die Sitze so dicht, dass einer ohne Namen bliebe, zählen die Namen mehr als die Zeilen darunter.
-        let seats: [UUID] = named.filter(\.isSeat).map(\.id).filter { important?.contains($0) ?? true }
+        let seats = named.filter(\.isSeat).map(\.id)
         guard seats.contains(where: { some[$0] == nil }) else { return some }
         let all = shortened(Set(items.map(\.id)))
         func count(_ spots: [UUID: Spot]) -> Int { seats.filter { spots[$0] != nil }.count }
@@ -676,10 +693,8 @@ enum NameLayout {
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
     /// `borders`: Reviergrenzen (geschlossene Linienzüge). Ein Name steht nur darauf, wenn es sonst keinen Platz gibt,
     /// mit `strict` nie. `plumes`: Umrisse der Geruchsfahnen, sie bleiben frei, solange es einen anderen Platz abseits der Grenze gibt.
-    /// `isFramed` (neue Gestaltung): Ein Name steht ganz in `bounds` und nie auf der Grenze, sonst entfällt er; dafür gibt es mehr Plätze, auch knapp
-    /// jenseits der Grenze. Das gilt auch für den gewählten Sitz: Er steht groß über der Karte oder im Blatt.
     static func place(_ items: [Item], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
-                      strict: Bool = false, isFramed: Bool = false) -> [UUID: CGPoint] {
+                      strict: Bool = false) -> [UUID: CGPoint] {
         var taken = items.map { CGRect(x: $0.point.x - $0.radius, y: $0.point.y - $0.radius, width: 2 * $0.radius, height: 2 * $0.radius) }
         var result: [UUID: CGPoint] = [:]
         // Ohne Namen bleibt das Zeichen selbst frei, mehr nicht.
@@ -688,11 +703,10 @@ enum NameLayout {
             let down = item.radius + 5 + item.size.height / 2
             let side = max(item.size.width / 2 - item.radius, 0)
             let beside = item.radius + 8 + item.size.width / 2, half = item.size.height / 2
-            let usual = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),
+            let tries = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),
                          CGPoint(x: side, y: down), CGPoint(x: 0, y: -down - 4), CGPoint(x: -side, y: -down - 4), CGPoint(x: side, y: -down - 4),
                          CGPoint(x: -beside, y: 0), CGPoint(x: beside, y: 0), CGPoint(x: -beside, y: half), CGPoint(x: beside, y: half),
                          CGPoint(x: -beside, y: -half), CGPoint(x: beside, y: -half)]
-            let tries: [CGPoint] = isFramed ? framedTries(down: down, side: side, beside: beside, half: half) : usual
             func box(_ offset: CGPoint) -> CGRect {
                 CGRect(x: item.point.x + offset.x - item.size.width / 2, y: item.point.y + offset.y - item.size.height / 2,
                        width: item.size.width, height: item.size.height)
@@ -704,53 +718,24 @@ enum NameLayout {
                 let dx = max(bounds.minX - b.minX, 0) + min(bounds.maxX - b.maxX, 0)
                 return CGPoint(x: offset.x + dx, y: offset.y)
             }
-            let pushed: [CGPoint] = tries.map(inside)
-            let options: [CGPoint] = isFramed ? pushed.filter { holds(bounds, box($0)) } : pushed
+            let options = tries.map(inside)
             // Etwas Luft ringsum, damit kein fremder Punkt am Namen klebt. Bei sehr großer Schrift brauchen Kirrung und Suhle mehr davon:
             // Lieber steht dort nur ihr Zeichen als ein Name dicht an einem Sitz.
             let isRoomy = strict && !item.isSeat
-            // In der neuen Gestaltung reicht der helle Rand der Schrift (3 Punkte) als Abstand: So haben mehr Sitze ihren Namen.
-            let air = isRoomy ? CGSize(width: 14, height: 10) : isFramed ? CGSize(width: 3, height: 1) : CGSize(width: 5, height: 2)
-            let edge = isFramed ? CGSize(width: 3, height: 2) : CGSize(width: 4, height: 3)
+            let air = isRoomy ? CGSize(width: 14, height: 10) : CGSize(width: 5, height: 2)
             let others = isRoomy ? taken.filter { !$0.contains(item.point) } : taken
             let clear = options.filter { offset in !others.contains { $0.intersects(box(offset).insetBy(dx: -air.width, dy: -air.height)) } }
             // Zuerst die Plätze, die oben und unten ganz im Freien liegen.
             let open = clear.filter { box($0).minY >= bounds.minY && box($0).maxY <= bounds.maxY } + clear
-            let inland = open.filter { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -edge.width, dy: -edge.height)) } }
+            let inland = open.filter { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } }
             let calm = inland.first { offset in !plumes.contains { covers($0, box(offset)) } }
-            let found: CGPoint? = calm ?? inland.first ?? (strict || isFramed ? nil : open.first)
+            let found: CGPoint? = calm ?? inland.first ?? (strict ? nil : open.first)
             guard let spot = found else { continue }
             result[item.id] = spot
             taken.append(box(spot))
         }
         return result
     }
-
-    /// Plätze rund um ein Zeichen, der beste zuerst: darunter, darüber, daneben, mit etwas Abstand daneben, um eine Grenzlinie zu
-    /// überspringen, zuletzt schräg.
-    private static func framedTries(down: CGFloat, side: CGFloat, beside: CGFloat, half: CGFloat) -> [CGPoint] {
-        let steps: [CGFloat] = [0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]
-        var result: [CGPoint] = steps.map { CGPoint(x: $0 * side, y: down) }
-        result += steps.map { CGPoint(x: $0 * side, y: -down - 4) }
-        for gap in [0, 9, 18] as [CGFloat] {
-            let far: CGFloat = beside + gap
-            for y in [0, half, -half] as [CGFloat] { result += [CGPoint(x: -far, y: y), CGPoint(x: far, y: y)] }
-        }
-        for more in [6, 12, 20, 28] as [CGFloat] {
-            let wide: CGFloat = side + more
-            for y in [down, -down - 4] as [CGFloat] { result += [CGPoint(x: -wide, y: y), CGPoint(x: wide, y: y)] }
-        }
-        for gap in [0, 9, 18] as [CGFloat] {
-            let far: CGFloat = beside + gap
-            for lift in [half + 8, half + 16] as [CGFloat] {
-                result += [CGPoint(x: -far, y: lift), CGPoint(x: far, y: lift), CGPoint(x: -far, y: -lift), CGPoint(x: far, y: -lift)]
-            }
-        }
-        return result
-    }
-
-    /// Liegt das Rechteck ganz im Feld? Ein Hundertstel Punkt Rundung zählt nicht.
-    private static func holds(_ bounds: CGRect, _ box: CGRect) -> Bool { bounds.insetBy(dx: -0.01, dy: -0.01).contains(box) }
 
     /// Namen für Kirrung, Suhle und Co. in der Übersicht: nur, wo ringsum nichts liegt, kein Zeichen, Name, keine Fahne und keine Grenze. Sonst fehlt der
     /// Eintrag und es bleibt beim Zeichen. `boxes`: alles, was schon auf der Karte steht, auch die Zeichen dieser Einrichtungen selbst.
