@@ -699,3 +699,7 @@
 "verdict.reached" = "Wymiar osiągnięty, bez okresu ochronnego";
 "result.short" = "Brakuje %@";
 "result.save.released" = "Zapisz jako wypuszczoną";
+"verdict.source.short" = "%@, stan na %@, bez gwarancji";
+"result.save.kept" = "Zapisz jako zatrzymaną";
+"result.fate.kept" = "Jednak zatrzymana?";
+"result.fate.released" = "Jednak wypuszczona?";

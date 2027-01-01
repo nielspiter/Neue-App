@@ -699,3 +699,7 @@
 "verdict.reached" = "Maat gehaald, geen gesloten tijd";
 "result.short" = "%@ te kort";
 "result.save.released" = "Noteer als teruggezet";
+"verdict.source.short" = "%@, stand %@, zonder garantie";
+"result.save.kept" = "Noteer als gehouden";
+"result.fate.kept" = "Toch gehouden?";
+"result.fate.released" = "Toch teruggezet?";

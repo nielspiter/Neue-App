@@ -699,3 +699,7 @@
 "verdict.reached" = "Talla alcanzada, sin veda";
 "result.short" = "%@ de menos";
 "result.save.released" = "Anotar como devuelto";
+"verdict.source.short" = "%@, a fecha de %@, sin garantía";
+"result.save.kept" = "Anotar como conservado";
+"result.fate.kept" = "¿Al final conservado?";
+"result.fate.released" = "¿Al final devuelto?";

@@ -64,8 +64,16 @@ struct CatchAnswer: Equatable {
         return T("result.short", CatchInsights.cm(least - value).glued)
     }
 
-    /// Passt der Knopf zum Urteil? Nur wenn der Fisch zurück muss und auch als zurückgesetzt eingetragen wird.
-    static func saveTitle(_ verdict: Verdict, released: Bool) -> String {
-        T(verdict.suggestsRelease && released ? "result.save.released" : "result.save.short")
+    /// Dürfen „Zurückgesetzt“ und „Entnommen“ gleichwertig nebeneinander stehen? Nicht, wenn der Fisch zurück muss, die Art noch offen ist
+    /// oder erst nachgemessen werden soll: Dann nennt der Knopf die richtige Handlung, das andere ist eine leise Zeile.
+    static func offersBoth(_ outcome: RuleOutcome, length: LengthInfo) -> Bool {
+        guard !outcome.verdict.suggestsRelease, outcome.verdict != .confirmSpecies else { return false }
+        return !CatchResultView.asksForSpecies(outcome) && !CatchResultView.asksForMeasure(outcome, length: length)
+    }
+
+    /// Ohne Umschalter sagt der Knopf, was eingetragen wird.
+    static func saveTitle(offersBoth: Bool, released: Bool) -> String {
+        guard !offersBoth else { return T("result.save.short") }
+        return T(released ? "result.save.released" : "result.save.kept")
     }
 }

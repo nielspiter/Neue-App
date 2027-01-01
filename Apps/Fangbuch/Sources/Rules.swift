@@ -102,6 +102,12 @@ struct RegionTable {
 
     func proof(for species: FishSpecies) -> RuleProof? { rules[species] == nil ? nil : proofs[species] }
 
+    /// Nur das Kürzel der Verordnung („AVBayFiG“) für die eine Zeile der Fangkarte; der volle Name steht auf dem Blatt zur Regel.
+    var shortSource: String {
+        let first = String(source.prefix { $0 != "," && $0 != " " })
+        return first == "Binnenfischereiordnung" ? "BiFischO" : first
+    }
+
     /// Quelle und Stand der Belege in einer Zeile.
     var coverageText: String {
         hasProofs ? T("rules.coverage", source, version, provenCount, rules.count) : T("rules.table.unproven", source)

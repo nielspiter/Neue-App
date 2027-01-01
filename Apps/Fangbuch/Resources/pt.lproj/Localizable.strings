@@ -699,3 +699,7 @@
 "verdict.reached" = "Tamanho atingido, sem defeso";
 "result.short" = "%@ a menos";
 "result.save.released" = "Registar como devolvido";
+"verdict.source.short" = "%@, em %@, sem garantia";
+"result.save.kept" = "Registar como guardado";
+"result.fate.kept" = "Afinal guardado?";
+"result.fate.released" = "Afinal devolvido?";

@@ -699,3 +699,7 @@
 "verdict.reached" = "Size reached, no closed season";
 "result.short" = "%@ too short";
 "result.save.released" = "Log as released";
+"verdict.source.short" = "%@, as of %@, no guarantee";
+"result.save.kept" = "Log as kept";
+"result.fate.kept" = "Kept after all?";
+"result.fate.released" = "Released after all?";

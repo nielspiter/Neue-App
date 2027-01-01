@@ -699,3 +699,7 @@
 "verdict.reached" = "Misura raggiunta, nessun divieto";
 "result.short" = "%@ in meno";
 "result.save.released" = "Annota come rilasciato";
+"verdict.source.short" = "%@, al %@, senza garanzia";
+"result.save.kept" = "Annota come tenuto";
+"result.fate.kept" = "Invece tenuto?";
+"result.fate.released" = "Invece rilasciato?";

@@ -528,6 +528,9 @@ enum FangFold {
     /// Höhe des Auslaufs über der Leiste, darin beginnt keine Zeile mehr.
     static let fade: CGFloat = 18
 
+    /// So viel leere Tippfläche einer Zeile (mindestens 44 hoch) darf in den Auslauf reichen, ihre Worte stehen darüber.
+    static let rowAir: CGFloat = 12
+
     /// So viel vom Text ist zu sehen: alles, oder nur die ganzen Zeilen über `fold`. `line` = ungefähre Zeilenhöhe.
     static func shown(top: CGFloat, height: CGFloat, line: CGFloat, fold: CGFloat) -> CGFloat {
         let room = fold - top
@@ -565,9 +568,11 @@ private struct WholeLines: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
     let size: CGFloat
     let isWhole: Bool
+    /// Auch bei üblicher Schrift (neue Gestaltung).
+    var always = false
 
     func body(content: Content) -> some View {
-        if typeSize.isAccessibilitySize, fold.isFinite {
+        if always || typeSize.isAccessibilitySize, fold.isFinite {
             let line = UIFont.systemFont(ofSize: FangStyle.bounded(size, UIFontMetrics(forTextStyle: .body).scaledValue(for: size))).lineHeight
             content.mask(alignment: .top) {
                 GeometryReader { geo in
@@ -584,10 +589,30 @@ private struct WholeLines: ViewModifier {
     }
 }
 
+private struct WholeRow: ViewModifier {
+    @Environment(\.fangFold) private var fold
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        content.mask(alignment: .top) {
+            GeometryReader { geo in
+                let frame = geo.frame(in: .named(FangFold.space))
+                let limit: CGFloat = fold + FangFold.rowAir
+                let shown: CGFloat = isOn && fold.isFinite ? FangFold.whole(top: frame.minY, height: frame.height, fold: limit) : frame.height
+                Rectangle().frame(height: shown)
+            }
+            .padding(.horizontal, -4)
+        }
+    }
+}
+
 extension View {
     /// Für Text in `FangStyle.font(size)`: zeigt über einer festen Leiste nur ganze Zeilen.
-    func wholeLines(_ size: CGFloat) -> some View { modifier(WholeLines(size: size, isWhole: false)) }
+    func wholeLines(_ size: CGFloat, always: Bool = false) -> some View { modifier(WholeLines(size: size, isWhole: false, always: always)) }
 
     /// Wie `wholeLines`, aber der Text erscheint erst, wenn er ganz über die Leiste passt: Nie endet er mitten im Satz.
-    func wholeText(_ size: CGFloat) -> some View { modifier(WholeLines(size: size, isWhole: true)) }
+    func wholeText(_ size: CGFloat, always: Bool = false) -> some View { modifier(WholeLines(size: size, isWhole: true, always: always)) }
+
+    /// Eine Zeile mit Tippfläche erscheint erst, wenn sie ganz über die feste Leiste passt, statt dort halb angeschnitten zu beginnen.
+    func wholeRow(_ isOn: Bool = true) -> some View { modifier(WholeRow(isOn: isOn)) }
 }

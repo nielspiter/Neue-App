@@ -21,6 +21,9 @@ struct VerdictText: Equatable {
     let checked: String?
     /// Der letzte Satz: verglichen am, noch nicht bestätigt oder ohne Gewähr. Er steht immer da.
     let source: String
+    /// Derselbe Satz in einer Zeile für die Fangkarte („AVBayFiG, Stand 30.12.2026, ohne Gewähr“); die Langfassung steht auf dem Blatt zur
+    /// Regel, einen Tipp entfernt. Wo nichts belegt ist, bleibt der Vorbehalt Wort für Wort.
+    let sourceShort: String
     /// `detail` erklärt das Urteil („Tippe auf den Namen …“) statt das Maß zu nennen: Dann gehört es direkt unter den Titel.
     let explains: Bool
     /// Kurze Antwort für die Fangkarte („Über dem Schonmaß“), so lang und so groß wie das Verbot; `nil` = der Titel ist schon kurz.
@@ -60,8 +63,10 @@ struct VerdictText: Equatable {
         explains = rule == nil || outcome.verdict == .confirmSpecies || outcome.verdict == .checkArea
         if let proof {
             source = T("verdict.checked", RulesTables.table(for: region)?.source ?? region.title, proof)
+            sourceShort = T("verdict.source.short", RulesTables.table(for: region)?.shortSource ?? region.title, proof)
         } else {
             source = rule == nil || isClub ? T("verdict.noGuarantee") : T("verdict.unproven", region.title)
+            sourceShort = source
         }
         var lines: [String] = []
         if let lookalike = outcome.lookalike { lines.append(T("verdict.lookalike", lookalike.title)) }
@@ -279,7 +284,7 @@ struct VerdictBlock: View {
 
     private var factsSpacing: CGFloat {
         guard part == .facts, !large else { return 2 }
-        if lead != nil { return FangScreen.bounds.height >= 700 ? 12 : 8 }
+        if lead != nil { return FangScreen.bounds.height >= 700 ? 12 : 6 }
         return FangScreen.bounds.height >= 700 ? 8 : 2
     }
 
@@ -349,11 +354,11 @@ struct VerdictBlock: View {
                         headline(20).lineLimit(1)
                         headline(20).fixedSize(horizontal: false, vertical: true)
                     }
+                    .padding(.trailing, inset)
                     signalLine
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.trailing, inset)
         }
     }
 
@@ -373,8 +378,10 @@ struct VerdictBlock: View {
         .wholeLines(24)
         .accessibilityLabel(shownHeadline)
         signalLine
-        words(text.source, 13, FangStyle.sub, .regular).wholeLines(13)
+        words(shownSource, 13, FangStyle.sub, .regular).wholeLines(13)
     }
+
+    private var shownSource: String { lead == nil ? text.source : text.sourceShort }
 
     private var shownHeadline: String { lead?.title ?? text.headline }
 
@@ -386,12 +393,27 @@ struct VerdictBlock: View {
     @ViewBuilder private var signalLine: some View {
         if let lead {
             ForEach(lead.lines, id: \.self) { words in
-                line(words, 15, weight: words == lead.strong ? .semibold : .regular)
+                // Das Kreuz endet neben der ersten Zeile, ab der zweiten ist die ganze Breite frei.
+                leadLine(words, weight: words == lead.strong ? .semibold : .regular)
+                    .padding(.trailing, words == lead.lines.first ? inset : 0)
             }
         } else if let under = text.under {
-            line(under, 15, weight: text.caveat == nil ? .regular : .semibold)
+            line(under, 15, weight: text.caveat == nil ? .regular : .semibold).padding(.trailing, inset)
         } else if text.explains, !text.detail.isEmpty {
-            line(text.detail, 15)
+            line(text.detail, 15).padding(.trailing, inset)
+        }
+    }
+
+    /// Fehlt auf dem kleinsten iPhone nur wenig, wird die Zeile einen Punkt kleiner, statt für ein Wort umzubrechen.
+    @ViewBuilder private func leadLine(_ words: String, weight: Font.Weight) -> some View {
+        if !large, FangScreen.bounds.height < 700 {
+            ViewThatFits(in: .horizontal) {
+                line(words, 15, weight: weight).lineLimit(1)
+                line(words, 14, weight: weight).lineLimit(1)
+                line(words, 15, weight: weight)
+            }
+        } else {
+            line(words, 15, weight: weight)
         }
     }
 
@@ -470,13 +492,32 @@ struct VerdictBlock: View {
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
-    /// Neue Gestaltung, drei Ränge: zuerst jede Warnung mit Zeichen, dann die Schonzeit halbfett, zuletzt klein und grau die Quelle. Sie wird
-    /// nicht eingeklappt: Woher die Auskunft kommt und „ohne Gewähr“ stehen immer offen da.
+    /// Neue Gestaltung, drei Ränge: zuerst jede Warnung mit Zeichen, dann die Schonzeit halbfett, zuletzt klein und grau die Quelle in
+    /// einer Zeile. Woher die Auskunft kommt und „ohne Gewähr“ stehen immer offen da, der volle Satz auf dem Blatt zur Regel.
     @ViewBuilder private func rankedFacts(_ lead: CatchAnswer) -> some View {
         ForEach(text.notes.filter { !lead.lines.contains($0) }, id: \.self) { warning($0) }
         if namesSize { line(text.detail, 15) }
         if let season = lead.season { line(season, 15, weight: .semibold) }
-        if large { sourceAndLink } else { flowing(nil, 13) }
+        if large { sourceAndLink } else { shortSourceLine }
+    }
+
+    /// Quelle und Weg zum Amt in einer Zeile; reicht die Breite nicht, einen Punkt kleiner, sonst bricht sie um.
+    private var shortSourceLine: some View {
+        ViewThatFits(in: .horizontal) {
+            sourceText(13).lineLimit(1)
+            sourceText(12).lineLimit(1)
+            sourceText(13).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+        }
+        .wholeText(13, always: true)
+    }
+
+    private func sourceText(_ size: CGFloat) -> Text {
+        let end: String = text.sourceShort.hasSuffix(".") ? " " : ". "
+        let origin: Text = Text(verbatim: text.sourceShort + end).foregroundColor(FangStyle.sub)
+        let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
+            .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
+        let whole: Text = origin + link
+        return whole.font(FangStyle.font(size))
     }
 
     private func warning(_ words: String) -> some View {
@@ -497,7 +538,7 @@ struct VerdictBlock: View {
     private func flowing(_ first: String?, _ size: CGFloat) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
         let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
-        let origin: Text = Text(verbatim: source + " ").foregroundColor(lead != nil ? FangStyle.sub : FangStyle.ink)
+        let origin: Text = Text(verbatim: source + " ").foregroundColor(FangStyle.ink)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
         let whole: Text = today + origin + link
@@ -530,7 +571,8 @@ struct VerdictBlock: View {
     }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink, weight: Font.Weight = .regular) -> some View {
-        self.words(words, size, color, weight).wholeLines(size)
+        // Unter dem Foto der neuen Gestaltung steht über der festen Leiste nie eine halbe Zeile.
+        self.words(words, size, color, weight).wholeLines(size, always: lead != nil && part == .facts)
     }
 
     private func words(_ words: String, _ size: CGFloat, _ color: Color, _ weight: Font.Weight) -> some View {

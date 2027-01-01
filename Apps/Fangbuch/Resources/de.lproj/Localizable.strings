@@ -699,3 +699,7 @@
 "verdict.reached" = "Maß erreicht, keine Schonzeit";
 "result.short" = "%@ zu kurz";
 "result.save.released" = "Als zurückgesetzt eintragen";
+"verdict.source.short" = "%@, Stand %@, ohne Gewähr";
+"result.save.kept" = "Als entnommen eintragen";
+"result.fate.kept" = "Doch entnommen?";
+"result.fate.released" = "Doch zurückgesetzt?";

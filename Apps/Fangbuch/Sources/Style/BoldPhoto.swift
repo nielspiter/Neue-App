@@ -8,7 +8,7 @@ enum BoldPhotoMath {
     /// Niedriger wird das Foto nie; reicht der Platz dann nicht, rollt die Seite.
     static let least: CGFloat = 200
     /// Auf dem kleinsten iPhone gibt es weiter nach, damit Gewässer und Verbleib über den beiden Knöpfen stehen.
-    static let leastSmall: CGFloat = 170
+    static let leastSmall: CGFloat = 156
     /// Bei einer Schätzung höchstens so hoch, wo der Platz reicht: Darunter führt der nächste Schritt.
     static let guessed: CGFloat = 298
 
@@ -68,7 +68,7 @@ enum BoldPhotoMath {
     }
 }
 
-/// Das Foto über die volle Breite, nur mit den Strichen an Maul und Schwanzende: Dort ist gemessen. Das Schonmaß steht in Worten in der
+/// Das Foto über die volle Breite, nur mit den Strichen an Maul und Schwanzende, unter dem Fisch verbunden: Dort ist gemessen. Das Schonmaß steht in Worten in der
 /// Antwort darüber. Es ist so hoch, dass die Worte darunter (`below`) ganz über den festen Knöpfen stehen.
 struct BoldHero: View {
     @Environment(\.fangFold) private var fold
@@ -76,6 +76,8 @@ struct BoldHero: View {
     let ends: FishEnds
     let info: LengthInfo
     let minSize: Double
+    /// So weit unter dem Fisch verbindet eine feine Linie beide Striche (`PhotoFrame.joinShare`).
+    let join: CGFloat
     let below: CGFloat
 
     var body: some View {
@@ -85,7 +87,7 @@ struct BoldHero: View {
         let frame = BoldPhotoMath.frame(image: image.size, ends: ends, box: CGSize(width: screen.width, height: height))
         // Das Foto selbst ist stumm, darum trägt die Hülle die Ansage.
         ZStack {
-            MeasuredPhoto(image: image, ends: ends, height: height, frame: frame)
+            MeasuredPhoto(image: image, ends: ends, height: height, frame: frame, join: join)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))

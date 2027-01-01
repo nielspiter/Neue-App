@@ -59,11 +59,40 @@ final class CatchAnswerTests: XCTestCase {
                           "aus einer Schätzung keine genaue Zahl")
     }
 
-    func testButtonFitsTheVerdict() {
-        for verdict in Verdict.allCases {
-            let key = verdict.suggestsRelease ? "result.save.released" : "result.save.short"
-            XCTAssertEqual(CatchAnswer.saveTitle(verdict, released: true), T(key))
-            XCTAssertEqual(CatchAnswer.saveTitle(verdict, released: false), T("result.save.short"), "entnommen heißt nie zurückgesetzt")
+    func testButtonSaysWhatIsLogged() {
+        XCTAssertEqual(CatchAnswer.saveTitle(offersBoth: false, released: true), T("result.save.released"))
+        XCTAssertEqual(CatchAnswer.saveTitle(offersBoth: false, released: false), T("result.save.kept"), "entnommen heißt nie zurückgesetzt")
+        for released in [true, false] { XCTAssertEqual(CatchAnswer.saveTitle(offersBoth: true, released: released), T("result.save.short")) }
+    }
+
+    private func offersBoth(_ date: Date, _ length: LengthInfo, confidence: String = "confirmed") -> Bool {
+        let outcome = RuleCheck.evaluate(species: .brown_trout, confidence: confidence, alternatives: [], region: .by, date: date, length: length)
+        return CatchAnswer.offersBoth(outcome, length: length)
+    }
+
+    /// Der Umschalter steht nur, wo nichts dagegen spricht: nicht bei Untermaß, Schonzeit, offener Art und knapper Länge.
+    func testSwitchOnlyWhereBothAreAllowed() {
+        let june = day(13, 6), november = day(10, 11)
+        XCTAssertTrue(offersBoth(june, .measured(52)))
+        XCTAssertTrue(offersBoth(june, .estimated(low: 49, mid: 52, high: 55)))
+        XCTAssertFalse(offersBoth(june, .measured(23)))
+        XCTAssertFalse(offersBoth(november, .measured(52)))
+        XCTAssertFalse(offersBoth(june, .estimated(low: 49, mid: 52, high: 55), confidence: "high"))
+        XCTAssertFalse(offersBoth(june, .estimated(low: 24, mid: 26, high: 28)))
+    }
+
+    /// Die kurze Quelle nennt Verordnung, Tag und „ohne Gewähr“; ohne Beleg bleibt der ganze Vorbehalt.
+    func testShortSourceKeepsTheReservation() {
+        let length = LengthInfo.measured(52), june = day(13, 6)
+        func text(_ species: FishSpecies) -> VerdictText {
+            let outcome = RuleCheck.evaluate(species: species, confidence: "confirmed", alternatives: [], region: .by, date: june, length: length)
+            return VerdictText(outcome: outcome, species: species, region: .by, length: length, date: june, now: june)
         }
+        let proven = text(.brown_trout)
+        XCTAssertEqual(proven.sourceShort, T("verdict.source.short", RulesTables.table(for: .by)?.shortSource ?? "", proven.checked ?? ""))
+        XCTAssertEqual(text(.eel).sourceShort, text(.eel).source)
+        XCTAssertEqual(RulesTables.bavaria.shortSource, "AVBayFiG")
+        XCTAssertEqual(RulesTables.lowerSaxony.shortSource, "BiFischO")
+        XCTAssertEqual(RulesTables.northRhineWestphalia.shortSource, "LFischVO")
     }
 }

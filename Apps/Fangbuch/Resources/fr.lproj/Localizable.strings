@@ -699,3 +699,7 @@
 "verdict.reached" = "Taille atteinte, pas de fermeture";
 "result.short" = "%@ de moins";
 "result.save.released" = "Noter comme relâché";
+"verdict.source.short" = "%@, état au %@, sans garantie";
+"result.save.kept" = "Noter comme gardé";
+"result.fate.kept" = "Gardé finalement ?";
+"result.fate.released" = "Relâché finalement ?";
