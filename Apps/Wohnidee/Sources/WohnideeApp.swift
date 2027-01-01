@@ -13,6 +13,7 @@ struct WohnideeApp: App {
     @AppStorage("core.stage") private var stage = 0
 
     init() {
+        OpenAppReminders.start()
         // Bildschirmfotos: `-shotStage 0` zeigt die Begrüßung, mit `-shotIntro YES` gleich die Frage danach.
         if UserDefaults.standard.string(forKey: "shotStage") == "0" {
             UserDefaults.standard.set(UserDefaults.standard.bool(forKey: "shotIntro"), forKey: EinstiegView.storageKey)
