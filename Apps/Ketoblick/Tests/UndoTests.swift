@@ -107,4 +107,12 @@ final class UndoTests: XCTestCase {
         XCTAssertTrue(csv.contains("\n2027-01-01T00:30:00;\"'=Käse \"\"mild\"\"\";"), csv)
         XCTAssertEqual(Array(KetoTable(csv: csv).data.prefix(3)), [0xEF, 0xBB, 0xBF], "Kennung für Umlaute in Excel")
     }
+
+    /// Mit Punkt machte ein deutsches Excel aus 12.5 g den 12. Mai.
+    func testNumbersFollowTheRegion() {
+        let csv = "a;b;c\n2027-01-01T00:30:00;12.5;\"Käse 3.5 %\";-0.4\nx;7.25"
+        XCTAssertEqual(KetoTable.localized(csv, locale: Locale(identifier: "de_DE")), "a;b;c\n2027-01-01T00:30:00;12,5;\"Käse 3.5 %\";-0,4\nx;7,25")
+        XCTAssertEqual(KetoTable.localized(csv, locale: Locale(identifier: "de_CH")), csv)
+        XCTAssertTrue(KetoTable.localized(csv, locale: Locale(identifier: "en_US")).contains(",12.5,"))
+    }
 }

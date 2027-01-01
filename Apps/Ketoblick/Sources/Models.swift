@@ -590,7 +590,13 @@ struct KetoTable: Transferable {
     let csv: String
 
     /// Mit UTF-8-Kennung am Anfang: Ohne sie zeigt Excel Umlaute als Zeichensalat.
-    var data: Data { Data(("\u{FEFF}" + TableRegion.adapted(csv)).utf8) }
+    var data: Data { Data(("\u{FEFF}" + Self.localized(csv)).utf8) }
+
+    /// Mit Dezimalkomma in der Region stehen auch die Zahlen mit Komma da: Aus „12.5“ machte ein deutsches Excel den 12. Mai.
+    static func localized(_ csv: String, locale: Locale = .current) -> String {
+        guard locale.decimalSeparator == "," else { return TableRegion.adapted(csv, locale: locale) }
+        return csv.replacingOccurrences(of: "(?<=;)(-?[0-9]+)\\.([0-9]+)(?=;|\n|$)", with: "$1,$2", options: .regularExpression)
+    }
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { table in table.data }
