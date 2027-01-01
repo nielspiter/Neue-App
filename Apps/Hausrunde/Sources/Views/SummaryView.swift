@@ -48,6 +48,10 @@ struct SummaryView: View {
     @State private var isUnsaved = false
     @State private var shareURL: URL?
     @State private var gpxURL: URL?
+    /// Bild oder GPX ließ sich nicht schreiben. Der Punkt zum Teilen bleibt dann stehen und sagt es.
+    @State private var shareFailed = false
+    @State private var gpxFailed = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selected: Int?
     /// `-shotSplits` nur für Bildschirmfotos.
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotSplits")
@@ -304,10 +308,12 @@ struct SummaryView: View {
         }
         .hrScreen()
         .task(id: pulsePlace) { await readPulse() }
-        .task(id: isNew) { if case .saved(let a) = mode { gpxURL = Export.gpx(a) } }
+        .task(id: isNew) { makeGPX() }
         .task(id: ShareCard.Facts(title: look.name ?? sport.title, moving: moving, gap: look.gap, gaps: look.gaps)) {
-            shareURL = points.count > 2 ? card(look).fileURL() : nil
+            makePicture()
         }
+        // Zurück aus den Einstellungen, vielleicht mit freiem Speicher: noch einmal versuchen.
+        .onChange(of: scenePhase) { _, phase in if phase == .active { retryFiles() } }
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) { discardButton }
         .saveAlert($isUnsaved)
@@ -488,15 +494,15 @@ struct SummaryView: View {
     /// Teilen, Löschen und bei gespeicherten Einheiten Schließen: kleine Symbole, damit unten nur ein Knopf steht.
     private var icons: some View {
         HStack(spacing: 0) {
-            if let shareURL, let gpxURL {
+            if shareURL != nil || shareFailed, gpxURL != nil || gpxFailed {
                 Menu {
-                    ShareLink(item: shareURL) { Label(T("share.image"), systemImage: "photo") }
-                    ShareLink(item: gpxURL) { Label(T("sum.gpx"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+                    shareItem(shareURL) { Label(T("share.image"), systemImage: "photo") }
+                    shareItem(gpxURL) { Label(T("sum.gpx"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
                 } label: { icon("square.and.arrow.up") }
                 .accessibilityLabel(T("share.image"))
                 .accessibilityHint(T("share.zone"))
-            } else if let shareURL {
-                ShareLink(item: shareURL) { icon("square.and.arrow.up") }
+            } else if shareURL != nil || shareFailed {
+                shareItem(shareURL) { icon("square.and.arrow.up") }
                     .accessibilityLabel(T("share.image"))
                     .accessibilityHint(T("share.zone"))
             }
@@ -508,6 +514,39 @@ struct SummaryView: View {
         }
         .buttonStyle(.plain)
         .padding(.trailing, -12)
+    }
+
+    /// Teilt die Datei; fehlt sie, weil sie sich nicht schreiben ließ, sagt Lapio das und versucht es noch einmal.
+    @ViewBuilder private func shareItem<Words: View>(_ url: URL?, @ViewBuilder label: () -> Words) -> some View {
+        if let url {
+            ShareLink(item: url, label: label)
+        } else {
+            Button {
+                retryFiles()
+                isUnsaved = true
+            } label: { label() }
+        }
+    }
+
+    private func makePicture() {
+        guard points.count > 2 else {
+            shareURL = nil
+            shareFailed = false
+            return
+        }
+        shareURL = card(look).fileURL()
+        shareFailed = shareURL == nil
+    }
+
+    private func makeGPX() {
+        guard case .saved(let activity) = mode else { return }
+        gpxURL = Export.gpx(activity)
+        gpxFailed = gpxURL == nil
+    }
+
+    private func retryFiles() {
+        if shareFailed { makePicture() }
+        if gpxFailed { makeGPX() }
     }
 
     private func icon(_ name: String) -> some View {

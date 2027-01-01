@@ -24,6 +24,9 @@ struct MeView: View {
     @State private var confirmDelete = false
     @State private var restoreNote: String?
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.scenePhase) private var scenePhase
+    /// Zählt hoch, wenn die Tabelle noch einmal geschrieben werden soll.
+    @State private var exportAttempt = 0
 
     var body: some View {
         NavigationStack {
@@ -112,10 +115,21 @@ struct MeView: View {
                 rowContent(T("me.bests"), detail: bestsLine)
             }
             .buttonStyle(.plain)
-            if !activities.isEmpty, let url = Export.csv(activities, routes: routes) {
+            if !activities.isEmpty {
                 Hairline()
-                ShareLink(item: url) { rowContent(T("me.export"), detail: T("me.export.detail")) }
-                    .buttonStyle(.plain)
+                if let url = exportFile(attempt: exportAttempt) {
+                    ShareLink(item: url) { rowContent(T("me.export"), detail: T("me.export.detail")) }
+                        .buttonStyle(.plain)
+                } else {
+                    // Ließ sich nicht schreiben: Die Zeile bleibt stehen und sagt, was zu tun ist, statt still zu fehlen.
+                    Button {
+                        exportAttempt += 1
+                        SaveNotice.shared.isShown = true
+                    } label: { rowContent(T("me.export"), detail: T("me.export.detail")) }
+                        .buttonStyle(.plain)
+                        // Zurück aus den Einstellungen, vielleicht mit freiem Speicher: noch einmal versuchen.
+                        .onChange(of: scenePhase) { _, phase in if phase == .active { exportAttempt += 1 } }
+                }
             }
             if HealthLink.isAvailable {
                 Hairline()
@@ -141,6 +155,8 @@ struct MeView: View {
             Hairline()
         }
     }
+
+    private func exportFile(attempt: Int) -> URL? { Export.csv(activities, routes: routes) }
 
     private var lookChoice: some View {
         let items: [(id: String, title: String)] = LookVariant.allCases.map { (id: $0.rawValue, title: $0.title) }
