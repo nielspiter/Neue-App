@@ -468,3 +468,13 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Strenge Noten nach Nachbesserung: MedizinWissen 7,45 (vorher 5,85), Wiederwert 7,45 (6,5), Formwerk 7,0 (6,65), Nachgefragt 7,35, Leichtraum 7,55, Restlos 7,35, Wohnidee 7,25, Wortfang 7,65, Bauchgefuehl 6,9. Ergebnis: gezielte Nachbesserung der von zwei Prüfern gemeinsam genannten Mängel bringt 0,1 bis 1,6 Punkte.
 - Häufigster gemeinsamer Mangel: Auf dem iPhone SE klebt der Titel an der Statusleiste (mindestens 10 bis 20 Punkt Luft lassen). Zweithäufigster: fester Knopf schneidet die letzte Zeile an.
 - Runde 33 (ungetestet): Bauchgefuehl, Formwerk, Wohnidee, Leichtraum, Wiederwert.
+
+## Nachtrag 1.1.2027, 4:10 Uhr Wien
+
+- Blindvergleich r27 am Gerät (neu:heute, je 3:0): Startbahn 7,7:6,8, Entdeckerfuchs 7,5:6,9, Preiswacht 7,4:7,1, Schaltpult 7,4:7,2, Heimtunnel 7,2:6,4. Jetzt 36 Apps mit gewonnener neuer Seite.
+- Strenge Noten (zwei Prüfer): Startbahn 7,65, Boerse 7,65, Schaltpult 7,55, Preiswacht, Heimtunnel, Laechelcheck je 7,35, Blattkunde 7,35, Entdeckerfuchs 7,3, Haarbild 7,2, Spurenfrei 7,15, Wandklar 7,05, Autolupe 6,95, Rasenrat 6,9, Lichtung 6,75 (bisherige Fassung), Menuewahl 6,65. Prüfer schwanken: Blattkunde, Wandklar, Autolupe und Menuewahl liegen trotz Nachbesserung unter der Note von 1:35 Uhr.
+- Befördert (0 Fehler): Heimtunnel, Schaltpult, Boerse, Laechelcheck, Spurenfrei, Haarbild, Entdeckerfuchs, Startbahn, Preiswacht, Menuewahl, Blattkunde, Lichtung, Rotstift, Kartenwert, Pfotencheck, Wandklar, Rasenrat, Wortlaut.
+- **Absturz Lichtung geklärt:** nur im Beispielzustand „tinyAreas“. Zeile `base?.x = Array((base?.x ?? []).suffix(1))` greift gleichzeitig lesend und schreibend auf dieselbe Eigenschaft zu, Swift beendet die App. Lehre: bei `@Observable` erst in eine Konstante lesen, dann schreiben. Hochladen erst, wenn Runde 34 das Foto 02-start auf dem Air zeigt.
+- Autolupe baute nicht (`WholeWords` doppelt vergeben), umbenannt.
+- Rasenrat: Ein Test übersprang sich immer (`XCTSkip`), prüft jetzt wirklich. Nach „skipped“ im Protokoll suchen.
+- Nachgebessert, UNGETESTET: Runde 34 Entdeckerfuchs, Startbahn, Preiswacht, Spurenfrei, Haarbild, Lichtung, Autolupe, Blattkunde, Menuewahl; Runde 35 Wandklar, Rasenrat.
