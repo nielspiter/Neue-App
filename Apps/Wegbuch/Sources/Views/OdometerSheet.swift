@@ -63,6 +63,7 @@ struct OdometerSheet: View {
                 }
             }
         }
+        .onDisappear { if failed { store.clearError() } }
         .sheet(isPresented: $pickingDay) {
             DaySheet(title: T("setup.readAt"), date: date, limits: Date(timeIntervalSince1970: 0)...WegClock.now) { date = $0 }
         }
@@ -134,6 +135,7 @@ struct RecordSheet: View {
             shown = store.running
             odoStart = store.running?.odoStart
         }
+        .onDisappear { if failed { store.clearError() } }
         .alert(T("record.cancel.title"), isPresented: $confirmCancel) {
             Button(T("record.cancel"), role: .destructive) {
                 store.cancelRecording()
@@ -267,6 +269,7 @@ struct SplitTripView: View {
                 .buttonStyle(WegButtonStyle(kind: valid ? .main : .waiting))
                 .disabled(!valid)
         }
+        .onDisappear { if failed { store.clearError() } }
     }
 
     private func save() {

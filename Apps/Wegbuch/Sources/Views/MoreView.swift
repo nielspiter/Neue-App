@@ -435,13 +435,15 @@ struct VehiclesView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Vehicle?
+    /// Fehlerstand beim Öffnen: Ältere Meldungen gehören nicht hierher.
+    @State private var errorsBefore: Int?
 
     var body: some View {
         WegPage(T("more.vehicles"), lead: .back, onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(store.vehicles) { vehicle in row(vehicle) }
                 // „Wieder nutzen“ steht auch im Buch; ließ es sich dort nicht festhalten, bleibt das Fahrzeug stillgelegt.
-                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.top, 10) }
+                if let error = store.error(since: errorsBefore) { Text(error).wegNote(W.danger).padding(.top, 10) }
                 Text(T("vehicle.footer")).wegNote().padding(.top, 14)
             }
             .wegMargin()
@@ -450,6 +452,7 @@ struct VehiclesView: View {
             Button(T("vehicle.add")) { editing = Vehicle(name: "", plate: "") }
                 .buttonStyle(WegButtonStyle(kind: .soft))
         }
+        .onAppear { errorsBefore = store.errorCount }
         .sheet(item: $editing) { vehicle in
             VehicleForm(vehicle: vehicle)
         }
@@ -525,6 +528,7 @@ struct VehicleForm: View {
             .buttonStyle(WegButtonStyle(kind: nameless ? .waiting : .main))
             .disabled(nameless)
         }
+        .onDisappear { if failed { store.clearError() } }
     }
 }
 
@@ -566,6 +570,7 @@ struct ReadingForm: View {
     @State private var reason = ""
     @State private var confirmDelete = false
     @State private var pickingDay = false
+    @State private var failed = false
 
     init(line: ReadingLine) {
         self.line = line
@@ -593,7 +598,7 @@ struct ReadingForm: View {
                     WegTextInput(title: T("editor.changeReason"), text: $reason)
                 }
                 Text(T("editor.changeReason.footer")).wegNote().padding(.top, 10)
-                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.top, 10) }
+                if failed { Text(store.lastError ?? T("error.save")).wegNote(W.danger).padding(.top, 10) }
                 WegTextButton(title: T("readings.delete"), ink: W.danger) { confirmDelete = true }
                     .padding(.top, 14)
             }
@@ -604,6 +609,7 @@ struct ReadingForm: View {
                 .buttonStyle(WegButtonStyle(kind: waiting == nil ? .main : .waiting))
                 .disabled(waiting != nil)
         }
+        .onDisappear { if failed { store.clearError() } }
         .sheet(isPresented: $pickingDay) {
             DaySheet(title: T("setup.readAt"), date: date, limits: Date(timeIntervalSince1970: 0)...max(WegClock.now, date)) { date = $0 }
         }
@@ -620,14 +626,14 @@ struct ReadingForm: View {
         var next = line.reading
         next.value = value
         next.time = date.timeIntervalSince1970
-        if store.correctReading(line, to: next, reason: reason.trimmed) { dismiss() }
+        if store.correctReading(line, to: next, reason: reason.trimmed) { dismiss() } else { failed = true }
     }
 
     private func remove() {
         var next = line.reading
         next.deleted = true
         let note = reason.trimmed.isEmpty ? T("reason.deleted") : reason.trimmed
-        if store.correctReading(line, to: next, reason: note) { dismiss() }
+        if store.correctReading(line, to: next, reason: note) { dismiss() } else { failed = true }
     }
 }
 

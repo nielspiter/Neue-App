@@ -1133,8 +1133,15 @@ final class WegbuchTests: XCTestCase {
         let hash = store.headHash
         try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
 
+        let before = store.errorCount
         XCTAssertFalse(store.restore(backup))
         XCTAssertEqual(store.lastError, T("error.save"))
+        // Eine offene Seite zeigt den neuen Fehler, eine später geöffnete nicht; nach dem Schließen des Blatts ist er weg.
+        XCTAssertEqual(store.error(since: before), T("error.save"))
+        XCTAssertNil(store.error(since: store.errorCount))
+        XCTAssertNil(store.error(since: nil))
+        store.clearError()
+        XCTAssertNil(store.error(since: before))
         XCTAssertEqual(store.headHash, hash)
         XCTAssertFalse(store.deleteAll())
         XCTAssertTrue(store.deleteFailed)

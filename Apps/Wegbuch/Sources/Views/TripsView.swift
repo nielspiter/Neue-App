@@ -401,6 +401,8 @@ struct TripDetailView: View {
     @Binding var sheet: Sheet?
     /// Gerechneter Stand, der gerade als abgelesen bestätigt wird.
     @State private var confirming: Double?
+    /// Fehlerstand beim Öffnen: Ältere Meldungen gehören nicht hierher.
+    @State private var errorsBefore: Int?
 
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
@@ -437,6 +439,7 @@ struct TripDetailView: View {
             }
             .wegMargin()
         }
+        .onAppear { errorsBefore = store.errorCount }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -458,7 +461,7 @@ struct TripDetailView: View {
                 MeasureCheckButton(trip: trip)
                 confirmStands(trip)
                 // Ließ sich eine Bestätigung nicht ins Buch schreiben.
-                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.vertical, 8) }
+                if let error = store.error(since: errorsBefore) { Text(error).wegNote(W.danger).padding(.vertical, 8) }
             }
             if byLocation { WegLine(T("field.km.gps"), TripText.km(trip)) }
             WegLine(T("field.purpose"), trip.deleted ? T("trip.deleted") : trip.purpose.map { T($0.titleKey) } ?? T("report.open"))

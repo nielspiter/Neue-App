@@ -22,6 +22,8 @@ final class LogbookStore {
     private(set) var running: Trip?
     /// Letzter Fehler beim Speichern (z. B. Kette gebrochen).
     private(set) var lastError: String?
+    /// Zählt jeden Fehler. Damit zeigt eine Seite nur, was seit ihrem Öffnen geschah (`error(since:)`).
+    private(set) var errorCount = 0
     /// „Alle Daten löschen“ ist gescheitert. Der Kern wechselt danach zur Begrüßung, darum meldet es `WegbuchApp`.
     var deleteFailed = false
     /// Zeitpunkt der letzten exportierten Datensicherung (nur hier vermerkt; wo die Datei liegt, weiß die App nicht).
@@ -250,11 +252,11 @@ final class LogbookStore {
     func restore(_ backup: BookBackup, now: Date = WegClock.now) -> Bool {
         // Eine laufende Aufzeichnung gehört zum jetzigen Buch: erst beenden, sonst ginge sie still verloren.
         guard running == nil else {
-            lastError = T("backup.restore.running")
+            fail(T("backup.restore.running"))
             return false
         }
         guard !backup.vehicles.isEmpty else {
-            lastError = T("backup.restore.bad")
+            fail(T("backup.restore.bad"))
             return false
         }
         let event = BookEvent(backupTime: backup.created, replacedEntries: book.chain.entries.count, replacedHash: book.headHash)
@@ -264,10 +266,10 @@ final class LogbookStore {
             _ = try next.append(Self.payload(BookItem.event(event)), at: now)
             try book.restore(next)
         } catch is SealedChain.Problem {
-            lastError = T("backup.restore.bad")
+            fail(T("backup.restore.bad"))
             return false
         } catch {
-            lastError = T("error.save")
+            fail(T("error.save"))
             return false
         }
         pendingTask?.cancel()
@@ -754,14 +756,25 @@ final class LogbookStore {
             planReminders()
             return true
         } catch is SealedChain.Problem {
-            lastError = T("error.chain")
+            fail(T("error.chain"))
         } catch {
-            lastError = T("error.save")
+            fail(T("error.save"))
         }
         return false
     }
 
+    private func fail(_ text: String) {
+        lastError = text
+        errorCount += 1
+    }
+
     func clearError() { lastError = nil }
+
+    /// Der letzte Fehler, wenn er nach `count` entstand. Ein älterer gehört zu einer anderen Seite.
+    func error(since count: Int?) -> String? {
+        guard let count, errorCount > count else { return nil }
+        return lastError
+    }
 
     private func reload() {
         items = book.current(BookItem.self)
