@@ -182,8 +182,11 @@ final class LibraryStore {
             rederive()
         case "tinyAreas":
             // Fast alles sind Serien; Duplikate und alte Screenshots sind winzig.
-            base?.duplicates = Array((base?.duplicates ?? []).suffix(1))
-            base?.oldScreenshots = Array((base?.oldScreenshots ?? []).prefix(2))
+            // Erst lesen, dann schreiben: Beides in einer Zeile wäre ein gleichzeitiger Zugriff und beendet die App.
+            let lastDuplicate = Array((base?.duplicates ?? []).suffix(1))
+            let twoScreenshots = Array((base?.oldScreenshots ?? []).prefix(2))
+            base?.duplicates = lastDuplicate
+            base?.oldScreenshots = twoScreenshots
             rederive()
         case "onlyVideos":
             base?.expired = []
