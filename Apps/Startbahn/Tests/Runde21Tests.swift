@@ -213,6 +213,7 @@ final class Runde21Tests: XCTestCase {
         XCTAssertTrue(german.contains(";OS111;VIE;FRA;"), german)
         XCTAssertTrue(german.contains(";85;\"A320\r\nneo\";\"12A; Fenster, \"\"vorn\"\"\";"), german)
         let american = LogbookStats.csv([f], locale: Locale(identifier: "en_US"))
+        XCTAssertTrue(LogbookStats.csv([f], locale: Locale(identifier: "de_CH")).hasPrefix("date;flight"), "Schweiz: Excel trennt mit Semikolon")
         XCTAssertTrue(american.hasPrefix("date,flight,from,to,"), american)
         XCTAssertTrue(american.contains(",OS111,VIE,FRA,"), american)
         XCTAssertTrue(american.contains(",\"12A; Fenster, \"\"vorn\"\"\","), american)

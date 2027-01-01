@@ -196,7 +196,9 @@ struct LogbookStats: Equatable {
     /// Tabelle zum Teilen (UTF-8). Zeiten in UTC, damit sie eindeutig sind.
     /// Mit Dezimalkomma trennt das Semikolon, sonst das Komma: So öffnet Excel die Tabelle in der jeweiligen Region in Spalten.
     static func csv(_ flights: [Flight], locale: Locale = .current) -> String {
-        let separator: Character = locale.decimalSeparator == "," ? ";" : ","
+        // Schweiz und Liechtenstein: Dezimalpunkt, aber Excel trennt dort mit Semikolon.
+        let isSwiss: Bool = ["CH", "LI"].contains(locale.region?.identifier ?? "")
+        let separator: Character = locale.decimalSeparator == "," || isSwiss ? ";" : ","
         let iso = ISO8601DateFormatter()
         /// Flugtag am Abflugort, wie er auf der Buchung steht.
         func localDay(_ f: Flight) -> String {
