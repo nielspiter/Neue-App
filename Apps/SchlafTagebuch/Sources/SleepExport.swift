@@ -100,6 +100,6 @@ enum NightTable {
 
     static func file(_ nights: [Night]) -> URL? {
         // Mit Kennzeichen am Anfang, damit Excel Umlaute richtig liest.
-        ShareFiles.write(Data("\u{FEFF}".utf8) + Data(csv(nights).utf8), name: "Tintono.csv")
+        ShareFiles.write(Data("\u{FEFF}".utf8) + Data(TableRegion.adapted(csv(nights)).utf8), name: "Tintono.csv")
     }
 }
