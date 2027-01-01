@@ -11644,5 +11644,28 @@
    "quality",
    "size"
   ]
+ },
+ "habgut-sofa-nah": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1636,
+   "input_tokens_details": {
+    "image_tokens": 1505,
+    "text_tokens": 131
+   },
+   "output_tokens": 1132,
+   "output_tokens_details": {
+    "image_tokens": 1132,
+    "text_tokens": 0
+   },
+   "total_tokens": 2768
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
