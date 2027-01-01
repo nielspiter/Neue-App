@@ -22,3 +22,5 @@ Die Punkte 1 und 2 liegen als Änderung an `OnboardingFlow.swift`, `TextLanguage
 - Gemeinsamer Empfänger für Erinnerungen bei offener App (heute baut ihn jede App selbst).
 - „Alle Daten löschen“: bei Fehlschlag den Fragebogen nicht zurücksetzen (gilt weiter).
 - Gemeinsamer CSV-Baustein (Trennzeichen nach Region, Formelschutz) und gemeinsame Meldung, wenn Teilen oder Sichern scheitert.
+
+- **Löschen fehlgeschlagen (1.1.2027):** `CoreSettingsView` (Zeile 75–78) ruft nach `onDeleteAllData()` immer `resetOnboarding()` auf, auch wenn das Löschen in der App gescheitert ist. Dann erscheint der Einstieg, obwohl die Daten noch da sind, und die Meldung geht verloren. Wunsch: `onDeleteAllData` gibt zurück, ob es gelungen ist. Betrifft u. a. Ketoblick, Blattkunde, Bauchgefuehl; selten (nur wenn das Speichern scheitert).

@@ -600,3 +600,14 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Berichtigung:** 55 Testversionen heute, nicht 56. Hausakte und Wegbuch hatte GitHub verworfen, Restitu war zuletzt am 31.12. oben. Alle drei sind neu angestoßen.
 - **Strenge Noten (zwei Prüfer):** LimitBell 7,2, Rondaro 7,3, VentoMap 7,25, Folenda 7,25, Quedo 7,6, Habgut 6,75.
 - **Danach umgebaut, noch im Test (Runde 110):** Habgut vergleicht mit zwei großen Bildern statt zwei winzigen; LimitBell hat gleich breite Balken und die Tage darunter; Quedo nimmt die Namen aus dem Diagramm, ein Punkt verbindet Tag und Eintrag; VentoMap zeigt unpassende Sitze nur noch als kleines Kreuz, solange einer passt.
+
+## Nachtrag 1.1.2027, 21:30 Uhr Wien: unabhängige Nachprüfung am Programmtext
+- **Verfahren:** frischer Prüfer je zwei Apps, der nicht mitgebaut hat; er versucht die Korrekturen vom 31.12. und 1.1. zu widerlegen und liest Hauptfunktion, Löschen und Kauf nach. 30 von 59 Apps sind durch: die zehn wichtigsten, dazu Boerse, Restitu, Zyklus, Ketoblick, Spurenfrei, Menuewahl, Nachgefragt, Hausakte, Monatsrest, Pendelplan, Gruenteller, Zutatenklar, Bauchgefuehl, Rezeptheft, Blattkunde, Pfotencheck, Briefklar, Wegbuch, Haarbild, Autolupe.
+- **Nicht bestanden und behoben (Test läuft, Zweige claude/pruef2-<app>):** Tabelle nach Region trennte in der Schweiz falsch (21 Apps; Excel nimmt dort trotz Dezimalpunkt das Semikolon) und ließ „1,50“ bei Region USA stehen. Fangbuch: beschädigte Sicherung bekam die falsche Meldung. Zutatenklar: unbekannte E-Nummer in „Salz (E630)“ galt als passend.
+- **Ältere Fehler, dabei gefunden und behoben:**
+  - Hoch, Menuewahl: „Kiwi und Mango“ blieb ein Eintrag, der Satz fürs Personal nannte nur Kiwi. Dazu fanden eigene Allergien „Trüffelöl“ und „Zuckermais“ nicht.
+  - Hoch, Gruenteller: „Haferflocken Milch“ ohne Komma löste keine Vegan-Frage aus.
+  - Mittel: Autolupe ließ alle Leuchten-Hinweise weg, sobald eine Leuchte auch Fund war. Rezeptheft zählte „flour (GF)“ mit „flour“ zusammen. Ketoblick schrieb 12.5 in deutsche Tabellen (Excel zeigt den 12. Mai). 16 Apps zeigten die Erinnerung vor Ende der Probezeit nicht, wenn die App offen war.
+  - Klein: Haarbild, Wegbuch, Fangbuch (gelöschter Fang beim Wetterladen), Boerse (Hinweis, dass Aktienverluste steuerlich nur gegen Aktiengewinne zählen).
+- **Lehre für neue Apps:** Aufgezählte Eingaben immer auch an „und/oder“, „/“, „&“ trennen. Erklärt ein Wörterbuch nur einen Teil einer Eingabe, den Wortlaut stehen lassen. Jede App braucht einen Mitteilungs-Delegaten.
+- **Nicht geändert:** Monatsrest setzt beim Löschen aller Daten auch den Zähler der Gratis-Bons zurück (klein, so belassen: Löschen heißt alles löschen).
