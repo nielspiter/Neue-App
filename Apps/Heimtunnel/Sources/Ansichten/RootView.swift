@@ -121,6 +121,10 @@ struct RootView: View {
             guard !Task.isCancelled else { return }
             await neuPruefen()
         }
+        // Ebenso endet eine Pause mit Zeitwahl, während die App offen ist.
+        .task(id: tunnel.pauseBis) {
+            await tunnel.pauseAbwarten { plus.hatPlus ? daten.autoSchutz : nil }
+        }
         .onAppear {
             // Startargumente für Bildschirmfotos: -startTab check|homes|diary|profile, -showPaywall YES, -showSetup YES.
             // „check“ öffnet die WLAN-Prüfung innerhalb von „Unterwegs“.

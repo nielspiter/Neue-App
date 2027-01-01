@@ -215,14 +215,17 @@ extension Tagebuch {
         let f = ISO8601DateFormatter()
         var zeilen = [kopf.map(Self.zelle).joined(separator: ";")]
         for e in eintraege {
-            let minuten = e.dauerUnbekannt == true ? "" : String(Int((e.dauer / 60).rounded()))
+            let minuten = e.dauerUnbekannt == true ? "" : String(e.minuten)
             zeilen.append([f.string(from: e.beginn), e.wlanName ?? ohneWLAN, minuten, e.geschuetzt ? ja : nein]
                 .map(Self.zelle).joined(separator: ";"))
         }
         return zeilen.joined(separator: "\n") + "\n"
     }
 
-    private static func zelle(_ s: String) -> String {
+    /// Ein WLAN darf jeder nennen, wie er will: Was wie eine Formel beginnt, bleibt in der Tabelle Text.
+    private static func zelle(_ roh: String) -> String {
+        let formel = roh.first.map { "=+-@".contains($0) } ?? false
+        let s = formel ? "'" + roh : roh
         if s.contains(";") || s.contains("\"") || s.contains("\n") {
             return "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }

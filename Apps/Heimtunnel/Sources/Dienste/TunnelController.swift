@@ -560,6 +560,14 @@ final class TunnelController: ObservableObject {
         await regelnEinschalten(e)
     }
 
+    /// Bleibt die App offen, endet die Pause auch ohne neues Öffnen. Der Auto-Schutz wird erst am Ende gelesen: So gilt der neueste Stand.
+    func pauseAbwarten(autoSchutz: @MainActor () -> AutoSchutzEinstellungen?) async {
+        guard let rest = pauseBis?.timeIntervalSinceNow else { return }
+        if rest > 0 { try? await Task.sleep(nanoseconds: UInt64((rest + 0.2) * 1_000_000_000)) }
+        guard !Task.isCancelled else { return }
+        await pauseBeendenWennVorbei(autoSchutz: autoSchutz())
+    }
+
     /// „Pause beenden“ unter „Ich“: Der Auto-Schutz greift wieder. Einen Tunnel startet danach iOS, wo es nötig ist.
     func pauseBeenden(autoSchutz: AutoSchutzEinstellungen?) async {
         guard autoPausiert, let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }

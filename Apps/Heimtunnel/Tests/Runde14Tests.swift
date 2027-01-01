@@ -2,6 +2,7 @@ import XCTest
 import SwiftUI
 import Combine
 import NetworkExtension
+import UserNotifications
 @testable import Heimtunnel
 
 /// Runde 13: Funktionsprüfung N1 bis N5 und Gestaltung E1 bis E4.
@@ -169,6 +170,28 @@ final class Runde14Tests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(tunnel.pauseBis).timeIntervalSince(ende), 0, accuracy: 1)
         XCTAssertEqual(vpn.gestartet, 0)
         XCTAssertNil(tunnel.fehlerKey)
+    }
+
+    /// Die App bleibt offen, bis die gewählte Zeit um ist: Der Auto-Schutz greift dann von selbst wieder.
+    func testDiePauseEndetAuchBeiOffenerApp() async {
+        UserDefaults.standard.set(Date(timeIntervalSinceNow: 1.5), forKey: AutoPause.speicherSchluessel)
+        let vpn = IOSVPN(wien)
+        vpn.regeln = AutoSchutzRegeln.regeln(auto)
+        let tunnel = await neuerTunnel(vpn)
+        XCTAssertTrue(tunnel.autoPausiert)
+        let einstellungen = auto
+        await tunnel.pauseAbwarten { einstellungen }
+        XCTAssertTrue(vpn.auto)
+        XCTAssertFalse(tunnel.autoPausiert)
+        XCTAssertNil(tunnel.pauseBis)
+    }
+
+    func testMitteilungenKommenAuchBeiOffenerApp() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OffeneAppMitteilungen.shared)
+        XCTAssertTrue(OffeneAppMitteilungen.zeigt(HeimErinnerung.mitteilungsID).contains(.banner))
+        XCTAssertTrue(OffeneAppMitteilungen.zeigt(Ausfallmeldung.kennung).contains(.banner))
+        XCTAssertTrue(OffeneAppMitteilungen.zeigt(AutoPause.mitteilungsID).isEmpty)
+        XCTAssertTrue(OffeneAppMitteilungen.zeigt(AnmeldeAusnahme.mitteilungsID).isEmpty)
     }
 
     // MARK: N3

@@ -362,8 +362,23 @@ final class StatuslampenLogikTests: XCTestCase {
         let zeilen = csv.split(separator: "\n").map(String.init)
         XCTAssertEqual(zeilen.count, 4)
         XCTAssertEqual(zeilen[0], "Beginn;WLAN;Minuten;Mit Tunnel")
-        XCTAssertEqual(zeilen[1], "1970-01-01T00:02:00Z;Mobilfunk;2;ja")
+        XCTAssertEqual(zeilen[1], "1970-01-01T00:02:00Z;Mobilfunk;1;ja", "dieselben Minuten wie im Tagebuch")
         XCTAssertEqual(zeilen[3], "1970-01-01T00:00:00Z;\"Café; Ecke\";30;ja")
+    }
+
+    func testTabelleZeigtDieMinutenDerListeUndKeineFormeln() {
+        let beginn = Date(timeIntervalSince1970: 0)
+        for (dauer, minuten) in [(2_740.0, "45"), (20.0, "1")] {
+            let e = TagebuchEintrag(beginn: beginn, wlanName: "Café", dauer: dauer, geschuetzt: true)
+            XCTAssertEqual(String(e.minuten), minuten)
+            let csv = Tagebuch(eintraege: [e]).tabelle(kopf: ["K"], ja: "ja", nein: "nein", ohneWLAN: "-")
+            XCTAssertEqual(csv, "K\n1970-01-01T00:00:00Z;Café;\(minuten);ja\n")
+        }
+        for name in ["=1+1", "+49", "-frei", "@cafe"] {
+            let e = TagebuchEintrag(beginn: beginn, wlanName: name, dauer: 60, geschuetzt: true)
+            let csv = Tagebuch(eintraege: [e]).tabelle(kopf: ["K"], ja: "ja", nein: "nein", ohneWLAN: "Mobilfunk")
+            XCTAssertEqual(csv, "K\n1970-01-01T00:00:00Z;'\(name);1;ja\n")
+        }
     }
 }
 
