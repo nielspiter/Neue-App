@@ -106,6 +106,7 @@ struct ProfileView: View {
             try context.save()
         }) else { return false }
         Prefs.reset(defaults)
+        LogbookFile.remove()
         return true
     }
 

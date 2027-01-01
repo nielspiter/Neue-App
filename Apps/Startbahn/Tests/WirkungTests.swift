@@ -374,7 +374,9 @@ final class WirkungTests: XCTestCase {
         defer { store.removePersistentDomain(forName: suite) }
         let keys = [AppLang.key, Prefs.remindersKey, Prefs.appearanceKey]
         for key in keys { store.set("x", forKey: key) }
+        try LogbookFile(csv: "x").data.write(to: LogbookFile.url)
         ProfileView.erase(container.mainContext, defaults: store)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: LogbookFile.url.path), "die geteilte Tabelle enthält alle Flüge")
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Flight>()), 0)
         for key in keys { XCTAssertNil(store.object(forKey: key), key) }
     }

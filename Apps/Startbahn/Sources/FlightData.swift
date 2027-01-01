@@ -228,15 +228,18 @@ struct LogbookStats: Equatable {
 /// Das Logbuch als Datei: Als bloßer Text geteilt, öffnete ihn keine Tabelle. Mit Kennung am Anfang, damit Excel Umlaute richtig liest.
 struct LogbookFile: Transferable {
     let csv: String
+    static var url: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Avinota.csv") }
     var data: Data { Data(("\u{FEFF}" + csv).utf8) }
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { file in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Avinota.csv")
-            try file.data.write(to: url, options: .atomic)
-            return SentTransferredFile(url)
+            try file.data.write(to: Self.url, options: .atomic)
+            return SentTransferredFile(Self.url)
         }
     }
+
+    /// Die zuletzt geteilte Datei enthält alle Flüge.
+    static func remove() { try? FileManager.default.removeItem(at: url) }
 }
 
 extension Flight {
