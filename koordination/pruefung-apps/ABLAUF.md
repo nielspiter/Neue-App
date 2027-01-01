@@ -486,3 +486,13 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Neu eingebaut, UNGETESTET: Notenpult (Pult mit Notenzeile), Fangbuch (Ergebnis nach dem Foto, Balken Schonmaß; Bestätigen immer über das Art-Blatt, dort steht „kennt nicht alle geschützten Arten“), Wortlaut (Zusammenfassung), JagdKarte (Karte mit bekanntem Wind). Runden 36 bis 39.
 - Befördert (0 Fehler): Laechelcheck, Fundwert, Hausrunde, Leichtraum, Formwerk, Bauchgefuehl, Wiederwert, Zutatenklar, Stilfaden.
 - Zum Gegenlesen: neuer Schutztext in Bauchgefuehl („Ein Foto zeigt nicht alles, zum Beispiel ob etwas ganz durchgegart ist.“), Übersetzungen JagdKarte („Wind passt jetzt“, „dunkel“).
+
+## Nachtrag 1.1.2027, 6:15 Uhr Wien
+
+- Am Gerät gewinnen Wortlaut (Zusammenfassung) und JagdKarte (Karte) je 3:0. Jetzt 38 Apps mit gewonnener neuer Seite.
+- **Zurückgenommen:** Notenpult (Notenzeile, 0:3) und Fangbuch (Ergebnis mit Balken, bei Untermaß 0:3, Note 6,4 statt 7,45). Die frühere Fassung ist wieder drin. Lehre: Das Urteil gehört ganz nach oben, zusätzliche Balken und „Tippen“-Hinweise schaden.
+- Handfest „Rechnungen“: beide Entwürfe verlieren 0:3, die heutige Seite bleibt.
+- Strenge Noten (zwei Prüfer): Fundwert 7,5, Wohnidee 7,35, Leichtraum 7,3, Wortlaut, Formwerk, Hausrunde je 7,25, Wandklar 7,15, JagdKarte 7,0.
+- Neu eingebaut oder nachgebessert, UNGETESTET: Habgut (Ergebnis mit Summe und Häkchen), Laechelcheck („Foto 4 machen“, Miniaturen), JagdKarte (Namen bleiben im Kartenfeld), Heimtunnel („Noch ungeschützt“, Raumbild), Leichtraum (dunkel), Wohnidee (Fahne statt Ring, Geld als Einheit). Runden 43 bis 47.
+- Befördert (0 Fehler): Fundwert 216, Wohnidee 168, Wortlaut 253, JagdKarte 221, Hausrunde 208, Formwerk 192, Leichtraum 134, Restlos 391, MedizinWissen 140, Briefklar 209.
+- Speicherplatz der Arbeitsumgebung war voll (`No space left on device`); alte Bild-Zwischenstände gelöscht. Keine weiteren vollen Arbeitskopien anlegen, Entwürfe per Zwischen-Index sichern.
