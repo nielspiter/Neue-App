@@ -405,3 +405,9 @@
 "pult.today.done" = "Dziś %d min, gotowe";
 "pult.performance.set" = "Dodaj występ";
 "a11y.goal" = "Tempo docelowe: %d uderzeń na minutę";
+"pult.head.gap" = "%1$@: do tempa docelowego brakuje %2$d";
+"pult.head.gap.one" = "%@: do tempa docelowego brakuje 1";
+"pult.head.goal" = "%@: teraz raz czysto w tempie docelowym";
+"pult.head.clean" = "%@: czysto w tempie docelowym";
+"pult.start.bars" = "Początek taktów %1$d–%2$d";
+"pult.column.tap" = "Dotknij";

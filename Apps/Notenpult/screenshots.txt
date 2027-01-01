@@ -110,11 +110,20 @@ n20-pult-neu-kurz-vor-dem-ziel -shotStage 2 -seedDemo YES -shotDemo near -lookVa
 n21-pult-neu-ohne-namen -shotStage 2 -seedDemo YES -shotDemo bare -lookVariant bold
 n22-pult-neu-langer-abschnitt -shotStage 2 -seedDemo YES -shotDemo longSection -lookVariant bold
 n23-pult-neu-franzoesisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
+n24-pult-neu-andere-saeule -shotStage 2 -seedDemo YES -shotColumn 4 -lookVariant bold
+n25-pult-neu-sauber-und-gewaehlt -shotStage 2 -seedDemo YES -shotDemo clean -shotColumn 2 -lookVariant bold
+n26-pult-neu-sechs-polnisch -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold -app.language pl
+n27-pult-neu-sechs-gross -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n28-pult-neu-ohne-foto-gross -shotStage 2 -seedDemo YES -shotDemo second -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n29-pult-neu-langer-abschnitt-gewaehlt-letzter -shotStage 2 -seedDemo YES -shotDemo longSection -shotColumn 4 -lookVariant bold
+n30-pult-neu-blatt-unsicher-polnisch -shotStage 2 -seedDemo YES -shotDemo tilted -lookVariant bold -app.language pl
 dark
 n10-dunkel-pult-neu -shotStage 2 -seedDemo YES -lookVariant bold
 n11-dunkel-pult-neu-ohne-foto -shotStage 2 -seedDemo YES -shotDemo second -lookVariant bold
 n16-dunkel-pult-neu-leer -shotStage 2 -demo leer -lookVariant bold
 n17-dunkel-pult-neu-alles-sauber -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold
+n31-dunkel-pult-neu-sechs -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold
+n32-dunkel-pult-neu-blatt-unsicher -shotStage 2 -seedDemo YES -shotDemo tilted -lookVariant bold
 light
 # Lange Namen und andere Sprachen
 p46-lang-pult -shotStage 2 -seedDemo YES -shotDemo long
@@ -218,3 +227,5 @@ p34r-klein-pult-neu-alles-sauber -shotStage 2 -seedDemo YES -shotDemo clean -loo
 p34s-klein-pult-neu-sechs -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold
 p34t-klein-pult-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
 p34u-klein-pult-neu-gross -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p34v-klein-pult-neu-langer-abschnitt -shotStage 2 -seedDemo YES -shotDemo longSection -lookVariant bold
+p34w-klein-pult-neu-andere-saeule -shotStage 2 -seedDemo YES -shotColumn 4 -lookVariant bold

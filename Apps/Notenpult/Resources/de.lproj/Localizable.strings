@@ -405,3 +405,9 @@
 "pult.today.done" = "Heute %d Min., geschafft";
 "pult.performance.set" = "Auftritt eintragen";
 "a11y.goal" = "Zieltempo: %d Schläge pro Minute";
+"pult.head.gap" = "%1$@: noch %2$d Schläge bis zum Zieltempo";
+"pult.head.gap.one" = "%@: noch 1 Schlag bis zum Zieltempo";
+"pult.head.goal" = "%@: jetzt einmal sauber im Zieltempo";
+"pult.head.clean" = "%@: sauber im Zieltempo";
+"pult.start.bars" = "Anfang der Takte %1$d–%2$d";
+"pult.column.tap" = "Tippen";

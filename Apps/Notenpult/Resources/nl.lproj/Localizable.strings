@@ -405,3 +405,9 @@
 "pult.today.done" = "Vandaag %d min, klaar";
 "pult.performance.set" = "Optreden invullen";
 "a11y.goal" = "Doeltempo: %d tellen per minuut";
+"pult.head.gap" = "%1$@: nog %2$d bpm tot het doeltempo";
+"pult.head.gap.one" = "%@: nog 1 bpm tot het doeltempo";
+"pult.head.goal" = "%@: nu één keer zuiver op doeltempo";
+"pult.head.clean" = "%@: zuiver op doeltempo";
+"pult.start.bars" = "Begin van maten %1$d–%2$d";
+"pult.column.tap" = "Tikken";

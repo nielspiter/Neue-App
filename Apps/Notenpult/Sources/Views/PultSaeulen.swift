@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung des Pults (`LookVariant.bold`): das ganze Stück als Säulen, jede so hoch wie ihr Tempo, oben die Linie des Zieltempos.
+// Neue Gestaltung des Pults (`LookVariant.bold`): das ganze Stück als Säulen, jede so hoch wie ihr Tempo, oben die Linie des Zieltempos,
+// unten der Anfang der Noten zum gewählten Abschnitt.
 
 /// Haken im Kreis: Dieser Abschnitt ist sauber.
 private struct DoneMark: View {
@@ -17,7 +18,7 @@ private struct DoneMark: View {
     }
 }
 
-/// Name und Takte unter einer Säule.
+/// Name und Takte unten in einer Säule.
 private struct ColumnLabel: View {
     let names: ColumnNames
     let index: Int
@@ -28,23 +29,24 @@ private struct ColumnLabel: View {
         VStack(spacing: 0) {
             Text(entry.name)
                 .font(.custom(NotenpultStyle.face(.medium), fixedSize: names.size))
-                .foregroundStyle(isSelected ? Stil.accent : Stil.ink)
+                .foregroundStyle(isSelected ? Stil.onAccent : Stil.ink)
                 .lineLimit(names.lines)
                 .multilineTextAlignment(.center)
             if !entry.bars.isEmpty {
                 Text(verbatim: entry.bars)
-                    .font(.custom(NotenpultStyle.face(.regular), fixedSize: 14))
-                    .foregroundStyle(Stil.muted)
+                    .font(.custom(NotenpultStyle.face(.regular), fixedSize: ColumnNames.barsSize))
+                    .foregroundStyle(isSelected ? Stil.onAccent : Stil.muted)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .fixedSize()
             }
         }
-        .padding(.top, 5)
-        .frame(height: names.height, alignment: .top)
+        .padding(.horizontal, 2)
+        .padding(.bottom, 8)
+        .frame(height: names.height, alignment: .bottom)
     }
 }
 
-/// Reihe aus gleich breiten Feldern. Mehr als vier rollen seitlich bis an den Rand des Bildschirms; das gewählte ist immer zu sehen.
+/// Reihe der Felder. Passen sie nicht nebeneinander, rollen sie seitlich bis an den Rand des Bildschirms; das gewählte ist immer zu sehen.
 private struct ColumnRow<Cell: View>: View {
     let sections: [PieceSection]
     let columns: PultColumns
@@ -75,7 +77,7 @@ private struct ColumnRow<Cell: View>: View {
     private var row: some View {
         HStack(alignment: .top, spacing: gap) {
             ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                cell(index, section).frame(width: columns.width)
+                cell(index, section).frame(width: columns.widths[index])
             }
         }
     }
@@ -88,13 +90,45 @@ struct PultSaeulen: View {
     /// Breite des Bildschirms.
     let width: CGFloat
     let onSelect: (UUID) -> Void
+    /// Bis zum ersten Tipp auf eine andere Säule steht dort „Tippen“.
+    @AppStorage(PultHint.tappedKey) private var hasTapped = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let gap: CGFloat = 10
+    private static let gap: CGFloat = 8
+
+    /// Zahl in der gewählten und in den übrigen Säulen.
+    private static func figure(_ isSelected: Bool) -> CGFloat {
+        if isSelected { return Stil.isSmall ? 44 : 60 }
+        return Stil.isSmall ? 26 : 30
+    }
+
+    private func need(_ section: PieceSection) -> CGFloat {
+        let number: CGFloat = TextFit.width("\(section.state.currentBpm)", Self.figure(false), weight: .light)
+        return max(ColumnNames.need(section), number + 10)
+    }
+
+    /// Ein dreistelliges Tempo wird in einer schmalen Säule kleiner.
+    private func fitted(_ section: PieceSection, _ width: CGFloat) -> CGFloat {
+        let isOn = section.id == selected
+        let wanted: CGFloat = Self.figure(isOn)
+        let wide: CGFloat = TextFit.width("\(section.state.currentBpm)", wanted, weight: isOn ? .regular : .light)
+        let room: CGFloat = width - 10
+        return wide > room ? (wanted * room / wide).rounded(.down) : wanted
+    }
+
+    private func base(_ height: CGFloat, _ columns: PultColumns, _ names: ColumnNames) -> CGFloat {
+        var all: [(share: CGFloat, need: CGFloat)] = []
+        for (section, width) in zip(piece.sections, columns.widths) {
+            let need: CGFloat = ColumnPlan.need(figure: fitted(section, width), names: names.height, isClean: section.state.status == .clean)
+            all.append((share: ColumnPlan.share(section.state.currentBpm, of: piece.targetBpm), need: need))
+        }
+        return ColumnPlan.base(height: height, columns: all)
+    }
 
     var body: some View {
-        let columns = PultColumns(count: piece.sections.count, screen: width, margin: Stil.margin, gap: Self.gap)
-        let names = ColumnNames(piece.sections, width: columns.width + 4)
+        let index: Int? = piece.sections.firstIndex { $0.id == selected }
+        let columns = PultColumns(needs: piece.sections.map { need($0) }, selected: index, screen: width, margin: Stil.margin, gap: Self.gap)
+        let names = ColumnNames(piece.sections, widths: columns.widths)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("ladder.target", piece.targetBpm)).stil(.subheadline, .medium).lineLimit(1)
@@ -107,74 +141,197 @@ struct PultSaeulen: View {
             Group {
                 Rectangle().fill(Stil.ink).frame(height: 2).accessibilityHidden(true)
                 GeometryReader { geo in
-                    let bar: CGFloat = max(1, geo.size.height - names.height)
+                    let high: CGFloat = max(1, geo.size.height)
+                    let foot: CGFloat = base(high, columns, names)
                     ColumnRow(sections: piece.sections, columns: columns, gap: Self.gap, selected: selected) { index, section in
-                        cell(index, section, CGSize(width: columns.width, height: bar), names)
+                        cell(index, section, CGSize(width: columns.widths[index], height: high), foot, names)
                     }
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: selected)
                 }
-                .frame(minHeight: (Stil.isSmall ? 180 : 230) + names.height, maxHeight: .infinity)
+                .frame(minHeight: Stil.isSmall ? 230 : 250, maxHeight: .infinity)
             }
             // Rollt es seitlich, reicht alles bis an den Rand.
             .padding(.trailing, columns.scrolls ? -Stil.margin : 0)
         }
     }
 
-    private func cell(_ index: Int, _ section: PieceSection, _ size: CGSize, _ names: ColumnNames) -> some View {
+    private func cell(_ index: Int, _ section: PieceSection, _ size: CGSize, _ base: CGFloat, _ names: ColumnNames) -> some View {
         let on = section.id == selected
-        return Button { onSelect(section.id) } label: {
-            VStack(spacing: 0) {
-                PultSaeule(state: section.state, ladder: piece.ladder(for: section), size: size, isSelected: on)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: on)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: section.state.currentBpm)
-                ColumnLabel(names: names, index: index, isSelected: on)
-            }
-            .contentShape(Rectangle())
+        let figure: CGFloat = fitted(section, size.width)
+        let plan = ColumnPlan(share: ColumnPlan.share(section.state.currentBpm, of: piece.targetBpm), base: base, size: size, figure: figure,
+                              names: names.height, note: Stil.isSmall ? 44 : 72, isSelected: on, isClean: section.state.status == .clean)
+        return Button { select(section.id) } label: {
+            PultSaeule(state: section.state, plan: plan, size: size, figure: figure, isSelected: on, showsHint: !on && !hasTapped)
+                .overlay(alignment: .bottom) { ColumnLabel(names: names, index: index, isSelected: on) }
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: section.state.currentBpm)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ColumnPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TempoGap.spoken(section, target: piece.targetBpm))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { onSelect(section.id) }
+        .accessibilityAction { select(section.id) }
         .accessibilityIdentifier("column-\(index)")
+    }
+
+    private func select(_ id: UUID) {
+        if id != selected { hasTapped = true }
+        onSelect(id)
+    }
+}
+
+/// Unter dem Finger wird die Säule blasser.
+private struct ColumnPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
 private struct PultSaeule: View {
     let state: SectionState
-    let ladder: TempoLadder
+    let plan: ColumnPlan
     let size: CGSize
+    let figure: CGFloat
     let isSelected: Bool
+    let showsHint: Bool
+
+    private var isClean: Bool { state.status == .clean }
+
+    private var ground: Color {
+        if isSelected { return Stil.accentFill }
+        return isClean ? Stil.columnDone : Stil.column
+    }
 
     var body: some View {
-        let isClean = state.status == .clean
-        let figure: CGFloat = Stil.isSmall ? 34 : 38
-        let plan = ColumnPlan(bpm: state.currentBpm, ladder: ladder, size: size, figure: figure, note: Stil.isSmall ? 52 : 64, isSelected: isSelected)
-        let isFigureInside = plan.figureY >= plan.top
         // An der Ziellinie schließt die Säule gerade ab.
         let round: CGFloat = plan.top < 1 ? 0 : 8
         ZStack(alignment: .topLeading) {
             UnevenRoundedRectangle(topLeadingRadius: round, topTrailingRadius: round, style: .continuous)
-                .fill(isSelected ? Stil.accentFill : isClean ? Stil.columnDone : Stil.column)
-                .frame(width: size.width, height: size.height - plan.top)
+                .fill(ground)
+                .frame(width: size.width, height: max(0, size.height - plan.top))
                 .offset(y: plan.top)
             if let note = plan.note {
+                // Auf der Säule einen Punkt tiefer: Der Kopf berührt sie.
                 NoteHead(height: note.height, color: plan.isNoteInside ? Stil.onAccent : Stil.accentFill)
-                    .offset(x: note.minX, y: note.minY)
+                    .offset(x: note.minX, y: note.minY + (plan.isNoteInside ? 0 : 1))
             }
             Text(verbatim: "\(state.currentBpm)")
                 .font(.custom(NotenpultStyle.face(isSelected ? .regular : .light), fixedSize: figure))
-                .foregroundStyle(isSelected && isFigureInside ? Stil.onAccent : Stil.ink)
+                .foregroundStyle(isSelected ? Stil.onAccent : Stil.ink)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(width: size.width, height: plan.figureHeight)
                 .offset(y: plan.figureY)
             if isClean {
                 DoneMark(circle: isSelected ? Stil.onAccent : Stil.ink, tick: isSelected ? Stil.accentFill : Stil.columnDone)
-                    .frame(width: size.width, height: 24)
-                    .offset(y: size.height - 34)
+                    .frame(width: size.width, height: ColumnPlan.markHeight)
+                    .offset(y: plan.markY)
+            } else if showsHint, plan.hasHintRoom {
+                hint.frame(width: size.width, height: ColumnPlan.hintHeight).offset(y: plan.markY)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    private var hint: some View {
+        VStack(spacing: 1) {
+            Image(systemName: "hand.tap").font(.system(size: 17, weight: .regular))
+            Text(T("pult.column.tap")).font(.custom(NotenpultStyle.face(.regular), fixedSize: 13)).lineLimit(1)
+        }
+        .foregroundStyle(Stil.muted)
+    }
+}
+
+/// Unter den Säulen: der Anfang der Noten zum gewählten Abschnitt, groß genug zum Lesen. Ein Tipp beginnt das Üben. Gibt es kein Foto
+/// oder sind die Zeilen nicht sicher erkannt, ist hier nichts.
+struct PultNoten: View {
+    @Environment(PieceStore.self) private var store
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let piece: Piece
+    let section: PieceSection
+    /// Breite des Bildschirms.
+    let width: CGFloat
+    let action: () -> Void
+
+    private struct Loaded {
+        let key: String
+        let picture: SheetPicture?
+    }
+
+    @State private var loaded: Loaded?
+
+    /// Die Reihe bringt selbst 16 Rand mit; mit diesen 8 beginnt sie an der Textkante.
+    private static let inset: CGFloat = Stil.margin - NoteRows.margin
+    private var rowWidth: CGFloat { max(1, width - 2 * Self.inset) }
+
+    private func noteStart(_ picture: SheetPicture?) -> NoteStart? {
+        guard let picture else { return nil }
+        return NoteStart(section, staves: picture.staves, size: picture.size, hasPage: picture.page != nil, width: rowWidth)
+    }
+
+    var body: some View {
+        let key: String? = section.showsItsBars ? store.cropKey(piece, section) : nil
+        let isReady = loaded != nil && loaded?.key == key
+        let picture: SheetPicture? = isReady ? loaded?.picture : key.flatMap { store.crops[$0] }
+        VStack(spacing: 0) {
+            // Hält die Aufgabe am Leben, auch wenn nichts zu sehen ist.
+            Color.clear.frame(height: 0)
+            if let picture, let start = noteStart(picture) {
+                strip(start, picture)
+            } else if key != nil, picture == nil, !isReady, loaded == nil || loaded?.picture?.staves.isSure == true {
+                // Wird gerade gelesen: Der Platz steht schon fest, damit nichts springt.
+                Stil.tint.frame(height: 116).overlay(alignment: .top) { edge }.accessibilityHidden(true)
+            }
+        }
+        .frame(width: width)
+        .task(id: key) { await load(key) }
+    }
+
+    private func load(_ key: String?) async {
+        guard let key else {
+            loaded = nil
+            return
+        }
+        // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
+        let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil
+        let picture: SheetPicture? = isShot ? store.cropPicture(piece, section) : await store.loadCrop(piece, section)
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { loaded = Loaded(key: key, picture: picture) }
+    }
+
+    /// Verbindet die gewählte Säule mit ihren Noten.
+    private var edge: some View { Rectangle().fill(Stil.accentFill).frame(height: 4) }
+
+    private func strip(_ start: NoteStart, _ picture: SheetPicture) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Text(start.caption).stil(.subheadline, .medium, Stil.accent).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Pfeil(art: .next, color: Stil.accent)
+                }
+                .pultMargins()
+                // Nur der Druck bleibt, das Papier nimmt die Farbe der Fläche an.
+                NoteRowView(picture: picture, row: start.row, width: rowWidth, position: nil)
+                    .padding(.horizontal, Self.inset)
+                    .blendMode(scheme == .dark ? .lighten : .darken)
+            }
+            .padding(.top, Stil.isSmall ? 9 : 12)
+            .padding(.bottom, Stil.isSmall ? 5 : 10)
+            .frame(width: width)
+            .background(Stil.tint)
+            .compositingGroup()
+            .overlay(alignment: .top) { edge }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.photo") + ", " + start.caption)
+        .accessibilityHint(T("piece.section.practice"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { action() }
+        .accessibilityIdentifier("noteStart")
     }
 }
 
@@ -197,12 +354,14 @@ struct PultFertig: View {
 
     var body: some View {
         let isSmall = Stil.isSmall
-        let columns = PultColumns(count: piece.sections.count, screen: width, margin: Stil.margin, gap: Self.gap)
-        let names = ColumnNames(piece.sections, width: columns.width - 4)
+        let needs: [CGFloat] = piece.sections.map { ColumnNames.need($0) }
+        let columns = PultColumns(needs: needs, selected: nil, screen: width, margin: Stil.margin, gap: Self.gap)
+        let names = ColumnNames(piece.sections, widths: columns.widths)
         let note: CGFloat = isSmall ? 52 : 72
         let noteWidth: CGFloat = note * 20 / 42
         // Die Note steht über der Mitte des letzten Abschnitts.
-        let inset: CGFloat = columns.scrolls ? Stil.margin : (columns.width - noteWidth) / 2
+        let last: CGFloat = columns.widths.last ?? noteWidth
+        let inset: CGFloat = columns.scrolls ? Stil.margin : (last - noteWidth) / 2
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom, spacing: 8) {
                 Text(Self.text(piece)).stil(.subheadline, .medium).multilineTextAlignment(.leading).padding(.bottom, 6)
@@ -223,7 +382,7 @@ struct PultFertig: View {
                         .frame(height: isSmall ? 78 : 102)
                     Text(T("metronome.unit")).stil(.body)
                 }
-                .frame(maxWidth: .infinity, minHeight: isSmall ? 116 : 156)
+                .frame(maxWidth: .infinity, minHeight: isSmall ? 116 : 156, maxHeight: .infinity)
                 .background(Stil.columnDone)
                 .overlay(alignment: .top) { Rectangle().fill(Stil.accentFill).frame(height: 4) }
                 .accessibilityElement(children: .ignore)
@@ -239,12 +398,13 @@ struct PultFertig: View {
     private func cell(_ index: Int, _ section: PieceSection, _ names: ColumnNames) -> some View {
         Button { onSelect(section.id) } label: {
             VStack(spacing: 0) {
-                DoneMark(tick: Stil.columnDone).frame(maxWidth: .infinity, minHeight: 44).background(Stil.columnDone)
+                DoneMark(tick: Stil.columnDone).frame(maxWidth: .infinity, minHeight: 40)
                 ColumnLabel(names: names, index: index)
             }
+            .background(Stil.columnDone)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ColumnPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TempoGap.spoken(section, target: piece.targetBpm))
         .accessibilityHint(T("piece.section.practice"))

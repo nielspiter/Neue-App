@@ -405,3 +405,9 @@
 "pult.today.done" = "Today %d min, done";
 "pult.performance.set" = "Add a performance";
 "a11y.goal" = "Goal tempo: %d beats per minute";
+"pult.head.gap" = "%1$@: %2$d bpm to go to your goal tempo";
+"pult.head.gap.one" = "%@: 1 bpm to go to your goal tempo";
+"pult.head.goal" = "%@: now once cleanly at goal tempo";
+"pult.head.clean" = "%@: clean at goal tempo";
+"pult.start.bars" = "Start of bars %1$d–%2$d";
+"pult.column.tap" = "Tap";

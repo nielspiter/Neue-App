@@ -63,7 +63,7 @@ struct PultView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
             // Bei sehr großer Schrift steht der Hauptknopf fest über der Menüleiste, sonst wäre er erst nach dem Rollen zu sehen.
-                // Die Linie sagt, dass darunter noch etwas kommt.
+            // Die Linie sagt, dass darunter noch etwas kommt.
             if large, let piece = store.todayPiece, let section = focus(piece) {
                 mainButton(piece, section).pultMargins().padding(.vertical, 10).pultFooter()
             } else if large, isBold, store.todayPiece == nil {
@@ -78,6 +78,13 @@ struct PultView: View {
         .onChange(of: PultFocus(store.todayPiece?.section(focusID))) { old, new in
             if new.isDone(since: old) { focusID = nil }
         }
+        #if DEBUG
+        // Bildschirmfotos: `-shotColumn 3` wählt den dritten Abschnitt.
+        .task(id: store.todayPiece?.id) {
+            let number = UserDefaults.standard.integer(forKey: "shotColumn")
+            if number > 0, let sections = store.todayPiece?.sections, number <= sections.count { focusID = sections[number - 1].id }
+        }
+        #endif
     }
 
     private func focus(_ piece: Piece) -> PieceSection? {
@@ -104,21 +111,33 @@ struct PultView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Titel und Stand, der gewählte Abschnitt mit dem, was noch fehlt, das ganze Stück als Säulen, ein Knopf. Tipps und Noten zum
-    /// Abschnitt stehen auf der Übe-Seite.
+    /// Oben das Stück, groß der gewählte Abschnitt mit dem, was noch fehlt, das ganze Stück als Säulen, darunter der Anfang seiner Noten,
+    /// ein Knopf. Tipps und alle Noten zum Abschnitt stehen auf der Übe-Seite.
     @ViewBuilder
     private func columnsContent(_ piece: Piece, _ section: PieceSection, width: CGFloat) -> some View {
         let isSmall = Stil.isSmall
-        header(piece, width: width)
-        Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
-        sectionMenu(piece, section).padding(.top, large ? 20 : isSmall ? 8 : 20)
-        Text(TempoGap.text(section.state, target: piece.targetBpm)).stil(isSmall ? .subheadline : .body, .regular, Stil.muted)
+        pieceHeader(piece)
+        bigLine(TempoGap.headline(section, target: piece.targetBpm), width: width)
+        // Einen fertigen Abschnitt gewählt, obwohl alles sauber ist: Hier geht es zum ganzen Stück.
+        if piece.isDone {
+            Button(T("pult.playAll")) {
+                focusID = nil
+                nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id, isWhole: true))
+            }
+            .buttonStyle(PultLinkStyle(style: .subheadline, weight: .medium))
+            .pultLargeLabel()
+            .accessibilityIdentifier("backToWhole")
+        }
         if large {
             PultBalken(piece: piece, selected: section.id) { focusID = $0 }.padding(.top, 20)
             Spacer(minLength: 0)
             below(piece).padding(.top, 8)
         } else {
-            PultSaeulen(piece: piece, selected: section.id, width: width) { focusID = $0 }.padding(.top, isSmall ? 8 : 20)
+            PultSaeulen(piece: piece, selected: section.id, width: width) { focusID = $0 }.padding(.top, isSmall ? 6 : 16)
+            PultNoten(piece: piece, section: section, width: width) {
+                nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id))
+            }
+            .padding(.horizontal, -Stil.margin)
             mainButton(piece, section).padding(.top, isSmall ? 8 : 16)
             foot(piece)
         }
@@ -128,27 +147,84 @@ struct PultView: View {
     @ViewBuilder
     private func doneContent(_ piece: Piece, width: CGFloat) -> some View {
         let isSmall = Stil.isSmall
-        header(piece, width: width)
-        Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
-        TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, isSmall ? 10 : 22)
+        pieceHeader(piece)
+        bigLine(T("pult.done.title"), width: width)
+        Text(T("pult.done.line")).stil(.body, .regular, Stil.muted).padding(.top, 4)
         if large {
             Text(PultFertig.text(piece)).stil(.body, .medium).padding(.top, 20)
             PultBalken(piece: piece) { focusID = $0 }.padding(.top, 8)
             Spacer(minLength: 0)
             below(piece).padding(.top, 8)
         } else {
-            Spacer(minLength: 8)
-            PultFertig(piece: piece, width: width) { focusID = $0 }
-            Spacer(minLength: isSmall ? 8 : 16)
-            if let section = focus(piece) { mainButton(piece, section) }
+            PultFertig(piece: piece, width: width) { focusID = $0 }.padding(.top, 8)
+            if let section = focus(piece) { mainButton(piece, section).padding(.top, isSmall ? 8 : 16) }
             foot(piece)
         }
     }
 
-    /// Wie `line`, aber „Beispiel“ steht auch bei größter Schrift da.
-    private func boldLine(_ piece: Piece) -> String {
-        guard large, piece.isExample else { return line(piece) }
-        return [line(piece), T("pult.example")].joined(separator: " · ")
+    /// Der wichtigste Satz der Seite, in der größten Schrift, in der er zwei Zeilen braucht.
+    private func bigLine(_ text: String, width: CGFloat) -> some View {
+        PultTitle(text, style: large ? .title2 : Self.bigStyle(text, width: width - 2 * Stil.margin, isSmall: Stil.isSmall))
+            .multilineTextAlignment(.leading)
+            .padding(.top, large ? 8 : Stil.isSmall ? 0 : 4)
+            .accessibilityIdentifier("headline")
+    }
+
+    static func bigStyle(_ text: String, width: CGFloat, isSmall: Bool) -> Font.TextStyle {
+        let sizes: [Font.TextStyle] = isSmall ? [.title2] : [.title, .title2]
+        for style in sizes where TextFit.lines(text, NotenpultStyle.baseSize(style), width: width * 0.97) <= 2 { return style }
+        return .title3
+    }
+
+    /// Welches Stück auf dem Pult liegt; bei mehreren ein Menü zum Wechseln, sonst führt der Tipp zum Stück. Rechts das Profil.
+    private func pieceHeader(_ piece: Piece) -> some View {
+        let hasMenu = store.pieces.count > 1
+        return HStack(alignment: .top, spacing: 6) {
+            if hasMenu {
+                Menu {
+                    ForEach(store.pieces) { other in
+                        Button {
+                            store.select(other.id)
+                            focusID = nil
+                        } label: {
+                            if other.id == piece.id { Label(other.displayTitle, systemImage: "checkmark") } else { Text(other.displayTitle) }
+                        }
+                    }
+                } label: { pieceName(piece, hasMenu: true) }
+                    .accessibilityHint(T("pult.switch"))
+                    .accessibilityValue(line(piece))
+            } else {
+                Button { nav.open(piece) } label: { pieceName(piece, hasMenu: false) }
+                    .buttonStyle(.plain)
+                    // Wie viele Abschnitte sauber sind, zeigen die Haken; vorgelesen steht es hier.
+                    .accessibilityValue(line(piece))
+            }
+            Spacer(minLength: 0)
+            profileButton
+        }
+        .frame(minHeight: 44, alignment: .top)
+    }
+
+    /// „Etüde in C  Beispiel“; passt es nicht in eine Zeile, steht der Zusatz darunter.
+    private func pieceName(_ piece: Piece, hasMenu: Bool) -> some View {
+        let extra = piece.isExample ? T("pult.example") : piece.composer
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(piece.headline).stil(.body, .medium).lineLimit(1)
+                    if !extra.isEmpty { Text(extra).stil(.subheadline, .regular, Stil.muted).lineLimit(1) }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(piece.headline).stil(.body, .medium).lineLimit(large ? 3 : 2)
+                    if !extra.isEmpty { Text(extra).stil(.subheadline, .regular, Stil.muted).lineLimit(1) }
+                }
+            }
+            .multilineTextAlignment(.leading)
+            if hasMenu { Pfeil(art: .menu) }
+        }
+        .padding(.top, 10)
+        .frame(minHeight: 44, alignment: .top)
+        .contentShape(Rectangle())
     }
 
     /// Heute geübt und der Auftritt in einer leisen Zeile; passt sie nicht, untereinander.

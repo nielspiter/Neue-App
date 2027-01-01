@@ -405,3 +405,9 @@
 "pult.today.done" = "Hoy %d min, hecho";
 "pult.performance.set" = "Añadir actuación";
 "a11y.goal" = "Tempo meta: %d pulsos por minuto";
+"pult.head.gap" = "%1$@: faltan %2$d ppm para el tempo meta";
+"pult.head.gap.one" = "%@: falta 1 ppm para el tempo meta";
+"pult.head.goal" = "%@: ahora una vez limpio al tempo meta";
+"pult.head.clean" = "%@: limpio al tempo meta";
+"pult.start.bars" = "Inicio de los compases %1$d–%2$d";
+"pult.column.tap" = "Tocar";
