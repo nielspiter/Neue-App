@@ -285,6 +285,8 @@
 "folder.search.none" = "Nenhuma página encontrada. Experimente uma palavra mais curta ou outra grafia.";
 "edit.failed.title" = "Alteração não guardada";
 "edit.failed.text" = "O iPhone não conseguiu guardar a alteração. A memória pode estar cheia. Liberte espaço e faça a alteração de novo.";
+"pdf.failed.title" = "PDF não criado";
+"pdf.failed.text" = "O iPhone não conseguiu criar o PDF. A memória pode estar cheia. Liberte espaço e tente de novo.";
 "line.discard.title" = "Descartar as alterações?";
 "line.keep" = "Continuar a editar";
 "look.title" = "Visual para testar";

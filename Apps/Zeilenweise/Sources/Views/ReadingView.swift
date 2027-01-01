@@ -164,6 +164,7 @@ struct ReadingView: View {
     @State private var saveFailed = false
     /// Eine Änderung an einer Seite der Mappe ließ sich nicht sichern.
     @State private var changeFailed = false
+    @State private var pdfFailed = false
     /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
     @State private var editsUnclearWord = false
     /// Diese Zeile (oder ihr Satz) steht in voller Farbe da, die übrigen etwas zurückgenommen, alle gleich groß. Ein Tipp auf eine Zeile wechselt.
@@ -248,6 +249,7 @@ struct ReadingView: View {
             }
         }
         .changeAlert($changeFailed)
+        .pdfAlert($pdfFailed)
         .fullScreenCover(isPresented: $showsPhoto) { OriginalPhotoView(images: images) }
         .onDisappear {
             speaker.stop()
@@ -1152,6 +1154,8 @@ struct ReadingView: View {
         await strips?.prepareInk(inkLines(reading.lines, in: page), in: page)
         if let url = PDFExport.make(page: page, title: title, strips: strips, layers: activeLayers, language: shown.language ?? page.baseLanguage) {
             share = ShareItem(items: [url])
+        } else {
+            pdfFailed = true
         }
     }
 
@@ -1445,6 +1449,8 @@ enum PDFExport {
         let width = page.width - 2 * margin
         let name = (title.isEmpty ? "ManuLinea" : title)
             .components(separatedBy: CharacterSet(charactersIn: "/\\:?*\"<>|")).joined(separator: "-")
+            // Länger als 255 Bytes darf ein Dateiname nicht sein, sonst entsteht keine PDF.
+            .prefix(60)
         guard let url = ExportFolder.file(named: "\(name).pdf") else { return nil }
         let titleFont = UIFont.systemFont(ofSize: 22, weight: .semibold)
         let bodyFont = UIFont.systemFont(ofSize: 13)

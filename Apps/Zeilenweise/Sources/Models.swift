@@ -399,8 +399,9 @@ enum Genealogy {
         guard let first = parts.first, first.count == 4, first.allSatisfy(\.isNumber) else { return raw }
         if parts.count == 2, let y = Int(first), let m = Int(parts[1]), (1...12).contains(m), y > 0,
            let date = calendar.date(from: DateComponents(year: y, month: m, day: 1)) { return date.longMonth }
-        // Der 29. Februar 1700 stand im alten (julianischen) Kalender und ist kein Lesefehler.
-        if parts.count == 3, let y = Int(first), y > 0, y % 4 == 0, Int(parts[1]) == 2, Int(parts[2]) == 29,
+        // Der 29. Februar 1700 stand im alten (julianischen) Kalender und ist kein Lesefehler. Nur Jahrhunderte weichen ab; in anderen
+        // Schaltjahren träfe das Ersetzen von „28“ auch die Jahreszahl (1828).
+        if parts.count == 3, let y = Int(first), y > 0, y % 100 == 0, Int(parts[1]) == 2, Int(parts[2]) == 29,
            let eve = calendar.date(from: DateComponents(year: y, month: 2, day: 28)) {
             return eve.longDay.replacingOccurrences(of: "28", with: "29")
         }

@@ -181,6 +181,17 @@ extension View {
         }
     }
 
+    /// Die PDF zum Teilen ließ sich nicht anlegen.
+    func pdfAlert(_ isPresented: Binding<Bool>) -> some View {
+        background {
+            Color.clear.alert(T("pdf.failed.title"), isPresented: isPresented) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("pdf.failed.text"))
+            }
+        }
+    }
+
     /// Das iPhone kann die offene Seite nicht zwischensichern: Dann muss der Nutzer es wissen, solange sie noch da ist.
     func draftAlert(_ isPresented: Binding<Bool>) -> some View {
         background {

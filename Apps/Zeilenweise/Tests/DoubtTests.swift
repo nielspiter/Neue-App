@@ -252,6 +252,9 @@ final class DoubtTests: XCTestCase {
         XCTAssertTrue(month.contains("1843") && !month.contains("-"), month)
         let leap = Genealogy.displayDate("1700-02-29")
         XCTAssertTrue(leap.contains("29") && leap.contains("1700") && !leap.contains("-"), leap)
+        // „28“ steht auch in der Jahreszahl und bleibt dort stehen.
+        let twentyEight = Genealogy.displayDate("1828-02-29")
+        XCTAssertTrue(twentyEight.contains("1828") && twentyEight.contains("29") && !twentyEight.contains("1829"), twentyEight)
         for raw in ["1843-02-30", "1843-02-29", "1843-13", "um 1870", "1868", "14-03-1843"] { XCTAssertEqual(Genealogy.displayDate(raw), raw) }
     }
 
@@ -388,6 +391,15 @@ final class DoubtTests: XCTestCase {
 @MainActor
 final class DoubtExportTests: XCTestCase {
     private func reading(_ json: String) throws -> HandwritingReading { try JSONDecoder().decode(HandwritingReading.self, from: Data(json.utf8)) }
+
+    /// Dateinamen sind auf 255 Bytes begrenzt: Ein sehr langer Titel darf die PDF nicht verhindern.
+    func testVeryLongTitleStillGivesAPDF() throws {
+        let page = PageText(try reading(#"{"lines":[{"page":1,"line":1,"original":"eins","modern":"eins","translation":"one"}]}"#), baseLanguage: "en")
+        let title = String(repeating: "Brief der Großmutter ", count: 20)
+        let layers = PageText.Layers(original: true, modern: true, translation: false)
+        XCTAssertNotNil(PDFExport.make(page: page, title: title, strips: nil, layers: layers, language: "en"))
+        ExportFolder.clear()
+    }
 
     private func pdf(_ page: PageText) throws -> String {
         let layers = PageText.Layers(original: true, modern: true, translation: true)

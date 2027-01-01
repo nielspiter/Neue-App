@@ -285,6 +285,8 @@
 "folder.search.none" = "Keine Seite gefunden. Versuchen Sie ein kürzeres Wort oder eine andere Schreibweise.";
 "edit.failed.title" = "Änderung nicht gesichert";
 "edit.failed.text" = "Das iPhone konnte die Änderung nicht sichern. Vielleicht ist der Speicher voll. Schaffen Sie Platz und ändern Sie es noch einmal.";
+"pdf.failed.title" = "PDF nicht erstellt";
+"pdf.failed.text" = "Das iPhone konnte die PDF nicht anlegen. Vielleicht ist der Speicher voll. Schaffen Sie Platz und versuchen Sie es noch einmal.";
 "line.discard.title" = "Änderungen verwerfen?";
 "line.keep" = "Weiter bearbeiten";
 "look.title" = "Gestaltung zum Testen";

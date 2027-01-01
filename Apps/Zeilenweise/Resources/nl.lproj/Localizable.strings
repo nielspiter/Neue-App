@@ -285,6 +285,8 @@
 "folder.search.none" = "Geen pagina gevonden. Probeer een korter woord of een andere spelling.";
 "edit.failed.title" = "Wijziging niet bewaard";
 "edit.failed.text" = "Uw iPhone kon de wijziging niet bewaren. Misschien is de opslag vol. Maak ruimte vrij en pas het opnieuw aan.";
+"pdf.failed.title" = "PDF niet gemaakt";
+"pdf.failed.text" = "Uw iPhone kon de PDF niet maken. Misschien is de opslag vol. Maak ruimte vrij en probeer het opnieuw.";
 "line.discard.title" = "Wijzigingen verwijderen?";
 "line.keep" = "Verder bewerken";
 "look.title" = "Vormgeving om te testen";

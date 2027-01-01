@@ -285,6 +285,8 @@
 "folder.search.none" = "No page found. Try a shorter word or another spelling.";
 "edit.failed.title" = "Change not saved";
 "edit.failed.text" = "Your iPhone could not save the change. Its storage may be full. Free up space and make the change again.";
+"pdf.failed.title" = "PDF not created";
+"pdf.failed.text" = "Your iPhone could not create the PDF. Its storage may be full. Free up space and try again.";
 "line.discard.title" = "Discard your changes?";
 "line.keep" = "Keep editing";
 "look.title" = "Design for testing";

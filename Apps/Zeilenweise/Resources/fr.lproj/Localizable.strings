@@ -285,6 +285,8 @@
 "folder.search.none" = "Aucune page trouvée. Essayez un mot plus court ou une autre orthographe.";
 "edit.failed.title" = "Modification non enregistrée";
 "edit.failed.text" = "L’iPhone n’a pas pu enregistrer la modification. La mémoire est peut-être pleine. Libérez de l’espace et recommencez.";
+"pdf.failed.title" = "PDF non créé";
+"pdf.failed.text" = "L’iPhone n’a pas pu créer le PDF. La mémoire est peut-être pleine. Libérez de l’espace et réessayez.";
 "line.discard.title" = "Abandonner les modifications ?";
 "line.keep" = "Continuer à modifier";
 "look.title" = "Présentation à tester";
