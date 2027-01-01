@@ -24,6 +24,8 @@ final class CatchUndo {
 
     /// Löscht den Fang. Scheitert das, bleibt er stehen, und es gibt nichts zurückzunehmen.
     func delete(_ item: Catch, from context: ModelContext, commit: (ModelContext) throws -> Void = { try $0.save() }) throws {
+        // Ein zweiter Tipp kommt an, bevor die Seite zu ist: Den gelöschten Fang zu lesen, bräche die App ab.
+        guard !item.isDeleted, item.modelContext != nil else { return }
         // Vor dem Löschen abschreiben: Danach darf der Fang nicht mehr gelesen werden.
         let kept = Step(name: item.speciesName, record: CatchRecord(item), cutout: item.cutout, cutoutTried: item.cutoutTried)
         try CatchStore.delete([item], from: context, commit: commit)

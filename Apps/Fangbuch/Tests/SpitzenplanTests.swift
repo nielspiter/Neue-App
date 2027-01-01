@@ -78,6 +78,13 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertFalse(draft.differs(from: start))
     }
 
+    /// Der 29. Februar bleibt auch in einem Jahr ohne Schalttag stehen.
+    func testClubDraftKeepsTheLeapDay() throws {
+        let rule = ClubRule(minSizeCm: 60, fromDay: 1, fromMonth: 1, toDay: 29, toMonth: 2)
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 6, day: 13, hour: 12)))
+        XCTAssertEqual(ClubDraft(rule: rule, now: now, calendar: calendar).rule(calendar: calendar), rule)
+    }
+
     /// Unlesbare Regeln werden beim nächsten Sichern nicht überschrieben, eine Kopie bleibt liegen.
     func testDamagedClubRulesAreKept() {
         XCTAssertFalse(ClubRules.isDamaged(nil))

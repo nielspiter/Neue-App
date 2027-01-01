@@ -103,15 +103,20 @@ struct ClubDraft: Equatable {
     init() {}
 
     init(rule: ClubRule, now: Date = .now, calendar: Calendar = FangLanguage.calendar()) {
-        let year = calendar.component(.year, from: now)
+        // Der 29. Februar steht nur in einem Schaltjahr im Kalender, sonst würde daraus beim Sichern der 1. März.
+        func date(_ day: Int, _ month: Int) -> Date {
+            var year = calendar.component(.year, from: now)
+            if day == 29, month == 2 { while year % 4 != 0 || (year % 100 == 0 && year % 400 != 0) { year += 1 } }
+            return calendar.date(from: DateComponents(year: year, month: month, day: day)) ?? now
+        }
         if let min = rule.minSize {
             hasMin = true
             minSize = min
         }
         if rule.season != nil {
             hasSeason = true
-            from = calendar.date(from: DateComponents(year: year, month: rule.fromMonth, day: rule.fromDay)) ?? now
-            to = calendar.date(from: DateComponents(year: year, month: rule.toMonth, day: rule.toDay)) ?? now
+            from = date(rule.fromDay, rule.fromMonth)
+            to = date(rule.toDay, rule.toMonth)
         }
     }
 

@@ -296,6 +296,21 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.perch], region: .by, after: day(1, 1), calendar: calendar).isEmpty)
     }
 
+    /// Wer am ersten freien Tag vor 8 Uhr die App öffnet, behält die Erinnerung für diesen Morgen.
+    func testReopeningReminderSurvivesAnEarlyStart() throws {
+        useProvenTables()
+        let early = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 5, day: 1, hour: 7)))
+        let morning = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 5, day: 1, hour: 8)))
+        let before = RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .by, after: early, calendar: calendar).filter { !$0.starts }
+        XCTAssertEqual(before.map(\.date), [morning])
+        let later = RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .by, after: day(1, 5, 2027), calendar: calendar).filter { !$0.starts }
+        XCTAssertFalse(later.contains { $0.date <= day(1, 5, 2027) })
+    }
+
+    func testLeapDayIsNotMarchFirst() {
+        XCTAssertNotEqual(MonthDay(29, 2).text, MonthDay(1, 3).text)
+    }
+
     // MARK: Profil
 
     func testProfileContextAndBaitOrder() {

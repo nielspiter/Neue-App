@@ -206,6 +206,13 @@ final class LeitbildTests: XCTestCase {
         XCTAssertEqual(Array(CatchBackup.tableData([item]).prefix(3)), [0xEF, 0xBB, 0xBF])
     }
 
+    /// Eigener Text, der wie eine Formel beginnt, bleibt in Excel Text.
+    func testTableKeepsNotesAsText() {
+        let text = CatchBackup.table([entry(.pike, 64, water: "=1+1", note: "-2 m tief")], calendar: calendar)
+        XCTAssertTrue(text.contains(";'=1+1;"), text)
+        XCTAssertTrue(text.contains(";'-2 m tief;"), text)
+    }
+
     func testYearsForTheCatchList() {
         let items = [entry(.pike, 60, date: day(1, 6, 2025)), entry(.pike, 60, date: day(1, 6, 2026)), entry(.pike, 60, date: day(2, 6, 2025))]
         XCTAssertEqual(CatchInsights.years(items, calendar: calendar), [2026, 2025])

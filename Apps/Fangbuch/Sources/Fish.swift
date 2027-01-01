@@ -43,7 +43,8 @@ struct MonthDay: Equatable, Comparable {
 
     var text: String {
         var components = DateComponents()
-        components.year = 2001
+        // Ein Schaltjahr, sonst hieße der 29. Februar „1. März“.
+        components.year = 2000
         components.month = month
         components.day = day
         let calendar = FangLanguage.calendar()

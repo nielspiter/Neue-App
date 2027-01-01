@@ -100,6 +100,20 @@ final class BoldLogTests: XCTestCase {
         XCTAssertEqual(try all(context).count, 1)
     }
 
+    /// Der zweite Tipp auf „Löschen“ liest den gelöschten Fang nicht mehr und lässt „Rückgängig“ stehen.
+    func testSecondDeleteDoesNothing() throws {
+        let container = try self.container(), context = container.mainContext, undo = CatchUndo()
+        let item = make(day(18, 6))
+        context.insert(item)
+        try context.save()
+        try undo.delete(item, from: context)
+        let step = try XCTUnwrap(undo.step?.id)
+        try undo.delete(item, from: context)
+        XCTAssertEqual(undo.step?.id, step)
+        try undo.restore(into: context)
+        XCTAssertEqual(try all(context).count, 1)
+    }
+
     func testFailuresLoseNothing() throws {
         let container = try self.container(), context = container.mainContext, undo = CatchUndo()
         let item = make(day(18, 6))

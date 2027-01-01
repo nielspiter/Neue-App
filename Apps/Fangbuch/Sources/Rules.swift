@@ -655,17 +655,27 @@ enum RuleCheck {
                 if let from = season.from, let date = from.next(after: now, calendar: calendar), date <= deadline {
                     events.append(("season.\(species.rawValue).\(index).start", date, species, true))
                 }
-                if let to = season.to, let end = to.next(after: now, calendar: calendar),
-                   var date = calendar.date(byAdding: .day, value: 1, to: end) {
-                    // Schaltjahr: Eine Schonzeit bis Ende Februar endet erst am 1. März.
-                    if MonthDay(date: date, calendar: calendar) == MonthDay(29, 2) {
-                        date = calendar.date(byAdding: .day, value: 1, to: date) ?? date
-                    }
-                    if date <= deadline { events.append(("season.\(species.rawValue).\(index).end", date, species, false)) }
+                if let to = season.to, let date = reopening(after: to, now: now, calendar: calendar), date <= deadline {
+                    events.append(("season.\(species.rawValue).\(index).end", date, species, false))
                 }
             }
         }
         return events.sorted { $0.date < $1.date }
+    }
+
+    /// Nächster Morgen nach dem letzten Schontag, um 8 Uhr. Auch der heutige, solange es noch nicht 8 Uhr ist: Sonst nähme ein Öffnen der
+    /// App am frühen Morgen die Erinnerung für heute weg.
+    private static func reopening(after last: MonthDay, now: Date, calendar: Calendar) -> Date? {
+        // Schaltjahr: Eine Schonzeit bis Ende Februar endet erst am 1. März, dann liegen zwei Tage dazwischen.
+        for back in [2, 1, 0] {
+            guard let from = calendar.date(byAdding: .day, value: -back, to: now), let end = last.next(after: from, calendar: calendar),
+                  var date = calendar.date(byAdding: .day, value: 1, to: end) else { continue }
+            if MonthDay(date: date, calendar: calendar) == MonthDay(29, 2) {
+                date = calendar.date(byAdding: .day, value: 1, to: date) ?? date
+            }
+            if date > now { return date }
+        }
+        return nil
     }
 }
 

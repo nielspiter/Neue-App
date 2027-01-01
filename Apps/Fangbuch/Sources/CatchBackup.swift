@@ -198,8 +198,8 @@ enum CatchBackup {
             let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
             let time = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
             let row: [String] = [
-                day, time, item.displaySpecies, item.lengthCm > 0 ? CatchInsights.exact(item.lengthCm) : "", item.lengthMeasured ? "x" : "",
-                item.water, item.bait == .other ? "" : item.bait.title, item.rig, item.released ? "x" : "", item.note,
+                day, time, plain(item.displaySpecies), item.lengthCm > 0 ? CatchInsights.exact(item.lengthCm) : "", item.lengthMeasured ? "x" : "",
+                plain(item.water), item.bait == .other ? "" : item.bait.title, plain(item.rig), item.released ? "x" : "", plain(item.note),
                 number(item.weatherTempC), number(item.pressureHPa)
             ]
             lines.append(row.map(field).joined(separator: ";"))
@@ -213,6 +213,12 @@ enum CatchBackup {
     private static func number(_ value: Double?) -> String {
         guard let value else { return "" }
         return value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(FangLanguage.locale))
+    }
+
+    /// Eigener Text, der wie eine Formel beginnt („-2 m tief“, „=…“), bekommt ein Hochkomma, sonst rechnet Excel ihn aus. Nicht für Zahlen.
+    private static func plain(_ text: String) -> String {
+        guard let first = text.first, "=+-@\t".contains(first) else { return text }
+        return "'" + text
     }
 
     static func field(_ text: String) -> String {
