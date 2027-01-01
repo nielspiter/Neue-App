@@ -70,12 +70,12 @@ struct DangerSize: Hashable {
         DangerSize(title: 52, note: .title2, sign: 96, stage: 290, gap: 14, words: 1.25, name: 1),
         DangerSize(title: 50, note: .title2, sign: 92, stage: 268, gap: 12, words: 1.2, name: 1),
         DangerSize(title: 48, note: .title3, sign: 88, stage: 250, gap: 10, words: 1.15, name: 0.95),
-        // Zuerst geben Abstände und Schrift nach, dann die Wiese, und erst danach die Zeichen.
-        DangerSize(title: 46, note: .title3, sign: 82, stage: 238, gap: 8, words: 1.05, name: 0.85),
-        DangerSize(title: 46, note: .title3, sign: 82, stage: 230, gap: 8, words: 1.05, name: 0.85),
-        DangerSize(title: 46, note: .title3, sign: 82, stage: 222, gap: 8, words: 1.05, name: 0.85),
-        DangerSize(title: 46, note: .title3, sign: 82, stage: 214, gap: 8, words: 1.05, name: 0.85),
-        DangerSize(title: 46, note: .title3, sign: 82, stage: 204, gap: 8, words: 1.05, name: 0.85),
+        // Zuerst geben die Abstände nach, dann die Wiese, und erst danach die Zeichen.
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 238, gap: 8, words: 1.1, name: 0.9),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 230, gap: 8, words: 1.1, name: 0.9),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 222, gap: 8, words: 1.1, name: 0.9),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 214, gap: 8, words: 1.1, name: 0.9),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 204, gap: 8, words: 1.1, name: 0.9),
         DangerSize(title: 44, note: .title3, sign: 76, stage: 190, gap: 8, words: 1.05, name: 0.85),
         DangerSize(title: 42, note: .title3, sign: 72, stage: 174, gap: 8, words: 1, name: 0.8),
         tiny

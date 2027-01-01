@@ -95,9 +95,10 @@ enum FindTitle {
 /// Jeder Satz auf einer eigenen Zeile, im vollen Wortlaut: So hört ein Gedanke auf, bevor der nächste beginnt.
 struct SentenceLines: View {
     let text: String
+    var spacing: CGFloat = 3
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: spacing) {
             ForEach(Array(Self.split(text).enumerated()), id: \.offset) { _, line in
                 Text(line).fixedSize(horizontal: false, vertical: true)
             }
@@ -125,33 +126,42 @@ struct SentenceLines: View {
     }
 }
 
-/// Der Schutzsatz der neuen Seite im vollen Wortlaut. Das Zeichen steht am Satzanfang: Alle Zeilen beginnen an derselben linken Kante
-/// wie der Satz darunter und nutzen die ganze Breite. Steht er vor dem Bild, liegt er auf einem eigenen Feld.
+/// Der Schutzsatz der neuen Seite im vollen Wortlaut: links das Zeichen in eigener Spalte, rechts jeder Satz als eigener Absatz.
+/// Steht er vor dem Bild, liegt er auf einem eigenen Feld.
 struct FindNote: View {
     let level: SafetyLevel
     let text: String
     /// Wichtiger als der Fund: größer und auf eigenem Feld.
     var isFirst = false
 
-    private var sign: Text {
-        Text(Image(systemName: level.symbol))
-            .font(.system(size: isFirst ? 32 : 30, weight: .semibold))
-            .foregroundStyle(Color.foxAccentText)
-            .baselineOffset(-3)
-    }
+    private static let negations: Set<String> = ["nicht", "don't", "no", "ne", "sans", "non", "niet", "nie", "não"]
 
-    private var words: Text {
-        // Das Zeichen bleibt beim ersten Wort, ein französisches „ !“ beim letzten.
-        let whole: String = text.replacingOccurrences(of: " !", with: "\u{00A0}!").replacingOccurrences(of: " :", with: "\u{00A0}:")
-        return Text(verbatim: "\u{00A0}" + whole)
-            .font(.fox(.title3, .heavy))
-            .foregroundStyle(Color.foxInk)
+    /// Hält ein Verbot in einer Zeile („nicht anfassen“, „ne touche pas“), dazu französische Satzzeichen am Wort. Der Wortlaut bleibt.
+    static func bound(_ text: String) -> String {
+        let words: [Substring] = text.split(separator: " ", omittingEmptySubsequences: false)
+        var result = ""
+        var before = ""
+        for (index, word) in words.enumerated() {
+            let bare: String = word.lowercased().replacingOccurrences(of: "’", with: "'").trimmingCharacters(in: CharacterSet(charactersIn: ".,:;!¡"))
+            let isMark: Bool = word == "!" || word == ":" || word == "?"
+            if index > 0 { result += negations.contains(before) || bare == "pas" || isMark ? "\u{00A0}" : " " }
+            result += word
+            before = bare
+        }
+        return result
     }
 
     var body: some View {
-        (sign + words)
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 10) {
+            Image(systemName: level.symbol)
+                .font(.system(size: isFirst ? 38 : 34, weight: .semibold))
+                .foregroundStyle(Color.foxAccentText)
+                .frame(width: isFirst ? 40 : 36)
+            SentenceLines(text: Self.bound(text), spacing: 6)
+                .font(.fox(.title3, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .multilineTextAlignment(.leading)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
@@ -168,23 +178,28 @@ struct FindMeadow: View {
     var pose: FoxView.Pose = .sniff
     /// Kein sauberer Ausschnitt: runde Öffnung mit Ring.
     var isRound = false
-    /// Gefahr: Neben dem Fund steht ein Warndreieck, mit Abstand zu ihm und zum Fuchs.
+    /// Gefahr: Am Fund steht ein Warndreieck, und der Himmel geht weich in die Farbe der Erde über: ein geschlossenes Band.
     var warns = false
 
-    private static let mark: CGFloat = 40
     /// Erde unter der Kuppe. Ist die Bühne niedrig oder der Fund eine Gefahr, geht die Höhe an das Bild.
     private var depth: CGFloat { warns || height < 200 ? 28 : 40 }
     private var ground: CGFloat { height - depth }
 
     var body: some View {
         let box: CGSize = pose.box
-        let fox: CGFloat = min(width * (warns ? 0.26 : 0.31), ground * 0.89 * box.width / box.height)
+        let fox: CGFloat = min(width * 0.31, ground * 0.89 * box.width / box.height)
         let wide: CGFloat = min(width * (warns ? 0.52 : 0.64), width - fox - 18)
         let left: CGFloat = width - 8 - wide
         // Die Kuppe liegt unter dem Fund: Er steht waagerecht auf, und sein Schatten passt zum Boden.
         let hill = Hill(left: ground + 24, top: ground, right: ground + 12, peak: (left + wide / 2) / max(width, 1))
         let foxFeet: CGFloat = hill.height(at: 4 + fox * 0.55, width: width)
         ZStack(alignment: .topLeading) {
+            if warns {
+                // Ohne Kante: oben noch die Farbe des Himmels darüber, hinter Fuchs und Fund schon die der Erde.
+                LinearGradient(stops: [.init(color: .burrowSky, location: 0), .init(color: .earth, location: 0.6)],
+                               startPoint: .top, endPoint: .bottom)
+                    .accessibilityHidden(true)
+            }
             Meadow(hill: hill, tufts: [0.02, 0.07, 0.9, 0.97])
             place(feet: foxFeet + 3 + fox * pose.foot / box.width, left: 4, wide: fox) {
                 FoxView(pose: pose, width: fox, look: CGPoint(x: 1, y: -0.4), mood: mood)
@@ -194,19 +209,10 @@ struct FindMeadow: View {
                     FindPicture(image: find, isRound: isRound, name: name, wide: wide, tall: max(40, ground - 4), warns: warns)
                 }
                 .transition(.opacity)
-                if warns { warning(beside: find, left: left, wide: wide) }
             }
         }
         .frame(width: width, height: height, alignment: .topLeading)
         .animation(.easeInOut(duration: 0.25), value: find != nil)
-    }
-
-    /// Das Warndreieck auf Höhe der Oberkante des Funds, links davon frei am Himmel.
-    private func warning(beside find: UIImage, left: CGFloat, wide: CGFloat) -> some View {
-        let shown: CGSize = FindPicture.shownSize(find, isRound: isRound, wide: wide, tall: max(40, ground - 4))
-        let x: CGFloat = left + (wide - shown.width) / 2 - 12 - Self.mark
-        let y: CGFloat = ground + 4 - max(shown.height, Self.mark + 10)
-        return WarningMark(size: Self.mark).offset(x: x, y: max(0, y))
     }
 
     /// Stellt etwas mit den Füßen auf die Höhe `feet`.
@@ -217,21 +223,6 @@ struct FindMeadow: View {
     }
 }
 
-/// Warndreieck neben einem gefährlichen Fund. VoiceOver liest die Warnung in der Überschrift.
-struct WarningMark: View {
-    let size: CGFloat
-
-    var body: some View {
-        Image(systemName: "exclamationmark.triangle.fill")
-            .resizable()
-            .scaledToFit()
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(Color.white, Color.foxDeep)
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Der Fund so groß, wie er in das Feld passt: sauber ausgeschnitten mit weichem Bodenschatten, sonst als runde Öffnung mit Ring.
 struct FindPicture: View {
     let image: UIImage
@@ -239,7 +230,7 @@ struct FindPicture: View {
     let name: String
     let wide: CGFloat
     let tall: CGFloat
-    /// Gefahr: kräftiger Ring um die runde Öffnung.
+    /// Gefahr: Warndreieck an der oberen linken Ecke, dazu ein kräftiger Ring um die runde Öffnung.
     var warns = false
 
     /// Größe des Motivs im Feld, ohne leeren Rand.
@@ -258,9 +249,27 @@ struct FindPicture: View {
         let fit: CGSize = Self.shownSize(image, isRound: isRound, wide: wide, tall: tall)
         picture(fit)
             .frame(width: fit.width, height: fit.height, alignment: .bottom)
+            .overlay(alignment: .topLeading) { if warns { warning(fit) } }
             .accessibilityElement()
             .accessibilityLabel(name)
             .accessibilityAddTraits(.isImage)
+    }
+
+    /// So weit ragt das Warndreieck links und oben über das Motiv hinaus.
+    static let warningRoom = CGSize(width: 26, height: 10)
+
+    /// Das Warndreieck berührt den Fund nur am Rand und verdeckt ihn nicht. VoiceOver liest die Warnung in der Überschrift.
+    private func warning(_ fit: CGSize) -> some View {
+        let mark: CGFloat = min(40, max(28, min(wide, tall) * 0.28))
+        // Ein Kreis lässt seine Ecke frei: Dort rückt das Dreieck bis an den Ring.
+        let inward: CGFloat = isRound ? fit.width * 0.05 : 0
+        return Image(systemName: "exclamationmark.triangle.fill")
+            .resizable()
+            .scaledToFit()
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(Color.white, Color.foxDeep)
+            .frame(width: mark, height: mark)
+            .offset(x: inward - mark * 0.65, y: inward - mark * 0.25)
     }
 
     @ViewBuilder private func picture(_ fit: CGSize) -> some View {

@@ -168,6 +168,25 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(SentenceLines.split(""), [])
     }
 
+    /// „nicht anfassen“ bleibt in einer Zeile, in jeder Sprache, und kein Wort ändert sich.
+    func testSafetyNotesKeepTheBanTogether() {
+        let bans = ["de": "nicht anfassen", "en": "don't touch", "es": "no tocar", "fr": "sans toucher", "it": "non toccare",
+                    "nl": "niet aanraken", "pl": "nie dotykaj", "pt": "não mexer"]
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            for level in [SafetyLevel.askAdult, .dontTouch, .dontEat, .keepAway, .askFirst] {
+                let note = bundle.localizedString(forKey: "safety.\(level.rawValue).note", value: nil, table: nil)
+                let bound = FindNote.bound(note)
+                XCTAssertEqual(bound.replacingOccurrences(of: "\u{00A0}", with: " "), note, code)
+                XCTAssertGreaterThanOrEqual(SentenceLines.split(bound).count, 2, "\(code): \(bound)")
+            }
+            let note = bundle.localizedString(forKey: "safety.\(SafetyLevel.dontTouch.rawValue).note", value: nil, table: nil)
+            let ban = (bans[code] ?? "?").replacingOccurrences(of: " ", with: "\u{00A0}")
+            XCTAssertTrue(FindNote.bound(note).contains(ban), "\(code): \(note)")
+        }
+        XCTAssertEqual(FindNote.bound("ne touche pas, viens !"), "ne\u{00A0}touche\u{00A0}pas, viens\u{00A0}!")
+    }
+
     func testDangerSignsMatchTheSentence() {
         XCTAssertEqual(DangerSign.all(for: .askAdult), [.noHands, .noMouth, .adult])
         XCTAssertEqual(DangerSign.all(for: .keepAway), [.noHands, .adult])

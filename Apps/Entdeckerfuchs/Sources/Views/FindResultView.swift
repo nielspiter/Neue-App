@@ -614,7 +614,7 @@ struct FindResultView: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             if measure.stage > 0 {
-                // Der Fuchs hält Abstand, der Fund steht groß und frei vor dem Himmel, das Warndreieck mit Luft daneben.
+                // Der Fuchs hält Abstand, der Fund steht groß auf der Wiese, das Warndreieck direkt an ihm.
                 FindMeadow(find: sticker?.image ?? image, name: shownName, mood: nil, width: width, height: measure.stage,
                            pose: .sit, isRound: sticker?.isCutout != true, warns: true)
             } else {
@@ -624,17 +624,20 @@ struct FindResultView: View {
         .background(Color.burrowSky)
     }
 
-    /// Kleine iPhones: der Fund groß, daneben Warndreieck, Name und Satz an einer Kante.
+    /// Kleine iPhones: der Fund groß mit Warndreieck, daneben Name und Satz an einer Kante.
     private func dangerRow(_ measure: DangerSize, width: CGFloat) -> some View {
         // Rechts darf der Text näher an die Wand der Kammer: Der Platz gehört dem Bild.
         let extra: CGFloat = 10
         let wide: CGFloat = measure.beside
+        let mark: CGSize = FindPicture.warningRoom
         return HStack(spacing: 12) {
             FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName,
-                        wide: wide, tall: wide * 1.18, warns: true)
+                        wide: wide - mark.width / 2, tall: wide * 1.18 - mark.height, warns: true)
+                // Platz für das Dreieck: So ragt es weder aus der Kammer noch in den Text.
+                .padding(.top, mark.height)
+                .padding(.leading, mark.width / 2)
                 .frame(width: wide)
             VStack(alignment: .leading, spacing: 2) {
-                WarningMark(size: 32)
                 title(scale: measure.name)
                 leadText(scale: measure.words, width: width + extra - wide - 12)
             }
