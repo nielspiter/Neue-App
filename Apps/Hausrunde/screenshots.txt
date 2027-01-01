@@ -81,6 +81,7 @@ light
 40n-heute-neu-ohne-bestzeit -shotStage 2 -seedDemo YES -shotDuel open -lookVariant bold
 40n-heute-neu-weit-zurueck-pl -shotStage 2 -seedDemo YES -shotDuel far -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 40n-heute-neu-bestzeit-groesste-schrift -shotStage 2 -seedDemo YES -shotDuel best -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+40n-eine-runde-neu -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -lookVariant bold
 40n-verlauf-neu -shotStage 2 -seedDemo YES -startTab history -lookVariant bold
 41n-neue-runde-neu -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold
 42n-erster-tag-neu -shotStage 2 -shotEmpty YES -lookVariant bold

@@ -7,7 +7,7 @@ import PhotoCore
 /// Neue Gestaltung (`LookVariant.bold`): der Schalter, der letzte Lauf gegen die Bestzeit und das Bild zur Frage nach der neuen Runde.
 @MainActor
 final class LookVariantTests: XCTestCase {
-    /// Platz auf dem iPhone und dem iPhone SE, über der Zielgeraden.
+    /// Platz auf dem iPhone und dem iPhone SE, unter dem Urteil.
     private let places: [CGSize] = [CGSize(width: 361, height: 230), CGSize(width: 343, height: 196)]
     private let words = DuelPicture.Words(big: 142, small: 131)
 
@@ -63,14 +63,25 @@ final class LookVariantTests: XCTestCase {
         let one = duel(data)
         XCTAssertEqual(one.state, .behind)
         XCTAssertTrue(one.isSlower)
-        XCTAssertEqual(one.big, Units.gap(RouteMath.shownGap(data.runs[0].moving, data.runs[1].moving)))
+        let gap = RouteDuel.gapText(RouteMath.shownGap(data.runs[0].moving, data.runs[1].moving))
+        XCTAssertEqual(one.title, T("duel.slower", gap), "das Urteil steht als Satz oben")
+        XCTAssertEqual(one.detail, T("duel.slower.than"))
+        XCTAssertEqual(one.big, RouteMath.durationText(data.runs[1].moving), "in der Runde steht die Bestzeit")
         // 37 s bei 5:15 je km sind rund 115 m.
         let left = try XCTUnwrap(one.left)
         XCTAssertGreaterThan(left, 95)
         XCTAssertLessThan(left, 135)
         XCTAssertFalse(one.reversed)
         XCTAssertNil(one.withoutMeters.left)
-        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter der Zielgeraden")
+        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter")
+        XCTAssertFalse(one.isFar, "ein kurzes Stück steht unter „Runden“")
+        XCTAssertFalse(one.caption(.run, isDark: false).contains(RouteDuel.metersText(left)))
+        let far = duel(lake([400, 310, 320]))
+        XCTAssertTrue(far.isFar)
+        XCTAssertTrue(far.caption(.run, isDark: false).contains(RouteDuel.metersText(try XCTUnwrap(far.left))), "der Satz erklärt das gepunktete Stück")
+        XCTAssertFalse(far.withoutMeters.isFar)
+        let same = duel(lake([310, 310]))
+        XCTAssertFalse(same.isSlower)
         XCTAssertTrue(one.caption(.run, isDark: true).contains(T("duel.white")), "im Dunkeln ist der Ring weiß")
         XCTAssertFalse(one.caption(.run, isDark: true).contains(T("duel.black")))
     }
@@ -79,14 +90,18 @@ final class LookVariantTests: XCTestCase {
         let best = duel(lake([308, 310, 320]))
         XCTAssertEqual(best.state, .best)
         XCTAssertGreaterThan(best.gain ?? 0, 10)
+        XCTAssertEqual(best.title, T("duel.new"))
+        XCTAssertEqual(best.detail, T("duel.gain", RouteDuel.gapText(best.gain ?? 0)))
         XCTAssertNil(best.left)
         let only = duel(lake([310]))
         XCTAssertEqual(only.state, .only)
         XCTAssertNil(only.gain)
+        XCTAssertEqual(only.title, T("duel.mine"))
         let short = duel(lake([300, 310], fits: [.shorter, .whole]))
         XCTAssertEqual(short.state, .apart, "eine Abkürzung ist kein Vergleich, auch wenn sie schneller war")
         XCTAssertFalse(short.showsLast)
         XCTAssertFalse(short.isSlower)
+        XCTAssertEqual(short.detail, T("duel.apart"), "warum kein Abstand dasteht")
         let none = duel(lake([300, 310], fits: [.shorter, .longer]))
         XCTAssertEqual(none.state, .open)
         XCTAssertTrue(none.big.isEmpty)
@@ -113,6 +128,8 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(one.state, .behind)
         XCTAssertNil(one.left, "nur nach eigener Angabe die ganze Runde")
         XCTAssertEqual(RouteDuel.metersText(93), "90 m")
+        XCTAssertEqual(RouteDuel.gapText(36), "36 s")
+        XCTAssertEqual(RouteDuel.gapText(65), "1:05 min")
         XCTAssertEqual(RouteDuel.metersText(1_710), "\(Units.distance(1_710)) \(Units.distanceUnit)")
     }
 
