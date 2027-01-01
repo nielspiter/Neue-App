@@ -81,6 +81,50 @@ final class LanguageTests: XCTestCase {
         XCTAssertTrue(QuickFoods.read("pain au beurre de cacahuète", language: "fr").animals.isEmpty)
     }
 
+    /// Ohne Komma daneben: Zwei Zutaten bleiben zwei, nur ein echter Pflanzenersatz fragt nicht.
+    func testPlantWordsNextToAnimalFoodsDoNotHideThem() {
+        let asked: [String: [String]] = [
+            "de": ["Haferflocken Milch", "Reis Hähnchen", "Lachs Reis", "Joghurt Mandeln", "Reis Käse", "Tofu Hähnchen", "Sojamilch Käse",
+                   "Hähnchen vegane Mayo", "Milch Haferflocken", "Lachs Soja"],
+            "en": ["chicken rice", "oats milk", "yogurt almonds", "rice chicken", "salmon rice", "chicken vegan cheese", "rice cheese"],
+            "fr": ["riz poulet", "poulet riz", "yaourt amandes", "yaourt aux amandes", "avoine lait", "poulet au soja", "beurre végétal fromage"],
+            "es": ["arroz pollo", "pollo arroz", "yogur almendras", "avena leche", "pollo vegetales"],
+            "it": ["riso pollo", "pollo riso", "yogurt mandorle", "avena latte", "yogurt al cocco"],
+            "pt": ["arroz frango", "frango arroz", "iogurte amêndoas", "aveia leite", "carne vegetais"],
+            "nl": ["rijst kip", "zalm rijst", "yoghurt amandelen", "havermout melk"],
+            "pl": ["ryż kurczak", "łosoś ryż", "owsianka mleko", "mleko owsianka", "płatki owsiane mleko", "wafle ryżowe mleko"]
+        ]
+        let plant: [String: [String]] = [
+            "de": ["Hafer Milch", "Mandel Milch", "Reis Milch", "Cashew Käse", "Soja Wurst", "veganes Hähnchen", "Hähnchen vegan", "Kokos Milch", "pflanzliche Milch"],
+            "en": ["oat milk", "soy yogurt", "rice milk", "coconut milk", "vegan chicken", "cocoa butter", "soy sausage"],
+            "fr": ["lait soja", "lait de coco", "lait d'avoine", "lait de riz", "poulet végétal", "steak de soja", "beurre de cacao"],
+            "es": ["leche de coco", "leche de arroz", "pollo vegano", "salchichas de soja"],
+            "it": ["latte di cocco", "latte di riso", "pollo vegano", "burro di cacao"],
+            "pt": ["leite de coco", "leite de arroz", "frango vegano"],
+            "nl": ["kokos melk", "rijst melk", "vegan kip", "plantaardige kaas"],
+            "pl": ["mleko kokosowe", "mleko ryżowe", "mlekiem kokosowym", "kawa z kokosowym mlekiem", "wegański ser", "mleko z nerkowców"]
+        ]
+        for language in Self.all {
+            for sentence in asked[language] ?? [] {
+                XCTAssertFalse(QuickFoods.read(sentence, language: language).animals.isEmpty, "\(language): \(sentence)")
+            }
+            for sentence in plant[language] ?? [] {
+                XCTAssertEqual(QuickFoods.read(sentence, language: language).animals, [], "\(language): \(sentence)")
+            }
+        }
+    }
+
+    func testCompoundAnimalWordsAreAskedAbout() {
+        for word in ["Bergkäse", "Leberwurst", "Ziegenkäse", "Hühnerbrühe", "Leberkäse", "Kräuterbutter", "Räucherlachs", "Erdbeerjoghurt"] {
+            XCTAssertEqual(QuickFoods.read(word, language: "de").animals, [word])
+        }
+        for word in ["Kokosmilch", "Hafermilch", "Fruchtfleisch", "Sojawurst", "Reismilch", "Erdnussbutter", "Kakaobutter", "Cashewkäse", "veganer Bergkäse"] {
+            XCTAssertEqual(QuickFoods.read(word, language: "de").animals, [], word)
+        }
+        XCTAssertEqual(QuickFoods.read("leverworst", language: "nl").animals, ["leverworst"])
+        XCTAssertEqual(QuickFoods.read("kokosmelk, pindakaas, vruchtvlees", language: "nl").animals, [])
+    }
+
     func testSeaweedIsRecognisedInEveryLanguage() {
         let words = ["de": "Algensalat", "en": "seaweed salad", "fr": "salade d’algues", "es": "ensalada de algas", "it": "insalata di alghe",
                      "pt": "salada de algas", "nl": "zeewiersalade", "pl": "sałatka z alg"]

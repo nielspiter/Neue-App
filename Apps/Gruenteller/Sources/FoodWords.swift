@@ -11,7 +11,8 @@ enum FoodWords {
         var afterBreak: Bool
     }
 
-    /// Muster aus ganzen Wörtern; ein Stern am Ende steht für jede Endung („linsen*“ trifft auch „Linsensuppe“).
+    /// Muster aus ganzen Wörtern; ein Stern am Ende steht für jede Endung („linsen*“ trifft auch „Linsensuppe“),
+    /// einer am Anfang für jede Zusammensetzung („*käse“ trifft „Bergkäse“).
     typealias Pattern = [String]
 
     /// Sprache, in der die App gerade spricht.
@@ -59,7 +60,8 @@ enum FoodWords {
     }
 
     static func fits(_ part: String, _ word: String) -> Bool {
-        part.hasSuffix("*") ? word.hasPrefix(part.dropLast()) : word == part
+        if part.hasPrefix("*") { return word.count >= part.count && word.hasSuffix(part.dropFirst()) }
+        return part.hasSuffix("*") ? word.hasPrefix(part.dropLast()) : word == part
     }
 
     /// Erste Stelle des Musters in noch freien Wörtern, ohne Satzzeichen dazwischen.
@@ -83,21 +85,6 @@ enum FoodWords {
             at -= 1
             if words.contains(tokens[at].text) { return true }
             guard links.contains(tokens[at].text) else { return false }
-        }
-        return false
-    }
-
-    /// „vegane Butter“, „lait de coco“: ein pflanzliches Wort direkt daneben, auch mit „de“ dazwischen.
-    static func isPlantVersion(_ range: Range<Int>, in tokens: [Token], words: [String], links: Set<String>) -> Bool {
-        func isPlant(_ index: Int) -> Bool { words.contains { fits($0, tokens[index].text) } }
-        let before = range.lowerBound - 1
-        if before >= 0, !tokens[range.lowerBound].afterBreak, isPlant(before) { return true }
-        var after = range.upperBound
-        for _ in 0..<3 {
-            guard after < tokens.count, !tokens[after].afterBreak else { return false }
-            if isPlant(after) { return true }
-            guard links.contains(tokens[after].text) else { return false }
-            after += 1
         }
         return false
     }
@@ -217,6 +204,106 @@ struct DrinkExtras: Sendable {
     }
 }
 
+/// Ist neben einem tierischen Wort die pflanzliche Sorte gemeint? „vegane Butter“, „oat milk“ und „lait de coco“ ja,
+/// „Haferflocken Milch“, „Lachs Reis“ und „Joghurt Mandeln“ nein: Das sind zwei Zutaten nebeneinander. Im Zweifel fragt die App.
+struct PlantVersions: Sendable {
+    private struct Grammar: Sendable {
+        let plant: [String]
+        let soy: [String]
+        let mock: [String]
+        let of: [String]
+        let sources: [String]
+        let bases: [String: [String]]
+        /// Die Grundzutat steht davor („Hafer Milch“), im Polnischen als Eigenschaftswort dahinter („mleko kokosowe“).
+        let hasBaseFirst: Bool
+
+        init(_ code: String) {
+            plant = PlantVersions.words(FoodLexicon.plantWords[code])
+            soy = PlantVersions.words(FoodLexicon.soyWords[code])
+            mock = PlantVersions.words(FoodLexicon.mockWords[code])
+            of = PlantVersions.words(FoodLexicon.ofWords[code])
+            sources = PlantVersions.words(FoodLexicon.plantSources[code])
+            bases = (FoodLexicon.plantBases[code] ?? [:]).mapValues { PlantVersions.words($0) }
+            hasBaseFirst = PlantVersions.adjectiveFirst.contains(code)
+        }
+    }
+
+    /// Hier stehen Eigenschaftswörter vor dem Hauptwort: „Hähnchen vegane Mayo“ meint die Mayo.
+    private static let adjectiveFirst: Set<String> = ["de", "en", "nl"]
+    private static let kinds: [String: [String]] = FoodLexicon.animalKinds.mapValues { Self.words($0) }
+    private static let known = Dictionary(uniqueKeysWithValues: FoodLexicon.languages.map { ($0, PlantVersions(FoodWords.languages($0))) })
+    static func of(_ language: String) -> PlantVersions { known[language] ?? PlantVersions(FoodWords.languages(language)) }
+
+    private let grammars: [Grammar]
+    private let hasAdjectiveFirst: Bool
+
+    private init(_ codes: [String]) {
+        grammars = codes.map { Grammar($0) }
+        hasAdjectiveFirst = Self.adjectiveFirst.contains(codes.first ?? "de")
+    }
+
+    private static func words(_ list: String?) -> [String] { (list ?? "").split(separator: " ").map { FoodWords.fold(String($0)) } }
+    private static func has(_ list: [String], _ word: String) -> Bool { list.contains { FoodWords.fits($0, word) } }
+
+    /// `small`: Wörter wie „mit“ und „und“, `isAnimal`: Beginnt an dieser Stelle selbst etwas Tierisches?
+    func isPlant(_ range: Range<Int>, in tokens: [FoodWords.Token], used: Set<Int>, links: Set<String>, small: Set<String>,
+                 isAnimal: (Int) -> Bool) -> Bool {
+        let name: String = tokens[range.lowerBound].text
+        let kind: String? = Self.kinds.first { Self.has($0.value, name) }?.key
+        let before = range.lowerBound - 1
+        if before >= 0, !tokens[range.lowerBound].afterBreak {
+            let word: String = tokens[before].text
+            let startsPhrase: Bool = before == 0 || tokens[before].afterBreak || small.contains(tokens[before - 1].text)
+            for grammar in grammars {
+                if hasAdjectiveFirst || startsPhrase, isQuality(word, grammar, kind) { return true }
+                if let kind, grammar.hasBaseFirst || startsPhrase, Self.has(grammar.bases[kind] ?? [], word) { return true }
+            }
+        }
+        return grammars.contains { isPlantBehind(range.upperBound, $0, kind, in: tokens, used: used, links: links, small: small, isAnimal: isAnimal) }
+    }
+
+    /// „vegan“ gilt für alles, „Soja“ nur für Milchiges und Ersatz wie Wurst, „Tofu“ nur für Ersatz: „Tofu Hähnchen“ bleibt eine Frage.
+    private func isQuality(_ word: String, _ grammar: Grammar, _ kind: String?) -> Bool {
+        if Self.has(grammar.plant, word) { return true }
+        guard let kind else { return false }
+        return Self.has(grammar.soy, word) || (kind == "mock" && Self.has(grammar.mock, word))
+    }
+
+    private func isPlantBehind(_ first: Int, _ grammar: Grammar, _ kind: String?, in tokens: [FoodWords.Token], used: Set<Int>,
+                               links: Set<String>, small: Set<String>, isAnimal: (Int) -> Bool) -> Bool {
+        guard first < tokens.count, !tokens[first].afterBreak else { return false }
+        let word: String = tokens[first].text
+        if !links.contains(word) {
+            guard !used.contains(first), !belongsToNext(first, in: tokens, small: small, isAnimal: isAnimal) else { return false }
+            if isQuality(word, grammar, kind) { return true }
+            guard let kind else { return false }
+            return !grammar.hasBaseFirst && Self.has(grammar.bases[kind] ?? [], word)
+        }
+        // „lait de coco“ ist Kokosmilch, „yaourt aux amandes“ ein Joghurt mit Mandeln.
+        let isOf: Bool = grammar.of.contains(word)
+        var index = first + 1
+        while index < tokens.count, index < first + 3, !tokens[index].afterBreak {
+            let next: String = tokens[index].text
+            if Self.has(grammar.plant, next) { return true }
+            if let kind {
+                // „poulet au soja“ liegt in Sojasoße, „steak de soja“ ist aus Soja.
+                if Self.has(grammar.soy, next) { return isOf || kind != "mock" }
+                if isOf, Self.has(kind == "mock" ? grammar.mock : grammar.sources, next) { return true }
+            }
+            guard links.contains(next) else { return false }
+            index += 1
+        }
+        return false
+    }
+
+    /// „Hähnchen vegane Mayo“, „Milch Soja Flocken“: Das Wort gehört zum nächsten. Ein bloßes „vegan“ nur, wenn dort etwas Tierisches steht.
+    private func belongsToNext(_ index: Int, in tokens: [FoodWords.Token], small: Set<String>, isAnimal: (Int) -> Bool) -> Bool {
+        let next = index + 1
+        guard hasAdjectiveFirst, next < tokens.count, !tokens[next].afterBreak, !small.contains(tokens[next].text) else { return false }
+        return tokens[index].text != "vegan" || isAnimal(next)
+    }
+}
+
 /// Was in einem Satz steckt: Lebensmittel aus der Tabelle, mögliche Tierprodukte und Wörter, die die App nicht kennt.
 struct SentenceReading: Equatable, Sendable {
     var foods: [QuickFood] = []
@@ -265,13 +352,22 @@ extension QuickFoods {
 
         var animals: [(word: String, position: Int)] = []
         let plantWords = codes.flatMap { (FoodLexicon.plantWords[$0] ?? "").split(separator: " ").map { FoodWords.fold(String($0)) } }
+        let plants = PlantVersions.of(language)
+        let small = words(FoodLexicon.ordinary).union(links).union(negations)
+        // „Kokosmilch“ und „Fruchtfleisch“ enden nur wie etwas Tierisches.
+        let plantStems = codes.flatMap { (FoodLexicon.plantStems[$0] ?? "").split(separator: " ").map { FoodWords.fold(String($0)) } }
+        let plantCompounds = Set(tokens.indices.filter { index in plantStems.contains { tokens[index].text.hasPrefix($0) } })
         let animalPatterns = codes.flatMap { FoodWords.patterns(FoodLexicon.animals[$0] ?? "") }.sorted { $0.count > $1.count }
+        func isAnimal(_ index: Int) -> Bool {
+            animalPatterns.contains { pattern in FoodWords.fits(pattern[0], tokens[index].text) }
+        }
         for pattern in animalPatterns {
-            while let range = FoodWords.find(pattern, in: tokens, used: used) {
+            let isCompound: Bool = pattern[0].hasPrefix("*")
+            while let range = FoodWords.find(pattern, in: tokens, used: isCompound ? used.union(plantCompounds) : used) {
                 if negated(range.lowerBound) {
                     used.formUnion(range)
                     skipped.formUnion(range)
-                } else if FoodWords.isPlantVersion(range, in: tokens, words: plantWords, links: links) {
+                } else if plants.isPlant(range, in: tokens, used: used, links: links, small: small, isAnimal: isAnimal) {
                     // Pflanzlicher Ersatz ohne eigenen Eintrag („vegane Butter“): nicht tierisch, aber auch nicht gerechnet.
                     used.formUnion(range)
                     open.formUnion(range)
@@ -283,7 +379,6 @@ extension QuickFoods {
             }
         }
 
-        let ordinary = words(FoodLexicon.ordinary).union(links).union(negations)
         // Im Deutschen beginnen Lebensmittel groß; „frisch gebraten“ ist dann nichts Vergessenes.
         let hasSmall = tokens.contains { $0.original.first?.isLowercase == true }
         let hasCapital = tokens.contains { $0.original.first?.isUppercase == true }
@@ -295,7 +390,7 @@ extension QuickFoods {
                 if !unknown.contains(token.original) { unknown.append(token.original) }
                 continue
             }
-            guard token.text.count >= 3, !token.text.contains(where: \.isNumber), !ordinary.contains(token.text), !negated(index) else { continue }
+            guard token.text.count >= 3, !token.text.contains(where: \.isNumber), !small.contains(token.text), !negated(index) else { continue }
             if language == "de", hasSmall, hasCapital, token.original.first?.isUppercase != true { continue }
             if plantWords.contains(where: { $0.hasPrefix("vega") || $0.hasPrefix("wega") ? FoodWords.fits($0, token.text) : false }) { continue }
             if !unknown.contains(token.original) { unknown.append(token.original) }

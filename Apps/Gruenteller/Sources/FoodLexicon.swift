@@ -257,26 +257,72 @@ enum FoodLexicon {
 
     /// Tierisches, bei dem die App nachfragt.
     static let animals: [String: String] = [
-        "de": "butter, butterbrot, käse*, kaese*, frischkäse, schafskäse, ziegenkäse, hüttenkäse, parmesan, mozzarella, feta, gouda, ricotta, quark, magerquark, skyr, joghurt*, jogurt*, naturjoghurt, milch, kuhmilch, vollmilch, buttermilch, milchreis, milchkaffee, sahne*, schlagsahne, schmand, creme fraiche, molke*, honig*, ei, eier*, rührei*, spiegelei*, omelett*, mayonnaise, mayo, fleisch*, hackfleisch, rind*, schwein*, huhn, hühner*, hähnchen*, pute*, schinken*, speck*, salami, wurst*, würstchen, bratwurst, schnitzel, steak, burger mit fleisch, fisch*, lachs*, thunfisch*, garnele*, shrimps, sardelle*, gelatine, gulasch, döner",
+        "de": "butter, butterbrot, käse*, kaese*, frischkäse, schafskäse, ziegenkäse, hüttenkäse, parmesan, mozzarella, feta, gouda, ricotta, quark, magerquark, skyr, joghurt*, jogurt*, naturjoghurt, milch, kuhmilch, vollmilch, buttermilch, milchreis, milchkaffee, sahne*, schlagsahne, schmand, creme fraiche, molke*, honig*, ei, eier*, rührei*, spiegelei*, omelett*, mayonnaise, mayo, fleisch*, hackfleisch, rind*, schwein*, huhn, hühner*, hähnchen*, pute*, schinken*, speck*, salami, wurst*, würstchen, bratwurst, schnitzel, steak, burger mit fleisch, fisch*, lachs*, thunfisch*, garnele*, shrimps, sardelle*, gelatine, gulasch, döner, knochenbrühe, *käse, *kaese, *wurst, *würste, *würstchen, *milch, *fleisch, *schinken, *speck, *joghurt, *jogurt, *quark, *sahne, *butter, *lachs, *huhn, *hähnchen",
         "en": "butter, cheese, cheeses, cheddar, parmesan, mozzarella, feta, ricotta, cottage cheese, cream cheese, cream, yogurt, yoghurt, milk, whey, honey, egg, eggs, omelette, omelet, mayonnaise, mayo, meat, beef, pork, chicken, turkey, ham, bacon, sausage, sausages, salami, steak, lamb, fish, salmon, tuna, shrimp, prawns, anchovies, gelatine, gelatin, custard, latte",
         "fr": "beurre, fromage, fromages, parmesan, mozzarella, feta, gruyère, emmental, camembert, chèvre, ricotta, fromage blanc, crème, crème fraîche, yaourt, yaourts, yogourt, lait, lactosérum, miel, oeuf, œuf, œufs, omelette, mayonnaise, viande, boeuf, bœuf, porc, poulet, dinde, jambon, lardon, lardons, bacon, saucisse, saucisses, saucisson, steak, agneau, poisson, saumon, thon, crevette, crevettes, anchois, gélatine",
         "es": "mantequilla, queso, quesos, parmesano, mozzarella, feta, requesón, nata, yogur, yogures, yogurt, leche, suero de leche, miel, huevo, huevos, tortilla, mayonesa, carne, ternera, cerdo, pollo, pavo, jamón, beicon, bacon, salchicha, salchichas, chorizo, filete, cordero, pescado, salmón, atún, gambas, anchoas, gelatina",
         "it": "burro, formaggio, formaggi, parmigiano, grana, mozzarella, feta, ricotta, pecorino, gorgonzola, panna, yogurt, latte, siero di latte, miele, uovo, uova, frittata, maionese, carne, manzo, maiale, pollo, tacchino, prosciutto, pancetta, salsiccia, salsicce, salame, bistecca, agnello, pesce, salmone, tonno, gamberi, gamberetti, acciughe, gelatina, cappuccino",
         "pt": "manteiga, queijo, queijos, parmesão, mozarela, mozzarella, feta, requeijão, natas, creme de leite, iogurte, iogurtes, leite, soro de leite, mel, ovo, ovos, omelete, maionese, carne, vaca, porco, frango, peru, presunto, fiambre, bacon, salsicha, salsichas, chouriço, bife, borrego, peixe, salmão, atum, bacalhau, camarão, camarões, anchovas, gelatina",
-        "nl": "boter, kaas*, geitenkaas, roomkaas, parmezaan, mozzarella, feta, ricotta, kwark, skyr, yoghurt, yogurt, melk, karnemelk, room, slagroom, wei, honing, ei, eieren, roerei, omelet, mayonaise, mayo, vlees, rundvlees, gehakt, varkensvlees, kip*, kalkoen, ham, spek, worst, worstjes, salami, biefstuk, lam, vis, zalm, tonijn, garnalen, ansjovis, gelatine",
+        "nl": "boter, kaas*, geitenkaas, roomkaas, parmezaan, mozzarella, feta, ricotta, kwark, skyr, yoghurt, yogurt, melk, karnemelk, room, slagroom, wei, honing, ei, eieren, roerei, omelet, mayonaise, mayo, vlees, rundvlees, gehakt, varkensvlees, kip*, kalkoen, ham, spek, worst, worstjes, salami, biefstuk, lam, vis, zalm, tonijn, garnalen, ansjovis, gelatine, *kaas, *worst, *melk, *vlees, *yoghurt, *boter, *zalm",
         "pl": "masło, masłem, masła, ser, serem, sera, sery, serek, serkiem, parmezan*, mozzarell*, feta, fetą, twaróg, twarogiem, śmietan*, jogurt*, kefir*, mleko, mlekiem, mleka, serwatk*, miód, miodem, miodu, jajko, jajka, jajkiem, jajkami, jajecznic*, omlet*, majonez*, mięso, mięsem, wołowin*, wieprzowin*, kurczak*, indyk*, szynk*, boczek, boczkiem, kiełbas*, salami, stek, jagnięcin*, ryba, rybą, ryby, łosoś, łososiem, tuńczyk*, krewetk*, żelatyn*"
     ]
 
-    /// Stehen sie direkt neben einem tierischen Wort, ist die pflanzliche Sorte gemeint.
+    /// Zusammensetzungen, die nur so enden wie etwas Tierisches („*milch“, „*käse“). Geprüft wird der Wortanfang.
+    static let plantStems: [String: String] = [
+        "de": "vegan vegi vegg pflanz soja hafer mandel kokos cashew reismilch reisdrink erbsenmilch lupinen süßlupinen erdnuss haselnuss nussmilch walnussmilch macadamia pistazienmilch tofu räuchertofu seitan tempeh jackfruit hanf dinkelmilch getreidemilch hirsemilch sesammilch mohnmilch quinoamilch kakaobutter sheabutter apfelbutter fruchtfleisch karottenlachs möhrenlachs sonnenmilch",
+        "en": "peanut almond cashew hazelnut nutbutter cocoa shea applebutter",
+        "nl": "vega plant soja haver amandel kokos cashew rijstmelk erwtenmelk lupine pinda hazelnoot noten tofu seitan tempeh jackfruit hennep speltmelk gerstemelk cacaoboter sheaboter vruchtvlees wortelzalm"
+    ]
+
+    /// Direkt neben einem tierischen Wort machen sie daraus die pflanzliche Sorte, auch bei Fleisch, Fisch und Ei.
     static let plantWords: [String: String] = [
-        "de": "vegan* pflanzlich* soja* hafer* mandel* kokos* cashew* reis* erbsen* lupinen* nuss* erdnuss* tofu* seitan* falscher",
-        "en": "vegan plant soy soya oat almond coconut cashew rice pea peanut nut dairy-free nondairy cocoa shea apple",
-        "fr": "vegan* végan* végétal* soja avoine amande* coco cajou riz pois cacahuète* cacao noisette* karité végétalien*",
-        "es": "vegan* vegetal* soja soya avena almendra* coco anacardo* arroz guisante* cacahuete* cacao avellana*",
-        "it": "vegan* vegetal* soia avena mandorl* cocco anacard* riso pisell* arachid* cacao nocciol*",
-        "pt": "vegan* vegetal vegetais soja aveia amêndoa* coco caju arroz ervilha* amendoim cacau avelã*",
-        "nl": "vegan* veganistisch* plantaardig* soja* haver* amandel* kokos* cashew* rijst* erwten* pinda* cacao*",
-        "pl": "wegańsk* roślinn* sojow* owsian* migdałow* kokosow* nerkowc* ryżow* grochow* orzechow* kakaow*"
+        "de": "vegan* pflanzlich* falscher", "en": "vegan plant nondairy", "fr": "vegan* végan* végétal végétale végétaux végétales végétalien*",
+        "es": "vegan* vegetal", "it": "vegan* vegetale", "pt": "vegan* vegetal", "nl": "vegan* plantaardig*", "pl": "wegańsk* roślinn*"
+    ]
+    /// Gilt neben Milchigem und neben Ersatz wie Wurst; „Lachs Soja“ ist dagegen Lachs mit Sojasoße.
+    static let soyWords: [String: String] = [
+        "de": "soja", "en": "soy soya", "fr": "soja", "es": "soja soya", "it": "soia", "pt": "soja", "nl": "soja", "pl": "sojow*"
+    ]
+    /// Gilt nur neben Ersatz wie Wurst und Schnitzel („Tofu Wurst“, „saucisse de tofu“).
+    static let mockWords: [String: String] = [
+        "de": "tofu seitan tempeh lupinen", "en": "tofu seitan tempeh", "fr": "tofu seitan tempeh lupin", "es": "tofu seitán tempeh",
+        "it": "tofu seitan tempeh lupini", "pt": "tofu seitan tempeh", "nl": "tofu seitan tempeh lupine", "pl": "tofu seitan* tempeh"
+    ]
+
+    /// Tierische Wörter, zu denen es einen Pflanzenersatz gibt. Was hier fehlt (Hähnchen, Lachs, Ei, Honig), braucht ein Wort wie „vegan“.
+    static let animalKinds: [String: String] = [
+        "milk": "milch milk lait leche latte leite melk mleko mlekiem mleka cappuccino",
+        "yogurt": "joghurt jogurt yogurt yoghurt yaourt yaourts yogourt yogur yogures yogurt iogurte iogurtes jogurtu jogurtem jogurty",
+        "cream": "sahne schlagsahne cream crème nata natas panna room slagroom śmietan*",
+        "cheese": "käse kaese frischkäse cheese cheeses cheddar parmesan mozzarella feta ricotta gouda camembert fromage fromages gruyère emmental queso quesos parmesano formaggio formaggi parmigiano queijo queijos parmesão mozarela kaas roomkaas parmezaan ser serem sera sery serek serkiem parmezan* mozzarell*",
+        "butter": "butter beurre mantequilla burro manteiga boter masło masłem masła",
+        "dairy": "quark magerquark skyr schmand kwark requesón requeijão twaróg twarogiem kefir* cottage",
+        "mock": "wurst würstchen bratwurst schnitzel steak fleisch hackfleisch gulasch döner salami mayonnaise mayo sausage sausages meat saucisse saucisses saucisson viande salchicha salchichas carne filete mayonesa salsiccia salsicce bistecca maionese salsicha salsichas bife worst worstjes vlees gehakt biefstuk mayonaise kiełbas* mięso mięsem stek majonez*"
+    ]
+
+    /// Ganze Wörter direkt daneben, aus denen dieser Ersatz gemacht wird: „Hafer Milch“, „cashew cheese“, „mleko kokosowe“. „Haferflocken Milch“ nicht.
+    static let plantBases: [String: [String: String]] = [
+        "de": ["milk": "hafer mandel kokos cashew reis erbsen lupinen nuss erdnuss haselnuss hanf dinkel", "yogurt": "hafer mandel kokos cashew lupinen",
+               "cream": "hafer mandel kokos cashew", "cheese": "mandel cashew nuss", "butter": "mandel cashew nuss erdnuss kokos kakao"],
+        "en": ["milk": "oat almond coconut cashew rice pea peanut nut hazelnut hemp", "yogurt": "oat almond coconut cashew",
+               "cream": "oat almond coconut cashew", "cheese": "almond coconut cashew nut", "butter": "almond coconut cashew peanut nut hazelnut cocoa shea apple"],
+        "nl": ["milk": "haver amandel kokos cashew rijst erwten pinda noten hazelnoot hennep", "yogurt": "haver amandel kokos cashew",
+               "cream": "haver amandel kokos cashew", "cheese": "amandel cashew noten pinda", "butter": "amandel cashew noten pinda kokos cacao"],
+        "pl": ["milk": "owsiane owsianego owsianym migdałow* kokosow* ryżow* grochowe grochowego grochowym orzechow*",
+               "yogurt": "owsiany owsianego owsianym migdałow* kokosow*", "cream": "owsiana owsianej owsianą migdałow* kokosow*",
+               "cheese": "migdałow* orzechow*", "butter": "migdałow* orzechow* kokosow* kakaow*"]
+    ]
+
+    /// Dasselbe mit „von“ dazwischen: „lait d'avoine“, „mleko z nerkowców“.
+    static let plantSources: [String: String] = [
+        "fr": "avoine amande amandes coco cajou riz pois cacahuète cacahuètes cacao noisette noisettes noix karité chanvre épeautre",
+        "es": "avena almendra almendras coco anacardo anacardos arroz guisante guisantes cacahuete cacahuetes cacao avellana avellanas nuez nueces",
+        "it": "avena mandorla mandorle cocco anacardi riso piselli arachidi cacao nocciola nocciole noci",
+        "pt": "aveia amêndoa amêndoas coco caju arroz ervilha ervilhas amendoim cacau avelã avelãs nozes",
+        "pl": "nerkowców migdałów orzechów kokosa owsa ryżu"
+    ]
+    static let ofWords: [String: String] = [
+        "en": "of", "fr": "de du des d", "es": "de del", "it": "di del della d", "pt": "de do da dos das", "nl": "van", "pl": "z ze"
     ]
 
     /// Algenöl ist keine Jodquelle und löst keinen Algen-Hinweis aus.
