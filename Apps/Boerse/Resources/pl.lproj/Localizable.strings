@@ -374,7 +374,7 @@
 "depot.next" = "Dodaj kolejny dokument";
 "q.welcome.answer" = "Bank pobiera tę opłatę za realizację zakupu.";
 "allowance.at.credit" = "Pobrano według dokumentów: %1$@. Z tego zwrócono dzięki rozliczeniu strat: %2$@.";
-"allowance.note.de" = "Szacunek na podstawie zarejestrowanych wypłat, zysków i strat. Nie uwzględniono częściowego zwolnienia funduszy (30% dla funduszy akcji) ani dochodu ryczałtowego (Vorabpauschale). Bez porad podatkowych.";
+"allowance.note.de" = "Szacunek na podstawie zarejestrowanych wypłat, zysków i strat. Nie uwzględniono częściowego zwolnienia funduszy (30% dla funduszy akcji) ani dochodu ryczałtowego (Vorabpauschale). Aplikacja odejmuje straty z akcji także od zysków z funduszy; podatkowo można je rozliczyć tylko z zyskami z akcji. Bez porad podatkowych.";
 "field.taxes.credit" = "Zwrot podatku";
 "open.date" = "Wybór daty";
 "open.pick" = "Wybierz";

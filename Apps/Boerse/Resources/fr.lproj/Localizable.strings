@@ -374,7 +374,7 @@
 "depot.next" = "Ajouter le relevé suivant";
 "q.welcome.answer" = "Votre banque les facture pour l’exécution de l’achat.";
 "allowance.at.credit" = "Retenu selon vos documents : %1$@. Dont recrédité par compensation des pertes : %2$@.";
-"allowance.note.de" = "Estimation fondée sur les distributions, gains et pertes enregistrés. L’exonération partielle des fonds (30 % pour les fonds en actions) et le revenu forfaitaire (Vorabpauschale) ne sont pas pris en compte. Aucun conseil fiscal.";
+"allowance.note.de" = "Estimation fondée sur les distributions, gains et pertes enregistrés. L’exonération partielle des fonds (30 % pour les fonds en actions) et le revenu forfaitaire (Vorabpauschale) ne sont pas pris en compte. L’app déduit aussi les pertes sur actions des gains de fonds ; fiscalement, elles ne s’imputent que sur les gains sur actions. Aucun conseil fiscal.";
 "field.taxes.credit" = "Impôt recrédité";
 "open.date" = "Choisir la date";
 "open.pick" = "Choisir";

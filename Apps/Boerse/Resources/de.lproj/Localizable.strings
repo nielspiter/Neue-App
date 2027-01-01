@@ -374,7 +374,7 @@
 "depot.next" = "Nächsten Beleg erfassen";
 "q.welcome.answer" = "Ihre Bank berechnet sie für die Ausführung des Kaufs.";
 "allowance.at.credit" = "Einbehalten laut Belegen: %1$@. Davon durch Verlustausgleich gutgeschrieben: %2$@.";
-"allowance.note.de" = "Schätzung aus erfassten Ausschüttungen, Verkaufsgewinnen und Verlusten. Die Teilfreistellung für Fonds (bei Aktienfonds 30 %) und die Vorabpauschale sind nicht berücksichtigt. Keine Steuerberatung.";
+"allowance.note.de" = "Schätzung aus erfassten Ausschüttungen, Verkaufsgewinnen und Verlusten. Die Teilfreistellung für Fonds (bei Aktienfonds 30 %) und die Vorabpauschale sind nicht berücksichtigt. Verluste aus Aktien zieht die App auch von Fondsgewinnen ab; steuerlich geht das nur bei Gewinnen aus Aktien. Keine Steuerberatung.";
 "field.taxes.credit" = "Steuergutschrift";
 "open.date" = "Datum wählen";
 "open.pick" = "wählen";

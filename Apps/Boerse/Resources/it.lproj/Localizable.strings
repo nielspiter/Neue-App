@@ -374,7 +374,7 @@
 "depot.next" = "Aggiungi il prossimo documento";
 "q.welcome.answer" = "La sua banca li addebita per eseguire l’acquisto.";
 "allowance.at.credit" = "Trattenuto secondo i documenti: %1$@. Di cui riaccreditato per compensazione delle perdite: %2$@.";
-"allowance.note.de" = "Stima basata su distribuzioni, plusvalenze e perdite registrate. Non sono considerati l’esenzione parziale per i fondi (30 % per i fondi azionari) e il reddito presunto (Vorabpauschale). Nessuna consulenza fiscale.";
+"allowance.note.de" = "Stima basata su distribuzioni, plusvalenze e perdite registrate. Non sono considerati l’esenzione parziale per i fondi (30 % per i fondi azionari) e il reddito presunto (Vorabpauschale). L’app sottrae le perdite su azioni anche dai guadagni dei fondi; fiscalmente si compensano solo con i guadagni su azioni. Nessuna consulenza fiscale.";
 "field.taxes.credit" = "Accredito d’imposta";
 "open.date" = "Scegliere la data";
 "open.pick" = "Scegliere";

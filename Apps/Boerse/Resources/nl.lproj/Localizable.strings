@@ -374,7 +374,7 @@
 "depot.next" = "Volgend afschrift invoeren";
 "q.welcome.answer" = "Uw bank rekent dit voor het uitvoeren van de aankoop.";
 "allowance.at.credit" = "Ingehouden volgens uw documenten: %1$@. Daarvan teruggestort door verliesverrekening: %2$@.";
-"allowance.note.de" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. De gedeeltelijke vrijstelling voor fondsen (30% bij aandelenfondsen) en het fictieve fondsinkomen (Vorabpauschale) zijn niet meegerekend. Geen belastingadvies.";
+"allowance.note.de" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. De gedeeltelijke vrijstelling voor fondsen (30% bij aandelenfondsen) en het fictieve fondsinkomen (Vorabpauschale) zijn niet meegerekend. De app trekt verliezen op aandelen ook af van fondswinsten; fiscaal kan dat alleen bij winsten op aandelen. Geen belastingadvies.";
 "field.taxes.credit" = "Belastingteruggave";
 "open.date" = "Datum kiezen";
 "open.pick" = "Kiezen";

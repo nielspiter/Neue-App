@@ -374,7 +374,7 @@
 "depot.next" = "Add the next slip";
 "q.welcome.answer" = "Your bank charges it for carrying out the purchase.";
 "allowance.at.credit" = "Withheld according to your documents: %1$@. Of this, credited through loss offsetting: %2$@.";
-"allowance.note.de" = "Estimate based on recorded payouts, gains and losses. The partial exemption for funds (30% for equity funds) and the deemed fund income (Vorabpauschale) are not included. No tax advice.";
+"allowance.note.de" = "Estimate based on recorded payouts, gains and losses. The partial exemption for funds (30% for equity funds) and the deemed fund income (Vorabpauschale) are not included. The app also offsets losses from shares against fund gains; for tax, they only count against gains from shares. No tax advice.";
 "field.taxes.credit" = "Tax credit";
 "open.date" = "Pick a date";
 "open.pick" = "Pick";
