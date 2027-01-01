@@ -1,2 +1,37 @@
-[{"app":"Wortlaut","zweig":"claude/pruef2-wortlaut","fotos":true,"tests":"ja","namen":"05-zusammenfassung-neu,05-zusammenfassung-neu-offen,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-ohne-stelle,05-zusammenfassung-neu-pl,05-zusammenfassung-neu-groesste-schrift,05-zusammenfassung-neu-dunkel"},
-{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":true,"tests":"ja","namen":"02v-karte-vergleich,02-karte-ohne-netz-neu,02-karte-viele-sitze-neu,02-karte-nacht-neu,02-karte-pl-neu,55-karte-kein-sitz-passt-vorhersage-neu,02-karte-dunkel-neu"}]
+[
+ {
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "40n-heute-neu,45n-heute-neu-dunkel,45n-heute-neu-weit-zurueck-dunkel"
+ },
+ {
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "22-heute-letzte-neu,22-heute-letzte-neu-dunkel,22-heute-letzte-neu-pl"
+ },
+ {
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "70-ergebnis-neu,77-ergebnis-neu-gross,78-ergebnis-neu-klaeren,79-ergebnis-neu-dunkel"
+ },
+ {
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-start-neu-pl,02n-neu-ein-foto,08n-start-neu-dunkel"
+ },
+ {
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ }
+]
