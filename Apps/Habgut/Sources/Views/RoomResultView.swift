@@ -102,7 +102,89 @@ struct RoomResultView: View {
     }
 
     @ViewBuilder private func boldQuestion(_ index: Int) -> some View {
-        if let twin = pick.twins[index] { question(index, item(index), twin, indent: 0) }
+        if let twin = pick.twins[index] {
+            if pick.isOpen(index) { boldOpen(index, twin) } else { boldAnswered(index) }
+        }
+    }
+
+    /// Eigene Fläche über die ganze Breite: beide Sachen untereinander, darunter zwei gleichwertige Antworten.
+    private func boldOpen(_ index: Int, _ twin: Twin) -> some View {
+        let entry: DetectedItem = item(index)
+        let answers = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(T("twin.ask")).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+            switch twin {
+            case .listed(let id):
+                if let known = roomItems.first(where: { $0.id == id }) {
+                    boldSide(T("twin.listed"), photo: known.photo, piece: Furniture.of(known), name: known.titleWithCount(known.displayName), value: known.valueLine)
+                }
+            case .suggested(let first):
+                let other: DetectedItem = item(first)
+                boldSide(T("twin.above", "\(first + 1)"), photo: cutouts[first], piece: other.piece, name: title(other, first), value: value(other))
+            }
+            boldSide(T("twin.photo", "\(index + 1)"), photo: cutouts[index], piece: entry.piece, name: title(entry, index), value: value(entry))
+            answers {
+                boldAnswer(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
+                boldAnswer(index, isSame: false).accessibilityIdentifier("twin.extra.\(index + 1)")
+            }
+            .padding(.top, 2)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Tone.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func boldSide(_ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 50)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(head).font(.footnote).foregroundStyle(Tone.mute)
+                Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+                Text(value).font(.footnote).foregroundStyle(Tone.mute)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func boldAnswer(_ index: Int, isSame: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 23, style: .continuous)
+        return Button { answer(index, isSame: isSame) } label: {
+            Text(isSame ? T("twin.same") : T("twin.extra")).font(.callout.weight(.semibold)).foregroundStyle(Tone.line)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(Tone.page, in: shape)
+                .overlay { shape.strokeBorder(Tone.line, lineWidth: 1.5) }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressDim())
+    }
+
+    /// Nach der Antwort bleibt eine Zeile, mit der sie sich ändern lässt.
+    private func boldAnswered(_ index: Int) -> some View {
+        let isSame: Bool = pick.same.contains(index)
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        let result: String = isSame ? T("twin.same.done") : T("twin.extra.done")
+        return layout {
+            Text("\(T("twin.above", "\(index + 1)")): \(result)").font(.subheadline).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { answer(index, isSame: !isSame) } label: {
+                Text(isSame ? T("twin.extra") : T("twin.same")).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressDim())
+            .fixedSize(horizontal: !big, vertical: false)
+            .accessibilityIdentifier("twin.change.\(index + 1)")
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Nichts erkannt
@@ -543,9 +625,11 @@ struct NumberMark: View {
     let number: Int
     let isOn: Bool
     var onPhoto = false
+    /// Feste Größe im Raster der neuen Ergebnisseite.
+    var fixed: CGFloat?
 
     var body: some View {
-        let size = onPhoto ? 28 : min(scaled, 40)
+        let size = fixed ?? (onPhoto ? 28 : min(scaled, 40))
         Text("\(number)")
             .font(.system(size: size * 0.5, weight: .semibold))
             .monospacedDigit()

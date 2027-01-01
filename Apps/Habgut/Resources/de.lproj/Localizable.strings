@@ -172,6 +172,8 @@
 "ask.size" = "Größe stimmt?";
 "ask.price" = "Wert stimmt?";
 "ask.value" = "Was kostet es neu?";
+"ask.count.n" = "Anzahl %@ stimmt?";
+"ask.size.n" = "Größe %@?";
 "item.hasreceipt" = "Beleg vorhanden";
 "missing.photo" = "Foto";
 "missing.date" = "Kaufdatum";
@@ -513,6 +515,7 @@
 "twin.extra" = "Zusätzlich";
 "twin.same.done" = "Dieselbe Sache, wird nicht noch einmal eingetragen.";
 "twin.extra.done" = "Kommt zusätzlich in die Liste.";
+"twin.cell" = "Dieselbe Sache?";
 "result.save.photo" = "Nur das Raumfoto behalten";
 "welcome.restore" = "Ich habe schon eine Sicherung";
 "kern.error.notConfigured" = "Die Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt und kein Gratis-Foto verbraucht. Du kannst die Sachen von Hand eintragen.";

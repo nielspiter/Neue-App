@@ -172,6 +172,8 @@
 "ask.size" = "Rozmiar się zgadza?";
 "ask.price" = "Wartość się zgadza?";
 "ask.value" = "Ile kosztuje nowe?";
+"ask.count.n" = "Liczba: %@?";
+"ask.size.n" = "Rozmiar %@?";
 "item.hasreceipt" = "Jest paragon";
 "missing.photo" = "zdjęcie";
 "missing.date" = "data zakupu";
@@ -513,6 +515,7 @@
 "twin.extra" = "Kolejna";
 "twin.same.done" = "Ta sama rzecz, nie zostanie dodana ponownie.";
 "twin.extra.done" = "Trafi na listę jako kolejna rzecz.";
+"twin.cell" = "Ta sama rzecz?";
 "result.save.photo" = "Zachowaj tylko zdjęcie pokoju";
 "welcome.restore" = "Mam już kopię zapasową";
 "kern.error.notConfigured" = "Analiza jest teraz niemożliwa. Nic nie zostało wysłane i nie zużyto darmowego zdjęcia. Rzeczy możesz wpisać ręcznie.";

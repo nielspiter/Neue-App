@@ -49,7 +49,8 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   Dazu die Schadensakte am Anfang (`ClaimStart.swift`: erst die Ursache, dann je Seite ein dringender Schritt, bis etwas markiert ist) und
   „kein Hausrat zu erkennen“ mit drei Schritten und „Von Hand eintragen“ (`NothingFoundPage.swift`).
   Nach dem Foto (`ResultPickPage.swift`): oben Anzahl und Summe der ausgewählten Sachen, dann das Foto mit Nummern, darunter dieselben
-  Nummern als Raster mit Haken-Kreis. „Anzahl stimmt?“ öffnet das Blatt zur Sache; voller Name, Begründung, Seriennummer und
+  Nummern als Raster gleich hoher Felder mit Haken-Kreis. „Anzahl 2 stimmt?“ oder „Größe 160 × 230 cm?“ öffnet das Blatt zur Sache;
+  „Ist das dieselbe Sache?“ steht auf einer eigenen Fläche über dem Raster; voller Name, Begründung, Seriennummer und
   Wertsachen-Hinweis stehen darunter unter „Anzahl und Einzelheiten“. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 

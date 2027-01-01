@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import XCTest
 import PhotoCore
 @testable import Habgut
@@ -50,8 +51,48 @@ final class ResultPickPageTests: XCTestCase {
     }
 
     func testLongWordsGetAWholeRow() {
-        XCTAssertTrue(ResultGrid.fitsTwo(["Sofa", "2 × Bücherregal"], points: 15, width: 375))
-        XCTAssertFalse(ResultGrid.fitsTwo(["Sofa", "Geschirrspülmaschinenbesteckkorb"], points: 15, width: 420))
+        XCTAssertEqual(ResultGrid.nameLines(["Sofa", "Bücherregal"], points: 15, width: 375), 1)
+        XCTAssertEqual(ResultGrid.nameLines(["Sofa", "Sessel mit hoher Lehne"], points: 15, width: 375), 2)
+        XCTAssertNil(ResultGrid.nameLines(["Sofa", "Geschirrspülmaschinenbesteckkorb"], points: 15, width: 420))
+    }
+
+    /// Sieben Sachen passen auf dem Air, sechs auf dem SE unter das Foto (gemessene Höhe zwischen Kopf und Fußhinweis).
+    func testFirstScreenShowsTheItems() throws {
+        let spots: [CGPoint] = try demo().items.compactMap { entry in
+            guard let x = entry.spotX, let y = entry.spotY else { return nil }
+            return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
+        }
+        let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
+        for (width, room, count) in [(420, 526, 4), (375, 360, 3)] as [(CGFloat, CGFloat, Int)] {
+            let plan = ResultGrid.Plan(columns: 2, nameLines: 1, hasLine: true, width: width, typeSize: .large)
+            XCTAssertGreaterThanOrEqual(plan.height, 66, "44 Punkt für die Rückfrage, darüber der Name")
+            let rows: [CGFloat] = (0..<4).map { plan.height + ($0 == 0 ? 8 : 4) }
+            let least: CGFloat = ResultFold.least([shape], width: width)
+            let photo: CGFloat = ResultFold.height(room: room, rows: rows, least: least, most: ResultFold.most(width: width))
+            XCTAssertGreaterThanOrEqual(photo, least)
+            XCTAssertLessThanOrEqual(photo + rows.prefix(count).reduce(0, +), room + 0.5)
+        }
+    }
+
+    func testQuestionNamesTheNumberItAsksAbout() throws {
+        let items: [DetectedItem] = try demo().items
+        XCTAssertEqual(items[3].concreteQuestion(countConfirmed: false), T("ask.count.n", "60"))
+        XCTAssertEqual(items[6].sizeInName, "160 × 230 cm")
+        XCTAssertEqual(items[6].concreteQuestion(countConfirmed: false), T("ask.size.n", "160 × 230 cm"))
+        XCTAssertNil(items[0].concreteQuestion(countConfirmed: false))
+        XCTAssertNil(items[1].sizeInName, "Zoll ist keine Kantenlänge")
+        var odd: DetectedItem = items[6]
+        odd.name = "2 x Kissen"
+        XCTAssertNil(odd.sizeInName)
+        XCTAssertEqual(odd.concreteQuestion(countConfirmed: false), T("ask.size"), "ohne Maß die einfache Frage")
+    }
+
+    /// Rückfrage und Haken-Kreis haben je 44 Punkt und überschneiden sich nicht.
+    func testAskZoneLeavesRoomForTheCheck() {
+        let zone: Path = ResultAskZone(cut: 22).path(in: CGRect(x: 0, y: 0, width: 130, height: 44))
+        XCTAssertTrue(zone.contains(CGPoint(x: 10, y: 5)))
+        XCTAssertTrue(zone.contains(CGPoint(x: 120, y: 30)))
+        XCTAssertFalse(zone.contains(CGPoint(x: 120, y: 10)))
     }
 
     // MARK: Foto

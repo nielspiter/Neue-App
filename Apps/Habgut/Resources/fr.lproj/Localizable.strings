@@ -172,6 +172,8 @@
 "ask.size" = "Taille juste ?";
 "ask.price" = "Valeur juste ?";
 "ask.value" = "Quel prix à neuf ?";
+"ask.count.n" = "Il y en a %@ ?";
+"ask.size.n" = "Taille %@ ?";
 "item.hasreceipt" = "Facture jointe";
 "missing.photo" = "photo";
 "missing.date" = "date d’achat";
@@ -513,6 +515,7 @@
 "twin.extra" = "Un autre";
 "twin.same.done" = "Même objet, il ne sera pas ajouté une deuxième fois.";
 "twin.extra.done" = "Sera ajouté en plus.";
+"twin.cell" = "Même objet ?";
 "result.save.photo" = "Garder seulement la photo de la pièce";
 "welcome.restore" = "J’ai déjà une sauvegarde";
 "kern.error.notConfigured" = "L’analyse n’est pas possible pour le moment. Rien n’a été envoyé et aucune photo gratuite n’a été utilisée. Vous pouvez saisir vos objets à la main.";

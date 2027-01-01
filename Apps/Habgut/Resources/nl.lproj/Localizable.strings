@@ -172,6 +172,8 @@
 "ask.size" = "Maat juist?";
 "ask.price" = "Waarde juist?";
 "ask.value" = "Wat kost het nieuw?";
+"ask.count.n" = "Zijn het er %@?";
+"ask.size.n" = "Maat %@?";
 "item.hasreceipt" = "Bon aanwezig";
 "missing.photo" = "foto";
 "missing.date" = "aankoopdatum";
@@ -513,6 +515,7 @@
 "twin.extra" = "Nog een";
 "twin.same.done" = "Hetzelfde ding, wordt niet nog eens toegevoegd.";
 "twin.extra.done" = "Komt er apart bij op de lijst.";
+"twin.cell" = "Hetzelfde ding?";
 "result.save.photo" = "Alleen de kamerfoto bewaren";
 "welcome.restore" = "Ik heb al een back-up";
 "kern.error.notConfigured" = "Analyse is op dit moment niet mogelijk. Er is niets verstuurd en geen gratis foto gebruikt. Je kunt je spullen zelf invoeren.";
