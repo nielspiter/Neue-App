@@ -318,7 +318,7 @@ struct FacilityPin: View {
     var isNeutral = false
     /// Passt nicht, während ein anderer empfohlen wird: tritt zurück.
     var isQuiet = false
-    /// Neue Gestaltung, neben einer Empfehlung: passt nicht, nur ein kleines Kreuz ohne Namen und Fahne (`Role`).
+    /// Neue Gestaltung, neben einer Empfehlung: passt nicht, nur ein kleines Kreuz im Kreis ohne Fahne, mit Namen nur bei freiem Platz (`Role`).
     var isFaint = false
     /// Neue Gestaltung, neben einer Empfehlung: passt auch oder knapp, etwas größer (`Role`).
     var isRaised = false
@@ -345,7 +345,7 @@ struct FacilityPin: View {
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
     static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false, isRaised: Bool = false,
                      large: Bool) -> CGFloat {
-        if isFaint { return large ? 8 : 5 }
+        if isFaint { return large ? 11 : isTight ? 6 : 7 }
         if isRaised, !large { return isTight ? 11 : 13 }
         if isTight, !large { return isChosen ? 18 : isQuiet ? 8 : hasFit ? 10 : 14 }
         if isChosen { return large ? 28 : 22 }
@@ -370,8 +370,8 @@ struct FacilityPin: View {
     }
 
     /// Bisher treten knappe und unpassende neben der Empfehlung gleich weit zurück. In der neuen Gestaltung (`isBold`) bleibt von den unpassenden nur ein
-    /// kleines Kreuz; passende und knappe tragen ihren Namen und sind etwas größer. Nah herangezoomt (`near`) heißen auch die unpassenden wieder beim
-    /// Namen, und der gerade geöffnete (`isOpen`) tritt nie zurück. Passt keiner, bleiben alle gleich.
+    /// kleines Kreuz im Kreis, sein Name nur, wo nach allen anderen noch Platz ist; passende und knappe tragen ihren Namen und sind etwas größer. Nah
+    /// herangezoomt (`near`) zählen auch die unpassenden wieder mit, und der gerade geöffnete (`isOpen`) tritt nie zurück. Passt keiner, bleiben alle gleich.
     static func role(_ fit: WindFit, isChosen: Bool, isOpen: Bool, hasChoice: Bool, isBold: Bool, near: Bool) -> Role {
         let stepsBack: Bool = isQuiet(fit, isChosen: isChosen, hasChoice: hasChoice)
         guard isBold else { return Role(isQuiet: stepsBack) }
@@ -406,10 +406,11 @@ struct FacilityPin: View {
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
     static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, isBrief: Bool = false,
-                      isBare: Bool = false, isTight: Bool = false, isDark: Bool = false, isRaised: Bool = false, large: Bool) -> [Line] {
+                      isBare: Bool = false, isTight: Bool = false, isDark: Bool = false, isFaint: Bool = false, isRaised: Bool = false, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
+        if isFaint { return [Line(text: f.name, size: large ? 18 : otherName, isNote: true)] }
         if isTight, !large { return [Line(text: f.name, size: isChosen ? 15 : isQuiet ? 13 : 14, isNote: isQuiet)] }
         let usual: CGFloat = isChosen ? 19 : isQuiet ? 14 : isRaised ? 16 : 15
         var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isQuiet)]
@@ -458,7 +459,7 @@ struct FacilityPin: View {
                     .background(AppRecipe.page, in: Circle())
                     .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2))
             } else if isFaint {
-                FaintCross(radius: disc)
+                FaintCross(radius: disc + 2)
             } else if isChosen || fit == .unknown {
                 SeatPin(fit: fit, radius: disc, markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
             } else {
@@ -486,7 +487,7 @@ struct FacilityPin: View {
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
         let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, isBrief: isBrief,
-                             isBare: isBare, isTight: isTight, isDark: isDark, isRaised: isRaised, large: large)
+                             isBare: isBare, isTight: isTight, isDark: isDark, isFaint: isFaint, isRaised: isRaised, large: large)
         let lines = spot.isShort ? Self.shortened(all, isFramed: isFramed, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -511,8 +512,10 @@ struct FacilityPin: View {
     }
 }
 
-/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): nur ein kleines Kreuz mit hellem Rand. Die Form sagt es, nicht nur die Farbe.
+/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): ein kleiner heller Kreis mit rotem Rand und Kreuz. Ein Kartenzeichen wie
+/// die anderen, nur kleiner; ein nacktes Kreuz sähe aus wie ein Knopf zum Schließen.
 struct FaintCross: View {
+    /// Halber Durchmesser samt Rand.
     let radius: CGFloat
 
     private struct Arms: Shape {
@@ -527,12 +530,14 @@ struct FaintCross: View {
     }
 
     var body: some View {
-        let line: CGFloat = radius * 0.44
-        ZStack {
-            Arms().stroke(AppRecipe.page, style: StrokeStyle(lineWidth: line + 3, lineCap: .round))
-            Arms().stroke(AppRecipe.flagColor(.bad), style: StrokeStyle(lineWidth: line, lineCap: .round))
-        }
-        .frame(width: 2 * radius, height: 2 * radius)
+        let red: Color = AppRecipe.flagColor(.bad)
+        let arm: CGFloat = radius * 0.64
+        Circle().fill(AppRecipe.page)
+            .overlay(Circle().strokeBorder(red, lineWidth: 1.5))
+            .overlay {
+                Arms().stroke(red, style: StrokeStyle(lineWidth: radius * 0.22, lineCap: .round)).frame(width: arm, height: arm)
+            }
+            .frame(width: 2 * radius, height: 2 * radius)
     }
 }
 
@@ -722,6 +727,8 @@ enum NameLayout {
         var mark: CGRect?
         /// Passt jetzt nicht oder ist kein Sitz: Sein Name darf bei Platzmangel eher fehlen (neue Gestaltung).
         var isMinor = false
+        /// Passt nicht, während ein anderer empfohlen wird: Sein Name kommt zuletzt, nur auf wirklich freien Platz (neue Gestaltung).
+        var isSpare = false
     }
 
     /// Wo eine Beschriftung steht und ob nur der Name Platz hat.

@@ -562,7 +562,7 @@ struct MapScreen: View {
     }
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück, in der neuen
-    /// Gestaltung die unpassenden bis auf ein kleines Kreuz (`FacilityPin.role`).
+    /// Gestaltung die unpassenden bis auf ein kleines Kreuz im Kreis (`FacilityPin.role`).
     private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, hasChoice: Bool, isDark: Bool, marks: Marks) -> FacilityPin {
         let outlook = day.outlook(good: winds(f))
         let role: FacilityPin.Role = self.role(f, outlook, chosen: chosen, hasChoice: hasChoice)
@@ -623,15 +623,16 @@ struct MapScreen: View {
             let outlook = day.outlook(good: winds(f))
             let role: FacilityPin.Role = self.role(f, outlook, chosen: chosen, hasChoice: hasChoice)
             let isQuiet: Bool = role.isQuiet
-            let isNamed: Bool = FacilityPin.isNamed(isSeat: isSeat, near: near) && !role.isFaint
+            let isNamed: Bool = FacilityPin.isNamed(isSeat: isSeat, near: near) && !(role.isFaint && big)
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded,
-                                                      isBare: isBare, isTight: isTight, isDark: isDark, isRaised: role.isRaised, large: big) : []
+                                                      isBare: isBare, isTight: isTight, isDark: isDark, isFaint: role.isFaint,
+                                                      isRaised: role.isRaised, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, isFramed: isBold, large: big)
             if isSeat, !role.isFaint { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
                                          radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown,
                                                                     isTight: isTight, isFaint: role.isFaint, isRaised: role.isRaised, large: big),
-                                         size: FacilityPin.size(lines), isMinor: isQuiet || role.isFaint || !isSeat))
+                                         size: FacilityPin.size(lines), isMinor: isQuiet || role.isFaint || !isSeat, isSpare: role.isFaint))
         }
         let points = SpotLayout.nudged(items.map(\.point), radii: items.map(\.radius), fixed: items.firstIndex { $0.id == chosen })
         for i in items.indices {

@@ -145,7 +145,8 @@ enum ScentTag {
 /// Namen an den Sitzen (neue Gestaltung). Jeder steht direkt an seinem Zeichen und näher daran als an jedem anderen, sonst entfällt er. Erst bekommt
 /// jeder seinen Namen, in der Reihenfolge der Liste, danach die Zeile darunter, wo noch Platz ist. Findet einer keinen, darf ein Nachbar an eine andere
 /// Seite seines Zeichens rücken. Nie steht ein Name auf der Grenze oder auf einer Fahne; lieber fehlt er, das Zeichen bleibt antippbar. Nur wer passt
-/// oder knapp passt und sonst leer ausginge, darf auf eine Fahne und dichter an die Grenze. Der gewählte Sitz (`always`) hat immer einen Namen.
+/// oder knapp passt und sonst leer ausginge, darf auf eine Fahne und dichter an die Grenze; fehlt dann noch einer, wird neu verteilt, die am stärksten
+/// eingeengten zuerst. Unpassende neben einer Empfehlung (`Item.isSpare`) kommen ganz zuletzt, nur auf wirklich freien Platz. Der gewählte Sitz (`always`) hat immer einen Namen.
 struct SeatNames {
     /// Abstand der Schrift zum eigenen Zeichen.
     static let reach: CGFloat = 4
@@ -166,6 +167,9 @@ struct SeatNames {
     private static let onPlume: CGFloat = 40
     /// Ein Nachbar rückt nur, wenn es sich lohnt.
     private static let moving: CGFloat = 3
+    /// So oft wird höchstens neu verteilt, und nur bei so vielen wichtigen Sitzen: Darüber ist die Karte ohnehin zu voll.
+    private static let rounds = 4
+    private static let mostRetried = 16
 
     /// Ein möglicher Platz, `cost` = wie ungünstig.
     private struct Place {
@@ -187,6 +191,8 @@ struct SeatNames {
     private var brief: [Int: [Place]] = [:]
     private var whole: [Int: [Place]] = [:]
     private var named: [Int: Named] = [:]
+    /// Namen auf einem Notplatz (`forced`).
+    private var squeezed: Set<Int> = []
 
     /// `items`: der wichtigste zuerst. `short`: Größe nur mit Namen. `strict` (sehr große Schrift): mehr Luft um Kirrung und Suhle.
     /// `always`: Diese Namen stehen da, solange ihr Zeichen im Bild liegt, notfalls dichter an einem Nachbarn.
@@ -217,25 +223,17 @@ struct SeatNames {
     private mutating func fill(_ short: [UUID: CGSize], always: Set<UUID>) {
         // Wer keine Beschriftung haben soll, braucht auch keinen Platz dafür. Sitze vor Kirrung, Suhle und Co.
         let wanted: [Int] = items.indices.filter { items[$0].size.width > 0 }
-        let order: [Int] = wanted.filter { items[$0].isSeat } + wanted.filter { !items[$0].isSeat }
+        let first: [Int] = wanted.filter { !items[$0].isSpare }
+        let order: [Int] = first.filter { items[$0].isSeat } + first.filter { !items[$0].isSeat }
         for i in order {
             let small: CGSize = short[items[i].id] ?? items[i].size
             brief[i] = places(i, small)
             whole[i] = small == items[i].size ? brief[i] : places(i, items[i].size)
         }
-        for i in order {
-            put(i, isShort: true)
-            guard named[i] == nil, always.contains(items[i].id) else { continue }
-            let small: CGSize = short[items[i].id] ?? items[i].size
-            loosen(i, small)
-            if named[i] == nil, let place = forced(i, small) { named[i] = Named(place: place, isShort: true) }
-        }
+        let start: SeatNames = self
+        settle(order, short, always: always)
         // Bei sehr großer Schrift bleibt es dabei: lieber kein Name als einer zu dicht an der Grenze.
-        if !strict {
-            for i in order where named[i] == nil && items[i].isSeat && !items[i].isMinor {
-                loosen(i, short[items[i].id] ?? items[i].size)
-            }
-        }
+        if !strict { retry(from: start, order, short, always: always) }
         for i in order {
             guard let now = named[i] else { continue }
             if (short[items[i].id] ?? items[i].size) == items[i].size {
@@ -244,7 +242,61 @@ struct SeatNames {
                 put(i, isShort: false, below: now.place.cost + Self.slack)
             }
         }
+        // Zuletzt die unpassenden: Für sie rückt niemand, und rundum bleibt mehr Luft.
+        for i in wanted where items[i].isSpare {
+            guard let free = best(places(i, items[i].size), for: i, skipping: [i], below: .infinity) else { continue }
+            named[i] = Named(place: free.place, isShort: false)
+        }
     }
+
+    /// Jedem der Reihe nach seinen Namen.
+    private mutating func settle(_ order: [Int], _ short: [UUID: CGSize], always: Set<UUID>) {
+        for i in order {
+            put(i, isShort: true)
+            guard named[i] == nil, always.contains(items[i].id) else { continue }
+            let small: CGSize = short[items[i].id] ?? items[i].size
+            loosen(i, small)
+            if named[i] == nil, let place = forced(i, small) {
+                named[i] = Named(place: place, isShort: true)
+                squeezed.insert(i)
+            }
+        }
+        guard !strict else { return }
+        for i in order where named[i] == nil && isNeeded(i) { loosen(i, short[items[i].id] ?? items[i].size) }
+    }
+
+    /// Wer passt oder knapp passt, soll seinen Namen haben.
+    private func isNeeded(_ i: Int) -> Bool { items[i].isSeat && !items[i].isMinor && !items[i].isSpare }
+
+    /// Blieb ein wichtiger Sitz leer, weil andere ihm den einzigen Platz nahmen: noch einmal von vorn (`start`), er zuerst und gleich mit den
+    /// Plätzen aus `loosen`. Von mehreren der am stärksten eingeengte zuerst. Es gilt nur, was mehr Namen ergibt.
+    private mutating func retry(from start: SeatNames, _ order: [Int], _ short: [UUID: CGSize], always: Set<UUID>) {
+        let needed: [Int] = order.filter { isNeeded($0) }
+        guard needed.count <= Self.mostRetried else { return }
+        let pinned: [Int] = order.filter { squeezed.contains($0) }
+        var last: SeatNames = self
+        var early: [Int] = []
+        var loose: [Int: [Place]] = [:]
+        for _ in 0..<Self.rounds {
+            let missing: [Int] = needed.filter { last.named[$0] == nil && !early.contains($0) }
+            for i in missing where loose[i] == nil { loose[i] = places(i, short[items[i].id] ?? items[i].size, isLoose: true) }
+            // Wer auch allein keinen Platz fände, dem hilft keine Reihenfolge.
+            let hopeful: [Int] = missing.filter { !(loose[$0] ?? []).isEmpty }
+            guard !hopeful.isEmpty else { return }
+            early = (early + hopeful).sorted { (a: Int, b: Int) -> Bool in
+                let roomA: Int = loose[a]?.count ?? 0, roomB: Int = loose[b]?.count ?? 0
+                return roomA == roomB ? a < b : roomA < roomB
+            }
+            var next: SeatNames = start
+            for i in early { next.brief[i] = loose[i] }
+            let front: [Int] = pinned + early
+            next.settle(front + order.filter { !front.contains($0) }, short, always: always)
+            if next.placed(needed) > placed(needed) { self = next }
+            last = next
+        }
+    }
+
+    private func placed(_ needed: [Int]) -> Int { needed.filter { named[$0] != nil && !squeezed.contains($0) }.count }
 
     /// Zweiter Versuch für einen Namen ohne Platz: auch auf einer Fahne und dichter an der Grenze, nie auf ihr.
     private mutating func loosen(_ i: Int, _ size: CGSize) {
@@ -340,7 +392,10 @@ struct SeatNames {
 
     // MARK: Namen untereinander
 
-    private func air(_ i: Int) -> CGSize { strict && !items[i].isSeat ? CGSize(width: 14, height: 10) : CGSize(width: 4, height: 2) }
+    private func air(_ i: Int) -> CGSize {
+        if items[i].isSpare { return CGSize(width: 8, height: 6) }
+        return strict && !items[i].isSeat ? CGSize(width: 14, height: 10) : CGSize(width: 4, height: 2)
+    }
 
     private func blocks(_ box: CGRect, _ other: CGRect, for i: Int) -> Bool {
         let air = self.air(i)
