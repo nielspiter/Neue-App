@@ -594,3 +594,9 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Danach geändert, noch im Test:** Valtago nennt am Preisverlauf „für 6 von 8 Stück“, Trinota hat drei gleich aussehende Antworten und einen kleineren gemeinsamen Hinweis.
 - **Testversionen:** 56 heute erfolgreich hochgeladen. Es fehlt Lapio (Test nach Korrektur läuft).
 - **Belastungsprüfung:** Tabellen nach Region in 21 Apps eingebaut; außer Aspekta und Formwerk (Lauf wartet) alle fehlerfrei getestet.
+
+## Nachtrag 1.1.2027, 20:40 Uhr Wien
+- **Neu: `STAND_TESTS.md`** (gleicher Ordner): je App Testzahl, App-Zweig, Uhrzeit der Testversion und Commits der Korrekturen, aus den GitHub-Protokollen ausgelesen. Für den täglichen Prüfer.
+- **Berichtigung:** 55 Testversionen heute, nicht 56. Hausakte und Wegbuch hatte GitHub verworfen, Restitu war zuletzt am 31.12. oben. Alle drei sind neu angestoßen.
+- **Strenge Noten (zwei Prüfer):** LimitBell 7,2, Rondaro 7,3, VentoMap 7,25, Folenda 7,25, Quedo 7,6, Habgut 6,75.
+- **Danach umgebaut, noch im Test (Runde 110):** Habgut vergleicht mit zwei großen Bildern statt zwei winzigen; LimitBell hat gleich breite Balken und die Tage darunter; Quedo nimmt die Namen aus dem Diagramm, ein Punkt verbindet Tag und Eintrag; VentoMap zeigt unpassende Sitze nur noch als kleines Kreuz, solange einer passt.
