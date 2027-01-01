@@ -1,3 +1,3 @@
-[{"app":"Bauchgefuehl","zweig":"claude/pruef2-bauchgefuehl","fotos":true,"tests":"ja","namen":"04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-groesste-schrift"},
-{"app":"Wohnidee","zweig":"claude/pruef2-wohnidee","fotos":true,"tests":"ja","namen":"02n-start-neu,48n-start-voll-neu,48n-start-ueber-budget-neu,48n-pl-start-voll-neu"},
-{"app":"Wiederwert","zweig":"claude/pruef2-wiederwert","fotos":true,"tests":"ja","namen":"privat-w01n-start-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w02n-teil-alles-da-neu,privat-w01n-start-12-teile-polnisch-neu"}]
+[{"app":"Entdeckerfuchs","zweig":"claude/pruef2-entdeckerfuchs","fotos":true,"tests":"ja","namen":"n2-neu-gefahr,n9-neu-pl-gefahr,nd-neu-dunkel-gefahr,n7-neu-ergebnis,ne-neu-ergebnis-geraten"},
+{"app":"Preiswacht","zweig":"claude/pruef2-preiswacht","fotos":true,"tests":"ja","namen":"03-wache-neu,03-wache-neu-pl,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"},
+{"app":"Spurenfrei","zweig":"claude/pruef2-spurenfrei","fotos":true,"tests":"ja","namen":"3n-ergebnis-neu,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-moeglich,9n-pl-kein-treffer-neu"}]
