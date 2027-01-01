@@ -695,3 +695,11 @@
 "log.filter.all" = "Todas las especies";
 "log.deleted" = "Eliminado: %@";
 "common.undo" = "Deshacer";
+"result.ask" = "%@, ¿es correcto?";
+"result.bar.window" = "Ventana de captura";
+"result.bar.club" = "Tu regla";
+"result.bar.above" = "%@ por encima";
+"result.bar.short" = "%@ de menos";
+"result.bar.long" = "%@ de más";
+"result.bar.maybeShort" = "Puede ser demasiado corto";
+"result.bar.maybeLong" = "Puede ser demasiado largo";

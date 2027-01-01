@@ -261,8 +261,6 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
-    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen; die Quelle und der Weg zum Amt in einem Absatz.
-    var isAiry = false
     /// Im eigenen Fang: Spricht nichts dagegen, ist die Antwort kleiner als der Fang, aber weiter grün. Warnungen und Verbote bleiben, wie sie sind.
     var isQuiet = false
     let onOpen: () -> Void
@@ -273,7 +271,6 @@ struct VerdictBlock: View {
 
     private var factsSpacing: CGFloat {
         guard part == .facts, !large else { return 2 }
-        if isAiry { return 12 }
         return FangScreen.bounds.height >= 700 ? 8 : 2
     }
 
@@ -297,8 +294,6 @@ struct VerdictBlock: View {
                             if namesSize { line(text.detail, 15) }
                             if let today = text.today { line(today, 15) }
                             sourceAndLink
-                        } else if isAiry, !large {
-                            airyFacts
                         } else {
                             facts
                             if !large { flowing(nil, 15) } else { sourceAndLink }
@@ -457,26 +452,18 @@ struct VerdictBlock: View {
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
-    /// Neue Gestaltung: Die Schonzeit ist die wichtigste Angabe und steht halbfett in eigener Zeile vor den Hinweisen; die Quelle folgt zuletzt.
-    @ViewBuilder private var airyFacts: some View {
-        if namesSize { line(text.detail, 15) }
-        if let season = text.season { line(season, 15, weight: .semibold) }
-        ForEach(text.notes.filter { $0 != text.under }, id: \.self) { note in line(note, 15) }
-        flowing(nil, 15)
-    }
-
     /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
     private var paragraph: some View { flowing(text.today, 15) }
 
     private func flowing(_ first: String?, _ size: CGFloat) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
         let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
-        let origin: Text = Text(verbatim: source + " ").foregroundColor(isAiry ? FangStyle.sub : FangStyle.ink)
+        let origin: Text = Text(verbatim: source + " ").foregroundColor(FangStyle.ink)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
         let whole: Text = today + origin + link
         return whole.font(FangStyle.font(size))
-            .lineSpacing(isAiry ? 5 : 3)
+            .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
     }
 

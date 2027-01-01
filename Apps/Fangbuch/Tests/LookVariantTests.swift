@@ -225,24 +225,24 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(BoldPhotoMath.frame(image: landscape, ends: ends, reach: reach, box: box).width, 393 * 1.08)
     }
 
-    /// Eine Schätzung zeigt das Foto höchstens 298 hoch, der Fisch bleibt ganz im Bild.
+    /// Eine Schätzung zeigt das Foto höchstens 312 hoch, der Fisch bleibt ganz im Bild.
     func testGuessKeepsThePhotoLow() {
         for screen in phones {
             let reach = BoldPhotoMath.reach(ends, minimum: 0.5, span: 0.94...1.06)
             let height = BoldPhotoMath.usual(image: landscape, ends: ends, reach: reach, screen: screen, isGuess: true)
-            XCTAssertLessThanOrEqual(height, 298)
-            XCTAssertGreaterThanOrEqual(height, 200)
+            XCTAssertLessThanOrEqual(height, BoldPhotoMath.guessed)
+            XCTAssertGreaterThanOrEqual(height, BoldPhotoMath.lowest(screen))
             check(ends, reach, height, screen, "geschätzt")
             check(ends, reach, BoldPhotoMath.lowest(screen), screen, "geschätzt, niedrig")
         }
         let screen = CGSize(width: 393, height: 852)
         let measured = BoldPhotoMath.usual(image: landscape, ends: ends, reach: BoldPhotoMath.Reach(), screen: screen)
         let guessed = BoldPhotoMath.usual(image: landscape, ends: ends, reach: BoldPhotoMath.Reach(), screen: screen, isGuess: true)
-        XCTAssertEqual(guessed, min(measured, 298))
+        XCTAssertEqual(guessed, min(measured, BoldPhotoMath.guessed))
     }
 
-    /// Ein stehender Fisch passt nicht in die Breite: Dann gilt die bisherige Karte.
-    func testStandingFishKeepsTheOldCard() {
+    /// Ein stehender Fisch passt nicht in die Breite: Dann misst das Foto nichts.
+    func testStandingFishIsNotMeasured() {
         let long = FishEnds(mouthX: 0.5, mouthY: 0.01, tailX: 0.5, tailY: 0.99)
         XCTAssertNil(BoldPhotoMath.shown(image: CGSize(width: 900, height: 1600), ends: long, info: .measured(50), minSize: 26,
                                          screen: CGSize(width: 393, height: 852)))
@@ -262,17 +262,6 @@ final class LookVariantTests: XCTestCase {
                 let line = BoldPhotoMath.point(value, reach.last, in: BoldPhotoMath.frame(image: landscape, ends: value, reach: reach, box: box))
                 XCTAssertGreaterThan(min(line.x, screen.width - line.x), 44)
             }
-        }
-    }
-
-    /// Das Schild steht unter dem Maßband, die Hand bleibt frei.
-    func testMinimumLabelSitsBelowTheTape() throws {
-        for screen in phones {
-            let reach = BoldPhotoMath.reach(ends, minimum: 0.5, span: nil)
-            let box = CGSize(width: screen.width, height: BoldPhotoMath.usual(image: landscape, ends: ends, reach: reach, screen: screen))
-            let frame = BoldPhotoMath.frame(image: landscape, ends: ends, reach: reach, box: box)
-            let label = try XCTUnwrap(PhotoFrame.lowLabel(ends, share: 0.5, in: frame, box: box, scale: 1))
-            XCTAssertGreaterThan(label.y - 14, frame.minY + frame.height * 771 / 1024 - 1, "\(screen.width)")
         }
     }
 

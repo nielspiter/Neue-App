@@ -695,3 +695,11 @@
 "log.filter.all" = "Alle Arten";
 "log.deleted" = "%@ gelöscht";
 "common.undo" = "Rückgängig";
+"result.ask" = "%@, stimmt das?";
+"result.bar.window" = "Entnahmefenster";
+"result.bar.club" = "Deine Regel";
+"result.bar.above" = "%@ darüber";
+"result.bar.short" = "%@ zu kurz";
+"result.bar.long" = "%@ zu lang";
+"result.bar.maybeShort" = "Kann zu kurz sein";
+"result.bar.maybeLong" = "Kann zu lang sein";

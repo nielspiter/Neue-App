@@ -695,3 +695,11 @@
 "log.filter.all" = "Wszystkie gatunki";
 "log.deleted" = "Usunięto: %@";
 "common.undo" = "Cofnij";
+"result.ask" = "%@, zgadza się?";
+"result.bar.window" = "Przedział do zabrania";
+"result.bar.club" = "Twoja reguła";
+"result.bar.above" = "%@ powyżej";
+"result.bar.short" = "%@ za mało";
+"result.bar.long" = "%@ za dużo";
+"result.bar.maybeShort" = "Może być za krótka";
+"result.bar.maybeLong" = "Może być za długa";

@@ -695,3 +695,11 @@
 "log.filter.all" = "Todas as espécies";
 "log.deleted" = "Eliminado: %@";
 "common.undo" = "Anular";
+"result.ask" = "%@, está certo?";
+"result.bar.window" = "Janela de captura";
+"result.bar.club" = "A tua regra";
+"result.bar.above" = "%@ acima";
+"result.bar.short" = "%@ a menos";
+"result.bar.long" = "%@ a mais";
+"result.bar.maybeShort" = "Pode ser curto demais";
+"result.bar.maybeLong" = "Pode ser comprido demais";

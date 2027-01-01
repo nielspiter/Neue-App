@@ -176,8 +176,6 @@ struct MeasuredPhoto: View {
     var span: ClosedRange<CGFloat>? = nil
     /// Feste Lage des Bilds (neue Gestaltung); `nil` = es füllt die Fläche, der Fisch in der Mitte.
     var frame: CGRect? = nil
-    /// Neue Gestaltung: Das Schild des Schonmaßes steht unter dem Maßband statt über der Hand.
-    var isBold = false
 
     var body: some View {
         GeometryReader { geo in
@@ -192,7 +190,7 @@ struct MeasuredPhoto: View {
                     if let span { SpanBand(ends: ends, shares: span, rect: rect, box: geo.size) }
                     EndMarks(ends: ends, rect: rect)
                     if let minimum {
-                        MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size, isBold: isBold)
+                        MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size)
                     }
                 }
             }
@@ -281,8 +279,6 @@ struct MinimumMark: View {
     let minimum: PhotoMinimum
     let rect: CGRect
     let box: CGSize
-    /// Schild unter dem Maßband auch bei üblicher Schrift (neue Gestaltung).
-    var isBold = false
 
     /// Auf dem Foto immer das kräftige Rot, auch im Dunkelmodus.
     private static let red = Color(red: 0.776, green: 0.157, blue: 0.157)
@@ -292,9 +288,9 @@ struct MinimumMark: View {
     /// So groß passt das Schild noch unter das Maßband.
     private static let lowSize: CGFloat = 19
 
-    /// Platz unter dem Maßband, in der bisherigen Gestaltung nur bei sehr großer Schrift gesucht: Oben läge das Schild über der Hand am Fisch.
+    /// Platz unter dem Maßband, nur bei sehr großer Schrift gesucht: Oben läge das Schild über der Hand am Fisch.
     private func low(_ size: CGFloat) -> CGPoint? {
-        guard typeSize.isAccessibilitySize || isBold else { return nil }
+        guard typeSize.isAccessibilitySize else { return nil }
         return PhotoFrame.lowLabel(ends, share: minimum.share, in: rect, box: box, scale: size / 13)
     }
 
@@ -302,9 +298,8 @@ struct MinimumMark: View {
         // Gibt das Foto bei großer Schrift nach, bleibt das Schild oben so klein, dass der Fischrücken frei ist.
         let largest: CGFloat = typeSize.isAccessibilitySize && box.height < 200 ? 16 : 23
         let usual: CGFloat = min(max(textSize, 12), largest)
-        let lowSize: CGFloat = typeSize.isAccessibilitySize ? Self.lowSize : min(usual, Self.lowSize)
-        let low: CGPoint? = self.low(lowSize)
-        let size: CGFloat = low == nil ? usual : lowSize
+        let low: CGPoint? = self.low(Self.lowSize)
+        let size: CGFloat = low == nil ? usual : Self.lowSize
         let scale = size / 13
         if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box, scale: scale) {
             ZStack(alignment: .topLeading) {
@@ -371,8 +366,6 @@ struct HeroWords<Head: View>: View {
     let note: String
     var action: (() -> Void)? = nil
     var tapsNumber = false
-    /// „Nachmessen“ steht als Wort rechts unter der Länge statt als Stift oder Knopf.
-    var saysMeasure = false
     var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
@@ -380,21 +373,20 @@ struct HeroWords<Head: View>: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 head
-                if let action, !tapsNumber, !saysMeasure { MeasureAgainButton(action: action) }
+                if let action, !tapsNumber { MeasureAgainButton(action: action) }
             }
             .padding(.top, 8)
             // Ein langer Name wird kleiner, die Länge behält ihren Platz.
             .frame(minWidth: 140, maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
                 LengthNumber(info: info, size: info.span == nil ? CardLayout.measured : CardLayout.guessed, note: note,
-                             action: tapsNumber && !saysMeasure ? action : nil)
+                             action: tapsNumber ? action : nil)
                 if !note.isEmpty {
                     Text(note)
                         .font(FangStyle.font(15))
                         .foregroundStyle(noteTint)
                         .multilineTextAlignment(.trailing)
                 }
-                if let action, saysMeasure { measureWord(action) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
@@ -403,22 +395,5 @@ struct HeroWords<Head: View>: View {
         .padding(.top, 8)
         // Art und Länge teilen sich die Breite. Ab den Bedienungshilfen-Größen stehen sie untereinander (`largeTop`).
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-
-    /// 44 Punkte Tippfläche; das Wort steht oben darin, dicht unter der Herkunft der Länge.
-    private func measureWord(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(T("result.measure.action"))
-                .font(FangStyle.font(15, .semibold))
-                .foregroundStyle(FangStyle.chartreuse)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.top, 4)
-                .frame(minWidth: 44, minHeight: 44, alignment: .topTrailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // Der leere Teil der Tippfläche zählt nicht als Abstand zur Regel darunter.
-        .padding(.bottom, -10)
     }
 }

@@ -89,6 +89,10 @@ struct EntrySheet: View {
     @Binding var bait: Bait
     var rig: Binding<String>? = nil
     var note: Binding<String>? = nil
+    /// Verbleib des Fischs, wo er nicht auf der Seite selbst umzuschalten ist.
+    var released: Binding<Bool>? = nil
+    /// „Entnommen“, obwohl nach der Tabelle etwas dagegen spricht.
+    var warning: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -96,6 +100,7 @@ struct EntrySheet: View {
             FangHeader(closing: T("entry.title")) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    if let released { fate(released) }
                     field(T("result.log.water"), T("result.log.water.placeholder"), $water)
                         .textInputAutocapitalization(.words)
                     VStack(alignment: .leading, spacing: 8) {
@@ -112,6 +117,19 @@ struct EntrySheet: View {
         .padding(.top, 10)
         .fangBackground()
         .presentationDetents([.medium, .large])
+    }
+
+    private func fate(_ released: Binding<Bool>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label(T("result.log.fate"))
+            FateSwitch(released: released)
+            if let warning {
+                Text(warning)
+                    .font(FangStyle.font(15, .semibold))
+                    .foregroundStyle(FangStyle.bad)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func label(_ text: String) -> some View {

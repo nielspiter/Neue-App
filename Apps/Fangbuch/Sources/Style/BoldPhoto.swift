@@ -2,15 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Das Fangfoto der neuen Gestaltung: über die volle Breite wie auf der bisherigen Karte, aber höher und so nah am Fisch, dass er fast bis an
-/// die Ränder reicht. Fisch, Schätzspanne und Schonmaß sind immer ganz im Bild. Reine Rechnung, getestet.
+/// Das Fangfoto der neuen Gestaltung: über die volle Breite bis hinter die Uhr und so nah am Fisch, dass er fast bis an die Ränder reicht.
+/// Fisch, Schätzspanne und Schonmaß sind immer ganz im Bild. Reine Rechnung, getestet.
 enum BoldPhotoMath {
     /// Niedriger wird das Foto nie; reicht der Platz dann nicht, rollt die Seite.
-    static let least: CGFloat = 200
+    static let least: CGFloat = 220
     /// Auf dem kleinsten iPhone gibt es weiter nach, damit Gewässer und Verbleib über den beiden Knöpfen stehen.
-    static let leastSmall: CGFloat = 170
+    static let leastSmall: CGFloat = 180
     /// Bei einer Schätzung höchstens so hoch, wo der Platz reicht: Darunter führt der nächste Schritt.
-    static let guessed: CGFloat = 298
+    static let guessed: CGFloat = 312
 
     static func lowest(_ screen: CGSize) -> CGFloat { screen.height < 700 ? leastSmall : least }
 
@@ -67,8 +67,16 @@ enum BoldPhotoMath {
         return max(min(most, widest * image.height / image.width), lowest(screen))
     }
 
-    /// Lage des ganzen Bilds hinter der Fläche `box`: Es füllt sie, und der Fisch ist darin so groß wie möglich.
-    static func frame(image: CGSize, ends: FishEnds, reach: Reach, box: CGSize) -> CGRect {
+    /// Liegt der Fisch so waagerecht, dass ein Balken unter dem Foto denselben Maßstab haben darf?
+    static func isLevel(image: CGSize, ends: FishEnds) -> Bool {
+        let long: CGFloat = abs(CGFloat(ends.tailX - ends.mouthX)) * image.width
+        let rise: CGFloat = abs(CGFloat(ends.tailY - ends.mouthY)) * image.height
+        return long > 0 && rise <= long * 0.12
+    }
+
+    /// Lage des ganzen Bilds hinter der Fläche `box`: Es füllt sie, und der Fisch ist darin so groß wie möglich. `top` liegt hinter der Uhr,
+    /// der Fisch rückt in die Mitte darunter, soweit das Bild reicht.
+    static func frame(image: CGSize, ends: FishEnds, reach: Reach, box: CGSize, top: CGFloat = 0) -> CGRect {
         guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: box) }
         let room: CGFloat = box.width - lead - reach.trail
         let long: CGFloat = part(ends, reach) * image.width
@@ -81,7 +89,7 @@ enum BoldPhotoMath {
         let left: CGFloat = (first.x <= last.x ? lead : reach.trail) + rest
         let x = min(max(left - min(first.x, last.x) * size.width, box.width - size.width), 0)
         let middle: CGFloat = (first.y + last.y) / 2
-        let y = min(max(box.height / 2 - middle * size.height, box.height - size.height), 0)
+        let y = min(max((box.height + top) / 2 - middle * size.height, box.height - size.height), 0)
         return CGRect(origin: CGPoint(x: x, y: y), size: size)
     }
 
@@ -90,7 +98,7 @@ enum BoldPhotoMath {
         return CGPoint(x: frame.minX + part.x * frame.width, y: frame.minY + part.y * frame.height)
     }
 
-    /// Liegt der Fisch, und passt alles auch dann noch ins Foto, wenn es am niedrigsten ist? Sonst bleibt die bisherige Karte.
+    /// Liegt der Fisch, und passt alles auch dann noch ins Foto, wenn es am niedrigsten ist? Sonst misst das Foto nichts.
     static func fits(image: CGSize, ends: FishEnds, reach: Reach, screen: CGSize) -> Bool {
         guard image.width > 0, image.height > 0, isLying(image: image, ends: ends) else { return false }
         let area = CGSize(width: screen.width, height: lowest(screen))
@@ -99,37 +107,11 @@ enum BoldPhotoMath {
         return [0, 1, reach.last].allSatisfy { visible.contains(point(ends, $0, in: whole)) }
     }
 
-    /// Der Fisch mit Schonmaß und Schätzung; passt das zusammen nicht, nur der Fisch. `nil` = die bisherige Karte zeigen.
+    /// Der Fisch mit Schonmaß und Schätzung; passt das zusammen nicht, nur der Fisch. `nil` = Das Foto misst nichts.
     static func shown(image: CGSize, ends: FishEnds, info: LengthInfo, minSize: Double, screen: CGSize) -> Reach? {
         let wanted = reach(ends, minimum: PhotoMinimum(info: info, minSize: minSize)?.share, span: PhotoFrame.spanShares(info))
         if fits(image: image, ends: ends, reach: wanted, screen: screen) { return wanted }
         return fits(image: image, ends: ends, reach: Reach(), screen: screen) ? Reach() : nil
-    }
-}
-
-/// Das Foto mit Endstrichen, Schonmaß und Schätzspanne über die volle Breite. Es ist so hoch, dass die Worte darunter (`below`) ganz über
-/// den festen Knöpfen stehen.
-struct BoldHero: View {
-    @Environment(\.fangFold) private var fold
-    let image: UIImage
-    let ends: FishEnds
-    let reach: BoldPhotoMath.Reach
-    let info: LengthInfo
-    let minSize: Double
-    let below: CGFloat
-
-    var body: some View {
-        let screen = FangScreen.bounds.size
-        let usual = BoldPhotoMath.usual(image: image.size, ends: ends, reach: reach, screen: screen, isGuess: info.span != nil)
-        let height = FangFold.photo(usual: usual, least: BoldPhotoMath.lowest(screen), below: below, fold: fold)
-        let frame = BoldPhotoMath.frame(image: image.size, ends: ends, reach: reach, box: CGSize(width: screen.width, height: height))
-        // Das Foto selbst ist stumm, darum trägt die Hülle die Ansage.
-        ZStack {
-            MeasuredPhoto(image: image, ends: ends, height: height, minimum: PhotoMinimum(info: info, minSize: minSize),
-                          span: PhotoFrame.spanShares(info), frame: frame, isBold: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))
     }
 }
 

@@ -695,3 +695,11 @@
 "log.filter.all" = "Alle soorten";
 "log.deleted" = "%@ verwijderd";
 "common.undo" = "Ongedaan maken";
+"result.ask" = "%@, klopt dat?";
+"result.bar.window" = "Vangstvenster";
+"result.bar.club" = "Jouw regel";
+"result.bar.above" = "%@ erboven";
+"result.bar.short" = "%@ te kort";
+"result.bar.long" = "%@ te lang";
+"result.bar.maybeShort" = "Kan te kort zijn";
+"result.bar.maybeLong" = "Kan te lang zijn";
