@@ -1,6 +1,7 @@
 import class PhotoCore.BadgeStore
 import XCTest
 import SwiftData
+import UserNotifications
 @testable import Bauchgefuehl
 
 /// Rückgängig nach dem Löschen, Sichern mit Meldung, Daten auf Geräten mit anderem Kalender.
@@ -38,6 +39,45 @@ final class SpitzenTests: XCTestCase {
         XCTAssertEqual(back.first?.value, 118)
         XCTAssertEqual(back.first?.value2, 76)
         XCTAssertNil(undo.offer)
+    }
+
+    /// Schneller Doppeltipp auf den Papierkorb: Der zweite trifft einen gelöschten Eintrag.
+    func testSecondDeleteDoesNothing() throws {
+        let photo = BumpPhoto(week: 20, photo: Data([1]))
+        context.insert(photo)
+        try context.save()
+        let undo = UndoCenter()
+        XCTAssertTrue(context.remove([photo], undo: undo))
+        let offer = undo.offer?.id
+        XCTAssertTrue(context.remove([photo], undo: undo))
+        XCTAssertEqual(undo.offer?.id, offer, "„Rückgängig“ gehört weiter zur ersten Löschung")
+        undo.undo()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<BumpPhoto>()), 1)
+    }
+
+    /// Ein altes Foto aus der Mediathek bekam immer die heutige Woche.
+    func testBumpPhotoGetsTheWeekItWasTaken() throws {
+        let calendar = CalendarDay.calendar
+        let due = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 6, day: 1, hour: 12)))
+        func before(_ days: Int) throws -> Date { try XCTUnwrap(calendar.date(byAdding: .day, value: -days, to: due)) }
+        XCTAssertEqual(BumpPhoto.week(on: try before(280 - 12 * 7 - 3), due: due), 12)
+        XCTAssertEqual(BumpPhoto.week(on: try before(280 - 23 * 7), due: due), 23)
+        XCTAssertEqual(BumpPhoto.week(on: try before(400), due: due), 0, "vor der Schwangerschaft: nur das Datum")
+        XCTAssertEqual(BumpPhoto.week(on: due, due: nil), 0)
+    }
+
+    /// „Die letzten 4 Wochen“ zählen ganze Tage.
+    func testReportKeepsTheMorningFourWeeksAgo() throws {
+        let calendar = Calendar.current
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 29, hour: 20)))
+        let morning = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 8)))
+        let value = HealthValue(date: morning, kind: .bloodPressure, value: 118, value2: 76)
+        let input = ReportBuilder.Input(due: nil, values: [value], kicks: [], contractions: [], symptoms: [], appointments: [])
+        XCTAssertTrue(ReportBuilder.lines(input, now: now).contains { $0.text == MeasureKind.bloodPressure.title })
+    }
+
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
     }
 
     func testCopyKeepsEveryFieldOfAKickRound() {

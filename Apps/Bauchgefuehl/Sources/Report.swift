@@ -28,7 +28,8 @@ enum ReportBuilder {
             let p = Pregnancy.progress(due: due, now: now)
             out.append((false, T("report.due", due.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale).gregorian), Pregnancy.label(week: p.week, day: p.day))))
         }
-        let since = Calendar.current.date(byAdding: .day, value: -28, to: now) ?? now
+        // Ganze Tage: Sonst fehlte abends, was vor vier Wochen morgens gemessen wurde.
+        let since = Calendar.current.date(byAdding: .day, value: -28, to: Calendar.current.startOfDay(for: now)) ?? now
         for kind in MeasureKind.allCases {
             let rows = input.values.filter { $0.kind == kind && $0.date >= since }.sorted { $0.date > $1.date }
             guard !rows.isEmpty else { continue }

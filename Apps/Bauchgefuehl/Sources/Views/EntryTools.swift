@@ -554,9 +554,11 @@ struct BumpPhotosView: View {
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data, maxSide: 1600) {
-                    let week = Pregnancy.currentWeek() ?? 0
-                    // Neu gezeichnet: Ort und Aufnahmedaten des Fotos werden nicht mit gespeichert.
-                    context.insert(BumpPhoto(week: week, photo: image.jpegData(compressionQuality: 0.8)))
+                    // Ein älteres Foto gehört zur Woche, in der es entstand. Ohne Angabe im Foto gilt heute.
+                    let taken = ImagePrep.captureDate(data: data) ?? .now
+                    let week = BumpPhoto.week(on: taken, due: Pregnancy.storedDue)
+                    // Neu gezeichnet: Ort und Kameradaten des Fotos werden nicht mit gespeichert, nur der Aufnahmetag.
+                    context.insert(BumpPhoto(date: taken, week: week, photo: image.jpegData(compressionQuality: 0.8)))
                     context.keep()
                 }
                 pick = nil

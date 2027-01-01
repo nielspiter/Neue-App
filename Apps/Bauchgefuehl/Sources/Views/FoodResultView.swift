@@ -28,6 +28,8 @@ struct FoodResultView: View {
     @State private var confirmed = false
     @State private var showCorrection = false
     @State private var saveFailed = false
+    /// Ein schneller zweiter Tipp legt die Prüfung und das Koffein sonst doppelt ab.
+    @State private var isSaved = false
     @State private var looksUp = false
     @State private var showsSources = false
     /// Höhe der festen Leiste unten.
@@ -286,7 +288,7 @@ struct FoodResultView: View {
     }
 
     private func save() {
-        guard canSave else { return }
+        guard canSave, !isSaved else { return }
         let week = Pregnancy.currentWeek() ?? 0
         let check = FoodCheck(analysis: analysis, verdict: verdict, week: week,
                               photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
@@ -297,6 +299,7 @@ struct FoodResultView: View {
         }
         // Geht es nicht, bleibt das Ergebnis stehen und lässt sich noch einmal speichern.
         guard context.keep(tells: false) else { saveFailed = true; return }
+        isSaved = true
         Achievements.evaluate(context: context, badges: badges)
         if verdict == .ok { core.notePositiveMoment() }
         Haptics.success()

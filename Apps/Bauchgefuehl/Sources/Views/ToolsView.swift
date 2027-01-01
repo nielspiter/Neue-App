@@ -144,7 +144,8 @@ struct SupplementView: View {
         List {
             Section {
                 Button {
-                    SupplementLog.toggle()
+                    // Derselbe Tag wie in der Anzeige, auch kurz nach Mitternacht.
+                    SupplementLog.toggle(on: day.now)
                     tick += 1
                     Haptics.tick()
                     Achievements.evaluate(context: context, badges: badges)

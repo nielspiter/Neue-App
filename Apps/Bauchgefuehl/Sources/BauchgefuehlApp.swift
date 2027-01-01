@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -13,6 +14,7 @@ struct BauchgefuehlApp: App {
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         Pregnancy.migrate()
         ScreenshotSupport.prepareDefaults()
         // Geteilte PDF-Dateien vom letzten Mal wegräumen.
@@ -103,5 +105,16 @@ enum Achievements {
         badges.evaluate("supplement_7", when: streak.best >= 7)
         badges.evaluate("supplement_30", when: streak.best >= 30)
         badges.evaluate("caffeine_calm", when: Caffeine.calmDays(caffeine) >= 7)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

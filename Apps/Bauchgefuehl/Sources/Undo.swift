@@ -39,8 +39,10 @@ extension ModelContext {
     @discardableResult
     func remove<Model: Restorable>(_ items: [Model], undo: UndoCenter?, restored: @escaping @MainActor ([Model]) -> Void = { _ in }) -> Bool {
         // Vor dem Löschen abschreiben: Danach lassen sich die Einträge nicht mehr lesen.
-        let kept = items.map { $0.copy() }
-        for item in items { delete(item) }
+        // Ein zweiter Tipp auf denselben Papierkorb trifft einen schon gelöschten Eintrag: Den darf niemand mehr lesen.
+        let present = items.filter { !$0.isDeleted && $0.modelContext != nil }
+        let kept = present.map { $0.copy() }
+        for item in present { delete(item) }
         guard keep() else { return false }
         guard !kept.isEmpty else { return true }
         undo?.propose {

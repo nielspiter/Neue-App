@@ -188,6 +188,12 @@ final class BumpPhoto {
         self.week = week
         self.photo = photo
     }
+
+    /// Schwangerschaftswoche am Aufnahmetag. 0 ohne Termin und bei einem Foto von vor der Schwangerschaft: Dann steht das Datum darunter.
+    static func week(on date: Date, due: Date?) -> Int {
+        guard let due, Pregnancy.gestationalDays(due: due, now: date) >= 0 else { return 0 }
+        return Pregnancy.progress(due: due, now: date).week
+    }
 }
 
 // MARK: - Rechnungen
