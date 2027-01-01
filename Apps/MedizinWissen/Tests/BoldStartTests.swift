@@ -62,10 +62,9 @@ final class BoldStartTests: XCTestCase {
                 XCTAssertEqual(shown.first, rows.heads.last { rows.boxes[$0].midY <= place.line.midY }, "\(screen.view)")
                 let right = shown.map { crop.page.minX + rows.boxes[$0].maxX * crop.page.width }.max() ?? 0
                 XCTAssertLessThanOrEqual(right, screen.view, "\(screen.view)")
-                let fades = PageWindow.fades(rows, crop)
+                // Das Blatt endet mit einer klaren Kante: Zwischen ihr und der ersten Zeile bleibt Papier.
                 let first = try XCTUnwrap(shown.first)
-                XCTAssertLessThan(fades.top, (rows.boxes[first].minY - top) * crop.page.height)
-                XCTAssertGreaterThan(fades.top, 4)
+                XCTAssertGreaterThan((rows.boxes[first].minY - top) * crop.page.height, 4)
             }
         }
     }
@@ -103,8 +102,14 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([388, 260, 40], fold: 660, most: 0.75), [0, 388, 660])
         XCTAssertEqual(FoldStack.spread([390, 260, 40], fold: 660), [660, 260, 40])
         XCTAssertEqual(FoldStack.spread([700, 260], fold: 660), [700, 260])
-        // Offene Frage: Sie steht allein im Bild, auch wenn die Skripte noch passten.
-        XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660, isAlone: true), [660, 260, 40])
+        // iPhone SE: Die offene Frage steht allein im Bild, auch wenn die Skripte noch passten.
+        XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660, shelf: 0), [660, 260, 40])
+        // Zwei Reihen Skripte, sonst wenigstens eine; die zweite beginnt dann ganz darunter.
+        XCTAssertEqual(FoldStack.spread([460, 104, 62, 200], fold: 656, shelf: 2), [478, 104, 62, 200])
+        XCTAssertEqual(FoldStack.spread([490, 104, 62, 200], fold: 656, shelf: 2), [540, 104, 62, 200])
+        XCTAssertEqual(FoldStack.tops([540, 104, 62, 200], fold: 656, most: 0.75), [0, 540, 656, 718])
+        XCTAssertEqual(FoldStack.spread([560, 104, 62], fold: 656, shelf: 2), [656, 104, 62])
+        XCTAssertEqual(FoldStack.spread([300], fold: 656, shelf: 2), [656])
     }
 
     /// Der Hinweis rückt nur unter den Ausschnitt, wenn er sicher im ersten Bild steht.
@@ -184,7 +189,8 @@ final class BoldStartTests: XCTestCase {
     /// Kein Wort bricht im Wort, und der Ausschnitt bleibt in seinen Grenzen.
     func testTitleAndWindowFit() {
         XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 420, scale: 1), 36)
-        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 375, scale: 1), 29)
+        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 375, scale: 1), 34)
+        XCTAssertEqual(QuestionFit.size("Ab welcher Nüchtern-Plasmaglukose spricht man von Diabetes?", screen: 375, scale: 1), 29)
         let word = "Glukosurieuntersuchung"
         let size = QuestionFit.size(word, screen: 375, scale: 1.45)
         let font = UIFont.systemFont(ofSize: size * 1.45, weight: .semibold)

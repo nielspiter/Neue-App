@@ -90,7 +90,9 @@ enum QuestionFit {
         } else if text.count > 90 {
             base = text.count > 160 ? 22 : 26
         } else {
-            base = screen >= 410 ? 36 : (screen >= 385 ? 33 : 29)
+            // iPhone SE: Eine kurze Frage steht allein im Bild und darf größer sein.
+            let narrow: CGFloat = text.count <= 45 ? 34 : 29
+            base = screen >= 410 ? 36 : (screen >= 385 ? 33 : narrow)
         }
         // Das längste Wort passt mit etwas Luft in eine Zeile.
         let room = screen - 2 * Palette.margin
@@ -122,11 +124,23 @@ enum QuestionFit {
     /// Höhe des Bereichs unten, wenn dort nur der Knopf steht.
     static let barHeight: CGFloat = 82
 
+    /// Abstand vom Ausschnitt zum Text darunter, und zwischen Nebenzeile und Hinweis.
+    static let textGap: CGFloat = 12
+    static let noteGap: CGFloat = 3
+
     /// Was unter dem Ausschnitt steht, samt Abständen: die Nebenzeile (falls es eine gibt) und der Hinweis „keine Diagnose“.
     static func textsHeight(_ line: String?, width: CGFloat) -> CGFloat {
-        let note: CGFloat = 16 + height(T("disclaimer.short"), font: .preferredFont(forTextStyle: .subheadline), width: width)
+        let note: CGFloat = textGap + height(T("disclaimer.short"), font: .preferredFont(forTextStyle: .footnote), width: width)
         guard let line else { return note }
-        return note - 6 + 16 + height(line, font: .preferredFont(forTextStyle: .body), width: width)
+        return note + noteGap + height(line, font: .preferredFont(forTextStyle: .subheadline), width: width)
+    }
+
+    /// So hoch ist das Bild ohne Leiste auf einem hohen iPhone mindestens. Dort stehen die Skripte mit im ersten Bild, auf dem SE steht die Frage allein.
+    static let tallScreen: CGFloat = 620
+
+    /// Platz für „Deine Skripte“ mit der ersten Reihe, samt Abständen.
+    static var shelfHeight: CGFloat {
+        DeckShelf.top + UIFont.preferredFont(forTextStyle: .headline).lineHeight + DeckShelf.gap + DeckShelf.side + 20
     }
 
     /// Passt der Hinweis mit Frage und Ausschnitt sicher ins erste Bild? Sonst bleibt er über dem Knopf. `room` ist die Höhe über dem Knopf.
@@ -165,7 +179,41 @@ struct FreeSpace: View {
     }
 }
 
-/// Großer Ausschnitt über die volle Breite: der Abschnitt mit der gefragten Zeile, höchstens `target` hoch, mit auslaufenden Kanten.
+/// Maße des Regals „Deine Skripte“ auf dem Start: zwei Skripte je Reihe.
+enum DeckShelf {
+    static let top: CGFloat = 18
+    static let gap: CGFloat = 8
+    /// Höhe des kleinen Bilds.
+    static let side: CGFloat = 54
+    static let thumb: CGFloat = 48
+    static let column: CGFloat = 16
+}
+
+/// Das Skript als kleines Bild: der Anfang seiner ersten Seite ohne den Rand des Tischs, damit man Druck, Handschrift und Karos unterscheidet.
+struct DeckThumb: View {
+    let deck: Deck
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        let page: CGFloat = DeckShelf.thumb * 1.7
+        Group {
+            if let number = deck.pageNumbers.first {
+                PageTile(page: deck.page(number), marks: deck.marks(page: number))
+                    .frame(width: page, height: page * PageTile.ratio)
+                    .offset(x: -page * 0.08, y: -page * 0.08)
+            } else {
+                DeckPreview(deck: deck, textSize: 6)
+            }
+        }
+        .frame(width: DeckShelf.thumb, height: DeckShelf.side, alignment: .topLeading)
+        .clipShape(shape)
+        .overlay(shape.stroke(Palette.line, lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Großer Ausschnitt als Blatt mit klaren Kanten: der Abschnitt mit der gefragten Zeile, höchstens `target` hoch. Das Blatt ragt links und rechts
+/// etwas über den Seitenrand hinaus; so stehen seine Zeilen genau unter der Frage.
 struct QuestionWindow: View {
     let page: PageRef
     let marks: [PageMark]
@@ -183,6 +231,9 @@ struct QuestionWindow: View {
     @State private var hasLooked = false
     @State private var kept: CGFloat?
 
+    /// Abstand des Blatts zum Rand des iPhones.
+    private static let side: CGFloat = 8
+
     private var rows: PageRows? { found ?? PageRows.known(page.key) }
     private var height: CGFloat { isFrozen ? (kept ?? target) : target }
     /// Ein Abschnitt mit kurzen Zeilen darf größer werden als die Seite sonst; ohne erkannte Zeilen bleiben die Nachbarzeilen ganz.
@@ -192,11 +243,16 @@ struct QuestionWindow: View {
     }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         // Ohne erkannte Zeilen der kleinere Ausschnitt um die Stelle, auch solange die Seite noch gelesen wird: nie eine leere Fläche.
         // Bis dahin bleibt der Platz frei, damit darunter nichts springt.
         PageWindow(page: page, marks: marks, place: place, target: rows == nil ? min(height, 215) : height,
-                   zoom: zoom, reach: reach, rows: rows, isSoft: true, placeholder: min(height, 190), pullID: pullID,
+                   zoom: zoom, reach: reach, rows: rows, inset: Palette.margin - Self.side, placeholder: min(height, 190), pullID: pullID,
                    onPull: onPull, onPullEnd: onPullEnd, onPullTap: onPullTap)
+        .clipShape(shape)
+        .overlay { shape.stroke(Palette.line, lineWidth: 1).allowsHitTesting(false) }
+        .background { shape.fill(Palette.card).shadow(color: Color(hex: 0x141822, opacity: 0.10), radius: 9, y: 4) }
+        .padding(.horizontal, Self.side)
         .frame(minHeight: rows == nil && !hasLooked ? min(height, 190) : nil, alignment: .top)
         .frame(maxWidth: .infinity)
         .onChange(of: target, initial: true) { _, new in if !isFrozen { kept = new } }
