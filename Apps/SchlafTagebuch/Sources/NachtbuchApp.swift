@@ -14,6 +14,7 @@ struct NachtbuchApp: App {
     @AppStorage("core.stage") private var stage = 0
 
     init() {
+        OpenAppReminders.start()
         // Preise und Zahlen des Kerns in der Schreibweise der gewählten Sprache.
         TextLanguage.chosen = AppSprache.code
     }
