@@ -1,5 +1,2 @@
-[{"app":"Zeilenweise","zweig":"claude/pruef2-zeilenweise","fotos":false,"tests":"ja","namen":""},
-{"app":"Habgut","zweig":"claude/pruef2-habgut","fotos":true,"tests":"ja","namen":"19-foto-neu-schon-da,19-foto-neu-schon-da-dunkel,19-foto-neu-schon-da-groesste-schrift,19-foto-neu-fotos,klein-19-foto-neu-schon-da,klein-19-foto-neu-schon-da-pl"},
-{"app":"Preiswacht","zweig":"claude/pruef2-preiswacht","fotos":true,"tests":"ja","namen":"03-wache-neu,03-wache-neu-dunkel,03-wache-neu-ein-preis,03-wache-neu-viele-preise,03-wache-neu-viele-preise-klein,03-wache-neu-groesste-schrift,04-wache-treffer-neu,04-wache-treffer-neu-viele-preise"},
-{"app":"Monatsrest","zweig":"claude/pruef2-monatsrest","fotos":true,"tests":"ja","namen":"04n-monat-mitte-neu,05n-monat-anfang-neu,05n-monat-vorletzter-neu,10n-monat-so-gerechnet-neu,01n-dunkel-monat-neu,29n-klein-monat-neu"},
-{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":true,"tests":"ja","namen":"02-karte-viele-sitze-neu,02v-karte-vergleich,02-karte-dunkel-neu,02-karte-groesste-schrift-neu,55-karte-kein-sitz-passt-neu"}]
+[{"app":"Restlos","zweig":"claude/pruef2-restlos","fotos":false,"tests":"ja","namen":""},
+{"app":"Spurenfrei","zweig":"claude/pruef2-spurenfrei","fotos":false,"tests":"ja","namen":""}]
