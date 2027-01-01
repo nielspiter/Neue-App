@@ -199,3 +199,8 @@ enum Units {
         return a >= 60 ? String(format: "%@%d:%02d", sign, a / 60, a % 60) : "\(sign)\(a) s"
     }
 }
+
+/// Gelöscht? Nach dem Löschen darf niemand mehr Felder lesen oder schreiben (SwiftData stürzt sonst ab).
+extension PersistentModel {
+    var isGone: Bool { isDeleted || modelContext == nil }
+}

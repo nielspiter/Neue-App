@@ -60,9 +60,10 @@ struct RingPlan: Equatable {
 
     /// Alles, was eine Ansicht der Reihe nach zeigt: das fertige Bild, wenn es da ist, sonst erst nur die Strecke, dann die Ringe. Wird sie unterbrochen
     /// (anderer Reiter), rechnet das Bild zu Ende; beim nächsten Mal steht es sofort da.
-    static func deliver(_ key: String, plan: RingPlan, size: CGSize, isEmpty: Bool, shape: () -> [GeoPoint], show: (RingPicture) -> Void) async {
+    static func deliver(_ key: String, plan: RingPlan, size: CGSize, isEmpty: Bool, shape: () -> [GeoPoint]?, show: (RingPicture) -> Void) async {
         if let known = kept[key] { return show(known) }
-        let points = shape()
+        // `nil`: Die Runde wurde gerade gelöscht.
+        guard let points = shape() else { return }
         if isEmpty { show(RingPicture.make(shape: points, size: size, count: plan.count, best: plan.best, style: plan.style, ringsToo: false)) }
         let ready = await load(key, plan: plan, size: size, shape: points)
         guard !Task.isCancelled else { return }
@@ -80,7 +81,7 @@ struct RingPlan: Equatable {
 struct RingLoader<Content: View>: View {
     let plan: RingPlan
     let size: CGSize
-    let shape: () -> [GeoPoint]
+    let shape: () -> [GeoPoint]?
     @ViewBuilder let content: (RingPicture) -> Content
     @State private var made: RingPicture?
 
@@ -390,7 +391,7 @@ struct RouteRings: View {
         GeometryReader { geo in
             let room = usual.isEmpty ? geo.size.width : geo.size.width - column - 34
             let size = CGSize(width: min(room, 300), height: geo.size.height)
-            RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: .today), size: size, shape: { route.shape }) { picture in
+            RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: .today), size: size, shape: { route.isGone ? nil : route.shape }) { picture in
                 RingDrawing(picture: picture, grow: grow, words: words, wordsAt: geo.size.width - column, wordsWidth: picked == nil ? 0 : column, titleSize: title,
                             valueSizes: sizes, chosen: picked.flatMap { Self.place(of: $0, in: runs) })
                     .modifier(RingChoice(isOn: chosen != nil) { choose(picture.run(at: $0), drags: $1) })
@@ -465,11 +466,11 @@ struct RingThumb: View {
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: style), size: size, shape: { route.shape }) { RingDrawing(picture: $0, grow: grow) }
+        RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: style), size: size, shape: { route.isGone ? nil : route.shape }) { RingDrawing(picture: $0, grow: grow) }
             .frame(width: size.width, height: size.height)
             .task(id: runs.count) {
                 // Auf „Heute“ steht der Ring still da, dort wächst nur der große.
-                guard style == .list, RingSeen.isNew(route.id, count: runs.count), !still else { return }
+                guard style == .list, !route.isGone, RingSeen.isNew(route.id, count: runs.count), !still else { return }
                 grow = 0
                 try? await Task.sleep(for: .seconds(0.3))
                 withAnimation(.easeInOut(duration: RingDrawing.lap)) { grow = 1 }
