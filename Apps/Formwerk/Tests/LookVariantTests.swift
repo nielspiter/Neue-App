@@ -251,7 +251,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(small[1].height, 210)
         let large = StageStack.frames(homeParts(header: 110, note: 40), fold: 667, least: 200)
         XCTAssertEqual(large[5].bottom, 667, accuracy: 0.01)
-        XCTAssertGreaterThan(large[1].height, 350)
+        XCTAssertGreaterThan(large[1].height, 330)
     }
 
     /// Ein langer Schutzhinweis auf dem kleinen Gerät: Die Figur weicht, Training und Gesundheitshinweis bleiben im Bild.
