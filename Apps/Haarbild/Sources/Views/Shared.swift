@@ -249,7 +249,7 @@ struct StoryNotes: View {
         return shortensSlow(story)
     }
 
-    /// Steht „lichter“ schon in der Überschrift, wird der Rat zur Hautarztpraxis zur Zeile mit Zeichen (`AdviceRow`). Sie nennt auch alle
+    /// Steht „lichter“ schon in der Überschrift, wird der Rat zur Hautarztpraxis zum eigenen Block in zwei Rängen (`AdviceRow`). Sie nennt auch alle
     /// Anlässe aus dem Pflichthinweis, deshalb folgt dann dessen kurze Fassung. Sonst bleibt der ganze Absatz.
     static func isPracticeRow(_ line: String, _ story: HairMath.Story?) -> Bool {
         story?.verdict == .thinner && line == T("thinner.care")

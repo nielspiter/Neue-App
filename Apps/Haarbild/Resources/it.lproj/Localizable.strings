@@ -530,9 +530,8 @@
 "today.since" = "dal %@";
 "today.than" = "rispetto al %@";
 "today.photo.new" = "%@, nuova";
-"today.spot" = "stesso punto";
-"today.spot.a11y" = "Angoli bianchi segnano lo stesso punto in entrambe le foto.";
-"today.pair.a11y" = "%@, due foto una sopra l’altra. In alto: %@. In basso: %@.";
+"today.pair.a11y" = "%@, due foto una accanto all’altra. A sinistra: %@. A destra: %@.";
+"today.pair.stacked.a11y" = "%@, due foto una sopra l’altra. In alto: %@. In basso: %@.";
 "today.probe.below" = "In basso la tua controprova. Dopo pochi giorni le differenze dipendono di solito da luce o angolo.";
 "today.start.below" = "Sotto la tua foto iniziale andrà lo stesso punto del prossimo controllo.";
 "advice.practice" = "Fai chiarire la causa a un dermatologo";

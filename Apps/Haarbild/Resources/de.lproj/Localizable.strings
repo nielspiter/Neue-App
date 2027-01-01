@@ -530,9 +530,8 @@
 "today.since" = "seit %@";
 "today.than" = "als am %@";
 "today.photo.new" = "%@, neu";
-"today.spot" = "dieselbe Stelle";
-"today.spot.a11y" = "Weiße Ecken zeigen in beiden Fotos dieselbe Stelle.";
-"today.pair.a11y" = "%@, zwei Fotos übereinander. Oben: %@. Unten: %@.";
+"today.pair.a11y" = "%@, zwei Fotos nebeneinander. Links: %@. Rechts: %@.";
+"today.pair.stacked.a11y" = "%@, zwei Fotos übereinander. Oben: %@. Unten: %@.";
 "today.probe.below" = "Unten deine Gegenprobe. Unterschiede nach wenigen Tagen kommen meist von Licht oder Winkel.";
 "today.start.below" = "Unter dein Startbild kommt dieselbe Stelle vom nächsten Check.";
 "advice.practice" = "Ursache in einer Hautarztpraxis klären lassen";

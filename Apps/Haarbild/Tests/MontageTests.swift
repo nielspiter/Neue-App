@@ -68,8 +68,8 @@ final class MontageTests: XCTestCase {
 
     // MARK: Welche Fotos
 
-    /// „Kein Unterschied seit …“ meint das Startbild, also liegt es oben.
-    func testTheStartingPhotoLiesAboveTheNewest() throws {
+    /// „Kein Unterschied seit …“ meint das Startbild, also liegt es links.
+    func testTheStartingPhotoLiesLeftOfTheNewest() throws {
         let all = [check(-114), check(-86), check(-58), check(-30), check(-2)]
         let shown = pair(Array(all.reversed()))
         XCTAssertTrue(shown.before === all[0], "egal wie die Liste sortiert ist")
@@ -128,7 +128,7 @@ final class MontageTests: XCTestCase {
         XCTAssertFalse(try hasGap(shown, in: all))
     }
 
-    func testAProbeLiesBelowThePhotoItIsAbout() {
+    func testAProbeLiesNextToThePhotoItIsAbout() {
         let all = [check(-58), check(-30), check(-25)]
         XCTAssertTrue(pair(all).before === all[1])
         XCTAssertTrue(pair(all).after === all[2])
@@ -151,7 +151,7 @@ final class MontageTests: XCTestCase {
         let calm = [check(-58), check(-30), check(-2)]
         let calmLine = Montage.dateLine(try story(calm), before: pair(calm).before, latest: calm[2])
         XCTAssertEqual(calmLine, T("today.since", calm[0].date.dayMonth))
-        XCTAssertNil(Montage.dateLine(try story(calm), before: calm[1], latest: calm[2]), "oben liegt ein anderes Foto")
+        XCTAssertNil(Montage.dateLine(try story(calm), before: calm[1], latest: calm[2]), "links liegt ein anderes Foto")
         let less = [check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)]
         XCTAssertEqual(Montage.dateLine(try story(less), before: pair(less).before, latest: less[3]), T("today.than", less[0].date.dayMonth))
         let pending = [check(-58), check(-30), check(-2, 4)]
@@ -173,7 +173,7 @@ final class MontageTests: XCTestCase {
         XCTAssertEqual(Montage.word(.top, story: restart, hasPhoto: true), T("trend.notComparable"))
     }
 
-    /// Als Zeile steht der Rat nur, wenn „lichter“ schon in der Überschrift steht; sonst bleibt der ganze Absatz.
+    /// Als eigener Block steht der Rat nur, wenn „lichter“ schon in der Überschrift steht; sonst bleibt der ganze Absatz.
     func testTheAdviceBecomesARowOnlyNextToTheVerdict() throws {
         let care = T("thinner.care")
         let less = try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)])
@@ -181,7 +181,7 @@ final class MontageTests: XCTestCase {
         XCTAssertFalse(StoryNotes.isPracticeRow(T("treat.keep"), less))
         XCTAssertFalse(StoryNotes.isPracticeRow(care, try story([check(-58), check(-30), check(-2)])))
         XCTAssertFalse(StoryNotes.isPracticeRow(care, nil))
-        for key in ["advice.practice", "advice.practice.d", "advice.treat", "advice.treat.d", "today.spot", "today.spot.a11y"] {
+        for key in ["advice.practice", "advice.practice.d", "advice.treat", "advice.treat.d"] {
             XCTAssertNotEqual(T(key), key)
         }
     }
@@ -322,58 +322,63 @@ final class MontageTests: XCTestCase {
     // MARK: Maße
 
     func testHeightAndTitleFitSmallAndLargePhones() {
-        for page in [CGFloat(470), 520, 632, 689, 760] {
-            let calm = Montage.photoHeight(page: page, hasMoreText: false)
-            let more = Montage.photoHeight(page: page, hasMoreText: true)
-            XCTAssertLessThanOrEqual(more, calm)
-            XCTAssertGreaterThanOrEqual(more, 96)
-            XCTAssertLessThanOrEqual(Montage.slotHeight(photo: calm), calm)
-            XCTAssertGreaterThanOrEqual(Montage.slotHeight(photo: calm), 88, "Kamera und Wort haben Platz")
-            let rules = Montage.photoHeight(page: page, hasMoreText: true, hasRules: true)
-            XCTAssertLessThanOrEqual(rules, more)
-            XCTAssertGreaterThanOrEqual(rules, 96)
-            XCTAssertLessThan(calm * 2 + Montage.line, page * 0.55, "darunter bleibt Platz für Worte und Hinweis")
+        var last: CGFloat = 0
+        for page in [CGFloat(470), 515, 600, 690, 760] {
+            let calm = Montage.photoHeight(page: page, isTight: false)
+            let tight = Montage.photoHeight(page: page, isTight: true)
+            XCTAssertLessThan(tight, calm)
+            XCTAssertGreaterThanOrEqual(tight, 156, "Kamera und Wort haben Platz")
+            XCTAssertLessThan(calm, page * 0.42, "darunter bleibt Platz für Rat und Hinweis")
+            XCTAssertGreaterThanOrEqual(calm, last)
+            last = calm
         }
+        let long = String(repeating: "x", count: 36)
+        XCTAssertLessThan(Montage.photoHeight(page: 515, isTight: false, title: long, hasAdvice: true), Montage.photoHeight(page: 515, isTight: false))
+        XCTAssertGreaterThanOrEqual(Montage.photoHeight(page: 470, isTight: false, title: long, hasAdvice: true), 148)
+        XCTAssertTrue(Montage.isSmall(page: 515))
+        XCTAssertFalse(Montage.isSmall(page: 600))
         XCTAssertLessThan(Montage.titleSize(width: 375), Montage.titleSize(width: 420))
     }
 
-    /// Neben dem Tag steht nur dann ein Wort auf dem Foto, wenn es in eine Zeile passt; die Ecken enden immer über dem Tag.
-    func testLargeTypeKeepsWordsOffTheCorners() {
-        XCTAssertFalse(Montage.showsWordsBelow(.large))
-        XCTAssertFalse(Montage.showsWordsBelow(.xLarge))
-        XCTAssertTrue(Montage.showsWordsBelow(.xxLarge))
-        XCTAssertTrue(Montage.showsWordsBelow(.accessibility5))
+    /// Näher dran, aber der ganze Bereich bleibt im Bild, nichts wird verzerrt und beide Fotos liegen genau gleich.
+    func testThePairIsCloserAndKeepsTheWholeArea() {
         let image = CGSize(width: 880, height: 1173)
-        let cases: [(size: DynamicTypeSize, height: CGFloat)] = [(.large, 96), (.xxxLarge, 96), (.accessibility5, 180)]
-        for item in cases {
-            let frame = CGSize(width: 375, height: item.height)
-            let space: CGFloat = Montage.dateSpace(item.size)
+        let frames = [CGSize(width: 185.5, height: 148), CGSize(width: 185.5, height: 190), CGSize(width: 208, height: 270), CGSize(width: 218, height: 290)]
+        for frame in frames {
             for zone in HairZone.allCases {
-                let box = SeamMath.spotRect(image: image, zone: zone, crop: zone.flat, in: frame, top: 8, bottom: space)
-                XCTAssertGreaterThan(box.height, 40, zone.rawValue)
-                XCTAssertLessThanOrEqual(box.maxY, item.height - space)
+                let photo: CGRect = SeamMath.imageRect(image: image, crop: zone.pair, in: frame)
+                let zoom: CGFloat = photo.width / frame.width
+                XCTAssertGreaterThanOrEqual(zoom, 1.3, zone.rawValue)
+                XCTAssertLessThanOrEqual(zoom, 1.5, zone.rawValue)
+                XCTAssertEqual(photo.height / photo.width, image.height / image.width, accuracy: 0.001)
+                let spot: CGRect = zone.spot
+                XCTAssertGreaterThanOrEqual(photo.minX + spot.minX * photo.width, 0, zone.rawValue)
+                XCTAssertLessThanOrEqual(photo.minX + spot.maxX * photo.width, frame.width, zone.rawValue)
+                XCTAssertGreaterThanOrEqual(photo.minY + spot.minY * photo.height, 0, zone.rawValue)
+                XCTAssertLessThanOrEqual(photo.minY + spot.maxY * photo.height, frame.height, zone.rawValue)
+                // Ein kleineres Foto desselben Formats zeigt dieselbe Stelle.
+                let half: CGRect = SeamMath.imageRect(image: CGSize(width: 440, height: 586.5), crop: zone.pair, in: frame)
+                XCTAssertEqual(half.minY, photo.minY, accuracy: 0.5)
+                XCTAssertEqual(half.width, photo.width, accuracy: 0.5)
             }
         }
+    }
+
+    func testNoWordStandsAloneInTheLastLine() {
+        XCTAssertEqual(Montage.keepingLastWords("Ursache klären lassen"), "Ursache klären\u{00A0}lassen")
+        XCTAssertEqual(Montage.keepingLastWords("Wort"), "Wort")
+        let long = "bei Haarausfallsprechstunde Hautarztpraxis"
+        XCTAssertEqual(Montage.keepingLastWords(long), long, "zu lang für eine Zeile: nichts verbinden")
+    }
+
+    func testVoiceOverNamesTheSides() {
+        XCTAssertNotEqual(T("today.pair.a11y"), "today.pair.a11y")
+        XCTAssertNotEqual(T("today.pair.a11y"), T("today.pair.stacked.a11y"), "nebeneinander und übereinander klingen verschieden")
     }
 
     func testDatesNameTheYearOnlyWhenNeeded() {
         XCTAssertEqual(Montage.day(day(-58), comparedTo: day(-2)), day(-58).dayMonth)
         XCTAssertEqual(Montage.day(day(-400), comparedTo: day(-2)), day(-400).fullDay)
         XCTAssertEqual(Montage.day(day(-2), comparedTo: day(-400)), day(-2).fullDay)
-    }
-
-    /// Die weißen Ecken liegen ganz im flachen Bild, über der Schrift und in jedem Bereich, auch auf dem kleinsten iPhone.
-    func testTheCornersFitTheFlatPhoto() {
-        let image = CGSize(width: 880, height: 1173)
-        for frame in [CGSize(width: 375, height: 96), CGSize(width: 420, height: 140)] {
-            for zone in HairZone.allCases {
-                let box = SeamMath.spotRect(image: image, zone: zone, crop: zone.flat, in: frame, top: 8, bottom: 36)
-                XCTAssertGreaterThan(box.height, 40, zone.rawValue)
-                XCTAssertGreaterThanOrEqual(box.minY, 8)
-                XCTAssertLessThanOrEqual(box.maxY, frame.height - 36)
-                XCTAssertGreaterThanOrEqual(box.minX, 0)
-                XCTAssertLessThanOrEqual(box.maxX, frame.width)
-            }
-        }
     }
 }

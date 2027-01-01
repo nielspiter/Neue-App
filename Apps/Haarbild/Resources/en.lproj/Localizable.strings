@@ -530,9 +530,8 @@
 "today.since" = "since %@";
 "today.than" = "than on %@";
 "today.photo.new" = "%@, new";
-"today.spot" = "same spot";
-"today.spot.a11y" = "White corners mark the same spot in both photos.";
-"today.pair.a11y" = "%@, two photos, one above the other. Top: %@. Bottom: %@.";
+"today.pair.a11y" = "%@, two photos side by side. Left: %@. Right: %@.";
+"today.pair.stacked.a11y" = "%@, two photos, one above the other. Top: %@. Bottom: %@.";
 "today.probe.below" = "Your control shot is below. Differences after a few days usually come from light or angle.";
 "today.start.below" = "The same spot from your next check goes below your starting photo.";
 "advice.practice" = "Have a dermatologist find out why";

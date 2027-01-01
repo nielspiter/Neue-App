@@ -2,60 +2,81 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): zwei Fotos derselben Stelle übereinander, alt über neu.
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): zwei Fotos derselben Stelle nebeneinander, links alt, rechts neu.
 
-/// Ein flaches Foto über die ganze Breite, unten links sein Tag.
+/// Ein Foto im Ausschnitt des Paars. Liegen die Fotos bei sehr großer Schrift übereinander, steht unten links sein Tag.
 struct DatedPhoto: View {
     let image: UIImage?
     let zone: HairZone
-    let day: String
-    /// Vier weiße Ecken um die Stelle, an der sich etwas verändert hat.
-    var marks = false
-    /// Welcher Bereich das ist oder „dieselbe Stelle“, unten rechts. Bei großer Schrift steht es unter den Fotos (`Montage.showsWordsBelow`).
-    var note: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var day: String?
 
     var body: some View {
         Color.clear
             .overlay {
-                if let image { CropPhoto(image: image, crop: zone.flat) } else { Ink.slot }
+                if let image { CropPhoto(image: image, crop: zone.pair) } else { Ink.slot }
             }
-            .overlay(alignment: .bottom) { label }
-            .overlay {
-                if marks, let image {
-                    SpotMark(image: image.size, zone: zone, top: 8, bottom: Montage.dateSpace(typeSize), crop: zone.flat)
-                }
+            .overlay(alignment: .bottom) {
+                if let day { label(day) }
             }
             .clipped()
     }
 
-    private var label: some View {
-        // Immer eine Zeile: Eine zweite läge auf den weißen Ecken.
-        ViewThatFits(in: .horizontal) {
-            line(date: .title3, word: .subheadline)
-            line(date: .headline, word: .footnote)
-            line(date: .headline, word: .footnote).minimumScaleFactor(0.6)
+    private func label(_ day: String) -> some View {
+        Text(day).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.5), radius: 4)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 26)
+            .padding(.bottom, 7)
+            .background {
+                LinearGradient(stops: [.init(color: .black.opacity(0), location: 0),
+                                       .init(color: .black.opacity(0.5), location: 0.5),
+                                       .init(color: .black.opacity(0.74), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+    }
+}
+
+/// Die Tage über den zwei Fotos, immer beide gleich groß. Passt der längere nicht in eine Zeile, stehen beide erst kleiner, dann in zwei Zeilen.
+struct PairDays: View {
+    let first: String
+    let second: String
+    /// Rechts steht erst der nächste Termin, noch kein Foto.
+    var isOpen = false
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 0) {
+            day(first, other: second, color: Ink.text)
+                .padding(.leading, Ink.margin)
+                .padding(.trailing, 4)
+            day(second, other: first, color: isOpen ? Ink.muted : Ink.text)
+                .padding(.horizontal, 12)
         }
-        .foregroundStyle(.white)
-        .shadow(color: .black.opacity(0.5), radius: 4)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.horizontal, Ink.margin)
-        .padding(.top, 26)
-        .padding(.bottom, 7)
-        .background {
-            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0),
-                                   .init(color: .black.opacity(0.5), location: 0.5),
-                                   .init(color: .black.opacity(0.74), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-        }
+        .accessibilityHidden(true)
     }
 
-    private func line(date: Font, word: Font) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(day).font(date.weight(.semibold)).lineLimit(1)
-            Spacer(minLength: 0)
-            if let note, !Montage.showsWordsBelow(typeSize) { Text(note).font(word.weight(.medium)).lineLimit(1) }
+    private func day(_ text: String, other: String, color: Color) -> some View {
+        ViewThatFits(in: .horizontal) {
+            both(text, other, font: .body, lines: 1)
+            both(text, other, font: .subheadline, lines: 1)
+            both(text, other, font: .subheadline, lines: nil)
         }
+        .foregroundStyle(color)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Der andere Tag liegt unsichtbar darunter, damit beide Seiten dieselbe Größe wählen.
+    private func both(_ text: String, _ other: String, font: Font, lines: Int?) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            Text(other).hidden()
+            Text(text)
+        }
+        .font(font.weight(.semibold))
+        .lineLimit(lines)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -105,31 +126,39 @@ struct ZoneWord: View {
     }
 }
 
-/// Ärztlicher Rat als Zeile mit Zeichen: fett, was zu tun ist, darunter wann oder wie.
+/// Ärztlicher Rat in zwei Rängen: fett, was zu tun ist, darunter wann oder wie.
 struct AdviceRow: View {
-    let symbol: String
     let title: String
     let detail: String
+    /// Größe des Hauptrats; `nil` = ein zweiter Rat in Lesegröße.
+    var lead: Font?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Hairline()
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 21, weight: .regular)).foregroundStyle(Ink.text)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.body.weight(.semibold))
-                    Text(detail).font(.callout)
+        VStack(alignment: .leading, spacing: 3) {
+            if let lead {
+                Text(whole(title)).font(lead.weight(.semibold))
+                Text(whole(detail)).font(.body)
+            } else {
+                // In eine Zeile, wenn das mit etwas kleinerer Schrift geht; sonst in Lesegröße über mehrere.
+                ViewThatFits(in: .horizontal) {
+                    Text(title).font(.body.weight(.semibold)).lineLimit(1)
+                    Text(title).font(.callout.weight(.semibold)).lineLimit(1)
+                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(whole(title)).font(.body.weight(.semibold))
                 }
-                .foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(whole(detail)).font(.callout)
             }
-            .padding(.top, 11)
         }
+        .foregroundStyle(Ink.text)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...Montage.adviceLimit)
         .accessibilityElement(children: .combine)
     }
+
+    private func whole(_ text: String) -> String { typeSize.isAccessibilitySize ? text : Montage.keepingLastWords(text) }
 }
 
 /// „Neuer Check in 26 Tagen“, mit Kamera davor.
@@ -155,38 +184,30 @@ struct NextCheckRow: View {
     }
 }
 
-/// Ruhige Linie über dem ärztlichen Rat: trennt ihn von Fotos und Bereichen.
-private struct CareBlock<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Hairline()
-            content.frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
 /// Wann in eine Hautarztpraxis, als Hauptsatz des Blocks. Darunter folgt klein, dass es keine ärztliche Beratung ist.
 struct PracticeNote: View {
     let text: String
 
     var body: some View {
-        CareBlock {
-            Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...Montage.adviceLimit)
     }
 }
 
 /// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist (fett) und was in eine Hautarztpraxis gehört. Ein Tipp zeigt
 /// den ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
 struct SlowNoteRow: View {
+    /// Größe des fetten ersten Satzes.
+    var lead: Font = .title2
     @State private var isOpen = false
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            CareBlock { FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, boldLead: true) }
+            FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, lead: lead)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .dynamicTypeSize(...Montage.adviceLimit)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -198,18 +219,18 @@ struct SlowNoteRow: View {
 private struct FoldText: View {
     let text: String
     let isOpen: Bool
-    /// Der erste Satz steht als eigene Zeile fett und größer da.
-    var boldLead = false
+    /// Der erste Satz steht in dieser Größe als eigener Absatz fett da.
+    var lead: Font?
 
     var body: some View {
         let arrow = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
-        let parts: (lead: String, rest: String) = boldLead ? HairWords.split(text) : (lead: text, rest: "")
+        let parts: (lead: String, rest: String) = lead != nil ? HairWords.split(text) : (lead: text, rest: "")
         let hasLead: Bool = !parts.rest.isEmpty
         let last: Text = Text(hasLead ? parts.rest : parts.lead) + Text("\u{00A0}") + arrow
         return VStack(alignment: .leading, spacing: 2) {
-            if hasLead {
-                Text(parts.lead).font(.body.weight(.semibold))
-                last.font(.callout)
+            if hasLead, let lead {
+                Text(parts.lead).font(lead.weight(.semibold))
+                last.font(.body)
             } else {
                 last
             }

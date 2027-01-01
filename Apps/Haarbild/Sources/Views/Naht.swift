@@ -64,12 +64,13 @@ extension HairZone {
 }
 
 extension HairZone {
-    /// Flaches Bild über die ganze Breite: zwei davon liegen auf „Heute“ übereinander.
-    var flat: PhotoCrop {
+    /// Die Hälfte des Paars auf „Heute“: 1,35-fach näher als das ganze Foto, damit ein Unterschied zu sehen ist. Der ganze Bereich (`spot`) bleibt
+    /// in voller Breite im Bild. Beide Fotos eines Paars nutzen immer genau diesen Ausschnitt.
+    var pair: PhotoCrop {
         switch self {
-        case .hairline: return PhotoCrop(x: 0.5, y: 0.575, span: .width(1))
-        case .top: return PhotoCrop(x: 0.5, y: 0.44, span: .width(1))
-        case .crown: return PhotoCrop(x: 0.5, y: 0.46, span: .width(1))
+        case .hairline: return PhotoCrop(x: 0.5, y: 0.56, span: .width(0.74))
+        case .top: return PhotoCrop(x: 0.5, y: 0.49, span: .width(0.74))
+        case .crown: return PhotoCrop(x: 0.5, y: 0.46, span: .width(0.74))
         }
     }
 }
@@ -93,8 +94,8 @@ enum SeamMath {
     }
 
     /// Lage der Markierung im Rahmen: der Bereich im Foto, aber nie unter der Schrift oben oder dem Griff unten.
-    static func spotRect(image: CGSize, zone: HairZone, crop: PhotoCrop? = nil, in frame: CGSize, top: CGFloat, bottom: CGFloat) -> CGRect {
-        let photo = imageRect(image: image, crop: crop ?? zone.wide, in: frame)
+    static func spotRect(image: CGSize, zone: HairZone, in frame: CGSize, top: CGFloat, bottom: CGFloat) -> CGRect {
+        let photo = imageRect(image: image, crop: zone.wide, in: frame)
         let spot = zone.spot
         let left = photo.minX + spot.minX * photo.width
         let right = photo.minX + spot.maxX * photo.width
@@ -172,8 +173,6 @@ struct SpotMark: View {
     let top: CGFloat
     /// Freier Platz für den Griff oder die Schrift unten.
     var bottom: CGFloat = 74
-    /// Ausschnitt des Fotos; `nil` = das große Bild (`wide`).
-    var crop: PhotoCrop?
 
     private struct Corners: Shape {
         let box: CGRect
@@ -197,7 +196,7 @@ struct SpotMark: View {
 
     var body: some View {
         GeometryReader { geo in
-            let box = SeamMath.spotRect(image: image, zone: zone, crop: crop, in: geo.size, top: top, bottom: bottom)
+            let box = SeamMath.spotRect(image: image, zone: zone, in: geo.size, top: top, bottom: bottom)
             Corners(box: box)
                 .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 .shadow(color: .black.opacity(0.45), radius: 2)

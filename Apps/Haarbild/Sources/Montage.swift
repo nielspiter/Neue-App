@@ -3,10 +3,10 @@ import Foundation
 import PhotoCore
 import SwiftUI
 
-// Die Montage der neuen Gestaltung (`LookVariant.bold`): welche zwei Fotos übereinander liegen, ob sie sich berühren und wie hoch
+// Die Montage der neuen Gestaltung (`LookVariant.bold`): welche zwei Fotos nebeneinander liegen, ob sie sich berühren und wie hoch
 // sie sind. Ohne Oberfläche, in `MontageTests` geprüft. Die Fotos werden nur zugeschnitten, nie verändert.
 
-/// Zwei Fotos derselben Stelle: oben das ältere, unten das neueste.
+/// Zwei Fotos derselben Stelle: links das ältere, rechts das neueste.
 struct PhotoPair {
     /// `nil` = es gibt kein älteres Foto, das zählt.
     var before: HairCheck?
@@ -17,7 +17,7 @@ struct PhotoPair {
 }
 
 extension HairMath {
-    /// Das Paar zum Urteil. Zählt der neueste Check nicht mit, steht er trotzdem unten, mit Lücke davor (`hasGap`).
+    /// Das Paar zum Urteil. Zählt der neueste Check nicht mit, steht er trotzdem rechts, mit Lücke davor (`hasGap`).
     /// - Parameter has: Gibt es von diesem Check ein Foto des gewählten Bereichs?
     static func photoPair(_ checks: [HairCheck], story: Story?, has: (HairCheck) -> Bool) -> PhotoPair {
         guard let latest = lastCheck(checks) else { return PhotoPair() }
@@ -33,14 +33,14 @@ extension HairMath {
     /// Welches ältere Foto am besten passt, das passendste zuerst.
     /// - Parameter story: Urteil zu `after`; `nil` = dort liegt nicht der neueste Check.
     private static func candidates(_ earlier: [HairCheck], after: HairCheck, story: Story?, checks: [HairCheck]) -> [HairCheck] {
-        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild oben.
+        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild links.
         if isInterrupted(checks) { return earlier }
         let nearestFirst: [HairCheck] = Array(earlier.reversed())
         guard let story, after.countsForTrend else { return nearestFirst }
         let isMove = story.verdict == .thinner || story.verdict == .denser
         // Eine Gegenprobe nach wenigen Tagen gehört neben das Foto, das sie prüft.
         if !isMove, isTooSoon(last: earlier.last?.date, now: after.date) { return nearestFirst }
-        // Das Urteil gilt seit dem Startbild, also liegt es oben.
+        // Das Urteil gilt seit dem Startbild, also liegt es links.
         let reference: HairCheck? = isMove ? story.previousCheck : story.startCheck
         let first: [HairCheck] = earlier.filter { $0 === reference }
         let sameSeries: [HairCheck] = earlier.filter { !crossesNewStart($0, after, in: checks) }
@@ -153,36 +153,41 @@ enum Montage {
     /// Lücke zwischen zwei Fotos, die sich nicht vergleichen lassen.
     static let gap: CGFloat = 16
 
-    /// Höhe eines der beiden Fotos: so viel, dass Urteil und Hinweise auf dem ersten Bild Platz haben.
+    /// Höhe der beiden Fotos nebeneinander: so viel, dass Urteil, Rat und Pflichthinweis auf dem ersten Bild Platz haben.
     /// - Parameters:
     ///   - page: sichtbare Höhe der Seite über dem Knopf.
-    ///   - hasMoreText: Unter den Fotos steht ein Rat oder eine Erklärung.
-    ///   - hasRules: Darunter stehen die Regeln für das nächste Foto. Sie sollen alle zu sehen sein.
-    static func photoHeight(page: CGFloat, hasMoreText: Bool, hasRules: Bool = false) -> CGFloat {
-        let extra: CGFloat = max(page - 520, 0)
-        if hasRules { return min(96 + extra * 0.05, 140) }
-        let more: CGFloat = 96 + extra * 0.26
-        // Auch der ruhige Stand braucht Platz: Der ärztliche Rat darunter steht in Lesegröße.
-        let wanted: CGFloat = hasMoreText ? more : max(104 + extra * 0.25, more)
-        return min(wanted, 190)
+    ///   - isTight: Unter den Fotos steht mehr als der übliche Rat, etwa die Regeln für das nächste Foto.
+    ///   - title: Das Urteil; ein langes braucht eine Zeile mehr (etwa Französisch).
+    ///   - hasAdvice: Darunter steht der Rat wegen weniger Haar.
+    static func photoHeight(page: CGFloat, isTight: Bool, title: String = "", hasAdvice: Bool = false) -> CGFloat {
+        let extra: CGFloat = max(page - 500, 0)
+        if isTight { return min(156 + extra * 0.2, 200) }
+        var height: CGFloat = min(176 + extra * 0.42, 290)
+        if hasAdvice { height -= 8 }
+        if title.count > 27 { height -= 24 }
+        return max(height, 148)
     }
 
-    /// Der leere Platz unter dem Startbild darf flacher sein als das Foto.
-    static func slotHeight(photo: CGFloat) -> CGFloat { min(photo, max(88, photo * 0.8)) }
+    /// Kleines iPhone: Der Rat steht vor den übrigen Bereichen, damit er ohne Rollen zu lesen ist.
+    static func isSmall(page: CGFloat) -> Bool { page < 560 }
+
+    /// Größte Schrift für Rat und Hinweis: So passt „Hautarztpraxis“ auch auf ein schmales iPhone, ohne im Wort zu brechen.
+    static let adviceLimit: DynamicTypeSize = .accessibility3
+
+    /// Hält die letzten zwei Wörter zusammen, damit nie eines allein in der letzten Zeile steht. Nur, wenn beide zusammen kurz sind.
+    static func keepingLastWords(_ text: String) -> String {
+        guard let space = text.lastIndex(of: " ") else { return text }
+        let before: Substring = text[..<space]
+        let previous: Substring = before.split(separator: " ").last ?? before
+        let length: Int = previous.count + text.distance(from: space, to: text.endIndex)
+        guard length <= 24 else { return text }
+        return String(before) + "\u{00A0}" + String(text[text.index(after: space)...])
+    }
 
     /// Schriftgröße des Urteils: „Kein Unterschied erkennbar“ passt so auch auf ein schmales iPhone in eine Zeile.
     static func titleSize(width: CGFloat) -> CGFloat {
         if width < 380 { return 25 }
         return width < 410 ? 27 : 29
-    }
-
-    /// Ab dieser Schrift hätte neben dem Tag kein Wort mehr Platz auf dem Foto: Es steht dann darunter.
-    static func showsWordsBelow(_ size: DynamicTypeSize) -> Bool { size > .xLarge }
-
-    /// Platz für den Tag unten im Foto, darüber enden die weißen Ecken.
-    static func dateSpace(_ size: DynamicTypeSize) -> CGFloat {
-        if size.isAccessibilitySize { return 56 }
-        return showsWordsBelow(size) ? 39 : 36
     }
 
     /// Tag eines Fotos. Liegt fast ein Jahr dazwischen, steht das Jahr dabei.

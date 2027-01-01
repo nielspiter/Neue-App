@@ -530,9 +530,8 @@
 "today.since" = "desde el %@";
 "today.than" = "que el %@";
 "today.photo.new" = "%@, nueva";
-"today.spot" = "misma zona";
-"today.spot.a11y" = "Unas esquinas blancas marcan la misma zona en las dos fotos.";
-"today.pair.a11y" = "%@, dos fotos, una encima de otra. Arriba: %@. Abajo: %@.";
+"today.pair.a11y" = "%@, dos fotos, una al lado de la otra. Izquierda: %@. Derecha: %@.";
+"today.pair.stacked.a11y" = "%@, dos fotos, una encima de otra. Arriba: %@. Abajo: %@.";
 "today.probe.below" = "Abajo, tu foto de control. Tras pocos días, las diferencias suelen venir de la luz o el ángulo.";
 "today.start.below" = "Debajo de tu foto inicial irá la misma zona de la próxima revisión.";
 "advice.practice" = "Pide a un dermatólogo que averigüe la causa";
