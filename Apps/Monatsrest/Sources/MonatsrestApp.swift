@@ -8,7 +8,10 @@ struct MonatsrestApp: App {
     @AppStorage(MRLanguage.key) private var language = ""
     @AppStorage(MRAppearance.key) private var appearance = 0
 
-    init() { MRLanguage.applyToCore() }
+    init() {
+        MRLanguage.applyToCore()
+        OpenAppReminders.start()
+    }
 
     var body: some Scene {
         WindowGroup {
