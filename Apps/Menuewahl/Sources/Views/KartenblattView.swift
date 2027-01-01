@@ -27,19 +27,15 @@ struct Kartenmasse: Equatable {
     let innen: CGFloat
     let teller: CGFloat
     let name: CGFloat
-    /// Höhe einer grauen Zeile.
-    let zeile: CGFloat
-    /// Andere Gerichte der Karte; „und 10 weitere“ kommt dazu.
-    let gerichte: Int
 
     static func fuer(hoehe: CGFloat) -> Kartenmasse {
-        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 18, innen: 16, teller: 108, name: 21, zeile: 22, gerichte: 1) }
-        if hoehe < 880 { return Kartenmasse(seite: 34, oben: 20, innen: 20, teller: 120, name: 23, zeile: 24, gerichte: 2) }
-        return Kartenmasse(seite: 34, oben: 25, innen: 20, teller: 148, name: 23, zeile: 25, gerichte: 2)
+        if hoehe < 750 { return Kartenmasse(seite: 30, oben: 18, innen: 16, teller: 108, name: 21) }
+        if hoehe < 880 { return Kartenmasse(seite: 34, oben: 20, innen: 20, teller: 120, name: 23) }
+        return Kartenmasse(seite: 34, oben: 25, innen: 20, teller: 148, name: 23)
     }
 }
 
-/// Seite aus Blöcken untereinander: Titel, Tuch mit Karte, Allergiesatz, Knopf, zwei leise Zeilen. Das Tuch nimmt ein Stück des freien Platzes;
+/// Seite aus Blöcken untereinander: Titel, Tuch mit Karte, Allergiesatz, Knöpfe, Vorlieben, Gratis-Stand. Das Tuch nimmt ein Stück des freien Platzes;
 /// reicht der Platz nicht, beginnt eine sonst halb verdeckte Zeile erst unter dem Ausschnitt (wie `WholeBlocks`).
 struct Tischseite: Layout {
     let ausschnitt: CGFloat
@@ -80,10 +76,12 @@ struct Tischseite: Layout {
     }
 }
 
-/// Die zuletzt gelesene Speisekarte auf dem Tuch: Lokal, das beste Gericht groß, seine Nachbarn klein.
+/// Die weiße Karte auf dem Tuch: was sie ist („Dein letzter Besuch“ oder ein Beispiel), ein einziges Gericht und, was ein Tipp tut.
 struct KartenblattView: View {
     @ScaledMetric(relativeTo: .body) private var schriftmass: CGFloat = 1
     let blatt: Kartenblatt
+    /// „Heute“, „Gestern“, „5. Januar“; beim Beispiel leer.
+    let tag: String
     let masse: Kartenmasse
     /// Breite der ganzen Seite.
     let seitenbreite: CGFloat
@@ -118,60 +116,46 @@ struct KartenblattView: View {
     }
 
     private var karte: some View {
-        let nachbarn: Kartenblatt.Nachbarn = blatt.nachbarn(masse.gerichte)
-        let hatUnten: Bool = !nachbarn.nachher.isEmpty || nachbarn.weitere > 0
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             kopf
                 .padding(.horizontal, masse.innen)
                 .padding(.top, masse.innen * 0.7)
                 .padding(.bottom, 8)
             Haarlinie().padding(.horizontal, masse.innen)
-            if !nachbarn.vorher.isEmpty {
-                zeilen(nachbarn.vorher, weitere: 0)
-                balken
-            }
             gericht
-            if hatUnten {
-                balken
-                zeilen(nachbarn.nachher, weitere: nachbarn.weitere).padding(.bottom, 4)
+            if !blatt.istBeispiel {
+                Haarlinie().padding(.horizontal, masse.innen)
+                fuss.padding(.horizontal, masse.innen)
             }
         }
     }
-
-    private var balken: some View { Rectangle().fill(Farbe.schwarz).frame(height: 2) }
 
     private var kopf: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(blatt.herkunft)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(blatt.aussage)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Farbe.schwarz)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if blatt.istBeispiel {
-                Beispielmarke()
-            } else {
-                Pfeil()
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(blatt.ortUndTag(tag))
+                    .font(.subheadline)
+                    .foregroundStyle(Farbe.kartengrau)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if blatt.istBeispiel { Beispielmarke() }
             }
         }
     }
 
-    private func zeilen(_ namen: [String], weitere: Int) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(namen.indices, id: \.self) { index in zeile(namen[index]) }
-            if weitere > 0 { zeile(T("table.more", weitere)) }
+    /// Was ein Tipp auf die Karte tut.
+    private var fuss: some View {
+        HStack(spacing: 8) {
+            Text(T("table.card.open")).font(.subheadline.weight(.semibold)).foregroundStyle(Farbe.schwarz)
+            Spacer(minLength: 0)
+            Pfeil()
         }
-        .padding(.horizontal, masse.innen)
-        .padding(.vertical, 5)
-    }
-
-    private func zeile(_ text: String) -> some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(Farbe.kartengrau)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, minHeight: masse.zeile, alignment: .leading)
+        .frame(minHeight: 44)
     }
 
     private var gericht: some View {
@@ -201,6 +185,7 @@ struct KartenblattView: View {
         let wunsch: CGFloat = masse.name * mass * (blatt.name.count > 40 ? 0.85 : 1)
         let groesse: CGFloat = Tellertext.passend(blatt.name, groesse: wunsch, breite: textbreite * 0.94)
         return VStack(alignment: .leading, spacing: 2) {
+            Text(blatt.rolle).font(.footnote).foregroundStyle(Farbe.kartengrau)
             Text(blatt.name)
                 .font(.system(size: groesse, weight: .semibold))
                 .tracking(-0.012 * groesse)
@@ -251,14 +236,12 @@ private struct Beispielmarke: View {
 struct KartenblattGross: View {
     @ScaledMetric(relativeTo: .title3) private var namensgroesse: CGFloat = 20
     let blatt: Kartenblatt
+    let tag: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if blatt.istBeispiel {
-                Beispielmarke().dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            } else {
-                Text(blatt.herkunft).font(.body).foregroundStyle(Farbe.kartengrau).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            }
+            if blatt.istBeispiel { Beispielmarke().dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+            Text(blatt.aussage).font(.body).foregroundStyle(Farbe.kartengrau).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             // Seitenrand 20 und Kartenrand 16 auf beiden Seiten; kein Wort bricht.
             Text(blatt.name)
                 .font(.system(size: Tellertext.passend(blatt.name, groesse: min(namensgroesse, 38), breite: (UIScreen.main.bounds.width - 72) * 0.94), weight: .semibold))
@@ -267,7 +250,13 @@ struct KartenblattGross: View {
             }
             if let urteil = blatt.urteil { Text(urteil).font(.body) }
             if let angabe = blatt.angabe { Text(angabe).font(.body) }
-            if blatt.istBeispiel { Text(blatt.ort).font(.body).foregroundStyle(Farbe.kartengrau) }
+            Text(blatt.rolle + ", " + blatt.ortUndTag(tag)).font(.body).foregroundStyle(Farbe.kartengrau)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            if !blatt.istBeispiel {
+                (Text(T("table.card.open")) + Text(verbatim: " ") + Text(Image(systemName: "chevron.right")))
+                    .font(.body.weight(.semibold))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .foregroundStyle(Farbe.schwarz)
@@ -281,13 +270,20 @@ struct KartenblattGross: View {
 }
 
 extension Kartenblatt {
-    /// „Zuletzt bei Trattoria da Lucia“: Unter der Frage nach heute muss klar sein, dass die Karte vom letzten Besuch ist.
-    var herkunft: String { istBeispiel ? ort : T("table.last", ort) }
+    /// Die eine Aussage, was diese Karte ist. Unter der Frage nach heute darf sie nicht wie eine neue Empfehlung wirken.
+    var aussage: String { istBeispiel ? T("table.card.example") : T("table.card.visit") }
 
-    /// Zum Vorlesen: erst was es ist, dann Gericht, Nachfrage und Urteil.
+    /// Warum gerade dieses Gericht dasteht: selbst gewählt oder Vorschlag der App.
+    var rolle: String { gewaehlt ? T("table.card.chosen") : T("table.card.suggested") }
+
+    func ortUndTag(_ tag: String) -> String { tag.isEmpty ? ort : ort + " · " + tag }
+
+    /// Zum Vorlesen: erst was es ist, dann Gericht, Nachfrage und Urteil, zuletzt, was ein Tipp tut.
     func vorgelesen(tag: String) -> String {
-        let anfang: String = istBeispiel ? T("example.label") + ": " + ort : herkunft + ", " + tag
-        let teile: [String?] = [anfang, name, original, nachfrage, urteil, angabe]
+        let marke: String? = istBeispiel ? T("example.label") : nil
+        let stelle: String = tag.isEmpty ? ort : ort + ", " + tag
+        let tipp: String? = istBeispiel ? nil : T("table.card.open")
+        let teile: [String?] = [marke, aussage, stelle, rolle + ": " + name, original, nachfrage, urteil, angabe, tipp]
         return teile.compactMap { $0 }.joined(separator: ". ")
     }
 }

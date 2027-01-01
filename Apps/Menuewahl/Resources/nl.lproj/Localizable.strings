@@ -393,19 +393,19 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
-"hunger.teller.light" = "Weinig";
-"hunger.teller.normal" = "Normaal";
-"hunger.teller.big" = "Veel";
-"table.pdf.short" = "Menukaart als pdf";
-"table.free.none.short" = "Premium";
-"table.free.one.short" = "Nog 1 gratis";
-"table.free.many.short" = "Nog %d gratis";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Vraag eerst: %@";
-"table.more" = "en nog %d";
 "table.likes" = "Jouw voorkeuren";
-"table.hunger.label" = "Honger";
+"table.card.visit" = "Jouw laatste bezoek";
+"table.card.example" = "Zo ziet je resultaat eruit";
+"table.card.chosen" = "Jouw keuze";
+"table.card.suggested" = "Suggestie van de app";
+"table.card.open" = "Bezoek bekijken";
+"hunger.line.light" = "Weinig honger";
+"hunger.line.normal" = "Normale honger";
+"hunger.line.big" = "Veel honger";
+"table.likes.edit" = "Voorkeuren en allergieën wijzigen";
 "bild.symbol" = "Ter illustratie";
 "example.chickpeas" = "Kikkererwten met tomaat";
 "example.vegetables" = "Gegrilde groenten";

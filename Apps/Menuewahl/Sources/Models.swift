@@ -674,8 +674,8 @@ enum Hunger: String, CaseIterable, Identifiable {
     var title: String { T("hunger.\(rawValue)") }
     /// Kurz für die Liste bei großer Schrift: „Groß“ statt „Großer Hunger“.
     var shortTitle: String { self == .big ? T("hunger.big.short") : title }
-    /// Kurzer Wert hinter „Hunger“ in der neuen Gestaltung: „Wenig“, „Normal“, „Viel“.
-    var tellerwort: String { T("hunger.teller.\(rawValue)") }
+    /// Steht für sich allein, ohne Überschrift: „Normaler Hunger“ (neue Gestaltung).
+    var zeilentext: String { T("hunger.line.\(rawValue)") }
     var promptValue: String {
         switch self {
         case .light: return "only a little hungry, a small dish or starter is fine"
@@ -1151,15 +1151,6 @@ enum MenuInsights {
         case ..<1: return T("table.free.none")
         case 1: return T("table.free.one")
         default: return T("table.free.many", left)
-        }
-    }
-
-    /// Dasselbe kurz, für die gemeinsame Zeile auf kleinen iPhones.
-    static func freeTextShort(_ left: Int) -> String {
-        switch left {
-        case ..<1: return T("table.free.none.short")
-        case 1: return T("table.free.one.short")
-        default: return T("table.free.many.short", left)
         }
     }
 

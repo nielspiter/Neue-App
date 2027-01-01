@@ -393,19 +393,19 @@
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
-"hunger.teller.light" = "Poca";
-"hunger.teller.normal" = "Normal";
-"hunger.teller.big" = "Mucha";
-"table.pdf.short" = "Carta en PDF";
-"table.free.none.short" = "Premium";
-"table.free.one.short" = "Queda 1 gratis";
-"table.free.many.short" = "Quedan %d gratis";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Pregunta antes: %@";
-"table.more" = "y %d más";
 "table.likes" = "Tus preferencias";
-"table.hunger.label" = "Hambre";
+"table.card.visit" = "Tu última visita";
+"table.card.example" = "Así se ve tu resultado";
+"table.card.chosen" = "Tu elección";
+"table.card.suggested" = "Sugerencia de la app";
+"table.card.open" = "Ver la visita";
+"hunger.line.light" = "Poca hambre";
+"hunger.line.normal" = "Hambre normal";
+"hunger.line.big" = "Mucha hambre";
+"table.likes.edit" = "Cambiar preferencias y alergias";
 "bild.symbol" = "Foto orientativa";
 "example.chickpeas" = "Garbanzos con tomate";
 "example.vegetables" = "Verduras a la plancha";

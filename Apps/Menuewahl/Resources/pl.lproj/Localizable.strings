@@ -393,19 +393,19 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
-"hunger.teller.light" = "Mały";
-"hunger.teller.normal" = "Normalny";
-"hunger.teller.big" = "Duży";
-"table.pdf.short" = "Menu jako PDF";
-"table.free.none.short" = "Premium";
-"table.free.one.short" = "Jeszcze 1 za darmo";
-"table.free.many.short" = "Jeszcze %d za darmo";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Najpierw zapytaj: %@";
-"table.more" = "i jeszcze %d";
 "table.likes" = "Twoje preferencje";
-"table.hunger.label" = "Głód";
+"table.card.visit" = "Twoja ostatnia wizyta";
+"table.card.example" = "Tak wygląda Twój wynik";
+"table.card.chosen" = "Twój wybór";
+"table.card.suggested" = "Propozycja aplikacji";
+"table.card.open" = "Zobacz wizytę";
+"hunger.line.light" = "Mały głód";
+"hunger.line.normal" = "Normalny głód";
+"hunger.line.big" = "Duży głód";
+"table.likes.edit" = "Zmień preferencje i alergie";
 "bild.symbol" = "Zdjęcie poglądowe";
 "example.chickpeas" = "Ciecierzyca z pomidorami";
 "example.vegetables" = "Grillowane warzywa";

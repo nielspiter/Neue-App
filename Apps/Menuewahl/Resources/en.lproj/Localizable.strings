@@ -393,19 +393,19 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
-"hunger.teller.light" = "Small";
-"hunger.teller.normal" = "Normal";
-"hunger.teller.big" = "Big";
-"table.pdf.short" = "Menu as a PDF";
-"table.free.none.short" = "Premium";
-"table.free.one.short" = "1 free left";
-"table.free.many.short" = "%d free left";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Ask first: %@";
-"table.more" = "and %d more";
 "table.likes" = "Your preferences";
-"table.hunger.label" = "Hunger";
+"table.card.visit" = "Your last visit";
+"table.card.example" = "What your result looks like";
+"table.card.chosen" = "Your choice";
+"table.card.suggested" = "The app’s pick";
+"table.card.open" = "View visit";
+"hunger.line.light" = "A little hungry";
+"hunger.line.normal" = "Normal hunger";
+"hunger.line.big" = "Very hungry";
+"table.likes.edit" = "Edit preferences and allergies";
 "bild.symbol" = "For illustration";
 "example.chickpeas" = "Chickpeas with tomatoes";
 "example.vegetables" = "Grilled vegetables";

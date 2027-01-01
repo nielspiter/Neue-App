@@ -393,19 +393,19 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
-"hunger.teller.light" = "Petite";
-"hunger.teller.normal" = "Normale";
-"hunger.teller.big" = "Grande";
-"table.pdf.short" = "Carte en PDF";
-"table.free.none.short" = "Premium";
-"table.free.one.short" = "Encore 1 gratuite";
-"table.free.many.short" = "Encore %d gratuites";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Demande d’abord : %@";
-"table.more" = "et %d autres";
 "table.likes" = "Tes préférences";
-"table.hunger.label" = "Faim";
+"table.card.visit" = "Ta dernière visite";
+"table.card.example" = "À quoi ressemble ton résultat";
+"table.card.chosen" = "Ton choix";
+"table.card.suggested" = "Suggestion de l’app";
+"table.card.open" = "Voir la visite";
+"hunger.line.light" = "Petite faim";
+"hunger.line.normal" = "Faim normale";
+"hunger.line.big" = "Grande faim";
+"table.likes.edit" = "Modifier préférences et allergies";
 "bild.symbol" = "Illustration";
 "example.chickpeas" = "Pois chiches à la tomate";
 "example.vegetables" = "Légumes grillés";

@@ -393,19 +393,19 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
-"hunger.teller.light" = "Pouca";
-"hunger.teller.normal" = "Normal";
-"hunger.teller.big" = "Muita";
-"table.pdf.short" = "Ementa em PDF";
-"table.free.none.short" = "Premium";
-"table.free.one.short" = "Resta 1 grátis";
-"table.free.many.short" = "Restam %d grátis";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
 "table.ask" = "Pergunta antes: %@";
-"table.more" = "e mais %d";
 "table.likes" = "As tuas preferências";
-"table.hunger.label" = "Fome";
+"table.card.visit" = "A tua última visita";
+"table.card.example" = "O teu resultado fica assim";
+"table.card.chosen" = "A tua escolha";
+"table.card.suggested" = "Sugestão da app";
+"table.card.open" = "Ver a visita";
+"hunger.line.light" = "Pouca fome";
+"hunger.line.normal" = "Fome normal";
+"hunger.line.big" = "Muita fome";
+"table.likes.edit" = "Alterar preferências e alergias";
 "bild.symbol" = "Foto ilustrativa";
 "example.chickpeas" = "Grão-de-bico com tomate";
 "example.vegetables" = "Legumes grelhados";

@@ -1,42 +1,20 @@
 import Foundation
 import PhotoCore
 
-/// Inhalt der weißen Karte auf „Am Tisch“ (neue Gestaltung): die zuletzt gelesene Speisekarte mit dem Gericht, das am besten passte,
+/// Inhalt der weißen Karte auf „Am Tisch“ (neue Gestaltung): der letzte Besuch mit dem gewählten Gericht, ohne Wahl mit dem besten Vorschlag,
 /// oder vor der ersten Karte ein Beispiel. Reine Rechnung (getestet).
 struct Kartenblatt {
     /// Tag des Besuchs; `nil` = Beispiel.
     let datum: Date?
     let ort: String
     let gericht: TopDish
+    /// Der Gast hat dieses Gericht gewählt; sonst ist es der Vorschlag der App.
+    let gewaehlt: Bool
     /// Widerspruch zu den heutigen Angaben; dann steht kein Lob da.
     let einwand: String?
     /// Angaben für dieses Gericht: Danach richtet sich die Nachfrage.
     let person: DinerProfile
     let bild: Beispielbild?
-    /// Alle gelesenen Gerichte in der Reihenfolge der Karte.
-    let namen: [String]
-    /// Platz des Gerichts in `namen`.
-    let stelle: Int
-
-    private init(datum: Date?, ort: String, gericht: TopDish, einwand: String?, person: DinerProfile, bild: Beispielbild?, gelesen: [String]) {
-        self.datum = datum
-        self.ort = ort
-        self.gericht = gericht
-        self.einwand = einwand
-        self.person = person
-        self.bild = bild
-        let gesucht: Set<String> = [gericht.dish.lowercased(), gericht.originalName.lowercased()]
-        if let index = gelesen.firstIndex(where: { gesucht.contains($0.lowercased()) }) {
-            namen = gelesen
-            stelle = index
-        } else {
-            let index: Int = min(2, gelesen.count)
-            var liste = gelesen
-            liste.insert(gericht.printedName, at: index)
-            namen = liste
-            stelle = index
-        }
-    }
 
     var istBeispiel: Bool { datum == nil }
 
@@ -66,41 +44,18 @@ struct Kartenblatt {
     var name: String { gericht.buttonName ?? gericht.dish }
     var original: String? { gericht.showsOriginal && gericht.originalName != name ? gericht.originalName : nil }
 
-    // MARK: Nachbarn auf der Karte
-
-    struct Nachbarn: Equatable {
-        let vorher: [String]
-        let nachher: [String]
-        let weitere: Int
-    }
-
-    func nachbarn(_ zeilen: Int) -> Nachbarn { Self.nachbarn(namen, stelle: stelle, zeilen: zeilen) }
-
-    /// Die Gerichte um die gewählte Stelle. „und 1 weitere“ gibt es nicht: Dann steht das eine Gericht selbst da.
-    static func nachbarn(_ namen: [String], stelle: Int, zeilen: Int) -> Nachbarn {
-        guard namen.indices.contains(stelle) else { return Nachbarn(vorher: [], nachher: [], weitere: 0) }
-        let dahinter: Int = namen.count - 1 - stelle
-        var davor: Int = min((zeilen + 1) / 2, stelle)
-        let danach: Int = min(zeilen - davor, dahinter)
-        davor = min(stelle, zeilen - danach)
-        let weitere: Int = namen.count - 1 - davor - danach
-        if weitere == 1 { return nachbarn(namen, stelle: stelle, zeilen: zeilen + 1) }
-        let vorher: [String] = Array(namen[(stelle - davor)..<stelle])
-        let nachher: [String] = Array(namen[(stelle + 1)..<(stelle + 1 + danach)])
-        return Nachbarn(vorher: vorher, nachher: nachher, weitere: weitere)
-    }
-
     // MARK: Woher der Inhalt kommt
 
-    /// Der letzte Besuch mit lesbarer Karte. Gezeigt wird der beste Vorschlag, der auch zu den heutigen Angaben passt.
+    /// Der letzte Besuch mit lesbarer Karte. Gezeigt wird das gewählte Gericht; ohne Wahl der beste Vorschlag, der auch zu den
+    /// heutigen Angaben passt.
     static func zuletzt(_ visit: Visit, _ analysis: MenuAnalysis, profile: DinerProfile) -> Kartenblatt? {
         let person: DinerProfile = visit.person(profile)
         guard let erstes = analysis.top.first else { return nil }
-        let gericht: TopDish = analysis.top.first { analysis.objection(to: $0, profile: person) == nil } ?? erstes
-        return Kartenblatt(datum: visit.date, ort: visit.displayName, gericht: gericht,
+        let wahl: TopDish? = visit.chosenRank.flatMap { rang in analysis.top.first { $0.rank == rang } }
+        let gericht: TopDish = wahl ?? analysis.top.first { analysis.objection(to: $0, profile: person) == nil } ?? erstes
+        return Kartenblatt(datum: visit.date, ort: visit.displayName, gericht: gericht, gewaehlt: wahl != nil,
                            einwand: analysis.objection(to: gericht, profile: person),
-                           person: analysis.person(person, fuer: gericht), bild: gericht.beispielbild(person),
-                           gelesen: analysis.cleaned.dishesRead)
+                           person: analysis.person(person, fuer: gericht), bild: gericht.beispielbild(person))
     }
 
     /// Beispiel vor der ersten Karte. Das Gericht passt zu den eigenen Angaben: kein Ei bei „vegan“, nichts aus „Mag ich nicht“.
@@ -112,8 +67,8 @@ struct Kartenblatt {
         gerichte += [pflanzlich(4, T("example.chickpeas"), "Ceci al pomodoro"), pflanzlich(5, T("example.vegetables"), "Verdure grigliate")]
         let passend: [TopDish] = gerichte.filter { demo.objection(to: $0, profile: profile) == nil }
         guard let gericht = passend.first(where: { beispielbild($0, profile) != nil }) ?? passend.first ?? gerichte.last else { return nil }
-        return Kartenblatt(datum: nil, ort: demo.restaurant.name, gericht: gericht, einwand: nil,
-                           person: demo.person(profile, fuer: gericht), bild: beispielbild(gericht, profile), gelesen: demo.dishesRead)
+        return Kartenblatt(datum: nil, ort: demo.restaurant.name, gericht: gericht, gewaehlt: false, einwand: nil,
+                           person: demo.person(profile, fuer: gericht), bild: beispielbild(gericht, profile))
     }
 
     private static func pflanzlich(_ rang: Int, _ name: String, _ original: String) -> TopDish {
