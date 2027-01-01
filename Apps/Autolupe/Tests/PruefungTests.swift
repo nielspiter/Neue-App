@@ -203,6 +203,20 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(inspection.driveStops, [.light("Öldruck")])
     }
 
+    /// Ein Fund zu einer Leuchte lässt die Hinweise zu den anderen stehen.
+    func testAFindingHidesOnlyTheLampItNames() {
+        var inspection = with([found(.interior, "Airbag leuchtet", kind: "warning_light", .major)])
+        inspection.update(.interior) { $0.warningLights = ["Airbag", "ABS", "Handbremse", "Symbol links"] }
+        XCTAssertEqual(inspection.issues(at: .interior), [.handbrakeLights(["Handbremse"]), .unknownLights(["Symbol links"]), .warningLights(["ABS"])])
+        // Was nicht zu fahren rät, bleibt auch neben dem eigenen Fund.
+        inspection.findings = [found(.interior, "Handbremse leuchtet", kind: "warning_light", .major), found(.interior, "Symbol links", kind: "warning_light", .major)]
+        inspection.update(.interior) { $0.warningLights = ["Handbremse", "Symbol links"] }
+        XCTAssertEqual(inspection.issues(at: .interior), [.handbrakeLights(["Handbremse"]), .unknownLights(["Symbol links"])])
+        inspection.findings = [found(.interior, "Abstandswarnung", kind: "warning_light", .major)]
+        inspection.update(.interior) { $0.warningLights = ["ABS", "Öldruck"] }
+        XCTAssertEqual(inspection.issues(at: .interior), [.stopLights(["Öldruck"]), .warningLights(["ABS"])], "ABS steckt nicht in Abstand")
+    }
+
     @MainActor
     func testEachLampGoesOutOnItsOwn() throws {
         let store = freshStore()

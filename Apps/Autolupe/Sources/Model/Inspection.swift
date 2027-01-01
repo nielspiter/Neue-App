@@ -334,18 +334,24 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         switch station {
         case .interior:
             var list: [StationIssue] = []
-            if !isFound("warning_light") {
-                func named(_ level: WarningLamp.Level) -> [String] { openLights.filter { !isStopLight($0) && lampLevel($0) == level } }
-                let blinks = warningLights.filter(isBlinking), unclear = named(.unknown).filter(isUnclear)
-                let stops = warningLights.filter { isStopLight($0) && !blinks.contains($0) }
-                if !stops.isEmpty { list.append(.stopLights(stops.map(lampTitle))) }
-                if !blinks.isEmpty { list.append(.blinkingLights(blinks.map(lampTitle))) }
-                if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask).map(lampTitle))) }
-                if !named(.look).isEmpty { list.append(.manualLights(named(.look).map(lampTitle))) }
-                if !unclear.isEmpty { list.append(.unknownLights(unclear.map(lampTitle))) }
-                let clear = named(.unknown).filter { !isUnclear($0) } + named(.check)
-                if !clear.isEmpty { list.append(.warningLights(clear.map(lampTitle))) }
+            // Nur was ein Fund wirklich nennt, steht nicht doppelt da. Handbremse, „im Handbuch nachsehen“ und unbekannte Farbe bleiben immer:
+            // Ihr Satz sagt, was zu tun ist, der Fund nicht.
+            let found: [Finding] = findings.filter { $0.station == station && $0.counts && $0.kind == "warning_light" }
+            func isTold(_ light: String) -> Bool { found.contains { WarningLamp.isTold(light, in: $0) } }
+            func named(_ level: WarningLamp.Level) -> [String] { openLights.filter { !isStopLight($0) && lampLevel($0) == level } }
+            let blinking: [String] = warningLights.filter(isBlinking)
+            let stops: [String] = warningLights.filter { isStopLight($0) && !blinking.contains($0) && !isTold($0) }
+            let blinks: [String] = blinking.filter { light in
+                !found.contains { WarningLamp.isBlinking($0.title) && WarningLamp.isTold(light, in: $0) }
             }
+            let unclear: [String] = named(.unknown).filter(isUnclear)
+            if !stops.isEmpty { list.append(.stopLights(stops.map(lampTitle))) }
+            if !blinks.isEmpty { list.append(.blinkingLights(blinks.map(lampTitle))) }
+            if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask).map(lampTitle))) }
+            if !named(.look).isEmpty { list.append(.manualLights(named(.look).map(lampTitle))) }
+            if !unclear.isEmpty { list.append(.unknownLights(unclear.map(lampTitle))) }
+            let clear: [String] = (named(.unknown).filter { !isUnclear($0) } + named(.check)).filter { !isTold($0) }
+            if !clear.isEmpty { list.append(.warningLights(clear.map(lampTitle))) }
             if let read = odometer, let listed = listedKm, Rules.odometerConflict(read: read, listed: listed), !isFound("odometer") {
                 list.append(.odometer(read: read, listed: listed))
             }

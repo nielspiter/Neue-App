@@ -124,6 +124,14 @@ enum WarningLamp {
         finding.title.localizedCaseInsensitiveContains(light) && level(light).rawValue >= level(finding.title).rawValue
     }
 
+    /// Steht die Leuchte schon im Titel des Funds? Strenger als `isNamed`: „ABS“ steckt nicht in „Abstandswarnung“.
+    static func isTold(_ light: String, in finding: Finding) -> Bool {
+        let name = cleaned(light).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, isNamed(light, in: finding) else { return false }
+        let word = #"(?<![\p{L}\d])"# + NSRegularExpression.escapedPattern(for: name)
+        return matches(cleaned(finding.title), name.count > 3 ? word : word + #"(?![\p{L}\d])"#)
+    }
+
     private static let handbrakePart = "<handbrake>"
 
     /// „ABS und Bremse“ sind zwei Leuchten in einem Wort, „Bremse (Handbremse oder Bremsflüssigkeit)“ hat zwei Gründe: Der ernstere zählt.
