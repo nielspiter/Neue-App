@@ -35,7 +35,7 @@
 "diary.day.missing" = "Brak wpisu, stuknij, aby dodać";
 "diary.deletefailed" = "Nie udało się usunąć, wszystko nadal jest na miejscu. Spróbuj ponownie.";
 "diary.empty.body" = "Wieczorem ustaw budzik, a gdy się kładziesz, stuknij „Zapisz porę snu”.";
-"diary.empty.go" = "Przejdź do Noc";
+"diary.empty.go" = "Przejdź do: Noc";
 "diary.empty.title" = "Twoja pierwsza noc zaczyna się dziś";
 "diary.foot" = "Data wstania · własne wpisy";
 "diary.legend" = "Im wyżej słońce, tym lepszy poranek.";
