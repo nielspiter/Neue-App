@@ -35,6 +35,29 @@ final class StilfadenFehlersucheTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Garment>()), 0)
     }
 
+    /// „Keine Sicherung“ nur, wenn die Datei wirklich gelesen wurde.
+    func testUnreadableFileIsNotCalledForeign() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertThrowsError(try ClosetBackup.read(url)) { XCTAssertEqual($0 as? ClosetBackup.ReadProblem, .unreadable) }
+        try Data("{}".utf8).write(to: url)
+        XCTAssertThrowsError(try ClosetBackup.read(url)) { XCTAssertEqual($0 as? ClosetBackup.ReadProblem, .foreign) }
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [], worn: [])
+        try ClosetBackup.encoder().encode(backup).write(to: url)
+        XCTAssertEqual(try ClosetBackup.read(url), backup)
+    }
+
+    func testFailedRestoreReportsAndAddsNothing() throws {
+        struct Full: Error {}
+        let container = try ModelContainer(for: Garment.self, Look.self, WearEvent.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let piece = ClosetBackup.Piece(Garment(name: "Hemd", category: .top, colorName: "Weiß", colorHex: "#FFFFFF"))
+        let backup = ClosetBackup(createdAt: .now, pieces: [piece], worn: [])
+        XCTAssertNil(ClosetBackup.restore(backup, context: context, by: { _ in throw Full() }))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Garment>()), 0)
+        XCTAssertEqual(ClosetBackup.restore(backup, context: context), 1)
+    }
+
     /// Kachel und Tag müssen mit demselben Kalender gerechnet sein, auch wenn das iPhone einen islamischen führt.
     func testMonthDayMatchesItsTile() {
         var device = Calendar(identifier: .islamicUmmAlQura)

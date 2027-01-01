@@ -28,6 +28,7 @@
 "backup.save" = "Back-up opslaan";
 "backup.saved" = "%d stuks opgeslagen.";
 "backup.saved.one" = "%d stuk opgeslagen.";
+"backup.unreadable" = "Het bestand kon niet worden geopend. Staat het in iCloud, dan heb je even internet nodig. Probeer het daarna opnieuw.";
 "badge.closet_10" = "Tien stuks";
 "badge.closet_10.d" = "10 stuks in de kast";
 "badge.closet_25" = "Goed gesorteerd";

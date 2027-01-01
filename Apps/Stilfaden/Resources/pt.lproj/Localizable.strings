@@ -28,6 +28,7 @@
 "backup.save" = "Guardar cópia";
 "backup.saved" = "%d peças guardadas.";
 "backup.saved.one" = "%d peça guardada.";
+"backup.unreadable" = "Não foi possível abrir o ficheiro. Se estiver no iCloud, precisa de internet por um momento. Depois, tente outra vez.";
 "badge.closet_10" = "Dez peças";
 "badge.closet_10.d" = "10 peças no armário";
 "badge.closet_25" = "Bem arrumado";

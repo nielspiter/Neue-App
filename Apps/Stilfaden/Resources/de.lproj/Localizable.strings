@@ -28,6 +28,7 @@
 "backup.save" = "Sicherung speichern";
 "backup.saved" = "%d Teile gesichert.";
 "backup.saved.one" = "%d Teil gesichert.";
+"backup.unreadable" = "Die Datei ließ sich nicht öffnen. Liegt sie in iCloud, brauchst du kurz Internet. Versuch es dann noch einmal.";
 "badge.closet_10" = "Zehn Teile";
 "badge.closet_10.d" = "10 Teile im Schrank";
 "badge.closet_25" = "Gut sortiert";

@@ -28,6 +28,7 @@
 "backup.save" = "Enregistrer une sauvegarde";
 "backup.saved" = "%d vêtements sauvegardés.";
 "backup.saved.one" = "%d vêtement sauvegardé.";
+"backup.unreadable" = "Impossible d’ouvrir le fichier. S’il est dans iCloud, il faut une connexion Internet. Réessayez ensuite.";
 "badge.closet_10" = "Dix vêtements";
 "badge.closet_10.d" = "10 vêtements au dressing";
 "badge.closet_25" = "Bien rangé";

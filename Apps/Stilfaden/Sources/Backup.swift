@@ -68,6 +68,15 @@ struct ClosetBackup: Codable, Equatable {
         return backup
     }
 
+    /// `unreadable`: Die Datei ließ sich nicht öffnen (zum Beispiel in iCloud, ohne Netz). `foreign`: Sie ist keine Sicherung von Stilfaden.
+    enum ReadProblem: Error { case unreadable, foreign }
+
+    static func read(_ url: URL) throws -> ClosetBackup {
+        guard let data = try? Data(contentsOf: url) else { throw ReadProblem.unreadable }
+        guard let backup = try? decode(data) else { throw ReadProblem.foreign }
+        return backup
+    }
+
     /// Zeitpunkte gelten als gleich, wenn sie höchstens eine Sekunde auseinanderliegen: Die Datei speichert nur ganze
     /// Sekunden, das iPhone genauer.
     static func isKnown(_ date: Date, among dates: [Date]) -> Bool {
@@ -98,8 +107,8 @@ extension ClosetBackup {
     }
 
     /// Liest eine Sicherung ein und gibt die Zahl der neuen Teile zurück. Vorhandenes bleibt, nichts wird doppelt.
-    /// `nil`: Es ließ sich nicht speichern, dann ist nichts dazugekommen.
-    static func restore(_ backup: ClosetBackup, context: ModelContext) -> Int? {
+    /// `nil`: Es ließ sich nicht speichern, dann ist nichts dazugekommen. Wer aufruft, sagt es. `write` nur für Tests.
+    static func restore(_ backup: ClosetBackup, context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Int? {
         UndoCenter.shared.clear()
         let garments = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
         let fresh = newPieces(backup, existing: Set(garments.map(\.uid)))
@@ -119,7 +128,7 @@ extension ClosetBackup {
         for item in backup.looks ?? [] where !isKnown(item.date, among: looks) {
             if let look = item.look() { context.insert(look) }
         }
-        guard context.keep() else { return nil }
+        guard context.keep(tells: false, by: write) else { return nil }
 
         for ids in (backup.outfits ?? []).reversed() { OwnOutfits.add(ids) }
         let defaults = UserDefaults.standard

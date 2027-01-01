@@ -284,14 +284,28 @@ struct ProfileView: View {
     }
 
     private func load(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url), let backup = try? ClosetBackup.decode(data) else {
-            message = T("backup.failed")
+        let url: URL
+        switch result {
+        case .success(let chosen): url = chosen
+        case .failure(let error):
+            // Selbst abgebrochen ist kein Fehler.
+            if (error as? CocoaError)?.code != .userCancelled { message = T("backup.unreadable") }
             return
         }
-        guard let added = ClosetBackup.restore(backup, context: context) else { return }
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        let backup: ClosetBackup
+        do {
+            backup = try ClosetBackup.read(url)
+        } catch {
+            message = T((error as? ClosetBackup.ReadProblem) == .unreadable ? "backup.unreadable" : "backup.failed")
+            return
+        }
+        // Hier gemeldet statt über `SaveNotice`: Die Dateiauswahl schließt sich gerade noch.
+        guard let added = ClosetBackup.restore(backup, context: context) else {
+            message = T("save.failed.title") + ". " + T("save.failed.body")
+            return
+        }
         Wardrobe.evaluate(context: context, badges: badges)
         message = T("backup.loaded", added)
     }

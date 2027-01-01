@@ -28,6 +28,7 @@
 "backup.save" = "Save backup";
 "backup.saved" = "%d items backed up.";
 "backup.saved.one" = "%d item backed up.";
+"backup.unreadable" = "The file could not be opened. If it is in iCloud, you need to be online for a moment. Then try again.";
 "badge.closet_10" = "Ten items";
 "badge.closet_10.d" = "10 items in the closet";
 "badge.closet_25" = "Well sorted";

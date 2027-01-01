@@ -28,6 +28,7 @@
 "backup.save" = "Zapisz kopię";
 "backup.saved" = "Zapisane rzeczy: %d.";
 "backup.saved.one" = "Zapisane rzeczy: %d.";
+"backup.unreadable" = "Nie udało się otworzyć pliku. Jeśli jest w iCloud, potrzebujesz na chwilę internetu. Potem spróbuj ponownie.";
 "badge.closet_10" = "Dziesięć rzeczy";
 "badge.closet_10.d" = "10 rzeczy w szafie";
 "badge.closet_25" = "Dobrze ułożone";
