@@ -12,6 +12,7 @@ struct ZyklusApp: App {
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
 
     init() {
+        OpenAppReminders.start()
         // SwiftData legt seine Datei unter "Application Support" ab. Fehlt der Ordner beim ersten Start, meldet
         // CoreData Fehler und repariert sich danach selbst. Ordner vorher anlegen, damit der erste Start sauber ist.
         if let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
