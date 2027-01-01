@@ -796,8 +796,10 @@
 "result.ok.answered" = "With your answers, nothing stands out. What the photo does not show is listed below with the ingredients.";
 "result.ok.found" = "Nothing stands out in this picture.";
 "result.ok.found.answered" = "With your answers, nothing stands out.";
-"result.ok.limit" = "A photo can't show everything, for example whether something is cooked through.";
-"result.ok.limit.check" = "What the photo can't show is listed under “Check yourself”.";
+"result.check.done" = "Anything cooked or fried: is it cooked through? A photo can't show that.";
+"result.note.limit" = "A photo can't show everything.";
+"result.note.doubt" = "Estimate from the photo, it can be wrong. If in doubt or with health questions, ask your midwife or doctor.";
+"result.note.limits" = "No guarantee and no medical advice.";
 "urgent.title" = "When to call right away";
 "urgent.number" = "Your hospital's or midwife's number";
 "urgent.number.footer" = "Enter it now and one tap will do later. It stays on your iPhone.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Tofu stir-fry";
 "demo.s.tofu.r" = "Fried tofu with vegetables is fine.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Chickpeas fried right through are fine.";
+"demo.s.falafel.r" = "Fine only if fried right through.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Cooked chickpeas in hot sauce are fine.";
 "demo.s.oats" = "Porridge";

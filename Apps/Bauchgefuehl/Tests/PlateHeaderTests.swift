@@ -70,14 +70,19 @@ final class PlateHeaderTests: XCTestCase {
         }
     }
 
-    /// „Passt“ verweist nur auf „Selbst prüfen“, und der Name des Abschnitts stimmt in jeder Sprache wörtlich.
-    func testFittingPointsToTheRealSection() throws {
+    /// „Passt“ hat in jeder Sprache einen Schritt zum Selbstprüfen, und der Hinweis nennt jede Grenze.
+    func testFittingKeepsEveryLimit() throws {
         for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-            let title = try XCTUnwrap(texts["result.check.title"], code)
-            XCTAssertTrue(texts["result.ok.limit.check"]?.contains(title) == true, code)
-            for key in ["result.ok.found", "result.ok.found.answered", "result.ok.limit"] { XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)") }
+            for key in ["result.ok.found", "result.ok.found.answered", "result.check.title", "result.check.done", "result.note.limit",
+                        "result.note.doubt", "result.note.limits", "disclaimer.noMedication"] {
+                XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)")
+            }
+            XCTAssertTrue(texts["result.check.done"]?.contains("?") == true, "\(code): eine Frage, keine Feststellung")
+            // Der neue Hinweis beginnt wörtlich wie der bisherige: Schätzung, kann sich irren.
+            let old = try XCTUnwrap(texts["result.estimate.note"]?.components(separatedBy: ". ").first, code)
+            XCTAssertTrue(texts["result.note.doubt"]?.hasPrefix(old) == true, code)
         }
     }
 

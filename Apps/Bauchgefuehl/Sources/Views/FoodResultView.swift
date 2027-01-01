@@ -167,7 +167,7 @@ struct FoodResultView: View {
     }
 
     /// Neue Gestaltung: derselbe Inhalt in einzelnen Blöcken. Im ersten Bild endet die Seite so immer mit einem ganzen Block.
-    /// Erst der Schutz, dann die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
+    /// Der Schutz steht schon oben im Hinweis. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
     private var tail: [AnyView] {
         guard isBold, !isLarge else { return [] }
         var blocks: [AnyView] = []
@@ -175,24 +175,13 @@ struct FoodResultView: View {
         if hidesBar, canSave {
             blocks.append(AnyView(Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()).padding(.top, 20)))
         }
-        blocks.append(AnyView(protection.padding(.top, 20)))
-        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle()).padding(.top, 12)))
+        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle()).padding(.top, 16)))
         blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())))
         if verdict >= .avoid, let support = core.config.legal.support {
             blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())))
         }
         blocks.append(AnyView(sources))
         return blocks
-    }
-
-    private var protection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("disclaimer.midwife"))
-            Text(T("disclaimer.noMedication"))
-        }
-        .font(Pass.body(17))
-        .foregroundStyle(Pass.ink)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -381,8 +370,32 @@ struct CheckDetailContent: View {
 
     private var estimate: some View {
         Text(estimateNote)
-            .font(isWide ? plain() : Pass.body(14, relativeTo: .footnote))
-            .foregroundStyle(isWide ? Pass.ink : Pass.mute)
+            .font(Pass.body(14, relativeTo: .footnote))
+            .foregroundStyle(isBold ? Pass.ink : Pass.mute)
+    }
+
+    /// Der eine Hinweis, mit einer Linie abgesetzt von dem, was zu tun ist. Der wichtigste Teil ist ein eigener Block:
+    /// Er bleibt im ersten Bild, auch wenn die Grenzen der App (`noticeLimits`) dort keinen Platz mehr haben.
+    private var notice: some View {
+        VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
+            PassRule()
+            noticeRow(estimateNote, symbol: "info.circle")
+        }
+    }
+
+    private var noticeLimits: some View {
+        noticeRow("\(T("result.note.limits")) \(T("disclaimer.noMedication"))", symbol: nil)
+    }
+
+    /// Kleine iPhones: ohne Zeichen, damit der Hinweis dort nicht länger wird.
+    private func noticeRow(_ text: String, symbol: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            if !isSmall {
+                Image(systemName: symbol ?? "info.circle").font(Pass.body(18)).foregroundStyle(Pass.mute)
+                    .frame(minWidth: 24).opacity(symbol == nil ? 0 : 1).accessibilityHidden(true)
+            }
+            Text(text).font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// Neue Gestaltung: Teller, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
@@ -393,7 +406,9 @@ struct CheckDetailContent: View {
                 // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
                 if hasAdviceBelow { wideBlock(isSmall ? 10 : 16) { wideAdvice } }
                 if hasChecks { wideBlock(isSmall ? 12 : 20) { checks } }
-                wideBlock(isSmall ? 10 : 16) { estimate.fixedSize(horizontal: false, vertical: true) }
+                wideBlock(isSmall ? 10 : 16) { notice }
+                // Im Verlauf stehen diese Sätze schon am Ende der Seite.
+                if editable { wideBlock(6) { noticeLimits } }
                 // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
                 wideBlock(24) { itemStart }
                 Group { itemRest }.padding(.horizontal, Pass.side)
@@ -421,6 +436,7 @@ struct CheckDetailContent: View {
             if typeSize.isAccessibilitySize { largeHeader } else { header }
             VStack(alignment: .leading, spacing: 20) {
                 advice
+                if isBold { PassRule() }
                 estimate
                 // Neue Gestaltung in sehr großer Schrift: erst der Rat, dann das Bild.
                 if isBold { PlatePhoto(image: photo, size: 150) }
@@ -476,7 +492,10 @@ struct CheckDetailContent: View {
         return words.font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var hasChecks: Bool { !analysis.checkYourself.isEmpty || raisesWash }
+    private var hasChecks: Bool { !checkLines.isEmpty || raisesWash }
+    /// Neue Gestaltung: „Passt“ hat immer mindestens einen Schritt zum Selbstprüfen, denn ob etwas durchgegart ist, zeigt kein Foto.
+    private var asksDone: Bool { isBold && verdict == .ok && analysis.checkYourself.isEmpty }
+    private var checkLines: [String] { asksDone ? [T("result.check.done")] : analysis.checkYourself }
     /// Neue Gestaltung: Fett ist nur der eine Satz, was jetzt zu tun ist. Steht er schon bei der Frage oder darüber, bleibt der Weg dorthin normal.
     private var isSaferBold: Bool { !isBold || (todo == nil && !(editable && doesNotKnow)) }
 
@@ -506,21 +525,42 @@ struct CheckDetailContent: View {
     @ViewBuilder
     private var checks: some View {
         if isBold {
-            if hasTodo { PassRule().padding(.bottom, isSmall ? 2 : 8) }
-            if !analysis.checkYourself.isEmpty {
-                Text(T("result.check.title")).font(isWide ? plain(bold: true) : Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(analysis.checkYourself.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            boldChecks
         } else if !analysis.checkYourself.isEmpty {
             if !safer.isEmpty { PassRule() }
             lines(T("result.check.title"), analysis.checkYourself)
         }
-        if raisesWash {
-            Text(T("result.wash")).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink)
-                .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Neue Gestaltung: kurze Liste, jeder Schritt mit eigenem Zeichen.
+    private var boldChecks: some View {
+        VStack(alignment: .leading, spacing: isSmall ? 4 : 8) {
+            if !checkLines.isEmpty {
+                Text(T("result.check.title")).font(isWide ? plain(bold: true) : Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(checkLines.enumerated()), id: \.offset) { _, line in
+                    checkRow(line, symbol: asksDone ? "flame" : "eye")
+                }
+            }
+            if raisesWash { checkRow(T("result.wash"), symbol: "drop") }
+        }
+    }
+
+    @ViewBuilder
+    private func checkRow(_ text: String, symbol: String) -> some View {
+        let sign = Image(systemName: symbol).foregroundStyle(Pass.ink).accessibilityHidden(true)
+        let words = Text(text).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+        if isWide {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                sign.font(Pass.body(18)).frame(minWidth: 24)
+                words
+            }
+        } else {
+            // In den größten Schriften steht das Zeichen darüber: Daneben bräche ein langes Wort mitten im Wort um.
+            VStack(alignment: .leading, spacing: 4) {
+                sign.font(Pass.capped(18, upTo: .accessibilityLarge))
+                words
+            }
         }
     }
 
@@ -537,7 +577,10 @@ struct CheckDetailContent: View {
 
     private var estimateNote: String {
         let confidence: String = T("confidence.\(analysis.shownConfidence)")
-        let base: String = "\(T("result.estimate.note")) \(confidence)."
+        // „Passt“ sagt in der neuen Gestaltung hier, dass ein Foto nicht alles zeigt.
+        let limit: String = isBold && verdict == .ok ? T("result.note.limit") + " " : ""
+        let doubt: String = T(isWide ? "result.note.doubt" : "result.estimate.note")
+        let base: String = "\(limit)\(doubt) \(confidence)."
         return analysis.note.isEmpty ? base : "\(base) \(analysis.note)"
     }
 
@@ -688,12 +731,8 @@ struct CheckDetailContent: View {
         return analysis.containsAlcohol ? "\(T("result.alcohol")). \(why)" : why
     }
 
-    /// Neue Gestaltung: verweist nur auf „Selbst prüfen“, wenn es diesen Abschnitt gibt. Sonst sagt der Satz selbst, was ein Foto nicht zeigt.
-    private var okReason: String {
-        let found: String = T(answers.isEmpty ? "result.ok.found" : "result.ok.found.answered")
-        let limit: String = T(analysis.checkYourself.isEmpty ? "result.ok.limit" : "result.ok.limit.check")
-        return found + " " + limit
-    }
+    /// Neue Gestaltung: nur der Befund. Was ein Foto nicht zeigt, steht gleich darunter als eigener Schritt und im Hinweis.
+    private var okReason: String { T(answers.isEmpty ? "result.ok.found" : "result.ok.found.answered") }
 
     // MARK: Antworten
 

@@ -796,8 +796,10 @@
 "result.ok.answered" = "Con tus respuestas no queda nada destacable. Lo que la foto no muestra aparece abajo, en los ingredientes.";
 "result.ok.found" = "No he visto nada destacable en esta imagen.";
 "result.ok.found.answered" = "Con tus respuestas no queda nada destacable.";
-"result.ok.limit" = "Una foto no lo muestra todo, por ejemplo si algo está bien cocinado por dentro.";
-"result.ok.limit.check" = "Lo que la foto no muestra está en «Compruébalo tú».";
+"result.check.done" = "Lo cocido y lo frito: ¿está bien hecho por dentro? Una foto no lo muestra.";
+"result.note.limit" = "Una foto no lo muestra todo.";
+"result.note.doubt" = "Estimación a partir de la foto, puede equivocarse. Si tienes dudas, también sobre tu salud, pregunta a tu matrona o a tu médico.";
+"result.note.limits" = "No es una garantía ni un consejo médico.";
 "urgent.title" = "¿Cuándo llamar enseguida?";
 "urgent.number" = "Teléfono de tu hospital o matrona";
 "urgent.number.footer" = "Anótalo ahora y luego bastará un toque. Se queda en tu iPhone.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Salteado de tofu";
 "demo.s.tofu.r" = "El tofu salteado con verdura va bien.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Los garbanzos bien fritos van bien.";
+"demo.s.falafel.r" = "Van bien solo si están bien fritos por dentro.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Los garbanzos cocidos en salsa caliente van bien.";
 "demo.s.oats" = "Gachas de avena";

@@ -796,8 +796,10 @@
 "result.ok.answered" = "Con le tue risposte non resta nulla di particolare. Quello che la foto non mostra è indicato sotto, negli ingredienti.";
 "result.ok.found" = "In questa immagine non ho trovato niente di particolare.";
 "result.ok.found.answered" = "Con le tue risposte non resta nulla di particolare.";
-"result.ok.limit" = "Una foto non mostra tutto, per esempio se qualcosa è ben cotto all’interno.";
-"result.ok.limit.check" = "Quello che la foto non mostra è indicato in «Da controllare tu».";
+"result.check.done" = "Cibi cotti e fritti: sono ben cotti all’interno? Una foto non lo mostra.";
+"result.note.limit" = "Una foto non mostra tutto.";
+"result.note.doubt" = "Stima dalla foto, può sbagliare. Nel dubbio e per domande sulla salute chiedi all’ostetrica o al medico.";
+"result.note.limits" = "Nessuna garanzia e nessuna consulenza medica.";
 "urgent.title" = "Quando chiamare subito?";
 "urgent.number" = "Numero dell'ospedale o dell'ostetrica";
 "urgent.number.footer" = "Inseriscilo ora: poi basterà un tocco. Resta sul tuo iPhone.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Tofu saltato";
 "demo.s.tofu.r" = "Il tofu saltato con verdure va bene.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "I ceci ben fritti vanno bene.";
+"demo.s.falafel.r" = "Vanno bene solo se sono ben cotti all’interno.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "I ceci cotti in salsa calda vanno bene.";
 "demo.s.oats" = "Porridge";

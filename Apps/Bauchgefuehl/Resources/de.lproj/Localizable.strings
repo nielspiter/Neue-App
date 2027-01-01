@@ -796,8 +796,10 @@
 "result.ok.answered" = "Mit deinen Antworten bleibt nichts Auffälliges. Was das Foto nicht zeigt, steht unten bei den Zutaten.";
 "result.ok.found" = "In diesem Bild nichts Auffälliges gefunden.";
 "result.ok.found.answered" = "Mit deinen Antworten bleibt nichts Auffälliges.";
-"result.ok.limit" = "Ein Foto zeigt nicht alles, zum Beispiel ob etwas ganz durchgegart ist.";
-"result.ok.limit.check" = "Was das Foto nicht zeigt, steht unter „Selbst prüfen“.";
+"result.check.done" = "Gekochtes und Gebratenes: ganz durchgegart? Das zeigt ein Foto nicht.";
+"result.note.limit" = "Ein Foto zeigt nicht alles.";
+"result.note.doubt" = "Schätzung aus dem Foto, kann sich irren. Im Zweifel und bei Gesundheitsfragen Hebamme oder Praxis fragen.";
+"result.note.limits" = "Keine Garantie, keine medizinische Beratung.";
 "urgent.title" = "Wann sofort anrufen?";
 "urgent.number" = "Nummer deiner Klinik oder Hebamme";
 "urgent.number.footer" = "Trag sie jetzt ein, dann reicht später ein Tipp. Sie bleibt auf deinem iPhone.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Tofu-Pfanne";
 "demo.s.tofu.r" = "Gebratener Tofu mit Gemüse passt.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Durchgebratene Kichererbsen passen.";
+"demo.s.falafel.r" = "Passen nur, wenn sie durchgebraten sind.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Gekochte Kichererbsen in heißer Soße passen.";
 "demo.s.oats" = "Haferbrei";

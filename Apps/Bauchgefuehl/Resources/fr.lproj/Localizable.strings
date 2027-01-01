@@ -796,8 +796,10 @@
 "result.ok.answered" = "Avec tes réponses, rien de particulier. Ce que la photo ne montre pas figure plus bas, avec les ingrédients.";
 "result.ok.found" = "Rien de remarquable trouvé dans cette image.";
 "result.ok.found.answered" = "Avec tes réponses, rien de particulier.";
-"result.ok.limit" = "Une photo ne montre pas tout, par exemple si un aliment est bien cuit à cœur.";
-"result.ok.limit.check" = "Ce que la photo ne montre pas figure sous « À vérifier toi-même ».";
+"result.check.done" = "Plats cuits ou frits : bien cuits à cœur ? Une photo ne le montre pas.";
+"result.note.limit" = "Une photo ne montre pas tout.";
+"result.note.doubt" = "Estimation d’après la photo, elle peut se tromper. En cas de doute ou pour ta santé, demande à ta sage-femme ou à ton médecin.";
+"result.note.limits" = "Ni garantie, ni avis médical.";
 "urgent.title" = "Quand appeler tout de suite ?";
 "urgent.number" = "Numéro de ta maternité ou sage-femme";
 "urgent.number.footer" = "Saisis-le maintenant : plus tard, un geste suffira. Il reste sur ton iPhone.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Poêlée de tofu";
 "demo.s.tofu.r" = "Le tofu poêlé aux légumes convient.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Des pois chiches bien frits conviennent.";
+"demo.s.falafel.r" = "Conviennent seulement s’ils sont bien cuits à cœur.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Des pois chiches cuits dans une sauce chaude conviennent.";
 "demo.s.oats" = "Porridge";

@@ -796,8 +796,10 @@
 "result.ok.answered" = "Met jouw antwoorden valt er niets op. Wat de foto niet laat zien, staat hieronder bij de ingrediënten.";
 "result.ok.found" = "In deze afbeelding niets bijzonders gevonden.";
 "result.ok.found.answered" = "Met jouw antwoorden valt er niets op.";
-"result.ok.limit" = "Een foto laat niet alles zien, bijvoorbeeld of iets helemaal gaar is.";
-"result.ok.limit.check" = "Wat de foto niet laat zien, staat onder ‘Zelf controleren’.";
+"result.check.done" = "Gekookt of gebakken: is het helemaal gaar? Een foto laat dat niet zien.";
+"result.note.limit" = "Een foto laat niet alles zien.";
+"result.note.doubt" = "Schatting op basis van de foto, kan fout zijn. Bij twijfel of vragen over je gezondheid: vraag je verloskundige of arts.";
+"result.note.limits" = "Geen garantie en geen medisch advies.";
 "urgent.title" = "Wanneer meteen bellen?";
 "urgent.number" = "Nummer van je ziekenhuis of verloskundige";
 "urgent.number.footer" = "Vul het nu in, dan is later één tik genoeg. Het blijft op je iPhone.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Roergebakken tofu";
 "demo.s.tofu.r" = "Gebakken tofu met groente is prima.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Goed doorgebakken kikkererwten zijn prima.";
+"demo.s.falafel.r" = "Alleen prima als ze helemaal doorgebakken zijn.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Gekookte kikkererwten in hete saus zijn prima.";
 "demo.s.oats" = "Havermout";

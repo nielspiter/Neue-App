@@ -796,8 +796,10 @@
 "result.ok.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości. Czego zdjęcie nie pokazuje, znajdziesz niżej przy składnikach.";
 "result.ok.found" = "Na tym zdjęciu nie znaleziono nic niepokojącego.";
 "result.ok.found.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości.";
-"result.ok.limit" = "Zdjęcie nie pokazuje wszystkiego, na przykład czy coś jest w pełni ugotowane lub usmażone.";
-"result.ok.limit.check" = "Czego zdjęcie nie pokazuje, znajdziesz w części „Sprawdź sama”.";
+"result.check.done" = "Gotowane i smażone: czy w środku nie jest surowe? Zdjęcie tego nie pokazuje.";
+"result.note.limit" = "Zdjęcie nie pokazuje wszystkiego.";
+"result.note.doubt" = "Szacunek na podstawie zdjęcia, może być błędny. W razie wątpliwości lub pytań o zdrowie zapytaj położną lub lekarza.";
+"result.note.limits" = "To nie gwarancja ani porada medyczna.";
 "urgent.title" = "Kiedy od razu dzwonić?";
 "urgent.number" = "Numer szpitala lub położnej";
 "urgent.number.footer" = "Wpisz go teraz, potem wystarczy jedno dotknięcie. Zostaje na twoim iPhonie.";
@@ -965,7 +967,7 @@
 "demo.s.tofu" = "Smażone tofu";
 "demo.s.tofu.r" = "Smażone tofu z warzywami jest w porządku.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Dobrze usmażona ciecierzyca jest w porządku.";
+"demo.s.falafel.r" = "W porządku tylko wtedy, gdy są dobrze usmażone w środku.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Gotowana ciecierzyca w gorącym sosie jest w porządku.";
 "demo.s.oats" = "Owsianka";
