@@ -144,7 +144,7 @@
 "onb.price.trial" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$d dni za darmo, potem %2$@ za %3$@.";
 "onb.price" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$@ za %2$@.";
 "onb.price.none" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny.";
-"ich.plusActive" = "Plus jest aktywne";
+"ich.plusActive" = "Plus jest aktywny";
 "ich.manage" = "Zarządzaj subskrypcją lub zrezygnuj";
 "ich.restore" = "Przywróć zakupy";
 "ich.policy" = "Prywatność";
