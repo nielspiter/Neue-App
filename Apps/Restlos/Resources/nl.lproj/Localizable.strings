@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d waren over de datum en hebben nu de nieuwe datum.";
 "result.pantry.kept.one" = "1 was er al, de eerdere datum blijft.";
 "result.pantry.kept" = "%d waren er al, de eerdere datum blijft.";
+"result.pantry.meat.ask" = "Staat nog als over datum: %@. De nieuwe datum geldt alleen als het nieuw gekocht is.";
+"result.pantry.meat.new" = "Nieuw gekocht";
 "store.temporary.title" = "Opslaan lukt nu niet";
 "store.temporary.body" = "Restlos kon zijn opslag niet openen. Wat je nu toevoegt, is weg zodra je de app sluit. Bewaren: Profiel, ‘Voorraad en recepten exporteren’. Start je iPhone opnieuw op en open Restlos nog een keer.";
 "recipe.rescues.one" = "Redt 1 ingrediënt dat snel op moet";

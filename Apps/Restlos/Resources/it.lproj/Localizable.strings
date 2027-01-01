@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d erano scaduti e ora hanno la nuova data.";
 "result.pantry.kept.one" = "1 c'era già, resta la data precedente.";
 "result.pantry.kept" = "%d c'erano già, resta la data precedente.";
+"result.pantry.meat.ask" = "Ancora segnato come scaduto: %@. La nuova data vale solo se è un nuovo acquisto.";
+"result.pantry.meat.new" = "Nuovo acquisto";
 "store.temporary.title" = "Al momento non si può salvare";
 "store.temporary.body" = "Restlos non è riuscita ad aprire la sua memoria. Ciò che aggiungi ora andrà perso alla chiusura dell'app. Per conservarlo: Profilo, «Esporta dispensa e ricette». Riavvia l'iPhone e riapri Restlos.";
 "recipe.rescues.one" = "Salva 1 ingrediente che scade presto";

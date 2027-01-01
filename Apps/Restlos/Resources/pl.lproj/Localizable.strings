@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "Przeterminowane, teraz z nową datą: %d.";
 "result.pantry.kept.one" = "1 już był, zostaje wcześniejsza data.";
 "result.pantry.kept" = "Już były: %d, zostaje wcześniejsza data.";
+"result.pantry.meat.ask" = "Nadal oznaczone jako przeterminowane: %@. Nowa data obowiązuje tylko po nowym zakupie.";
+"result.pantry.meat.new" = "Nowy zakup";
 "store.temporary.title" = "Zapisywanie teraz nie działa";
 "store.temporary.body" = "Restlos nie może otworzyć swojej pamięci. To, co teraz dodasz, zniknie po zamknięciu aplikacji. Aby to zachować: Profil, „Eksportuj zapasy i przepisy”. Uruchom ponownie iPhone'a i otwórz Restlos jeszcze raz.";
 "recipe.rescues.one" = "Ratuje 1 składnik, który trzeba szybko zużyć";

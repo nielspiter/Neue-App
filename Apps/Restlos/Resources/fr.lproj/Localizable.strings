@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d étaient périmés et ont maintenant la nouvelle date.";
 "result.pantry.kept.one" = "1 était déjà là, la date antérieure est conservée.";
 "result.pantry.kept" = "%d étaient déjà là, la date antérieure est conservée.";
+"result.pantry.meat.ask" = "Toujours noté comme périmé : %@. La nouvelle date ne vaut que pour un nouvel achat.";
+"result.pantry.meat.new" = "Nouvel achat";
 "store.temporary.title" = "Impossible d'enregistrer pour l'instant";
 "store.temporary.body" = "Restlos n'a pas pu ouvrir son stockage. Ce que tu ajoutes maintenant disparaîtra à la fermeture de l'app. Pour le garder : Profil, « Exporter réserves et recettes ». Redémarre l'iPhone et rouvre Restlos.";
 "recipe.rescues.one" = "Sauve 1 ingrédient à consommer bientôt";

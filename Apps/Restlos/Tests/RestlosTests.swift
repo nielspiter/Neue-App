@@ -4563,6 +4563,29 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(code.contains("pantryNote = Pantry.mergeNote(new: result.new.count, refreshed: result.refreshed, renewed: result.renewed)"))
     }
 
+    /// Abgelaufenes Hähnchen liegt noch da und ist wieder auf dem Foto: Es bleibt abgelaufen, bis „Neu gekauft“ getippt ist.
+    @MainActor
+    func testExpiredMeatStaysExpiredUntilConfirmed() throws {
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let past: Date = now.addingTimeInterval(-2 * 86_400)
+        let chicken = PantryItem(name: "Hähnchen", amount: "", category: "meat_fish", useBy: past, estValue: 4)
+        let milk = PantryItem(name: "Milch", amount: "", category: "dairy", useBy: past, estValue: 1)
+        let result = Pantry.merge([
+            Ingredient(name: "Hähnchen", amount: "", category: "meat_fish", useWithinDays: 2, estValue: 4),
+            Ingredient(name: "Milch", amount: "", category: "dairy", useWithinDays: 6, estValue: 1)
+        ], into: [chicken, milk], now: now, calendar: calendar)
+        XCTAssertEqual(chicken.useBy, past)
+        XCTAssertEqual(milk.daysLeft(now: now, calendar: calendar), 6, "übrige Ware wie bisher")
+        XCTAssertEqual(result.refreshed, 2)
+        XCTAssertEqual(result.renewed, 1)
+        XCTAssertEqual(result.unconfirmed.count, 1)
+        let entry: Pantry.Unconfirmed = try XCTUnwrap(result.unconfirmed.first)
+        XCTAssertTrue(entry.item === chicken)
+        entry.confirm()
+        XCTAssertEqual(chicken.daysLeft(now: now, calendar: calendar), 2)
+    }
+
     /// F3: eine Zählweise für „gerettet“: große Zahl (Monat), Kapsel (Monat), „Insgesamt“ und Abzeichen zählen jedes
     /// verbrauchte Vorrats-Ding, auch von Hand abgehakte, aus derselben Quelle.
     @MainActor

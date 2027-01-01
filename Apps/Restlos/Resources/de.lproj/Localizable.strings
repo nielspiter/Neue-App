@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d waren abgelaufen und haben jetzt das neue Datum.";
 "result.pantry.kept.one" = "1 war schon da, das frühere Datum bleibt.";
 "result.pantry.kept" = "%d waren schon da, das frühere Datum bleibt.";
+"result.pantry.meat.ask" = "Noch als abgelaufen vermerkt: %@. Nur wenn es neu gekauft ist, gilt das neue Datum.";
+"result.pantry.meat.new" = "Neu gekauft";
 "store.temporary.title" = "Speichern geht gerade nicht";
 "store.temporary.body" = "Restlos konnte seinen Speicher nicht öffnen. Was du jetzt einträgst, ist nach dem Schließen weg. Sichern: Profil, „Vorrat und Rezepte exportieren“. Starte das iPhone neu und öffne Restlos noch einmal.";
 "recipe.rescues.one" = "Rettet 1 Zutat, die bald weg muss";

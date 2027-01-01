@@ -202,6 +202,9 @@ struct FridgeResultView: View {
     @State private var pantryAdded: Int?
     /// Lauf 16 (F2): was mit schon Vorhandenem passiert ist („2 neu. 1 war abgelaufen, hat jetzt das neue Datum.“).
     @State private var pantryNote: String = ""
+    @State private var merged: (new: Int, refreshed: Int, renewed: Int) = (0, 0, 0)
+    /// Abgelaufenes Fleisch und Fisch vom Foto: behält sein Datum, bis „Neu gekauft“ getippt ist.
+    @State private var unconfirmed: [Pantry.Unconfirmed] = []
     /// Vom Nutzer abgewählte Zutaten (falsch erkannt) und selbst ergänzte.
     @State private var excluded: Set<String> = []
     @State private var extra: [Ingredient] = []
@@ -714,6 +717,7 @@ struct FridgeResultView: View {
                 }
                 Spacer(minLength: 0)
             }
+            ForEach(unconfirmed) { entry in confirmRow(entry) }
             // Lauf 20 „Zeitleiste“: Übernehmen ist der Hauptknopf in der festen Leiste unten („In den Vorrat übernehmen“);
             // hier steht nur noch, was danach passiert, und die Erinnerung.
             if !remindersOn {
@@ -748,6 +752,31 @@ struct FridgeResultView: View {
         }
     }
 
+    private func confirmRow(_ entry: Pantry.Unconfirmed) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(T("result.pantry.meat.ask", entry.item.name), systemImage: "exclamationmark.triangle.fill")
+                .font(theme.font(.footnote)).foregroundStyle(Kitchen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("result.pantry.meat.new")) { confirmNew(entry) }
+                .buttonStyle(KitchenChipButtonStyle())
+                .accessibilityLabel(entry.item.name + ", " + T("result.pantry.meat.new"))
+        }
+        .padding(.top, 6)
+    }
+
+    private func confirmNew(_ entry: Pantry.Unconfirmed) {
+        entry.confirm()
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
+        Haptics.success()
+        merged.renewed += 1
+        pantryNote = Pantry.mergeNote(new: merged.new, refreshed: merged.refreshed, renewed: merged.renewed)
+        unconfirmed.removeAll { $0.id == entry.id }
+        Task { await PantryReminder.refresh(context: context) }
+    }
+
     private func addToPantry() {
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
         let result = Pantry.merge(chosenIngredients, into: open)
@@ -758,6 +787,8 @@ struct FridgeResultView: View {
         }
         Haptics.success()
         pantryNote = Pantry.mergeNote(new: result.new.count, refreshed: result.refreshed, renewed: result.renewed)
+        merged = (result.new.count, result.refreshed, result.renewed)
+        unconfirmed = result.unconfirmed
         withAnimation(.spring) { pantryAdded = result.new.count + result.refreshed }
         Task { await PantryReminder.refresh(context: context) }
     }

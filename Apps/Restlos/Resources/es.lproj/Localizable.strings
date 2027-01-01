@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d estaban caducados y ahora tienen la fecha nueva.";
 "result.pantry.kept.one" = "1 ya estaba; se mantiene la fecha anterior.";
 "result.pantry.kept" = "%d ya estaban; se mantiene la fecha anterior.";
+"result.pantry.meat.ask" = "Sigue marcado como caducado: %@. La fecha nueva solo vale si es una compra nueva.";
+"result.pantry.meat.new" = "Compra nueva";
 "store.temporary.title" = "Ahora mismo no se puede guardar";
 "store.temporary.body" = "Restlos no ha podido abrir su almacenamiento. Lo que añadas ahora se perderá al cerrar la app. Para conservarlo: Perfil, «Exportar despensa y recetas». Reinicia el iPhone y vuelve a abrir Restlos.";
 "recipe.rescues.one" = "Salva 1 ingrediente que caduca pronto";

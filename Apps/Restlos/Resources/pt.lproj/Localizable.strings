@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d tinham expirado e têm agora a data nova.";
 "result.pantry.kept.one" = "1 já lá estava; fica a data anterior.";
 "result.pantry.kept" = "%d já lá estavam; fica a data anterior.";
+"result.pantry.meat.ask" = "Continua marcado como expirado: %@. A data nova só vale se for uma compra nova.";
+"result.pantry.meat.new" = "Compra nova";
 "store.temporary.title" = "De momento não é possível guardar";
 "store.temporary.body" = "O Restlos não conseguiu abrir o seu armazenamento. O que adicionar agora perde-se ao fechar a app. Para o guardar: Perfil, «Exportar despensa e receitas». Reinicie o iPhone e abra o Restlos de novo.";
 "recipe.rescues.one" = "Salva 1 ingrediente que expira em breve";

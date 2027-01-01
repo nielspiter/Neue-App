@@ -879,18 +879,27 @@ enum Pantry {
     /// Lauf 16 (F2): Ist der alte Eintrag schon abgelaufen, gilt das neue Datum (das Foto zeigt frisch Gekauftes; vorher
     /// blieb der Eintrag mit `min` abgelaufen). Sonst bleibt das frühere, vorsichtigere Datum. `refreshed` zählt alle schon
     /// vorhandenen Dinge, `renewed` die davon, die ein neues Datum bekommen haben (für den ehrlichen Kartentext).
+    /// Ausnahme Fleisch, Fisch, Geflügel, Hackfleisch (`meat_fish`): Das Foto kann auch das alte Stück zeigen. Es bleibt
+    /// abgelaufen und steht in `unconfirmed`, bis der Nutzer „Neu gekauft“ tippt.
     static func merge(_ ingredients: [Ingredient], into open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar)
-        -> (new: [PantryItem], refreshed: Int, renewed: Int)
+        -> (new: [PantryItem], refreshed: Int, renewed: Int, unconfirmed: [Unconfirmed])
     {
         var created: [PantryItem] = []
         var refreshed = 0
         var renewed = 0
+        var unconfirmed: [Unconfirmed] = []
         for ingredient in ingredients {
             let useBy = calendar.date(byAdding: .day, value: ingredient.useWithinDays, to: now) ?? now
             if let existing = open.first(where: { normalized($0.name) == normalized(ingredient.name) }) {
                 if existing.daysLeft(now: now, calendar: calendar) < 0 {
-                    existing.useBy = useBy
-                    renewed += 1
+                    let isMeat: Bool = existing.category == "meat_fish" || ingredient.category == "meat_fish"
+                    if isMeat {
+                        let isListed: Bool = unconfirmed.contains { $0.item === existing }
+                        if !isListed { unconfirmed.append(Unconfirmed(item: existing, useBy: useBy)) }
+                    } else {
+                        existing.useBy = useBy
+                        renewed += 1
+                    }
                 } else {
                     existing.useBy = min(existing.useBy, useBy)
                 }
@@ -901,7 +910,16 @@ enum Pantry {
                                           useBy: useBy, estValue: ingredient.estValue, addedAt: now))
             }
         }
-        return (created, refreshed, renewed)
+        return (created, refreshed, renewed, unconfirmed)
+    }
+
+    /// Abgelaufenes Fleisch oder Fisch, das wieder auf einem Foto war. `useBy` gilt erst nach `confirm`.
+    struct Unconfirmed: Identifiable {
+        let item: PantryItem
+        let useBy: Date
+        var id: ObjectIdentifier { ObjectIdentifier(item) }
+
+        func confirm() { item.useBy = useBy }
     }
 
     /// Lauf 16 (F2): Zweite Zeile der Karte nach „In den Vorrat“: ehrlich, was mit schon Vorhandenem passiert ist.

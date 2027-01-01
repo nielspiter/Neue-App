@@ -145,6 +145,8 @@
 "result.pantry.renewed" = "%d had expired and now have the new date.";
 "result.pantry.kept.one" = "1 was already there; the earlier date remains.";
 "result.pantry.kept" = "%d were already there; the earlier date remains.";
+"result.pantry.meat.ask" = "Still marked as past its date: %@. The new date applies only if it was newly bought.";
+"result.pantry.meat.new" = "Newly bought";
 "store.temporary.title" = "Saving isn't working right now";
 "store.temporary.body" = "Restlos could not open its storage. Anything you add now will be gone once you close the app. To keep it: Profile, “Export pantry and recipes”. Restart your iPhone and open Restlos again.";
 "recipe.rescues.one" = "Rescues 1 ingredient that's due soon";
