@@ -15,6 +15,7 @@ struct AirView: View {
     @AppStorage(AiringLog.peopleKey) private var people = 2
     @AppStorage(AiringLog.laundryKey) private var laundry = false
     @State private var refresh = 0
+    @State private var lastAired: Date?
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var nextSize: CGFloat = 44
     @State private var showReading = false
@@ -86,7 +87,8 @@ struct AirView: View {
             .padding(.top, 14)
             .padding(.bottom, 16)
             Button {
-                guard let next else { return }
+                guard let next, !AiringLog.isRepeatedTap(last: lastAired, now: .now) else { return }
+                lastAired = .now
                 toggle(next)
                 Haptics.success()
             } label: {

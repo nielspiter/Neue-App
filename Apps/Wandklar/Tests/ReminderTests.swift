@@ -124,4 +124,12 @@ final class ReminderTests: XCTestCase {
         await grantedCenter.sync(spots: [])
         XCTAssertTrue(granted.pending.isEmpty)
     }
+
+    /// Doppeltippen auf „Jetzt gelüftet“ hakte auch die nächste, noch künftige Lüftung ab.
+    func testDoubleTapAirsOnlyOnce() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertFalse(AiringLog.isRepeatedTap(last: nil, now: now))
+        XCTAssertTrue(AiringLog.isRepeatedTap(last: now.addingTimeInterval(-0.3), now: now))
+        XCTAssertFalse(AiringLog.isRepeatedTap(last: now.addingTimeInterval(-5), now: now))
+    }
 }

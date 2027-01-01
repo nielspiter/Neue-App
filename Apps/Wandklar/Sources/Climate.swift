@@ -163,6 +163,12 @@ enum AiringLog {
         Set((defaults.array(forKey: "wandklar.air.done.\(dayKey(date))") as? [Int]) ?? [])
     }
 
+    /// Ein Doppeltippen auf „Jetzt gelüftet“ zählt einmal. Sonst hakte der zweite Tipp gleich die nächste, noch künftige Lüftung ab.
+    static func isRepeatedTap(last: Date?, now: Date) -> Bool {
+        guard let last else { return false }
+        return abs(now.timeIntervalSince(last)) < 1
+    }
+
     static func toggle(hour: Int, plan: AiringPlan, on date: Date = .now, defaults: UserDefaults = .standard) {
         var done = doneHours(on: date, defaults: defaults)
         if done.contains(hour) { done.remove(hour) } else { done.insert(hour) }
