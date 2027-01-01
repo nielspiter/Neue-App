@@ -478,3 +478,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Autolupe baute nicht (`WholeWords` doppelt vergeben), umbenannt.
 - Rasenrat: Ein Test übersprang sich immer (`XCTSkip`), prüft jetzt wirklich. Nach „skipped“ im Protokoll suchen.
 - Nachgebessert, UNGETESTET: Runde 34 Entdeckerfuchs, Startbahn, Preiswacht, Spurenfrei, Haarbild, Lichtung, Autolupe, Blattkunde, Menuewahl; Runde 35 Wandklar, Rasenrat.
+
+## Nachtrag 1.1.2027, 5:25 Uhr Wien (Arbeitsstand der Nacht)
+
+- Blindvergleich r30 am Gerät: Wiederwert 7,6:6,0, Formwerk 7,4:6,3 (je 3:0). Entwurf Notenpult b gewinnt 7,7:7,0 (3:0), JagdKarte a schlägt b 3:0, Wortlaut-Zusammenfassung a 7,4:6,1 (3:0, gegen ein älteres Foto, am Gerät noch zu bestätigen).
+- Strenge Noten: Fundwert 7,6, Wiederwert 7,55, Leichtraum 7,3, Formwerk 7,2, Wohnidee 7,05, Bauchgefuehl und Hausrunde 7,0. Alle sieben danach nachgebessert.
+- Neu eingebaut, UNGETESTET: Notenpult (Pult mit Notenzeile), Fangbuch (Ergebnis nach dem Foto, Balken Schonmaß; Bestätigen immer über das Art-Blatt, dort steht „kennt nicht alle geschützten Arten“), Wortlaut (Zusammenfassung), JagdKarte (Karte mit bekanntem Wind). Runden 36 bis 39.
+- Befördert (0 Fehler): Laechelcheck, Fundwert, Hausrunde, Leichtraum, Formwerk, Bauchgefuehl, Wiederwert, Zutatenklar, Stilfaden.
+- Zum Gegenlesen: neuer Schutztext in Bauchgefuehl („Ein Foto zeigt nicht alles, zum Beispiel ob etwas ganz durchgegart ist.“), Übersetzungen JagdKarte („Wind passt jetzt“, „dunkel“).
