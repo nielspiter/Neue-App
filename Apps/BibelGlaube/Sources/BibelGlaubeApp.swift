@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -18,6 +19,7 @@ struct BibelGlaubeApp: App {
     init() {
         DemoData.freezeClock()
         FirstStart.skipOldQuestions()
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
     }
 
     var body: some Scene {
@@ -61,6 +63,17 @@ struct BibelGlaubeApp: App {
             plan: { _, _ in EmptyView() },
             main: { RootView() }
         )
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

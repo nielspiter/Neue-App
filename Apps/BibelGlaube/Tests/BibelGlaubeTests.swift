@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import CryptoKit
+import UserNotifications
 import PhotoCore
 @testable import BibelGlaube
 
@@ -2226,6 +2227,11 @@ final class ReminderTests: XCTestCase {
     }
 
     private func defaults() throws -> UserDefaults { try XCTUnwrap(UserDefaults(suiteName: "reminder.\(UUID().uuidString)")) }
+
+    /// Die tägliche Erinnerung kommt auch, wenn die App gerade offen ist.
+    func testReminderIsShownWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OpenAppReminders.shared)
+    }
 
     func testAllowedPlansExactlyOne() async throws {
         let d = try defaults()
