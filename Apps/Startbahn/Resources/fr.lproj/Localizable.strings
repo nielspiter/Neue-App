@@ -524,3 +524,4 @@
 "day.short" = "Correspondance trop courte de %@";
 "day.source" = "Saisi par vous, pas de données en direct";
 "day.after" = "Ensuite";
+"scan.noPhoto" = "La photo n’a pas pu être chargée. Si elle est dans iCloud, il vous faut Internet. Choisissez-la à nouveau.";

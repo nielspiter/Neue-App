@@ -524,3 +524,4 @@
 "day.short" = "Umstieg %@ zu kurz";
 "day.source" = "Von Ihnen eingetragen, keine Live-Daten";
 "day.after" = "Danach";
+"scan.noPhoto" = "Das Foto ließ sich nicht laden. Liegt es in iCloud, brauchen Sie Internet. Bitte noch einmal wählen.";

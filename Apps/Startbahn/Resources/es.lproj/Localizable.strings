@@ -524,3 +524,4 @@
 "day.short" = "Faltan %@ para la conexión";
 "day.source" = "Introducido por usted, sin datos en directo";
 "day.after" = "Después";
+"scan.noPhoto" = "No se pudo cargar la foto. Si está en iCloud, necesita Internet. Elíjala de nuevo.";

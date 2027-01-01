@@ -31,6 +31,9 @@ final class SchwacheZustaendeTests: XCTestCase {
         XCTAssertTrue(BoardingPassScanView.helps(.bold, problem: .notPass, fromPhoto: true))
         XCTAssertFalse(BoardingPassScanView.helps(.bold, problem: .notPass, fromPhoto: false))
         XCTAssertFalse(BoardingPassScanView.helps(.bold, problem: nil, fromPhoto: true))
+        // Ein Foto, das nicht geladen ist, hieß früher „Kein Code im Foto“.
+        XCTAssertFalse(BoardingPassScanView.helps(.bold, problem: .noPhoto, fromPhoto: true))
+        XCTAssertNotEqual(T(BoardingPassScanView.Problem.noPhoto.rawValue), BoardingPassScanView.Problem.noPhoto.rawValue)
         XCTAssertFalse(BoardingPassScanView.helps(.classic, problem: .noCode, fromPhoto: true))
     }
 

@@ -24,6 +24,7 @@ struct NoCodeHelp: View {
         switch problem {
         case .noCode: return T("scan.help.none")
         case .notPass: return T("scan.help.other")
+        case .noPhoto: return T("scan.noPhoto")
         }
     }
 

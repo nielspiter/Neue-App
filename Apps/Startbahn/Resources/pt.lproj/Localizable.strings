@@ -524,3 +524,4 @@
 "day.short" = "Faltam %@ para a ligação";
 "day.source" = "Introduzido por si, sem dados em direto";
 "day.after" = "Depois";
+"scan.noPhoto" = "Não foi possível carregar a foto. Se estiver no iCloud, precisa de Internet. Escolha-a de novo.";

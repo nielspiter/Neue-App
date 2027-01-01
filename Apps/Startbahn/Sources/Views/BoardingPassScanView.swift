@@ -23,6 +23,8 @@ struct BoardingPassScanView: View {
     /// Fehler stehen an der Stelle des Satzes.
     enum Problem: String {
         case notPass = "scan.notPass", noCode = "scan.noCode"
+        /// Das Foto kam gar nicht an, etwa aus iCloud ohne Netz.
+        case noPhoto = "scan.noPhoto"
     }
 
     private var canScan: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
@@ -30,7 +32,10 @@ struct BoardingPassScanView: View {
     private var isBlind: Bool { camera == .denied || (camera == .allowed && !canScan) }
 
     /// Neue Gestaltung: Lag es am Foto, zeigt eine eigene Seite, wie das nächste gelingt.
-    static func helps(_ look: LookVariant, problem: Problem?, fromPhoto: Bool) -> Bool { look == .bold && problem != nil && fromPhoto }
+    /// Kam es gar nicht an, hilft kein besseres Foto.
+    static func helps(_ look: LookVariant, problem: Problem?, fromPhoto: Bool) -> Bool {
+        look == .bold && problem != nil && problem != .noPhoto && fromPhoto
+    }
     private var helps: Bool { Self.helps(LookVariant.shown(lookRaw), problem: problem, fromPhoto: fromPhoto) }
 
     var body: some View {
@@ -83,7 +88,7 @@ struct BoardingPassScanView: View {
             .scrollBounceBehavior(.basedOnSize)
             Foot(line: false) {
                 PhotosPicker(selection: $photo, matching: .images) { Text(T("scan.fromPhoto")) }
-                    .buttonStyle(BlockButtonStyle(outlined: !isBlind && problem != .noCode))
+                    .buttonStyle(BlockButtonStyle(outlined: !isBlind && problem != .noCode && problem != .noPhoto))
                     .accessibilityIdentifier("scanPhoto")
             }
         }
@@ -164,7 +169,7 @@ struct BoardingPassScanView: View {
     private func read(_ item: PhotosPickerItem) async {
         guard let data = try? await item.loadTransferable(type: Data.self),
               let image = UIImage(data: data)?.cgImage else {
-            await MainActor.run { fail(.noCode); photo = nil }
+            await MainActor.run { fail(.noPhoto); photo = nil }
             return
         }
         let codes = await Self.barcodes(in: image)
@@ -184,7 +189,7 @@ struct BoardingPassScanView: View {
     @MainActor
     private func fail(_ new: Problem) {
         // Auch das nächste Foto ohne Code: Auf der Hilfe-Seite ändert sich nichts, also wenigstens ansagen.
-        let again = helps && problem == new
+        let again = problem == new && (helps || new == .noPhoto)
         fromPhoto = true
         problem = new
         if again { announce(new) }

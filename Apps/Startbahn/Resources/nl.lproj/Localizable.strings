@@ -524,3 +524,4 @@
 "day.short" = "Overstap %@ te kort";
 "day.source" = "Door u ingevuld, geen live gegevens";
 "day.after" = "Daarna";
+"scan.noPhoto" = "De foto kon niet worden geladen. Staat hij in iCloud, dan hebt u internet nodig. Kies de foto opnieuw.";

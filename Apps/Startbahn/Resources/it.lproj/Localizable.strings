@@ -524,3 +524,4 @@
 "day.short" = "Mancano %@ per la coincidenza";
 "day.source" = "Inserito da lei, nessun dato in tempo reale";
 "day.after" = "Dopo";
+"scan.noPhoto" = "Impossibile caricare la foto. Se è su iCloud, serve Internet. La scelga di nuovo.";

@@ -524,3 +524,4 @@
 "day.short" = "Przesiadka o %@ za krótka";
 "day.source" = "Wpisane przez Ciebie, bez danych na żywo";
 "day.after" = "Potem";
+"scan.noPhoto" = "Nie udało się wczytać zdjęcia. Jeśli jest w iCloud, potrzebny jest internet. Wybierz je ponownie.";
