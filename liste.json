@@ -1,1 +1,3 @@
-[{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":true,"tests":"ja","namen":"02-karte-viele-sitze-neu,02v-karte-vergleich,02-karte-pl-neu"}]
+[{"app":"Lichtprobe","zweig":"claude/pruef2-lichtprobe","fotos":true,"tests":"ja","namen":"01n-start-neu-ergebnis,01n-start-neu-eigenes-ergebnis,02n-befund-neu-ergebnis"},
+{"app":"Hausakte","zweig":"claude/pruef2-hausakte","fotos":true,"tests":"ja","namen":"66-neu-akte,67-neu-akte-abgelaufen,72-neu-akte-dunkel"},
+{"app":"Ketoblick","zweig":"claude/pruef2-ketoblick","fotos":true,"tests":"ja","namen":"02n-heute-neu,04n-passt-neu,05n-verlauf-neu,05n-verlauf-neu-pl"}]
