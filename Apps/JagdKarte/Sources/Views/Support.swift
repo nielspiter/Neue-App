@@ -318,6 +318,10 @@ struct FacilityPin: View {
     var isNeutral = false
     /// Passt nicht, während ein anderer empfohlen wird: tritt zurück.
     var isQuiet = false
+    /// Neue Gestaltung, neben einer Empfehlung: passt nicht, nur ein kleines Kreuz ohne Namen und Fahne (`Role`).
+    var isFaint = false
+    /// Neue Gestaltung, neben einer Empfehlung: passt auch oder knapp, etwas größer (`Role`).
+    var isRaised = false
     /// Nur der Name, ohne Zeile darunter: In der Übersicht stehen schon viele andere Zeichen.
     var isBrief = false
     /// Neue Gestaltung, viele Sitze im Bild: bei jedem nur der Name.
@@ -339,7 +343,10 @@ struct FacilityPin: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
-    static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, large: Bool) -> CGFloat {
+    static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false, isRaised: Bool = false,
+                     large: Bool) -> CGFloat {
+        if isFaint { return large ? 8 : 5 }
+        if isRaised, !large { return isTight ? 11 : 13 }
         if isTight, !large { return isChosen ? 18 : isQuiet ? 8 : hasFit ? 10 : 14 }
         if isChosen { return large ? 28 : 22 }
         if isQuiet { return large ? 13 : 9 }
@@ -348,9 +355,32 @@ struct FacilityPin: View {
     }
 
     /// Halber Durchmesser mit Ring oder Rand.
-    static func radius(isSeat: Bool, isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, large: Bool) -> CGFloat {
+    static func radius(isSeat: Bool, isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false,
+                       isRaised: Bool = false, large: Bool) -> CGFloat {
         guard isSeat else { return large ? 16 : 11 }
-        return disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: hasFit, isTight: isTight, large: large) + (isChosen ? 6 : 2)
+        let inner: CGFloat = disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: hasFit, isTight: isTight, isFaint: isFaint, isRaised: isRaised, large: large)
+        return inner + (isChosen ? 6 : 2)
+    }
+
+    /// Wie stark ein Sitz neben den anderen auftritt.
+    struct Role: Equatable {
+        var isQuiet = false
+        var isFaint = false
+        var isRaised = false
+    }
+
+    /// Bisher treten knappe und unpassende neben der Empfehlung gleich weit zurück. In der neuen Gestaltung (`isBold`) bleibt von den unpassenden nur ein
+    /// kleines Kreuz; passende und knappe tragen ihren Namen und sind etwas größer. Nah herangezoomt (`near`) heißen auch die unpassenden wieder beim
+    /// Namen, und der gerade geöffnete (`isOpen`) tritt nie zurück. Passt keiner, bleiben alle gleich.
+    static func role(_ fit: WindFit, isChosen: Bool, isOpen: Bool, hasChoice: Bool, isBold: Bool, near: Bool) -> Role {
+        let stepsBack: Bool = isQuiet(fit, isChosen: isChosen, hasChoice: hasChoice)
+        guard isBold else { return Role(isQuiet: stepsBack) }
+        guard hasChoice, !isChosen else { return Role() }
+        switch fit {
+        case .good, .borderline: return Role(isRaised: true)
+        case .bad: return isOpen ? Role() : near ? Role(isQuiet: true) : Role(isFaint: true)
+        case .unknown: return Role()
+        }
     }
 
     /// Knappe und unpassende Sitze treten zurück, aber nur neben einer Empfehlung. Passt keiner, bleiben alle gleich.
@@ -376,12 +406,13 @@ struct FacilityPin: View {
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
     static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, isBrief: Bool = false,
-                      isBare: Bool = false, isTight: Bool = false, isDark: Bool = false, large: Bool) -> [Line] {
+                      isBare: Bool = false, isTight: Bool = false, isDark: Bool = false, isRaised: Bool = false, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         if isTight, !large { return [Line(text: f.name, size: isChosen ? 15 : isQuiet ? 13 : 14, isNote: isQuiet)] }
-        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 14 : 15, isNote: isQuiet)]
+        let usual: CGFloat = isChosen ? 19 : isQuiet ? 14 : isRaised ? 16 : 15
+        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isQuiet)]
         // Zwischen vielen Zeichen (`isBrief`) steht der Grund nur, wo der Wind jetzt nicht ganz passt.
         let isGood: Bool = outlook.fit == .good
         let hidesNote: Bool = isBare || (isBrief && isGood)
@@ -410,7 +441,8 @@ struct FacilityPin: View {
     var body: some View {
         let isSeat = facility.kind.isSeat, large = typeSize.isAccessibilitySize
         let fit = isSeat ? outlook.fit : .unknown
-        let disc = Self.disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: fit != .unknown, isTight: isTight, large: large)
+        let disc = Self.disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: fit != .unknown, isTight: isTight, isFaint: isFaint,
+                             isRaised: isRaised, large: large)
         let touch: CGFloat = isChosen ? (large ? 70 : 56) : 52
         Group {
             if !isSeat {
@@ -425,6 +457,8 @@ struct FacilityPin: View {
                     .frame(width: 29, height: 29)
                     .background(AppRecipe.page, in: Circle())
                     .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2))
+            } else if isFaint {
+                FaintCross(radius: disc)
             } else if isChosen || fit == .unknown {
                 SeatPin(fit: fit, radius: disc, markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
             } else {
@@ -452,7 +486,7 @@ struct FacilityPin: View {
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
         let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, isBrief: isBrief,
-                             isBare: isBare, isTight: isTight, isDark: isDark, large: large)
+                             isBare: isBare, isTight: isTight, isDark: isDark, isRaised: isRaised, large: large)
         let lines = spot.isShort ? Self.shortened(all, isFramed: isFramed, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -474,6 +508,31 @@ struct FacilityPin: View {
         let state: String = isDark && fit == .good ? MapHeadline.dark(outlook) : SeatText.now(outlook) ?? fit.title
         let parts: [String?] = [lead, facility.name, facility.kind.title, isSeat ? state : nil, isSeat ? note : nil]
         return parts.compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): nur ein kleines Kreuz mit hellem Rand. Die Form sagt es, nicht nur die Farbe.
+struct FaintCross: View {
+    let radius: CGFloat
+
+    private struct Arms: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            return path
+        }
+    }
+
+    var body: some View {
+        let line: CGFloat = radius * 0.44
+        ZStack {
+            Arms().stroke(AppRecipe.page, style: StrokeStyle(lineWidth: line + 3, lineCap: .round))
+            Arms().stroke(AppRecipe.flagColor(.bad), style: StrokeStyle(lineWidth: line, lineCap: .round))
+        }
+        .frame(width: 2 * radius, height: 2 * radius)
     }
 }
 

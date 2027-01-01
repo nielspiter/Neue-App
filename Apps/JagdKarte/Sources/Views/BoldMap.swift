@@ -144,7 +144,8 @@ enum ScentTag {
 
 /// Namen an den Sitzen (neue Gestaltung). Jeder steht direkt an seinem Zeichen und näher daran als an jedem anderen, sonst entfällt er. Erst bekommt
 /// jeder seinen Namen, in der Reihenfolge der Liste, danach die Zeile darunter, wo noch Platz ist. Findet einer keinen, darf ein Nachbar an eine andere
-/// Seite seines Zeichens rücken. Nie steht ein Name auf der Grenze oder auf einer Fahne; lieber fehlt er, das Zeichen bleibt antippbar.
+/// Seite seines Zeichens rücken. Nie steht ein Name auf der Grenze oder auf einer Fahne; lieber fehlt er, das Zeichen bleibt antippbar. Nur wer passt
+/// oder knapp passt und sonst leer ausginge, darf auf eine Fahne und dichter an die Grenze. Der gewählte Sitz (`always`) hat immer einen Namen.
 struct SeatNames {
     /// Abstand der Schrift zum eigenen Zeichen.
     static let reach: CGFloat = 4
@@ -161,6 +162,8 @@ struct SeatNames {
     private static let calm: CGFloat = 14
     /// So viel schlechter darf der Platz mit Zeile sein als der nur für den Namen.
     private static let slack: CGFloat = 24
+    /// So ungern steht ein Name auf einer Fahne, wenn er sonst fehlte.
+    private static let onPlume: CGFloat = 40
     /// Ein Nachbar rückt nur, wenn es sich lohnt.
     private static let moving: CGFloat = 3
 
@@ -186,10 +189,11 @@ struct SeatNames {
     private var named: [Int: Named] = [:]
 
     /// `items`: der wichtigste zuerst. `short`: Größe nur mit Namen. `strict` (sehr große Schrift): mehr Luft um Kirrung und Suhle.
+    /// `always`: Diese Namen stehen da, solange ihr Zeichen im Bild liegt, notfalls dichter an einem Nachbarn.
     static func spots(_ items: [NameLayout.Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [],
-                      plumes: [[CGPoint]] = [], strict: Bool = false) -> [UUID: NameLayout.Spot] {
+                      plumes: [[CGPoint]] = [], strict: Bool = false, always: Set<UUID> = []) -> [UUID: NameLayout.Spot] {
         var layout = SeatNames(items: items, bounds: bounds, borders: borders, plumes: plumes, strict: strict)
-        layout.fill(short)
+        layout.fill(short, always: always)
         var result: [UUID: NameLayout.Spot] = [:]
         for (i, name) in layout.named {
             result[items[i].id] = NameLayout.Spot(offset: name.place.offset, isShort: name.isShort)
@@ -210,7 +214,7 @@ struct SeatNames {
         return area.reduce(CGRect(origin: first, size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }
     }
 
-    private mutating func fill(_ short: [UUID: CGSize]) {
+    private mutating func fill(_ short: [UUID: CGSize], always: Set<UUID>) {
         // Wer keine Beschriftung haben soll, braucht auch keinen Platz dafür. Sitze vor Kirrung, Suhle und Co.
         let wanted: [Int] = items.indices.filter { items[$0].size.width > 0 }
         let order: [Int] = wanted.filter { items[$0].isSeat } + wanted.filter { !items[$0].isSeat }
@@ -221,6 +225,16 @@ struct SeatNames {
         }
         for i in order {
             put(i, isShort: true)
+            guard named[i] == nil, always.contains(items[i].id) else { continue }
+            let small: CGSize = short[items[i].id] ?? items[i].size
+            loosen(i, small)
+            if named[i] == nil, let place = forced(i, small) { named[i] = Named(place: place, isShort: true) }
+        }
+        // Bei sehr großer Schrift bleibt es dabei: lieber kein Name als einer zu dicht an der Grenze.
+        if !strict {
+            for i in order where named[i] == nil && items[i].isSeat && !items[i].isMinor {
+                loosen(i, short[items[i].id] ?? items[i].size)
+            }
         }
         for i in order {
             guard let now = named[i] else { continue }
@@ -230,6 +244,32 @@ struct SeatNames {
                 put(i, isShort: false, below: now.place.cost + Self.slack)
             }
         }
+    }
+
+    /// Zweiter Versuch für einen Namen ohne Platz: auch auf einer Fahne und dichter an der Grenze, nie auf ihr.
+    private mutating func loosen(_ i: Int, _ size: CGSize) {
+        brief[i] = places(i, size, isLoose: true)
+        put(i, isShort: true)
+    }
+
+    /// Letzter Ausweg für `always`: der Platz am Zeichen, an dem am wenigsten stört. Die übrigen Namen weichen ihm aus.
+    private func forced(_ i: Int, _ size: CGSize) -> Place? {
+        let item = items[i]
+        guard size.width > 0, bounds.contains(item.point) else { return nil }
+        var result: Place?
+        for option in tries(item.radius, size) {
+            let box = CGRect(x: item.point.x + option.offset.x - size.width / 2, y: item.point.y + option.offset.y - size.height / 2,
+                             width: size.width, height: size.height)
+            guard bounds.contains(box) else { continue }
+            let text: CGRect = box.insetBy(dx: 0, dy: lead)
+            let signs: Int = items.indices.filter { $0 != i && gap(box, items[$0]) < 1 }.count
+            let others: Int = named.values.filter { $0.place.box.intersects(box) }.count
+            let isOnBorder: Bool = borders.contains { NameLayout.crosses($0, text) }
+            var cost: CGFloat = option.cost + 60 * CGFloat(signs) + 120 * CGFloat(others)
+            if isOnBorder { cost += 60 }
+            if cost < result?.cost ?? .infinity { result = Place(offset: option.offset, box: box, cost: cost) }
+        }
+        return result
     }
 
     // MARK: Plätze eines Namens
@@ -265,7 +305,8 @@ struct SeatNames {
         return result
     }
 
-    private func places(_ i: Int, _ size: CGSize) -> [Place] {
+    /// `isLoose`: siehe `loosen`.
+    private func places(_ i: Int, _ size: CGSize, isLoose: Bool = false) -> [Place] {
         let item = items[i]
         var result: [Place] = []
         guard size.width > 0 else { return result }
@@ -283,10 +324,12 @@ struct SeatNames {
             guard nearest >= own + margin else { continue }
             var cost: CGFloat = option.cost + 1.5 * max(Self.calm - nearest, 0)
             let under = plumes.filter { $0.frame.intersects(text) && NameLayout.covers($0.area, text.insetBy(dx: -2, dy: -1)) }
-            guard !under.contains(where: { !Self.isWide($0.frame) }) else { continue }
-            if !under.isEmpty { cost += 5 }
+            let isCovered: Bool = under.contains { !Self.isWide($0.frame) }
+            guard isLoose || !isCovered else { continue }
+            if isCovered { cost += Self.onPlume } else if !under.isEmpty { cost += 5 }
             // Samt halber Linie und etwas Luft.
-            guard !borders.contains(where: { NameLayout.crosses($0, text.insetBy(dx: -5, dy: -4)) }) else { continue }
+            let clear: CGRect = isLoose ? text.insetBy(dx: -2.5, dy: -2) : text.insetBy(dx: -5, dy: -4)
+            guard !borders.contains(where: { NameLayout.crosses($0, clear) }) else { continue }
             result.append(Place(offset: option.offset, box: box, cost: cost))
         }
         return result.sorted { $0.cost < $1.cost }

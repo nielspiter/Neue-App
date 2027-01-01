@@ -292,7 +292,8 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(MapField.open(size: size, top: 162, bottom: 300, shift: moved), plain.offsetBy(dx: -16, dy: -156))
     }
 
-    /// Die Beispielszene mit zwölf Sitzen, in Punkten wie auf dem Foto. Reihenfolge wie in der App: empfohlen, passend, später passend, unpassend.
+    /// Die Beispielszene mit zwölf Sitzen, in Punkten wie auf dem Foto. Reihenfolge wie in der App: empfohlen, passend, knapp, unpassend (`size` null:
+    /// nur ein kleines Kreuz ohne Namen und Fahne).
     @MainActor
     private struct NameScene {
         var items: [NameLayout.Item] = []
@@ -314,25 +315,26 @@ final class LookVariantTests: XCTestCase {
             border = DemoData.boundary.map { point($0.lat - middle.lat, $0.lon - middle.lon) }
             let seats: [(name: String, lat: Double, lon: Double, radius: CGFloat, size: CGSize, short: CGSize)] = [
                 ("Eichenkanzel", 0.0045, -0.0060, 28, CGSize(width: 115, height: 23), CGSize(width: 97, height: 19)),
-                ("Dickungsrand", -0.0055, -0.0070, 14, CGSize(width: 106, height: 35), CGSize(width: 99, height: 18)),
-                ("Hochsitz 1", 0.0062, -0.0020, 14, CGSize(width: 106, height: 35), CGSize(width: 75, height: 18)),
-                ("Hochsitz 3", 0.0022, 0.0010, 14, CGSize(width: 101, height: 35), CGSize(width: 76, height: 18)),
-                ("Hochsitz 6", -0.0035, -0.0030, 14, CGSize(width: 106, height: 35), CGSize(width: 76, height: 18)),
-                ("Bachsitz", -0.0020, 0.0040, 11, CGSize(width: 97, height: 32), CGSize(width: 57, height: 17)),
-                ("Hochsitz 8", -0.0028, -0.0105, 11, CGSize(width: 97, height: 32), CGSize(width: 71, height: 17)),
-                ("Hochsitz 2", 0.0018, -0.0085, 11, CGSize(width: 71, height: 32), CGSize(width: 71, height: 17)),
-                ("Hochsitz 4", 0.0030, 0.0095, 11, CGSize(width: 71, height: 32), CGSize(width: 71, height: 17)),
-                ("Hochsitz 5", -0.0012, 0.0105, 11, CGSize(width: 76, height: 32), CGSize(width: 71, height: 17)),
-                ("Hochsitz 7", -0.0078, -0.0040, 11, CGSize(width: 71, height: 32), CGSize(width: 71, height: 17)),
-                ("Wiesenleiter", 0.0060, 0.0070, 11, CGSize(width: 86, height: 32), CGSize(width: 82, height: 17))
+                ("Dickungsrand", -0.0055, -0.0070, 15, CGSize(width: 106, height: 36), CGSize(width: 106, height: 19)),
+                ("Hochsitz 1", 0.0062, -0.0020, 15, CGSize(width: 106, height: 36), CGSize(width: 80, height: 19)),
+                ("Hochsitz 3", 0.0022, 0.0010, 15, CGSize(width: 101, height: 36), CGSize(width: 81, height: 19)),
+                ("Hochsitz 6", -0.0035, -0.0030, 15, CGSize(width: 106, height: 36), CGSize(width: 81, height: 19)),
+                ("Bachsitz", -0.0020, 0.0040, 15, CGSize(width: 104, height: 36), CGSize(width: 65, height: 19)),
+                ("Hochsitz 8", -0.0028, -0.0105, 15, CGSize(width: 104, height: 36), CGSize(width: 81, height: 19)),
+                ("Hochsitz 2", 0.0018, -0.0085, 7, .zero, .zero),
+                ("Hochsitz 4", 0.0030, 0.0095, 7, .zero, .zero),
+                ("Hochsitz 5", -0.0012, 0.0105, 7, .zero, .zero),
+                ("Hochsitz 7", -0.0078, -0.0040, 7, .zero, .zero),
+                ("Wiesenleiter", 0.0060, 0.0070, 7, .zero, .zero)
             ]
             for seat in seats where only?.contains(seat.name) ?? true {
-                let isChosen: Bool = seat.radius == 28, isQuiet: Bool = seat.radius == 11
-                let radius: CGFloat = FacilityPin.radius(isSeat: true, isChosen: isChosen, isQuiet: isQuiet, hasFit: true, isTight: isTight, large: false)
+                let isChosen: Bool = seat.radius == 28, isFaint: Bool = seat.radius == 7
+                let radius: CGFloat = FacilityPin.radius(isSeat: true, isChosen: isChosen, isQuiet: false, hasFit: true, isTight: isTight,
+                                                         isFaint: isFaint, isRaised: !isChosen && !isFaint, large: false)
                 var name: CGSize = seat.short
-                if isTight { name.width *= isChosen ? 15.0 / 16 : isQuiet ? 13.0 / 14 : 14.0 / 15 }
+                if isTight { name.width *= isChosen ? 15.0 / 16 : 14.0 / 16 }
                 let item = NameLayout.Item(id: UUID(), isSeat: true, point: point(seat.lat, seat.lon), radius: radius,
-                                           size: isTight || (isBare && !isChosen) ? name : seat.size, isMinor: isQuiet)
+                                           size: isTight || (isBare && !isChosen) ? name : seat.size, isMinor: isFaint)
                 items.append(item)
                 short[item.id] = name
                 names[item.id] = seat.name
@@ -342,7 +344,7 @@ final class LookVariantTests: XCTestCase {
             items[0].mark = SeatPin.markBox(at: items[0].point, radius: items[0].radius - 6, markLeads: true)
             // Wind aus Südwest, Stärke 3: 450 Meter nach Nordosten.
             let far: CGFloat = 450 * along / 111_320 * CGFloat(0.5).squareRoot()
-            for item in items {
+            for item in items where item.size.width > 0 {
                 let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
                 var reach = CGVector(dx: far, dy: -far)
                 if item.id == items[0].id {
@@ -384,9 +386,9 @@ final class LookVariantTests: XCTestCase {
     }
 
     /// Jeder Name steht direkt am eigenen Zeichen, näher als an jedem anderen, im Feld, auf keinem Zeichen oder Namen, nie auf der
-    /// Grenze und nie auf einer Fahne.
+    /// Grenze und nie auf einer Fahne. `loose`: sonst ohne Platz, dürfen auf eine Fahne.
     @MainActor
-    private func check(_ scene: NameScene, _ spots: [UUID: NameLayout.Spot], file: StaticString = #filePath, line: UInt = #line) {
+    private func check(_ scene: NameScene, _ spots: [UUID: NameLayout.Spot], loose: Set<String> = [], file: StaticString = #filePath, line: UInt = #line) {
         var boxes: [CGRect] = []
         for item in scene.items {
             guard let spot = spots[item.id] else { continue }
@@ -398,36 +400,81 @@ final class LookVariantTests: XCTestCase {
             XCTAssertTrue(scene.field.insetBy(dx: -0.1, dy: -0.1).contains(box), name, file: file, line: line)
             XCTAssertFalse(boxes.contains { $0.intersects(box) }, name, file: file, line: line)
             let text: CGRect = box.insetBy(dx: 0, dy: 3.5)
-            XCTAssertFalse(NameLayout.crosses(scene.border, text.insetBy(dx: -4, dy: -3)), name, file: file, line: line)
-            XCTAssertFalse(scene.plumes.contains { NameLayout.covers($0, text) }, name, file: file, line: line)
+            XCTAssertFalse(NameLayout.crosses(scene.border, text.insetBy(dx: -2, dy: -1.5)), name, file: file, line: line)
+            if !loose.contains(name) { XCTAssertFalse(scene.plumes.contains { NameLayout.covers($0, text) }, name, file: file, line: line) }
             boxes.append(box)
         }
     }
 
-    /// Großes iPhone, zwölf Sitze: Alle passenden tragen ihren Namen und fast alle übrigen. Wo man raten müsste, wem er gehört, fehlt er.
+    /// Großes iPhone, zwölf Sitze: Alle passenden und knappen tragen ihren Namen, die unpassenden nur ihr Kreuz.
     @MainActor
     func testManySeatsOnTheLargePhone() {
         let scene = NameScene.air(), spots = scene.spots
-        XCTAssertTrue(scene.list(spots).isSuperset(of: ["Eichenkanzel", "Dickungsrand", "Hochsitz 1", "Hochsitz 3", "Hochsitz 6"]))
-        XCTAssertGreaterThanOrEqual(spots.count, 9)
-        check(scene, spots)
+        XCTAssertEqual(scene.list(spots), Self.named)
+        check(scene, spots, loose: ["Hochsitz 8"])
     }
 
-    /// Kleines iPhone: der empfohlene und die passenden, die nicht direkt an ihm stehen.
+    private static let named: Set<String> = ["Eichenkanzel", "Dickungsrand", "Hochsitz 1", "Hochsitz 3", "Hochsitz 6", "Bachsitz", "Hochsitz 8"]
+
+    /// Kleines iPhone: dieselben, auch direkt neben dem empfohlenen und am Rand.
     @MainActor
     func testFittingSeatsAreNamedOnTheSmallPhone() {
         let scene = NameScene.small(), spots = scene.spots
-        XCTAssertTrue(scene.list(spots).isSuperset(of: ["Eichenkanzel", "Dickungsrand", "Hochsitz 3", "Hochsitz 6"]))
-        check(scene, spots)
+        XCTAssertEqual(scene.list(spots), Self.named)
+        check(scene, spots, loose: ["Hochsitz 1", "Hochsitz 8"])
     }
 
-    /// Wenige Sitze: Auf dem großen iPhone trägt jeder auch seine Zeile, auf dem kleinen jeder seinen Namen.
+    /// Neben einer Empfehlung: unpassende nur als kleines Kreuz, passende und knappe größer. Nah herangezoomt, geöffnet oder wenn keiner passt, nicht.
+    @MainActor
+    func testUnfitSeatsAreSmallCrosses() {
+        func role(_ fit: WindFit, isChosen: Bool = false, isOpen: Bool = false, hasChoice: Bool = true, isBold: Bool = true, near: Bool = false) -> FacilityPin.Role {
+            FacilityPin.role(fit, isChosen: isChosen, isOpen: isOpen, hasChoice: hasChoice, isBold: isBold, near: near)
+        }
+        XCTAssertEqual(role(.bad), FacilityPin.Role(isFaint: true))
+        XCTAssertEqual(role(.good), FacilityPin.Role(isRaised: true))
+        XCTAssertEqual(role(.borderline), FacilityPin.Role(isRaised: true))
+        XCTAssertEqual(role(.unknown), FacilityPin.Role())
+        XCTAssertEqual(role(.good, isChosen: true), FacilityPin.Role())
+        XCTAssertEqual(role(.bad, isOpen: true), FacilityPin.Role(), "der geöffnete behält seinen Namen")
+        XCTAssertEqual(role(.bad, near: true), FacilityPin.Role(isQuiet: true))
+        for fit in [WindFit.good, .borderline, .bad] { XCTAssertEqual(role(fit, hasChoice: false), FacilityPin.Role(), "passt keiner, bleiben alle gleich") }
+        XCTAssertEqual(role(.bad, isBold: false), FacilityPin.Role(isQuiet: true), "bisherige Gestaltung")
+        XCTAssertEqual(role(.borderline, isBold: false), FacilityPin.Role(isQuiet: true))
+        XCTAssertEqual(role(.good, isBold: false), FacilityPin.Role())
+        func disc(_ role: FacilityPin.Role, isTight: Bool) -> CGFloat {
+            FacilityPin.disc(isChosen: false, isQuiet: role.isQuiet, hasFit: true, isTight: isTight, isFaint: role.isFaint, isRaised: role.isRaised, large: false)
+        }
+        for isTight in [false, true] {
+            XCTAssertLessThan(2 * disc(role(.bad), isTight: isTight), disc(role(.borderline), isTight: isTight))
+            XCTAssertGreaterThan(disc(role(.good), isTight: isTight), disc(FacilityPin.Role(), isTight: isTight))
+        }
+    }
+
+    /// Der gewählte Sitz hat immer einen Namen, auch wo es für andere zu eng ist.
+    func testChosenSeatIsAlwaysNamed() throws {
+        let field = CGRect(x: 0, y: 0, width: 200, height: 200)
+        let crowd: [NameLayout.Item] = [100, 102].map { (x: CGFloat) -> NameLayout.Item in
+            NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: x, y: 100), radius: 40, size: CGSize(width: 100, height: 20))
+        }
+        XCTAssertTrue(SeatNames.spots(crowd, short: [:], in: field).isEmpty)
+        for strict in [false, true] {
+            let spots = SeatNames.spots(crowd, short: [:], in: field, strict: strict, always: [crowd[0].id])
+            XCTAssertEqual(Set(spots.keys), [crowd[0].id])
+            let offset: CGPoint = try XCTUnwrap(spots[crowd[0].id]).offset
+            XCTAssertTrue(field.contains(CGRect(x: 50 + offset.x, y: 90 + offset.y, width: 100, height: 20)))
+        }
+        let away = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 400, y: 100), radius: 10, size: CGSize(width: 60, height: 20))
+        XCTAssertTrue(SeatNames.spots([away], short: [:], in: field, always: [away.id]).isEmpty, "außerhalb des Bildes")
+    }
+
+    /// Wenige Sitze: Auf dem großen iPhone trägt jeder passende und knappe auch seine Zeile, auf dem kleinen seinen Namen.
     @MainActor
     func testFewSeatsKeepTheirLines() {
         let few: Set<String> = ["Eichenkanzel", "Dickungsrand", "Bachsitz", "Wiesenleiter"]
+        let shown: Set<String> = few.subtracting(["Wiesenleiter"])
         let large = NameScene.air(only: few), small = NameScene.small(only: few)
-        XCTAssertEqual(large.list(large.spots) { !$0.isShort }, few)
-        XCTAssertEqual(small.list(small.spots), few)
+        XCTAssertEqual(large.list(large.spots) { !$0.isShort }, shown)
+        XCTAssertEqual(small.list(small.spots), shown)
         check(large, large.spots)
         check(small, small.spots)
     }
