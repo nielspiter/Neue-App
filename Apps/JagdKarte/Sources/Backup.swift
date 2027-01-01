@@ -203,7 +203,7 @@ struct CSVFile: Transferable {
     static func data(_ text: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(text.utf8) }
 
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { file in CSVFile.data(file.text) }
+        DataRepresentation(exportedContentType: .commaSeparatedText) { file in CSVFile.data(TableRegion.adapted(file.text)) }
             .suggestedFileName { file in file.name }
     }
 }
