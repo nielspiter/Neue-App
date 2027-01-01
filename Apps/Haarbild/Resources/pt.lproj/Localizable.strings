@@ -513,7 +513,7 @@
 "common.done" = "Concluído";
 "undo.treat.deleted" = "«%@» eliminado.";
 "undo.treat.stopped" = "«%@» marcado como terminado.";
-"result.rem.note" = "Ao guardar, o iPhone pede autorização para notificações, para o Haarbild te lembrar da próxima verificação.";
+"result.rem.note" = "Ao guardar, o iPhone pede autorização para notificações, para o Haarbild te lembrar do próximo registo.";
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";

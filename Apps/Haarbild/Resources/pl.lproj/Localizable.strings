@@ -513,7 +513,7 @@
 "common.done" = "Gotowe";
 "undo.treat.deleted" = "Usunięto „%@”.";
 "undo.treat.stopped" = "Oznaczono „%@” jako zakończone.";
-"result.rem.note" = "Przy zapisie iPhone zapyta o powiadomienia, aby Haarbild mógł przypomnieć ci o następnym sprawdzeniu.";
+"result.rem.note" = "Przy zapisie iPhone zapyta o powiadomienia, aby Haarbild mógł przypomnieć ci o następnej kontroli.";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
