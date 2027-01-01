@@ -111,6 +111,12 @@ final class ReminderTap: NSObject, UNUserNotificationCenterDelegate {
 
     var itemID: UUID?
 
+    /// Auch bei offener App zeigen: Ohne das verschluckt iOS die Erinnerung.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let identifier = response.notification.request.identifier

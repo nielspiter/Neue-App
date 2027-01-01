@@ -14,13 +14,14 @@ struct ValueRange: Equatable {
     var isExact: Bool { abs(high - low) < 0.5 }
     var isZero: Bool { high <= 0 }
 
+    /// Genaue Beträge mit Cent, wenn sie welche haben: Sonst ergäben „12 €“ und „12 €“ in der Summe 25 €.
     /// Genaue Beträge nur, wenn der Wert genau ist (eigene Angabe, Kaufpreis); sonst gerundet mit „etwa“ (Messlatte Nr. 38):
     /// "450 €" oder "etwa 4.700 bis 7.500 €".
     var text: String { text(approximate: !isExact) }
 
     /// Wie `text`, aber eine Schätzung wird auch dann mit „etwa“ gezeigt, wenn untere und obere Grenze gleich sind.
     func text(approximate: Bool) -> String {
-        if !approximate { return isExact ? Euro.euro(high) : T("range.to", Euro.lower(low), Euro.euro(high)) }
+        if !approximate { return isExact ? Euro.exact(high) : T("range.to", Euro.lower(low), Euro.euro(high)) }
         let r = rounded
         if r.isExact { return T("approx.one", Euro.euro(r.high)) }
         return T("approx.range", Euro.lower(r.low), Euro.euro(r.high))
@@ -28,7 +29,7 @@ struct ValueRange: Equatable {
 
     /// Große Zahl ohne „etwa“ (steht dann daneben): "4.700 bis 7.500 €".
     func headline(approximate: Bool) -> String {
-        guard approximate else { return isExact ? Euro.euro(high) : T("range.to", Euro.lower(low), Euro.euro(high)) }
+        guard approximate else { return isExact ? Euro.exact(high) : T("range.to", Euro.lower(low), Euro.euro(high)) }
         let r = rounded
         return r.isExact ? Euro.euro(r.high) : T("range.to", Euro.lower(r.low), Euro.euro(r.high))
     }
@@ -36,7 +37,7 @@ struct ValueRange: Equatable {
     /// Kürzeste Form für den Grundriss: "4.700–7.500 €".
     func compact(approximate: Bool) -> String {
         let r = approximate ? rounded : self
-        return r.isExact ? Euro.euro(r.high) : "\(Euro.lower(r.low))–\(Euro.euro(r.high))"
+        return r.isExact ? Euro.exact(r.high) : "\(Euro.lower(r.low))–\(Euro.euro(r.high))"
     }
 
     /// Auf glatte Beträge gerundet; die Stufe wächst mit der Größe (5, 10, 100, 1.000 €).

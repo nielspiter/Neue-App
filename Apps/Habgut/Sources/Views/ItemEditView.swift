@@ -551,7 +551,11 @@ struct ItemEditView: View {
                 Button(T("edit.pdf")) {
                     commitAmounts()
                     let section = Export.Section(title: item.room?.name ?? "", items: [item])
-                    if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
+                    if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) {
+                        shared = SharedFile(url: url)
+                    } else {
+                        fileNote = T("export.failed")
+                    }
                 }
                 Button(T("edit.duplicate"), action: duplicate)
                 Button(T("edit.delete"), role: .destructive) { confirmDelete = true }

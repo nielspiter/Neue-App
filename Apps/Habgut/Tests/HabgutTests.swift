@@ -197,6 +197,20 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(Totals(items: [laptop]).sumText, Euro.euro(1_199))
     }
 
+    /// Zwei Sachen zu 12,50 € ergeben 25 €: Genaue Beträge zeigen ihre Cent, sonst stünde „12 €“ und „12 €“ über „25 €“.
+    func testExactCentsAddUp() {
+        func item(_ value: Double) -> Item {
+            let item = Item(name: "Lampe", category: .decor)
+            item.ownNewValue = value
+            return item
+        }
+        XCTAssertEqual(item(12.5).valueText, Euro.exact(12.5))
+        XCTAssertNotEqual(item(12.5).valueText, Euro.euro(12.5))
+        XCTAssertEqual(Totals(items: [item(12.5), item(12.5)]).allText, Euro.euro(25))
+        let odd = Totals(items: [item(12.5), item(99.99)])
+        for text in [odd.allText, odd.headline, odd.sumText] { XCTAssertEqual(text, Euro.exact(112.49)) }
+    }
+
     /// Das Modell zeigt die Farben des Beispielfotos, in jeder Sprache: blauer Teppich, weißer Lampenschirm, weiße Regale.
     func testDemoRoomLooksLikeItsPhoto() throws {
         let wanted: [(Int, PieceColor)] = [(1, .grey), (3, .white), (5, .wood), (6, .white), (7, .blue)]

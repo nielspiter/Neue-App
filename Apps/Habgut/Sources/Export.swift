@@ -252,11 +252,11 @@ enum Export {
                 writer.line(T("pdf.created", Date.now.longText), style: .small)
                 writer.gap(8)
                 writer.line(T("pdf.total", totals.allText, T("n.things", totals.itemCount), T("n.pieces", totals.pieceCount)), style: .bold)
-                writer.line(T("pdf.split", Euro.euro(totals.own), totals.estimatedText), style: .body)
+                writer.line(T("pdf.split", Euro.exact(totals.own), totals.estimatedText), style: .body)
                 if totals.purchaseOnly > 0 {
-                    writer.line(T("pdf.split.purchase", Euro.euro(totals.purchaseOnly)), style: .body)
+                    writer.line(T("pdf.split.purchase", Euro.exact(totals.purchaseOnly)), style: .body)
                 }
-                writer.line(T("pdf.purchases", Euro.euro(totals.purchaseSum), "\(totals.purchaseCount)", "\(totals.receiptCount)"), style: .body)
+                writer.line(T("pdf.purchases", Euro.exact(totals.purchaseSum), "\(totals.purchaseCount)", "\(totals.receiptCount)"), style: .body)
                 if let check, check.insuredSum > 0 {
                     writer.line(T("pdf.insured", Euro.euro(check.insuredSum)), style: .body)
                 }
