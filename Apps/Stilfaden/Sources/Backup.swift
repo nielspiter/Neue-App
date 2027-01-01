@@ -195,11 +195,13 @@ struct ClosetTable: Transferable {
         }
     }
 
-    init(garments: [Garment]) {
-        text = ClosetExport.csv(garments.map {
+    /// Trennzeichen und Kommazeichen richten sich nach der Region des iPhones, nicht nach der Sprache der App: So liest Excel sie.
+    init(garments: [Garment], locale: Locale = .current) {
+        let table: String = ClosetExport.csv(garments.map {
             ClosetExport.Row(name: $0.name, category: $0.category.title, color: $0.colorName, price: $0.price,
                              wears: $0.wearCount, lastWorn: $0.lastWorn, needsCheck: $0.needsCheck)
-        }, decimal: AppLang.locale.decimalSeparator ?? ".")
+        }, decimal: locale.decimalSeparator ?? ".")
+        text = TableRegion.adapted(table, locale: locale)
     }
 }
 
