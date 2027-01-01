@@ -260,6 +260,78 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(CreditRoom.below(map: 0, room: 34, above: 0.025, least: 0.145), 0.145, "noch nicht gemessen")
     }
 
+    /// Auch über dem Revier bleibt Luft zum Titel, und unten stimmt der Platz trotzdem.
+    func testRoomBelowTheHeadline() {
+        for map in [150, 239, 430] as [CGFloat] {
+            let room = CreditRoom.height(credit: 14)
+            let above = MapField.above(map: map, room: room, least: 0.025)
+            let below = CreditRoom.below(map: map, room: room, above: above, least: 0.0)
+            let whole: Double = 1 + above + below
+            XCTAssertGreaterThanOrEqual(above, 0.025)
+            guard map >= 3 * room + MapField.topRoom else { continue }
+            XCTAssertEqual(Double(map) * above / whole, Double(MapField.topRoom), accuracy: 0.01)
+            XCTAssertEqual(Double(map) * below / whole, Double(room), accuracy: 0.01)
+        }
+        XCTAssertEqual(MapField.above(map: 0, room: 34, least: 0.025), 0.025, "noch nicht gemessen")
+    }
+
+    /// Rechnet die Karte um die Ränder versetzt, wandert das Feld für die Namen mit.
+    func testFieldFollowsTheMapOffset() {
+        let size = CGSize(width: 375, height: 667)
+        let none = MapField.shift(middle: CGPoint(x: 187.5, y: 275.5), size: size, top: 156, bottom: 272)
+        XCTAssertEqual(none, .zero)
+        XCTAssertEqual(MapField.shift(middle: nil, size: size, top: 156, bottom: 272), .zero)
+        let moved = MapField.shift(middle: CGPoint(x: 171.5, y: 119.5), size: size, top: 156, bottom: 272)
+        XCTAssertEqual(moved, CGVector(dx: -16, dy: -156))
+        let plain = MapField.open(size: size, top: 162, bottom: 300)
+        XCTAssertEqual(plain, CGRect(x: 8, y: 162, width: 359, height: 205))
+        XCTAssertEqual(MapField.open(size: size, top: 162, bottom: 300, shift: moved), plain.offsetBy(dx: -16, dy: -156))
+    }
+
+    /// Viele Sitze auf dem kleinen iPhone: Kein Name ragt aus dem Feld oder liegt auf einem Zeichen, und der gewählte Sitz hat immer einen.
+    func testNamesStayInTheField() throws {
+        let field = CGRect(x: 8, y: 162, width: 359, height: 205)
+        func seat(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat = 11, width: CGFloat = 98) -> NameLayout.Item {
+            NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: x, y: y), radius: radius, size: CGSize(width: width, height: 32))
+        }
+        var lead = seat(148, 222, 28)
+        lead.size = CGSize(width: 117, height: 23)
+        // Wie auf dem Foto: links am Rand, rechts am Rand, unten über Apples Angaben.
+        let items: [NameLayout.Item] = [lead, seat(183, 198, 14), seat(127, 257), seat(118, 296), seat(161, 347), seat(232, 206), seat(248, 236),
+                                        seat(255, 279), seat(193, 245, 14), seat(340, 300), seat(20, 200)]
+        let short: [UUID: CGSize] = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.id == lead.id ? $0.size : CGSize(width: 68, height: 17)) })
+        let spots = NameLayout.spots(items, short: short, in: field, isFramed: true, lead: lead.id)
+        XCTAssertNotNil(spots[lead.id])
+        XCTAssertGreaterThan(spots.count, 5)
+        var boxes: [CGRect] = []
+        for item in items {
+            guard let spot = spots[item.id] else { continue }
+            let size: CGSize = spot.isShort ? short[item.id] ?? .zero : item.size
+            let box = CGRect(x: item.point.x + spot.offset.x - size.width / 2, y: item.point.y + spot.offset.y - size.height / 2,
+                             width: size.width, height: size.height)
+            XCTAssertTrue(field.insetBy(dx: -0.1, dy: -0.1).contains(box), "\(box)")
+            XCTAssertFalse(boxes.contains { $0.intersects(box) })
+            for other in items {
+                let sign = CGRect(x: other.point.x - other.radius, y: other.point.y - other.radius, width: 2 * other.radius, height: 2 * other.radius)
+                XCTAssertFalse(sign.insetBy(dx: 0.1, dy: 0.1).intersects(box), "\(box) auf \(other.point)")
+            }
+            boxes.append(box)
+        }
+    }
+
+    /// Ist ringsum alles voll, steht der Name des gewählten Sitzes trotzdem da, die anderen entfallen.
+    func testChosenSeatKeepsItsName() throws {
+        let field = CGRect(x: 0, y: 0, width: 120, height: 100)
+        let items: [NameLayout.Item] = [50, 52].map { (x: CGFloat) -> NameLayout.Item in
+            NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: x, y: 50), radius: 40, size: CGSize(width: 100, height: 20))
+        }
+        let names = NameLayout.place(items, in: field, isFramed: true, lead: items[0].id)
+        XCTAssertEqual(names.count, 1)
+        let offset = try XCTUnwrap(names[items[0].id])
+        XCTAssertTrue(field.contains(CGRect(x: 50 + offset.x - 50, y: 50 + offset.y - 10, width: 100, height: 20)))
+        XCTAssertTrue(NameLayout.place(items, in: field, isFramed: true).isEmpty)
+    }
+
     /// „Dein Geruch“ steht neben der Spitze, weicht Zeichen und Grenze aus und fehlt, wo nichts frei ist.
     func testScentLabelNeverCoversAnything() throws {
         let bounds = CGRect(x: 0, y: 0, width: 360, height: 300), size = CGSize(width: 86, height: 18), tip = CGPoint(x: 180, y: 120)

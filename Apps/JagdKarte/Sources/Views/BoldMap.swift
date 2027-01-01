@@ -123,6 +123,32 @@ enum ScentTag {
     }
 }
 
+/// Das freie Kartenfeld zwischen Kopf und Blatt (neue Gestaltung): Nur dort stehen Namen.
+enum MapField {
+    /// Abstand der Namen zum Kopf: Erst hier ist sein Auslauf zu Ende.
+    static let headGap: CGFloat = 20
+    /// So viel Karte bleibt mindestens über dem Revier frei, damit die Grenze nicht am Titel klebt.
+    static let topRoom: CGFloat = 16
+
+    /// Um so viel liegt die Umrechnung der Karte neben dem Bild: Sie zählt nicht verlässlich ab der Bildschirmecke, sondern um die Ränder versetzt.
+    /// `middle`: wo sie die Kartenmitte sieht. Wirklich liegt die in der Mitte zwischen den Rändern `top` und `bottom`.
+    static func shift(middle: CGPoint?, size: CGSize, top: CGFloat, bottom: CGFloat) -> CGVector {
+        guard let middle else { return .zero }
+        return CGVector(dx: middle.x - size.width / 2, dy: middle.y - (top + size.height - bottom) / 2)
+    }
+
+    /// Das Feld in der Umrechnung der Karte. `top`, `bottom`: was oben und unten verdeckt oder für Apples Angaben frei bleibt.
+    static func open(size: CGSize, top: CGFloat, bottom: CGFloat, shift: CGVector = .zero) -> CGRect {
+        CGRect(x: 8 + shift.dx, y: top + shift.dy, width: max(size.width - 16, 1), height: max(size.height - top - bottom, 1))
+    }
+
+    /// Rand über dem Revier als Anteil seiner Höhe, sodass mindestens `topRoom` Punkte frei bleiben. `room`: Platz darunter (`CreditRoom`).
+    static func above(map: CGFloat, room: CGFloat, least: Double) -> Double {
+        guard map > 0 else { return least }
+        return max(least, Double(topRoom / max(map - topRoom - room, room * 2)))
+    }
+}
+
 /// Platz über dem Blatt für Apples „Rechtliche Informationen“ und die Wetterquelle.
 enum CreditRoom {
     /// Eine Zeile mit Luft nach oben und unten.

@@ -633,9 +633,10 @@ enum NameLayout {
     }
 
     /// Erst mit Urteil und Grund; wo das nicht passt oder auf einer Fahne oder der Grenze läge, nur der Name (`short`).
+    /// `isFramed` und `lead`: siehe `place`.
     static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
-                      strict: Bool = false) -> [UUID: Spot] {
-        let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
+                      strict: Bool = false, isFramed: Bool = false, lead: UUID? = nil) -> [UUID: Spot] {
+        let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict, isFramed: isFramed, lead: lead)
         // Wer keine Beschriftung haben soll, braucht auch keinen Platz dafür.
         let named = items.filter { $0.size.width > 0 }
         let tight = Set(named.filter { item in
@@ -651,7 +652,7 @@ enum NameLayout {
                 if ids.contains(item.id) { item.size = short[item.id] ?? item.size }
                 return item
             }
-            let placed = place(smaller, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
+            let placed = place(smaller, in: bounds, avoiding: borders, plumes: plumes, strict: strict, isFramed: isFramed, lead: lead)
             return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: ids.contains($0.key))) })
         }
         let some = shortened(tight)
@@ -666,8 +667,10 @@ enum NameLayout {
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
     /// `borders`: Reviergrenzen (geschlossene Linienzüge). Ein Name steht nur darauf, wenn es sonst keinen Platz gibt,
     /// mit `strict` nie. `plumes`: Umrisse der Geruchsfahnen, sie bleiben frei, solange es einen anderen Platz abseits der Grenze gibt.
+    /// `isFramed` (neue Gestaltung): Ein Name steht ganz in `bounds` oder gar nicht; dafür gibt es mehr Plätze, auch knapp jenseits der Grenze.
+    /// `lead`: der gewählte Sitz. Sein Name fehlt dann nie, solange sein Zeichen im Feld liegt.
     static func place(_ items: [Item], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
-                      strict: Bool = false) -> [UUID: CGPoint] {
+                      strict: Bool = false, isFramed: Bool = false, lead: UUID? = nil) -> [UUID: CGPoint] {
         var taken = items.map { CGRect(x: $0.point.x - $0.radius, y: $0.point.y - $0.radius, width: 2 * $0.radius, height: 2 * $0.radius) }
         var result: [UUID: CGPoint] = [:]
         // Ohne Namen bleibt das Zeichen selbst frei, mehr nicht.
@@ -676,10 +679,11 @@ enum NameLayout {
             let down = item.radius + 5 + item.size.height / 2
             let side = max(item.size.width / 2 - item.radius, 0)
             let beside = item.radius + 8 + item.size.width / 2, half = item.size.height / 2
-            let tries = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),
+            let usual = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),
                          CGPoint(x: side, y: down), CGPoint(x: 0, y: -down - 4), CGPoint(x: -side, y: -down - 4), CGPoint(x: side, y: -down - 4),
                          CGPoint(x: -beside, y: 0), CGPoint(x: beside, y: 0), CGPoint(x: -beside, y: half), CGPoint(x: beside, y: half),
                          CGPoint(x: -beside, y: -half), CGPoint(x: beside, y: -half)]
+            let tries: [CGPoint] = isFramed ? framedTries(down: down, side: side, beside: beside, half: half) : usual
             func box(_ offset: CGPoint) -> CGRect {
                 CGRect(x: item.point.x + offset.x - item.size.width / 2, y: item.point.y + offset.y - item.size.height / 2,
                        width: item.size.width, height: item.size.height)
@@ -691,7 +695,8 @@ enum NameLayout {
                 let dx = max(bounds.minX - b.minX, 0) + min(bounds.maxX - b.maxX, 0)
                 return CGPoint(x: offset.x + dx, y: offset.y)
             }
-            let options = tries.map(inside)
+            let pushed: [CGPoint] = tries.map(inside)
+            let options: [CGPoint] = isFramed ? pushed.filter { holds(bounds, box($0)) } : pushed
             // Etwas Luft ringsum, damit kein fremder Punkt am Namen klebt. Bei sehr großer Schrift brauchen Kirrung und Suhle mehr davon:
             // Lieber steht dort nur ihr Zeichen als ein Name dicht an einem Sitz.
             let isRoomy = strict && !item.isSeat
@@ -702,11 +707,53 @@ enum NameLayout {
             let open = clear.filter { box($0).minY >= bounds.minY && box($0).maxY <= bounds.maxY } + clear
             let inland = open.filter { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } }
             let calm = inland.first { offset in !plumes.contains { covers($0, box(offset)) } }
-            guard let spot = calm ?? inland.first ?? (strict ? nil : open.first) else { continue }
+            var found: CGPoint? = calm ?? inland.first ?? (strict ? nil : open.first)
+            if found == nil, isFramed, item.id == lead, bounds.insetBy(dx: -item.radius, dy: -item.radius).contains(item.point) {
+                found = leastCovering(item, tries: tries, in: bounds, around: taken)
+            }
+            guard let spot = found else { continue }
             result[item.id] = spot
             taken.append(box(spot))
         }
         return result
+    }
+
+    /// Plätze rund um ein Zeichen, der beste zuerst: darunter, darüber, daneben, zuletzt mit etwas Abstand daneben, um eine Grenzlinie zu überspringen.
+    private static func framedTries(down: CGFloat, side: CGFloat, beside: CGFloat, half: CGFloat) -> [CGPoint] {
+        let steps: [CGFloat] = [0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]
+        var result: [CGPoint] = steps.map { CGPoint(x: $0 * side, y: down) }
+        result += steps.map { CGPoint(x: $0 * side, y: -down - 4) }
+        for gap in [0, 9, 18] as [CGFloat] {
+            let far: CGFloat = beside + gap
+            for y in [0, half, -half] as [CGFloat] { result += [CGPoint(x: -far, y: y), CGPoint(x: far, y: y)] }
+        }
+        return result
+    }
+
+    /// Liegt das Rechteck ganz im Feld? Ein Hundertstel Punkt Rundung zählt nicht.
+    private static func holds(_ bounds: CGRect, _ box: CGRect) -> Bool { bounds.insetBy(dx: -0.01, dy: -0.01).contains(box) }
+
+    /// Kein Platz ist ganz frei: der, der am wenigsten verdeckt, ins Feld geschoben. Auch schräg neben dem Zeichen.
+    private static func leastCovering(_ item: Item, tries: [CGPoint], in bounds: CGRect, around taken: [CGRect]) -> CGPoint? {
+        guard item.size.width <= bounds.width, item.size.height <= bounds.height else { return nil }
+        let across: CGFloat = item.radius + 12 + item.size.width / 2, down: CGFloat = item.radius + 5 + item.size.height / 2
+        let corners: [CGPoint] = [CGPoint(x: -across, y: down), CGPoint(x: across, y: down), CGPoint(x: -across, y: -down), CGPoint(x: across, y: -down)]
+        var best: CGPoint?, least = CGFloat.infinity
+        for offset in tries + corners {
+            let left: CGFloat = item.point.x + offset.x - item.size.width / 2, top: CGFloat = item.point.y + offset.y - item.size.height / 2
+            let x: CGFloat = min(max(left, bounds.minX), bounds.maxX - item.size.width)
+            let y: CGFloat = min(max(top, bounds.minY), bounds.maxY - item.size.height)
+            let box = CGRect(origin: CGPoint(x: x, y: y), size: item.size)
+            var covered: CGFloat = 0
+            for other in taken {
+                let shared = other.intersection(box)
+                if !shared.isNull { covered += shared.width * shared.height }
+            }
+            guard covered < least else { continue }
+            least = covered
+            best = CGPoint(x: box.midX - item.point.x, y: box.midY - item.point.y)
+        }
+        return best
     }
 
     /// Namen für Kirrung, Suhle und Co. in der Übersicht: nur, wo ringsum nichts liegt, kein Zeichen, Name, keine Fahne und keine Grenze. Sonst fehlt der

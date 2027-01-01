@@ -392,7 +392,7 @@ struct MapScreen: View {
             .mapControls { MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
             // Beim Zeichnen und Verschieben oben und unten gleich viel: Nur dann ist die gemeldete Kartenmitte genau die Bildmitte mit dem Fadenkreuz.
-            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : mapTop, leading: 16, bottom: isAiming ? 266 : mapBottom + (big ? 34 : 0), trailing: 16))
+            .safeAreaPadding(EdgeInsets(top: paddingTop, leading: 16, bottom: paddingBottom, trailing: 16))
             .onMapCameraChange(frequency: .continuous) { ctx in
                 let c = Coord(ctx.camera.centerCoordinate)
                 mapCenter = c
@@ -422,6 +422,15 @@ struct MapScreen: View {
     }
 
     private var isAiming: Bool { drawing || moving != nil }
+    private var paddingTop: CGFloat { isAiming ? 266 : mapTop }
+    private var paddingBottom: CGFloat { isAiming ? 266 : mapBottom + (big ? 34 : 0) }
+
+    /// Neue Gestaltung: Versatz der Umrechnung, gemessen an der Kartenmitte. Hat niemand die Karte bewegt, ist das die Mitte des gewählten Ausschnitts.
+    private func fieldShift(_ proxy: MapProxy) -> CGVector {
+        let framed: CLLocationCoordinate2D? = position.positionedByUser ? nil : position.region?.center
+        guard let center = framed ?? mapCenter?.clCoordinate else { return .zero }
+        return MapField.shift(middle: proxy.convert(center, to: .named(Self.space)), size: mapSize, top: paddingTop, bottom: paddingBottom)
+    }
 
     /// Stelle unter dem Finger, gemessen vom Fadenkreuz aus: Ein Versatz in der Umrechnung der Karte hebt sich dadurch auf.
     private func tapped(_ point: CGPoint, _ proxy: MapProxy) -> Coord? {
@@ -598,12 +607,13 @@ struct MapScreen: View {
             points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
         }
         // Nur wo die Karte frei liegt: nicht unter dem Kopf mit seinem Verlauf und nicht unter dem Blatt.
-        let top = headBottom + (big ? 30 : isNew ? 10 : 0)
-        // Neu läuft auch kein Name durch die Quellen über dem Blatt.
-        let sources: CGFloat = big ? 44 : isNew ? creditRoom - 6 : 0
-        let open = CGRect(x: 8, y: top, width: mapSize.width - 16, height: max(mapSize.height - top - mapBottom - sources, 1))
+        let top: CGFloat = headBottom + (big ? 30 : isNew ? MapField.headGap : 0)
+        // Neu läuft auch kein Name durch die Quellen über dem Blatt. Bei sehr großer Schrift steht Apples Angabe höher.
+        let sources: CGFloat = big ? (isBold ? 60 : 44) : isNew ? creditRoom - 6 : 0
+        let open: CGRect = MapField.open(size: mapSize, top: top, bottom: mapBottom + sources, shift: isBold ? fieldShift(proxy) : .zero)
         // Bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
-        result.names = NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
+        result.names = NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big,
+                                        isFramed: isBold, lead: chosen)
         var boxes: [CGRect] = items.flatMap { item -> [CGRect] in
             let sign = CGRect(x: item.point.x - item.radius, y: item.point.y - item.radius, width: 2 * item.radius, height: 2 * item.radius)
             guard let spot = result.names[item.id] else { return [sign] }
@@ -1539,8 +1549,9 @@ struct MapScreen: View {
         let tall = north - south, wide = east - west
         // Unten mehr Rand: Dort stehen Apples Zeichen, „Rechtliche Informationen“ und die Wetterquelle, die Grenze läuft nicht hindurch.
         // Bei sehr großer Schrift sind es zwei Zeilen über einem kleineren Bild.
-        let above = 0.025, usual = big ? 0.16 : 0.145
-        let below = isNew ? CreditRoom.below(map: mapSize.height - mapTop - mapBottom, room: creditRoom, above: above, least: usual) : usual
+        let usual = big ? 0.16 : 0.145, free: CGFloat = mapSize.height - mapTop - mapBottom
+        let above = isNew ? MapField.above(map: free, room: creditRoom, least: 0.025) : 0.025
+        let below = isNew ? CreditRoom.below(map: free, room: creditRoom, above: above, least: usual) : usual
         let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * (below - above) / 2, longitude: (west + east) / 2)
         // Mindestens etwa 200 m, falls die Ecken aus Versehen fast aufeinander liegen.
         let span = MKCoordinateSpan(latitudeDelta: max(tall * (1 + above + below), 0.002), longitudeDelta: max(wide * 1.03, 0.002))
