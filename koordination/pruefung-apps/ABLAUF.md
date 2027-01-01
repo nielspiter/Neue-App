@@ -612,7 +612,7 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Lehre für neue Apps:** Aufgezählte Eingaben immer auch an „und/oder“, „/“, „&“ trennen. Erklärt ein Wörterbuch nur einen Teil einer Eingabe, den Wortlaut stehen lassen. Jede App braucht einen Mitteilungs-Delegaten.
 - **Nicht geändert:** Monatsrest setzt beim Löschen aller Daten auch den Zähler der Gratis-Bons zurück (klein, so belassen: Löschen heißt alles löschen).
 
-## Nachtrag 1.1.2027, 22 Uhr Wien
+## Nachtrag 1.1.2027, 21:40 Uhr Wien
 - **Unabhängige Nachprüfung am Programmtext jetzt für alle 59 Apps.** Insgesamt drei ernste Fehler (Menuewahl, Gruenteller, Preiswacht) und rund 25 mittlere und kleine, alle behoben, Tests laufen (Runden 110 bis 115).
   - Hoch, Preiswacht: Verschwand eine Ausführung aus dem Shop, verglich die App still eine andere. Jetzt fragt sie nach der Ausführung und stellt keine Währung still um.
 - **Testversionen:** Am 1.1. haben alle 59 Apps eine neue interne Testversion bekommen.
