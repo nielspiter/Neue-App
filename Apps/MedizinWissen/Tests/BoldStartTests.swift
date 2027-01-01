@@ -103,6 +103,8 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([388, 260, 40], fold: 660, most: 0.75), [0, 388, 660])
         XCTAssertEqual(FoldStack.spread([390, 260, 40], fold: 660), [660, 260, 40])
         XCTAssertEqual(FoldStack.spread([700, 260], fold: 660), [700, 260])
+        // Offene Frage: Sie steht allein im Bild, auch wenn die Skripte noch passten.
+        XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660, isAlone: true), [660, 260, 40])
     }
 
     /// Der Hinweis rückt nur unter den Ausschnitt, wenn er sicher im ersten Bild steht.

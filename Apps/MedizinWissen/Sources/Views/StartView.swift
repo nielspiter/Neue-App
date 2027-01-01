@@ -234,7 +234,7 @@ struct StartView: View {
             GeometryReader { geo in
                 ScrollView {
                     // Auf kleinen iPhones ist die Reihe der Skripte mehr als halb so hoch wie das Bild und beginnt trotzdem ganz darunter.
-                    FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75, isSpread: isSpread) {
+                    FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75, isSpread: isSpread, isAlone: next != nil) {
                         if let next {
                             boldQuestion(next, queue: queue, size: geo.size, isSpread: isSpread)
                         } else {
@@ -743,13 +743,16 @@ struct FoldStack: Layout {
     var most: CGFloat = 0.45
     /// Die erste Zeile füllt das Bild und verteilt den freien Platz in sich. Passt die zweite ganz dazu, steht sie mit im Bild.
     var isSpread = false
+    /// Solange eine Frage offen ist, steht sie allein im Bild: Die Skripte beginnen erst darunter.
+    var isAlone = false
 
     /// Abstand der zweiten Zeile zum unteren Knopf, und freie Höhe, die der ersten wenigstens bleibt.
     private static let gap: CGFloat = 12
     private static let slack: CGFloat = 24
 
-    static func spread(_ heights: [CGFloat], fold: CGFloat) -> [CGFloat] {
+    static func spread(_ heights: [CGFloat], fold: CGFloat, isAlone: Bool = false) -> [CGFloat] {
         guard let first = heights.first, first < fold else { return heights }
+        if isAlone { return [fold] + heights.dropFirst() }
         let second: CGFloat = heights.count > 1 ? heights[1] : 0
         let isBoth: Bool = second > 0 && first + second + gap + slack <= fold
         let filled: CGFloat = isBoth ? (fold - second - gap).rounded(.down) : fold
@@ -770,7 +773,7 @@ struct FoldStack: Layout {
 
     private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
         let all = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
-        return isSpread ? Self.spread(all, fold: fold) : all
+        return isSpread ? Self.spread(all, fold: fold, isAlone: isAlone) : all
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
