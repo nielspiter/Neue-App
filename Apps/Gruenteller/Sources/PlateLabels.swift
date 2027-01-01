@@ -60,7 +60,7 @@ enum PlateLabels {
         Step(name: 15, word: 14, reach: 23),
         Step(name: 14, word: 13, reach: 23),
         Step(name: 13, word: 12, reach: 23),
-        Step(name: 13, word: 12, reach: 26)
+        Step(name: 13, word: 12, reach: 26.6)
     ]
 
     /// Essfläche: lässt einen Rand, der die Namen trägt.
