@@ -208,7 +208,7 @@ enum CatchBackup {
     }
 
     /// Mit Kennzeichen am Anfang, damit Excel die Umlaute richtig liest.
-    static func tableData(_ catches: [Catch]) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(table(catches).utf8) }
+    static func tableData(_ catches: [Catch]) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(TableRegion.adapted(table(catches)).utf8) }
 
     private static func number(_ value: Double?) -> String {
         guard let value else { return "" }
