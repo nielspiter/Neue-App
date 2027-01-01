@@ -2,12 +2,12 @@ import SwiftUI
 import PhotoCore
 
 /// Drei Teller ineinander („Gedeck“): innen wenig, dann normal, außen großer Hunger. Reine Rechnung (getestet).
-/// Von jedem äußeren Teller bleibt rundum ein Rand von mindestens 44 Punkt zum Antippen frei.
+/// Gewählt wird darüber in `Hungerwahl`; die Teller zeigen die Wahl und lassen sich ebenfalls antippen.
 struct Gedeckmasse: Equatable {
     /// Von außen nach innen: So liegen die Teller aufeinander.
     static let stapel: [Hunger] = [.big, .normal, .light]
     /// Niedrigstes und höchstes Tuch auf der Seite.
-    static let tuch: ClosedRange<CGFloat> = 286...372
+    static let tuch: ClosedRange<CGFloat> = 204...288
 
     /// Durchmesser des äußeren Tellers.
     let gross: CGFloat
@@ -16,9 +16,9 @@ struct Gedeckmasse: Equatable {
 
     init(_ flaeche: CGSize) {
         // Seitlich bleibt Platz für Gabel und Messer.
-        let platz: CGFloat = min(flaeche.height - 26, flaeche.width - 85)
-        gross = min(max(platz, 220), 320)
-        rand = max(44, gross * 0.14375)
+        let platz: CGFloat = min(flaeche.height - 36, flaeche.width - 85)
+        gross = min(max(platz, 160), 252)
+        rand = gross * 0.14375
     }
 
     func durchmesser(_ stufe: Hunger) -> CGFloat {
@@ -32,38 +32,6 @@ struct Gedeckmasse: Equatable {
     /// Außenmaß des Auswahlrings. Beim äußeren Teller liegt er auf dem Porzellan, sonst wäre er auf dem dunklen Tuch nicht zu sehen.
     func ring(_ stufe: Hunger) -> CGFloat {
         durchmesser(stufe) + (stufe == .big ? -8 : 3)
-    }
-
-    /// Abstand der Wahlmarke von der Mitte nach unten: gleich unter dem nächstkleineren Teller, innen genau in der Mitte.
-    func markenlage(_ stufe: Hunger, hoehe: CGFloat) -> CGFloat {
-        switch stufe {
-        case .big: return durchmesser(.normal) / 2 + 3 + hoehe / 2
-        case .normal: return durchmesser(.light) / 2 + 3 + hoehe / 2
-        case .light: return 0
-        }
-    }
-
-    /// Größte Breite, bei der die Marke mit ihren runden Enden ganz auf ihrem Teller und innerhalb des Rings liegt.
-    func markenbreite(_ stufe: Hunger, hoehe: CGFloat) -> CGFloat {
-        let ende: CGFloat = hoehe / 2
-        let luft: CGFloat = stufe == .big ? 7 : 4
-        let radius: CGFloat = durchmesser(stufe) / 2 - luft - ende
-        let tiefe: CGFloat = markenlage(stufe, hoehe: hoehe)
-        guard radius > tiefe else { return 0 }
-        return 2 * ((radius * radius - tiefe * tiefe).squareRoot() + ende)
-    }
-
-    /// Schriftgröße, bei der die Marke samt Haken auf ihren Teller passt.
-    func markenschrift(_ wort: String, _ stufe: Hunger, wunsch: CGFloat) -> CGFloat {
-        var groesse: CGFloat = min(wunsch, 23)
-        while groesse > 9 {
-            let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
-            let text: CGFloat = (wort as NSString).size(withAttributes: [.font: schrift]).width
-            let breite: CGFloat = text * 1.02 + groesse * Wahlmarke.zugabe
-            if breite <= markenbreite(stufe, hoehe: groesse * Wahlmarke.hoehe) { break }
-            groesse -= 0.5
-        }
-        return groesse
     }
 
     /// Höhen der Blöcke einer Seite: Das Tuch (Nummer 1) nimmt den Platz, den die anderen lassen.
@@ -122,44 +90,73 @@ struct Gedeckseite: Layout {
     }
 }
 
-/// Beschriftung eines Tellers als Wahlknopf: gewählt schwarz gefüllt mit Haken vor dem Wort, sonst weiß mit Umriss.
-/// Die Farben sind fest, denn sie liegt auch im Dunkeln auf weißem Porzellan. Alle Maße im Verhältnis zur Schrift.
-struct Wahlmarke: View {
-    static let hoehe: CGFloat = 1.65
-    /// Breite neben dem Wort: Rand links und rechts, Haken und Abstand.
-    static let zugabe: CGFloat = 2 * rand + haken + abstand
-    private static let rand: CGFloat = 0.5
-    private static let haken: CGFloat = 0.8
-    private static let abstand: CGFloat = 0.25
+/// Die Antwort auf „Wie viel Hunger?“: drei gleich breite Felder in einer Leiste. Gewählt ist schwarz gefüllt (dunkel: weiß) mit Haken.
+struct Hungerwahl: View {
+    /// Rand im Feld links und rechts, Haken und Abstand, im Verhältnis zur Schrift.
+    static let zugabe: CGFloat = 1.05
+    private static let innen: CGFloat = 3
+    private static let seite: CGFloat = 6
 
-    let wort: String
-    let groesse: CGFloat
-    let gewaehlt: Bool
+    @ScaledMetric(relativeTo: .body) private var wortgroesse: CGFloat = 17
+    let hunger: Hunger
+    /// Breite der ganzen Leiste.
+    let breite: CGFloat
+    let onChoose: (Hunger) -> Void
+
+    /// Eine Schriftgröße für alle drei Wörter, bei der jedes samt Haken in sein Feld passt.
+    static func schrift(_ woerter: [String], breite: CGFloat, wunsch: CGFloat) -> CGFloat {
+        let feld: CGFloat = (breite - 2 * innen) / CGFloat(max(1, woerter.count)) - 2 * seite
+        var groesse: CGFloat = min(wunsch, 24)
+        while groesse > 9 {
+            let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
+            let breiten: [CGFloat] = woerter.map { ($0 as NSString).size(withAttributes: [.font: schrift]).width }
+            let laengste: CGFloat = breiten.max() ?? 0
+            if laengste * 1.04 + groesse * zugabe <= feld { break }
+            groesse -= 0.5
+        }
+        return groesse
+    }
 
     var body: some View {
-        HStack(spacing: groesse * Self.abstand) {
-            if gewaehlt {
-                Image(systemName: "checkmark")
-                    .font(.system(size: groesse * 0.72, weight: .bold))
-                    .frame(width: groesse * Self.haken)
-            }
-            Text(wort)
-                .font(.system(size: groesse, weight: .semibold))
-                .lineLimit(1)
-                .fixedSize()
+        let woerter: [String] = Hunger.allCases.map(\.tellerwort)
+        let groesse: CGFloat = Self.schrift(woerter, breite: breite, wunsch: wortgroesse)
+        HStack(spacing: 0) {
+            ForEach(Hunger.allCases) { stufe in feld(stufe, groesse) }
         }
-        .foregroundStyle(gewaehlt ? Color.white : Farbe.schwarz)
-        .padding(.horizontal, groesse * Self.rand)
-        .frame(height: groesse * Self.hoehe)
-        .background(gewaehlt ? Farbe.schwarz : Color.white, in: Capsule())
-        .overlay { Capsule().strokeBorder(Farbe.schwarz.opacity(gewaehlt ? 1 : 0.6), lineWidth: 1.5) }
+        .padding(Self.innen)
+        .background(Farbe.flaeche, in: Capsule())
+        .overlay { Capsule().strokeBorder(Farbe.ring, lineWidth: 1) }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func feld(_ stufe: Hunger, _ groesse: CGFloat) -> some View {
+        let gewaehlt: Bool = stufe == hunger
+        return Button { onChoose(stufe) } label: {
+            HStack(spacing: groesse * 0.25) {
+                if gewaehlt {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: groesse * 0.72, weight: .bold))
+                        .frame(width: groesse * 0.8)
+                }
+                Text(stufe.tellerwort)
+                    .font(.system(size: groesse, weight: gewaehlt ? .semibold : .medium))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .foregroundStyle(gewaehlt ? Farbe.aufTinte : Farbe.tinte)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background { if gewaehlt { Capsule().fill(Farbe.tinte) } }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("table.hunger.a11y", stufe.title))
+        .accessibilityAddTraits(gewaehlt ? .isSelected : [])
+        .accessibilityIdentifier("table.hunger.\(stufe.rawValue)")
     }
 }
 
-/// Das Gedeck auf dem Tuch: Antippen wählt den Hunger.
+/// Das Gedeck auf dem Tuch zeigt die Wahl; Antippen eines Tellers wählt ihn ebenfalls.
 struct Gedeck: View {
-    /// Die Schrift wächst mit, aber nur so weit, wie die Marke auf ihren Teller passt.
-    @ScaledMetric(relativeTo: .body) private var wortgroesse: CGFloat = 17
     let hunger: Hunger
     let onChoose: (Hunger) -> Void
 
@@ -170,49 +167,18 @@ struct Gedeck: View {
                 Tischtuch()
                 Besteck(durchmesser: masse.gross, anteil: 0.7, luft: 7)
                 ForEach(Gedeckmasse.stapel) { stufe in
-                    teller(stufe, masse)
+                    Button { onChoose(stufe) } label: {
+                        Gedeckteller(durchmesser: masse.durchmesser(stufe), ring: stufe == hunger ? masse.ring(stufe) : nil)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                // Über allen Tellern, damit kein Schatten darauf fällt. Der Tipp geht an den Teller darunter.
-                ForEach(Gedeckmasse.stapel) { stufe in
-                    marke(stufe, masse)
-                }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .clipped()
-        .accessibilityElement(children: .contain)
-    }
-
-    private func schrift(_ stufe: Hunger, _ masse: Gedeckmasse) -> CGFloat {
-        masse.markenschrift(stufe.tellerwort, stufe, wunsch: wortgroesse)
-    }
-
-    private func lage(_ stufe: Hunger, _ masse: Gedeckmasse) -> CGFloat {
-        masse.markenlage(stufe, hoehe: schrift(stufe, masse) * Wahlmarke.hoehe)
-    }
-
-    private func teller(_ stufe: Hunger, _ masse: Gedeckmasse) -> some View {
-        let durchmesser: CGFloat = masse.durchmesser(stufe)
-        let tippstelle: CGFloat = 0.5 + lage(stufe, masse) / durchmesser
-        return Button { onChoose(stufe) } label: {
-            Gedeckteller(durchmesser: durchmesser, ring: stufe == hunger ? masse.ring(stufe) : nil)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("table.hunger.a11y", stufe.title))
-        .accessibilityAddTraits(stufe == hunger ? .isSelected : [])
-        // Die Mitte aller Teller ist der kleinste: Ausgelöst wird darum dort, wo das Wort steht.
-        .accessibilityActivationPoint(UnitPoint(x: 0.5, y: tippstelle))
-        // Vorgelesen wird von wenig nach viel.
-        .accessibilitySortPriority(Double(Gedeckmasse.stapel.firstIndex(of: stufe) ?? 0))
-        .accessibilityIdentifier("table.plate.\(stufe.rawValue)")
-    }
-
-    private func marke(_ stufe: Hunger, _ masse: Gedeckmasse) -> some View {
-        Wahlmarke(wort: stufe.tellerwort, groesse: schrift(stufe, masse), gewaehlt: stufe == hunger)
-            .offset(y: lage(stufe, masse))
+        // Vorgelesen und bedient wird dieselbe Wahl in `Hungerwahl`.
+        .accessibilityHidden(true)
     }
 }
 

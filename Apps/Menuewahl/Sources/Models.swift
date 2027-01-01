@@ -559,8 +559,6 @@ enum DinerGoal: String, CaseIterable, Identifiable {
 
     var title: String { T("goal.\(rawValue)") }
     var subtitle: String { T("goal.\(rawValue).sub") }
-    /// Zweite Hälfte des Titels „Normaler Hunger, leichter essen“.
-    var satz: String { T("goal.satz.\(rawValue)") }
     /// Zwei, drei Worte auf dem Teller, damit man vor dem Tippen weiß, was gemeint ist.
     var shortReason: String { T("goal.\(rawValue).short") }
     var symbol: String {
@@ -674,11 +672,9 @@ enum Hunger: String, CaseIterable, Identifiable {
     case light, normal, big
     var id: String { rawValue }
     var title: String { T("hunger.\(rawValue)") }
-    /// Für die Zeile „Normaler Hunger, leichter essen“.
-    var satz: String { T("hunger.satz.\(rawValue)") }
     /// Kurz für die Liste bei großer Schrift: „Groß“ statt „Großer Hunger“.
     var shortTitle: String { self == .big ? T("hunger.big.short") : title }
-    /// Antwort auf „Wie hungrig?“ auf den Tellern der neuen Gestaltung: „Wenig“, „Normal“, „Sehr“.
+    /// Antwort auf „Wie viel Hunger?“ in der neuen Gestaltung: „Wenig“, „Normal“, „Viel“.
     var tellerwort: String { T("hunger.teller.\(rawValue)") }
     var promptValue: String {
         switch self {

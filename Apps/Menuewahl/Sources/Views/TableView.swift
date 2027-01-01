@@ -115,9 +115,6 @@ struct TableView: View {
         }
     }
 
-    /// „Normaler Hunger, leichter essen“: die Wahl als Zeile unter dem Titel.
-    private var bestellung: String { hunger.satz + ", " + profile.goal.satz }
-
     private func gedeckTitel(breite: CGFloat) -> some View {
         let titel: String = T("table.scan.title")
         let wunsch: CGFloat = (isSmall ? 28 : 34) * titelmass
@@ -131,7 +128,7 @@ struct TableView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Auf einen Blick: Titel, Wahl und Vorgaben, Allergiesatz, Frage, das Gedeck, Knopf, zwei Zeilen. Der letzte Besuch steht unter „Restaurants“.
+    /// Auf einen Blick: Titel, Vorgaben, Allergiesatz, Frage mit drei Antworten, das Gedeck, Knopf, zwei Zeilen. Der letzte Besuch steht unter „Restaurants“.
     private var gedeckPage: some View {
         GeometryReader { geo in
             ScrollView {
@@ -139,11 +136,11 @@ struct TableView: View {
                     gedeckKopf(breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 12 : 6)
-                        .padding(.bottom, isSmall ? 6 : 10)
+                        .padding(.bottom, isSmall ? 10 : 14)
                     Gedeck(hunger: hunger, onChoose: choose)
                     scanButton(T("scan.button"))
                         .padding(.horizontal, 24)
-                        .padding(.top, isSmall ? 8 : 18)
+                        .padding(.top, isSmall ? 14 : 18)
                     if isSmall {
                         kurzeZeilen.padding(.horizontal, 24).padding(.top, 8)
                     } else {
@@ -162,39 +159,53 @@ struct TableView: View {
 
     private func gedeckKopf(breite: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            gedeckTitel(breite: breite).padding(.bottom, 2)
+            gedeckTitel(breite: breite).padding(.bottom, isSmall ? 6 : 10)
             Button(action: onShowProfile) {
-                // „Ändern“ steht neben den Vorgaben, der Hunger wird auf den Tellern gewählt.
-                HStack(alignment: .lastTextBaseline, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(bestellung).font(.body)
-                        Text(vorgabenText)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Text(T("table.edit")).fixedSize()
+                ViewThatFits(in: .horizontal) {
+                    vorgabenzeile(.body, einzeilig: true)
+                    vorgabenzeile(.subheadline, einzeilig: true)
+                    vorgabenzeile(.body, einzeilig: false)
                 }
-                .font(.body.weight(.semibold))
                 .foregroundStyle(Farbe.tinte)
-                .frame(minHeight: 44)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // Das Ziel steht nicht in der Zeile, wird aber vorgelesen; geändert wird beides auf derselben Seite.
+            .accessibilityLabel(zielUndVorgaben + ", " + T("table.edit"))
             .accessibilityIdentifier("table.limits")
-            .padding(.bottom, 2)
+            .padding(.bottom, isSmall ? 6 : 10)
             // Wenn es geht in einer Zeile, sonst ganz und umbrochen, nie gekürzt.
             ViewThatFits(in: .horizontal) {
                 allergiezeile(.body)
                 allergiezeile(.subheadline)
                 Warnzeile(text: T("profile.ask"))
             }
-            Text(T("table.hunger"))
+            Text(T("hunger.frage"))
                 .font((isSmall ? Font.body : Font.title3).weight(.semibold))
                 .foregroundStyle(Farbe.tinte)
-                .padding(.top, isSmall ? 8 : 14)
+                .padding(.top, isSmall ? 12 : 20)
+                .padding(.bottom, isSmall ? 6 : 10)
                 .accessibilityAddTraits(.isHeader)
+            Hungerwahl(hunger: hunger, breite: breite, onChoose: choose)
         }
+    }
+
+    /// Was wegbleiben soll und dicht daneben „Ändern“. Nie gekürzt: Passt es nicht in eine Zeile, bricht es um.
+    private func vorgabenzeile(_ stil: Font.TextStyle, einzeilig: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(vorgabenText)
+                .fontWeight(.semibold)
+                .multilineTextAlignment(.leading)
+                .lineLimit(einzeilig ? 1 : nil)
+                .fixedSize(horizontal: einzeilig, vertical: true)
+            Spacer(minLength: 0)
+            Text(T("table.edit")).underline().fixedSize()
+        }
+        .font(.system(stil))
     }
 
     private func allergiezeile(_ stil: Font.TextStyle) -> some View {
@@ -207,10 +218,10 @@ struct TableView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Auch ohne Vorgaben führt „Ändern“ zu Ziel und Allergien.
-    private var vorgabenText: String { vorgaben.isEmpty ? T("table.limits.none") : vorgaben.uppercasedFirst }
+    /// Ohne Einschränkung steht das Ziel da. „Ändern“ führt immer zu Ziel und Allergien.
+    private var vorgabenText: String { vorgaben.isEmpty ? profile.goal.title : vorgaben.uppercasedFirst }
 
-    /// In größter Schrift steht das Ziel hier, denn die Zeile unter dem Titel entfällt zugunsten von Wahl und Allergiesatz.
+    /// Ziel und Einschränkungen zusammen: in größter Schrift als Zeile, sonst zum Vorlesen.
     private var zielUndVorgaben: String {
         vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
     }
@@ -289,7 +300,7 @@ struct TableView: View {
                 // Auf dem kleinen iPhone geht die Wahl vor dem Bild.
                 if !isSmall { GedeckKlein(hunger: hunger) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("table.hunger")).font(.body.weight(.semibold)).padding(.vertical, 8)
+                    Text(T("hunger.frage")).font(.body.weight(.semibold)).padding(.vertical, 8)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Hunger.allCases) { stufe in
