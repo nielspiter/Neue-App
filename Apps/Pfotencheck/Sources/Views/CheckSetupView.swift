@@ -578,13 +578,15 @@ struct CheckSetupView: View {
             // Die Notiz wird erst nach einer Tipp-Pause gelesen, neben der Oberfläche; danach ist das Ergebnis gemerkt.
             .task(id: session) {
                 let note = session.note, kind = species
+                // Vor dem Warten lesen: Das Tier kann währenddessen gelöscht werden.
+                let age = selectedPet?.ageGroup ?? .adult
                 if !note.isEmpty {
                     try? await Task.sleep(for: .milliseconds(400))
                     guard !Task.isCancelled else { return }
                     _ = await Task.detached { NoteCheck.read(note, species: kind) }.value
                     guard !Task.isCancelled else { return }
                 }
-                callsToday = Triage.callsToday(session, species: kind, ageGroup: selectedPet?.ageGroup ?? .adult)
+                callsToday = Triage.callsToday(session, species: kind, ageGroup: age)
             }
         if callsToday {
             Text(T("setup.general.call")).font(AppFont.strong).foregroundStyle(Palette.ink)
