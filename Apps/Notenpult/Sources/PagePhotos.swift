@@ -96,20 +96,6 @@ extension PieceStore {
         return picture
     }
 
-    /// Dasselbe für das Pult, neben der Anzeige gerechnet: Beim Wählen einer Säule stockt nichts.
-    func loadCrop(_ piece: Piece, _ section: PieceSection) async -> SheetPicture? {
-        guard let area = section.area, let key = cropKey(piece, section) else { return nil }
-        if let known = crops[key] { return known }
-        guard let image = photo(of: piece, page: area.pageIndex) else { return nil }
-        let picture: SheetPicture? = await Task.detached(priority: .userInitiated) {
-            SectionCrop.crop(image, area).map { SheetPicture($0) }
-        }.value
-        guard let picture else { return nil }
-        if crops.count > 5 { crops = [:] }
-        crops[key] = picture
-        return picture
-    }
-
     /// Unter welchem Namen ein Ausschnitt gemerkt ist; `nil` = dazu gibt es kein Foto.
     func cropKey(_ piece: Piece, _ section: PieceSection) -> String? {
         guard let area = section.area, let files = piece.photoFiles, files.indices.contains(area.pageIndex) else { return nil }

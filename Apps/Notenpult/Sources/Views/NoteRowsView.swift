@@ -158,7 +158,7 @@ struct RowsLine: View {
 }
 
 /// Eine Reihe: der Ausschnitt des Blatts und der Strich unter dem laufenden Takt.
-struct NoteRowView: View {
+private struct NoteRowView: View {
     let picture: SheetPicture
     let row: NoteRow
     let width: CGFloat

@@ -52,17 +52,14 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 ## Neue Gestaltung des Pults (nur Testversionen)
 Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Testen“ unter „Aussehen“, oder `-lookVariant bold` (`LookVariant.swift`). Vor dem Einreichen
 `LookVariant.inThisBuild` auf `false`; in einer Fassung aus dem App Store gilt immer die bisherige.
-- Das Stück als Säulen (Runde 21, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine, so hoch wie sein Tempo, oben die Linie des Zieltempos;
-  Zahl, Name und Takte stehen darin (mindestens 13 Punkt). Ein Tipp wählt den Abschnitt, seine Säule ist breiter und trägt die Note; bis zum ersten Tipp steht in
-  den anderen „Tippen“. Passen die Namen nicht oder sind es mehr als vier, rollen die Säulen seitlich. Sehr niedrige Tempi: alle auf gleichem Sockel.
-- Darunter der Anfang der Noten zur gewählten Säule (`NoteStart`, `PultNoten`), eine Reihe in Lesegröße; ein Tipp beginnt das Üben. Ohne Foto, bei unsicheren
-  Zeilen oder wenn der Ausschnitt andere Takte zeigt, entfällt er ganz.
-- Überschrift „Läufe: noch 44 Schläge bis zum Zieltempo“ und der Vorlesetext jeder Säule kommen aus `TempoGap`.
-- „Alles sauber“: eine Fläche mit dem Tempo, darauf die Note, unten je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult, „Ganz durchspielen“ unter der
-  Überschrift führt von dort zum ganzen Stück. „Zieltempo erreicht“ nur, wenn es für alle Abschnitte stimmt (das Ziel kann danach höher gestellt sein).
-- Sehr große Schrift: dieselben Säulen liegend, je Abschnitt eine Zeile (`PultBalken`), ohne Notenreihe (sie steht auf der Übe-Seite).
+- Das Stück als Säulen (Runde 17, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine, so hoch wie sein Tempo, oben die Linie des Zieltempos.
+  Ein Tipp wählt den Abschnitt; auf ihm steht die Note, darüber zart höchstens jede zweite Stufe. Bis vier Säulen fest, mehr rollen seitlich mit Anschnitt.
+- „Noch 44 Schläge bis zum Zieltempo 120.“ rechnet `TempoGap` aus Tempo und Ziel, derselbe Satz steht im Vorlesetext jeder Säule.
+- „Alles sauber“: eine niedrige Fläche mit dem Tempo, darauf die Note, darunter je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult. „Zieltempo erreicht“ nur, wenn
+  es für alle Abschnitte stimmt (das Ziel kann danach höher gestellt sein).
+- Sehr große Schrift: dieselben Säulen liegend, je Abschnitt eine Zeile (`PultBalken`).
 - Leeres Pult (`Views/PultZustaende.swift`): drei Bilder mit je einem Satz, vom Blatt über die Abschnitte zur Treppe; der Knopf bleibt derselbe.
-- Nicht mehr auf dem neuen Pult: „1 von 4 Abschnitten sauber“ (unter „Stücke“, vorgelesen beim Titel), der Rat und alle Noten (Übe-Seite: „Tipps“, „Ganzes Notenblatt“), „Foto hinzufügen“ (unter „Stücke“ und im Notenblatt),
+- Nicht mehr auf dem neuen Pult: Notenzeilen und Rat (Übe-Seite: Noten, „Tipps“, „Ganzes Notenblatt“), „Foto hinzufügen“ (unter „Stücke“ und im Notenblatt),
   Datum des Auftritts (beim Stück; der Tipp auf „Auftritt in 41 Tagen“ führt hin).
 - Ein Stück ohne Abschnitte zeigt weiter die bisherige Seite mit „Abschnitte festlegen“.
 
@@ -86,7 +83,7 @@ Abschnitt. In beiden: Ist alles sauber und ein Abschnitt gewählt, führt das Me
 `-shotDemo many|second|clean|six|sixClean|near|long|longSection|own|bare|hand|shadow|blurred|tilted` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
 `-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|undo|teacher|tuner|reading|rejected|offline`,
 `-shotPractice click1|click2|click3|clickLast|clickLater|silent|stopped|again|againStopped|againClick|again2|clean|target|record|recordStopped|wholeLater|byHand` (Übe-Seite, nur Debug),
-`-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`, `-shotColumn 4` (Säule auf dem neuen Pult),
+`-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,
 `-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-shotHop 3.5` und `-shotShare 0.87` (Note mitten im Sprung), `-app.language fr`.
 Liste: `screenshots.txt` (Nummern wie im Entwurf H2).
 

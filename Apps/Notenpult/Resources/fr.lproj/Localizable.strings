@@ -405,9 +405,3 @@
 "pult.today.done" = "Aujourd’hui %d min, c’est fait";
 "pult.performance.set" = "Ajouter un concert";
 "a11y.goal" = "Tempo visé : %d battements par minute";
-"pult.head.gap" = "%1$@ : encore %2$d bpm jusqu’au tempo visé";
-"pult.head.gap.one" = "%@ : encore 1 bpm jusqu’au tempo visé";
-"pult.head.goal" = "%@ : maintenant une fois propre au tempo visé";
-"pult.head.clean" = "%@ : propre au tempo visé";
-"pult.start.bars" = "Début des mesures %1$d–%2$d";
-"pult.column.tap" = "Toucher";

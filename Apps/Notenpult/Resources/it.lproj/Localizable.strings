@@ -405,9 +405,3 @@
 "pult.today.done" = "Oggi %d min, fatto";
 "pult.performance.set" = "Aggiungi esibizione";
 "a11y.goal" = "Tempo obiettivo: %d battiti al minuto";
-"pult.head.gap" = "%1$@: mancano %2$d bpm al tempo obiettivo";
-"pult.head.gap.one" = "%@: manca 1 bpm al tempo obiettivo";
-"pult.head.goal" = "%@: ora una volta pulito al tempo obiettivo";
-"pult.head.clean" = "%@: pulito al tempo obiettivo";
-"pult.start.bars" = "Inizio delle battute %1$d–%2$d";
-"pult.column.tap" = "Tocca";
