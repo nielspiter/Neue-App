@@ -745,7 +745,7 @@ struct StackTable: Transferable {
     let text: String
 
     /// Mit UTF-8-Kennung am Anfang, sonst zeigt Excel Umlaute falsch.
-    var data: Data { Data(("\u{FEFF}" + text).utf8) }
+    var data: Data { Data(("\u{FEFF}" + TableRegion.adapted(text)).utf8) }
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { table in table.data }
