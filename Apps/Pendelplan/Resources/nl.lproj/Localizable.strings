@@ -387,6 +387,7 @@
 "me.currency" = "Valuta";
 "me.plan" = "%1$@, %2$@ van 14 nachten bij jou";
 "restore.unreadable" = "Dit bestand kan niet worden geopend.";
+"export.failed" = "Het bestand kon niet worden gemaakt. Maak wat ruimte vrij op je iPhone en probeer het opnieuw.";
 "ics.filename" = "overdrachten";
 "report.plan.before" = "Daarvoor: %1$@, tot en met %2$@";
 "report.counting" = "Een dag telt voor de ouder bij wie de kinderen slapen. Basis is het ingevoerde plan met ruilen en vakanties.";
@@ -430,6 +431,7 @@
 "expense.receipt.replace" = "Andere foto kiezen";
 "expense.receipt.remove" = "Foto verwijderen";
 "expense.receipt.note" = "De foto wordt alleen bij de uitgave bewaard en niet uitgelezen.";
+"expense.receipt.failed" = "De foto kon niet worden geladen. Controleer je internetverbinding als de foto in iCloud staat, of kies een andere foto.";
 "sample.tag" = "Voorbeeld";
 "sample.note" = "Zo ziet de afrekening eruit met %@.";
 "sample.trip" = "Schoolreis";

@@ -387,6 +387,7 @@
 "me.currency" = "Waluta";
 "me.plan" = "%1$@, u ciebie %2$@ z 14 nocy";
 "restore.unreadable" = "Nie można otworzyć tego pliku.";
+"export.failed" = "Nie udało się utworzyć pliku. Zwolnij trochę miejsca na iPhonie i spróbuj ponownie.";
 "ics.filename" = "przekazania";
 "report.plan.before" = "Wcześniej: %1$@, do %2$@";
 "report.counting" = "Dzień liczy się temu rodzicowi, u którego dzieci nocują. Podstawą jest wpisany plan wraz z zamianami i feriami.";
@@ -430,6 +431,7 @@
 "expense.receipt.replace" = "Wybierz inne zdjęcie";
 "expense.receipt.remove" = "Usuń zdjęcie";
 "expense.receipt.note" = "Zdjęcie jest tylko dołączane do wydatku i nie jest odczytywane.";
+"expense.receipt.failed" = "Nie udało się wczytać zdjęcia. Jeśli jest w iCloud, sprawdź połączenie z internetem albo wybierz inne zdjęcie.";
 "sample.tag" = "Przykład";
 "sample.note" = "Tak wygląda rozliczenie z %@.";
 "sample.trip" = "Wycieczka szkolna";

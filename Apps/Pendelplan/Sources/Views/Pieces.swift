@@ -340,3 +340,17 @@ struct UndoBar: View {
         }
     }
 }
+
+extension View {
+    /// Sagt in einem Satz, was nicht ging. Liegt im Hintergrund, damit er neben einem anderen Hinweis derselben Seite erscheint.
+    func tellsProblem(_ problem: Binding<String?>) -> some View {
+        background {
+            Color.clear.alert(problem.wrappedValue ?? "", isPresented: Binding(
+                get: { problem.wrappedValue != nil },
+                set: { if !$0 { problem.wrappedValue = nil } }
+            )) {
+                Button(T("common.ok"), role: .cancel) {}
+            }
+        }
+    }
+}

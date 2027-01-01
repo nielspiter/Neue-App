@@ -357,6 +357,7 @@ struct ExpenseEditor: View {
     /// Der Anteil folgt der Kategorie, bis er von Hand geändert wurde.
     @State private var shareTouched = false
     @State private var photoFailed = false
+    @State private var problem: String?
     @State private var dayChosen = false
 
     private var missesDay: Bool { needsDay && !dayChosen }
@@ -491,6 +492,7 @@ struct ExpenseEditor: View {
             } message: {
                 Text(T("store.failed.text"))
             }
+            .tellsProblem($problem)
             .keepsDraft(draftKey)
             .onChange(of: expense.category) { _, category in
                 if isNew, !shareTouched { expense.myShare = store.data.share(for: category) }
@@ -498,7 +500,14 @@ struct ExpenseEditor: View {
             .onChange(of: pickedItem) { _, item in
                 guard let item else { return }
                 Task {
-                    guard let raw = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: raw) else { return }
+                    let image = (try? await item.loadTransferable(type: Data.self)).flatMap { UIImage(data: $0) }
+                    // Inzwischen ein anderes Foto gewählt: Nur das zählt.
+                    guard item == pickedItem else { return }
+                    guard let image else {
+                        problem = T("expense.receipt.failed")
+                        pickedItem = nil // dasselbe Foto lässt sich so noch einmal wählen
+                        return
+                    }
                     pickedImage = image
                     dropsReceipt = false
                 }

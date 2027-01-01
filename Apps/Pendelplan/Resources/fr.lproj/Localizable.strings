@@ -387,6 +387,7 @@
 "me.currency" = "Devise";
 "me.plan" = "%1$@, %2$@ nuits sur 14 chez toi";
 "restore.unreadable" = "Impossible d’ouvrir ce fichier.";
+"export.failed" = "Le fichier n’a pas pu être créé. Libère un peu d’espace sur l’iPhone et réessaie.";
 "ics.filename" = "passages";
 "report.plan.before" = "Auparavant : %1$@, jusqu’au %2$@";
 "report.counting" = "Un jour compte pour le parent chez qui les enfants dorment. Base : le planning saisi, avec échanges et vacances.";
@@ -430,6 +431,7 @@
 "expense.receipt.replace" = "Choisir une autre photo";
 "expense.receipt.remove" = "Retirer la photo";
 "expense.receipt.note" = "La photo est seulement classée avec la dépense, elle n’est pas analysée.";
+"expense.receipt.failed" = "La photo n’a pas pu être chargée. Vérifie ta connexion Internet si elle se trouve dans iCloud, ou choisis une autre photo.";
 "sample.tag" = "Exemple";
 "sample.note" = "Voici le décompte avec %@.";
 "sample.trip" = "Sortie scolaire";

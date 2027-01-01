@@ -254,7 +254,10 @@ struct ProtectionPage: View {
     }
 
     private func readBackup(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            problem = T("restore.unreadable")
+            return
+        }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         if let data = try? Data(contentsOf: url) {
@@ -332,6 +335,7 @@ struct BackupSheet: View {
     @State private var repeated = ""
     @State private var shareItems: ShareItems?
     @State private var working = false
+    @State private var problem: String?
 
     private var valid: Bool { password.count >= 8 && password == repeated }
 
@@ -343,7 +347,7 @@ struct BackupSheet: View {
         Task {
             let url = await Task.detached { Backup.writeFile(data, password: password) }.value
             working = false
-            if let url { shareItems = ShareItems(items: [url]) } else { store.saveFailed = true }
+            if let url { shareItems = ShareItems(items: [url]) } else { problem = T("export.failed") }
         }
     }
 
@@ -371,6 +375,7 @@ struct BackupSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
             .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
+            .tellsProblem($problem)
         }
     }
 }

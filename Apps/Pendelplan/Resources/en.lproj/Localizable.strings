@@ -387,6 +387,7 @@
 "me.currency" = "Currency";
 "me.plan" = "%1$@, %2$@ of 14 nights with you";
 "restore.unreadable" = "This file can’t be opened.";
+"export.failed" = "The file could not be created. Free up some storage on your iPhone and try again.";
 "ics.filename" = "handovers";
 "report.plan.before" = "Before that: %1$@, until %2$@";
 "report.counting" = "A day counts for the parent with whom the children spend the night. Based on the plan entered, including swaps and holidays.";
@@ -430,6 +431,7 @@
 "expense.receipt.replace" = "Choose another photo";
 "expense.receipt.remove" = "Remove photo";
 "expense.receipt.note" = "The photo is only filed with the expense and is not read.";
+"expense.receipt.failed" = "The photo could not be loaded. Check your internet connection if it is stored in iCloud, or choose another photo.";
 "sample.tag" = "Example";
 "sample.note" = "This is what settling up looks like with %@.";
 "sample.trip" = "School trip";

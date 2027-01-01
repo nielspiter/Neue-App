@@ -20,6 +20,7 @@ struct ReportSheet: View {
     @State private var showSections = false
     @State private var asksName = false
     @State private var nameText = ""
+    @State private var problem: String?
 
     private var today: CivilDay { store.today }
     private var range: DayRange { picked ?? defaultRange }
@@ -82,6 +83,7 @@ struct ReportSheet: View {
         } message: {
             Text(T("wizard.own.hint"))
         }
+        .tellsProblem($problem)
         .plusPage(isPresented: $showPlus)
     }
 
@@ -328,7 +330,7 @@ struct ReportSheet: View {
     // MARK: Teilen
 
     private func sharePDF(_ report: CareReport) {
-        if let url = report.writeFile() { shareItems = ShareItems(items: [url]) }
+        share(report.writeFile())
     }
 
     private func shareText(_ report: CareReport) {
@@ -339,7 +341,11 @@ struct ReportSheet: View {
         guard let calculator = store.calculator else { return }
         let text = CalendarExport.ics(changeovers: handovers, names: store.publicNames, place: calculator.plan.handoverPlace,
                                       placeOn: { calculator.plan(on: $0).handoverPlace }, children: store.data.children)
-        if let url = CalendarExport.writeFile(text) { shareItems = ShareItems(items: [url]) }
+        share(CalendarExport.writeFile(text))
+    }
+
+    private func share(_ file: URL?) {
+        if let file { shareItems = ShareItems(items: [file]) } else { problem = T("export.failed") }
     }
 }
 

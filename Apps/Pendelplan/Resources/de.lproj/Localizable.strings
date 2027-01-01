@@ -387,6 +387,7 @@
 "me.currency" = "Währung";
 "me.plan" = "%1$@, %2$@ von 14 Nächten bei dir";
 "restore.unreadable" = "Diese Datei lässt sich nicht öffnen.";
+"export.failed" = "Die Datei ließ sich nicht erstellen. Mach auf dem iPhone etwas Speicher frei und versuche es noch einmal.";
 "ics.filename" = "Uebergaben";
 "report.plan.before" = "Davor: %1$@, bis %2$@";
 "report.counting" = "Ein Tag zählt bei dem Elternteil, bei dem die Kinder übernachten. Grundlage ist der eingetragene Plan mit Tausch und Ferien.";
@@ -430,6 +431,7 @@
 "expense.receipt.replace" = "Anderes Foto auswählen";
 "expense.receipt.remove" = "Foto entfernen";
 "expense.receipt.note" = "Das Foto wird nur zur Ausgabe abgelegt und nicht ausgewertet.";
+"expense.receipt.failed" = "Das Foto ließ sich nicht laden. Prüfe deine Internetverbindung, falls es in iCloud liegt, oder wähle ein anderes Foto.";
 "sample.tag" = "Beispiel";
 "sample.note" = "So sieht die Abrechnung mit %@ aus.";
 "sample.trip" = "Klassenfahrt";

@@ -11,6 +11,7 @@ struct PlanScreen: View {
     @State private var picked: CivilDay?
     @State private var sheet: PlanSheet?
     @State private var message: ShareItems?
+    @State private var problem: String?
 
     private var month: CivilDay { picked ?? store.today.firstOfMonth }
 
@@ -22,6 +23,7 @@ struct PlanScreen: View {
         .statusBarCover()
         .sheet(item: $sheet) { PlanSheetContent(sheet: $0, year: month.year) }
         .sheet(item: $message) { ShareSheet(items: $0.items) }
+        .tellsProblem($problem)
         .onAppear(perform: openForScreenshot)
     }
 
@@ -145,7 +147,11 @@ struct PlanScreen: View {
         let text = CalendarExport.ics(changeovers: changes, names: store.publicNames, place: calculator.plan.handoverPlace,
                                       placeOn: { calculator.plan(on: $0).handoverPlace },
                                       events: store.data.events.flatMap { $0.occurrences(in: span) }, children: store.data.children)
-        if let url = CalendarExport.writeFile(text, name: T("ics.filename.plan")) { sheet = .share(SharedFile(url: url)) }
+        if let url = CalendarExport.writeFile(text, name: T("ics.filename.plan")) {
+            sheet = .share(SharedFile(url: url))
+        } else {
+            problem = T("export.failed")
+        }
     }
 
     /// Nur für automatische Bildschirmfotos (`-shotSheet day|request|year|event`).
