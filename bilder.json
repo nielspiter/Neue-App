@@ -3596,5 +3596,14 @@
   "name": "planduo-boulderhalle",
   "prompt": "Photograph of a bright bouldering gym with colourful holds and blue mats, inviting, late afternoon. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
   "size": "1536x1024"
+ },
+ {
+  "name": "habgut-sofa-nah",
+  "images": [
+   "fest/habgut-zimmer.jpg"
+  ],
+  "size": "1536x1024",
+  "quality": "medium",
+  "prompt": "The very same grey two-seater sofa with the orange and the blue cushion from this room, photographed on another evening from a slightly different angle, closer: the whole sofa fills about 85 percent of the picture width, both armrests and the wooden legs completely visible, standing on the same wooden floor against the same light grey wall. No coffee table in front, no lamp, no shelf. Warm lamp light from the left. Same sofa model, same fabric, same cushions. Realistic phone photograph, natural imperfections, sharp. No text, no logos, no people."
  }
 ]
