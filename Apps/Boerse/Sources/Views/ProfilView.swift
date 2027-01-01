@@ -152,10 +152,20 @@ struct ProfilView: View {
             knopf(T("profile.sub.manage")) { showManage = true }
             knopf(T("profile.restore")) {
                 Task {
-                    let ok = await core.purchases.restore()
-                    restoreMessage = ok ? T("profile.restore.ok") : T("profile.restore.none")
+                    let ausgang = await core.purchases.restorePurchases()
+                    restoreMessage = Self.wiederherstellText(ausgang)
                 }
             }
+        }
+    }
+
+    /// Ohne Verbindung ist offen, ob es ein Abo gibt: Dann steht das da und nicht „Kein aktives Abo“. Abbrechen war Absicht.
+    static func wiederherstellText(_ ausgang: Purchases.RestoreOutcome) -> String? {
+        switch ausgang {
+        case .restored: return T("profile.restore.ok")
+        case .notFound: return T("profile.restore.none")
+        case .unreachable: return CoreText.current("paywall.restore.unreachable")
+        case .cancelled: return nil
         }
     }
 
@@ -310,12 +320,15 @@ struct ProfilView: View {
         let text = Rechner.csv(positionen: positionen.map(\.daten), buchungen: buchungen.map(\.daten), namen: namen)
         let url = Eingang.app.export
         do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
+            try Self.tabellenDatei(text).write(to: url, options: .atomic)
             exportURL = url
         } catch {
             exportURL = nil
         }
     }
+
+    /// Mit der Kennung für UTF-8 am Anfang: Ohne sie zeigt Excel „MÃ¼nchener“ statt „Münchener“.
+    static func tabellenDatei(_ csv: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(csv.utf8) }
 
     private func allesLoeschen() {
         // Einzeln, damit offene Listen jede Löschung mitbekommen.

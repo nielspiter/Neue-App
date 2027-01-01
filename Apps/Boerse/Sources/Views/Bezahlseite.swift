@@ -474,8 +474,16 @@ struct Bezahlseite: View {
     private func wiederherstellen() async {
         stelltWiederHer = true
         defer { stelltWiederHer = false }
-        if await !core.purchases.restore() {
-            meldung = Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        let ausgang = await core.purchases.restorePurchases()
+        if let neu = Self.wiederherstellMeldung(ausgang) { meldung = neu }
+    }
+
+    /// Ohne Verbindung ist offen, ob es ein Abo gibt: Dann steht das da und nicht „Kein aktives Abo“. Abbrechen war Absicht.
+    static func wiederherstellMeldung(_ ausgang: Purchases.RestoreOutcome) -> Meldung? {
+        switch ausgang {
+        case .restored, .cancelled: return nil
+        case .notFound: return Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        case .unreachable: return Meldung(titel: T("profile.restore"), text: CoreText.current("paywall.restore.unreachable"))
         }
     }
 }

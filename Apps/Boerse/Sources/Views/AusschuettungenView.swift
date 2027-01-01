@@ -194,8 +194,8 @@ struct AusschuettungenView: View {
     }
 
     static func ohneAbzug(_ buchungen: [BuchungsDaten], stichtag: Date, calendar: Calendar = .app) -> Bool {
-        let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
-        return buchungen.filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }.allSatisfy { abs(Rechner.netto($0) - $0.betrag) < 0.005 }
+        let gutschriften = buchungen.filter { $0.art == .ausschuettung && Rechner.inLetzten12Monaten($0.datum, stichtag: stichtag, calendar: calendar) }
+        return gutschriften.allSatisfy { abs(Rechner.netto($0) - $0.betrag) < 0.005 }
     }
 
     private func kennzahl(_ titel: String, _ wert: String) -> some View {

@@ -152,13 +152,20 @@ enum Rechner {
         }
     }
 
+    /// Liegt der Tag in den zwölf Monaten bis zum Stichtag? Verglichen werden Kalendertage: Belege ohne Uhrzeit stehen auf 12 Uhr
+    /// und gehören auch am Vormittag schon dazu.
+    static func inLetzten12Monaten(_ datum: Date, stichtag: Date, calendar: Calendar = .app) -> Bool {
+        let heute = calendar.startOfDay(for: stichtag), tag = calendar.startOfDay(for: datum)
+        let beginn = calendar.date(byAdding: .month, value: -12, to: heute) ?? heute
+        return tag > beginn && tag <= heute
+    }
+
     /// Kosten: laufend (Depotgebühr + Summe(Wert × laufende Kosten)) und getrennt die einmaligen Gebühren
     /// der letzten 12 Monate (Gebühren aller Buchungen und eigene Gebühren-Buchungen).
     static func kostenImJahr(positionen: [PositionsDaten], buchungen: [BuchungsDaten], depotgebuehr: Double,
                              stichtag: Date, calendar: Calendar = .app) -> Kosten {
-        let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
         let order = buchungen
-            .filter { $0.datum > beginn && $0.datum <= stichtag }
+            .filter { inLetzten12Monaten($0.datum, stichtag: stichtag, calendar: calendar) }
             .reduce(0.0) { summe, buchung in
                 summe + max(0, buchung.gebuehren) + (buchung.art == .gebuehr ? abs(buchung.betrag) : 0)
             }
@@ -436,9 +443,8 @@ enum Rechner {
 
     static func ausschuettungsKennzahlen(_ buchungen: [BuchungsDaten], positionen: [PositionsDaten], stichtag: Date,
                                          calendar: Calendar = .app) -> AusschuettungsKennzahlen {
-        let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
         let summe = buchungen
-            .filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }
+            .filter { $0.art == .ausschuettung && inLetzten12Monaten($0.datum, stichtag: stichtag, calendar: calendar) }
             .reduce(0.0) { $0 + max(0, $1.betrag) }
         // Fehlt zu einem Papier der Kaufpreis, wäre die Prozentzahl zu hoch.
         let gesamtEinstand = positionen.allSatisfy(\.einstandBekannt) ? Rechner.einstand(positionen) : 0
@@ -592,7 +598,10 @@ enum Rechner {
             let isin = buchung.isin.uppercased()
             switch buchung.art {
             case .kauf: bestand[isin, default: 0] += buchung.stueck
-            case .kapitalmassnahme: bestand[isin] = max(0, buchung.stueck)
+            case .kapitalmassnahme:
+                bestand[isin] = max(0, buchung.stueck)
+                // Ausgebucht: Was danach gekauft wird, hat wieder einen bekannten Kaufpreis.
+                if buchung.stueck <= 0.000_001 { ohneKaufpreis.remove(isin) }
             case .bestand:
                 if abs(bestand[isin, default: 0] - buchung.stueck) <= stueckGleich { continue }
                 bestand[isin] = buchung.stueck

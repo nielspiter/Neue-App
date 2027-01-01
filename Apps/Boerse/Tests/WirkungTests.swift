@@ -1753,6 +1753,61 @@ final class RundeNeunTests: XCTestCase {
         XCTAssertEqual(PositionView.bezahlt(11.30), T("position.paid.sum", 11.30.geld))
         XCTAssertEqual(PositionView.bezahlt(0), T("position.paid.only"))
     }
+
+    // Fehlersuche: Ein Beleg von heute (12 Uhr) zählt auch am Vormittag, der Tag vor genau einem Jahr nicht mehr.
+    func testTwelveMonthsCountWholeDays() {
+        let heute = tag(6, 15), morgens = heute.addingTimeInterval(-3 * 3600)
+        let kauf = BuchungsDaten(datum: heute, art: .kauf, isin: isin, stueck: 1, kurs: 100, betrag: 100, gebuehren: 4.90)
+        let kosten = Rechner.kostenImJahr(positionen: [], buchungen: [kauf], depotgebuehr: 0, stichtag: morgens, calendar: DokumentLeser.kalender)
+        XCTAssertEqual(kosten.ordergebuehren, 4.90, accuracy: 0.001)
+        let gutschrift = BuchungsDaten(datum: heute, art: .ausschuettung, isin: isin, betrag: 30, steuern: 5)
+        let zahlen = Rechner.ausschuettungsKennzahlen([gutschrift], positionen: [], stichtag: morgens, calendar: DokumentLeser.kalender)
+        XCTAssertEqual(zahlen.letzte12, 30, accuracy: 0.001)
+        XCTAssertFalse(AusschuettungenView.ohneAbzug([gutschrift], stichtag: morgens, calendar: DokumentLeser.kalender))
+        let vorEinemJahr = DokumentLeser.kalender.date(byAdding: .year, value: -1, to: heute)!
+        XCTAssertFalse(Rechner.inLetzten12Monaten(vorEinemJahr, stichtag: morgens, calendar: DokumentLeser.kalender))
+        XCTAssertFalse(Rechner.inLetzten12Monaten(tag(6, 16), stichtag: heute, calendar: DokumentLeser.kalender))
+    }
+
+    // Fehlersuche: Nach einer Ausbuchung auf null ist der neue Kauf bekannt, es fehlt kein Beleg.
+    func testPurchaseAfterWriteOffIsNotMissing() {
+        let auszug = BuchungsDaten(datum: tag(1, 5), art: .bestand, isin: isin, stueck: 10)
+        let ausbuchung = BuchungsDaten(datum: tag(2, 5), art: .kapitalmassnahme, isin: isin, stueck: 0)
+        let kauf = BuchungsDaten(datum: tag(3, 5), art: .kauf, isin: isin, stueck: 5, kurs: 100, betrag: 500)
+        let verkauf = BuchungsDaten(datum: tag(4, 5), art: .verkauf, isin: isin, stueck: 5, kurs: 110, betrag: 550)
+        XCTAssertTrue(Rechner.fehlendeKaeufe([auszug, ausbuchung, kauf, verkauf]).isEmpty)
+    }
+
+    // Fehlersuche: Zweimal „Löschen“ getippt: Der zweite Durchgang liest nichts Gelöschtes und ändert nichts.
+    func testDeletingTwiceIsHarmless() throws {
+        buche(.kauf, tag(1, 5), 10, 100)
+        buche(.kauf, tag(2, 5), 5, 110)
+        let zweite = try XCTUnwrap(try buchungen().first { $0.stueck == 5 })
+        XCTAssertEqual(Verbuchung.loesche([zweite], in: context).count, 1)
+        XCTAssertTrue(Verbuchung.loesche([zweite], in: context).isEmpty)
+        XCTAssertEqual(try buchungen().count, 1)
+        XCTAssertEqual(try positionen().first?.stueck, 10)
+    }
+
+    // Fehlersuche: Ohne Verbindung steht nicht „Kein aktives Abo“ da, nach dem Abbrechen gar nichts.
+    func testRestoreSaysWhatHappened() {
+        let offen = CoreText.current("paywall.restore.unreachable")
+        XCTAssertEqual(ProfilView.wiederherstellText(.unreachable), offen)
+        XCTAssertEqual(ProfilView.wiederherstellText(.notFound), T("profile.restore.none"))
+        XCTAssertEqual(ProfilView.wiederherstellText(.restored), T("profile.restore.ok"))
+        XCTAssertNil(ProfilView.wiederherstellText(.cancelled))
+        XCTAssertEqual(Bezahlseite.wiederherstellMeldung(.unreachable)?.text, offen)
+        XCTAssertEqual(Bezahlseite.wiederherstellMeldung(.notFound)?.text, T("pay.restore.none.message"))
+        XCTAssertNil(Bezahlseite.wiederherstellMeldung(.restored))
+        XCTAssertNil(Bezahlseite.wiederherstellMeldung(.cancelled))
+    }
+
+    // Fehlersuche: Excel erkennt Umlaute nur mit der Kennung am Dateianfang.
+    func testExportFileStartsWithByteOrderMark() {
+        let datei = ProfilView.tabellenDatei("Münchener")
+        XCTAssertEqual(Array(datei.prefix(3)), [0xEF, 0xBB, 0xBF])
+        XCTAssertEqual(String(decoding: datei.dropFirst(3), as: UTF8.self), "Münchener")
+    }
 }
 
 private final class Merker: @unchecked Sendable { var an = false }

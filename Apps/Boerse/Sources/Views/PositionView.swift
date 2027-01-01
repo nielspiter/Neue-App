@@ -721,6 +721,8 @@ struct BuchungKorrektur: View {
         // Erst nach dem Schließen löschen, damit keine Ansicht etwas Gelöschtes liest.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 900_000_000)
+            // Zweimal getippt: Der erste Durchgang hat schon gelöscht, sein „Rückgängig“ bleibt stehen.
+            guard !buchung.isDeleted, buchung.modelContext != nil else { return }
             Zuruecknahme.shared.biete(T("booking.deleted"), Verbuchung.loesche([buchung], in: context))
         }
     }

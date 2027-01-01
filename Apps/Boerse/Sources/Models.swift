@@ -355,6 +355,9 @@ enum Verbuchung {
     /// Löschen und neu rechnen in einem Zug: Misslingt das Sichern, steht beides wieder wie davor. Zurück kommt, was „Rückgängig“ braucht.
     @discardableResult
     static func loesche(_ buchungen: [Buchung], in context: ModelContext, sichern: ((ModelContext) throws -> Void)? = nil) -> [BuchungsKopie] {
+        // Doppelt getippt: Was schon gelöscht ist, lässt sich nicht mehr lesen.
+        let buchungen = buchungen.filter { !$0.isDeleted && $0.modelContext != nil }
+        guard !buchungen.isEmpty else { return [] }
         let kopien = Self.kopien(buchungen, in: context)
         let weg = Set(buchungen.map(\.persistentModelID)), kennungen = Set(buchungen.map(\.isin))
         buchungen.forEach { context.delete($0) }
