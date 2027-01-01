@@ -64,6 +64,7 @@ struct CheckView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
+            .padding(.top, hasInput && !big && PathSize.isTight ? 8 : 0)
             .padding(.bottom, 24)
         }
         .fixedFooter(shown: hasFooter && !big) { footer(r) }
@@ -326,16 +327,17 @@ struct CheckView: View {
     private func resultBand(_ r: Assessment) -> some View {
         let trip = Self.tripLines(input)
         let whole = [trip.route, trip.detail].filter { !$0.isEmpty }.joined(separator: ", ")
-        // Passt nicht alles in das Band, steht dort nur die Strecke und der Rest darunter.
-        let fits = Typo.width(whole, Typo.fixedUI(15, .semibold, max: 20)) <= 280
-        let below = big ? whole : fits || trip.route.isEmpty ? "" : trip.detail
+        // Hinten steht, was war: Start, Ziel und die Verspätung an der Ankunft. Vorn kommt dafür der Betrag zurück.
+        let places = Self.places(input)
+        let ends = BandEnds(from: places.from, to: places.to, note: trip.detail, isAtEnd: input.disruption == .delay)
+        let metrics: BandMetrics = big ? .low : PathSize.isTight ? .result : .large
         return VStack(alignment: .leading, spacing: 8) {
-            BandView(metrics: big ? .low : .large, look: .open, backText: big ? "" : fits || trip.route.isEmpty ? whole : trip.route,
+            BandView(metrics: metrics, look: .open, ends: big ? nil : ends,
                      amount: big ? "" : amountText(r), run: 0.6, turnsOnly: true)
                 .padding(.horizontal, -BandMetrics.edge)
             if big { Text(T("check.notClaimed")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink) }
-            if !below.isEmpty {
-                Text(below).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+            if big, !whole.isEmpty {
+                Text(whole).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -344,14 +346,20 @@ struct CheckView: View {
         .accessibilityIdentifier("resultBand")
     }
 
-    /// Strecke mit Pfeil (Flug mit dem Ortsnamen zum Code) und „3 Std. 40 Min. später“, das nie in sich umbricht.
-    static func tripLines(_ input: CheckInput) -> (route: String, detail: String) {
+    /// Start und Ziel, beim Flug mit dem Ortsnamen zum Code.
+    static func places(_ input: CheckInput) -> (from: String, to: String) {
         func place(_ s: String) -> String {
             guard input.mode == .flight else { return s.trimmingCharacters(in: .whitespaces) }
             return Airports.find(s)?.localCity ?? s.uppercased()
         }
+        return (place(input.from), place(input.to))
+    }
+
+    /// Strecke mit Pfeil und „3 Std. 40 Min. später als geplant“, dessen Dauer nie in sich umbricht.
+    static func tripLines(_ input: CheckInput) -> (route: String, detail: String) {
+        let places = Self.places(input)
         // Bricht die Strecke um, steht der Pfeil vor dem Ziel.
-        let route = [place(input.from), place(input.to)].filter { !$0.isEmpty }.joined(separator: " →\u{00A0}")
+        let route = [places.from, places.to].filter { !$0.isEmpty }.joined(separator: " →\u{00A0}")
         if input.disruption != .delay { return (route, CheckInput.label(input.disruption, input.mode)) }
         // Beim Fernbus zählt die Abfahrt, nicht die Ankunft: keine Verspätung am Ziel behaupten.
         guard input.mode != .bus, let m = input.delayMinutes, m > 0 else { return (route, "") }

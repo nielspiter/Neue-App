@@ -22,6 +22,8 @@ struct DeadlinesView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var big: Bool { typeSize.isAccessibilitySize }
+    /// SE: Zahl, Band und Abstände kleiner, damit auch die nächste Akte ins erste Bild passt.
+    private var isTight: Bool { !big && PathSize.isTight }
 
     /// Neue Gestaltung nach Fristende; nil = bisheriger Aufbau.
     private func overduePath(_ c: CaseFile) -> OverduePath? {
@@ -46,16 +48,17 @@ struct DeadlinesView: View {
                 } else {
                     emptyBlock
                 }
-                if !agenda.yours.isEmpty { list(agenda.yours, isYours: true).padding(.top, 40) }
+                if !agenda.yours.isEmpty { list(agenda.yours, isYours: true).padding(.top, isTight ? 18 : 40) }
                 if !agenda.later.isEmpty {
-                    SectionTitle(T("deadlines.later")).padding(.top, 32).padding(.bottom, 8)
+                    SectionTitle(T("deadlines.later")).padding(.top, isTight ? 20 : 32).padding(.bottom, 8)
                     list(agenda.later, isYours: false)
                 }
                 if big, agenda.lead == nil { emptyFooter.padding(.top, 32) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, BandMetrics.edge)
-            .padding(.top, 8)
+            // Auf dem SE liegt die Uhr direkt darüber: etwas mehr Luft.
+            .padding(.top, isTight ? 14 : 8)
             .padding(.bottom, 32)
         }
         .fixedFooter(shown: agenda.lead == nil && !big) { emptyFooter }
@@ -92,7 +95,7 @@ struct DeadlinesView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { nav.openCase = c }
                 .accessibilityIdentifier("openLead")
-                .padding(.top, big ? 16 : LeadSentence.routeLine(c).isEmpty ? 28 : 12)
+                .padding(.top, big ? 16 : LeadSentence.routeLine(c).isEmpty ? (isTight ? 16 : 28) : isTight ? 4 : 12)
             }
             if overdue {
                 // Derselbe Hauptschritt wie in der Akte: Briefe gleich hier, alles andere dort.
@@ -104,8 +107,8 @@ struct DeadlinesView: View {
                 .padding(.top, 24)
             }
             AnswerQuestion(party: c.counterparty, isLate: overdue, choices: choices(c))
-            .padding(.top, big ? 14 : 26)
-            if !overdue { ReminderLine(file: c).padding(.top, 12) }
+            .padding(.top, big ? 14 : isTight ? 16 : 26)
+            if !overdue { ReminderLine(file: c).padding(.top, isTight ? 8 : 12) }
             // Bei größter Schrift erst hier: Betrag, Band und Antworten sollen ins erste Bild.
             if big { CaseLink(file: c) { nav.openCase = c }.padding(.top, 12) }
         }
@@ -125,7 +128,7 @@ struct DeadlinesView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("leadSentence")
             if ClaimBand.fits(p, now: today) {
-                ClaimBand(proceeding: p, size: 104, run: run)
+                ClaimBand(proceeding: p, size: isTight ? 76 : 104, run: run)
             } else {
                 RegistrationDeadline(proceeding: p).padding(.top, 12)
             }
@@ -152,7 +155,7 @@ struct DeadlinesView: View {
     private var emptyLane: some View {
         let days = T("deadlines.days", Deadlines.firstDays)
         return VStack(alignment: .leading, spacing: 0) {
-            BandView(metrics: big ? .low : .deadline, look: .days(BandRule.days), backText: big ? "" : T("empty.lane.start"), run: run)
+            BandView(metrics: .fitting(big: big), look: .days(BandRule.days), backText: big ? "" : T("empty.lane.start"), run: run)
                 .padding(.horizontal, -BandMetrics.edge)
             BigNumber(text: days, size: 68).padding(.top, 14)
             Text(T("empty.lane.time")).font(Typo.text(17)).foregroundStyle(Palette.muted)
@@ -226,7 +229,7 @@ struct LeadBlock: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             } else {
-                BigNumber(text: number, size: big ? 92 : 104).padding(.vertical, -5)
+                BigNumber(text: number, size: big ? 92 : PathSize.isTight ? 76 : 104).padding(.vertical, -5)
             }
             Text(last(big)).font(big ? Typo.lead() : Typo.text(17)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)

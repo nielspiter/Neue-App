@@ -55,8 +55,8 @@ enum RejectedPath {
     static var steps: [String] { [T("rejected.s1"), T("rejected.s2"), T("rejected.s3")] }
 }
 
-/// Kleines iPhone (SE): kleinere Überschrift, niedrigeres Band.
-private enum PathSize {
+/// Kleines iPhone (SE): kleinere Überschrift und Zahl, niedrigeres Band.
+enum PathSize {
     @MainActor static var isTight: Bool { UIScreen.main.bounds.height < 700 }
 }
 

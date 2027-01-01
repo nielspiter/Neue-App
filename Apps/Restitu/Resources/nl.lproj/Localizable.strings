@@ -453,6 +453,8 @@
 "plus.pending" = "De aankoop wacht nog op goedkeuring. Daarna is Restitu Plus automatisch actief.";
 "plus.failed" = "De aankoop is niet gelukt. Probeer het opnieuw.";
 "band.today" = "Vandaag";
+"band.past.one" = "%d dag voorbij";
+"band.past.other" = "%d dagen voorbij";
 "band.deadline.large" = "Termijn: %@";
 "case.left" = "nog %@";
 "case.limit.apply" = "Aanvragen t/m";
@@ -547,7 +549,7 @@
 "why.rail.refund.short" = "Niet gereisd? Vraag dan de ritprijs terug";
 "why.bus.distanceUnknown.short" = "Open: of het traject minstens 250 km is";
 "why.bus.choiceUnknown.short" = "Open: of u verder reizen of geld terug kon kiezen";
-"check.late" = "%@ later";
+"check.late" = "%@ later dan gepland";
 "check.title.flight" = "Uw vlucht";
 "check.title.rail" = "Uw treinreis";
 "check.title.bus" = "Uw busreis";

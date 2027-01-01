@@ -585,7 +585,7 @@ final class RechtTests: XCTestCase {
 
     /// „Heute“ läuft hinten nach rechts, durch die Biegung und vorn zurück bis an die Pfeilspitze.
     func testTodayMarkRunsAroundTheBand() {
-        for m in [BandMetrics.deadline, .result, .low, .large] {
+        for m in [BandMetrics.deadline, .deadlineTight, .result, .low, .large] {
             for width in [375.0, 393, 440] as [CGFloat] {
                 let marks = (1...30).reversed().map { m.slice(open: $0, width: width) }
                 XCTAssertEqual(marks[0].x, 0, accuracy: 0.01)
@@ -599,22 +599,63 @@ final class RechtTests: XCTestCase {
         }
     }
 
-    /// Das Wort „Heute“ steht bei wenigen Tagen im Band, sonst daneben; ab 14 offenen Tagen liegt der Strich auf jedem iPhone hinten.
+    /// Das Wort „Heute“ steht bei wenigen Tagen zwischen den Schenkeln, sonst daneben; ab 14 offenen Tagen liegt der Strich auf jedem
+    /// iPhone hinten.
     func testTodayWordFindsRoom() {
-        let m = BandMetrics.deadline
-        for width in [375.0, 393, 440] as [CGFloat] {
-            XCTAssertEqual(BandView.todayPlace(m.slice(open: 4, width: width), metrics: m, width: width, word: 45), .inside)
+        for m in [BandMetrics.deadline, .deadlineTight] { for width in [375.0, 393, 440] as [CGFloat] {
+            XCTAssertEqual(BandView.todayPlace(m.slice(open: 4, width: width), metrics: m, width: width, word: 45), .gap)
             for open in 1...29 {
                 let place = BandView.todayPlace(m.slice(open: open, width: width), metrics: m, width: width, word: 45)
                 XCTAssertEqual(place == .above, !m.slice(open: open, width: width).isFront, "\(open)")
                 if place == .above { XCTAssertGreaterThanOrEqual(open, 14, "\(width)") }
             }
+        } }
+        XCTAssertEqual(BandView.todayPlace(BandMetrics.low.slice(open: 4, width: 375), metrics: .low, width: 375, word: 45), .inside)
+    }
+
+    /// „26 Tage um“ und „noch 4“ stehen an jedem Tag in ihrem Teil des Bandes und berühren weder „heute“ noch den Tag des Briefs.
+    func testDayLabelsStayInTheirPart() {
+        let text = DayPlan.Widths(back: 165, past: 84, left: [95, 50])
+        for m in [BandMetrics.deadline, .deadlineTight] {
+            for width in [375.0, 393, 440] as [CGFloat] {
+                for open in 1...29 {
+                    let plan = DayPlan(metrics: m, open: open, width: width, text: text), s = m.mark(open: open, width: width)
+                    if let k = plan.left, s.isFront { XCTAssertLessThan(m.tip + m.leftInset + text.left[k], s.x, "\(open)") }
+                    XCTAssertEqual(plan.left == nil, open <= 2 && m.tip + m.leftInset + 58 > s.x, "\(open)")
+                    switch plan.past {
+                    case .front: XCTAssertTrue(s.isFront, "\(open)")
+                    case .back: XCTAssertTrue(s.isFront || s.x > m.tip + (plan.isStacked ? text.past : text.back), "\(open)")
+                    case .above: XCTAssertTrue(plan.isStacked, "\(open)")
+                    case .none: XCTFail("\(open): Vergangenes fehlt am Band")
+                    }
+                }
+                XCTAssertEqual(DayPlan(metrics: m, open: 4, width: width, text: text).past, .front)
+                XCTAssertEqual(DayPlan(metrics: m, open: 20, width: width, text: text).past, .back)
+                XCTAssertTrue(DayPlan(metrics: m, open: 29, width: width, text: text).isStacked)
+                let sentToday = DayPlan(metrics: m, open: 30, width: width, text: text)
+                XCTAssertEqual(sentToday.past, DayPlan.Past.none)
+                XCTAssertFalse(sentToday.isStacked)
+            }
+        }
+    }
+
+    /// Dieselben Tage in Worten: Vergangenes und Verbleibendes ergeben zusammen die Frist.
+    func testDayLabelTexts() throws {
+        let c = completeCase(.flight)
+        c.markSent(local(2026, 11, 29))
+        try inLanguage("de") {
+            let span = try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 12, 25)))
+            XCTAssertEqual(span.labels(isLong: false), DayLabels(past: "26\u{00A0}Tage um", left: ["noch 4"]))
+            XCTAssertEqual(span.labels(isLong: true).left, ["noch 4\u{00A0}Tage", "noch 4"])
+            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 11, 29))).labels(isLong: false).past, "")
+            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 12, 29))).labels(isLong: false).left, [])
+            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2027, 1, 2))).labels(isLong: true), DayLabels())
         }
     }
 
     /// Bei 12 bis 16 Tagen läge der Strich genau auf der Kante der Biegung: Er bleibt sichtbar innerhalb des Bandes, sonst steht er am Tag.
     func testTodayMarkKeepsOffTheEdge() {
-        for m in [BandMetrics.deadline, .low] {
+        for m in [BandMetrics.deadline, .deadlineTight, .low] {
             for width in [375.0, 393, 440] as [CGFloat] {
                 for open in 1...29 {
                     let day = m.slice(open: open, width: width), mark = m.mark(open: open, width: width)
@@ -755,7 +796,8 @@ final class RechtTests: XCTestCase {
             var input = DemoData.newCheck()
             XCTAssertTrue(CheckView.tripLines(input).route.hasPrefix("Hamburg →\u{00A0}"), CheckView.tripLines(input).route)
             XCTAssertGreaterThan(CheckView.tripLines(input).route.count, "Hamburg → ".count)
-            XCTAssertEqual(CheckView.tripLines(input).detail, "3\u{00A0}Std.\u{00A0}40\u{00A0}Min. später")
+            XCTAssertEqual(CheckView.tripLines(input).detail, "3\u{00A0}Std.\u{00A0}40\u{00A0}Min. später als geplant")
+            XCTAssertEqual(CheckView.places(input).from, "Hamburg")
             input.disruption = .cancellation
             XCTAssertEqual(CheckView.tripLines(input).detail, T("disruption.cancellation"))
             input.to = ""

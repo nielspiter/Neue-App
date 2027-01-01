@@ -7,6 +7,8 @@ light
 01-einstieg -shotStage 0
 02-fristen -shotStage 2 -seedDemo YES -startTab deadlines -shotRemind YES
 02b-fristen-frueh -shotStage 2 -seedDemo YES -shotState early -startTab deadlines -shotRemind YES
+02b-fristen-frueh-pl -shotStage 2 -seedDemo YES -shotState early -startTab deadlines -shotRemind YES -app.language pl
+02d-fristen-eben-gesendet -shotStage 2 -seedDemo YES -shotState fresh -startTab deadlines -shotRemind YES
 02c-fristen-klage -shotStage 2 -seedDemo YES -shotState claim -startTab deadlines
 03-pruefen -shotStage 2 -seedDemo YES -startTab check
 03b-pruefen-eingeben -shotStage 2 -seedDemo YES -startTab check -shotEditor YES
@@ -27,6 +29,7 @@ light
 11-pruefen-bahn -shotStage 2 -seedDemo YES -startTab check -shotMode rail
 11b-bahn-eintippen -shotStage 2 -seedDemo YES -startTab check -shotMode rail -shotEditor YES
 12-akte -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES
+12-akte-frueh -shotStage 2 -seedDemo YES -shotState early -startTab files -shotOpenCase YES
 12b-akte-abgelehnt -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES
 12e-akte-bahn-aendern -shotStage 2 -seedDemo YES -shotState rail -startTab files -shotOpenCase YES -shotTrip YES
 12c-anmeldung -shotStage 2 -seedDemo YES -startTab files -shotOpenProceeding YES
@@ -35,6 +38,7 @@ light
 16-ich -shotStage 2 -seedDemo YES -startTab me -shotPlus YES
 dark
 13-fristen-dunkel -shotStage 2 -seedDemo YES -startTab deadlines -shotRemind YES
+13h-ergebnis-dunkel -shotStage 2 -seedDemo YES -startTab check -shotCheckDemo YES
 13b-einstieg-dunkel -shotStage 0
 13c-pruefen-dunkel -shotStage 2 -seedDemo YES -startTab check
 13d-brief-dunkel -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotLetter YES
@@ -54,6 +58,7 @@ light
 19-fr-fristen -shotStage 2 -seedDemo YES -startTab deadlines -shotRemind YES -app.language fr
 19b-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 20-pl-fristen -shotStage 2 -seedDemo YES -startTab deadlines -shotRemind YES -app.language pl
+20c-pl-ergebnis -shotStage 2 -seedDemo YES -startTab check -shotCheckDemo YES -app.language pl
 20b-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 # Neue Gestaltung (nur Testversionen, `-lookVariant bold`): keine Antwort (heute: 10-frist-um) und abgelehnt (heute: 12b-akte-abgelehnt).
 10n-frist-um-neu -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines -lookVariant bold

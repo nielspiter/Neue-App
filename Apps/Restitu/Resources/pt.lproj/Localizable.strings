@@ -453,6 +453,8 @@
 "plus.pending" = "A compra aguarda aprovação. Depois, o Restitu Plus fica ativo automaticamente.";
 "plus.failed" = "A compra não foi concluída. Tente novamente.";
 "band.today" = "Hoje";
+"band.past.one" = "%d dia passado";
+"band.past.other" = "%d dias passados";
 "band.deadline.large" = "Prazo: %@";
 "case.left" = "ainda %@";
 "case.limit.apply" = "Pedir até";
@@ -547,7 +549,7 @@
 "why.rail.refund.short" = "Não viajou? Peça o reembolso do bilhete";
 "why.bus.distanceUnknown.short" = "Falta saber se o trajeto tem pelo menos 250 km";
 "why.bus.choiceUnknown.short" = "Falta saber se pôde escolher continuar ou reembolso";
-"check.late" = "%@ de atraso";
+"check.late" = "%@ mais tarde do que o previsto";
 "check.title.flight" = "O seu voo";
 "check.title.rail" = "A sua viagem de comboio";
 "check.title.bus" = "A sua viagem de autocarro";

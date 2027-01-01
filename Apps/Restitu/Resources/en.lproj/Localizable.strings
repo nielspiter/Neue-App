@@ -453,6 +453,8 @@
 "plus.pending" = "The purchase is waiting for approval. Restitu Plus then becomes active automatically.";
 "plus.failed" = "The purchase didn’t work. Please try again.";
 "band.today" = "Today";
+"band.past.one" = "%d day gone";
+"band.past.other" = "%d days gone";
 "band.deadline.large" = "Deadline: %@";
 "case.left" = "%@ left";
 "case.limit.apply" = "Apply by";
@@ -547,7 +549,7 @@
 "why.rail.refund.short" = "Did not travel? Then claim back the fare";
 "why.bus.distanceUnknown.short" = "Open: whether the route is at least 250 km";
 "why.bus.choiceUnknown.short" = "Open: whether you could choose onward travel or a refund";
-"check.late" = "%@ late";
+"check.late" = "%@ later than planned";
 "check.title.flight" = "Your flight";
 "check.title.rail" = "Your train journey";
 "check.title.bus" = "Your coach journey";

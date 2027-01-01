@@ -199,7 +199,7 @@ enum DemoData {
     /// Legt die Beispielakten frisch an und ersetzt die alten (Sprache und Tag stimmen dann immer); mit eigenen Akten passiert nichts.
     /// - Parameters:
     ///   - draft: dazu der neue Eurowings-Fall als Entwurf (Foto des Briefs vor dem Absenden).
-    ///   - state: anderer Stand der Beispielakten: `overdue`, `early`, `claim`, `rejected`, `registered`, `rail` (dazu eine offene Bahn-Akte).
+    ///   - state: anderer Stand der Beispielakten: `overdue`, `early`, `fresh` (Brief vor 3 Tagen), `claim`, `rejected`, `registered`, `rail` (dazu eine offene Bahn-Akte).
     @MainActor
     static func seed(into context: ModelContext, draft: Bool = false, state: String = "") {
         clear(context)
@@ -220,7 +220,7 @@ enum DemoData {
         lh.reasonKeys = ["why.flight.scope", "why.flight.over3h", "why.flight.band400", "why.cause.unknown"]
         lh.passengerName = "Erika Mustermann"; lh.bookingCode = "X7KQ2P"
         lh.address = "Musterweg 1, 60311 Frankfurt am Main"
-        lh.markSent(day(state == "overdue" ? -33 : ["early", "claim"].contains(state) ? -10 : -26))
+        lh.markSent(day(state == "overdue" ? -33 : state == "fresh" ? -3 : ["early", "claim"].contains(state) ? -10 : -26))
         if state == "rejected" { lh.markRejected(day(-1)) }
 
         let db = CaseFile(kind: .rail, counterparty: "Deutsche Bahn", reference: "ICE 597", createdAt: day(-60))
@@ -245,7 +245,7 @@ enum DemoData {
         if state == "registered" { fw.markRegistered(now) }
 
         // „early“ zeigt eine Frist mit 20 Tagen ohne Klage daneben; bei „claim“ endet die Anmeldung zuerst und steht oben.
-        var all = state == "early" ? [lh, db, fr] : [lh, fw, db, fr]
+        var all = ["early", "fresh"].contains(state) ? [lh, db, fr] : [lh, fw, db, fr]
         let input = newCheck(now: now)
         if draft, let result = input.assess(now: now) { all.append(input.makeCase(result, now: now)) }
         if state == "rail", let open = railCase(day(-20), now: now) {
