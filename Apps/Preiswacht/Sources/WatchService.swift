@@ -84,7 +84,8 @@ enum WatchService {
     @discardableResult
     static func checkAll(_ watches: [Watch], force: Bool = false, fetcher: PriceFetcher = PriceFetcher(),
                          center: AlertCenter = SystemAlertCenter(), afterEach: () -> Void = {}) async -> Int {
-        let due = watches.filter { !$0.archived && $0.url != nil && (force || PriceRules.isDue(lastCheck: $0.lastCheck)) }
+        // `isGone` zuerst: Zwischen Auftrag und Prüfung kann eine Wache gelöscht worden sein.
+        let due = watches.filter { !$0.isGone && !$0.archived && $0.url != nil && (force || PriceRules.isDue(lastCheck: $0.lastCheck)) }
             .sorted { ($0.lastCheck ?? .distantPast) < ($1.lastCheck ?? .distantPast) }
         // Eine Wache, die während des Ladens gelöscht wird, darf nicht mehr beschrieben werden.
         let stored = due.map { $0.modelContext != nil }
@@ -282,7 +283,7 @@ enum WatchService {
     static func planDeadlines(_ watches: [Watch], center: AlertCenter = SystemAlertCenter(), now: Date = Date()) async {
         // Werte vorab lesen: Während des Wartens könnte eine Wache gelöscht werden.
         let plans: [(String, Date, String, String)] = watches.compactMap { w in
-            guard let when = erinnerung(w, now: now), let d = w.deadlineDay() else { return nil }
+            guard !w.isGone, let when = erinnerung(w, now: now), let d = w.deadlineDay() else { return nil }
             return (deadlinePrefix + w.uuid.uuidString, when, w.name, T("alarm.deadline", d.shortDay))
         }
         await center.removePending(prefix: deadlinePrefix)
@@ -306,7 +307,8 @@ enum WatchService {
         for text in links {
             guard let url = PriceRules.normalizedURL(text) else { continue }
             let all = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
-            if all.contains(where: { w in w.links.contains { $0.urlString == url.absoluteString } }) { continue }
+            // Ein abgelegter Kauf ist nirgends mehr zu sehen: Sein Link darf wieder eine Wache werden.
+            if all.contains(where: { w in !w.archived && w.links.contains { $0.urlString == url.absoluteString } }) { continue }
             let active = all.filter { !$0.archived && !$0.isPurchased }.count
             guard PriceRules.canAdd(activeCount: active, hasAccess: hasAccess) else { waiting.append(text); continue }
             let w = Watch(title: "", shop: url.host().map(PriceRules.shortHost) ?? "", urlString: url.absoluteString,

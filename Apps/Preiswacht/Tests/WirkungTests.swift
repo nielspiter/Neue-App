@@ -1816,4 +1816,55 @@ enum AlteFassung {
 
         init() {}
     }
+
+    /// Gelöscht, während die App noch auf geteilte Links wartete: Die Wache wird nicht mehr geladen und nicht beschrieben.
+    func testDeletedWatchIsNotChecked() async throws {
+        let c = try container(), context = c.mainContext, traffic = Traffic()
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 200, source: .web)
+        context.insert(w)
+        try context.save()
+        context.delete(w)
+        try context.save()
+        let zaehlt = PriceFetcher { request in
+            await traffic.start(request.url!.absoluteString)
+            throw URLError(.notConnectedToInternet)
+        }
+        let found = await WatchService.checkAll([w], force: true, fetcher: zaehlt, center: FakeCenter())
+        await WatchService.planDeadlines([w], center: FakeCenter())
+        let geladen = await traffic.order
+        XCTAssertEqual(found, 0)
+        XCTAssertEqual(geladen, [])
+    }
+
+    /// Ein abgelegter Kauf ist unsichtbar: Derselbe Link, noch einmal geteilt, wird eine neue Wache, statt spurlos zu verschwinden.
+    func testSharedLinkOfAFiledPurchaseBecomesAWatch() async throws {
+        let c = try container(), context = c.mainContext
+        let alt = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 200, source: .web)
+        alt.purchasedAt = Date()
+        alt.archived = true
+        context.insert(alt)
+        try context.save()
+        let f = fetcher(["https://a.example/p": page("150.00")])
+        let left = await WatchService.adoptShared(["https://a.example/p"], context: context, hasAccess: false, fetcher: f, center: FakeCenter())
+        XCTAssertEqual(left, [])
+        let offen = try context.fetch(FetchDescriptor<Watch>()).filter { !$0.archived }
+        XCTAssertEqual(offen.count, 1)
+        XCTAssertEqual(offen.first?.current, 150)
+    }
+
+    /// Umlaute von Seiten in ISO-8859-1, ob der Shop die Kodierung im Kopf der Antwort oder in der Seite nennt.
+    func testUmlautsFromOldEncodings() async throws {
+        let html = page("200.00").replacingOccurrences(of: "Ware", with: "Kühlschrank")
+        let url = URL(string: "https://a.example/p")!
+        func laden(_ text: String, _ kopf: String) -> PriceFetcher {
+            let data = text.data(using: .isoLatin1)!
+            return PriceFetcher { _ in
+                (data, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": kopf])!)
+            }
+        }
+        let kopf = try await laden(html, "text/html; charset=iso-8859-1").fetch(url)
+        XCTAssertEqual(kopf.title, "Kühlschrank")
+        let meta = try await laden("<meta charset=\"iso-8859-1\">" + html, "text/html").fetch(url)
+        XCTAssertEqual(meta.title, "Kühlschrank")
+    }
 }

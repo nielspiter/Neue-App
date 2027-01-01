@@ -356,9 +356,28 @@ struct PriceFetcher: Sendable {
             throw Failure.network
         }
         if let http = response as? HTTPURLResponse, [401, 403, 429, 503].contains(http.statusCode) { throw Failure.blocked }
-        let html = String(data: data.prefix(3_000_000), encoding: .utf8) ?? String(decoding: data.prefix(3_000_000), as: UTF8.self)
+        let html = Self.text(Data(data.prefix(3_000_000)), charset: response.textEncodingName)
         guard let found = PriceParser.extract(html: html, url: url, variantKey: variantKey) else { throw Failure.noPrice }
         return found
+    }
+
+    /// Seite als Text. Ältere Shops liefern ISO-8859-1: Dann gilt die Kodierung, die der Shop nennt, sonst stünde „K\u{FFFD}hlschrank“ da.
+    static func text(_ data: Data, charset: String?) -> String {
+        if let text = String(data: data, encoding: .utf8) { return text }
+        let rough = String(decoding: data, as: UTF8.self)
+        guard let name = charset ?? metaCharset(rough) else { return rough }
+        let encoding = CFStringConvertIANACharSetNameToEncoding(name as CFString)
+        guard encoding != kCFStringEncodingInvalidId else { return rough }
+        let raw: UInt = CFStringConvertEncodingToNSStringEncoding(encoding)
+        return String(data: data, encoding: String.Encoding(rawValue: raw)) ?? rough
+    }
+
+    /// `<meta charset="iso-8859-1">` oder `content="text/html; charset=…"` am Anfang der Seite.
+    private static func metaCharset(_ html: String) -> String? {
+        let head = String(html.prefix(4096))
+        guard let hit = head.range(of: "charset=[\"']?[A-Za-z0-9_-]+", options: [.regularExpression, .caseInsensitive]) else { return nil }
+        let value = head[hit].dropFirst("charset=".count)
+        return value.trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
     }
 
     /// Wie `fetch`, mit Ergebnis statt Fehler (für mehrere Seiten gleichzeitig).
