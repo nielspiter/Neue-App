@@ -496,3 +496,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Neu eingebaut oder nachgebessert, UNGETESTET: Habgut (Ergebnis mit Summe und Häkchen), Laechelcheck („Foto 4 machen“, Miniaturen), JagdKarte (Namen bleiben im Kartenfeld), Heimtunnel („Noch ungeschützt“, Raumbild), Leichtraum (dunkel), Wohnidee (Fahne statt Ring, Geld als Einheit). Runden 43 bis 47.
 - Befördert (0 Fehler): Fundwert 216, Wohnidee 168, Wortlaut 253, JagdKarte 221, Hausrunde 208, Formwerk 192, Leichtraum 134, Restlos 391, MedizinWissen 140, Briefklar 209.
 - Speicherplatz der Arbeitsumgebung war voll (`No space left on device`); alte Bild-Zwischenstände gelöscht. Keine weiteren vollen Arbeitskopien anlegen, Entwürfe per Zwischen-Index sichern.
+
+## Nachtrag 1.1.2027, 7:30 Uhr Wien
+- 39 Apps mit gewonnener neuer Seite (neu: Habgut-Ergebnisseite 2:1 am Gerät). Lächelcheck gewinnt knapp 2:1 gegen den früheren Stand mit Punkten.
+- Strenge Noten neu (zwei Prüfer): Lächelcheck 6,65, Kalorama Mahlzeiten 7,15, Habgut 6,95, Etikami 7,35. Alle vier danach gezielt nachgebessert, UNGETESTET auf claude/pruef2-<app>.
+- Auf den App-Zweigen, 0 Fehler: Lächelcheck (101 Tests), NotaVolta (250), Habgut (123), Etikami (1309, davon 1 übersprungen).
+- Lehre: Zweispaltige Raster gewinnen durch Überblick, verlieren aber durch ungleich hohe Felder. Felder gleich hoch, höchstens eine Rückfrage je Feld als ruhige Zeile.
+- Lehre: Ein hellgrauer Knopf wirkt gesperrt. Zweitrangig heißt Rand oder kräftige Schrift, nicht Grau auf Grau.
