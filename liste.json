@@ -1,3 +1,2 @@
-[{"app":"Monatsrest","zweig":"claude/pruef2-monatsrest","fotos":true,"tests":"ja","namen":"04n-monat-mitte-neu,07n-monat-minus-neu,05n-monat-anfang-neu,62n-polnisch-minus-neu"},
-{"app":"Formwerk","zweig":"claude/pruef2-formwerk","fotos":true,"tests":"ja","namen":"02n-start-neu,02n-start-neu-pl,02n-neu-unsicher-pl,08n-start-neu-dunkel"},
-{"app":"Wortlaut","zweig":"claude/pruef2-wortlaut","fotos":true,"tests":"ja","namen":"05-zusammenfassung-neu,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-pl"}]
+[{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":true,"tests":"ja","namen":"02v-karte-vergleich,02-karte-viele-sitze-neu,02-karte-pl-neu,55-karte-kein-sitz-passt-neu"},
+{"app":"Hausakte","zweig":"claude/pruef2-hausakte","fotos":true,"tests":"ja","namen":"66-neu-akte,67-neu-akte-abgelaufen,71-neu-pl-akte-abgelaufen"}]
