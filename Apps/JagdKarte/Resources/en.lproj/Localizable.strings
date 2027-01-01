@@ -545,6 +545,7 @@
 "share.bad" = "This is not a file from a hunting partner. Nothing was changed.";
 "share.newer" = "The file comes from a newer version of the app. Please update the app first.";
 "share.failed" = "The file could not be read. Nothing was changed.";
+"file.unopened" = "The file could not be opened. Save it to your iPhone in the Files app and try again. Nothing was changed.";
 "paywall.guest" = "Also the wind verdict for your partners’ stands.";
 "form.drop.q" = "Discard your entries?";
 "form.drop.msg" = "What you entered here has not been saved yet.";

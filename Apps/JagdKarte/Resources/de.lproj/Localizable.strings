@@ -545,6 +545,7 @@
 "share.bad" = "Das ist keine Datei von einem Mitjäger. Es wurde nichts geändert.";
 "share.newer" = "Die Datei stammt aus einer neueren Fassung der App. Bitte zuerst die App aktualisieren.";
 "share.failed" = "Die Datei ließ sich nicht einlesen. Es wurde nichts geändert.";
+"file.unopened" = "Die Datei ließ sich nicht öffnen. Sichere sie in der App „Dateien“ auf deinem iPhone und versuche es noch einmal. Es wurde nichts geändert.";
 "paywall.guest" = "Dazu das Windurteil für die Sitze deiner Mitjäger.";
 "form.drop.q" = "Eingaben verwerfen?";
 "form.drop.msg" = "Was du hier eingegeben hast, ist noch nicht gesichert.";

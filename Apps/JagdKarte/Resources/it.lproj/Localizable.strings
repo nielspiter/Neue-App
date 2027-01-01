@@ -545,6 +545,7 @@
 "share.bad" = "Questo non è il file di un compagno. Non è stato modificato nulla.";
 "share.newer" = "Il file viene da una versione più recente dell’app. Aggiorna prima l’app.";
 "share.failed" = "Impossibile leggere il file. Non è stato modificato nulla.";
+"file.unopened" = "Impossibile aprire il file. Salvalo sul tuo iPhone nell’app File e riprova. Non è stato modificato nulla.";
 "paywall.guest" = "In più il giudizio sul vento per gli appostamenti dei tuoi compagni.";
 "form.drop.q" = "Eliminare i dati inseriti?";
 "form.drop.msg" = "Quello che hai inserito qui non è ancora salvato.";

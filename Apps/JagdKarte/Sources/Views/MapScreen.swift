@@ -1440,7 +1440,13 @@ struct MapScreen: View {
     }
 
     private func readFile(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        let url: URL
+        switch result {
+        case .success(let picked): url = picked
+        case .failure(let error):
+            fileProblem = BorderFile.pickFailure(error)
+            return
+        }
         do {
             found = try BorderFile.load(url)
             preview(0)

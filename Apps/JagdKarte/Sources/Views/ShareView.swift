@@ -48,11 +48,17 @@ struct ShareView: View {
     }
 
     private func read(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        let url: URL
+        switch result {
+        case .success(let picked): url = picked
+        case .failure(let error):
+            if let text = BorderFile.pickFailure(error) { note = text }
+            return
+        }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else {
-            note = T("share.failed")
+            note = T("file.unopened")
             return
         }
         let outcome = RevierShare.importText(data, into: context)

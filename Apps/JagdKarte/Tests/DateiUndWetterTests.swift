@@ -85,6 +85,14 @@ final class DateiUndWetterTests: XCTestCase {
         for text in [BorderFile.Problem.unreadable, .noBorder, .tooBig].map(\.text) { XCTAssertFalse(text.hasPrefix("draw."), text) }
     }
 
+    /// Eine Datei, die gar nicht erst aufgeht, heißt nicht „keine KML-Datei“; selbst abbrechen bleibt ohne Meldung.
+    func testNichtGeoeffneteDateiWirdGemeldet() {
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".kml")
+        XCTAssertThrowsError(try BorderFile.load(missing)) { XCTAssertEqual($0 as? BorderFile.Problem, .unopened) }
+        XCTAssertEqual(BorderFile.pickFailure(CocoaError(.fileReadNoPermission)), T("file.unopened"))
+        XCTAssertNil(BorderFile.pickFailure(CocoaError(.userCancelled)))
+    }
+
     /// Lesen allein ändert nichts. Erst das Übernehmen legt ein Revier an, und ein vorhandenes bleibt daneben, wie es war.
     @MainActor
     func testVorhandenesBleibt() throws {

@@ -545,6 +545,7 @@
 "share.bad" = "To nie jest plik od towarzysza. Nic nie zmieniono.";
 "share.newer" = "Plik pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację.";
 "share.failed" = "Nie udało się wczytać pliku. Nic nie zmieniono.";
+"file.unopened" = "Nie udało się otworzyć pliku. Zapisz go na iPhonie w aplikacji Pliki i spróbuj ponownie. Nic nie zostało zmienione.";
 "paywall.guest" = "Do tego ocena wiatru dla stanowisk twoich towarzyszy.";
 "form.drop.q" = "Odrzucić wpisane dane?";
 "form.drop.msg" = "To, co tu wpisano, nie jest jeszcze zapisane.";

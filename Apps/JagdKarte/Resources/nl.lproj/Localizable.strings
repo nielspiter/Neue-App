@@ -545,6 +545,7 @@
 "share.bad" = "Dit is geen bestand van een jachtmaat. Er is niets veranderd.";
 "share.newer" = "Het bestand komt uit een nieuwere versie van de app. Werk eerst de app bij.";
 "share.failed" = "Het bestand kon niet worden gelezen. Er is niets veranderd.";
+"file.unopened" = "Het bestand kon niet worden geopend. Bewaar het op je iPhone in de app Bestanden en probeer het opnieuw. Er is niets gewijzigd.";
 "paywall.guest" = "Plus het windoordeel voor de zitplekken van je jachtmaten.";
 "form.drop.q" = "Invoer weggooien?";
 "form.drop.msg" = "Wat je hier hebt ingevoerd, is nog niet opgeslagen.";

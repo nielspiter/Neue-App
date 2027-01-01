@@ -12,10 +12,11 @@ enum BorderFile {
     }
 
     enum Problem: Error, Equatable {
-        case unreadable, noBorder, tooBig
+        case unopened, unreadable, noBorder, tooBig
 
         var text: String {
             switch self {
+            case .unopened: return T("file.unopened")
             case .unreadable: return T("draw.file.unreadable")
             case .noBorder: return T("draw.file.noBorder")
             case .tooBig: return T("draw.file.tooBig")
@@ -30,11 +31,16 @@ enum BorderFile {
     /// Kleiner ist ein Versehen, größer kein Revier.
     static let sizes = 0.1...200_000.0
 
+    /// Die Auswahl kam mit einem Fehler zurück. `nil`: selbst abgebrochen.
+    static func pickFailure(_ error: Error) -> String? {
+        (error as? CocoaError)?.code == .userCancelled ? nil : Problem.unopened.text
+    }
+
     static func load(_ url: URL) throws -> [Shape] {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxBytes { throw Problem.tooBig }
-        guard let data = try? Data(contentsOf: url) else { throw Problem.unreadable }
+        guard let data = try? Data(contentsOf: url) else { throw Problem.unopened }
         return try read(data)
     }
 

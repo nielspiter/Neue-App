@@ -608,7 +608,13 @@ private struct DataView: View {
     }
 
     private func importBackup(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        let url: URL
+        switch result {
+        case .success(let picked): url = picked
+        case .failure(let error):
+            if let text = BorderFile.pickFailure(error) { importNote = text }
+            return
+        }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         // Eine Datei vom Mitjäger, hier gewählt, wird als solche eingelesen.
@@ -617,7 +623,7 @@ private struct DataView: View {
             return
         }
         guard let data = try? Data(contentsOf: url) else {
-            importNote = T("me.import.fail")
+            importNote = T("file.unopened")
             return
         }
         do {
