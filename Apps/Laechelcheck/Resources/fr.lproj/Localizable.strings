@@ -454,6 +454,7 @@
 "today.shade.one" = "%@, niveau %d";
 "today.range" = "%d à %d";
 "today.shade.sub" = "Couleur des dents estimée sur cette photo.";
+"today.shade.new" = "Couleur des dents estimée sur la nouvelle photo.";
 "today.shade.noPaper" = "Pas de feuille sur la photo, l’estimation est donc moins précise.";
 "ladder.lightest" = "le plus clair";
 "ladder.darkest" = "le plus foncé";

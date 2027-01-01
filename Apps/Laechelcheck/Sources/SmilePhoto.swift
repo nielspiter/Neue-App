@@ -52,15 +52,23 @@ enum StripCrop {
 
     /// Ist der Streifen niedriger als der Mund, fehlt eher etwas von der Unterlippe als von den Schneidezähnen. Ist er höher,
     /// rückt der Mund etwas nach oben: lieber Kinn im Bild als Nase.
-    static func closeFrame(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGRect {
+    static func closeFrame(image: CGSize, mouth: CGRect?, strip: CGSize, share: CGFloat = StripCrop.closeShare) -> CGRect {
         var anchorY: CGFloat = 0.5
         if let mouth, mouth.width > 0.05, image.width > 0, strip.height > 0 {
             let ratio: CGFloat = (mouth.height * image.height) / (mouth.width * image.width)
-            let hidden: CGFloat = strip.width * closeShare * ratio - strip.height
+            let hidden: CGFloat = strip.width * share * ratio - strip.height
             let shift: CGFloat = hidden > 0 ? 0.15 : 0.1
             anchorY += shift * hidden / strip.height
         }
-        return frame(image: image, mouth: mouth, strip: strip, anchorY: anchorY, share: closeShare, middleX: closeX)
+        return frame(image: image, mouth: mouth, strip: strip, anchorY: anchorY, share: share, middleX: closeX)
+    }
+
+    /// Mundbreite in zwei Streifen untereinander („Heute“, Vergleich): nah, aber höchstens so groß, dass die Zähne ganz zu sehen sind.
+    static func pairShare(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGFloat {
+        guard let mouth, mouth.width > 0.05, mouth.height > 0, image.width > 0, image.height > 0, strip.width > 0 else { return mouthShare }
+        let ratio: CGFloat = (mouth.height * image.height) / (mouth.width * image.width)
+        let fitting: CGFloat = strip.height * 1.3 / (strip.width * ratio)
+        return min(max(fitting, 0.5), closeShare)
     }
 
     /// Wo der Mund im Streifen liegt. Wurde im Foto keiner gefunden: die übliche Lage eines Lächelns neben dem Blatt.
@@ -284,23 +292,9 @@ struct SmileStrip: View {
                 }
             }
             .overlay(alignment: .bottomLeading) {
-                if let label, hasCornerDate { cornerDate(label) }
+                if let label, hasCornerDate { CornerDate(text: label) }
             }
             .contentShape(Rectangle())
-    }
-
-    /// Dunkel, weil es halb auf dem weißen Blatt und halb auf der Haut liegt.
-    private func cornerDate(_ text: String) -> some View {
-        Text(text)
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .foregroundStyle(Color.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Smile.paperInk, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .padding(.leading, Smile.margin)
-            .padding(.bottom, 10)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     private func place(_ picture: SmilePicture, in strip: CGSize) -> CGRect {
@@ -343,6 +337,25 @@ struct SmileStrip: View {
     }
 
     private var needsGround: Bool { picture.map { hasTag || !$0.look.hasPaper } ?? false }
+}
+
+/// Datum als kleines Schild unten links im Foto. Dunkel, weil es halb auf dem weißen Blatt und halb auf der Haut liegt.
+struct CornerDate: View {
+    let text: String
+    var bottom: CGFloat = 10
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Smile.paperInk, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.leading, Smile.margin)
+            .padding(.bottom, bottom)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
 }
 
 /// Datum über einem Streifen bei Bedienungshilfe-Schriften. Es bleibt kleiner als der Seitentitel (höchstens 50 pt).

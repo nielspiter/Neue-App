@@ -107,7 +107,7 @@ enum ScreenshotSupport {
         // `-seedLamp YES`: Das neueste Foto ist von heute, bei Lampenlicht, und zählt nicht. Mit `-seedOne YES` ist es das einzige.
         let isLamplit = defaults.bool(forKey: "seedLamp")
         let shift = seedShift(defaults)
-        let series: [SmileCheck] = DemoSeries.checks(date: { daysAgo(max(0, $0 - shift)) })
+        let series: [SmileCheck] = DemoSeries.checks(DemoSeries.shown(defaults), date: { daysAgo(max(0, $0 - shift)) })
         let lamplit: [SmileCheck] = Array(series.prefix(3).suffix(isOne ? 1 : 3))
         let shown: [SmileCheck] = isLamplit ? lamplit : Array(series.prefix(count))
         for check in shown {
@@ -152,6 +152,8 @@ enum DemoSeries {
         let high: String
         let isLamplit: Bool
         let sample: Sample
+
+        func on(day: Int) -> Item { Item(days: day, nearest: nearest, low: low, high: high, isLamplit: isLamplit, sample: sample) }
     }
 
     static let items = [
@@ -162,8 +164,23 @@ enum DemoSeries {
         Item(days: 0, nearest: "D4", low: "C2", high: "A3", isLamplit: false, sample: .today)
     ]
 
+    /// Neue Gestaltung mit Vergleich auf „Heute“: erstes und viertes Bild tauschen den Tag. So stehen dort zwei Bilder untereinander, die auch
+    /// ähnlich aussehen. Jedes Bild behält seine gemessene Stufe (8, 11, Lampe, 11, 8).
+    static func shown(_ defaults: UserDefaults) -> [Item] {
+        let look = LookVariant.shown(defaults.string(forKey: LookVariant.storageKey) ?? "")
+        guard look == .bold, defaults.bool(forKey: "seedToday"), !defaults.bool(forKey: "seedOne") else { return items }
+        return swapped
+    }
+
+    static var swapped: [Item] {
+        var out: [Item] = items
+        out[0] = items[3].on(day: items[0].days)
+        out[3] = items[0].on(day: items[3].days)
+        return out
+    }
+
     @MainActor
-    static func checks(date: (Int) -> Date) -> [SmileCheck] {
+    static func checks(_ items: [Item] = DemoSeries.items, date: (Int) -> Date) -> [SmileCheck] {
         guard let url = Bundle.main.url(forResource: "DemoSmile", withExtension: "json"), let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(SmileAnalysis.self, from: data) else { return [] }
         return items.map { item in

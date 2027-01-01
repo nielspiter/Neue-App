@@ -49,14 +49,15 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(TodaySize.pair(screen: 482, hasRow: false), 134)
         XCTAssertEqual(TodaySize.pair(screen: 900, hasRow: false), 214)
         XCTAssertEqual(TodaySize.pair(screen: 0, hasRow: true), 104)
-        func pair(_ screen: CGFloat, _ hasRow: Bool, _ isOneLine: Bool) -> CGFloat {
-            TodaySize.photo(screen: screen, hasRow: hasRow, isComparing: true, hasPair: true, isOneLine: isOneLine)
+        func compared(_ screen: CGFloat, _ hasRow: Bool, _ isOneLine: Bool) -> CGFloat {
+            TodaySize.compared(screen: screen, hasRow: hasRow, isOneLine: isOneLine)
         }
-        XCTAssertEqual(pair(457, false, true), 137, "iPhone SE mit zwei kleinen Fotos: die Lippen bleiben ganz")
-        XCTAssertEqual(pair(457, false, false), 113, "zweite Zeile unter dem Urteil")
-        XCTAssertEqual(pair(457, true, true), 111)
-        XCTAssertEqual(pair(620, false, true), 220, "iPhone Air")
-        XCTAssertEqual(pair(620, true, true), 172)
+        XCTAssertEqual(compared(457, false, true), 103.5, "iPhone SE, zwei Fotos untereinander")
+        XCTAssertEqual(compared(457, false, false), 91.5, "zweite Zeile unter dem Urteil")
+        XCTAssertEqual(compared(457, true, true), 84.5)
+        XCTAssertEqual(compared(620, false, true), 161, "iPhone Air")
+        XCTAssertEqual(compared(620, true, true), 131)
+        XCTAssertEqual(compared(0, false, true), 72, "noch nicht gemessen")
         for isComparing in [true, false] {
             XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true, isComparing: isComparing),
                               TodaySize.photo(screen: 590, hasRow: false, isComparing: isComparing))
@@ -110,6 +111,44 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(frame.maxY, strip.height - 0.01)
             }
         }
+    }
+
+    /// Zwei Fotos untereinander: Die Münder liegen gleich, die Zähne sind auch auf dem iPhone SE ganz zu sehen, und kein Rand bleibt leer.
+    func testComparedPhotosMatchAndShowAllTeeth() throws {
+        let strips = [CGSize(width: 420, height: 161), CGSize(width: 420, height: 131), CGSize(width: 375, height: 103.5),
+                      CGSize(width: 375, height: 84.5), CGSize(width: 375, height: 72)]
+        func picture(_ sample: Sample) throws -> SmilePicture {
+            SmilePicture(image: try XCTUnwrap(sample.picture).image, look: SmileLook(hasPaper: true, lips: sample.lips))
+        }
+        let after: SmilePicture = try picture(.today), now: LipLine = try XCTUnwrap(Sample.today.lips)
+        for sample in [Sample.first, .second, .fourth] {
+            let before: SmilePicture = try picture(sample), lips: LipLine = try XCTUnwrap(sample.lips)
+            for strip in strips {
+                let place = PairPlacement(old: before, new: after, strip: strip, isClose: true)
+                XCTAssertTrue(PairPlacement.covers(strip, size: place.oldSize, transform: place.old))
+                XCTAssertTrue(PairPlacement.covers(strip, size: place.newSize, transform: place.new))
+                let old: [CGPoint] = lips.placed(in: CGRect(origin: .zero, size: place.oldSize)).points.map { $0.applying(place.old) }
+                let new: [CGPoint] = now.placed(in: CGRect(origin: .zero, size: place.newSize)).points.map { $0.applying(place.new) }
+                for (a, b) in zip(old, new) { XCTAssertLessThan(hypot(a.x - b.x, a.y - b.y), 9) }
+                for points in [old, new] {
+                    let top: CGFloat = points.map(\.y).min() ?? 0, bottom: CGFloat = points.map(\.y).max() ?? 0
+                    // Zähne: 18 bis 68 % der Mundhöhe.
+                    XCTAssertGreaterThanOrEqual(top + 0.18 * (bottom - top), 0, "\(strip)")
+                    XCTAssertLessThanOrEqual(top + 0.68 * (bottom - top), strip.height, "\(strip)")
+                }
+            }
+        }
+    }
+
+    /// Das Beispiel für den Vergleich auf „Heute“ beginnt mit einem ähnlichen Bild; jedes Bild behält seine gemessene Stufe.
+    func testComparisonExampleLooksLikeItsAnswer() {
+        let checks = DemoSeries.checks(DemoSeries.swapped) { Date(timeIntervalSince1970: 1_765_000_000 - Double($0) * 86_400) }
+        XCTAssertEqual(checks.map(\.stage), [8, 11, 9, 11, 8])
+        XCTAssertEqual(DemoSeries.swapped.map(\.days), DemoSeries.items.map(\.days))
+        let comparable: [SmileCheck] = Array(TrendSet.comparable(checks).reversed())
+        XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.unclear"))
+        XCTAssertEqual(SmileStory.start(comparable)?.id, checks[0].id)
+        XCTAssertTrue(TodayResult<EmptyView>.isOneLine(comparable))
     }
 
     /// Die Vorschau ist klein und hat bei den Beispielen schon den richtigen Ausschnitt.

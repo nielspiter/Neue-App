@@ -137,16 +137,27 @@ struct LipOutline: Shape {
     }
 }
 
-/// Lage zweier Fotos im Schieberegler: das neue wie in jedem Streifen, das frühere so, dass beide Münder aufeinander liegen.
+/// Lage zweier Fotos im Schieberegler und untereinander auf „Heute“: das neue wie in jedem Streifen, das frühere so, dass beide Münder aufeinander liegen.
 struct PairPlacement {
     let oldSize: CGSize
     let newSize: CGSize
     let old: CGAffineTransform
     let new: CGAffineTransform
 
-    init(old before: SmilePicture, new after: SmilePicture, strip: CGSize) {
-        let oldFrame = StripCrop.frame(image: before.image.size, mouth: before.look.mouth, strip: strip)
-        let newFrame = StripCrop.frame(image: after.image.size, mouth: after.look.mouth, strip: strip)
+    /// - Parameter isClose: Der Mund füllt den Streifen so weit, wie die Zähne ganz zu sehen bleiben (`StripCrop.pairShare`).
+    init(old before: SmilePicture, new after: SmilePicture, strip: CGSize, isClose: Bool = false) {
+        let oldFrame: CGRect, newFrame: CGRect
+        if isClose {
+            let oldMouth: CGRect? = before.look.mouth ?? before.look.lips?.box
+            let newMouth: CGRect? = after.look.mouth ?? after.look.lips?.box
+            let share: CGFloat = min(StripCrop.pairShare(image: before.image.size, mouth: oldMouth, strip: strip),
+                                     StripCrop.pairShare(image: after.image.size, mouth: newMouth, strip: strip))
+            oldFrame = StripCrop.closeFrame(image: before.image.size, mouth: oldMouth, strip: strip, share: share)
+            newFrame = StripCrop.closeFrame(image: after.image.size, mouth: newMouth, strip: strip, share: share)
+        } else {
+            oldFrame = StripCrop.frame(image: before.image.size, mouth: before.look.mouth, strip: strip)
+            newFrame = StripCrop.frame(image: after.image.size, mouth: after.look.mouth, strip: strip)
+        }
         var fit = CGAffineTransform.identity
         var pivot = CGPoint(x: strip.width / 2, y: strip.height / 2)
         if let from = before.look.lips?.placed(in: oldFrame), let to = after.look.lips?.placed(in: newFrame) {
