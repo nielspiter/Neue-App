@@ -31,6 +31,14 @@ struct FilingDraft {
 }
 
 extension FilingDraft {
+    /// Art und Mappe aus der Texterkennung, jede für sich: Eine selbst gewählte Mappe nimmt dem Papier nicht die erkannte Art.
+    mutating func adopt(_ fresh: FilingDraft, touched: Set<String>) {
+        if !touched.contains("kind") { kind = fresh.kind }
+        guard !touched.contains("folder") else { return }
+        folder = fresh.folder
+        folderCertainty = fresh.folderCertainty
+    }
+
     /// Titel mit dem geprüften Namen. Besteht er nur aus den Bausteinen, kommt der Name an seinen Platz; einen selbst
     /// geschriebenen Titel ändert das nicht, der Name steht dann dahinter.
     static func title(_ title: String, adding name: String, parts: [String]) -> String {
@@ -455,11 +463,7 @@ struct FilingView: View {
         let fresh = FilingDraft.make(pageTexts: reading.texts, unsure: reading.unsure, pdf: pdf, pageCount: count, hint: hint, expected: expected)
         guard var d = draft, !isFiled else { return }
         d.pageTexts = reading.texts
-        if !touched.contains("kind") && !touched.contains("folder") {
-            d.kind = fresh.kind
-            d.folder = fresh.folder
-            d.folderCertainty = fresh.folderCertainty
-        }
+        d.adopt(fresh, touched: touched)
         if !touched.contains("deadline") { d.deadline = fresh.deadline }
         if !touched.contains("person") { d.personID = FilingDraft.person(in: whole, people: store.people) }
         var ask: NameQuestion?

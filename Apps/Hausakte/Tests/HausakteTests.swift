@@ -1322,6 +1322,23 @@ final class FolderTruthTests: XCTestCase {
         XCTAssertEqual(FilingDraft.title("", adding: "Nordstern AG", parts: parts), "Nordstern AG")
     }
 
+    /// Mappe gewählt, während die Erkennung noch lief: Die Mappe bleibt, die erkannte Art kommt trotzdem dazu.
+    func testChosenFolderKeepsTheRecognisedKind() {
+        let fresh = FilingDraft.make(pageTexts: ["REISEPASS"], pdf: Data(), pageCount: 1)
+        var draft = FilingDraft.make(pageTexts: [], pdf: Data(), pageCount: 1)
+        draft.folder = .warranty
+        draft.folderCertainty = .manual
+        draft.adopt(fresh, touched: ["folder"])
+        XCTAssertEqual(draft.kind, .passport)
+        XCTAssertEqual(draft.folder, .warranty)
+        XCTAssertEqual(draft.folderCertainty, .manual)
+        draft.kind = .liability
+        draft.adopt(fresh, touched: ["kind", "folder"])
+        XCTAssertEqual(draft.kind, .liability)
+        draft.adopt(fresh, touched: [])
+        XCTAssertEqual(draft.folder, .ids)
+    }
+
     /// „Scannen“ an der Lücke: Die fehlende Art gilt nur, wenn der Text nichts anderes sagt.
     func testScanFromGap() {
         let nav = AppNav()
@@ -2964,6 +2981,17 @@ final class InterruptionTests: XCTestCase {
         }
         XCTAssertEqual(date("Date of birth\nDate of expiry\n14.01.2033"), day(2033, 1, 14), "volle Jahreszahl")
         XCTAssertEqual(date("Date of birth 01.02.1980\nDate of expiry\n14 JAN/JAN 33"), day(2033, 1, 14), "Geburtsdatum steht schon da")
+    }
+
+    /// „12.08.64“ ist ein Geburtstag und nie der 12.08.2064, „31.12.98“ liegt lange zurück.
+    func testShortYearOfLastCenturyIsNotInTheFuture() {
+        let now = day(2026, 12, 14)
+        XCTAssertTrue(DateScan.scan("geboren am 12.08.64", now: now).isEmpty)
+        XCTAssertEqual(DateScan.scan("vertrag vom 31.12.98", now: now).map(\.date), [day(1998, 12, 31)])
+        XCTAssertTrue(DateScan.scan("hu 02/64", allowMonthYearShort: true, now: now).isEmpty)
+        XCTAssertEqual(DateScan.scan("hu 02/27", allowMonthYearShort: true, now: now).map(\.date), [day(2027, 2, 28)])
+        XCTAssertEqual(DateScan.scan("bis 03.03.39", now: now).map(\.date), [day(2039, 3, 3)])
+        XCTAssertNil(date("Gültig bis 31.12.98"))
     }
 
     func testNumberWithUnitIsNoYear() {

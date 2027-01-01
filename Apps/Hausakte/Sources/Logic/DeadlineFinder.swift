@@ -663,6 +663,11 @@ enum DateScan {
             taken.append(m.range)
             out.append(Found(date: date, location: m.range.location, length: m.range.length, hasYear: hasYear, isAmbiguous: ambiguous))
         }
+        /// „39“ ist 2039. Mehr als 30 Jahre voraus gilt kein Papier: „64“ und „98“ liegen im letzten Jahrhundert.
+        func fullYear(_ short: Int) -> Int {
+            let full = 2000 + short
+            return full <= calendar.component(.year, from: now) + 30 ? full : full - 100
+        }
         func each(_ r: NSRegularExpression?, _ body: (NSTextCheckingResult) -> Void) {
             r?.matches(in: folded, range: full).forEach(body)
         }
@@ -670,7 +675,7 @@ enum DateScan {
         each(iso) { m in add(m, make(int(m, 3), int(m, 2), int(m, 1), calendar)) }
         each(numericDMY) { m in
             guard var d = int(m, 1), var mo = int(m, 2), var y = int(m, 3) else { return }
-            if y < 100 { y += 2000 }
+            if y < 100 { y = fullYear(y) }
             if mo > 12 && d <= 12 { swap(&d, &mo) }  // amerikanische Schreibweise 12/31/2027
             let unclear = d <= 12 && mo <= 12 && d != mo && str(m, 0).contains("/") && isEnglish
             add(m, make(d, mo, y, calendar), ambiguous: unclear)
@@ -697,7 +702,7 @@ enum DateScan {
         if allowMonthYearShort {
             each(shortMY) { m in
                 guard let mo = int(m, 1), let y = int(m, 2) else { return }
-                add(m, endOfMonth(mo, 2000 + y, calendar))
+                add(m, endOfMonth(mo, fullYear(y), calendar))
             }
         }
         each(dayMonth) { m in
