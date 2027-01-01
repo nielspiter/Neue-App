@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -10,6 +11,10 @@ struct BlattkundeApp: App {
     @State private var tab = "start"
     /// Gewählte Sprache: Ein Wechsel zeichnet alles sofort neu, auch Bezahlseite, Zustimmung und Einstellungen des Kerns.
     @AppStorage(PlantLanguage.key) private var language = ""
+
+    @MainActor init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
+    }
 
     /// Dienste des Kerns mit allen Texten in der gewählten Sprache (Blattkunde-P6).
     @MainActor private static func services() -> CoreServices {
@@ -34,6 +39,17 @@ struct BlattkundeApp: App {
             }
         }
         .modelContainer(for: [Specimen.self, DoctorCase.self])
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

@@ -43,6 +43,8 @@ struct RootView: View {
     @State private var isReady = !UserDefaults.standard.bool(forKey: "seedDemo")
     /// Heutiger Tag für alle Seiten: Bleibt die App über Nacht offen, springt er mit (sonst stünden gestrige Aufgaben da).
     @State private var today = Date.now
+    /// Schon geplante Mitteilungen behalten ihren Text: Nach einem Sprachwechsel müssen sie neu geplant werden.
+    @AppStorage(PlantLanguage.key) private var language = ""
     /// Beispieldaten nur einmal pro Start anlegen (onAppear kann mehrfach kommen).
     @MainActor private static var didSeed = false
 
@@ -61,6 +63,7 @@ struct RootView: View {
             guard phase == .active else { return }
             refreshDay()
         }
+        .onChange(of: language) { _, _ in refreshDay() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in refreshDay() }
         .fullScreenCover(isPresented: $showScan, onDismiss: offerAfterFirstResult) { plantFlow.modifier(WholeWords()).modifier(SteadyTop()) }
         .fullScreenCover(isPresented: $showDoctor) { doctorFlow.modifier(WholeWords()) }

@@ -1,6 +1,7 @@
 import XCTest
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 @testable import Blattkunde
 
@@ -141,6 +142,11 @@ final class FlowTests: XCTestCase {
         center.state = .sure
         await Watering.refresh(context: context, center: center, defaults: defaults)
         XCTAssertTrue(defaults.bool(forKey: Household.remindersKey))
+    }
+
+    /// Kommt eine Erinnerung, während die App offen ist, zeigt iOS sie nur, wenn die App es ausdrücklich erlaubt.
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
     }
 
     /// Selbst ausgeschaltet bleibt aus; ein „verboten“ aus einer älteren Fassung (nur der Hinweis war gemerkt) wird nachgeholt.
