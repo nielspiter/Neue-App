@@ -14,4 +14,15 @@ final class VerlaengerungTests: XCTestCase {
             XCTAssertTrue(zeile.hasSuffix(T("pay.renews.short")), zeile)
         }
     }
+
+    /// Ohne Netz ist offen, ob es ein Abo gibt: Dann steht nie „kein aktives Abo“ da, und nach „Abbrechen“ gar nichts.
+    func testWiederherstellenOhneNetzBehauptetNichts() {
+        let offen = RestoreNote.failed(.unreachable)
+        XCTAssertNotNil(offen)
+        XCTAssertNotEqual(offen?.text, T("pay.restore.none.message"))
+        XCTAssertNotEqual(offen?.text, "paywall.restore.unreachable", "Text fehlt")
+        XCTAssertEqual(RestoreNote.failed(.notFound)?.text, T("pay.restore.none.message"))
+        XCTAssertNil(RestoreNote.failed(.cancelled))
+        XCTAssertNil(RestoreNote.failed(.restored))
+    }
 }

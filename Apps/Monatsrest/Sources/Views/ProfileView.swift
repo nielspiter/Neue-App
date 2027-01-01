@@ -185,7 +185,10 @@ struct ProfileView: View {
         }
         action(T("premium.manage"), first: core.purchases.hasAccess) { manage = true }
         action(T("premium.restore")) {
-            Task { message = await core.purchases.restore() ? T("premium.restored") : T("pay.restore.none.message") }
+            Task {
+                let outcome = await core.purchases.restorePurchases()
+                message = outcome == .restored ? T("premium.restored") : RestoreNote.failed(outcome)?.text
+            }
         }
         .id("restore")
     }
