@@ -239,6 +239,13 @@ enum Valuation {
         return result
     }
 
+    /// Mehr oder weniger als bezahlt, je Stück. Gerechnet aus dem Preis, wie er groß auf der Kartenseite steht (Cent unter 100 €), und dem
+    /// eingetragenen Kaufpreis: „12,60 €“ und „15,40“ bezahlt sind 2,80 € weniger, nicht 2 €.
+    static func gain(unit: Double, paid: Double) -> Double {
+        let shown = abs(unit) < 100 ? (unit * 100).rounded() / 100 : unit.rounded()
+        return ((shown - paid) * 100).rounded() / 100
+    }
+
     /// Karten hinter dem Zuwachs: mit Preis und Kaufpreis in der Währung der Summe, die wertvollste zuerst.
     static func paidCards(_ cards: [CollectedCard], currency: String) -> [CollectedCard] {
         cards.filter { $0.currencyCode == currency && $0.paidPerPiece > 0 && $0.priceBasis.isProven }

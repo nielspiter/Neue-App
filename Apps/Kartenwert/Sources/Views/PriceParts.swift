@@ -620,7 +620,7 @@ struct GradingSection: View {
                     Text(title(advice.verdict))
                         .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
                         .foregroundStyle(advice.verdict == .worthIt ? KWStyle.gain : KWStyle.fg)
-                    let sum = T("grading.sum", money(card.gradedPrice, currency: card.currencyCode), valueText(raw, currency: card.currencyCode),
+                    let sum = T("grading.sum", valueText(card.gradedPrice, currency: card.currencyCode), valueText(raw, currency: card.currencyCode),
                                 money(gradingCost, currency: card.currencyCode), signedMoney(advice.netGain, currency: card.currencyCode))
                     text(sum)
                     text(T("grading.limits"))

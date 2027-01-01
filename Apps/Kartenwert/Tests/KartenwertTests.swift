@@ -417,6 +417,14 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(Valuation.history([card]).isEmpty)
     }
 
+    /// Kartenseite: Preis und Kaufpreis stehen mit Cent da, also stimmt auch der Unterschied auf den Cent.
+    func testGainOnTheCardPageMatchesTheAmountsAboveIt() {
+        XCTAssertEqual(Valuation.gain(unit: 12.6, paid: 15.4), -2.8, accuracy: 0.0001)
+        XCTAssertEqual(Valuation.gain(unit: 9.9, paid: 10.4), -0.5, accuracy: 0.0001)
+        XCTAssertEqual(Valuation.gain(unit: 145.6, paid: 99), 47, accuracy: 0.0001, "Ab 100 € steht der Preis ohne Cent da")
+        XCTAssertEqual(Valuation.gain(unit: 20, paid: 20), 0)
+    }
+
     /// Anfang plus Zuwachs ergibt den heutigen Betrag, auch nach dem Runden.
     func testShownGainMatchesTheShownAmounts() {
         XCTAssertEqual(shownAmount(45.6), 46)

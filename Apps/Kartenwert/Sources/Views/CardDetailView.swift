@@ -312,7 +312,7 @@ struct CardDetailView: View {
                 save()
             }
             if card.purchasePrice > 0, let unit = card.priceBasis.unit {
-                let gain = shownAmount(unit) - shownAmount(card.purchasePrice)
+                let gain = Valuation.gain(unit: unit, paid: card.purchasePrice)
                 Text(T(gain >= 0 ? "detail.gain" : "detail.loss", valueText(abs(gain), currency: card.currencyCode)))
                     .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
                     .foregroundStyle(gain > 0 ? KWStyle.gain : KWStyle.mute)
