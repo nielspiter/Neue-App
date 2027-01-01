@@ -176,9 +176,9 @@
 "core.capture.loadFailed" = "This photo could not be loaded. Please choose another one.";
 "core.error.server" = "The service is having trouble right now. It's not your fault, please try again in a moment.";
 "core.error.consentMissing" = "No photo is sent without your consent. Agree to the analysis to continue.";
-"core.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"core.paywall.unavailable" = "Prices couldn't be loaded right now. Check your internet connection.";
 "core.paywall.pending.message" = "As soon as the purchase is approved, Zapuno Full becomes active automatically.";
-"core.paywall.calm.free" = "Without a subscription you keep %d free analyses.";
+"core.paywall.calm.free" = "Without a purchase you keep %d free analyses.";
 "core.paywall.col.premium" = "Zapuno Full";
 "core.settings.cancel.help" = "You can cancel any time directly with Apple. The line above opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, Zapuno Full stays active until the end of the paid period.";
 "core.paywall.calm.cancel" = "You can cancel the yearly plan directly with Apple at any time.";

@@ -176,9 +176,9 @@
 "core.capture.loadFailed" = "Cette photo n'a pas pu être chargée. Choisissez-en une autre.";
 "core.error.server" = "Le service rencontre un problème en ce moment. Vous n'y êtes pour rien, réessayez dans un instant.";
 "core.error.consentMissing" = "Aucune photo n'est envoyée sans votre consentement. Acceptez l'analyse pour continuer.";
-"core.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
+"core.paywall.unavailable" = "Les prix n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "core.paywall.pending.message" = "Dès que l'achat est approuvé, Zapuno Complet s'active automatiquement.";
-"core.paywall.calm.free" = "Sans abonnement, il vous reste %d analyses gratuites.";
+"core.paywall.calm.free" = "Sans achat, il vous reste %d analyses gratuites.";
 "core.paywall.col.premium" = "Zapuno Complet";
 "core.settings.cancel.help" = "Vous pouvez résilier à tout moment directement auprès d’Apple. La ligne ci-dessus ouvre la bonne page. Autre chemin : Réglages de l’iPhone, votre nom, Abonnements. Après la résiliation, Zapuno Complet reste actif jusqu’à la fin de la période payée.";
 "core.paywall.calm.cancel" = "L’abonnement annuel se résilie à tout moment directement auprès d’Apple.";
