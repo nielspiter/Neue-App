@@ -7,15 +7,49 @@ import PhotoCore
 
 /// Wo die Stelle liegt, wie breit die Felder sind und was als Titel steht. Reine Rechnung, ohne Oberfläche.
 enum LotRechnung {
-    /// So weit bleibt die Mitte der Marke vom Rand des Fotos weg: Der Ring ist immer ganz zu sehen.
+    /// So weit bleibt die Stelle vom Rand des Fotos weg: Punkt und Linie sind immer ganz zu sehen.
     static let inset: CGFloat = 20
 
-    /// Mitte der Marke im Foto.
+    /// Die Stelle im Foto.
     static func point(_ spot: PhotoSpot, image: CGSize, frame: CGSize, anchor: CGPoint) -> CGPoint {
         let place: CGPoint = SpotMap.position(spot, image: image, frame: frame, anchor: anchor)
         let x: CGFloat = min(max(place.x, inset), max(frame.width - inset, inset))
         let y: CGFloat = min(max(place.y, inset), max(frame.height - inset, inset))
         return CGPoint(x: x, y: y)
+    }
+
+    /// Platz der Fahne: schräg neben der Stelle, zur Seite mit mehr Platz und lieber darunter, damit der Gegenstand frei bleibt. Sie liegt ganz
+    /// im Foto und weder sie noch ihre Linie berührt Uhr, Raumknopf oder Schild (`blocked`). `nil`, wenn nirgends Platz ist.
+    static func flag(_ point: CGPoint, size: CGSize, frame: CGSize, blocked: [CGRect]) -> CGRect? {
+        let inward: CGFloat = point.x <= frame.width / 2 + 1 ? 1 : -1
+        let away: CGFloat = max(frame.width * 0.14, 40)
+        var wanted: [CGRect] = []
+        for side in [inward, -inward] {
+            for share in [CGFloat(1), 0.75, 0.5, 1.4] {
+                for drop in [CGFloat(30), -30, 0, 60, -60] {
+                    let near: CGFloat = point.x + side * away * share
+                    let x: CGFloat = side > 0 ? near : near - size.width
+                    wanted.append(CGRect(x: x, y: point.y + drop - size.height / 2, width: size.width, height: size.height))
+                }
+            }
+        }
+        wanted += PreisAnordnung.candidates(point, size: size)
+        let field: CGRect = CGRect(origin: .zero, size: frame).insetBy(dx: 8, dy: 8)
+        return wanted.first { (rect: CGRect) -> Bool in
+            guard field.contains(rect) else { return false }
+            let wide: CGRect = rect.insetBy(dx: -6, dy: -6)
+            return !blocked.contains { (area: CGRect) -> Bool in
+                if area.intersects(wide) { return true }
+                // Liegt die Stelle selbst dort (etwa unter der Uhr), lässt sich die Linie nicht vermeiden.
+                let isInside: Bool = area.insetBy(dx: -4, dy: -4).contains(point)
+                return !isInside && PreisAnordnung.hits(area, from: point, to: lineEnd(rect, point))
+            }
+        }
+    }
+
+    /// Ende der Linie, ein Stück unter der Fahne.
+    static func lineEnd(_ rect: CGRect, _ point: CGPoint) -> CGPoint {
+        PreisAnordnung.nearest(rect.insetBy(dx: min(12, rect.width / 2), dy: min(12, rect.height / 2)), to: point)
     }
 
     /// Nennt ein langer Schritt zwei Dinge, steht das erste als Titel und das zweite als „Dazu gehört: …“ darunter. Kurze Namen und solche,
@@ -57,51 +91,179 @@ enum LotRechnung {
     }
 }
 
-/// Eine Zeile: was am Ende vom Budget bleibt. Leise der Rahmen, kräftig die Zahl.
-struct EndeZeile: Equatable {
-    var quiet = ""
-    var strong = ""
-    var isOver = false
+/// Ein Wort für die Fahne im Foto: der Gegenstand des Schritts, wenn sein Name ihn eindeutig nennt.
+enum LotWort {
+    /// Ohne eindeutiges Wort steht dort, welcher Schritt es ist.
+    static func text(_ change: InteriorProposal.Change, index: Int, count: Int, isNext: Bool) -> String {
+        thing(change) ?? (isNext ? T("mark.next") : T("start.step", index + 1, count))
+    }
 
-    init(_ stand: BudgetStand) {
-        if let over = stand.restLine, stand.isOver {
-            strong = over
-            isOver = true
-        } else if let left = stand.leftText {
-            quiet = T("start.left")
-            strong = T("start.left.of", left, stand.budget.euro)
-        } else if stand.budget > 0 {
-            // Genau aufgebraucht: Was bezahlt ist, sagt hier mehr als „0 €“.
-            strong = stand.paidLine
-        } else {
-            let planned: String = stand.plannedLine ?? ""
-            quiet = stand.paid > 0 ? stand.paidLine + (planned.isEmpty ? "" : ",") : ""
-            strong = planned
+    static func thing(_ change: InteriorProposal.Change) -> String? {
+        let title: String = change.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !title.isEmpty, title.count <= 16 { return title }
+        let head: String = self.head(title)
+        func has(_ parts: [String]) -> Bool { parts.contains { head.contains($0) } }
+        switch change.kind {
+        case "paint":
+            return has(wall) ? T("mark.wall") : nil
+        case "textile":
+            if has(Musterstueck.curtain) { return has(rod) ? nil : T("mark.curtain") }
+            return has([whole(PlanKind.rug.title)]) ? PlanKind.rug.title : nil
+        case "furniture":
+            if has(Musterstueck.table) { return PlanKind.coffee.title }
+            let pieces: [PlanKind] = [.sofa, .armchair, .dresser, .wardrobe, .shelf]
+            let named: [PlanKind] = pieces.filter { has([whole($0.title)]) }
+            return named.count == 1 ? named[0].title : nil
+        case "light":
+            return has(lamp) ? T("mark.lamp") : nil
+        case "plants":
+            return has(Musterstueck.plant) ? PlanKind.plant.title : nil
+        default:
+            return nil
         }
     }
 
-    var isEmpty: Bool { quiet.isEmpty && strong.isEmpty }
+    /// Der Anfang des Namens bis zum ersten „neben“, „statt“, „für“ …: Was danach kommt, ist ein anderer Gegenstand.
+    private static func head(_ title: String) -> String {
+        let words: [String] = Musterstueck.plain(title).split { !$0.isLetter }.map(String.init)
+        return " " + words.prefix(while: { !relations.contains($0) }).joined(separator: " ") + " "
+    }
+
+    private static func whole(_ text: String) -> String { " " + Musterstueck.plain(text) + " " }
+
+    // Wörter in allen acht Sprachen, klein und ohne Akzente.
+    private static let wall = [" wand ", " wande ", " wall ", " walls ", " mur ", " murs ", " pared ", " paredes ", " parete ", " pareti ", " parede ",
+                               " muur ", " muren ", " sciane ", " sciana ", " sciany "]
+    private static let lamp = ["leuchte", "lamp", "suspension", "luminaire", "candeeiro"]
+    private static let rod = ["stange", " rod", "tringle", "barra", "baston", "varao", "roede", "karnisz"]
+    private static let relations: Set<String> = [
+        "neben", "am", "an", "auf", "vor", "hinter", "uber", "unter", "fur", "statt", "zum", "zur", "in", "mit", "bei",
+        "beside", "near", "behind", "above", "below", "under", "over", "for", "with", "instead", "next", "at", "on",
+        "cote", "derriere", "devant", "pour", "sous", "sur", "avec", "pres", "place",
+        "junto", "detras", "delante", "para", "sobre", "bajo", "con", "lugar",
+        "accanto", "dietro", "davanti", "per", "sopra", "sotto", "posto",
+        "atras", "perto", "sob", "com", "em", "vez",
+        "naast", "achter", "voor", "boven", "onder", "met", "op", "plaats",
+        "obok", "za", "przed", "nad", "pod", "dla", "przy", "z", "na", "zamiast"
+    ]
 }
 
-struct EndeText: View {
-    let line: EndeZeile
+/// Ein beschrifteter Betrag: wofür, wie viel und was dazu zu wissen ist.
+struct GeldAngabe: Equatable {
+    var label: String
+    var value: String
+    var note = ""
+
+    /// Was der gewählte Schritt kostet oder gekostet hat.
+    init(step change: InteriorProposal.Change) {
+        label = T("start.cost")
+        value = change.paid?.euro ?? change.priceText
+        note = change.paid != nil ? T("start.cost.paid") : (change.high > 0 ? T("start.cost.estimated") : "")
+    }
+
+    /// Was am Ende, nach allen Schritten, vom Budget bleibt. `nil` über dem Budget (das sagt `overLine`) und wenn es nichts
+    /// zu sagen gibt.
+    init?(rest stand: BudgetStand) {
+        if stand.isOver { return nil }
+        if let left = stand.leftText {
+            self.init(label: T("start.left"), value: left, note: T("start.left.of", stand.budget.euro))
+        } else if stand.budget > 0 {
+            // Genau aufgebraucht: Was bezahlt ist, sagt hier mehr als „0 €“.
+            self.init(label: T("step.paid"), value: stand.paid.euro, note: T("start.left.of", stand.budget.euro))
+        } else if let open = stand.openText {
+            self.init(label: T("start.planned"), value: open, note: stand.paid > 0 ? T("money.paid.sum", stand.paid.euro) : "")
+        } else if stand.paid > 0 {
+            self.init(label: T("step.paid"), value: stand.paid.euro)
+        } else {
+            return nil
+        }
+    }
+
+    private init(label: String, value: String, note: String = "") {
+        self.label = label
+        self.value = value
+        self.note = note
+    }
+
+    /// „Alle Schritte: mind. 30 € über dem Budget von 400 €“.
+    static func overLine(_ stand: BudgetStand) -> String? {
+        stand.overText.map { T("start.over.line", $0, stand.budget.euro) }
+    }
+}
+
+/// Alles Geld in einem Kasten: links, was dieser Schritt kostet, rechts, was am Ende vom Budget bleibt. Reicht es nicht, steht darunter,
+/// um wie viel und von welchem Budget, mit dem Weg zu den Preisen aller Schritte.
+struct GeldKasten: View {
+    let step: GeldAngabe?
+    let rest: GeldAngabe?
+    let over: String?
+    let onOver: () -> Void
 
     var body: some View {
-        let gap: String = line.quiet.isEmpty || line.strong.isEmpty ? "" : " "
-        let quiet: Text = Text(line.quiet + gap).font(Grundriss.body).foregroundColor(Grundriss.mute)
-        let strong: Text = Text(line.strong).font(Grundriss.strong).foregroundColor(line.isOver ? Grundriss.warn : Grundriss.ink)
-        (quiet + strong)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        if step != nil || rest != nil || over != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                if step != nil || rest != nil {
+                    ViewThatFits(in: .horizontal) {
+                        beside
+                        VStack(alignment: .leading, spacing: 10) {
+                            if let step { column(step, isOneLine: false) }
+                            if let rest { column(rest, isOneLine: false) }
+                        }
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                }
+                if let over {
+                    if step != nil { line.frame(height: 1).padding(.horizontal, 14) }
+                    UeberBudget(line: over, action: onOver)
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card))
+        }
+    }
+
+    private var line: some View { Rectangle().fill(Grundriss.later).accessibilityHidden(true) }
+
+    private var beside: some View {
+        HStack(alignment: .top, spacing: 16) {
+            if let step {
+                if rest == nil { row(step) } else { column(step, isOneLine: true).frame(maxWidth: .infinity, alignment: .leading) }
+            }
+            if step != nil, rest != nil { line.frame(width: 1) }
+            if let rest { column(rest, isOneLine: true) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Steht der Schritt allein (über dem Budget), genügt eine Zeile: Der Platz gehört dem Hinweis darunter.
+    private func row(_ item: GeldAngabe) -> some View {
+        let words: String = [item.label, item.note].filter { !$0.isEmpty }.joined(separator: ", ")
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(words).font(Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(1).fixedSize()
+            Spacer(minLength: 0)
+            Text(item.value).font(Grundriss.strong).foregroundStyle(Grundriss.ink).lineLimit(1).fixedSize()
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func column(_ item: GeldAngabe, isOneLine: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(item.label).font(Grundriss.small).foregroundStyle(Grundriss.mute)
+            Text(item.value).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+            if !item.note.isEmpty { Text(item.note).font(Grundriss.small).foregroundStyle(Grundriss.mute) }
+        }
+        .lineLimit(isOneLine ? 1 : nil)
+        .fixedSize(horizontal: isOneLine, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
 /// Name des Schritts, groß und immer in ganzen Wörtern. Mit Pfeil, wenn Antippen die Einzelheiten öffnet.
 struct SchrittName: View {
     let title: String
-    /// Preis des Schritts.
-    var note: String?
     var hasArrow = false
     var isTight = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -122,7 +284,6 @@ struct SchrittName: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(parts.first).font(.custom(Grundriss.strongFont, fixedSize: size)).tracking(-0.5)
                 if let rest = parts.rest { Text(T("start.with", rest)).font(Grundriss.body) }
-                if let note { Text(note).font(Grundriss.strong) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -148,6 +309,10 @@ struct RaumMitLot: View {
     var onPhoto: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.uhrHoehe) private var clock
+    // Schriftgrößen zum Ausmessen von Raumknopf, Schild und Fahne.
+    @ScaledMetric(relativeTo: .body) private var pillUnit: CGFloat = 17
+    @ScaledMetric(relativeTo: .footnote) private var signUnit: CGFloat = 13
+    @ScaledMetric(relativeTo: .subheadline) private var flagUnit: CGFloat = 15
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var bar: CGFloat { isLarge ? 14 : 8 }
@@ -159,18 +324,20 @@ struct RaumMitLot: View {
             .frame(height: height)
     }
 
-    /// Lage der gewählten Stelle: der Ausschnitt des Fotos und die Marke darin. `nil` ohne Foto oder ohne Stelle.
+    /// Lage der gewählten Stelle: der Ausschnitt des Fotos, die Stelle darin und was auf ihrer Fahne steht. `nil` ohne Foto oder ohne Stelle.
     private struct Ziel {
         let anchor: CGPoint
         let point: CGPoint
         let isDone: Bool
+        let text: String
     }
 
     private func ziel(_ changes: [InteriorProposal.Change], image: UIImage?, frame: CGSize) -> Ziel? {
         guard let image, let selected, changes.indices.contains(selected), let spot = changes[selected].spot, spot.isVisible else { return nil }
         let anchor: CGPoint = SpotMap.anchor(showing: spot, image: image.size, frame: frame, inset: 44)
         let point: CGPoint = LotRechnung.point(spot, image: image.size, frame: frame, anchor: anchor)
-        return Ziel(anchor: anchor, point: point, isDone: room.done.contains(selected))
+        let text: String = LotWort.text(changes[selected], index: selected, count: changes.count, isNext: selected == room.nextIndex)
+        return Ziel(anchor: anchor, point: point, isDone: room.done.contains(selected), text: text)
     }
 
     private func block(_ width: CGFloat) -> some View {
@@ -188,7 +355,7 @@ struct RaumMitLot: View {
                         .padding(.top, Self.gap)
                 }
             }
-            if let ziel { LotMarke(isDone: ziel.isDone).position(ziel.point) }
+            if let ziel { mark(ziel, frame: frame) }
             pill(ziel?.point, width: width)
         }
         .frame(width: width, height: height, alignment: .topLeading)
@@ -211,7 +378,7 @@ struct RaumMitLot: View {
             let isRight: Bool = (point?.x ?? width) < width / 2
             let free: CGFloat = point.map { isRight ? width - $0.x : $0.x } ?? width
             signLabel(text)
-                .frame(maxWidth: max(free - Grundriss.gutter - LotMarke.size / 2 - 6, 80), alignment: isRight ? .trailing : .leading)
+                .frame(maxWidth: max(free - Grundriss.gutter - LotMarke.clear - 6, 80), alignment: isRight ? .trailing : .leading)
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.bottom, 14)
                 .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
@@ -225,13 +392,48 @@ struct RaumMitLot: View {
 
     /// Name des Raums. Liegt die Stelle links oben, rückt er nach rechts und lässt sie frei.
     private func pill(_ point: CGPoint?, width: CGFloat) -> some View {
-        let isHigh: Bool = point.map { $0.y < clock + UnterUhr.roomy(clock) + PremiumMetrics.tapTarget + LotMarke.size / 2 + 4 } ?? false
+        let isHigh: Bool = point.map { $0.y < clock + UnterUhr.roomy(clock) + PremiumMetrics.tapTarget + LotMarke.clear + 4 } ?? false
         let x: CGFloat = point?.x ?? width
         let isRight: Bool = isHigh && x < width / 2
-        let most: CGFloat = isHigh ? max(x, width - x) - LotMarke.size / 2 : width
+        let most: CGFloat = isHigh ? max(x, width - x) - LotMarke.clear : width
         return FotoPille(title: room.name, hint: T("ideas.open"), id: "ideas.active", gap: UnterUhr.roomy(clock), action: onOpen)
             .frame(maxWidth: max(most, 120), alignment: isRight ? .trailing : .leading)
             .frame(width: width, alignment: isRight ? .trailing : .leading)
+    }
+
+    // MARK: Fahne
+
+    private func mark(_ ziel: Ziel, frame: CGSize) -> some View {
+        let wanted: CGFloat = min(flagUnit, 22)
+        let most: CGFloat = frame.width * 0.56
+        let size: CGFloat = LotMarke.fitting(ziel.text, wanted: wanted, isDone: ziel.isDone, width: most)
+        let box: CGSize = LotMarke.box(ziel.text, size: size, isDone: ziel.isDone, width: most)
+        let rect: CGRect? = LotRechnung.flag(ziel.point, size: box, frame: frame, blocked: blocked(ziel.point, frame: frame))
+        return LotMarke(text: ziel.text, isDone: ziel.isDone, point: ziel.point, rect: rect, size: size)
+            .frame(width: frame.width, height: frame.height)
+    }
+
+    /// Uhrzeile, Raumknopf und Schild, so groß wie in `pill` und `sign`.
+    private func blocked(_ point: CGPoint, frame: CGSize) -> [CGRect] {
+        let top: CGFloat = clock + UnterUhr.roomy(clock)
+        let isHigh: Bool = point.y < top + PremiumMetrics.tapTarget + LotMarke.clear + 4
+        let isPillRight: Bool = isHigh && point.x < frame.width / 2
+        let most: CGFloat = isHigh ? max(point.x, frame.width - point.x) - LotMarke.clear : frame.width
+        let name: CGFloat = LotRechnung.width(room.name, size: min(pillUnit, 28)) + 52
+        let pillWidth: CGFloat = min(name, max(most, 120) - Grundriss.gutter * 2)
+        let pillX: CGFloat = isPillRight ? frame.width - Grundriss.gutter - pillWidth : Grundriss.gutter
+        var areas: [CGRect] = [CGRect(x: 0, y: 0, width: frame.width, height: clock),
+                               CGRect(x: pillX, y: top, width: pillWidth, height: PremiumMetrics.tapTarget)]
+        if let text = RoomHero.sign(for: room) {
+            let isRight: Bool = point.x < frame.width / 2
+            let free: CGFloat = isRight ? frame.width - point.x : point.x
+            let full: CGFloat = LotRechnung.width(text, size: min(signUnit, 17)) + (onPhoto == nil ? 22 : 56)
+            let width: CGFloat = min(full, max(free - Grundriss.gutter - LotMarke.clear - 6, 80))
+            let x: CGFloat = isRight ? frame.width - Grundriss.gutter - width : Grundriss.gutter
+            let height: CGFloat = 14 + 46
+            areas.append(CGRect(x: x, y: frame.height - height, width: width, height: height))
+        }
+        return areas
     }
 }
 
@@ -322,7 +524,7 @@ private struct TippForm: Shape {
     }
 }
 
-/// Über dem Budget: Betrag in Textgröße mit Warnzeichen, darunter der Weg zu den Preisen aller Schritte.
+/// Über dem Budget, unterer Teil von `GeldKasten`: um wie viel und von welchem Budget, mit Warnzeichen; darunter der Weg zu den Preisen aller Schritte.
 struct UeberBudget: View {
     let line: String
     let action: () -> Void
@@ -343,7 +545,6 @@ struct UeberBudget: View {
             .font(.system(size: 16, weight: .semibold))
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -352,19 +553,63 @@ struct UeberBudget: View {
     }
 }
 
-/// Ring genau an der Stelle des gewählten Schritts, in der Farbe seines Felds, mit Saum: auf hellen und dunklen Fotos zu sehen.
+/// Kleine Fahne mit dem Namen des Gegenstands, daneben statt darauf. Eine feine Linie führt zu einem Punkt genau an der Stelle. Schwarz heißt
+/// jetzt dran, Blau mit Haken erledigt, wie in der Schrittleiste. Sie ist kein Knopf; der weiße Saum hebt sie von dunklen Fotos ab.
 struct LotMarke: View {
-    static let size: CGFloat = 32
-    var isDone = false
+    /// So viel bleibt um die Stelle frei von Raumknopf und Schild.
+    static let clear: CGFloat = 16
+    private static let inset: CGFloat = 11
+    private static let sign: CGFloat = 1.1
+
+    let text: String
+    let isDone: Bool
+    let point: CGPoint
+    /// Platz der Fahne; ohne Platz bleibt der Punkt, der Name steht groß unter dem Foto.
+    let rect: CGRect?
+    let size: CGFloat
+
+    /// Breite des Hakens mit seinem Abstand.
+    private static func extra(_ size: CGFloat, isDone: Bool) -> CGFloat { isDone ? size * sign + 5 : 0 }
+
+    /// Schriftgröße, in der das Wort in eine Zeile der Breite passt.
+    static func fitting(_ text: String, wanted: CGFloat, isDone: Bool, width: CGFloat) -> CGFloat {
+        let room: CGFloat = width - inset * 2 - extra(wanted, isDone: isDone)
+        let full: CGFloat = LotRechnung.width(text, size: wanted) * 1.06
+        return full > room ? max(wanted * room / full, 13) : wanted
+    }
+
+    static func box(_ text: String, size: CGFloat, isDone: Bool, width: CGFloat) -> CGSize {
+        let full: CGFloat = LotRechnung.width(text, size: size) * 1.06 + inset * 2 + extra(size, isDone: isDone)
+        return CGSize(width: min(full.rounded(.up), width), height: (size + 14).rounded(.up))
+    }
 
     var body: some View {
-        let color: Color = isDone ? Grundriss.done : Grundriss.ink
-        let rim: Color = isDone ? Grundriss.onDone : Grundriss.onInk
-        Circle().fill(rim)
-            .overlay(Circle().strokeBorder(color, lineWidth: 6).padding(3))
-            .frame(width: Self.size, height: Self.size)
-            .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        let fill: Color = isDone ? Grundriss.done : Color(hex: Grundriss.inkHex)
+        ZStack {
+            if let rect { StellenStrich(from: point, to: LotRechnung.lineEnd(rect, point)) }
+            Circle().fill(Color(hex: Grundriss.inkHex))
+                .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
+                .frame(width: 10, height: 10)
+                .position(point)
+            if let rect { flag(fill, rect) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func flag(_ fill: Color, _ rect: CGRect) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return HStack(spacing: 5) {
+            if isDone {
+                Image(systemName: "checkmark").font(.system(size: size * 0.8, weight: .bold)).frame(width: size * Self.sign)
+            }
+            Text(text).font(.custom(Grundriss.strongFont, fixedSize: size)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, Self.inset)
+        .frame(width: rect.width, height: rect.height)
+        .background(shape.fill(fill))
+        .overlay(shape.strokeBorder(Color.white, lineWidth: 1.5))
+        .position(x: rect.midX, y: rect.midY)
     }
 }

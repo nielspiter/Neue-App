@@ -29,8 +29,7 @@ final class LotTests: XCTestCase {
                 let point = LotRechnung.point(spot, image: photo, frame: frame, anchor: anchor)
                 XCTAssertLessThanOrEqual(abs(point.x - exact.x), LotRechnung.inset + 0.001)
                 XCTAssertLessThanOrEqual(abs(point.y - exact.y), LotRechnung.inset + 0.001)
-                let half: CGFloat = LotMarke.size / 2
-                XCTAssertTrue(CGRect(origin: .zero, size: frame).insetBy(dx: half, dy: half).contains(point), "ganz im Foto")
+                XCTAssertTrue(CGRect(origin: .zero, size: frame).insetBy(dx: 12, dy: 12).contains(point), "ganz im Foto")
             }
         }
     }
@@ -75,23 +74,71 @@ final class LotTests: XCTestCase {
         XCTAssertLessThanOrEqual(LotRechnung.width(long, size: size), 307)
     }
 
-    func testClosingLineSaysWhatIsLeft() throws {
+    /// Die Fahne steht neben ihrer Stelle, ganz im Foto und frei von Raumknopf und „Vor dem Start“, wo immer die Stelle liegt.
+    func testFlagStaysClearOfTheControls() throws {
+        let se = CGSize(width: 375, height: 250)
+        for (frame, clock) in [(air, CGFloat(59)), (se, CGFloat(20))] {
+            let blocked = [CGRect(x: 0, y: 0, width: frame.width, height: clock),
+                           CGRect(x: 20, y: clock + 3, width: 160, height: 44),
+                           CGRect(x: 20, y: frame.height - 60, width: 141, height: 60)]
+            for text in ["Couchtisch", "Nächster Schritt", "Mesa de centro"] {
+                let size = LotMarke.box(text, size: 15, isDone: false, width: frame.width * 0.56)
+                for (x, y) in [(50, 75), (66, 23), (11, 42), (56, 43), (83, 56), (97, 60)] {
+                    let spot = PhotoSpot(x: x, y: y)
+                    let anchor = SpotMap.anchor(showing: spot, image: photo, frame: frame, inset: 44)
+                    let point = LotRechnung.point(spot, image: photo, frame: frame, anchor: anchor)
+                    let rect = try XCTUnwrap(LotRechnung.flag(point, size: size, frame: frame, blocked: blocked), "\(text) \(x) \(y)")
+                    XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(rect))
+                    XCTAssertFalse(blocked.contains { $0.intersects(rect) })
+                    XCTAssertFalse(rect.insetBy(dx: -8, dy: -4).contains(point), "verdeckt die Stelle nicht")
+                }
+            }
+        }
+    }
+
+    /// Auf der Fahne steht der Gegenstand, nie einer, der nur zur Ortsangabe gehört; sonst, welcher Schritt es ist.
+    func testFlagNamesTheThing() throws {
         let list = try changes()
-        let normal = EndeZeile(BudgetStand(changes: list, done: [0, 1], budget: 800))
-        XCTAssertEqual(normal.quiet, T("start.left"))
-        XCTAssertEqual(normal.strong, T("start.left.of", T("money.atLeast", 100.euro), 800.euro))
-        XCTAssertFalse(normal.isOver)
-        let stand = BudgetStand(changes: list, done: [0, 1], budget: 400)
-        let over = EndeZeile(stand)
-        XCTAssertTrue(over.isOver)
-        XCTAssertEqual(over.strong, stand.restLine)
-        XCTAssertTrue(over.strong.contains(T("money.over")))
-        let exact = EndeZeile(BudgetStand(changes: list, done: [0, 1], budget: 700))
-        XCTAssertEqual(exact.strong, T("money.paid.of", 160.euro, 700.euro))
-        let free = EndeZeile(BudgetStand(changes: list, done: [0, 1], budget: 0))
-        XCTAssertFalse(free.isEmpty)
-        XCTAssertTrue(free.strong.contains(T("money.planned")))
-        XCTAssertTrue(EndeZeile(BudgetStand(changes: [], done: [], budget: 0)).isEmpty)
+        let words = list.map { LotWort.thing($0) }
+        XCTAssertEqual(words, [T("mark.wall"), T("mark.curtain"), PlanKind.coffee.title, T("mark.lamp"), PlanKind.plant.title])
+        var other = list[2]
+        other.title = "Schmaler Hocker neben dem Couchtisch"
+        XCTAssertNil(LotWort.thing(other))
+        XCTAssertEqual(LotWort.text(other, index: 2, count: 5, isNext: true), T("mark.next"))
+        XCTAssertEqual(LotWort.text(other, index: 3, count: 5, isNext: false), T("start.step", 4, 5))
+        other.title = "Beistelltisch"
+        XCTAssertEqual(LotWort.thing(other), "Beistelltisch")
+    }
+
+    func testMoneyIsLabelled() throws {
+        let list = try changes()
+        let open = GeldAngabe(step: list[2])
+        XCTAssertEqual(open.label, T("start.cost"))
+        XCTAssertEqual(open.value, list[2].priceText)
+        XCTAssertEqual(open.note, T("start.cost.estimated"))
+        XCTAssertEqual(GeldAngabe(step: list[0]).value, 85.euro)
+        XCTAssertEqual(GeldAngabe(step: list[0]).note, T("start.cost.paid"))
+
+        let normal = BudgetStand(changes: list, done: [0, 1], budget: 800)
+        let rest = try XCTUnwrap(GeldAngabe(rest: normal))
+        XCTAssertEqual(rest.label, T("start.left"))
+        XCTAssertEqual(rest.value, T("money.atLeast", 100.euro))
+        XCTAssertEqual(rest.note, T("start.left.of", 800.euro))
+        XCTAssertNil(GeldAngabe.overLine(normal))
+
+        let over = BudgetStand(changes: list, done: [0, 1], budget: 400)
+        XCTAssertNil(GeldAngabe(rest: over), "steht im Hinweis")
+        let line = try XCTUnwrap(GeldAngabe.overLine(over))
+        XCTAssertTrue(line.contains(try XCTUnwrap(over.overText)), "um wie viel")
+        XCTAssertTrue(line.contains(400.euro), "von welchem Budget")
+
+        let exact = try XCTUnwrap(GeldAngabe(rest: BudgetStand(changes: list, done: [0, 1], budget: 700)))
+        XCTAssertEqual(exact.label, T("step.paid"))
+        XCTAssertEqual(exact.value, 160.euro)
+        let free = try XCTUnwrap(GeldAngabe(rest: BudgetStand(changes: list, done: [0, 1], budget: 0)))
+        XCTAssertEqual(free.label, T("start.planned"))
+        XCTAssertEqual(free.note, T("money.paid.sum", 160.euro))
+        XCTAssertNil(GeldAngabe(rest: BudgetStand(changes: [], done: [], budget: 0)))
     }
 
     #if DEBUG

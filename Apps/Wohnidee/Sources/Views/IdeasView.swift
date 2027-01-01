@@ -122,7 +122,7 @@ struct IdeasView: View {
     // MARK: Raum in Arbeit, neue Gestaltung
 
     /// Das ganze Zimmer mit einer Stelle. Davon getrennt die Schrittleiste, darunter, wie viele Schritte erledigt sind,
-    /// Name und Preis des gewählten, was am Ende bleibt, ein Knopf.
+    /// Name des gewählten, sein Preis und was am Ende bleibt in einem Kasten, ein Knopf.
     private func workingBold(_ room: SavedRoom) -> some View {
         let focus: Int? = Self.focus(room, picked: picked)
         let changes: [InteriorProposal.Change] = room.proposal?.changes ?? []
@@ -143,7 +143,7 @@ struct IdeasView: View {
                         .accessibilityHidden(true)
                 }
                 stepBold(room, changes, focus)
-                if room.stepCount > 0 { ending(room) }
+                if room.stepCount > 0 { money(room, changes, focus) }
                 if isLarge, canAddProgress(room) {
                     Hairline().padding(.top, 14)
                     progressRow(room)
@@ -162,12 +162,11 @@ struct IdeasView: View {
     private func stepBold(_ room: SavedRoom, _ changes: [InteriorProposal.Change], _ focus: Int?) -> some View {
         if let focus, changes.indices.contains(focus) {
             let change = changes[focus]
-            let price: String = change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText
             Button { viewing = StepTarget(room: room, index: focus) } label: {
-                SchrittName(title: change.title, note: price, hasArrow: true, isTight: isTight)
+                SchrittName(title: change.title, hasArrow: true, isTight: isTight)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(change.title + ", " + price)
+            .accessibilityLabel(change.title)
             .accessibilityHint(change.isPurchase ? T("step.view") : T("step.view.free"))
             .accessibilityIdentifier("ideas.view")
         } else if changes.isEmpty {
@@ -181,13 +180,12 @@ struct IdeasView: View {
         }
     }
 
-    @ViewBuilder private func ending(_ room: SavedRoom) -> some View {
-        let line = EndeZeile(room.budgetStand)
-        if line.isOver {
-            UeberBudget(line: line.strong) { onOpen(room) }.padding(.top, isTight ? 8 : 14)
-        } else if !line.isEmpty {
-            EndeText(line: line).padding(.top, isTight ? 8 : 12)
-        }
+    /// Was dieser Schritt kostet und was am Ende bleibt, in einem Kasten.
+    private func money(_ room: SavedRoom, _ changes: [InteriorProposal.Change], _ focus: Int?) -> some View {
+        let stand: BudgetStand = room.budgetStand
+        let step: GeldAngabe? = focus.flatMap { changes.indices.contains($0) ? GeldAngabe(step: changes[$0]) : nil }
+        return GeldKasten(step: step, rest: GeldAngabe(rest: stand), over: GeldAngabe.overLine(stand)) { onOpen(room) }
+            .padding(.top, isTight ? 8 : 12)
     }
 
     // MARK: Raum in Arbeit, bisherige Gestaltung

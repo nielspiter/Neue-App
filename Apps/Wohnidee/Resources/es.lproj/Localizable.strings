@@ -476,5 +476,14 @@
 "plan.example.d" = "Después de la primera foto, aquí verá los pasos para su habitación. Así se ve:";
 "start.left" = "Al final quedan";
 "start.with" = "También en este paso: %@";
-"start.left.of" = "%@ de %@";
+"start.left.of" = "de %@ de presupuesto";
 "start.over.fix" = "Revisar pasos y precios";
+"start.cost" = "Este paso";
+"start.cost.estimated" = "estimado";
+"start.cost.paid" = "pagado";
+"start.planned" = "Aún previsto";
+"start.over.line" = "Todos los pasos: %@ por encima del presupuesto de %@";
+"mark.next" = "Siguiente paso";
+"mark.wall" = "Pared";
+"mark.curtain" = "Cortinas";
+"mark.lamp" = "Lámpara";

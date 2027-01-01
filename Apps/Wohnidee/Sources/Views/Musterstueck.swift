@@ -71,17 +71,17 @@ enum Musterstueck: String, CaseIterable {
     }
 
     /// Kleinbuchstaben ohne Akzente.
-    private static func plain(_ text: String) -> String {
+    static func plain(_ text: String) -> String {
         text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
             .replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "ß", with: "ss")
     }
 
     // Wortstämme in allen acht Sprachen.
-    private static let table = ["couchtisch", "sofatisch", "coffee table", "table basse", "mesa de centro", "tavolino basso", "tavolino da salotto", "salontafel",
+    static let table = ["couchtisch", "sofatisch", "coffee table", "table basse", "mesa de centro", "tavolino basso", "tavolino da salotto", "salontafel",
                                 "niski stolik", "stolik kawowy"]
     private static let paper = ["papier", "paper", "papel", "carta"]
-    private static let curtain = ["vorhang", "gardine", "curtain", "rideau", "cortina", "tende ", "tenda", "gordijn", "zaslon"]
-    private static let plant = ["pflanze", "plant", "pianta", "roslin"]
+    static let curtain = ["vorhang", "gardine", "curtain", "rideau", "cortina", "tende ", "tenda", "gordijn", "zaslon"]
+    static let plant = ["pflanze", "plant", "pianta", "roslin"]
     private static let large = ["gros", "large", "tall", "big ", "grand", "gran ", "alta", "alto", "haute", "hohe", "duz", "wysok", "grot", "hoge"]
     /// Material oder Farbe, die dem Beispielstück widerspricht, oder nur eine Stange.
     private static let unlike = ["glas", "verre", "vidrio", "cristal", "vetro", "vidro", "szkl", "marmor", "marbl", "marbre", "marmol", "marmo", "marmur",
