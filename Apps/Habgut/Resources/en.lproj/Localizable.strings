@@ -172,7 +172,7 @@
 "ask.size" = "Size right?";
 "ask.price" = "Value right?";
 "ask.value" = "What does it cost new?";
-"ask.size.n" = "%@?";
+"ask.size.n" = "Size %@?";
 "item.hasreceipt" = "Receipt on file";
 "missing.photo" = "photo";
 "missing.date" = "purchase date";
@@ -180,6 +180,7 @@
 "missing.receipt" = "receipt";
 "value.none" = "no value yet";
 "value.estimated" = "new about %@";
+"value.together" = "%@ in total";
 "value.purchase" = "bought for %@";
 "source.own" = "own figure";
 "source.estimated" = "AI estimate";
@@ -507,6 +508,7 @@
 "edit.receipt.currency.yes" = "Yes, euros";
 "edit.receipt.currency.no" = "No, leave the amount out";
 "twin.ask" = "Is this the same item?";
+"twin.ask.n" = "Is number %@ the same item?";
 "twin.listed" = "Already on your list";
 "twin.above" = "Number %@";
 "twin.photo" = "In the photo: %@";
@@ -514,7 +516,6 @@
 "twin.extra" = "Another one";
 "twin.same.done" = "Same item, won’t be added again.";
 "twin.extra.done" = "Will be added as another item.";
-"twin.cell" = "Same item?";
 "result.save.photo" = "Keep only the room photo";
 "welcome.restore" = "I already have a backup";
 "kern.error.notConfigured" = "Analysis isn’t possible at the moment. Nothing was sent and no free photo was used. You can add your items by hand.";
@@ -533,4 +534,6 @@
 "result.pick.clear" = "Clear selection";
 "result.pick.novalue" = "%d of them without a value yet";
 "result.details" = "Quantity and details";
+"result.below" = "%d more items";
+"result.below.one" = "%d more item";
 "result.later" = "You can change the name and value after adding it.";

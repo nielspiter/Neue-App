@@ -172,7 +172,7 @@
 "ask.size" = "Größe stimmt?";
 "ask.price" = "Wert stimmt?";
 "ask.value" = "Was kostet es neu?";
-"ask.size.n" = "%@?";
+"ask.size.n" = "Größe %@?";
 "item.hasreceipt" = "Beleg vorhanden";
 "missing.photo" = "Foto";
 "missing.date" = "Kaufdatum";
@@ -180,6 +180,7 @@
 "missing.receipt" = "Beleg";
 "value.none" = "noch ohne Wert";
 "value.estimated" = "neu etwa %@";
+"value.together" = "%@ zusammen";
 "value.purchase" = "Kaufpreis %@";
 "source.own" = "eigene Angabe";
 "source.estimated" = "KI-Schätzung";
@@ -507,6 +508,7 @@
 "edit.receipt.currency.yes" = "Ja, Euro";
 "edit.receipt.currency.no" = "Nein, Betrag weglassen";
 "twin.ask" = "Ist das dieselbe Sache?";
+"twin.ask.n" = "Ist Nummer %@ dieselbe Sache?";
 "twin.listed" = "Schon in der Liste";
 "twin.above" = "Nummer %@";
 "twin.photo" = "Auf dem Foto: %@";
@@ -514,7 +516,6 @@
 "twin.extra" = "Zusätzlich";
 "twin.same.done" = "Dieselbe Sache, wird nicht noch einmal eingetragen.";
 "twin.extra.done" = "Kommt zusätzlich in die Liste.";
-"twin.cell" = "Dieselbe Sache?";
 "result.save.photo" = "Nur das Raumfoto behalten";
 "welcome.restore" = "Ich habe schon eine Sicherung";
 "kern.error.notConfigured" = "Die Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt und kein Gratis-Foto verbraucht. Du kannst die Sachen von Hand eintragen.";
@@ -533,4 +534,6 @@
 "result.pick.clear" = "Auswahl aufheben";
 "result.pick.novalue" = "%d davon noch ohne Wert";
 "result.details" = "Anzahl und Einzelheiten";
+"result.below" = "Noch %d Sachen";
+"result.below.one" = "Noch %d Sache";
 "result.later" = "Name und Wert kannst du nach dem Übernehmen ändern.";

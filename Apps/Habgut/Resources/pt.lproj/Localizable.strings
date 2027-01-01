@@ -172,7 +172,7 @@
 "ask.size" = "Tamanho certo?";
 "ask.price" = "Valor certo?";
 "ask.value" = "Quanto custa novo?";
-"ask.size.n" = "%@?";
+"ask.size.n" = "Tamanho %@?";
 "item.hasreceipt" = "Com recibo";
 "missing.photo" = "foto";
 "missing.date" = "data de compra";
@@ -180,6 +180,7 @@
 "missing.receipt" = "recibo";
 "value.none" = "ainda sem valor";
 "value.estimated" = "em novo cerca de %@";
+"value.together" = "%@ no total";
 "value.purchase" = "preço de compra %@";
 "source.own" = "indicação própria";
 "source.estimated" = "estimativa da IA";
@@ -507,6 +508,7 @@
 "edit.receipt.currency.yes" = "Sim, euros";
 "edit.receipt.currency.no" = "Não, omitir o valor";
 "twin.ask" = "É o mesmo objeto?";
+"twin.ask.n" = "O número %@ é o mesmo objeto?";
 "twin.listed" = "Já na lista";
 "twin.above" = "Número %@";
 "twin.photo" = "Na foto: %@";
@@ -514,7 +516,6 @@
 "twin.extra" = "Mais um";
 "twin.same.done" = "O mesmo objeto, não será adicionado outra vez.";
 "twin.extra.done" = "Será adicionado à parte.";
-"twin.cell" = "Mesmo objeto?";
 "result.save.photo" = "Guardar só a foto da divisão";
 "welcome.restore" = "Já tenho uma cópia de segurança";
 "kern.error.notConfigured" = "De momento a análise não é possível. Nada foi enviado e nenhuma foto grátis foi gasta. Pode registar os objetos à mão.";
@@ -533,4 +534,6 @@
 "result.pick.clear" = "Limpar seleção";
 "result.pick.novalue" = "dos quais %d ainda sem valor";
 "result.details" = "Quantidade e detalhes";
+"result.below" = "Mais %d objetos";
+"result.below.one" = "Mais %d objeto";
 "result.later" = "Pode alterar o nome e o valor depois de adicionar.";

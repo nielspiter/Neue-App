@@ -172,7 +172,7 @@
 "ask.size" = "Taille juste ?";
 "ask.price" = "Valeur juste ?";
 "ask.value" = "Quel prix à neuf ?";
-"ask.size.n" = "%@ ?";
+"ask.size.n" = "Taille %@ ?";
 "item.hasreceipt" = "Facture jointe";
 "missing.photo" = "photo";
 "missing.date" = "date d’achat";
@@ -180,6 +180,7 @@
 "missing.receipt" = "facture";
 "value.none" = "sans valeur";
 "value.estimated" = "à neuf environ %@";
+"value.together" = "%@ en tout";
 "value.purchase" = "prix d’achat %@";
 "source.own" = "indication personnelle";
 "source.estimated" = "estimation par IA";
@@ -507,6 +508,7 @@
 "edit.receipt.currency.yes" = "Oui, euros";
 "edit.receipt.currency.no" = "Non, sans le montant";
 "twin.ask" = "Est-ce le même objet ?";
+"twin.ask.n" = "Le numéro %@ est-il le même objet ?";
 "twin.listed" = "Déjà dans la liste";
 "twin.above" = "Numéro %@";
 "twin.photo" = "Sur la photo : %@";
@@ -514,7 +516,6 @@
 "twin.extra" = "Un autre";
 "twin.same.done" = "Même objet, il ne sera pas ajouté une deuxième fois.";
 "twin.extra.done" = "Sera ajouté en plus.";
-"twin.cell" = "Même objet ?";
 "result.save.photo" = "Garder seulement la photo de la pièce";
 "welcome.restore" = "J’ai déjà une sauvegarde";
 "kern.error.notConfigured" = "L’analyse n’est pas possible pour le moment. Rien n’a été envoyé et aucune photo gratuite n’a été utilisée. Vous pouvez saisir vos objets à la main.";
@@ -533,4 +534,6 @@
 "result.pick.clear" = "Tout désélectionner";
 "result.pick.novalue" = "dont %d encore sans valeur";
 "result.details" = "Nombre et détails";
+"result.below" = "Encore %d objets";
+"result.below.one" = "Encore %d objet";
 "result.later" = "Vous pourrez modifier le nom et la valeur après l’ajout.";

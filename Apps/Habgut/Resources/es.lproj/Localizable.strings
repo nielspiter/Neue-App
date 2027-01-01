@@ -172,7 +172,7 @@
 "ask.size" = "¿Tamaño correcto?";
 "ask.price" = "¿Valor correcto?";
 "ask.value" = "¿Cuánto cuesta nuevo?";
-"ask.size.n" = "¿%@?";
+"ask.size.n" = "¿Tamaño %@?";
 "item.hasreceipt" = "Con recibo";
 "missing.photo" = "foto";
 "missing.date" = "fecha de compra";
@@ -180,6 +180,7 @@
 "missing.receipt" = "recibo";
 "value.none" = "aún sin valor";
 "value.estimated" = "a nuevo unos %@";
+"value.together" = "%@ en total";
 "value.purchase" = "precio de compra %@";
 "source.own" = "dato propio";
 "source.estimated" = "estimación de la IA";
@@ -507,6 +508,7 @@
 "edit.receipt.currency.yes" = "Sí, euros";
 "edit.receipt.currency.no" = "No, omitir el importe";
 "twin.ask" = "¿Es la misma cosa?";
+"twin.ask.n" = "¿El número %@ es la misma cosa?";
 "twin.listed" = "Ya en la lista";
 "twin.above" = "Número %@";
 "twin.photo" = "En la foto: %@";
@@ -514,7 +516,6 @@
 "twin.extra" = "Otra más";
 "twin.same.done" = "La misma cosa, no se añadirá otra vez.";
 "twin.extra.done" = "Se añadirá aparte.";
-"twin.cell" = "¿La misma cosa?";
 "result.save.photo" = "Guardar solo la foto de la habitación";
 "welcome.restore" = "Ya tengo una copia de seguridad";
 "kern.error.notConfigured" = "El análisis no es posible en este momento. No se ha enviado nada ni se ha gastado ninguna foto gratis. Puedes anotar las cosas a mano.";
@@ -533,4 +534,6 @@
 "result.pick.clear" = "Quitar selección";
 "result.pick.novalue" = "%d de ellas aún sin valor";
 "result.details" = "Cantidad y detalles";
+"result.below" = "%d cosas más";
+"result.below.one" = "%d cosa más";
 "result.later" = "Podrás cambiar el nombre y el valor después de añadirla.";

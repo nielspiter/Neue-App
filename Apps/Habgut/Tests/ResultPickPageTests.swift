@@ -4,7 +4,7 @@ import XCTest
 import PhotoCore
 @testable import Habgut
 
-/// Ergebnis nach dem Foto in der neuen Gestaltung: Summe, Raster und Platz für das Foto.
+/// Ergebnis nach dem Foto in der neuen Gestaltung: Summe, Liste und Platz für das Foto.
 @MainActor
 final class ResultPickPageTests: XCTestCase {
     private func demo() throws -> InventoryAnalysis { try XCTUnwrap(DemoInventory.analysis()) }
@@ -37,43 +37,58 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertNotNil(books.checkQuestion(countConfirmed: false))
     }
 
-    // MARK: Raster
+    // MARK: Liste
 
-    func testEveryItemHasExactlyOneCell() {
-        for count in [1, 2, 7, 25] {
-            for columns in [1, 2] {
-                let rows: [[Int]] = ResultGrid.rows(Array(0..<count), columns: columns)
-                XCTAssertEqual(rows.flatMap { $0 }, Array(0..<count))
-                XCTAssertTrue(rows.allSatisfy { $0.count <= columns })
-            }
+    /// Neben dem Namen bleibt auch auf dem SE Platz für die Rückfrage; ein sehr langer Name schickt sie unter den Preis.
+    func testQuestionFitsBesideTheName() {
+        for width in [375, 420] as [CGFloat] {
+            let row = ResultRow(width: width, typeSize: .large)
+            XCTAssertGreaterThanOrEqual(row.height, 44)
+            XCTAssertNotNil(row.scale(name: "etwa 2 × Bücherregal", price: "160–280 € zusammen", ask: "Anzahl stimmt?"), "\(width)")
+            XCTAssertNotNil(row.scale(name: "Teppich", price: "120–260 €", ask: "Größe 160 × 230 cm?"), "\(width)")
+            XCTAssertNil(row.scale(name: "Geschirrspülmaschinenbesteckkorb", price: "20–40 €", ask: "Anzahl stimmt?"), "\(width)")
         }
-        XCTAssertEqual(ResultGrid.rows([], columns: 2), [])
     }
 
-    func testLongWordsGetAWholeRow() {
-        XCTAssertEqual(ResultGrid.nameLines(["Sofa", "Bücherregal"], points: 15, width: 375), 1)
-        XCTAssertEqual(ResultGrid.nameLines(["Sofa", "2\u{00A0}× Bücherregal"], points: 15, width: 375), 1, "mit Anzahl auch auf dem SE eine Zeile")
-        XCTAssertEqual(ResultGrid.nameLines(["Sofa", "Sessel mit hoher Lehne"], points: 15, width: 375), 2)
-        XCTAssertNil(ResultGrid.nameLines(["Sofa", "Geschirrspülmaschinenbesteckkorb"], points: 15, width: 420))
-    }
-
-    /// Sieben Sachen passen auf dem Air, sechs auf dem SE unter das Foto (gemessene Höhe zwischen Kopf und Fußhinweis).
+    /// Alle sieben Sachen passen auf dem Air unter das Foto, auf dem SE vier und die Zeile „Noch 3 Sachen“.
     func testFirstScreenShowsTheItems() throws {
         let spots: [CGPoint] = try demo().items.compactMap { entry in
             guard let x = entry.spotX, let y = entry.spotY else { return nil }
             return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
         }
         let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
-        for (width, room, count) in [(420, 550, 4), (375, 368, 3)] as [(CGFloat, CGFloat, Int)] {
-            let plan = ResultGrid.Plan(columns: 2, nameLines: 1, hasLine: true, width: width, typeSize: .large)
-            XCTAssertGreaterThanOrEqual(plan.height, 66, "44 Punkt für die Rückfrage, darüber der Name")
-            XCTAssertGreaterThanOrEqual(plan.capsule, 22)
-            let rows: [CGFloat] = (0..<4).map { plan.height + ($0 == 0 ? 6 : 4) }
+        for (width, room, count) in [(420, 556, 7), (375, 380, 4)] as [(CGFloat, CGFloat, Int)] {
+            let one: CGFloat = ResultRow(width: width, typeSize: .large).height
+            let rows: [CGFloat] = Array(repeating: one, count: 7)
             let least: CGFloat = ResultFold.least([shape], width: width)
-            let photo: CGFloat = ResultFold.height(room: room, rows: rows, least: least, most: ResultFold.most(width: width))
-            XCTAssertGreaterThanOrEqual(photo, least)
-            XCTAssertLessThanOrEqual(photo + rows.prefix(count).reduce(0, +), room + 0.5)
+            let first = ResultFold.first(room: room, question: nil, rows: rows, least: least, most: ResultFold.most(width: width))
+            XCTAssertEqual(first.isCut, count < 7)
+            XCTAssertGreaterThanOrEqual(first.photo, least)
+            let free: CGFloat = room - first.photo - (first.isCut ? ResultFold.hint : 0)
+            XCTAssertGreaterThanOrEqual(free + 0.5, one * CGFloat(count))
         }
+    }
+
+    /// Eine offene Frage steht allein unter dem Foto; die Liste ist darunter angekündigt.
+    func testOpenQuestionComesFirst() {
+        let rows: [CGFloat] = Array(repeating: 46, count: 7)
+        let first = ResultFold.first(room: 560, question: 180, rows: rows, least: 155, most: 344)
+        XCTAssertTrue(first.isCut)
+        XCTAssertEqual(first.photo, 560 - ResultFold.hint - 180, accuracy: 0.01)
+        XCTAssertFalse(ResultFold.first(room: 560, question: 180, rows: [46], least: 155, most: 344).isCut, "wenig Sachen passen mit darunter")
+    }
+
+    func testHiddenItemsAreCounted() {
+        let bottoms: [Int: CGFloat] = [0: 200, 1: 246, 2: 292, 3: 338, 4: 384]
+        XCTAssertEqual(ResultFold.below(bottoms, height: 290), [2, 3, 4])
+        XCTAssertEqual(ResultFold.below(bottoms, height: 384), [], "die letzte ist ganz zu sehen")
+        XCTAssertEqual(ResultFold.below([:], height: 384), [])
+    }
+
+    func testAmountSaysThatItIsForAll() throws {
+        let items: [DetectedItem] = try demo().items
+        XCTAssertEqual(items[2].forAll("160 €"), T("value.together", "160 €"))
+        XCTAssertEqual(items[0].forAll("900 €"), "900 €")
     }
 
     func testQuestionNamesTheSizeItAsksAbout() throws {
@@ -89,14 +104,6 @@ final class ResultPickPageTests: XCTestCase {
         odd.name = "2 x Kissen"
         XCTAssertNil(odd.sizeInName)
         XCTAssertEqual(odd.concreteQuestion(countConfirmed: false), T("ask.size"), "ohne Maß die einfache Frage")
-    }
-
-    /// Rückfrage und Haken-Kreis haben je 44 Punkt und überschneiden sich nicht.
-    func testAskZoneLeavesRoomForTheCheck() {
-        let zone: Path = ResultAskZone(cut: 22).path(in: CGRect(x: 0, y: 0, width: 130, height: 44))
-        XCTAssertTrue(zone.contains(CGPoint(x: 10, y: 5)))
-        XCTAssertTrue(zone.contains(CGPoint(x: 120, y: 30)))
-        XCTAssertFalse(zone.contains(CGPoint(x: 120, y: 10)))
     }
 
     // MARK: Foto
@@ -125,7 +132,7 @@ final class ResultPickPageTests: XCTestCase {
                     let area = CGSize(width: width, height: height)
                     let drawn: CGRect = ResultFold.drawn(shape, in: area)
                     XCTAssertTrue(drawn.insetBy(dx: -0.5, dy: -0.5).contains(CGRect(origin: .zero, size: area)))
-                    // Hohe Fotos zeigen in der flachsten Fassung nur die Mitte; im Raster stehen immer alle Sachen.
+                    // Hohe Fotos zeigen in der flachsten Fassung nur die Mitte; in der Liste stehen immer alle Sachen.
                     guard image.width > image.height else { continue }
                     for spot in spots {
                         let y: CGFloat = drawn.minY + spot.y * drawn.height

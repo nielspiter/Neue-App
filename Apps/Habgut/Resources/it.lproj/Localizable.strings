@@ -172,7 +172,7 @@
 "ask.size" = "Misura giusta?";
 "ask.price" = "Valore giusto?";
 "ask.value" = "Quanto costa nuovo?";
-"ask.size.n" = "%@?";
+"ask.size.n" = "Misura %@?";
 "item.hasreceipt" = "Scontrino presente";
 "missing.photo" = "foto";
 "missing.date" = "data d’acquisto";
@@ -180,6 +180,7 @@
 "missing.receipt" = "scontrino";
 "value.none" = "ancora senza valore";
 "value.estimated" = "a nuovo circa %@";
+"value.together" = "%@ in tutto";
 "value.purchase" = "prezzo d’acquisto %@";
 "source.own" = "dato proprio";
 "source.estimated" = "stima dell’IA";
@@ -507,6 +508,7 @@
 "edit.receipt.currency.yes" = "Sì, euro";
 "edit.receipt.currency.no" = "No, ometti l’importo";
 "twin.ask" = "È lo stesso oggetto?";
+"twin.ask.n" = "Il numero %@ è lo stesso oggetto?";
 "twin.listed" = "Già in elenco";
 "twin.above" = "Numero %@";
 "twin.photo" = "Nella foto: %@";
@@ -514,7 +516,6 @@
 "twin.extra" = "Un altro";
 "twin.same.done" = "Stesso oggetto, non verrà aggiunto di nuovo.";
 "twin.extra.done" = "Verrà aggiunto in più.";
-"twin.cell" = "Stesso oggetto?";
 "result.save.photo" = "Tieni solo la foto della stanza";
 "welcome.restore" = "Ho già un backup";
 "kern.error.notConfigured" = "Al momento l’analisi non è possibile. Non è stato inviato nulla e nessuna foto gratis è stata usata. Puoi inserire gli oggetti a mano.";
@@ -533,4 +534,6 @@
 "result.pick.clear" = "Deseleziona tutto";
 "result.pick.novalue" = "di cui %d ancora senza valore";
 "result.details" = "Numero e dettagli";
+"result.below" = "Ancora %d oggetti";
+"result.below.one" = "Ancora %d oggetto";
 "result.later" = "Potrai cambiare nome e valore dopo l’aggiunta.";

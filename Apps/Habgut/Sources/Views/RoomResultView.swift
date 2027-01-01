@@ -107,12 +107,14 @@ struct RoomResultView: View {
         }
     }
 
-    /// Eigene Fläche über die ganze Breite: beide Sachen untereinander, darunter zwei gleichwertige Antworten.
+    /// Eine Entscheidung: Das Foto darüber zeigt nur diese Nummer, hier steht, was es schon gibt, darunter zwei gleichwertige Antworten.
     private func boldOpen(_ index: Int, _ twin: Twin) -> some View {
-        let entry: DetectedItem = item(index)
         let answers = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(T("twin.ask")).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+        return VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("twin.ask.n", "\(index + 1)")).font(.headline).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+                if let own = boldOwn(index, twin) { Text(own).font(.subheadline).foregroundStyle(Tone.ink) }
+            }
             switch twin {
             case .listed(let id):
                 if let known = roomItems.first(where: { $0.id == id }) {
@@ -122,30 +124,39 @@ struct RoomResultView: View {
                 let other: DetectedItem = item(first)
                 boldSide(T("twin.above", "\(first + 1)"), photo: cutouts[first], piece: other.piece, name: title(other, first), value: value(other))
             }
-            boldSide(T("twin.photo", "\(index + 1)"), photo: cutouts[index], piece: entry.piece, name: title(entry, index), value: value(entry))
             answers {
                 boldAnswer(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
                 boldAnswer(index, isSame: false).accessibilityIdentifier("twin.extra.\(index + 1)")
             }
             .padding(.top, 2)
         }
+        .multilineTextAlignment(.leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tone.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Name der neuen Sache, wenn er anders lautet als der bekannte oder ihre Nummer auf keinem Foto steht; sonst stünde er zweimal da.
+    private func boldOwn(_ index: Int, _ twin: Twin) -> String? {
+        let entry: DetectedItem = item(index)
+        let own: String = title(entry, index)
+        let known: String?
+        switch twin {
+        case .listed(let id): known = roomItems.first { $0.id == id }.map { $0.titleWithCount($0.displayName) }
+        case .suggested(let first): known = title(item(first), first)
+        }
+        let isOnPhoto: Bool = entry.spotX != nil && entry.spotY != nil && PhotoFiling.spot(of: entry, photos: images.count) != nil
+        return own == known && isOnPhoto ? nil : "\(T("twin.above", "\(index + 1)")): \(own)"
     }
 
     private func boldSide(_ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 50)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(head).font(.footnote).foregroundStyle(Tone.mute)
-                Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
-                Text(value).font(.footnote).foregroundStyle(Tone.mute)
+        HStack(alignment: .center, spacing: 12) {
+            ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 64)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(head).font(.subheadline).foregroundStyle(Tone.mute)
+                Text(name).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink)
+                Text(value).font(.subheadline).foregroundStyle(Tone.mute)
             }
-            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -625,7 +636,7 @@ struct NumberMark: View {
     let number: Int
     let isOn: Bool
     var onPhoto = false
-    /// Feste Größe im Raster der neuen Ergebnisseite.
+    /// Feste Größe auf der neuen Ergebnisseite.
     var fixed: CGFloat?
 
     var body: some View {

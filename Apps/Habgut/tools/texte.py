@@ -214,7 +214,7 @@ ask.count | Anzahl stimmt? | Count right? | Nombre juste ? | ¿Cantidad correcta
 ask.size | Größe stimmt? | Size right? | Taille juste ? | ¿Tamaño correcto? | Misura giusta? | Tamanho certo? | Maat juist? | Rozmiar się zgadza?
 ask.price | Wert stimmt? | Value right? | Valeur juste ? | ¿Valor correcto? | Valore giusto? | Valor certo? | Waarde juist? | Wartość się zgadza?
 ask.value | Was kostet es neu? | What does it cost new? | Quel prix à neuf ? | ¿Cuánto cuesta nuevo? | Quanto costa nuovo? | Quanto custa novo? | Wat kost het nieuw? | Ile kosztuje nowe?
-ask.size.n | %@? | %@? | %@ ? | ¿%@? | %@? | %@? | %@? | %@?
+ask.size.n | Größe %@? | Size %@? | Taille %@ ? | ¿Tamaño %@? | Misura %@? | Tamanho %@? | Maat %@? | Rozmiar %@?
 item.hasreceipt | Beleg vorhanden | Receipt on file | Facture jointe | Con recibo | Scontrino presente | Com recibo | Bon aanwezig | Jest paragon
 missing.photo | Foto | photo | photo | foto | foto | foto | foto | zdjęcie
 missing.date | Kaufdatum | purchase date | date d’achat | fecha de compra | data d’acquisto | data de compra | aankoopdatum | data zakupu
@@ -222,6 +222,7 @@ missing.price | Kaufpreis | purchase price | prix d’achat | precio de compra |
 missing.receipt | Beleg | receipt | facture | recibo | scontrino | recibo | bon | paragon
 value.none | noch ohne Wert | no value yet | sans valeur | aún sin valor | ancora senza valore | ainda sem valor | nog zonder waarde | jeszcze bez wartości
 value.estimated | neu etwa %@ | new about %@ | à neuf environ %@ | a nuevo unos %@ | a nuovo circa %@ | em novo cerca de %@ | nieuw ongeveer %@ | jako nowe około %@
+value.together | %@ zusammen | %@ in total | %@ en tout | %@ en total | %@ in tutto | %@ no total | %@ samen | %@ łącznie
 value.purchase | Kaufpreis %@ | bought for %@ | prix d’achat %@ | precio de compra %@ | prezzo d’acquisto %@ | preço de compra %@ | aankoopprijs %@ | cena zakupu %@
 source.own | eigene Angabe | own figure | indication personnelle | dato propio | dato proprio | indicação própria | eigen opgave | własna wartość
 source.estimated | KI-Schätzung | AI estimate | estimation par IA | estimación de la IA | stima dell’IA | estimativa da IA | AI-schatting | szacunek AI
@@ -583,6 +584,7 @@ edit.receipt.currency.ask | Sind das Euro? Die Währung war nicht sicher zu lese
 edit.receipt.currency.yes | Ja, Euro | Yes, euros | Oui, euros | Sí, euros | Sì, euro | Sim, euros | Ja, euro’s | Tak, euro
 edit.receipt.currency.no | Nein, Betrag weglassen | No, leave the amount out | Non, sans le montant | No, omitir el importe | No, ometti l’importo | Não, omitir o valor | Nee, bedrag weglaten | Nie, pomiń kwotę
 twin.ask | Ist das dieselbe Sache? | Is this the same item? | Est-ce le même objet ? | ¿Es la misma cosa? | È lo stesso oggetto? | É o mesmo objeto? | Is dit hetzelfde ding? | Czy to ta sama rzecz?
+twin.ask.n | Ist Nummer %@ dieselbe Sache? | Is number %@ the same item? | Le numéro %@ est-il le même objet ? | ¿El número %@ es la misma cosa? | Il numero %@ è lo stesso oggetto? | O número %@ é o mesmo objeto? | Is nummer %@ hetzelfde ding? | Czy numer %@ to ta sama rzecz?
 twin.listed | Schon in der Liste | Already on your list | Déjà dans la liste | Ya en la lista | Già in elenco | Já na lista | Al op de lijst | Już na liście
 twin.above | Nummer %@ | Number %@ | Numéro %@ | Número %@ | Numero %@ | Número %@ | Nummer %@ | Numer %@
 twin.photo | Auf dem Foto: %@ | In the photo: %@ | Sur la photo : %@ | En la foto: %@ | Nella foto: %@ | Na foto: %@ | Op de foto: %@ | Na zdjęciu: %@
@@ -590,7 +592,6 @@ twin.same | Dieselbe | Same item | Le même | La misma | Lo stesso | O mesmo | H
 twin.extra | Zusätzlich | Another one | Un autre | Otra más | Un altro | Mais um | Nog een | Kolejna
 twin.same.done | Dieselbe Sache, wird nicht noch einmal eingetragen. | Same item, won’t be added again. | Même objet, il ne sera pas ajouté une deuxième fois. | La misma cosa, no se añadirá otra vez. | Stesso oggetto, non verrà aggiunto di nuovo. | O mesmo objeto, não será adicionado outra vez. | Hetzelfde ding, wordt niet nog eens toegevoegd. | Ta sama rzecz, nie zostanie dodana ponownie.
 twin.extra.done | Kommt zusätzlich in die Liste. | Will be added as another item. | Sera ajouté en plus. | Se añadirá aparte. | Verrà aggiunto in più. | Será adicionado à parte. | Komt er apart bij op de lijst. | Trafi na listę jako kolejna rzecz.
-twin.cell | Dieselbe Sache? | Same item? | Même objet ? | ¿La misma cosa? | Stesso oggetto? | Mesmo objeto? | Hetzelfde ding? | Ta sama rzecz?
 result.save.photo | Nur das Raumfoto behalten | Keep only the room photo | Garder seulement la photo de la pièce | Guardar solo la foto de la habitación | Tieni solo la foto della stanza | Guardar só a foto da divisão | Alleen de kamerfoto bewaren | Zachowaj tylko zdjęcie pokoju
 welcome.restore | Ich habe schon eine Sicherung | I already have a backup | J’ai déjà une sauvegarde | Ya tengo una copia de seguridad | Ho già un backup | Já tenho uma cópia de segurança | Ik heb al een back-up | Mam już kopię zapasową
 kern.error.notConfigured | Die Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt und kein Gratis-Foto verbraucht. Du kannst die Sachen von Hand eintragen. | Analysis isn’t possible at the moment. Nothing was sent and no free photo was used. You can add your items by hand. | L’analyse n’est pas possible pour le moment. Rien n’a été envoyé et aucune photo gratuite n’a été utilisée. Vous pouvez saisir vos objets à la main. | El análisis no es posible en este momento. No se ha enviado nada ni se ha gastado ninguna foto gratis. Puedes anotar las cosas a mano. | Al momento l’analisi non è possibile. Non è stato inviato nulla e nessuna foto gratis è stata usata. Puoi inserire gli oggetti a mano. | De momento a análise não é possível. Nada foi enviado e nenhuma foto grátis foi gasta. Pode registar os objetos à mão. | Analyse is op dit moment niet mogelijk. Er is niets verstuurd en geen gratis foto gebruikt. Je kunt je spullen zelf invoeren. | Analiza jest teraz niemożliwa. Nic nie zostało wysłane i nie zużyto darmowego zdjęcia. Rzeczy możesz wpisać ręcznie.
@@ -600,7 +601,7 @@ look.bold | Neu | New | Nouvelle | Nuevo | Nuovo | Novo | Nieuw | Nowy
 """)
 
 add("""
-# Ergebnis mit Raster unter dem Foto (neue Gestaltung)
+# Ergebnis mit Liste unter dem Foto (neue Gestaltung)
 result.picked | %d Sachen ausgewählt | %d items selected | %d objets sélectionnés | %d cosas seleccionadas | %d oggetti selezionati | %d objetos selecionados | %d spullen gekozen | Wybrano %d rzeczy
 result.picked.one | %d Sache ausgewählt | %d item selected | %d objet sélectionné | %d cosa seleccionada | %d oggetto selezionato | %d objeto selecionado | %d ding gekozen | Wybrano %d rzecz
 result.picked.none | Noch nichts ausgewählt | Nothing selected yet | Rien de sélectionné | Nada seleccionado todavía | Ancora nessuna selezione | Nada selecionado ainda | Nog niets gekozen | Nic jeszcze nie wybrano
@@ -608,6 +609,8 @@ result.pick.all | Alle auswählen | Select all | Tout sélectionner | Selecciona
 result.pick.clear | Auswahl aufheben | Clear selection | Tout désélectionner | Quitar selección | Deseleziona tutto | Limpar seleção | Keuze wissen | Cofnij wybór
 result.pick.novalue | %d davon noch ohne Wert | %d of them without a value yet | dont %d encore sans valeur | %d de ellas aún sin valor | di cui %d ancora senza valore | dos quais %d ainda sem valor | %d daarvan nog zonder waarde | z tego %d jeszcze bez wartości
 result.details | Anzahl und Einzelheiten | Quantity and details | Nombre et détails | Cantidad y detalles | Numero e dettagli | Quantidade e detalhes | Aantal en details | Liczba i szczegóły
+result.below | Noch %d Sachen | %d more items | Encore %d objets | %d cosas más | Ancora %d oggetti | Mais %d objetos | Nog %d spullen | Jeszcze %d rzeczy
+result.below.one | Noch %d Sache | %d more item | Encore %d objet | %d cosa más | Ancora %d oggetto | Mais %d objeto | Nog %d ding | Jeszcze %d rzecz
 result.later | Name und Wert kannst du nach dem Übernehmen ändern. | You can change the name and value after adding it. | Vous pourrez modifier le nom et la valeur après l’ajout. | Podrás cambiar el nombre y el valor después de añadirla. | Potrai cambiare nome e valore dopo l’aggiunta. | Pode alterar o nome e o valor depois de adicionar. | Naam en waarde kun je na het toevoegen wijzigen. | Nazwę i wartość możesz zmienić po dodaniu.
 """)
 
