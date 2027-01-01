@@ -37,10 +37,10 @@ final class LookVariantTests: XCTestCase {
 
     /// Titel, Leiste und Text brauchen den Rest: Auf keinem iPhone wird das Foto winzig oder verdrängt sie.
     func testPhotosFitSmallAndLargePhones() {
-        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: false), 210, "iPhone SE")
-        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: true, isComparing: false), 154, "die Lippen bleiben ganz")
+        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: false), 166, "iPhone SE")
+        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: true, isComparing: false), 136, "die Lippen bleiben ganz")
         XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: true), 159)
-        XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: false), 284, "iPhone Air")
+        XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: false), 265, "iPhone Air")
         XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: true), 274)
         XCTAssertEqual(TodaySize.photo(screen: 0, hasRow: false, isComparing: false), 96, "noch nicht gemessen")
         XCTAssertTrue(TodaySize.isTight(597), "iPhone SE mit größter Schrift")
@@ -49,8 +49,10 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(TodaySize.pair(screen: 482, hasRow: false), 134)
         XCTAssertEqual(TodaySize.pair(screen: 900, hasRow: false), 214)
         XCTAssertEqual(TodaySize.pair(screen: 0, hasRow: true), 104)
-        XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true, isComparing: true),
-                          TodaySize.photo(screen: 590, hasRow: false, isComparing: true))
+        for isComparing in [true, false] {
+            XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true, isComparing: isComparing),
+                              TodaySize.photo(screen: 590, hasRow: false, isComparing: isComparing))
+        }
     }
 
     /// Der Knopf nennt nur ein Foto, das heute wirklich dran ist.
@@ -78,8 +80,8 @@ final class LookVariantTests: XCTestCase {
     /// Der Mund füllt die Breite, vom Blatt bleibt ein schmaler Rand, und die Schneidezähne sind nie abgeschnitten.
     func testCloseCropShowsTheMouthAndOnlyAnEdgeOfThePaper() throws {
         let image = CGSize(width: 1400, height: 820)
-        let strips = [CGSize(width: 420, height: 284), CGSize(width: 375, height: 210), CGSize(width: 375, height: 154), CGSize(width: 375, height: 96),
-                      CGSize(width: 375, height: 84)]
+        let strips = [CGSize(width: 420, height: 284), CGSize(width: 420, height: 265), CGSize(width: 375, height: 166), CGSize(width: 375, height: 136),
+                      CGSize(width: 375, height: 96), CGSize(width: 375, height: 84), CGSize(width: 90, height: 56), CGSize(width: 79, height: 32)]
         for sample in [Sample.first, .second, .fourth, .today] {
             let mouth: CGRect = try XCTUnwrap(sample.lips).box
             for strip in strips {
@@ -123,14 +125,14 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNotNil(SmileAlbum.cached(photo.id.uuidString))
     }
 
-    /// Bis zum Vergleich führt die Farbstufe; darunter steht einmal, wie viele Fotos fehlen und wann das nächste dran ist.
+    /// Bis zum Vergleich führt die Farbstufe; darunter steht, wie viele Fotos fehlen. Welches wann dran ist, zeigt nur die Reihe.
     func testNextPhotoBeforeTheComparison() {
         let shade = SmileStory(title: "Stufe", detail: "Foto")
         let due = TodayNext.make(shade: shade, counting: 3, nextDay: nil, comparison: nil)
-        XCTAssertEqual(due, TodayNext(heading: shade, below: SmileStory(title: T("today.missing.one"), detail: T("today.next.number", 4))))
+        XCTAssertEqual(due, TodayNext(heading: shade, title: T("today.missing.one")))
         let day = Date(timeIntervalSince1970: 1_800_000_000)
         let later = TodayNext.make(shade: shade, counting: 1, nextDay: day, comparison: nil)
-        XCTAssertEqual(later.below, SmileStory(title: T("today.missing.many", 3), detail: T("today.photo.next", Day.full(day))), "heute ist keines dran")
+        XCTAssertEqual(later, TodayNext(heading: shade, title: T("today.missing.many", 3)), "der Tag steht am leeren Platz")
     }
 
     /// Ab vier zählenden Fotos steht das Urteil der Reihe ganz oben, die Farbstufe unter der Leiste.
@@ -138,10 +140,10 @@ final class LookVariantTests: XCTestCase {
         let shade = SmileStory(title: "Stufe", detail: "Foto")
         let story = SmileStory(title: "Titel", detail: "Zeile")
         let next = TodayNext.make(shade: shade, counting: 4, nextDay: nil, comparison: story)
-        XCTAssertEqual(next, TodayNext(heading: story, below: shade, due: T("today.photo.due")))
+        XCTAssertEqual(next, TodayNext(heading: story, title: shade.title, detail: shade.detail, due: T("today.photo.due")))
         let early = TodayNext.make(shade: shade, counting: 2, nextDay: nil, comparison: story)
         XCTAssertEqual(early.heading, shade, "zu früh für einen Vergleich")
-        XCTAssertEqual(early.below.title, T("today.missing.many", 2))
+        XCTAssertEqual(early.title, T("today.missing.many", 2))
     }
 
     func testTitleIsTheEstimatedRange() throws {

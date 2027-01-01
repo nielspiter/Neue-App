@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): oben das Urteil (die Farbstufe, ab vier zählenden Fotos der Vergleich), dann ein großes
-// Foto mit der Farbleiste und ein kurzer Abschnitt. Die früheren Fotos stehen im Verlauf. Zählt das neueste Foto nicht,
+// Foto mit der Farbleiste. Bis zum Vergleich zeigt darunter die Reihe der Fotos, wie weit es ist (`PhotoRow`). Zählt das neueste Foto nicht,
 // stehen stattdessen zwei Fotos untereinander: weißes Blatt gegen gelbes.
 
 /// Höhe der Fotos: was neben Titel, Leiste und Text übrig bleibt (getestet). Gerollt wird nur, wenn mehr Text dasteht.
@@ -12,13 +12,23 @@ enum TodaySize {
     /// Platz für die Zeile zum Zahnarzt, damit sie im ersten Bild steht.
     private static func row(_ hasRow: Bool) -> CGFloat { hasRow ? 60 : 0 }
 
+    /// Höhe der kleinen Fotos in der Reihe bis zum Vergleich.
+    static func slot(screen: CGFloat, hasRow: Bool) -> CGFloat {
+        if isSmall(screen) { return hasRow ? 32 : 40 }
+        return 56
+    }
+
+    /// Kleines iPhone mit Reihe und Zahnarzt-Zeile: engere Abstände, damit die Lippen im großen Foto ganz bleiben.
+    static func isPacked(screen: CGFloat, hasRow: Bool) -> Bool { isSmall(screen) && hasRow }
+
     /// Das große Foto füllt, was Titel, Leiste, Abstände und der Abschnitt darunter übrig lassen, aber nie so hoch, dass die Nase ins Bild rückt.
     /// Gemessen: iPhone Air 620, iPhone SE 457.
     static func photo(screen: CGFloat, hasRow: Bool, isComparing: Bool) -> CGFloat {
         let fixed: CGFloat = isSmall(screen) ? 194 : 242
-        // Zwei Zeilen; sobald verglichen wird, dazu der nächste Termin und oben eine zweite Zeile unter dem Urteil.
-        let next: CGFloat = isComparing ? 104 : 49
-        let rest: CGFloat = screen - fixed - next - row(hasRow)
+        // Überschrift, Reihe und Datum; sobald verglichen wird, Farbstufe, nächster Termin und oben eine zweite Zeile unter dem Urteil.
+        let next: CGFloat = isComparing ? 104 : 57 + slot(screen: screen, hasRow: hasRow)
+        let dentist: CGFloat = isPacked(screen: screen, hasRow: hasRow) ? 38 : row(hasRow)
+        let rest: CGFloat = screen - fixed - next - dentist
         return min(max(rest, 96), isSmall(screen) ? 210 : 284)
     }
 
@@ -41,9 +51,11 @@ enum TodaySize {
 struct TodayNext: Equatable {
     /// Das Urteil ganz oben.
     let heading: SmileStory
-    /// Der Abschnitt unter der Farbleiste.
-    let below: SmileStory
-    /// Wann das nächste Foto dran ist, wenn der Abschnitt schon die Farbstufe nennt.
+    /// Überschrift unter der Farbleiste.
+    let title: String
+    /// Zeile darunter; `nil`, solange dort die Reihe der Fotos steht: Sie zeigt selbst, welches Foto wann dran ist.
+    var detail: String?
+    /// Wann das nächste Foto dran ist, sobald verglichen wird.
     var due: String?
 
     /// - Parameters:
@@ -51,13 +63,13 @@ struct TodayNext: Equatable {
     ///   - nextDay: Tag des nächsten Fotos; `nil` = heute.
     ///   - comparison: Aussage über die Reihe, sobald es eine gibt.
     static func make(shade: SmileStory, counting: Int, nextDay: Date?, comparison: SmileStory?) -> TodayNext {
-        let later: String? = nextDay.map { T("today.photo.next", Day.full($0)) }
         if counting >= ShadeTrend.photosForMeans, let comparison {
-            return TodayNext(heading: comparison, below: shade, due: later ?? T("today.photo.due"))
+            let due: String = nextDay.map { T("today.photo.next", Day.full($0)) } ?? T("today.photo.due")
+            return TodayNext(heading: comparison, title: shade.title, detail: shade.detail, due: due)
         }
         let missing: Int = max(ShadeTrend.photosForMeans - counting, 1)
         let title: String = missing == 1 ? T("today.missing.one") : T("today.missing.many", missing)
-        return TodayNext(heading: shade, below: SmileStory(title: title, detail: later ?? T("today.next.number", counting + 1)))
+        return TodayNext(heading: shade, title: title)
     }
 
     /// „Foto 4 machen“: nur, wenn heute genau dieses Foto der Reihe dran ist. Nach einem Foto, das nicht zählt, und sobald
@@ -115,6 +127,7 @@ struct TodayResult<Row: View>: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isSmall: Bool { TodaySize.isSmall(screenHeight) }
+    private var isPacked: Bool { !isLarge && TodaySize.isPacked(screen: screenHeight, hasRow: hasRow) }
     /// Bei größter Schrift fehlt der feste Knopf, der Ausschnitt ist also höher als bei `isSmall`.
     private var isTight: Bool { isSmall || (isLarge && TodaySize.isTight(screenHeight)) }
 
@@ -127,9 +140,9 @@ struct TodayResult<Row: View>: View {
                     resultPage(newest)
                 }
             }
-            row.padding(.horizontal, Smile.margin).padding(.top, 14)
+            row.padding(.horizontal, Smile.margin).padding(.top, isPacked ? 10 : 14)
         }
-        .padding(.bottom, 16)
+        .padding(.bottom, isPacked ? 6 : 16)
     }
 
     // MARK: Das neueste Foto zählt
@@ -149,18 +162,38 @@ struct TodayResult<Row: View>: View {
         if isLarge { actions }
         nextBlock(next)
             .padding(.horizontal, Smile.margin)
-            .padding(.top, isSmall ? 14 : 22)
+            .padding(.top, isPacked ? 12 : (isSmall ? 14 : 22))
     }
 
+    @ViewBuilder
     private func nextBlock(_ next: TodayNext) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            block(next.below, tone: Smile.ink, detailTone: next.due == nil ? Smile.ink : Smile.mute)
-            if let due = next.due {
-                Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        if let detail = next.detail {
+            VStack(alignment: .leading, spacing: 10) {
+                block(SmileStory(title: next.title, detail: detail), tone: Smile.ink)
+                if let due = next.due {
+                    Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            VStack(alignment: .leading, spacing: isPacked ? 8 : 10) {
+                rowTitle(next.title)
+                PhotoRow(photos: comparable.reversed(), nextDay: nextDay, height: TodaySize.slot(screen: screenHeight, hasRow: hasRow))
             }
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    /// Bei üblicher Schrift immer eine Zeile (Polnisch auf dem iPhone SE etwas kleiner), sonst rutscht die Reihe unter den Hinweis.
+    private func rowTitle(_ text: String) -> some View {
+        let isOneLine: Bool = typeSize <= .large
+        return Text(text).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+            .lineLimit(isOneLine ? 1 : nil)
+            .minimumScaleFactor(isOneLine ? 0.8 : 1)
+            .fixedSize(horizontal: false, vertical: !isOneLine)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: Das neueste Foto zählt nicht
@@ -239,11 +272,11 @@ struct TodayResult<Row: View>: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func block(_ story: SmileStory, tone: Color, detailTone: Color = Smile.mute) -> some View {
+    private func block(_ story: SmileStory, tone: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(story.title).font(.title3.weight(.semibold)).foregroundStyle(tone)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            Text(story.detail).font(.body).foregroundStyle(detailTone)
+            Text(story.detail).font(.body).foregroundStyle(Smile.mute)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -290,5 +323,98 @@ struct TodayActions: View {
             }
             .buttonStyle(PillStyle(isDue ? .main : .soft))
         }
+    }
+}
+
+/// Die Reihe bis zum Vergleich: die Fotos, die zählen, klein mit Datum, dann die leeren Plätze. Der nächste Platz nennt seinen Tag.
+struct PhotoRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Älteste zuerst, nur Fotos, die zählen.
+    let photos: [SmileCheck]
+    /// Tag des nächsten Fotos; `nil` = heute.
+    let nextDay: Date?
+    let height: CGFloat
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Bei größter Schrift zwei Reihen zu zwei, damit das Datum lesbar bleibt.
+    private var columns: Int { isLarge ? 2 : ShadeTrend.photosForMeans }
+    private var slotHeight: CGFloat { isLarge ? 72 : height }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(stride(from: 0, to: ShadeTrend.photosForMeans, by: columns)), id: \.self) { start in
+                HStack(alignment: .top, spacing: 6) {
+                    ForEach(start..<(start + columns), id: \.self) { index in slot(index) }
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    @ViewBuilder
+    private func slot(_ index: Int) -> some View {
+        if index < photos.count {
+            MiniPhoto(check: photos[index], height: slotHeight).id(photos[index].persistentModelID)
+        } else {
+            empty(index)
+        }
+    }
+
+    private func empty(_ index: Int) -> some View {
+        let isNext: Bool = index == photos.count
+        let day: String = nextDay.map { Day.mini($0) } ?? T("tab.today")
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("photo.number", index + 1))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(isNext ? Smile.accent : Smile.mute)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity)
+                .frame(height: slotHeight)
+                .background(isNext ? Smile.page : Smile.soft)
+                .overlay { if isNext { Rectangle().strokeBorder(Smile.accent, lineWidth: 2) } }
+            if isNext { MiniDate(text: day, isStrong: true) }
+        }
+    }
+
+    /// Die Tage der Fotos, dann, welches Foto wann dran ist. Wie viele fehlen, sagt die Überschrift.
+    private var spoken: String {
+        let days: [String] = photos.filter { !$0.isGone }.map { Day.long($0.date) }
+        let next: String = nextDay.map { T("today.photo.next", Day.full($0)) } ?? T("today.next.number", photos.count + 1)
+        return [days.joined(separator: ", "), next].joined(separator: ". ")
+    }
+}
+
+/// Ein Foto der Reihe, gleich ausgeschnitten wie groß. Nimmt das fertig untersuchte Bild aus `SmileAlbum`.
+private struct MiniPhoto: View {
+    let check: SmileCheck
+    let height: CGFloat
+    @State private var picture: SmilePicture?
+
+    /// Gerade gelöscht: Bis die Liste ohne das Foto dasteht, bleibt nur sein Platz.
+    var body: some View {
+        if check.isGone { Color.clear.frame(height: height) } else { photo }
+    }
+
+    private var photo: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height, isClose: true)
+            MiniDate(text: TextLanguage.calendar.isDateInToday(check.date) ? T("tab.today") : Day.mini(check.date), isStrong: false)
+        }
+        .task(id: check.persistentModelID) {
+            await SmileAlbum.load(check, hasPreview: true) { picture = $0 }
+        }
+    }
+}
+
+private struct MiniDate: View {
+    let text: String
+    let isStrong: Bool
+
+    var body: some View {
+        Text(text)
+            .font(.footnote.weight(isStrong ? .semibold : .regular)).foregroundStyle(isStrong ? Smile.ink : Smile.mute)
+            .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
