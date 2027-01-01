@@ -201,6 +201,7 @@
 "summary.error.failed" = "De samenvatting is niet gelukt. Probeer het opnieuw.";
 "export.failed" = "Het bestand kon niet worden gemaakt. Is er genoeg ruimte vrij?";
 "player.missing" = "Het geluidsbestand kon niet worden geopend.";
+"player.failed" = "Het geluid kan nu niet worden afgespeeld. Beëindig een lopend telefoongesprek en probeer het opnieuw.";
 "me.language.load" = "Taalpakket van Apple downloaden";
 "me.language.loading" = "Wordt gedownload …";
 "me.language.loadFailed" = "Het downloaden is niet gelukt. Controleer de internetverbinding.";

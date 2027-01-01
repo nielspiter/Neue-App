@@ -18,6 +18,8 @@ struct RootView: View {
     /// Tondatei, die gerade übernommen wird.
     @State private var importing: ImportItem?
     @State private var showImporter = false
+    /// Die gewählte Datei kam gar nicht erst an.
+    @State private var importFailed = false
     /// Für eine geteilte Datei fehlte ein Gratis-Gespräch; nach der Bezahlseite entscheidet sich, ob es weitergeht.
     @State private var importNeedsPlus = false
     /// Eine Übernahme vom letzten Mal wurde nicht fertig: weitermachen oder verwerfen?
@@ -46,7 +48,15 @@ struct RootView: View {
                 }
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio]) { result in
-                if case .success(let url) = result { ImportInbox.shared.add(url) }
+                switch result {
+                case .success(let url): ImportInbox.shared.add(url)
+                case .failure(let error): importFailed = Self.reportsPick(error)
+                }
+            }
+            .alert(T("import.failed.title"), isPresented: $importFailed) {
+                Button(T("common.ok")) {}
+            } message: {
+                Text(T("import.failed.unreadable"))
             }
             // Auch das Übernehmen braucht die Spracherkennung für sich.
             .onChange(of: importing != nil) { _, isOpen in
@@ -198,6 +208,9 @@ struct RootView: View {
             chooseFile()
         }
     }
+
+    /// Selbst abgebrochen ist kein Fehler.
+    static func reportsPick(_ error: Error) -> Bool { (error as? CocoaError)?.code != .userCancelled }
 
     private func takeNextImport() async {
         guard importing == nil, !showRecorder, !showPlus, !asksResume, !ImportInbox.shared.files.isEmpty else { return }

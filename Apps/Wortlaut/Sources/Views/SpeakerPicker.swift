@@ -149,6 +149,7 @@ struct SpeakerPicker: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(P.sheet)
         .onDisappear { player.pause() }
+        .modifier(PlayFailureAlert(player: player))
         .onChange(of: latest) { _, latest in refresh(latest) }
         .alert(T("speaker.new"), isPresented: $asksName) {
             TextField(T("speaker.new"), text: $newName).textInputAutocapitalization(.words)

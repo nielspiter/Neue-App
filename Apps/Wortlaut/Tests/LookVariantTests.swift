@@ -317,4 +317,11 @@ final class LookVariantTests: XCTestCase {
         player.play(from: 3, until: 9)
         XCTAssertFalse(player.playsPassage)
     }
+
+    /// Eine Datei, die beim Auswählen nicht ankommt, wird gemeldet; selbst abbrechen nicht.
+    @MainActor
+    func testFailedPickIsReported() {
+        XCTAssertTrue(RootView.reportsPick(CocoaError(.fileReadNoPermission)))
+        XCTAssertFalse(RootView.reportsPick(CocoaError(.userCancelled)))
+    }
 }

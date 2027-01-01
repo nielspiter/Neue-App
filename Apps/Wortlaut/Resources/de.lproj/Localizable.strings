@@ -201,6 +201,7 @@
 "summary.error.failed" = "Die Zusammenfassung ist nicht gelungen. Bitte noch einmal versuchen.";
 "export.failed" = "Die Datei ließ sich nicht erstellen. Ist genug Speicher frei?";
 "player.missing" = "Die Tondatei ließ sich nicht öffnen.";
+"player.failed" = "Der Ton lässt sich gerade nicht abspielen. Beenden Sie ein laufendes Telefonat und versuchen Sie es noch einmal.";
 "me.language.load" = "Sprachpaket von Apple laden";
 "me.language.loading" = "Sprachpaket wird geladen …";
 "me.language.loadFailed" = "Das Laden hat nicht geklappt. Bitte die Internetverbindung prüfen.";

@@ -201,6 +201,7 @@
 "summary.error.failed" = "No se pudo crear el resumen. Inténtelo de nuevo.";
 "export.failed" = "No se pudo crear el archivo. ¿Hay suficiente espacio libre?";
 "player.missing" = "No se pudo abrir el archivo de audio.";
+"player.failed" = "El audio no se puede reproducir en este momento. Si tiene una llamada en curso, termínela e inténtelo de nuevo.";
 "me.language.load" = "Descargar el idioma de Apple";
 "me.language.loading" = "Descargando …";
 "me.language.loadFailed" = "La descarga falló. Compruebe la conexión a Internet.";

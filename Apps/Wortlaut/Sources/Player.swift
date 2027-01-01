@@ -1,5 +1,6 @@
 import AVFoundation
 import Observation
+import SwiftUI
 
 /// Spielt die Tondatei eines Gesprächs ab; die Abschrift folgt der Zeit.
 @MainActor
@@ -9,6 +10,8 @@ final class Player {
     private(set) var currentTime: Double = 0
     private(set) var duration: Double = 0
     private(set) var rate: Float = 1
+    /// Das iPhone hat das Abspielen abgelehnt, etwa während eines Telefonats. Die Ansicht sagt es und setzt es zurück.
+    var didNotStart = false
     private var player: AVAudioPlayer?
     private var timer: Timer?
 
@@ -67,7 +70,11 @@ final class Player {
         try? AVAudioSession.sharedInstance().setActive(true)
         player.currentTime = currentTime
         player.rate = rate
-        player.play()
+        guard player.play() else {
+            stopsAt = nil
+            didNotStart = true
+            return
+        }
         isPlaying = true
         startTimer()
     }
@@ -130,6 +137,19 @@ final class Player {
         if !player.isPlaying {
             isPlaying = false
             stopTimer()
+        }
+    }
+}
+
+/// Sagt, wenn ein Tipp auf „Abspielen“ nichts bewirkt hat.
+struct PlayFailureAlert: ViewModifier {
+    let player: Player
+    /// Liegt ein Blatt mit demselben Abspieler darüber, meldet es dort.
+    var isCovered = false
+
+    func body(content: Content) -> some View {
+        content.alert(T("player.failed"), isPresented: Binding(get: { player.didNotStart && !isCovered }, set: { if !$0 { player.didNotStart = false } })) {
+            Button(T("common.ok")) {}
         }
     }
 }

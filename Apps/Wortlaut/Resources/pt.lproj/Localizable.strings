@@ -201,6 +201,7 @@
 "summary.error.failed" = "Não foi possível criar o resumo. Tente novamente.";
 "export.failed" = "Não foi possível criar o ficheiro. Há espaço livre suficiente?";
 "player.missing" = "Não foi possível abrir o ficheiro de áudio.";
+"player.failed" = "Neste momento não é possível reproduzir o som. Se houver uma chamada em curso, termine-a e tente novamente.";
 "me.language.load" = "Descarregar o idioma da Apple";
 "me.language.loading" = "A descarregar …";
 "me.language.loadFailed" = "O descarregamento falhou. Verifique a ligação à internet.";

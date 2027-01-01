@@ -201,6 +201,7 @@
 "summary.error.failed" = "Le résumé n’a pas abouti. Veuillez réessayer.";
 "export.failed" = "Le fichier n’a pas pu être créé. Y a-t-il assez d’espace libre ?";
 "player.missing" = "Le fichier audio n’a pas pu être ouvert.";
+"player.failed" = "Impossible de lire le son pour le moment. Terminez l’appel en cours, le cas échéant, puis réessayez.";
 "me.language.load" = "Télécharger la langue depuis Apple";
 "me.language.loading" = "Téléchargement …";
 "me.language.loadFailed" = "Le téléchargement a échoué. Vérifiez la connexion Internet.";

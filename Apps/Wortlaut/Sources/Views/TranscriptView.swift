@@ -152,6 +152,7 @@ struct TranscriptView: View {
         .keepsToday($now)
         .onDisappear { player.stop() }
         .onReceive(NotificationCenter.default.publisher(for: Player.stopAll)) { _ in player.pause() }
+        .modifier(PlayFailureAlert(player: player, isCovered: speakerFor != nil))
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button(T("common.ok")) {}
         }

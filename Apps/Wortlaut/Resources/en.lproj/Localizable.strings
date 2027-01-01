@@ -201,6 +201,7 @@
 "summary.error.failed" = "The summary didn’t work. Please try again.";
 "export.failed" = "The file couldn’t be created. Is there enough free storage?";
 "player.missing" = "The audio file couldn’t be opened.";
+"player.failed" = "The audio cannot be played right now. End any ongoing call and try again.";
 "me.language.load" = "Download language from Apple";
 "me.language.loading" = "Downloading language …";
 "me.language.loadFailed" = "The download didn’t work. Please check your internet connection.";

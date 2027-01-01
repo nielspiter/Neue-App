@@ -201,6 +201,7 @@
 "summary.error.failed" = "Il riepilogo non è riuscito. Riprovi.";
 "export.failed" = "Non è stato possibile creare il file. C’è abbastanza spazio libero?";
 "player.missing" = "Non è stato possibile aprire il file audio.";
+"player.failed" = "Al momento non è possibile riprodurre l’audio. Se è in corso una chiamata, la termini e riprovi.";
 "me.language.load" = "Scarica la lingua da Apple";
 "me.language.loading" = "Download in corso …";
 "me.language.loadFailed" = "Il download non è riuscito. Controlli la connessione a Internet.";

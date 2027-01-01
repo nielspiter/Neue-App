@@ -201,6 +201,7 @@
 "summary.error.failed" = "Nie udało się utworzyć podsumowania. Spróbuj ponownie.";
 "export.failed" = "Nie udało się utworzyć pliku. Czy jest dość wolnego miejsca?";
 "player.missing" = "Nie udało się otworzyć pliku dźwiękowego.";
+"player.failed" = "Nie można teraz odtworzyć dźwięku. Jeśli trwa rozmowa telefoniczna, proszę ją zakończyć i spróbować ponownie.";
 "me.language.load" = "Pobierz pakiet językowy Apple";
 "me.language.loading" = "Pobieranie …";
 "me.language.loadFailed" = "Pobieranie nie powiodło się. Sprawdź połączenie z internetem.";
