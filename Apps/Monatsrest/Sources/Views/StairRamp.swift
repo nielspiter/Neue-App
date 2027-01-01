@@ -2,8 +2,9 @@ import SwiftUI
 import PhotoCore
 
 // Neue Gestaltung von „Monat“ (`LookVariant.bold`): nur die Tage, die noch bleiben, als Treppe. Jede Stufe ist ein Tag, gleich breit und so
-// hoch wie der Rest, mit dem er am Morgen beginnt. Links steht, was heute da ist, rechts null. Feste Abbuchungen stehen mit Namen auf ihrer
-// Stufe. Der bisherige Verlauf des Monats steht unter „So gerechnet“ (`RampView`); im Minus gibt es keine Stufen, dann bleibt dieselbe Linie.
+// hoch wie der Rest, mit dem er am Morgen beginnt. Links steht, was heute da ist, rechts null. Tage mit einer festen Abbuchung
+// tragen einen Punkt auf ihrer Stufe und stehen stark in der Achse; derselbe Punkt steht in „Demnächst“ vor der Abbuchung.
+// Der bisherige Verlauf des Monats steht unter „So gerechnet“ (`RampView`); im Minus gibt es keine Stufen, dann bleibt dieselbe Linie.
 
 /// Umrechnung Tage und Beträge → Stufen. Ohne Ansicht, damit sie prüfbar ist.
 struct StairGeometry {
@@ -14,8 +15,6 @@ struct StairGeometry {
     static let ballSink: CGFloat = 2
     /// Abstand zwischen der letzten Stufe und dem Endbetrag.
     static let endGap: CGFloat = 6
-    /// Breiter wird der Name einer Abbuchung nicht; längere enden mit „…“.
-    static let widestName: CGFloat = 150
 
     let ramp: MonthRamp
     let size: CGSize
@@ -73,28 +72,10 @@ struct StairGeometry {
     /// Platz für „0,00 €“ auf der Nulllinie neben der letzten Stufe.
     var endFrame: CGRect { CGRect(x: right + Self.endGap, y: zero - line, width: endWidth, height: line) }
 
-    /// Wo stehen die Namen der Abbuchungen? Jeder auf seiner Stufe; liegt dort schon einer, rückt er darüber, und ein Strich führt hinab.
-    /// Was keinen Platz hat, fehlt hier und steht nur in „Demnächst“.
-    func nameFrames(_ widths: [Int: CGFloat], start: CGRect) -> [Int: CGRect] {
+    /// Mitten der Punkte auf den Stufen mit Abbuchung. Heute liegt dort schon die Kugel.
+    func marks(_ steps: Set<Int>) -> [CGPoint] {
         let list: [CGRect] = stairs
-        // Knapper als die Zeile, damit zwei Namen auf niedrigen Stufen übereinander passen; die Buchstaben sind kleiner.
-        let height: CGFloat = line - 3
-        var out: [Int: CGRect] = [:]
-        for step in widths.keys.sorted(by: >) where step > 0 && step < left {
-            let pole: CGFloat = dayX(step)
-            let width: CGFloat = min(widths[step] ?? 0, Self.widestName)
-            let x: CGFloat = min(pole, size.width - Self.margin - width)
-            guard width > 0, x >= Self.margin else { continue }
-            let under: Int = min(max(Int((x - Self.margin) / slot), 0), left - 1)
-            var frame = CGRect(x: x, y: list[under].minY - 2 - height, width: width, height: height)
-            // Von unten nach oben an allem vorbei, was schon steht.
-            let taken: [CGRect] = (Array(out.values) + [endFrame]).sorted { $0.minY > $1.minY }
-            for other in taken where frame.insetBy(dx: -4, dy: 0).intersects(other) { frame.origin.y = other.minY - height - 0.5 }
-            let isCrossed: Bool = out.values.contains { $0.minX - 2 < pole && pole < $0.maxX + 2 }
-            let hitsStart: Bool = frame.insetBy(dx: -4, dy: 0).intersects(start)
-            if frame.minY >= 0 && !isCrossed && !hitsStart { out[step] = frame }
-        }
-        return out
+        return steps.filter { $0 > 0 && $0 < left }.sorted().map { CGPoint(x: dayX($0), y: list[$0].minY) }
     }
 
     /// Welche Stelle liegt unter dem Finger? Dieselben Nummern wie bei der bisherigen Linie: heute oder der offene Punkt am Ende des Tages,
@@ -169,8 +150,8 @@ private func stairTextWidth(_ text: String, _ typeSize: DynamicTypeSize) -> CGFl
 struct StairRampView: View {
     let ramp: MonthRamp
     @Binding var picked: Int?
-    /// Was an den Tagen ab heute (0 = heute) noch abgebucht wird.
-    var names: [Int: String] = [:]
+    /// Tage ab heute (0 = heute), an denen noch etwas abgebucht wird.
+    var marks: Set<Int> = []
     /// „874,32 €“ und „0,00 €“.
     let startText: String
     let zeroText: String
@@ -191,6 +172,7 @@ struct StairRampView: View {
                     .fill(LinearGradient(colors: [MR.stairFront, MR.stairFoot], startPoint: .top, endPoint: .bottom))
                 MR.hair.frame(height: 1).offset(y: g.zero - 0.5)
                 StairEdge(stairs: g.stairs).stroke(MR.ac, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                dues(g)
                 label(zeroText, .axis, MR.sub, g.endFrame)
                 if step == 0 {
                     start(g)
@@ -241,21 +223,23 @@ struct StairRampView: View {
             .position(x: frame.midX, y: frame.midY)
     }
 
-    /// „Heute 874,32 €“ neben der Kugel und die Namen der Abbuchungen auf ihren Stufen.
+    /// „Heute 874,32 €“ neben der Kugel.
     private func start(_ g: StairGeometry) -> some View {
         let text: String = T("month.today") + " " + startText
-        let frame: CGRect = g.startFrame(stairTextWidth(text, typeSize))
-        let widths: [Int: CGFloat] = names.mapValues { stairTextWidth($0, typeSize) }
-        let frames: [Int: CGRect] = g.nameFrames(widths, start: frame)
-        let stairs: [CGRect] = g.stairs
+        return label(text, .axisStrong, MR.ac, g.startFrame(stairTextWidth(text, typeSize)))
+    }
+
+    /// Je Tag mit Abbuchung der Punkt, der auch in „Demnächst“ steht, und ein feiner Strich hinab zu seinem Tag in der Achse.
+    private func dues(_ g: StairGeometry) -> some View {
+        let places: [CGPoint] = g.marks(marks)
         return ZStack(alignment: .topLeading) {
-            label(text, .axisStrong, MR.ac, frame)
-            ForEach(frames.keys.sorted(), id: \.self) { step in
-                if let place = frames[step] {
-                    let height: CGFloat = max(stairs[step].minY - place.maxY, 0)
-                    MR.ac.frame(width: 1, height: height).position(x: g.dayX(step), y: place.maxY + height / 2)
-                    label(names[step] ?? "", .axis, MR.ink, place)
-                }
+            ForEach(places, id: \.x) { place in
+                let height: CGFloat = max(g.zero - place.y, 0)
+                MR.ac.opacity(0.4).frame(width: 1, height: height).position(x: place.x, y: place.y + height / 2)
+            }
+            ForEach(places, id: \.x) { place in
+                // Heller Rand, damit der Punkt auf der Kante nicht mit ihr verschmilzt.
+                RampRing(isFilled: true).padding(2.25).background(MR.bg, in: Circle()).position(place)
             }
         }
     }
@@ -279,7 +263,8 @@ struct StairFront: Shape {
     }
 }
 
-/// Achse unter der Treppe: die Tage von heute bis zum letzten, jeder oder in gleichen Abständen. Stark ist der Tag, dessen Betrag oben steht.
+/// Achse unter der Treppe: die Tage von heute bis zum letzten, jeder oder in gleichen Abständen. Violett ist der Tag, dessen Betrag oben steht, dunkel
+/// und kräftig sind die Tage mit einer Abbuchung.
 struct StairAxis: View {
     struct Label: Identifiable, Equatable {
         /// Tag ab heute.
@@ -288,21 +273,24 @@ struct StairAxis: View {
         /// Mitte im Bild.
         let x: CGFloat
         var isStrong = false
+        var isMarked = false
     }
 
     let ramp: MonthRamp
     let picked: Int?
     let zeroText: String
+    /// Wie bei `StairRampView`.
+    var marks: Set<Int> = []
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let line: CGFloat = MRType.axis.metrics(typeSize).line
         GeometryReader { geo in
             let g = StairGeometry(ramp: ramp, size: CGSize(width: geo.size.width, height: 100), endWidth: stairTextWidth(zeroText, typeSize))
-            ForEach(Self.labels(g, picked: picked, width: { stairTextWidth($0, typeSize) })) { label in
+            ForEach(Self.labels(g, picked: picked, marks: marks, width: { stairTextWidth($0, typeSize) })) { label in
                 Text(verbatim: label.text)
-                    .mr(label.isStrong ? .axisStrong : .axis)
-                    .foregroundStyle(label.isStrong ? MR.ac : MR.sub)
+                    .mr(label.isStrong || label.isMarked ? .axisStrong : .axis)
+                    .foregroundStyle(label.isStrong ? MR.ac : label.isMarked ? MR.ink : MR.sub)
                     .lineLimit(1)
                     .fixedSize()
                     .position(x: label.x, y: line / 2)
@@ -315,8 +303,8 @@ struct StairAxis: View {
     /// Luft zwischen zwei Beschriftungen.
     static let gap: CGFloat = 6
 
-    /// Wichtiges zuerst: der gewählte Tag, heute, der letzte, dann die übrigen vom letzten zurückgezählt. Was zu nahe käme, entfällt.
-    static func labels(_ g: StairGeometry, picked: Int?, width: (String) -> CGFloat) -> [Label] {
+    /// Wichtiges zuerst: der gewählte Tag, heute, der letzte, die Tage mit Abbuchung, dann die übrigen vom letzten zurückgezählt. Was zu nahe käme, entfällt.
+    static func labels(_ g: StairGeometry, picked: Int?, marks: Set<Int> = [], width: (String) -> CGFloat) -> [Label] {
         let ramp: MonthRamp = g.ramp
         let last: Int = g.left - 1
         let names: [String] = (0...last).map { step in
@@ -328,11 +316,12 @@ struct StairAxis: View {
         let every: Int = max(1, Int(((widest + gap) / max(g.slot, 1)).rounded(.up)))
         let strong: Int = StairGeometry.shown(picked, ramp).map { StairGeometry.step($0, ramp) } ?? 0
         var out: [Label] = []
-        let steps: [Int] = [strong, 0, last] + Array(stride(from: last - every, through: every, by: -every))
+        let due: [Int] = marks.filter { $0 > 0 && $0 <= last }.sorted()
+        let steps: [Int] = [strong, 0, last] + due + Array(stride(from: last - every, through: every, by: -every))
         for step in steps where !names[step].isEmpty {
             let x: CGFloat = g.dayX(step)
             let isFree: Bool = out.allSatisfy { abs($0.x - x) >= (width($0.text) + width(names[step])) / 2 + gap }
-            if isFree { out.append(Label(id: step, text: names[step], x: x, isStrong: step == strong)) }
+            if isFree { out.append(Label(id: step, text: names[step], x: x, isStrong: step == strong, isMarked: due.contains(step))) }
         }
         return out
     }

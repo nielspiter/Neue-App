@@ -91,35 +91,39 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(StairGeometry.next(r.todayIndex, by: -1, r), r.todayIndex)
     }
 
-    /// Zwei Abbuchungen an zwei Tagen nacheinander: beide Namen stehen da, auch auf dem kleinen iPhone.
-    func testNamesOfNeighbouringDaysBothFit() {
-        for size in sizes {
-            let g = StairGeometry(ramp: ramp(day: 24, end: 874), size: size, endWidth: 42)
-            let frames: [Int: CGRect] = g.nameFrames([3: 82, 4: 62], start: g.startFrame(106))
-            XCTAssertEqual(Set(frames.keys), [3, 4], "\(size)")
-        }
-    }
-
-    /// An jedem Tag: Kein Name liegt auf einem anderen, auf einer Stufe, auf dem Start- oder Endbetrag oder außerhalb.
-    func testNamesNeverOverlap() {
+    /// An jedem Tag: je Abbuchung ein Punkt auf der Kante seiner Stufe, im Bild, nie auf heute und neben der Kugel noch zu sehen.
+    func testMarksSitOnTheirStairs() {
         for size in sizes {
             for day in 1...30 {
                 let g = StairGeometry(ramp: ramp(day: day, end: 874), size: size, endWidth: 42)
-                let start: CGRect = g.startFrame(106)
-                for first in 0..<g.left {
-                    let widths: [Int: CGFloat] = [first: 82, first + 1: 400, first + 3: 62]
-                    let frames: [Int: CGRect] = g.nameFrames(widths, start: start)
-                    XCTAssertNil(frames[0], "heute steht schon der Startbetrag")
-                    for (step, frame) in frames {
-                        XCTAssertGreaterThanOrEqual(frame.minY, 0)
-                        XCTAssertGreaterThanOrEqual(frame.minX, StairGeometry.margin)
-                        XCTAssertLessThanOrEqual(frame.maxX, size.width - StairGeometry.margin + 0.01)
-                        XCTAssertFalse(frame.intersects(start))
-                        XCTAssertFalse(frame.intersects(g.endFrame))
-                        XCTAssertFalse(g.stairs.contains { $0.intersects(frame) }, "Tag \(day), Stufe \(step)")
-                        XCTAssertFalse(frames.contains { $0.key != step && $0.value.intersects(frame) })
-                    }
+                XCTAssertTrue(g.marks([0, -1, g.left]).isEmpty, "heute liegt dort die Kugel")
+                let all: [CGPoint] = g.marks(Set(0..<g.left))
+                XCTAssertEqual(all.count, g.left - 1)
+                for (i, place) in all.enumerated() {
+                    XCTAssertEqual(place.x, g.dayX(i + 1), accuracy: 0.01)
+                    XCTAssertEqual(place.y, g.stairs[i + 1].minY, accuracy: 0.01)
+                    XCTAssertLessThan(place.y, g.zero)
                 }
+                if let next = all.first {
+                    let ball: CGPoint = g.ballCenter(0)
+                    XCTAssertGreaterThan(hypot(next.x - ball.x, next.y - ball.y), StairGeometry.ball / 2 + 3, "Tag \(day)")
+                }
+            }
+        }
+    }
+
+    /// Tage mit Abbuchung stehen auch da, wo sonst nur jeder dritte Tag beschriftet ist, und nichts überlappt.
+    func testAxisNamesTheDaysWithADue() {
+        let width: (String) -> CGFloat = { CGFloat($0.count) * 7.5 }
+        let r: MonthRamp = ramp(day: 2, end: 874)
+        for size in sizes {
+            let g = StairGeometry(ramp: r, size: size, endWidth: 42)
+            let labels: [StairAxis.Label] = StairAxis.labels(g, picked: nil, marks: [0, 13, 25], width: width).sorted { $0.x < $1.x }
+            XCTAssertEqual(labels.filter(\.isMarked).map(\.text), [r.days[14].dayOnly, r.days[26].dayOnly])
+            XCTAssertEqual(labels.filter(\.isStrong).map(\.id), [0])
+            XCTAssertEqual(labels.last?.id, g.left - 1)
+            for (a, b) in zip(labels, labels.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(b.x - a.x, (width(a.text) + width(b.text)) / 2, "\(a.text), \(b.text)")
             }
         }
     }

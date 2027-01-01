@@ -126,7 +126,7 @@ struct MonthView: View {
             chart(s, ramp, index, comings)
                 .frame(height: chartHeight)
                 .padding(.top, s.rest < 0 && index == nil ? 0 : isTight ? 4 : 8)
-            axis(ramp, index).padding(.top, isTight ? 4 : 6)
+            axis(ramp, index, comings).padding(.top, isTight ? 4 : 6)
             if s.rest < 0 {
                 Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap()
                     .padding(.horizontal, MRGrid.margin)
@@ -139,31 +139,18 @@ struct MonthView: View {
     private func chart(_ s: MonthSummary, _ ramp: MonthRamp, _ index: Int?, _ comings: [Int: [FixedDue]]) -> some View {
         let zero: String = Decimal(0).shown(store.currency)
         if hasStairs(ramp) {
-            StairRampView(ramp: ramp, picked: $picked, names: dueNames(comings), startText: s.rest.shown(store.currency), zeroText: zero,
+            StairRampView(ramp: ramp, picked: $picked, marks: Set(comings.keys), startText: s.rest.shown(store.currency), zeroText: zero,
                           valueText: { dayText($0, ramp, comings) })
         } else {
-            // Gefüllte Punkte gibt es nur in der bisherigen Gestaltung; in der neuen stehen die Namen auf den Stufen.
-            RampView(ramp: ramp, picked: $picked, marks: isBold ? [] : Set(comings.keys), zeroText: zero,
+            RampView(ramp: ramp, picked: $picked, marks: Set(comings.keys), zeroText: zero,
                      valueText: { dayText($0, ramp, comings) })
         }
     }
 
-    /// Die Abbuchungen, die auch in „Demnächst“ stehen, nach Tag.
-    private func dueNames(_ comings: [Int: [FixedDue]]) -> [Int: String] {
-        var out: [Int: String] = [:]
-        var free: Int = Self.nextCount
-        for step in comings.keys.sorted() where free > 0 {
-            let dues: [FixedDue] = Array((comings[step] ?? []).prefix(free))
-            out[step] = dues.map(\.cost.name).joined(separator: ", ")
-            free -= dues.count
-        }
-        return out
-    }
-
     @ViewBuilder
-    private func axis(_ ramp: MonthRamp, _ index: Int?) -> some View {
+    private func axis(_ ramp: MonthRamp, _ index: Int?, _ comings: [Int: [FixedDue]]) -> some View {
         if hasStairs(ramp) {
-            StairAxis(ramp: ramp, picked: index, zeroText: Decimal(0).shown(store.currency))
+            StairAxis(ramp: ramp, picked: index, zeroText: Decimal(0).shown(store.currency), marks: Set(comings.keys))
         } else {
             RampAxis(ramp: ramp, picked: index)
         }
@@ -336,12 +323,19 @@ struct MonthView: View {
     /// nicht kürzer, und unter dem Finger springt nichts.
     private func below(_ month: BudgetMonth, _ ramp: MonthRamp, _ index: Int?, _ story: DayStory?, _ comings: [Int: [FixedDue]]) -> some View {
         ZStack(alignment: .topLeading) {
-            lists(month, marked: isBold ? [] : Set(comings.values.joined().map(\.id)))
+            lists(month, marked: markedIDs(ramp, comings))
                 .opacity(index == nil ? 1 : 0)
                 .allowsHitTesting(index == nil)
                 .accessibilityHidden(index != nil)
             if let index, let story, let day = ramp.day(index) { dayList(day, index, story, ramp, month, comings).padding(.top, 24) }
         }
+    }
+
+    /// Abbuchungen mit einem Punkt auf der Linie. Auf der Treppe liegt heute die Kugel, dort hat der Tag keinen eigenen.
+    private func markedIDs(_ ramp: MonthRamp, _ comings: [Int: [FixedDue]]) -> Set<String> {
+        let first: Int = hasStairs(ramp) ? 1 : 0
+        let shown: [Int: [FixedDue]] = comings.filter { $0.key >= first }
+        return Set(shown.values.joined().map(\.id))
     }
 
     /// Bis heute die Buchungen des Tages, danach seine offenen Fixkosten; darunter in Worten, was fest dazugehört.
