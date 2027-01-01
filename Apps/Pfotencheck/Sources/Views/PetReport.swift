@@ -14,7 +14,10 @@ struct ReportButtons: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Jedes Mal frisch erzeugt: Ein alter Bericht mit fehlenden Checks wäre in der Praxis schlimmer als keiner.
             Button(T("history.pdf")) {
-                if let url = PetReportPDF.make(pet: pet, checks: checks) { file = ReportFile(url: url) } else { failed = true }
+                let url = PetReportPDF.make(pet: pet, checks: checks)
+                // Klappt es beim zweiten Mal, darf der alte Hinweis nicht stehen bleiben.
+                failed = url == nil
+                if let url { file = ReportFile(url: url) } else { Haptics.warning() }
             }
             .buttonStyle(.secondary)
             .padding(.top, 6)
