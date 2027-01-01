@@ -46,7 +46,11 @@ struct ProfileScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
             .sheet(item: $exportFile, onDismiss: CollectionExport.removeFiles) { ShareSheet(items: [$0.url]) }
-            .alert(T("csv.failed"), isPresented: $exportFailed) { Button(coreText("common.ok"), role: .cancel) {} }
+            .alert(T("csv.failed"), isPresented: $exportFailed) {
+                Button(coreText("common.ok"), role: .cancel) {}
+            } message: {
+                Text(T("csv.failed.help"))
+            }
             .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(coreText("settings.delete.confirm"), role: .destructive) {
                     guard deleteAll() else { return }

@@ -144,7 +144,7 @@ struct BinderView: View {
             if !(cards.isEmpty && coins.isEmpty) {
                 Button {
                     exportFile = CollectionExport.file(cards: cards, coins: coins).map { ExportFile(url: $0) }
-                    if exportFile == nil { show(T("csv.failed"), stays: true) }
+                    if exportFile == nil { show(T("csv.failed") + " " + T("csv.failed.help"), stays: true) }
                 } label: { Label(T("csv.export"), systemImage: "tablecells") }
             }
         } label: {

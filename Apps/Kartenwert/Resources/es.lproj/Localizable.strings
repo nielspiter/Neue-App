@@ -163,6 +163,7 @@
 "csv.currency" = "Moneda";
 "csv.export" = "Compartir como tabla";
 "csv.failed" = "No se pudo crear la tabla.";
+"csv.failed.help" = "Libera algo de espacio e inténtalo de nuevo.";
 "csv.file" = "Colección Valtago";
 "csv.game" = "Juego";
 "csv.language" = "Idioma";

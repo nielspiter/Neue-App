@@ -163,6 +163,7 @@
 "csv.currency" = "Currency";
 "csv.export" = "Share as spreadsheet";
 "csv.failed" = "The spreadsheet could not be created.";
+"csv.failed.help" = "Free up some storage and try again.";
 "csv.file" = "Valtago collection";
 "csv.game" = "Game";
 "csv.language" = "Language";
