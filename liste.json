@@ -1,2 +1,3 @@
-[{"app":"Restlos","zweig":"claude/pruef2-restlos","fotos":false,"tests":"ja","namen":""},
-{"app":"Spurenfrei","zweig":"claude/pruef2-spurenfrei","fotos":false,"tests":"ja","namen":""}]
+[{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-nicht-dran,02n-heute-neu-kontrolle"},
+{"app":"Menuewahl","zweig":"claude/pruef2-menuewahl","fotos":true,"tests":"ja","namen":"00-leer-am-tisch-neu,02-am-tisch-neu,02-am-tisch-ein-gericht-neu,l-pl-1-am-tisch-neu-pl,k2-am-tisch-klein-neu,k2-am-tisch-klein-leer-neu,08-am-tisch-neu-dunkel,07-am-tisch-neu-groesste-schrift"},
+{"app":"Astrologie","zweig":"claude/pruef2-astrologie","fotos":true,"tests":"ja","namen":"02-heute-neu,02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-neu-dunkel,02-heute-neu-pl,02-heute-neu-groesste-schrift"}]
