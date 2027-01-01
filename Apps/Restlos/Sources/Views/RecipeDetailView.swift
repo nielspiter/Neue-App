@@ -522,13 +522,15 @@ struct RecipeDetailView: View {
         Haptics.tap()
         let end = Date.now.addingTimeInterval(Double(minutes) * 60)
         withAnimation(.spring) { timerEnd = end }
+        // Vor dem Warten lesen: Das Rezept kann währenddessen gelöscht werden.
+        let title = saved.title
         Task {
             let allowed = await Reminders.requestPermission()
             // Ohne Erlaubnis kein stilles Nichtstun: sagen, dass der Timer nur bei offener App klingelt.
             timerNote = TimerNote.text(notificationsAllowed: allowed)
             // Inzwischen beendet oder neu gestellt? Dann klingelt dieser nicht mehr.
             if allowed, timerEnd == end {
-                await Reminders.scheduleOnce(id: CookingTimer.id, at: end, title: saved.title, body: T("recipe.timer.notify", minutes))
+                await Reminders.scheduleOnce(id: CookingTimer.id, at: end, title: title, body: T("recipe.timer.notify", minutes))
             }
         }
     }
