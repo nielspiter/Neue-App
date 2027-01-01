@@ -170,6 +170,7 @@
 "takes.delete" = "Usuń nagranie";
 "takes.denied" = "Nagrywanie wymaga mikrofonu.";
 "takes.failed" = "Nie udało się rozpocząć nagrania.";
+"takes.play.failed" = "Nie można teraz odtworzyć nagrania. Jeśli trwa połączenie, spróbuj ponownie po jego zakończeniu.";
 "takes.private" = "Nagrania są zapisywane tylko na tym iPhonie i nigdy nie są wysyłane.";
 "takes.stop" = "Zakończ nagrywanie";
 "tool.metronome" = "Metronom";
@@ -282,6 +283,8 @@
 "sheet.none" = "Dodaj zdjęcie";
 "sheet.pages" = "Strony: %d";
 "sheet.add" = "Dodaj zdjęcie";
+"sheet.add.failed" = "Nie udało się wczytać jednego zdjęcia. Jeśli jest w iCloud, potrzebujesz na chwilę internetu. Potem dodaj je jeszcze raz.";
+"sheet.add.failed.many" = "Nie udało się wczytać niektórych zdjęć. Jeśli są w iCloud, potrzebujesz na chwilę internetu. Potem dodaj je jeszcze raz.";
 "sheet.empty.title" = "Brak nut";
 "sheet.empty.text" = "Dodaj zdjęcia nut, aby widzieć je podczas ćwiczenia. Zostają na tym iPhonie.";
 "sheet.place" = "Zaznacz: %@";

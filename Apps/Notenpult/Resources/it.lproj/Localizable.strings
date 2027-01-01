@@ -170,6 +170,7 @@
 "takes.delete" = "Elimina registrazione";
 "takes.denied" = "Per registrare serve il microfono.";
 "takes.failed" = "Impossibile avviare la registrazione.";
+"takes.play.failed" = "Al momento non è possibile riprodurre la registrazione. Se è in corso una chiamata, riprova dopo.";
 "takes.private" = "Le registrazioni sono salvate solo su questo iPhone e mai inviate.";
 "takes.stop" = "Ferma registrazione";
 "tool.metronome" = "Metronomo";
@@ -282,6 +283,8 @@
 "sheet.none" = "Aggiungi foto";
 "sheet.pages" = "Pagine: %d";
 "sheet.add" = "Aggiungi foto";
+"sheet.add.failed" = "Una foto non è stata caricata. Se è su iCloud, serve internet per un momento. Poi aggiungila di nuovo.";
+"sheet.add.failed.many" = "Alcune foto non sono state caricate. Se sono su iCloud, serve internet per un momento. Poi aggiungile di nuovo.";
 "sheet.empty.title" = "Ancora nessuno spartito";
 "sheet.empty.text" = "Aggiungi foto del tuo spartito per vederle mentre studi. Restano su questo iPhone.";
 "sheet.place" = "Segna %@";

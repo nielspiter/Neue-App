@@ -170,6 +170,7 @@
 "takes.delete" = "Delete recording";
 "takes.denied" = "Recording needs the microphone.";
 "takes.failed" = "The recording could not start.";
+"takes.play.failed" = "The recording can’t be played right now. If you are on a call, try again afterwards.";
 "takes.private" = "Recordings are saved on this iPhone only and never sent.";
 "takes.stop" = "Stop recording";
 "tool.metronome" = "Metronome";
@@ -282,6 +283,8 @@
 "sheet.none" = "Add photo";
 "sheet.pages" = "Pages: %d";
 "sheet.add" = "Add photo";
+"sheet.add.failed" = "One photo couldn’t be loaded. If it is in iCloud, you need to be online for a moment. Then add it again.";
+"sheet.add.failed.many" = "Some photos couldn’t be loaded. If they are in iCloud, you need to be online for a moment. Then add them again.";
 "sheet.empty.title" = "No sheet music yet";
 "sheet.empty.text" = "Add photos of your music to see them while practising. They stay on this iPhone.";
 "sheet.place" = "Mark %@";

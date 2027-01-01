@@ -59,6 +59,8 @@ final class TakeRecorder {
     private(set) var status: Status = .idle
     /// Aufnahme, die gerade abgespielt wird.
     private(set) var playingID: UUID?
+    /// Eine Aufnahme ließ sich nicht abspielen. Das Blatt mit den Aufnahmen sagt es.
+    var playFailed = false
     private(set) var recordingStarted: Date?
     /// Wann die letzte Aufnahme endete.
     @ObservationIgnored private(set) var stoppedAt: Date?
@@ -147,6 +149,7 @@ final class TakeRecorder {
         stopPlayback()
         guard status != .recording else { return }
         self.folder = folder
+        playFailed = false
         queue = takes
         playNext()
     }
@@ -172,13 +175,13 @@ final class TakeRecorder {
         }
         let take = queue.removeFirst()
         AudioSessionHelper.activate(recording: false)
-        guard let player = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(take.fileName)) else {
+        guard let player = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(take.fileName)), player.play() else {
+            playFailed = true
             playNext()
             return
         }
         finish.onFinish = { [weak self] in Task { @MainActor in self?.playNext() } }
         player.delegate = finish
-        player.play()
         self.player = player
         playingID = take.id
     }

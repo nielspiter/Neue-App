@@ -34,7 +34,11 @@ struct TakesSheet: View {
         }
         // Eigene Bezahlseite, weil dieses Blatt in einem Vollbild liegt.
         .fullScreenCover(isPresented: $showPaywall) { Bezahlseite { showPaywall = false } }
+        .alert(T("takes.play.failed"), isPresented: Binding(get: { recorder.playFailed }, set: { recorder.playFailed = $0 })) {
+            Button(T("common.done"), role: .cancel) {}
+        }
         .onDisappear {
+            recorder.playFailed = false
             recorder.stopPlayback()
             store.forgetRemoved()
         }

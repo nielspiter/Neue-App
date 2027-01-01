@@ -135,8 +135,8 @@ struct SheetViewer: View {
     /// Das Foto, wie es aufgenommen wurde, statt der Druckseite.
     @State private var showsPhoto = false
     @State private var isAdding = false
-    /// Ein Foto ließ sich nicht sichern und fehlt.
-    @State private var photoMissing = false
+    /// Ein Foto ließ sich nicht laden oder nicht sichern und fehlt: der Satz dazu.
+    @State private var photoProblem: String?
 
     private var piece: Piece? { store.piece(pieceID) }
     private var section: PieceSection? { piece?.section(sectionID) }
@@ -177,7 +177,9 @@ struct SheetViewer: View {
         } message: {
             Text(T("sheet.page.remove.message"))
         }
-        .alert(T("save.failed"), isPresented: $photoMissing) { Button(T("common.done"), role: .cancel) {} }
+        .alert(photoProblem ?? "", isPresented: Binding(get: { photoProblem != nil }, set: { if !$0 { photoProblem = nil } })) {
+            Button(T("common.done"), role: .cancel) {}
+        }
     }
 
     private func close() {
@@ -350,13 +352,28 @@ struct SheetViewer: View {
         for item in items {
             if let raw = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: raw) { loaded.append(image) }
         }
+        let missing = items.count - loaded.count
+        guard !loaded.isEmpty else {
+            picks = []
+            photoProblem = Self.problem(missing: missing, isSaved: true)
+            return
+        }
         // Gerade richten und verkleinern dauert bei großen Fotos: nicht auf dem Weg der Anzeige.
         let photos = loaded
         let ready = await Task.detached(priority: .userInitiated) { photos.map { PreparedPage.straightened($0) } }.value
         let first = pictures.count
-        photoMissing = !store.addPages(ready, to: pieceID)
+        let isSaved = store.addPages(ready, to: pieceID)
         picks = []
         await load(keeping: first)
+        photoProblem = Self.problem(missing: missing, isSaved: isSaved)
+    }
+
+    /// Was beim Hinzufügen schiefging; `nil` = alles da. `missing`: Fotos, die nicht zu laden waren, meist aus iCloud ohne Netz.
+    nonisolated static func problem(missing: Int, isSaved: Bool) -> String? {
+        var parts: [String] = []
+        if missing > 0 { parts.append(T(missing == 1 ? "sheet.add.failed" : "sheet.add.failed.many")) }
+        if !isSaved { parts.append(T("save.failed")) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 }
 

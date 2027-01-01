@@ -170,6 +170,7 @@
 "takes.delete" = "Aufnahme löschen";
 "takes.denied" = "Für Aufnahmen braucht NotaVolta das Mikrofon.";
 "takes.failed" = "Die Aufnahme ließ sich nicht starten.";
+"takes.play.failed" = "Die Aufnahme lässt sich gerade nicht abspielen. Läuft ein Anruf, versuche es danach noch einmal.";
 "takes.private" = "Aufnahmen werden nur auf diesem iPhone gespeichert und nie gesendet.";
 "takes.stop" = "Aufnahme beenden";
 "tool.metronome" = "Metronom";
@@ -282,6 +283,8 @@
 "sheet.none" = "Foto hinzufügen";
 "sheet.pages" = "Seiten: %d";
 "sheet.add" = "Foto hinzufügen";
+"sheet.add.failed" = "Ein Foto ließ sich nicht laden. Liegt es in iCloud, brauchst du kurz Internet. Füge es dann noch einmal hinzu.";
+"sheet.add.failed.many" = "Einige Fotos ließen sich nicht laden. Liegen sie in iCloud, brauchst du kurz Internet. Füge sie dann noch einmal hinzu.";
 "sheet.empty.title" = "Noch kein Notenblatt";
 "sheet.empty.text" = "Füge Fotos deiner Noten hinzu, um sie beim Üben zu sehen. Sie bleiben auf diesem iPhone.";
 "sheet.place" = "%@ markieren";

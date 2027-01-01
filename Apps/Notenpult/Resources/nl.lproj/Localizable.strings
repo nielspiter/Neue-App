@@ -170,6 +170,7 @@
 "takes.delete" = "Opname verwijderen";
 "takes.denied" = "Voor opnames is de microfoon nodig.";
 "takes.failed" = "De opname kon niet starten.";
+"takes.play.failed" = "De opname kan nu niet worden afgespeeld. Ben je aan het bellen, probeer het dan daarna opnieuw.";
 "takes.private" = "Opnames worden alleen op deze iPhone bewaard en nooit verstuurd.";
 "takes.stop" = "Opname stoppen";
 "tool.metronome" = "Metronoom";
@@ -282,6 +283,8 @@
 "sheet.none" = "Foto toevoegen";
 "sheet.pages" = "Pagina’s: %d";
 "sheet.add" = "Foto toevoegen";
+"sheet.add.failed" = "Eén foto kon niet worden geladen. Staat die in iCloud, dan heb je even internet nodig. Voeg de foto daarna opnieuw toe.";
+"sheet.add.failed.many" = "Sommige foto’s konden niet worden geladen. Staan ze in iCloud, dan heb je even internet nodig. Voeg ze daarna opnieuw toe.";
 "sheet.empty.title" = "Nog geen bladmuziek";
 "sheet.empty.text" = "Voeg foto’s van je bladmuziek toe om ze bij het oefenen te zien. Ze blijven op deze iPhone.";
 "sheet.place" = "%@ markeren";

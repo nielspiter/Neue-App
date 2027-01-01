@@ -95,6 +95,21 @@ final class TakeRecorderTests: XCTestCase {
         XCTAssertEqual(store.takes.count, 1)
     }
 
+    func testMissingRecordingIsTold() {
+        let recorder = TakeRecorder(capture: FakeCapture())
+        let take = Take(date: Date(), pieceID: UUID(), sectionID: nil, bpm: 60, fileName: "fehlt.m4a", seconds: 5)
+        recorder.play(take, in: folder)
+        XCTAssertTrue(recorder.playFailed)
+        XCTAssertNil(recorder.playingID)
+    }
+
+    /// Fotos aus iCloud ohne Netz: Was fehlt, wird gesagt, auch wenn die übrigen da sind.
+    func testPhotosThatDidNotLoadAreTold() {
+        XCTAssertNil(SheetViewer.problem(missing: 0, isSaved: true))
+        XCTAssertEqual(SheetViewer.problem(missing: 1, isSaved: true), T("sheet.add.failed"))
+        XCTAssertEqual(SheetViewer.problem(missing: 2, isSaved: false), T("sheet.add.failed.many") + " " + T("save.failed"))
+    }
+
     func testAccidentalTapLeavesNothingBehind() async throws {
         let store = PieceStore(folder: folder), capture = FakeCapture()
         capture.seconds = 0.4

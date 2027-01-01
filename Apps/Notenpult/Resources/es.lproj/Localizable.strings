@@ -170,6 +170,7 @@
 "takes.delete" = "Borrar grabación";
 "takes.denied" = "Para grabar se necesita el micrófono.";
 "takes.failed" = "No se pudo iniciar la grabación.";
+"takes.play.failed" = "La grabación no se puede reproducir ahora. Si hay una llamada en curso, inténtalo de nuevo después.";
 "takes.private" = "Las grabaciones se guardan solo en este iPhone y nunca se envían.";
 "takes.stop" = "Detener grabación";
 "tool.metronome" = "Metrónomo";
@@ -282,6 +283,8 @@
 "sheet.none" = "Añadir foto";
 "sheet.pages" = "Páginas: %d";
 "sheet.add" = "Añadir foto";
+"sheet.add.failed" = "Una foto no se ha podido cargar. Si está en iCloud, necesitas conexión a internet un momento. Después, añádela otra vez.";
+"sheet.add.failed.many" = "Algunas fotos no se han podido cargar. Si están en iCloud, necesitas conexión a internet un momento. Después, añádelas otra vez.";
 "sheet.empty.title" = "Aún no hay partitura";
 "sheet.empty.text" = "Añade fotos de tu partitura para verlas al practicar. Se quedan en este iPhone.";
 "sheet.place" = "Marcar %@";

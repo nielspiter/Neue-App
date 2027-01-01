@@ -170,6 +170,7 @@
 "takes.delete" = "Supprimer l’enregistrement";
 "takes.denied" = "L’enregistrement a besoin du micro.";
 "takes.failed" = "L’enregistrement n’a pas pu démarrer.";
+"takes.play.failed" = "Impossible de lire l’enregistrement pour le moment. Si un appel est en cours, réessayez après.";
 "takes.private" = "Les enregistrements sont conservés uniquement sur cet iPhone et jamais envoyés.";
 "takes.stop" = "Arrêter l’enregistrement";
 "tool.metronome" = "Métronome";
@@ -282,6 +283,8 @@
 "sheet.none" = "Ajouter une photo";
 "sheet.pages" = "Pages : %d";
 "sheet.add" = "Ajouter une photo";
+"sheet.add.failed" = "Une photo n’a pas pu être chargée. Si elle est dans iCloud, il faut une connexion Internet. Ajoutez-la ensuite à nouveau.";
+"sheet.add.failed.many" = "Certaines photos n’ont pas pu être chargées. Si elles sont dans iCloud, il faut une connexion Internet. Ajoutez-les ensuite à nouveau.";
 "sheet.empty.title" = "Pas encore de partition";
 "sheet.empty.text" = "Ajoutez des photos de votre partition pour les voir en travaillant. Elles restent sur cet iPhone.";
 "sheet.place" = "Repérer : %@";
