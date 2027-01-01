@@ -26,7 +26,7 @@ final class TableRegionTests: XCTestCase {
     }
 
     func testTextWithCommaStaysTextAndThousandsStayWhole() {
-        let text: String = "Brot, Käse;1,500;-2,5\n"
-        XCTAssertEqual(TableRegion.adapted(text, locale: Locale(identifier: "en_US")), "\"Brot, Käse\",\"1,500\",-2.5\n")
+        let text: String = "Brot, Käse;1,500;-2,5;\"668,99\"\n"
+        XCTAssertEqual(TableRegion.adapted(text, locale: Locale(identifier: "en_US")), "\"Brot, Käse\",\"1,500\",-2.5,\"668.99\"\n")
     }
 }
