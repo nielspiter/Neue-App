@@ -412,9 +412,7 @@
  "save.garden.what": "Z planem podlewania",
  "save.herbar.what": "Tylko jako znalezisko, bez planu podlewania",
  "unsure.save": "Zapisz mimo to",
- "unsure.treat": "Traktować jak trującą",
- "unsure.away": "Trzymać z dala od nich.",
- "unsure.unknown": "Nieznane dla %@.",
+ "unsure.away": "Dla pewności trzymać z dala",
  "poison.say": "Przez telefon podać: jaka roślina, ile, kiedy, wiek i waga.",
  "paywall.renewsLine": "%@, odnawia się automatycznie"
 }

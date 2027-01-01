@@ -406,9 +406,7 @@
  "save.garden.what": "Avec un plan d'arrosage",
  "save.herbar.what": "Comme trouvaille, sans plan d'arrosage",
  "unsure.save": "Garder quand même",
- "unsure.treat": "À traiter comme toxique",
- "unsure.away": "Tenir hors de leur portée.",
- "unsure.unknown": "Inconnu pour %@.",
+ "unsure.away": "Par précaution, hors de portée",
  "poison.say": "Au téléphone, indiquez la plante, la quantité, l’heure, l’âge et le poids.",
  "paywall.renewsLine": "%@, renouvellement automatique"
 }

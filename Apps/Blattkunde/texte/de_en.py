@@ -407,9 +407,7 @@ T = {
     "save.garden.what": ("Mit Gießplan", "With a watering plan"),
     "save.herbar.what": ("Nur als Fund, ohne Gießplan", "As a find, no watering plan"),
     "unsure.save": ("Trotzdem sichern", "Save anyway"),
-    "unsure.treat": ("Wie giftig behandeln", "Treat it as toxic"),
-    "unsure.away": ("Bitte fernhalten.", "Please keep them away."),
-    "unsure.unknown": ("Unbekannt für %@.", "Unknown for %@."),
+    "unsure.away": ("Vorsichtshalber fernhalten", "Keep it away to be safe"),
     "poison.say": ("Sagen Sie am Telefon: welche Pflanze, wie viel, wann, Alter und Gewicht.", "On the phone, say which plant, how much, when, age and weight."),
     "paywall.renewsLine": ("%@, verlängert sich", "%@, renews automatically"),
 }

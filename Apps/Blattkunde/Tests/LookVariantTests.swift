@@ -54,21 +54,20 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Das Warnfeld nennt immer alle drei Gruppen, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
-    func testTheWarningNamesEveryone() throws {
-        let names = [T("tox.cat"), T("tox.dog"), T("tox.humans")]
+    /// Die Dreierleiste nennt immer alle drei Gruppen, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
+    func testTheWarningNamesEveryone() {
         for members in [[], ["none"], ["cat"], ["dog", "kids"], ["cat", "dog", "kids"]] {
-            let line = try XCTUnwrap(UnsurePlant.unknownLine(.unknown, members: members))
-            for name in names { XCTAssertTrue(line.contains(name), line) }
+            let groups = UnsurePlant.groups(.unknown, members: members)
+            XCTAssertEqual(Set(groups.map { $0.id }), ["cat", "dog", "kids"])
+            XCTAssertTrue(groups.allSatisfy { $0.level == .unknown && $0.level.label == T("tox.level.unknown") })
         }
-        let dogFirst = try XCTUnwrap(UnsurePlant.unknownLine(.unknown, members: ["dog"]))
-        let dog = try XCTUnwrap(dogFirst.range(of: T("tox.dog")))
-        let cat = try XCTUnwrap(dogFirst.range(of: T("tox.cat")))
-        XCTAssertLessThan(dog.lowerBound, cat.lowerBound)
-        let safe = Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "")
-        XCTAssertNil(UnsurePlant.unknownLine(safe, members: []))
-        // Fernhalten und Hilfe holen sind eigene Zeilen und in jeder Sprache da.
-        for key in ["unsure.away", "tox.band.help", "unsure.treat", "poison.open", "save.difference", "save.garden.what", "save.herbar.what"] {
+        XCTAssertEqual(UnsurePlant.groups(.unknown, members: ["dog"]).map { $0.id }, ["dog", "cat", "kids"])
+        XCTAssertEqual(UnsurePlant.groups(.unknown, members: ["dog"]).filter { $0.isHome }.map { $0.id }, ["dog"])
+        let mixed = Toxicity(humans: .mild, dogs: .unknown, cats: .toxic, note: "", source: "")
+        XCTAssertEqual(UnsurePlant.groups(mixed, members: []).map { $0.level }, [.toxic, .unknown, .mild])
+        // Fernhalten, der Grund dafür, Hilfe holen und ob das Foto zählt: in jeder Sprache da.
+        for key in ["unsure.away", "tox.unsure", "tox.band.help", "poison.open", "unsure.free", "unsure.counts", "save.difference",
+                    "save.garden.what", "save.herbar.what"] {
             XCTAssertNotEqual(T(key), key)
             XCTAssertFalse(T(key).isEmpty)
         }

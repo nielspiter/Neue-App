@@ -406,9 +406,7 @@
  "save.garden.what": "Met gietschema",
  "save.herbar.what": "Alleen als vondst, zonder gietschema",
  "unsure.save": "Toch bewaren",
- "unsure.treat": "Behandel hem als giftig",
- "unsure.away": "Houd ze uit de buurt.",
- "unsure.unknown": "Onbekend voor %@.",
+ "unsure.away": "Voor de zekerheid weghouden",
  "poison.say": "Vertel aan de telefoon: welke plant, hoeveel, wanneer, leeftijd en gewicht.",
  "paywall.renewsLine": "%@, wordt automatisch verlengd"
 }

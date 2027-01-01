@@ -254,35 +254,46 @@ struct PlantResultView: View {
         }
     }
 
-    /// Ein Hauptknopf: sicher bestimmt der Garten, sonst das Foto, das fehlt.
+    /// Ein Hauptknopf: sicher bestimmt der Garten, sonst das Foto, das fehlt. Ob es zählt, steht im Knopf selbst.
+    /// Darunter eine ruhige Zeile mit zwei Wegen, zuerst die Pflege.
     private func boldActions(_ reader: ScrollViewProxy) -> some View {
         VStack(spacing: 0) {
             if analysis.asksForMorePhotos {
-                Button(action: takeMissingPhoto) {
-                    Label(onAddPhoto == nil ? T("more.button") : UnsurePlant.photoButton(analysis.needMore), systemImage: "camera")
-                }
-                .buttonStyle(BlockButtonStyle())
-                barNote(photoNote)
+                Button(action: takeMissingPhoto) { photoLabel }
+                    .buttonStyle(BlockButtonStyle())
+                // „Neu aufnehmen“ nennt den fehlenden Teil nicht, also steht er hier.
+                if onAddPhoto == nil { barNote(T("more.title", partName(analysis.needMore))) }
             } else {
                 Button(action: addToGarden) { Text(T("result.garden")) }
                     .buttonStyle(BlockButtonStyle())
-                // Ohne Gießabstand hätte auch der Garten keinen Plan.
-                if raw.care.waterEveryDays > 0 { barNote(T("save.difference")) }
             }
-            // Zweite Stufe ist das Sichern als helle Pille, dritte der Sprung zur Pflege. Passen beide nicht nebeneinander, stehen sie
-            // untereinander.
+            // Erst wenn auch die kleinere Schrift nicht nebeneinander passt, stehen sie untereinander.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) {
-                    saveLink.fixedSize()
-                    careJump(reader).fixedSize()
-                }
-                VStack(spacing: 4) {
-                    saveLink
-                    careJump(reader)
+                linkRow(reader, size: 17)
+                linkRow(reader, size: 15)
+                VStack(spacing: 0) {
+                    careJump(reader, size: 17)
+                    saveLink(size: 17)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 10)
+            .padding(.top, 6)
+        }
+    }
+
+    private var photoLabel: some View {
+        VStack(spacing: 1) {
+            Label(onAddPhoto == nil ? T("more.button") : UnsurePlant.photoButton(analysis.needMore), systemImage: "camera")
+            Text(onAddPhoto == nil ? T("unsure.counts") : T("unsure.free"))
+                .font(HerbFont.scaled(15))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func linkRow(_ reader: ScrollViewProxy, size: CGFloat) -> some View {
+        HStack(spacing: 24) {
+            careJump(reader, size: size).fixedSize()
+            saveLink(size: size).fixedSize()
         }
     }
 
@@ -296,14 +307,8 @@ struct PlantResultView: View {
             .padding(.top, 8)
     }
 
-    /// Ergänzen ist frei; „Neu aufnehmen“ zählt, und der Knopf nennt den fehlenden Teil dann nicht.
-    private var photoNote: String {
-        guard onAddPhoto == nil else { return T("unsure.free") }
-        return T("more.title", partName(analysis.needMore)) + ". " + T("unsure.counts")
-    }
-
     /// Sicher bestimmt: „Nur ins Herbar“. Sonst öffnet sich die Wahl zwischen Garten und Herbar, je mit einem Satz zum Unterschied.
-    @ViewBuilder private var saveLink: some View {
+    @ViewBuilder private func saveLink(size: CGFloat) -> some View {
         if analysis.asksForMorePhotos {
             Menu {
                 Button { addToGarden() } label: {
@@ -317,43 +322,33 @@ struct PlantResultView: View {
                     Image(systemName: "leaf")
                 }
             } label: {
-                pillLabel(T("unsure.save"))
+                linkLabel(T("unsure.save"), size: size)
             }
             .menuOrder(.fixed)
         } else {
-            Button { save(inGarden: false) } label: { pillLabel(T("result.herbar")) }
+            Button { save(inGarden: false) } label: { linkLabel(T("result.herbar"), size: size) }
                 .buttonStyle(.plain)
         }
     }
 
-    private func careJump(_ reader: ScrollViewProxy) -> some View {
+    private func careJump(_ reader: ScrollViewProxy, size: CGFloat) -> some View {
         Button {
             // Etwas unter dem oberen Rand, damit die Uhr nichts verdeckt.
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
                 reader.scrollTo(Self.boldCareID, anchor: UnitPoint(x: 0.5, y: 0.11))
             }
         } label: {
-            linkLabel(T("result.more.care"), symbol: "chevron.down")
+            linkLabel(T("result.more.care"), size: size, symbol: "chevron.down")
         }
         .buttonStyle(.plain)
     }
 
-    private func pillLabel(_ title: String) -> some View {
-        Text(title)
-            .font(HerbFont.scaled(17, weight: .semibold))
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Herb.ink)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 6)
-            .frame(minHeight: 44)
-            .background(Herb.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(Rectangle())
-    }
-
-    private func linkLabel(_ title: String, symbol: String) -> some View {
+    private func linkLabel(_ title: String, size: CGFloat, symbol: String? = nil) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(HerbFont.scaled(17)).multilineTextAlignment(.center)
-            Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true)
+            Text(title)
+                .font(HerbFont.scaled(size, weight: symbol == nil ? .regular : .semibold))
+                .multilineTextAlignment(.center)
+            if let symbol { Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true) }
         }
         .foregroundStyle(Herb.jade)
         .frame(minHeight: 44)
@@ -368,6 +363,8 @@ struct PlantResultView: View {
                 Text(analysis.commonName + ": ").font(HerbFont.scaled(17)) + Text(analysis.botanicalName).font(HerbFont.botanical(17))
             }
             details
+            // Ohne Gießabstand hätte auch der Garten keinen Plan.
+            if raw.care.waterEveryDays > 0 { quiet(T("save.difference")) }
             if Keep.canSave(isDemo: isDemo) && savedNumber == nil { quiet(T("result.kept")) }
         }
         .foregroundStyle(Herb.ink)

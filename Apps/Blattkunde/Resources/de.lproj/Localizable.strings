@@ -378,7 +378,7 @@
 "tox.unsure" = "Nicht sicher bestimmt: wie giftig behandeln.";
 "undo" = "Rückgängig";
 "undo.name" = "Rückgängig: %@";
-"unsure.away" = "Bitte fernhalten.";
+"unsure.away" = "Vorsichtshalber fernhalten";
 "unsure.counts" = "Zählt als neue Bestimmung.";
 "unsure.free" = "Zählt nicht als weitere Auswertung.";
 "unsure.likely" = "Wahrscheinlich %@";
@@ -389,8 +389,6 @@
 "unsure.photo.leaf_underside" = "Blattunterseite fotografieren";
 "unsure.photo.whole_plant" = "Ganze Pflanze fotografieren";
 "unsure.save" = "Trotzdem sichern";
-"unsure.treat" = "Wie giftig behandeln";
-"unsure.unknown" = "Unbekannt für %@.";
 "water.a11y" = "%@, Gießen: %@";
 "water.check" = "Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";
 "water.check.winter" = "Im Winter rechnet die App mit größeren Abständen. Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken, bei trockener Heizungsluft früher. Ist sie noch feucht, warten Sie.";

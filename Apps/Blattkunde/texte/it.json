@@ -406,9 +406,7 @@
  "save.garden.what": "Con un piano di annaffiatura",
  "save.herbar.what": "Solo come scoperta, senza piano di annaffiatura",
  "unsure.save": "Salvare comunque",
- "unsure.treat": "La tratti come tossica",
- "unsure.away": "Tenere fuori dalla loro portata.",
- "unsure.unknown": "Sconosciuto per %@.",
+ "unsure.away": "Per prudenza la tenga lontana",
  "poison.say": "Al telefono dica quale pianta, quanta, quando, l’età e il peso.",
  "paywall.renewsLine": "%@, si rinnova automaticamente"
 }

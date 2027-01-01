@@ -406,9 +406,7 @@
  "save.garden.what": "Con plan de riego",
  "save.herbar.what": "Solo como hallazgo, sin plan de riego",
  "unsure.save": "Guardar igualmente",
- "unsure.treat": "Trátela como tóxica",
- "unsure.away": "Manténgala lejos de ellos.",
- "unsure.unknown": "Desconocido para %@.",
+ "unsure.away": "Por precaución, manténgala lejos",
  "poison.say": "Por teléfono, diga qué planta, cuánto, cuándo, la edad y el peso.",
  "paywall.renewsLine": "%@, se renueva automáticamente"
 }
