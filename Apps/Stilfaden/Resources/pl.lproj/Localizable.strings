@@ -432,7 +432,7 @@
 "series.hint" = "Wybierz rodzaj, połóż rzecz, zrób zdjęcie. Wycinanie odbywa się na iPhonie i nic nie kosztuje.";
 "series.library" = "Wybierz kilka zdjęć";
 "series.nocamera" = "Brak aparatu. Wybierz zdjęcia z biblioteki.";
-"series.person" = "%d zdjęć pokazuje człowieka i zostaje w całości. Sprawdź je w szafie.";
+"series.person" = "Zdjęcia z człowiekiem: %d. Zostają w całości. Sprawdź je w szafie.";
 "series.person.one" = "%d zdjęcie pokazuje człowieka i zostaje w całości. Sprawdź je w szafie.";
 "series.shutter" = "Zrób zdjęcie: %@";
 "series.working" = "W toku: %d …";

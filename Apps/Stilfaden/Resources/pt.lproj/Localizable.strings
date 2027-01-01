@@ -285,7 +285,7 @@
 "paywall.perMonth" = "%@ por mês";
 "paywall.perYear" = "%@ por ano";
 "paywall.reminder" = "Avisamos no dia %d.";
-"paywall.renew" = "Renova-se até cancelar nas definições do iPhone, no máximo 24 horas antes do fim.";
+"paywall.renew" = "Renova-se até cancelar nas definições do iPhone, até pelo menos 24 horas antes do fim.";
 "paywall.renewsLine" = "%@, renova automaticamente";
 "paywall.restore" = "Restaurar";
 "paywall.shop" = "Na loja";
@@ -572,12 +572,12 @@
 "gap.title.bottom" = "Só faltam umas calças ou uma saia.";
 "gap.title.top" = "Só falta uma parte de cima.";
 "gap.title.both" = "Faltam uma parte de cima e umas calças.";
-"gap.then" = "Depois verás aqui o teu conjunto para hoje.";
-"gap.weather" = "O que tens não é adequado para o tempo «%@».";
-"gap.ask" = "Tens algo assim? Toca nele.";
-"gap.hint" = "Adiciona a peça ao teu armário.";
-"gap.added" = "No teu armário: %@";
-"retake.yours" = "A tua foto";
+"gap.then" = "Depois verá aqui o seu conjunto para hoje.";
+"gap.weather" = "O que tem não é adequado para o tempo «%@».";
+"gap.ask" = "Tem algo assim? Toque nele.";
+"gap.hint" = "Adiciona a peça ao seu armário.";
+"gap.added" = "No seu armário: %@";
+"retake.yours" = "A sua foto";
 "retake.good" = "Assim funciona";
 "retake.person" = "Só uma pessoa na foto";
 "retake.whole" = "Dos ombros aos sapatos";
