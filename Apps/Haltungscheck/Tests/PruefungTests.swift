@@ -291,6 +291,13 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(Array(CSVText.file("Übung").prefix(3)), marker)
     }
 
+    /// Eine Datei, die sich nicht öffnen lässt, wird gemeldet; selbst abbrechen nicht.
+    @MainActor
+    func testUnreadableFileIsReportedAndCancelIsNot() {
+        XCTAssertNil(BackupScreen.openFailure(CocoaError(.userCancelled)))
+        XCTAssertEqual(BackupScreen.openFailure(CocoaError(.fileReadNoPermission)), T("backup.failed.read"))
+    }
+
     /// „- Ellbogen eng“ ist eine Notiz und keine Formel; Zahlen bleiben Zahlen.
     func testNotesAreNotReadAsFormulas() {
         XCTAssertEqual(CSVText.cell("- Ellbogen eng"), "'- Ellbogen eng")

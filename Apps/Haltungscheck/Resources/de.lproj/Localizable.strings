@@ -745,6 +745,8 @@
 "backup.failed" = "Einlesen nicht möglich";
 "backup.failed.msg" = "Die Datei ist keine Sicherung von Setfolio oder beschädigt. Deine Daten sind unverändert.";
 "backup.failed.newer" = "Die Sicherung stammt aus einer neueren Version. Aktualisiere Setfolio und lies sie dann ein.";
+"backup.failed.read" = "Die Datei ließ sich nicht öffnen. Lege sie in der App „Dateien“ auf dem iPhone ab und versuche es noch einmal. Deine Daten sind unverändert.";
+"file.failed" = "Die Datei ließ sich nicht erstellen. Schaffe etwas Speicherplatz auf dem iPhone und öffne diese Seite noch einmal.";
 "profile.rem.blocked" = "Mitteilungen sind für Setfolio aus. Erinnerungen kommen erst, wenn du sie erlaubst.";
 "kern.privacy.title" = "Dein Tagebuch liegt nur auf diesem iPhone";
 "kern.privacy.body" = "Kein Konto. Setfolio wertet Videos auf dem iPhone aus und überträgt weder Videos noch Trainings. Eine Sicherung oder Tabelle verlässt das Gerät nur, wenn du sie selbst teilst.";

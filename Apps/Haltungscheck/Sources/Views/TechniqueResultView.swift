@@ -32,6 +32,8 @@ struct TechniqueResultView: View {
     @State private var saveFailed = false
     @State private var celebrate = false
     @State private var reminderSet = false
+    /// Mitteilungen sind in iOS aus.
+    @State private var reminderBlocked = false
     @State private var draftQuestion = ""
     /// Fehlerbilder der vorherigen Foto-Aufnahme, beim Öffnen festgehalten (nach dem Speichern wäre es sonst diese).
     @State private var previousFaults: Int?
@@ -60,6 +62,14 @@ struct TechniqueResultView: View {
         }
         .screenBackground()
         .saveFailedAlert($saveFailed)
+        .alert(T("profile.reminders"), isPresented: $reminderBlocked) {
+            Button(T("rest.denied.open")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("profile.rem.blocked"))
+        }
         .task {
             if startsWithFigureOnly { showsPhoto = false }
             previousFaults = previousPhoto?.faultCount
@@ -502,7 +512,10 @@ struct TechniqueResultView: View {
 
     /// Erinnerung in einer Woche: dieselbe Übung neu prüfen (Messlatte A14).
     private func scheduleRecheck() async {
-        guard await Reminders.requestPermission() else { return }
+        guard await Reminders.requestPermission() else {
+            reminderBlocked = true
+            return
+        }
         await Reminders.scheduleOnce(id: "haltungscheck.recheck.\(exercise.rawValue)", afterDays: 7,
                                      title: AppRecipe.config.displayName, body: T("rem.recheckOne", exercise.title))
         reminderSet = true

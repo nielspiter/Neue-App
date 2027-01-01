@@ -745,6 +745,8 @@
 "backup.failed" = "Inlezen niet gelukt";
 "backup.failed.msg" = "Dit bestand is geen back-up van Setfolio of is beschadigd. Je gegevens zijn ongewijzigd.";
 "backup.failed.newer" = "Deze back-up komt uit een nieuwere versie. Werk Setfolio bij en lees hem dan in.";
+"backup.failed.read" = "Het bestand kon niet worden geopend. Bewaar het op je iPhone in de app Bestanden en probeer het opnieuw. Je gegevens zijn ongewijzigd.";
+"file.failed" = "Het bestand kon niet worden gemaakt. Maak ruimte vrij op je iPhone en open deze pagina opnieuw.";
 "profile.rem.blocked" = "Meldingen staan uit voor Setfolio. Herinneringen komen pas als je ze toestaat.";
 "kern.privacy.title" = "Je logboek staat alleen op deze iPhone";
 "kern.privacy.body" = "Geen account. Setfolio beoordeelt video’s op je iPhone en verstuurt geen video’s of trainingen. Een back-up of tabel verlaat het toestel alleen als je die zelf deelt.";

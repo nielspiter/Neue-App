@@ -745,6 +745,8 @@
 "backup.failed" = "Não foi possível carregar";
 "backup.failed.msg" = "O ficheiro não é uma cópia do Setfolio ou está danificado. Os teus dados não mudaram.";
 "backup.failed.newer" = "A cópia é de uma versão mais recente. Atualiza o Setfolio e carrega-a depois.";
+"backup.failed.read" = "Não foi possível abrir o ficheiro. Guarda-o no teu iPhone na app Ficheiros e tenta de novo. Os teus dados não mudaram.";
+"file.failed" = "Não foi possível criar o ficheiro. Liberta espaço no iPhone e abre esta página de novo.";
 "profile.rem.blocked" = "As notificações do Setfolio estão desativadas. Os lembretes só chegam se as permitires.";
 "kern.privacy.title" = "O teu diário está só neste iPhone";
 "kern.privacy.body" = "Sem conta. O Setfolio analisa os vídeos no iPhone e não envia vídeos nem treinos. Uma cópia ou tabela só sai do dispositivo se a partilhares.";

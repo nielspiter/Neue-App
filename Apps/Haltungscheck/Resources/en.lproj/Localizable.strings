@@ -745,6 +745,8 @@
 "backup.failed" = "Could not load";
 "backup.failed.msg" = "This file is not a Setfolio backup or is damaged. Your data is unchanged.";
 "backup.failed.newer" = "This backup is from a newer version. Update Setfolio, then load it.";
+"backup.failed.read" = "The file could not be opened. Save it to your iPhone in the Files app and try again. Your data is unchanged.";
+"file.failed" = "The file could not be created. Free up some storage on your iPhone and open this page again.";
 "profile.rem.blocked" = "Notifications are off for Setfolio. Reminders only arrive once you allow them.";
 "kern.privacy.title" = "Your log is stored only on this iPhone";
 "kern.privacy.body" = "No account. Setfolio analyses videos on your iPhone and sends neither videos nor workouts. A backup or table only leaves the device if you share it yourself.";

@@ -745,6 +745,8 @@
 "backup.failed" = "Nie udało się wczytać";
 "backup.failed.msg" = "Plik nie jest kopią Setfolio lub jest uszkodzony. Twoje dane się nie zmieniły.";
 "backup.failed.newer" = "Kopia pochodzi z nowszej wersji. Zaktualizuj Setfolio i wczytaj ją ponownie.";
+"backup.failed.read" = "Nie udało się otworzyć pliku. Zapisz go na iPhonie w aplikacji Pliki i spróbuj ponownie. Twoje dane się nie zmieniły.";
+"file.failed" = "Nie udało się utworzyć pliku. Zwolnij miejsce na iPhonie i otwórz tę stronę ponownie.";
 "profile.rem.blocked" = "Powiadomienia Setfolio są wyłączone. Przypomnienia przyjdą dopiero, gdy na nie pozwolisz.";
 "kern.privacy.title" = "Twój dziennik jest tylko na tym iPhonie";
 "kern.privacy.body" = "Bez konta. Setfolio analizuje filmy na iPhonie i nie wysyła filmów ani treningów. Kopia lub tabela opuszcza urządzenie tylko wtedy, gdy ją udostępnisz.";

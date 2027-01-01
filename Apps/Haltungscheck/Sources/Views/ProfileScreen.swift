@@ -17,6 +17,8 @@ struct ProfileScreen: View {
     @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.defaultUnit.rawValue
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var exportURL: URL?
+    /// Es gibt Aufnahmen, die Tabelle ließ sich aber nicht schreiben.
+    @State private var exportFailed = false
     @State private var remindersBlocked = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -133,14 +135,17 @@ struct ProfileScreen: View {
                     Text(T("profile.export"))
                 }
             } else {
-                Text(T("profile.export.empty")).foregroundStyle(Brand.muted)
+                Text(T(exportFailed ? "file.failed" : "profile.export.empty")).foregroundStyle(Brand.muted)
             }
         } header: {
             Text(T("profile.export.header"))
         } footer: {
             Text(T("profile.export.footer"))
         }
-        .task(id: checks.count) { exportURL = ExportFile.writeCSV(checks) }
+        .task(id: checks.count) {
+            exportURL = ExportFile.writeCSV(checks)
+            exportFailed = exportURL == nil && !checks.isEmpty
+        }
     }
 
     private var safetySection: some View {
