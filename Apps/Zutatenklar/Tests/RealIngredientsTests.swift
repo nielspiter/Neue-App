@@ -145,6 +145,13 @@ final class RealIngredientsTests: XCTestCase {
         XCTAssertEqual(verdict("Geschmacksverstärker E621", .vegan), .fits)
         for diet in Diet.allCases { XCTAssertEqual(verdict("Geschmacksverstärker (E621, E630)", diet), .unclear, "\(diet)") }
         XCTAssertEqual(verdict("E441", .vegan), .conflicts, "Gelatine auf Importware")
+        // Auch neben einem schlichten Lebensmittel in derselben Zeile.
+        for text in ["Salz (E630)", "Zucker und E630", "Salz, E 630"] {
+            for diet in Diet.allCases { XCTAssertEqual(verdict(text, diet), .unclear, "\(text) \(diet)") }
+        }
+        XCTAssertFalse(Lexicon.shared.isPlain(ReadIngredient(printed: "Salz (E630)", name: "Salz", eNumber: "E630", source: .plant, sourceStated: false,
+                                                             alcohol: false, note: "")), "der kurze Name entwarnt nicht")
+        for text in ["Salz", "Zucker", "Salz (2 %)"] { XCTAssertEqual(verdict(text, .vegan), .fits, text) }
     }
 
     func testFrequentAdditivesAreKnown() throws {

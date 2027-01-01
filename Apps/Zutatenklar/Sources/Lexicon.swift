@@ -524,7 +524,9 @@ final class Lexicon {
     /// „Zucker“, „Weizenvollkornmehl“, „farine de blé“: Der Name sagt schon, dass nichts Tierisches darin ist.
     /// Nur wahr, wenn jedes Wort bekannt ist; „Zucker mit Xyz“ bleibt offen.
     func isPlain(_ ingredient: ReadIngredient) -> Bool {
-        [ingredient.printed, ingredient.name].contains { isPlain($0) }
+        // „Salz (E630)“: Steht irgendwo eine Nummer, die die Tabelle nicht kennt, entwarnt auch der schlichte Name nicht.
+        let hasUnknownNumber = [ingredient.printed, ingredient.name, ingredient.eNumber].contains { !unknownNumbers(in: $0).isEmpty }
+        return !hasUnknownNumber && [ingredient.printed, ingredient.name].contains { isPlain($0) }
     }
 
     /// Nur Bezeichnungen wie „Säuerungsmittel“ oder „entrahmt“, keine Zutat für sich.
@@ -537,6 +539,7 @@ final class Lexicon {
     func isGeneric(_ text: String) -> Bool { isKnown(Self.fold(text)).known }
 
     func isPlain(_ printed: String) -> Bool {
+        guard unknownNumbers(in: printed).isEmpty else { return false }
         if plainNames.contains(Self.fold(printed)) { return true }
         let text = Homonyms.cleared(printed)
         guard !holdsOpen(text) else { return false }
