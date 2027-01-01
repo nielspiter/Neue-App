@@ -1,16 +1,1 @@
-[
- {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "1-start,1-start-neu,1b-verbunden-neu,3-zuhause,3-zuhause-neu,3c-zuhause-einzelheiten-neu,10-start-groesste-schrift-neu,11-pl-start-neu,8-start-neu-dunkel"
- },
- {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "01-pult-ard,20-pult-ruhe,21-pult-stumm,22c-pult-ausgeschaltet,50-gross-pult,70-pult-pl,81-320-pult"
- }
-]
+[{"app":"Menuewahl","zweig":"claude/pruef2-menuewahl","fotos":false,"tests":"ja","namen":""}]
