@@ -1,65 +1,16 @@
 [
  {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "n2-neu-gefahr,n7-neu-ergebnis,ne-neu-ergebnis-geraten,ng-neu-ergebnis-foto,ni-neu-ergebnis-lang,nm-neu-ergebnis-pl"
+  "namen": "02n-pruefen-neu-sonder,02n-pruefen-neu-fastgleich,02n-pruefen-neu-gleich,02n-pruefen-neu-eins,07n-pruefen-neu-gross,p2n-pruefen-neu-polnisch-sonder,08n-pruefen-neu-dunkel-sonder"
  },
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": true,
   "tests": "ja",
-  "namen": "10-verspaetet-umstieg-zu-kurz-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu,07-heute-boarding-in-5-min-neu"
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-pl,03-wache-neu-viele-preise,03-wache-neu-groesste-schrift,04-wache-treffer-neu"
- },
- {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-moeglich,3n-ergebnis-neu-unlesbar,3n-ergebnis-neu-alle-allergene,9n-pl-kein-treffer-neu"
- },
- {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-ein-check,02n-heute-neu-deutlich-lichter,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter"
- },
- {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02-start,02n-start-neu,02n-start-zwei-bereiche,02n-start-winzige-bereiche,02n-start-neu-nur-videos,02n-start-neu-dunkel,02n-start-neu-polnisch,02n-start-neu-groesste-schrift"
- },
- {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,pl2en-garage-mehrere-neu-polnisch"
- },
- {
-  "app": "Blattkunde",
-  "zweig": "claude/pruef2-blattkunde",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "v1-unsicher-neu,v1-unsicher-pl-neu,v1-unsicher-gross-neu,v1-unsicher-dunkel-neu,v3-giftig-neu"
- },
- {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,07-am-tisch-neu-groesste-schrift,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl"
+  "namen": "n-rasen,n-leer,n-g-leer,n-d-leer,n-winter,n-g-winter,n-pl-winter,n-fertig,n-anderes-foto"
  }
 ]
