@@ -1061,3 +1061,6 @@
 "home.measure.one" = "ongeveer %@";
 "home.early.count" = "%d weeën in een uur";
 "result.unusable.steps" = "Zo lukt de volgende foto:";
+"verdict.ok.cooked" = "Past, als het helemaal gaar is";
+"verdict.ok.if" = "Past, als dit klopt";
+"result.note.short" = "Schatting op basis van de foto, kan fout zijn. Geen medisch advies. Vraag bij twijfel je verloskundige of arts.";

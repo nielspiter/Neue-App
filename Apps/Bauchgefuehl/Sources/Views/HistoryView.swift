@@ -152,7 +152,12 @@ struct CheckDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(UndoCenter.self) private var undo: UndoCenter?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let check: FoodCheck
+
+    /// Neue Gestaltung: derselbe kurze Hinweis fest am unteren Rand wie direkt nach dem Foto.
+    private var showsNotice: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
 
     var body: some View {
         NavigationStack {
@@ -174,6 +179,14 @@ struct CheckDetailSheet: View {
                 // Der Inhalt der Prüfung bringt seinen Rand mit: Der Bauch liegt am Seitenrand an.
                 .padding(.bottom, 20)
             }
+            .safeAreaInset(edge: .bottom) {
+                if showsNotice, let analysis = check.analysis {
+                    EstimateNotice(analysis: analysis, verdict: check.verdict)
+                        .padding(.horizontal, Pass.side)
+                        .padding(.vertical, 6)
+                        .background(Pass.background)
+                }
+            }
             .passBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -181,7 +194,8 @@ struct CheckDetailSheet: View {
                 }
                 if let analysis = check.analysis {
                     ToolbarItem(placement: .primaryAction) {
-                        ShareLink(item: ShareSummary.text(analysis, verdict: check.verdict, answers: check.answers)) {
+                        ShareLink(item: ShareSummary.text(analysis, verdict: check.verdict, answers: check.answers,
+                                                          namesCondition: LookVariant.shown(lookRaw) == .bold)) {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel(T("share.button"))

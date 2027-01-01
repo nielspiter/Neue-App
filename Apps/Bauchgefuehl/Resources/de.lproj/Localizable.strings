@@ -1061,3 +1061,6 @@
 "home.measure.one" = "etwa %@";
 "home.early.count" = "%d Wehen in einer Stunde";
 "result.unusable.steps" = "So klappt das nächste Foto:";
+"verdict.ok.cooked" = "Passt, wenn ganz durchgegart";
+"verdict.ok.if" = "Passt, wenn das stimmt";
+"result.note.short" = "Schätzung aus dem Foto, kann sich irren. Keine medizinische Beratung. Im Zweifel Hebamme oder Praxis fragen.";

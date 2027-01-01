@@ -1061,3 +1061,6 @@
 "home.measure.one" = "unos %@";
 "home.early.count" = "%d contracciones en una hora";
 "result.unusable.steps" = "Así saldrá bien la próxima foto:";
+"verdict.ok.cooked" = "Va bien si está bien hecho por dentro";
+"verdict.ok.if" = "Va bien si esto se cumple";
+"result.note.short" = "Estimación a partir de la foto, puede equivocarse. No es un consejo médico. Si tienes dudas, pregunta a tu matrona o a tu médico.";

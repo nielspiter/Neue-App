@@ -98,6 +98,72 @@ final class PlateHeaderTests: XCTestCase {
         }
     }
 
+    /// Die neue Überschrift nennt die Bedingung mit, am Urteil selbst ändert sie nichts.
+    func testFittingNamesItsCondition() throws {
+        let falafel = try XCTUnwrap(DemoCheck.result("ok"))
+        XCTAssertEqual(ResultHeadline.titleKey(falafel, verdict: .ok), "verdict.ok.cooked")
+        XCTAssertEqual(ResultHeadline.key(falafel, verdict: .ok), "verdict.ok", "die bisherige Gestaltung bleibt")
+        var listed = falafel
+        listed.checkYourself = ["Blüten essbar?"]
+        XCTAssertEqual(ResultHeadline.titleKey(listed, verdict: .ok), "verdict.ok.if")
+        var label = falafel
+        label.photoKind = "label"
+        XCTAssertEqual(ResultHeadline.titleKey(label, verdict: .ok), "verdict.ok.if")
+        var raw = falafel
+        raw.items[0].name = "Tomaten"
+        XCTAssertEqual(ResultHeadline.titleKey(raw, verdict: .ok), "verdict.ok.if", "Rohes wird nicht durchgegart")
+        for stage in ["avoid", "ask", "many"] {
+            let analysis = try XCTUnwrap(DemoCheck.result(stage))
+            let verdict: Verdict = SafetyRules.finalVerdict(analysis)
+            XCTAssertEqual(ResultHeadline.titleKey(analysis, verdict: verdict), ResultHeadline.key(analysis, verdict: verdict), stage)
+        }
+    }
+
+    /// Der geteilte Text klingt nie sicherer als die Seite; die bisherige Gestaltung und die Warnungen bleiben, wie sie sind.
+    func testSharedTextNamesTheCondition() throws {
+        let falafel = try XCTUnwrap(DemoCheck.result("ok"))
+        let shared: String = ShareSummary.text(falafel, verdict: .ok, namesCondition: true)
+        XCTAssertTrue(shared.hasPrefix("\(falafel.dishName): \(T("verdict.ok.cooked"))\n"))
+        XCTAssertTrue(shared.contains(T("result.check.done")))
+        var listed = falafel
+        listed.checkYourself = ["Blüten essbar?"]
+        let other: String = ShareSummary.text(listed, verdict: .ok, namesCondition: true)
+        XCTAssertTrue(other.contains(T("verdict.ok.if")) && other.contains("Blüten essbar?"))
+        XCTAssertTrue(ShareSummary.text(falafel, verdict: .ok).hasPrefix("\(falafel.dishName): \(T("verdict.ok"))\n"))
+        let avoid = try XCTUnwrap(DemoCheck.result("avoid"))
+        XCTAssertEqual(ShareSummary.text(avoid, verdict: .avoid, namesCondition: true), ShareSummary.text(avoid, verdict: .avoid))
+    }
+
+    /// „Lieber nicht“: Grund, Risiko und besserer Weg je einmal; im Zweifel bleibt die Zeile mit dem Risiko stehen.
+    func testAvoidSaysEverythingOnce() {
+        let split = AvoidWords.make(reason: "Salmonellen sind möglich. Eier durchbraten.", safer: "Eier durchbraten.", risk: "Risiko: Salmonellen")
+        XCTAssertEqual(split, AvoidWords(reason: "Salmonellen sind möglich.", safer: "Eier durchbraten.", namesRisk: true))
+        let other = AvoidWords.make(reason: "Roh nicht geeignet.", safer: "Gegart essen.", risk: "Risiko: Listerien")
+        XCTAssertEqual(other, AvoidWords(reason: "Roh nicht geeignet.", safer: "Gegart essen.", namesRisk: false))
+        let same = AvoidWords.make(reason: "Gegart essen.", safer: "Gegart essen.", risk: "Lieber nicht")
+        XCTAssertEqual(same, AvoidWords(reason: "Gegart essen.", safer: "", namesRisk: false))
+    }
+
+    /// Kurz heißt: höchstens drei Zeilen auf dem iPhone SE, mit „Mehr“. Der volle Wortlaut nennt weiter jede Grenze.
+    func testShortNoticeKeepsTheCore() throws {
+        for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
+            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            let short: String = try XCTUnwrap(texts["result.note.short"], code)
+            let estimate: String = try XCTUnwrap(texts["result.note.all"]?.components(separatedBy: ". ").first, code)
+            XCTAssertTrue(short.hasPrefix(estimate), "\(code): Schätzung, kann sich irren")
+            XCTAssertEqual(short.components(separatedBy: ". ").count, 3, "\(code): Schätzung, keine Beratung, wen fragen")
+            let width: CGFloat = TextMass.width(short + " " + (texts["common.more"] ?? ""), 13, .regular)
+            XCTAssertLessThan(width, 3 * 335 * 0.9, code)
+            for key in ["verdict.ok.cooked", "verdict.ok.if"] {
+                XCTAssertTrue(texts[key]?.hasPrefix(texts["verdict.ok"] ?? "-") == true, "\(code): \(key)")
+            }
+        }
+        let falafel = try XCTUnwrap(DemoCheck.result("ok"))
+        let full: String = EstimateNotice.full(falafel, verdict: .ok)
+        XCTAssertTrue(full.contains(T("result.note.all")) && full.contains(T("result.note.limit")))
+    }
+
     func testUnreadablePhotoGivesNoVerdictAndCostsNothing() {
         let analysis = DemoCheck.unreadable()
         XCTAssertTrue(analysis.isFood)

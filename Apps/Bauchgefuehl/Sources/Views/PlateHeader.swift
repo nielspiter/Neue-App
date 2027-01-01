@@ -178,6 +178,56 @@ struct BigVerdict: View {
     }
 }
 
+/// Der Hinweis zu jedem Ergebnis: kurz und immer zu sehen, der volle Wortlaut einen Tipp entfernt.
+struct EstimateNotice: View {
+    let analysis: FoodCheckAnalysis
+    let verdict: Verdict
+    @State private var showsAll = false
+
+    /// Der volle Wortlaut mit allen Grenzen und der Erkennung.
+    static func full(_ analysis: FoodCheckAnalysis, verdict: Verdict) -> String {
+        let limit: String = verdict == .ok ? T("result.note.limit") + " " : ""
+        let confidence: String = T("confidence.\(analysis.shownConfidence)")
+        return "\(limit)\(T("result.note.all")) \(confidence)."
+    }
+
+    var body: some View {
+        let more: Text = Text(verbatim: T("common.more")).fontWeight(.semibold).underline()
+        let words: Text = Text(verbatim: T("result.note.short") + " ") + more
+        Button { showsAll = true } label: {
+            words.font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("result.notice")
+        .sheet(isPresented: $showsAll) { EstimateSheet(text: Self.full(analysis, verdict: verdict)) }
+    }
+}
+
+private struct EstimateSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let text: String
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(text).font(Pass.body(17)).foregroundStyle(Pass.ink).lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Pass.side)
+            }
+            .passBackground()
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
+        }
+        .tint(Pass.ink)
+        .presentationDetents([.medium, .large])
+    }
+}
+
 /// Kein Urteil möglich: erst die sichere Antwort, dann drei Schritte zum besseren Foto.
 struct UnreadableHelp: View {
     @Environment(\.dynamicTypeSize) private var typeSize

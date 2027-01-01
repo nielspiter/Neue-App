@@ -1061,3 +1061,6 @@
 "home.measure.one" = "about %@";
 "home.early.count" = "%d contractions in one hour";
 "result.unusable.steps" = "How the next photo works:";
+"verdict.ok.cooked" = "Fine if cooked all the way through";
+"verdict.ok.if" = "Fine if this is true";
+"result.note.short" = "Estimate from the photo, it can be wrong. Not medical advice. If in doubt, ask your midwife or doctor.";

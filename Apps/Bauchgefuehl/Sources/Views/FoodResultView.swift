@@ -60,6 +60,9 @@ struct FoodResultView: View {
     private var isOpen: Bool { verdict != .avoid && SafetyRules.openQuestion(analysis, answers: answers) != nil }
     /// Neue Gestaltung: Solange die Frage offen ist, gehört das ganze Bild ihr. „Ohne Antwort speichern“ steht weiter unten, Schließen oben.
     private var hidesBar: Bool { isBold && showsResult && isOpen }
+    /// Neue Gestaltung: Der kurze Hinweis liegt fest am unteren Rand und ist so auf jedem iPhone im ersten Bild zu sehen.
+    private var showsNotice: Bool { isBold && showsResult && !isLarge }
+    private var showsBar: Bool { !isLarge && (!hidesBar || showsNotice) }
 
     var body: some View {
         GeometryReader { proxy in
@@ -75,8 +78,8 @@ struct FoodResultView: View {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
                                            topInset: inset, clock: top, isSmall: isSmall,
                                            photoHeight: PlateSize.photo(page: page, isSmall: isSmall),
-                                           viewport: hidesBar ? page : page - barHeight - Self.edge,
-                                           next: hidesBar ? page + proxy.safeAreaInsets.bottom : page - barHeight,
+                                           viewport: showsBar ? page - barHeight - Self.edge : page,
+                                           next: showsBar ? page - barHeight : page + proxy.safeAreaInsets.bottom,
                                            isDemo: isDemo, tail: tail)
                         if tail.isEmpty { more.padding(.horizontal, Pass.side).padding(.top, 24) }
                     } else if showsHelp {
@@ -99,8 +102,8 @@ struct FoodResultView: View {
             .ignoresSafeArea(edges: .top)
             .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2 + air) }
             .safeAreaInset(edge: .bottom) {
-                if !isLarge, !hidesBar {
-                    actions.background(Pass.background).overlay(alignment: .top) { softEdge }
+                if showsBar {
+                    bar.background(Pass.background).overlay(alignment: .top) { softEdge }
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
                 }
             }
@@ -138,12 +141,24 @@ struct FoodResultView: View {
             .accessibilityHidden(true)
     }
 
+    private var bar: some View {
+        VStack(spacing: 0) {
+            if showsNotice {
+                EstimateNotice(analysis: analysis, verdict: verdict)
+                    .padding(.horizontal, Pass.side)
+                    .padding(.top, 6)
+                    .padding(.bottom, hidesBar ? 8 : 0)
+            }
+            if !hidesBar { actions }
+        }
+    }
+
     private var topButtons: some View {
         HStack(spacing: 8) {
             // In der neuen Gestaltung steht „Beispiel“ beim Namen des Gerichts, dort verdeckt das Schild das Foto nicht.
             if isDemo, !(isBold && showsResult) { DemoPill() }
             if showsResult {
-                ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) { PassRound(symbol: "square.and.arrow.up") }
+                ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers, namesCondition: isBold)) { PassRound(symbol: "square.and.arrow.up") }
                     .accessibilityLabel(T("share.button"))
             }
             Button { onDone(false) } label: { PassRound(symbol: "xmark") }
@@ -170,7 +185,7 @@ struct FoodResultView: View {
     }
 
     /// Neue Gestaltung: derselbe Inhalt in einzelnen Blöcken. Im ersten Bild endet die Seite so immer mit einem ganzen Block.
-    /// Der Schutz steht schon oben im Hinweis. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
+    /// Der Schutz steht fest am unteren Rand. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
     private var tail: [AnyView] {
         guard isBold, !isLarge else { return [] }
         var blocks: [AnyView] = []
@@ -379,32 +394,10 @@ struct CheckDetailContent: View {
             .foregroundStyle(isBold ? Pass.ink : Pass.mute)
     }
 
-    /// Der eine Hinweis, mit einer Linie abgesetzt von dem, was zu tun ist. Der wichtigste Teil ist ein eigener Block:
-    /// Er bleibt im ersten Bild, auch wenn die Grenzen der App (`noticeLimits`) dort keinen Platz mehr haben.
-    private var notice: some View {
-        VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
-            PassRule()
-            noticeRow(estimateNote, symbol: "info.circle")
-        }
-    }
-
-    /// Ohne offene Frage ist Platz: Dann stehen alle Grenzen in einem Hinweis, und „frag …“ steht nur einmal da. Mit Frage bleiben es zwei Blöcke,
-    /// damit der wichtigste im ersten Bild steht.
-    private var joinsNotices: Bool { isWide && editable && open == nil }
-
-    private var noticeLimits: some View {
-        noticeRow("\(T("result.note.limits")) \(T("disclaimer.noMedication"))", symbol: nil)
-    }
-
-    /// Kleine iPhones: ohne Zeichen, damit der Hinweis dort nicht länger wird.
-    private func noticeRow(_ text: String, symbol: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 9) {
-            if !isSmall {
-                Image(systemName: symbol ?? "info.circle").font(Pass.body(18)).foregroundStyle(Pass.mute)
-                    .frame(minWidth: 24).opacity(symbol == nil ? 0 : 1).accessibilityHidden(true)
-            }
-            Text(text).font(joinsNotices ? Pass.body(15, relativeTo: .subheadline) : plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
-        }
+    /// Was der Dienst zu diesem Foto anmerkt und ob er es nur unsicher erkannt hat: gehört zu diesem Teller, nicht in den allgemeinen Hinweis.
+    private var photoNote: String {
+        let unsure: String = analysis.shownConfidence == "low" ? T("confidence.low") + "." : ""
+        return [unsure, analysis.note].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     /// Neue Gestaltung: Foto, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
@@ -414,10 +407,10 @@ struct CheckDetailContent: View {
                 wideHeader
                 // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
                 if hasAdviceBelow { wideBlock(isSmall ? 10 : 16) { wideAdvice } }
-                if hasChecks, verdict != .avoid { wideBlock(isSmall ? 12 : 20) { checks } }
-                wideBlock(isSmall ? 10 : 16) { notice }
-                // Im Verlauf stehen diese Sätze schon am Ende der Seite.
-                if editable, !joinsNotices { wideBlock(6) { noticeLimits } }
+                if hasChecks, verdict == .caution || verdict == .unclear { wideBlock(isSmall ? 12 : 20) { checks } }
+                if !photoNote.isEmpty {
+                    wideBlock(isSmall ? 10 : 16) { Text(photoNote).font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true) }
+                }
                 // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
                 wideBlock(24) { itemStart }
                 Group { itemRest }.padding(.horizontal, Pass.side)
@@ -491,7 +484,9 @@ struct CheckDetailContent: View {
     /// Neue Gestaltung: Ist keine Frage offen, steht der Satz, was zu tun ist, groß gleich unter dem Risiko; darunter bleibt nur der Weg dorthin.
     /// Bei „Passt“ folgt er auf den Grund.
     private var leadTodo: String? { isWide && open == nil && verdict != .ok ? todo : nil }
-    private var hasAdviceBelow: Bool { !safer.isEmpty || (todo != nil && leadTodo == nil) }
+    /// „Lieber nicht“ sagt oben alles selbst (`avoidWords`).
+    private var hasAdviceBelow: Bool { !tellsAvoid && hasMoreAdvice }
+    private var hasMoreAdvice: Bool { !safer.isEmpty || (todo != nil && leadTodo == nil) }
     private var saferText: String { isMenu ? T("result.menu.ask", safer) : safer }
 
     /// „Weißt du es nicht, iss es nicht.“ und der Weg dorthin als ein Absatz.
@@ -503,6 +498,8 @@ struct CheckDetailContent: View {
         return words.font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Neue Gestaltung, „Passt, wenn …“: Die Schritte zum Selbstprüfen stehen direkt unter dem Urteil, das an ihnen hängt.
+    private var checksFirst: Bool { isBold && verdict == .ok }
     private var hasChecks: Bool { !checkLines.isEmpty || raisesWash }
     /// Neue Gestaltung: „Passt“ hat immer mindestens einen Schritt zum Selbstprüfen, denn ob etwas durchgegart ist, zeigt kein Foto.
     private var asksDone: Bool { isBold && verdict == .ok && analysis.checkYourself.isEmpty }
@@ -513,10 +510,10 @@ struct CheckDetailContent: View {
     /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat, dann was das Foto nicht zeigen kann.
     @ViewBuilder
     private var advice: some View {
-        if hasTodo || hasChecks {
+        if hasTodo || (hasChecks && !checksFirst) {
             VStack(alignment: .leading, spacing: 12) {
                 whatToDo
-                checks
+                if !checksFirst { checks }
             }
         }
     }
@@ -587,10 +584,11 @@ struct CheckDetailContent: View {
     }
 
     private var estimateNote: String {
+        // Nur in den größten Schriften und im bisherigen Aufbau; sonst steht der Hinweis fest am unteren Rand (`EstimateNotice`).
         let confidence: String = T("confidence.\(analysis.shownConfidence)")
         // „Passt“ sagt in der neuen Gestaltung hier, dass ein Foto nicht alles zeigt.
         let limit: String = isBold && verdict == .ok ? T("result.note.limit") + " " : ""
-        let doubt: String = T(joinsNotices ? "result.note.all" : isWide ? "result.note.doubt" : "result.estimate.note")
+        let doubt: String = T("result.estimate.note")
         let base: String = "\(limit)\(doubt) \(confidence)."
         return analysis.note.isEmpty ? base : "\(base) \(analysis.note)"
     }
@@ -606,7 +604,7 @@ struct CheckDetailContent: View {
                         note: isDemo ? T("paywall.example") : "")
             VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
                 VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
-                    BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36], color: verdict.color)
+                    BigVerdict(text: headlineText, sizes: verdictSizes, color: headlineColor)
                     riskLine
                 }
                 explanation
@@ -617,7 +615,15 @@ struct CheckDetailContent: View {
         }
     }
 
-    private var headlineText: String { T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)) }
+    /// „Passt, wenn …“ ist länger und steht ruhiger da als die Warnungen.
+    private var verdictSizes: [CGFloat] { verdict == .ok ? [isSmall ? 28 : 32] : [isSmall ? 38 : 44, 36] }
+    /// Ein „Passt“ mit Bedingung steht in Tinte; grün ist nur sein Zeichen.
+    private var headlineColor: Color { verdict == .ok ? Pass.ink : verdict.color }
+    private var headlineText: String {
+        let key: String = isBold ? ResultHeadline.titleKey(analysis, verdict: verdict, answers: answers)
+            : ResultHeadline.key(analysis, verdict: verdict, answers: answers)
+        return T(key)
+    }
     private var dishLine: String { isDemo ? "\(analysis.dishName) · \(coreText("demo.pill"))" : analysis.dishName }
 
     private var questionFont: Font {
@@ -629,9 +635,9 @@ struct CheckDetailContent: View {
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             PassCaption(dishLine).lineLimit(isDemo && isBold ? nil : 2)
-            Text(T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)))
+            Text(headlineText)
                 .font(Pass.head(36, relativeTo: .largeTitle))
-                .foregroundStyle(isBold ? verdict.color : Pass.ink)
+                .foregroundStyle(isBold ? headlineColor : Pass.ink)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -641,11 +647,39 @@ struct CheckDetailContent: View {
     /// Gelb nur, weil etwas nicht in der geprüften Liste steht.
     private var isUnlisted: Bool { ResultHeadline.key(analysis, verdict: verdict, answers: answers) == "act.ask" }
 
+    private var riskTitle: String {
+        if isUnlisted { return T("ask.risk") }
+        return focus.flatMap { RiskName.text($0.risk) } ?? (analysis.containsAlcohol ? T("risk.alcohol") : verdict.title)
+    }
+
+    /// Neue Gestaltung, „Lieber nicht“: Urteil, Grund, was jetzt zu tun ist, jedes einmal. Speisekarten haben je Gericht ihren eigenen Satz.
+    private var tellsAvoid: Bool { isWide && verdict == .avoid && !isMenu }
+    private var avoidWords: AvoidWords { AvoidWords.make(reason: reason, safer: focus?.saferOption ?? "", risk: riskTitle) }
+
+    private var avoidExplanation: some View {
+        let words: AvoidWords = avoidWords
+        let rule: Text = Text(verbatim: T("todo.avoid")).font(lead)
+        return VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                // Nennt der Grund das Risiko, entfällt die Zeile darüber, und ihr Zeichen steht hier.
+                if words.namesRisk {
+                    Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
+                }
+                Text(words.reason).font(plain()).foregroundStyle(Pass.ink)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                rule.foregroundStyle(Pass.ink)
+                if !words.safer.isEmpty { Text(words.safer).font(plain()).foregroundStyle(Pass.ink) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     /// Das Zeichen des Urteils und daneben in derselben Farbe das Risiko beim Namen, direkt unter der Überschrift.
     @ViewBuilder
     private var riskLine: some View {
-        if verdict != .ok {
-            let name: String = isUnlisted ? T("ask.risk") : focus.flatMap { RiskName.text($0.risk) } ?? (analysis.containsAlcohol ? T("risk.alcohol") : verdict.title)
+        if verdict != .ok, !(tellsAvoid && avoidWords.namesRisk) {
+            let name: String = riskTitle
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 Image(systemName: verdict.symbol).font(Pass.body(20)).accessibilityHidden(true)
                 Text(name).font(Pass.capped(17, bold: true, upTo: .accessibilityExtraLarge)).fixedSize(horizontal: false, vertical: true)
@@ -670,7 +704,10 @@ struct CheckDetailContent: View {
                     if isBold { unsureButton(open).buttonStyle(PassOutlineStyle()) } else { unsureButton(open).buttonStyle(PassLinkStyle()) }
                 }
             }
+        } else if tellsAvoid {
+            avoidExplanation
         } else {
+            if checksFirst { checks }
             if let leadTodo {
                 Text(T(leadTodo)).font(lead).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
@@ -743,7 +780,7 @@ struct CheckDetailContent: View {
         return analysis.containsAlcohol ? "\(T("result.alcohol")). \(why)" : why
     }
 
-    /// Neue Gestaltung: nur der Befund. Was ein Foto nicht zeigt, steht gleich darunter als eigener Schritt und im Hinweis.
+    /// Neue Gestaltung: nur der Befund. Was ein Foto nicht zeigt, steht gleich darüber als eigener Schritt und im Hinweis.
     private var okReason: String { T(answers.isEmpty ? "result.ok.found" : "result.ok.found.answered") }
 
     // MARK: Antworten
@@ -927,7 +964,7 @@ struct CheckDetailContent: View {
                 Text(item.name).font(isWide ? plain(bold: true) : Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                 if isUnlisted {
                     Text(T("ask.title")).font(rowFont()).foregroundStyle(level.color)
-                } else if level != .ok, let risk = RiskName.text(item.risk) {
+                } else if level != .ok, !(tellsAvoid && isToldAbove(item)), let risk = RiskName.text(item.risk) {
                     Text(risk).font(rowFont()).foregroundStyle(level.color)
                 }
                 if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }

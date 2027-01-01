@@ -1061,3 +1061,6 @@
 "home.measure.one" = "około %@";
 "home.early.count" = "Skurcze w ciągu godziny: %d";
 "result.unusable.steps" = "Tak uda się następne zdjęcie:";
+"verdict.ok.cooked" = "W porządku, jeśli w środku nie jest surowe";
+"verdict.ok.if" = "W porządku, jeśli to się zgadza";
+"result.note.short" = "Szacunek na podstawie zdjęcia, może być błędny. To nie porada medyczna. W razie wątpliwości zapytaj położną lub lekarza.";

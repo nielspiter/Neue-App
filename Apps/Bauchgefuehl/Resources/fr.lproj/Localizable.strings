@@ -1061,3 +1061,6 @@
 "home.measure.one" = "environ %@";
 "home.early.count" = "%d contractions en une heure";
 "result.unusable.steps" = "Pour réussir la prochaine photo :";
+"verdict.ok.cooked" = "Convient si c’est bien cuit à cœur";
+"verdict.ok.if" = "Convient si c’est bien le cas";
+"result.note.short" = "Estimation d’après la photo, elle peut se tromper. Pas un avis médical. En cas de doute, demande à ta sage-femme ou à ton médecin.";

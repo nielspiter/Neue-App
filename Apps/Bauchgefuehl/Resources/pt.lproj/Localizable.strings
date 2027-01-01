@@ -1061,3 +1061,6 @@
 "home.measure.one" = "cerca de %@";
 "home.early.count" = "%d contrações numa hora";
 "result.unusable.steps" = "Para a próxima foto correr bem:";
+"verdict.ok.cooked" = "Está bem se estiver bem passado por dentro";
+"verdict.ok.if" = "Está bem se isto se confirmar";
+"result.note.short" = "Estimativa a partir da foto, pode estar errada. Não é aconselhamento médico. Em caso de dúvida, pergunta à parteira ou ao médico.";

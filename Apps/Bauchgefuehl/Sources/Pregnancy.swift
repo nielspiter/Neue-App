@@ -650,6 +650,15 @@ enum ResultHeadline {
         return "act.\(entry.flatMap { byEntry[$0.id] } ?? byRisk[item.risk] ?? "wait")"
     }
 
+    /// Überschrift der neuen Gestaltung. Das Urteil bleibt dasselbe; „Passt“ nennt nur gleich mit, woran es hängt und was kein Foto zeigt.
+    static func titleKey(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
+        guard verdict == .ok else { return key(analysis, verdict: verdict, answers: answers) }
+        // Steht eine eigene Liste zum Selbstprüfen da oder ist nichts Gegartes dabei, wäre „durchgegart“ der falsche oder nicht der einzige Punkt.
+        let isRaw: Bool = !analysis.items.isEmpty && analysis.items.allSatisfy { Produce.isEatenRaw($0.name) }
+        let asksCooked: Bool = analysis.photoKind == "dish" && analysis.checkYourself.isEmpty && !isRaw
+        return asksCooked ? "verdict.ok.cooked" : "verdict.ok.if"
+    }
+
     /// Ein Satz, was jetzt zu tun ist. Im Zweifel immer die strengere Antwort: nicht essen und nachfragen.
     /// `doesNotKnow`: Die offene Frage kann die Nutzerin nicht beantworten. Speisekarten haben je Gericht ihren eigenen Satz.
     static func todo(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:],
@@ -679,6 +688,28 @@ enum ResultHeadline {
     static func line(name: String, question: String) -> String {
         if question.lowercased().contains(name.lowercased()) { return question }
         return "\(name): \(question)"
+    }
+}
+
+/// „Lieber nicht“ in der neuen Gestaltung: der Grund und der bessere Weg, jedes nur einmal.
+struct AvoidWords: Equatable {
+    let reason: String
+    /// Der bessere Weg; leer, wenn es keinen gibt oder er mitten im Grund steht.
+    let safer: String
+    /// Der Grund nennt das Risiko schon beim Namen.
+    let namesRisk: Bool
+
+    /// - Parameter risk: Zeile mit dem Risiko („Risiko: Salmonellen“).
+    static func make(reason: String, safer: String, risk: String) -> AvoidWords {
+        var why: String = reason
+        var way: String = safer
+        if !safer.isEmpty, reason.contains(safer) {
+            let rest: String = reason.hasSuffix(safer) ? String(reason.dropLast(safer.count)).trimmingCharacters(in: .whitespaces) : ""
+            if rest.isEmpty { way = "" } else { why = rest }
+        }
+        let name: String = risk.split(separator: ":").last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        let isNamed: Bool = risk.contains(":") && !name.isEmpty && why.localizedCaseInsensitiveContains(name)
+        return AvoidWords(reason: why, safer: way, namesRisk: isNamed)
     }
 }
 
@@ -750,8 +781,15 @@ enum AlcoholNet {
 
 /// Ergebnis als kurzer Text zum Teilen (z. B. an Partner oder Hebamme). Enthält kein Foto.
 enum ShareSummary {
-    static func text(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
-        var lines = ["\(analysis.dishName): \(verdict.title)"]
+    /// - Parameter namesCondition: Neue Gestaltung: „Passt“ nennt wie auf der Seite gleich mit, woran es hängt und was noch zu prüfen ist.
+    static func text(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:], namesCondition: Bool = false) -> String {
+        let isConditional: Bool = namesCondition && verdict == .ok
+        let headline: String = isConditional ? T(ResultHeadline.titleKey(analysis, verdict: verdict, answers: answers)) : verdict.title
+        var lines = ["\(analysis.dishName): \(headline)"]
+        if isConditional {
+            let checks: [String] = analysis.checkYourself.isEmpty ? [T("result.check.done")] : analysis.checkYourself
+            lines.append(T("result.check.title") + ": " + checks.joined(separator: " "))
+        }
         let reason = SafetyRules.reason(analysis, verdict: verdict, answers: answers)
         if !reason.isEmpty { lines.append(reason) }
         for item in SafetyRules.sortedItems(analysis, answers: answers) {

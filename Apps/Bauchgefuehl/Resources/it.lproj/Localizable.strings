@@ -1061,3 +1061,6 @@
 "home.measure.one" = "circa %@";
 "home.early.count" = "%d contrazioni in un'ora";
 "result.unusable.steps" = "Così riesce la prossima foto:";
+"verdict.ok.cooked" = "Va bene se è ben cotto all’interno";
+"verdict.ok.if" = "Va bene se è davvero così";
+"result.note.short" = "Stima dalla foto, può sbagliare. Nessuna consulenza medica. Nel dubbio chiedi all’ostetrica o al medico.";
