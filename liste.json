@@ -1,1 +1,3 @@
-[{"app":"Wandklar","zweig":"claude/pruef2-wandklar","fotos":true,"tests":"ja","namen":"02n-pruefen-neu-eins,02n-pruefen-neu-sonder,02n-pruefen-neu-gleich,p2n-pruefen-neu-polnisch-sonder"}]
+[{"app":"Rasenrat","zweig":"claude/pruef2-rasenrat","fotos":true,"tests":"ja","namen":"n-rasen,n-gift-rasen,n-fertig,n-pl-rasen"},
+{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-kontrolle,19n-pl-heute-neu"},
+{"app":"Heimtunnel","zweig":"claude/pruef2-heimtunnel","fotos":true,"tests":"ja","namen":"1-start-neu,1d-gescheitert-neu,1b-verbunden-neu,1d2-ursache-neu"}]
