@@ -555,3 +555,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Blindvergleich r61 am Gerät: gewonnen Fangbuch (2 × 3:0), Wegbuch 3:0, Heimtunnel (2 × 3:0), Kartenwert gegen den vorigen Stand 3:0, GainPlate Liste 2:1, Notenpult 2:1. Verloren: Laechelcheck ohne Fotoreihe 0:3 klar, Entdeckerfuchs (2 Seiten) 0:3 knapp, Kartenwert gegen „Bisher“ 0:3 knapp (Verlauf nur als Textzeile). Alle drei Verlierer umgebaut, neue Fotos in Runde 91.
 - Lehre: Eine Bildreihe mit leerem Platz („Foto 4“) erklärt Fortschritt besser als jeder Satz. Bilder, die etwas erklären, nie durch Textzeilen ersetzen.
 - Befördert, 0 Fehler: Handfest 307, Hausakte 221, Notenpult 251, Kartenwert 240, Laechelcheck 103, Heimtunnel 290, Haltungscheck 316, JagdKarte 230.
+
+## Nachtrag 1.1.2027, 14:20 Uhr Wien
+
+- Stille Fehlschläge in allen 59 Apps gesucht: rund 110 Stellen melden jetzt, was nicht ging und was hilft. UNGETESTET auf claude/pruef2-<app>, Runden 77 bis 93 (ein wartender Lauf nimmt den neuesten Stand).
+- Schwerste Funde: Fotos aus iCloud gingen still verloren (Habgut, GainPlate, Notenpult, Bauchgefuehl); nicht ladbare Datei hieß fälschlich „beschädigt“ oder „keine Sicherung“ (neun Apps); „Alle Daten löschen“ meldete Erfolg, obwohl etwas blieb (Laechelcheck, Wandklar, Vorfahrt, Verabredet, Restitu); „wird vorbereitet“ blieb endlos stehen (Wegbuch, Rotstift); verweigerte Kamera zeigte nur Schwarz (Wiederwert, Preiswacht).
+- CSV: Gruenteller, Startbahn und Hausrunde trennen jetzt nach Region. GainPlate schreibt Gewicht mit dem Dezimalzeichen der Region. Viele andere schreiben immer „;“, das ist in US-Excel einspaltig (offen, klein).
+- Nicht starten: Stilfaden `tools/texte.py`, JagdKarte `strings_gen.py`, Blattkunde `texte/build.py` (löschen neuere Texte).
+- Befördert, 0 Fehler: SchlafTagebuch 217, Pulsbuch 173, Rasenrat 146, Zyklus 188.
