@@ -6,9 +6,6 @@
 "road.last" = "Ultimi %ld viaggi";
 "road.last.one" = "Ultimo viaggio";
 "first.begins" = "Il tuo registro parte da";
-"first.step.start" = "Alla partenza: “%@”";
-"first.step.arrive" = "All'arrivo: km e destinazione";
-"first.step.sort" = "Poi: 7 giorni per ordinarlo";
 "incomplete.odo" = "Contachilometri";
 "draft.title" = "Scartare i dati inseriti?";
 "draft.discard" = "Scarta";

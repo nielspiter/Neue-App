@@ -299,6 +299,7 @@ struct InboxView: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(TripText.when(trip)).wegNote()
+                        if showsRoad, let stands = standWords(trip) { Text(stands).wegNote() }
                     }
                     .wegMargin()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -329,8 +330,18 @@ struct InboxView: View {
 
     // MARK: Straße (neue Gestaltung)
 
-    /// Die letzten Fahrten als Straße. Der Ausschnitt richtet sich nach der Fahrt mit der nächsten Frist und bleibt stehen, wenn eine
-    /// andere gewählt wird: Nur Farbe und Schilder wandern.
+    /// „84.259 bis 84.283“; fehlt ein Stand, der andere mit Namen.
+    private func standWords(_ trip: Trip) -> String? {
+        switch (trip.odoStart, trip.odoEnd) {
+        case let (start?, end?): return T("range", start.odo, end.odo)
+        case let (start?, nil): return T("field.odoStart") + " " + start.odo
+        case let (nil, end?): return T("field.odoEnd") + " " + end.odo
+        default: return nil
+        }
+    }
+
+    /// Die letzten Fahrten als Straße, nur die gefragte beschriftet; Orte und Stände stehen darunter. Der Ausschnitt richtet sich nach der
+    /// Fahrt mit der nächsten Frist und bleibt stehen, wenn eine andere gewählt wird: Nur Farbe und Beschriftung wandern.
     private func road(_ trip: Trip, open: [Trip]) -> some View {
         let all: [RoadStep] = Rules.road(store.roadTrips, readings: store.readings, vehicleID: trip.vehicleID)
         func place(_ id: UUID?) -> Int? {
@@ -341,18 +352,17 @@ struct InboxView: View {
         }
         let own: Int = place(trip.id) ?? 0
         let main: Int = place(open.first?.id) ?? own
-        let first: Range<Int> = Rules.roadWindow(count: all.count, anchor: main)
+        let first: Range<Int> = Rules.roadWindow(count: all.count, anchor: main, before: 1, sections: 6)
         // Liegt die gewählte Fahrt außerhalb, zählt sie.
         let anchor: Int = first.contains(own) ? main : own
-        let window: Range<Int> = first.contains(own) ? first : Rules.roadWindow(count: all.count, anchor: own)
+        let window: Range<Int> = first.contains(own) ? first : Rules.roadWindow(count: all.count, anchor: own, before: 1, sections: 6)
         let purpose: Purpose = selected(trip)
         let isFilled: Bool = choice?.0 == trip.id || (filled && booking == trip.id)
         let lacks: Bool = !Rules.missing(Rules.applying(purpose, suggestion: proposal(trip), to: trip)).isEmpty
         return StrassenBild(steps: Array(all[window]), anchor: anchor - window.lowerBound, selected: own - window.lowerBound,
                             startsBook: window.lowerBound == 0, hasCar: window.upperBound == all.count,
                             target: isFilled ? purpose : nil, asks: !isFilled || lacks,
-                            start: StrassenOrt(place: trip.from, stand: trip.odoStart), end: StrassenOrt(place: trip.to, stand: trip.odoEnd),
-                            hint: T("road.select")) { step in
+                            hint: T("road.select"), isQuiet: true, height: StrassenBild.height - 18) { step in
             guard booking == nil else { return }
             if case .trip(let other) = step, other.id != trip.id, open.contains(where: { $0.id == other.id }) {
                 picked = other.id
@@ -934,26 +944,19 @@ struct InboxView: View {
         }
     }
 
-    /// Neue Gestaltung vor der ersten Fahrt: das Auto auf der freien Straße, groß der Stand, mit dem das Buch beginnt, der Knopf und in
-    /// drei Schritten, was danach kommt.
+    /// Neue Gestaltung vor der ersten Fahrt: groß das Auto am Anfang der leeren Straße, darunter der Stand, mit dem das Buch beginnt, und der
+    /// Knopf. Was die Farben bedeuten und welche Frist gilt, steht dort, wo sie vorkommen.
     private func firstRoadPart(_ known: Double?) -> some View {
-        let height: CGFloat = max(StrassenBild.height - 24, 190)
-        return VStack(alignment: .leading, spacing: 0) {
-            StrassenBild(steps: [], anchor: 0, startsBook: true, height: height) { _ in }
+        VStack(alignment: .leading, spacing: 0) {
+            StrassenBild(steps: [], anchor: 0, height: Strasse.freshHeight(screen: UIScreen.main.bounds.size)) { _ in }
                 .accessibilityHidden(true)
-                // Links unten ist hier keine Straße: Sie beginnt erst rechts, wo das Auto steht.
-                .overlay(alignment: .bottomLeading) {
-                    if let stand = known { firstStand(stand) }
-                }
             VStack(alignment: .leading, spacing: 0) {
+                if let stand = known { firstStand(stand) }
                 Button(T("plus.record")) { sheet = .record }
                     .buttonStyle(WegButtonStyle())
-                    .padding(.top, isTight ? 4 : 12)
+                    .padding(.top, isTight ? 8 : 12)
                     .padding(.bottom, isTight ? 8 : 18)
-                firstStep(1, T("first.step.start", T("plus.record")))
-                firstStep(2, T("first.step.arrive"))
-                firstStep(3, T("first.step.sort"))
-                WegRule().padding(.top, isTight ? 6 : 12)
+                WegRule()
                 WegRow(T("plus.manual")) { sheet = .newTrip }
             }
             .wegMargin()
@@ -963,27 +966,12 @@ struct InboxView: View {
     private func firstStand(_ stand: Double) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("first.begins")).weg(.note).foregroundStyle(W.mute)
-            Text(T("report.km", stand.odo)).weg(isTight ? .screenTitle : .price).foregroundStyle(W.fg)
+            Text(T("report.km", stand.odo)).weg(isTight ? .price : .display).foregroundStyle(W.fg)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .frame(maxWidth: UIScreen.main.bounds.width * 0.62, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .padding(.leading, W.margin)
-        .padding(.bottom, isTight ? 4 : 12)
-    }
-
-    private func firstStep(_ number: Int, _ text: String) -> some View {
-        HStack(spacing: 12) {
-            Text(verbatim: String(number)).weg(.noteStrong).foregroundStyle(W.acText)
-                .frame(minWidth: 28, minHeight: 28)
-                .background(W.soft, in: Circle())
-            Text(text).weg(.body).foregroundStyle(W.fg)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, minHeight: isTight ? 34 : 42, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 

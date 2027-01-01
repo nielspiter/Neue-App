@@ -6,9 +6,6 @@
 "road.last" = "%ld derniers trajets";
 "road.last.one" = "Dernier trajet";
 "first.begins" = "Votre carnet commence à";
-"first.step.start" = "Au départ : « %@ »";
-"first.step.arrive" = "À l'arrivée : compteur et destination";
-"first.step.sort" = "Ensuite : 7 jours pour le classer";
 "incomplete.odo" = "Compteur";
 "draft.title" = "Abandonner la saisie ?";
 "draft.discard" = "Abandonner";

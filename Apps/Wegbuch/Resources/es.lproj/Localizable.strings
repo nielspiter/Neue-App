@@ -6,9 +6,6 @@
 "road.last" = "Últimos %ld viajes";
 "road.last.one" = "Último viaje";
 "first.begins" = "Tu libro empieza en";
-"first.step.start" = "Al salir: «%@»";
-"first.step.arrive" = "Al llegar: km y destino";
-"first.step.sort" = "Después: 7 días para clasificarlo";
 "incomplete.odo" = "Cuentakilómetros";
 "draft.title" = "¿Descartar lo escrito?";
 "draft.discard" = "Descartar";

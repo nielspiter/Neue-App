@@ -18,10 +18,10 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 
 ## Neue Gestaltung zum Testen
 Den Eingang gibt es zusätzlich als Straße mit Auto (`Sources/Views/StrassenBild.swift`, Anordnung und Regeln `Sources/Strasse.swift`): offene Fahrten, Lücke und fertiger Monat,
-höchstens sieben Abschnitte. Die gewählte Fahrt ist kräftig gelb, andere offene sind blass und tragen nur ihre Kilometer; Antippen wählt eine offene Fahrt, eingetragene und Lücken öffnen sich. Schilder mit Ort und Stand
-stehen neben der Straße und verdecken weder Rand noch Zahlen; ist es zu eng, nennt ein Schild beide Stände. Im fertigen Monat steht am Bild, wie viele letzte Fahrten es zeigt, und unter der Summe stehen die Kilometer je Fahrtart; die Monatswand bleibt unter den Knöpfen.
+höchstens sieben Abschnitte, links laufen die Enden weich aus dem Bild. Bei offenen Fahrten ist nur die gefragte (kräftig gelb) beschriftet, dazu eine Lücke; die anderen sind blass und ohne Zahl, Orte und Stände stehen unter der Straße; Antippen wählt eine offene Fahrt, eingetragene und Lücken öffnen sich. Schilder mit Ort und Stand
+(Lücke, fehlende Angabe, unterwegs) stehen neben der Straße und verdecken weder Rand noch Zahlen; ist es zu eng, nennt ein Schild beide Stände. Im fertigen Monat steht am Bild, wie viele letzte Fahrten es zeigt, und unter der Summe stehen die Kilometer je Fahrtart; die Monatswand bleibt unter den Knöpfen.
 Kein Strich läuft durch ein fremdes Schild. Unterwegs steht das Auto auf dem laufenden Stück, darunter groß die Zeit. „24 km im Buch“ mit „Rückgängig“ liegt kurz über Fahrzeug und Stand, damit die Fahrtarten frei bleiben.
-Vor der ersten Fahrt steht das Auto auf der freien Straße, daneben groß der erste Stand, darunter der Knopf und drei Schritte. Fehlen Angaben, liegt die Fahrt gelb auf der Straße;
+Vor der ersten Fahrt ist das große Auto am Anfang der leeren Straße das führende Bild, darunter groß der erste Stand und der Knopf; keine Farblegende, keine Schritte (Frist und Ankommen stehen dort, wo sie gelten: Eingang und „Unterwegs“). Fehlen Angaben, liegt die Fahrt gelb auf der Straße;
 fehlt genau eine, steht sie in der Überschrift, darunter zuerst, was fehlt, dann, was schon im Buch steht. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Mehr, letzte Zeile unter „Buch“, nur in Testversionen (`LookVariant.swift`,
 voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Das Auto (`Strassenauto`) ist selbst modelliert und gerechnet, ohne Marke.

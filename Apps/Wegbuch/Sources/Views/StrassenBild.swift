@@ -69,6 +69,8 @@ struct StrassenBild: View {
     var running: StrassenOrt?
     /// Hinweis für VoiceOver bei offenen Fahrten, die nicht gewählt sind.
     var hint: String = ""
+    /// Nur die gewählte Fahrt und fehlende Kilometer sind beschriftet; die übrigen Stücke zeigen nur ihre Farbe (VoiceOver liest alles).
+    var isQuiet = false
     var height: CGFloat = StrassenBild.height
     let tap: (RoadStep) -> Void
 
@@ -82,8 +84,9 @@ struct StrassenBild: View {
         for (index, step) in steps.enumerated() {
             let isSelected: Bool = index == selected
             let kind: RoadKind = isSelected ? target.map { RoadKind.booked($0) } ?? step.kind : step.kind
-            result.append(StrassenTeil(kind: kind, km: step.km, label: label(step, isSelected: isSelected),
-                                       isAnchor: index == anchor, isSelected: isSelected))
+            let isNamed: Bool = !isQuiet || isSelected || step.kind == .hole
+            result.append(StrassenTeil(kind: kind, km: step.km, label: isNamed ? label(step, isSelected: isSelected) : "",
+                                       isAnchor: index == anchor, isSelected: isSelected, least: isQuiet ? least(index) : 0))
         }
         if running != nil {
             result.append(StrassenTeil(kind: .running, isSelected: true))
@@ -93,6 +96,12 @@ struct StrassenBild: View {
         return result
     }
 
+    /// Im ruhigen Bild bekommt die gefragte Fahrt mehr Platz, und „13 km fehlen“ passt auch in das Stück, das links aus dem Bild läuft.
+    private func least(_ index: Int) -> Double {
+        if index == anchor { return 32 }
+        return index == 0 && !startsBook && steps[index].kind == .hole ? 30 : 0
+    }
+
     private func label(_ step: RoadStep, isSelected: Bool) -> String {
         switch step {
         case .gap(let gap):
@@ -100,7 +109,7 @@ struct StrassenBild: View {
             return gap.mayBeMeasuring ? TripText.km(gap.km) : T("gap.missing", gap.km.kmShort)
         case .trip(let trip):
             guard trip.distance > 0 else { return "" }
-            // Nur die gewählte Fahrt fragt; die übrigen offenen sind blass gelb und tragen ihre Kilometer.
+            // Nur die gewählte Fahrt fragt; die übrigen offenen sind blass gelb.
             return TripText.km(trip) + (isSelected && asks ? " ?" : "")
         }
     }
@@ -114,7 +123,11 @@ struct StrassenBild: View {
                                     span: { T("range", $0, $1) }, measure: Self.width)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    drawRoad(context, parts, plan)
+                    var soft = context
+                    soft.clipToLayer { mask in
+                        mask.fill(Path(CGRect(origin: .zero, size: geo.size)), with: Self.fading)
+                    }
+                    drawRoad(soft, parts, plan)
                     drawCar(context, plan)
                     drawTexts(context, parts, plan)
                     for sign in plan.signs { drawSign(context, sign) }
@@ -139,16 +152,21 @@ struct StrassenBild: View {
         return path
     }
 
+    /// Links durchsichtig, nach wenigen Punkten voll: So laufen die Enden der Straße weich aus dem Bild.
+    private static var fading: GraphicsContext.Shading {
+        .linearGradient(Gradient(colors: [Color.black.opacity(0), Color.black]), startPoint: .zero, endPoint: CGPoint(x: Strasse.fade, y: 0))
+    }
+
     private func drawRoad(_ context: GraphicsContext, _ parts: [StrassenTeil], _ plan: StrassenPlan) {
         let road: Strasse = plan.road
         var shade = context
         shade.opacity = 0.16
-        shade.addFilter(.blur(radius: 9))
+        shade.addFilter(.blur(radius: 6))
         for (index, part) in parts.enumerated() {
             guard let kind = part.kind, kind != .hole else { continue }
             let range = plan.ranges[index]
             let points: [CGPoint] = road.outline(from: range.lowerBound + 3, to: range.upperBound - 3, half: road.half)
-            shade.fill(path(points, down: 15), with: .color(Color(hex: 0x14204A)))
+            shade.fill(path(points, down: 11), with: .color(Color(hex: 0x14204A)))
         }
         // Alle Kanten zuerst, damit keine auf dem Belag des Nachbarn liegt.
         for (index, part) in parts.enumerated() {

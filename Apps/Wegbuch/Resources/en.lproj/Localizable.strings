@@ -6,9 +6,6 @@
 "road.last" = "Last %ld trips";
 "road.last.one" = "Last trip";
 "first.begins" = "Your logbook starts at";
-"first.step.start" = "When you set off: “%@”";
-"first.step.arrive" = "On arrival: odometer and destination";
-"first.step.sort" = "Then: 7 days to sort the trip";
 "incomplete.odo" = "Odometer";
 "draft.title" = "Discard your entries?";
 "draft.discard" = "Discard";

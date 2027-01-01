@@ -6,9 +6,6 @@
 "road.last" = "Laatste %ld ritten";
 "road.last.one" = "Laatste rit";
 "first.begins" = "Je logboek begint bij";
-"first.step.start" = "Bij vertrek: ‘%@’";
-"first.step.arrive" = "Bij aankomst: km-stand en bestemming";
-"first.step.sort" = "Daarna: 7 dagen om in te delen";
 "incomplete.odo" = "Kilometerstand";
 "draft.title" = "Invoer weggooien?";
 "draft.discard" = "Weggooien";

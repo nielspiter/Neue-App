@@ -6,9 +6,6 @@
 "road.last" = "Letzte %ld Fahrten";
 "road.last.one" = "Letzte Fahrt";
 "first.begins" = "Ihr Buch beginnt bei";
-"first.step.start" = "Beim Losfahren: „%@“";
-"first.step.arrive" = "Beim Ankommen: Tacho und Ziel";
-"first.step.sort" = "Danach: 7 Tage Zeit zum Einordnen";
 "incomplete.odo" = "Tacho";
 "draft.title" = "Eingaben verwerfen?";
 "draft.discard" = "Verwerfen";

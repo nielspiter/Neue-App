@@ -13,6 +13,8 @@ struct StrassenTeil: Equatable {
     /// Bekommt den Platz, der übrig ist.
     var isAnchor = false
     var isSelected = false
+    /// Mindestens so lang im Verhältnis zu den anderen, auch wenn die Kilometer weniger hergeben.
+    var least: Double = 0
 }
 
 /// Ein Ort mit seinem Tachostand, für das Schild an der Fuge.
@@ -51,17 +53,26 @@ struct StrassenSchild: Equatable {
     }
 }
 
-/// Verlauf der Straße in einer Fläche: unten von links nach rechts, in einer Kehre nach oben und nach links hinaus.
+/// Verlauf der Straße in einer Fläche: unten von links nach rechts, in einer Kehre nach oben und nach links hinaus. Vor der ersten Fahrt
+/// beginnt sie rechts unten und führt groß und leer nach links hinaus.
 struct Strasse {
     /// Blick schräg von oben: Der Boden ist in der Höhe gestaucht.
     static let tilt: CGFloat = 0.64
     /// Dicke der Straße.
     static let depth: CGFloat = 9
     private static let turns: [CGPoint] = [
-        CGPoint(x: -70, y: 392), CGPoint(x: 40, y: 372), CGPoint(x: 150, y: 366), CGPoint(x: 262, y: 362),
+        CGPoint(x: -70, y: 378), CGPoint(x: 40, y: 369), CGPoint(x: 150, y: 366), CGPoint(x: 262, y: 362),
         CGPoint(x: 338, y: 330), CGPoint(x: 362, y: 268), CGPoint(x: 322, y: 212), CGPoint(x: 236, y: 186),
         CGPoint(x: 150, y: 166), CGPoint(x: 62, y: 128), CGPoint(x: -24, y: 92), CGPoint(x: -100, y: 66),
     ]
+    private static let freshTurns: [CGPoint] = [
+        CGPoint(x: 372, y: 243), CGPoint(x: 300, y: 231), CGPoint(x: 210, y: 201), CGPoint(x: 110, y: 157), CGPoint(x: 20, y: 110),
+        CGPoint(x: -70, y: 60),
+    ]
+    /// So weit innen vom linken Bildrand ist die Straße noch nicht ganz da: Sie läuft weich aus dem Bild.
+    static let fade: CGFloat = 32
+    /// So weit rückt die Straße nach oben, damit ihre Kante und ihr Schatten unten nicht abgeschnitten sind.
+    private static let lift: CGFloat = 8
 
     let size: CGSize
     /// Halbe Breite der Bahn auf dem Boden.
@@ -74,14 +85,24 @@ struct Strasse {
 
     var length: CGFloat { way.last ?? 0 }
 
-    init(size: CGSize) {
+    init(size: CGSize, isFresh: Bool = false) {
         self.size = size
         let wide: CGFloat = size.width / 402
-        let tall: CGFloat = size.height / 270
-        let flat: CGFloat = size.height < 230 ? 0.9 : 1
-        half = 32 * min(wide, 1) * flat
-        carSize = 116 * wide
-        let points: [CGPoint] = Self.turns.map { CGPoint(x: $0.x * wide, y: $0.y * tall) }
+        let points: [CGPoint]
+        if isFresh {
+            let tall: CGFloat = size.height / 222
+            let scale: CGFloat = min(wide, tall)
+            half = 50 * scale
+            carSize = 196 * scale
+            points = Self.freshTurns.map { CGPoint(x: $0.x * wide, y: $0.y * tall) }
+        } else {
+            let tall: CGFloat = size.height / 270
+            let flat: CGFloat = size.height < 230 ? 0.9 : 1
+            half = 32 * min(wide, 1) * flat
+            carSize = 116 * wide
+            let up: CGFloat = Self.lift / Self.tilt
+            points = Self.turns.map { CGPoint(x: $0.x * wide, y: $0.y * tall - up) }
+        }
         var line: [CGPoint] = []
         for index in 0..<(points.count - 1) {
             let a: CGPoint = points[max(index - 1, 0)]
@@ -214,6 +235,13 @@ struct Strasse {
         min(max(214 + (screen - 667) * 0.435, 214), 320)
     }
 
+    /// Vor der ersten Fahrt ist die Straße das führende Bild: so hoch, dass Stand, Knopf und Zeilen darunter noch ganz zu sehen sind.
+    /// Auf schmalen iPhones ist die Überschrift zweizeilig.
+    static func freshHeight(screen: CGSize) -> CGFloat {
+        let title: CGFloat = screen.width < 390 ? 40 : 0
+        return min(max(170 + (screen.height - 667) * 0.6 - title, 170), 340)
+    }
+
     /// Lange Ortsnamen gekürzt: Das Schild muss neben die Straße passen.
     static func short(_ name: String) -> String {
         guard name.count > 14 else { return name }
@@ -238,12 +266,12 @@ struct StrassenPlan {
     /// `span` verbindet zwei Stände zu „84.259 bis 84.283“.
     init(_ parts: [StrassenTeil], from start: StrassenOrt? = nil, to end: StrassenOrt? = nil, size: CGSize, hasCar: Bool,
          span: (String, String) -> String = { $0 + "–" + $1 }, measure: Measure) {
-        let road = Strasse(size: size)
-        // Während einer Fahrt liegt schon ein Stück der gefahrenen Strecke hinter dem Auto.
-        let isRunning: Bool = parts.last?.kind == .running
         // Vor der ersten Fahrt steht das Auto auf dem Anfang der Straße; ein Stück davon ist hinter ihm zu sehen.
         let isFresh: Bool = parts.allSatisfy { $0.kind == nil || $0.kind == .ahead }
-        let ahead: CGFloat = isRunning ? 0.9 : (isFresh ? 1.1 : 0.08)
+        let road = Strasse(size: size, isFresh: isFresh)
+        // Während einer Fahrt liegt schon ein Stück der gefahrenen Strecke hinter dem Auto.
+        let isRunning: Bool = parts.last?.kind == .running
+        let ahead: CGFloat = isRunning ? 0.9 : (isFresh ? 0.72 : 0.08)
         // Die freie Straße beginnt früh genug, dass das ganze Auto im Bild steht.
         let stop: CGFloat = road.carStop
         let free: CGFloat = hasCar && !isRunning ? road.length - stop + road.carSize * ahead : 0
@@ -290,6 +318,7 @@ struct StrassenPlan {
             let isMain: Bool = parts[index].isSelected && parts[index].kind != .hole
             let largest: Int = isMain ? 34 : (parts[index].isSelected ? 22 : 18)
             guard let text = Self.text(parts[index].label, in: ranges[index], road: road, largest: largest, isStrong: !isMain,
+                                       inset: isMain || parts[index].kind == .hole ? 12 : 5,
                                        avoid: taken, measure: measure) else { continue }
             texts[index] = text
             taken.append(text.box)
@@ -314,7 +343,7 @@ struct StrassenPlan {
             // Links läuft die Straße aus dem Bild.
             if index == 0 && part.kind != nil { weight = max(weight, 18) }
             if part.isAnchor { weight = max(weight, 24) }
-            weights.append(weight)
+            weights.append(max(weight, part.least))
         }
         // Das Auto verdeckt das Ende der letzten Fahrt.
         if hasCar && weights.count > 1 { weights[weights.count - 2] = max(weights[weights.count - 2], 20) }
@@ -339,11 +368,11 @@ struct StrassenPlan {
     // MARK: Kilometer
 
     /// Größte Schrift, mit der der Text ganz auf dem Belag seines Abschnitts steht, möglichst in dessen Mitte.
-    private static func text(_ label: String, in range: ClosedRange<CGFloat>, road: Strasse, largest: Int, isStrong: Bool,
+    private static func text(_ label: String, in range: ClosedRange<CGFloat>, road: Strasse, largest: Int, isStrong: Bool, inset: CGFloat,
                              avoid: [CGRect], measure: Measure) -> StrassenText? {
         let middle: CGFloat = (range.lowerBound + range.upperBound) / 2
-        let from: CGFloat = range.lowerBound + 5
-        let to: CGFloat = range.upperBound - 5
+        let from: CGFloat = range.lowerBound + inset
+        let to: CGFloat = range.upperBound - inset
         for whole in stride(from: largest, through: 12, by: -1) {
             let size: CGFloat = CGFloat(whole)
             let width: CGFloat = measure(label, size, isStrong)
@@ -357,7 +386,7 @@ struct StrassenPlan {
                 let angle: CGFloat = road.angle(at)
                 let corners: [CGPoint] = box(center, width: width, height: height, angle: angle)
                 let fits: Bool = corners.allSatisfy { corner in
-                    guard corner.x >= 12, corner.x <= road.size.width - 12 else { return false }
+                    guard corner.x >= 20, corner.x <= road.size.width - 12 else { return false }
                     let near = road.nearest(corner, in: range)
                     return near.distance <= road.half - 9 && near.at >= from && near.at <= to
                 }
@@ -545,13 +574,13 @@ struct StrassenPlan {
 }
 
 extension Rules {
-    /// Ausschnitt der Straße: bis zu zwei Stücke vor der Fahrt, um die es geht, und was danach kommt. Zusammen mit der freien Straße
-    /// am Ende höchstens sieben Abschnitte.
-    static func roadWindow(count: Int, anchor: Int) -> Range<Int> {
+    /// Ausschnitt der Straße: bis zu `before` Stücke vor der Fahrt, um die es geht, und was danach kommt. Zusammen mit der freien Straße
+    /// am Ende höchstens `sections` Abschnitte.
+    static func roadWindow(count: Int, anchor: Int, before: Int = 2, sections: Int = 7) -> Range<Int> {
         guard count > 0 else { return 0..<0 }
-        let first: Int = max(min(anchor, count - 1) - 2, 0)
+        let first: Int = max(min(anchor, count - 1) - before, 0)
         // Reicht der Ausschnitt nicht bis zur letzten Fahrt, gibt es keine freie Straße; dann ist Platz für eine mehr.
-        let most: Int = count - first > 7 ? 7 : 6
+        let most: Int = count - first > sections ? sections : sections - 1
         return first..<min(first + most, count)
     }
 

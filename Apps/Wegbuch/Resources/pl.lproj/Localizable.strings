@@ -6,9 +6,6 @@
 "road.last" = "Ostatnie przejazdy: %ld";
 "road.last.one" = "Ostatni przejazd";
 "first.begins" = "Ewidencja zaczyna się od";
-"first.step.start" = "Na starcie: „%@”";
-"first.step.arrive" = "Na miejscu: licznik i cel";
-"first.step.sort" = "Potem: 7 dni na przypisanie";
 "incomplete.odo" = "Licznik";
 "draft.title" = "Odrzucić wpisane dane?";
 "draft.discard" = "Odrzuć";

@@ -148,22 +148,60 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(Rules.roadBeforeRunning(count: 0).isEmpty)
     }
 
-    /// Vor der ersten Fahrt: Das Auto steht ganz im Bild rechts, links unten bleibt Platz für den Stand.
-    func testFirstTripLeavesRoomForTheStand() {
-        for size in [CGSize(width: 420, height: 296), CGSize(width: 402, height: 278), CGSize(width: 375, height: 190), CGSize(width: 320, height: 190)] {
-            let made = plan([part(nil), part(.ahead)], size)
+    /// Vor der ersten Fahrt ist die leere Straße das führende Bild: großes Auto an ihrem Anfang, nichts unten abgeschnitten.
+    func testFirstTripShowsTheCarAtTheStartOfTheEmptyRoad() {
+        for size in [CGSize(width: 420, height: 317), CGSize(width: 440, height: 340), CGSize(width: 402, height: 294), CGSize(width: 375, height: 170)] {
+            let made = plan([part(.ahead)], size)
             check(made, size, "erste Fahrt \(size)")
             XCTAssertTrue(showsWholeCar(made, size), "\(size)")
             XCTAssertTrue(made.texts.isEmpty)
             XCTAssertTrue(made.signs.isEmpty)
-            // So viel Platz nimmt „Ihr Buch beginnt bei 84.118 km“ höchstens ein (auf dem iPhone SE die kleinere Schrift).
-            let isTight: Bool = size.height < 214
-            let block: CGFloat = isTight ? 62 : 94
-            let from: CGFloat = made.ranges[1].lowerBound
-            let outline: [CGPoint] = made.road.outline(from: from, to: made.road.length, half: made.road.half)
-            let area = CGRect(x: 0, y: size.height - block, width: size.width * 0.62 + 20, height: block)
-            for corner in outline {
-                XCTAssertFalse(area.contains(CGPoint(x: corner.x, y: corner.y + Strasse.depth)), "\(size): \(corner)")
+            XCTAssertGreaterThan(made.road.carSize, Strasse(size: size).carSize, "Auto größer als auf der vollen Straße \(size)")
+            XCTAssertLessThan(made.carAt ?? .greatestFiniteMagnitude, made.road.length / 2, "am Anfang \(size)")
+            XCTAssertLessThan(made.road.point(0).x, size.width, "der Anfang ist zu sehen \(size)")
+            XCTAssertTrue(endsInside(made, size), "\(size)")
+        }
+        XCTAssertEqual(Strasse.freshHeight(screen: CGSize(width: 375, height: 667)), 170)
+        XCTAssertEqual(Strasse.freshHeight(screen: CGSize(width: 420, height: 912)), 317, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(Strasse.freshHeight(screen: CGSize(width: 440, height: 956)), 340)
+    }
+
+    /// Die untere Kante der Straße liegt ganz im Bild.
+    private func endsInside(_ plan: StrassenPlan, _ size: CGSize) -> Bool {
+        let road: Strasse = plan.road
+        let seen: [CGPoint] = road.outline(from: 0, to: road.length, half: road.half).filter { $0.x >= 0 && $0.x <= size.width }
+        return seen.allSatisfy { $0.y + Strasse.depth <= size.height }
+    }
+
+    func testRoadIsNeverCutOffAtTheBottom() {
+        for size in sizes + [CGSize(width: 420, height: 302), CGSize(width: 375, height: 196), CGSize(width: 402, height: 270)] {
+            XCTAssertTrue(endsInside(plan(openRoad(), size), size), "\(size)")
+        }
+    }
+
+    /// Offene Fahrten: Nur die gefragte und die Lücke sind beschriftet, ohne Schilder.
+    func testQuietOpenRoadNamesOnlyTheTripInQuestion() {
+        for size in [CGSize(width: 420, height: 302), CGSize(width: 375, height: 196)] {
+            for selected in 1...4 where selected != 3 {
+                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.open, 24, anchor: true), part(.open, 24),
+                                             part(.booked(.commute), 13), part(.open, 13), part(.ahead)]
+                parts[0].least = 30
+                parts[1].least = 32
+                parts[selected].isSelected = true
+                parts[selected].label = selected == 4 ? "13 km ?" : "24 km ?"
+                let made = plan(parts, size)
+                check(made, size, "ruhig \(size), \(selected)")
+                XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
+                XCTAssertEqual(Set(made.texts.keys), [0, selected], "\(size), \(selected)")
+                XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "\(size), \(selected)")
+                XCTAssertTrue(made.signs.isEmpty)
+            }
+        }
+        for count in 1...40 {
+            for anchor in 0..<count {
+                let window = Rules.roadWindow(count: count, anchor: anchor, before: 1, sections: 6)
+                XCTAssertTrue(window.contains(anchor), "\(count), \(anchor)")
+                XCTAssertLessThanOrEqual(window.count + (window.upperBound == count ? 1 : 0), 6, "\(count), \(anchor)")
             }
         }
     }
