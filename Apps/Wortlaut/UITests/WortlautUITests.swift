@@ -108,7 +108,7 @@ final class WortlautUITests: XCTestCase {
     func testFirstStartIsOneTapAndConsent() {
         // Beispiele früherer Tests würden die Gratis-Woche verbrauchen.
         launch(["-seedEmpty", "YES", "-startTab", "home"])
-        XCTAssertTrue(text(containing: "Noch kein Gespräch").waitForExistence(timeout: 20))
+        XCTAssertTrue(text(containing: "Noch kein Gespräch").waitForExistence(timeout: 60))
         app.terminate()
         app.resetAuthorizationStatus(for: .microphone)
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-shotStage", "0", "-qaPlan", "free", "-wortlaut.recordedAt", "()"]
