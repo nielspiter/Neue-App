@@ -119,7 +119,8 @@ struct FindResultView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            EarthFooter(spacing: isBold ? 8 : 4) {
+            // Neue Gestaltung: Den weichen Rand zeichnet der Rollbereich selbst (`rolling`), damit er nicht auf den Knöpfen liegt.
+            EarthFooter(spacing: isBold ? 8 : 4, fade: isBold ? 0 : 24) {
                 if isBold {
                     // Immer zu sehen, auch wenn die Seite rollt.
                     aiNote.multilineTextAlignment(.center)
@@ -318,37 +319,69 @@ struct FindResultView: View {
     private var findPage: some View {
         GeometryReader { area in
             let width: CGFloat = area.size.width
-            let head: CGFloat = headHeight ?? 0
-            let fold: CGFloat? = head > 0 ? area.size.height - head - FoldStack.fade : nil
             ViewThatFits(in: .vertical) {
                 ForEach(FindSize.all, id: \.self) { size in
                     findCard(size, width: width, fold: nil)
                 }
-                ScrollView {
-                    findCard(.smallest, width: width, fold: fold)
+                rolling { fold in
+                    findCard(.smallest, width: width, fold: belowHead(fold), isRolling: true)
                 }
-                .scrollIndicators(.hidden)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .background(Color.earth)
     }
 
-    private func findCard(_ size: FindSize, width: CGFloat, fold: CGFloat?) -> some View {
+    /// Höhe des weichen Rands unter dem Rollbereich.
+    private static let softEdge: CGFloat = 12
+
+    /// Passt nicht alles auf die Seite, rollen nur die Worte: „Vorlesen“ und „Das stimmt nicht“ stehen immer im ersten Bild.
+    /// `content` bekommt die Höhe, bis zu der beim Öffnen alles zu sehen ist.
+    private func rolling<Words: View>(@ViewBuilder content: @escaping (CGFloat) -> Words) -> some View {
+        VStack(spacing: 0) {
+            GeometryReader { place in
+                ScrollView { content(place.size.height - Self.softEdge) }
+                    .scrollIndicators(.hidden)
+            }
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [Color.earth.opacity(0), Color.earth], startPoint: .top, endPoint: .bottom)
+                    .frame(height: Self.softEdge)
+                    .allowsHitTesting(false)
+            }
+            actionRow(onEarth: true)
+                .padding(.horizontal, 20)
+                .padding(.top, 6)
+                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity)
+                .background(Color.earth)
+        }
+    }
+
+    /// Platz für die Kammer unter Überschrift und Bühne.
+    private func belowHead(_ fold: CGFloat) -> CGFloat? {
+        guard let headHeight, headHeight > 0 else { return nil }
+        return fold - headHeight
+    }
+
+    /// Merkt sich die Höhe von Überschrift und Bühne.
+    private var headMeter: some View {
+        GeometryReader { place in
+            Color.clear
+                .onAppear { headHeight = place.size.height }
+                .onChange(of: place.size.height) { _, height in headHeight = height }
+        }
+    }
+
+    private func findCard(_ size: FindSize, width: CGFloat, fold: CGFloat?, isRolling: Bool = false) -> some View {
         VStack(spacing: 0) {
             findHead(size, width: width)
-                .background {
-                    GeometryReader { place in
-                        Color.clear
-                            .onAppear { headHeight = place.size.height }
-                            .onChange(of: place.size.height) { _, height in headHeight = height }
-                    }
-                }
-            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + 12, bottom: 16, hasTunnel: false) {
+                .background { headMeter }
+            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + 12, bottom: size == .smallest ? 10 : 16, hasTunnel: false) {
                 if !noteComesFirst { note }
-                if asksFirst { question } else { explanation(scale: size.words) }
+                if asksFirst { question(onEarth: false, isLow: size == .smallest) } else { explanation(scale: size.words) }
                 if hidesName { retakeTip }
-                actionRow()
+                // Rollt die Seite, stehen die Knöpfe fest darunter.
+                if !isRolling { actionRow() }
             }
             .padding(.horizontal, 10)
         }
@@ -420,7 +453,6 @@ struct FindResultView: View {
             let width: CGFloat = area.size.width
             let inset: CGFloat = area.safeAreaInsets.top
             let low: FindSize = .smallest
-            let fold: CGFloat = area.size.height - low.photo - FoldStack.fade
             ViewThatFits(in: .vertical) {
                 ForEach(FindSize.all, id: \.self) { size in
                     VStack(spacing: 0) {
@@ -430,8 +462,7 @@ struct FindResultView: View {
                 }
                 VStack(spacing: 0) {
                     findPhoto(low, width: width, inset: inset).zIndex(1)
-                    ScrollView { photoWords(low, width: width, fold: fold) }
-                        .scrollIndicators(.hidden)
+                    rolling { fold in photoWords(low, width: width, fold: fold, isRolling: true) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -443,13 +474,13 @@ struct FindResultView: View {
         FindPhoto(photo: image, name: shownName, width: width, height: size.photo, inset: inset)
     }
 
-    private func photoWords(_ size: FindSize, width: CGFloat, fold: CGFloat?) -> some View {
+    private func photoWords(_ size: FindSize, width: CGFloat, fold: CGFloat?, isRolling: Bool = false) -> some View {
         FoldStack(fold: fold, spacing: size.gap) {
             heading(size, width: width - 40)
             firstNote
-            if asksFirst { question(onEarth: true) } else { explanation(scale: size.words) }
+            if asksFirst { question(onEarth: true, isLow: size == .smallest) } else { explanation(scale: size.words) }
             if hidesName { retakeTip }
-            actionRow(onEarth: true)
+            if !isRolling { actionRow(onEarth: true) }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, size.gap)
@@ -460,19 +491,35 @@ struct FindResultView: View {
     /// Zuerst die Warnung mit Zeichen, die ein Kind ohne Lesen versteht, darunter der Fund und sein Name.
     /// Wie auf der bisherigen Seite: Erst wird alles kleiner, zuletzt rollt die Seite.
     private var dangerPage: some View {
-        GeometryReader { area in
+        GeometryReader { _ in
             ViewThatFits(in: .vertical) {
                 dangerCard(.large)
                 dangerCard(.medium)
                 dangerCard(.small)
-                ScrollView { dangerCard(.small) }.scrollIndicators(.hidden)
+                rolling { fold in dangerCard(.tiny, fold: belowHead(fold), isRolling: true) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .background(Color.earth)
     }
 
-    private func dangerCard(_ measure: DangerSize) -> some View {
+    private func dangerCard(_ measure: DangerSize, fold: CGFloat? = nil, isRolling: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            dangerHead(measure)
+                .background { headMeter }
+            FoldRooms(seed: 6, fold: fold, spacing: measure.gap, top: measure.gap + 12, bottom: 14, hasTunnel: false) {
+                title(scale: measure.words)
+                if asksFirst { question } else { explanation(scale: measure.words) }
+                if !isRolling { actionRow() }
+            }
+            .padding(.horizontal, 12)
+        }
+        .padding(.bottom, measure.gap)
+        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
+    }
+
+    /// Warnung, Zeichen und die Wiese mit dem Fund.
+    private func dangerHead(_ measure: DangerSize) -> some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: measure.gap) {
                 DangerHeader(note: analysis.safetyText ?? "", measure: measure, scale: nameSize / 40)
@@ -484,18 +531,10 @@ struct FindResultView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.burrowSky)
             dangerStage(measure)
-            FoldRooms(seed: 6, spacing: measure.gap, top: measure.gap + 12, bottom: 14, hasTunnel: false) {
-                title(scale: measure.words)
-                if asksFirst { question } else { explanation(scale: measure.words) }
-                actionRow()
-            }
-            .padding(.horizontal, 12)
         }
-        .padding(.bottom, measure.gap)
-        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
     }
 
-    /// Der Fuchs hält Abstand, der Fund liegt im Warnring.
+    /// Der Fuchs hält Abstand. Der Fund steht wie auf jeder Seite auf der Wiese, mit einem Warndreieck daran.
     private func dangerStage(_ measure: DangerSize) -> some View {
         let sky = measure.stage - HillStage<EmptyView>.depth
         let pose = FoxView.Pose.sit
@@ -506,41 +545,62 @@ struct FindResultView: View {
                     .padding(.bottom, -6)
                 Spacer(minLength: 12)
                 dangerFind(side: sky * 0.92)
+                    // Rechts fällt die Wiese ab: Der Fund steht darauf, statt zu schweben.
+                    .padding(.bottom, -4)
             }
             .padding(.horizontal, 26)
         }
     }
 
+    /// Ein sauberer Ausschnitt steht auf dem Gras; nur ein rundes Foto bekommt den Ring.
     private func dangerFind(side: CGFloat) -> some View {
         Group {
-            if let sticker {
-                StickerImage(image: sticker.image, size: side * 0.66)
+            if let sticker, sticker.isCutout {
+                StickerImage(image: sticker.image, size: side, alignment: .bottom, grounded: true)
             } else {
-                Image(uiImage: image)
+                Image(uiImage: sticker?.image ?? image)
                     .resizable()
                     .scaledToFill()
                     .frame(width: side, height: side)
+                    .clipShape(Circle())
+                    .overlay { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) }
             }
         }
-        .frame(width: side, height: side)
-        .background(Color.room)
-        .clipShape(Circle())
-        .overlay { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) }
+        .frame(width: side, height: side, alignment: .bottom)
+        .overlay(alignment: .topLeading) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.white, Color.foxDeep)
+                .font(.system(size: max(26, side * 0.3), weight: .bold))
+                .offset(x: -side * 0.2)
+        }
         .accessibilityElement()
         .accessibilityLabel(shownName)
         .accessibilityAddTraits(.isImage)
     }
 
-    /// Passen beide Knöpfe nicht nebeneinander, stehen sie untereinander.
+    /// „Vorlesen“ und „Das stimmt nicht“ nebeneinander, notfalls enger; ein langes „Vorlesen“ nimmt zwei Zeilen.
+    /// Nur bei großer Schrift stehen sie untereinander.
     private func actionRow(onEarth: Bool = false) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
                 ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth).fixedSize()
                 WrongButton { showWrong = true }.fixedSize()
             }
-            VStack(alignment: .leading, spacing: 8) {
-                ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth)
-                WrongButton { showWrong = true }
+            HStack(spacing: 6) {
+                ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth, inset: 12).fixedSize()
+                WrongButton(inset: 10) { showWrong = true }.fixedSize()
+            }
+            if typeSize > .large {
+                VStack(alignment: .leading, spacing: 8) {
+                    ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth)
+                    WrongButton { showWrong = true }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth, inset: 12)
+                    WrongButton(inset: 10) { showWrong = true }.fixedSize()
+                }
             }
         }
     }
@@ -555,9 +615,10 @@ struct FindResultView: View {
     private var explanation: some View { explanation(scale: 1) }
 
     @ViewBuilder private func explanation(scale: CGFloat) -> some View {
-        // Sehr große Schrift: jeder Satz für sich, damit nur ganze Sätze über dem Knopf stehen.
+        // Neue Gestaltung und sehr große Schrift: jeder Satz für sich, damit ein Kind Gedanke für Gedanke liest und nur ganze
+        // Sätze über dem Knopf stehen.
         let sentences = Array(analysis.explanation.prefix(2))
-        let blocks = typeSize.isAccessibilitySize || sentences.isEmpty ? sentences : [sentences.joined(separator: " ")]
+        let blocks = isBold || typeSize.isAccessibilitySize || sentences.isEmpty ? sentences : [sentences.joined(separator: " ")]
         ForEach(blocks, id: \.self) { block in
             Text(block)
                 .font(.system(size: textSize * scale, weight: .semibold, design: .rounded))
@@ -569,23 +630,25 @@ struct FindResultView: View {
 
     private var question: some View { question(onEarth: false) }
 
-    private func question(onEarth: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+    /// `isLow`: auf kleinen iPhones flachere Knöpfe, damit „Ja“ und „Nein“ im ersten Bild stehen.
+    private func question(onEarth: Bool, isLow: Bool = false) -> some View {
+        let high: CGFloat = isLow ? 48 : 60
+        return VStack(alignment: .leading, spacing: isLow ? 10 : 16) {
             Text(lookAnswer == false ? secondGuess : analysis.lookCloser)
                 .font(.system(size: textSize, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
             if lookAnswer == nil {
                 HStack(spacing: 12) {
-                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: 60, onEarth: onEarth))
-                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: 60, onEarth: onEarth))
+                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: high, onEarth: onEarth))
+                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: high, onEarth: onEarth))
                 }
             } else if let onReask, !analysis.alternative.isEmpty {
                 Button(T("result.look.again")) {
                     reader.stop()
                     onReask(analysis.alternative)
                 }
-                .buttonStyle(SkyButtonStyle(height: 60, onEarth: onEarth))
+                .buttonStyle(SkyButtonStyle(height: high, onEarth: onEarth))
             }
         }
     }

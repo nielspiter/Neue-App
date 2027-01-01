@@ -142,6 +142,8 @@ struct ReadCapsule: View {
     let reader: ReadAloud
     let parts: [ReadAloud.Part]
     var onEarth = false
+    /// Innenabstand links und rechts.
+    var inset: CGFloat = 16
 
     var body: some View {
         let title = T(reader.isSpeaking ? "read.stop" : "read.start")
@@ -153,7 +155,7 @@ struct ReadCapsule: View {
             }
             .font(.fox(.headline, .heavy))
             .foregroundStyle(Color.foxInk)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, inset)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
             .background(onEarth ? Color.room : Color.foxSky, in: Capsule())

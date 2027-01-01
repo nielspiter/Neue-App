@@ -50,6 +50,8 @@ struct DangerSize: Equatable {
     static let large = DangerSize(title: 44, note: .title2, sign: 84, stage: 206, gap: 12, words: 1)
     static let medium = DangerSize(title: 40, note: .title3, sign: 72, stage: 172, gap: 10, words: 0.9)
     static let small = DangerSize(title: 35, note: .headline, sign: 58, stage: 128, gap: 8, words: 0.8)
+    /// Nur wenn die Seite rollt: Warnung, Zeichen, Fund und Name stehen zusammen im ersten Bild.
+    static let tiny = DangerSize(title: 34, note: .headline, sign: 50, stage: 104, gap: 6, words: 0.8)
 }
 
 /// Überschrift „Vorsicht!“ (oder „Stopp!“) und darunter der Rest des Schutzsatzes.
@@ -86,10 +88,9 @@ struct DangerHeader: View {
                     .padding(.trailing, 56)
                     .accessibilityAddTraits(.isHeader)
             }
-            Text(words.rest)
+            SentenceLines(text: words.rest)
                 .font(.fox(measure.note, .heavy))
                 .foregroundStyle(Color.foxInk)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -151,6 +152,7 @@ struct DangerSigns: View {
 
 /// „Das stimmt nicht“ als erkennbarer Knopf: Kapsel mit Rand, 44 Punkt hoch.
 struct WrongButton: View {
+    var inset: CGFloat = 14
     let action: () -> Void
 
     var body: some View {
@@ -159,7 +161,7 @@ struct WrongButton: View {
                 .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxInk)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, inset)
                 .padding(.vertical, 6)
                 .frame(minHeight: 44)
                 .background(Color.room, in: Capsule())

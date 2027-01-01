@@ -151,6 +151,21 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(FindSize.all.last, .smallest)
     }
 
+    /// Jeder Satz steht für sich, und kein Wort des Schutzsatzes geht verloren.
+    func testSafetyNotesAreSplitWithoutLosingAWord() {
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            for level in [SafetyLevel.askAdult, .dontTouch, .dontEat, .keepAway, .askFirst] {
+                let note = bundle.localizedString(forKey: "safety.\(level.rawValue).note", value: nil, table: nil)
+                let lines = SentenceLines.split(note)
+                XCTAssertEqual(lines.joined(separator: " "), note, code)
+                XCTAssertGreaterThanOrEqual(lines.count, 2, "\(code): \(note)")
+            }
+        }
+        XCTAssertEqual(SentenceLines.split("Viens, on demande à un adulte !"), ["Viens, on demande à un adulte !"])
+        XCTAssertEqual(SentenceLines.split(""), [])
+    }
+
     func testDangerSignsMatchTheSentence() {
         XCTAssertEqual(DangerSign.all(for: .askAdult), [.noHands, .noMouth, .adult])
         XCTAssertEqual(DangerSign.all(for: .keepAway), [.noHands, .adult])

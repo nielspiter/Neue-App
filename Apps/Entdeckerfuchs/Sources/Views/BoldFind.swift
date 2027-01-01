@@ -22,10 +22,12 @@ struct FindSize: Hashable {
         FindSize(title: 40, stage: 200, gap: 12, words: 0.95),
         FindSize(title: 34, stage: 185, gap: 11, words: 0.9),
         FindSize(title: 34, stage: 160, gap: 10, words: 0.9),
+        FindSize(title: 34, stage: 138, gap: 10, words: 0.9),
+        FindSize(title: 34, stage: 116, gap: 9, words: 0.9),
         smallest
     ]
-    /// Reicht auch das nicht, rollt die Seite.
-    static let smallest = FindSize(title: 34, stage: 138, gap: 10, words: 0.9)
+    /// Reicht auch das nicht, rollt die Seite; „Vorlesen“ und „Das stimmt nicht“ bleiben dann fest unter dem Rollbereich stehen.
+    static let smallest = FindSize(title: 34, stage: 96, gap: 8, words: 0.9)
 }
 
 /// Die Überschrift der neuen Ergebnis-Seite.
@@ -65,6 +67,39 @@ enum FindTitle {
     }
 }
 
+/// Jeder Satz auf einer eigenen Zeile, im vollen Wortlaut: So hört ein Gedanke auf, bevor der nächste beginnt.
+struct SentenceLines: View {
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(Array(Self.split(text).enumerated()), id: \.offset) { _, line in
+                Text(line).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+    }
+
+    /// Trennt nach „.“ oder „!“ vor einem Leerzeichen. Mit Leerzeichen verbunden ergibt sich wieder genau der ganze Text.
+    static func split(_ text: String) -> [String] {
+        var lines: [String] = []
+        var line = ""
+        var ended = false
+        for sign in text {
+            if ended, sign == " " {
+                lines.append(line)
+                line = ""
+            } else {
+                line.append(sign)
+            }
+            ended = sign == "." || sign == "!"
+        }
+        if !line.isEmpty { lines.append(line) }
+        return lines
+    }
+}
+
 /// Der Schutzsatz der neuen Seite im vollen Wortlaut, mit großem Zeichen. Steht er vor dem Bild, liegt er auf einem eigenen Feld.
 struct FindNote: View {
     let level: SafetyLevel
@@ -73,15 +108,14 @@ struct FindNote: View {
     var isFirst = false
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 10) {
             Image(systemName: level.symbol)
                 .font(.system(size: isFirst ? 38 : 34, weight: .semibold))
                 .foregroundStyle(Color.foxAccentText)
-                .frame(width: 42)
-            Text(text)
+                .frame(width: isFirst ? 40 : 36)
+            SentenceLines(text: text)
                 .font(.fox(isFirst ? .title3 : .headline, .heavy))
                 .foregroundStyle(Color.foxInk)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
