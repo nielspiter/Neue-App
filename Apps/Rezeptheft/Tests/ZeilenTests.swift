@@ -733,6 +733,13 @@ final class ZusatzTests: XCTestCase {
         2 Eier, vegan | 2 Eier
         200 g flour, gluten-free | 300 g flour
         200 g flour (gluten free) | 300 g flour
+        200 g flour (GF) | 300 g flour
+        200 g flour, GF | 300 g flour
+        200 g flour(GF) | 300 g flour
+        200 g flour (g.f.) | 300 g flour
+        200 g GF flour | 300 g flour
+        200 ml milk (LF) | 300 ml milk
+        100 g butter (DF) | 100 g butter
         200 ml milk, lactose-free | 300 ml milk
         100 g butter, vegan | 100 g butter
         100 g tomatoes, sun-dried | 400 g tomatoes
@@ -783,6 +790,12 @@ final class ZusatzTests: XCTestCase {
             let line = merged(text)[0]
             XCTAssertTrue((line.name + " " + (line.note ?? "")).contains(addition), text)
         }
+    }
+
+    func testShortDietWordsAreOneGood() {
+        XCTAssertEqual(IngredientParser.key(for: "flour (GF)"), IngredientParser.key(for: "flour, g.f."))
+        XCTAssertNotEqual(IngredientParser.key(for: "flour (GF)"), IngredientParser.key(for: "flour"))
+        XCTAssertEqual(IngredientParser.key(for: "Zwiebel(n)"), IngredientParser.key(for: "Zwiebel"), "nur eine Endung")
     }
 
     func testStapleHidesOnlyItself() {
@@ -853,6 +866,14 @@ final class ZusatzTests: XCTestCase {
     func testUSAmountsFitAMeasuringCup() {
         XCTAssertEqual(UnitSystem.convert(IngredientParser.parse("2 l Wasser"), to: .us).quantity, 8.5)
         XCTAssertEqual(Quantity.format(0.125), "⅛")
+        // Kleine Gewichte bleiben stehen, statt zu „0 oz“ zu werden.
+        let tiny: [(String, MeasureUnit, Double)] = [("0,1 g Safran", .g, 0.1), ("2 g Hefe", .g, 2), ("200 mg Safran", .mg, 200)]
+        for (text, unit, amount) in tiny {
+            let small = UnitSystem.convert(IngredientParser.parse(text), to: .us)
+            XCTAssertEqual(small.unit, unit, text)
+            XCTAssertEqual(small.quantity ?? 0, amount, accuracy: 0.0001, text)
+        }
+        XCTAssertEqual(UnitSystem.convert(IngredientParser.parse("10 g Hefe"), to: .us).unit, .oz)
     }
 }
 

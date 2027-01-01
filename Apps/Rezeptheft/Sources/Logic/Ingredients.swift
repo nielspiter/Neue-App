@@ -944,7 +944,7 @@ enum IngredientParser {
             let close = rest[open...].firstIndex(of: ")") ?? rest.endIndex
             // „Zwiebel(n)“ ist nur eine Endung.
             let inner = String(rest[rest.index(after: open)..<close])
-            if plain.last == " " || inner.count > 3 { out.append(inner) }
+            if plain.last == " " || inner.count > 3 || hasDietShort(inner) { out.append(inner) }
             rest = close == rest.endIndex ? "" : rest[rest.index(after: close)...]
         }
         plain += rest
@@ -964,12 +964,20 @@ enum IngredientParser {
     }
 
     private static func words(_ text: String) -> [String] {
-        removingVague(text.lowercased()).split(whereSeparator: { !$0.isLetter && !$0.isNumber && !"%-'’".contains($0) }).map(String.init)
+        // „g.f.“ und „GF“ sind dasselbe.
+        let plain = text.lowercased().replacingOccurrences(of: #"(?<![\p{L}\d])([gdl])\.\s?f(?![\p{L}\d])"#, with: "$1f", options: .regularExpression)
+        return removingVague(plain).split(whereSeparator: { !$0.isLetter && !$0.isNumber && !"%-'’".contains($0) }).map(String.init)
     }
+
+    /// „GF“, „DF“, „LF“: glutenfrei, milchfrei, laktosefrei. Als ganzes Wort immer eine andere Ware.
+    private static let dietShorts: Set<String> = ["gf", "df", "lf"]
+
+    private static func hasDietShort(_ text: String) -> Bool { words(text).contains { dietShorts.contains($0) } }
 
     /// Bedeutet der Zusatz eine andere Ware im Laden? Unbekannte Zusätze ja (lieber zwei Zeilen als eine falsche).
     static func matters(_ addition: String, for base: String) -> Bool {
         let words = Self.words(addition)
+        if words.contains(where: { dietShorts.contains($0) }) { return true }
         guard let first = words.first, words.contains(where: { $0.count > 2 || $0.contains(where: \.isNumber) }) else { return false }
         // „für Allergiker glutenfrei“, „nach Wunsch laktosefrei“: Das ist immer eine andere Ware.
         if usage.contains(first) { return words.contains { word in otherGoods.contains { word.hasPrefix($0) } } }
@@ -1425,6 +1433,11 @@ enum UnitSystem: String, CaseIterable, Sendable {
             out.lower = line.lower.map(value)
         }
         switch (system, u) {
+        // „0,1 g Safran“ wären „0 oz“: So kleine Mengen bleiben in Gramm.
+        case (.us, .g) where q * factor < 3, (.us, .mg) where q * factor < 3:
+            break
+        case (.us, .kg) where q * factor < 3:
+            set(.g) { $0 * factor }
         case (.us, .g), (.us, .kg), (.us, .mg):
             let unit: MeasureUnit = q * factor >= 453.59237 ? .lb : .oz
             set(unit) { $0 * factor / unit.toBase! }
