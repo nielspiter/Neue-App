@@ -586,3 +586,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Briefklar „Heute klären“:** beide Prüfer fanden den Kalender dort rätselhaft (6,55 für diesen Zustand); er entfällt, die nächsten Briefe folgen direkt. Fotos und Tests laufen.
 - **GitHub verwirft wartende Mac-Jobs nach rund 2 bis 5 Stunden** („not acquired by Runner“, Hinweis auf knappe arm64-Rechner). Das ist kein Testfehler. Mit `luecke.sh` nachsehen und neu starten, besser kleine Runden von höchstens etwa 12 Apps.
 - **Testversionen:** 54 heute erfolgreich hochgeladen, Finmetra und Stilfaden angestoßen, Lapio fehlt noch.
+
+## Nachtrag 1.1.2027, 19:35 Uhr Wien
+- **Blindvergleich (je drei Prüfer):** gewonnen mit 3:0 Restitu (drei Seiten), Briefklar „Heute klären“ ohne Kalender, Trinota gemeinsamer Hinweis, Haarbild ohne Unterschied (kein Knopf), Lapio, Valtago mit Verlaufslinie. Verloren 0:3 Haarbild bei „lichter“ ohne Knopf: Dort bleibt „Fotos vergleichen“ jetzt stehen.
+- **Lehre:** Ein Knopf, der nur die Seite wiederholt, darf weg, wenn nichts zu tun ist. Bei einem auffälligen Befund wollen Menschen eine Handlung sehen.
+- **Strenge Noten (zwei Prüfer):** Lapio 7,6, Restitu 7,45, Valtago 7,35, Briefklar 7,2, Haarbild 6,85, Trinota 6,75. Schnitt aller 59 Apps 7,47.
+- **Danach geändert, noch im Test:** Valtago nennt am Preisverlauf „für 6 von 8 Stück“, Trinota hat drei gleich aussehende Antworten und einen kleineren gemeinsamen Hinweis.
+- **Testversionen:** 56 heute erfolgreich hochgeladen. Es fehlt Lapio (Test nach Korrektur läuft).
+- **Belastungsprüfung:** Tabellen nach Region in 21 Apps eingebaut; außer Aspekta und Formwerk (Lauf wartet) alle fehlerfrei getestet.
