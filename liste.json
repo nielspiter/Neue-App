@@ -1,1 +1,2 @@
-[{"app":"Haarbild","zweig":"claude/pruef2-haarbild","fotos":true,"tests":"ja","namen":"02n-heute-neu-deutlich-lichter,02n-heute-neu,02n-heute-neu-ein-check,02n-heute-neu-fr-deutlich-lichter,02n-heute-neu-pl-deutlich-lichter"}]
+[{"app":"Blattkunde","zweig":"claude/pruef2-blattkunde","fotos":true,"tests":"ja","namen":"v1-unsicher-neu,v1-unsicher-pl-neu,v3-giftig-neu,v3-ungiftig-neu"},
+{"app":"Preiswacht","zweig":"claude/pruef2-preiswacht","fotos":true,"tests":"ja","namen":"03-wache-neu,03-wache-neu-teurer,03-wache-neu-viele-preise,04-wache-treffer-neu,03-wache-neu-pl"}]
