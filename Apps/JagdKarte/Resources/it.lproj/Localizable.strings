@@ -565,6 +565,9 @@
 "map.wind.ask.hint" = "Tocca la direzione nell’anello. Così vedi se una postazione va bene.";
 "map.nearest" = "La più vicina ad andar bene";
 "map.nearest.open" = "Vedi %@";
+"fit.windOnly" = "Vento buono";
+"fit.windDark" = "buio, solo il vento è buono";
+"fit.windDarkUntil" = "buio, vento buono fino alle %@";
 "fit.windNow" = "vento buono ora";
 "map.dark" = "buio";
 "map.nearest.when" = "Quando ne va bene una? Scarica la previsione";

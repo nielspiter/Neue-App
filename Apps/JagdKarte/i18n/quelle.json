@@ -2263,6 +2263,18 @@
   "de": "%@ ansehen",
   "en": "View %@"
  },
+ "fit.windOnly": {
+  "de": "Wind passt",
+  "en": "Wind is good"
+ },
+ "fit.windDark": {
+  "de": "dunkel, nur der Wind passt",
+  "en": "dark, only the wind is good"
+ },
+ "fit.windDarkUntil": {
+  "de": "dunkel, Wind passt bis %@",
+  "en": "dark, wind good until %@"
+ },
  "fit.windNow": {
   "de": "Wind passt jetzt",
   "en": "wind is good now"

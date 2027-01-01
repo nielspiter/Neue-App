@@ -273,6 +273,8 @@ final class LookVariantTests: XCTestCase {
             XCTAssertEqual(Double(map) * below / whole, Double(room), accuracy: 0.01)
         }
         XCTAssertEqual(MapField.above(map: 0, room: 34, least: 0.025), 0.025, "noch nicht gemessen")
+        let slim = MapField.above(map: 270, room: 34, least: 0.025, top: MapField.smallTopRoom)
+        XCTAssertLessThan(slim, MapField.above(map: 270, room: 34, least: 0.025), "kleines iPhone: mehr Höhe für das Revier")
     }
 
     /// Rechnet die Karte um die Ränder versetzt, wandert das Feld für die Namen mit.
@@ -288,7 +290,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(MapField.open(size: size, top: 162, bottom: 300, shift: moved), plain.offsetBy(dx: -16, dy: -156))
     }
 
-    /// Viele Sitze auf dem kleinen iPhone: Kein Name ragt aus dem Feld oder liegt auf einem Zeichen, und der gewählte Sitz hat immer einen.
+    /// Viele Sitze auf dem kleinen iPhone: Kein Name ragt aus dem Feld oder liegt auf einem Zeichen.
     func testNamesStayInTheField() throws {
         let field = CGRect(x: 8, y: 162, width: 359, height: 205)
         func seat(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat = 11, width: CGFloat = 98) -> NameLayout.Item {
@@ -300,8 +302,7 @@ final class LookVariantTests: XCTestCase {
         let items: [NameLayout.Item] = [lead, seat(183, 198, 14), seat(127, 257), seat(118, 296), seat(161, 347), seat(232, 206), seat(248, 236),
                                         seat(255, 279), seat(193, 245, 14), seat(340, 300), seat(20, 200)]
         let short: [UUID: CGSize] = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.id == lead.id ? $0.size : CGSize(width: 68, height: 17)) })
-        let spots = NameLayout.spots(items, short: short, in: field, isFramed: true, lead: lead.id)
-        XCTAssertNotNil(spots[lead.id])
+        let spots = NameLayout.spots(items, short: short, in: field, isFramed: true)
         XCTAssertGreaterThan(spots.count, 5)
         var boxes: [CGRect] = []
         for item in items {
@@ -319,17 +320,61 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Ist ringsum alles voll, steht der Name des gewählten Sitzes trotzdem da, die anderen entfallen.
-    func testChosenSeatKeepsItsName() throws {
-        let field = CGRect(x: 0, y: 0, width: 120, height: 100)
-        let items: [NameLayout.Item] = [50, 52].map { (x: CGFloat) -> NameLayout.Item in
+    /// Ist ringsum alles voll, fehlt der Name, statt ein Zeichen oder die Grenze zu schneiden; das gilt auch für den gewählten Sitz.
+    func testNamesNeverTouchTheBorderOrASign() throws {
+        let full = CGRect(x: 0, y: 0, width: 120, height: 100)
+        let wide: [NameLayout.Item] = [50, 52].map { (x: CGFloat) -> NameLayout.Item in
             NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: x, y: 50), radius: 40, size: CGSize(width: 100, height: 20))
         }
-        let names = NameLayout.place(items, in: field, isFramed: true, lead: items[0].id)
-        XCTAssertEqual(names.count, 1)
-        let offset = try XCTUnwrap(names[items[0].id])
-        XCTAssertTrue(field.contains(CGRect(x: 50 + offset.x - 50, y: 50 + offset.y - 10, width: 100, height: 20)))
-        XCTAssertTrue(NameLayout.place(items, in: field, isFramed: true).isEmpty)
+        XCTAssertTrue(NameLayout.place(wide, in: full, isFramed: true).isEmpty)
+
+        let field = CGRect(x: 0, y: 0, width: 375, height: 300), size = CGSize(width: 99, height: 18)
+        let border = [CGPoint(x: 100, y: 40), CGPoint(x: 280, y: 40), CGPoint(x: 280, y: 200), CGPoint(x: 100, y: 200)]
+        for x in stride(from: CGFloat(114), through: 266, by: 8) {
+            for y in stride(from: CGFloat(54), through: 186, by: 8) {
+                let item = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: x, y: y), radius: 14, size: size)
+                let spot = try XCTUnwrap(NameLayout.place([item], in: field, avoiding: [border], isFramed: true)[item.id], "\(x) \(y)")
+                let box = CGRect(x: x + spot.x - size.width / 2, y: y + spot.y - size.height / 2, width: size.width, height: size.height)
+                XCTAssertFalse(NameLayout.crosses(border, box), "\(x) \(y)")
+                XCTAssertTrue(field.contains(box))
+            }
+        }
+        // Eine Lücke, so schmal wie das Zeichen: kein Platz ohne Berührung.
+        let slim = [CGPoint(x: 180, y: 0), CGPoint(x: 220, y: 0), CGPoint(x: 220, y: 300), CGPoint(x: 180, y: 300)]
+        let item = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 150), radius: 14, size: CGSize(width: 190, height: 18))
+        XCTAssertNil(NameLayout.place([item], in: field, avoiding: [slim], isFramed: true)[item.id])
+    }
+
+    /// Ab sechs Sitzen tragen nur die passenden ihre Zeile. Nah herangezoomt steht wieder alles da.
+    @MainActor
+    func testOnlyFittingSeatsKeepTheirLineAmongMany() {
+        XCTAssertFalse(MapScreen.isFull(seats: 5, near: false))
+        XCTAssertTrue(MapScreen.isFull(seats: 6, near: false))
+        XCTAssertFalse(MapScreen.isFull(seats: 30, near: true))
+        let seat = Facility(name: "Bachsitz", kind: .highSeat, at: Coord(lat: 50.5, lon: 9.2), goodWinds: [.w])
+        func count(_ fit: WindFit, _ wind: WindDir, isDark: Bool = false) -> [String] {
+            FacilityPin.lines(seat, outlook: SeatOutlook(fit: fit), wind: wind, isChosen: false, isFull: true, isDark: isDark, large: false).map(\.text)
+        }
+        XCTAssertEqual(count(.good, .w).count, 2)
+        XCTAssertEqual(count(.borderline, .sw), ["Bachsitz"])
+        XCTAssertEqual(count(.bad, .e), ["Bachsitz"])
+        XCTAssertEqual(count(.good, .w, isDark: true), ["Bachsitz", T("fit.windOnly")])
+    }
+
+    /// Ohne Büchsenlicht sagt die Überschrift zuerst, dass es dunkel ist, und spricht nur vom Wind.
+    @MainActor
+    func testHeadlineSaysItIsDark() {
+        let start = Date(timeIntervalSince1970: 0), dusk = start.addingTimeInterval(1800)
+        var now = WindSlot(date: start, isNow: true, direction: .sw, strength: 3)
+        let only = WindTimeline(slots: [now]).outlook(good: [.sw]), day = WindTimeline(slots: [now], lightEnd: dusk).outlook(good: [.sw])
+        XCTAssertEqual(MapHeadline.words(only, slot: now, isDark: true), T("fit.windDark"))
+        XCTAssertEqual(MapHeadline.words(day, slot: now, isDark: true), T("fit.windDarkUntil", dusk.clock))
+        now.old = start
+        XCTAssertTrue(MapHeadline.words(only, slot: now, isDark: true).hasPrefix(T("map.dark")))
+        XCTAssertTrue(MapHeadline.isDark(.before(start)))
+        XCTAssertTrue(MapHeadline.isDark(.over(next: nil)))
+        XCTAssertFalse(MapHeadline.isDark(.until(dusk)))
+        XCTAssertFalse(MapHeadline.isDark(nil), "ohne Ort wird nichts behauptet")
     }
 
     /// „Dein Geruch“ steht neben der Spitze, weicht Zeichen und Grenze aus und fehlt, wo nichts frei ist.

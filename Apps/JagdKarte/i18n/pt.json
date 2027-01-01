@@ -568,6 +568,9 @@
  "map.nearest": "O que está mais perto de servir",
  "map.nearest.open": "Ver %@",
  "fit.windNow": "vento bom agora",
+ "fit.windOnly": "Vento bom",
+ "fit.windDark": "escuro, só o vento é bom",
+ "fit.windDarkUntil": "escuro, vento bom até às %@",
  "map.dark": "escuro",
  "map.nearest.when": "Quando serve algum? Obter a previsão",
  "look.test": "Visual para testar"

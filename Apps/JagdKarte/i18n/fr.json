@@ -568,6 +568,9 @@
  "map.nearest": "Celui qui s’en approche le plus",
  "map.nearest.open": "Voir %@",
  "fit.windNow": "vent favorable maintenant",
+ "fit.windOnly": "Vent favorable",
+ "fit.windDark": "nuit, seul le vent est bon",
+ "fit.windDarkUntil": "nuit, vent bon jusqu’à %@",
  "map.dark": "sombre",
  "map.nearest.when": "Quand un poste conviendra-t-il ? Obtenir la prévision",
  "look.test": "Présentation à tester"

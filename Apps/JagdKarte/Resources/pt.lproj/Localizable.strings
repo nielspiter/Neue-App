@@ -565,6 +565,9 @@
 "map.wind.ask.hint" = "Toca na direção no anel. Assim vês se algum posto serve.";
 "map.nearest" = "O que está mais perto de servir";
 "map.nearest.open" = "Ver %@";
+"fit.windOnly" = "Vento bom";
+"fit.windDark" = "escuro, só o vento é bom";
+"fit.windDarkUntil" = "escuro, vento bom até às %@";
 "fit.windNow" = "vento bom agora";
 "map.dark" = "escuro";
 "map.nearest.when" = "Quando serve algum? Obter a previsão";

@@ -565,6 +565,9 @@
 "map.wind.ask.hint" = "Touche la direction sur l’anneau. Tu verras alors si un poste convient.";
 "map.nearest" = "Celui qui s’en approche le plus";
 "map.nearest.open" = "Voir %@";
+"fit.windOnly" = "Vent favorable";
+"fit.windDark" = "nuit, seul le vent est bon";
+"fit.windDarkUntil" = "nuit, vent bon jusqu’à %@";
 "fit.windNow" = "vent favorable maintenant";
 "map.dark" = "sombre";
 "map.nearest.when" = "Quand un poste conviendra-t-il ? Obtenir la prévision";

@@ -568,6 +568,9 @@
  "map.nearest": "Najbliżej dopasowania",
  "map.nearest.open": "Pokaż: %@",
  "fit.windNow": "wiatr teraz pasuje",
+ "fit.windOnly": "Wiatr pasuje",
+ "fit.windDark": "ciemno, pasuje tylko wiatr",
+ "fit.windDarkUntil": "ciemno, wiatr pasuje do %@",
  "map.dark": "ciemno",
  "map.nearest.when": "Kiedy któraś będzie pasować? Pobierz prognozę",
  "look.test": "Wygląd do testów"

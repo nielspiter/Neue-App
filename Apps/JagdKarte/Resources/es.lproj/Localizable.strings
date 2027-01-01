@@ -565,6 +565,9 @@
 "map.wind.ask.hint" = "Toca la dirección en el anillo. Así verás si encaja algún puesto.";
 "map.nearest" = "El que más se acerca";
 "map.nearest.open" = "Ver %@";
+"fit.windOnly" = "Viento bueno";
+"fit.windDark" = "oscuro, solo el viento es bueno";
+"fit.windDarkUntil" = "oscuro, viento bueno hasta las %@";
 "fit.windNow" = "viento bueno ahora";
 "map.dark" = "oscuro";
 "map.nearest.when" = "¿Cuándo encaja alguno? Obtener la previsión";

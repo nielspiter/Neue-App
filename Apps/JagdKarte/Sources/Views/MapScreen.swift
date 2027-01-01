@@ -145,6 +145,10 @@ struct MapScreen: View {
     }
     /// Dann tragen die übrigen Sitze nur ihren Namen. Haken, Halbkreis oder Kreuz bleiben, die Zeile kommt beim Hineinzoomen und steht immer im „Ansitz“.
     static func isCrowded(extras: Int, near: Bool) -> Bool { !near && extras >= 5 }
+    /// Neue Gestaltung, viele Sitze in der Übersicht: Nur die passenden tragen ihre Zeile, die übrigen ihren Namen, wo Platz ist. Antippen und
+    /// Vorlesen sagen immer alles.
+    private var isFull: Bool { isNew && Self.isFull(seats: shownFacilities.filter { $0.kind.isSeat }.count, near: near) }
+    static func isFull(seats: Int, near: Bool) -> Bool { !near && seats >= 6 }
 
     /// Beispiel nur, solange wirklich noch nichts eingetragen ist.
     private var showsExample: Bool {
@@ -172,7 +176,7 @@ struct MapScreen: View {
     /// Neuer Aufbau. Bei sehr großer Schrift gilt für beide Gestaltungen derselbe: Dort steht die Antwort schon oben.
     private var isNew: Bool { isBold && !big }
     /// Oberer Rand der freien Karte. Neu beginnt sie unter dem deckenden Kopf und seinem kurzen Auslauf.
-    private var mapTop: CGFloat { headBottom + (big ? 34 : isNew ? 14 : 10) }
+    private var mapTop: CGFloat { headBottom + (big ? 34 : isNew ? (isShortScreen ? 10 : 14) : 10) }
     /// So viel bleibt zwischen Revier und Blatt frei für die Quellen von Karte und Wetter.
     private var creditRoom: CGFloat {
         let hasCredit = !reviere.isEmpty && timeline.now?.isApple == true
@@ -192,6 +196,12 @@ struct MapScreen: View {
     private var askLayout: WindAskLayout? {
         guard asksWind, WindAskLayout.hasRoom(screen: mapSize, typeSize: typeSize) else { return nil }
         return WindAskLayout(screen: mapSize, top: mapTop, bottom: mapBottom)
+    }
+
+    /// Neue Gestaltung: kein Büchsenlicht, jetzt oder zur gewählten Stunde. Ein passender Wind heißt dann nicht, dass man ansitzen kann.
+    private var isDark: Bool {
+        guard isBold, let place else { return false }
+        return MapHeadline.isDark(Astro.light(hour ?? now, lat: place.lat, lon: place.lon))
     }
 
     private var light: Astro.LightStatus? { place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) } }
@@ -337,14 +347,13 @@ struct MapScreen: View {
             let lead = best?.id, day = timeline.starting(at: hour)
             let chosen = lead ?? nearest?.id
             let drawn = marks(proxy, chosen: chosen, hasChoice: lead != nil, day: day)
-            let look = MapTone.look(kind, dark: scheme == .dark)
+            let look = MapTone.look(kind, dark: scheme == .dark), isDark = self.isDark
             // Im Ring bleibt Norden oben, sonst stimmten seine Richtungen nicht mehr.
             Map(position: $position, interactionModes: asksWind ? [.pan, .zoom] : .all, scope: scope) {
                 UserAnnotation()
                 // Unter den Namen: nachts Waldgrün statt Apples Petrol, am Tag ein Hauch Weiß gegen das grelle Grün.
                 if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? MapTone.nightTint : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads) }
-                // Nachts liegt auch der Schleier unter den Namen: Flüsse und Orte wären sonst nicht zu lesen.
-                if let veil { MapPolygon(veil).foregroundStyle(veilColor).mapOverlayLevel(level: scheme == .dark ? .aboveRoads : .aboveLabels) }
+                if let veil { MapPolygon(veil).foregroundStyle(veilColor).mapOverlayLevel(level: veilLevel) }
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
                         // Nur die Linie: Jede Fläche mit derselben Kante zeigte auf dem Gerät einen grauen zweiten Rand daneben.
@@ -377,7 +386,7 @@ struct MapScreen: View {
                 ForEach(shownFacilities) { f in
                     Annotation(f.name, coordinate: f.coord.clCoordinate) {
                         Button { focus.seatID = f.id } label: {
-                            pin(f, day: day, chosen: chosen, hasChoice: lead != nil, marks: drawn)
+                            pin(f, day: day, chosen: chosen, hasChoice: lead != nil, isDark: isDark, marks: drawn)
                         }
                         .buttonStyle(.plain)
                         .allowsHitTesting(!drawing && moving == nil)
@@ -469,13 +478,20 @@ struct MapScreen: View {
         return MKPolygon(coordinates: outer, count: outer.count, interiorPolygons: holes)
     }
 
+    /// Neue Gestaltung: Solange die Karte das ganze Revier zeigt, deckt der Schleier auch fremde Ortsnamen fast ganz zu. Wer sie selbst bewegt, sucht
+    /// etwas und sieht sie wieder.
+    private var hidesPlaces: Bool { isNew && kind == .standard && !position.positionedByUser && !position.followsUserLocation }
+
+    /// Nachts liegt auch der Schleier unter den Namen, Flüsse und Orte wären sonst nicht zu lesen. Ausnahme: `hidesPlaces`.
+    private var veilLevel: MKOverlayLevel { scheme == .dark && !hidesPlaces ? .aboveRoads : .aboveLabels }
+
     /// Auf Luftbildern immer dunkel: Heller Schleier sähe dort wie Nebel aus. Am Tag so dicht, dass Apples Ortsnamen, die sich nicht abschalten lassen,
     /// neben der Grenze kaum noch zu sehen sind.
     private var veilColor: Color {
         if kind != .standard { return Color.black.opacity(0.45) }
-        guard scheme == .dark else { return AppRecipe.page.opacity(0.74) }
+        guard scheme == .dark else { return AppRecipe.page.opacity(hidesPlaces ? 0.92 : 0.74) }
         // Liegt unter `mapLook` und wird mit abgestimmt: gegengerechnet, damit das Land außerhalb nicht schwarz wird.
-        return Color(white: MapTone.night.undone(0.045)).opacity(0.55)
+        return Color(white: MapTone.night.undone(0.045)).opacity(hidesPlaces ? 0.85 : 0.55)
     }
 
     /// Gut die halbe Breite der Grenzlinie in Kartenpunkten bei der jetzigen Größe. Grob gestuft, damit nicht jeder Zoom einen neuen Schleier baut.
@@ -537,12 +553,13 @@ struct MapScreen: View {
     }
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück.
-    private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, hasChoice: Bool, marks: Marks) -> FacilityPin {
+    private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, hasChoice: Bool, isDark: Bool, marks: Marks) -> FacilityPin {
         let outlook = day.outlook(good: winds(f))
         let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: hasChoice)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: hasChoice && f.id != chosen) }
         return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isNearest: !hasChoice,
-                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, name: marks.names[f.id], plume: plume,
+                           isNeutral: askLayout != nil, isQuiet: isQuiet, isBrief: isCrowded, isFull: isFull, isDark: isDark,
+                           name: marks.names[f.id], plume: plume,
                            scentTag: f.id == chosen ? marks.scentTag : nil, shift: marks.shifts[f.id] ?? .zero)
     }
 
@@ -568,14 +585,24 @@ struct MapScreen: View {
         let facilities = shownFacilities
         guard !facilities.isEmpty else { return Marks(traces: traces(proxy, around: [])) }
         var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
-        // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz.
-        for f in facilities.filter({ $0.id == chosen }) + facilities.filter({ $0.id != chosen }) {
+        let isFull = self.isFull, isDark = self.isDark
+        var important: Set<UUID> = []
+        // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz. Neu folgen die passenden, dann die knappen.
+        var rest: [Facility] = facilities.filter { $0.id != chosen }
+        if isNew {
+            let ranks: [WindFit] = [.good, .borderline, .bad, .unknown]
+            let ranked: [(fit: WindFit, seat: Facility)] = rest.map { (fit: day.outlook(good: winds($0)).fit, seat: $0) }
+            rest = ranks.flatMap { (rank: WindFit) -> [Facility] in ranked.filter { $0.fit == rank }.map { $0.seat } }
+        }
+        for f in facilities.filter({ $0.id == chosen }) + rest {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: winds(f))
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: hasChoice)
+            if isSeat, isChosen || outlook.fit == .good { important.insert(f.id) }
             let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
-            let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded, large: big) : []
+            let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded,
+                                                      isFull: isFull, isDark: isDark, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
@@ -607,13 +634,13 @@ struct MapScreen: View {
             points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
         }
         // Nur wo die Karte frei liegt: nicht unter dem Kopf mit seinem Verlauf und nicht unter dem Blatt.
-        let top: CGFloat = headBottom + (big ? 30 : isNew ? MapField.headGap : 0)
+        let top: CGFloat = headBottom + (big ? 30 : isNew ? (isShortScreen ? MapField.smallHeadGap : MapField.headGap) : 0)
         // Neu läuft auch kein Name durch die Quellen über dem Blatt. Bei sehr großer Schrift steht Apples Angabe höher.
         let sources: CGFloat = big ? (isBold ? 60 : 44) : isNew ? creditRoom - 6 : 0
         let open: CGRect = MapField.open(size: mapSize, top: top, bottom: mapBottom + sources, shift: isBold ? fieldShift(proxy) : .zero)
         // Bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
         result.names = NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big,
-                                        isFramed: isBold, lead: chosen)
+                                        isFramed: isBold, important: isFull ? important : nil)
         var boxes: [CGRect] = items.flatMap { item -> [CGRect] in
             let sign = CGRect(x: item.point.x - item.radius, y: item.point.y - item.radius, width: 2 * item.radius, height: 2 * item.radius)
             guard let spot = result.names[item.id] else { return [sign] }
@@ -728,7 +755,7 @@ struct MapScreen: View {
 
     /// Neue Gestaltung: Unter Namen und Aussage liegt die Seite ganz deckend, erst darunter läuft sie kurz in die Karte aus.
     private var calmGround: some View {
-        let fade: CGFloat = kind == .standard ? 20 : 40
+        let fade: CGFloat = kind == .standard ? (isShortScreen ? 14 : 20) : 40
         let solid = headBottom / (headBottom + fade)
         let stops: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page, location: solid),
                                       .init(color: AppRecipe.page.opacity(0), location: 1)]
@@ -750,8 +777,11 @@ struct MapScreen: View {
         return VStack(alignment: .leading, spacing: 2) {
             if let best {
                 let outlook = day.outlook(good: best.goodWinds)
-                let spoken: [String] = [SeatText.lead(openSeats, timeline: day, best: best).title, best.name, MapHeadline.words(outlook, slot: day.now)]
-                MapHeadline(title: best.name, verdict: MapHeadline.words(outlook, slot: day.now), isSmall: isShortScreen)
+                let words: String = MapHeadline.words(outlook, slot: day.now, isDark: isDark)
+                // „Beste Wahl jetzt“ sagt sie nur bei Büchsenlicht.
+                let lead: [String] = isDark ? [] : [SeatText.lead(openSeats, timeline: day, best: best).title]
+                let spoken: [String] = lead + [best.name, words]
+                MapHeadline(title: best.name, verdict: words, isDark: isDark, isSmall: isShortScreen)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(spoken.joined(separator: ", "))
                     .accessibilityAddTraits(.isHeader)
@@ -840,17 +870,18 @@ struct MapScreen: View {
             if let best {
                 let outlook = day.outlook(good: best.goodWinds)
                 let title = SeatText.lead(openSeats, timeline: day, best: best).title
+                let words: String? = isDark ? MapHeadline.words(outlook, slot: day.now, isDark: true) : nil
                 Button { focus.seatID = best.id } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(best.name).jk(26, .semibold).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        FitLabel(fit: .good, text: SeatText.until(outlook).map { T("fit.until", $0) } ?? outlook.fit.title, size: 20)
+                        FitLabel(fit: .good, text: words ?? SeatText.until(outlook).map { T("fit.until", $0) } ?? outlook.fit.title, size: 20)
                     }
                     .multilineTextAlignment(.leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(title + ", " + best.name + ", " + SeatText.state(outlook))
+                .accessibilityLabel(words.map { best.name + ", " + $0 } ?? title + ", " + best.name + ", " + SeatText.state(outlook))
                 .accessibilityAddTraits(.isButton)
             } else if day.now != nil, !openSeats.isEmpty {
                 let message = NoSeat(seats: openSeats, timeline: day)
@@ -1112,7 +1143,7 @@ struct MapScreen: View {
     private func bestPart(_ seat: Facility, day: WindTimeline) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             lightWithBand(day)
-            Button(T("map.nearest.open", seat.name)) { focus.seatID = seat.id }.buttonStyle(.jkPrimary).padding(.top, 10)
+            Button(T("map.nearest.open", seat.name)) { focus.seatID = seat.id }.buttonStyle(.jkPrimary).padding(.top, isShortScreen ? 6 : 10)
             // Ohne Grenze: Sie kommt, wann man will.
             if reviere.isEmpty {
                 Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 8)
@@ -1120,8 +1151,8 @@ struct MapScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, isShortScreen ? 4 : 10)
+        .padding(.top, isShortScreen ? 10 : 14)
+        .padding(.bottom, isShortScreen ? 2 : 10)
     }
 
     /// Nur vor Tagesanbruch: ab wann Büchsenlicht ist.
@@ -1134,7 +1165,7 @@ struct MapScreen: View {
     @ViewBuilder private func lightWithBand(_ day: WindTimeline) -> some View {
         if let light {
             if day.hasForecast {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: isShortScreen ? -2 : 2) {
                     if let remaining { LightLeft(remaining: remaining) } else { LightWords(light: light) }
                     LightBand(timeline: day, hour: Binding(get: { hour }, set: { pickedHour = $0 }), isLabeled: true, dawn: dawn)
                 }
@@ -1550,7 +1581,7 @@ struct MapScreen: View {
         // Unten mehr Rand: Dort stehen Apples Zeichen, „Rechtliche Informationen“ und die Wetterquelle, die Grenze läuft nicht hindurch.
         // Bei sehr großer Schrift sind es zwei Zeilen über einem kleineren Bild.
         let usual = big ? 0.16 : 0.145, free: CGFloat = mapSize.height - mapTop - mapBottom
-        let above = isNew ? MapField.above(map: free, room: creditRoom, least: 0.025) : 0.025
+        let above = isNew ? MapField.above(map: free, room: creditRoom, least: 0.025, top: isShortScreen ? MapField.smallTopRoom : MapField.topRoom) : 0.025
         let below = isNew ? CreditRoom.below(map: free, room: creditRoom, above: above, least: usual) : usual
         let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * (below - above) / 2, longitude: (west + east) / 2)
         // Mindestens etwa 200 m, falls die Ecken aus Versehen fast aufeinander liegen.

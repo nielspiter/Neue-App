@@ -565,6 +565,9 @@
 "map.wind.ask.hint" = "Tik in de ring op de richting. Dan zie je of er een zitplaats past.";
 "map.nearest" = "Komt het dichtst in de buurt";
 "map.nearest.open" = "%@ bekijken";
+"fit.windOnly" = "Wind past";
+"fit.windDark" = "donker, alleen de wind past";
+"fit.windDarkUntil" = "donker, wind past tot %@";
 "fit.windNow" = "wind past nu";
 "map.dark" = "donker";
 "map.nearest.when" = "Wanneer past er een? Verwachting ophalen";

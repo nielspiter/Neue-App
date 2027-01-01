@@ -568,6 +568,9 @@
  "map.nearest": "Komt het dichtst in de buurt",
  "map.nearest.open": "%@ bekijken",
  "fit.windNow": "wind past nu",
+ "fit.windOnly": "Wind past",
+ "fit.windDark": "donker, alleen de wind past",
+ "fit.windDarkUntil": "donker, wind past tot %@",
  "map.dark": "donker",
  "map.nearest.when": "Wanneer past er een? Verwachting ophalen",
  "look.test": "Vormgeving om te testen"
