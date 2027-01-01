@@ -138,7 +138,7 @@ struct FristKalender: Equatable {
     let letters: [KalenderBrief]
     /// Tag des Briefs in der Überschrift, wenn er im Kalender steht.
     let lead: Date?
-    /// Je gezeigtem Monat sein erster gezeigter Tag: Genau unter seiner Zahl steht der Monatsname. Den Beginn einer abgesetzten zweiten Woche nennt schon
+    /// Je gezeigtem Monat sein erster gezeigter Tag: Genau darüber steht der Monatsname. Den Beginn einer abgesetzten zweiten Woche nennt schon
     /// ihre Trennzeile.
     let monthDays: Set<Date>
     private let isLeadEstimated: Bool
@@ -204,14 +204,9 @@ struct FristKalender: Equatable {
         letters.filter { calendar.isDate($0.day, inSameDayAs: day) }
     }
 
-    func namesMonth(_ day: Date) -> Bool { monthDays.contains(day) }
-
-    /// Unter der Zahl steht schon der Monat: Dann rückt „heute“ oder der Betrag dieses Tages über die Zahl.
-    func putsWordAbove(_ day: Date) -> Bool { namesMonth(day) && (isToday(day) || !letters(on: day).isEmpty) }
-
-    /// Braucht diese Woche über den Zahlen Platz für ein Wort?
-    func hasWordAbove(inWeek index: Int) -> Bool {
-        weeks.indices.contains(index) && weeks[index].contains { putsWordAbove($0) }
+    /// Beginnt in dieser Woche ein Monat (oder der Kalender)? Dann steht über ihr eine Zeile mit dem Namen.
+    func namesMonth(inWeek index: Int) -> Bool {
+        weeks.indices.contains(index) && weeks[index].contains { monthDays.contains($0) }
     }
 
     func isToday(_ day: Date) -> Bool { calendar.isDate(day, inSameDayAs: today) }
