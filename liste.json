@@ -1,1 +1,2 @@
-[{"app":"MedizinWissen","zweig":"claude/pruef2-medizinwissen","fotos":true,"tests":"nein","namen":"start-frage-neu,start-halb-neu,start-nichts-faellig-neu"}]
+[{"app":"Habgut","zweig":"claude/pruef2-habgut","fotos":true,"tests":"ja","namen":"19-foto-neu,19-foto-neu-schon-da,19-foto-neu-pl,19-foto-neu-dunkel"},
+{"app":"Preiswacht","zweig":"claude/pruef2-preiswacht","fotos":true,"tests":"ja","namen":"03-wache-neu,04-wache-treffer-neu,03-wache-neu-viele-preise,04-wache-treffer-neu-viele-preise"}]
