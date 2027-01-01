@@ -556,7 +556,7 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Lehre: Eine Bildreihe mit leerem Platz („Foto 4“) erklärt Fortschritt besser als jeder Satz. Bilder, die etwas erklären, nie durch Textzeilen ersetzen.
 - Befördert, 0 Fehler: Handfest 307, Hausakte 221, Notenpult 251, Kartenwert 240, Laechelcheck 103, Heimtunnel 290, Haltungscheck 316, JagdKarte 230.
 
-## Nachtrag 1.1.2027, 14:20 Uhr Wien
+## Nachtrag 1.1.2027, 13:20 Uhr Wien
 
 - Stille Fehlschläge in allen 59 Apps gesucht: rund 110 Stellen melden jetzt, was nicht ging und was hilft. UNGETESTET auf claude/pruef2-<app>, Runden 77 bis 93 (ein wartender Lauf nimmt den neuesten Stand).
 - Schwerste Funde: Fotos aus iCloud gingen still verloren (Habgut, GainPlate, Notenpult, Bauchgefuehl); nicht ladbare Datei hieß fälschlich „beschädigt“ oder „keine Sicherung“ (neun Apps); „Alle Daten löschen“ meldete Erfolg, obwohl etwas blieb (Laechelcheck, Wandklar, Vorfahrt, Verabredet, Restitu); „wird vorbereitet“ blieb endlos stehen (Wegbuch, Rotstift); verweigerte Kamera zeigte nur Schwarz (Wiederwert, Preiswacht).
