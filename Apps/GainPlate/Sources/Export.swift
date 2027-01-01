@@ -111,7 +111,9 @@ struct DiaryExport {
     /// Zahl mit Nachkommastellen, mit dem Dezimalzeichen der Region: Excel liest „70.5“ auf einem deutschen Rechner sonst als
     /// Datum oder Text. Ohne Tausenderpunkt; das „;“ zwischen den Spalten passt zu beidem.
     static func decimal(_ value: Double, digits: Int = 1, locale: Locale = .current) -> String {
-        String(format: "%.\(digits)f", locale: locale, value)
+        // Mit Region gruppiert das iPhone auch Tausender, Excel läse dann Text. Darum ohne Region schreiben und nur das Komma setzen.
+        let plain: String = String(format: "%.\(digits)f", value)
+        return plain.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
     }
 
     private static func num(_ value: Double) -> String { String(Int(value.rounded())) }
