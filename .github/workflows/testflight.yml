@@ -115,6 +115,18 @@ jobs:
           # Unsigniert archivieren: Ohne registriertes iPhone kann Apple kein Entwicklungsprofil erstellen.
           # Das Signieren für den App Store übernimmt der nächste Schritt (Cloud-Signierung über den API-Schlüssel).
 
+      # Das Archiv ist unsigniert und trägt keine Berechtigungen. Ohne diesen Schritt fehlen Health, App-Gruppe (Widget, Teilen) und VPN in der Testversion.
+      - name: Werkzeug für Berechtigungen holen
+        uses: actions/checkout@v4
+        with:
+          ref: claude/leitstand-testflight
+          path: _werkzeug
+          sparse-checkout: scripts
+      - name: Berechtigungen ins Archiv eintragen
+        run: |
+          cp -R "$RUNNER_TEMP/$APP.xcarchive" "$RUNNER_TEMP/ohne.xcarchive"
+          cd "Apps/$APP" && python3 "$GITHUB_WORKSPACE/_werkzeug/scripts/archiv_berechtigungen.py" "$APP" "$RUNNER_TEMP/$APP.xcarchive" "$APPLE_TEAM_ID"
+
       - name: Signieren und zu TestFlight hochladen
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
@@ -131,12 +143,23 @@ jobs:
           </plist>
           PLIST
           set -o pipefail
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/$APP.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 60
+          hochladen() {
+            xcodebuild -exportArchive \
+              -archivePath "$1" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+              -exportPath "$RUNNER_TEMP/export" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+              -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/hoch.txt"
+          }
+          if ! hochladen "$RUNNER_TEMP/$APP.xcarchive"; then
+            # Nur wenn es schon an der Signierung scheiterte (nichts hochgeladen): wie früher ohne Berechtigungen, mit Warnung.
+            if grep -qiE "provisioning profile|capabilit|No profiles|doesn.t (include|support)" "$RUNNER_TEMP/hoch.txt" && ! grep -qiE "Upload limit|upload succeeded|Uploaded" "$RUNNER_TEMP/hoch.txt"; then
+              echo "::warning::$APP: Berechtigungen ließen sich nicht signieren, Testversion ohne Health, Widget-Daten oder Teilen."
+              hochladen "$RUNNER_TEMP/ohne.xcarchive"
+            else
+              exit 1
+            fi
+          fi
           echo "Hochgeladen. Nach 5 bis 15 Minuten Verarbeitung erscheint der Build in TestFlight."

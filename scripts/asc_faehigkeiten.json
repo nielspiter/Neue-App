@@ -23,6 +23,30 @@
     {
       "identifier": "com.nielspiter.haltungscheck.widget",
       "name": "Haltungscheck Widget"
+    },
+    {
+      "identifier": "com.nielspiter.preiswacht.teilen",
+      "name": "Preiswacht Teilen"
+    },
+    {
+      "identifier": "com.nielspiter.paketlotse.share",
+      "name": "Paketlotse Teilen"
+    },
+    {
+      "identifier": "com.nielspiter.monatsrest.widget",
+      "name": "Monatsrest Widget"
+    },
+    {
+      "identifier": "com.nielspiter.hausrunde.widget",
+      "name": "Hausrunde Widget"
+    },
+    {
+      "identifier": "com.nielspiter.gainplate.watchkitapp",
+      "name": "GainPlate Watch"
+    },
+    {
+      "identifier": "com.nielspiter.gainplate.watchkitapp.widget",
+      "name": "GainPlate Watch Widget"
     }
   ],
   "faehigkeiten": {
@@ -55,6 +79,33 @@
       "HEALTHKIT"
     ],
     "com.nielspiter.pulsbuch": [
+      "HEALTHKIT"
+    ],
+    "com.nielspiter.preiswacht.teilen": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.paketlotse.share": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.monatsrest.widget": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.gainplate.watchkitapp": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.gainplate.watchkitapp.widget": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.preiswacht": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.paketlotse": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.monatsrest": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.hausrunde": [
       "HEALTHKIT"
     ]
   }
