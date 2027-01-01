@@ -244,6 +244,7 @@
 "intro.goal.sub" = "O FotoSaldo começa por aqui.";
 "start.since" = "Apagados desde %@";
 "videos.pick" = "não contados";
+"start.notIncluded" = "Não incluído nos %@";
 "gesture.hint" = "Toca para escolher, mantém premido para ver em grande.";
 "pass.marked.note" = "marcados, ainda não apagados";
 "pay.yearly" = "Por ano";

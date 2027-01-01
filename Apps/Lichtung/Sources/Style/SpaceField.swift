@@ -132,6 +132,8 @@ struct NextPicture: View {
 
     let parts: [Part]
     let height: CGFloat
+    /// Screenshots füllen ihren Rahmen und zeigen den oberen Teil, statt klein und ganz darin zu stehen (neue Gestaltung, nicht für Tickets).
+    var fillsFrame = false
 
     static func parts(_ area: AreaKind, _ report: LibraryReport) -> [Part] {
         switch area {
@@ -156,7 +158,7 @@ struct NextPicture: View {
 
     private var screenshots: some View {
         HStack(spacing: 8) {
-            ForEach(parts) { tile($0, radius: 12, sign: 26, whole: true) }
+            ForEach(parts) { tile($0, radius: 12, sign: 26, whole: !fillsFrame) }
         }
         .frame(height: height)
     }

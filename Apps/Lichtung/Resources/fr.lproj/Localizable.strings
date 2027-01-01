@@ -244,6 +244,7 @@
 "intro.goal.sub" = "FotoSaldo commencera par là.";
 "start.since" = "Supprimés depuis %@";
 "videos.pick" = "non comptées";
+"start.notIncluded" = "Non compris dans les %@";
 "gesture.hint" = "Touche pour choisir, maintiens pour voir en grand.";
 "pass.marked.note" = "mis de côté, pas encore supprimés";
 "pay.yearly" = "Par an";

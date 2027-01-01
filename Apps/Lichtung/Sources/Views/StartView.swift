@@ -73,7 +73,7 @@ struct StartView: View {
         }
     }
 
-    /// Neue Gestaltung, nur für die erste Durchsicht.
+    /// Neue Gestaltung: erste Durchsicht, klarere Töne, größere Bildfläche und was nicht mitzählt als eigener Block.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     // MARK: Rechnung
@@ -192,23 +192,26 @@ struct StartView: View {
         let photos: Int = parts.reduce(0) { $0 + $1.count }
         let canGo: String = T("start.canGo") + ", " + count(photos)
         let selected: Int? = parts.firstIndex { $0.area == shown }
-        BigNumber(bytes: main.bytes, isEstimate: main.isEstimate, size: LStyle.isShortScreen ? 64 : 76)
-            .padding(.top, LStyle.isShortScreen ? 0 : 6)
-            .padding(.bottom, LStyle.isShortScreen ? -8 : 0)
+        // Neue Gestaltung auf kleinen iPhones enger, damit der Block darunter ganz über dem Knopf steht.
+        let isTight: Bool = isBold && LStyle.isShortScreen && !typeSize.isAccessibilitySize
+        let numberSize: CGFloat = isTight ? 54 : (LStyle.isShortScreen ? 64 : 76)
+        BigNumber(bytes: main.bytes, isEstimate: main.isEstimate, size: numberSize)
+            .padding(.top, isTight ? -10 : (LStyle.isShortScreen ? 0 : 6))
+            .padding(.bottom, isTight ? -10 : (LStyle.isShortScreen ? -8 : 0))
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
         infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
         if !parts.isEmpty {
             GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, 12)
+                .padding(.bottom, isTight ? 10 : 12)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: Self.pictureHeight(large: typeSize.isAccessibilitySize, screen: UIScreen.main.bounds.height))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: pictureHeight(report), fillsFrame: isBold && shown == .oldScreenshots)
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
-                    row(shown, report, isNext: true).padding(.top, 16)
+                    row(shown, report, isNext: true).padding(.top, isBold ? 6 : 16)
                 }
                 .contentShape(Rectangle())
             }
@@ -231,6 +234,15 @@ struct StartView: View {
             ThinRule()
             unread($0, report)
         }
+        if isBold {
+            NotCounted(areas: NotCounted.areas(report, shown: shown), report: report, total: main.bytes, open: open)
+        } else {
+            uncounted(report, shown: shown)
+        }
+    }
+
+    /// Bisherige Gestaltung: Videos und Unscharfes als letzte Zeilen.
+    @ViewBuilder private func uncounted(_ report: LibraryReport, shown: AreaKind?) -> some View {
         if shown != .videos, report.bytes(.videos) > 0 {
             ThinRule()
             Button { open(.videos) } label: { row(.videos, report) }
@@ -258,6 +270,15 @@ struct StartView: View {
     static func pictureHeight(large: Bool, screen: CGFloat) -> CGFloat {
         if large { return 150 }
         return LStyle.isShort(screen) ? 72 : max(108, 132 + min(0, screen - 852))
+    }
+
+    private func pictureHeight(_ report: LibraryReport) -> CGFloat {
+        let large: Bool = typeSize.isAccessibilitySize
+        let screen: CGFloat = UIScreen.main.bounds.height
+        guard isBold else { return Self.pictureHeight(large: large, screen: screen) }
+        // Vorgemerktes und der Hinweis zum Zugriff brauchen den freien Platz selbst.
+        let hasRoom: Bool = store.choices.trash.isEmpty && store.access != .limited
+        return BoldStart.pictureHeight(large: large, screen: screen, rows: hasRoom ? Self.rows(report).count : 4)
     }
 
     /// Die gezählten Bereiche außer dem nächsten Schritt, der größte zuerst.

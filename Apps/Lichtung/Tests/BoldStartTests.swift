@@ -1,4 +1,6 @@
 import PhotoCore
+import SwiftUI
+import UIKit
 import XCTest
 @testable import Lichtung
 
@@ -28,6 +30,49 @@ final class BoldStartTests: XCTestCase {
                                  scanner: { LibraryReport() })
         store.resetLocalData()
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
+    }
+
+    // MARK: Start nach der Durchsicht
+
+    /// Die vier Töne unterscheiden sich in der Helligkeit, hell und dunkel: So kommt es nicht auf den Farbton an.
+    func testClearTonesDifferInLightness() {
+        let areas: [AreaKind] = [.series, .duplicates, .oldScreenshots, .expired]
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let levels: [Double] = areas.map { lightness(UIColor(LStyle.clearTone($0)).resolvedColor(with: traits)) }.sorted()
+            for (low, high) in zip(levels, levels.dropFirst()) { XCTAssertGreaterThan(high - low, 18, "\(levels)") }
+        }
+        XCTAssertNotNil(LStyle.clearEdge(.oldScreenshots))
+        XCTAssertNil(LStyle.clearEdge(.series))
+    }
+
+    /// Helligkeit L* von 0 bis 100.
+    private func lightness(_ color: UIColor) -> Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: nil)
+        func linear(_ value: CGFloat) -> Double {
+            let v = Double(value)
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        let y: Double = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        return 116 * pow(y, 1.0 / 3.0) - 16
+    }
+
+    func testPictureTakesTheRoomOfMissingAreas() {
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 4), 64)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 2), 154)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 852, rows: 4), 102)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 912, rows: 1), 222)
+        XCTAssertEqual(BoldStart.pictureHeight(large: true, screen: 667, rows: 1), 150)
+    }
+
+    func testNotCountedStandsApart() {
+        let report = DemoLibrary.report()
+        XCTAssertEqual(NotCounted.areas(report, shown: .series), [.videos, .blurry])
+        XCTAssertEqual(NotCounted.areas(report, shown: .videos), [.blurry])
+        XCTAssertTrue(NotCounted.areas(LibraryReport(), shown: nil).isEmpty)
+        XCTAssertTrue(NotCounted.heading(2_430_000_000).contains(Fmt.size(ByteSum(bytes: 2_430_000_000, isEstimate: false))))
+        XCTAssertFalse(NotCounted.heading(0).contains("0"))
     }
 
     /// Ein Bildfeld haben nur Serien und Duplikate, und nur mit echtem Fund.

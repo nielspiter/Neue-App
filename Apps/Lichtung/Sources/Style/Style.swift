@@ -48,6 +48,22 @@ enum LStyle {
         case .videos?, .blurry?, nil: return ring
         }
     }
+
+    /// Neue Gestaltung: dieselben vier Rottöne, aber mit deutlichen Helligkeitsstufen. So sind sie auch ohne Farbsehen zu unterscheiden.
+    static func clearTone(_ area: AreaKind?) -> Color {
+        switch area {
+        case .series?: return dynamic(0xC62828, 0xFF7A70)
+        case .duplicates?: return dynamic(0xF08A80, 0xB5352F)
+        case .oldScreenshots?: return dynamic(0xFCD5CF, 0x5A1A19)
+        case .expired?: return dynamic(0x560C10, 0xFFE0DC)
+        case .videos?, .blurry?, nil: return ring
+        }
+    }
+
+    /// Umriss für den Ton, der dem Grund am nächsten ist: Sonst verlöre sich seine Fläche auf Weiß und auf Schwarz.
+    static func clearEdge(_ area: AreaKind?) -> Color? {
+        area == .oldScreenshots ? dynamic(0xC25A52, 0xC0605A) : nil
+    }
     static let openRing = dynamic(0x7A8291, 0x7A8291)
 
     // MARK: Maße
@@ -419,6 +435,7 @@ struct SpaceBand: View, Animatable {
     /// Der gewählte Abschnitt ist so hoch wie der Balken, die übrigen sind niedriger und stehen unten bündig. nil = alle gleich hoch.
     var selected: Int? = nil
     var fall: Double = 1
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var animatableData: Double {
         get { fall }
@@ -434,11 +451,16 @@ struct SpaceBand: View, Animatable {
         GeometryReader { geo in
             let parts = SpaceLayout.segments(bytes, width: geo.size.width)
             let gone = SpaceLayout.goneShares(bytes, freed: freed)
+            let isClear: Bool = LookVariant.shown(lookRaw) == .bold
             Canvas { context, size in
                 for rank in parts.indices {
                     let high = Self.partHeight(rank, selected: selected, of: size.height)
                     let rect = CGRect(x: parts[rank].start, y: size.height - high, width: parts[rank].width, height: high)
-                    draw(rect, tone: LStyle.tone(areas.indices.contains(rank) ? areas[rank] : nil), gone: CGFloat(gone[rank]), context)
+                    let area: AreaKind? = areas.indices.contains(rank) ? areas[rank] : nil
+                    draw(rect, tone: isClear ? LStyle.clearTone(area) : LStyle.tone(area), gone: CGFloat(gone[rank]), context)
+                    if isClear, let edge = LStyle.clearEdge(area) {
+                        context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 3.5), with: .color(edge), lineWidth: 1)
+                    }
                 }
             }
         }
@@ -509,9 +531,17 @@ struct GroupBand: View {
 struct SpaceKey: View {
     let area: AreaKind
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 12
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    private var isClear: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(LStyle.tone(area))
+        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isClear ? LStyle.clearTone(area) : LStyle.tone(area))
+            .overlay {
+                if isClear, let edge = LStyle.clearEdge(area) {
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(edge, lineWidth: 1)
+                }
+            }
             .frame(width: 12, height: min(side, 24))
             .accessibilityHidden(true)
     }

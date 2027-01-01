@@ -67,6 +67,8 @@ light
 13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 14-start-dunkel -shotStage 2 -seedDemo YES
+02n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+02n-start-zwei-bereiche-dunkel -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold
 02n-start-neu-durchsicht-dunkel -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
 01-begruessung-dunkel -shotStage 0
 01n-fotozugriff-abgelehnt-neu-dunkel -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold
@@ -146,5 +148,9 @@ klein-12-ich -shotStage 2 -seedDemo YES -startTab me
 klein-13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 klein-13-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-start-winzige-bereiche -shotStage 2 -seedDemo YES -shotState tinyAreas
+02n-start-neu -shotStage 2 -seedDemo YES -lookVariant bold
+02n-start-neu-nur-videos -shotStage 2 -seedDemo YES -shotState onlyVideos -lookVariant bold
+02n-start-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
+02n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02n-start-winzige-bereiche -shotStage 2 -seedDemo YES -shotState tinyAreas -lookVariant bold
 02n-start-zwei-bereiche -shotStage 2 -seedDemo YES -shotState twoAreas -lookVariant bold

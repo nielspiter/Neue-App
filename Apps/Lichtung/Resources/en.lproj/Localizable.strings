@@ -244,6 +244,7 @@
 "intro.goal.sub" = "FotoSaldo starts with this.";
 "start.since" = "Deleted since %@";
 "videos.pick" = "not counted";
+"start.notIncluded" = "Not part of the %@";
 "gesture.hint" = "Tap to select, hold to view large.";
 "pass.marked.note" = "marked, not deleted yet";
 "pay.yearly" = "Yearly";

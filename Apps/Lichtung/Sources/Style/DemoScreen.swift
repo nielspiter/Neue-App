@@ -7,13 +7,17 @@ import UIKit
 struct DemoScreen: View {
     let head: String
     var whole = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     private var kind: String { head.split(separator: " ").first.map(String.init) ?? "" }
 
     var body: some View {
-        let motif = ["REZEPT": DemoMotif.bread, "STADTHALLE": DemoMotif.concert, "HOTEL": DemoMotif.mountains][kind]
+        // Neue Gestaltung: Notiz, Karte und Chat sehen aus wie echte Screenshots, mit Statusleiste und auf der Höhe eines iPhones.
+        let isReal: Bool = LookVariant.shown(lookRaw) == .bold && ["NOTIZ", "KARTE", "CHAT"].contains(kind)
+        let motifs: [String: Int] = ["REZEPT": DemoMotif.bread, "STADTHALLE": DemoMotif.concert, "HOTEL": DemoMotif.mountains]
+        let motif: Int? = isReal ? (kind == "CHAT" ? DemoMotif.pasta : nil) : motifs[kind]
         let photo = motif.flatMap { DemoThumb.photo($0) }
         Canvas { context, size in
-            let across = size.width / 100, down = size.height / 130
+            let across = size.width / 100, down = size.height / (isReal && !whole ? 200 : 130)
             let scale = whole ? min(across, down) : max(across, down)
             var inner = context
             // Auf flachen Streifen rückt bei der Bordkarte die Strecke in die Mitte, statt unten angeschnitten zu sein.
@@ -21,14 +25,15 @@ struct DemoScreen: View {
             let up = !whole && head.hasPrefix("OS") && visible < 70 ? max(0, 49 - visible / 2) : 0
             inner.translateBy(x: (size.width - 100 * scale) / 2, y: -up * scale)
             inner.scaleBy(x: scale, y: scale)
-            DemoPen(context: inner, photo: photo).draw(head)
+            let pen = DemoPen(context: inner, photo: photo)
+            if isReal { pen.drawReal(kind) } else { pen.draw(head) }
         }
     }
 }
 
 private struct DemoPen {
     let context: GraphicsContext
-    /// Nur für Rezept, Konzert und Hotel.
+    /// Nur für Rezept, Konzert und Hotel, in der neuen Gestaltung auch für den Chat.
     let photo: UIImage?
 
     private static func tone(_ hex: UInt32) -> Color {
@@ -279,6 +284,110 @@ private struct DemoPen {
         line([CGPoint(x: 18, y: 52), CGPoint(x: 50, y: 32), CGPoint(x: 82, y: 52), CGPoint(x: 18, y: 52)], 0x12151B, 4)
         for x in [CGFloat(24), 41, 59, 76] { line([CGPoint(x: x, y: 60), CGPoint(x: x, y: 86)], 0x12151B, 4) }
         line([CGPoint(x: 16, y: 94), CGPoint(x: 84, y: 94)], 0x12151B, 4)
+    }
+
+    // MARK: Neue Gestaltung: wie echte Screenshots. Das Wichtige steht oben, denn flache Rahmen zeigen nur den oberen Teil.
+
+    func drawReal(_ kind: String) {
+        switch kind {
+        case "CHAT": realChat()
+        case "KARTE": realMap()
+        default: realNote()
+        }
+    }
+
+    private func statusLine() {
+        word("9:41", 8, 7, 5.5)
+        box(84, 4.8, 8, 4.4, 0x12151B, radius: 1.2)
+        box(92.6, 6, 0.9, 2, 0x12151B)
+        dot(79.5, 7, 1.7, 0x12151B)
+    }
+
+    /// Kurze Nachrichten, die in jeder Sprache gleich aussehen, und ein geschicktes Foto.
+    private func realChat() {
+        ground(0xFFFFFF)
+        box(-60, 0, 220, 27, 0xF3F4F6)
+        statusLine()
+        line([CGPoint(x: 9.5, y: 15.5), CGPoint(x: 7, y: 19), CGPoint(x: 9.5, y: 22.5)], 0x1167D6, 1.4)
+        dot(20, 19, 5.4, 0x8A6FC9)
+        word("M", 20, 19, 6.5, 0xFFFFFF, anchor: .center)
+        word("Mia", 29, 19, 7.5)
+        box(-60, 27, 220, 0.6, 0xD9DCE2)
+        box(6, 32, 40, 13, 0xE9EBEF, radius: 6.5)
+        word("Pasta?", 12, 38.5, 7.5)
+        box(58, 48, 36, 13, 0x34A853, radius: 6.5)
+        word("19:30", 65, 54.5, 7.5, 0xFFFFFF)
+        sentPhoto(CGRect(x: 6, y: 65, width: 62, height: 46))
+        box(64, 115, 30, 13, 0x34A853, radius: 6.5)
+        word("OK!", 72, 121.5, 7.5, 0xFFFFFF)
+        box(6, 132, 46, 13, 0xE9EBEF, radius: 6.5)
+        word("Ciao, Mia", 12, 138.5, 7.5)
+    }
+
+    private func sentPhoto(_ rect: CGRect) {
+        guard let photo else {
+            box(rect.minX, rect.minY, rect.width, rect.height, 0xE9EBEF, radius: 6.5)
+            return
+        }
+        var part = context
+        part.clip(to: Path(roundedRect: rect, cornerRadius: 6.5))
+        part.draw(Image(uiImage: photo), in: PhotoCrop.place(photo.size, in: rect.size, focus: PhotoCrop.center).offsetBy(dx: rect.minX, dy: rect.minY))
+    }
+
+    /// Stadtplan mit Straßennetz, Park, Fluss und einer Route zum Ziel; oben die Suche, unten die Angabe zum Weg.
+    private func realMap() {
+        ground(0xECEAE4)
+        // Park und Fluss
+        box(62, 62, 60, 34, 0xCBE3BF, radius: 3)
+        box(-20, 118, 42, 30, 0xCBE3BF, radius: 3)
+        line([CGPoint(x: -12, y: 88), CGPoint(x: 18, y: 94), CGPoint(x: 44, y: 110), CGPoint(x: 112, y: 116)], 0xA9CFEE, 11)
+        // Nebenstraßen, leicht gedreht wie in einer gewachsenen Stadt
+        for i in 0..<8 {
+            let y: CGFloat = 14 + CGFloat(i) * 20
+            line([CGPoint(x: -10, y: y + 6), CGPoint(x: 110, y: y - 6)], 0xFFFFFF, 2.4)
+        }
+        for i in 0..<6 {
+            let x: CGFloat = 4 + CGFloat(i) * 19
+            line([CGPoint(x: x - 7, y: -6), CGPoint(x: x + 9, y: 160)], 0xFFFFFF, 2.4)
+        }
+        // Hauptstraßen
+        line([CGPoint(x: -10, y: 72), CGPoint(x: 40, y: 64), CGPoint(x: 112, y: 30)], 0xF7D58B, 5)
+        line([CGPoint(x: 34, y: -6), CGPoint(x: 40, y: 64), CGPoint(x: 56, y: 170)], 0xF7D58B, 5)
+        // Route
+        line([CGPoint(x: 15, y: 70), CGPoint(x: 40, y: 64), CGPoint(x: 72, y: 49)], 0x1167D6, 3.4)
+        dot(15, 70, 4, 0xFFFFFF)
+        dot(15, 70, 2.8, 0x1167D6)
+        symbol("mappin.circle.fill", 72, 44, 14, 0xD93025)
+        // Suche und Statusleiste
+        box(-60, 0, 220, 11, 0xECEAE4)
+        statusLine()
+        box(6, 13, 88, 15, 0xFFFFFF, radius: 7.5)
+        symbol("magnifyingglass", 14, 20.5, 6.5, 0x5E6673)
+        word("Graz, Hauptplatz", 21, 20.5, 6.8)
+        box(-60, 150, 220, 70, 0xFFFFFF)
+        symbol("figure.walk", 14, 166, 12, 0x1167D6)
+        word("12 min", 24, 163, 9)
+        word("850 m", 24, 173, 6.5, 0x5E6673)
+    }
+
+    /// Einkaufszettel mit Wörtern, die überall gleich heißen; zwei sind abgehakt.
+    private func realNote() {
+        ground(0xFFFFFF)
+        statusLine()
+        line([CGPoint(x: 10, y: 15), CGPoint(x: 7.5, y: 18.5), CGPoint(x: 10, y: 22)], 0xC58A00, 1.4)
+        word("Pesto", 8, 32, 12)
+        let items: [String] = ["Parmesan", "Spaghetti", "Olio", "Limoncello", "Mozzarella", "Espresso", "Panettone", "Amaretti"]
+        for (i, item) in items.enumerated() {
+            let y: CGFloat = 46 + CGFloat(i) * 13.5
+            let isDone: Bool = i < 2
+            dot(12, y, 3.8, isDone ? 0xE0A100 : 0xA3A9B4)
+            if isDone {
+                line([CGPoint(x: 10.2, y: y + 0.1), CGPoint(x: 11.6, y: y + 1.5), CGPoint(x: 14, y: y - 1.4)], 0xFFFFFF, 1)
+            } else {
+                dot(12, y, 3, 0xFFFFFF)
+            }
+            word(item, 20, y, 8, isDone ? 0x7A8291 : 0x12151B, strong: false)
+        }
     }
 
     // MARK: Ohne Datum
