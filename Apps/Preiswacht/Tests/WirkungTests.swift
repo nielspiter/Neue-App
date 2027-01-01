@@ -1,4 +1,5 @@
 import XCTest
+import AVFoundation
 import SwiftData
 @testable import Preiswacht
 
@@ -1228,6 +1229,32 @@ final class WirkungTests: XCTestCase {
             wait(for: [da], timeout: 5)
             XCTAssertEqual(PriceRules.normalizedURL(text)?.absoluteString, "https://a.example/p")
         }
+    }
+
+    /// Lässt sich das Eingefügte nicht laden, kommt es leer an, und das Blatt sagt „Kein Link gefunden“.
+    func testUnreadablePasteIsNotSilent() {
+        let host = PasteBar.Host()
+        let kaputt = NSItemProvider()
+        kaputt.registerDataRepresentation(forTypeIdentifier: "public.utf8-plain-text", visibility: .all) { fertig in
+            fertig(nil, CocoaError(.fileReadUnknown))
+            return nil
+        }
+        XCTAssertTrue(host.canPaste([kaputt]))
+        let da = expectation(description: "Meldung möglich")
+        host.onText = {
+            XCTAssertNil(PriceRules.normalizedURL($0))
+            da.fulfill()
+        }
+        host.paste(itemProviders: [kaputt])
+        wait(for: [da], timeout: 5)
+    }
+
+    /// Nur eine verweigerte Kamera hält auf; beim ersten Mal fragt iOS.
+    func testBlockedCameraIsToldBeforeItOpens() {
+        XCTAssertTrue(CameraPicker.gesperrt(.denied))
+        XCTAssertTrue(CameraPicker.gesperrt(.restricted))
+        XCTAssertFalse(CameraPicker.gesperrt(.notDetermined))
+        XCTAssertFalse(CameraPicker.gesperrt(.authorized))
     }
 
     /// D5: Die Begrüßung schwingt einmal; ihr Endbild ist dieselbe Mulde wie beim Treffer.

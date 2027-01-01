@@ -333,3 +333,4 @@
 "row.left" = "encore %@";
 "row.today" = "aujourd’hui %1$@, votre prix %2$@";
 "row.last" = "dernier prix %1$@, votre prix %2$@";
+"add.camera.denied" = "LimitBell n’a pas accès à l’appareil photo. Autorisez-le dans les Réglages de l’iPhone ou choisissez une photo.";

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import AVFoundation
 import PhotoCore
 
 /// Hinzufügen (P1): Link · Foto (Preisschild, Bildschirmfoto) · von Hand. Alle drei Wege enden im selben Formular.
@@ -258,7 +259,7 @@ struct AddWatchView: View {
             FormFuss { if fragtPreis { preisKnoepfe } else { formKnoepfe } }
         } else if way == .photo {
             startFuss(T("add.library"), zweiter: { ask { showLibrary = true } }) {
-                BlockButton(title: T(working ? "add.reading" : "add.camera"), symbol: "camera", busy: working) { ask { showCamera = true } }
+                BlockButton(title: T(working ? "add.reading" : "add.camera"), symbol: "camera", busy: working) { ask(oeffneKamera) }
                     .accessibilityIdentifier("cameraArea")
             }
         } else if !zeigtFeld {
@@ -294,6 +295,12 @@ struct AddWatchView: View {
             afterConsent = next
             showConsent = true
         }
+    }
+
+    /// Ohne Erlaubnis bliebe die Kamera ohne ein Wort schwarz.
+    private func oeffneKamera() {
+        if CameraPicker.gesperrt(AVCaptureDevice.authorizationStatus(for: .video)) { return warne(T("add.camera.denied")) }
+        showCamera = true
     }
 
     // MARK: Link eingeben
@@ -410,7 +417,7 @@ struct AddWatchView: View {
     /// Preisschild aufnehmen oder ein Bildschirmfoto wählen, auch wenn das Formular schon steht. Ein geholter Link bleibt dabei erhalten.
     private func fotoMenue(_ titel: String) -> some View {
         Menu {
-            Button { ask { showCamera = true } } label: { Label(T("add.camera"), systemImage: "camera") }
+            Button { ask(oeffneKamera) } label: { Label(T("add.camera"), systemImage: "camera") }
             Button { ask { showLibrary = true } } label: { Label(T("add.library"), systemImage: "photo") }
         } label: {
             Text(titel).schrift(.neben, .medium).foregroundStyle(Palette.accent).treffbar()
@@ -941,6 +948,9 @@ struct CameraPicker: UIViewControllerRepresentable {
     let onImage: (Data) -> Void
     @Environment(\.dismiss) private var dismiss
 
+    /// Verweigert oder gesperrt (etwa durch Bildschirmzeit). Noch nicht gefragt zählt nicht: Dann fragt iOS selbst.
+    static func gesperrt(_ status: AVAuthorizationStatus) -> Bool { status == .denied || status == .restricted }
+
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let c = UIImagePickerController()
         c.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
@@ -1033,9 +1043,9 @@ struct PasteBar: UIViewRepresentable {
             }
         }
 
+        /// Nichts Lesbares kommt leer an: Dann sagt die App, dass kein Link da war.
         private func hand(_ text: String?) {
-            guard let text else { return }
-            DispatchQueue.main.async { self.onText?(text) }
+            DispatchQueue.main.async { self.onText?(text ?? "") }
         }
     }
 }
