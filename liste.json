@@ -1,2 +1,1 @@
-[{"app":"Astrologie","zweig":"claude/pruef2-astrologie","fotos":true,"tests":"ja","namen":"02-heute-neu,02-heute-konjunktion-neu,02-heute-ohne-winkel-neu"},
-{"app":"Briefklar","zweig":"claude/pruef2-briefklar","fotos":true,"tests":"ja","namen":"02n-start-neu,02n-start-spaeter-neu,29n-sicher-vorbei-start-neu"}]
+[{"app":"Menuewahl","zweig":"claude/pruef2-menuewahl","fotos":false,"tests":"ja","namen":""}]
