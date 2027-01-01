@@ -222,7 +222,7 @@
 "me.verify.again" = "Verificar de nuevo";
 "me.verify.intro" = "La IA de fotos compara tu selfie con tus tres primeras fotos de perfil. Si coincide, aparece «verificado» junto a tu nombre. La app indica las fotos que no se han comparado.";
 "me.verify.needPhoto" = "Añade primero al menos una foto de perfil para que la verificación pueda comparar.";
-"me.verify.not" = "No confirmado. Puede deberse a la luz o al encuadre. Inténtalo con un selfie nuevo.";
+"me.verify.not" = "No confirmado. Puede deberse a la luz o al encuadre. Inténtalo con una selfie nueva.";
 "me.verify.renew" = "Tus fotos han cambiado o la verificación ha caducado. Verifica de nuevo.";
 "meeting.cancel.confirm" = "Cancelar la cita";
 "meeting.cancel.message" = "%@ verá que cancelas. La conversación se cierra.";
@@ -490,7 +490,7 @@
 "verified.uncompared" = "Sin comparar: foto %@";
 "verify.camera.denied" = "La app necesita la cámara para la selfie. Permítelo en Ajustes.";
 "verify.filter.no" = "Sin filtro fuerte, buena luz.";
-"verify.filter.yes" = "Un filtro o efecto fuerte cambia la cara. Haz un selfie sin filtro.";
+"verify.filter.yes" = "Un filtro o efecto fuerte cambia la cara. Haz una selfie sin filtro.";
 "verify.first.body" = "Tu primera foto no se pudo comparar. Pon la foto %d en primer lugar y recibirás la insignia.";
 "verify.first.title" = "Casi está";
 "verify.footer" = "La IA de fotos puede equivocarse. «No confirmado» solo significa que esta vez la comparación no bastó.";
@@ -499,7 +499,7 @@
 "verify.intro.sent" = "Se envían la selfie y hasta tres fotos de perfil. Antes, la app te pide permiso. La app no guarda la selfie; el servicio de IA puede conservarla un tiempo breve.";
 "verify.level.a11y" = "Nivel de confianza: %@";
 "verify.light.bad" = "La luz o la nitidez no bastan para una comparación fiable.";
-"verify.newSelfie" = "Nuevo selfie";
+"verify.newSelfie" = "Nueva selfie";
 "verify.not.body" = "Mejor una selfie nueva con luz natural y sin nadie más en la foto.";
 "verify.not.title" = "No confirmado";
 "verify.ok.demo" = "Así se vería una verificación superada.";
@@ -510,7 +510,7 @@
 "verify.stamp.until" = "válido hasta el %@";
 "verify.start" = "Hacer selfie";
 "verify.start.demo" = "Ver resultado de ejemplo";
-"verify.step1" = "Buscando la cara en el selfie …";
+"verify.step1" = "Buscando la cara en la selfie …";
 "verify.step2" = "Comparando con tus fotos de perfil …";
 "verify.step3" = "Buscando filtros fuertes …";
 "verify.tip1" = "Solo tú en la imagen, cara despejada";
@@ -625,7 +625,7 @@
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
 "verify.no.title" = "Aún no confirmado";
-"verify.no.different" = "No coincide con seguridad con el selfie: foto %@. Prueba con otro selfie u otra foto.";
+"verify.no.different" = "No coincide con seguridad con la selfie: foto %@. Prueba con otra selfie u otra foto.";
 "verify.no.selfie" = "Selfie";
 "verify.no.same" = "coincide";
 "verify.no.other" = "no coincide";

@@ -605,7 +605,7 @@
 "core.settings.cancel.helpFree" = "De momento não tem nenhuma subscrição, por isso nada lhe é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o seu nome, Subscrições.";
 "core.settings.consent.none" = "Sem consentimento para a análise de fotos por %@. Será pedido antes da próxima.";
 "core.settings.consent.withdraw" = "Retirar consentimento para a análise por %@";
-"core.settings.delete.message" = "São apagados o perfil com fotos, planos, pedidos, mensagens, pessoas bloqueadas, denúncias, filtro, lembretes marcados, o consentimento e resultados temporários. Idioma e aspeto ficam. Uma assinatura continua até a cancelar na Apple. O identificador aleatório do dispositivo da IA de fotos fica no porta-chaves.";
+"core.settings.delete.message" = "São apagados o perfil com fotos, planos, pedidos, mensagens, pessoas bloqueadas, denúncias, filtro, lembretes marcados, o consentimento e resultados temporários. Idioma e aspeto ficam. Uma subscrição continua até a cancelar na Apple. O identificador aleatório do dispositivo da IA de fotos fica no porta-chaves.";
 "core.settings.privacy.body" = "A app guarda perfil, planos e mensagens só neste iPhone. As fotos só vão para o serviço de IA %@ depois do seu consentimento, para a verificação e o conselho de fotos. Não as guardamos; o serviço pode mantê-las por pouco tempo.";
 "core.settings.privacy.title" = "Sem conta, ainda sem servidor";
 "core.studio.private" = "Criado no seu iPhone. Nada é enviado.";

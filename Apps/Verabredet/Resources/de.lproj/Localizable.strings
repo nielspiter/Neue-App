@@ -552,7 +552,7 @@
 "core.age.blocked.body" = "Damit schützen wir junge Menschen. Wenn Sie sich vertippt haben, gehen Sie zurück und wählen Sie Ihr richtiges Geburtsjahr.";
 "core.capture.denied" = "Für Fotos braucht die App Zugriff auf die Kamera. Sie können ihn in den Einstellungen erlauben oder ein Bild aus Ihrer Mediathek wählen.";
 "core.capture.loadFailed" = "Dieses Foto konnte nicht geladen werden. Bitte wählen Sie ein anderes.";
-"core.capture.private" = "Das Foto wird nur zur Auswertung übertragen und von uns nicht gespeichert. Der KI-Dienst kann es kurz vorhalten.";
+"core.capture.private" = "Das Foto wird nur zur Auswertung übertragen und von uns nicht gespeichert. Nach seinen Bedingungen nutzt der KI-Dienst es nicht zum Training und kann es kurz vorhalten.";
 "core.capture.unavailable" = "Keine Kamera verfügbar. Wählen Sie unten links ein Foto aus Ihrer Mediathek.";
 "core.consent.agree" = "Einverstanden und auswerten";
 "core.consent.control.detail" = "Sie können Ihre Zustimmung jederzeit unter „Ich“ zurücknehmen.";
