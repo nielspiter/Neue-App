@@ -368,7 +368,7 @@
 "result.joined.why" = "Le début, la fin ou la jonction entre les photos ne sont pas identifiables avec certitude.";
 "result.allergy" = "Pas pour les allergies : pour cela, lis toujours l’emballage.";
 "traces.short" = "Peut contenir des traces : %@";
-"demo.title" = "Exemple, pas votre photo";
+"demo.title" = "Exemple, pas ta photo";
 "demo.d" = "L'analyse n'est pas connectée pour le moment. Ce résultat correspond à une étiquette d'exemple et n'est pas enregistré.";
 "scan.rest.free" = "Suite du même emballage : ne compte pas comme une nouvelle vérification (%d photos au maximum).";
 "edit.lost" = "Ton indication a été retirée";
