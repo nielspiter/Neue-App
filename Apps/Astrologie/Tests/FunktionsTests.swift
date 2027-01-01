@@ -3,6 +3,7 @@ import SwiftData
 import SwiftUI
 import PhotoCore
 import Security
+import UserNotifications
 @testable import Aspekta
 
 /// Wirkung der Funktionen: Speichern, Ändern, Löschen, Mitteilungen, Eingaben, Startseite, Sprache, Export.
@@ -261,6 +262,31 @@ final class FunktionsTests: XCTestCase {
         var draft = BirthDraft(timeKnown: false)
         draft.place = place
         XCTAssertNil(draft.birthData(needsPlace: true), "ohne Zeitzone wird nicht gerechnet")
+    }
+
+    /// Erst Lima angetippt (Zeitzone lädt noch), dann Wien: Limas späte Antwort darf Wien nicht ersetzen, sonst stimmen Ort und Aszendent nicht.
+    func testLateTimeZoneDoesNotReplaceTheNewerPlace() async {
+        let lima = PlaceChoice(name: "Lima", detail: "", latitude: -12, longitude: -77, timeZoneID: nil)
+        let vienna = PlaceChoice(name: "Wien", detail: "", latitude: 48.2, longitude: 16.4, timeZoneID: "Europe/Vienna")
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let finder = PlaceFinder(lookup: { _ in [] }, zone: { _ in
+            for await _ in gate {}
+            return "America/Lima"
+        })
+        let first = Task { await finder.resolve(lima) }
+        while finder.status != .searching { await Task.yield() }
+        let second = await finder.resolve(vienna)
+        XCTAssertEqual(second, vienna)
+        open.finish()
+        let late = await first.value
+        XCTAssertNil(late)
+        XCTAssertEqual(finder.status, .idle)
+    }
+
+    func testDueReminderShowsWhileAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OpenAppReminders.shared)
+        let answer = #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))
+        XCTAssertTrue(OpenAppReminders.shared.responds(to: answer))
     }
 
     func testDeleteRemovesEverythingStored() throws {

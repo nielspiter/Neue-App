@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -12,6 +13,7 @@ struct AspektaApp: App {
     @AppStorage("core.stage") private var stage = 0
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         // Reste einer früheren Weitergabe gehören nicht aufs Gerät.
         DiaryExport.removeFile()
         _core = State(initialValue: Self.makeCore())
@@ -52,6 +54,17 @@ struct AspektaApp: App {
             .tint(Ink.midnight)
         }
         .modelContainer(for: [DiaryEntry.self, Companion.self])
+    }
+}
+
+/// Ohne das zeigt iOS eine fällige Mitteilung (Tagessatz, Ende der Gratis-Tage) nicht, solange die App offen ist.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

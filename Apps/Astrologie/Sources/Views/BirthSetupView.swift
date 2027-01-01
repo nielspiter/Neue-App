@@ -133,6 +133,8 @@ final class PlaceFinder {
     private(set) var status: Status = .idle
     private(set) var results: [PlaceChoice] = []
     private var latest = ""
+    /// Zählt Antippen und neue Suchen: Eine späte Zeitzone zu einem früher angetippten Ort zählt nicht mehr.
+    @ObservationIgnored private var turn = 0
     @ObservationIgnored private let lookup: (String) async throws -> [PlaceChoice]
     @ObservationIgnored private let zone: (PlaceChoice) async -> String?
 
@@ -145,6 +147,7 @@ final class PlaceFinder {
     func search(_ query: String) async {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         latest = text
+        turn += 1
         guard text.count >= 2 else { results = []; status = .idle; return }
         status = .searching
         do {
@@ -161,9 +164,13 @@ final class PlaceFinder {
 
     /// Ort mit Zeitzone; fehlt sie, wird sie zum Ort nachgeschlagen. Nie stillschweigend die Zeitzone des iPhones.
     func resolve(_ choice: PlaceChoice) async -> PlaceChoice? {
-        if choice.timeZoneID != nil { return choice }
+        turn += 1
+        let mine = turn
+        if choice.timeZoneID != nil { status = .idle; return choice }
         status = .searching
-        guard let id = await zone(choice) else { status = .noZone; return nil }
+        let found = await zone(choice)
+        guard mine == turn else { return nil }
+        guard let id = found else { status = .noZone; return nil }
         status = .idle
         var complete = choice
         complete.timeZoneID = id
