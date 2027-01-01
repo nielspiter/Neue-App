@@ -451,9 +451,7 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "ramp.step" = "każdy stopień to dzień";
-"ramp.missing" = "brakuje do zera";
 "month.planMorning" = "Plan na rano, %@";
-"month.daysLeft" = "Jeszcze %ld dni";
 "start.question" = "Ile zostaje na każdy dzień? Dni do końca: %ld";
 "start.question.today" = "Ile zostaje na dziś?";
 "start.income" = "Ile wpływa";

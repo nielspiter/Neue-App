@@ -451,9 +451,7 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "ramp.step" = "each step is a day";
-"ramp.missing" = "short of zero";
 "month.planMorning" = "Planned, morning of %@";
-"month.daysLeft" = "%ld days to go";
 "start.question" = "What's left for each of the %ld days?";
 "start.question.today" = "What's left for today?";
 "start.income" = "What comes in";

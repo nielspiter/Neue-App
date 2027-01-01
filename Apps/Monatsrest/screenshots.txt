@@ -79,7 +79,8 @@
 05n-monat-erster-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-01
 05n-monat-halb-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-13
 07n-monat-minus-neu -shotStage 2 -seedDemo YES -demo minus -lookVariant bold -shotDate 2026-12-24
-11n-monat-frueherer-tag-neu -shotStage 2 -seedDemo YES -shotPick 10 -lookVariant bold -shotDate 2026-12-24
+10n-monat-so-gerechnet-neu -shotStage 2 -seedDemo YES -shotCalc YES -lookVariant bold -shotDate 2026-12-24
+11n-monat-frueherer-tag-neu -shotStage 2 -seedDemo YES -shotCalc YES -shotPick 10 -lookVariant bold -shotDate 2026-12-24
 52n-monat-kommender-tag-neu -shotStage 2 -seedDemo YES -shotPick 27 -lookVariant bold -shotDate 2026-12-24
 05n-monat-vorletzter-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotDate 2026-12-30
 53n-wieder-im-plus-neu -shotStage 2 -seedDemo YES -demo erholt -lookVariant bold -shotDate 2026-12-24

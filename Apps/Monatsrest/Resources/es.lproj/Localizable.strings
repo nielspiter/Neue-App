@@ -451,9 +451,7 @@
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
 "ramp.step" = "cada escalón, un día";
-"ramp.missing" = "faltan para llegar a cero";
 "month.planMorning" = "Previsto, mañana del %@";
-"month.daysLeft" = "Quedan %ld días";
 "start.question" = "¿Qué te queda para cada uno de los %ld días?";
 "start.question.today" = "¿Qué te queda para hoy?";
 "start.income" = "Lo que entra";

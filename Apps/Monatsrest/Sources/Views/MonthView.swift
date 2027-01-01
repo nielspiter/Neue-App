@@ -24,11 +24,15 @@ struct MonthView: View {
     }
 
     private var large: Bool { typeSize.isAccessibilitySize }
-    private var chartHeight: CGFloat { large ? 112 : 176 }
+    /// In der neuen Gestaltung auf dem kleinen iPhone niedriger: So stehen die Listen schon im ersten Bild.
+    private var chartHeight: CGFloat { large ? 112 : isTight ? 96 : 176 }
+    private var listTop: CGFloat { isTight ? 14 : 24 }
+    private var isTight: Bool { isBold && MRGrid.isSmall }
 
-    /// Neue Gestaltung mit Treppe. Bei sehr großer Schrift, am letzten Tag und bei genau null bleibt die bisherige Linie.
+    /// Neue Gestaltung mit Treppe. Bei sehr großer Schrift, am letzten Tag, bei null und im Minus bleibt die bisherige Linie, ebenso unter
+    /// „So gerechnet“: Dort ist der ganze Monat zu sehen, mit jedem vergangenen Tag.
     private func hasStairs(_ ramp: MonthRamp) -> Bool {
-        isBold && !large && StairGeometry.fits(ramp)
+        isBold && !large && !showCalc && StairGeometry.fits(ramp)
     }
 
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -109,7 +113,7 @@ struct MonthView: View {
                 if let index, let story {
                     dayLine(index, story, s, ramp, comings).mrSentenceLine().padding(.top, 2)
                 } else if s.rest < 0 {
-                    negative(s, hasStairs(ramp))
+                    negative(s)
                 } else {
                     perDay(s).padding(.top, large ? -3 : 2).padding(.bottom, large ? 6 : 0)
                 }
@@ -121,8 +125,8 @@ struct MonthView: View {
             // Die Linie läuft über die ganze Breite.
             chart(s, ramp, index, comings)
                 .frame(height: chartHeight)
-                .padding(.top, s.rest < 0 && index == nil ? 0 : 8)
-            axis(ramp, index).padding(.top, 6)
+                .padding(.top, s.rest < 0 && index == nil ? 0 : isTight ? 4 : 8)
+            axis(ramp, index).padding(.top, isTight ? 4 : 6)
             if s.rest < 0 {
                 Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap()
                     .padding(.horizontal, MRGrid.margin)
@@ -134,17 +138,35 @@ struct MonthView: View {
     @ViewBuilder
     private func chart(_ s: MonthSummary, _ ramp: MonthRamp, _ index: Int?, _ comings: [Int: [FixedDue]]) -> some View {
         let zero: String = Decimal(0).shown(store.currency)
-        let marks: Set<Int> = Set(comings.keys)
         if hasStairs(ramp) {
-            StairRampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero, valueText: { dayText($0, ramp, comings) })
+            StairRampView(ramp: ramp, picked: $picked, names: dueNames(comings), startText: s.rest.shown(store.currency), zeroText: zero,
+                          valueText: { dayText($0, ramp, comings) })
         } else {
-            RampView(ramp: ramp, picked: $picked, marks: marks, zeroText: zero, valueText: { dayText($0, ramp, comings) })
+            // Gefüllte Punkte gibt es nur in der bisherigen Gestaltung; in der neuen stehen die Namen auf den Stufen.
+            RampView(ramp: ramp, picked: $picked, marks: isBold ? [] : Set(comings.keys), zeroText: zero,
+                     valueText: { dayText($0, ramp, comings) })
         }
+    }
+
+    /// Die Abbuchungen, die auch in „Demnächst“ stehen, nach Tag.
+    private func dueNames(_ comings: [Int: [FixedDue]]) -> [Int: String] {
+        var out: [Int: String] = [:]
+        var free: Int = Self.nextCount
+        for step in comings.keys.sorted() where free > 0 {
+            let dues: [FixedDue] = Array((comings[step] ?? []).prefix(free))
+            out[step] = dues.map(\.cost.name).joined(separator: ", ")
+            free -= dues.count
+        }
+        return out
     }
 
     @ViewBuilder
     private func axis(_ ramp: MonthRamp, _ index: Int?) -> some View {
-        if hasStairs(ramp) { StairAxis(ramp: ramp, picked: index) } else { RampAxis(ramp: ramp, picked: index) }
+        if hasStairs(ramp) {
+            StairAxis(ramp: ramp, picked: index, zeroText: Decimal(0).shown(store.currency))
+        } else {
+            RampAxis(ramp: ramp, picked: index)
+        }
     }
 
     private func label(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?, spoken: Bool = false) -> String {
@@ -177,6 +199,7 @@ struct MonthView: View {
 
     private var how: some View {
         Button {
+            picked = nil
             showCalc.toggle()
         } label: {
             MRValue(text: T("month.how"), type: .link, turned: showCalc).lineLimit(1).fixedSize().mrTap(12, 8)
@@ -229,9 +252,8 @@ struct MonthView: View {
     }
 
     /// Was noch abgebucht wird, nach offenem Punkt der Linie; Punkt 0 ist heute.
-    /// Die Treppe zeigt die Tage auch im Minus, dort als Punkte an der Nulllinie.
     private func upcoming(_ ramp: MonthRamp, _ month: BudgetMonth) -> [Int: [FixedDue]] {
-        let days: Int = hasStairs(ramp) ? ramp.days.count - ramp.todayIndex : ramp.stepsAhead
+        let days: Int = ramp.stepsAhead
         let calendar = Calendar.app
         return Dictionary(grouping: store.fixedDues(month).filter { !$0.booked }) { due in
             (ramp.days.firstIndex { calendar.isDate($0, inSameDayAs: due.due) } ?? -1) - ramp.todayIndex
@@ -240,11 +262,9 @@ struct MonthView: View {
     }
 
     /// Im Minus: wie lange noch, was bis null fehlt, und der nächste Schritt.
-    /// `isShown`: Was fehlt, zeigt schon das Bild mit dem Pfeil bis null; der Betrag ist die große Zahl.
-    private func negative(_ s: MonthSummary, _ isShown: Bool) -> some View {
+    private func negative(_ s: MonthSummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(isShown ? T("month.daysLeft", s.daysLeft) : Self.minusText(s, store.currency))
-                .accessibilityLabel(Self.minusText(s, store.currency))
+            Text(Self.minusText(s, store.currency))
                 .mr(.text).foregroundStyle(MR.ink).mrWrap().padding(.top, 6)
             Button { actions.show(.pots) } label: { MRLink(T("month.showPots"), type: .link) }
                 .buttonStyle(.plain)
@@ -316,7 +336,7 @@ struct MonthView: View {
     /// nicht kürzer, und unter dem Finger springt nichts.
     private func below(_ month: BudgetMonth, _ ramp: MonthRamp, _ index: Int?, _ story: DayStory?, _ comings: [Int: [FixedDue]]) -> some View {
         ZStack(alignment: .topLeading) {
-            lists(month, marked: Set(comings.values.joined().map(\.id)))
+            lists(month, marked: isBold ? [] : Set(comings.values.joined().map(\.id)))
                 .opacity(index == nil ? 1 : 0)
                 .allowsHitTesting(index == nil)
                 .accessibilityHidden(index != nil)
@@ -340,14 +360,16 @@ struct MonthView: View {
 
     // MARK: Demnächst und Zuletzt
 
+    private static let nextCount = 3
+
     /// `marked` sind die Abbuchungen, für die auf der Linie ein gefüllter Punkt sitzt.
     private func lists(_ month: BudgetMonth, marked: Set<String>) -> some View {
         let today = Calendar.app.startOfDay(for: store.today)
-        let next = Array(store.fixedDues(month).filter { !$0.booked && $0.due >= today }.prefix(3))
+        let next = Array(store.fixedDues(month).filter { !$0.booked && $0.due >= today }.prefix(Self.nextCount))
         let last = Array(store.entries(in: month).filter { $0.source != .fixed }.prefix(4))
         return VStack(alignment: .leading, spacing: 0) {
-            if !next.isEmpty { coming(next, marked: marked).padding(.top, 24) }
-            recent(last).padding(.top, next.isEmpty ? 24 : 16)
+            if !next.isEmpty { coming(next, marked: marked).padding(.top, listTop) }
+            recent(last).padding(.top, next.isEmpty ? listTop : min(listTop, 16))
         }
     }
 
@@ -364,9 +386,11 @@ struct MonthView: View {
         }
     }
 
+    /// In der neuen Gestaltung mit Minus wie in „Zuletzt“.
     private func dueRow(_ due: FixedDue, detail: String, marked: Bool = false) -> some View {
-        Button { actions.show(.fixed) } label: {
-            BookingRow(title: due.cost.name, detail: detail, amount: due.amount.shown(store.currency), marked: marked)
+        let amount: String = isBold ? due.amount.signedShown(store.currency, income: false) : due.amount.shown(store.currency)
+        return Button { actions.show(.fixed) } label: {
+            BookingRow(title: due.cost.name, detail: detail, amount: amount, marked: marked)
         }
         .buttonStyle(.plain)
     }

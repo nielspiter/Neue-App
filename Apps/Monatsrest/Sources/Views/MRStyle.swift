@@ -60,7 +60,6 @@ enum MR {
     static let stairFront = tone(0xD6CAFB, 0x4A3C86)
     static let stairFoot = tone(0xE6DEFD, 0x382E63)
     static let ballLight = tone(0xDCD1FF, 0xD9CEFF)
-    static let ballOverLight = tone(0xF6B9C6, 0xFBD3DC)
 
     private static func tone(_ light: UInt32, _ dark: UInt32, sheet: UInt32? = nil) -> Color {
         Color(UIColor { traits in

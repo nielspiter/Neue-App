@@ -48,8 +48,8 @@ Zweifel (anderer Betrag oder anderer Tag als geplant, gleicher Betrag aus einer 
 
 ## Neue Gestaltung zum Testen
 „Monat“ gibt es zusätzlich mit einer Treppe statt der offenen Punkte (`Sources/Views/StairRamp.swift`): Jede Stufe ist ein Tag, der noch bleibt, so hoch wie der Rest am Morgen dieses Tages.
-Antippen und Ziehen wie bisher; die Zahl oben ist immer die Höhe der gewählten Stufe. Vergangene Tage bekommen mindestens ein Drittel der Breite. Tage mit einer Abbuchung tragen einen Punkt an der Nulllinie,
-derselbe steht in „Demnächst“, auch im Minus. Am letzten Tag, bei genau null, ohne Einnahmen und bei sehr großer Schrift bleibt die bisherige Ansicht. Umschalten: Profil, letzte Zeile der Einstellungen, nur in
+Zu sehen sind nur die Tage ab heute, alle gleich breit, links „Heute“ mit dem Betrag, rechts null; die nächsten Abbuchungen stehen mit Namen auf ihrer Stufe. Vergangene Tage zeigt die Linie des ganzen Monats unter „So gerechnet“.
+Antippen und Ziehen wie bisher; die Zahl oben ist immer die Höhe der gewählten Stufe. Im Minus, am letzten Tag, bei genau null und bei sehr großer Schrift bleibt die Linie des ganzen Monats. Umschalten: Profil, letzte Zeile der Einstellungen, nur in
 Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 Dazu zwei Zustände (31.12.2026, noch nicht kompiliert): **„Monat“ ohne Einkommen** (`Sources/Views/MonthStart.swift`): statt „0,00 €“ die Frage „Was bleibt dir für jeden der 8 Tage?“, die Treppe als Muster und drei Schritte;

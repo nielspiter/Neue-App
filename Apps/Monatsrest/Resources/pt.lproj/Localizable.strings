@@ -451,9 +451,7 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "ramp.step" = "cada degrau, um dia";
-"ramp.missing" = "em falta para voltar a zero";
 "month.planMorning" = "Previsto, manhã de %@";
-"month.daysLeft" = "Faltam %ld dias";
 "start.question" = "Quanto lhe resta para cada um dos %ld dias?";
 "start.question.today" = "Quanto lhe resta para hoje?";
 "start.income" = "O que entra";

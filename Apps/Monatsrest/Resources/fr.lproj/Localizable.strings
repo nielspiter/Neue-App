@@ -451,9 +451,7 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "ramp.step" = "une marche par jour";
-"ramp.missing" = "manquent pour revenir à zéro";
 "month.planMorning" = "Prévu au matin du %@";
-"month.daysLeft" = "Encore %ld jours";
 "start.question" = "Que vous reste-t-il pour chacun des %ld jours ?";
 "start.question.today" = "Que vous reste-t-il pour aujourd'hui ?";
 "start.income" = "Ce qui rentre";

@@ -451,9 +451,7 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "ramp.step" = "elke trede is een dag";
-"ramp.missing" = "tekort tot nul";
 "month.planMorning" = "Gepland, ochtend van %@";
-"month.daysLeft" = "Nog %ld dagen";
 "start.question" = "Wat houd je over voor elk van de %ld dagen?";
 "start.question.today" = "Wat houd je over voor vandaag?";
 "start.income" = "Wat er binnenkomt";

@@ -451,9 +451,7 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "ramp.step" = "jede Stufe ein Tag";
-"ramp.missing" = "fehlen bis null";
 "month.planMorning" = "Geplant früh am %@";
-"month.daysLeft" = "Noch %ld Tage";
 "start.question" = "Was bleibt dir für jeden der %ld Tage?";
 "start.question.today" = "Was bleibt dir für heute?";
 "start.income" = "Was reinkommt";
