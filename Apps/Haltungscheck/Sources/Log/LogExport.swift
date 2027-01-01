@@ -22,7 +22,7 @@ enum LogExport {
                     let effort: String = set.rpe.map(RPE.number) ?? ""
                     let row: [String] = [formatter.string(from: workout.start), workout.title, lift.name, "\(index + 1)", set.kind.title,
                                          weight, isTime ? "" : amount, isTime ? amount : "", entry.note, effort]
-                    lines.append(row.map(escape).joined(separator: ";"))
+                    lines.append(row.map(CSVText.cell).joined(separator: ";"))
                 }
             }
         }
@@ -33,15 +33,26 @@ enum LogExport {
         guard !workouts.isEmpty else { return nil }
         do {
             let url = try ShareFolder.file(T("export.log.file") + ".csv")
-            try csv(workouts, custom: custom).data(using: .utf8)?.write(to: url, options: .atomic)
+            try CSVText.file(csv(workouts, custom: custom)).write(to: url, options: .atomic)
             return url
         } catch {
             return nil
         }
     }
+}
 
-    private static func escape(_ value: String) -> String {
-        guard value.contains(";") || value.contains("\"") || value.contains("\n") else { return value }
-        return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+/// Gemeinsames für beide Tabellen (Tagebuch und Technik).
+enum CSVText {
+    /// Eine Zelle. Text, der wie „- Ellbogen eng“ mit = + - oder @ beginnt, hielte Excel für eine Formel und zeigte einen Fehler.
+    static func cell(_ value: String) -> String {
+        var text = value
+        if let first = text.first, "=+-@".contains(first), Double(text.replacingOccurrences(of: ",", with: ".")) == nil { text = "'" + text }
+        // Nach Unicode-Zeichen gesucht: „\r\n“ ist für `contains(Character)` ein eigenes Zeichen und fiele durch.
+        let special: [Unicode.Scalar] = [";", "\"", "\n", "\r"]
+        guard text.unicodeScalars.contains(where: special.contains) else { return text }
+        return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
+
+    /// Inhalt der Datei. Ohne das Kennzeichen am Anfang zeigt Excel Umlaute als Zeichensalat.
+    static func file(_ table: String) -> Data { Data(("\u{FEFF}" + table).utf8) }
 }

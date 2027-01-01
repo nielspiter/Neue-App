@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 import SwiftData
 import PhotoCore
@@ -279,5 +280,31 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(video.first { $0.id == "fault_fixed" }?.title, T("badge.fault_fixed.video"))
         XCTAssertGreaterThan(AppRecipe.badges(aiPhotoCheck: true).count, video.count)
         XCTAssertFalse(AppRecipe.config.usesAI)
+    }
+
+    /// Fehlersuche 1.1.2027: Excel erkennt Umlaute nur mit dem Kennzeichen am Anfang der Datei.
+    func testTablesOpenWithUmlautsInExcel() throws {
+        let marker: [UInt8] = [0xEF, 0xBB, 0xBF]
+        let workout = Workout(start: .now, end: .now, title: "Drücken", entries: [entry("bench", [set(80, 5)])])
+        let log = try XCTUnwrap(LogExport.writeCSV([workout], custom: []))
+        XCTAssertEqual(Array(try Data(contentsOf: log).prefix(3)), marker)
+        XCTAssertEqual(Array(CSVText.file("Übung").prefix(3)), marker)
+    }
+
+    /// „- Ellbogen eng“ ist eine Notiz und keine Formel; Zahlen bleiben Zahlen.
+    func testNotesAreNotReadAsFormulas() {
+        XCTAssertEqual(CSVText.cell("- Ellbogen eng"), "'- Ellbogen eng")
+        XCTAssertEqual(CSVText.cell("+2,5 kg nächstes Mal"), "'+2,5 kg nächstes Mal")
+        XCTAssertEqual(CSVText.cell("=1;2"), "\"'=1;2\"")
+        XCTAssertEqual(CSVText.cell("-20"), "-20")
+        XCTAssertEqual(CSVText.cell("82,5"), "82,5")
+        XCTAssertEqual(CSVText.cell("a\r\nb"), "\"a\r\nb\"")
+    }
+
+    /// Erinnerungen erscheinen auch bei offener App, nur das Pausenende nicht: Das zeigt die App selbst.
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
+        XCTAssertTrue(OpenAppReminders.options(for: TechniqueReminders.drillID).contains(.banner))
+        XCTAssertTrue(OpenAppReminders.options(for: RestAlert.id).isEmpty)
     }
 }

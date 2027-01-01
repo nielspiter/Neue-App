@@ -654,10 +654,10 @@ struct RegisterRow: View {
 struct CalendarScreen: View {
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
-    @State private var month = Calendar.current.dateInterval(of: .month, for: .now)?.start ?? .now
+    @State private var month = TextLanguage.calendar.dateInterval(of: .month, for: .now)?.start ?? .now
 
     var body: some View {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let inMonth = workouts.filter { calendar.isDate($0.start, equalTo: month, toGranularity: .month) }
         let lifted = LiftLoad.byWorkout(workouts)
         ScrollView {
@@ -693,7 +693,7 @@ struct CalendarScreen: View {
     }
 
     private func shift(_ months: Int) {
-        if let next = Calendar.current.date(byAdding: .month, value: months, to: month) { month = next }
+        if let next = TextLanguage.calendar.date(byAdding: .month, value: months, to: month) { month = next }
     }
 }
 
@@ -708,7 +708,7 @@ struct MonthGrid: View {
     }
 
     var body: some View {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let days = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
         let weekday = calendar.component(.weekday, from: month)
         let leading = (weekday - calendar.firstWeekday + 7) % 7

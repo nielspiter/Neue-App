@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -15,6 +16,7 @@ struct HaltungscheckApp: App {
     init() {
         // Geteilte Dateien und Video-Kopien vom letzten Mal nicht liegen lassen.
         ShareFolder.clear()
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         AppLanguage.adoptSystemChange()
         // Ohne KI-Foto-Prüfung (1.0) kein Beispiel-Ergebnis und keine Adresse: Der Kern kann nichts senden (Recipe.proxyConfig).
         let demo = AppRecipe.demoResult(aiPhotoCheck: Features.aiPhotoCheck)
@@ -49,5 +51,22 @@ struct HaltungscheckApp: App {
             .onChange(of: language) { _, _ in followLanguage() }
         }
         .modelContainer(for: [TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self])
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst gingen die Erinnerung ans
+/// Üben und die vor dem Ende des Gratis-Tests verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    /// Das Ende der Pause zeigt die offene App selbst (Uhr und Vibration).
+    static func options(for id: String) -> UNNotificationPresentationOptions {
+        id == RestAlert.id ? [] : [.banner, .list, .sound]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler(Self.options(for: notification.request.identifier))
     }
 }

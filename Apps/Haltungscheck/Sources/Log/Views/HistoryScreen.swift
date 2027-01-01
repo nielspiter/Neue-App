@@ -97,11 +97,11 @@ struct HistoryMonth: Identifiable {
     let workouts: [Workout]
 
     /// Der laufende Monat braucht keine Überschrift.
-    func isCurrent(_ today: Date) -> Bool { Calendar.current.isDate(id, equalTo: today, toGranularity: .month) }
+    func isCurrent(_ today: Date) -> Bool { TextLanguage.calendar.isDate(id, equalTo: today, toGranularity: .month) }
 
     /// „Dezember“, in früheren Jahren „Dezember 2025“.
     func title(_ today: Date) -> String {
-        let thisYear = Calendar.current.isDate(id, equalTo: today, toGranularity: .year)
+        let thisYear = TextLanguage.calendar.isDate(id, equalTo: today, toGranularity: .year)
         let style = Date.FormatStyle.appDateTime.month(.wide).locale(AppLanguage.locale)
         return id.formatted(thisYear ? style : style.year()).firstUppercased
     }

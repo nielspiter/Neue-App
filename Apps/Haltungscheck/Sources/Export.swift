@@ -30,7 +30,7 @@ enum ExportFile {
         guard !checks.isEmpty else { return nil }
         do {
             let url = try ShareFolder.file("Setfolio-Technik.csv")
-            try csv(checks).data(using: .utf8)?.write(to: url, options: .atomic)
+            try CSVText.file(csv(checks)).write(to: url, options: .atomic)
             return url
         } catch {
             return nil
@@ -68,9 +68,7 @@ enum ExportFile {
     }
 
     private static func escape(_ value: String) -> String {
-        let cleaned = value.replacingOccurrences(of: "\n", with: " ")
-        guard cleaned.contains(";") || cleaned.contains("\"") else { return cleaned }
-        return "\"" + cleaned.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        CSVText.cell(value.components(separatedBy: .newlines).joined(separator: " "))
     }
 }
 
