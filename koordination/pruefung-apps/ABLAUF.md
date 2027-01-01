@@ -620,3 +620,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Lehre:** Wert und Datum gehören an denselben Ort. Nur weglassen, was auch wirklich keinen Platz hat: Auf dem großen iPhone wirkt eine Lücke wie ein Fehler, auf dem kleinen ist sie ruhiger.
 - **Strenge Noten (zwei Prüfer):** Quedo 7,55, Menuewahl 6,95, Aspekta 6,65. Habgut 5,65, aber nur für die Seite mit der Doppelfrage, zwei Bilder zeigten fast dasselbe Foto; die App-Note bleibt bis zur nächsten vollen Prüfung 6,75.
 - **Danach umgebaut, noch ohne Fotos:** Aspekta mit Himmelsbogen und einem ganzen Satz, Habgut mit eigener früherer Aufnahme, Menuewahl mit höher liegendem Kamera-Knopf.
+
+## Nachtrag 2.1.2027, 1 Uhr Wien
+- **Tests:** 55 von 59 Apps mit allen Korrekturen fehlerfrei und auf dem App-Zweig. Offen: Aspekta, Zapuno, VentoMap, Habgut (Läufe von GitHub verworfen, Runde 119).
+- **Blindvergleich (drei Prüfer), 3:0 gewonnen:** Habgut mit eigener früherer Aufnahme, LimitBell mit gleich breiten Balken, Lächelcheck (zwei Zustände), Menuewahl leer. VentoMap auf dem großen iPhone 0:3 knapp verloren, weil knappe Sitze so groß waren wie passende; kleiner gemacht.
+- **Strenge Noten (zwei Prüfer):** VentoMap 7,35, Lächelcheck 7,3, LimitBell 7,25, Trinota 7,05, Haarbild 6,9, Habgut 6,75, Menuewahl 6,75.
+- **Danach umgebaut (Runde 120, auf claude/pruef2-<app>, noch ohne Blindvergleich):** LimitBell Preislinie mit echter Zeitachse (Balken bleiben zum Zurückschalten im Code, `Preisbild.hier`); Menuewahl Besuche als Liste statt großer Karte; Haarbild drei Bereiche mit Status und genau ein Rat; Trinota „Passt, wenn ganz durchgegart“ statt grünem „Passt“, auch im geteilten Text; Lächelcheck zwei große Fotos statt drei.
+- **Lehre:** Hängt ein Urteil an etwas, das das Foto nicht zeigt, gehört die Bedingung in den Titel. Zwei unabhängige Prüfer mit derselben Ursache sind ein besserer Auftrag als eine Note.
