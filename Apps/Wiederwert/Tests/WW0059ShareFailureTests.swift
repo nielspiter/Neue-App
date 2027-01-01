@@ -156,6 +156,20 @@ final class WW0059ShareFailureTests: XCTestCase {
         XCTAssertNotEqual(CoreText.current("capture.denied"), "capture.denied")
     }
 
+    /// Der Hinweis nennt die Mediathek: Ihr Knopf steht darunter und liefert ein lesbares Foto, ein kaputtes meldet er.
+    @MainActor
+    func testVerweigerteKameraBietetDieMediathek() throws {
+        XCTAssertNotEqual(T("flow.step.photos.library"), "flow.step.photos.library")
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30), format: format)
+        let data = renderer.jpegData(withCompressionQuality: 0.9) { $0.fill(CGRect(x: 0, y: 0, width: 40, height: 30)) }
+        let image = try XCTUnwrap(RetakeCamera.libraryImage(data))
+        XCTAssertGreaterThan(image.size.width, 0)
+        XCTAssertNil(RetakeCamera.libraryImage(Data([1, 2, 3])))
+        XCTAssertNil(RetakeCamera.libraryImage(nil))
+    }
+
     // MARK: Texte
 
     func testAlleTexteSindUebersetzt() {

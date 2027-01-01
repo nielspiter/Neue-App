@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import PhotosUI
 import PhotoCore
 
 // Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026): kleine gemeinsame Bausteine. Farben nur aus `SurfaceStyle.current`.
@@ -383,11 +384,18 @@ struct WeakPhotoLine: View {
 }
 
 /// Neues Foto für ein vorhandenes Teil. Ist die Kamera nicht erlaubt, bliebe die Systemkamera ohne ein Wort schwarz:
-/// Dann steht hier der Grund mit dem Weg in die Einstellungen.
+/// Dann steht hier der Grund mit dem Weg in die Einstellungen und zur Mediathek.
 struct RetakeCamera: View {
     static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
     let onPhoto: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var picked: PhotosPickerItem?
+    @State private var failed = false
+
+    /// Foto aus der Mediathek; `nil`, wenn es sich nicht laden oder lesen ließ.
+    static func libraryImage(_ data: Data?) -> UIImage? {
+        data.flatMap { ImagePrep.downsampled(data: $0, maxSide: ItemPhotos.longEdge) }
+    }
 
     /// Verweigert oder gesperrt (etwa durch Bildschirmzeit). Noch nicht gefragt zählt nicht: Dann fragt iOS selbst.
     static func isBlocked(_ status: AVAuthorizationStatus) -> Bool { status == .denied || status == .restricted }
@@ -407,6 +415,13 @@ struct RetakeCamera: View {
                 Button { ShareFailure.openSettings() } label: { Text(T("share.photoDenied.action")) }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .accessibilityIdentifier("cameraSettings")
+                PhotosPicker(selection: $picked, matching: .images) { Text(T("flow.step.photos.library")) }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .accessibilityIdentifier("cameraLibrary")
+                if failed {
+                    Text(T("photos.failed.body", 1)).font(.footnote).foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
@@ -414,6 +429,24 @@ struct RetakeCamera: View {
         // Die Aufrufer lassen die Kamera bis an den Rand laufen; dieser Text braucht den Abstand zur Statusleiste.
         .safeAreaPadding(.top, 48)
         .background(style.background.color)
+        .onChange(of: picked) { _, new in load(new) }
+    }
+
+    private func load(_ new: PhotosPickerItem?) {
+        guard let new else { return }
+        failed = false
+        Task { @MainActor in
+            let data = try? await new.loadTransferable(type: Data.self)
+            // Inzwischen ein anderes gewählt: Nur das letzte zählt.
+            guard picked == new else { return }
+            picked = nil
+            guard let image = Self.libraryImage(data) else {
+                failed = true
+                return
+            }
+            onPhoto(image)
+            dismiss()
+        }
     }
 }
 
