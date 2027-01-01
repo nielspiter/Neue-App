@@ -109,7 +109,7 @@ struct TodayView: View {
                     proxy.scrollTo("care", anchor: .top)
                 }
             }
-            if !isLarge {
+            if !isLarge, !comparesAlready(board) {
                 buttons(story)
                     .padding(.horizontal, Ink.margin)
                     .padding(.top, 10)
@@ -758,6 +758,13 @@ struct TodayView: View {
     /// Ansehen kann man die Fotos trotzdem, sobald es zwei gibt.
     private func showsSide(_ story: HairMath.Story?) -> Bool {
         needsNewPhoto(story) && HairZone.allCases.contains { HairMath.comparePair(checks, zone: $0) != nil }
+    }
+
+    /// Der Vergleich steht schon groß auf der Seite: Ein Knopf „Fotos vergleichen“ wiederholte ihn und den Reiter „Vergleich“. Der Platz gehört
+    /// den Fotos. Sobald etwas zu tun ist (neuer Check, neues oder älteres Foto), ist der Knopf da.
+    private func comparesAlready(_ board: Board?) -> Bool {
+        guard let board, latest != nil, !board.isOut, board.pair.isComplete else { return false }
+        return !isDue && !wantsOlderPhoto && !needsNewPhoto(board.story) && trend.count >= 2
     }
 
     private func buttons(_ story: HairMath.Story?) -> some View {
