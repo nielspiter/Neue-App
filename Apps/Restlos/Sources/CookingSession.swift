@@ -53,11 +53,14 @@ enum CookingTimer {
     }
 
     static func presentation(for identifier: String) -> UNNotificationPresentationOptions {
-        identifier == id ? [.banner, .list, .sound] : []
+        let ownPrefixes: [String] = [UseByPlan.group, "core.trial"]
+        let isOwn: Bool = identifier == id || ownPrefixes.contains { identifier.hasPrefix($0) }
+        return isOwn ? [.banner, .list, .sound] : []
     }
 }
 
-/// Zeigt den Kochtimer auch bei offener App. Andere Erinnerungen bleiben wie bisher still, solange die App offen ist.
+/// Zeigt Kochtimer, Haltbarkeits- und Testende-Erinnerung auch bei offener App. Sonst verschluckt iOS sie, und sie gelten
+/// trotzdem als zugestellt.
 final class TimerForeground: NSObject, UNUserNotificationCenterDelegate {
     static let shared = TimerForeground()
 

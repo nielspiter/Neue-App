@@ -160,7 +160,7 @@ public struct OnboardingFlow: View {
             // Bei sehr großer Schrift steht der Satz am Ende der Seite: Fest darunter ließe er keinen Platz für die Antworten.
             if !typeSize.isAccessibilitySize, let hint = shownPriceHint {
                 Text(hint)
-                    .font(.caption)
+                    .font(theme.text(.caption))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -277,7 +277,7 @@ struct QuestionPage: View {
                 content
                 if let note {
                     Text(note)
-                        .font(.caption)
+                        .font(theme.text(.caption))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -389,13 +389,18 @@ struct InfoContent: View {
     @Environment(\.theme) private var theme
     let systemImage: String
     let bullets: [String]
+    @Environment(\.onboardingHero) private var hero
     @State private var appeared = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Image(systemName: systemImage)
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(theme.gradient)
+            Group {
+                if let hero { hero } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 64, weight: .semibold))
+                        .foregroundStyle(theme.gradient)
+                }
+            }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
                 .scaleEffect(appeared ? 1 : 0.6)

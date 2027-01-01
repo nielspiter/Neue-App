@@ -673,10 +673,15 @@ struct FridgeResultView: View {
         return changes
     }
 
+    /// Von Hand ergänzte Zutat mit erkannter Art: Bei Fleisch und Fisch hängt daran der Hinweis zum Verbrauchsdatum.
+    static func added(_ name: String, language: String = AppLanguage.current) -> Ingredient {
+        Ingredient(name: name, amount: "", category: Pantry.guessCategory(name, language: language), useWithinDays: 3, estValue: 0)
+    }
+
     private func addIngredient() {
         let name = newIngredient.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty, !sortedIngredients.contains(where: { Pantry.normalized($0.name) == Pantry.normalized(name) }) else { return }
-        extra.append(Ingredient(name: name, amount: "", category: "other", useWithinDays: 3, estValue: 0))
+        extra.append(FridgeResultView.added(name))
         newIngredient = ""
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -24,7 +25,11 @@ enum CSVField {
 struct KitchenExport: Transferable {
     let csv: String
 
-    static func make(pantry: [PantryItem], recipes: [SavedRecipe], shopping: [ShoppingItem] = []) -> KitchenExport {
+    /// Mit UTF-8-Kennung am Anfang: Ohne sie zeigt Excel Umlaute als „Ã¤“.
+    var fileData: Data { Data(("\u{FEFF}" + csv).utf8) }
+
+    static func make(pantry: [PantryItem], recipes: [SavedRecipe], shopping: [ShoppingItem] = [],
+                     numbers: Locale = TextLanguage.numbers) -> KitchenExport {
         let day = DateFormatter()
         day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
@@ -34,7 +39,7 @@ struct KitchenExport: Transferable {
         for item in pantry.sorted(by: { $0.addedAt < $1.addedAt }) {
             let status = item.usedAt != nil ? T("export.used") : item.discardedAt != nil ? T("export.discarded") : T("export.open")
             lines.append(row([T("export.pantry"), item.name, item.amount, day.string(from: item.useBy), status,
-                              item.estValue > 0 ? String(format: "%.2f", item.estValue) : ""]))
+                              item.estValue > 0 ? String(format: "%.2f", locale: numbers, item.estValue) : ""]))
         }
         for recipe in recipes.sorted(by: { $0.savedAt < $1.savedAt }) {
             lines.append(row([T("export.recipe"), recipe.title, "", day.string(from: recipe.cookedAt ?? recipe.savedAt),
@@ -50,7 +55,7 @@ struct KitchenExport: Transferable {
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { export in
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("Restlos.csv")
-            try Data(export.csv.utf8).write(to: url, options: .atomic)
+            try export.fileData.write(to: url, options: .atomic)
             return SentTransferredFile(url)
         }
     }

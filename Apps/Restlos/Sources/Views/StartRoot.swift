@@ -43,7 +43,9 @@ struct StartRoot: View {
     }
 
     private var questions: some View {
-        OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge, initial: answers) { result in
+        // Frisch gelesen statt `answers` (Stand beim Start der App): Nach „Alle Daten löschen“ stünden sonst die alten Angaben,
+        // auch Allergien, wieder im Fragebogen.
+        OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge, initial: OnboardingStore.load()) { result in
             answers = result
             OnboardingStore.save(result)
             withAnimation(.easeInOut) { stage = 1 }
@@ -51,6 +53,15 @@ struct StartRoot: View {
         .environment(\.theme, questionTheme)
         // Größer bräche auch auf ganzer Breite jedes längere Wort mitten im Wort um.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+}
+
+/// „Angaben ändern“ im Profil: wieder zum Fragebogen, die bisherigen Antworten bleiben angekreuzt und gespeichert.
+enum ProfileRedo {
+    static func start() {
+        let kept: OnboardingAnswers = OnboardingStore.load()
+        OnboardingStore.reset()
+        OnboardingStore.save(kept)
     }
 }
 

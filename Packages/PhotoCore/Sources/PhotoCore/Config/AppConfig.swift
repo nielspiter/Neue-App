@@ -24,6 +24,9 @@ public struct AppConfig: Sendable {
     /// Eigene Wortlaute der App für Texte des Kerns (Zustimmung, Datenschutz-Satz, Preis-Hinweis, Kündigen ...),
     /// bereits übersetzt, z. B. `["consent.title": T("consent.title")]`. Siehe `CoreText`.
     public var texts: [String: String]
+    /// `false` bei Apps, die keine Fotos an einen KI-Dienst schicken: Das Profil zeigt dann keine Zeilen zu Zustimmung
+    /// und Datenschutz des KI-Dienstes.
+    public var usesAI: Bool
     /// Dürfen gespeicherte Antworten (bis zu 14 Tage) wieder gezeigt werden? Bei Rat zu Gesundheit oder Sicherheit `false`
     /// (Medikamente, Allergien, Pilze, Tiere, Technik mit Gefahr): Dort darf nie ein überholter Rat stehen bleiben.
     public var reusesAnswers: Bool
@@ -41,6 +44,7 @@ public struct AppConfig: Sendable {
         proxy: ProxyConfig = .fromInfoPlist(),
         aiService: AIService = .fromInfoPlist(),
         texts: [String: String] = [:],
+        usesAI: Bool = true,
         reusesAnswers: Bool? = nil
     ) {
         self.id = id
@@ -58,6 +62,7 @@ public struct AppConfig: Sendable {
         self.proxy = proxy
         self.aiService = aiService
         self.texts = texts
+        self.usesAI = usesAI
         // Ohne Angabe: Apps mit Gesundheits-Hinweis fragen immer neu.
         self.reusesAnswers = reusesAnswers ?? !(showsMedicalDisclaimer || showsEatingDisorderHelp)
     }

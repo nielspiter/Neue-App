@@ -731,7 +731,7 @@ struct ProfileScreen: View {
                 }
                 // Lauf 8 (G14, App-Teil): jede eigene Zeile mit Linien-Symbol, damit die Texte gleich weit eingerückt stehen.
                 Section {
-                    Button { OnboardingStore.reset() } label: {
+                    Button { ProfileRedo.start() } label: {
                         Label(T("profile.redo"), systemImage: "slider.horizontal.3")
                     }
                     Picker(selection: Binding(get: { storedGoal > 0 ? storedGoal : Achievements.weeklyGoal },
@@ -828,7 +828,10 @@ struct ProfileScreen: View {
 
     /// Sicherung einlesen: Vorhandenes bleibt, nur Fehlendes kommt dazu.
     private func restore(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            restoreMessage = T("backup.failed")
+            return
+        }
         let access: Bool = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         do {

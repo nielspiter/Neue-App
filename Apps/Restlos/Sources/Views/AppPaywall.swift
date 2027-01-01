@@ -397,10 +397,25 @@ private struct SmallPaywall: View {
         guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
-        if await core.purchases.restore() {
-            Haptics.success()
-        } else {
-            notice = Notice(title: CoreText.current("paywall.restore.none.title"), message: CoreText.current("paywall.restore.none.message"))
+        switch await core.purchases.restorePurchases() {
+        case .restored: Haptics.success()
+        case let outcome:
+            if let note = RestoreNote.failed(outcome) { notice = Notice(title: note.title, message: note.text) }
+        }
+    }
+}
+
+/// Was nach „Käufe wiederherstellen“ dasteht. „Kein Abo“ nur, wenn der App Store geantwortet hat: Ohne Netz ist das offen.
+enum RestoreNote {
+    /// `nil`: wieder aktiv oder selbst abgebrochen.
+    static func failed(_ outcome: Purchases.RestoreOutcome) -> (title: String, text: String)? {
+        switch outcome {
+        case .restored, .cancelled:
+            return nil
+        case .notFound:
+            return (title: CoreText.current("paywall.restore.none.title"), text: CoreText.current("paywall.restore.none.message"))
+        case .unreachable:
+            return (title: CoreText.current("paywall.error.title"), text: CoreText.current("paywall.restore.unreachable"))
         }
     }
 }
