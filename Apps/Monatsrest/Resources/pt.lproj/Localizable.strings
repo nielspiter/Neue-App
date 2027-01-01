@@ -115,7 +115,7 @@
 "cat.energy" = "Energia";
 "cat.phone" = "Telemóvel e internet";
 "cat.insurance" = "Seguros";
-"cat.subscriptions" = "Assinaturas";
+"cat.subscriptions" = "Subscrições";
 "cat.savings" = "Poupança";
 "cat.income" = "Receita";
 "cat.other" = "Outros";
@@ -415,10 +415,10 @@
 "a11y.expanded" = "expandido";
 "a11y.collapsed" = "recolhido";
 "statement.recurring" = "Regular";
-"statement.recurring.hint" = "Toca no que deve ficar em «Fixas». Nada é contado duas vezes.";
+"statement.recurring.hint" = "Toque no que deve ficar em «Fixas». Nada é contado duas vezes.";
 "statement.recurring.count" = "encontrado %ld vezes";
 "undo.fixed" = "Novas despesas fixas: %ld";
-"cat.own.title" = "As tuas categorias";
+"cat.own.title" = "As suas categorias";
 "cat.own.none" = "nenhuma";
 "cat.own.new" = "Nova categoria";
 "cat.own.add" = "Nova categoria…";
@@ -460,7 +460,7 @@
 "unread.table" = "Nenhum movimento encontrado no ficheiro";
 "unread.nothing" = "Nada foi registado.";
 "unread.step1" = "Abra os movimentos no seu banco";
-"unread.step1.sub" = "Sem transferência na app do banco? Tente no navegador.";
+"unread.step1.sub" = "Não descarrega na app do banco? Tente no navegador.";
 "unread.step2" = "Descarregue em CAMT.053 ou CSV";
 "unread.step2.sub" = "CAMT.053 (XML) é o mais seguro, o CSV funciona com muitos bancos.";
 "unread.step3" = "Escolha aqui o novo ficheiro";

@@ -289,7 +289,7 @@
 "pay.cta.start" = "Inizia ora";
 "pay.year" = "Annuale";
 "pay.month" = "Mensile";
-"pay.per" = "al %@";
+"pay.per" = "ogni %@";
 "pay.period.year" = "anno";
 "pay.period.month" = "mese";
 "pay.perMonthValue" = "%@ al mese";
@@ -306,8 +306,8 @@
 "pay.restore.none.message" = "Con questo ID Apple non c'è nessun abbonamento attivo a Quedo.";
 "pay.notification" = "Il %@ termina la tua prova gratuita. Se non vuoi continuare, disdici almeno 24 ore prima: “%@”, “%@”.";
 "pay.terms" = "Condizioni";
-"pay.line.trial" = "Primo addebito %@: %@ al %@.";
-"pay.line" = "%@ al %@.";
+"pay.line.trial" = "Primo addebito %@: %@ ogni %@.";
+"pay.line" = "%@ ogni %@.";
 "pay.renews" = "Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "paywall.b.pots" = "Tutte le buste che vuoi";
 "paywall.b.receipts" = "Fino a %ld foto di scontrini al mese";

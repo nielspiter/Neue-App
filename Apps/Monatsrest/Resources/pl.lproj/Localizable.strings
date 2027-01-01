@@ -222,7 +222,7 @@
 "fix.hint.past" = "Ten termin minął. Wpisz następny koniec umowy, a Quedo znów przypomni.";
 "fix.hint.renews" = "Wybierz okres wypowiedzenia, a Quedo przypomni na czas.";
 "notice.until" = "wypowiedz do %@ włącznie, jeszcze %@ dni";
-"notice.done" = "Już wypowiedziałem";
+"notice.done" = "Umowa wypowiedziana";
 "notice.done.hint" = "Po końcu umowy Quedo nic już nie odejmuje i nie przypomina.";
 "notice.body" = "%@: wypowiedz do %@";
 "notice.body.today" = "%@: dziś ostatni dzień na wypowiedzenie.";

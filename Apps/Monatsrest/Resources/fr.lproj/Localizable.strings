@@ -415,10 +415,10 @@
 "a11y.expanded" = "développé";
 "a11y.collapsed" = "réduit";
 "statement.recurring" = "Régulier";
-"statement.recurring.hint" = "Touche ce qui doit figurer sous « Fixes ». Rien n’est compté deux fois.";
+"statement.recurring.hint" = "Touchez ce qui doit figurer sous « Fixes ». Rien n’est compté deux fois.";
 "statement.recurring.count" = "trouvé %ld fois";
 "undo.fixed" = "Nouveaux frais fixes : %ld";
-"cat.own.title" = "Tes catégories";
+"cat.own.title" = "Vos catégories";
 "cat.own.none" = "aucune";
 "cat.own.new" = "Nouvelle catégorie";
 "cat.own.add" = "Nouvelle catégorie…";
