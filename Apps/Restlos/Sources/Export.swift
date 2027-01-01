@@ -26,7 +26,7 @@ struct KitchenExport: Transferable {
     let csv: String
 
     /// Mit UTF-8-Kennung am Anfang: Ohne sie zeigt Excel Umlaute als „Ã¤“.
-    var fileData: Data { Data(("\u{FEFF}" + csv).utf8) }
+    var fileData: Data { Data(("\u{FEFF}" + TableRegion.adapted(csv)).utf8) }
 
     static func make(pantry: [PantryItem], recipes: [SavedRecipe], shopping: [ShoppingItem] = [],
                      numbers: Locale = TextLanguage.numbers) -> KitchenExport {
