@@ -128,16 +128,23 @@ final class RealIngredientsTests: XCTestCase {
 
     func testNumbersInEverySpelling() {
         for text in ["E120", "E 120", "INS 120", "INS120", "SIN 120", "Farbstoff (120)", "Farbstoff: 120", "Farbstoffe (100, 120)", "colour (120)", "Colours 100 and 120",
-                     "colorant (120)", "colorante (120)", "kleurstof (120)", "barwnik (120)"] {
+                     "colorant (120)", "colorante (120)", "kleurstof (120)", "barwnik (120)", "E–120", "E\u{00A0}120", "Farbstoffe E160a, 120", "Farbstoffe E160a und 120", "Farbstoffe (100,120)"] {
             XCTAssertTrue(Lexicon.shared.matches(item(text)).contains { $0.id == "e120" }, text)
             XCTAssertEqual(verdict(text, .vegan), .conflicts, text)
         }
         XCTAssertEqual(Lexicon.normalizedENumber("INS 471"), "E471")
         XCTAssertEqual(Lexicon.normalizedENumber("471"), "", "eine nackte Zahl ist keine E-Nummer")
-        for text in ["Reife 120 Tage", "Farbstoff 120 mg", "Emulgator 471 g", "Farbstoff 120,5 mg", "sin 120 aditivos"] {
+        for text in ["Reife 120 Tage", "Farbstoff 120 mg", "Emulgator 471 g", "Farbstoff 120,5 mg", "sin 120 aditivos", "latte e 120 g di zucchero", "E330, 471 g"] {
             let ids = Lexicon.shared.matches(item(text)).map(\.id)
             XCTAssertFalse(ids.contains("e120") || ids.contains("e471"), "\(text): \(ids)")
         }
+    }
+
+    /// Eine Nummer, die in der Tabelle fehlt, steht neben einer harmlosen: keine Entwarnung.
+    func testNumberMissingInTheTableKeepsIngredientOpen() {
+        XCTAssertEqual(verdict("Geschmacksverstärker E621", .vegan), .fits)
+        for diet in Diet.allCases { XCTAssertEqual(verdict("Geschmacksverstärker (E621, E630)", diet), .unclear, "\(diet)") }
+        XCTAssertEqual(verdict("E441", .vegan), .conflicts, "Gelatine auf Importware")
     }
 
     func testFrequentAdditivesAreKnown() throws {

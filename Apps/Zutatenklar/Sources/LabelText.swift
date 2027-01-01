@@ -357,6 +357,7 @@ enum LabelText {
         // Zurückgenommenes und Berichtigtes: die ganze Zeile und, was darin zwischen Kommas und Klammern steht.
         var seen = Set(reading.settledTexts.flatMap { [$0] + split($0) }.map(Lexicon.fold))
         let words = Set(listed.flatMap(Self.ownWords))
+        let numbers = Set(reading.ingredients.flatMap { [Lexicon.normalizedENumber($0.eNumber)] + lexicon.unknownNumbers(in: $0.printed) })
         /// Steht das Wort in der Aufzählung? Ein verlesenes mit Ziffer („M1lch“) zählt auch neben dem richtigen („Milch“).
         func isListed(_ word: String) -> Bool {
             words.contains(word) || (word.contains(where: \.isNumber) && words.contains { OverrideCarry.distance(Array(word), Array($0)) <= 1 })
@@ -368,7 +369,9 @@ enum LabelText {
             guard !fold.isEmpty, seen.insert(fold).inserted, !listed.contains(where: { " \($0) ".contains(" \(fold) ") }) else { return nil }
             let localized = Homonyms.localized(text, language: language)
             let entries = lexicon.entries(inText: LabelNotes.neutral(localized))
-            if entries.isEmpty {
+            if !known, lexicon.unknownNumbers(in: text).contains(where: { !numbers.contains($0) }) {
+                // „E630“ steht nur im Volltext, und die Tabelle kennt die Nummer nicht: auch das ist eine Lücke.
+            } else if entries.isEmpty {
                 // „Hack“, „Korn“, „vet“: Was als einzelne Zutat offen wäre, zählt auch, wenn die Wörter an sich bekannt sind (Rest r2).
                 let open = lexicon.isOpenAlone(text)
                 let own = Self.ownWords(fold).filter { $0.count > (open ? 2 : 3) }

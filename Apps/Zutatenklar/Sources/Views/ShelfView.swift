@@ -277,7 +277,7 @@ enum ShelfExport {
         for check in checks where check.onList {
             let status = Rules.status(check, profile: profile)
             let brand = check.brand.isEmpty ? "" : " (\(check.brand))"
-            lines.append("\(check.listDone ? "☑" : "☐") \(check.displayName)\(brand) · \(status.word)")
+            lines.append("\(check.listDone ? "☑" : "☐") \(check.shortName)\(brand) · \(status.word)")
             for note in TraceLine.notes(check.reading) { lines.append("   \(note)") }
         }
         lines += ["", T("shelf.export.foot"), T("result.allergy")]

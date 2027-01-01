@@ -84,6 +84,11 @@ final class Lauf2Tests: XCTestCase {
         XCTAssertEqual(stored, done, "bleibt gespeichert")
     }
 
+    func testUnknownNumberOnlyInTheFullTextIsAGap() {
+        XCTAssertEqual(gaps(["Zucker", "Salz"], "Zucker, Salz, E630"), ["E630"])
+        XCTAssertEqual(gaps(["Zucker", "E 630"], "Zucker, E630"), [], "nur anders geschrieben")
+    }
+
     func testDeletingALineIsVisible() {
         let list = reading(["Zucker", "Gelatine", "Salz"], raw: "Zucker, Gelatine, Salz")
         let edited = TextEdit.apply("Zucker\nSalz", to: list)

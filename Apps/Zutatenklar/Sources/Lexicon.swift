@@ -159,6 +159,11 @@ final class Lexicon {
         entries = file.entries
         var map: [String: LexiconEntry] = [:]
         for entry in file.entries where !entry.e.isEmpty { map[entry.e.uppercased()] = entry }
+        // Gelatine ist in der EU kein Zusatzstoff; auf Importware steht sie als „E441“.
+        for entry in file.entries where entry.e.isEmpty && map[Lexicon.normalizedENumber(entry.id)] == nil {
+            let number = Lexicon.normalizedENumber(entry.id)
+            if !number.isEmpty { map[number] = entry }
+        }
         byENumber = map
         // Suchwörter: eigene Schlüssel plus die übersetzten Namen aus `lexicon.<code>.json` (FR, ES, IT, PT, NL, PL),
         // damit auch Etiketten aus diesen Ländern (Importware) gefunden werden. Nur Namen ab 4 Zeichen (keine Zufallstreffer).
@@ -226,7 +231,8 @@ final class Lexicon {
 
     /// "e 471", "E-471", "e471 ", "INS 471" → "E471"; alles andere → "".
     static func normalizedENumber(_ text: String) -> String {
-        let compact = text.uppercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "-", with: "")
+        // Auch geschütztes Leerzeichen und langer Strich („E–471“).
+        let compact = text.uppercased().replacingOccurrences(of: #"[\s‐‑–-]"#, with: "", options: .regularExpression)
         guard let match = compact.range(of: #"^(E|INS|SIN)\d{3,4}[A-J]?(\([IVX]+\))?$"#, options: .regularExpression) else { return "" }
         // „INS 120“ und „SIN 120“ (Importware) meinen dieselbe Nummer wie „E 120“.
         return String(compact[match]).replacingOccurrences(of: "^(INS|SIN)", with: "E", options: .regularExpression).replacingOccurrences(of: #"\(.*\)"#, with: "", options: .regularExpression)
@@ -348,12 +354,18 @@ final class Lexicon {
             }
             return list
         }
-        let direct = all(#"(?<![\p{L}\d])(?:[Ee]|INS|Ins|SIN)\s?-?\d{3,4}[a-jA-J]?(?![\p{L}\d])"#, in: text)
-        let chain = #"\d{3,4}[a-j]?(?![\p{L}\d.,%]*\d)(?!\s*(?:%|m?g\b|ml\b|kcal|kJ))"#
-        let classed = all("(?i)(?<![\\p{L}])(?:\(numberWord))[\\s:(\\[]*\(chain)(?:\\s*(?:,|;|/|und|and|et|y|e|en|i)\\s*\(chain))*", in: text)
-            .flatMap { all(#"\d{3,4}[a-jA-J]?"#, in: $0) }.map { "E" + $0 }
-        return direct + classed
+        let amount = #"(?!\s*(?:%|m?g\b|ml\b|kcal|kJ))"#
+        // „161g“ ist eine Nummer, „500g“ eine Menge; „100,120“ sind zwei Nummern, „120,5“ eine Zahl.
+        let bare = #"(?:161g|\d{3,4}[a-fh-j]?)(?![\p{L}\d])(?![.,]\d{1,2}(?!\d))"# + amount
+        let more = "(?:\\s*(?:,|;|/|und|and|et|y|e|en|i)\\s*\(bare))*"
+        // „E160a, 120“: Nur die erste Nummer trägt das E.
+        let direct = all(#"(?<![\p{L}\d])(?:[Ee]|INS|Ins|SIN)\s?[-‐‑–]?\s?\d{3,4}[a-jA-J]?(?![\p{L}\d])"# + amount + "(?i:\(more))", in: text)
+        let classed = all("(?i)(?<![\\p{L}])(?:\(numberWord))[\\s:(\\[]*\(bare)\(more)", in: text)
+        return (direct + classed).flatMap { all(#"\d{3,4}[a-jA-J]?"#, in: $0) }.map { "E" + $0 }
     }
+
+    /// E-Nummern im Text, zu denen die Tabelle nichts sagt („E630“).
+    func unknownNumbers(in text: String) -> [String] { Self.numbers(in: text).filter { entry(forENumber: $0) == nil }.map(Self.normalizedENumber) }
 
     /// Abschnitte, in denen gesucht wird: Ein Wort hinter dem Komma gehört nicht zum Wort davor.
     private static let breaks = CharacterSet(charactersIn: ",;:()[]{}/•·*")
@@ -399,7 +411,7 @@ final class Lexicon {
         result.carrierAlcohol = flavoured && result.entries.contains { $0.origins == [.alcohol] }
         if result.carrierAlcohol { result.entries.removeAll { $0.origins == [.alcohol] } }
         result.open.subtract(sure)
-        result.unknownPart = !result.entries.isEmpty && (rest.contains { !isExplained($0) } || holdsOpen(text, found: rest))
+        result.unknownPart = !result.entries.isEmpty && (rest.contains { !isExplained($0) } || holdsOpen(text, found: rest) || !unknownNumbers(in: text).isEmpty)
         return result
     }
 

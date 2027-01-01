@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import PhotoCore
 @testable import Zutatenklar
 
@@ -411,6 +412,16 @@ final class ZutatenklarTests: XCTestCase {
         let shopping = ShelfExport.shoppingList([check], profile: halal)
         XCTAssertTrue(shopping.contains(CheckStatus.incomplete.word))
         XCTAssertFalse(shopping.contains(CheckStatus.fits.word))
+        check.productName = "Kekse"
+        check.brand = "Testmarke"
+        let lines = ShelfExport.shoppingList([check], profile: halal)
+        XCTAssertEqual(lines.components(separatedBy: "Testmarke").count, 2, "die Marke steht nur einmal da")
+    }
+
+    /// Ist die App gerade offen, zeigt iOS eine fällige Erinnerung nur mit diesem Empfänger.
+    @MainActor
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
     }
 
     /// Tempo im Laden: dasselbe Produkt wird am Namen wiedererkannt, ein anderes nicht.
