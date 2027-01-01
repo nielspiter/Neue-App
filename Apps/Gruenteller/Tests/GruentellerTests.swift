@@ -372,6 +372,17 @@ final class GruentellerTests: XCTestCase {
         XCTAssertTrue(lines[2].contains(",23,23,4.6,4.6,"), lines[2])
     }
 
+    /// Die Tabelle öffnet sich in Excel mit richtigen Umlauten, und kein Name wird dort zur Formel.
+    func testTableIsSafeForExcel() {
+        func table(_ name: String) -> String {
+            HistoryExport.csv([HistoryExport.Row(date: wednesday, name: name, source: "table", amounts: .zero, confidence: "medium",
+                                                 veganStatus: "own", plants: [])], targets: .fallback)
+        }
+        XCTAssertTrue(table("Grünkohl").hasPrefix("\u{FEFF}date,"))
+        XCTAssertTrue(table("Grünkohl").contains(",\"Grünkohl\","))
+        for start in ["=", "+", "-", "@"] { XCTAssertTrue(table(start + "Bowl").contains(",\"'\(start)Bowl\","), start) }
+    }
+
     // MARK: Der laufende Tag zählt ab zwei Mahlzeiten
 
     private func meal(_ offset: Int, hour: Int, protein: Double) -> WeekStatus.Entry {

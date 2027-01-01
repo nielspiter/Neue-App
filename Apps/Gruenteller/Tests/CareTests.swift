@@ -130,6 +130,25 @@ final class CareTests: XCTestCase {
                        MealReminder.Plan(date: date(2026, 11, 25, 20, 30), missing: nil))
     }
 
+    /// Wer die App nicht öffnet, wird auch an den nächsten Abenden erinnert, über den Jahreswechsel und zur selben Uhrzeit.
+    func testMealReminderGoesOnWithoutOpeningTheApp() {
+        let plans = MealReminder.plans(dates: [], now: date(2026, 12, 29, 7), calendar: calendar)
+        XCTAssertEqual(plans.count, 7)
+        XCTAssertEqual(MealReminder.ids.count, plans.count)
+        XCTAssertEqual(Set(MealReminder.ids).count, plans.count)
+        XCTAssertEqual(plans.first, MealReminder.Plan(date: date(2026, 12, 29, 20, 30), missing: .breakfast))
+        XCTAssertEqual(plans.last, MealReminder.Plan(date: date(2027, 1, 4, 20, 30), missing: nil))
+    }
+
+    /// Eine Mahlzeit am Montag um 0:00 Uhr zählt nur in der neuen Woche.
+    func testMidnightMealCountsInOneWeekOnly() throws {
+        let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: date(2026, 11, 25)))
+        let entries = [WeekStatus.Entry(date: week.end, amounts: NutrientAmounts(protein: 20))]
+        let now = date(2026, 12, 6)
+        XCTAssertEqual(WeekStatus.compute(entries: entries, supplements: [], targets: .fallback, weekOf: week.start, calendar: calendar, now: now).plateCount, 0)
+        XCTAssertEqual(WeekStatus.compute(entries: entries, supplements: [], targets: .fallback, weekOf: week.end, calendar: calendar, now: now).plateCount, 1)
+    }
+
     // MARK: G3, G4: Ziele
 
     private func daily(_ values: [String: String]) -> NutrientTargets {

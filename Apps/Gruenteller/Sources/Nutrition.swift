@@ -514,7 +514,8 @@ struct WeekStatus: Equatable, Sendable {
     ) -> WeekStatus {
         let interval = calendar.dateInterval(of: .weekOfYear, for: day)
             ?? DateInterval(start: calendar.startOfDay(for: day), duration: 7 * 86_400)
-        let inWeek: (Date) -> Bool = { interval.contains($0) }
+        // Ohne das Ende: Montag 0:00 Uhr gehört nur zur neuen Woche.
+        let inWeek: (Date) -> Bool = { $0 >= interval.start && $0 < interval.end }
         let weekEntries = entries.filter { inWeek($0.date) }
 
         var perDay: [Date: NutrientAmounts] = [:]

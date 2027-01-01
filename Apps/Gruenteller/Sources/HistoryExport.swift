@@ -45,7 +45,11 @@ enum HistoryExport {
     }
 
     static func csv(_ rows: [Row], targets: NutrientTargets) -> String {
-        func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        func cell(_ text: String) -> String {
+            // Ein Name wie „=Bowl“ oder „+ Salat“ wäre in Excel sonst eine Formel.
+            let isFormula = text.first.map { "=+-@".contains($0) } ?? false
+            return "\"" + (isFormula ? "'" : "") + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
         let wordNutrients = Nutrient.allCases.filter { !$0.photoEstimable }
         let header = ["date", "meal", "source", "certainty", "vegan", "protein_g_from", "protein_g_to", "iron_mg_from", "iron_mg_to"]
             + wordNutrients.map(\.rawValue) + ["plants"]
@@ -61,6 +65,7 @@ enum HistoryExport {
             fields.append(cell(row.plants.joined(separator: "; ")))
             lines.append(fields.joined(separator: ","))
         }
-        return lines.joined(separator: "\n")
+        // Mit BOM, damit Excel die Umlaute richtig liest.
+        return "\u{FEFF}" + lines.joined(separator: "\n")
     }
 }

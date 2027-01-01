@@ -414,7 +414,7 @@ struct ProfileScreen: View {
         shopDay = 0
         UserDefaults.standard.removeObject(forKey: FirstOffer.key)
         LookVariant.reset()
-        Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood", MealReminder.id])
+        Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood"] + MealReminder.ids)
     }
 }
 

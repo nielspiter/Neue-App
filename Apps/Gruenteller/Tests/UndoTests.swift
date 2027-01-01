@@ -40,6 +40,22 @@ final class UndoTests: XCTestCase {
         XCTAssertNil(undo.offer)
     }
 
+    /// Ein zweiter Tipp auf „Löschen“ rührt den gelöschten Teller nicht an, und „Rückgängig“ holt genau einen zurück.
+    func testSecondTapOnDeleteDoesNothing() throws {
+        let context = try makeContext()
+        let plate = Plate(name: "Linsen", amounts: NutrientAmounts(protein: 20))
+        context.insert(plate)
+        try context.save()
+        let undo = UndoCenter()
+
+        XCTAssertTrue(context.remove(plate, undo: undo))
+        let offer = undo.offer?.id
+        XCTAssertFalse(context.remove(plate, undo: undo))
+        XCTAssertEqual(undo.offer?.id, offer)
+        undo.undo()
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Plate>()).count, 1)
+    }
+
     func testClearedShoppingItemsComeBackInPlace() throws {
         let context = try makeContext()
         let first = ShoppingItem(title: "Tofu", nutrient: .protein, source: "gap", foodID: "tofu")

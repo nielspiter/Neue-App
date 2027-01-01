@@ -119,6 +119,8 @@ extension ModelContext {
     func remove(_ plate: Plate, undo: UndoCenter? = nil) -> Bool {
         // Erst hier: Als Vorgabewert darf der Hauptstrang-Wert nicht stehen.
         let undo = undo ?? .shared
+        // Zweiter Tipp, während sich die Seite schließt: Der Teller ist schon weg, seine Felder liest niemand mehr.
+        guard !plate.isDeleted, plate.modelContext != nil else { return false }
         let backup = PlateBackup(plate)
         delete(plate)
         guard keep() else { return false }
@@ -135,6 +137,7 @@ extension ModelContext {
     func remove(_ items: [ShoppingItem], undo: UndoCenter? = nil) -> Bool {
         // Erst hier: Als Vorgabewert darf der Hauptstrang-Wert nicht stehen.
         let undo = undo ?? .shared
+        let items = items.filter { !$0.isDeleted && $0.modelContext != nil }
         guard !items.isEmpty else { return true }
         let backups = items.map { ShoppingBackup($0) }
         items.forEach { delete($0) }

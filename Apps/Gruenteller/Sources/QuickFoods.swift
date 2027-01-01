@@ -164,7 +164,10 @@ enum PlantVariety {
 /// Wird bei jedem Öffnen und nach jedem neuen Teller neu geplant; nur wenn im Profil eingeschaltet.
 @MainActor
 enum MealReminder {
-    static let id = "gruen.meal"
+    nonisolated static let id = "gruen.meal"
+    /// So viele Abende sind vorgemerkt: Wer die App ein paar Tage nicht öffnet, wird trotzdem erinnert.
+    nonisolated static let evenings = 7
+    nonisolated static var ids: [String] { (0..<evenings).map { $0 == 0 ? id : "\(id).\($0)" } }
     static let settingKey = "gruen.rem.meal"
     nonisolated static let hour = 20
     nonisolated static let minute = 30
@@ -183,11 +186,24 @@ enum MealReminder {
         return calendar.date(byAdding: .day, value: 1, to: today).map { Plan(date: $0, missing: nil) }
     }
 
+    /// Die nächste Erinnerung und die Abende danach mit der allgemeinen Frage.
+    nonisolated static func plans(dates: [Date], now: Date, calendar: Calendar = TextLanguage.calendar) -> [Plan] {
+        guard let first = plan(dates: dates, now: now, calendar: calendar) else { return [] }
+        let later = (1..<evenings).compactMap { offset in
+            calendar.date(byAdding: .day, value: offset, to: first.date).map { Plan(date: $0, missing: nil) }
+        }
+        return [first] + later
+    }
+
     static func refresh(todayDates: [Date], now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) async {
-        Reminders.cancel([id])
-        guard UserDefaults.standard.bool(forKey: settingKey), let plan = plan(dates: todayDates, now: now, calendar: calendar) else { return }
-        let body = plan.missing.map { T("rem.meal", $0.title) } ?? T("rem.meal.any")
-        await Reminders.scheduleOnce(id: id, at: plan.date, title: "Grünteller", body: body)
+        Reminders.cancel(ids)
+        guard UserDefaults.standard.bool(forKey: settingKey) else { return }
+        for (id, plan) in zip(ids, plans(dates: todayDates, now: now, calendar: calendar)) {
+            // Inzwischen ausgeschaltet: nichts mehr vormerken.
+            guard UserDefaults.standard.bool(forKey: settingKey) else { return }
+            let body = plan.missing.map { T("rem.meal", $0.title) } ?? T("rem.meal.any")
+            await Reminders.scheduleOnce(id: id, at: plan.date, title: "Grünteller", body: body)
+        }
     }
 }
 
@@ -235,6 +251,12 @@ final class ReminderTap: NSObject, UNUserNotificationCenterDelegate {
     static let opened = Notification.Name("gruen.openList")
     /// Gemerkt, falls die App erst durch den Tipp startet.
     @MainActor static var wantsList = false
+
+    /// Auch bei offener App zeigen: Ohne das verschluckt iOS die Erinnerung.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
