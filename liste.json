@@ -1,2 +1,65 @@
-[{"app":"Heimtunnel","zweig":"claude/pruef2-heimtunnel","fotos":true,"tests":"ja","namen":"1-start-neu,1b-verbunden-neu,1d-gescheitert-neu,11-pl-start-neu"},
-{"app":"JagdKarte","zweig":"claude/pruef2-jagdkarte","fotos":true,"tests":"ja","namen":"02-karte-viele-sitze-neu,02v-karte-vergleich,02-karte-nacht-neu"}]
+[
+ {
+  "app": "Astrologie",
+  "zweig": "claude/astrologie-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-heute-neu,04-muster-keiner-neu"
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/fotobearbeitung-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "01n-start-neu-ergebnis,02n-befund-neu-ergebnis"
+ },
+ {
+  "app": "Briefklar",
+  "zweig": "claude/pruefung-briefklar",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02n-start-neu,34n-kein-brief-ergebnis-neu"
+ },
+ {
+  "app": "Hausakte",
+  "zweig": "claude/scanner-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-akte,03-ablegen,11-mappe"
+ },
+ {
+  "app": "Ketoblick",
+  "zweig": "claude/ketoblick-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-heute,04-passt,05-verlauf"
+ },
+ {
+  "app": "Pendelplan",
+  "zweig": "claude/eltern-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "02-heute,09-ausgaben,03-brief-pruefen"
+ },
+ {
+  "app": "Zyklus",
+  "zweig": "claude/zyklus-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "03-heute,06-kalender,07-verlauf"
+ },
+ {
+  "app": "Wegbuch",
+  "zweig": "claude/fahrtenbuch-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "03n-eingang-neu,14n-unterwegs-neu,16n-erste-fahrt-neu"
+ },
+ {
+  "app": "Monatsrest",
+  "zweig": "claude/haushaltsbuch-leitbild",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "04n-monat-mitte-neu,07n-monat-minus-neu"
+ }
+]
