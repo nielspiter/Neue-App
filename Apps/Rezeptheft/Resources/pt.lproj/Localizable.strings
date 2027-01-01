@@ -392,7 +392,7 @@
 "profile.restore.offline" = "A App Store não está acessível neste momento. Verifique a ligação à internet e tente novamente.";
 "review.duplicate" = "Este link já está guardado: «%@».";
 "review.line.delete" = "Apagar linha";
-"shop.aisle.move" = "Mudar de corredor";
+"shop.aisle.move" = "Mudar de secção";
 "shop.had" = "%1$@ de %2$@ comprados";
 "shop.hidden" = "%d artigos feitos ocultos";
 "shop.hidden.one" = "%d artigo feito oculto";
