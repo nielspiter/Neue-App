@@ -1231,3 +1231,4 @@
 "split.step.1" = "Eintragen, wer erbt";
 "split.step.2" = "Wünsche je Stück anhaken";
 "split.step.3" = "Vorschlag und Ausgleich ansehen";
+"check.photo.failed" = "Das Foto ließ sich nicht laden. Liegt es in iCloud, brauchst du Internet. Versuch es noch einmal oder wähle ein anderes.";

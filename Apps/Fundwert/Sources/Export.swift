@@ -225,7 +225,16 @@ enum PDFReport {
             }
         }
         pdf.closePDF()
+        guard istVollstaendig(url, seiten: pages.count) else {
+            try? FileManager.default.removeItem(at: url)
+            return nil
+        }
         return url
+    }
+
+    /// Ist der Speicher voll, meldet das Schreiben keinen Fehler, und die Datei bleibt leer oder abgeschnitten. Darum noch einmal öffnen.
+    static func istVollstaendig(_ url: URL, seiten: Int) -> Bool {
+        CGPDFDocument(url as CFURL)?.numberOfPages == seiten
     }
 }
 

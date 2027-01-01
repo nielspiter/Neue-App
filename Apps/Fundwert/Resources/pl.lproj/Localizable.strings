@@ -1231,3 +1231,4 @@
 "split.step.1" = "Wpisz, kto dziedziczy";
 "split.step.2" = "Zaznacz życzenia do przedmiotów";
 "split.step.3" = "Zobacz propozycję i dopłaty";
+"check.photo.failed" = "Nie udało się wczytać zdjęcia. Jeśli jest w iCloud, potrzebujesz internetu. Spróbuj ponownie albo wybierz inne.";

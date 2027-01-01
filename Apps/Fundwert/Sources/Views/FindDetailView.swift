@@ -436,6 +436,7 @@ struct CheckRow: View {
     let onChange: () -> Void
 
     @State private var pick: PhotosPickerItem?
+    @State private var fotoFehlt = false
     @State private var expanded = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -465,19 +466,23 @@ struct CheckRow: View {
         .onChange(of: pick) { _, newValue in
             guard let newValue else { return }
             Task {
-                if let data = try? await newValue.loadTransferable(type: Data.self),
-                   let image = ImagePrep.downsampled(data: data, maxSide: 1600),
-                   let jpeg = ImagePrep.resized(image, maxSide: 1400).jpegData(compressionQuality: 0.75),
-                   // Während des Ladens gelöscht: nichts mehr anhängen.
-                   !find.isDeleted, find.modelContext != nil {
-                    var all = find.evidence
-                    all[item.id] = jpeg
-                    find.evidence = all
-                    onChange()
-                }
+                let data = try? await newValue.loadTransferable(type: Data.self)
+                let image = data.flatMap { ImagePrep.downsampled(data: $0, maxSide: 1600) }
+                let jpeg = image.flatMap { ImagePrep.resized($0, maxSide: 1400).jpegData(compressionQuality: 0.75) }
                 pick = nil
+                // Während des Ladens gelöscht: nichts mehr anhängen.
+                guard !find.isDeleted, find.modelContext != nil else { return }
+                guard let jpeg else {
+                    fotoFehlt = true
+                    return
+                }
+                var all = find.evidence
+                all[item.id] = jpeg
+                find.evidence = all
+                onChange()
             }
         }
+        .alert(T("check.photo.failed"), isPresented: $fotoFehlt) { Button(T("common.ok")) {} }
     }
 
     private var haken: some View {

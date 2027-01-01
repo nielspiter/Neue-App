@@ -451,6 +451,18 @@ final class FundwertTests: XCTestCase {
         XCTAssertGreaterThan((try? Data(contentsOf: all))?.count ?? 0, 500)
     }
 
+    /// Bei vollem Speicher bleibt ein halbes PDF liegen: Es darf nicht als fertiger Bericht geteilt werden.
+    func testCutOffPDFIsNotShared() throws {
+        let url = try XCTUnwrap(PDFReport.piece(try makeFind()))
+        let seiten = try XCTUnwrap(CGPDFDocument(url as CFURL)?.numberOfPages)
+        XCTAssertTrue(PDFReport.istVollstaendig(url, seiten: seiten))
+        XCTAssertFalse(PDFReport.istVollstaendig(url, seiten: seiten + 1))
+        try Data("%PDF-1.3".utf8).write(to: url)
+        XCTAssertFalse(PDFReport.istVollstaendig(url, seiten: seiten))
+        try FileManager.default.removeItem(at: url)
+        XCTAssertFalse(PDFReport.istVollstaendig(url, seiten: seiten))
+    }
+
     func testEveryGuideHasFourSections() {
         for guide in AntiqueGuide.all {
             XCTAssertNotEqual(guide.title, "guide.\(guide.id).title")

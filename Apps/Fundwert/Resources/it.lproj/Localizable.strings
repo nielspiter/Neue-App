@@ -1231,3 +1231,4 @@
 "split.step.1" = "Indicare chi eredita";
 "split.step.2" = "Spuntare i desideri per pezzo";
 "split.step.3" = "Vedere proposta e compensazione";
+"check.photo.failed" = "Impossibile caricare la foto. Se è su iCloud, serve Internet. Riprova o scegline un’altra.";

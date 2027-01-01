@@ -1231,3 +1231,4 @@
 "split.step.1" = "Indicar quem herda";
 "split.step.2" = "Marcar os desejos por peça";
 "split.step.3" = "Ver a sugestão e a compensação";
+"check.photo.failed" = "Não foi possível carregar a foto. Se estiver no iCloud, precisas de Internet. Tenta de novo ou escolhe outra.";

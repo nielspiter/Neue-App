@@ -1231,3 +1231,4 @@
 "split.step.1" = "Noter qui hérite";
 "split.step.2" = "Cocher les souhaits par objet";
 "split.step.3" = "Voir la proposition et la compensation";
+"check.photo.failed" = "La photo n’a pas pu être chargée. Si elle est dans iCloud, il te faut Internet. Réessaie ou choisis-en une autre.";

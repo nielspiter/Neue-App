@@ -1231,3 +1231,4 @@
 "split.step.1" = "Invullen wie erft";
 "split.step.2" = "Wensen per stuk aanvinken";
 "split.step.3" = "Voorstel en verrekening bekijken";
+"check.photo.failed" = "De foto kon niet worden geladen. Staat hij in iCloud, dan heb je internet nodig. Probeer het opnieuw of kies een andere.";

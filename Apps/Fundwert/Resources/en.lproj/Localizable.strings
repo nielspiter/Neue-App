@@ -1231,3 +1231,4 @@
 "split.step.1" = "Enter who inherits";
 "split.step.2" = "Tick who wants which piece";
 "split.step.3" = "See the suggestion and who evens out";
+"check.photo.failed" = "The photo could not be loaded. If it is in iCloud, you need an internet connection. Try again or choose another one.";
