@@ -12,6 +12,7 @@ struct PulsbuchApp: App {
     @AppStorage(LanguageChoice.storageKey) private var language = ""
 
     init() {
+        OpenAppReminders.start()
         // Vor dem ersten Zeichnen: Auch die Kern-Seiten (Fragebogen, Bezahlseite) sprechen die gewählte Sprache.
         AppRecipe.applyLanguage()
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
