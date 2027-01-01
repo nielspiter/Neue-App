@@ -73,6 +73,18 @@ final class EventTests: XCTestCase {
         XCTAssertFalse(text.contains("GEHEIM"))
     }
 
+    /// Klassenfahrt Mo 14:00 bis Mi 12:00: Die Endzeit bleibt und steht so in der Kalenderdatei, nicht 23:59.
+    func testLongEventKeepsItsEarlierEnd() {
+        var draft = EventDraft(title: "Klassenfahrt", day: tuesday, hasTime: true, minutes: 14 * 60, endMinutes: 12 * 60, bring: [],
+                               quote: "", uncertainReason: nil)
+        XCTAssertNil(draft.event.endMinutes, "am selben Tag läge das Ende vor dem Beginn")
+        draft.endDay = tuesday.adding(days: 2)
+        XCTAssertEqual(draft.event.endMinutes, 12 * 60)
+        let text = CalendarExport.ics(changeovers: [], names: ParentNames(me: "Alex", other: "Jana"), place: "", events: [draft.event])
+        XCTAssertTrue(text.contains("DTSTART:20270302T140000\r\nDTEND:20270304T120000"))
+        XCTAssertNil(FamilyEvent.validEnd(12 * 60, start: nil, isLong: true), "ganztägig")
+    }
+
     // MARK: Wiederholung
 
     func testWeeklyAndBiweekly() {

@@ -941,10 +941,9 @@ struct EventDraft: Identifiable {
         return event
     }
 
-    /// Ende nur, wenn es hinter dem Beginn liegt.
+    /// Ende nur, wenn es hinter dem Beginn liegt, bei mehreren Tagen also auch früher am Tag.
     var savedEnd: Int? {
-        guard hasTime, let endMinutes, endMinutes > minutes else { return nil }
-        return endMinutes
+        FamilyEvent.validEnd(endMinutes, start: hasTime ? minutes : nil, isLong: range.count > 1)
     }
 
     /// Mitgabe samt Geldbetrag laut Brief („8 € mitgeben“), damit er im Termin nicht verloren geht. Steht er schon in der

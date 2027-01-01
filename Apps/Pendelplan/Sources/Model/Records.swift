@@ -50,6 +50,12 @@ struct FamilyEvent: Codable, Hashable, Identifiable, Sendable {
     /// Alle Tage des Termins.
     var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
 
+    /// Das Ende gilt, wenn es hinter dem Beginn liegt. Über mehrere Tage darf es früher am Tag sein (Mo 14:00 bis Mi 12:00).
+    static func validEnd(_ end: Int?, start: Int?, isLong: Bool) -> Int? {
+        guard let end, let start, isLong || end > start else { return nil }
+        return end
+    }
+
     /// Wer hingeht oder sich kümmert; leer = noch offen.
     var attending: [ParentRole] {
         if together == true { return [.me, .other] }

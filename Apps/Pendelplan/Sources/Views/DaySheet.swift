@@ -311,8 +311,7 @@ struct EventEditor: View {
         saved.title = title
         saved.endDay = end > saved.day ? end : nil
         saved.startMinutes = hasTime ? minutes : nil
-        // Das Ende gilt nur, solange es hinter dem Beginn liegt.
-        if !hasTime || (saved.endMinutes ?? 0) <= minutes { saved.endMinutes = nil }
+        saved.endMinutes = FamilyEvent.validEnd(saved.endMinutes, start: saved.startMinutes, isLong: saved.endDay != nil)
         saved.bring = bring.split(whereSeparator: { $0 == "," || $0.isNewline })
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         saved.together = who == .both ? true : nil
