@@ -285,7 +285,7 @@
 "paywall.perMonth" = "%@ por mês";
 "paywall.perYear" = "%@ por ano";
 "paywall.reminder" = "Avisamos no dia %d.";
-"paywall.renew" = "Renova-se até cancelar nas definições do iPhone, até pelo menos 24 horas antes do fim.";
+"paywall.renew" = "Renova-se até cancelar nas definições do iPhone, o mais tardar 24 horas antes do fim.";
 "paywall.renewsLine" = "%@, renova automaticamente";
 "paywall.restore" = "Restaurar";
 "paywall.shop" = "Na loja";
