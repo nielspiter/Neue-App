@@ -249,7 +249,7 @@ struct WithCutout<Content: View>: View {
         content(ready ?? Cutouts.known(name) ?? found)
             .task(id: name) {
                 found = nil
-                guard let name, let box = item.box, let photo = PhotoStore.sharp(space.beforePhoto) else { return }
+                guard !space.isGone, let name, let box = item.box, let photo = PhotoStore.sharp(space.beforePhoto) else { return }
                 let result = await Cutouts.find(name, box: box, photo: photo)
                 if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.2)) { found = result } }
             }

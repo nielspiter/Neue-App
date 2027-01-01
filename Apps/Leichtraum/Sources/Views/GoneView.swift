@@ -82,7 +82,7 @@ struct GoneView: View {
             .leichtPage()
             .toolbar(.hidden, for: .navigationBar)
             .task(id: things.map(\.id)) {
-                let clean = await Cutouts.allClean(things.map { (item: $0.item, photo: $0.space.beforePhoto) })
+                let clean = await Cutouts.allClean(things.filter { !$0.space.isGone }.map { (item: $0.item, photo: $0.space.beforePhoto) })
                 if !Task.isCancelled { isFree = clean }
             }
         }

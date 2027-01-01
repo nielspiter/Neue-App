@@ -156,7 +156,7 @@ struct SpacesView: View {
             .padding(.horizontal, Style.gutter)
             .padding(.top, 32)
             .task(id: all.map(\.id)) {
-                let clean = await Cutouts.allClean(all.map { (item: $0.item, photo: $0.space.beforePhoto) })
+                let clean = await Cutouts.allClean(all.filter { !$0.space.isGone }.map { (item: $0.item, photo: $0.space.beforePhoto) })
                 if !Task.isCancelled { isFree = clean }
             }
         }
