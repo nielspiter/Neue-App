@@ -330,10 +330,10 @@ enum BarFit {
     /// Was höher ist, bleibt immer stehen, sonst käme es auf kleinen iPhones nie ganz ins Bild.
     static let tallest: CGFloat = 200
 
-    /// Nicht ganz 0, damit VoiceOver die Zeile weiter findet.
+    /// Mit bloßem Auge nicht zu sehen, aber nicht ganz 0, damit VoiceOver die Zeile weiter findet.
     static func opacity(_ frame: CGRect, edge: CGFloat) -> Double {
         let fits = frame.maxY <= edge + 1
-        return fits || frame.height > tallest ? 1 : 0.02
+        return fits || frame.height > tallest ? 1 : 0.011
     }
 }
 

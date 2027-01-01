@@ -100,7 +100,17 @@ final class MowPageTests: XCTestCase {
         for row in feeding {
             XCTAssertTrue(row.notes.contains(T("safety.pets.short")))
             XCTAssertFalse(row.isAlarm)
+            XCTAssertTrue(row.isCalm, "Später ruhig, im gleichen Wortlaut")
         }
+        XCTAssertFalse(rows.contains { $0.taskID.hasPrefix("weeds_dig") && $0.isCalm }, "Die Warnung vor einer Pflanze bleibt immer laut")
+    }
+
+    /// Was nicht ganz über den Knopf passt, ist nicht zu sehen, bleibt aber für VoiceOver da.
+    func testCutLinesAreInvisible() {
+        XCTAssertEqual(BarFit.opacity(CGRect(x: 0, y: 500, width: 300, height: 50), edge: 560), 1)
+        let cut = BarFit.opacity(CGRect(x: 0, y: 530, width: 300, height: 50), edge: 560)
+        XCTAssertGreaterThan(cut, 0)
+        XCTAssertLessThan(cut, 0.015)
     }
 
     func testFeedingWaitsForTheQuestionInsteadOfTheMower() throws {

@@ -25,6 +25,8 @@ struct MowPage: Equatable {
         var notes: [String] = []
         /// Nennt eine giftige oder unsichere Pflanze: der eine fett gesetzte Hinweis im Bild.
         var isAlarm = false
+        /// Kommt die Arbeit erst noch, darf ihr Hinweis ruhig stehen. Nie bei Pflanzen: Sie stehen jetzt schon im Rasen.
+        var isCalm: Bool { !isAlarm && CareTask.textID(taskID) != "weeds_dig" }
     }
 
     /// Die jetzige Arbeit.

@@ -256,7 +256,11 @@ struct StepNoteList: View {
     let notes: [String]
     /// Die neue Startseite stellt vor jeden Hinweis ein Warnzeichen.
     var showsSign = false
+    /// Gehört zu einer späteren Arbeit: derselbe Satz in Textfarbe, nur das Zeichen in der Warnfarbe.
+    var isCalm = false
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var sign: String { isCalm ? "exclamationmark.triangle" : "exclamationmark.triangle.fill" }
 
     var body: some View {
         if !notes.isEmpty {
@@ -264,17 +268,17 @@ struct StepNoteList: View {
                 ForEach(notes, id: \.self) { note in
                     if showsSign, typeSize.isAccessibilitySize {
                         // Größte Schrift: Das Zeichen steht im Satz, so bleibt die ganze Breite für die Wörter.
-                        (Text(Image(systemName: "exclamationmark.triangle.fill")) + Text("\u{00A0}" + note)).accessibilityLabel(note)
+                        (Text(Image(systemName: sign)).foregroundColor(Rasen.warn) + Text("\u{00A0}" + note)).accessibilityLabel(note)
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            if showsSign { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+                            if showsSign { Image(systemName: sign).foregroundStyle(Rasen.warn).accessibilityHidden(true) }
                             Text(note)
                         }
                     }
                 }
             }
             .font(.subheadline)
-            .foregroundStyle(Rasen.warn)
+            .foregroundStyle(isCalm ? Rasen.ink : Rasen.warn)
             .multilineTextAlignment(.leading)
             // Warnungen brechen nur zwischen Wörtern um („Einwässern“, nicht „Einwäs-sern“).
             .wholeWords()
