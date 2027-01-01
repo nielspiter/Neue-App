@@ -655,7 +655,9 @@ enum Tally {
     static func merge(_ tasks: [PlanTask], left: [PlanTask]) -> [PlanTask] {
         var out = tasks
         for task in left {
-            if let index = out.firstIndex(where: { $0.title == task.title }) { out[index].isDone = false } else { out.append(task) }
+            // Zuerst dieselbe Aufgabe in derselben Zone: „Sortieren“ am Boden macht nicht „Sortieren“ im Regal wieder offen.
+            let same = out.firstIndex { $0.id == task.id } ?? out.firstIndex { $0.title == task.title }
+            if let index = same { out[index].isDone = false } else { out.append(task) }
         }
         return out
     }

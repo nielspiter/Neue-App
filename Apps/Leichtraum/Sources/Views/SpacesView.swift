@@ -6,6 +6,17 @@ import PhotoCore
 enum SpacesRoute: Hashable {
     case space(Space)
     case item(Space, String)
+
+    var spaceID: PersistentIdentifier {
+        switch self {
+        case .space(let space), .item(let space, _): return space.persistentModelID
+        }
+    }
+
+    /// Offene Seiten ohne die zu gelöschten Räumen.
+    static func kept(_ path: [SpacesRoute], among ids: [PersistentIdentifier]) -> [SpacesRoute] {
+        path.filter { ids.contains($0.spaceID) }
+    }
 }
 
 /// Alle Räume als Fotos (geschaffte Zonen fehlen darin) und was mit den Dingen noch zu tun ist.
@@ -46,6 +57,7 @@ struct SpacesView: View {
                 }
             }
         }
+        .onChange(of: spaces.map(\.persistentModelID)) { _, ids in path = SpacesRoute.kept(path, among: ids) }
         .task { await openShot() }
     }
 

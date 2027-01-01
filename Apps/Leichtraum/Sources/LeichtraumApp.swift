@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -11,6 +12,7 @@ struct LeichtraumApp: App {
     @AppStorage("core.stage") private var stage = 0
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         // Texte des Kerns, Antwort der KI und Vorlesestimme in der Sprache, in der die App gerade spricht.
         CoreText.apply(language: AppText.language)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: ServiceGate.demoResult()))
@@ -51,6 +53,23 @@ struct LeichtraumApp: App {
             .environment(\.theme, AppRecipe.theme)
         }
         .modelContainer(for: [Space.self, FocusSession.self])
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die zugesagte
+/// Erinnerung vor der ersten Abbuchung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    /// Die Uhr meldet sich in der offenen App selbst, mit Ton und eigener Seite.
+    static func options(for id: String) -> UNNotificationPresentationOptions {
+        id == FocusTimerView.reminderID ? [] : [.banner, .list, .sound]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler(Self.options(for: notification.request.identifier))
     }
 }
 

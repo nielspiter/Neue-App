@@ -37,6 +37,8 @@ struct DecisionView: View {
     @State private var isFinished = false
     @State private var undo: Undo?
     @State private var saveFailed = false
+    /// Wann die Seite zuletzt zum nächsten Ding gewechselt hat.
+    @State private var turnedAt = Date.distantPast
 
     private struct Undo: Equatable {
         let token = UUID()
@@ -49,7 +51,22 @@ struct DecisionView: View {
         return space.items.first { $0.id == id }
     }
 
+    /// Der zweite Tipp eines Doppeltipps trifft schon das nächste Ding, das noch niemand gelesen hat. Er zählt nicht.
+    nonisolated static func isDoubleTap(since turn: Date, now: Date = .now) -> Bool {
+        let gap: TimeInterval = now.timeIntervalSince(turn)
+        return gap >= 0 && gap < 0.4
+    }
+
     var body: some View {
+        // In einem anderen Reiter gelöscht: Seine Felder darf niemand mehr lesen.
+        if space.isGone {
+            Color.clear.onAppear { dismiss() }
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             if isFinished {
                 finished
@@ -196,11 +213,13 @@ struct DecisionView: View {
     }
 
     private func choose(_ item: PlanItem, _ decision: Decision) {
+        guard !Self.isDoubleTap(since: turnedAt) else { return }
         Haptics.tick()
         let wasOpen = item.decision == nil
         space.decide(item.id, decision)
         save()
         guard wasOpen else { return }
+        turnedAt = .now
         withAnimation(.easeInOut(duration: 0.25)) {
             undo = Undo(before: item, text: T("decide.undo.text", item.name, decision.title))
             if let next = waiting(after: item.id).first { currentID = next.id } else { isFinished = true }

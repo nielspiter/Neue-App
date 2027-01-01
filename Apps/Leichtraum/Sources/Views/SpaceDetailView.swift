@@ -27,6 +27,15 @@ struct SpaceDetailView: View {
     @State private var settled: Set<String> = []
 
     var body: some View {
+        // Gelöscht, auch aus einem anderen Reiter heraus: Seine Felder darf niemand mehr lesen.
+        if space.isGone {
+            Color.clear.onAppear { dismiss() }
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 photo

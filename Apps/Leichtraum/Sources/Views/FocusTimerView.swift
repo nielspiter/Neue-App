@@ -38,7 +38,7 @@ struct FocusTimerView: View {
 
     private enum Offer { case none, open, on, denied }
 
-    private var reminderID: String { "leichtraum.timer" }
+    nonisolated static let reminderID = "leichtraum.timer"
     private var isRunning: Bool { endDate != nil && !finished }
 
     var body: some View {
@@ -298,7 +298,7 @@ struct FocusTimerView: View {
 
     private func close() {
         TimerRun.clear()
-        Reminders.cancel([reminderID])
+        Reminders.cancel([Self.reminderID])
         reader.stop()
         dismiss()
     }
@@ -334,7 +334,7 @@ struct FocusTimerView: View {
     }
 
     private func remind(at end: Date) {
-        Task { await Reminders.scheduleOnce(id: reminderID, at: end, title: "Leichtraum", body: T("timer.rem")) }
+        Task { await Reminders.scheduleOnce(id: Self.reminderID, at: end, title: "Leichtraum", body: T("timer.rem")) }
     }
 
     /// Stand sichern, damit der Block weitergeht, wenn das iPhone die App zwischendurch beendet.
@@ -355,7 +355,7 @@ struct FocusTimerView: View {
             remind(at: end)
         } else {
             pausedLeft = secondsLeft(at: .now)
-            Reminders.cancel([reminderID])
+            Reminders.cancel([Self.reminderID])
         }
         keepRun()
     }
@@ -364,7 +364,8 @@ struct FocusTimerView: View {
     @discardableResult
     private func noteSession() -> Bool {
         let minutes = TimerRun.minutes(total: total, left: secondsLeft(at: .now))
-        context.insert(FocusSession(minutes: minutes, spaceName: space.name, taskTitle: task.title))
+        let day = TimerRun.day(end: endDate, isPaused: pausedLeft != nil)
+        context.insert(FocusSession(date: day, minutes: minutes, spaceName: space.name, taskTitle: task.title))
         let isKept = context.keep()
         if !isKept { saveFailed = true }
         isNoted = true
@@ -376,7 +377,7 @@ struct FocusTimerView: View {
     private func complete(countsAsSession: Bool = true) {
         guard !finished else { return }
         TimerRun.clear()
-        Reminders.cancel([reminderID])
+        Reminders.cancel([Self.reminderID])
         reader.stop()
         if countsAsSession, !isNoted { noteSession() }
         if !task.isDone { markDone() }

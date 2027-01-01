@@ -26,6 +26,12 @@ struct TimerRun: Codable, Equatable {
     /// Gelaufene Minuten, mindestens eine.
     static func minutes(total: Int, left: Int) -> Int { max(1, Int((Double(total - left) / 60).rounded())) }
 
+    /// Zu welchem Tag der Block zählt: War die Zeit gestern Abend um und die App ist erst heute wieder offen, zählt gestern.
+    static func day(end: Date?, isPaused: Bool, now: Date = .now) -> Date {
+        guard let end, !isPaused else { return now }
+        return min(end, now)
+    }
+
     static func load(_ defaults: UserDefaults = .standard) -> TimerRun? {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(TimerRun.self, from: $0) }
     }
