@@ -1,4 +1,3 @@
-[{"app":"Bauchgefuehl","zweig":"claude/pruef2-bauchgefuehl","fotos":true,"tests":"ja","namen":"04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht"},
-{"app":"Spurenfrei","zweig":"claude/pruef2-spurenfrei","fotos":true,"tests":"ja","namen":"3n-ergebnis-neu,3n-ergebnis-neu-moeglich,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-alle-allergene"},
-{"app":"MedizinWissen","zweig":"claude/pruef2-medizinwissen","fotos":true,"tests":"ja","namen":"start-frage-neu,start-halb-neu,start-nichts-faellig-neu,start-frage-neu-dunkel"},
-{"app":"Blattkunde","zweig":"claude/pruef2-blattkunde","fotos":false,"tests":"ja","namen":""}]
+[{"app":"Wandklar","zweig":"claude/pruef2-wandklar","fotos":true,"tests":"ja","namen":"02n-pruefen-neu-eins,02n-pruefen-neu-sonder,02n-pruefen-neu-gleich,p2n-pruefen-neu-polnisch-sonder"},
+{"app":"Hausrunde","zweig":"claude/pruef2-hausrunde","fotos":true,"tests":"ja","namen":"40n-heute-neu,40n-heute-neu-bestzeit,40n-heute-neu-weit-zurueck"},
+{"app":"Restlos","zweig":"claude/pruef2-restlos","fotos":true,"tests":"ja","namen":"3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-alles-haelt,klein-3n-start-neu-abgelaufen"}]
