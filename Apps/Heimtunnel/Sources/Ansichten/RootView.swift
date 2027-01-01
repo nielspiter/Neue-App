@@ -113,6 +113,8 @@ struct RootView: View {
             await TunnelBedienung.abgleichen(daten: daten, tunnel: tunnel, plus: plus)
             // Eine Prüfung kann fertig gewesen sein, bevor die Regeln geladen waren.
             if tunnel.anmeldung != nil { await neuPruefen() }
+            // Lief die Pause bei beendeter App ab, war die Aufgabe unten schon vor dem Laden dran und wusste noch nichts von einer Pause.
+            await tunnel.pauseBeendenWennVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
         }
         // Auch wenn die App offen bleibt und niemand etwas tut, endet die Ausnahme für die Anmeldung.
         .task(id: tunnel.anmeldung) {

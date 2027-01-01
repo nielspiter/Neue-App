@@ -186,6 +186,23 @@ final class Runde14Tests: XCTestCase {
         XCTAssertNil(tunnel.pauseBis)
     }
 
+    /// Die Pause lief ab, während die App beendet war: Vor dem Laden ist sie noch unbekannt, danach endet sie beim Start.
+    func testDieAbgelaufenePauseEndetBeimKaltstart() async {
+        UserDefaults.standard.set(Date(timeIntervalSinceNow: -60), forKey: AutoPause.speicherSchluessel)
+        let vpn = IOSVPN(wien)
+        vpn.regeln = AutoSchutzRegeln.regeln(auto)
+        let tunnel = TunnelController(eigenesVPN: vpn, wireGuard: { nil })
+        let einstellungen = auto
+        await tunnel.pauseAbwarten { einstellungen }
+        XCTAssertFalse(vpn.auto, "vor dem Laden weiß die App nichts von der Pause")
+        await tunnel.laden()
+        XCTAssertTrue(tunnel.autoPausiert)
+        await tunnel.pauseBeendenWennVorbei(autoSchutz: einstellungen)
+        XCTAssertTrue(vpn.auto)
+        XCTAssertFalse(tunnel.autoPausiert)
+        XCTAssertNil(tunnel.pauseBis)
+    }
+
     func testMitteilungenKommenAuchBeiOffenerApp() {
         XCTAssertTrue(UNUserNotificationCenter.current().delegate === OffeneAppMitteilungen.shared)
         XCTAssertTrue(OffeneAppMitteilungen.zeigt(HeimErinnerung.mitteilungsID).contains(.banner))
