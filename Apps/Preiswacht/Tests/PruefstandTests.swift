@@ -455,7 +455,8 @@ final class PruefstandTests: XCTestCase {
         XCTAssertGreaterThan(ohne[1], 0)
     }
 
-    /// Die Beschriftung des ersten Preises steht nie auf einer höheren Stufe, und der heutige im Boden liegt genau unter seiner.
+    /// Alle Stufen sind gleich breit. Der erste Preis steht nie auf einer höheren Stufe, sondern dann beim Tag, und der heutige im Boden
+    /// hat rechts Platz für seine Beschriftung.
     func testStepPlacesKeepLabelsClear() {
         let preise: [Double] = [93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 79.4, 76.9]
         let platz: CGFloat = Stufenmass.platz(hoehe: 240, schild: 40, anteil: Stufenmass.anteil(preise, ziel: 75))
@@ -466,14 +467,18 @@ final class PruefstandTests: XCTestCase {
         for innen in [CGFloat(335), 353] {
             let lage = Stufenlage(hoehen: h, innen: innen, seite: 82, schild: 62).plaetze
             XCTAssertEqual(lage.count, 8)
-            XCTAssertEqual(lage[0].breite, 62)
+            XCTAssertEqual(Set(lage.map(\.breite)).count, 1)
+            XCTAssertTrue(Stufenlage(hoehen: h, innen: innen, seite: 82, schild: 62).verdeckt, "die zweite Stufe ist höher")
             XCTAssertEqual(lage[7].x + lage[7].breite, innen - 82 - Stufenlage.abstand, accuracy: 0.01)
             XCTAssertGreaterThan(lage[7].breite, 14)
         }
         let treffer = Stufenlage(hoehen: [100, 79, 63, 36, 10, 0], innen: 353, seite: 50, schild: 62).plaetze
-        XCTAssertEqual(treffer[5], Stufenlage.Platz(x: 303, breite: 50))
-        XCTAssertEqual(treffer[0].breite, treffer[4].breite, accuracy: 0.01, "fällt der Preis, sind alle gleich breit")
-        XCTAssertEqual(treffer[4].x + treffer[4].breite, 293, accuracy: 0.01)
+        XCTAssertEqual(Set(treffer.map(\.breite)).count, 1, "auch der heutige ist so breit wie die anderen")
+        XCTAssertEqual(treffer[5].x + treffer[5].breite, 353, accuracy: 0.01)
+        let breit = Stufenlage(hoehen: [100, 79, 63, 36, 10, 0], innen: 353, seite: 120, schild: 62)
+        XCTAssertEqual(breit.plaetze[5].x + 120, 353, accuracy: 0.01, "eine breite Beschriftung passt rechts noch ganz hinein")
+        XCTAssertFalse(breit.verdeckt, "fällt der Preis, steht der erste über seiner Stufe")
+        XCTAssertEqual(Stufenlage(hoehen: [100], innen: 353, seite: 82, schild: 0).plaetze.first?.breite ?? 0, 261, accuracy: 0.01)
     }
 
     /// Der Knopf nennt den Preis nur mit dem Laden, zu dem er führt.
@@ -536,9 +541,10 @@ final class PruefstandTests: XCTestCase {
         func bild(_ sichtbar: CGFloat, _ zeilen: [CGFloat]) -> CGFloat {
             Stufenmass.bild(sichtbar: sichtbar, fest: 200, zeilen: zeilen, mindestens: 110, hoechstens: 360)
         }
-        XCTAssertEqual(bild(600, [60, 60, 60, 30]), 190)
+        XCTAssertEqual(bild(600, [60, 60, 60, 30]), 142.5, accuracy: 0.01, "alles passt: ein Viertel bleibt weiß")
+        XCTAssertEqual(bild(550, [60, 60, 60, 30]), 130, "aber nie so niedrig, dass die Stufen verschwimmen")
         XCTAssertEqual(bild(500, [60, 60, 60, 30]), 120, "die letzte beginnt erst unter dem Rand")
-        XCTAssertEqual(bild(900, []), 360)
+        XCTAssertEqual(bild(900, []), 270, accuracy: 0.01)
         XCTAssertEqual(bild(250, [60]), 110)
     }
 

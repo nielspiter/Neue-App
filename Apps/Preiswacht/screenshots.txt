@@ -219,6 +219,7 @@ probe-91-klein-wache-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES 
 03-wache-neu-klein-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold -app.language pl
 03-wache-neu-klein-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-wache-neu-viele-preise-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe viele -lookVariant bold
+03-wache-neu-viele-preise-klein-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe viele -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 04-wache-treffer-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -lookVariant bold
 07-wache-mit-problemen-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES -lookVariant bold
 19-langer-name-wache-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES -lookVariant bold
