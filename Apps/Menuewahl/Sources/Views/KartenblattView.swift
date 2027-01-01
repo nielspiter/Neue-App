@@ -27,16 +27,16 @@ struct Kartenmasse: Equatable {
     let innen: CGFloat
     let teller: CGFloat
     let name: CGFloat
-    /// Luft rechts vom Teller bis zum Kartenrand; negativ steht er ein Stück über die Karte hinaus auf dem Tuch.
-    var rechts: CGFloat = 10
+    /// Luft über und unter dem Gericht.
+    var luft: CGFloat = 8
     /// Höhe der Zeile „Besuch ansehen“. Die ganze Karte ist der Knopf, auf dem SE darf die Zeile deshalb flacher sein.
     var fuss: CGFloat = 44
 
-    /// Ohne Besuch fehlen „Besuch ansehen“ und die Zeile zum vorigen Besuch: Der Teller nimmt den Platz.
+    /// Ohne Besuch fehlen „Besuch ansehen“ und die Zeile zum vorigen Besuch: Teller und Karte nehmen den Platz.
     static func beispiel(hoehe: CGFloat) -> Kartenmasse {
-        if hoehe < 750 { return Kartenmasse(seite: 24, oben: 18, innen: 16, teller: 134, name: 22, rechts: -10) }
-        if hoehe < 880 { return Kartenmasse(seite: 26, oben: 22, innen: 20, teller: 170, name: 24, rechts: -12) }
-        return Kartenmasse(seite: 26, oben: 32, innen: 20, teller: 200, name: 25, rechts: -12)
+        if hoehe < 750 { return Kartenmasse(seite: 22, oben: 18, innen: 16, teller: 122, name: 22, luft: 12) }
+        if hoehe < 880 { return Kartenmasse(seite: 22, oben: 22, innen: 20, teller: 130, name: 23, luft: 16) }
+        return Kartenmasse(seite: 26, oben: 30, innen: 20, teller: 160, name: 24, luft: 22)
     }
 
     static func fuer(hoehe: CGFloat) -> Kartenmasse {
@@ -105,7 +105,7 @@ struct KartenblattView: View {
     private var textbreite: CGFloat {
         let innen: CGFloat = kartenbreite - 2 * masse.innen
         guard blatt.bild != nil else { return innen }
-        return kartenbreite - masse.innen - Self.bildrand - masse.teller - masse.rechts
+        return kartenbreite - masse.innen - masse.teller - 2 * Self.bildrand
     }
 
     var body: some View {
@@ -189,9 +189,7 @@ struct KartenblattView: View {
             }
         }
         .padding(.leading, masse.innen)
-        .padding(.vertical, blatt.bild == nil ? 14 : 8)
-        // Ein überstehender Teller darf die Karte nicht breiter machen.
-        .frame(width: kartenbreite, alignment: .leading)
+        .padding(.vertical, blatt.bild == nil ? max(14, masse.luft) : masse.luft)
     }
 
     private var angaben: some View {
@@ -204,7 +202,7 @@ struct KartenblattView: View {
                 .tracking(-0.012 * groesse)
                 .foregroundStyle(Farbe.schwarz)
             if let original = blatt.original {
-                Text(original).font(.subheadline).foregroundStyle(Farbe.kartengrau)
+                Text(original).font(originalschrift(original)).foregroundStyle(Farbe.kartengrau)
             }
             if let nachfrage = blatt.nachfrage {
                 satz(nachfrage, zeichen: "exclamationmark.triangle", gewicht: .semibold).padding(.top, 5)
@@ -217,6 +215,12 @@ struct KartenblattView: View {
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Beim Beispiel bleibt der Name im Original in einer Zeile, notfalls etwas kleiner. Gemessen wird halbfett, also mit etwas Luft.
+    private func originalschrift(_ original: String) -> Font {
+        guard blatt.istBeispiel else { return .subheadline }
+        return .system(size: Zeilenmass.groesse([original], wunsch: 15 * mass, breite: textbreite * 0.98, kleinste: 12))
     }
 
     /// Nachfrage oder Urteil: nie gekürzt, und so groß, dass kein Wort bricht.

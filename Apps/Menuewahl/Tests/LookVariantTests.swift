@@ -137,21 +137,21 @@ final class LookVariantTests: XCTestCase {
             XCTAssertLessThanOrEqual(titel + karte + 2 * masse.oben + unten + 45 + davor, platz, "\(geraet.hoehe)")
 
             let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
-            let blatt: CGFloat = kopf(beispiel) + 6 + beispiel.teller + 16
+            let blatt: CGFloat = kopf(beispiel) + beispiel.teller + 2 * beispiel.luft
             XCTAssertLessThanOrEqual(titel + blatt + 2 * beispiel.oben + unten + 22, platz, "Beispiel \(geraet.hoehe)")
         }
     }
 
     private func kopf(_ masse: Kartenmasse) -> CGFloat { masse.innen * 0.7 + 22 + 1 + 20 + 8 + 1 }
 
-    /// Ohne Besuch ist der Teller deutlich größer, er bleibt im Bild, und daneben ist Platz für den Namen.
-    func testExamplePlateIsLargerAndStaysOnTheScreen() {
+    /// Ohne Besuch ist der Teller größer, und daneben passt der Name im Original in eine gut lesbare Zeile.
+    func testExamplePlateIsLargerAndTheOriginalNameFits() {
         for (breite, hoehe) in [(CGFloat(375), CGFloat(667)), (375, 812), (390, 844), (402, 874), (420, 912), (440, 956)] {
             let masse = Kartenmasse.beispiel(hoehe: hoehe)
-            XCTAssertGreaterThan(masse.teller, Kartenmasse.fuer(hoehe: hoehe).teller * 1.2)
-            XCTAssertGreaterThan(masse.seite + masse.rechts, 8, "\(hoehe)")
-            let text: CGFloat = breite - 2 * masse.seite - masse.innen - 10 - masse.teller - masse.rechts
-            XCTAssertGreaterThan(text, 125, "\(hoehe)")
+            XCTAssertGreaterThan(masse.teller, Kartenmasse.fuer(hoehe: hoehe).teller)
+            let text: CGFloat = breite - 2 * masse.seite - masse.innen - masse.teller - 20
+            let schrift: CGFloat = Zeilenmass.groesse(["Cavolo riccio con uova"], wunsch: 15, breite: text * 0.98)
+            XCTAssertGreaterThanOrEqual(schrift, 13, "\(hoehe)")
         }
     }
 
