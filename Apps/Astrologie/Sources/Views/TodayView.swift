@@ -123,8 +123,7 @@ struct TodayView: View {
             firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: false)
         }
         VStack(alignment: .leading, spacing: 0) {
-            if big { proofRow(reading, natal: natal).padding(.top, 20) }
-            if big { newTips(reading, isCompact: false).padding(.top, 14) }
+            if big { tipsBlock(reading, natal: natal, isCompact: false).padding(.top, 20) }
             if !showsDiaryFirst { DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24) }
             outlook(natal: natal, now: now).padding(.top, showsDiaryFirst ? 26 : 16)
             transits(reading, natal: natal)
@@ -145,19 +144,15 @@ struct TodayView: View {
         .padding(.top, 8)
     }
 
-    /// Grund, Tipps, Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
+    /// Ein Satz, Tipps mit der Zeile zum Warum, Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
     private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool, hasPicture: Bool) -> some View {
         // Am ruhigen Tag steht der Grund schon im Bild; er steht nicht zweimal da.
         let isTold: Bool = hasPicture && reading.lead == nil
         return VStack(alignment: .leading, spacing: 0) {
-            if !isTold { advice(reading, natal: natal, isCompact: isCompact).padding(.top, isCompact ? 6 : 10) }
-            if !big {
-                if !isTold { Hairline().padding(.top, isCompact ? 4 : 6) }
-                newTips(reading, isCompact: isCompact).padding(.top, isTold ? (isCompact ? 2 : 6) : 0)
-                if isTold { moreTipsRow(isCompact: isCompact) }
-            }
-            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, big && isTold ? 18 : (isCompact ? 4 : 8))
-            protection.padding(.top, isCompact ? 8 : 12)
+            if !isTold { daySentence(reading, isCompact: isCompact).padding(.top, isCompact ? 6 : 14) }
+            if !big { tipsBlock(reading, natal: natal, isCompact: isCompact).padding(.top, isCompact ? 2 : 6) }
+            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, big ? 18 : (isCompact ? 2 : 8))
+            protection.padding(.top, isCompact ? 6 : 12)
         }
         .padding(.horizontal, Ink.gutter)
     }
@@ -180,45 +175,52 @@ struct TodayView: View {
         }
     }
 
-    /// „Gut für Ausdauer“ und in einem Satz, aus welcher Stellung das kommt; auf dem kleinsten iPhone in einem Absatz. An Tagen ohne
-    /// Winkel steht das hier nur, wenn es kein Bild gibt.
-    @ViewBuilder private func advice(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool) -> some View {
-        if let lead = reading.lead {
-            Button { show(lead, natal: natal, reference: reading.reference, tips: reading) } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        let advice: String = TransitText.bridge(lead).advice.firstUpper
-                        let why: String = TransitText.stageReason(lead)
-                        if isCompact, !big {
-                            (Text(advice + ". ").fontWeight(.semibold) + Text(why)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
-                        } else {
-                            Text(advice).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                            Text(why).font(InkFont.text(15)).foregroundStyle(Ink.ink)
-                            // Bei großer Schrift steht „So gerechnet“ unter dem Knopf.
-                            if !big { Text(T("today.whyall")).font(InkFont.text(15)).foregroundStyle(Ink.mute) }
-                        }
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if !big { RowArrow() }
+    /// „Mond günstig zu Saturn: **gut für Ausdauer**“. An Tagen ohne Winkel steht hier das, aber nur, wenn es kein Bild gibt.
+    private func daySentence(_ reading: DailyReading, isCompact: Bool) -> some View {
+        let sentence: AttributedString = reading.lead.map { TransitText.daySentence($0) } ?? AttributedString(TransitText.because(reading))
+        return Text(sentence)
+            .font(InkFont.text(isCompact ? 16 : 17))
+            .foregroundStyle(Ink.ink)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Die zwei Tipps und ganz am Ende die Zeile, die weiterführt: zum Warum und allen Tipps, am ruhigen Tag nur zu mehr Tipps.
+    private func tipsBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool) -> some View {
+        let isQuiet: Bool = reading.lead == nil
+        return VStack(alignment: .leading, spacing: 0) {
+            DayTips(reading: reading, limit: isQuiet && showAllHints ? 3 : 1, isTight: isCompact, isClear: true)
+            Hairline()
+            if let lead = reading.lead {
+                linkRow(T("today.whyall"), arrow: "chevron.right", isCompact: isCompact) {
+                    show(lead, natal: natal, reference: reading.reference, tips: reading)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                .accessibilityHint(T("proof.open"))
+            } else {
+                linkRow(T(showAllHints ? "today.less" : "today.more"), arrow: showAllHints ? "chevron.up" : "chevron.down", isCompact: isCompact) {
+                    withAnimation(ease) { showAllHints.toggle() }
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(T("proof.open"))
-        } else {
-            reason(reading, natal: natal)
         }
     }
 
-    @ViewBuilder private func newTips(_ reading: DailyReading, isCompact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            DayTips(reading: reading, limit: showAllHints ? 3 : 1, isTight: isCompact)
-            if big, reading.lead == nil { moreTips }
+    /// Lesbare Zeile mit Pfeil; auf dem SE flacher, die Tippfläche bleibt 44 Punkt hoch.
+    private func linkRow(_ title: String, arrow: String, isCompact: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title)
+                    .font(InkFont.text(isCompact ? 16 : 17, weight: .medium))
+                    .foregroundStyle(Ink.midnight)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                RowArrow(systemImage: arrow)
+            }
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 38 : 46, alignment: .leading)
+            .contentShape(Rectangle().inset(by: isCompact ? -3 : 0))
         }
+        .buttonStyle(.plain)
     }
 
     private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date, tips: DailyReading? = nil) {
@@ -343,20 +345,6 @@ struct TodayView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    /// Ruhiger Tag mit Bild: unter den Tipps, in ihrer Spalte.
-    private func moreTipsRow(isCompact: Bool) -> some View {
-        Button {
-            withAnimation(ease) { showAllHints.toggle() }
-        } label: {
-            Text(T(showAllHints ? "today.less" : "today.more")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-                .fixedSize()
-                .frame(minHeight: isCompact ? 30 : 36)
-                .contentShape(Rectangle().inset(by: -5))
-        }
-        .buttonStyle(.plain)
-        .padding(.leading, TodayRoom.tipLabel + 12)
     }
 
     // MARK: Teilen
@@ -523,6 +511,8 @@ struct DayTips: View {
     let limit: Int
     /// iPhone SE, neue Gestaltung: etwas engere Zeilen.
     var isTight = false
+    /// Neue Gestaltung: größere Schrift, und ein Zeichen vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
+    var isClear = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var openHint: String?
@@ -531,24 +521,63 @@ struct DayTips: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            hintRow(title: T("today.do"), hints: reading.dos)
+            hintRow(title: T("today.do"), symbol: "checkmark.circle.fill", hints: reading.dos)
             if !big { Hairline() }
-            hintRow(title: T("today.dont"), hints: reading.donts)
+            hintRow(title: T("today.dont"), symbol: "xmark.circle", hints: reading.donts)
         }
     }
 
-    private func hintRow(title: String, hints: [DailyHint]) -> some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+    /// Schrift der Tipps.
+    private var tipSize: CGFloat {
+        if big { return 17 }
+        return isClear ? (isTight ? 16 : 17) : 15
+    }
+
+    /// In der neuen Gestaltung ist die Spalte so breit wie das längere der beiden Wörter samt Zeichen; der Tipp bekommt den Rest.
+    private var labelWidth: CGFloat? {
+        if big { return nil }
+        return isClear ? TodayRoom.tipLabelWidth([T("today.do"), T("today.dont")]) : TodayRoom.tipLabel
+    }
+
+    @ViewBuilder private func label(_ title: String, symbol: String) -> some View {
+        if isClear {
+            HStack(alignment: .firstTextBaseline, spacing: TodayRoom.tipSymbolGap) {
+                Image(systemName: symbol)
+                    .foregroundStyle(Ink.midnight)
+                    .frame(width: TodayRoom.tipSymbol)
+                    .accessibilityHidden(true)
+                Text(title)
+            }
+        } else {
+            Text(title)
+        }
+    }
+
+    private func hintRow(title: String, symbol: String, hints: [DailyHint]) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: isClear ? 10 : 12))
         return layout {
-            Text(title).font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
+            label(title, symbol: symbol)
+                .font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: big ? nil : TodayRoom.tipLabel, alignment: .leading)
+                .frame(width: labelWidth, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(hints.prefix(limit)) { hint in hintLine(hint) }
             }
         }
-        .padding(.vertical, isTight ? 4 : 6)
+        .padding(.vertical, isTight ? 3 : 6)
+    }
+
+    /// Auf dem SE in einer Zeile, wenn es geht; sonst eine Spur kleiner und umbrochen, nie gekürzt.
+    @ViewBuilder private func tipText(_ text: String) -> some View {
+        if isTight, !big {
+            ViewThatFits(in: .horizontal) {
+                Text(text).font(InkFont.text(tipSize)).lineLimit(1)
+                Text(text).font(InkFont.text(15))
+            }
+        } else {
+            Text(text).font(InkFont.text(tipSize))
+        }
     }
 
     /// Ein Tipp; Antippen zeigt, aus welchem Winkel er kommt.
@@ -557,7 +586,7 @@ struct DayTips: View {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { openHint = openHint == hint.key ? nil : hint.key }
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(T(hint.key)).font(InkFont.text(big ? 17 : 15)).foregroundStyle(Ink.ink)
+                tipText(T(hint.key)).foregroundStyle(Ink.ink)
                 if openHint == hint.key {
                     Text(hint.hit.map { TransitText.plain($0) + " " + TransitText.term($0.kind) + "." } ?? T("why.generic"))
                         .font(InkFont.small()).foregroundStyle(Ink.mute)

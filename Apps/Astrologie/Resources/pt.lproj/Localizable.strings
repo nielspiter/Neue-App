@@ -296,11 +296,11 @@
 "do.uranus" = "Mudar um hábito";
 "do.venus" = "Fazer alguém feliz";
 "dome.year" = "Posição em %@";
-"dont.generic.1" = "Rolar a tela sem fim à noite";
+"dont.generic.1" = "Passar horas no celular à noite";
 "dont.generic.2" = "Comparar-se com os outros";
 "dont.generic.3" = "Compromissos demais";
 "dont.generic.4" = "Reaquecer velhas discussões";
-"dont.generic.5" = "Pular refeições";
+"dont.generic.5" = "Comer com pressa";
 "dont.generic.6" = "Querer fazer tudo com perfeição";
 "dont.jupiter" = "Prometer demais";
 "dont.mars" = "Querer ganhar uma discussão";
@@ -540,7 +540,6 @@
 "stage.atbirth" = "no seu nascimento";
 "stage.quiet" = "Lua tranquila";
 "stage.quiet.why" = "Hoje ela não encontra nenhum dos planetas do seu nascimento.";
-"stage.same.why" = "Hoje %1$@ está onde %2$@ estava no seu nascimento.";
 "stage.tense" = "tenso";
 "stage.today" = "%@ hoje";
 "stage.you" = "Você";

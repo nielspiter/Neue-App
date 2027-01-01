@@ -70,11 +70,10 @@ enum TransitText {
         return plain(lead) + " " + T("stands.\(lead.natal.rawValue)")
     }
 
-    /// Nur die Stellung, ohne „Er steht für …“: Das Thema steht auf der Seite schon davor. „Gleiche Stelle“ wird ausgeschrieben:
-    /// „Der Mond steht heute dort, wo bei deiner Geburt Mars stand.“
-    static func stageReason(_ hit: TransitHit) -> String {
-        guard hit.kind == .conjunction else { return plain(hit) }
-        return T("stage.same.why", T("the.\(hit.transiting.rawValue)"), T("the.\(hit.natal.rawValue)")).firstUpper
+    /// Der eine Satz unter dem Bild von „Heute“ (neue Gestaltung), die Aussage fett: „Mond günstig zu Saturn: **gut für Ausdauer**“.
+    static func daySentence(_ hit: TransitHit) -> AttributedString {
+        let parts = bridge(hit)
+        return T("bridge.fmt", parts.angle, "**" + parts.advice + "**").markdown
     }
 
     /// Die leise Zeile darunter: „Trigon, 120°, genau um 19:11“; ohne Geburtszeit wäre die Minute geraten, dann nur „heute“.

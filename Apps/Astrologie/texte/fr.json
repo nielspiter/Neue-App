@@ -64,11 +64,11 @@
  "dont.uranus": "Tout chambouler d’un coup",
  "dont.neptune": "Les promesses floues",
  "dont.pluto": "Les jeux de pouvoir",
- "dont.generic.1": "Scroller sans fin le soir",
+ "dont.generic.1": "Scroller des heures le soir",
  "dont.generic.2": "Te comparer aux autres",
  "dont.generic.3": "Trop de rendez-vous",
  "dont.generic.4": "Ressasser de vieilles disputes",
- "dont.generic.5": "Sauter des repas",
+ "dont.generic.5": "Manger à la va-vite",
  "dont.generic.6": "Vouloir tout faire parfaitement",
  "body.sun": "Soleil",
  "body.moon": "Lune",
@@ -645,6 +645,5 @@
  "stage.quiet.why": "Elle ne rencontre aujourd’hui aucune de tes planètes de naissance.",
  "stage.you": "Toi",
  "stage.atbirth": "à ta naissance",
- "stage.same.why": "Aujourd’hui, %1$@ est là où était %2$@ à ta naissance.",
  "today.whyall": "Pourquoi, et tous les conseils du jour"
 }

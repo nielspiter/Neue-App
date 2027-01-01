@@ -703,6 +703,17 @@ struct TodayRoom {
     var isCompact: Bool { viewport < 640 }
     /// Breite der Spalte „Eher tun“, „Eher lassen“ (`DayTips`).
     static var tipLabel: CGFloat { min(150, 98 * InkFont.scaled(15) / 15) }
+    /// Zeichen vor „Eher tun“ und „Eher lassen“ und sein Abstand zum Wort.
+    static var tipSymbol: CGFloat { (20 * InkFont.scaled(15) / 15).rounded(.up) }
+    static let tipSymbolGap: CGFloat = 6
+
+    /// Breite der Spalte mit Zeichen: nur so breit wie das längere Wort, mit 2 % Luft.
+    static func tipLabelWidth(_ words: [String]) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: InkFont.scaled(15), weight: .semibold)
+        let widths: [CGFloat] = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+        let widest: CGFloat = widths.max() ?? 0
+        return (tipSymbol + tipSymbolGap + widest * 1.02).rounded(.up) + 1
+    }
 
     /// Kleiner wird das Bild nie; dann rollt die Seite.
     var least: CGFloat { isBig ? ideal : 170 }

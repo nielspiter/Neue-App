@@ -109,14 +109,73 @@ final class StageTests: XCTestCase {
                 let word = try XCTUnwrap(words.word)
                 let hit = TransitHit(transiting: .moon, natal: .mercury, kind: kind, exactness: 0, weight: 1)
                 let origin = try XCTUnwrap(words.origin)
-                for shown in [words.you, words.sky, words.birth, origin, word, TransitText.stageReason(hit), words.spoken] {
+                for shown in [words.you, words.sky, words.birth, origin, word, String(TransitText.daySentence(hit).characters), words.spoken] {
                     XCTAssertFalse(shown.isEmpty || shown.contains("%") || shown.contains("°"), "\(option.id): \(shown)")
-                    XCTAssertFalse(["stage.", "plain.", "body.", "word."].contains { shown.hasPrefix($0) }, "\(option.id): \(shown)")
+                    XCTAssertFalse(["stage.", "bridge.", "body.", "word."].contains { shown.hasPrefix($0) }, "\(option.id): \(shown)")
                 }
             }
-            let same = TransitText.stageReason(TransitHit(transiting: .moon, natal: .mars, kind: .conjunction, exactness: 0, weight: 1))
-            XCTAssertFalse(same.contains("%") || same.contains("stage."), "\(option.id): \(same)")
             XCTAssertNotEqual(StageWords.word(.trine), StageWords.word(.square), option.id)
+        }
+    }
+
+    /// Unter dem Bild steht ein Satz, und nur die Aussage darin ist fett, in jeder Sprache und bei jeder Stelle.
+    func testOneSentenceWithTheAdviceInBold() {
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            for natal in DailyReading.bodies {
+                for kind in kinds + [.conjunction] {
+                    let hit = TransitHit(transiting: .moon, natal: natal, kind: kind, exactness: 0, weight: 1)
+                    let sentence = TransitText.daySentence(hit)
+                    let parts = TransitText.bridge(hit)
+                    let strong: String = sentence.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+                        .map { String(sentence[$0.range].characters) }.joined()
+                    XCTAssertEqual(strong, parts.advice, "\(option.id) \(natal) \(kind)")
+                    XCTAssertEqual(String(sentence.characters), T("bridge.fmt", parts.angle, parts.advice), option.id)
+                }
+            }
+        }
+    }
+
+    /// Hinter „Eher lassen“ steht nie selbst eine Verneinung („Eher lassen: Mahlzeiten auslassen“).
+    func testThingsToLeaveAreNotNegatedTwice() {
+        let words: [String: [String]] = [
+            "de": ["nicht", "kein", "ohne", "auslassen", "endlos", "unklar", "nie"],
+            "en": ["not ", "no ", "without", "skip", "endless", "never"],
+            "fr": ["ne ", "pas ", "sans", "sauter", "jamais"],
+            "es": ["no ", "sin ", "salta", "nunca"],
+            "it": ["non ", "senza", "saltare", "mai "],
+            "pt": ["não", "sem ", "pular", "nunca"],
+            "nl": ["niet", "geen", "zonder", "overslaan", "eindeloos", "nooit"],
+            "pl": ["nie", "bez ", "pomija", "nigdy"]
+        ]
+        let keys: [String] = DailyReading.bodies.map { "dont.\($0.rawValue)" } + (1...6).map { "dont.generic.\($0)" }
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            for key in keys {
+                let tip: String = T(key).lowercased()
+                XCTAssertNotEqual(tip, key, option.id)
+                for word in words[option.id] ?? [] {
+                    XCTAssertFalse(tip.hasPrefix(word) || tip.contains(" " + word), "\(option.id): \(tip)")
+                }
+            }
+        }
+    }
+
+    /// Auf dem SE bleibt neben Zeichen und Wort in jeder Sprache genug Platz für den Tipp, und kein Wort darin bricht.
+    func testTipsHaveRoomBesideTheirLabel() {
+        let font = UIFont.systemFont(ofSize: InkFont.scaled(16))
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            let label: CGFloat = TodayRoom.tipLabelWidth([T("today.do"), T("today.dont")])
+            let room: CGFloat = 375 - 2 * Ink.gutter - label - 10
+            for body in DailyReading.bodies {
+                for key in ["do.\(body.rawValue)", "dont.\(body.rawValue)"] {
+                    for word in T(key).split(separator: " ") {
+                        let width: CGFloat = (String(word) as NSString).size(withAttributes: [.font: font]).width
+                        XCTAssertLessThan(width * 1.06, room, "\(option.id): \(word)")
+                    }
+                }
+            }
         }
     }
 

@@ -62,13 +62,13 @@
  "dont.jupiter": "Obiecywać za dużo",
  "dont.saturn": "Surowość wobec siebie",
  "dont.uranus": "Wywracać wszystko naraz",
- "dont.neptune": "Niejasne obietnice",
+ "dont.neptune": "Mgliste obietnice",
  "dont.pluto": "Gry o władzę",
- "dont.generic.1": "Niekończące się scrollowanie wieczorem",
+ "dont.generic.1": "Długie scrollowanie wieczorem",
  "dont.generic.2": "Porównywanie się z innymi",
  "dont.generic.3": "Za dużo spotkań",
  "dont.generic.4": "Odgrzewanie starych kłótni",
- "dont.generic.5": "Pomijanie posiłków",
+ "dont.generic.5": "Jedzenie w pośpiechu",
  "dont.generic.6": "Chcieć, żeby wszystko było idealne",
  "body.sun": "Słońce",
  "body.moon": "Księżyc",
@@ -645,6 +645,5 @@
  "stage.quiet.why": "Dziś nie spotyka żadnej z planet z chwili twoich narodzin.",
  "stage.you": "Ty",
  "stage.atbirth": "w chwili twoich narodzin",
- "stage.same.why": "%1$@ jest dziś tam, gdzie %2$@ w chwili twoich narodzin.",
  "today.whyall": "Dlaczego i wszystkie wskazówki na dziś"
 }

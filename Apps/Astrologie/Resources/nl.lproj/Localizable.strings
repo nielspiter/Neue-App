@@ -296,11 +296,11 @@
 "do.uranus" = "Een gewoonte veranderen";
 "do.venus" = "Iemand blij maken";
 "dome.year" = "Stand van %@";
-"dont.generic.1" = "Eindeloos scrollen 's avonds";
+"dont.generic.1" = "Urenlang scrollen 's avonds";
 "dont.generic.2" = "Jezelf met anderen vergelijken";
 "dont.generic.3" = "Te veel afspraken";
 "dont.generic.4" = "Oude discussies opwarmen";
-"dont.generic.5" = "Maaltijden overslaan";
+"dont.generic.5" = "Gehaast eten";
 "dont.generic.6" = "Alles perfect willen doen";
 "dont.jupiter" = "Te veel beloven";
 "dont.mars" = "Een ruzie willen winnen";
@@ -540,7 +540,6 @@
 "stage.atbirth" = "bij je geboorte";
 "stage.quiet" = "Rustige maan";
 "stage.quiet.why" = "Hij raakt vandaag geen van je geboorteplaneten.";
-"stage.same.why" = "%1$@ staat vandaag waar %2$@ stond bij je geboorte.";
 "stage.tense" = "gespannen";
 "stage.today" = "%@ vandaag";
 "stage.you" = "Jij";

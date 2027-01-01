@@ -64,11 +64,11 @@
  "dont.uranus": "Virar tudo de cabeça para baixo de uma vez",
  "dont.neptune": "Compromissos vagos",
  "dont.pluto": "Jogos de poder",
- "dont.generic.1": "Rolar a tela sem fim à noite",
+ "dont.generic.1": "Passar horas no celular à noite",
  "dont.generic.2": "Comparar-se com os outros",
  "dont.generic.3": "Compromissos demais",
  "dont.generic.4": "Reaquecer velhas discussões",
- "dont.generic.5": "Pular refeições",
+ "dont.generic.5": "Comer com pressa",
  "dont.generic.6": "Querer fazer tudo com perfeição",
  "body.sun": "Sol",
  "body.moon": "Lua",
@@ -645,6 +645,5 @@
  "stage.quiet.why": "Hoje ela não encontra nenhum dos planetas do seu nascimento.",
  "stage.you": "Você",
  "stage.atbirth": "no seu nascimento",
- "stage.same.why": "Hoje %1$@ está onde %2$@ estava no seu nascimento.",
  "today.whyall": "Por quê, e todas as dicas de hoje"
 }
