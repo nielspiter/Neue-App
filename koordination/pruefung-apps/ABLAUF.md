@@ -601,7 +601,7 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Strenge Noten (zwei Prüfer):** LimitBell 7,2, Rondaro 7,3, VentoMap 7,25, Folenda 7,25, Quedo 7,6, Habgut 6,75.
 - **Danach umgebaut, noch im Test (Runde 110):** Habgut vergleicht mit zwei großen Bildern statt zwei winzigen; LimitBell hat gleich breite Balken und die Tage darunter; Quedo nimmt die Namen aus dem Diagramm, ein Punkt verbindet Tag und Eintrag; VentoMap zeigt unpassende Sitze nur noch als kleines Kreuz, solange einer passt.
 
-## Nachtrag 1.1.2027, 21:30 Uhr Wien: unabhängige Nachprüfung am Programmtext
+## Nachtrag 1.1.2027, 21 Uhr Wien: unabhängige Nachprüfung am Programmtext
 - **Verfahren:** frischer Prüfer je zwei Apps, der nicht mitgebaut hat; er versucht die Korrekturen vom 31.12. und 1.1. zu widerlegen und liest Hauptfunktion, Löschen und Kauf nach. 30 von 59 Apps sind durch: die zehn wichtigsten, dazu Boerse, Restitu, Zyklus, Ketoblick, Spurenfrei, Menuewahl, Nachgefragt, Hausakte, Monatsrest, Pendelplan, Gruenteller, Zutatenklar, Bauchgefuehl, Rezeptheft, Blattkunde, Pfotencheck, Briefklar, Wegbuch, Haarbild, Autolupe.
 - **Nicht bestanden und behoben (Test läuft, Zweige claude/pruef2-<app>):** Tabelle nach Region trennte in der Schweiz falsch (21 Apps; Excel nimmt dort trotz Dezimalpunkt das Semikolon) und ließ „1,50“ bei Region USA stehen. Fangbuch: beschädigte Sicherung bekam die falsche Meldung. Zutatenklar: unbekannte E-Nummer in „Salz (E630)“ galt als passend.
 - **Ältere Fehler, dabei gefunden und behoben:**
@@ -611,3 +611,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
   - Klein: Haarbild, Wegbuch, Fangbuch (gelöschter Fang beim Wetterladen), Boerse (Hinweis, dass Aktienverluste steuerlich nur gegen Aktiengewinne zählen).
 - **Lehre für neue Apps:** Aufgezählte Eingaben immer auch an „und/oder“, „/“, „&“ trennen. Erklärt ein Wörterbuch nur einen Teil einer Eingabe, den Wortlaut stehen lassen. Jede App braucht einen Mitteilungs-Delegaten.
 - **Nicht geändert:** Monatsrest setzt beim Löschen aller Daten auch den Zähler der Gratis-Bons zurück (klein, so belassen: Löschen heißt alles löschen).
+
+## Nachtrag 1.1.2027, 22 Uhr Wien
+- **Unabhängige Nachprüfung am Programmtext jetzt für alle 59 Apps.** Insgesamt drei ernste Fehler (Menuewahl, Gruenteller, Preiswacht) und rund 25 mittlere und kleine, alle behoben, Tests laufen (Runden 110 bis 115).
+  - Hoch, Preiswacht: Verschwand eine Ausführung aus dem Shop, verglich die App still eine andere. Jetzt fragt sie nach der Ausführung und stellt keine Währung still um.
+- **Testversionen:** Am 1.1. haben alle 59 Apps eine neue interne Testversion bekommen.
+- **Blindvergleich (drei Prüfer):** gewonnen Habgut 3:0, Aspekta 3:0 (zwei Zustände), Menuewahl mit Besuch 3:0, VentoMap auf dem kleinen iPhone 3:0. Quedo 2:1. Verloren: LimitBell mit den Tagen im gelben Band (0:3, zurückgenommen; die gleich breiten Balken bleiben), Menuewahl leer (1:2, Teller ragte aus der Karte), VentoMap auf dem großen iPhone (1:2, Namen fehlten). Alle drei nachgebessert.
+- **Lehre:** Wert und Datum gehören an denselben Ort. Nur weglassen, was auch wirklich keinen Platz hat: Auf dem großen iPhone wirkt eine Lücke wie ein Fehler, auf dem kleinen ist sie ruhiger.
+- **Strenge Noten (zwei Prüfer):** Quedo 7,55, Menuewahl 6,95, Aspekta 6,65. Habgut 5,65, aber nur für die Seite mit der Doppelfrage, zwei Bilder zeigten fast dasselbe Foto; die App-Note bleibt bis zur nächsten vollen Prüfung 6,75.
+- **Danach umgebaut, noch ohne Fotos:** Aspekta mit Himmelsbogen und einem ganzen Satz, Habgut mit eigener früherer Aufnahme, Menuewahl mit höher liegendem Kamera-Knopf.

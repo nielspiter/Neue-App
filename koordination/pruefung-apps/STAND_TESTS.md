@@ -25,8 +25,8 @@ Aus den Protokollen auf GitHub ausgelesen, nicht von Hand geschätzt. Uhrzeiten 
 | Habgut | 134 (01.1., 16:25) | f6af0cc62 | 15:19 | effbe9654, 67c3c90b8, b7ef94caa, d1bc03ac8 |
 | Haltungscheck | 319 (01.1., 16:39) | a41d4fe48 | 15:27 | 2a2f050f6, d570cbf5f, b3948bbfb |
 | Handfest | 310 (01.1., 16:57) | 59548bdbf | 14:09 | a3cc2b077, 87f325ee3 |
-| Hausakte | 226 (01.1., 19:02) | 8ec6bbb8f | nein | fec37f7c1, 0cb58ab23, 920615258 |
-| Hausrunde | 210 (01.1., 19:25) | 1c394abb2 | nein | 40936b6e8, b0576ab3f, b9599668f, 604c842fa |
+| Hausakte | 226 (01.1., 19:02) | 8ec6bbb8f | 20:45 | fec37f7c1, 0cb58ab23, 920615258 |
+| Hausrunde | 210 (01.1., 19:25) | 1c394abb2 | 20:58 | 40936b6e8, b0576ab3f, b9599668f, 604c842fa |
 | Heimtunnel | 296 (01.1., 17:42) | ea741fecd | 15:20 | 85adf7fab, 4afa2f03b, 57ef832ef |
 | JagdKarte | 233 (01.1., 16:07) | 80012abbf | 13:05 | 1452fdcfa, e9c099b4e, fee9865c9 |
 | Kartenwert | 244 (01.1., 19:37) | 98719b038 | 14:42 | ed0612904, 91fc2d00b, 8ac59fe77 |
@@ -46,7 +46,7 @@ Aus den Protokollen auf GitHub ausgelesen, nicht von Hand geschätzt. Uhrzeiten 
 | Preiswacht | 199 (01.1., 14:44) | 87501ef97 | 15:25 | e75af274b, 170f3d1a8 |
 | Pulsbuch | 176 (01.1., 18:09) | 241f6541d | 15:24 | 656562283, bce71ba85, 92c93b626, 8a2998cce |
 | Rasenrat | 151 (01.1., 17:21) | 29bbd1468 | 14:52 | 1745c9a3c, 6da460080 |
-| Restitu | 213 (01.1., 18:23) | cfa2c143c | nein | e1baf161a, 4d7950451 |
+| Restitu | 213 (01.1., 18:23) | cfa2c143c | 21:07 | e1baf161a, 4d7950451 |
 | Restlos | siehe unten | pruef2: cfed95867 | 12:47 | – |
 | Rezeptheft | 244 (01.1., 14:52) | c9c046c68 | 13:34 | b79c20fb1, f6a0cc19f |
 | Rotstift | 217 (01.1., 17:49) | 21d2cc35f | 13:50 | a1d22f1c9 |
@@ -58,7 +58,7 @@ Aus den Protokollen auf GitHub ausgelesen, nicht von Hand geschätzt. Uhrzeiten 
 | Verabredet | 168 (01.1., 15:43) | 333bbcd42 | 13:13 | 51bf21b6c, 4397d6762 |
 | Vorfahrt | 118 (01.1., 16:22) | 20a41c72f | 13:18 | 455fe298a, bbee9b790 |
 | Wandklar | 167 (01.1., 19:17) | 5d951a233 | 12:53 | f0031b0ae, 349ffafd5 |
-| Wegbuch | 235 (01.1., 17:19) | 8dd1ce90d | nein | e573739d1, 50e2e1454 |
+| Wegbuch | 235 (01.1., 17:19) | 8dd1ce90d | 21:05 | e573739d1, 50e2e1454 |
 | Wiederwert | 1318 (01.1., 16:38) | 62546ebe9 | 12:48 | 7426807f7, 162677d8b, c23fbe5dc |
 | Wohnidee | 171 (01.1., 18:11) | dbf996d5a | 12:49 | 4863a7dd6, 4b2eada0b |
 | Wortfang | 149 (01.1., 16:07) | 3280b3a93 | 13:23 | 7e9bbb1f4, cf0cb42d8 |
@@ -70,3 +70,5 @@ Aus den Protokollen auf GitHub ausgelesen, nicht von Hand geschätzt. Uhrzeiten 
 **Berichtigung:** Heute sind 55 Testversionen hochgeladen, nicht 56. Hausakte und Wegbuch hatte GitHub vor dem Bau verworfen (kein Mac frei), Restitu wurde zuletzt am 31.12. hochgeladen. Alle drei sind um 20:25 Uhr neu angestoßen, Hausrunde um 20:15 Uhr.
 
 **Offen:** Zeilenweise hat auf dem App-Zweig den Stand vom 31.12. (185 Tests); die Korrekturen vom 1.1. liegen auf claude/pruef2-zeilenweise und werden gerade getestet. Spurenfrei und Restlos: Der gültige Stand liegt auf claude/pruef2-spurenfrei (1ac2cf09d, 373 Tests laut ABLAUF vom 1.1., Fehlersuche 3ce773290) und claude/pruef2-restlos (cfed95867, Fehlersuche f192a8d29), von dort kommen auch die Testversionen. Die Zweige -leitbild der beiden Apps sind eine ältere, getrennte Linie vom 26.12. und dürfen nicht hochgeladen werden. Zum heutigen Stand beider Apps läuft ein neuer Test (Runde 111).
+
+**Nachtrag 22 Uhr:** Auch Hausakte, Wegbuch, Restitu und Hausrunde sind durch. Damit haben am 1.1. alle 59 Apps eine neue interne Testversion bekommen. Seit 20:35 Uhr neu ohne Fehler getestet und übernommen: Menuewahl 156, Habgut 137, Astrologie 157, Haarbild 180, Zeilenweise 187 Tests. Handfest 313 Tests ohne Fehler.
