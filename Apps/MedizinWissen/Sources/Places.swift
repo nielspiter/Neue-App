@@ -400,7 +400,7 @@ enum PlaceSearch {
             let lines = await Task.detached(priority: .utility) { photo.map { SourceFinder.lines(in: $0) } }.value
             // Während der Suche kann das Skript gelöscht worden sein.
             guard !Task.isCancelled, !deck.isDeleted, deck.modelContext != nil else { return }
-            for card in open where card.sourcePhoto == number && !card.isDeleted && card.needsSearch { card.locate(in: lines) }
+            for card in open where !card.isGone && card.sourcePhoto == number && card.needsSearch { card.locate(in: lines) }
         }
         try? context.save()
     }

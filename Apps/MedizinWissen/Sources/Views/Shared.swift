@@ -86,7 +86,7 @@ struct SourceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
             .task {
-                if let deck = card.deck { await PlaceSearch.run(deck, in: context) }
+                if !card.isGone, let deck = card.deck { await PlaceSearch.run(deck, in: context) }
                 searched = true
             }
         }

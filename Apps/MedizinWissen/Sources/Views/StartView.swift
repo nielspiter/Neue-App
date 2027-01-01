@@ -288,7 +288,7 @@ struct StartView: View {
             }
             .padding(.bottom, 18)
             // Die Seite schon lesen: Nach einer falschen Antwort steht ihre Stelle gleich da.
-            .task(id: card.id) { if card.place != nil, let page = card.page { _ = await PageLines.of(page) } }
+            .task(id: card.id) { if !card.isGone, card.place != nil, let page = card.page { _ = await PageLines.of(page) } }
             // Einzelne Teile, damit `FoldStack` keine Antwort am unteren Knopf anschneidet.
             ForEach(card.options.indices, id: \.self) { i in boldOption(i, card, queue: queue) }
         } else {

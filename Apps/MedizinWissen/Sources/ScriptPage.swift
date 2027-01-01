@@ -14,7 +14,7 @@ extension Deck {
     /// Seite `number` zählt ab 1. Ob das Foto da ist, zeigt sich erst beim Laden: Alle Fotos nur zum Zählen zu lesen wäre langsam.
     func page(_ number: Int) -> PageRef {
         PageRef(key: "\(id.uuidString)-\(number)", load: { [weak self] in
-            guard let self, number >= 1, number <= self.photos.count else { return nil }
+            guard let self, !self.isGone, number >= 1, number <= self.photos.count else { return nil }
             return self.photos[number - 1]
         })
     }
