@@ -1,4 +1,6 @@
 import Foundation
+import CoreTransferable
+import UniformTypeIdentifiers
 
 /// Beispielflüge zum Ansehen (nur auf ausdrücklichen Tipp, immer als „Beispiel“ gekennzeichnet). Es gibt keine Suche darin:
 /// Die App hat keine Flugdaten-Quelle, also trägt der Nutzer Strecke und Zeiten selbst ein (Entscheidung 22.12.2026).
@@ -178,7 +180,7 @@ struct LogbookStats: Equatable {
     static func make(_ flights: [Flight], year: Int? = nil, now: Date = .now, calendar: Calendar = .app) -> LogbookStats {
         var s = LogbookStats()
         for f in Plan.flown(flights, now: now) {
-            if let year, calendar.component(.year, from: f.scheduledDeparture) != year { continue }
+            if let year, f.logYear(calendar) != year { continue }
             s.flights += 1
             s.km += f.distanceKm ?? 0
             s.minutes += f.durationMinutes
@@ -201,7 +203,11 @@ struct LogbookStats: Equatable {
             let c = cal.dateComponents([.year, .month, .day], from: f.scheduledDeparture)
             return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
         }
-        func q(_ s: String) -> String { s.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s }
+        func q(_ text: String) -> String {
+            // Was mit = + - @ beginnt, läse eine Tabelle als Formel.
+            let s = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
+            return s.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s
+        }
         var lines = ["date,flight,from,to,departure_utc,arrival_utc,km,minutes,aircraft,seat,status"]
         for f in flights.filter({ !$0.isSample }).sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
             lines.append([localDay(f), f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
@@ -209,5 +215,28 @@ struct LogbookStats: Equatable {
                           q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.isGrounded ? "denied" : f.isMissed ? "missed" : f.statusRaw].joined(separator: ","))
         }
         return lines.joined(separator: "\n") + "\n"
+    }
+}
+
+/// Das Logbuch als Datei: Als bloßer Text geteilt, öffnete ihn keine Tabelle. Mit Kennung am Anfang, damit Excel Umlaute richtig liest.
+struct LogbookFile: Transferable {
+    let csv: String
+    var data: Data { Data(("\u{FEFF}" + csv).utf8) }
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .commaSeparatedText) { file in
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Avinota.csv")
+            try file.data.write(to: url, options: .atomic)
+            return SentTransferredFile(url)
+        }
+    }
+}
+
+extension Flight {
+    /// Jahr im Logbuch: der Flugtag am Abflugort, wie er in der Liste steht. Silvester um 22:00 ab New York ist in Wien schon das neue Jahr.
+    func logYear(_ calendar: Calendar = .app) -> Int {
+        var local = calendar
+        local.timeZone = originAirport?.timeZone ?? calendar.timeZone
+        return local.component(.year, from: scheduledDeparture)
     }
 }

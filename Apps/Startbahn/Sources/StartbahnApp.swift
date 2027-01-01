@@ -3,11 +3,23 @@ import SwiftData
 import UserNotifications
 import PhotoCore
 
+/// Zeigt eine Erinnerung auch, wenn die App gerade offen ist. Ohne das verschluckt iOS sie.
+final class AlertPresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = AlertPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+}
+
 @main
 struct StartbahnApp: App {
     @State private var core = Kasse.dienste(CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+
+    init() { UNUserNotificationCenter.current().delegate = AlertPresenter.shared }
 
     var body: some Scene {
         WindowGroup {
@@ -119,6 +131,21 @@ enum ReminderPlanner {
     @discardableResult
     static func refresh(flights: [Flight], hasAccess: Bool, center: ReminderCenter = SystemReminderCenter(), now: Date = .now) async -> Outcome {
         let items = plans(flights: flights, now: now)
+        // Immer nur eine Planung zugleich, in der Reihenfolge der Änderungen: Sonst trüge eine ältere, die noch läuft, die Erinnerung an einen
+        // eben gelöschten Flug wieder ein.
+        let before = last
+        let task = Task { @MainActor in
+            _ = await before?.value
+            return await schedule(items, hasAccess: hasAccess, center: center)
+        }
+        last = task
+        return await task.value
+    }
+
+    @MainActor private static var last: Task<Outcome, Never>?
+
+    @MainActor
+    private static func schedule(_ items: [Item], hasAccess: Bool, center: ReminderCenter) async -> Outcome {
         await center.removePending(prefix: prefix)
         guard hasAccess, !items.isEmpty, UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return .off }
         switch await center.promise() {

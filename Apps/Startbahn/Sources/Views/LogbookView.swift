@@ -19,14 +19,14 @@ struct LogbookView: View {
     private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year, now: now) }
     private var flown: [Flight] {
         Plan.flown(flights, now: now)
-            .filter { allYears || Calendar.app.component(.year, from: $0.scheduledDeparture) == year }
+            .filter { allYears || $0.logYear() == year }
     }
 
     /// Niemand weiß, ob man darin saß: Sie stehen dabei, zählen aber erst mit der Antwort.
     private var unsure: Set<UUID> { Set(Plan.unsure(flights, now: now).map(\.uuid)) }
     private func listed(_ open: Set<UUID>) -> [Flight] {
         let known = Set(flown.map(\.uuid))
-        return flights.filter { known.contains($0.uuid) || open.contains($0.uuid) && (allYears || Calendar.app.component(.year, from: $0.scheduledDeparture) == year) }
+        return flights.filter { known.contains($0.uuid) || open.contains($0.uuid) && (allYears || $0.logYear() == year) }
     }
 
     var body: some View {
@@ -72,7 +72,7 @@ struct LogbookView: View {
     private var hasFlown: Bool { !Plan.flown(flights, now: now).isEmpty || !unsure.isEmpty }
 
     private var years: [Int] {
-        let ys = Set(flights.filter { !$0.isSample }.map { Calendar.app.component(.year, from: $0.scheduledDeparture) })
+        let ys = Set(flights.filter { !$0.isSample }.map { $0.logYear() })
         return ys.sorted(by: >)
     }
 
@@ -185,7 +185,7 @@ struct LogbookView: View {
     @ViewBuilder
     private var exportButton: some View {
         if core.purchases.hasAccess {
-            ShareLink(item: LogbookStats.csv(flown), preview: SharePreview(T("log.export"))) { Text(T("log.export")) }
+            ShareLink(item: LogbookFile(csv: LogbookStats.csv(flown)), preview: SharePreview(T("log.export"))) { Text(T("log.export")) }
                 .buttonStyle(BlockButtonStyle(outlined: true))
         } else {
             Button(T("log.export") + " · Plus") { Kasse.shared.open() }

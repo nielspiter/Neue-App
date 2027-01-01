@@ -1,6 +1,19 @@
 import XCTest
+import UserNotifications
 import PhotoCore
 @testable import Startbahn
+
+/// Mitteilungen, die sich beim Eintragen Zeit lassen wie das echte System.
+private actor SlowCenter: ReminderCenter {
+    private(set) var planned: [String] = []
+    func promise() async -> Reminders.Promise { .sure }
+    func ask() async -> Bool { true }
+    func schedule(id: String, at date: Date, title: String, body: String) async {
+        try? await Task.sleep(for: .milliseconds(150))
+        planned.append(id)
+    }
+    func removePending(prefix: String) async { planned.removeAll { $0.hasPrefix(prefix) } }
+}
 
 /// Runde 21: der Start als senkrechte Bahn (neue Gestaltung).
 @MainActor
@@ -165,5 +178,45 @@ final class Runde21Tests: XCTestCase {
         XCTAssertEqual(DayHead.of(f, flights: [f], now: wien(23, 10, 0)).line.first, "Morgen ab Wien")
         f.sourceRaw = FlightSource.sample.rawValue
         XCTAssertTrue(DayHead.of(f, flights: [f], now: now).line.contains(T("sample.tag")), "Beispiele sehen nie wie echte Flüge aus")
+    }
+
+    // MARK: Fehlersuche 1.1.2027
+
+    /// Silvester 22:00 ab New York ist in Wien schon 04:00 im neuen Jahr. Der Flug steht mit „31. Dez.“ da und gehört ins alte Jahr.
+    func testLogbookYearIsTheOneAtTheDepartureAirport() throws {
+        var vienna = Calendar(identifier: .gregorian)
+        vienna.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        let dep = try XCTUnwrap(vienna.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 4)))
+        let f = flug("OS88", "JFK", "VIE", dep, 525)
+        XCTAssertEqual(f.logYear(vienna), 2025)
+        let now = wien(1, 12, 0)
+        XCTAssertEqual(LogbookStats.make([f], year: 2025, now: now, calendar: vienna).flights, 1)
+        XCTAssertEqual(LogbookStats.make([f], year: 2026, now: now, calendar: vienna).flights, 0)
+    }
+
+    /// Die geteilte Tabelle ist eine Datei mit Kennung für Umlaute; ein Sitz wie „=1+1“ wird keine Formel.
+    func testSharedTableIsSafeToOpen() {
+        let f = flug("OS111", "VIE", "FRA", wien(1, 6, 50), 85)
+        f.seat = "=1+1"
+        let csv = LogbookStats.csv([f])
+        XCTAssertTrue(csv.contains(",'=1+1,"), csv)
+        XCTAssertEqual(Array(LogbookFile(csv: csv).data.prefix(3)), [0xEF, 0xBB, 0xBF])
+    }
+
+    /// Gelöscht, während die Erinnerungen noch eingetragen werden: Danach ist keine mehr geplant.
+    func testDeletedFlightIsNotRemindedByAnOlderRun() async throws {
+        UserDefaults.standard.removeObject(forKey: Prefs.remindersKey)
+        let f = flug("OS111", "VIE", "FRA", Date().addingTimeInterval(3 * 86_400), 85), center = SlowCenter()
+        let older = Task { await ReminderPlanner.refresh(flights: [f], hasAccess: true, center: center) }
+        try await Task.sleep(for: .milliseconds(50))
+        await ReminderPlanner.refresh(flights: [], hasAccess: true, center: center)
+        _ = await older.value
+        let planned = await center.planned
+        XCTAssertEqual(planned, [])
+    }
+
+    /// Auch bei offener App erscheint die Erinnerung.
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is AlertPresenter)
     }
 }
