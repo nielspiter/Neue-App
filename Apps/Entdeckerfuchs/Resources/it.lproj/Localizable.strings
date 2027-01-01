@@ -122,6 +122,7 @@
 "result.fact" = "Lo sapevi?";
 "result.quiz" = "Indovinelli";
 "result.mission" = "Ora tocca a te";
+"result.more" = "Altro dalla volpe";
 "result.ai" = "La volpe è un'IA e può sbagliare.";
 "result.wrong" = "Non è giusto";
 "result.wrong.title" = "Che cos'è davvero?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Disegna la scoperta dalla foto e scrivi tre caratteristiche.";
 "task.big.any2" = "Pensa a tre domande sulla scoperta e falle alla tua famiglia.";
 "facts.look" = "Guarda la tua foto: il nome va bene?";
+"facts.look.name" = "Forse: %@. Corrisponde alla tua foto?";
 "facts.animal.1" = "Gli animali hanno bisogno di cibo, acqua e un posto sicuro.";
 "facts.animal.2" = "Alcuni animali sono svegli di giorno, altri di notte.";
 "facts.animal.3" = "Molti animali sanno nascondersi molto bene.";

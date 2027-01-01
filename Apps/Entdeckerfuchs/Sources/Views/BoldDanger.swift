@@ -26,6 +26,12 @@ enum DangerSign: Hashable {
     /// Verbote sind durchgestrichen, „hol einen Erwachsenen“ ist ein volles Schild.
     var isForbidden: Bool { self != .adult }
 
+    /// Sagen die Zeichen mit ihren Worten alles, was im Schutzsatz steht? „Bleib weg davon“ sagt kein Zeichen: Dort bleibt der Satz stehen.
+    static func sayAll(for level: SafetyLevel) -> Bool {
+        let signs = all(for: level)
+        return level != .keepAway && signs.contains(.noHands) && signs.contains(.noMouth) && signs.contains(.adult)
+    }
+
     /// Nur, was der Schutzsatz auch sagt: Bei „Stopp! Bleib weg davon“ geht es nicht ums Essen.
     static func all(for level: SafetyLevel) -> [DangerSign] {
         switch level {
@@ -45,21 +51,24 @@ struct DangerSize: Hashable {
     /// Höhe der Wiese mit Fuchs und Fund. 0 = keine Wiese: Der Fund steht dann in der Kammer neben seinem Namen.
     let stage: CGFloat
     let gap: CGFloat
-    /// Name und Erklärung, 1 = wie auf der bisherigen Seite.
+    /// Der Satz zum Fund, 1 = wie auf der bisherigen Seite.
     let words: CGFloat
+    /// Der Name, 1 = wie auf der bisherigen Seite.
+    let name: CGFloat
 
-    static let large = DangerSize(title: 44, note: .title2, sign: 84, stage: 206, gap: 12, words: 1)
-    /// Kleine iPhones: Warnung, Zeichen, Fund, Name und Erklärung stehen zusammen im ersten Bild.
-    static let tiny = DangerSize(title: 34, note: .headline, sign: 50, stage: 0, gap: 8, words: 0.8)
+    static let large = DangerSize(title: 54, note: .title2, sign: 100, stage: 300, gap: 14, words: 1.25, name: 1)
+    /// Kleine iPhones: Warnung, Zeichen, Fund, Name und Satz stehen zusammen im ersten Bild.
+    static let tiny = DangerSize(title: 40, note: .title3, sign: 68, stage: 0, gap: 8, words: 0.95, name: 0.8)
 
     /// Von groß nach klein in kleinen Schritten: So bleibt unter der Kammer kein leeres Feld.
     static let all: [DangerSize] = [
         large,
-        DangerSize(title: 42, note: .title3, sign: 78, stage: 188, gap: 12, words: 1),
-        DangerSize(title: 40, note: .title3, sign: 72, stage: 168, gap: 10, words: 0.95),
-        DangerSize(title: 38, note: .title3, sign: 66, stage: 150, gap: 10, words: 0.9),
-        DangerSize(title: 36, note: .headline, sign: 62, stage: 138, gap: 10, words: 0.85),
-        DangerSize(title: 35, note: .headline, sign: 58, stage: 124, gap: 8, words: 0.8),
+        DangerSize(title: 52, note: .title2, sign: 96, stage: 270, gap: 14, words: 1.25, name: 1),
+        DangerSize(title: 50, note: .title2, sign: 92, stage: 245, gap: 12, words: 1.2, name: 1),
+        DangerSize(title: 48, note: .title3, sign: 88, stage: 222, gap: 12, words: 1.15, name: 0.95),
+        DangerSize(title: 46, note: .title3, sign: 82, stage: 204, gap: 10, words: 1.1, name: 0.9),
+        DangerSize(title: 44, note: .title3, sign: 76, stage: 188, gap: 10, words: 1.05, name: 0.85),
+        DangerSize(title: 42, note: .title3, sign: 72, stage: 172, gap: 8, words: 1, name: 0.8),
         tiny
     ]
 }
@@ -70,6 +79,8 @@ struct DangerHeader: View {
     let measure: DangerSize
     /// Schriftgröße des iPhones, 1 = normal.
     let scale: CGFloat
+    /// `false`: Die Zeichen darunter sagen den Rest.
+    var showsRest = true
 
     /// Der Ausruf am Anfang wird zur Überschrift: „Vorsicht! Nicht anfassen …“. Beginnt der Satz ohne kurzen Ausruf, bleibt er ganz,
     /// und darüber steht der Ausruf des anderen Schutzsatzes.
@@ -98,41 +109,62 @@ struct DangerHeader: View {
                     .padding(.trailing, 56)
                     .accessibilityAddTraits(.isHeader)
             }
-            SentenceLines(text: words.rest)
-                .font(.fox(measure.note, .heavy))
-                .foregroundStyle(Color.foxInk)
+            if showsRest {
+                SentenceLines(text: words.rest)
+                    .font(.fox(measure.note, .heavy))
+                    .foregroundStyle(Color.foxInk)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 /// Die Zeichen nebeneinander auf einer Tafel, jedes mit seinem Wort: Schilder, keine Knöpfe. Verbote sind rund und durchgestrichen,
-/// „Erwachsene holen“ ist eckig wie ein Hinweisschild. VoiceOver überspringt sie: Der Satz darüber sagt dasselbe.
+/// „Erwachsene holen“ ist eckig wie ein Hinweisschild. VoiceOver liest
+/// statt ihrer den ganzen Schutzsatz; steht er schon darüber, überspringt es sie.
 struct DangerSigns: View {
     let signs: [DangerSign]
     let size: CGFloat
+    /// Breite der ganzen Tafel.
+    let width: CGFloat
+    /// Schriftgröße des iPhones, 1 = normal.
+    let scale: CGFloat
+    /// Der Schutzsatz, wenn er nicht über den Zeichen steht.
+    let spoken: String?
+
+    private static let gap: CGFloat = 6
+    private static let edge: CGFloat = 4
+
+    /// So groß wie möglich, ohne dass „Erwachsene“ mitten im Wort bricht.
+    static func wordSize(_ signs: [DangerSign], width: CGFloat, scale: CGFloat) -> CGFloat {
+        let count = CGFloat(max(signs.count, 1))
+        let column: CGFloat = (width - 2 * edge - (count - 1) * gap) / count
+        let text: String = signs.map { T($0.key) }.joined(separator: " ")
+        return FindTitle.wordSize(for: text, wanted: 20 * min(1.3, max(1, scale)), width: column)
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        let points: CGFloat = Self.wordSize(signs, width: width, scale: scale)
+        HStack(alignment: .top, spacing: Self.gap) {
             ForEach(signs, id: \.self) { sign in
                 VStack(spacing: 5) {
                     picture(sign)
                     Text(T(sign.key))
-                        .font(.fox(.subheadline, .heavy))
+                        .font(.system(size: points, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color.foxInk)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        // Drei Spalten: Noch größer bräche „Erwachsene“ mitten im Wort. Der Satz darüber wächst ganz mit.
-                        .dynamicTypeSize(...DynamicTypeSize.large)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, Self.edge)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
         .background(Color.room, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken ?? "")
+        .accessibilityHidden(spoken == nil)
     }
 
     private func picture(_ sign: DangerSign) -> some View {
@@ -208,25 +240,4 @@ struct EatingFace: Shape {
         path.closeSubpath()
         return path
     }()
-}
-
-/// „Das stimmt nicht“ leise als unterstrichenes Wort, 44 Punkt hoch: „Vorlesen“ daneben ist wichtiger.
-struct WrongButton: View {
-    var inset: CGFloat = 14
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(T("result.wrong"))
-                .font(.fox(.callout, .bold))
-                .underline()
-                .foregroundStyle(Color.foxQuiet)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, inset)
-                .padding(.vertical, 6)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
 }

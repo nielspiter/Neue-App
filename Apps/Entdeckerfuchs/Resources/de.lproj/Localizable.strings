@@ -122,6 +122,7 @@
 "result.fact" = "Wusstest du?";
 "result.quiz" = "Rätsel";
 "result.mission" = "Und jetzt du";
+"result.more" = "Mehr vom Fuchs";
 "result.ai" = "Der Fuchs ist eine KI und kann sich irren.";
 "result.wrong" = "Das stimmt nicht";
 "result.wrong.title" = "Was ist es wirklich?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Zeichne deinen Fund nach dem Foto und schreib drei Merkmale dazu.";
 "task.big.any2" = "Denk dir drei Fragen zu deinem Fund aus und stell sie deiner Familie.";
 "facts.look" = "Schau dir dein Foto an: Passt der Name?";
+"facts.look.name" = "Vielleicht: %@. Passt das zu deinem Foto?";
 "facts.animal.1" = "Tiere brauchen Futter, Wasser und einen sicheren Platz.";
 "facts.animal.2" = "Manche Tiere sind am Tag wach, andere in der Nacht.";
 "facts.animal.3" = "Viele Tiere können sich sehr gut verstecken.";

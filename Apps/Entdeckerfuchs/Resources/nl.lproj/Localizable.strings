@@ -122,6 +122,7 @@
 "result.fact" = "Wist je dat?";
 "result.quiz" = "Raadsels";
 "result.mission" = "Nu jij";
+"result.more" = "Meer van de vos";
 "result.ai" = "De vos is een AI en kan zich vergissen.";
 "result.wrong" = "Dat klopt niet";
 "result.wrong.title" = "Wat is het echt?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Teken je vondst na van de foto en noteer drie kenmerken.";
 "task.big.any2" = "Bedenk drie vragen over je vondst en stel ze aan je familie.";
 "facts.look" = "Bekijk je foto: past de naam?";
+"facts.look.name" = "Misschien: %@. Past dat bij je foto?";
 "facts.animal.1" = "Dieren hebben voedsel, water en een veilige plek nodig.";
 "facts.animal.2" = "Sommige dieren zijn overdag wakker, andere 's nachts.";
 "facts.animal.3" = "Veel dieren kunnen zich heel goed verstoppen.";

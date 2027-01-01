@@ -122,6 +122,7 @@
 "result.fact" = "Did you know?";
 "result.quiz" = "Riddles";
 "result.mission" = "Now it's your turn";
+"result.more" = "More from the fox";
 "result.ai" = "The fox is an AI and can be wrong.";
 "result.wrong" = "That's not right";
 "result.wrong.title" = "What is it really?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Draw your find from the photo and add three features.";
 "task.big.any2" = "Think of three questions about your find and ask your family.";
 "facts.look" = "Look at your photo: does the name fit?";
+"facts.look.name" = "Maybe: %@. Does that match your photo?";
 "facts.animal.1" = "Animals need food, water and a safe place.";
 "facts.animal.2" = "Some animals are awake by day, others at night.";
 "facts.animal.3" = "Many animals are very good at hiding.";

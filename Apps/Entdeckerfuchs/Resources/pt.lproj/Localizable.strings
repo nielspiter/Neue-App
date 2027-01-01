@@ -122,6 +122,7 @@
 "result.fact" = "Sabias?";
 "result.quiz" = "Adivinhas";
 "result.mission" = "Agora és tu";
+"result.more" = "Mais da raposa";
 "result.ai" = "A raposa é uma IA e pode enganar-se.";
 "result.wrong" = "Não é isso";
 "result.wrong.title" = "O que é na verdade?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Desenha o achado pela foto e escreve três características.";
 "task.big.any2" = "Pensa em três perguntas sobre o achado para a tua família.";
 "facts.look" = "Olha para a tua foto: o nome combina?";
+"facts.look.name" = "Talvez: %@. Combina com a tua foto?";
 "facts.animal.1" = "Os animais precisam de alimento, água e um lugar seguro.";
 "facts.animal.2" = "Alguns animais estão acordados de dia, outros de noite.";
 "facts.animal.3" = "Muitos animais sabem esconder-se muito bem.";

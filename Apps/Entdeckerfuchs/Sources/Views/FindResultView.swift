@@ -26,6 +26,8 @@ struct FindResultView: View {
     /// Antwort auf „Schau mal genau hin“ bei einer unsicheren Vermutung (nil = noch nicht beantwortet).
     @State private var lookAnswer: Bool?
     @State private var showWrong = false
+    /// „Mehr vom Fuchs“ (neue Gestaltung).
+    @State private var showMore = false
     @State private var sticker: StickerMaker.Result?
     @State private var saving = false
     @State private var saveFailed = false
@@ -40,6 +42,12 @@ struct FindResultView: View {
 
     /// Solange nur geraten wird, nennt der Fuchs keinen Namen.
     private var hidesName: Bool { analysis.hidesName(confirmed: lookAnswer == true) }
+    /// Die Ja/Nein-Frage ist offen: Dann ist sie die eine Aufgabe der Seite.
+    private var isWaiting: Bool { asksFirst && lookAnswer == nil }
+    /// Neue Gestaltung: Der Tipp für ein zweites Foto kommt erst, wenn die Vermutung nicht passt.
+    private var showsTip: Bool { hidesName && !isWaiting }
+    /// Auf der neuen Seite steht ein Satz, die übrigen liest der Fuchs vor oder zeigt sie eine Ebene tiefer.
+    private var hasMore: Bool { !asksFirst && analysis.explanation.count > 1 }
     private var shownName: String { hidesName ? T("result.unsure.title") : analysis.name }
 
     var body: some View {
@@ -123,10 +131,10 @@ struct FindResultView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Neue Gestaltung: Den weichen Rand zeichnet der Rollbereich selbst (`rolling`), damit er nicht auf den Knöpfen liegt.
-            EarthFooter(spacing: isDanger ? 2 : isBold ? 8 : 4, fade: isBold ? 0 : 24) {
+            EarthFooter(spacing: isBold ? (showsWrongLink ? 2 : 8) : 4, fade: isBold ? 0 : 24) {
                 // Immer zu sehen, auch wenn die Seite rollt.
-                if isDanger {
-                    // „Das stimmt nicht“ steht leise beim KI-Hinweis: In der Kammer bleibt nur „Vorlesen“.
+                if isBold, showsWrongLink {
+                    // „Das stimmt nicht“ steht leise beim KI-Hinweis: In der Kammer bleibt, was das Kind braucht.
                     HStack(spacing: 14) {
                         aiNote.frame(maxWidth: .infinity, alignment: .leading)
                         wrongLink.fixedSize()
@@ -149,6 +157,11 @@ struct FindResultView: View {
         .task {
             if sticker == nil { sticker = await cutout() }
             if ShotArgs.flag("shotStick") { save() }
+            if ShotArgs.flag("shotNo") { lookAnswer = false }
+            if ShotArgs.flag("shotMore") { showMore = true }
+        }
+        .sheet(isPresented: $showMore, onDismiss: { reader.stop() }) {
+            FoxMoreSheet(title: FindTitle.text(for: analysis, confirmed: lookAnswer == true), analysis: analysis, reader: reader)
         }
         .sheet(isPresented: $showWrong) {
             WrongNameSheet(analysis: analysis, canReask: onReask != nil, onReask: { hint in
@@ -217,12 +230,14 @@ struct FindResultView: View {
         let language = analysis.textLanguage
         var parts = [hidesName ? ReadAloud.Part(shownName) : ReadAloud.Part(analysis.name, language: language)]
         if let note = analysis.safetyText { parts.append(.init(note)) }
-        if asksFirst {
+        if isBold, asksFirst, lookAnswer == false {
+            parts.append(.init(secondGuess))
+        } else if asksFirst {
             parts.append(.init(analysis.lookCloser, language: language))
         } else {
             parts += analysis.explanation.prefix(2).map { ReadAloud.Part($0, language: language) }
         }
-        if hidesName { parts.append(.init(T("result.unsure.tip"))) }
+        if isBold ? showsTip : hidesName { parts.append(.init(T("result.unsure.tip"))) }
         return parts
     }
 
@@ -322,18 +337,25 @@ struct FindResultView: View {
         .buttonStyle(.plain)
     }
 
+    /// Solange der Fuchs fragt, ohne einen Namen zu nennen, gibt es nichts zu berichtigen: „Nein“ sagt dasselbe.
+    private var showsWrongLink: Bool { !(isWaiting && hidesName) }
+
     // MARK: Fund (neue Gestaltung)
 
-    /// Oben der Name, der Fund riesig auf der Wiese, darunter Schutzsatz und Erklärung in der Kammer.
+    /// Oben der Name, der Fund riesig auf der Wiese, darunter Schutzsatz und ein Satz in der Kammer.
     private var findPage: some View {
         GeometryReader { area in
             let width: CGFloat = area.size.width
+            // Fragt der Fuchs und ist wenig Platz, steht der Fund groß neben der Frage statt winzig auf der Wiese.
+            let sizes: [FindSize] = asksFirst ? FindSize.all.filter { $0.stage >= 130 } : FindSize.all
+            let last: FindSize = asksFirst ? .tiny : .smallest
             ViewThatFits(in: .vertical) {
-                ForEach(FindSize.all, id: \.self) { size in
+                ForEach(sizes, id: \.self) { size in
                     findCard(size, width: width, fold: nil)
                 }
+                if asksFirst { findCard(.tiny, width: width, fold: nil) }
                 rolling { fold in
-                    findCard(.smallest, width: width, fold: belowHead(fold), isRolling: true)
+                    findCard(last, width: width, fold: belowHead(fold), isRolling: true)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -344,10 +366,9 @@ struct FindResultView: View {
     /// Höhe des weichen Rands unter dem Rollbereich.
     private static let softEdge: CGFloat = 12
 
-    /// Passt nicht alles auf die Seite, rollen nur die Worte: „Vorlesen“ und „Das stimmt nicht“ stehen immer im ersten Bild.
+    /// Passt nicht alles auf die Seite, rollen nur die Worte: „Ja“ und „Nein“, „Vorlesen“ und „Mehr vom Fuchs“ stehen immer im ersten Bild.
     /// `content` bekommt die Höhe, bis zu der beim Öffnen alles zu sehen ist.
-    /// `hasActions` = `false`: Die Knöpfe stehen schon anderswo fest.
-    private func rolling<Words: View>(hasActions: Bool = true, @ViewBuilder content: @escaping (CGFloat) -> Words) -> some View {
+    private func rolling<Words: View>(@ViewBuilder content: @escaping (CGFloat) -> Words) -> some View {
         VStack(spacing: 0) {
             GeometryReader { place in
                 ScrollView { content(place.size.height - Self.softEdge) }
@@ -358,14 +379,15 @@ struct FindResultView: View {
                     .frame(height: Self.softEdge)
                     .allowsHitTesting(false)
             }
-            if hasActions {
+            VStack(spacing: 8) {
+                if asksFirst { answers(onEarth: true, height: 56) }
                 actionRow(onEarth: true)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 6)
-                    .padding(.bottom, 4)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.earth)
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
+            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity)
+            .background(Color.earth)
         }
     }
 
@@ -385,20 +407,50 @@ struct FindResultView: View {
     }
 
     private func findCard(_ size: FindSize, width: CGFloat, fold: CGFloat?, isRolling: Bool = false) -> some View {
-        VStack(spacing: 0) {
+        let isTiny: Bool = size.stage == 0
+        let inner: CGFloat = width - 80
+        return VStack(spacing: 0) {
             findHead(size, width: width)
                 .background { headMeter }
-            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + 12, bottom: size == .smallest ? 10 : 16, hasTunnel: false) {
+            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + (isTiny ? 8 : 12), bottom: size.stage < 100 ? 10 : 16, hasTunnel: false) {
                 if !noteComesFirst { note }
-                if asksFirst { question(onEarth: false, isLow: size == .smallest) } else { explanation(scale: size.words) }
-                if hidesName { retakeTip }
+                if isTiny {
+                    HStack(spacing: 12) {
+                        FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName, wide: 96, tall: 96)
+                            .frame(width: 96)
+                        leadText(scale: size.words, width: inner - 108)
+                    }
+                } else {
+                    leadText(scale: size.words, width: inner)
+                }
+                if asksFirst, !isRolling { answers(onEarth: false, height: isTiny ? 56 : 60) }
+                if showsTip { retakeTip }
                 // Rollt die Seite, stehen die Knöpfe fest darunter.
                 if !isRolling { actionRow() }
             }
             .padding(.horizontal, 10)
         }
-        .padding(.bottom, size.gap)
+        .padding(.bottom, isTiny ? 4 : size.gap)
         .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
+    }
+
+    /// Der eine Satz der Seite: die Frage des Fuchses oder sein erster Satz zum Fund. Kein Wort bricht in der Mitte um.
+    @ViewBuilder private func leadText(scale: CGFloat, width: CGFloat) -> some View {
+        let text: String = asksFirst ? (lookAnswer == false ? secondGuess : analysis.lookCloser) : analysis.explanation.first ?? ""
+        if !text.isEmpty {
+            let points: CGFloat = FindTitle.wordSize(for: text, wanted: textSize * scale, width: width)
+            Text(text)
+                .font(.system(size: points, weight: .bold, design: .rounded))
+                .lineSpacing(2)
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Nur die Grasnarbe: Himmel oben, Erde darunter, wie auf jeder Seite.
+    private var grassStrip: some View {
+        Meadow(hill: Hill(left: 14, top: 5, right: 14), tufts: [0.03, 0.97]).frame(height: 20).background(Color.burrowSky)
     }
 
     private func findHead(_ size: FindSize, width: CGFloat) -> some View {
@@ -408,17 +460,21 @@ struct FindResultView: View {
         return VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: size.gap) {
                 heading(size, width: room)
-                if noteComesFirst { firstNote }
+                if noteComesFirst { firstNote.padding(.bottom, size.stage == 0 ? 8 : 0) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, isBelow ? 50 : 6)
-            FindMeadow(find: sticker?.image, name: shownName, mood: hidesName ? .unsure : nil, width: width, height: size.stage)
+            if size.stage > 0 {
+                FindMeadow(find: sticker?.image, name: shownName, mood: hidesName ? .unsure : nil, width: width, height: size.stage)
+            } else {
+                grassStrip
+            }
         }
         .background(Color.burrowSky)
     }
 
-    /// Name und wie sicher er ist. Bei nur Geratenem steht das zuerst.
+    /// Name und wie sicher er ist. Bei nur Geratenem steht das zuerst; sagt die Überschrift selbst „Ich bin nicht sicher“, genügt sie.
     private func heading(_ size: FindSize, width: CGFloat) -> some View {
         let isConfirmed: Bool = lookAnswer == true
         let text: String = FindTitle.text(for: analysis, confirmed: isConfirmed)
@@ -426,7 +482,7 @@ struct FindResultView: View {
         let points: CGFloat = FindTitle.size(for: text, wanted: wanted, width: width)
         let isGuess: Bool = analysis.certainty == .guess
         return VStack(alignment: .leading, spacing: 4) {
-            if isGuess { certaintyLine(Color.foxAccentText) }
+            if isGuess, !hidesName { certaintyLine(Color.foxAccentText) }
             Text(text)
                 .font(.system(size: points, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color.foxInk)
@@ -490,8 +546,9 @@ struct FindResultView: View {
         FoldStack(fold: fold, spacing: size.gap) {
             heading(size, width: width - 40)
             firstNote
-            if asksFirst { question(onEarth: true, isLow: size == .smallest) } else { explanation(scale: size.words) }
-            if hidesName { retakeTip }
+            leadText(scale: size.words, width: width - 40)
+            if asksFirst, !isRolling { answers(onEarth: true, height: size == .smallest ? 56 : 60) }
+            if showsTip { retakeTip }
             if !isRolling { actionRow(onEarth: true) }
         }
         .padding(.horizontal, 20)
@@ -500,29 +557,35 @@ struct FindResultView: View {
 
     // MARK: Gefahr (neue Gestaltung)
 
-    /// Zuerst die Warnung mit Zeichen, die ein Kind ohne Lesen versteht, darunter der Fund und sein Name.
+    /// Zuerst die Warnung mit Zeichen, die ein Kind ohne Lesen versteht, darunter der Fund, sein Name und ein Satz.
     /// Erst wird alles kleiner, dann rückt der Fund neben seinen Namen, zuletzt rollt die Seite.
     private var dangerPage: some View {
-        GeometryReader { _ in
+        GeometryReader { area in
+            let width: CGFloat = area.size.width
             ViewThatFits(in: .vertical) {
-                ForEach(DangerSize.all, id: \.self) { size in dangerCard(size) }
-                // „Vorlesen“ steht oben beim Namen, „Das stimmt nicht“ beim KI-Hinweis: beides ohne Rollen zu sehen.
-                rolling(hasActions: false) { fold in dangerCard(.tiny, fold: belowHead(fold)) }
+                ForEach(DangerSize.all, id: \.self) { size in dangerCard(size, width: width) }
+                rolling { fold in dangerCard(.tiny, width: width, fold: belowHead(fold), isRolling: true) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .background(Color.earth)
     }
 
-    private func dangerCard(_ measure: DangerSize, fold: CGFloat? = nil) -> some View {
+    private func dangerCard(_ measure: DangerSize, width: CGFloat, fold: CGFloat? = nil, isRolling: Bool = false) -> some View {
         let isTiny: Bool = measure.stage == 0
+        let inner: CGFloat = width - 84
         return VStack(spacing: 0) {
-            dangerHead(measure)
+            dangerHead(measure, width: width)
                 .background { headMeter }
             FoldRooms(seed: 6, fold: fold, spacing: measure.gap, top: isTiny ? 14 : measure.gap + 12, bottom: 14, hasTunnel: false) {
-                if isTiny { dangerRow(measure) } else { title(scale: measure.words) }
-                if asksFirst { question } else { explanation(scale: measure.words) }
-                if !isTiny { ReadCapsule(reader: reader, parts: readParts) }
+                if isTiny {
+                    dangerRow(measure, width: inner)
+                } else {
+                    title(scale: measure.name)
+                    leadText(scale: measure.words, width: inner)
+                }
+                if asksFirst, !isRolling { answers(onEarth: false, height: 56) }
+                if !isRolling { actionRow() }
             }
             .padding(.horizontal, 12)
         }
@@ -531,11 +594,16 @@ struct FindResultView: View {
     }
 
     /// Warnung, Zeichen und die Wiese mit dem Fund.
-    private func dangerHead(_ measure: DangerSize) -> some View {
-        VStack(spacing: 0) {
+    private func dangerHead(_ measure: DangerSize, width: CGFloat) -> some View {
+        let level: SafetyLevel = analysis.effectiveSafety
+        let note: String = analysis.safetyText ?? ""
+        // Sagen die Zeichen mit ihren Worten schon alles, steht der Satz nicht noch einmal da. Vorgelesen wird er immer.
+        let isInSigns: Bool = DangerSign.sayAll(for: level)
+        return VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: measure.gap) {
-                DangerHeader(note: analysis.safetyText ?? "", measure: measure, scale: nameSize / 40)
-                DangerSigns(signs: DangerSign.all(for: analysis.effectiveSafety), size: measure.sign)
+                DangerHeader(note: note, measure: measure, scale: nameSize / 40, showsRest: !isInSigns)
+                DangerSigns(signs: DangerSign.all(for: level), size: measure.sign, width: width - 40, scale: nameSize / 40,
+                            spoken: isInSigns ? DangerHeader.words(for: note).rest : nil)
             }
             .padding(.horizontal, 20)
             .padding(.top, isDemo ? 50 : 2)
@@ -543,95 +611,62 @@ struct FindResultView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.burrowSky)
             if measure.stage > 0 {
-                dangerStage(measure)
+                // Der Fuchs hält Abstand, der Fund steht groß auf der Wiese, mit einem Warndreieck daran.
+                FindMeadow(find: sticker?.image ?? image, name: shownName, mood: nil, width: width, height: measure.stage,
+                           pose: .sit, isRound: sticker?.isCutout != true, warns: true)
             } else {
-                // Nur die Grasnarbe: Himmel oben, Erde darunter, wie auf jeder Seite.
-                Meadow(hill: Hill(left: 14, top: 5, right: 14), tufts: [0.03, 0.97]).frame(height: 20).background(Color.burrowSky)
+                grassStrip
             }
         }
     }
 
-    /// Kleine iPhones: der Fund neben Name und „Vorlesen“.
-    private func dangerRow(_ measure: DangerSize) -> some View {
+    /// Kleine iPhones: der Fund groß neben Name und Satz.
+    private func dangerRow(_ measure: DangerSize, width: CGFloat) -> some View {
         HStack(spacing: 12) {
-            dangerFind(side: 80, shift: 0)
-            VStack(alignment: .leading, spacing: 6) {
-                title(scale: measure.words)
-                ReadCapsule(reader: reader, parts: readParts)
+            FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName, wide: 112, tall: 132, warns: true)
+                .frame(width: 112)
+            VStack(alignment: .leading, spacing: 4) {
+                title(scale: measure.name)
+                leadText(scale: measure.words, width: width - 124)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    /// Der Fuchs hält Abstand. Der Fund steht wie auf jeder Seite auf der Wiese, mit einem Warndreieck daran.
-    private func dangerStage(_ measure: DangerSize) -> some View {
-        let sky = measure.stage - HillStage<EmptyView>.depth
-        let pose = FoxView.Pose.sit
-        let fox = sky * 0.94 * pose.box.width / pose.box.height
-        return HillStage(height: measure.stage, tufts: [0.03, 0.09, 0.9, 0.97]) {
-            HStack(alignment: .bottom, spacing: 0) {
-                FoxView(pose: pose, width: fox, look: CGPoint(x: 1, y: 0.2))
-                    .padding(.bottom, -6)
-                Spacer(minLength: 12)
-                dangerFind(side: sky * 0.92)
-                    // Rechts fällt die Wiese ab: Der Fund steht darauf, statt zu schweben.
-                    .padding(.bottom, -4)
-            }
-            .padding(.horizontal, 26)
-        }
-    }
-
-    /// Ein sauberer Ausschnitt steht auf dem Gras; nur ein rundes Foto bekommt den Ring.
-    /// `shift`: So weit ragt das Warndreieck links heraus, als Anteil der Breite.
-    private func dangerFind(side: CGFloat, shift: CGFloat = 0.2) -> some View {
-        Group {
-            if let sticker, sticker.isCutout {
-                StickerImage(image: sticker.image, size: side, alignment: .bottom, grounded: true)
-            } else {
-                Image(uiImage: sticker?.image ?? image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: side, height: side)
-                    .clipShape(Circle())
-                    .overlay { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) }
-            }
-        }
-        .frame(width: side, height: side, alignment: .bottom)
-        .overlay(alignment: .topLeading) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(Color.white, Color.foxDeep)
-                .font(.system(size: max(26, side * 0.3), weight: .bold))
-                .offset(x: -side * shift)
-        }
-        .accessibilityElement()
-        .accessibilityLabel(shownName)
-        .accessibilityAddTraits(.isImage)
-    }
-
-    /// „Vorlesen“ und „Das stimmt nicht“ nebeneinander, notfalls enger; ein langes „Vorlesen“ nimmt zwei Zeilen.
+    /// „Vorlesen“ und „Mehr vom Fuchs“ nebeneinander, notfalls enger; ein langes „Vorlesen“ nimmt zwei Zeilen.
     /// Nur bei großer Schrift stehen sie untereinander.
-    private func actionRow(onEarth: Bool = false) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth).fixedSize()
-                WrongButton { showWrong = true }.fixedSize()
-            }
-            HStack(spacing: 6) {
-                ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth, inset: 12).fixedSize()
-                WrongButton(inset: 10) { showWrong = true }.fixedSize()
-            }
-            if typeSize > .large {
-                VStack(alignment: .leading, spacing: 8) {
-                    ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth)
-                    WrongButton { showWrong = true }
+    @ViewBuilder private func actionRow(onEarth: Bool = false) -> some View {
+        if hasMore {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth).fixedSize()
+                    moreButton(onEarth, inset: 16).fixedSize()
                 }
-            } else {
                 HStack(spacing: 6) {
-                    ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth, inset: 12)
-                    WrongButton(inset: 10) { showWrong = true }.fixedSize()
+                    ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth, inset: 12).fixedSize()
+                    moreButton(onEarth, inset: 12).fixedSize()
+                }
+                if typeSize > .large {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth)
+                        moreButton(onEarth, inset: 16)
+                    }
+                } else {
+                    HStack(spacing: 6) {
+                        ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth, inset: 12)
+                        moreButton(onEarth, inset: 12).fixedSize()
+                    }
                 }
             }
+        } else {
+            ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth)
+        }
+    }
+
+    private func moreButton(_ onEarth: Bool, inset: CGFloat) -> some View {
+        MoreButton(onEarth: onEarth, inset: inset) {
+            reader.stop()
+            showMore = true
         }
     }
 
@@ -642,44 +677,44 @@ struct FindResultView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var explanation: some View { explanation(scale: 1) }
-
-    @ViewBuilder private func explanation(scale: CGFloat) -> some View {
-        // Neue Gestaltung und sehr große Schrift: jeder Satz für sich, damit ein Kind Gedanke für Gedanke liest und nur ganze
+    /// Bisherige Seite: zwei Sätze.
+    @ViewBuilder private var explanation: some View {
+        // Sehr große Schrift: jeder Satz für sich, damit ein Kind Gedanke für Gedanke liest und nur ganze
         // Sätze über dem Knopf stehen.
         let sentences = Array(analysis.explanation.prefix(2))
-        let blocks = isBold || typeSize.isAccessibilitySize || sentences.isEmpty ? sentences : [sentences.joined(separator: " ")]
+        let blocks = typeSize.isAccessibilitySize || sentences.isEmpty ? sentences : [sentences.joined(separator: " ")]
         ForEach(blocks, id: \.self) { block in
             Text(block)
-                .font(.system(size: textSize * scale, weight: .semibold, design: .rounded))
+                .font(.system(size: textSize, weight: .semibold, design: .rounded))
                 .lineSpacing(2)
                 .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var question: some View { question(onEarth: false) }
-
-    /// `isLow`: auf kleinen iPhones flachere Knöpfe, damit „Ja“ und „Nein“ im ersten Bild stehen.
-    private func question(onEarth: Bool, isLow: Bool = false) -> some View {
-        let high: CGFloat = isLow ? 48 : 60
-        return VStack(alignment: .leading, spacing: isLow ? 10 : 16) {
+    private var question: some View {
+        VStack(alignment: .leading, spacing: 16) {
             Text(lookAnswer == false ? secondGuess : analysis.lookCloser)
                 .font(.system(size: textSize, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
-            if lookAnswer == nil {
-                HStack(spacing: 12) {
-                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: high, onEarth: onEarth))
-                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: high, onEarth: onEarth))
-                }
-            } else if let onReask, !analysis.alternative.isEmpty {
-                Button(T("result.look.again")) {
-                    reader.stop()
-                    onReask(analysis.alternative)
-                }
-                .buttonStyle(SkyButtonStyle(height: high, onEarth: onEarth))
+            answers(onEarth: false, height: 60)
+        }
+    }
+
+    /// „Ja“ und „Nein“, nach „Nein“ der Knopf für den zweiten Blick.
+    @ViewBuilder private func answers(onEarth: Bool, height: CGFloat) -> some View {
+        if lookAnswer == nil {
+            HStack(spacing: 12) {
+                Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
+                Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
             }
+        } else if let onReask, !analysis.alternative.isEmpty {
+            Button(T("result.look.again")) {
+                reader.stop()
+                onReask(analysis.alternative)
+            }
+            .buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
         }
     }
 
@@ -699,7 +734,12 @@ struct FindResultView: View {
         Haptics.tap()
         withAnimation { lookAnswer = yes }
         if profile.autoRead {
-            if yes { reader.speak(readParts) } else { reader.speak([.init(secondGuess)]) }
+            if yes {
+                reader.speak(readParts)
+            } else {
+                let tip: [ReadAloud.Part] = isBold && hidesName ? [.init(T("result.unsure.tip"))] : []
+                reader.speak([ReadAloud.Part(secondGuess)] + tip)
+            }
         }
     }
 

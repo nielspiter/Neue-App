@@ -149,6 +149,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(stages, stages.sorted(by: >))
         XCTAssertEqual(Set(stages).count, stages.count)
         XCTAssertEqual(FindSize.all.last, .smallest)
+        XCTAssertFalse(FindSize.all.contains(.tiny), "Ohne Wiese nur, wenn der Fuchs fragt")
     }
 
     /// Jeder Satz steht für sich, und kein Wort des Schutzsatzes geht verloren.
@@ -181,6 +182,41 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(face.height, 28)
         XCTAssertLessThan(face.maxX, 50)
         XCTAssertLessThan(face.maxY, 50)
+    }
+
+    /// Der Schutzsatz fehlt nur dort auf der Seite, wo jedes Verbot und „Erwachsene holen“ als Zeichen mit Wort dasteht.
+    func testSentenceIsOnlyReplacedByCompleteSigns() {
+        XCTAssertTrue(DangerSign.sayAll(for: .askAdult))
+        XCTAssertFalse(DangerSign.sayAll(for: .keepAway), "„Bleib weg davon“ sagt kein Zeichen")
+        XCTAssertFalse(DangerSign.sayAll(for: .dontTouch))
+        XCTAssertFalse(DangerSign.sayAll(for: .none))
+    }
+
+    /// Die Worte unter den Zeichen brechen nicht mitten im Wort um und bleiben auch auf dem iPhone SE groß.
+    func testSignWordsStayLarge() {
+        let signs = DangerSign.all(for: .askAdult)
+        for scale in [CGFloat(0.8), 1, 1.6] {
+            XCTAssertGreaterThanOrEqual(DangerSigns.wordSize(signs, width: 335, scale: scale), 15)
+        }
+    }
+
+    func testWordSizeKeepsWordsWhole() {
+        let text = "Eine verschluckte Batterie ist sehr gefährlich."
+        let points = FindTitle.wordSize(for: text, wanted: 30, width: 150)
+        XCTAssertLessThan(points, 30)
+        XCTAssertLessThan(FindTitle.width(of: "verschluckte", size: points), 150)
+        XCTAssertEqual(FindTitle.wordSize(for: "Ja", wanted: 20, width: 150), 20)
+    }
+
+    /// Das Feld liegt genau um das Motiv, hoch wie quer.
+    func testFindPictureFits() {
+        let high = FindPicture.fit(CGSize(width: 50, height: 100), wide: 112, tall: 132)
+        XCTAssertEqual(high.width, 66, accuracy: 0.01)
+        XCTAssertEqual(high.height, 132, accuracy: 0.01)
+        let flat = FindPicture.fit(CGSize(width: 100, height: 50), wide: 112, tall: 132)
+        XCTAssertEqual(flat.width, 112, accuracy: 0.01)
+        XCTAssertEqual(flat.height, 56, accuracy: 0.01)
+        XCTAssertEqual(FindPicture.fit(.zero, wide: 10, tall: 20), CGSize(width: 10, height: 20))
     }
 
     /// Von groß nach klein, und nur die kleinste Seite kommt ohne Wiese aus.

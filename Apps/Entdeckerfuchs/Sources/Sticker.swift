@@ -254,6 +254,8 @@ struct StickerImage: View {
     var grounded = false
     /// Eigene Höhe des Feldes. Dann ist `size` nur die größte Breite, und schmale Dinge dürfen höher sein als breit.
     var tall: CGFloat?
+    /// Neue Gestaltung: weicher, breiter Schatten mit dunklem Kern am Boden.
+    var softShadow = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -263,7 +265,7 @@ struct StickerImage: View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
-            .background { if grounded { GroundShadow(foot: foot, night: night) } }
+            .background { if grounded { GroundShadow(foot: foot, night: night, isSoft: softShadow) } }
             .frame(minWidth: tall == nil ? size : nil, maxWidth: size, alignment: alignment)
             .frame(height: tall ?? size, alignment: alignment)
             .rotationEffect(.degrees(tilt))
@@ -335,8 +337,35 @@ struct FindFoot: Equatable {
 private struct GroundShadow: View {
     let foot: FindFoot
     let night: Bool
+    var isSoft = false
 
     var body: some View {
+        if isSoft { soft } else { flat }
+    }
+
+    /// Außen breit und zart, innen schmal und dunkel, wo der Fund den Boden berührt. Dunkles Grün, weil er auf Gras fällt.
+    private var soft: some View {
+        GeometryReader { place in
+            let full: CGFloat = place.size.width
+            let width: CGFloat = max((foot.right - foot.left) * full, full * 0.5)
+            let high: CGFloat = max(9, min(20, width * 0.12))
+            let base: CGFloat = place.size.height * (1 - foot.lift)
+            let middle: CGFloat = full * (foot.left + foot.right) / 2
+            let color = Color(uiColor: UIColor(rgb: night ? 0x03060A : 0x12331F))
+            Ellipse()
+                .fill(color.opacity(night ? 0.5 : 0.3))
+                .frame(width: width * 1.2, height: high)
+                .blur(radius: high * 0.35)
+                .position(x: middle, y: base + high * 0.1)
+            Ellipse()
+                .fill(color.opacity(night ? 0.7 : 0.5))
+                .frame(width: width * 0.94, height: high * 0.45)
+                .blur(radius: high * 0.14)
+                .position(x: middle, y: base - high * 0.05)
+        }
+    }
+
+    private var flat: some View {
         GeometryReader { place in
             let full = place.size.width
             let width = max((foot.right - foot.left) * full * 1.1, full * 0.34)

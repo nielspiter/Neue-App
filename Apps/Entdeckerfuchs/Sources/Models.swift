@@ -233,7 +233,11 @@ struct FindAnalysis: Codable, Hashable {
         copy.explanation = hit?.entry.explanation(for: age) ?? FindFacts.explanation(for: copy)
         copy.funFact = hit?.entry.funFact(for: age) ?? FindFacts.funFact(for: copy)
         copy.parentTip = FindFacts.parentTip(for: copy)
-        copy.lookCloser = copy.origin == nil && copy.certainty != .sure ? FindFacts.question(for: copy) : ""
+        // Pilze und Pflanzen nennt der Fuchs nie auf Verdacht, und ohne Namen gibt es nichts zu bestätigen.
+        let isGrown: Bool = [.fungus, .plant].contains(FindFacts.group(for: copy))
+        let isUnnamed: Bool = copy.name == FindFacts.unknownName(in: copy.textLanguage)
+        let isNamed: Bool = copy.certainty == .guess && !level.isAlarm && !isGrown && !isUnnamed
+        copy.lookCloser = copy.origin == nil && copy.certainty != .sure ? FindFacts.question(for: copy, isNamed: isNamed) : ""
         return copy
     }
 

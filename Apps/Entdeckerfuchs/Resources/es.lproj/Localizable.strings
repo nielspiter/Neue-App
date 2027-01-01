@@ -122,6 +122,7 @@
 "result.fact" = "¿Lo sabías?";
 "result.quiz" = "Adivinanzas";
 "result.mission" = "Ahora te toca a ti";
+"result.more" = "Más del zorro";
 "result.ai" = "El zorro es una IA y puede equivocarse.";
 "result.wrong" = "No es eso";
 "result.wrong.title" = "¿Qué es en realidad?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Dibuja tu hallazgo según la foto y anota tres rasgos.";
 "task.big.any2" = "Piensa tres preguntas sobre tu hallazgo y házselas a tu familia.";
 "facts.look" = "Mira tu foto: ¿encaja el nombre?";
+"facts.look.name" = "Quizá: %@. ¿Encaja con tu foto?";
 "facts.animal.1" = "Los animales necesitan alimento, agua y un lugar seguro.";
 "facts.animal.2" = "Algunos animales están despiertos de día, otros de noche.";
 "facts.animal.3" = "Muchos animales saben esconderse muy bien.";

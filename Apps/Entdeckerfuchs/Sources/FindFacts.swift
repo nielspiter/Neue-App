@@ -46,14 +46,19 @@ enum FindFacts {
     static func explanation(for find: FindAnalysis) -> [String] { [sentence(0, for: find), sentence(1, for: find)] }
     static func funFact(for find: FindAnalysis) -> String { sentence(2, for: find) }
     static func parentTip(for find: FindAnalysis) -> String { text("\(group(for: find).rawValue).tip", in: find.textLanguage) }
-    static func question(for find: FindAnalysis) -> String { text("look", in: find.textLanguage) }
+    /// Ohne den Namen könnte ein Kind „Ja“ oder „Nein“ nicht beantworten. Bei Gefahr bleibt er weg.
+    static func question(for find: FindAnalysis, isNamed: Bool = false) -> String {
+        let name: String = find.displayName.isEmpty ? find.name : find.displayName
+        guard isNamed, !name.isEmpty else { return text("look", in: find.textLanguage) }
+        return String(format: text("look.name", in: find.textLanguage), name)
+    }
 
     static func unknownName(in language: String) -> String {
         BundleCache.shared.bundle(for: language).localizedString(forKey: "find.unknown", value: nil, table: nil)
     }
 
     static var allKeys: [String] {
-        ["look"] + Group.allCases.flatMap { group in (1...perGroup).map { "\(group.rawValue).\($0)" } + ["\(group.rawValue).tip"] }
+        ["look", "look.name"] + Group.allCases.flatMap { group in (1...perGroup).map { "\(group.rawValue).\($0)" } + ["\(group.rawValue).tip"] }
     }
 
     private static func sentence(_ offset: Int, for find: FindAnalysis) -> String {

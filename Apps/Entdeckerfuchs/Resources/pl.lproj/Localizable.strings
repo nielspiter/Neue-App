@@ -122,6 +122,7 @@
 "result.fact" = "Czy wiesz, że…";
 "result.quiz" = "Zagadki";
 "result.mission" = "Teraz ty";
+"result.more" = "Więcej od lisa";
 "result.ai" = "Lis to AI i może się mylić.";
 "result.wrong" = "To nie to";
 "result.wrong.title" = "Co to jest naprawdę?";
@@ -388,6 +389,7 @@
 "task.big.any1" = "Narysuj znalezisko według zdjęcia i zapisz trzy cechy.";
 "task.big.any2" = "Wymyśl trzy pytania o znalezisko i zadaj je rodzinie.";
 "facts.look" = "Spójrz na zdjęcie: czy nazwa pasuje?";
+"facts.look.name" = "Może: %@. Czy to pasuje do twojego zdjęcia?";
 "facts.animal.1" = "Zwierzęta potrzebują pokarmu, wody i bezpiecznego miejsca.";
 "facts.animal.2" = "Jedne zwierzęta są aktywne w dzień, inne w nocy.";
 "facts.animal.3" = "Wiele zwierząt świetnie potrafi się ukrywać.";

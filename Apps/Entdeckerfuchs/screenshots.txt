@@ -116,6 +116,10 @@ nm-neu-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.lang
 nn-neu-ergebnis-geraten-pl -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
 no-neu-ergebnis-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -lookVariant bold
 np-neu-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold
+nt-neu-mehr -shotStage 2 -seedDemo YES -shotScan YES -shotMore YES -lookVariant bold
+nu-neu-ergebnis-geraten-nein -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -shotNo YES -lookVariant bold
+nv-neu-gefahr-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -lookVariant bold
+nw-neu-ergebnis-geraten-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -lookVariant bold
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red
 60-dunkel-einstieg -shotStage 0

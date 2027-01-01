@@ -15,19 +15,21 @@ struct FindSize: Hashable {
     var photo: CGFloat { stage + 70 }
 
     static let all: [FindSize] = [
-        FindSize(title: 48, stage: 330, gap: 16, words: 1.05),
-        FindSize(title: 48, stage: 290, gap: 16, words: 1.05),
-        FindSize(title: 46, stage: 255, gap: 14, words: 1),
-        FindSize(title: 44, stage: 225, gap: 14, words: 1),
-        FindSize(title: 40, stage: 200, gap: 12, words: 0.95),
-        FindSize(title: 34, stage: 185, gap: 11, words: 0.9),
-        FindSize(title: 34, stage: 160, gap: 10, words: 0.9),
-        FindSize(title: 34, stage: 138, gap: 10, words: 0.9),
-        FindSize(title: 34, stage: 116, gap: 9, words: 0.9),
+        FindSize(title: 48, stage: 330, gap: 16, words: 1.25),
+        FindSize(title: 48, stage: 290, gap: 16, words: 1.25),
+        FindSize(title: 46, stage: 255, gap: 14, words: 1.2),
+        FindSize(title: 44, stage: 225, gap: 14, words: 1.2),
+        FindSize(title: 40, stage: 200, gap: 12, words: 1.15),
+        FindSize(title: 34, stage: 185, gap: 11, words: 1.1),
+        FindSize(title: 34, stage: 160, gap: 10, words: 1.05),
+        FindSize(title: 34, stage: 138, gap: 10, words: 1.05),
+        FindSize(title: 34, stage: 116, gap: 9, words: 1.05),
         smallest
     ]
-    /// Reicht auch das nicht, rollt die Seite; „Vorlesen“ und „Das stimmt nicht“ bleiben dann fest unter dem Rollbereich stehen.
-    static let smallest = FindSize(title: 34, stage: 96, gap: 8, words: 0.9)
+    /// Reicht auch das nicht, rollt die Seite; die Knöpfe bleiben dann fest unter dem Rollbereich stehen.
+    static let smallest = FindSize(title: 34, stage: 96, gap: 8, words: 1.05)
+    /// Der Fuchs fragt, und der Platz ist knapp: keine Wiese, der Fund steht in der Kammer neben der Frage.
+    static let tiny = FindSize(title: 34, stage: 0, gap: 8, words: 1)
 }
 
 /// Die Überschrift der neuen Ergebnis-Seite.
@@ -50,6 +52,19 @@ enum FindTitle {
 
     static func width(of text: String, size: CGFloat) -> CGFloat {
         (text as NSString).size(withAttributes: [.font: font(size)]).width
+    }
+
+    /// Größte Schrift, bei der jedes Wort mit 6 % Luft in die Breite passt. Der Text selbst darf umbrechen.
+    static func wordSize(for text: String, wanted: CGFloat, width: CGFloat) -> CGFloat {
+        guard width > 0 else { return wanted }
+        let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        var size = wanted
+        while size > 12 {
+            let longest: CGFloat = words.map { Self.width(of: $0, size: size) }.max() ?? 0
+            if longest * 1.06 <= width { break }
+            size -= 1
+        }
+        return size
     }
 
     /// Größte Schrift, bei der jedes Wort mit 6 % Luft in eine Zeile passt und der ganze Name in zwei: Kein Wort bricht in der Mitte.
@@ -114,7 +129,7 @@ struct FindNote: View {
                 .foregroundStyle(Color.foxAccentText)
                 .frame(width: isFirst ? 40 : 36)
             SentenceLines(text: text)
-                .font(.fox(isFirst ? .title3 : .headline, .heavy))
+                .font(.fox(.title3, .heavy))
                 .foregroundStyle(Color.foxInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,34 +138,38 @@ struct FindNote: View {
     }
 }
 
-/// Der Fund steht riesig auf der Wiese, der Fuchs staunt klein daneben. Solange noch ausgeschnitten wird, wartet der Fuchs allein.
+/// Der Fund steht riesig auf der Kuppe der Wiese, der Fuchs klein daneben. Solange noch ausgeschnitten wird, wartet der Fuchs allein.
 struct FindMeadow: View {
     let find: UIImage?
     let name: String
     let mood: FoxView.Mood?
     let width: CGFloat
     let height: CGFloat
+    var pose: FoxView.Pose = .sniff
+    /// Kein sauberer Ausschnitt: runde Öffnung mit Ring.
+    var isRound = false
+    /// Gefahr: Am Fund hängt ein Warndreieck.
+    var warns = false
 
     private static let depth: CGFloat = 40
     private var ground: CGFloat { height - Self.depth }
 
     var body: some View {
-        let hill = Hill(left: ground + 24, top: ground, right: ground + 24)
-        let fox: CGFloat = min(width * 0.31, ground * 1.3)
-        let wide: CGFloat = min(width * 0.64, width - fox - 18)
+        let box: CGSize = pose.box
+        let fox: CGFloat = min(width * 0.31, ground * 0.89 * box.width / box.height)
+        let wide: CGFloat = min(width * (warns ? 0.52 : 0.64), width - fox - 18)
+        let left: CGFloat = width - 8 - wide
+        // Die Kuppe liegt unter dem Fund: Er steht waagerecht auf, und sein Schatten passt zum Boden.
+        let hill = Hill(left: ground + 24, top: ground, right: ground + 12, peak: (left + wide / 2) / max(width, 1))
         let foxFeet: CGFloat = hill.height(at: 4 + fox * 0.55, width: width)
-        let findFeet: CGFloat = hill.height(at: width - 8 - wide / 2, width: width)
         ZStack(alignment: .topLeading) {
             Meadow(hill: hill, tufts: [0.02, 0.07, 0.9, 0.97])
-            place(feet: foxFeet + 3 + fox * 8 / 330, left: 4, wide: fox) {
-                FoxView(pose: .sniff, width: fox, look: CGPoint(x: 1, y: -0.4), mood: mood)
+            place(feet: foxFeet + 3 + fox * pose.foot / box.width, left: 4, wide: fox) {
+                FoxView(pose: pose, width: fox, look: CGPoint(x: 1, y: -0.4), mood: mood)
             }
             if let find {
-                place(feet: findFeet + 4, left: width - 8 - wide, wide: wide) {
-                    StickerImage(image: find, size: wide, alignment: .bottom, grounded: true, tall: max(40, findFeet - 4))
-                        .accessibilityElement()
-                        .accessibilityLabel(name)
-                        .accessibilityAddTraits(.isImage)
+                place(feet: ground + 4, left: left, wide: wide) {
+                    FindPicture(image: find, isRound: isRound, name: name, wide: wide, tall: max(40, ground - 4), warns: warns)
                 }
                 .transition(.opacity)
             }
@@ -164,6 +183,123 @@ struct FindMeadow: View {
         content()
             .frame(width: wide, height: max(0, feet), alignment: .bottom)
             .offset(x: left)
+    }
+}
+
+/// Der Fund so groß, wie er in das Feld passt: sauber ausgeschnitten mit weichem Bodenschatten, sonst als runde Öffnung mit Ring.
+struct FindPicture: View {
+    let image: UIImage
+    let isRound: Bool
+    let name: String
+    let wide: CGFloat
+    let tall: CGFloat
+    var warns = false
+
+    /// Größe des Motivs im Feld, ohne leeren Rand: So sitzt das Warndreieck am Fund.
+    static func fit(_ size: CGSize, wide: CGFloat, tall: CGFloat) -> CGSize {
+        guard size.width > 0, size.height > 0 else { return CGSize(width: wide, height: tall) }
+        let scale: CGFloat = min(wide / size.width, tall / size.height)
+        return CGSize(width: size.width * scale, height: size.height * scale)
+    }
+
+    var body: some View {
+        let side: CGFloat = min(wide, tall)
+        let fit: CGSize = isRound ? CGSize(width: side, height: side) : Self.fit(image.size, wide: wide, tall: tall)
+        let mark: CGFloat = min(40, max(28, side * 0.28))
+        picture(fit)
+            .frame(width: fit.width, height: fit.height, alignment: .bottom)
+            .overlay(alignment: .topLeading) {
+                if warns {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.white, Color.foxDeep)
+                        .font(.system(size: mark, weight: .bold))
+                        .offset(x: -mark * 0.35, y: -mark * 0.1)
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(name)
+            .accessibilityAddTraits(.isImage)
+    }
+
+    @ViewBuilder private func picture(_ fit: CGSize) -> some View {
+        if isRound {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: fit.width, height: fit.height)
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(warns ? Color.foxDeep : Color.foxLine, lineWidth: warns ? 5 : 2) }
+        } else {
+            StickerImage(image: image, size: fit.width, alignment: .bottom, grounded: true, tall: fit.height, softShadow: true)
+        }
+    }
+}
+
+/// „Mehr vom Fuchs“ als Kapsel, 44 Punkt hoch.
+struct MoreButton: View {
+    var onEarth = false
+    var inset: CGFloat = 16
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(T("result.more"))
+                .font(.fox(.headline, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .padding(.horizontal, inset)
+                .padding(.vertical, 6)
+                .frame(minHeight: 44)
+                .background(onEarth ? Color.room : Color.foxSky, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Eine Ebene tiefer: alle Sätze zum Fund, groß und einzeln, mit Schutzsatz und KI-Hinweis.
+struct FoxMoreSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let analysis: FindAnalysis
+    let reader: ReadAloud
+
+    private var parts: [ReadAloud.Part] {
+        let note: [ReadAloud.Part] = analysis.safetyText.map { [ReadAloud.Part($0)] } ?? []
+        return note + analysis.explanation.map { ReadAloud.Part($0, language: analysis.textLanguage) }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top) {
+                    Text(title)
+                        .font(.fox(.title, .heavy))
+                        .foregroundStyle(Color.foxInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 12)
+                    CloseButton { dismiss() }
+                }
+                if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
+                ForEach(analysis.explanation, id: \.self) { sentence in
+                    Text(sentence)
+                        .font(.fox(.title2, .bold))
+                        .foregroundStyle(Color.foxInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ReadCapsule(reader: reader, parts: parts)
+                Text(T("result.ai"))
+                    .font(.fox(.footnote, .semibold))
+                    .foregroundStyle(Color.foxQuiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+        }
+        .foxBackground()
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 }
 

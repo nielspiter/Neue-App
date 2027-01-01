@@ -458,6 +458,15 @@ final class SafetyTests: XCTestCase {
         }
     }
 
+    /// Die Ja-Nein-Frage nennt den geratenen Namen, bei Pilzen und Pflanzen nie.
+    func testGuessQuestionNamesTheFind() {
+        let beetle: FindAnalysis = analysis("Marienkäfer", kind: "animal", category: "animals", confidence: "guess").cleaned
+        XCTAssertTrue(beetle.lookCloser.contains("Marienkäfer"), beetle.lookCloser)
+        XCTAssertEqual(beetle.cleaned.lookCloser, beetle.lookCloser)
+        let mushroom: FindAnalysis = analysis("Steinpilz", kind: "fungus", category: "plants", confidence: "guess").cleaned
+        XCTAssertFalse(mushroom.lookCloser.contains("Steinpilz"), mushroom.lookCloser)
+    }
+
     func testFactsMatchTheGroup() {
         XCTAssertEqual(FindFacts.group(for: analysis("Wespe", kind: "animal", category: "animals")), .animal)
         XCTAssertEqual(FindFacts.group(for: analysis("Pilz", kind: "fungus", category: "plants")), .fungus)

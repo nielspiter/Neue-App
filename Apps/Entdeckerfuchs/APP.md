@@ -90,11 +90,14 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
 ## Neue Gestaltung zum Testen
 - **Start:** Aufgabe groß mit Farbfleck (nur bei reinen Farbaufgaben, `Mission.dotColor`), „Vorlesen“ oben links, Schutzsatz fett mit Zeichen,
   Fuchs auf der Wiese, großer runder Foto-Knopf, darunter die Kammer mit den letzten Funden oder den wartenden Fotos.
-- **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, der ganze Schutzsatz, Zeichen passend zur Stufe (`DangerSign`) als Schilder mit je einem kurzen Wort, dann Fund (auf der Wiese, mit Warndreieck) und Name.
-  Auf kleinen iPhones steht der Fund in der Kammer neben Name und „Vorlesen“, damit die Erklärung im ersten Bild steht. „Das stimmt nicht“ steht dort unterstrichen beim KI-Hinweis.
+- **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, darunter drei große Zeichen mit Wort (`DangerSign`), der Fund groß auf der Wiese mit Warndreieck, Name und ein Satz.
+  Der Schutzsatz steht nicht noch einmal da, wird aber immer vorgelesen (auch von VoiceOver). Nur bei „Stopp! Bleib weg davon“ bleibt er stehen: Das sagt kein Zeichen.
+  Auf kleinen iPhones steht der Fund in der Kammer neben Name und Satz.
   Batterien und Knopfzellen haben eigene Sätze (`FindFacts.battery`), zuerst immer: verschluckt sehr gefährlich.
-- **Ergebnis** (`BoldFind.swift`): Name groß oben („Ein Marienkäfer“), darunter die Sicherheit, der Fund riesig auf der Wiese, der Fuchs klein daneben.
-  In der Kammer Schutzsatz und Erklärung, je Satz eine Zeile. „Vorlesen“ und „Das stimmt nicht“ stehen immer im ersten Bild (rollt die Seite, fest über dem KI-Hinweis). Der KI-Hinweis steht fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
+- **Ergebnis** (`BoldFind.swift`): Name groß oben („Ein Marienkäfer“), darunter die Sicherheit, der Fund riesig auf der Kuppe der Wiese, der Fuchs klein daneben.
+  In der Kammer Schutzsatz und ein Satz. Die übrigen Sätze liest „Vorlesen“ vor, zu lesen sind sie unter „Mehr vom Fuchs“ (`FoxMoreSheet`). Beide Knöpfe stehen immer im ersten Bild.
+  KI-Hinweis und leise daneben „Das stimmt nicht“ stehen fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
+- **„Ich bin nicht sicher“:** Die Ja/Nein-Frage ist die eine Aufgabe. Foto-Tipp und „Das stimmt nicht“ kommen erst nach der Antwort. Auf kleinen iPhones steht der Fund neben der Frage.
 - Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz steht größer und vor der Erklärung, bei Ausschnitten auch vor dem Bild. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
 - Umschalten: Elternbereich, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
   Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
