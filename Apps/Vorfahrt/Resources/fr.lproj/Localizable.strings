@@ -117,6 +117,7 @@
 "me.consent.none" = "Pas de consentement pour les photos. La question vous sera posée avant la prochaine.";
 "me.contentLanguage" = "Langue des questions";
 "me.delete" = "Supprimer toutes les données";
+"me.delete.failed" = "Vos données n’ont pas pu être supprimées, votre progression est toujours là. Redémarrez l’iPhone, puis réessayez.";
 "me.delete.msg" = "Sont supprimés\U00A0: progression, questions marquées, examens blancs, date d’examen, rappel, résultats de panneaux et votre consentement. Votre achat reste chez Apple, les photos gratuites utilisées restent comptées.";
 "me.delete.title" = "Supprimer toutes les données\U00A0?";
 "me.delete.yes" = "Supprimer définitivement";
@@ -279,6 +280,7 @@
 "signs.notStored" = "La photo n’est pas enregistrée";
 "signs.number" = "Panneau %@";
 "signs.photo" = "Photographier un panneau";
+"signs.photoFailed" = "Cette photo n’a pas pu être chargée. Choisissez-en une autre ou photographiez le panneau. Elle ne compte pas.";
 "signs.practice" = "Revoir %ld\U00A0questions";
 "signs.practice.one" = "Revoir %ld\U00A0question";
 "signs.reading" = "Lecture du panneau …";

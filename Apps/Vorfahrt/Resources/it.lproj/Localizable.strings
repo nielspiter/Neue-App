@@ -117,6 +117,7 @@
 "me.consent.none" = "Nessun consenso per le foto. Ti verrà chiesto prima della prossima.";
 "me.contentLanguage" = "Lingua delle domande";
 "me.delete" = "Elimina tutti i dati";
+"me.delete.failed" = "Non è stato possibile eliminare i tuoi dati: i progressi ci sono ancora. Riavvia l’iPhone e riprova.";
 "me.delete.msg" = "Vengono eliminati progressi, domande salvate, esami di prova, data d’esame, promemoria, risultati dei cartelli e il tuo consenso. Il tuo acquisto resta presso Apple, le foto gratis usate restano conteggiate.";
 "me.delete.title" = "Eliminare tutti i dati?";
 "me.delete.yes" = "Elimina definitivamente";
@@ -279,6 +280,7 @@
 "signs.notStored" = "La foto non viene salvata";
 "signs.number" = "Segnale %@";
 "signs.photo" = "Fotografa un cartello";
+"signs.photoFailed" = "Non è stato possibile caricare questa foto. Scegline un’altra o fotografa il cartello. Non conta.";
 "signs.practice" = "Ripassa %ld\U00A0domande collegate";
 "signs.practice.one" = "Ripassa %ld\U00A0domanda collegata";
 "signs.reading" = "Lettura del cartello …";

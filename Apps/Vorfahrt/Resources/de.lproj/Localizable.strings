@@ -117,6 +117,7 @@
 "me.consent.none" = "Keine Zustimmung für Schild-Fotos. Vor dem nächsten Foto werden Sie gefragt.";
 "me.contentLanguage" = "Sprache der Fragen";
 "me.delete" = "Alle Daten löschen";
+"me.delete.failed" = "Ihre Daten ließen sich nicht löschen, Ihr Lernstand ist noch da. Starten Sie das iPhone neu und versuchen Sie es dann noch einmal.";
 "me.delete.msg" = "Gelöscht werden Lernstand, gemerkte Fragen, Übungsprüfungen, Prüfungstermin, Erinnerung, gespeicherte Schild-Ergebnisse und Ihre Zustimmung. Ihr Kauf bleibt bei Apple bestehen, verbrauchte Gratis-Fotos bleiben gezählt.";
 "me.delete.title" = "Alle Daten löschen?";
 "me.delete.yes" = "Endgültig löschen";
@@ -279,6 +280,7 @@
 "signs.notStored" = "Foto wird nicht gespeichert";
 "signs.number" = "Zeichen %@";
 "signs.photo" = "Schild fotografieren";
+"signs.photoFailed" = "Dieses Foto ließ sich nicht laden. Bitte wählen Sie ein anderes oder fotografieren Sie das Schild. Es zählt nicht.";
 "signs.practice" = "%ld\U00A0passende Fragen üben";
 "signs.practice.one" = "%ld\U00A0passende Frage üben";
 "signs.reading" = "Schild wird gelesen …";

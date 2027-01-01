@@ -117,6 +117,7 @@
 "me.consent.none" = "No consent for sign photos. You will be asked before the next photo.";
 "me.contentLanguage" = "Language of questions";
 "me.delete" = "Delete all data";
+"me.delete.failed" = "Your data couldn’t be deleted; your progress is still there. Restart your iPhone, then try again.";
 "me.delete.msg" = "This deletes your progress, saved questions, practice exams, exam date, reminder, stored sign results and your consent. Your purchase stays with Apple, used free photos stay counted.";
 "me.delete.title" = "Delete all data?";
 "me.delete.yes" = "Delete permanently";
@@ -279,6 +280,7 @@
 "signs.notStored" = "Photo is not stored";
 "signs.number" = "Sign %@";
 "signs.photo" = "Photograph a sign";
+"signs.photoFailed" = "This photo couldn’t be loaded. Please choose another one or photograph the sign. It doesn’t count.";
 "signs.practice" = "Practise %ld\U00A0questions";
 "signs.practice.one" = "Practise %ld\U00A0question";
 "signs.reading" = "Reading the sign …";

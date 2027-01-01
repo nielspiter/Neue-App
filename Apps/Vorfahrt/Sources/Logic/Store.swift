@@ -389,15 +389,26 @@ final class LearningStore {
     func setReminder(minutes: Int?) { data.reminderMinutes = minutes; save() }
 
     /// „Alle Daten löschen“: Lernstand samt Sicherungskopie einer beschädigten Datei.
-    func deleteAll() {
+    /// `false`: Eine Datei ließ sich nicht entfernen. Dann bleibt der Lernstand, wie er war.
+    @discardableResult
+    func deleteAll() -> Bool {
+        if let url {
+            guard Self.isGone(url) else { return false }
+            guard Self.isGone(Self.damagedURL(for: url)) else {
+                save()
+                return false
+            }
+        }
         data = LearningData()
         wasDamaged = false
         saveFailed = false
         isLocked = false
-        if let url {
-            try? FileManager.default.removeItem(at: url)
-            try? FileManager.default.removeItem(at: Self.damagedURL(for: url))
-        }
+        return true
+    }
+
+    private static func isGone(_ url: URL) -> Bool {
+        try? FileManager.default.removeItem(at: url)
+        return !FileManager.default.fileExists(atPath: url.path)
     }
 
     // MARK: Auswertungen

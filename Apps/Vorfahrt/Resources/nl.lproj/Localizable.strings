@@ -117,6 +117,7 @@
 "me.consent.none" = "Geen toestemming voor bordfoto’s. Je wordt gevraagd vóór de volgende foto.";
 "me.contentLanguage" = "Taal van de vragen";
 "me.delete" = "Alle gegevens wissen";
+"me.delete.failed" = "Je gegevens konden niet worden gewist; je voortgang is er nog. Start je iPhone opnieuw op en probeer het dan nog eens.";
 "me.delete.msg" = "Gewist worden je voortgang, bewaarde vragen, proefexamens, examendatum, herinnering, opgeslagen bordresultaten en je toestemming. Je aankoop blijft bij Apple, gebruikte gratis foto’s blijven geteld.";
 "me.delete.title" = "Alle gegevens wissen?";
 "me.delete.yes" = "Definitief wissen";
@@ -279,6 +280,7 @@
 "signs.notStored" = "Foto wordt niet bewaard";
 "signs.number" = "Bord %@";
 "signs.photo" = "Bord fotograferen";
+"signs.photoFailed" = "Deze foto kon niet worden geladen. Kies een andere of fotografeer het bord. Hij telt niet.";
 "signs.practice" = "%ld\U00A0passende vragen oefenen";
 "signs.practice.one" = "%ld\U00A0passende vraag oefenen";
 "signs.reading" = "Bord wordt gelezen …";

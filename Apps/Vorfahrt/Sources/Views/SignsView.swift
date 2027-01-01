@@ -68,7 +68,14 @@ struct SignsView: View {
         }
         .onAppear { showDemoIfRequested() }
         .sheet(item: $picker) { source in
-            ImagePicker(source: source == .camera ? .camera : .photoLibrary) { img in
+            ImagePicker(source: source == .camera ? .camera : .photoLibrary, onFail: {
+                picker = nil
+                // Erst wenn die Auswahl zu ist: Zwei Blätter gleichzeitig zeigt iOS nicht.
+                Task {
+                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    notice = Notice(title: T("signs.yourPhoto"), text: T("signs.photoFailed"), cancel: T("common.close"))
+                }
+            }) { img in
                 picker = nil
                 if let img { analyze(img) }
             }
@@ -399,8 +406,11 @@ struct CornerFrame: Shape {
 /// Kamera oder Fotos.
 struct ImagePicker: UIViewControllerRepresentable {
     let source: UIImagePickerController.SourceType
+    /// Gewählt, aber nicht lesbar.
+    let onFail: () -> Void
+    /// `nil`: abgebrochen.
     let onPick: (UIImage?) -> Void
-    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+    func makeCoordinator() -> Coordinator { Coordinator(onFail: onFail, onPick: onPick) }
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let c = UIImagePickerController()
         c.sourceType = UIImagePickerController.isSourceTypeAvailable(source) ? source : .photoLibrary
@@ -409,10 +419,14 @@ struct ImagePicker: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ vc: UIImagePickerController, context: Context) {}
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let onFail: () -> Void
         let onPick: (UIImage?) -> Void
-        init(onPick: @escaping (UIImage?) -> Void) { self.onPick = onPick }
+        init(onFail: @escaping () -> Void, onPick: @escaping (UIImage?) -> Void) {
+            self.onFail = onFail
+            self.onPick = onPick
+        }
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            onPick(info[.originalImage] as? UIImage)
+            if let image = info[.originalImage] as? UIImage { onPick(image) } else { onFail() }
         }
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { onPick(nil) }
     }

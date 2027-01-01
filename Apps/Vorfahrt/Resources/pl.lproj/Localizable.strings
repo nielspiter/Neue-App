@@ -117,6 +117,7 @@
 "me.consent.none" = "Brak zgody na zdjęcia. Zapytamy przed następnym zdjęciem.";
 "me.contentLanguage" = "Język pytań";
 "me.delete" = "Usuń wszystkie dane";
+"me.delete.failed" = "Nie udało się usunąć danych, postępy nadal są zapisane. Uruchom iPhone’a ponownie i spróbuj jeszcze raz.";
 "me.delete.msg" = "Usunięte zostaną postępy, zapisane pytania, egzaminy próbne, termin egzaminu, przypomnienie, wyniki znaków i twoja zgoda. Zakup pozostaje w Apple, a wykorzystane darmowe zdjęcia pozostają policzone.";
 "me.delete.title" = "Usunąć wszystkie dane?";
 "me.delete.yes" = "Usuń na stałe";
@@ -279,6 +280,7 @@
 "signs.notStored" = "Zdjęcie nie jest zapisywane";
 "signs.number" = "Znak %@";
 "signs.photo" = "Sfotografuj znak";
+"signs.photoFailed" = "Nie udało się wczytać tego zdjęcia. Wybierz inne albo sfotografuj znak. To zdjęcie się nie liczy.";
 "signs.practice" = "Ćwicz pasujące pytania: %ld";
 "signs.practice.one" = "Ćwicz pasujące pytania: %ld";
 "signs.reading" = "Odczytuję znak …";

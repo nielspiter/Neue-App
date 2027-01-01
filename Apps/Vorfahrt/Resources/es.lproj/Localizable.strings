@@ -117,6 +117,7 @@
 "me.consent.none" = "Sin consentimiento para fotos. Se te preguntará antes de la próxima.";
 "me.contentLanguage" = "Idioma de las preguntas";
 "me.delete" = "Borrar todos los datos";
+"me.delete.failed" = "No se pudieron borrar tus datos; tu progreso sigue ahí. Reinicia el iPhone e inténtalo de nuevo.";
 "me.delete.msg" = "Se borran tu progreso, preguntas guardadas, exámenes de prueba, fecha de examen, recordatorio, resultados de señales y tu consentimiento. Tu compra sigue en Apple y las fotos gratis usadas siguen contando.";
 "me.delete.title" = "¿Borrar todos los datos?";
 "me.delete.yes" = "Borrar definitivamente";
@@ -279,6 +280,7 @@
 "signs.notStored" = "La foto no se guarda";
 "signs.number" = "Señal %@";
 "signs.photo" = "Fotografiar una señal";
+"signs.photoFailed" = "No se pudo cargar esta foto. Elige otra o haz una foto de la señal. No cuenta.";
 "signs.practice" = "Practicar %ld\U00A0preguntas";
 "signs.practice.one" = "Practicar %ld\U00A0pregunta";
 "signs.reading" = "Leyendo la señal …";

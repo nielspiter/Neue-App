@@ -687,6 +687,24 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(LearningStore(bank: bank("de"), url: url).data, LearningData())
     }
 
+    /// Lässt sich die Datei nicht entfernen, bleibt der Lernstand, und die App erfährt es.
+    @MainActor func testFailedDeleteIsReportedAndKeepsProgress() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let store = LearningStore(bank: bank("de"), url: folder.appendingPathComponent("stand.json"))
+        store.setReminder(minutes: 600)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        XCTAssertFalse(store.deleteAll())
+        XCTAssertEqual(store.data.reminderMinutes, 600)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        XCTAssertTrue(store.deleteAll())
+        XCTAssertEqual(store.data, LearningData())
+    }
+
     @MainActor func testDamagedFileIsKept() throws {
         let url = tempURL()
         try Data("kaputt".utf8).write(to: url)

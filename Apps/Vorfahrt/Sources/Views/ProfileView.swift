@@ -267,7 +267,10 @@ struct ProfileView: View {
     }
 
     private func deleteAll() {
-        store.deleteAll()
+        guard store.deleteAll() else {
+            notice = Notice(title: T("me.delete"), text: T("me.delete.failed"), cancel: T("common.close"))
+            return
+        }
         StageReminder.disable()
         reminder = .off
         nav.tab = "today"
