@@ -1816,33 +1816,6 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(Claim.brauchtLink(kauf(), now: now.addingTimeInterval(20 * 86_400)))
         XCTAssertNil(Claim.kopfWert(hand, now: now.addingTimeInterval(20 * 86_400)))
     }
-}
-
-/// Der Speicher, wie ihn die Fassung vor Runde 7 angelegt hat: ohne die Zeitzone des Kaufs.
-enum AlteFassung {
-    @Model
-    final class Watch {
-        var uuid: UUID = UUID()
-        var title: String = ""
-        var shop: String = ""
-        var urlString: String = ""
-        var currency: String = "EUR"
-        var targetPrice: Double?
-        var shipping: Double?
-        var shippingFromShop: Bool = false
-        var links: [ShopLink] = []
-        var createdAt: Date = Date()
-        var marks: [PriceMark] = []
-        var lastCheck: Date?
-        var lastError: String = ""
-        var notifiedPrice: Double?
-        var purchasedAt: Date?
-        var purchasePrice: Double?
-        var deadline: Date?
-        var archived: Bool = false
-
-        init() {}
-    }
 
     /// Gelöscht, während die App noch auf geteilte Links wartete: Die Wache wird nicht mehr geladen und nicht beschrieben.
     func testDeletedWatchIsNotChecked() async throws {
@@ -1893,5 +1866,32 @@ enum AlteFassung {
         XCTAssertEqual(kopf.title, "Kühlschrank")
         let meta = try await laden("<meta charset=\"iso-8859-1\">" + html, "text/html").fetch(url)
         XCTAssertEqual(meta.title, "Kühlschrank")
+    }
+}
+
+/// Der Speicher, wie ihn die Fassung vor Runde 7 angelegt hat: ohne die Zeitzone des Kaufs.
+enum AlteFassung {
+    @Model
+    final class Watch {
+        var uuid: UUID = UUID()
+        var title: String = ""
+        var shop: String = ""
+        var urlString: String = ""
+        var currency: String = "EUR"
+        var targetPrice: Double?
+        var shipping: Double?
+        var shippingFromShop: Bool = false
+        var links: [ShopLink] = []
+        var createdAt: Date = Date()
+        var marks: [PriceMark] = []
+        var lastCheck: Date?
+        var lastError: String = ""
+        var notifiedPrice: Double?
+        var purchasedAt: Date?
+        var purchasePrice: Double?
+        var deadline: Date?
+        var archived: Bool = false
+
+        init() {}
     }
 }
