@@ -303,12 +303,29 @@ final class MontageTests: XCTestCase {
         }
     }
 
-    /// Nur eine weitere Veränderung steht schon unter den Fotos; ohne sie gibt es dort keinen Knopf.
-    func testOnlyAnotherChangeIsAnnouncedUnderThePhotos() throws {
+    /// Praxis, Hinweis und Behandlung stehen in einem Block, in fester Rangfolge, und kein Satz geht verloren.
+    func testAdviceSharesOneBlock() throws {
         let less = try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)])
-        XCTAssertEqual(Montage.otherZones(besides: .hairline), [.top, .crown])
-        XCTAssertEqual(Montage.movedZones(besides: .hairline, story: less), [])
-        XCTAssertEqual(Montage.movedZones(besides: .top, story: less), [.hairline])
+        let lines: [String] = ["Satz", T("thinner.care"), T("treat.keep")]
+        let advice = MontageAdvice.make(doctor: nil, lines: lines, story: less)
+        XCTAssertEqual(advice.points.map(\.title), [T("advice.practice"), T("advice.treat")])
+        XCTAssertEqual(advice.lines, ["Satz"])
+        XCTAssertTrue(advice.isUrgent)
+        let doctor = AdvicePoint(title: T("doctor.title"), detail: T("doctor.loss"))
+        let both = MontageAdvice.make(doctor: doctor, lines: lines, story: less)
+        XCTAssertEqual(both.points.first, doctor, "die eigene Angabe führt")
+        XCTAssertEqual(both.points.count, 3)
+    }
+
+    /// Ohne Befund bleibt der Rat zur Behandlung ein eigener, ruhigerer Block nach den Sätzen.
+    func testTreatmentAloneIsNotUrgent() throws {
+        let pending = try story([check(-58), check(-30), check(-2, 4)])
+        let care: String = T("thinner.care")
+        let advice = MontageAdvice.make(doctor: nil, lines: [care, T("treat.keep")], story: pending)
+        XCTAssertFalse(advice.isUrgent)
+        XCTAssertEqual(advice.points.map(\.sign), [.treatment])
+        XCTAssertEqual(advice.lines, [care], "ohne „lichter“ in der Überschrift bleibt der ganze Absatz")
+        XCTAssertEqual(MontageAdvice.make(doctor: nil, lines: [], story: nil), MontageAdvice())
     }
 
     func testEveryAdviceHasASign() {
@@ -350,7 +367,8 @@ final class MontageTests: XCTestCase {
             XCTAssertLessThan(flex.good, flex.max)
         }
         XCTAssertTrue(Montage.isSmall(page: 515))
-        XCTAssertFalse(Montage.isSmall(page: 600))
+        XCTAssertTrue(Montage.isSmall(page: 598), "iPhone SE ohne festen Knopf")
+        XCTAssertFalse(Montage.isSmall(page: 632))
         XCTAssertLessThan(Montage.titleSize(width: 375), Montage.titleSize(width: 420))
     }
 

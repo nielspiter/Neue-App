@@ -146,6 +146,35 @@ enum PhotoRule: String, CaseIterable, Identifiable {
     }
 }
 
+/// Ein ärztlicher Rat: was zu tun ist, darunter wann oder wie.
+struct AdvicePoint: Equatable, Identifiable {
+    let title: String
+    let detail: String
+    var sign: Montage.Sign = .practice
+
+    var id: String { title }
+}
+
+/// Teilt die Sätze einer Seite auf: was auf Praxis und Behandlung verweist, in einen Block, der Rest darunter. Kein Satz geht verloren.
+struct MontageAdvice: Equatable {
+    /// Der wichtigste Rat zuerst.
+    var points: [AdvicePoint] = []
+    var lines: [String] = []
+    /// Ein Hinweis auf die Praxis führt den Block an: Er steht direkt unter den Bereichen.
+    var isUrgent: Bool { points.first?.sign == .practice }
+
+    @MainActor static func make(doctor: AdvicePoint?, lines: [String], story: HairMath.Story?) -> MontageAdvice {
+        var result = MontageAdvice()
+        if let doctor { result.points.append(doctor) }
+        let practice: [String] = lines.filter { StoryNotes.isPracticeRow($0, story) }
+        if !practice.isEmpty { result.points.append(AdvicePoint(title: T("advice.practice"), detail: T("advice.practice.d"))) }
+        let keep: String = T("treat.keep")
+        if lines.contains(keep) { result.points.append(AdvicePoint(title: T("advice.treat"), detail: T("advice.treat.d"), sign: .treatment)) }
+        result.lines = lines.filter { $0 != keep && !practice.contains($0) }
+        return result
+    }
+}
+
 /// Maße und Worte der Montage.
 enum Montage {
     /// Hellblaue Linie zwischen zwei Fotos, die sich vergleichen lassen.
@@ -173,8 +202,8 @@ enum Montage {
         return PageFlex(min: 2 * 52 + between, good: 2 * 100 + between, max: 2 * (width * 0.4).rounded() + between)
     }
 
-    /// Kleines iPhone: Der Rat steht vor den übrigen Bereichen, damit er ohne Rollen zu lesen ist.
-    static func isSmall(page: CGFloat) -> Bool { page < 560 }
+    /// Kleines iPhone, auch ohne festen Knopf (SE: knapp 600): kleinere Sätze und Abstände, damit der nächste Schritt ohne Rollen zu sehen ist.
+    static func isSmall(page: CGFloat) -> Bool { page < 620 }
 
     /// Größte Schrift für Rat und Hinweis: So passt „Hautarztpraxis“ auch auf ein schmales iPhone, ohne im Wort zu brechen.
     static let adviceLimit: DynamicTypeSize = .accessibility3
@@ -215,14 +244,6 @@ enum Montage {
         }
     }
 
-    /// Die Bereiche, die nicht im großen Bild liegen.
-    static func otherZones(besides shown: HairZone) -> [HairZone] { HairZone.allCases.filter { $0 != shown } }
-
-    /// Davon die, in denen sich auch etwas verändert hat.
-    static func movedZones(besides shown: HairZone, story: HairMath.Story) -> [HairZone] {
-        otherZones(besides: shown).filter { HairWords.isMove(story.change.trends[$0]) }
-    }
-
     /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung, zum langsamen Rückgang.
     enum Sign: String, CaseIterable {
         case practice = "stethoscope"
@@ -230,7 +251,7 @@ enum Montage {
         case slow = "hourglass"
     }
 
-    /// Ein Wort zu einem Bereich, der nicht im großen Bild liegt. Die Dichte-Stufe steht in der Einzelansicht.
+    /// Das kurze Ergebnis eines Bereichs, jeder für sich bewertet. Die Dichte-Stufe steht in der Einzelansicht.
     static func word(_ zone: HairZone, story: HairMath.Story, hasPhoto: Bool) -> String {
         guard hasPhoto else { return T("result.missing") }
         switch story.change.trends[zone] {

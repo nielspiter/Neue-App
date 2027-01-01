@@ -59,53 +59,34 @@ struct NextPhotoPlace: View {
     }
 }
 
-/// Ein weiterer Bereich als kleines Bild mit Wort. Antippen öffnet die Einzelansicht, dort steht auch die Dichte.
-struct ZoneWord: View {
+/// Ein Bereich in der Reihe unter den Fotos: Name und kurzes Ergebnis. Der gezeigte hat oben einen kräftigen Strich und einen fetten Namen.
+struct ZoneStatus: View {
     let zone: HairZone
-    let image: UIImage?
     let word: String
-    /// Hat sich hier etwas verändert, steht das Wort fett da.
+    /// Hat sich hier etwas verändert, steht das Ergebnis fett da.
     let isMove: Bool
-    /// Kleines iPhone: Bild so breit wie die Spalte, das Ergebnis darunter.
-    var isTile = false
-    let onOpen: () -> Void
+    /// Dieser Bereich liegt gerade in den großen Fotos.
+    let isShown: Bool
+    let onShow: () -> Void
 
     var body: some View {
-        let layout = isTile ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
-        Button(action: onOpen) {
-            layout {
-                Color.clear
-                    .overlay {
-                        if let image { CropPhoto(image: image, crop: zone.thumb) } else { Ink.slot }
-                    }
-                    .frame(minWidth: 52, maxWidth: isTile ? .infinity : 52)
-                    .frame(height: isTile ? 88 : 52)
-                    .clipped()
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 5) {
-                        Text(zone.title).font(.callout.weight(.medium)).foregroundStyle(Ink.text)
-                        if image != nil {
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Ink.muted)
-                        }
-                    }
-                    // Passt das Wort nicht, steht es erst etwas kleiner in einer Zeile, sonst in zweien, nie abgeschnitten.
-                    ViewThatFits(in: .horizontal) {
-                        Text(word).font(.subheadline).lineLimit(1)
-                        Text(word).font(.footnote).lineLimit(1)
-                        Text(word).font(.footnote).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .fontWeight(isMove ? .semibold : .regular)
-                    .foregroundStyle(isMove ? Ink.text : Ink.muted)
-                }
-                .multilineTextAlignment(.leading)
+        Button(action: onShow) {
+            VStack(alignment: .leading, spacing: 1) {
+                Rectangle().fill(isShown ? Ink.text : Ink.line).frame(height: isShown ? 3 : 1)
+                    .frame(height: 3, alignment: .top)
+                    .padding(.bottom, 5)
+                Text(zone.title).font(.subheadline.weight(isShown ? .semibold : .regular)).foregroundStyle(Ink.text)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(word).font(.footnote.weight(isMove ? .semibold : .regular)).foregroundStyle(isMove ? Ink.text : Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(image == nil)
         .accessibilityLabel("\(zone.title): \(word)")
-        .accessibilityHint(image == nil ? "" : T("timeline.open.hint"))
+        .accessibilityAddTraits(isShown ? .isSelected : [])
         .accessibilityIdentifier("zone.\(zone.rawValue)")
     }
 }
@@ -131,40 +112,43 @@ private struct SignedAdvice<Content: View>: View {
     }
 }
 
-/// Ärztlicher Rat in zwei Rängen: fett, was zu tun ist, darunter wann oder wie.
-struct AdviceRow: View {
-    let title: String
-    let detail: String
-    /// Größe des Hauptrats (Praxis); `nil` = der Rat zur Behandlung, kleiner.
-    var lead: Font?
-    /// Kleines iPhone: der Satz unter dem Hauptrat etwas kleiner.
+/// Alles, was auf die Praxis oder die Behandlung verweist, in einem Block auf einem grauen, randbreiten Streifen: oben groß, was zuerst zu tun
+/// ist, darunter kleiner und mit Linie abgesetzt das Übrige. Immer ganz zu lesen.
+struct AdviceBlock: View {
+    let points: [AdvicePoint]
+    /// Größe des ersten Rats.
+    let lead: Font
+    /// Kleines iPhone: etwas kleinere Sätze und weniger Luft.
     var isSmall = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Group {
-            if let lead {
-                SignedAdvice(sign: .practice, font: lead) {
-                    words(title: lead, detail: isSmall ? .callout : .body, spacing: 2)
-                }
-            } else {
-                SignedAdvice(sign: .treatment, font: .title3) {
-                    words(title: .callout, detail: .subheadline, spacing: 1)
+        if let first = points.first {
+            SignedAdvice(sign: first.sign, font: lead) {
+                VStack(alignment: .leading, spacing: isSmall ? 8 : 10) {
+                    words(first, title: lead, detail: isSmall ? .callout : .body)
+                    ForEach(Array(points.dropFirst())) { point in
+                        Hairline()
+                        words(point, title: .subheadline, detail: .subheadline)
+                    }
                 }
             }
+            .foregroundStyle(Ink.text)
+            .multilineTextAlignment(.leading)
+            .dynamicTypeSize(...Montage.adviceLimit)
+            .padding(.horizontal, Ink.margin)
+            .padding(.vertical, isSmall ? 10 : 14)
+            .background(Ink.soft)
         }
-        .foregroundStyle(Ink.text)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dynamicTypeSize(...Montage.adviceLimit)
-        .accessibilityElement(children: .combine)
     }
 
-    private func words(title titleFont: Font, detail detailFont: Font, spacing: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            Text(whole(title)).font(titleFont.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-            Text(whole(detail)).font(detailFont).fixedSize(horizontal: false, vertical: true)
+    private func words(_ point: AdvicePoint, title titleFont: Font, detail detailFont: Font) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(whole(point.title)).font(titleFont.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(whole(point.detail)).font(detailFont).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func whole(_ text: String) -> String { typeSize.isAccessibilitySize ? text : Montage.keepingLastWords(text) }
@@ -193,7 +177,7 @@ struct NextCheckRow: View {
     }
 }
 
-/// Wann in eine Hautarztpraxis, als Hauptsatz. Dass es keine ärztliche Beratung ist, steht klein unter den Fotos.
+/// Wann in eine Hautarztpraxis, als Hauptsatz. Dass es keine ärztliche Beratung ist, steht leise darunter.
 struct PracticeNote: View {
     let text: String
 
@@ -209,7 +193,7 @@ struct PracticeNote: View {
 struct SlowNoteRow: View {
     /// Größe des fetten ersten Satzes.
     var lead: Font = .title3
-    /// Kleines iPhone: der Satz darunter etwas kleiner, wie bei `AdviceRow`.
+    /// Kleines iPhone: der Satz darunter etwas kleiner, wie bei `AdviceBlock`.
     var isSmall = false
     @State private var isOpen = false
 

@@ -22,9 +22,8 @@ struct TodayView: View {
     /// Aus der neuen Gestaltung geöffnete Einzelansicht.
     @State private var opened: OpenedCheck?
 
-    /// Neue Gestaltung: Unterkante der übrigen Bereiche auf der Seite. Liegt sie unter dem ersten Bild, sagt es eine Zeile unter den Fotos.
-    @State private var zonesEnd: CGFloat = 0
-    private static let pageSpace = "todayPage"
+    /// Neue Gestaltung: in der Reihe der Bereiche angetippt; `nil` = der Bereich, um den es im Urteil geht.
+    @State private var picked: HairZone?
 
     private struct OpenedCheck: Identifiable {
         let check: HairCheck
@@ -91,14 +90,11 @@ struct TodayView: View {
                     ScrollView {
                         PageStack(fold: isLarge ? nil : geo.size.height - 8) {
                             if let board {
-                                montagePage(board, size: geo.size) {
-                                    withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo("zones", anchor: .center) }
-                                }
+                                montagePage(board, size: geo.size)
                             } else {
                                 page(story)
                             }
                         }
-                            .coordinateSpace(name: Self.pageSpace)
                             .padding(.top, 8)
                             .padding(.bottom, 24)
                     }
@@ -348,6 +344,8 @@ struct TodayView: View {
         let dateLine: String?
         /// Das neueste Foto zählt nicht, oder es ist gerade kein Vergleich möglich.
         let isOut: Bool
+        /// Zum Bereich des Urteils gibt es zwei Fotos, auch wenn gerade ein anderer Bereich angetippt ist.
+        let isCompared: Bool
     }
 
     private func pair(_ zone: HairZone, _ story: HairMath.Story?) -> PhotoPair {
@@ -367,12 +365,16 @@ struct TodayView: View {
         let complete: [HairZone] = wishes.filter { pairs[$0]?.isComplete == true }
         let withNewest: HairZone? = complete.first { pairs[$0]?.after === latest }
         let single: HairZone? = wishes.first { pairs[$0]?.after != nil }
-        let zone: HairZone = withNewest ?? complete.first ?? single ?? wishes[0]
-        let shown: PhotoPair = pairs[zone] ?? PhotoPair()
+        let main: HairZone = withNewest ?? complete.first ?? single ?? wishes[0]
+        let mainPair: PhotoPair = pairs[main] ?? PhotoPair()
+        // Die Überschrift bleibt beim Urteil, auch wenn ein anderer Bereich angetippt ist.
         var dateLine: String?
-        if let story, let latest { dateLine = Montage.dateLine(story, before: shown.before, latest: latest) }
+        if let story, let latest { dateLine = Montage.dateLine(story, before: mainPair.before, latest: latest) }
+        var zone: HairZone = main
+        if let picked, pairs[picked]?.after != nil { zone = picked }
+        let shown: PhotoPair = pairs[zone] ?? PhotoPair()
         let isOut = latest != nil && HairMath.needsNewPhoto(story, counts: latest?.countsForTrend == true)
-        return Board(story: story, zone: zone, pair: shown, dateLine: dateLine, isOut: isOut)
+        return Board(story: story, zone: zone, pair: shown, dateLine: dateLine, isOut: isOut, isCompared: mainPair.isComplete)
     }
 
     /// Texte zum Stand: ganze Sätze, und ob der Satz zum langsamen Rückgang als kurze Zeile dasteht.
@@ -419,9 +421,10 @@ struct TodayView: View {
         return result
     }
 
-    private var hasDoctorNote: Bool {
-        if let latest, DoctorHint(latest) != nil { return true }
-        return plan?.onsetNote(now: now) != nil
+    /// Der Hinweis auf die Praxis für den gemeinsamen Block: angetippt, auf dem Foto gesehen oder aus dem Fragebogen.
+    private var doctorPoint: AdvicePoint? {
+        if let latest, let hint = DoctorHint(latest) { return AdvicePoint(title: hint.title, detail: hint.text) }
+        return plan?.onsetNote(now: now).map { AdvicePoint(title: T("doctor.title"), detail: $0) }
     }
 
     private func hasConflict(_ story: HairMath.Story) -> Bool {
@@ -429,22 +432,22 @@ struct TodayView: View {
         return FeelingSection.conflict(story, feeling: latest.feeling, hasLoss: latest.hasLoss) != nil
     }
 
-    /// Reihenfolge: Urteil, zwei Fotos, Pflichthinweis, die übrigen Bereiche, was zu tun ist, nächster Check, Pflege. Jeder Teil steht für sich
-    /// (`PageStack`). Ein eigener Hinweis auf die Praxis steht gleich unter den Fotos. Bei „lichter“, auf kleinen iPhones und bei sehr großer
-    /// Schrift kommt der Rat vor den übrigen Bereichen. Der Pflichthinweis hat einen festen Platz: klein direkt unter den Fotos, um die es
-    /// geht. Die Fotos nehmen die Höhe, die der letzte Rat übrig lässt: So steht jeder Schutzhinweis im ersten Bild.
-    @ViewBuilder private func montagePage(_ board: Board, size: CGSize, onZones: @escaping () -> Void) -> some View {
-        let story = board.story
-        let reading = self.reading(board)
+    /// Reihenfolge: Urteil, zwei Fotos, die drei Bereiche in einer Reihe, EIN Rat mit dem nächsten Schritt, leise der Pflichthinweis. Alles bis
+    /// dorthin steht im ersten Bild, die Fotos nehmen die Höhe, die übrig bleibt (`PageStack`). Was auf die Praxis oder die Behandlung verweist,
+    /// liegt in einem gemeinsamen Block (`AdviceBlock`); steht er da, folgen alle übrigen Sätze erst unter dem ersten Bild.
+    @ViewBuilder private func montagePage(_ board: Board, size: CGSize) -> some View {
+        let story: HairMath.Story? = board.story
+        let reading: Reading = self.reading(board)
+        let doctor: AdvicePoint? = doctorPoint
+        let advice: MontageAdvice = MontageAdvice.make(doctor: doctor, lines: reading.lines, story: story)
         let namesPractice: Bool = reading.lines.contains { StoryNotes.isPracticeRow($0, story) }
         let isSmall: Bool = !isLarge && Montage.isSmall(page: size.height)
-        let adviceFirst: Bool = isLarge || namesPractice || isSmall
-        let lead: Font = isLarge ? .body : isSmall ? .title3 : .title2
+        let lead: Font = isLarge ? .body : .title3
         let between: CGFloat = self.between(board)
-        // Nur eine weitere Veränderung muss schon oben stehen; „kein Unterschied“ findet man beim Rollen.
-        let hasMoreMoves: Bool = story.map { !Montage.movedZones(besides: board.zone, story: $0).isEmpty } ?? false
-        let jumps: Bool = hasMoreMoves && adviceFirst && !isLarge && !board.isOut && zonesEnd > size.height - 8
-        let disclaimer: String = StoryNotes.disclaimer(once: reading.showsSlowRow || namesPractice || StoryNotes.practiceSentence != nil)
+        let showsZones: Bool = !board.isOut && story != nil
+        let showsNext: Bool = !isDue && !board.isOut && board.pair.isComplete
+        // Ohne festen Knopf ist der nächste Check der nächste Schritt und steht im ersten Bild.
+        let nextComesFirst: Bool = showsNext && comparesAlready(board)
         VStack(alignment: .leading, spacing: 4) {
             Balanced { Text(heading(board)).headline(Montage.titleSize(width: size.width), limit: 38) }
             if board.isOut {
@@ -456,41 +459,79 @@ struct TodayView: View {
         .padding(.bottom, isSmall ? 8 : 12)
         montage(board, between: between)
             .layoutValue(key: PageFlexKey.self, value: Montage.flex(width: size.width, isPair: board.pair.isComplete, between: between, isLarge: isLarge))
-        caption(board, jumps: jumps, onZones: onZones)
-        if isLarge {
-            buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16)
-        } else {
-            disclaimerLine(disclaimer, font: .footnote).padding(.top, 3)
+        caption(board, showsZones: showsZones)
+        if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
+        if showsZones, let story { zoneRow(board, story).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 8 : 12) }
+        if advice.isUrgent {
+            AdviceBlock(points: advice.points, lead: lead, isSmall: isSmall).padding(.top, isSmall ? 10 : 16)
+            // Eine Frage und ihre Antworten gehören zusammen.
+            if asksDoctorQuestion { doctorAnswers.padding(.horizontal, Ink.margin).padding(.top, 10) }
         }
-        if hasDoctorNote { doctorNote.padding(.horizontal, Ink.margin).padding(.top, 14) }
-        if !adviceFirst, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 14) }
-        montageWords(story, reading.lines, lead: lead, isSmall: isSmall)
-        if reading.showsSlowRow {
-            // Eine Stufe kleiner als der Rat zur Praxis: So passt der lange Satz neben dem Zeichen in zwei Zeilen.
-            SlowNoteRow(lead: isLarge || isSmall ? .body : .title3, isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 12 : 16)
-        } else if !namesPractice, let practice = StoryNotes.practiceSentence {
-            PracticeNote(text: practice).padding(.horizontal, Ink.margin).padding(.top, 14)
+        montageWords(story, advice.lines, isSmall: isSmall)
+        if !advice.isUrgent {
+            if !advice.points.isEmpty { AdviceBlock(points: advice.points, lead: .callout, isSmall: isSmall).padding(.top, 12) }
+            if let story { conflictNote(story) }
         }
-        if isLarge { disclaimerLine(disclaimer, font: .subheadline).padding(.top, 8) }
-        // Alles bis hierher muss ins erste Bild; die Luft hält den letzten Rat vom weichen Rand über dem Knopf fern.
+        if doctor == nil { calmAdvice(reading, namesPractice: namesPractice, lead: lead, isSmall: isSmall) }
+        if nextComesFirst { nextCheckRow.padding(.top, isSmall ? 8 : 12) }
+        disclaimerLine(disclaimer(reading, namesPractice: namesPractice, hasDoctor: doctor != nil), font: isLarge ? .subheadline : .footnote)
+            .padding(.top, isSmall ? 6 : 10)
+        // Alles bis hierher muss ins erste Bild; die Luft hält die letzte Zeile vom weichen Rand über dem Knopf fern.
         Color.clear.frame(height: 12)
             .accessibilityHidden(true)
             .layoutValue(key: PageFitKey.self, value: .must)
-        if adviceFirst, !board.isOut, let story {
-            // Auf kleinen iPhones gehört der Platz den großen Fotos: Die übrigen Bereiche folgen beim Rollen, dafür größer.
-            zoneWords(board, story, isTile: isSmall).padding(.horizontal, Ink.margin).padding(.top, 6).padding(.bottom, 12)
-                .layoutValue(key: PageFitKey.self, value: isSmall ? .free : .wish)
+        if advice.isUrgent {
+            if !asksDoctorQuestion { doctorAnswers.padding(.horizontal, Ink.margin).padding(.top, 12) }
+            if let story { conflictNote(story) }
         }
+        if doctor != nil { calmAdvice(reading, namesPractice: namesPractice, lead: .body, isSmall: isSmall) }
         if board.isOut, story != nil { nextPhotoRules }
         if !reading.more.isEmpty { MoreRow(lines: reading.more).padding(.horizontal, Ink.margin).padding(.top, 4) }
-        if !isDue, !board.isOut { nextCheckRows(board) }
+        if showsNext, !nextComesFirst { nextCheckRow.padding(.top, 12) }
+        if !isDue, !board.isOut, offersProbe { probeRow }
         // Passt nicht wenigstens die zweite Zeile noch ins erste Bild, beginnt die Pflege erst darunter.
         routineList(room: careSteps.count > 1 ? 80 : 24)
     }
 
-    /// Was die App nicht ist: klein, aber in voller Schriftfarbe.
+    /// Der Rat ohne Befund: dass ein langsamer Rückgang erst spät zu sehen ist, sonst wann in eine Hautarztpraxis.
+    @ViewBuilder private func calmAdvice(_ reading: Reading, namesPractice: Bool, lead: Font, isSmall: Bool) -> some View {
+        if reading.showsSlowRow {
+            SlowNoteRow(lead: isSmall ? .body : lead, isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 12 : 18)
+        } else if !namesPractice, let practice = StoryNotes.practiceSentence {
+            PracticeNote(text: practice).padding(.horizontal, Ink.margin).padding(.top, 14)
+        }
+    }
+
+    private func disclaimer(_ reading: Reading, namesPractice: Bool, hasDoctor: Bool) -> String {
+        let once: Bool = reading.showsSlowRow || namesPractice || StoryNotes.practiceSentence != nil
+        let text: String = StoryNotes.disclaimer(once: once)
+        return hasDoctor ? text + " " + T("doctor.foot") : text
+    }
+
+    private var asksDoctorQuestion: Bool { latest.flatMap { DoctorHint($0) }?.question != nil }
+
+    /// Der Schalter für starken Ausfall und „Trifft nicht zu“.
+    @ViewBuilder private var doctorAnswers: some View {
+        if let latest, let hint = DoctorHint(latest), latest.showsLossSwitch || hint.question != nil {
+            VStack(alignment: .leading, spacing: 14) {
+                if latest.showsLossSwitch {
+                    LossSwitch(isOn: Binding(get: { latest.hasLoss }, set: { latest.hasLoss = $0; context.sichernOderMelden() }))
+                }
+                if hint.question != nil {
+                    Button(T("doctor.no")) {
+                        latest.declineQuestions()
+                        context.sichernOderMelden()
+                    }
+                    .buttonStyle(InkTextButton())
+                    .accessibilityIdentifier("doctor.no")
+                }
+            }
+        }
+    }
+
+    /// Was die App nicht ist: leise, immer im ersten Bild.
     private func disclaimerLine(_ text: String, font: Font) -> some View {
-        Balanced { Text(text).font(font).foregroundStyle(Ink.text) }
+        Balanced { Text(text).font(font).foregroundStyle(Ink.muted) }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Ink.margin)
     }
@@ -571,38 +612,17 @@ struct TodayView: View {
         }
     }
 
-    /// Unter den Fotos: welcher Bereich das ist. Hat sich noch ein Bereich verändert, der erst unter dem ersten Bild liegt, steht das hier
-    /// und führt dorthin.
-    @ViewBuilder private func caption(_ board: Board, jumps: Bool, onZones: @escaping () -> Void) -> some View {
+    /// Unter den Fotos: der Hinweis auf die Beispielbilder. Steht die Reihe der Bereiche nicht darunter, auch, welcher Bereich das ist.
+    @ViewBuilder private func caption(_ board: Board, showsZones: Bool) -> some View {
         if isLarge {
             SampleNote()
-            zoneName(board, font: .subheadline.weight(.medium), color: Ink.text)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else if jumps, let story = board.story {
-            let text: String = moreZones(board, story)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) {
-                    zoneName(board).fixedSize()
-                    Spacer(minLength: 0)
-                    zonesLink(text, action: onZones).fixedSize()
-                    SampleNote().fixedSize()
-                }
-                // Der Beispiel-Hinweis lässt nicht immer Platz für beides; VoiceOver nennt den Bereich weiter. Zur Not bricht er um.
-                HStack(spacing: 0) {
-                    zonesLink(text, action: onZones).fixedSize()
-                    SampleNote().frame(idealWidth: 110, maxWidth: .infinity)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 0) {
-                        zoneName(board)
-                        Spacer(minLength: 0)
-                        SampleNote()
-                    }
-                    zonesLink(text, action: onZones)
-                }
+            if !showsZones {
+                zoneName(board, font: .subheadline.weight(.medium), color: Ink.text)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if showsZones {
+            SampleNote()
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 zoneName(board)
@@ -628,90 +648,37 @@ struct TodayView: View {
 
     private func open(_ zone: HairZone, _ check: HairCheck) { opened = OpenedCheck(check: check, zone: zone) }
 
-    /// Jeder Satz und jeder Rat ist ein eigener Teil der Seite: So endet das erste Bild nie mitten in einem Schutzhinweis.
-    @ViewBuilder private func montageWords(_ story: HairMath.Story?, _ lines: [String], lead: Font, isSmall: Bool) -> some View {
+    /// Jeder Satz ist ein eigener Teil der Seite: So endet das erste Bild nie mitten in einem Schutzhinweis.
+    private func montageWords(_ story: HairMath.Story?, _ lines: [String], isSmall: Bool) -> some View {
         ForEach(lines, id: \.self) { line in
-            montageLine(line, story, lead: lead, isSmall: isSmall)
+            let isAdvice: Bool = story.map { StoryNotes.isUrgent(line, $0) } ?? false
+            AdviceText(text: line, isAdvice: isAdvice)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Ink.margin)
                 .padding(.top, isSmall ? 10 : line == lines.first ? 16 : 12)
         }
-        if let story, let latest, hasConflict(story) {
+    }
+
+    /// Eigener Eindruck und Fotos passen nicht zusammen.
+    @ViewBuilder private func conflictNote(_ story: HairMath.Story) -> some View {
+        if let latest, hasConflict(story) {
             FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Ink.margin)
         }
     }
 
-    @ViewBuilder private func montageLine(_ line: String, _ story: HairMath.Story?, lead: Font, isSmall: Bool) -> some View {
-        if StoryNotes.isPracticeRow(line, story) {
-            AdviceRow(title: T("advice.practice"), detail: T("advice.practice.d"), lead: lead, isSmall: isSmall)
-        } else if line == T("treat.keep") {
-            // Der zweite Rat liegt auf einem eigenen grauen Streifen, randbreit wie die Fotos.
-            AdviceRow(title: T("advice.treat"), detail: T("advice.treat.d"))
-                .padding(.horizontal, Ink.margin)
-                .padding(.vertical, isSmall ? 9 : 12)
-                .background(Ink.soft)
-                .padding(.horizontal, -Ink.margin)
-        } else {
-            let isAdvice: Bool = story.map { StoryNotes.isUrgent(line, $0) } ?? false
-            AdviceText(text: line, isAdvice: isAdvice)
-        }
-    }
-
-    /// Die beiden anderen Bereiche als kleine Bilder mit Wort, bei sehr großer Schrift untereinander.
-    private func zoneWords(_ board: Board, _ story: HairMath.Story, isTile: Bool = false) -> some View {
-        let others: [HairZone] = Montage.otherZones(besides: board.zone)
-        let row = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+    /// Ansatz, Oberkopf, Wirbel: jeder mit seinem eigenen Ergebnis, der gezeigte markiert. Antippen zeigt diesen Bereich in den großen Fotos.
+    private func zoneRow(_ board: Board, _ story: HairMath.Story) -> some View {
+        let row: AnyLayout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         return row {
-            ForEach(others) { zone in
-                let image: UIImage? = latest?.zoneImage(zone)
-                ZoneWord(zone: zone, image: image, word: Montage.word(zone, story: story, hasPhoto: image != nil),
-                         isMove: HairWords.isMove(story.change.trends[zone]), isTile: isTile) {
-                    if let latest { open(zone, latest) }
-                }
+            ForEach(HairZone.allCases) { zone in
+                let hasPhoto: Bool = latest?.zoneImage(zone) != nil
+                ZoneStatus(zone: zone, word: Montage.word(zone, story: story, hasPhoto: hasPhoto),
+                           isMove: HairWords.isMove(story.change.trends[zone]), isShown: zone == board.zone) { picked = zone }
+                    .disabled(pair(zone, story).after == nil)
             }
         }
-        .background {
-            GeometryReader { geo in
-                let end: CGFloat = geo.frame(in: .named(Self.pageSpace)).maxY
-                Color.clear.onChange(of: end, initial: true) { _, new in zonesEnd = new }
-            }
-        }
-        .id("zones")
-    }
-
-    /// „Oberkopf: etwas lichter“: Die übrigen Bereiche liegen auf kleinen iPhones erst nach dem Rollen. Hat sich dort auch etwas
-    /// verändert, steht es schon unter den Fotos.
-    private func moreZones(_ board: Board, _ story: HairMath.Story) -> String {
-        let names: [String] = Montage.movedZones(besides: board.zone, story: story).map { zone -> String in
-            zone.title + ": " + Montage.word(zone, story: story, hasPhoto: latest?.zoneImage(zone) != nil)
-        }
-        return names.joined(separator: " · ")
-    }
-
-    private func zonesLink(_ text: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Text(text).multilineTextAlignment(.leading)
-                Image(systemName: "arrow.down").accessibilityHidden(true)
-            }
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Ink.text)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 4)
-            .frame(minHeight: 32)
-            .background(Ink.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            // Tippfläche 44, im Aufbau nur so hoch wie das graue Feld.
-            .padding(.vertical, 6)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("today.zones")
-        .padding(.vertical, -6)
-        .padding(.top, 8)
-        .padding(.leading, Ink.margin)
-        .padding(.trailing, ScreenshotSupport.showsSamples ? 0 : Ink.margin)
     }
 
     /// Die Überschrift bleibt bei der ersten Regel, die übrigen stehen einzeln.
@@ -730,21 +697,20 @@ struct TodayView: View {
         }
     }
 
-    @ViewBuilder private func nextCheckRows(_ board: Board) -> some View {
-        // Fehlt das zweite Foto noch, steht der nächste Check schon im leeren Platz.
-        if board.pair.isComplete {
-            Button(action: onCheck) { NextCheckRow(title: T("today.new", daysLeft)) }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("today.early"))
-                .accessibilityIdentifier("today.slot")
-                .padding(.horizontal, Ink.margin)
-        }
-        if offersProbe {
-            Button(action: onCheck) { LinkRow(title: T("today.probe")) }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("today.probe")
-                .padding(.horizontal, Ink.margin)
-        }
+    /// Fehlt das zweite Foto noch, steht der nächste Check schon im leeren Platz und diese Zeile entfällt.
+    private var nextCheckRow: some View {
+        Button(action: onCheck) { NextCheckRow(title: T("today.new", daysLeft)) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("today.early"))
+            .accessibilityIdentifier("today.slot")
+            .padding(.horizontal, Ink.margin)
+    }
+
+    private var probeRow: some View {
+        Button(action: onCheck) { LinkRow(title: T("today.probe")) }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("today.probe")
+            .padding(.horizontal, Ink.margin)
     }
 
     // MARK: Nächster Schritt
@@ -763,7 +729,9 @@ struct TodayView: View {
     /// Der Vergleich steht schon groß auf der Seite: Ein Knopf „Fotos vergleichen“ wiederholte ihn und den Reiter „Vergleich“. Der Platz gehört
     /// den Fotos. Sobald etwas zu tun ist (neuer Check, neues oder älteres Foto), ist der Knopf da.
     private func comparesAlready(_ board: Board?) -> Bool {
-        guard let board, latest != nil, !board.isOut, board.pair.isComplete else { return false }
+        guard let board, let latest, !board.isOut, board.isCompared else { return false }
+        // Ein Hinweis auf die Praxis ist ein Befund: Auch dann will man genauer hinsehen.
+        if DoctorHint(latest) != nil { return false }
         // Hat sich etwas verändert, will man genauer hinsehen: Dann bleibt der Knopf.
         if let story = board.story, HairZone.allCases.contains(where: { HairWords.isMove(story.change.trends[$0]) }) { return false }
         return !isDue && !wantsOlderPhoto && !needsNewPhoto(board.story) && trend.count >= 2
