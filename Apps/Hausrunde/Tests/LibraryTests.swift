@@ -289,6 +289,21 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(PlusView.buttonCost(price: "3,99 €", isYear: false, trialDays: 0), T("paywall.renewsLine", T("plus.amount.month", "3,99 €")))
     }
 
+    /// Gelingt der zweite Versuch, sagt Lapio nichts; gemeldet wird nur ein erneuter Fehlschlag.
+    func testZweiterVersuchMeldetNurFehlschlag() throws {
+        let files = FileManager.default, folder = Export.folder
+        try files.removeItem(at: folder)
+        // Eine Datei dort, wo der Ordner hingehört: Schreiben geht nicht.
+        try Data("x".utf8).write(to: URL(fileURLWithPath: folder.path))
+        defer { Export.removeFiles() }
+        var told = 0
+        Export.retry({ Export.csv([], routes: []) }, failed: { told += 1 })
+        XCTAssertEqual(told, 1)
+        try files.removeItem(at: folder)
+        Export.retry({ Export.csv([], routes: []) }, failed: { told += 1 })
+        XCTAssertEqual(told, 1)
+    }
+
     /// R5: „Alle Einheiten löschen“ räumt Einheiten, Runden, die Sicherung und alle Dateien zum Teilen weg. Was bleibt, steht in `kept`.
     func testAllesLoeschenLaesstNurGenanntesUebrig() throws {
         let container = try ModelContainer(for: Activity.self, HomeRoute.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))

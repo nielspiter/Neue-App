@@ -369,6 +369,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             guard fix.accuracy >= 0, fix.accuracy <= 40 else { continue }
             // Alte, zwischengespeicherte Orte von vor dem Start verwerfen.
             if points.isEmpty, let startDate, fix.time < startDate.addingTimeInterval(-2) { continue }
+            // Ebenso nach Pause oder Unterbrechung: Ein alter Ort begänne den neuen Abschnitt, und der Weg dazwischen zählte mit.
+            if startsNewPiece, let resumedAt, fix.time < resumedAt.addingTimeInterval(-2) { continue }
             let pausedBefore = phase == .autoPaused
             autoPause(speed: speed(of: fix), at: fix.time)
             guard phase == .running else { continue }

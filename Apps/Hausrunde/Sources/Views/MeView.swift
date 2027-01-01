@@ -124,7 +124,7 @@ struct MeView: View {
                     // Ließ sich nicht schreiben: Die Zeile bleibt stehen und sagt, was zu tun ist, statt still zu fehlen.
                     Button {
                         exportAttempt += 1
-                        SaveNotice.shared.isShown = true
+                        Export.retry({ exportFile(attempt: exportAttempt) }, failed: { SaveNotice.shared.isShown = true })
                     } label: { rowContent(T("me.export"), detail: T("me.export.detail")) }
                         .buttonStyle(.plain)
                         // Zurück aus den Einstellungen, vielleicht mit freiem Speicher: noch einmal versuchen.

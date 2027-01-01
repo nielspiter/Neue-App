@@ -119,6 +119,28 @@ final class RecorderTests: XCTestCase {
         r.discard()
     }
 
+    /// Nach „Fortsetzen“ liefert iOS zuerst einen alten, zwischengespeicherten Ort: Er zählt nicht als Beginn des neuen Abschnitts.
+    func testAlterOrtNachFortsetzenZaehltNicht() throws {
+        let r = recorder()
+        r.start(sport: .run, target: nil, candidates: [])
+        run(r, seconds: 400)
+        let first = r.distance
+        r.pause()
+        let draft = try XCTUnwrap(RunDraft.load())
+        let old = fix(speed: 3.2)
+        clock += 900
+        meters += 1200
+        let second = recorder()
+        XCTAssertTrue(second.resume(from: draft, candidates: []))
+        second.handle([old])
+        XCTAssertEqual(second.points.count, draft.points.count)
+        run(second, seconds: 300)
+        XCTAssertEqual(second.distance, first + 300 * 3.2, accuracy: 10)
+        XCTAssertEqual(second.points.filter { $0.gap == true }.count, 1)
+        second.discard()
+        r.discard()
+    }
+
     func testPauseUndWeiterZaehltDenWegDazwischenNicht() {
         let r = recorder()
         r.start(sport: .run, target: nil, candidates: [])

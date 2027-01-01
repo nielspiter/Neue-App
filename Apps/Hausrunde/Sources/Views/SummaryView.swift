@@ -516,14 +516,16 @@ struct SummaryView: View {
         .padding(.trailing, -12)
     }
 
-    /// Teilt die Datei; fehlt sie, weil sie sich nicht schreiben ließ, sagt Lapio das und versucht es noch einmal.
-    @ViewBuilder private func shareItem<Words: View>(_ url: URL?, @ViewBuilder label: () -> Words) -> some View {
-        if let url {
-            ShareLink(item: url, label: label)
+    /// Teilt die Datei; fehlt sie, weil sie sich nicht schreiben ließ, versucht Lapio es noch einmal und sagt, wenn es wieder nicht geht.
+    @ViewBuilder private func shareItem<Words: View>(_ url: @autoclosure @escaping () -> URL?, @ViewBuilder label: () -> Words) -> some View {
+        if let file = url() {
+            ShareLink(item: file, label: label)
         } else {
             Button {
-                retryFiles()
-                isUnsaved = true
+                Export.retry({
+                    retryFiles()
+                    return url()
+                }, failed: { isUnsaved = true })
             } label: { label() }
         }
     }

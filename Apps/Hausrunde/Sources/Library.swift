@@ -493,6 +493,11 @@ enum Export {
         return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 
+    /// Schreibt noch einmal und meldet nur, wenn es wieder nicht ging.
+    static func retry(_ write: () -> URL?, failed: () -> Void) {
+        if write() == nil { failed() }
+    }
+
     /// Eigener Ordner für alles, was zum Teilen entsteht: So lässt es sich vollständig wieder löschen.
     static var folder: URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Teilen", isDirectory: true)
