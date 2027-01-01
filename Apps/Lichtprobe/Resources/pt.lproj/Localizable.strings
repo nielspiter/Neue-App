@@ -282,11 +282,11 @@
 "voll.beispiel" = "Preços de exemplo, só para capturas";
 "voll.fehler" = "A compra não foi concluída. Nada foi desbloqueado. Tenta de novo.";
 "voll.fein.abo" = "%@, renova-se automaticamente. Cancela quando quiseres na Apple.";
-"voll.fein.immer" = "%@ uma só vez. Sem assinatura, sem mais cobranças.";
+"voll.fein.immer" = "%@ uma só vez. Sem subscrição, sem mais cobranças.";
 "voll.fein.test" = "Primeira cobrança a %1$@: %2$@, renova até cancelares na Apple.";
 "voll.immer" = "Compra única";
 "voll.immer.preis" = "%@ pagamento único";
-"voll.immer.zusatz" = "para sempre, sem assinatura";
+"voll.immer.zusatz" = "para sempre, sem subscrição";
 "voll.jahr" = "Ano";
 "voll.jahr.preis" = "%@ por ano";
 "voll.jeMonat" = "%@ por mês";

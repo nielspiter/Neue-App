@@ -85,7 +85,7 @@
 "kern.datenschutz" = "Privacy";
 "kern.guenstiger" = "Conviene";
 "kern.kuendigen" = "Annulli quando vuoi direttamente presso Apple.";
-"kern.preis" = "5 controlli a settimana sono gratis. Illimitati con la versione completa: %1$@ al %2$@, annullabile in qualsiasi momento.";
+"kern.preis" = "5 controlli a settimana sono gratis. Illimitati con la versione completa: %1$@ ogni %2$@, annullabile in qualsiasi momento.";
 "kern.preis.offen" = "5 controlli a settimana sono gratis. Vedi il prezzo per averne di più prima di ogni addebito.";
 "kern.proWoche" = "%@ a settimana";
 "kern.wartet" = "Non appena l’acquisto sarà approvato, la versione completa si attiverà automaticamente.";

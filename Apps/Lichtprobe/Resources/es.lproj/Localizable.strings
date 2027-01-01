@@ -85,7 +85,7 @@
 "kern.datenschutz" = "Privacidad";
 "kern.guenstiger" = "Más barato";
 "kern.kuendigen" = "Cancela cuando quieras directamente con Apple.";
-"kern.preis" = "5 revisiones a la semana son gratis. Sin límite con la versión completa: %1$@ al %2$@, cancelable en cualquier momento.";
+"kern.preis" = "5 revisiones a la semana son gratis. Sin límite con la versión completa: %1$@ por %2$@, cancelable en cualquier momento.";
 "kern.preis.offen" = "5 revisiones a la semana son gratis. Verás el precio de más antes de que se cobre nada.";
 "kern.proWoche" = "%@ por semana";
 "kern.wartet" = "En cuanto se apruebe la compra, la versión completa se activará automáticamente.";
