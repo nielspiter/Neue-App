@@ -353,6 +353,7 @@
 "week.fit.sub" = "passten in die Dose";
 "week.fit.sub.one" = "passte in die Dose";
 "week.eaten" = "Gegessen je Tag, netto";
+"week.budget" = "Budget %@ g";
 "week.running" = "Heute läuft noch.";
 "week.running.short" = "heute läuft noch";
 "week.empty.title" = "Noch keine Tage";

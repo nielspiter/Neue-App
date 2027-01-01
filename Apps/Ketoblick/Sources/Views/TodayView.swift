@@ -21,6 +21,9 @@ struct TodayView: View {
     private var now: Date { DayClock.shared.now }
     private var today: [KetoMeal] { meals.on(max(now, .now)) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung auf kleinen iPhones: Die Dose ist niedriger, damit zwei Einträge ganz über den Knöpfen stehen.
+    private var isCompact: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge && SmallPhone.isCurrent }
+    @State private var headerHeight: CGFloat = 63
     /// Neue Gestaltung, solange noch nie etwas eingetragen wurde.
     private var showsFirstDay: Bool { FirstDay.shows(LookVariant.shown(lookRaw), hasMeals: !meals.isEmpty, plan: planStore.plan) }
 
@@ -48,7 +51,13 @@ struct TodayView: View {
     @ViewBuilder
     private var page: some View {
         header
-        TodayBox(meals: today, limit: planStore.limit).padding(.top, isLarge ? 12 : 16)
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.size.height, initial: true) { _, height in headerHeight = height }
+                }
+            }
+        TodayBox(meals: today, limit: planStore.limit, height: isCompact ? CompactBox.height(header: headerHeight) : nil)
+            .padding(.top, isLarge ? 12 : 16)
         if let plan = planStore.plan, plan.hasCaution {
             PlanCautions(plan: plan).padding(.top, 24)
         }
@@ -85,7 +94,7 @@ struct TodayView: View {
                 MealList(meals: Array(today.reversed()), showsSource: false) { editMeal = $0 }
                 nutrients.padding(.top, 16)
             }
-            .padding(.top, 28)
+            .padding(.top, isCompact ? 20 : 28)
         }
     }
 
@@ -185,12 +194,19 @@ struct TodayView: View {
     }
 }
 
+/// Höhe der Dose auf kleinen iPhones. Eine zweizeilige Überschrift (Englisch, Polnisch) nimmt sie der Dose ab, nicht den Einträgen.
+enum CompactBox {
+    static func height(header: CGFloat) -> CGFloat { min(max(307 - header, 190), 244) }
+}
+
 /// Die Dose eines Tages mit der freien Menge in der Leere. Was in der Dose keinen Platz hat, steht darunter.
 struct TodayBox: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let meals: [KetoMeal]
     /// Tagesgrenze; `nil` = nur die Summe, nichts „frei“ und nichts „drüber“.
     let limit: Double?
+    /// Eigene Höhe der Dose; `nil` = die übliche.
+    var height: CGFloat?
 
     private var budget: Double { limit ?? BoxScale.open(net) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -215,7 +231,7 @@ struct TodayBox: View {
             } free: { size in
                 freeLabel(size)
             }
-            .frame(height: isLarge ? 172 : 304)
+            .frame(height: height ?? (isLarge ? 172 : 304))
             // Die Zahl in der Dose hat eine feste Größe; bei großer Schrift steht der Text darunter und wächst voll mit.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             if isLarge || needsLine { below.padding(.top, isLarge ? 12 : 20) }
@@ -263,7 +279,8 @@ struct TodayBox: View {
             .padding(.horizontal, 6)
         } else if size.width >= 200 {
             VStack(spacing: 2) {
-                freeUnit(value, size: 104)
+                // In einer niedrigeren Dose wird die Zahl kleiner, damit alle Zeilen hineinpassen.
+                freeUnit(value, size: min(104, size.height * 0.47))
                 Text(T("box.net")).font(.body).foregroundStyle(Tone.text)
                 if isEstimate { estimated }
             }

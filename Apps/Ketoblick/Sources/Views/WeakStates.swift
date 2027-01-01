@@ -253,7 +253,7 @@ struct FirstDayView: View {
     @State private var food = FirstDay.start
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var isShort: Bool { UIScreen.main.bounds.height < 700 }
+    private var isShort: Bool { SmallPhone.isCurrent }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

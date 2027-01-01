@@ -54,6 +54,53 @@ final class WeakStatesTests: XCTestCase {
         }
     }
 
+    // MARK: Verlauf, neue Gestaltung
+
+    /// „Heute“ und „Verlauf“ rechnen denselben Tag gleich: gegessen und frei ergeben zusammen die Grenze.
+    func testTodayAndHistoryShowTheSameDay() throws {
+        func meal(_ net: Double, _ confidence: String) -> KetoMeal {
+            KetoMeal(date: .now, name: "x", macros: KetoMacros(netCarbs: net, fiber: 0, protein: 0, fat: 0, kcal: 0), confidence: confidence)
+        }
+        let meals: [KetoMeal] = [meal(3, "manual"), meal(4, "high")]
+        let day = try XCTUnwrap(KetoStats.days(meals, limits: BudgetHistory(always: 30)).last)
+        XCTAssertEqual(day.netCarbs, meals.on(.now).totals.netCarbs)
+        XCTAssertEqual(day.netCarbs, 7)
+        XCTAssertEqual((day.limit ?? 0) - day.netCarbs, 23)
+        XCTAssertTrue(day.hasEstimate)
+    }
+
+    /// Jeder Balken bleibt samt Beschriftung im Bild, auch bei sehr wenig und sehr viel über der Grenze.
+    func testWeekBarsStayInside() {
+        let room: CGFloat = 267
+        for nets in [[20.0, 49, 18], [31, 20, 18], [31, 49, 200], [5, 7, 9]] {
+            let bars: [WeekScale.Bar] = nets.map { WeekScale.Bar(net: $0, limit: 30, label: $0 > 30 ? 99 : 0) }
+            let unit: CGFloat = WeekScale.unit(bars, room: room)
+            XCTAssertLessThanOrEqual(30 * unit, room)
+            for bar in bars {
+                let end: CGFloat = CGFloat(bar.net) * unit
+                let label: CGFloat = bar.label > 0 && !WeekScale.labelIsInside(bar, unit: unit) ? bar.label + WeekScale.labelGap : 0
+                XCTAssertLessThanOrEqual(end + label, room + 0.01, "\(nets)")
+            }
+        }
+    }
+
+    /// Schutz: keine Linie bei einer Essstörung, kein hervorgehobener Betrag mit irgendeinem Hinweis.
+    func testWeekRulesFollowProtection() {
+        XCTAssertEqual(WeekRules(plan: plan()), WeekRules(plan: nil))
+        XCTAssertTrue(WeekRules(plan: plan()).showsLine)
+        XCTAssertTrue(WeekRules(plan: plan()).marksOver)
+        XCTAssertFalse(WeekRules(plan: plan(["edHistory": "yes"])).showsLine)
+        for key in ["sglt2", "insulin", "pressure", "kidney", "pregnant", "edHistory"] {
+            XCTAssertFalse(WeekRules(plan: plan([key: "yes"])).marksOver, key)
+        }
+    }
+
+    func testCompactBoxLeavesRoomForTheList() {
+        XCTAssertEqual(CompactBox.height(header: 63), 244)
+        XCTAssertEqual(CompactBox.height(header: 104), 203)
+        XCTAssertEqual(CompactBox.height(header: 200), 190)
+    }
+
     func testExamplesAreCounted() {
         XCTAssertEqual(TryFood.halloumi.rest(of: 30), 19)
         XCTAssertEqual(TryFood.eggs.rest(of: 20), 17)

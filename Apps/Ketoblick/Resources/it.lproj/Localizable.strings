@@ -353,6 +353,7 @@
 "week.fit.sub" = "sono entrati nella scatola";
 "week.fit.sub.one" = "è entrato nella scatola";
 "week.eaten" = "Mangiato al giorno, netto";
+"week.budget" = "Budget %@ g";
 "week.running" = "La giornata di oggi è ancora in corso.";
 "week.running.short" = "oggi è ancora in corso";
 "week.empty.title" = "Ancora nessun giorno";

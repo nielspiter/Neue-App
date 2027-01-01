@@ -6,9 +6,12 @@ z0-verlauf-leer -shotStage 2 -seedDemo YES -seedDay none -startTab week
 z2-heute-leer -shotStage 2 -seedDemo YES -seedDay empty -startTab today
 01-einstieg -shotStage 0
 02-heute -shotStage 2 -seedDemo YES -startTab today
+02n-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
 03-passt-nicht -shotStage 2 -seedDemo YES -shotScan YES
 04-passt -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES
-05-verlauf -shotStage 2 -seedDemo YES -seedDay full -startTab week
+04n-passt-neu -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES -lookVariant bold
+05-verlauf -shotStage 2 -seedDemo YES -startTab week
+05n-verlauf-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 07-heute-gross -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 z1-ich -shotStage 2 -seedDemo YES -startTab profile
@@ -28,7 +31,7 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 16-fuenf-wochen -shotStage 2 -seedDemo YES -seedDay full -startTab week -shotPage month
 20-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-passt-nicht-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-verlauf-gross -shotStage 2 -seedDemo YES -seedDay full -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-verlauf-gross -shotStage 2 -seedDemo YES -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-heute-englisch -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (en) -AppleLocale en_US
 21-unklar-frage -shotStage 2 -seedDemo YES -shotScan YES -shotResult question
@@ -115,11 +118,17 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 21-erster-tag-neu-zu-viel -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold -shotTry pasta
 21-erster-tag-neu-gross -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-erster-tag-neu-pl -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+02n-heute-neu-pl -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+04n-passt-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+05n-verlauf-neu-pl -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+05n-verlauf-neu-gross -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05n-verlauf-neu-essstoerung -shotStage 2 -seedDemo YES -seedPlan disorder -startTab week -lookVariant bold
+05n-verlauf-neu-schwanger -shotStage 2 -seedDemo YES -seedPlan pregnant -startTab week -lookVariant bold
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
 40-einstieg-dunkel -shotStage 0
 40-passt-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES
-40-verlauf-dunkel -shotStage 2 -seedDemo YES -seedDay full -startTab week
+40-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab week
 40-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 41-passt-nicht-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 41-unklar-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult question
@@ -133,4 +142,6 @@ dark
 41-heute-hinweise-dunkel -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today
 41-etikett-unlesbar-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult unreadable -lookVariant bold
 41-erster-tag-neu-dunkel -shotStage 2 -seedDemo YES -seedDay none -startTab today -lookVariant bold
+05n-verlauf-neu-dunkel -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
+04n-passt-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES -lookVariant bold
 light

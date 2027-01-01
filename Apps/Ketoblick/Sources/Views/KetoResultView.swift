@@ -35,6 +35,8 @@ struct KetoResultView: View {
     @State private var saveFailed = false
     @State private var askDiscard = false
     @State private var loaded = false
+    /// Sichtbare Höhe ohne Tastatur (neue Gestaltung).
+    @State private var viewport: CGFloat = 0
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// - Parameters:
@@ -153,7 +155,48 @@ struct KetoResultView: View {
         }
     }
 
+    /// Neue Gestaltung, alles Wichtige geklärt: Die Dose ist etwas niedriger, damit die Fragen darunter ganz zu sehen sind.
+    private var isCompact: Bool { isBold && !isLarge && !isPending && check.verdict != .open }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    @ViewBuilder
     private var content: some View {
+        if isBold, !isLarge { boldContent } else { classicContent }
+    }
+
+    /// Wie bisher, nur steht keine Frage halb abgeschnitten über den festen Knöpfen: Was nicht ganz passt, beginnt erst darunter.
+    private var boldContent: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Die letzten Punkte über den Knöpfen laufen weich aus; dort soll keine Frage enden.
+                    WholeBlocks(viewport: max((viewport > 0 ? viewport : geo.size.height) - 14, 1)) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            header
+                            box.padding(.top, 20)
+                            answer
+                            if planStore.showsDoseWarning { DoseWarning().padding(.top, 20) }
+                        }
+                        .padding(.top, 8)
+                        if !isPending, !isBlocked {
+                            if asksSauce { sauceQuestion.padding(.top, 28).disabled(saved) }
+                            portionQuestion.padding(.top, asksSauce ? 24 : 28).disabled(saved)
+                        }
+                    }
+                    details.padding(.top, 32)
+                }
+                .padding(.horizontal, Metric.margin)
+                .padding(.bottom, 24)
+            }
+            // Mit Tastatur oder nach dem Speichern soll nichts springen.
+            .onChange(of: geo.size.height, initial: true) { _, height in
+                if !saved { viewport = max(viewport, height) }
+            }
+        }
+        .bottomActions(isFixed: true) { actions }
+    }
+
+    private var classicContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
@@ -379,7 +422,7 @@ struct KetoResultView: View {
         // „Bewegung reduzieren“: überblenden statt schrumpfen.
         .id(reduceMotion ? total.netCarbs : 0)
         .transition(.opacity)
-        .frame(height: isLarge ? 180 : 306)
+        .frame(height: isLarge ? 180 : isCompact ? (SmallPhone.isCurrent ? 200 : 270) : 306)
         // Beschriftung auf dem Bild bleibt klein; dieselben Werte stehen bei großer Schrift darunter.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(.bottom, 6)
@@ -416,6 +459,8 @@ struct KetoResultView: View {
     private var spoken: String {
         var parts = [name, check.hasNoTotal ? T("result.check") : T("result.range.a11y", range.low.whole, range.high.whole)]
         if let limit = check.limit { parts.append(T("box.a11y", (check.before + total.netCarbs).whole, limit.whole)) }
+        // In der neuen Gestaltung steht „Danach noch frei“ nur in der Dose.
+        if isCompact, isSettled { parts.append(T("result.left.after") + ": " + T("unit.g.approx", max(remaining, 0).whole)) }
         return parts.joined(separator: ", ")
     }
 
@@ -476,7 +521,7 @@ struct KetoResultView: View {
                     Text(today.containsEstimate ? T("unit.g.approx", abs(free).whole) : T("unit.g", abs(free).whole))
                         .font(.body.monospacedDigit())
                 }
-            } else if let limit = check.limit, isSettled, needsLine || remaining / max(limit, 1) < 0.21 {
+            } else if let limit = check.limit, isSettled, needsLine && !isCompact || remaining / max(limit, 1) < 0.21 {
                 ValueRow(T("result.left.after")) { Text(T("unit.g.approx", max(remaining, 0).whole)).font(.body.monospacedDigit()) }
             }
         }
@@ -585,16 +630,24 @@ struct KetoResultView: View {
 
     private var questions: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if !check.isAllRead, !(check.verdict == .open && check.openPoint == .hidden) {
-                question(check.asksHidden ? analysis.hiddenQuestion : T("result.hidden.ask")) { sauceBar }
-            }
-            question(T("result.portion")) {
-                ChoiceBar(options: KetoCheck.portions, selection: Binding(get: { check.portion }, set: { new in change { check.portion = new } })) { value in
-                    value == 0.5 ? T("portion.half") : value == 1.5 ? T("portion.oneHalf") : value == 2 ? T("portion.double") : T("portion.normal")
-                }
-            }
+            if asksSauce { sauceQuestion }
+            portionQuestion
         }
         .disabled(saved)
+    }
+
+    private var asksSauce: Bool { !check.isAllRead && !(check.verdict == .open && check.openPoint == .hidden) }
+
+    private var sauceQuestion: some View {
+        question(check.asksHidden ? analysis.hiddenQuestion : T("result.hidden.ask")) { sauceBar }
+    }
+
+    private var portionQuestion: some View {
+        question(T("result.portion")) {
+            ChoiceBar(options: KetoCheck.portions, selection: Binding(get: { check.portion }, set: { new in change { check.portion = new } })) { value in
+                value == 0.5 ? T("portion.half") : value == 1.5 ? T("portion.oneHalf") : value == 2 ? T("portion.double") : T("portion.normal")
+            }
+        }
     }
 
     private func question<Choice: View>(_ text: String, @ViewBuilder choice: () -> Choice) -> some View {

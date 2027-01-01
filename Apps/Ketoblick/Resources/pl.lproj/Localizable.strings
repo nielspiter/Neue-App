@@ -353,6 +353,7 @@
 "week.fit.sub" = "tyle dni zmieściło się w budżecie";
 "week.fit.sub.one" = "tyle dni zmieściło się w budżecie";
 "week.eaten" = "Zjedzone na dzień, netto";
+"week.budget" = "Budżet %@ g";
 "week.running" = "Dzisiejszy dzień jeszcze trwa.";
 "week.running.short" = "dziś jeszcze trwa";
 "week.empty.title" = "Jeszcze nie ma dni";

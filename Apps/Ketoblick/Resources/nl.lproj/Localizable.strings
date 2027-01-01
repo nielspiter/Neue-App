@@ -353,6 +353,7 @@
 "week.fit.sub" = "pasten in de trommel";
 "week.fit.sub.one" = "paste in de trommel";
 "week.eaten" = "Gegeten per dag, netto";
+"week.budget" = "Budget %@ g";
 "week.running" = "Vandaag loopt nog.";
 "week.running.short" = "vandaag loopt nog";
 "week.empty.title" = "Nog geen dagen";

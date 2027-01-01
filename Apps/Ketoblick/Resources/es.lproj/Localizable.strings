@@ -353,6 +353,7 @@
 "week.fit.sub" = "cupieron en la caja";
 "week.fit.sub.one" = "cupo en la caja";
 "week.eaten" = "Comido por día, neto";
+"week.budget" = "Presupuesto %@ g";
 "week.running" = "El día de hoy sigue en curso.";
 "week.running.short" = "hoy sigue en curso";
 "week.empty.title" = "Aún no hay días";

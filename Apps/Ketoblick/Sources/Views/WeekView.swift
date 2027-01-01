@@ -9,6 +9,7 @@ struct WeekView: View {
     @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
     @State private var path: [HistoryPage] = []
     @State private var editMeal: KetoMeal?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     let onScan: () -> Void
     let onNoPhoto: () -> Void
@@ -118,7 +119,11 @@ struct WeekView: View {
         if !isLarge {
             Text(T("week.eaten")).font(.footnote).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
         }
-        WeekBoxes(days: week, meals: meals, showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)
+        if LookVariant.shown(lookRaw) == .bold {
+            WeekBars(days: week, rules: WeekRules(plan: planStore.plan), showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)
+        } else {
+            WeekBoxes(days: week, meals: meals, showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)
+        }
         links.padding(.top, 14)
         if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 20) }
         if planStore.showsDoseWarning { DoseWarning().padding(.top, 20) }

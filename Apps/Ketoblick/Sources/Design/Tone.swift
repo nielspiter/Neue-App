@@ -25,6 +25,8 @@ enum Tone {
     static let tile = pair(0xE4E2E9, 0x37343D)
     /// Gefüllter Tag im Kalender und Beispielfläche ohne Namen.
     static let plain = pair(0xCFC4D0, 0x3A333D)
+    /// Verlauf: was über der Tagesgrenze liegt. Helleres Aubergine, keine Warnfarbe.
+    static let over = pair(0xAF82A7, 0xD9A0CF)
     static let innerShade = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.6)
             : UIColor(red: 60.0 / 255, green: 20.0 / 255, blue: 55.0 / 255, alpha: 0.22)
