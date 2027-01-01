@@ -2,7 +2,7 @@ import PhotoCore
 import SwiftUI
 
 // Neue Gestaltung der Zusammenfassung (`LookVariant.bold`): oben die nächste offene Aufgabe, darunter der Satz aus dem Gespräch, aus dem sie
-// kommt. Seine Blase zeigt auf die Stelle im Streifen. Den festen Kopf und den Hinweis unten setzt `TranscriptView`.
+// kommt, dann ein Knopf und der Rat zum Vergleichen. Den festen Kopf setzt `TranscriptView`.
 
 /// Was auf der Seite in welcher Reihenfolge steht (reine Rechnung).
 struct SummaryPlan: Equatable {
@@ -108,7 +108,8 @@ struct SummaryQuote: Equatable {
 struct SummaryPage: View {
     let plan: SummaryPlan
     let segments: [Segment]
-    let band: Band
+    /// Länge des ganzen Gesprächs.
+    let duration: Double
     let people: [Band.Person]
     let player: Player
     /// Abhaken oder wieder öffnen.
@@ -123,6 +124,7 @@ struct SummaryPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             lead
+            if !typeSize.isAccessibilitySize || plan.lead == nil { CheckNote().padding(.top, 14) }
             if !plan.moreOpen.isEmpty {
                 heading(T("summary.alsoOpen")).padding(.top, 30)
                 ForEach(Array(plan.moreOpen.enumerated()), id: \.offset) { _, task in openRow(task) }
@@ -149,11 +151,13 @@ struct SummaryPage: View {
                     .quietText()
                     .padding(.bottom, 4)
                 SummaryTitle(text: text, size: SummaryTitle.size(text.count, isNarrow: isNarrow))
+                // Bei sehr großer Schrift füllt der Satz den Bildschirm: Dann steht der Rat davor, sonst unter dem Knopf.
+                if typeSize.isAccessibilitySize { CheckNote().padding(.top, 12) }
                 if let quote = SummaryQuote.find(text, in: segments) {
-                    QuoteOverBand(quote: quote, band: band, people: people, player: player, isNarrow: isNarrow) { onJump(quote.segment.start) }
-                        .padding(.top, 14)
+                    SpokenQuote(quote: quote, duration: duration, people: people, player: player, isNarrow: isNarrow) { onJump(quote.segment.start) }
+                        .padding(.top, 16)
                 }
-                if plan.leadIsTask { checkKey(text).padding(.top, 20) }
+                if plan.leadIsTask { checkKey(text).padding(.top, 18) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         } else {
@@ -164,7 +168,7 @@ struct SummaryPage: View {
 
     private var isNarrow: Bool { UIScreen.main.bounds.width < 390 }
 
-    /// Nur ein Umriss: Der gesprochene Satz darüber bleibt die stärkste Fläche der Seite.
+    /// Der eine Hauptknopf der Seite.
     private func checkKey(_ task: String) -> some View {
         Button { onToggle(task) } label: {
             HStack(spacing: 10) {
@@ -172,7 +176,7 @@ struct SummaryPage: View {
                 Text(T("summary.check")).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .buttonStyle(PillButtonStyle(isOutline: true))
+        .buttonStyle(PillButtonStyle())
         .quietText()
         .accessibilityLabel(T("summary.check") + ": " + task)
         .accessibilityIdentifier("summary.check")
@@ -218,18 +222,16 @@ struct SummaryPage: View {
         Button { onToggle(task) } label: {
             HStack(alignment: .firstTextBaseline, spacing: TaskBox.gap) {
                 box(isDone: true)
-                line {
-                    FitText(text: task, isStyleSize: true, inset: rowInset)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(T("summary.done")).font(.subheadline).fixedSize().quietText()
-                }
+                FitText(text: task, isStyleSize: true, inset: rowInset)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(P.muted)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(T("summary.done"))
         .accessibilityAddTraits(.isSelected)
         .padding(.top, 8)
     }
@@ -305,21 +307,37 @@ struct SummaryTitle: View {
     }
 }
 
-/// Der gesprochene Satz in seiner Blase, mit Abspielen, Name und Zeit; ihre Spitze steht an seiner Stelle im Streifen des ganzen Gesprächs.
-/// Darunter, wer in welcher Farbe spricht.
-struct QuoteOverBand: View {
+/// „Auf diesem iPhone zusammengefasst. Bitte mit der Abschrift vergleichen.“ Steht dort, wo man entscheidet, in voller Tinte.
+struct CheckNote: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "lock").iconSize().accessibilityHidden(true)
+            Text(T("summary.onDevice")).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.subheadline)
+        .foregroundStyle(AppRecipe.Palette.ink)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pageText()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("summary.note")
+    }
+}
+
+/// Der gesprochene Satz in seiner Blase, mit Abspielen, Name und Zeit: das einzige Bild der Seite. Die Spitze steht wie in der Abschrift
+/// auf der Seite der Person: „Ich“ rechts, alle anderen links.
+struct SpokenQuote: View {
     let quote: SummaryQuote
-    let band: Band
+    let duration: Double
     let people: [Band.Person]
     let player: Player
     let isNarrow: Bool
     let onJump: () -> Void
 
     private typealias P = AppRecipe.Palette
-    private static let gap: CGFloat = 16
-    private static let lane: CGFloat = ConversationBand.quietLane
+    /// Wie weit die Spitze unter die Blase reicht.
+    nonisolated static let tail: CGFloat = 12
 
-    private var time: Double { band.middle(at: quote.segment.start) }
     private var clock: String { TimeText.clock(quote.segment.start) }
     private var voice: Band.Voice { people.first { $0.name == quote.segment.speaker }?.voice ?? .unknown }
     private var name: String? {
@@ -327,17 +345,10 @@ struct QuoteOverBand: View {
         return Speaker.display(speaker)
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            bubble
-            ConversationBand(band: band, ring: time, hits: [time], lane: Self.lane, showsFlags: false, showsTip: false)
-                .padding(.top, Self.gap)
-            if !people.isEmpty { BandLegend(people: people).padding(.top, 6) }
-        }
-    }
+    var body: some View { bubble.padding(.bottom, Self.tail) }
 
     private var size: CGFloat {
-        let base: CGFloat = quote.text.count <= 110 ? 20.5 : 18
+        let base: CGFloat = quote.text.count <= 110 ? 22.5 : 19
         return isNarrow ? base - 2 : base
     }
 
@@ -372,8 +383,12 @@ struct QuoteOverBand: View {
     }
 
     private func tip(in size: CGSize) -> CGPoint {
-        guard let marker = ConversationBand.marker(at: time, in: band, lane: Self.lane, showsFlags: false, width: size.width) else { return .zero }
-        return CGPoint(x: marker.dot.x, y: size.height + Self.gap + marker.rect.minY - 2)
+        Self.tip(isMe: quote.segment.speaker == Speaker.me, size: size)
+    }
+
+    nonisolated static func tip(isMe: Bool, size: CGSize) -> CGPoint {
+        let side: CGFloat = 24
+        return CGPoint(x: isMe ? size.width - side : side, y: size.height + tail)
     }
 
     /// Spielt nur diese Stelle. Läuft gerade das ganze Gespräch, springt es hierher und endet mit der Stelle.
@@ -402,7 +417,7 @@ struct QuoteOverBand: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     if let name { Text(name).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
-                    Text(T("summary.place", clock, TimeText.clock(band.duration))).font(.footnote).monospacedDigit()
+                    Text(T("summary.place", clock, TimeText.clock(duration))).font(.subheadline).monospacedDigit()
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .multilineTextAlignment(.leading)

@@ -292,6 +292,17 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(text.split(separator: " ").allSatisfy { $0 == "…" || words.contains($0) }, text)
     }
 
+    /// Wie in der Abschrift: „Ich“ rechts, alle anderen links; die Spitze reicht unter die Blase und bleibt in ihrer Breite.
+    func testQuoteTailStandsOnTheSideOfTheSpeaker() {
+        let size = CGSize(width: 353, height: 150)
+        let other: CGPoint = SpokenQuote.tip(isMe: false, size: size)
+        let me: CGPoint = SpokenQuote.tip(isMe: true, size: size)
+        XCTAssertLessThan(other.x, size.width / 2)
+        XCTAssertEqual(me.x, size.width - other.x, accuracy: 0.01)
+        XCTAssertEqual(other.y, size.height + SpokenQuote.tail, accuracy: 0.01)
+        XCTAssertEqual(me.y, other.y, accuracy: 0.01)
+    }
+
     func testLongTasksStandSmaller() {
         XCTAssertEqual(SummaryTitle.size(34, isNarrow: false), 31)
         XCTAssertEqual(SummaryTitle.size(34, isNarrow: true), 28)

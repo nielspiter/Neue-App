@@ -258,7 +258,8 @@ struct TranscriptView: View {
                 .id(removed.id)
                 .padding(.bottom, 18)
             }
-            playerCard(proxy)
+            // Ohne Abspieler läuft die Seite bis zum Rand, statt an einer leeren Fläche abzureißen.
+            if showsPlayer { playerCard(proxy) }
         }
     }
 
@@ -271,14 +272,10 @@ struct TranscriptView: View {
                     .padding(.horizontal, AppRecipe.margin)
                     .padding(.top, 4).padding(.bottom, 6)
             }
-            if showsPlayer {
-                playerKeys(proxy)
-                    .padding(.horizontal, AppRecipe.margin)
-                    .padding(.top, 10)
-                    .padding(.bottom, ScreenEdge.gap(38))
-            } else {
-                Color.clear.frame(height: max(0, ScreenEdge.gap(38)))
-            }
+            playerKeys(proxy)
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.top, 10)
+                .padding(.bottom, ScreenEdge.gap(38))
         }
         .background {
             P.paper.ignoresSafeArea(edges: .bottom)
@@ -508,7 +505,7 @@ struct TranscriptView: View {
         })
     }
 
-    /// Neue Gestaltung der Zusammenfassung (`SummaryPage`): Streifen und Abspielen stehen dort bei ihrem Satz.
+    /// Neue Gestaltung der Zusammenfassung (`SummaryPage`): Das Abspielen steht dort bei seinem Satz, einen Streifen gibt es nicht.
     private var showsBoldSummary: Bool { isBold && tab == .summary }
     private var showsPlayer: Bool { !showsBoldSummary || keepsPlayer }
 
@@ -543,10 +540,19 @@ struct TranscriptView: View {
     /// alle drei ganz nebeneinander, steht der gewählte allein da und öffnet die Auswahl.
     private var tabBar: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 22) { tabButtons }
-            HStack(spacing: 14) { tabButtons }
+            tabRow(22)
+            tabRow(14)
             tabMenu
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppRecipe.margin)
+        // Die Leiste steht fest über dem Text und darf ihn nicht verdrängen.
+        .quietText()
+    }
+
+    /// Der Strich gehört zur Reihe: Über der Auswahl (`tabMenu`) stünde er sonst verloren unter keinem Wort.
+    private func tabRow(_ spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) { tabButtons }
         // Ein Strich für alle: Er gleitet zum gewählten Wort, statt zu springen.
         .overlayPreferenceValue(TabMark.self) { place in
             GeometryReader { geo in
@@ -561,10 +567,6 @@ struct TranscriptView: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, AppRecipe.margin)
-        // Die Leiste steht fest über dem Text und darf ihn nicht verdrängen.
-        .quietText()
     }
 
     @ViewBuilder private var tabButtons: some View {
@@ -826,11 +828,10 @@ struct TranscriptView: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 summaryState.pageText()
-                SummaryPage(plan: SummaryPlan(lines, done: conversation.doneTasks), segments: segments, band: BandCache.band(for: conversation),
+                SummaryPage(plan: SummaryPlan(lines, done: conversation.doneTasks), segments: segments, duration: BandCache.band(for: conversation).duration,
                             people: BandCache.people(for: conversation), player: player, onToggle: { toggleTask($0) }, onJump: { summaryJump = $0 })
                     .padding(.top, 16)
                 gapsNote
-                if !pinsOnDeviceNote { onDeviceNote.padding(.top, 14) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -931,8 +932,8 @@ struct TranscriptView: View {
 
     /// Der Hinweis steht am Ende der Zusammenfassung und ist immer ganz zu lesen, nie halb hinter dem Abspieler.
     private var pinsOnDeviceNote: Bool {
-        // Ohne Abspieler ist auch bei sehr großer Schrift unten Platz.
-        tab == .summary && conversation.summary?.isEmpty == false && (!typeSize.isAccessibilitySize || !showsPlayer)
+        // In der neuen Gestaltung steht er auf der Seite selbst (`CheckNote`).
+        !isBold && tab == .summary && conversation.summary?.isEmpty == false && !typeSize.isAccessibilitySize
     }
 
     /// Veraltet oder gerade in Arbeit.
