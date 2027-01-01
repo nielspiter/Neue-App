@@ -367,8 +367,8 @@
 "paywall.cta.start" = "Iniciar subscrição";
 "paywall.first" = "Primeira cobrança a %@: %@.";
 "paywall.first.today" = "Cobrança hoje: %@.";
-"paywall.renews.year" = "Renova-se todos os anos até cancelar, no máximo 24 horas antes do fim, nas definições do iPhone.";
-"paywall.renews.month" = "Renova-se todos os meses até cancelar, no máximo 24 horas antes do fim, nas definições do iPhone.";
+"paywall.renews.year" = "Renova-se todos os anos até cancelar, o mais tardar 24 horas antes do fim, nas definições do iPhone.";
+"paywall.renews.month" = "Renova-se todos os meses até cancelar, o mais tardar 24 horas antes do fim, nas definições do iPhone.";
 "paywall.reminder" = "Lembramos-lhe no dia %d.";
 "paywall.reminder.ask" = "Se permitir notificações, lembramos-lhe no dia %d.";
 "paywall.stays" = "Os seus espaços continuam abertos sem subscrição.";
@@ -381,7 +381,7 @@
 
 /* Sichern und Zurücknehmen */
 "save.failed.title" = "Não guardado";
-"save.failed.text" = "O iPhone não conseguiu guardar a alteração. Liberta espaço e deixa a app aberta para tentar de novo.";
+"save.failed.text" = "O iPhone não conseguiu guardar a alteração. Liberte espaço e deixe a app aberta para tentar de novo.";
 "task.removed" = "Retirada: %@";
 "space.rename" = "Mudar o nome";
 "me.keep.removed" = "Retirado da lista";

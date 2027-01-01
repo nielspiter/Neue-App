@@ -381,7 +381,7 @@
 
 /* Sichern und Zurücknehmen */
 "save.failed.title" = "Non enregistré";
-"save.failed.text" = "L'iPhone n'a pas pu enregistrer le changement. Libère de l'espace et laisse l'app ouverte pour un nouvel essai.";
+"save.failed.text" = "L'iPhone n'a pas pu enregistrer le changement. Libérez de l'espace et laissez l'app ouverte pour un nouvel essai.";
 "task.removed" = "Retirée : %@";
 "space.rename" = "Renommer la pièce";
 "me.keep.removed" = "Retiré de la liste";
