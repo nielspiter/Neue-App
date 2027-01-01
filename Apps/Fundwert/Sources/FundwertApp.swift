@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 @main
 struct FundwertApp: App {
@@ -11,6 +12,10 @@ struct FundwertApp: App {
     @AppStorage(FundLanguage.key) private var language = ""
     /// Sprache, für die `core` und `badges` gebaut sind; zeichnet die Bildschirme nach dem Wechsel neu.
     @State private var builtFor = FundLanguage.selected
+
+    init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
+    }
 
     static func makeBadges() -> BadgeStore { BadgeStore(badges: AppRecipe.badges + FurnitureRecipe.badges) }
 
@@ -37,6 +42,17 @@ struct FundwertApp: App {
                 }
         }
         .modelContainer(for: [Find.self, Piece.self, Heir.self])
+    }
+}
+
+/// Zeigt eine fällige Erinnerung auch, wenn die App gerade offen ist. Ohne das verschluckt iOS sie.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

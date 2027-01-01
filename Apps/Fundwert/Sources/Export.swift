@@ -43,9 +43,15 @@ extension Valuation {
                 find.paidPrice > 0 ? Money.plain(find.paidPrice) : "",
                 Datum.kurz(find.createdAt)
             ]
-            return cells.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";")
+            return cells.map(csvCell).joined(separator: ";")
         }
         return ([header] + rows).joined(separator: "\n")
+    }
+
+    /// Ein Name wie „=…“ oder „- Vase“ ist Text, keine Formel (Tabellenprogramme rechneten sonst oder zeigten einen Fehler).
+    static func csvCell(_ text: String) -> String {
+        let value = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
+        return "\"" + value.replacingOccurrences(of: "\"", with: "'") + "\""
     }
 
     /// Datei-Inhalt für Tabellenprogramme: Mit der Kennung am Anfang zeigt Excel Umlaute richtig an.

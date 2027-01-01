@@ -257,7 +257,7 @@ enum Selling {
                        piece.beispiel ? T("export.example") : piece.checkedValue > 0 ? T("export.source.checked")
                         : FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
                        FurnitureCertainty.title(analysis.attributionConfidence, photoCount: piece.photoCount)]
-            lines.append(row.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";"))
+            lines.append(row.map(Valuation.csvCell).joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
     }

@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import PhotoCore
 @testable import Fundwert
 
@@ -284,6 +285,16 @@ final class PruefungTests: XCTestCase {
         let data = Valuation.csvFile("Stück")
         XCTAssertEqual(Array(data.prefix(3)), [0xEF, 0xBB, 0xBF])
         XCTAssertEqual(String(data: data.dropFirst(3), encoding: .utf8), "Stück")
+    }
+
+    func testTableCellsAreTextNotFormulas() {
+        XCTAssertEqual(Valuation.csvCell("=1+1"), "\"'=1+1\"")
+        XCTAssertEqual(Valuation.csvCell("- Vase"), "\"'- Vase\"")
+        XCTAssertEqual(Valuation.csvCell("Vase"), "\"Vase\"")
+    }
+
+    func testDueReminderShowsWhileAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OpenAppReminders.shared)
     }
 
     func testDossierAndInventoryFollowOwnValueAndFurniture() throws {
