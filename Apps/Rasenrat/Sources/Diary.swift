@@ -291,7 +291,8 @@ enum PackValue {
 
     static func restore(_ values: [String: Double]) {
         for (raw, value) in values {
-            if let material = Material(rawValue: raw) { save(value, for: material) }
+            // Ein eigener Wert auf diesem iPhone bleibt, wie bei Flächen und Dünger-Packungen.
+            if let material = Material(rawValue: raw), own(material) == nil { save(value, for: material) }
         }
     }
 
@@ -382,12 +383,17 @@ struct Backup: Codable, Equatable {
         return backup
     }
 
+    /// „Rasenrat-2027-09-11.json“ mit dem Tag am Ort des Nutzers, nicht dem in Greenwich.
+    static func fileName(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
+        let day = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "Rasenrat-%04d-%02d-%02d.json", day.year ?? 0, day.month ?? 0, day.day ?? 0)
+    }
+
     /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen in „Dateien“.
     @MainActor
     static func writeFile(context: ModelContext) throws -> URL {
         let data = try encoder.encode(try make(context: context))
-        let day = Date.now.formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Rasenrat-\(day).json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName(.now))
         try data.write(to: url, options: .atomic)
         return url
     }

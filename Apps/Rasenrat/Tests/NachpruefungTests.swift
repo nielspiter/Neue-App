@@ -1,4 +1,5 @@
 import XCTest
+import UserNotifications
 import PhotoCore
 @testable import Rasenrat
 
@@ -123,6 +124,34 @@ final class NachpruefungTests: XCTestCase {
         let spring = try XCTUnwrap(later.tasks.first { $0.id == "feed_spring" })
         XCTAssertTrue(CareCalendar.isDone(spring, marks: later.markKeys, year: 2027, month: 4))
         XCTAssertTrue(later.isByDiary(spring, month: 4, year: 2027))
+    }
+
+    /// Kommt eine Erinnerung, während die App offen ist, zeigt iOS sie nur, wenn die App es ausdrücklich erlaubt.
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is OpenAppReminders)
+    }
+
+    /// „Bitte nicht vor dem 12. Oktober“: Am 12. Oktober morgens ist die Sperre vorbei, auch wenn abends gedüngt wurde.
+    func testFeedingPauseEndsOnTheNamedDay() throws {
+        let fed = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 8, day: 31, hour: 20)))
+        let eve = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 10, day: 11, hour: 23)))
+        let morning = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 10, day: 12, hour: 8)))
+        XCTAssertNotNil(FeedBlock.recent([fed], now: eve, calendar: calendar))
+        XCTAssertNil(FeedBlock.recent([fed], now: morning, calendar: calendar))
+    }
+
+    /// Kurz nach Mitternacht steht der eigene Tag im Namen der Sicherung, nicht der vorige aus Greenwich.
+    func testBackupFileCarriesTheLocalDay() throws {
+        let night = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 9, day: 11, hour: 0, minute: 30)))
+        XCTAssertEqual(Backup.fileName(night, calendar: calendar), "Rasenrat-2027-09-11.json")
+    }
+
+    /// „Beim Wiederherstellen kommt dazu, was fehlt“: Ein eigener Packungswert wird nicht überschrieben.
+    func testRestoreKeepsOwnPackValue() {
+        PackValue.save(35, for: .seedRepair)
+        PackValue.restore(["seedRepair": 12, "lime": 200])
+        XCTAssertEqual(PackValue.own(.seedRepair), 35)
+        XCTAssertEqual(PackValue.own(.lime), 200)
     }
 
     func testDiarySeedingAndMowingTickTheCalendar() {

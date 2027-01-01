@@ -232,7 +232,9 @@ enum FeedBlock: Equatable {
 
     static func recent(_ dates: [Date], now: Date, calendar: Calendar = TextLanguage.calendar) -> FeedBlock? {
         guard let last = dates.filter({ $0 <= now }).max(),
-              let until = calendar.date(byAdding: .day, value: Nitrogen.pauseDays, to: last), until > now else { return nil }
+              let until = calendar.date(byAdding: .day, value: Nitrogen.pauseDays, to: last),
+              // Ganze Tage: Am genannten Tag darf wieder gedüngt werden, auch morgens.
+              calendar.startOfDay(for: until) > calendar.startOfDay(for: now) else { return nil }
         return .recent(last: last, until: until)
     }
 }
