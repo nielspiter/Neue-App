@@ -50,6 +50,8 @@ struct OfferRows: View {
     @Binding var deselected: Set<BoardCell>
     /// Auf der Seite eines Teils trennt auch die letzte Zeile eine Linie vom Folgenden.
     var lastLine = false
+    /// Neue Gestaltung: der Stand so groß und dunkel wie der übrige Text.
+    var isStrong = false
     let onOnline: (Boerse.ID) -> Void
     let onNotOnline: (Boerse.ID) -> Void
     /// Begonnen, aber noch nicht online: dort weitermachen.
@@ -144,11 +146,11 @@ struct OfferRows: View {
                         Image(systemName: symbol).font(.footnote.weight(.bold)).foregroundStyle(style.accentText.color)
                     }
                     Text(shown).fontWeight(mark.isTask ? .medium : .regular)
-                        .foregroundStyle(mark.isTask ? style.accentText.color : style.secondaryText.color)
+                        .foregroundStyle(mark.isTask ? style.accentText.color : isStrong ? style.primaryText.color : style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                     if leads { Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(style.secondaryText.color) }
                 }
-                .font(.subheadline)
+                .font(isStrong ? .callout : .subheadline)
             }
             .multilineTextAlignment(.leading)
             .opacity(mark == .off ? 0.6 : 1)

@@ -982,7 +982,7 @@ struct ItemResultView: View {
                 checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
             }
         } else if let savedItem {
-            OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected, lastLine: true,
+            OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected, lastLine: true, isStrong: usesBold,
                       onOnline: { markListed(savedItem, on: $0, context: context) }, onNotOnline: { markNotOnline(savedItem, on: $0, context: context) },
                       onResume: { publishing = PublishRun(cells: [$0]) })
                 .padding(.top, 11)

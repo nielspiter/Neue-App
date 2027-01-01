@@ -290,8 +290,17 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(text.contains(BoerseAssistant.fieldName(.size)))
         XCTAssertTrue(text.contains(BoerseAssistant.fieldName(.price)))
         let four: [BoerseField] = [.size, .price, .shipping, .location]
-        XCTAssertFalse((BoldDraftRule.gapText(four) ?? "").contains(BoerseAssistant.fieldName(.location)))
-        XCTAssertTrue((BoldDraftRule.gapText(four, all: true) ?? "").contains(BoerseAssistant.fieldName(.location)), "VoiceOver hört alles")
+        XCTAssertTrue((BoldDraftRule.gapText(four) ?? "").contains(BoerseAssistant.fieldName(.location)), "VoiceOver hört alles")
+        XCTAssertNil(BoldDraftRule.gapCount([]))
+        XCTAssertEqual(BoldDraftRule.gapCount([.size]), T("draft.gap.one"))
+        XCTAssertEqual(BoldDraftRule.gapCount(four), T("draft.gap.many", 4))
+    }
+
+    /// Solange eine Frage offen ist und etwas fehlt, ist die Antwort die Hauptsache, nicht der Knopf.
+    func testShareStepsBackWhileSomethingIsMissing() {
+        XCTAssertTrue(BoldDraftRule.sharesQuietly(focus: .size(["M"]), gaps: [.size]))
+        XCTAssertFalse(BoldDraftRule.sharesQuietly(focus: .condition, gaps: []))
+        XCTAssertFalse(BoldDraftRule.sharesQuietly(focus: .ready, gaps: [.size]), "bewusst ohne Größe")
     }
 
     func testSizesFitTheItem() throws {

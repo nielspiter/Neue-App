@@ -1799,6 +1799,10 @@
 "draft.price.take" = "Take %@";
 "draft.ready" = "Ready to share";
 "draft.gap" = "Still missing: %@. Etikami does not make anything up.";
+"draft.gap.one" = "1 detail is still missing.";
+"draft.gap.many" = "%d details are still missing.";
+"draft.gap.go" = "You can still share and add the rest on the marketplace yourself.";
+"draft.check" = "Is everything correct?";
 "draft.text.title" = "Title and description";
 "draft.text.show" = "View";
 "draft.share.go" = "Share";

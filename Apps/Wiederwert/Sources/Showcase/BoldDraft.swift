@@ -61,13 +61,25 @@ enum BoldDraftRule {
         return fields + asks.map(\.field).filter { !fields.contains($0) }
     }
 
-    /// Höchstens drei beim Namen, dann die Zahl der übrigen; `all` für VoiceOver.
-    static func gapText(_ fields: [BoerseField], all: Bool = false) -> String? {
+    /// Alles beim Namen: für VoiceOver, die Rückfrage und sehr große Schrift.
+    static func gapText(_ fields: [BoerseField]) -> String? {
         guard !fields.isEmpty else { return nil }
         let names: [String] = fields.map { BoerseAssistant.fieldName($0) }
-        let shown: [String] = all ? names : Array(names.prefix(3))
-        let rest = names.count - shown.count
-        return T("draft.gap", shown.joined(separator: ", ") + (rest > 0 ? " + \(rest)" : ""))
+        return T("draft.gap", names.joined(separator: ", "))
+    }
+
+    /// Am Knopf: wie viele Angaben fehlen. Welche, steht in den Zeilen weiter unten.
+    static func gapCount(_ fields: [BoerseField]) -> String? {
+        guard !fields.isEmpty else { return nil }
+        return fields.count == 1 ? T("draft.gap.one") : T("draft.gap.many", fields.count)
+    }
+
+    /// Solange eine Frage offen ist und Angaben fehlen, führt die Antwort; Teilen geht schon, tritt aber zurück.
+    static func sharesQuietly(focus: DraftFocus, gaps: [BoerseField]) -> Bool {
+        switch focus {
+        case .ready, .state: return false
+        default: return !gaps.isEmpty
+        }
     }
 }
 
@@ -249,7 +261,9 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         } rest: {
             VStack(alignment: .leading, spacing: 0) {
                 moreRows
-                if large, let gap = share.flatMap({ BoldDraftRule.gapText($0.gaps, all: true) }) { gapLine(gap).padding(.top, 20) }
+                if large, let gap = share.flatMap({ BoldDraftRule.gapText($0.gaps) }) {
+                    gapLine(Text(gap + " " + T("draft.gap.go"))).padding(.top, 20)
+                }
                 notes.padding(.top, 20)
             }
             .padding(.horizontal, 20)
@@ -349,7 +363,8 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         case .brand(let name): return (T("draft.ask.brand", name), T("draft.unsure"))
         case .price: return (T("draft.ask.price"), T("draft.price.rule"))
         case .missing(let ask): return (ask.part?.question ?? T("show.offer.missing.one", ask.title), DraftAsk.why(ask.boersen))
-        case .ready: return (T("draft.ready"), title)
+        // Bestätigt der Knopf noch Angaben, ist die Überschrift die Frage dazu; erst danach ist es „bereit“.
+        case .ready: return (T(share?.confirms == nil ? "draft.ready" : "draft.check"), title)
         case .state(let text): return (text, title)
         }
     }
@@ -503,13 +518,12 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     private var foot: some View {
         BottomArea {
             if let share {
-                if !large, let gap = BoldDraftRule.gapText(share.gaps) {
-                    gapLine(gap).accessibilityLabel(BoldDraftRule.gapText(share.gaps, all: true) ?? gap).padding(.bottom, 4)
+                if !large, let count = BoldDraftRule.gapCount(share.gaps) {
+                    let words: Text = Text(count).fontWeight(.semibold) + Text(verbatim: " ") + Text(T("draft.gap.go"))
+                    let spoken: String = (BoldDraftRule.gapText(share.gaps) ?? count) + " " + T("draft.gap.go")
+                    gapLine(words).accessibilityLabel(spoken).padding(.bottom, 6)
                 }
-                Button { tapShare(share) } label: { ButtonText(share.title, short: T("draft.share.go")) }
-                    .buttonStyle(SurfacePrimaryButtonStyle())
-                    .disabled(!share.enabled)
-                    .accessibilityIdentifier("shareDraft")
+                shareButton(share)
             } else {
                 bottom()
             }
@@ -525,8 +539,21 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         }
     }
 
-    private func gapLine(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+    @ViewBuilder
+    private func shareButton(_ share: BoldShare) -> some View {
+        let isQuiet: Bool = share.enabled && BoldDraftRule.sharesQuietly(focus: shownFocus, gaps: share.gaps)
+        let button = Button { tapShare(share) } label: { ButtonText(share.title, short: T("draft.share.go")) }
+            .disabled(!share.enabled)
+            .accessibilityIdentifier("shareDraft")
+        if isQuiet {
+            button.buttonStyle(SurfaceSecondaryButtonStyle())
+        } else {
+            button.buttonStyle(SurfacePrimaryButtonStyle())
+        }
+    }
+
+    private func gapLine(_ text: Text) -> some View {
+        text.font(.subheadline).foregroundStyle(SurfaceStyle.current.primaryText.color)
             .multilineTextAlignment(large ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
@@ -542,7 +569,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
 
     private var shareNote: String {
         guard let share else { return "" }
-        let lines: [String?] = [share.confirms.map { T("result.handover.summary", $0) }, BoldDraftRule.gapText(share.gaps, all: true)]
+        let lines: [String?] = [share.confirms.map { T("result.handover.summary", $0) }, BoldDraftRule.gapText(share.gaps)]
         return lines.compactMap { $0 }.joined(separator: "\n\n")
     }
 

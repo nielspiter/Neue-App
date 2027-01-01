@@ -1799,6 +1799,10 @@
 "draft.price.take" = "%@ nehmen";
 "draft.ready" = "Bereit zum Teilen";
 "draft.gap" = "Fehlt noch: %@. Etikami erfindet nichts dazu.";
+"draft.gap.one" = "1 Angabe fehlt noch.";
+"draft.gap.many" = "%d Angaben fehlen noch.";
+"draft.gap.go" = "Teilen geht trotzdem, den Rest ergänzt du bei der Börse selbst.";
+"draft.check" = "Stimmt alles?";
 "draft.text.title" = "Titel und Beschreibung";
 "draft.text.show" = "Ansehen";
 "draft.share.go" = "Teilen";

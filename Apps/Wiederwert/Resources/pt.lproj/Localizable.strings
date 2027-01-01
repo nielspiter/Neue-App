@@ -1799,6 +1799,10 @@
 "draft.price.take" = "Usar %@";
 "draft.ready" = "Pronto a partilhar";
 "draft.gap" = "Ainda falta: %@. O Etikami não inventa nada.";
+"draft.gap.one" = "Falta ainda 1 dado.";
+"draft.gap.many" = "Faltam ainda %d dados.";
+"draft.gap.go" = "Podes partilhar na mesma e completar o resto no marketplace.";
+"draft.check" = "Está tudo certo?";
 "draft.text.title" = "Título e descrição";
 "draft.text.show" = "Ver";
 "draft.share.go" = "Partilhar";

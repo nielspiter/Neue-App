@@ -675,7 +675,7 @@ struct StackView: View {
 
     private func freeRows(_ others: [ClosetItem]) -> [[ClosetItem]] {
         let titles: [String] = others.map { FreeSmall.title(cache.content(for: $0, showPrice: showPrice)) }
-        let widest = WordWidth.widest(titles, style: .subheadline, weight: .semibold, type: stackTypeSize)
+        let widest = WordWidth.widest(titles, style: .callout, weight: .semibold, type: stackTypeSize)
         let columns = FreeStartPlan.columns(count: others.count, width: PhoneSize.size.width - 40, widest: widest)
         return FreeStartPlan.rows(others, columns: columns)
     }
@@ -727,7 +727,7 @@ struct StackView: View {
                                 .foregroundStyle(style.primaryText.color)
                             // Sehr große Schrift: Das steht dann unter den Teilen, damit diese oben bleiben.
                             if !items.isEmpty, !large, !core.purchases.hasAccess {
-                                Text(T("stack.free", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)
+                                Text(T("stack.free", core.gate.freeScansLeft)).font(.callout).foregroundStyle(style.primaryText.color)
                                     .accessibilityIdentifier("freeLeft")
                             }
                         }
@@ -1785,7 +1785,7 @@ struct StackItemView: View {
         } else if cells.isEmpty {
             alsoMarkets.padding(.top, 18).padding(.bottom, 12)
         } else {
-            OfferRows(item: item, showPrice: showPrice, deselected: $deselected, lastLine: true,
+            OfferRows(item: item, showPrice: showPrice, deselected: $deselected, lastLine: true, isStrong: usesBold,
                       onOnline: { markListed(item, on: $0, context: context) }, onNotOnline: { markNotOnline(item, on: $0, context: context) },
                       onResume: { publishing = PublishRun(cells: [$0]) })
                 .padding(.top, 11)

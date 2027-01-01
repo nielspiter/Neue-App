@@ -1799,6 +1799,10 @@
 "draft.price.take" = "%@ nemen";
 "draft.ready" = "Klaar om te delen";
 "draft.gap" = "Ontbreekt nog: %@. Etikami verzint niets.";
+"draft.gap.one" = "Er ontbreekt nog 1 gegeven.";
+"draft.gap.many" = "Er ontbreken nog %d gegevens.";
+"draft.gap.go" = "Delen kan toch, de rest vul je zelf aan op het platform.";
+"draft.check" = "Klopt alles?";
 "draft.text.title" = "Titel en beschrijving";
 "draft.text.show" = "Bekijken";
 "draft.share.go" = "Delen";

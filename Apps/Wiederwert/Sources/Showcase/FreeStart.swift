@@ -257,10 +257,10 @@ struct FreeSmall: View {
             }
             .frame(height: FreeStartPlan.smallHeight(short: PhoneSize.isShort))
             .padding(.bottom, 9)
-            Text(Self.title(content)).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
+            Text(Self.title(content)).font(.callout.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .lineLimit(3)
-            Text(FreeLine.short(line, item: item)).font(.subheadline.weight(line.open ? .medium : .regular))
-                .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
+            Text(FreeLine.short(line, item: item)).font(.callout.weight(line.open ? .medium : .regular))
+                .foregroundStyle(line.open ? style.accentText.color : style.primaryText.color)
                 .lineLimit(3)
             if let weakness, weak != nil {
                 Text(weakness.text).font(.footnote.weight(.medium)).foregroundStyle(style.accentText.color)
