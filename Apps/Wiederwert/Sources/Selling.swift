@@ -1,5 +1,7 @@
+import CoreTransferable
 import Foundation
 import PhotoCore
+import UniformTypeIdentifiers
 
 /// Rechenlogik rund um den Verkauf (ohne Oberfläche, damit sie sich gut testen lässt).
 enum Selling {
@@ -420,7 +422,7 @@ extension Selling {
     /// Bestätigt ist nur ein Inseratspreis, den der Verkäufer gesetzt hat; sonst „ca.“ vor der Schätzung.
     static func priceText(_ price: Double?, confirmed: Bool, currency: String = "EUR") -> String? {
         guard let price, price > 0 else { return nil }
-        let amount = Money.format(price, currency: currency)
+        let amount = confirmed ? Money.exact(price, currency: currency) : Money.format(price, currency: currency)
         return confirmed ? amount : T("price.approx", amount)
     }
 
@@ -705,11 +707,15 @@ extension Selling {
     /// „Stell für 30 € ein. Faustregel zum Handeln: Angebote ab etwa 27 € annehmen …“ Nur mit bestätigtem eigenem Preis.
     static func haggleText(ownPrice: Double?, currency: String = "EUR") -> String? {
         guard let ownPrice, let floor = haggleFloor(ownPrice: ownPrice) else { return nil }
-        return T("result.haggle", Money.format(ownPrice, currency: currency), Money.format(floor, currency: currency))
+        return T("result.haggle", Money.exact(ownPrice, currency: currency), Money.format(floor, currency: currency))
     }
 
     /// Alle Teile als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
-    static func csv(_ items: [ClosetItem]) -> String {
+    static func csv(_ items: [ClosetItem], locale: Locale = .current) -> String {
+        // Dezimalzeichen wie im Gerät: Mit Punkt macht ein deutsches Excel aus 12.05 den 12. Mai.
+        func amount(_ value: Double) -> String {
+            String(format: "%.2f", value).replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+        }
         let header = [T("csv.title"), T("csv.brand"), T("csv.platform"), T("csv.status"), T("csv.asking"), T("csv.sold"), T("csv.date"),
                       T("csv.condition"), T("csv.flaws")]
         let rows = items.map { item -> [String] in
@@ -717,8 +723,8 @@ extension Selling {
             // Dieselbe Belegregel wie im Inserat: Name und Marke nur belegt oder bestätigt; der Mangel bleibt immer dabei.
             return [safeTitle(of: item), safeBrand(of: item), ListingPlatform(rawValue: item.marketplace)?.name ?? item.marketplace,
              stackTitle(of: item),
-             stackPrice(of: item).map { String(format: "%.2f", $0.price) } ?? "",
-             item.soldPrice > 0 ? String(format: "%.2f", item.soldPrice) : "",
+             stackPrice(of: item).map { amount($0.price) } ?? "",
+             item.soldPrice > 0 ? amount(item.soldPrice) : "",
              item.createdAt.local(date: .numeric),
              analysis?.condition.title ?? "",
              flawsText(analysis)]
@@ -726,9 +732,24 @@ extension Selling {
         return ([header] + rows).map { $0.map(csvField).joined(separator: ";") }.joined(separator: "\n")
     }
 
-    private static func csvField(_ value: String) -> String {
-        guard value.contains(";") || value.contains("\"") || value.contains("\n") else { return value }
+    static func csvField(_ text: String) -> String {
+        // Ein Name wie „=…“ oder „-20 % Jacke“ ist Text, keine Formel.
+        let value = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
+        guard value.contains(where: { $0 == ";" || $0 == "\"" || $0.isNewline }) else { return value }
         return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+}
+
+/// Die Tabelle als Datei „Wiederwert.csv“: Als bloßer Text geteilt ließ sie sich nicht in Excel oder Numbers öffnen.
+struct StackTable: Transferable {
+    let text: String
+
+    /// Mit UTF-8-Kennung am Anfang, sonst zeigt Excel Umlaute falsch.
+    var data: Data { Data(("\u{FEFF}" + text).utf8) }
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { table in table.data }
+            .suggestedFileName("Wiederwert.csv")
     }
 }
 

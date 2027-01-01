@@ -1524,7 +1524,7 @@ struct ItemResultView: View {
     private var handoverSummary: String {
         let facts = PriceStep.confirmSummary(current)
         guard let price = listingPrice else { return facts }
-        return T("result.handover.summary.price", facts, Money.format(price, currency: current.price.normalized.currency))
+        return T("result.handover.summary.price", facts, Money.exact(price, currency: current.price.normalized.currency))
     }
 
     /// „Marke fehlt“ als Zeile in der Angaben-Karte. Die fehlende Größe hat ihre eigene Frage direkt unter dem Inserat.
@@ -1745,7 +1745,7 @@ struct ItemResultView: View {
         }
         let payload = newSurface ? previewPayload() : nil
         guard ListingPreview.opens(surfaceOn: newSurface, hasPayload: payload != nil), let payload else { handOver(); return }
-        let price = listingPrice.map { Money.format($0, currency: current.price.normalized.currency) }
+        let price = listingPrice.map { Money.exact($0, currency: current.price.normalized.currency) }
         let fee = ListingPreview.feeNote(decision: decision, platform: platform, selection: shipping,
                                          currency: current.price.normalized.currency, showPrice: showPrice)
         let more = ResultForm.sharePhotos(main: listingImage, all: photos, surfaceOn: newSurface).dropFirst()
@@ -2097,7 +2097,7 @@ struct ItemResultView: View {
             Button {
                 setDecision(choice)
             } label: {
-                choiceLabel(T("result.ownPrice.useLastSale", Money.format(last, currency: currency)))
+                choiceLabel(T("result.ownPrice.useLastSale", Money.exact(last, currency: currency)))
             }
             .buttonStyle(.bordered)
             .tint(theme.link)
@@ -2123,7 +2123,7 @@ struct ItemResultView: View {
         }
         .buttonStyle(.plain)
         if !own.isEmpty {
-            Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
+            Text(T("result.own", own.map { Money.exact($0, currency: currency) }.joined(separator: ", ")))
                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -2163,7 +2163,7 @@ struct ItemResultView: View {
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 if decision.hasPrice {
-                    Text(Money.format(decision.askingPrice, currency: currency))
+                    Text(Money.exact(decision.askingPrice, currency: currency))
                         .textRole(.figure)
                         // Leitfaden Stufe B: ein gewöhnlicher Wert steht nie in Akzentfarbe.
                         .foregroundStyle(.primary).monospacedDigit()

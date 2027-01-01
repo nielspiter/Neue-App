@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 @main
 struct WiederwertApp: App {
@@ -10,6 +11,7 @@ struct WiederwertApp: App {
     @AppStorage(AppLanguage.key) private var languageRaw = ""
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         // WW-0175: nur Debug-Bauten (UI-Rundgänge), `-qaReset YES`: Start wie nach einer frischen Installation.
         QAReset.runIfRequested()
         // WW-0177: Abzeichen erst nach dem Zurücksetzen laden (vorher las die Eigenschaft sie schon vor `init`).
@@ -43,5 +45,16 @@ struct WiederwertApp: App {
             .environment(\.theme, AppRecipe.activeTheme)
         }
         .modelContainer(for: ClosetItem.self)
+    }
+}
+
+/// Zeigt eine fällige Erinnerung auch, wenn die App gerade offen ist. Ohne das verschluckt iOS sie.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }

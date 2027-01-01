@@ -1079,7 +1079,8 @@ struct SellPlanView: View {
     static func canRecordSale(_ stage: SaleStage) -> Bool { stage < .sold }
 
     private func markSold() {
-        guard let price = parsedSoldPrice else { return }
+        // Doppeltippen, während das Blatt schon zugeht: Sonst wäre bei zwei Stück auch das zweite verkauft.
+        guard showSoldSheet, let price = parsedSoldPrice else { return }
         showSoldSheet = false
         Haptics.success()
         // DA-Z2-0012: Mehrere Stück, nur eines verkauft: Der Verkauf wird als eigenes Teil abgelegt, der Rest bleibt online.

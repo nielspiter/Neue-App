@@ -38,7 +38,7 @@ enum ResultPreselect {
     /// dass der Tipp ihn bestätigt, mit Betrag. `nil` = keine Zeile.
     static func confirmLine(preselected: Bool, surfaceOn: Bool, decision: PriceDecision?, currency: String) -> String? {
         guard surfaceOn, preselected, let decision, decision.hasPrice else { return nil }
-        return T("result.price.confirmOnHandover", Money.format(decision.askingPrice, currency: currency))
+        return T("result.price.confirmOnHandover", Money.exact(decision.askingPrice, currency: currency))
     }
 
     /// WW-0134: Nach der ersten Börsen-Einrichtung: Ist der Preis noch nur vorgewählt, neu vorwählen mit der Vorliebe

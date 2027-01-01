@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import SwiftUI
+import UserNotifications
 import PhotoCore
 @testable import Wiederwert
 
@@ -174,6 +175,30 @@ final class WWRound6Tests: XCTestCase {
         }
     }
 
+    /// Der eigene Preis 12,50 € stand in der Antwort an Käufer und in der Aufgabenzeile als 12 €.
+    func testOwnPriceKeepsItsCentsEverywhere() {
+        let exact = Money.exact(12.5)
+        XCTAssertTrue(BuyerReplies.priceText(price: 12.5, kind: .fixed, currency: "EUR").contains(exact))
+        XCTAssertEqual(Selling.priceText(12.5, confirmed: true), exact)
+        XCTAssertTrue(Selling.haggleText(ownPrice: 12.5)?.contains(exact) == true)
+    }
+
+    // MARK: Tabelle
+
+    /// Im deutschen Excel wurde aus 12.05 der 12. Mai, Umlaute waren zerstört und ein Name mit „=“ am Anfang eine Formel.
+    func testTableOpensInExcel() throws {
+        let item = try self.item()
+        item.stage = .done
+        item.soldPrice = 12.05
+        let german = Selling.csv([item], locale: Locale(identifier: "de_DE"))
+        XCTAssertTrue(german.contains(";12,05;"), german)
+        XCTAssertFalse(german.contains("12.05;"), german)
+        XCTAssertEqual(Array(StackTable(text: german).data.prefix(3)), [0xEF, 0xBB, 0xBF])
+        XCTAssertEqual(Selling.csvField("=1+1"), "'=1+1")
+        XCTAssertEqual(Selling.csvField("-20 %; \"neu\""), "\"'-20 %; \"\"neu\"\"\"")
+        XCTAssertEqual(Selling.csvField("Mütze"), "Mütze")
+    }
+
     // MARK: H6
 
     func testPayPlanSaysWhatIsCharged() throws {
@@ -334,6 +359,10 @@ final class WWRound6Tests: XCTestCase {
             }
         }
         XCTAssertEqual(PriceKind.fixed.shownLabel, PriceKind.fixed.label)
+    }
+
+    func testDueReminderShowsWhileAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === OpenAppReminders.shared)
     }
 
     func testNewTextsInAllLanguages() throws {

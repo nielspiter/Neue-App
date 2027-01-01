@@ -408,7 +408,7 @@ struct StackView: View {
     /// Inhalt des Menüs „Mehr“ (alte Kopfzeile und „…“ der Startseite „Schaufenster“).
     @ViewBuilder
     private var moreItems: some View {
-        ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
+        ShareLink(item: StackTable(text: newSurface ? cache.csv() : Selling.csv(items)), preview: SharePreview(T("csv.share"))) {
             Label(T("csv.export"), systemImage: "square.and.arrow.up")
         }
         // WW-0168: ab 2 Teilen und 2 Börsen (Masterplan), nicht erst nach der Einrichtung.
@@ -1008,7 +1008,7 @@ struct StackView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         if line.price > 0 {
-                            Text(verbatim: Money.format(line.price, currency: currency))
+                            Text(verbatim: Money.exact(line.price, currency: currency))
                         }
                     }
                     .font(WWFont.figure(15, relativeTo: .body))
@@ -1210,7 +1210,7 @@ private struct StackRow: View {
         let currency = item.analysis?.price.normalized.currency ?? "EUR"
         guard let task = nextTask else {
             // Abgeschlossen: kein Auftrag mehr, nur der erzielte Erlös.
-            return item.soldPrice > 0 ? "\(StackStatus.sold.title) · \(Money.format(item.soldPrice, currency: currency))" : StackStatus.sold.title
+            return item.soldPrice > 0 ? "\(StackStatus.sold.title) · \(Money.exact(item.soldPrice, currency: currency))" : StackStatus.sold.title
         }
         // W-13: Die fehlende Angabe und die Plattform beim Namen nennen; dahinter steht keine Zahl.
         if task == .completeAtPlatform { return Selling.taskTitle(of: item, showPrice: showPrice) ?? task.title }
@@ -1220,8 +1220,8 @@ private struct StackRow: View {
             // W-A1: Die Zahl trägt ihre Herkunft („nur geschätzt“).
             return [task.title, Selling.orientationRangeText(of: item).map { T("price.estimated", $0) }].compactMap { $0 }.joined(separator: " · ")
         }
-        if task == .ship, item.soldPrice > 0 { return "\(task.title) · \(Money.format(item.soldPrice, currency: currency))" }
-        if let entry = Selling.stackPrice(of: item) { return "\(task.title) · \(Money.format(entry.price, currency: currency))" }
+        if task == .ship, item.soldPrice > 0 { return "\(task.title) · \(Money.exact(item.soldPrice, currency: currency))" }
+        if let entry = Selling.stackPrice(of: item) { return "\(task.title) · \(Money.exact(entry.price, currency: currency))" }
         return task.title
     }
 }
@@ -1941,7 +1941,7 @@ struct StackItemView: View {
                 if let own, !editingPrice {
                     LargeTypeRow(alignment: .firstTextBaseline) {  // WW-0154
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(Money.format(own.price, currency: currency))
+                            Text(Money.exact(own.price, currency: currency))
                                 .textRole(.figure)
                             Text(item.origin.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)

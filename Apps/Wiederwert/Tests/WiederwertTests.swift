@@ -226,7 +226,7 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(stored.count, 2)
         XCTAssertFalse(Selling.stack(stored).isEmpty)
         // Exportieren: eine Kopfzeile und je Teil eine Zeile, auch für Verkauftes.
-        let csv = Selling.csv(stored)
+        let csv = Selling.csv(stored, locale: Locale(identifier: "en_US"))
         XCTAssertEqual(csv.components(separatedBy: "\n").count, 3)
         XCTAssertTrue(csv.contains(Selling.safeTitle(of: first)))
         XCTAssertTrue(csv.contains("20.00"))

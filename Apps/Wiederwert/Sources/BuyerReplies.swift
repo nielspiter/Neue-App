@@ -59,7 +59,7 @@ enum BuyerReplies {
     static func priceText(price: Double?, kind: PriceKind?, currency: String, locale: Locale = TextLanguage.numbers) -> String {
         if kind == .giveaway { return T("reply.price.giveaway") }
         guard let price, price > 0 else { return T("reply.price.none") }
-        let amount = Money.format(price, currency: currency, locale: locale)
+        let amount = Money.format(price, currency: currency, cents: Selling.hasCents(price), locale: locale)
         switch kind {
         case .fixed?: return T("reply.price.fixed", amount)
         case .negotiable?: return T("reply.price.negotiable", amount)
