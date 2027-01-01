@@ -187,7 +187,7 @@
 "auto.status.on" = "Aan: Kilovia herkent ritten op de achtergrond en zet ze open in de inbox.";
 "auto.status.driving" = "Er wordt nu een rit herkend.";
 "auto.status.whenInUse" = "Locatie alleen „bij gebruik” toegestaan: ritten worden alleen herkend als Kilovia open is.";
-"auto.status.denied" = "Locatie is niet toegestaan voor Wegbuch. Voeg ritten verder handmatig toe.";
+"auto.status.denied" = "Locatie is niet toegestaan voor Kilovia. Voeg ritten verder handmatig toe.";
 "auto.status.off" = "Uit. Voeg ritten handmatig toe of met „Rit starten”.";
 "auto.status.premium" = "Inbegrepen in het abonnement. Zonder voeg je ritten handmatig toe.";
 "auto.status.last" = "Laatst herkend: %@";
@@ -205,7 +205,7 @@
 "auto.explain.ask" = "Daarna vraagt iOS om je locatie: kies „Sta toe bij gebruik van app”. Later vraagt iOS of Kilovia hem „altijd” mag gebruiken; pas dan worden ritten ook met gesloten app herkend.";
 "auto.explain.go" = "Verder naar de vraag";
 "auto.explain.later" = "Niet nu";
-"auto.explain.denied" = "Locatie staat uit voor Wegbuch. Je kunt hem toestaan in Instellingen; zonder werkt Kilovia handmatig zoals voorheen.";
+"auto.explain.denied" = "Locatie staat uit voor Kilovia. Je kunt hem toestaan in Instellingen; zonder werkt Kilovia handmatig zoals voorheen.";
 "trip.origin.auto" = "automatisch herkend";
 "field.origin" = "Herkomst";
 "field.km.gps" = "Kilometers (locatie)";

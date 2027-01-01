@@ -187,7 +187,7 @@
 "auto.status.on" = "Attivo: Kilovia rileva i viaggi in background e li mette in arrivo da ordinare.";
 "auto.status.driving" = "È in corso il rilevamento di un viaggio.";
 "auto.status.whenInUse" = "Posizione consentita solo «durante l'uso»: i viaggi vengono rilevati solo con Kilovia aperto.";
-"auto.status.denied" = "La posizione non è consentita per Wegbuch. Puoi continuare ad aggiungere viaggi a mano.";
+"auto.status.denied" = "La posizione non è consentita per Kilovia. Puoi continuare ad aggiungere viaggi a mano.";
 "auto.status.off" = "Disattivo. Aggiungi i viaggi a mano o con «Inizia viaggio».";
 "auto.status.premium" = "Incluso nell'abbonamento. Senza, aggiungi i viaggi a mano.";
 "auto.status.last" = "Ultimo rilevato: %@";
@@ -205,7 +205,7 @@
 "auto.explain.ask" = "Poi iOS chiede la posizione: scegli «Consenti durante l'uso dell'app». Più tardi iOS chiede se Kilovia può usarla «sempre»; solo allora i viaggi vengono rilevati con l'app chiusa.";
 "auto.explain.go" = "Continua alla richiesta";
 "auto.explain.later" = "Non ora";
-"auto.explain.denied" = "La posizione è disattivata per Wegbuch. Puoi consentirla in Impostazioni; senza, Kilovia funziona a mano come prima.";
+"auto.explain.denied" = "La posizione è disattivata per Kilovia. Puoi consentirla in Impostazioni; senza, Kilovia funziona a mano come prima.";
 "trip.origin.auto" = "rilevato automaticamente";
 "field.origin" = "Origine";
 "field.km.gps" = "Chilometri (posizione)";
@@ -245,7 +245,7 @@
 "split.km" = "Chilometri fino alla sosta";
 "split.time" = "Ora della sosta";
 "split.stop" = "Nome della sosta";
-"split.footer" = "La prima parte resta nel registro con la nota «Diviso», la seconda va nella posta in arrivo da ordinare.";
+"split.footer" = "La prima parte resta nel registro con la nota «Diviso», la seconda va in «In arrivo» da ordinare.";
 "reason.split" = "Diviso";
 "inbox.confirmReady" = "Registra i %ld completi";
 "backup.title" = "Backup";

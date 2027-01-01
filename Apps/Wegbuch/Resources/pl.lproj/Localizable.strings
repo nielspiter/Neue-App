@@ -161,7 +161,7 @@
 "classify.field.odo" = "Stany licznika";
 "more.group.remind" = "Przypomnienia";
 "more.group.trips" = "Pojazd i miejsca";
-"more.group.book" = "Książka i aplikacja";
+"more.group.book" = "Ewidencja i aplikacja";
 "more.hours.value" = "od %ld do %ld";
 "more.language" = "Język";
 "gap.hint" = "Otwiera ręczny przejazd z tymi stanami licznika.";
@@ -186,7 +186,7 @@
 "more.plate.add" = "Dodaj numer rejestracyjny";
 "auto.status.on" = "Wł.: Kilovia wykrywa przejazdy w tle i dodaje je do sprawdzenia.";
 "auto.status.driving" = "Trwa wykrywanie przejazdu.";
-"auto.status.whenInUse" = "Lokalizacja tylko „podczas używania”: przejazdy są wykrywane tylko przy otwartym Wegbuch.";
+"auto.status.whenInUse" = "Lokalizacja tylko „podczas używania”: przejazdy są wykrywane tylko przy otwartym Kilovia.";
 "auto.status.denied" = "Lokalizacja dla Kilovia jest wyłączona. Dodawaj przejazdy ręcznie.";
 "auto.status.off" = "Wył. Dodawaj przejazdy ręcznie lub przez „Rozpocznij przejazd”.";
 "auto.status.premium" = "W ramach subskrypcji. Bez niej dodawaj przejazdy ręcznie.";
@@ -415,7 +415,7 @@
 "due.line.over" = "Termin minął: %@";
 "due.line.today" = "Wpisz jeszcze dziś: %@";
 "due.line.tomorrow" = "Wpisz do jutra: %@";
-"due.trips" = "%ld przejazdy z %@";
+"due.trips" = "Przejazdy: %ld, z dnia %@";
 "due.trips.one" = "%ld przejazd z %@";
 "editor.late.after" = "Termin 7 dni minął. Przejazd zostanie oznaczony w ewidencji i w pliku PDF.";
 "editor.late.today" = "Ewidencja zapisze, że przejazd wpisujesz dopiero dziś.";

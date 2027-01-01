@@ -187,7 +187,7 @@
 "auto.status.on" = "Activado: Kilovia detecta viajes en segundo plano y los deja pendientes en la bandeja.";
 "auto.status.driving" = "Ahora se está detectando un viaje.";
 "auto.status.whenInUse" = "Ubicación permitida solo «mientras se usa»: los viajes solo se detectan con Kilovia abierto.";
-"auto.status.denied" = "La ubicación no está permitida para Wegbuch. Puedes seguir añadiendo viajes a mano.";
+"auto.status.denied" = "La ubicación no está permitida para Kilovia. Puedes seguir añadiendo viajes a mano.";
 "auto.status.off" = "Desactivado. Añade viajes a mano o con «Iniciar viaje».";
 "auto.status.premium" = "Incluido en la suscripción. Sin ella, añade viajes a mano.";
 "auto.status.last" = "Último detectado: %@";
@@ -205,7 +205,7 @@
 "auto.explain.ask" = "A continuación, iOS pide la ubicación: elige «Permitir al usar la app». Más tarde iOS pregunta si Kilovia puede usarla «siempre»; solo entonces se detectan viajes con la app cerrada.";
 "auto.explain.go" = "Continuar a la solicitud";
 "auto.explain.later" = "Ahora no";
-"auto.explain.denied" = "La ubicación está desactivada para Wegbuch. Puedes permitirla en Ajustes; sin ella, Kilovia funciona a mano como antes.";
+"auto.explain.denied" = "La ubicación está desactivada para Kilovia. Puedes permitirla en Ajustes; sin ella, Kilovia funciona a mano como antes.";
 "trip.origin.auto" = "detectado automáticamente";
 "field.origin" = "Origen";
 "field.km.gps" = "Kilómetros (ubicación)";
@@ -217,7 +217,7 @@
 "classify.gps.take" = "Usar";
 "setup.more" = "Más datos";
 "setup.places.title" = "Casa y trabajo";
-"setup.places.hint" = "Los viajes entre ambos se proponen como ida al trabajo. Puede cambiarlo luego en Más › Lugares.";
+"setup.places.hint" = "Los viajes entre ambos se proponen como ida al trabajo. Puedes cambiarlo luego en Más › Lugares.";
 "setup.home" = "Casa";
 "setup.work" = "Trabajo";
 "setup.address.prompt" = "Calle, ciudad";
@@ -237,9 +237,9 @@
 "reason.merged" = "Unido";
 "route.calculate" = "Calcular km de la ruta";
 "route.used" = "según la ruta";
-"route.footer" = "El origen y el destino se envían a Mapas de Apple. Toque una ruta; el cuentakilómetros sigue siendo lo decisivo.";
-"route.error.address" = "Dirección no encontrada. Indique más datos (calle, ciudad).";
-"route.error.route" = "No se encontró ninguna ruta. Inténtelo más tarde.";
+"route.footer" = "El origen y el destino se envían a Mapas de Apple. Toca una ruta; el cuentakilómetros sigue siendo lo decisivo.";
+"route.error.address" = "Dirección no encontrada. Indica más datos (calle, ciudad).";
+"route.error.route" = "No se encontró ninguna ruta. Inténtalo más tarde.";
 "editor.split" = "Dividir viaje";
 "editor.more.footer" = "Vuelta: origen y destino intercambiados, datos copiados. Dividir: p. ej. una parada privada en un viaje de trabajo.";
 "split.km" = "Kilómetros hasta la parada";

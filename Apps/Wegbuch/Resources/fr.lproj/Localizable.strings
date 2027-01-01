@@ -187,7 +187,7 @@
 "auto.status.on" = "Activé : Kilovia détecte les trajets en arrière-plan et les place à trier.";
 "auto.status.driving" = "Un trajet est en cours de détection.";
 "auto.status.whenInUse" = "Position autorisée seulement « pendant l'utilisation » : trajets détectés uniquement quand Kilovia est ouvert.";
-"auto.status.denied" = "La position n'est pas autorisée pour Wegbuch. Ajoutez les trajets à la main.";
+"auto.status.denied" = "La position n'est pas autorisée pour Kilovia. Ajoutez les trajets à la main.";
 "auto.status.off" = "Désactivé. Ajoutez les trajets à la main ou avec « Démarrer un trajet ».";
 "auto.status.premium" = "Inclus dans l'abonnement. Sans abonnement, ajoutez les trajets à la main.";
 "auto.status.last" = "Dernier détecté : %@";
@@ -205,7 +205,7 @@
 "auto.explain.ask" = "Ensuite, iOS demande la position : choisissez « Autoriser lorsque l'app est active ». Plus tard, iOS demande si Kilovia peut l'utiliser « toujours » ; alors seulement les trajets sont détectés app fermée.";
 "auto.explain.go" = "Continuer vers la demande";
 "auto.explain.later" = "Pas maintenant";
-"auto.explain.denied" = "La position est désactivée pour Wegbuch. Vous pouvez l'autoriser dans Réglages ; sans elle, Kilovia fonctionne à la main comme avant.";
+"auto.explain.denied" = "La position est désactivée pour Kilovia. Vous pouvez l'autoriser dans Réglages ; sans elle, Kilovia fonctionne à la main comme avant.";
 "trip.origin.auto" = "détecté automatiquement";
 "field.origin" = "Origine";
 "field.km.gps" = "Kilomètres (position)";
@@ -245,7 +245,7 @@
 "split.km" = "Kilomètres jusqu’à l’arrêt";
 "split.time" = "Heure de l’arrêt";
 "split.stop" = "Nom de l’arrêt";
-"split.footer" = "La première partie reste dans le carnet avec la mention « Divisé », la seconde arrive à classer dans la boîte de réception.";
+"split.footer" = "La première partie reste dans le carnet avec la mention « Divisé », la seconde arrive à classer dans « À trier ».";
 "reason.split" = "Divisé";
 "inbox.confirmReady" = "Inscrire les %ld complets";
 "backup.title" = "Sauvegarde";

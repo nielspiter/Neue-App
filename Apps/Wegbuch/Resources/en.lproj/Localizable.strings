@@ -187,7 +187,7 @@
 "auto.status.on" = "On: Kilovia detects trips in the background and puts them open in your inbox.";
 "auto.status.driving" = "A trip is being detected right now.";
 "auto.status.whenInUse" = "Location allowed only “while using”: trips are detected only while Kilovia is open.";
-"auto.status.denied" = "Location is not allowed for Wegbuch. You can keep adding trips by hand.";
+"auto.status.denied" = "Location is not allowed for Kilovia. You can keep adding trips by hand.";
 "auto.status.off" = "Off. Add trips by hand or with “Start trip”.";
 "auto.status.premium" = "Included in the subscription. Without it, add trips by hand.";
 "auto.status.last" = "Last detected: %@";
@@ -205,7 +205,7 @@
 "auto.explain.ask" = "Next, iOS asks for your location: please choose “Allow While Using App”. Later iOS asks whether Kilovia may use it “always”; only then are trips detected with the app closed.";
 "auto.explain.go" = "Continue to the request";
 "auto.explain.later" = "Not now";
-"auto.explain.denied" = "Location is turned off for Wegbuch. You can allow it in Settings; without it Kilovia works by hand as before.";
+"auto.explain.denied" = "Location is turned off for Kilovia. You can allow it in Settings; without it Kilovia works by hand as before.";
 "trip.origin.auto" = "detected automatically";
 "field.origin" = "Source";
 "field.km.gps" = "Distance (location)";

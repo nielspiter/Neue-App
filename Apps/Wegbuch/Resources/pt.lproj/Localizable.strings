@@ -47,8 +47,8 @@
 "inbox.suggestion" = "Sugestão: %@";
 "inbox.empty.message" = "As novas viagens aparecem aqui. Classifique cada uma em 7 dias.";
 "trip.noRoute" = "Falta o percurso";
-"trip.deleted" = "eliminado";
-"trip.late" = "classificado após o prazo";
+"trip.deleted" = "eliminada";
+"trip.late" = "classificada após o prazo";
 "trip.incomplete" = "incompleto";
 "trip.missing" = "Falta: %@";
 "trips.vehicle" = "Veículo";
@@ -67,8 +67,8 @@
 "editor.delete" = "Eliminar viagem";
 "editor.delete.confirm" = "Eliminar viagem?";
 "editor.delete.message" = "A viagem continua visível como «eliminada» no livro e no registo de alterações.";
-"reason.classified" = "Classificado";
-"reason.deleted" = "Eliminado";
+"reason.classified" = "Classificada";
+"reason.deleted" = "Eliminada";
 "odo.value" = "Quilometragem";
 "odo.known" = "Último conhecido: %@ km";
 "odo.inconsistent" = "Inferior à última leitura. Verifique.";
@@ -95,7 +95,7 @@
 "report.col.odoEnd" = "Km fim";
 "report.col.km" = "km";
 "report.col.purpose" = "Finalidade, parceiro";
-"report.deleted" = "eliminado";
+"report.deleted" = "eliminada";
 "trips.kind.open" = "Em aberto";
 "stop.ask" = "Paragem curta em %@. Foi uma só viagem?";
 "stop.merge" = "Juntar numa viagem";
@@ -119,7 +119,7 @@
 "places.name" = "Nome (ex. Escritório)";
 "places.address" = "Morada";
 "places.purpose" = "Tipo de viagem sugerido";
-"places.hint" = "Quando uma viagem tem este destino, o Kilovia sugere este tipo. Confirme sempre.";
+"places.hint" = "Quando uma viagem tem este destino, o Kilovia sugere este tipo. Cabe-lhe confirmar.";
 "hours.enabled" = "Usar horário";
 "hours.from" = "A partir das %ld h";
 "hours.to" = "Até às %ld h";
@@ -187,7 +187,7 @@
 "auto.status.on" = "Ativo: o Kilovia deteta viagens em segundo plano e coloca-as na entrada por classificar.";
 "auto.status.driving" = "Está a ser detetada uma viagem.";
 "auto.status.whenInUse" = "Localização permitida só «durante a utilização»: as viagens só são detetadas com o Kilovia aberto.";
-"auto.status.denied" = "A localização não está permitida para o Wegbuch. Continue a adicionar viagens à mão.";
+"auto.status.denied" = "A localização não está permitida para o Kilovia. Continue a adicionar viagens à mão.";
 "auto.status.off" = "Desativado. Adicione viagens à mão ou com «Iniciar viagem».";
 "auto.status.premium" = "Incluído na subscrição. Sem ela, adicione viagens à mão.";
 "auto.status.last" = "Última detetada: %@";
@@ -205,7 +205,7 @@
 "auto.explain.ask" = "A seguir, o iOS pede a localização: escolha «Permitir durante a utilização da app». Mais tarde o iOS pergunta se o Kilovia a pode usar «sempre»; só então as viagens são detetadas com a app fechada.";
 "auto.explain.go" = "Continuar para o pedido";
 "auto.explain.later" = "Agora não";
-"auto.explain.denied" = "A localização está desativada para o Wegbuch. Pode permiti-la nas Definições; sem ela, o Kilovia funciona à mão como antes.";
+"auto.explain.denied" = "A localização está desativada para o Kilovia. Pode permiti-la nas Definições; sem ela, o Kilovia funciona à mão como antes.";
 "trip.origin.auto" = "detetada automaticamente";
 "field.origin" = "Origem";
 "field.km.gps" = "Quilómetros (localização)";
@@ -382,8 +382,8 @@
 "pay.cta" = "Experimentar %ld dias grátis";
 "pay.year" = "%@ por ano";
 "pay.month" = "%@ por mês";
-"pay.fine" = "%@, renova-se automaticamente. Cancele quando quiser: Definições do iPhone, o seu nome, Assinaturas.";
-"pay.fine.trial" = "Primeira cobrança a %@, depois %@, renova-se automaticamente. Cancele até 24 horas antes: Definições do iPhone, o seu nome, Assinaturas.";
+"pay.fine" = "%@, renova-se automaticamente. Cancele quando quiser: Definições do iPhone, o seu nome, Subscrições.";
+"pay.fine.trial" = "Primeira cobrança a %@, depois %@, renova-se automaticamente. Cancele até 24 horas antes: Definições do iPhone, o seu nome, Subscrições.";
 "paywall.renewsLine" = "%@, renova automaticamente";
 "pay.reminder" = "Avisamos antes se permitir as notificações.";
 "plus.head" = "Nova viagem a partir de";
@@ -600,7 +600,7 @@
 "kern.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "kern.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "kern.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";
-"kern.trial.notification" = "O seu teste grátis termina em breve. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: Definições do iPhone, o seu nome, Assinaturas.";
+"kern.trial.notification" = "O seu teste grátis termina em breve. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: Definições do iPhone, o seu nome, Subscrições.";
 "kern.paywall.trialNote" = "Enviamos-lhe uma notificação no dia %d, antes de o teste grátis terminar.";
 "kern.paywall.trialNote.ask" = "Se permitir notificações, lembramos no dia %d, antes de o teste grátis terminar.";
 "kern.settings.cancel.help" = "Pode cancelar a qualquer momento diretamente na Apple. O botão abre a página certa. Outra forma: Definições do iPhone, o seu nome, Subscrições. Depois de cancelar, o Premium mantém-se até ao fim do período pago.";
