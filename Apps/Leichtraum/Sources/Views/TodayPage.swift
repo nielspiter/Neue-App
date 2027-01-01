@@ -57,6 +57,8 @@ struct TodayPage: View {
         }
         .frame(minHeight: isLarge ? TodayRoom.large : TodayRoom.least, maxHeight: isLarge ? TodayRoom.large : .infinity)
         .padding(.top, TodayRoom.gap)
+        // Im Dunkeln reicht die graue Fläche hinter Überschrift und Aufgabe.
+        .zIndex(-1)
     }
 
     @ViewBuilder private var head: some View {
@@ -157,7 +159,7 @@ enum TodayRoom {
         return names.prefix(3).joined(separator: ", ") + " +\(names.count - 3)"
     }
 
-    /// „Nur noch: …“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
+    /// „Noch eine Ecke“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
     static func isLast(_ tasks: [PlanTask], othersOpen: Bool) -> Bool {
         let open: Int = tasks.filter { !$0.isDone }.count
         return open == 1 && tasks.count > 1 && !othersOpen
@@ -170,15 +172,15 @@ enum TodayRoom {
     }
 }
 
-/// „Zeitlimit ändern“ klein unter dem gelben Knopf. Die Zahl steht erst im Menü: Auf der Seite führt die Zeit auf dem Knopf.
+/// „Zeitlimit ändern“ unter dem gelben Knopf, in Textgröße und Tinte, aber ohne Fläche. Die Zahl steht erst im Menü: Auf der Seite führt die Zeit auf dem Knopf.
 struct LimitLink: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(T("limit.change")).lineLimit(1).minimumScaleFactor(0.6)
-            Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
         }
-        .font(.subheadline)
-        .foregroundStyle(Style.mute)
+        .font(.body)
+        .foregroundStyle(Style.ink)
         .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
     }
@@ -247,7 +249,7 @@ struct ZoneHero: View {
             if let picture, let size = HeroFit.size(pixels: Self.pixels(picture), room: free, display: displayScale) {
                 FreeThing(image: picture, size: size)
                     .frame(width: wide, height: height)
-                    .background(scheme == .dark ? FreeThing.wall : .clear)
+                    .background(alignment: .top) { if scheme == .dark { Backdrop(height: height) } }
                     .transition(.opacity)
             } else {
                 crop(zone, CGSize(width: wide, height: height))
@@ -320,10 +322,39 @@ struct ZoneHero: View {
     }
 }
 
-/// Ein freigestelltes Ding, das auf dem Boden steht. Im Dunkeln steht es vor einer ruhigen mittelgrauen Fläche, randlos wie ein Foto:
-/// Davor heben sich schwarze Stuhlbeine und helle Wolle gleich gut ab.
+/// Im Dunkeln steht das Ding vor einer ruhigen mittelgrauen Fläche: Davor heben sich schwarze Stuhlbeine und helle Wolle gleich gut ab.
+/// Sie beginnt hinter der Überschrift und endet hinter der Aufgabe, oben und unten ohne Kante.
+private struct Backdrop: View {
+    private static let wall = Color(hex: 0x62666F)
+    /// So weit reicht sie über das Bild hinaus: oben bis an die Uhrzeit, in größter Schrift steht dort schon der Knopf.
+    private static let below: CGFloat = 80
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Höhe des Bilds.
+    let height: CGFloat
+
+    private var above: CGFloat { typeSize.isAccessibilitySize ? 16 : 64 }
+
+    var body: some View {
+        let whole: CGFloat = above + height + Self.below
+        let full: CGFloat = (above + 0.22 * height) / whole
+        let end: CGFloat = (above + height - 20) / whole
+        let fall: [Gradient.Stop] = Self.rise(from: 1, to: end).reversed()
+        LinearGradient(stops: Self.rise(from: 0, to: full) + fall, startPoint: .top, endPoint: .bottom)
+            .frame(height: whole)
+            .offset(y: -above)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// Weicher Anstieg von durchsichtig bis ganz grau.
+    private static func rise(from: CGFloat, to: CGFloat) -> [Gradient.Stop] {
+        let steps: [(part: CGFloat, opacity: Double)] = [(0, 0), (0.25, 0.16), (0.5, 0.5), (0.75, 0.84), (1, 1)]
+        return steps.map { Gradient.Stop(color: wall.opacity($0.opacity), location: from + (to - from) * $0.part) }
+    }
+}
+
+/// Ein freigestelltes Ding, das auf dem Boden steht.
 private struct FreeThing: View {
-    static let wall = Color(hex: 0x80848F)
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let size: CGSize

@@ -24,9 +24,9 @@ dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden,
 
 **Neue Gestaltung von „Heute“** (Runde 19, nur in Testversionen): Was dran ist, steht freigestellt und groß auf der leeren Seite. Darunter die Aufgabe und
 eine Zeile „Schon geschafft: …“ ohne Haken. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding ein weicher Bodenschatten, im Dunkeln steht es
-vor einer mittelgrauen Fläche, randlos wie ein Foto: Davor sind auch schwarze Stuhlbeine zu sehen, ohne Schein und ohne Saum. Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos;
+vor einer mittelgrauen Fläche, die hinter der Überschrift weich beginnt und hinter der Aufgabe weich endet: Davor sind auch schwarze Stuhlbeine zu sehen, ohne Kasten und ohne Saum. Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos;
 kennt die App die Lage der Zone, bleibt diese klar und der Rest tritt zurück. Eine Zeit führt: die auf dem Knopf. Das Limit steht im Menü „Zeitlimit ändern“ darunter.
-Bei der letzten offenen Aufgabe heißt die Seite „Nur noch: Stuhl“ („Letzte Aufgabe“ hieße auch „zuletzt erledigt“). Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
+Bei der letzten offenen Aufgabe heißt die Seite „Noch eine Ecke“; was zu tun ist, steht nur unter dem Bild („Letzte Aufgabe“ hieße auch „zuletzt erledigt“). Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
 
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
