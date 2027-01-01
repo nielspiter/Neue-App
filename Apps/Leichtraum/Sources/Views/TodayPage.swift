@@ -57,7 +57,7 @@ struct TodayPage: View {
         }
         .frame(minHeight: isLarge ? TodayRoom.large : TodayRoom.least, maxHeight: isLarge ? TodayRoom.large : .infinity)
         .padding(.top, TodayRoom.gap)
-        // Im Dunkeln reicht die graue Fläche hinter Überschrift und Aufgabe.
+        // Im Dunkeln reicht der Lichtschein hinter Überschrift und Aufgabe.
         .zIndex(-1)
     }
 
@@ -65,7 +65,7 @@ struct TodayPage: View {
         if isLarge {
             PageTitle(text: title).padding(.horizontal, Style.gutter).padding(.top, 8)
         } else {
-            PageHeader(title: title) { RoundButton(symbol: "camera", label: T("scan.title"), action: onScan) }
+            PageHeader(title: title) { RoundButton(symbol: "camera", label: T("home.camera.new"), action: onScan) }
         }
     }
 
@@ -90,7 +90,7 @@ struct TodayPage: View {
 
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !isLarge { SectionTitle(task.title) }
+            if !isLarge { TaskTitle(text: task.title) }
             freeAgain
             if space.openTasks > 1 { allTasks }
             if let ready {
@@ -105,7 +105,7 @@ struct TodayPage: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.horizontal, Style.gutter)
-        .padding(.top, 16)
+        .padding(.top, isLarge ? 16 : 8)
     }
 
     /// „Schon geschafft: Regal, Boden“, ohne Haken: Der stünde direkt unter der offenen Aufgabe und hakte scheinbar sie ab.
@@ -143,6 +143,25 @@ struct TodayPage: View {
     }
 }
 
+/// Die Aufgabe als Hauptaussage unter dem Bild: größer als ein Abschnitt, kräftiger als die Überschrift. Ein langes Wort wird kleiner statt zerbrochen.
+private struct TaskTitle: View {
+    let text: String
+    @ScaledMetric(relativeTo: .title) private var wanted: CGFloat = 28
+
+    var body: some View {
+        // `TitleFit` misst in normaler Stärke; halbfett ist etwas breiter.
+        let width: CGFloat = 0.92 * (UIScreen.main.bounds.width - 2 * Style.gutter)
+        let size: CGFloat = TitleFit.size(text, wanted: wanted, width: width)
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .tracking(-0.02 * size)
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// Maße der Seite. Reine Rechnung (getestet).
 enum TodayRoom {
     static let gap: CGFloat = 8
@@ -172,7 +191,7 @@ enum TodayRoom {
     }
 }
 
-/// „Zeitlimit ändern“ unter dem gelben Knopf, in Textgröße und Tinte, aber ohne Fläche. Die Zahl steht erst im Menü: Auf der Seite führt die Zeit auf dem Knopf.
+/// „Dauer ändern“ unter dem gelben Knopf, in Textgröße und Tinte, aber ohne Fläche. Die Zahl steht erst im Menü: Auf der Seite führt die Zeit auf dem Knopf.
 struct LimitLink: View {
     var body: some View {
         HStack(spacing: 6) {
@@ -242,14 +261,14 @@ struct ZoneHero: View {
         let name: String? = own == nil ? Cutouts.name(zone?.box, photo: space.beforePhoto) : nil
         let picture: UIImage? = own ?? cutout(name, zone)
         let wide: CGFloat = width > 0 ? width : UIScreen.main.bounds.width
-        // Im Dunkeln liegt das Ding auf einer grauen Fläche und stößt oben und unten nicht an.
+        // Im Dunkeln bleibt oben und unten Luft für den Lichtschein.
         let edge: CGFloat = scheme == .dark ? 16 : 0
         let free = CGSize(width: wide - 2 * Style.gutter, height: height - 2 * edge)
         ZStack {
             if let picture, let size = HeroFit.size(pixels: Self.pixels(picture), room: free, display: displayScale) {
                 FreeThing(image: picture, size: size)
                     .frame(width: wide, height: height)
-                    .background(alignment: .top) { if scheme == .dark { Backdrop(height: height) } }
+                    .background { if scheme == .dark { Glow(thing: size, room: CGSize(width: wide, height: height)) } }
                     .transition(.opacity)
             } else {
                 crop(zone, CGSize(width: wide, height: height))
@@ -322,35 +341,44 @@ struct ZoneHero: View {
     }
 }
 
-/// Im Dunkeln steht das Ding vor einer ruhigen mittelgrauen Fläche: Davor heben sich schwarze Stuhlbeine und helle Wolle gleich gut ab.
-/// Sie beginnt hinter der Überschrift und endet hinter der Aufgabe, oben und unten ohne Kante.
-private struct Backdrop: View {
-    private static let wall = Color(hex: 0x62666F)
-    /// So weit reicht sie über das Bild hinaus: oben bis an die Uhrzeit, in größter Schrift steht dort schon der Knopf.
-    private static let below: CGFloat = 80
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// Höhe des Bilds.
-    let height: CGFloat
-
-    private var above: CGFloat { typeSize.isAccessibilitySize ? 16 : 64 }
+/// Im Dunkeln liegt hinter dem Ding ein weicher, runder Lichtschein: Davor sind schwarze Stuhlbeine und dunkle Kleidung zu sehen.
+/// Er läuft nach allen Seiten ohne Kante in den Seitengrund aus.
+private struct Glow: View {
+    private static let light = Color(hex: 0x7C828E)
+    let thing: CGSize
+    let room: CGSize
 
     var body: some View {
-        let whole: CGFloat = above + height + Self.below
-        let full: CGFloat = (above + 0.22 * height) / whole
-        let end: CGFloat = (above + height - 20) / whole
-        let fall: [Gradient.Stop] = Self.rise(from: 1, to: end).reversed()
-        LinearGradient(stops: Self.rise(from: 0, to: full) + fall, startPoint: .top, endPoint: .bottom)
-            .frame(height: whole)
-            .offset(y: -above)
+        let size: CGSize = HeroGlow.size(thing: thing, room: room)
+        let stops: [Gradient.Stop] = HeroGlow.fall.map { Gradient.Stop(color: Self.light.opacity($0.opacity), location: $0.place) }
+        EllipticalGradient(stops: stops, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            .frame(width: size.width, height: size.height)
+            .offset(y: HeroGlow.drop(thing: thing))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
+}
 
-    /// Weicher Anstieg von durchsichtig bis ganz grau.
-    private static func rise(from: CGFloat, to: CGFloat) -> [Gradient.Stop] {
-        let steps: [(part: CGFloat, opacity: Double)] = [(0, 0), (0.25, 0.16), (0.5, 0.5), (0.75, 0.84), (1, 1)]
-        return steps.map { Gradient.Stop(color: wall.opacity($0.opacity), location: from + (to - from) * $0.part) }
+/// Größe und Verlauf des Lichtscheins. Reine Rechnung (getestet).
+enum HeroGlow {
+    /// Reicht ringsum über das Ding hinaus; ein flaches Ding bekommt trotzdem einen runden Schein.
+    static func size(thing: CGSize, room: CGSize) -> CGSize {
+        let tall: CGFloat = max(1.4 * thing.height, min(thing.width, room.height))
+        return CGSize(width: 1.4 * room.width, height: tall)
     }
+
+    /// Etwas tiefer als die Mitte: Unten stehen die dunklen Beine.
+    static func drop(thing: CGSize) -> CGFloat { 0.08 * thing.height }
+
+    /// In der Mitte gleichmäßig, dann als halbe Kosinuswelle bis ganz durchsichtig: ohne Knick und ohne Band.
+    static let fall: [(place: CGFloat, opacity: Double)] = {
+        let flat: Double = 0.4, peak: Double = 0.8
+        let steps: [Double] = (0...10).map { Double($0) / 10 }
+        return steps.map { step in
+            let opacity: Double = peak * (cos(Double.pi * step) + 1) / 2
+            return (place: CGFloat(flat + (1 - flat) * step), opacity: max(0, opacity))
+        }
+    }()
 }
 
 /// Ein freigestelltes Ding, das auf dem Boden steht.

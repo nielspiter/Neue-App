@@ -6,7 +6,7 @@
 "minutes.one" = "1 minuta";
 "minutes.many" = "%d min";
 "limit.title" = "Mój limit";
-"limit.change" = "Zmień limit czasu";
+"limit.change" = "Zmień czas trwania";
 "limit.most" = "najwyżej";
 "limit.hour" = "1 godzina";
 "limit.minutes" = "%d min";
@@ -183,6 +183,7 @@
 "home.start.one" = "Start: 1 minuta";
 "home.start.short" = "Start: %d min";
 "home.camera.short" = "Nowy kąt";
+"home.camera.new" = "Zrób zdjęcie nowego miejsca";
 "home.after.row" = "Zdjęcie „po”: %@";
 "home.done.zones" = "Już zrobione: %@";
 "home.open.tasks" = "Zadania do zrobienia: %d";

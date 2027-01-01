@@ -933,7 +933,8 @@ struct LimitMenu<Face: View>: View {
                 }
             }
         } label: { face(current) }
-        .accessibilityLabel(T("limit.title"))
+        // In der neuen Fassung heißt der Knopf für VoiceOver und Sprachsteuerung so, wie er zu sehen ist.
+        .accessibilityLabel(T(namesMost ? "limit.change" : "limit.title"))
         .accessibilityValue(TimeText.most(current))
     }
 }

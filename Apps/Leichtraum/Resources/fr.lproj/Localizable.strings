@@ -6,7 +6,7 @@
 "minutes.one" = "1 minute";
 "minutes.many" = "%d minutes";
 "limit.title" = "Ma limite";
-"limit.change" = "Modifier la limite de temps";
+"limit.change" = "Modifier la durée";
 "limit.most" = "au plus";
 "limit.hour" = "1 heure";
 "limit.minutes" = "%d min";
@@ -183,6 +183,7 @@
 "home.start.one" = "Démarrer 1 minute";
 "home.start.short" = "Démarrer %d min";
 "home.camera.short" = "Nouveau coin";
+"home.camera.new" = "Photographier une nouvelle pièce";
 "home.after.row" = "Photo « après » : %@";
 "home.done.zones" = "Déjà fait : %@";
 "home.open.tasks" = "Tâches restantes : %d";

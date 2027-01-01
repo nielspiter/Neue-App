@@ -6,7 +6,7 @@
 "minutes.one" = "1 minuut";
 "minutes.many" = "%d minuten";
 "limit.title" = "Mijn limiet";
-"limit.change" = "Tijdslimiet wijzigen";
+"limit.change" = "Duur wijzigen";
 "limit.most" = "maximaal";
 "limit.hour" = "1 uur";
 "limit.minutes" = "%d min";
@@ -183,6 +183,7 @@
 "home.start.one" = "Start 1 minuut";
 "home.start.short" = "Start %d min";
 "home.camera.short" = "Nieuwe hoek";
+"home.camera.new" = "Nieuwe ruimte fotograferen";
 "home.after.row" = "Foto erna: %@";
 "home.done.zones" = "Al klaar: %@";
 "home.open.tasks" = "Open taken: %d";

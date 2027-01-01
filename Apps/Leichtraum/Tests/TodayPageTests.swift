@@ -50,6 +50,23 @@ final class TodayPageTests: XCTestCase {
         XCTAssertEqual(size.height, 420, accuracy: 1)
     }
 
+    /// Im Dunkeln: Der Lichtschein umgibt das Ding und endet ohne Kante.
+    func testGlowSurroundsTheThingAndFadesOut() throws {
+        let room = CGSize(width: 393, height: 440)
+        let chair = CGSize(width: 269, height: 408)
+        let glow = HeroGlow.size(thing: chair, room: room)
+        XCTAssertGreaterThan(glow.width, chair.width)
+        XCTAssertGreaterThan(glow.height / 2 - HeroGlow.drop(thing: chair), chair.height / 2, "auch oben")
+        XCTAssertGreaterThanOrEqual(HeroGlow.size(thing: CGSize(width: 353, height: 88), room: room).height, 353, "flaches Ding")
+        let last = try XCTUnwrap(HeroGlow.fall.last)
+        XCTAssertEqual(last.place, 1, accuracy: 0.001)
+        XCTAssertEqual(last.opacity, 0, accuracy: 0.001)
+        for (inner, outer) in zip(HeroGlow.fall, HeroGlow.fall.dropFirst()) {
+            XCTAssertLessThan(inner.place, outer.place)
+            XCTAssertGreaterThan(inner.opacity, outer.opacity)
+        }
+    }
+
     func testManyDoneZonesStayShort() {
         XCTAssertEqual(TodayRoom.short(["Regal", "Boden"]), "Regal, Boden")
         XCTAssertEqual(TodayRoom.short(["A", "B", "C", "D", "E"]), "A, B, C +2")
