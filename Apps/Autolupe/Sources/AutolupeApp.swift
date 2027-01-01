@@ -10,6 +10,7 @@ struct AutolupeApp: App {
     @AppStorage(Units.key) private var units = Units.km.rawValue
 
     init() {
+        OpenAppReminders.start()
         // Geteilte PDF-Dateien vom letzten Mal wegräumen.
         ReportExport.cleanUp()
     }
