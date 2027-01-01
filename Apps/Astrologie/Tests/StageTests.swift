@@ -119,6 +119,15 @@ final class StageTests: XCTestCase {
         XCTAssertNil(StageLayout.make(scene: quiet, words: .quiet, size: .zero, isBig: false, isCompact: false))
     }
 
+    /// Ohne Geburtsstellen steht sofort ein ruhiger Satz da, und er wechselt jeden Tag.
+    func testNoBirthPointsAnswersAtOnce() {
+        let started = Date()
+        let keys: [String] = (0..<3).map { DailyReading(natal: [:], date: evening.addingTimeInterval(Double($0) * 86_400)).headlineKey }
+        XCTAssertLessThan(Date().timeIntervalSince(started), 10)
+        XCTAssertEqual(Set(keys).count, 3)
+        XCTAssertTrue(keys.allSatisfy { $0.hasPrefix("day.quiet.") })
+    }
+
     /// Das Bild wird auf kleinen Geräten kleiner, aber nie winzig, und verdrängt den Satz nicht.
     func testRoomForThePicture() {
         let text = T("day.saturn.trine.1")

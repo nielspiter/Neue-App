@@ -95,6 +95,8 @@ struct DailyReading: Equatable {
         let quiet = "day.quiet.\(day % quietCount + 1)"
         // Die Tiefe ist begrenzt, damit die Rechnung sicher endet.
         if all.contains(where: { $0.transiting == .moon }) || depth >= 6 { return (usual, usual.map(key) ?? quiet) }
+        // Ohne Geburtsstellen gibt es an keinem Tag einen Winkel: Die Suche über die Nachbartage liefe sonst minutenlang ins Leere.
+        guard natal.contains(where: { $0.key != .node }) else { return (nil, quiet) }
 
         var used = Set<String>()
         let points = natal.filter { $0.key != .node }
