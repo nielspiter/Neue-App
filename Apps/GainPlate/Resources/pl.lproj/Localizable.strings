@@ -829,7 +829,7 @@
 "sources.barcode.title" = "Kod kreskowy i wyszukiwanie produktów";
 "sources.barcode.body" = "Wartości odżywcze pochodzą z Open Food Facts, otwartej bazy, do której użytkownicy wpisują dane z opakowań. Kalorama wysyła zapytanie do bazy bez zdjęcia i identyfikatora urządzenia, a wartości przelicza na twoją porcję na iPhone. W bazie mogą zdarzać się błędy.";
 "sources.label.title" = "Tabela wartości odżywczej";
-"sources.label.body" = "Funkcja rozpoznawania tekstu odczytuje tabelę z wartościami na 100 g bezpośrednio na iPhone, bez usługi AI i bez wysyłania danych. Odczyt może zawierać błędy, dlatego Kalorama pokazuje ci wartości do sprawdzenia.";
+"sources.label.body" = "Funkcja rozpoznawania tekstu odczytuje tabelę z wartościami na 100 g bezpośrednio na iPhonie, bez usługi AI i bez wysyłania danych. Odczyt może zawierać błędy, dlatego Kalorama pokazuje ci wartości do sprawdzenia.";
 "sources.label.source" = "tabela wartości odżywczej na opakowaniu";
 "sources.own.title" = "Twoje własne wartości";
 "sources.own.body" = "Gdy wpiszesz liczbę kalorii ręcznie, Kalorama uzna ją za potwierdzoną i pokaże bez „ok.”. Wartości dla własnych dań Kalorama oblicza na podstawie danych z opakowań i podanych przez ciebie ilości, bez AI.";
@@ -938,7 +938,7 @@
 "recipe.show" = "Zobacz przepis";
 "recipe.spices" = "Dodaj sól, pieprz i przyprawy do smaku.";
 "recipe.steps" = "Przygotowanie";
-"recipe.tagsNote" = "Informacje o laktozie, glutenie i innych składnikach opierają się na typowych składnikach przepisu. Jeśli masz alergię, zawsze sprawdzaj etykiety produktów.";
+"recipe.tagsNote" = "Informacje o laktozie, glutenie i innych składnikach opierają się na typowych składnikach przepisu. Nie gwarantujemy braku alergenów: zawsze sprawdzaj etykiety produktów.";
 "recipe.title" = "Przepis";
 "recipes.count" = "Liczba przepisów: %d";
 "recipes.empty.title" = "Brak pasujących przepisów";
@@ -1656,7 +1656,7 @@
 "bodyx.cycle.oneDay" = "1 dzień";
 "bodyx.cycle.days" = "%d dni";
 "bodyx.cycle.gap" = "· %d dni później";
-"bodyx.cycle.private" = "Tylko dni w kalendarzu, bez prognoz ani porad. Dane zostają na tym iPhonie: nie trafiają do Apple Health, do eksportu ani do AI.";
+"bodyx.cycle.private" = "Tylko dni w kalendarzu, bez prognoz ani porad. Dane zostają na tym iPhonie: nie trafiają do Apple Health, do eksportu, a do AI nigdy nie są wysyłane.";
 "bodyx.cycle.prev" = "Poprzedni miesiąc";
 "bodyx.cycle.next" = "Następny miesiąc";
 "bodyx.steps.title" = "Kroki";
@@ -2739,7 +2739,7 @@
 "book4.cam.library" = "Zdjęcie z biblioteki";
 "book4.cam.typeNumber" = "Wpisz numer";
 "book4.limit.title" = "Wykorzystano limit szacunków ze zdjęć";
-"book4.limit.body" = "Limit szacunków ze zdjęć na ten okres został wykorzystany. Nadal możesz dodawać wpisy, korzystając z wyszukiwarki, kodów kreskowych, własnych wartości lub biblioteki zdjęć.";
+"book4.limit.body" = "Limit szacunków ze zdjęć na ten okres został wykorzystany. Nadal możesz dodawać wpisy, korzystając z wyszukiwarki, kodów kreskowych, własnych wartości lub swojej biblioteki.";
 "book4.limit.manual" = "Dodaj wpis ręcznie";
 "book4.limit.subscription" = "Zobacz subskrypcję";
 "book4.result.toPlate" = "Na talerz";
@@ -4268,7 +4268,7 @@
 "p8.help.protein.body" = "Białko dostarcza budulca mięśniom. Jeśli trenujesz siłowo i chcesz budować lub utrzymać mięśnie, potrzebujesz go więcej niż przeciętnie. Duży przegląd badań wskazuje na ok. 1,6 g na kg masy ciała dziennie, a niektórym osobom może służyć większa ilość, do ok. 2,2 g na kg (Morton i in., British Journal of Sports Medicine 2018). Dla ogółu dorosłych Niemieckie Towarzystwo Żywieniowe podaje 0,8 g na kg. Zależnie od twojego doświadczenia treningowego i odpowiedzi w ankiecie aplikacja planuje ok. 1,4–2,2 g na kg. W sekcji Program możesz ustawić od 1,2 do 2,5 g na kg. Więcej białka nie zastąpi treningu ani odpowiedniej ilości energii.";
 "p8.help.protein.where" = "Plan › Mój cel › Cele dzienne i Program";
 "p8.help.macros.title" = "Węglowodany, tłuszcz i gotowe ustawienia";
-"p8.help.macros.body" = "Po uwzględnieniu białka pozostałe kalorie dzielą się między węglowodany i tłuszcz. Dla masy ciała liczy się przede wszystkim łączna liczba kalorii. Ich podział to w dużej mierze kwestia gustu (przegląd badań: Hall i Guo, Gastroenterology, 2017). Domyślnie aplikacja przeznacza 28% kalorii na tłuszcz, a resztę na węglowodany. W programie (w trybie współpracy lub ręcznym) możesz samodzielnie zmienić proporcje albo wybrać gotowe ustawienie: Zbilansowane, Mniej węglowodanów, Mniej tłuszczu lub Bardzo mało węglowodanów (keto). To tylko proporcje na start, a nie zalecenia dietetyczne ani obietnica korzyści zdrowotnych. Tłuszcz to zawsze co najmniej 0,6 g na kg masy ciała. Jeśli chorujesz, omów swój sposób odżywiania z lekarzem.";
+"p8.help.macros.body" = "Po uwzględnieniu białka pozostałe kalorie dzielą się między węglowodany i tłuszcz. Dla masy ciała liczy się przede wszystkim łączna liczba kalorii. Ich podział to w dużej mierze kwestia gustu (przegląd badań: Hall i Guo, Gastroenterology, 2017). Domyślnie aplikacja przeznacza 28% kalorii na tłuszcz, a resztę na węglowodany. W programie (w trybie mieszanym lub ręcznym) możesz samodzielnie zmienić proporcje albo wybrać gotowe ustawienie: Zbilansowane, Mniej węglowodanów, Mniej tłuszczu lub Bardzo mało węglowodanów (keto). To tylko proporcje na start, a nie zalecenia dietetyczne ani obietnica korzyści zdrowotnych. Tłuszcz to zawsze co najmniej 0,6 g na kg masy ciała. Jeśli chorujesz, omów swój sposób odżywiania z lekarzem.";
 "p8.help.macros.where" = "Plan › Mój cel › Program: Mieszany lub Ręczny";
 "p8.help.weightTrend.title" = "Dlaczego twoja waga zmienia się z dnia na dzień?";
 "p8.help.weightTrend.body" = "Na wynik na wadze wpływają nie tylko mięśnie i tłuszcz. Woda, sól, zapasy węglowodanów, zawartość jelit, a u wielu kobiet także cykl miesiączkowy mogą powodować wyraźne wahania z dnia na dzień. Dlatego pojedynczy pomiar niewiele mówi. Aplikacja wygładza trend na podstawie kilku pomiarów i tylko ten trend uwzględnia w podsumowaniu tygodnia. Jednorazowy wzrost lub spadek wagi nie jest powodem, by coś zmieniać.";
@@ -4316,7 +4316,7 @@
 "p8.help.reminders.body" = "Aplikacja może przypominać ci o dodaniu wpisu w porze obiadu i kolacji oraz o ważeniu raz w tygodniu, o wybranych przez ciebie godzinach. Domyślnie wszystkie przypomnienia są wyłączone. Możesz je włączyć i w każdej chwili wstrzymać. Gdy działa tryb ochronny, przypomnienia mają spokojny ton, nie zawierają liczb ani nie zachęcają do jedzenia więcej.";
 "p8.help.reminders.where" = "Plan › Aplikacja i dane › Przypomnienia";
 "p8.help.backup.title" = "Kopia zapasowa i nowy iPhone";
-"p8.help.backup.body" = "Twój dziennik jest zapisany na tym iPhonie i nie wymaga konta. Żeby go nie stracić po zmianie lub utracie telefonu, utwórz zaszyfrowaną kopię zapasową i zapisz plik w wybranym miejscu, np. w iCloud Drive. Przy pierwszym uruchomieniu aplikacji na nowym iPhonie wybierz „Wczytaj kopię zapasową”. Opcja „Przywróć zakupy” przywraca tylko subskrypcję, nie dziennik. Kopia zapasowa i eksport są zawsze bezpłatne.";
+"p8.help.backup.body" = "Twój dziennik jest zapisany na tym iPhonie i nie wymaga konta. Żeby go nie stracić po zmianie lub utracie telefonu, utwórz zaszyfrowaną kopię zapasową i zapisz plik w wybranym miejscu, np. w iCloud Drive. Przy pierwszym uruchomieniu aplikacji na nowym iPhonie wybierz „Przywróć dane z kopii zapasowej”. Opcja „Przywróć zakupy” przywraca tylko subskrypcję, nie dziennik. Kopia zapasowa i eksport są zawsze bezpłatne.";
 "p8.help.backup.where" = "Plan › Aplikacja i dane › Kopia zapasowa";
 "p8.help.missedDays.title" = "Dzień bez wpisów?";
 "p8.help.missedDays.body" = "To zdarza się każdemu. W podsumowaniu tygodnia dzień bez wpisów nie liczy się jako 0 — jest po prostu pomijany. Posiłki możesz dopisać później, także orientacyjnie, z dopiskiem „ok.”. Jeśli dzień z niewielką liczbą wpisów wygląda na niepełny, aplikacja zapyta o to raz w zakładce „Dziś”. Jeśli wybierzesz „Nie, nie wszystko”, ten dzień nie trafi do podsumowania tygodnia. Twój cel pozostanie bez zmian, dopóki nie będzie wystarczająco dużo dni z danymi. Liczy się średnia z kilku tygodni, a nie idealny dzień.";
@@ -4891,7 +4891,7 @@
 "gp99.language.spoken" = "Język, %@";
 "gp99.language.hint" = "Otwiera ustawienia iOS dla aplikacji Kalorama, gdzie możesz zmienić język.";
 "gp120.lang.title" = "Język aplikacji";
-"gp120.lang.sub" = "Kalorama jest dostępna po niemiecku i angielsku. Język możesz zmienić teraz lub później w ustawieniach iPhone dla aplikacji Kalorama.";
+"gp120.lang.sub" = "Kalorama jest dostępna w ośmiu językach. Język możesz zmienić teraz lub później w ustawieniach iPhone dla aplikacji Kalorama.";
 "gp120.lang.keep" = "Kontynuuj w języku: %@";
 "gp120.lang.change" = "Zmień język";
 "gp120.lang.change.sub" = "Otwiera ustawienia Kalorama na iPhonie.";

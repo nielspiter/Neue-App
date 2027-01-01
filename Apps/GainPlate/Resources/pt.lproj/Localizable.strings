@@ -332,7 +332,7 @@
 "text.footer" = "Para fazer a estimativa, enviamos o teu texto, sem foto, com o idioma, a região e um identificador aleatório do dispositivo. Conta como uma análise de foto.";
 "paywall.b.text" = "Descrições em texto sem limite, em vez de fotos";
 "paywall.b.range" = "Um valor claro em cada foto, com quantidade e ingredientes que podes alterar a qualquer momento";
-"paywall.free" = "Grátis para sempre, sem assinatura: diário, registo manual, pesquisa, código de barras, etiqueta, valores próprios, peso, histórico, objetivos, lembretes, exportação, cópia de segurança e eliminação. A revisão semanal continua a mostrar-te se a evolução do teu peso está de acordo com o plano. A sugestão de um novo objetivo diário faz parte do Premium, mas podes alterar o teu objetivo diário quando quiseres. As estimativas por foto ou texto estão disponíveis durante o período experimental e com o Premium. No fim do período experimental ou da assinatura, podes continuar a consultar tudo o que registaste. Abaixo do botão, vês o valor e a data da primeira cobrança.";
+"paywall.free" = "Grátis para sempre, sem subscrição: diário, registo manual, pesquisa, código de barras, etiqueta, valores próprios, peso, histórico, objetivos, lembretes, exportação, cópia de segurança e eliminação. A revisão semanal continua a mostrar-te se a evolução do teu peso está de acordo com o plano. A sugestão de um novo objetivo diário faz parte do Premium, mas podes alterar o teu objetivo diário quando quiseres. As estimativas por foto ou texto estão disponíveis durante o período experimental e com o Premium. No fim do período experimental ou da subscrição, podes continuar a consultar tudo o que registaste. Abaixo do botão, vês o valor e a data da primeira cobrança.";
 "today.addNoPhoto" = "Sem foto";
 "week.title" = "Alimentação";
 "week.tab.plan" = "O meu plano";
@@ -426,7 +426,7 @@
 "diary.missing" = "%1$@ kcal abaixo do objetivo (%2$d %% atingido)";
 "detail.origin" = "Origem";
 "detail.span" = "Estimativa";
-"detail.origin.estimate" = "O teu diário conta com a estimativa. Se introduzires abaixo o teu próprio valor em kcal, fica confirmado por ti e aparece em todo o lado sem «cerca de».";
+"detail.origin.estimate" = "O teu diário conta com a estimativa. Se introduzires abaixo o teu próprio valor em kcal, fica confirmado por ti e aparece em todo o lado sem «aprox.».";
 "detail.origin.fixed" = "Valor fixo: vem do rótulo, da lista de valores fixos do Kalorama ou foi introduzido por ti.";
 "today.span" = "Inclui estimativas: o total do dia está entre %1$@ e %2$@ kcal.";
 "today.scanMeal" = "Fotografar uma refeição";
@@ -435,7 +435,7 @@
 "export.col.high" = "Máximo (kcal)";
 "export.col.origin" = "Origem";
 "q.welcome.l2" = "Registar no diário como valor aproximado";
-"q.welcome.l2.d" = "O teu diário conta com a estimativa, por exemplo, cerca de 750 kcal. A indicação «cerca de» mantém-se até confirmares o valor.";
+"q.welcome.l2.d" = "O teu diário conta com a estimativa, por exemplo, aprox. 750 kcal. A indicação «aprox.» mantém-se até confirmares o valor.";
 "q.welcome.l3" = "Alimento embalado? Lê o código de barras";
 "q.welcome.l3.d" = "Assim, são usados os valores do rótulo, sem estimativas.";
 "q.welcome.foot" = "O teu diário fica neste iPhone. As fotos e descrições do que comes (prato, ementa, embalagem ou receita) só são enviadas para análise se escolheres essa opção e deres o teu consentimento. Não precisas de conta.";
@@ -1656,7 +1656,7 @@
 "bodyx.cycle.oneDay" = "1 dia";
 "bodyx.cycle.days" = "%d dias";
 "bodyx.cycle.gap" = "· %d dias depois";
-"bodyx.cycle.private" = "Só os dias do calendário, sem previsões nem conselhos. Ficam apenas neste iPhone: não vão para o Apple Health, não são exportados nem são enviados à IA.";
+"bodyx.cycle.private" = "Só os dias do calendário, sem previsões nem conselhos. Ficam apenas neste iPhone: não vão para o Apple Health, não são exportados e nunca são enviados à IA.";
 "bodyx.cycle.prev" = "Mês anterior";
 "bodyx.cycle.next" = "Mês seguinte";
 "bodyx.steps.title" = "Passos";
@@ -2115,7 +2115,7 @@
 "help3.tips.done" = "Feito. As dicas voltam a aparecer nos sítios habituais.";
 "help3.whereHeader" = "Na app";
 "help3.map.title" = "Onde encontro cada coisa?";
-"help3.map.body" = "Kalorama tem cinco separadores. Começa em «Hoje»: vê como vai o dia e regista o que comes de outras formas, pela pesquisa ou pelo código de barras. No «Diário» tens todos os dias: aí podes corrigir e copiar registos e planear refeições. Ao centro, usa «Foto» para fotografar o teu prato. Em «Progresso», acompanha o peso, o balanço semanal, o gasto energético e as alterações no teu corpo ao longo do tempo. Em «Plano», define o teu objetivo e as refeições para a semana. No canto superior direito, «App e dados» reúne a ajuda, a assinatura, os lembretes, as ligações, as unidades e os teus dados. Também podes pesquisar em todas as definições. No topo de cada página, uma frase explica para que serve.";
+"help3.map.body" = "Kalorama tem cinco separadores. Começa em «Hoje»: vê como vai o dia e regista o que comes de outras formas, pela pesquisa ou pelo código de barras. No «Diário» tens todos os dias: aí podes corrigir e copiar registos e planear refeições. Ao centro, usa «Foto» para fotografar o teu prato. Em «Progresso», acompanha o peso, o balanço semanal, o gasto energético e as alterações no teu corpo ao longo do tempo. Em «Plano», define o teu objetivo e as refeições para a semana. No canto superior direito, «App e dados» reúne a ajuda, a subscrição, os lembretes, as ligações, as unidades e os teus dados. Também podes pesquisar em todas as definições. No topo de cada página, uma frase explica para que serve.";
 "help3.map.where" = "Na barra inferior: Hoje, Diário, Foto, Progresso, Plano";
 "help3.range.title" = "Porque aparece «aprox.»?";
 "help3.range.body" = "Uma foto não mostra quanto óleo há na comida nem quão compacta está a porção de arroz. Por isso, os valores estimados a partir de fotos ou descrições têm «aprox.» antes do número. Por exemplo, aprox. 750 kcal é uma estimativa, não um valor obtido por pesagem. A diferença pode ser de cerca de um quarto a um terço. Os totais que incluem estimativas também têm «aprox.». Se introduzires um valor manualmente ou se o valor vier da embalagem, aparece sem «aprox.».";
@@ -2130,19 +2130,19 @@
 "help3.diary.body" = "Toca num registo e mantém-no premido. Com «Repetir hoje», escolhes primeiro a quantidade e crias uma cópia para hoje. Com «Copiar» e «Selecionar», podes copiar um ou mais registos para a área de transferência. No menu «…», podes copiar o dia inteiro; na cronologia, podes copiar uma hora. Podes colar os registos num ou em vários dias. Os registos para dias futuros ficam planeados e só contam quando os confirmares como «Comido» no próprio dia. Uma nota no diário ajuda-te a perceber mais tarde por que razão um dia foi diferente.";
 "help3.diary.where" = "Diário: toca num registo e mantém-no premido ou toca em «…» no canto superior direito";
 "help3.weekly.title" = "Revisão semanal";
-"help3.weekly.body" = "Uma vez por semana, a Kalorama compara a tendência do teu peso nas últimas quatro semanas, sem as oscilações do dia a dia, com o teu plano. Se houver uma diferença clara, a app sugere um pequeno ajuste ao teu objetivo calórico. Para isso, são precisas pelo menos duas pesagens com alguns dias de intervalo e registos pelo menos dia sim, dia não. Os dias sem registos não contam como 0. Tu decides se aceitas a sugestão.";
+"help3.weekly.body" = "Uma vez por semana, o Kalorama compara a tendência do teu peso nas últimas quatro semanas, sem as oscilações do dia a dia, com o teu plano. Se houver uma diferença clara, a app sugere um pequeno ajuste ao teu objetivo calórico. Para isso, são precisas pelo menos duas pesagens com alguns dias de intervalo e registos pelo menos dia sim, dia não. Os dias sem registos não contam como 0. Tu decides se aceitas a sugestão.";
 "help3.weekly.where" = "Progresso: revisão semanal; definições em Plano › O meu objetivo › Ajustar o objetivo";
 "help3.expenditure.title" = "Como é estimado o gasto energético";
-"help3.expenditure.body" = "Com base no que registas e na evolução do teu peso, a Kalorama estima no iPhone quanta energia gastas por dia. O resultado é sempre apresentado como um intervalo. Enquanto faltarem pesagens ou dias com registos, a app apresenta uma estimativa baseada nas tuas respostas ao questionário e indica claramente a origem. Os registos planeados nunca contam.";
+"help3.expenditure.body" = "Com base no que registas e na evolução do teu peso, o Kalorama estima no iPhone quanta energia gastas por dia. O resultado é sempre apresentado como um intervalo. Enquanto faltarem pesagens ou dias com registos, a app apresenta uma estimativa baseada nas tuas respostas ao questionário e indica claramente a origem. Os registos planeados nunca contam.";
 "help3.expenditure.where" = "Progresso: análises, gasto energético";
 "help3.protection.title" = "Quando os números ficam em segundo plano";
-"help3.protection.body" = "Se indicaste no questionário que já tiveste uma perturbação do comportamento alimentar ou se o teu peso é muito baixo, a Kalorama simplifica-se: não mostra valores em falta para atingir os objetivos, sequências de dias, ideias de refeições nem sugestões para comeres mais. Podes planear e tomar notas sem pressão: os totais do que planeaste não são apresentados. Encontras contactos de apoio no Perfil. A Kalorama não substitui os cuidados médicos.";
+"help3.protection.body" = "Se indicaste no questionário que já tiveste uma perturbação do comportamento alimentar ou se o teu peso é muito baixo, o Kalorama simplifica-se: não mostra valores em falta para atingir os objetivos, sequências de dias, ideias de refeições nem sugestões para comeres mais. Podes planear e tomar notas sem pressão: os totais do que planeaste não são apresentados. Encontras contactos de apoio no Perfil. O Kalorama não substitui os cuidados médicos.";
 "help3.protection.where" = "Plano: aviso no topo";
 "help3.data.title" = "Onde ficam guardados os teus registos";
-"help3.data.body" = "O teu diário fica guardado neste iPhone. As fotos e descrições do que comes (prato, ementa, embalagem, receita) só são enviadas para análise se escolheres essa opção e deres o teu consentimento. Antes do primeiro envio, indicamos quem recebe os dados, que dados são enviados, para que servem e como são conservados. Na pesquisa de alimentos online, o que pesquisas é enviado ao serviço aí indicado. Podes ler um rótulo no iPhone e introduzir valores manualmente sem enviar fotos. As fotos de progresso nunca são enviadas para análise de pratos. Criar uma cópia de segurança, exportar dados e comunicar um problema são ações separadas que só tu podes iniciar. Antes de avançares, vês o que está incluído e para onde vão os dados. «Restaurar compras» não recupera o diário. A Kalorama funciona sem conta. A Kalorama só usa a Apple Health para o que ativares em App e dados. A exportação (CSV) e a cópia de segurança cifrada são sempre gratuitas. Em App e dados, podes apagar tudo.";
+"help3.data.body" = "O teu diário fica guardado neste iPhone. As fotos e descrições do que comes (prato, ementa, embalagem, receita) só são enviadas para análise se escolheres essa opção e deres o teu consentimento. Antes do primeiro envio, indicamos quem recebe os dados, que dados são enviados, para que servem e como são conservados. Na pesquisa de alimentos online, o que pesquisas é enviado ao serviço aí indicado. Podes ler um rótulo no iPhone e introduzir valores manualmente sem enviar fotos. As fotos de progresso nunca são enviadas para análise de pratos. Criar uma cópia de segurança, exportar dados e comunicar um problema são ações separadas que só tu podes iniciar. Antes de avançares, vês o que está incluído e para onde vão os dados. «Restaurar compras» não recupera o diário. O Kalorama funciona sem conta. O Kalorama só usa a Apple Health para o que ativares em App e dados. A exportação (CSV) e a cópia de segurança cifrada são sempre gratuitas. Em App e dados, podes apagar tudo.";
 "help3.data.where" = "Plano › App e dados: exportar, criar cópia de segurança e apagar";
 "help3.shortcuts.title" = "Ações rápidas e Siri";
-"help3.shortcuts.body" = "Toca no ícone da Kalorama e mantém-no premido para veres três opções: «Fotografar uma refeição», «Registar de outra forma» e «Registar peso». A Siri e a app Atalhos reconhecem «Fotografar uma refeição» e «Hoje na Kalorama». Se já tiveste uma perturbação do comportamento alimentar, a opção «Registar peso» não aparece no menu do ícone.";
+"help3.shortcuts.body" = "Toca no ícone do Kalorama e mantém-no premido para veres três opções: «Fotografar uma refeição», «Registar de outra forma» e «Registar peso». A Siri e a app Atalhos reconhecem «Fotografar uma refeição» e «Hoje no Kalorama». Se já tiveste uma perturbação do comportamento alimentar, a opção «Registar peso» não aparece no menu do ícone.";
 "help3.shortcuts.where" = "Ecrã principal: toca no ícone da app e mantém-no premido; Plano › App e dados › Siri e Atalhos";
 
 /* Duties G-24 to G-30 (logging, correcting, goal mode, nutrients) */
@@ -2153,11 +2153,11 @@
 "g25.search.placeholder" = "Pesquisar alimentos";
 "g25.barcode" = "Código de barras";
 "g25.food.barcode" = "Código de barras (opcional)";
-"g25.food.barcode.d" = "Quando lês este código de barras, a Kalorama encontra primeiro este alimento, mesmo sem Internet.";
+"g25.food.barcode.d" = "Quando lês este código de barras, o Kalorama encontra primeiro este alimento, mesmo sem Internet.";
 "g25.unknown.title" = "Código %@ desconhecido";
 "g25.unknown.create" = "Criar alimento personalizado";
 "g25.unknown.label" = "Ler valores do rótulo";
-"g25.unknown.d" = "Só tens de criar o alimento uma vez. Da próxima vez, a Kalorama reconhece logo o código. Se deres um nome à porção (por exemplo, «1 barra = 45 g»), a app guarda-a.";
+"g25.unknown.d" = "Só tens de criar o alimento uma vez. Da próxima vez, o Kalorama reconhece logo o código. Se deres um nome à porção (por exemplo, «1 barra = 45 g»), a app guarda-a.";
 "g26.amount" = "Quantidade";
 "g26.amount.apply" = "Aplicar quantidade";
 "g26.amount.d" = "Ao mudares a quantidade, são recalculados todos os valores: calorias, macronutrientes, intervalo, ingredientes e outros nutrientes.";
@@ -2184,7 +2184,7 @@
 "g29.phase.resume" = "Voltar a ganhar peso";
 "g29.phase.resume.d" = "Voltas ao excedente calórico ajustado ao teu ritmo. Se o teu gasto energético mudou durante a manutenção, o excedente é calculado a partir do novo valor.";
 "g29.phase.maintain.underweight" = "O teu peso está abaixo do intervalo saudável. Fala com um médico antes de tentares mantê-lo.";
-"g29.phase.protected" = "Neste caso, a Kalorama não disponibiliza a opção de manutenção, para que os teus objetivos não baixem sem acompanhamento. Podes pôr a revisão semanal em pausa a qualquer momento.";
+"g29.phase.protected" = "Neste caso, o Kalorama não disponibiliza a opção de manutenção, para que os teus objetivos não baixem sem acompanhamento. Podes pôr a revisão semanal em pausa a qualquer momento.";
 "g29.lock" = "Bloquear objetivo";
 "g29.lock.d" = "Enquanto o objetivo estiver bloqueado, a revisão semanal não altera os teus objetivos. Continua a mostrar o que indicam as pesagens e o diário. Podes alterar tudo manualmente.";
 "g29.lock.since" = "Bloqueado desde %@";
@@ -2219,7 +2219,7 @@
 "priv9.steps" = "Criar uma cópia de segurança, exportar dados e comunicar um problema são ações separadas que só tu podes iniciar. Antes de avançares, vês o que está incluído e para onde vão os dados. «Restaurar compras» não recupera o diário.";
 "bk9.section" = "Cópia de segurança";
 "bk9.create" = "Criar cópia de segurança";
-"bk9.create.purpose" = "Guarda tudo num ficheiro cifrado para poderes restaurar a Kalorama num novo iPhone.";
+"bk9.create.purpose" = "Guarda tudo num ficheiro cifrado para poderes restaurar o Kalorama num novo iPhone.";
 "bk9.restore" = "Restaurar cópia de segurança";
 "bk9.restore.purpose" = "Restaura uma cópia de segurança neste iPhone. Os dados atuais são substituídos.";
 "bk9.footer" = "Inclui: diário, pesagens, dados corporais, fotos de progresso, favoritos, pratos e alimentos personalizados, planos, objetivos, notas e definições. O ficheiro é cifrado com a tua palavra-passe. Sem ela, ninguém o consegue abrir, nem nós. O ficheiro só vai para onde o partilhares. A tabela (CSV) serve para consultar os dados. A cópia de segurança serve para os restaurar. «Restaurar compras» não recupera o diário.";
@@ -2236,19 +2236,19 @@
 "bk9.summary.title" = "Cópia de segurança de %@";
 "bk9.summary" = "%1$d refeições · %2$d pesagens · %3$d fotos de progresso · %4$d outros registos, além de objetivos e definições.";
 "bk9.replace" = "Substituir tudo neste iPhone";
-"bk9.replace.confirm" = "Tudo o que está agora na Kalorama neste iPhone será substituído pela cópia de segurança. Não podes anular esta ação.";
+"bk9.replace.confirm" = "Tudo o que está agora no Kalorama neste iPhone será substituído pela cópia de segurança. Não podes anular esta ação.";
 "bk9.cancel" = "Cancelar";
 "bk9.close" = "Concluído";
-"bk9.done" = "Cópia de segurança restaurada. Fecha completamente a Kalorama e volta a abri-la para recarregar todos os ecrãs. Para recuperares a tua assinatura, usa «Restaurar compras».";
-"bk9.error.notBackup" = "Este ficheiro não é uma cópia de segurança da Kalorama ou está incompleto. Nada foi alterado neste iPhone.";
-"bk9.error.newer" = "Esta cópia de segurança foi criada numa versão mais recente da Kalorama. Atualiza primeiro a app. Nada foi alterado.";
+"bk9.done" = "Cópia de segurança restaurada. Fecha completamente o Kalorama e volta a abri-lo para recarregar todos os ecrãs. Para recuperares a tua subscrição, usa «Restaurar compras».";
+"bk9.error.notBackup" = "Este ficheiro não é uma cópia de segurança do Kalorama ou está incompleto. Nada foi alterado neste iPhone.";
+"bk9.error.newer" = "Esta cópia de segurança foi criada numa versão mais recente do Kalorama. Atualiza primeiro a app. Nada foi alterado.";
 "bk9.error.password" = "A palavra-passe está incorreta ou o ficheiro foi alterado. Nada foi alterado neste iPhone.";
 "bk9.error.damaged" = "Não foi possível ler a cópia de segurança. Nada foi alterado neste iPhone.";
 "bk9.error.weak" = "A palavra-passe tem de ter pelo menos %d caracteres.";
 "bk9.error.read" = "Não foi possível abrir o ficheiro.";
 "bk9.error.notReadable" = "Não foi possível ler todos os registos ou fotos, por isso não foi criada nenhuma cópia. Tenta novamente.";
 "care9.rem.dinner.gentle" = "Como foi o jantar? Uma porção pequena também conta.";
-"care9.siri.empty" = "Ainda não há valores registados para hoje. Abre a Kalorama para os registares.";
+"care9.siri.empty" = "Ainda não há valores registados para hoje. Abre o Kalorama para os registares.";
 "care9.siri.span" = "cerca de %1$@ a %2$@ kcal";
 "care9.siri.exact" = "%@ kcal";
 "care9.siri.calm" = "Registado hoje: %@.";
@@ -2420,7 +2420,7 @@
 "plan3.link.today" = "Hoje";
 "plan3.link.weekPlan" = "Plano › Ementa da semana";
 "plan3.page.appData" = "App e dados";
-"plan3.page.appData.d" = "Ajuda, assinatura, ligações, visualização e os teus dados.";
+"plan3.page.appData.d" = "Ajuda, subscrição, ligações, visualização e os teus dados.";
 "plan3.page.helpCenter" = "Centro de ajuda";
 "plan3.page.helpCenter.d" = "Pesquisa respostas, consulta o mapa da app, envia sugestões ou comunica erros.";
 "plan3.page.edHelp" = "Apoio para perturbações alimentares";
@@ -2485,8 +2485,8 @@
 "plan3.idx.contact.k" = "contacto email apoio erro sugestão problema";
 "plan3.idx.sources" = "Fontes e métodos";
 "plan3.idx.sources.k" = "fontes métodos estudos cálculo fórmula relógio gasto energético";
-"plan3.idx.subscription" = "Assinatura, compra e restauro de compras";
-"plan3.idx.subscription.k" = "assinatura comprar cancelar premium grátis restaurar preço código oferta resgatar teste";
+"plan3.idx.subscription" = "Subscrição, compra e restauro de compras";
+"plan3.idx.subscription.k" = "subscrição assinatura comprar cancelar premium grátis restaurar preço código oferta resgatar teste";
 "plan3.idx.remMeals" = "Lembrete de almoço e jantar";
 "plan3.idx.remMeals.k" = "lembrete notificação refeição almoço jantar";
 "plan3.idx.remWeight" = "Lembrete de pesagem";
@@ -2739,9 +2739,9 @@
 "book4.cam.library" = "Foto da fototeca";
 "book4.cam.typeNumber" = "Introduzir o número";
 "book4.limit.title" = "Limite de estimativas por foto atingido";
-"book4.limit.body" = "Esgotaste as estimativas por foto deste período. Podes continuar a registar: pesquisa, usa o código de barras, introduz os teus valores ou escolhe uma foto da fototeca.";
+"book4.limit.body" = "Esgotaste as estimativas por foto deste período. Podes continuar a registar: pesquisa, código de barras, os teus próprios valores e a tua biblioteca.";
 "book4.limit.manual" = "Registar manualmente";
-"book4.limit.subscription" = "Ver assinatura";
+"book4.limit.subscription" = "Ver subscrição";
 "book4.result.toPlate" = "Adicionar ao prato";
 "book4.result.wrong" = "Algo não está certo?";
 "book4.result.more" = "Mais: adicionar ao prato, corrigir, partilhar";
@@ -3020,7 +3020,7 @@
 "own4.restore.replace" = "Substituir";
 "own4.restore.apply" = "Restaurar";
 "own4.restore.apply.d" = "Depois, continuas no ecrã Hoje.";
-"own4.restore.purchases" = "A tua assinatura não está no ficheiro. Para a recuperares através da Apple, usa «Restaurar compras». Isso não recupera refeições.";
+"own4.restore.purchases" = "A tua subscrição não está no ficheiro. Para a recuperares através da Apple, usa «Restaurar compras». Isso não recupera refeições.";
 "own4.restore.purchases.button" = "Restaurar compras";
 "own4.restore.purchases.busy" = "A verificar …";
 "own4.restore.purchases.ok" = "Compras restauradas.";
@@ -3045,7 +3045,7 @@
 "pay5.scan.short" = "Foto · Premium";
 "pay5.scan.a11y" = "Fotografar refeições, incluído no Premium";
 "pay5.code" = "Resgatar código";
-"pay5.code.d" = "1 mês de Premium grátis em vez do período experimental, para novos e antigos assinantes. Podes receber o código de nós ou de amigos.";
+"pay5.code.d" = "1 mês de Premium grátis em vez do período experimental, para novos e antigos subscritores. Podes receber o código de nós ou de amigos.";
 "pay5.trial" = "Experimenta grátis durante %d dias. Antes da primeira cobrança, vês o preço e a data. Se cancelares antes dessa data, não pagas nada.";
 "pay5.open" = "Ver Premium";
 "pay5.manual" = "Registar manualmente";
@@ -3057,7 +3057,7 @@
 "pay5.free.short" = "Sempre grátis: diário, registo manual, pesquisa, código de barras, peso e histórico.";
 "pay5.free.long" = "Diário, registo manual, pesquisa, código de barras, rótulos, valores e pratos próprios, peso, histórico, objetivos, lembretes, exportação, cópias de segurança e eliminação de dados. As estimativas por foto ou texto estão incluídas no período experimental e no Premium.";
 "pay5.headline" = "Tira uma foto, vê as calorias";
-"pay5.b.estimates" = "Estimativas por foto ou texto: até %1$d por dia no período experimental, cerca de %2$d com a assinatura";
+"pay5.b.estimates" = "Estimativas por foto ou texto: até %1$d por dia no período experimental, cerca de %2$d com a subscrição";
 "pay5.b.weekplan" = "Plano semanal com lista de compras e refeições fixas";
 "pay5.b.weekly" = "Revisão semanal que ajusta o teu objetivo à evolução do peso";
 "pay5.b.insights" = "Análises detalhadas dos teus nutrientes";
@@ -3628,7 +3628,7 @@
 "step.hummusveg.2" = "Põe o húmus numa taça.";
 "step.hummusveg.3" = "Serve com os legumes e as tortitas de arroz para mergulhar no húmus.";
 "dish.berrysoyyoghurt" = "Flocos de millet com bebida de soja e frutos vermelhos";
-"step.berrysoyyoghurt.1" = "Deita a bebida de soja sobre os flocos de millet e deixa-os amolecer um pouco.";
+"step.berrysoyyoghurt.1" = "Deita a bebida de soja sobre os flocos de milhete e deixa-os amolecer um pouco.";
 "step.berrysoyyoghurt.2" = "Põe os frutos vermelhos e o doce por cima.";
 "step.berrysoyyoghurt.3" = "Come logo ou guarda no frigorífico, tapado.";
 "dish.bananaricecakes" = "Tortitas de arroz com manteiga de amendoim e banana";
@@ -3878,7 +3878,7 @@
 "p2.nutriscore.short" = "Nutri-Score %@";
 "p2.nutriscore.footer" = "O Nutri-Score (de A a E) é calculado pela Open Food Facts e avalia a composição por 100 g. Não te diz se um alimento se adequa ao teu objetivo.";
 "p2.off.button" = "Completar dados ou comunicar um erro na Open Food Facts";
-"p2.off.footer" = "Abre a página deste produto na Open Food Facts, no Safari. Aí podes usar a tua conta Open Food Facts para completar os dados em falta ou comunicar um erro. A Kalorama não usa um servidor próprio para isto.";
+"p2.off.footer" = "Abre a página deste produto na Open Food Facts, no Safari. Aí podes usar a tua conta Open Food Facts para completar os dados em falta ou comunicar um erro. O Kalorama não usa um servidor próprio para isto.";
 "p2.ai.title" = "Identificar alimentos por foto";
 "p2.ai.tip" = "Fotografa primeiro a frente da embalagem e depois o rótulo nutricional. Aproxima-te para que o texto fique legível e evita reflexos.";
 "p2.ai.step1" = "A ler o nome e o rótulo …";
@@ -4095,7 +4095,7 @@
 "p4.ex.title" = "Atividade física";
 "p4.ex.add" = "Registar atividade física";
 "p4.ex.row.minutes" = "%d min";
-"p4.ex.kcal" = "cerca de %d kcal";
+"p4.ex.kcal" = "aprox. %d kcal";
 "p4.ex.fromHealth" = "Apple Health";
 "p4.ex.delete" = "Apagar";
 "p4.ex.footer" = "A atividade física não altera o teu objetivo diário. As kcal são apenas uma estimativa (Compendium of Physical Activities, Ainsworth et al., 2011).";
@@ -4316,7 +4316,7 @@
 "p8.help.reminders.body" = "A app pode lembrar-te de registar o almoço e o jantar e de te pesares uma vez por semana, às horas que escolheres. Os lembretes vêm desativados e podes pausá-los a qualquer altura. Quando se aplicam as medidas de proteção, os lembretes são discretos, sem números nem pedidos para comeres mais.";
 "p8.help.reminders.where" = "Plano › App e dados › Lembretes";
 "p8.help.backup.title" = "Cópia de segurança e novo iPhone";
-"p8.help.backup.body" = "O teu diário fica guardado neste iPhone, sem precisares de conta. Para não o perderes se mudares de iPhone ou se o perderes, cria uma cópia de segurança encriptada e guarda o ficheiro onde quiseres, por exemplo em iCloud Drive. Ao abrir a app pela primeira vez no novo iPhone, escolhe «Importar cópia de segurança». A opção «Restaurar compras» recupera só a assinatura, não o diário. Fazer cópias de segurança e exportar é sempre grátis.";
+"p8.help.backup.body" = "O teu diário fica guardado neste iPhone, sem precisares de conta. Para não o perderes se mudares de iPhone ou se o perderes, cria uma cópia de segurança encriptada e guarda o ficheiro onde quiseres, por exemplo em iCloud Drive. Ao abrir a app pela primeira vez no novo iPhone, escolhe «Restaurar uma cópia de segurança». A opção «Restaurar compras» recupera só a subscrição, não o diário. Fazer cópias de segurança e exportar é sempre grátis.";
 "p8.help.backup.where" = "Plano › App e dados › Cópia de segurança";
 "p8.help.missedDays.title" = "Esqueceste-te de registar um dia?";
 "p8.help.missedDays.body" = "Acontece a toda a gente. Um dia sem registos não conta como 0 na revisão semanal: fica simplesmente de fora. Podes acrescentar refeições ao diário mais tarde, mesmo com valores aproximados («aprox.»). Se um dia tiver poucos registos e parecer incompleto, o ecrã «Hoje» pergunta-te uma só vez, sem pressão. Se responderes «Não, falta alguma coisa», esse dia não entra na revisão semanal e a tua meta não muda enquanto não houver dias suficientes com registos utilizáveis. O que importa é a média ao longo de várias semanas, não um dia perfeito.";
@@ -4444,8 +4444,8 @@
 "recomp.switch" = "Mudar para recomposição corporal";
 "recomp.end" = "Só manter o peso";
 "recomp.end.d" = "Os teus objetivos mantêm-se. Só a proteína e as medidas deixam de estar em destaque.";
-"recomp.protein" = "O objetivo de proteína sobe para o nível que Kalorama também usa para quem treina há mais de 2 anos (2,0 g por kg). Podes alterá-lo a qualquer momento em «Objetivos diários».";
-"recomp.protein.kept" = "O objetivo de proteína é o mesmo que na manutenção do peso. Se alguma das situações da pergunta sobre gravidez e problemas de saúde se aplicar a ti, se ainda não tiveres respondido ou se o teu IMC for igual ou superior a 30, Kalorama não aumenta esse objetivo automaticamente. Podes alterá-lo a qualquer momento em «Objetivos diários».";
+"recomp.protein" = "O objetivo de proteína sobe para o nível que Kalorama também usa para quem treina há mais de 2 anos (2,0 g por kg). Podes alterá-lo a qualquer momento em «Metas diárias».";
+"recomp.protein.kept" = "O objetivo de proteína é o mesmo que na manutenção do peso. Se alguma das situações da pergunta sobre gravidez e problemas de saúde se aplicar a ti, se ainda não tiveres respondido ou se o teu IMC for igual ou superior a 30, Kalorama não aumenta esse objetivo automaticamente. Podes alterá-lo a qualquer momento em «Metas diárias».";
 "recomp.history" = "Recomposição corporal a partir daqui";
 "recomp.progress.title" = "Medidas e fotos";
 "recomp.progress.open" = "Ver corpo";
@@ -4537,8 +4537,8 @@
 "np13.row.reminders.d" = "Quando queres receber lembretes para registar refeições e te pesares.";
 "np13.row.health" = "Apple Health";
 "np13.row.health.d" = "Partilha dados de peso e passos com Apple Health.";
-"np13.row.subscription" = "Assinatura";
-"np13.row.subscription.d" = "O que inclui o Premium, como usar um código e cancelar a assinatura.";
+"np13.row.subscription" = "Subscrição";
+"np13.row.subscription.d" = "O que inclui o Premium, como usar um código e cancelar a subscrição.";
 "np13.row.data" = "Exportação e cópias de segurança";
 "np13.row.data.d" = "Exporta os teus dados para uma folha de cálculo ou transfere-os para um novo dispositivo.";
 "np13.row.help" = "Ajuda";
@@ -4552,7 +4552,7 @@
 "np13.legal.sources" = "Fontes e métodos";
 "np13.sub.get" = "Aderir ao Premium";
 "np13.sub.restore" = "Restaurar compras";
-"np13.sub.manage" = "Gerir ou cancelar a assinatura";
+"np13.sub.manage" = "Gerir ou cancelar a subscrição";
 "np13.sub.footer" = "Podes cancelar a qualquer momento nas definições da Apple.";
 "np13.delete.confirmTitle" = "Apagar todos os dados?";
 "np13.delete.confirm" = "Apagar tudo";
@@ -4878,20 +4878,20 @@
 "gp189.water.row.hint" = "Abre «Registar água».";
 "gp190.title" = "Consentimento para análise";
 "gp190.given" = "Autorizaste o envio de fotos e descrições da tua comida para %@ para análise, quando assim o quiseres.";
-"gp190.none" = "Não autorizaste a análise por %@. A Kalorama volta a pedir autorização antes da próxima foto.";
+"gp190.none" = "Não autorizaste a análise por %@. O Kalorama volta a pedir autorização antes da próxima foto.";
 "gp190.withdraw" = "Retirar consentimento";
 "gp190.confirm.title" = "Queres retirar o consentimento?";
-"gp190.confirm.message" = "A Kalorama deixa de enviar dados para análise até voltares a dar o teu consentimento. Os teus registos mantêm-se.";
+"gp190.confirm.message" = "O Kalorama deixa de enviar dados para análise até voltares a dar o teu consentimento. Os teus registos mantêm-se.";
 "gp190.confirm.ok" = "Retirar";
 "gp190.confirm.cancel" = "Cancelar";
 "gp188.one" = "Depois da próxima pesagem, vais ver aqui a tua evolução ao lado do plano.";
 "gp188.two" = "Depois de duas pesagens, vais ver aqui a tua evolução ao lado do plano.";
 "ns.language" = "Idioma";
-"ns.language.d" = "Abre as Definições do iPhone, onde podes mudar o idioma da Kalorama.";
+"ns.language.d" = "Abre as Definições do iPhone, onde podes mudar o idioma do Kalorama.";
 "gp99.language.spoken" = "Idioma, %@";
-"gp99.language.hint" = "Abre as definições da Kalorama no iOS, onde podes mudar o idioma.";
+"gp99.language.hint" = "Abre as definições do Kalorama no iOS, onde podes mudar o idioma.";
 "gp120.lang.title" = "Idioma da app";
-"gp120.lang.sub" = "A Kalorama está disponível em alemão e em inglês. Podes mudar o idioma nas definições da Kalorama no iPhone, agora ou quando quiseres.";
+"gp120.lang.sub" = "O Kalorama está disponível em oito idiomas. Podes mudar o idioma nas definições do Kalorama no iPhone, agora ou quando quiseres.";
 "gp120.lang.keep" = "Continuar em %@";
 "gp120.lang.change" = "Alterar idioma";
 "gp120.lang.change.sub" = "Abre as definições do Kalorama no iPhone.";
@@ -4974,8 +4974,8 @@
 "ns.help.topic.log.q" = "foto";
 "ns.help.topic.goals" = "Objetivos";
 "ns.help.topic.goals.q" = "objetivo";
-"ns.help.topic.sub" = "Assinatura";
-"ns.help.topic.sub.q" = "assinatura";
+"ns.help.topic.sub" = "Subscrição";
+"ns.help.topic.sub.q" = "subscrição";
 "ns.help.topic.data" = "Dados";
 "ns.help.topic.data.q" = "cópia de segurança";
 "gp48.faq.header" = "Perguntas frequentes";
@@ -5090,10 +5090,10 @@
 "ns.help.missedDays.extra" = "Na barra semanal no topo de «Hoje», vês tudo num relance: um ponto por baixo de um dia indica que há registos. Nos dias com números, o anel à volta da data mostra quanto do objetivo calórico atingiste nesse dia. Toca num dia para o veres.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "Kalorama tem quatro separadores na barra inferior. «Hoje» é o ecrã inicial: mostra como vai o dia, com a semana no topo e os registos de hoje por baixo. Usa o botão + para registar alimentos (pesquisa, código de barras ou guardados). Em «Foto», podes fotografar o teu prato. Em «Progresso», vês a evolução do peso, das calorias e dos nutrientes ao longo do tempo. Em «Perfil», podes alterar o teu objetivo e encontrar a ajuda, a assinatura, os lembretes e os teus dados. No topo de cada subpágina, uma frase explica para que serve.";
+"ns.help3.map.body" = "Kalorama tem quatro separadores na barra inferior. «Hoje» é o ecrã inicial: mostra como vai o dia, com a semana no topo e os registos de hoje por baixo. Usa o botão + para registar alimentos (pesquisa, código de barras ou guardados). Em «Foto», podes fotografar o teu prato. Em «Progresso», vês a evolução do peso, das calorias e dos nutrientes ao longo do tempo. Em «Perfil», podes alterar o teu objetivo e encontrar a ajuda, a subscrição, os lembretes e os teus dados. No topo de cada subpágina, uma frase explica para que serve.";
 "ns.help3.map.where" = "Na barra inferior: Hoje, Foto, Progresso, Perfil";
 "ns.help3.mapSection.footer" = "De cima para baixo: registar, tirar uma foto, perceber a evolução, objetivo e definições.";
-"ns.help3.map.profile" = "O teu objetivo, ajuda, assinatura, lembretes e os teus dados.";
+"ns.help3.map.profile" = "O teu objetivo, ajuda, subscrição, lembretes e os teus dados.";
 
 // D157: Vorlesetext je Makro-Kachel
 "ns.tile.a11y.of" = "%@, %@ de %@ gramas";
@@ -5117,7 +5117,7 @@
 // D171: „Wo“-Zeilen der neuen Oberfläche
 "ns.help3.data.where" = "Perfil › Exportação e cópia de segurança; «Apagar todos os dados» no fundo do Perfil";
 "ns.help3.shortcuts.where" = "Ecrã principal: toca e mantém premido o ícone da app; Siri e a app Atalhos";
-"ns.help3.subscription.where" = "Perfil › Assinatura";
+"ns.help3.subscription.where" = "Perfil › Subscrição";
 
 // D172
 "ns.help3.protection.where" = "«Hoje»: aviso por baixo da barra semanal; no Perfil, «Ajuda» passa para o topo";
@@ -5262,7 +5262,7 @@
 "s2.ns.saved.removed" = "Removido dos «Guardados»";
 "s2.ns.help.ownFoods.where" = "«Foto» › Escolher dos guardados ou «Foto» › Pesquisar › Guardados";
 "s2.ns.help.ownFoods.extra" = "Para guardares um registo, toca no marcador no canto superior direito. Se o removeres dos guardados na pesquisa, tens alguns segundos para desfazer a ação. O mesmo acontece quando apagas uma refeição, um treino, uma pesagem ou um dos teus alimentos: a opção «Desfazer» aparece durante alguns segundos.";
-"s2.ns.help3.map.body" = "O Kalorama tem quatro áreas na barra inferior. «Hoje» é o ecrã inicial: vê como está a correr o dia, com a semana no topo e os registos de hoje por baixo. Toca em «Foto», no centro, para fazer um registo (tirar uma foto, ler um código de barras, pesquisar ou escolher dos guardados). Em «Progresso», vês o peso, as calorias e os nutrientes ao longo de períodos mais longos. Em «Perfil», as secções Eu, Objetivos, Dados e Ajuda reúnem o teu objetivo, os lembretes, a assinatura e os teus dados. No topo de cada página, uma frase explica para que serve.";
+"s2.ns.help3.map.body" = "O Kalorama tem quatro áreas na barra inferior. «Hoje» é o ecrã inicial: vê como está a correr o dia, com a semana no topo e os registos de hoje por baixo. Toca em «Foto», no centro, para fazer um registo (tirar uma foto, ler um código de barras, pesquisar ou escolher dos guardados). Em «Progresso», vês o peso, as calorias e os nutrientes ao longo de períodos mais longos. Em «Perfil», as secções Eu, Objetivos, Dados e Ajuda reúnem o teu objetivo, os lembretes, a subscrição e os teus dados. No topo de cada página, uma frase explica para que serve.";
 "s2.ns.help3.logging.where" = "«Foto» na barra inferior › Registar: Tirar uma foto, Ler código de barras, Pesquisar, Escolher dos guardados";
 "s2.ns.help3.logging.body" = "Toca em «Foto» na barra inferior. No painel «Registar», escolhe Tirar uma foto, Ler código de barras, Pesquisar ou Escolher dos guardados. Também podes registar um treino ou o peso. A pesquisa encontra alimentos na base de dados, bem como os teus próprios alimentos e pratos. Só é enviado para o serviço de IA o que fotografas ou descreves para obter uma estimativa.";
 "s2.ns.help3.diary.title" = "Editar, guardar e repetir registos";
@@ -5271,7 +5271,7 @@
 "s2.ns.help3.diary.where" = "«Hoje»: toca num registo, desliza para a direita ou para a esquerda ou toca sem largar";
 "s2.ns.help3.weekly.where" = "Progresso; altera o teu objetivo em Perfil › Objetivos e acompanhamento › Os meus objetivos";
 "s2.ns.help3.data.where" = "Perfil › Dados › Exportação e cópia de segurança; «Apagar todos os dados» fica logo abaixo";
-"s2.ns.help3.subscription.where" = "Perfil › Eu › Assinatura";
+"s2.ns.help3.subscription.where" = "Perfil › Eu › Subscrição";
 "s2.ns.help3.protection.where" = "«Hoje»: aviso por baixo da barra semanal. Nesse caso, a secção «Apoio e informações legais» passa para o topo do Perfil";
 "s2.ns.help.protein.where" = "Perfil › Objetivos e acompanhamento › Os meus objetivos";
 "s2.ns.help.macros.where" = "Perfil › Objetivos e acompanhamento › Os meus objetivos";
@@ -5596,8 +5596,8 @@
 "gp345.access.premium" = "O Premium está ativo – já podes obter estimativas a partir de fotos.";
 "gp345.first.meal" = "A tua primeira refeição está registada. Depois da próxima refeição, basta tirares outra foto.";
 "gp345.skipPhotoIntro" = "Saltar o guia rápido de fotos";
-"gp344.weekly.heldGain" = "O teu objetivo mantém-se nas %1$@ kcal. Estás a ganhar peso um pouco mais depressa do que o previsto. Quando o objetivo é ganhar peso, a Kalorama não o baixa para um valor inferior às tuas necessidades diárias. Se quiseres, podes ajustar o ritmo em «Objetivo e ritmo».";
-"gp344.weekly.heldHold" = "O teu objetivo mantém-se nas %1$@ kcal. O teu peso está a subir ligeiramente. Quando o objetivo é manter o peso, a Kalorama não o baixa para mais de 200 kcal abaixo das tuas necessidades diárias.";
+"gp344.weekly.heldGain" = "O teu objetivo mantém-se nas %1$@ kcal. Estás a ganhar peso um pouco mais depressa do que o previsto. Quando o objetivo é ganhar peso, o Kalorama não o baixa para um valor inferior às tuas necessidades diárias. Se quiseres, podes ajustar o ritmo em «Objetivo e ritmo».";
+"gp344.weekly.heldHold" = "O teu objetivo mantém-se nas %1$@ kcal. O teu peso está a subir ligeiramente. Quando o objetivo é manter o peso, o Kalorama não o baixa para mais de 200 kcal abaixo das tuas necessidades diárias.";
 /* GP-0349: one term per switch position (target range off: "on target") */
 "gp349.day.inTarget" = "Dentro do objetivo";
 "gp349.day.over" = "Acima do teu objetivo diário";
@@ -5976,7 +5976,7 @@
 "gp375.consent.depth.h" = "Só com o sensor de profundidade (teste)";
 "gp375.consent.depth" = "Se tiveres ativado o sensor de profundidade, com a foto do prato segue também um texto breve sobre as dimensões e a distância, por exemplo, «A imagem abrange cerca de 38 × 29 cm, com a câmara a 41 cm». O mapa de profundidade nunca é enviado.";
 "gp375.consent.off.h" = "Retirar o consentimento";
-"gp375.consent.off" = "Quando quiseres no teu perfil, em «Privacidade». Depois disso, a Kalorama não envia mais nada para análise até voltares a dar o teu consentimento. Os teus registos mantêm-se.";
+"gp375.consent.off" = "Quando quiseres no teu perfil, em «Privacidade». Depois disso, o Kalorama não envia mais nada para análise até voltares a dar o teu consentimento. Os teus registos mantêm-se.";
 "gp375.consent.search.h" = "Pesquisa e código de barras";
 "gp375.consent.search" = "Consultam o Open Food Facts em separado, sem foto e sem identificador do dispositivo.";
 
@@ -6059,7 +6059,7 @@
 "gp408.na.note" = "Sem dados para este produto: %@. Não é contabilizado.";
 
 /* Nachprüfung 28.12.2026, Runde 4 */
-"gp409.weekly.healthHeld" = "O teu objetivo mantém-se nas %1$@ kcal. Indicaste gravidez, amamentação, diabetes ou outra doença, por isso a Kalorama não propõe um objetivo mais baixo. Fala com o teu médico sobre o teu peso.";
+"gp409.weekly.healthHeld" = "O teu objetivo mantém-se nas %1$@ kcal. Indicaste gravidez, amamentação, diabetes ou outra doença, por isso o Kalorama não propõe um objetivo mais baixo. Fala com o teu médico sobre o teu peso.";
 "gp409.health.check" = "Por isso, a revisão semanal não baixa o teu objetivo diário.";
 "gp409.health.diabetes" = "Se tens diabetes: os hidratos de carbono são estimados e não servem para calcular a insulina. Combina a insulina e as refeições com o teu médico.";
 "gp409.health.change" = "Alterar resposta";
@@ -6067,7 +6067,7 @@
 "gp409.day.missing.many" = "%1$@: %2$d registos sem dados";
 "gp409.week.protein" = "Proteína: cerca de %1$@ g e o teu objetivo é de %2$@ g. Faltam cerca de %3$@ g. Troca um prato ou junta algo rico em proteína.";
 "gp409.photo.when" = "Quando comeste isto?";
-"gp409.photo.when.d" = "A foto vem da tua fototeca. A Kalorama não sabe quando foi tirada.";
+"gp409.photo.when.d" = "A foto vem da tua fototeca. O Kalorama não sabe quando foi tirada.";
 "gp409.photo.other" = "Escolher outra altura";
 
 /* Nachprüfung 28.12. (N6): Gesundheits-Angabe auf Plan und Ziel-Seiten */

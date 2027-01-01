@@ -4890,7 +4890,7 @@
 "gp99.language.spoken" = "Sprache, %@";
 "gp99.language.hint" = "Öffnet die Einstellungen von iOS für Kalorama, dort stellst du die Sprache um.";
 "gp120.lang.title" = "Sprache der App";
-"gp120.lang.sub" = "Kalorama gibt es auf Deutsch und Englisch. Die Sprache stellst du in den iPhone-Einstellungen für Kalorama um, auch später jederzeit.";
+"gp120.lang.sub" = "Kalorama gibt es in acht Sprachen. Die Sprache stellst du in den iPhone-Einstellungen für Kalorama um, auch später jederzeit.";
 "gp120.lang.keep" = "Weiter auf %@";
 "gp120.lang.change" = "Sprache ändern";
 "gp120.lang.change.sub" = "Öffnet die iPhone-Einstellungen für Kalorama.";

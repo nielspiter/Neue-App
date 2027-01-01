@@ -4315,7 +4315,7 @@
 "p8.help.reminders.body" = "The app can remind you to log at lunch and dinner and to weigh in once a week, at times you choose. By default everything is off until you switch it on, and you can pause reminders at any time. When protection applies, the texts are calm, without numbers and without asking you to eat more.";
 "p8.help.reminders.where" = "Plan › App and data › Reminders";
 "p8.help.backup.title" = "Backup and a new iPhone";
-"p8.help.backup.body" = "Your diary is kept on this iPhone, without an account. So that it survives a switch or a loss, you create an encrypted backup as a file and store it wherever you like, for example in iCloud Drive. On the new iPhone you choose “Read in existing backup” at the first start. “Restore purchases” only brings back the subscription, not the diary. Backup and export are always free.";
+"p8.help.backup.body" = "Your diary is kept on this iPhone, without an account. So that it survives a switch or a loss, you create an encrypted backup as a file and store it wherever you like, for example in iCloud Drive. On the new iPhone you choose “Restore an existing backup” at the first start. “Restore purchases” only brings back the subscription, not the diary. Backup and export are always free.";
 "p8.help.backup.where" = "Plan › App and data › Backup";
 "p8.help.missedDays.title" = "Forgot a day?";
 "p8.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later in the diary, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
@@ -4890,7 +4890,7 @@
 "gp99.language.spoken" = "Language, %@";
 "gp99.language.hint" = "Opens the iOS settings for Kalorama, where you change the language.";
 "gp120.lang.title" = "App language";
-"gp120.lang.sub" = "Kalorama is available in German and English. You change the language in the iPhone settings for Kalorama, now or any time later.";
+"gp120.lang.sub" = "Kalorama is available in eight languages. You change the language in the iPhone settings for Kalorama, now or any time later.";
 "gp120.lang.keep" = "Continue in %@";
 "gp120.lang.change" = "Change language";
 "gp120.lang.change.sub" = "Opens the iPhone settings for Kalorama.";

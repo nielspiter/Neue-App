@@ -964,8 +964,8 @@
 "setup.effort.quick" = "Jusqu’à 15 min";
 "setup.effort.footer" = "Cette limite s’applique à chaque plat. Si aucun plat n’est assez rapide pour un repas, le plan choisit celui qui s’en rapproche le plus.";
 "setup.exclude" = "Aliments que je ne mange pas";
-"setup.exclude.body" = "Pour exclure la viande, le poisson, les produits laitiers, le gluten, les fruits à coque ou les œufs, va dans Plan › Mon alimentation › « Aliments que je ne mange pas ». Le plan et les recettes respectent toujours tes choix.";
-"s2.setup.exclude.body" = "Pour exclure la viande, le poisson, les produits laitiers, le gluten, les fruits à coque ou les œufs, va dans Profil › Moi › Réglages › Autres réglages › Mon alimentation › « Aliments que je ne mange pas ». Le plan et les recettes respectent toujours tes choix.";
+"setup.exclude.body" = "Pour exclure la viande, le poisson, les produits laitiers, le gluten, les fruits à coque ou les œufs, va dans Plan › Mon alimentation › « Ce que je ne mange pas ». Le plan et les recettes respectent toujours tes choix.";
+"s2.setup.exclude.body" = "Pour exclure la viande, le poisson, les produits laitiers, le gluten, les fruits à coque ou les œufs, va dans Profil › Moi › Réglages › Autres réglages › Mon alimentation › « Ce que je ne mange pas ». Le plan et les recettes respectent toujours tes choix.";
 "setup.footer" = "Tes choix sont enregistrés uniquement sur cet iPhone.";
 "setup.open" = "Ajuster le plan";
 "setup.other" = "Autre plan";
@@ -1656,7 +1656,7 @@
 "bodyx.cycle.oneDay" = "1 jour";
 "bodyx.cycle.days" = "%d jours";
 "bodyx.cycle.gap" = "· %d jours plus tard";
-"bodyx.cycle.private" = "Seules les dates sont notées, sans prévisions ni conseils. Elles restent sur cet iPhone : ni dans Apple Health, ni dans l’export, ni transmises à l’IA.";
+"bodyx.cycle.private" = "Seules les dates sont notées, sans prévisions ni conseils. Elles restent sur cet iPhone : ni dans Apple Health, ni dans l’export, et jamais transmises à l’IA.";
 "bodyx.cycle.prev" = "Mois précédent";
 "bodyx.cycle.next" = "Mois suivant";
 "bodyx.steps.title" = "Pas";
@@ -4316,7 +4316,7 @@
 "p8.help.reminders.body" = "L’app peut te rappeler de noter tes repas à midi et le soir, et de te peser une fois par semaine, aux heures de ton choix. Les rappels sont désactivés par défaut. Une fois activés, tu peux les mettre en pause à tout moment. Quand les mesures de protection s’appliquent, les rappels restent discrets, sans chiffres ni invitation à manger plus.";
 "p8.help.reminders.where" = "Plan › App et données › Rappels";
 "p8.help.backup.title" = "Sauvegarde et nouvel iPhone";
-"p8.help.backup.body" = "Ton journal est enregistré sur cet iPhone, sans compte. Pour le garder si tu changes ou perds ton iPhone, crée un fichier de sauvegarde chiffré et conserve-le où tu veux, par exemple dans iCloud Drive. Au premier lancement sur ton nouvel iPhone, choisis « Importer une sauvegarde ». « Restaurer les achats » rétablit uniquement ton abonnement, pas ton journal. La sauvegarde et l’export sont toujours gratuits.";
+"p8.help.backup.body" = "Ton journal est enregistré sur cet iPhone, sans compte. Pour le garder si tu changes ou perds ton iPhone, crée un fichier de sauvegarde chiffré et conserve-le où tu veux, par exemple dans iCloud Drive. Au premier lancement sur ton nouvel iPhone, choisis « Restaurer une sauvegarde ». « Restaurer les achats » rétablit uniquement ton abonnement, pas ton journal. La sauvegarde et l’export sont toujours gratuits.";
 "p8.help.backup.where" = "Plan › App et données › Sauvegarde";
 "p8.help.missedDays.title" = "Tu as oublié une journée ?";
 "p8.help.missedDays.body" = "Ça arrive à tout le monde. Une journée sans saisie ne compte pas comme 0 dans le bilan hebdomadaire : elle n’est pas prise en compte. Tu peux ajouter tes repas plus tard dans le journal, même avec des quantités approximatives (« env. »). Si une journée contient peu de saisies et semble incomplète, « Aujourd’hui » te pose la question une seule fois, sans pression. Si tu réponds « Non, pas tout », la journée ne compte pas dans le bilan hebdomadaire. Ton objectif ne change pas tant qu’il n’y a pas assez de jours exploitables. Ce qui compte, c’est la moyenne sur plusieurs semaines, pas une journée parfaite.";
@@ -4891,7 +4891,7 @@
 "gp99.language.spoken" = "Langue, %@";
 "gp99.language.hint" = "Ouvre les réglages iOS de Kalorama pour que tu puisses changer la langue.";
 "gp120.lang.title" = "Langue de l’app";
-"gp120.lang.sub" = "Kalorama est disponible en allemand et en anglais. Tu peux changer la langue maintenant ou à tout moment dans les réglages de Kalorama sur ton iPhone.";
+"gp120.lang.sub" = "Kalorama est disponible en huit langues. Tu peux changer la langue maintenant ou à tout moment dans les réglages de Kalorama sur ton iPhone.";
 "gp120.lang.keep" = "Continuer en %@";
 "gp120.lang.change" = "Changer la langue";
 "gp120.lang.change.sub" = "Ouvre les réglages de Kalorama sur ton iPhone.";

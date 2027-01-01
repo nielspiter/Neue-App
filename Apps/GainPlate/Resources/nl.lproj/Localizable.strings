@@ -94,7 +94,7 @@
 "plan.weeks" = "Nog zo'n %d weken tot je doel. We stellen je plan bij als je je gewicht invult.";
 "plan.cta" = "Aan de slag";
 "safety.title" = "We willen dat het goed met je gaat";
-"safety.lowBMI" = "Je gewicht ligt nu ruim onder wat gezond is. Bespreek je doel met een arts. Geeft eten je stress? Hier vind je vertrouwelijke hulp.";
+"safety.lowBMI" = "Je gewicht ligt nu ruim onder het normale bereik. Bespreek je doel met een arts. Geeft eten je stress? Hier vind je vertrouwelijke hulp.";
 "safety.ed" = "Ben je in behandeling of ben je eerder behandeld? Stem je doelen dan af met je behandelteam. Calorieën tellen helpt niet iedereen.";
 "safety.help" = "Bekijk waar je hulp kunt krijgen";
 
@@ -839,7 +839,7 @@
 "sources.goal.body" = "Kalorama berekent je energieverbruik in rust met de Mifflin-St Jeor-formule (gewicht, lengte, leeftijd en geslacht) en vermenigvuldigt dit met een activiteitsfactor van 1,35 tot 1,85 (plus 0,05 als je 4 dagen per week of vaker traint). Daar komt een overschot bij dat afhangt van je doel: 300 kcal (spieropbouw), 375 kcal (beide) of 450 kcal (aankomen). Dat komt neer op een geplande toename van 0,25 tot 0,4 kg per week. Kalorama plant je streefgewicht tot maximaal een BMI van 27.";
 "sources.protein.title" = "Eiwitten, vet, koolhydraten";
 "sources.protein.body" = "Hoeveel eiwit je per kg startgewicht nodig hebt, hangt af van je antwoord over je trainingservaring: 1,6 g als je geen krachttraining doet, 1,8 g als je maximaal 2 jaar traint of geen antwoord geeft, en 2,0 g als je langer dan 2 jaar traint. Bij afvallen telt je gewicht mee tot maximaal het gewicht dat hoort bij een BMI van 25. Kies je bij eiwit voor ‘Liever wat meer’ of ‘Liever wat minder’, dan verandert de hoeveelheid met 0,2 g per kg. Vet: 28% van je calorieën (25% als je vooral duurtraining doet). Koolhydraten: de rest van je dagdoel. De bronnen staan hieronder.";
-"sources.protein.recomp" = "Spieropbouw en vetverlies combineren, met meer dan 2 jaar trainingservaring: 2,0 g eiwitten per kg. Dat is de bovengrens van de 1,4 tot 2,0 g per kg per dag in het standpunt van de International Society of Sports Nutrition (Jäger e.a., 2017). Het valt ook binnen de 1,03 tot 2,20 g per kg (omslagpunt: 1,62) uit een analyse van meerdere onderzoeken (Morton e.a., 2018). Voor dit doel geldt deze waarde alleen als geen van de opties bij de vraag over zwangerschap en aandoeningen op jou van toepassing is en je BMI lager is dan 30. Vanaf 30 spreekt de WHO van obesitas; de onderzoeken corrigeren niet voor een hoog lichaamsgewicht.";
+"sources.protein.recomp" = "Spieropbouw en vetverlies combineren, met meer dan 2 jaar trainingservaring: 2,0 g eiwitten per kg. Dat is de bovengrens van de 1,4 tot 2,0 g per kg per dag in het standpunt van de International Society of Sports Nutrition (Jäger e.a., 2017). Het valt ook binnen de 1,03 tot 2,20 g per kg (omslagpunt: 1,62) uit een analyse van meerdere onderzoeken (Morton e.a., 2018). Voor dit doel geldt deze waarde alleen als er geen beschermingssituatie is, geen van de opties bij de vraag over zwangerschap en aandoeningen op jou van toepassing is en je BMI lager is dan 30. Vanaf 30 spreekt de WHO van obesitas; de onderzoeken corrigeren niet voor een hoog lichaamsgewicht.";
 "sources.weekly.title" = "Weekcheck";
 "sources.weekly.body" = "Kalorama berekent je gewichtstrend op basis van je wegingen van de afgelopen 4 weken (minstens 2 wegingen, met 10 dagen tussen de eerste en de laatste). Wijkt je trend 0,1 kg per week of meer af van je plan, dan stelt de app een nieuw doel voor met de vuistregel 1 kg ≈ 7.700 kcal: maximaal 250 kcal meer of 200 kcal minder per dag, en nooit minder dan 1,2 keer je energieverbruik in rust. Dit gebeurt alleen als je op minstens de helft van de dagen maaltijden hebt bijgehouden. Je beslist zelf of je het voorstel overneemt.";
 "sources.weekly.protected" = "Kalorama laat zien hoe je gewicht de afgelopen 4 weken is veranderd en op hoeveel dagen je maaltijden hebt bijgehouden. Kalorama past je doel niet automatisch aan.";
@@ -938,7 +938,7 @@
 "recipe.show" = "Bekijk recept";
 "recipe.spices" = "Voeg naar smaak zout, peper en specerijen toe.";
 "recipe.steps" = "Bereiding";
-"recipe.tagsNote" = "Meldingen over bijvoorbeeld lactose of gluten zijn gebaseerd op de gebruikelijke ingrediënten. Bij een allergie: controleer altijd de verpakking.";
+"recipe.tagsNote" = "Meldingen over bijvoorbeeld lactose of gluten zijn gebaseerd op de gebruikelijke ingrediënten. Geen allergiegarantie: controleer altijd de verpakking.";
 "recipe.title" = "Recept";
 "recipes.count" = "%d recepten";
 "recipes.empty.title" = "Geen passende recepten";
@@ -2739,7 +2739,7 @@
 "book4.cam.library" = "Foto uit bibliotheek";
 "book4.cam.typeNumber" = "Nummer invoeren";
 "book4.limit.title" = "Fotoschattingen zijn voorlopig op";
-"book4.limit.body" = "Je hebt alle fotoschattingen voor deze periode gebruikt. Je kunt nog steeds invoeren via zoeken, een streepjescode, je eigen waarden of een foto uit je bibliotheek.";
+"book4.limit.body" = "Je hebt alle fotoschattingen voor deze periode gebruikt. Je kunt nog steeds invoeren via zoeken, een streepjescode, je eigen waarden of je bibliotheek.";
 "book4.limit.manual" = "Handmatig invoeren";
 "book4.limit.subscription" = "Abonnement bekijken";
 "book4.result.toPlate" = "Naar je bord";
@@ -4316,7 +4316,7 @@
 "p8.help.reminders.body" = "De app kan je eraan herinneren je lunch en avondeten in te vullen en je één keer per week te wegen. Je kiest zelf de tijden. Standaard staat alles uit. Je zet herinneringen zelf aan en kunt ze altijd pauzeren. Als de beschermingsinstellingen gelden, zijn de herinneringen neutraal, zonder cijfers of verzoeken om meer te eten.";
 "p8.help.reminders.where" = "Plan › App en gegevens › Herinneringen";
 "p8.help.backup.title" = "Reservekopie en een nieuwe iPhone";
-"p8.help.backup.body" = "Je dagboek staat op deze iPhone, zonder account. Om het niet kwijt te raken als je overstapt of je iPhone verliest, maak je een versleutelde reservekopie. Je bewaart het bestand waar je wilt, bijvoorbeeld in iCloud Drive. Open je de app voor het eerst op je nieuwe iPhone, kies dan ‘Bestaande reservekopie importeren’. Met ‘Aankopen herstellen’ krijg je alleen je abonnement terug, niet je dagboek. Een reservekopie maken en gegevens exporteren is altijd gratis.";
+"p8.help.backup.body" = "Je dagboek staat op deze iPhone, zonder account. Om het niet kwijt te raken als je overstapt of je iPhone verliest, maak je een versleutelde reservekopie. Je bewaart het bestand waar je wilt, bijvoorbeeld in iCloud Drive. Open je de app voor het eerst op je nieuwe iPhone, kies dan ‘Bestaande reservekopie terugzetten’. Met ‘Aankopen herstellen’ krijg je alleen je abonnement terug, niet je dagboek. Een reservekopie maken en gegevens exporteren is altijd gratis.";
 "p8.help.backup.where" = "Plan › App en gegevens › Reservekopie";
 "p8.help.missedDays.title" = "Een dag vergeten?";
 "p8.help.missedDays.body" = "Dat kan iedereen gebeuren. Een dag waarop je niets hebt ingevuld, telt bij de weekcheck niet als 0. De app laat die dag gewoon buiten beschouwing. Je kunt maaltijden later in je dagboek zetten, ook met een grove schatting (‘ca.’). Lijkt een dag waarop je weinig hebt ingevuld niet compleet? Dan vraagt ‘Vandaag’ één keer of je alles hebt ingevuld. Kies je ‘Nee, niet alles’, dan telt die dag niet mee voor de weekcheck. Je doel blijft hetzelfde zolang er te weinig bruikbare dagen zijn. Het gaat om het gemiddelde over meerdere weken, niet om één perfecte dag.";
@@ -4891,7 +4891,7 @@
 "gp99.language.spoken" = "Taal, %@";
 "gp99.language.hint" = "Opent de iOS-instellingen voor Kalorama. Daar pas je de taal aan.";
 "gp120.lang.title" = "App-taal";
-"gp120.lang.sub" = "Kalorama is beschikbaar in het Duits en Engels. Je kunt de taal nu of op elk gewenst moment aanpassen in de instellingen voor Kalorama op je iPhone.";
+"gp120.lang.sub" = "Kalorama is beschikbaar in acht talen. Je kunt de taal nu of op elk gewenst moment aanpassen in de instellingen voor Kalorama op je iPhone.";
 "gp120.lang.keep" = "Ga verder in het %@";
 "gp120.lang.change" = "Taal wijzigen";
 "gp120.lang.change.sub" = "Opent de iPhone-instellingen voor Kalorama.";

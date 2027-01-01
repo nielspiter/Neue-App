@@ -2739,7 +2739,7 @@
 "book4.cam.library" = "Foto de la fototeca";
 "book4.cam.typeNumber" = "Escribir el número";
 "book4.limit.title" = "Has agotado las estimaciones por foto";
-"book4.limit.body" = "Has agotado las estimaciones por foto de este periodo. Puedes seguir registrando con la búsqueda, el código de barras, tus propios datos o la fototeca.";
+"book4.limit.body" = "Has agotado las estimaciones por foto de este periodo. Puedes seguir registrando con la búsqueda, el código de barras, tus propios datos o tu biblioteca.";
 "book4.limit.manual" = "Registrar a mano";
 "book4.limit.subscription" = "Ver suscripción";
 "book4.result.toPlate" = "Ver el plato";
@@ -4316,7 +4316,7 @@
 "p8.help.reminders.body" = "La app puede recordarte que registres la comida y la cena y que te peses una vez a la semana, a las horas que elijas. Por defecto, los recordatorios están desactivados. Si los activas, puedes pausarlos cuando quieras. Cuando se aplican medidas de protección, los mensajes son discretos, sin cifras ni sugerencias de comer más.";
 "p8.help.reminders.where" = "Plan › App y datos › Recordatorios";
 "p8.help.backup.title" = "Copia de seguridad y cambio de iPhone";
-"p8.help.backup.body" = "Tu diario se guarda en este iPhone, sin necesidad de cuenta. Para no perderlo si cambias de iPhone o lo pierdes, crea un archivo de copia de seguridad cifrado y guárdalo donde quieras, por ejemplo, en iCloud Drive. En el nuevo iPhone, elige «Importar copia de seguridad» la primera vez que abras la app. «Restaurar compras» solo recupera la suscripción, no el diario. Las copias de seguridad y la exportación son siempre gratis.";
+"p8.help.backup.body" = "Tu diario se guarda en este iPhone, sin necesidad de cuenta. Para no perderlo si cambias de iPhone o lo pierdes, crea un archivo de copia de seguridad cifrado y guárdalo donde quieras, por ejemplo, en iCloud Drive. En el nuevo iPhone, elige «Restaurar una copia de seguridad» la primera vez que abras la app. «Restaurar compras» solo recupera la suscripción, no el diario. Las copias de seguridad y la exportación son siempre gratis.";
 "p8.help.backup.where" = "Plan › App y datos › Copia de seguridad";
 "p8.help.missedDays.title" = "¿Se te olvidó registrar un día?";
 "p8.help.missedDays.body" = "Nos pasa a todos. Un día sin registros no cuenta como 0 en la revisión semanal: simplemente se queda fuera. Puedes añadir las comidas más tarde en el diario, incluso con cantidades aproximadas usando «aprox.». Si un día con pocos registros parece incompleto, la app te preguntará una sola vez en «Hoy», sin insistir. Si respondes «No, no todo», ese día no contará en la revisión semanal y tu objetivo no cambiará hasta que haya suficientes días con datos útiles. Lo que importa es la media de varias semanas, no que un día sea perfecto.";
@@ -4891,7 +4891,7 @@
 "gp99.language.spoken" = "Idioma, %@";
 "gp99.language.hint" = "Abre los ajustes de Kalorama en iOS, donde puedes cambiar el idioma.";
 "gp120.lang.title" = "Idioma de la app";
-"gp120.lang.sub" = "Kalorama está disponible en alemán e inglés. Puedes cambiar el idioma en los ajustes de Kalorama en el iPhone, ahora o cuando quieras.";
+"gp120.lang.sub" = "Kalorama está disponible en ocho idiomas. Puedes cambiar el idioma en los ajustes de Kalorama en el iPhone, ahora o cuando quieras.";
 "gp120.lang.keep" = "Continuar en %@";
 "gp120.lang.change" = "Cambiar idioma";
 "gp120.lang.change.sub" = "Abre los ajustes de Kalorama en el iPhone.";

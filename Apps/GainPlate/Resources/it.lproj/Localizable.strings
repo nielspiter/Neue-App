@@ -1656,7 +1656,7 @@
 "bodyx.cycle.oneDay" = "1 giorno";
 "bodyx.cycle.days" = "%d giorni";
 "bodyx.cycle.gap" = "· %d giorni dopo";
-"bodyx.cycle.private" = "Solo le date sul calendario, senza previsioni né consigli. Restano solo su questo iPhone: non vengono salvate in Apple Health, incluse nell’esportazione o inviate all’IA.";
+"bodyx.cycle.private" = "Solo le date sul calendario, senza previsioni né consigli. Restano solo su questo iPhone: non vengono salvate in Apple Health né incluse nell’esportazione e non vengono mai inviate all’IA.";
 "bodyx.cycle.prev" = "Mese precedente";
 "bodyx.cycle.next" = "Mese successivo";
 "bodyx.steps.title" = "Passi";
@@ -2739,7 +2739,7 @@
 "book4.cam.library" = "Foto dalla libreria";
 "book4.cam.typeNumber" = "Digita il numero";
 "book4.limit.title" = "Stime da foto esaurite per ora";
-"book4.limit.body" = "Hai usato tutte le stime da foto disponibili per questo periodo. Puoi continuare a registrare con la ricerca, il codice a barre, i tuoi valori o la libreria foto.";
+"book4.limit.body" = "Hai usato tutte le stime da foto disponibili per questo periodo. Puoi continuare a registrare con la ricerca, il codice a barre, i tuoi valori o la tua Raccolta.";
 "book4.limit.manual" = "Registra a mano";
 "book4.limit.subscription" = "Vedi l’abbonamento";
 "book4.result.toPlate" = "Vai al piatto";
@@ -3836,7 +3836,7 @@
 "p1.set.unit1" = "Prima unità";
 "p1.set.unit2" = "Seconda unità";
 "p1.set.mic" = "Pulsante del microfono nella descrizione";
-"p1.set.mic.d" = "La voce viene trascritta direttamente su iPhone, senza connessione. Il testo, anche se scritto a mano, viene inviato solo quando tocchi «Stima». Il pulsante non compare sui modelli di iPhone che non supportano il riconoscimento vocale sul dispositivo.";
+"p1.set.mic.d" = "La voce viene trascritta direttamente su iPhone, senza connessione. Il testo viene inviato solo quando tocchi «Fai una stima», come un testo digitato. Il pulsante non compare sui modelli di iPhone che non supportano il riconoscimento vocale sul dispositivo.";
 "p1.set.photos.h" = "Foto";
 "p1.set.photos" = "Più foto per pasto";
 "p1.set.photos.d" = "Dopo la foto del piatto puoi scattare fino a tre altre foto dello stesso pasto, ad es. della confezione o della salsa. Tutte le foto vengono poi inviate al servizio di IA per la stima. L’opzione è disattivata di default.";
@@ -4316,7 +4316,7 @@
 "p8.help.reminders.body" = "L’app può ricordarti di registrare il pranzo e la cena e di pesarti una volta a settimana, agli orari che scegli. I promemoria sono disattivati finché non li attivi e puoi metterli in pausa quando vuoi. Quando si applicano le misure di protezione, i messaggi usano un tono rassicurante, senza numeri né inviti a mangiare di più.";
 "p8.help.reminders.where" = "Piano › App e dati › Promemoria";
 "p8.help.backup.title" = "Backup e nuovo iPhone";
-"p8.help.backup.body" = "Il diario resta su questo iPhone, senza bisogno di un account. Per non perderlo se cambi o perdi il telefono, crea un file di backup criptato e salvalo dove preferisci, per esempio su iCloud Drive. Sul nuovo iPhone, al primo avvio, scegli «Importa backup esistente». «Ripristina acquisti» recupera solo l’abbonamento, non il diario. Backup ed esportazione sono sempre gratuiti.";
+"p8.help.backup.body" = "Il diario resta su questo iPhone, senza bisogno di un account. Per non perderlo se cambi o perdi il telefono, crea un file di backup criptato e salvalo dove preferisci, per esempio su iCloud Drive. Sul nuovo iPhone, al primo avvio, scegli «Ripristina un backup esistente». «Ripristina acquisti» recupera solo l’abbonamento, non il diario. Backup ed esportazione sono sempre gratuiti.";
 "p8.help.backup.where" = "Piano › App e dati › Backup";
 "p8.help.missedDays.title" = "Hai saltato un giorno?";
 "p8.help.missedDays.body" = "Capita a tutti. Se un giorno non registri nulla, nella verifica settimanale non vale 0: quel giorno viene semplicemente escluso. Puoi aggiungere i pasti al diario anche dopo, usando «circa» se hai solo una stima. Se un giorno con poche voci sembra incompleto, l’app te lo chiede una sola volta nella schermata «Oggi», senza pressioni. Se rispondi «No, non tutto», quel giorno non conta nella verifica settimanale e l’obiettivo resta invariato finché non ci sono abbastanza giorni con dati utilizzabili. Conta la media di più settimane, non la perfezione di un giorno.";
@@ -4891,7 +4891,7 @@
 "gp99.language.spoken" = "Lingua, %@";
 "gp99.language.hint" = "Apre le impostazioni di Kalorama in iOS, dove puoi cambiare la lingua.";
 "gp120.lang.title" = "Lingua dell’app";
-"gp120.lang.sub" = "Kalorama è disponibile in tedesco e in inglese. Puoi cambiare la lingua nelle impostazioni di Kalorama su iPhone, ora o quando vuoi.";
+"gp120.lang.sub" = "Kalorama è disponibile in otto lingue. Puoi cambiare la lingua nelle impostazioni di Kalorama su iPhone, ora o quando vuoi.";
 "gp120.lang.keep" = "Continua in %@";
 "gp120.lang.change" = "Cambia lingua";
 "gp120.lang.change.sub" = "Apre le impostazioni di Kalorama sull’iPhone.";
