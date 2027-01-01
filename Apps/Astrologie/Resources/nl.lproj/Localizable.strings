@@ -400,7 +400,7 @@
 "pay.button.trial" = "Probeer %d dagen gratis";
 "pay.button.year" = "Start jaarlijks";
 "pay.cancel" = "altijd opzegbaar";
-"pay.charge" = "%@, vanaf nu en tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.";
+"pay.charge" = "%@, meteen verschuldigd en tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.";
 "pay.charge.trial" = "Vanaf %1$@ %2$@, tot je opzegt. Opzeggen kan tot 24 uur voor het verlengen.";
 "pay.month" = "%@ per maand";
 "pay.monthly" = "Maandelijks";

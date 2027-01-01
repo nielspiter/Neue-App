@@ -400,7 +400,7 @@
 "pay.button.trial" = "Prova gratis per %d giorni";
 "pay.button.year" = "Inizia con il piano annuale";
 "pay.cancel" = "disdici quando vuoi";
-"pay.charge" = "%@, da subito e finché non disdici. Puoi disdire fino a 24 ore prima della scadenza.";
+"pay.charge" = "%@, dovuto subito e finché non disdici. Puoi disdire fino a 24 ore prima della scadenza.";
 "pay.charge.trial" = "Dal %1$@ %2$@, finché non disdici. Puoi disdire fino a 24 ore prima della scadenza.";
 "pay.month" = "%@ al mese";
 "pay.monthly" = "Mensile";

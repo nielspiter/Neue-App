@@ -354,7 +354,7 @@
 "mood.3" = "okej";
 "mood.4" = "dobry";
 "mood.5" = "jasny";
-"none.days" = "Tak wyglądało twoje %d dni";
+"none.days" = "Tak wyglądało twoich %d dni";
 "none.fixed" = "Sprawdzamy tylko w ustalone dni. Kto liczy codziennie, w końcu trafi na coś przypadkiem.";
 "none.next" = "Następne sprawdzenie po %d dniach";
 "none.progress" = "Dni z wpisem: %1$d z %2$d";
@@ -400,7 +400,7 @@
 "pay.button.trial" = "Wypróbuj %d dni za darmo";
 "pay.button.year" = "Zacznij rocznie";
 "pay.cancel" = "anuluj w każdej chwili";
-"pay.charge" = "%@, od teraz i dopóki nie anulujesz. Anulować można do 24 godzin przed końcem okresu.";
+"pay.charge" = "%@, płatne od razu i dopóki nie anulujesz. Anulować można do 24 godzin przed końcem okresu.";
 "pay.charge.trial" = "Od %1$@ %2$@, dopóki nie anulujesz. Anulować można do 24 godzin przed końcem okresu.";
 "pay.month" = "%@ miesięcznie";
 "pay.monthly" = "Miesięcznie";

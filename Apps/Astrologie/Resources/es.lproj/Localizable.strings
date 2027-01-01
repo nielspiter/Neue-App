@@ -400,7 +400,7 @@
 "pay.button.trial" = "Probar %d días gratis";
 "pay.button.year" = "Empezar con el plan anual";
 "pay.cancel" = "cancela cuando quieras";
-"pay.charge" = "%@, desde ahora y hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.";
+"pay.charge" = "%@, se cobra ahora y hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.";
 "pay.charge.trial" = "A partir del %1$@, %2$@ hasta que canceles. Puedes cancelar hasta 24 horas antes de la renovación.";
 "pay.month" = "%@ al mes";
 "pay.monthly" = "Mensual";
