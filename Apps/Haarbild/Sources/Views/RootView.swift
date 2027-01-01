@@ -79,6 +79,17 @@ struct RootView: View {
         case today, timeline, profile
         var id: String { rawValue }
         var title: String { T("tab.\(rawValue)") }
+
+        /// Zeichen in der neuen Gestaltung; gewählt steht es gefüllt da.
+        func symbol(isOn: Bool) -> String {
+            let name: String
+            switch self {
+            case .today: name = "house"
+            case .timeline: name = "square.split.2x1"
+            case .profile: name = "person.crop.circle"
+            }
+            return isOn ? name + ".fill" : name
+        }
     }
 
     @Environment(CoreServices.self) private var core
@@ -90,6 +101,7 @@ struct RootView: View {
     @Query(sort: \Treatment.start) private var treatments: [Treatment]
     @Query private var logs: [CareLog]
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var area: Area = .today
     /// Einmal geöffnete Bereiche bleiben bestehen, damit Auswahl und Scrollstand nicht verloren gehen.
     @State private var opened: Set<Area> = [.today]
@@ -210,8 +222,7 @@ struct RootView: View {
             HStack(spacing: 0) {
                 ForEach(Area.allCases) { item in
                     Button { open(item) } label: {
-                        Text(item.title)
-                            .font(.subheadline.weight(area == item ? .semibold : .regular))
+                        barLabel(item, isOn: area == item)
                             .foregroundStyle(area == item ? Ink.text : Ink.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -228,6 +239,23 @@ struct RootView: View {
             .padding(.horizontal, 12)
         }
         .background(Ink.page.ignoresSafeArea(edges: .bottom))
+    }
+
+    /// Bisher nur das Wort, in der neuen Gestaltung mit Zeichen darüber.
+    @ViewBuilder
+    private func barLabel(_ item: Area, isOn: Bool) -> some View {
+        if LookVariant.shown(lookRaw) == .bold {
+            VStack(spacing: 2) {
+                Image(systemName: item.symbol(isOn: isOn))
+                    .font(.system(size: 20, weight: .medium))
+                    .frame(height: 24)
+                    .accessibilityHidden(true)
+                Text(item.title).font(.footnote.weight(isOn ? .semibold : .medium))
+            }
+            .padding(.top, 5)
+        } else {
+            Text(item.title).font(.subheadline.weight(isOn ? .semibold : .regular))
+        }
     }
 
     private var reminderKey: String {

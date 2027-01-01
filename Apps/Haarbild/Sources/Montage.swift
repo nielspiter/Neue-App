@@ -161,9 +161,14 @@ enum Montage {
     static func photoHeight(page: CGFloat, hasMoreText: Bool, hasRules: Bool = false) -> CGFloat {
         let extra: CGFloat = max(page - 520, 0)
         if hasRules { return min(96 + extra * 0.05, 140) }
-        let wanted: CGFloat = hasMoreText ? 96 + extra * 0.26 : 120 + extra * 0.26
+        let more: CGFloat = 96 + extra * 0.26
+        // Auch der ruhige Stand braucht Platz: Der ärztliche Rat darunter steht in Lesegröße.
+        let wanted: CGFloat = hasMoreText ? more : max(104 + extra * 0.25, more)
         return min(wanted, 190)
     }
+
+    /// Der leere Platz unter dem Startbild darf flacher sein als das Foto.
+    static func slotHeight(photo: CGFloat) -> CGFloat { min(photo, max(88, photo * 0.8)) }
 
     /// Schriftgröße des Urteils: „Kein Unterschied erkennbar“ passt so auch auf ein schmales iPhone in eine Zeile.
     static func titleSize(width: CGFloat) -> CGFloat {

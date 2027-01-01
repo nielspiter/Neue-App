@@ -257,6 +257,15 @@ struct StoryNotes: View {
 
     static func disclaimer(once: Bool) -> String { T(once ? "disclaimer.once" : "disclaimer") }
 
+    /// Der zweite Satz des Pflichthinweises: wann in eine Hautarztpraxis. Mit `disclaimer.once` zusammen ist es der ganze Hinweis;
+    /// `nil` = nicht zu trennen, dann bleibt er in einem Stück.
+    static var practiceSentence: String? {
+        let whole: String = T("disclaimer"), first: String = T("disclaimer.once")
+        guard whole.hasPrefix(first) else { return nil }
+        let rest: String = whole.dropFirst(first.count).trimmingCharacters(in: .whitespaces)
+        return rest.isEmpty ? nil : rest
+    }
+
     /// Unter der Überschrift im Vergleich, mit denselben Worten wie im Ergebnis.
     static func overview(_ story: HairMath.Story) -> [String] {
         var lines: [String] = []

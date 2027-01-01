@@ -8,7 +8,7 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
   Checks, die es noch nicht gibt.
 - **Die Stelle** wählt man in den Fragen am selben Streifen; „Pflege“ zeigt oben die Wochenfelder, darunter als Zeilen, was von Foto zu Foto getan wurde. „Ich“ beginnt mit dem nächsten Termin.
 - **Markierung:** Hat sich ein Bereich verändert, stehen an der Naht vier feine weiße Ecken um die Stelle. Sonst nie.
-- **Übereinander (neue Gestaltung von „Heute“):** oben alt, unten neu, gleicher flacher Ausschnitt, dazwischen eine 4 Punkt hohe hellblaue Linie. Bei einer Veränderung die Ecken in beiden Fotos mit den Worten „dieselbe Stelle“. Neben dem Tag des alten Fotos steht der Bereich. Bei „lichter“ folgt der Rat direkt auf die Fotos.
+- **Übereinander (neue Gestaltung von „Heute“):** oben alt, unten neu, gleicher flacher Ausschnitt, dazwischen eine 4 Punkt hohe hellblaue Linie. Bei einer Veränderung die Ecken in beiden Fotos mit den Worten „dieselbe Stelle“. Neben dem Tag des alten Fotos steht der Bereich. Bei „lichter“ folgt der Rat direkt auf die Fotos. Sonst steht der ärztliche Rat als ein Block unter einer Linie: fett der Hauptsatz, darunter kleiner der Rest.
 - **Felder zählen etwas:** drei für licht, mittel, dicht; sieben für die Woche einer Pflege; je eins pro Check beim Takt. Nie Schmuck.
 - Das erste Bild einer Seite endet über dem Knopf mit einer ganzen Zeile (`PageStack`). Der Pflichthinweis steht ganz unten.
 - Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.
@@ -26,7 +26,7 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
 
 ## Maße
 Rand 20, auch für Streifen und die Tage darüber oder darunter (bündig zur Spalte). Fotos haben eckige Kanten. Fuge zwischen Streifen 2, Titel 34 halbfett (Ergebnis 29), Text 17, Knopf 54 hoch und rund. Schrift auf Fotos steht immer auf einem
-dunklen Verlauf. Die Leiste unten hat nur Wörter.
+dunklen Verlauf. Die Leiste unten hat nur Wörter, in der neuen Gestaltung mit einem Zeichen darüber (gewählt gefüllt).
 
 ## Bewegung
 Im Ergebnis fährt die Naht einmal hin und her und bleibt in der Mitte stehen. Bei „Bewegung reduzieren“ steht sie still, dazu ein kurzer Hinweis.

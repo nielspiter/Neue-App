@@ -290,6 +290,25 @@ final class MontageTests: XCTestCase {
         for key in ["slow.once", "slow.once.short", "disclaimer.once"] { XCTAssertNotEqual(T(key), key) }
     }
 
+    /// Der Pflichthinweis wird nur umgestellt: erst der Rat, dann „keine ärztliche Beratung“. Kein Wort fehlt, in keiner Sprache.
+    func testTheDisclaimerIsOnlyReordered() throws {
+        let practice = try XCTUnwrap(StoryNotes.practiceSentence)
+        XCTAssertEqual(StoryNotes.disclaimer(once: true) + " " + practice, T("disclaimer"))
+        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let whole: String = bundle.localizedString(forKey: "disclaimer", value: nil, table: nil)
+            let first: String = bundle.localizedString(forKey: "disclaimer.once", value: nil, table: nil)
+            XCTAssertTrue(whole.hasPrefix(first + " "), code)
+        }
+    }
+
+    func testEveryTabHasASymbol() {
+        for area in RootView.Area.allCases {
+            for isOn in [false, true] { XCTAssertNotNil(UIImage(systemName: area.symbol(isOn: isOn)), area.rawValue) }
+        }
+    }
+
     func testRulesNameWhatWentWrong() {
         XCTAssertEqual(PhotoRule.needed(issues: ["angle", "uneven_light"]), [.light, .distance])
         XCTAssertEqual(PhotoRule.needed(issues: ["wet", "styled"]), [.dry])
@@ -308,6 +327,8 @@ final class MontageTests: XCTestCase {
             let more = Montage.photoHeight(page: page, hasMoreText: true)
             XCTAssertLessThanOrEqual(more, calm)
             XCTAssertGreaterThanOrEqual(more, 96)
+            XCTAssertLessThanOrEqual(Montage.slotHeight(photo: calm), calm)
+            XCTAssertGreaterThanOrEqual(Montage.slotHeight(photo: calm), 88, "Kamera und Wort haben Platz")
             let rules = Montage.photoHeight(page: page, hasMoreText: true, hasRules: true)
             XCTAssertLessThanOrEqual(rules, more)
             XCTAssertGreaterThanOrEqual(rules, 96)

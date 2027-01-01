@@ -22,6 +22,10 @@ struct TodayView: View {
     /// Aus der neuen Gestaltung geöffnete Einzelansicht.
     @State private var opened: OpenedCheck?
 
+    /// Neue Gestaltung: Unterkante der übrigen Bereiche auf der Seite. Liegt sie unter dem ersten Bild, sagt es eine Zeile unter den Fotos.
+    @State private var zonesEnd: CGFloat = 0
+    private static let pageSpace = "todayPage"
+
     private struct OpenedCheck: Identifiable {
         let check: HairCheck
         let zone: HairZone
@@ -86,8 +90,15 @@ struct TodayView: View {
                 GeometryReader { geo in
                     ScrollView {
                         PageStack(fold: isLarge ? nil : geo.size.height - 8) {
-                            if let board { montagePage(board, size: geo.size) } else { page(story) }
+                            if let board {
+                                montagePage(board, size: geo.size) {
+                                    withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo("zones", anchor: .center) }
+                                }
+                            } else {
+                                page(story)
+                            }
                         }
+                            .coordinateSpace(name: Self.pageSpace)
                             .padding(.top, 8)
                             .padding(.bottom, 24)
                     }
@@ -421,7 +432,7 @@ struct TodayView: View {
 
     /// Reihenfolge: Urteil, zwei Fotos, die übrigen Bereiche, was zu tun ist, Hinweis, nächster Check, Pflege. Jeder Teil steht für sich
     /// (`PageStack`). Ein eigener Hinweis auf die Praxis steht gleich unter den Fotos. Bei „lichter“ kommt auch der Rat vor den übrigen Bereichen.
-    @ViewBuilder private func montagePage(_ board: Board, size: CGSize) -> some View {
+    @ViewBuilder private func montagePage(_ board: Board, size: CGSize, onZones: @escaping () -> Void) -> some View {
         let story = board.story
         let reading = self.reading(board)
         let namesPractice: Bool = reading.lines.contains { StoryNotes.isPracticeRow($0, story) }
@@ -438,7 +449,11 @@ struct TodayView: View {
         VStack(spacing: 0) {
             montage(board, height: isLarge ? 180 : Montage.photoHeight(page: size.height, hasMoreText: hasMoreText(board),
                                                                     hasRules: board.isOut && story != nil))
-            SampleNote()
+            if adviceFirst, !isLarge, !board.isOut, let story, zonesEnd > size.height - 8 {
+                moreZones(board, story, action: onZones)
+            } else {
+                SampleNote()
+            }
             if Montage.showsWordsBelow(typeSize), board.pair.after != nil {
                 Text(spotNote(board)).font(.subheadline.weight(.medium)).foregroundStyle(Ink.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -456,14 +471,18 @@ struct TodayView: View {
         if !adviceFirst, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 8) }
         montageWords(story, reading.lines)
         if adviceFirst, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 14) }
+        // Ein Block mit klarer Rangfolge: groß der Rat, darunter kleiner, was die App nicht ist.
         if reading.showsSlowRow {
-            SlowNoteRow().padding(.horizontal, Ink.margin).padding(.top, 14)
+            SlowNoteRow().padding(.horizontal, Ink.margin).padding(.top, 10)
+        } else if !namesPractice, let practice = StoryNotes.practiceSentence {
+            PracticeNote(text: practice).padding(.horizontal, Ink.margin).padding(.top, 10)
         }
         // Unten bleibt Luft, damit der Satz nie am Knopf klebt; so wenig, dass darunter oft noch der nächste Check zu sehen ist.
-        Text(StoryNotes.disclaimer(once: reading.showsSlowRow || namesPractice)).font(.subheadline).foregroundStyle(Ink.text)
+        Text(StoryNotes.disclaimer(once: reading.showsSlowRow || namesPractice || StoryNotes.practiceSentence != nil))
+            .font(.subheadline).foregroundStyle(Ink.text)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 10)
+            .padding(.top, namesPractice ? 10 : 5)
             .padding(.bottom, 12)
         Group {
             if board.isOut, story != nil { nextPhotoRules }
@@ -538,7 +557,7 @@ struct TodayView: View {
                 }
                 // Hellblau nur, wenn hier heute das neueste Foto beginnt.
                 Rectangle().fill(isDue && board.pair.after != nil ? Ink.signal : Ink.page).frame(height: Montage.line)
-                slot(isWide: true).frame(height: height).background(Ink.slot)
+                slot(isWide: true).frame(height: isLarge || board.pair.after == nil ? height : Montage.slotHeight(photo: height)).background(Ink.slot)
             }
         }
     }
@@ -602,6 +621,57 @@ struct TodayView: View {
                 }
             }
         }
+        .background {
+            GeometryReader { geo in
+                let end: CGFloat = geo.frame(in: .named(Self.pageSpace)).maxY
+                Color.clear.onChange(of: end, initial: true) { _, new in zonesEnd = new }
+            }
+        }
+        .id("zones")
+    }
+
+    /// „Oberkopf · Wirbel ↓“: Die übrigen Bereiche stehen hinter dem Rat und liegen auf kleinen iPhones erst nach dem Rollen. Hat sich dort
+    /// auch etwas verändert, steht es schon hier.
+    private func moreZones(_ board: Board, _ story: HairMath.Story, action: @escaping () -> Void) -> some View {
+        let names: [String] = HairZone.allCases.filter { $0 != board.zone }.map { zone -> String in
+            guard HairWords.isMove(story.change.trends[zone]) else { return zone.title }
+            return zone.title + ": " + Montage.word(zone, story: story, hasPhoto: latest?.zoneImage(zone) != nil)
+        }
+        let text: String = names.joined(separator: " · ")
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                zonesLink(text, font: .subheadline, action: action).fixedSize()
+                SampleNote()
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                zonesLink(text, font: .footnote, action: action).fixedSize()
+                SampleNote()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                SampleNote()
+                zonesLink(text, font: .subheadline, action: action)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 2)
+    }
+
+    private func zonesLink(_ text: String, font: Font, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Text(text).multilineTextAlignment(.leading)
+                Image(systemName: "arrow.down").accessibilityHidden(true)
+            }
+            .font(font.weight(.semibold))
+            .foregroundStyle(Ink.text)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("today.zones")
+        // Tippfläche 44, im Aufbau nur so hoch wie die Zeile.
+        .padding(.vertical, -10)
+        .padding(.leading, Ink.margin)
     }
 
     /// Die Überschrift bleibt bei der ersten Regel, die übrigen stehen einzeln.

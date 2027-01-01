@@ -120,7 +120,7 @@ struct AdviceRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.body.weight(.semibold))
-                    Text(detail).font(.subheadline)
+                    Text(detail).font(.callout)
                 }
                 .foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
@@ -155,6 +155,30 @@ struct NextCheckRow: View {
     }
 }
 
+/// Ruhige Linie über dem ärztlichen Rat: trennt ihn von Fotos und Bereichen.
+private struct CareBlock<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Hairline()
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Wann in eine Hautarztpraxis, als Hauptsatz des Blocks. Darunter folgt klein, dass es keine ärztliche Beratung ist.
+struct PracticeNote: View {
+    let text: String
+
+    var body: some View {
+        CareBlock {
+            Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist (fett) und was in eine Hautarztpraxis gehört. Ein Tipp zeigt
 /// den ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
 struct SlowNoteRow: View {
@@ -162,9 +186,7 @@ struct SlowNoteRow: View {
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, boldLead: true)
-                .font(.callout)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            CareBlock { FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, boldLead: true) }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -176,23 +198,27 @@ struct SlowNoteRow: View {
 private struct FoldText: View {
     let text: String
     let isOpen: Bool
-    /// Der erste Satz steht fett da.
+    /// Der erste Satz steht als eigene Zeile fett und größer da.
     var boldLead = false
 
     var body: some View {
         let arrow = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
-        let words: Text = sentence + Text("\u{00A0}") + arrow
-        return words
-            .foregroundStyle(Ink.text)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(text)
-    }
-
-    private var sentence: Text {
-        let parts: (lead: String, rest: String) = HairWords.split(text)
-        guard boldLead, !parts.rest.isEmpty else { return Text(text) }
-        return Text(parts.lead).fontWeight(.semibold) + Text(" " + parts.rest)
+        let parts: (lead: String, rest: String) = boldLead ? HairWords.split(text) : (lead: text, rest: "")
+        let hasLead: Bool = !parts.rest.isEmpty
+        let last: Text = Text(hasLead ? parts.rest : parts.lead) + Text("\u{00A0}") + arrow
+        return VStack(alignment: .leading, spacing: 2) {
+            if hasLead {
+                Text(parts.lead).font(.body.weight(.semibold))
+                last.font(.callout)
+            } else {
+                last
+            }
+        }
+        .foregroundStyle(Ink.text)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }
 
