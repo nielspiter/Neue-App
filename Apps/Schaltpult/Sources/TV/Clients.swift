@@ -589,8 +589,26 @@ final class LGClient: TVClient {
         do {
             let m = try await ws.wait(seconds: 3) { $0.object["id"] as? String == id }
             if let e = Self.failure(in: m) { throw e }
-        } catch TVError.notReachable {} catch TVError.timeout {}
+        } catch TVError.notReachable {} catch TVError.timeout {
+            guard await wentDark() else { throw TVError.timeout }
+        }
         disconnect()
+    }
+
+    /// Manche LG gehen aus, ohne zu antworten. Darum nachfragen, und weil das Ausgehen dauert, nach einer Sekunde noch einmal:
+    /// „aus“ oder keine Leitung mehr heißt, „Aus“ hat gewirkt. Die Frist der Taste gilt für diese Fragen nicht.
+    private func wentDark() async -> Bool {
+        for round in 0..<2 {
+            if round > 0 { try? await Task.sleep(for: .seconds(1)) }
+            if Task.isCancelled { return false }
+            do {
+                let on = try await KeyAge.$until.withValue(nil, operation: { try await isOn() })
+                if on == false { return true }
+            } catch {
+                return error as? TVError == .notReachable
+            }
+        }
+        return false
     }
 
     private func openPointer() async throws -> any TVLine {

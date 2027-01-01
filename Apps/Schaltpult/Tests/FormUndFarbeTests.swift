@@ -866,6 +866,19 @@ final class EhrlichTests: XCTestCase {
         XCTAssertEqual(s.link, .silent)
     }
 
+    /// „Aus“ blieb ohne Antwort, und er ging doch noch aus: Der Fehler bleibt nicht stehen.
+    func testSpaetesAusNimmtDenFehlerWeg() async throws {
+        let (s, c) = pult(.philips)
+        s.isOpen = { _ in true }
+        s.offHold = 0.6
+        c.fehler = .timeout
+        s.press(.power)
+        try await warte { await s.sheet == .error(.powerOff) }
+        c.an = false
+        try await warte { await s.isOff }
+        XCTAssertNil(s.sheet)
+    }
+
     func testTonAnNurWennGemeldet() async throws {
         let (s, c) = pult(.lg)
         c.stand = TVVolume(level: 18, max: 100, muted: true)
@@ -1094,6 +1107,24 @@ final class KopplungTests: XCTestCase {
         XCTAssertTrue(fragen[0].contains("client-key"))
         XCTAssertFalse(fragen[1].contains("client-key"))
         c.disconnect()
+    }
+
+    /// „Aus“ ohne Antwort: Sagt der LG danach „aus“, hat es gewirkt. Ist er weiter an oder schweigt er, ist es ein Zeitablauf.
+    func testLGAusOhneAntwortWirdNachgefragt() async throws {
+        for (zustand, fehler) in [("Active Standby", nil), ("Active", .timeout), ("", .timeout)] as [(String, TVError?)] {
+            let tv = SofortLeitung { m in
+                let o = TVMessage(text: m).object, id = o["id"] as? String ?? ""
+                if o["type"] as? String == "register" { return [#"{"type":"registered","id":"register_0","payload":{}}"#] }
+                guard m.contains("getPowerState"), !zustand.isEmpty else { return [] }
+                return [#"{"type":"response","id":"\#(id)","payload":{"returnValue":true,"state":"\#(zustand)"}}"#]
+            }
+            let c = LGClient(device: TVDevice(name: "t", brand: .lg, host: "192.0.2.1"), secret: { _ in "alt" }, line: { _ in tv })
+            var kam: TVError?
+            do { try await c.send(.power) } catch { kam = error as? TVError ?? .notReachable }
+            XCTAssertEqual(kam, fehler, zustand)
+            let gesendet = await tv.received.filter { $0.contains("turnOff") }
+            XCTAssertEqual(gesendet.count, 1, "nachfragen, nicht noch einmal „Aus“")
+        }
     }
 
     /// W3: Eine alte Kopplung meldet sich mit der alten Rechteliste an und wird nicht nach dem Sender gefragt. Neu gekoppelt kommt das Recht

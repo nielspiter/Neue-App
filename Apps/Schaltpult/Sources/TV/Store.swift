@@ -278,6 +278,15 @@ final class TVStore {
         hear(d, isOn: on, version: p.version)
     }
 
+    /// „Aus“ blieb ohne Antwort: später einmal nachsehen, damit der Fehler nicht stehen bleibt, wenn er doch noch ausging.
+    private func settlePower(_ d: TVDevice) async {
+        try? await Task.sleep(for: .seconds(offHold))
+        guard d.id == current?.id, !isPaused else { return }
+        await probe(searching: false)
+        guard d.id == current?.id, reachable == false else { return }
+        if sheet == .error(.powerOff) { sheet = nil }
+    }
+
     /// Galt als aus und hat die Nachfrage nicht beantwortet: Die Prüfung darf dann nicht „bereit“ sagen.
     @ObservationIgnored private var unsure: Set<UUID> = []
 
@@ -285,6 +294,8 @@ final class TVStore {
         let cameOn = change(d) { $0.heard(isOn: isOn, version: version) }
         guard d.id == current?.id else { return }
         if link == .ready && !isOff { wentOff.remove(d.id) }
+        // Inzwischen ist er aus: „antwortet nicht“ stimmt nicht mehr.
+        if isOff && sheet == .error(.powerOff) { sheet = nil }
         if isOff || awaitsReturn { volume = nil; watchOff() } else if cameOn { show(.on) }
     }
 
@@ -462,6 +473,7 @@ final class TVStore {
                     // „Ist er ganz aus …“ nur, wenn es nicht an iOS liegt; das sagt sonst das Pult.
                     if key == .power && answer != .denied && d.id == current?.id { report(.powerOff, on: d) }
                     await lookAgain(d)
+                    if key == .power && e == .timeout && d.brand.powerKind == .offOnly { await settlePower(d) }
                 } }
                 return
             }
