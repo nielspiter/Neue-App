@@ -56,25 +56,49 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertEqual(BoldFridgeMath.stage(count: 9, perRow: 3).hidden, 4)
     }
 
-    /// Kleiner Boden: so viele Sachen, dass kein Name mitten im Wort bricht; lange Namen bekommen mehr Platz.
-    func testSmallShelfLeavesRoomForTheNames() {
-        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
-        let names: [String] = ["Frühlingszwiebeln", "Vollkornhaferflocken", "Feta", "Zucchini", "Eier", "Milch"]
+    /// Zwei Sachen rücken zu einem Bild zusammen und bleiben dabei in der Fläche.
+    func testStagePicturesStayInsideThePanel() {
         for page in [CGFloat(375), 393, 420, 440] {
-            for count in 1...names.count {
-                let plan = BoldFridgeMath.small(count: count, width: page) { BoldName.widest(Array(names.prefix($0)), font: font) }
-                XCTAssertEqual(plan.shown + plan.hidden, count)
-                XCTAssertGreaterThanOrEqual(plan.shown, 1)
-                XCTAssertLessThanOrEqual(plan.shown, BoldFridgeMath.smallMost)
-                let room: CGFloat = BoldFridgeMath.smallSlot(shown: plan.shown, hidden: plan.hidden, width: page) - 2
-                let widest: CGFloat = BoldName.widest(Array(names.prefix(plan.shown)), font: font)
-                let scale: CGFloat = BoldName.scale(widest: widest, width: room, least: BoldName.least, canHyphenate: true)
-                XCTAssertFalse(BoldName.breaks(widest: widest * scale, width: room), "\(page) \(count)")
-            }
+            let inner: CGFloat = BoldFridgeMath.stageWidth(page: page)
+            XCTAssertLessThan(inner, page - 2 * 20)
+            let overlap: CGFloat = inner * BoldFridgeMath.overlapShare
+            let two: CGFloat = BoldFridgeMath.slot(width: inner, count: 2, overlap: overlap)
+            XCTAssertEqual(2 * two - overlap, inner, accuracy: 0.01)
+            XCTAssertGreaterThan(two, inner / 2)
+            XCTAssertEqual(BoldFridgeMath.slot(width: inner, count: 1, overlap: 0), inner, accuracy: 0.01)
+            XCTAssertEqual(BoldFridgeMath.slot(width: inner, count: 3, overlap: 0) * 3, inner, accuracy: 0.01)
         }
-        let short = BoldFridgeMath.small(count: 4, width: 420) { _ in 60 }
-        XCTAssertEqual(short.shown, 4)
-        XCTAssertEqual(short.hidden, 0)
+        for name in ["Reis", "Spinat", "Feta", "Unbekanntes"] {
+            let high: CGFloat = BoldPicture.drawnHeight(BoldThing(name: name, art: FoodArt.match(name, language: "de")), width: 180, high: 200)
+            XCTAssertGreaterThan(high, 0)
+            XCTAssertLessThanOrEqual(high, 200.01, name)
+        }
+    }
+
+    /// Namen stehen nur dann auch unter den Bildern, wenn Überschrift und Bild nicht schon eindeutig sind.
+    func testCaptionsOnlyWhenTheHeadlineIsNotEnough() {
+        func captions(_ things: [(String, Int)]) -> Bool {
+            BoldTitle.needsCaptions(BoldStory.make(things.map { item($0.0, $0.1) }, now: now))
+        }
+        XCTAssertFalse(captions([("Reis", 0), ("Spinat", 0), ("Feta", 1)]))
+        XCTAssertFalse(captions([("Feta", 1)]), "morgen")
+        XCTAssertTrue(captions([("Reis", 0), ("Spinat", 0), ("Feta", 0)]), "die Überschrift nennt nur die Zahl")
+        XCTAssertTrue(captions([("Reis", 0), ("Champignons", 0)]), "Kiste statt Zeichnung")
+        XCTAssertTrue(captions([("Reis", 0), ("Reis (gekocht)", 0)]), "zweimal dasselbe Bild")
+        XCTAssertTrue(captions([("Spinat", -2)]), "Abgelaufenes immer mit Namen und „drüber“")
+        XCTAssertTrue(captions([("Spinat", 9)]), "„Alles hält noch“ nennt keinen Namen")
+    }
+
+    /// Die Zeile darunter nennt den nächsten Tag ganz; „Alle 6“ zählt alles mit, auch Abgelaufenes.
+    func testNextDayLineAndTotal() throws {
+        let story = BoldStory.make([item("Reis", 0), item("Feta", 1), item("Tomaten", 1), item("Zucchini", 2), item("Joghurt", -1)], now: now)
+        let next = try XCTUnwrap(story.next)
+        XCTAssertEqual(next.kind, .soon)
+        XCTAssertEqual(next.day, T("timeline.tomorrow"))
+        XCTAssertEqual(next.items.map(\.name), ["Feta", "Tomaten"])
+        XCTAssertEqual(story.total, 5)
+        XCTAssertTrue(T("fridge.all.n", 5).contains("5"))
+        XCTAssertNil(BoldStory.make([item("Reis", 0)], now: now).next)
     }
 
     /// Die große Reihe wächst mit dem Bildschirm, bleibt aber auch auf dem SE deutlich größer als die kleine.
@@ -270,7 +294,7 @@ final class BoldFridgeTests: XCTestCase {
         let over = BoldFridgeShot.items(real, story: "over", now: now)
         XCTAssertTrue(over.contains { $0.daysLeft(now: now) < 0 })
         let full = BoldFridgeShot.items(real, story: "full", now: now)
-        XCTAssertGreaterThan(BoldStory.make(full, now: now).rest.count, BoldFridgeMath.smallMost, "ein Boden mit „+n“")
+        XCTAssertGreaterThan(BoldStory.make(full, now: now).rest.count, 4, "mehr, als in die Zeile passt")
         XCTAssertGreaterThan(BoldStory.make(BoldFridgeShot.items(real, story: "many", now: now), now: now).lead.count, 2)
         XCTAssertTrue(BoldStory.make(BoldFridgeShot.items(real, story: "overonly", now: now), now: now).leadIsExpired)
         XCTAssertEqual(BoldStory.make(BoldFridgeShot.items(real, story: "calm", now: now), now: now).kind, .later)

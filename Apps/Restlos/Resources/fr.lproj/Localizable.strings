@@ -480,3 +480,4 @@
 "fridge.cook.plain" = "Préparer : %@";
 "fridge.photoRecipes" = "Des recettes avec une photo";
 "fridge.all" = "Liste complète";
+"fridge.all.n" = "Tout (%d)";
