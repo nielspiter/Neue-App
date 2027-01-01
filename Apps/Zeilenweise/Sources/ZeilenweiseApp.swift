@@ -10,6 +10,7 @@ struct ZeilenweiseApp: App {
     @State private var languageStamp = AppLang.effective
 
     init() {
+        OpenAppReminders.start()
         _core = State(initialValue: Self.makeCore())
     }
 
