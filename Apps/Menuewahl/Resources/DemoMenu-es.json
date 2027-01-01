@@ -10,7 +10,7 @@
     {
       "rank": 1,
       "dish": "Ensalada de col kale con huevo y tomate",
-      "original_name": "Insalata con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Mucha col kale y tomate, y huevo que sacia. Con el aliño aparte decides tú cuánto aceite llega al plato.",
@@ -26,8 +26,8 @@
         "Aliño aparte",
         "Mejor sin cesta de pan"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "La ensalada con huevo, por favor, con el aliño aparte.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "La col kale con huevo, por favor, con el aliño aparte.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "La carta indica los ingredientes, pero no el aliño.",
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

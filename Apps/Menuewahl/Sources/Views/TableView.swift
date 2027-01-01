@@ -137,27 +137,28 @@ struct TableView: View {
         return MenuInsights.dayText(datum, now: max(heute ?? .distantPast, CoreClock.now))
     }
 
-    private func kartentitel(_ titel: String, breite: CGFloat) -> some View {
+    /// Die Frage in einer Zeile, in langen Sprachen etwas kleiner.
+    private func kartentitel(breite: CGFloat) -> some View {
+        let titel: String = T("table.scan.title")
         let wunsch: CGFloat = (isSmall ? 28 : 34) * titelmass
-        let zeilen: [String] = titel.components(separatedBy: "\n")
-        let groesse: CGFloat = Zeilenmass.groesse(zeilen, wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.6)
+        let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.6)
         return Text(titel)
             .font(.system(size: groesse, weight: .semibold))
             .tracking(-0.015 * groesse)
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(titel.replacingOccurrences(of: "\n", with: " "))
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Titel, die zuletzt gelesene Karte (oder ein Beispiel) auf dem Tuch, Allergiesatz, Knopf, Vorlieben, Hunger, PDF und Gratis-Karten.
+    /// Die Frage, die zuletzt gelesene Karte (oder ein Beispiel) auf dem Tuch, Allergiesatz, Knopf, leise PDF und Gratis-Karten,
+    /// dann eine Zeile für Vorlieben und Hunger.
     private var kartenseite: some View {
         let inhalt: Karteninhalt? = karte
         return GeometryReader { geo in
             ScrollView {
                 Tischseite(ausschnitt: geo.size.height) {
-                    kartentitel(inhalt?.blatt.titel ?? T("table.example.title"), breite: geo.size.width - 48)
+                    kartentitel(breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 4 : 6)
                         .padding(.bottom, isSmall ? 8 : 12)
@@ -169,17 +170,13 @@ struct TableView: View {
                     scanButton(T("scan.button"))
                         .padding(.horizontal, 24)
                         .padding(.bottom, 4)
-                    if isSmall {
-                        HStack(alignment: .top, spacing: 16) {
-                            vorliebenZelle
-                            hungerZelle.fixedSize(horizontal: true, vertical: false)
-                        }
-                        .padding(.horizontal, 24)
-                    } else {
-                        vorliebenZelle.padding(.horizontal, 24)
-                        hungerZeile.overlay(alignment: .top) { Haarlinie() }.padding(.horizontal, 24)
+                    pdfUndGratis.padding(.horizontal, 24)
+                    HStack(alignment: .top, spacing: 16) {
+                        vorliebenZelle
+                        hungerZelle.fixedSize(horizontal: true, vertical: false)
                     }
-                    pdfUndGratis.overlay(alignment: .top) { Haarlinie() }.padding(.horizontal, 24)
+                    .overlay(alignment: .top) { Haarlinie() }
+                    .padding(.horizontal, 24)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -191,7 +188,7 @@ struct TableView: View {
         if let inhalt {
             let tag: String = tagtext(inhalt.blatt)
             let masse = Kartenmasse.fuer(hoehe: UIScreen.main.bounds.height)
-            let ansicht = KartenblattView(blatt: inhalt.blatt, tag: tag, masse: masse, seitenbreite: seitenbreite)
+            let ansicht = KartenblattView(blatt: inhalt.blatt, masse: masse, seitenbreite: seitenbreite)
             if let visit = inhalt.visit {
                 Button { opened = OpenedVisit(visit: visit, rank: inhalt.blatt.gericht.rank) } label: { ansicht }
                     .buttonStyle(.plain)
@@ -235,13 +232,12 @@ struct TableView: View {
         vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
     }
 
-    /// „Deine Vorlieben“ und darunter, was gilt. Auf dem kleinen iPhone steht daneben der Hunger, dann trägt der Pfeil das „Ändern“.
+    /// „Deine Vorlieben“ und darunter, was gilt. Daneben steht der Hunger, deshalb trägt der Pfeil das „Ändern“.
     private var vorliebenZelle: some View {
         Button(action: onShowProfile) {
             HStack(spacing: 8) {
                 beschriftet(T("table.likes"), vorgabenText)
                 Spacer(minLength: 0)
-                if !isSmall { Text(T("table.edit")).font(.body).foregroundStyle(Farbe.tinte).fixedSize() }
                 Pfeil()
             }
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -256,7 +252,7 @@ struct TableView: View {
     private func beschriftet(_ titel: String, _ wert: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(titel).font(.footnote).foregroundStyle(Farbe.neben)
-            Text(wert).font(isSmall ? .subheadline : .body).foregroundStyle(Farbe.tinte)
+            Text(wert).font(.subheadline).foregroundStyle(Farbe.tinte)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -286,21 +282,6 @@ struct TableView: View {
         }
     }
 
-    private var hungerZeile: some View {
-        hungerMenue {
-            HStack(spacing: 8) {
-                Text(T("table.hunger.label"))
-                Spacer(minLength: 8)
-                Text(hunger.tellerwort)
-                Pfeil(symbol: "chevron.down")
-            }
-            .font(.body)
-            .foregroundStyle(Farbe.tinte)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .contentShape(Rectangle())
-        }
-    }
-
     private var gratisUebrig: Int { ScreenshotSupport.freeLeft ?? core.gate.freeScansLeft }
 
     private var pdfZeile: some View {
@@ -315,14 +296,13 @@ struct TableView: View {
             .accessibilityIdentifier("table.free")
     }
 
-    /// PDF links, Gratis-Karten rechts; passt das nicht nebeneinander, untereinander.
+    /// Leise direkt unter dem Knopf: PDF links, Gratis-Karten rechts; passt das nicht nebeneinander, untereinander.
     @ViewBuilder private var pdfUndGratis: some View {
         if core.purchases.hasAccess {
-            pdfZeile
+            kurzerKnopf(T("table.pdf.short"), T("table.pdf"), id: "table.pdf", action: onPDF)
         } else {
             ViewThatFits(in: .horizontal) {
-                kurzeKnoepfe(.body)
-                kurzeKnoepfe(.subheadline)
+                kurzeKnoepfe
                 VStack(spacing: 0) {
                     pdfZeile
                     Haarlinie()
@@ -332,24 +312,24 @@ struct TableView: View {
         }
     }
 
-    private func kurzeKnoepfe(_ stil: Font.TextStyle) -> some View {
+    private var kurzeKnoepfe: some View {
         HStack(spacing: 0) {
-            kurzerKnopf(T("table.pdf.short"), T("table.pdf"), id: "table.pdf", stil: stil, action: onPDF)
+            kurzerKnopf(T("table.pdf.short"), T("table.pdf"), id: "table.pdf", action: onPDF)
             Spacer(minLength: 20)
-            kurzerKnopf(MenuInsights.freeTextShort(gratisUebrig), MenuInsights.freeText(gratisUebrig), id: "table.free", stil: stil) {
+            kurzerKnopf(MenuInsights.freeTextShort(gratisUebrig), MenuInsights.freeText(gratisUebrig), id: "table.free") {
                 core.isPaywallPresented = true
             }
         }
     }
 
-    private func kurzerKnopf(_ text: String, _ vorgelesen: String, id: String, stil: Font.TextStyle,
+    private func kurzerKnopf(_ text: String, _ vorgelesen: String, id: String,
                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(text).font(.system(stil)).foregroundStyle(Farbe.tinte).lineLimit(1).fixedSize()
+                Text(text).font(.subheadline).foregroundStyle(Farbe.neben).lineLimit(1).fixedSize()
                 Pfeil()
             }
-            .frame(minHeight: 46)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -360,10 +340,9 @@ struct TableView: View {
     /// Größte Schrift: die Karte nur in Worten, dann der Allergiesatz in voller Größe, danach erst Vorlieben, Hunger und die übrigen Zeilen.
     private var kartenseiteGross: some View {
         let inhalt: Karteninhalt? = karte
-        let titel: String = inhalt?.blatt.titel ?? T("table.example.title")
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Seitentitel(titel: titel.replacingOccurrences(of: "\n", with: " "))
+                Seitentitel(titel: T("table.scan.title"))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.vertical, 8)
                 if let inhalt { karteGross(inhalt).padding(.top, 4) }
@@ -388,11 +367,11 @@ struct TableView: View {
     @ViewBuilder private func karteGross(_ inhalt: Karteninhalt) -> some View {
         let tag: String = tagtext(inhalt.blatt)
         if let visit = inhalt.visit {
-            Button { opened = OpenedVisit(visit: visit, rank: inhalt.blatt.gericht.rank) } label: { KartenblattGross(blatt: inhalt.blatt, tag: tag) }
+            Button { opened = OpenedVisit(visit: visit, rank: inhalt.blatt.gericht.rank) } label: { KartenblattGross(blatt: inhalt.blatt) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(inhalt.blatt.vorgelesen(tag: tag))
         } else {
-            KartenblattGross(blatt: inhalt.blatt, tag: tag)
+            KartenblattGross(blatt: inhalt.blatt)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(inhalt.blatt.vorgelesen(tag: tag))
         }

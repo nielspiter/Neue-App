@@ -10,7 +10,7 @@
     {
       "rank": 1,
       "dish": "Grünkohlsalat mit Ei und Tomaten",
-      "original_name": "Insalata con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Viel Grünkohl und Tomaten, dazu Ei, das satt macht. Mit dem Dressing extra bestimmst du selbst, wie viel Öl auf den Teller kommt.",
@@ -26,8 +26,8 @@
         "Dressing extra",
         "Brotkorb lieber weglassen"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "Den Salat mit Ei bitte, das Dressing extra.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "Den Grünkohl mit Ei bitte, das Dressing extra.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "Zutaten stehen auf der Karte, das Dressing nicht.",
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

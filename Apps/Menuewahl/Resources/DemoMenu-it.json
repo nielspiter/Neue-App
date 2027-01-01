@@ -9,8 +9,8 @@
   "top": [
     {
       "rank": 1,
-      "dish": "Insalata con uova",
-      "original_name": "Insalata con uova",
+      "dish": "Cavolo riccio con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Tanto cavolo riccio e pomodori, più le uova che saziano. Con il condimento a parte decidi tu quanto olio finisce nel piatto.",
@@ -26,8 +26,8 @@
         "Condimento a parte",
         "Meglio senza cestino del pane"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "L’insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "Il menù indica gli ingredienti, ma non il condimento.",
@@ -35,7 +35,7 @@
         "egg",
         "dairy"
       ],
-      "short_name": "Insalata con uova"
+      "short_name": "Cavolo riccio"
     },
     {
       "rank": 2,
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

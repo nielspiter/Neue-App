@@ -556,14 +556,14 @@ struct WholeBlocks: Layout {
     /// Höhe des sichtbaren Ausschnitts.
     let viewport: CGFloat
 
-    /// Obere Kanten der Blöcke und die ganze Höhe.
-    static func tops(_ heights: [CGFloat], viewport: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+    /// Obere Kanten der Blöcke und die ganze Höhe. `below`: so viel ist unter dem Ausschnitt noch zu sehen und bleibt leer.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat, below: CGFloat = 0) -> (tops: [CGFloat], total: CGFloat) {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for height in heights {
             // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
-            let isCut = y > 0 && y < viewport && y + height > viewport + 0.5
-            if isCut && height <= viewport { y = viewport }
+            let isCut = y > 0 && y < viewport + below && y + height > viewport + 0.5
+            if isCut && height <= viewport { y = viewport + below }
             tops.append(y)
             y += height
         }

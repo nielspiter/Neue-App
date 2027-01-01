@@ -426,6 +426,7 @@ final class MenuewahlTests: XCTestCase {
         for name in ["Blattsalat mit Ei", "Kale salad with egg", "Insalata con uova", "Salade aux œufs", "Ensalada con huevo"] {
             XCTAssertEqual(bild(name), .salatMitEi, name)
         }
+        XCTAssertEqual(bild("Cavolo riccio con uova"), .salatMitEi, "gedruckter Name der Beispielkarte")
         for name in ["Gegrilltes Hähnchen mit Reis", "Grilled chicken", "Pollo alla griglia", "Poulet rôti", "Pollo asado"] {
             XCTAssertEqual(bild(name), .haehnchen, name)
         }
@@ -441,7 +442,7 @@ final class MenuewahlTests: XCTestCase {
     func testNoPictureWhenItWouldShowSomethingElse() {
         for name in ["Gegrillter Wolfsbarsch mit Gemüse", "Spaghetti Carbonara", "Vegane Spaghetti Bolognese", "Eisbergsalat mit Wein", "Kartoffelsalat mit Ei",
                      "Eggplant salad", "Salat ohne Ei", "Hähnchenbrust vom Grill", "Hähnchen vom Grill mit Pommes", "Falafel im Wrap", "Chicken curry",
-                     "Schnitzel mit Spiegelei", "Spaghetti Bolognese ohne Käse", "Bruschetta ai funghi",
+                     "Schnitzel mit Spiegelei", "Spaghetti Bolognese ohne Käse", "Bruschetta ai funghi", "Zuppa di cavolo riccio con uova", "Tagliatelle al cavolo riccio e uovo",
                      "Bruschetta mit Tomaten und Schinken", "Halloumi-Burger mit Salat", "Halloumi-Salat mit Hähnchen", "Halloumi-Salat mit Ei", ""] {
             XCTAssertNil(bild(name), name)
         }
@@ -588,5 +589,8 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "Passt genau")
         XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "Höher als der Ausschnitt")
         XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: .infinity).tops, [0, 300])
+        // Unter dem Ausschnitt ist noch ein Streifen zu sehen: Dort beginnt nichts.
+        XCTAssertEqual(WholeBlocks.tops([400, 60, 60], viewport: 500, below: 24).tops, [0, 400, 524])
+        XCTAssertEqual(WholeBlocks.tops([440, 60, 60], viewport: 500, below: 24).tops, [0, 440, 524])
     }
 }

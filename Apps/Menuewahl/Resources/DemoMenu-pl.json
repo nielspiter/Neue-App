@@ -10,7 +10,7 @@
     {
       "rank": 1,
       "dish": "Sałatka z jarmużu z jajkiem i pomidorami",
-      "original_name": "Insalata con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Dużo jarmużu i pomidorów, do tego sycące jajko. Gdy sos jest osobno, decydujesz, ile oliwy trafi na talerz.",
@@ -26,8 +26,8 @@
         "Sos osobno",
         "Lepiej bez koszyka z pieczywem"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "Poproszę sałatkę z jajkiem, sos osobno.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "Poproszę jarmuż z jajkiem, sos osobno.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "Menu podaje składniki, ale nie sos.",
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

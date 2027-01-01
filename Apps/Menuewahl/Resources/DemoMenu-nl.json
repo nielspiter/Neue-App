@@ -10,7 +10,7 @@
     {
       "rank": 1,
       "dish": "Boerenkoolsalade met ei en tomaat",
-      "original_name": "Insalata con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Veel boerenkool en tomaat, plus ei dat vult. Met de dressing apart bepaal je zelf hoeveel olie er op je bord komt.",
@@ -26,8 +26,8 @@
         "Dressing apart",
         "Liever geen broodmandje"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "De salade met ei, alstublieft, met de dressing apart.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "De boerenkool met ei, alstublieft, met de dressing apart.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "De kaart noemt de ingrediënten, maar niet de dressing.",
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

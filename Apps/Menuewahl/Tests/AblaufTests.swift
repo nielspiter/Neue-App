@@ -303,6 +303,8 @@ final class AblaufTests: XCTestCase {
             XCTAssertTrue(analysis.top.allSatisfy { !$0.shortName.isEmpty && $0.buttonName == $0.shortName }, language)
             XCTAssertFalse(analysis.allergyQuestionTranslation.isEmpty, language)
             XCTAssertEqual(analysis.respecting(DinerProfile(goal: .lighter, restrictions: [.nuts])).top.count, 3, language)
+            XCTAssertEqual(analysis.top[0].originalName, "Cavolo riccio con uova", language)
+            XCTAssertEqual(analysis.top[0].beispielbild(DinerProfile(goal: .lighter, restrictions: [.nuts])), .salatMitEi, language)
         }
     }
 

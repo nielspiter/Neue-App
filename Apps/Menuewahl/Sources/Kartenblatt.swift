@@ -8,7 +8,7 @@ struct Kartenblatt {
     let datum: Date?
     let ort: String
     let gericht: TopDish
-    /// Widerspruch zu den heutigen Angaben; dann steht weder Lob noch „passte am besten“ da.
+    /// Widerspruch zu den heutigen Angaben; dann steht kein Lob da.
     let einwand: String?
     /// Angaben für dieses Gericht: Danach richtet sich die Nachfrage.
     let person: DinerProfile
@@ -40,25 +40,18 @@ struct Kartenblatt {
 
     var istBeispiel: Bool { datum == nil }
 
-    /// Höchstens zwei Zeilen, der Umbruch steht im Text. Mit Verlauf klar in der Vergangenheit, damit es nicht wie ein neues Ergebnis klingt.
-    var titel: String {
-        if istBeispiel { return T("table.example.title") }
-        if namen.count == 1 { return T("table.last.one") }
-        return einwand == nil ? T("table.last.best", namen.count) : T("table.last.read", namen.count)
-    }
-
-    /// Was vor dem Bestellen zu tun ist. Steht vor dem Urteil und fehlt nie, solange etwas offen ist.
+    /// Was vor dem Bestellen zu tun ist. Steht an Stelle eines Lobs und fehlt nie, solange etwas offen ist.
     var nachfrage: String? {
         if let einwand { return einwand }
         if let angebot = person.moeglich, !person.fragtAmKnopf { return T("result.card.possible", angebot.short).uppercasedFirst }
         return person.mustAsk ? T("table.ask", person.allergyText) : nil
     }
 
-    /// Das Urteil zum Ziel. Ist etwas zu fragen, nennt es ausdrücklich das Ziel: Es sagt nichts über die Allergie.
+    /// Das Urteil zum Ziel. Ist etwas zu fragen, steht kein Lob daneben; ein mäßiges Urteil („Geht so“) bleibt stehen.
     var urteil: String? {
         guard einwand == nil else { return nil }
-        guard nachfrage != nil, gericht.fitScore >= MenuInsights.goodFit else { return MenuInsights.fitWord(gericht.fitScore) }
-        return T("table.fit.goal")
+        if nachfrage != nil && gericht.fitScore >= MenuInsights.goodFit { return nil }
+        return MenuInsights.fitWord(gericht.fitScore)
     }
 
     /// „Laut Karte vegan“, wenn die Karte es selbst sagt und deshalb niemand fragen muss.

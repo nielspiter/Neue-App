@@ -10,7 +10,7 @@
     {
       "rank": 1,
       "dish": "Salada de couve kale com ovo e tomate",
-      "original_name": "Insalata con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Muita couve kale e tomate, e ovo, que sacia. Com o molho à parte, decides tu quanto azeite vai para o prato.",
@@ -26,8 +26,8 @@
         "Molho à parte",
         "De preferência sem cesto de pão"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "A salada com ovo, por favor, com o molho à parte.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "A couve kale com ovo, por favor, com o molho à parte.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "A ementa indica os ingredientes, mas não o molho.",
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

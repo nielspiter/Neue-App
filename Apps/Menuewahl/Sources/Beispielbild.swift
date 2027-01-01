@@ -35,7 +35,7 @@ enum Beispielbild: String, CaseIterable {
         case .haehnchen:
             return [Self.huhn, ["gegrillt", "grillhahnchen", "brathahnchen", "gebraten", "schenkel", "grill", "griglia", "roast", "arrosto", "forno", "coscia",
                                 "roti", "cuisse", "asado", "plancha", "brasa", "muslo"]]
-        case .salatMitEi: return [["salat", "salad"], Self.ei]
+        case .salatMitEi: return [["salat", "salad", "cavolo nero", "cavolo riccio"], Self.ei]
         case .reisMitEi: return [["reis", "rice", "riso", "riz", "arroz", "bratreis", "eierreis", "nasi"], Self.ei]
         case .spiegeleier: return [["spiegelei", "fried egg", "fried eggs", "occhio di bue", "uova fritte", "oeufs au plat", "huevos fritos"]]
         case .curry: return [["curry"], ["kichererbse", "chickpea", "ceci", "pois chiche", "garbanzo", "chana"]]
@@ -51,7 +51,7 @@ enum Beispielbild: String, CaseIterable {
         case .hackfleisch: return [Self.ohneFleisch, Self.andereFleisch].flatMap { $0 }
         case .haehnchenAvocado: return [Self.ohneFleisch, Self.imBrot, Self.nudeln, Self.suppe, Self.kartoffel, Self.schale, Self.andereAvocado].flatMap { $0 }
         case .haehnchen: return [Self.ohneFleisch, Self.imBrot, Self.nudeln, Self.suppe, Self.kartoffel, Self.andereHaehnchen].flatMap { $0 }
-        case .salatMitEi: return [Self.huhn, Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.schale, Self.andereSalate].flatMap { $0 }
+        case .salatMitEi: return [Self.huhn, Self.imBrot, Self.nudeln, Self.suppe, Self.andereKohlgerichte, Self.kartoffel, Self.schinken, Self.schale, Self.andereSalate].flatMap { $0 }
         case .reisMitEi: return [Self.huhn, Self.suppe, Self.schale, ["vegan", "sushi", "nigiri", "maki", "salat", "salad", "curry"]].flatMap { $0 }
         case .spiegeleier: return [Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.schale, Self.andereEier].flatMap { $0 }
         case .curry: return [Self.huhn, Self.suppe, Self.schale, Self.andereFleisch, ["lamm", "lamb", "rind", "beef", "wurst"]].flatMap { $0 }
@@ -72,6 +72,8 @@ enum Beispielbild: String, CaseIterable {
     private static let andereHaehnchen = ["bowl", "curry", "salat", "salad", "wok", "schnitzel", "nugget", "wing", "flugel", "spiess", "skewer",
                                           "brust", "breast", "petto", "pechuga", "filet", "risotto", "pizza"]
     private static let andereSalate = ["vegan", "reis", "rice", "riso", "thunfisch", "tuna", "tonno", "thon", "atun", "nicoise", "nizza", "eiersalat", "halloumi"]
+    /// „Cavolo nero“ mit Ei gibt es auch als Nudel-, Reis- oder Ofengericht.
+    private static let andereKohlgerichte = ["risotto", "spaghetti", "tagliatell", "pappardell", "ravioli", "tortell", "gnocchi", "lasagn", "frittata", "torta", "pizza", "crostin", "ribollita"]
     private static let andereBruschetta = ["vegan", "pilz", "champignon", "mushroom", "fungh", "seta", "avocado", "wurst", "salami", "nduja", "salsiccia", "thunfisch",
                                            "tuna", "tonno", "sardelle", "anchov", "acciug", "suppe", "soup", "pasta", "burger"]
     private static let andereHalloumi = ["vegan", "burger", "reis", "rice", "couscous", "bulgur", "quinoa", "linse", "lentil", "melone", "melon", "bowl", "falafel", "rind", "beef"]

@@ -10,7 +10,7 @@
     {
       "rank": 1,
       "dish": "Salade de chou kale à l’œuf et aux tomates",
-      "original_name": "Insalata con uova",
+      "original_name": "Cavolo riccio con uova",
       "price": 13.5,
       "fit_score": 91,
       "why": "Beaucoup de chou kale et de tomates, plus un œuf qui rassasie. Avec la sauce à part, tu décides toi-même de la quantité d’huile dans l’assiette.",
@@ -26,8 +26,8 @@
         "Sauce à part",
         "Plutôt sans corbeille de pain"
       ],
-      "order_phrase": "L’insalata con uova, per favore, con il condimento a parte.",
-      "order_phrase_translation": "La salade à l’œuf, s’il vous plaît, avec la sauce à part.",
+      "order_phrase": "Il cavolo riccio con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "Le chou kale à l’œuf, s’il vous plaît, avec la sauce à part.",
       "watch_out": [],
       "certainty": "medium",
       "certainty_reason": "La carte indique les ingrédients, mais pas la sauce.",
@@ -121,7 +121,7 @@
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata con uova",
+    "Cavolo riccio con uova",
     "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all’arrabbiata",
@@ -146,7 +146,7 @@
       "fit": "good"
     },
     {
-      "name": "Insalata con uova",
+      "name": "Cavolo riccio con uova",
       "fit": "good"
     },
     {

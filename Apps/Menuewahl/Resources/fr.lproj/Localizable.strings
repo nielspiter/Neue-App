@@ -402,12 +402,7 @@
 "table.free.many.short" = "Encore %d gratuites";
 
 /* „Am Tisch“, neue Gestaltung: die gelesene Karte */
-"table.example.title" = "Photographie la carte,\ntrouve ton plat";
-"table.last.best" = "Dernière fois : %d plats,\nun te convenait le mieux";
-"table.last.read" = "Dernière carte lue :\n%d plats";
-"table.last.one" = "Dernière carte lue :\nun plat";
 "table.ask" = "Demande d’abord : %@";
-"table.fit.goal" = "Convient à ton objectif";
 "table.more" = "et %d autres";
 "table.likes" = "Tes préférences";
 "table.hunger.label" = "Faim";
