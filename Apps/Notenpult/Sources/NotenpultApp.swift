@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotoCore
+import UserNotifications
 
 @main
 struct NotenpultApp: App {
@@ -16,6 +17,7 @@ struct NotenpultApp: App {
     init() {
         AppSprache.applyToCore()
         let demo = Bundle.main.url(forResource: "DemoSheetMusic", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 
@@ -63,5 +65,15 @@ struct AppWurzel: View {
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             Bezahlseite { core.isPaywallPresented = false }
         }
+    }
+}
+
+/// Fällige Erinnerungen auch zeigen, wenn die App gerade offen ist: iOS verschluckt sie sonst. Ohne Ton, damit keine Aufnahme gestört wird.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list])
     }
 }

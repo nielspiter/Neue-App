@@ -348,6 +348,29 @@ final class JoinedSectionsTests: XCTestCase {
         XCTAssertEqual(joined.sections[0].area?.bottom, ready.sections[1].area?.bottom)
         XCTAssertTrue(follows(joined, 0))
     }
+
+    /// Das Blatt wird fertig gerichtet, während „Ändern“ offen ist: „Sichern“ behält die Änderung und die neuen Lagen.
+    func testEditingDuringStraighteningKeepsTheNewAreas() {
+        let read = self.piece()
+        var ready = read
+        for i in ready.sections.indices { ready.sections[i].area?.top += 0.01 }
+        var changed = read
+        changed.title = "Neu"
+        let saved = SheetResultView.edited(changed, straightened: ready)
+        XCTAssertEqual(saved.title, "Neu")
+        XCTAssertEqual(saved.sections.map(\.area), ready.sections.map(\.area))
+        XCTAssertEqual(SheetResultView.edited(changed, straightened: nil), changed)
+    }
+
+    /// 23 Minuten im Tagebuch: „−“ führt auf 20, nicht auf 15.
+    func testDiaryMinutesStepToTheNextFive() {
+        XCTAssertEqual(EntrySheet.minutes(23, step: -1), 20)
+        XCTAssertEqual(EntrySheet.minutes(23, step: 1), 25)
+        XCTAssertEqual(EntrySheet.minutes(20, step: -1), 15)
+        XCTAssertEqual(EntrySheet.minutes(20, step: 1), 25)
+        XCTAssertEqual(EntrySheet.minutes(3, step: -1), 5)
+        XCTAssertEqual(EntrySheet.minutes(600, step: 1), 600)
+    }
 }
 
 // MARK: - Nie eine leere Notenfläche

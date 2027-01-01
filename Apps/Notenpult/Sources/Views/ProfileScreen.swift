@@ -146,7 +146,10 @@ struct ProfileScreen: View {
             action(T("premium.manage"), nil) { manage = true }
             Hairline()
             action(T("premium.restore"), nil, isBlue: true, goesOn: false) {
-                Task { message = await core.purchases.restore() ? T("premium.restored") : T("pay.restore.none.message") }
+                Task {
+                    let outcome = await core.purchases.restorePurchases()
+                    message = outcome == .restored ? T("premium.restored") : RestoreNote.failed(outcome)?.text
+                }
             }
         }
     }

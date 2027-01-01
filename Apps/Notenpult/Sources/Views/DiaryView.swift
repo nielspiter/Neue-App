@@ -274,7 +274,7 @@ struct EntrySheet: View {
                 DateRow(title: T("entry.date"), value: dateText) { DatePicker(T("entry.date"), selection: $date, in: ...max(CoreClock.now, date)) }
                 if !isTeacher {
                     Hairline()
-                    StepRow(title: T("progress.minutes"), value: "\(minutes)") { minutes = min(max((minutes / 5 + $0) * 5, 5), 600) }
+                    StepRow(title: T("progress.minutes"), value: "\(minutes)") { minutes = Self.minutes(minutes, step: $0) }
                     Hairline()
                     StepRow(title: T("result.tempo"), value: bpm == 0 ? "–" : "\(bpm)") { step in
                         bpm = bpm == 0 ? (step > 0 ? 60 : 0) : (bpm + step * 2 < 30 ? 0 : min(bpm + step * 2, 240))
@@ -299,6 +299,12 @@ struct EntrySheet: View {
             pieceID = store.todayPiece?.id
             startPiece = pieceID
         }
+    }
+
+    /// Nächste volle fünf Minuten in dieser Richtung: von 23 auf 20 oder 25.
+    nonisolated static func minutes(_ value: Int, step: Int) -> Int {
+        let base = step < 0 ? (value + 4) / 5 : value / 5
+        return min(max((base + step) * 5, 5), 600)
     }
 
     /// „24. Dez., 19:24“; das Jahr steht nur dabei, wenn es ein anderes ist.

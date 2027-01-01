@@ -20,6 +20,10 @@ struct SheetResultView: View {
     /// Das aufgenommene Foto statt des Blatts mit Klammern.
     @State private var showsPhoto = false
     @State private var editing = false
+    /// Das Stück mit den gerichteten Lagen, sobald sie da sind.
+    @State private var straightened: Piece?
+    /// „Ändern“ wurde geöffnet, bevor das Blatt gerichtet war.
+    @State private var editsEarly = false
     @State private var showPaywall = false
     @State private var confirmReplace = false
     /// Schließen oder neues Foto: Der Vorschlag wäre weg, und ohne Plus war es die Gratis-Auswertung.
@@ -41,7 +45,10 @@ struct SheetResultView: View {
     var body: some View {
         VStack(spacing: 0) {
             PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
-                SheetHead(action: T("result.edit"), onClose: { ask { scan.close() } }) { editing = true }
+                SheetHead(action: T("result.edit"), onClose: { ask { scan.close() } }) {
+                    editsEarly = !isReady
+                    editing = true
+                }
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
                     summary.pultMargins()
@@ -57,7 +64,7 @@ struct SheetResultView: View {
         .pultBackground()
         .onAppear(perform: prepare)
         .fullScreenCover(isPresented: $editing) {
-            PieceEditor(piece: piece, isNew: false) { piece = $0 }
+            PieceEditor(piece: piece, isNew: false) { piece = Self.edited($0, straightened: editsEarly ? straightened : nil) }
         }
         .fullScreenCover(isPresented: $showPaywall) { Bezahlseite { showPaywall = false } }
         .asksToDiscard($isLeaving, title: T("result.leave.title"), text: T("result.leave.text")) { leave() }
@@ -91,7 +98,16 @@ struct SheetResultView: View {
         photos = ready.photos
         pictures = shown
         piece.takeAreas(from: ready.piece)
+        straightened = ready.piece
         isReady = true
+    }
+
+    /// Wurde das Blatt gerichtet, während „Ändern“ offen war, kennt das geänderte Stück die neuen Lagen noch nicht.
+    nonisolated static func edited(_ piece: Piece, straightened: Piece?) -> Piece {
+        guard let straightened else { return piece }
+        var out = piece
+        out.takeAreas(from: straightened)
+        return out
     }
 
     #if DEBUG

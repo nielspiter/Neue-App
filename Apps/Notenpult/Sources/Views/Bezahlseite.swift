@@ -285,8 +285,18 @@ struct Bezahlseite: View {
     private func restore() async {
         isRestoring = true
         defer { isRestoring = false }
-        if await !core.purchases.restore() {
-            message = Message(title: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        if let note = RestoreNote.failed(await core.purchases.restorePurchases()) { message = Message(title: note.title, text: note.text) }
+    }
+}
+
+/// Was nach „Käufe wiederherstellen“ dasteht. „Kein Abo“ nur, wenn der App Store geantwortet hat: Ohne Netz ist das offen.
+enum RestoreNote {
+    /// `nil`: wieder aktiv oder selbst abgebrochen.
+    static func failed(_ outcome: Purchases.RestoreOutcome) -> (title: String, text: String)? {
+        switch outcome {
+        case .restored, .cancelled: return nil
+        case .notFound: return (title: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        case .unreachable: return (title: T("premium.restore"), text: CoreText.current("paywall.restore.unreachable"))
         }
     }
 }

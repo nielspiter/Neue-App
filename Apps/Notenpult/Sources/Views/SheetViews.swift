@@ -170,6 +170,8 @@ struct SheetViewer: View {
         .confirmationDialog(T("sheet.page.remove.title"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(T("sheet.page.remove"), role: .destructive) {
                 store.removePage(number, of: pieceID)
+                // Bis die übrigen Seiten da sind, steht die entfernte nicht mehr da: Ein zweites „Entfernen“ träfe sonst die nächste.
+                isLoading = true
                 Task { await load(keeping: max(0, page - 1)) }
             }
         } message: {
@@ -269,7 +271,7 @@ struct SheetViewer: View {
                     picker(T("sheet.add")).buttonStyle(.pultLink).disabled(isAdding).overlay { if isAdding { ProgressView() } }
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                Button(T("sheet.page.remove")) { confirmRemove = true }.buttonStyle(PultLinkStyle(color: Stil.muted))
+                Button(T("sheet.page.remove")) { confirmRemove = true }.buttonStyle(PultLinkStyle(color: Stil.muted)).disabled(isAdding)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let section {
