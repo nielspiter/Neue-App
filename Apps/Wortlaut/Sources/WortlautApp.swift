@@ -45,6 +45,7 @@ struct WortlautApp: App {
     /// `-showPaywall YES` (Bildschirmfotos) öffnet `PlusView` in `RootView`, nicht die Bezahlseite des Kerns.
     @MainActor private static func makeCore() -> CoreServices {
         didStart = true
+        OpenAppReminders.start()
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         core.isPaywallPresented = false
         return core
