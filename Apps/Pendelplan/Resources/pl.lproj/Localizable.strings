@@ -191,7 +191,7 @@
 "report.plan.month" = "%@: %@ %@ (%@%%) · %@ %@ (%@%%)";
 "report.plan.total" = "Razem: %@ %@ (%@%%) · %@ %@ (%@%%)";
 "report.handover" = "%@, %@: przekazanie %@ → %@";
-"report.expense" = "%1$@, %2$@: %3$@, płaci %4$@. Podział: %5$@ %6$@%%, %7$@ %8$@%%. Stan: %9$@";
+"report.expense" = "%1$@, %2$@: %3$@, zapłacone przez %4$@. Podział: %5$@ %6$@%%, %7$@ %8$@%%. Stan: %9$@";
 "report.swap" = "%@: dzieci u %@ (prośba od %@) · %@";
 "report.answered" = "odpowiedź: %@";
 "report.footer" = "Strona %@ z %@ · SHA-256 tekstu tej strony: %@";
@@ -536,7 +536,7 @@
 "expenses.settle.text.few" = "%@ wydatki trafią do „Rozliczone”. To tylko twój wpis, możesz go zmienić przy każdym wydatku.";
 "expenses.settled" = "Rozliczone";
 "expenses.paid.me" = "Zapłacone przez ciebie";
-"expenses.paid.other" = "Płaci %@";
+"expenses.paid.other" = "Zapłacone przez: %@";
 "expenses.paid.together" = "Razem";
 "expenses.paid.both" = "zapłacone: ty %1$@, %2$@ %3$@";
 "expenses.ratio" = "%1$@ do %2$@";
@@ -550,7 +550,7 @@
 "report.expenses.one" = "%@ wydatek";
 "report.expenses.few" = "%@ wydatki";
 "report.more.count" = "i jeszcze %@";
-"report.paidby" = "płaci %@";
+"report.paidby" = "zapłacone przez %@";
 "report.checksum" = "Suma kontrolna %@";
 "report.pdf" = "Udostępnij PDF";
 "report.name.add" = "Dodaj swoje imię do raportu";
@@ -667,7 +667,7 @@
 "expenses.send" = "Wyślij saldo jako wiadomość";
 "expenses.send.sub" = "Czytelne bez aplikacji: każdy otwarty wydatek i kto komu ile jest winien.";
 "expenses.msg.head" = "Otwarte wydatki, stan na %@:";
-"expenses.msg.line" = "%1$@, %2$@: %3$@, płaci %4$@. Z tego %5$@ przypada na: %6$@.";
+"expenses.msg.line" = "%1$@, %2$@: %3$@, zapłacone przez %4$@. Z tego %5$@ przypada na: %6$@.";
 "plan.msg" = "Wyślij przekazania jako wiadomość";
 "plan.msg.head" = "Nasze przekazania w najbliższych 4 tygodniach:";
 "event.save.title" = "Co chcesz zmienić?";

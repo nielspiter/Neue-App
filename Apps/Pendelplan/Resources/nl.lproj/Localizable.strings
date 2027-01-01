@@ -255,7 +255,7 @@
 "holiday.repentance" = "Boete- en Gebedsdag";
 "holiday.christmas_1" = "Eerste Kerstdag";
 "holiday.christmas_2" = "Tweede Kerstdag";
-"vacation.winter" = "Voorjaarsvakantie";
+"vacation.winter" = "Wintervakantie";
 "vacation.easter" = "Paasvakantie";
 "vacation.whitsun" = "Pinkstervakantie";
 "vacation.summer" = "Zomervakantie";
@@ -667,7 +667,7 @@
 "expenses.send" = "Saldo als bericht sturen";
 "expenses.send.sub" = "Leesbaar zonder de app: elke open uitgave en wie wie hoeveel moet betalen.";
 "expenses.msg.head" = "Open uitgaven per %@:";
-"expenses.msg.line" = "%1$@, %2$@: %3$@, betaald door %4$@. Daarvan %5$@ door %6$@.";
+"expenses.msg.line" = "%1$@, %2$@: %3$@, betaald door %4$@. Daarvan %5$@ voor rekening van %6$@.";
 "plan.msg" = "Overdrachten als bericht sturen";
 "plan.msg.head" = "Onze overdrachten in de komende 4 weken:";
 "event.save.title" = "Wat wil je wijzigen?";

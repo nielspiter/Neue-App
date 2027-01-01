@@ -115,7 +115,7 @@
 "expense.status" = "Stato";
 "expense.status.since" = "Stato impostato il %@";
 "expense.note" = "Nota (facoltativa)";
-"expense.footer" = "In sospeso = non ancora saldata. Saldata e rifiutata non contano nel saldo.";
+"expense.footer" = "In sospeso = non ancora saldata. Saldate e rifiutate non contano nel saldo.";
 "expense.receipt" = "Foto dello scontrino";
 "expense.edit" = "Spesa";
 "status.open" = "in sospeso";

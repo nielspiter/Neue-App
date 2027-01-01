@@ -469,7 +469,7 @@
 "plus.equals" = "%@ por mês";
 "plus.fine.trial" = "Primeiro débito a %1$@: %2$@.";
 "plus.fine" = "Débito hoje: %@.";
-"plus.renews" = "Renova até cancelares, no máximo 24 horas antes nas Definições do iPhone.";
+"plus.renews" = "Renova até cancelares, pelo menos 24 horas antes, nas Definições do iPhone.";
 "plus.reminder" = "Lembramos-te dois dias antes.";
 "plus.reminder.ask" = "Lembramos-te dois dias antes se permitires as notificações.";
 "plus.noprices" = "A App Store não está acessível agora, por isso faltam os preços.";
@@ -708,7 +708,7 @@
 "start.rhythm.text" = "Toca no vosso ritmo. Depois, aqui vês todos os dias onde dormem as crianças.";
 "start.rhythm.weeks" = "duas semanas";
 "start.rhythm.other" = "Outro ritmo";
-"start.paid.title" = "Quem pagou por último para as crianças?";
+"start.paid.title" = "Quem pagou por último pelas crianças?";
 "start.paid.text" = "Toca na casa e regista o valor.";
 "start.paid.step1" = "O Alternio divide o valor. Podes mudar a parte.";
 "start.paid.step2" = "Aqui vês quem ainda dá quanto a quem.";
