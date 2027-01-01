@@ -54,5 +54,5 @@ enum CSVText {
     }
 
     /// Inhalt der Datei. Ohne das Kennzeichen am Anfang zeigt Excel Umlaute als Zeichensalat.
-    static func file(_ table: String) -> Data { Data(("\u{FEFF}" + table).utf8) }
+    static func file(_ table: String) -> Data { Data(("\u{FEFF}" + TableRegion.adapted(table)).utf8) }
 }
