@@ -1,86 +1,86 @@
 [
  {
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "19-foto-neu-schon-da,19-foto-neu-fotos,klein-19-foto-neu-schon-da"
+ },
+ {
   "app": "Astrologie",
   "zweig": "claude/pruef2-astrologie",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Farbsaison",
-  "zweig": "claude/pruef2-farbsaison",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Fundwert",
-  "zweig": "claude/pruef2-fundwert",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Rotstift",
-  "zweig": "claude/pruef2-rotstift",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "00-leer-am-tisch-neu,k2-am-tisch-klein-leer-neu,08-am-tisch-leer-neu-dunkel"
+  "namen": "02-heute-neu,02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-quadrat-neu,02-heute-sextil-neu,02-heute-neu-pl,02-heute-neu-groesste-schrift"
  },
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-viele-preise-klein,04-wache-treffer-neu,03-wache-neu-teurer"
+  "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu,02-karte-groesste-schrift-neu"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-kontrolle"
+ },
+ {
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Zyklus",
+  "zweig": "claude/pruef2-zyklus",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Heimtunnel",
+  "zweig": "claude/pruef2-heimtunnel",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Startbahn",
+  "zweig": "claude/pruef2-startbahn",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Stilfaden",
+  "zweig": "claude/pruef-stilfaden-end",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
  }
 ]
