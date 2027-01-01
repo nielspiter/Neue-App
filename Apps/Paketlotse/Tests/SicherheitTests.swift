@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UserNotifications
 import PhotoCore
 import PhotoCoreShared
 @testable import Paketlotse
@@ -208,5 +209,28 @@ final class SicherheitTests: XCTestCase {
         XCTAssertEqual(Bezahlseite.ergebnis(.notFound)?.titel, T("pay.restore.none.title"))
         XCTAssertEqual(Bezahlseite.ergebnis(.unreachable)?.titel, T("pay.restore.offline.title"))
         XCTAssertNotEqual(T("pay.restore.offline.title"), T("pay.restore.none.title"))
+    }
+
+    /// Zweimal schnell auf „Löschen“ getippt: Der zweite Tipp trifft nichts mehr, und „Rückgängig“ holt genau eine zurück.
+    func testSecondTapOnDeleteIsHarmless() throws {
+        let context = container.mainContext, s = abholung(), r = ReturnCase(title: "Schuhe"), nav = AppNav()
+        context.insert(s)
+        context.insert(r)
+        try context.save()
+        nav.loeschen(s, in: context)
+        let angebot = nav.undo?.id
+        nav.loeschen(s, in: context)
+        XCTAssertEqual(nav.undo?.id, angebot, "kein zweites Angebot")
+        nav.zuruecknehmen()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Shipment>()), 1)
+        nav.loeschen(r, in: context)
+        nav.loeschen(r, in: context)
+        nav.zuruecknehmen()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ReturnCase>()), 1)
+    }
+
+    /// Auch bei offener App erscheint die Erinnerung.
+    func testRemindersShowWhileTheAppIsOpen() {
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate is AlertPresenter)
     }
 }

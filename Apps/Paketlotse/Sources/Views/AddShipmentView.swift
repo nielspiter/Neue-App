@@ -349,7 +349,8 @@ struct AddShipmentView: View {
     }
 
     private func save() {
-        guard let c = chosen else { return }
+        // Ein zweiter Tipp, während das Blatt schließt, legt nicht noch eine an.
+        guard !gesichert, let c = chosen else { return }
         let s = Shipment(number: number, carrierID: c.id, title: title.trimmingCharacters(in: .whitespacesAndNewlines))
         context.insert(s)
         guard context.sichern(meldet: false) else { return nichtGesichert = true }

@@ -4,11 +4,23 @@ import UIKit
 import UserNotifications
 import PhotoCore
 
+/// Zeigt eine Erinnerung auch, wenn die App gerade offen ist. Ohne das verschluckt iOS sie.
+final class AlertPresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = AlertPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+}
+
 @main
 struct PaketlotseApp: App {
     @State private var core = Kasse.dienste(CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+
+    init() { UNUserNotificationCenter.current().delegate = AlertPresenter.shared }
 
     var body: some Scene {
         WindowGroup {
@@ -262,6 +274,8 @@ final class AppNav {
 
     /// Löschen fragt nicht nach, es lässt sich zehn Sekunden lang zurücknehmen.
     func loeschen(_ r: ReturnCase, in context: ModelContext) {
+        // Ein zweiter Tipp, während das Blatt schließt, trifft eine schon gelöschte.
+        guard r.modelContext != nil else { return }
         let kopie = RetourenKopie(r), name = r.title, id = r.uuid
         context.delete(r)
         guard sichern(context) else { return }
@@ -318,6 +332,8 @@ final class AppNav {
     }
 
     func loeschen(_ s: Shipment, in context: ModelContext) {
+        // Ein zweiter Tipp, während die Seite schließt, trifft eine schon gelöschte.
+        guard s.modelContext != nil else { return }
         let kopie = SendungKopie(s), name = s.displayTitle, id = s.uuid
         context.delete(s)
         guard sichern(context) else { return }

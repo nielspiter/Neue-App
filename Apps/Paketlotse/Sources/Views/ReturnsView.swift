@@ -269,6 +269,8 @@ struct ReturnEditor: View {
     @State private var loaded = false
     @State private var form = PaketForm(.breit)
     @State private var nichtGesichert = false
+    /// Gespeichert oder gelöscht, das Blatt schließt gerade: Ein zweiter Tipp gilt nicht mehr.
+    @State private var fertig = false
 
     private enum Foto { static var betrag: String? { UserDefaults.standard.string(forKey: "shotAmount") } }
 
@@ -306,7 +308,8 @@ struct ReturnEditor: View {
 
     /// Ohne Nachfrage: Auf „Retouren“ steht danach zehn Sekunden „Rückgängig“.
     private func loeschen() {
-        guard let r = existing else { return }
+        guard !fertig, let r = existing else { return }
+        fertig = true
         dismiss()
         nav.loeschen(r, in: context)
     }
@@ -387,6 +390,7 @@ struct ReturnEditor: View {
     }
 
     private func save() {
+        guard !fertig else { return }
         let r = existing ?? ReturnCase(title: title)
         r.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         r.shop = shop.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -401,6 +405,7 @@ struct ReturnEditor: View {
         guard context.sichern(meldet: false) else { return nichtGesichert = true }
         // Ein älteres „Rückgängig“ dieser Retoure überschriebe die neuen Angaben.
         nav.vergessen(r.uuid)
+        fertig = true
         Haptics.success()
         dismiss()
     }
