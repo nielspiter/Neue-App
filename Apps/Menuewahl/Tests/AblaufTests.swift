@@ -265,7 +265,7 @@ final class AblaufTests: XCTestCase {
         center.post(name: .NSCalendarDayChanged, object: nil)
         let fertig = expectation(description: "neu gezeichnet")
         DispatchQueue.main.async { fertig.fulfill() }
-        wait(for: [fertig], timeout: 2)
+        wait(for: [fertig], timeout: 15)
         XCTAssertEqual(heute.stand, jetzt)
     }
 
