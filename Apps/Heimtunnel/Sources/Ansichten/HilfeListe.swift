@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Neue Gestaltung (`LookVariant.bold`) von zwei Lagen auf „Unterwegs“: noch kein Zuhause eingerichtet, und das Zuhause antwortet nicht.
-// Hier stehen die Schritte und ihre Zeichnung; zusammengesetzt wird die Seite in `StartAnsicht`.
+// Hier stehen die Schritte und ihre Zeichnung; zusammengesetzt wird die Seite in `StartAnsicht`, das Bild darin ist `RaumSzene`.
 
 /// Ein Schritt mit Titel und kurzem Satz, als Schlüssel; `wert` steht statt des Satzes da oder wird in ihn eingesetzt.
 struct HilfePunkt: Equatable, Identifiable {
@@ -20,24 +20,24 @@ struct HilfePunkt: Equatable, Identifiable {
     }
 }
 
-/// Neue Gestaltung: die rote Fläche unter dem Titel, als Schlüssel.
-struct StartWarnung: Equatable {
-    let kopfKey: String
-    let satzKeys: [String]
-}
-
 @MainActor
 enum StartHilfe {
     /// Ohne Tunnel und ohne Störung in einem WLAN ohne Kennwort oder mit alter Verschlüsselung. Bei jeder Störung sagt es `Schutzlage`.
     /// „Wenn der Tunnel steht“ nur, wo er auch das Internet trägt; „noch nicht“, wenn er gleich von selbst kommt.
-    static func warnung(_ lage: StartLage) -> StartWarnung? {
-        guard lage.hatZuhause, lage.art == .offen, lage.zustand != .trennt, lage.schutz == nil else { return nil }
+    /// Der letzte Satz ist der Rat und steht kräftiger da. Was mit dem WLAN ist, steht am gezeichneten Raum (`RaumLage.schildKey`).
+    static func warnung(_ lage: StartLage) -> [String] {
+        guard lage.hatZuhause, lage.art == .offen, lage.zustand != .trennt, lage.schutz == nil else { return [] }
         let rat: String = lage.startetVonSelbst || lage.nurHeimnetz ? "check.advice.notyet" : "check.advice.bank"
         switch lage.befund?.sicherheit {
-        case .offen: return StartWarnung(kopfKey: "check.val.open", satzKeys: ["start.warn.open", rat])
-        case .wep: return StartWarnung(kopfKey: "check.val.weak", satzKeys: [rat])
-        case .wpaPersonal, .wpaEnterprise, .keinWLAN, .unbekannt, nil: return nil
+        case .offen: return ["start.warn.open", rat]
+        case .wep: return [rat]
+        case .wpaPersonal, .wpaEnterprise, .keinWLAN, .unbekannt, nil: return []
         }
+    }
+
+    /// „Noch ungeschützt“, wo der Tunnel das ändert. Führt er nur ins Heimnetz, bleibt es beim Namen der Lage.
+    static func titelKey(_ lage: StartLage) -> String {
+        lage.titelKey == "start.title.open" && !lage.nurHeimnetz ? "start.title.unsafe" : lage.titelKey
     }
 
     /// Vor dem ersten Einrichten: was der Weg nach Hause braucht.

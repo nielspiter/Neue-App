@@ -550,6 +550,6 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "start.warn.open" = "Wat niet versleuteld is, kunnen anderen hier meelezen.";
-"route.role.device" = "Apparaat";
-"route.role.net" = "Netwerk";
 "homes.details" = "Details";
+"start.title.unsafe" = "Nog onbeveiligd";
+"start.auto.line" = "Autobeveiliging aan, start zo vanzelf";

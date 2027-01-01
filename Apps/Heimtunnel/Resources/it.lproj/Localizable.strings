@@ -550,6 +550,6 @@
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
 "start.warn.open" = "Ciò che non è cifrato qui può essere letto da altri.";
-"route.role.device" = "Dispositivo";
-"route.role.net" = "Rete";
 "homes.details" = "Dettagli";
+"start.title.unsafe" = "Non ancora protetto";
+"start.auto.line" = "Protezione automatica: parte da sola tra poco";

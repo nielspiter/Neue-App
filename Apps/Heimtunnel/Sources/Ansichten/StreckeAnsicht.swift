@@ -15,10 +15,6 @@ struct StreckeAnsicht: View {
     var tuerOffen = false
     /// iPhone, WLAN und Ziel unter der Röhre.
     var mitNamen = true
-    /// Neue Gestaltung (`LookVariant.bold`): Ohne Tunnel ist die Röhre nur grau vorgezeichnet, und die Daten laufen bis zum gezeichneten Netz.
-    var neu = false
-    /// Neue Gestaltung: Über den Namen steht, was sie sind: Gerät, WLAN, Ziel.
-    var mitRollen = false
     /// Tipp auf den Namen des Ziels. Fehlt er, fehlt auch der Pfeil.
     var zumZiel: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
@@ -75,15 +71,17 @@ struct StreckeAnsicht: View {
     private func bild(phase: Double?) -> some View {
         ZStack {
             TunnelBild(art: art, masse: groesse.masse, zeit: art == .steht ? 1 : 0, deckel: art.hatDeckel ? 1 : 0, phase: phase,
-                       rand: wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise, schmal: nurHeimnetz, mitHaus: zuhauseName != nil, tuerOffen: tuerOffen,
-                       netz: neu ? NetzBild.von(befund) : nil)
+                       rand: wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise, schmal: nurHeimnetz, mitHaus: zuhauseName != nil, tuerOffen: tuerOffen)
                 .id(wenigBewegung ? "\(art)" : "bewegt")
                 .transition(.opacity)
         }
     }
 
-    private var vorleseText: String {
-        let ziel = zuhauseName ?? T("route.home")
+    private var vorleseText: String { Self.vorlesen(art, ziel: zuhauseName, befund: befund, nurHeimnetz: nurHeimnetz) }
+
+    /// Was VoiceOver statt des Bilds sagt, in beiden Gestaltungen dasselbe.
+    static func vorlesen(_ art: RoehrenArt, ziel name: String?, befund: WLANBefund?, nurHeimnetz: Bool) -> String {
+        let ziel = name ?? T("route.home")
         switch art {
         case .tuer: return T("route.a11y.door", befund?.name ?? T("route.network"))
         case .steht: return nurHeimnetz ? T("start.sentence.homeonly", ziel) : T("route.a11y.on", ziel)
@@ -99,21 +97,15 @@ struct StreckeAnsicht: View {
     /// Name des WLANs, sonst was es ist: „WLAN“, „Mobilfunk“, „Kabel“, „Kein Netz“.
     private var ortName: String { befund?.name ?? T(befund?.netzKey ?? "route.network") }
 
-    /// Was der mittlere Name ist. Heißt er schon „WLAN“ oder „Mobilfunk“, steht darüber „Netz“.
-    private var ortRolle: String { T(befund?.name == nil ? "route.role.net" : "route.network") }
-
     private var namen: some View {
         let ziel = zuhauseName ?? T("route.home")
-        let rolleSchrift = HTRolle.stunde.schrift(platz, gross: false, faktor: faktor)
-        let rollen: NamenRollen? = mitRollen
-            ? NamenRollen(telefon: T("route.role.device"), ort: ortRolle, ziel: T("start.target.yours"), punkt: rolleSchrift.punkt) : nil
         let schrift = HTRolle.name.schrift(platz, gross: false, faktor: faktor)
         let plan = NamenPlan.von(telefon: T("route.phone"), ort: ortName, ziel: ziel, breite: platz.zeile, pfeil: zumZiel == nil ? 0 : NamenReihe.pfeil,
-                                 punkt: schrift.punkt, rollen: rollen)
+                                 punkt: schrift.punkt)
         return NamenReihe(mitTelefon: plan.mitTelefon, zeilenHoehe: schrift.hoehe) {
-            if plan.mitTelefon { NamenWort(zeilen: [T("route.phone")], seite: .leading, leise: !mitRollen, rolle: rollen?.telefon) }
-            NamenWort(zeilen: plan.ort, seite: plan.mitTelefon ? .center : .leading, rolle: rollen?.ort)
-            NamenWort(zeilen: plan.ziel, seite: .trailing, rolle: rollen?.ziel)
+            if plan.mitTelefon { NamenWort(zeilen: [T("route.phone")], seite: .leading, leise: true) }
+            NamenWort(zeilen: plan.ort, seite: plan.mitTelefon ? .center : .leading)
+            NamenWort(zeilen: plan.ziel, seite: .trailing)
             if zumZiel != nil {
                 Zeichen(art: .rechts, groesse: 12, strich: 2.2, farbe: HTStyle.Farbe.leise, zu: .name)
             }
@@ -124,7 +116,7 @@ struct StreckeAnsicht: View {
                 // Die ganze rechte Spalte führt zu „Zuhause“.
                 Button(action: zumZiel) {
                     Color.clear
-                        .frame(width: 140, height: HTStyle.Mass.minZiel + (mitRollen ? rolleSchrift.hoehe : 0))
+                        .frame(width: 140, height: HTStyle.Mass.minZiel)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -147,9 +139,9 @@ struct StreckeAnsicht: View {
 
     private func wegText(_ ziel: String, pfeil: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(mitRollen ? Self.wegMitRollen(rolle: ortRolle, ort: ortName, ziel: T("start.sub.target", ziel.unterRoehre)) : Self.weg(von: ortName, nach: ziel))
+            Text(Self.weg(von: ortName, nach: ziel))
                 .ht(.name, HTStyle.Farbe.text)
-                .lineLimit(mitRollen ? 4 : 3)
+                .lineLimit(3)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -161,34 +153,6 @@ struct StreckeAnsicht: View {
 
     /// Der Pfeil hängt am Ziel: Bricht die Zeile um, steht er vor dem zweiten Namen.
     static func weg(von ort: String, nach ziel: String) -> String { ort.unterRoehre + " →\u{00A0}" + ziel.unterRoehre }
-
-    /// „WLAN: Café Hawelka“ und darunter „Ziel: FRITZ!Box Wien“.
-    static func wegMitRollen(rolle: String, ort: String, ziel: String) -> String { rolle + ": " + ort.unterRoehre + "\n" + ziel }
-}
-
-/// Neue Gestaltung: was die drei Namen unter der Röhre sind, und die Größe dieser kleinen Wörter.
-struct NamenRollen: Equatable {
-    let telefon: String
-    let ort: String
-    let ziel: String
-    let punkt: CGFloat
-
-    func breite(_ wort: String) -> CGFloat { HTMessung.breite(wort, punkt: punkt, gewicht: .regular) + 1 }
-}
-
-/// Neue Gestaltung: das Netz, in dem das iPhone gerade ist, als Zeichen in der Mitte des Wegs.
-enum NetzBild: Equatable {
-    case wlan, mobilfunk, anderes, keines
-
-    static func von(_ b: WLANBefund?) -> NetzBild {
-        guard let b else { return .wlan }
-        guard b.sicherheit == .keinWLAN else { return .wlan }
-        switch b.netz {
-        case .kabel: return .anderes
-        case .keines: return .keines
-        case .mobilfunk, .wlan, nil: return .mobilfunk
-        }
-    }
 }
 
 /// Namen in höchstens zwei Zeilen, überall nach derselben Regel: Umbruch am Leerzeichen, in einem langen Namen nach „-“ und „_“, nie mitten im
@@ -254,20 +218,16 @@ struct NamenPlan: Equatable {
     let ort: [String]
     let ziel: [String]
 
-    static func von(telefon: String, ort: String, ziel: String, breite: CGFloat, pfeil: CGFloat, punkt: CGFloat,
-                    rollen: NamenRollen? = nil) -> NamenPlan {
+    static func von(telefon: String, ort: String, ziel: String, breite: CGFloat, pfeil: CGFloat, punkt: CGFloat) -> NamenPlan {
         let wort = HTMessung.laengstesWort(ziel, punkt: punkt, gewicht: .semibold) + 1
         var rechtsZeilen = NamenZeilen.von(ziel, weite: NamenReihe.zielPlatz(breite: breite, pfeil: pfeil, wort: wort), punkt: punkt)
         // Bevor am Ziel etwas fehlt, bekommt es die halbe Breite.
         if !NamenZeilen.istGanz(rechtsZeilen, ziel) { rechtsZeilen = NamenZeilen.von(ziel, weite: breite / 2 - pfeil, punkt: punkt) }
-        let zielName: CGFloat = rechtsZeilen.map { NamenZeilen.breite($0, punkt) }.max() ?? 0
-        let zielBreite: CGFloat = max(zielName, rollen.map { $0.breite($0.ziel) } ?? 0)
-        let telefonBreite: CGFloat = max(NamenZeilen.breite(telefon, punkt), rollen.map { $0.breite($0.telefon) } ?? 0)
-        let ortRolle: CGFloat = rollen.map { $0.breite($0.ort) } ?? 0
+        let zielBreite = rechtsZeilen.map { NamenZeilen.breite($0, punkt) }.max() ?? 0
         let rechts = breite - pfeil - zielBreite - NamenReihe.abstand
-        let links = telefonBreite + NamenReihe.abstand
+        let links = NamenZeilen.breite(telefon, punkt) + NamenReihe.abstand
         let mitte = NamenZeilen.von(ort, weite: NamenReihe.mitte(breite: breite, links: links, rechts: rechts, eine: breite), punkt: punkt)
-        if NamenZeilen.istGanz(mitte, ort), ortRolle <= max(0, rechts - links) || rollen == nil { return NamenPlan(mitTelefon: true, ort: mitte, ziel: rechtsZeilen) }
+        if NamenZeilen.istGanz(mitte, ort) { return NamenPlan(mitTelefon: true, ort: mitte, ziel: rechtsZeilen) }
         return NamenPlan(mitTelefon: false, ort: NamenZeilen.von(ort, weite: rechts, punkt: punkt), ziel: rechtsZeilen)
     }
 }
@@ -277,29 +237,8 @@ struct NamenWort: View {
     let zeilen: [String]
     let seite: TextAlignment
     var leise = false
-    /// Kleines Wort darüber: „Gerät“, „WLAN“, „Dein Ziel“.
-    var rolle: String?
 
     var body: some View {
-        if let rolle {
-            VStack(alignment: ausrichtung, spacing: 0) {
-                Text(rolle).ht(.stunde, HTStyle.Farbe.leise).fixedSize()
-                name
-            }
-        } else {
-            name
-        }
-    }
-
-    private var ausrichtung: HorizontalAlignment {
-        switch seite {
-        case .leading: return .leading
-        case .center: return .center
-        case .trailing: return .trailing
-        }
-    }
-
-    private var name: some View {
         Text(zeilen.joined(separator: "\n"))
             .fontWeight(leise ? .regular : nil)
             .ht(.name, leise ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
@@ -489,10 +428,6 @@ struct TunnelMasse: Equatable {
     /// Mitte des ersten und letzten Punkts: 12 pt Luft zu jeder Öffnung.
     var ersterPunkt: CGFloat { links + halbBreit + 12 + punkt }
     func letzterPunkt(_ breite: CGFloat) -> CGFloat { breite - ersterPunkt }
-    /// Neue Gestaltung: Breite des Netz-Zeichens in der Mitte, Mitte des letzten Punkts davor (8 pt Luft) und wie viele Punkte dorthin passen.
-    var netz: CGFloat { haus * 0.8 }
-    func netzPunkt(_ loch: CGFloat) -> CGFloat { loch - netz / 2 - 8 - punkt }
-    func netzPunkte(_ loch: CGFloat) -> Int { min(3, max(0, Int((netzPunkt(loch) - ersterPunkt) / (2 * punkt + 5))) + 1) }
     /// Geschlossene Tür mitten im Weg.
     var tuerBreite: CGFloat { halbBreit * 1.15 }
     /// Halbe Lücke des abgerissenen Tunnels.
@@ -670,8 +605,6 @@ struct TunnelBild: View, Animatable {
     let schmal: Bool
     let mitHaus: Bool
     var tuerOffen = false
-    /// Neue Gestaltung: Zeichen des Netzes in der Mitte. nil: die bisherige Zeichnung mit der undichten Röhre.
-    var netz: NetzBild?
     @Environment(\.htGrund) private var grund
 
     static let dauer = 1.3
@@ -710,10 +643,9 @@ struct TunnelBild: View, Animatable {
 
         switch art {
         case .offen:
-            // Neu: Der Tunnel ist nur grau vorgezeichnet, denn es gibt ihn noch nicht.
-            if netz == nil { offeneWand(s, links, rechts, loch) } else { s.wand(links, rechts, fern, s.gestrichelt) }
-            linkeFarbe = netz == nil ? rand : fern
-            rechteFarbe = linkeFarbe
+            offeneWand(s, links, rechts, loch)
+            linkeFarbe = rand
+            rechteFarbe = rand
             linkerStil = s.gestrichelt
             rechterStil = s.gestrichelt
         case .baut:
@@ -774,11 +706,7 @@ struct TunnelBild: View, Animatable {
 
         s.oeffnung(links, linkeFarbe, linkerStil)
         if rechtsOffen { s.oeffnung(rechts, rechteFarbe, rechterStil, schein: licht) }
-        if art == .offen, let netz {
-            bisZumNetz(s, loch, netz)
-        } else if art == .offen || art == .unterbrochen {
-            entweichen(s, loch)
-        }
+        if art == .offen || art == .unterbrochen { entweichen(s, loch) }
         if art == .still { stau(s, loch) }
         s.telefon(links)
         s.haus(rechts, grau: grau, licht: licht)
@@ -791,53 +719,6 @@ struct TunnelBild: View, Animatable {
         s.linie(links, s.unten, rechts, s.unten, rand, s.gestrichelt)
         for q in [CGFloat(-1), 1] {
             s.linie(loch + q * m.riss, s.oben, loch + q * (m.riss - m.kante), s.oben - m.kante * 1.6, rand, rund)
-        }
-    }
-
-    /// Neue Gestaltung ohne Tunnel: Punkte laufen vom iPhone bis zum Netz und enden dort. Nach Hause führt noch nichts.
-    private func bisZumNetz(_ s: RoehrenStift, _ loch: CGFloat, _ netz: NetzBild) {
-        let m = masse
-        guard netz != .keines else { return }
-        netzZeichen(s, CGPoint(x: loch, y: m.mitte), m.netz, netz)
-        let von: CGFloat = m.ersterPunkt
-        let weg: CGFloat = m.netzPunkt(loch) - von
-        let zahl = m.netzPunkte(loch)
-        for i in 0..<zahl {
-            if let phase {
-                let t = (phase * 2 + Double(i) / Double(zahl)).truncatingRemainder(dividingBy: 1)
-                // Am Anfang und am Ende blenden sie: Kein Punkt springt.
-                s.punkt(von + weg * CGFloat(t), m.mitte, rand, min(1, min(t, 1 - t) * 6))
-            } else {
-                let t: CGFloat = zahl == 1 ? 0.5 : CGFloat(i) / CGFloat(zahl - 1)
-                s.punkt(von + weg * t, m.mitte, rand)
-            }
-        }
-    }
-
-    /// WLAN als Bögen, Mobilfunk als Balken, alles andere als Ring; so breit wie `weite`.
-    private func netzZeichen(_ s: RoehrenStift, _ mitte: CGPoint, _ weite: CGFloat, _ netz: NetzBild) {
-        let stil = StrokeStyle(lineWidth: max(2, weite * 0.085), lineCap: .round)
-        switch netz {
-        case .wlan:
-            let fuss = CGPoint(x: mitte.x, y: mitte.y + weite * 0.32)
-            for r in [weite * 0.3, weite * 0.5, weite * 0.7] {
-                var bogen = Path()
-                bogen.addArc(center: fuss, radius: r, startAngle: .degrees(225), endAngle: .degrees(315), clockwise: false)
-                s.ctx.stroke(bogen, with: .color(rand), style: stil)
-            }
-            let k = weite * 0.075
-            s.ctx.fill(Path(ellipseIn: CGRect(x: fuss.x - k, y: fuss.y - k, width: 2 * k, height: 2 * k)), with: .color(rand))
-        case .mobilfunk:
-            let unten = mitte.y + weite * 0.3
-            for i in 0..<4 {
-                let x = mitte.x + (CGFloat(i) - 1.5) * weite * 0.22
-                s.linie(x, unten, x, unten - weite * (0.12 + 0.16 * CGFloat(i)), rand, stil)
-            }
-        case .anderes:
-            let r = weite * 0.25
-            s.ctx.stroke(Path(ellipseIn: CGRect(x: mitte.x - r, y: mitte.y - r, width: 2 * r, height: 2 * r)), with: .color(rand), style: stil)
-        case .keines:
-            break
         }
     }
 

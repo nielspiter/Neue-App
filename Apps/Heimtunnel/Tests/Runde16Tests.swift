@@ -77,45 +77,100 @@ final class Runde16Tests: XCTestCase {
         func lage(_ b: WLANBefund?, _ z: TunnelZustand = .aus, auto: TunnelBedienung.AutoStand = .aus, fehler: String? = nil) -> StartLage {
             StartLage(zustand: z, fehlerKey: fehler, befund: b, auto: auto)
         }
-        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen)))?.satzKeys, ["start.warn.open", "check.advice.bank"])
-        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen), auto: .startetGleich))?.satzKeys, ["start.warn.open", "check.advice.notyet"])
-        XCTAssertEqual(StartHilfe.warnung(lage(befund(.wep)))?.kopfKey, "check.val.weak")
-        for z in [TunnelZustand.verbindet, .verbunden, .trennt] { XCTAssertNil(StartHilfe.warnung(lage(befund(.offen), z))) }
-        XCTAssertNil(StartHilfe.warnung(lage(befund(.wpaPersonal))))
-        XCTAssertNil(StartHilfe.warnung(lage(nil)))
-        XCTAssertNil(StartHilfe.warnung(lage(befund(.offen), fehler: "error.other")), "Bei einer Störung sagt es die Schutzlage")
-        XCTAssertNil(StartHilfe.warnung(lage(befund(.offen, anmeldeseite: .vermutet))), "Die Anmeldeseite geht vor")
-        for key in ["start.warn.open", "check.advice.bank", "check.advice.notyet", "check.val.open", "check.val.weak", "route.role.device",
-                    "route.role.net", "homes.details"] {
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen))), ["start.warn.open", "check.advice.bank"])
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen), auto: .startetGleich)), ["start.warn.open", "check.advice.notyet"])
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.wep))), ["check.advice.bank"])
+        for z in [TunnelZustand.verbindet, .verbunden, .trennt] { XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen), z)), []) }
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.wpaPersonal))), [])
+        XCTAssertEqual(StartHilfe.warnung(lage(nil)), [])
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen), fehler: "error.other")), [], "Bei einer Störung sagt es die Schutzlage")
+        XCTAssertEqual(StartHilfe.warnung(lage(befund(.offen, anmeldeseite: .vermutet))), [], "Die Anmeldeseite geht vor")
+        for key in ["start.warn.open", "check.advice.bank", "check.advice.notyet", "check.val.open", "check.val.weak", "start.title.unsafe",
+                    "start.auto.line", "homes.details"] {
             XCTAssertNotEqual(T(key), key)
         }
     }
 
-    func testPunkteEndenVorDemNetz() {
-        let paare: [(RoehrenGroesse, CGFloat)] = [(.sehrGross, 380), (.gross, 335), (.halbgross, 335), (.mittel, 335), (.kompakt, 335), (.klein, 280), (.winzig, 280)]
-        for (groesse, breite) in paare {
-            let m = groesse.masse
-            XCTAssertGreaterThanOrEqual(m.netzPunkt(breite / 2), m.ersterPunkt, "\(groesse)")
-            XCTAssertTrue((1...3).contains(m.netzPunkte(breite / 2)))
-        }
-        XCTAssertEqual(NetzBild.von(nil), .wlan)
-        XCTAssertEqual(NetzBild.von(befund(.offen)), .wlan)
-        XCTAssertEqual(NetzBild.von(befund(.keinWLAN)), .mobilfunk)
+    // MARK: Der Raum mit der Röhre
+
+    private func lage(_ z: TunnelZustand, _ b: WLANBefund?, fehler: String? = nil, unterbrochen: Bool = false, belegt: Bool = false, heim: Bool = false,
+                      bremse: Bool = false, netzDa: Bool = true, auto: TunnelBedienung.AutoStand = .aus) -> StartLage {
+        StartLage(zustand: z, unterbrochen: unterbrochen, fehlerKey: fehler, nurHeimnetz: heim, belegt: belegt, notbremse: bremse, netzDa: netzDa,
+                  befund: b, auto: auto)
     }
 
-    func testRollenStossenNichtAneinander() {
-        for breite in [CGFloat(280), 335, 353] {
-            for woerter in [("Gerät", "WLAN", "Dein Ziel"), ("Urządzenie", "Wi-Fi", "Twój cel"), ("Dispositivo", "Rete", "La tua destinazione")] {
-                let rollen = NamenRollen(telefon: woerter.0, ort: woerter.1, ziel: woerter.2, punkt: 13)
-                for ort in ["A", "Café Hawelka", "Hotel-Gastzugang_2024"] {
-                    let p = NamenPlan.von(telefon: "iPhone", ort: ort, ziel: "FRITZ!Box Wien", breite: breite, pfeil: 12, punkt: 15, rollen: rollen)
-                    let links: CGFloat = p.mitTelefon ? max(NamenZeilen.breite("iPhone", 15), rollen.breite(rollen.telefon)) + 12 : 0
-                    let ortName: CGFloat = p.ort.map { NamenZeilen.breite($0, 15) }.max() ?? 0
-                    let zielName: CGFloat = p.ziel.map { NamenZeilen.breite($0, 15) }.max() ?? 0
-                    let mitte: CGFloat = max(ortName, rollen.breite(rollen.ort))
-                    let rechts: CGFloat = max(zielName, rollen.breite(rollen.ziel)) + 12
-                    XCTAssertLessThanOrEqual(links + mitte + 12 + rechts, breite + 1, "\(breite) \(ort) \(woerter)")
+    func testRaumIstNurRotWoDatenOffenSind() {
+        let offen = RaumLage.von(lage(.aus, befund(.offen)))
+        XCTAssertEqual(offen, RaumLage(art: .offen, gefahr: true, zeichen: .schlossOffen, schmal: false))
+        XCTAssertTrue(offen.offeneDaten)
+        XCTAssertTrue(RaumLage.von(lage(.aus, befund(.wep))).gefahr)
+        let baut = RaumLage.von(lage(.verbindet, befund(.offen)))
+        XCTAssertTrue(baut.gefahr, "Noch steht kein Tunnel")
+        XCTAssertFalse(baut.offeneDaten)
+        for sicher in [befund(.wpaPersonal), befund(.keinWLAN), nil] as [WLANBefund?] {
+            let bild = RaumLage.von(lage(.aus, sicher))
+            XCTAssertFalse(bild.gefahr)
+            XCTAssertFalse(bild.bewegt)
+            XCTAssertEqual(bild.zeichen, .netz(NetzBild.von(sicher)), "Ohne Tunnel nie ein geschlossenes Schloss")
+        }
+        let gebremst = RaumLage.von(lage(.verbindet, befund(.offen), unterbrochen: true, bremse: true, auto: .versucht))
+        XCTAssertEqual(gebremst, RaumLage(art: .gesperrt, gefahr: false, zeichen: .pause, schmal: false))
+        XCTAssertTrue(RaumLage.von(lage(.verbindet, befund(.offen), unterbrochen: true)).offeneDaten)
+        let ohneNetz = RaumLage.von(lage(.verbindet, befund(.offen), unterbrochen: true, netzDa: false))
+        XCTAssertFalse(ohneNetz.gefahr)
+        XCTAssertEqual(ohneNetz.zeichen, .netz(.keines))
+        XCTAssertTrue(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).offeneDaten)
+    }
+
+    func testSchlossIstNurZuWennAllesBelegtIst() {
+        XCTAssertEqual(RaumLage.von(lage(.verbunden, befund(.offen), belegt: true)).zeichen, .schlossZu)
+        XCTAssertEqual(RaumLage.von(lage(.verbunden, befund(.offen))).zeichen, .haken)
+        let heim = RaumLage.von(lage(.verbunden, befund(.offen), heim: true))
+        XCTAssertEqual(heim, RaumLage(art: .steht, gefahr: true, zeichen: .schlossOffen, schmal: true), "Das Internet läuft daneben offen")
+        XCTAssertEqual(RaumLage.von(lage(.verbunden, befund(.wpaPersonal), heim: true)).zeichen, .netz(.wlan))
+    }
+
+    func testSchildSagtNichtsDoppelt() {
+        XCTAssertEqual(RaumLage.schildKey(nil, zustandsZeile: false), "check.start")
+        XCTAssertEqual(RaumLage.schildKey(befund(.offen), zustandsZeile: false), "check.val.open")
+        XCTAssertEqual(RaumLage.schildKey(befund(.wep), zustandsZeile: false), "check.val.weak")
+        XCTAssertEqual(RaumLage.schildKey(befund(.offen), zustandsZeile: true), "start.check.view")
+        XCTAssertEqual(RaumLage.schildKey(befund(.wpaPersonal), zustandsZeile: false), "start.check.view")
+        XCTAssertEqual(StartHilfe.titelKey(lage(.aus, befund(.offen))), "start.title.unsafe")
+        XCTAssertEqual(StartHilfe.titelKey(lage(.aus, befund(.offen), heim: true)), "start.title.open")
+        XCTAssertEqual(StartHilfe.titelKey(lage(.aus, befund(.wep))), "start.title.weak")
+    }
+
+    /// iPhone und Öffnung stehen im Raum, der Körper reicht hinaus, und kein Punkt berührt Wand, Röhre oder Namen.
+    func testBildPasstInJederGroesse() {
+        for breite in [CGFloat(280), 335, 353, 362, 400] {
+            for hoehe in [CGFloat(112), 130, 150, 200, 292, 360] {
+                for halb in [CGFloat(0), 24, 54, RaumMasse.zielWeite(breite) / 2] {
+                    let m = RaumMasse(breite: breite, hoehe: hoehe, hochstens: breite < 340 ? 82 : 118, zielHalb: halb)
+                    let wo = "\(breite) × \(hoehe), \(halb)"
+                    XCTAssertGreaterThan(m.telefonX - m.telefon.width / 2, 12, wo)
+                    XCTAssertGreaterThan(m.links - m.halbBreit - m.telefonX - m.telefon.width / 2, 12, wo)
+                    XCTAssertLessThan(m.links + m.halbBreit, m.wand - 8, wo)
+                    XCTAssertGreaterThan(m.rechts - m.halbBreit, m.wand + m.halbBreit, "Draußen ist die Röhre zu sehen: \(wo)")
+                    XCTAssertLessThanOrEqual(m.rechts + m.halbBreit + 1.5, breite + 0.01, wo)
+                    XCTAssertGreaterThanOrEqual(m.telefonOben, 20, wo)
+                    for strahl in -1...1 {
+                        let p = m.strahl(strahl, CGFloat(m.reihen - 1))
+                        XCTAssertGreaterThanOrEqual(p.x - m.punkt, 3, wo)
+                        XCTAssertGreaterThanOrEqual(p.y - m.punkt, 0, wo)
+                        XCTAssertLessThan(p.x + m.punkt, m.links, wo)
+                    }
                 }
+            }
+        }
+    }
+
+    func testKeinWortBrichtImBild() {
+        for text in ["offen, kein Kennwort", "alte Verschlüsselung", "ouvert, sans mot de passe", "aberto, sem palavra-passe"] {
+            for breite in [CGFloat(280), 335, 353] {
+                let weite = RaumMasse.ortWeite(breite) - RaumMasse.pfeil - 2
+                let punkt = RaumSchrift.passend(text, punkt: 20, weite: weite, gewicht: .regular)
+                XCTAssertLessThanOrEqual(HTMessung.laengstesWort(text, punkt: punkt, gewicht: .regular), weite, "\(text) \(breite)")
             }
         }
     }

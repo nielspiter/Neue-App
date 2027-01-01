@@ -38,14 +38,14 @@ struct StartAnsicht: View {
 
     private func seite(_ platz: HTPlatz, hoehe: CGFloat) -> some View {
         NavigationStack {
-            HTSeite(fuellt: gross) {
+            HTSeite(fuellt: gross || istNeu) {
                 if let neu = neueLage {
                     neuerInhalt(neu, platz)
                 } else {
                     inhalt(platz, luft: Self.luftUeber(platz, hoehe: hoehe, mass: mass))
                 }
             } fuss: {
-                if let neu = neueLage {
+                if let neu = neueLage, neu != .haupt {
                     neuerFuss(neu, platz)
                 } else {
                     unten(platz)
@@ -120,50 +120,33 @@ struct StartAnsicht: View {
 
     private var istNeu: Bool { LookVariant.shown(gestaltung) == .bold }
 
-    /// Neue Gestaltung: Warnung in einem Netz, in dem gerade nichts schützt. Sonst nil, auch in der bisherigen.
-    private var warnung: StartWarnung? { istNeu ? StartHilfe.warnung(lage) : nil }
-
-    /// Was los ist, warum es zählt und was jetzt zu lassen ist, als eine Fläche. Rot ist hier Fläche: Es gibt nichts Wichtigeres auf der Seite.
-    private func warnBlock(_ w: StartWarnung) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T(w.kopfKey).grossAmAnfang.fest)
-                .ht(.zeileStark, HTStyle.Farbe.aufAkzent)
-            Text(w.satzKeys.map { T($0) }.joined(separator: " ").fest)
-                .ht(.zusatz, HTStyle.Farbe.aufAkzent)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(HTStyle.Farbe.schlecht)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Neue Gestaltung (`LookVariant.bold`): erster Start und „Zuhause antwortet nicht“
+    // MARK: Neue Gestaltung (`LookVariant.bold`): der Raum mit der Röhre, erster Start und „Zuhause antwortet nicht“
 
     private enum NeueLage: Equatable {
+        case haupt
         case ersterStart
         case keineAntwort(HomeTunnel)
     }
 
     private var neueLage: NeueLage? {
-        guard istNeu, !tunnel.fragtNachBescheid else { return nil }
+        guard istNeu else { return nil }
+        guard !tunnel.fragtNachBescheid else { return .haupt }
         guard let home = daten.aktivesZuhause else {
-            return tunnel.zustand == .aus || tunnel.zustand == .nichtEingerichtet ? .ersterStart : nil
+            return tunnel.zustand == .aus || tunnel.zustand == .nichtEingerichtet ? .ersterStart : .haupt
         }
-        return StartHilfe.zeigtKeineAntwort(lage) ? .keineAntwort(home) : nil
+        return StartHilfe.zeigtKeineAntwort(lage) ? .keineAntwort(home) : .haupt
     }
 
     @ViewBuilder
     private func neuerInhalt(_ neu: NeueLage, _ platz: HTPlatz) -> some View {
         switch neu {
+        case .haupt:
+            hauptSeite(platz)
         case .ersterStart:
-            neueSeite(platz, titel: T("first.title"), schutz: StartHilfe.schutzOhneZuhause(daten.letzterBefund), saetze: [], art: .offen,
+            neueSeite(platz, titel: T("first.title"), schutz: StartHilfe.schutzOhneZuhause(daten.letzterBefund), saetze: [],
                       punkte: StartHilfe.ersterStart, mitAuto: autoStand.brauchtTipp)
         case .keineAntwort(let home):
-            neueSeite(platz, titel: titelText, schutz: lage.schutzZeile, saetze: neueSaetze, art: lage.art,
+            neueSeite(platz, titel: titelText, schutz: lage.schutzZeile, saetze: neueSaetze,
                       punkte: StartHilfe.keineAntwort(home, befund: daten.letzterBefund?.zuhause), mitAuto: true)
         }
     }
@@ -174,10 +157,9 @@ struct StartAnsicht: View {
         return [vorsicht, lage.auto.grundKey].compactMap { $0 }.map { T($0) }
     }
 
-    private func neueSeite(_ platz: HTPlatz, titel: String, schutz: Schutzlage?, saetze: [String], art: RoehrenArt, punkte: [HilfePunkt],
+    private func neueSeite(_ platz: HTPlatz, titel: String, schutz: Schutzlage?, saetze: [String], punkte: [HilfePunkt],
                            mitAuto: Bool) -> some View {
         let klein: Bool = platz.klein || platz.schmal
-        let groesse: RoehrenGroesse = klein || gross ? .winzig : .kompakt
         return VStack(alignment: .leading, spacing: 0) {
             Group {
                 if mitAuto { kopfLeiste(platz) } else { markenZeile }
@@ -192,20 +174,118 @@ struct StartAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
-            StreckeAnsicht(art: art, groesse: groesse, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz,
-                           neu: true, mitRollen: true, zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
-                .padding(.top, klein ? 4 : 18)
+            raum(schutz: schutz, hoehe: klein || gross ? 112 : 150)
+                .padding(.top, klein ? 10 : 16)
             HilfeListe(punkte: punkte)
-                .padding(.top, klein ? 16 : 28)
-            WennInhalt(oben: HTStyle.Mass.abstand) { neueHinweise }
-            pruefZeile
-                .padding(.top, 20)
+                .padding(.top, klein ? 16 : 24)
+            WennInhalt(oben: HTStyle.Mass.abstand) { neueHinweise(keineAntwort: daten.aktivesZuhause != nil) }
         }
         .padding(.horizontal, HTStyle.Mass.rand)
         .padding(.bottom, HTStyle.Mass.eng)
     }
 
-    /// Vor dem ersten Einrichten gibt es noch keinen Auto-Schutz: Oben steht nur der Name.
+    /// Die Seite im Alltag: Titel, was es heißt und was zu lassen ist, darunter füllt der Raum mit der Röhre alles, was frei ist. Er steht
+    /// unten fest, damit die Röhre beim Wechsel des Zustands nicht springt.
+    private func hauptSeite(_ platz: HTPlatz) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if autoUnten { markenZeile } else { kopfLeiste(platz) }
+            }
+            .padding(.top, platz.klein ? 0 : 3)
+            neuerKopf(platz)
+                .padding(.top, platz.klein ? 0 : 4)
+            WennInhalt(oben: 8) { neueHinweise(keineAntwort: false) }
+            raum(schutz: lage.schutzZeile, hoehe: nil)
+                .padding(.top, platz.klein ? 12 : 20)
+        }
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.bottom, HTStyle.Mass.eng)
+    }
+
+    private func neuerKopf(_ platz: HTPlatz) -> some View {
+        let l: StartLage = lage
+        let warnung: [String] = StartHilfe.warnung(l)
+        return VStack(alignment: .leading, spacing: 0) {
+            if steht, let seit = tunnel.verbundenSeit {
+                Text(titelText)
+                    .ht(.verbunden, HTStyle.Farbe.text)
+                    .accessibilityAddTraits(.isHeader)
+                dauerZeile(seit)
+            } else if gross {
+                HTTitel(T(StartHilfe.titelKey(l)))
+            } else {
+                Text(T(StartHilfe.titelKey(l)).fest)
+                    .ht(.ziel, HTStyle.Farbe.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if let schutz = l.schutzZeile { schutzBlock(schutz, platz).padding(.top, 6) }
+            ForEach(warnung, id: \.self) { key in
+                Text(T(key).fest)
+                    .ht(key == warnung.last ? .zustand : .satz, HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, key == warnung.first ? 4 : 0)
+            }
+            ForEach(ruhigeSaetze(l), id: \.self) { text in
+                satz(text).padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Was sonst noch gilt. Dass der Tunnel gleich von selbst startet, steht unten beim Auto-Schutz; der Name des WLANs steht im Raum.
+    private func ruhigeSaetze(_ l: StartLage) -> [String] {
+        let auto: String? = l.startetVonSelbst && autoUnten ? nil : l.autoKey
+        return [auto.map { T($0) }, titelSatz].compactMap { $0 }
+    }
+
+    /// Der Raum, in dem man ist, mit der Röhre nach Hause.
+    private func raum(schutz: Schutzlage?, hoehe: CGFloat?) -> some View {
+        let l: StartLage = lage
+        let bild: RaumLage = RaumLage.von(l)
+        let b: WLANBefund? = daten.letzterBefund
+        let schild: String = daten.pruefungLaeuft ? "check.running" : RaumLage.schildKey(b, zustandsZeile: schutz != nil)
+        let istWarnung: Bool = bild.gefahr && schild.hasPrefix("check.val.")
+        let verbunden: Bool = tunnel.zustand == .verbunden
+        return RaumSzene(lage: bild, ort: b?.name ?? T(b?.netzKey ?? "route.network"), schild: T(schild), schildRot: istWarnung,
+                         ziel: ziel?.name ?? T("route.home"), zielDa: ziel != nil || daten.aktivesZuhause != nil,
+                         vorlesen: StreckeAnsicht.vorlesen(bild.art, ziel: ziel?.name, befund: b, nurHeimnetz: nurHeimnetz),
+                         ergebnis: b.map { vorlesen($0, verbunden: verbunden) } ?? "",
+                         hoehe: hoehe,
+                         zurPruefung: daten.pruefungLaeuft ? nil : pruefungOeffnen,
+                         zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
+            // Spürbar, wenn der Tunnel zugeht.
+            .sensoryFeedback(trigger: tunnel.zustand) { alt, neu in alt == .verbindet && neu == .verbunden ? .impact(weight: .light) : nil }
+    }
+
+    private func pruefungOeffnen() {
+        if daten.letzterBefund == nil {
+            Task { await pruefen() }
+        } else {
+            zeigePruefung = true
+        }
+    }
+
+    /// Der Auto-Schutz steht über dem Knopf. Wo unten schon eine Frage oder die Kosten stehen und bei sehr großer Schrift, steht er oben.
+    private var autoUnten: Bool { !gross && !tunnel.fragtNachBescheid && !lage.hotel && daten.aktivesZuhause != nil }
+
+    private var autoZeile: some View {
+        Button(action: autoTippen) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(T(lage.startetVonSelbst ? "start.auto.line" : lage.kopfKey).fest)
+                    .ht(.kopf, autoStand.brauchtTipp ? HTStyle.Farbe.schlecht : HTStyle.Farbe.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                WeiterPfeil(zu: .kopf)
+            }
+            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.minZiel)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Ohne Auto-Schutz in der Zeile über dem Knopf steht oben nur der Name.
     private var markenZeile: some View {
         Text(verbatim: "Homevia")
             .ht(.marke, HTStyle.Farbe.text)
@@ -215,9 +295,9 @@ struct StartAnsicht: View {
     }
 
     /// Dieselben Hinweise wie in der bisherigen Gestaltung unter der Röhre, dazu der Rat für das eigene WLAN.
-    private var neueHinweise: some View {
+    private func neueHinweise(keineAntwort: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if daten.aktivesZuhause != nil, daten.letzterBefund?.vertraut == true { hinweis(T("fail.trusted")) }
+            if keineAntwort, daten.letzterBefund?.vertraut == true { hinweis(T("fail.trusted")) }
             if zeigtPause, let bis = tunnel.pauseBis { pauseZeile(bis) }
             if let key = Self.roteZeile(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
                 Text(T(key).fest)
@@ -269,12 +349,9 @@ struct StartAnsicht: View {
 
     private func strecke(_ platz: HTPlatz) -> some View {
         let l = lage
-        // Neu: Neben der Warnung tritt die Röhre zurück.
-        let mehr: Bool = mehrDarunter || warnung != nil
-        return StreckeAnsicht(art: l.art, groesse: RoehrenGroesse.start(platz, gross: gross, mehrDarunter: mehr, steht: l.art == .steht),
+        return StreckeAnsicht(art: l.art, groesse: RoehrenGroesse.start(platz, gross: gross, mehrDarunter: mehrDarunter, steht: l.art == .steht),
                               befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz,
                               tuerOffen: l.schutz?.istRot == true,
-                              neu: istNeu, mitRollen: istNeu && !mehrDarunter,
                               zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
             // Spürbar, wenn der Tunnel zugeht.
             .sensoryFeedback(trigger: tunnel.zustand) { alt, neu in alt == .verbindet && neu == .verbunden ? .impact(weight: .light) : nil }
@@ -299,19 +376,7 @@ struct StartAnsicht: View {
                 .lineLimit(1).fixedSize()
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
-            Button {
-                if autoStand == .nochAn {
-                    // Ausgeschaltet, aber iOS hat die Regeln noch: noch einmal löschen.
-                    Task { await TunnelBedienung.regelnSchreiben(plus.hatPlus ? daten.autoSchutz : nil, zuhause: daten.zuhause, tunnel: tunnel) }
-                } else if autoStand == .nichtEingerichtet, let home = ziel {
-                    // Einmal bei iOS einrichten (fragt „VPN hinzufügen“), danach stimmt „an“.
-                    Task { await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz) }
-                } else if plus.hatPlus {
-                    zeigeEinstellungen()
-                } else {
-                    zeigeBezahlseite()
-                }
-            } label: {
+            Button(action: autoTippen) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(T(lage.kopfKey).fest)
                         .ht(.kopf, autoStand.brauchtTipp ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise)
@@ -326,6 +391,20 @@ struct StartAnsicht: View {
             .buttonStyle(.plain)
         }
         .frame(minHeight: HTStyle.Mass.minZiel)
+    }
+
+    private func autoTippen() {
+        if autoStand == .nochAn {
+            // Ausgeschaltet, aber iOS hat die Regeln noch: noch einmal löschen.
+            Task { await TunnelBedienung.regelnSchreiben(plus.hatPlus ? daten.autoSchutz : nil, zuhause: daten.zuhause, tunnel: tunnel) }
+        } else if autoStand == .nichtEingerichtet, let home = ziel {
+            // Einmal bei iOS einrichten (fragt „VPN hinzufügen“), danach stimmt „an“.
+            Task { await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz) }
+        } else if plus.hatPlus {
+            zeigeEinstellungen()
+        } else {
+            zeigeBezahlseite()
+        }
     }
 
     private var autoStand: TunnelBedienung.AutoStand { TunnelBedienung.stand(daten: daten, tunnel: tunnel, plus: plus) }
@@ -480,11 +559,6 @@ struct StartAnsicht: View {
                 schutzBlock(schutz, platz)
                     .padding(.top, 6)
             }
-            if let warnung {
-                warnBlock(warnung)
-                    .padding(.top, 8)
-                    .padding(.bottom, 4)
-            }
             let oben = gross ? texte : [Self.aufteilen(texte).oben].compactMap { $0 }
             ForEach(Array(oben.enumerated()), id: \.offset) { nr, text in
                 satz(text, stark: nr == 0 && lage.startetVonSelbst)
@@ -634,7 +708,7 @@ struct StartAnsicht: View {
             Button {
                 zeigePruefung = true
             } label: {
-                HTZeile(titel: T("start.check.row"), wert: T(wert.key), punkt: wert.gruen ? HTStyle.Farbe.gut : (warnung == nil ? nil : HTStyle.Farbe.schlecht))
+                HTZeile(titel: T("start.check.row"), wert: T(wert.key), punkt: wert.gruen ? HTStyle.Farbe.gut : nil)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
@@ -768,6 +842,8 @@ struct StartAnsicht: View {
                         .padding(.top, platz.schmal ? 10 : 14)
                         .padding(.bottom, platz.schmal ? 12 : 16)
                 }
+            } else if istNeu {
+                if autoUnten { autoZeile } else { Color.clear.frame(height: 8) }
             } else {
                 pruefZeile
                     .padding(.bottom, gross ? 8 : 10)
@@ -788,7 +864,7 @@ struct StartAnsicht: View {
             Button(T("start.brake.free")) { anmeldenLos = true }.buttonStyle(HTHauptKnopf())
             Button(T("start.button.retry")) { verbinden(home) }.buttonStyle(HTTextKnopf())
         } else {
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: l.startetVonSelbst,
+            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: l.startetVonSelbst && !istNeu,
                         bremseFragen: l.bremseHaelt ? fragen : nil, netzDa: netzDa)
             if l.gescheitert, let home = daten.aktivesZuhause {
                 Button(T("start.fail.access")) { zeigeZugang(home) }.buttonStyle(HTTextKnopf())

@@ -236,6 +236,11 @@ enum HTStyle {
         static let tagRand = farbe(HTFarbPaar(0xCBD2D9, 0x454A54))
         /// Innenraum der Röhre im Aufbau und nach einem Fehler: ohne Farbe, weil noch nichts geschützt ist.
         static let roehreBau = farbe(HTFarbPaar(0xF0F3F6, 0x1B1C22))
+        /// Blick in die leere Öffnung, solange nichts hindurchläuft (neue Gestaltung).
+        static let roehreTief = farbe(HTFarbPaar(0xCFD6DD, 0x33363E))
+        /// Raum, in dem Daten offen sind, und Rot als Schrift darauf (neue Gestaltung).
+        static let raumRot = farbe(HTFarbPaar(0xFDEBEA, 0x331A1D))
+        static let raumRotText = farbe(HTFarbPaar(0xB3261E, 0xFF8A8D))
         /// Innenraum der geschlossenen Röhre.
         static let roehreInnen = farbe(HTFarbPaar(0xEEF7E4, 0x1D2A10))
         /// Licht im Fenster: das Haus ist erreicht. Dieses Gelb kommt nur in Fenstern vor, die gerade leuchten.

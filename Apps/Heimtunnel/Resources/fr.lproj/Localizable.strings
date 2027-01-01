@@ -550,6 +550,6 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "start.warn.open" = "Ce qui n’est pas chiffré peut être lu ici par d’autres.";
-"route.role.device" = "Appareil";
-"route.role.net" = "Réseau";
 "homes.details" = "Détails";
+"start.title.unsafe" = "Pas encore protégé";
+"start.auto.line" = "Protection auto : démarre bientôt seule";

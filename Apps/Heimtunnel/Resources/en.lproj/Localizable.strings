@@ -550,6 +550,6 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "start.warn.open" = "Others here can read anything unencrypted.";
-"route.role.device" = "Device";
-"route.role.net" = "Network";
 "homes.details" = "Details";
+"start.title.unsafe" = "Not protected yet";
+"start.auto.line" = "Auto-protect on, starts by itself shortly";

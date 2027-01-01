@@ -95,7 +95,7 @@ final class TunnelController: ObservableObject {
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
     /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | still | keinnetz | notbremse | fehler | mobilfunk | anmeldeseite |
-    /// wartet | ausgesetzt | hotel | bescheid | wireguard | autoaus | pause`.
+    /// wartet | ausgesetzt | hotel | bescheid | wireguard | autoaus | pause | sicher`.
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 

@@ -299,6 +299,7 @@ final class AppDaten: ObservableObject {
         let zeigtAnmeldeseite = demo == "anmeldeseite" || demo == "wartet" || demo == "ausgesetzt"
         letzterBefund = WLANBefund(name: lang ? "WIFIonICE-Gastzugang_Bibliothek-Nord" : "Café Hawelka", sicherheit: .offen,
                                    anmeldeseite: zeigtAnmeldeseite ? .vermutet : .keine, zuhause: .adresseGefunden, vertraut: false)
+        if demo == "sicher" { letzterBefund?.sicherheit = .wpaPersonal }
         if demo == "mobilfunk" { letzterBefund = letzterBefund?.imNetz(.mobilfunk) }
         if demo == "keinnetz" { letzterBefund = letzterBefund?.imNetz(.keines) }
         letztePruefung = Self.demoZeit(tage: 0, stunde: 9, minute: 41)

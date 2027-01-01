@@ -111,6 +111,17 @@ light
 11d-pl-zuhause-neu -seedDemo YES -plus YES -startTab homes -appLanguage pl -lookVariant bold
 12-lange-namen-neu -seedDemo YES -plus YES -demoLang YES -lookVariant bold
 12b-lange-namen-zuhause-neu -seedDemo YES -plus YES -demoLang YES -startTab homes -lookVariant bold
+1b2-geschuetzt-neu -seedDemo YES -plus YES -demoVerbunden YES -demoZustand wireguard -lookVariant bold
+1f-unterbrochen-neu -seedDemo YES -plus YES -demoZustand unterbrochen -lookVariant bold
+1g-notbremse-neu -seedDemo YES -plus YES -demoZustand notbremse -lookVariant bold
+1h-anmeldeseite-neu -seedDemo YES -plus YES -demoZustand anmeldeseite -lookVariant bold
+1i-bescheid-neu -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid -lookVariant bold
+1j-notbremse-hotel-neu -seedDemo YES -plus YES -demoZustand hotel -lookVariant bold
+1m-kein-netz-neu -seedDemo YES -plus YES -demoZustand keinnetz -lookVariant bold
+1n-pause-neu -seedDemo YES -plus YES -demoZustand pause -lookVariant bold
+1o-sicheres-wlan-neu -seedDemo YES -plus YES -demoZustand sicher -lookVariant bold
+10e-verbunden-groesste-schrift-neu -seedDemo YES -plus YES -demoVerbunden YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10t-lange-namen-groesste-schrift-neu -seedDemo YES -plus YES -demoLang YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
@@ -136,3 +147,5 @@ dark
 1e-ohne-zuhause-neu-dunkel -seedDemo YES -demoLeer YES -lookVariant bold
 8-start-neu-dunkel -seedDemo YES -plus YES -lookVariant bold
 8o-zuhause-neu-dunkel -seedDemo YES -plus YES -startTab homes -lookVariant bold
+8b-verbunden-neu-dunkel -seedDemo YES -plus YES -demoVerbunden YES -lookVariant bold
+8l-verbindet-neu-dunkel -seedDemo YES -plus YES -demoZustand verbindet -lookVariant bold
