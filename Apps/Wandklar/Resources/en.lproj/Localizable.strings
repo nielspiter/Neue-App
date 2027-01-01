@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@, act now.";
 "home.letter.button" = "Write to the landlord";
 "home.notMeasured" = "(not measured)";
+"home.single.next" = "The next photo shows if the stain is growing.";
+"home.single.next.crack" = "The next photo shows if the crack is growing.";
 "home.photo.last" = "Last photo: %@";
 "home.photo.due" = "Last photo: %@ · check photo due";
 "home.photo.next" = "Last photo: %1$@ · next on %2$@";

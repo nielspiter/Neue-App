@@ -64,21 +64,29 @@ enum WandStartText {
         }
     }
 
-    /// Was die Fotos zeigen: „Wirkt größer als am 25. Dez. (nicht gemessen)“, bei einem Foto „Erst ein Foto“.
-    /// `nil`, wenn die Überschrift schon dasselbe sagt.
-    static func evidence(_ spot: Spot, level: Urgency?) -> String? {
+    /// Was die Fotos zeigen, in einer Zeile. `doubt` („(nicht gemessen)“) steht leiser dahinter.
+    struct Evidence: Equatable {
+        let text: String
+        var doubt: String?
+    }
+
+    /// „Wirkt größer als am 25. Dez.“, bei einem Foto, was das nächste bringt. `nil`, wenn die Überschrift schon dasselbe sagt.
+    static func evidence(_ spot: Spot, level: Urgency?) -> Evidence? {
         let verdict: Bool = leadsWithVerdict(spot, level: level)
-        guard let judged = spot.strictest else { return verdict ? T("spots.trend.single") : nil }
+        guard let judged = spot.strictest else {
+            return verdict ? Evidence(text: T(spot.kind == .crack ? "home.single.next.crack" : "home.single.next")) : nil
+        }
         let trend: Growth.Trend = judged.comparison.trend
-        if spot.showsReturn, trend != .growing { return verdict ? T("spots.trend.returned") : nil }
+        if spot.showsReturn, trend != .growing { return verdict ? Evidence(text: T("spots.trend.returned")) : nil }
         let day: String = judged.base.date.shortDay + (judged.base.isDateConfirmed ? "" : " ?")
         let sentence: String = judged.comparison.sentence(day)
+        let doubt: String? = judged.comparison.basis == .measured ? nil : T("home.notMeasured")
         switch trend {
-        case .unknown, .notComparable, .returned: return verdict ? sentence : nil
-        // „größer“ trägt den Vorbehalt schon im Satz, „nicht zu sehen“ ist kein Größenvergleich.
-        case .growing, .gone: return sentence
-        case .stable, .shrinking, .unclear:
-            return judged.comparison.basis == .measured ? sentence : sentence + " " + T("home.notMeasured")
+        case .unknown, .notComparable, .returned: return verdict ? Evidence(text: sentence) : nil
+        // „nicht zu sehen“ ist kein Größenvergleich.
+        case .gone: return Evidence(text: sentence)
+        case .growing: return Evidence(text: T("spots.trend.growing", day), doubt: doubt)
+        case .stable, .shrinking, .unclear: return Evidence(text: sentence, doubt: doubt)
         }
     }
 
@@ -122,7 +130,7 @@ struct WandStartColumn: Layout {
     static let edge: CGFloat = 16
     /// Um so viel weicht das Foto höchstens für einen weiteren Block.
     static let give: CGFloat = 40
-    static let least: CGFloat = 210
+    static let least: CGFloat = 240
     static let leastForWarning: CGFloat = 150
 
     /// Von oben bis über die Knöpfe.
@@ -203,7 +211,7 @@ struct WandStartColumn: Layout {
     }
 }
 
-/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto ohne Text bis unter die Uhr, darunter groß
+/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto bis unter die Uhr, beim Vergleich mit dem Tag an jedem Kringel, darunter groß
 /// das Urteil, eine Zeile, was die Fotos zeigen, in einer Fläche der Schutzhinweis, eine Zeile zum Kontrollfoto. Dann ein Knopf.
 /// In den größten Schriften steht der Rat vor dem Foto.
 struct WandStart<Footer: View>: View {
@@ -341,18 +349,11 @@ struct WandStart<Footer: View>: View {
         .padding(.bottom, small ? 12 : 14)
     }
 
-    /// „Wirkt größer als am 25. Dez. (nicht gemessen)“. Liegt ein gestrichelter Kringel auf dem Foto, steht sein Strich davor.
+    /// „Wirkt größer als am 25. Dez.“ und dahinter „(nicht gemessen)“. Die Tage stehen an den Kringeln auf dem Foto.
     /// Gibt es darunter keinen Rat, führt die Zeile mit Pfeil zur Stelle; dort steht die Anleitung.
     @ViewBuilder private func evidence(_ decision: RemovalDecision?) -> some View {
-        if let text = WandStartText.evidence(spot, level: decision?.urgency) {
-            let grows: Bool = spot.trend == .growing
-            let line = HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if rings.count == 2 { DashSample() }
-                Text(text)
-                    .font(Style.text(17, bold: grows)).foregroundStyle(grows ? Style.warn : Style.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        if let evidence = WandStartText.evidence(spot, level: decision?.urgency) {
+            let line = EvidenceLine(evidence: evidence, warns: spot.trend == .growing)
             if let decision, !showsStep(decision) {
                 Button { onOpen(spot) } label: {
                     HStack(spacing: 10) {
@@ -436,17 +437,47 @@ struct WandStart<Footer: View>: View {
     }
 }
 
-/// Ein kurzer Strich wie der gestrichelte Kringel auf dem Foto.
-private struct DashSample: View {
+/// Aussage und Vorbehalt in einer Zeile. Ist es eng (iPhone SE), eine Stufe kleiner; erst wenn auch das nicht passt, untereinander.
+private struct EvidenceLine: View {
+    let evidence: WandStartText.Evidence
+    let warns: Bool
+
     var body: some View {
-        Path { path in
-            path.move(to: CGPoint(x: 0, y: 2))
-            path.addLine(to: CGPoint(x: 29, y: 2))
+        if evidence.doubt == nil {
+            ViewThatFits(in: .horizontal) {
+                statement(17, .body).lineLimit(1)
+                statement(15, .subheadline).lineLimit(1)
+                statement(17, .body).fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                row(17, .body, doubt: 15, .subheadline)
+                row(15, .subheadline, doubt: 13, .footnote)
+                VStack(alignment: .leading, spacing: 2) {
+                    statement(17, .body).fixedSize(horizontal: false, vertical: true)
+                    doubt(15, .subheadline).fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
-        .stroke(Style.kringelOld, style: StrokeStyle(lineWidth: 3, dash: [8, 2.5]))
-        .frame(width: 29, height: 4)
-        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }
-        .accessibilityHidden(true)
+    }
+
+    private func row(_ size: CGFloat, _ style: Font.TextStyle, doubt small: CGFloat, _ smallStyle: Font.TextStyle) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            statement(size, style)
+            doubt(small, smallStyle)
+        }
+        .lineLimit(1)
+    }
+
+    private func statement(_ size: CGFloat, _ style: Font.TextStyle) -> some View {
+        Text(evidence.text)
+            .font(Style.text(size, relativeTo: style, bold: warns)).foregroundStyle(warns ? Style.warn : Style.ink)
+            .multilineTextAlignment(.leading)
+    }
+
+    private func doubt(_ size: CGFloat, _ style: Font.TextStyle) -> some View {
+        Text(evidence.doubt ?? "").font(Style.text(size, relativeTo: style)).foregroundStyle(Style.ink)
+            .multilineTextAlignment(.leading)
     }
 }
 

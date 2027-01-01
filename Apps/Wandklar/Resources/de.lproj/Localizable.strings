@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@ jetzt handeln.";
 "home.letter.button" = "Vermietung anschreiben";
 "home.notMeasured" = "(nicht gemessen)";
+"home.single.next" = "Ob der Fleck wächst, zeigt das nächste Foto.";
+"home.single.next.crack" = "Ob der Riss wächst, zeigt das nächste Foto.";
 "home.photo.last" = "Letztes Foto: %@";
 "home.photo.due" = "Letztes Foto: %@ · Kontrollfoto fällig";
 "home.photo.next" = "Letztes Foto: %1$@ · nächstes am %2$@";

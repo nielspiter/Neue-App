@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@, actúa ya.";
 "home.letter.button" = "Escribir al casero";
 "home.notMeasured" = "(sin medir)";
+"home.single.next" = "La próxima foto mostrará si la mancha crece.";
+"home.single.next.crack" = "La próxima foto mostrará si la grieta crece.";
 "home.photo.last" = "Última foto: %@";
 "home.photo.due" = "Última foto: %@ · toca foto de control";
 "home.photo.next" = "Última foto: %1$@ · próxima, el %2$@";

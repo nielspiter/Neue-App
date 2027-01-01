@@ -150,6 +150,54 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Vergleich: Jeder Kringel hat ein Schild, ganz im Bild, neben allen Linien; kein Strich läuft quer über den Fleck.
+    func testEachComparedRingHasItsDayBesideTheSpot() throws {
+        let corner = DemoOutline.corner
+        func size(_ ring: DatedRing, _ font: CGFloat) -> CGSize { CGSize(width: CGFloat(ring.day.count) * font * 0.5 + 18, height: font * 1.2 + 8) }
+        let phones: [(CGSize, CGFloat)] = [(CGSize(width: 420, height: 450), 68), (CGSize(width: 393, height: 380), 59),
+                                           (CGSize(width: 375, height: 248), 20), (CGSize(width: 375, height: 200), 20),
+                                           (CGSize(width: 375, height: 220), 0)]
+        for (frame, top) in phones {
+            for (old, new) in [(corner[1], corner[2]), (corner[2], corner[1])] {
+                let rings = [DatedRing(outline: old, day: "25. Dez.", isNewest: false), DatedRing(outline: new, day: "Heute", isNewest: true)]
+                let plan = RingPlan(image: CGSize(width: 1024, height: 1536), frame: frame, top: top, rings: rings, fonts: [17, 15, 13], measure: size)
+                let curves: [[CGPoint]] = rings.map { $0.outline.samples(in: plan.photo, steps: 4) }
+                XCTAssertEqual(plan.signs.count, 2)
+                var rects: [CGRect] = []
+                for (index, found) in plan.signs.enumerated() {
+                    let sign = try XCTUnwrap(found, "\(frame) \(index)")
+                    let lead = try XCTUnwrap(sign.lead, "\(frame) \(index)")
+                    XCTAssertTrue(CGRect(x: 0, y: top, width: frame.width, height: frame.height - top).contains(sign.rect), "\(frame): \(sign.rect)")
+                    XCTAssertFalse(curves.joined().contains { sign.rect.contains($0) }, "verdeckt keine Linie")
+                    XCTAssertTrue(curves[index].contains(lead.to), "zeigt auf den eigenen Kringel")
+                    let crossed: CGFloat = RingPlan.lengthInside(from: lead.to, to: lead.from, own: curves[index], curves: curves)
+                    XCTAssertLessThanOrEqual(crossed, RingPlan.rim, "\(frame)")
+                    rects.append(sign.rect)
+                }
+                XCTAssertFalse(rects[0].intersects(rects[1]))
+            }
+        }
+        let one = [DatedRing(outline: corner[1], day: "25. Dez.", isNewest: true)]
+        let single = RingPlan(image: CGSize(width: 1024, height: 1536), frame: phones[0].0, top: 68, rings: one, fonts: [17], measure: size)
+        XCTAssertTrue(single.signs.isEmpty, "ein Foto braucht kein Schild")
+    }
+
+    /// Liegt der alte Kringel rundum tief im neuen, sitzt sein Schild auf der eigenen Linie, ohne Strich über den Fleck.
+    func testDeepInnerRingCarriesItsSign() throws {
+        func circle(_ radius: CGFloat) -> Outline {
+            Outline(points: (0..<40).map { step in
+                let angle: CGFloat = CGFloat(step) / 40 * 2 * .pi
+                return CGPoint(x: 0.5 + cos(angle) * radius, y: 0.5 + sin(angle) * radius)
+            }, aspect: 1)
+        }
+        let rings = [DatedRing(outline: circle(0.08), day: "25. Dez.", isNewest: false), DatedRing(outline: circle(0.3), day: "Heute", isNewest: true)]
+        let plan = RingPlan(image: CGSize(width: 1000, height: 1000), frame: CGSize(width: 420, height: 450), top: 68, rings: rings,
+                            fonts: [17, 13], measure: { _, font in CGSize(width: font * 4.5, height: font * 1.2 + 8) })
+        let inner = try XCTUnwrap(plan.signs.first ?? nil)
+        XCTAssertNil(inner.lead)
+        XCTAssertNotNil(plan.signs.last ?? nil)
+    }
+
     /// Ein kleiner Fleck wird herangeholt, bleibt aber mit Luft unter der Uhr.
     func testASmallSpotIsShownCloser() {
         let small = DemoOutline.corner[1]
@@ -268,28 +316,28 @@ final class LookVariantTests: XCTestCase {
         func day(_ spot: Spot) throws -> String { try XCTUnwrap(spot.strictest).base.date.shortDay }
 
         let grown = try made([corner[1], corner[2]])
-        let grownText: String = try XCTUnwrap(WandStartText.evidence(grown, level: .actSoon))
-        XCTAssertTrue(grownText.contains(try day(grown)))
+        let grownText: WandStartText.Evidence = try XCTUnwrap(WandStartText.evidence(grown, level: .actSoon))
+        XCTAssertEqual(grownText, WandStartText.Evidence(text: T("spots.trend.growing", try day(grown)), doubt: T("home.notMeasured")))
 
         let same = try made([corner[1], corner[1]])
-        let sameText: String = try XCTUnwrap(WandStartText.evidence(same, level: .actSoon))
-        XCTAssertTrue(sameText.contains(try day(same)))
-        XCTAssertTrue(sameText.hasSuffix(T("home.notMeasured")))
+        let sameText: WandStartText.Evidence = try XCTUnwrap(WandStartText.evidence(same, level: .actSoon))
+        XCTAssertTrue(sameText.text.contains(try day(same)))
+        XCTAssertEqual(sameText.doubt, T("home.notMeasured"))
         for check in same.checks { check.setMeasured(widthCm: 10, heightCm: 12) }
         XCTAssertEqual(same.trend, .stable)
-        XCTAssertFalse(try XCTUnwrap(WandStartText.evidence(same, level: .actSoon)).contains(T("home.notMeasured")))
+        XCTAssertNil(try XCTUnwrap(WandStartText.evidence(same, level: .actSoon)).doubt)
 
         let single = try made([corner[0]])
-        XCTAssertEqual(WandStartText.evidence(single, level: .actSoon), T("spots.trend.single"))
+        XCTAssertEqual(WandStartText.evidence(single, level: .actSoon)?.text, T("home.single.next"), "sagt, was das nächste Foto bringt")
         XCTAssertNil(WandStartText.evidence(single, level: nil), "steht schon in der Überschrift")
 
         let mixed = try made([DemoOutline.wardrobe[0], corner[1]])
         try XCTUnwrap(mixed.first).setMeasured(widthCm: 10, heightCm: 12)
         XCTAssertEqual(mixed.trend, .notComparable)
-        XCTAssertEqual(WandStartText.evidence(mixed, level: .actSoon), T("spots.trend.none"))
+        XCTAssertEqual(WandStartText.evidence(mixed, level: .actSoon)?.text, T("spots.trend.none"))
     }
 
-    /// Ohne Schild auf dem Foto nennt die Zeile darunter den Tag des gezeigten Fotos.
+    /// Bei einem Foto steht kein Schild darauf: Dann nennt die Zeile darunter den Tag des gezeigten Fotos.
     func testPhotoLineNamesTheShownDay() throws {
         let spot = self.spot([DemoOutline.corner[0]], try demo(), try memory())
         let day: String = ComparePhoto.day(try XCTUnwrap(spot.latest))

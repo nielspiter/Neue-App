@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@, agissez maintenant.";
 "home.letter.button" = "Écrire au propriétaire";
 "home.notMeasured" = "(non mesuré)";
+"home.single.next" = "La prochaine photo dira si la tache grandit.";
+"home.single.next.crack" = "La prochaine photo dira si la fissure grandit.";
 "home.photo.last" = "Dernière photo : %@";
 "home.photo.due" = "Dernière photo : %@ · contrôle à faire";
 "home.photo.next" = "Dernière photo : %1$@ · prochaine le %2$@";

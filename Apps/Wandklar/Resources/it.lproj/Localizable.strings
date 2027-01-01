@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@ intervieni ora.";
 "home.letter.button" = "Scrivi al padrone di casa";
 "home.notMeasured" = "(non misurato)";
+"home.single.next" = "La prossima foto dirà se la macchia cresce.";
+"home.single.next.crack" = "La prossima foto dirà se la crepa cresce.";
 "home.photo.last" = "Ultima foto: %@";
 "home.photo.due" = "Ultima foto: %@ · è ora del controllo";
 "home.photo.next" = "Ultima foto: %1$@ · prossima il %2$@";

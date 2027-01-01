@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@, aja já.";
 "home.letter.button" = "Escrever ao senhorio";
 "home.notMeasured" = "(não medido)";
+"home.single.next" = "A próxima foto mostra se a mancha cresce.";
+"home.single.next.crack" = "A próxima foto mostra se a fissura cresce.";
 "home.photo.last" = "Última foto: %@";
 "home.photo.due" = "Última foto: %@ · foto de controlo a fazer";
 "home.photo.next" = "Última foto: %1$@ · próxima a %2$@";

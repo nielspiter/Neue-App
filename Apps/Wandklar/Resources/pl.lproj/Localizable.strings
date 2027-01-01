@@ -641,6 +641,8 @@
 "home.verdict.now" = "%@ działaj teraz.";
 "home.letter.button" = "Napisz do wynajmującego";
 "home.notMeasured" = "(nie zmierzono)";
+"home.single.next" = "Następne zdjęcie pokaże, czy plama rośnie.";
+"home.single.next.crack" = "Następne zdjęcie pokaże, czy pęknięcie rośnie.";
 "home.photo.last" = "Ostatnie zdjęcie: %@";
 "home.photo.due" = "Ostatnie zdjęcie: %@ · pora na kontrolne";
 "home.photo.next" = "Ostatnie zdjęcie: %1$@ · następne %2$@";
