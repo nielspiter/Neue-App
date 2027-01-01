@@ -110,7 +110,10 @@ struct EinrichtenAnsicht: View {
             Text(T("homes.delete.message"))
         }
         .sheet(isPresented: $sucherOffen) {
-            WireGuardQRSucher { text in
+            WireGuardQRSucher(gescheitert: {
+                sucherOffen = false
+                wgFehler = T("wg.error.camera")
+            }) { text in
                 sucherOffen = false
                 wgPruefen(text)
             }
@@ -685,11 +688,12 @@ struct EinrichtenAnsicht: View {
     private func wgDatei(_ ergebnis: Result<URL, Error>) {
         switch ergebnis {
         case .success(let url):
-            let zugriff = url.startAccessingSecurityScopedResource()
-            defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-            if let text = try? String(contentsOf: url, encoding: .utf8) { wgPruefen(text) } else { wgFehler = T("wg.error.empty") }
+            switch WireGuardDatei.lesen(url) {
+            case .success(let text): wgPruefen(text)
+            case .failure(let fehler): wgFehler = T(fehler.rawValue)
+            }
         case .failure:
-            wgFehler = T("wg.error.empty")
+            wgFehler = T(WireGuardDatei.Fehler.nichtGeoeffnet.rawValue)
         }
     }
 

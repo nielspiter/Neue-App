@@ -277,6 +277,8 @@
 "wg.error.address" = "An address is invalid.";
 "wg.error.allowedIPs" = "The allowed networks are invalid.";
 "wg.error.empty" = "This doesn’t contain WireGuard settings.";
+"wg.error.file" = "The file couldn’t be opened. Download it to your iPhone in the Files app and choose it again.";
+"wg.error.camera" = "The camera can’t be used right now. Try again in a moment or choose the file.";
 "wg.error.endpoint" = "The router address (with port) is invalid.";
 "wg.error.line" = "A line is unknown.";
 "wg.error.noInterface" = "The [Interface] part is missing.";

@@ -277,6 +277,8 @@
 "wg.error.address" = "Adres jest nieprawidłowy.";
 "wg.error.allowedIPs" = "Dozwolone sieci są nieprawidłowe.";
 "wg.error.empty" = "Brak tu ustawień WireGuard.";
+"wg.error.file" = "Nie udało się otworzyć pliku. Pobierz go na iPhone’a w aplikacji Pliki i wybierz jeszcze raz.";
+"wg.error.camera" = "Nie można teraz użyć aparatu. Spróbuj za chwilę ponownie albo wybierz plik.";
 "wg.error.endpoint" = "Adres routera (z portem) jest nieprawidłowy.";
 "wg.error.line" = "Nieznany wiersz.";
 "wg.error.noInterface" = "Brakuje części [Interface].";

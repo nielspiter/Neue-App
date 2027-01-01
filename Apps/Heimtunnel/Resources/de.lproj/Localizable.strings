@@ -277,6 +277,8 @@
 "wg.error.address" = "Eine Adresse ist ungültig.";
 "wg.error.allowedIPs" = "Die erlaubten Netze sind ungültig.";
 "wg.error.empty" = "Darin stehen keine WireGuard-Einstellungen.";
+"wg.error.file" = "Die Datei ließ sich nicht öffnen. Lade sie in der App „Dateien“ auf das iPhone und wähle sie noch einmal.";
+"wg.error.camera" = "Die Kamera lässt sich gerade nicht benutzen. Versuch es gleich noch einmal oder wähle die Datei.";
 "wg.error.endpoint" = "Die Adresse des Routers (mit Port) ist ungültig.";
 "wg.error.line" = "Eine Zeile ist unbekannt.";
 "wg.error.noInterface" = "Der Teil [Interface] fehlt.";

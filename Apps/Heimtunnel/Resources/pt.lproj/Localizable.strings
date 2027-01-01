@@ -277,6 +277,8 @@
 "wg.error.address" = "Um endereço é inválido.";
 "wg.error.allowedIPs" = "As redes permitidas são inválidas.";
 "wg.error.empty" = "Aqui não há definições WireGuard.";
+"wg.error.file" = "Não foi possível abrir o ficheiro. Descarrega-o para o iPhone na app Ficheiros e escolhe-o de novo.";
+"wg.error.camera" = "Neste momento não é possível usar a câmara. Tenta de novo daqui a pouco ou escolhe o ficheiro.";
 "wg.error.endpoint" = "O endereço do router (com porta) é inválido.";
 "wg.error.line" = "Uma linha é desconhecida.";
 "wg.error.noInterface" = "Falta a parte [Interface].";

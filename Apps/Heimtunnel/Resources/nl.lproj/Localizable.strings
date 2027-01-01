@@ -277,6 +277,8 @@
 "wg.error.address" = "Een adres is ongeldig.";
 "wg.error.allowedIPs" = "De toegestane netwerken zijn ongeldig.";
 "wg.error.empty" = "Hierin staan geen WireGuard-instellingen.";
+"wg.error.file" = "Het bestand kon niet worden geopend. Download het in de app Bestanden naar je iPhone en kies het opnieuw.";
+"wg.error.camera" = "De camera kan nu niet worden gebruikt. Probeer het zo nog eens of kies het bestand.";
 "wg.error.endpoint" = "Het routeradres (met poort) is ongeldig.";
 "wg.error.line" = "Een regel is onbekend.";
 "wg.error.noInterface" = "Het deel [Interface] ontbreekt.";

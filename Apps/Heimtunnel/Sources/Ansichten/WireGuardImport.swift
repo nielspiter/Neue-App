@@ -64,8 +64,26 @@ struct SucherBild: View {
     }
 }
 
+/// Die gewählte Datei lesen. Zwei Gründe, zwei Sätze: Sie kam nicht an (etwa noch in iCloud), oder es steht kein Text darin.
+enum WireGuardDatei {
+    enum Fehler: String, Error {
+        case nichtGeoeffnet = "wg.error.file"
+        case keinText = "wg.error.empty"
+    }
+
+    static func lesen(_ url: URL) -> Result<String, Fehler> {
+        let zugriff = url.startAccessingSecurityScopedResource()
+        defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
+        guard let daten = try? Data(contentsOf: url) else { return .failure(.nichtGeoeffnet) }
+        guard let text = String(data: daten, encoding: .utf8) else { return .failure(.keinText) }
+        return .success(text)
+    }
+}
+
 /// QR-Sucher mit `DataScannerViewController` (nur QR-Codes, Erkennung auf dem Gerät). Meldet den ersten gelesenen Text.
 struct WireGuardQRSucher: UIViewControllerRepresentable {
+    /// Die Kamera startet nicht oder fällt aus: Sonst bliebe nur ein schwarzes Bild.
+    let gescheitert: () -> Void
     let gelesen: (String) -> Void
 
     /// Kamera vorhanden, Gerät unterstützt die Texterkennung und der Zugriff ist nicht gesperrt.
@@ -78,7 +96,7 @@ struct WireGuardQRSucher: UIViewControllerRepresentable {
 
     static func istAus(_ erlaubnis: AVAuthorizationStatus) -> Bool { erlaubnis == .denied || erlaubnis == .restricted }
 
-    func makeCoordinator() -> Koordinator { Koordinator(gelesen: gelesen) }
+    func makeCoordinator() -> Koordinator { Koordinator(gescheitert: gescheitert, gelesen: gelesen) }
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let sucher = DataScannerViewController(
@@ -89,7 +107,16 @@ struct WireGuardQRSucher: UIViewControllerRepresentable {
             isHighlightingEnabled: true
         )
         sucher.delegate = context.coordinator
-        try? sucher.startScanning()
+        do {
+            try sucher.startScanning()
+        } catch {
+            let melden = context.coordinator
+            // Erst muss das Blatt ganz offen sein, sonst schließt es sich nicht.
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                melden.aufgeben()
+            }
+        }
         return sucher
     }
 
@@ -100,11 +127,23 @@ struct WireGuardQRSucher: UIViewControllerRepresentable {
     }
 
     final class Koordinator: NSObject, DataScannerViewControllerDelegate {
+        let gescheitert: () -> Void
         let gelesen: (String) -> Void
         private var fertig = false
 
-        init(gelesen: @escaping (String) -> Void) {
+        init(gescheitert: @escaping () -> Void, gelesen: @escaping (String) -> Void) {
+            self.gescheitert = gescheitert
             self.gelesen = gelesen
+        }
+
+        func aufgeben() {
+            guard !fertig else { return }
+            fertig = true
+            gescheitert()
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+            aufgeben()
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {

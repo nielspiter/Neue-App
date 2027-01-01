@@ -277,6 +277,8 @@
 "wg.error.address" = "Une adresse n’est pas valide.";
 "wg.error.allowedIPs" = "Les réseaux autorisés ne sont pas valides.";
 "wg.error.empty" = "Aucun réglage WireGuard ici.";
+"wg.error.file" = "Impossible d’ouvrir le fichier. Télécharge-le sur l’iPhone dans l’app Fichiers et choisis-le à nouveau.";
+"wg.error.camera" = "L’appareil photo n’est pas utilisable pour le moment. Réessaie dans un instant ou choisis le fichier.";
 "wg.error.endpoint" = "L’adresse du routeur (avec port) n’est pas valide.";
 "wg.error.line" = "Une ligne est inconnue.";
 "wg.error.noInterface" = "La partie [Interface] manque.";

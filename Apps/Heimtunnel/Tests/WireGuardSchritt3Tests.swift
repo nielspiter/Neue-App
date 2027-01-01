@@ -53,6 +53,17 @@ final class WireGuardSchritt3Tests: XCTestCase {
         XCTAssertEqual(Fehlertexte.schluessel(fuer: WireGuardFehler.konfigFehlt), "error.config.invalid")
     }
 
+    /// Eine Datei, die nicht da ist, und eine ohne Text haben verschiedene Gründe.
+    func testDateiNenntDenGrund() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".conf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(WireGuardDatei.lesen(url), .failure(.nichtGeoeffnet))
+        try Data([0xFF, 0xFE, 0xC0]).write(to: url)
+        XCTAssertEqual(WireGuardDatei.lesen(url), .failure(.keinText))
+        try Data(text.utf8).write(to: url)
+        XCTAssertEqual(WireGuardDatei.lesen(url), .success(text))
+    }
+
     func testWegIstFreigegeben() {
         XCTAssertTrue(WireGuardFreigabe.sichtbar)
     }
