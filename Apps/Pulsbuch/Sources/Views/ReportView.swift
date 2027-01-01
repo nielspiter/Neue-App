@@ -553,7 +553,7 @@ struct ReportPreview: View {
 
     private func shareTable() {
         let values = Insights.within(readings, days: period.days)
-        let text = Insights.csv([Insights.ExportGroup(name: people.active.name, readings: values)])
+        let text: String = TableRegion.adapted(Insights.csv([Insights.ExportGroup(name: people.active.name, readings: values)]))
         share(Data(text.utf8), name: T("report.file.csv"))
     }
 

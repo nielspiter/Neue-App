@@ -575,7 +575,7 @@ struct MeView: View {
     private func export() {
         let groups = ReadingStore.exportGroups(people.list, readings: readings)
         do {
-            table = SharedFile(url: try ShareFiles.write(Data(Insights.csv(groups).utf8), name: T("report.file.csv")))
+            table = SharedFile(url: try ShareFiles.write(Data(TableRegion.adapted(Insights.csv(groups)).utf8), name: T("report.file.csv")))
         } catch {
             failure = T("report.failed")
         }
