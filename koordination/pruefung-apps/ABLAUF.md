@@ -527,3 +527,13 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Strenge Noten: Gradino 7,6, Briefklar 7,6, Ketoblick 7,5, TintaTempo 7,45, Spurenfrei 7,35, Quedo 7,3, Murento 7,15, Folenda 7,15, Menüwahl 7,1, Trinota 7,0, VentoMap 6,95, Aspekta 6,75.
 - Auf den App-Zweigen, 0 Fehler: Blattkunde 117, Menuewahl 152, Astrologie 148, Briefklar 209, Lichtprobe 168 (1 übersprungen), Bauchgefuehl 216, MedizinWissen 145, Spurenfrei 368, Wandklar 163, Hausakte 218, Ketoblick 115, JagdKarte 229.
 - UNGETESTET im Prüflauf: Runden 73 bis 80 (Pendelplan, Haarbild, Zyklus, Wegbuch, Habgut, Monatsrest, Formwerk, Wortlaut, JagdKarte, Hausakte, Astrologie, Menuewahl, Lichtprobe, Briefklar, MedizinWissen, Wandklar, Rasenrat, Laechelcheck, Heimtunnel).
+
+## Nachtrag 1.1.2027, 11:35 Uhr Wien
+
+- Blindvergleich am Gerät (drei Prüfer): gewonnen Wegbuch Start, Habgut (2 Seiten), Zyklus, Pendelplan Brief, Monatsrest (3 Seiten), Hausakte (2 Seiten), JagdKarte, Wortlaut (offene Aufgabe 2:1). Verloren: Wegbuch Straße ohne Kilometer 0:3, Formwerk ohne Erklärung am Blau 0:3, Wortlaut „Alles erledigt“ (Hinweis zwischen Überschrift und Liste) 0:3. Alle drei danach umgebaut.
+- Lehre, jetzt fünfmal bestätigt: Beschriftung direkt am Bildteil nie weglassen. Ein Hinweis darf eine zusammengehörige Liste nicht trennen.
+- FALLE: Fotos in claude/pruef-bilder können von einem verworfenen Stand sein (Hausrunde, Fangbuch, Kartenwert, Restlos). Vor einer Note prüfen, ob das Foto zum heutigen Code gehört. Die Noten vom Vormittag für Fangbuch, Kartenwert und Restlos wurden deshalb verworfen.
+- Befördert (0 Fehler): Wegbuch, Habgut, Zyklus, Pendelplan, Haarbild, Monatsrest 211, Formwerk 193, JagdKarte 230, Briefklar 210.
+- Im Prüflauf, UNGETESTET (Runden 77 bis 84, claude/pruef2-<app>): Astrologie, Menuewahl, Lichtprobe, MedizinWissen, Wandklar, Rasenrat, Laechelcheck, Heimtunnel, Wegbuch, Haarbild, Habgut, Pendelplan, Formwerk, Hausrunde, Entdeckerfuchs, Wortlaut, Hausakte, GainPlate, Fangbuch, Kartenwert, Notenpult, Stilfaden.
+- Hausakte: Testfehler war ein zweideutiges englisches Datum (07/02/2027) in den Beispieldaten; dort steht der Monat nun als Wort.
+- TestFlight: ab 11:28 Uhr angestoßen, zuerst Briefklar, JagdKarte, Zyklus, Monatsrest; nimmt Apple sie an, folgen die übrigen grünen.
