@@ -564,3 +564,4 @@
 "garage.quote" = "„%@“";
 "garage.room" = "Spielraum beim Preis";
 "garage.room.of" = "Spielraum beim Angebot von %@";
+"report.pdf.failed" = "Das PDF ließ sich nicht erstellen. Mach auf dem iPhone etwas Speicher frei und versuch es noch einmal.";

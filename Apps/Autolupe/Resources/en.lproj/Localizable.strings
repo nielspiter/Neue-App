@@ -564,3 +564,4 @@
 "garage.quote" = "“%@”";
 "garage.room" = "room to negotiate";
 "garage.room.of" = "to negotiate off the asking price of %@";
+"report.pdf.failed" = "The PDF could not be created. Free up some space on your iPhone and try again.";

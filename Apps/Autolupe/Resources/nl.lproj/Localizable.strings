@@ -564,3 +564,4 @@
 "garage.quote" = "“%@”";
 "garage.room" = "ruimte in de prijs";
 "garage.room.of" = "ruimte op de vraagprijs van %@";
+"report.pdf.failed" = "De pdf kon niet worden gemaakt. Maak wat ruimte vrij op je iPhone en probeer het opnieuw.";

@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import UniformTypeIdentifiers
 import PhotoCore
 
 /// Prüfbericht: Urteil, Funde mit Foto und Betrag, darunter die Summe. Hauptknopf sind die Fragen an den Verkäufer; ein Tipp auf
@@ -14,16 +13,19 @@ struct ReportView: View {
     private enum Sheet: Identifiable {
         case finding(UUID)
         case questions
+        case pdf(URL)
 
         var id: String {
             switch self {
             case .finding(let id): return id.uuidString
             case .questions: return "questions"
+            case .pdf(let url): return url.path
             }
         }
     }
 
     @State private var sheet: Sheet?
+    @State private var pdfFailed = false
     @State private var showsStations = false
     @State private var confirmDelete = false
     @State private var prepared = false
@@ -48,6 +50,15 @@ struct ReportView: View {
         .onDisappear { ReportExport.cleanUp() }
     }
 
+    /// Das PDF entsteht erst beim Tippen. Geht es nicht, sagt die App es, statt ein leeres Teilen-Blatt zu zeigen.
+    private func share(_ inspection: Inspection, _ car: Car) {
+        do {
+            sheet = .pdf(try ReportExport.write(inspection: inspection, car: car))
+        } catch {
+            pdfFailed = true
+        }
+    }
+
     private func page(_ inspection: Inspection, _ car: Car) -> some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -69,8 +80,7 @@ struct ReportView: View {
                     .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: ReportFile(inspection: inspection, car: car),
-                          preview: SharePreview(T("report.pdf.title", car.displayName))) {
+                Button { share(inspection, car) } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .tint(Lupe.fg)
@@ -81,8 +91,10 @@ struct ReportView: View {
             switch item {
             case .finding(let id): FindingSheet(inspectionID: inspectionID, findingID: id)
             case .questions: QuestionsSheet(findings: inspection.counted)
+            case .pdf(let url): ShareSheet(items: [url])
             }
         }
+        .alert(T("report.pdf.failed"), isPresented: $pdfFailed) { Button(T("common.ok"), role: .cancel) {} }
         .onAppear {
             guard !prepared else { return }
             prepared = true
@@ -454,19 +466,6 @@ struct QuestionsSheet: View {
                     SheetCloseButton { dismiss() }
                 }
             }
-        }
-    }
-}
-
-/// PDF zum Teilen. Es entsteht erst, wenn wirklich geteilt wird.
-struct ReportFile: Transferable, Sendable {
-    let inspection: Inspection
-    let car: Car
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { file in
-            let url = try await MainActor.run { try ReportExport.write(inspection: file.inspection, car: file.car) }
-            return SentTransferredFile(url)
         }
     }
 }

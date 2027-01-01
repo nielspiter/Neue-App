@@ -564,3 +564,4 @@
 "garage.quote" = "«%@»";
 "garage.room" = "di margine di trattativa";
 "garage.room.of" = "di margine sul prezzo richiesto di %@";
+"report.pdf.failed" = "Impossibile creare il PDF. Libera un po’ di spazio sull’iPhone e riprova.";
