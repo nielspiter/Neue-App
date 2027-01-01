@@ -2,7 +2,7 @@
 "example.finished" = "Exemple, terminé";
 "example.open" = "Voir l’exemple";
 "q.housing.demo" = "Mur vert sauge";
-"q.housing.demo.d" = "à repeindre avant de partir";
+"q.housing.demo.d" = "repeignable en partant";
 "step.view.short" = "Détails";
 "paywall.demo.3" = "Nouvelles poignées";
 "paywall.demo.2" = "Adhésif carrelage";
@@ -407,9 +407,9 @@
 "safety.tip" = "Fixez les meubles hauts au mur pour qu’ils ne basculent pas.";
 "safety.drill" = "Avant de percer, repérez les câbles et les tuyaux dans le mur.";
 "safety.ladder" = "En hauteur, utilisez un escabeau stable, jamais une chaise ou un meuble.";
-"safety.facade" = "Façade : en hauteur, échafaudage ou professionnel. Vérifiez d’abord s’il faut une autorisation ou l’accord des copropriétaires.";
+"safety.facade" = "Façade : en hauteur, échafaudage ou professionnel. Vérifiez d’abord s’il faut une autorisation ou l’accord des propriétaires.";
 "safety.label" = "Sécurité";
-"result.diy.plug" = "faisable soi-même si prise";
+"result.diy.plug" = "faisable seul, avec fiche";
 "shop.estimates" = "Tous les prix ici sont des estimations, pas des offres.";
 "shop.text.sum" = "Total estimé : %@";
 "spot.keep.q" = "La nouvelle photo montre-t-elle le même cadrage ?";
