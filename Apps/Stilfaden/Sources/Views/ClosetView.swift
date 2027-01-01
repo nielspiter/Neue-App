@@ -486,7 +486,10 @@ struct GarmentDetailView: View {
     }
 
     private func merge(into target: Garment) {
-        leave { Wardrobe.merge(garment, into: target, context: context) }
+        leave {
+            guard !target.isDeleted, target.modelContext != nil else { return }
+            Wardrobe.merge(garment, into: target, context: context)
+        }
     }
 
     /// Erst zurück zum Schrank, dann löschen: Die Seite darf kein gelöschtes Teil mehr zeichnen.
@@ -494,6 +497,7 @@ struct GarmentDetailView: View {
         dismiss()
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 450_000_000)
+            guard !garment.isDeleted, garment.modelContext != nil else { return }
             work()
         }
     }
