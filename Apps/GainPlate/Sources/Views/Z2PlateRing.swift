@@ -25,6 +25,8 @@ struct Z2PlateRing: View {
     var isFuture: Bool = false
     /// Laufender Tag (nur kleine Fassung): noch keine Wertung.
     var isRunning: Bool = false
+    /// `false`: kleine Fassung ohne Punkt, Haken oder Pfeil, wo ein Wort daneben schon sagt, was der Teller zeigt.
+    var showsMark: Bool = true
     /// Dieses Stück liegt ein wenig herausgezogen über dem Teller.
     var pulled: UUID? = nil
     /// Wie weit es herausliegt; `nil` = ein Zehntel des Tellers.
@@ -70,7 +72,7 @@ struct Z2PlateRing: View {
             band
             if showsGoal, !isSmall { goalWord }
             if let segment = plate.segments.first(where: { $0.id == pulled }), !isSmall { pulledPiece(segment) }
-            if isSmall, !isFuture { smallMark }
+            if isSmall, !isFuture, showsMark { smallMark }
         }
         .frame(width: side, height: side)
         .z2FillAnimation(value: plate)

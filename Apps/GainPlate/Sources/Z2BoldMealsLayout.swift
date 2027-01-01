@@ -14,7 +14,7 @@ enum Z2BoldMealsLayout {
     /// Tippfläche des Plus und darin der blaue Kreis (außen bleibt ein Ring in der Farbe der Seite).
     static let plusTap: CGFloat = 44
     static let plusDot: CGFloat = 38
-    static let foldedHeight: CGFloat = 46
+    static let foldedHeight: CGFloat = 44
     /// Kleine Fotos einer zugeklappten Gruppe.
     static let miniSide: CGFloat = 40
     static let miniOverlap: CGFloat = -10
@@ -30,6 +30,19 @@ enum Z2BoldMealsLayout {
     /// Gestrichelter Kreis neben Gerichten auf einem kurzen Bildschirm: deutlich leichter als ein Teller.
     static let shortAddSide: CGFloat = 56
 
+    /// Höhe der Menüleiste ohne den Rand für den Home-Strich (Kern, `TabShell`).
+    static let barHeight: CGFloat = 72
+
+    /// Oberkante der Menüleiste auf dem Bildschirm. Die Liste reicht bis hinter die Leiste und kennt sie deshalb nicht.
+    static func barTop(screen: CGFloat, homeInset: CGFloat) -> CGFloat { max(screen - homeInset - barHeight, 0) }
+
+    /// Eine zugeklappte Zeile steht ganz über der Menüleiste oder gar nicht da. Nie ganz 0, damit VoiceOver sie weiter findet.
+    /// Höhere Zeilen (größte Schrift) bleiben stehen. `bottom`: Unterkante der Zeile auf dem Bildschirm.
+    static func rowOpacity(bottom: CGFloat, height: CGFloat, barTop: CGFloat) -> Double {
+        let inset: CGFloat = (foldedHeight - miniSide) / 2
+        return max(Z2RowClear.opacity(bottom: bottom, height: height, inset: inset, barTop: barTop, fade: 0), 0.011)
+    }
+
     static func isShort(_ screen: CGSize) -> Bool { screen.height > 0 && screen.height < shortLimit }
 
     static func isFew(dishes: Int) -> Bool { dishes <= fewLimit }
@@ -38,7 +51,7 @@ enum Z2BoldMealsLayout {
     static func plateSide(screen: CGSize, isFew: Bool) -> CGFloat {
         let isShort: Bool = Self.isShort(screen)
         let wanted: CGFloat
-        if isFew { wanted = isShort ? 128 : 160 } else { wanted = isShort ? 88 : 118 }
+        if isFew { wanted = isShort ? 128 : 160 } else { wanted = isShort ? 88 : 112 }
         guard screen.width > 0 else { return min(wanted, 148) }
         let column: CGFloat = columnWidth(screen)
         // Das Plus bleibt in seiner Spalte: links und rechts vom Teller je sein halber Überstand.

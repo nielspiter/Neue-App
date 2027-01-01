@@ -6132,3 +6132,4 @@
 "z2b.meals.other.log" = "registrar";
 "z2b.meals.hint" = "Lo que ya has registrado una vez lo vuelves a registrar aquí con un toque.";
 "z2b.meals.plan" = "Semana y compra";
+"z2b.meals.today" = "Comido hoy";

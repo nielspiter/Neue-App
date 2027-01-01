@@ -55,7 +55,7 @@ final class Z2BoldMealsTests: XCTestCase {
     func testPlatesFitTheirColumn() {
         let tall = CGSize(width: 420, height: 760)
         let small = CGSize(width: 375, height: 647)
-        XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: false), 118)
+        XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: false), 112)
         XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: small, isFew: false), 88)
         XCTAssertEqual(Z2BoldMealsLayout.plateSide(screen: tall, isFew: true), 160)
         for width: CGFloat in [320, 375, 390, 402, 420, 440] {
@@ -78,6 +78,19 @@ final class Z2BoldMealsTests: XCTestCase {
         XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: small, plate: 88, hasNeighbour: false), 88)
         XCTAssertEqual(Z2BoldMealsLayout.addSide(screen: mini, plate: 118, hasNeighbour: true), 118)
         XCTAssertLessThan(Z2BoldMealsLayout.miniSide, Z2BoldMealsLayout.foldedHeight)
+    }
+
+    func testFoldedRowsAreNeverCutByTheTabBar() {
+        XCTAssertEqual(Z2BoldMealsLayout.barTop(screen: 667, homeInset: 0), 595, "SE")
+        XCTAssertEqual(Z2BoldMealsLayout.barTop(screen: 912, homeInset: 34), 806, "iPhone Air")
+        func opacity(_ bottom: CGFloat, height: CGFloat = 44, barTop: CGFloat = 806) -> Double {
+            Z2BoldMealsLayout.rowOpacity(bottom: bottom, height: height, barTop: barTop)
+        }
+        XCTAssertEqual(opacity(806), 1)
+        XCTAssertLessThan(opacity(820), 0.015, "halb hinter der Leiste")
+        XCTAssertGreaterThan(opacity(820), 0, "für VoiceOver noch da")
+        XCTAssertEqual(opacity(820, height: 130), 1, "größte Schrift läuft durch")
+        XCTAssertEqual(opacity(820, barTop: 0), 1, "noch kein Fenster")
     }
 
     func testNamesOfARowBreakEvenly() {
@@ -118,7 +131,7 @@ final class Z2BoldMealsTests: XCTestCase {
     func testTextsExistInEveryLanguage() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let words: [String: String] = try source("Resources/\(language).lproj/Localizable.strings").propertyListFromStringsFileFormat()
-            for key in ["other", "other.log", "hint", "plan"] {
+            for key in ["other", "other.log", "hint", "plan", "today"] {
                 let text: String = try XCTUnwrap(words["z2b.meals." + key], "\(language) \(key)")
                 XCTAssertFalse(text.isEmpty)
                 XCTAssertFalse(text.contains("–") || text.contains("—"))

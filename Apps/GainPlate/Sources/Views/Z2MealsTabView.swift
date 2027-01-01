@@ -234,7 +234,47 @@ struct Z2MealsTabView: View {
     // MARK: GP-0383 Tellerstücke
 
     /// Titel und rechts der Teller von heute: Ein Tipp auf das Plus legt das Stück darauf.
-    private var titleRow: some View {
+    @ViewBuilder private var titleRow: some View {
+        if isBold { boldTitleRow } else { classicTitleRow }
+    }
+
+    /// Neue Gestaltung: Daneben steht, was der Teller zeigt („Heute gegessen“), darum kein Punkt am Rand. Ist neben dem Titel
+    /// kein Platz, steht beides darunter.
+    private var boldTitleRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: style.spacing.m) {
+                Z2PageTitle(T("gp294.tab"))
+                Spacer(minLength: 0)
+                todayEaten
+            }
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Z2PageTitle(T("gp294.tab"))
+                todayEaten
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var todayEaten: some View {
+        if !typeSize.isAccessibilitySize, let plate = todayPlate {
+            let today: [Meal] = meals.on(.now)
+            let words: String = T("z2b.meals.today")
+            HStack(spacing: style.spacing.s) {
+                // Immer zwei kurze Zeilen, ein Wort je Zeile.
+                Text(verbatim: words.replacingOccurrences(of: " ", with: "\n"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize()
+                Z2PlateRing(plate: plate, side: 52, photos: Z2TodayPlate.photos(today), isRunning: true, showsMark: false)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: words))
+            .accessibilityValue(Text(verbatim: today.map(\.name).joined(separator: ", ")))
+        }
+    }
+
+    private var classicTitleRow: some View {
         HStack(spacing: style.spacing.m) {
             Z2PageTitle(T("gp294.tab"))
             Spacer(minLength: 0)

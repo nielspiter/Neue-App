@@ -6132,3 +6132,4 @@
 "z2b.meals.other.log" = "eintragen";
 "z2b.meals.hint" = "Was du einmal eingetragen hast, trägst du hier mit einem Tipp wieder ein.";
 "z2b.meals.plan" = "Woche und Einkauf";
+"z2b.meals.today" = "Heute gegessen";

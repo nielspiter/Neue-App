@@ -81,6 +81,14 @@ struct Z2BoldMeals: View {
         scrollTarget = Self.rowID(isLarge ? group.id : next)
     }
 
+    /// Oberkante der Menüleiste; 0 (nichts ausblenden), solange kein Fenster da ist.
+    @MainActor private var barTop: CGFloat {
+        let scenes: [UIWindowScene] = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let windows: [UIWindow] = scenes.flatMap(\.windows)
+        guard let window = windows.first(where: \.isKeyWindow) ?? windows.first else { return 0 }
+        return Z2BoldMealsLayout.barTop(screen: window.bounds.height, homeInset: window.safeAreaInsets.bottom)
+    }
+
     // MARK: Zugeklappt
 
     @ViewBuilder private func foldedRow(_ group: Z2BoldDishGroup, hasLine: Bool) -> some View {
@@ -98,6 +106,7 @@ struct Z2BoldMeals: View {
             }
         }
         .overlay(alignment: .bottom) { if hasLine { line } }
+        .modifier(Z2BoldWholeRow(barTop: barTop))
         .id(Self.rowID(group.id))
         .modifier(Z2BoldMealsRow())
     }
@@ -417,8 +426,22 @@ struct Z2BoldMeals: View {
         .buttonStyle(.plain)
         .accessibilityLabel(T("gp370.plan.title"))
         .accessibilityValue(T("z2b.meals.plan"))
+        .modifier(Z2BoldWholeRow(barTop: barTop))
         .id(Self.rowID(Self.planID))
         .modifier(Z2BoldMealsRow())
+    }
+}
+
+/// Zugeklappte Zeile: ganz über der Menüleiste oder gar nicht, nie halb dahinter.
+private struct Z2BoldWholeRow: ViewModifier {
+    let barTop: CGFloat
+
+    func body(content: Content) -> some View {
+        let edge: CGFloat = barTop
+        return content.visualEffect { view, geo in
+            let frame: CGRect = geo.frame(in: .global)
+            return view.opacity(Z2BoldMealsLayout.rowOpacity(bottom: frame.maxY, height: frame.height, barTop: edge))
+        }
     }
 }
 
