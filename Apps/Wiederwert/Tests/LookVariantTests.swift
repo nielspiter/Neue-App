@@ -291,9 +291,38 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(text.contains(BoerseAssistant.fieldName(.price)))
         let four: [BoerseField] = [.size, .price, .shipping, .location]
         XCTAssertTrue((BoldDraftRule.gapText(four) ?? "").contains(BoerseAssistant.fieldName(.location)), "VoiceOver hört alles")
-        XCTAssertNil(BoldDraftRule.gapCount([]))
-        XCTAssertEqual(BoldDraftRule.gapCount([.size]), T("draft.gap.one"))
-        XCTAssertEqual(BoldDraftRule.gapCount(four), T("draft.gap.many", 4))
+    }
+
+    /// Über dem Knopf steht beim Namen, was fehlt, und wo man es ergänzt; die gerade gestellte Frage nicht doppelt.
+    func testHintNamesWhatIsMissingAndWhere() {
+        let size = BoerseAssistant.fieldName(.size), shipping = BoerseAssistant.fieldName(.shipping), zip = BoerseAssistant.fieldName(.location)
+        XCTAssertNil(BoldDraftRule.gapHint([], focus: .ready))
+        let asked = BoldDraftRule.gapHint([.size, .shipping, .location], focus: .size(["M"]))
+        XCTAssertEqual(asked?.lead, T("draft.gap.also", shipping + ", " + zip))
+        XCTAssertEqual(asked?.way, T("draft.gap.below"))
+        let all = BoldDraftRule.gapHint([.size, .shipping], focus: .ready)
+        XCTAssertEqual(all?.lead, T("draft.gap.names", size + ", " + shipping), "bewusst ohne Größe: fehlt trotzdem")
+        let only = BoldDraftRule.gapHint([.size], focus: .size(["M"]))
+        XCTAssertEqual(only?.lead, T("draft.gap.names", size))
+        XCTAssertEqual(only?.way, T("draft.gap.go"))
+    }
+
+    /// Ein langes Wort macht die Überschrift kleiner, statt zu brechen.
+    func testLongWordsShrinkTheHeadline() {
+        XCTAssertEqual(WordWidth.fitting(34, widest: 200, width: 335), 34)
+        let small = WordWidth.fitting(34, widest: 500, width: 335)
+        XCTAssertLessThan(500 * small / 34 * 1.05, 335)
+    }
+
+    /// Die Überschrift nennt das Teil, der Schritt steht darunter.
+    @MainActor
+    func testHeadlineNamesTheItem() throws {
+        let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+        let content = StackRowContent(item: item, showPrice: true)
+        let step = FreeStep.make(content, item: item, allSold: false)
+        XCTAssertEqual(step.headline, content.title)
+        XCTAssertNotNil(step.state)
+        XCTAssertTrue(step.spoken.hasPrefix(content.title))
     }
 
     /// Solange eine Frage offen ist und etwas fehlt, ist die Antwort die Hauptsache, nicht der Knopf.

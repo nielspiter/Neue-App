@@ -1799,8 +1799,9 @@
 "draft.price.take" = "Wybierz %@";
 "draft.ready" = "Gotowe do udostępnienia";
 "draft.gap" = "Jeszcze brakuje: %@. Etikami niczego nie zmyśla.";
-"draft.gap.one" = "Brakuje jeszcze 1 informacji.";
-"draft.gap.many" = "Brakujące informacje: %d.";
+"draft.gap.also" = "Brakuje też: %@.";
+"draft.gap.names" = "Jeszcze brakuje: %@.";
+"draft.gap.below" = "Uzupełnij niżej lub po udostępnieniu na platformie.";
 "draft.gap.go" = "Możesz i tak udostępnić, a resztę uzupełnisz na platformie.";
 "draft.check" = "Czy wszystko się zgadza?";
 "draft.text.title" = "Tytuł i opis";

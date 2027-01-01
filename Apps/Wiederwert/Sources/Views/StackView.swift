@@ -587,7 +587,7 @@ struct StackView: View {
 
     private var usesFreeLook: Bool { FreeStartPlan.isUsed(LookVariant.shown(lookRaw)) }
 
-    /// Gesamtansicht: der offene Schritt als Überschrift; mit Filter oder Suche eine Liste.
+    /// Gesamtansicht: das dringendste Teil als Überschrift; mit Filter oder Suche eine Liste.
     @ViewBuilder
     private func freePage(_ shown: [ClosetItem]) -> some View {
         if !searching, stageFilter == .all, !shown.isEmpty {
@@ -703,7 +703,7 @@ struct StackView: View {
             }
         } label: { ButtonText(step.button) }
             .buttonStyle(SurfacePrimaryButtonStyle())
-            .accessibilityHint(step.goal == .scan ? "" : step.line)
+            .accessibilityHint(step.goal == .scan ? "" : step.spoken)
             .accessibilityIdentifier("freeStep")
     }
 
@@ -719,15 +719,16 @@ struct StackView: View {
                     if earned {
                         SoldHeader(items: items, period: $soldPeriod)
                     } else {
+                        // Leise: Die Überschrift der Seite ist das Teil darunter.
                         VStack(alignment: .leading, spacing: 1) {
                             Text(items.isEmpty ? AppName.display
                                  : FreeWords.total(open: items.count - sold, sold: sold, money: showPrice ? confirmedTotal : nil,
                                                    pricesOpen: cache.current.openPriceCount > 0))
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(style.primaryText.color)
+                                .font(items.isEmpty ? Font.body.weight(.semibold) : Font.subheadline)
+                                .foregroundStyle(items.isEmpty ? style.primaryText.color : style.secondaryText.color)
                             // Sehr große Schrift: Das steht dann unter den Teilen, damit diese oben bleiben.
                             if !items.isEmpty, !large, !core.purchases.hasAccess {
-                                Text(T("stack.free", core.gate.freeScansLeft)).font(.callout).foregroundStyle(style.primaryText.color)
+                                Text(T("stack.free", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)
                                     .accessibilityIdentifier("freeLeft")
                             }
                         }

@@ -68,10 +68,27 @@ enum BoldDraftRule {
         return T("draft.gap", names.joined(separator: ", "))
     }
 
-    /// Am Knopf: wie viele Angaben fehlen. Welche, steht in den Zeilen weiter unten.
-    static func gapCount(_ fields: [BoerseField]) -> String? {
+    /// Über dem Knopf: was fehlt, beim Namen, und wo man es ergänzt. Die Angabe, nach der die Überschrift gerade fragt, steht nicht noch
+    /// einmal dabei, außer sie ist die einzige.
+    static func gapHint(_ fields: [BoerseField], focus: DraftFocus) -> (lead: String, way: String)? {
         guard !fields.isEmpty else { return nil }
-        return fields.count == 1 ? T("draft.gap.one") : T("draft.gap.many", fields.count)
+        let asked = askedField(focus)
+        let rest: [BoerseField] = fields.filter { $0 != asked }
+        let shown: [BoerseField] = rest.isEmpty ? fields : rest
+        let names: String = shown.map { BoerseAssistant.fieldName($0) }.joined(separator: ", ")
+        let lead = T(shown.count < fields.count ? "draft.gap.also" : "draft.gap.names", names)
+        return (lead, T(rest.isEmpty ? "draft.gap.go" : "draft.gap.below"))
+    }
+
+    static func askedField(_ focus: DraftFocus) -> BoerseField? {
+        switch focus {
+        case .size: return .size
+        case .condition: return .condition
+        case .brand: return .brand
+        case .price: return .price
+        case .missing(let ask): return ask.field
+        case .works, .dimensions, .ready, .state: return nil
+        }
     }
 
     /// Solange eine Frage offen ist und Angaben fehlen, führt die Antwort; Teilen geht schon, tritt aber zurück.
@@ -237,13 +254,19 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
+    private var isQuiet: Bool {
+        guard let share, share.enabled else { return false }
+        return BoldDraftRule.sharesQuietly(focus: shownFocus, gaps: share.gaps)
+    }
+
     private var shownFocus: DraftFocus {
         if asksWorks, case .works(let value)? = missing { return .works(value) }
         return focus
     }
 
     private var photoRange: ClosedRange<CGFloat> {
-        if PhoneSize.isShort { return 150...256 }
+        // Frage, Antworten, drei Zeilen und der Hinweis am Knopf: Auf kleinen iPhones gibt das Bild den Platz her.
+        if PhoneSize.isShort { return (isQuiet ? 108 : 150)...256 }
         return 190...380
     }
 
@@ -375,11 +398,12 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         case .size(let sizes):
             VStack(alignment: .leading, spacing: 0) {
                 SizeGrid(sizes: sizes) { onSize($0) }.padding(.top, 14)
-                let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 24))
-                layout {
-                    link(T("show.size.other")) { typesSize = true }.accessibilityIdentifier("sizeOther")
-                    link(T("show.size.without")) { onSize(nil) }.accessibilityIdentifier("sizeWithout")
+                ChipFlow {
+                    BoldChip(label: T("show.size.other")) { typesSize = true }.accessibilityIdentifier("sizeOther")
+                    BoldChip(label: T("show.size.without")) { onSize(nil) }.accessibilityIdentifier("sizeWithout")
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.top, PhoneSize.isNarrow ? 5 : 7)
             }
         case .works:
             chips(ItemFunction.allCases.map { option in
@@ -427,20 +451,6 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.top, 14)
-    }
-
-    private func link(_ text: String, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.tick()
-            action()
-        } label: {
-            Text(text).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Zeilen
@@ -518,10 +528,9 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     private var foot: some View {
         BottomArea {
             if let share {
-                if !large, let count = BoldDraftRule.gapCount(share.gaps) {
-                    let words: Text = Text(count).fontWeight(.semibold) + Text(verbatim: " ") + Text(T("draft.gap.go"))
-                    let spoken: String = (BoldDraftRule.gapText(share.gaps) ?? count) + " " + T("draft.gap.go")
-                    gapLine(words).accessibilityLabel(spoken).padding(.bottom, 6)
+                if !large, let hint = BoldDraftRule.gapHint(share.gaps, focus: shownFocus) {
+                    let words: Text = Text(hint.lead).fontWeight(.semibold) + Text(verbatim: " " + hint.way)
+                    gapLine(words).padding(.bottom, 6)
                 }
                 shareButton(share)
             } else {
@@ -541,12 +550,11 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
 
     @ViewBuilder
     private func shareButton(_ share: BoldShare) -> some View {
-        let isQuiet: Bool = share.enabled && BoldDraftRule.sharesQuietly(focus: shownFocus, gaps: share.gaps)
         let button = Button { tapShare(share) } label: { ButtonText(share.title, short: T("draft.share.go")) }
             .disabled(!share.enabled)
             .accessibilityIdentifier("shareDraft")
         if isQuiet {
-            button.buttonStyle(SurfaceSecondaryButtonStyle())
+            button.buttonStyle(BoldOutlineButtonStyle())
         } else {
             button.buttonStyle(SurfacePrimaryButtonStyle())
         }
@@ -577,6 +585,31 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     private func shareAfterAlert() {
         let action = share?.action
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { action?() }
+    }
+}
+
+/// Zweiter Knopf mit kräftigem Rand: tritt hinter die Antwort zurück, sieht aber nie gesperrt aus.
+struct BoldOutlineButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { BoldOutlineButtonBody(configuration: configuration) }
+}
+
+private struct BoldOutlineButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+        configuration.label
+            .font(ButtonLargeType.font(typeSize))
+            .foregroundStyle(style.primaryText.color)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: ButtonLargeType.height(typeSize, normal: style.effectiveButtonHeight))
+            .background(style.background.color, in: shape)
+            .overlay(shape.strokeBorder(style.primaryText.color, lineWidth: 1.5))
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 

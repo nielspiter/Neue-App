@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung der Startseite (`LookVariant.bold`, Entwurf Runde 21 „stapel-a“): Der offene Schritt des dringendsten Teils ist die
-// Überschrift, das Teil steht groß darunter, ein Knopf führt weiter. Die übrigen Teile stehen klein zu dritt nebeneinander. Verkauftes und
-// die anderen Stände liegen im Menü „…“. Die Daten und Wege liefert weiter `StackView`.
+// Neue Gestaltung der Startseite (`LookVariant.bold`, Entwurf Runde 21 „stapel-a“): Das dringendste Teil ist die Überschrift, sein
+// offener Schritt steht darunter, dann das Bild groß und ein Knopf, der weiterführt. Die übrigen Teile stehen klein zu dritt
+// nebeneinander. Verkauftes und die anderen Stände liegen im Menü „…“. Die Daten und Wege liefert weiter `StackView`.
 
 /// Aufbau der Seite (reine Regeln, testbar).
 enum FreeStartPlan {
@@ -59,27 +59,45 @@ enum WordWidth {
         }
         return (widths.max() ?? 0).rounded(.up)
     }
+
+    /// Schriftgröße, in der das längste Wort mit etwas Luft in die Zeile passt.
+    static func fitting(_ size: CGFloat, widest: CGFloat, width: CGFloat) -> CGFloat {
+        let needed: CGFloat = widest * 1.06
+        guard needed > width, width > 0 else { return size }
+        return (size * width / needed).rounded(.down)
+    }
 }
 
-/// Was beim großen Teil ansteht: Überschrift, das Teil in einer Zeile und ein Knopf.
+/// Was beim großen Teil ansteht: das Teil als Überschrift, darunter sein offener Schritt mit dem Preis, und ein Knopf.
 struct FreeStep: Equatable {
     enum Goal: Equatable { case item, sell, ship, scan }
 
     let headline: String
-    let line: String
+    /// „Größe fehlt noch“; `nil`, wenn die Überschrift schon den Stand nennt (alles verkauft).
+    let state: String?
+    /// Der Schritt ist offen: farbig, wie bei den kleinen Teilen.
+    let isOpen: Bool
+    /// Leise dahinter: der Preis.
+    let detail: String?
     let button: String
     let goal: Goal
+
+    var spoken: String { FreeWords.spoken([headline, state, detail]) }
 
     @MainActor
     static func make(_ content: StackRowContent, item: ClosetItem, allSold: Bool) -> FreeStep {
         let price: String? = content.priceOpen ? nil : content.price
-        let line = FreeWords.spoken([content.title, price])
-        func step(_ headline: String, _ button: String, _ goal: Goal = .item) -> FreeStep {
-            FreeStep(headline: headline, line: line, button: button, goal: goal)
+        let needs: Bool = content.isOpen && !item.stage.isSold
+        func step(_ state: String, _ button: String, _ goal: Goal = .item) -> FreeStep {
+            FreeStep(headline: content.title, state: state, isOpen: needs, detail: price, button: button, goal: goal)
         }
         if item.stage.isSold {
-            let headline = T(allSold ? "free.allSold" : "stack.filter.sold")
-            return item.stage == .sold ? step(headline, T("stack.task.ship"), .ship) : step(headline, T("stack.scan.next"), .scan)
+            let ships = item.stage == .sold
+            let button = T(ships ? "stack.task.ship" : "stack.scan.next")
+            let goal: Goal = ships ? .ship : .scan
+            guard allSold else { return step(T("stack.filter.sold"), button, goal) }
+            return FreeStep(headline: T("free.allSold"), state: nil, isOpen: false, detail: FreeWords.spoken([content.title, price]),
+                            button: button, goal: goal)
         }
         guard content.isOpen else {
             if item.stage >= .listed { return step(T("stack.filter.online"), T("earn3.sell"), .sell) }
@@ -185,7 +203,7 @@ enum FreeWords {
     }
 }
 
-/// Der offene Schritt als Überschrift, darunter das Teil.
+/// Das Teil als Überschrift, darunter der offene Schritt und der Preis.
 struct FreeHeadline: View {
     let step: FreeStep
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -195,12 +213,12 @@ struct FreeHeadline: View {
         let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 3) {
             Balanced {
-                Text(step.headline).font((PhoneSize.isShort || large ? Font.title : .largeTitle).weight(.semibold))
+                Text(step.headline).font(.system(size: titleSize, weight: .semibold))
                     .foregroundStyle(style.primaryText.color)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(large ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(step.line).font(.body).foregroundStyle(style.secondaryText.color)
+            line.font(.body)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
@@ -208,9 +226,28 @@ struct FreeHeadline: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(FreeWords.spoken([step.headline, step.line]))
+        .accessibilityLabel(step.spoken)
         .accessibilityAddTraits(.isHeader)
         .accessibilityHint(T("stack.row.menuHint"))
+    }
+
+    private var line: Text {
+        let style = SurfaceStyle.current
+        let color: Color = step.isOpen ? style.accentText.color : style.primaryText.color
+        let detail: Text = Text(step.detail ?? "").foregroundColor(style.secondaryText.color)
+        guard let state = step.state else { return detail }
+        let first: Text = Text(state).fontWeight(.medium).foregroundColor(color)
+        guard step.detail != nil else { return first }
+        return first + Text(verbatim: " · ").foregroundColor(style.secondaryText.color) + detail
+    }
+
+    /// Schriftgrad der Überschrift; ein sehr langes Wort im Namen macht sie kleiner, statt mitten im Wort zu brechen.
+    private var titleSize: CGFloat {
+        let text: UIFont.TextStyle = PhoneSize.isShort || typeSize.isAccessibilitySize ? .title1 : .largeTitle
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let normal: CGFloat = UIFont.preferredFont(forTextStyle: text, compatibleWith: traits).pointSize
+        let widest = WordWidth.widest([step.headline], style: text, weight: .semibold, type: typeSize)
+        return WordWidth.fitting(normal, widest: widest, width: PhoneSize.size.width - 40)
     }
 }
 

@@ -1799,8 +1799,9 @@
 "draft.price.take" = "Usa %@";
 "draft.ready" = "Pronto da condividere";
 "draft.gap" = "Manca ancora: %@. Etikami non inventa nulla.";
-"draft.gap.one" = "Manca ancora 1 dato.";
-"draft.gap.many" = "Mancano ancora %d dati.";
+"draft.gap.also" = "Manca anche: %@.";
+"draft.gap.names" = "Manca ancora: %@.";
+"draft.gap.below" = "Completa più in basso o sulla piattaforma dopo la condivisione.";
 "draft.gap.go" = "Puoi condividere lo stesso e completare il resto sulla piattaforma.";
 "draft.check" = "È tutto corretto?";
 "draft.text.title" = "Titolo e descrizione";
