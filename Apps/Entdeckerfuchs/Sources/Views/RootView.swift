@@ -76,7 +76,8 @@ struct RootView: View {
         .fullScreenCover(item: $cover) { which in
             switch which {
             case .discover(let waiting):
-                DiscoverFlow(profile: FamilyProfile(answers: OnboardingStore.load()), keepPhotos: keepPhotos, waiting: waiting) { saved in
+                DiscoverFlow(profile: FamilyProfile(answers: OnboardingStore.load()), keepPhotos: keepPhotos, waiting: waiting,
+                             onSleep: { cover = .sleeping }) { saved in
                     cover = nil
                     if saved { tab = .album }
                 }
@@ -127,7 +128,7 @@ struct RootView: View {
             cover = .discover(nil)
         } else if !ParentConsent.isGiven {
             cover = .consent(waiting)
-        } else if !core.purchases.hasAccess && DailyAllowance.left() == 0 {
+        } else if DailyAllowance.isUsedUp(hasAccess: core.purchases.hasAccess) {
             cover = .sleeping
         } else {
             cover = .discover(waiting)

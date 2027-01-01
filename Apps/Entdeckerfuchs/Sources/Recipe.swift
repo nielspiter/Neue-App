@@ -149,6 +149,11 @@ enum DailyAllowance {
         max(0, AppRecipe.freePerDay - used(now: now, defaults: defaults))
     }
 
+    /// Ohne Abo und alle Gratis-Entdeckungen des Tages verbraucht: Der Fuchs schläft.
+    static func isUsedUp(hasAccess: Bool, now: Date = .now, defaults: UserDefaults = .standard) -> Bool {
+        !hasAccess && left(now: now, defaults: defaults) == 0
+    }
+
     static func record(now: Date = .now, defaults: UserDefaults = .standard) {
         let count = used(now: now, defaults: defaults) + 1
         defaults.set(dayStamp(now), forKey: dayKey)

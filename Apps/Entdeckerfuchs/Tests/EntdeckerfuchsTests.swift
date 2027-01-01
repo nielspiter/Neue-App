@@ -110,6 +110,21 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertEqual(DailyAllowance.left(now: tomorrow, defaults: defaults), AppRecipe.freePerDay)
     }
 
+    /// „Noch einmal“ und jedes neue Foto fragen dieselbe Grenze: nach drei Entdeckungen ist heute Schluss, mit Abo nie.
+    func testDailyLimitIsReachedAfterThreeFinds() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kids-test-limit"))
+        defaults.removePersistentDomain(forName: "kids-test-limit")
+        let today = Date(timeIntervalSince1970: 1_800_000_000)
+        for _ in 0..<AppRecipe.freePerDay {
+            XCTAssertFalse(DailyAllowance.isUsedUp(hasAccess: false, now: today, defaults: defaults))
+            DailyAllowance.record(now: today, defaults: defaults)
+        }
+        XCTAssertTrue(DailyAllowance.isUsedUp(hasAccess: false, now: today, defaults: defaults))
+        XCTAssertFalse(DailyAllowance.isUsedUp(hasAccess: true, now: today, defaults: defaults))
+        let tomorrow = today.addingTimeInterval(86_400)
+        XCTAssertFalse(DailyAllowance.isUsedUp(hasAccess: false, now: tomorrow, defaults: defaults))
+    }
+
     func testParentGateTask() {
         let task = ParentGateTask(a: 7, b: 8)
         XCTAssertTrue(task.isCorrect("56"))

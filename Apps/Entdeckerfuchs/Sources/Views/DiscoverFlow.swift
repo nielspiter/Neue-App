@@ -13,6 +13,8 @@ struct DiscoverFlow: View {
     let keepPhotos: Bool
     /// Foto, das ohne Internet aufgehoben wurde und jetzt angeschaut werden soll.
     var waiting: URL?
+    /// Die Gratis-Entdeckungen von heute sind verbraucht.
+    let onSleep: () -> Void
     let onClose: (_ savedFind: Bool) -> Void
 
     enum Phase {
@@ -112,25 +114,25 @@ struct DiscoverFlow: View {
             })
         case .person:
             RefusalView(title: T("person.title"), message: T("person.body"),
-                        mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
+                        mainTitle: T("refusal.again"), main: again, secondTitle: T("common.close"), second: { onClose(false) })
         case .notChecked:
             RefusalView(title: T("notchecked.title"), message: T("notchecked.body"),
-                        mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
+                        mainTitle: T("refusal.again"), main: again, secondTitle: T("common.close"), second: { onClose(false) })
         case .thinking(let image):
             ThinkingView(image: image, onCancel: {
                 task?.cancel()
-                phase = .intro
+                again()
             })
         case .result(let image, let analysis):
             FindResultView(
                 image: image, analysis: analysis, profile: profile, keepPhoto: keepPhotos, isDemo: core.analysis.isDemo,
-                onAgain: { phase = .intro },
+                onAgain: again,
                 onReask: reaskAction(for: image),
                 onDone: { saved in onClose(saved) }
             )
         case .failed(let attempt, let error):
             FailedView(error: error, retry: { send(attempt) }, keep: keepAction(for: attempt.image, error: error),
-                       retake: { phase = .intro }, close: { onClose(false) })
+                       retake: again, close: { onClose(false) })
         }
     }
 
@@ -187,6 +189,13 @@ struct DiscoverFlow: View {
 
     // MARK: Ablauf
 
+    private var isUsedUp: Bool { DailyAllowance.isUsedUp(hasAccess: core.purchases.hasAccess) }
+
+    /// Zurück zum Anfang für ein neues Foto, solange heute noch eine Entdeckung frei ist.
+    private func again() {
+        if isUsedUp { onSleep() } else { phase = .intro }
+    }
+
     private func begin() {
         guard case .intro = phase else { return }
         if let shot = ShotArgs.string("shotCamera") {
@@ -229,6 +238,11 @@ struct DiscoverFlow: View {
     /// Erst auf dem Gerät nach Menschen suchen, dann senden.
     /// - Parameter file: aufgehobenes Foto, das danach nicht mehr gebraucht wird.
     private func check(_ image: UIImage, from file: URL? = nil) {
+        // Jedes neue Foto ist eine neue Entdeckung. Ein aufgehobenes Foto bleibt dabei liegen.
+        guard !isUsedUp else {
+            onSleep()
+            return
+        }
         openWaiting = file
         reasks = 0
         phase = .thinking(image)
