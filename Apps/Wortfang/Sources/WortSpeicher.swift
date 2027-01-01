@@ -43,6 +43,8 @@ final class WortSpeicher {
     @ObservationIgnored private var ungesichert = false
     /// Fotos, die sich nicht schreiben ließen, je Szene.
     @ObservationIgnored private var offeneFotos: [UUID: Data] = [:]
+    /// Fotos gelöschter Szenen: Sie gehen mit dem nächsten geglückten Sichern.
+    @ObservationIgnored private var alteFotos: Set<String> = []
 
     private var file: URL { folder.appendingPathComponent("wortfang.json") }
     private var photoFolder: URL { folder.appendingPathComponent("Fotos", isDirectory: true) }
@@ -356,12 +358,20 @@ final class WortSpeicher {
         let foto = scenes[index].photoFile
         scenes.remove(at: index)
         offeneFotos[id] = nil
-        save()
         // Das Foto geht erst, wenn die Szene wirklich weg ist: Sonst käme sie beim nächsten Öffnen ohne Foto zurück.
-        if let foto, !speicherfehler {
+        if let foto { alteFotos.insert(foto) }
+        save()
+    }
+
+    /// Nach geglücktem Sichern. Gehört ein Foto doch wieder zu einer Szene, bleibt es.
+    private func raeumeFotos() {
+        guard !alteFotos.isEmpty else { return }
+        let gebraucht = Set(scenes.compactMap(\.photoFile))
+        for foto in alteFotos.subtracting(gebraucht) {
             try? FileManager.default.removeItem(at: photoFolder.appendingPathComponent(foto))
             bilder.removeObject(forKey: foto as NSString)
         }
+        alteFotos = []
     }
 
     /// Wort ändern (z. B. nach „bitte prüfen“). Steht dasselbe Wort in mehreren Fotos, gilt eine Korrektur für alle.
@@ -499,6 +509,7 @@ final class WortSpeicher {
         angefangen = []
         geliefert = [:]
         offeneFotos = [:]
+        alteFotos = []
         ungesichert = false
         bilder.removeAllObjects()
         let inhalt = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
@@ -619,6 +630,7 @@ final class WortSpeicher {
             try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             ungesichert = false
             if speicherfehler { speicherfehler = false }
+            raeumeFotos()
         } catch {
             ungesichert = true
             speicherfehler = true

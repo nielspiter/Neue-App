@@ -70,6 +70,11 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertTrue(store.speicherfehler)
         XCTAssertTrue(FileManager.default.fileExists(atPath: foto.path))
         XCTAssertNotNil(WortSpeicher(folder: folder).scene(id: szene.id))
+        // Wieder Platz: Mit dem nachgeholten Sichern geht auch das Foto.
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        store.nachholen()
+        XCTAssertNil(WortSpeicher(folder: folder).scene(id: szene.id))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: foto.path))
     }
 
     /// Gesperrte Datei: Eine Änderung überschreibt nichts und gilt nicht als gesichert.
