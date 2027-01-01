@@ -563,3 +563,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - CSV: Gruenteller, Startbahn und Hausrunde trennen jetzt nach Region. GainPlate schreibt Gewicht mit dem Dezimalzeichen der Region. Viele andere schreiben immer „;“, das ist in US-Excel einspaltig (offen, klein).
 - Nicht starten: Stilfaden `tools/texte.py`, JagdKarte `strings_gen.py`, Blattkunde `texte/build.py` (löschen neuere Texte).
 - Befördert, 0 Fehler: SchlafTagebuch 217, Pulsbuch 173, Rasenrat 146, Zyklus 188.
+
+## Nachtrag 1.1.2027, 15:05 Uhr Wien
+
+- **FUND TestFlight:** testflight.yml auf claude/leitstand-testflight trug keine Berechtigungen ins Archiv ein. In allen Testversionen von dort fehlten deshalb Apple Health (Pulsbuch, Zyklus, GainPlate), Widget- und Teilen-Daten (BibelGlaube, GainPlate, Haarbild, Monatsrest, Rezeptheft, Paketlotse, Preiswacht) und Wetter (JagdKarte); Heimtunnel scheiterte ganz (Lauf 53134181838). Behoben: `scripts/archiv_berechtigungen.py` trägt sie von innen nach außen ein, scheitert die Signierung, lädt der Lauf mit Warnung wie früher hoch. Fähigkeiten bei Apple eingeschaltet (Lauf 53148507535).
+- Neu angestoßen mit der Korrektur: Heimtunnel, GainPlate, Haarbild, BibelGlaube, Pulsbuch, Preiswacht. Heute schon ohne Berechtigungen hochgeladen, darum am 2.1. noch einmal: Zyklus, Monatsrest, JagdKarte, Rezeptheft, Paketlotse.
+- Blindvergleich r62: gewonnen Laechelcheck (2 × 3:0), MedizinWissen (2 × 3:0), Formwerk 3:0, Astrologie Winkeltag 3:0. Verloren: Astrologie ruhiger Tag und gleiche Stelle 0:3, Briefklar Monatsangabe im Spaltenkopf 0:3 knapp, Rasenrat und Habgut 1:2. Alle außer Habgut nachgebessert.
+- Strenge Noten: Homevia 7,9, TintaTempo 7,6, Formwerk 7,35, NotaVolta 7,3, Kalorama 7,15, Lächelcheck 6,85.
+- Testfehler durch Anhängen neuer Tests an die falsche Klasse (Preiswacht, Boerse): neue Tests immer in die Klasse setzen, deren Hilfen sie nutzen.
+- Befördert, 0 Fehler: Spurenfrei 373, Wiederwert 1316, Rezeptheft 244, Briefklar 213, Pendelplan 155, Habgut 132, SchlafTagebuch 218, Zyklus 188, Lichtprobe 171, BibelGlaube 165, Formwerk 198, Astrologie 151, Handfest 308, Ketoblick 118, Preiswacht 199, Monatsrest 212, Nachgefragt 106, Pfotencheck 195.
