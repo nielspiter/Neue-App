@@ -273,9 +273,8 @@ struct GarageFit: Equatable {
     /// `false`: Lange Hinweise lassen dem Bild keinen Platz. Dann steht die Taste vor dem Bild, damit sie nicht aus dem Blick gerät.
     let isWhole: Bool
 
-    /// `texts`: Höhe von allem Text über der Taste. `hasRow`: Unter der Taste folgen Zeilen; bei „Nicht weiterfahren“ endet das erste
-    /// Bild mit der Taste. `least`: So flach darf das Bild werden.
-    init(screen: CGFloat, texts: CGFloat, hasRow: Bool = true, least: CGFloat = GarageFit.lowest) {
+    /// `texts`: Höhe von allem Text über der Taste. `least`: So flach darf das Bild werden.
+    init(screen: CGFloat, texts: CGFloat, least: CGFloat = GarageFit.lowest) {
         let free: CGFloat = screen - Self.rest - Self.air(screen) - texts
         guard free >= least else {
             isWhole = false
@@ -283,9 +282,45 @@ struct GarageFit: Equatable {
             return
         }
         // Eine ganze Zeile unter der Taste gibt es nur, wenn das Bild groß genug bleibt; sonst keine statt einer halben.
-        let wanted: CGFloat = hasRow && free - Self.row >= 300 ? free - Self.row : free
+        let wanted: CGFloat = free - Self.row >= 300 ? free - Self.row : free
         isWhole = true
         height = min(wanted, Self.highest)
+    }
+}
+
+/// Bild bei „Nicht weiterfahren“: klein und direkt unter der roten Fläche, solange jede Warnung mit „nicht fahren“ ganz im ersten Blick
+/// bleibt; sonst gehen die Warnungen vor. Reine Rechnung (getestet).
+struct StopFit: Equatable {
+    /// Flacher hätte der Ring über dem Schild keinen Platz.
+    static let lowest: CGFloat = 160
+    static let highest: CGFloat = 220
+    static let gap: CGFloat = 12
+    /// Kopfzeile mit Autowahl.
+    static let head: CGFloat = 44
+    /// Taste mit Abstand darüber.
+    static let button: CGFloat = 54 + gap
+    static let air: CGFloat = 8
+
+    let height: CGFloat
+    /// `true`: Das Bild steht zwischen roter Fläche und Warnungen.
+    let isAbove: Bool
+
+    /// `lead`: rote Fläche, `warnings`: ganze Warnungen, `hints`: einzeilige Hinweise, je mit Abstand. Tafel und Karte (`isDamage` falsch)
+    /// brauchen mehr Höhe und stehen nur oben, wenn auch die Taste noch ganz passt.
+    init(screen: CGFloat, lead: CGFloat, warnings: CGFloat, hints: CGFloat, isDamage: Bool) {
+        let free: CGFloat = screen - Self.head - lead - Self.gap - warnings - Self.air
+        let least: CGFloat = isDamage ? Self.lowest : GarageFit.lowest
+        let most: CGFloat = isDamage ? Self.highest : GarageFit.highest
+        let all: CGFloat = free - hints - Self.button
+        // Am liebsten passt alles; sonst endet der erste Blick nach den Hinweisen oder nach den Warnungen.
+        let rooms: [CGFloat] = isDamage ? [all, free - hints, free] : [all]
+        if let room = rooms.first(where: { $0 >= least }) {
+            isAbove = true
+            height = min(room, most)
+        } else {
+            isAbove = false
+            height = min(max(screen * 0.42, GarageFit.lowest), 320)
+        }
     }
 }
 

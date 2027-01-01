@@ -563,4 +563,4 @@
 "tile.breaks" = "Kon|trolka Nad|wozie Pęk|nięcie Szcze|lina Wgnie|cenie nie|spraw|dzone spraw|dzić";
 "garage.quote" = "„%@”";
 "garage.room" = "pole do negocjacji";
-"garage.room.short" = "do negocjacji";
+"garage.room.of" = "pole do negocjacji przy cenie %@";

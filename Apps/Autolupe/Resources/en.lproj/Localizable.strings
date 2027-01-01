@@ -563,4 +563,4 @@
 "tile.breaks" = "Odo|meter";
 "garage.quote" = "“%@”";
 "garage.room" = "room to negotiate";
-"garage.room.short" = "room";
+"garage.room.of" = "to negotiate off the asking price of %@";

@@ -563,4 +563,4 @@
 "tile.breaks" = "Compar|timent carros|serie Comp|teur Habi|tacle Struc|ture";
 "garage.quote" = "« %@ »";
 "garage.room" = "de marge de négociation";
-"garage.room.short" = "de marge";
+"garage.room.of" = "de marge sur le prix demandé de %@";

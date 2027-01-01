@@ -563,4 +563,4 @@
 "tile.breaks" = "Ammac|ca|tura Conta|chilo|metri Pneu|matico control|lato segna|lare verifi|care";
 "garage.quote" = "«%@»";
 "garage.room" = "di margine di trattativa";
-"garage.room.short" = "di margine";
+"garage.room.of" = "di margine sul prezzo richiesto di %@";

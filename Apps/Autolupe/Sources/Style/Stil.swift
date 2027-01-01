@@ -216,19 +216,25 @@ private struct WholeWordsModifier: ViewModifier {
 /// Bei sehr großer Schrift ohne Wirkung: Dort kann eine Zeile höher sein als der Bildschirm.
 private struct WholeLine: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     func body(content: Content) -> some View {
         if typeSize.isAccessibilitySize {
             content
         } else {
+            let isStrict: Bool = LookVariant.shown(lookRaw) == .bold
             content.scrollTransition(topLeading: .identity, bottomTrailing: .interactive.threshold(.visible)) { line, phase in
-                line.opacity(WholeLine.shown(phase.value))
+                line.opacity(WholeLine.shown(phase.value, isStrict: isStrict))
             }
         }
     }
 
     /// Der Rest von 2 Prozent hält die Zeile für die Sprachausgabe erreichbar.
-    nonisolated private static func shown(_ hidden: Double) -> Double { min(1, max(0.02, (0.4 - abs(hidden)) / 0.25)) }
+    /// Neue Gestaltung: schon ein schmaler fehlender Streifen blendet die Zeile aus, sonst bliebe sie halb und blass stehen.
+    nonisolated private static func shown(_ hidden: Double, isStrict: Bool) -> Double {
+        let share: Double = isStrict ? (0.06 - abs(hidden)) / 0.05 : (0.4 - abs(hidden)) / 0.25
+        return min(1, max(0.02, share))
+    }
 }
 
 /// Feine Trennlinie.

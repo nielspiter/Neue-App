@@ -238,6 +238,14 @@ enum StationIssue: Hashable, Sendable {
         return false
     }
 
+    /// Sagt der Text selbst „nicht fahren“, auch unter einer Bedingung? Solche Hinweise stehen immer ganz da.
+    var limitsDriving: Bool {
+        switch self {
+        case .stopLights, .blinkingLights, .handbrakeLights, .manualLights, .unknownLights: return true
+        case .warningLights, .lowTread, .odometer: return false
+        }
+    }
+
     var text: String {
         switch self {
         case .stopLights(let names): return DriveStop.light(names.joined(separator: ", ")).text

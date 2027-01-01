@@ -563,4 +563,4 @@
 "tile.breaks" = "Abolla|dura Carro|cería Cuenta|kiló|metros Neu|mático compro|bado";
 "garage.quote" = "«%@»";
 "garage.room" = "de margen para negociar";
-"garage.room.short" = "de margen";
+"garage.room.of" = "de margen sobre el precio de %@";

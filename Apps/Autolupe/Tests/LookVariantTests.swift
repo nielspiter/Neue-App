@@ -157,12 +157,56 @@ final class LookVariantTests: XCTestCase {
         let long = GarageFit(screen: 590, texts: 420)
         XCTAssertFalse(long.isWhole)
         XCTAssertGreaterThanOrEqual(long.height, GarageFit.lowest)
-        XCTAssertEqual(GarageFit(screen: 753, texts: 260, hasRow: false).height, 329)
         // iPhone SE: Frage mit Anrede, große Beträge, lange Zeile darunter. Auto und Schadenfoto bleiben ganz im ersten Blick.
         let flat = GarageFit(screen: 590, texts: 262, least: GarageFit.lowestDamage)
         XCTAssertTrue(flat.isWhole)
         XCTAssertEqual(flat.height, 174)
         XCTAssertFalse(GarageFit(screen: 590, texts: 262).isWhole, "die Tafel braucht mehr Höhe")
+    }
+
+    /// „Nicht weiterfahren“: Das kleine Bild steht direkt unter der roten Fläche, aber nie auf Kosten einer ganzen Warnung.
+    func testStopPictureNeverPushesWarningsOut() {
+        let air = StopFit(screen: 753, lead: 180, warnings: 168, hints: 96, isDamage: true)
+        XCTAssertTrue(air.isAbove)
+        XCTAssertLessThanOrEqual(StopFit.head + 180 + StopFit.gap + air.height + 168 + 96 + StopFit.button, 753, "auch die Taste passt")
+        let small = StopFit(screen: 590, lead: 183, warnings: 153, hints: 96, isDamage: true)
+        XCTAssertTrue(small.isAbove)
+        XCTAssertLessThanOrEqual(StopFit.head + 183 + StopFit.gap + small.height + 153, 590)
+        XCTAssertFalse(StopFit(screen: 590, lead: 260, warnings: 200, hints: 44, isDamage: true).isAbove, "Warnungen gehen vor")
+        XCTAssertFalse(StopFit(screen: 590, lead: 183, warnings: 153, hints: 96, isDamage: false).isAbove, "die Tafel braucht mehr Höhe")
+        for warnings in stride(from: CGFloat(0), through: 400, by: 10) {
+            let fit = StopFit(screen: 700, lead: 180, warnings: warnings, hints: 88, isDamage: true)
+            guard fit.isAbove else { continue }
+            XCTAssertGreaterThanOrEqual(fit.height, StopFit.lowest)
+            XCTAssertLessThanOrEqual(StopFit.head + 180 + StopFit.gap + fit.height + warnings, 700)
+        }
+    }
+
+    /// Was „nicht fahren“ sagt, steht ganz da; alles andere hat seine Zeile. Zusammen fehlt nichts.
+    func testStopKeepsEveryWarning() throws {
+        let garage = store()
+        DemoData.seed(into: garage, doubt: true, now: fixedNow)
+        let car = try XCTUnwrap(garage.currentCar)
+        let inspection = try XCTUnwrap(garage.latestInspection(for: car.id))
+        XCTAssertFalse(inspection.driveStops.isEmpty)
+        let beside: [StationIssue] = inspection.issuesBesideStop
+        XCTAssertEqual(beside.count + inspection.issues.filter(\.isStop).count, inspection.issues.count)
+        XCTAssertEqual(beside.filter(\.limitsDriving).count, 2, "Handbremse und Reifendruck")
+        XCTAssertEqual(beside.filter { !$0.limitsDriving }.count, 1, "Airbag")
+        XCTAssertEqual(inspection.uncheckedStations, [.tires])
+        XCTAssertFalse(DriveStop.blink("X").namesWorkshop)
+        for stop in [DriveStop.light("X"), .brakeLight("X"), .brake("X"), .tire("X")] { XCTAssertTrue(stop.namesWorkshop) }
+    }
+
+    /// Spielraum und Angebot stehen in einem Satz, in jeder Sprache mit dem Preis.
+    func testRoomNamesTheAskingPrice() {
+        let defaults = UserDefaults.standard
+        let before = LupeLanguage.current
+        defer { defaults.set(before, forKey: LupeLanguage.key) }
+        for language in languages {
+            defaults.set(language, forKey: LupeLanguage.key)
+            XCTAssertTrue(T("garage.room.of", "12.900 €").contains("12.900 €"), language)
+        }
     }
 
     /// Zeile unter der Taste nur mit Luft zur Menüleiste.
@@ -199,7 +243,7 @@ final class LookVariantTests: XCTestCase {
     /// Auto und Foto überdecken sich nie, der Ring steht ganz im Foto und über dem Schild, die Linie endet am Ring.
     func testCarPhotoAndRingNeverCollide() throws {
         let image = CGSize(width: 1040, height: 780)
-        let areas: [CGSize] = [CGSize(width: 375, height: GarageFit.lowestDamage), CGSize(width: 375, height: 232), CGSize(width: 375, height: 290), CGSize(width: 420, height: 363), CGSize(width: 440, height: 424)]
+        let areas: [CGSize] = [CGSize(width: 375, height: GarageFit.lowestDamage), CGSize(width: 375, height: StopFit.lowest), CGSize(width: 375, height: 232), CGSize(width: 375, height: 290), CGSize(width: 420, height: 363), CGSize(width: 440, height: 424)]
         let maps: [CGPoint] = StationID.allCases.map(\.mapPoint)
         for area in areas {
             for map in maps {

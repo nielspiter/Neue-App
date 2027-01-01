@@ -563,4 +563,4 @@
 "tile.breaks" = "Innen|raum Karos|serie Warn|leuchte nach|sehen Spalt|maß";
 "garage.quote" = "„%@“";
 "garage.room" = "Spielraum beim Preis";
-"garage.room.short" = "Spielraum";
+"garage.room.of" = "Spielraum beim Angebot von %@";

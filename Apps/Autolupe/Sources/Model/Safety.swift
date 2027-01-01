@@ -402,6 +402,12 @@ enum DriveStop: Hashable, Sendable {
     /// Ein ernster Reifenschaden allein verbietet nur die Probefahrt.
     static func title(_ stops: [DriveStop]) -> String { T(stops.contains(where: \.forbidsDriving) ? "stop.title" : "stop.title.tire") }
 
+    /// Nennt der Text selbst die Werkstatt? Bei der blinkenden Motorleuchte sagt das erst das Urteil.
+    var namesWorkshop: Bool {
+        if case .blink = self { return false }
+        return true
+    }
+
     /// Die Bremsleuchte brennt auch bei angezogener Handbremse.
     var isBrakeLight: Bool {
         if case .brakeLight = self { return true }
@@ -562,6 +568,15 @@ extension Inspection {
 
     /// Fertige Stationen ohne Lücke.
     var judgedStations: Set<StationID> { Set(StationID.allCases.filter { record($0).done && gaps(at: $0).isEmpty }) }
+
+    /// Auffälliges, das nicht schon wörtlich im Hinweis „Nicht weiterfahren“ steht.
+    var issuesBesideStop: [StationIssue] {
+        let told: Set<String> = Set(driveStops.map(\.text))
+        return issues.filter { !$0.isStop && !told.contains($0.text) }
+    }
+
+    /// Fertige Stationen mit Lücke.
+    var uncheckedStations: [StationID] { StationID.allCases.filter { !gaps(at: $0).isEmpty } }
 
     /// Fertige Stationen mit Lücke, je mit dem Satz dazu: „Reifen und Bremsen: Profil nicht geprüft …“.
     var uncheckedLines: [String] {

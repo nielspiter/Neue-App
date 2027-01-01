@@ -588,6 +588,40 @@ struct NoticeRow: View {
     }
 }
 
+/// Hinweis unter „Nicht weiterfahren“, der das Fahren nicht betrifft: eine Zeile, antippbar. Zu lange Namen brechen um statt abzuschneiden.
+struct NoticeLink: View {
+    let sign: String
+    let text: String
+    let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Weiche Trennstellen nur bei sehr großer Schrift.
+    private var words: String { typeSize.isAccessibilitySize ? text : text.replacingOccurrences(of: "\u{00AD}", with: "") }
+
+    var body: some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.warn)
+                    .frame(minWidth: 24)
+                    .accessibilityHidden(true)
+                Text(words).font(.body).foregroundStyle(Lupe.fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Fragen vor dem Urteil: Im Stand leuchtet die Bremsleuchte bei jedem Auto mit angezogener Handbremse, und eine unbekannte rote Leuchte klärt
 /// nur das Handbuch.
 struct LampQuestions: View {
