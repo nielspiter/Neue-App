@@ -47,16 +47,18 @@ enum StripCrop {
     }
 
     /// Nah (neue Seite „Heute“): Der Mund füllt die Breite, vom Blatt bleibt links ein schmaler Rand zum Farbvergleich.
-    static let closeShare: CGFloat = 0.78
-    static let closeX: CGFloat = 0.53
+    static let closeShare: CGFloat = 0.82
+    static let closeX: CGFloat = 0.55
 
-    /// Ist der Streifen niedriger als der Mund, fehlt eher etwas von der Unterlippe als von den Schneidezähnen.
+    /// Ist der Streifen niedriger als der Mund, fehlt eher etwas von der Unterlippe als von den Schneidezähnen. Ist er höher,
+    /// rückt der Mund etwas nach oben: lieber Kinn im Bild als Nase.
     static func closeFrame(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGRect {
         var anchorY: CGFloat = 0.5
         if let mouth, mouth.width > 0.05, image.width > 0, strip.height > 0 {
             let ratio: CGFloat = (mouth.height * image.height) / (mouth.width * image.width)
-            let hidden: CGFloat = max(strip.width * closeShare * ratio - strip.height, 0)
-            anchorY += 0.15 * hidden / strip.height
+            let hidden: CGFloat = strip.width * closeShare * ratio - strip.height
+            let shift: CGFloat = hidden > 0 ? 0.15 : 0.1
+            anchorY += shift * hidden / strip.height
         }
         return frame(image: image, mouth: mouth, strip: strip, anchorY: anchorY, share: closeShare, middleX: closeX)
     }

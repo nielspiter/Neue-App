@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): zuerst das Ergebnis des letzten Fotos mit der Farbleiste, dann, wie viele Fotos bis
-// zum Vergleich noch fehlen. Zählt das neueste Foto nicht, stehen stattdessen zwei Fotos untereinander: weißes Blatt gegen gelbes.
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): oben das Urteil (die Farbstufe, ab vier zählenden Fotos der Vergleich), dann ein großes
+// Foto mit der Farbleiste und ein kurzer Abschnitt. Die früheren Fotos stehen im Verlauf. Zählt das neueste Foto nicht,
+// stehen stattdessen zwei Fotos untereinander: weißes Blatt gegen gelbes.
 
 /// Höhe der Fotos: was neben Titel, Leiste und Text übrig bleibt (getestet). Gerollt wird nur, wenn mehr Text dasteht.
 enum TodaySize {
@@ -11,20 +12,14 @@ enum TodaySize {
     /// Platz für die Zeile zum Zahnarzt, damit sie im ersten Bild steht.
     private static func row(_ hasRow: Bool) -> CGFloat { hasRow ? 60 : 0 }
 
-    /// Höhe der kleinen Fotos in der Reihe bis zum Vergleich.
-    static func slot(screen: CGFloat, hasRow: Bool) -> CGFloat {
-        if isSmall(screen) { return hasRow ? 32 : 40 }
-        return 56
-    }
-
-    /// Das große Foto füllt, was Titel, Leiste, Abstände und der Abschnitt darunter übrig lassen: Über dem Hinweis bleibt nichts leer.
+    /// Das große Foto füllt, was Titel, Leiste, Abstände und der Abschnitt darunter übrig lassen, aber nie so hoch, dass die Nase ins Bild rückt.
     /// Gemessen: iPhone Air 620, iPhone SE 457.
     static func photo(screen: CGFloat, hasRow: Bool, isComparing: Bool) -> CGFloat {
-        let fixed: CGFloat = isSmall(screen) ? 194 : 234
-        // Titel, Satz, Fotos und Datum; sobald verglichen wird, Aussage in bis zu drei Zeilen und der nächste Termin.
-        let next: CGFloat = isComparing ? 104 : 81 + slot(screen: screen, hasRow: hasRow)
+        let fixed: CGFloat = isSmall(screen) ? 194 : 242
+        // Zwei Zeilen; sobald verglichen wird, dazu der nächste Termin und oben eine zweite Zeile unter dem Urteil.
+        let next: CGFloat = isComparing ? 104 : 49
         let rest: CGFloat = screen - fixed - next - row(hasRow)
-        return min(max(rest, 96), isSmall(screen) ? 210 : 320)
+        return min(max(rest, 96), isSmall(screen) ? 210 : 284)
     }
 
     /// Größte Schrift auf dem kleinen iPhone: niedriger, damit Ergebnis, Hinweis und Knopf ohne Rollen dastehen.
@@ -42,29 +37,27 @@ enum TodaySize {
     }
 }
 
-/// Der Abschnitt unter der Farbleiste (getestet).
+/// Die Texte über und unter dem Foto (getestet).
 struct TodayNext: Equatable {
-    let title: String
-    let detail: String
-    /// So viele Plätze der Reihe sind belegt; `nil`, sobald verglichen wird.
-    var done: Int?
-    /// Wann das nächste Foto dran ist, wenn der Titel schon den Vergleich nennt.
+    /// Das Urteil ganz oben.
+    let heading: SmileStory
+    /// Der Abschnitt unter der Farbleiste.
+    let below: SmileStory
+    /// Wann das nächste Foto dran ist, wenn der Abschnitt schon die Farbstufe nennt.
     var due: String?
 
     /// - Parameters:
-    ///   - all: Zahl aller Fotos, auch derer, die nicht zählen.
+    ///   - shade: geschätzte Farbstufe des neuesten Fotos.
     ///   - nextDay: Tag des nächsten Fotos; `nil` = heute.
     ///   - comparison: Aussage über die Reihe, sobald es eine gibt.
-    static func make(counting: Int, all: Int, nextDay: Date?, comparison: SmileStory?) -> TodayNext {
+    static func make(shade: SmileStory, counting: Int, nextDay: Date?, comparison: SmileStory?) -> TodayNext {
+        let later: String? = nextDay.map { T("today.photo.next", Day.full($0)) }
         if counting >= ShadeTrend.photosForMeans, let comparison {
-            let due: String = nextDay.map { T("today.photo.next", Day.full($0)) } ?? T("today.photo.due")
-            return TodayNext(title: comparison.title, detail: comparison.detail, done: nil, due: due)
+            return TodayNext(heading: comparison, below: shade, due: later ?? T("today.photo.due"))
         }
-        let title: String = nextDay.map { T("today.photo.nextTitle", Day.long($0)) } ?? T("today.next.number", counting + 1)
-        // Zählt eines nicht, liegen mehr Fotos im Verlauf als hier dastehen: Dann sagt die Zeile, welche gemeint sind.
-        let total: Int = ShadeTrend.photosForMeans
-        let detail: String = all > counting ? T("today.compare.fromCounting", total) : T("today.compare.from", total)
-        return TodayNext(title: title, detail: detail, done: counting, due: nil)
+        let missing: Int = max(ShadeTrend.photosForMeans - counting, 1)
+        let title: String = missing == 1 ? T("today.missing.one") : T("today.missing.many", missing)
+        return TodayNext(heading: shade, below: SmileStory(title: title, detail: later ?? T("today.next.number", counting + 1)))
     }
 
     /// „Foto 4 machen“: nur, wenn heute genau dieses Foto der Reihe dran ist. Nach einem Foto, das nicht zählt, und sobald
@@ -145,25 +138,23 @@ struct TodayResult<Row: View>: View {
     private func resultPage(_ newest: SmileCheck) -> some View {
         let isComparing: Bool = comparable.count >= ShadeTrend.photosForMeans
         let fitting: CGFloat = TodaySize.photo(screen: screenHeight, hasRow: hasRow, isComparing: isComparing)
-        heading(SmileStory.todayShade(newest))
+        let next = TodayNext.make(shade: SmileStory.todayShade(newest), counting: comparable.count, nextDay: nextDay,
+                                  comparison: SmileStory.overall(comparable))
+        heading(next.heading)
         strip(newest, height: isLarge ? (isTight ? 84 : 104) : fitting, isClose: true)
             .padding(.top, isTight ? 8 : 16)
-        BigLadder(range: newest.shadeRange, bar: isTight ? 40 : 52, isInside: true)
+        BigLadder(range: newest.shadeRange, bar: isTight ? 40 : 60, isInside: true)
             .padding(.horizontal, Smile.margin)
             .padding(.top, isTight ? 8 : 12)
         if isLarge { actions }
-        nextBlock
+        nextBlock(next)
             .padding(.horizontal, Smile.margin)
             .padding(.top, isSmall ? 14 : 22)
     }
 
-    private var nextBlock: some View {
-        let next = TodayNext.make(counting: comparable.count, all: checks.count, nextDay: nextDay, comparison: SmileStory.overall(comparable))
-        return VStack(alignment: .leading, spacing: 10) {
-            block(SmileStory(title: next.title, detail: next.detail), tone: Smile.ink)
-            if next.done != nil {
-                PhotoRow(photos: comparable.reversed(), nextDay: nextDay, height: TodaySize.slot(screen: screenHeight, hasRow: hasRow))
-            }
+    private func nextBlock(_ next: TodayNext) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            block(next.below, tone: Smile.ink, detailTone: next.due == nil ? Smile.ink : Smile.mute)
             if let due = next.due {
                 Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -215,6 +206,13 @@ struct TodayResult<Row: View>: View {
         VStack(alignment: .leading, spacing: 4) {
             if isSmall && !isLarge {
                 titleLine(story.title, size: 30)
+            } else if typeSize <= .large {
+                // „Kein sicherer Unterschied“ bleibt auch auf schmaleren iPhones in einer Zeile.
+                ViewThatFits(in: .horizontal) {
+                    TitleText(story.title).lineLimit(1)
+                    titleLine(story.title, size: 32).lineLimit(1)
+                    TitleText(story.title)
+                }
             } else if isLarge {
                 // Lieber etwas kleiner in einer Zeile als „Stufe 7“ und „bis 9“ getrennt.
                 ViewThatFits(in: .horizontal) {
@@ -241,11 +239,11 @@ struct TodayResult<Row: View>: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func block(_ story: SmileStory, tone: Color) -> some View {
+    private func block(_ story: SmileStory, tone: Color, detailTone: Color = Smile.mute) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(story.title).font(.title3.weight(.semibold)).foregroundStyle(tone)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            Text(story.detail).font(.body).foregroundStyle(Smile.mute)
+            Text(story.detail).font(.body).foregroundStyle(detailTone)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -292,98 +290,5 @@ struct TodayActions: View {
             }
             .buttonStyle(PillStyle(isDue ? .main : .soft))
         }
-    }
-}
-
-/// Die Reihe bis zum Vergleich: die Fotos, die zählen, klein mit Datum, dann die leeren Plätze. Der nächste Platz nennt seinen Tag.
-struct PhotoRow: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// Älteste zuerst, nur Fotos, die zählen.
-    let photos: [SmileCheck]
-    /// Tag des nächsten Fotos; `nil` = heute.
-    let nextDay: Date?
-    let height: CGFloat
-
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Bei größter Schrift zwei Reihen zu zwei, damit das Datum lesbar bleibt.
-    private var columns: Int { isLarge ? 2 : ShadeTrend.photosForMeans }
-    private var slotHeight: CGFloat { isLarge ? 72 : height }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(stride(from: 0, to: ShadeTrend.photosForMeans, by: columns)), id: \.self) { start in
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(start..<(start + columns), id: \.self) { index in slot(index) }
-                }
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-    }
-
-    @ViewBuilder
-    private func slot(_ index: Int) -> some View {
-        if index < photos.count {
-            MiniPhoto(check: photos[index], height: slotHeight).id(photos[index].persistentModelID)
-        } else {
-            empty(index)
-        }
-    }
-
-    private func empty(_ index: Int) -> some View {
-        let isNext: Bool = index == photos.count
-        let day: String = nextDay.map { Day.mini($0) } ?? T("tab.today")
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("photo.number", index + 1))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(isNext ? Smile.accent : Smile.mute)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity)
-                .frame(height: slotHeight)
-                .background(isNext ? Smile.page : Smile.soft)
-                .overlay { if isNext { Rectangle().strokeBorder(Smile.accent, lineWidth: 2) } }
-            if isNext { MiniDate(text: day, isStrong: true) }
-        }
-    }
-
-    /// „Noch 1 Foto, das zählt (3 von 4).“ und die Tage der Fotos.
-    private var spoken: String {
-        let missing: Int = max(ShadeTrend.photosForMeans - photos.count, 1)
-        let days: [String] = photos.filter { !$0.isGone }.map { Day.long($0.date) }
-        return [ShadeTrend.tooEarly(missing).verdict, days.joined(separator: ", ")].joined(separator: " ")
-    }
-}
-
-/// Ein Foto der Reihe, gleich ausgeschnitten wie groß. Nimmt das fertig untersuchte Bild aus `SmileAlbum`.
-private struct MiniPhoto: View {
-    let check: SmileCheck
-    let height: CGFloat
-    @State private var picture: SmilePicture?
-
-    /// Gerade gelöscht: Bis die Liste ohne das Foto dasteht, bleibt nur sein Platz.
-    var body: some View {
-        if check.isGone { Color.clear.frame(height: height) } else { photo }
-    }
-
-    private var photo: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height, isClose: true)
-            MiniDate(text: TextLanguage.calendar.isDateInToday(check.date) ? T("tab.today") : Day.mini(check.date), isStrong: false)
-        }
-        .task(id: check.persistentModelID) {
-            await SmileAlbum.load(check, hasPreview: true) { picture = $0 }
-        }
-    }
-}
-
-private struct MiniDate: View {
-    let text: String
-    let isStrong: Bool
-
-    var body: some View {
-        Text(text)
-            .font(.footnote.weight(isStrong ? .semibold : .regular)).foregroundStyle(isStrong ? Smile.ink : Smile.mute)
-            .lineLimit(1).minimumScaleFactor(0.7)
     }
 }

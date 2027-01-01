@@ -458,7 +458,7 @@
 "ladder.lightest" = "lightest";
 "ladder.darkest" = "darkest";
 "today.next.number" = "Photo %d is due today";
-"today.compare.from" = "Comparison starts with %d photos.";
-"today.compare.fromCounting" = "Comparison starts with %d usable photos.";
+"today.missing.one" = "1 more good photo to compare";
+"today.missing.many" = "%d more good photos to compare";
 "today.poor.today" = "Today’s photo does not count";
 "today.poor.day" = "The photo from %@ does not count";

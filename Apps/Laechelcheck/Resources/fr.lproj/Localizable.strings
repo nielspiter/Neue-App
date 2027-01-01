@@ -458,7 +458,7 @@
 "ladder.lightest" = "le plus clair";
 "ladder.darkest" = "le plus foncé";
 "today.next.number" = "Photo %d à faire aujourd’hui";
-"today.compare.from" = "Comparaison dès %d photos.";
-"today.compare.fromCounting" = "Comparaison dès %d photos exploitables.";
+"today.missing.one" = "Encore 1 bonne photo pour comparer";
+"today.missing.many" = "Encore %d bonnes photos pour comparer";
 "today.poor.today" = "La photo d’aujourd’hui ne compte pas";
 "today.poor.day" = "La photo du %@ ne compte pas";

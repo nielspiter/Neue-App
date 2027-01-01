@@ -458,7 +458,7 @@
 "ladder.lightest" = "het lichtst";
 "ladder.darkest" = "het donkerst";
 "today.next.number" = "Vandaag is foto %d aan de beurt";
-"today.compare.from" = "Vergelijken kan vanaf %d foto’s.";
-"today.compare.fromCounting" = "Vergelijken kan vanaf %d bruikbare foto’s.";
+"today.missing.one" = "Nog 1 goede foto tot de vergelijking";
+"today.missing.many" = "Nog %d goede foto’s tot de vergelijking";
 "today.poor.today" = "De foto van vandaag telt niet mee";
 "today.poor.day" = "De foto van %@ telt niet mee";

@@ -458,7 +458,7 @@
 "ladder.lightest" = "najjaśniejszy";
 "ladder.darkest" = "najciemniejszy";
 "today.next.number" = "Dziś pora na zdjęcie %d";
-"today.compare.from" = "Porównanie od %d zdjęć.";
-"today.compare.fromCounting" = "Porównanie od %d przydatnych zdjęć.";
+"today.missing.one" = "Do porównania brakuje 1 dobrego zdjęcia";
+"today.missing.many" = "Do porównania brakuje %d dobrych zdjęć";
 "today.poor.today" = "Dzisiejsze zdjęcie się nie liczy";
 "today.poor.day" = "Zdjęcie z %@ się nie liczy";
