@@ -12,8 +12,8 @@
 "common.done" = "Fine";
 "core.paywall.calm.cancel" = "Disdici presso Apple fino a 24 ore prima del prossimo addebito, anche durante la prova.";
 "core.paywall.calm.charge" = "%d giorni gratis, primo addebito il %@.";
-"core.paywall.fine.plain" = "%1$@ al %2$@. Rinnovo automatico. Annullabile fino a 24 ore prima della scadenza.";
-"core.paywall.fine.trialDate" = "%1$d giorni gratis, poi %3$@ al %4$@ dal %2$@. Rinnovo automatico. Annullabile fino a 24 ore prima della scadenza.";
+"core.paywall.fine.plain" = "%1$@ ogni %2$@. Rinnovo automatico. Annullabile fino a 24 ore prima della scadenza.";
+"core.paywall.fine.trialDate" = "%1$d giorni gratis, poi %3$@ ogni %4$@ dal %2$@. Rinnovo automatico. Annullabile fino a 24 ore prima della scadenza.";
 "core.paywall.pending.message" = "Non appena l’acquisto sarà approvato, Tintono Plus si attiverà automaticamente.";
 "core.paywall.privacy" = "Privacy";
 "core.paywall.restore" = "Ripristina";
