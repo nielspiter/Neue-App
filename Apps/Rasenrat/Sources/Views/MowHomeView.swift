@@ -696,7 +696,7 @@ private struct MowPhoto: View {
         .frame(maxWidth: .infinity, alignment: item.isDotFirst ? .leading : .trailing)
     }
 
-    private var dot: some View { Circle().fill(Color(hex: 0x4F9120)).frame(width: 12, height: 12) }
+    private var dot: some View { Circle().fill(Color(hex: 0xD97A00)).frame(width: 12, height: 12) }
 
     private func blocked(_ frame: CGSize) -> [CGRect] {
         var result: [CGRect] = []
