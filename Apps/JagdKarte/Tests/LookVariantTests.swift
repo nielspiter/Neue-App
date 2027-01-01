@@ -406,12 +406,13 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Großes iPhone, zwölf Sitze: Alle passenden und knappen tragen ihren Namen, die unpassenden nur ihr Kreuz.
+    /// Großes iPhone, zwölf Sitze: Alle passenden und knappen tragen ihren Namen, die unpassenden nur ihr Kreuz. Hochsitz 8 steht hier genau
+    /// auf der Grenze und hat daneben keinen freien Platz: Lieber kein Name als einer auf der Grenzlinie; sein Zeichen bleibt antippbar.
     @MainActor
     func testManySeatsOnTheLargePhone() {
         let scene = NameScene.air(), spots = scene.spots
-        XCTAssertEqual(scene.list(spots), Self.named)
-        check(scene, spots, loose: ["Hochsitz 8"])
+        XCTAssertEqual(scene.list(spots), Self.named.subtracting(["Hochsitz 8"]))
+        check(scene, spots)
     }
 
     private static let named: Set<String> = ["Eichenkanzel", "Dickungsrand", "Hochsitz 1", "Hochsitz 3", "Hochsitz 6", "Bachsitz", "Hochsitz 8"]
