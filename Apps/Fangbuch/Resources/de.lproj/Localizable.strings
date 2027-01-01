@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, am Fangtag keine Schonzeit";
 "verdict.season.today" = "Heute Schonzeit, bis %@";
 "verdict.season.day" = "Schonzeit am Fangtag, bis %@";
-"verdict.season.line.today" = "Heute keine Schonzeit (%@)";
-"verdict.season.line.day" = "Am Fangtag keine Schonzeit (%@)";
+"verdict.season.line.today" = "Heute keine Schonzeit. Sie gilt: %@";
+"verdict.season.line.day" = "Am Fangtag keine Schonzeit. Sie gilt: %@";
 "verdict.today.none" = "Heute keine Schonzeit";
 "verdict.day.none" = "Am Fangtag keine Schonzeit";
 "verdict.noRules" = "Kein Schonmaß, keine Schonzeit";

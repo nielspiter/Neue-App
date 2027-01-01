@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, nessun divieto il giorno della cattura";
 "verdict.season.today" = "Oggi divieto di pesca, fino al %@";
 "verdict.season.day" = "Divieto il giorno della cattura, fino al %@";
-"verdict.season.line.today" = "Oggi nessun divieto (%@)";
-"verdict.season.line.day" = "Nessun divieto il giorno della cattura (%@)";
+"verdict.season.line.today" = "Oggi nessun divieto. Periodo di divieto: %@";
+"verdict.season.line.day" = "Nessun divieto il giorno della cattura. Periodo di divieto: %@";
 "verdict.today.none" = "Oggi nessun divieto";
 "verdict.day.none" = "Nessun divieto il giorno della cattura";
 "verdict.noRules" = "Nessuna misura minima, nessun divieto";

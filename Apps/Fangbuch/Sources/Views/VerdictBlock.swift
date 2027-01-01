@@ -213,7 +213,7 @@ struct VerdictText: Equatable {
         return T(rule.seasons.isEmpty ? "verdict.season.none" : "verdict.season.area")
     }
 
-    /// „Heute keine Schonzeit (1. Oktober bis 15. März)“, sonst nur die Schonzeit.
+    /// „Heute keine Schonzeit. Sie gilt: 1. Oktober bis 15. März“, sonst nur die Schonzeit.
     static func seasonLine(_ rule: FishRule, isFree: Bool, isToday: Bool) -> String {
         let dates = rule.seasons.filter { $0.area == nil }.map(\.text).joined(separator: ", ")
         guard isFree, !dates.isEmpty else { return seasonText(rule) }

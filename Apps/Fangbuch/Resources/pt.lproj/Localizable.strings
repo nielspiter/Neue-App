@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, sem defeso no dia da captura";
 "verdict.season.today" = "Hoje em defeso, até %@";
 "verdict.season.day" = "Em defeso no dia da captura, até %@";
-"verdict.season.line.today" = "Hoje sem defeso (%@)";
-"verdict.season.line.day" = "Sem defeso no dia da captura (%@)";
+"verdict.season.line.today" = "Hoje sem defeso. Período de defeso: %@";
+"verdict.season.line.day" = "Sem defeso no dia da captura. Período de defeso: %@";
 "verdict.today.none" = "Hoje sem defeso";
 "verdict.day.none" = "Sem defeso no dia da captura";
 "verdict.noRules" = "Sem tamanho mínimo nem defeso";

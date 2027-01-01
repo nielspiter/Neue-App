@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, op de vangstdag geen gesloten tijd";
 "verdict.season.today" = "Vandaag gesloten tijd, tot en met %@";
 "verdict.season.day" = "Gesloten tijd op de vangstdag, tot en met %@";
-"verdict.season.line.today" = "Vandaag geen gesloten tijd (%@)";
-"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd (%@)";
+"verdict.season.line.today" = "Vandaag geen gesloten tijd. Gesloten tijd: %@";
+"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd. Gesloten tijd: %@";
 "verdict.today.none" = "Vandaag geen gesloten tijd";
 "verdict.day.none" = "Op de vangstdag geen gesloten tijd";
 "verdict.noRules" = "Geen minimummaat, geen gesloten tijd";

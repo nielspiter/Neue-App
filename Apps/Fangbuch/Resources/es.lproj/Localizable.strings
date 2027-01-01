@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, sin veda el día de la captura";
 "verdict.season.today" = "Hoy en veda, hasta el %@";
 "verdict.season.day" = "En veda el día de la captura, hasta el %@";
-"verdict.season.line.today" = "Hoy sin veda (%@)";
-"verdict.season.line.day" = "Sin veda el día de la captura (%@)";
+"verdict.season.line.today" = "Hoy sin veda. Periodo de veda: %@";
+"verdict.season.line.day" = "Sin veda el día de la captura. Periodo de veda: %@";
 "verdict.today.none" = "Hoy sin veda";
 "verdict.day.none" = "Sin veda el día de la captura";
 "verdict.noRules" = "Sin talla mínima ni veda";

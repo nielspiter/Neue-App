@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, no closed season on the day of the catch";
 "verdict.season.today" = "Closed season today, until %@";
 "verdict.season.day" = "Closed season on the day of the catch, until %@";
-"verdict.season.line.today" = "No closed season today (%@)";
-"verdict.season.line.day" = "No closed season on the day of the catch (%@)";
+"verdict.season.line.today" = "No closed season today. It runs: %@";
+"verdict.season.line.day" = "No closed season on the day of the catch. It runs: %@";
 "verdict.today.none" = "No closed season today";
 "verdict.day.none" = "No closed season on the day of the catch";
 "verdict.noRules" = "No minimum size, no closed season";

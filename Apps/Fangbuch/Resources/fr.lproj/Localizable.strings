@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, pas de fermeture le jour de la prise";
 "verdict.season.today" = "Fermeture aujourd'hui, jusqu'au %@";
 "verdict.season.day" = "Fermeture le jour de la prise, jusqu'au %@";
-"verdict.season.line.today" = "Pas de fermeture aujourd'hui (%@)";
-"verdict.season.line.day" = "Pas de fermeture le jour de la prise (%@)";
+"verdict.season.line.today" = "Pas de fermeture aujourd'hui. Période de fermeture : %@";
+"verdict.season.line.day" = "Pas de fermeture le jour de la prise. Période de fermeture : %@";
 "verdict.today.none" = "Pas de fermeture aujourd'hui";
 "verdict.day.none" = "Pas de fermeture le jour de la prise";
 "verdict.noRules" = "Ni taille minimale ni fermeture";

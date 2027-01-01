@@ -573,8 +573,8 @@
 "verdict.season.day.none" = "%@, w dniu połowu bez okresu ochronnego";
 "verdict.season.today" = "Dziś okres ochronny, do %@";
 "verdict.season.day" = "Okres ochronny w dniu połowu, do %@";
-"verdict.season.line.today" = "Dziś bez okresu ochronnego (%@)";
-"verdict.season.line.day" = "W dniu połowu bez okresu ochronnego (%@)";
+"verdict.season.line.today" = "Dziś bez okresu ochronnego. Okres ochronny: %@";
+"verdict.season.line.day" = "W dniu połowu bez okresu ochronnego. Okres ochronny: %@";
 "verdict.today.none" = "Dziś bez okresu ochronnego";
 "verdict.day.none" = "W dniu połowu bez okresu ochronnego";
 "verdict.noRules" = "Bez wymiaru i okresu ochronnego";
