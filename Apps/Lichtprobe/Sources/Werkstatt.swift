@@ -856,3 +856,8 @@ final class Pruefung {
         return Abzug(vorher: vor, nachher: nach, punkte: punkte, korrektur: k)
     }
 }
+
+/// Gelöscht? Nach dem Löschen darf niemand mehr Felder lesen oder schreiben (SwiftData stürzt sonst ab).
+extension PersistentModel {
+    var isGone: Bool { isDeleted || modelContext == nil }
+}

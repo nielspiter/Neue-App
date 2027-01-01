@@ -23,7 +23,7 @@ struct ProfileScreen: View {
     @State private var eigenes: UIImage?
     private static let beispiel = Bildwerk.fertigesPaar("hund")?.nachher
 
-    private var neuestes: Abzug? { abzuege.max { $0.datum < $1.datum } }
+    private var neuestes: Abzug? { abzuege.filter { !$0.isGone }.max { $0.datum < $1.datum } }
 
     var body: some View {
         ScrollViewReader { rolle in
