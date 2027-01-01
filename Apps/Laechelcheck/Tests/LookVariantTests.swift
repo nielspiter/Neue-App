@@ -49,6 +49,14 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(TodaySize.pair(screen: 482, hasRow: false), 134)
         XCTAssertEqual(TodaySize.pair(screen: 900, hasRow: false), 214)
         XCTAssertEqual(TodaySize.pair(screen: 0, hasRow: true), 104)
+        func pair(_ screen: CGFloat, _ hasRow: Bool, _ isOneLine: Bool) -> CGFloat {
+            TodaySize.photo(screen: screen, hasRow: hasRow, isComparing: true, hasPair: true, isOneLine: isOneLine)
+        }
+        XCTAssertEqual(pair(457, false, true), 137, "iPhone SE mit zwei kleinen Fotos: die Lippen bleiben ganz")
+        XCTAssertEqual(pair(457, false, false), 113, "zweite Zeile unter dem Urteil")
+        XCTAssertEqual(pair(457, true, true), 111)
+        XCTAssertEqual(pair(620, false, true), 220, "iPhone Air")
+        XCTAssertEqual(pair(620, true, true), 172)
         for isComparing in [true, false] {
             XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true, isComparing: isComparing),
                               TodaySize.photo(screen: 590, hasRow: false, isComparing: isComparing))
@@ -144,6 +152,24 @@ final class LookVariantTests: XCTestCase {
         let early = TodayNext.make(shade: shade, counting: 2, nextDay: nil, comparison: story)
         XCTAssertEqual(early.heading, shade, "zu früh für einen Vergleich")
         XCTAssertEqual(early.title, T("today.missing.many", 2))
+    }
+
+    /// Neben dem neuesten steht das Foto, mit dem der Vergleich beginnt; ohne Bild bleibt es bei der Farbstufe.
+    func testComparisonShowsWhereItStarts() throws {
+        var checks: [SmileCheck] = []
+        for day in [0, 7, 14, 21] {
+            let one = try check()
+            one.date = Date().addingTimeInterval(-Double(day) * 86_400)
+            one.photo = Sample.today.data
+            checks.append(one)
+        }
+        let start = try XCTUnwrap(SmileStory.start(checks))
+        XCTAssertNotEqual(start.id, checks[0].id)
+        XCTAssertEqual(TodayResult<EmptyView>.earlier(checks)?.id, start.id)
+        start.photo = nil
+        XCTAssertNil(TodayResult<EmptyView>.earlier(checks))
+        XCTAssertNil(TodayResult<EmptyView>.earlier([checks[0]]))
+        XCTAssertNil(TodayResult<EmptyView>.earlier([]))
     }
 
     func testTitleIsTheEstimatedRange() throws {

@@ -168,6 +168,8 @@ light
 02n-heute-neu-licht-taeuscht -shotStage 2 -seedDemo YES -seedLamp YES -lookVariant bold
 02n-heute-neu-ein-foto -shotStage 2 -seedDemo YES -seedOne YES -lookVariant bold
 02n-heute-neu-nach-foto -shotStage 2 -seedDemo YES -seedToday YES -lookVariant bold
+02n-heute-neu-nach-foto-gross -shotStage 2 -seedDemo YES -seedToday YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-heute-neu-nach-foto-pl -shotStage 2 -seedDemo YES -seedToday YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 02n-heute-neu-ohne-blatt -shotStage 2 -seedDemo YES -seedNoPaper YES -lookVariant bold
 02n-heute-neu-nicht-dran -shotStage 2 -seedDemo YES -seedRecent YES -lookVariant bold
 02n-heute-neu-erstes-heute -shotStage 2 -seedDemo YES -seedOne YES -seedToday YES -lookVariant bold
@@ -182,6 +184,7 @@ light
 19n-pl-heute-neu-licht-taeuscht -shotStage 2 -seedDemo YES -seedLamp YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 08n-heute-dunkel-neu -shotStage 2 -seedDemo YES -lookVariant bold
+08n-heute-dunkel-neu-nach-foto -shotStage 2 -seedDemo YES -seedToday YES -lookVariant bold
 08n-heute-dunkel-neu-licht-taeuscht -shotStage 2 -seedDemo YES -seedLamp YES -lookVariant bold
 13n-tagebuch-dunkel-neu -shotStage 2 -seedDemo YES -startTab diary -lookVariant bold
 # Runde 13: erste Farbstufe (heute = 04c-ergebnis-erstes) und „Das Licht täuscht“ (heute = 12-ergebnis-lampe); -shotHour = Uhrzeit für den Hauptknopf

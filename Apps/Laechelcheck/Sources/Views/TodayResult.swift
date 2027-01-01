@@ -18,15 +18,31 @@ enum TodaySize {
         return 56
     }
 
+    /// Höhe des früheren und des neuesten Fotos nebeneinander: so hoch, dass die Lippen zu sehen sind.
+    static func twin(screen: CGFloat, hasRow: Bool) -> CGFloat {
+        if isSmall(screen) { return hasRow ? 36 : 48 }
+        return hasRow ? 60 : 72
+    }
+
+    /// Abstand über und unter den beiden.
+    static func twinGap(screen: CGFloat) -> CGFloat { isSmall(screen) ? 6 : 10 }
+
     /// Kleines iPhone mit Reihe und Zahnarzt-Zeile: engere Abstände, damit die Lippen im großen Foto ganz bleiben.
     static func isPacked(screen: CGFloat, hasRow: Bool) -> Bool { isSmall(screen) && hasRow }
 
     /// Das große Foto füllt, was Titel, Leiste, Abstände und der Abschnitt darunter übrig lassen, aber nie so hoch, dass die Nase ins Bild rückt.
     /// Gemessen: iPhone Air 620, iPhone SE 457.
-    static func photo(screen: CGFloat, hasRow: Bool, isComparing: Bool) -> CGFloat {
+    /// - Parameters:
+    ///   - hasPair: Unter der Leiste stehen das frühere und das neueste Foto nebeneinander statt der Farbstufe.
+    ///   - isOneLine: Unter dem Urteil steht nur „seit …“, nicht auch, wie geschätzt wurde.
+    static func photo(screen: CGFloat, hasRow: Bool, isComparing: Bool, hasPair: Bool = false, isOneLine: Bool = false) -> CGFloat {
         let fixed: CGFloat = isSmall(screen) ? 194 : 242
         // Überschrift, Reihe und Datum; sobald verglichen wird, Farbstufe, nächster Termin und oben eine zweite Zeile unter dem Urteil.
-        let next: CGFloat = isComparing ? 104 : 57 + slot(screen: screen, hasRow: hasRow)
+        var next: CGFloat = isComparing ? 104 : 57 + slot(screen: screen, hasRow: hasRow)
+        if hasPair {
+            let texts: CGFloat = 66 + 2 * twinGap(screen: screen)
+            next = texts + twin(screen: screen, hasRow: hasRow) + (isOneLine ? 0 : 24)
+        }
         let dentist: CGFloat = isPacked(screen: screen, hasRow: hasRow) ? 38 : row(hasRow)
         let rest: CGFloat = screen - fixed - next - dentist
         return min(max(rest, 96), isSmall(screen) ? 210 : 284)
@@ -150,7 +166,9 @@ struct TodayResult<Row: View>: View {
     @ViewBuilder
     private func resultPage(_ newest: SmileCheck) -> some View {
         let isComparing: Bool = comparable.count >= ShadeTrend.photosForMeans
-        let fitting: CGFloat = TodaySize.photo(screen: screenHeight, hasRow: hasRow, isComparing: isComparing)
+        let earlier: SmileCheck? = isComparing ? Self.earlier(comparable) : nil
+        let fitting: CGFloat = TodaySize.photo(screen: screenHeight, hasRow: hasRow, isComparing: isComparing, hasPair: earlier != nil,
+                                               isOneLine: Self.isOneLine(comparable))
         let next = TodayNext.make(shade: SmileStory.todayShade(newest), counting: comparable.count, nextDay: nextDay,
                                   comparison: SmileStory.overall(comparable))
         heading(next.heading)
@@ -160,14 +178,26 @@ struct TodayResult<Row: View>: View {
             .padding(.horizontal, Smile.margin)
             .padding(.top, isTight ? 8 : 12)
         if isLarge { actions }
-        nextBlock(next)
+        nextBlock(next, earlier: earlier, newest: newest)
             .padding(.horizontal, Smile.margin)
             .padding(.top, isPacked ? 12 : (isSmall ? 14 : 22))
     }
 
     @ViewBuilder
-    private func nextBlock(_ next: TodayNext) -> some View {
-        if let detail = next.detail {
+    private func nextBlock(_ next: TodayNext, earlier: SmileCheck?, newest: SmileCheck) -> some View {
+        if let earlier, let detail = next.detail {
+            // Die Stufe steht schon in der Leiste. Hier sieht man, was verglichen wird.
+            VStack(alignment: .leading, spacing: isLarge ? 14 : TodaySize.twinGap(screen: screenHeight)) {
+                Text(detail).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                PhotoTwin(before: earlier, after: newest, height: isLarge ? 72 : TodaySize.twin(screen: screenHeight, hasRow: hasRow))
+                if let due = next.due {
+                    Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let detail = next.detail {
             VStack(alignment: .leading, spacing: 10) {
                 block(SmileStory(title: next.title, detail: detail), tone: Smile.ink)
                 if let due = next.due {
@@ -182,6 +212,19 @@ struct TodayResult<Row: View>: View {
                 PhotoRow(photos: comparable.reversed(), nextDay: nextDay, height: TodaySize.slot(screen: screenHeight, hasRow: hasRow))
             }
         }
+    }
+
+    /// Das Foto, mit dem der Vergleich beginnt: dasselbe wie im Datum unter dem Urteil. `nil`, wenn es kein Bild mehr hat.
+    static func earlier(_ comparable: [SmileCheck]) -> SmileCheck? {
+        guard let start = SmileStory.start(comparable), let newest = comparable.first, start.id != newest.id else { return nil }
+        return start.isGone || start.photo == nil ? nil : start
+    }
+
+    /// Ohne sicheren Unterschied steht unter dem Urteil nur der Tag.
+    private static func isOneLine(_ comparable: [SmileCheck]) -> Bool {
+        guard let trend = SmileStory.comparison(comparable)?.trend else { return false }
+        if case .withinNoise = trend { return true }
+        return false
     }
 
     /// Bei üblicher Schrift immer eine Zeile (Polnisch auf dem iPhone SE etwas kleiner), sonst rutscht die Reihe unter den Hinweis.
@@ -386,6 +429,33 @@ struct PhotoRow: View {
     }
 }
 
+/// Was verglichen wird: links das frühere Foto, rechts das neueste, je mit seinem Tag und gleich ausgeschnitten.
+struct PhotoTwin: View {
+    let before: SmileCheck
+    let after: SmileCheck
+    let height: CGFloat
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            MiniPhoto(check: before, height: height).id(before.persistentModelID)
+            MiniPhoto(check: after, height: height).id(after.persistentModelID)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    /// Tag und geschätzte Spanne beider Fotos.
+    private var spoken: String {
+        let shown: [SmileCheck] = [before, after].filter { !$0.isGone }
+        let parts: [String] = shown.map { check in
+            let range: String = T("strip.a11y.range", check.lowStage, check.highStage)
+            return [Day.long(check.date), range].joined(separator: ", ")
+        }
+        return parts.joined(separator: ". ")
+    }
+}
+
 /// Ein Foto der Reihe, gleich ausgeschnitten wie groß. Nimmt das fertig untersuchte Bild aus `SmileAlbum`.
 private struct MiniPhoto: View {
     let check: SmileCheck
@@ -414,7 +484,7 @@ private struct MiniDate: View {
 
     var body: some View {
         Text(text)
-            .font(.footnote.weight(isStrong ? .semibold : .regular)).foregroundStyle(isStrong ? Smile.ink : Smile.mute)
+            .font(.footnote.weight(isStrong ? .semibold : .regular)).foregroundStyle(Smile.ink)
             .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
