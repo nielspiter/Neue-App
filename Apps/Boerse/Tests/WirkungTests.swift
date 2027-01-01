@@ -801,6 +801,17 @@ final class WirkungTests: XCTestCase {
             XCTAssertEqual(verbraucht(), 0, name.rawValue)
         }
     }
+
+    // Fehlersuche: Zweimal „Löschen“ getippt: Der zweite Durchgang liest nichts Gelöschtes und ändert nichts.
+    func testDeletingTwiceIsHarmless() throws {
+        buche(.kauf, tag(1, 5), 10, 100)
+        buche(.kauf, tag(2, 5), 5, 110)
+        let zweite = try XCTUnwrap(try buchungen().first { $0.stueck == 5 })
+        XCTAssertEqual(Verbuchung.loesche([zweite], in: context).count, 1)
+        XCTAssertTrue(Verbuchung.loesche([zweite], in: context).isEmpty)
+        XCTAssertEqual(try buchungen().count, 1)
+        XCTAssertEqual(try positionen().first?.stueck, 10)
+    }
 }
 
 // MARK: Runde 7
@@ -1776,17 +1787,6 @@ final class RundeNeunTests: XCTestCase {
         let kauf = BuchungsDaten(datum: tag(3, 5), art: .kauf, isin: isin, stueck: 5, kurs: 100, betrag: 500)
         let verkauf = BuchungsDaten(datum: tag(4, 5), art: .verkauf, isin: isin, stueck: 5, kurs: 110, betrag: 550)
         XCTAssertTrue(Rechner.fehlendeKaeufe([auszug, ausbuchung, kauf, verkauf]).isEmpty)
-    }
-
-    // Fehlersuche: Zweimal „Löschen“ getippt: Der zweite Durchgang liest nichts Gelöschtes und ändert nichts.
-    func testDeletingTwiceIsHarmless() throws {
-        buche(.kauf, tag(1, 5), 10, 100)
-        buche(.kauf, tag(2, 5), 5, 110)
-        let zweite = try XCTUnwrap(try buchungen().first { $0.stueck == 5 })
-        XCTAssertEqual(Verbuchung.loesche([zweite], in: context).count, 1)
-        XCTAssertTrue(Verbuchung.loesche([zweite], in: context).isEmpty)
-        XCTAssertEqual(try buchungen().count, 1)
-        XCTAssertEqual(try positionen().first?.stueck, 10)
     }
 
     // Fehlersuche: Ohne Verbindung steht nicht „Kein aktives Abo“ da, nach dem Abbrechen gar nichts.
