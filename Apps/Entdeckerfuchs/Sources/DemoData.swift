@@ -44,7 +44,7 @@ enum DemoData {
         default:
             break
         }
-        var find = demo.renamed(to: T(shot == "danger" ? "seed.watch" : "seed.chair"))
+        var find = demo.renamed(to: T(shot == "danger" ? "seed.battery" : "seed.chair"))
         find.origin = nil
         find.subjectKind = "thing"
         find.traits = []
@@ -56,7 +56,7 @@ enum DemoData {
 
     static var shotSticker: String {
         switch ShotArgs.string("shotResult") {
-        case "danger": return "watch"
+        case "danger": return "battery"
         case "harmless": return "chair"
         case "plant": return "dandelion"
         default: return "ladybird"

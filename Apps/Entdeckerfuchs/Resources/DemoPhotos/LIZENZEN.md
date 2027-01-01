@@ -1,6 +1,6 @@
 # Beispielfotos Entdeckerfuchs: Herkunft und Lizenz
 
-Gemeinfreie Fotos (CC0 oder Public Domain) und Fotos unter Unsplash-Lizenz sowie zwei mit KI erzeugte Beispielbilder (Taschenuhr, Stuhl), einzeln angesehen: keine Marken, keine erkennbaren fremden Gesichter.
+Gemeinfreie Fotos (CC0 oder Public Domain) und Fotos unter Unsplash-Lizenz sowie drei mit KI erzeugte Beispielbilder (Taschenuhr, Stuhl, Batterien), einzeln angesehen: keine Marken, keine erkennbaren fremden Gesichter.
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
@@ -16,4 +16,5 @@ Von Hand freigestellte Ausschnitte (für Begrüßung, Bezahlseite und Beispiel-B
 | cut-cat.png | Unsplash-Lizenz | Ayako | https://images.unsplash.com/photo-1640384974326-3e72680e0fb3 |
 | cut-chair.png | Beispielbild | mit KI erzeugt (OpenAI), Dezember 2026 | kein Foto eines echten Gegenstands |
 | cut-watch.png | Beispielbild | mit KI erzeugt (OpenAI), Dezember 2026 | kein Foto eines echten Gegenstands |
+| cut-battery.png | Beispielbild | mit KI erzeugt (OpenAI), Dezember 2026, aus Apps/Leichtraum (`ding-batterien.png`) | kein Foto eines echten Gegenstands |
 | cut-perch.png | CC0 | Jebulon | https://commons.wikimedia.org/wiki/File:Perche_commune_perca_fluviatilis_Alfort.jpg |

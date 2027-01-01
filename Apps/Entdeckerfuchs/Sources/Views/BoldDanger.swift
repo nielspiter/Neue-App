@@ -5,10 +5,11 @@ import PhotoCore
 enum DangerSign: Hashable {
     case noHands, noMouth, adult
 
-    var symbol: String {
+    /// Apples Zeichen; `nil` = eigene Zeichnung (`EatingFace`): Lippen allein verschwanden unter dem Balken.
+    var symbol: String? {
         switch self {
         case .noHands: return "hand.raised.fill"
-        case .noMouth: return "mouth.fill"
+        case .noMouth: return nil
         case .adult: return "figure.and.child.holdinghands"
         }
     }
@@ -37,21 +38,30 @@ enum DangerSign: Hashable {
 }
 
 /// Größen der Gefahr-Seite: von reichlich Platz bis iPhone SE.
-struct DangerSize: Equatable {
+struct DangerSize: Hashable {
     let title: CGFloat
     let note: Font.TextStyle
     let sign: CGFloat
-    /// Höhe der Wiese mit Fuchs und Fund.
+    /// Höhe der Wiese mit Fuchs und Fund. 0 = keine Wiese: Der Fund steht dann in der Kammer neben seinem Namen.
     let stage: CGFloat
     let gap: CGFloat
     /// Name und Erklärung, 1 = wie auf der bisherigen Seite.
     let words: CGFloat
 
     static let large = DangerSize(title: 44, note: .title2, sign: 84, stage: 206, gap: 12, words: 1)
-    static let medium = DangerSize(title: 40, note: .title3, sign: 72, stage: 172, gap: 10, words: 0.9)
-    static let small = DangerSize(title: 35, note: .headline, sign: 58, stage: 128, gap: 8, words: 0.8)
-    /// Nur wenn die Seite rollt: Warnung, Zeichen, Fund und Name stehen zusammen im ersten Bild.
-    static let tiny = DangerSize(title: 34, note: .headline, sign: 50, stage: 104, gap: 6, words: 0.8)
+    /// Kleine iPhones: Warnung, Zeichen, Fund, Name und Erklärung stehen zusammen im ersten Bild.
+    static let tiny = DangerSize(title: 34, note: .headline, sign: 50, stage: 0, gap: 8, words: 0.8)
+
+    /// Von groß nach klein in kleinen Schritten: So bleibt unter der Kammer kein leeres Feld.
+    static let all: [DangerSize] = [
+        large,
+        DangerSize(title: 42, note: .title3, sign: 78, stage: 188, gap: 12, words: 1),
+        DangerSize(title: 40, note: .title3, sign: 72, stage: 168, gap: 10, words: 0.95),
+        DangerSize(title: 38, note: .title3, sign: 66, stage: 150, gap: 10, words: 0.9),
+        DangerSize(title: 36, note: .headline, sign: 62, stage: 138, gap: 10, words: 0.85),
+        DangerSize(title: 35, note: .headline, sign: 58, stage: 124, gap: 8, words: 0.8),
+        tiny
+    ]
 }
 
 /// Überschrift „Vorsicht!“ (oder „Stopp!“) und darunter der Rest des Schutzsatzes.
@@ -128,19 +138,26 @@ struct DangerSigns: View {
     private func picture(_ sign: DangerSign) -> some View {
         // Halbe Seite = Kreis, kleine Ecken = eckiges Hinweisschild.
         let shape = RoundedRectangle(cornerRadius: sign.isForbidden ? size / 2 : size * 0.2)
-        return Image(systemName: sign.symbol)
-            .font(.system(size: size * (sign == .noMouth ? 0.36 : 0.46), weight: .semibold))
+        return figure(sign)
             .foregroundStyle(sign.isForbidden ? Color.foxInk : Color.white)
             .frame(width: size, height: size)
             .background(sign.isForbidden ? Color.room : Color.foxDeep, in: shape)
-            .overlay { if sign.isForbidden { bar } }
+            .overlay { if sign.isForbidden { bar(edge: sign == .noMouth ? 8.5 : 11) } }
             .overlay { if sign.isForbidden { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) } }
     }
 
+    @ViewBuilder private func figure(_ sign: DangerSign) -> some View {
+        if let symbol = sign.symbol {
+            Image(systemName: symbol).font(.system(size: size * (sign == .noHands ? 0.52 : 0.46), weight: .semibold))
+        } else {
+            EatingFace().frame(width: size, height: size).clipShape(Circle())
+        }
+    }
+
     /// Schräger Balken mit hellem Rand, damit das Zeichen darunter erkennbar bleibt.
-    private var bar: some View {
+    private func bar(edge: CGFloat) -> some View {
         ZStack {
-            Rectangle().fill(Color.room).frame(width: size, height: 11)
+            Rectangle().fill(Color.room).frame(width: size, height: edge)
             Rectangle().fill(Color.foxDeep).frame(width: size, height: 5)
         }
         .rotationEffect(.degrees(45))
@@ -150,7 +167,50 @@ struct DangerSigns: View {
     }
 }
 
-/// „Das stimmt nicht“ als erkennbarer Knopf: Kapsel mit Rand, 44 Punkt hoch.
+/// Ein Kopf von der Seite mit offenem Mund, davor ein Löffel. Der Balken läuft durch den Hinterkopf: Mund und Löffel bleiben frei.
+struct EatingFace: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addPath(Self.head)
+        let bowl = CGAffineTransform(translationX: 22, y: 66).rotated(by: -8 * .pi / 180)
+        path.addPath(Path(ellipseIn: CGRect(x: -13, y: -6.5, width: 26, height: 13)), transform: bowl)
+        var handle = Path()
+        handle.move(to: CGPoint(x: 12, y: 69))
+        handle.addLine(to: CGPoint(x: -2, y: 77))
+        path.addPath(handle.strokedPath(StrokeStyle(lineWidth: 6, lineCap: .round)))
+        // Gezeichnet auf 100 x 100, hier auf die Größe des Zeichens gebracht.
+        let unit: CGFloat = min(rect.width, rect.height) / 100
+        let place = CGAffineTransform(translationX: rect.minX + 11 * unit, y: rect.minY + 15 * unit).scaledBy(x: 0.8 * unit, y: 0.8 * unit)
+        return path.applying(place)
+    }
+
+    private static let head: Path = {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+        var path = Path()
+        // Hinterkopf und Nacken
+        path.move(to: at(52, 14))
+        path.addCurve(to: at(86, 47), control1: at(73, 13), control2: at(86, 28))
+        path.addCurve(to: at(78, 76), control1: at(86, 60), control2: at(80, 68))
+        path.addLine(to: at(79, 92))
+        path.addLine(to: at(50, 92))
+        // Kinn und offener Mund
+        path.addCurve(to: at(42, 83), control1: at(50, 86), control2: at(48, 83))
+        path.addCurve(to: at(31, 75), control1: at(35, 83), control2: at(31, 81))
+        path.addLine(to: at(32, 70))
+        path.addLine(to: at(47, 63))
+        path.addLine(to: at(29, 59))
+        // Oberlippe, Nase, Stirn
+        path.addCurve(to: at(29, 53), control1: at(27, 57), control2: at(28, 55))
+        path.addLine(to: at(23, 50))
+        path.addCurve(to: at(23, 45), control1: at(21, 49), control2: at(21, 47))
+        path.addLine(to: at(31, 33))
+        path.addCurve(to: at(52, 14), control1: at(33, 21), control2: at(41, 14))
+        path.closeSubpath()
+        return path
+    }()
+}
+
+/// „Das stimmt nicht“ leise als unterstrichenes Wort, 44 Punkt hoch: „Vorlesen“ daneben ist wichtiger.
 struct WrongButton: View {
     var inset: CGFloat = 14
     let action: () -> Void
@@ -159,14 +219,13 @@ struct WrongButton: View {
         Button(action: action) {
             Text(T("result.wrong"))
                 .font(.fox(.callout, .bold))
-                .foregroundStyle(Color.foxInk)
+                .underline()
+                .foregroundStyle(Color.foxQuiet)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, inset)
                 .padding(.vertical, 6)
                 .frame(minHeight: 44)
-                .background(Color.room, in: Capsule())
-                .overlay { Capsule().strokeBorder(Color.foxOutline, lineWidth: 1.5) }
-                .contentShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

@@ -336,6 +336,7 @@
 "seed.dandelion" = "Dandelion clock";
 "seed.cat" = "Cat";
 "seed.watch" = "Pocket watch";
+"seed.battery" = "Batteries";
 "seed.chair" = "Chair";
 "seed.perch" = "Perch";
 "find.unknown" = "Unknown find";
@@ -422,6 +423,11 @@
 "facts.building.3" = "Buildings look a little different in every country.";
 "facts.building.4" = "Some buildings have stood for many hundreds of years.";
 "facts.building.tip" = "Which building do you like best?";
+"facts.battery.1" = "A swallowed battery is very dangerous.";
+"facts.battery.2" = "Batteries contain substances that can hurt your skin.";
+"facts.battery.3" = "Batteries provide power, for example for torches.";
+"facts.battery.4" = "Batteries do not belong in small hands.";
+"facts.battery.tip" = "Where do your batteries live, out of reach of little brothers and sisters?";
 "facts.danger.1" = "You cannot always see at first glance that something is dangerous.";
 "facts.danger.2" = "Grown-ups are careful here, too.";
 "facts.danger.3" = "Signs and colours warn people of danger.";

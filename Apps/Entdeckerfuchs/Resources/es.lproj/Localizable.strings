@@ -336,6 +336,7 @@
 "seed.dandelion" = "Diente de león";
 "seed.cat" = "Gato";
 "seed.watch" = "Reloj de bolsillo";
+"seed.battery" = "Pilas";
 "seed.chair" = "Silla";
 "seed.perch" = "Perca";
 "find.unknown" = "Hallazgo desconocido";
@@ -422,6 +423,11 @@
 "facts.building.3" = "Los edificios son un poco distintos en cada país.";
 "facts.building.4" = "Algunos edificios llevan en pie cientos de años.";
 "facts.building.tip" = "¿Qué edificio os gusta más?";
+"facts.battery.1" = "Una pila tragada es muy peligrosa.";
+"facts.battery.2" = "Las pilas contienen sustancias que pueden dañar la piel.";
+"facts.battery.3" = "Las pilas dan corriente, por ejemplo a las linternas.";
+"facts.battery.4" = "Las pilas no son para manos pequeñas.";
+"facts.battery.tip" = "¿Dónde guardáis las pilas para que no lleguen los hermanos pequeños?";
 "facts.danger.1" = "No siempre se ve a primera vista que algo es peligroso.";
 "facts.danger.2" = "Aquí también los adultos tienen cuidado.";
 "facts.danger.3" = "Las señales y los colores avisan a la gente de los peligros.";

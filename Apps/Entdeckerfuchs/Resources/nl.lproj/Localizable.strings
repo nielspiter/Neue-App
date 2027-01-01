@@ -336,6 +336,7 @@
 "seed.dandelion" = "Paardenbloem";
 "seed.cat" = "Kat";
 "seed.watch" = "Zakhorloge";
+"seed.battery" = "Batterijen";
 "seed.chair" = "Stoel";
 "seed.perch" = "Baars";
 "find.unknown" = "Onbekende vondst";
@@ -422,6 +423,11 @@
 "facts.building.3" = "Gebouwen zien er in elk land iets anders uit.";
 "facts.building.4" = "Sommige gebouwen staan er al honderden jaren.";
 "facts.building.tip" = "Welk gebouw vinden jullie het mooist?";
+"facts.battery.1" = "Een ingeslikte batterij is heel gevaarlijk.";
+"facts.battery.2" = "In batterijen zitten stoffen die pijn doen op de huid.";
+"facts.battery.3" = "Batterijen geven stroom, bijvoorbeeld voor zaklampen.";
+"facts.battery.4" = "Batterijen horen niet in kleine handen.";
+"facts.battery.tip" = "Waar liggen jullie batterijen, zodat kleine broertjes en zusjes er niet bij kunnen?";
 "facts.danger.1" = "Je ziet niet altijd meteen dat iets gevaarlijk is.";
 "facts.danger.2" = "Ook volwassenen passen hier goed op.";
 "facts.danger.3" = "Borden en kleuren waarschuwen mensen voor gevaar.";

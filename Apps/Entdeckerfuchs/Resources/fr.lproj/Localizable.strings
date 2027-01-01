@@ -336,6 +336,7 @@
 "seed.dandelion" = "Pissenlit";
 "seed.cat" = "Chat";
 "seed.watch" = "Montre à gousset";
+"seed.battery" = "Piles";
 "seed.chair" = "Chaise";
 "seed.perch" = "Perche";
 "find.unknown" = "Trouvaille inconnue";
@@ -422,6 +423,11 @@
 "facts.building.3" = "Les bâtiments sont un peu différents dans chaque pays.";
 "facts.building.4" = "Certains bâtiments sont là depuis des centaines d'années.";
 "facts.building.tip" = "Quel bâtiment vous plaît le plus ?";
+"facts.battery.1" = "Une pile avalée est très dangereuse.";
+"facts.battery.2" = "Les piles contiennent des produits qui peuvent abîmer la peau.";
+"facts.battery.3" = "Les piles donnent du courant, par exemple aux lampes de poche.";
+"facts.battery.4" = "Les piles ne vont pas dans les petites mains.";
+"facts.battery.tip" = "Où rangez-vous les piles, hors de portée des petits frères et sœurs ?";
 "facts.danger.1" = "On ne voit pas toujours au premier coup d'œil qu'une chose est dangereuse.";
 "facts.danger.2" = "Ici, les adultes aussi font bien attention.";
 "facts.danger.3" = "Des panneaux et des couleurs avertissent les gens des dangers.";

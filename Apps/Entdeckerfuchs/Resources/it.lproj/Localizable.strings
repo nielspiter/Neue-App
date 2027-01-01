@@ -336,6 +336,7 @@
 "seed.dandelion" = "Soffione";
 "seed.cat" = "Gatto";
 "seed.watch" = "Orologio da tasca";
+"seed.battery" = "Pile";
 "seed.chair" = "Sedia";
 "seed.perch" = "Pesce persico";
 "find.unknown" = "Scoperta sconosciuta";
@@ -422,6 +423,11 @@
 "facts.building.3" = "Gli edifici sono un po' diversi in ogni paese.";
 "facts.building.4" = "Alcuni edifici esistono da centinaia di anni.";
 "facts.building.tip" = "Quale edificio vi piace di più?";
+"facts.battery.1" = "Una pila ingoiata è molto pericolosa.";
+"facts.battery.2" = "Le pile contengono sostanze che possono fare male alla pelle.";
+"facts.battery.3" = "Le pile danno corrente, per esempio alle torce.";
+"facts.battery.4" = "Le pile non sono per mani piccole.";
+"facts.battery.tip" = "Dove tenete le pile, lontano dai fratellini più piccoli?";
 "facts.danger.1" = "Non sempre si vede al primo sguardo che una cosa è pericolosa.";
 "facts.danger.2" = "Qui anche gli adulti fanno attenzione.";
 "facts.danger.3" = "Cartelli e colori avvertono le persone dei pericoli.";

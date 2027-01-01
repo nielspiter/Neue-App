@@ -91,6 +91,8 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
 - **Start:** Aufgabe groß mit Farbfleck (nur bei reinen Farbaufgaben, `Mission.dotColor`), „Vorlesen“ oben links, Schutzsatz fett mit Zeichen,
   Fuchs auf der Wiese, großer runder Foto-Knopf, darunter die Kammer mit den letzten Funden oder den wartenden Fotos.
 - **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, der ganze Schutzsatz, Zeichen passend zur Stufe (`DangerSign`) als Schilder mit je einem kurzen Wort, dann Fund (auf der Wiese, mit Warndreieck) und Name.
+  Auf kleinen iPhones steht der Fund in der Kammer neben Name und „Vorlesen“, damit die Erklärung im ersten Bild steht. „Das stimmt nicht“ steht dort unterstrichen beim KI-Hinweis.
+  Batterien und Knopfzellen haben eigene Sätze (`FindFacts.battery`), zuerst immer: verschluckt sehr gefährlich.
 - **Ergebnis** (`BoldFind.swift`): Name groß oben („Ein Marienkäfer“), darunter die Sicherheit, der Fund riesig auf der Wiese, der Fuchs klein daneben.
   In der Kammer Schutzsatz und Erklärung, je Satz eine Zeile. „Vorlesen“ und „Das stimmt nicht“ stehen immer im ersten Bild (rollt die Seite, fest über dem KI-Hinweis). Der KI-Hinweis steht fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
 - Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz steht größer und vor der Erklärung, bei Ausschnitten auch vor dem Bild. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
@@ -100,7 +102,7 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
 In beiden Fassungen: Neben einem Warnschild steht nie „sicher“ über dem Namen (`FindAnalysis.nameLead`), sonst „Sicher erkannt“.
 
 ## Fotos vor dem Store
-Alle Beispielfotos sind gemeinfrei, unter Unsplash-Lizenz oder mit KI erzeugt (Taschenuhr, Stuhl; `Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
+Alle Beispielfotos sind gemeinfrei, unter Unsplash-Lizenz oder mit KI erzeugt (Taschenuhr, Stuhl, Batterien; `Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
 - **Bagger oder Spielzeugauto:** seitlich, freigestellt; zeigt, dass die App nicht nur Natur kann.
 
 ## Wünsche an den Kern

@@ -77,10 +77,13 @@ struct FindResultView: View {
     /// Neue Gestaltung (nur Testversionen, nicht bei sehr großer Schrift).
     private var isBold: Bool { LookVariant.isBold(lookRaw, typeSize) }
 
+    /// Die Gefahr-Seite der neuen Gestaltung.
+    private var isDanger: Bool { isBold && analysis.effectiveSafety.isAlarm }
+
     @ViewBuilder private var page: some View {
         if !isBold {
             resultPage
-        } else if analysis.effectiveSafety.isAlarm {
+        } else if isDanger {
             dangerPage
         } else if showsPhoto {
             photoPage
@@ -120,9 +123,15 @@ struct FindResultView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Neue Gestaltung: Den weichen Rand zeichnet der Rollbereich selbst (`rolling`), damit er nicht auf den Knöpfen liegt.
-            EarthFooter(spacing: isBold ? 8 : 4, fade: isBold ? 0 : 24) {
-                if isBold {
-                    // Immer zu sehen, auch wenn die Seite rollt.
+            EarthFooter(spacing: isDanger ? 2 : isBold ? 8 : 4, fade: isBold ? 0 : 24) {
+                // Immer zu sehen, auch wenn die Seite rollt.
+                if isDanger {
+                    // „Das stimmt nicht“ steht leise beim KI-Hinweis: In der Kammer bleibt nur „Vorlesen“.
+                    HStack(spacing: 14) {
+                        aiNote.frame(maxWidth: .infinity, alignment: .leading)
+                        wrongLink.fixedSize()
+                    }
+                } else if isBold {
                     aiNote.multilineTextAlignment(.center)
                 }
                 Button(action: save) { Text(T("result.save")) }
@@ -337,7 +346,8 @@ struct FindResultView: View {
 
     /// Passt nicht alles auf die Seite, rollen nur die Worte: „Vorlesen“ und „Das stimmt nicht“ stehen immer im ersten Bild.
     /// `content` bekommt die Höhe, bis zu der beim Öffnen alles zu sehen ist.
-    private func rolling<Words: View>(@ViewBuilder content: @escaping (CGFloat) -> Words) -> some View {
+    /// `hasActions` = `false`: Die Knöpfe stehen schon anderswo fest.
+    private func rolling<Words: View>(hasActions: Bool = true, @ViewBuilder content: @escaping (CGFloat) -> Words) -> some View {
         VStack(spacing: 0) {
             GeometryReader { place in
                 ScrollView { content(place.size.height - Self.softEdge) }
@@ -348,12 +358,14 @@ struct FindResultView: View {
                     .frame(height: Self.softEdge)
                     .allowsHitTesting(false)
             }
-            actionRow(onEarth: true)
-                .padding(.horizontal, 20)
-                .padding(.top, 6)
-                .padding(.bottom, 4)
-                .frame(maxWidth: .infinity)
-                .background(Color.earth)
+            if hasActions {
+                actionRow(onEarth: true)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 6)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.earth)
+            }
         }
     }
 
@@ -489,32 +501,32 @@ struct FindResultView: View {
     // MARK: Gefahr (neue Gestaltung)
 
     /// Zuerst die Warnung mit Zeichen, die ein Kind ohne Lesen versteht, darunter der Fund und sein Name.
-    /// Wie auf der bisherigen Seite: Erst wird alles kleiner, zuletzt rollt die Seite.
+    /// Erst wird alles kleiner, dann rückt der Fund neben seinen Namen, zuletzt rollt die Seite.
     private var dangerPage: some View {
         GeometryReader { _ in
             ViewThatFits(in: .vertical) {
-                dangerCard(.large)
-                dangerCard(.medium)
-                dangerCard(.small)
-                rolling { fold in dangerCard(.tiny, fold: belowHead(fold), isRolling: true) }
+                ForEach(DangerSize.all, id: \.self) { size in dangerCard(size) }
+                // „Vorlesen“ steht oben beim Namen, „Das stimmt nicht“ beim KI-Hinweis: beides ohne Rollen zu sehen.
+                rolling(hasActions: false) { fold in dangerCard(.tiny, fold: belowHead(fold)) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .background(Color.earth)
     }
 
-    private func dangerCard(_ measure: DangerSize, fold: CGFloat? = nil, isRolling: Bool = false) -> some View {
-        VStack(spacing: 0) {
+    private func dangerCard(_ measure: DangerSize, fold: CGFloat? = nil) -> some View {
+        let isTiny: Bool = measure.stage == 0
+        return VStack(spacing: 0) {
             dangerHead(measure)
                 .background { headMeter }
-            FoldRooms(seed: 6, fold: fold, spacing: measure.gap, top: measure.gap + 12, bottom: 14, hasTunnel: false) {
-                title(scale: measure.words)
+            FoldRooms(seed: 6, fold: fold, spacing: measure.gap, top: isTiny ? 14 : measure.gap + 12, bottom: 14, hasTunnel: false) {
+                if isTiny { dangerRow(measure) } else { title(scale: measure.words) }
                 if asksFirst { question } else { explanation(scale: measure.words) }
-                if !isRolling { actionRow() }
+                if !isTiny { ReadCapsule(reader: reader, parts: readParts) }
             }
             .padding(.horizontal, 12)
         }
-        .padding(.bottom, measure.gap)
+        .padding(.bottom, isTiny ? 4 : measure.gap)
         .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
     }
 
@@ -530,7 +542,24 @@ struct FindResultView: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.burrowSky)
-            dangerStage(measure)
+            if measure.stage > 0 {
+                dangerStage(measure)
+            } else {
+                // Nur die Grasnarbe: Himmel oben, Erde darunter, wie auf jeder Seite.
+                Meadow(hill: Hill(left: 14, top: 5, right: 14), tufts: [0.03, 0.97]).frame(height: 20).background(Color.burrowSky)
+            }
+        }
+    }
+
+    /// Kleine iPhones: der Fund neben Name und „Vorlesen“.
+    private func dangerRow(_ measure: DangerSize) -> some View {
+        HStack(spacing: 12) {
+            dangerFind(side: 80, shift: 0)
+            VStack(alignment: .leading, spacing: 6) {
+                title(scale: measure.words)
+                ReadCapsule(reader: reader, parts: readParts)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -553,7 +582,8 @@ struct FindResultView: View {
     }
 
     /// Ein sauberer Ausschnitt steht auf dem Gras; nur ein rundes Foto bekommt den Ring.
-    private func dangerFind(side: CGFloat) -> some View {
+    /// `shift`: So weit ragt das Warndreieck links heraus, als Anteil der Breite.
+    private func dangerFind(side: CGFloat, shift: CGFloat = 0.2) -> some View {
         Group {
             if let sticker, sticker.isCutout {
                 StickerImage(image: sticker.image, size: side, alignment: .bottom, grounded: true)
@@ -572,7 +602,7 @@ struct FindResultView: View {
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white, Color.foxDeep)
                 .font(.system(size: max(26, side * 0.3), weight: .bold))
-                .offset(x: -side * 0.2)
+                .offset(x: -side * shift)
         }
         .accessibilityElement()
         .accessibilityLabel(shownName)

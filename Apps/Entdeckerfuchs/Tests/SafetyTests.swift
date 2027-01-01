@@ -462,6 +462,8 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(FindFacts.group(for: analysis("Wespe", kind: "animal", category: "animals")), .animal)
         XCTAssertEqual(FindFacts.group(for: analysis("Pilz", kind: "fungus", category: "plants")), .fungus)
         XCTAssertEqual(FindFacts.group(for: analysis("Steckdose")), .danger)
+        XCTAssertEqual(FindFacts.group(for: analysis("Batterien")), .battery)
+        XCTAssertEqual(FindFacts.explanation(for: analysis("Batterien")), FindFacts.explanation(for: analysis("Knopfzelle")), "Zuerst immer die Gefahr")
         XCTAssertEqual(FindFacts.group(for: analysis("Blubb")), .thing)
         XCTAssertEqual(FindFacts.group(for: analysis("Ball").renamed(to: "Igel")), .animal)
         XCTAssertEqual(FindFacts.group(for: analysis("Hase", kind: "animal", category: "animals").renamed(to: "Kissen")), .thing)

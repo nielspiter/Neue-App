@@ -336,6 +336,7 @@
 "seed.dandelion" = "Pusteblume";
 "seed.cat" = "Katze";
 "seed.watch" = "Taschenuhr";
+"seed.battery" = "Batterien";
 "seed.chair" = "Stuhl";
 "seed.perch" = "Flussbarsch";
 "find.unknown" = "Unbekannter Fund";
@@ -422,6 +423,11 @@
 "facts.building.3" = "Gebäude sehen in jedem Land etwas anders aus.";
 "facts.building.4" = "Manche Gebäude stehen schon seit vielen hundert Jahren.";
 "facts.building.tip" = "Welches Gebäude gefällt euch am besten?";
+"facts.battery.1" = "Eine verschluckte Batterie ist sehr gefährlich.";
+"facts.battery.2" = "In Batterien stecken Stoffe, die der Haut wehtun können.";
+"facts.battery.3" = "Batterien liefern Strom, zum Beispiel für Taschenlampen.";
+"facts.battery.4" = "Batterien gehören nicht in kleine Hände.";
+"facts.battery.tip" = "Wo liegen eure Batterien, damit kleine Geschwister nicht drankommen?";
 "facts.danger.1" = "Nicht alles Gefährliche ist auf den ersten Blick zu erkennen.";
 "facts.danger.2" = "Auch Erwachsene passen hier gut auf.";
 "facts.danger.3" = "Schilder und Farben warnen Menschen vor Gefahren.";

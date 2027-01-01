@@ -170,7 +170,44 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(DangerSign.all(for: .askAdult), [.noHands, .noMouth, .adult])
         XCTAssertEqual(DangerSign.all(for: .keepAway), [.noHands, .adult])
         XCTAssertTrue(DangerSign.all(for: .none).isEmpty)
-        for sign in [DangerSign.noHands, .noMouth, .adult] { XCTAssertNotNil(UIImage(systemName: sign.symbol), sign.symbol) }
+        for sign in [DangerSign.noHands, .adult] {
+            guard let symbol = sign.symbol else { return XCTFail("\(sign)") }
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+        }
+        // „Nicht in den Mund“ ist selbst gezeichnet und füllt sein Feld.
+        XCTAssertNil(DangerSign.noMouth.symbol)
+        let face = EatingFace().path(in: CGRect(x: 0, y: 0, width: 50, height: 50)).boundingRect
+        XCTAssertGreaterThan(face.width, 34)
+        XCTAssertGreaterThan(face.height, 28)
+        XCTAssertLessThan(face.maxX, 50)
+        XCTAssertLessThan(face.maxY, 50)
+    }
+
+    /// Von groß nach klein, und nur die kleinste Seite kommt ohne Wiese aus.
+    func testDangerSizesShrink() {
+        let stages = DangerSize.all.map(\.stage)
+        XCTAssertEqual(stages, stages.sorted(by: >))
+        XCTAssertEqual(DangerSize.all.last, .tiny)
+        XCTAssertEqual(stages.filter { $0 == 0 }.count, 1)
+    }
+
+    /// Das Beispiel der Gefahr-Seite trägt in jeder Sprache das Schild und erklärt genau diese Gefahr.
+    func testDangerExampleExplainsItsDanger() throws {
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            var find = try demo().renamed(to: bundle.localizedString(forKey: "seed.battery", value: nil, table: nil))
+            find.origin = nil
+            find.language = code
+            find.subjectKind = "thing"
+            find.category = FindCategory.tech.rawValue
+            find.traits = []
+            find.confidence = Certainty.sure.rawValue
+            let shown = find.cleaned
+            XCTAssertTrue(shown.effectiveSafety.isAlarm, code)
+            let facts = ["facts.battery.1", "facts.battery.2"].map { bundle.localizedString(forKey: $0, value: nil, table: nil) }
+            XCTAssertEqual(shown.explanation, facts, code)
+        }
+        XCTAssertNotNil(DemoData.sticker("battery"))
     }
 
     /// Unter jedem Zeichen steht ein eigenes kurzes Wort, das in eine von drei Spalten passt (auch auf dem iPhone SE).

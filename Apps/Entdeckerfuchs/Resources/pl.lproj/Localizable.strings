@@ -336,6 +336,7 @@
 "seed.dandelion" = "Dmuchawiec";
 "seed.cat" = "Kot";
 "seed.watch" = "Zegarek kieszonkowy";
+"seed.battery" = "Baterie";
 "seed.chair" = "Krzesło";
 "seed.perch" = "Okoń";
 "find.unknown" = "Nieznane znalezisko";
@@ -422,6 +423,11 @@
 "facts.building.3" = "W każdym kraju budynki wyglądają trochę inaczej.";
 "facts.building.4" = "Niektóre budynki stoją już od setek lat.";
 "facts.building.tip" = "Który budynek podoba wam się najbardziej?";
+"facts.battery.1" = "Połknięta bateria jest bardzo niebezpieczna.";
+"facts.battery.2" = "W bateriach są substancje, które mogą zranić skórę.";
+"facts.battery.3" = "Baterie dają prąd, na przykład latarkom.";
+"facts.battery.4" = "Baterie nie są dla małych rąk.";
+"facts.battery.tip" = "Gdzie trzymacie baterie, żeby młodsze rodzeństwo ich nie dosięgło?";
 "facts.danger.1" = "Nie zawsze od razu widać, że coś jest niebezpieczne.";
 "facts.danger.2" = "Tutaj dorośli też bardzo uważają.";
 "facts.danger.3" = "Znaki i kolory ostrzegają ludzi przed niebezpieczeństwem.";
