@@ -19,6 +19,7 @@ struct ProfileScreen: View {
     @State private var path: [Page] = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var deleteFailed = false
+    @State private var saveFailed = false
     @Environment(\.openURL) private var openURL
 
     private var subjects: [String] {
@@ -177,7 +178,7 @@ struct ProfileScreen: View {
     private func destination(_ page: Page) -> some View {
         Group {
             switch page {
-            case .plan: List { planSection }.navigationTitle(T("profile.plan"))
+            case .plan: List { planSection }.navigationTitle(T("profile.plan")).saveFailedAlert($saveFailed)
             case .reminder: List { reminderSection }.navigationTitle(T("reminder.title"))
             case .trail: List { trailSection }.navigationTitle(T("profile.trail"))
             case .settings:
@@ -282,7 +283,8 @@ struct ProfileScreen: View {
     private func saveExam() {
         StudyPlan.setExam(hasExam ? exam : nil)
         Repetition.replan(cards, exam: StudyPlan.exam())
-        try? context.save()
+        // Der gewählte Tag gilt schon; nur die neu verteilten Karten sind noch nicht gesichert.
+        if !StudyStore.keep(context) { saveFailed = true }
     }
 
     /// Alles, was diese App angelegt hat: Karten, Fotos, Protokoll, Prüfungen, Einstellungen, Mitteilungen, Export-Dateien.

@@ -867,12 +867,18 @@ struct FoldStack: Layout {
 /// Beispielskript laden: ausprobieren ohne Foto und ohne Zustimmung zur Auswertung.
 struct SampleButton: View {
     @Environment(\.modelContext) private var context
+    @State private var saveFailed = false
 
     var body: some View {
         Button {
             guard let deck = SampleDeck.makeDeck() else { return }
             context.insert(deck)
-            try? context.save()
+            guard StudyStore.keep(context) else {
+                // Nur das Beispiel wieder weg, andere offene Änderungen bleiben.
+                context.delete(deck)
+                saveFailed = true
+                return
+            }
             Haptics.success()
         } label: {
             Text(T("start.sample"))
@@ -883,5 +889,6 @@ struct SampleButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .saveFailedAlert($saveFailed)
     }
 }

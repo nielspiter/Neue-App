@@ -104,7 +104,10 @@ struct RootView: View {
 
     /// Gewählte Datei öffnen; danach das Blatt mit den Seiten, sobald die Dateiauswahl zu ist.
     private func open(_ choice: Result<URL, Error>) {
-        guard case .success(let url) = choice else { return }
+        guard case .success(let url) = choice else {
+            afterDismissal { pdfError = T("pdf.error.open") }
+            return
+        }
         Task { @MainActor in
             do {
                 let pages = try await PdfPages.open(url)
