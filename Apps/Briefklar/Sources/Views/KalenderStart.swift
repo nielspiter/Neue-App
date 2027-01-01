@@ -32,8 +32,8 @@ struct KalenderStart: View {
     var body: some View {
         let isTight: Bool = Self.isTight
         let asks: Bool = items.first.map { asksArrival($0) } ?? false
-        let calendarGap: CGFloat = isTight ? (asks ? 14 : 10) : 18
-        let listGap: CGFloat = isTight ? 2 : (asks ? 8 : 14)
+        let calendarGap: CGFloat = isTight ? 10 : 18
+        let listGap: CGFloat = asks ? (isTight ? 20 : 32) : (isTight ? 2 : 14)
         VStack(alignment: .leading, spacing: 0) {
             if let first = items.first {
                 DringendLetter(item: first, isTight: isTight) { onOpen([.letter(first)]) }
@@ -44,10 +44,13 @@ struct KalenderStart: View {
                         .padding(.top, isTight ? 12 : 16)
                 }
             }
-            FristKalenderView(board: board, isTight: isTight, isQuiet: asks) { id in
-                if let item = items.first(where: { $0.id == id }) { onOpen([.letter(item)]) }
+            // Unter „Heute klären“ zählt nur die eine Frage; der Kalender lenkte dort ab und verdrängte auf dem SE die nächsten Termine.
+            if !asks {
+                FristKalenderView(board: board, isTight: isTight) { id in
+                    if let item = items.first(where: { $0.id == id }) { onOpen([.letter(item)]) }
+                }
+                .padding(.top, calendarGap)
             }
-            .padding(.top, calendarGap)
             others(isCrowded: asks).padding(.top, listGap)
         }
     }
@@ -222,12 +225,11 @@ private struct FristKalenderView: View {
     let board: FristKalender
     let isTight: Bool
     /// Unter „Heute klären“: flacher und mit grauen Wochentagen, damit Warnung und Knopf allein zählen.
-    let isQuiet: Bool
     let onOpen: (UUID) -> Void
 
-    /// 52 Punkt je Woche, unter „Heute klären“ 46, auf dem SE 44.
+    /// 52 Punkt je Woche, auf dem SE 44.
     private var rowHeight: CGFloat {
-        let base: CGFloat = isTight ? 44 : (isQuiet ? 46 : 52)
+        let base: CGFloat = isTight ? 44 : 52
         let growth: CGFloat = max(0, min(numberSize, 28) - 22) + max(0, min(wordSize, 18) - 13.5)
         return base + growth * 1.2
     }
@@ -240,7 +242,7 @@ private struct FristKalenderView: View {
                 }
             }
             .font(.post(fixed: min(weekdaySize, 20), strong: false))
-            .foregroundStyle(isQuiet ? Palette.soft : Palette.ink)
+            .foregroundStyle(Palette.ink)
             .padding(.bottom, board.namesMonth(inWeek: 0) ? 0 : 4)
             .accessibilityHidden(true)
             ForEach(board.weeks.indices, id: \.self) { index in
