@@ -134,7 +134,7 @@
 "lex.steakrare.d" = "W środku niedogotowany. Zamów „dobrze wysmażony”, bez różowych miejsc.";
 "lex.steakdone" = "Mięso całkowicie wysmażone";
 "lex.steakdone.d" = "Pasuje i dostarcza żelazo.";
-"lex.liver" = "Wątróbka, pasztet z wątróbki";
+"lex.liver" = "Wątróbka, pasztetowa, pasztet";
 "lex.liver.d" = "Bardzo dużo witaminy A, która może zaszkodzić dziecku. Szczególnie w pierwszym trymestrze unikaj.";
 "lex.doener" = "Kebab, gyros";
 "lex.doener.d" = "Zależy od mięsa: świeżo i gorąco odkrojone pasuje. Sałatkę i sos lepiej pominąć.";
@@ -332,7 +332,7 @@
 "lex.mussels" = "Małże";
 "lex.mussels.d" = "Tylko dobrze ugotowane. Małży, które się nie otworzyły, nie jedz.";
 "lexq.mussels" = "Czy są dobrze ugotowane?";
-"lex.pickledfish" = "Śledź matjas, rolmopsy, śledź po kołobrzesku";
+"lex.pickledfish" = "Śledź matjas, rolmopsy, śledź w occie";
 "lex.pickledfish.d" = "Surowo marynowany, niepodgrzewany. Smażony śledź to lepszy wybór.";
 "lex.hollandaise" = "Sos holenderski, bearneński";
 "lex.hollandaise.d" = "Świeżo ubity często ma ledwo podgrzane żółtko. Z saszetki lub ze słoika pasuje.";
@@ -991,7 +991,7 @@
 "closing.sub" = "Twoja subskrypcja trwa, dopóki jej nie anulujesz. Możesz to zrobić tutaj, kiedy zechcesz.";
 "source.bzfe" = "Niemieckie Federalne Centrum Żywienia i BfR, grudzień 2026, do sprawdzenia do końca 2027";
 "source.spf" = "Santé publique France, ognisko z 2022 r., do sprawdzenia do końca 2027 r.";
-"lex.rindcheese" = "Sery maziowe i kwaśne (limburski, harceński)";
+"lex.rindcheese" = "Sery maziowe i kwasowe (limburski, harceński)";
 "lex.rindcheese.d" = "Niezalecane nawet z mleka pasteryzowanego: na lepkiej skórce może rozwijać się listeria. Tylko gorące w całości.";
 "lex.sushi" = "Sushi (ogólnie)";
 "lex.sushi.d" = "Z warzywami lub dobrze ugotowaną rybą tak, z surową rybą nie.";

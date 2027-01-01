@@ -567,7 +567,7 @@
 "common.save" = "Guardar";
 "common.saved" = "Guardado";
 "common.share" = "Partilhar";
-"home.trimester.short" = "%dº trimestre";
+"home.trimester.short" = "%d.º trimestre";
 "home.daysleft" = "faltam %d dias";
 "home.duedate" = "Data prevista: %@";
 "home.editdue" = "Alterar data prevista";
@@ -723,7 +723,7 @@
 "report.created" = "Criado em %@";
 "report.due" = "Data prevista: %@ · %@";
 "report.note" = "Registado por ti com a app Trinota. Não é um diagnóstico.";
-"report.file" = "Trinota-Relatorio";
+"report.file" = "Trinota-Relatório";
 "report.footer" = "As últimas 4 semanas. O PDF é criado no teu iPhone e só sai dele se o partilhares.";
 "profile.language" = "Idioma";
 "profile.language.footer" = "Vale logo para toda a app.";
@@ -735,7 +735,7 @@
 "ctr.col.start" = "Início";
 "ctr.col.duration" = "Duração";
 "ctr.col.interval" = "Intervalo";
-"result.estimate.note" = "Estimativa a partir da foto, pode estar errada. Em caso de dúvida, pergunte à parteira ou ao médico.";
+"result.estimate.note" = "Estimativa a partir da foto, pode estar errada. Em caso de dúvida, pergunta à parteira ou ao médico.";
 "tool.care" = "Plano de consultas";
 "care.footer" = "Acompanhamento habitual na Alemanha, em semanas completas (8+0 = 8 semanas e 0 dias). O teu consultório ou país pode ter outras datas. Vale o que a tua médica ou enfermeira obstetra disser.";
 "care.done" = "feito";
@@ -762,9 +762,9 @@
 "due.field.day" = "Dias a mais: %d";
 "due.field.transfer" = "Dia da transferência";
 "due.field.embryo" = "Idade do embrião: %d dias";
-"due.week.hint" = "%d semanas completas: estás na %dª semana.";
+"due.week.hint" = "%d semanas completas: estás na %d.ª semana.";
 "due.use" = "Usar estes dados";
-"due.result.ssw" = "Estás na %dª semana de gravidez";
+"due.result.ssw" = "Estás na %d.ª semana de gravidez";
 "due.result.date" = "Data prevista: %@";
 "due.implausible" = "Isto não corresponde a uma gravidez em curso. Verifica a data, por favor.";
 "due.save" = "Continuar";
@@ -855,7 +855,7 @@
 "appt.edit" = "Alterar consulta";
 "appt.reminder.today" = "Hoje às %@";
 "appt.toolate" = "Já é tarde para um lembrete. A consulta está guardada.";
-"rem.denied" = "As notificações da Trinota estão desligadas, por isso a app não te pode lembrar.";
+"rem.denied" = "As notificações do Trinota estão desligadas, por isso a app não te pode lembrar.";
 "rem.settings" = "Ligar nas definições do iPhone";
 "ctr.early" = "Contrações regulares antes das 37+0 (antes de passarem 37 semanas completas): liga agora para a maternidade ou a enfermeira obstetra.";
 "measure.bp.hint" = "A partir de 140/90 a tensão é considerada alta: liga no mesmo dia para o consultório ou a enfermeira. A partir de 160/110 é considerada muito alta: liga logo. Se o consultório te indicou outros valores, valem esses. Com dor de cabeça forte ou visão turva, sempre logo, seja qual for o valor.";
@@ -871,7 +871,7 @@
 "tool.supplement" = "Ácido fólico e iodo";
 "core.consent.title" = "Antes de verificares a tua primeira refeição";
 "core.settings.delete.message" = "Serão apagados: data prevista, alimentação, resposta sobre toxoplasmose, refeições verificadas com fotos, cafeína, marcas do ácido fólico, exames marcados, pontapés, contrações, valores, sintomas, consultas com lembretes, listas, fotos da barriga, o número guardado e os emblemas. Não dá para anular. A tua subscrição mantém-se.";
-"core.settings.language" = "Definições do iPhone para a Trinota";
+"core.settings.language" = "Definições do iPhone para o Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */
 "ctr.noweek" = "Várias contrações numa hora. Sem data prevista, a app não sabe a tua semana: se estás antes das 37+0 (ainda sem 37 semanas completas) ou tens dúvidas, liga agora para a maternidade ou a enfermeira obstetra.";
@@ -1038,13 +1038,13 @@
 "lex.boozy.d" = "Floresta negra, fondue e pratos semelhantes levam muitas vezes álcool, e fica sempre algum mesmo depois de cozinhar. Sem álcool, serve.";
 "lexq.boozy" = "Tens a certeza de que não leva álcool?";
 "answer.unsure" = "Não sei";
-"todo.answer" = "Responda à pergunta. Se não souber, não coma.";
-"todo.answer.short" = "Se não souber, não coma.";
-"todo.ask" = "Agora: não coma. Pergunte primeiro à parteira, ao médico ou na cozinha.";
-"todo.avoid" = "Agora: não coma.";
-"todo.little" = "Agora: no máximo um pouco. Na dúvida, não coma.";
-"todo.caffeine" = "Agora: conte a cafeína e fique abaixo do seu limite diário.";
-"todo.ok" = "Só vale se as suas respostas estiverem certas. Na dúvida, não coma.";
+"todo.answer" = "Responde à pergunta. Se não sabes, não comas.";
+"todo.answer.short" = "Se não sabes, não comas.";
+"todo.ask" = "Agora: não comas. Pergunta primeiro à parteira, ao médico ou na cozinha.";
+"todo.avoid" = "Agora: não comas.";
+"todo.little" = "Agora: no máximo um pouco. Na dúvida, não comas.";
+"todo.caffeine" = "Agora: conta a cafeína e fica abaixo do teu limite diário.";
+"todo.ok" = "Só vale se as tuas respostas estiverem certas. Na dúvida, não comas.";
 "undo.action" = "Desfazer";
 "undo.deleted" = "Eliminado";
 "save.failed.title" = "Não guardado";

@@ -735,7 +735,7 @@
 "ctr.col.start" = "Début";
 "ctr.col.duration" = "Durée";
 "ctr.col.interval" = "Intervalle";
-"result.estimate.note" = "Estimation d’après la photo, elle peut se tromper. En cas de doute, demandez à votre sage-femme ou à votre médecin.";
+"result.estimate.note" = "Estimation d’après la photo, elle peut se tromper. En cas de doute, demande à ta sage-femme ou à ton médecin.";
 "tool.care" = "Calendrier de suivi";
 "care.footer" = "Suivi habituel en Allemagne, en semaines révolues (8+0 = 8 semaines et 0 jour). Ton cabinet ou ton pays peut prévoir d'autres dates. L'avis de ton médecin ou de ta sage-femme prime.";
 "care.done" = "fait";
@@ -786,7 +786,7 @@
 "size.redcabbage" = "un chou rouge";
 "size.spaghettisquash" = "une courge spaghetti";
 "size.smallpumpkin" = "une petite citrouille";
-"size.jackfruit" = "un jacquier";
+"size.jackfruit" = "un jaque";
 "size.bigwatermelon" = "une grosse pastèque";
 "care.range" = "%@ à %@";
 "care.past" = "période passée";
@@ -1038,13 +1038,13 @@
 "lex.boozy.d" = "Forêt-noire, bourguignon, fondue et plats similaires contiennent souvent de l'alcool, et il en reste même après cuisson. Sans alcool, ça convient.";
 "lexq.boozy" = "Es-tu sûre qu'il n'y a pas d'alcool dedans ?";
 "answer.unsure" = "Je ne sais pas";
-"todo.answer" = "Répondez à la question. Si vous ne savez pas, ne le mangez pas.";
-"todo.answer.short" = "Si vous ne savez pas, ne le mangez pas.";
-"todo.ask" = "Maintenant : ne pas manger. Demandez d’abord à votre sage-femme, médecin ou à la cuisine.";
+"todo.answer" = "Réponds à la question. Si tu ne sais pas, ne le mange pas.";
+"todo.answer.short" = "Si tu ne sais pas, ne le mange pas.";
+"todo.ask" = "Maintenant : ne pas manger. Demande d’abord à ta sage-femme, médecin ou à la cuisine.";
 "todo.avoid" = "Maintenant : ne pas manger.";
-"todo.little" = "Maintenant : très peu au maximum. En cas de doute, évitez.";
-"todo.caffeine" = "Maintenant : comptez la caféine et restez sous votre limite du jour.";
-"todo.ok" = "Cela ne vaut que si vos réponses sont justes. En cas de doute, ne le mangez pas.";
+"todo.little" = "Maintenant : très peu au maximum. En cas de doute, évite.";
+"todo.caffeine" = "Maintenant : compte la caféine et reste sous ta limite du jour.";
+"todo.ok" = "Cela ne vaut que si tes réponses sont justes. En cas de doute, ne le mange pas.";
 "undo.action" = "Annuler";
 "undo.deleted" = "Supprimé";
 "save.failed.title" = "Non enregistré";
