@@ -623,7 +623,7 @@ struct HistoryTable: Transferable {
     let csv: String
 
     /// Mit UTF-8-Kennung am Anfang: Ohne sie zeigt Excel Umlaute als Zeichensalat.
-    var data: Data { Data(("\u{FEFF}" + csv).utf8) }
+    var data: Data { Data(("\u{FEFF}" + TableRegion.adapted(csv)).utf8) }
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { table in table.data }
