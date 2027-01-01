@@ -66,7 +66,8 @@ private struct ComparisonToday: View {
         .background(Smile.page.ignoresSafeArea())
         .bottomActions(isShown: !isLarge) {
             if isBold {
-                TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay), onScan: onScan)
+                TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay),
+                             number: TodayResult<EmptyView>.dueNumber(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
             } else {
                 photoButton
             }

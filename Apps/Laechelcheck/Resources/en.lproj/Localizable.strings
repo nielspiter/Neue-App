@@ -10,6 +10,7 @@
 "a11y.expanded" = "expanded";
 "a11y.collapsed" = "collapsed";
 "scan.button" = "Take photo";
+"scan.button.number" = "Take photo %d";
 "scan.button.today" = "Today: take photo";
 "scan.title" = "Your first photo";
 "scan.title.again" = "Like last time";
@@ -457,7 +458,7 @@
 "ladder.lightest" = "lightest";
 "ladder.darkest" = "darkest";
 "today.next.number" = "Photo %d is due today";
-"today.compare.from" = "Comparison starts at %d photos.";
-"today.compare.fromCounting" = "Comparison starts at %d photos that count.";
+"today.compare.from" = "Comparison starts with %d photos.";
+"today.compare.fromCounting" = "Comparison starts with %d usable photos.";
 "today.poor.today" = "Today’s photo does not count";
 "today.poor.day" = "The photo from %@ does not count";

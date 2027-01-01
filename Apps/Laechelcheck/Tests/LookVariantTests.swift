@@ -37,17 +37,40 @@ final class LookVariantTests: XCTestCase {
 
     /// Titel, Leiste und Text brauchen den Rest: Auf keinem iPhone wird das Foto winzig oder verdrängt sie.
     func testPhotosFitSmallAndLargePhones() {
-        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: false), 210)
-        XCTAssertEqual(TodaySize.photo(screen: 482, hasRow: true), 150)
-        XCTAssertEqual(TodaySize.photo(screen: 640, hasRow: false), 300)
-        XCTAssertEqual(TodaySize.photo(screen: 0, hasRow: false), 140, "noch nicht gemessen")
+        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: false), 142, "iPhone SE")
+        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: true, isComparing: false), 96)
+        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: true), 159)
+        XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: false), 249, "iPhone Air")
+        XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: true), 282)
+        XCTAssertEqual(TodaySize.photo(screen: 0, hasRow: false, isComparing: false), 96, "noch nicht gemessen")
         XCTAssertTrue(TodaySize.isTight(597), "iPhone SE mit größter Schrift")
         XCTAssertFalse(TodaySize.isTight(770), "iPhone Air mit größter Schrift")
         XCTAssertFalse(TodaySize.isTight(0), "noch nicht gemessen")
         XCTAssertEqual(TodaySize.pair(screen: 482, hasRow: false), 134)
         XCTAssertEqual(TodaySize.pair(screen: 900, hasRow: false), 214)
         XCTAssertEqual(TodaySize.pair(screen: 0, hasRow: true), 104)
-        XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true), TodaySize.photo(screen: 590, hasRow: false))
+        XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true, isComparing: false),
+                          TodaySize.photo(screen: 590, hasRow: false, isComparing: false))
+    }
+
+    /// Der Knopf nennt nur ein Foto, das heute wirklich dran ist.
+    func testButtonNamesThePhotoThatIsDue() throws {
+        XCTAssertEqual(TodayNext.dueNumber(counting: 3, newestCounts: true, nextDay: nil), 4)
+        XCTAssertNil(TodayNext.dueNumber(counting: 3, newestCounts: true, nextDay: .now), "heute ist keines dran")
+        XCTAssertNil(TodayNext.dueNumber(counting: 3, newestCounts: false, nextDay: nil), "das neueste zählt nicht")
+        XCTAssertNil(TodayNext.dueNumber(counting: 4, newestCounts: true, nextDay: nil), "es wird schon verglichen")
+        let good = try check(light: LightCheck.Result(warmth: 0, cast: .neutral))
+        XCTAssertEqual(TodayResult<EmptyView>.dueNumber([good], comparable: [good], nextDay: nil), 2)
+        XCTAssertTrue(T("scan.button.number", 4).contains("4"))
+    }
+
+    /// Kurz nach Neujahr bleibt „24. Dez.“ kurz; ein Foto von vor über elf Monaten nennt sein Jahr.
+    func testMiniDateNamesTheYearOnlyWhenNeeded() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let old: Date = now.addingTimeInterval(-400 * 86_400)
+        XCTAssertEqual(Day.mini(old, now: now), Day.short(old, now: now))
+        let recent: Date = now.addingTimeInterval(-30 * 86_400)
+        XCTAssertFalse(Day.mini(recent, now: now).contains("20"))
     }
 
     func testNextPhotoBeforeTheComparison() {

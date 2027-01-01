@@ -10,6 +10,7 @@
 "a11y.expanded" = "rozwinięte";
 "a11y.collapsed" = "zwinięte";
 "scan.button" = "Zrób zdjęcie";
+"scan.button.number" = "Zrób zdjęcie %d";
 "scan.button.today" = "Dziś: zrób zdjęcie";
 "scan.title" = "Twoje pierwsze zdjęcie";
 "scan.title.again" = "Jak ostatnio";
@@ -457,7 +458,7 @@
 "ladder.lightest" = "najjaśniejszy";
 "ladder.darkest" = "najciemniejszy";
 "today.next.number" = "Dziś pora na zdjęcie %d";
-"today.compare.from" = "Porównanie jest możliwe od %d zdjęć.";
-"today.compare.fromCounting" = "Porównanie jest możliwe od %d zdjęć, które się liczą.";
+"today.compare.from" = "Porównanie od %d zdjęć.";
+"today.compare.fromCounting" = "Porównanie od %d przydatnych zdjęć.";
 "today.poor.today" = "Dzisiejsze zdjęcie się nie liczy";
 "today.poor.day" = "Zdjęcie z %@ się nie liczy";

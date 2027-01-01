@@ -10,6 +10,7 @@
 "a11y.expanded" = "aberto";
 "a11y.collapsed" = "fechado";
 "scan.button" = "Tirar foto";
+"scan.button.number" = "Tirar foto %d";
 "scan.button.today" = "Hoje: tirar foto";
 "scan.title" = "A tua primeira foto";
 "scan.title.again" = "Como da última vez";
@@ -458,6 +459,6 @@
 "ladder.darkest" = "o mais escuro";
 "today.next.number" = "Hoje é dia da foto %d";
 "today.compare.from" = "A comparação começa com %d fotos.";
-"today.compare.fromCounting" = "A comparação começa com %d fotos que contam.";
+"today.compare.fromCounting" = "A comparação começa com %d fotos válidas.";
 "today.poor.today" = "A foto de hoje não conta";
 "today.poor.day" = "A foto de %@ não conta";

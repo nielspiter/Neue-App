@@ -164,21 +164,31 @@ enum SmileAlbum {
         return cache
     }()
 
-    static func clear() { cache.removeAllObjects() }
+    /// Laufende Untersuchungen: Steht dasselbe Foto groß und klein auf einer Seite, wird es nur einmal untersucht.
+    private static var running: [String: Task<SmilePicture?, Never>] = [:]
+
+    static func clear() {
+        cache.removeAllObjects()
+        running.removeAll()
+    }
 
     static func cached(_ id: String) -> SmilePicture? { cache.object(forKey: id as NSString)?.picture }
 
     static func picture(_ id: String, data: Data?) async -> SmilePicture? {
         if let ready = cached(id) { return ready }
         guard let data else { return nil }
-        let picture = await Task.detached(priority: .userInitiated) { () -> SmilePicture? in
+        if let current = running[id] { return await current.value }
+        let task = Task.detached(priority: .userInitiated) { () -> SmilePicture? in
             guard let image = ImagePrep.downsampled(data: data, maxSide: 1400) else { return nil }
             let found = SmileFinder.picture(image)
             guard !found.look.isMirrored, let lips = Sample.lips(of: data) else { return found }
             var look = found.look
             look.lips = lips
             return SmilePicture(image: found.image, look: look)
-        }.value
+        }
+        running[id] = task
+        let picture = await task.value
+        running[id] = nil
         if let picture { cache.setObject(Entry(picture), forKey: id as NSString) }
         return picture
     }

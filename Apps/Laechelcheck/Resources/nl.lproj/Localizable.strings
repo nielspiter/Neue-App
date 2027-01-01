@@ -10,6 +10,7 @@
 "a11y.expanded" = "uitgeklapt";
 "a11y.collapsed" = "ingeklapt";
 "scan.button" = "Foto maken";
+"scan.button.number" = "Foto %d maken";
 "scan.button.today" = "Vandaag: foto maken";
 "scan.title" = "Je eerste foto";
 "scan.title.again" = "Net als vorige keer";
@@ -458,6 +459,6 @@
 "ladder.darkest" = "het donkerst";
 "today.next.number" = "Vandaag is foto %d aan de beurt";
 "today.compare.from" = "Vergelijken kan vanaf %d foto’s.";
-"today.compare.fromCounting" = "Vergelijken kan vanaf %d foto’s die meetellen.";
+"today.compare.fromCounting" = "Vergelijken kan vanaf %d bruikbare foto’s.";
 "today.poor.today" = "De foto van vandaag telt niet mee";
 "today.poor.day" = "De foto van %@ telt niet mee";
