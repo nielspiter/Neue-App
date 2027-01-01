@@ -80,6 +80,8 @@ extension ModelContext {
     func remove(_ meal: KetoMeal, undo: UndoCenter? = nil) -> Bool {
         // Erst hier: Als Vorgabewert darf der Hauptstrang-Wert nicht stehen.
         let undo = undo ?? .shared
+        // Schon gelöscht (zweiter Tipp): nichts mehr zu lesen.
+        guard !meal.isDeleted, meal.modelContext != nil else { return true }
         let backup = MealBackup(meal)
         delete(meal)
         guard commit() else { return false }

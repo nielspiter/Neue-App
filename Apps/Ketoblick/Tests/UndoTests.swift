@@ -72,4 +72,28 @@ final class UndoTests: XCTestCase {
         islamic.calendar = Calendar(identifier: .islamicUmmAlQura)
         XCTAssertEqual(islamic.gregorian.calendar.identifier, .gregorian)
     }
+
+    func testSecondDeleteDoesNothing() throws {
+        let context = try makeContext()
+        let meal = KetoMeal(name: "Omelett", macros: .zero)
+        context.insert(meal)
+        try context.save()
+        let undo = UndoCenter()
+        XCTAssertTrue(context.remove(meal, undo: undo))
+        let offer = undo.offer?.id
+        XCTAssertTrue(context.remove(meal, undo: undo))
+        XCTAssertEqual(undo.offer?.id, offer, "Das Angebot „Rückgängig“ gehört weiter zur ersten Löschung")
+    }
+
+    func testTableUsesLocalTimeAndIsSafeForExcel() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        let parts = DateComponents(year: 2027, month: 1, day: 1, hour: 0, minute: 30)
+        let date = try XCTUnwrap(calendar.date(from: parts))
+        let meal = KetoMeal(date: date, name: "=Käse \"mild\"", macros: .zero, calendar: calendar)
+        let csv = KetoExport.csv(meals: [meal], calendar: calendar)
+        // In Weltzeit stünde hier der 31. Dezember, 23:30 Uhr.
+        XCTAssertTrue(csv.contains("\n2027-01-01T00:30:00;\"'=Käse \"\"mild\"\"\";"), csv)
+        XCTAssertEqual(Array(KetoTable(csv: csv).data.prefix(3)), [0xEF, 0xBB, 0xBF], "Kennung für Umlaute in Excel")
+    }
 }

@@ -69,7 +69,7 @@ struct WeekView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if !meals.isEmpty {
-                ShareLink(item: KetoExport.csv(meals: meals, plan: planStore.plan, doseText: T("care.dose")), preview: SharePreview(T("export.title"))) {
+                ShareLink(item: KetoTable(csv: KetoExport.csv(meals: meals, plan: planStore.plan, doseText: T("care.dose"))), preview: SharePreview(T("export.title"))) {
                     RoundGlyph(systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.plain)

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -9,6 +10,7 @@ struct KetoblickApp: App {
     @State private var badges = BadgeStore(badges: Recipe.badges)
 
     init() {
+        UNUserNotificationCenter.current().delegate = OpenAppReminders.shared
         let saved = UserDefaults.standard.integer(forKey: "core.onboarding.index")
         let resumed = Recipe.resumeIndex(saved: saved, answers: OnboardingStore.load())
         if resumed != saved { UserDefaults.standard.set(resumed, forKey: "core.onboarding.index") }
@@ -29,6 +31,17 @@ struct KetoblickApp: App {
                 .environment(\.paywallPage, { close in AnyView(KetoPaywall(plan: planStore.plan, onClose: close)) })
         }
         .modelContainer(for: KetoMeal.self)
+    }
+}
+
+/// Ist die App gerade offen, zeigt iOS eine fällige Mitteilung nur, wenn die App es ausdrücklich will. Sonst ginge die Erinnerung verloren.
+final class OpenAppReminders: NSObject, UNUserNotificationCenterDelegate {
+    /// Die Mitteilungszentrale hält ihren Delegaten nicht fest.
+    static let shared = OpenAppReminders()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

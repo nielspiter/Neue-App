@@ -1,5 +1,7 @@
+import CoreTransferable
 import Foundation
 import SwiftData
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Eine erfasste Mahlzeit. Liegt nur auf dem iPhone.
@@ -552,10 +554,17 @@ enum KetoExport {
     /// - Parameters:
     ///   - showsCalories: `false` bei Hinweis auf eine Essstörung: Dann fehlt die Spalte ganz.
     ///   - note: Text für eine letzte Spalte; `nil` = keine solche Spalte.
-    static func csv(meals: [KetoMeal], showsCalories: Bool = true, note: String? = nil) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
-        func clean(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+    static func csv(meals: [KetoMeal], showsCalories: Bool = true, note: String? = nil, calendar: Calendar = TextLanguage.calendar) -> String {
+        // Tag und Uhrzeit wie im Tagebuch, nicht in Weltzeit: Sonst stünde eine Mahlzeit um 0:30 Uhr am Vortag.
+        func moment(_ meal: KetoMeal) -> String {
+            let parts = calendar.dateComponents([.hour, .minute, .second], from: meal.date)
+            return meal.dayKey(calendar: calendar) + String(format: "T%02d:%02d:%02d", parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)
+        }
+        // Text, der wie eine Formel beginnt, bekommt ein Hochkomma; Tabellenprogramme rechneten ihn sonst aus.
+        func clean(_ text: String) -> String {
+            let safe = text.first.map { "=+-@".contains($0) } ?? false ? "'" + text : text
+            return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
         // Ganze Zahlen ohne Komma, 0,4 g bleiben 0.4.
         func number(_ value: Double) -> String {
             let tenth = (value * 10).rounded() / 10
@@ -567,11 +576,24 @@ enum KetoExport {
             + energy + ["source", "carbs_saved_g"] + (note == nil ? [] : ["note"])).joined(separator: ";")]
         for meal in meals {
             let range = meal.netRange
-            let values = [formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(range.low),
+            let values = [moment(meal), clean(meal.name), number(meal.netCarbs), number(range.low),
                           number(range.high), meal.isEstimate ? "yes" : "no", number(meal.fiber), number(meal.protein), number(meal.fat)]
             let end = [meal.confidence, number(meal.carbsSaved)] + (note.map { [clean($0)] } ?? [])
             lines.append((values + (showsCalories ? [number(meal.kcal)] : []) + end).joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
+    }
+}
+
+/// Die Tabelle als Datei „Ketoblick.csv“. Als bloßer Text geteilt, käme eine Textdatei an, die Excel nicht als Tabelle öffnet.
+struct KetoTable: Transferable {
+    let csv: String
+
+    /// Mit UTF-8-Kennung am Anfang: Ohne sie zeigt Excel Umlaute als Zeichensalat.
+    var data: Data { Data(("\u{FEFF}" + csv).utf8) }
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { table in table.data }
+            .suggestedFileName("Ketoblick.csv")
     }
 }

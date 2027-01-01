@@ -301,6 +301,8 @@ struct ProfileScreen: View {
             mealReminders = false
             return
         }
+        // Während der Frage von iOS wieder ausgeschaltet.
+        guard mealReminders else { return }
         await Reminders.scheduleDaily(id: "keto.lunch", hour: 12, minute: 15, title: "Ketoblick", body: T("rem.lunch"))
         await Reminders.scheduleDaily(id: "keto.dinner", hour: 18, minute: 30, title: "Ketoblick", body: T("rem.dinner"))
     }
@@ -312,6 +314,7 @@ struct ProfileScreen: View {
             weekReminder = false
             return
         }
+        guard weekReminder else { return }
         await Reminders.scheduleWeekly(id: "keto.week", weekday: 1, hour: 18, title: "Ketoblick", body: T("rem.week"))
     }
 
