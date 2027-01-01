@@ -434,7 +434,7 @@
 "termination.CH" = "Se considera o despedimento abusivo, na Suíça tem de se opor por escrito junto da entidade patronal, o mais tardar até ao fim do aviso prévio. Depois tem de ir a tribunal nos 180 dias após o fim do emprego (art. 336b OR). Procure aconselhamento já.";
 "title.check" = "Verificar a carta";
 "notify.check" = "A carta tem sinais de alerta: verifique-a primeiro.";
-"scam.claim" = "Isto é o que a carta afirma, não a Briefklar";
+"scam.claim" = "Isto é o que a carta afirma, não o Briefklar";
 "scam.row" = "A carta tem sinais de alerta. Verifique-a antes de fazer o que pede.";
 "move.arrival" = "Indicar o dia de chegada";
 "deadline.needsDay.arrival" = "A data da carta não se conseguia ler ou está no futuro. Por isso ainda não indicamos um dia: o prazo termina provavelmente antes do que pensa. Indique a data escrita na carta. Só se não se conseguir ler, diga quando a carta chegou.";
@@ -444,7 +444,7 @@
 "receipt.body.noDate" = "A data da carta não era legível ou está no futuro. Toque no dia em que chegou. Na dúvida, escolha o dia mais cedo.";
 "receipt.pick" = "Escolha primeiro um dia";
 "unavailable.title" = "De momento não é possível";
-"unavailable.body" = "A Briefklar não consegue explicar cartas de momento. Nada foi enviado e nenhuma carta grátis foi gasta. As suas cartas e prazos guardados continuam aqui.";
+"unavailable.body" = "O Briefklar não consegue explicar cartas de momento. Nada foi enviado e nenhuma carta grátis foi gasta. As suas cartas e prazos guardados continuam aqui.";
 "scam.clear" = "Verifiquei, a carta é verdadeira";
 "notify.letter" = "uma carta";
 "notify.letter.sender" = "carta de %@";

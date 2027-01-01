@@ -92,7 +92,7 @@
 "deadline.today" = "scade oggi";
 "deadline.overdue.one" = "scaduta ieri";
 "deadline.overdue.days" = "scaduta da %d giorni";
-"deadline.rule" = "Calcolata con una regola fissa (aggiornata %@), solo con festività nazionali. Nel dubbio agisci prima.";
+"deadline.rule" = "Calcolata con una regola fissa (aggiornata al %@), solo con festività nazionali. Nel dubbio agisci prima.";
 "deadline.kind.respond" = "risposta";
 "deadline.kind.pay" = "pagamento";
 "deadline.kind.appear" = "appuntamento";

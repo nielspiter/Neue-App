@@ -231,7 +231,7 @@
 "scam.title" = "Eerst controleren";
 "scam.ibanInvalid" = "Vergelijk de IBAN %@ met de brief voordat je betaalt. Misschien is een cijfer verkeerd gelezen.";
 "scam.ibanForeign" = "Een instantie wil geld op een buitenlandse rekening (%@). Dat is ongebruikelijk.";
-"scam.advice" = "Betaal niet en geef geen gegevens voordat je het hebt gecontroleerd. Bel een nummer dat je zelf hebt opgezocht.";
+"scam.advice" = "Betaal niet en geef geen gegevens vóór je het hebt gecontroleerd. Bel een zelf opgezocht nummer, niet dat uit de brief.";
 "read.start" = "Voorlezen";
 "read.stop" = "Stoppen met voorlezen";
 "ask.title" = "Stel een vraag";
