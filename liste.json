@@ -1,65 +1,58 @@
 [
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Restitu",
+  "zweig": "claude/pruef2-restitu",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"
+  "namen": "02-fristen,02b-fristen-frueh,02d-fristen-eben-gesendet,04-ergebnis,12-akte"
  },
  {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
+  "app": "MedizinWissen",
+  "zweig": "claude/pruef2-medizinwissen",
   "fotos": true,
   "tests": "ja",
-  "namen": "07-wert-neu,07-wert-neu-pl,07-wert-neu-gefallen"
+  "namen": "start-frage-neu,start-halb-neu,start-nichts-faellig-neu,start-frage-neu-groesste-schrift"
  },
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
   "fotos": true,
   "tests": "ja",
-  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl"
+  "namen": "40n-heute-neu,40n-heute-neu-weit-zurueck,40n-heute-neu-bestzeit,40n-heute-neu-nicht-vergleichbar"
  },
  {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
   "fotos": true,
   "tests": "ja",
-  "namen": "20-pult-ruhe,21-pult-stumm,01-pult-ard"
+  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-wenig-neu,35-angebote-dunkel-neu"
  },
  {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
+  "app": "SchlafTagebuch",
+  "zweig": "claude/pruef2-schlaftagebuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "31-fruchtbar-breit,03-heute"
+  "namen": "10-tagebuch-neu,10-tagebuch-neu-wenig,10-tagebuch-neu-dunkel,07-verlauf-unten-neu"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-kein-klares-zeichen-neu,04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu-pl"
+  "namen": "02-heute-neu,02-heute-neu-viele,02-heute-neu-nichts"
  },
  {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "3n-start-neu,3n-start-neu-voll,3n-start-neu-alles-haelt"
+  "namen": "05-verlauf-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-wenig-neu,05-verlauf-polnisch-neu"
  },
  {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
+  "app": "Verabredet",
+  "zweig": "claude/pruef2-verabredet",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-woche-neu"
+  "namen": "w1-woche-neu,w3-woche-zugesagt-neu,w6-woche-eigener-plan-neu,w9-woche-liste-neu"
  }
 ]
