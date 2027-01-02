@@ -672,9 +672,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **VentoMap:** Die neue Zeichenerklärung lag auf der Aussage, obwohl alle 246 Tests bestanden. Behoben (Runde 150). Lehre: `alignmentGuide` hinter einem `if` in `.overlay` wirkt nicht, `offset` nehmen. Grüne Tests ersetzen nie den Blick aufs Foto, erst danach befördern und hochladen.
 - **Testversionen:** ab 10:03 Uhr 16 Apps gestartet, die übrigen nach ihrem Test.
 
-## Nachtrag 2.1.2027, 12:20 Uhr Wien
+## Nachtrag 2.1.2027, 11:10 Uhr Wien
 - 94 Stände seit dem Morgen mit 0 Fehlern auf den App-Zweig übernommen, zuletzt Rezeptheft 247, Wiederwert 1325, Vorfahrt 118, Pfotencheck 196 (Fotos vorher angesehen).
 - Blindvergleich r83 (drei Prüfer, 12 Seiten): gewonnen Boerse Depot und Erträge, Vorfahrt, Hausrunde, Rezeptheft, SchlafTagebuch, Wortlaut (offen), Restlos; gleich Wiederwert; verloren Wortlaut (alles erledigt, knapp), Heimtunnel Ursache, Pfotencheck Ergebnis. Bei Heimtunnel und Pfotencheck ist die bessere Fassung zurück, behalten blieb nur das Gute der neuen („Nochmal versuchen“, Überschriften nach Prüfer, größere Stufenwörter).
 - Strenge Noten: Belego 7,2, CookTab 7,1, Etikami 7,3, Etavo 7,35, Pfotencheck 7,65, Lächelcheck 7,2, Avinota 7,65, Ketoblick 7,5. Schnitt aller 59: 7,39. Danach nachgebessert: Boerse, Rezeptheft, Vorfahrt, Wiederwert, Laechelcheck, Ketoblick (Runde 151, ungetestet).
 - Lehren: Große einfache Zeichnungen neben kurzen Prüfschritten verlieren gegen eine schlichte Liste. Eine Warnung in Textfarbe geht unter, die rote Überschrift gewinnt. Ein Flächenbild mit Namen gewinnt klar gegen ein Diagramm mit Nummern und Legende. Ein Schild braucht das Wort „Fehlt“, sonst ist es unklar.
 - Testversionen: 27 Apps heute angestoßen, der Rest folgt nach seinem Test.
+- Entwürfe r85 (drei Prüfer, alle 3:0 gegen die heutige Seite am Gerät): Habgut Rückfrage „zweimal dieselbe Sache?“ 7,8:5,2 (ganze Seite nur die Frage, zwei große Fotos), Habgut Liste 7,3:6,5 (Vorschaubild statt Nummer, Summe im Knopf), Pulsbuch Verlauf 7,5:6,6 (großes Wochenbild mit Ziellinien, Werte darunter). Achtung: Balken im Pulsbuch-Verlauf hatten am 31.12. am Gerät zweimal verloren; diesmal am Gerät noch einmal blind prüfen, bevor es gilt.
