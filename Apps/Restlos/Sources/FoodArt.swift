@@ -16,6 +16,9 @@ enum FoodArt: String, CaseIterable {
     /// Lauf 5 „Küchentisch“: warme, flache Zeichnung in Farbe (`warm_egg` usw., erzeugt mit `warm_art.py`).
     var warmAssetName: String { "warm_\(rawValue)" }
 
+    /// Freigestelltes Foto für die neue Gestaltung (`photo_egg` usw., PNG mit Transparenz). Fehlt es, zeigt `FoodPhoto` die Zeichnung.
+    var photoAssetName: String { "photo_\(rawValue)" }
+
     /// Schlüsselwörter klein und ohne Akzente (de, en, fr, es, it, pt, nl, pl gemischt).
     /// `=` vorn: nur als ganzes Wort. Wörter unter 4 Buchstaben gelten immer nur als ganzes Wort.
     /// Mit Leerzeichen: feste Wendung („pommes de terre“), zählt vor einzelnen Wörtern.

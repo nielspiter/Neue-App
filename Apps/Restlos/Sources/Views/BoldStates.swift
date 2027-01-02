@@ -145,7 +145,7 @@ struct HiddenRecipesHead: View {
                     .padding(.vertical, 3)
                     .background(Kitchen.todayGround, in: Capsule())
             }
-            FoodPicture(name: item.name, category: item.category, size: 54)
+            FoodPicture(name: item.name, category: item.category, size: 54, isPhoto: true)
                 .opacity(isOut ? 0.5 : 1)
             Text(item.name)
                 .font(.footnote.weight(.medium))
@@ -266,7 +266,7 @@ struct FirstRescueCard: View {
 
     @ViewBuilder
     private func start(_ item: PantryItem) -> some View {
-        FirstRescueRing(goal: goal) { FoodPicture(name: item.name, category: item.category, size: 84) }
+        FirstRescueRing(goal: goal) { FoodPicture(name: item.name, category: item.category, size: 84, isPhoto: true) }
         VStack(spacing: 4) {
             Text(T("rescue.first.title", item.name))
                 .font(Kitchen.titleMedium)

@@ -77,20 +77,66 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertEqual(short.hidden, 0)
     }
 
-    /// Die große Reihe wächst mit dem Bildschirm, bleibt aber auch auf dem SE deutlich größer als die kleine.
+    /// Die Fotos auf den Kacheln wachsen mit dem Bildschirm und sind immer größer als auf dem Boden, füllen aber nie die Seite.
     func testStageIsLargest() {
         XCTAssertTrue(BoldFridgeMath.isShort(598))
         XCTAssertFalse(BoldFridgeMath.isShort(679), "iPhone mini")
         XCTAssertFalse(BoldFridgeMath.isShort(0), "noch nicht vermessen")
         for height in [CGFloat(0), 583, 598, 761, 850] {
-            for rows in 1...2 {
-                let stage = BoldFridgeMath.stageHeight(viewport: height, rows: rows)
-                XCTAssertGreaterThan(stage.low, 0)
-                XCTAssertGreaterThan(stage.high, stage.low)
+            let small: CGFloat = BoldFridgeMath.smallPicture(isShort: BoldFridgeMath.isShort(height))
+            for rows in 1...3 {
+                let tile: CGFloat = BoldFridgeMath.tilePicture(viewport: height, rows: rows)
+                XCTAssertGreaterThan(tile, small)
+                XCTAssertLessThanOrEqual(tile, (height > 0 ? height : 700) / 7)
             }
-            let small: CGFloat = BoldFridgeMath.rowHeight(picture: BoldFridgeMath.smallPicture(isShort: BoldFridgeMath.isShort(height)))
-            XCTAssertGreaterThan(BoldFridgeMath.stageHeight(viewport: height, rows: 1).low, small)
+            XCTAssertGreaterThan(BoldFridgeMath.tilePicture(viewport: height, rows: 1), BoldFridgeMath.largerPicture)
         }
+    }
+
+    /// Zwei Böden für das Spätere: nichts verschwindet, jeder Boden hat höchstens vier Sachen und kein Name bricht.
+    func testLaterUsesTwoShelvesWhenThereIsRoom() {
+        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        let all: [String] = ["Cherrytomaten", "Feta", "Zucchini", "Eier", "Vollkornhaferflocken", "Milch", "Brot", "Äpfel", "Zwiebeln", "Reis"]
+        for page in [CGFloat(375), 420] {
+            for count in 1...all.count {
+                for rows in 1...2 {
+                    let plan = BoldFridgeMath.later(count: count, rows: rows, width: page) { BoldName.widest(Array(all[$0]), font: font) }
+                    XCTAssertEqual(plan.rows.reduce(0, +) + plan.hidden, count)
+                    XCTAssertEqual(plan.rows.count, rows > 1 && count > 3 ? 2 : 1)
+                    XCTAssertTrue(plan.rows.allSatisfy { $0 > 0 && $0 <= BoldFridgeMath.smallMost }, "\(page) \(count)")
+                }
+            }
+        }
+        XCTAssertEqual(BoldFridgeMath.later(count: 4, rows: 2, width: 420) { _ in 60 }.rows, [2, 2])
+        XCTAssertEqual(BoldFridgeMath.later(count: 10, rows: 2, width: 420) { _ in 60 }.hidden, 2)
+        XCTAssertTrue(BoldFridgeMath.later(count: 0, rows: 2, width: 420) { _ in 60 }.rows.isEmpty)
+    }
+
+    /// Jedes Lebensmittel hat ein Bild: das Foto, und solange es fehlt die Zeichnung. Auch ein Foto mit breitem Rand passt auf seinen Platz.
+    func testPhotosFallBackToTheDrawingAndFit() throws {
+        let size = CGSize(width: 136, height: 90)
+        for art in FoodArt.allCases {
+            let image: FoodImage = FoodPhoto.image(art)
+            XCTAssertNotNil(UIImage(named: image.name), art.rawValue)
+            XCTAssertEqual(image.name, UIImage(named: art.photoAssetName) == nil ? art.warmAssetName : art.photoAssetName)
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(image.box), art.rawValue)
+            let side: CGFloat = image.side(fitting: size)
+            XCTAssertLessThanOrEqual(image.box.height * side, size.height + 0.01)
+            XCTAssertLessThanOrEqual(image.box.width * side * image.ratio, size.width + 0.01)
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        format.scale = 1
+        let canvas = CGSize(width: 256, height: 128)
+        let picture: UIImage = UIGraphicsImageRenderer(size: canvas, format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 64, y: 32, width: 128, height: 64))
+        }
+        let box: CGRect = try XCTUnwrap(FoodPhoto.opaqueBox(try XCTUnwrap(picture.cgImage)))
+        XCTAssertEqual(box.minX, 0.25, accuracy: 0.02)
+        XCTAssertEqual(box.minY, 0.25, accuracy: 0.02)
+        XCTAssertEqual(box.width, 0.5, accuracy: 0.03)
+        XCTAssertEqual(box.height, 0.5, accuracy: 0.03)
     }
 
     /// Die Menge steht unter dem Namen, die Tage darunter in eigener Zeile: nichts wird gekürzt.
@@ -183,6 +229,14 @@ final class BoldFridgeTests: XCTestCase {
         }
     }
 
+    /// Schutzhinweis: Dass das Datum auf der Packung gilt und der Allergie-Hinweis stehen immer ganz auf der Seite, nicht erst hinter ⓘ.
+    func testHintNamesThePackDateAndAllergy() {
+        XCTAssertTrue(BoldFridgeHint.full.contains(T("fridge.hint.days")))
+        XCTAssertTrue(BoldFridgeHint.full.contains(T("fridge.hint.allergy")))
+        XCTAssertNotEqual(T("fridge.hint.days"), "fridge.hint.days")
+        XCTAssertNotEqual(T("fridge.hint.allergy"), "fridge.hint.allergy")
+    }
+
     // MARK: Sonderfälle
 
     /// Abgelaufenes steht nie neben dem, was heute gegessen werden soll.
@@ -196,6 +250,13 @@ final class BoldFridgeTests: XCTestCase {
         let over = try XCTUnwrap(TimelineNote.item(story.expired[0], kind: .today, now: now))
         XCTAssertEqual(over.text, T("days.over"))
         XCTAssertTrue(over.isAlert)
+        // Die Überschrift nennt das Abgelaufene zuerst, der Satz zu heute bleibt darunter; auf der Karte steht „abgelaufen“.
+        XCTAssertEqual(BoldTitle.make(story).text, T("fridge.title.check", "Joghurt"))
+        XCTAssertTrue(BoldTitle.lead(story).text.contains("Reis"))
+        XCTAssertEqual(BoldTitle.lead(story).day, T("days.today"))
+        XCTAssertTrue(BoldNote.text(story.expired[0], now: now).hasSuffix(T("fridge.expired.word")))
+        let many = BoldStory.make([item("Reis", 0), item("Joghurt", -2), item("Milch", -1), item("Brot", -1)], now: now)
+        XCTAssertEqual(BoldTitle.make(many).text, T("fridge.title.check.n", 3))
     }
 
     /// Drängt sonst nichts, ist das Abgelaufene die Seite, nicht „Alles hält noch“.

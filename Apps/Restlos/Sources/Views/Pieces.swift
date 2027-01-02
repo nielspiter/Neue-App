@@ -70,11 +70,13 @@ struct FoodPicture: View {
     let name: String
     var category: String = "other"
     var size: CGFloat = 40
+    /// Neue Gestaltung: Foto statt Zeichnung.
+    var isPhoto: Bool = false
 
     var body: some View {
         Group {
             if let art = FoodArt.match(name) {
-                Image(art.warmAssetName)
+                Image(isPhoto ? FoodPhoto.image(art).name : art.warmAssetName)
                     .resizable()
                     .scaledToFit()
             } else {
