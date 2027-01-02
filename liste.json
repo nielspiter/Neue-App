@@ -1,9 +1,16 @@
 [
  {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-fristen,02b-fristen-frueh,02d-fristen-eben-gesendet,04-ergebnis,12-akte"
+  "namen": "71-ergebnis-geschaetzt-neu,102-ergebnis-schonzeit-neu"
+ },
+ {
+  "app": "Startbahn",
+  "zweig": "claude/pruef2-startbahn",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "110-zwei-umstiege-neu,10-verspaetet-umstieg-zu-kurz-neu"
  }
 ]
