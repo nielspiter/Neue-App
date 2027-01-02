@@ -15,7 +15,7 @@ struct Brettaufteilung: Layout {
     /// Niedriger wird der Platz für Stück und Brett nie; dann rollt die Seite.
     var unten: CGFloat = Brettaufteilung.mindestens
 
-    static let mindestens: CGFloat = 140
+    static let mindestens: CGFloat = 138
     /// In größter Schrift: lieber ein kleineres Stück, damit auch die Wahl des Zustands ins erste Bild passt.
     static let mindestensGross: CGFloat = 110
 
