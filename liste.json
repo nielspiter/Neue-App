@@ -1,23 +1,16 @@
 [
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,09n-dunkel-heute-neu,klein-heute-neu-pl-deutlich-lichter,02n-heute-neu-leer,05-verlauf"
+  "namen": "n-04-ergebnis-foto,n-04-aufgeklappt-foto,n-04-ein-treffer,n-04-nichts-fragliches,n-d-ergebnis-foto,n-04-ergebnis-pl,n-04-ohne-foto"
  },
  {
-  "app": "Wegbuch",
-  "zweig": "claude/pruef2-wegbuch",
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
   "fotos": true,
   "tests": "ja",
-  "namen": "03n-eingang-neu,03n-eingang-neu-dritte-gewaehlt,03n-luecke-erklaert-neu,16n-erste-fahrt-neu,19n-dunkel-eingang-neu,26n-pl-eingang-neu"
- },
- {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "start-frage-neu,start-halb-neu,start-nichts-faellig-neu,start-aufgedeckt-neu,start-frage-neu-dunkel,start-frage-neu-pl,start-leer-neu"
+  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-wenig-neu,35-angebote-nur-wartend-neu,35-angebote-leer-neu,35-angebote-dunkel-neu,35-angebote-pl-neu"
  }
 ]
