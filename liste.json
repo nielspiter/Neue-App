@@ -1,44 +1,37 @@
 [
  {
-  "app": "Zeilenweise",
-  "zweig": "claude/pruef2-zeilenweise",
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
   "fotos": true,
   "tests": "ja",
-  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung"
+  "namen": "22-falsch-gewaehlt,04-rueckmeldung,05-schildfrage,24-schild-falsch,25-kreuzung-falsch,26-alles-richtig,falsch-dunkel,pl-falsch"
  },
  {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
+  "app": "Rotstift",
+  "zweig": "claude/pruef2-rotstift",
   "fotos": true,
   "tests": "ja",
-  "namen": "n-04-ergebnis-foto,n-04-aufgeklappt-foto,n-04-ein-treffer,n-04-nichts-fragliches,n-d-ergebnis-foto,n-04-ergebnis-pl,n-04-ohne-foto"
+  "namen": "02n-heute-neu,10n-heute-leer-neu,12n-heute-unsicher-neu,23n-heute-dunkel-neu,pl-12n-heute-unsicher-neu,07n-heute-groesste-schrift-neu"
  },
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "start-frage-neu,start-halb-neu,start-nichts-faellig-neu,start-aufgedeckt-neu,start-frage-neu-dunkel,start-frage-neu-pl,start-leer-neu"
+  "namen": "02n-heute-neu-nach-foto,02n-heute-neu,02n-heute-neu-licht-taeuscht,02n-heute-neu-ohne-blatt,08n-heute-dunkel-neu-licht-taeuscht,19n-pl-heute-neu-licht-taeuscht"
  },
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-zwei-fragen,19-foto-neu-pl,19-foto-neu-dunkel,19-foto-neu-schon-da-groesste-schrift"
+  "namen": "02-heute-neu,02-heute-neu-fertig,02-heute-neu-viele,02-heute-neu-dunkel,02-heute-neu-pl,02-heute-neu-nichts"
  },
  {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-start-fehlt-neu,dunkel-start-fehlt-neu,pl-start-fehlt-neu,fr-start-fehlt-neu"
- },
- {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl"
+  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,l-fr-1-am-tisch-neu-fr,k2-am-tisch-klein-neu-pl,07-am-tisch-neu-groesste-schrift"
  }
 ]
