@@ -140,7 +140,6 @@ struct HomeView: View {
         let reading: BoldHomeReading = boldReading(story)
         let title = BoldHomeTitle(hasPhoto: latest != nil, days: days, reading: reading)
         let facts = BoldHomeFacts(reading: reading, sides: story?.sides ?? LineGap.Sides(), title: title)
-        let date: BoldLineDate? = boldDate(story, facts)
         let isCompact: Bool = size.height < 540
         let top: CGFloat = isCompact ? Self.boldTopSmall : Self.boldTop
         let fold: CGFloat = max(size.height - top - Self.boldFade, 0)
@@ -148,7 +147,7 @@ struct HomeView: View {
         return StageStack(fold: fold, least: 200, yields: careText != nil) {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    boldHeading(title, isCompact: isCompact, compared: date?.isCompared == true ? date : nil)
+                    boldHeading(title, isCompact: isCompact)
                     if let note = reading.note { boldNote(note.text) }
                 }
                 // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
@@ -156,7 +155,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, FormLayout.margin)
-            boldFigure(story, reading, facts, date: date?.isCompared == true ? nil : date)
+            boldFigure(story, reading, facts)
                 .contentShape(Rectangle())
                 .onTapGesture { if checkIns.count >= 2 { onCompare() } }
                 .accessibilityElement(children: .contain)
@@ -164,9 +163,9 @@ struct HomeView: View {
                 .foldGap(8)
                 .stageRole(.figure)
             if let waist = reading.waist {
-                waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(isCompact ? 0 : 4).stageRole(.extra)
+                waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(0).stageRole(.extra)
             }
-            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(isCompact ? 14 : 18).stageRole(.extra)
+            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(14).stageRole(.extra)
             if showsExercises, hasExercises {
                 boldDetails.padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
             }
@@ -174,7 +173,7 @@ struct HomeView: View {
             // Taille und Training gehören zusammen; der Hinweis steht ruhig für sich über den Knöpfen und immer im ersten Bild.
             boldDisclaimer(namesExample: facts.namesValue && ScreenshotSupport.showsExamples)
                 .padding(.horizontal, FormLayout.margin)
-                .foldGap(isCompact ? 14 : 18)
+                .foldGap(14)
         }
         .padding(.top, top)
     }
@@ -205,26 +204,13 @@ struct HomeView: View {
         .padding(.top, 9)
     }
 
-    /// `compared`: das Foto, mit dem verglichen wird. Es erklärt die Zahl der Überschrift und steht dann direkt darunter.
-    private func boldHeading(_ title: BoldHomeTitle, isCompact: Bool, compared: BoldLineDate? = nil) -> some View {
+    private func boldHeading(_ title: BoldHomeTitle, isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             PageTitle(typeSize <= .large ? title.text : title.oneLine, isCompact: isCompact)
-            VStack(alignment: .leading, spacing: 2) {
-                if title.namesChange { comparedLine(compared) }
-                if let detail = boldDetail(title) {
-                    Text(detail).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                }
-                if !title.namesChange { comparedLine(compared) }
+            if let detail = boldDetail(title) {
+                Text(detail).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
-        }
-    }
-
-    @ViewBuilder
-    private func comparedLine(_ date: BoldLineDate?) -> some View {
-        if let date {
-            Text(date.line).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(date.spoken)
         }
     }
 
@@ -237,17 +223,14 @@ struct HomeView: View {
         }
     }
 
-    private func boldDate(_ story: LineStory?, _ facts: BoldHomeFacts) -> BoldLineDate? {
+    private func boldFigure(_ story: LineStory?, _ reading: BoldHomeReading, _ facts: BoldHomeFacts) -> some View {
         // Die Linie gehört zum neuesten Foto, auf dem der Körper ganz zu sehen ist; das muss nicht das letzte sein.
         let newest: Date? = PhotoSeries(checkIns).photos.last { !$0.isCutOff }?.date
-        return BoldLineDate(newest: newest, since: story?.since, namesSince: facts.namesSince, isProtected: care != nil)
-    }
-
-    private func boldFigure(_ story: LineStory?, _ reading: BoldHomeReading, _ facts: BoldHomeFacts, date: BoldLineDate?) -> some View {
+        let date = BoldLineDate(newest: newest, since: story?.since, namesSince: facts.namesSince, isProtected: care != nil)
         // Neben dem Kopf ist der Platz begrenzt: Dort wächst die Schrift nur ein Stück mit.
         return GeometryReader { area in
             BoldHomeStage(story: story, photoID: latest?.id.uuidString ?? "", size: area.size,
-                          label: BoldHomeLabel(change: facts.change, legend: facts.legend), date: date, shoulders: reading.shoulders, onLine: facts.onLine)
+                          label: BoldHomeLabel(change: facts.change, legend: facts.legend, amount: facts.amount), date: date, shoulders: reading.shoulders)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }

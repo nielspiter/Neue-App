@@ -50,7 +50,7 @@ final class LookVariantTests: XCTestCase {
         let facts = BoldHomeFacts(reading: shown, sides: .init(shoulders: .wider), title: title(shown))
         XCTAssertNil(facts.change)
         XCTAssertEqual(facts.legend, .wider)
-        XCTAssertNil(facts.onLine, "ausgeblendet heißt auch auf der Messlinie ausgeblendet")
+        XCTAssertNil(facts.amount, "ausgeblendet heißt auch neben der Figur ausgeblendet")
         XCTAssertFalse(facts.namesValue)
     }
 
@@ -114,11 +114,11 @@ final class LookVariantTests: XCTestCase {
         let facts = BoldHomeFacts(reading: change, sides: .init(shoulders: .wider), title: title(change))
         XCTAssertNil(facts.change)
         XCTAssertEqual(facts.legend, .wider, "das Blau ist an der Figur erklärt")
-        XCTAssertTrue(facts.namesSince, "der Vergleichstag steht unter der Überschrift")
-        XCTAssertEqual(facts.onLine?.percent, 4, "die Messlinie zeigt, was die Überschrift nennt")
+        XCTAssertTrue(facts.namesSince, "der Vergleichstag steht an der Figur")
+        XCTAssertEqual(facts.amount?.percent, 4, "neben der Figur steht, was die Überschrift nennt")
         XCTAssertTrue(facts.namesValue)
         let quiet: BoldHomeReading = reading(same, Change(percent: -5))
-        XCTAssertNil(BoldHomeFacts(reading: quiet, sides: .init(waist: .narrower), title: title(quiet)).onLine, "ohne Veränderung keine Zahl auf der Linie")
+        XCTAssertNil(BoldHomeFacts(reading: quiet, sides: .init(waist: .narrower), title: title(quiet)).amount, "ohne Veränderung der Schultern keine Zahl")
         XCTAssertEqual(BoldHomeFacts(reading: quiet, sides: .init(waist: .narrower), title: title(quiet)).change, same)
         let open: BoldHomeReading = reading(unsure, Change(percent: -5))
         XCTAssertTrue(BoldHomeFacts(reading: open, sides: .init(waist: .narrower), title: title(open)).namesSince, "die Taille ist belegt")
@@ -189,33 +189,28 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Der Rumpf blendet aus, die Hände daneben bleiben ganz.
-    func testOnlyTheHipFadesOut() {
-        for line in [ExampleBody.curve(), ExampleBody.curve(.init(shoulders: 0.0095))] {
-            let half: CGFloat = BoldHomeMath.hip(line)
-            for right in [false, true] {
-                let trunk: CGFloat = LineGap.edge(line, part: .waist, right: right, at: 0.54).map { abs($0.x) } ?? 0
-                XCTAssertGreaterThan(trunk, 0.05)
-                XCTAssertGreaterThan(half, trunk)
-            }
-            let hands: [CGPoint] = line.filter { $0.y > BoldHomeMath.fadeRow && $0.y < BoldHomeMath.bottom && abs($0.x) > half }
-            XCTAssertFalse(hands.filter { $0.x > 0 }.isEmpty)
-            XCTAssertFalse(hands.filter { $0.x < 0 }.isEmpty)
+    /// Die Figur ist groß und endet an der Hüfte: Von der ganzen Höhe bleibt nur der schmale Abstand zur Trennlinie frei.
+    func testFigureFillsItsPlaceDownToTheHip() {
+        for size in [CGSize(width: 420, height: 390), CGSize(width: 375, height: 235)] {
+            let place = BoldHomeMath.place(size: size)
+            XCTAssertEqual(place.point(CGPoint(x: 0, y: BoldHomeMath.bottom)).y, size.height - BoldHomeMath.foot, accuracy: 0.5, "\(size)")
         }
-        XCTAssertLessThanOrEqual(BoldHomeMath.hip([]), 0.13)
-        XCTAssertLessThan(BoldHomeMath.fadeRow, BoldHomeMath.bottom)
+        XCTAssertLessThanOrEqual(BoldHomeMath.foot, 12)
     }
 
-    /// Auf großen Figuren steht die Erklärung auf der Brust, auf kleinen wie bisher mit Strich neben dem Kopf.
-    func testLegendStandsOnTheChestOnlyWhereItFits() {
-        let large = BoldHomeMath.place(size: CGSize(width: 420, height: 390)), small = BoldHomeMath.place(size: CGSize(width: 375, height: 184))
-        XCTAssertTrue(BoldHomeMath.legendFits("Blau: breiter", place: large, typeSize: .large))
-        XCTAssertFalse(BoldHomeMath.legendFits("Blau: breiter", place: small, typeSize: .large))
-        XCTAssertFalse(BoldHomeMath.legendFits(String(repeating: "lang ", count: 12), place: large, typeSize: .large))
-        // Die Brust ist schmaler als die Messlinie: Ihre Enden bleiben frei.
-        let line = ExampleBody.curve()
-        let wide: CGFloat = BoldHomeMath.anchor(line, place: large).x - BoldHomeMath.anchor(line, right: false, place: large).x
-        XCTAssertLessThan(BoldHomeMath.chest(large), wide - 24)
+    /// Zahl und Erklärung stehen neben Kopf und Hals über der Schulter, nie auf dem Körper.
+    func testLabelNeverLiesOnTheBody() {
+        let newest = ExampleBody.curve(.init(shoulders: 0.0095)), first = ExampleBody.curve()
+        for size in stages {
+            let place = BoldHomeMath.place(size: size)
+            let left: CGFloat = BoldHomeMath.labelLeft(lines: [newest, first], place: place, anchor: BoldHomeMath.anchor(newest, place: place))
+            let bottom: CGFloat = BoldHomeMath.arc(newest, place: place).y - BoldHomeMath.stroke(place)
+            let covered: [CGPoint] = newest.map(place.point).filter { $0.x > left && $0.y < bottom }
+            XCTAssertTrue(covered.isEmpty, "\(size)")
+        }
+        let both = BoldHomeLabel(change: nil, legend: .wider, amount: OutlineComparison.Change(percent: 4))
+        XCTAssertFalse(both.isEmpty)
+        XCTAssertTrue(BoldHomeLabel(change: nil, legend: .same).isEmpty)
     }
 
     /// Das kräftige Blau liegt auf der neuesten Linie und nur dort, wo sie weiter außen ist.
@@ -301,9 +296,8 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(BoldLineDate(newest: newest, since: since, namesSince: true, isProtected: false), .compared(since))
         XCTAssertEqual(BoldLineDate(newest: newest, since: since, namesSince: false, isProtected: false), .own(newest), "noch unsicher")
         XCTAssertEqual(BoldLineDate(newest: newest, since: nil, namesSince: false, isProtected: false), .own(newest))
-        XCTAssertTrue(BoldLineDate.compared(since).isCompared)
-        XCTAssertFalse(BoldLineDate.own(newest).isCompared)
-        XCTAssertTrue(BoldLineDate.compared(since).line.hasPrefix(T("home.figure.compared")))
+        XCTAssertEqual(BoldLineDate.compared(since).title, T("home.figure.compared"))
+        XCTAssertEqual(BoldLineDate.own(newest).title, T("home.figure.line"))
         XCTAssertNil(BoldLineDate(newest: newest, since: since, namesSince: true, isProtected: true), "beim Schutzhinweis ohne Aussage")
         XCTAssertNil(BoldLineDate(newest: nil, since: nil, namesSince: false, isProtected: false))
     }
