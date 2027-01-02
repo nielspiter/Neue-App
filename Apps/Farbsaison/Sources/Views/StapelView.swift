@@ -91,11 +91,31 @@ struct StapelView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.55)
-        .foregroundStyle(Ink.on(color.hex))
+        .foregroundStyle(ColorMath.prefersWhite(color.hex) ? Color.white : Color.black)
         .padding(.leading, inset)
         .padding(.trailing, 12)
-        .frame(width: max(0, width), height: height, alignment: .leading)
+        .frame(height: height)
         // Die Zacken der Lage darüber ragen in diese hinein.
         .padding(.top, 2)
+        .padding(.bottom, StapelLayout.overlap - 2)
+        .background { NameGround(color: color.hex).padding(.trailing, -NameGround.fade) }
+        .frame(width: max(0, width), height: height + StapelLayout.overlap, alignment: .leading)
+        .clipped()
+    }
+}
+
+/// Unter dem Namen liegt der Stoff glatt: ohne Gewebe und mit genug Kontrast (`ColorMath.nameGround`). Nach rechts geht er weich in die echte Farbe über.
+private struct NameGround: View {
+    static let fade: CGFloat = 72
+    let color: UInt32
+
+    var body: some View {
+        let ground = Color(hex: ColorMath.nameGround(color))
+        HStack(spacing: 0) {
+            ground
+            LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: Self.fade)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

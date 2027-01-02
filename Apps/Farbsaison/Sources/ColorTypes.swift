@@ -401,6 +401,44 @@ enum ColorMath {
         return 1.05 / (light + 0.05) >= 4.5
     }
 
+    /// Helligkeit nach WCAG, 0 bis 1.
+    static func brightness(_ value: UInt32) -> Double {
+        let (r, g, b) = rgb(value)
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+    }
+
+    /// Kontrast weißer oder schwarzer Schrift auf einer Farbe.
+    static func contrast(white: Bool, on value: UInt32) -> Double {
+        let light: Double = brightness(value)
+        return white ? 1.05 / (light + 0.05) : (light + 0.05) / 0.05
+    }
+
+    /// Weiß oder Schwarz: was auf dieser Farbe den höheren Kontrast hat.
+    static func prefersWhite(_ value: UInt32) -> Bool { contrast(white: true, on: value) >= contrast(white: false, on: value) }
+
+    /// So viel Kontrast hat ein Name auf seiner Stofflage mindestens.
+    static let nameContrast = 5.5
+
+    /// Ruhiger Grund unter einem Namen: die Farbe selbst, auf mittleren Tönen wie Petrol oder Oliv einen Hauch dunkler (unter Weiß) oder heller
+    /// (unter Schwarz). Dort haben beide Schriftfarben nur gut 4,5, und das Gewebe drückte es stellenweise auf 4,1.
+    static func nameGround(_ value: UInt32) -> UInt32 {
+        let white: Bool = prefersWhite(value)
+        var result: UInt32 = value
+        var step = 0
+        while contrast(white: white, on: result) < nameContrast, step < 100 {
+            step += 1
+            result = mixed(value, toWhite: !white, share: Double(step) / 100)
+        }
+        return result
+    }
+
+    private static func mixed(_ value: UInt32, toWhite: Bool, share: Double) -> UInt32 {
+        let (r, g, b) = rgb(value)
+        let target: Double = toWhite ? 1 : 0
+        func part(_ c: Double) -> UInt32 { UInt32(((c + (target - c) * share) * 255).rounded()) }
+        return (part(r) << 16) | (part(g) << 8) | part(b)
+    }
+
     /// Name einer gemessenen Farbe: ein Palettenname, wenn sie ihm sehr nahe kommt, sonst ein grobes Farbwort.
     static func word(_ value: UInt32) -> String {
         let known = SeasonType.allCases.flatMap { $0.palette + $0.avoid }

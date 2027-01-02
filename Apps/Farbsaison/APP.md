@@ -56,8 +56,8 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 
 ## Neue Gestaltung zum Testen
 Die Seite „Typ“ gibt es zusätzlich als Stofflagen (`Sources/Views/StapelView.swift`, Höhen und Trefferflächen `Sources/StapelLayout.swift`): alle zwölf Farben waagerecht mit Namen,
-gemerkte Teile liegen ganz sichtbar in ihrer Farbe. Ohne Teile sind die Lagen höher. Antippen öffnet die nächstliegende Farbe, für VoiceOver ist jede Farbe ein eigener Knopf. Die Schrift ist je Lage Weiß oder Schwarz
-mit mindestens 4,5 Kontrast. Zeigen die Selfies öfter einen anderen Typ, stehen beide Paletten nebeneinander; fest unten eine Haupt- und eine Nebenaktion (Tücher-Test, wechseln), alles Weitere als Zeilen darüber. Gewechselt wird nur mit dem Knopf.
+gemerkte Teile liegen ganz sichtbar in ihrer Farbe. Ohne Teile sind die Lagen höher. Antippen öffnet die nächstliegende Farbe, für VoiceOver ist jede Farbe ein eigener Knopf. Die Schrift ist je Lage Weiß oder Schwarz,
+je nachdem, was mehr Kontrast hat; unter dem Namen liegt der Stoff glatt und auf mittleren Tönen einen Hauch dunkler oder heller (`ColorMath.nameGround`, mindestens 5,5), rechts davon bleibt die echte Farbe. Zeigen die Selfies öfter einen anderen Typ, stehen beide Paletten nebeneinander; fest unten eine Haupt- und eine Nebenaktion (Tücher-Test, wechseln), alles Weitere als Zeilen darüber. Gewechselt wird nur mit dem Knopf.
 Gemerkte Teile speichert die neue Gestaltung mit größerem Ausschnitt (`ImageTools.wideShare`), damit man sie in der Lage erkennt.
 Kein Farbtyp und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Ich, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

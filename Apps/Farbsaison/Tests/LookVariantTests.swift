@@ -67,12 +67,17 @@ final class LookVariantTests: XCTestCase {
     func testEveryLayerNameIsReadable() {
         for type in SeasonType.allCases {
             XCTAssertEqual(type.railOrder.count, 12, type.rawValue)
-            for color in type.railOrder {
-                let (red, green, blue) = ColorMath.rgb(color.hex)
-                let warm: Double = 0.2126 * ColorMath.linear(red) + 0.7152 * ColorMath.linear(green)
-                let light: Double = warm + 0.0722 * ColorMath.linear(blue)
-                let contrast: Double = ColorMath.carriesWhiteText(color.hex) ? 1.05 / (light + 0.05) : (light + 0.05) / 0.05
-                XCTAssertGreaterThanOrEqual(contrast, 4.5, "\(type.rawValue) \(color.key)")
+            for color in type.railOrder + type.avoid {
+                let white: Bool = ColorMath.prefersWhite(color.hex), what = "\(type.rawValue) \(color.key)"
+                let plain: Double = ColorMath.contrast(white: white, on: color.hex)
+                XCTAssertGreaterThanOrEqual(plain, ColorMath.contrast(white: !white, on: color.hex), what)
+                XCTAssertGreaterThanOrEqual(plain, 4.5, what)
+                // Gezeichnet steht der Name auf dem glatten Grund. Der bleibt so nah an der Farbe, dass man ihn nur als leichten Schatten sieht.
+                let ground: UInt32 = ColorMath.nameGround(color.hex)
+                XCTAssertGreaterThanOrEqual(ColorMath.contrast(white: white, on: ground), ColorMath.nameContrast, what)
+                if plain >= ColorMath.nameContrast { XCTAssertEqual(ground, color.hex, what) }
+                let (r, g, b) = ColorMath.rgb(color.hex), (r2, g2, b2) = ColorMath.rgb(ground)
+                XCTAssertLessThanOrEqual(max(abs(r - r2), abs(g - g2), abs(b - b2)), 0.13, what)
             }
         }
     }
