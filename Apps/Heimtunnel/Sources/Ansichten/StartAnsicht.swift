@@ -285,14 +285,17 @@ struct StartAnsicht: View {
 
     private var autoZeile: some View {
         Button(action: autoTippen) {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
+            // Eine Zeile wie in einer Liste: Schrift in voller Größe links, der Pfeil ganz rechts.
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T(StartHilfe.autoZeile(lage)).fest)
-                    .ht(.kopf, autoStand.brauchtTipp ? HTStyle.Farbe.schlecht : HTStyle.Farbe.text)
+                    .ht(.zeile, autoStand.brauchtTipp ? HTStyle.Farbe.schlecht : HTStyle.Farbe.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                WeiterPfeil(zu: .kopf)
+                Spacer(minLength: 0)
+                Zeichen(art: .rechts, groesse: 16, strich: 2.4, farbe: HTStyle.Farbe.text, zu: .zeile)
             }
             .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.minZiel)
+            .overlay(alignment: .top) { Haarlinie() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

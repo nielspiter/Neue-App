@@ -140,6 +140,15 @@ final class Runde16Tests: XCTestCase {
         XCTAssertFalse(RaumLage.von(lage(.aus, befund(.wpaPersonal), fehler: "error.other")).bewegt)
     }
 
+    /// Nur ein stehender oder gerade entstehender Tunnel führt als ganze Röhre bis ans Haus.
+    func testOhneVerbindungFuehrtKeineRoehreNachHause() {
+        XCTAssertEqual(RoehrenArt.allCases.filter { RaumWeg.von($0) == .ganz }, [.baut, .steht])
+        XCTAssertEqual(RaumWeg.von(RaumLage.von(lage(.aus, befund(.offen))).art), .keiner)
+        XCTAssertEqual(RaumWeg.von(RaumLage.von(lage(.aus, befund(.offen), fehler: "error.other")).art), .keiner)
+        XCTAssertEqual(RaumWeg.von(RaumLage.von(lage(.verbindet, befund(.offen), unterbrochen: true)).art), .abgerissen)
+        XCTAssertEqual(RaumWeg.von(RaumLage.von(lage(.verbunden, befund(.offen))).art), .ganz)
+    }
+
     func testSchlossIstNurZuWennAllesBelegtIst() {
         XCTAssertEqual(RaumLage.von(lage(.verbunden, befund(.offen), belegt: true)).zeichen, .schlossZu)
         XCTAssertEqual(RaumLage.von(lage(.verbunden, befund(.offen))).zeichen, .haken)

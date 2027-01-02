@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 // Neue Gestaltung (`LookVariant.bold`) von „Unterwegs“: links der Raum, in dem man gerade ist (Café, Hotel, Zug), mit einer klaren Wand. In
-// der Wand ist eine Öffnung, aus ihr führt die Röhre hinaus bis an das Haus. Jeder Zustand ist dasselbe Bild mit anderem Inhalt.
+// der Wand ist eine Öffnung, aus ihr führt die Röhre hinaus bis an das Haus. Ohne Verbindung ist die Wand zu (`RaumWeg`). Jeder Zustand ist dasselbe Bild mit anderem Inhalt.
 
 /// Was für ein Netz das iPhone gerade hat.
 enum NetzBild: Hashable {
@@ -22,6 +22,26 @@ enum NetzBild: Hashable {
 enum TelefonZeichen: Hashable {
     case schlossOffen, schlossZu, haken, pause
     case netz(NetzBild)
+}
+
+/// Was zwischen Raum und Haus zu sehen ist. Eine ganze Röhre gibt es nur, wenn der Tunnel steht oder gerade gebaut wird.
+enum RaumWeg: Hashable {
+    /// Die Wand ist zu, draußen steht nur das Haus.
+    case keiner
+    /// In der Wand ist ein Deckel oder eine Tür, dahinter nichts.
+    case verschlossen
+    /// Zwei kurze Stücke mit einer breiten Lücke: Hier war eine Verbindung.
+    case abgerissen
+    case ganz
+
+    static func von(_ art: RoehrenArt) -> RaumWeg {
+        switch art {
+        case .offen, .fehler: return .keiner
+        case .gesperrt, .hotel, .tuer: return .verschlossen
+        case .unterbrochen, .still: return .abgerissen
+        case .baut, .steht: return .ganz
+        }
+    }
 }
 
 /// Was das Bild zeigt. Rein und getestet: Rot nur, wo Daten offen sind, Grün nur bei stehendem Tunnel.
@@ -330,15 +350,17 @@ struct RaumSzene: View {
 
     private func schildZeile(pfeil: Bool) -> some View {
         let weite: CGFloat = RaumMasse.ortWeite(breite) - RaumMasse.pfeil - 2
-        let normal: CGFloat = HTRolle.zusatz.schrift(platz, gross: false, faktor: faktor).punkt
+        let fein: CGFloat = HTRolle.zusatz.schrift(platz, gross: false, faktor: faktor).punkt
+        // So groß wie der Name darüber, damit die Zeile als Weg zur Prüfung auffällt. Auf kleinen iPhones bliebe sonst weniger fürs Bild.
+        let normal: CGFloat = entwarnung || istKlein ? fein : HTRolle.zeileStark.schrift(platz, gross: false, faktor: faktor).punkt
         // „WLAN offen, / dein Tunnel steht“: Die Entwarnung bekommt ihre eigene Zeile.
         let text: String = entwarnung ? schild.grossAmAnfang.replacingOccurrences(of: ", ", with: ",\n") : schild.grossAmAnfang
-        let punkt: CGFloat = RaumSchrift.passend(schild.grossAmAnfang, punkt: normal, weite: weite, gewicht: entwarnung ? .semibold : .regular)
+        let punkt: CGFloat = RaumSchrift.passend(schild.grossAmAnfang, punkt: normal, weite: weite, gewicht: entwarnung ? .semibold : .medium)
         return HStack(alignment: .lastTextBaseline, spacing: 0) {
             Text(text.fest)
-                .font(.system(size: punkt, weight: entwarnung ? .semibold : .regular))
+                .font(.system(size: punkt, weight: entwarnung ? .semibold : .medium))
                 .foregroundStyle(schildFarbe)
-            if pfeil { WeiterPfeil(zu: .zusatz) }
+            if pfeil { Zeichen(art: .rechts, groesse: 16, strich: 2.4, farbe: schildFarbe, zu: .zusatz).padding(.leading, 4).padding(.trailing, -4) }
         }
     }
 
@@ -383,7 +405,7 @@ struct RaumSzene: View {
     }
 }
 
-/// Die Zeichnung: Öffnung in der Wand, Röhre bis ans Haus, iPhone im Raum, Punkte für die Daten.
+/// Die Zeichnung: Öffnung in der Wand und Röhre bis ans Haus, solange es eine Verbindung gibt, iPhone im Raum, Punkte für die Daten.
 struct RaumBild: View {
     let lage: RaumLage
     let hochstens: CGFloat
@@ -413,29 +435,25 @@ struct RaumBild: View {
         /// Was von der Röhre zwischen Öffnung und Hauswand zu sehen ist.
         let anfang: CGFloat = m.wand + m.halbBreit
         let frei: CGFloat = m.ankunft - anfang
-        switch lage.art {
-        case .unterbrochen, .still:
+        let weg: RaumWeg = RaumWeg.von(lage.art)
+        switch weg {
+        case .abgerissen:
             let kante: Color = lage.art == .still ? tinte : HTStyle.Farbe.schlecht
             let loch: CGFloat = anfang + frei / 2
-            let halb: CGFloat = min(13, frei * 0.2)
+            let halb: CGFloat = frei * 0.28
             s.bruchstueck(von: m.links, bis: loch - halb, 1, kante: kante)
             s.bruchstueck(von: m.ankunft, bis: loch + halb, -1, kante: kante)
-        case .fehler:
-            stumpf(s, m, bis: m.wand + frei * 0.24)
-            kreuz(s, m, x: anfang + frei * 0.62, q: min(11, frei * 0.17))
-        case .offen, .baut, .steht, .gesperrt, .hotel, .tuer:
+        case .keiner:
+            // Ohne Verbindung bleibt die Wand geschlossen; nach einem Fehlversuch steht ein Kreuz mitten im leeren Weg.
+            if lage.art == .fehler { kreuz(s, m, x: (m.wand + m.ankunft) / 2, q: min(11, frei * 0.17)) }
+        case .verschlossen:
+            break
+        case .ganz:
             s.flaeche(m.links, m.ankunft, steht ? HTStyle.Farbe.roehreInnen : HTStyle.Farbe.roehreBau)
             s.wand(m.links, m.ankunft, farbe, s.voll)
         }
-        eingang(s, m, farbe)
+        if weg != .keiner { eingang(s, m, farbe) }
         haus(s, m, grau: !zielDa || lage.art == .fehler || lage.art == .hotel, licht: steht)
-    }
-
-    /// Nach einem Fehlversuch: ein kurzes, glatt endendes Stück Röhre. `bis` ist die Mitte seines runden Endes.
-    private func stumpf(_ s: RoehrenStift, _ m: RaumMasse, bis: CGFloat) {
-        s.front(bis, HTStyle.Farbe.roehreBau, rand: HTStyle.Farbe.text)
-        s.flaeche(m.links, bis, HTStyle.Farbe.roehreBau)
-        s.wand(m.links, bis, HTStyle.Farbe.text, s.voll)
     }
 
     /// Das Haus, an dessen Wand die Röhre ankommt: dieselbe Form wie überall in der App, nur groß. Licht brennt nur bei stehendem Tunnel.
