@@ -106,4 +106,26 @@ final class OfferBoardTests: XCTestCase {
         XCTAssertEqual(OfferTerm(start: day(-33), end: day(-3), today: today)?.left, 0, "abgelaufen")
         XCTAssertNil(OfferTerm(start: today, end: today, today: today))
     }
+
+    /// Ohne Foto ist der Streifen flach, das Foto behält seine Höhe.
+    func testOnlyPhotosAreTall() throws {
+        let store = makeStore(SampleData.offerMix())
+        let wall = store.workPicture(for: store.offerBoard.accepted.first?.id)
+        guard case .sketch(let measurement) = wall else { return XCTFail("gemessene Wand") }
+        XCTAssertEqual(measurement.areaText, "24,00 m²".unbroken)
+        for photo in [CGFloat(104), 136, 176, 300] {
+            XCTAssertEqual(LeadPicture.height(for: .photo("a"), photo: photo), photo)
+            for picture in [wall, .drawing(.tool), WorkPicture.none] {
+                XCTAssertEqual(LeadPicture.height(for: picture, photo: photo), LeadPicture.strip)
+            }
+        }
+    }
+
+    /// Der Balken ist im Maß: bezahlt und berechnet zusammen nie mehr als das Ganze.
+    func testPlainBarIsTrueToScale() {
+        XCTAssertEqual(PlainBar.widths([0.3, 0.2], in: 200), [60, 40])
+        XCTAssertEqual(PlainBar.widths([0.75, 0.5], in: 200), [150, 50])
+        XCTAssertEqual(PlainBar.widths([-1, 1], in: 200), [0, 200])
+        XCTAssertEqual(PlainBar.widths([0.5], in: 0), [0])
+    }
 }

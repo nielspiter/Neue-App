@@ -4,7 +4,8 @@ import PhotoCore
 /// Leitidee der App: eine feine Skala, die immer etwas Echtes misst. Ein Teilstrich ist genau eine Einheit: ein Tag
 /// (Rechnungen, Auftrag, Angebote), ein Meter (kleine Skizze), 10 cm (Aufmaß, erste Seite) oder 5 % des
 /// Auftrags (Kunde). Limette heißt nur:
-/// gemessen oder bezahlt; eine laufende Frist ist grau.
+/// gemessen oder bezahlt; eine laufende Frist ist grau. Die neue Gestaltung der Angebote misst nur noch Wände damit
+/// (`OfferBoardView`, `PlainBar`).
 enum ScalePen {
     static func tick(_ context: GraphicsContext, x: CGFloat, y: CGFloat, length: CGFloat, color: Color) {
         context.fill(Path(CGRect(x: x - 0.5, y: y, width: 1, height: length)), with: .color(color))

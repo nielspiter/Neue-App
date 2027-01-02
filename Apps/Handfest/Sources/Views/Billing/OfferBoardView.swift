@@ -51,7 +51,7 @@ struct OfferBoardView: View {
 
     // MARK: Der große Auftrag
 
-    /// Steht sonst nichts auf der Seite, darf das Bild groß sein.
+    /// Höhe eines Fotos; steht sonst nichts auf der Seite, darf es groß sein.
     private func pictureHeight(_ board: OfferBoard) -> CGFloat {
         if board.count == 1 { return isCompact ? 176 : 300 }
         return isCompact ? 104 : 136
@@ -106,7 +106,9 @@ struct OfferBoardView: View {
     private func shares(_ job: OfferBoard.Job) -> some View {
         if let share = JobShare(job.line) {
             VStack(alignment: .leading, spacing: 4) {
-                JobShareScale(share: share, height: 18)
+                PlainBar(parts: [PlainBar.Part(share: share.paid, color: Palette.lime),
+                                 PlainBar.Part(share: share.open, color: share.isOverdue ? Palette.alert : Palette.bandTick)])
+                    .padding(.bottom, 2)
                 if job.line.paidCents > 0 {
                     Text(T("job.paidOf", job.line.paidCents.euro, job.line.offerCents.euro))
                 }
@@ -156,7 +158,7 @@ struct OfferBoardView: View {
         let start = doc.sentAt ?? doc.issueDate
         VStack(alignment: .leading, spacing: 6) {
             if let end = doc.dueDate, let term = OfferTerm(start: start, end: end, today: store.today) {
-                OfferTermBand(term: term, start: start)
+                PlainBar(parts: [PlainBar.Part(share: 1 - term.elapsedShare, color: Palette.button)], endsRight: true)
             }
             SideBySide(alignment: .firstTextBaseline) {
                 Text(T("offers.sentOn", ScalePen.shortDate(start))).foregroundStyle(Palette.muted)
@@ -264,7 +266,7 @@ struct OfferBoardView: View {
             .accessibilityHint(name(doc))
     }
 
-    /// Restzeit als Stück Maßband und in Worten; reicht die Breite nicht, nur in Worten.
+    /// Die Restzeit in Worten.
     @ViewBuilder
     private func rest(_ validity: OfferValidity, end: Date?) -> some View {
         if validity.isExpired {
@@ -272,20 +274,9 @@ struct OfferBoardView: View {
                 .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Palette.alert)
         } else {
-            let words = Text(validity.text)
+            Text(validity.text)
                 .font(.app(.subheadline, validity.isSoon ? .semibold : .regular))
                 .foregroundStyle(validity.isSoon ? Palette.ink : Palette.muted)
-            if isLarge || validity.daysLeft == 0 {
-                words
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 9) {
-                        DayTape(today: store.today, days: validity.daysLeft)
-                        words.lineLimit(1).fixedSize()
-                    }
-                    words
-                }
-            }
         }
     }
 
@@ -359,11 +350,20 @@ private struct AnswerPillShape: ViewModifier {
     }
 }
 
-/// Das Bild des großen Auftrags: eigenes Foto, sonst die gemessene Wand im Maß, sonst das Zeichen der Leistung. Alles steht auch in
-/// den Dokumenten, darum liest VoiceOver es nicht vor.
-private struct LeadPicture: View {
+/// Das Bild des großen Auftrags: das eigene Foto in voller Höhe. Ohne Foto nur ein flacher Streifen mit der gemessenen Wand und ihrer
+/// Fläche oder dem Zeichen der Leistung, damit die Liste früher beginnt. Alles steht auch in den Dokumenten, darum liest VoiceOver es
+/// nicht vor.
+struct LeadPicture: View {
     let picture: WorkPicture
+    /// Höhe eines Fotos; der Streifen ist immer gleich flach.
     let height: CGFloat
+
+    nonisolated static let strip: CGFloat = 72
+
+    nonisolated static func height(for picture: WorkPicture, photo: CGFloat) -> CGFloat {
+        if case .photo = picture { return photo }
+        return min(strip, photo)
+    }
 
     var body: some View {
         content
@@ -371,41 +371,81 @@ private struct LeadPicture: View {
             .accessibilityHidden(true)
     }
 
+    private var shownHeight: CGFloat { Self.height(for: picture, photo: height) }
+
     @ViewBuilder
     private var content: some View {
         switch picture {
-        case .photo(let name): WorkPhoto(name: name, height: height, maxSide: 1200)
-        // Die Zeichnung braucht Platz für ihre Meterzahlen.
-        case .sketch(let measurement): WallSketch(measurement).frame(height: max(height, 176))
+        case .photo(let name): WorkPhoto(name: name, height: shownHeight, maxSide: 1200)
+        case .sketch(let measurement): wall(measurement)
         case .drawing(let drawing): sign(drawing.symbol)
         case .none: sign("doc.text")
         }
     }
 
+    /// Die Wand im Maß mit einem Strich je Meter, daneben ihre Fläche.
+    private func wall(_ measurement: SiteMeasurement) -> some View {
+        HStack(spacing: 16) {
+            WallMini(measurement: measurement, background: Palette.band, size: CGSize(width: 132, height: shownHeight - 20))
+            if let area = measurement.areaText {
+                Text(area)
+                    .font(.app(.title3, .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, minHeight: shownHeight)
+        .background(Palette.band)
+    }
+
     private func sign(_ symbol: String) -> some View {
         Palette.band
-            .frame(height: min(height, 136))
-            .overlay { Image(systemName: symbol).font(.system(size: 44, weight: .light)).foregroundStyle(Palette.ink) }
+            .frame(height: shownHeight)
+            .overlay { Image(systemName: symbol).font(.system(size: 32, weight: .light)).foregroundStyle(Palette.ink) }
     }
 }
 
-/// Die Gültigkeit als Maßband: ein Strich je Tag, Montage länger; schwarz ist, was noch bleibt.
-private struct OfferTermBand: View {
-    let term: OfferTerm
-    let start: Date
+/// Schlichter Balken ohne Striche für Anteile und Zeit; Striche gehören auf dieser Seite nur zum echten Maß.
+struct PlainBar: View {
+    struct Part {
+        let share: Double
+        let color: Color
+    }
+
+    let parts: [Part]
+    /// Farbe der Strecke, die kein Teil füllt.
+    var ground: Color = Palette.term
+    /// Der gefüllte Teil endet am rechten Rand (was noch bleibt) statt am linken zu beginnen.
+    var endsRight = false
+
+    nonisolated static let height: CGFloat = 8
+
+    /// Breiten im Maß der Anteile; zusammen nie mehr als der ganze Balken.
+    nonisolated static func widths(_ shares: [Double], in width: CGFloat) -> [CGFloat] {
+        var free = max(0, width)
+        return shares.map { share in
+            let part = min(free, max(0, width) * CGFloat(max(0, share)))
+            free -= part
+            return part
+        }
+    }
 
     var body: some View {
         Canvas { context, size in
-            let split = size.width * term.elapsedShare
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band))
-            context.fill(Path(CGRect(x: split, y: 0, width: size.width - split, height: size.height)), with: .color(Palette.button))
-            for day in TermRuler.ticks(start, days: term.days, width: size.width) {
-                let x = size.width * CGFloat(day) / CGFloat(term.days)
-                let length: CGFloat = TapePen.isMonday(start, plus: day) ? size.height - 2 : 11
-                ScalePen.tick(context, x: x, y: 0, length: length, color: x > split ? Palette.onButton : Palette.bandTick)
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ground))
+            let widths = Self.widths(parts.map(\.share), in: size.width)
+            var x: CGFloat = endsRight ? size.width - widths.reduce(0, +) : 0
+            for (part, width) in zip(parts, widths) {
+                context.fill(Path(CGRect(x: x, y: 0, width: width, height: size.height)), with: .color(part.color))
+                x += width
             }
         }
-        .frame(height: 26)
+        .frame(height: Self.height)
+        .clipShape(Capsule())
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }

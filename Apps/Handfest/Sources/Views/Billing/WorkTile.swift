@@ -62,7 +62,7 @@ struct WorkFigure: View {
     }
 }
 
-private extension SiteMeasurement {
+extension SiteMeasurement {
     /// „12,00 m²“
     var areaText: String? {
         quantityMilli.map { (Self.metres($0) + " " + DocumentPDF.unitText(mode.unit)).unbroken }
