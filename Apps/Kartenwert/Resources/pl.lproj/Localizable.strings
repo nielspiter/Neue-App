@@ -710,8 +710,8 @@
 "change.history.line" = "Miesiąc po miesiącu na wykresie";
 "change.since" = "%1$@ od %2$@";
 "change.priced.one" = "%1$d z %2$d sztuki ma cenę";
-"change.priced.few" = "%1$d z %2$d sztuk ma cenę";
-"change.priced.other" = "%1$d z %2$d sztuk ma cenę";
+"change.priced.few" = "Z ceną: %1$d z %2$d sztuk";
+"change.priced.other" = "Z ceną: %1$d z %2$d sztuk";
 "change.scope" = "dla %1$d z %2$d sztuk";
 "change.these.one" = "dla %d sztuki";
 "change.these.few" = "dla tych %d sztuk";
