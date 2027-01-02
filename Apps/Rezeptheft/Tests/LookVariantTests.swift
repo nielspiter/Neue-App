@@ -70,7 +70,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(Luecken.schilder([Luecke(zutat: 99, teil: false)], zutaten: zutaten).isEmpty)
     }
 
-    /// Umriss statt Farbe, aber dieselbe Anordnung.
+    /// Leere Plätze, aber dieselbe Anordnung.
     func testGapsBecomeOutlines() {
         let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
         let open = MengenBild.mitLuecken(zutaten, fehlt: [2, 3])
@@ -84,61 +84,95 @@ final class LookVariantTests: XCTestCase {
         return raw as Data
     }
 
-    func testTileDrawsGapsAndWhole() throws {
-        let zutaten = Zutaten.make(title: "Shakshuka", ingredients: lines(shakshuka), steps: [])
-        let whole = BildAuftrag(art: .fenster(step: nil), zutaten: zutaten, width: 46, height: 46, scale: 2)
-        let open = BildAuftrag(art: .fenster(step: 0), zutaten: MengenBild.mitLuecken(zutaten, fehlt: [0, 1, 2, 3]), width: 46, height: 46, scale: 2)
-        let a = try pixels(whole)
-        let b = try pixels(open)
-        XCTAssertNotEqual(a, b)
-        // Auch wenn alles fehlt, bleibt das Gericht zu erkennen: mehr als nur der Grund.
-        let empty = BildAuftrag(art: .fenster(step: nil), zutaten: [], width: 46, height: 46, scale: 2)
-        let plain = try pixels(empty)
-        XCTAssertGreaterThan(Set(b).count, Set(plain).count)
+    /// Wochenkachel: nah an der Hauptzutat, ganz im Feld.
+    func testTileShowsTheMainIngredientUpClose() throws {
+        for (title, texts) in [("Zitronen-Risotto", risotto), ("Shakshuka", shakshuka), ("Reis", ["300 g Reis"])] {
+            let zutaten = Zutaten.make(title: title, ingredients: lines(texts), steps: [])
+            let ecke = MengenBild.fensterEcke(MengenBild.plan(zutaten), zutaten: zutaten)
+            XCTAssertGreaterThanOrEqual(ecke.x, 0)
+            XCTAssertGreaterThanOrEqual(ecke.y, 0)
+            XCTAssertLessThanOrEqual(ecke.x + MengenBild.fenster, MengenBild.breite)
+            XCTAssertLessThanOrEqual(ecke.y + MengenBild.fenster, MengenBild.hoehe)
+        }
+        let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
+        let near = try pixels(BildAuftrag(art: .fenster, zutaten: zutaten, width: 46, height: 46, scale: 2))
+        let whole = try pixels(BildAuftrag(art: .kachel, zutaten: zutaten, width: 46, height: 46, scale: 2))
+        XCTAssertNotEqual(near, whole)
     }
 
-    /// Auf der Startseite sind fehlende Zutaten weiße Stücke, nicht die dünnen Linien vom Kochen.
-    func testMissingPiecesAreWhiteNotThinLines() throws {
+    /// Auf der Startseite ist eine fehlende Zutat ein heller Platz, vorhandene bleiben farbig.
+    func testMissingPiecesArePaleAndTheRestKeepsItsColour() throws {
         let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
-        let open = MengenBild.mitLuecken(zutaten, fehlt: Set(zutaten.indices))
-        func white(_ art: BildAuftrag.Art) throws -> Int {
-            let data = [UInt8](try pixels(BildAuftrag(art: art, zutaten: open, oben: 20, width: 200, height: 180, scale: 1)))
-            return stride(from: 0, to: data.count - 3, by: 4).filter { data[$0] > 250 && data[$0 + 1] > 250 && data[$0 + 2] > 250 }.count
+        let open = MengenBild.mitLuecken(zutaten, fehlt: [2])
+        let plan = MengenBild.plan(zutaten)
+        func picture(_ art: BildAuftrag.Art, _ list: [RezeptZutat]) throws -> FertigesBild {
+            try XCTUnwrap(MengenBildner.zeichne(BildAuftrag(art: art, zutaten: list, width: 400, height: 310, scale: 1)))
         }
-        let missing = try white(.luecken), later = try white(.feld(step: 0))
-        XCTAssertGreaterThan(missing, later + 1000)
+        func cut(_ made: FertigesBild, _ piece: MengenPlan.Stueck) throws -> Data {
+            let box = CGRect(x: piece.x - 8, y: piece.y - 8, width: 16, height: 16).integral
+            let image = try XCTUnwrap(made.image.cropping(to: box))
+            let data = try XCTUnwrap(UIImage(cgImage: image).pngData())
+            return data
+        }
+        let full = try picture(.feld(step: nil), zutaten), missing = try picture(.luecken, open)
+        let onion = try XCTUnwrap(plan.stuecke.first { $0.zutat == 1 }), lemon = try XCTUnwrap(plan.stuecke.first { $0.zutat == 2 })
+        let onionFull = try cut(full, onion), onionNow = try cut(missing, onion)
+        XCTAssertEqual(onionFull, onionNow)
+        let lemonFull = try cut(full, lemon), lemonNow = try cut(missing, lemon)
+        XCTAssertNotEqual(lemonFull, lemonNow)
         XCTAssertEqual(BildAuftrag(art: .luecken, width: 1, height: 1, scale: 1).feldStep, 0)
     }
 
-    /// „Fehlt:“ steht auf dem Schild und passt ungekürzt. Auf dem SE stehen zwei Schilder, auf großen iPhones drei, mit Luft zueinander und zum Rand.
-    @MainActor
-    func testMissingLabelsSayMissingAndFit() {
-        let plain = Schild(zutat: 2, menge: "1 Liter", name: "Gemüsebrühe", faktor: 0.88)
-        var label = plain
-        label.davor = "Ontbreekt:"
-        XCTAssertGreaterThan(label.wunsch.width, plain.wunsch.width + 50)
-        XCTAssertLessThan(label.wunsch.width, 300)
+    /// Ein fehlender Haufen steht als Kreis da, der kein Stück berührt; ein vorhandener braucht keinen Platz.
+    func testLoosePlacesKeepClearOfPieces() throws {
         let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
-        let open = MengenBild.mitLuecken(zutaten, fehlt: [1, 2, 3])
+        let plan = MengenBild.plan(zutaten)
+        XCTAssertEqual(plan.plaetze(fehlt: []).count, plan.stuecke.count)
+        let all = plan.plaetze(fehlt: [5])
+        let cheese = try XCTUnwrap(all.first { $0.zutat == 5 })
+        XCTAssertGreaterThanOrEqual(cheese.r, 14)
+        for piece in plan.stuecke {
+            XCTAssertGreaterThan(hypot(cheese.x - piece.x, cheese.y - piece.y), cheese.r + piece.r)
+        }
+    }
+
+    /// Jedes Schild zeigt mit einer kurzen Linie auf seine eigene Zutat, verdeckt weder ein anderes Schild noch dessen Linie und bleibt im Bild.
+    @MainActor
+    func testEveryLabelPointsToItsOwnIngredient() throws {
         XCTAssertEqual(StartMass.schilder(frei: 236 - 61), 2, "SE")
-        XCTAssertEqual(StartMass.schilder(frei: 394 - 103), 3, "Air")
-        for (breite, hoehe, oben) in [(375.0, 236.0, 61.0), (393.0, 394.0, 100.0), (440.0, 425.0, 103.0)] {
+        XCTAssertEqual(StartMass.schilder(frei: 406 - 103), 3, "Air")
+        let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
+        let open = MengenBild.mitLuecken(zutaten, fehlt: [2, 3, 5])
+        let plan = MengenBild.plan(open)
+        for (breite, hoehe, oben) in [(375.0, 236.0, 61.0), (393.0, 400.0, 100.0), (440.0, 425.0, 103.0)] {
             let anzahl: Int = StartMass.schilder(frei: CGFloat(hoehe - oben))
-            let wishes = [2, 3, 1].prefix(anzahl).map { SchildWunsch(zutat: $0, width: label.wunsch.width, height: label.wunsch.height) }
+            let texte: [(Int, String, String)] = [(2, "2", "Zitronen"), (3, anzahl < 3 ? "" : "1 Liter", "Gemüsebrühe"), (5, "60 g", "Parmesan")]
+            let wishes: [SchildWunsch] = texte.prefix(anzahl).map { text in
+                Schild(zutat: text.0, menge: text.1, name: text.2, faktor: 0.88, davor: "Ontbreekt:").wunsch
+            }
             let order = BildAuftrag(art: .luecken, zutaten: open, oben: oben, schilder: wishes, width: breite, height: hoehe, scale: 1)
-            let orte: [CGPoint] = MengenBildner.schildOrte(order, plan: MengenBild.plan(open)).compactMap { $0 }
-            XCTAssertEqual(orte.count, anzahl, "\(breite)")
-            let w = CGFloat(label.wunsch.width), h = CGFloat(label.wunsch.height)
-            let boxes: [CGRect] = orte.map { CGRect(x: $0.x - w / 2, y: $0.y - h / 2, width: w, height: h) }
-            for (index, box) in boxes.enumerated() {
-                XCTAssertGreaterThanOrEqual(box.minX, 19.9)
-                XCTAssertLessThanOrEqual(box.maxX, CGFloat(breite) - 19.9)
-                XCTAssertLessThanOrEqual(box.maxY, CGFloat(hoehe) - 17.9)
-                for other in boxes.dropFirst(index + 1) {
-                    XCTAssertFalse(box.insetBy(dx: -11, dy: -15).intersects(other), "\(breite)")
+            let lagen: [LueckenSchilder.Lage] = MengenBildner.luecken(order, plan: plan).compactMap { $0 }
+            XCTAssertEqual(lagen.count, anzahl, "\(breite)")
+            let b: Double = breite / MengenBild.breite
+            for (index, lage) in lagen.enumerated() {
+                XCTAssertGreaterThanOrEqual(lage.kasten.minX, 19.9)
+                XCTAssertLessThanOrEqual(lage.kasten.maxX, CGFloat(breite) - 19.9)
+                XCTAssertLessThanOrEqual(lage.kasten.maxY, CGFloat(hoehe) - 9.9)
+                let own = plan.plaetze(fehlt: [2, 3, 5]).filter { $0.zutat == wishes[index].zutat }
+                let hits = own.contains { platz in
+                    let dx: Double = Double(lage.zu.x) - platz.x * b
+                    let dy: Double = Double(lage.zu.y) - platz.y * b - oben
+                    return hypot(dx, dy) <= platz.r * b + 0.5
+                }
+                XCTAssertTrue(hits, "\(breite): Schild \(index)")
+                XCTAssertLessThan(hypot(lage.zu.x - lage.von.x, lage.zu.y - lage.von.y), 60, "kurze Linie")
+                for (place, other) in lagen.enumerated() where place != index {
+                    XCTAssertFalse(lage.kasten.insetBy(dx: -11, dy: -11).intersects(other.kasten), "\(breite)")
+                    XCTAssertFalse(lage.kasten.contains(other.zu), "\(breite)")
                 }
             }
         }
+        XCTAssertTrue(LueckenSchilder.lagen([], plaetze: [], breite: 375, hoehe: 236, oben: 61).isEmpty)
     }
 
     // MARK: Brühe
@@ -168,36 +202,6 @@ final class LookVariantTests: XCTestCase {
         // Etwas auf der Liste gehört zu keinem kommenden Gericht: lieber nichts sagen.
         XCTAssertNil(Luecken.wofuer(open, mahle: [saturday], heute: heute))
         XCTAssertNil(Luecken.wofuer([], mahle: [friday], heute: heute))
-    }
-
-    // MARK: Nächstes Gericht unter der Woche
-
-    @MainActor
-    func testNextDishIsTheFirstPlannedDayAfterToday() {
-        func day(_ n: Int, today: Bool = false, _ text: String?) -> WochenZeile.Day {
-            WochenZeile.Day(id: Date(timeIntervalSince1970: Double(n) * 86_400), isToday: today,
-                            entries: text.map { [WochenZeile.Entry(id: UUID(), text: $0)] } ?? [])
-        }
-        let week = [day(1, "Reste"), day(2, today: true, "Risotto"), day(3, nil), day(4, "Shakshuka"), day(5, "Suppe")]
-        XCTAssertEqual(WochenZeile.naechstes(week)?.entries.first?.text, "Shakshuka")
-        XCTAssertNil(WochenZeile.naechstes(Array(week.prefix(3))), "danach ist nichts geplant")
-        XCTAssertNil(WochenZeile.naechstes([day(1, "Reste")]))
-    }
-
-    /// Der Name steht mittig unter seinem Tag und ragt nie über den Rand.
-    func testNameHangsUnderItsDay() {
-        for breite in [CGFloat(335), 362, 400] {
-            XCTAssertEqual(StartMass.spalte(3, breite: breite), breite / 2, accuracy: 0.01)
-            let links: CGFloat = StartMass.nameLinks(5, name: 70, breite: breite)
-            XCTAssertEqual(links + 35, StartMass.spalte(5, breite: breite), accuracy: 0.01, "Samstag")
-            for tag in 0..<7 {
-                for name in [CGFloat(40), 120, 260, breite] {
-                    let x: CGFloat = StartMass.nameLinks(tag, name: name, breite: breite)
-                    XCTAssertGreaterThanOrEqual(x, 0)
-                    XCTAssertLessThanOrEqual(x + name, breite + 0.01)
-                }
-            }
-        }
     }
 
     // MARK: Schilder beim Kochen
@@ -243,7 +247,7 @@ final class LookVariantTests: XCTestCase {
     /// SE und Air: Unter dem Bild bleibt Platz für Titel, Knöpfe, Woche und Einkauf.
     func testPictureLeavesRoomForThePage() {
         XCTAssertEqual(StartMass.bild(ganz: 352, sichtbar: 605), 236)
-        XCTAssertEqual(StartMass.bild(ganz: 414, sichtbar: 778), 394)
+        XCTAssertEqual(StartMass.bild(ganz: 414, sichtbar: 778), 406)
         XCTAssertEqual(StartMass.bild(ganz: 425, sichtbar: 816), 425)
     }
 }

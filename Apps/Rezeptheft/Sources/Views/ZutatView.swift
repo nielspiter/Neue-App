@@ -98,12 +98,12 @@ struct BildAuftrag: Hashable, Sendable {
     enum Art: Hashable, Sendable {
         /// Ganze Breite: Komposition ab der Höhe `oben`, darüber nur die Farbe des Grundes. `step`: Stand beim Kochen.
         case feld(step: Int?)
-        /// Wie `feld`, für die Startseite: Was fehlt (`MengenBild.mitLuecken`), steht als weißes leeres Stück da.
+        /// Wie `feld`, für die Startseite: Was fehlt (`MengenBild.mitLuecken`), steht als gestrichelter leerer Platz da.
         case luecken
         /// Komposition füllt die Fläche und wird mittig beschnitten.
         case kachel
-        /// Kleine Kachel der Woche: näher heran als `kachel`, damit man das Gericht erkennt. `step` wie bei `feld`.
-        case fenster(step: Int?)
+        /// Kleine Kachel der Woche: näher heran als `kachel`, damit man das Gericht erkennt.
+        case fenster
         /// Das fertige Gericht auf dem Teller.
         case gericht
         /// Eine Zutat ohne Grund.
@@ -178,11 +178,6 @@ enum MengenBildner {
     /// So nah liegen Schilder an den Kanten.
     static let rand: Double = 20
 
-    /// Freier Platz zwischen zwei Schildern und unter dem untersten. Auf der Startseite mehr, damit das Gericht dazwischen zu sehen bleibt.
-    static func abstand(_ art: BildAuftrag.Art) -> (seite: Double, hoehe: Double, unten: Double) {
-        art == .luecken ? (12, 16, 18) : (8, 6, 12)
-    }
-
     static func zeichne(_ auftrag: BildAuftrag) -> FertigesBild? {
         let w = Int((auftrag.width * auftrag.scale).rounded(.up)), h = Int((auftrag.height * auftrag.scale).rounded(.up))
         guard w > 0, h > 0, w < 6000, h < 6000, let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -201,28 +196,32 @@ enum MengenBildner {
         case .feld, .luecken:
             let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
             let b = auftrag.width / MengenBild.breite
-            orte = schildOrte(auftrag, plan: plan)
+            let lagen = luecken(auftrag, plan: plan)
+            orte = auftrag.art == .luecken ? lagen.map { $0?.mitte } : schildOrte(auftrag, plan: plan)
             let zonen = zip(auftrag.schilder, orte).compactMap { wunsch, ort -> FreieZone? in
                 guard let ort else { return nil }
                 return FreieZone(x: (Double(ort.x) - wunsch.width / 2) / b, y: (Double(ort.y) - wunsch.height / 2 - auftrag.oben) / b,
                                  width: wunsch.width / b, height: wunsch.height / b)
             }
+            c.saveGState()
             c.translateBy(x: 0, y: CGFloat(auftrag.oben))
             c.scaleBy(x: CGFloat(b), y: CGFloat(b))
             maler.feld(plan, zutaten: auftrag.zutaten, step: auftrag.feldStep, zonen: zonen, leer: auftrag.art == .luecken)
+            c.restoreGState()
+            for case let lage? in lagen { maler.zeiger(lage) }
         case .kachel:
             let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
             let b = max(auftrag.width / MengenBild.breite, auftrag.height / MengenBild.hoehe)
             c.translateBy(x: CGFloat((auftrag.width - MengenBild.breite * b) / 2), y: CGFloat((auftrag.height - MengenBild.hoehe * b) / 2))
             c.scaleBy(x: CGFloat(b), y: CGFloat(b))
             maler.feld(plan, zutaten: auftrag.zutaten)
-        case .fenster(let step):
+        case .fenster:
             let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
-            // Ausschnitt 230 × 230 ab (60, 40), wie im Entwurf.
-            let b = max(auftrag.width, auftrag.height) / 230
+            let b = max(auftrag.width, auftrag.height) / MengenBild.fenster
+            let ecke = MengenBild.fensterEcke(plan, zutaten: auftrag.zutaten)
             c.scaleBy(x: CGFloat(b), y: CGFloat(b))
-            c.translateBy(x: -60, y: -40)
-            maler.feld(plan, zutaten: auftrag.zutaten, step: step, klein: true)
+            c.translateBy(x: -CGFloat(ecke.x), y: -CGFloat(ecke.y))
+            maler.feld(plan, zutaten: auftrag.zutaten)
         case .gericht:
             let radius = max(20, min(auftrag.width * 0.4377, (auftrag.height - auftrag.oben - 36) / 2))
             c.translateBy(x: CGFloat(auftrag.width / 2), y: CGFloat(auftrag.oben + 4 + radius))
@@ -237,6 +236,14 @@ enum MengenBildner {
         let made = FertigesBild(image: image, schilder: orte)
         bilder.setObject(Ablage(made), forKey: Schluessel(auftrag), cost: w * h * 4)
         return made
+    }
+
+    /// Startseite: Schilder neben den leeren Plätzen, jedes mit einer Linie zu seinem.
+    static func luecken(_ auftrag: BildAuftrag, plan: MengenPlan) -> [LueckenSchilder.Lage?] {
+        guard auftrag.art == .luecken, !auftrag.schilder.isEmpty else { return [] }
+        let fehlt = Set(auftrag.zutaten.indices.filter { MengenBild.stand(auftrag.zutaten[$0], step: 0) == .kommt })
+        return LueckenSchilder.lagen(auftrag.schilder, plaetze: plan.plaetze(fehlt: fehlt), breite: auftrag.width, hoehe: auftrag.height,
+                                     oben: auftrag.oben)
     }
 
     /// Jedes Schild sitzt auf seiner Zutat, ganz im Bild und nie über einem anderen.
@@ -268,11 +275,10 @@ enum MengenBildner {
             let punkte = streu.zeichen.map { CGPoint(x: $0.x * b, y: $0.y * b + auftrag.oben) }
             haufen = Haufen(mitte: CGPoint(x: streu.x * b, y: streu.y * b + auftrag.oben), punkte: punkte)
         }
-        let frei = abstand(auftrag.art)
-        let voll = belegt.map { $0.insetBy(dx: -CGFloat(frei.seite), dy: -CGFloat(frei.hoehe)) }
+        let voll = belegt.map { $0.insetBy(dx: -8, dy: -6) }
         let halfW = wunsch.width / 2, halfH = wunsch.height / 2
         let left = rand + halfW, right = max(left, auftrag.width - rand - halfW)
-        let top = auftrag.oben + auftrag.luft + halfH, bottom = max(top, auftrag.height - frei.unten - halfH)
+        let top = auftrag.oben + auftrag.luft + halfH, bottom = max(top, auftrag.height - 12 - halfH)
         var least = Double.infinity
         var best: CGPoint?
         for y in stride(from: top, through: bottom, by: 5) {
@@ -701,23 +707,16 @@ struct ZutatenReihe: View {
 struct RezeptBild: View {
     let recipe: SavedRecipe
     var width: CGFloat
-    /// Neue Woche: Ausschnitt mit den fehlenden Zutaten als blasse Umrisse. Nil = ganze Komposition wie in Listen.
-    var fehlt: Set<Int>?
+    /// Neue Woche: nah an der Hauptzutat, damit man das Gericht in der kleinen Kachel erkennt.
+    var nah = false
 
     var body: some View {
         if let photo = recipe.vorschau(300) {
             FotoBild(image: photo, radius: width * 0.25)
                 .frame(width: width, height: width)
         } else {
-            kachel
+            ZutatenKachel(zutaten: recipe.zutaten, width: width, art: nah ? .fenster : .kachel)
         }
-    }
-
-    @MainActor
-    private var kachel: ZutatenKachel {
-        guard let fehlt else { return ZutatenKachel(zutaten: recipe.zutaten, width: width) }
-        if fehlt.isEmpty { return ZutatenKachel(zutaten: recipe.zutaten, width: width, art: .fenster(step: nil)) }
-        return ZutatenKachel(zutaten: MengenBild.mitLuecken(recipe.zutaten, fehlt: fehlt), width: width, art: .fenster(step: 0))
     }
 }
 
@@ -865,8 +864,6 @@ struct WochenZeile: View {
         /// `nil` = freier Eintrag („Reste“).
         var recipe: SavedRecipe?
         var text = ""
-        /// Fehlende Zutaten, nur in der neuen Gestaltung gezeigt.
-        var fehlt: Set<Int> = []
     }
 
     struct Day: Identifiable {
@@ -880,10 +877,8 @@ struct WochenZeile: View {
     var action: ((Date) -> Void)?
     var side: CGFloat = 42
     /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht. Nur Bild und Tag: Für Namen sind sieben
-    /// Spalten zu schmal, das nächste Gericht steht mit ganzem Namen unter seinem Tag (`NameUnterTag`).
+    /// Spalten zu schmal. Hervorgehoben ist allein heute.
     var neu = false
-    /// Der Tag, dessen Gericht darunter steht: Ein grauer Strich verbindet beide.
-    var benannt: Date?
 
     var body: some View {
         HStack(alignment: .top, spacing: neu ? StartMass.luecke : 0) {
@@ -907,11 +902,11 @@ struct WochenZeile: View {
                 .frame(width: side, height: side)
             Text(Self.short(day.id))
                 .font(Typo.small().weight(day.isToday ? .semibold : neu ? .medium : .regular))
-                .foregroundStyle(day.isToday || day.id == benannt ? Palette.ink : Palette.sub)
+                .foregroundStyle(day.isToday ? Palette.ink : Palette.sub)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Capsule()
-                .fill(day.isToday ? Palette.accent : day.id == benannt ? Palette.sub : Color.clear)
+                .fill(day.isToday ? Palette.accent : Color.clear)
                 .frame(width: 20, height: 3)
         }
         .frame(maxWidth: .infinity, minHeight: 60)
@@ -923,7 +918,7 @@ struct WochenZeile: View {
     private func picture(_ day: Day) -> some View {
         if let first = day.entries.first {
             if let recipe = first.recipe {
-                RezeptBild(recipe: recipe, width: side, fehlt: neu ? first.fehlt : nil)
+                RezeptBild(recipe: recipe, width: side, nah: neu)
             } else {
                 graue {
                     Text(first.text)
@@ -952,39 +947,8 @@ struct WochenZeile: View {
             .overlay { inhalt() }
     }
 
-    /// Der nächste Tag nach heute, für den etwas geplant ist.
-    static func naechstes(_ days: [Day]) -> Day? {
-        days.drop(while: { !$0.isToday }).dropFirst().first { !$0.entries.isEmpty }
-    }
-
     static func short(_ day: Date) -> String {
         day.formatted(AppLanguage.dateStyle.weekday(.abbreviated)).replacingOccurrences(of: ".", with: "")
-    }
-}
-
-/// Setzt den Namen eines Gerichts unter seinen Wochentag: mittig, am Rand eingerückt; nur was breiter ist als die ganze Zeile, bricht um.
-struct NameUnterTag: Layout {
-    /// 0 bis 6, wie die Kacheln darüber.
-    let tag: Int
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard let name = subviews.first else { return .zero }
-        let breite: CGFloat = proposal.width ?? name.sizeThatFits(.unspecified).width
-        return CGSize(width: breite, height: mass(name, breite).height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard let name = subviews.first else { return }
-        let size: CGSize = mass(name, bounds.width)
-        let links: CGFloat = StartMass.nameLinks(tag, name: size.width, breite: bounds.width)
-        name.place(at: CGPoint(x: bounds.minX + links, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(size))
-    }
-
-    private func mass(_ name: LayoutSubview, _ breite: CGFloat) -> CGSize {
-        let ganz: CGSize = name.sizeThatFits(.unspecified)
-        if ganz.width <= breite { return CGSize(width: ganz.width.rounded(.up), height: ganz.height) }
-        let hoehe: CGFloat = name.sizeThatFits(ProposedViewSize(width: breite, height: nil)).height
-        return CGSize(width: breite, height: hoehe)
     }
 }
 

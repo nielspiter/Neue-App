@@ -168,13 +168,29 @@ enum MengenBild {
         return formen.contains(.reis) && formen.isDisjoint(with: faerbend)
     }
 
-    /// Was heute noch fehlt, bleibt ohne Farbe. Zeigen mit `.luecken` oder `.fenster(step: 0)`; die Anordnung bleibt gleich.
+    /// Was heute noch fehlt, steht als leerer Platz da. Zeigen mit `.luecken`; die Anordnung bleibt gleich.
     static func mitLuecken(_ list: [RezeptZutat], fehlt: Set<Int>) -> [RezeptZutat] {
         list.enumerated().map { index, zutat -> RezeptZutat in
             var out = zutat
             out.steps = fehlt.contains(index) ? [1] : [0]
             return out
         }
+    }
+
+    /// Ausschnitt einer kleinen Kachel: nah an der größten Hauptzutat, ganz im Feld.
+    static let fenster: Double = 190
+
+    static func fensterEcke(_ plan: MengenPlan, zutaten: [RezeptZutat]) -> (x: Double, y: Double) {
+        let haupt: Int? = hauptzutat(zutaten).flatMap { zutaten.firstIndex(of: $0) }
+        var mitte = (x: breite / 2, y: hoehe / 2)
+        if let stueck = plan.stuecke.filter({ $0.zutat == haupt }).max(by: { $0.r < $1.r }) {
+            mitte = (stueck.x, stueck.y)
+        } else if let haufen = plan.streu.first(where: { $0.zutat == haupt }) {
+            mitte = (haufen.x, haufen.y)
+        }
+        let x: Double = min(breite - fenster, max(0, mitte.x - fenster / 2))
+        let y: Double = min(hoehe - fenster, max(0, mitte.y - fenster / 2))
+        return (x, y)
     }
 
     // MARK: Plan

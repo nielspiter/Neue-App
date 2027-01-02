@@ -79,12 +79,12 @@ struct HomeView: View {
                             if recipes.isEmpty {
                                 empty
                             } else {
-                                todaySection(rows, luecken: luecken)
+                                todaySection(rows, luecken: luecken, imBild: StartMass.schilder(frei: bildFrei(proxy)))
                                 if isNew {
-                                    newWeek(weekDays(rows), side: StartMass.kachel(seite: proxy.size.width), shopping: shoppingFor(rows))
+                                    WochenZeile(days: weekDays, action: { _ in openPlan() }, side: StartMass.kachel(seite: proxy.size.width), neu: true)
                                         .padding(.top, 20)
                                 } else {
-                                    WochenZeile(days: weekDays(nil)) { _ in openPlan() }
+                                    WochenZeile(days: weekDays) { _ in openPlan() }
                                         .padding(.top, typeSize.isAccessibilitySize ? 14 : 28)
                                 }
                                 shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count,
@@ -194,7 +194,7 @@ struct HomeView: View {
             let zutaten = luecken.isEmpty ? all : MengenBild.mitLuecken(all, fehlt: Set(luecken.map(\.zutat)))
             BildKopf(zutaten: zutaten, foto: target.recipe.photo, art: luecken.isEmpty ? .feld(step: nil) : .luecken,
                      factor: Double(target.servings) / Double(max(1, target.recipe.servings)), top: top, height: height,
-                     schilder: gapLabels(luecken, target: target, hoechstens: StartMass.schilder(frei: height - top - 41)))
+                     schilder: gapLabels(luecken, target: target, hoechstens: StartMass.schilder(frei: bildFrei(proxy))))
                 .overlay(alignment: .top) { header(onPicture: true) }
         } else {
             header(onPicture: false)
@@ -206,6 +206,9 @@ struct HomeView: View {
         return StartMass.bild(ganz: BildKopf.hoehe(proxy, share: 1), sichtbar: proxy.size.height + proxy.safeAreaInsets.top)
     }
 
+    /// Höhe des Bildes unter den Knöpfen.
+    private func bildFrei(_ proxy: GeometryProxy) -> CGFloat { stageHeight(proxy) - proxy.safeAreaInsets.top - 41 }
+
     // MARK: Was heute fehlt (neue Gestaltung)
 
     private func todayGaps(_ rows: [ShoppingProgress.Row]) -> [Luecke] {
@@ -213,22 +216,24 @@ struct HomeView: View {
         return Luecken.finde(pair.1.parsedIngredients, rows: rows, recipe: pair.1.title, before: plannedUntilToday)
     }
 
-    /// „Fehlt: 2 Zitronen“ an ihrem leeren Stück, höchstens drei, auf dem SE zwei. Ist ein Teil schon da, steht nur der Name.
+    /// „Fehlt: 2 Zitronen“ mit einer Linie zu ihrem leeren Platz, höchstens drei, auf dem SE zwei. Ist ein Teil schon da, steht nur der Name.
     private func gapLabels(_ luecken: [Luecke], target: CookTarget, hoechstens: Int) -> [Schild] {
         guard !luecken.isEmpty else { return [] }
         let recipe = target.recipe
         let lines = recipe.parsedIngredients
         let factor = Double(target.servings) / Double(max(1, recipe.servings))
-        let faktor: CGFloat = min(1.1, max(0.88, 0.88 * schrift))
+        let faktor: CGFloat = min(hoechstens < 3 ? 0.94 : 1.1, max(0.88, 0.88 * schrift))
         return Luecken.schilder(luecken, zutaten: recipe.zutaten, hoechstens: hoechstens).compactMap { luecke -> Schild? in
             guard lines.indices.contains(luecke.zutat) else { return nil }
             let line = lines[luecke.zutat].scaled(by: factor)
             let menge: String = luecke.teil ? "" : IngredientFormat.bigAmount(line)
-            return Schild(zutat: luecke.zutat, menge: menge, name: line.kurz, faktor: faktor, davor: T("home.gap"))
+            let ganz = Schild(zutat: luecke.zutat, menge: menge, name: line.kurz, faktor: faktor, davor: T("home.gap"))
+            guard hoechstens < 3, ganz.wunsch.width > StartMass.schildBreite else { return ganz }
+            return Schild(zutat: luecke.zutat, menge: "", name: line.kurz, faktor: faktor, davor: T("home.gap"))
         }
     }
 
-    /// Für VoiceOver: die Namen der fehlenden Zutaten, die im Bild nur als leere Stücke stehen.
+    /// Die Namen aller fehlenden Zutaten, für VoiceOver und wenn im Bild nicht jede ein Schild hat.
     private func gapNames(_ luecken: [Luecke], recipe: SavedRecipe) -> String {
         let lines = recipe.parsedIngredients
         return luecken.filter { lines.indices.contains($0.zutat) }.map { lines[$0.zutat].kurz }.joined(separator: ", ")
@@ -285,11 +290,9 @@ struct HomeView: View {
 
     // MARK: Woche
 
-    /// `rows` nur in der neuen Gestaltung: Dann sind fehlende Zutaten kommender Gerichte in der Kachel blass.
-    private func weekDays(_ rows: [ShoppingProgress.Row]?) -> [WochenZeile.Day] {
+    private var weekDays: [WochenZeile.Day] {
         let ids = byID
         let week = weekEntries
-        let todayKey = DayKey.string(nav.now)
         return Week.days(from: weekStart).map { day in
             let planned = week.filter { $0.isOn(day) }
                 .sorted { (Self.rank($0), $0.createdAt) < (Self.rank($1), $1.createdAt) }
@@ -303,43 +306,11 @@ struct HomeView: View {
                 titles.isEmpty ? T("home.day.free") : titles.joined(separator: ", ")
             ].filter { !$0.isEmpty }.joined(separator: ", ")
             let list = planned.map { entry -> WochenZeile.Entry in
-                let recipe = entry.recipeID.flatMap { ids[$0] }
-                var fehlt: Set<Int> = []
-                if let rows, let recipe, entry.key >= todayKey {
-                    let sooner = Set(week.filter { $0.key <= entry.key }.compactMap { $0.recipeID.flatMap { ids[$0]?.title } })
-                    fehlt = Set(Luecken.finde(recipe.parsedIngredients, rows: rows, recipe: recipe.title, before: sooner).map(\.zutat))
-                }
-                return WochenZeile.Entry(id: entry.id, recipe: recipe, text: entry.text.isEmpty ? T("plan.entry.missing") : entry.text, fehlt: fehlt)
+                WochenZeile.Entry(id: entry.id, recipe: entry.recipeID.flatMap { ids[$0] },
+                                  text: entry.text.isEmpty ? T("plan.entry.missing") : entry.text)
             }
             return WochenZeile.Day(id: day, isToday: isToday, entries: list, spoken: spoken)
         }
-    }
-
-    /// Die Woche in Bildern, unter dem nächsten geplanten Tag der ganze Name seines Gerichts. Steht er schon beim Einkauf, entfällt er hier.
-    private func newWeek(_ days: [WochenZeile.Day], side: CGFloat, shopping: String?) -> some View {
-        let name: (tag: Int, text: String)? = nextDish(days, shopping: shopping)
-        return VStack(alignment: .leading, spacing: 3) {
-            WochenZeile(days: days, action: { _ in openPlan() }, side: side, neu: true, benannt: name.map { days[$0.tag].id })
-            if let name {
-                NameUnterTag(tag: name.tag) {
-                    Text(name.text)
-                        .font(Typo.small().weight(.medium))
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(name.tag > 3 ? .trailing : name.tag < 3 ? .leading : .center)
-                }
-                .frame(maxWidth: .infinity)
-                // Vorgelesen wird es schon bei seinem Tag.
-                .accessibilityHidden(true)
-            }
-        }
-    }
-
-    private func nextDish(_ days: [WochenZeile.Day], shopping: String?) -> (tag: Int, text: String)? {
-        guard let next = WochenZeile.naechstes(days), let entry = next.entries.first,
-              let tag = days.firstIndex(where: { $0.id == next.id }) else { return nil }
-        let title: String = entry.recipe?.title ?? entry.text
-        if let shopping, shopping.contains(title) { return nil }
-        return (tag, title)
     }
 
     private static func rank(_ entry: PlanEntry) -> Int { mealOrder.firstIndex(of: entry.mealKind) ?? 9 }
@@ -367,10 +338,11 @@ struct HomeView: View {
 
     /// Ohne Plan für heute: das zuletzt gespeicherte Rezept, mit Link zum Plan.
     @ViewBuilder
-    private func todaySection(_ rows: [ShoppingProgress.Row], luecken: [Luecke]) -> some View {
+    private func todaySection(_ rows: [ShoppingProgress.Row], luecken: [Luecke], imBild: Int) -> some View {
         if let pair = today {
             todayHero(recipe: pair.1, servings: pair.0.servings, kicker: T("home.today.stamp", pair.0.mealKind.title),
-                      planLink: false, missing: ShoppingProgress.missing(rows, for: pair.1.title, before: plannedUntilToday), luecken: luecken)
+                      planLink: false, missing: ShoppingProgress.missing(rows, for: pair.1.title, before: plannedUntilToday), luecken: luecken,
+                      imBild: pair.1.imageData == nil ? imBild : 0)
         } else if let free = todayFree {
             freeToday(free)
         } else if let latest = recipes.first {
@@ -401,7 +373,7 @@ struct HomeView: View {
     }
 
     private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool, missing: Int,
-                           luecken: [Luecke] = []) -> some View {
+                           luecken: [Luecke] = [], imBild: Int = 0) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Der ganze Titel führt zum Rezept.
             NavigationLink {
@@ -426,7 +398,7 @@ struct HomeView: View {
             .accessibilityAddTraits([.isHeader, .isButton])
             // Bei sehr großer Schrift wachsen die Angaben etwas weniger, damit die Woche ganz über Knopf und Menüleiste steht.
             if missing > 0 && isNew {
-                missingText(missing, names: gapNames(luecken, recipe: recipe))
+                missingText(missing, names: gapNames(luecken, recipe: recipe), zeigtNamen: luecken.count > imBild)
             } else if missing > 0 {
                 missingLine(missing).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             } else {
@@ -497,13 +469,23 @@ struct HomeView: View {
     }
 
     /// Dasselbe als ruhige Zeile: Der Weg zum Einkauf ist darunter der Hauptknopf.
-    private func missingText(_ count: Int, names: String) -> some View {
-        Text(TN("home.missing", count))
-            .font(Typo.bodyBold())
-            .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 5)
-            .accessibilityLabel(names.isEmpty ? TN("home.missing", count) : TN("home.missing", count) + ": " + names)
+    /// `zeigtNamen`: Nicht jede fehlende Zutat hat im Bild ein Schild, also stehen hier alle.
+    private func missingText(_ count: Int, names: String, zeigtNamen: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(TN("home.missing", count))
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if zeigtNamen && !names.isEmpty {
+                Text(names)
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 5)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(names.isEmpty ? TN("home.missing", count) : TN("home.missing", count) + ": " + names)
     }
 
     /// Es fehlt etwas: „Zum Einkauf“ zuerst, „Jetzt kochen“ bleibt daneben; lange Wörter stehen untereinander.

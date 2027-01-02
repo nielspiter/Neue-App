@@ -7,7 +7,12 @@ struct MengenMaler {
     /// Farbe des Grundes, wenn nur Linien gezeichnet werden (kommt erst noch): Jede Fläche verdeckt, was unter ihr liegt, und zeigt ihre Kontur.
     var linien: UInt32?
     /// Stärke des Randes, wenn `linien` gesetzt ist.
-    var rand: Double = 1.5
+    private let rand: Double = 1.5
+
+    init(c: CGContext, linien: UInt32? = nil) {
+        self.c = c
+        self.linien = linien
+    }
 
     private static let tau = 2 * Double.pi
     static let tinte: UInt32 = 0x111318
@@ -162,9 +167,8 @@ struct MengenMaler {
     // MARK: Feld
 
     /// Alle Zutaten im Feld 400 × 310. `step`: Stand beim Kochen (voll, blass, nur Linien).
-    /// `klein`: In einer kleinen Kachel sind reine Linien nicht zu erkennen; was noch kommt, ist dort blass mit einem Rand.
-    /// `leer`: Was noch kommt, fehlt im Haus: weiße leere Stücke mit kräftigem Rand, klar zu unterscheiden von den farbigen.
-    func feld(_ plan: MengenPlan, zutaten: [RezeptZutat], step: Int? = nil, zonen: [FreieZone] = [], klein: Bool = false, leer: Bool = false) {
+    /// `leer`: Was noch kommt, fehlt im Haus: ein gestrichelter Platz mit der blassen Zutat darin.
+    func feld(_ plan: MengenPlan, zutaten: [RezeptZutat], step: Int? = nil, zonen: [FreieZone] = [], leer: Bool = false) {
         let hell = MengenBild.helleBruehe(zutaten)
         func stand(_ index: Int) -> ZutatStand {
             index < zutaten.count ? MengenBild.stand(zutaten[index], step: step) : .jetzt
@@ -172,16 +176,18 @@ struct MengenMaler {
         // Gefäße zuerst: Sie dürfen angeschnitten sein und liegen unter allem anderen.
         let fluss = plan.stuecke.filter { Stoff.von($0.form).istFluss }
         let fest = plan.stuecke.filter { !Stoff.von($0.form).istFluss }
-        let skizze = leer ? MengenMaler(c: c, linien: Self.weiss, rand: 2.2) : MengenMaler(c: c, linien: plan.grund)
+        let skizze = MengenMaler(c: c, linien: plan.grund)
+        let fehlt: Set<Int> = leer ? Set(zutaten.indices.filter { stand($0) == .kommt }) : []
+        let plaetze: [LueckenPlatz] = leer ? plan.plaetze(fehlt: fehlt).filter { fehlt.contains($0.zutat) } : []
         for stueck in fluss + fest {
             let box = Self.kasten(stueck.x, stueck.y, stueck.r * 1.3, stueck.r * 1.3)
             switch stand(stueck.zutat) {
             case .jetzt: an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) }
             case .drin: blass(0.3, in: box) { an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) } }
-            case .kommt where klein:
-                blass(0.62, in: box) { an(stueck.x, stueck.y) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) } }
-                if !Stoff.von(stueck.form).istBlock {
-                    kontur(CGPath(ellipseIn: Self.kasten(stueck.x, stueck.y, stueck.r, stueck.r), transform: nil), 5, 0.7)
+            case .kommt where leer:
+                let form = umriss(stueck)
+                an(stueck.x, stueck.y) {
+                    leererPlatz(form, grund: plan.grund) { zeichne(stueck.form, copy: stueck.copy, r: stueck.r, hell: hell) }
                 }
             case .kommt: an(stueck.x, stueck.y) { skizze.zeichne(stueck.form, copy: stueck.copy, r: stueck.r) }
             }
@@ -189,27 +195,74 @@ struct MengenMaler {
         for haufen in plan.streu {
             guard case let .lose(korn, z, _) = Stoff.von(haufen.form).form else { continue }
             let farben = Stoff.von(haufen.form).farben
-            let sichtbar = haufen.zeichen.filter { Self.offen($0, z: z, zonen) }
+            let eigen: LueckenPlatz? = plaetze.first { $0.zutat == haufen.zutat }
+            var sichtbar: [MengenPlan.Zeichen] = haufen.zeichen.filter { Self.offen($0, z: z, zonen) }
+            if eigen == nil {
+                // In einem leeren Platz liegt nur, was dort fehlt.
+                for platz in plaetze {
+                    let weit: Double = platz.r + z + 2
+                    sichtbar.removeAll { hypot($0.x - platz.x, $0.y - platz.y) < weit }
+                }
+            }
+            let lose: [MengenPlan.Zeichen] = sichtbar
             let draw: () -> Void = {
-                for t in sichtbar {
+                for t in lose {
                     self.an(t.x, t.y, Self.grad(t.turn.rounded(.down))) { self.zeichen(korn, z: z, farben, turn: t.turn) }
                 }
             }
             switch stand(haufen.zutat) {
             case .jetzt: draw()
             case .drin: blass(0.3, in: CGRect(x: -40, y: -40, width: MengenBild.breite + 80, height: MengenBild.hoehe + 120), draw)
-            case .kommt where klein:
-                blass(0.5, in: CGRect(x: -40, y: -40, width: MengenBild.breite + 80, height: MengenBild.hoehe + 120), draw)
             case .kommt where leer:
-                for t in sichtbar {
-                    an(t.x, t.y, Self.grad(t.turn.rounded(.down))) { skizze.zeichen(korn, z: z, farben, turn: t.turn, umriss: true) }
-                }
+                guard let eigen else { continue }
+                let form = CGPath(ellipseIn: Self.kasten(eigen.x, eigen.y, eigen.r, eigen.r), transform: nil)
+                leererPlatz(form, grund: plan.grund) { draw() }
             case .kommt:
                 for t in sichtbar {
                     an(t.x, t.y, Self.grad(t.turn.rounded(.down))) { zeichen(korn, z: z, farben, turn: t.turn, umriss: true) }
                 }
             }
         }
+    }
+
+    /// Platz einer fehlenden Zutat: heller Grund, sie selbst blass, ringsum gestrichelt.
+    private func leererPlatz(_ form: CGPath, grund: UInt32, _ draw: () -> Void) {
+        c.saveGState()
+        c.addPath(form)
+        c.clip()
+        c.setFillColor(Self.farbe(Self.mix(grund, Self.weiss, 0.55)))
+        c.fill(form.boundingBoxOfPath)
+        blass(0.38, in: form.boundingBoxOfPath, draw)
+        c.restoreGState()
+        c.saveGState()
+        c.setStrokeColor(Self.farbe(Self.tinte))
+        c.setLineWidth(2)
+        c.setLineDash(phase: 0, lengths: [6.5, 4.5])
+        c.addPath(form)
+        c.strokePath()
+        c.restoreGState()
+    }
+
+    /// Umriss eines Stücks um den Nullpunkt: Eckiges so gedreht wie gezeichnet, sonst ein Kreis.
+    private func umriss(_ stueck: MengenPlan.Stueck) -> CGPath {
+        guard Stoff.von(stueck.form).istBlock else {
+            return CGPath(ellipseIn: Self.kasten(0, 0, stueck.r, stueck.r), transform: nil)
+        }
+        let zufall = Zufall(Self.saat(stueck.form, stueck.copy))
+        let form = Self.blockForm(stueck.r, zufall)
+        var turn = CGAffineTransform(rotationAngle: CGFloat(Self.blockWinkel(zufall)))
+        return form.copy(using: &turn) ?? form
+    }
+
+    /// Linie vom Schild zu seiner Zutat mit einem Punkt am Ende, in Punkten.
+    func zeiger(_ lage: LueckenSchilder.Lage) {
+        let linie = CGMutablePath()
+        linie.move(to: lage.von)
+        linie.addLine(to: lage.zu)
+        kontur(linie, 1.5, 1)
+        let x = Double(lage.zu.x), y = Double(lage.zu.y)
+        oval(x, y, 5.5, 5.5, 0, Self.weiss)
+        oval(x, y, 3.5, 3.5, 0, Self.tinte)
     }
 
     private static func offen(_ t: MengenPlan.Zeichen, z: Double, _ zonen: [FreieZone]) -> Bool {
@@ -561,20 +614,28 @@ struct MengenMaler {
     /// Farbe, Zeichnung.
     private func block(_ muster: Stoff.Muster, _ r: Double, _ f: [UInt32], _ z: Zufall) {
         let w = r * 1.5, h = r * 1.02
+        let form = Self.blockForm(r, z)
+        an(0, 0, Self.blockWinkel(z)) {
+            voll(form, f[0])
+            strich(form, f[0], r * 0.08)
+            zeichnung(muster, w: w, h: h, r: r, form: form, f, z)
+        }
+    }
+
+    private static func blockWinkel(_ z: Zufall) -> Double { grad(z.next() * 50 - 25) }
+
+    private static func blockForm(_ r: Double, _ z: Zufall) -> CGPath {
+        let w = r * 1.5, h = r * 1.02
         func rand() -> Double { (z.next() - 0.5) * r * 0.06 }
         let ecken: [(Double, Double)] = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
         let form = CGMutablePath()
         for (index, ecke) in ecken.enumerated() {
             let dx = rand(), dy = rand()
-            let point = Self.punkt(ecke.0 + dx, ecke.1 + dy)
+            let point = punkt(ecke.0 + dx, ecke.1 + dy)
             if index == 0 { form.move(to: point) } else { form.addLine(to: point) }
         }
         form.closeSubpath()
-        an(0, 0, Self.grad(z.next() * 50 - 25)) {
-            voll(form, f[0])
-            strich(form, f[0], r * 0.08)
-            zeichnung(muster, w: w, h: h, r: r, form: form, f, z)
-        }
+        return form
     }
 
     private func zeichnung(_ muster: Stoff.Muster, w: Double, h: Double, r: Double, form: CGPath, _ f: [UInt32], _ z: Zufall) {
@@ -636,22 +697,10 @@ struct MengenMaler {
     private func zeichen(_ korn: Stoff.Korn, z: Double, _ f: [UInt32], turn: Double, umriss: Bool = false) {
         func p(_ x: Double, _ y: Double) -> CGPoint { Self.punkt(x * z, y * z) }
         func fuelle(_ path: CGPath, _ hex: UInt32) {
-            if umriss, let linien {
-                c.setFillColor(Self.farbe(linien))
-                c.addPath(path)
-                c.fillPath()
-                kontur(path, 1.1, 0.7)
-            } else if umriss { strich(path, Self.tinte, 0.9, 0.6) } else { voll(path, hex) }
+            if umriss { strich(path, Self.tinte, 0.9, 0.6) } else { voll(path, hex) }
         }
         func ziehe(_ path: CGPath, _ hex: UInt32, _ width: Double) {
-            if umriss, let linien {
-                // Weißer Strich mit dunklem Rand: erst breit und dunkel, dann schmaler in Weiß.
-                kontur(path, width + 2, 1)
-                c.setStrokeColor(Self.farbe(linien))
-                c.setLineWidth(CGFloat(width))
-                c.addPath(path)
-                c.strokePath()
-            } else if umriss { strich(path, Self.tinte, 1.1, 0.6) } else { strich(path, hex, width) }
+            if umriss { strich(path, Self.tinte, 1.1, 0.6) } else { strich(path, hex, width) }
         }
         func teil(_ n: Double) -> Double { turn.truncatingRemainder(dividingBy: n) }
         let zwei = f.count > 1 ? f[1] : f[0]
