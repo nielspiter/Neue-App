@@ -3786,5 +3786,173 @@
   "size": "1024x1024",
   "quality": "medium",
   "prompt": "Photograph of creeping buttercup (Ranunculus repens) growing in a home lawn: glossy bright yellow five-petalled flowers and typical three-lobed toothed dark green leaves clearly visible, close, seen from slightly above, mown grass around. Botanically correct, not dandelion. Realistic phone photograph, natural daylight, sharp. No text, no people."
+ },
+ {
+  "name": "restlos3-mushroom",
+  "prompt": "Photorealistic studio photograph of five fresh brown and white button mushrooms, one cut in half. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-cucumber",
+  "prompt": "Photorealistic studio photograph of one fresh green cucumber with three slices cut off. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-banana",
+  "prompt": "Photorealistic studio photograph of a small bunch of three ripe bananas. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-berries",
+  "prompt": "Photorealistic studio photograph of a small heap of fresh strawberries, blueberries and raspberries. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-grapes",
+  "prompt": "Photorealistic studio photograph of a small bunch of green grapes. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-leek",
+  "prompt": "Photorealistic studio photograph of two fresh leeks with green tops. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-cabbage",
+  "prompt": "Photorealistic studio photograph of one whole green cabbage head. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-cauliflower",
+  "prompt": "Photorealistic studio photograph of one whole white cauliflower with green leaves. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-mince",
+  "prompt": "Photorealistic studio photograph of a portion of raw minced beef on a tiny plain white plate. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-beef",
+  "prompt": "Photorealistic studio photograph of one raw beef steak on a tiny plain white plate. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-ham",
+  "prompt": "Photorealistic studio photograph of a few folded slices of cooked ham on a tiny plain white plate. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-butter",
+  "prompt": "Photorealistic studio photograph of a block of butter with one slice cut on a tiny plain white plate. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-legumes",
+  "prompt": "Photorealistic studio photograph of a small plain white bowl of cooked chickpeas and red kidney beans. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-tofu",
+  "prompt": "Photorealistic studio photograph of a block of plain tofu with two cubes cut off on a tiny plain white plate. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-pear",
+  "prompt": "Photorealistic studio photograph of two ripe yellow-green pears. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-avocado",
+  "prompt": "Photorealistic studio photograph of one avocado cut in half with the stone in one half. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-corn",
+  "prompt": "Photorealistic studio photograph of two fresh corn cobs with partly opened green husk. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-pumpkin",
+  "prompt": "Photorealistic studio photograph of one small orange hokkaido pumpkin. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-beetroot",
+  "prompt": "Photorealistic studio photograph of two raw beetroots with short stems. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-asparagus",
+  "prompt": "Photorealistic studio photograph of a small bundle of green asparagus. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-ginger",
+  "prompt": "Photorealistic studio photograph of one fresh ginger root. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-chili",
+  "prompt": "Photorealistic studio photograph of three fresh red chili peppers. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-juice",
+  "prompt": "Photorealistic studio photograph of one clear glass bottle of orange juice, unprinted. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-leftovers",
+  "prompt": "Photorealistic studio photograph of a clear glass food storage container with lid, filled with a mixed cooked vegetable and pasta meal. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
  }
 ]
