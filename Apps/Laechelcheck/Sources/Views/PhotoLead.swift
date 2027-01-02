@@ -70,7 +70,7 @@ struct LeadScreen: Equatable {
 
     /// Grobe Höhe des Textes, bis er gemessen ist.
     func usualRest(_ kind: Kind) -> CGFloat {
-        if kind == .pair { return isSmall ? 216 : 246 }
+        if kind == .pair { return isSmall ? 206 : 236 }
         return isSmall ? 236 : 288
     }
 }
@@ -237,25 +237,47 @@ struct HeroPhoto: View {
     /// Streifen hinter der Uhr, den dieses Foto mit füllt.
     var clock: CGFloat = 0
     var label: String?
+    /// Geschätzte Stufe hinter dem Datum, gestaltet wie die Spanne auf der Farbleiste.
+    var stage: StageMark?
+    /// Auf dem Foto liegt ein weißes Blatt: Es wird beschriftet, damit der Streifen am Rand nicht wie ein Fehler aussieht.
+    var namesPaper = false
 
     var body: some View {
-        GeometryReader { geo in content(geo.size) }
+        GeometryReader { geo in
+            content(geo.size)
+                .overlay(alignment: .topLeading) { paperName(geo.size) }
+        }
             .frame(height: height)
             .frame(maxWidth: .infinity)
             .background(Smile.soft)
             .clipped()
             .overlay(alignment: .bottomLeading) {
-                if let label { CornerDate(text: label) }
+                if let label { PhotoTag(text: label, stage: stage) }
             }
             .contentShape(Rectangle())
+    }
+
+    private func placed(_ picture: SmilePicture, mouth: CGRect?, strip: CGSize) -> CGRect {
+        StripCrop.heroFrame(image: picture.image.size, mouth: mouth, strip: strip, clock: clock,
+                            share: style.share(picture.look), middleX: style.middleX)
+    }
+
+    /// Nur, wenn das iPhone links wirklich eine helle Fläche und den Mund gefunden hat und dazwischen Platz ist.
+    @ViewBuilder
+    private func paperName(_ strip: CGSize) -> some View {
+        if namesPaper, let picture, picture.look.hasPaper, strip.width > 0, strip.height > 0, let mouth = StripCrop.mouth(of: picture) {
+            let photo: CGRect = placed(picture, mouth: mouth, strip: strip)
+            if PaperName.fits(mouthLeft: photo.minX + mouth.minX * photo.width, height: strip.height - clock) {
+                PaperName().padding(.top, clock + (clock > 0 ? 22 : 12))
+            }
+        }
     }
 
     @ViewBuilder
     private func content(_ strip: CGSize) -> some View {
         if let picture, strip.width > 0, strip.height > 0 {
             let mouth: CGRect? = StripCrop.mouth(of: picture)
-            let frame: CGRect = StripCrop.heroFrame(image: picture.image.size, mouth: mouth, strip: strip, clock: clock,
-                                                    share: style.share(picture.look), middleX: style.middleX)
+            let frame: CGRect = placed(picture, mouth: mouth, strip: strip)
             let isSkinOnly: Bool = style == .close && mouth != nil
             UnderClock(clock: clock, lipTop: mouth.map { frame.minY + $0.minY * frame.height }, shade: isSkinOnly ? 0.45 : 0.6) {
                 Color.clear.overlay(alignment: .topLeading) {
@@ -271,11 +293,97 @@ struct HeroPhoto: View {
     }
 }
 
+/// Geschätzte Stufe auf einem Foto.
+struct StageMark: Equatable {
+    /// „Stufe 7 bis 9“
+    let text: String
+    /// Mitte der Spanne: ihre Farbe auf der Leiste.
+    let stage: Int
+    /// Genau diese Spanne ist auf der Leiste darunter eingerahmt.
+    let isFramed: Bool
+
+    init(text: String, range: ClosedRange<Int>, framed: ClosedRange<Int>) {
+        self.text = text
+        stage = (range.lowerBound + range.upperBound) / 2
+        isFramed = range == framed
+    }
+}
+
+/// Schild unten links im Foto: dunkel der Tag, dahinter die Stufe in der Farbe der Leiste. Trägt sie denselben roten Rahmen wie dort, gehören
+/// beide zusammen.
+struct PhotoTag: View {
+    let text: String
+    var stage: StageMark?
+    var isCompact = false
+
+    var body: some View {
+        if let stage {
+            HStack(spacing: 0) {
+                part(text, color: Color.white)
+                part(stage.text, color: Smile.paperInk)
+                    .background(Color.shade(stage.stage))
+                    .overlay { ring(stage.isFramed) }
+            }
+            .background(Smile.paperInk)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.horizontal, Smile.margin)
+            .padding(.bottom, isCompact ? 6 : 10)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        } else {
+            CornerDate(text: text, isCompact: isCompact)
+        }
+    }
+
+    private func part(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(isCompact ? Font.footnote.weight(.semibold) : Font.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, isCompact ? 3 : 4)
+    }
+
+    @ViewBuilder
+    private func ring(_ isShown: Bool) -> some View {
+        if isShown { RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Smile.accent, lineWidth: 2.5) }
+    }
+}
+
+/// „Weißes Blatt“ auf dem Blatt im Foto. Das Schild selbst ist reinweiß: Daneben sieht man sofort, ob das Blatt gelb wirkt.
+struct PaperName: View {
+    nonisolated static let left: CGFloat = 10
+    nonisolated static let width: CGFloat = 58
+
+    /// Neben dem Mund muss Platz sein und darunter noch das Datum (getestet).
+    nonisolated static func fits(mouthLeft: CGFloat, height: CGFloat) -> Bool { mouthLeft >= left + width + 4 && height >= 84 }
+
+    var body: some View {
+        Text(T("correct.paper"))
+            .font(.system(size: 12, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.75)
+            .foregroundStyle(Smile.paperInk)
+            .padding(.horizontal, 3)
+            .padding(.vertical, 3)
+            .frame(width: Self.width)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Smile.paperInk.opacity(0.35), lineWidth: 1) }
+            .padding(.leading, Self.left)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Zwei Fotos untereinander mit schmaler Fuge, das obere bis unter die Uhr. Bei größter Schrift stehen die Schilder als Text darunter.
 struct StackedPhotos<Top: View, Bottom: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let topLabel: String
     let bottomLabel: String
+    /// Stufe hinter dem Tag; die Texte oben nennen sie dann für die größte Schrift mit.
+    var topTag: (text: String, stage: StageMark)?
+    var bottomTag: (text: String, stage: StageMark)?
     /// Sichtbare Höhe des unteren Fotos.
     let height: CGFloat
     @ViewBuilder let top: Top
@@ -287,16 +395,16 @@ struct StackedPhotos<Top: View, Bottom: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: isLarge ? 6 : LeadScreen.gap) {
-            top.overlay(alignment: .bottomLeading) { tag(topLabel) }
+            top.overlay(alignment: .bottomLeading) { tag(topLabel, mark: topTag) }
             caption(topLabel)
-            bottom.overlay(alignment: .bottomLeading) { tag(bottomLabel) }
+            bottom.overlay(alignment: .bottomLeading) { tag(bottomLabel, mark: bottomTag) }
             caption(bottomLabel)
         }
     }
 
     @ViewBuilder
-    private func tag(_ text: String) -> some View {
-        if !isLarge { CornerDate(text: text, isCompact: isCompact) }
+    private func tag(_ text: String, mark: (text: String, stage: StageMark)?) -> some View {
+        if !isLarge { PhotoTag(text: mark?.text ?? text, stage: mark?.stage, isCompact: isCompact) }
     }
 
     @ViewBuilder
@@ -319,6 +427,8 @@ struct CheckHero: View {
     /// Das Foto liegt gerade hinter der Uhr: Dann ist sie weiß.
     var isUnderClock = false
     var label: String?
+    var stage: StageMark?
+    var namesPaper = false
     @State private var picture: SmilePicture?
 
     /// Gerade gelöscht: Bis die Liste ohne das Foto dasteht, bleibt nur sein Platz.
@@ -329,7 +439,7 @@ struct CheckHero: View {
     private var shown: SmilePicture? { SmileAlbum.cached(check.id.uuidString) ?? picture }
 
     private var photo: some View {
-        HeroPhoto(picture: shown, height: height, style: style, clock: clock, label: label)
+        HeroPhoto(picture: shown, height: height, style: style, clock: clock, label: label, stage: stage, namesPaper: namesPaper)
             .lightClock(isUnderClock && clock > 0 && shown != nil)
             .task(id: check.id) {
                 await SmileAlbum.load(check, hasPreview: true) { found in

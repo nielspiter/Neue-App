@@ -58,15 +58,38 @@ extension SmileStory {
         return SmileStory(title: title, detail: hasPaper ? T("today.shade.sub") : T("today.shade.noPaper"))
     }
 
-    /// Unter den Fotos: welches Foto nicht zählt und was beim nächsten hilft.
-    static func todayPoor(_ check: SmileCheck, calendar: Calendar = TextLanguage.calendar) -> SmileStory {
-        let isToday: Bool = calendar.isDateInToday(check.date)
-        let title: String = isToday ? T("today.poor.today") : T("today.poor.day", Day.long(check.date))
-        guard let conditions = check.analysis?.conditions else { return SmileStory(title: title, detail: T("today.nonePoor.body")) }
-        // Zu hell oder Zähne verdeckt: „Ans Fenster“ hilft da nicht. Was hilft, steht schon unter dem Titel.
-        let steps: [Int] = RetakePlan.steps(conditions, light: check.light)
-        let helpsWindow: Bool = steps.contains(1) && steps.first != 3
-        return SmileStory(title: title, detail: helpsWindow ? T("today.nonePoor.body") : T("poor.why"))
+}
+
+/// Das neueste Foto zählt nicht: ein Titel, eine Erklärung, ein Rat (getestet). Ohne Vorwissen verständlich; welches Blatt gemeint ist, steht
+/// im Foto (`PaperName`).
+struct PoorText: Equatable {
+    let title: String
+    let why: String
+    /// `nil`, wenn die Erklärung schon sagt, was hilft.
+    let advice: String?
+
+    static func make(_ check: SmileCheck, story: SmileStory) -> PoorText {
+        let out: String = T("today.poor.out")
+        guard let conditions = check.analysis?.conditions else {
+            return PoorText(title: story.title, why: out, advice: T("today.poor.paperTip"))
+        }
+        // Zu hell geht vor: „Ans Fenster, ohne Lampe“ wäre dann der falsche Rat, auch wenn zusätzlich ein Farbstich gemessen wurde.
+        if conditions.paper, conditions.lighting == "too_bright", check.light?.cast == .warm || check.light?.cast == .cool {
+            return PoorText(title: story.title, why: out + " " + T("cond.lighting.too_bright"), advice: nil)
+        }
+        // Gelb oder bläulich nur, wenn das iPhone es am Blatt gemessen hat.
+        if conditions.paper, check.light?.cast == .warm {
+            return PoorText(title: story.title, why: T("today.poor.warm"), advice: T("today.poor.windowTip"))
+        }
+        if conditions.paper, check.light?.cast == .cool {
+            return PoorText(title: story.title, why: T("today.poor.cool"), advice: T("today.poor.windowTip"))
+        }
+        // Hier ist die Zeile selbst schon der Rat.
+        if story.detail == T("cond.view.d") { return PoorText(title: story.title, why: out, advice: story.detail) }
+        // Zu hell: „Ans Fenster“ wäre der falsche Rat. Was hilft, steht in der Erklärung.
+        let helpsWindow: Bool = RetakePlan.steps(conditions, light: check.light).contains(1)
+        let tip: String = conditions.paper ? T("today.poor.windowTip") : T("today.poor.paperTip")
+        return PoorText(title: story.title, why: out + " " + story.detail, advice: helpsWindow ? tip : nil)
     }
 }
 
@@ -119,27 +142,28 @@ struct TodayResult<More: View>: View {
             PhotoPair(before: earlier, after: newest, height: slot.screen.stacked(slot.height).bottom, clock: slot.screen.clock,
                       isUnderClock: slot.isUnderClock)
         } else {
-            CheckHero(check: newest, height: slot.height, clock: slot.screen.clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date))
+            CheckHero(check: newest, height: slot.height, clock: slot.screen.clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date),
+                      stage: PhotoPair.mark(newest, framed: newest.shadeRange))
                 .id(newest.persistentModelID)
         }
     }
 
     @ViewBuilder
     private func resultText(_ newest: SmileCheck, earlier: SmileCheck?, heading story: SmileStory, screen: LeadScreen) -> some View {
-        heading(story, screen: screen)
+        heading(earlier == nil ? story : Self.pairStory(story, since: SmileStory.start(comparable)?.date), screen: screen)
         // Zwei Fotos und größte Schrift: Der Knopf steht schon hinter dem Urteil, damit er im ersten Bild bleibt.
         if isLarge, earlier != nil { actions }
-        if isComparing {
-            Text(earlier.map { Self.ladderTitle($0, newest) } ?? T("today.shade.sub"))
+        if isComparing, let title = Self.ladderTitle(earlier, newest) {
+            Text(title)
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.horizontal, Smile.margin)
-                .padding(.top, screen.isSmall ? 8 : 14)
+                .padding(.top, screen.isSmall ? 10 : 16)
         }
         BigLadder(range: newest.shadeRange, bar: screen.isSmall ? 36 : (screen.isTall ? 54 : 44), isInside: true)
             .padding(.horizontal, Smile.margin)
-            .padding(.top, screen.isSmall ? 6 : (isComparing ? 8 : 12))
+            .padding(.top, isComparing ? (screen.isSmall ? 12 : 18) : (screen.isSmall ? 6 : 12))
         if isLarge, earlier == nil { actions }
     }
 
@@ -151,7 +175,7 @@ struct TodayResult<More: View>: View {
             if let detail = next.detail {
                 // Direkt bei der Leiste, ohne Linie.
                 VStack(alignment: .leading, spacing: 4) {
-                    if let due = next.due { line(due, font: .subheadline.weight(.semibold), color: Smile.ink) }
+                    if let due = next.due { line(due, font: .subheadline, color: Smile.ink) }
                     if let note = Self.pairNote(detail) { line(note, font: .subheadline, color: Smile.mute) }
                 }
                 .accessibilityElement(children: .combine)
@@ -162,7 +186,7 @@ struct TodayResult<More: View>: View {
             }
         }
         .padding(.horizontal, Smile.margin)
-        .padding(.top, next.detail == nil ? gap : (screen.isSmall ? 8 : 12))
+        .padding(.top, next.detail == nil ? gap : (screen.isSmall ? 12 : 18))
         .padding(.bottom, screen.isSmall ? 10 : 16)
     }
 
@@ -184,12 +208,20 @@ struct TodayResult<More: View>: View {
         return start.isGone || start.photo == nil ? nil : start
     }
 
-    /// Über der Leiste: Haben beide Fotos dieselbe Spanne, gilt sie für beide und steht nur dort.
-    static func ladderTitle(_ before: SmileCheck, _ after: SmileCheck) -> String {
-        before.shadeRange == after.shadeRange ? T("today.shade.both") : T("today.shade.new")
+    /// Über der Leiste nur, was Schilder und Titel nicht schon sagen: Haben beide Fotos dieselbe Spanne, tragen beide Schilder denselben
+    /// Rahmen wie die Leiste, und es steht nichts da.
+    static func ladderTitle(_ before: SmileCheck?, _ after: SmileCheck) -> String? {
+        guard let before else { return T("today.shade.sub") }
+        return before.shadeRange == after.shadeRange ? nil : T("today.shade.new")
     }
 
-    /// Dass geschätzt ist, steht schon über der Leiste. Fehlt das Blatt, steht das noch darunter.
+    /// „seit 5. Dezember 2026, Zahnfarbe geschätzt“ in einer Zeile. Andere Aussagen sagen selbst, dass geschätzt ist.
+    static func pairStory(_ story: SmileStory, since date: Date?) -> SmileStory {
+        guard let date, story.detail == T("story.since", Day.long(date)) else { return story }
+        return SmileStory(title: story.title, detail: T("today.pair.sub", story.detail))
+    }
+
+    /// Dass geschätzt ist, steht schon unter dem Titel. Fehlt das Blatt, steht das noch darunter.
     static func pairNote(_ detail: String?) -> String? { detail == T("today.shade.sub") ? nil : detail }
 
     // MARK: Das neueste Foto zählt nicht
@@ -197,16 +229,20 @@ struct TodayResult<More: View>: View {
     /// Oben das letzte Foto, das zählt (möglichst mit Blatt), darunter das neue. Zählt noch keines, steht das neue allein.
     private func poorPage(_ newest: SmileCheck, story: SmileStory) -> some View {
         let good: SmileCheck? = Self.reference(comparable)
+        let text: PoorText = PoorText.make(newest, story: story)
         return PhotoLeadPage(kind: good == nil ? .paper : .stacked) { slot in
             poorPhotos(newest, good: good, slot: slot)
         } main: { screen in
-            heading(story, screen: screen)
+            LeadTitle(text: text.title, isSmall: screen.isSmall)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, screen.isSmall ? 12 : 18)
+            plain(text.why, weight: .regular)
+                .padding(.top, 6)
             if isLarge { actions }
         } row: { screen in
-            block(SmileStory.todayPoor(newest), tone: Smile.lamp)
-                .padding(.horizontal, Smile.margin)
-                .padding(.top, screen.isSmall ? 12 : 20)
-                .padding(.bottom, 16)
+            if let advice = text.advice { plain(advice, weight: .semibold).padding(.top, screen.isSmall ? 8 : 12) }
+            Color.clear.frame(height: 16)
         } more: { _ in
             dentist
         }
@@ -218,17 +254,21 @@ struct TodayResult<More: View>: View {
         if let good {
             let heights = slot.screen.stacked(slot.height)
             StackedPhotos(topLabel: Self.label(good.date), bottomLabel: Self.label(newest.date), height: heights.bottom) {
-                CheckHero(check: good, height: heights.top, style: .paper, clock: clock, isUnderClock: slot.isUnderClock)
+                CheckHero(check: good, height: heights.top, style: .paper, clock: clock, isUnderClock: slot.isUnderClock,
+                          namesPaper: Self.hasPaper(good))
                     .id(good.persistentModelID)
             } bottom: {
-                CheckHero(check: newest, height: heights.bottom, style: .paper)
+                CheckHero(check: newest, height: heights.bottom, style: .paper, namesPaper: Self.hasPaper(newest))
                     .id(newest.persistentModelID)
             }
         } else {
-            CheckHero(check: newest, height: slot.height, style: .alone, clock: clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date))
+            CheckHero(check: newest, height: slot.height, style: .alone, clock: clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date),
+                      namesPaper: Self.hasPaper(newest))
                 .id(newest.persistentModelID)
         }
     }
+
+    private static func hasPaper(_ check: SmileCheck) -> Bool { check.analysis?.conditions.paper == true }
 
     static func reference(_ comparable: [SmileCheck]) -> SmileCheck? {
         comparable.first { $0.analysis?.conditions.paper == true } ?? comparable.first
@@ -249,16 +289,13 @@ struct TodayResult<More: View>: View {
         .padding(.top, screen.isSmall ? 10 : 16)
     }
 
-    private func block(_ story: SmileStory, tone: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(story.title).font(.title3.weight(.semibold)).foregroundStyle(tone)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            Text(story.detail).font(.body).foregroundStyle(Smile.mute)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    /// Erklärung und Rat in derselben Schrift; der Rat kräftiger.
+    private func plain(_ text: String, weight: Font.Weight) -> some View {
+        Text(text).font(.body.weight(weight)).foregroundStyle(Smile.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Smile.margin)
     }
 
     /// Größte Schrift: Der Knopf steht gleich hinter dem Ergebnis und rollt mit.
@@ -457,7 +494,7 @@ struct PhotoPair: View {
     }
 
     private var pair: some View {
-        StackedPhotos(topLabel: Self.label(before), bottomLabel: Self.label(after), height: height) {
+        StackedPhotos(topLabel: Self.label(before), bottomLabel: Self.label(after), topTag: tag(before), bottomTag: tag(after), height: height) {
             side(isOld: true)
         } bottom: {
             side(isOld: false)
@@ -473,6 +510,15 @@ struct PhotoPair: View {
     static func stage(_ check: SmileCheck) -> String {
         let range: ClosedRange<Int> = check.shadeRange
         return range.count == 1 ? T("history.step", range.lowerBound) : T("strip.a11y.range", range.lowerBound, range.upperBound)
+    }
+
+    /// Die Stufe als Schild; eingerahmt, wenn die Leiste darunter genau diese Spanne einrahmt.
+    static func mark(_ check: SmileCheck, framed: ClosedRange<Int>) -> StageMark {
+        StageMark(text: stage(check), range: check.shadeRange, framed: framed)
+    }
+
+    private func tag(_ check: SmileCheck) -> (text: String, stage: StageMark) {
+        (text: TodayResult<EmptyView>.label(check.date), stage: Self.mark(check, framed: after.shadeRange))
     }
 
     /// „5. Dez. · Stufe 7 bis 9“

@@ -454,11 +454,14 @@
 "today.shade.range" = "%@, stap %d tot %d";
 "today.shade.one" = "%@, stap %d";
 "today.shade.new" = "Geschatte tandkleur op de nieuwe foto";
-"today.shade.both" = "Geschatte tandkleur op beide foto’s";
 "today.shade.noPaper" = "Geen papier op de foto, dus minder precies geschat.";
 "ladder.lightest" = "het lichtst";
 "ladder.darkest" = "het donkerst";
 "today.missing.one" = "Nog 1 goede foto tot de vergelijking";
 "today.missing.many" = "Nog %d goede foto’s tot de vergelijking";
-"today.poor.today" = "De foto van vandaag telt niet mee";
-"today.poor.day" = "De foto van %@ telt niet mee";
+"today.pair.sub" = "%@, tandkleur geschat";
+"today.poor.out" = "De nieuwe foto telt niet mee.";
+"today.poor.warm" = "Op de nieuwe foto lijkt het witte papier geel, dus lijken de tanden ook geler. Daarom telt hij niet mee.";
+"today.poor.cool" = "Op de nieuwe foto lijkt het witte papier blauwachtig, dus zien de tanden er ook anders uit. Daarom telt hij niet mee.";
+"today.poor.windowTip" = "Maak hem opnieuw bij het raam, zonder lamp.";
+"today.poor.paperTip" = "Maak hem opnieuw bij het raam, met een wit vel papier naast je gezicht.";

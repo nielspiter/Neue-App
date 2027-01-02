@@ -454,11 +454,14 @@
 "today.shade.range" = "%@, niveau %d à %d";
 "today.shade.one" = "%@, niveau %d";
 "today.shade.new" = "Couleur des dents estimée sur la nouvelle photo";
-"today.shade.both" = "Couleur des dents estimée sur les deux photos";
 "today.shade.noPaper" = "Pas de feuille sur la photo, l’estimation est donc moins précise.";
 "ladder.lightest" = "le plus clair";
 "ladder.darkest" = "le plus foncé";
 "today.missing.one" = "Encore 1 bonne photo pour comparer";
 "today.missing.many" = "Encore %d bonnes photos pour comparer";
-"today.poor.today" = "La photo d’aujourd’hui ne compte pas";
-"today.poor.day" = "La photo du %@ ne compte pas";
+"today.pair.sub" = "%@, couleur des dents estimée";
+"today.poor.out" = "La nouvelle photo ne compte pas.";
+"today.poor.warm" = "Sur la nouvelle photo, la feuille blanche paraît jaune, donc les dents aussi paraissent plus jaunes. C’est pourquoi cette photo ne compte pas.";
+"today.poor.cool" = "Sur la nouvelle photo, la feuille blanche paraît bleutée, donc les dents aussi paraissent différentes. C’est pourquoi cette photo ne compte pas.";
+"today.poor.windowTip" = "Refais-la près de la fenêtre, sans lampe.";
+"today.poor.paperTip" = "Refais-la près de la fenêtre, avec une feuille de papier blanche à côté du visage.";

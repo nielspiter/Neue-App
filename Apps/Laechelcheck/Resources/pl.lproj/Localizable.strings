@@ -454,11 +454,14 @@
 "today.shade.range" = "%@, stopień %d–%d";
 "today.shade.one" = "%@, stopień %d";
 "today.shade.new" = "Szacowany kolor zębów na nowym zdjęciu";
-"today.shade.both" = "Szacowany kolor zębów na obu zdjęciach";
 "today.shade.noPaper" = "Bez kartki na zdjęciu, dlatego szacunek jest mniej dokładny.";
 "ladder.lightest" = "najjaśniejszy";
 "ladder.darkest" = "najciemniejszy";
 "today.missing.one" = "Do porównania brakuje 1 dobrego zdjęcia";
 "today.missing.many" = "Do porównania brakuje %d dobrych zdjęć";
-"today.poor.today" = "Dzisiejsze zdjęcie się nie liczy";
-"today.poor.day" = "Zdjęcie z %@ się nie liczy";
+"today.pair.sub" = "%@, kolor zębów szacowany";
+"today.poor.out" = "Nowe zdjęcie się nie liczy.";
+"today.poor.warm" = "Na nowym zdjęciu biała kartka wygląda na żółtą, więc zęby też wydają się bardziej żółte. Dlatego to zdjęcie się nie liczy.";
+"today.poor.cool" = "Na nowym zdjęciu biała kartka wygląda na niebieskawą, więc zęby też wyglądają inaczej. Dlatego to zdjęcie się nie liczy.";
+"today.poor.windowTip" = "Zrób je jeszcze raz przy oknie, bez lampy.";
+"today.poor.paperTip" = "Zrób je jeszcze raz przy oknie, z białą kartką papieru obok twarzy.";

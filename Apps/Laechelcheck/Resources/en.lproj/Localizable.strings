@@ -454,11 +454,14 @@
 "today.shade.range" = "%@, level %d to %d";
 "today.shade.one" = "%@, level %d";
 "today.shade.new" = "Estimated tooth shade in the new photo";
-"today.shade.both" = "Estimated tooth shade in both photos";
 "today.shade.noPaper" = "No paper in the photo, so the estimate is less exact.";
 "ladder.lightest" = "lightest";
 "ladder.darkest" = "darkest";
 "today.missing.one" = "1 more good photo to compare";
 "today.missing.many" = "%d more good photos to compare";
-"today.poor.today" = "Today’s photo does not count";
-"today.poor.day" = "The photo from %@ does not count";
+"today.pair.sub" = "%@, tooth shade estimated";
+"today.poor.out" = "The new photo does not count.";
+"today.poor.warm" = "In the new photo the white paper looks yellow, so the teeth look yellower too. That is why it does not count.";
+"today.poor.cool" = "In the new photo the white paper looks bluish, so the teeth look different too. That is why it does not count.";
+"today.poor.windowTip" = "Take it again at a window, without a lamp.";
+"today.poor.paperTip" = "Take it again at a window, with a sheet of white paper next to your face.";

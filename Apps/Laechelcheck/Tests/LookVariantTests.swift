@@ -243,7 +243,17 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(PhotoPair.stage(checks[3]), T("strip.a11y.range", checks[3].lowStage, checks[3].highStage))
         XCTAssertEqual(checks[3].shadeRange, checks[0].shadeRange)
         XCTAssertEqual(PhotoPair.label(checks[0]), T("tab.today") + " · " + PhotoPair.stage(checks[0]))
-        XCTAssertEqual(TodayResult<EmptyView>.ladderTitle(checks[3], checks[0]), T("today.shade.both"))
+        XCTAssertNil(TodayResult<EmptyView>.ladderTitle(checks[3], checks[0]), "beide Schilder tragen den Rahmen der Leiste")
+        XCTAssertEqual(TodayResult<EmptyView>.ladderTitle(nil, checks[0]), T("today.shade.sub"))
+        let framed: ClosedRange<Int> = checks[0].shadeRange
+        XCTAssertTrue(PhotoPair.mark(checks[3], framed: framed).isFramed)
+        XCTAssertEqual(PhotoPair.mark(checks[0], framed: framed).text, PhotoPair.stage(checks[0]))
+        XCTAssertTrue(framed.contains(PhotoPair.mark(checks[0], framed: framed).stage))
+        let start: Date = checks[3].date
+        let since = SmileStory(title: "Titel", detail: T("story.since", Day.long(start)))
+        XCTAssertEqual(TodayResult<EmptyView>.pairStory(since, since: start).detail, T("today.pair.sub", since.detail))
+        let mean = SmileStory(title: "Titel", detail: T("story.mean", Day.long(start)))
+        XCTAssertEqual(TodayResult<EmptyView>.pairStory(mean, since: start), mean, "sagt selbst, dass geschätzt ist")
         checks[3].lowStage = 8
         checks[3].highStage = 8
         XCTAssertEqual(PhotoPair.stage(checks[3]), T("history.step", 8))
@@ -251,6 +261,7 @@ final class LookVariantTests: XCTestCase {
             XCTAssertTrue(PhotoPair.label(checks[3]).hasSuffix(PhotoPair.stage(checks[3])))
             XCTAssertTrue(PhotoPair.label(checks[0]).hasSuffix(PhotoPair.stage(checks[0])))
             XCTAssertEqual(TodayResult<EmptyView>.ladderTitle(checks[3], checks[0]), T("today.shade.new"))
+            XCTAssertFalse(PhotoPair.mark(checks[3], framed: checks[0].shadeRange).isFramed)
         }
         let day = Date().addingTimeInterval(7 * 86_400)
         let shade = SmileStory.todayShade(checks[0]), story = SmileStory(title: "Titel", detail: "Zeile")
@@ -346,13 +357,37 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(SmileStory.todayShade(try check(paper: false)).detail, T("today.shade.noPaper"))
     }
 
-    func testPoorPhotoNamesItsDayAndGivesNoWrongAdvice() throws {
-        let lamp = try check(lighting: "too_warm")
-        XCTAssertEqual(SmileStory.todayPoor(lamp), SmileStory(title: T("today.poor.today"), detail: T("today.nonePoor.body")))
-        lamp.date = Date(timeIntervalSince1970: 1_700_000_000)
-        XCTAssertEqual(SmileStory.todayPoor(lamp).title, T("today.poor.day", Day.long(lamp.date)))
-        let bright = try check(lighting: "too_bright")
-        XCTAssertEqual(SmileStory.todayPoor(bright).detail, T("poor.why"), "zu hell: nicht noch näher ans Fenster")
+    /// Eine Erklärung, ein Rat: „gelb“ nur gemessen, nie ein falscher Rat, und immer steht da, dass das Foto nicht zählt.
+    func testPoorPhotoGetsOneReasonAndNoWrongAdvice() throws {
+        func text(_ check: SmileCheck) throws -> PoorText { PoorText.make(check, story: try XCTUnwrap(SmileStory.newestPoor(check))) }
+        let measured = try text(try check(lighting: "too_warm", light: LightCheck.Result(warmth: 0.3, cast: .warm)))
+        XCTAssertEqual(measured, PoorText(title: T("poor.light"), why: T("today.poor.warm"), advice: T("today.poor.windowTip")))
+        let lamp = try text(try check(lighting: "too_warm"))
+        XCTAssertTrue(lamp.why.hasPrefix(T("today.poor.out")))
+        XCTAssertTrue(lamp.why.hasSuffix(T("cond.lighting.too_warm")))
+        XCTAssertEqual(lamp.advice, T("today.poor.windowTip"))
+        let bare = try text(try check(lighting: "too_warm", paper: false))
+        XCTAssertEqual(bare.advice, T("today.poor.paperTip"), "ohne Blatt gehört es zum Rat")
+        let bright = try text(try check(lighting: "too_bright"))
+        XCTAssertNil(bright.advice, "zu hell: nicht noch näher ans Fenster")
+        XCTAssertTrue(bright.why.hasSuffix(T("cond.lighting.too_bright")))
+    }
+
+    /// „Weißes Blatt“ steht auf dem Blatt: in beiden Beispielfotos auch auf dem iPhone SE links vom Mund, nie auf den Lippen.
+    func testPaperNameStaysOnThePaper() throws {
+        let image = CGSize(width: 1400, height: 820)
+        let good: CGRect = try XCTUnwrap(Sample.second.lips).box
+        for width in [CGFloat(375), 393, 420, 440] {
+            for mouth in [good, StripCrop.usualMouth] {
+                let frame: CGRect = StripCrop.heroFrame(image: image, mouth: mouth, strip: CGSize(width: width, height: 150),
+                                                        share: HeroStyle.paper.share(SmileLook()), middleX: HeroStyle.paper.middleX)
+                let hint = "\(width), \(mouth)"
+                XCTAssertTrue(PaperName.fits(mouthLeft: frame.minX + mouth.minX * frame.width, height: 150), hint)
+                XCTAssertLessThanOrEqual(PaperName.left + PaperName.width, frame.minX + 0.28 * frame.width + 1, hint)
+            }
+        }
+        XCTAssertFalse(PaperName.fits(mouthLeft: 40, height: 150))
+        XCTAssertFalse(PaperName.fits(mouthLeft: 90, height: 60), "kein Platz über dem Datum")
     }
 
     /// Neben dem gelben Blatt soll möglichst ein weißes stehen.
