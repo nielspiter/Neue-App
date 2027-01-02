@@ -541,7 +541,7 @@
 "day.count" = "Lettres : %d";
 "over.today" = "À régler aujourd’hui";
 "over.day" = "Le délai a peut-être pris fin le %@.";
-"over.both" = "Le délai a peut-être pris fin le %@, mais vous avez peut-être encore le temps : c’est le jour d’arrivée du courrier qui compte.";
+"over.maybe" = "Vous avez peut-être encore le temps : c’est le jour d’arrivée du courrier qui compte.";
 "first.q.what" = "Que dit-il ?";
 "first.q.when" = "Jusqu’à quand ?";
 "first.q.do" = "Que pouvez-vous faire ?";

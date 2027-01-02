@@ -110,25 +110,22 @@ struct MoreLettersCue: View {
     }
 }
 
-/// Kopf des Starts, fest über dem rollenden Inhalt: Titel, „Gratis-Briefe übrig“ und „Keine Rechtsberatung“. So bleibt der Hinweis immer
+/// Kopf des Starts, fest über dem rollenden Inhalt: Titel, darunter in einer Zeile „Keine Rechtsberatung · Gratis-Briefe übrig: 3“. So bleibt der Hinweis immer
 /// sichtbar, ohne an der Menüleiste zu kleben.
 struct KalenderKopf: View {
     let freeText: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        // Eine ruhige Zeile in einer Farbe; in langen Sprachen etwas kleiner, notfalls umbrochen, nie gekürzt.
+        let line: String = [T("home.noAdvice"), freeText].compactMap { $0 }.joined(separator: " · ")
+        VStack(alignment: .leading, spacing: 1) {
+            title
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    title.fixedSize()
-                    Spacer(minLength: 0)
-                    free.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    title
-                    free
-                }
+                Text(line).font(.post(.subheadline)).lineLimit(1)
+                Text(line).font(.post(.footnote)).lineLimit(1)
+                Text(line).font(.post(.subheadline))
             }
-            Text(T("home.noAdvice")).font(.post(size: 16, like: .subheadline)).foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.soft)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -136,10 +133,6 @@ struct KalenderKopf: View {
 
     private var title: some View {
         Text(T("home.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-    }
-
-    @ViewBuilder private var free: some View {
-        if let freeText { Text(freeText).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
     }
 }
 
@@ -168,7 +161,7 @@ struct KalenderFooter: View {
 }
 
 /// Überschrift der neuen Gestaltung: wie `NextLetter`. Ist der sichere Tag vorbei, steht „Heute klären“ vorn statt „Bis 24. Dezember“,
-/// direkt darunter Betrag und Absender, dann ein Satz zur Lage.
+/// direkt darunter groß das Risiko, klein, dass vielleicht noch Zeit ist, dann Betrag und Absender in einer Zeile.
 private struct DringendLetter: View {
     @Environment(\.today) private var today
     @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = 40
@@ -193,16 +186,18 @@ private struct DringendLetter: View {
                 }
                 .font(.post(fixed: size))
                 .foregroundStyle(Palette.ink)
+                if let over {
+                    Text(over.sentence).font(.post(fixed: size * 0.65)).foregroundStyle(Palette.ink).padding(.top, isTight ? 4 : 8)
+                    if let maybe = over.maybe {
+                        Text(maybe).font(.post(size: isTight ? 16 : 17, like: .body)).foregroundStyle(Palette.ink).padding(.top, 4)
+                    }
+                }
                 HStack(spacing: 10) {
                     note(headline, over, size: size)
                     Spacer(minLength: 0)
                     Chevron()
                 }
-                .padding(.top, 6)
-                if let over {
-                    Text(over.sentence).font(.post(size: isTight ? 16 : 17, like: .body)).foregroundStyle(Palette.ink)
-                        .padding(.top, isTight ? 8 : 10)
-                }
+                .padding(.top, over == nil ? 6 : (isTight ? 10 : 16))
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -219,16 +214,16 @@ private struct DringendLetter: View {
     private func note(_ headline: Headline, _ over: SafeDayOver?, size: CGFloat) -> some View {
         if let over {
             ViewThatFits(in: .horizontal) {
-                // iPhone SE: Passt beides in eine Zeile, gewinnt die Seite Luft.
-                if isTight, !item.sender.isEmpty {
+                // In einer Zeile, wenn es passt; ein langer Absender steht ganz darunter.
+                if !item.sender.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(over.what).font(.post(fixed: size * 0.6, strong: true)).foregroundStyle(Palette.ink).fixedSize()
-                        Text(item.sender).foregroundStyle(Palette.soft).fixedSize()
+                        Text(over.what).font(.post(fixed: size * 0.55, strong: true)).foregroundStyle(Palette.ink).fixedSize()
+                        Text(item.sender).foregroundStyle(Palette.ink).fixedSize()
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(over.what).font(.post(fixed: size * 0.6, strong: true)).foregroundStyle(Palette.ink).lineLimit(3).minimumScaleFactor(0.8)
-                    if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.soft) }
+                    Text(over.what).font(.post(fixed: size * 0.55, strong: true)).foregroundStyle(Palette.ink).lineLimit(3).minimumScaleFactor(0.8)
+                    if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.ink) }
                 }
             }
             .font(.post(.body))

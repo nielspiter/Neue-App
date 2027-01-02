@@ -541,7 +541,7 @@
 "day.count" = "Letters: %d";
 "over.today" = "Sort it out today";
 "over.day" = "The deadline may have ended on %@.";
-"over.both" = "The deadline may have ended on %@, but you may still have time: what counts is when the letter arrived.";
+"over.maybe" = "You may still have time: what counts is when the letter arrived.";
 "first.q.what" = "What does it say?";
 "first.q.when" = "By when?";
 "first.q.do" = "What can you do?";

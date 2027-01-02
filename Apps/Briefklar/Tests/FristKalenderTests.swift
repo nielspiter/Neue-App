@@ -252,16 +252,18 @@ final class FristKalenderTests: XCTestCase {
         try inLanguage("de") {
             let text = try XCTUnwrap(SafeDayOver(over, now: .now))
             XCTAssertEqual(text.today, "Heute klären")
-            XCTAssertEqual(text.sentence, "Die Frist kann am \(due.date.dayMonth) geendet haben, aber vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.")
-            XCTAssertTrue(text.sentence.contains("vielleicht"), "keine Zusage")
+            XCTAssertEqual(text.sentence, "Die Frist kann am \(due.date.dayMonth) geendet haben.")
+            XCTAssertEqual(text.maybe, "Vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.", "keine Zusage")
             XCTAssertEqual(text.what, Headline(over, now: .now).what)
             let spoken = try XCTUnwrap(KalenderBrief(over, now: .now)).spoken
             XCTAssertTrue(spoken.hasPrefix("Heute klären."), spoken)
+            XCTAssertEqual(spoken, [text.today + ".", text.sentence, text.maybe ?? "", over.sender.isEmpty ? text.what : over.sender + ": " + text.what].joined(separator: " "))
             XCTAssertFalse(spoken.contains("Bis "), spoken)
             for word in ["zu spät", "abgelaufen", "verpasst"] { XCTAssertFalse(spoken.contains(word), spoken) }
         }
         over.receivedAt = .now
-        XCTAssertEqual(SafeDayOver(over, now: .now)?.sentence, T("over.day", due.date.dayMonth), "Der Ankunftstag ist schon angegeben")
+        XCTAssertEqual(SafeDayOver(over, now: .now)?.sentence, T("over.day", due.date.dayMonth), "Das Risiko steht immer da")
+        XCTAssertNil(SafeDayOver(over, now: .now)?.maybe, "Der Ankunftstag ist schon angegeben")
         XCTAssertNil(SafeDayOver(try fixed("pay", inDays: 3), now: .now), "noch offen")
         XCTAssertNil(SafeDayOver(try fixed("pay", inDays: -3), now: .now), "festes Datum: kein sicherer Tag")
     }

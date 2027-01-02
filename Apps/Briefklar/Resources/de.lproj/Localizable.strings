@@ -541,7 +541,7 @@
 "day.count" = "Briefe: %d";
 "over.today" = "Heute klären";
 "over.day" = "Die Frist kann am %@ geendet haben.";
-"over.both" = "Die Frist kann am %@ geendet haben, aber vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.";
+"over.maybe" = "Vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.";
 "first.q.what" = "Was steht drin?";
 "first.q.when" = "Bis wann?";
 "first.q.do" = "Was kannst du tun?";

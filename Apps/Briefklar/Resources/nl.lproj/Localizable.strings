@@ -541,7 +541,7 @@
 "day.count" = "Brieven: %d";
 "over.today" = "Vandaag regelen";
 "over.day" = "De termijn kan op %@ zijn afgelopen.";
-"over.both" = "De termijn kan op %@ zijn afgelopen, maar misschien heb je nog tijd: het telt wanneer de brief aankwam.";
+"over.maybe" = "Misschien heb je nog tijd: het telt wanneer de brief aankwam.";
 "first.q.what" = "Wat staat erin?";
 "first.q.when" = "Tot wanneer?";
 "first.q.do" = "Wat kun je doen?";

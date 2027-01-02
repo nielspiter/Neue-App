@@ -31,9 +31,10 @@ enum Dringlichkeit {
 struct SafeDayOver: Equatable {
     /// „Heute klären“
     let today: String
-    /// Ein Satz zur Lage: „Die Frist kann am 24. Dezember geendet haben“ und, solange der Ankunftstag fehlt, dass er zählt. Nie eine Zusage,
-    /// dass die Zeit noch reicht. „Sicherer Tag“ verstand hier niemand.
+    /// Das Risiko, groß: „Die Frist kann am 24. Dezember geendet haben.“ „Sicherer Tag“ verstand hier niemand.
     let sentence: String
+    /// Klein darunter, solange der Ankunftstag fehlt: „Vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.“ Nie eine Zusage.
+    let maybe: String?
     /// „412 € zahlen.“
     let what: String
 
@@ -41,7 +42,8 @@ struct SafeDayOver: Equatable {
     init?(_ item: LetterCase, now: Date) {
         guard let due = item.nextDue(now: now), due.isSafeDayOver(now: now), !due.isOpen else { return nil }
         today = T("over.today")
-        sentence = T(item.receivedAt == nil ? "over.both" : "over.day", due.date.dayMonth)
+        sentence = T("over.day", due.date.dayMonth)
+        maybe = item.receivedAt == nil ? T("over.maybe") : nil
         what = Headline(item, now: now).what
     }
 }
@@ -71,7 +73,7 @@ struct KalenderBrief: Equatable, Identifiable {
         var parts: [String] = [headline.when, headline.time, headline.what, headline.note].compactMap { $0 }
         if let over = SafeDayOver(item, now: now) {
             let what: String = item.sender.isEmpty ? over.what : item.sender + ": " + over.what
-            parts = [over.today + ".", what, over.sentence]
+            parts = [over.today + ".", over.sentence, over.maybe, what].compactMap { $0 }
         }
         self.init(id: item.id, day: due.date, text: Self.word(due, item), isEstimated: due.isOpen, spoken: parts.joined(separator: " "))
     }

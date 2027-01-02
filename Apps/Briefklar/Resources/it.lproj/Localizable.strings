@@ -541,7 +541,7 @@
 "day.count" = "Lettere: %d";
 "over.today" = "Chiarisci oggi";
 "over.day" = "Il termine potrebbe essere finito il %@.";
-"over.both" = "Il termine potrebbe essere finito il %@, ma forse hai ancora tempo: conta quando è arrivata la lettera.";
+"over.maybe" = "Forse hai ancora tempo: conta quando è arrivata la lettera.";
 "first.q.what" = "Che cosa dice?";
 "first.q.when" = "Entro quando?";
 "first.q.do" = "Che cosa puoi fare?";

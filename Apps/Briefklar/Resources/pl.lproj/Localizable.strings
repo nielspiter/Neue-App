@@ -541,7 +541,7 @@
 "day.count" = "Pisma: %d";
 "over.today" = "Wyjaśnij dzisiaj";
 "over.day" = "Termin mógł minąć %@.";
-"over.both" = "Termin mógł minąć %@, ale być może masz jeszcze czas: liczy się, kiedy przyszło pismo.";
+"over.maybe" = "Być może masz jeszcze czas: liczy się, kiedy przyszło pismo.";
 "first.q.what" = "Co zawiera?";
 "first.q.when" = "Do kiedy?";
 "first.q.do" = "Co możesz zrobić?";

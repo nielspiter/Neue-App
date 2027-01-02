@@ -541,7 +541,7 @@
 "day.count" = "Cartas: %d";
 "over.today" = "Trate disto hoje";
 "over.day" = "O prazo pode ter terminado em %@.";
-"over.both" = "O prazo pode ter terminado em %@, mas talvez ainda tenha tempo: conta o dia em que a carta chegou.";
+"over.maybe" = "Talvez ainda tenha tempo: conta o dia em que a carta chegou.";
 "first.q.what" = "O que diz?";
 "first.q.when" = "Até quando?";
 "first.q.do" = "O que pode fazer?";
