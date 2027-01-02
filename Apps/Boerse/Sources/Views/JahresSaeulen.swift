@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Erträge in der neuen Gestaltung (`LookVariant.bold`): zwölf Säulen, eine je Monat, alle im selben Maßstab und ohne Mindesthöhe. Die
-/// Beträge stehen schon bei den Gutschriften darunter; hier trägt nur der stärkste Monat seine Summe. Nach dem Vorjahr Mögliches ist
+/// Über jeder steht, was im Monat ankam, auf ganze Euro; auf den Cent genau steht es bei den Gutschriften darunter. Nach dem Vorjahr Mögliches ist
 /// gestrichelt und steht mit Monat und Betrag darunter, denn eine Gutschrift gibt es dazu noch nicht.
 struct JahresSaeulen: View {
     let werte: [Double]
@@ -11,7 +11,10 @@ struct JahresSaeulen: View {
     /// „J“, „F“, „M“ …
     let kuerzel: [String]
 
-    private var hoehe: CGFloat { Geraet.klein ? 52 : 84 }
+    @Environment(\.kantenZugabe) private var zugabe
+
+    private var grundhoehe: CGFloat { Geraet.klein ? 52 : 84 }
+    private var hoehe: CGFloat { grundhoehe + zugabe }
     private static let wortHoehe: CGFloat = 20
 
     /// Höhe einer Säule, ohne Mindesthöhe.
@@ -19,7 +22,29 @@ struct JahresSaeulen: View {
         hoehe * CGFloat(MonatsBalken.anteil(betrag, groesster: groesster))
     }
 
-    /// Linke Kante des Betrags über der höchsten Säule: mittig darüber, aber nie über den Rand hinaus.
+    /// Was über einer Säule steht: „17 €“, ab tausend ohne Währung, weil sie schon an der großen Zahl steht. Nie eine Null, wo etwas ankam.
+    static func wort(_ betrag: Double, groesster: Double) -> String {
+        if BetraegeAusblenden.aktiv { return "" }
+        if betrag < 0.5 { return "< 1" }
+        return groesster < 999.5 ? betrag.geldGanz : betrag.formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale))
+    }
+
+    /// Größte Schrift, bei der sich zwei Beträge nebeneinander nicht berühren. `mitten`: Mitte jeder Säule.
+    static func schrift(_ worte: [String], mitten: [CGFloat], breite: CGFloat) -> CGFloat {
+        for punkt in [14, 13, 12, 11, 10] as [CGFloat] {
+            let weiten: [CGFloat] = worte.map { weite($0, punkt) }
+            let links: [CGFloat] = zip(mitten, weiten).map { betragLinks(mitte: $0, weite: $1, breite: breite) }
+            let frei: Bool = links.indices.dropFirst().allSatisfy { links[$0] - links[$0 - 1] - weiten[$0 - 1] >= 3 }
+            if frei { return punkt }
+        }
+        return 9
+    }
+
+    static func weite(_ wort: String, _ punkt: CGFloat) -> CGFloat {
+        (wort as NSString).size(withAttributes: [.font: Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, punkt))]).width.rounded(.up) + 1
+    }
+
+    /// Linke Kante eines Betrags: mittig über seiner Säule, aber nie über den Rand hinaus.
     static func betragLinks(mitte: CGFloat, weite: CGFloat, breite: CGFloat) -> CGFloat {
         max(0, min(mitte - weite / 2, breite - weite))
     }
@@ -45,24 +70,27 @@ struct JahresSaeulen: View {
     private func diagramm(_ zeilen: [MonatsBalken.Zeile], _ hoechste: MonatsBalken.Zeile) -> some View {
         GeometryReader { geo in
             let spalte: CGFloat = geo.size.width / 12
-            let wort: String = hoechste.betrag.geld
-            let weite: CGFloat = (wort as NSString).size(withAttributes: [.font: Stil.uiSchrift(.figtree, .semibold, 14)]).width.rounded(.up) + 2
+            let worte: [String] = zeilen.map { Self.wort($0.betrag, groesster: hoechste.betrag) }
+            let mitten: [CGFloat] = zeilen.map { spalte * (CGFloat($0.id) + 0.5) }
+            let punkt: CGFloat = Self.schrift(worte, mitten: mitten, breite: geo.size.width)
             ZStack(alignment: .topLeading) {
-                ForEach(zeilen) { zeile in
+                ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, zeile in
                     let h: CGFloat = Self.saeule(zeile.betrag, groesster: hoechste.betrag, hoehe: hoehe)
                     saeule(zeile, hoehe: h)
                         .frame(width: spalte * 0.64, height: h)
                         .offset(x: spalte * (CGFloat(zeile.id) + 0.18), y: Self.wortHoehe + hoehe - h)
+                    Text(worte[i])
+                        .font(.custom("Figtree-SemiBold", fixedSize: punkt)).monospacedDigit()
+                        .foregroundStyle(zeile.moeglich ? stil.gedaempft : stil.tinte)
+                        .lineLimit(1).fixedSize()
+                        .frame(height: Self.wortHoehe - 2, alignment: .bottom)
+                        .offset(x: Self.betragLinks(mitte: mitten[i], weite: Self.weite(worte[i], punkt), breite: geo.size.width), y: hoehe - h)
                 }
-                Text(wort)
-                    .font(.custom("Figtree-SemiBold", fixedSize: 14)).monospacedDigit()
-                    .foregroundStyle(hoechste.moeglich ? stil.gedaempft : stil.tinte)
-                    .lineLimit(1).fixedSize()
-                    .offset(x: Self.betragLinks(mitte: spalte * (CGFloat(hoechste.id) + 0.5), weite: weite, breite: geo.size.width))
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .frame(height: Self.wortHoehe + hoehe)
+        .bildkante(grundhoehe: Self.wortHoehe + grundhoehe)
         .accessibilityHidden(true)
     }
 

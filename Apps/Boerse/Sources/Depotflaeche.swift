@@ -1,40 +1,25 @@
 import CoreGraphics
 import Foundation
 
-/// Das Depot als Flächen (`LookVariant.bold`): je Position eine Säule, so breit wie das dafür bezahlte Geld und so hoch wie der heutige Wert
-/// gegenüber dem Kaufpreis. Die Fläche ist damit der Wert heute. Rein, ohne Ansicht: reine Feststellung, keine Prognose.
+/// Das Depot als Kacheln (`LookVariant.bold`): je Position eine, so groß wie ihr Anteil am Wert heute. Mehr sagt das Bild nicht; der Unterschied
+/// zum Kaufpreis steht als Zahl darüber. Rein, ohne Ansicht: reine Feststellung, keine Prognose.
 struct Depotflaeche: Equatable {
     /// Ab der sechsten Position ein gemeinsamer Rest, wie in der Liste.
     static let hoechstens = 5
-    /// So viel darf der Wert vom Kaufpreis abweichen, ohne dass etwas gezeichnet wird (Gebühren, Rundung).
-    static let gleich = 0.005
-    /// Auch das kleinste Stück bleibt zu sehen und zu treffen.
-    static let mindestens = 0.012
+    /// Auch das kleinste Stück bleibt zu sehen und zu treffen. Seinen wahren Anteil nennt die Zahl.
+    static let mindestens = 0.03
     static let fuge: CGFloat = 3
 
-    enum Lage: Equatable { case mehr, gleich, weniger, ohneKaufpreis }
-
-    struct Saeule: Equatable, Identifiable {
+    struct Teil: Equatable, Identifiable {
         /// Rang in der Liste; `hoechstens` = der gemeinsame Rest.
         let id: Int
         let name: String
         let wert: Double
-        /// `nil`, wenn der Kaufpreis nicht bekannt ist. Dann steht dort nie ein Gewinn oder Verlust.
-        let bezahlt: Double?
-
-        var verhaeltnis: Double {
-            guard let bezahlt, bezahlt > 0 else { return 1 }
-            return wert / bezahlt
-        }
-
-        var lage: Lage {
-            guard bezahlt != nil else { return .ohneKaufpreis }
-            if verhaeltnis > 1 + Depotflaeche.gleich { return .mehr }
-            return verhaeltnis < 1 - Depotflaeche.gleich ? .weniger : .gleich
-        }
+        /// Prozent am Wert des ganzen Depots (0 bis 100).
+        let anteil: Double
     }
 
-    let saeulen: [Saeule]
+    let teile: [Teil]
 
     /// Der Kaufpreis einer Position; `nil`, wenn er fehlt oder zu ihr ein Kaufbeleg fehlt (`ohne`, ISIN groß).
     static func bezahlt(_ p: PositionsDaten, ohne: Set<String>) -> Double? {
@@ -43,109 +28,93 @@ struct Depotflaeche: Equatable {
     }
 
     /// `sortiert`: größte Position zuerst, wie in der Liste. `namen` je ISIN.
-    init(_ sortiert: [PositionsDaten], namen: [String: String], ohne: Set<String> = [], rest: String = "") {
-        var liste: [Saeule] = []
+    init(_ sortiert: [PositionsDaten], namen: [String: String], rest: String = "") {
+        let gesamt: Double = sortiert.reduce(0) { $0 + max(0, $1.wert) }
+        var liste: [Teil] = []
         for (rang, p) in sortiert.prefix(Self.hoechstens).enumerated() where p.wert > 0 {
-            liste.append(Saeule(id: rang, name: namen[p.isin.uppercased()] ?? p.name, wert: p.wert, bezahlt: Self.bezahlt(p, ohne: ohne)))
+            liste.append(Teil(id: rang, name: namen[p.isin.uppercased()] ?? p.name, wert: p.wert, anteil: p.wert * 100 / gesamt))
         }
-        let uebrige = sortiert.dropFirst(Self.hoechstens).filter { $0.wert > 0 }
-        if !uebrige.isEmpty {
-            let kaufpreise: [Double] = uebrige.compactMap { Self.bezahlt($0, ohne: ohne) }
-            // Fehlt im Rest auch nur ein Kaufpreis, gilt er für den ganzen Rest als unbekannt.
-            let summe: Double? = kaufpreise.count == uebrige.count ? kaufpreise.reduce(0, +) : nil
-            liste.append(Saeule(id: Self.hoechstens, name: rest, wert: uebrige.reduce(0) { $0 + $1.wert }, bezahlt: summe))
-        }
-        saeulen = liste
+        let uebrige: Double = sortiert.dropFirst(Self.hoechstens).reduce(0) { $0 + max(0, $1.wert) }
+        if uebrige > 0 { liste.append(Teil(id: Self.hoechstens, name: rest, wert: uebrige, anteil: uebrige * 100 / gesamt)) }
+        teile = liste
     }
 
-    /// Eine einzelne Säule sagt nur etwas, wenn sich seit dem Kauf etwas geändert hat.
-    var lohnt: Bool {
-        if saeulen.count > 1 { return true }
-        guard let eine = saeulen.first else { return false }
-        return eine.lage == .mehr || eine.lage == .weniger
-    }
-
-    func enthaelt(_ lage: Lage) -> Bool { saeulen.contains { $0.lage == lage } }
+    /// Eine einzelne Kachel sagt nichts.
+    var lohnt: Bool { teile.count > 1 }
 
     // MARK: Lage auf dem Bildschirm
 
-    struct Feld: Equatable, Identifiable {
+    struct Kachel: Equatable, Identifiable {
         let id: Int
-        /// Kräftige Fläche, höchstens bis zur Linie „bezahlt“.
-        let grund: CGRect
-        /// Darüber hinaus: mehr als bezahlt.
-        var mehr: CGRect?
-        /// Bis zur Linie fehlend.
-        var fehlt: CGRect?
-
-        var links: CGFloat { grund.minX }
-        var rechts: CGFloat { grund.maxX }
+        let feld: CGRect
     }
 
-    /// Höhe der Linie „bezahlt“ von oben.
-    func linie(hoehe: CGFloat) -> CGFloat { hoehe - einheit(hoehe) }
-
-    private func einheit(_ hoehe: CGFloat) -> CGFloat {
-        let hoechste: Double = saeulen.map(\.verhaeltnis).max() ?? 1
-        return hoehe / CGFloat(max(1, hoechste))
-    }
-
-    /// `verborgen`: Beträge sind ausgeblendet. Dann sind alle Säulen gleich hoch und nur so breit wie ihr Anteil am Depotwert.
-    func felder(breite: CGFloat, hoehe: CGFloat, verborgen: Bool = false) -> [Feld] {
-        let roh: [Double] = saeulen.map { verborgen ? $0.wert : $0.bezahlt ?? $0.wert }
-        let summe: Double = roh.reduce(0, +)
-        guard summe > 0, breite > 0, hoehe > 0 else { return [] }
-        let gewichte: [Double] = roh.map { max($0, summe * Self.mindestens) }
+    /// Die Kacheln füllen die Fläche, die größte links oben. `streckung`: So viel breiter als hoch sollen sie etwa sein, damit Namen Platz haben.
+    func kacheln(_ flaeche: CGSize, streckung: CGFloat = 1.6) -> [Kachel] {
+        let summe: Double = teile.reduce(0) { $0 + $1.wert }
+        guard summe > 0, flaeche.width > 0, flaeche.height > 0, streckung > 0 else { return [] }
+        let gewichte: [Double] = teile.map { max($0.wert, summe * Self.mindestens) }
         let gesamt: Double = gewichte.reduce(0, +)
-        let platz: CGFloat = max(0, breite - Self.fuge * CGFloat(saeulen.count - 1))
-        let eins: CGFloat = einheit(hoehe)
-        var x: CGFloat = 0
-        var liste: [Feld] = []
-        for (saeule, gewicht) in zip(saeulen, gewichte) {
-            let b: CGFloat = platz * CGFloat(gewicht / gesamt)
-            if verborgen {
-                liste.append(Feld(id: saeule.id, grund: CGRect(x: x, y: 0, width: b, height: hoehe)))
-            } else {
-                let v: CGFloat = saeule.lage == .gleich ? 1 : CGFloat(saeule.verhaeltnis)
-                let unten: CGFloat = eins * min(1, v)
-                var feld = Feld(id: saeule.id, grund: CGRect(x: x, y: hoehe - unten, width: b, height: unten))
-                if saeule.lage == .mehr { feld.mehr = CGRect(x: x, y: hoehe - eins * v, width: b, height: eins * (v - 1)) }
-                if saeule.lage == .weniger { feld.fehlt = CGRect(x: x, y: hoehe - eins, width: b, height: eins * (1 - v)) }
-                liste.append(feld)
+        let ganz = CGSize(width: flaeche.width / streckung, height: flaeche.height)
+        let inhalte: [CGFloat] = gewichte.map { CGFloat($0 / gesamt) * ganz.width * ganz.height }
+        let felder: [CGRect] = Self.verteilt(inhalte, in: ganz)
+        return zip(teile, felder).map { teil, feld in
+            let echt = CGRect(x: feld.minX * streckung, y: feld.minY, width: feld.width * streckung, height: feld.height)
+            return Kachel(id: teil.id, feld: Self.mitFuge(echt, in: flaeche))
+        }
+    }
+
+    /// Reihe für Reihe an der kürzeren Seite des freien Rests. Eine Reihe wächst, solange ihre Kacheln dadurch nicht schmaler werden.
+    private static func verteilt(_ inhalte: [CGFloat], in flaeche: CGSize) -> [CGRect] {
+        var frei = CGRect(origin: .zero, size: flaeche)
+        var felder: [CGRect] = []
+        var i = 0
+        while i < inhalte.count {
+            let kurz: CGFloat = max(0.001, min(frei.width, frei.height))
+            var ende: Int = i + 1
+            while ende < inhalte.count, schlechteste(inhalte[i...ende], kurz) <= schlechteste(inhalte[i..<ende], kurz) { ende += 1 }
+            let reihe: [CGFloat] = Array(inhalte[i..<ende])
+            let tief: CGFloat = reihe.reduce(0, +) / kurz
+            var weg: CGFloat = 0
+            let links: Bool = frei.width >= frei.height
+            for inhalt in reihe {
+                let lang: CGFloat = inhalt / max(tief, 0.001)
+                felder.append(links ? CGRect(x: frei.minX, y: frei.minY + weg, width: tief, height: lang)
+                                    : CGRect(x: frei.minX + weg, y: frei.minY, width: lang, height: tief))
+                weg += lang
             }
-            x += b + Self.fuge
+            frei = links ? CGRect(x: frei.minX + tief, y: frei.minY, width: max(0, frei.width - tief), height: frei.height)
+                         : CGRect(x: frei.minX, y: frei.minY + tief, width: frei.width, height: max(0, frei.height - tief))
+            i = ende
         }
-        return liste
+        return felder
     }
 
-    // MARK: Nummern
-
-    static let nummernBreite: CGFloat = 16
-
-    /// „1“ bis „5“ in der Reihenfolge der Liste, „+“ für den gemeinsamen Rest.
-    static func nummer(_ rang: Int) -> String { rang < hoechstens ? String(rang + 1) : "+" }
-
-    /// Mitte jeder Nummer: unter ihrer Säule, bei sehr schmalen Säulen so weit gerückt, dass sich keine zwei berühren und alle in `breite` bleiben.
-    static func nummernLagen(_ felder: [Feld], breite: CGFloat) -> [CGFloat] {
-        let halb: CGFloat = nummernBreite / 2
-        var mitten: [CGFloat] = felder.map { max(halb, $0.grund.midX) }
-        for i in mitten.indices.dropFirst() { mitten[i] = max(mitten[i], mitten[i - 1] + nummernBreite) }
-        var grenze: CGFloat = breite - halb
-        for i in mitten.indices.reversed() {
-            mitten[i] = min(mitten[i], grenze)
-            grenze = mitten[i] - nummernBreite
-        }
-        return mitten
+    /// Das ungünstigste Seitenverhältnis in einer Reihe; 1 wäre ein Quadrat.
+    private static func schlechteste(_ reihe: ArraySlice<CGFloat>, _ kurz: CGFloat) -> CGFloat {
+        let summe: CGFloat = reihe.reduce(0, +)
+        guard let groesste = reihe.max(), let kleinste = reihe.min(), summe > 0, kleinste > 0 else { return .infinity }
+        let quadrat: CGFloat = kurz * kurz
+        return max(quadrat * groesste / (summe * summe), summe * summe / (quadrat * kleinste))
     }
 
-    /// Die Säule am Finger; daneben die nächste, damit auch schmale zu treffen sind.
-    static func treffer(_ felder: [Feld], x: CGFloat) -> Int? {
-        func abstand(_ f: Feld) -> CGFloat { max(0, f.links - x, x - f.rechts) }
-        // Bei einer sehr schmalen Säule zählt ihre Mitte, sonst gewänne immer die breite daneben.
-        if let schmal = felder.filter({ $0.grund.width < 28 }).min(by: { abs($0.grund.midX - x) < abs($1.grund.midX - x) }), abs(schmal.grund.midX - x) <= 14 {
-            return schmal.id
+    /// Zwischen zwei Kacheln bleibt eine Fuge, außen schließen sie bündig ab.
+    private static func mitFuge(_ r: CGRect, in g: CGSize) -> CGRect {
+        let halb: CGFloat = fuge / 2
+        let links: CGFloat = r.minX > 0.5 ? r.minX + halb : 0
+        let oben: CGFloat = r.minY > 0.5 ? r.minY + halb : 0
+        let rechts: CGFloat = r.maxX < g.width - 0.5 ? r.maxX - halb : g.width
+        let unten: CGFloat = r.maxY < g.height - 0.5 ? r.maxY - halb : g.height
+        return CGRect(x: links, y: oben, width: max(1, rechts - links), height: max(1, unten - oben))
+    }
+
+    /// Die Kachel am Finger, in der Fuge die nächste.
+    static func treffer(_ kacheln: [Kachel], _ ort: CGPoint) -> Int? {
+        func abstand(_ r: CGRect) -> CGFloat {
+            let dx: CGFloat = max(0, r.minX - ort.x, ort.x - r.maxX), dy: CGFloat = max(0, r.minY - ort.y, ort.y - r.maxY)
+            return hypot(dx, dy)
         }
-        return felder.min { abstand($0) < abstand($1) }?.id
+        return kacheln.min { abstand($0.feld) < abstand($1.feld) }?.id
     }
 
     // MARK: Alter des Stands

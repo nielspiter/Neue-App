@@ -512,15 +512,8 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "flaeche.alter" = "%@ dagen geleden";
-"flaeche.bezahlt" = "betaald";
-"flaeche.wert" = "Breedte: betaald bedrag.";
-"flaeche.mehr" = "Lichtblauw: nu meer waard.";
-"flaeche.weniger" = "Gestippeld: tekort tot de aankoopprijs.";
-"flaeche.ohne" = "Gearceerd: aankoopprijs ontbreekt.";
 "flaeche.ohne.kurz" = "Aankoopprijs ontbreekt";
-"flaeche.verborgen" = "Breedte: aandeel in de waarde van de portefeuille.";
-"flaeche.gewaehlt" = "%1$@: waarde %2$@, betaald %3$@";
-"flaeche.gewaehlt.ohne" = "%1$@: waarde %2$@, aankoopprijs ontbreekt";
+"flaeche.anteile" = "Aandeel in de waarde van de portefeuille";
 "flaeche.neuer" = "Nieuwer overzicht invoeren";
 "flaeche.hinweis" = "Alleen uw eigen cijfers, geen aanbeveling.";
 "capture.camera.failed" = "De camera kan niet worden geopend. Sta de camera toe in de iPhone-instellingen of kies hieronder een foto of pdf.";

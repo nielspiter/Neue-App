@@ -512,15 +512,8 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "flaeche.alter" = "%@ days ago";
-"flaeche.bezahlt" = "paid";
-"flaeche.wert" = "Width: amount paid.";
-"flaeche.mehr" = "Light blue: worth more today.";
-"flaeche.weniger" = "Dashed: short of the purchase price.";
-"flaeche.ohne" = "Striped: purchase price missing.";
 "flaeche.ohne.kurz" = "Purchase price missing";
-"flaeche.verborgen" = "Width: share of the portfolio value.";
-"flaeche.gewaehlt" = "%1$@: value %2$@, paid %3$@";
-"flaeche.gewaehlt.ohne" = "%1$@: value %2$@, purchase price missing";
+"flaeche.anteile" = "Share of the portfolio value";
 "flaeche.neuer" = "Add a newer statement";
 "flaeche.hinweis" = "Only your own figures, not a recommendation.";
 "capture.camera.failed" = "The camera cannot be opened. Allow it in your iPhone settings or choose a photo or PDF below.";

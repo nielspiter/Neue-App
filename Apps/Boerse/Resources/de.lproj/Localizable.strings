@@ -512,15 +512,8 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "flaeche.alter" = "vor %@ Tagen";
-"flaeche.bezahlt" = "bezahlt";
-"flaeche.wert" = "Breite: bezahlter Betrag.";
-"flaeche.mehr" = "Hellblau: heute mehr wert.";
-"flaeche.weniger" = "Gestrichelt: fehlt bis zum Kaufpreis.";
-"flaeche.ohne" = "Schraffiert: Kaufpreis fehlt.";
 "flaeche.ohne.kurz" = "Kaufpreis fehlt";
-"flaeche.verborgen" = "Breite: Anteil am Depotwert.";
-"flaeche.gewaehlt" = "%1$@: Wert %2$@, bezahlt %3$@";
-"flaeche.gewaehlt.ohne" = "%1$@: Wert %2$@, Kaufpreis fehlt";
+"flaeche.anteile" = "Anteil am Depotwert";
 "flaeche.neuer" = "Neueren Depotauszug erfassen";
 "flaeche.hinweis" = "Nur Ihre eigenen Zahlen, keine Empfehlung.";
 "capture.camera.failed" = "Die Kamera lässt sich nicht öffnen. Erlauben Sie sie in den iPhone-Einstellungen oder wählen Sie unten ein Foto oder PDF.";

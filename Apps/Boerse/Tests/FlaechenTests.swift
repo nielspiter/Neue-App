@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import Boerse
 
-/// Neue Gestaltung des Depots (`LookVariant.bold`): der Schalter, die Flächen, Positionen ohne Kaufpreis, verborgene Beträge und der alte Stand.
+/// Neue Gestaltung des Depots (`LookVariant.bold`): der Schalter, die Kacheln mit ihren Namen, ganze Zeilen über der Menüleiste und der alte Stand.
 final class FlaechenTests: XCTestCase {
     private func papier(_ isin: String, wert: Double, bezahlt: Double?, stand: Date = .now) -> PositionsDaten {
         PositionsDaten(isin: isin, name: "Papier " + isin, art: .aktie, stueck: 1, einstand: bezahlt ?? 0, kurs: wert, kursStand: stand,
@@ -24,84 +24,107 @@ final class FlaechenTests: XCTestCase {
         XCTAssertTrue(DepotEinstellung.alleKeys.contains(LookVariant.storageKey), "„Alle Daten löschen“ nimmt die Wahl mit")
     }
 
-    /// Breite mal Höhe ist überall derselbe Betrag je Punkt: Die Fläche ist wirklich der Wert heute.
-    func testFlaecheIstDerWertHeute() throws {
-        let f = Depotflaeche([papier("A", wert: 900, bezahlt: 600), papier("B", wert: 500, bezahlt: 500), papier("C", wert: 300, bezahlt: 400)], namen: [:])
-        XCTAssertEqual(f.saeulen.map(\.lage), [.mehr, .gleich, .weniger])
-        let felder = f.felder(breite: 306, hoehe: 150)
-        XCTAssertEqual(felder.count, 3)
-        let jeEuro: [CGFloat] = zip(felder, f.saeulen).map { feld, saeule in
-            let hoehe: CGFloat = feld.grund.height + (feld.mehr?.height ?? 0)
-            return feld.grund.width * hoehe / CGFloat(saeule.wert)
-        }
-        for wert in jeEuro { XCTAssertEqual(wert, jeEuro[0], accuracy: 0.001) }
-        // Die höchste Säule reicht bis oben, die Linie liegt bei zwei Dritteln.
-        XCTAssertEqual(try XCTUnwrap(felder[0].mehr).minY, 0, accuracy: 0.01)
-        XCTAssertEqual(f.linie(hoehe: 150), 50, accuracy: 0.01)
-        XCTAssertEqual(try XCTUnwrap(felder[2].fehlt).minY, 50, accuracy: 0.01)
-        XCTAssertNil(felder[0].fehlt)
-        XCTAssertNil(felder[2].mehr)
-        XCTAssertEqual(felder[2].rechts, 306, accuracy: 0.01, "füllt die Breite")
+    private func depot(_ werte: [Double], namen: [String] = []) -> Depotflaeche {
+        let papiere: [PositionsDaten] = werte.enumerated().map { papier("P\($0.offset)", wert: $0.element, bezahlt: nil) }
+        var je: [String: String] = [:]
+        for (i, name) in namen.enumerated() { je["P\(i)"] = name }
+        return Depotflaeche(papiere, namen: je, rest: "7 weitere")
     }
 
-    /// Alles im Minus: Die Linie „bezahlt“ liegt ganz oben, nichts ragt darüber.
-    func testAllesUnterDemKaufpreis() {
-        let f = Depotflaeche([papier("A", wert: 80, bezahlt: 100), papier("B", wert: 60, bezahlt: 90)], namen: [:])
-        XCTAssertEqual(f.linie(hoehe: 200), 0)
-        XCTAssertFalse(f.enthaelt(.mehr))
-        XCTAssertTrue(f.felder(breite: 300, hoehe: 200).allSatisfy { $0.mehr == nil && $0.fehlt != nil })
-    }
+    private static let bilder: [CGSize] = [CGSize(width: 280, height: 150), CGSize(width: 335, height: 150), CGSize(width: 362, height: 240), CGSize(width: 400, height: 290)]
 
-    /// Ohne Kaufpreis gibt es weder Gewinn noch Verlust, auch wenn ein Kaufbeleg fehlt.
-    func testOhneKaufpreisNieEinGewinn() {
-        let f = Depotflaeche([papier("A", wert: 900, bezahlt: 600), papier("b", wert: 500, bezahlt: nil), papier("C", wert: 400, bezahlt: 100)], namen: [:], ohne: ["C"])
-        XCTAssertEqual(f.saeulen.map(\.lage), [.mehr, .ohneKaufpreis, .ohneKaufpreis])
-        let felder = f.felder(breite: 300, hoehe: 150)
-        for feld in felder.dropFirst() {
-            XCTAssertNil(feld.mehr)
-            XCTAssertNil(feld.fehlt)
-            XCTAssertEqual(feld.grund.minY, f.linie(hoehe: 150), accuracy: 0.01)
-        }
-        XCTAssertNil(Depotflaeche.bezahlt(papier("D", wert: 5, bezahlt: 0), ohne: []), "ein Kaufpreis von 0 ist keiner")
+    /// Die Fläche jeder Kachel ist ihr Anteil am Wert heute, zusammen füllen sie das Bild, und keine liegt auf einer anderen.
+    func testKachelnSindDieAnteile() {
+        let f = depot([10_914, 6534, 5527.5, 2213, 2192])
+        XCTAssertEqual(f.teile.reduce(0) { $0 + $1.anteil }, 100, accuracy: 0.001)
+        for bild in Self.bilder { for streckung in [1, 1.6, 2.6] as [CGFloat] {
+            let kacheln = f.kacheln(bild, streckung: streckung)
+            XCTAssertEqual(kacheln.map(\.id), [0, 1, 2, 3, 4])
+            XCTAssertEqual(kacheln.first?.feld.origin, .zero, "die größte links oben")
+            for (teil, k) in zip(f.teile, kacheln) {
+                XCTAssertTrue(k.feld.minX >= 0 && k.feld.minY >= 0 && k.feld.maxX <= bild.width + 0.01 && k.feld.maxY <= bild.height + 0.01, "\(bild) \(k)")
+                // Die Fugen nehmen jeder Kachel einen Rand von 1,5.
+                let soll: CGFloat = bild.width * bild.height * CGFloat(teil.anteil) / 100
+                let mitRand: CGFloat = (k.feld.width + Depotflaeche.fuge) * (k.feld.height + Depotflaeche.fuge)
+                XCTAssertLessThanOrEqual(k.feld.width * k.feld.height, soll + 0.5)
+                XCTAssertGreaterThanOrEqual(mitRand, soll - 0.5)
+            }
+            for (i, a) in kacheln.enumerated() { for b in kacheln.dropFirst(i + 1) { XCTAssertFalse(a.feld.insetBy(dx: 0.5, dy: 0.5).intersects(b.feld), "\(bild)") } }
+        } }
     }
 
     func testAbDerSechstenPositionEinRest() {
-        let zwoelf: [PositionsDaten] = (0..<12).map { papier("P\($0)", wert: Double(1200 - $0 * 90), bezahlt: 500) }
-        let f = Depotflaeche(zwoelf, namen: [:], rest: "7 weitere")
-        XCTAssertEqual(f.saeulen.map(\.id), [0, 1, 2, 3, 4, 5])
-        XCTAssertEqual(f.saeulen.last?.name, "7 weitere")
-        XCTAssertEqual(f.saeulen.last?.bezahlt, 3500)
-        XCTAssertEqual(f.saeulen.reduce(0) { $0 + $1.wert }, zwoelf.reduce(0) { $0 + $1.wert }, accuracy: 0.001)
-        // Fehlt im Rest ein Kaufpreis, behauptet der Rest nichts.
-        var luecke = zwoelf
-        luecke[8].einstandBekannt = false
-        XCTAssertEqual(Depotflaeche(luecke, namen: [:]).saeulen.last?.lage, .ohneKaufpreis)
+        let werte: [Double] = (0..<12).map { Double(1200 - $0 * 90) }
+        let f = depot(werte)
+        XCTAssertEqual(f.teile.map(\.id), [0, 1, 2, 3, 4, 5])
+        XCTAssertEqual(f.teile.last?.name, "7 weitere")
+        XCTAssertEqual(f.teile.reduce(0) { $0 + $1.wert }, werte.reduce(0, +), accuracy: 0.001)
     }
 
     func testEineEinzelnePosition() {
-        XCTAssertFalse(Depotflaeche([], namen: [:]).lohnt)
-        XCTAssertFalse(Depotflaeche([papier("A", wert: 630.5, bezahlt: 632)], namen: [:]).lohnt, "gleich nach dem Kauf: nur die Gebühr")
-        XCTAssertFalse(Depotflaeche([papier("A", wert: 630, bezahlt: nil)], namen: [:]).lohnt)
-        XCTAssertTrue(Depotflaeche([papier("A", wert: 700, bezahlt: 632)], namen: [:]).lohnt)
-        XCTAssertFalse(Depotflaeche([papier("A", wert: 0, bezahlt: 632)], namen: [:]).lohnt, "ohne Kurs keine Fläche")
-        XCTAssertTrue(Depotflaeche([], namen: [:]).felder(breite: 300, hoehe: 100).isEmpty)
+        XCTAssertFalse(depot([]).lohnt)
+        XCTAssertFalse(depot([700]).lohnt, "eine Kachel sagt nichts")
+        XCTAssertFalse(depot([700, 0]).lohnt, "ohne Kurs keine Kachel")
+        XCTAssertTrue(depot([700, 300]).lohnt)
+        XCTAssertTrue(depot([]).kacheln(CGSize(width: 300, height: 100)).isEmpty)
+        XCTAssertNil(Depotflaeche.bezahlt(papier("D", wert: 5, bezahlt: 0), ohne: []), "ein Kaufpreis von 0 ist keiner")
+        XCTAssertNil(Depotflaeche.bezahlt(papier("C", wert: 5, bezahlt: 4), ohne: ["C"]), "ein Kaufbeleg fehlt")
     }
 
-    /// Jede Säule hat eine eigene Nummer, auch wenn sie nur ein Strich ist: Keine zwei berühren sich, alle bleiben im Bild.
-    func testNummernUnterJederSaeule() {
-        let winzig: [PositionsDaten] = [papier("A", wert: 90_000, bezahlt: 80_000)] + (1..<9).map { papier("P\($0)", wert: Double(90 - $0), bezahlt: 50) }
-        let f = Depotflaeche(winzig, namen: [:], rest: "4 weitere")
-        let felder = f.felder(breite: 280, hoehe: 112)
-        let mitten = Depotflaeche.nummernLagen(felder, breite: 280)
-        XCTAssertEqual(mitten.count, 6)
-        for (a, b) in zip(mitten, mitten.dropFirst()) { XCTAssertGreaterThanOrEqual(b - a, Depotflaeche.nummernBreite - 0.001) }
-        XCTAssertLessThanOrEqual(mitten.last ?? 999, 280 - Depotflaeche.nummernBreite / 2 + 0.001)
-        XCTAssertGreaterThanOrEqual(mitten.first ?? -1, Depotflaeche.nummernBreite / 2)
-        XCTAssertEqual((0...5).map { Depotflaeche.nummer($0) }, ["1", "2", "3", "4", "5", "+"])
-        XCTAssertTrue(Depotflaeche.nummernLagen([], breite: 280).isEmpty)
-        // Breite Säulen: genau in der Mitte.
-        let breit = Depotflaeche([papier("A", wert: 600, bezahlt: 500), papier("B", wert: 500, bezahlt: 500)], namen: [:]).felder(breite: 303, hoehe: 112)
-        XCTAssertEqual(Depotflaeche.nummernLagen(breit, breite: 303), breit.map(\.grund.midX))
+    /// Jede Kachel trägt ihren Namen, ganz und lesbar, auf jedem iPhone, auch mit dem gemeinsamen Rest.
+    @MainActor
+    func testJedeKachelTraegtIhrenNamen() {
+        let namen = ["Vanguard FTSE All-World", "iShares Core MSCI World", "Allianz SE", "Siemens AG", "Münchener Rück AG"]
+        let fuenf = depot([10_914, 6534, 5527.5, 2213, 2192], namen: namen)
+        let viele = depot([10_914, 6534, 5527.5, 2213, 2192, 2100, 1400, 1100, 900, 700, 600, 368.6], namen: namen)
+        for bild in Self.bilder where bild.width > 300 {
+            for (f, anzahl) in [(fuenf, 5), (viele, 6)] {
+                let plan = Kachelplan.bester(f, bild)
+                XCTAssertEqual(plan.schriften.count, anzahl, "\(bild) \(plan.schriften)")
+                for schrift in plan.schriften.values { XCTAssertGreaterThanOrEqual(schrift.punkt, 11) }
+            }
+        }
+        XCTAssertNil(Kachelschrift.passend("Vanguard FTSE All-World", CGSize(width: 30, height: 90)), "lieber nichts als ein halbes Wort")
+        XCTAssertNil(Kachelschrift.passend("", CGSize(width: 120, height: 90)))
+        XCTAssertEqual(Kachelschrift.passend("Vanguard FTSE All-World", CGSize(width: 90, height: 44))?.text, "Vanguard")
+    }
+
+    /// Auch die kleinste Position ist zu sehen und mit dem Finger zu treffen.
+    func testKleineKachelnSindZuTreffen() {
+        let kacheln = depot([90_000, 9000, 20]).kacheln(CGSize(width: 335, height: 150))
+        XCTAssertEqual(kacheln.count, 3)
+        for k in kacheln {
+            XCTAssertGreaterThan(min(k.feld.width, k.feld.height), 14)
+            XCTAssertEqual(Depotflaeche.treffer(kacheln, CGPoint(x: k.feld.midX, y: k.feld.midY)), k.id)
+        }
+        XCTAssertNil(Depotflaeche.treffer([], .zero))
+    }
+
+    /// Der erste Ausschnitt endet unter einer ganzen Zeile; das Bild wird dafür nur höher, nie niedriger.
+    func testKeineZeileHalbUeberDerLeiste() {
+        var lage = Kantenlage(oben: 100, unten: 340, grundhoehe: 240, zeilen: [400, 450, 500, 550])
+        XCTAssertEqual(lage.zugabe(ausschnitt: 480), 30, "endet unter der zweiten Zeile")
+        XCTAssertEqual(lage.zugabe(ausschnitt: 550), 0, "passt ganz")
+        XCTAssertEqual(lage.zugabe(ausschnitt: 380), 0, "keine Zeile passt")
+        // Dasselbe Ergebnis, wenn das Bild schon höher gezeichnet ist: Es schaukelt nicht.
+        lage.unten += 30
+        lage.zeilen = lage.zeilen.map { $0 + 30 }
+        XCTAssertEqual(lage.zugabe(ausschnitt: 480), 30)
+        XCTAssertEqual(Kantenlage(zeilen: [400, 900]).zugabe(ausschnitt: 480), 0, "Seite ohne Bild")
+    }
+
+    /// Über jeder Säule steht ihr Betrag, und keine zwei berühren sich.
+    @MainActor
+    func testBetraegeUeberDenSaeulen() {
+        XCTAssertEqual(JahresSaeulen.wort(0.3, groesster: 200), "< 1")
+        XCTAssertTrue(JahresSaeulen.wort(16.8, groesster: 365.4).contains("17"))
+        for breite in [280, 335, 362] as [CGFloat] {
+            let mitten: [CGFloat] = (0..<12).map { breite / 12 * (CGFloat($0) + 0.5) }
+            let worte: [String] = Array(repeating: JahresSaeulen.wort(88, groesster: 88), count: 12)
+            let punkt: CGFloat = JahresSaeulen.schrift(worte, mitten: mitten, breite: breite)
+            XCTAssertGreaterThanOrEqual(punkt, 9)
+            XCTAssertLessThanOrEqual(JahresSaeulen.weite(worte[0], punkt), breite / 12 + 2, "\(breite)")
+        }
     }
 
     /// Erträge je Monat: wahre Verhältnisse auch neben einem Ausreißer, und der Betrag über der höchsten Säule bleibt im Bild.
@@ -112,39 +135,6 @@ final class FlaechenTests: XCTestCase {
         XCTAssertEqual(JahresSaeulen.betragLinks(mitte: 14, weite: 60, breite: 335), 0)
         XCTAssertEqual(JahresSaeulen.betragLinks(mitte: 180, weite: 60, breite: 335), 150)
         XCTAssertEqual(JahresSaeulen.betragLinks(mitte: 321, weite: 60, breite: 335), 275)
-    }
-
-    /// Verborgene Beträge: alle gleich hoch, kein Mehr, kein Fehlen, keine Kaufpreise in der Breite.
-    func testVerborgeneBetraegeVerratenNichts() {
-        let a = Depotflaeche([papier("A", wert: 600, bezahlt: 100), papier("B", wert: 300, bezahlt: 900)], namen: [:])
-        let b = Depotflaeche([papier("A", wert: 6000, bezahlt: 5000), papier("B", wert: 3000, bezahlt: nil)], namen: [:])
-        let felder = a.felder(breite: 303, hoehe: 150, verborgen: true)
-        XCTAssertEqual(felder, b.felder(breite: 303, hoehe: 150, verborgen: true), "nur der Anteil zählt")
-        for feld in felder {
-            XCTAssertEqual(feld.grund.height, 150)
-            XCTAssertNil(feld.mehr)
-            XCTAssertNil(feld.fehlt)
-        }
-        XCTAssertEqual(felder[0].grund.width, 200, accuracy: 0.01)
-    }
-
-    /// Jede Säule ist zu sehen und mit dem Finger zu treffen, auch die kleinste.
-    func testSchmaleSaeulenSindZuTreffen() throws {
-        let f = Depotflaeche([papier("A", wert: 90_000, bezahlt: 80_000), papier("B", wert: 200, bezahlt: 200), papier("C", wert: 9000, bezahlt: 9000)], namen: [:])
-        let felder = f.felder(breite: 300, hoehe: 150)
-        XCTAssertGreaterThan(try XCTUnwrap(felder.map(\.grund.width).min()), 3)
-        for feld in felder { XCTAssertEqual(Depotflaeche.treffer(felder, x: feld.grund.midX), feld.id) }
-        XCTAssertEqual(Depotflaeche.treffer(felder, x: felder[1].grund.midX - 10), 1, "knapp daneben zählt noch")
-        XCTAssertEqual(Depotflaeche.treffer(felder, x: 5), 0)
-        XCTAssertEqual(Depotflaeche.treffer(felder, x: 340), 2, "rechts neben der letzten Säule")
-        XCTAssertNil(Depotflaeche.treffer([], x: 5))
-    }
-
-    @MainActor
-    func testKurzesWortNurWoEsPasst() {
-        XCTAssertEqual(Flaechenblatt.kurzwort("Vanguard FTSE All-World", breite: 120), "Vanguard")
-        XCTAssertNil(Flaechenblatt.kurzwort("Vanguard FTSE All-World", breite: 30))
-        XCTAssertNil(Flaechenblatt.kurzwort("", breite: 120))
     }
 
     func testAlterStand() throws {

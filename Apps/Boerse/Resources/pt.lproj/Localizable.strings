@@ -512,15 +512,8 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "flaeche.alter" = "há %@ dias";
-"flaeche.bezahlt" = "pago";
-"flaeche.wert" = "Largura: montante pago.";
-"flaeche.mehr" = "Azul claro: hoje vale mais.";
-"flaeche.weniger" = "Tracejado: falta até ao preço de compra.";
-"flaeche.ohne" = "Riscado: falta o preço de compra.";
 "flaeche.ohne.kurz" = "Falta o preço de compra";
-"flaeche.verborgen" = "Largura: parte do valor da carteira.";
-"flaeche.gewaehlt" = "%1$@: valor %2$@, pago %3$@";
-"flaeche.gewaehlt.ohne" = "%1$@: valor %2$@, falta o preço de compra";
+"flaeche.anteile" = "Parte do valor da carteira";
 "flaeche.neuer" = "Adicionar um extrato mais recente";
 "flaeche.hinweis" = "Apenas os seus próprios números, não uma recomendação.";
 "capture.camera.failed" = "Não é possível abrir a câmara. Permita o acesso nas Definições do iPhone ou escolha abaixo uma foto ou um PDF.";

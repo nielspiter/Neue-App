@@ -161,6 +161,7 @@ struct AusschuettungenView: View {
                 GutschriftZeile(tag: eintrag.element.datum.tagMonat, name: namen[eintrag.element.isin.uppercased()] ?? eintrag.element.isin,
                                 betrag: Rechner.netto(eintrag.element).geld)
                     .herkunftAntippbar { zeige(eintrag.element) }
+                    .zeilenkante()
             }
             if daten.anzahl > 0 { Linie() }
         }
@@ -212,6 +213,7 @@ struct AusschuettungenView: View {
             .frame(maxWidth: .infinity, minHeight: 51, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+        .zeilenkante()
     }
 
     @ViewBuilder

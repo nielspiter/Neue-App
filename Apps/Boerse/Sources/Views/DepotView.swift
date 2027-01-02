@@ -144,6 +144,7 @@ struct DepotView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .nebenbei()
                     .padding(.top, 14)
+                    .zeilenkante()
             } else {
                 VStack(spacing: 16) {
                     if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
@@ -594,6 +595,7 @@ struct DepotView: View {
             .accessibilityHint(T("slips.hint"))
             .accessibilityIdentifier("belege")
             .padding(.top, 7)
+            .zeilenkante()
             // Mit einer einzigen Position gibt es nichts zu verteilen; Gebühren und Steuern aus Plus bleiben erreichbar.
             if positionen.count > 1 || mitPlus {
                 NavigationLink { AuswertungView() } label: {
@@ -602,6 +604,7 @@ struct DepotView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("auswertung")
+                .zeilenkante()
             }
             steuerZeile
             verkauft
@@ -641,6 +644,7 @@ struct DepotView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("steuer")
+            .zeilenkante()
         }
     }
 
@@ -657,12 +661,13 @@ struct DepotView: View {
     private var verkauft: some View {
         let anzahl = Rechner.verkaeufe(buchungsDaten).count
         if anzahl > 0 {
-            NavigationLink { VerkaufteView() } label: { DepotZeile(titel: T("sold.open", String(anzahl))) }.buttonStyle(.plain)
+            NavigationLink { VerkaufteView() } label: { DepotZeile(titel: T("sold.open", String(anzahl))) }.buttonStyle(.plain).zeilenkante()
         }
         let weitere = WeitereBuchungenView.liste(positionen: positionen, buchungen: buchungen).count
         if weitere > 0 {
             NavigationLink { WeitereBuchungenView() } label: { DepotZeile(titel: T("other.open", String(weitere))) }.buttonStyle(.plain)
                 .accessibilityIdentifier("weitereBuchungen")
+                .zeilenkante()
         }
     }
 

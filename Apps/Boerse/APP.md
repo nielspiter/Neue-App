@@ -61,10 +61,11 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 - Position: kein Band mehr von der Stückzahl zur Summe, nur die Summenzeile ist hinterlegt. „Was ist das?“ steht immer ganz da.
 
 ## Neue Gestaltung des Depots (nur zum Testen)
-- `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Säule, Breite = bezahltes Geld, Höhe = heutiger Wert gegenüber dem Kaufpreis, die Fläche ist also der Wert heute. Linie „bezahlt“; hellblau darüber, gestrichelt darunter. Kein Rot und Grün, keine Prognose. Rechnung rein in `Depotflaeche`.
-- Tipp auf eine Säule hebt ihre Zeile hervor und nennt sie unter dem Diagramm; unter jeder Säule steht dieselbe Nummer wie vor ihrer Zeile (`Nummernmarke`), auf breiten zusätzlich das erste Wort. Ab der sechsten Position ein gemeinsamer Rest mit „+“. Auf niedrigen iPhones enger, damit „9 Belege …“ ganz über der Menüleiste steht.
-- Erträge (`JahresSaeulen`): zwölf Säulen im selben Maßstab ohne Mindesthöhe, nur der stärkste Monat trägt seine Summe; die Beträge stehen bei den Gutschriften darunter. Nach dem Vorjahr Mögliches gestrichelt, mit Monat und Betrag darunter.
-- Ohne Kaufpreis (Depotauszug, fehlender Kaufbeleg): schraffiert, „Kaufpreis fehlt“, nie ein Gewinn. Beträge verborgen: alle Säulen gleich hoch, Breite nur Anteil am Depotwert, keine Linie.
+- `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Kachel, Fläche = Anteil am Wert heute, darauf Name und Prozent. Das Bild sagt nur das; der Unterschied zum Kaufpreis steht als Zahl darüber. Keine Erklärung darunter. Verloren haben (2.1.2027) und kommen nicht wieder: Säulen mit „Breite = bezahlt, Hellblau = mehr wert“, Nummern statt Namen, Abblenden der übrigen beim Antippen.
+- Tipp auf eine Kachel umrandet sie und hebt ihre Zeile hervor; die Farbmarke vor der Zeile hat die Farbe der Kachel. `Kachelplan` wählt die Anordnung, bei der die meisten Namen ganz passen. Ab der sechsten Position ein gemeinsamer grauer Rest mit seiner Summe. Anteile unter 3 % sind etwas größer gezeichnet, damit man sie trifft; die Zahl stimmt.
+- Nichts halb über der Menüleiste (`Kantenlage`): Das Bild auf Depot und Erträge wächst, bis der erste Ausschnitt unter einer ganzen Zeile endet. Neue Zeilen dort brauchen `.zeilenkante()`.
+- Erträge (`JahresSaeulen`): zwölf Säulen im selben Maßstab ohne Mindesthöhe, über jeder der Betrag in ganzen Euro. Nach dem Vorjahr Mögliches gestrichelt, mit Monat und Betrag darunter.
+- Ohne Kaufpreis (Depotauszug, fehlender Kaufbeleg): „Kaufpreis fehlt“ in der Zeile, nie ein Gewinn. Beträge verborgen: dieselben Kacheln, nur mit Anteilen.
 - Stand älter als 60 Tage (`Depotflaeche.altAb`): Datum und Alter in Magenta, dazu „Neueren Depotauszug erfassen“.
-- Eine Position ohne Änderung seit dem Kauf: kein Diagramm. Leeres Depot: wie bisher.
+- Eine einzige Position: kein Bild. Leeres Depot: wie bisher.
 - Umschalten: Ich, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

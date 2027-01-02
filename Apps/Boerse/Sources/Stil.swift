@@ -336,10 +336,11 @@ struct HauptSeite<Zusatz: View, Inhalt: View>: View {
         VStack(spacing: 0) {
             SeitenKopf(titel, summe: summe) { zusatz }
             ScrollView {
-                inhalt.merktRollen($gerollt)
+                inhalt.merktRollen($gerollt).kantenraum()
             }
             .coordinateSpace(name: Rollraum.name)
             .fotoUnten()
+            .fuelltBisKante()
             .overlay(alignment: .top) { if gerollt { Linie().allowsHitTesting(false) } }
         }
     }

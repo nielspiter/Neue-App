@@ -512,15 +512,8 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "flaeche.alter" = "il y a %@ jours";
-"flaeche.bezahlt" = "payé";
-"flaeche.wert" = "Largeur : montant payé.";
-"flaeche.mehr" = "Bleu clair : vaut plus aujourd’hui.";
-"flaeche.weniger" = "Pointillé : manque jusqu’au prix d’achat.";
-"flaeche.ohne" = "Hachuré : prix d’achat manquant.";
 "flaeche.ohne.kurz" = "Prix d’achat manquant";
-"flaeche.verborgen" = "Largeur : part de la valeur du portefeuille.";
-"flaeche.gewaehlt" = "%1$@ : valeur %2$@, payé %3$@";
-"flaeche.gewaehlt.ohne" = "%1$@ : valeur %2$@, prix d’achat manquant";
+"flaeche.anteile" = "Part de la valeur du portefeuille";
 "flaeche.neuer" = "Ajouter un relevé plus récent";
 "flaeche.hinweis" = "Uniquement vos propres chiffres, pas une recommandation.";
 "capture.camera.failed" = "L’appareil photo ne s’ouvre pas. Autorisez-le dans les Réglages de l’iPhone ou choisissez une photo ou un PDF ci-dessous.";
