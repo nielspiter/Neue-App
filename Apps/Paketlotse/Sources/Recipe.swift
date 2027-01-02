@@ -90,6 +90,8 @@ enum Palette {
     static let wand = dynamic(0x8FAAD0, 0x33497A)
     static let kante = dynamic(0x34507E, 0xD6E4FF)
     static let band = dynamic(0xFF6A4D, 0xFF6A4D)
+    /// Neue Gestaltung: Band einer Frist, die nicht eilt. Koralle heißt dort: höchstens zwei Tage.
+    static let bandRuhig = dynamic(0x2F56A6, 0xA9C8FC)
     static let bandVorn = dynamic(0xF0552F, 0xE8512F)
     static let etikett = dynamic(0xFFFFFF, 0xFFFFFF)
     static let etikettStrich = dynamic(0x93A6C3, 0x4F6FAB)

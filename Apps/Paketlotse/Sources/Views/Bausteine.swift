@@ -769,21 +769,29 @@ struct TabSeite<Inhalt: View>: View {
     }
 }
 
-/// Untere Leiste: drei Wörter und das Plus, auf allen Reitern an derselben Stelle. Das Plus legt an, was zum Reiter passt.
+/// Untere Leiste: drei Wörter und das Plus (neue Gestaltung: mit Zeichen, der gewählte Reiter auf blauer Fläche), auf allen Reitern an derselben Stelle. Das Plus legt an, was zum Reiter passt.
 struct Leiste: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Query private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
 
     var body: some View {
         HStack(spacing: 0) {
-            reiter(.shipments, "tab.shipments")
-            Spacer(minLength: 4)
-            reiter(.pickup, "tab.pickup")
-            Spacer(minLength: 4)
-            reiter(.returns, "tab.returns")
-            Spacer(minLength: 4)
+            if LookVariant.shown(gestaltung) == .bold {
+                zeichenReiter(.shipments, "tab.shipments", "shippingbox")
+                zeichenReiter(.pickup, "tab.pickup", "mappin.and.ellipse")
+                zeichenReiter(.returns, "tab.returns", "arrow.uturn.backward")
+                Spacer().frame(width: 12)
+            } else {
+                reiter(.shipments, "tab.shipments")
+                Spacer(minLength: 4)
+                reiter(.pickup, "tab.pickup")
+                Spacer(minLength: 4)
+                reiter(.returns, "tab.returns")
+                Spacer(minLength: 4)
+            }
             Button {
                 Haptics.tap()
                 nav.anlegen(shipments: shipments, returns: returns, plus: core.purchases.hasAccess)
@@ -804,6 +812,30 @@ struct Leiste: View {
         .background(Palette.grund.ignoresSafeArea(edges: .bottom))
         // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
         .dynamicTypeSize(.large)
+    }
+
+    /// Zeichen über dem Wort, alle drei gleich breit. Die Wahl zeigt sich dreifach: blaue Fläche, kräftige Schrift, dunkle Farbe.
+    private func zeichenReiter(_ tab: AppNav.Tab, _ key: String, _ zeichen: String) -> some View {
+        let an: Bool = nav.tab == tab
+        let farbe: Color = an ? Palette.text : Palette.neben
+        return Button {
+            if !an { Haptics.tick() }
+            nav.waehle(tab)
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: zeichen).font(.system(size: 18, weight: an ? .semibold : .regular))
+                    .frame(width: 58, height: 30)
+                    .background(an ? StapelFarbe.abholung.vorn : Color.clear, in: Capsule())
+                Text(T(key)).font(.system(size: 13, weight: an ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(farbe)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T(key))
+        .accessibilityShowsLargeContentViewer { Label(T(key), systemImage: zeichen) }
+        .accessibilityAddTraits(an ? [.isSelected] : [])
     }
 
     private func reiter(_ tab: AppNav.Tab, _ key: String) -> some View {

@@ -43,10 +43,11 @@ struct StapelMass {
     /// Schichten unter dem großen Paket, die ohne Rollen noch Platz haben.
     var plaetze: Int { niedrig ? 3 : 4 }
 
-    /// Höhe des großen Pakets, solange höchstens zwei Schichten darunter liegen. Jede weitere nimmt sich ihren Platz davon.
+    /// Mindesthöhe des großen Pakets: gerade so viel, dass unter dem Klebeband kein leeres Feld bleibt. Ab drei Schichten darunter entscheidet
+    /// allein der Inhalt.
     func vorn(mitKnopf: Bool, darunter: Int) -> CGFloat {
         guard !gross else { return 0 }
-        let voll: CGFloat = niedrig ? 242 : 326
+        let voll: CGFloat = niedrig ? 196 : 244
         let ohneKnopf: CGFloat = mitKnopf ? 0 : knopf + 16
         return max(0, voll - ohneKnopf - zeile * CGFloat(max(0, darunter - 2)))
     }
@@ -56,7 +57,7 @@ struct StapelMass {
     /// So weit hängt das Klebeband vorn herunter.
     func bandHoch(kurz: Bool) -> CGFloat {
         if gross { return 20 }
-        return kurz ? (niedrig ? 28 : 42) : (niedrig ? 52 : 76)
+        return kurz ? (niedrig ? 28 : 42) : (niedrig ? 34 : 52)
     }
 }
 
@@ -314,19 +315,19 @@ struct StapelStart: View {
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("add.title"), action: anlegen).buttonStyle(StapelKnopfStil()).accessibilityIdentifier("addFirst")
         }
-        .modifier(GrossesPaket(farbe: .zeile, mass: mass, band: nil, hoehe: mass.vorn(mitKnopf: true, darunter: 0)))
+        .modifier(GrossesPaket(farbe: .zeile, mass: mass, band: nil, hoehe: 0))
     }
 
     /// Name, rechts wie viele Tage bleiben, darunter das Klebeband. Code, Ort und letzter Tag stehen einen Tipp weiter.
     private func naechsteAbholung(_ s: Shipment) -> some View {
         let rest = FristZeile.make(s.pickupDeadline, now: nav.heute)?.stark ?? ""
-        let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute)
+        let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute)?.verbleibend
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 SchichtZeile(name: T("start.pickup", s.displayTitle), rechts: rest.isEmpty ? nil : Lage(text: rest), stark: true, mass: mass)
                 abholHinweis(s, mitOrt: band == nil)
                 if let band {
-                    StapelBand(band: band, farbe: .abholung, mass: mass, mitTagen: false).padding(.top, mass.niedrig ? 8 : 12)
+                    StapelBand(band: band, knapp: Frist(s.pickupDeadline, now: nav.heute).knapp, farbe: .abholung, mass: mass, mitTagen: !mass.gross).padding(.top, mass.niedrig ? 8 : 12)
                 }
             }
             .padding(.vertical, mass.niedrig ? 11 : 16)
@@ -605,18 +606,19 @@ private struct AbholOben: View {
 
     @ViewBuilder
     private var frist: some View {
-        let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute)
+        let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute)?.verbleibend
+        let stand = Frist(sendung.pickupDeadline, now: nav.heute)
         let zeile = sendung.stapelFrist(oben: true, now: nav.heute)
-        if let band, band.tage.count == 1, let zeile, !mass.gross {
+        if let band, stand == .letzterTag, let zeile, !mass.gross {
             // Letzter Tag: ein Stück Band, daneben der Tag.
             HStack(spacing: 12) {
-                StapelBand(band: band, farbe: .oben, mass: mass, riss: riss, mitTagen: false).fixedSize(horizontal: true, vertical: false)
+                StapelBand(band: band, knapp: true, farbe: .oben, mass: mass, riss: riss, mitTagen: false).fixedSize(horizontal: true, vertical: false)
                 StapelFristText(zeile: zeile)
             }
         } else {
             if let zeile { StapelFristText(zeile: zeile) }
             if let band {
-                StapelBand(band: band, farbe: .oben, mass: mass, riss: riss, mitTagen: !mass.gross).padding(.top, mass.niedrig ? 2 : 4)
+                StapelBand(band: band, knapp: stand.knapp, farbe: .oben, mass: mass, riss: riss, mitTagen: !mass.gross).padding(.top, mass.niedrig ? 2 : 4)
             }
         }
     }
@@ -632,9 +634,11 @@ private struct StapelFristText: View {
     }
 }
 
-/// Klebeband: ein Stück je Abholtag, heute links abgerissen, darunter die Wochentage. VoiceOver liest die Tage aus der Zeile daneben.
+/// Klebeband: ein Stück je Tag, der nach heute noch bleibt, so viele wie im Satz daneben, darunter die Wochentage. Ruhig blau, erst bei
+/// höchstens zwei Tagen in der Farbe des Pakets darüber. VoiceOver liest die Tage aus der Zeile daneben.
 private struct StapelBand: View {
     let band: FristBand
+    let knapp: Bool
     /// Das Paket darunter scheint zwischen den Stücken durch.
     let farbe: StapelFarbe
     let mass: StapelMass
@@ -644,7 +648,8 @@ private struct StapelBand: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Klebeband(felder: einzeln ? 1 : band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: mass.niedrig ? 14 : 18, fuge: farbe.vorn)
+            Klebeband(felder: einzeln ? 1 : band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: mass.niedrig ? 14 : 18, fuge: farbe.vorn,
+                      farbe: knapp ? Palette.band : Palette.bandRuhig)
                 .frame(width: einzeln ? band.feldBreite(in: mass.inhalt) : nil)
             if mitTagen { tage }
         }
@@ -652,7 +657,7 @@ private struct StapelBand: View {
         .accessibilityHidden(true)
     }
 
-    /// Nur noch heute: ein Stück, so breit wie sonst ein Tag.
+    /// Nur noch ein Tag: ein Stück, so breit wie sonst ein Tag.
     private var einzeln: Bool { band.tage.count == 1 }
 
     private var tage: some View {

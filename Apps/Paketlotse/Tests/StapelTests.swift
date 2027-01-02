@@ -151,6 +151,27 @@ final class StapelTests: XCTestCase {
         XCTAssertNil(abholung("Jacke", frist: nil).stapelEile())
     }
 
+    /// „noch 6 Tage“ hat sechs Felder: morgen bis zum letzten Abholtag. Am letzten Tag bleibt er allein stehen.
+    func testTapeShowsAsManyDaysAsTheText() throws {
+        for tage in 1...13 {
+            let band = try XCTUnwrap(FristBand.make(bis: day(tage))).verbleibend
+            XCTAssertEqual(band.tage.count, tage)
+            XCTAssertEqual(Frist(day(tage)), .laeuft(tage))
+            XCTAssertTrue(Calendar.current.isDate(try XCTUnwrap(band.tage.first), inSameDayAs: day(1)))
+            XCTAssertTrue(Calendar.current.isDate(try XCTUnwrap(band.tage.last), inSameDayAs: day(tage)))
+        }
+        let heute = try XCTUnwrap(FristBand.make(bis: day(0))).verbleibend
+        XCTAssertEqual(heute.tage.count, 1)
+        XCTAssertEqual(Frist(day(0)), .letzterTag)
+    }
+
+    /// Alarmfarbe erst bei höchstens zwei Tagen.
+    func testAlarmColourOnlyWhenItHurries() {
+        XCTAssertFalse(Frist(day(6)).knapp)
+        XCTAssertFalse(Frist(day(3)).knapp)
+        for tage in 0...2 { XCTAssertTrue(Frist(day(tage)).knapp, "\(tage)") }
+    }
+
     func testTopLineNamesStateAndCarrier() {
         XCTAssertEqual(sendung("Schuhe", .outForDelivery).stapelStand(), "mit UPS")
         XCTAssertEqual(sendung("", .outForDelivery).stapelStand(), "", "ohne Namen heißt das Paket schon wie der Dienst")

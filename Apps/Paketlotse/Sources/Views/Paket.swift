@@ -459,15 +459,16 @@ struct Klebeband: View {
     var hoehe: CGFloat = 16
     /// Farbe zwischen den Feldern: der Grund, auf dem das Band klebt.
     var fuge: Color = Palette.grund
+    var farbe: Color = Palette.band
 
     var body: some View {
         let voll = min(felder, belegt)
         let versatz: CGFloat = gestern == true ? 1 : 0
         ZStack {
-            BandStueck(felder: felder, von: 0, bis: voll, gezackt: true, ende: true, versatz: versatz, riss: riss).fill(Palette.band)
+            BandStueck(felder: felder, von: 0, bis: voll, gezackt: true, ende: true, versatz: versatz, riss: riss).fill(farbe)
             BandTrennung(felder: felder, bis: voll, versatz: versatz).fill(fuge)
             if let gestern {
-                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
+                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(farbe)
                     .modifier(Abriss(ab: !gestern))
             }
         }
@@ -497,13 +498,18 @@ struct FristGross: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query private var shipments: [Shipment]
+    @AppStorage(LookVariant.storageKey) private var gestaltung = LookVariant.classic.rawValue
 
     var body: some View {
-        if let band = FristBand.make(bis: bis, now: nav.heute) {
+        if let ganz = FristBand.make(bis: bis, now: nav.heute) {
+            // Neue Gestaltung: dieselbe Zählweise und Farbe wie auf dem Start.
+            let neu: Bool = LookVariant.shown(gestaltung) == .bold
+            let band: FristBand = neu ? ganz.verbleibend : ganz
+            let farbe: Color = neu && !Frist(bis, now: nav.heute).knapp ? Palette.bandRuhig : Palette.band
             if stufe.isAccessibilitySize {
-                Klebeband(felder: band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: 20).frame(maxWidth: band.breiteste)
+                Klebeband(felder: band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: 20, farbe: farbe).frame(maxWidth: band.breiteste)
             } else {
-                FristBandAnsicht(band: band, riss: ruhig ? 0 : riss, neuerTag: neuerTag)
+                FristBandAnsicht(band: band, riss: ruhig ? 0 : riss, neuerTag: neuerTag, farbe: farbe)
                     .onAppear(perform: merke)
                     .id(band.tage.first)
             }
@@ -530,18 +536,20 @@ struct FristGross: View {
 struct FristBandAnsicht: View {
     let band: FristBand
     let riss: CGFloat
+    let farbe: Color
     @State private var gestern: Bool?
 
     /// `neuerTag`: seit gestern zum ersten Mal zu sehen, das Feld von gestern reißt jetzt ab.
-    init(band: FristBand, riss: CGFloat = 0, neuerTag: Bool = false) {
+    init(band: FristBand, riss: CGFloat = 0, neuerTag: Bool = false, farbe: Color = Palette.band) {
         self.band = band
+        self.farbe = farbe
         self.riss = riss
         _gestern = State(initialValue: neuerTag ? true : nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Mass.eng) {
-            Klebeband(felder: band.plaetze, belegt: band.tage.count, riss: riss, gestern: gestern)
+            Klebeband(felder: band.plaetze, belegt: band.tage.count, riss: riss, gestern: gestern, farbe: farbe)
             HStack(spacing: 0) {
                 if band.jederTagBeschriftet {
                     ForEach(Array(band.tage.enumerated()), id: \.offset) { i, tag in

@@ -42,6 +42,9 @@ struct FristBand: Equatable {
     var plaetze: Int { max(7, tage.count) }
     var breiteste: CGFloat { tage.count <= 7 ? 7 * Self.feldHoechstens : .infinity }
 
+    /// Neue Gestaltung: nur die Tage, die nach heute noch bleiben, also so viele Felder, wie „noch 6 Tage“ sagt. Am letzten Tag steht er allein.
+    var verbleibend: FristBand { tage.count > 1 ? FristBand(tage: Array(tage.dropFirst())) : self }
+
     /// So lang ist ein Tag in einer Zeile dieser Breite.
     func feldBreite(in breite: CGFloat) -> CGFloat { min(breite, breiteste) / CGFloat(plaetze) }
 
