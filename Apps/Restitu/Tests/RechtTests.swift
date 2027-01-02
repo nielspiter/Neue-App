@@ -654,7 +654,7 @@ final class RechtTests: XCTestCase {
         let c = completeCase(.flight)
         c.markSent(local(2026, 11, 29))
         try inLanguage("de") {
-            func line(_ month: Int, _ day: Int, past: DayPlan.Past = .front, saysToday: Bool = true) throws -> String {
+            @MainActor func line(_ month: Int, _ day: Int, past: DayPlan.Past = .front, saysToday: Bool = true) throws -> String {
                 try XCTUnwrap(DeadlineSpan(file: c, now: local(month == 1 ? 2027 : 2026, month, day)))
                     .caption(past: past, saysToday: saysToday).replacingOccurrences(of: "\u{00A0}", with: " ")
             }
