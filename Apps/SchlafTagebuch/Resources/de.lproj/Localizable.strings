@@ -320,6 +320,7 @@
 "trend.bedtime" = "Zubettgehzeit";
 "trend.compare" = "Ihre Abende im Vergleich";
 "trend.compare.empty" = "Für einen Vergleich braucht es je mindestens zwei Nächte mit und ohne Notiz.";
+"trend.compare.first" = "Der deutlichste Unterschied aus Ihren Nächten. Weitere, etwa zu Kaffee oder Sport, zeigt Tintono Plus.";
 "trend.compare.locked.sub" = "Wie es Ihnen nach Abenden mit und ohne Kaffee, Sport oder Stress ging. Teil von Tintono Plus.";
 "trend.compare.nights" = "Nächte: %d mit, %d ohne";
 "trend.compare.note" = "Das kann auch Zufall sein.";
@@ -331,7 +332,9 @@
 "trend.empty.sub" = "Ihre Nächte erscheinen hier nach dem ersten Eintrag.";
 "trend.feeling" = "Gefühl am Morgen";
 "trend.group.early" = "Vor Mitternacht";
+"trend.group.early.bed" = "Ins Bett vor Mitternacht";
 "trend.group.late" = "Nach Mitternacht";
+"trend.group.late.bed" = "Ins Bett nach Mitternacht";
 "trend.inbed" = "Im Bett, im Schnitt";
 "trend.inbed.short" = "Im Bett";
 "trend.left" = "Nicht mitgezählt";

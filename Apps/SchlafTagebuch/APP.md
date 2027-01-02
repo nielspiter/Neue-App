@@ -42,6 +42,8 @@ Schlafprotokoll als PDF für den Arzttermin.
 - Tagebuch, neue Gestaltung (`DiarySky.swift`): eine Nacht groß im Tal, das Wort in der Sonne ist die eigene Angabe vom Morgen (ohne Angabe ein gestrichelter
   Kreis und die Frage danach), darunter die letzten sieben Tage zum Wählen (fehlende gestrichelt, Tipp trägt nach) und immer der Satz „Je höher die Sonne …“. Wann ein Vergleich möglich wird und dass er zu Plus gehört, steht im Verlauf beim Vergleich. Liste, Monatskalender und Schläfchen stehen
   unverändert hinter „Alle Nächte“. Leeres Tagebuch wie bisher.
+- Verlauf, neue Gestaltung: Unter den Uhrzeiten steht „Ins Bett vor Mitternacht“. Ohne Plus ist ein Vergleich (der deutlichste aus den eigenen Nächten der letzten 30 Tage, nie eine
+  eigene Notiz) ganz lesbar: gefüllte Sonnen, Wort, Zahl der Nächte, „Das kann auch Zufall sein.“; die übrigen gehören zu Plus. Ohne genug eigene Nächte ein benanntes Beispiel.
 - Klingelt es, während ein Eintrag offen ist, geht der Wecker vor; der angefangene Eintrag öffnet sich nach dem Aufstehen wieder (`RootView.setAside`).
 - Ein Wecker in weniger als vier Stunden wird nie zur gewohnten Weckzeit.
 - Jede Nacht behält ihre Zeitzone (`bedZoneID`, `wakeZoneID`). Alte Einträge bekommen beim ersten Start die des iPhones (`NightZones.adopt`); war man da gerade

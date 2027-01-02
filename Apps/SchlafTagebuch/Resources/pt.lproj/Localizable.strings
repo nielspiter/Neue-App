@@ -320,6 +320,7 @@
 "trend.bedtime" = "Hora de deitar";
 "trend.compare" = "As suas noites comparadas";
 "trend.compare.empty" = "Para comparar, são precisas pelo menos duas noites com nota e duas sem.";
+"trend.compare.first" = "A diferença mais clara nas suas noites. O Tintono Plus mostra mais, por exemplo sobre café ou desporto.";
 "trend.compare.locked.sub" = "Como se sentiu após noites com e sem café, desporto ou stress. Incluído no Tintono Plus.";
 "trend.compare.nights" = "Noites: %d com, %d sem";
 "trend.compare.note" = "Também pode ser acaso.";
@@ -331,7 +332,9 @@
 "trend.empty.sub" = "As suas noites aparecem aqui após o primeiro registo.";
 "trend.feeling" = "Sensação de manhã";
 "trend.group.early" = "Antes da meia-noite";
+"trend.group.early.bed" = "Para a cama antes da meia-noite";
 "trend.group.late" = "Depois da meia-noite";
+"trend.group.late.bed" = "Para a cama depois da meia-noite";
 "trend.inbed" = "Na cama, em média";
 "trend.inbed.short" = "Na cama";
 "trend.left" = "Não contados";

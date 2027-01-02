@@ -436,8 +436,12 @@ struct TrendView: View {
             // Neue Gestaltung: Wartezeit und Tintono Plus stehen hier, wo der Vergleich angeboten wird, nicht im Tagebuch.
             if isBold, let wait = comparisonWait { footnote(wait) }
             if !hasAccess {
-                footnote(T("trend.compare.locked.sub"))
-                comparisonPreview
+                if isBold {
+                    boldPreview
+                } else {
+                    footnote(T("trend.compare.locked.sub"))
+                    comparisonPreview
+                }
                 Button(T("trend.locked.button")) { core.isPaywallPresented = true }.buttonStyle(QuietButtonStyle())
             } else if items.isEmpty {
                 footnote(T("trend.compare.empty"))
@@ -475,6 +479,30 @@ struct TrendView: View {
             .accessibilityHidden(true)
         }
     }
+
+    /// Neue Gestaltung: ein Vergleich aus den eigenen Nächten, ganz lesbar mit Wort und Zahl der Nächte; die übrigen gehören zu Tintono Plus.
+    /// Fehlen eigene Nächte, ein Beispiel, das auch so heißt.
+    @ViewBuilder private var boldPreview: some View {
+        let preview = PlusPreview.make(usable, days: 30, now: today)
+        let item = Self.previewed(SleepMath.comparisons(preview.facts))
+        footnote(T(item == nil || preview.isExample ? "trend.compare.locked.sub" : "trend.compare.first"))
+        if let item {
+            VStack(alignment: .leading, spacing: 10) {
+                if preview.isExample { footnote(T("preview.example")) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.note.title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                    footnote(T("trend.feeling"))
+                }
+                CompareSuns(item: item)
+                footnote(T("trend.compare.nights", item.nightsWith, item.nightsWithout) + ". " + T("trend.compare.note"))
+            }
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Der deutlichste Vergleich, nie eine eigene Notiz (siehe `lead`).
+    static func previewed(_ items: [SleepMath.NoteComparison]) -> SleepMath.NoteComparison? { items.first { !$0.note.isOwn } }
 
     // MARK: Gesperrter Zeitraum
 
@@ -720,21 +748,26 @@ extension TrendView {
                 // Auch unter einer einzelnen Nacht am Rand braucht das Wort Platz.
                 let left = min(max(middle, 124), width - 124)
                 HStack(spacing: 0) {
-                    groupTitle("trend.group.early").frame(width: left)
-                    groupTitle("trend.group.late").frame(width: width - left)
+                    groupTitle(isEarly: true).frame(width: left)
+                    groupTitle(isEarly: false).frame(width: width - left)
                 }
             } else {
-                groupTitle(nights.first?.isEarly == true ? "trend.group.early" : "trend.group.late").frame(maxWidth: .infinity)
+                groupTitle(isEarly: nights.first?.isEarly == true).frame(maxWidth: .infinity)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }
 
-    private func groupTitle(_ key: String) -> some View {
-        Text(T(key)).font(Typo.scaled(15, weight: .regular, limit: 19)).foregroundStyle(Palette.muted)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.horizontal, 6)
+    /// Sagt auch, was die Uhrzeiten darüber sind: „Ins Bett vor Mitternacht“. Unter wenigen Nächten bleibt nur „Nach Mitternacht“.
+    private func groupTitle(isEarly: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(T(isEarly ? "trend.group.early.bed" : "trend.group.late.bed"))
+            Text(T(isEarly ? "trend.group.early" : "trend.group.late")).minimumScaleFactor(0.7)
+        }
+        .font(Typo.scaled(15, weight: .regular, limit: 19)).foregroundStyle(Palette.muted)
+        .lineLimit(1)
+        .padding(.horizontal, 6)
     }
 }
 

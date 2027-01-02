@@ -320,6 +320,7 @@
 "trend.bedtime" = "Bedtime";
 "trend.compare" = "Your evenings compared";
 "trend.compare.empty" = "A comparison needs at least two nights with and without a note.";
+"trend.compare.first" = "The clearest difference in your nights. Tintono Plus shows more, for example for coffee or sport.";
 "trend.compare.locked.sub" = "How you felt after evenings with and without coffee, sport or stress. Part of Tintono Plus.";
 "trend.compare.nights" = "Nights: %d with, %d without";
 "trend.compare.note" = "It could also be chance.";
@@ -331,7 +332,9 @@
 "trend.empty.sub" = "Your nights appear here after the first entry.";
 "trend.feeling" = "Morning feeling";
 "trend.group.early" = "Before midnight";
+"trend.group.early.bed" = "To bed before midnight";
 "trend.group.late" = "After midnight";
+"trend.group.late.bed" = "To bed after midnight";
 "trend.inbed" = "In bed, on average";
 "trend.inbed.short" = "In bed";
 "trend.left" = "Not counted";

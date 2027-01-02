@@ -320,6 +320,7 @@
 "trend.bedtime" = "Bedtijd";
 "trend.compare" = "Je avonden vergeleken";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";
+"trend.compare.first" = "Het duidelijkste verschil in je nachten. Tintono Plus laat er meer zien, bijvoorbeeld voor koffie of sport.";
 "trend.compare.locked.sub" = "Hoe je je voelde na avonden met en zonder koffie, sport of stress. Onderdeel van Tintono Plus.";
 "trend.compare.nights" = "Nachten: %d met, %d zonder";
 "trend.compare.note" = "Het kan ook toeval zijn.";
@@ -331,7 +332,9 @@
 "trend.empty.sub" = "Je nachten verschijnen hier na de eerste invoer.";
 "trend.feeling" = "Gevoel in de ochtend";
 "trend.group.early" = "Voor middernacht";
+"trend.group.early.bed" = "Naar bed voor middernacht";
 "trend.group.late" = "Na middernacht";
+"trend.group.late.bed" = "Naar bed na middernacht";
 "trend.inbed" = "In bed, gemiddeld";
 "trend.inbed.short" = "In bed";
 "trend.left" = "Niet meegeteld";

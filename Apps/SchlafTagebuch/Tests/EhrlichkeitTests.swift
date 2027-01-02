@@ -234,6 +234,23 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertTrue(AlarmSettings.all.contains(AlarmSettings.eveningKey), "Muss beim Löschen mit weg")
     }
 
+    /// Der lesbare Vergleich vor Tintono Plus kommt aus den eigenen Nächten und ist nie eine eigene Notiz (etwa ein Medikament).
+    func testPreviewedComparisonIsReal() throws {
+        let nights = [(2, true), (2, true), (4, false), (5, false)].map { feeling, stress in
+            NightFacts(bedtime: date(10, 23, 0), wakeTime: date(11, 7, 0), feeling: feeling, notes: stress ? [.stress] : [])
+        }
+        let items = SleepMath.comparisons(nights)
+        let shown = try XCTUnwrap(TrendView.previewed(items))
+        XCTAssertEqual(shown.note, .stress)
+        XCTAssertEqual(shown.withNote, 2, accuracy: 0.001)
+        XCTAssertEqual(shown.withoutNote, 4.5, accuracy: 0.001)
+        XCTAssertNil(TrendView.previewed([]))
+        for code in AppSprache.supported {
+            let table = try texts(code)
+            XCTAssertTrue(table["trend.compare.first"]?.contains("Tintono Plus") == true, code)
+        }
+    }
+
     func testPlusPreviewUsesOwnNightsOrSaysExample() {
         let now = date(20, 12, 0)
         func night(_ day: Int) -> NightFacts {
