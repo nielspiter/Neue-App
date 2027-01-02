@@ -1,16 +1,44 @@
 [
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
   "fotos": true,
   "tests": "ja",
-  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl,99-mahlzeiten-neu-groesste-schrift,100-mahlzeiten-neu-dunkel,97-mahlzeiten-neu-schutz"
+  "namen": "66-neu-akte,67-neu-akte-abgelaufen,68-neu-akte-mehrere-abgelaufen,71-neu-pl-akte-abgelaufen,72-neu-akte-dunkel,73-neu-akte-abgelaufen-dunkel"
  },
  {
-  "app": "Fundwert",
-  "zweig": "claude/pruef2-fundwert",
+  "app": "Zeilenweise",
+  "zweig": "claude/pruef2-zeilenweise",
   "fotos": true,
   "tests": "ja",
-  "namen": "70-ergebnis-neu,76-ergebnis-neu-pl,77-ergebnis-neu-gross,78-ergebnis-neu-klaeren,79-ergebnis-neu-dunkel,92-ergebnis-neu-wert-unklar"
+  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung"
+ },
+ {
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "n-gift-rasen,n-d-gift-rasen,n-rasen,n-pl-rasen"
+ },
+ {
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "102-ergebnis-schonzeit-neu,72-ergebnis-untermassig-neu,71-ergebnis-geschaetzt-neu,106-ergebnis-art-unsicher-neu"
+ },
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-gestiegen,04-wache-treffer-neu,03-wache-neu-dunkel,03-wache-neu-pl"
+ },
+ {
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-neu-schmaler,02n-neu-schmaler-dunkel,02n-start-neu-pl"
  }
 ]
