@@ -280,7 +280,7 @@ final class LookVariantTests: XCTestCase {
     }
 
     /// Für die Zeile mit den Zeichen rückt das Revier nur, es wird nie kleiner, und unten bleiben die Quellen frei.
-    func testRoomForTheSigns() {
+    @MainActor func testRoomForTheSigns() {
         for map in [150, 229, 270, 300] as [CGFloat] {
             for credit in [14, 38] as [CGFloat] {
                 let room: CGFloat = CreditRoom.height(credit: credit, isSmall: true)
@@ -299,7 +299,7 @@ final class LookVariantTests: XCTestCase {
     }
 
     /// Die Zeile steht in jeder Sprache ganz da, auch auf 320 Punkten.
-    func testSignsFitOnOneLine() throws {
+    @MainActor func testSignsFitOnOneLine() throws {
         let font = UIFont.systemFont(ofSize: MapSigns.size(isSmall: true))
         for language in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
             let path: String = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
