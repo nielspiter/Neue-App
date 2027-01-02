@@ -60,7 +60,7 @@ struct Brettkopf: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
-    /// Vor dem Verkauf ist etwas mit einer Behörde zu klären: Die Spanne tritt zurück, der Hinweis darunter geht vor.
+    /// Vor dem Verkauf ist etwas mit einer Behörde zu klären: Bis zur Antwort steht hier kein Preis, der Name führt.
     var erstKlaeren = false
 
     private var unklar: Bool { Valuation.isValueUnclear(analysis) }
@@ -68,14 +68,16 @@ struct Brettkopf: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                ForEach(stufen) { zahl($0.wert).hidden() }
-                zahl(Valuation.range(for: analysis, stage: stage))
+            if !erstKlaeren {
+                ZStack(alignment: .topLeading) {
+                    ForEach(stufen) { zahl($0.wert).hidden() }
+                    zahl(Valuation.range(for: analysis, stage: stage))
+                }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(analysis.object.title).font(InvFont.begrenzt(17, bis: 30, weight: .semibold)).foregroundStyle(Inv.ink)
+                Text(analysis.object.title).font(InvFont.begrenzt(erstKlaeren ? 24 : 17, bis: erstKlaeren ? 36 : 30, weight: .semibold)).foregroundStyle(Inv.ink)
                     .accessibilityAddTraits(.isHeader)
-                if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
+                if unklar, !erstKlaeren { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                 ZStack(alignment: .topLeading) {
                     ForEach(stufen) { zeile($0.id).hidden() }
                     zeile(stage)
@@ -89,7 +91,7 @@ struct Brettkopf: View {
     }
 
     private func zahl(_ wert: PriceEstimate) -> some View {
-        WertZahl(estimate: wert, size: erstKlaeren ? 30 : Bildschirm.hoehe < 750 ? 52 : 66, color: unklar || erstKlaeren ? Inv.blue : Inv.ink)
+        WertZahl(estimate: wert, size: Bildschirm.hoehe < 750 ? 52 : 66, color: unklar ? Inv.blue : Inv.ink)
     }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
@@ -105,7 +107,7 @@ struct Brettbuehne: View {
     let foto: StueckFoto
     let analysis: AntiqueAnalysis
     let stage: String
-    /// Die Spanne tritt zurück: nur der Umriss statt des satten Blaus.
+    /// Ohne Preis ist das Brett nur ein Brett, ohne blauen Teil.
     var erstKlaeren = false
 
     /// Höher wird ein Stück auch auf dem größten iPhone nicht.
@@ -118,8 +120,9 @@ struct Brettbuehne: View {
         return min(max(platz - brett, 1), hoechstens)
     }
 
-    private var teil: Preisteil? {
-        let art: Preisteil.Art = erstKlaeren || Valuation.isValueUnclear(analysis) ? .blass : .glas
+    var teil: Preisteil? {
+        if erstKlaeren { return nil }
+        let art: Preisteil.Art = Valuation.isValueUnclear(analysis) ? .blass : .glas
         return Preisskala.zustaende(analysis).teil(Valuation.range(for: analysis, stage: stage), art: art)
     }
 
@@ -150,12 +153,11 @@ struct Brettskala: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
-    var erstKlaeren = false
 
     var body: some View {
         let skala = Preisskala.zustaende(analysis)
         let wert: PriceEstimate = Valuation.range(for: analysis, stage: stage).normalized
-        let farbe: Color = erstKlaeren || Valuation.isValueUnclear(analysis) ? Inv.blue : Inv.ink
+        let farbe: Color = Valuation.isValueUnclear(analysis) ? Inv.blue : Inv.ink
         if let teil = skala.teil(wert) {
             Spannenzeile(von: teil.von, bis: teil.bis, hatEnde: wert.high < skala.ende, hatNull: wert.low > 0) {
                 rand(0, skala.currency)
@@ -175,7 +177,7 @@ struct Brettskala: View {
     }
 
     private func rand(_ value: Double, _ currency: String) -> some View {
-        Text(Geld.format(value, currency: currency)).font(InvFont.begrenzt(15, bis: 20, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
+        Text(Geld.format(value, currency: currency)).font(InvFont.begrenzt(16, bis: 20, relativeTo: .subheadline, weight: .medium)).foregroundStyle(Inv.ink)
             .lineLimit(1).minimumScaleFactor(0.5)
     }
 
@@ -356,7 +358,8 @@ struct Zustandsschalter: View {
                 // Fett ist breiter: Der Platz dafür ist immer frei, sonst rücken die Nachbarn beim Umschalten.
                 Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: .semibold)).hidden()
                 Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
-                    .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
+                    // Auch die anderen Zustände sind wählbar: volle Tinte, den gewählten zeigen Feld und fette Schrift.
+                    .foregroundStyle(Inv.ink)
             }
             .multilineTextAlignment(.center)
             .fixedSize()

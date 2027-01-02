@@ -66,12 +66,24 @@ final class NeueGestaltungTests: XCTestCase {
         }
     }
 
-    /// Ist etwas mit einer Behörde zu klären, tritt die Spanne zurück: Der Kopf wird niedriger, der Betrag bleibt.
-    func testPriceStepsBackWhileSomethingIsToBeCleared() throws {
+    /// Ist etwas mit einer Behörde zu klären, steht kein Preis da: Der Kopf wird niedriger, das Brett bleibt ohne blauen Teil, und die Seite
+    /// sagt in jeder Sprache, was bis dahin fehlt.
+    func testNoPriceWhileSomethingIsToBeCleared() throws {
         let analysis = try demo()
         let eigene: String = Valuation.conditionStage(analysis.condition)
         let sonst: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), 380)
         XCTAssertLessThan(hoehe(Brettkopf(analysis: analysis, stage: eigene, erstKlaeren: true), 380), sonst - 20)
+        let buehne = Brettbuehne(foto: StueckFoto(image: UIImage()), analysis: analysis, stage: eigene, erstKlaeren: true)
+        XCTAssertNil(buehne.teil)
+        XCTAssertNotNil(Brettbuehne(foto: StueckFoto(image: UIImage()), analysis: analysis, stage: eigene).teil)
+        let vorher = UserDefaults.standard.string(forKey: FundLanguage.key)
+        defer { UserDefaults.standard.set(vorher, forKey: FundLanguage.key) }
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            XCTAssertEqual(KlaerungBlock.bitte.count, 2, option.id)
+            XCTAssertTrue(T("clear.lead").hasPrefix(KlaerungBlock.bitte[0]), option.id)
+            XCTAssertEqual(KlaerungBlock.bitte[1], T("clear.until"), option.id)
+        }
     }
 
     /// In größter Schrift gilt dieselbe Aufteilung, nur mit kleinerem Stück.

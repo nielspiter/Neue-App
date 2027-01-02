@@ -10,7 +10,8 @@ struct KlaerungBlock: View {
     /// Neue Gestaltung des Ergebnisses: mit Warnzeichen auf eigener Fläche, größer und jeder Satz für sich.
     private let gegliedert: Bool
     @State private var showGuide = false
-    /// Zugeklappt stehen Titel, Grund und Bitte da; aufgeklappt auch die zuständige Stelle, der Leitfaden und die Antworten.
+    /// Zugeklappt stehen Titel, Grund und Bitte da; aufgeklappt auch die zuständige Stelle, der Leitfaden und die Antworten. In der neuen
+    /// Gestaltung stehen die Antworten immer da: Erst mit ihnen zeigt die Seite einen Preis.
     @State private var auf: Bool
 
     init(gefunden: [Klaerung.Befund], freigabe: Binding<String>? = nil, startsOpen: Bool = true, gegliedert: Bool = false) {
@@ -50,11 +51,11 @@ struct KlaerungBlock: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 InvLink(title: T("clear.guide")) { showGuide = true }
-                if let freigabe {
-                    KnopfPaar {
-                        Button(T("clear.no")) { freigabe.wrappedValue = Klaerung.freigabe(.nein, gefunden) }.buttonStyle(.leise)
-                        Button(T("clear.asked")) { freigabe.wrappedValue = Klaerung.freigabe(.gefragt, gefunden) }.buttonStyle(.leise)
-                    }
+            }
+            if auf || gegliedert, let freigabe {
+                KnopfPaar {
+                    Button(T("clear.no")) { freigabe.wrappedValue = Klaerung.freigabe(.nein, gefunden) }.buttonStyle(.leise)
+                    Button(T("clear.asked")) { freigabe.wrappedValue = Klaerung.freigabe(.gefragt, gefunden) }.buttonStyle(.leise)
                 }
             }
         }
@@ -90,7 +91,7 @@ extension KlaerungBlock {
         .contentShape(Rectangle())
     }
 
-    /// Dieselben Worte wie `kopf`: Titel und Grund, darunter erst die Bitte, dann was bis dahin gilt.
+    /// Titel und Grund wie in `kopf`, darunter erst die Bitte, dann was bis dahin gilt: Auf dieser Seite fehlt auch der Preis.
     fileprivate func absaetze(_ arten: [Klaerung]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -104,7 +105,7 @@ extension KlaerungBlock {
             VStack(alignment: .leading, spacing: 6) {
                 // Die Bitte steht in normaler Größe, Grund und Folge etwas kleiner.
                 Text(arten.map(\.name).joined(separator: " · ")).font(InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline))
-                ForEach(Array(Self.saetze(T("clear.lead")).enumerated()), id: \.offset) { index, satz in
+                ForEach(Array(Self.bitte.enumerated()), id: \.offset) { index, satz in
                     Text(satz).font(index == 0 ? InvFont.begrenzt(17, bis: 28) : InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline))
                 }
             }
@@ -115,6 +116,8 @@ extension KlaerungBlock {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
+
+    static var bitte: [String] { Array(saetze(T("clear.lead")).prefix(1)) + [T("clear.until")] }
 
     /// Einzelne Sätze, jeder mit seinem Punkt; kein Wort geht verloren.
     static func saetze(_ text: String) -> [String] {

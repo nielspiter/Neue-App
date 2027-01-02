@@ -1138,6 +1138,7 @@
 /* 28.12.2026: Klärung vor dem Verkauf, Beispiele, Aufteilen mit offenen Stücken, Metallwert */
 "clear.title" = "Eerst uitzoeken, dan verkopen";
 "clear.lead" = "Vraag het na bij de bevoegde instantie voordat je verkoopt. Tot die tijd vind je hier geen verkoopadvies en geen advertentietekst.";
+"clear.until" = "Tot die tijd toont deze pagina geen prijs, geen verkoopadvies en geen advertentietekst.";
 "clear.flea" = "Eerst navragen bij de bevoegde instantie, daarom geen koopadvies";
 "clear.guide" = "Lees de gids";
 "clear.protected_species" = "Aanwijzing voor ivoor, schildpad of een andere beschermde soort. De regels verschillen per land en gelden vaak ook voor oude stukken. Meestal is de natuurbeschermingsinstantie bevoegd.";

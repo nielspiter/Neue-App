@@ -241,7 +241,8 @@ struct FindResultView: View {
     // MARK: Neue Gestaltung: Das Brett ist der Preis
 
     /// Im ersten Bild Spanne, Stück auf dem Brett, Schalter für den Zustand und Nachbau; der KI-Hinweis steht fest über dem Knopf.
-    /// Ist vor dem Verkauf etwas mit einer Behörde zu klären, steht das gleich unter der dann kleinen, grauen Spanne.
+    /// Ist vor dem Verkauf etwas mit einer Behörde zu klären, fehlen Spanne, Skala und Schalter: Oben stehen Name und Hinweis mit beiden
+    /// Antworten, das Stück bekommt den Platz. Nach der Antwort erscheint der Preis.
     /// Fehlendes Foto, Verkaufen und Gründe beginnen genau darunter. In größter Schrift ist die Reihenfolge dieselbe, das Stück kleiner.
     private var brettSeite: some View {
         GeometryReader { geo in
@@ -300,7 +301,7 @@ struct FindResultView: View {
         let stufen: [Brettstufe] = Valuation.stufen(analysis)
         let eigene: String = Valuation.conditionStage(analysis.condition)
         return VStack(spacing: 6) {
-            Brettskala(analysis: analysis, stage: stage, erstKlaeren: erstKlaeren)
+            Brettskala(analysis: analysis, stage: stage)
             if stufen.count > 1 {
                 Zustandstitel(wieFoto: stage == eigene)
                 Zustandsschalter(stufen: stufen, eigene: eigene, auswahl: $stage)
@@ -312,7 +313,7 @@ struct FindResultView: View {
     /// Was im ersten Bild unter dem Brett steht. `muster` = dieselben Zeilen zugeklappt und unsichtbar, nur zum Messen.
     private func ersteZeilen(muster: Bool, kante: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            skalaUndSchalter
+            if !erstKlaeren { skalaUndSchalter }
             if let bekannt { bekanntZeile(bekannt).nurGanz(bis: kante) }
             Group {
                 if muster, gross {
@@ -341,7 +342,7 @@ struct FindResultView: View {
     }
 
     private func bekanntZeile(_ stueck: Bekannt) -> some View {
-        Button { showBekannt = true } label: { InvZeile(title: T("known.row", stueck.titel), detail: stueck.wert) }
+        Button { showBekannt = true } label: { InvZeile(title: T("known.row", stueck.titel), detail: istNeu && erstKlaeren ? "" : stueck.wert) }
             .buttonStyle(.plain).padding(.top, 12)
     }
 
