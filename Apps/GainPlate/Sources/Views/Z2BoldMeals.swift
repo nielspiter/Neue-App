@@ -30,14 +30,13 @@ struct Z2BoldDishGroup: Identifiable {
 
 /// Neue Gestaltung „Mahlzeiten“: Jede Tageszeit hat denselben Kopf: Name, darunter mit Haken, was heute eingetragen ist, rechts
 /// „Eintragen“ (E14). Zugeklappt zeigt er dazu kleine Fotos des Eingetragenen, nie Vorschläge. Offen (die Tageszeit von jetzt)
-/// stehen darunter zuerst die Einträge von heute mit Haken, dann unter „Wieder eintragen“ frühere Gerichte mit Plus.
+/// stehen darunter zuerst die Einträge von heute mit einem Pfeil zum Eintrag, dann unter „Wieder eintragen“ frühere Gerichte mit Plus.
+/// Offen und zugeklappt unterscheiden sich nur der Pfeil am Namen und der Inhalt; zwischen zwei Gruppen steht immer eine Linie.
 /// Mehrere Zeilen der `List` von `Z2MealsTabView`, darum ohne eigenen Behälter.
 struct Z2BoldMeals: View {
     let groups: [Z2BoldDishGroup]
     /// Beim Suchen sind alle Treffer offen, und es wird nichts gemerkt.
     let isSearching: Bool
-    /// Bei wenigen Gerichten erklärt ein Hinweis die Seite.
-    let canHint: Bool
     let showsPlan: Bool
     let screen: CGSize
     @Binding var scrollTarget: String?
@@ -51,8 +50,7 @@ struct Z2BoldMeals: View {
     @Environment(\.scenePhase) private var scenePhase
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var isShort: Bool { Z2BoldMealsLayout.isShort(screen) }
-    private var foldedHeight: CGFloat { Z2BoldMealsLayout.foldedHeight(screen) }
+    private var slotHeight: CGFloat { Z2BoldMealsLayout.slotHeight(screen) }
 
     static let planID = "plan"
     static let endID = "end"
@@ -66,32 +64,20 @@ struct Z2BoldMeals: View {
     }
 
     var body: some View {
-        let open: [Z2BoldDishGroup] = groups.filter { isOpen($0) }
-        let showsHint: Bool = hints(open: open)
+        // Luft unter dem Umschalter, auf jedem Bildschirm und in jedem Reiter gleich.
+        Color.clear
+            .frame(height: Z2BoldMealsLayout.topGap)
+            .accessibilityHidden(true)
+            .modifier(Z2BoldMealsRow())
         ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+            let hasLine: Bool = Z2BoldMealsLayout.hasLine(index: index, count: groups.count, showsPlan: showsPlan)
             if isOpen(group) {
-                openRows(group, showsHint: showsHint && group.id == open.first?.id)
+                openRows(group, hasLine: hasLine)
             } else {
-                foldedRow(group, hasLine: Z2BoldMealsLayout.hasLine(isOpen: false, nextIsOpen: nextIsOpen(after: index)))
+                foldedRow(group, hasLine: hasLine)
             }
         }
         if showsPlan { planRow }
-        // Alles zugeklappt: Der Hinweis steht am Ende.
-        if showsHint, open.isEmpty { hint }
-    }
-
-    private func hints(open: [Z2BoldDishGroup]) -> Bool {
-        // Steht der Satz schon in einer leeren offenen Gruppe, kommt er nicht noch einmal.
-        guard canHint, !isSearching, !open.contains(where: { isBlank($0) }) else { return false }
-        let all: Int = groups.reduce(0) { $0 + $1.eaten.count + $1.dishes.count }
-        let visible: Int = open.reduce(0) { $0 + $1.eaten.count + $1.dishes.count }
-        return Z2BoldMealsLayout.showsHint(dishes: all, open: visible, isShort: isShort || isLarge)
-    }
-
-    /// `nil`: danach kommt nichts mehr.
-    private func nextIsOpen(after index: Int) -> Bool? {
-        if index + 1 < groups.count { return isOpen(groups[index + 1]) }
-        return showsPlan ? false : nil
     }
 
     private func toggle(_ group: Z2BoldDishGroup, open: Bool) {
@@ -174,7 +160,7 @@ struct Z2BoldMeals: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, minHeight: isOpen ? Z2BoldMealsLayout.headerHeight(screen) : foldedHeight, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: slotHeight, alignment: .leading)
         .contentShape(Rectangle())
     }
 
@@ -182,12 +168,12 @@ struct Z2BoldMeals: View {
     private func slotWords(_ group: Z2BoldDishGroup, isOpen: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: style.spacing.s) {
-                rowTitle(group.title, isOpen: isOpen)
+                rowTitle(group.title)
                 if !isSearching { chevron(isOpen ? "chevron.up" : "chevron.down") }
             }
             if let summary = group.summary {
                 HStack(spacing: style.spacing.xs) {
-                    check(.caption)
+                    check
                     Text(verbatim: summary)
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
@@ -199,10 +185,10 @@ struct Z2BoldMeals: View {
         .multilineTextAlignment(.leading)
     }
 
-    /// Das Zeichen für „heute eingetragen“, im Kopf und an jedem Eintrag dasselbe.
-    private func check(_ font: Font) -> some View {
+    /// Das Zeichen für „heute eingetragen“, nur im Kopf: An der Zeile sah es wie ein Schalter aus.
+    private var check: some View {
         Image(systemName: "checkmark")
-            .font(font.weight(.bold))
+            .font(.caption.weight(.bold))
             .foregroundColor(style.balanceGood.color)
             .accessibilityHidden(true)
     }
@@ -218,10 +204,10 @@ struct Z2BoldMeals: View {
         .accessibilityHidden(true)
     }
 
-    private func rowTitle(_ text: String, isOpen: Bool) -> some View {
-        let font: Font = isOpen ? .title2.weight(.bold) : .body.weight(.semibold)
-        return Text(verbatim: text)
-            .font(font)
+    /// Alle Köpfe der Seite in einer Größe, offen wie zugeklappt.
+    private func rowTitle(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.body.weight(.semibold))
             .foregroundColor(style.primaryText.color)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -239,7 +225,7 @@ struct Z2BoldMeals: View {
 
     // MARK: Offen
 
-    @ViewBuilder private func openRows(_ group: Z2BoldDishGroup, showsHint: Bool) -> some View {
+    @ViewBuilder private func openRows(_ group: Z2BoldDishGroup, hasLine: Bool) -> some View {
         let isExpanded: Bool = expanded.contains(group.id)
         let shown: [Z2BoldDish] = Z2ShortList.shown(group.dishes, expanded: isExpanded)
         if !group.title.isEmpty {
@@ -253,11 +239,12 @@ struct Z2BoldMeals: View {
         if more > 0 {
             moreButton(more, id: group.id).modifier(Z2BoldMealsRow())
         }
-        // Eine leere Tageszeit ist aufgeklappt nie ohne Satz.
-        if showsHint || isBlank(group) { hint }
-        if group.kind != nil {
+        // Eine leere Tageszeit zeigt aufgeklappt, womit sie beginnt.
+        if isBlank(group), let kind = group.kind { startRow(group, kind: kind).modifier(Z2BoldMealsRow()) }
+        if hasLine {
             Color.clear
                 .frame(height: Z2BoldMealsLayout.afterOpen(screen))
+                .overlay(alignment: .bottom) { line }
                 .accessibilityHidden(true)
                 .modifier(Z2BoldMealsRow())
         }
@@ -267,16 +254,33 @@ struct Z2BoldMeals: View {
         group.kind != nil && group.eaten.isEmpty && group.dishes.isEmpty && !isSearching
     }
 
-    /// Ein kurzer Satz. „Eintragen“ steht schon im Kopf darüber.
-    private var hint: some View {
-        Text(T("z2b.meals.hint"))
-            .font(.subheadline)
-            .foregroundColor(style.secondaryText.color)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, style.spacing.m)
-            .modifier(Z2BoldMealsRow())
+    /// Eine leere offene Tageszeit beginnt mit einer Zeile wie ein Gericht: Foto machen oder suchen, im Eintragen-Blatt dieser Mahlzeit.
+    private func startRow(_ group: Z2BoldDishGroup, kind: TodayTimeGroups.Kind) -> some View {
+        let side: CGFloat = Z2BoldMealsLayout.dishPlate(screen)
+        return Button { onAdd(kind) } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: "camera")
+                    .font(.system(size: side * 0.36, weight: .medium))
+                    .foregroundColor(style.accentTint.color)
+                    .frame(width: side, height: side)
+                    .background(style.card.color, in: Circle())
+                    .accessibilityHidden(true)
+                Text(T("z2b.meals.start"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.accentTint.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                chevron("chevron.right")
+            }
+            .frame(minHeight: Z2BoldMealsLayout.dishRowHeight(screen))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: T("z2b.meals.start") + ", " + group.title))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onAdd(kind) }
     }
 
     /// Ohne `lineLimit` (größte Schrift) steht der Name immer ganz da.
@@ -321,16 +325,16 @@ struct Z2BoldMeals: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Heute eingetragen: Haken statt Plus, die ganze Zeile öffnet den Eintrag.
+    /// Heute eingetragen: Die ganze Zeile öffnet den Eintrag, rechts der Pfeil dorthin statt des Plus.
     private func eatenRow(_ dish: Z2BoldDish) -> some View {
         Button(action: dish.action) {
-            dishLine(dish) { check(.body).frame(width: 44, height: 44) }
+            dishLine(dish) { chevron("chevron.right").frame(width: 44, height: 44, alignment: .trailing) }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [dish.name, dish.detail].compactMap { $0 }.joined(separator: ", ")))
-        .accessibilityValue(T("z2b.meals.today"))
+        .accessibilityValue(T("astra1.result.logged"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { dish.action() }
     }
@@ -389,7 +393,7 @@ struct Z2BoldMeals: View {
             // Aufgebaut wie der Kopf einer Tageszeit: Name mit Pfeil, darunter klein der Inhalt.
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: style.spacing.s) {
-                    rowTitle(T("gp370.plan.title"), isOpen: false)
+                    rowTitle(T("gp370.plan.title"))
                     chevron("chevron.down")
                 }
                 if !isLarge {
@@ -399,7 +403,7 @@ struct Z2BoldMeals: View {
                         .multilineTextAlignment(.leading)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: foldedHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: slotHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .menuOrder(.fixed)
@@ -421,7 +425,9 @@ private struct Z2BoldWholeRow: ViewModifier {
         let edge: CGFloat = barTop
         return content.visualEffect { view, geo in
             let frame: CGRect = geo.frame(in: .global)
-            return view.opacity(Z2BoldMealsLayout.rowOpacity(bottom: frame.maxY, height: frame.height, barTop: edge))
+            let shown: Double = Z2BoldMealsLayout.rowOpacity(bottom: frame.maxY, height: frame.height, barTop: edge)
+            let drop: CGFloat = Z2BoldMealsLayout.rowDrop(top: frame.minY, shown: shown, barTop: edge)
+            return view.opacity(shown).offset(x: 0, y: drop)
         }
     }
 }

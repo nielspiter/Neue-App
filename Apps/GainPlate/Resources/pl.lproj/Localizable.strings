@@ -6133,7 +6133,7 @@
 "z2b.meals.count.one" = "%d posiłek";
 "z2b.meals.count.few" = "%d posiłki";
 "z2b.meals.count.many" = "%d posiłków";
-"z2b.meals.hint" = "Zapisane posiłki czekają tutaj.";
+"z2b.meals.start" = "Zrób zdjęcie lub wyszukaj";
 "z2b.meals.dishes" = "Wybierz danie z listy";
 "z2b.meals.plan" = "Tydzień i zakupy";
 "z2b.meals.today" = "Zjedzone dziś";

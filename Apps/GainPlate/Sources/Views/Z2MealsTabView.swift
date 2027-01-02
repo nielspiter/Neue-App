@@ -456,7 +456,6 @@ struct Z2MealsTabView: View {
         let isSearching: Bool = !query.trimmingCharacters(in: .whitespaces).isEmpty
         let groups: [Z2BoldDishGroup] = listTab == .all ? boldTimeGroups : [boldTabGroup]
         return Z2BoldMeals(groups: groups, isSearching: isSearching,
-                           canHint: listTab == .all,
                            showsPlan: showsPlan, screen: listArea, scrollTarget: $scrollTarget,
                            onAdd: { kind in
                                mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),

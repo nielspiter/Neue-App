@@ -6132,7 +6132,7 @@
 "z2b.meals.count.one" = "%d meal";
 "z2b.meals.count.few" = "%d meals";
 "z2b.meals.count.many" = "%d meals";
-"z2b.meals.hint" = "Whatever you log stays ready here.";
+"z2b.meals.start" = "Take a photo or search";
 "z2b.meals.dishes" = "Choose a dish from the list";
 "z2b.meals.plan" = "Week and shopping";
 "z2b.meals.today" = "Eaten today";

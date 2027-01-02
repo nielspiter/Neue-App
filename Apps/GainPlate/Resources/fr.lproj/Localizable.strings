@@ -6133,7 +6133,7 @@
 "z2b.meals.count.one" = "%d repas";
 "z2b.meals.count.few" = "%d repas";
 "z2b.meals.count.many" = "%d repas";
-"z2b.meals.hint" = "Tes repas enregistrés restent ici.";
+"z2b.meals.start" = "Prendre une photo ou rechercher";
 "z2b.meals.dishes" = "Choisir un plat dans la liste";
 "z2b.meals.plan" = "Semaine et courses";
 "z2b.meals.today" = "Mangé aujourd’hui";

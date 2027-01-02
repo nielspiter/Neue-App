@@ -6133,7 +6133,7 @@
 "z2b.meals.count.one" = "%d maaltijd";
 "z2b.meals.count.few" = "%d maaltijden";
 "z2b.meals.count.many" = "%d maaltijden";
-"z2b.meals.hint" = "Wat je toevoegt, blijft hier klaarstaan.";
+"z2b.meals.start" = "Foto maken of zoeken";
 "z2b.meals.dishes" = "Kies een gerecht uit de lijst";
 "z2b.meals.plan" = "Week en boodschappen";
 "z2b.meals.today" = "Vandaag gegeten";

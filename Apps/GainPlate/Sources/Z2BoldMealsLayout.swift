@@ -1,23 +1,23 @@
 import CoreGraphics
 import Foundation
 
-/// Neue Gestaltung „Mahlzeiten“ (nur `LookVariant.bold`): welche Gruppe offen ist, wie hoch die Zeilen sind und wann
-/// ein Hinweis hilft. Reine Rechnung, damit sie ohne Oberfläche prüfbar ist.
+/// Neue Gestaltung „Mahlzeiten“ (nur `LookVariant.bold`): welche Gruppe offen ist, wie hoch die Zeilen sind und wo
+/// Linien stehen. Reine Rechnung, damit sie ohne Oberfläche prüfbar ist.
 enum Z2BoldMealsLayout {
     static let pageMargin: CGFloat = 20
     /// Der blaue Kreis des Plus; die Tippfläche ist 44 groß.
     static let plusDot: CGFloat = 38
     /// So weit darf der leere Rand einer Zeile hinter die Menüleiste reichen.
     static let barOverlap: CGFloat = 2
-    /// Zugeklappte Zeile: Name, darunter klein das Eingetragene. Jede ist gleich hoch, auch ohne Eintrag. Auf einem kurzen Bildschirm niedriger, damit
-    /// alle Tageszeiten darauf passen.
-    static func foldedHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 50 : 60 }
+    /// Luft zwischen Umschalter und erster Gruppe. Die Zeile des Umschalters bringt schon 4 Punkt mit, zusammen sind es 12.
+    static let topGap: CGFloat = 8
+    /// Kopf einer Tageszeit: Name, darunter klein das Eingetragene. Jeder ist gleich hoch, offen wie zugeklappt, auch ohne Eintrag.
+    /// Auf einem kurzen Bildschirm niedriger, damit alle Tageszeiten darauf passen.
+    static func slotHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 50 : 60 }
     /// Fotos einer zugeklappten Zeile. Darüber und darunter bleiben mindestens 7 Punkt: Sie berühren die Trennlinie nie.
     static func miniSide(_ screen: CGSize) -> CGFloat { isShort(screen) ? 32 : 40 }
     /// Die Fotos liegen nebeneinander, nie übereinander.
     static let miniGap: CGFloat = 4
-    /// Kopf der offenen Tageszeit: größerer Name, darunter die Zeile mit der Summe.
-    static func headerHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 52 : 58 }
 
     /// Anteil des Fotos am Teller; ringsum bleibt das Porzellan.
     static let foodShare: CGFloat = 0.856
@@ -25,13 +25,13 @@ enum Z2BoldMealsLayout {
     /// Bis zu dieser Höhe gilt der Bildschirm als kurz (iPhone SE). Gemessen wird die Liste samt dem Teil hinter der
     /// Menüleiste, am SE also 647; das nächstgrößere iPhone liegt über 670.
     static let shortLimit: CGFloat = 660
-    /// Ein Gericht ist auf jedem iPhone eine Zeile: Foto links, Name und kcal, rechts Haken oder Plus. Auf kurzen Bildschirmen ist sie
+    /// Ein Gericht ist auf jedem iPhone eine Zeile: Foto links, Name und kcal, rechts Pfeil oder Plus. Auf kurzen Bildschirmen ist sie
     /// niedriger, damit Abend und Sonstige Mahlzeit über der Menüleiste bleiben.
     static func dishPlate(_ screen: CGSize) -> CGFloat { isShort(screen) ? 48 : 64 }
-    static func dishRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 54 : 76 }
+    static func dishRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 54 : 72 }
     /// Zwischenzeile „Wieder eintragen“ über den Vorschlägen.
     static func againHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 30 : 36 }
-    /// Luft zwischen der offenen Tageszeit und der nächsten.
+    /// Luft zwischen dem Inhalt einer offenen Gruppe und der Linie darunter.
     static func afterOpen(_ screen: CGSize) -> CGFloat { isShort(screen) ? 6 : 8 }
     /// Höhe der Menüleiste ohne den Rand für den Home-Strich (Kern, `TabShell`).
     static let barHeight: CGFloat = 72
@@ -45,6 +45,12 @@ enum Z2BoldMealsLayout {
         max(Z2RowClear.opacity(bottom: bottom, height: height, inset: barOverlap, barTop: barTop, fade: 0), 0.011)
     }
 
+    /// Auch fast durchsichtig war der Name über der Leiste noch zu ahnen: Eine ausgeblendete Zeile rückt deshalb ganz dahinter.
+    /// `top`: Oberkante der Zeile auf dem Bildschirm.
+    static func rowDrop(top: CGFloat, shown: Double, barTop: CGFloat) -> CGFloat {
+        shown < 0.02 ? max(barTop - top, 0) : 0
+    }
+
     /// „1 Mahlzeit“, „2 Mahlzeiten“. Polnisch beugt 2 bis 4 anders als 5 und mehr; in den übrigen Sprachen sind beide Texte gleich.
     static func countKey(_ count: Int) -> String {
         if count == 1 { return "z2b.meals.count.one" }
@@ -54,17 +60,8 @@ enum Z2BoldMealsLayout {
 
     static func isShort(_ screen: CGSize) -> Bool { screen.height > 0 && screen.height < shortLimit }
 
-    /// Der Hinweis füllt den Platz, den wenige Gerichte frei lassen. `dishes`: alle Gerichte der Seite, `open`: davon sichtbar
-    /// aufgeklappt. Auf kurzen Bildschirmen reicht der Platz nur mit höchstens einem Gericht.
-    static func showsHint(dishes: Int, open: Int, isShort: Bool) -> Bool {
-        isShort ? dishes <= 1 : dishes <= 3 && open <= 1
-    }
-
-    /// Linie unter einer zugeklappten Zeile nur, wenn gleich die nächste zugeklappte Zeile folgt.
-    static func hasLine(isOpen: Bool, nextIsOpen: Bool?) -> Bool {
-        guard !isOpen, let nextIsOpen else { return false }
-        return !nextIsOpen
-    }
+    /// Eine Linie steht unter jeder Gruppe, der noch etwas folgt (die nächste Gruppe oder „Planen“), offen wie zugeklappt.
+    static func hasLine(index: Int, count: Int, showsPlan: Bool) -> Bool { index + 1 < count || showsPlan }
 }
 
 /// Auf- und zugeklappte Gruppen auf „Mahlzeiten“, gemerkt bis zum Tageswechsel. Ohne eigene Wahl ist die Tageszeit von

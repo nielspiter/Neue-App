@@ -711,12 +711,12 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Neue Gestaltung, Mahlzeiten (nur Testfassungen, `LookVariant.bold`):** `Z2BoldMeals` zeigt die Tageszeit von jetzt mit einer Zeile je Gericht,
   die anderen zugeklappt als Zeile. Auf- und Zugeklapptes gilt bis zum Tageswechsel (`Z2MealFolds`). Wochenplan, Einkaufsliste und feste
   Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben.
-  Jede Tageszeit hat denselben Kopf: Name mit Pfeil, darunter klein mit Haken „2 Mahlzeiten, 900 kcal“ (heute eingetragen; im Schutzfall und
+  Jede Tageszeit hat denselben Kopf: Name mit Pfeil, in einer Schriftgröße und Höhe, darunter klein mit Haken „2 Mahlzeiten, 900 kcal“ (heute eingetragen; im Schutzfall und
   zahlenarm nur die Anzahl), rechts immer „Eintragen“ (E14), offen wie zugeklappt. Zugeklappt stehen dazu bis zu drei kleine Fotos des
-  Eingetragenen, nie Vorschläge (`Z2BoldMealsLayout.miniSide`). Offen stehen zuerst alle Einträge von heute mit Haken (Antippen öffnet den Eintrag;
+  Eingetragenen, nie Vorschläge (`Z2BoldMealsLayout.miniSide`). Unter jeder Gruppe, der etwas folgt, steht eine Linie. Offen stehen zuerst alle Einträge von heute mit Pfeil (Antippen öffnet den Eintrag;
   sie ergeben die Summe), darunter unter „Wieder eintragen“ frühere Gerichte mit Plus, ohne die von heute (`Z2MealsTab.notEaten`). Beides ist
   je eine gleich hohe Zeile: Foto links (64 pt, auf dem SE 48), Name mit höchstens zwei Zeilen und kcal. Beim Suchen tragen alle Treffer ein Plus.
-  Im Blatt hinter „Eintragen“ führt „Gericht aus der Liste wählen“ zu den eingebauten Gerichten, für dieselbe Mahlzeit. „ca.“ steht nur an Schätzungen. Bei wenigen Gerichten und in jeder leeren offenen Gruppe
-  folgt ein kurzer Satz (`Z2BoldMealsLayout.showsHint`). Fotozeilen 92 bis 100.
+  Im Blatt hinter „Eintragen“ führt „Gericht aus der Liste wählen“ zu den eingebauten Gerichten, für dieselbe Mahlzeit. „ca.“ steht nur an Schätzungen. Eine leere offene Tageszeit
+  zeigt die Zeile „Foto machen oder suchen“, sie öffnet dasselbe Blatt wie „Eintragen“. Fotozeilen 92 bis 100.
   Oben rechts steht „Heute gegessen“ mit der Tageszahl (wie auf „Heute“, nie im Schutzfall oder zahlenarm). Eine zugeklappte Zeile steht ganz über der Menüleiste
-  oder gar nicht da (`Z2BoldMealsLayout.rowOpacity`).
+  oder gar nicht da (`Z2BoldMealsLayout.rowOpacity`, `rowDrop`).
