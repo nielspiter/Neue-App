@@ -472,7 +472,7 @@ struct Z2MealsTabView: View {
         var out: [Z2BoldDishGroup] = overviewGroups([]).map { group in
             Z2BoldDishGroup(id: group.kind.rawValue, title: T(Z2MealsTab.overviewTitleKey(group.kind)), kind: group.kind,
                             dishes: group.meals.map { boldDish($0) },
-                            eaten: today.first { $0.kind == group.kind }.map { eatenText($0) },
+                            eaten: today.first { $0.kind == group.kind }.flatMap { eatenText($0) },
                             opensByItself: group.kind == now)
         }
         let eaten: Set<String> = Set(recent.map { Z2MealsTab.key($0.name) })
@@ -484,10 +484,10 @@ struct Z2MealsTabView: View {
         return out
     }
 
-    /// „350 kcal gegessen“, mit einer Schätzung darin „ca. 950 kcal gegessen“; im Schutzfall und zahlenarm ohne Zahl.
-    private func eatenText(_ group: TodayTimeGroups.Group) -> String {
-        guard showsNumbers else { return T("z2b.meals.today") }
-        return T("z2b.meals.eaten", ApproxDisplay.kcalText(group.totalKcal, estimate: group.hasEstimate))
+    /// „350 kcal“, mit einer Schätzung darin „ca. 950 kcal“; im Schutzfall und zahlenarm nichts.
+    private func eatenText(_ group: TodayTimeGroups.Group) -> String? {
+        guard showsNumbers else { return nil }
+        return ApproxDisplay.kcalText(group.totalKcal, estimate: group.hasEstimate)
     }
 
     /// „Zuletzt“ und „Gemerkt“: eine Liste ohne Überschrift, der Reiter nennt sie schon.

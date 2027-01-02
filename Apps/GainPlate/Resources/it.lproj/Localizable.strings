@@ -6130,9 +6130,9 @@
 "z2b.code.step.amount" = "Scegli la quantità e registrala";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
+"z2b.meals.other" = "Altro pasto";
+"z2b.meals.other.log" = "registra";
 "z2b.meals.hint" = "Ciò che registri resta qui a portata.";
-"z2b.meals.eaten" = "%@ assunte";
-"z2b.meals.none" = "Ancora niente";
 "z2b.meals.dishes" = "Scegli un piatto dalla lista";
 "z2b.meals.plan" = "Settimana e spesa";
 "z2b.meals.today" = "Mangiato oggi";

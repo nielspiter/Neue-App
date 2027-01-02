@@ -9,7 +9,7 @@ enum Z2BoldMealsLayout {
     static let plusDot: CGFloat = 38
     /// So weit darf der leere Rand einer Zeile hinter die Menüleiste reichen.
     static let barOverlap: CGFloat = 2
-    /// Zugeklappte Zeile und Kopf der offenen Gruppe: Name und Stand untereinander. Auf einem kurzen Bildschirm niedriger, damit
+    /// Zugeklappte Zeile und Kopf der offenen Gruppe: eine Zeile Text. Auf einem kurzen Bildschirm niedriger, damit
     /// alle Tageszeiten darauf passen.
     static func foldedHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 50 : 60 }
     /// Fotos einer zugeklappten Zeile. Darüber und darunter bleiben mindestens 7 Punkt: Sie berühren die Trennlinie nie.
@@ -28,6 +28,9 @@ enum Z2BoldMealsLayout {
     /// niedriger, damit Abend und Sonstige Mahlzeit über der Menüleiste bleiben.
     static func dishPlate(_ screen: CGSize) -> CGFloat { isShort(screen) ? 48 : 64 }
     static func dishRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 58 : 76 }
+    /// Zeile „Andere Mahlzeit eintragen“ mit gestricheltem Kreis, leichter als ein Teller.
+    static func addRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 44 : 52 }
+    static func addCircle(_ screen: CGSize) -> CGFloat { isShort(screen) ? 36 : 44 }
     /// Höhe der Menüleiste ohne den Rand für den Home-Strich (Kern, `TabShell`).
     static let barHeight: CGFloat = 72
 
