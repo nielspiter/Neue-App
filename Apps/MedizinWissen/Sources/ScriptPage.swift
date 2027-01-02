@@ -393,6 +393,19 @@ struct ScriptPage: View {
     var onPullEnd: (CGFloat) -> Void = { _ in }
     /// Tipp auf diesen Streifen.
     var onPullTap: () -> Void = {}
+    /// Neue Gestaltung: die gefragte Zeile steht klar da, der übrige Text ist leicht gedämpft.
+    var focus: Focus?
+
+    struct Focus {
+        /// Streifen der gefragten Stelle.
+        let id: String
+        /// Ihre Zeile, in Anteilen des Fotos.
+        let line: CGRect
+        /// Farbe des Papiers.
+        let veil: Color
+        /// Deckkraft des Schleiers.
+        let strength: Double
+    }
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.photoTone) private var tone
@@ -411,13 +424,46 @@ struct ScriptPage: View {
                 }
                 .allowsHitTesting(onPaper != nil)
                 .accessibilityHidden(true)
-            ForEach(marks) { mark in
-                ForEach(Array(mark.rects.enumerated()), id: \.offset) { index, rect in
-                    strip(mark, box(for: rect), isFirst: index == 0, paper: paper(mark, rect))
-                }
+            if let focus {
+                strips(marks.filter { $0.id != focus.id }, isAsked: false)
+                veil(focus)
+                strips(marks.filter { $0.id == focus.id }, isAsked: true)
+            } else {
+                strips(marks, isAsked: false)
             }
         }
         .frame(width: width, height: height, alignment: .topLeading)
+    }
+
+    private func strips(_ marks: [PageMark], isAsked: Bool) -> some View {
+        ForEach(marks) { mark in
+            ForEach(Array(mark.rects.enumerated()), id: \.offset) { index, rect in
+                strip(mark, isAsked ? Self.covering(box(for: rect)) : box(for: rect), isFirst: index == 0, paper: paper(mark, rect))
+            }
+        }
+    }
+
+    /// Dünner Schleier in Papierfarbe über allem außer der gefragten Zeile, mit weicher Kante.
+    private func veil(_ focus: Focus) -> some View {
+        let row = CGRect(x: focus.line.minX * width, y: focus.line.minY * height, width: focus.line.width * width, height: focus.line.height * height)
+        let hole: CGRect = row.insetBy(dx: -row.height * 0.5, dy: -row.height * 0.12)
+        var path = Path()
+        path.addRect(CGRect(x: 0, y: 0, width: width, height: height))
+        path.addRoundedRect(in: hole, cornerSize: CGSize(width: 6, height: 6))
+        return path
+            .fill(focus.veil.opacity(focus.strength), style: FillStyle(eoFill: true))
+            .blur(radius: 3)
+            .frame(width: width, height: height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// Der große Streifen der gefragten Stelle deckt auch Klammern und überstehende Buchstaben ganz ab.
+    static func covering(_ box: CGRect) -> CGRect {
+        let left: CGFloat = box.height * 0.07
+        let right: CGFloat = box.height * 0.11
+        let more: CGFloat = box.height * 0.03
+        return CGRect(x: box.minX - left, y: box.minY - more, width: box.width + left + right, height: box.height + 2 * more)
     }
 
     /// Nur für stille Lücken. Solange das Foto vorläufig getönt ist, passt seine eigene Farbe nicht.
@@ -672,25 +718,18 @@ struct PageWindow: View {
     var reach: CGFloat = 0
     /// Abschnitt, in dem die Stelle steht: Dann beginnt der Ausschnitt mit seiner Überschrift statt mitten im Abschnitt davor.
     var section: PageSection?
-    /// Alle Zeilen der Seite: Dann zeigt der Ausschnitt genau den Abschnitt der Stelle, so groß wie möglich (siehe `tall`).
-    var rows: PageRows?
-    /// Abstand der Zeilen zum linken Rand des Ausschnitts (nur mit `rows`).
-    var inset: CGFloat = Palette.margin
-    /// Höhe, solange das Foto noch geladen wird; ohne Angabe `target`.
-    var placeholder: CGFloat?
     var pullID: String?
     var onPull: (CGFloat) -> Void = { _ in }
     var onPullEnd: (CGFloat) -> Void = { _ in }
     var onPullTap: () -> Void = {}
 
     var body: some View {
-        PageLoader(page: page, height: placeholder ?? target, isEvened: true) { image in
+        PageLoader(page: page, height: target, isEvened: true) { image in
             let strips = marks.flatMap(\.rects)
-            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach, strips: strips, section: section, rows: rows,
-                         inset: inset) {
+            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach, strips: strips, section: section) {
                 GeometryReader { geo in
                     let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom, reach: reach, strips: strips,
-                                         section: section, rows: rows, inset: inset)
+                                         section: section)
                     ScriptPage(image: image, marks: Self.inside(marks, crop), width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd,
                                onPullTap: onPullTap)
                         .offset(x: crop.page.minX, y: crop.page.minY)
@@ -712,10 +751,9 @@ struct PageWindow: View {
     }
 
     /// Lage der Seite (in Punkten): so groß, dass die Zeile die Breite füllt, aber höchstens `zoom`-fach, damit auch die Nachbarzeilen ganz bleiben.
-    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.2, reach: CGFloat = 0,
-                      inset: CGFloat = Palette.margin) -> CGRect {
+    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.2, reach: CGFloat = 0) -> CGRect {
         var width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * zoom)
-        if reach > focus.minX { width = min(width, max((view - inset - 16) / (reach - focus.minX), view * 1.06)) }
+        if reach > focus.minX { width = min(width, max((view - Palette.margin - 16) / (reach - focus.minX), view * 1.06)) }
         let height = width * page.height / max(page.width, 1)
         let x = min(0, max(view - width, 16 - focus.minX * width))
         return CGRect(x: x, y: lineY - focus.midY * height, width: width, height: height)
@@ -728,9 +766,7 @@ struct PageWindow: View {
     /// weil Zeilen im Foto nach unten hin größer werden. `strips` sind alle Streifen und Marker der Seite: In der äußersten Zeile soll keiner
     /// liegen, sonst wirkt er abgeschnitten.
     static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat, reach: CGFloat = 0,
-                     strips: [CGRect] = [], section: PageSection? = nil, rows: PageRows? = nil,
-                     inset: CGFloat = Palette.margin) -> (page: CGRect, height: CGFloat) {
-        if let rows { return tall(place, rows: rows, page: page, view: view, target: target, zoom: zoom, strips: strips, inset: inset) }
+                     strips: [CGRect] = [], section: PageSection? = nil) -> (page: CGRect, height: CGFloat) {
         let line = place.line
         // Eine eingerückte Zeile darf die Überschrift links nicht aus dem Bild schieben.
         var focus = line
@@ -771,36 +807,6 @@ struct PageWindow: View {
 }
 
 extension PageWindow {
-    /// Nur der Abschnitt mit der gesuchten Zeile, so groß, wie seine längste Zeile und `target` es zulassen. Passt er auch verkleinert nicht
-    /// ganz hinein, zeigt der Ausschnitt in Lesegröße die Zeilen um die Stelle.
-    static func tall(_ place: Place, rows: PageRows, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat,
-                     strips: [CGRect] = [], inset: CGFloat = Palette.margin) -> (page: CGRect, height: CGFloat) {
-        let line = place.line
-        let shown: [CGRect] = rows.boxes.isEmpty ? [line] : Array(rows.boxes[rows.block(around: line)])
-        let first: CGFloat = shown.first?.minY ?? line.minY
-        let last: CGFloat = shown.last?.maxY ?? line.maxY
-        let covers: [CGRect] = (strips + place.answer).filter { $0.midY >= first && $0.midY <= last }
-        let left: CGFloat = min(line.minX, shown.map(\.minX).min() ?? line.minX)
-        let right: CGFloat = (shown + covers).map(\.maxX).max() ?? line.maxX
-        let focus = CGRect(x: left, y: line.minY, width: line.maxX - left, height: line.height)
-        func fitted(_ zoom: CGFloat) -> (sheet: CGRect, found: (top: CGFloat, bottom: CGFloat, isWhole: Bool)) {
-            let sheet = Self.place(focus, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: right, inset: inset)
-            return (sheet, rows.edges(around: line, limit: target / max(sheet.height, 1)))
-        }
-        var (sheet, found) = fitted(min(zoom, readable))
-        for size in stride(from: zoom, through: smallest, by: -0.04) {
-            let next = fitted(size)
-            if next.found.isWhole { (sheet, found) = next; break }
-        }
-        let x = min(0, max(view - sheet.width, inset - left * sheet.width))
-        let height = (found.bottom - found.top) * sheet.height
-        return (CGRect(x: x, y: -found.top * sheet.height, width: sheet.width, height: sheet.height), height)
-    }
-
-    /// Breite der Seite im Verhältnis zum Bildschirm: gut lesbar, und das Kleinste, damit ein Abschnitt noch ganz hineinpasst.
-    private static let readable: CGFloat = 1.27
-    private static let smallest: CGFloat = 1.15
-
     /// Ober- und Unterkante eines Ausschnitts, der mit der Überschrift beginnt und höchstens bis zum Ende des Abschnitts reicht.
     /// `nil`, wenn die Überschrift so weit oben steht, dass der Ausschnitt mehr als zwei Zeilen höher würde als gewünscht.
     static func edges(_ section: PageSection, line: CGRect, pitch: CGFloat, lastPitch: CGFloat, total: CGFloat,
@@ -851,14 +857,11 @@ private struct WindowLayout: Layout {
     let reach: CGFloat
     let strips: [CGRect]
     let section: PageSection?
-    let rows: PageRows?
-    let inset: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let offered = proposal.width ?? 353
         let width = offered.isFinite ? offered : 353
-        let crop = PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach, strips: strips, section: section,
-                                   rows: rows, inset: inset)
+        let crop = PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach, strips: strips, section: section)
         return CGSize(width: width, height: crop.height)
     }
 

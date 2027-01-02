@@ -76,6 +76,7 @@ start-ohne-stelle-neu-pl -shotStage 2 -seedDemo YES -shotStart noplace -lookVari
 start-nichts-faellig-neu-pl -shotStage 2 -seedDemo YES -shotStart none -lookVariant bold -app.language pl
 start-fallfrage-neu-pl -shotStage 2 -seedDemo YES -shotStart case -lookVariant bold -app.language pl
 start-lange-fallfrage-neu-pl -shotStage 2 -seedDemo YES -shotStart longcase -lookVariant bold -app.language pl
+start-halb-neu-pl -shotStage 2 -seedDemo YES -shotStart half -lookVariant bold -app.language pl
 start-aufgedeckt-neu-pl -shotStage 2 -seedDemo YES -shotLearn YES -shotReveal YES -lookVariant bold -app.language pl
 start-frage-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 start-ohne-stelle-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotStart noplace -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -89,6 +90,7 @@ start-ohne-stelle-neu-dunkel -shotStage 2 -seedDemo YES -shotStart noplace -look
 start-nichts-faellig-neu-dunkel -shotStage 2 -seedDemo YES -shotStart none -lookVariant bold
 start-fallfrage-neu-dunkel -shotStage 2 -seedDemo YES -shotStart case -lookVariant bold
 start-lange-fallfrage-neu-dunkel -shotStage 2 -seedDemo YES -shotStart longcase -lookVariant bold
+start-halb-neu-dunkel -shotStage 2 -seedDemo YES -shotStart half -lookVariant bold
 start-aufgedeckt-neu-dunkel -shotStage 2 -seedDemo YES -shotLearn YES -shotReveal YES -lookVariant bold
 10d-fallfrage-neu-dunkel -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -lookVariant bold
 10b-fallfrage-falsch-neu-dunkel -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -lookVariant bold

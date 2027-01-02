@@ -369,3 +369,6 @@
 "learn.case.close" = "Casus inklappen";
 "strike.short" = "Uitsluiten";
 "strike.tap" = "Tik aan wat niet klopt.";
+"start.photo" = "Foto %d";
+"start.decks.count" = "%d dictaten";
+"start.decks.count.one" = "%d dictaat";

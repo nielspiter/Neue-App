@@ -369,3 +369,6 @@
 "learn.case.close" = "Replier le cas";
 "strike.short" = "Exclure";
 "strike.tap" = "Touchez ce qui ne convient pas.";
+"start.photo" = "Photo %d";
+"start.decks.count" = "%d cours";
+"start.decks.count.one" = "%d cours";

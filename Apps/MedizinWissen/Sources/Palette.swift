@@ -210,21 +210,24 @@ extension AttributedString {
 
 extension View {
     /// Beim Rollen läuft nichts unter die Uhr.
-    func topCover() -> some View {
-        overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top) }
+    func topCover(_ color: Color = Palette.paper) -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
     }
 
     /// Knopfbereich unten, deckend mit feiner Kante: Kein Text scheint unter dem Knopf durch.
-    func bottomArea<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    /// `isShown: false`: Der Knopf steht gerade im Inhalt selbst, unten bleibt nichts frei.
+    func bottomArea<Content: View>(isShown: Bool = true, @ViewBuilder _ content: () -> Content) -> some View {
         let inner = content()
         return safeAreaInset(edge: .bottom, spacing: 0) {
-            inner
-                .padding(.horizontal, Palette.margin)
-                .padding(.top, 14)
-                .padding(.bottom, 14)
-                .frame(maxWidth: .infinity)
-                .background(Palette.paper, ignoresSafeAreaEdges: .bottom)
-                .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            if isShown {
+                inner
+                    .padding(.horizontal, Palette.margin)
+                    .padding(.top, 14)
+                    .padding(.bottom, 14)
+                    .frame(maxWidth: .infinity)
+                    .background(Palette.paper, ignoresSafeAreaEdges: .bottom)
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            }
         }
     }
 }

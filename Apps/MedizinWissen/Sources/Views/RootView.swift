@@ -35,7 +35,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "learn", title: T("tab.learn"), systemImage: "rectangle.and.pencil.and.ellipsis") {
-                    StartView(onScan: { showScan = true })
+                    StartView(onScan: { showScan = true }, onDecks: { tab = "decks" })
                 },
                 ShellTab(id: "practice", title: T("tab.practice"), systemImage: "checklist") {
                     PracticeView(onScan: { showScan = true })

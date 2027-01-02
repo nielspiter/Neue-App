@@ -369,3 +369,6 @@
 "learn.case.close" = "Zwiń przypadek";
 "strike.short" = "Wyklucz";
 "strike.tap" = "Dotknij tego, co się nie zgadza.";
+"start.photo" = "Zdjęcie %d";
+"start.decks.count" = "Skrypty: %d";
+"start.decks.count.one" = "Skrypty: %d";

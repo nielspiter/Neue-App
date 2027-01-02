@@ -6,12 +6,15 @@ import PhotoCore
 /// Start „Lernen“: aus der eigenen Skriptseite die Zeilen um die nächste Frage. Darunter alles Weitere.
 struct StartView: View {
     let onScan: () -> Void
+    /// Zu den Skripten wechseln.
+    let onDecks: () -> Void
     @Query(sort: \StudyCard.due) private var cards: [StudyCard]
     @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
     @Query(sort: \Review.date, order: .reverse) private var reviews: [Review]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
     @AppStorage(StudyPlan.examKey) private var examTime = 0.0
     @AppStorage(StudyPlan.minutesKey) private var storedMinutes = 20
     @State private var session: LearnSession?
@@ -24,8 +27,10 @@ struct StartView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var titleScale: CGFloat = 1
     /// Neue Gestaltung: wie weit der Streifen schon abgezogen ist, 0…1.
     @State private var peeled: CGFloat = 0
-    /// Neue Gestaltung: Höhe des gezeigten Ausschnitts, damit er beim Aufdecken gleich bleibt.
+    /// Neue Gestaltung: Höhe des Fotos, damit es beim Aufdecken gleich bleibt.
     @State private var pageHeight: CGFloat?
+    /// Neue Gestaltung: Farbe des Papiers hinter der Uhr.
+    @State private var shade: PaperShade?
     private let clock = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
     private var due: [StudyCard] { Repetition.dueCards(cards, now: now) }
@@ -221,60 +226,60 @@ struct StartView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
-    /// Die erste offene Frage steht schon da. Alles Weitere (Skripte, „Gezielt üben“, „Zuletzt sicher gewusst“, Woche) folgt darunter.
+    private var tone: Color { PaperShade.shown(shade, isDark: scheme == .dark) }
+
+    /// Die erste offene Frage steht schon da: oben die eigene Seite, darunter die Karte mit Frage und „Aufdecken“.
+    @ViewBuilder
     private var boldToday: some View {
         let queue = TodayQueue.order(due)
-        let next = queue.first
-        // Unter einer Skriptseite stehen Minuten und Prüfungstag gleich dort, wo nach dem Aufdecken die Antwort erscheint; sonst über den Skripten.
-        let isUnderPage: Bool = !isLarge && next?.isQuestion == false && next?.page != nil && next?.place != nil
-        return GeometryReader { outer in
-            // Steht der Hinweis sicher im ersten Bild unter dem Ausschnitt, bleibt unten nur der Knopf. Gemessen ohne den Bereich unten,
-            // damit sich beides nicht gegenseitig verschiebt.
-            let isSpread: Bool = spreads(next, isUnderPage: isUnderPage, outer: outer.size)
-            // iPhone SE: Eine offene Frage steht allein im Bild. Auf höheren iPhones stehen die Skripte mit darin, so viele Reihen, wie ganz hineinpassen.
-            let isAlone: Bool = next != nil && outer.size.height < QuestionFit.tallScreen
-            let shelf: Int = isAlone ? 0 : Self.shelfRows(decks.count)
-            GeometryReader { geo in
-                ScrollView {
-                    // Auf kleinen iPhones ist die Reihe der Skripte mehr als halb so hoch wie das Bild und beginnt trotzdem ganz darunter.
-                    FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75, isSpread: isSpread, shelf: shelf) {
-                        if let next {
-                            boldQuestion(next, queue: queue, size: geo.size, isSpread: isSpread, hasShelf: shelf > 0)
-                        } else {
-                            boldDone(size: geo.size, isSpread: isSpread)
-                        }
-                        if isUnderPage, !isSpread {
-                            Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-                        }
-                        // Größte Schrift: Der Hinweis steht gleich unter der Frage statt über dem Knopf.
-                        if isLarge { notice.padding(.top, 20) }
-                        more(width: geo.size.width, intro: next == nil || isUnderPage ? nil : subtitle, showsNotice: false, isShelf: true)
+        if let next = queue.first {
+            if next.isQuestion { boldCase(next, queue: queue) } else { boldCard(next, queue: queue) }
+        } else {
+            boldDone
+        }
+    }
+
+    /// Foto und Karte, darunter „Gezielt üben“, „Zuletzt sicher gewusst“ und die Woche. `isPinned`: Die Knöpfe stehen fest am unteren Rand.
+    private func stage<Photo: View, Card: View, Bar: View>(isPinned: Bool, @ViewBuilder photo: @escaping () -> Photo,
+                                                           @ViewBuilder card: @escaping () -> Card, @ViewBuilder bar: () -> Bar) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    StageStack(fold: geo.size.height, fixed: isLarge ? StageFit.largeHeight : nil) {
+                        photo()
+                        StageCard(content: card)
                     }
-                    .padding(.horizontal, Palette.margin)
+                    if !cards.isEmpty { more(width: geo.size.width, showsDecks: false).padding(.horizontal, Palette.margin) }
                 }
-                .scrollIndicatorsFlash(onAppear: true)
             }
-            .topCover()
-            .bottomArea { boldButtons(next, queue: queue, showsNotice: !isLarge && !isSpread) }
+            .scrollIndicatorsFlash(onAppear: true)
+            .background { StageBackdrop(tone: tone) }
         }
+        .topCover(tone)
+        .bottomArea(isShown: isPinned, bar)
     }
 
-    /// Passen Frage oder Abschluss, Ausschnitt, Nebenzeile und Hinweis zusammen ins erste Bild?
-    private func spreads(_ next: StudyCard?, isUnderPage: Bool, outer: CGSize) -> Bool {
-        guard !isLarge else { return false }
-        let room: CGFloat = outer.height - QuestionFit.barHeight
-        if let next {
-            return isUnderPage && QuestionFit.showsTexts(next, line: subtitle, room: room, used: headHeight, screen: outer.width, scale: titleScale)
+    /// Ohne Foto: dieselben Texte gleich unter der Uhr, die Frage auf derselben Höhe wie danach beim Lernen.
+    private func plain<Content: View, Bar: View>(isPinned: Bool, @ViewBuilder content: @escaping () -> Content,
+                                                 @ViewBuilder bar: () -> Bar) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    content()
+                    more(width: geo.size.width, showsDecks: false)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 38)
+                .padding(.horizontal, Palette.margin)
+            }
+            .scrollIndicatorsFlash(onAppear: true)
         }
-        guard let focus = doneFocus, focus.place != nil else { return false }
-        let space = CGSize(width: outer.width, height: room)
-        let left = QuestionFit.doneRoom(T("today.done"), doneLine, size: space, scale: titleScale)
-            - QuestionFit.captionHeight(focus.caption, width: outer.width - 2 * Palette.margin)
-        return left - QuestionFit.textsHeight(nil, width: outer.width - 2 * Palette.margin) >= QuestionFit.leastHeight
+        .topCover()
+        .bottomArea(isShown: isPinned, bar)
     }
 
-    /// Über der Frage: Rand, eine Zeile „Frage 1 von 5“ und ihr Abstand.
-    private var headHeight: CGFloat { 12 + UIFont.preferredFont(forTextStyle: .body).lineHeight }
+    /// Größte Schrift oder eine sehr lange Frage: Dann stünde der Knopf nicht sicher im ersten Bild.
+    private func pins(_ card: CGFloat, room: CGFloat) -> Bool { isLarge || room - card < StageFit.least }
 
     private var notice: some View {
         Text(T("disclaimer.short"))
@@ -284,22 +289,13 @@ struct StartView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
+    /// Über fest stehenden Knöpfen. In größter Schrift steht der Hinweis in der Karte, sonst bliebe für die Frage kein Platz.
     @ViewBuilder
-    private func boldButtons(_ next: StudyCard?, queue: [StudyCard], showsNotice: Bool) -> some View {
-        VStack(spacing: 12) {
-            if showsNotice { notice.multilineTextAlignment(.center) }
-            if let next, next.isQuestion {
-                CaseButtons(onStrike: { open(.strike, next, queue: queue, target: nil) },
-                            onReveal: { open(.uncover(0), next, queue: queue, target: nil) })
-            } else if let next {
-                Button(T("learn.reveal")) { open(.uncover(0), next, queue: queue, target: pageHeight) }.buttonStyle(.ink)
-            } else {
-                Button(T("today.more")) { session = LearnSession(cards: Repetition.session(cards.shuffled(), minutes: goal)) }.buttonStyle(.pill)
-            }
-        }
+    private var barNotice: some View {
+        if !isLarge { notice.multilineTextAlignment(.center) }
     }
 
-    /// Ohne sichtbaren Übergang: Die Frage bleibt stehen, nur der Streifen löst sich. Gezählt wird erst dort, wie bei jeder Runde.
+    /// Ohne sichtbaren Übergang: Das Foto bleibt stehen, nur der Streifen löst sich. Gezählt wird erst dort, wie bei jeder Runde.
     private func open(_ entry: LearnEntry, _ card: StudyCard, queue: [StudyCard], target: CGFloat?) {
         guard session == nil else { return }
         let round = Repetition.session(startingWith: card, queue, minutes: goal)
@@ -311,87 +307,185 @@ struct StartView: View {
         }
     }
 
-    @ViewBuilder
-    private func boldQuestion(_ card: StudyCard, queue: [StudyCard], size: CGSize, isSpread: Bool, hasShelf: Bool) -> some View {
-        if card.isQuestion {
-            VStack(alignment: .leading, spacing: 12) {
-                boldTitle(card, queue: queue, size: size)
-                if !card.vignette.isEmpty {
-                    Text(card.vignette.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+    private func boldCard(_ card: StudyCard, queue: [StudyCard]) -> some View {
+        GeometryReader { outer in
+            let screen: CGFloat = outer.size.width
+            let needed: CGFloat = QuestionFit.startHeight(card.front, line: todayLine, screen: screen, scale: titleScale)
+            let isPinned: Bool = pins(needed, room: outer.size.height)
+            if let page = card.page, let place = card.place {
+                stage(isPinned: isPinned) {
+                    boldPhoto(card, page: page, place: place, queue: queue)
+                } card: {
+                    questionCard(card, queue: queue, screen: screen, isPinned: isPinned)
+                } bar: {
+                    revealBar(card, queue: queue)
                 }
-            }
-            .padding(.bottom, 18)
-            // Die Seite schon lesen: Nach einer falschen Antwort steht ihre Stelle gleich da.
-            .task(id: card.id) { if !card.isGone, card.place != nil, let page = card.page { _ = await PageLines.of(page) } }
-            // Einzelne Teile, damit `FoldStack` keine Antwort am unteren Knopf anschneidet.
-            ForEach(card.options.indices, id: \.self) { i in boldOption(i, card, queue: queue) }
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                if isSpread { FreeSpace(1) }
-                boldTitle(card, queue: queue, size: size)
-                if let page = card.page, let place = card.place {
-                    if isSpread { FreeSpace(2) }
-                    boldPage(card, page: page, place: place, queue: queue, target: boldTarget(card, size: size, isSpread: isSpread, hasShelf: hasShelf))
-                        .padding(.top, 20)
-                    if isSpread {
-                        FreeSpace(1)
-                        Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, QuestionFit.textGap)
-                        notice.padding(.top, QuestionFit.noteGap)
-                        FreeSpace(2)
-                    }
-                } else if card.isQuoteMissing {
-                    // Die ganze Seite verriete die Antwort; deshalb steht hier nur, dass die Stelle fehlt.
-                    Text(T("source.missing")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .padding(.top, 12)
+            } else {
+                plain(isPinned: isPinned) {
+                    questionCard(card, queue: queue, screen: screen, isPinned: isPinned)
+                } bar: {
+                    revealBar(card, queue: queue)
                 }
             }
         }
     }
 
-    private func boldTitle(_ card: StudyCard, queue: [StudyCard], size: CGSize) -> some View {
+    private func revealBar(_ card: StudyCard, queue: [StudyCard]) -> some View {
+        VStack(spacing: 12) {
+            barNotice
+            Button(T("learn.reveal")) { uncover(card, queue: queue) }.buttonStyle(.ink)
+        }
+    }
+
+    private func uncover(_ card: StudyCard, queue: [StudyCard]) { open(.uncover(0), card, queue: queue, target: pageHeight) }
+
+    private func questionCard(_ card: StudyCard, queue: [StudyCard], screen: CGFloat, isPinned: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            boldTitle(card, queue: queue, screen: screen)
+            if card.page == nil || card.place == nil, card.isQuoteMissing {
+                // Die ganze Seite verriete die Antwort; deshalb steht hier nur, dass die Stelle fehlt.
+                Text(T("source.missing")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.top, 12)
+            }
+            if !isPinned {
+                StageButton(title: T("learn.reveal")) { uncover(card, queue: queue) }.padding(.top, QuestionFit.gap)
+            }
+            footer(deckName(card.deck, photo: card.page == nil ? nil : card.sourcePhoto, pdfPage: card.pdfPage), line: todayLine,
+                   showsNotice: isLarge || !isPinned)
+                .padding(.top, QuestionFit.gap)
+        }
+    }
+
+    private func boldTitle(_ card: StudyCard, queue: [StudyCard], screen: CGFloat) -> some View {
         let answered = TodayQueue.answered(cards, now: now)
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("start.question", answered + 1, answered + queue.count))
+                .font(.subheadline)
                 .foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            PageTitle(card.front, size: QuestionFit.size(card.front, screen: size.width, scale: titleScale, isCase: card.isQuestion))
+            PageTitle(card.front, size: QuestionFit.size(card.front, screen: screen, scale: titleScale, isCase: card.isQuestion))
         }
-        .padding(.top, 8)
     }
 
-    private func boldTarget(_ card: StudyCard, size: CGSize, isSpread: Bool, hasShelf: Bool) -> CGFloat {
-        if isLarge { return QuestionFit.largeHeight }
-        let texts: CGFloat = isSpread ? QuestionFit.textsHeight(subtitle, width: size.width - 2 * Palette.margin) : 0
-        // Ein langer Abschnitt lässt der ersten Reihe der Skripte ihren Platz.
-        let below: CGFloat = texts + (isSpread && hasShelf ? QuestionFit.shelfHeight : 0)
-        return QuestionFit.target(card, room: size.height, after: size.height - 20, used: headHeight + below, screen: size.width, scale: titleScale)
+    /// Prüfungstag zuerst, dann wie lange es heute dauert.
+    private var todayLine: String {
+        let minutes: Int = Repetition.minutes(for: due)
+        var parts: [String] = []
+        if let examText { parts.append(examText) }
+        parts.append(TN("today.minutes", minutes))
+        if minutes > goal { parts.append(T("today.goal", goal)) }
+        return parts.joined(separator: " ")
     }
 
-    private func boldPage(_ card: StudyCard, page: PageRef, place: Place, queue: [StudyCard], target: CGFloat) -> some View {
+    /// Skript und Seite: bei einem PDF dessen Seitenzahl, sonst das wievielte Foto des Skripts. Die gedruckte Seitenzahl kennt die App nicht.
+    private func deckName(_ deck: Deck?, photo: Int?, pdfPage: Int) -> String {
+        guard let deck else { return "" }
+        let name: String = TileTitle.short(deck.title)
+        if pdfPage > 0 { return name + ", " + T("pdf.page", pdfPage) }
+        guard let photo else { return name }
+        return name + ", " + T("start.photo", photo)
+    }
+
+    /// Ruhiger Abschluss der Karte: Skript und Seite, der Weg zu allen Skripten, Prüfungstag und Hinweis.
+    private func footer(_ name: String, line: String?, showsNotice: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: onDecks) { deckLine(name) }
+                .buttonStyle(.plain)
+            if let line, !line.isEmpty {
+                Text(line).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, QuestionFit.textGap)
+            }
+            if showsNotice { notice.padding(.top, line == nil ? QuestionFit.textGap : QuestionFit.noteGap) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private func deckLine(_ name: String) -> some View {
+        PairRow {
+            Text(name).font(.callout.weight(.semibold)).foregroundStyle(Palette.ink)
+                .lineLimit(isLarge ? nil : 1)
+                .truncationMode(.middle)
+                .multilineTextAlignment(.leading)
+        } trailing: {
+            HStack(spacing: 6) {
+                Text(TN("start.decks.count", decks.count)).font(.callout)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(Palette.muted)
+            .fixedSize()
+        }
+        .padding(.vertical, isLarge ? 10 : 0)
+        .frame(minHeight: QuestionFit.rowHeight)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .contentShape(Rectangle())
+    }
+
+    private func boldPhoto(_ card: StudyCard, page: PageRef, place: Place, queue: [StudyCard]) -> some View {
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
         let marks: [PageMark] = card.deck?.asking(card, look: look, coming: queue, now: now) ?? []
-        return QuestionWindow(page: page, marks: marks, place: place, target: target, reach: card.deck?.reach(page: card.sourcePhoto) ?? 0,
-                              pullID: card.id.uuidString,
-                              onPull: { peeled = $0 },
-                              onPullEnd: { share in
-                                  if share >= 0.4 {
-                                      open(.uncover(share), card, queue: queue, target: target)
-                                  } else {
-                                      withAnimation(.easeOut(duration: 0.2)) { peeled = 0 }
-                                  }
-                              },
-                              onPullTap: { open(.uncover(0), card, queue: queue, target: target) })
+        return StagePhoto(page: page, marks: marks, place: place, askedID: card.id.uuidString, question: card.front, pullID: card.id.uuidString,
+                          onShade: { shade = $0 },
+                          onPull: { peeled = $0 },
+                          onPullEnd: { share in
+                              if share >= 0.4 {
+                                  open(.uncover(share), card, queue: queue, target: pageHeight)
+                              } else {
+                                  withAnimation(.easeOut(duration: 0.2)) { peeled = 0 }
+                              }
+                          },
+                          onPullTap: { uncover(card, queue: queue) })
             .id(page.key)
-            .onChange(of: target, initial: true) { _, new in pageHeight = new }
-            .padding(.horizontal, -Palette.margin)
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.size.height, initial: true) { _, new in pageHeight = max(0, new - StageFit.overlap) }
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("learn.window.covered"))
             .accessibilityHint(T("learn.reveal"))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { open(.uncover(0), card, queue: queue, target: target) }
+            .accessibilityAction { uncover(card, queue: queue) }
+    }
+
+    /// Fallfrage: Frage, Fall und Antworten brauchen den ganzen Platz; ihre Skriptstelle kommt nach der Antwort.
+    private func boldCase(_ card: StudyCard, queue: [StudyCard]) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                // Einzelne Teile, damit `FoldStack` keine Antwort am unteren Knopf anschneidet.
+                FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75) {
+                    caseHead(card, queue: queue, screen: geo.size.width)
+                    ForEach(card.options.indices, id: \.self) { i in boldOption(i, card, queue: queue) }
+                    footer(deckName(card.deck, photo: card.page == nil ? nil : card.sourcePhoto, pdfPage: card.pdfPage), line: todayLine, showsNotice: isLarge)
+                        .padding(.top, 24)
+                    more(width: geo.size.width, showsDecks: false)
+                }
+                .padding(.horizontal, Palette.margin)
+            }
+            .scrollIndicatorsFlash(onAppear: true)
+        }
+        .topCover()
+        .bottomArea {
+            VStack(spacing: 12) {
+                barNotice
+                CaseButtons(onStrike: { open(.strike, card, queue: queue, target: nil) },
+                            onReveal: { open(.uncover(0), card, queue: queue, target: nil) })
+            }
+        }
+    }
+
+    private func caseHead(_ card: StudyCard, queue: [StudyCard], screen: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            boldTitle(card, queue: queue, screen: screen)
+            if !card.vignette.isEmpty {
+                Text(card.vignette.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 18)
+        // Die Seite schon lesen: Nach einer falschen Antwort steht ihre Stelle gleich da.
+        .task(id: card.id) { if !card.isGone, card.place != nil, let page = card.page { _ = await PageLines.of(page) } }
     }
 
     /// Antippen antwortet; was dann folgt, zeigt das Lernen.
@@ -412,66 +506,89 @@ struct StartView: View {
         .accessibilityLabel(SpokenCard.option(i, of: card, revealed: false, isStruck: false, isWrongPick: false))
     }
 
-    /// Nichts offen: was heute geschafft ist, und die zuletzt geübte Stelle mit ihrer Frage darüber. Ohne Antwort heute die, die als Nächstes kommt.
-    private func boldDone(size: CGSize, isSpread: Bool) -> some View {
-        let focus = doneFocus
-        return VStack(alignment: .leading, spacing: 0) {
-            if isSpread { FreeSpace(1) }
-            PageTitle(T("today.done")).padding(.top, 12)
+    private struct DoneFocus {
+        let deck: Deck
+        let photo: Int
+        var pdfPage = 0
+        let place: Place?
+        var caption: String?
+    }
+
+    /// Nichts offen: dieselbe Seite mit der zuletzt geübten Stelle, darunter, was heute geschafft ist. Ohne Antwort heute die Stelle, die als Nächstes kommt.
+    private var boldDone: some View {
+        let focus: DoneFocus? = doneFocus
+        return GeometryReader { outer in
+            let needed: CGFloat = QuestionFit.doneHeight(caption: focus?.caption, line: doneLine, screen: outer.size.width, scale: titleScale)
+            let isPinned: Bool = pins(needed, room: outer.size.height)
+            if let focus, let place = focus.place {
+                stage(isPinned: isPinned) {
+                    donePhoto(focus, place: place)
+                } card: {
+                    doneCard(focus, isPinned: isPinned)
+                } bar: {
+                    doneBar
+                }
+            } else {
+                plain(isPinned: isPinned) {
+                    doneCard(focus, isPinned: isPinned)
+                    if let focus {
+                        SheetView(page: focus.deck.page(focus.photo), marks: focus.deck.marks(page: focus.photo, now: now), label: pageLabel(focus.deck, focus.photo))
+                            .padding(.top, 24)
+                    }
+                } bar: {
+                    doneBar
+                }
+            }
+        }
+    }
+
+    private var doneBar: some View {
+        VStack(spacing: 12) {
+            barNotice
+            Button(T("today.more"), action: practiseMore).buttonStyle(.pill)
+        }
+    }
+
+    private func practiseMore() { session = LearnSession(cards: Repetition.session(cards.shuffled(), minutes: goal)) }
+
+    private func doneCard(_ focus: DoneFocus?, isPinned: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let caption = focus?.caption {
+                Text(caption.glued).font(.subheadline).foregroundStyle(Palette.muted)
+                    .lineLimit(isLarge ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.bottom, 4)
+            }
+            PageTitle(T("today.done"), size: QuestionFit.plainTitle)
             Text(doneLine).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.top, 6)
-            if let focus {
-                if isSpread { FreeSpace(2) }
-                if let caption = focus.caption {
-                    Text(caption.glued).font(.subheadline).foregroundStyle(Palette.ink)
-                        .lineLimit(isLarge ? nil : 2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .padding(.top, 20)
-                }
-                donePage(focus.deck, focus.page, place: focus.place, target: doneTarget(size, caption: focus.caption, isSpread: isSpread))
-                    .padding(.top, focus.caption == nil ? 20 : QuestionFit.captionGap)
+            if !isPinned {
+                StageButton(title: T("today.more"), isMain: false, action: practiseMore).padding(.top, QuestionFit.gap)
             }
-            if isSpread {
-                FreeSpace(1)
-                notice.padding(.top, QuestionFit.textGap)
-                FreeSpace(2)
-            }
+            footer(deckName(focus?.deck ?? decks.first, photo: focus?.photo, pdfPage: focus?.pdfPage ?? 0), line: nil, showsNotice: isLarge || !isPinned)
+                .padding(.top, QuestionFit.gap)
         }
     }
 
-    @ViewBuilder
-    private func donePage(_ deck: Deck, _ number: Int, place: Place?, target: CGFloat) -> some View {
-        let page = deck.page(number)
-        let marks = deck.marks(page: number, now: now)
-        let label = pageLabel(deck, number)
-        if let place {
-            QuestionWindow(page: page, marks: marks, place: place, target: target, reach: deck.reach(page: number))
-                .id(page.key)
-                .padding(.horizontal, -Palette.margin)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label)
-        } else {
-            SheetView(page: page, marks: marks, label: label)
-        }
+    private func donePhoto(_ focus: DoneFocus, place: Place) -> some View {
+        let page = focus.deck.page(focus.photo)
+        return StagePhoto(page: page, marks: focus.deck.marks(page: focus.photo, now: now), place: place, onShade: { shade = $0 })
+            .id(page.key)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(pageLabel(focus.deck, focus.photo))
     }
 
-    /// Was unter „Für heute bist du fertig.“ steht: Seite, Stelle und die Zeile dazu.
-    private var doneFocus: (deck: Deck, page: Int, place: Place?, caption: String?)? {
+    /// Was über „Für heute bist du fertig.“ zu sehen ist: Seite, Stelle und die Zeile dazu.
+    private var doneFocus: DoneFocus? {
         if let found = TodayQueue.finished(cards, now: now), let deck = found.card.deck {
-            return (deck, found.card.sourcePhoto, found.card.place, T(found.isToday ? "today.done.seen" : "today.done.soon", found.card.front))
+            return DoneFocus(deck: deck, photo: found.card.sourcePhoto, pdfPage: found.card.pdfPage, place: found.card.place,
+                             caption: T(found.isToday ? "today.done.seen" : "today.done.soon", found.card.front))
         }
         guard let shown else { return nil }
-        return (shown.deck, shown.page, nextCard(shown.deck, shown.page)?.place ?? shown.deck.section(page: shown.page, now: now), nil)
-    }
-
-    private func doneTarget(_ size: CGSize, caption: String?, isSpread: Bool) -> CGFloat {
-        if isLarge { return QuestionFit.largeHeight }
-        let below: CGFloat = isSpread ? QuestionFit.textsHeight(nil, width: size.width - 2 * Palette.margin) : 0
-        let left = QuestionFit.doneRoom(T("today.done"), doneLine, size: size, scale: titleScale) - below
-            - QuestionFit.captionHeight(caption, width: size.width - 2 * Palette.margin)
-        return min(QuestionFit.mostHeight, max(QuestionFit.leastHeight, left))
+        return DoneFocus(deck: shown.deck, photo: shown.page,
+                         place: nextCard(shown.deck, shown.page)?.place ?? shown.deck.section(page: shown.page, now: now))
     }
 
     /// Was heute geschafft ist, wann die nächste Frage kommt, und der Prüfungstag.
@@ -487,46 +604,46 @@ struct StartView: View {
     /// Erstes Mal: dieselbe Seite mit dem Beispielskript, eine Stelle grün, die übrigen stille Lücken.
     private var boldEmpty: some View {
         GeometryReader { outer in
-            // Zweiter Knopf „Beispiel“ samt Abstand: 48.
-            let space = CGSize(width: outer.size.width, height: outer.size.height - QuestionFit.barHeight - 48)
-            let below: CGFloat = QuestionFit.textsHeight(nil, width: space.width - 2 * Palette.margin)
-            let isSpread: Bool = !isLarge && sampleRoom(space) - below >= QuestionFit.leastHeight
-            GeometryReader { geo in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        PageTitle(T("start.empty.title")).padding(.top, 12)
-                        Text(T("start.empty.body")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 8)
-                        if isSpread { FreeSpace(1) }
-                        if let place = SampleDeck.places("diabetes").first {
-                            QuestionWindow(page: SampleDeck.ref("diabetes"), marks: sampleMarks, place: place,
-                                           target: sampleHeight(geo.size, below: isSpread ? below : 0),
-                                           reach: SampleDeck.places("diabetes").flatMap(\.answer).map(\.maxX).max() ?? 0)
-                                .padding(.horizontal, -Palette.margin)
-                                .padding(.top, 18)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(T("sample.a11y"))
-                        }
-                        Text(T("sample.label")).font(.footnote).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 10)
-                        if isSpread { FreeSpace(1) }
-                        if isLarge || isSpread { notice.padding(.top, isLarge ? 20 : QuestionFit.textGap) }
-                        if isSpread { FreeSpace(1) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Palette.margin)
-                    .padding(.bottom, 12)
-                    .frame(minHeight: isSpread ? geo.size.height : nil, alignment: .top)
-                }
-            }
-            .topCover()
-            .bottomArea {
+            let isPinned: Bool = pins(QuestionFit.emptyHeight(screen: outer.size.width, scale: titleScale), room: outer.size.height)
+            stage(isPinned: isPinned) {
+                samplePhoto
+            } card: {
+                emptyCard(isPinned: isPinned)
+            } bar: {
                 VStack(spacing: 4) {
-                    if !isLarge, !isSpread { notice.multilineTextAlignment(.center).padding(.bottom, 8) }
+                    barNotice.padding(.bottom, 8)
                     Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
                     SampleButton()
                 }
             }
+        }
+    }
+
+    private func emptyCard(isPinned: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("sample.label")).font(.footnote).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 4)
+            PageTitle(T("start.empty.title"), size: QuestionFit.plainTitle)
+            Text(T("start.empty.body")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            if !isPinned {
+                StageButton(title: T("start.empty.button"), action: onScan).padding(.top, QuestionFit.gap)
+                SampleButton().padding(.top, 4)
+            }
+            if isLarge || !isPinned { notice.padding(.top, QuestionFit.textGap) }
+        }
+    }
+
+    @ViewBuilder
+    private var samplePhoto: some View {
+        let marks: [PageMark] = sampleMarks
+        if let place = SampleDeck.places("diabetes").first {
+            StagePhoto(page: SampleDeck.ref("diabetes"), marks: marks, place: place, askedID: marks.first?.id, question: "",
+                       onShade: { shade = $0 })
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("sample.a11y"))
+        } else {
+            Color.clear
         }
     }
 
@@ -538,50 +655,31 @@ struct StartView: View {
         }
     }
 
-    /// Was unter Titel, Text und Zeile „Beispiel“ ganz ins Bild passt, mindestens vier Zeilen.
-    private func sampleHeight(_ size: CGSize, below: CGFloat) -> CGFloat {
-        if isLarge { return QuestionFit.largeHeight }
-        return min(QuestionFit.mostHeight, max(120, sampleRoom(size) - below))
-    }
-
-    private func sampleRoom(_ size: CGSize) -> CGFloat {
-        let width = size.width - 2 * Palette.margin
-        let title = QuestionFit.height(T("start.empty.title"), font: .systemFont(ofSize: 34 * min(titleScale, 1.45), weight: .semibold), width: width)
-        let text = QuestionFit.height(T("start.empty.body"), font: .preferredFont(forTextStyle: .body), width: width)
-        let label = QuestionFit.height(T("sample.label"), font: .preferredFont(forTextStyle: .footnote), width: width)
-        let used: CGFloat = 12 + title + 8 + text + 18 + 10 + label + 12
-        return size.height - used
-    }
-
     // MARK: Darunter
 
     /// Einzelne Teile, damit `FoldStack` keine davon am unteren Knopf anschneidet.
     @ViewBuilder
-    private func more(width: CGFloat, intro: String? = nil, showsNotice: Bool = true, isShelf: Bool = false) -> some View {
-        let shownDecks = Array(decks.prefix(6))
+    private func more(width: CGFloat, showsDecks: Bool = true) -> some View {
+        let shownDecks: [Deck] = showsDecks ? Array(decks.prefix(6)) : []
         Group {
             if typeSize.isAccessibilitySize {
                 if let first = shownDecks.first {
                     VStack(alignment: .leading, spacing: 4) {
-                        introLine(intro)
                         deckTitle
                         deckRow(first)
                     }
                     .padding(.top, 28)
                 }
                 ForEach(shownDecks.dropFirst()) { deck in deckRow(deck) }
-            } else if isShelf {
-                deckShelf(shownDecks, intro: intro, width: width - 2 * Palette.margin)
             } else if !shownDecks.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    introLine(intro)
                     deckTitle
                     deckTiles(shownDecks, width: width - 2 * Palette.margin)
                 }
                 .padding(.top, 28)
             }
             // Gleich unter den Skripten, damit der Hinweis ohne Rollen zu sehen ist.
-            if showsNotice {
+            if showsDecks {
                 Text(T("disclaimer.short"))
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
@@ -605,14 +703,6 @@ struct StartView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    /// Neue Gestaltung: Minuten und Prüfungstag stehen über den Skripten.
-    @ViewBuilder
-    private func introLine(_ text: String?) -> some View {
-        if let text {
-            Text(text).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.bottom, 14)
-        }
     }
 
     /// Je Fach als Zahl der Fragen, was zuletzt sicher saß.
@@ -666,64 +756,6 @@ struct StartView: View {
             }
         }
         .scrollClipDisabled()
-    }
-
-    /// Neue Gestaltung: höchstens zwei Reihen stehen mit im ersten Bild.
-    private static func shelfRows(_ count: Int) -> Int { min(2, (min(count, 6) + 1) / 2) }
-
-    /// Neue Gestaltung: die Skripte als ruhiges Regal unter einer Linie, zwei je Reihe, mit kleinem Bild, Name und Termin. Jede Reihe ist ein
-    /// eigener Teil, damit `FoldStack` keine anschneidet.
-    @ViewBuilder
-    private func deckShelf(_ shown: [Deck], intro: String?, width: CGFloat) -> some View {
-        let room: CGFloat = (width - DeckShelf.column) / 2 - DeckShelf.thumb - 10
-        let wanted: CGFloat = min(UIFont.preferredFont(forTextStyle: .callout).pointSize, 19)
-        let titleSize: CGFloat = TileTitle.size(shown.map(\.title), width: room * 0.94, most: wanted)
-        ForEach(Array(stride(from: 0, to: shown.count, by: 2)), id: \.self) { start in
-            VStack(alignment: .leading, spacing: DeckShelf.gap) {
-                if start == 0 {
-                    introLine(intro)
-                    Text(T("start.decks")).font(.headline).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                }
-                HStack(alignment: .top, spacing: DeckShelf.column) {
-                    shelfItem(shown[start], titleSize: titleSize)
-                    if start + 1 < shown.count {
-                        shelfItem(shown[start + 1], titleSize: titleSize)
-                    } else {
-                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true)
-                    }
-                }
-            }
-            .padding(.top, start == 0 ? DeckShelf.top : DeckShelf.gap)
-            .overlay(alignment: .top) { if start == 0 { Rectangle().fill(Palette.line).frame(height: 1) } }
-        }
-    }
-
-    private func shelfItem(_ deck: Deck, titleSize: CGFloat) -> some View {
-        let deckDue = Repetition.dueCards(deck.cards, now: now)
-        let status = DeckStatus.text(deck, due: deckDue, now: now)
-        return Button { learn(deck, due: deckDue) } label: {
-            HStack(alignment: .center, spacing: 10) {
-                DeckThumb(deck: deck)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(TileTitle.short(deck.title)).font(.system(size: titleSize, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .lineLimit(2)
-                    Text(status).font(.subheadline).foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: DeckShelf.side, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .disabled(deck.cards.isEmpty)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(deck.title + ", " + status)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { learn(deck, due: deckDue) }
     }
 
     private func deckTile(_ deck: Deck, titleSize: CGFloat) -> some View {
@@ -825,26 +857,6 @@ struct FoldStack: Layout {
     let fold: CGFloat
     /// Höchste Zeile, die nach unten rückt, als Anteil der sichtbaren Höhe.
     var most: CGFloat = 0.45
-    /// Die erste Zeile füllt das Bild und verteilt den freien Platz in sich.
-    var isSpread = false
-    /// So viele der nächsten Zeilen (Reihen der Skripte) stehen mit im Bild, wenn sie ganz hineinpassen; sonst weniger. 0: Die erste steht allein.
-    var shelf = 1
-
-    /// Abstand der letzten gezeigten Zeile zum unteren Knopf, und freie Höhe, die der ersten wenigstens bleibt.
-    private static let gap: CGFloat = 12
-    private static let slack: CGFloat = 6
-
-    static func spread(_ heights: [CGFloat], fold: CGFloat, shelf: Int = 1) -> [CGFloat] {
-        guard let first = heights.first, first < fold else { return heights }
-        let rest: [CGFloat] = Array(heights.dropFirst())
-        var count: Int = min(shelf, rest.count)
-        while count > 0 {
-            let below: CGFloat = rest.prefix(count).reduce(0, +)
-            if first + below + gap + slack <= fold { return [(fold - below - gap).rounded(.down)] + rest }
-            count -= 1
-        }
-        return [fold] + rest
-    }
 
     /// Oberkante jeder Zeile. Hohe Teile (Skriptseite, größte Schrift) bleiben an ihrem Platz, sonst entstünde eine große Lücke.
     static func tops(_ heights: [CGFloat], fold: CGFloat, most: CGFloat = 0.45) -> [CGFloat] {
@@ -859,8 +871,7 @@ struct FoldStack: Layout {
     }
 
     private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
-        let all = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
-        return isSpread ? Self.spread(all, fold: fold, shelf: shelf) : all
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

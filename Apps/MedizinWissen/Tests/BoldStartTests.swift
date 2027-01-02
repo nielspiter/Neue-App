@@ -13,71 +13,96 @@ final class BoldStartTests: XCTestCase {
                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
-    /// Der große Ausschnitt schneidet keine Zeile an, zeigt die gefragte ganz und endet nicht mit einer Überschrift.
-    func testTallWindowEndsBetweenLines() throws {
+    private let size = SampleDeck.photoSize
+
+    /// Großes Foto: Die gefragte Stelle steht nahe der Mitte, keine Zeile ist rechts, links oder an der Karte angeschnitten, und weder
+    /// Papierfarbe noch Kopfzeile liegen auf der gefragten Zeile.
+    func testStageShowsTheAskedLineInTheMiddle() throws {
+        let views: [CGSize] = [CGSize(width: 375, height: 200), CGSize(width: 375, height: 275), CGSize(width: 393, height: 390), CGSize(width: 440, height: 500)]
         for name in SampleDeck.names {
             for language in ["de", "en"] {
-                let lines = try XCTUnwrap(SampleDeck.page(name, language: language)).lines
-                let rows = try XCTUnwrap(PageRows(lines))
+                let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page(name, language: language)).lines))
                 let places = try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place)
+                XCTAssertFalse(places.isEmpty)
                 for place in places {
-                    for target in [180, 290, 435, 560] as [CGFloat] {
-                        let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: 420, target: target, zoom: 1.27, rows: rows)
-                        let top = -crop.page.minY / crop.page.height
-                        let bottom = top + crop.height / crop.page.height
-                        XCTAssertLessThanOrEqual(crop.height, target + 1, "\(name) \(language)")
-                        XCTAssertGreaterThan(crop.height, 60)
-                        XCTAssertLessThan(top, place.line.minY)
-                        XCTAssertGreaterThan(bottom, place.line.maxY)
-                        for box in rows.boxes {
-                            for edge in [top, bottom] { XCTAssertFalse(edge > box.minY && edge < box.maxY, "\(name) \(language) \(target)") }
-                        }
-                        let last = rows.boxes.indices.last { rows.boxes[$0].midY < bottom }
-                        if let last { XCTAssertFalse(rows.heads.contains(last), "\(name) \(language) \(target)") }
+                    for view in views {
+                        for cover in [CGFloat(0), StageFit.header] { check(place, rows: rows, view: view, cover: cover, note: "\(name) \(language) \(view)") }
                     }
                 }
             }
         }
     }
 
-    func testFirstQuestionStartsWithItsHeading() throws {
-        let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page("diabetes", language: "de")).lines))
-        let place = try XCTUnwrap(SampleDeck.analysis("diabetes", language: "de")?.cards.first?.place)
-        let edges = rows.edges(around: place.line, limit: 0.57)
-        XCTAssertEqual(rows.boxes.first { $0.midY > edges.top }?.minY, rows.boxes.first?.minY)
-    }
-
-    /// Jedes iPhone zeigt genau den Abschnitt der gefragten Zeile: von seiner Überschrift bis vor die nächste, keine Zeile läuft rechts hinaus.
-    func testWindowShowsOnlyTheSectionOfTheQuestion() throws {
-        let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page("diabetes", language: "de")).lines))
-        let places = try XCTUnwrap(SampleDeck.analysis("diabetes", language: "de")).cards.compactMap(\.place)
-        let screens: [(view: CGFloat, target: CGFloat)] = [(420, 340), (393, 340), (375, 230)]
-        for screen in screens {
-            for place in places {
-                let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: screen.view, target: screen.target, zoom: 1.6, rows: rows)
-                let top = -crop.page.minY / crop.page.height
-                let bottom = top + crop.height / crop.page.height
-                let shown = rows.boxes.indices.filter { rows.boxes[$0].midY > top && rows.boxes[$0].midY < bottom }
-                XCTAssertEqual(rows.heads.filter { shown.contains($0) }.count, 1, "\(screen.view)")
-                XCTAssertEqual(shown.first, rows.heads.last { rows.boxes[$0].midY <= place.line.midY }, "\(screen.view)")
-                let right = shown.map { crop.page.minX + rows.boxes[$0].maxX * crop.page.width }.max() ?? 0
-                XCTAssertLessThanOrEqual(right, screen.view, "\(screen.view)")
-                // Das Blatt endet mit einer klaren Kante: Zwischen ihr und der ersten Zeile bleibt Papier.
-                let first = try XCTUnwrap(shown.first)
-                XCTAssertGreaterThan((rows.boxes[first].minY - top) * crop.page.height, 4)
-            }
+    private func check(_ place: Place, rows: PageRows, view: CGSize, cover: CGFloat, note: String) {
+        let crop: StageCrop = StageFit.crop(place, rows: rows, page: size, view: view, cover: cover)
+        let asked: CGRect = crop.box(place.line)
+        XCTAssertEqual(asked.midY, view.height / 2, accuracy: 30, note)
+        XCTAssertLessThanOrEqual(crop.topSolid, asked.minY + 1, note)
+        XCTAssertGreaterThanOrEqual(crop.bottomClear, asked.maxY, note)
+        XCTAssertLessThan(crop.topSolid, crop.topClear, note)
+        XCTAssertLessThan(crop.bottomClear, crop.bottomSolid, note)
+        XCTAssertLessThanOrEqual(crop.page.minX, 0, note)
+        XCTAssertGreaterThanOrEqual(crop.page.maxX, view.width - 0.01, note)
+        for box in rows.boxes {
+            let line: CGRect = crop.box(box)
+            guard line.midY > crop.topSolid, line.midY < view.height else { continue }
+            XCTAssertGreaterThan(line.minX, 4, note)
+            XCTAssertLessThan(line.maxX, view.width - 4, note)
+            XCTAssertLessThan(line.maxY, view.height + 1, note)
         }
     }
 
-    /// Ein langer Abschnitt ohne Überschriften bleibt begrenzt und zeigt die gefragte Zeile.
-    func testLongSectionIsLimited() {
-        let boxes = (0..<30).map { CGRect(x: 0.1, y: 0.03 + CGFloat($0) * 0.03, width: 0.7, height: 0.02) }
-        let rows = PageRows(boxes: boxes, heads: [0])
-        let edges = rows.edges(around: boxes[20], limit: 0.2)
-        XCTAssertFalse(edges.isWhole)
-        XCTAssertLessThanOrEqual(edges.bottom - edges.top, 0.2001)
-        XCTAssertLessThan(edges.top, boxes[20].minY)
-        XCTAssertGreaterThan(edges.bottom, boxes[20].maxY)
+    /// Ohne erkannte Zeilen und bei einem Foto im Querformat bleibt die Stelle im Bild.
+    func testStageWithoutRowsOrWithAWidePage() {
+        let place = Place(line: CGRect(x: 0.1, y: 0.9, width: 0.8, height: 0.03), answer: [CGRect(x: 0.4, y: 0.9, width: 0.3, height: 0.03)])
+        for page in [CGSize(width: 1400, height: 2000), CGSize(width: 2000, height: 1000)] {
+            for view in [CGSize(width: 375, height: 250), CGSize(width: 393, height: 390)] {
+                let crop: StageCrop = StageFit.crop(place, rows: nil, page: page, view: view)
+                let answer: CGRect = crop.box(place.answer[0])
+                XCTAssertTrue(answer.minX >= 0 && answer.maxX <= view.width, "\(page)")
+                XCTAssertTrue(answer.minY >= 0 && answer.maxY <= view.height, "\(page)")
+            }
+        }
+        // Leere Fläche beim ersten Zeichnen: keine Division durch 0.
+        let empty: StageCrop = StageFit.crop(place, rows: nil, page: .zero, view: .zero)
+        XCTAssertTrue(empty.page.minX.isFinite && empty.page.minY.isFinite)
+    }
+
+    /// Der grüne Streifen ragt links, rechts, oben und unten über die erkannten Wörter hinaus, samt dem hochstehenden Ende.
+    func testStripCoversTheWholeAnswer() {
+        let word = CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.03)
+        let page = CGSize(width: 480, height: 690)
+        let box: CGRect = ScriptPage.covering(ScriptPage.box(for: word, page: page))
+        XCTAssertLessThan(box.minX + box.height * 0.07, word.minX * page.width)
+        XCTAssertGreaterThan(box.maxX - box.height * 0.05, word.maxX * page.width)
+        XCTAssertLessThan(box.minY, word.minY * page.height)
+        XCTAssertGreaterThan(box.maxY, word.maxY * page.height)
+    }
+
+    /// Das große Foto zeigt auch andere Abschnitte: Stehen die verdeckten Wörter dort noch einmal, sind sie ebenfalls verdeckt.
+    func testRepeatedAnswerIsHiddenToo() {
+        func line(_ text: String, y: CGFloat) -> SourceFinder.Line {
+            let words = text.split(separator: " ").enumerated().map { index, part in
+                SourceFinder.Word(text: String(part), box: CGRect(x: 0.1 + CGFloat(index) * 0.15, y: y, width: 0.14, height: 0.03))
+            }
+            return SourceFinder.Line(text: text, box: CGRect(x: 0.1, y: y, width: 0.15 * CGFloat(words.count), height: 0.03), words: words)
+        }
+        let lines = [line("Glukagon hebt Blutzucker", y: 0.1), line("Insulin senkt Blutzucker", y: 0.2), line("Therapie braucht Insulin", y: 0.3)]
+        let place = Place(line: lines[1].box, answer: [lines[1].words[0].box])
+        let found = AnswerRepeats.of(place, question: "Was senkt den Blutzucker?", in: lines)
+        XCTAssertEqual(found.count, 1)
+        XCTAssertEqual(found.first?.midY ?? 0, 0.315, accuracy: 0.01)
+        XCTAssertTrue(AnswerRepeats.of(place, question: "Was macht Insulin?", in: lines).isEmpty)
+        XCTAssertTrue(AnswerRepeats.of(place, question: "", in: []).isEmpty)
+    }
+
+    /// Die Farbe hinter der Uhr passt immer zum Aussehen.
+    func testShadeKeepsTheClockReadable() {
+        XCTAssertNotNil(PaperShade.of([[0.9, 0.9, 0.92], [0.86, 0.87, 0.9]], isDark: false))
+        XCTAssertNil(PaperShade.of([[0.2, 0.2, 0.2]], isDark: false))
+        XCTAssertNil(PaperShade.of([[0.9, 0.9, 0.9]], isDark: true))
+        XCTAssertNotNil(PaperShade.of([[0.16, 0.17, 0.2]], isDark: true))
+        XCTAssertNil(PaperShade.of([], isDark: false))
     }
 
     /// Eine stille Lücke nimmt die Farbe des Papiers an, nicht die der Schrift.
@@ -96,38 +121,20 @@ final class BoldStartTests: XCTestCase {
         for tone in tones.flatMap({ $0 }) { XCTAssertEqual(tone, 0.8, accuracy: 0.02) }
     }
 
-    /// Freie Höhe verteilt sich in der ersten Zeile; die Skripte stehen nur dann mit im Bild, wenn sie ganz hineinpassen.
-    func testFreeHeightIsSpread() {
-        XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660), [388, 260, 40])
-        XCTAssertEqual(FoldStack.tops([388, 260, 40], fold: 660, most: 0.75), [0, 388, 660])
-        XCTAssertEqual(FoldStack.spread([390, 260, 40], fold: 660), [660, 260, 40])
-        XCTAssertEqual(FoldStack.spread([700, 260], fold: 660), [700, 260])
-        // iPhone SE: Die offene Frage steht allein im Bild, auch wenn die Skripte noch passten.
-        XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660, shelf: 0), [660, 260, 40])
-        // Zwei Reihen Skripte, sonst wenigstens eine; die zweite beginnt dann ganz darunter.
-        XCTAssertEqual(FoldStack.spread([460, 104, 62, 200], fold: 656, shelf: 2), [478, 104, 62, 200])
-        XCTAssertEqual(FoldStack.spread([490, 104, 62, 200], fold: 656, shelf: 2), [540, 104, 62, 200])
-        XCTAssertEqual(FoldStack.tops([540, 104, 62, 200], fold: 656, most: 0.75), [0, 540, 656, 718])
-        XCTAssertEqual(FoldStack.spread([560, 104, 62], fold: 656, shelf: 2), [656, 104, 62])
-        XCTAssertEqual(FoldStack.spread([300], fold: 656, shelf: 2), [656])
-    }
-
-    /// Das kleine Bild zeigt die erste gefragte Zeile im unteren Teil, darüber ihre Überschrift, und bleibt immer ganz auf der Seite.
-    func testThumbShowsTheFirstAskedLine() {
-        let height: CGFloat = DeckShelf.page * PageTile.ratio
-        for y in [CGFloat(0), 0.15, 0.5, 0.97] {
-            for x in [CGFloat(0), 0.1, 0.7] {
-                let line = CGRect(x: x, y: y, width: 0.3, height: 0.02)
-                let corner: CGPoint = DeckShelf.corner(line: line)
-                XCTAssertTrue(corner.x >= 0 && corner.x + DeckShelf.thumb <= DeckShelf.page, "\(x)")
-                XCTAssertTrue(corner.y >= 0 && corner.y + DeckShelf.side <= height, "\(y)")
-                let middle: CGFloat = line.midY * height - corner.y
-                XCTAssertTrue(middle >= 0 && middle <= DeckShelf.side, "\(y)")
-            }
+    /// Das Foto bekommt, was die Karte übrig lässt. Auf dem iPhone SE stehen Frage, Knopf und Hinweis damit ohne Rollen im Bild.
+    func testPhotoTakesTheRest() {
+        XCTAssertEqual(StageFit.photo(room: 660, card: 320), 340)
+        XCTAssertEqual(StageFit.photo(room: 592, card: 320), 272)
+        XCTAssertEqual(StageFit.photo(room: 592, card: 560), StageFit.least)
+        XCTAssertEqual(StageFit.photo(room: 800, card: 200), 496)
+        let line = T("start.exam.in.one", 1) + " " + T("today.minutes", 2)
+        for front in ["Welches Hormon senkt den Blutzucker?", "Ab welcher Nüchtern-Plasmaglukose spricht man von Diabetes?"] {
+            let card: CGFloat = QuestionFit.startHeight(front, line: line, screen: 375, scale: 1)
+            XCTAssertLessThanOrEqual(card, 592 - StageFit.least, front)
         }
-        let free: CGPoint = DeckShelf.corner(line: CGRect(x: 0.1, y: 0.5, width: 0.3, height: 0.02))
-        XCTAssertEqual(0.51 * height - free.y, DeckShelf.side * 0.68, accuracy: 0.01)
-        XCTAssertGreaterThan(DeckShelf.page, DeckShelf.thumb * 1.7, "näher heran als früher")
+        XCTAssertLessThanOrEqual(QuestionFit.emptyHeight(screen: 375, scale: 1), 592 - StageFit.least)
+        let long: CGFloat = QuestionFit.startHeight(String(repeating: "Welches Hormon senkt den Blutzucker? ", count: 12), line: line, screen: 375, scale: 1)
+        XCTAssertGreaterThan(long, 592 - StageFit.least, "Dann steht der Knopf fest am unteren Rand.")
     }
 
     /// Alles fertig: Gezeigt wird die zuletzt geübte Stelle von heute, sonst die, die als Nächstes kommt; die Zeile darüber nennt ihre Frage.
@@ -150,16 +157,8 @@ final class BoldStartTests: XCTestCase {
         XCTAssertTrue(seen.isToday)
         XCTAssertNil(TodayQueue.finished([], now: now))
         for key in ["today.done.seen", "today.done.soon"] { XCTAssertTrue(T(key, "Insulin?").contains("Insulin?")) }
-        XCTAssertEqual(QuestionFit.captionHeight(nil, width: 335), 0)
-        XCTAssertGreaterThan(QuestionFit.captionHeight("Heute geübt", width: 335), QuestionFit.captionGap)
-    }
-
-    /// Der Hinweis rückt nur unter den Ausschnitt, wenn er sicher im ersten Bild steht.
-    func testNoticeStaysInTheFirstPicture() {
-        let short = StudyCard(front: "Welches Hormon senkt den Blutzucker?", back: "Insulin.")
-        let long = StudyCard(front: String(repeating: "Welches Hormon senkt den Blutzucker? ", count: 8), back: "Insulin.")
-        XCTAssertTrue(QuestionFit.showsTexts(short, line: "Etwa 2 Minuten.", room: 490, used: 35, screen: 375, scale: 1))
-        XCTAssertFalse(QuestionFit.showsTexts(long, line: "Etwa 2 Minuten.", room: 490, used: 35, screen: 375, scale: 1))
+        let plain: CGFloat = QuestionFit.doneHeight(caption: nil, line: "Fertig.", screen: 375, scale: 1)
+        XCTAssertGreaterThan(QuestionFit.doneHeight(caption: "Heute geübt", line: "Fertig.", screen: 375, scale: 1), plain)
     }
 
     func testRowsSurviveStorage() throws {
@@ -228,23 +227,20 @@ final class BoldStartTests: XCTestCase {
         XCTAssertTrue(deck.asking(asked, look: .covered(lifted: true), coming: []).isEmpty)
     }
 
-    /// Kein Wort bricht im Wort, und der Ausschnitt bleibt in seinen Grenzen.
-    func testTitleAndWindowFit() {
-        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 420, scale: 1), 36)
-        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 375, scale: 1), 34)
-        XCTAssertEqual(QuestionFit.size("Ab welcher Nüchtern-Plasmaglukose spricht man von Diabetes?", screen: 375, scale: 1), 29)
+    /// Kein Wort bricht im Wort, und eine längere Antwort macht die Karte höher.
+    func testTitleAndCardFit() {
+        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 420, scale: 1), 33)
+        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 375, scale: 1), 31)
         let word = "Glukosurieuntersuchung"
         let size = QuestionFit.size(word, screen: 375, scale: 1.45)
         let font = UIFont.systemFont(ofSize: size * 1.45, weight: .semibold)
         XCTAssertLessThanOrEqual((word as NSString).size(withAttributes: [.font: font]).width, 335)
         let short = StudyCard(front: "Welches Hormon senkt den Blutzucker?", back: "Insulin.")
         let long = StudyCard(front: short.front, back: String(repeating: "Eine lange Antwort. ", count: 20))
-        let high = QuestionFit.target(short, room: 650, after: 630, used: 35, screen: 420, scale: 1)
-        let low = QuestionFit.target(long, room: 650, after: 630, used: 35, screen: 420, scale: 1)
-        XCTAssertGreaterThanOrEqual(high, low)
-        XCTAssertGreaterThanOrEqual(low, QuestionFit.leastHeight)
-        XCTAssertLessThanOrEqual(high, QuestionFit.mostHeight)
-        XCTAssertEqual(high, QuestionFit.mostHeight)
+        let low: CGFloat = QuestionFit.openHeight(short, screen: 375, scale: 1)
+        XCTAssertGreaterThan(QuestionFit.openHeight(long, screen: 375, scale: 1), low)
+        // iPhone SE beim Lernen: Foto, Antwort und die drei Knöpfe passen zusammen ins Bild.
+        XCTAssertLessThanOrEqual(low, 647 - StageFit.least)
     }
 
     /// iPhone SE: Die Reihe der Skripte beginnt ganz unter dem Knopf statt angeschnitten darüber.

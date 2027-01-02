@@ -10,7 +10,7 @@ struct LearnSession: Identifiable {
     /// Heute schon beantwortet und heute nach dieser Runde noch offen, damit die Zählung der Startseite weiterläuft.
     var before = 0
     var after = 0
-    /// Höhe des Skriptausschnitts auf der Startseite.
+    /// Höhe des Fotos auf der Startseite.
     var target: CGFloat?
 }
 
@@ -23,6 +23,7 @@ struct LearnView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
     @ScaledMetric(relativeTo: .largeTitle) private var titleScale: CGFloat = 1
     @State private var hasEntered = false
     @Query private var allCards: [StudyCard]
@@ -46,6 +47,8 @@ struct LearnView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Neue Gestaltung: Nach dem ersten Fehler ist der Fall zugeklappt; hier hat man ihn wieder geöffnet.
     @State private var showsCase = false
+    /// Neue Gestaltung: Farbe des Papiers hinter der Kopfzeile.
+    @State private var shade: PaperShade?
 
     init(session: LearnSession, onClose: @escaping () -> Void) {
         self.session = session
@@ -66,7 +69,7 @@ struct LearnView: View {
     var body: some View {
         Group {
             if let card {
-                running(card)
+                if isBold, !card.isQuestion { boldRunning(card) } else { running(card) }
             } else {
                 finished
             }
@@ -94,8 +97,6 @@ struct LearnView: View {
                             } else {
                                 questionBody(card) { showStrip(proxy) }
                             }
-                        } else if isBold {
-                            boldCard(card, size: geo.size)
                         } else {
                             cardBody(card, height: geo.size.height)
                         }
@@ -111,20 +112,15 @@ struct LearnView: View {
                     guard isSecondTry(card), !isLarge || isBold else { return }
                     withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
                 }
-                // Neue Gestaltung: Passt die Antwort nicht unter die Seite, rückt die Seite nach oben und die Antwort ins Bild. Passt alles, bewegt sich nichts.
-                .onChange(of: revealed) { _, isOpen in
-                    guard isOpen, isBold, !card.isQuestion else { return }
-                    withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.45)) { proxy.scrollTo(Self.pageID, anchor: .top) }
-                }
                 .task(id: run.index) { await prepareHint(card) }
             }
         }
         .topCover()
-        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .safeAreaInset(edge: .top, spacing: 0) { header() }
         .bottomArea { controls(card) }
     }
 
-    private var header: some View {
+    private func header(_ fill: Color = Palette.paper) -> some View {
         HStack {
             RoundButton(symbol: "xmark", label: T("learn.close"), action: onClose)
             Spacer(minLength: 12)
@@ -134,7 +130,7 @@ struct LearnView: View {
         }
         .padding(.horizontal, Palette.margin)
         .padding(.vertical, 6)
-        .background(Palette.paper, ignoresSafeAreaEdges: .top)
+        .background(fill, ignoresSafeAreaEdges: .top)
     }
 
     // MARK: Karteikarte
@@ -245,47 +241,100 @@ struct LearnView: View {
         }
     }
 
-    /// Oben die Frage, darunter die eigene Seite, die Antwort an ihrer Stelle. Beim Aufdecken rückt die Seite nur so weit nach oben, wie die Antwort Platz braucht.
-    private func boldCard(_ card: StudyCard, size: CGSize) -> some View {
-        // Wie auf dem Start: Was an Höhe übrig ist, verteilt sich. Nach dem Aufdecken braucht die Antwort den Platz.
-        let spreads: Bool = !isLarge && card.page != nil && card.place != nil
-        return VStack(alignment: .leading, spacing: 0) {
-            if spreads { FreeSpace(1) }
-            PageTitle(card.front, size: QuestionFit.size(card.front, screen: size.width, scale: titleScale))
-                .padding(.horizontal, Palette.margin)
-                .padding(.top, 8)
-            if let page = card.page, let place = card.place {
-                if spreads { FreeSpace(2) }
-                boldPage(card, page: page, place: place, target: boldTarget(card, size: size))
-                    .padding(.top, 20)
-                    .id(Self.pageID)
+    /// Wie der Start: oben die eigene Seite, die Kopfzeile auf ihrem ruhigen Papier, darunter die Karte. Aufgedeckt steht dort die Antwort groß,
+    /// und unten kommen die drei Knöpfe zur Selbsteinschätzung dazu. Ohne Stelle auf einem Foto stehen die Texte gleich unter der Kopfzeile.
+    private func boldRunning(_ card: StudyCard) -> some View {
+        GeometryReader { geo in
+            let hasPhoto: Bool = card.page != nil && card.place != nil
+            let isPinned: Bool = pinsReveal(card, size: geo.size, hasPhoto: hasPhoto)
+            let tone: Color = hasPhoto ? paperTone(card) : Palette.paper
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let page = card.page, let place = card.place {
+                            boldPhoto(card, page: page, place: place, height: photoHeight(card, size: geo.size))
+                            StageCard { boldText(card, screen: geo.size.width, isPinned: isPinned) }
+                                .padding(.top, -StageFit.overlap)
+                        } else {
+                            boldText(card, screen: geo.size.width, isPinned: isPinned)
+                                .padding(.horizontal, Palette.margin)
+                                .padding(.top, StageFit.header + 8)
+                                .padding(.bottom, 12)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                // Neue Karte: wieder von oben lesen.
+                .id(run.index)
+                // Passt die Antwort nicht unter das Foto, rückt alles nur so weit nach oben, dass die Stelle im Skript noch zu sehen ist.
+                // Passt alles, bewegt sich nichts.
+                .onChange(of: revealed) { _, isOpen in
+                    guard isOpen, hasPhoto else { return }
+                    Task { @MainActor in
+                        // Erst wenn Antwort und Knöpfe ihren Platz haben.
+                        try? await Task.sleep(for: .milliseconds(60))
+                        withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.45)) { proxy.scrollTo(Self.pageID, anchor: .top) }
+                    }
+                }
+                .background { if hasPhoto { StageBackdrop(tone: tone) } }
+                .bottomArea(isShown: revealed || isPinned) { controls(card) }
             }
-            if revealed {
-                boldAnswer(card).padding(.horizontal, Palette.margin).padding(.top, 18)
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) {
+                    header(tone)
+                    LinearGradient(colors: [tone, tone.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 12).allowsHitTesting(false)
+                }
             }
-            if spreads { FreeSpace(4) }
         }
-        .frame(minHeight: spreads ? max(0, size.height - 12) : nil, alignment: .top)
     }
 
-    /// Die erste Seite ist so hoch wie auf dem Start, damit beim Aufdecken nichts springt. 38 Punkt höher werden danach die Knöpfe.
-    private func boldTarget(_ card: StudyCard, size: CGSize) -> CGFloat {
-        if isLarge { return QuestionFit.largeHeight }
+    private func paperTone(_ card: StudyCard) -> Color {
+        let isDark: Bool = scheme == .dark
+        return PaperShade.shown(shade ?? PaperShade.known(card.page, isDark: isDark), isDark: isDark)
+    }
+
+    /// Größte Schrift oder eine sehr lange Frage: „Aufdecken“ steht fest am unteren Rand.
+    private func pinsReveal(_ card: StudyCard, size: CGSize, hasPhoto: Bool) -> Bool {
+        let closed: CGFloat = QuestionFit.closedHeight(card.front, screen: size.width, scale: titleScale)
+        return isLarge || size.height - closed < (hasPhoto ? StageFit.least : StageFit.header)
+    }
+
+    /// Die erste Seite ist so hoch wie auf dem Start, damit beim Aufdecken nichts springt. Danach so, dass auch Antwort und Knöpfe Platz haben.
+    private func photoHeight(_ card: StudyCard, size: CGSize) -> CGFloat {
+        if isLarge { return StageFit.largeHeight }
         if run.index == 0, let target = session.target { return target }
-        let room = size.height - (revealed ? 0 : 38)
-        return QuestionFit.target(card, room: room, after: size.height - (revealed ? 0 : 38), used: 8, screen: size.width, scale: titleScale)
+        let closed: CGFloat = QuestionFit.closedHeight(card.front, screen: size.width, scale: titleScale)
+        let open: CGFloat = QuestionFit.openHeight(card, screen: size.width, scale: titleScale)
+        return StageFit.photo(room: size.height, card: max(closed, open))
     }
 
-    private func boldPage(_ card: StudyCard, page: PageRef, place: Place, target: CGFloat) -> some View {
+    @ViewBuilder
+    private func boldText(_ card: StudyCard, screen: CGFloat, isPinned: Bool) -> some View {
+        if revealed {
+            VStack(alignment: .leading, spacing: 10) {
+                askedAgain(card).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                boldAnswer(card)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: QuestionFit.gap) {
+                PageTitle(card.front, size: QuestionFit.size(card.front, screen: screen, scale: titleScale))
+                if !isPinned { StageButton(title: T("learn.reveal"), action: reveal) }
+            }
+        }
+    }
+
+    private func boldPhoto(_ card: StudyCard, page: PageRef, place: Place, height: CGFloat) -> some View {
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
         let marks: [PageMark] = card.deck?.asking(card, look: look, coming: run.coming) ?? []
-        return QuestionWindow(page: page, marks: marks, place: place, target: target, reach: card.deck?.reach(page: card.sourcePhoto) ?? 0,
-                              isFrozen: revealed, pullID: revealed ? nil : card.id.uuidString,
-                              onPull: { peeled = $0 },
-                              onPullEnd: { share in
-                                  if share >= 0.4 { reveal() } else { withAnimation(.easeOut(duration: 0.2)) { peeled = 0 } }
-                              },
-                              onPullTap: reveal)
+        return StagePhoto(page: page, marks: marks, place: place, askedID: card.id.uuidString, question: revealed ? nil : card.front, cover: StageFit.header,
+                          pullID: revealed ? nil : card.id.uuidString,
+                          onShade: { shade = $0 },
+                          onPull: { peeled = $0 },
+                          onPullEnd: { share in
+                              if share >= 0.4 { reveal() } else { withAnimation(.easeOut(duration: 0.2)) { peeled = 0 } }
+                          },
+                          onPullTap: reveal)
+            .frame(height: height + StageFit.overlap)
             .contentShape(Rectangle())
             .onTapGesture { if revealed { showSource = true } }
             .accessibilityElement(children: .ignore)
@@ -293,6 +342,17 @@ struct LearnView: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(T(revealed ? "learn.source.hint" : "learn.reveal"))
             .accessibilityAction { if revealed { showSource = true } else { reveal() } }
+            .overlay(alignment: .top) { scrollMark(height) }
+    }
+
+    /// So weit darf die Seite beim Aufdecken höchstens nach oben rücken: Die Stelle bleibt unter der Kopfzeile stehen.
+    private func scrollMark(_ height: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: max(0, height / 2 - StageFit.header - 40))
+            Color.clear.frame(height: 1).id(Self.pageID)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func boldAnswer(_ card: StudyCard) -> some View {

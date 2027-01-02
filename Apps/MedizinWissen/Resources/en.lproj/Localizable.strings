@@ -369,3 +369,6 @@
 "learn.case.close" = "Close the case";
 "strike.short" = "Rule out";
 "strike.tap" = "Tap what isn’t right.";
+"start.photo" = "Photo %d";
+"start.decks.count" = "Notes: %d";
+"start.decks.count.one" = "Notes: %d";

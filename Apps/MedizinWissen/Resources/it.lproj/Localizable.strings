@@ -369,3 +369,6 @@
 "learn.case.close" = "Chiudi il caso";
 "strike.short" = "Escludi";
 "strike.tap" = "Tocca ciò che non è giusto.";
+"start.photo" = "Foto %d";
+"start.decks.count" = "Appunti: %d";
+"start.decks.count.one" = "Appunti: %d";
