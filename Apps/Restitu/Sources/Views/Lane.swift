@@ -342,12 +342,15 @@ struct BandView: View {
         Self.plan(metrics, open: openDays ?? 0, backText: backText, backSize: backSize, labels: labels, width: w)
     }
 
+    /// Luft zwischen dem Tag des Briefs und dem Wort „Heute“ darunter, damit beide nicht als ein Text erscheinen.
+    private static let stackGap: CGFloat = 10
+
     /// Liegt „heute“ noch hinten, steht das Wort über dem Band. Ab 14 offenen Tagen ist das auf jedem iPhone so.
     private var headroom: CGFloat {
         guard showsToday, case .days(let n) = look, n >= 14, n < BandRule.days || !backText.isEmpty else { return 0 }
         // Das Band ist immer so breit wie der Bildschirm.
         let isStacked: Bool = self.plan(UIScreen.main.bounds.width).isStacked
-        return labelFont.lineHeight + 12 + (isStacked ? labelFont.lineHeight + 3 : 0)
+        return labelFont.lineHeight + 12 + (isStacked ? labelFont.lineHeight + Self.stackGap : 0)
     }
 
     var body: some View {
@@ -463,7 +466,7 @@ struct BandView: View {
         let isDouble = plan.past == .back && !isAbove
         let font = isDouble ? twoLineFont : Typo.fixedUI(backSize, .semibold, max: backSize + 5)
         let line = labelFont.lineHeight
-        let aboveY: CGFloat = metrics.backTop - metrics.backHeight / 2 - line / 2 - 5 - (plan.isStacked ? line + 3 : 0)
+        let aboveY: CGFloat = metrics.backTop - metrics.backHeight / 2 - line / 2 - 5 - (plan.isStacked ? line + Self.stackGap : 0)
         if !backText.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 Text(plan.past == .above ? backText + ", " + labels.past : backText)
