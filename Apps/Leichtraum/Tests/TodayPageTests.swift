@@ -1,4 +1,5 @@
 import PhotoCore
+import SwiftUI
 import UIKit
 import XCTest
 @testable import Leichtraum
@@ -88,6 +89,27 @@ final class TodayPageTests: XCTestCase {
         XCTAssertNil(TodayRoom.marked("Keller", zones: zones))
         XCTAssertNil(TodayRoom.marked("A", zones: [Zone(name: "A"), Zone(name: "B")]), "Lage unbekannt")
         XCTAssertNil(TodayRoom.marked("A", zones: [Zone(name: "A", box: PhotoBox(left: 0, top: 0, width: 1, height: 1))]), "das ganze Foto")
+    }
+
+    /// Die Zone steht nur einmal unter der Überschrift oder im Foto, nie an beiden Stellen und nie an keiner.
+    func testZoneIsNamedOnlyOnce() throws {
+        let zones = try Fixture.demo("DemoPlan", "de").zones
+        XCTAssertTrue(TodayRoom.isNamedInPhoto("Boden", zones: zones, hasPhoto: true))
+        XCTAssertFalse(TodayRoom.isNamedInPhoto("Boden", zones: zones, hasPhoto: false), "ohne Foto kein Schild")
+        XCTAssertFalse(TodayRoom.isNamedInPhoto("Keller", zones: zones, hasPhoto: true), "Lage unbekannt")
+        let free = try XCTUnwrap(zones.first { $0.cutout != nil })
+        XCTAssertFalse(TodayRoom.isNamedInPhoto(free.name, zones: zones, hasPhoto: true), "freigestellt, ohne Schild")
+    }
+
+    /// Ein Regal am Bildrand ist ringsum eingefasst, auch dort, wo es aus dem Bild läuft.
+    func testOutlineStaysInsideThePhoto() {
+        let frame = CGSize(width: 393, height: 360)
+        let shelf = Path(CGRect(x: 260, y: -80, width: 300, height: 600))
+        let box: CGRect = TodayRoom.outline(shelf, frame: frame).boundingRect
+        XCTAssertEqual(box.minX, 260, accuracy: 0.5)
+        XCTAssertEqual(box.minY, 5, accuracy: 0.5)
+        XCTAssertEqual(box.maxX, 388, accuracy: 0.5)
+        XCTAssertEqual(box.maxY, 355, accuracy: 0.5)
     }
 
     /// Das Schild zeigt auf die Zone, liegt ganz im Bild und verdeckt die Stelle nicht, auch am Rand und auf dem kleinsten iPhone.

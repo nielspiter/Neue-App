@@ -128,9 +128,17 @@ struct HomeView: View {
     private func today(_ space: Space, _ task: PlanTask) -> some View {
         let isKnown = shownSpace == space.persistentModelID
         let done: Set<String> = isKnown ? gone.union(fading) : space.goneZones
-        return TodayPage(space: space, task: task, line: todayLine(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
+        return TodayPage(space: space, task: task, line: shownLine(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
                          ready: readyForAfter, onScan: onScan, onStart: onStart, onAfter: onAfter)
             .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
+    }
+
+    /// Steht die Zone schon auf dem Schild im Foto, entfällt „Jetzt: Regal“. „Noch eine Ecke, dann fertig“ bleibt immer.
+    private func shownLine(_ space: Space, _ task: PlanTask) -> String? {
+        let hasPhoto: Bool = PhotoStore.image(space.beforePhoto) != nil
+        let isNamed: Bool = TodayRoom.isNamedInPhoto(task.zone, zones: space.zones, hasPhoto: hasPhoto)
+        let line: String = todayLine(space, task)
+        return isNamed && line == T("home.now", task.zone) ? nil : line
     }
 
     private static let photoGap: CGFloat = 8

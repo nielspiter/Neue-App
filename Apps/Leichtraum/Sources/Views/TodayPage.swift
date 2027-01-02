@@ -8,8 +8,8 @@ struct TodayPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let space: Space
     let task: PlanTask
-    /// Unter der Aufgabe: „Noch eine Ecke, dann fertig“ oder „Jetzt: Regal“.
-    let line: String
+    /// Unter der Aufgabe: „Noch eine Ecke, dann fertig“ oder „Jetzt: Regal“. `nil`, wenn das Schild im Foto die Zone schon nennt.
+    let line: String?
     /// Geschaffte Zonen, die schon genannt werden: Eine neue erscheint erst, wenn der Block darüber zu ist.
     let done: Set<String>
     /// Länge des nächsten Blocks.
@@ -71,10 +71,12 @@ struct TodayPage: View {
             } else {
                 PageHeader(title: task.title, size: size, tallest: 44) { RoundButton(symbol: "camera", label: T("home.camera.new"), action: onScan) }
             }
-            Text(line).font(.body).foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, Style.gutter)
+            if let line {
+                Text(line).font(.body).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, Style.gutter)
+            }
         }
     }
 
@@ -96,8 +98,8 @@ struct TodayPage: View {
 
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            freeAgain
-            if space.openTasks > 1 { allTasks }
+            // Eine Zeile: Sind noch mehrere offen, nennt sie den Stand und führt zu allen, sonst nennt sie das Geschaffte.
+            if space.openTasks > 1 { allTasks } else { freeAgain }
             if let ready {
                 Button { onAfter(ready) } label: { ValueRow(title: T("home.after.row", ready.name), symbol: "camera") }
                     .buttonStyle(.plain)
@@ -130,11 +132,18 @@ struct TodayPage: View {
         }
     }
 
+    /// „Geschafft: 1 von 9 Aufgaben“; ist noch nichts geschafft, „Offene Aufgaben: 9“.
+    private var progress: String {
+        let all: Int = space.tasks.count
+        let reached: Int = all - space.openTasks
+        return reached > 0 ? T("home.progress", reached, all) : T("home.open.tasks", space.openTasks)
+    }
+
     /// Sind noch mehr Aufgaben offen, führt eine Zeile zu allen.
     private var allTasks: some View {
         NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
             HStack(spacing: 6) {
-                Text(T("home.open.tasks", space.openTasks)).font(.body)
+                Text(progress).font(.body)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
@@ -177,6 +186,18 @@ enum TodayRoom {
     static func marked(_ name: String, zones: [Zone]) -> Zone? {
         guard ZoneLayout.of(zones) != .whole, let zone = zones.first(where: { $0.name == name }), let box = zone.box else { return nil }
         return box.width > 0.9 && box.height > 0.9 ? nil : zone
+    }
+
+    /// Nennt schon das Schild im Foto die Zone? Dann entfällt „Jetzt: Regal“ darüber. Ein mitgelieferter Freisteller trägt kein Schild.
+    static func isNamedInPhoto(_ name: String, zones: [Zone], hasPhoto: Bool) -> Bool {
+        guard hasPhoto, let zone = marked(name, zones: zones) else { return false }
+        return zone.cutout == nil
+    }
+
+    /// Der sichtbare Teil der Zone als geschlossener Umriss: Wo sie über den Rand hinausgeht, läuft er knapp innen am Bildrand entlang.
+    static func outline(_ zone: Path, frame: CGSize) -> Path {
+        let inner: CGRect = CGRect(origin: .zero, size: frame).insetBy(dx: 5, dy: 5)
+        return zone.intersection(Path(roundedRect: inner, cornerRadius: 10))
     }
 
     /// Die Mitte dessen, was von der Zone im Ausschnitt zu sehen ist. `nil`, wenn sie ganz außerhalb liegt.
@@ -330,7 +351,7 @@ struct ZoneHero: View {
             let near: PhotoBox? = space.tileCloseUps[zoneName] ?? zone?.box
             let veils: [Zone] = space.goneAreas.filter { $0.name != zoneName }.map(\.closed)
             let tidy: TidyPhoto? = space.tidy()
-            // Der Rest des Zimmers tritt zurück, ein Schild zeigt auf die Zone: So ist zu sehen, welche Stelle gemeint ist.
+            // Das Foto bleibt in voller Farbe, ein gelber Umriss und ein Schild zeigen die Zone: So ist zu sehen, welche Stelle gemeint ist.
             let marked: Zone? = TodayRoom.marked(zoneName, zones: space.zones)
             FocusPhoto(image: image, box: near, veils: veils, tidy: tidy, marked: marked, showsAll: true,
                        height: HeroFit.cropHeight(photo: image.size, zone: near, room: room))

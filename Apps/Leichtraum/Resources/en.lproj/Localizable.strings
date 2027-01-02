@@ -188,6 +188,7 @@
 "home.after.row" = "After photo: %@";
 "home.done.zones" = "Already done: %@";
 "home.open.tasks" = "Open tasks: %d";
+"home.progress" = "Done: %d of %d tasks";
 "home.new.photo.a11y" = "After photo: %@";
 
 /* Uhr */

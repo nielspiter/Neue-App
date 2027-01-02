@@ -493,12 +493,29 @@ struct ZoneShape: Shape {
 private struct FocusVeil: View {
     let shape: ZoneShape
     let strength: Double
+    var color: Color = Style.page
 
     var body: some View {
-        Rectangle().fill(Style.page.opacity(strength))
+        Rectangle().fill(color.opacity(strength))
             .overlay { shape.fill(Color.black).blur(radius: 5).blendMode(.destinationOut) }
             .compositingGroup()
             .allowsHitTesting(false)
+    }
+}
+
+/// Gelber Umriss um die Zone, die dran ist, mit dunklem Saum: So hebt er sich von hellen und dunklen Fotos ab.
+private struct FocusFrame: View {
+    let shape: ZoneShape
+
+    var body: some View {
+        GeometryReader { geo in
+            let edge: Path = TodayRoom.outline(shape.path(in: CGRect(origin: .zero, size: geo.size)), frame: geo.size)
+            ZStack {
+                edge.stroke(Style.onYellow.opacity(0.6), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
+                edge.stroke(Style.yellow, style: StrokeStyle(lineWidth: 3.5, lineJoin: .round))
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -725,7 +742,7 @@ struct FocusPhoto: View {
     var veils: [Zone] = []
     /// Im Beispiel statt der leeren Flächen das aufgeräumte Foto.
     var tidy: TidyPhoto?
-    /// Diese Zone bleibt klar und trägt ein Schild mit ihrem Namen, alles daneben tritt zurück. `nil` = das Foto wie aufgenommen.
+    /// Diese Zone ist gelb umrandet und trägt ein Schild mit ihrem Namen, der Rest bleibt in voller Farbe. `nil` = das Foto wie aufgenommen.
     var marked: Zone?
     /// Die Zone ist von oben bis unten zu sehen, auch wenn sie schmal ist.
     var showsAll = false
@@ -755,7 +772,11 @@ struct FocusPhoto: View {
                         }
                         if let marked {
                             let whole = CGRect(origin: crop.offset, size: crop.size)
-                            FocusVeil(shape: ZoneShape(zone: marked, whole: whole, reachesOut: true), strength: 0.5)
+                            let shape = ZoneShape(zone: marked, whole: whole, reachesOut: true)
+                            // Nur ein Hauch dunkler: Milchig oder grau sah das Foto abgeschaltet aus.
+                            FocusVeil(shape: shape, strength: 0.1, color: .black)
+                                .frame(width: geo.size.width, height: geo.size.height)
+                            FocusFrame(shape: shape)
                                 .frame(width: geo.size.width, height: geo.size.height)
                         }
                         if highlights, let cutout {
