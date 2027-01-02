@@ -213,7 +213,11 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(gewaehlt.gericht.contains(T("table.card.suggested")))
         XCTAssertNotNil(gewaehlt.nachfrage)
         XCTAssertTrue(gewaehlt.vorgelesen(tag: "Heute").contains("Trattoria da Lucia. Heute. "))
-        XCTAssertNil(Besuchseintrag(visit, profile: frei).nachfrage)
+        // Ohne Vermerk, wonach damals gefragt wurde, bleibt die Rückfrage der Karte bestehen, auch ohne Allergie im Profil.
+        XCTAssertNotNil(Besuchseintrag(visit, profile: frei).nachfrage)
+        let vermerkt = Visit(analysis: analysis, goal: .lighter, photo: nil, askedAllergies: [.nuts])
+        container.mainContext.insert(vermerkt)
+        XCTAssertNil(Besuchseintrag(vermerkt, profile: frei).nachfrage)
 
         visit.chooseOther("Pizza")
         let anderes = Besuchseintrag(visit, profile: nuts)
