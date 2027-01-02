@@ -391,8 +391,6 @@
 "plant.estimated" = "estimated";
 "plant.notContraception" = "not for contraception";
 "today.overlap" = "The estimates overlap because your cycles vary in length.";
-"plant.later" = "later";
-"plant.earlier" = "earlier";
 "plant.from" = "from %@";
 "plant.day.possible" = "Period possible, estimated";
 "plant.day.likely" = "Period most likely, estimated";

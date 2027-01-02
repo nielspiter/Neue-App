@@ -391,8 +391,6 @@
 "plant.estimated" = "szacunek";
 "plant.notContraception" = "nie do antykoncepcji";
 "today.overlap" = "Szacunki nakładają się, bo twoje cykle mają różną długość.";
-"plant.later" = "później";
-"plant.earlier" = "wcześniej";
 "plant.from" = "od %@";
 "plant.day.possible" = "Okres możliwy, szacunek";
 "plant.day.likely" = "Okres najpewniej, szacunek";

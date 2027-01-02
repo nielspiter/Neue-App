@@ -833,12 +833,15 @@ final class NachpruefungRechnenTests: XCTestCase {
         }
     }
 
-    /// Nur wo sich fruchtbare Tage und mögliche Periode überschneiden, steht der Satz dazu; er bleibt kurz und verspricht nichts.
+    /// Nur wo sich fruchtbare Tage und mögliche Periode überschneiden, steht hinter dem Info-Zeichen der Satz dazu; er bleibt kurz und verspricht nichts.
     func testOverlapIsExplained() throws {
         func overlaps(_ lengths: [Int], focus: Bool = true) throws -> Bool {
             let p = spans(lengths, last: d(12, 1)), f = CycleMath.forecast(periods: p, today: d(12, 10))
-            return try XCTUnwrap(PlantModel.make(spans: p, flows: [:], forecast: f, showFertile: true, focusFertile: focus)).hasOverlap
+            let model = try XCTUnwrap(PlantModel.make(spans: p, flows: [:], forecast: f, showFertile: true, focusFertile: focus))
+            XCTAssertEqual(PlantText.overlap(model), model.hasOverlap ? T("today.overlap") : nil)
+            return model.hasOverlap
         }
+        XCTAssertNil(PlantText.overlap(nil))
         XCTAssertTrue(try overlaps([24, 35, 28, 40, 26, 31]))
         XCTAssertFalse(try overlaps([24, 35, 28, 40, 26, 31], focus: false))
         XCTAssertFalse(try overlaps([28, 28, 28]))
@@ -846,7 +849,6 @@ final class NachpruefungRechnenTests: XCTestCase {
             inLanguage(language) {
                 XCTAssertNotEqual(T("today.overlap"), "today.overlap", language)
                 XCTAssertLessThanOrEqual(T("today.overlap").count, 84, "höchstens zwei Zeilen: " + language)
-                XCTAssertNotEqual(T("plant.later"), T("plant.earlier"), language)
             }
         }
     }

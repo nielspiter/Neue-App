@@ -65,7 +65,7 @@ struct TodayView: View {
         }
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
         .sheet(isPresented: $showReason) {
-            ReasonSheet(lines: reasonLines(forecast), missing: forecast.missing)
+            ReasonSheet(lines: reasonLines(forecast, spans), missing: forecast.missing)
         }
         .sheet(item: $endQuestion) { question in
             LastDaySheet(question: question) { day in
@@ -87,8 +87,7 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func head(_ head: TodayHead, detail: String, isChosen: Bool, info: Bool, showsFertile: Bool = false,
-                      explains: Bool = false) -> some View {
+    private func head(_ head: TodayHead, detail: String, isChosen: Bool, info: Bool, showsFertile: Bool = false) -> some View {
         let warning: String = T("plant.notContraception")
         // Mitten in den fruchtbaren Tagen enthält der Satz selbst den Hinweis.
         let isInDetail: Bool = detail.contains(warning)
@@ -126,14 +125,6 @@ struct TodayView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // Fruchtbare Tage und mögliche Periode nennen zum Teil dieselben Tage: ein Satz, warum.
-            if explains {
-                Text(T("today.overlap"))
-                    .font(Typo.label)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-            }
             EchoRow()
         }
         .padding(.horizontal, Metrics.gutter)
@@ -149,7 +140,7 @@ struct TodayView: View {
                                        focusFertile: fertile != nil) {
             VStack(alignment: .leading, spacing: 0) {
                 self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true,
-                          showsFertile: model.fertile != nil, explains: model.hasOverlap)
+                          showsFertile: model.fertile != nil)
                 largeFoot(f, spans)
                 if head.isLate {
                     NoteText(LateText.make(f))
@@ -540,8 +531,12 @@ struct TodayView: View {
 
     // MARK: Wie berechnet?
 
-    private func reasonLines(_ f: Forecast) -> [String] {
+    private func reasonLines(_ f: Forecast, _ spans: [PeriodSpan]) -> [String] {
         var lines = [reasonLine(f)]
+        // Fruchtbare Tage und mögliche Periode nennen zum Teil dieselben Tage: gleich zu Beginn, warum.
+        let model: PlantModel? = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs),
+                                                 focusFertile: store.headlineFertile(f, logs) != nil)
+        if let line = PlantText.overlap(model) { lines.append(line) }
         if let missing = f.missing { lines.append(T("today.reason.missing", NoBreak.all(missing.start.dayMonth), missing.length)) }
         if f.hasOldBasis, let end = f.basisEnd { lines.append(T("today.reason.old", NoBreak.all(end.monthYear))) }
         lines.append(f.recentCycles.count >= 2 ? T("branch.hint") : T("branch.margin"))

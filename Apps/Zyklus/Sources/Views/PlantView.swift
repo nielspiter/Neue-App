@@ -3,6 +3,9 @@ import PhotoCore
 
 /// Worte zu den Zeichen der Pflanze.
 enum PlantText {
+    /// Hinter dem Info-Zeichen: warum fruchtbare Tage und mögliche Periode zum Teil dieselben Tage nennen. `nil`, wenn sie es nicht tun.
+    static func overlap(_ model: PlantModel?) -> String? { model?.hasOverlap == true ? T("today.overlap") : nil }
+
     /// „Mi., 30. Dez. · Zyklustag 29: möglich, geschätzt“. Für den angetippten Tag und für VoiceOver.
     static func day(_ day: Int, _ model: PlantModel) -> String {
         let date = NoBreak.all(model.date(day).shortDay) + NoBreak.dot + T("today.cycleDay", day)
@@ -427,20 +430,8 @@ private struct PlantLabels: View {
         if let top = layout.tops.first {
             place(ink(PlantText.span(model), size: Typo.body), x: rightX, y: top.center.y - 10, width: rightWidth, anchor: .leading)
             place(mute(T("cal.upcoming.start"), size: Typo.body), x: rightX, y: top.center.y + 11, width: rightWidth, anchor: .leading)
-            // Die Zeit läuft nach oben: oben steht es mit Pfeil, unten das Gegenstück.
-            place(arrow + mute("\u{00A0}" + T("plant.later")), x: right, y: top.center.y, width: right - Metrics.gutter, anchor: .trailing)
-        }
-        if showsEarlier {
-            place(mute(T("plant.earlier")), x: right, y: layout.y(1), width: right - Metrics.gutter, anchor: .trailing)
         }
     }
-
-    /// Der letzte Eintrag hängt links und hat bis zu vier Zeilen; dort steht dann kein „früher“.
-    private var showsEarlier: Bool {
-        guard let entryY else { return true }
-        return layout.y(1) < entryY - 24 || layout.y(1) > entryY + 76
-    }
-
 
     @ViewBuilder private var topLabels: some View {
         ForEach(layout.tops, id: \.day) { top in

@@ -169,7 +169,7 @@ struct PlantModel: Equatable, Sendable {
     func date(_ day: Int) -> Date { CycleMath.add(day - 1, to: start) }
 
     /// Kinderwunsch: Die fruchtbaren Tage reichen bis in die Tage, an denen die Periode schon beginnen könnte. Das sieht ohne
-    /// Erklärung wie ein Widerspruch aus (`TodayView.head`).
+    /// Erklärung wie ein Widerspruch aus; sie steht hinter dem Info-Zeichen (`PlantText.overlap`).
     var hasOverlap: Bool { isFertileFocus && (fertile?.upperBound ?? 0) >= span.first }
 
     /// Fruchtbare Tage, die noch kommen (heute zählt als erreicht).

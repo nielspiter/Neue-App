@@ -391,8 +391,6 @@
 "plant.estimated" = "geschat";
 "plant.notContraception" = "niet voor anticonceptie";
 "today.overlap" = "De schattingen overlappen omdat je cycli niet even lang zijn.";
-"plant.later" = "later";
-"plant.earlier" = "eerder";
 "plant.from" = "vanaf %@";
 "plant.day.possible" = "Menstruatie mogelijk, geschat";
 "plant.day.likely" = "Menstruatie waarschijnlijk, geschat";
