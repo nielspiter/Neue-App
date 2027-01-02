@@ -53,7 +53,13 @@ struct TodayView: View {
     /// Was unter dem Satz der neuen Gestaltung steht: die Dauer, der Ausblick oder was zu tun ist.
     private func nebensatz(_ stand: Tagesstand) -> String {
         if !stand.genug { return T("round.empty") }
-        return stand.fertig ? ausblick(stand) : rundenText(stand)
+        return stand.fertig ? neuerAusblick(stand) : rundenText(stand)
+    }
+
+    /// Nach getaner Arbeit genügt ein Satz mit einer Zahl: was morgen kommt, sonst was die Woche bringt.
+    private func neuerAusblick(_ stand: Tagesstand) -> String {
+        if stand.morgen > 0 { return TN("today.practice.tomorrow", stand.morgen) }
+        return stand.woche > 0 ? TN("today.week", stand.woche) : ""
     }
 
     private var bisher: some View {
@@ -152,11 +158,11 @@ struct TodayView: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    /// „Morgen fehlen 8.“ (neu: „Morgen sind 8 Wörter dran.“) „In den nächsten 7 Tagen sind 25 Wörter dran.“
+    /// „Morgen fehlen 8.“ „In den nächsten 7 Tagen sind 25 Wörter dran.“
     private func ausblick(_ stand: Tagesstand) -> String {
         var saetze: [String] = []
         if stand.warten > 0 { saetze.append(TN("today.waiting", stand.warten)) }
-        if stand.morgen > 0 { saetze.append(TN(istNeu ? "today.practice.tomorrow" : "today.tomorrow", stand.morgen)) }
+        if stand.morgen > 0 { saetze.append(TN("today.tomorrow", stand.morgen)) }
         if stand.woche > stand.morgen { saetze.append(TN("today.week", stand.woche)) }
         return saetze.joined(separator: " ")
     }
@@ -401,14 +407,15 @@ struct TodayView: View {
         if !stand.genug {
             Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste())
         } else if stand.fertig {
-            // Neu ist er der einzige Knopf der Seite und steht darum voll da.
+            // Geschafft ist geschafft: Die weitere Runde ist ein Angebot, kein Auftrag.
             if istNeu {
-                Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortTaste())
+                Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortUmrissTaste())
             } else {
                 Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortRandTaste())
             }
         } else {
-            Button(T(alle ? "today.round.all" : "today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
+            // „Alle 8 Wörter üben“: dieselbe Zahl wie im Satz, zugleich die Summe der Orte.
+            Button(alle ? TN("today.round.all", stand.zahl) : T("today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
         }
     }
 }

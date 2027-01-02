@@ -62,7 +62,9 @@
 "plan.step3.body" = "Ab 7 Tagen Pause sitzt das Wort. Ein Fehler holt das Wort nur früher zurück.";
 "plan.start" = "Los geht's";
 "today.streak" = "%d Tage in Folge";
-"today.round.all" = "Alle üben";
+"today.round.all" = "Alle %d Wörter üben";
+"today.round.all.one" = "%d Wort üben";
+"today.round.all.few" = "Alle %d Wörter üben";
 "today.round.start" = "Runde starten";
 "today.round.again" = "Noch eine Runde";
 "today.catch.title" = "Neues Foto machen";

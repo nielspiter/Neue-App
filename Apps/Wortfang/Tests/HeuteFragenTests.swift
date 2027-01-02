@@ -25,13 +25,15 @@ final class HeuteFragenTests: XCTestCase {
         SceneEntry(title: titel, language: "it", date: Date(), photoFile: nil, starterID: nil, symbol: "photo", words: words)
     }
 
-    /// Die Orte folgen der Runde; ihre Zahlen ergeben zusammen die Zahl im Titel, auch mit „Weitere Orte“.
+    /// Die Orte stehen immer in der Reihenfolge der Fotos; ihre Zahlen ergeben zusammen die Zahl im Titel, auch mit „Weitere Orte“.
     func testPlacesAddUpToTheRound() {
         let szenen = (0..<6).map { n in ort("Ort \(n)", (0...n).map { wort("w\(n)-\($0)", x: 0.5, y: 0.5) }) }
         let runde: [WordCard] = [szenen[2].words[0], szenen[0].words[0], szenen[2].words[1]]
         let orte = HeuteAuswahl.orte(runde, in: szenen)
-        XCTAssertEqual(orte.map(\.titel), ["Ort 2", "Ort 0"])
-        XCTAssertEqual(orte.map(\.woerter.count), [2, 1])
+        XCTAssertEqual(orte.map(\.titel), ["Ort 0", "Ort 2"])
+        XCTAssertEqual(orte.map(\.woerter.count), [1, 2])
+        let fertig = HeuteAuswahl.orte([0, 2].map { GeuebtesFoto(szene: szenen[$0], geuebt: Set(szenen[$0].words.map(\.id))) })
+        XCTAssertEqual(fertig.map(\.id), orte.map(\.id), "nach der Runde dieselbe Reihenfolge")
 
         let vier = HeuteAuswahl.gekuerzt(HeuteAuswahl.orte(szenen.prefix(4).flatMap(\.words), in: szenen), alle: false)
         XCTAssertEqual(vier.sichtbar.count, 4)
@@ -43,13 +45,16 @@ final class HeuteFragenTests: XCTestCase {
         XCTAssertEqual(kurz.sichtbar.reduce(0) { $0 + $1.woerter.count } + kurz.rest, 21)
         XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: true).sichtbar.count, 6)
         XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: true).rest, 0)
+        // Der gezeigte Ort ist nie hinter „Weitere Orte“ versteckt.
+        XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: false, gezeigt: szenen[1].id).sichtbar.count, 3)
+        XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: false, gezeigt: szenen[5].id).sichtbar.count, 6)
     }
 
     /// Wie im Entwurf: rechts unter dem Halsband, neben Gesicht und Anhänger.
     /// Die Dauer folgt der Wortzahl, der Knopf sagt „alle“, die Orte stehen in einer Zeile.
     func testRoundSaysWhatItPractises() throws {
         XCTAssertEqual([1, 3, 8, 12].map { Tagesziel.minuten(woerter: $0) }, [1, 2, 5, 8])
-        XCTAssertNotEqual(T("today.round.all"), T("today.round.start"))
+        XCTAssertTrue(TN("today.round.all", 8).contains("8"), "der Knopf nennt dieselbe Zahl wie der Satz")
         let ordner = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
         let heute = try String(contentsOf: ordner.appendingPathComponent("TodayView.swift"), encoding: .utf8)
         XCTAssertTrue(heute.contains("HeuteAuswahl.orte(stand.runde, in: probe.szenen).count > 1"))
@@ -122,7 +127,7 @@ final class HeuteFragenTests: XCTestCase {
     ]
     private let bedeckt: CGFloat = 26
 
-    /// Das Foto reicht immer bis an beide Seiten und unter die weiße Fläche; oben fehlt höchstens der Streifen hinter der Uhr.
+    /// Das Foto reicht immer bis an beide Seiten und an die weiße Fläche; oben fehlt höchstens der Streifen hinter der Uhr.
     func testPhotoCoversThePage() {
         let bilder: [CGSize] = [CGSize(width: 716, height: 884), CGSize(width: 1200, height: 1600), CGSize(width: 1365, height: 1024),
                                 CGSize(width: 900, height: 2000), CGSize(width: 800, height: 800)]
@@ -135,7 +140,7 @@ final class HeuteFragenTests: XCTestCase {
                         let wo = "\(geraet.rahmen) \(bild) \(oben)"
                         XCTAssertLessThanOrEqual(feld.minX, 0.01, wo)
                         XCTAssertGreaterThanOrEqual(feld.maxX, geraet.rahmen.width - 0.01, wo)
-                        XCTAssertGreaterThanOrEqual(feld.maxY, geraet.rahmen.height - 0.01, wo)
+                        XCTAssertGreaterThanOrEqual(feld.maxY, geraet.rahmen.height - bedeckt - 0.01, wo)
                         XCTAssertLessThanOrEqual(feld.minY, geraet.uhr + 40.01, wo)
                         XCTAssertEqual(feld.width / feld.height, bild.width / bild.height, accuracy: 0.001, wo)
                     }
@@ -156,11 +161,41 @@ final class HeuteFragenTests: XCTestCase {
             for gefragt in [halsband, nil] {
                 let feld = HeuteFeld.feld(bild: CGSize(width: 716, height: 884), rahmen: geraet.rahmen, uhr: geraet.uhr, bedeckt: bedeckt, oben: oben,
                                           unten: unten, gefragt: gefragt)
-                XCTAssertGreaterThanOrEqual(Bildfeld.flaeche(kopf, in: feld).minY, geraet.uhr + HeuteFeld.luft - 0.5)
+                XCTAssertGreaterThanOrEqual(Bildfeld.flaeche(kopf, in: feld).minY, geraet.uhr + HeuteFeld.luftOben - 0.5)
                 let punkt = Bildfeld.punkt(halsband, in: feld)
                 XCTAssertLessThan(punkt.y, geraet.rahmen.height - bedeckt - 60)
             }
         }
+    }
+
+    /// Auf hohen iPhones sind die Pfoten zu sehen: Die weiße Fläche verdeckt höchstens den letzten Rand des Fotos.
+    func testDogKeepsItsPaws() {
+        for (rahmen, uhr) in [(CGSize(width: 420, height: 612), CGFloat(68)), (CGSize(width: 402, height: 580), CGFloat(62))] {
+            let feld = HeuteFeld.feld(bild: CGSize(width: 716, height: 884), rahmen: rahmen, uhr: uhr, bedeckt: bedeckt, oben: 0.01, unten: 0.9525,
+                                      gefragt: CGPoint(x: 0.56, y: 0.349))
+            XCTAssertLessThanOrEqual(feld.minY + 0.98 * feld.height, rahmen.height - bedeckt)
+        }
+    }
+
+    /// Dunkles Foto: kein Verlauf. Helles Foto: genug für die weiße Uhr, und nie mehr als nötig.
+    func testClockShadeFollowsThePhoto() {
+        XCTAssertEqual(UhrSchatten.staerke(hell: 0.3), 0)
+        XCTAssertEqual(UhrSchatten.staerke(hell: 1), 0.57, accuracy: 0.001)
+        XCTAssertEqual(UhrSchatten.reihen(feld: CGRect(x: 0, y: 70, width: 400, height: 500), uhr: 60), 1)
+        XCTAssertEqual(UhrSchatten.reihen(feld: CGRect(x: 0, y: 0, width: 400, height: 480), uhr: 60), 3)
+        XCTAssertEqual(UhrSchatten.reihen(feld: .zero, uhr: 60), 1)
+        let art = UIGraphicsImageRendererFormat()
+        art.scale = 1
+        let bild = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 240), format: art).image { kontext in
+            UIColor.white.setFill()
+            kontext.fill(CGRect(x: 0, y: 0, width: 80, height: 120))
+            UIColor.black.setFill()
+            kontext.fill(CGRect(x: 0, y: 120, width: 80, height: 120))
+        }
+        let werte = UhrSchatten.helligkeit(bild)
+        XCTAssertEqual(werte.count, UhrSchatten.spalten * UhrSchatten.zeilen)
+        XCTAssertGreaterThan(werte.first ?? 0, 0.9, "oben im Foto zuerst")
+        XCTAssertLessThan(werte.last ?? 1, 0.1)
     }
 
     /// Genug Luft über dem Motiv: kein Streifen. Himmel und Decke ragen aus dem Foto und erzwingen keinen.

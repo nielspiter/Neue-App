@@ -113,16 +113,16 @@ struct HeuteFragen<Knopf: View>: View {
             // Ein einziger Ort: Zahl und Foto sagen schon alles.
             if orte.count > 1 {
                 HeuteOrte(orte: orte, gewaehlt: aktiv, geuebt: !geschafft.isEmpty, alle: $alleOrte, onWahl: waehle)
-                    .padding(.top, eng ? 12 : 16)
+                    .padding(.top, eng ? 12 : 14)
             }
             if !gross {
                 knopf
                     .padding(.horizontal, Stil.rand)
-                    .padding(.top, eng ? 14 : (orte.count > 1 ? 18 : 24))
+                    .padding(.top, eng ? 14 : (orte.count > 1 ? 16 : 22))
             }
         }
-        .padding(.top, eng ? 16 : 22)
-        .padding(.bottom, gross ? 20 : (eng ? 14 : 26))
+        .padding(.top, eng ? 16 : 20)
+        .padding(.bottom, gross ? 20 : (eng ? 14 : 20))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { flaechenGrund }
     }
@@ -274,16 +274,17 @@ enum HeuteAuswahl {
         return mit + ohne
     }
 
-    /// Die Orte in der Reihenfolge ihrer ersten Wörter; ihre Zahlen ergeben zusammen die Zahl im Titel.
+    /// Die Orte immer in der Reihenfolge der Fotos, vor wie nach der Runde: Keine Taste wechselt den Platz. Ihre Zahlen ergeben zusammen die Zahl im Titel.
     static func orte(_ woerter: [WordCard], in szenen: [SceneEntry]) -> [HeuteOrt] {
-        var folge: [SceneEntry] = []
         var gruppen: [UUID: [WordCard]] = [:]
         for word in woerter {
             guard let szene = szenen.first(where: { szene in szene.words.contains { $0.id == word.id } }) else { continue }
-            if gruppen[szene.id] == nil { folge.append(szene) }
             gruppen[szene.id, default: []].append(word)
         }
-        return folge.map { HeuteOrt(id: $0.id, titel: $0.displayTitle, woerter: gruppen[$0.id] ?? []) }
+        return szenen.compactMap { szene -> HeuteOrt? in
+            guard let eigene = gruppen[szene.id] else { return nil }
+            return HeuteOrt(id: szene.id, titel: szene.displayTitle, woerter: eigene)
+        }
     }
 
     /// Für heute geschafft: die geübten Fotos als Orte, jeder mit der Zahl seiner geübten Wörter.
@@ -294,16 +295,18 @@ enum HeuteAuswahl {
     }
 
     /// Was zuerst zu sehen ist und wie viele Wörter an den übrigen Orten hängen (0: alle Orte stehen da).
-    static func gekuerzt(_ orte: [HeuteOrt], alle: Bool) -> (sichtbar: [HeuteOrt], rest: Int) {
+    /// Läge der gezeigte Ort hinter „Weitere Orte“, stehen gleich alle da.
+    static func gekuerzt(_ orte: [HeuteOrt], alle: Bool, gezeigt: UUID? = nil) -> (sichtbar: [HeuteOrt], rest: Int) {
         guard !alle, orte.count > hoechstensOrte else { return (orte, 0) }
         let sichtbar: [HeuteOrt] = Array(orte.prefix(hoechstensOrte - 1))
+        if let gezeigt, !sichtbar.contains(where: { $0.id == gezeigt }) { return (orte, 0) }
         let rest: Int = orte.dropFirst(hoechstensOrte - 1).reduce(0) { $0 + $1.woerter.count }
         return (sichtbar, rest)
     }
 }
 
-/// Die Orte der Runde als Tasten: „Im Park 3“, „Im Garten 2“. Immer eine Zeile: Was nicht hineinpasst, steht angeschnitten am Rand und lässt sich
-/// herbeiwischen. So behält das Foto die Höhe.
+/// Die Orte der Runde als Tasten: „Im Park“, darunter „3 Wörter“. Immer eine Zeile. Passt sie nicht ganz hinein, läuft sie am rechten Rand weich aus
+/// und lässt sich wischen. So behält das Foto die Höhe.
 struct HeuteOrte: View {
     let orte: [HeuteOrt]
     /// Gewähltes Wort; sein Ort trägt den Rahmen.
@@ -313,43 +316,75 @@ struct HeuteOrte: View {
     @Binding var alle: Bool
     let onWahl: (WordCard) -> Void
 
+    /// So breit läuft die Zeile aus; am Ende der Zeile bleibt ebenso viel frei, dort ist dann nichts verdeckt.
+    private static let auslauf: CGFloat = 44
+
+    private var aktiverOrt: UUID? {
+        orte.first { ort in ort.woerter.contains { $0.id == gewaehlt } }?.id
+    }
+
     var body: some View {
-        let teil = HeuteAuswahl.gekuerzt(orte, alle: alle)
-        ScrollViewReader { rolle in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(teil.sichtbar) { ort in
-                        let aktiv: Bool = ort.woerter.contains { $0.id == gewaehlt }
-                        taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv) {
-                            guard !aktiv, let erstes = ort.woerter.first else { return }
-                            onWahl(erstes)
-                            // Ein angeschnittener Ort rückt ganz ins Bild.
-                            withAnimation(.easeInOut(duration: 0.2)) { rolle.scrollTo(ort.id) }
-                        }
-                        .id(ort.id)
-                    }
-                    if teil.rest > 0 {
-                        taste(T("today.places.more"), zahl: teil.rest, aktiv: false) { alle = true }
-                    }
-                }
+        let teil = HeuteAuswahl.gekuerzt(orte, alle: alle, gezeigt: aktiverOrt)
+        ViewThatFits(in: .horizontal) {
+            zeile(teil.sichtbar, rest: teil.rest, luecke: 8, innen: 12, rolle: nil)
                 .padding(.horizontal, Stil.rand)
-            }
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            .fixedSize(horizontal: false, vertical: true)
+            // Etwas enger, damit nicht nur der letzte Rand fehlt.
+            zeile(teil.sichtbar, rest: teil.rest, luecke: 6, innen: 9, rolle: nil)
+                .padding(.horizontal, Stil.rand)
+            rollbar(teil.sichtbar, rest: teil.rest)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private func taste(_ titel: String, zahl: Int, aktiv: Bool, action: @escaping () -> Void) -> some View {
-        let form = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        return Button(action: action) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(titel).schrift(.notizStark).lineLimit(1).fixedSize()
-                Text(verbatim: "\(zahl)").schrift(.notiz).monospacedDigit().fixedSize()
+    private func rollbar(_ sichtbar: [HeuteOrt], rest: Int) -> some View {
+        ScrollViewReader { rolle in
+            ScrollView(.horizontal, showsIndicators: false) {
+                zeile(sichtbar, rest: rest, luecke: 8, innen: 12, rolle: rolle)
+                    .padding(.leading, Stil.rand)
+                    .padding(.trailing, Self.auslauf)
             }
-            .foregroundStyle(Stil.tinte)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .mask { auslaufend }
+            .onAppear { if let aktiverOrt { rolle.scrollTo(aktiverOrt) } }
+        }
+    }
+
+    private var auslaufend: some View {
+        HStack(spacing: 0) {
+            Color.black
+            LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                .frame(width: Self.auslauf)
+        }
+    }
+
+    private func zeile(_ sichtbar: [HeuteOrt], rest: Int, luecke: CGFloat, innen: CGFloat, rolle: ScrollViewProxy?) -> some View {
+        HStack(spacing: luecke) {
+            ForEach(sichtbar) { ort in
+                let aktiv: Bool = ort.id == aktiverOrt
+                taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv, innen: innen) {
+                    guard !aktiv, let erstes = ort.woerter.first else { return }
+                    onWahl(erstes)
+                    // Ein angeschnittener Ort rückt ganz ins Bild.
+                    if let rolle { withAnimation(.easeInOut(duration: 0.2)) { rolle.scrollTo(ort.id, anchor: .center) } }
+                }
+                .id(ort.id)
+            }
+            if rest > 0 {
+                taste(T("today.places.more"), zahl: rest, aktiv: false, innen: innen) { alle = true }
+            }
+        }
+    }
+
+    private func taste(_ titel: String, zahl: Int, aktiv: Bool, innen: CGFloat, action: @escaping () -> Void) -> some View {
+        let form = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(titel).schrift(.notizStark).foregroundStyle(Stil.tinte).lineLimit(1).fixedSize()
+                Text(TN("scene.words", zahl)).schrift(.klein).foregroundStyle(Stil.leise).lineLimit(1).fixedSize()
+            }
+            .padding(.horizontal, innen)
+            .padding(.vertical, 5)
             .frame(minHeight: 44)
             .background(form.fill(Stil.flaeche))
             .overlay { form.strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2) }

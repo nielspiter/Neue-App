@@ -62,7 +62,9 @@
 "plan.step3.body" = "Da 7 giorni di pausa sai la parola. Un errore fa solo tornare prima la parola.";
 "plan.start" = "Iniziamo";
 "today.streak" = "%d giorni di fila";
-"today.round.all" = "Esercitati con tutte";
+"today.round.all" = "Esercitati con le %d parole";
+"today.round.all.one" = "Esercitati con %d parola";
+"today.round.all.few" = "Esercitati con le %d parole";
 "today.round.start" = "Inizia il giro";
 "today.round.again" = "Un altro giro";
 "today.catch.title" = "Scatta una foto";

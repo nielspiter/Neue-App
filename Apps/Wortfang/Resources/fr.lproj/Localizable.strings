@@ -62,7 +62,9 @@
 "plan.step3.body" = "À partir de 7 jours de pause, tu connais le mot. Une erreur fait seulement revenir le mot plus tôt.";
 "plan.start" = "C'est parti";
 "today.streak" = "%d jours d'affilée";
-"today.round.all" = "Tout travailler";
+"today.round.all" = "Travailler les %d mots";
+"today.round.all.one" = "Travailler %d mot";
+"today.round.all.few" = "Travailler les %d mots";
 "today.round.start" = "Commencer la session";
 "today.round.again" = "Encore une session";
 "today.catch.title" = "Prendre une photo";

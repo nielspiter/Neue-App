@@ -62,7 +62,9 @@
 "plan.step3.body" = "A partir de 7 dias de pausa, já sabes a palavra. Um erro só faz a palavra voltar mais cedo.";
 "plan.start" = "Vamos";
 "today.streak" = "%d dias seguidos";
-"today.round.all" = "Praticar todas";
+"today.round.all" = "Praticar as %d palavras";
+"today.round.all.one" = "Praticar %d palavra";
+"today.round.all.few" = "Praticar as %d palavras";
 "today.round.start" = "Começar ronda";
 "today.round.again" = "Mais uma ronda";
 "today.catch.title" = "Tirar uma fotografia";

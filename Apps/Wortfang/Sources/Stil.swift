@@ -215,6 +215,24 @@ struct WortRandTaste: ButtonStyle {
     }
 }
 
+/// Freiwillige Taste („Noch eine Runde“): Umriss statt voller Fläche. Drängt nicht und sieht doch nicht gesperrt aus.
+struct WortUmrissTaste: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .foregroundStyle(Stil.tinte)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Capsule(style: .continuous).fill(Stil.papier))
+            .overlay(Capsule(style: .continuous).strokeBorder(Stil.tinte, lineWidth: 1.5))
+            .contentShape(Capsule(style: .continuous))
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 /// Leise Text-Taste, z. B. „Weiß ich nicht“.
 struct WortLinkTaste: ButtonStyle {
     var rolle: SchriftRolle = .notizStark

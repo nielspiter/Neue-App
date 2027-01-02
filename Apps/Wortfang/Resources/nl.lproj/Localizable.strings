@@ -62,7 +62,9 @@
 "plan.step3.body" = "Vanaf 7 dagen pauze ken je het woord. Een fout haalt het woord alleen eerder terug.";
 "plan.start" = "Aan de slag";
 "today.streak" = "%d dagen op rij";
-"today.round.all" = "Alles oefenen";
+"today.round.all" = "Alle %d woorden oefenen";
+"today.round.all.one" = "%d woord oefenen";
+"today.round.all.few" = "Alle %d woorden oefenen";
 "today.round.start" = "Start ronde";
 "today.round.again" = "Nog een ronde";
 "today.catch.title" = "Nieuwe foto maken";

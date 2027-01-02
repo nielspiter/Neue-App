@@ -766,7 +766,7 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual([1, 2, 4, 5, 12, 14, 22, 25].map { Mehrzahl.anhang($0, sprache: "pl") },
                        [".one", ".few", ".few", "", "", "", ".few", ""])
         for key in ["scene.words", "trip.left", "today.streak", "catch.caught", "today.tomorrow", "me.sub.free", "today.missing", "scene.missing",
-                    "today.practice", "today.practice.tomorrow",
+                    "today.practice", "today.practice.tomorrow", "today.round.all",
                     "me.known", "round.done.known", "round.back", "word.plan.in", "words.count", "catch.unsure", "round.extra.link"] {
             XCTAssertNotEqual(TN(key, 1), key + ".one")
             XCTAssertNotEqual(TN(key, 5), key)
