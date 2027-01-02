@@ -1,9 +1,51 @@
 [
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu,02-heute-konjunktion-neu-pl,02-heute-ohne-winkel-neu-pl,02-heute-konjunktion-neu-dunkel,02-heute-ohne-winkel-neu-dunkel,02-heute-konjunktion-neu-groesste-schrift"
+  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,k2-am-tisch-klein-neu,k2-am-tisch-klein-neu-pl,07-am-tisch-neu-groesste-schrift"
+ },
+ {
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten,04n-ergebnis-neu"
+ },
+ {
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-ein-check,02n-heute-neu-immer-unsicher,02n-heute-neu-fr-deutlich-lichter"
+ },
+ {
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "19-foto-neu,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-schon-da-dunkel,klein-19-foto-neu-fotos,klein-19-foto-neu-schon-da,19-foto-neu-pl"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,02n-heute-neu-nicht-dran,08n-heute-dunkel-neu-nach-foto"
+ },
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-ein-preis,03-wache-neu-dunkel,04-wache-treffer-neu,04-wache-treffer-neu-pl,03-wache-neu-viele-preise-klein"
+ },
+ {
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu,02v-karte-vergleich,02-karte-pl-neu,02-karte-nacht-dunkel-neu"
  }
 ]
