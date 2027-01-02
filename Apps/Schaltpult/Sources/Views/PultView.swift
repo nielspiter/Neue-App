@@ -38,7 +38,7 @@ private struct PultCanvas: View {
 
     var body: some View {
         ZStack {
-            RowBar(layout: layout)
+            RowLine(layout: layout)
             PultHead(layout: layout)
             PultMiddle(layout: layout)
             ChannelPillar(size: layout.pillarSize, large: layout.large).modifier(Dormant(on: isCut))
@@ -181,7 +181,7 @@ struct PultMiddle: View {
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 34, mark: layout.small ? 22 : 30, saysTurnOn: true, onlyMarksFault: true, showsName: true)
+        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 34, mark: layout.small ? 22 : 30, saysTurnOn: true, onlyMarksFault: true, showsPlay: true)
             // VoiceOver hört es in der Meldung.
             .accessibilityHidden(store.link != .ready && !store.isWaiting)
             .position(x: layout.tv.midX, y: layout.tv.midY)
@@ -559,16 +559,14 @@ struct ColorKeys: View {
     }
 }
 
-/// Grund der unteren Reihe bis zum Bildschirmrand, oben mit einer Linie: Dort geht es zu anderen Seiten, darüber wird gesteuert.
-private struct RowBar: View {
+/// Feine Linie über der unteren Reihe: Dort geht es zu anderen Seiten, darüber wird gesteuert. Ohne eigene Fläche.
+private struct RowLine: View {
     let layout: PultLayout
 
     var body: some View {
-        let high: CGFloat = layout.height - layout.barTop
-        Palette.neutral
-            .overlay(alignment: .top) { Palette.rim.opacity(0.45).frame(height: 1) }
-            .frame(width: layout.width, height: high)
-            .position(x: layout.width / 2, y: layout.barTop + high / 2)
+        Palette.rim.opacity(0.45)
+            .frame(width: layout.width, height: 1)
+            .position(x: layout.width / 2, y: layout.barTop + 0.5)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

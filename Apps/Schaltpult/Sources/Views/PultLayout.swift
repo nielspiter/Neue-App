@@ -26,7 +26,7 @@ struct PultLayout: Equatable {
     let rowY: CGFloat
     /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 etwas niedriger.
     let rowHeight: CGFloat
-    /// Oberkante der Leiste hinter der unteren Reihe: Fläche und Linie trennen „Apps“, „Große Tasten“ und „Tastatur“ von den Tasten.
+    /// Feine Linie über der unteren Reihe: Sie trennt „Apps“, „Große Tasten“ und „Tastatur“ von den Tasten.
     let barTop: CGFloat
     let digits: CGRect
     let colorsY: CGFloat
@@ -45,7 +45,7 @@ struct PultLayout: Equatable {
         pillarWidth = narrow ? 0.27 * width : 108
         headY = safeTop + 22
 
-        // Luft zwischen den Ecktasten und der unteren Reihe; die Leiste beginnt in ihrer Mitte.
+        // Luft zwischen den Ecktasten und der unteren Reihe; die Linie liegt in ihrer Mitte.
         var rowAir: CGFloat = 8
         // Zwischen „Ein / Aus“ und den Säulen, zwischen Säulen und Ziffern und unter den Ziffern liegen überall mindestens 8 pt.
         if small && size.height - safeTop < 600 {

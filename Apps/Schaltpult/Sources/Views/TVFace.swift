@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Der gezeichnete Fernseher: die einzige Stimme der App. Anzeige, nie Taste.
-/// Er zeigt nur, was Zapuno gesendet oder der Fernseher gemeldet hat; in Ruhe seinen Namen oder die drei Formen, nie ein Programm.
+/// Er zeigt nur, was Zapuno gesendet oder der Fernseher gemeldet hat; in Ruhe ein Zeichen oder seinen Namen, nie ein Programm.
 struct TVFace: View {
     @Environment(TVStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var still
@@ -22,6 +22,8 @@ struct TVFace: View {
 
     /// In Ruhe steht der Name des Fernsehers da; wo er schon daneben steht, die drei Formen.
     var showsName = false
+    /// Pult: Der Name steht schon in der Kopfzeile. In Ruhe ist hier nur das schlichte Wiedergabe-Zeichen.
+    var showsPlay = false
 
     @Environment(\.colorScheme) private var scheme
 
@@ -111,6 +113,9 @@ struct TVFace: View {
                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7)
         } else if restsMuted {
             Image(systemName: "speaker.slash").font(.system(size: echo, weight: .semibold)).foregroundStyle(Palette.onMute)
+        } else if showsPlay {
+            Image(systemName: "play.fill").font(.system(size: mark, weight: .semibold)).foregroundStyle(Palette.ink)
+                .transition(.soft(.easeIn(duration: 0.3)))
         } else if let name = restName {
             word(name).transition(.soft(.easeIn(duration: 0.3)))
         } else {

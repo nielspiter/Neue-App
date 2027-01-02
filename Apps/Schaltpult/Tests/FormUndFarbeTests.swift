@@ -114,7 +114,7 @@ final class MasseTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(l.state.minY, tv.maxY, was)
             XCTAssertLessThanOrEqual(l.state.maxY, l.mute.minY, was)
             XCTAssertTrue(PillarMetrics.holdsNumberAndWord(l.pillarHeight), "\(was): „Ton“ steht immer unter der Zahl")
-            // Die Leiste beginnt zwischen den Ecktasten und der unteren Reihe und verdeckt keine Farbtaste.
+            // Die Linie liegt zwischen den Ecktasten und der unteren Reihe und verdeckt keine Farbtaste.
             XCTAssertGreaterThanOrEqual(l.barTop - l.corners[2].y - l.cornerSize.height / 2, 3.9, was)
             XCTAssertGreaterThanOrEqual(l.barTop, gelb + l.colorFace, was)
             XCTAssertLessThanOrEqual(l.barTop, reihe.minY, was)
