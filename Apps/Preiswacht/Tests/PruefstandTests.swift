@@ -491,15 +491,16 @@ final class PruefstandTests: XCTestCase {
     }
 
     /// Waagrecht zählt die Zeit, senkrecht der Euro ab dem Wunschpreis; die Linie zeigt jeden Preis und endet am letzten Tag.
-    func testPriceLineIsTrueToTimeAndPrice() {
+    func testPriceLineIsTrueToTimeAndPrice() throws {
         let lage = linie([95, 85, 80], tage: [40, 30, 10])
         XCTAssertEqual(lage.ecken.count, 6)
         XCTAssertEqual(lage.ecken.map { Double($0.x) }.map { ($0 * 10).rounded() / 10 }, [0, 60, 60, 180, 180, 240])
         let hoch: [CGFloat] = lage.ecken.map { 200 - $0.y }
         XCTAssertEqual(hoch[2] / hoch[0], 0.5, accuracy: 0.001, "10 € über dem Wunsch sind halb so hoch wie 20 €")
         XCTAssertEqual(hoch[5] / hoch[0], 0.25, accuracy: 0.001)
-        XCTAssertEqual(lage.schildY, 0, accuracy: 0.01)
-        XCTAssertLessThanOrEqual(lage.schildY + 40 + Stufenmass.darueber, lage.ecken[0].y + 0.01)
+        let oben: CGFloat = try XCTUnwrap(lage.schildY)
+        XCTAssertEqual(oben, 0, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(oben + 40 + Stufenmass.darueber, lage.ecken[0].y + 0.01)
         let viele: [Double] = (0..<60).map { 120 - Double($0) / 2 }
         XCTAssertEqual(linie(viele, tage: (0..<60).map { Double(60 - $0) }).ecken.count, 120, "alle Preise, keine Auswahl")
     }
@@ -512,7 +513,7 @@ final class PruefstandTests: XCTestCase {
         XCTAssertGreaterThan(Linienlage.spalt, 5, "der Endpunkt berührt das Band nicht")
     }
 
-    /// Der erste Preis steht nie auf der Linie, auch wenn sie gleich danach steigt, und nichts ragt aus dem Bild.
+    /// Der erste Preis steht nie auf der Linie und nie über einer höheren Stufe daneben, und nichts ragt aus dem Bild.
     func testStartPriceStaysClearOfTheLine() {
         let reihen: [([Double], [Double])] = [
             ([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], [36, 34, 31, 28, 24, 21, 2]), ([78.9, 81.9, 86.9, 89.9], [36, 28, 9, 2]),
@@ -522,11 +523,16 @@ final class PruefstandTests: XCTestCase {
             for hoehe in [CGFloat(100), 150, 240, 360] {
                 for schild in [CGSize(width: 62, height: 40), CGSize(width: 110, height: 58)] {
                     let lage = linie(preise, tage: tage, hoehe: hoehe, schild: schild)
-                    XCTAssertGreaterThanOrEqual(lage.schildY, 0)
+                    // Beginnt unter der Beschriftung eine höhere Stufe, entfällt sie dort ganz.
+                    let hoeher: Bool = lage.ecken.contains { $0.x < schild.width + 8 && $0.y < lage.ecken[0].y - 0.01 }
+                    XCTAssertEqual(lage.schildY == nil, hoeher, "\(preise) \(hoehe)")
+                    XCTAssertGreaterThanOrEqual(lage.schildY ?? 0, 0)
                     for ecke in lage.ecken {
                         XCTAssertGreaterThanOrEqual(ecke.y, -0.01, "\(preise) \(hoehe)")
                         XCTAssertLessThanOrEqual(ecke.y, hoehe + 0.01)
-                        if ecke.x < schild.width { XCTAssertGreaterThanOrEqual(ecke.y, lage.schildY + schild.height, "\(preise) \(hoehe)") }
+                        if let oben = lage.schildY, ecke.x < schild.width {
+                            XCTAssertGreaterThanOrEqual(ecke.y, oben + schild.height, "\(preise) \(hoehe)")
+                        }
                     }
                 }
             }

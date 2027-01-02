@@ -970,7 +970,7 @@ struct Preisboden: View {
         inhalt
             .foregroundStyle(ziel == nil ? Palette.ink : Palette.onMark)
             .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, minHeight: Screen.isSmall ? 42 : 52, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: Preisbild.hier == .linie ? 36 : Screen.isSmall ? 42 : 52, alignment: .leading)
             .background(ziel == nil ? Palette.hair : Palette.mark)
             .accessibilityHidden(true)
     }
