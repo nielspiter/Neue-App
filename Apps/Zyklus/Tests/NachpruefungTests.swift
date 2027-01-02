@@ -808,6 +808,49 @@ final class NachpruefungRechnenTests: XCTestCase {
         }
     }
 
+    /// Kinderwunsch: Die Pflanze füllt auf großen iPhones die freie Höhe und endet auf dem iPhone SE über der Linie der Knöpfe.
+    func testFertilePlantFillsTheRoom() throws {
+        for lengths in [[24, 35, 28, 40, 26, 31], [28, 28, 28], []] as [[Int]] {
+            let p = spans(lengths, last: d(12, 1))
+            for day in [d(12, 6), d(12, 7), d(12, 12), d(12, 16)] {
+                let f = CycleMath.forecast(periods: p, today: day)
+                let m = try XCTUnwrap(PlantModel.make(spans: p, flows: [:], forecast: f, showFertile: true, focusFertile: true))
+                guard m.isFertileFocus else { continue }
+                let isWide: Bool = (m.fertile?.count ?? 0) >= PlantLayout.wideDays
+                for room in [310, 360, 430, 480, 540] as [CGFloat] {
+                    let layout = PlantLayout(m, width: room < 400 ? 375 : 420, room: room), name = "\(lengths) \(day) \(room)"
+                    XCTAssertLessThanOrEqual(layout.height, room + 0.5, name)
+                    if isWide { XCTAssertGreaterThanOrEqual(layout.height, room - 0.5, name) }
+                    let band = try XCTUnwrap(layout.fertileBand, name)
+                    XCTAssertGreaterThan(band.top, layout.fork, name)
+                    XCTAssertGreaterThan(layout.fork, layout.tops[0].center.y + layout.tops[0].radius, name)
+                    let ys = (1...m.today).map(layout.y)
+                    for (older, newer) in zip(ys, ys.dropFirst()) { XCTAssertGreaterThan(older, newer, name) }
+                    let digits = m.fertileAhead.filter(layout.hasNumber).map(layout.aheadY)
+                    for (a, b) in zip(digits, digits.dropFirst()) { XCTAssertGreaterThanOrEqual(a - b, 19, name) }
+                }
+            }
+        }
+    }
+
+    /// Nur wo sich fruchtbare Tage und mögliche Periode überschneiden, steht der Satz dazu; er bleibt kurz und verspricht nichts.
+    func testOverlapIsExplained() throws {
+        func overlaps(_ lengths: [Int], focus: Bool = true) throws -> Bool {
+            let p = spans(lengths, last: d(12, 1)), f = CycleMath.forecast(periods: p, today: d(12, 10))
+            return try XCTUnwrap(PlantModel.make(spans: p, flows: [:], forecast: f, showFertile: true, focusFertile: focus)).hasOverlap
+        }
+        XCTAssertTrue(try overlaps([24, 35, 28, 40, 26, 31]))
+        XCTAssertFalse(try overlaps([24, 35, 28, 40, 26, 31], focus: false))
+        XCTAssertFalse(try overlaps([28, 28, 28]))
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            inLanguage(language) {
+                XCTAssertNotEqual(T("today.overlap"), "today.overlap", language)
+                XCTAssertLessThanOrEqual(T("today.overlap").count, 84, "höchstens zwei Zeilen: " + language)
+                XCTAssertNotEqual(T("plant.later"), T("plant.earlier"), language)
+            }
+        }
+    }
+
     // MARK: Lauf 4
 
     /// Die Frage nennt die Tage wie gesprochen.

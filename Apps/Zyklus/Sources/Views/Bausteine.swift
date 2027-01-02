@@ -130,7 +130,7 @@ struct FootPage<Content: View, Foot: View>: View {
         let rolls = typeSize.isAccessibilitySize && !pinsFoot
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                content
+                content.environment(\.pageRoom, rolls ? 0 : pageHeight)
                 if rolls, footAtEnd {
                     VStack(spacing: 12) { foot }
                         .padding(.horizontal, Metrics.gutter)
@@ -138,7 +138,7 @@ struct FootPage<Content: View, Foot: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, rolls ? Metrics.pageBottom : 12)
+            .padding(.bottom, rolls ? Metrics.pageBottom : FootRoom.bottom)
             .readsHeight { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -148,6 +148,20 @@ struct FootPage<Content: View, Foot: View>: View {
             if !rolls { FootBar(isCut: contentHeight > pageHeight + 1) { foot } }
         }
         .appBackground()
+    }
+}
+
+/// Sichtbare Höhe einer `FootPage` über ihren Knöpfen; 0 = nicht gemessen oder die Knöpfe rollen mit.
+private struct FootRoom: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+    /// Luft unter dem Inhalt.
+    static let bottom: CGFloat = 12
+}
+
+extension EnvironmentValues {
+    var pageRoom: CGFloat {
+        get { self[FootRoom.self] }
+        set { self[FootRoom.self] = newValue }
     }
 }
 

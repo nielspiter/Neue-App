@@ -21,6 +21,9 @@ struct TodayView: View {
     @State private var chosenDay: Int?
     /// Die Periode wurde gerade erst eingetragen: Die Blüte öffnet sich.
     @State private var opens = false
+    /// Höhe des Kopfs und der Zeilen unter der Pflanze: Was übrig ist, füllt die Pflanze beim Kinderwunsch.
+    @State private var aboveHeight: CGFloat = 0
+    @State private var belowHeight: CGFloat = 0
     let onAdd: (Date) -> Void
 
     private var today: Date { store.today }
@@ -84,7 +87,8 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func head(_ head: TodayHead, detail: String, isChosen: Bool, info: Bool, showsFertile: Bool = false) -> some View {
+    private func head(_ head: TodayHead, detail: String, isChosen: Bool, info: Bool, showsFertile: Bool = false,
+                      explains: Bool = false) -> some View {
         let warning: String = T("plant.notContraception")
         // Mitten in den fruchtbaren Tagen enthält der Satz selbst den Hinweis.
         let isInDetail: Bool = detail.contains(warning)
@@ -122,6 +126,14 @@ struct TodayView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Fruchtbare Tage und mögliche Periode nennen zum Teil dieselben Tage: ein Satz, warum.
+            if explains {
+                Text(T("today.overlap"))
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
             EchoRow()
         }
         .padding(.horizontal, Metrics.gutter)
@@ -135,30 +147,38 @@ struct TodayView: View {
         if let head = TodayHead.make(f, today: today, fertile: fertile),
            let model = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs),
                                        focusFertile: fertile != nil) {
-            self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true,
-                      showsFertile: model.fertile != nil)
-            largeFoot(f, spans)
-            if head.isLate {
-                NoteText(LateText.make(f))
-                    .padding(.horizontal, Metrics.gutter)
-                    .padding(.top, 10)
+            VStack(alignment: .leading, spacing: 0) {
+                self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true,
+                          showsFertile: model.fertile != nil, explains: model.hasOverlap)
+                largeFoot(f, spans)
+                if head.isLate {
+                    NoteText(LateText.make(f))
+                        .padding(.horizontal, Metrics.gutter)
+                        .padding(.top, 10)
+                }
+                openQuestion(spans)
             }
-            openQuestion(spans)
+            // Beim Antippen eines Tages wechselt nur die Zeile; die Pflanze soll dabei nicht springen.
+            .readsHeight { if chosenDay == nil || aboveHeight == 0 { aboveHeight = $0 } }
             let entry = plantEntry(model)
             if typeSize.isAccessibilitySize {
                 PlantList(model: model, entry: entry ?? lastEntry, openEntry: openLast)
                     .padding(.horizontal, Metrics.gutter - 4)
                     .padding(.top, 20)
             } else {
-                PlantView(model: model, entry: entry, selected: $chosenDay, openEntry: openLast)
+                PlantView(model: model, entry: entry, selected: $chosenDay, others: aboveHeight + belowHeight, openEntry: openLast)
                     .padding(.top, model.stage == .waiting ? 0 : 8)
             }
-            undoRow
-            if let note = periodNote(f, spans) {
-                NoteText(note, font: Typo.note)
-                    .padding(.horizontal, Metrics.gutter)
-                    .padding(.top, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                undoRow
+                if let note = periodNote(f, spans) {
+                    NoteText(note, font: Typo.note)
+                        .padding(.horizontal, Metrics.gutter)
+                        .padding(.top, 12)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .readsHeight { belowHeight = $0 }
         } else {
             largeFoot(f, spans)
         }

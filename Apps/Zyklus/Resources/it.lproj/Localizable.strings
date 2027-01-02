@@ -390,6 +390,9 @@
 "plant.passed" = "passato";
 "plant.estimated" = "stimato";
 "plant.notContraception" = "non per la contraccezione";
+"today.overlap" = "Le stime si sovrappongono perché i tuoi cicli hanno durate diverse.";
+"plant.later" = "più tardi";
+"plant.earlier" = "prima";
 "plant.from" = "dal %@";
 "plant.day.possible" = "Mestruazioni possibili, stimato";
 "plant.day.likely" = "Mestruazioni più probabili, stimato";

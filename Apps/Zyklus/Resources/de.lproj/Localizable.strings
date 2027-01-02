@@ -390,6 +390,9 @@
 "plant.passed" = "vorbei";
 "plant.estimated" = "geschätzt";
 "plant.notContraception" = "nicht zur Verhütung";
+"today.overlap" = "Die Schätzungen überschneiden sich, weil deine Zyklen unterschiedlich lang sind.";
+"plant.later" = "später";
+"plant.earlier" = "früher";
 "plant.from" = "ab %@";
 "plant.day.possible" = "Periode möglich, geschätzt";
 "plant.day.likely" = "Periode am ehesten, geschätzt";

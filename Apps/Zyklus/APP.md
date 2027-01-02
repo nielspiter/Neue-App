@@ -36,7 +36,7 @@ Vier Zeichen, überall gleich: volle Blüte (im Kalender Fläche hinter der Zahl
 - Pille, Sex, Tests und Ausfluss sind keine Beschwerden und stehen nicht im PDF. Wohlbefinden (ruhig, glücklich, energiegeladen) hat dort eine eigene Spalte und auf der Musterseite einen eigenen Abschnitt. Vorschau und PDF entstehen aus demselben Inhalt (`CycleReport.Content`). Die Sicherung (CSV) enthält alles und sagt das.
 - Wer die Tage einzeln und verspätet einträgt, wird bis zu sieben Tage nach dem letzten nach dem Ende gefragt; eingetragen wird auch dann nichts von selbst.
 - Unter dem Bild im Verlauf steht höchstens ein Hinweis (`HistoryText.hint`), der Rat zur Ärztin darin höchstens einmal. Die Spalte „Beschwerden“ der Tabelle enthält weder Notizen noch Wohlbefinden.
-- Fruchtbare Tage beim Kinderwunsch: ab zehn Tagen keine Ziffern in der blauen Fläche, nur Anfang und Ende mit Monat.
+- Fruchtbare Tage beim Kinderwunsch: ab zehn Tagen keine Ziffern in der blauen Fläche, nur Anfang und Ende mit Monat. Die Pflanze füllt die freie Höhe über den Knöpfen und rückt auf dem iPhone SE zusammen; „später“ mit Pfeil oben und „früher“ unten sagen, wohin die Zeit läuft. Reichen die fruchtbaren Tage bis in die möglichen Periodentage, steht im Kopf ein Satz, warum (`today.overlap`).
 - Sperre mit Face ID oder Code (`Lock.swift`, anfangs aus), Abdeckung beim Wechseln der Apps, voller Dateischutz der Datenbank.
 
 ## Eigener Nutzen (Apple 4.3)

@@ -390,6 +390,9 @@
 "plant.passed" = "passou";
 "plant.estimated" = "estimado";
 "plant.notContraception" = "não para contraceção";
+"today.overlap" = "As estimativas sobrepõem-se porque os teus ciclos têm durações diferentes.";
+"plant.later" = "mais tarde";
+"plant.earlier" = "mais cedo";
 "plant.from" = "desde %@";
 "plant.day.possible" = "Menstruação possível, estimado";
 "plant.day.likely" = "Menstruação mais provável, estimado";

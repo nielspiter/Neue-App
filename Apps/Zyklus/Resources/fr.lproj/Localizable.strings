@@ -390,6 +390,9 @@
 "plant.passed" = "passé";
 "plant.estimated" = "estimé";
 "plant.notContraception" = "pas pour la contraception";
+"today.overlap" = "Les estimations se chevauchent, car tes cycles n’ont pas tous la même durée.";
+"plant.later" = "plus tard";
+"plant.earlier" = "plus tôt";
 "plant.from" = "dès le %@";
 "plant.day.possible" = "Règles possibles, estimé";
 "plant.day.likely" = "Règles probables, estimé";
