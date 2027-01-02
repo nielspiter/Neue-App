@@ -1,58 +1,58 @@
 [
  {
-  "app": "Wegbuch",
-  "zweig": "claude/pruef2-wegbuch",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu,03-wache-neu-dunkel,03-wache-neu-ein-preis"
+  "namen": "70-ergebnis-neu,77-ergebnis-neu-gross,78-ergebnis-neu-klaeren,79-ergebnis-neu-dunkel"
  },
  {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
+  "app": "Paketlotse",
+  "zweig": "claude/pruef2-paketlotse",
   "fotos": true,
   "tests": "ja",
-  "namen": "07-wert-neu,07-wert-neu-gefallen,07-wert-neu-pl,07-wert-neu-dunkel"
+  "namen": "170n-start-stapel-normal,172n-start-stapel-abholung,175n-start-stapel-drei-heute,173n-start-stapel-zwei-tage"
  },
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Monatsrest",
+  "zweig": "claude/pruef2-monatsrest",
   "fotos": true,
   "tests": "ja",
-  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"
+  "namen": "04n-monat-mitte-neu,05n-monat-anfang-neu,10n-monat-so-gerechnet-neu,62n-polnisch-monat-neu,01n-dunkel-monat-neu"
  },
  {
-  "app": "Briefklar",
-  "zweig": "claude/pruef2-briefklar",
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,29n-sicher-vorbei-start-neu,15n-sicher-vorbei-start-neu-pl"
+  "namen": "02n-woche-neu,20n-woche-leer-neu,25n-woche-vier-frei-neu,111n-woche-pl-neu,08n-woche-dunkel-neu"
  },
  {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
+  "app": "Ketoblick",
+  "zweig": "claude/pruef2-ketoblick",
   "fotos": true,
   "tests": "ja",
-  "namen": "n2-neu-gefahr,n7-neu-ergebnis,n9-neu-pl-gefahr"
+  "namen": "02n-heute-neu,04n-passt-neu,05n-verlauf-neu"
  },
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "Stilfaden",
+  "zweig": "claude/pruef2-stilfaden",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch-leer-neu,02-am-tisch-neu,08-am-tisch-neu-dunkel"
+  "namen": "80n-heute,80n-heute-getragen,80n-heute-drei"
  },
  {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-pruefen-neu-sonder,02n-pruefen-neu-gleich,02n-pruefen-neu,p2n-pruefen-neu-polnisch-sonder"
+  "namen": "02n-start-neu,48n-start-voll-neu,48n-start-ueber-budget-neu,23n-fr-start-neu"
+ },
+ {
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "22-heute-letzte-neu,22-heute-voll-neu,22-heute-voll-neu-dunkel,22-heute-letzte-neu-pl"
  }
 ]
