@@ -195,22 +195,25 @@ struct TableView: View {
     private var wunschzeile: some View {
         let wunsch = Esswunsch(profile)
         return wunschmenue {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 12) {
                     Text(wunsch.zuerst).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
-                    Text(Esswunsch.zeile(wunsch.danach + [hunger.zeilentext])).font(.subheadline).foregroundStyle(Farbe.neben)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Text(T("table.edit"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Farbe.tinte)
+                        .padding(.horizontal, 15)
+                        .padding(.vertical, 8)
+                        .background(Farbe.linie, in: Capsule())
+                        .fixedSize()
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Text(T("table.edit"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Farbe.tinte)
-                    .padding(.horizontal, 15)
-                    .padding(.vertical, 9)
-                    .background(Farbe.linie, in: Capsule())
-                    .fixedSize()
+                // Über die ganze Breite, mit ganzen Wörtern: neben dem Knopf brach „Leich-ter essen“ um.
+                Text(Esswunsch.zeile(wunsch.danach + [hunger.zeilentext])).font(.subheadline).foregroundStyle(Farbe.neben)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .typesettingLanguage(Locale.Language(identifier: "id"), isEnabled: !isLarge)
             }
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
