@@ -20,10 +20,8 @@ enum WordFlow {
         let startsLine: Bool
         /// Punkte je Bildpunkt.
         var scale: CGFloat = 1
-        /// Breite des heutigen Worts samt Zeilennummer davor.
+        /// Breite des heutigen Worts.
         var textWidth: CGFloat = 0
-        /// Platz für die Nummer der Briefzeile, die hier beginnt.
-        var numberRoom: CGFloat = 0
         /// Linker Rand in der Reihe.
         var x: CGFloat = 0
 
@@ -59,12 +57,6 @@ enum WordFlow {
     static let textGap: CGFloat = 12
     /// Mehr Briefzeilen hängen nie in einem Satz zusammen.
     static let maxLines = 4
-
-    /// Die Nummer ist kleiner als das Wort daneben.
-    static let numberShare: CGFloat = 0.6
-    static let numberGap: CGFloat = 5
-
-    static func numberRoom(_ number: Int, width: (String) -> CGFloat) -> CGFloat { width(String(number)) * numberShare + numberGap }
 
     /// Alle Teile der Seite in der Reihenfolge des Briefs. `width`: Breite eines heutigen Worts.
     static func items(_ page: PageText, pairs: [String: InkWordStore.Entry], zoom: CGFloat, limit: CGFloat, width: (String) -> CGFloat) -> [Item] {
@@ -105,8 +97,7 @@ enum WordFlow {
             // Eine sehr breite Gruppe wird kleiner, bis sie ganz hinpasst.
             let usual: CGFloat = zoom * limit / max(1, piece.full)
             column.scale = min(usual, limit / max(1, piece.width))
-            column.numberRoom = index == 0 ? numberRoom(row.line.line, width: width) : 0
-            column.textWidth = width(words.text) + column.numberRoom
+            column.textWidth = width(words.text)
             out.append(column)
         }
         return out
@@ -231,20 +222,11 @@ struct WordUnder: View {
         return column.isOpen ? column.line.uncertainWords.first : nil
     }
 
-    /// Beginnt hier eine Briefzeile, steht klein ihre Nummer davor: Eine Briefzeile läuft oft über zwei Reihen oder beginnt mitten in einer.
-    private func label(_ column: WordFlow.Column) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: WordFlow.numberGap) {
-            if column.startsLine { LineNumber(line: column.line, font: font) }
-            words(column)
-        }
-    }
-
-    @ViewBuilder private func words(_ column: WordFlow.Column) -> some View {
+    @ViewBuilder private func label(_ column: WordFlow.Column) -> some View {
         if column.textWidth <= limit {
             MarkedLineText(text: column.text, marks: column.marks, font: Font(font), isSingle: true)
         } else {
-            let room: CGFloat = limit - column.numberRoom
-            MarkedLineText(text: column.text, marks: column.marks, font: Font(Self.fitting(column.text, limit: room))).frame(width: room, alignment: .leading)
+            MarkedLineText(text: column.text, marks: column.marks, font: Font(Self.fitting(column.text, limit: limit))).frame(width: limit, alignment: .leading)
         }
     }
 
@@ -269,19 +251,6 @@ struct WordUnder: View {
         let font = Self.font()
         let most: CGFloat = Words.tokens(Words.shown(text)).map { width($0, font) }.max() ?? 0
         return most > limit ? font.withSize(font.pointSize * limit / most) : font
-    }
-}
-
-/// Kleine Nummer vor dem ersten Wort einer Briefzeile. Sie zählt wie „Zeile 1 bis 2 von 14“ oben.
-struct LineNumber: View {
-    let line: ReadLine
-    let font: UIFont
-
-    var body: some View {
-        Text(verbatim: "\(line.line)")
-            .font(Font(font.withSize(font.pointSize * WordFlow.numberShare))).monospacedDigit()
-            .foregroundStyle(Ink.muted)
-            .lineLimit(1).fixedSize()
     }
 }
 

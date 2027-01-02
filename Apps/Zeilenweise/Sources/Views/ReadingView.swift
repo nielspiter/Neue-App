@@ -808,11 +808,7 @@ struct ReadingView: View {
                               isWaiting: strips?.isWaiting(line) ?? true, isActive: true, spots: spots(line), onSpot: { open($0, in: line) })
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: WordFlow.numberGap) {
-                        LineNumber(line: line, font: WordUnder.font())
-                        MarkedLineText(text: text, marks: page.marks(line, .modern), font: Font(WordUnder.fitting(text, limit: limit - 32)),
-                                       onWord: { open($0, in: line) })
-                    }
+                    MarkedLineText(text: text, marks: page.marks(line, .modern), font: Font(WordUnder.fitting(text, limit: limit)), onWord: { open($0, in: line) })
                     if let doubt { Text(doubt).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                     if page.edits.lines[line.id] != nil { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
                 }

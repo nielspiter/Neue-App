@@ -101,19 +101,6 @@ final class WordPageTests: XCTestCase {
         XCTAssertTrue(words.contains("so viel,"))
         XCTAssertEqual(rows.first?.spoken, "Lieber Wilhelm, Mutter will fahren.")
         XCTAssertEqual(rows.flatMap(\.columns).filter(\.startsLine).map(\.line.line), [1, 2])
-        // Genau diese Spalten tragen die Nummer, und sie ist in der Breite mitgerechnet.
-        for column in rows.flatMap(\.columns) {
-            let plain: CGFloat = WordUnder.width(column.text, font)
-            XCTAssertEqual(column.numberRoom > 0, column.startsLine, column.text)
-            XCTAssertEqual(column.textWidth, plain + column.numberRoom, accuracy: 0.01)
-        }
-    }
-
-    /// Die Nummern vor den Wörtern und „Zeile 1 bis 2 von 14“ zählen dieselben Briefzeilen.
-    func testLongerNumbersTakeMoreRoom() {
-        let width: (String) -> CGFloat = { CGFloat($0.count) * 10 }
-        XCTAssertEqual(WordFlow.numberRoom(2, width: width), 10 * WordFlow.numberShare + WordFlow.numberGap, accuracy: 0.01)
-        XCTAssertGreaterThan(WordFlow.numberRoom(14, width: width), WordFlow.numberRoom(2, width: width))
     }
 
     func testTheCaptionNamesTheLinesInSight() throws {
