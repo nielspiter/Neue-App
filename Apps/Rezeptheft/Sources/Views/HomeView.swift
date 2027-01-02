@@ -81,7 +81,7 @@ struct HomeView: View {
                             } else {
                                 todaySection(rows, luecken: luecken)
                                 if isNew {
-                                    WochenZeile(days: weekDays(rows), action: { _ in openPlan() }, side: StartMass.kachel(seite: proxy.size.width), neu: true)
+                                    newWeek(weekDays(rows), side: StartMass.kachel(seite: proxy.size.width), shopping: shoppingFor(rows))
                                         .padding(.top, 20)
                                 } else {
                                     WochenZeile(days: weekDays(nil)) { _ in openPlan() }
@@ -192,7 +192,7 @@ struct HomeView: View {
         } else if let target = shownRecipe {
             let all = target.recipe.zutaten
             let zutaten = luecken.isEmpty ? all : MengenBild.mitLuecken(all, fehlt: Set(luecken.map(\.zutat)))
-            BildKopf(zutaten: zutaten, foto: target.recipe.photo, art: .feld(step: luecken.isEmpty ? nil : 0),
+            BildKopf(zutaten: zutaten, foto: target.recipe.photo, art: luecken.isEmpty ? .feld(step: nil) : .luecken,
                      factor: Double(target.servings) / Double(max(1, target.recipe.servings)), top: top, height: height,
                      schilder: gapLabels(luecken, target: target))
                 .overlay(alignment: .top) { header(onPicture: true) }
@@ -213,7 +213,7 @@ struct HomeView: View {
         return Luecken.finde(pair.1.parsedIngredients, rows: rows, recipe: pair.1.title, before: plannedUntilToday)
     }
 
-    /// „2 Zitronen“ an ihrem Umriss, höchstens drei. Ist ein Teil schon da, steht nur der Name.
+    /// „Fehlt: 2 Zitronen“ an ihrem leeren Stück, höchstens drei. Ist ein Teil schon da, steht nur der Name.
     private func gapLabels(_ luecken: [Luecke], target: CookTarget) -> [Schild] {
         guard !luecken.isEmpty else { return [] }
         let recipe = target.recipe
@@ -224,11 +224,11 @@ struct HomeView: View {
             guard lines.indices.contains(luecke.zutat) else { return nil }
             let line = lines[luecke.zutat].scaled(by: factor)
             let menge: String = luecke.teil ? "" : IngredientFormat.bigAmount(line)
-            return Schild(zutat: luecke.zutat, menge: menge, name: line.kurz, faktor: faktor)
+            return Schild(zutat: luecke.zutat, menge: menge, name: line.kurz, faktor: faktor, davor: T("home.gap"))
         }
     }
 
-    /// Für VoiceOver: die Namen der fehlenden Zutaten, die im Bild nur als Umriss stehen.
+    /// Für VoiceOver: die Namen der fehlenden Zutaten, die im Bild nur als leere Stücke stehen.
     private func gapNames(_ luecken: [Luecke], recipe: SavedRecipe) -> String {
         let lines = recipe.parsedIngredients
         return luecken.filter { lines.indices.contains($0.zutat) }.map { lines[$0.zutat].kurz }.joined(separator: ", ")
@@ -312,6 +312,27 @@ struct HomeView: View {
                 return WochenZeile.Entry(id: entry.id, recipe: recipe, text: entry.text.isEmpty ? T("plan.entry.missing") : entry.text, fehlt: fehlt)
             }
             return WochenZeile.Day(id: day, isToday: isToday, entries: list, spoken: spoken)
+        }
+    }
+
+    /// Die Woche in Bildern, darunter das nächste Gericht mit ganzem Namen („Samstag: Shakshuka“). Steht es schon beim Einkauf, entfällt die Zeile.
+    private func newWeek(_ days: [WochenZeile.Day], side: CGFloat, shopping: String?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            WochenZeile(days: days, action: { _ in openPlan() }, side: side, neu: true)
+            if let next = WochenZeile.naechstes(days), let entry = next.entries.first {
+                let title: String = entry.recipe?.title ?? entry.text
+                if shopping?.contains(title) != true {
+                    let day: String = next.id.formatted(AppLanguage.dateStyle.weekday(.wide))
+                    let start: String = day.prefix(1).uppercased() + String(day.dropFirst())
+                    Text(T("home.week.next", start, title))
+                        .font(Typo.note())
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // Vorgelesen wird es schon bei seinem Tag.
+                        .accessibilityHidden(true)
+                }
+            }
         }
     }
 

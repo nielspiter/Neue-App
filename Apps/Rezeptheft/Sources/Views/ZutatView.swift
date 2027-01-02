@@ -98,6 +98,8 @@ struct BildAuftrag: Hashable, Sendable {
     enum Art: Hashable, Sendable {
         /// Ganze Breite: Komposition ab der Höhe `oben`, darüber nur die Farbe des Grundes. `step`: Stand beim Kochen.
         case feld(step: Int?)
+        /// Wie `feld`, für die Startseite: Was fehlt (`MengenBild.mitLuecken`), steht als weißes leeres Stück da.
+        case luecken
         /// Komposition füllt die Fläche und wird mittig beschnitten.
         case kachel
         /// Kleine Kachel der Woche: näher heran als `kachel`, damit man das Gericht erkennt. `step` wie bei `feld`.
@@ -118,6 +120,15 @@ struct BildAuftrag: Hashable, Sendable {
     var width: Double
     var height: Double
     var scale: Double
+
+    /// Stand beim Kochen in einem Bild über die ganze Breite; nil = alles voll.
+    var feldStep: Int? {
+        switch art {
+        case .feld(let step): return step
+        case .luecken: return 0
+        default: return nil
+        }
+    }
 }
 
 /// Fertiges Bild mit den Mitten der Schilder; nil = kein Platz an der richtigen Zutat, das Schild entfällt.
@@ -182,7 +193,7 @@ enum MengenBildner {
             c.fill(CGRect(x: 0, y: 0, width: auftrag.width + 1, height: auftrag.height + 1))
         }
         switch auftrag.art {
-        case .feld(let step):
+        case .feld, .luecken:
             let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
             let b = auftrag.width / MengenBild.breite
             orte = schildOrte(auftrag, plan: plan)
@@ -193,7 +204,7 @@ enum MengenBildner {
             }
             c.translateBy(x: 0, y: CGFloat(auftrag.oben))
             c.scaleBy(x: CGFloat(b), y: CGFloat(b))
-            maler.feld(plan, zutaten: auftrag.zutaten, step: step, zonen: zonen)
+            maler.feld(plan, zutaten: auftrag.zutaten, step: auftrag.feldStep, zonen: zonen, leer: auftrag.art == .luecken)
         case .kachel:
             let plan = plaene.plan(auftrag.zutaten, factor: auftrag.factor)
             let b = max(auftrag.width / MengenBild.breite, auftrag.height / MengenBild.hoehe)
@@ -301,7 +312,7 @@ enum MengenBildner {
     }
 
     private static func istDran(_ zutat: Int, _ auftrag: BildAuftrag) -> Bool {
-        guard case .feld(let step) = auftrag.art, auftrag.zutaten.indices.contains(zutat) else { return true }
+        guard let step = auftrag.feldStep, auftrag.zutaten.indices.contains(zutat) else { return true }
         return MengenBild.stand(auftrag.zutaten[zutat], step: step) == .jetzt
     }
 
@@ -519,6 +530,8 @@ struct Schild: View {
     var faktor: CGFloat = 1
     /// Zutaten mit demselben Stand, siehe `SchildWunsch.gleiche`.
     var gleiche: [Int] = []
+    /// Steht vor der Menge („Fehlt:“), nur bei einzeiligen Schildern.
+    var davor = ""
 
     private var mengeSize: CGFloat { (gross ? 34 : 17) * faktor }
     private var nameSize: CGFloat { (gross ? 16 : (leise ? 16 : 17)) * faktor }
@@ -532,7 +545,8 @@ struct Schild: View {
     var wunsch: SchildWunsch {
         let left = breite(menge, mengeSize, .semibold), right = breite(name, nameSize, nameWeight)
         let gap: CGFloat = menge.isEmpty || name.isEmpty ? 0 : 5
-        let content = gross ? max(left, right) : left + gap + right
+        let vorn = davor.isEmpty ? 0 : breite(davor, nameSize, .regular) + 5
+        let content = gross ? max(left, right) : vorn + left + gap + right
         let width = min(content + (gross ? 40 : (leise ? 24 : 28)), 300)
         let zeilen = (menge.isEmpty ? 0 : mengeSize * 1.2) + (name.isEmpty ? 0 : nameSize * 1.3)
         let height = gross ? zeilen + 18 : nameSize + (leise ? 12 : 17)
@@ -553,6 +567,7 @@ struct Schild: View {
                 }
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    if !davor.isEmpty { Text(davor).font(.system(size: nameSize)).foregroundStyle(Palette.tinte) }
                     if !menge.isEmpty { mengeText }
                     if !name.isEmpty { nameText.foregroundStyle(Palette.tinte) }
                 }
@@ -858,7 +873,8 @@ struct WochenZeile: View {
     let days: [Day]
     var action: ((Date) -> Void)?
     var side: CGFloat = 42
-    /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht, mit dessen Namen in einem Wort.
+    /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht. Nur Bild und Tag: Für Namen sind sieben
+    /// Spalten zu schmal, das nächste Gericht steht mit ganzem Namen darunter (`naechstes`).
     var neu = false
 
     var body: some View {
@@ -881,7 +897,6 @@ struct WochenZeile: View {
         VStack(spacing: 5) {
             picture(day)
                 .frame(width: side, height: side)
-            if neu { dishName(day) }
             Text(Self.short(day.id))
                 .font(Typo.small().weight(day.isToday ? .semibold : neu ? .medium : .regular))
                 .foregroundStyle(day.isToday ? Palette.ink : Palette.sub)
@@ -894,26 +909,6 @@ struct WochenZeile: View {
         .frame(maxWidth: .infinity, minHeight: 60)
         // Die Lücken gehören zur Tippfläche.
         .contentShape(Rectangle().inset(by: neu ? -StartMass.luecke / 2 : 0))
-    }
-
-    /// Was es gibt, in einem Wort unter dem Bild. Freie Tage und freie Einträge (ihr Text steht schon in der Kachel) halten nur die Zeile frei.
-    private func dishName(_ day: Day) -> some View {
-        let title: String = day.entries.first?.recipe?.title ?? ""
-        let name: String = KurzName.von(title, sprache: AppLanguage.current)
-        let schrift: Font = .system(.caption2, design: .default, weight: .medium)
-        // Der Name darf in den Zwischenraum ragen, die Spalte bleibt so breit wie die Kachel: Sonst wird die ganze Seite zu breit.
-        return Text(" ")
-            .font(schrift)
-            .frame(width: side)
-            .overlay {
-                Text(name)
-                    .font(schrift)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .truncationMode(.tail)
-                    .frame(width: side + StartMass.luecke - 1)
-            }
     }
 
     @ViewBuilder
@@ -947,6 +942,11 @@ struct WochenZeile: View {
         RoundedRectangle(cornerRadius: side * 0.25, style: .continuous)
             .fill(Palette.soft)
             .overlay { inhalt() }
+    }
+
+    /// Der nächste Tag nach heute, für den etwas geplant ist.
+    static func naechstes(_ days: [Day]) -> Day? {
+        days.drop(while: { !$0.isToday }).dropFirst().first { !$0.entries.isEmpty }
     }
 
     static func short(_ day: Date) -> String {

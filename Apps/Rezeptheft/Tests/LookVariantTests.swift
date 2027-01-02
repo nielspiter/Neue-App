@@ -96,6 +96,34 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(Set(b).count, Set(plain).count)
     }
 
+    /// Auf der Startseite sind fehlende Zutaten weiße Stücke, nicht die dünnen Linien vom Kochen.
+    func testMissingPiecesAreWhiteNotThinLines() throws {
+        let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
+        let open = MengenBild.mitLuecken(zutaten, fehlt: Set(zutaten.indices))
+        func white(_ art: BildAuftrag.Art) throws -> Int {
+            let data = [UInt8](try pixels(BildAuftrag(art: art, zutaten: open, oben: 20, width: 200, height: 180, scale: 1)))
+            return stride(from: 0, to: data.count - 3, by: 4).filter { data[$0] > 250 && data[$0 + 1] > 250 && data[$0 + 2] > 250 }.count
+        }
+        let missing = try white(.luecken), later = try white(.feld(step: 0))
+        XCTAssertGreaterThan(missing, later + 1000)
+        XCTAssertEqual(BildAuftrag(art: .luecken, width: 1, height: 1, scale: 1).feldStep, 0)
+    }
+
+    /// „Fehlt:“ steht auf dem Schild und passt ungekürzt; drei solche Schilder finden auch auf dem SE Platz.
+    @MainActor
+    func testMissingLabelsSayMissingAndFit() {
+        let plain = Schild(zutat: 2, menge: "1 Liter", name: "Gemüsebrühe", faktor: 0.88)
+        var label = plain
+        label.davor = "Ontbreekt:"
+        XCTAssertGreaterThan(label.wunsch.width, plain.wunsch.width + 50)
+        XCTAssertLessThan(label.wunsch.width, 300)
+        let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
+        let open = MengenBild.mitLuecken(zutaten, fehlt: [1, 2, 3])
+        let wishes = [2, 3, 1].map { SchildWunsch(zutat: $0, width: label.wunsch.width, height: label.wunsch.height) }
+        let order = BildAuftrag(art: .luecken, zutaten: open, oben: 61, schilder: wishes, width: 375, height: 236, scale: 1)
+        XCTAssertEqual(MengenBildner.schildOrte(order, plan: MengenBild.plan(open)).compactMap { $0 }.count, 3)
+    }
+
     // MARK: Brühe
 
     func testPaleBrothOnlyInPaleRiceDishes() {
@@ -125,20 +153,18 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(Luecken.wofuer([], mahle: [friday], heute: heute))
     }
 
-    // MARK: Name in der Wochenkachel
+    // MARK: Nächstes Gericht unter der Woche
 
-    func testShortNameIsAWordOfTheTitle() {
-        let faelle: [(String, String, String)] = [
-            ("Zitronen-Risotto", "de", "Risotto"), ("Ofengemüse mit Feta", "de", "Ofengemüse"), ("Spaghetti Bolognese", "de", "Bolognese"),
-            ("Omas Apfelkuchen (Blech)", "de", "Apfelkuchen"), ("Chili sin Carne", "de", "Chili"), ("Lemon risotto", "en", "risotto"),
-            ("Stir-fry", "en", "Stir-fry"), ("Appeltaart met kaneel", "nl", "Appeltaart"), ("Risotto au citron", "fr", "Risotto"),
-            ("Tarta de manzana con canela", "es", "Tarta"), ("Torta di mele alla cannella", "it", "Torta"), ("Esparguete à bolonhesa", "pt", "Esparguete"),
-            ("Ciasto z jabłkami", "pl", "Ciasto"), ("Risotto cytrynowe", "pl", "Risotto"), ("  ", "de", ""), ("", "en", "")
-        ]
-        for (titel, sprache, kurz) in faelle {
-            XCTAssertEqual(KurzName.von(titel, sprache: sprache), kurz, titel)
-            XCTAssertTrue(kurz.isEmpty || titel.lowercased().contains(kurz.lowercased()))
+    @MainActor
+    func testNextDishIsTheFirstPlannedDayAfterToday() {
+        func day(_ n: Int, today: Bool = false, _ text: String?) -> WochenZeile.Day {
+            WochenZeile.Day(id: Date(timeIntervalSince1970: Double(n) * 86_400), isToday: today,
+                            entries: text.map { [WochenZeile.Entry(id: UUID(), text: $0)] } ?? [])
         }
+        let week = [day(1, "Reste"), day(2, today: true, "Risotto"), day(3, nil), day(4, "Shakshuka"), day(5, "Suppe")]
+        XCTAssertEqual(WochenZeile.naechstes(week)?.entries.first?.text, "Shakshuka")
+        XCTAssertNil(WochenZeile.naechstes(Array(week.prefix(3))), "danach ist nichts geplant")
+        XCTAssertNil(WochenZeile.naechstes([day(1, "Reste")]))
     }
 
     // MARK: Schilder beim Kochen

@@ -522,6 +522,8 @@
 "backup.done" = "Imported: %d. Already there: %d.";
 "backup.failed" = "This file could not be imported. Nothing was changed.";
 "shop.undo.deleted" = "%@ deleted";
+"home.gap" = "Missing:";
+"home.week.next" = "%1$@: %2$@";
 "home.shop.for.today" = "For today";
 "home.shop.for.dish" = "For %1$@ on %2$@";
 "home.shop.for.todayAnd" = "For today and %@";

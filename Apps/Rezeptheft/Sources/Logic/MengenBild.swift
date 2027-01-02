@@ -168,7 +168,7 @@ enum MengenBild {
         return formen.contains(.reis) && formen.isDisjoint(with: faerbend)
     }
 
-    /// Was heute noch fehlt, steht nur als Umriss da. Zeigen mit `.feld(step: 0)` oder `.fenster(step: 0)`; die Anordnung bleibt gleich.
+    /// Was heute noch fehlt, bleibt ohne Farbe. Zeigen mit `.luecken` oder `.fenster(step: 0)`; die Anordnung bleibt gleich.
     static func mitLuecken(_ list: [RezeptZutat], fehlt: Set<Int>) -> [RezeptZutat] {
         list.enumerated().map { index, zutat -> RezeptZutat in
             var out = zutat
