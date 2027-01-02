@@ -581,20 +581,30 @@ enum ResultFit {
         }
     }
     /// Zwischen Urteil, Nachricht und Regeln.
-    var gap: CGFloat { self == .roomy ? 17 : 14 }
+    var gap: CGFloat {
+        switch self {
+        case .low: return 10
+        case .compact: return 12
+        case .roomy: return 13
+        }
+    }
     /// Luft über und unter der Nachricht auf ihrer Karte.
-    var cardPadding: CGFloat { self == .roomy ? 14 : 10 }
-    var stepGap: CGFloat { self == .roomy ? 8 : 7 }
+    var cardPadding: CGFloat { self == .roomy ? 11 : 9 }
+    var stepGap: CGFloat { self == .low ? 5 : 7 }
     /// Höhe des festen Anruf-Knopfs.
     var callHeight: CGFloat { self == .low ? 56 : Look.mainButtonHeight }
     /// Weicher Auslauf über der festen Zeile; auf niedrigen Bildschirmen zählt jeder Punkt.
     var fade: CGFloat { self == .low ? 0 : 8 }
-    var maxLines: Int { self == .roomy ? 3 : 2 }
+    /// So viele Zeilen hat eine Nachricht, die ganz auf der Karte steht.
+    var maxLines: Int { 3 }
+    /// So viele bleiben von einer längeren; darunter steht „Ganze Nachricht zeigen“.
+    var cutLines: Int { self == .roomy ? 3 : 2 }
 }
 
 /// Was neben Urteil und Regeln auf den ersten Bildschirm passt. Die drei Regeln gehen immer vor; was hier fehlt, beginnt gleich darunter.
 enum ResultPlan: Equatable {
-    /// `line`: Die Karte hat keinen Platz, aber eine Zeile der Nachricht steht über den Schritten; die ganze Karte folgt darunter.
+    /// `line`: Die Karte hat keinen Platz, aber die Nachricht steht ohne Karte über den Schritten, in ein bis drei Zeilen (`messageLines`);
+    /// die ganze Karte folgt darunter.
     case rules, line, message, messageAndReason
 
     /// Die Karte mit der Nachricht steht erst unter dem ersten Bildschirm.
@@ -615,31 +625,46 @@ enum ResultPlan: Equatable {
     /// Hinweis zur KI, der auf niedrigen Bildschirmen auf der Seite steht.
     private static let warningRow: CGFloat = 30
 
+    /// Höhe von Urteil und Regeln samt Abständen, ohne Nachricht und ohne „Mehr dazu lesen“.
+    nonisolated private static func answerHeight(_ content: Content, width: CGFloat, fit: ResultFit, typeSize: DynamicTypeSize) -> CGFloat {
+        let subtitle: CGFloat = TextFit.height(content.subtitle, style: .body, width: width, typeSize: typeSize)
+        let rules: [CGFloat] = content.steps.map { (step: String) -> CGFloat in
+            TextFit.height(step, style: .body, width: width - FixedSteps.plainSide - 12, typeSize: typeSize)
+        }
+        let gaps: CGFloat = fit.gap + fit.stepGap * CGFloat(max(rules.count - 1, 0))
+        return fit.top + content.verdictHeight + 2 + subtitle + rules.reduce(0, +) + gaps
+    }
+
     /// Reine Rechnung; `width` ist die Breite des Inhalts, `viewport` der sichtbare Ausschnitt.
     nonisolated static func of(_ content: Content, width: CGFloat, viewport: CGFloat, fit: ResultFit, typeSize: DynamicTypeSize) -> ResultPlan {
         func tall(_ text: String, _ style: UIFont.TextStyle, _ wide: CGFloat) -> CGFloat {
             TextFit.height(text, style: style, width: wide, typeSize: typeSize)
         }
         let inner: CGFloat = width - 2 * CheckedMessage.sidePadding
-        var base: CGFloat = fit.top + content.verdictHeight + 2 + tall(content.subtitle, .body, width)
-        let rules: [CGFloat] = content.steps.map { tall($0, .body, width - FixedSteps.plainSide - 12) }
-        base += fit.gap + rules.reduce(0, +) + fit.stepGap * CGFloat(max(rules.count - 1, 0)) + moreRow
-        if fit == .low { base += warningRow }
+        let answer: CGFloat = answerHeight(content, width: width, fit: fit, typeSize: typeSize)
+        let base: CGFloat = answer + moreRow + (fit == .low ? warningRow : 0)
 
         let card: CGFloat = {
             let wording = CheckedMessage.wording(content.message, width: inner, maxLines: fit.maxLines, typeSize: typeSize)
             let whole: CGFloat = tall(content.message, wording.uiStyle, inner)
-            let cut: CGFloat = tall("A\nA", wording.uiStyle, inner) + 44
+            let sample: String = Array(repeating: "A", count: fit.cutLines).joined(separator: "\n")
+            let cut: CGFloat = tall(sample, wording.uiStyle, inner) + 44
             return (wording.isCut ? cut : whole) + 2 * fit.cardPadding + fit.gap
         }()
         if let reason = content.reason {
             let extra: CGFloat = CheckedMessage.reasonGap + tall(CheckedMessage.signSpace + reason, .subheadline, inner)
             if base + card + extra <= viewport { return .messageAndReason }
         }
-        if base + card <= viewport { return .message }
-        // „Mehr dazu lesen“ und der KI-Hinweis dürfen dafür unter den ersten Bildschirm rutschen, kein Schritt.
-        let needed: CGFloat = base - moreRow - (fit == .low ? warningRow : 0) + tall("A", .subheadline, inner) + fit.gap
-        return needed <= viewport ? .line : .rules
+        // „Mehr dazu lesen“ und der KI-Hinweis dürfen für die Nachricht unter den ersten Bildschirm rutschen, kein Schritt.
+        if answer + card <= viewport { return .message }
+        return messageLines(content, width: width, viewport: viewport, fit: fit, typeSize: typeSize) > 0 ? .line : .rules
+    }
+
+    /// So viele Zeilen der Nachricht passen ohne Karte über die Schritte: höchstens drei.
+    nonisolated static func messageLines(_ content: Content, width: CGFloat, viewport: CGFloat, fit: ResultFit, typeSize: DynamicTypeSize) -> Int {
+        let line: CGFloat = TextFit.height("A", style: .subheadline, width: width, typeSize: typeSize)
+        let room: CGFloat = viewport - answerHeight(content, width: width, fit: fit, typeSize: typeSize) - fit.gap
+        return min(3, max(0, Int((room / line).rounded(.down))))
     }
 }
 
@@ -684,17 +709,30 @@ enum TextFit {
     }
 }
 
-/// Eine Zeile der geprüften Nachricht, wo die Karte keinen Platz hat: So ist gleich zu sehen, worum es geht.
+/// Die geprüfte Nachricht ohne Karte, wo die Karte keinen Platz hat: so viele Zeilen, wie neben die Schritte passen. Wörter bleiben ganz.
 struct MessageLine: View {
     let caption: String
     let message: String
+    let lines: Int
+    let width: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var shown: String {
+        let quoted: String = "„" + message.split(whereSeparator: \.isWhitespace).joined(separator: " ") + "“"
+        let broken: String = TextFit.wholeWords(quoted, style: .subheadline, weight: .regular, width: width, typeSize: typeSize)
+        let rows: [String] = broken.components(separatedBy: "\n")
+        // Passt nicht alles, kürzt iOS die letzte Zeile selbst; sie muss dafür am Stück stehen.
+        guard rows.count > lines, lines > 0 else { return broken }
+        return (rows.prefix(lines - 1) + [rows.dropFirst(lines - 1).joined(separator: " ")]).joined(separator: "\n")
+    }
 
     var body: some View {
-        Text(verbatim: "„" + message.split(whereSeparator: \.isWhitespace).joined(separator: " ") + "“")
+        Text(verbatim: shown)
             .font(.system(.subheadline))
             .foregroundStyle(Look.mute)
-            .lineLimit(1)
+            .lineLimit(max(lines, 1))
             .truncationMode(.tail)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel("\(caption). \(message)")
     }
@@ -772,8 +810,6 @@ struct CheckedMessage: View {
     nonisolated static let reasonGap: CGFloat = 6
     /// So breit wie das Zeichen vor dem Grund, für die Rechnung.
     nonisolated static let signSpace = "MM "
-    /// So viele Zeilen bleiben von einer gekürzten Nachricht; darunter steht „Ganze Nachricht zeigen“.
-    private static let cutLines = 2
 
     /// Schrift und Kürzung einer Nachricht.
     struct Wording: Equatable {
@@ -833,7 +869,7 @@ struct CheckedMessage: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isPhoto { Image(systemName: "photo").foregroundStyle(Look.mute).accessibilityHidden(true) }
                 Text(verbatim: shown)
-                    .lineLimit(wording.isCut && !showsAll ? Self.cutLines : nil)
+                    .lineLimit(wording.isCut && !showsAll ? fit.cutLines : nil)
             }
             .font(.system(wording.style, design: .default, weight: wording.isCut ? .regular : .semibold))
             .foregroundStyle(Look.ink)

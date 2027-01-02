@@ -434,7 +434,7 @@ struct NoteScreen: View {
             let plan = resultPlan(zettel, viewport: pageHeight - resultFit.fade)
             VStack(spacing: 0) {
                 WholeBlocks(viewport: pageHeight - resultFit.fade) {
-                    boldAnswer(zettel, plan: plan)
+                    boldAnswer(zettel, plan: plan, viewport: pageHeight - resultFit.fade)
                     moreLink(onMore).frame(maxWidth: .infinity, alignment: .leading)
                     // Auf hohen Bildschirmen steht der Hinweis fest unten.
                     if resultFit == .low { shortWarning(zettel.note).frame(maxWidth: .infinity, alignment: .leading) }
@@ -457,14 +457,17 @@ struct NoteScreen: View {
     private func resultPlan(_ zettel: Zettel, viewport: CGFloat) -> ResultPlan {
         // Mit Notfall- oder Krisen-Kasten gehört der Platz dem Kasten und den Regeln.
         guard zettel.showsNeedLine else { return .rules }
+        return ResultPlan.of(resultContent(zettel), width: screenWidth - 2 * Look.gutter, viewport: viewport, fit: resultFit, typeSize: typeSize)
+    }
+
+    private func resultContent(_ zettel: Zettel) -> ResultPlan.Content {
         let verdict = zettel.note.verdict
         let isLong = isLongTitle(verdict)
         let word: CGFloat = verdictPoints(verdict) * 1.2
-        let content = ResultPlan.Content(
+        return ResultPlan.Content(
             subtitle: ScamWords.subtitle(verdict), message: boldText(zettel), reason: firstReason(zettel), steps: PlainText.sentencesWithMarks(advice(zettel)),
             verdictHeight: isLong ? 2 * word : word - 10
         )
-        return ResultPlan.of(content, width: screenWidth - 2 * Look.gutter, viewport: viewport, fit: resultFit, typeSize: typeSize)
     }
 
     private func isLongTitle(_ verdict: ScamVerdict) -> Bool { ScamWords.title(verdict).count > 14 }
@@ -487,18 +490,22 @@ struct NoteScreen: View {
         )
     }
 
-    private func boldAnswer(_ zettel: Zettel, plan: ResultPlan) -> some View {
+    private func boldAnswer(_ zettel: Zettel, plan: ResultPlan, viewport: CGFloat) -> some View {
         let fit = resultFit
+        let width: CGFloat = screenWidth - 2 * Look.gutter
         return VStack(alignment: .leading, spacing: fit.gap) {
             boldHead(zettel)
             if !zettel.showsNeedLine { alerts(zettel) }
             if plan == .line {
-                MessageLine(caption: ScamWords.caption(zettel.note.verdict, source: zettel.source), message: boldText(zettel))
+                MessageLine(
+                    caption: ScamWords.caption(zettel.note.verdict, source: zettel.source), message: boldText(zettel),
+                    lines: ResultPlan.messageLines(resultContent(zettel), width: width, viewport: viewport, fit: fit, typeSize: typeSize), width: width
+                )
             } else if !plan.cardIsBelow {
                 boldMessage(zettel, reason: plan == .messageAndReason ? firstReason(zettel) : nil)
             }
             FixedSteps(verdict: zettel.note.verdict, isReading: current == "fixed", showsCord: false, gap: fit.stepGap, advice: advice(zettel),
-                       width: screenWidth - 2 * Look.gutter)
+                       width: width)
         }
     }
 

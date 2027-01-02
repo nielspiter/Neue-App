@@ -939,8 +939,9 @@ final class NachgefragtTests: XCTestCase {
             return ResultPlan.of(content, width: width, viewport: viewport, fit: fit, typeSize: .xxxLarge)
         }
         let reason = "Eine kleine Gebühr soll schnell über einen Link bezahlt werden."
-        XCTAssertEqual(plan(335, 500, .low, reason: reason), .line, "auf dem SE wenigstens eine Zeile der Nachricht")
-        XCTAssertEqual(plan(335, 420, .low, reason: reason), .rules, "die Schritte gehen vor")
+        XCTAssertEqual(plan(335, 465, .low, reason: reason), .line, "auf dem SE wenigstens eine Zeile der Nachricht")
+        XCTAssertEqual(plan(335, 540, .low, reason: reason), .message, "passt die Karte neben die Schritte, rutscht nur „Mehr dazu lesen“ darunter")
+        XCTAssertEqual(plan(335, 380, .low, reason: reason), .rules, "die Schritte gehen vor")
         XCTAssertTrue(ResultPlan.line.cardIsBelow, "die ganze Nachricht folgt darunter")
         XCTAssertFalse(ResultPlan.message.cardIsBelow)
         XCTAssertEqual(plan(380, 610, .roomy, reason: reason), .messageAndReason)
@@ -948,6 +949,30 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(plan(380, 610, .roomy, reason: String(repeating: "lang ", count: 80)), .message, "ein langer Grund steht erst darunter")
         XCTAssertEqual(plan(380, 300, .roomy, reason: reason), .rules)
         XCTAssertGreaterThanOrEqual(ResultFit.low.callHeight, 44)
+    }
+
+    /// „Kein klares Zeichen“: Die Nachricht steht ganz auf ihrer Karte; auf dem SE ohne Karte, in höchstens drei Zeilen. Nie geht ein Schritt dafür verloren.
+    @MainActor
+    func testHarmlessShowsTheWholeMessage() {
+        let content = ResultPlan.Content(
+            subtitle: "Es kann trotzdem Betrug sein.", message: "Die Arztpraxis hat angerufen und meinen Termin auf Donnerstag verschoben.",
+            reason: nil,
+            steps: [
+                "Nachfragen: unter einer Nummer, die Sie kennen, nicht der aus der Nachricht.", "Nichts zahlen, nichts antippen.",
+                "Daten, Codes und Karten nie herausgeben."
+            ],
+            verdictHeight: 100
+        )
+        XCTAssertEqual(ResultPlan.of(content, width: 380, viewport: 585, fit: .roomy, typeSize: .xxxLarge), .message)
+        XCTAssertFalse(CheckedMessage.wording(content.message, width: 340, maxLines: ResultFit.roomy.maxLines, typeSize: .xxxLarge).isCut)
+        var last = 0
+        for viewport in stride(from: CGFloat(300), through: 700, by: 20) {
+            let lines = ResultPlan.messageLines(content, width: 335, viewport: viewport, fit: .low, typeSize: .xxxLarge)
+            XCTAssertTrue((0...3).contains(lines))
+            XCTAssertGreaterThanOrEqual(lines, last, "mehr Platz, nie weniger Nachricht")
+            last = lines
+        }
+        XCTAssertEqual(last, 3)
     }
 
     /// Kurze Nachrichten stehen ganz da, lange gekürzt mit Knopf, lange Wörter brechen nie mitten im Wort.
@@ -977,6 +1002,10 @@ final class NachgefragtTests: XCTestCase {
             "pl": (["numer, który już Państwo znają", "nie ten z wiadomości"], ["nic nie płacić", "niczego nie dotykać", "danych", "kodów", "karty"])
         ]
         XCTAssertEqual(words.count, 8)
+        let shortKnown: [String: String] = [
+            "de": "Nummer, die Sie kennen", "en": "number you know", "fr": "numéro que vous connaissez", "es": "número que conozca",
+            "it": "numero che conosce", "pt": "número que conhece", "nl": "nummer dat u kent", "pl": "numer, który Państwo znają"
+        ]
         for (language, parts) in words {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
@@ -985,7 +1014,11 @@ final class NachgefragtTests: XCTestCase {
                 let steps = PlainText.sentencesWithMarks(text)
                 XCTAssertEqual(steps.count, 3, "\(language) \(key)")
                 XCTAssertEqual(steps.joined(separator: " "), text, "\(language) \(key)")
-                for word in parts.known { XCTAssertTrue(steps.first?.contains(word) == true, "\(language) \(key): \(word) zuerst") }
+                // Ohne Fund ist der Satz kürzer: „die Sie kennen“ statt „die Sie schon kennen“. Die Warnung selbst bleibt Wort für Wort.
+                let isShort: Bool = key == "scam.steps.harmless"
+                let shortWord: String = try XCTUnwrap(shortKnown[language])
+                let known: [String] = isShort ? [shortWord, parts.known[1]] : parts.known
+                for word in known { XCTAssertTrue(steps.first?.contains(word) == true, "\(language) \(key): \(word) zuerst") }
                 for word in parts.rest { XCTAssertTrue(text.lowercased().contains(word.lowercased()), "\(language) \(key): \(word)") }
             }
         }

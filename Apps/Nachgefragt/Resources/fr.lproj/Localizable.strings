@@ -326,7 +326,7 @@
 "scam.recent" = "Vérifiés récemment";
 "scam.screenshot" = "Choisir une capture d’écran";
 "scam.sub" = "Klarilo vérifie si c’est une arnaque.";
-"scam.steps.harmless" = "Vérifiez quand même : appelez un numéro que vous connaissez déjà, pas celui du message. Ne payez rien, ne touchez à rien. Ne donnez jamais vos données, vos codes ni votre carte.";
+"scam.steps.harmless" = "Vérifiez : appelez un numéro que vous connaissez, pas celui du message. Ne payez rien, ne touchez à rien. Ne donnez jamais vos données, vos codes ni votre carte.";
 "scam.steps.unclear" = "Vérifiez d’abord : appelez vous-même un numéro que vous connaissez déjà, pas celui du message. D’ici là, ne payez rien, ne touchez à rien. Ne donnez ni données, ni codes, ni carte.";
 "scam.text" = "Coller le texte";
 "scam.text.placeholder" = "Collez le message ici ou décrivez ce que voulait l’appelant";
