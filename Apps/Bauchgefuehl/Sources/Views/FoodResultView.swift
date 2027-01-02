@@ -174,10 +174,10 @@ struct FoodResultView: View {
             if analysis.caffeineMg > 0 { caffeineCard }
             if hidesBar, canSave { Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()) }
             VStack(alignment: .leading, spacing: 0) {
-                Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle())
-                Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())
+                Button(T("result.correct"), action: correct).buttonStyle(ResultLinkStyle(isRow: isBold))
+                Button(T("result.another")) { onRetake() }.buttonStyle(ResultLinkStyle(isRow: isBold))
                 if verdict >= .avoid, let support = core.config.legal.support {
-                    Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())
+                    Link(T("result.report"), destination: support).buttonStyle(ResultLinkStyle(isRow: isBold))
                 }
             }
             BauchSourceNote()
@@ -193,10 +193,10 @@ struct FoodResultView: View {
         if hidesBar, canSave {
             blocks.append(AnyView(Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()).padding(.top, 20)))
         }
-        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle()).padding(.top, 4)))
-        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())))
+        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(ResultLinkStyle(isRow: isBold)).padding(.top, 12)))
+        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(ResultLinkStyle(isRow: isBold))))
         if verdict >= .avoid, let support = core.config.legal.support {
-            blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())))
+            blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(ResultLinkStyle(isRow: isBold))))
         }
         blocks.append(AnyView(sources))
         return blocks
@@ -209,7 +209,7 @@ struct FoodResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         } else {
-            Button(T("week.source.show")) { showsSources = true }.buttonStyle(PassLinkStyle())
+            Button(T("week.source.show")) { showsSources = true }.buttonStyle(ResultLinkStyle(isRow: isBold, symbol: "chevron.down"))
         }
     }
 
@@ -543,16 +543,11 @@ struct CheckDetailContent: View {
     /// Neue Gestaltung: kurze Liste, jeder Schritt mit eigenem Zeichen.
     private var boldChecks: some View {
         VStack(alignment: .leading, spacing: isSmall ? 4 : 8) {
-            if checksFirst {
-                // Direkt unter „Passt, wenn …“ braucht die Anweisung keine eigene Überschrift.
-                ForEach(Array(checkLines.enumerated()), id: \.offset) { _, line in
-                    checkRow(line, symbol: Pass.checkSymbol, color: Pass.check)
-                }
-            } else if !checkLines.isEmpty {
+            if !checkLines.isEmpty {
                 Text(T("result.check.title")).font(isWide ? plain(bold: true) : Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(checkLines.enumerated()), id: \.offset) { _, line in
-                    checkRow(line, symbol: "eye")
+                    checkRow(line, symbol: checksFirst ? Pass.checkSymbol : "eye", color: checksFirst ? Pass.check : Pass.ink)
                 }
             }
             if raisesWash { checkRow(T("result.wash"), symbol: "drop") }
@@ -974,12 +969,6 @@ struct CheckDetailContent: View {
         return verdict == .ok || FittingCondition.isNamed(in: SafetyRules.reason(item, level: .ok, answers: answers))
     }
 
-    /// Steht die Bedingung schon im Titel, kommt derselbe Satz bei der Zutat nicht noch einmal.
-    private func isSaidInTitle(_ why: String) -> Bool {
-        guard isBold, verdict == .ok, FittingCondition.repeatsTitle(why) else { return false }
-        return ResultHeadline.titleKey(analysis, verdict: verdict, answers: answers) == "verdict.ok.cooked"
-    }
-
     /// Quelle einer Zutat. Der Vermerk zur nächsten Prüfung der Tabelle steht in der neuen Gestaltung nur bei den ganzen Quellen und hinter „Mehr“.
     private func sourceLine(_ entry: LexiconEntry?, isUnlisted: Bool) -> String {
         guard let entry else { return T(isUnlisted ? "ask.risk" : "result.from.ai") }
@@ -1002,7 +991,7 @@ struct CheckDetailContent: View {
                 } else if level != .ok, !(tellsAvoid && isToldAbove(item)), let risk = RiskName.text(item.risk) {
                     Text(risk).font(rowFont()).foregroundStyle(level.color)
                 }
-                if !why.isEmpty, !isSaidInTitle(why), !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
+                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
                 if isUnlisted, item.name == selfCheckName { selfCheck }
                 if !item.saferOption.isEmpty, !isToldAbove(item) {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)

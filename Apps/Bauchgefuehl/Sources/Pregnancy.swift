@@ -691,7 +691,7 @@ enum ResultHeadline {
     }
 }
 
-/// Neue Gestaltung: woran ein „Passt“ bei einer einzelnen Zutat hängt. Wählt nur das Zeichen und lässt Doppeltes weg, nie eine Stufe.
+/// Neue Gestaltung: woran ein „Passt“ bei einer einzelnen Zutat hängt. Wählt nur das Zeichen, nie eine Stufe; die Begründung steht immer bei der Zutat.
 enum FittingCondition {
     /// „nur“, „wenn“ in den acht Sprachen. Ein Wort zu viel macht das Zeichen höchstens vorsichtiger.
     private static let words: Set<String> = ["wenn", "nur", "if", "only", "when", "si", "seulement", "solo", "sólo", "se", "só", "apenas", "als", "alleen",
@@ -700,9 +700,6 @@ enum FittingCondition {
     static func isNamed(in text: String) -> Bool {
         text.lowercased().split { !$0.isLetter }.contains { words.contains(String($0)) }
     }
-
-    /// Sagt dieser Satz wörtlich nur, was mit „Passt, wenn ganz durchgegart“ schon oben steht? Jeder andere Satz bleibt stehen.
-    static func repeatsTitle(_ text: String) -> Bool { text == T("demo.s.falafel.r") }
 
     /// Die Tabellenquellen zu diesem Ergebnis, ganz mit Stand und Prüfvermerk, jede einmal.
     static func sources(_ analysis: FoodCheckAnalysis) -> [String] {

@@ -163,6 +163,34 @@ struct PassLinkStyle: ButtonStyle {
     }
 }
 
+/// Neue Gestaltung des Ergebnisses: ein Weg weiter als ruhige Zeile mit feiner Linie und Pfeil, nicht fett. Sonst wie bisher (`PassLinkStyle`).
+struct ResultLinkStyle: ButtonStyle {
+    let isRow: Bool
+    var symbol = "chevron.right"
+
+    func makeBody(configuration: Configuration) -> some View {
+        if isRow {
+            VStack(spacing: 0) {
+                PassRule()
+                HStack(spacing: 12) {
+                    configuration.label.font(Pass.body(16)).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Pass.mute)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 6)
+                .frame(minHeight: 48)
+            }
+            .foregroundStyle(Pass.ink)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+        } else {
+            PassLinkStyle().makeBody(configuration: configuration)
+        }
+    }
+}
+
 /// Runde Taste oben rechts (Schließen, Teilen, Mehr).
 struct PassRound: View {
     let symbol: String

@@ -156,10 +156,12 @@ final class PlateHeaderTests: XCTestCase {
         for source in FittingCondition.sources(falafel) { XCTAssertTrue(full.contains(source)) }
     }
 
-    /// Nur der wörtlich gleiche Satz entfällt bei der Zutat; jede andere Einschränkung bleibt stehen.
-    func testOnlyTheSameConditionIsLeftOut() {
-        XCTAssertTrue(FittingCondition.repeatsTitle(T("demo.s.falafel.r")))
-        XCTAssertFalse(FittingCondition.repeatsTitle("Nur durchgebraten und ohne Rohmilch-Dip."))
+    /// Die Begründung mit ihrer Bedingung steht immer bei der Zutat und gibt ihr das Zeichen „selbst prüfen“ statt des Hakens.
+    func testTheConditionStandsWithTheIngredient() throws {
+        let falafel = try XCTUnwrap(DemoCheck.result("ok")?.items.first)
+        let why: String = SafetyRules.reason(falafel, level: .ok, answers: [:])
+        XCTAssertFalse(why.isEmpty)
+        XCTAssertTrue(FittingCondition.isNamed(in: why), why)
         for text in ["Passt nur ohne Rinde.", "Fine if pasteurised.", "Alleen gaar.", "W porządku, jeśli ugotowane."] {
             XCTAssertTrue(FittingCondition.isNamed(in: text), text)
         }
