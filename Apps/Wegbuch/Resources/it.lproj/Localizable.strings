@@ -440,6 +440,17 @@
 "inbox.rest.one" = "Un altro";
 "inbox.rest.show" = "Mostra gli altri viaggi da ordinare.";
 "inbox.rest.hide" = "Nasconde gli altri viaggi.";
+"inbox.trip.of" = "Viaggio %ld di %ld, %@";
+"inbox.ask.business" = "%@ km di lavoro?";
+"inbox.ask.commute" = "%@ km casa-lavoro?";
+"inbox.ask.privat" = "%@ km per uso privato?";
+"inbox.yes.business" = "Sì, lavoro";
+"inbox.yes.commute" = "Sì, casa-lavoro";
+"inbox.yes.privat" = "Sì, privato";
+"inbox.stands" = "Contachilometri %@–%@";
+"gap.explain" = "Il contachilometri segnava prima %@ km, poi %@ km.";
+"gap.explain.none" = "Nel registro non c'è nessun viaggio per i chilometri in mezzo. Anche i viaggi privati ne fanno parte.";
+"gap.explain.hint" = "Spiega quali chilometri mancano.";
 "inbox.confirmBoth" = "Registra entrambi come mostrato";
 "inbox.inMonth" = "nel mese di %@";
 "inbox.month.closed" = "senza buchi, %@";

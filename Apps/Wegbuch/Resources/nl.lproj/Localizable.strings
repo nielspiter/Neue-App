@@ -440,6 +440,17 @@
 "inbox.rest.one" = "Nog %ld";
 "inbox.rest.show" = "Toont de andere open ritten.";
 "inbox.rest.hide" = "Verbergt de andere ritten.";
+"inbox.trip.of" = "Rit %ld van %ld, %@";
+"inbox.ask.business" = "%@ km zakelijk?";
+"inbox.ask.commute" = "%@ km woon-werk?";
+"inbox.ask.privat" = "%@ km privé?";
+"inbox.yes.business" = "Ja, zakelijk";
+"inbox.yes.commute" = "Ja, woon-werk";
+"inbox.yes.privat" = "Ja, privé";
+"inbox.stands" = "Kilometerstand %@ tot %@";
+"gap.explain" = "De teller stond eerst op %@ km, daarna op %@ km.";
+"gap.explain.none" = "Voor de kilometers ertussen staat geen rit in het logboek. Ook privéritten horen erin.";
+"gap.explain.hint" = "Legt uit welke kilometers ontbreken.";
 "inbox.confirmBoth" = "Beide invoeren zoals getoond";
 "inbox.inMonth" = "in %@";
 "inbox.month.closed" = "zonder gaten in %@";

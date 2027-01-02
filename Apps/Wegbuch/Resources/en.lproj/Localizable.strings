@@ -440,6 +440,17 @@
 "inbox.rest.one" = "%ld more";
 "inbox.rest.show" = "Shows the other open trips.";
 "inbox.rest.hide" = "Hides the other trips.";
+"inbox.trip.of" = "Trip %ld of %ld, %@";
+"inbox.ask.business" = "%@ km, business?";
+"inbox.ask.commute" = "%@ km, commute?";
+"inbox.ask.privat" = "%@ km, personal?";
+"inbox.yes.business" = "Yes, business";
+"inbox.yes.commute" = "Yes, commute";
+"inbox.yes.privat" = "Yes, personal";
+"inbox.stands" = "Odometer %@ to %@";
+"gap.explain" = "The odometer first read %@ km, then %@ km.";
+"gap.explain.none" = "The logbook has no trip for the kilometres in between. Personal trips belong there too.";
+"gap.explain.hint" = "Explains which kilometres are missing.";
 "inbox.confirmBoth" = "Save both as shown";
 "inbox.inMonth" = "in %@";
 "inbox.month.closed" = "no gaps in %@";

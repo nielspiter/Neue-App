@@ -440,6 +440,17 @@
 "inbox.rest.one" = "%ld weitere";
 "inbox.rest.show" = "Zeigt die weiteren offenen Fahrten.";
 "inbox.rest.hide" = "Blendet die weiteren Fahrten aus.";
+"inbox.trip.of" = "Fahrt %ld von %ld, %@";
+"inbox.ask.business" = "%@ km geschäftlich?";
+"inbox.ask.commute" = "%@ km Arbeitsweg?";
+"inbox.ask.privat" = "%@ km privat?";
+"inbox.yes.business" = "Ja, geschäftlich";
+"inbox.yes.commute" = "Ja, Arbeitsweg";
+"inbox.yes.privat" = "Ja, privat";
+"inbox.stands" = "Kilometerstand %@ bis %@";
+"gap.explain" = "Der Tacho stand erst bei %@ km, danach bei %@ km.";
+"gap.explain.none" = "Für die Kilometer dazwischen steht keine Fahrt im Buch. Auch private Fahrten gehören dazu.";
+"gap.explain.hint" = "Erklärt, welche Kilometer fehlen.";
 "inbox.confirmBoth" = "Beide wie gezeigt eintragen";
 "inbox.inMonth" = "im %@";
 "inbox.month.closed" = "lückenlos im %@";

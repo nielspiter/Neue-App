@@ -243,7 +243,7 @@ struct SuggestionChips: View {
 }
 
 /// Alle Teile gleich breit. Meldet als Wunschbreite so viel, dass auch das längste Wort in eine Zeile passt.
-private struct EqualRow: Layout {
+struct EqualRow: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

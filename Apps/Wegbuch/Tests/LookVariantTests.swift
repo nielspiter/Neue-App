@@ -215,7 +215,7 @@ final class LookVariantTests: XCTestCase {
         ]
         for size in [CGSize(width: 440, height: 302), CGSize(width: 420, height: 302), CGSize(width: 402, height: 302), CGSize(width: 375, height: 214)] {
             for (selected, places) in stands {
-                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.open, 24, "24 km ?", anchor: true), part(.open, 24, "24 km ?"),
+                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen ›"), part(.open, 24, "24 km ?", anchor: true), part(.open, 24, "24 km ?"),
                                              part(.booked(.commute), 13, "✓ 13 km"), part(.open, 13, "13 km ?"), part(.ahead)]
                 parts[0].least = 24
                 parts[1].least = 30
@@ -340,5 +340,48 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Strasse.height(screen: 667), 214)
         XCTAssertEqual(Strasse.height(screen: 568), 214)
         XCTAssertEqual(Strasse.height(screen: 956), 320)
+    }
+
+    // MARK: Die offene Fahrt als Frage
+
+    /// iPhone SE: Was nicht mehr ganz zu sehen wäre, beginnt erst unter dem ersten Blick; Frage, Straße und Knöpfe bleiben, wo sie sind.
+    func testFirstViewEndsWithAWholeRow() {
+        XCTAssertEqual(FrageMass.spaces([75, 274, 174, 46, 57], movable: 3, viewport: 591), [0, 0, 0, 0, 22], "weitere Fahrten halb: darunter")
+        XCTAssertEqual(FrageMass.spaces([75, 274, 174, 46, 57], movable: 3, viewport: 650), [0, 0, 0, 0, 0], "alles passt")
+        XCTAssertEqual(FrageMass.spaces([75, 300, 200, 46, 57], movable: 3, viewport: 591), [0, 0, 0, 16, 0], "Frist halb: darunter")
+        XCTAssertEqual(FrageMass.spaces([75, 400, 200, 46], movable: 3, viewport: 591), [0, 0, 0, 0], "die Knöpfe rücken nie weg")
+        XCTAssertEqual(FrageMass.spaces([75, 274, 174, 46], movable: 3, viewport: 0), [0, 0, 0, 0], "noch nicht gemessen")
+        XCTAssertTrue(FrageMass.spaces([], movable: 3, viewport: 591).isEmpty)
+        XCTAssertEqual(FrageMass.roadHeight(screen: 667, hasHead: false), 214)
+        XCTAssertEqual(FrageMass.roadHeight(screen: 667, hasHead: true), 190)
+        XCTAssertEqual(FrageMass.roadHeight(screen: 912, hasHead: true), 302)
+    }
+
+    /// Auf 375 Punkten steht jede Frage in jeder Sprache in einer Zeile (kleinste Stufe 26), und die Zahl ist darin.
+    func testQuestionFitsOneLineInEveryLanguage() throws {
+        for code in WegLanguage.codes where !code.isEmpty {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), code)
+            let bundle = try XCTUnwrap(Bundle(path: path), code)
+            for purpose in Purpose.allCases {
+                let key: String = "inbox.ask.\(purpose.rawValue)"
+                let text: String = bundle.localizedString(forKey: key, value: "", table: nil)
+                XCTAssertTrue(text.contains("%@"), "\(code) \(key)")
+                let shown: String = text.replacingOccurrences(of: "%@", with: "124")
+                XCTAssertLessThanOrEqual(StrassenBild.width(shown, 26, true), 335, "\(code): \(shown)")
+            }
+        }
+    }
+
+    func testQuestionNamesTripAndPurpose() {
+        var trip = Trip(vehicleID: "a", startTime: 1_797_000_000, endTime: 1_797_001_800, from: "Zuhause", to: "Büro", odoStart: 84_320, odoEnd: 84_333)
+        XCTAssertEqual(FrageText.ask(trip, purpose: .commute), T("inbox.ask.commute", "13"))
+        XCTAssertEqual(FrageText.ask(trip, purpose: nil), T("classify.ask"), "ohne Vorschlag wird keine Fahrtart behauptet")
+        XCTAssertEqual(FrageText.which(trip, number: 1, of: 1), TripText.when(trip), "nur eine: keine Nummer")
+        let listed: String = FrageText.which(trip, number: 2, of: 3)
+        XCTAssertTrue(listed.contains("2") && listed.contains("3"))
+        XCTAssertTrue(listed.contains(trip.localEnd.timeShort))
+        trip.odoStart = nil
+        trip.odoEnd = nil
+        XCTAssertEqual(FrageText.ask(trip, purpose: .privat), T("inbox.ask", T("purpose.privat")), "ohne Kilometer")
     }
 }

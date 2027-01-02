@@ -440,6 +440,17 @@
 "inbox.rest.one" = "Mais %ld";
 "inbox.rest.show" = "Mostra as outras viagens por classificar.";
 "inbox.rest.hide" = "Oculta as outras viagens.";
+"inbox.trip.of" = "Viagem %ld de %ld, %@";
+"inbox.ask.business" = "%@ km de uso profissional?";
+"inbox.ask.commute" = "%@ km casa-trabalho?";
+"inbox.ask.privat" = "%@ km de uso pessoal?";
+"inbox.yes.business" = "Sim, profissional";
+"inbox.yes.commute" = "Sim, casa-trabalho";
+"inbox.yes.privat" = "Sim, pessoal";
+"inbox.stands" = "Conta-quilómetros %@ a %@";
+"gap.explain" = "O conta-quilómetros marcava primeiro %@ km e depois %@ km.";
+"gap.explain.none" = "No livro não há nenhuma viagem para os quilómetros entre as duas leituras. As viagens pessoais também contam.";
+"gap.explain.hint" = "Explica que quilómetros faltam.";
 "inbox.confirmBoth" = "Registar as duas como mostrado";
 "inbox.inMonth" = "em %@";
 "inbox.month.closed" = "sem falhas em %@";

@@ -31,6 +31,13 @@ struct InboxView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Neue Gestaltung: auf der Straße angetippte offene Fahrt; ohne Auswahl die mit der nächsten Frist.
     @State private var picked: UUID?
+    /// Neue Gestaltung: Solange eine direkte Antwort („Privat“) eingetragen wird, bleiben Frage und Knöpfe stehen.
+    @State private var held: HeldQuestion?
+    /// Neue Gestaltung: angetippte Lücke, die gerade erklärt wird, und ob sie danach geschlossen werden soll.
+    @State private var explainedGap: LueckenInfo?
+    @State private var closesGap: OdometerGap?
+    /// Gemessene Höhen der Blöcke im ersten Blick (`FrageMass.spaces`).
+    @State private var blocks: [Block: CGFloat] = [:]
     @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
     /// Frage „Vor Ablauf der Frist erinnern?“ wurde beantwortet.
     @AppStorage("wb.reminderAsked") private var reminderAsked = false
@@ -43,6 +50,17 @@ struct InboxView: View {
     /// Neue Gestaltung (`StrassenBild`); in den Bedienungshilfen-Größen bleibt der bisherige Aufbau.
     private var showsRoad: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
 
+    /// Die Frage, wie sie vor einer direkten Antwort stand; `purpose` ist `nil`, wenn es keinen Vorschlag gab.
+    private struct HeldQuestion {
+        let id: UUID
+        let purpose: Purpose?
+    }
+
+    /// Blöcke der offenen Fahrt in der neuen Gestaltung, von oben nach unten.
+    private enum Block: Hashable {
+        case title, stop, strip, answer, due, rest, hint
+    }
+
     var body: some View {
         // Liest den Tageszähler: Bei Tageswechsel rechnen Fristen und Datum neu.
         let _ = store.dayStamp
@@ -50,13 +68,7 @@ struct InboxView: View {
         let state = InboxState(store: store, open: open)
         NavigationStack {
             VStack(spacing: 0) {
-                head(state)
-                    // Neue Gestaltung: „24 km im Buch“ liegt kurz über Fahrzeug und Stand, unten verdeckte es die Fahrtarten.
-                    .accessibilityHidden(undoOnTop(state) && !store.pending.isEmpty)
-                    .overlay(alignment: .top) {
-                        if undoOnTop(state) { undo(bottom: 0).padding(.top, 4) }
-                    }
-                    .zIndex(1)
+                if showsHead(state) { headArea(state).zIndex(1) }
                 list(open, state: state)
                     .listStyle(.plain)
                     .listSectionSpacing(0)
@@ -78,6 +90,8 @@ struct InboxView: View {
             .onAppear {
                 // Nur für Bildschirmfotos (`-shotPick 2`): die zweite offene Fahrt ist gewählt.
                 if let number = WegShot.number("shotPick"), Int(number) <= open.count { picked = open[Int(number) - 1].id }
+                // `-shotGapInfo 1`: die Erklärung der ersten Lücke auf der Straße.
+                if WegShot.number("shotGapInfo") != nil { explainedGap = firstGap }
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)) { _ in
                 lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -86,13 +100,44 @@ struct InboxView: View {
                 DeadlineSheet(open: open)
                     .presentationDetents([.medium, .large])
             }
+            .sheet(item: $explainedGap, onDismiss: closeExplainedGap) { info in
+                LueckenBlatt(gap: info.gap) { closesGap = info.gap }
+                    .presentationDetents([.medium, .large])
+            }
         }
     }
 
-    /// Während einer Fahrt ist unten Platz, in den Bedienungshilfen-Größen bleibt der bisherige Aufbau.
-    private func undoOnTop(_ state: InboxState) -> Bool { showsRoad && state.kind != .running }
+    /// Erst wenn die Erklärung zu ist, öffnet sich das Blatt zum Nachtragen.
+    private func closeExplainedGap() {
+        guard let gap = closesGap else { return }
+        closesGap = nil
+        sheet = .closing(gap, trips: store.trips, vehicleID: store.drivingVehicleID)
+    }
+
+    private var firstGap: LueckenInfo? {
+        for case .gap(let gap) in ownRoad { return LueckenInfo(gap: gap) }
+        return nil
+    }
+
+    /// Neue Gestaltung: Das Fahrzeug steht nur da, wenn es mehrere gibt oder noch kein Stand abgelesen ist. Ablesen geht sonst über „Neu“.
+    private func showsHead(_ state: InboxState) -> Bool {
+        !showsRoad || store.usableVehicles.count > 1 || state.stand == nil
+    }
+
+    /// Während einer Fahrt ist unten Platz, in den Bedienungshilfen-Größen bleibt der bisherige Aufbau. Ohne Fahrzeugzeile läge die Leiste
+    /// oben auf der nächsten Frage; dann steht sie unten, wo die Frist ist.
+    private func undoOnTop(_ state: InboxState) -> Bool { showsRoad && state.kind != .running && showsHead(state) }
 
     // MARK: Kopf
+
+    private func headArea(_ state: InboxState) -> some View {
+        head(state)
+            // Neue Gestaltung mit mehreren Fahrzeugen: „24 km im Buch“ liegt kurz über Fahrzeug und Stand, unten verdeckte es die Fahrtarten.
+            .accessibilityHidden(undoOnTop(state) && !store.pending.isEmpty)
+            .overlay(alignment: .top) {
+                if undoOnTop(state) { undo(bottom: 0).padding(.top, 4) }
+            }
+    }
 
     /// Fahrzeug und Stand (führt zum Ablesen). Eine Fahrt startet über „Neu“ oder, wenn nichts offen ist, mit dem Hauptknopf.
     private func head(_ state: InboxState) -> some View {
@@ -122,7 +167,11 @@ struct InboxView: View {
     private func list(_ open: [Trip], state: InboxState) -> some View {
         List {
             Group {
-                title(state)
+                if showsRoad, state.kind == .open, let trip = shownTrip(open) {
+                    question(trip, open: open, hasHead: showsHead(state))
+                } else {
+                    title(state).padding(.top, showsHead(state) ? 0 : 10)
+                }
                 if let problem = problemText {
                     Text(problem).weg(.bodyStrong).foregroundStyle(W.danger)
                         .fixedSize(horizontal: false, vertical: true)
@@ -131,7 +180,7 @@ struct InboxView: View {
                 }
                 switch state.kind {
                 case .running: runningPart(open)
-                case .open: openPart(open)
+                case .open: if showsRoad { askPart(open, state: state) } else { openPart(open) }
                 case .incomplete: if showsRoad { incompleteRoadPart } else { incompletePart }
                 case .gaps: gapPart(state.gap)
                 case .first: if showsRoad { firstRoadPart(state.stand) } else { firstPart }
@@ -206,6 +255,139 @@ struct InboxView: View {
             }
             confirmRow(open, listed: showsRest)
         }
+    }
+
+    // MARK: Offene Fahrt als Frage (neue Gestaltung)
+
+    /// Misst einen Block für den ersten Blick.
+    private func measured<Content: View>(_ block: Block, _ content: Content) -> some View {
+        content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { blocks[block] = $0 }
+    }
+
+    private func question(_ trip: Trip, open: [Trip], hasHead: Bool) -> some View {
+        let number: Int = (open.firstIndex { $0.id == trip.id } ?? 0) + 1
+        let head = FrageKopf(which: FrageText.which(trip, number: number, of: open.count),
+                             question: FrageText.ask(trip, purpose: shownAnswer(trip)))
+            .wegMargin()
+            .padding(.top, hasHead ? 0 : (isTight ? 10 : 14))
+            .padding(.bottom, 2)
+        return measured(.title, head)
+    }
+
+    /// Straße, Strecke, Antworten und Frist; darunter ruhig die weiteren offenen Fahrten.
+    @ViewBuilder
+    private func askPart(_ open: [Trip], state: InboxState) -> some View {
+        if let first = shownTrip(open) {
+            let stop = stopSuggestion(open)
+            let space: [Block: CGFloat] = askSpaces(hasStop: stop != nil, hasRest: open.count > 1, isPressing: state.isPressing)
+            if let stop { measured(.stop, stopQuestion(stop.first, stop.second).wegMargin()) }
+            measured(.strip, urgentStrip(first, open: open))
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) { trailingSwipes(first) }
+                .swipeActions(edge: .leading, allowsFullSwipe: true) { leadingSwipes(first) }
+            // Eine heute oder morgen endende Frist steht vor den Antworten und rückt nie aus dem ersten Blick.
+            if let line = state.line, state.isPressing {
+                measured(.due, deadlineButton(line, isPressing: true))
+            }
+            measured(.answer, answerPart(first))
+            if let line = state.line, !state.isPressing {
+                spacer(space[.due])
+                measured(.due, deadlineButton(line, isPressing: false))
+            }
+            if open.count > 1 {
+                spacer(space[.rest])
+                WegRule().wegMargin()
+                restPart(open.filter { $0.id != first.id }, title: TN("inbox.rest", open.count - 1), due: Rules.nextDue(open))
+            }
+            spacer(space[.hint])
+            measured(.hint, confirmRow(open, listed: showsRest))
+        }
+    }
+
+    @ViewBuilder
+    private func spacer(_ height: CGFloat?) -> some View {
+        if let height, height > 0 { Color.clear.frame(height: height).accessibilityHidden(true) }
+    }
+
+    /// Der erste Blick endet an einer ganzen Zeile: Frist, weitere Fahrten und Wisch-Hinweis rücken darunter, wenn sie halb abgeschnitten wären.
+    private func askSpaces(hasStop: Bool, hasRest: Bool, isPressing: Bool) -> [Block: CGFloat] {
+        guard problemText == nil, !showsRest else { return [:] }
+        var above: [Block] = hasStop ? [.title, .stop, .strip] : [.title, .strip]
+        if isPressing { above.append(.due) }
+        above.append(.answer)
+        var below: [Block] = isPressing ? [] : [.due]
+        if hasRest { below.append(.rest) }
+        below.append(.hint)
+        let order: [Block] = above + below
+        // Noch nicht alles gemessen: nichts verschieben.
+        guard above.allSatisfy({ blocks[$0] != nil }) else { return [:] }
+        // Linie und eine Zeile von `restPart`.
+        let heights: [CGFloat] = order.map { $0 == .rest ? 57 : (blocks[$0] ?? 0) }
+        let spaces: [CGFloat] = FrageMass.spaces(heights, movable: above.count, viewport: listHeight)
+        return Dictionary(uniqueKeysWithValues: zip(order, spaces))
+    }
+
+    /// Welche Fahrtart die Frage nennt; `nil`, wenn keine Regel passt und noch nichts gewählt ist.
+    private func shownAnswer(_ trip: Trip) -> Purpose? {
+        if let held, held.id == trip.id { return held.purpose }
+        if let choice, choice.0 == trip.id { return choice.1 }
+        if case .noWorkHours = store.suggestionBasis(for: trip) { return nil }
+        return proposal(trip).purpose
+    }
+
+    /// „Ja, Arbeitsweg“ und darunter die anderen Antworten. Anlass und Partner einer geschäftlichen Fahrt stehen immer über dem Knopf.
+    private func answerPart(_ trip: Trip) -> some View {
+        let purpose: Purpose? = shownAnswer(trip)
+        return VStack(alignment: .leading, spacing: 0) {
+            if let purpose { mainAnswer(trip, purpose) }
+            AntwortKnoepfe(purposes: Purpose.allCases.filter { $0 != purpose }) { answer(trip, $0) }
+                .disabled(booking != nil)
+                .padding(.top, purpose == nil ? 6 : (isTight ? 8 : 10))
+        }
+        .wegMargin()
+        .padding(.top, 4)
+        .padding(.bottom, isTight ? 2 : 8)
+    }
+
+    /// Geschäftlich oder unvollständig: Über dem Knopf steht eine Zeile mit den Angaben.
+    private func showsDetails(_ trip: Trip) -> Bool {
+        guard let purpose = shownAnswer(trip) else { return false }
+        let next: Trip = Rules.applying(purpose, suggestion: proposal(trip), to: trip)
+        return purpose == .business || !Rules.missing(next).isEmpty
+    }
+
+    @ViewBuilder
+    private func mainAnswer(_ trip: Trip, _ purpose: Purpose) -> some View {
+        let next: Trip = Rules.applying(purpose, suggestion: proposal(trip), to: trip)
+        let missing: [MissingField] = Rules.missing(next)
+        let isComplete: Bool = missing.isEmpty
+        if showsDetails(trip) { detailRow(trip, next: next, missing: missing) }
+        Button { book(trip, purpose, complete: isComplete) } label: {
+            Text(isComplete ? FrageText.yes(purpose) : T("editor.title.complete"))
+                .frame(minHeight: isTight ? 38 : 42)
+        }
+        .buttonStyle(WegButtonStyle())
+        .disabled(booking != nil)
+        .accessibilityHint(isComplete ? TripText.book(purpose) : "")
+        .padding(.top, 8)
+    }
+
+    /// Eine andere Antwort. Arbeitsweg und Privat tragen vollständige Fahrten gleich ein (mit „Rückgängig“); geschäftlich und alles, dem noch
+    /// etwas fehlt, zeigt zuerst die Angaben.
+    private func answer(_ trip: Trip, _ purpose: Purpose) {
+        guard booking == nil else { return }
+        let next: Trip = Rules.applying(purpose, suggestion: proposal(trip), to: trip)
+        let isReady: Bool = purpose != .business && Rules.missing(next).isEmpty && !Rules.odometerProblem(next)
+        if isReady { held = HeldQuestion(id: trip.id, purpose: shownAnswer(trip)) }
+        withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { choice = (trip.id, purpose) }
+        if isReady { book(trip, purpose, complete: true) } else { Haptics.tick() }
+    }
+
+    private func deadlineButton(_ line: String, isPressing: Bool) -> some View {
+        Button { explainDeadline = true } label: { FristZeile(text: line, isPressing: isPressing) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("inbox.deadline.title"))
+            .wegMargin()
+            .padding(.bottom, 2)
     }
 
     /// Die Fahrt, um die es geht: in der neuen Gestaltung die angetippte, sonst die mit der nächsten Frist.
@@ -296,21 +478,21 @@ struct InboxView: View {
             VStack(alignment: .leading, spacing: isTight ? 6 : 12) {
                 if let road { road } else { strip(trip) }
                 Button { sheet = .edit(trip) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let stands {
-                            ViewThatFits(in: .horizontal) {
-                                Text(TripText.when(trip) + " · " + stands).wegNote().lineLimit(1).fixedSize()
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(TripText.when(trip)).wegNote()
-                                    Text(stands).wegNote()
-                                }
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if road == nil {
+                                Text(TripText.when(trip)).wegNote()
+                            } else if let stands {
+                                // Die Zeit steht schon über der Frage.
+                                Text(stands).wegNote()
                             }
-                        } else {
-                            Text(TripText.when(trip)).wegNote()
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // Ohne eigene Zeile für die Angaben zeigt der Pfeil hier, dass sich alles öffnen lässt.
+                        if road != nil && !showsDetails(trip) { WegChevron() }
                     }
                     .wegMargin()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -341,10 +523,10 @@ struct InboxView: View {
 
     // MARK: Straße (neue Gestaltung)
 
-    /// „84.259 bis 84.283“ unter der Strecke; auf der Straße stehen nur die Orte. Fehlt ein Stand, der andere mit Namen.
+    /// „Kilometerstand 84.259 bis 84.283“ unter der Strecke; auf der Straße stehen nur die Orte. Fehlt ein Stand, der andere mit Namen.
     private static func stands(_ trip: Trip) -> String? {
         switch (trip.odoStart, trip.odoEnd) {
-        case let (start?, end?): return T("range", start.odo, end.odo)
+        case let (start?, end?): return T("inbox.stands", start.odo, end.odo)
         case let (start?, nil): return T("field.odoStart") + " " + start.odo
         case let (nil, end?): return T("field.odoEnd") + " " + end.odo
         default: return nil
@@ -374,9 +556,13 @@ struct InboxView: View {
                             startsBook: window.lowerBound == 0, hasCar: window.upperBound == all.count,
                             target: isFilled ? purpose : nil, asks: !isFilled || lacks,
                             start: StrassenOrt(place: trip.from, stand: trip.odoStart), end: StrassenOrt(place: trip.to, stand: trip.odoEnd),
-                            hint: T("road.select"), isRoomy: true,
-                            height: Strasse.openHeight(screen: UIScreen.main.bounds.height)) { step in
+                            hint: T("road.select"), holeHint: T("gap.explain.hint"), isRoomy: true,
+                            height: FrageMass.roadHeight(screen: UIScreen.main.bounds.height, hasHead: store.usableVehicles.count > 1)) { step in
             guard booking == nil else { return }
+            if case .gap(let gap) = step {
+                explainedGap = LueckenInfo(gap: gap)
+                return
+            }
             if case .trip(let other) = step, other.id != trip.id, open.contains(where: { $0.id == other.id }) {
                 picked = other.id
                 Haptics.tick()
@@ -413,17 +599,17 @@ struct InboxView: View {
             Button(missing.isEmpty ? TripText.book(purpose) : T("editor.title.complete")) { book(trip, purpose, complete: missing.isEmpty) }
                 .buttonStyle(WegButtonStyle())
                 .disabled(booking != nil)
-                .padding(.top, showsRoad ? 8 : 10)
+                .padding(.top, 10)
             PurposePicker(selected: purpose, othersOnly: missing.isEmpty) { picked in
                 withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { choice = (trip.id, picked) }
                 Haptics.tick()
             }
             .disabled(booking != nil)
-            .padding(.top, showsRoad ? 8 : 12)
+            .padding(.top, 12)
         }
         .wegMargin()
-        .padding(.top, large || showsRoad ? 4 : 12)
-        .padding(.bottom, showsRoad ? 12 : 16)
+        .padding(.top, large ? 4 : 12)
+        .padding(.bottom, 16)
     }
 
     /// „Kundentermin, Meier GmbH“ oder was noch fehlt; ohne solche Angaben der Grund des Vorschlags. Ausführlich steht der
@@ -437,7 +623,9 @@ struct InboxView: View {
         let suggested: Bool = selected(trip) == proposal(trip).purpose
         let origin: String = !suggested ? "" : (hasWords ? earlierText(trip) ?? "" : originText(trip))
         return Button {
-            if missing.isEmpty { sheet = .edit(trip) } else { sheet = .classify(trip, selected(trip)) }
+            // Neue Gestaltung: eine selbst gewählte Fahrtart gilt auch beim Ändern der Angaben.
+            let isChosen: Bool = showsRoad && choice?.0 == trip.id
+            if missing.isEmpty && !isChosen { sheet = .edit(trip) } else { sheet = .classify(trip, selected(trip)) }
         } label: {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -1118,6 +1306,7 @@ struct InboxView: View {
                 booking = nil
                 filled = false
                 slid = false
+                held = nil
             }
         }
     }

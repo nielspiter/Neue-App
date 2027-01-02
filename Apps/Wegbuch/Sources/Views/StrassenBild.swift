@@ -69,6 +69,8 @@ struct StrassenBild: View {
     var running: StrassenOrt?
     /// Hinweis für VoiceOver bei offenen Fahrten, die nicht gewählt sind.
     var hint: String = ""
+    /// Die Lücke erklärt sich beim Antippen: Ihre Beschriftung trägt einen Pfeil, VoiceOver liest diesen Hinweis.
+    var holeHint: String = ""
     /// Offene Fahrten: mehr Platz für die gefragte.
     var isRoomy = false
     var height: CGFloat = StrassenBild.height
@@ -108,7 +110,8 @@ struct StrassenBild: View {
         switch step {
         case .gap(let gap):
             // Kann es ein Messfehler sein, fehlt vielleicht gar nichts.
-            return gap.mayBeMeasuring ? TripText.km(gap.km) : T("gap.missing", gap.km.kmShort)
+            let words: String = gap.mayBeMeasuring ? TripText.km(gap.km) : T("gap.missing", gap.km.kmShort)
+            return holeHint.isEmpty ? words : words + " ›"
         case .trip(let trip):
             guard trip.distance > 0 else { return "" }
             return Self.label(TripText.km(trip), isOpen: isSelected ? asks : step.kind == .open, isMixed: isMixed)
@@ -286,7 +289,7 @@ struct StrassenBild: View {
             .frame(width: frame.width, height: frame.height)
             .accessibilityLabel(spokenName(step))
             .accessibilityValue(spokenValue(step, isSelected: isSelected))
-            .accessibilityHint(step.kind == .open && !isSelected ? hint : "")
+            .accessibilityHint(step.kind == .hole ? holeHint : (step.kind == .open && !isSelected ? hint : ""))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilitySortPriority(Double(steps.count - index))
             .offset(x: frame.minX, y: frame.minY)

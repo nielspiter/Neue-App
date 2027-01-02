@@ -23,6 +23,7 @@ light
 03n-eingang-neu -shotStage 2 -seedDemo YES -lookVariant bold
 03n-eingang-neu-zweite-gewaehlt -shotStage 2 -seedDemo YES -shotPick 2 -lookVariant bold
 03n-eingang-neu-dritte-gewaehlt -shotStage 2 -seedDemo YES -shotPick 3 -lookVariant bold
+03n-luecke-erklaert-neu -shotStage 2 -seedDemo YES -shotGapInfo 1 -lookVariant bold
 04n-eingetragen-neu -shotStage 2 -seedDemo YES -shotOpen booked -shotHold YES -lookVariant bold
 14n-unterwegs-neu -shotStage 2 -seedDemo YES -shotOpen running -lookVariant bold
 15n-alles-im-buch-neu -shotStage 2 -seedDemo YES -shotAllDone YES -lookVariant bold
@@ -33,6 +34,7 @@ light
 27n-luecke-neu -shotStage 2 -seedDemo YES -shotGap YES -lookVariant bold
 dark
 19n-dunkel-eingang-neu -shotStage 2 -seedDemo YES -lookVariant bold
+19n-dunkel-eingang-neu-dritte-gewaehlt -shotStage 2 -seedDemo YES -shotPick 3 -lookVariant bold
 19n-dunkel-alles-im-buch-neu -shotStage 2 -seedDemo YES -shotAllDone YES -lookVariant bold
 19n-dunkel-luecke-neu -shotStage 2 -seedDemo YES -shotGap YES -lookVariant bold
 16n-dunkel-erste-fahrt-neu -shotStage 2 -seedDemo YES -shotEmpty YES -lookVariant bold

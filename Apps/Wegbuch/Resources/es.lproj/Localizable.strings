@@ -440,6 +440,17 @@
 "inbox.rest.one" = "%ld más";
 "inbox.rest.show" = "Muestra los demás viajes pendientes.";
 "inbox.rest.hide" = "Oculta los demás viajes.";
+"inbox.trip.of" = "Viaje %ld de %ld, %@";
+"inbox.ask.business" = "¿%@ km de trabajo?";
+"inbox.ask.commute" = "¿%@ km de ida al trabajo?";
+"inbox.ask.privat" = "¿%@ km de uso personal?";
+"inbox.yes.business" = "Sí, trabajo";
+"inbox.yes.commute" = "Sí, ida al trabajo";
+"inbox.yes.privat" = "Sí, personal";
+"inbox.stands" = "Cuentakilómetros %@ a %@";
+"gap.explain" = "El cuentakilómetros marcaba primero %@ km y después %@ km.";
+"gap.explain.none" = "En el libro no hay ningún viaje para los kilómetros intermedios. Los viajes personales también cuentan.";
+"gap.explain.hint" = "Explica qué kilómetros faltan.";
 "inbox.confirmBoth" = "Anotar los dos como se muestra";
 "inbox.inMonth" = "en %@";
 "inbox.month.closed" = "sin huecos en %@";

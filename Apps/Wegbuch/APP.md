@@ -17,10 +17,15 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | Alter / Hinweise | kein Mindestalter; Hinweis „Finanzamt entscheidet“ in Bericht und Hilfe; nie „anerkannt“ |
 
 ## Neue Gestaltung zum Testen
+Offene Fahrt als Frage (`Sources/Views/Eingangsfrage.swift`, 2.1.2027): klein „Fahrt 1 von 3, heute 08:31 bis 08:50“, groß „13 km Arbeitsweg?“, die Straße, Strecke mit Ständen, „Ja, Arbeitsweg“,
+darunter die beiden anderen Fahrtarten, dann die Frist (Warnfarbe und Zeichen ab dem Vortag). Arbeitsweg und Privat tragen eine vollständige Fahrt mit einem Tipp ein (mit „Rückgängig“); geschäftlich
+zeigt immer zuerst Anlass und Partner über dem Knopf. Passt keine Regel, heißt es „Wofür war die Fahrt?“ mit drei gleichen Knöpfen. Das Fahrzeug steht oben nur bei mehreren Fahrzeugen oder ohne Stand.
+Antippen von „13 km fehlen ›“ erklärt die Lücke und führt zum Nachtragen. Halb abgeschnittene Zeilen rücken unter den ersten Blick (`FrageMass`).
+
 Den Eingang gibt es zusätzlich als Straße mit Auto (`Sources/Views/StrassenBild.swift`, Anordnung und Regeln `Sources/Strasse.swift`): offene Fahrten, Lücke und fertiger Monat,
 höchstens sieben Abschnitte, Straße und Auto liegen ganz im Bild (angeschnitten verlor im Blindvergleich). Jeder Abschnitt trägt seine Kilometer: offen gelb mit „?“, eingetragen mit „✓“, sobald beides vorkommt; auch im Dunkeln leuchtend, nie braun. Nur der gewählte ist groß und nennt Start und Ziel; die Stände stehen in der Zeile unter der Strecke. „13 km fehlen“ ist leise: blasse Fläche, dünner Rand. Antippen wählt eine offene Fahrt, eingetragene und Lücken öffnen sich. Die Schilder mit dem Ort
 (offene Fahrt, Lücke, fehlende Angabe, unterwegs) hängen mit kurzem Strich am Straßenrand und verdecken weder Rand noch Zahlen. Im fertigen Monat steht am Bild, wie viele letzte Fahrten es zeigt, und unter der Summe stehen die Kilometer je Fahrtart; die Monatswand bleibt unter den Knöpfen.
-Kein Strich läuft durch ein fremdes Schild. Unterwegs steht das Auto auf dem laufenden Stück, darunter groß die Zeit. „24 km im Buch“ mit „Rückgängig“ liegt kurz über Fahrzeug und Stand, damit die Fahrtarten frei bleiben.
+Kein Strich läuft durch ein fremdes Schild. Unterwegs steht das Auto auf dem laufenden Stück, darunter groß die Zeit. „24 km im Buch“ mit „Rückgängig“ liegt kurz unten über der Frist (steht oben ein Fahrzeug, darüber), damit Frage und Fahrtarten frei bleiben.
 Vor der ersten Fahrt ist das große Auto am Anfang der leeren Straße das führende Bild, darunter groß der erste Stand und der Knopf; keine Farblegende, keine Schritte (Frist und Ankommen stehen dort, wo sie gelten: Eingang und „Unterwegs“). Fehlen Angaben, liegt die Fahrt gelb auf der Straße;
 fehlt genau eine, steht sie in der Überschrift, darunter zuerst, was fehlt, dann, was schon im Buch steht. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Mehr, letzte Zeile unter „Buch“, nur in Testversionen (`LookVariant.swift`,
 voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

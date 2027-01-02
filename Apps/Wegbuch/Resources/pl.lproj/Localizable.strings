@@ -440,6 +440,17 @@
 "inbox.rest.one" = "W kolejce: %ld";
 "inbox.rest.show" = "Pokazuje pozostałe przejazdy do wpisania.";
 "inbox.rest.hide" = "Ukrywa pozostałe przejazdy.";
+"inbox.trip.of" = "Przejazd %ld z %ld, %@";
+"inbox.ask.business" = "%@ km służbowo?";
+"inbox.ask.commute" = "%@ km dojazdu do pracy?";
+"inbox.ask.privat" = "%@ km prywatnie?";
+"inbox.yes.business" = "Tak, służbowo";
+"inbox.yes.commute" = "Tak, dojazd do pracy";
+"inbox.yes.privat" = "Tak, prywatnie";
+"inbox.stands" = "Licznik %@–%@";
+"gap.explain" = "Licznik wskazywał najpierw %@ km, potem %@ km.";
+"gap.explain.none" = "W ewidencji nie ma przejazdu na kilometry pomiędzy. Przejazdy prywatne też się liczą.";
+"gap.explain.hint" = "Wyjaśnia, których kilometrów brakuje.";
 "inbox.confirmBoth" = "Wpisz oba tak, jak pokazano";
 "inbox.inMonth" = "%@";
 "inbox.month.closed" = "%@ bez luk";

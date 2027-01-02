@@ -440,6 +440,17 @@
 "inbox.rest.one" = "%ld autre";
 "inbox.rest.show" = "Affiche les autres trajets à classer.";
 "inbox.rest.hide" = "Masque les autres trajets.";
+"inbox.trip.of" = "Trajet %ld sur %ld, %@";
+"inbox.ask.business" = "%@ km, professionnel ?";
+"inbox.ask.commute" = "%@ km, domicile-travail ?";
+"inbox.ask.privat" = "%@ km, personnel ?";
+"inbox.yes.business" = "Oui, professionnel";
+"inbox.yes.commute" = "Oui, domicile-travail";
+"inbox.yes.privat" = "Oui, personnel";
+"inbox.stands" = "Compteur %@ à %@";
+"gap.explain" = "Le compteur affichait d'abord %@ km, puis %@ km.";
+"gap.explain.none" = "Aucun trajet du carnet ne couvre les kilomètres entre les deux. Les trajets personnels en font aussi partie.";
+"gap.explain.hint" = "Explique quels kilomètres manquent.";
 "inbox.confirmBoth" = "Inscrire les deux comme affiché";
 "inbox.inMonth" = "en %@";
 "inbox.month.closed" = "sans trou en %@";
