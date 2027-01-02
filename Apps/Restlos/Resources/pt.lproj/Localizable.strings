@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "Em caso de alergia, verifique cada embalagem.";
 "fridge.expired.hint" = "Prazo passado: primeiro veja e cheire. Não coma nada depois de «consumir até».";
 "fridge.expired.word" = "fora do prazo";
-"fridge.title.check" = "Verificar primeiro: %@";
-"fridge.title.check.n" = "Verificar primeiro %d coisas fora do prazo";
 "fridge.enter" = "Adicionar";
 "fridge.cook" = "Preparar: %@";
 "fridge.cook.plain" = "Preparar: %@";
 "fridge.photoRecipes" = "Receitas com uma foto";
 "fridge.all" = "Lista completa";
+"fridge.more" = "mais";

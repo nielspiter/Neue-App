@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "Przy alergii sprawdź samodzielnie każde opakowanie.";
 "fridge.expired.hint" = "Po terminie: najpierw obejrzyj i powąchaj. Po „należy spożyć do” już nie jedz.";
 "fridge.expired.word" = "po terminie";
-"fridge.title.check" = "Najpierw sprawdź: %@";
-"fridge.title.check.n" = "Najpierw sprawdź rzeczy po terminie: %d";
 "fridge.enter" = "Dodaj";
 "fridge.cook" = "Ugotuj: %@";
 "fridge.cook.plain" = "Ugotuj: %@";
 "fridge.photoRecipes" = "Przepisy ze zdjęcia";
 "fridge.all" = "Cała lista";
+"fridge.more" = "więcej";

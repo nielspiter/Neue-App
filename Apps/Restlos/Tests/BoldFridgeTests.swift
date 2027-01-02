@@ -72,6 +72,12 @@ final class BoldFridgeTests: XCTestCase {
                 XCTAssertFalse(BoldName.breaks(widest: widest * scale, width: room), "\(page) \(count)")
             }
         }
+        // „+9 weitere“ hat einen eigenen Platz in der Reihe, so breit wie die anderen.
+        let many = BoldFridgeMath.small(count: 12, width: 420) { _ in 60 }
+        XCTAssertEqual(many.shown, 3)
+        XCTAssertEqual(many.hidden, 9)
+        XCTAssertEqual(BoldFridgeMath.smallSlot(shown: 3, hidden: 9, width: 420), BoldFridgeMath.smallSlot(shown: 4, hidden: 0, width: 420))
+        XCTAssertEqual(BoldFridgeMath.small(count: 4, width: 375) { $0 > 3 ? 200 : 60 }.hidden, 1, "nur der lange Name wartet")
         let short = BoldFridgeMath.small(count: 4, width: 420) { _ in 60 }
         XCTAssertEqual(short.shown, 4)
         XCTAssertEqual(short.hidden, 0)
@@ -83,13 +89,17 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertFalse(BoldFridgeMath.isShort(679), "iPhone mini")
         XCTAssertFalse(BoldFridgeMath.isShort(0), "noch nicht vermessen")
         for height in [CGFloat(0), 583, 598, 761, 850] {
-            let small: CGFloat = BoldFridgeMath.smallPicture(isShort: BoldFridgeMath.isShort(height))
             for rows in 1...3 {
                 let tile: CGFloat = BoldFridgeMath.tilePicture(viewport: height, rows: rows)
-                XCTAssertGreaterThan(tile, small)
+                let large: CGFloat = BoldFridgeMath.shelfPicture(viewport: height, stageRows: rows, isLarge: true)
+                let small: CGFloat = BoldFridgeMath.shelfPicture(viewport: height, stageRows: rows, isLarge: false)
+                XCTAssertGreaterThan(tile, large)
+                XCTAssertGreaterThan(large, small)
+                XCTAssertGreaterThanOrEqual(small, 40)
                 XCTAssertLessThanOrEqual(tile, (height > 0 ? height : 700) / 7)
             }
-            XCTAssertGreaterThan(BoldFridgeMath.tilePicture(viewport: height, rows: 1), BoldFridgeMath.largerPicture)
+            // Steht oben eine Reihe, sind die Fotos auf dem Boden deutlich größer als die früheren 42 und 52 Punkte.
+            XCTAssertGreaterThanOrEqual(BoldFridgeMath.shelfPicture(viewport: height, stageRows: 1, isLarge: true), 64)
             // Folgt darunter nichts mehr, darf eine einzelne Reihe größer sein, aber höchstens ein Viertel der Seite.
             let alone: CGFloat = BoldFridgeMath.tilePicture(viewport: height, rows: 1, isAlone: true)
             XCTAssertGreaterThan(alone, BoldFridgeMath.tilePicture(viewport: height, rows: 1))
@@ -135,7 +145,9 @@ final class BoldFridgeTests: XCTestCase {
             }
         }
         XCTAssertEqual(BoldFridgeMath.later(count: 4, rows: 2, width: 420) { _ in 60 }.rows, [2, 2])
-        XCTAssertEqual(BoldFridgeMath.later(count: 10, rows: 2, width: 420) { _ in 60 }.hidden, 2)
+        XCTAssertEqual(BoldFridgeMath.later(count: 10, rows: 2, width: 420) { _ in 60 }.hidden, 3)
+        // Ein langer Name auf dem ersten Boden: Drei passen noch, der vierte rückt auf den zweiten.
+        XCTAssertEqual(BoldFridgeMath.later(count: 7, rows: 2, width: 420) { $0.contains(3) && $0.count > 3 ? 200 : 60 }.rows.first, 3)
         XCTAssertTrue(BoldFridgeMath.later(count: 0, rows: 2, width: 420) { _ in 60 }.rows.isEmpty)
     }
 
@@ -452,13 +464,15 @@ final class BoldFridgeTests: XCTestCase {
         let over = try XCTUnwrap(TimelineNote.item(story.expired[0], kind: .today, now: now))
         XCTAssertEqual(over.text, T("days.over"))
         XCTAssertTrue(over.isAlert)
-        // Die Überschrift nennt das Abgelaufene zuerst, der Satz zu heute bleibt darunter; auf der Karte steht „abgelaufen“.
-        XCTAssertEqual(BoldTitle.make(story).text, T("fridge.title.check", "Joghurt"))
-        XCTAssertTrue(BoldTitle.lead(story).text.contains("Reis"))
-        XCTAssertEqual(BoldTitle.lead(story).day, T("days.today"))
+        // Das Abgelaufene hat seinen eigenen Block mit „abgelaufen“ und Warnsatz; die Überschrift sagt nur, was heute weg muss.
+        XCTAssertTrue(BoldTitle.make(story).text.contains("Reis"))
+        XCTAssertFalse(BoldTitle.make(story).text.contains("Joghurt"))
+        XCTAssertEqual(BoldTitle.make(story).day, T("days.today"))
+        XCTAssertNotEqual(T("fridge.expired.hint"), "fridge.expired.hint")
         XCTAssertTrue(BoldNote.text(story.expired[0], now: now).hasSuffix(T("fridge.expired.word")))
         let many = BoldStory.make([item("Reis", 0), item("Joghurt", -2), item("Milch", -1), item("Brot", -1)], now: now)
-        XCTAssertEqual(BoldTitle.make(many).text, T("fridge.title.check.n", 3))
+        XCTAssertEqual(many.expired.count, 3)
+        XCTAssertTrue(BoldTitle.make(many).text.contains("Reis"))
     }
 
     /// Drängt sonst nichts, ist das Abgelaufene die Seite, nicht „Alles hält noch“.

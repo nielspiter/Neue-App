@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "Bei Allergie bitte jede Packung selbst prüfen.";
 "fridge.expired.hint" = "Abgelaufen: erst ansehen und riechen. Nach „zu verbrauchen bis“ nicht mehr essen.";
 "fridge.expired.word" = "abgelaufen";
-"fridge.title.check" = "%@ zuerst prüfen";
-"fridge.title.check.n" = "%d abgelaufene Sachen zuerst prüfen";
 "fridge.enter" = "Hinzufügen";
 "fridge.cook" = "%@ kochen";
 "fridge.cook.plain" = "Kochen: %@";
 "fridge.photoRecipes" = "Rezepte per Foto holen";
 "fridge.all" = "Ganze Liste";
+"fridge.more" = "weitere";

@@ -43,6 +43,7 @@ light
 klein-3n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 klein-3n-start-neu-voll -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
 klein-3n-start-neu-abgelaufen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over
+klein-3n-start-neu-alles-haelt -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves calm
 klein-3n-start-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 klein-3n-start-neu-fuenf-heute -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves many
 klein-3n-start-neu-lange-namen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves long

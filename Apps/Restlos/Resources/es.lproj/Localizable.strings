@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "Si tienes alergia, revisa tú cada envase.";
 "fridge.expired.hint" = "Fecha pasada: primero mira y huele. No comas nada después de la «fecha de caducidad».";
 "fridge.expired.word" = "caducado";
-"fridge.title.check" = "Revisa primero: %@";
-"fridge.title.check.n" = "Revisa primero %d cosas caducadas";
 "fridge.enter" = "Añadir";
 "fridge.cook" = "Preparar: %@";
 "fridge.cook.plain" = "Preparar: %@";
 "fridge.photoRecipes" = "Recetas con una foto";
 "fridge.all" = "Lista completa";
+"fridge.more" = "más";

@@ -4,27 +4,21 @@ import UIKit
 import PhotoCore
 
 // Neue Gestaltung von „Start“ (`LookVariant.bold`): Was als Nächstes weg muss, steht je Sache auf einer Kachel (Foto, Name, Menge, Tag),
-// zwei nebeneinander; die Überschrift sagt es als Satz. Abgelaufenes geht vor: Dann nennt die Überschrift das und die Karte steht darüber.
-// Alles Spätere steht kleiner auf ein oder zwei Böden darunter.
-// Gleiche Daten und gleiches Menü wie die Zeitleiste; die ganze Liste steht hinter „+3“ und im Menü jeder Sache.
+// zwei nebeneinander; die Überschrift sagt es als Satz. Abgelaufenes geht vor: ein ruhiger Block mit Bild, Name und Warnsatz über der
+// Überschrift. Alles Spätere steht kleiner auf ein oder zwei Böden darunter.
+// Gleiche Daten und gleiches Menü wie die Zeitleiste; die ganze Liste steht hinter „+3 weitere“ und im Menü jeder Sache.
 
 /// Maße der Böden (Entwurf 420 × 912) und was auf einen Boden passt.
 enum BoldFridgeMath {
-    /// So viel schmaler ist die Hinterkante auf jeder Seite.
-    static let taper: CGFloat = 16
-    static let smallTaper: CGFloat = 20
-    /// Der Fuß der Bilder steht so weit hinter der Vorderkante (Anteil der Bildhöhe).
-    static let lift: CGFloat = 0.13
-    /// Tiefe des Bodens als Anteil der Höhe bis zur Vorderkante.
-    static let depthShare: CGFloat = 0.69
-    /// Heller Rand (3) und Linie (1,5) unter der Vorderkante.
-    static let edge: CGFloat = 4.5
+    /// Der Fuß der Bilder steht so weit über der Linie (Anteil der Bildhöhe).
+    static let lift: CGFloat = 0.03
+    /// Der Boden ist eine feine Linie.
+    static let edge: CGFloat = 1
     /// Kleine Bilder sind höchstens so viel breiter als hoch, sonst wirken Feta und Zucchini größer als der Rest.
     static let smallAspect: CGFloat = 1.16
-    /// Höchstens so viele Plätze für das, was als Nächstes weg muss; der letzte wird bei mehr zu „+3“.
+    /// Höchstens so viele Plätze für das, was als Nächstes weg muss; der letzte wird bei mehr zu „+3 weitere“.
     static let stageMost: Int = 6
     static let smallMost: Int = 4
-    static let moreWidth: CGFloat = 52
     /// Luft links und rechts von der kleinen Reihe.
     static let smallInset: CGFloat = 4
 
@@ -59,10 +53,14 @@ enum BoldFridgeMath {
     static let tileGap: CGFloat = 10
 
     static func smallPicture(isShort: Bool) -> CGFloat { isShort ? 42 : 52 }
-    /// Bei zwei Böden ist Platz für größere Fotos.
-    static let largerPicture: CGFloat = 64
 
-    /// Ab vier späteren Sachen zwei Böden, wenn die Seite den Platz hat: wie viele auf jedem stehen und wie viele hinter „+3“ warten.
+    /// Höhe der Fotos auf den Böden: so groß wie möglich, aber immer kleiner als auf den Kacheln darüber.
+    /// - Parameter isLarge: Die Seite nimmt die kleinere Stufe erst, wenn die größere nicht ohne Rollen passt.
+    static func shelfPicture(viewport: CGFloat, stageRows: Int, isLarge: Bool) -> CGFloat {
+        max(tilePicture(viewport: viewport, rows: stageRows) * (isLarge ? 0.85 : 0.7), 40)
+    }
+
+    /// Ab vier späteren Sachen zwei Böden, wenn die Seite den Platz hat: wie viele auf jedem stehen und wie viele hinter „+3 weitere“ warten.
     /// - Parameter widest: Breite des längsten Wortes unter diesen Sachen.
     static func later(count: Int, rows: Int, width: CGFloat, widest: (Range<Int>) -> CGFloat) -> (rows: [Int], hidden: Int) {
         guard count > 0 else { return ([], 0) }
@@ -71,7 +69,9 @@ enum BoldFridgeMath {
             return ([one.shown], one.hidden)
         }
         let wanted: Int = min((count + 1) / 2, smallMost)
-        let first: Int = small(count: wanted, width: width) { widest(0..<$0) }.shown
+        // Was nicht mehr auf den ersten Boden passt, steht auf dem zweiten; hier wartet noch nichts.
+        var first: Int = wanted
+        while first > 1, widest(0..<first) * BoldName.air * BoldName.least > smallSlot(shown: first, hidden: 0, width: width) - 2 { first -= 1 }
         let second: (shown: Int, hidden: Int) = small(count: count - first, width: width) { widest(first..<(first + $0)) }
         return ([first, second.shown], second.hidden)
     }
@@ -79,7 +79,7 @@ enum BoldFridgeMath {
     /// Höhe einer Reihe für Bilder dieser Höhe.
     static func rowHeight(picture: CGFloat) -> CGFloat { picture * (1 + lift) + edge }
 
-    /// Wie viele Sachen je Reihe groß stehen und wie viele hinter „+3“ warten.
+    /// Wie viele Sachen je Reihe groß stehen und wie viele hinter „+3 weitere“ warten.
     static func stage(count: Int, perRow: Int) -> (rows: [Int], hidden: Int) {
         guard count > 0 else { return ([], 0) }
         let shown: Int = count > stageMost ? stageMost - 1 : count
@@ -91,15 +91,16 @@ enum BoldFridgeMath {
             rows.append(min(left, max(perRow, 1)))
             left -= max(perRow, 1)
         }
-        // „+3“ nimmt den letzten Platz der letzten Reihe.
+        // „+3 weitere“ nimmt den letzten Platz der letzten Reihe.
         if count > shown { rows[rows.count - 1] -= 1 }
         return (rows, count - shown)
     }
 
-    /// Wie viele Sachen auf dem kleinen Boden nebeneinander stehen: so viele, dass kein Wort im Namen bricht.
+    /// Wie viele Sachen auf dem kleinen Boden nebeneinander stehen: so viele, dass kein Wort im Namen bricht. „+3 weitere“ bekommt einen
+    /// eigenen Platz, so breit wie die anderen.
     /// - Parameter widest: Breite des längsten Wortes unter den ersten n Sachen.
     static func small(count: Int, width: CGFloat, widest: (Int) -> CGFloat) -> (shown: Int, hidden: Int) {
-        var shown: Int = min(count, smallMost)
+        var shown: Int = count > smallMost ? smallMost - 1 : count
         while shown > 1 {
             let room: CGFloat = smallSlot(shown: shown, hidden: count - shown, width: width) - 2
             if widest(shown) * BoldName.air * BoldName.least <= room { break }
@@ -109,8 +110,7 @@ enum BoldFridgeMath {
     }
 
     static func smallSlot(shown: Int, hidden: Int, width: CGFloat) -> CGFloat {
-        let more: CGFloat = hidden > 0 ? moreWidth : 0
-        return (width - 2 * smallInset - more) / CGFloat(max(shown, 1))
+        (width - 2 * smallInset) / CGFloat(max(shown + (hidden > 0 ? 1 : 0), 1))
     }
 }
 
@@ -219,17 +219,8 @@ struct BoldTitle: Equatable {
         return start.isEmpty ? name : start
     }
 
-    /// Abgelaufenes ist dringender als „heute“: Dann heißt die Seite „Joghurt zuerst prüfen“, der Satz zu heute steht über den Kacheln.
+    /// Der Satz zu dem, was auf den Kacheln steht. Abgelaufenes daneben hat seinen eigenen Block über der Überschrift.
     static func make(_ story: BoldStory) -> BoldTitle {
-        guard !story.expired.isEmpty else { return lead(story) }
-        let names: [String] = story.expired.map { short($0.name) }
-        let joined: String = NameList.joined(names, limit: 2)
-        let isNamed: Bool = names.count == 1 || (names.count == 2 && joined.count <= longest)
-        return BoldTitle(before: isNamed ? T("fridge.title.check", joined) : T("fridge.title.check.n", names.count))
-    }
-
-    /// Der Satz zu dem, was auf den Kacheln steht.
-    static func lead(_ story: BoldStory) -> BoldTitle {
         let names: [String] = story.lead.map { short($0.name) }
         let joined: String = NameList.joined(names, limit: 2)
         let isNamed: Bool = names.count == 1 || (names.count == 2 && joined.count <= longest)
@@ -513,25 +504,24 @@ struct BoldPicture: View {
     }
 }
 
-/// Ein Boden über die ganze Breite mit seinen Bildern. Die Höhe gibt der Rahmen von außen vor.
+/// Ein Boden mit seinen Bildern: eine feine Linie, so breit wie die Karten darüber. Die Höhe gibt der Rahmen von außen vor.
 struct BoldShelfRow<Slot: View>: View {
     let things: [BoldThing]
-    let isToday: Bool
-    let taper: CGFloat
-    /// Platz links und rechts neben den Bildern; rechts steht bei Bedarf „+3“.
+    /// Platz links und rechts neben den Bildern; rechts steht bei Bedarf „+3 weitere“.
     let inset: CGFloat
     let trailing: CGFloat
     let aspect: CGFloat?
+    /// So weit ist die Linie links und rechts eingerückt.
+    let lineInset: CGFloat
     let slot: (Int, BoldPicture) -> Slot
 
-    init(things: [BoldThing], isToday: Bool, taper: CGFloat, inset: CGFloat = 0, trailing: CGFloat = 0, aspect: CGFloat? = nil,
+    init(things: [BoldThing], inset: CGFloat = 0, trailing: CGFloat = 0, aspect: CGFloat? = nil, lineInset: CGFloat = 0,
          @ViewBuilder slot: @escaping (Int, BoldPicture) -> Slot) {
         self.things = things
-        self.isToday = isToday
-        self.taper = taper
         self.inset = inset
         self.trailing = trailing
         self.aspect = aspect
+        self.lineInset = lineInset
         self.slot = slot
     }
 
@@ -547,7 +537,7 @@ struct BoldShelfRow<Slot: View>: View {
         let free: CGFloat = max(size.width - 2 * inset - trailing, 1)
         let width: CGFloat = free / CGFloat(max(things.count, 1))
         return ZStack(alignment: .bottomLeading) {
-            BoldPlank(isToday: isToday, depth: front * BoldFridgeMath.depthShare, taper: taper)
+            BoldPlank().padding(.horizontal, lineInset)
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(Array(things.enumerated()), id: \.offset) { index, thing in
                     slot(index, BoldPicture(thing: thing, width: width, high: high, aspect: aspect))
@@ -606,11 +596,13 @@ struct BoldTile: View {
     let scale: CGFloat
     /// Anteil des Fotos an der Breite, wenn der Text daneben steht.
     var share: CGFloat = BoldTile.share
+    /// Die Kachel ist höher als ihr Inhalt: Er steht dann in der Mitte.
+    var isCentered: Bool = false
 
     static let inset: CGFloat = 12
     static let share: CGFloat = 0.4
     /// Auf der sonst leeren Seite gehört dem Foto etwas mehr als die Hälfte.
-    static let largeShare: CGFloat = 0.55
+    static let largeShare: CGFloat = 0.58
     private static let gap: CGFloat = 14
 
     static func pictureWidth(_ width: CGFloat, isWide: Bool, share: CGFloat = BoldTile.share) -> CGFloat {
@@ -640,7 +632,7 @@ struct BoldTile: View {
             }
         }
         .padding(Self.inset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isCentered ? .center : .top)
         .contentShape(Rectangle())
     }
 
@@ -668,15 +660,16 @@ struct BoldTile: View {
 struct BoldHeadline: View {
     let title: BoldTitle
     let kind: TimelineKind
-    let isExpired: Bool
+    /// Darüber steht schon der Block mit Abgelaufenem: dann eine Stufe kleiner.
+    let isSecond: Bool
     let width: CGFloat
     let isShort: Bool
     @ScaledMetric(relativeTo: .title) private var textScale: CGFloat = 1
 
-    init(title: BoldTitle, kind: TimelineKind, isExpired: Bool, width: CGFloat, isShort: Bool) {
+    init(title: BoldTitle, kind: TimelineKind, isSecond: Bool, width: CGFloat, isShort: Bool) {
         self.title = title
         self.kind = kind
-        self.isExpired = isExpired
+        self.isSecond = isSecond
         self.width = width
         self.isShort = isShort
     }
@@ -688,9 +681,10 @@ struct BoldHeadline: View {
     }
 
     var body: some View {
-        let base: CGFloat = (isShort ? 27 : 34) * min(max(textScale, 0.9), 1.5)
+        let full: CGFloat = isSecond ? (isShort ? 23 : 28) : (isShort ? 27 : 34)
+        let base: CGFloat = full * min(max(textScale, 0.9), 1.5)
         let size: CGFloat = Self.size(base: base, text: title.text, width: width)
-        let before: Text = Text(title.before).foregroundStyle(isExpired ? Kitchen.today : Kitchen.ink)
+        let before: Text = Text(title.before).foregroundStyle(Kitchen.ink)
         let day: Text = Text(title.day).foregroundStyle(kind.color)
         let after: Text = Text(title.after).foregroundStyle(Kitchen.ink)
         return (before + day + after)
@@ -746,16 +740,37 @@ struct BoldCookButton: View {
     }
 }
 
-/// „Tage geschätzt, das Datum auf der Packung gilt.“ und der Allergie-Hinweis: klein und ruhig, immer beide ganz zu sehen. Hinter ⓘ steht
-/// „Mindestens haltbar“ und „Zu verbrauchen“.
+/// „Tage geschätzt, das Datum auf der Packung gilt.“ und der Allergie-Hinweis: klein und ruhig, immer beide ganz zu sehen, jeder Satz auf
+/// seiner eigenen Zeile. Nur wenn das zu breit ist (große Schrift), brechen sie um. Hinter ⓘ steht „Mindestens haltbar“ und „Zu verbrauchen“.
 struct BoldFridgeHint: View {
     static var full: String { T("fridge.hint.days") + " " + T("fridge.hint.allergy") }
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            twoLines(.footnote)
+            twoLines(.caption)
+            wrapped
+        }
+        .foregroundStyle(Kitchen.sampleNote)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func twoLines(_ style: Font.TextStyle) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 2) {
+                Text(T("fridge.hint.days")).lineLimit(1).fixedSize()
+                // Nimmt nur eine Textzeile Höhe ein, die Tippfläche bleibt 44 x 44.
+                InfoButton(text: HomeInfo.text).frame(height: 16)
+            }
+            Text(T("fridge.hint.allergy")).lineLimit(1).fixedSize()
+        }
+        .font(.system(style, weight: .medium))
+    }
+
+    private var wrapped: some View {
         HStack(alignment: .center, spacing: 8) {
             Text(Self.full)
                 .font(.footnote.weight(.medium))
-                .foregroundStyle(Kitchen.sampleNote)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             InfoButton(text: HomeInfo.text)
@@ -822,11 +837,14 @@ struct BoldFridge: View {
         if typeSize.isAccessibilitySize {
             list(story, recipe: recipe)
         } else {
-            // Passt alles, steht die Seite still, mit so viel vom Späteren wie Platz ist. Sonst rollt sie, der Knopf bleibt unten stehen.
+            // Passt alles, steht die Seite still, mit so viel vom Späteren und so großen Fotos, wie Platz ist. Sonst rollt sie, der Knopf
+            // bleibt unten stehen.
             ViewThatFits(in: .vertical) {
                 fixedPage(story, recipe: recipe, rows: 2, fills: story.isAlone)
                 fixedPage(story, recipe: recipe, rows: 2)
+                fixedPage(story, recipe: recipe, rows: 2, isLarge: false)
                 fixedPage(story, recipe: recipe, rows: 1)
+                fixedPage(story, recipe: recipe, rows: 1, isLarge: false)
                 scrollPage(story, recipe: recipe)
             }
         }
@@ -841,17 +859,17 @@ struct BoldFridge: View {
 
     // MARK: Aufbau
 
-    private func fixedPage(_ story: BoldStory, recipe: SavedRecipe?, rows: Int, fills: Bool = false) -> some View {
+    private func fixedPage(_ story: BoldStory, recipe: SavedRecipe?, rows: Int, isLarge: Bool = true, fills: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             top(story)
             space(12, 20)
             stage(story, fills: fills)
             if !story.rest.isEmpty {
                 space(14, 32)
-                small(story, rows: rows)
+                small(story, rows: rows, isLarge: isLarge)
             }
-            // Was übrig bleibt, trennt den Vorrat von Hinweis und Knopf.
-            space(8, .infinity)
+            // Was übrig bleibt, trennt den Vorrat von Hinweis und Knopf. Füllen die Kacheln die Seite, nehmen sie es selbst.
+            space(fills ? 14 : 8, .infinity)
             BoldFridgeHint().padding(.horizontal, Kitchen.edge)
             space(6, 10)
             cookButton(recipe).padding(.horizontal, Kitchen.edge)
@@ -867,7 +885,7 @@ struct BoldFridge: View {
                 top(story)
                 stage(story)
                 BoldFridgeHint().padding(.horizontal, Kitchen.edge)
-                if !story.rest.isEmpty { small(story, rows: 2) }
+                if !story.rest.isEmpty { small(story, rows: 2, isLarge: true) }
             }
             .padding(.bottom, Kitchen.endPadding)
         }
@@ -880,13 +898,14 @@ struct BoldFridge: View {
         }
     }
 
-    /// Größte Schrift: Überschrift, Abgelaufenes, Rezept und Hinweise zuerst, dann der Vorrat als Liste.
+    /// Größte Schrift: Abgelaufenes, Überschrift, Rezept und Hinweise zuerst, dann der Vorrat als Liste.
     private func list(_ story: BoldStory, recipe: SavedRecipe?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if !story.expired.isEmpty { expiredCard(story.expired, most: story.expired.count) }
                 headline(story)
-                if !story.allExpired.isEmpty { expiredCard(story.allExpired, most: story.allExpired.count) }
+                if story.leadIsExpired { expiredCard(story.lead, most: story.lead.count) }
                 cookButton(recipe).dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 BoldFridgeHint()
                 if !story.fresh.isEmpty {
@@ -908,15 +927,15 @@ struct BoldFridge: View {
     private func top(_ story: BoldStory) -> some View {
         VStack(alignment: .leading, spacing: isShort ? 4 : 8) {
             header
+            if !story.expired.isEmpty { expiredCard(story.expired, most: 3).padding(.bottom, isShort ? 4 : 8) }
             headline(story)
-            if !story.expired.isEmpty { expiredCard(story.expired, most: 3).padding(.top, 4) }
         }
         .padding(.horizontal, Kitchen.edge)
     }
 
     private func headline(_ story: BoldStory) -> some View {
-        BoldHeadline(title: BoldTitle.make(story), kind: story.kind, isExpired: !story.allExpired.isEmpty, width: pageWidth - 2 * Kitchen.edge,
-                     isShort: isShort)
+        BoldHeadline(title: BoldTitle.make(story), kind: story.kind, isSecond: !story.expired.isEmpty,
+                     width: pageWidth - 2 * Kitchen.edge, isShort: isShort)
     }
 
     // MARK: Kopf
@@ -1002,44 +1021,82 @@ struct BoldFridge: View {
     // MARK: Abgelaufenes
 
     private var expiredAdvice: some View {
-        Label(T("fridge.expired.hint"), systemImage: "exclamationmark.triangle")
+        Label { expiredText } icon: {
+            Image(systemName: "exclamationmark.triangle")
+                .font(isShort ? Font.footnote : Font.subheadline)
+                .foregroundStyle(Kitchen.ink)
+        }
+    }
+
+    private var expiredText: some View {
+        Text(T("fridge.expired.hint"))
             .font(isShort ? Font.footnote : Font.subheadline)
             .foregroundStyle(Kitchen.ink)
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Eigene rote Karte: Abgelaufenes steht nie neben dem, was heute gegessen werden soll.
+    /// Ein ruhiger Block vor allem anderen: Bild, Name, „abgelaufen“ und der Warnsatz. Abgelaufenes steht nie neben dem, was heute gegessen
+    /// werden soll.
     private func expiredCard(_ expired: [PantryItem], most: Int) -> some View {
-        let shown: [PantryItem] = Array(expired.prefix(most))
-        let hidden: [PantryItem] = Array(expired.dropFirst(most))
-        return VStack(alignment: .leading, spacing: 8) {
-            FlowLayout(spacing: 8) {
-                ForEach(shown, id: \.shelfID) { item in
-                    itemMenu(item) { expiredChip(item) }
-                }
-                if !hidden.isEmpty { moreButton(hidden) }
+        Group {
+            if expired.count == 1, let only = expired.first, !typeSize.isAccessibilitySize {
+                expiredSingle(only)
+            } else {
+                expiredGroup(expired, most: most)
             }
-            expiredAdvice
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Kitchen.todayGround, in: RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
     }
 
-    private func expiredChip(_ item: PantryItem) -> some View {
-        HStack(spacing: 8) {
-            FoodPicture(name: item.name, category: item.category, size: 30, isPhoto: true)
-            Text(item.name + " · " + T("fridge.expired.word"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Kitchen.today)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+    /// Eine Sache: Foto links, rechts Name und darunter gleich der Warnsatz.
+    private func expiredSingle(_ item: PantryItem) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            itemMenu(item) {
+                FoodPicture(name: item.name, category: item.category, size: isShort ? 52 : 64, isPhoto: true)
+                    .contentShape(Rectangle())
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                // Das Bild trägt die Ansage für VoiceOver; der Name ist nur eine zweite Tippfläche.
+                itemMenu(item) { expiredName(item).contentShape(Rectangle()) }
+                    .accessibilityHidden(true)
+                expiredText
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(minHeight: 44)
-        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    /// Mehrere Sachen nebeneinander, darunter einmal der Warnsatz.
+    private func expiredGroup(_ expired: [PantryItem], most: Int) -> some View {
+        let shown: [PantryItem] = Array(expired.prefix(most))
+        let hidden: [PantryItem] = Array(expired.dropFirst(most))
+        return VStack(alignment: .leading, spacing: 8) {
+            FlowLayout(spacing: 12) {
+                ForEach(shown, id: \.shelfID) { item in
+                    itemMenu(item) {
+                        HStack(spacing: 8) {
+                            FoodPicture(name: item.name, category: item.category, size: 40, isPhoto: true)
+                            expiredName(item)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                }
+                if !hidden.isEmpty { moreButton(hidden) }
+            }
+            expiredAdvice
+        }
+    }
+
+    /// „Joghurt · abgelaufen“: nur das eine Wort ist rot.
+    private func expiredName(_ item: PantryItem) -> some View {
+        let name: Text = Text(item.name).font(.body.weight(.semibold)).foregroundStyle(Kitchen.ink)
+        let word: Text = Text(" · " + T("fridge.expired.word")).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.today)
+        return (name + word)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Was als Nächstes weg muss
@@ -1049,33 +1106,20 @@ struct BoldFridge: View {
         let plan: (rows: [Int], hidden: Int) = BoldFridgeMath.stage(count: story.lead.count, perRow: perRow)
         let hidden: [PantryItem] = Array(story.lead.suffix(plan.hidden))
         return VStack(alignment: .leading, spacing: BoldFridgeMath.tileGap) {
-            // Die Überschrift nennt das Abgelaufene; was heute weg muss, sagt dann diese Zeile.
-            if !story.expired.isEmpty { leadLine(story) }
+            // Ist nur Abgelaufenes dringend, stehen Warnsatz und Kacheln zusammen in einem Block, der Warnsatz zuerst.
+            if story.leadIsExpired { expiredAdvice.padding(.horizontal, 12).padding(.top, 12) }
             ForEach(Array(plan.rows.enumerated()), id: \.offset) { index, count in
                 let start: Int = plan.rows.prefix(index).reduce(0, +)
                 let row: [PantryItem] = Array(story.lead[start..<(start + count)])
                 tileRow(row, hidden: index == plan.rows.count - 1 ? hidden : [], rows: plan.rows.count, story: story, fills: fills)
             }
+        }
+        .background {
             if story.leadIsExpired {
-                expiredAdvice
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Kitchen.todayGround, in: RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
+                RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous).fill(Kitchen.todayGround)
             }
         }
         .padding(.horizontal, Kitchen.edge)
-    }
-
-    private func leadLine(_ story: BoldStory) -> some View {
-        let title: BoldTitle = BoldTitle.lead(story)
-        let before: Text = Text(title.before).foregroundStyle(Kitchen.ink)
-        let day: Text = Text(title.day).foregroundStyle(story.kind.color)
-        let after: Text = Text(title.after).foregroundStyle(Kitchen.ink)
-        return (before + day + after)
-            .font(.headline)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private func tileRow(_ row: [PantryItem], hidden: [PantryItem], rows: Int, story: BoldStory, fills: Bool) -> some View {
@@ -1099,30 +1143,30 @@ struct BoldFridge: View {
                     // Mehrere Reihen: Menge und Tag in einer Zeile, damit die Kacheln niedrig bleiben.
                     BoldTile(thing: BoldThing(item), lines: rows > 1 && story.kind != .later && !isLarge ? [BoldNote.text(item)] : BoldNote.lines(BoldNote.text(item)),
                              dayColor: story.leadIsExpired ? Kitchen.today : story.kind.color, isWide: isWide, width: width, high: high,
-                             font: font, scale: scale, share: share)
+                             font: font, scale: scale, share: share, isCentered: fills)
                 }
                 .frame(width: width)
                 .frame(maxHeight: .infinity)
-                .background(story.leadIsExpired ? Kitchen.todayGround : Kitchen.surface,
+                .background(story.leadIsExpired ? Color.clear : Kitchen.surface,
                             in: RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
             }
             if !hidden.isEmpty {
                 moreButton(hidden).frame(width: width).frame(maxHeight: .infinity)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        // Füllen die Kacheln die Seite, teilen sich die Reihen die Höhe gleichmäßig.
+        .fixedSize(horizontal: false, vertical: !fills)
     }
 
     // MARK: Später
 
-    private func small(_ story: BoldStory, rows: Int) -> some View {
-        let font: UIFont = BoldName.font(.footnote)
+    private func small(_ story: BoldStory, rows: Int, isLarge: Bool) -> some View {
         let names: [String] = story.rest.map { $0.item.name }
-        let plan: (rows: [Int], hidden: Int) = BoldFridgeMath.later(count: names.count, rows: rows, width: pageWidth) { range in
-            BoldName.widest(Array(names[range]), font: font)
-        }
+        let font: UIFont = shelfFont(names, rows: rows)
+        let plan: (rows: [Int], hidden: Int) = shelfPlan(names, rows: rows, font: font)
         let hidden: [PantryItem] = story.rest.suffix(plan.hidden).map { $0.item }
-        let picture: CGFloat = plan.rows.count > 1 && !isShort ? BoldFridgeMath.largerPicture : BoldFridgeMath.smallPicture(isShort: isShort)
+        let stageRows: Int = BoldFridgeMath.stage(count: story.lead.count, perRow: 2).rows.count
+        let picture: CGFloat = BoldFridgeMath.shelfPicture(viewport: viewport.height, stageRows: stageRows, isLarge: isLarge)
         return VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(plan.rows.enumerated()), id: \.offset) { index, count in
                 let start: Int = plan.rows.prefix(index).reduce(0, +)
@@ -1130,6 +1174,20 @@ struct BoldFridge: View {
                 smallRow(row, hidden: index == plan.rows.count - 1 ? hidden : [], picture: picture, font: font)
             }
         }
+    }
+
+    private func shelfPlan(_ names: [String], rows: Int, font: UIFont) -> (rows: [Int], hidden: Int) {
+        BoldFridgeMath.later(count: names.count, rows: rows, width: pageWidth) { range in
+            BoldName.widest(Array(names[range]), font: font)
+        }
+    }
+
+    /// Namen so groß wie auf den Kacheln die Mengen. Nur wenn in kleinerer Schrift mehr Sachen zu sehen sind, gilt diese.
+    private func shelfFont(_ names: [String], rows: Int) -> UIFont {
+        let large: UIFont = BoldName.font(.subheadline)
+        let small: UIFont = BoldName.font(.footnote)
+        let isCrowded: Bool = shelfPlan(names, rows: rows, font: small).hidden < shelfPlan(names, rows: rows, font: large).hidden
+        return isCrowded ? small : large
     }
 
     private func smallRow(_ shown: [(item: PantryItem, kind: TimelineKind, day: String)], hidden: [PantryItem], picture: CGFloat,
@@ -1140,13 +1198,13 @@ struct BoldFridge: View {
                                             canHyphenate: BoldName.canHyphenate(TextLanguage.dates))
         let things: [BoldThing] = shown.map { BoldThing($0.item) }
         return VStack(alignment: .leading, spacing: 6) {
-            BoldShelfRow(things: things, isToday: false, taper: BoldFridgeMath.smallTaper, inset: BoldFridgeMath.smallInset,
-                         trailing: hidden.isEmpty ? 0 : BoldFridgeMath.moreWidth, aspect: BoldFridgeMath.smallAspect) { index, picture in
+            BoldShelfRow(things: things, inset: BoldFridgeMath.smallInset, trailing: hidden.isEmpty ? 0 : slot,
+                         aspect: BoldFridgeMath.smallAspect, lineInset: Kitchen.edge) { index, picture in
                 itemMenu(shown[index].item) { picture }
             }
             .frame(height: BoldFridgeMath.rowHeight(picture: picture))
-            .overlay(alignment: .trailing) {
-                if !hidden.isEmpty { moreButton(hidden).padding(.trailing, BoldFridgeMath.smallInset + 4) }
+            .overlay(alignment: .bottomTrailing) {
+                if !hidden.isEmpty { moreCount(hidden, width: slot, height: picture).padding(.trailing, BoldFridgeMath.smallInset) }
             }
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.item.shelfID) { _, entry in
@@ -1157,27 +1215,54 @@ struct BoldFridge: View {
                     }
                     .accessibilityHidden(true)
                 }
+                if !hidden.isEmpty {
+                    Button(action: onAll) {
+                        BoldCaption(name: T("fridge.more"), lines: [], font: font, scale: scale, width: slot)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true)
+                }
             }
             .padding(.leading, BoldFridgeMath.smallInset)
         }
     }
 
-    /// „+3“: führt zur ganzen Liste.
-    private func moreButton(_ hidden: [PantryItem]) -> some View {
+    /// „+10“ an der Stelle eines Fotos, „weitere“ darunter an der Stelle des Namens: führt zur ganzen Liste.
+    private func moreCount(_ hidden: [PantryItem], width: CGFloat, height: CGFloat) -> some View {
         Button(action: onAll) {
             Text("+\(hidden.count)")
-                .font(.callout.weight(.bold))
+                .font(.title2.weight(.bold))
                 .foregroundStyle(Kitchen.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .frame(width: 44, height: 44)
-                .background(Kitchen.surface, in: Circle())
-                .overlay { Circle().strokeBorder(Kitchen.timeline, lineWidth: 1) }
-                .contentShape(Circle())
+                .frame(width: width, height: height)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(hidden.map { $0.name + ", " + BoldNote.days($0.daysLeft()) }.joined(separator: ", "))
+        .accessibilityLabel(names(hidden))
         .accessibilityHint(T("fridge.all"))
+    }
+
+    /// „+3 weitere“ in einer Zeile, auf dem Platz einer Kachel und im Block mit Abgelaufenem.
+    private func moreButton(_ hidden: [PantryItem]) -> some View {
+        Button(action: onAll) {
+            Text("+\(hidden.count) " + T("fridge.more"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Kitchen.surface, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(names(hidden))
+        .accessibilityHint(T("fridge.all"))
+    }
+
+    private func names(_ hidden: [PantryItem]) -> String {
+        hidden.map { $0.name + ", " + BoldNote.days($0.daysLeft()) }.joined(separator: ", ")
     }
 
     // MARK: Knopf
@@ -1241,43 +1326,13 @@ struct BoldFridge: View {
     }
 }
 
-/// Glasboden von schräg oben: hinten schmaler als vorne.
-private struct PlankShape: Shape {
-    let taper: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + taper, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - taper, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
+/// Boden: eine feine Linie.
 struct BoldPlank: View {
-    let isToday: Bool
-    let depth: CGFloat
-    var taper: CGFloat = BoldFridgeMath.taper
-
-    private static let back = Kitchen.dynamic(0xDCE5EF, 0x26324A)
-    private static let front = Kitchen.dynamic(0xFBFCFE, 0x172133)
-    private static let todayBack = Kitchen.dynamic(0xFBD9D1, 0x4A2526)
-    private static let todayFront = Kitchen.dynamic(0xFFF4F1, 0x2A1A20)
-    private static let rim = Kitchen.dynamic(0xFFFFFF, 0x3B4A66)
-    private static let line = Kitchen.dynamic(0xB4C0CF, 0x5A6B8A)
-
     var body: some View {
-        let colors: [Color] = isToday ? [Self.todayBack, Self.todayFront] : [Self.back, Self.front]
-        VStack(spacing: 0) {
-            PlankShape(taper: taper)
-                .fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-                .frame(height: depth)
-            Rectangle().fill(Self.rim).frame(height: 3)
-            Rectangle().fill(Self.line).frame(height: 1.5)
-        }
-        .accessibilityHidden(true)
+        Rectangle()
+            .fill(Kitchen.timeline)
+            .frame(height: BoldFridgeMath.edge)
+            .accessibilityHidden(true)
     }
 }
 
@@ -1346,7 +1401,7 @@ struct BoldStartPreview: View {
                                             canHyphenate: BoldName.canHyphenate(TextLanguage.dates))
         let things: [BoldThing] = day.items.map { BoldThing(name: $0.name, art: $0.art) }
         return VStack(alignment: .leading, spacing: 6) {
-            BoldShelfRow(things: things, isToday: day.kind == .today, taper: BoldFridgeMath.taper) { _, picture in picture }
+            BoldShelfRow(things: things) { _, picture in picture }
                 .frame(height: height)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(day.items.enumerated()), id: \.offset) { _, sample in
@@ -1358,7 +1413,7 @@ struct BoldStartPreview: View {
     }
 }
 
-/// Die ganze Liste hinter „+3“ und „Ganze Liste“: die bisherige Zeitleiste auf eigener Seite.
+/// Die ganze Liste hinter „+3 weitere“ und „Ganze Liste“: die bisherige Zeitleiste auf eigener Seite.
 struct BoldPantryPage: View {
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var items: [PantryItem]

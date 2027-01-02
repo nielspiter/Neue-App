@@ -128,7 +128,7 @@ struct HiddenRecipesHead: View {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                 }
             }
-            BoldPlank(isToday: false, depth: 8)
+            BoldPlank()
         }
     }
 

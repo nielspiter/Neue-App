@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "In caso di allergia controlla tu ogni confezione.";
 "fridge.expired.hint" = "Data superata: prima guarda e annusa. Non mangiare nulla dopo «da consumarsi entro».";
 "fridge.expired.word" = "scaduto";
-"fridge.title.check" = "Controlla prima: %@";
-"fridge.title.check.n" = "Controlla prima %d cose scadute";
 "fridge.enter" = "Aggiungi";
 "fridge.cook" = "Prepara: %@";
 "fridge.cook.plain" = "Prepara: %@";
 "fridge.photoRecipes" = "Ricette con una foto";
 "fridge.all" = "Lista completa";
+"fridge.more" = "in più";

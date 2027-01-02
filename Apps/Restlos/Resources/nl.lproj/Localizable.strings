@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "Controleer bij een allergie zelf elke verpakking.";
 "fridge.expired.hint" = "Over de datum: eerst kijken en ruiken. Na „te gebruiken tot” niet meer eten.";
 "fridge.expired.word" = "over de datum";
-"fridge.title.check" = "Eerst controleren: %@";
-"fridge.title.check.n" = "Eerst controleren: %d dingen over de datum";
 "fridge.enter" = "Toevoegen";
 "fridge.cook" = "%@ maken";
 "fridge.cook.plain" = "Maken: %@";
 "fridge.photoRecipes" = "Recepten via een foto";
 "fridge.all" = "Hele lijst";
+"fridge.more" = "meer";

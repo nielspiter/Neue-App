@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "En cas d’allergie, vérifie toi-même chaque emballage.";
 "fridge.expired.hint" = "Date dépassée : regarde et sens d’abord. Ne mange rien après la date « à consommer jusqu’au ».";
 "fridge.expired.word" = "date dépassée";
-"fridge.title.check" = "À vérifier d’abord : %@";
-"fridge.title.check.n" = "À vérifier d’abord : %d produits à date dépassée";
 "fridge.enter" = "Ajouter";
 "fridge.cook" = "Préparer : %@";
 "fridge.cook.plain" = "Préparer : %@";
 "fridge.photoRecipes" = "Des recettes avec une photo";
 "fridge.all" = "Liste complète";
+"fridge.more" = "de plus";

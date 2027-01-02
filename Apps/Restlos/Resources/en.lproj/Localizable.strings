@@ -479,10 +479,9 @@
 "fridge.hint.allergy" = "With an allergy, please check every pack yourself.";
 "fridge.expired.hint" = "Past its date: look and smell first. Don’t eat anything after its “use by” date.";
 "fridge.expired.word" = "past its date";
-"fridge.title.check" = "Check %@ first";
-"fridge.title.check.n" = "Check %d items past their date first";
 "fridge.enter" = "Add";
 "fridge.cook" = "Make %@";
 "fridge.cook.plain" = "Make: %@";
 "fridge.photoRecipes" = "Get recipes from a photo";
 "fridge.all" = "Full list";
+"fridge.more" = "more";
