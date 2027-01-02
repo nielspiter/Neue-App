@@ -131,9 +131,9 @@ struct FindResultView: View {
                 if isBold, showsWrongLink {
                     // Der KI-Hinweis bricht neben dem Link nie um: Reicht die Breite nicht (iPhone SE, große Schrift), steht der Link darunter.
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 12) {
+                        HStack(spacing: 0) {
                             aiNote.lineLimit(1)
-                            Spacer(minLength: 0)
+                            Spacer(minLength: 10)
                             wrongLink.fixedSize()
                         }
                         VStack(alignment: .leading, spacing: 0) {
