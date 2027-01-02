@@ -1,9 +1,16 @@
 [
  {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "02d-fristen-eben-gesendet,02b-fristen-frueh"
+  "namen": "00-leer-am-tisch-neu,02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl,k2-am-tisch-klein-neu"
+ },
+ {
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-heute-konjunktion-neu,02-heute-neu,02-heute-opposition-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu-dunkel,02-heute-konjunktion-neu-pl"
  }
 ]
