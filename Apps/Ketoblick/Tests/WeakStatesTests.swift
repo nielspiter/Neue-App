@@ -109,7 +109,7 @@ final class WeakStatesTests: XCTestCase {
     }
 
     /// In schmalen Fächern sind mindestens vier Fünftel des Gerichts zu sehen, nie verzerrt; passt das Foto ungefähr, füllt es das Fach.
-    func testDishStaysRecognisableInNarrowTiles() {
+    @MainActor func testDishStaysRecognisableInNarrowTiles() {
         let photo = CGSize(width: 930, height: 910)
         for tile in [CGSize(width: 71, height: 113), CGSize(width: 71, height: 153), CGSize(width: 64, height: 72), CGSize(width: 200, height: 90)] {
             let size: CGSize = TilePhoto.placed(photo, in: tile)
