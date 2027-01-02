@@ -326,6 +326,8 @@
 "scam.recent" = "Recently checked";
 "scam.screenshot" = "Choose a screenshot";
 "scam.sub" = "Klarilo checks whether it is a scam.";
+"scam.steps.harmless" = "Call to check anyway: on a number you already know, not the one in the message. If it is about money or a link: pay nothing, tap nothing. Never give out details, codes or cards.";
+"scam.steps.unclear" = "Ask first: call them yourself on a number you already know, not the one in the message. Until then, pay nothing, tap nothing. Do not give out details, codes or cards.";
 "scam.text" = "Paste the text";
 "scam.text.placeholder" = "Paste the message here or describe what the caller wanted";
 "scam.todo" = "What to do now";

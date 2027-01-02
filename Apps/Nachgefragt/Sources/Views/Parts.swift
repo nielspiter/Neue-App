@@ -335,6 +335,8 @@ struct FixedSteps: View {
     /// Neue Gestaltung (`LookVariant.bold`): Die Schritte stehen ohne Schnur, mit Kreisen am linken Rand.
     var showsCord = true
     var gap: CGFloat = 10
+    /// Neue Gestaltung: der Rat zu diesem Urteil (`ScamWords.advice`); sonst überall `scam.fixed`.
+    var advice: String?
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
     /// Kreis ohne Schnur: so hoch wie eine Zeile der Werkseinstellung.
@@ -345,11 +347,13 @@ struct FixedSteps: View {
     /// Derselbe Wortlaut wie `scam.fixed`, in einzelnen Sätzen.
     nonisolated static var items: [String] { PlainText.sentencesWithMarks(T("scam.fixed")) }
 
+    private var shownItems: [String] { advice.map(PlainText.sentencesWithMarks) ?? Self.items }
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: isLarge ? 14 : gap) {
-            ForEach(Array(Self.items.enumerated()), id: \.offset) { index, item in
+            ForEach(Array(shownItems.enumerated()), id: \.offset) { index, item in
                 row(index + 1, item)
             }
         }
@@ -406,6 +410,8 @@ private extension View {
 /// „In Not? 112 anrufen“ als kurzer roter Verweis neben „Vorlesen“. Ohne belegte Nummer der Satz „örtlicher Notruf“.
 struct EmergencyLink: View {
     var minHeight: CGFloat = 48
+    /// Neue Gestaltung: eigene Zeile über die ganze Breite, mit Hörer und feiner Linie darüber, weit weg von „Vorlesen“.
+    var isRow = false
     @Environment(\.openURL) private var openURL
     @State private var failedCall: String?
 
@@ -416,13 +422,16 @@ struct EmergencyLink: View {
                 guard let url = EmergencyNumber.dialURL(number) else { failedCall = title; return }
                 openURL(url) { accepted in if !accepted { failedCall = title } }
             } label: {
-                Text(T("need.call", number))
-                    .font(Look.linkFont)
-                    .foregroundStyle(Look.alarmInk)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: minHeight)
-                    .contentShape(Rectangle())
+                HStack(spacing: 10) {
+                    if isRow { Image(systemName: "phone.fill").accessibilityHidden(true) }
+                    Text(T("need.call", number))
+                        .multilineTextAlignment(isRow ? .center : .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(isRow ? Look.quietButton : Look.linkFont)
+                .foregroundStyle(Look.alarmInk)
+                .frame(maxWidth: isRow ? .infinity : nil, minHeight: minHeight)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .callFailedAlert($failedCall)

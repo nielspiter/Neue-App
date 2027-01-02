@@ -326,6 +326,8 @@
 "scam.recent" = "Verificados recentemente";
 "scam.screenshot" = "Escolher uma captura";
 "scam.sub" = "O Klarilo verifica se é burla.";
+"scam.steps.harmless" = "Mesmo assim, ligue para confirmar: para um número que já conhece, não o da mensagem. Se for sobre dinheiro ou um link: não pague nada, não toque em nada. Nunca entregue dados, códigos nem cartões.";
+"scam.steps.unclear" = "Pergunte primeiro: ligue você para um número que já conhece, não o da mensagem. Até lá, não pague nada, não toque em nada. Não entregue dados, códigos nem cartões.";
 "scam.text" = "Colar o texto";
 "scam.text.placeholder" = "Cole aqui a mensagem ou descreva o que queria quem ligou";
 "scam.todo" = "O que fazer agora";

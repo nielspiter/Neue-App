@@ -326,6 +326,8 @@
 "scam.recent" = "Onlangs gecontroleerd";
 "scam.screenshot" = "Schermafbeelding kiezen";
 "scam.sub" = "Klarilo controleert of het oplichting is.";
+"scam.steps.harmless" = "Vraag het toch na: bel zelf een nummer dat u al kent, niet dat uit het bericht. Gaat het om geld of een link: betaal niets, tik nergens op. Geef nooit gegevens, codes of passen af.";
+"scam.steps.unclear" = "Vraag het eerst na: bel zelf een nummer dat u al kent, niet dat uit het bericht. Betaal tot die tijd niets, tik nergens op. Geef geen gegevens, codes of passen af.";
 "scam.text" = "Tekst plakken";
 "scam.text.placeholder" = "Plak hier het bericht of beschrijf wat de beller wilde";
 "scam.todo" = "Wat u nu doet";

@@ -599,7 +599,7 @@ enum ResultPlan: Equatable {
     struct Content {
         let subtitle: String
         let message: String
-        /// Wichtigster Grund, nur bei „Vorsicht“.
+        /// Ein Satz zum Urteil (`HelperNote.verdictReason`).
         let reason: String?
         let steps: [String]
         /// Höhe des großen Worts.
@@ -648,9 +648,87 @@ enum TextFit {
         let lines: CGFloat = max((bounds.height / font.lineHeight).rounded(), 1)
         return lines * font.lineHeight * 1.065
     }
+
+    /// Bricht den Text nur zwischen Wörtern um. iOS trennt deutsche Wörter in `Text` sonst von selbst („Donners-tag“); steht der Umbruch
+    /// schon im Text, passt jede Zeile und nichts wird getrennt. Ein Wort, das allein zu breit ist (lange Adresse), bleibt, wie es ist.
+    nonisolated static func wholeWords(_ text: String, style: UIFont.TextStyle, weight: UIFont.Weight, width: CGFloat, typeSize: DynamicTypeSize) -> String {
+        guard width > 0 else { return text }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size: CGFloat = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
+        let font = UIFont.systemFont(ofSize: size, weight: weight)
+        // Etwas Luft, damit `Text` die Zeile nicht doch noch selbst umbricht.
+        let room: CGFloat = width / 1.02
+        var lines: [String] = []
+        for paragraph in text.components(separatedBy: "\n") {
+            var line = ""
+            for word in paragraph.split(separator: " ").map(String.init) {
+                let longer: String = line.isEmpty ? word : line + " " + word
+                let wide: CGFloat = (longer as NSString).size(withAttributes: [.font: font]).width
+                if wide > room, !line.isEmpty {
+                    lines.append(line)
+                    line = word
+                } else {
+                    line = longer
+                }
+            }
+            lines.append(line)
+        }
+        return lines.joined(separator: "\n")
+    }
 }
 
-/// Die geprüfte Nachricht, gerade auf ihrer Karte. Bei „Vorsicht“ steht darunter, was daran auffällt: So verbindet ein Satz die
+/// Zeichen neben dem Urteil. Jedes hat seine eigene Form, damit es auch ohne Farbe zu unterscheiden ist: Haken im Achteck (Stoppschild) bei
+/// „Vorsicht“, Fragezeichen in der Raute bei „Unklar“, graue Lupe ohne Rahmen ohne Fund. Nie ein Häkchen: Es ist keine Entwarnung.
+struct VerdictSign: View {
+    let verdict: ScamVerdict
+    var side: CGFloat = 60
+
+    var body: some View {
+        sign
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var sign: some View {
+        switch verdict {
+        case .caution:
+            ZStack {
+                Octagon().fill(Look.alarmFill)
+                Octagon().stroke(verdict.color, style: StrokeStyle(lineWidth: 3, lineJoin: .round)).padding(1.5)
+                HookPicture(scale: side * 0.0045)
+            }
+        case .unclear, .none:
+            Image(systemName: "questionmark.diamond.fill")
+                .font(.system(size: side * 0.8, weight: .medium))
+                .foregroundStyle(verdict.color)
+        case .likelyHarmless:
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: side * 0.62, weight: .medium))
+                .foregroundStyle(verdict.color)
+        }
+    }
+}
+
+/// Gleichmäßiges Achteck, wie ein Stoppschild.
+struct Octagon: Shape {
+    func path(in rect: CGRect) -> Path {
+        let cut: CGFloat = min(rect.width, rect.height) * 0.293
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + cut, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + cut))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - cut))
+        path.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + cut, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - cut))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + cut))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Die geprüfte Nachricht, gerade auf ihrer Karte. Darunter steht ein Satz zum Urteil: So verbindet ein Satz die
 /// Nachricht mit dem Urteil, keine Zeichnung.
 struct CheckedMessage: View {
     let caption: String
@@ -710,7 +788,7 @@ struct CheckedMessage: View {
         let inner: CGFloat = width - 2 * Self.sidePadding
         let wording = Self.wording(message, width: inner, maxLines: fit.maxLines, typeSize: typeSize)
         return VStack(alignment: .leading, spacing: Self.reasonGap) {
-            quote(wording)
+            quote(wording, inner: inner)
             if let reason { reasonLine(reason) }
         }
         .padding(.horizontal, Self.sidePadding)
@@ -718,15 +796,20 @@ struct CheckedMessage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Look.card)
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Look.rule, lineWidth: Look.border))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(verdict == .caution ? verdict.color : Look.rule, lineWidth: verdict == .caution ? 2 : Look.border))
         }
     }
 
-    private func quote(_ wording: Wording) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private func quote(_ wording: Wording, inner: CGFloat) -> some View {
+        // Vor „1 Foto“ steht noch ein Bildzeichen; der Satz ist kurz und bleibt, wie er ist.
+        let shown: String = isPhoto ? message : TextFit.wholeWords(
+            message, style: wording.uiStyle, weight: wording.isCut ? .regular : .semibold, width: inner, typeSize: typeSize
+        )
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isPhoto { Image(systemName: "photo").foregroundStyle(Look.mute).accessibilityHidden(true) }
-                Text(verbatim: message)
+                Text(verbatim: shown)
                     .lineLimit(wording.isCut && !showsAll ? Self.cutLines : nil)
             }
             .font(.system(wording.style, design: .default, weight: wording.isCut ? .regular : .semibold))
@@ -746,9 +829,17 @@ struct CheckedMessage: View {
         }
     }
 
+    private var reasonSymbol: String {
+        switch verdict {
+        case .caution: return "exclamationmark.octagon.fill"
+        case .unclear, .none: return "questionmark.diamond.fill"
+        case .likelyHarmless: return "magnifyingglass"
+        }
+    }
+
     /// Das Zeichen steht im Text, damit die zweite Zeile die volle Breite hat.
     private func reasonLine(_ reason: String) -> some View {
-        let sign = Text(Image(systemName: "exclamationmark.circle.fill")).foregroundStyle(verdict.color)
+        let sign = Text(Image(systemName: reasonSymbol)).foregroundStyle(verdict.color)
         return Text("\(sign) \(Text(verbatim: reason))")
             .font(.system(.subheadline))
             .foregroundStyle(Look.ink)

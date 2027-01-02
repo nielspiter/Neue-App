@@ -960,6 +960,78 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertNotEqual(wording("Zustellungsbenachrichtigung", 268, 3).style, .body)
     }
 
+    /// Der Rat je Urteil: überall drei Sätze. „Vorsicht“ behält den festen Rat; sonst steht das Nachfragen unter bekannter Nummer zuerst.
+    /// Kein Schutz fällt weg: Jede Fassung nennt Zahlen, Antippen, Daten, Codes, Karten und die bekannte Nummer.
+    func testAdviceByVerdictKeepsEveryWarningInEveryLanguage() throws {
+        let words: [String: (known: [String], rest: [String])] = [
+            "de": (["Nummer, die Sie schon kennen", "nicht der aus der Nachricht"], ["nichts zahlen", "nichts antippen", "Daten", "Codes", "Karten"]),
+            "en": (["number you already know", "not the one in the message"], ["pay nothing", "tap nothing", "details", "codes", "cards"]),
+            "fr": (["numéro que vous connaissez déjà", "pas celui du message"], ["payez rien", "touchez à rien", "données", "codes", "carte"]),
+            "es": (["número que ya conozca", "no al del mensaje"], ["pague nada", "toque nada", "datos", "códigos", "tarjetas"]),
+            "it": (["numero che conosce già", "quello del messaggio"], ["paghi nulla", "tocchi nulla", "dati", "codici", "carte"]),
+            "pt": (["número que já conhece", "não o da mensagem"], ["pague nada", "toque em nada", "dados", "códigos", "cartões"]),
+            "nl": (["nummer dat u al kent", "niet dat uit het bericht"], ["niets", "tik nergens op", "gegevens", "codes", "passen"]),
+            "pl": (["numer, który już Państwo znają", "nie ten z wiadomości"], ["nic nie płacić", "niczego nie dotykać", "danych", "kodów", "karty"])
+        ]
+        XCTAssertEqual(words.count, 8)
+        for (language, parts) in words {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["scam.steps.unclear", "scam.steps.harmless"] {
+                let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+                let steps = PlainText.sentencesWithMarks(text)
+                XCTAssertEqual(steps.count, 3, "\(language) \(key)")
+                XCTAssertEqual(steps.joined(separator: " "), text, "\(language) \(key)")
+                for word in parts.known { XCTAssertTrue(steps.first?.contains(word) == true, "\(language) \(key): \(word) zuerst") }
+                for word in parts.rest { XCTAssertTrue(text.contains(word), "\(language) \(key): \(word)") }
+            }
+        }
+        XCTAssertEqual(ScamWords.advice(.caution), T("scam.fixed"))
+        XCTAssertEqual(ScamWords.advice(.none), ScamWords.advice(.unclear), "ohne Urteil gilt „Unklar“")
+        XCTAssertEqual(Set([ScamVerdict.caution, .unclear, .likelyHarmless].map(ScamWords.advice)).count, 3)
+    }
+
+    /// Vorgelesen und geschickt wird derselbe Rat, der auf der Seite steht, und nur einmal.
+    func testAdviceOnThePageIsReadAndSent() {
+        for verdict in ["caution", "unclear", "likely_harmless"] {
+            let note = HelperNote(mode: "scam", title: "Titel", shortAnswer: "Satz.", scam: HelperNote.ScamPart(verdict: verdict))
+            let advice = ScamWords.advice(note.verdict)
+            XCTAssertEqual(note.spokenParts(mode: .scam, advice: advice).filter { $0.id == "fixed" }.map(\.text), [advice])
+            let shared = note.shareText(question: "", mode: .scam, intro: "", footer: "", advice: advice)
+            XCTAssertEqual(shared.components(separatedBy: advice).count, 2, verdict)
+        }
+    }
+
+    /// Der Satz neben der Nachricht: bei „Unklar“ nie lang, ohne Fund nie aus der KI.
+    func testReasonBesideTheMessage() {
+        func note(_ verdict: String, _ reasons: [String] = [], answer: String = "Erster Satz. Zweiter Satz.") -> HelperNote {
+            HelperNote(mode: "scam", title: "Titel", shortAnswer: answer, scam: HelperNote.ScamPart(verdict: verdict, reasons: reasons))
+        }
+        XCTAssertEqual(note("caution", ["Grund"]).verdictReason, "Grund")
+        XCTAssertNil(note("caution").verdictReason)
+        XCTAssertEqual(note("unclear", ["Grund"]).verdictReason, "Grund")
+        XCTAssertEqual(note("unclear").verdictReason, "Erster Satz.")
+        XCTAssertNil(note("unclear", answer: String(repeating: "lang ", count: 40) + ".").verdictReason)
+        XCTAssertEqual(note("likely_harmless", ["Alles gut"], answer: "Alles gut.").verdictReason, T("net.answer.harmless"))
+        XCTAssertTrue(note("unclear").isVerdictReason("answer.0"))
+        XCTAssertTrue(note("caution", ["Grund"]).isVerdictReason("reason.0"))
+        XCTAssertFalse(note("caution", ["Grund"]).isVerdictReason("fixed"))
+        XCTAssertFalse(note("caution", ["Grund"]).isVerdictReason(nil))
+    }
+
+    /// „Donnerstag“ bleibt ganz: Umbrüche stehen nur zwischen Wörtern, und kein Wort geht verloren.
+    @MainActor
+    func testQuotedMessageBreaksOnlyBetweenWords() {
+        let text = "Die Arztpraxis hat angerufen und meinen Termin auf Donnerstag verschoben."
+        for width in [200, 240, 295, 320, 340] as [CGFloat] {
+            let broken = TextFit.wholeWords(text, style: .body, weight: .semibold, width: width, typeSize: .xxxLarge)
+            XCTAssertEqual(broken.split(whereSeparator: \.isWhitespace).joined(separator: " "), text)
+            XCTAssertTrue(broken.contains("\n"))
+            XCTAssertTrue(broken.contains("Donnerstag"))
+        }
+        XCTAssertEqual(TextFit.wholeWords("a\nb", style: .body, weight: .semibold, width: 300, typeSize: .large), "a\nb")
+    }
+
     /// „Kein klares Zeichen“ hängt nie am Haken und sagt es auch nicht.
     func testOnlyCautionNamesTheHook() {
         XCTAssertEqual(ScamWords.caption(.caution, source: .text), T("hook.message"))

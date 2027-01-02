@@ -43,11 +43,14 @@ Offene Punkte:
   Ohne Fund: graue Lupe, hohle Kreise, keine Schnur (nie ein Häkchen). Auf niedrigen Bildschirmen (unter 740 pt) stehen Schritte und Anruf vor der
   Nachricht; fest bleibt eine schlanke Zeile mit „Vorlesen“ und „Schon geklickt oder bezahlt?“, Notruf und KI-Hinweis folgen gleich nach dem Anruf.
 - **Neue Fassung des Ergebnisses** (31.12.2026, `LookVariant.bold`, nur in Testversionen, Profil letzte Zeile „Gestaltung zum Testen“,
-  `-lookVariant bold`; vor dem Einreichen `LookVariant.inThisBuild` auf `false`): keine Schnur mehr auf dieser Seite. Urteil mit Zeichen daneben
-  (Haken, Fragezeichen, Lupe), darunter die Nachricht gerade auf ihrer Karte, bei „Vorsicht“ mit dem wichtigsten Grund im selben Kasten, dann die
-  drei Regeln und „Mehr dazu lesen“. Fest unten in jedem Urteil: Anruf, „Schon geklickt oder bezahlt?“, „Vorlesen“ und „In Not? 112 anrufen“
-  (größte Schrift: „Vorlesen“ und Notruf oben). Was neben den Regeln Platz hat, rechnet `ResultPlan`; auf dem iPhone SE beginnt die Nachricht samt
-  Grund gleich unter dem ersten Bildschirm. Maße je Bildschirmhöhe in `ResultFit`.
+  `-lookVariant bold`; vor dem Einreichen `LookVariant.inThisBuild` auf `false`): keine Schnur mehr auf dieser Seite. Urteil mit Zeichen daneben,
+  je Urteil eine eigene Form (`VerdictSign`: Haken im Achteck, Fragezeichen in der Raute, graue Lupe ohne Rahmen), darunter die Nachricht auf ihrer Karte
+  (bricht nur zwischen Wörtern um) mit einem Satz zum Urteil (`verdictReason`; ohne Fund nur der Satz der App), dann drei Schritte je Urteil
+  (`ScamWords.advice`) und „Mehr dazu lesen“. „Vorsicht“ behält den festen Rat; bei „Unklar“ und ohne Fund steht das Nachfragen unter bekannter Nummer
+  zuerst. Jede Fassung nennt Zahlen, Antippen, Daten, Codes und Karten; eine Entwarnung gibt es nie. Vorgelesen und geschickt wird derselbe Rat.
+  Fest oben rechts, auch beim Rollen: „Vorlesen“. Fest unten in jedem Urteil: Anruf, „Schon geklickt oder bezahlt?“ und in eigener Zeile „In Not? 112 anrufen“,
+  nie neben „Vorlesen“ (größte Schrift: „Vorlesen“ und Notruf oben auf der Seite). Was neben den Schritten Platz hat, rechnet `ResultPlan`; auf dem
+  iPhone SE beginnt die Nachricht samt Satz gleich unter dem ersten Bildschirm. Maße je Bildschirmhöhe in `ResultFit`.
 - Eigener Einstieg (`KlariloRoot`) und eigene Bezahlseite (`KlariloPaywall`, 40 Perlen, die hellen sind gratis); der Kern bleibt unverändert.
 - Rot nur bei „Vorsicht“, „Schon geklickt oder bezahlt?“ und Notruf. Das Wort „Zettel“ gibt es für Nutzer nicht mehr, es heißt „Antwort“.
 - Beispieldaten (`-seedDemo YES`) ersetzen vorhandene Antworten und tragen eine erfundene Vertrauensperson mit Filmnummer ein.
@@ -63,6 +66,7 @@ Offene Punkte:
   Gemessen mit fremden Nachrichten (28.12.2026, Lauf 2): 77 % erkannt. Nirgends eine Trefferquote versprechen.
   Grenze: Neuartige, ungewöhnlich formulierte Maschen übersieht ein festes Netz; darum bleibt die KI die zweite Schicht und es gibt nie eine Entwarnung.
 - **Fester Rat** (`scam.fixed`: nichts zahlen, nichts antippen, keine Daten, Codes oder Karten herausgeben, selbst unter bekannter Nummer anrufen) bei jedem Ergebnis des Betrugs-Checks und bei jeder Meldung ohne Ergebnis, einmal.
+  In der neuen Fassung bei „Unklar“ und ohne Fund dieselben Warnungen in anderer Reihenfolge (`scam.steps.unclear`, `scam.steps.harmless`).
   Ohne Fund heißt es „Kein klares Zeichen gefunden“ in Grau; Titel, Gründe und Rat kommen dann nur aus der App.
 - **„In Not? 112 anrufen“** (Nummer des Landes) und das Krisentelefon des Landes stehen auf der Zustimmungs-Seite, beim Warten, auf jeder Antwort ohne Notfall-Kasten, unter jeder Meldung ohne Antwort und auf der Bezahlseite nach einer Frage.
 - **Ohne KI-Dienst** gibt es nie ein Beispiel als Antwort, sondern eine Meldung; bei Verdacht die feste Prüfung mit dem Hinweis „nur auf dem iPhone geprüft“.

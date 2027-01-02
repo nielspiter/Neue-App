@@ -52,6 +52,17 @@ enum ScamWords {
         }
     }
 
+    /// Der feste Rat der neuen Gestaltung (`LookVariant.bold`), je Urteil in eigener Reihenfolge. Jeder nennt dieselben drei Dinge: nichts zahlen
+    /// und antippen, keine Daten, Codes und Karten, selbst unter bekannter Nummer nachfragen. Ohne Betrugs-Zeichen steht das Nachfragen
+    /// zuerst; auch „Kein klares Zeichen“ ist keine Entwarnung.
+    static func advice(_ verdict: ScamVerdict) -> String {
+        switch verdict {
+        case .caution: return T("scam.fixed")
+        case .likelyHarmless: return T("scam.steps.harmless")
+        case .unclear, .none: return T("scam.steps.unclear")
+        }
+    }
+
     static func subtitle(_ verdict: ScamVerdict) -> String {
         switch verdict {
         case .caution: return T("stamp.caution.sub")
@@ -171,7 +182,8 @@ struct HelperNote: Codable, Equatable, Sendable {
 
     /// Was vorgelesen wird: genau das, was auf der Seite steht, in derselben Reihenfolge.
     /// Beim Betrugs-Check zuerst das Urteil (ohne Fund ohne zweite Überschrift, sie sagte nur dasselbe), „Nichts zahlen und nichts antippen …“ und der wichtigste Rat, dann die Gründe, am Ende die weiteren Ratschläge.
-    func spokenParts(mode: AskMode) -> [SpokenPart] {
+    /// `advice`: der feste Rat, wie er auf der Seite steht (neue Gestaltung: je Urteil, `ScamWords.advice`).
+    func spokenParts(mode: AskMode, advice: String = T("scam.fixed")) -> [SpokenPart] {
         var parts: [SpokenPart] = []
         if mode == .scam {
             parts.append(SpokenPart(id: "verdict", text: ScamWords.title(verdict) + ". " + ScamWords.subtitle(verdict)))
@@ -179,7 +191,7 @@ struct HelperNote: Codable, Equatable, Sendable {
         if isEmergency { parts.append(SpokenPart(id: "emergency", text: T("emergency.title"))) }
         if topic == .crisis { parts.append(SpokenPart(id: "crisis", text: T("crisis.title"))) }
         if mode != .scam || verdict != .likelyHarmless { parts.append(SpokenPart(id: "title", text: title)) }
-        if mode == .scam { parts.append(SpokenPart(id: "fixed", text: T("scam.fixed"))) }
+        if mode == .scam { parts.append(SpokenPart(id: "fixed", text: advice)) }
         if mode == .scam, let first = shownToDo.first { parts.append(SpokenPart(id: "todo.0", text: first)) }
         for (index, sentence) in answerSentences.enumerated() { parts.append(SpokenPart(id: "answer.\(index)", text: sentence)) }
         if mode == .question { parts.append(SpokenPart(id: "careful", text: shownAskWhom)) }
@@ -202,6 +214,29 @@ struct HelperNote: Codable, Equatable, Sendable {
 
     /// Höchstens drei Gründe, ohne leere.
     var shownReasons: [String] { Array(scam.reasons.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(3)) }
+    /// Längster Satz, der bei „Unklar“ neben der Nachricht steht.
+    static let longestShownReason = 120
+
+    /// Der eine Satz zum Urteil neben der Nachricht (neue Gestaltung): der wichtigste Grund; bei „Unklar“ ohne Gründe der erste Satz der
+    /// Antwort. Ohne Fund spricht nur die App, mit dem Satz, dass sie neue Maschen nicht immer erkennt.
+    var verdictReason: String? {
+        switch verdict {
+        case .caution: return shownReasons.first
+        case .likelyHarmless: return T("net.answer.harmless")
+        case .unclear, .none:
+            if let first = shownReasons.first { return first }
+            guard let sentence = answerSentences.first, sentence.count <= Self.longestShownReason else { return nil }
+            return sentence
+        }
+    }
+
+    /// Wird dieser Satz gerade vorgelesen? `part` ist die Kennung aus `spokenParts`.
+    func isVerdictReason(_ part: String?) -> Bool {
+        guard let part else { return false }
+        if verdict == .likelyHarmless { return part.hasPrefix("answer.") }
+        return part == (shownReasons.isEmpty ? "answer.0" : "reason.0")
+    }
+
     /// Höchstens vier Ratschläge, ohne leere.
     var shownToDo: [String] { Array(scam.whatToDo.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(4)) }
 
@@ -226,14 +261,14 @@ struct HelperNote: Codable, Equatable, Sendable {
 
     /// Text zum Weiterschicken an die Vertrauensperson (ohne Fotos, ohne Server). Beim Betrugs-Check mit Urteil und
     /// Ratschlägen, aber ohne die Internet-Adressen aus der verdächtigen Nachricht.
-    func shareText(question: String, mode: AskMode = .question, intro: String, footer: String) -> String {
+    func shareText(question: String, mode: AskMode = .question, intro: String, footer: String, advice: String = T("scam.fixed")) -> String {
         var lines: [String] = [intro]
         var asked = question.trimmingCharacters(in: .whitespacesAndNewlines)
         if mode == .scam { asked = LinkCleaner.removingLinks(from: asked, replacement: T("share.linkRemoved")) }
         asked = SecretFilter.redacted(asked)
         if !asked.isEmpty { lines.append("„\(asked)“") }
         lines.append("")
-        if mode == .scam { lines += [ScamWords.title(verdict) + ": " + ScamWords.subtitle(verdict), T("scam.fixed")] }
+        if mode == .scam { lines += [ScamWords.title(verdict) + ": " + ScamWords.subtitle(verdict), advice] }
         lines.append(title)
         if !shortAnswer.isEmpty { lines.append(shortAnswer) }
         for (index, step) in cleanSteps.enumerated() { lines.append("\(index + 1). \(step)") }

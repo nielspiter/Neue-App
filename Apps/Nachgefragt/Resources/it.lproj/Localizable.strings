@@ -326,6 +326,8 @@
 "scam.recent" = "Controllati di recente";
 "scam.screenshot" = "Scegliere uno screenshot";
 "scam.sub" = "Klarilo verifica se è una truffa.";
+"scam.steps.harmless" = "Chiami comunque per verificare: a un numero che conosce già, non a quello del messaggio. Se si tratta di soldi o di un link: non paghi nulla, non tocchi nulla. Non dia mai dati, codici o carte.";
+"scam.steps.unclear" = "Prima chieda: chiami lei un numero che conosce già, non quello del messaggio. Fino ad allora non paghi nulla, non tocchi nulla. Non dia dati, codici o carte.";
 "scam.text" = "Incollare il testo";
 "scam.text.placeholder" = "Incolli qui il messaggio o descriva cosa voleva chi ha chiamato";
 "scam.todo" = "Cosa fare ora";
