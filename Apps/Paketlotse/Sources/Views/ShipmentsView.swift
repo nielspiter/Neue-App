@@ -83,6 +83,8 @@ struct ShipmentsView: View {
                     .padding(.top, abstand + luft)
             }
         }
+        // Statt einer Lücke darunter wächst das große Paket.
+        .frame(minHeight: gross ? nil : StapelRechnung.fuellung(beginn: beginn, leiste: leisteOben), alignment: .top)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Mass.titelUnterKopf)
     }

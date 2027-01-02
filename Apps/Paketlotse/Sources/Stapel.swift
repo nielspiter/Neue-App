@@ -165,6 +165,31 @@ enum StapelRechnung {
         return leiste - oben + 4
     }
 
+    /// So hoch sind Stapel und „Zugestellt“ mindestens, damit unter ihnen keine Lücke bleibt. `nil`: noch nicht gemessen oder kein Platz.
+    static func fuellung(beginn: CGFloat, leiste: CGFloat) -> CGFloat? {
+        let frei: CGFloat = leiste - beginn - 16
+        return leiste.isFinite && frei > 0 ? frei : nil
+    }
+
+    /// Welche Wörter unter dem Band stehen: immer das letzte am Ende, dann das erste, dann die dazwischen, die keinem Nachbarn zu nahe kommen.
+    /// Das erste beginnt links, das letzte endet rechts, die übrigen stehen mittig unter ihrem Feld.
+    static func tagWorte(breiten: [CGFloat], feld: CGFloat) -> Set<Int> {
+        guard let letzte = breiten.last else { return [] }
+        let luecke: CGFloat = 4
+        let n: Int = breiten.count
+        let grenze: CGFloat = CGFloat(n) * feld - letzte - luecke
+        var gezeigt: Set<Int> = [n - 1]
+        var ende: CGFloat = 0
+        for i in 0..<(n - 1) {
+            let breite: CGFloat = breiten[i]
+            let links: CGFloat = i == 0 ? 0 : (CGFloat(i) + 0.5) * feld - breite / 2
+            guard links >= ende, links + breite <= grenze else { continue }
+            gezeigt.insert(i)
+            ende = links + breite + luecke
+        }
+        return gezeigt
+    }
+
     /// Schriftgröße eines Codes in einer Zeile, höchstens `bis`. `nil`: Er wird zu klein und bricht besser um.
     static func codeGroesse(breiteBei100: CGFloat, platz: CGFloat, bis: CGFloat) -> CGFloat? {
         guard breiteBei100 > 0, platz > 0 else { return nil }

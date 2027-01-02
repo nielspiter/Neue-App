@@ -165,6 +165,25 @@ final class StapelTests: XCTestCase {
         XCTAssertEqual(Frist(day(0)), .letzterTag)
     }
 
+    /// Am Ende des Bands steht immer der letzte Abholtag, „heute“ links; kein Wort berührt ein anderes.
+    func testWordsUnderTheTape() {
+        let kurz: [CGFloat] = [36, 18, 20, 16, 16, 18, 38]
+        XCTAssertEqual(StapelRechnung.tagWorte(breiten: kurz, feld: 44), [0, 1, 2, 3, 4, 5, 6])
+        // Französisch: „aujourd’hui“ und „jusqu’au ven.“ brauchen mehr als ein Feld.
+        let lang: [CGFloat] = [68, 26, 26, 26, 26, 26, 82]
+        XCTAssertEqual(StapelRechnung.tagWorte(breiten: lang, feld: 44), [0, 2, 3, 4, 6])
+        XCTAssertEqual(StapelRechnung.tagWorte(breiten: [68, 82], feld: 44), [1], "zwei Felder: nur der letzte Tag")
+        XCTAssertEqual(StapelRechnung.tagWorte(breiten: [36], feld: 44), [0])
+        XCTAssertEqual(StapelRechnung.tagWorte(breiten: [], feld: 44), [])
+    }
+
+    func testStackFillsTheScreen() throws {
+        let hoehe = try XCTUnwrap(StapelRechnung.fuellung(beginn: 120, leiste: 740))
+        XCTAssertEqual(hoehe, 604)
+        XCTAssertEqual(StapelRechnung.luft(oben: 120 + hoehe - 22, hoehe: 22, leiste: 740), 0, "„Zugestellt“ bleibt ganz über der Leiste")
+        XCTAssertNil(StapelRechnung.fuellung(beginn: 120, leiste: .infinity), "noch nicht gemessen")
+    }
+
     /// Alarmfarbe erst bei höchstens zwei Tagen.
     func testAlarmColourOnlyWhenItHurries() {
         XCTAssertFalse(Frist(day(6)).knapp)

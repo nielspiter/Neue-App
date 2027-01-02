@@ -241,7 +241,11 @@ struct StapelStart: View {
     private func oberstes(_ s: Shipment, darunter: Int) -> some View {
         let holen = Ledger.group(of: s, now: nav.heute) == .pickup
         let mitKnopf = holen || s.kommtHeute(now: nav.heute) || s.problemSchritt(now: nav.heute) != nil
-        return VStack(alignment: .leading, spacing: mass.niedrig ? 10 : 14) {
+        let abstand: CGFloat = mass.niedrig ? 10 : 14
+        // Bleibt unter dem Stapel Platz, wächst dieses Paket: Der Raum verteilt sich über und unter dem Text.
+        let wachsen: CGFloat = mass.gross ? 0 : mitKnopf ? 70 : 140
+        return VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0).frame(maxHeight: wachsen)
             Button { nav.path.append(.sendung(s.uuid)) } label: {
                 VStack(alignment: .leading, spacing: mass.niedrig ? 2 : 4) {
                     if holen { AbholOben(sendung: s, riss: riss, mass: mass) } else { nameUndStand(s) }
@@ -254,6 +258,7 @@ struct StapelStart: View {
             .accessibilityHint(T("start.openShipment"))
             .accessibilityIdentifier("stackTop")
             .modifier(SendungsMenue(sendung: s))
+            if mitKnopf { Spacer(minLength: abstand).frame(maxHeight: abstand + wachsen) }
             knopf(s, holen: holen)
         }
         .modifier(GrossesPaket(farbe: .oben, mass: mass, band: mass.bandHoch(kurz: holen || darunter > 2),
@@ -321,7 +326,7 @@ struct StapelStart: View {
     /// Name, rechts wie viele Tage bleiben, darunter das Klebeband. Code, Ort und letzter Tag stehen einen Tipp weiter.
     private func naechsteAbholung(_ s: Shipment) -> some View {
         let rest = FristZeile.make(s.pickupDeadline, now: nav.heute)?.stark ?? ""
-        let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute)?.verbleibend
+        let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute)
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 SchichtZeile(name: T("start.pickup", s.displayTitle), rechts: rest.isEmpty ? nil : Lage(text: rest), stark: true, mass: mass)
@@ -606,7 +611,7 @@ private struct AbholOben: View {
 
     @ViewBuilder
     private var frist: some View {
-        let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute)?.verbleibend
+        let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute)
         let stand = Frist(sendung.pickupDeadline, now: nav.heute)
         let zeile = sendung.stapelFrist(oben: true, now: nav.heute)
         if let band, stand == .letzterTag, let zeile, !mass.gross {
@@ -634,8 +639,8 @@ private struct StapelFristText: View {
     }
 }
 
-/// Klebeband: ein Stück je Tag, der nach heute noch bleibt, so viele wie im Satz daneben, darunter die Wochentage. Ruhig blau, erst bei
-/// höchstens zwei Tagen in der Farbe des Pakets darüber. VoiceOver liest die Tage aus der Zeile daneben.
+/// Klebeband von heute bis zum letzten Abholtag: heute blass, danach ein volles Stück je Tag, der noch bleibt, so viele wie im Satz daneben.
+/// Darunter „heute“, die Wochentage und am Ende „bis Fr“. Ruhig blau, erst bei höchstens zwei Tagen in der Farbe des Pakets darüber. VoiceOver liest die Tage aus der Zeile daneben.
 private struct StapelBand: View {
     let band: FristBand
     let knapp: Bool
@@ -645,11 +650,15 @@ private struct StapelBand: View {
     var riss: CGFloat = 0
     let mitTagen: Bool
     @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Klebeband(felder: einzeln ? 1 : band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: mass.niedrig ? 14 : 18, fuge: farbe.vorn,
                       farbe: knapp ? Palette.band : Palette.bandRuhig)
+                .overlay(alignment: .leading) {
+                    if !einzeln { farbe.vorn.opacity(0.6).frame(width: band.feldBreite(in: mass.inhalt)) }
+                }
                 .frame(width: einzeln ? band.feldBreite(in: mass.inhalt) : nil)
             if mitTagen { tage }
         }
@@ -660,22 +669,32 @@ private struct StapelBand: View {
     /// Nur noch ein Tag: ein Stück, so breit wie sonst ein Tag.
     private var einzeln: Bool { band.tage.count == 1 }
 
+    /// Links „heute“, am Ende des Bands „bis Fr“, dazwischen die Wochentage, soweit sie Platz haben.
     private var tage: some View {
-        HStack(spacing: 0) {
-            if band.jederTagBeschriftet {
-                ForEach(Array(band.tage.enumerated()), id: \.offset) { i, tag in
-                    wort(FristBand.tagName(tag, locale: AppLang.locale), stark: i == band.tage.count - 1).frame(maxWidth: .infinity)
-                }
-                ForEach(band.tage.count..<band.plaetze, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-            } else if let erster = band.tage.first, let letzter = band.tage.last {
-                wort(FristBand.tagName(erster, locale: AppLang.locale), stark: false)
-                Spacer(minLength: 0)
-                wort(letzter.shortDay, stark: true)
+        let worte: [String] = self.worte
+        let feld: CGFloat = band.feldBreite(in: mass.inhalt)
+        let breiten: [CGFloat] = worte.map { Stil.klein.breite($0, min(stufe, .xLarge)) + 2 }
+        let gezeigt: Set<Int> = StapelRechnung.tagWorte(breiten: breiten, feld: feld)
+        let letztes: Int = worte.count - 1
+        return HStack(spacing: 0) {
+            ForEach(worte.indices, id: \.self) { i in
+                wort(gezeigt.contains(i) ? worte[i] : "", stark: i == letztes)
+                    .frame(width: feld, alignment: i == letztes && i > 0 ? .trailing : i == 0 ? .leading : .center)
             }
         }
-        // Acht Wörter nebeneinander: Mehr passt nicht.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
+
+    private var worte: [String] {
+        let letztes: Int = band.tage.count - 1
+        return band.tage.enumerated().map { i, tag -> String in
+            if i == 0 { return T("day.today") }
+            if i == letztes { return T("ticket.until", band.jederTagBeschriftet ? name(tag) : tag.shortDay) }
+            return band.jederTagBeschriftet ? name(tag) : ""
+        }
+    }
+
+    private func name(_ tag: Date) -> String { FristBand.tagName(tag, locale: AppLang.locale) }
 
     private func wort(_ text: String, stark: Bool) -> some View {
         Text(text).fontWeight(stark ? .semibold : .regular).schrift(.klein).foregroundStyle(stark ? Palette.text : StapelFarbe.neben)

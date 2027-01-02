@@ -46,8 +46,8 @@ Inhaber-Ja 14.12.2026), sobald ein Abfrage-Schlüssel da ist (`koordination/ents
 - Ist eine Abholung zuerst dran, stehen Ort, Code groß, Frist und Klebeband je Tag auf dem großen Paket.
 - Eigene Schichten: die nächste Abholung (Resttage und Klebeband), das erste zu Klärende, was heute noch kommt. Alles andere liegt in „3 weitere Pakete“; daneben steht rot „2 zu klären“, sonst „1 abholbereit“ oder „nächstes morgen“.
 - Code, Ort und letzter Tag der zweiten Abholung: ein Tipp auf ihre Schicht, unter „Abholen“ und in der Liste hinter „weitere Pakete“ (`OffeneView`, alle offenen Sendungen).
-- Klebeband der Frist: so viele Felder wie „noch 6 Tage“ (morgen bis letzter Abholtag, `FristBand.verbleibend`), darunter die Wochentage; blau, erst bei höchstens zwei Tagen korallenrot. Gilt auch unter „Abholen“ und bei Retouren.
-- Das große Paket ist nur so hoch wie sein Inhalt. Ein Zeitfenster der Zustellung kennt die App nicht, darum steht keins da.
+- Klebeband der Frist im Stapel: Es beginnt mit „heute“ (blass), dann ein volles Feld je verbleibendem Tag, am Ende steht „bis Fr“. Nur Wochentage ohne dieses Wort und ohne „heute“ waren nicht zu verstehen (Prüfung 2.1.2027). Unter „Abholen“ und bei Retouren: so viele Felder wie „noch 6 Tage“ (morgen bis letzter Abholtag, `FristBand.verbleibend`), darunter die Wochentage; blau, erst bei höchstens zwei Tagen korallenrot.
+- Das große Paket ist so hoch wie sein Inhalt; bleibt unter „Zugestellt“ Platz, wächst es um bis zu 140 Punkt, statt dass dort eine Lücke steht. Ein Zeitfenster der Zustellung kennt die App nicht, darum steht keins da.
 - Die untere Leiste hat Zeichen über den Wörtern; der gewählte Reiter liegt auf blauer Fläche.
 - „Zugestellt“ liegt ohne Rollen entweder ganz über der Leiste oder ganz darunter (`StapelRechnung.luft`).
 - Gilt auch ohne Pakete und in den Bedienungshilfen-Größen. Umschalten: „Ich“, „Gestaltung zum Testen“ (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`); „Alle Daten löschen“ setzt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
