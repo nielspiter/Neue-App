@@ -53,6 +53,10 @@ enum Style {
     static func roof(_ role: ParentRole) -> Color {
         role == .me ? dynamic(light: 0xB93312, dark: 0xA8341A) : dynamic(light: 0x1E2E94, dark: 0x2F40AE)
     }
+    /// Band hinter den Tagen unter einem Haus: dieselbe Farbe, ganz hell, damit graue Schrift darauf lesbar bleibt.
+    static func yard(_ role: ParentRole) -> Color {
+        role == .me ? dynamic(light: 0xFFEDE7, dark: 0x35190F) : dynamic(light: 0xEBEEFC, dark: 0x191F42)
+    }
     /// Dunkles Fensterglas.
     static func glass(_ role: ParentRole) -> Color {
         role == .me ? dynamic(light: 0x9C3216, dark: 0x76240F) : dynamic(light: 0x1C2B88, dark: 0x1D2975)

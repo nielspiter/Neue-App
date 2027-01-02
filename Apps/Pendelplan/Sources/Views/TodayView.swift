@@ -58,6 +58,7 @@ struct TodaySentence: Equatable {
 struct TodayView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onScan: () -> Void
     let onOpenTab: (String) -> Void
     @State private var showDay: CivilDay?
@@ -111,6 +112,7 @@ struct TodayView: View {
         let request = self.request
         let look: StreetLook = large ? .large : .today(room: room, hasRequest: request != nil)
         let isLow = look == .low
+        let packItems: Int = store.packItems.count
         let isSmall = !large && StreetLook.hasSmallTitle(room: room, hasRequest: request != nil)
         return FooterPage(isPinned: true) {
             // Bei großer Schrift, mit einer Anfrage oder wenig Höhe bliebe sonst eine Zeile halb unter dem Knopf stehen.
@@ -118,17 +120,16 @@ struct TodayView: View {
                 hero(calculator, isSmall: isSmall)
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 12)
-                    .padding(.bottom, large || isSmall ? 12 : 30)
+                    .padding(.bottom, isLow ? 8 : large || isSmall ? 12 : 30)
                 street(calculator, look: look, isLow: isLow)
-                    // Unter den Tagen ist auf niedrigen Bildschirmen weniger Luft.
-                    .padding(.bottom, isLow ? -10 : 0)
                     .takesSlack()
                     .stretches(isLow ? StreetLook.lowStretch : 0)
                 Group {
-                    // Auf niedrigen Bildschirmen steht die Anfrage zuerst: So ist sie auch bei langer Packliste im ersten Bild.
-                    if isLow, let request { requestRows(request) }
+                    // Überall dieselbe Reihenfolge. Nur eine lange Packliste schöbe auf niedrigen Bildschirmen die Anfrage aus dem
+                    // ersten Bild: Dann steht sie davor.
+                    if isLow, packItems > PackItem.lowLimit, let request { requestRows(request) }
                     packing(calculator, isLow: isLow)
-                    if !isLow, let request { requestRows(request) }
+                    if !isLow || packItems <= PackItem.lowLimit, let request { requestRows(request) }
                     openItems(hidden: request?.openID)
                     events
                 }
@@ -179,12 +180,12 @@ struct TodayView: View {
     @ViewBuilder
     private func packing(_ calculator: PlanCalculator, isLow: Bool) -> some View {
         if let next = calculator.nextChangeover(after: today, nowMinutes: store.nowMinutes) {
-            let items = store.packItems
+            let items: [PackItem] = PackItem.openFirst(store.packItems, for: next.day)
             let large = typeSize.isAccessibilitySize
             let done = !items.isEmpty && items.allSatisfy { $0.isChecked(for: next.day) }
             Group {
                 packHeader(done ? T("today.packed") : packTitle(next.day), canEdit: !items.isEmpty && !large)
-                    .padding(.top, large ? 0 : 6)
+                    .padding(.top, large || isLow ? 0 : 6)
                 ForEach(items) { packRow($0, day: next.day, height: isLow ? Style.tap : Style.rowHeight) }
                 if items.isEmpty {
                     AddRow(text: T("today.pack.add")) { editPack = true }.rowRule()
@@ -216,7 +217,7 @@ struct TodayView: View {
         .frame(minHeight: Style.tap)
     }
 
-    /// Abgehakt gilt nur für diese eine Übergabe.
+    /// Offene Sachen stehen oben. Abgehakt gilt nur für diese eine Übergabe.
     private func packRow(_ item: PackItem, day: CivilDay, height: CGFloat) -> some View {
         let checked = item.isChecked(for: day)
         return Button { toggle(item, day: day) } label: {
@@ -240,11 +241,14 @@ struct TodayView: View {
 
     private func toggle(_ item: PackItem, day: CivilDay) {
         Haptics.tick()
-        store.update { data in
-            var list = data.packList ?? []
-            guard let index = list.firstIndex(where: { $0.id == item.id }) else { return }
-            list[index].checkedFor = list[index].isChecked(for: day) ? nil : day
-            data.packList = list
+        // Die Zeile rückt zu den offenen oder den erledigten Sachen.
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            store.update { data in
+                var list = data.packList ?? []
+                guard let index = list.firstIndex(where: { $0.id == item.id }) else { return }
+                list[index].checkedFor = list[index].isChecked(for: day) ? nil : day
+                data.packList = list
+            }
         }
     }
 
@@ -538,6 +542,18 @@ struct PackListSheet: View {
         guard !title.isEmpty else { return }
         items.append(PackItem(title: title))
         newTitle = ""
+    }
+}
+
+extension PackItem {
+    /// So viele Zeilen passen auf niedrigen Bildschirmen über eine Anfrage.
+    static let lowLimit = 2
+
+    /// Was noch fehlt zuerst, sonst in der eigenen Reihenfolge. Nur für die Anzeige, gespeichert bleibt die Liste, wie sie ist.
+    static func openFirst(_ items: [PackItem], for day: CivilDay) -> [PackItem] {
+        let open: [PackItem] = items.filter { !$0.isChecked(for: day) }
+        let done: [PackItem] = items.filter { $0.isChecked(for: day) }
+        return open + done
     }
 }
 

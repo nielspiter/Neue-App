@@ -120,7 +120,12 @@ struct LetterStrip: Equatable, Sendable {
     /// `reach`: größte Breite in Zeilenhöhen. Ist die Zeile länger, bleiben die ganzen Wörter vor und hinter der Angabe.
     init?(photo: GrayPhoto, spot: LetterSpot, reach: Int = 25, lines: Int = 1) {
         guard let page = StraightPage(photo: photo, line: spot.line) else { return nil }
-        let wide = Double(photo.width)
+        self.init(page: page, spot: spot, reach: reach, lines: lines)
+    }
+
+    /// `lines` 0: nur die gefragte Zeile. `isStrong`: blasse Schrift kräftiger, für die vergrößerte Stelle.
+    init?(page: StraightPage, spot: LetterSpot, reach: Int, lines: Int, isStrong: Bool = false) {
+        let wide = Double(page.photo.width)
         let middle = page.centerX
         let value: StraightPage.Span? = spot.value.map { box in
             StraightPage.Span(start: Int(Double(box.minX) * wide - middle), end: Int(Double(box.maxX) * wide - middle))
@@ -134,9 +139,9 @@ struct LetterStrip: Equatable, Sendable {
         let most = reach * size
         if span.length > most {
             span = Self.shortened(words, around: marked, most: most)
-        } else {
+        } else if lines > 0 {
             for side in [-1, 1] {
-                for count in 1...max(lines, 1) {
+                for count in 1...lines {
                     guard let next = page.neighbour(side * count, beside: span, above: top, below: bottom) else { break }
                     let both = StraightPage.Span(start: min(span.start, next.span.start), end: max(span.end, next.span.end))
                     guard both.length <= most else { break }
@@ -162,8 +167,11 @@ struct LetterStrip: Equatable, Sendable {
         height = bottom - top
         lineHeight = CGFloat(size)
         angle = page.degrees
-        pixels = page.render(columns: left..<right, rows: top..<bottom)
+        pixels = page.render(columns: left..<right, rows: top..<bottom, isStrong: isStrong)
     }
+
+    /// Breite in Zeilenhöhen.
+    var span: CGFloat { CGFloat(width) / max(lineHeight, 1) }
 
     /// Die Wörter, auf denen die ungefähre Stelle liegt. Ohne Stelle die ganze Zeile, ohne Wort dort die Stelle selbst.
     static func marked(_ words: [StraightPage.Span], value: StraightPage.Span?) -> StraightPage.Span {
@@ -398,12 +406,15 @@ struct StraightPage {
     }
 
     /// Papier wird weiß, Schrift kräftig. Die Reihenfolge der Töne bleibt: Eine verwischte Zahl sieht weiter verwischt aus.
-    func render(columns: Range<Int>, rows: Range<Int>) -> [UInt8] {
+    /// `isStrong` hebt blasse Schrift stärker vom Papier ab.
+    func render(columns: Range<Int>, rows: Range<Int>, isStrong: Bool = false) -> [UInt8] {
+        let black: Double = isStrong ? 0.4 : 0.25
+        let range: Double = 0.9 - black
         var result: [UInt8] = []
         result.reserveCapacity(columns.count * rows.count)
         for row in rows {
             for column in columns {
-                let tone = (level(column, row) - 0.25) / 0.65
+                let tone = (level(column, row) - black) / range
                 result.append(UInt8(min(max(tone, 0), 1) * 255))
             }
         }
@@ -413,52 +424,89 @@ struct StraightPage {
 
 /// Ausschnitt mit seinem Bild, einmal erzeugt.
 struct LetterCut: Equatable, Sendable {
-    let strip: LetterStrip
-    let image: UIImage
+    /// Ein Stück des Briefs und sein Bild.
+    struct Part: Equatable, Sendable {
+        let strip: LetterStrip
+        let image: UIImage
 
-    init?(image: UIImage, spot: LetterSpot, reach: Int, lines: Int) {
-        guard let photo = GrayPhoto(image), let strip = LetterStrip(photo: photo, spot: spot, reach: reach, lines: lines),
-              let picture = strip.image else { return nil }
-        self.strip = strip
-        self.image = picture
+        init?(_ strip: LetterStrip?) {
+            guard let strip, let picture = strip.image else { return nil }
+            self.strip = strip
+            image = picture
+        }
     }
+
+    /// Die Zeile mit ihrer Umgebung.
+    let whole: Part
+    /// Dieselbe Stelle noch einmal groß: die Angabe und die Wörter davor. nil, wenn `whole` sie schon groß zeigt.
+    let close: Part?
+
+    /// `closeReach`: Breite der vergrößerten Stelle in Zeilenhöhen; nil = keine Vergrößerung.
+    init?(image: UIImage, spot: LetterSpot, reach: Int, lines: Int, closeReach: Int? = nil) {
+        guard let photo = GrayPhoto(image), let page = StraightPage(photo: photo, line: spot.line),
+              let whole = Part(LetterStrip(page: page, spot: spot, reach: reach, lines: lines)) else { return nil }
+        self.whole = whole
+        guard let closeReach, spot.value != nil,
+              let near = LetterStrip(page: page, spot: spot, reach: closeReach, lines: 0, isStrong: true),
+              Self.isWorthIt(whole: whole.strip.span, close: near.span) else {
+            close = nil
+            return
+        }
+        close = Part(near)
+    }
+
+    /// Erst ab anderthalbfacher Größe steht die Stelle ein zweites Mal da.
+    static func isWorthIt(whole: CGFloat, close: CGFloat) -> Bool { close > 0 && whole >= close * 1.5 }
 }
 
-/// Der Ausschnitt auf einem weißen Zettel, auch im Dunkeln weiß wie das Papier.
+/// Der Ausschnitt auf einem weißen Zettel, auch im Dunkeln weiß wie das Papier. Darunter, größer, die Stelle, um die es geht.
 struct LetterCutout: View {
     @Environment(\.colorSchemeContrast) private var contrast
     let cut: LetterCut
 
-    /// Füllt die Breite; eine kurze Zeile wird nicht riesig.
-    private var widest: CGFloat { CGFloat(cut.strip.width) * 26 / cut.strip.lineHeight }
-
     var body: some View {
-        let strip = cut.strip
         let shape = RoundedRectangle(cornerRadius: Style.radius, style: .continuous)
-        Image(uiImage: cut.image)
+        VStack(alignment: .leading, spacing: 14) {
+            // Füllt die Breite; eine kurze Zeile wird nicht riesig.
+            picture(cut.whole, tallest: 26, isClose: false)
+            if let close = cut.close {
+                Rectangle().fill(Color.black.opacity(0.14)).frame(height: 1)
+                picture(close, tallest: 38, isClose: true)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 18)
+        .background(Color.white, in: shape)
+        .overlay { shape.strokeBorder(Style.curb, lineWidth: 1) }
+        .padding(.horizontal, Style.gutter)
+    }
+
+    /// `tallest`: größte Höhe einer Zeile in Punkten.
+    private func picture(_ part: LetterCut.Part, tallest: CGFloat, isClose: Bool) -> some View {
+        let strip: LetterStrip = part.strip
+        let widest: CGFloat = strip.span * tallest
+        return Image(uiImage: part.image)
             .resizable()
             .interpolation(.high)
             .aspectRatio(CGFloat(strip.width) / CGFloat(strip.height), contentMode: .fit)
             .overlay {
-                GeometryReader { proxy in marker(strip.mark, scale: proxy.size.width / CGFloat(strip.width)) }
+                GeometryReader { proxy in
+                    marker(strip.mark, scale: proxy.size.width / CGFloat(strip.width), isClose: isClose)
+                }
             }
             // Die Markierung mischt sich nur mit dem Bild darunter.
             .compositingGroup()
             .frame(maxWidth: widest)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 18)
-            .background(Color.white, in: shape)
-            .overlay { shape.strokeBorder(Style.curb, lineWidth: 1) }
-            .padding(.horizontal, Style.gutter)
     }
 
-    /// Wie mit dem Textmarker: Die Schrift bleibt schwarz und ganz sichtbar. Bei „Kontrast erhöhen“ kommt eine Linie darunter dazu.
-    private func marker(_ mark: CGRect, scale: CGFloat) -> some View {
+    /// Wie mit dem Textmarker: Die Schrift bleibt schwarz und ganz sichtbar. Groß ist das Gelb heller, damit auch eine blasse Zahl
+    /// davor zu lesen ist, und eine Linie steht darunter; bei „Kontrast erhöhen“ steht sie überall.
+    private func marker(_ mark: CGRect, scale: CGFloat, isClose: Bool) -> some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(Style.light.opacity(0.75))
+            .fill(Style.light.opacity(isClose ? 0.45 : 0.75))
             .overlay(alignment: .bottom) {
-                if contrast == .increased { Rectangle().fill(Style.onLight).frame(height: 2) }
+                if isClose || contrast == .increased { Rectangle().fill(Style.onLight).frame(height: 2) }
             }
             .blendMode(.multiply)
             .frame(width: mark.width * scale, height: mark.height * scale)

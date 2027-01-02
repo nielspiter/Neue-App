@@ -13,6 +13,28 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertFalse(item.isChecked(for: CivilDay(2026, 12, 23)), "bei der nächsten Übergabe wieder offen")
     }
 
+    /// Auf „Heute“ stehen die offenen Sachen oben, sonst bleibt die eigene Reihenfolge.
+    func testOpenThingsComeFirst() {
+        let day = CivilDay(2027, 3, 10)
+        var bag = PackItem(title: "Rucksack")
+        bag.checkedFor = day
+        var bear = PackItem(title: "Teddy")
+        bear.checkedFor = CivilDay(2027, 3, 3)
+        let items = [bag, PackItem(title: "Turnbeutel"), bear]
+        XCTAssertEqual(PackItem.openFirst(items, for: day).map(\.title), ["Turnbeutel", "Teddy", "Rucksack"])
+        XCTAssertEqual(PackItem.openFirst(items, for: CivilDay(2027, 3, 17)).map(\.title), ["Rucksack", "Turnbeutel", "Teddy"])
+    }
+
+    /// iPhone SE: Satz, Häuser, Tage, zwei Sachen zum Einpacken und die Anfrage mit ihren Knöpfen sind zusammen im ersten Bild.
+    func testLowStreetLeavesRoomForPackingAndRequest() {
+        let look = StreetLook.low
+        let street: CGFloat = look.height + Style.ground + look.days
+        let packing: CGFloat = Style.tap + CGFloat(PackItem.lowLimit) * Style.tap
+        XCTAssertLessThanOrEqual(76 + street + packing + 136, 490)
+        XCTAssertLessThan(look.days, DayRow.height)
+        XCTAssertGreaterThanOrEqual(look.days, 52, "Wochentag und Zahl ganz im Band")
+    }
+
     func testChildChangeTrailAndMeasuredDay() {
         var old = Child(name: "Mia")
         old.clothingSize = "104"
@@ -380,6 +402,24 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertNotNil(LetterStrip(photo: photo, spot: LetterSpot(line: line, value: nil)))
         let blank = try slantedLetter(0, lines: [])
         XCTAssertNil(LetterStrip(photo: blank, spot: LetterSpot(line: line, value: nil)), "ohne Schrift zeigt die Seite Foto und Satz")
+    }
+
+    /// Die vergrößerte Stelle: nur die gefragte Zeile, weniger Wörter, dieselbe Angabe ganz markiert, blasse Schrift kräftiger.
+    func testCloseUpShowsOnlyTheAskedPlace() throws {
+        let middle: [ClosedRange<Double>] = [-200 ... -80, -70 ... 90, 100 ... 130, 140 ... 190]
+        let photo = try slantedLetter(0, lines: [[-200 ... -50], middle, [-200 ... 20]])
+        let line = CGRect(x: 0.25, y: 0.45, width: 0.4875, height: 0.1)
+        let spot = LetterSpot(line: line, value: CGRect(x: 0.625, y: 0.47, width: 0.1125, height: 0.04))
+        let page = try XCTUnwrap(StraightPage(photo: photo, line: line))
+        let whole = try XCTUnwrap(LetterStrip(page: page, spot: spot, reach: 25, lines: 1))
+        let close = try XCTUnwrap(LetterStrip(page: page, spot: spot, reach: 6, lines: 0, isStrong: true))
+        XCTAssertLessThan(close.height, whole.height / 2, "ohne die Zeilen darüber und darunter")
+        XCTAssertLessThan(close.width, whole.width)
+        XCTAssertEqual(close.mark.width, whole.mark.width, accuracy: 1, "dieselbe Angabe")
+        XCTAssertGreaterThanOrEqual(close.mark.minX, -1)
+        XCTAssertLessThanOrEqual(close.mark.maxX, CGFloat(close.width) + 1)
+        XCTAssertTrue(LetterCut.isWorthIt(whole: 24, close: 10))
+        XCTAssertFalse(LetterCut.isWorthIt(whole: 12, close: 10), "fast gleich groß: nicht doppelt zeigen")
     }
 
     /// Lange Zeile: ganze Wörter um die Angabe, zuerst die davor.

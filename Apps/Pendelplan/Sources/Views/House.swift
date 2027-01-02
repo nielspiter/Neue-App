@@ -218,6 +218,8 @@ struct StreetLook: Equatable {
     var isPlain = false
     /// Häuser bis zwei Nächte haben ein niedrigeres Dach, sonst wäre es sehr steil.
     var shortRoof: CGFloat?
+    /// Höhe der Tage unter den Häusern.
+    var days: CGFloat = DayRow.height
 
     /// Begrüßung: zwei gleich große Häuser.
     static let intro = StreetLook(height: 348, roof: 112, edge: 15, gap: 18, pad: 9, nameSize: 26, nameCenter: 207,
@@ -226,8 +228,9 @@ struct StreetLook: Equatable {
     static let week = StreetLook(height: 228, roof: 70, edge: 11, nameSize: 22, nameCenter: 136)
     /// „Heute“ auf niedrigen Bildschirmen.
     static let compact = StreetLook(height: 164, roof: 50, edge: 9, nameSize: 20, nameCenter: 94, windowHeight: 40, windowCenter: 44)
-    /// „Heute“ auf niedrigen Bildschirmen mit einer Tauschanfrage: Anfrage, Antwort und zwei Zeilen zum Einpacken passen darunter.
-    static let low = StreetLook(height: 100, roof: 31, edge: 7, nameSize: 17, nameCenter: 57, windowHeight: 28, windowCenter: 25)
+    /// „Heute“ auf niedrigen Bildschirmen mit einer Tauschanfrage: zwei Zeilen zum Einpacken, Anfrage und Antwort passen darunter.
+    static let low = StreetLook(height: 76, roof: 24, edge: 6, nameSize: 16, nameCenter: 43, windowLimit: 26, windowHeight: 20,
+                                windowCenter: 19, days: DayRow.lowHeight)
     /// So viel höher wird `low`, wo unter der Straße sonst nur eine halbe Zeile Platz hätte.
     static let lowStretch: CGFloat = 32
     /// „Heute“ bei größter Schrift: flach, damit die erste Zeile zum Einpacken im Bild ist.
@@ -537,7 +540,7 @@ struct StretchingStayStreet: View {
     let onPick: (CivilDay) -> Void
 
     var body: some View {
-        let least: CGFloat = look.height + Style.ground + DayRow.height
+        let least: CGFloat = look.height + Style.ground + look.days
         GeometryReader { proxy in
             StayStreet(calculator: calculator, today: today, names: names, look: look.taller(by: proxy.size.height - least), onPick: onPick)
         }
@@ -561,7 +564,7 @@ private struct StayPage: View {
     }
 
     var body: some View {
-        let labels = large ? CGFloat(54) : DayRow.height
+        let labels = large ? CGFloat(54) : look.days
         ZStack(alignment: .top) {
             GroundLine().padding(.top, look.height)
             GeometryReader { proxy in content(width: proxy.size.width, labels: labels) }
@@ -577,7 +580,7 @@ private struct StayPage: View {
             Street(layout: layout, look: look, names: names, lit: lit)
             Group {
                 if large { single(layout, days: days, width: width) } else {
-                    DayRow(days: days, layout: layout, strong: lit.map { [days[$0]] } ?? [])
+                    DayRow(days: days, layout: layout, strong: lit.map { [days[$0]] } ?? [], height: look.days, showsHomes: true)
                 }
             }
             .padding(.top, look.height + Style.ground)
@@ -627,25 +630,40 @@ private struct StayPage: View {
 }
 
 /// Wochentag und Zahl genau unter jeder Nacht. `strong` = fett (heute), `marked` = schwarzer Kreis (Termin), `asked` = gestrichelt
-/// umrandet wie im Kalender (Tausch angefragt).
+/// umrandet wie im Kalender (Tausch angefragt). `showsHomes` = ein Band in der Farbe des Hauses darüber fasst dessen Tage zusammen.
 struct DayRow: View {
     static let height: CGFloat = 62
+    /// Auf niedrigen Bildschirmen.
+    static let lowHeight: CGFloat = 54
     let days: [CivilDay]
     let layout: StreetLayout
     var strong: [CivilDay] = []
     var marked: [CivilDay] = []
     var asked: [CivilDay] = []
+    var height: CGFloat = DayRow.height
+    var showsHomes = false
+
+    /// Die Schrift ist 48 pt hoch und steht etwas näher am unteren Rand.
+    private var middle: CGFloat { min(height / 2 + 4, height - 26) }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
+            if showsHomes {
+                ForEach(layout.houses) { house in
+                    UnevenRoundedRectangle(bottomLeadingRadius: 10, bottomTrailingRadius: 10, style: .continuous)
+                        .fill(Style.yard(house.role))
+                        .frame(width: house.width, height: height)
+                        .offset(x: house.x)
+                }
+            }
             ForEach(days.indices, id: \.self) { index in
                 label(days[index])
                     .frame(width: layout.night + 4)
-                    .position(x: layout.centers[index], y: 35)
+                    .position(x: layout.centers[index], y: middle)
             }
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityHidden(true)
     }

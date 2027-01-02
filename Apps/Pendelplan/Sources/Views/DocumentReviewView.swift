@@ -302,6 +302,8 @@ private struct ValueQuestion: View {
     }
 
     @State private var search = Search.running
+    /// Die Suche dauert: Bis sie fertig ist, steht das Foto mit dem gelesenen Satz da, nie eine leere Fläche.
+    @State private var isSlow = false
     /// Höhe der Seite; 0 = noch nicht gemessen.
     @State private var room: CGFloat = 0
 
@@ -310,6 +312,8 @@ private struct ValueQuestion: View {
     private var reach: Int { large ? 12 : 25 }
     /// Zeilen über und unter der Angabe: Wo unter der Frage viel frei bliebe, ist mehr vom Brief zu sehen.
     private var lines: Int { room >= 640 && typeSize <= .xLarge ? 2 : 1 }
+    /// Die Stelle noch einmal groß darunter; bei großer Schrift ist der Ausschnitt selbst schon groß.
+    private var closeReach: Int? { large ? nil : 10 }
     private var valueSize: CGFloat { min(scaledValue, 128) }
 
     var body: some View {
@@ -357,7 +361,10 @@ private struct ValueQuestion: View {
     private var letter: some View {
         Button(action: onPhoto) {
             switch search {
-            case .running: Color.clear.frame(height: large ? 88 : lines > 1 ? 210 : 95)
+            case .running:
+                quoteBox
+                    .opacity(isSlow ? 1 : 0)
+                    .frame(minHeight: large ? 88 : lines > 1 ? 280 : 150, alignment: .top)
             case .found(let cut): LetterCutout(cut: cut)
             case .missing: quoteBox
             }
@@ -366,10 +373,16 @@ private struct ValueQuestion: View {
         .contentShape(Rectangle())
         .accessibilityLabel(draft.quote.isEmpty ? T("review.original") : T("review.quote.label") + ": " + draft.quote)
         .accessibilityHint(T("review.original"))
+        .task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.2)) { isSlow = true }
+        }
         .task(id: room) {
             guard room > 0 else { return }
             let cut = await LetterFinder.find(in: image, quote: draft.quote, pattern: LetterFinder.pattern(draft),
-                                              language: LanguageSettings.effectiveCode, reach: reach, lines: lines)
+                                              language: LanguageSettings.effectiveCode, reach: reach, lines: lines,
+                                              closeReach: closeReach)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) { search = cut.map(Search.found) ?? .missing }
         }
