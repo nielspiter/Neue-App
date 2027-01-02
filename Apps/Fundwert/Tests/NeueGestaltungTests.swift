@@ -46,7 +46,8 @@ final class NeueGestaltungTests: XCTestCase {
             let kopf: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), breite)
             let zeilen = VStack(spacing: 0) {
                 Brettskala(analysis: analysis, stage: eigene)
-                Zustandsschalter(stufen: Valuation.stufen(analysis), eigene: eigene, auswahl: .constant(eigene)).padding(.top, 10)
+                Zustandstitel(wieFoto: true).padding(.top, 6)
+                Zustandsschalter(stufen: Valuation.stufen(analysis), eigene: eigene, auswahl: .constant(eigene)).padding(.top, 6)
                 InvAbschnitt(title: T("flea.repro.medium"), dot: Inv.warn) { EmptyView() }
             }
             let rest: CGFloat = hoehe(zeilen, breite) + 26
@@ -63,6 +64,20 @@ final class NeueGestaltungTests: XCTestCase {
             let skalen: [CGFloat] = Valuation.stages.map { hoehe(Brettskala(analysis: analysis, stage: $0), breite) }
             XCTAssertEqual(Set(skalen).count, 1, "\(breite)")
         }
+    }
+
+    /// Ist etwas mit einer Behörde zu klären, tritt die Spanne zurück: Der Kopf wird niedriger, der Betrag bleibt.
+    func testPriceStepsBackWhileSomethingIsToBeCleared() throws {
+        let analysis = try demo()
+        let eigene: String = Valuation.conditionStage(analysis.condition)
+        let sonst: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), 380)
+        XCTAssertLessThan(hoehe(Brettkopf(analysis: analysis, stage: eigene, erstKlaeren: true), 380), sonst - 20)
+    }
+
+    /// In größter Schrift gilt dieselbe Aufteilung, nur mit kleinerem Stück.
+    func testLargestTypeAllowsASmallerPiece() {
+        XCTAssertLessThan(Brettaufteilung.mindestensGross, Brettaufteilung.mindestens)
+        XCTAssertEqual(Brettaufteilung.buehne(ausschnitt: 460, kopf: 180, zeilen: 200, mindestens: Brettaufteilung.mindestensGross), 110)
     }
 
     private func hoehe(_ view: some View, _ breite: CGFloat) -> CGFloat {

@@ -7,7 +7,7 @@ struct KlaerungBlock: View {
     let gefunden: [Klaerung.Befund]
     /// Leer = nur lesen (in der vollständigen Einschätzung).
     var freigabe: Binding<String>?
-    /// Neue Gestaltung des Ergebnisses: größer, über die ganze Breite und jeder Satz für sich.
+    /// Neue Gestaltung des Ergebnisses: mit Warnzeichen auf eigener Fläche, größer und jeder Satz für sich.
     private let gegliedert: Bool
     @State private var showGuide = false
     /// Zugeklappt stehen Titel, Grund und Bitte da; aufgeklappt auch die zuständige Stelle, der Leitfaden und die Antworten.
@@ -46,7 +46,7 @@ struct KlaerungBlock: View {
                 .accessibilityValue(auf ? T("inv.section.open") : T("inv.section.closed"))
             if auf {
                 ForEach(arten) { art in
-                    Text(art.text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    Text(art.text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(gegliedert ? Inv.ink : Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 InvLink(title: T("clear.guide")) { showGuide = true }
@@ -60,8 +60,12 @@ struct KlaerungBlock: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 12)
-        .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
+        .padding(.horizontal, gegliedert ? 14 : 0)
+        .background {
+            if gegliedert { RoundedRectangle.invCard.fill(Inv.warn.opacity(0.16)).overlay { RoundedRectangle.invCard.strokeBorder(Inv.warn, lineWidth: 1) } }
+        }
+        .overlay(alignment: .top) { if !gegliedert { Rectangle().fill(Inv.line).frame(height: 1) } }
+        .overlay(alignment: .bottom) { if !gegliedert { Rectangle().fill(Inv.line).frame(height: 1) } }
         .accessibilityElement(children: .contain)
         .klaerungsLeitfaden($showGuide)
     }
@@ -90,18 +94,20 @@ extension KlaerungBlock {
     fileprivate func absaetze(_ arten: [Klaerung]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Circle().fill(Inv.warn).frame(width: 9, height: 9).accessibilityHidden(true)
-                Text(T("clear.title")).font(InvFont.text(17, weight: .semibold))
+                Image(systemName: "exclamationmark.triangle.fill").font(InvFont.begrenzt(17, bis: 28)).foregroundStyle(Inv.warn)
+                    .accessibilityHidden(true)
+                Text(T("clear.title")).font(InvFont.begrenzt(19, bis: 30, weight: .semibold))
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
                     .rotationEffect(.degrees(auf ? 180 : 0)).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(arten.map(\.name).joined(separator: " · "))
-                ForEach(Self.saetze(T("clear.lead")), id: \.self) { Text($0) }
+                // Die Bitte steht in normaler Größe, Grund und Folge etwas kleiner.
+                Text(arten.map(\.name).joined(separator: " · ")).font(InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline))
+                ForEach(Array(Self.saetze(T("clear.lead")).enumerated()), id: \.offset) { index, satz in
+                    Text(satz).font(index == 0 ? InvFont.begrenzt(17, bis: 28) : InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline))
+                }
             }
-            .font(InvFont.text(16, relativeTo: .callout))
-            .padding(.leading, 17)
         }
         .foregroundStyle(Inv.ink)
         .multilineTextAlignment(.leading)

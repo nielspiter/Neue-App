@@ -6,45 +6,52 @@ import PhotoCore
 
 /// Teilt das erste Bild auf: Das Stück bekommt den ganzen Platz, den Kopf und die ersten Zeilen übrig lassen. Alles Weitere beginnt
 /// genau darunter, nichts steht halb verdeckt über dem Knopf.
-/// Reihenfolge der Teile: Messmuster der ersten Zeilen (unsichtbar, immer zugeklappt), Kopf, Stück, alle Zeilen. Dank des Messmusters
-/// bleibt das Stück gleich groß, wenn man eine Zeile aufklappt.
+/// Reihenfolge der Teile: Messmuster von Hinweis und ersten Zeilen (unsichtbar, immer zugeklappt), Kopf, Hinweis zur Behörde (oft leer),
+/// Stück, alle Zeilen. Dank des Messmusters bleibt das Stück gleich groß, wenn man etwas aufklappt.
 struct Brettaufteilung: Layout {
     /// Höhe des sichtbaren Ausschnitts.
     let ausschnitt: CGFloat
 
     /// Niedriger wird der Platz für Stück und Brett nie; dann rollt die Seite.
-    static let mindestens: CGFloat = 140
+    var unten: CGFloat = Brettaufteilung.mindestens
 
-    static func buehne(ausschnitt: CGFloat, kopf: CGFloat, zeilen: CGFloat) -> CGFloat {
+    static let mindestens: CGFloat = 140
+    /// In größter Schrift: lieber ein kleineres Stück, damit auch die Wahl des Zustands ins erste Bild passt.
+    static let mindestensGross: CGFloat = 110
+
+    static func buehne(ausschnitt: CGFloat, kopf: CGFloat, zeilen: CGFloat, mindestens: CGFloat = Brettaufteilung.mindestens) -> CGFloat {
         max(ausschnitt - kopf - zeilen, mindestens)
     }
 
-    private func hoehen(_ subviews: Subviews, _ breite: CGFloat) -> (kopf: CGFloat, buehne: CGFloat, zeilen: CGFloat) {
+    private func hoehen(_ subviews: Subviews, _ breite: CGFloat) -> (kopf: CGFloat, hinweis: CGFloat, buehne: CGFloat, zeilen: CGFloat) {
         let vorschlag = ProposedViewSize(width: breite, height: nil)
         let muster: CGFloat = subviews[0].sizeThatFits(vorschlag).height
         let kopf: CGFloat = subviews[1].sizeThatFits(vorschlag).height
-        let zeilen: CGFloat = subviews[3].sizeThatFits(vorschlag).height
-        return (kopf, Self.buehne(ausschnitt: ausschnitt, kopf: kopf, zeilen: muster), zeilen)
+        let hinweis: CGFloat = subviews[2].sizeThatFits(vorschlag).height
+        let zeilen: CGFloat = subviews[4].sizeThatFits(vorschlag).height
+        return (kopf, hinweis, Self.buehne(ausschnitt: ausschnitt, kopf: kopf, zeilen: muster, mindestens: unten), zeilen)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let breite: CGFloat = proposal.width ?? 320
-        guard subviews.count == 4 else { return CGSize(width: breite, height: 0) }
+        guard subviews.count == 5 else { return CGSize(width: breite, height: 0) }
         let teile = hoehen(subviews, breite)
-        return CGSize(width: breite, height: teile.kopf + teile.buehne + teile.zeilen)
+        return CGSize(width: breite, height: teile.kopf + teile.hinweis + teile.buehne + teile.zeilen)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 4 else { return }
+        guard subviews.count == 5 else { return }
         let teile = hoehen(subviews, bounds.width)
         let frei = ProposedViewSize(width: bounds.width, height: nil)
-        let buehneOben: CGFloat = bounds.minY + teile.kopf
+        let hinweisOben: CGFloat = bounds.minY + teile.kopf
+        let buehneOben: CGFloat = hinweisOben + teile.hinweis
         let zeilenOben: CGFloat = buehneOben + teile.buehne
         subviews[0].place(at: CGPoint(x: bounds.minX, y: zeilenOben), anchor: .topLeading, proposal: frei)
         subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading, proposal: frei)
-        subviews[2].place(at: CGPoint(x: bounds.minX, y: buehneOben), anchor: .topLeading,
+        subviews[2].place(at: CGPoint(x: bounds.minX, y: hinweisOben), anchor: .topLeading, proposal: frei)
+        subviews[3].place(at: CGPoint(x: bounds.minX, y: buehneOben), anchor: .topLeading,
                           proposal: ProposedViewSize(width: bounds.width, height: teile.buehne))
-        subviews[3].place(at: CGPoint(x: bounds.minX, y: zeilenOben), anchor: .topLeading, proposal: frei)
+        subviews[4].place(at: CGPoint(x: bounds.minX, y: zeilenOben), anchor: .topLeading, proposal: frei)
     }
 }
 
@@ -53,6 +60,8 @@ struct Brettkopf: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
+    /// Vor dem Verkauf ist etwas mit einer Behörde zu klären: Die Spanne tritt zurück, der Hinweis darunter geht vor.
+    var erstKlaeren = false
 
     private var unklar: Bool { Valuation.isValueUnclear(analysis) }
     private var stufen: [Brettstufe] { Valuation.stufen(analysis) }
@@ -64,7 +73,7 @@ struct Brettkopf: View {
                 zahl(Valuation.range(for: analysis, stage: stage))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(analysis.object.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                Text(analysis.object.title).font(InvFont.begrenzt(17, bis: 30, weight: .semibold)).foregroundStyle(Inv.ink)
                     .accessibilityAddTraits(.isHeader)
                 if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                 ZStack(alignment: .topLeading) {
@@ -80,13 +89,13 @@ struct Brettkopf: View {
     }
 
     private func zahl(_ wert: PriceEstimate) -> some View {
-        WertZahl(estimate: wert, size: Bildschirm.hoehe < 750 ? 52 : 66, color: unklar ? Inv.blue : Inv.ink)
+        WertZahl(estimate: wert, size: erstKlaeren ? 30 : Bildschirm.hoehe < 750 ? 52 : 66, color: unklar || erstKlaeren ? Inv.blue : Inv.ink)
     }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
     private func zeile(_ stage: String) -> some View {
         Text(Valuation.zustandszeile(analysis, stage: stage))
-            .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            .font(InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
     }
 }
 
@@ -96,6 +105,8 @@ struct Brettbuehne: View {
     let foto: StueckFoto
     let analysis: AntiqueAnalysis
     let stage: String
+    /// Die Spanne tritt zurück: nur der Umriss statt des satten Blaus.
+    var erstKlaeren = false
 
     /// Höher wird ein Stück auch auf dem größten iPhone nicht.
     static let hoechstens: CGFloat = 420
@@ -108,7 +119,7 @@ struct Brettbuehne: View {
     }
 
     private var teil: Preisteil? {
-        let art: Preisteil.Art = Valuation.isValueUnclear(analysis) ? .blass : .glas
+        let art: Preisteil.Art = erstKlaeren || Valuation.isValueUnclear(analysis) ? .blass : .glas
         return Preisskala.zustaende(analysis).teil(Valuation.range(for: analysis, stage: stage), art: art)
     }
 
@@ -133,31 +144,24 @@ extension Preisskala {
 }
 
 /// Unter dem Brett die Preisspanne: kleinster und größter Preis unter den Enden des Blaus, kleiner am Rand 0 und das Ende der Skala.
-/// Darunter, solange der Zustand vom Foto gewählt ist, „wie auf dem Foto“.
 struct Brettskala: View {
     /// Abstand der Zahlen zum Brett.
     static let luft: CGFloat = 8
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
+    var erstKlaeren = false
 
     var body: some View {
         let skala = Preisskala.zustaende(analysis)
-        let eigene: String = Valuation.conditionStage(analysis.condition)
         let wert: PriceEstimate = Valuation.range(for: analysis, stage: stage).normalized
-        let farbe: Color = Valuation.isValueUnclear(analysis) ? Inv.blue : Inv.ink
-        // Der Platz für das Wort bleibt auch leer frei: Darunter springt nichts.
-        let hatWort: Bool = Valuation.hasStages(analysis)
+        let farbe: Color = erstKlaeren || Valuation.isValueUnclear(analysis) ? Inv.blue : Inv.ink
         if let teil = skala.teil(wert) {
-            Spannenzeile(von: teil.von, bis: teil.bis, hatEnde: wert.high < skala.ende, hatNull: wert.low > 0, hatWort: hatWort) {
+            Spannenzeile(von: teil.von, bis: teil.bis, hatEnde: wert.high < skala.ende, hatNull: wert.low > 0) {
                 rand(0, skala.currency)
                 rand(skala.ende, skala.currency)
                 preis(wert.low, skala.currency, farbe)
                 preis(wert.high, skala.currency, farbe).opacity(wert.low < wert.high ? 1 : 0)
-                if hatWort {
-                    Text(T("vitrine.photo")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
-                        .opacity(stage == eigene ? 1 : 0)
-                }
             }
             .monospacedDigit()
             .overlay(alignment: .top) {
@@ -171,12 +175,12 @@ struct Brettskala: View {
     }
 
     private func rand(_ value: Double, _ currency: String) -> some View {
-        Text(Geld.format(value, currency: currency)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
+        Text(Geld.format(value, currency: currency)).font(InvFont.begrenzt(15, bis: 20, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
             .lineLimit(1).minimumScaleFactor(0.5)
     }
 
     private func preis(_ value: Double, _ currency: String, _ farbe: Color) -> some View {
-        Text(Geld.format(value, currency: currency)).font(InvFont.text(19, weight: .semibold)).foregroundStyle(farbe)
+        Text(Geld.format(value, currency: currency)).font(InvFont.begrenzt(19, bis: 26, weight: .semibold)).foregroundStyle(farbe)
             .lineLimit(1).minimumScaleFactor(0.5)
     }
 }
@@ -273,8 +277,25 @@ struct Spannenzeile: Layout {
     }
 }
 
+/// „Zustand“ über dem Schalter; solange der vom Foto gewählt ist, steht daneben „wie auf dem Foto“.
+struct Zustandstitel: View {
+    let wieFoto: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Text(T("result.condition")).font(InvFont.begrenzt(15, bis: 22, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                .accessibilityAddTraits(.isHeader)
+            // Der Platz bleibt auch leer frei: Darunter springt nichts. Vorgelesen wird es beim gewählten Zustand.
+            Text(T("vitrine.photo")).font(InvFont.begrenzt(15, bis: 22, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                .opacity(wieFoto ? 1 : 0).accessibilityHidden(true)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Zustand von schlecht nach gut als ein Schalter. Passen die Wörter nicht nebeneinander, werden sie kleiner, dann zweizeilig, zuletzt
-/// (und immer bei größter Schrift) steht jeder Zustand in einer eigenen Zeile. Kein Wort bricht im Wort.
+/// steht jeder Zustand in einer eigenen Zeile. Kein Wort bricht im Wort.
 struct Zustandsschalter: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -286,7 +307,13 @@ struct Zustandsschalter: View {
     @ViewBuilder
     var body: some View {
         if typeSize.isAccessibilitySize {
-            liste
+            // Auch in größter Schrift ein Schalter: Drei hohe Zeilen wären unten abgeschnitten.
+            ViewThatFits(in: .horizontal) {
+                reihe(22, zweizeilig: true, fest: true)
+                reihe(20, zweizeilig: true, fest: true)
+                reihe(18, zweizeilig: true, fest: true)
+                liste
+            }
         } else {
             ViewThatFits(in: .horizontal) {
                 reihe(15, zweizeilig: false)
@@ -301,12 +328,13 @@ struct Zustandsschalter: View {
         Stufenwahl(stufen: stufen, eigene: eigene, auswahl: $auswahl, untereinander: true)
     }
 
-    private func reihe(_ groesse: CGFloat, zweizeilig: Bool) -> some View {
+    /// - Parameter fest: Die Größe gilt, wie sie ist, und wächst nicht weiter mit.
+    private func reihe(_ groesse: CGFloat, zweizeilig: Bool, fest: Bool = false) -> some View {
         let gewaehlt: Int = stufen.firstIndex { $0.id == auswahl } ?? 0
         return Schalterreihe(gewaehlt: gewaehlt) {
             RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Inv.wahl)
                 .shadow(color: Inv.brettSchatten, radius: 2, y: 1)
-            ForEach(stufen) { knopf($0, groesse, zweizeilig: zweizeilig) }
+            ForEach(stufen) { knopf($0, groesse, zweizeilig: zweizeilig, fest: fest) }
         }
         .background(Inv.tint, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: auswahl)
@@ -318,15 +346,16 @@ struct Zustandsschalter: View {
         return String(titel[..<luecke]) + "\n" + String(titel[titel.index(after: luecke)...])
     }
 
-    private func knopf(_ stufe: Brettstufe, _ groesse: CGFloat, zweizeilig: Bool) -> some View {
+    private func knopf(_ stufe: Brettstufe, _ groesse: CGFloat, zweizeilig: Bool, fest: Bool) -> some View {
+        let hoechstens: CGFloat = fest ? groesse : 100
         let gewaehlt: Bool = stufe.id == auswahl
         let titel: String = zweizeilig ? Self.umbrochen(stufe.titel) : stufe.titel
         let vorgelesen: [String] = [stufe.titel, Money.span(stufe.wert), stufe.id == eigene ? T("vitrine.photo") : ""]
         return Button { waehle(stufe.id) } label: {
             ZStack {
                 // Fett ist breiter: Der Platz dafür ist immer frei, sonst rücken die Nachbarn beim Umschalten.
-                Text(titel).font(InvFont.text(groesse, relativeTo: .subheadline, weight: .semibold)).hidden()
-                Text(titel).font(InvFont.text(groesse, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
+                Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: .semibold)).hidden()
+                Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
                     .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
             }
             .multilineTextAlignment(.center)

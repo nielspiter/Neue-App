@@ -241,23 +241,25 @@ struct FindResultView: View {
     // MARK: Neue Gestaltung: Das Brett ist der Preis
 
     /// Im ersten Bild Spanne, Stück auf dem Brett, Schalter für den Zustand und Nachbau; der KI-Hinweis steht fest über dem Knopf.
-    /// Fehlendes Foto, Verkaufen und Gründe beginnen genau darunter. In größter Schrift stehen Knopf und Hinweis gleich unter dem Preis.
+    /// Ist vor dem Verkauf etwas mit einer Behörde zu klären, steht das gleich unter der dann kleinen, grauen Spanne.
+    /// Fehlendes Foto, Verkaufen und Gründe beginnen genau darunter. In größter Schrift ist die Reihenfolge dieselbe, das Stück kleiner.
     private var brettSeite: some View {
         GeometryReader { geo in
             let kante: CGFloat = gross || liestVor ? 0 : geo.frame(in: .global).maxY
             ScrollViewReader { proxy in
                 ScrollView {
-                    Group {
-                        if gross { grosseBrettSeite } else {
-                            Brettaufteilung(ausschnitt: geo.size.height) {
-                                ersteZeilen(muster: true, kante: 0).hidden().accessibilityHidden(true)
-                                Brettkopf(analysis: analysis, stage: stage)
-                                Brettbuehne(foto: StueckFoto(image: image), analysis: analysis, stage: stage).padding(.top, 8)
-                                VStack(alignment: .leading, spacing: 0) {
-                                    ersteZeilen(muster: false, kante: kante)
-                                    weitereZeilen(kante: kante)
-                                }
-                            }
+                    Brettaufteilung(ausschnitt: geo.size.height, unten: gross ? Brettaufteilung.mindestensGross : Brettaufteilung.mindestens) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            behoerdenHinweis(offen: false)
+                            ersteZeilen(muster: true, kante: 0)
+                        }
+                        .hidden().accessibilityHidden(true)
+                        Brettkopf(analysis: analysis, stage: stage, erstKlaeren: erstKlaeren)
+                        VStack(alignment: .leading, spacing: 0) { behoerdenHinweis(offen: gross) }.id("klaerung")
+                        Brettbuehne(foto: StueckFoto(image: image), analysis: analysis, stage: stage, erstKlaeren: erstKlaeren).padding(.top, 8)
+                        VStack(alignment: .leading, spacing: 0) {
+                            ersteZeilen(muster: false, kante: kante)
+                            weitereZeilen(kante: kante)
                         }
                     }
                     .padding(.horizontal, Inv.edge)
@@ -268,35 +270,27 @@ struct FindResultView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !gross {
-                KnopfLeiste(linie: false, auslauf: 10) {
-                    kiHinweis
-                    actions
-                }
+            KnopfLeiste(linie: false, auslauf: 10) {
+                kiHinweis
+                actions
             }
         }
     }
 
-    private var grosseBrettSeite: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Brettkopf(analysis: analysis, stage: stage)
-            actions.padding(.vertical, 12)
-            kiHinweis
-            if !gefunden.isEmpty {
-                KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: true, gegliedert: true).padding(.top, 12).id("klaerung")
-            }
-            Brettbuehne(foto: StueckFoto(image: image), analysis: analysis, stage: stage).frame(height: 200).padding(.top, 16)
-            skalaUndSchalter
-            if let bekannt { bekanntZeile(bekannt) }
-            nachbauZeile.padding(.top, 8)
-            weitereZeilen(kante: 0)
+    private var erstKlaeren: Bool { !klaerung.isEmpty }
+
+    /// Der Hinweis zur Behörde wird nie ausgeblendet. Aufgehoben steht dort nur noch klein, dass er aufgehoben ist.
+    @ViewBuilder
+    private func behoerdenHinweis(offen: Bool) -> some View {
+        if !gefunden.isEmpty {
+            KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: offen, gegliedert: true).padding(.top, 10)
         }
     }
 
     private var kiHinweis: some View {
         let satz: String = T("result.hint.short") + "."
         return Text(isDemo ? T("sample.word") + ". " + satz : satz)
-            .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            .font(InvFont.begrenzt(15, bis: 20, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -304,10 +298,12 @@ struct FindResultView: View {
     /// Den Schalter gibt es nur, wenn die Auswertung für jeden Zustand eine Spanne nennt.
     private var skalaUndSchalter: some View {
         let stufen: [Brettstufe] = Valuation.stufen(analysis)
-        return VStack(spacing: 10) {
-            Brettskala(analysis: analysis, stage: stage)
+        let eigene: String = Valuation.conditionStage(analysis.condition)
+        return VStack(spacing: 6) {
+            Brettskala(analysis: analysis, stage: stage, erstKlaeren: erstKlaeren)
             if stufen.count > 1 {
-                Zustandsschalter(stufen: stufen, eigene: Valuation.conditionStage(analysis.condition), auswahl: $stage)
+                Zustandstitel(wieFoto: stage == eigene)
+                Zustandsschalter(stufen: stufen, eigene: eigene, auswahl: $stage)
             }
         }
         .padding(.top, Brettskala.luft)
@@ -317,23 +313,18 @@ struct FindResultView: View {
     private func ersteZeilen(muster: Bool, kante: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             skalaUndSchalter
-            if !gefunden.isEmpty {
-                // Der Hinweis zur Behörde wird nie ausgeblendet, auch wenn er einmal nicht ganz ins erste Bild passt.
-                if muster {
-                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false, gegliedert: true).padding(.top, 12)
-                } else {
-                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false, gegliedert: true).padding(.top, 12).id("klaerung")
-                }
-            }
             if let bekannt { bekanntZeile(bekannt).nurGanz(bis: kante) }
             Group {
-                if muster {
+                if muster, gross {
+                    // In größter Schrift beginnt der Nachbau unter dem ersten Bild; der Platz gehört dem Stück.
+                    EmptyView()
+                } else if muster {
                     InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) { EmptyView() }
                 } else {
                     nachbauZeile.nurGanz(bis: kante)
                 }
             }
-            .padding(.top, klaerung.isEmpty ? 8 : 0)
+            .padding(.top, 8)
             // Platz für den weichen Auslauf über dem Knopf; aufgeklappt oder weitergerollt ist er nur etwas Luft.
             Color.clear.frame(height: 10)
         }

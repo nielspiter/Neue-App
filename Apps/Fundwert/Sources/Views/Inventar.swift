@@ -90,6 +90,11 @@ enum InvFont {
         .system(size: scaled(size, style), weight: weight)
     }
 
+    /// Wie `text`, aber höchstens `bis` groß: für Zeilen, die in größter Schrift zusammen auf eine Seite gehören.
+    static func begrenzt(_ size: CGFloat, bis: CGFloat, relativeTo style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
+        .system(size: min(scaled(size, style), bis), weight: weight)
+    }
+
     /// Schrift auf Knöpfen: wächst nur so weit, dass ein langes Wort noch in eine Zeile passt.
     static var knopf: Font { .system(size: min(scaled(17, .body), 27), weight: .semibold) }
 
