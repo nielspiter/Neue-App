@@ -200,7 +200,7 @@
 "quiz.rule" = "A regra";
 "quiz.scene.a11y" = "Cruzamento visto de cima: o seu carro é amarelo e vem de baixo.";
 "quiz.several" = "Pode haver várias corretas, %ld\U00A0pontos";
-"quiz.state.missed" = "Faltava";
+"quiz.state.missed" = "Não marcada";
 "quiz.state.right" = "Certo";
 "quiz.state.wrong" = "Escolha errada";
 "quiz.submit.msg" = "As %ld\U00A0perguntas estão respondidas. Depois já não pode alterar nada.";

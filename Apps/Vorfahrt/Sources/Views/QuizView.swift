@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Eine Frage: Kreuzung oder Schild randlos oben (nur wenn die Frage eines hat), Text, Antworten oder Zahlenfeld.
-/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen bleibt die Frage über dem Urteil stehen, bei Kreuzungen steht die Reihenfolge groß darüber. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
+/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen bleibt die Frage über dem Urteil stehen, bei Kreuzungen folgt darauf die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
 struct QuestionBody: View {
     let question: Question
     @Binding var selected: Set<Int>
@@ -62,46 +62,57 @@ struct QuestionBody: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityLabel(question.text)
                 .padding(.bottom, 4)
-            Text(T("quiz.\(Self.verdict(question, selected: selected, number: Self.parse(number)).rawValue)"))
-                .font(AppFont.number(30)).tracking(-0.7).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityAddTraits(.isHeader)
+            outcomeTitle(Self.verdict(question, selected: selected, number: Self.parse(number)), size: 26)
+        }
+    }
+
+    /// „Nicht ganz.“ mit demselben Zeichen und derselben Farbe wie an den Antworten.
+    private func outcomeTitle(_ result: Verdict, size: CGFloat) -> some View {
+        let state: AnswerRow.Outcome = Self.outcome(result)
+        let word: String = T("quiz.\(result.rawValue)")
+        let sign = Text(Image(systemName: AnswerBox.badge(state))).font(.system(size: size * 0.8, weight: .semibold))
+        return (sign + Text(" " + word).font(AppFont.head(size, relativeTo: .title2)))
+            .foregroundStyle(AnswerBox.color(state))
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityLabel(word)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    static func outcome(_ result: Verdict) -> AnswerRow.Outcome {
+        switch result {
+        case .right: .right
+        case .missed: .missed
+        case .wrongPick: .wrong
         }
     }
 
     // MARK: Auflösung einer Kreuzung
 
-    /// Die Antwort groß („Erst Grau, dann Blau, dann Sie.“), darunter Urteil und Frage, dann die Kreuzung mit Nummern und Namen.
+    /// Wie bei den anderen Fragen: erst die Frage, dann ob richtig oder falsch, dann die Lösung („Erst Grau, dann Blau, dann Sie.“),
+    /// darunter die Kreuzung mit Nummern und Namen.
     private func solved(_ scene: JunctionScene) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(Self.kept(question)).font(AppFont.text(16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .accessibilityLabel(question.text)
+                outcomeTitle(Self.verdict(question, selected: selected, number: nil), size: 22)
                 // Bei großer Schrift darf jedes Wort allein umbrechen, sonst wäre der letzte Teil breiter als die Seite.
                 Text(typeSize >= .xxLarge ? JunctionView.orderText(scene, sign: question.sign) : JunctionView.heading(scene, sign: question.sign))
-                    .font(AppFont.head(28)).tracking(-0.4)
+                    .font(AppFont.head(25)).tracking(-0.3)
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                outcomeLine
+                    .padding(.top, 2)
             }
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, 24).padding(.bottom, 12)
+            .padding(.horizontal, 24).padding(.bottom, 8)
             QuestionFigure(question: question, revealed: true, large: typeSize.isAccessibilitySize, solved: true)
             Group {
                 if let reasons = JunctionView.reasons(question) { carReasons(reasons) } else { answers }
             }
             .padding(.horizontal, 24).padding(.top, 12)
         }
-    }
-
-    /// „Nicht ganz. Wen müssen Sie durchfahren lassen?“
-    private var outcomeLine: some View {
-        let result = Self.verdict(question, selected: selected, number: nil)
-        let word: String = T("quiz.\(result.rawValue)")
-        let first = Text(word + " ").font(AppFont.text(17, weight: .semibold))
-            .foregroundColor(result == .right ? Palette.ok : Palette.bad)
-        let second = Text(Self.kept(question)).font(AppFont.text(16)).foregroundColor(Palette.ink)
-        return (first + second).accessibilityLabel(word + " " + question.text)
     }
 
     /// Je Auto ein Satz, in der Reihenfolge, in der gefahren wird. Falsch gewählte Antworten stehen darunter.
@@ -118,13 +129,15 @@ struct QuestionBody: View {
 
     private func reasonLine(_ name: String, answer i: Int) -> some View {
         let answer: Question.Answer = question.answers[i]
-        let chosen: Bool = selected.contains(i)
-        let state: String = T(answer.correct ? (chosen ? "quiz.state.right" : "quiz.state.missed") : "quiz.state.wrong")
+        let outcome: AnswerRow.Outcome = AnswerRow.outcome(chosen: selected.contains(i), correct: answer.correct)
+        let state: String = AnswerRow.word(outcome) ?? ""
+        let color: Color = AnswerBox.color(outcome)
         let who = Text(name + ": ").font(AppFont.text(16, weight: .semibold)).foregroundColor(Palette.ink)
-        let mark = Text(state + ". ").font(AppFont.text(16, weight: .semibold))
-            .foregroundColor(answer.correct && chosen ? Palette.ok : Palette.bad)
+        let sign = Text(Image(systemName: AnswerBox.badge(outcome))).font(.system(size: 15, weight: .semibold)).foregroundColor(color)
+        let mark = Text(" " + state + ". ").font(AppFont.text(16, weight: .semibold)).foregroundColor(color)
         let because = Text(answer.why ?? "").font(AppFont.text(16)).foregroundColor(Palette.ink)
-        return (who + mark + because)
+        return (who + sign + mark + because)
+            .accessibilityLabel(name + ": " + state + ". " + (answer.why ?? ""))
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,7 +222,8 @@ struct QuestionFigure: View {
 }
 
 /// Eine Antwort mit Kästchen, nur Haarlinien, keine Kästen. Nach dem Prüfen gibt es vier Zustände, jeder mit einem Wort:
-/// gewählt und richtig (gefüllt, weißer Haken), übersehen (Haken in Tinte, nicht gefüllt, denn es war nicht angekreuzt), falsch gewählt (rotes Kreuz), sonst zurückhaltend.
+/// richtig gewählt (grün gefüllt, Haken), übersehen (gelbbrauner Rahmen mit Ausrufezeichen, denn es war nicht angekreuzt), falsch gewählt
+/// (rot gefüllt, Kreuz), sonst zurückhaltend. Zeichen, Wort und Farbe sind auf jedem Schirm dieselben.
 struct AnswerRow: View {
     enum Outcome: Equatable { case right, missed, wrong, neutral }
 
@@ -229,7 +243,9 @@ struct AnswerRow: View {
 
     private var outcome: Outcome? { correct.map { Self.outcome(chosen: chosen, correct: $0) } }
 
-    private var note: String? {
+    private var note: String? { Self.word(outcome) }
+
+    static func word(_ outcome: Outcome?) -> String? {
         switch outcome {
         case .right: T("quiz.state.right")
         case .missed: T("quiz.state.missed")
@@ -243,7 +259,7 @@ struct AnswerRow: View {
         let because = why.map { Text($0).font(AppFont.text(16)).foregroundColor(Palette.reading) }
         guard let note else { return because }
         let word = Text(note + (because == nil ? "" : ". ")).font(AppFont.text(16, weight: .semibold))
-            .foregroundColor(outcome == .wrong ? Palette.bad : Palette.ink)
+            .foregroundColor(AnswerBox.color(outcome ?? .neutral))
         if let because { return word + because }
         return word
     }
@@ -280,10 +296,10 @@ struct AnswerBox: View {
         let s = min(side, 30)
         let shape = RoundedRectangle(cornerRadius: s * 0.3)
         ZStack {
-            if let fill { shape.fill(fill) } else { shape.strokeBorder(edge, lineWidth: outcome == .missed ? 2 : 1.6) }
+            if let fill { shape.fill(fill) } else { shape.strokeBorder(edge, lineWidth: outcome == .missed ? 2.2 : 1.6) }
             if let symbol = Self.symbol(outcome, chosen: chosen) {
                 Image(systemName: symbol).font(.system(size: s * 0.5, weight: .bold))
-                    .foregroundStyle(outcome == .wrong ? Palette.bad : outcome == .missed ? Palette.ink : Palette.onAccent)
+                    .foregroundStyle(outcome == .missed ? Palette.warn : Palette.onAccent)
             }
         }
         .frame(width: s, height: s)
@@ -291,26 +307,41 @@ struct AnswerBox: View {
         .accessibilityHidden(true)
     }
 
-    private var edge: Color {
-        switch outcome {
-        case .wrong: Palette.bad
-        case .missed: Palette.ink
-        case .right, .neutral, nil: Palette.outline
-        }
-    }
+    private var edge: Color { outcome == .missed ? Palette.warn : Palette.outline }
 
     private var fill: Color? {
         switch outcome {
-        case .right: Palette.accent
-        case .missed, .wrong, .neutral: nil
+        case .right: Palette.ok
+        case .wrong: Palette.bad
+        case .missed, .neutral: nil
         case nil: chosen ? Palette.accent : nil
         }
     }
 
-    /// Nach dem Prüfen trägt jede richtige Antwort einen Haken, auch die übersehene.
+    static func color(_ outcome: AnswerRow.Outcome) -> Color {
+        switch outcome {
+        case .right: Palette.ok
+        case .missed: Palette.warn
+        case .wrong: Palette.bad
+        case .neutral: Palette.ink
+        }
+    }
+
+    /// Dasselbe Kästchen als Zeichen im Text.
+    static func badge(_ outcome: AnswerRow.Outcome) -> String {
+        switch outcome {
+        case .right: "checkmark.square.fill"
+        case .missed: "exclamationmark.square"
+        case .wrong: "xmark.square.fill"
+        case .neutral: "square"
+        }
+    }
+
+    /// Jeder Zustand hat sein eigenes Zeichen.
     static func symbol(_ outcome: AnswerRow.Outcome?, chosen: Bool) -> String? {
         switch outcome {
-        case .right, .missed: "checkmark"
+        case .right: "checkmark"
+        case .missed: "exclamationmark"
         case .wrong: "xmark"
         case .neutral: nil
         case nil: chosen ? "checkmark" : nil

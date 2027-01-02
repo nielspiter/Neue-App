@@ -583,7 +583,18 @@ struct ExamResultView: View {
 /// Eine falsche Frage mit Thema und Fehlerpunkten; Antippen zeigt, was angekreuzt war, was richtig ist, Zeichen und Begründung.
 struct MistakeRow: View {
     enum Kind: Equatable { case wrong, right, missed }
-    struct Line: Equatable { let text: String; let kind: Kind }
+    struct Line: Equatable {
+        let text: String
+        let kind: Kind
+        /// Zeichen und Farbe wie in der Übung.
+        var outcome: AnswerRow.Outcome {
+            switch kind {
+            case .wrong: .wrong
+            case .right: .right
+            case .missed: .missed
+            }
+        }
+    }
 
     let question: Question
     let answer: ExamAnswer
@@ -613,13 +624,13 @@ struct MistakeRow: View {
 
     private func line(_ l: Line) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: l.kind == .wrong ? "xmark" : "checkmark").font(.system(size: 13, weight: .bold))
-                .foregroundStyle(l.kind == .wrong ? Palette.bad : Palette.ink).frame(width: 18)
+            Image(systemName: AnswerBox.symbol(l.outcome, chosen: true) ?? "checkmark").font(.system(size: 13, weight: .bold))
+                .foregroundStyle(AnswerBox.color(l.outcome)).frame(width: 18)
                 .accessibilityLabel(l.kind == .wrong ? T("result.own") : T("result.solution"))
             VStack(alignment: .leading, spacing: 0) {
                 Text(l.text).font(AppFont.body).foregroundStyle(l.kind == .wrong ? Palette.muted : Palette.ink)
                 if l.kind == .missed {
-                    Text(T("quiz.state.missed")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    Text(T("quiz.state.missed")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.warn)
                 }
             }
         }

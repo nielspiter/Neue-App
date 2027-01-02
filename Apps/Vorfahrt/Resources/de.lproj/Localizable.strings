@@ -200,7 +200,7 @@
 "quiz.rule" = "Regel dazu";
 "quiz.scene.a11y" = "Kreuzung von oben: Ihr Auto ist gelb und kommt von unten.";
 "quiz.several" = "Mehrere Antworten möglich, %ld\U00A0Punkte";
-"quiz.state.missed" = "Fehlte";
+"quiz.state.missed" = "Übersehen";
 "quiz.state.right" = "Richtig";
 "quiz.state.wrong" = "Falsch gewählt";
 "quiz.submit.msg" = "Alle %ld\U00A0Fragen sind beantwortet. Danach können Sie nichts mehr ändern.";

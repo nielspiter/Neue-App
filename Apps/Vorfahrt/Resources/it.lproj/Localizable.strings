@@ -200,7 +200,7 @@
 "quiz.rule" = "La regola";
 "quiz.scene.a11y" = "Incrocio dall’alto: la tua auto è gialla e arriva dal basso.";
 "quiz.several" = "Più risposte possibili, %ld\U00A0punti";
-"quiz.state.missed" = "Mancava";
+"quiz.state.missed" = "Non scelta";
 "quiz.state.right" = "Giusto";
 "quiz.state.wrong" = "Scelta sbagliata";
 "quiz.submit.msg" = "Hai risposto a tutte le %ld\U00A0domande. Dopo non potrai più cambiare nulla.";

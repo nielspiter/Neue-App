@@ -1445,14 +1445,26 @@ final class VorfahrtTests: XCTestCase {
         for lang in ContentLang.codes { XCTAssertFalse(ContentHint.isOpen(seen: false, app: lang)) }
     }
 
-    /// E3: Jede richtige Antwort trägt nach dem Prüfen einen Haken, auch die übersehene; nur falsch Gewähltes ein Kreuz.
-    @MainActor func testEveryRightAnswerHasACheck() {
+    /// Nach dem Prüfen hat jeder Zustand sein eigenes Zeichen, Wort und seine Farbe: richtig, übersehen, falsch gewählt.
+    @MainActor func testEveryStateHasItsOwnSign() {
         XCTAssertEqual(AnswerBox.symbol(.right, chosen: true), "checkmark")
-        XCTAssertEqual(AnswerBox.symbol(.missed, chosen: false), "checkmark")
+        XCTAssertEqual(AnswerBox.symbol(.missed, chosen: false), "exclamationmark")
         XCTAssertEqual(AnswerBox.symbol(.wrong, chosen: true), "xmark")
         XCTAssertNil(AnswerBox.symbol(.neutral, chosen: false))
         XCTAssertNil(AnswerBox.symbol(nil, chosen: false))
-        inEveryLanguage { if $0 == "de" { XCTAssertEqual(T("quiz.state.missed"), "Fehlte") } }
+        let states: [AnswerRow.Outcome] = [.right, .missed, .wrong]
+        XCTAssertEqual(Set(states.map { AnswerBox.badge($0) }).count, 3)
+        XCTAssertEqual(Set(states.map { AnswerBox.color($0) }).count, 3)
+        XCTAssertNil(AnswerRow.word(.neutral))
+        inEveryLanguage { code in
+            let words: [String] = states.compactMap { AnswerRow.word($0) }
+            XCTAssertEqual(Set(words).count, 3, code)
+            if code == "de" { XCTAssertEqual(words, ["Richtig", "Übersehen", "Falsch gewählt"]) }
+        }
+        // Das Urteil über der Lösung trägt dasselbe Zeichen wie die Antworten.
+        XCTAssertEqual(QuestionBody.outcome(.right), .right)
+        XCTAssertEqual(QuestionBody.outcome(.missed), .missed)
+        XCTAssertEqual(QuestionBody.outcome(.wrongPick), .wrong)
     }
 
     /// E3: Nach dem Prüfen steht die Frage noch da, bei jeder Frage; das Bild einer Kreuzung behält seine Größe.
