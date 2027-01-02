@@ -650,5 +650,6 @@
 "food.call.edit" = "Gegevens wijzigen";
 "result.until" = "Tot de afspraak";
 "result.warning.any" = "Direct naar de dierenarts als een hiervan klopt";
+"result.warning.go" = "Ga direct als een hiervan klopt";
 "result.photoOnly" = "Inschatting op basis van een foto, geen diagnose.";
 "result.photoOnly.told" = "Inschatting op basis van de foto en je antwoorden, geen diagnose.";

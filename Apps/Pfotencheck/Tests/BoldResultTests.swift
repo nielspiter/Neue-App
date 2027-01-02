@@ -1,9 +1,10 @@
 import CoreGraphics
 import PhotoCore
+import SwiftUI
 import XCTest
 @testable import Pfotencheck
 
-/// Neue Gestaltung des Ergebnisses: Skala auf dem Ring und Aufteilung der ersten Seite.
+/// Neue Gestaltung des Ergebnisses: Leiste der Stufen, Blatt über dem Foto und Aufteilung der ersten Seite.
 @MainActor
 final class BoldResultTests: XCTestCase {
     private func sizes(_ widths: [CGFloat], height: CGFloat = 18) -> [CGSize] { widths.map { CGSize(width: $0, height: height) } }
@@ -15,49 +16,76 @@ final class BoldResultTests: XCTestCase {
         XCTAssertEqual(UrgencyScale.levels, UrgencyScale.levels.sorted())
     }
 
-    /// Die Wörter aller Stufen bleiben auf der Seite, unter dem Bogen und getrennt.
-    func testLabelsStayApartAndBelowTheArc() {
-        for width in [CGFloat(375), 420] {
+    /// Die Wörter aller Stufen bleiben auf dem Blatt, unter ihrem Abschnitt und getrennt.
+    func testLabelsStayApartAndUnderTheirPart() {
+        for width in [CGFloat(335), 380] {
             for current in 0...3 {
-                let labels = UrgencyScale.labels(width: width, current: current, sizes: sizes([78, 62, 40, 80]))
+                let labels = UrgencyScale.labels(width: width, current: current, sizes: sizes([79, 62, 40, 70]))
                 XCTAssertEqual(labels.count, 4)
                 for label in labels {
-                    XCTAssertGreaterThanOrEqual(label.frame.minX, 12)
-                    XCTAssertLessThanOrEqual(label.frame.maxX, width - 12)
-                    let radius: CGFloat = LensArc.radius(width: width)
-                    for x in stride(from: label.frame.minX, through: label.frame.maxX, by: 4) {
-                        let arc: CGFloat = -LensArc.inset - UrgencyScale.rise(x - width / 2, radius: radius)
-                        XCTAssertGreaterThan(label.frame.minY, arc + 3, "liegt auf dem Bogen")
-                    }
+                    XCTAssertGreaterThanOrEqual(label.frame.minX, 0)
+                    XCTAssertLessThanOrEqual(label.frame.maxX, width)
+                    XCTAssertEqual(label.frame.midX, UrgencyScale.middle(label.id, width: width), accuracy: 1)
+                    XCTAssertEqual(label.isCurrent, label.id == current)
                 }
             }
         }
     }
 
-    /// Die gültige Stufe steht immer da, nie ein Wort unter 14 Punkt; auf Deutsch stehen auf jedem iPhone alle vier groß da.
+    /// Die gültige Stufe steht immer da, nie ein Wort unter 14 Punkt; auf Deutsch stehen auf jedem iPhone alle vier da.
     func testAllFourWordsAreReadable() {
         let before = UserDefaults.standard.string(forKey: AppLang.key)
         defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
         for code in AppLang.codes {
             UserDefaults.standard.set(code, forKey: AppLang.key)
-            for width in [CGFloat(375), 420] {
+            for width in [CGFloat(335), 380] {
                 for current in 0...3 {
-                    let fit = ScaleLabels.fit(UrgencyScale.levels.map(\.short), current: current, width: width)
+                    let fit = ScaleBar.fit(UrgencyScale.levels.map(\.short), current: current, width: width)
                     XCTAssertTrue(fit.labels.contains { $0.id == current }, "\(code), \(width), Stufe \(current)")
                     XCTAssertGreaterThanOrEqual(fit.small, 14, "\(code), \(width)")
-                    guard code == "de" else { continue }
-                    XCTAssertEqual(fit.labels.count, 4, "\(width), Stufe \(current)")
-                    if current > 0 { XCTAssertEqual(fit.small, 16, "\(width), Stufe \(current)") }
+                    if code == "de" { XCTAssertEqual(fit.labels.count, 4, "\(width), Stufe \(current)") }
                 }
             }
         }
     }
 
     func testOnlyTheCurrentWordWhenTheyWouldTouch() {
-        let labels = UrgencyScale.labels(width: 375, current: 3, sizes: sizes([170, 90, 80, 220], height: 40))
+        let labels = UrgencyScale.labels(width: 335, current: 3, sizes: sizes([170, 90, 80, 220], height: 40))
         XCTAssertEqual(labels.map(\.id), [3])
-        XCTAssertLessThanOrEqual(labels[0].frame.maxX, 363)
-        XCTAssertGreaterThan(UrgencyScale.height(labels), 0)
+        XCTAssertLessThanOrEqual(labels[0].frame.maxX, 335)
+    }
+
+    /// Vor der ersten Messung ist die Breite 0; daraus wird keine negative Lage.
+    func testEmptyWidthIsHarmless() {
+        XCTAssertGreaterThanOrEqual(UrgencyScale.middle(0, width: 0), 0)
+        XCTAssertEqual(ResultSheet.anchor(clock: 0, height: 0), .top)
+        XCTAssertEqual(ResultSheet.anchor(clock: 59, height: 60), .top)
+    }
+
+    /// Die Uhr wird wieder dunkel, sobald das Blatt sie erreicht; der Schließen-Knopf etwas früher.
+    func testClockFollowsTheSheet() {
+        XCTAssertEqual(ResultSheet.reach(top: 300, clock: 59), ResultSheet.Reach(clock: true, close: true))
+        XCTAssertEqual(ResultSheet.reach(top: 80, clock: 59), ResultSheet.Reach(clock: true, close: false))
+        XCTAssertEqual(ResultSheet.reach(top: 59, clock: 59), ResultSheet.Reach(clock: false, close: false))
+    }
+
+    /// Auf dem kleinsten Foto liegt der Schließen-Knopf (8 Punkt unter der Uhr, 44 hoch) ganz über dem Blatt.
+    func testCloseButtonFitsOnTheSmallestPhoto() {
+        for clock in [CGFloat(20), 50, 68] { XCTAssertGreaterThan(ResultSheet.least(clock: clock), clock + 52) }
+    }
+
+    /// Die Marke landet genau unter der Uhr: Lage im Ausschnitt minus Lage in der 1 Punkt hohen Marke.
+    func testJumpStopsBelowTheClock() {
+        let anchor = ResultSheet.anchor(clock: 59, height: 700)
+        XCTAssertEqual(anchor.y * 700 - anchor.y * 1, 59, accuracy: 0.01)
+    }
+
+    /// iPhone SE, Deutsch, unsichere Einschätzung: Skala, Aussage, Befund und alle Zeichen passen neben das kleinste Foto.
+    func testSmallPhoneShowsAllWarnings() {
+        let plan = PictureFirst.plan([58, 76, 97, 90, 62], viewport: 527, least: ResultSheet.least(clock: 20), most: 394, fills: true)
+        XCTAssertEqual(plan.picture, 124)
+        XCTAssertEqual(plan.total, 527)
+        XCTAssertLessThanOrEqual((plan.tops.last ?? 0) + 62, 527 - PictureFirst.edge)
     }
 
     /// Passt alles, füllt das Bild den Rest; Zeilen, die nicht passen, beginnen unter dem Ausschnitt.

@@ -59,7 +59,7 @@ gefressen-unbekannt-neu -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText u
 gefressen-unbekannt-neu-gross -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gefressen-unbekannt-neu-pl -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language pl -lookVariant bold
 
-# Runde 21: Ergebnis mit der Skala auf dem Ring (neue Gestaltung).
+# Ergebnis mit Foto bis unter die Uhr und gerader Leiste der Stufen (neue Gestaltung).
 ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -app.language de -lookVariant bold
 ergebnis-ruhig-neu -shotStage 2 -seedDemo YES -shotScan YES -shotResult calm -app.language de -lookVariant bold
 ergebnis-viel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotResult many -app.language de -lookVariant bold

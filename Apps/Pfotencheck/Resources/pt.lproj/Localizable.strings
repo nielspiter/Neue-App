@@ -650,5 +650,6 @@
 "food.call.edit" = "Alterar dados";
 "result.until" = "Até à consulta";
 "result.warning.any" = "Ao veterinário imediatamente se notar um destes sinais";
+"result.warning.go" = "Vá de imediato se notar um destes sinais";
 "result.photoOnly" = "Estimativa a partir de uma fotografia, não um diagnóstico.";
 "result.photoOnly.told" = "Estimativa a partir da fotografia e das suas respostas, não um diagnóstico.";

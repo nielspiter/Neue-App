@@ -650,5 +650,6 @@
 "food.call.edit" = "Modifica dati";
 "result.until" = "Fino alla visita";
 "result.warning.any" = "Subito dal veterinario se noti uno di questi segni";
+"result.warning.go" = "Vai subito se noti uno di questi segni";
 "result.photoOnly" = "Stima da una foto, non una diagnosi.";
 "result.photoOnly.told" = "Stima dalla foto e dalle tue risposte, non una diagnosi.";

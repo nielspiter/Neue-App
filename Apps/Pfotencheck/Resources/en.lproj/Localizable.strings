@@ -650,5 +650,6 @@
 "food.call.edit" = "Edit details";
 "result.until" = "Until the appointment";
 "result.warning.any" = "See a vet immediately if any of these apply";
+"result.warning.go" = "Go right away if any of these apply";
 "result.photoOnly" = "An estimate from a photo, not a diagnosis.";
 "result.photoOnly.told" = "An estimate from the photo and your answers, not a diagnosis.";

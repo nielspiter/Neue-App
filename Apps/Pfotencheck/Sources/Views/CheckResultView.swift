@@ -30,6 +30,12 @@ struct CheckResultView: View {
     @State private var notSaved = false
     @State private var isGrown = false
     @State private var showPhoto = false
+    /// Neue Gestaltung: Was liegt noch auf dem Foto?
+    @State private var reach = ResultSheet.Reach()
+    /// Neue Gestaltung: Marke, zu der gerollt werden soll.
+    @State private var jump: String?
+    /// Überschrift der neuen Gestaltung, damit „In den nächsten Tagen“ auch auf 375 Punkt in eine Zeile passt.
+    @ScaledMetric(relativeTo: .largeTitle) private var boldTitleSize: CGFloat = 31
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var species: Species { pet?.species ?? Species(raw: analysis.speciesSeen) }
@@ -46,7 +52,20 @@ struct CheckResultView: View {
         Group {
             if analysis.isUsable, isBold {
                 boldContent
-            } else if analysis.isUsable {
+            } else {
+                plainPage
+            }
+        }
+        .fullScreenCover(isPresented: $showPhoto) { WholePhoto(image: images[0]) { showPhoto = false } }
+        .saveAlert($notSaved)
+        // Ein unklares Foto landet nur auf Wunsch in der Akte, sonst sofort, damit nichts verloren geht.
+        .onAppear { if !isPoor { save() } }
+    }
+
+    /// Seiten mit gewöhnlicher Uhr.
+    private var plainPage: some View {
+        Group {
+            if analysis.isUsable {
                 content
             } else if isBold {
                 noAnimal
@@ -58,10 +77,6 @@ struct CheckResultView: View {
         .overlay(alignment: .topLeading) {
             CloseButton { onDone(false) }.padding(.leading, 24).padding(.top, 8)
         }
-        .fullScreenCover(isPresented: $showPhoto) { WholePhoto(image: images[0]) { showPhoto = false } }
-        .saveAlert($notSaved)
-        // Ein unklares Foto landet nur auf Wunsch in der Akte, sonst sofort, damit nichts verloren geht.
-        .onAppear { if !isPoor { save() } }
     }
 
     /// Neue Gestaltung von „Kein Tier erkannt“.
@@ -154,60 +169,101 @@ struct CheckResultView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Der Ring um die Stelle ist die Skala; darunter Stufe, Befund und die Zeichen für den Notfall, der Rest eine Bewegung tiefer.
+    /// Foto bis unter die Uhr, darüber das Blatt: Stufe, Aussage, Befund und die Zeichen für den Notfall, der Rest eine Bewegung tiefer.
     private var boldContent: some View {
         GeometryReader { geo in
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        boldFirstPage(size: geo.size) {
-                            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("until", anchor: .top) }
-                        }
-                        boldRest {
-                            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("more", anchor: .top) }
-                        }
-                        .padding(.horizontal, 24)
-                    }
-                    .padding(.bottom, 24)
+            boldScroll(size: geo.size, clock: geo.safeAreaInsets.top)
+        }
+        .resultBar { boldActions }
+        .background(Palette.page.ignoresSafeArea())
+        // Ist das Foto weggerollt, liegt unter der Uhr wieder eine feste Fläche.
+        .overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Palette.page, ignoresSafeAreaEdges: .top)
+                .opacity(reach.clock ? 0 : 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .overlay(alignment: .topLeading) { boldClose.padding(.leading, 16).padding(.top, 8) }
+        .clockTone(reach.clock && !showPhoto ? .light : .system)
+    }
+
+    @ViewBuilder
+    private var boldClose: some View {
+        if reach.close { PhotoCloseButton { onDone(false) } } else { CloseButton { onDone(false) } }
+    }
+
+    private func boldScroll(size: CGSize, clock: CGFloat) -> some View {
+        let page = CGSize(width: size.width, height: size.height + clock)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    boldFirstPage(page: page, clock: clock)
+                    boldRest.padding(.horizontal, ResultSheet.side)
                 }
+                .padding(.bottom, 24)
+            }
+            .coordinateSpace(.named(ResultSheet.space))
+            .ignoresSafeArea(.container, edges: .top)
+            .onChange(of: jump) { _, target in
+                guard let target else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                    proxy.scrollTo(target, anchor: ResultSheet.anchor(clock: clock, height: page.height))
+                }
+                jump = nil
             }
         }
-        .bottomAction { actions }
+    }
+
+    /// Unsichtbare Marke am Anfang eines Abschnitts.
+    private func mark(_ name: String) -> some View {
+        Color.clear.frame(height: 1).accessibilityHidden(true).id(name)
     }
 
     /// „Bis zum Termin“ gibt es nur, wenn ein Termin geraten ist. Der Rat steht dann dort zuerst; sonst steht er schon auf der ersten Seite.
     static func hasUntilRow(_ level: Urgency, warnings: Int) -> Bool { (level == .soon || level == .today) && warnings > 0 }
     private var hasUntilRow: Bool { Self.hasUntilRow(level, warnings: analysis.warningSigns.count) }
 
-    private func boldFirstPage(size: CGSize, onUntil: @escaping () -> Void) -> some View {
-        let isShort: Bool = size.height < 600
-        let least: CGFloat = isLarge ? 130 : min(size.width * 0.5, size.height * 0.29)
+    /// Der hellrote Kasten: die Zeichen der Auswertung, ohne Befund dazu immer die festen Zeichen zum Anrufen. Bei „Sofort“ sagt er nichts
+    /// Neues, dort steht an seiner Stelle der Anruf.
+    private var alarms: [String] {
+        guard level != .emergency else { return [] }
+        let signs: [String] = analysis.warningSigns.map(\.sentence)
+        return level <= .noted ? signs + [T("result.callIf")] : signs
+    }
+
+    /// `page`: sichtbare Fläche vom oberen Bildschirmrand bis zum Fuß.
+    private func boldFirstPage(page: CGSize, clock: CGFloat) -> some View {
+        let isShort: Bool = page.height - clock < 560
         let gap: CGFloat = isShort ? 10 : 16
-        return PictureFirst(viewport: size.height, least: least, most: size.width * 0.9, fills: !isLarge) {
-            ScalePicture(image: images[0], level: level) { showPhoto = true }
-            if let current = UrgencyScale.index(level) {
-                ScaleLabels(current: current, width: size.width).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            }
+        let rows: [String] = alarms
+        return PictureFirst(viewport: page.height, least: ResultSheet.least(clock: clock), most: page.width * 1.05, fills: !isLarge) {
+            ResultPhoto(image: images[0], clock: clock) { showPhoto = true }
+                .onGeometryChange(for: ResultSheet.Reach.self) { geo in
+                    let bottom: CGFloat = geo.frame(in: .named(ResultSheet.space)).maxY
+                    return ResultSheet.reach(top: bottom - ResultSheet.corner, clock: clock)
+                } action: { reach = $0 }
+            UnevenRoundedRectangle(topLeadingRadius: ResultSheet.corner, topTrailingRadius: ResultSheet.corner, style: .continuous)
+                .fill(Palette.page)
+                .accessibilityHidden(true)
             Group {
-                boldTitle(isShort: isShort).resultBlock(top: isShort ? 6 : 10)
+                ScaleBar(level: level, width: page.width - ResultSheet.side * 2).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .resultBlock(top: isShort ? 18 : 22)
+                boldTitle(isShort: isShort).resultBlock(top: isShort ? 8 : 12)
                 boldFinding.resultBlock(top: isShort ? 5 : 8)
                 if level == .emergency { EmergencyActions().resultBlock(top: gap) }
-                if isPoor { poorPhoto.resultBlock(top: gap) }
             }
-            ForEach(Array(analysis.warningSigns.enumerated()), id: \.offset) { index, sign in
-                boldWarning(sign.sentence, isFirst: index == 0).resultBlock(top: index == 0 ? gap + (isShort ? 4 : 6) : 4)
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                boldAlarm(row, index: index, count: rows.count).resultBlock(top: index == 0 ? gap : 0)
             }
-            // Ohne Befund stehen die Zeichen zum Anrufen immer da, auch wenn die KI keine nennt.
-            if level <= .noted { boldText(T("result.callIf")).resultBlock(top: gap) }
+            // Gleich über „Neues Foto machen“; die Zeichen für den Notfall gehen vor.
+            if isPoor { poorPhoto.resultBlock(top: gap) }
             if !hasUntilRow {
                 TextSection(title: T(level == .watch ? "result.care" : "result.now")) { boldText(Triage.advice(level, analysis: analysis)) }
                     .resultBlock(top: gap)
             }
             if isLarge, level == .noted { callButton.buttonStyle(.secondary).resultBlock(top: gap) }
-            Text(T(isRaised ? "result.photoOnly.told" : "result.photoOnly")).font(AppFont.small).foregroundStyle(Palette.muted)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .resultBlock(top: isShort ? 6 : 10)
-            if hasUntilRow { untilRow(onUntil).resultBlock(top: isShort ? 0 : 2) }
+            // Bei sehr großer Schrift hätte der Fuß dafür keinen Platz.
+            if isLarge, hasUntilRow { untilRow.resultBlock(top: gap) }
         }
     }
 
@@ -219,16 +275,12 @@ struct CheckResultView: View {
             .wholeWords(text)
     }
 
+    /// Tier, Alter und Stelle stehen weiter unten bei „Das ist zu sehen“.
     private func boldTitle(isShort: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            // Mit Skala stehen Tier, Alter und Stelle weiter unten bei „Das ist zu sehen“.
-            if UrgencyScale.index(level) == nil {
-                Text(caption).font(AppFont.small).foregroundStyle(Palette.muted).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            }
-            Text(level.title).font(AppFont.text(isShort || isLarge ? .title : .largeTitle, .semibold)).foregroundStyle(Palette.ink)
-                .wholeWords(level.title, isTitle: true)
-                .accessibilityAddTraits(.isHeader)
-        }
+        let font: Font = isShort || isLarge ? AppFont.title : .system(size: boldTitleSize, weight: .semibold)
+        return Text(level.title).font(font).foregroundStyle(Palette.ink)
+            .wholeWords(level.title, isTitle: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var boldFinding: some View {
@@ -247,26 +299,31 @@ struct CheckResultView: View {
         }
     }
 
-    /// Eigener Absatz mit roter Überschrift, damit die Warnung nicht im Text untergeht; bei „Sofort“ ist schon der Anruf rot. Jedes Zeichen steht in eigener Zeile, die
-    /// Überschrift nie ohne das erste.
-    @ViewBuilder
-    private func boldWarning(_ sign: String, isFirst: Bool) -> some View {
-        if isFirst {
-            let title: String = T(analysis.warningSigns.count > 1 ? "result.warning.any" : "result.warning")
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(AppFont.strong).foregroundStyle(level == .emergency ? Palette.ink : Palette.alarm)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .wholeWords(title)
-                    .accessibilityAddTraits(.isHeader)
-                boldText(sign)
+    /// Ein Satz im hellroten Kasten, jeder in eigener Zeile; die Überschrift steht nie ohne den ersten.
+    private func boldAlarm(_ text: String, index: Int, count: Int) -> some View {
+        AlarmPiece(isFirst: index == 0, isLast: index == count - 1) {
+            VStack(alignment: .leading, spacing: 3) {
+                if index == 0, let title = alarmTitle {
+                    Text(title).font(AppFont.strong).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .wholeWords(title)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                boldText(text)
             }
-        } else {
-            boldText(sign)
         }
     }
 
-    private func untilRow(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    /// „Sofort hin“ nur, wenn der Tierarzt schon in der großen Aussage steht.
+    private var alarmTitle: String? {
+        let count: Int = analysis.warningSigns.count
+        if count == 0 { return nil }
+        if count == 1 { return T("result.warning") }
+        return T(level >= .soon ? "result.warning.go" : "result.warning.any")
+    }
+
+    private var untilRow: some View {
+        Button { jump = "until" } label: {
             HStack(spacing: 10) {
                 Text(T("result.until")).font(AppFont.strong).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
@@ -281,30 +338,62 @@ struct CheckResultView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func boldRest(onMore: @escaping () -> Void) -> some View {
+    /// Hauptknopf, Zweitaktionen und „keine Diagnose“: immer zu sehen.
+    @ViewBuilder
+    private var boldActions: some View {
+        if isPoor {
+            Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
+            links(T("result.poor.keep"))
+        } else if level == .noted {
+            Button(T("result.finish")) { onDone(false) }.buttonStyle(.primary)
+            // Bei sehr großer Schrift steht der Anruf gleich unter dem Satz.
+            if !isLarge { callButton.buttonStyle(.secondary).padding(.top, 4) }
+        } else if Triage.callsFirst(level) {
+            callButton.buttonStyle(.primary)
+            if !isLarge { links(T("result.done")) }
+        } else if level == .emergency {
+            // Der Anruf steht rot unter dem Urteil und bleibt der einzige Hauptknopf.
+            links(T("result.done"))
+        } else {
+            recordButton.buttonStyle(.primary)
+        }
+        Text(T(isRaised ? "result.photoOnly.told" : "result.photoOnly")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.top, 2)
+    }
+
+    private func links(_ record: String) -> some View {
+        let until: ResultLinks.Item? = hasUntilRow && !isLarge ? ResultLinks.Item(title: T("result.until")) { jump = "until" } : nil
+        return ResultLinks(first: ResultLinks.Item(title: record) { keepAndLeave() }, second: until)
+    }
+
+    private var boldRest: some View {
         VStack(alignment: .leading, spacing: 16) {
             if hasUntilRow {
-                VStack(alignment: .leading, spacing: 8) {
-                    TextSection(title: T("result.until")) { boldText(Triage.advice(level, analysis: analysis)) }
-                    steps
+                VStack(alignment: .leading, spacing: 0) {
+                    mark("until")
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextSection(title: T("result.until")) { boldText(Triage.advice(level, analysis: analysis)) }
+                        steps
+                    }
+                    // Platz für den Schließen-Knopf, der oben stehen bleibt.
+                    .padding(.top, 58)
                 }
-                // Platz für den Schließen-Knopf, der oben stehen bleibt.
-                .padding(.top, 58)
-                .id("until")
             } else {
                 VStack(alignment: .leading, spacing: 16) { steps }.padding(.top, 10)
             }
+            // Oben steht bei „Sofort“ der Anruf statt des Kastens; die Zeichen gehen trotzdem nicht verloren.
+            if level == .emergency, !analysis.warningSigns.isEmpty { warnings }
             if let saved { FollowUpLine(check: saved) } else if isUnsaved { unsavedNote }
             VStack(spacing: 0) {
                 why
                 if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
-                    Button(action: onMore) { LinkRow(title: T("result.more")) }.buttonStyle(.plain)
+                    Button { jump = "more" } label: { LinkRow(title: T("result.more")) }.buttonStyle(.plain)
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
-                if UrgencyScale.index(level) != nil {
-                    Text(caption).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                }
+                Text(caption).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 details
             }
             .padding(.top, 10)
@@ -329,13 +418,16 @@ struct CheckResultView: View {
             }
             if let previous { CompareView(previous: previous, image: images[0], level: level) }
             BodyScale(score: analysis.bodyCondition.valid(for: species), summary: analysis.bodyCondition.summary)
-            VStack(alignment: .leading, spacing: 26) {
-                if !analysis.possibleCauses.isEmpty { CausesView(causes: analysis.possibleCauses) }
-                if !analysis.vetQuestions.isEmpty { forTheVet }
+            VStack(alignment: .leading, spacing: 0) {
+                if isBold { mark("more") }
+                VStack(alignment: .leading, spacing: 26) {
+                    if !analysis.possibleCauses.isEmpty { CausesView(causes: analysis.possibleCauses) }
+                    if !analysis.vetQuestions.isEmpty { forTheVet }
+                }
+                // Platz für den Schließen-Knopf, der oben stehen bleibt.
+                .padding(.top, isBold ? 58 : 34)
+                .id(isBold ? "more.text" : "more")
             }
-            // Platz für den Schließen-Knopf, der oben stehen bleibt.
-            .padding(.top, isBold ? 58 : 34)
-            .id("more")
             small
             if isLarge, !isPoor, Triage.callsFirst(level) { recordButton.buttonStyle(QuietButtonStyle()) }
         }
@@ -356,9 +448,6 @@ struct CheckResultView: View {
         } else if Triage.callsFirst(level) {
             callButton.buttonStyle(.primary)
             if !isLarge { recordButton.buttonStyle(QuietButtonStyle()) }
-        } else if isBold, level == .emergency {
-            // Der Anruf steht rot unter dem Urteil und bleibt der einzige Hauptknopf.
-            recordButton.buttonStyle(QuietButtonStyle())
         } else {
             recordButton.buttonStyle(.primary)
         }
@@ -373,10 +462,10 @@ struct CheckResultView: View {
         }
     }
 
-    /// Bei sehr großer Schrift bricht der Text um, dann steht kein Hörer neben nur einer der Zeilen.
+    /// Bei sehr großer Schrift bricht der Text um, dann steht kein Hörer neben nur einer der Zeilen; die neue Gestaltung kommt ohne ihn aus.
     @ViewBuilder
     private var callLabel: some View {
-        if isLarge { Text(T("result.call")) } else { Label(T("result.call"), systemImage: "phone") }
+        if isLarge || isBold { Text(T("result.call")) } else { Label(T("result.call"), systemImage: "phone") }
     }
 
     private var recordButton: some View { Button(T("result.done"), action: keepAndLeave) }

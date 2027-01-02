@@ -650,5 +650,6 @@
 "food.call.edit" = "Zmień dane";
 "result.until" = "Do czasu wizyty";
 "result.warning.any" = "Natychmiast do weterynarza, jeśli pasuje choć jedno";
+"result.warning.go" = "Jedź od razu, jeśli pasuje choć jedno";
 "result.photoOnly" = "Ocena na podstawie zdjęcia, nie diagnoza.";
 "result.photoOnly.told" = "Ocena na podstawie zdjęcia i twoich odpowiedzi, nie diagnoza.";

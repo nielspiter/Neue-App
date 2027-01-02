@@ -650,5 +650,6 @@
 "food.call.edit" = "Angaben ändern";
 "result.until" = "Bis zum Termin";
 "result.warning.any" = "Sofort zum Tierarzt, wenn eins zutrifft";
+"result.warning.go" = "Sofort hin, wenn eins zutrifft";
 "result.photoOnly" = "Einschätzung nach Foto, keine Diagnose.";
 "result.photoOnly.told" = "Einschätzung nach Foto und deinen Angaben, keine Diagnose.";

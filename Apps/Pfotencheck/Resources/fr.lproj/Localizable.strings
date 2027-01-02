@@ -650,5 +650,6 @@
 "food.call.edit" = "Modifier";
 "result.until" = "En attendant le rendez-vous";
 "result.warning.any" = "Vétérinaire immédiatement si vous voyez un de ces signes";
+"result.warning.go" = "Partez tout de suite si vous voyez un de ces signes";
 "result.photoOnly" = "Estimation d’après une photo, pas un diagnostic.";
 "result.photoOnly.told" = "Estimation d’après la photo et vos réponses, pas un diagnostic.";
