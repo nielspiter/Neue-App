@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplikate";
 "area.expired" = "Abgelaufen";
+"area.expired.clear" = "Abgelaufene Tickets & Codes";
 "area.oldScreenshots" = "Alte Screenshots";
 "area.series" = "Serien";
 "area.videos" = "Große Videos";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "Kündigen geht jederzeit direkt bei Apple. Der Knopf öffnet die richtige Seite. Anderer Weg: iPhone-Einstellungen, dein Name, Abonnements. Nach dem Kündigen bleibt FotoSaldo Voll bis zum Ende des bezahlten Zeitraums.";
 "kern.du.cancelHelpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
 "start.canGo" = "können weg";
+"start.canGo.count" = "%d Bilder können weg";
+"start.canGo.count.one" = "1 Bild kann weg";
 "expired.sureHead" = "Sicher vorbei";
 "expired.checkHead" = "Zum Prüfen";
 "expired.checkWhy" = "Hier kann noch etwas gelten. Nichts ist vorgewählt.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Alte Screenshots durchsehen";
 "start.review.expired" = "Abgelaufenes durchsehen";
 "start.review.videos" = "Große Videos durchsehen";
+"start.begin.series" = "Mit Serien beginnen";
+"start.begin.duplicates" = "Mit Duplikaten beginnen";
+"start.begin.oldScreenshots" = "Mit alten Screenshots beginnen";
+"start.begin.expired" = "Mit Tickets & Codes beginnen";
+"start.begin.videos" = "Mit großen Videos beginnen";
 "pay.step.today" = "Heute";
 "pay.step.remind" = "Erinnerung per Mitteilung";
 "pay.step.remind.ask" = "Erinnerung, falls erlaubt";

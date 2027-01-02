@@ -18,6 +18,7 @@ light
 02h-start-durchsicht-funde -shotStage 2 -seedDemo YES -shotState scanningFound
 02n-start-neu-durchsicht -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold
 02n-start-neu-durchsicht-beginn -shotStage 2 -seedDemo YES -shotState scanning -lookVariant bold
+02n-start-neu-gross -shotStage 2 -seedDemo YES -lookVariant bold
 02f-start-vorgemerkt-unten -shotStage 2 -seedDemo YES -shotMarked YES -shotBottom YES
 03-serien -shotStage 2 -seedDemo YES -startTab series
 03b-serien-vorgemerkt -shotStage 2 -seedDemo YES -startTab series -shotMarked YES
@@ -110,6 +111,7 @@ light
 # Weitere Sprachen: Polnisch und Französisch haben die längsten Texte.
 02-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
 02n-start-neu-durchsicht-polnisch -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -app.language pl
+02n-start-neu-gross-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl
 02n-start-neu-durchsicht-franzoesisch -shotStage 2 -seedDemo YES -shotState scanningFound -lookVariant bold -app.language fr
 01n-fotozugriff-abgelehnt-neu-polnisch -shotStage 1 -seedDemo YES -shotAccess denied -lookVariant bold -app.language pl
 11n-start-leer-begrenzt-neu-polnisch -shotStage 2 -seedDemo YES -shotAccess limited -shotState empty -lookVariant bold -app.language pl

@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplicaten";
 "area.expired" = "Verlopen";
+"area.expired.clear" = "Verlopen tickets en codes";
 "area.oldScreenshots" = "Oude screenshots";
 "area.series" = "Series";
 "area.videos" = "Grote video’s";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "Opzeggen kan altijd rechtstreeks bij Apple. De knop opent de juiste pagina. Andere route: iPhone-instellingen, je naam, Abonnementen. Na het opzeggen blijft FotoSaldo Volledig actief tot het einde van de betaalde periode.";
 "kern.du.cancelHelpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
 "start.canGo" = "kunnen weg";
+"start.canGo.count" = "%d foto’s kunnen weg";
+"start.canGo.count.one" = "1 foto kan weg";
 "expired.sureHead" = "Zeker voorbij";
 "expired.checkHead" = "Om te controleren";
 "expired.checkWhy" = "Hier kan nog iets geldig zijn. Niets is vooraf gekozen.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Oude screenshots doorkijken";
 "start.review.expired" = "Verlopen screenshots doorkijken";
 "start.review.videos" = "Grote video’s doorkijken";
+"start.begin.series" = "Beginnen met series";
+"start.begin.duplicates" = "Beginnen met duplicaten";
+"start.begin.oldScreenshots" = "Beginnen met oude screenshots";
+"start.begin.expired" = "Beginnen met tickets en codes";
+"start.begin.videos" = "Beginnen met grote video’s";
 "pay.step.today" = "Vandaag";
 "pay.step.remind" = "Herinnering via melding";
 "pay.step.remind.ask" = "Herinnering, als dat mag";

@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplicati";
 "area.expired" = "Scaduti";
+"area.expired.clear" = "Biglietti e codici scaduti";
 "area.oldScreenshots" = "Screenshot vecchi";
 "area.series" = "Serie";
 "area.videos" = "Video grandi";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell’iPhone, il tuo nome, Abbonamenti. Dopo l’annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
 "kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell’iPhone, il tuo nome, Abbonamenti.";
 "start.canGo" = "possono andare";
+"start.canGo.count" = "%d foto possono andare";
+"start.canGo.count.one" = "1 foto può andare";
 "expired.sureHead" = "Scaduto di sicuro";
 "expired.checkHead" = "Da controllare";
 "expired.checkWhy" = "Qualcosa può essere ancora valido. Niente è preselezionato.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Rivedi gli screenshot vecchi";
 "start.review.expired" = "Rivedi gli scaduti";
 "start.review.videos" = "Rivedi i video grandi";
+"start.begin.series" = "Inizia dalle serie";
+"start.begin.duplicates" = "Inizia dai duplicati";
+"start.begin.oldScreenshots" = "Inizia dagli screenshot";
+"start.begin.expired" = "Inizia dai biglietti";
+"start.begin.videos" = "Inizia dai video grandi";
 "pay.step.today" = "Oggi";
 "pay.step.remind" = "Promemoria con notifica";
 "pay.step.remind.ask" = "Promemoria, se consentito";

@@ -50,17 +50,44 @@ final class BoldStartTests: XCTestCase {
         }
     }
 
-    /// Niedrige Fotos tragen das kleine Zeichen, hohe das Wort. Das Zeichen lässt den größten Teil des Fotos frei.
-    func testLowPhotosCarryASmallSign() {
+    /// Die beiden kleinen Fotos tragen ein Schild zusammen und sind auf keinem iPhone flache Streifen.
+    func testSmallPhotosShareOneSign() {
         func part(_ id: String, _ sign: Sign.Kind) -> NextPicture.Part {
             let item = LibItem(id: id, bytes: 1, date: nil, isVideo: false, duration: 0, pixelWidth: 10, pixelHeight: 10)
             return NextPicture.Part(item: item, sign: sign)
         }
         let three: [NextPicture.Part] = [part("a", .stays), part("b", .goes), part("c", .goes)]
-        XCTAssertTrue(NextPicture.hasDots(three, height: 64), "kleines iPhone")
-        XCTAssertFalse(NextPicture.hasDots(three, height: 132))
-        XCTAssertFalse(NextPicture.hasDots(Array(three.prefix(2)), height: 64), "das zweite Foto ist so hoch wie das erste")
-        XCTAssertLessThan(GoesDot.side, NextPicture.smallHeight(64) * 0.67)
+        XCTAssertTrue(NextPicture.sharesSign(three))
+        XCTAssertFalse(NextPicture.sharesSign(Array(three.prefix(2))), "ein einzelnes Foto trägt sein eigenes")
+        XCTAssertFalse(NextPicture.sharesSign([three[1], three[2], three[0]]), "eines davon bleibt")
+        XCTAssertFalse(NextPicture.sharesSign([]))
+        for screen in [667, 812, 852, 874, 912, 956] as [CGFloat] {
+            for rows in 1...4 {
+                let height: CGFloat = BoldStart.pictureHeight(large: false, screen: screen, rows: rows)
+                let small: CGFloat = NextPicture.isSideBySide(height) ? height : (height - SpaceLayout.gap) / 2
+                XCTAssertGreaterThanOrEqual(small, 98, "\(screen) \(rows)")
+            }
+        }
+    }
+
+    /// „Mit Serien beginnen“ nur, wenn danach noch etwas kommt.
+    func testButtonSaysThatItIsTheFirstStep() {
+        let report = DemoLibrary.report()
+        XCTAssertEqual(StartView.beginTitle(.series, report), T("start.begin.series"))
+        for area in StartView.steps(report) {
+            let key: String = "start.begin.\(area.rawValue)"
+            XCTAssertNotEqual(T(key), key)
+        }
+        var onlySeries = LibraryReport()
+        onlySeries.series = report.series
+        XCTAssertEqual(StartView.beginTitle(.series, onlySeries), T("start.review.series"))
+    }
+
+    /// Nur die neue Gestaltung nennt, was abgelaufen ist.
+    func testExpiredSaysWhatItHolds() {
+        XCTAssertEqual(AreaKind.expired.name(isClear: false), AreaKind.expired.title)
+        XCTAssertEqual(AreaKind.expired.name(isClear: true), T("area.expired.clear"))
+        XCTAssertEqual(AreaKind.series.name(isClear: true), AreaKind.series.title)
     }
 
     private func distance(_ a: UIColor, _ b: UIColor) -> Double {
@@ -87,18 +114,18 @@ final class BoldStartTests: XCTestCase {
     }
 
     func testPictureTakesTheRoomOfMissingAreas() {
-        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 4), 64)
-        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 2), 154)
-        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 852, rows: 4), 78)
-        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 912, rows: 1), 222)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 4), 116)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 2), 206)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 852, rows: 4), 132)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 912, rows: 1), 270)
         XCTAssertEqual(BoldStart.pictureHeight(large: true, screen: 667, rows: 1), 150)
     }
 
     /// Nur große Videos: Das Bild füllt den Platz von Balken und Zeilen.
     func testVideosFillThePage() {
-        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 667, rows: 0, hasMore: true), 214)
-        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 912, rows: 0, hasMore: true), 312)
-        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 912, rows: 1, hasMore: false), 337)
+        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 667, rows: 0, hasMore: true), 256)
+        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 912, rows: 0, hasMore: true), 370)
+        XCTAssertEqual(BoldStart.videoHeight(large: false, screen: 912, rows: 1, hasMore: false), 395)
         XCTAssertEqual(BoldStart.videoHeight(large: true, screen: 912, rows: 0, hasMore: true), 150)
     }
 

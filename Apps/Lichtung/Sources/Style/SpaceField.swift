@@ -152,24 +152,47 @@ struct NextPicture: View {
         }
     }
 
-    /// Höhe der beiden kleinen Fotos neben dem großen.
-    static func smallHeight(_ height: CGFloat) -> CGFloat { (height - SpaceLayout.gap) / 2 }
-
-    /// Tragen die kleinen Fotos nur das Zeichen statt „kann weg“? Dann erklärt es die Zeile unter der großen Zahl.
-    static func hasDots(_ parts: [Part], height: CGFloat) -> Bool {
-        let isStacked: Bool = parts.count > 2 && !parts.allSatisfy { $0.item.isScreenshot }
-        return isStacked && smallHeight(height) < 44 && parts.dropFirst().contains { $0.sign == .goes }
+    /// Neue Gestaltung: Gehen beide kleinen Fotos, tragen sie ein gemeinsames Schild statt zweier, die sie zudecken.
+    static func sharesSign(_ parts: [Part]) -> Bool {
+        parts.count == 3 && !parts.allSatisfy { $0.item.isScreenshot } && parts.dropFirst().allSatisfy { $0.sign == .goes }
     }
+
+    /// Bis zu dieser Höhe stehen die beiden kleinen Fotos nebeneinander, jedes so hoch wie das große; übereinander wären es flache Streifen.
+    /// Darüber ist Platz für zwei übereinander.
+    static func isSideBySide(_ height: CGFloat) -> Bool { height <= 200 }
+
+    /// Anteil des großen Fotos an der Breite.
+    static func largeShare(sideBySide: Bool) -> CGFloat { sideBySide ? 0.5 : 0.6 }
 
     private var isScreenshots: Bool { !parts.isEmpty && parts.allSatisfy { $0.item.isScreenshot } }
 
     var body: some View {
-        if isScreenshots { screenshots } else { photos }
+        if isScreenshots { screenshots } else if hasWords, Self.sharesSign(parts) { keptAndGoing } else { photos }
     }
 
     private var screenshots: some View {
         HStack(spacing: 8) {
             ForEach(parts) { tile($0, radius: 12, sign: 26, whole: !fillsFrame) }
+        }
+        .frame(height: height)
+    }
+
+    /// Das bleibende Foto groß, die beiden anderen mit einem Schild über beiden.
+    private var keptAndGoing: some View {
+        let isSide: Bool = Self.isSideBySide(height)
+        let layout = isSide ? AnyLayout(HStackLayout(spacing: SpaceLayout.gap)) : AnyLayout(VStackLayout(spacing: SpaceLayout.gap))
+        return GeometryReader { geo in
+            HStack(spacing: SpaceLayout.gap) {
+                if let first = parts.first {
+                    Tile(item: first.item, radius: LStyle.fieldRadius)
+                        .proposal(first.sign)
+                        .frame(width: max(0, geo.size.width - SpaceLayout.gap) * Self.largeShare(sideBySide: isSide))
+                }
+                layout {
+                    ForEach(parts.dropFirst()) { part in Tile(item: part.item, radius: 12) }
+                }
+                .overlay(alignment: isSide ? .bottom : .center) { GoesBanner(isWide: isSide) }
+            }
         }
         .frame(height: height)
     }
@@ -195,7 +218,7 @@ struct NextPicture: View {
     private func tile(_ part: Part, radius: CGFloat, sign: CGFloat, whole: Bool = false) -> some View {
         let picture = Tile(item: part.item, radius: radius, whole: whole)
             .overlay { if part.item.isVideo { PlayMark(size: 22) } }
-        if hasWords { picture.proposal(part.sign, isSmall: Self.hasDots(parts, height: height)) } else { picture.verdict(part.sign, size: sign) }
+        if hasWords { picture.proposal(part.sign) } else { picture.verdict(part.sign, size: sign) }
     }
 }
 

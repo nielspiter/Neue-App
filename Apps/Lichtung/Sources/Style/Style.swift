@@ -51,7 +51,7 @@ enum LStyle {
 
     /// Neue Gestaltung: je Bereich eine eigene Farbe, gleich im Balken und vor der Zeile, und fest: Sie wechselt auch dann nicht, wenn ein anderer
     /// Bereich gewählt ist. Zuvor waren alle außer dem gewählten gleich grau und nicht zuzuordnen; davor vier Rottöne. Kein Blau (= weiter) und
-    /// kein Grün. Je mindestens 3:1 zum Grund, auch bei Rot-Grün-Schwäche zu unterscheiden. Welcher gewählt ist, sagt die Höhe im Balken.
+    /// kein Grün. Je mindestens 3:1 zum Grund, auch bei Rot-Grün-Schwäche zu unterscheiden. Welcher gewählt ist, sagt die Zeile unter dem Balken.
     static func clearTone(_ area: AreaKind?) -> Color {
         switch area {
         case .series?: return dynamic(0xC62828, 0xFF6B60)
@@ -301,18 +301,22 @@ struct Sign: View {
     }
 }
 
-/// „Kann weg“ als kleines Zeichen für niedrige Fotos. Dunkel statt rot: ein Vorschlag, keine Taste. Kein Minus, das war mehrdeutig.
-struct GoesDot: View {
-    static let side: CGFloat = 18
+/// Ein Schild „kann weg“ für beide kleinen Bilder zusammen, so hoch wie „bleibt“ daneben. Dunkel statt rot: ein Vorschlag, keine Taste.
+struct GoesBanner: View {
+    /// So breit wie beide Bilder; sonst nur so breit wie das Wort.
+    let isWide: Bool
 
     var body: some View {
-        ZStack {
-            Circle().fill(LStyle.stay)
-            Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1)
-            Image(systemName: "trash").font(.system(size: 9, weight: .semibold)).foregroundStyle(Color.white)
-        }
-        .frame(width: Self.side, height: Self.side)
-        .accessibilityHidden(true)
+        Text(T("start.goes")).lFont(.smallStrong).foregroundStyle(Color.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .frame(maxWidth: isWide ? .infinity : nil)
+            .background(LStyle.stay.opacity(0.88), in: Capsule())
+            .padding(8)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -321,14 +325,12 @@ struct GoesDot: View {
 /// Vorschlag und keine Taste; gelöscht wird erst nach der Durchsicht.
 private struct Proposal: ViewModifier {
     let kind: Sign.Kind?
-    /// Niedriges Foto: Das Schild deckte es fast ganz zu. Dort steht nur das kleine Zeichen, seine Bedeutung einmal unter der großen Zahl.
-    let isSmall: Bool
 
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottomLeading) {
                 Group {
-                    if kind == .goes { if isSmall { GoesDot().padding(4) } else { goes } } else if kind == .stays { stays }
+                    if kind == .goes { goes } else if kind == .stays { stays }
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -347,7 +349,7 @@ private struct Proposal: ViewModifier {
         .padding(8)
     }
 
-    /// Knapper als „bleibt“: Diese Bilder sind nur halb so hoch.
+    /// Knapper als „bleibt“: Tickets stehen zu dritt nebeneinander. Für zwei kleine Fotos gibt es `GoesBanner`.
     private var goes: some View {
         word(T("start.goes"))
             .padding(.horizontal, 8)
@@ -365,7 +367,7 @@ private struct Proposal: ViewModifier {
 
 extension View {
     /// Vorschlag als Wort auf dem Bild, siehe `Proposal`.
-    func proposal(_ kind: Sign.Kind?, isSmall: Bool = false) -> some View { modifier(Proposal(kind: kind, isSmall: isSmall)) }
+    func proposal(_ kind: Sign.Kind?) -> some View { modifier(Proposal(kind: kind)) }
 }
 
 /// Zeichen oben rechts auf einem Bild, siehe `verdict`. Auf sehr kleinen Bildern gibt es nach, damit das Motiv zu erkennen bleibt.
@@ -547,8 +549,8 @@ struct SpaceBand: View, Animatable {
     }
 }
 
-/// Der Balken zum Wählen: Über jeder Fläche liegt ein Knopf mit Name, Anzahl und Betrag. Die gewählte Fläche ist höher; wie sie heißt, steht
-/// einmal darunter in der Zeile mit demselben Ton.
+/// Der Balken zum Wählen: Über jeder Fläche liegt ein Knopf mit Name, Anzahl und Betrag. Bisher ist die gewählte Fläche höher; in der neuen
+/// Gestaltung sind alle gleich hoch (das sah wie ein Fehler aus), und was gewählt ist, sagt allein die Zeile darunter mit demselben Ton.
 struct GroupBand: View {
     struct Part: Equatable {
         let area: AreaKind
@@ -565,14 +567,16 @@ struct GroupBand: View {
     let onPick: (AreaKind) -> Void
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
+    private var isClear: Bool { LookVariant.shown(lookRaw) == .bold }
+
     /// Die Tippfläche ist mindestens 44 hoch. Was dem Balken fehlt, nimmt sie sich je zur Hälfte darüber und darunter.
     private var reach: CGFloat { max(44, height) }
 
     var body: some View {
-        SpaceBand(areas: parts.map(\.area), bytes: parts.map(\.bytes), height: height, selected: selected)
+        SpaceBand(areas: parts.map(\.area), bytes: parts.map(\.bytes), height: height, selected: isClear ? nil : selected)
             .overlay {
                 GeometryReader { geo in
-                    let gap: CGFloat = SpaceBand.gap(isClear: LookVariant.shown(lookRaw) == .bold)
+                    let gap: CGFloat = SpaceBand.gap(isClear: isClear)
                     let drawn = SpaceLayout.segments(parts.map(\.bytes), width: geo.size.width, gap: gap)
                     let widths = SpaceLayout.touchWidths(SpaceLayout.slotWidths(drawn))
                     HStack(spacing: 0) {
@@ -585,7 +589,7 @@ struct GroupBand: View {
 
     private func button(_ index: Int, width: CGFloat) -> some View {
         let part = parts[index]
-        let label = [part.area.title, TCount("series.count", part.count), part.sum].joined(separator: ", ")
+        let label = [part.area.name(isClear: isClear), TCount("series.count", part.count), part.sum].joined(separator: ", ")
         return Button { onPick(part.area) } label: {
             Color.clear.frame(width: width, height: reach).contentShape(Rectangle())
         }

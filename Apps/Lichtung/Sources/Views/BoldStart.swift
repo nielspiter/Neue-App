@@ -56,11 +56,11 @@ enum BoldStart {
         return LStyle.isShort(screen) ? 44 : 54
     }
 
-    /// Bildfläche auf dem Start: mit vier Bereichen so hoch, dass alles ohne Rollen passt. Fehlen Bereiche, bekommt sie deren Platz,
-    /// statt dass darunter eine Lücke bleibt.
+    /// Bildfläche auf dem Start: mit vier Bereichen so hoch, dass alles ohne Rollen passt; auf dem kleinen iPhone so, dass der erste Blick
+    /// genau unter der Zeile „Große Videos“ endet. Fehlen Bereiche, bekommt sie deren Platz, statt dass darunter eine Lücke bleibt.
     static func pictureHeight(large: Bool, screen: CGFloat, rows: Int) -> CGFloat {
         if large { return 150 }
-        let base: CGFloat = LStyle.isShort(screen) ? 64 : min(132, max(64, screen - 774))
+        let base: CGFloat = LStyle.isShort(screen) ? 116 : min(180, max(104, screen - 720))
         let free: CGFloat = CGFloat(max(0, 4 - rows)) * 45
         return base + min(90, free)
     }
@@ -69,7 +69,7 @@ enum BoldStart {
     /// `hasMore` = darunter steht noch die Gruppe mit Unscharfem.
     static func videoHeight(large: Bool, screen: CGFloat, rows: Int, hasMore: Bool) -> CGFloat {
         if large { return 150 }
-        let base: CGFloat = LStyle.isShort(screen) ? 64 : min(210, max(64, screen - 750))
+        let base: CGFloat = LStyle.isShort(screen) ? 106 : min(268, max(106, screen - 692))
         let free: CGFloat = max(0, 150 - CGFloat(rows) * 45)
         return base + free + (hasMore ? 0 : 70)
     }
@@ -307,7 +307,7 @@ struct BoldScanning: View {
         let most: Int = isLarge ? 3 : 5
         let items: [LibItem] = Array(report.photos(area).prefix(most))
         return VStack(alignment: .leading, spacing: 6) {
-            PictureFieldHead(title: area.title, value: Fmt.size(report.sum(area)))
+            PictureFieldHead(title: area.name(isClear: true), value: Fmt.size(report.sum(area)))
             HStack(spacing: 6) {
                 ForEach(items) { item in
                     Button { viewing = item } label: { Tile(item: item).contentShape(Rectangle()) }

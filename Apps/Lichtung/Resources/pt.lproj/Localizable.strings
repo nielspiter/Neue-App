@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplicados";
 "area.expired" = "Expirados";
+"area.expired.clear" = "Bilhetes e códigos expirados";
 "area.oldScreenshots" = "Capturas antigas";
 "area.series" = "Séries";
 "area.videos" = "Vídeos grandes";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "Podes cancelar a qualquer momento diretamente na Apple. O botão abre a página certa. Outra forma: Definições do iPhone, o teu nome, Subscrições. Depois de cancelares, o FotoSaldo Completo mantém-se até ao fim do período pago.";
 "kern.du.cancelHelpFree" = "De momento não tens nenhuma subscrição, por isso nada te é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o teu nome, Subscrições.";
 "start.canGo" = "podem sair";
+"start.canGo.count" = "%d fotos podem sair";
+"start.canGo.count.one" = "1 foto pode sair";
 "expired.sureHead" = "Expirado de certeza";
 "expired.checkHead" = "Para verificar";
 "expired.checkWhy" = "Algo pode ainda ser válido. Nada está pré-selecionado.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Rever capturas antigas";
 "start.review.expired" = "Rever expirados";
 "start.review.videos" = "Rever vídeos grandes";
+"start.begin.series" = "Começar pelas séries";
+"start.begin.duplicates" = "Começar pelos duplicados";
+"start.begin.oldScreenshots" = "Começar pelas capturas";
+"start.begin.expired" = "Começar pelos bilhetes";
+"start.begin.videos" = "Começar pelos vídeos";
 "pay.step.today" = "Hoje";
 "pay.step.remind" = "Aviso por notificação";
 "pay.step.remind.ask" = "Aviso, se permitires";

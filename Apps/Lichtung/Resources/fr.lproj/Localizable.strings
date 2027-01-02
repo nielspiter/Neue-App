@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Doublons";
 "area.expired" = "Expirés";
+"area.expired.clear" = "Billets et codes expirés";
 "area.oldScreenshots" = "Vieilles captures";
 "area.series" = "Séries";
 "area.videos" = "Grandes vidéos";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "Tu peux résilier à tout moment directement auprès d’Apple. Le bouton ouvre la bonne page. Autre chemin : Réglages de l’iPhone, ton nom, Abonnements. Après la résiliation, FotoSaldo Complet reste actif jusqu’à la fin de la période payée.";
 "kern.du.cancelHelpFree" = "Tu n’as actuellement aucun abonnement, rien ne te sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d’Apple : Réglages de l’iPhone, ton nom, Abonnements.";
 "start.canGo" = "peuvent partir";
+"start.canGo.count" = "%d photos peuvent partir";
+"start.canGo.count.one" = "1 photo peut partir";
 "expired.sureHead" = "Périmé, c’est sûr";
 "expired.checkHead" = "À vérifier";
 "expired.checkWhy" = "Certaines peuvent encore être valables. Rien n’est présélectionné.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Trier les vieilles captures";
 "start.review.expired" = "Trier les captures expirées";
 "start.review.videos" = "Trier les grandes vidéos";
+"start.begin.series" = "Commencer par les séries";
+"start.begin.duplicates" = "Commencer par les doublons";
+"start.begin.oldScreenshots" = "Commencer par les captures";
+"start.begin.expired" = "Commencer par les billets";
+"start.begin.videos" = "Commencer par les vidéos";
 "pay.step.today" = "Aujourd’hui";
 "pay.step.remind" = "Rappel par notification";
 "pay.step.remind.ask" = "Rappel, si autorisé";

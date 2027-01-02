@@ -9,6 +9,8 @@ enum PageStyle {
     case sub
     /// Kopfzeile nur mit `trailing`; den Titel setzt der Inhalt
     case bare
+    /// Ohne Kopfzeile: Die Seite beginnt mit ihrem Inhalt, `trailing` liegt oben rechts darüber. Wie sie heißt, sagt die Menüleiste.
+    case open
 }
 
 /// Eine Seite von FotoSaldo: Kopfzeile überall gleich hoch, Inhalt, darunter fest der eine Knopf auf deckendem Grund. Rollt der Inhalt,
@@ -55,13 +57,16 @@ struct LPage<Content: View>: View {
             if pinsHead { headLine.padding(.horizontal, LStyle.gutter).background(LStyle.bg) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !pinsHead { headLine }
+                    if !pinsHead, head != .open { headLine }
                     content()
                     if rollsFoot, let foot { foot.padding(.top, 24) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, LStyle.gutter)
                 .padding(.bottom, 16)
+                .overlay(alignment: .topTrailing) {
+                    if head == .open, let trailing { trailing.padding(.top, 14).padding(.trailing, LStyle.gutter) }
+                }
                 .background { HeightReader { contentHeight = $0 } }
                 .background { ScrollReader(space: Self.space) { isScrolled = $0 } }
             }

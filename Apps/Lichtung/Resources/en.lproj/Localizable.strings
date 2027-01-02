@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplicates";
 "area.expired" = "Expired";
+"area.expired.clear" = "Expired tickets & codes";
 "area.oldScreenshots" = "Old screenshots";
 "area.series" = "Series";
 "area.videos" = "Large videos";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, FotoSaldo Full stays active until the end of the paid period.";
 "kern.du.cancelHelpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
 "start.canGo" = "can go";
+"start.canGo.count" = "%d photos can go";
+"start.canGo.count.one" = "1 photo can go";
 "expired.sureHead" = "Definitely over";
 "expired.checkHead" = "To check";
 "expired.checkWhy" = "Something here may still be valid. Nothing is preselected.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Review old screenshots";
 "start.review.expired" = "Review expired items";
 "start.review.videos" = "Review large videos";
+"start.begin.series" = "Start with series";
+"start.begin.duplicates" = "Start with duplicates";
+"start.begin.oldScreenshots" = "Start with old screenshots";
+"start.begin.expired" = "Start with tickets & codes";
+"start.begin.videos" = "Start with large videos";
 "pay.step.today" = "Today";
 "pay.step.remind" = "Reminder notification";
 "pay.step.remind.ask" = "Reminder, if allowed";

@@ -94,6 +94,9 @@ extension ShotReason {
 
 extension AreaKind {
     var title: String { T("area.\(rawValue)") }
+
+    /// Neue Gestaltung: „Abgelaufen“ allein ließ offen, was; dort steht, was darin gesammelt ist.
+    func name(isClear: Bool) -> String { isClear && self == .expired ? T("area.expired.clear") : title }
 }
 
 extension ExpiredShot {

@@ -12,6 +12,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplikaty";
 "area.expired" = "Wygasłe";
+"area.expired.clear" = "Wygasłe bilety i kody";
 "area.oldScreenshots" = "Stare zrzuty";
 "area.series" = "Serie";
 "area.videos" = "Duże filmy";
@@ -226,6 +227,8 @@
 "kern.du.cancelHelp" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji FotoSaldo Pełny działa do końca opłaconego okresu.";
 "kern.du.cancelHelpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
 "start.canGo" = "może zniknąć";
+"start.canGo.count" = "Może zniknąć zdjęć: %d";
+"start.canGo.count.one" = "Może zniknąć 1 zdjęcie";
 "expired.sureHead" = "Na pewno po terminie";
 "expired.checkHead" = "Do sprawdzenia";
 "expired.checkWhy" = "Coś może być jeszcze ważne. Nic nie jest zaznaczone z góry.";
@@ -312,6 +315,11 @@
 "start.review.oldScreenshots" = "Przejrzyj stare zrzuty";
 "start.review.expired" = "Przejrzyj wygasłe zrzuty";
 "start.review.videos" = "Przejrzyj duże filmy";
+"start.begin.series" = "Zacznij od serii";
+"start.begin.duplicates" = "Zacznij od duplikatów";
+"start.begin.oldScreenshots" = "Zacznij od starych zrzutów";
+"start.begin.expired" = "Zacznij od biletów i kodów";
+"start.begin.videos" = "Zacznij od dużych filmów";
 "pay.step.today" = "Dziś";
 "pay.step.remind" = "Przypomnienie";
 "pay.step.remind.ask" = "Przypomnienie, za zgodą";

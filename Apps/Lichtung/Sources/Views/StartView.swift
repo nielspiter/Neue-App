@@ -65,7 +65,7 @@ struct StartView: View {
                 } else if let report = store.report {
                     page(report)
                 } else {
-                    LPage(title: "FotoSaldo") { if isBold { BoldScanning() } else { ScanningBlock() } }
+                    LPage(title: "FotoSaldo", head: isBold ? .open : .main) { if isBold { BoldScanning() } else { ScanningBlock() } }
                 }
             }
             .hiddenWithItsPage()
@@ -73,7 +73,8 @@ struct StartView: View {
         }
     }
 
-    /// Neue Gestaltung: erste Durchsicht, klarere Töne, größere Bildfläche und was nicht mitzählt als eigener Block.
+    /// Neue Gestaltung: erste Durchsicht, klarere Töne, größere Bildfläche und was nicht mitzählt als eigener Block. Ohne Titel: Der Name
+    /// steht schon in der Menüleiste.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     // MARK: Rechnung
@@ -119,6 +120,13 @@ struct StartView: View {
         return steps(report).first.map { (T("start.review.\($0.rawValue)"), $0) }
     }
 
+    /// Neue Gestaltung: Der Knopf nennt den Betrag eines Bereichs, die große Zahl alle. „Mit Serien beginnen“ sagt, dass danach noch etwas
+    /// kommt; ist es der einzige Bereich, bleibt „Serien durchsehen“.
+    static func beginTitle(_ area: AreaKind, _ report: LibraryReport) -> String {
+        let isFirstOfMany: Bool = area != .blurry && steps(report).contains { $0 != area }
+        return T((isFirstOfMany ? "start.begin." : "start.review.") + area.rawValue)
+    }
+
     /// Bereiche, in denen es etwas zu tun gibt: zuerst nach Größe, dann was noch zu prüfen oder zu lesen ist, dann große Videos.
     static func steps(_ report: LibraryReport) -> [AreaKind] {
         let done = reviewed(report)
@@ -151,20 +159,22 @@ struct StartView: View {
 
     private func page(_ report: LibraryReport) -> some View {
         let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: picked)
+        let passTitle: String = T("start.passRow", Fmt.month(report.passMonth))
+        let areaTitle: String? = primary.map { isBold ? Self.beginTitle($0.area, report) : $0.title }
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
-            PrimaryLabel(title: primary?.title ?? T("start.passRow", Fmt.month(report.passMonth)), size: primary.flatMap { Self.size($0.area, report) })
+            PrimaryLabel(title: areaTitle ?? passTitle, size: primary.flatMap { Self.size($0.area, report) })
         }
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
         let isLimited: Bool = isBold && BoldAccess.seesTooLittle(store.access, report)
-        let passTitle: String = T("start.passRow", Fmt.month(report.passMonth))
         let shownFoot: AnyView = isLimited ? AnyView(BoldLimitedFoot(passTitle: passTitle, onPass: onPass)) : AnyView(foot)
 
-        return LPage(title: "FotoSaldo", trailing: AnyView(progress), foot: shownFoot, footRolls: false, hasMenu: true) {
-            if store.access == .limited && !isLimited { limitedHint }
-            if isLimited { limited(report, passTitle) } else if let primary { filled(report, next: primary.area) } else { empty(report) }
+        return LPage(title: "FotoSaldo", head: isBold ? .open : .main, trailing: isLimited ? nil : AnyView(progress), foot: shownFoot,
+                     footRolls: false, hasMenu: true) {
+            if store.access == .limited && !isLimited { limitedHint.padding(.top, isBold ? 12 : 0) }
+            if isLimited { limited(report, passTitle).padding(.top, 12) } else if let primary { filled(report, next: primary.area) } else { empty(report) }
             marked(report)
         }
         .refreshable { await store.scan() }
@@ -177,7 +187,7 @@ struct StartView: View {
         if area == .series { store.tab = "series" } else { path.append(.area(area)) }
     }
 
-    /// Neben dem Titel steht nur etwas, wenn gerade gesucht wird. Der Stand der letzten Suche steht hinter dem „i“.
+    /// Oben rechts steht nur etwas, wenn gerade gesucht wird. Der Stand der letzten Suche steht hinter dem „i“.
     @ViewBuilder private var progress: some View {
         if store.isScanning { ProgressView().controlSize(.small).accessibilityLabel(T("scan.running")) }
     }
@@ -190,21 +200,21 @@ struct StartView: View {
         let shown: AreaKind? = report.bytes(next) > 0 ? next : (onlyVideos ? .videos : nil)
         let parts = Self.bandParts(report)
         let photos: Int = parts.reduce(0) { $0 + $1.count }
-        let canGo: String = T("start.canGo") + ", " + count(photos)
+        let canGo: String = isBold ? TCount("start.canGo.count", photos) : T("start.canGo") + ", " + count(photos)
         let selected: Int? = parts.firstIndex { $0.area == shown }
         // Neue Gestaltung auf kleinen iPhones enger, damit der Block darunter ganz über dem Knopf steht.
         let isTight: Bool = isBold && LStyle.isShortScreen && !typeSize.isAccessibilitySize
         let numberSize: CGFloat = isTight ? 54 : (LStyle.isShortScreen ? 64 : 76)
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate, size: numberSize)
-            .padding(.top, isTight ? -10 : (LStyle.isShortScreen ? 0 : 6))
+            .padding(.top, isBold || LStyle.isShortScreen ? 0 : 6)
             .padding(.bottom, isTight ? -10 : (LStyle.isShortScreen ? -8 : 0))
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
+            .accessibilityAddTraits(isBold ? .isHeader : [])
         let pictures: [NextPicture.Part] = shown.map { NextPicture.parts($0, report) } ?? []
         let tall: CGFloat = pictureHeight(report, onlyVideos: onlyVideos)
-        let hasDots: Bool = isBold && !onlyVideos && NextPicture.hasDots(pictures, height: tall)
-        infoButton(onlyVideos ? T("start.onlyVideos") : canGo, hasDot: hasDots)
+        infoButton(onlyVideos ? T("start.onlyVideos") : canGo, isStrong: isBold && (onlyVideos || photos > 0))
         if !parts.isEmpty {
-            GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
+            GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : (isBold ? 22 : 26)) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
                 .padding(.bottom, isBold ? 0 : 12)
         }
@@ -299,7 +309,7 @@ struct StartView: View {
 
     /// Ton aus dem Balken, Name und Betrag. Videos und Unscharfes wählt man selbst, sie haben ein Zeichen statt des Tons.
     private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false, hasNote: Bool = true) -> some View {
-        let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
+        let title = Text(area.name(isClear: isBold)).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
         let sum = Text(Self.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
         let isOwnChoice = !LibraryReport.counted.contains(area)
         let showsNote: Bool = isOwnChoice && hasNote
@@ -353,12 +363,11 @@ struct StartView: View {
         }
     }
 
-    /// `hasDot`: vor „können weg“ steht das Zeichen, das die kleinen Fotos tragen, und ist damit erklärt.
-    private func infoButton(_ title: String, hasDot: Bool = false) -> some View {
+    /// `isStrong`: der Satz zur großen Zahl in der neuen Gestaltung, groß und dunkel, denn einen Titel hat die Seite dort nicht.
+    private func infoButton(_ title: String, isStrong: Bool = false) -> some View {
         Button { showsInfo = true } label: {
             HStack(spacing: 6) {
-                if hasDot { GoesDot() }
-                Text(title).lFont(.body).multilineTextAlignment(.leading)
+                Text(title).lFont(isStrong ? .section : .body).foregroundStyle(isStrong ? LStyle.fg : LStyle.mute).multilineTextAlignment(.leading)
                 Image(systemName: "info.circle").lFont(.body)
             }
             .foregroundStyle(LStyle.mute)
@@ -382,7 +391,7 @@ struct StartView: View {
     /// Ein Bereich ohne Betrag: Dann steht da, was zu tun ist, und nicht „0 MB“.
     private func unread(_ area: AreaKind, _ report: LibraryReport) -> some View {
         Button { open(area) } label: {
-            LineRow(title: area.title, value: Self.openValue(area, report), opens: true, minHeight: 44)
+            LineRow(title: area.name(isClear: isBold), value: Self.openValue(area, report), opens: true, minHeight: 44)
         }
         .buttonStyle(.plain)
         .accessibilityHint(AreaText.detail(area, report))
