@@ -108,4 +108,26 @@ final class ValueChangeTests: XCTestCase {
         XCTAssertTrue(text.contains("86") && text.contains("96"))
         XCTAssertEqual(text.filter { $0 == "€" }.count, 1, text)
     }
+
+    /// Endet die Linie unter der Summe, nennt der Satz beide Beträge und beide Stückzahlen; sonst steht nichts da.
+    func testScopeExplainsWhyTheLineEndsLower() {
+        let steady = [card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)]
+        let own = card("C", from: 20, to: 30)
+        own.setOwnPrice(64)
+        let summary = Valuation.summary(of: Valuation.pieces(steady + [own], []))
+        let now = ValueChange.plan(steady).now
+        let text = ValueChange.scope(now: now, included: 3, summary: summary)
+        for part in [ValueChange.amount(138), ValueChange.amount(shownAmount(summary.value)), "3", "4"] { XCTAssertTrue(text.contains(part), "\(part): \(text)") }
+        XCTAssertEqual(ValueChange.scope(now: now, included: summary.pieceCount, summary: summary), "")
+    }
+
+    /// Ein Betrag für mehrere Stücke sagt „zusammen“, ein einzelnes Stück nicht.
+    func testSeveralPiecesSayTogether() {
+        let plan = ValueChange.plan([card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)])
+        let single = ChangeTile(move: plan.shown[0]), several = ChangeTile(move: plan.shown[1])
+        XCTAssertEqual(single.name, "A")
+        XCTAssertEqual(several.name, T("change.together", ValueWall.title(several.piece)))
+        XCTAssertNotEqual(several.name, ValueWall.title(several.piece))
+        XCTAssertTrue(several.spoken.contains(several.name))
+    }
 }

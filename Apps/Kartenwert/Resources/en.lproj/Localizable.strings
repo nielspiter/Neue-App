@@ -708,6 +708,14 @@
 "change.a11y" = "%1$@, before %2$@, now %3$@, %4$@";
 "change.history" = "Price history";
 "change.history.line" = "Month by month as a line";
+"change.since" = "%1$@ since %2$@";
+"change.priced.one" = "%1$d of %2$d piece with a price";
+"change.priced.few" = "%1$d of %2$d pieces with a price";
+"change.priced.other" = "%1$d of %2$d pieces with a price";
+"change.scope" = "%1$@ of %2$@ has a price history (%3$d of %4$d pieces)";
+"change.scope.pieces" = "History for %1$d of %2$d pieces";
+"change.together" = "%@, together";
+"change.more" = "Next: %@";
 "change.paid.title" = "Add what you paid";
 "change.paid.body" = "%@: then you see the difference to today";
 "change.rest.one" = "and %d more";

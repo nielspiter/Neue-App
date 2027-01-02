@@ -708,6 +708,14 @@
 "change.a11y" = "%1$@, antes %2$@, ahora %3$@, %4$@";
 "change.history" = "Historial de precios";
 "change.history.line" = "Mes a mes en una línea";
+"change.since" = "%1$@ desde %2$@";
+"change.priced.one" = "%1$d de %2$d pieza con precio";
+"change.priced.few" = "%1$d de %2$d piezas con precio";
+"change.priced.other" = "%1$d de %2$d piezas con precio";
+"change.scope" = "%1$@ de %2$@ con historial (%3$d de %4$d piezas)";
+"change.scope.pieces" = "Historial de %1$d de %2$d piezas";
+"change.together" = "%@, en total";
+"change.more" = "Sigue: %@";
 "change.paid.title" = "Anotar el precio pagado";
 "change.paid.body" = "%@: así ves la diferencia con hoy";
 "change.rest.one" = "y %d más";

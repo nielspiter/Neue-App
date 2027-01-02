@@ -210,7 +210,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total", "binder.extra", "value.old", "value.doubt"] {
+            for key in ["start.free", "start.priced", "change.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total", "binder.extra", "value.old", "value.doubt"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }
@@ -252,7 +252,7 @@ final class BinderAndTextTests: XCTestCase {
     func testSmallHistoryLineStaysInItsField() throws {
         let points = ["2026-08", "2026-09", "2026-10", "2027-01"].enumerated().map { Valuation.MonthValue(month: $0.element, value: 148 + 5 * Double($0.offset)) }
         XCTAssertGreaterThanOrEqual(points.count, ChangeLine.least)
-        for height in [CGFloat(52), 62, 84] {
+        for height in [CGFloat(52), 62, 64, 84] {
             let spots = ChangeLine.spots(points, width: 240, height: height)
             XCTAssertEqual(try XCTUnwrap(spots.first).x, ChangeLine.inset, accuracy: 0.01)
             XCTAssertEqual(try XCTUnwrap(spots.last).x, 240 - ChangeLine.inset, accuracy: 0.01)

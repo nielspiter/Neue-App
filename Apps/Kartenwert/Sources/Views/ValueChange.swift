@@ -74,8 +74,29 @@ enum ValueChange {
         return total < 0 ? "change.down" : "change.moved"
     }
 
+    /// Monat nach „seit“: „August 2026“. Polnisch beugt ihn („od sierpnia 2026“); diese Form gibt es nur zusammen mit einem Tag.
+    static func since(_ date: Date, now: Date = .now) -> String {
+        guard AppLang.current() == "pl" else { return ValueHistoryChart.monthLabel(date, now: now) }
+        let calendar = AppLang.calendar()
+        let isThisYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+        let day = Date.FormatStyle().day().month(.wide)
+        let text = date.text(isThisYear ? day : day.year())
+        return String(text.drop { !$0.isLetter })
+    }
+
+    /// „165 € von 229 € mit Verlauf (6 von 8 Stück)“: warum die Linie nicht bei der Summe endet. Leer, wenn alle Stücke einen Verlauf haben.
+    static func scope(now: Double, included: Int, summary: Valuation.Summary) -> String {
+        guard included < summary.pieceCount else { return "" }
+        let whole = shownAmount(summary.value)
+        guard summary.currency == "EUR", now < whole else { return T("change.scope.pieces", included, summary.pieceCount) }
+        return T("change.scope", amount(now), valueText(whole).replacingOccurrences(of: " ", with: "\u{00A0}"), included, summary.pieceCount)
+    }
+
+    /// „2 × Lepus Magus, zusammen“: Der Betrag darüber gilt für alle Stücke, nicht für eines.
+    static func name(_ title: String, count: Int) -> String { count > 1 ? T("change.together", title) : title }
+
     static func spoken(_ move: Valuation.Move) -> String {
-        T("change.a11y", ValueHistoryChart.names([move.card]), amount(move.before), amount(move.now), signed(move.change))
+        T("change.a11y", name(ValueHistoryChart.names([move.card]), count: move.card.pieces), amount(move.before), amount(move.now), signed(move.change))
     }
 }
 
@@ -106,41 +127,21 @@ struct ChangeHeadline: View {
 
     private var line: String {
         guard isShort else { return SumSheet.line(summary) }
-        return TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount)
+        return TN("change.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount)
     }
 }
 
-/// „+17 € seit Juli für 6 von 8 Stück“: die Überschrift der Karten, die das ausmachen.
+/// „+17 € seit August 2026“: die Überschrift der Karten, die das ausmachen. Für wie viele Stücke das gilt, steht einmal, beim Preisverlauf.
 struct ChangeTitle: View {
     let total: Double
     let since: String
-    /// Leer, wenn alle Stücke einen Verlauf haben.
-    let scope: String
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                title.fixedSize()
-                if !scope.isEmpty { quiet.fixedSize() }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                title
-                if !scope.isEmpty { quiet }
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    private var title: some View {
-        let text = T("history.since", ValueChange.signed(total), since)
-        return Text(text).font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: text))
-    }
-
-    private var quiet: some View {
-        Text(scope).font(KWStyle.body(15, relativeTo: .subheadline, fitting: scope)).foregroundStyle(KWStyle.mute)
+        let text = T("change.since", ValueChange.signed(total), since)
+        Text(text).font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: text))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -156,6 +157,8 @@ struct ChangeTile: Identifiable {
     let spoken: String
     let step: CardStep
     var id: UUID { piece.id }
+    /// „2 × Lepus Magus, zusammen“, solange hier ein Betrag steht.
+    var name: String { ValueChange.name(ValueWall.title(piece), count: main.isEmpty ? 1 : piece.count) }
 
     init(piece: ValuePiece, main: String, detail: String, spoken: String, step: CardStep) {
         self.piece = piece
@@ -218,7 +221,7 @@ struct ChangeTiles: View {
         let top: CGFloat = tiles.map(overhang).max() ?? 0
         let big = Self.fitted(tiles.map(\.main), size: KWStyle.scaled(28, .title2), weight: .semibold, width: column)
         let small = Self.fitted(tiles.map(\.detail), size: KWStyle.scaled(15, .subheadline), weight: .regular, width: column)
-        let name = Self.fitted(tiles.map { ValueWall.title($0.piece) }, size: KWStyle.scaled(13, .footnote), weight: .regular, width: column, byWord: true)
+        let name = Self.fitted(tiles.map(\.name), size: KWStyle.scaled(13, .footnote), weight: .regular, width: column, byWord: true)
         return HStack(alignment: .top, spacing: Self.gap) {
             ForEach(tiles) { tile in
                 link(tile) {
@@ -228,7 +231,7 @@ struct ChangeTiles: View {
                             .padding(.bottom, 10)
                         if !tile.main.isEmpty { mainText(tile, size: big) }
                         if !tile.detail.isEmpty { Text(tile.detail).font(.system(size: small)).monospacedDigit().lineLimit(1) }
-                        Text(ValueWall.title(tile.piece)).font(.system(size: name)).foregroundStyle(KWStyle.mute).lineLimit(2).padding(.top, 2)
+                        Text(tile.name).font(.system(size: name)).foregroundStyle(KWStyle.mute).lineLimit(3).padding(.top, 2)
                     }
                     .frame(width: column, alignment: .leading)
                 }
@@ -242,7 +245,7 @@ struct ChangeTiles: View {
         let picture: CGFloat = (most * scale).rounded(.down)
         let behind = overhang(tile)
         let room: CGFloat = width - picture - behind - 22
-        let title = ValueWall.title(tile.piece)
+        let title = tile.name
         let name = Self.fitted([title], size: KWStyle.scaled(20, .title3), weight: .semibold, width: room, byWord: true)
         let big = Self.fitted([tile.main], size: KWStyle.scaled(34, .title), weight: .semibold, width: room)
         let small = Self.fitted([tile.detail], size: KWStyle.scaled(17, .body), weight: .regular, width: room, byWord: true)
@@ -335,7 +338,7 @@ struct ChangeTileList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             ForEach(tiles) { tile in
-                let title = ValueWall.title(tile.piece)
+                let title = tile.name
                 let detail = [tile.main, tile.detail].filter { !$0.isEmpty }.joined(separator: ", ")
                 NavigationLink(value: tile.step) {
                     HStack(spacing: 18) {
@@ -374,7 +377,7 @@ struct ChangeRow: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         let picture: CGFloat = isLarge ? 96 : self.picture
-        let name = ValueHistoryChart.names([move.card])
+        let name = ValueChange.name(ValueHistoryChart.names([move.card]), count: move.card.pieces)
         let room = KWStyle.narrowest - picture - 18
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
         return HStack(spacing: isLarge ? 18 : 14) {
@@ -412,8 +415,8 @@ struct ChangeLine: View {
     let height: CGFloat
     let isLarge: Bool
 
-    private var big: CGFloat { isLarge ? 22 : min(KWStyle.scaled(15, .subheadline), 20) }
-    private var small: CGFloat { isLarge ? 18 : min(KWStyle.scaled(13, .footnote), 17) }
+    private var big: CGFloat { isLarge ? 22 : min(KWStyle.scaled(17, .body), 21) }
+    private var small: CGFloat { isLarge ? 18 : min(KWStyle.scaled(15, .subheadline), 18) }
     private var labelHeight: CGFloat { (big + small) * 1.22 }
 
     /// Lage der Punkte in einem Feld ohne Ränder für Betrag und Monat.
@@ -509,7 +512,7 @@ struct ChangeHistoryPage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if points.count >= 2 {
-                    head(plan, since: ValueHistoryChart.monthLabel(points.first?.date ?? .now))
+                    head(plan, since: ValueChange.since(points.first?.date ?? .now))
                     HistoryLine(points: points, isLarge: typeSize.isAccessibilitySize, isStrong: true, text: ValueChange.amount)
                         .padding(.top, 12)
                     parts(plan, included: steady.reduce(0) { $0 + $1.pieces }).padding(.vertical, 16)
