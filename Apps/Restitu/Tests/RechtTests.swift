@@ -613,15 +613,13 @@ final class RechtTests: XCTestCase {
         XCTAssertEqual(BandView.todayPlace(BandMetrics.low.slice(open: 4, width: 375), metrics: .low, width: 375, word: 45), .inside)
     }
 
-    /// „26 Tage um“ und „noch 4“ stehen an jedem Tag in ihrem Teil des Bandes und berühren weder „heute“ noch den Tag des Briefs.
+    /// „26 Tage um“ steht an jedem Tag im dunklen Teil des Bandes und berührt weder „heute“ noch den Tag des Briefs.
     func testDayLabelsStayInTheirPart() {
-        let text = DayPlan.Widths(back: 165, past: 84, left: [95, 50])
+        let text = DayPlan.Widths(back: 165, past: 84)
         for m in [BandMetrics.deadline, .deadlineTight] {
             for width in [375.0, 393, 440] as [CGFloat] {
                 for open in 1...29 {
                     let plan = DayPlan(metrics: m, open: open, width: width, text: text), s = m.mark(open: open, width: width)
-                    if let k = plan.left, s.isFront { XCTAssertLessThan(m.tip + m.leftInset + text.left[k], s.x, "\(open)") }
-                    XCTAssertEqual(plan.left == nil, open <= 2 && m.tip + m.leftInset + 58 > s.x, "\(open)")
                     switch plan.past {
                     case .front: XCTAssertTrue(s.isFront, "\(open)")
                     case .back: XCTAssertTrue(s.isFront || s.x > m.tip + (plan.isStacked ? text.past : text.back), "\(open)")
@@ -645,11 +643,28 @@ final class RechtTests: XCTestCase {
         c.markSent(local(2026, 11, 29))
         try inLanguage("de") {
             let span = try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 12, 25)))
-            XCTAssertEqual(span.labels(isLong: false), DayLabels(past: "26\u{00A0}Tage um", left: ["noch 4"]))
-            XCTAssertEqual(span.labels(isLong: true).left, ["noch 4\u{00A0}Tage", "noch 4"])
-            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 11, 29))).labels(isLong: false).past, "")
-            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 12, 29))).labels(isLong: false).left, [])
-            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2027, 1, 2))).labels(isLong: true), DayLabels())
+            XCTAssertEqual(span.labels, DayLabels(past: "26\u{00A0}Tage um"))
+            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2026, 11, 29))).labels.past, "")
+            XCTAssertEqual(try XCTUnwrap(DeadlineSpan(file: c, now: local(2027, 1, 2))).labels, DayLabels())
+        }
+    }
+
+    /// Unter der Spitze steht an jedem Tag die volle Angabe mit Einheit: einstellig, zweistellig, ein Tag, letzter Tag.
+    func testLineBelowTheBandNamesTheDaysInFull() throws {
+        let c = completeCase(.flight)
+        c.markSent(local(2026, 11, 29))
+        try inLanguage("de") {
+            func line(_ month: Int, _ day: Int, past: DayPlan.Past = .front, saysToday: Bool = true) throws -> String {
+                try XCTUnwrap(DeadlineSpan(file: c, now: local(month == 1 ? 2027 : 2026, month, day)))
+                    .caption(past: past, saysToday: saysToday).replacingOccurrences(of: "\u{00A0}", with: " ")
+            }
+            XCTAssertTrue(try line(12, 25).hasPrefix("Noch 4 Tage · Frist: "), try line(12, 25))
+            XCTAssertTrue(try line(12, 28).hasPrefix("Noch 1 Tag · Frist: "), try line(12, 28))
+            XCTAssertTrue(try line(12, 9, past: .back).hasPrefix("Noch 20 Tage · Frist: "), try line(12, 9))
+            XCTAssertTrue(try line(12, 29).hasPrefix("Heute ist der letzte Tag · Frist: "), try line(12, 29))
+            XCTAssertTrue(try line(12, 29, saysToday: false).hasPrefix("Frist: "), "„heute“ steht dort schon groß")
+            XCTAssertTrue(try line(12, 25, past: .none).hasSuffix(" · 26 Tage um"), "was im Band keinen Platz fand")
+            XCTAssertFalse(try line(1, 2).contains("Noch"))
         }
     }
 

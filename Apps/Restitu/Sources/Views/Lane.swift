@@ -112,8 +112,6 @@ struct BandMetrics: Equatable {
     static let step = BandMetrics(radius: 56, backTop: 0, backHeight: 34, frontTop: 52, frontHeight: 52, headLength: 38, headOver: 15)
 
     var tip: CGFloat { Self.edge }
-    /// Wo „noch 4“ beginnt: so weit hinter der Spitze, dass sie dort hoch genug für eine Zeile ist.
-    var leftInset: CGFloat { self == .low ? 18 : 14 }
     var neck: CGFloat { tip + headLength }
     var height: CGFloat { frontTop + frontHeight + headOver }
     /// Luft zwischen der oberen Ecke der Spitze und dem hinteren Schenkel.
@@ -161,12 +159,11 @@ extension BandMetrics {
     }
 }
 
-/// Was an einem Fristband steht: im dunklen Teil, was um ist, am hellen, was bleibt. Ein heller Streifen ist ein Tag.
+/// Was im dunklen Teil eines Fristbandes steht. Was bleibt („Noch 4 Tage“), steht als Zeile unter der Spitze: Im hellen Teil liefen die
+/// Fugen der Tage durch die Schrift, und bei 1 oder 2 Tagen fehlte dort der Platz.
 struct DayLabels: Equatable {
     /// „26 Tage um“; leer = nicht bekannt oder noch kein Tag.
     var past = ""
-    /// „noch 4“, das ausführlichste zuerst. Es gilt das erste, das in den hellen Teil passt.
-    var left: [String] = []
 }
 
 /// Wo die Worte eines Fristbandes stehen, damit sie einander und „Heute“ nie berühren.
@@ -186,12 +183,9 @@ struct DayPlan: Equatable {
     struct Widths {
         var back: CGFloat = 0
         var past: CGFloat = 0
-        var left: [CGFloat] = []
     }
 
     var past: Past = .none
-    /// Welcher der Texte aus `DayLabels.left` passt; nil = keiner.
-    var left: Int?
     /// Kurz nach dem Absenden liegt „heute“ unter dem Tag des Briefs: Dann steht dieser in einer eigenen Zeile über „Heute“.
     var isStacked = false
 
@@ -199,11 +193,8 @@ struct DayPlan: Equatable {
 
     init(metrics m: BandMetrics, open: Int, width: CGFloat, text: Widths) {
         guard open > 0 else { return }
-        let isAllOpen = open >= BandRule.days
+        guard open < BandRule.days else { return }
         let s = m.mark(open: open, width: width)
-        let end: CGFloat = isAllOpen || !s.isFront ? m.bendX(width) : s.x
-        left = text.left.firstIndex { m.tip + m.leftInset + $0 + 8 <= end }
-        guard !isAllOpen else { return }
         isStacked = text.back > 0 && !s.isFront && s.x < m.tip + text.back + 10
         guard text.past > 0 else { return }
         if s.isFront, s.x + Self.gap + text.past <= m.bendX(width) + 0.5 * m.radius {
@@ -307,7 +298,7 @@ struct BandView: View {
     var backSize: CGFloat = 15
     /// Statt `backText`: Start und Ziel an beiden Enden des hinteren Schenkels.
     var ends: BandEnds?
-    /// Was um ist und was bleibt, direkt am Band.
+    /// Was um ist, direkt am Band.
     var labels = DayLabels()
     /// Beschriftung vorn, hinter der Spitze.
     var frontText = ""
@@ -343,7 +334,7 @@ struct BandView: View {
         let font = labelFont(m)
         func long(_ s: String, _ f: UIFont) -> CGFloat { s.isEmpty ? 0 : Typo.width(s, f) }
         let text = DayPlan.Widths(back: long(backText, Typo.fixedUI(backSize, .semibold, max: backSize + 5)),
-                                  past: long(labels.past, font), left: labels.left.map { long($0, font) })
+                                  past: long(labels.past, font))
         return DayPlan(metrics: m, open: open, width: width, text: text)
     }
 
@@ -447,7 +438,7 @@ struct BandView: View {
         let x = metrics.bendX(w)
         let plan: DayPlan = self.plan(w)
         if let ends { endWords(ends, max(x + 0.35 * metrics.radius - metrics.tip, 0)) } else { backWords(w, plan) }
-        dayWords(x, slice, plan)
+        dayWords(slice, plan)
         if !frontText.isEmpty {
             Text(frontText).font(Font(labelFont)).foregroundStyle(frontInk)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -491,17 +482,8 @@ struct BandView: View {
         }
     }
 
-    /// „noch 4“ im hellen und „26 Tage um“ im dunklen Teil, links und rechts von „heute“.
-    @ViewBuilder private func dayWords(_ x: CGFloat, _ slice: BandMetrics.Slice?, _ plan: DayPlan) -> some View {
-        if let k = plan.left {
-            // Die Fugen machen hinter dem Wort Platz; darüber und darunter bleiben die Tage zählbar.
-            Text(labels.left[k]).font(Font(labelFont)).foregroundStyle(Palette.ink)
-                .lineLimit(1).fixedSize()
-                .padding(.trailing, 4)
-                .background(BandTone.open.color)
-                .frame(height: metrics.frontHeight)
-                .offset(x: metrics.tip + metrics.leftInset, y: metrics.frontTop)
-        }
+    /// „26 Tage um“ im dunklen Teil, rechts von „heute“.
+    @ViewBuilder private func dayWords(_ slice: BandMetrics.Slice?, _ plan: DayPlan) -> some View {
         if plan.past == .front, let slice {
             Text(labels.past).font(Font(labelFont)).foregroundStyle(Palette.onAccent)
                 .lineLimit(1).fixedSize()
@@ -512,7 +494,10 @@ struct BandView: View {
 
     /// Start links, Ziel rechts an der Biegung, dazwischen der Weg. Sind die Namen dafür zu lang, steht die Strecke in einer Zeile.
     private func endWords(_ ends: BandEnds, _ long: CGFloat) -> some View {
-        let font = ends.note.isEmpty ? Typo.fixedUI(backSize, .semibold, max: backSize + 5) : twoLineFont
+        // Zwei Zeilen, so groß, wie der Schenkel hoch genug ist (auf dem kleinen iPhone 17).
+        let limit: CGFloat = (metrics.backHeight - 7) / 2 / 1.22
+        let size: CGFloat = min(18, limit)
+        let font = ends.note.isEmpty ? Typo.fixedUI(18, .semibold, max: 23) : Typo.fixedUI(size, .semibold, max: max(limit, size))
         let names: CGFloat = Typo.width(ends.from, font) + Typo.width(ends.to, font)
         let isApart = !ends.from.isEmpty && !ends.to.isEmpty && names + 44 <= long
         return VStack(alignment: isApart && ends.isAtEnd ? .trailing : .leading, spacing: 0) {
@@ -728,11 +713,26 @@ struct DeadlineSpan: Equatable {
     /// Tage bis zum Fristende (heute = 0), nach Fristende negativ.
     var left: Int { overdue ? -1 : total - elapsed }
 
-    /// Worte am Band. Am letzten Tag bleibt nur die Spitze, dazu sagt die Seite „heute“; nach Fristende zählt nichts mehr.
-    func labels(isLong: Bool) -> DayLabels {
+    /// Worte im Band; nach Fristende zählt nichts mehr.
+    var labels: DayLabels {
         guard !overdue else { return DayLabels() }
-        return DayLabels(past: elapsed > 0 ? TPlural("band.past", count: elapsed, elapsed) : "",
-                         left: left > 0 ? (isLong ? [CaseStatus.left(left)] : []) + [T("case.left", String(left))] : [])
+        return DayLabels(past: elapsed > 0 ? TPlural("band.past", count: elapsed, elapsed) : "")
+    }
+
+    /// Die Zeile unter der Pfeilspitze: „Noch 4 Tage · Frist: 5. Januar“. Was im Band keinen Platz fand, folgt danach.
+    /// - Parameter saysToday: Am letzten Tag steht „heute“ sonst schon groß auf der Seite.
+    func caption(past: DayPlan.Past, saysToday: Bool) -> String {
+        if overdue { return T("band.over", end.dayMonthLong) }
+        var parts: [String] = left > 0 || saysToday ? [Self.leftLine(left)] : []
+        parts.append(T("band.deadline.large", end.dayMonthLong))
+        if past == .none, !labels.past.isEmpty { parts.append(labels.past) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// „Noch 4 Tage“, „Noch 1 Tag“ oder „Heute ist der letzte Tag“ am Anfang einer Zeile.
+    static func leftLine(_ days: Int) -> String {
+        let text = CaseStatus.left(days)
+        return text.prefix(1).uppercased(with: AppLang.locale) + text.dropFirst()
     }
 
     /// Vorlesetext: am ersten Tag und nach Fristende eigene Sätze statt „Tag 0 von 30“.
@@ -753,7 +753,7 @@ extension BandMetrics {
 /// Das Band einer laufenden Frist mit Anfang, „Heute“ und Fristende. Bei größter Schrift niedrig und ohne den Tag des Briefs.
 struct DeadlineBand: View {
     let span: DeadlineSpan
-    /// „noch 4 Tage“ statt „noch 4“, wo die Zahl nicht schon groß darüber steht.
+    /// Die Tage stehen nicht schon groß darüber: Dann sagt die Zeile auch am letzten Tag, dass er heute ist.
     var showsLeft = false
     var run: Double = 0
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -763,23 +763,14 @@ struct DeadlineBand: View {
         let metrics: BandMetrics = .fitting(big: big)
         let open = BandRule.openDays(left: span.left)
         let sent = big ? "" : T(span.isReminder ? "band.reminder" : "band.sent", span.start.dayMonth)
-        let labels = span.labels(isLong: showsLeft)
+        let labels = span.labels
         let plan = BandView.plan(metrics, open: open, backText: sent, labels: labels, width: UIScreen.main.bounds.width)
         VStack(alignment: .leading, spacing: big ? 10 : metrics == .deadlineTight ? 4 : 6) {
             BandView(metrics: metrics, look: .days(open), backText: sent, labels: labels, run: run)
                 .padding(.horizontal, -BandMetrics.edge)
-            Text(caption(plan, labels)).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+            Text(span.caption(past: plan.past, saysToday: showsLeft)).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// Der letzte Tag unter der Pfeilspitze. Was im Band keinen Platz fand, steht hier, nichts doppelt.
-    private func caption(_ plan: DayPlan, _ labels: DayLabels) -> String {
-        if span.overdue { return T("band.over", span.end.dayMonthLong) }
-        var parts = [T("band.deadline.large", span.end.dayMonthLong)]
-        if plan.past == .none, !labels.past.isEmpty { parts.append(labels.past) }
-        if showsLeft, plan.left == nil { parts.append(CaseStatus.left(span.left)) }
-        return parts.joined(separator: ", ")
     }
 }
 
@@ -805,12 +796,12 @@ struct ClaimBand: View {
                 Text(T("proc.daysCaption")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 // Länger als 30 Tage zeigt das Band nicht: Dann keine Zahl an die Streifen schreiben.
-                let labels = DayLabels(left: left > 0 && left <= BandRule.days ? [T("case.left", String(left))] : [])
+                let rest: String = left > 0 && left <= BandRule.days ? DeadlineSpan.leftLine(left) + " · " : ""
                 BandView(metrics: .fitting(big: big), look: .days(BandRule.openDays(left: left)),
-                         backText: big ? "" : since.map { T("proc.openSinceShort", $0.dayMonthYear) } ?? "", labels: labels, run: run)
+                         backText: big ? "" : since.map { T("proc.openSinceShort", $0.dayMonthYear) } ?? "", run: run)
                     .padding(.horizontal, -BandMetrics.edge)
                     .padding(.top, 24)
-                Text(T("proc.lastDayLabel", until.dayMonthYear)).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+                Text(rest + T("proc.lastDayLabel", until.dayMonthYear)).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 9)
             }

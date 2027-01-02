@@ -284,13 +284,13 @@ struct CheckView: View {
         if Self.isClear(r) { shortReason(r) } else { reasons(r) }
     }
 
-    /// Warum, und darunter leiser jeder Vorbehalt: Der bleibt immer ohne Tippen sichtbar.
+    /// Warum, und darunter in derselben Größe und Farbe jeder Vorbehalt: Der bleibt immer ganz und ohne Tippen sichtbar.
     private func shortReason(_ r: Assessment) -> some View {
         let limits = r.reasonKeys.filter { ReasonKind.of($0) == .limit }
-        return VStack(alignment: .leading, spacing: 4) {
-            if let key = Self.why(r.reasonKeys) { Text(T(key)).font(Typo.text(17)).foregroundStyle(Palette.ink) }
+        return VStack(alignment: .leading, spacing: 6) {
+            if let key = Self.why(r.reasonKeys) { Text(T(key)).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink) }
             ForEach(limits, id: \.self) { key in
-                Text(T(key + ".short")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                Text(T(key + ".short")).font(Typo.text(17)).foregroundStyle(Palette.ink)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
