@@ -485,10 +485,21 @@ struct PrayersPage: View {
 
     /// „14. Dezember“, aus einem anderen Jahr mit Jahreszahl.
     static func day(_ date: Date, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
-        let own = calendar.inGregorian
-        let isThisYear = own.component(.year, from: date) == own.component(.year, from: now)
+        let isThisYear = isSameYear(date, now, calendar)
         let style: Date.FormatStyle = isThisYear ? .dateTime.day().month(.wide) : .dateTime.day().month(.wide).year()
         return date.text(style, device: calendar).unbroken
+    }
+
+    /// „21. Jan. 2027“: für das Ende eines Plans neben „Alle Tage“, auf schmalen iPhones in einer Zeile.
+    static func shortDay(_ date: Date, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
+        let style: Date.FormatStyle = isSameYear(date, now, calendar) ? .dateTime.day().month(.abbreviated)
+            : .dateTime.day().month(.abbreviated).year()
+        return date.text(style, device: calendar).unbroken
+    }
+
+    private static func isSameYear(_ a: Date, _ b: Date, _ calendar: Calendar) -> Bool {
+        let own = calendar.inGregorian
+        return own.component(.year, from: a) == own.component(.year, from: b)
     }
 
     private func setAnswered(_ prayer: Prayer, _ isAnswered: Bool) {

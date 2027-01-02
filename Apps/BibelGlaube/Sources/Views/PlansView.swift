@@ -194,9 +194,25 @@ struct PlansView: View {
         let place = isDue ? T("plan.dayOf", facts.day + 1, plan.length)
             : (isUpcoming ? T("plan.length", plan.length) : T("plans.daysRead", progress.doneCount, plan.length))
         return VStack(alignment: .leading, spacing: 0) {
-            planTitle(plan, isLead: false, minHeight: 28)
-            boldTitle(state(e, plan: plan, overdue: []))
-            standLine(place)
+            // Kleines iPhone: der Stand rechts neben dem Namen, wenn beides in eine Zeile passt. So bleibt „Abgeschlossen“ im Bild.
+            if isLow, !isLarge {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        planTitle(plan, isLead: false, minHeight: 28).fixedSize()
+                        Spacer(minLength: 0)
+                        standLine(place).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        planTitle(plan, isLead: false, minHeight: 28)
+                        standLine(place)
+                    }
+                }
+                boldTitle(state(e, plan: plan, overdue: []))
+            } else {
+                planTitle(plan, isLead: false, minHeight: 28)
+                boldTitle(state(e, plan: plan, overdue: []))
+                standLine(place)
+            }
             if isLarge {
                 NextChapterButton(enrollment: e).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
                 boldBook(e, plan: plan, facts: facts)
@@ -204,11 +220,12 @@ struct PlansView: View {
             } else {
                 boldBook(e, plan: plan, facts: facts)
                 boldProgress(e, plan: plan, facts: facts)
-                NextChapterButton(enrollment: e).padding(.top, 16).padding(.bottom, 8)
+                NextChapterButton(enrollment: e).padding(.top, isLow ? 10 : 16).padding(.bottom, isLow ? 2 : 8)
             }
             nextRow(e, plan: plan)
             Button { nav.plansPath.append(plan.id) } label: {
-                LineRow(title: T("plan.days"), value: T("plans.until", PrayersPage.day(facts.end, now: nav.today)))
+                LineRow(title: T("plan.days"), value: T("plans.until", PrayersPage.shortDay(facts.end, now: nav.today)).unbroken, minHeight: rowHeight,
+                        keepsValue: true)
             }
             .buttonStyle(.plain)
             .hairlineBelow()
@@ -235,6 +252,9 @@ struct PlansView: View {
                 .hairlineBelow()
         }
     }
+
+    /// Zeilen unter dem Knopf: auf kleinen iPhones niedriger, aber immer gut zu treffen.
+    private var rowHeight: CGFloat { isLow ? 46 : 54 }
 
     private func boldTitle(_ text: String) -> some View {
         let wanted: CGFloat = min(boldSize, 56) * (isLow ? 0.8 : 1)
@@ -301,7 +321,8 @@ struct PlansView: View {
 
     private var finishedRow: some View {
         Button { nav.plansPath.append(AppNav.finishedPlans) } label: {
-            LineRow(title: T("plans.finished"), value: finished.count == 1 ? T("plans.count1") : T("plans.count", finished.count))
+            LineRow(title: T("plans.finished"), value: finished.count == 1 ? T("plans.count1") : T("plans.count", finished.count),
+                    minHeight: rowHeight)
         }
         .buttonStyle(.plain)
         .hairlineBelow()
@@ -394,7 +415,7 @@ struct PlansView: View {
             .font(.body)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 8)
-            .frame(minHeight: 54)
+            .frame(minHeight: isBold ? rowHeight : 54)
             .accessibilityElement(children: .combine)
             .hairlineBelow()
         }

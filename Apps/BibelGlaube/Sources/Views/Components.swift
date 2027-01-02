@@ -570,6 +570,9 @@ struct LineRow: View {
     var detail: String? = nil
     var value: String? = nil
     var chevron: Bool = true
+    var minHeight: CGFloat = 54
+    /// Der Wert rechts bleibt in einer Zeile, der Name links ist kurz.
+    var keepsValue = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -580,12 +583,12 @@ struct LineRow: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let value { Text(value).font(.body).foregroundStyle(Palette.muted) }
+                if let value { Text(value).font(.body).foregroundStyle(Palette.muted).layoutPriority(keepsValue ? 1 : 0) }
             }
             if chevron { RowArrow() }
         }
         .padding(.vertical, 6)
-        .frame(minHeight: 54)
+        .frame(minHeight: minHeight)
         .contentShape(Rectangle())
     }
 }

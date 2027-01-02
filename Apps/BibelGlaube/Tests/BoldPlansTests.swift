@@ -71,6 +71,31 @@ final class BoldPlansTests: XCTestCase {
         }
     }
 
+    /// Ein langer Plan sieht nie aus wie sieben Tage: Der letzte Tag steht hinter Auslassungspunkten, der Tag von heute ist immer dabei.
+    func testStripShowsThatThePlanGoesOn() {
+        XCTAssertEqual(PlanStripDays.window(length: 30, day: 4), .init(days: 0..<6, hasEarlier: false, last: 29))
+        XCTAssertEqual(PlanStripDays.window(length: 30, day: 11), .init(days: 7..<13, hasEarlier: true, last: 29))
+        XCTAssertEqual(PlanStripDays.window(length: 30, day: 29), .init(days: 23..<30, hasEarlier: true, last: nil))
+        XCTAssertEqual(PlanStripDays.window(length: 7, day: 2), .init(days: 0..<7, hasEarlier: false, last: nil))
+        for length in [5, 7, 8, 10, 30, 365] {
+            for day in 0..<length {
+                let window = PlanStripDays.window(length: length, day: day)
+                XCTAssertTrue(window.days.contains(day), "\(length), \(day)")
+                XCTAssertTrue(day == 0 || window.days.contains(day - 1), "\(length), \(day)")
+                XCTAssertEqual((window.last ?? window.days.upperBound - 1), length - 1)
+                XCTAssertLessThanOrEqual(window.days.count + (window.last == nil ? 0 : 1), PlanStripDays.most)
+            }
+        }
+    }
+
+    /// Das Ende des Plans ist neben „Alle Tage“ kürzer als ausgeschrieben und bricht nicht um.
+    @MainActor
+    func testTheEndOfThePlanIsShort() throws {
+        let end = try day(1, 21), now = try day(6, 1)
+        XCTAssertFalse(PrayersPage.shortDay(end, now: now, calendar: calendar).contains(" "))
+        XCTAssertLessThanOrEqual(PrayersPage.shortDay(end, now: now, calendar: calendar).count, PrayersPage.day(end, now: now, calendar: calendar).count)
+    }
+
     /// Erklärt werden nur Farben, die gerade vorkommen.
     func testKeyNamesOnlyShownColors() throws {
         let middle = PlanKeyItem.items(try facts([0, 1, 2, 3]))

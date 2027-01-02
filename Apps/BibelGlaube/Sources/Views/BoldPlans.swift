@@ -66,6 +66,21 @@ enum PlanStripDays {
         let first = min(max(0, day - before), max(0, length - most))
         return first..<min(length, first + most)
     }
+
+    /// Was die Leiste wirklich zeichnet. Ist der Plan länger als die Leiste, sieht man das: „… 8 9 10 11 12 13 … 30“.
+    struct Window: Equatable {
+        let days: Range<Int>
+        /// Vor dem ersten Blatt liegen weitere Tage.
+        let hasEarlier: Bool
+        /// Der letzte Tag des Plans, wenn zwischen ihm und den Blättern davor Tage fehlen.
+        let last: Int?
+    }
+
+    static func window(length: Int, day: Int) -> Window {
+        let all = shown(length: length, day: day)
+        guard all.upperBound < length else { return Window(days: all, hasEarlier: all.lowerBound > 0, last: nil) }
+        return Window(days: all.lowerBound..<(all.upperBound - 1), hasEarlier: all.lowerBound > 0, last: length - 1)
+    }
 }
 
 /// Schmale Tagesleiste direkt unter dem Buch, in den Farben seiner Blätter. Tipp öffnet den Tag; die Wochentage stehen unter „Alle Tage“.
@@ -75,10 +90,22 @@ struct PlanStrip: View {
     let onDay: (Int) -> Void
 
     var body: some View {
-        let shown = PlanStripDays.shown(length: plan.length, day: progress.currentDay ?? max(0, plan.length - 1))
+        let window = PlanStripDays.window(length: plan.length, day: progress.currentDay ?? max(0, plan.length - 1))
         HStack(spacing: 6) {
-            ForEach(plan.days[shown], id: \.index) { cell($0) }
+            if window.hasEarlier { gap }
+            ForEach(plan.days[window.days], id: \.index) { cell($0) }
+            if let last = window.last, let day = plan.days[safe: last] {
+                gap
+                cell(day)
+            }
         }
+    }
+
+    /// Hier fehlen Tage: Die Leiste ist nur ein Ausschnitt des Plans.
+    private var gap: some View {
+        Text(verbatim: "…").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.muted)
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 
     private func cell(_ day: PlanDay) -> some View {
