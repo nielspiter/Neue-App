@@ -1,19 +1,19 @@
 import SwiftUI
 import PhotoCore
 
-// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, der letzte Besuch auf dem Tuch und die Zeilen der Liste „Letzte Besuche“.
+// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, der letzte Besuch auf ruhiger Fläche und die Zeilen der Liste „Letzte Besuche“.
 
 /// Maße je Bildschirmhöhe. Auf jedem iPhone sind Kamera-Knopf und die ersten Besuche ohne Rollen zu sehen (getestet).
 struct Besuchsmasse: Equatable {
-    /// Der Teller des letzten Besuchs auf dem Tuch.
+    /// Der Teller des letzten Besuchs.
     let teller: CGFloat
-    /// Tuch über und unter dem Teller.
+    /// Fläche über und unter dem Teller.
     let rand: CGFloat
     /// Höhe des Kamera-Knopfs; er ist größer als alle anderen Knöpfe der App.
     let knopf: CGFloat
     let unterWunsch: CGFloat
     let ueberListe: CGFloat
-    /// So viele Besuche sind zu sehen, der erste auf dem Tuch; alle anderen zeigt „Restaurants“.
+    /// So viele Besuche sind zu sehen, der erste groß; alle anderen zeigt „Restaurants“.
     let besuche: Int
 
     static func fuer(hoehe: CGFloat) -> Besuchsmasse {
@@ -24,7 +24,7 @@ struct Besuchsmasse: Equatable {
     }
 }
 
-/// Der letzte Besuch: sein Teller auf dem Tuch, daneben Restaurant, Tag, Gericht und Nachfrage oder Urteil.
+/// Der letzte Besuch: sein Teller auf ruhiger Fläche, daneben Restaurant, Tag, Gericht und Nachfrage oder Urteil.
 struct Besuchsteller: View {
     let eintrag: Besuchseintrag
     let tag: String
@@ -49,23 +49,9 @@ struct Besuchsteller: View {
         .padding(.horizontal, 24)
         .padding(.vertical, masse.rand)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(alignment: .leading) { tuch }
+        // Ruhige Fläche ohne Streifen: Angeschnitten sahen sie neben dem Teller wie ein Fehler aus.
         .background(Farbe.tuch)
-        .clipped()
         .contentShape(Rectangle())
-    }
-}
-
-extension Besuchsteller {
-    /// Das gestreifte Tuch liegt nur hinter dem Teller und endet vor der Schrift: Hinter Worten liegt nie ein Streifen.
-    fileprivate var tuch: some View {
-        let breite: CGFloat = 24 + masse.teller + 12
-        return Tischtuch()
-            .mask(alignment: .leading) {
-                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
-                               startPoint: .leading, endPoint: .trailing)
-                    .frame(width: breite)
-            }
     }
 }
 
