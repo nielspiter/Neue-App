@@ -483,7 +483,6 @@
 "open.is.yes" = "Yes";
 "open.is.no" = "No, different";
 "open.is.type" = "Type it exactly as it is on the sheet.";
-"home.rest" = "The other tasks";
 "task.points.one" = "%@ of %@ point";
 "task.reading.title" = "Hard to read";
 "think.sheet.a11y" = "%@: %@ Written answer: %@";

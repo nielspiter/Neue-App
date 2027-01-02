@@ -47,10 +47,10 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - App-Store-Einstufung: 4+; Kategorie Bildung. Nicht für die Kinder-Kategorie gedacht (Nutzer sind Erwachsene).
 
 ## Neue Gestaltung zum Testen
-„Heute“ gibt es zusätzlich mit dem Stand zuerst und den Zeilen aus dem Foto (`Sources/Views/RowToday.swift`): die Zeile der wartenden Frage groß, darunter die Denkfrage und „7 · 8 =“ mit leerem Feld, dann „Die übrigen Aufgaben“ mit ihren Zeichen direkt vor der Zeile; der Hinweis zur KI steht fest über dem Hauptknopf. Eine unsichere Stelle wird neutral gefragt („Steht da „124“?“, bei Nein eintippen, was dasteht): Die zweite Lesart erscheint nie, weil sie oft die Lösung ist.
-Unsichere Stelle: Nahaufnahme, Hinweis und beide Lesarten als Knöpfe; die Wahl ist dieselbe Entscheidung wie in `ReadingFlow`. Kennt die App keine zwei Lesarten, führt nur „Aufgabe e prüfen“ weiter. Die Lösung steht nirgends.
-Ausgeschnitten wird nur, wenn jede Aufgabe eine sichere Stelle auf der einen Seite hat (`RowPlan`). Sonst, bei mehreren Seiten, freiem Text, ohne offene Frage und bei großer Schrift gilt der bisherige Aufbau. Ab acht Aufgaben sechs Zeilen und „Rest der Arbeit ansehen“.
-Der Hinweis zu KI und Lehrkraft steht am Ende der Seite, auf kleinen iPhones durch Rollen. Umschalten: Profil, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+„Heute“ gibt es zusätzlich mit dem ganzen Blatt als einem großen Bild von Rand zu Rand (`Sources/Views/TodayPage.swift`, `SheetStage.swift`): oben Thema, Stand und was Gelb heißt, im linken Rand des Papiers die Zeichen. Darunter liegt eine Karte mit runden Ecken: „Aufgabe a“, die Hilfefrage, „7 · 8 =“ mit leerem Feld. Hauptknopf, Kamera und darunter der Hinweis zu KI und Lehrkraft (mit dem Rest der Gratis-Korrekturen) stehen fest über der Menüleiste.
+Unsichere Stelle: nur sie ist auf dem Blatt gestrichelt umrahmt; in der Karte Nahaufnahme, „Steht da „124“?“ und „Ja“ / „Nein, anders“ (eintippen, was dasteht). Die zweite Lesart erscheint nie, weil sie oft die Lösung ist. Kennt die App keine zwei Lesarten, führt nur „Aufgabe e prüfen“ weiter.
+Derselbe Aufbau gilt für Diktat, Aufsatz, geklärte Arbeiten, mehrere Seiten (wischen) und die leere Seite mit dem Beispielblatt. Das Blatt bekommt den Platz, den Kopf und Karte übrig lassen (`TodayStack`, `SheetFit`); passen nicht alle Zeilen, bleiben die um die Frage und „Rest der Arbeit ansehen“. Bei großer Schrift rollt alles, der Hauptknopf steht dann zuerst in der Karte.
+Umschalten: Profil, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Offene Punkte
 - Name „Margino“ vor dem Start auf Markenrechte und App-Store-Verfügbarkeit prüfen (koordination/FUER_NIELS_AM_ENDE.md).

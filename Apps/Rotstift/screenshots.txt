@@ -32,6 +32,7 @@ light
 # Neue Gestaltung von „Heute“, „n“ = nur Testversionen; dieselben Zeilen gelten für das kleine iPhone.
 02n-heute-neu -shotStage 2 -seedDemo YES -shotDecided YES -lookVariant bold
 12n-heute-unsicher-neu -shotStage 2 -seedDemo YES -lookVariant bold
+10n-heute-leer-neu -shotStage 2 -shotEmpty YES -lookVariant bold
 07n-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDecided YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02n-heute-ende-neu -shotStage 2 -seedDemo YES -shotDecided YES -lookVariant bold -shotEnd YES
 12n-heute-unsicher-ende-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotEnd YES

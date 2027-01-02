@@ -483,7 +483,6 @@
 "open.is.yes" = "Sì";
 "open.is.no" = "No, altro";
 "open.is.type" = "Da scrivere esattamente come sul foglio.";
-"home.rest" = "Gli altri esercizi";
 "task.points.one" = "%@ su %@ punto";
 "task.reading.title" = "Difficile da leggere";
 "think.sheet.a11y" = "%@: %@ Risposta scritta: %@";

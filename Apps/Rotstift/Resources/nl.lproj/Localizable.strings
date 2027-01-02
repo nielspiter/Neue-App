@@ -483,7 +483,6 @@
 "open.is.yes" = "Ja";
 "open.is.no" = "Nee, iets anders";
 "open.is.type" = "Typ het precies zoals het op het blad staat.";
-"home.rest" = "De andere opgaven";
 "task.points.one" = "%@ van %@ punt";
 "task.reading.title" = "Moeilijk te lezen";
 "think.sheet.a11y" = "%@: %@ Geschreven antwoord: %@";

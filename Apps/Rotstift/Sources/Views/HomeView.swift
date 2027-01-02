@@ -23,16 +23,25 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             MarginPage(showsFoot: !(typeSize.isLarge && corrections.first != nil)) {
-                if let latest = corrections.first {
+                if showsToday {
+                    // Neue Gestaltung: Der Kopf gehört zum Blatt (`TodayPage`).
+                    EmptyView()
+                } else if let latest = corrections.first {
                     // Bei großer Schrift zuerst Blatt, Stand und Knopf; Thema und Datum stehen darunter.
-                    if !typeSize.isLarge { if isBold { boldTitle(latest) } else { workTitle(latest) } }
+                    if !typeSize.isLarge { workTitle(latest) }
                 } else {
                     PageTitle(T("tab.home")) { freeLeft }
                 }
             } lined: {
-                if let latest = corrections.first { latestWork(latest) } else { firstTime }
+                if showsToday {
+                    today
+                } else if let latest = corrections.first {
+                    latestWork(latest)
+                } else {
+                    firstTime
+                }
             } foot: {
-                foot
+                if showsToday { todayFoot } else { foot }
             }
             .environment(\.showsUndo, true)
             .rootPage()
@@ -110,22 +119,6 @@ struct HomeView: View {
         .padding(.bottom, 10)
     }
 
-    /// Neue Gestaltung: das Thema hat die ganze Breite, was noch gratis ist, steht in der Zeile darunter.
-    private func boldTitle(_ work: Correction) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(work.displayTitle.keepingSlashTogether).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
-                .accessibilityAddTraits(.isHeader)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(HomeView.dayLine(work)).sized(15).foregroundStyle(Color.subtleText).wraps()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                freeLeft
-            }
-        }
-        .padding(.horizontal, Raster.side)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-    }
-
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// „Mathe, heute“; ohne Thema steht das Fach schon darüber.
@@ -135,11 +128,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private func latestWork(_ work: Correction) -> some View {
-        if let analysis = work.analysis, let plan = rowPlan(work, analysis) {
-            RowToday(analysis: analysis, understood: work.understoodAt != nil, source: HomeView.source(of: work, analysis), plan: plan,
-                     onThink: { thinking = work }, onRead: { reading = work }, onOpen: { path = [work] },
-                     onChoose: { choose($0, for: plan.focus.task, in: work) })
-        } else if let analysis = work.analysis {
+        if let analysis = work.analysis {
             SheetPhotoStrip(source: HomeView.source(of: work, analysis),
                             solved: Solved.shown(analysis, understood: work.understoodAt != nil),
                             review: analysis.shownTextReview, onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
@@ -173,12 +162,62 @@ struct HomeView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Die Zeilen des Blatts für die neue Gestaltung; `nil` = bisheriger Aufbau (Schalter aus, große Schrift, nichts offen, freier
-    /// Text oder Zeilen, die sich nicht sicher ausschneiden lassen).
-    private func rowPlan(_ work: Correction, _ analysis: CorrectionAnalysis) -> RowPlan? {
-        guard isBold, !typeSize.isLarge, let job else { return nil }
-        let source: SheetSource = HomeView.source(of: work, analysis)
-        return RowPlan.make(analysis, source: source, focus: HomeView.index(of: job))
+    /// Neue Gestaltung für jede Arbeit mit Ergebnis und für die leere Seite; eine Arbeit ohne lesbares Ergebnis bleibt beim
+    /// bisherigen Aufbau.
+    private var showsToday: Bool {
+        guard isBold else { return false }
+        guard let latest = corrections.first else { return true }
+        return latest.analysis != nil
+    }
+
+    @ViewBuilder private var today: some View {
+        if let work = corrections.first, let analysis = work.analysis {
+            TodayPage(work: work, analysis: analysis, source: HomeView.source(of: work, analysis), job: job,
+                      onThink: { thinking = work }, onRead: { reading = work }, onOpen: { path = [work] },
+                      onMarkTap: { tapped($0, work: work, analysis: analysis) },
+                      onChoose: { text in if let job { choose(text, for: HomeView.index(of: job), in: work) } }) {
+                todayButtons
+            } note: {
+                todayNote
+            } next: {
+                todo(work)
+            }
+            .id(work.id)
+        } else {
+            TodayFirst(service: core.config.aiService.name) { PageTitle(T("tab.home")) { freeLeft } }
+        }
+    }
+
+    /// Hauptknopf, Kamera und darunter der Hinweis; fest über der Menüleiste, nie weggerollt.
+    private var todayFoot: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            todayButtons
+            if corrections.first != nil { todayNote }
+        }
+    }
+
+    @ViewBuilder private var todayButtons: some View {
+        if let latest = corrections.first, let analysis = latest.analysis, let job {
+            let layout = typeSize.isLarge ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                jobButton(job, latest, analysis)
+                ScanSideButton(round: !typeSize.isLarge, action: onScan)
+            }
+        } else {
+            ScanButton(action: onScan)
+        }
+    }
+
+    /// „Vorschlag der KI … Gratis verbraucht.“
+    private var todayNote: some View {
+        Text(HomeView.note(freeLeft: core.purchases.hasAccess ? nil : ScreenshotSupport.freeLeft(core.gate.freeScansLeft)))
+            .sized(13).foregroundStyle(Color.subtleText).wraps()
+    }
+
+    static func note(freeLeft: Int?) -> String {
+        guard let freeLeft else { return T("result.disclaimer") }
+        let free: String = freeLeft == 0 ? T("home.free.none") : T("home.free", freeLeft)
+        return T("result.disclaimer") + " " + free + "."
     }
 
     static func index(of job: Job) -> Int {
@@ -315,13 +354,7 @@ struct HomeView: View {
                 VStack(spacing: 12) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
             } else {
                 // Genau ein nächster Schritt: Er allein ist ein schwarzer Knopf.
-                VStack(alignment: .leading, spacing: 10) {
-                    // Neue Gestaltung: Der Hinweis steht fest über dem Knopf und ist nie weggerollt.
-                    if rowPlan(latest, analysis) != nil {
-                        Text(T("result.disclaimer")).sized(13).foregroundStyle(Color.subtleText).wraps()
-                    }
-                    HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(round: true, action: onScan) }
-                }
+                HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(round: true, action: onScan) }
             }
         } else {
             ScanButton(action: onScan)
@@ -335,7 +368,15 @@ struct HomeView: View {
         } label: {
             switch job {
             case .clarify(let index):
-                Text(typeSize.isLarge || isBold ? HomeView.clarifyTitle(analysis, index) : HomeView.togetherTitle(analysis, index))
+                if isBold, !typeSize.isLarge {
+                    // Eine Zeile: Auf schmalen iPhones oder in langen Sprachen die kurze Fassung.
+                    ViewThatFits(in: .horizontal) {
+                        Text(HomeView.togetherTitle(analysis, index)).lineLimit(1)
+                        Text(HomeView.clarifyTitle(analysis, index))
+                    }
+                } else {
+                    Text(typeSize.isLarge ? HomeView.clarifyTitle(analysis, index) : HomeView.togetherTitle(analysis, index))
+                }
             case .decide(let index): Text(HomeView.decideTitle(analysis, index))
             }
         }
@@ -413,7 +454,7 @@ private struct SumPrompt: View {
 }
 
 /// „4 von 6 stimmen“ in einer Zeile; passt sie bei großer Schrift nicht ganz, etwas kleiner, erst dann mit Umbruch.
-private struct StateHeadline: View {
+struct StateHeadline: View {
     let text: String
     init(_ text: String) { self.text = text }
 

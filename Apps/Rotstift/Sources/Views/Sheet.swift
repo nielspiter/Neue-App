@@ -308,6 +308,11 @@ enum SheetImages {
         cache.countLimit = 48
         return cache
     }()
+    private static let writtenCache: NSCache<UIImage, NSValue> = {
+        let cache = NSCache<UIImage, NSValue>()
+        cache.countLimit = 24
+        return cache
+    }()
     /// Im Foto gefundene Fehlerwörter eines freien Textes, damit die Mappe nicht bei jedem Rollen neu liest.
     private final class Words { let marks: [PhotoMark]; init(_ marks: [PhotoMark]) { self.marks = marks } }
     private static let wordCache: NSCache<NSString, Words> = {
@@ -335,6 +340,7 @@ enum SheetImages {
         nightCache.removeAllObjects()
         edgeCache.removeAllObjects()
         blockCache.removeAllObjects()
+        writtenCache.removeAllObjects()
         StrayInk.clear()
         wordCache.removeAllObjects()
     }
@@ -405,6 +411,26 @@ enum SheetImages {
         return found
     }
 
+    /// Wo die Seite beschrieben ist, links und rechts bis an die Tinte: Reicht ein Satz weiter als die markierte Antwort, zählt er mit.
+    static func written(_ image: UIImage, marks: [PhotoMark]) -> CGRect {
+        if let hit = writtenCache.object(forKey: image) { return hit.cgRectValue }
+        let area: CGRect = marks.isEmpty ? textArea(image) : SheetCrop.area(of: marks)
+        let top: Double = Double(area.minY)
+        let bottom: Double = Double(area.maxY)
+        var start: Double = Double(area.minX)
+        if !marks.isEmpty {
+            start = leftEdge(image, marks: marks)
+        } else if let ink = InkEdge.left(of: image, from: top, to: bottom) {
+            start = max(ink - 0.015, 0)
+        }
+        let answers: Double = marks.map(\.xEnd).max() ?? 0
+        let ink: Double = InkEdge.right(of: image, from: top, to: bottom) ?? (marks.isEmpty ? 1 : answers)
+        let end: Double = min(max(ink, answers) + 0.02, 1)
+        let found = CGRect(x: start, y: top, width: max(end - start, 0.1), height: bottom - top)
+        writtenCache.setObject(NSValue(cgRect: found), forKey: image)
+        return found
+    }
+
     /// Ganzes Blatt: etwas mehr Papier links, wie auf einem echten Foto; einzelne Zeilen beginnen direkt an der Schrift.
     static func sheetLeft(_ image: UIImage, marks: [PhotoMark]) -> Double { max(leftEdge(image, marks: marks) - 0.025, 0) }
 
@@ -464,6 +490,15 @@ enum InkEdge {
         return column(pixels: small, rows: first..<last).map { Double($0) / Double(width) }
     }
 
+    /// Rechtes Ende der Schrift; ganz am Seitenrand liegen oft Schatten oder der Tisch.
+    static func right(of image: UIImage, from top: Double, to bottom: Double) -> Double? {
+        guard let small = gray(image) else { return nil }
+        let height = small.count / width
+        let first = min(max(Int(top * Double(height)), 0), height - 1)
+        let last = min(max(Int(bottom * Double(height)), first + 1), height)
+        return lastColumn(pixels: small, rows: first..<last).map { Double($0 + 1) / Double(width) }
+    }
+
     /// Der beschriebene Teil der Seite mit etwas Luft; `nil`, wenn kaum etwas geschrieben ist.
     static func block(of image: UIImage) -> CGRect? {
         gray(image).flatMap { block(pixels: $0) }
@@ -501,6 +536,18 @@ enum InkEdge {
             return true
         }
         return drawn ? pixels : nil
+    }
+
+    /// Letzte Spalte mit mindestens zwei deutlich dunkleren Punkten als das Papier.
+    static func lastColumn(pixels: [UInt8], rows: Range<Int>) -> Int? {
+        let slice = pixels[(rows.lowerBound * width)..<(rows.upperBound * width)].sorted()
+        guard !slice.isEmpty else { return nil }
+        let paper = Double(slice[Int(Double(slice.count - 1) * 0.9)])
+        for x in stride(from: width - width / 50 - 1, through: 0, by: -1) {
+            let dark = rows.filter { Double(pixels[$0 * width + x]) < paper * 0.72 }.count
+            if dark >= 2 { return x }
+        }
+        return nil
     }
 
     /// Erste Spalte mit mindestens zwei deutlich dunkleren Punkten als das Papier.
@@ -841,7 +888,7 @@ struct SheetPage: View {
 }
 
 /// Strich durch eine Antwort, die falsch war und geklärt ist: von Hand leicht schräg, bei langen Stellen flacher.
-private struct StrikeLine: View {
+struct StrikeLine: View {
     let rect: CGRect
     var drawn = true
     /// Kleine Vorschau: Der Strich ist so fein, dass die Schrift darunter lesbar bleibt.
@@ -858,7 +905,7 @@ private struct StrikeLine: View {
 }
 
 /// Die richtige Lösung, gedruckt neben der durchgestrichenen; ohne Text nichts.
-private struct SolvedAnswer: View {
+struct SolvedAnswer: View {
     let text: String
     let rect: CGRect
     var scale: CGFloat = 0.7
@@ -876,7 +923,7 @@ private struct SolvedAnswer: View {
 }
 
 /// Das Papier im gezeigten Ausschnitt: hell aufgehellt, im Dunkeln in der Farbe der Seite.
-private struct SheetPicture: View {
+struct SheetPicture: View {
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let area: CGRect
@@ -893,7 +940,7 @@ private struct SheetPicture: View {
 }
 
 /// Textmarker über einer Stelle. Im Dunkeln liegt darunter das helle Papier: So bleibt die Schrift im Gelb dunkel und lesbar.
-private struct MarkerPatch: View {
+struct MarkerPatch: View {
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let area: CGRect

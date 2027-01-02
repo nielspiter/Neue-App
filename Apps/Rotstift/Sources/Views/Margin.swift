@@ -98,12 +98,19 @@ enum Raster {
 
 private struct ShellBarInsetKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
 private struct PlainMarginKey: EnvironmentKey { static let defaultValue = false }
+private struct MarginViewportKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
 
 extension EnvironmentValues {
     /// Platz, den die Menüleiste unten braucht (mit Home-Strich); 0 = Seite ohne Menüleiste (Fenster über der App).
     var shellBarInset: CGFloat {
         get { self[ShellBarInsetKey.self] }
         set { self[ShellBarInsetKey.self] = newValue }
+    }
+
+    /// Höhe des sichtbaren Ausschnitts einer `MarginPage`, ohne den festen Fuß.
+    var marginViewport: CGFloat {
+        get { self[MarginViewportKey.self] }
+        set { self[MarginViewportKey.self] = newValue }
     }
 
     /// Seite ohne Zeichen (Profil, Zustimmung): Auch das Foto beginnt dort am normalen Seitenrand.
@@ -479,6 +486,7 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
                     head
                     VStack(alignment: .leading, spacing: 0) { lined }
                         .environment(\.plainMargin, plain)
+                        .environment(\.marginViewport, geo.size.height)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     if hasFoot && !pinsFoot {
                         foot.padding(.horizontal, Raster.side).padding(.top, 16).padding(.bottom, 20)

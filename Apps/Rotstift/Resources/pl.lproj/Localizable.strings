@@ -483,7 +483,6 @@
 "open.is.yes" = "Tak";
 "open.is.no" = "Nie, coś innego";
 "open.is.type" = "Wpisz dokładnie tak, jak jest na kartce.";
-"home.rest" = "Pozostałe zadania";
 "task.points.one" = "%@ z %@ punktu";
 "task.reading.title" = "Trudne do odczytania";
 "think.sheet.a11y" = "%@: %@ Zapisana odpowiedź: %@";

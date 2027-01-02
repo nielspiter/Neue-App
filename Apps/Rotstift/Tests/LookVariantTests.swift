@@ -3,7 +3,7 @@ import SwiftUI
 import PhotoCore
 @testable import Rotstift
 
-/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der Schalter und welche Zeilen aus dem Foto geschnitten werden.
+/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der Schalter und wie Blatt und Karte sich den Platz teilen.
 @MainActor
 final class LookVariantTests: XCTestCase {
     private func load(_ name: String) throws -> CorrectionAnalysis {
@@ -39,87 +39,149 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
     }
 
-    // MARK: Zeilen
+    // MARK: Platz
 
-    func testDemoSheetIsCutIntoRows() throws {
+    private let page: CGFloat = 4.0 / 3.0
+
+    private func bounds(_ marks: [PhotoMark], end: CGFloat = 0.62) -> SheetBounds {
+        SheetBounds(marks: marks, written: CGRect(x: 0.085, y: 0.1, width: end - 0.085, height: 0.4))
+    }
+
+    /// Höhe einer Stelle im Bild.
+    private func height(_ y: Double, _ fit: SheetFit) -> CGFloat { CGFloat(y) * fit.page.height - fit.origin.y }
+
+    /// iPhone wie im Entwurf: Das Blatt reicht von Rand zu Rand, alle sechs Zeilen sind ganz zu sehen, links bleibt Platz für die Zeichen.
+    func testWholeSheetFillsTheScreenAsInTheDraft() throws {
         let analysis = try load("DemoRechnen")
-        let source = SheetSource(images: [UIImage()], marks: PhotoMark.from(analysis.tasks, pageCount: 1))
-        let first = try XCTUnwrap(RowPlan.make(analysis, source: source, focus: 0))
-        XCTAssertEqual(first.focus.task, 0)
-        XCTAssertEqual(first.rest.map { $0.map(\.task) }, [[1, 2, 3, 4, 5]], "wie im Entwurf: a groß, b bis f darunter")
-        let unclear = try XCTUnwrap(RowPlan.make(analysis, source: source, focus: 4))
-        XCTAssertEqual(unclear.rest.map { $0.map(\.task) }, [[0, 1, 2, 3], [5]])
-        XCTAssertEqual(unclear.hidden, 0)
-    }
-
-    func testUnsafeRowsKeepTheOldLook() throws {
-        XCTAssertNotNil(RowPlan.make(marks(3), expected: 3, focus: 1))
-        XCTAssertNil(RowPlan.make(marks(3), expected: 4, focus: 1), "eine Aufgabe ohne Stelle")
-        XCTAssertNil(RowPlan.make(marks(1), expected: 1, focus: 0))
-        XCTAssertNil(RowPlan.make([], expected: 0, focus: 0))
-        XCTAssertNil(RowPlan.make(marks(3), expected: 3, focus: 7), "die Frage steht nicht auf dem Foto")
-        XCTAssertNil(RowPlan.make(marks(4, gap: 0.03), expected: 4, focus: 0), "zu eng")
-        var beside = marks(4)
-        beside.append(PhotoMark(task: 4, page: 0, x: 0.8, xEnd: 0.84, y: 0.102, kind: .check, order: 4))
-        XCTAssertNil(RowPlan.make(beside, expected: 5, focus: 0), "zwei Aufgaben nebeneinander")
-        var open = marks(3)
-        open[2] = PhotoMark(task: 2, page: 0, x: 0.4, y: open[2].y, kind: .check, order: 2)
-        XCTAssertNil(RowPlan.make(open, expected: 3, focus: 0), "rechter Rand unbekannt")
-        var turned = marks(3)
-        turned[2] = PhotoMark(task: 2, page: 1, x: 0.4, xEnd: 0.44, y: 0.4, kind: .check, order: 2)
-        XCTAssertNil(RowPlan.make(turned, expected: 3, focus: 0), "zweite Seite")
-    }
-
-    func testTwoPagesAndFreeTextsKeepTheOldLook() throws {
-        var analysis = try load("DemoRechnen")
         let found = PhotoMark.from(analysis.tasks, pageCount: 1)
-        XCTAssertNil(RowPlan.make(analysis, source: SheetSource(images: [UIImage(), UIImage()], marks: found), focus: 0))
-        analysis.workType = "open"
-        XCTAssertNil(RowPlan.make(analysis, source: SheetSource(images: [UIImage()], marks: found), focus: 0))
+        XCTAssertEqual(found.count, 6)
+        let size = CGSize(width: 374, height: 340)
+        let fit = SheetFit.make(bounds(found, end: 0.645), ratio: page, size: size, focus: found[0].y)
+        XCTAssertEqual(fit.hidden, 0)
+        XCTAssertLessThanOrEqual(fit.origin.x, 2, "links kein abgeschnittenes Papier")
+        XCTAssertGreaterThanOrEqual(fit.page.width - fit.origin.x, 374, "rechts bis an den Rand")
+        XCTAssertEqual(0.085 * fit.page.width - fit.origin.x, SheetFit.lead, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(CGFloat(found.map(\.xEnd).max() ?? 1) * fit.page.width - fit.origin.x, 374)
+        XCTAssertGreaterThanOrEqual(height(found[0].y, fit), SheetFit.topAir + 15, "Luft unter dem Kopf")
+        XCTAssertLessThanOrEqual(height(found[5].y, fit), 340 - SheetFit.cover)
+        XCTAssertGreaterThan(height(found[1].y, fit) - height(found[0].y, fit), 30)
     }
 
-    func testManyRowsAreShortenedAroundTheQuestion() throws {
-        XCTAssertEqual(RowPlan.window(count: 7, focus: 6), 0..<7)
-        for count in 8...20 {
-            for focus in 0..<count {
-                let window = RowPlan.window(count: count, focus: focus)
-                XCTAssertEqual(window.count, RowPlan.shortened)
-                XCTAssertTrue(window.contains(focus), "\(count), \(focus)")
-                XCTAssertTrue(window.lowerBound >= 0 && window.upperBound <= count)
-            }
-        }
-        let plan = try XCTUnwrap(RowPlan.make(marks(12, gap: 0.06), expected: 12, focus: 9))
-        XCTAssertEqual(plan.hidden, 6, "der Rest steht hinter „Rest der Arbeit ansehen“")
-        XCTAssertTrue(plan.rows.contains(plan.focus))
-    }
-
-    /// Kein Block zeigt die Mitte einer Zeile, die nicht zu ihm gehört, und alle sind gleich groß geschrieben.
-    func testBlocksNeverShowForeignRows() throws {
+    /// Kleines iPhone: Die Zeilen werden kleiner, keine fällt weg.
+    func testSmallScreenStillShowsAllSixRows() {
         let all = marks(6)
-        for focus in 0..<6 {
-            let plan = try XCTUnwrap(RowPlan.make(all, expected: 6, focus: focus))
-            for block in plan.rest {
-                let area = RowPlan.area(of: block, among: all, left: 0.1)
-                let inside = all.filter { $0.y >= Double(area.minY) && $0.y <= Double(area.maxY) }
-                XCTAssertEqual(inside.map(\.task), block.map(\.task))
-                XCTAssertEqual(area.width, SheetCrop.area(of: all, left: 0.1).width, accuracy: 0.0001)
-                XCTAssertGreaterThanOrEqual(area.minY, 0)
-                XCTAssertLessThanOrEqual(area.maxY, 1.0001)
-            }
+        for height in [CGFloat(190), 230, 300] {
+            let fit = SheetFit.make(bounds(all), ratio: page, size: CGSize(width: 375, height: height))
+            XCTAssertEqual(fit.hidden, 0, "\(height)")
+            XCTAssertLessThanOrEqual(self.height(all[5].y, fit), height - SheetFit.cover)
         }
+    }
+
+    func testManyRowsKeepTheWaitingQuestion() {
+        let all = marks(16, gap: 0.05)
+        for focus in 0..<16 {
+            let fit = SheetFit.make(bounds(all, end: 0.95), ratio: page, size: CGSize(width: 375, height: 200), focus: all[focus].y)
+            XCTAssertGreaterThan(fit.hidden, 0, "der Rest steht hinter „Rest der Arbeit ansehen“")
+            XCTAssertLessThan(fit.hidden, 16)
+            let y = height(all[focus].y, fit)
+            XCTAssertGreaterThan(y, SheetFit.topAir, "\(focus)")
+            XCTAssertLessThan(y, 200 - SheetFit.cover, "\(focus)")
+        }
+        let whole = SheetFit.make(bounds(all, end: 0.95), ratio: page, size: CGSize(width: 390, height: 520))
+        XCTAssertEqual(whole.hidden, 0)
+    }
+
+    func testWindowMovesOnlyAsFarAsNeeded() {
+        let all = bounds(marks(12, gap: 0.06))
+        XCTAssertEqual(SheetFit.window(all, focus: nil, capacity: 0.31), 0...4)
+        XCTAssertEqual(SheetFit.window(all, focus: all.lines[2], capacity: 0.31), 0...4)
+        XCTAssertEqual(SheetFit.window(all, focus: all.lines[9], capacity: 0.31), 6...10)
+        XCTAssertEqual(SheetFit.window(all, focus: all.lines[11], capacity: 0.31), 7...11)
+        XCTAssertEqual(SheetFit.window(all, focus: all.lines[5], capacity: 0), 5...5, "kein Platz: wenigstens die eine Zeile")
+    }
+
+    /// Zwei Aufgaben nebeneinander sind eine Zeile; Antippen führt zu der, die noch offen ist.
+    func testTasksSideBySideShareOneLine() {
+        var all = marks(2, kind: .check)
+        all.append(PhotoMark(task: 2, page: 0, x: 0.8, xEnd: 0.84, y: 0.102, kind: .cross, order: 2))
+        let lines = SheetBounds.groups(all)
+        XCTAssertEqual(lines.map { $0.map(\.task) }, [[0, 2], [1]])
+        XCTAssertEqual(SheetStage.target(lines[0]), 2)
+        XCTAssertEqual(SheetStage.target(lines[1]), 1)
+        XCTAssertNil(SheetStage.target([]))
+    }
+
+    /// Freier Text ohne Stellen und leere Maße: immer gültige Zahlen.
+    func testSheetWithoutMarksAndWithoutRoom() {
+        let text = SheetBounds(marks: [], written: CGRect(x: 0.08, y: 0.1, width: 0.88, height: 0.5))
+        XCTAssertTrue(text.lines.isEmpty)
+        for size in [CGSize(width: 375, height: 260), CGSize(width: 0, height: 0), CGSize(width: 440, height: 900)] {
+            let fit = SheetFit.make(text, ratio: page, size: size)
+            XCTAssertTrue(fit.page.width > 0 && fit.page.width.isFinite && fit.page.height.isFinite)
+            XCTAssertTrue(fit.origin.x.isFinite && fit.origin.y.isFinite)
+            XCTAssertEqual(fit.hidden, 0)
+        }
+        XCTAssertEqual(UIImage().sheetRatio, page, accuracy: 0.001)
+    }
+
+    func testSecondPageOpensWhenTheQuestionIsThere() {
+        let second = PhotoMark(task: 3, page: 1, x: 0.4, xEnd: 0.44, y: 0.4, kind: .cross, order: 3)
+        let source = SheetSource(images: [UIImage(), UIImage()], marks: marks(3) + [second])
+        XCTAssertEqual(TodayPhoto.startPage(source, focus: 3), 1)
+        XCTAssertEqual(TodayPhoto.startPage(source, focus: 0), 0)
+        XCTAssertEqual(TodayPhoto.startPage(source, focus: nil), 0)
+        XCTAssertEqual(TodayPhoto.startPage(SheetSource(), focus: 2), 0)
+    }
+
+    /// Kopf, Blatt und Karte füllen die Seite genau bis zum Hauptknopf; das Blatt gibt nach, nie die Karte.
+    func testPageEndsExactlyAboveTheButton() {
+        for viewport in [CGFloat(470), 590, 660] {
+            let parts = TodayStack.heights(viewport: viewport, head: 86, card: 176, tallest: 620, flows: false)
+            XCTAssertEqual(86 + parts.photo - SheetFit.cover + parts.card, viewport, accuracy: 0.01)
+            XCTAssertEqual(parts.card, 176, accuracy: 0.01)
+        }
+        let short = TodayStack.heights(viewport: 660, head: 86, card: 176, tallest: 200, flows: false)
+        XCTAssertEqual(short.photo, 200, accuracy: 0.01, "das Papier ist zu Ende")
+        XCTAssertEqual(86 + short.photo - SheetFit.cover + short.card, 660, accuracy: 0.01)
+        let long = TodayStack.heights(viewport: 470, head: 86, card: 420, tallest: 620, flows: false)
+        XCTAssertEqual(long.photo, TodayStack.smallest, accuracy: 0.01, "sehr lange Frage: Die Seite rollt")
+        XCTAssertEqual(long.card, 420, accuracy: 0.01)
+        let none = TodayStack.heights(viewport: 470, head: 86, card: 176, tallest: 0, flows: false)
+        XCTAssertEqual(86 + none.photo - SheetFit.cover + none.card, 470, accuracy: 0.01)
+        let large = TodayStack.heights(viewport: 700, head: 120, card: 900, tallest: 400, flows: true)
+        XCTAssertEqual(large.photo, 315, accuracy: 0.01)
+        XCTAssertEqual(large.card, 900, accuracy: 0.01)
+    }
+
+    func testLastInkColumnIgnoresTheEdge() {
+        let width = InkEdge.width
+        var pixels = [UInt8](repeating: 250, count: width * 10)
+        XCTAssertNil(InkEdge.lastColumn(pixels: pixels, rows: 0..<10))
+        for row in 2..<6 {
+            pixels[row * width + 150] = 40
+            pixels[row * width + width - 1] = 10
+        }
+        XCTAssertEqual(InkEdge.lastColumn(pixels: pixels, rows: 0..<10), 150)
+    }
+
+    func testNoteNamesTheTeacherAndWhatIsFree() {
+        XCTAssertEqual(HomeView.note(freeLeft: nil), T("result.disclaimer"))
+        XCTAssertTrue(HomeView.note(freeLeft: 0).hasPrefix(T("result.disclaimer")))
+        XCTAssertTrue(HomeView.note(freeLeft: 0).contains(T("home.free.none")))
+        XCTAssertTrue(HomeView.note(freeLeft: 2).contains(T("home.free", 2)))
     }
 
     func testCloseUpShowsTheWholeAnswer() throws {
         let all = marks(3, kind: .question)
-        let area = try XCTUnwrap(RowPlan.closeUp(all[1], among: all))
+        let area = try XCTUnwrap(SheetFit.closeUp(all[1], among: all))
         XCTAssertLessThan(Double(area.minX), 0.36)
         XCTAssertGreaterThan(Double(area.maxX), 0.44)
         XCTAssertTrue(area.minY < 0.157 && area.maxY > 0.157)
         XCTAssertGreaterThanOrEqual(Double(area.width), 0.12, "eine einzelne Ziffer wird nicht verzerrt")
         let long = PhotoMark(task: 0, page: 0, x: 0.5, xEnd: 0.9, y: 0.2, kind: .question, order: 0)
-        XCTAssertNil(RowPlan.closeUp(long, among: [long]), "ein ganzer Satz: die Heftzeile statt der Nahaufnahme")
+        XCTAssertNil(SheetFit.closeUp(long, among: [long]), "ein ganzer Satz: die Heftzeile statt der Nahaufnahme")
         let edge = PhotoMark(task: 0, page: 0, x: 0.985, xEnd: 0.99, y: 0.99, kind: .question, order: 0)
-        let last = try XCTUnwrap(RowPlan.closeUp(edge, among: [edge]))
+        let last = try XCTUnwrap(SheetFit.closeUp(edge, among: [edge]))
         XCTAssertTrue(last.maxX <= 1.0001 && last.maxY <= 1.0001)
     }
 
@@ -176,28 +238,5 @@ final class LookVariantTests: XCTestCase {
             XCTAssertEqual(typed.studentAnswer, written)
             XCTAssertEqual(typed.verdict, verdict)
         }
-    }
-
-    func testRowsToCompareAlwaysShowTheUnclearOne() {
-        let all = marks(6)
-        for most in [4, 5, 7] {
-            for focus in 0..<6 {
-                let near = RowPlan.near(all, focus: all[focus], most: most)
-                XCTAssertEqual(near.count, min(most, 6))
-                XCTAssertTrue(near.contains(all[focus]))
-            }
-        }
-        XCTAssertEqual(RowPlan.near(all, focus: all[4], most: 4).map(\.task), [2, 3, 4, 5])
-        XCTAssertLessThan(RowPlan.rowsToCompare(screenHeight: 667), RowPlan.rowsToCompare(screenHeight: 912))
-    }
-
-    /// Ohne den leeren Heftrand stehen die Zeichen vor der Schrift, die Schrift bleibt gleich groß.
-    func testRowsStartAtTheHandwriting() {
-        let all = marks(3)
-        let usual = RowPlan.area(of: all, among: all, left: 0.1)
-        let close = RowPlan.area(of: all, among: all, left: 0.1, start: 0.16)
-        XCTAssertEqual(Double(close.minX), 0.16, accuracy: 0.0001)
-        XCTAssertEqual(close.width, usual.width, accuracy: 0.0001)
-        XCTAssertLessThanOrEqual(close.maxX, 1.0001)
     }
 }
