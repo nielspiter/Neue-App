@@ -34,6 +34,25 @@ final class BoldResultTests: XCTestCase {
         }
     }
 
+    /// Die gültige Stufe steht immer da, nie ein Wort unter 14 Punkt; auf Deutsch stehen auf jedem iPhone alle vier groß da.
+    func testAllFourWordsAreReadable() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            for width in [CGFloat(375), 420] {
+                for current in 0...3 {
+                    let fit = ScaleLabels.fit(UrgencyScale.levels.map(\.short), current: current, width: width)
+                    XCTAssertTrue(fit.labels.contains { $0.id == current }, "\(code), \(width), Stufe \(current)")
+                    XCTAssertGreaterThanOrEqual(fit.small, 14, "\(code), \(width)")
+                    guard code == "de" else { continue }
+                    XCTAssertEqual(fit.labels.count, 4, "\(width), Stufe \(current)")
+                    if current > 0 { XCTAssertEqual(fit.small, 16, "\(width), Stufe \(current)") }
+                }
+            }
+        }
+    }
+
     func testOnlyTheCurrentWordWhenTheyWouldTouch() {
         let labels = UrgencyScale.labels(width: 375, current: 3, sizes: sizes([170, 90, 80, 220], height: 40))
         XCTAssertEqual(labels.map(\.id), [3])

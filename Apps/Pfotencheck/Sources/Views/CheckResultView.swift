@@ -189,13 +189,13 @@ struct CheckResultView: View {
                 ScaleLabels(current: current, width: size.width).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             Group {
-                boldTitle(isShort: isShort).resultBlock(top: isShort ? 8 : 14)
+                boldTitle(isShort: isShort).resultBlock(top: isShort ? 6 : 10)
                 boldFinding.resultBlock(top: isShort ? 5 : 8)
                 if level == .emergency { EmergencyActions().resultBlock(top: gap) }
                 if isPoor { poorPhoto.resultBlock(top: gap) }
             }
             ForEach(Array(analysis.warningSigns.enumerated()), id: \.offset) { index, sign in
-                boldWarning(sign.sentence, isFirst: index == 0).resultBlock(top: index == 0 ? gap : 4)
+                boldWarning(sign.sentence, isFirst: index == 0).resultBlock(top: index == 0 ? gap + (isShort ? 4 : 6) : 4)
             }
             // Ohne Befund stehen die Zeichen zum Anrufen immer da, auch wenn die KI keine nennt.
             if level <= .noted { boldText(T("result.callIf")).resultBlock(top: gap) }
@@ -206,8 +206,8 @@ struct CheckResultView: View {
             if isLarge, level == .noted { callButton.buttonStyle(.secondary).resultBlock(top: gap) }
             Text(T(isRaised ? "result.photoOnly.told" : "result.photoOnly")).font(AppFont.small).foregroundStyle(Palette.muted)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .resultBlock(top: isShort ? 8 : 14)
-            if hasUntilRow { untilRow(onUntil).resultBlock(top: isShort ? 0 : 6) }
+                .resultBlock(top: isShort ? 6 : 10)
+            if hasUntilRow { untilRow(onUntil).resultBlock(top: isShort ? 0 : 2) }
         }
     }
 
@@ -247,13 +247,14 @@ struct CheckResultView: View {
         }
     }
 
-    /// Jedes Zeichen in eigener Zeile; die rote Überschrift steht nie ohne das erste da.
+    /// Eigener ruhiger Absatz in Tinte: Die Farbe der Dringlichkeit gehört allein dem Urteil. Jedes Zeichen steht in eigener Zeile, die
+    /// Überschrift nie ohne das erste.
     @ViewBuilder
     private func boldWarning(_ sign: String, isFirst: Bool) -> some View {
         if isFirst {
             let title: String = T(analysis.warningSigns.count > 1 ? "result.warning.any" : "result.warning")
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(AppFont.strong).foregroundStyle(Palette.alarm)
+                Text(title).font(AppFont.strong).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .wholeWords(title)
                     .accessibilityAddTraits(.isHeader)
@@ -273,7 +274,7 @@ struct CheckResultView: View {
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 48)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -355,6 +356,9 @@ struct CheckResultView: View {
         } else if Triage.callsFirst(level) {
             callButton.buttonStyle(.primary)
             if !isLarge { recordButton.buttonStyle(QuietButtonStyle()) }
+        } else if isBold, level == .emergency {
+            // Der Anruf steht rot unter dem Urteil und bleibt der einzige Hauptknopf.
+            recordButton.buttonStyle(QuietButtonStyle())
         } else {
             recordButton.buttonStyle(.primary)
         }

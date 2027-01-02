@@ -124,17 +124,17 @@ struct ScalePicture: View {
 struct ScaleLabels: View {
     let current: Int
     let width: CGFloat
-    @ScaledMetric(relativeTo: .body) private var small: CGFloat = 14
-    @ScaledMetric(relativeTo: .body) private var large: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
 
     var body: some View {
-        let labels: [UrgencyScale.Label] = UrgencyScale.labels(width: width, current: current, sizes: sizes)
+        let fit = Self.fit(UrgencyScale.levels.map(\.short), current: current, width: width, unit: unit)
+        let labels: [UrgencyScale.Label] = fit.labels
         ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(labels) { label in
                 Text(UrgencyScale.levels[label.id].short)
-                    .font(.system(size: label.isCurrent ? large : small, weight: label.isCurrent ? .bold : .medium))
-                    .foregroundStyle(label.isCurrent ? Palette.ink : Palette.muted)
+                    .font(.system(size: label.isCurrent ? fit.large : fit.small, weight: label.isCurrent ? .bold : .medium))
+                    .foregroundStyle(Palette.ink)
                     .lineLimit(1)
                     .fixedSize()
                     .position(x: label.frame.midX, y: label.frame.midY)
@@ -144,10 +144,15 @@ struct ScaleLabels: View {
         .accessibilityHidden(true)
     }
 
-    private var sizes: [CGSize] {
-        UrgencyScale.levels.indices.map { index in
-            Self.size(UrgencyScale.levels[index].short, points: index == current ? large : small, isCurrent: index == current)
+    /// Wörter so groß, dass alle vier Platz haben: 16 und 18 Punkt, in einer engen Sprache 14 und 17.
+    static func fit(_ words: [String], current: Int, width: CGFloat, unit: CGFloat = 1) -> (labels: [UrgencyScale.Label], small: CGFloat, large: CGFloat) {
+        func labels(_ small: CGFloat, _ large: CGFloat) -> [UrgencyScale.Label] {
+            let sizes: [CGSize] = words.indices.map { size(words[$0], points: $0 == current ? large : small, isCurrent: $0 == current) }
+            return UrgencyScale.labels(width: width, current: current, sizes: sizes)
         }
+        let wide: [UrgencyScale.Label] = labels(16 * unit, 18 * unit)
+        if wide.count == words.count { return (wide, 16 * unit, 18 * unit) }
+        return (labels(14 * unit, 17 * unit), 14 * unit, 17 * unit)
     }
 
     /// Gemessen mit 6 % Luft.
