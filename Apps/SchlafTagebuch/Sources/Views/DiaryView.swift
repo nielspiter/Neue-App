@@ -48,7 +48,7 @@ struct DiaryView: View {
                     .bottomAction { emptyActions }
                     .coversStatusBar()
             } else if isBold, !showsAll {
-                DiarySkyPage(nights: finished, fresh: fresh, note: compareText(finished), onEdit: onEdit) { showsAll = true }
+                DiarySkyPage(nights: finished, fresh: fresh, onEdit: onEdit) { showsAll = true }
             } else {
                 ScrollView { filled(finished) }.softBottom().coversStatusBar()
                     .accessibilityAction(.escape) { showsAll = false }
@@ -117,7 +117,8 @@ struct DiaryView: View {
                         .padding(.top, 10)
                 }
             }
-            compareNote(finished)
+            // Neue Gestaltung: steht im Verlauf beim Vergleich selbst.
+            if !isBold { compareNote(finished) }
             ForEach(groups) { group in
                 // Der laufende Monat steht schon über dem Kalender.
                 if isBig || group.start != current {
@@ -144,9 +145,11 @@ struct DiaryView: View {
     private func compareText(_ finished: [Night]) -> String? {
         let left = SleepMath.nightsUntilComparison(finished.counted.map(\.facts))
         guard left > 0 else { return nil }
-        let when = left == 1 ? T("diary.compare.in.one") : T("diary.compare.in", left)
+        let when = Self.waitText(left)
         return core.purchases.hasAccess ? when : when + " " + T("diary.compare.plus")
     }
+
+    static func waitText(_ left: Int) -> String { left == 1 ? T("diary.compare.in.one") : T("diary.compare.in", left) }
 
     @ViewBuilder private func compareNote(_ finished: [Night]) -> some View {
         if let text = compareText(finished) {

@@ -433,6 +433,8 @@ struct TrendView: View {
     private func comparisonList(_ items: [SleepMath.NoteComparison]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             PageTitle(T("trend.compare"), size: 21)
+            // Neue Gestaltung: Wartezeit und Tintono Plus stehen hier, wo der Vergleich angeboten wird, nicht im Tagebuch.
+            if isBold, let wait = comparisonWait { footnote(wait) }
             if !hasAccess {
                 footnote(T("trend.compare.locked.sub"))
                 comparisonPreview
@@ -452,6 +454,12 @@ struct TrendView: View {
                 footnote(T("trend.compare.note"))
             }
         }
+    }
+
+    /// Frühestens in so vielen Nächten; `nil`, sobald genug bewertet sind.
+    private var comparisonWait: String? {
+        let left: Int = SleepMath.nightsUntilComparison(usable)
+        return left > 0 ? DiaryView.waitText(left) : nil
     }
 
     /// Ein Vergleich ohne Zahlen, damit man sieht, was dort steht.

@@ -76,9 +76,25 @@ final class GestaltungTests: XCTestCase {
         XCTAssertTrue(air.holdsWord)
         XCTAssertLessThanOrEqual(air.horizon + air.hill + 270, screens[2].height, "Alles im ersten Bild")
         let small = DiarySky.make(size: screens[0], text: 118, ground: 180, feeling: 4, isBig: false)
-        XCTAssertEqual(small.radius, 88, accuracy: 1)
+        XCTAssertEqual(small.radius, 104, accuracy: 1, "Der freie Platz gehört der Sonne")
         XCTAssertLessThanOrEqual(small.horizon + small.hill + 180, screens[0].height)
         XCTAssertFalse(DiarySky.make(size: screens[2], text: 156, ground: 270, feeling: 1, isBig: false).holdsWord, "„Schlecht“ steht über der flachen Sonne")
+    }
+
+    /// Das Datum wird kürzer, statt umzubrechen; die Höhe der Sonnen ist immer erklärt; Plus steht beim Vergleich, nicht im Tagebuch.
+    func testTheDiaryExplainsItselfBriefly() throws {
+        let titles = DiaryDay.titles(Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertGreaterThanOrEqual(titles.count, 2)
+        for (long, short) in zip(titles, titles.dropFirst()) { XCTAssertLessThan(short.count, long.count) }
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
+        let page = try String(contentsOf: views.appendingPathComponent("DiarySky.swift"), encoding: .utf8)
+        XCTAssertTrue(page.contains("Text(T(\"diary.legend\"))"))
+        XCTAssertFalse(page.contains("explainsUntil"), "nicht nur am Anfang")
+        XCTAssertFalse(page.contains("diary.compare"))
+        let trend = try String(contentsOf: views.appendingPathComponent("TrendView.swift"), encoding: .utf8)
+        XCTAssertTrue(trend.contains("if isBold, let wait = comparisonWait { footnote(wait) }"))
+        XCTAssertEqual(DiaryView.waitText(1), T("diary.compare.in.one"))
+        XCTAssertEqual(DiaryView.waitText(3), T("diary.compare.in", 3))
     }
 
     func testTheDiaryWeekEndsToday() throws {

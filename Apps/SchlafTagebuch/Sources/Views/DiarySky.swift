@@ -29,8 +29,9 @@ struct DiarySky: Equatable {
         let share: CGFloat = Self.share(feeling)
         // Der Horizont bleibt beim Wählen einer anderen Nacht stehen: Er rechnet immer mit der höchsten Sonne.
         let least: CGFloat = text + gap + 60 * (1 + Self.share(5))
-        let horizon: CGFloat = max(min(size.height * 0.52, size.height - hill - ground), least)
-        let most: CGFloat = isShort ? 88 : min(128, size.width * 0.29)
+        let horizon: CGFloat = max(min(size.height * (isShort ? 0.6 : 0.52), size.height - hill - ground), least)
+        // Auf dem kleinen iPhone bekommt die Sonne den Platz, der unten sonst leer bliebe.
+        let most: CGFloat = isShort ? 104 : min(128, size.width * 0.29)
         let radius: CGFloat = min(most, (horizon - text - gap) / (1 + share))
         return DiarySky(horizon: horizon, radius: radius, lift: radius * share, hill: hill, isShort: isShort)
     }
@@ -66,6 +67,16 @@ enum DiaryDay {
         return days.max()
     }
 
+    /// „Donnerstag, 31. Dezember“, „Do., 31. Dezember“, „Do., 31. Dez.“: Gezeigt wird das erste, das neben den Knopf passt.
+    static func titles(_ day: Date) -> [String] {
+        let all: [String] = [
+            day.local(.dateTime.weekday(.wide).day().month(.wide)),
+            day.local(.dateTime.weekday(.abbreviated).day().month(.wide)),
+            day.local(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        ]
+        return all.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+
     /// „23:12 bis 7:01 im Bett, Sport am Abend“. Bei eigenen Notizen ohne „am Abend“: Niemand weiß, ob das stimmt.
     static func detail(_ night: Night) -> String {
         let facts = night.facts
@@ -89,8 +100,6 @@ struct DiarySkyPage: View {
     let nights: [Night]
     /// Gerade eingetragen: Ihre Sonne geht einmal auf.
     let fresh: UUID?
-    /// Satz zum Vergleich der Abende, solange er noch nicht möglich ist.
-    let note: String?
     let onEdit: (MorningDraft) -> Void
     let onAll: () -> Void
 
@@ -167,16 +176,20 @@ struct DiarySkyPage: View {
     // MARK: Über der Sonne
 
     private func words(_ night: Night, day: Date?, isShort: Bool) -> some View {
-        let title: String = (day ?? night.facts.wakeDay(calendar)).local(.dateTime.weekday(.wide).day().month(.wide))
+        let titles: [String] = DiaryDay.titles(day ?? night.facts.wakeDay(calendar))
+        let title: String = titles[0]
         let detail: String = DiaryDay.detail(night)
         // Ein Schläfchen kommt hier nur vor, wenn sonst nichts im Tagebuch steht.
         let isNap: Bool = day == nil
         return VStack(alignment: .leading, spacing: 0) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    heading(title, isShort: isShort).lineLimit(1).fixedSize()
-                    Spacer(minLength: 0)
-                    change(night)
+                // Neben „Ändern“ bleibt das Datum einzeilig: erst der Wochentag kürzer, dann auch der Monat.
+                ForEach(titles, id: \.self) { text in
+                    HStack(spacing: 12) {
+                        heading(text, isShort: isShort).lineLimit(1).fixedSize().accessibilityLabel(title)
+                        Spacer(minLength: 0)
+                        change(night)
+                    }
                 }
                 HStack(alignment: .top, spacing: 12) {
                     heading(title, isShort: isShort).fixedSize(horizontal: false, vertical: true).padding(.top, 9)
@@ -255,24 +268,16 @@ struct DiarySkyPage: View {
                 TimelineView(.everyMinute) { timeline in
                     week(DiaryDay.week(today: timeline.date, calendar: calendar), shownDay: shownDay, entries: entries, isShort: isShort)
                 }
-                .padding(.top, isShort ? 4 : 14)
-                hints.padding(.top, 12)
+                .padding(.top, isShort ? 4 : 6)
+                // Was die Höhe bedeutet, steht immer an der Woche: Ohne den Satz bliebe sie ein Rätsel.
+                Text(T("diary.legend")).font(Typo.scaled(14, weight: .regular)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
-            ways(count: entries.count, isShort: isShort).padding(.top, isShort ? 4 : 12)
+            ways(count: entries.count, isShort: isShort).padding(.top, isShort ? 4 : 7)
         }
         .padding(.horizontal, Metrics.side)
         .padding(.bottom, Metrics.softEdge(isBig: isBig))
-    }
-
-    @ViewBuilder private var hints: some View {
-        let legend: String? = nights.count <= DiaryView.explainsUntil ? T("diary.legend") : nil
-        let lines: [String] = [legend, note].compactMap { $0 }
-        if !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(lines, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
-            }
-            .font(Typo.text(15)).foregroundStyle(Palette.muted)
-        }
     }
 
     /// Kleines iPhone: beide Wege nebeneinander, wenn die Wörter passen.
@@ -294,8 +299,8 @@ struct DiarySkyPage: View {
 
     private func rows(count: Int) -> some View {
         VStack(spacing: 0) {
-            Button(action: onAll) { ListRow(T("diary.all"), count > 0 ? Double(count).whole : nil, height: 52) }
-            Button(action: add) { ListRow(T("diary.add"), height: 52) }
+            Button(action: onAll) { ListRow(T("diary.all"), count > 0 ? Double(count).whole : nil, height: 46) }
+            Button(action: add) { ListRow(T("diary.add"), height: 46) }
         }
     }
 
