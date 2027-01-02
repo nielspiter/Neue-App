@@ -1109,6 +1109,45 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(HistoryDay.headline([], target: target))
     }
 
+    /// Der Hinweis nennt 184/100, die Zeile das Mittel: Darunter steht, woraus es besteht und welche Messung sehr hoch war.
+    func testThePeakIsNamedUnderItsMean() {
+        XCTAssertEqual(HistoryDay.peak([r(14, 7, 133, 84), r(14, 7, 131, 82), r(14, 9, 184, 100)]), T("history.peak", 3, "184/100"))
+        XCTAssertEqual(HistoryDay.peak([r(14, 7, 184, 100), r(14, 7, 150, 112)]), T("history.peak", 2, "184/100, 150/112"))
+        XCTAssertNil(HistoryDay.peak([r(14, 7, 184, 100)]), "eine einzelne Messung steht selbst in der Zeile")
+        XCTAssertNil(HistoryDay.peak([r(14, 7, 140, 88), r(14, 7, 130, 80)]))
+        XCTAssertNil(HistoryDay.peak([]))
+    }
+
+    /// Die kleine Linie erst ab drei gemessenen Tagen einer Tageszeit, nie bei einer sehr hohen Messung und nur in den freien Zeiträumen.
+    func testTheTrendNeedsThreeDays() {
+        let now = date(14, 12)
+        let three = [r(12, 7, 130, 80), r(13, 7, 132, 81), r(14, 7, 134, 82), r(14, 7, 136, 84), r(13, 19, 128, 79)]
+        let trend = HistoryTrend.of(three, period: .week, now: now, calendar: calendar)
+        XCTAssertEqual(trend?.count, 7)
+        XCTAssertEqual(trend?.means.first?.compactMap { $0?.exactSystolic }, [130, 132, 135])
+        XCTAssertEqual(trend?.means.last?.count, 0, "ein Abend ist keine Linie")
+        XCTAssertNil(HistoryTrend.of(Array(three.prefix(2)), period: .week, now: now, calendar: calendar))
+        XCTAssertNil(HistoryTrend.of(three + [r(14, 9, 184, 100)], period: .week, now: now, calendar: calendar))
+        XCTAssertNil(HistoryTrend.of(three, period: .quarter, now: now, calendar: calendar))
+        XCTAssertNil(HistoryTrend.of([], period: .week, now: now, calendar: calendar))
+    }
+
+    /// „Im Ziel: 5 von 7“ bleibt in einer Zeile: erst voll, dann etwas kleiner, zuletzt nur die Zahlen in voller Größe.
+    @MainActor
+    func testTheCountStaysOnOneLine() {
+        let hits: [(hits: Int, days: Int)] = [(hits: 5, days: 7), (hits: 5, days: 5)]
+        let wide: (String, CGFloat) -> CGFloat = { _, size in size * 7 }
+        XCTAssertEqual(HistoryView.countPlan(hits, room: 120, full: 15, width: wide).size, 15)
+        let smaller = HistoryView.countPlan(hits, room: 105, full: 15, width: wide)
+        XCTAssertEqual(smaller.size, 14, accuracy: 0.001)
+        XCTAssertFalse(smaller.isShort)
+        let short = HistoryView.countPlan(hits, room: 80, full: 15, width: wide)
+        XCTAssertEqual(short.size, 15)
+        XCTAssertTrue(short.isShort)
+        XCTAssertEqual(HistoryRow.meanWidth(room: 109), 99)
+        XCTAssertEqual(HistoryRow.meanWidth(room: 130), 110)
+    }
+
     /// Eine sehr hohe Messung zählt nie als im Ziel, auch wenn das Mittel darunter liegt.
     func testHistoryHeadlineWithVeryHighReading() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)

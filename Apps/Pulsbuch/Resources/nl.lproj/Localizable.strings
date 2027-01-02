@@ -103,6 +103,7 @@
 "history.none" = "Vanaf de eerste meting staat hier elke dag met de waarden.";
 "history.nothing" = "geen meting";
 "history.open" = "Toont alle metingen van deze dag";
+"history.peak" = "Gemiddelde van %1$d metingen, waarvan zeer hoog: %2$@";
 "history.single" = "%1$d van %2$d binnen doel";
 "legend.over" = "Buiten doel: boven vanaf %1$d of onder vanaf %2$d";
 "legend.over.short" = "Buiten doel: vanaf %1$d / %2$d mmHg";

@@ -103,6 +103,7 @@
 "history.none" = "From your first reading on, every day appears here with its values.";
 "history.nothing" = "no reading";
 "history.open" = "Shows every reading of this day";
+"history.peak" = "Average of %1$d readings, of these very high: %2$@";
 "history.single" = "%1$d of %2$d in target";
 "legend.over" = "Not in target: upper from %1$d or lower from %2$d";
 "legend.over.short" = "Not in target: from %1$d / %2$d mmHg";

@@ -103,6 +103,7 @@
 "history.none" = "Ab der ersten Messung steht hier jeder Tag mit seinen Werten.";
 "history.nothing" = "keine Messung";
 "history.open" = "Zeigt alle Messungen dieses Tages";
+"history.peak" = "Mittel aus %1$d Messungen, davon sehr hoch: %2$@";
 "history.single" = "%1$d von %2$d im Ziel";
 "legend.over" = "Nicht im Ziel: oben ab %1$d oder unten ab %2$d";
 "legend.over.short" = "Nicht im Ziel: ab %1$d / %2$d mmHg";

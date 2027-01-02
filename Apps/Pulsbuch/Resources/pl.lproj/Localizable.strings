@@ -103,6 +103,7 @@
 "history.none" = "Od pierwszego pomiaru widać tu każdy dzień z wynikami.";
 "history.nothing" = "brak pomiaru";
 "history.open" = "Pokazuje wszystkie pomiary z tego dnia";
+"history.peak" = "Średnia z %1$d pomiarów, w tym bardzo wysoki: %2$@";
 "history.single" = "%1$d z %2$d w celu";
 "legend.over" = "Poza celem: górne od %1$d lub dolne od %2$d";
 "legend.over.short" = "Poza celem: od %1$d / %2$d mmHg";

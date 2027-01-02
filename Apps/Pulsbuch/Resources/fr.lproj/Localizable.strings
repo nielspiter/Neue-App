@@ -103,6 +103,7 @@
 "history.none" = "Dès la première mesure, chaque jour s’affiche ici avec ses valeurs.";
 "history.nothing" = "aucune mesure";
 "history.open" = "Affiche toutes les mesures de ce jour";
+"history.peak" = "Moyenne de %1$d mesures, dont très élevée : %2$@";
 "history.single" = "%1$d sur %2$d dans l’objectif";
 "legend.over" = "Hors objectif : haut dès %1$d ou bas dès %2$d";
 "legend.over.short" = "Hors objectif : dès %1$d / %2$d mmHg";
