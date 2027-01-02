@@ -12264,5 +12264,557 @@
    "quality",
    "size"
   ]
+ },
+ "restlos3-mushroom": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 106,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 106
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1555
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-cucumber": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 103,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 103
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1552
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-banana": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1550
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-berries": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1554
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-grapes": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 100,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 100
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1549
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-leek": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1550
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-cabbage": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1548
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-cauliflower": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1550
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-mince": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 106,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 106
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1555
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-beef": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 104,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 104
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1553
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-ham": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 107,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 107
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1556
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-butter": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 108,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 108
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1557
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-legumes": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 107,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 107
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1556
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-tofu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 110,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 110
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1559
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-pear": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1548
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-avocado": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1554
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-corn": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1554
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-pumpkin": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1550
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-beetroot": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1551
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-asparagus": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 100,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 100
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1549
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-ginger": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 98,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 98
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1547
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-chili": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1548
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-juice": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 104,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 104
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1553
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-leftovers": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 112,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 112
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1561
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
