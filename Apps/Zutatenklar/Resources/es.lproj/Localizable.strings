@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Casi siempre de cerdo o vacuno, menos a menudo de pescado.";
 "bold.why.carmine" = "Colorante rojo hecho de insectos cochinilla.";
 "bold.why.fat" = "De origen vegetal o animal, también de cerdo.";
+"ask.again" = "Preguntar otra vez";
+"result.fulltext.one" = "Texto completo (1 ingrediente)";
+"result.fulltext.few" = "Texto completo (%d ingredientes)";
+"result.fulltext.many" = "Texto completo (%d ingredientes)";
+"photo.marked" = "Foto de tu envase. Marcado: %@";
+"result.more" = "Más acciones";

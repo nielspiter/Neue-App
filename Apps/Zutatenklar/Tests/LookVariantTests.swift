@@ -290,6 +290,86 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(strips(["Zucker", "Gelatine"], []).isEmpty)
     }
 
+    // MARK: Großes Foto
+
+    /// Fehlt die Stelle einer auffälligen Zutat, gibt es das große Foto nicht: Ohne Strich sähe sie unbedenklich aus.
+    func testBigPhotoNeedsEveryFlaggedIngredient() throws {
+        func scene(_ names: [String], _ label: [LabelWord]) -> LabelScene? {
+            LabelScene.make(Rules.results(for: reading(names), overrides: [:], profile: halal), words: label, image: size)
+        }
+        let names = ["Zucker", "Gelatine", "Aroma", "Salz", "Echtes Karmin"]
+        let good = try XCTUnwrap(scene(names, words(["Zucker, Gelatine,", "Aroma, Salz, Echtes", "Karmin"])))
+        XCTAssertEqual(good.marks.map(\.index), [1, 4, 4], "ein Strich je Zeile, keiner für Aroma")
+        XCTAssertNil(scene(names, words(["Zucker, Gelatine,", "Aroma, Salz, Echtes", "Krm"])))
+        XCTAssertNil(scene(["Zucker", "Salz"], words(["Zucker, Salz"])), "nichts Auffälliges: kein Foto ohne Striche")
+        XCTAssertNil(scene(names, []))
+    }
+
+    /// Alle Striche stehen unter den runden Knöpfen und über der Karte, auch wenn die Karte das Foto niedrig macht.
+    func testAllMarksStayBetweenButtonsAndCard() throws {
+        let names = ["Zucker", "Gelatine", "Aroma", "Salz", "Echtes Karmin"]
+        let results = Rules.results(for: reading(names), overrides: [:], profile: halal)
+        let label = words(["Zucker, Gelatine,", "Aroma, Salz, Echtes", "Karmin"])
+        let scene = try XCTUnwrap(LabelScene.make(results, words: label, image: size))
+        for phone in phones {
+            for height in [CGFloat(210), 290, 415] {
+                let view = CGSize(width: phone.width, height: height)
+                let area = LabelHero.area(view, bar: 64)
+                let rest = scene.spot(selected: nil, view: view, area: area)
+                for mark in scene.marks {
+                    let top: CGFloat = mark.box.minY * rest.scale + rest.origin.y
+                    let bottom: CGFloat = mark.box.maxY * rest.scale + rest.origin.y
+                    XCTAssertGreaterThanOrEqual(top, 64)
+                    XCTAssertLessThanOrEqual(bottom, height - CardTopShape.corner)
+                }
+                let near = scene.spot(selected: 1, view: view, area: area)
+                XCTAssertGreaterThanOrEqual(near.scale, rest.scale, "die gewählte Zutat rückt nie weiter weg")
+            }
+        }
+        XCTAssertFalse(scene.isReadable(in: .zero))
+        XCTAssertGreaterThanOrEqual(scene.spot(selected: nil, view: .zero, area: .zero).scale, 0)
+    }
+
+    /// Das Foto gibt nach, bis die Karte ganz ins erste Bild passt, verschwindet aber nie.
+    func testPhotoGivesWayToTheCard() {
+        XCTAssertEqual(PhotoRoom.cardTop(height: 660, bar: 94, need: 290, note: nil), 660 * PhotoRoom.share, accuracy: 0.5)
+        XCTAssertEqual(PhotoRoom.cardTop(height: 549, bar: 64, need: 330, note: nil), 219, accuracy: 0.5)
+        XCTAssertEqual(PhotoRoom.cardTop(height: 549, bar: 64, need: 700, note: nil), 64 + PhotoRoom.least, accuracy: 0.5)
+        XCTAssertEqual(PhotoRoom.cardTop(height: 549, bar: 64, need: 220, note: 100), 229, accuracy: 0.5, "mit Hinweis")
+        XCTAssertEqual(PhotoRoom.cardTop(height: 549, bar: 64, need: 330, note: 100), 219, accuracy: 0.5, "Hinweis erst darunter")
+        XCTAssertTrue(PhotoRoom.showsNoteFirst(causes: 1, hasTraces: true, isWaiting: true))
+        XCTAssertFalse(PhotoRoom.showsNoteFirst(causes: 3, hasTraces: true, isWaiting: false))
+    }
+
+    /// Ob die Schrift lesbar bleibt, entscheidet das kleinste Foto, das die Karte übrig lassen kann.
+    func testReadabilityUsesTheSmallestPhoto() {
+        let least = LabelHero.leastArea(width: 375)
+        let top: CGFloat = PhotoRoom.cardTop(height: 549, bar: 64, need: 900, note: nil)
+        let real = LabelHero.area(CGSize(width: 375, height: top + CardTopShape.corner), bar: 64)
+        XCTAssertEqual(least.height, real.height, accuracy: 0.5)
+        func scene(_ listHeight: CGFloat) -> LabelScene {
+            let box = CGRect(x: 200, y: 300, width: 400, height: listHeight)
+            let marks: [LabelScene.Mark] = [box.minY + 20, box.maxY - 20].map { y in
+                LabelScene.Mark(index: 0, center: CGPoint(x: 400, y: y), size: CGSize(width: 200, height: 40), angle: 0)
+            }
+            return LabelScene(image: size, marks: marks, list: box, word: 40)
+        }
+        XCTAssertTrue(scene(400).isReadable(in: least))
+        XCTAssertFalse(scene(600).isReadable(in: least))
+        XCTAssertTrue(scene(600).isReadable(in: CGSize(width: 343, height: 220)), "nur auf großem Foto lesbar: reicht nicht")
+    }
+
+    /// Die kurze Zeile behält das Entscheidende; die Stufe fehlt nie, wenn die Überschrift sie nicht nennt.
+    func testShortReasonKeepsWhatMatters() {
+        let results = Rules.results(for: reading(["Gelatine", "Echtes Karmin"]), overrides: [:], profile: halal)
+        let gelatine = BoldWording.reason(results[0], diets: [.halal], namesVerdict: false, namesDiets: false)
+        XCTAssertEqual(gelatine.short, T("bold.why.gelatine"))
+        XCTAssertTrue(gelatine.full.hasSuffix(T("bold.why.gelatine")))
+        let named = BoldWording.reason(results[0], diets: [.halal], namesVerdict: true, namesDiets: false)
+        XCTAssertTrue(named.short.lowercased().contains(Verdict.unclear.word.lowercased()))
+        XCTAssertEqual(BoldWording.fullText(1), T("result.fulltext.one"))
+    }
+
     func testLabelPhotoIsOptionalAndWordsSurviveSaving() {
         let check = Check(reading: reading(["Zucker"]), photo: nil)
         XCTAssertNil(check.labelPhoto)

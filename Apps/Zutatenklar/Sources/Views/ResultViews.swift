@@ -179,6 +179,8 @@ struct CheckResultContent: View {
     @State private var labelWords: [LabelWord] = []
     /// Neue Gestaltung: die ganze Liste als Text; `nil` = noch nicht angetippt.
     @State private var showsList: Bool?
+    /// Neue Gestaltung mit Foto: zählt, wie oft „Ganzer Text“ angetippt wurde, damit die Seite jedes Mal dorthin rollt.
+    @State private var listJumps = 0
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var editing: IngredientResult?
     @State private var questioning: IngredientResult?
@@ -214,8 +216,9 @@ struct CheckResultContent: View {
         let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
         let products = profile.diets.map { Rules.product($0, results: results, reading: reading) }
         let status = Rules.status(reading, overrides: check.overrides, profile: profile)
-        let strips = labelStrips(results)
-        page(reading: reading, profile: profile, results: results, products: products, status: status, strips: strips)
+        let scene = labelScene(results, status: status)
+        let strips = scene == nil ? labelStrips(results) : [:]
+        page(reading: reading, profile: profile, results: results, products: products, status: status, strips: strips, scene: scene)
         .task(id: lookRaw) { await loadLabelPhoto() }
         // Bild zum Teilen neu zeichnen, wenn sich Profil, eigene Angaben oder der gelesene Text ändern.
         .task(id: cardKey) { card = ShareCard.render(check, profile: profile, theme: theme) }
@@ -226,7 +229,7 @@ struct CheckResultContent: View {
             try? await Task.sleep(nanoseconds: 600_000_000)
             editing = results.first { $0.index == answering }
         }
-        .shotScreen(shotName(isPhoto: !strips.isEmpty), layer: .cover)
+        .shotScreen(shotName(isPhoto: scene != nil || !strips.isEmpty), layer: .cover)
         .onAppear {
             showStoredLabelPhoto()
             // Nur für Bildschirmfotos (`-shotExpand YES`): die erste auffällige Zutat aufgeklappt.
@@ -300,18 +303,20 @@ struct CheckResultContent: View {
 
     /// Die Seite ohne Blätter und Hinweisfenster. Getrennt vom Rest, damit der Übersetzer keine überlange Kette prüfen muss.
     private func page(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult], status: CheckStatus,
-                      strips: [Int: LabelStrip]) -> some View {
+                      strips: [Int: LabelStrip], scene: LabelScene?) -> some View {
         let answer = answerItem(results, status: status)
         var onAnswer: (() -> Void)?
         if let answer { onAnswer = { editing = answer } }
         let canAsk: Bool = !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty
-        // Neue Gestaltung: Ist „Hersteller fragen“ der Hauptknopf, steht die Kamera oben in der Leiste.
+        // Neue Gestaltung: Ist „Hersteller fragen“ der Hauptknopf, steht die Kamera oben im Menü.
         let isCameraOnTop: Bool = isBold && status == .unclear && canAsk && onNext != nil
         let bar = ResultBar(status: status, canAsk: canAsk,
                             onAsk: { asking = true }, onNext: isCameraOnTop ? nil : onNext, onRest: reading.readable == .full ? nil : onRest,
                             onSeal: sealAction(reading), onAnswer: onAnswer)
         return Group {
-            if isBold {
+            if isBold, let scene, let labelImage {
+                photoPage(reading: reading, profile: profile, results: results, products: products, status: status, scene: scene, image: labelImage)
+            } else if isBold {
                 boldPage(reading: reading, profile: profile, results: results, products: products, status: status, strips: strips, bar: bar)
             } else {
                 listPage(reading: reading, profile: profile, results: results, products: products, status: status, bar: bar)
@@ -320,19 +325,22 @@ struct CheckResultContent: View {
         .tint(ZKStyle.ink)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !big {
-                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
+                VStack(spacing: 0) {
+                    bar.padding(.bottom, scene == nil ? 8 : 0)
+                    if scene != nil { fullTextButton(results.count) }
+                }
+                .padding(.horizontal, ZKStyle.margin).padding(.top, 10).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
             }
         }
         .toolbar {
             ZKBarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
-                    if isCameraOnTop, let onNext {
-                        Button(action: onNext) { ZKRoundLabel(symbol: "camera") }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("result.nextProduct"))
+                if isBold {
+                    moreMenu(onNext: isCameraOnTop ? onNext : nil)
+                } else {
+                    HStack(spacing: 8) {
+                        shareMenu
+                        if !isDemo { keepButton }
                     }
-                    shareMenu
-                    if !isDemo { keepButton }
                 }
             }
         }
@@ -407,7 +415,8 @@ struct CheckResultContent: View {
                           status: CheckStatus, strips: [Int: LabelStrip], bar: ResultBar) -> some View {
         GeometryReader { geo in
             let isTight: Bool = geo.size.height < Self.tightViewport
-            let viewport: CGFloat = big ? .infinity : max(geo.size.height - 8 - Self.foldGap, 0)
+            let inset: CGFloat = isTight ? 10 : 20
+            let viewport: CGFloat = big ? .infinity : max(geo.size.height - inset - Self.foldGap, 0)
             ScrollView {
                 ResultStack(viewport: viewport, isBoxFirst: big) {
                     boldHead(reading: reading, profile: profile, results: results, status: status, isTight: isTight)
@@ -422,10 +431,163 @@ struct CheckResultContent: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, ZKStyle.margin)
-                .padding(.top, 8)
+                .padding(.top, inset)
                 .padding(.bottom, 28)
             }
         }
+        .resultCard()
+        .resultBand()
+        .toolbarBackground(.hidden, for: .navigationBar)
+    }
+
+    // MARK: Neue Gestaltung mit dem eigenen Foto
+
+    /// Das Foto groß oben, jede auffällige Zutat darin angestrichen; darunter die Karte, die für sich rollt. So bleibt die Stelle im Foto
+    /// sichtbar, während man ihre Erklärung liest.
+    private func photoPage(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
+                           status: CheckStatus, scene: LabelScene, image: UIImage) -> some View {
+        let causes = ResultWording.causeItems(results, namesDiets: profile.diets.count > 1)
+        let isNoteFirst: Bool = PhotoRoom.showsNoteFirst(causes: causes.count, hasTraces: !reading.mayContain.isEmpty, isWaiting: check.waitsForAnswer)
+        let verdicts: [Int: Verdict] = Dictionary(results.map { ($0.index, $0.worst) }, uniquingKeysWith: { first, _ in first })
+        let names: String = causes.map(\.item.displayName).joined(separator: ", ")
+        return GeometryReader { outer in
+            PhotoCardLayout(bar: outer.safeAreaInsets.top) {
+                LabelHero(image: image, scene: scene, verdicts: verdicts, selected: selected, bar: outer.safeAreaInsets.top, names: names)
+                photoCard(reading: reading, profile: profile, results: results, products: products, status: status, causes: causes,
+                          isNoteFirst: isNoteFirst)
+                    .resultCard()
+                photoCopy(reading: reading, profile: profile, results: results, products: products, status: status, causes: causes)
+                if isNoteFirst {
+                    disclaimerNote.padding(.top, 8).padding(.horizontal, ZKStyle.margin).hidden().accessibilityHidden(true)
+                }
+            }
+            .ignoresSafeArea(.container, edges: .top)
+        }
+        .toolbarBackground(.hidden, for: .navigationBar)
+    }
+
+    private static let photoInset: CGFloat = 16
+
+    /// Unsichtbar und immer zugeklappt: was im ersten Bild ganz stehen muss. Bei vielen Zutaten zählen die ersten drei.
+    private func photoCopy(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
+                           status: CheckStatus, causes: [ResultWording.CauseItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            photoHead(reading: reading, profile: profile, results: results, status: status)
+            ForEach(causes.prefix(3)) { entry in
+                photoRow(entry.item, profile: profile, results: results, status: status, count: causes.count, isOpen: false)
+            }
+            photoExtras(reading: reading, results: results, products: products, status: status)
+            photoAllergy(reading)
+        }
+        .padding(.horizontal, ZKStyle.margin)
+        .padding(.top, Self.photoInset)
+        .padding(.bottom, Self.foldGap + ResultStack.fade + 2)
+        .hidden()
+        .accessibilityHidden(true)
+    }
+
+    private func photoCard(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
+                           status: CheckStatus, causes: [ResultWording.CauseItem], isNoteFirst: Bool) -> some View {
+        GeometryReader { geo in
+            ScrollViewReader { scroller in
+                ScrollView {
+                    ResultStack(viewport: max(geo.size.height - Self.photoInset - Self.foldGap, 0)) {
+                        photoHead(reading: reading, profile: profile, results: results, status: status)
+                        ForEach(causes) { entry in
+                            photoRow(entry.item, profile: profile, results: results, status: status, count: causes.count,
+                                     isOpen: selected == entry.id)
+                                .id(Self.rowID(entry.id))
+                            if selected == entry.id {
+                                explanation(entry.item, profile: profile).padding(.bottom, 12).resultRole(.detail)
+                            }
+                        }
+                        photoExtras(reading: reading, results: results, products: products, status: status)
+                        photoAllergy(reading).resultRole(.box)
+                        boldRest(reading: reading, profile: profile, results: results, products: products, status: status, isPhoto: true,
+                                 isNoteFirst: isNoteFirst)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, ZKStyle.margin)
+                    .padding(.top, Self.photoInset)
+                    .padding(.bottom, 28)
+                }
+                .scrollIndicatorsFlash(onAppear: true)
+                .onChange(of: selected) { _, index in
+                    if let index { roll(scroller, to: Self.rowID(index)) }
+                }
+                .onChange(of: listJumps) { _, _ in roll(scroller, to: Self.listID) }
+            }
+        }
+    }
+
+    private static let listID = "full-list"
+    private static func rowID(_ index: Int) -> String { "cause-\(index)" }
+
+    /// Erst im nächsten Durchgang: Dann steht das Aufgeklappte schon da.
+    private func roll(_ scroller: ScrollViewProxy, to id: String) {
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.25)) { scroller.scrollTo(id, anchor: .top) }
+        }
+    }
+
+    private func photoHead(reading: LabelReading, profile: DietProfile, results: [IngredientResult], status: CheckStatus) -> some View {
+        let text: String = BoldWording.headline(results, reading: reading, status: status)
+        let size: CGFloat = BoldHeadline.size(text, wanted: 31, width: ZKStyle.contentWidth)
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(text).font(.system(size: size, weight: .semibold)).tracking(-0.6).foregroundStyle(ZKStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(T("result.hero.for", profile.summary) + ": " + status.word + ". " + text)
+                .accessibilityAddTraits(.isHeader)
+            ProductLine(check: check, profile: profile, isQuiet: true)
+        }
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func photoRow(_ item: IngredientResult, profile: DietProfile, results: [IngredientResult], status: CheckStatus, count: Int,
+                          isOpen: Bool) -> some View {
+        let namesVerdict: Bool = BoldWording.namesVerdict(results, status: status)
+        let reason = BoldWording.reason(item, diets: profile.diets, namesVerdict: namesVerdict, namesDiets: profile.diets.count > 1)
+        let spoken: String = [item.displayName, item.worst.word, reason.full].joined(separator: ", ")
+        return PhotoCauseRow(item: item, reason: reason, spoken: spoken, isFull: count <= 2, isOpen: isOpen, action: { toggle(item.index) })
+    }
+
+    /// Was zum Urteil gehört und an keiner Zeile hängt, auch „Fleisch und Milch zusammen“ neben einer Zutat, die schon für sich nicht passt.
+    private func photoExtras(reading: LabelReading, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> some View {
+        let notes: [String] = ExtraNotes.of(reading: reading, results: results, products: products, status: status)
+        let isEmpty: Bool = notes.isEmpty && products.count <= 1 && reading.takenBack.isEmpty && Rules.missing(in: reading).isEmpty
+        return VStack(alignment: .leading, spacing: 0) {
+            ExtraNotes(notes: notes)
+            VerdictExtras(reading: reading, products: products, status: status, onAdd: { change(reading.adding($0)) },
+                          onIgnore: { change(reading.ignoring($0)) }, onRestore: { change(reading.restoring($0)) })
+        }
+        .padding(.bottom, isEmpty ? 0 : 12)
+    }
+
+    private func photoAllergy(_ reading: LabelReading) -> some View {
+        VStack(spacing: 4) {
+            ZKRule()
+            AllergyBox(reading: reading, isShort: true)
+        }
+    }
+
+    private var disclaimerNote: some View {
+        NoticeBox { Text(T("result.disclaimer")).font(ZKStyle.text(15)) }
+    }
+
+    /// Öffnet die ganze Liste in der Karte und rollt dorthin.
+    private func fullTextButton(_ count: Int) -> some View {
+        Button {
+            showsList = true
+            listJumps += 1
+        } label: {
+            Text(BoldWording.fullText(count)).font(ZKStyle.text(16, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("result.fulltext")
     }
 
     /// Größte Schrift: Der Kopf ist nur das Urteil, damit der Schutzhinweis gleich darunter noch im ersten Bild beginnt.
@@ -504,13 +666,20 @@ struct CheckResultContent: View {
     /// Alles unter dem Schutzhinweis.
     @ViewBuilder
     private func boldRest(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
-                          status: CheckStatus) -> some View {
+                          status: CheckStatus, isPhoto: Bool = false, isNoteFirst: Bool = false) -> some View {
         let notes = ExtraNotes.of(reading: reading, results: results, products: products, status: status)
         // Ohne auffällige Zeilen oben ist die Liste selbst der Inhalt und steht gleich offen da.
         let isListOpen: Bool = showsList ?? (status == .fits || status == .incomplete)
+        let hint: String? = status == .fits ? nil : BoldWording.hint(results)
         Group {
-            if !notes.isEmpty { ExtraNotes(notes: notes) }
+            if isNoteFirst { disclaimerNote.padding(.top, 8) }
+            // Mit Foto stehen sie schon beim Urteil.
+            if !isPhoto, !notes.isEmpty { ExtraNotes(notes: notes) }
             if check.waitsForAnswer { askedNote(results, status: status, isCompact: true).padding(.top, 8) }
+            // Mit Foto öffnet der feste Knopf die Liste; was strittig und nicht angestrichen ist, steht trotzdem da.
+            if isPhoto, !isListOpen, let hint {
+                Text(hint).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            }
             if let previous { previousLine(previous).padding(.top, 14) }
             if status == .conflicts, !isDemo {
                 KindMenuRow(check: check, findsSwap: true, onChange: persist).padding(.top, 14)
@@ -518,9 +687,12 @@ struct CheckResultContent: View {
             }
         }
         Group {
-            TextListRow(count: results.count, hint: status == .fits ? nil : BoldWording.hint(results), isOpen: isListOpen,
-                        action: { withAnimation(.easeOut(duration: 0.2)) { showsList = !isListOpen } })
-                .padding(.top, 10)
+            if !isPhoto || isListOpen {
+                TextListRow(count: results.count, hint: hint, isOpen: isListOpen, title: isPhoto ? BoldWording.fullText(results.count) : nil,
+                            action: { withAnimation(.easeOut(duration: 0.2)) { showsList = !isListOpen } })
+                    .padding(.top, 10)
+                    .id(Self.listID)
+            }
             if isListOpen {
                 MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full, selected: listSelected,
                            onTap: toggleInList) { index in
@@ -529,7 +701,10 @@ struct CheckResultContent: View {
                 .padding(.top, 4)
                 .resultRole(.free)
             }
-            NoticeBox { Text(T("result.disclaimer")).font(ZKStyle.text(15)) }.padding(.top, 14)
+            if !isNoteFirst { disclaimerNote.padding(.top, 14) }
+            if isPhoto, let traces = TraceLine.full(reading) {
+                Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            }
         }
         remarks(reading: reading, products: products).padding(.top, 14)
         if status != .conflicts, !isDemo { KindMenuRow(check: check, findsSwap: false, onChange: persist).padding(.top, 4) }
@@ -590,6 +765,13 @@ struct CheckResultContent: View {
     }
 
     // MARK: Ausschnitte aus dem Foto
+
+    /// Das große Foto nur bei einem fertigen Urteil, und nur, wenn jede auffällige Zutat darauf gefunden ist und lesbar bleibt.
+    private func labelScene(_ results: [IngredientResult], status: CheckStatus) -> LabelScene? {
+        guard isBold, !big, !isDemo, let labelImage, LabelScene.isAllowed(results, reading: reading, status: status) else { return nil }
+        guard let scene = LabelScene.make(results, words: labelWords, image: labelImage.size) else { return nil }
+        return scene.isReadable(in: LabelHero.leastArea(width: UIScreen.main.bounds.width)) ? scene : nil
+    }
 
     private func labelStrips(_ results: [IngredientResult]) -> [Int: LabelStrip] {
         // Größte Schrift: Das Foto wächst nicht mit, der gesetzte Text schon.
@@ -704,27 +886,51 @@ struct CheckResultContent: View {
 
     private var shareMenu: some View {
         Menu {
-            if let card {
-                ShareLink(item: card, preview: SharePreview(check.displayName, image: card)) {
-                    Label(T("share.card"), systemImage: "photo")
-                }
-            }
-            ShareLink(item: ShelfExport.single(check, profile: profile), subject: Text(check.displayName)) {
-                Label(T("share.text"), systemImage: "text.alignleft")
-            }
+            shareLinks
         } label: {
             ZKRoundLabel(symbol: "square.and.arrow.up")
         }
         .accessibilityLabel(T("result.share"))
     }
 
-    private var keepButton: some View {
-        Button {
-            Haptics.tick()
-            check.onShelf.toggle()
-            persist()
-            Achievements.evaluate(context: context, badges: badges)
+    @ViewBuilder private var shareLinks: some View {
+        if let card {
+            ShareLink(item: card, preview: SharePreview(check.displayName, image: card)) {
+                Label(T("share.card"), systemImage: "photo")
+            }
+        }
+        ShareLink(item: ShelfExport.single(check, profile: profile), subject: Text(check.displayName)) {
+            Label(T("share.text"), systemImage: "text.alignleft")
+        }
+    }
+
+    /// Neue Gestaltung: Teilen, Merken und das nächste Foto in einem Knopf.
+    private func moreMenu(onNext: (() -> Void)?) -> some View {
+        Menu {
+            if let onNext {
+                Button(action: onNext) { Label(T("result.nextProduct"), systemImage: "camera") }
+            }
+            shareLinks
+            if !isDemo {
+                Button(action: toggleKeep) {
+                    Label(check.onShelf ? T("shelf.unkeep") : T("shelf.keep"), systemImage: check.onShelf ? "star.fill" : "star")
+                }
+            }
         } label: {
+            ZKRoundLabel(symbol: "ellipsis")
+        }
+        .accessibilityLabel(T("result.more"))
+    }
+
+    private func toggleKeep() {
+        Haptics.tick()
+        check.onShelf.toggle()
+        persist()
+        Achievements.evaluate(context: context, badges: badges)
+    }
+
+    private var keepButton: some View {
+        Button(action: toggleKeep) {
             ZKRoundLabel(symbol: check.onShelf ? "star.fill" : "star")
         }
         .buttonStyle(.plain)
@@ -1253,16 +1459,18 @@ struct AskedNote: View {
 
     var body: some View {
         if isCompact, let onAsk, let date = check.askedMakerAt {
+            // „Hersteller fragen“ neben „Gestern gefragt“ klänge, als wäre noch nichts geschehen.
+            let again: String = T("ask.again")
             let asked = Text(HomeWording.asked(date)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     asked.lineLimit(1).fixedSize()
                     Spacer(minLength: 0)
-                    askButton(onAsk).lineLimit(1).fixedSize()
+                    askButton(onAsk, title: again).lineLimit(1).fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     asked.fixedSize(horizontal: false, vertical: true)
-                    askButton(onAsk)
+                    askButton(onAsk, title: again)
                 }
             }
         } else {
@@ -1270,8 +1478,8 @@ struct AskedNote: View {
         }
     }
 
-    private func askButton(_ action: @escaping () -> Void) -> some View {
-        Button(T("ask.button"), action: action).buttonStyle(ZKLinkButtonStyle())
+    private func askButton(_ action: @escaping () -> Void, title: String = T("ask.button")) -> some View {
+        Button(title, action: action).buttonStyle(ZKLinkButtonStyle())
     }
 
     private var full: some View {

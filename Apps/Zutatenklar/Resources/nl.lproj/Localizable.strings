@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Meestal van varken of rund, minder vaak van vis.";
 "bold.why.carmine" = "Rode kleurstof uit schildluizen.";
 "bold.why.fat" = "Plantaardig of dierlijk, ook van varken.";
+"ask.again" = "Opnieuw vragen";
+"result.fulltext.one" = "Hele tekst (1 ingrediënt)";
+"result.fulltext.few" = "Hele tekst (%d ingrediënten)";
+"result.fulltext.many" = "Hele tekst (%d ingrediënten)";
+"photo.marked" = "Foto van je verpakking. Gemarkeerd: %@";
+"result.more" = "Meer acties";

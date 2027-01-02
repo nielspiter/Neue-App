@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Di solito da maiale o bovino, più di rado da pesce.";
 "bold.why.carmine" = "Colorante rosso ricavato da cocciniglie (insetti).";
 "bold.why.fat" = "Vegetale o animale, anche da maiale.";
+"ask.again" = "Chiedi di nuovo";
+"result.fulltext.one" = "Testo completo (1 ingrediente)";
+"result.fulltext.few" = "Testo completo (%d ingredienti)";
+"result.fulltext.many" = "Testo completo (%d ingredienti)";
+"photo.marked" = "Foto della tua confezione. Evidenziato: %@";
+"result.more" = "Altre azioni";

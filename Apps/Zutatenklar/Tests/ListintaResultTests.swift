@@ -201,6 +201,33 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertEqual(ResultWording.reason(results: [], products: [product], status: .conflicts), T("note.meat_dairy"))
     }
 
+    /// Passt nur die Mischung nicht, gibt es kein großes Foto, sondern den Satz dazu. Passt auch eine Zutat nicht, steht der Satz unter dem Foto.
+    func testBigPhotoNeverHidesTheMix() {
+        let kosher = DietProfile(diets: [.kosher], strictness: .normal)
+        let cream = item("Sahne", source: .dairy, stated: true)
+        let mix = reading([item("Rindfett"), cream])
+        let mixResults = Rules.results(for: mix, overrides: [:], profile: kosher)
+        XCTAssertFalse(mixResults.contains { $0.worst == .conflicts })
+        XCTAssertEqual(Rules.status(mix, overrides: [:], profile: kosher), .conflicts)
+        XCTAssertFalse(LabelScene.isAllowed(mixResults, reading: mix, status: .conflicts))
+
+        let both = reading([item("Schweinefett"), item("Rindfett"), cream])
+        let bothResults = Rules.results(for: both, overrides: [:], profile: kosher)
+        XCTAssertTrue(LabelScene.isAllowed(bothResults, reading: both, status: .conflicts))
+        let products = [Rules.product(.kosher, results: bothResults, reading: both)]
+        XCTAssertTrue(ExtraNotes.of(reading: both, results: bothResults, products: products, status: .conflicts).contains(T("note.meat_dairy")))
+    }
+
+    /// „Passt nicht“ steht auch bei unvollständiger Liste fest, das große Foto gibt es dann trotzdem nicht.
+    func testBigPhotoNeedsACompleteList() {
+        var list = reading([item("Schweinefett"), item("Zucker")])
+        let found = Rules.results(for: list, overrides: [:], profile: halal)
+        XCTAssertTrue(LabelScene.isAllowed(found, reading: list, status: .conflicts))
+        list.readable = .partial
+        XCTAssertEqual(Rules.status(list, overrides: [:], profile: halal), .conflicts)
+        XCTAssertFalse(LabelScene.isAllowed(found, reading: list, status: .conflicts))
+    }
+
     func testDetailShowsTheStrictestReasonFirstAndOnlyOnce() {
         let both = DietProfile(diets: [.halal, .vegetarian, .vegan], strictness: .normal)
         let gelatine = results([item("Gelatine")], both)[0]

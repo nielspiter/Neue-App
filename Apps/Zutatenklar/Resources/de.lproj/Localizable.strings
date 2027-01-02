@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Meist Schwein oder Rind, seltener Fisch.";
 "bold.why.carmine" = "Roter Farbstoff aus Schildläusen.";
 "bold.why.fat" = "Pflanzlich oder tierisch, auch vom Schwein.";
+"ask.again" = "Noch einmal fragen";
+"result.fulltext.one" = "Ganzer Text (1 Zutat)";
+"result.fulltext.few" = "Ganzer Text (%d Zutaten)";
+"result.fulltext.many" = "Ganzer Text (%d Zutaten)";
+"photo.marked" = "Foto deiner Packung. Markiert: %@";
+"result.more" = "Weitere Aktionen";

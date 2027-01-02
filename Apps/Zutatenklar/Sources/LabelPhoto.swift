@@ -291,14 +291,18 @@ struct LabelStrip: Equatable {
         return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
-    /// Ausschnitte für alle auffälligen Zutaten, soweit ihre Stelle sicher ist (Schlüssel: `IngredientResult.index`).
-    static func all(_ results: [IngredientResult], words: [LabelWord], image: CGSize, width: CGFloat, word: CGFloat) -> [Int: LabelStrip] {
-        guard results.contains(where: { $0.worst != .fits }), !words.isEmpty else { return [:] }
-        let items: [LabelFinder.Item] = results.map { result in
+    /// Was im Foto gesucht wird: der gedruckte Text jeder Zutat.
+    static func items(_ results: [IngredientResult]) -> [LabelFinder.Item] {
+        results.map { result in
             let printed = result.ingredient.printed
             return LabelFinder.Item(index: result.index, text: printed.isEmpty ? result.ingredient.name : printed)
         }
-        let found = LabelFinder.find(items, in: words)
+    }
+
+    /// Ausschnitte für alle auffälligen Zutaten, soweit ihre Stelle sicher ist (Schlüssel: `IngredientResult.index`).
+    static func all(_ results: [IngredientResult], words: [LabelWord], image: CGSize, width: CGFloat, word: CGFloat) -> [Int: LabelStrip] {
+        guard results.contains(where: { $0.worst != .fits }), !words.isEmpty else { return [:] }
+        let found = LabelFinder.find(items(results), in: words)
         var strips: [Int: LabelStrip] = [:]
         for result in results where result.worst != .fits {
             guard let rows = found[result.index] else { continue }

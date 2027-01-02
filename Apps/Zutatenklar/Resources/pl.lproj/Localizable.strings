@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Zwykle z wieprzowiny lub wołowiny, rzadziej z ryb.";
 "bold.why.carmine" = "Czerwony barwnik z czerwców (owadów).";
 "bold.why.fat" = "Roślinne lub zwierzęce, także wieprzowe.";
+"ask.again" = "Zapytaj ponownie";
+"result.fulltext.one" = "Cały tekst (1 składnik)";
+"result.fulltext.few" = "Cały tekst (%d składniki)";
+"result.fulltext.many" = "Cały tekst (%d składników)";
+"photo.marked" = "Zdjęcie twojego opakowania. Zaznaczone: %@";
+"result.more" = "Więcej działań";

@@ -62,8 +62,15 @@ Hersteller, wenn die Herkunft unklar ist.
   nicht“, auch wenn „pflanzlich“ dabeisteht. Karmin ist bei vegan und vegetarisch immer „passt nicht“
   (`Tests/NoFalseClearanceTests.swift`).
 - Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift bleibt „Nichts Fragliches“. Der Satz dazu sagt, ob das Strittige bei der eigenen Auslegung das Urteil ändert (Karmin ja, Aroma nein); ändert es nichts, steht der Satz trotzdem oben bei den Gründen, und in der Liste ist das Wort gepunktet unterstrichen.
-- **Neue Gestaltung zum Testen (`LookVariant.bold`):** Ergebnis mit dem eigenen Foto und Strichen darauf, nur in Testversionen unter „Profil“ ganz unten umschaltbar (`-lookVariant bold`). Die Zutaten sucht Vision auf dem iPhone (`Sources/LabelPhoto.swift`); ist auch nur eine auffällige nicht sicher gefunden, die Liste unvollständig, das Foto zu klein oder die größte Schrift an, gilt die bisherige Ansicht. Der Allergie-Hinweis steht immer ganz im ersten Bild: Das Foto wird dafür niedriger (`LabelPhotoPlan.fitting`); wäre die Schrift darauf dann nicht mehr lesbar, steht er über dem Foto. Beides wird für die geschlossenen Zeilen bestimmt und bleibt beim Öffnen gleich. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
-- Rangordnung bei `bold`: Befund (Zeile von der Packung, darunter groß der Grund) führt, Begründungen grau, „Nicht für Allergien“ vollständig und immer sichtbar, aber ohne Feld. Die Art ist eine Zeile mit Zweck und Menü (`KindMenuRow`); keine Zeile steht halb über den Knöpfen (`ResultStack`).
+- **Neue Gestaltung zum Testen (`LookVariant.bold`):** nur in Testversionen unter „Profil“ ganz unten umschaltbar (`-lookVariant bold`). Das eigene Foto steht
+  groß und randlos oben (`LabelHero`), jede auffällige Zutat darin angestrichen; darunter rollt die Karte mit Urteil, je Zutat Name und kurzem Grund,
+  „Nicht für Allergien“ und Spuren. Tippen öffnet die Erklärung und holt die Stelle im Foto näher heran. Die Zutaten sucht Vision auf dem iPhone
+  (`LabelPhoto.swift`, `LabelScene.swift`). Ist auch nur eine auffällige Zutat nicht sicher gefunden, das Urteil nicht fertig, nichts auffällig, die Schrift zu klein oder
+  die größte Schrift an, gibt es kein großes Foto (unmarkiert sähe sonst wie unbedenklich aus), sondern je Zutat einen Ausschnitt oder ihre Zeile als Text auf derselben
+  Karte. Das Foto wird niedriger, bis alles Nötige im ersten Bild steht (`PhotoRoom`, `PhotoCardLayout`), und ändert seine Höhe beim Öffnen nicht.
+  Teilen, Merken und nächstes Foto stehen im Menü „…“. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
+- Rangordnung bei `bold`: Befund führt, Begründungen grau, „Nicht für Allergien“ vollständig und immer sichtbar. „Kein religiöses Urteil“ steht bei wenigen Zutaten im ersten
+  Bild, sonst darunter (`PhotoRoom.showsNoteFirst`). Die Art ist eine Zeile mit Zweck und Menü (`KindMenuRow`); keine Zeile steht halb über den Knöpfen (`ResultStack`).
 - Ebenso neu bei `bold` (`Sources/Views/BoldMisses.swift`): „Keine Zutatenliste erkannt“ mit eigenem Foto und Beispielliste, und „nicht im Lexikon“ mit dem Wort im gelben Strich und dem Weg zum Foto.
 - Lexikon-Suche ohne Treffer (`LexiconLookup`, beide Gestaltungen): sagt, wenn es unter „Alle“ Treffer gibt, findet längere Bezeichnungen wie die Prüfung und nennt schlichte Lebensmittel (Mehl, Salz) nie fraglich.
 

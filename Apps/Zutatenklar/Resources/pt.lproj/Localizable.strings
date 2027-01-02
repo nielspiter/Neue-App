@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Quase sempre de porco ou vaca, mais raramente de peixe.";
 "bold.why.carmine" = "Corante vermelho feito de cochonilhas (insetos).";
 "bold.why.fat" = "De origem vegetal ou animal, também de porco.";
+"ask.again" = "Perguntar outra vez";
+"result.fulltext.one" = "Texto completo (1 ingrediente)";
+"result.fulltext.few" = "Texto completo (%d ingredientes)";
+"result.fulltext.many" = "Texto completo (%d ingredientes)";
+"photo.marked" = "Foto da tua embalagem. Marcado: %@";
+"result.more" = "Mais ações";

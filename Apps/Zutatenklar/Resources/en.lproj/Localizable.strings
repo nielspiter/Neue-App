@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Mostly pork or beef, less often fish.";
 "bold.why.carmine" = "Red colour made from scale insects.";
 "bold.why.fat" = "From plants or animals, including pork.";
+"ask.again" = "Ask again";
+"result.fulltext.one" = "Full text (1 ingredient)";
+"result.fulltext.few" = "Full text (%d ingredients)";
+"result.fulltext.many" = "Full text (%d ingredients)";
+"photo.marked" = "Photo of your package. Marked: %@";
+"result.more" = "More actions";

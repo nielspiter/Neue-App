@@ -438,3 +438,9 @@
 "bold.why.gelatine" = "Le plus souvent porc ou bœuf, plus rarement poisson.";
 "bold.why.carmine" = "Colorant rouge tiré de cochenilles (insectes).";
 "bold.why.fat" = "Végétal ou animal, y compris du porc.";
+"ask.again" = "Redemander";
+"result.fulltext.one" = "Texte complet (1 ingrédient)";
+"result.fulltext.few" = "Texte complet (%d ingrédients)";
+"result.fulltext.many" = "Texte complet (%d ingrédients)";
+"photo.marked" = "Photo de ton emballage. Surligné : %@";
+"result.more" = "Plus d’actions";

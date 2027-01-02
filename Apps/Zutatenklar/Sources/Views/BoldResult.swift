@@ -52,6 +52,29 @@ enum BoldWording {
         }
     }
 
+    /// Der Grund in einer Zeile unter dem Foto.
+    struct Reason: Equatable {
+        /// Mit allem: „Tierart fehlt. Meist Schwein oder Rind, seltener Fisch.“
+        let full: String
+        /// Das Entscheidende, wenn nicht alles in eine Zeile passt.
+        let short: String
+    }
+
+    static func reason(_ item: IngredientResult, diets: [Diet], namesVerdict: Bool, namesDiets: Bool) -> Reason {
+        let title: String = Self.title(item, namesVerdict: namesVerdict, namesDiets: namesDiets)
+        let why: String = Self.why(item, diets: diets)
+        guard !why.isEmpty else { return Reason(full: title, short: title) }
+        // Woher es meist kommt, sagt mehr als „Herkunft fehlt“. Steht die Stufe oder das Profil dabei, bleibt es bei der Kurzform.
+        let origins: [String] = [T("bold.why.gelatine"), T("bold.why.fat")]
+        let isOrigin: Bool = item.knownOrigins.isEmpty && !item.disputed && !namesVerdict && !namesDiets && origins.contains(why)
+        return Reason(full: title + ". " + why, short: isOrigin ? why : title)
+    }
+
+    /// „Ganzer Text (12 Zutaten)“
+    static func fullText(_ count: Int) -> String {
+        T("result.fulltext.\(plural(count, language: AppLanguageChoice.current))", count)
+    }
+
     /// Alle Zusatzstoffe aus Fettsäuren tragen in der Tabelle denselben Satz.
     private static let fatWhy: String = Lexicon.shared.entries.first { $0.id == "e471" }?.whyDe ?? ""
 
@@ -111,15 +134,18 @@ struct BoldHeadline: View {
 struct ProductLine: View {
     let check: Check
     let profile: DietProfile
+    /// Unter dem Foto steht die Zeile ruhig und kleiner.
+    var isQuiet = false
 
     var body: some View {
+        let size: CGFloat = isQuiet ? 15 : 17
         ViewThatFits(in: .horizontal) {
-            line(check.displayName, size: 17).lineLimit(1).fixedSize()
-            line(check.shortName, size: 17).lineLimit(1).fixedSize()
+            line(check.displayName, size: size).lineLimit(1).fixedSize()
+            line(check.shortName, size: size).lineLimit(1).fixedSize()
             line(check.shortName, size: 15).lineLimit(1).fixedSize()
-            line(check.shortName, size: 17)
+            line(check.shortName, size: size)
         }
-        .foregroundStyle(ZKStyle.ink)
+        .foregroundStyle(isQuiet ? ZKStyle.mute : ZKStyle.ink)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(check.displayName + ", " + checkedFor)
     }
@@ -127,7 +153,7 @@ struct ProductLine: View {
     private var checkedFor: String { T("result.for", profile.diets.map(\.title).joined(separator: ", ")) }
 
     private func line(_ name: String, size: CGFloat) -> Text {
-        let title = Text(name).font(ZKStyle.text(size, weight: .semibold))
+        let title = Text(name).font(ZKStyle.text(size, weight: isQuiet ? .regular : .semibold))
         let rest = Text(", " + checkedFor).font(ZKStyle.text(size))
         return title + rest
     }
@@ -277,13 +303,15 @@ struct TextListRow: View {
     /// Strittiges ohne Folge für das Urteil.
     let hint: String?
     let isOpen: Bool
+    /// Unter dem Foto heißt die Liste wie der Knopf, der sie öffnet.
+    var title: String? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(T("result.astext", count)).font(ZKStyle.text(17, weight: .semibold))
+                    Text(title ?? T("result.astext", count)).font(ZKStyle.text(17, weight: .semibold))
                     if let hint { Text(hint).font(ZKStyle.sideText(15)).foregroundStyle(ZKStyle.mute) }
                 }
                 .multilineTextAlignment(.leading)
@@ -365,11 +393,13 @@ struct NoticeBox<Content: View>: View {
 struct AllergyBox: View {
     let reading: LabelReading
     var isTight = false
+    /// Unter dem Foto: nur die Spuren selbst; der Satz dazu steht weiter unten.
+    var isShort = false
 
     var body: some View {
         NoticeBox(isTight: isTight) {
             Text(T("result.allergy")).font(ZKStyle.text(15, weight: .medium))
-            if let traces = TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
+            if let traces = isShort ? TraceLine.short(reading).map({ $0 + "." }) : TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
         }
     }
 }
