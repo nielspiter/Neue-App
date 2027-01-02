@@ -247,14 +247,14 @@ struct CheckResultView: View {
         }
     }
 
-    /// Eigener ruhiger Absatz in Tinte: Die Farbe der Dringlichkeit gehört allein dem Urteil. Jedes Zeichen steht in eigener Zeile, die
+    /// Eigener Absatz mit roter Überschrift, damit die Warnung nicht im Text untergeht; bei „Sofort“ ist schon der Anruf rot. Jedes Zeichen steht in eigener Zeile, die
     /// Überschrift nie ohne das erste.
     @ViewBuilder
     private func boldWarning(_ sign: String, isFirst: Bool) -> some View {
         if isFirst {
             let title: String = T(analysis.warningSigns.count > 1 ? "result.warning.any" : "result.warning")
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(AppFont.strong).foregroundStyle(Palette.ink)
+                Text(title).font(AppFont.strong).foregroundStyle(level == .emergency ? Palette.ink : Palette.alarm)
                     .fixedSize(horizontal: false, vertical: true)
                     .wholeWords(title)
                     .accessibilityAddTraits(.isHeader)

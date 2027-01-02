@@ -134,7 +134,7 @@ struct ScaleLabels: View {
             ForEach(labels) { label in
                 Text(UrgencyScale.levels[label.id].short)
                     .font(.system(size: label.isCurrent ? fit.large : fit.small, weight: label.isCurrent ? .bold : .medium))
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(label.isCurrent ? Palette.ink : Palette.muted)
                     .lineLimit(1)
                     .fixedSize()
                     .position(x: label.frame.midX, y: label.frame.midY)
