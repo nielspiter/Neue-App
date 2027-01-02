@@ -6130,7 +6130,9 @@
 "z2b.code.step.amount" = "Kies de hoeveelheid en voer die in";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Andere maaltijd toevoegen";
+"z2b.meals.count.one" = "%d maaltijd";
+"z2b.meals.count.few" = "%d maaltijden";
+"z2b.meals.count.many" = "%d maaltijden";
 "z2b.meals.hint" = "Wat je toevoegt, blijft hier klaarstaan.";
 "z2b.meals.dishes" = "Kies een gerecht uit de lijst";
 "z2b.meals.plan" = "Week en boodschappen";

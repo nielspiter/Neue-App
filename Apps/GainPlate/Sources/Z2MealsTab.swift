@@ -41,6 +41,12 @@ enum Z2MealsTab {
         return out
     }
 
+    /// Frühere Gerichte ohne die, die heute schon zu dieser Tageszeit eingetragen sind (gleicher Name zählt als dasselbe).
+    static func notEaten(_ recent: [Meal], today: [Meal]) -> [Meal] {
+        let eaten: Set<String> = Set(today.map { key($0.name) })
+        return recent.filter { !eaten.contains(key($0.name)) }
+    }
+
     /// Wie oft ein Gericht insgesamt eingetragen wurde (für die Zeile „3 ×“).
     static func count(of name: String, in meals: [Meal]) -> Int {
         let k: String = key(name)

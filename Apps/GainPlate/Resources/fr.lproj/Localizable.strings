@@ -6130,7 +6130,9 @@
 "z2b.code.step.amount" = "Choisis la quantité et ajoute-la au journal";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Enregistrer un autre repas";
+"z2b.meals.count.one" = "%d repas";
+"z2b.meals.count.few" = "%d repas";
+"z2b.meals.count.many" = "%d repas";
 "z2b.meals.hint" = "Tes repas enregistrés restent ici.";
 "z2b.meals.dishes" = "Choisir un plat dans la liste";
 "z2b.meals.plan" = "Semaine et courses";

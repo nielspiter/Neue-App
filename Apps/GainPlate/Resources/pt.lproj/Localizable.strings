@@ -6130,7 +6130,9 @@
 "z2b.code.step.amount" = "Escolhe a quantidade e regista";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Registar outra refeição";
+"z2b.meals.count.one" = "%d refeição";
+"z2b.meals.count.few" = "%d refeições";
+"z2b.meals.count.many" = "%d refeições";
 "z2b.meals.hint" = "O que registas fica aqui à mão.";
 "z2b.meals.dishes" = "Escolher um prato da lista";
 "z2b.meals.plan" = "Semana e compras";

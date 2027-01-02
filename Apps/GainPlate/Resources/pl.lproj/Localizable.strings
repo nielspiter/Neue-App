@@ -6130,7 +6130,9 @@
 "z2b.code.step.amount" = "Wybierz ilość i dodaj do dziennika";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Zapisz inny posiłek";
+"z2b.meals.count.one" = "%d posiłek";
+"z2b.meals.count.few" = "%d posiłki";
+"z2b.meals.count.many" = "%d posiłków";
 "z2b.meals.hint" = "Zapisane posiłki czekają tutaj.";
 "z2b.meals.dishes" = "Wybierz danie z listy";
 "z2b.meals.plan" = "Tydzień i zakupy";
