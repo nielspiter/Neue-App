@@ -4,12 +4,11 @@ import PhotoCore
 
 /// „Heute“ in der neuen Gestaltung: ein Foto bis unter die Uhr mit einer Frage direkt am Ding. Darüber liegt eine weiße Fläche mit runden Ecken:
 /// was zu tun ist, die Orte der Runde mit der Zahl ihrer Wörter und der Knopf. Ist alles geübt, trägt das Foto die Wörter mit Haken.
-/// Ein Tipp auf einen Ort zeigt sein Foto, ein Tipp aufs Foto öffnet es samt allen Wörtern.
+/// „Alle“ ist vorgewählt; ein Tipp auf einen Ort zeigt sein Foto und übt nur seine Wörter,
+/// ein Tipp aufs Foto öffnet es samt allen Wörtern.
 struct HeuteFragen<Knopf: View>: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(\.dynamicTypeSize) private var schriftgroesse
-    /// Gewähltes Wort; ohne Wahl das erste mit einem Ding im Foto.
-    @State private var gewaehlt: UUID?
     /// Alle Orte zeigen statt der ersten und „Weitere Orte“.
     @State private var alleOrte = false
     /// Das Foto ist weggerollt: Hinter der Uhr liegt dann die Seite.
@@ -24,6 +23,8 @@ struct HeuteFragen<Knopf: View>: View {
     var geschafft: [GeuebtesFoto] = []
     /// Nur Bildschirmfotos: Wort, das zuerst gewählt ist.
     var vorgabe: UUID?
+    /// Gewählter Ort; `nil` = alle. Der Knopf richtet sich danach.
+    @Binding var ort: UUID?
     /// Platz unter der Uhr.
     let platz: CGSize
     /// Höhe der Uhr.
@@ -49,15 +50,15 @@ struct HeuteFragen<Knopf: View>: View {
 
     var body: some View {
         let woerter: [WordCard] = HeuteAuswahl.geordnet(runde) { zeigbar($0) }
-        let oben: Oben = self.oben(woerter)
         let orte: [HeuteOrt] = geschafft.isEmpty ? HeuteAuswahl.orte(woerter, in: szenen) : HeuteAuswahl.orte(geschafft)
+        let oben: Oben = self.oben(woerter, orte: orte)
         let aufFoto: Bool = hatBild(oben) && !fotoWeg
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ZStack { foto(oben) }
                         .frame(minHeight: uhr + ecke + 200, maxHeight: .infinity)
-                    flaeche(orte, aktiv: aktiv(oben))
+                    flaeche(orte, aktiv: aktiv(oben, orte: orte))
                         .padding(.top, -ecke)
                 }
                 .frame(minHeight: platz.height + uhr, alignment: .top)
@@ -77,23 +78,18 @@ struct HeuteFragen<Knopf: View>: View {
             .accessibilityHidden(true)
     }
 
-    private func oben(_ woerter: [WordCard]) -> Oben {
-        let wahl: UUID? = gewaehlt ?? vorgabe
-        if let erstes = geschafft.first {
-            return .geschafft(geschafft.first { foto in wahl.map { foto.geuebt.contains($0) } ?? false } ?? erstes)
-        }
-        if let word = woerter.first(where: { $0.id == wahl }) ?? woerter.first { return .frage(word) }
+    private func oben(_ woerter: [WordCard], orte: [HeuteOrt]) -> Oben {
+        if let erstes = geschafft.first { return .geschafft(geschafft.first { $0.id == ort } ?? erstes) }
+        let hier: WordCard? = orte.first { $0.id == ort }?.woerter.first
+        if let word = hier ?? woerter.first(where: { $0.id == vorgabe }) ?? woerter.first { return .frage(word) }
         if let szene = szenen.first(where: { store.bild(for: $0) != nil }) ?? szenen.first { return .ruhig(szene) }
         return .leer
     }
 
-    /// Ein Wort des gezeigten Orts.
-    private func aktiv(_ oben: Oben) -> UUID? {
-        switch oben {
-        case .frage(let word): return word.id
-        case .geschafft(let foto): return foto.geuebt.first
-        case .ruhig, .leer: return nil
-        }
+    /// Die gewählte Taste: vor der Runde ein Ort oder „Alle“ (`nil`), danach das gezeigte Foto.
+    private func aktiv(_ oben: Oben, orte: [HeuteOrt]) -> UUID? {
+        if case .geschafft(let foto) = oben { return foto.id }
+        return orte.first { $0.id == ort }?.id
     }
 
     private func hatBild(_ oben: Oben) -> Bool {
@@ -168,7 +164,7 @@ struct HeuteFragen<Knopf: View>: View {
     }
 
     private func frageFoto(_ word: WordCard) -> some View {
-        let szene: SceneEntry? = ort(word)
+        let szene: SceneEntry? = self.szene(word)
         let foto: UIImage? = bild(word)
         let oeffne: () -> Void = { if let szene { onOpenScene(szene) } }
         return HeuteFoto(bild: foto, frei: szene?.freieStellen ?? [], dinge: szene?.nachbarn(ohne: []) ?? [], gefragt: word.lage, uhr: uhr,
@@ -233,17 +229,17 @@ struct HeuteFragen<Knopf: View>: View {
 
     // MARK: Zuordnung
 
-    private func ort(_ word: WordCard) -> SceneEntry? {
+    private func szene(_ word: WordCard) -> SceneEntry? {
         szenen.first { szene in szene.words.contains { $0.id == word.id } }
     }
 
-    private func bild(_ word: WordCard) -> UIImage? { ort(word).flatMap { store.bild(for: $0) } }
+    private func bild(_ word: WordCard) -> UIImage? { szene(word).flatMap { store.bild(for: $0) } }
 
     private func zeigbar(_ word: WordCard) -> Bool { word.lage != nil && bild(word) != nil }
 
-    private func waehle(_ word: WordCard) {
+    private func waehle(_ neuer: UUID?) {
         Haptics.tick()
-        withAnimation(.easeInOut(duration: 0.2)) { gewaehlt = word.id }
+        withAnimation(.easeInOut(duration: 0.2)) { ort = neuer }
     }
 
     private func sprich(_ id: UUID, in szene: SceneEntry) {
@@ -294,6 +290,13 @@ enum HeuteAuswahl {
         }
     }
 
+    /// Die Wörter des gewählten Orts. Leer bei „Alle“, bei nur einem Ort und wenn der gewählte keine offenen Wörter mehr hat:
+    /// Dann gilt die ganze Runde.
+    static func teil(_ orte: [HeuteOrt], ort: UUID?) -> [UUID] {
+        guard orte.count > 1, let ort, let gewaehlt = orte.first(where: { $0.id == ort }) else { return [] }
+        return gewaehlt.woerter.map(\.id)
+    }
+
     /// Was zuerst zu sehen ist und wie viele Wörter an den übrigen Orten hängen (0: alle Orte stehen da).
     /// Läge der gezeigte Ort hinter „Weitere Orte“, stehen gleich alle da.
     static func gekuerzt(_ orte: [HeuteOrt], alle: Bool, gezeigt: UUID? = nil) -> (sichtbar: [HeuteOrt], rest: Int) {
@@ -305,31 +308,34 @@ enum HeuteAuswahl {
     }
 }
 
-/// Die Orte der Runde als Tasten: „Im Park“, darunter „3 Wörter“. Immer eine Zeile. Passt sie nicht ganz hinein, läuft sie am rechten Rand weich aus
-/// und lässt sich wischen. So behält das Foto die Höhe.
+/// Die Orte der Runde als Tasten: zuerst „Alle“, dann „Im Park“, darunter „3 Wörter“. Immer eine Zeile. Passt sie nicht ganz
+/// hinein, läuft sie am rechten Rand weich aus und lässt sich wischen. So behält das Foto die Höhe.
 struct HeuteOrte: View {
     let orte: [HeuteOrt]
-    /// Gewähltes Wort; sein Ort trägt den Rahmen.
+    /// Gewählter Ort; `nil` = „Alle“.
     let gewaehlt: UUID?
-    /// Die Zahlen nennen geübte Wörter statt offener.
+    /// Die Zahlen nennen geübte Wörter statt offener. Dann wechseln die Tasten nur das Foto, und „Alle“ entfällt.
     var geuebt = false
     @Binding var alle: Bool
-    let onWahl: (WordCard) -> Void
+    let onWahl: (UUID?) -> Void
 
     /// So breit läuft die Zeile aus; am Ende der Zeile bleibt ebenso viel frei, dort ist dann nichts verdeckt.
     private static let auslauf: CGFloat = 44
 
-    private var aktiverOrt: UUID? {
-        orte.first { ort in ort.woerter.contains { $0.id == gewaehlt } }?.id
-    }
+    private static let alleKennung = "alle"
+
+    private var zusammen: Int { orte.reduce(0) { $0 + $1.woerter.count } }
 
     var body: some View {
-        let teil = HeuteAuswahl.gekuerzt(orte, alle: alle, gezeigt: aktiverOrt)
+        let teil = HeuteAuswahl.gekuerzt(orte, alle: alle, gezeigt: gewaehlt)
         ViewThatFits(in: .horizontal) {
             zeile(teil.sichtbar, rest: teil.rest, luecke: 8, innen: 12, rolle: nil)
                 .padding(.horizontal, Stil.rand)
             // Etwas enger, damit nicht nur der letzte Rand fehlt.
             zeile(teil.sichtbar, rest: teil.rest, luecke: 6, innen: 9, rolle: nil)
+                .padding(.horizontal, Stil.rand)
+            // Kleines iPhone: kleinere Namen, damit „Alle“ und drei Orte ganz dastehen.
+            zeile(teil.sichtbar, rest: teil.rest, luecke: 5, innen: 7, klein: true, rolle: nil)
                 .padding(.horizontal, Stil.rand)
             rollbar(teil.sichtbar, rest: teil.rest)
         }
@@ -346,7 +352,7 @@ struct HeuteOrte: View {
                     .padding(.trailing, Self.auslauf)
             }
             .mask { auslaufend }
-            .onAppear { if let aktiverOrt { rolle.scrollTo(aktiverOrt) } }
+            .onAppear { if let gewaehlt { rolle.scrollTo(gewaehlt) } }
         }
     }
 
@@ -358,29 +364,38 @@ struct HeuteOrte: View {
         }
     }
 
-    private func zeile(_ sichtbar: [HeuteOrt], rest: Int, luecke: CGFloat, innen: CGFloat, rolle: ScrollViewProxy?) -> some View {
+    private func zeile(_ sichtbar: [HeuteOrt], rest: Int, luecke: CGFloat, innen: CGFloat, klein: Bool = false,
+                       rolle: ScrollViewProxy?) -> some View {
         HStack(spacing: luecke) {
+            if !geuebt {
+                taste(T("today.places.all"), zahl: zusammen, aktiv: gewaehlt == nil, innen: innen, klein: klein) {
+                    guard gewaehlt != nil else { return }
+                    onWahl(nil)
+                    if let rolle { withAnimation(.easeInOut(duration: 0.2)) { rolle.scrollTo(Self.alleKennung, anchor: .center) } }
+                }
+                .id(Self.alleKennung)
+            }
             ForEach(sichtbar) { ort in
-                let aktiv: Bool = ort.id == aktiverOrt
-                taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv, innen: innen) {
-                    guard !aktiv, let erstes = ort.woerter.first else { return }
-                    onWahl(erstes)
+                let aktiv: Bool = ort.id == gewaehlt
+                taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv, innen: innen, klein: klein) {
+                    guard !aktiv else { return }
+                    onWahl(ort.id)
                     // Ein angeschnittener Ort rückt ganz ins Bild.
                     if let rolle { withAnimation(.easeInOut(duration: 0.2)) { rolle.scrollTo(ort.id, anchor: .center) } }
                 }
                 .id(ort.id)
             }
             if rest > 0 {
-                taste(T("today.places.more"), zahl: rest, aktiv: false, innen: innen) { alle = true }
+                taste(T("today.places.more"), zahl: rest, aktiv: false, innen: innen, klein: klein) { alle = true }
             }
         }
     }
 
-    private func taste(_ titel: String, zahl: Int, aktiv: Bool, innen: CGFloat, action: @escaping () -> Void) -> some View {
+    private func taste(_ titel: String, zahl: Int, aktiv: Bool, innen: CGFloat, klein: Bool, action: @escaping () -> Void) -> some View {
         let form = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(titel).schrift(.notizStark).foregroundStyle(Stil.tinte).lineLimit(1).fixedSize()
+                Text(titel).schrift(klein ? .kleinStark : .notizStark).foregroundStyle(Stil.tinte).lineLimit(1).fixedSize()
                 Text(TN("scene.words", zahl)).schrift(.klein).foregroundStyle(Stil.leise).lineLimit(1).fixedSize()
             }
             .padding(.horizontal, innen)
@@ -396,8 +411,8 @@ struct HeuteOrte: View {
     }
 }
 
-/// Roter Punkt am gefragten Ding und „Wie heißt das?“ daneben; das Foto steht dahinter (`HeuteFoto`). Wörter ohne Ding im Foto fragt es mit der
-/// Übersetzung.
+/// Roter Punkt am gefragten Ding und daneben ein weißes Schild mit feiner roter Kante, „Wie heißt das?“; das Foto steht dahinter
+/// (`HeuteFoto`). Wörter ohne Ding im Foto fragt es mit der Übersetzung.
 struct HeuteFrage: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     let word: WordCard
@@ -450,10 +465,10 @@ struct HeuteFrage: View {
             pfad.move(to: punkt)
             pfad.addLine(to: Schilder.ansatz(punkt, platz))
         }
-        // Rot auf Rot (Halsband, Apfel) wäre nicht zu sehen: Linie und Punkt haben eine weiße Kontur.
+        // Dieselbe dünne weiße Linie wie an den Wortschildern, mit einem Hauch Schatten für helle Fotos. Nur der Punkt ist rot, mit weißer Kontur.
         ZStack(alignment: .topLeading) {
-            linie.stroke(Color.white, lineWidth: 6)
-            linie.stroke(Stil.fehlt, lineWidth: 3)
+            linie.stroke(Color.black.opacity(0.28), lineWidth: 4)
+            linie.stroke(Color.white, lineWidth: 2.2)
             Circle().fill(Stil.fehlt)
                 .overlay { Circle().strokeBorder(Color.white, lineWidth: 2) }
                 .frame(width: kreis, height: kreis)
@@ -475,15 +490,17 @@ struct HeuteFrage: View {
     }
 
     private func schild(_ text: String, _ platz: CGRect, schrift: CGFloat) -> some View {
-        Button(action: onFrage) {
+        let form = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button(action: onFrage) {
             Text(text)
                 .font(.system(size: schrift, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Stil.schildSchrift)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, FragePlatz.innen)
                 .frame(width: platz.width, height: platz.height)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Stil.fehlt))
+                .background(form.fill(Color.white))
+                .overlay { form.strokeBorder(Stil.fehlt, lineWidth: 1.5) }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -572,12 +589,14 @@ enum FragePlatz {
     }
 }
 
-/// Zustände der Seite für Bildschirmfotos: `-shotHeute eins|wenig|viele|ohneding|rand|nichts|leer`. Ändert nichts am Lernstand und
+/// Zustände der Seite für Bildschirmfotos: `-shotHeute eins|wenig|viele|ort|ohneding|rand|nichts|leer`. Ändert nichts am Lernstand und
 /// wirkt nur in der Entwicklerfassung.
 struct HeuteProbe {
     var szenen: [SceneEntry]
     var stand: Tagesstand
     var vorgabe: UUID?
+    /// Gewählter Ort statt „Alle“.
+    var ort: UUID?
 
     static func lies(_ szenen: [SceneEntry], _ stand: Tagesstand, defaults: UserDefaults = .standard) -> HeuteProbe {
         #if DEBUG
@@ -599,6 +618,10 @@ struct HeuteProbe {
             let weitere: [WordCard] = alle.filter { !schon.contains($0.id) && $0.lage != nil }
             let runde: [WordCard] = stand.runde + weitere
             return HeuteProbe(szenen: szenen, stand: mit(Array(runde.prefix(RundenPlan.maxWoerter)), stand))
+        case "ort":
+            // Der zweite Ort: Foto und Knopf unterscheiden sich sichtbar von „Alle“.
+            let zweiter: HeuteOrt? = HeuteAuswahl.orte(stand.runde, in: szenen).dropFirst().first
+            return HeuteProbe(szenen: szenen, stand: stand, ort: zweiter?.id)
         case "ohneding":
             guard let word = alle.first(where: { $0.lage == nil }) else { return echte }
             return HeuteProbe(szenen: szenen, stand: mit(mitVorn(word, stand), stand), vorgabe: word.id)

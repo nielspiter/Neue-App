@@ -61,6 +61,8 @@ struct RoundView: View {
     var neueWoerter: [UUID] = []
     /// „Noch eine Runde“, obwohl heute schon alles geschafft ist.
     var freiwillig = false
+    /// Nur diese Wörter der Tagesrunde (ein Ort von „Heute“). Die übrigen bleiben für heute offen; gezählt ist die Runde erst mit ihnen.
+    var nur: [UUID] = []
     let onClose: () -> Void
 
     @State private var aufgaben: [Uebung] = []
@@ -68,6 +70,8 @@ struct RoundView: View {
     @State private var wertung = Rundenwertung()
     /// Die Tagesrunde ist gezählt (nur einmal, schon mit der letzten Antwort).
     @State private var abgeschlossen = false
+    /// Es wird nur ein Ort geübt, und andere Wörter der Tagesrunde stehen noch aus.
+    @State private var teilrunde = false
     @State private var extraModus = false
     @State private var extraGemacht = false
     @State private var fertig = false
@@ -86,11 +90,11 @@ struct RoundView: View {
         VStack(spacing: 0) {
             if fertig && schwach {
                 SchwacheRunde(fehler: wertung.fehler, neuSitzend: wertung.neuSitzend.count, richtig: wertung.richtig, gesamt: wertung.bewertet.count,
-                              stand: store.stand(language: target, minuten: minuten), onExtra: extraStarten, onClose: onClose)
+                              stand: store.stand(language: target, minuten: minuten), teil: teilrunde, onExtra: extraStarten, onClose: onClose)
             } else if fertig {
                 RundenAbschluss(
                     szene: abschlussSzene, neuSitzend: wertung.neuSitzend, richtig: wertung.richtig, gesamt: wertung.bewertet.count,
-                    stand: store.stand(language: target, minuten: minuten), einzeln: nurUeben, neu: !neueWoerter.isEmpty,
+                    stand: store.stand(language: target, minuten: minuten), einzeln: nurUeben, neu: !neueWoerter.isEmpty, teil: teilrunde,
                     fehler: extraGemacht ? 0 : wertung.fehler.count, extraGemacht: extraGemacht,
                     onExtra: extraStarten, onClose: onClose
                 )
@@ -196,7 +200,11 @@ struct RoundView: View {
         guard stand.genug else { return }
         var runde = stand.runde
         if !runde.isEmpty {
+            // Gemerkt wird immer die ganze Runde: Nach einem Ort fehlt heute genau der Rest.
             store.beginneRunde(runde.map(\.id), language: target, now: beginn)
+            let eigene: [WordCard] = RundenPlan.teil(runde, nur: nur)
+            teilrunde = eigene.count < runde.count
+            runde = eigene
         } else {
             let vorrang = Reise.vorrang(scenes: szenen, datum: Reise.datum(), now: beginn)
             runde = RundenPlan.auswahl(words, now: beginn, vorrang: vorrang, freiwillig: freiwillig)
@@ -224,7 +232,7 @@ struct RoundView: View {
                 let korrekt: Bool = art == "schwach" ? stelle < 2 : stelle != 2
                 wertung.werte(aufgabe, Antwort(korrekt: korrekt), store: store)
             }
-            store.finishRound(language: target, now: beginn)
+            if !teilrunde { store.finishRound(language: target, now: beginn) }
             abgeschlossen = true
             fertig = true
         } else if let stelle = aufgaben.firstIndex(where: { $0.art.rawValue == art }) {
@@ -259,7 +267,8 @@ struct RoundView: View {
     private func schliesseAb() {
         guard !abgeschlossen else { return }
         abgeschlossen = true
-        store.finishRound(language: target, now: beginn)
+        // Ein einzelner Ort ist noch nicht die Runde des Tages: Ziel und Serie warten auf den Rest.
+        if !teilrunde { store.finishRound(language: target, now: beginn) }
         store.aktualisiere()
         Erinnerung.planen(geuebtHeute: store.roundsToday() > 0)
     }
@@ -306,6 +315,8 @@ struct RundenAbschluss: View {
     let stand: Tagesstand
     let einzeln: Bool
     var neu = false
+    /// Nur ein Ort der Tagesrunde: Der Abschluss nennt, wie viele Wörter heute noch warten.
+    var teil = false
     /// Wörter für den Extra-Block (0 = kein Angebot).
     let fehler: Int
     let extraGemacht: Bool
@@ -358,6 +369,7 @@ struct RundenAbschluss: View {
 
     private var titel: String {
         if einzeln { return T("round.single.title") }
+        if teil { return T("round.part.title") }
         if !stand.fertig { return T("round.done.title") }
         return stand.warten > 0 ? T("today.enough") : T("today.none")
     }
@@ -439,7 +451,9 @@ struct RundenAbschluss: View {
         }
         VStack(alignment: .leading, spacing: 2) {
             if !neuSitzend.isEmpty && gesamt > 0 { absatz(T("round.done.score", richtig, gesamt), .text, Stil.leise) }
-            if !stand.fertig {
+            if teil {
+                if stand.zahl > 0 { absatz(TN("round.part.left", stand.zahl), .text, Stil.leise) }
+            } else if !stand.fertig {
                 absatz(T("round.done.more", stand.gemacht, stand.ziel), .text, Stil.leise)
             } else if stand.morgen > 0 {
                 absatz(TN("today.tomorrow", stand.morgen), .text, Stil.leise)

@@ -127,6 +127,10 @@
 "round.wrong" = "Missing here was";
 "round.again" = "No penalty. Missing again tomorrow.";
 "round.done.title" = "Round done.";
+"round.part.title" = "Part done.";
+"round.part.left" = "%d more words and the round counts.";
+"round.part.left.one" = "%d more word and the round counts.";
+"round.part.left.few" = "%d more words and the round counts.";
 "round.done.score" = "%1$d of %2$d known right away.";
 "round.done.close" = "Done";
 "profile.target" = "Language to learn";
@@ -438,3 +442,7 @@
 "today.practice.tomorrow.one" = "%d word to practise tomorrow.";
 "today.practice.tomorrow.few" = "%d words to practise tomorrow.";
 "today.places.more" = "More places";
+"today.places.all" = "All";
+"today.round.some" = "Practise %d words";
+"today.round.some.one" = "Practise %d word";
+"today.round.some.few" = "Practise %d words";

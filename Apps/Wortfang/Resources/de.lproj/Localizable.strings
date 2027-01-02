@@ -127,6 +127,10 @@
 "round.wrong" = "Hier fehlte";
 "round.again" = "Kein Abzug. Fehlt morgen noch einmal.";
 "round.done.title" = "Runde geschafft.";
+"round.part.title" = "Teil geschafft.";
+"round.part.left" = "Noch %d Wörter, dann zählt die Runde.";
+"round.part.left.one" = "Noch %d Wort, dann zählt die Runde.";
+"round.part.left.few" = "Noch %d Wörter, dann zählt die Runde.";
 "round.done.score" = "%1$d von %2$d auf Anhieb gewusst.";
 "round.done.close" = "Fertig";
 "profile.target" = "Lernsprache";
@@ -438,3 +442,7 @@
 "today.practice.tomorrow.one" = "Morgen ist %d Wort dran.";
 "today.practice.tomorrow.few" = "Morgen sind %d Wörter dran.";
 "today.places.more" = "Weitere Orte";
+"today.places.all" = "Alle";
+"today.round.some" = "%d Wörter üben";
+"today.round.some.one" = "%d Wort üben";
+"today.round.some.few" = "%d Wörter üben";

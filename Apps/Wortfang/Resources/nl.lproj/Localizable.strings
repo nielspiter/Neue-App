@@ -127,6 +127,10 @@
 "round.wrong" = "Hier ontbrak";
 "round.again" = "Geen aftrek. Ontbreekt morgen nog een keer.";
 "round.done.title" = "Ronde gedaan.";
+"round.part.title" = "Deel klaar.";
+"round.part.left" = "Nog %d woorden, dan telt de ronde.";
+"round.part.left.one" = "Nog %d woord, dan telt de ronde.";
+"round.part.left.few" = "Nog %d woorden, dan telt de ronde.";
 "round.done.score" = "%1$d van %2$d in één keer geweten.";
 "round.done.close" = "Klaar";
 "profile.target" = "Leertaal";
@@ -438,3 +442,7 @@
 "today.practice.tomorrow.one" = "Morgen is %d woord aan de beurt.";
 "today.practice.tomorrow.few" = "Morgen zijn %d woorden aan de beurt.";
 "today.places.more" = "Meer plekken";
+"today.places.all" = "Alle";
+"today.round.some" = "%d woorden oefenen";
+"today.round.some.one" = "%d woord oefenen";
+"today.round.some.few" = "%d woorden oefenen";

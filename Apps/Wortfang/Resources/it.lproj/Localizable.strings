@@ -127,6 +127,10 @@
 "round.wrong" = "Qui mancava";
 "round.again" = "Nessuna penalità. Domani mancherà di nuovo.";
 "round.done.title" = "Giro completato.";
+"round.part.title" = "Parte fatta.";
+"round.part.left" = "Ancora %d parole e il giro conta.";
+"round.part.left.one" = "Ancora %d parola e il giro conta.";
+"round.part.left.few" = "Ancora %d parole e il giro conta.";
 "round.done.score" = "%1$d su %2$d al primo colpo.";
 "round.done.close" = "Fatto";
 "profile.target" = "Lingua da imparare";
@@ -438,3 +442,7 @@
 "today.practice.tomorrow.one" = "Domani ti aspetta %d parola.";
 "today.practice.tomorrow.few" = "Domani ti aspettano %d parole.";
 "today.places.more" = "Altri luoghi";
+"today.places.all" = "Tutte";
+"today.round.some" = "Esercitati con %d parole";
+"today.round.some.one" = "Esercitati con %d parola";
+"today.round.some.few" = "Esercitati con %d parole";

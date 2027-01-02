@@ -11,8 +11,10 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     /// Gewähltes Foto; ohne Wahl das erste, in dem heute etwas fehlt.
     @State private var gewaehlt: UUID?
-    /// `true`: freiwillige Runde, wenn heute schon alles geschafft ist.
-    let onRound: (Bool) -> Void
+    /// Neue Gestaltung: gewählter Ort der Runde; `nil` = „Alle“.
+    @State private var ort: UUID?
+    /// `true`: freiwillige Runde, wenn heute schon alles geschafft ist. Dazu die Wörter des gewählten Orts; leer = die ganze Runde.
+    let onRound: (Bool, [UUID]) -> Void
     let onCatch: () -> Void
     let onOpenScene: (SceneEntry) -> Void
 
@@ -29,19 +31,27 @@ struct TodayView: View {
         let probe = HeuteProbe.lies(store.sceneList(language: target), store.stand(language: target, minuten: minuten))
         let stand: Tagesstand = probe.stand
         let geschafft: [GeuebtesFoto] = stand.genug && stand.fertig ? GeuebtesFoto.heute(probe.szenen, tag: store.tag) : []
-        // Die Runde übt alle Orte zusammen, nicht nur das gezeigte Foto: Bei mehreren Orten sagt das der Knopf.
-        let mehrere: Bool = HeuteAuswahl.orte(stand.runde, in: probe.szenen).count > 1
+        // Auswahl und Knopf gehören zusammen: „Alle“ übt die ganze Runde, ein gewählter Ort nur seine Wörter.
+        let orte: [HeuteOrt] = HeuteAuswahl.orte(stand.runde, in: probe.szenen)
+        let mehrere: Bool = orte.count > 1
+        let teil: [UUID] = HeuteAuswahl.teil(orte, ort: ort)
         return GeometryReader { geo in
             HeuteFragen(titel: neuerSatz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, geschafft: geschafft,
-                        vorgabe: probe.vorgabe, platz: geo.size, uhr: geo.safeAreaInsets.top, onRound: { onRound(false) }, onCatch: onCatch,
-                        onOpenScene: onOpenScene) {
-                knopf(stand, alle: mehrere)
+                        vorgabe: probe.vorgabe, ort: $ort, platz: geo.size, uhr: geo.safeAreaInsets.top, onRound: { onRound(false, teil) },
+                        onCatch: onCatch, onOpenScene: onOpenScene) {
+                knopf(stand, alle: mehrere, teil: teil)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if gross { knopf(stand, alle: mehrere).festerFuss() }
+            if gross { knopf(stand, alle: mehrere, teil: teil).festerFuss() }
         }
         .wortGrund()
+        .onAppear { if ort == nil { ort = probe.ort } }
+        // Ort fertig geübt oder ein neuer Tag: Es gilt wieder „Alle“.
+        .onChange(of: orte.map(\.id)) { _, neue in
+            if let ort, !neue.contains(ort) { self.ort = nil }
+        }
+        .onChange(of: store.tag) { _, _ in ort = nil }
     }
 
     /// Sagt, was zu tun ist. „Üben“ statt „wiederholen“: Eine Runde bringt auch ganz neue Wörter.
@@ -232,7 +242,7 @@ struct TodayView: View {
     /// Leeres Schild: Runde. Wort: anhören.
     private func tippe(_ id: UUID, szene: SceneEntry, stand: Tagesstand) {
         if stand.fehlt.contains(id) {
-            onRound(false)
+            onRound(false, [])
             return
         }
         guard let word = szene.words.first(where: { $0.id == id }) else { return }
@@ -403,19 +413,24 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func knopf(_ stand: Tagesstand, alle: Bool = false) -> some View {
+    private func knopf(_ stand: Tagesstand, alle: Bool = false, teil: [UUID] = []) -> some View {
         if !stand.genug {
             Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste())
         } else if stand.fertig {
             // Geschafft ist geschafft: Die weitere Runde ist ein Angebot, kein Auftrag.
             if istNeu {
-                Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortUmrissTaste())
+                Button(T("today.round.again")) { onRound(true, []) }.buttonStyle(WortUmrissTaste())
             } else {
-                Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortRandTaste())
+                Button(T("today.round.again")) { onRound(true, []) }.buttonStyle(WortRandTaste())
             }
         } else {
-            // „Alle 8 Wörter üben“: dieselbe Zahl wie im Satz, zugleich die Summe der Orte.
-            Button(alle ? TN("today.round.all", stand.zahl) : T("today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
+            Button(rundenKnopf(stand, alle: alle, teil: teil)) { onRound(false, teil) }.buttonStyle(WortTaste())
         }
+    }
+
+    /// „Alle 8 Wörter üben“: dieselbe Zahl wie im Satz. Mit einem gewählten Ort „3 Wörter üben“: dieselbe Zahl wie auf seiner Taste.
+    private func rundenKnopf(_ stand: Tagesstand, alle: Bool, teil: [UUID]) -> String {
+        if !teil.isEmpty { return TN("today.round.some", teil.count) }
+        return alle ? TN("today.round.all", stand.zahl) : T("today.round.start")
     }
 }

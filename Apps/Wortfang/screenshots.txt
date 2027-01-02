@@ -30,6 +30,8 @@ light
 02-heute-neu-ein-wort -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute eins
 02-heute-neu-wenig -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute wenig
 02-heute-neu-viele -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute viele
+02-heute-neu-ort -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ort
+02-heute-neu-ort-geschafft -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotOpen teil -shotTask fertig
 02-heute-neu-ohne-ding -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ohneding
 02-heute-neu-rand -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute rand
 02-heute-neu-nichts -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute nichts
@@ -41,6 +43,7 @@ light
 02-heute-neu-ein-wort-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute eins -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-wenig-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute wenig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-viele-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute viele -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-neu-ort-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ort -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-ohne-ding-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ohneding -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-rand-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute rand -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-nichts-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute nichts -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -49,6 +52,7 @@ light
 02-heute-neu-ein-wort-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute eins -app.language pl -AppleLanguages (pl)
 02-heute-neu-wenig-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute wenig -app.language pl -AppleLanguages (pl)
 02-heute-neu-viele-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute viele -app.language pl -AppleLanguages (pl)
+02-heute-neu-ort-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ort -app.language pl -AppleLanguages (pl)
 02-heute-neu-ohne-ding-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ohneding -app.language pl -AppleLanguages (pl)
 02-heute-neu-rand-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute rand -app.language pl -AppleLanguages (pl)
 02-heute-neu-nichts-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute nichts -app.language pl -AppleLanguages (pl)
@@ -58,6 +62,7 @@ dark
 02-heute-neu-ein-wort-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute eins
 02-heute-neu-wenig-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute wenig
 02-heute-neu-viele-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute viele
+02-heute-neu-ort-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ort
 02-heute-neu-ohne-ding-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute ohneding
 02-heute-neu-rand-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute rand
 02-heute-neu-nichts-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute nichts

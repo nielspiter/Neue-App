@@ -9,6 +9,8 @@ struct SchwacheRunde: View {
     let richtig: Int
     let gesamt: Int
     let stand: Tagesstand
+    /// Nur ein Ort der Tagesrunde.
+    var teil = false
     let onExtra: () -> Void
     let onClose: () -> Void
 
@@ -24,7 +26,9 @@ struct SchwacheRunde: View {
                 VStack(alignment: .leading, spacing: 2) {
                     absatz(T("round.done.score", richtig, gesamt))
                     if neuSitzend > 0 { absatz(TN("round.done.known", neuSitzend)) }
-                    if !stand.fertig { absatz(T("round.done.more", stand.gemacht, stand.ziel)) }
+                    if teil {
+                        if stand.zahl > 0 { absatz(TN("round.part.left", stand.zahl)) }
+                    } else if !stand.fertig { absatz(T("round.done.more", stand.gemacht, stand.ziel)) }
                 }
                 .padding(.top, 6)
                 WortKacheln(woerter: fehler, spalten: 3) { word in

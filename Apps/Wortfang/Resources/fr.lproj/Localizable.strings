@@ -127,6 +127,10 @@
 "round.wrong" = "Il manquait";
 "round.again" = "Aucune pénalité. Manquera encore demain.";
 "round.done.title" = "Session terminée.";
+"round.part.title" = "Partie terminée.";
+"round.part.left" = "Encore %d mots pour que la session compte.";
+"round.part.left.one" = "Encore %d mot pour que la session compte.";
+"round.part.left.few" = "Encore %d mots pour que la session compte.";
 "round.done.score" = "%1$d sur %2$d trouvés du premier coup.";
 "round.done.close" = "Terminé";
 "profile.target" = "Langue apprise";
@@ -438,3 +442,7 @@
 "today.practice.tomorrow.one" = "%d mot à travailler demain.";
 "today.practice.tomorrow.few" = "%d mots à travailler demain.";
 "today.places.more" = "Autres lieux";
+"today.places.all" = "Tous";
+"today.round.some" = "Travailler %d mots";
+"today.round.some.one" = "Travailler %d mot";
+"today.round.some.few" = "Travailler %d mots";

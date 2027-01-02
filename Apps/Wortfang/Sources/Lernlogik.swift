@@ -570,6 +570,13 @@ enum RundenPlan {
         return gewaehlt
     }
 
+    /// Nur die Wörter eines Orts aus der Runde, in ihrer Reihenfolge. Ohne Auswahl, oder wenn nichts davon mehr offen ist, die ganze Runde.
+    static func teil(_ runde: [WordCard], nur: [UUID]) -> [WordCard] {
+        let gemeint = Set(nur)
+        let eigene: [WordCard] = runde.filter { gemeint.contains($0.id) }
+        return eigene.isEmpty ? runde : eigene
+    }
+
     /// Schon einmal geübte Wörter, die jetzt wieder dran sind (jedes Wort einmal).
     static func faellige(_ words: [WordCard], now: Date) -> [WordCard] {
         einmalig(words.filter { $0.wiederholbar && !$0.isNew && $0.due <= now })

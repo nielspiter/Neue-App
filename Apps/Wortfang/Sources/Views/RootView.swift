@@ -31,6 +31,8 @@ struct RootView: View {
         let id = UUID()
         let freiwillig: Bool
         var neueWoerter: [UUID] = []
+        /// Nur die Wörter eines Orts von „Heute“; leer = die ganze Runde.
+        var nur: [UUID] = []
     }
 
     private var plaetze: [Platz] {
@@ -50,7 +52,7 @@ struct RootView: View {
                 case "scenes": ScenesView(onCatch: { showScan = true })
                 case "words": WordsView(onRound: { runde = RundenStart(freiwillig: false) }, onCatch: { showScan = true })
                 case "me": ProfileView()
-                default: TodayView(onRound: { runde = RundenStart(freiwillig: $0) }, onCatch: { showScan = true },
+                default: TodayView(onRound: { runde = RundenStart(freiwillig: $0, nur: $1) }, onCatch: { showScan = true },
                                    onOpenScene: { openScene = $0 })
                 }
             }
@@ -78,7 +80,7 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: $runde) { start in
-            RoundView(neueWoerter: start.neueWoerter, freiwillig: start.freiwillig, onClose: { runde = nil })
+            RoundView(neueWoerter: start.neueWoerter, freiwillig: start.freiwillig, nur: start.nur, onClose: { runde = nil })
         }
         .sheet(item: $openScene) { scene in
             NavigationStack { SceneDetailView(sceneID: scene.id, onFertig: { openScene = nil }) }
@@ -216,7 +218,7 @@ struct RootView: View {
             .accessibilityHidden(true)
     }
 
-    /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene|starter|sub`) Beispieldaten.
+    /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|teil|scene|starter|sub`) Beispieldaten.
     private func prepare() {
         store.hauptbereichOffen()
         startpaket(Lernsprache.code)
@@ -233,6 +235,12 @@ struct RootView: View {
         #endif
         switch defaults.string(forKey: "shotOpen") {
         case "round": runde = RundenStart(freiwillig: false)
+        #if DEBUG
+        case "teil":
+            let stand: Tagesstand = store.stand(language: Lernsprache.code, minuten: DemoDaten.minuten)
+            let orte: [HeuteOrt] = HeuteAuswahl.orte(stand.runde, in: store.sceneList(language: Lernsprache.code))
+            runde = RundenStart(freiwillig: false, nur: orte.first?.woerter.map(\.id) ?? [])
+        #endif
         case "scene": openScene = store.sceneList(language: Lernsprache.code).first
         case "starter": openScene = store.sceneList(language: Lernsprache.code).first { $0.isStarter }
         case "sub": core.isPaywallPresented = true

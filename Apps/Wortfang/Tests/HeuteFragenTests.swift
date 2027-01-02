@@ -50,19 +50,63 @@ final class HeuteFragenTests: XCTestCase {
         XCTAssertEqual(HeuteAuswahl.gekuerzt(alle, alle: false, gezeigt: szenen[5].id).sichtbar.count, 6)
     }
 
-    /// Wie im Entwurf: rechts unter dem Halsband, neben Gesicht und Anhänger.
-    /// Die Dauer folgt der Wortzahl, der Knopf sagt „alle“, die Orte stehen in einer Zeile.
+    /// Die Dauer folgt der Wortzahl, der Knopf nennt die Auswahl, die Orte stehen in einer Zeile.
     func testRoundSaysWhatItPractises() throws {
         XCTAssertEqual([1, 3, 8, 12].map { Tagesziel.minuten(woerter: $0) }, [1, 2, 5, 8])
         XCTAssertTrue(TN("today.round.all", 8).contains("8"), "der Knopf nennt dieselbe Zahl wie der Satz")
         let ordner = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
         let heute = try String(contentsOf: ordner.appendingPathComponent("TodayView.swift"), encoding: .utf8)
-        XCTAssertTrue(heute.contains("HeuteAuswahl.orte(stand.runde, in: probe.szenen).count > 1"))
+        XCTAssertTrue(heute.contains("HeuteAuswahl.teil(orte, ort: ort)"))
+        XCTAssertTrue(TN("today.round.some", 3).contains("3"))
+        XCTAssertNotEqual(TN("today.round.some", 3), TN("today.round.all", 3), "ein Ort heißt nicht „alle“")
         let fragen = try String(contentsOf: ordner.appendingPathComponent("HeuteFragen.swift"), encoding: .utf8)
         XCTAssertTrue(fragen.contains("ScrollView(.horizontal, showsIndicators: false)"))
         XCTAssertFalse(fragen.contains("FlowLayout("), "eine zweite Zeile nähme dem Foto Höhe")
     }
 
+    /// „Alle“ übt die ganze Runde, ein Ort nur seine Wörter; ein Ort ohne offene Wörter fällt auf „Alle“ zurück.
+    func testChosenPlaceDecidesTheRound() {
+        let park = ort("Park", [wort("naso", x: 0.5, y: 0.5), wort("erba", x: 0.2, y: 0.8)])
+        let markt = ort("Markt", [wort("mela", x: 0.5, y: 0.5)])
+        let runde: [WordCard] = [park.words[1], markt.words[0], park.words[0]]
+        let orte = HeuteAuswahl.orte(runde, in: [park, markt])
+        XCTAssertEqual(HeuteAuswahl.teil(orte, ort: nil), [])
+        XCTAssertEqual(HeuteAuswahl.teil(orte, ort: park.id), [park.words[1].id, park.words[0].id])
+        XCTAssertEqual(HeuteAuswahl.teil(orte, ort: UUID()), [])
+        XCTAssertEqual(HeuteAuswahl.teil(Array(orte.prefix(1)), ort: park.id), [], "ein einziger Ort ist die ganze Runde")
+        XCTAssertEqual(RundenPlan.teil(runde, nur: [markt.words[0].id]).map(\.lemma), ["mela"])
+        XCTAssertEqual(RundenPlan.teil(runde, nur: []).count, 3)
+        XCTAssertEqual(RundenPlan.teil(runde, nur: [UUID()]).count, 3)
+    }
+
+    /// Nach einem Ort fehlt heute genau der Rest; geschafft und gezählt ist der Tag erst mit dem letzten Ort.
+    func testOnePlaceLeavesTheRestForToday() {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: ordner) }
+        let store = WortSpeicher(folder: ordner)
+        let jetzt = Date()
+        store.addScene(title: "Park", language: "it", words: (0..<3).map { wort("p\($0)", x: 0.5, y: 0.5) }, image: nil, now: jetzt)
+        store.addScene(title: "Markt", language: "it", words: (0..<5).map { wort("m\($0)", x: 0.5, y: 0.5) }, image: nil, now: jetzt)
+        let runde = store.stand(language: "it", minuten: 5, now: jetzt).runde
+        XCTAssertEqual(runde.count, 8)
+        let orte = HeuteAuswahl.orte(runde, in: store.sceneList(language: "it"))
+        let teil = RundenPlan.teil(runde, nur: HeuteAuswahl.teil(orte, ort: orte.first?.id))
+        XCTAssertLessThan(teil.count, 8)
+        store.beginneRunde(runde.map(\.id), language: "it", now: jetzt)
+        for word in teil { store.answer(word.id, correct: true, now: jetzt) }
+        let danach = store.stand(language: "it", minuten: 5, now: jetzt)
+        XCTAssertFalse(danach.fertig)
+        XCTAssertEqual(danach.zahl, 8 - teil.count)
+        XCTAssertTrue(danach.fehlt.isDisjoint(with: Set(teil.map(\.id))))
+        XCTAssertEqual(store.roundsToday(language: "it", now: jetzt), 0)
+        store.beginneRunde(danach.runde.map(\.id), language: "it", now: jetzt)
+        for word in danach.runde { store.answer(word.id, correct: true, now: jetzt) }
+        store.finishRound(language: "it", now: jetzt)
+        XCTAssertTrue(store.stand(language: "it", minuten: 5, now: jetzt).fertig)
+        XCTAssertEqual(store.roundsToday(language: "it", now: jetzt), 1)
+    }
+
+    /// Wie im Entwurf: rechts unter dem Halsband, neben Gesicht und Anhänger.
     func testQuestionStandsBelowTheCollar() throws {
         let rahmen = CGSize(width: 420, height: 533)
         let feld = Bildfeld.feld(bild: CGSize(width: 716, height: 884), rahmen: rahmen, mitte: CGPoint(x: 0.56, y: 0.349))
@@ -225,6 +269,7 @@ final class HeuteFragenTests: XCTestCase {
     func testTextsExist() {
         XCTAssertNotEqual(T("today.question"), "today.question")
         XCTAssertNotEqual(T("today.places.more"), "today.places.more")
+        XCTAssertNotEqual(T("today.places.all"), "today.places.all")
         XCTAssertTrue(T("today.question.word", "morgen").contains("morgen"))
     }
 

@@ -127,6 +127,10 @@
 "round.wrong" = "Tu brakowało";
 "round.again" = "Bez kary. Jutro znów zabraknie.";
 "round.done.title" = "Runda zaliczona.";
+"round.part.title" = "Część zrobiona.";
+"round.part.left" = "Jeszcze %d słów i runda się liczy.";
+"round.part.left.one" = "Jeszcze %d słowo i runda się liczy.";
+"round.part.left.few" = "Jeszcze %d słowa i runda się liczy.";
 "round.done.score" = "Od razu dobrze: %1$d z %2$d.";
 "round.done.close" = "Gotowe";
 "profile.target" = "Język do nauki";
@@ -438,3 +442,7 @@
 "today.practice.tomorrow.one" = "Jutro czeka %d słowo.";
 "today.practice.tomorrow.few" = "Jutro czekają %d słowa.";
 "today.places.more" = "Inne miejsca";
+"today.places.all" = "Wszystkie";
+"today.round.some" = "Przećwicz %d słów";
+"today.round.some.one" = "Przećwicz %d słowo";
+"today.round.some.few" = "Przećwicz %d słowa";
