@@ -2,8 +2,8 @@ import PhotoCore
 import SwiftUI
 import UIKit
 
-// „Heute“ in der neuen Gestaltung: eine Aussage, darunter die Kombi groß, rechts in einem festen Raster
-// Name und „Tauschen“. Ist die Kombi getragen, steht dort statt „Tauschen“, wie oft das Teil schon dran war. Kein Faden über der Kleidung:
+// „Heute“ in der neuen Gestaltung: eine Aussage, darunter die Kombi groß, rechts an einer Kante auf Höhe jedes Teils
+// Name und „Tauschen“, mit einem feinen Strich bis zum Rand des Teils. Ist die Kombi getragen, steht dort statt „Tauschen“, wie oft das Teil schon dran war. Kein Faden über der Kleidung:
 // Genäht wird erst, was getragen ist (`WornView`).
 // Schrift und Platz der Namen werden gemessen, nicht geschätzt: Kein Wort bricht mittendrin, kein Name liegt auf einem anderen.
 
@@ -112,7 +112,8 @@ struct NameFit {
 
     static let margin: CGFloat = 1.06
 
-    init(_ items: [StageName], swap: String, width: CGFloat, typeSize: DynamicTypeSize) {
+    /// `slot`: Beschriftung des freien Platzes für Schuhe, falls er gezeigt wird.
+    init(_ items: [StageName], swap: String, slot: String? = nil, width: CGFloat, typeSize: DynamicTypeSize) {
         isCompact = items.count > 3
         let most: CGFloat = width * 0.36
         let styles: [UIFont.TextStyle] = isCompact ? [.subheadline, .footnote] : [.body, .subheadline, .footnote]
@@ -133,7 +134,7 @@ struct NameFit {
             need = most
         }
         var quiet: UIFont = Self.font(side, .regular, typeSize)
-        let swapWide: CGFloat = Self.widest([swap], quiet) + Self.iconRoom(quiet) + 2 * Self.pad(quiet)
+        let swapWide: CGFloat = Self.widest([swap] + [slot].compactMap { $0 }, quiet) + Self.iconRoom(quiet) + 2 * Self.pad(quiet)
         let quietNeed: CGFloat = max(swapWide, Self.widest(notes, quiet)) * Self.margin
         if quietNeed > most { quiet = .systemFont(ofSize: quiet.pointSize * most / quietNeed) }
         name = big
@@ -188,10 +189,17 @@ struct NameFit {
     /// Luft zwischen zwei Namen.
     var gap: CGFloat { isCompact ? 6 : 12 }
 
+    /// Höhe des freien Platzes „Schuhe dazu“ samt Rand; nie kleiner als eine Fingerkuppe.
+    func slotHeight(_ text: String, width: CGFloat) -> CGFloat {
+        let room: CGFloat = width - Self.iconRoom(small) - 2 * Self.pad(small)
+        return max(Self.high(text, small, width: max(room, 1)) + 14, 44)
+    }
+
     /// So hoch muss die Fläche mindestens sein, damit alle Namen untereinander passen.
-    func least(_ items: [StageName]) -> CGFloat {
+    func least(_ items: [StageName], slot: String? = nil) -> CGFloat {
         let blocks: CGFloat = items.reduce(0) { $0 + height($1, width: column) }
-        return blocks + gap * CGFloat(max(items.count - 1, 0))
+        let free: CGFloat = slot.map { slotHeight($0, width: column) + gap } ?? 0
+        return blocks + gap * CGFloat(max(items.count - 1, 0)) + free
     }
 }
 
@@ -215,10 +223,12 @@ struct CalmPlan {
     let labelWidth: CGFloat
     let heights: [CGFloat]
     let tops: [CGFloat]
+    /// Freier Platz für Schuhe am unteren Ende der Figur; `nil`, wenn keiner gezeigt wird.
+    let slot: CGRect?
 
     static func tall(_ kinds: [GarmentCategory], hem: CGFloat) -> CGFloat { hem + (kinds.contains(.shoes) ? 100 : 2) }
 
-    init(_ items: [StageName], hem: CGFloat, size: CGSize, fit: NameFit) {
+    init(_ items: [StageName], hem: CGFloat, size: CGSize, fit: NameFit, slot text: String? = nil) {
         let kinds: [GarmentCategory] = items.map(\.kind)
         let byHeight: CGFloat = (size.height - 2) / Self.tall(kinds, hem: hem)
         let room: CGFloat = size.width - Self.left - Self.gap - Self.right - fit.column
@@ -236,8 +246,18 @@ struct CalmPlan {
         let labelWidth: CGFloat = max(size.width - labelX - Self.right, 60)
         let heights: [CGFloat] = items.map { fit.height($0, width: labelWidth) }
         let figure: CGFloat = min(Self.tall(kinds, hem: hem) * scale, size.height)
-        let tops: [CGFloat] = Self.raster(heights, figure: figure, gap: fit.gap)
-            ?? Self.places(kinds, hem: hem, scale: scale, heights: heights, gap: fit.gap, limit: size.height)
+        var limit: CGFloat = size.height
+        var slot: CGRect?
+        if let text {
+            let high: CGFloat = fit.slotHeight(text, width: labelWidth)
+            slot = CGRect(x: labelX, y: max(figure - high, 0), width: labelWidth, height: high)
+            limit = max(figure - high, 0) - fit.gap
+        }
+        let tops: [CGFloat] = Self.places(kinds, hem: hem, scale: scale, heights: heights, gap: fit.gap, limit: limit)
+        // Brauchen die Namen mehr Platz, rückt der freie Platz unter den letzten.
+        if let place = slot, let last = tops.last, let high = heights.last {
+            slot = place.offsetBy(dx: 0, dy: max(last + high + fit.gap - place.minY, 0))
+        }
 
         self.kinds = kinds
         self.hem = hem
@@ -247,23 +267,16 @@ struct CalmPlan {
         self.labelWidth = labelWidth
         self.heights = heights
         self.tops = tops
+        self.slot = slot
     }
 
-    /// Festes Raster: Die Höhe der Figur wird gleichmäßig geteilt, alle Namen stehen in gleichem Abstand. `nil`, wenn ein Feld zu niedrig ist.
-    static func raster(_ heights: [CGFloat], figure: CGFloat, gap: CGFloat) -> [CGFloat]? {
-        guard let most = heights.max() else { return [] }
-        let field: CGFloat = figure / CGFloat(heights.count)
-        guard field >= most + gap else { return nil }
-        return heights.indices.map { CGFloat($0) * field + (field - most) / 2 }
-    }
-
-    /// Zu eng für das Raster: jeder Name auf Höhe seines Teils, in fester Reihenfolge, alle über `limit`.
+    /// Jeder Name steht mittig neben dem sichtbaren Stück seines Teils, in fester Reihenfolge, keiner über einem anderen, alle über `limit`.
     private static func places(_ kinds: [GarmentCategory], hem: CGFloat, scale: CGFloat, heights: [CGFloat],
                                gap: CGFloat, limit: CGFloat) -> [CGFloat] {
         var tops: [CGFloat] = []
         var free: CGFloat = 0
-        for (index, kind) in kinds.enumerated() {
-            let top: CGFloat = max(wanted(kind, hem: hem) * scale, free)
+        for index in kinds.indices {
+            let top: CGFloat = max(middle(index, of: kinds, hem: hem) * scale - heights[index] / 2, free)
             tops.append(top)
             free = top + heights[index] + gap
         }
@@ -282,16 +295,37 @@ struct CalmPlan {
         return tops
     }
 
-    private static func wanted(_ kind: GarmentCategory, hem: CGFloat) -> CGFloat {
-        switch kind {
-        case .outerwear: return 0
-        case .top: return 62
-        case .dress: return 110
-        case .bottom: return min(306, hem - 130)
-        case .shoes: return hem + 4
-        case .bag: return 300
-        case .accessory: return 420
+    /// Mitte dessen, was von einem Teil zu sehen ist, im Maß der Figur (207 × 612).
+    static func middle(_ index: Int, of kinds: [GarmentCategory], hem: CGFloat) -> CGFloat {
+        let hasCoat: Bool = kinds.contains(.outerwear)
+        switch kinds[index] {
+        case .outerwear: return 60
+        case .top:
+            if hasCoat { return 160 }
+            guard kinds.filter({ $0 == .top }).count > 1 else { return 117 }
+            return index == kinds.firstIndex(of: .top) ? 75 : 165
+        case .dress: return hasCoat ? hem * 0.6 : hem * 0.45
+        // Oben verdeckt das Oberteil den Bund.
+        case .bottom: return (234 + hem) / 2
+        case .shoes: return hem + 40
+        case .bag: return 340
+        case .accessory: return 460
         }
+    }
+
+    /// Feiner Strich vom Namen zu seinem Teil. Er beginnt hinter dem Teil, darum endet er sichtbar genau an dessen Rand. `nil` bei Tasche und
+    /// Zubehör (ihr Bild steht beim Namen) und bei Lagen, deren Rand von einem anderen Teil verdeckt ist.
+    func tie(_ index: Int, nameLine: CGFloat) -> (from: CGPoint, to: CGPoint)? {
+        let kind: GarmentCategory = kinds[index]
+        let isCovered: Bool = kinds.contains(.outerwear) && (kind == .top || kind == .dress)
+        let isDouble: Bool = kinds.filter { $0 == kind }.count > 1
+        guard !isCovered, !isDouble, let frame = StagePlan.frame(kind, among: kinds, hem: hem) else { return nil }
+        let high: CGFloat = kind == .bottom ? 245 : kind == .shoes ? frame.minY + 8 : frame.minY + 24
+        let low: CGFloat = kind == .bottom || kind == .dress ? hem - 24 : kind == .shoes ? frame.minY + 44 : frame.maxY - 24
+        let y: CGFloat = tops[index] + nameLine / 2
+        let end: CGFloat = min(max(y, high * scale), max(low, high) * scale)
+        let start = CGPoint(x: x + (frame.minX + frame.width * 0.7) * scale, y: end)
+        return (start, CGPoint(x: labelX - 5, y: y))
     }
 }
 
@@ -305,7 +339,15 @@ struct CalmStage: View {
     let owned: [GarmentCategory: Int]
     /// Heute schon getragen: nichts mehr zu tauschen.
     var isWorn = false
+    /// Der Kombi fehlen Schuhe: ein leiser freier Platz unten neben der Figur.
+    var onShoes: (() -> Void)?
     let onTap: (Garment) -> Void
+
+    /// „Schuhe dazu“, solange keine dabei sind und die Kombi nicht schon getragen ist.
+    static func slot(_ pieces: [Garment], isWorn: Bool) -> String? {
+        let hasShoes: Bool = pieces.contains { $0.category == .shoes }
+        return hasShoes || isWorn || pieces.isEmpty ? nil : T("today.add.shoes")
+    }
 
     static func shown(_ pieces: [Garment]) -> [Garment] {
         Array(BodyOrder.sorted(pieces) { $0.category }.prefix(StagePlan.maxPieces))
@@ -314,8 +356,9 @@ struct CalmStage: View {
     /// Höhe, unter der die Namen dieser Kombi nicht mehr alle Platz hätten.
     static func least(_ pieces: [Garment], owned: [GarmentCategory: Int], width: CGFloat, typeSize: DynamicTypeSize) -> CGFloat {
         let items: [StageName] = shown(pieces).map { StageName($0, owned: owned) }
-        let fit = NameFit(items, swap: T("today.swap"), width: width, typeSize: typeSize)
-        return max(fit.least(items), CalmPlan.least)
+        let free: String? = slot(pieces, isWorn: false)
+        let fit = NameFit(items, swap: T("today.swap"), slot: free, width: width, typeSize: typeSize)
+        return max(fit.least(items, slot: free), CalmPlan.least)
     }
 
     var body: some View {
@@ -323,11 +366,13 @@ struct CalmStage: View {
         let ids: [UUID] = items.map(\.uid)
         GeometryReader { geo in
             let names: [StageName] = items.map { StageName($0, owned: owned, isWorn: isWorn) }
-            let fit = NameFit(names, swap: T("today.swap"), width: geo.size.width, typeSize: typeSize)
+            let free: String? = onShoes == nil ? nil : Self.slot(pieces, isWorn: isWorn)
+            let fit = NameFit(names, swap: T("today.swap"), slot: free, width: geo.size.width, typeSize: typeSize)
             let worn: [FigurePiece] = items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) }
-            let plan = CalmPlan(names, hem: StagePlan.hemLine(of: worn), size: geo.size, fit: fit)
+            let plan = CalmPlan(names, hem: StagePlan.hemLine(of: worn), size: geo.size, fit: fit, slot: free)
             ZStack(alignment: .topLeading) {
                 Color.clear
+                ties(items, plan: plan, nameLine: fit.name.lineHeight).zIndex(0.5)
                 figures(items, plan: plan)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
                     CalmName(garment: garment, item: names[index], fit: fit) { onTap(garment) }
@@ -335,9 +380,29 @@ struct CalmStage: View {
                         .offset(x: plan.labelX, y: plan.tops[index])
                         .zIndex(30)
                 }
+                if let free, let place = plan.slot, let onShoes {
+                    ShoeSlot(text: free, fit: fit, height: place.height, action: onShoes)
+                        .frame(width: place.width, alignment: .leading)
+                        .offset(x: place.minX, y: place.minY)
+                        .zIndex(30)
+                }
             }
             .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: ids)
         }
+    }
+
+    /// Die feinen Striche liegen hinter der Kleidung.
+    private func ties(_ items: [Garment], plan: CalmPlan, nameLine: CGFloat) -> some View {
+        Path { path in
+            for index in items.indices {
+                guard let tie = plan.tie(index, nameLine: nameLine) else { continue }
+                path.move(to: tie.from)
+                path.addLine(to: tie.to)
+            }
+        }
+        .stroke(Tone.muted.opacity(0.7), style: StrokeStyle(lineWidth: 1, lineCap: .round))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func figures(_ items: [Garment], plan: CalmPlan) -> some View {
@@ -416,6 +481,32 @@ struct CalmName: View {
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
         .contentShape(Rectangle())
+    }
+}
+
+/// Freier Platz, wo die Schuhe ständen: gestrichelter Rand statt Fläche, damit er leiser ist als „Tauschen“.
+struct ShoeSlot: View {
+    let text: String
+    let fit: NameFit
+    let height: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: "plus").font(.system(size: fit.small.pointSize * 0.87, weight: .medium)).accessibilityHidden(true)
+                Text(text).font(Font(fit.small)).multilineTextAlignment(.leading).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(Tone.ink)
+            .padding(.horizontal, NameFit.pad(fit.small))
+            .frame(height: height)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(Tone.muted, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -71,10 +71,11 @@ final class LookVariantTests: XCTestCase {
     }
 
     private func checkCalm(_ items: [StageName], area: CGSize, typeSize: DynamicTypeSize, hem: CGFloat) {
-        let fit = NameFit(items, swap: "Tauschen", width: area.width, typeSize: typeSize)
-        let least: CGFloat = max(fit.least(items), CalmPlan.least)
+        let slot: String? = items.contains { $0.kind == .shoes } ? nil : "Ajouter des chaussures"
+        let fit = NameFit(items, swap: "Tauschen", slot: slot, width: area.width, typeSize: typeSize)
+        let least: CGFloat = max(fit.least(items, slot: slot), CalmPlan.least)
         let size = CGSize(width: area.width, height: max(area.height, least))
-        let plan = CalmPlan(items, hem: hem, size: size, fit: fit)
+        let plan = CalmPlan(items, hem: hem, size: size, fit: fit, slot: slot)
         let note: String = "\(items.map(\.kind.rawValue)) \(area) \(typeSize) \(hem)"
         XCTAssertLessThanOrEqual(NameFit.widest(items.map(\.name), fit.name), plan.labelWidth, note)
         for (index, kind) in plan.kinds.enumerated() {
@@ -98,25 +99,65 @@ final class LookVariantTests: XCTestCase {
             free = plan.tops[index] + plan.heights[index]
         }
         XCTAssertLessThanOrEqual(free, size.height + 0.01, note)
+        XCTAssertEqual(plan.slot == nil, slot == nil, note)
+        if let place = plan.slot {
+            XCTAssertGreaterThanOrEqual(place.minY, free - 0.01, note)
+            XCTAssertLessThanOrEqual(place.maxY, size.height + 0.01, note)
+            XCTAssertGreaterThanOrEqual(place.height, 44, note)
+        }
     }
 
-    /// Namen stehen in einem festen Raster: eine gemeinsame linke Kante, gleiche Abstände, auch wenn ein Name zwei Zeilen braucht.
-    func testNamesStandInAFixedRaster() {
+    /// Namen stehen an einer gemeinsamen linken Kante, jeder mittig neben seinem Teil; der Strich führt von ihm zu genau diesem Teil.
+    func testNamesStandBesideTheirPiece() throws {
         let items: [StageName] = [StageName(kind: .top, name: "Hellblaues Hemd"), StageName(kind: .bottom, name: "Dunkle Jeans"),
                                   StageName(kind: .shoes, name: "Braune Lederschuhe", only: "deine einzigen Schuhe")]
         for size in [CGSize(width: 420, height: 566), CGSize(width: 375, height: 400)] {
             for count in [2, 3] {
                 let some: [StageName] = Array(items.prefix(count))
-                let fit = NameFit(some, swap: "Tauschen", width: size.width, typeSize: .large)
-                let plan = CalmPlan(some, hem: 503, size: size, fit: fit)
+                let slot: String? = count == 2 ? "Schuhe dazu" : nil
+                let fit = NameFit(some, swap: "Tauschen", slot: slot, width: size.width, typeSize: .large)
+                let plan = CalmPlan(some, hem: 503, size: size, fit: fit, slot: slot)
                 XCTAssertGreaterThan(plan.x, CalmPlan.left)
                 XCTAssertEqual(plan.labelX - (plan.x + 207 * plan.scale), CalmPlan.gap, accuracy: 0.01)
-                let figure: CGFloat = CalmPlan.tall(plan.kinds, hem: 503) * plan.scale
-                XCTAssertEqual(plan.tops[1] - plan.tops[0], figure / CGFloat(count), accuracy: 0.5, "\(size) \(count)")
+                let note = "\(size) \(count)"
+                for index in [0, 1] {
+                    let middle: CGFloat = CalmPlan.middle(index, of: plan.kinds, hem: 503) * plan.scale
+                    XCTAssertEqual(plan.tops[index] + plan.heights[index] / 2, middle, accuracy: 24, note)
+                }
+                for index in some.indices {
+                    let tie = try XCTUnwrap(plan.tie(index, nameLine: fit.name.lineHeight), note)
+                    let frame = try XCTUnwrap(StagePlan.frame(plan.kinds[index], among: plan.kinds, hem: 503), note).scaled(plan.scale).offsetBy(dx: plan.x, dy: 0)
+                    XCTAssertTrue(frame.contains(tie.from), note)
+                    XCTAssertEqual(tie.to.x, plan.labelX - 5, accuracy: 0.01, note)
+                    XCTAssertEqual(tie.to.y, plan.tops[index] + fit.name.lineHeight / 2, accuracy: 0.01, note)
+                }
             }
         }
-        XCTAssertEqual(CalmPlan.raster([80, 60], figure: 400, gap: 12), [60, 260])
-        XCTAssertNil(CalmPlan.raster([80, 60], figure: 180, gap: 12), "zu eng")
+    }
+
+    /// Ohne Strich: Tasche und Zubehör (ihr Bild steht beim Namen) und was unter einem Mantel liegt.
+    func testNoTieWhereItWouldPointToAnotherPiece() {
+        let items: [StageName] = [StageName(kind: .outerwear, name: "Mantel"), StageName(kind: .top, name: "Hemd"),
+                                  StageName(kind: .bottom, name: "Jeans"), StageName(kind: .bag, name: "Tasche")]
+        let fit = NameFit(items, swap: "Tauschen", width: 420, typeSize: .large)
+        let plan = CalmPlan(items, hem: 503, size: CGSize(width: 420, height: 566), fit: fit)
+        XCTAssertEqual(items.indices.map { plan.tie($0, nameLine: 20) != nil }, [true, false, true, false])
+    }
+
+    /// Der freie Platz für Schuhe steht nur, solange welche fehlen und die Kombi nicht getragen ist. Er macht die Figur nicht kleiner.
+    func testShoeSlotOnlyWithoutShoes() {
+        let shirt = Garment(name: "Hemd", category: .top, colorName: "", colorHex: "#A4B9DA")
+        let shoes = Garment(name: "Schuhe", category: .shoes, colorName: "", colorHex: "#70452A")
+        XCTAssertEqual(CalmStage.slot([shirt], isWorn: false), T("today.add.shoes"))
+        XCTAssertNil(CalmStage.slot([shirt], isWorn: true))
+        XCTAssertNil(CalmStage.slot([shirt, shoes], isWorn: false))
+        XCTAssertNil(CalmStage.slot([], isWorn: false))
+        let items: [StageName] = [StageName(kind: .top, name: "Hellblaues Hemd"), StageName(kind: .bottom, name: "Dunkle Jeans")]
+        for size in [CGSize(width: 420, height: 566), CGSize(width: 375, height: 400)] {
+            let plain = CalmPlan(items, hem: 503, size: size, fit: NameFit(items, swap: "Tauschen", width: size.width, typeSize: .large))
+            let fit = NameFit(items, swap: "Tauschen", slot: "Schuhe dazu", width: size.width, typeSize: .large)
+            XCTAssertEqual(CalmPlan(items, hem: 503, size: size, fit: fit, slot: "Schuhe dazu").scale, plain.scale, accuracy: 0.001)
+        }
     }
 
     /// Getragen: „Tauschen“ weicht der Zahl, wie oft das Teil schon dran war.

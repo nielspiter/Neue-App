@@ -553,7 +553,7 @@ struct TodayView: View {
     private var calmStage: some View {
         TabView(selection: $page) {
             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
-                CalmStage(pieces: pieces(item), owned: owned, isWorn: wornEvent(item) != nil) { sheet = .swap($0.uid) }
+                CalmStage(pieces: pieces(item), owned: owned, isWorn: wornEvent(item) != nil, onShoes: { addShoes(to: item) }) { sheet = .swap($0.uid) }
                     .tag(index)
             }
         }
@@ -659,8 +659,21 @@ struct TodayView: View {
         }
     }
 
+    @ViewBuilder
     private func calmGap(_ item: OutfitSuggestion) -> some View {
-        gapButton(item).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        // „Schuhe dazu“ steht schon neben der Figur; nur in der größten Schrift gibt es diesen Platz nicht.
+        if big || gap(item) != .addShoes {
+            gapButton(item).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+    }
+
+    /// Aus dem Schrank, wenn dort passende liegen; sonst ein Foto von neuen.
+    private func addShoes(to item: OutfitSuggestion) {
+        if OutfitPlanner.adding(.shoes, to: item, from: garments.map(\.piece), occasion: occasion, weather: weather) != nil {
+            add(.shoes, to: item)
+        } else {
+            start(.addPiece)
+        }
     }
 
     /// Die gezeigte Kombi ist heute schon eingetragen.
