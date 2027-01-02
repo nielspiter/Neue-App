@@ -1,1 +1,58 @@
-[{"app": "GainPlate", "zweig": "claude/pruef2-gainplate", "fotos": false, "tests": "ja", "namen": ""}]
+[
+ {
+  "app": "Wegbuch",
+  "zweig": "claude/pruef2-wegbuch",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu,03-wache-neu-dunkel,03-wache-neu-ein-preis"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "07-wert-neu,07-wert-neu-gefallen,07-wert-neu-pl,07-wert-neu-dunkel"
+ },
+ {
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"
+ },
+ {
+  "app": "Briefklar",
+  "zweig": "claude/pruef2-briefklar",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,29n-sicher-vorbei-start-neu,15n-sicher-vorbei-start-neu-pl"
+ },
+ {
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "n2-neu-gefahr,n7-neu-ergebnis,n9-neu-pl-gefahr"
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-am-tisch-leer-neu,02-am-tisch-neu,08-am-tisch-neu-dunkel"
+ },
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-pruefen-neu-sonder,02n-pruefen-neu-gleich,02n-pruefen-neu,p2n-pruefen-neu-polnisch-sonder"
+ }
+]
