@@ -201,7 +201,7 @@ final class LookVariantTests: XCTestCase {
     /// „Schmaler“ ist so gut zu sehen wie „breiter“: kräftige Schraffur, der Strich endet außen an ihr. Eine Überschrift wird daraus nie.
     func testNarrowerIsAsReadableAsWiderButNeverTheTitle() {
         XCTAssertGreaterThan(BoldHomeMath.hatchWidth, Hatch.width)
-        XCTAssertLessThan(BoldHomeMath.hatchWidth, Hatch.spacing / 2, "dazwischen bleibt Weiß, sonst wäre es eine Fläche")
+        XCTAssertLessThan(BoldHomeMath.hatchWidth, BoldHomeMath.hatchSpacing / 2, "zwischen den hellen Streifen bleibt mehr Schriftfarbe")
         let first = ExampleBody.curve(.init(shoulders: 0.0095)), newest = ExampleBody.curve()
         for size in stages {
             let place = BoldHomeMath.place(size: size)
@@ -210,7 +210,10 @@ final class LookVariantTests: XCTestCase {
         }
         let less: BoldHomeReading = reading(OutlineComparison.Change(percent: -5), nil)
         XCTAssertEqual(title(less), .days(12))
-        XCTAssertEqual(BoldHomeFacts(reading: less, sides: .init(shoulders: .narrower), title: title(less)).change?.percent, -5)
+        let facts = BoldHomeFacts(reading: less, sides: .init(shoulders: .narrower), title: title(less))
+        XCTAssertEqual(facts.change?.percent, -5)
+        XCTAssertEqual(facts.legend, .narrower, "die Streifen sind am Strich erklärt")
+        XCTAssertNil(facts.amount, "keine Zahl wie bei „breiter“ in der Überschrift")
     }
 
     /// Zahl und Erklärung stehen neben Kopf und Hals über der Schulter, nie auf dem Körper.

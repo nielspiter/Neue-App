@@ -349,6 +349,7 @@
 "welcome.text" = "Co kilka tygodni jedno zdjęcie. iPhone rysuje twoją linię i nakłada ją na pierwszą.";
 "legend.wider" = "Niebieski: szerzej";
 "legend.narrower" = "Kreskowany: węziej";
+"home.legend.narrower" = "W paski: węziej";
 "welcome.continue" = "Dalej";
 "welcome.foot" = "Dwie przykładowe osoby, stworzone przez AI. Od 18 lat, bez konta.";
 "home.next" = "Następne zdjęcie za\U00A0%d\U00A0dni.";

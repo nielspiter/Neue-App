@@ -133,9 +133,11 @@ enum Hatch {
     /// - Parameters:
     ///   - least: kleinster Abstand der Kanten, ab dem schraffiert wird.
     ///   - rows: nur in dieser Höhe schraffieren; `nil` = überall.
-    static func path(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat = 1.2, rows: ClosedRange<CGFloat>? = nil) -> Path {
+    ///   - spacing: Abstand der Striche.
+    static func path(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat = 1.2, rows: ClosedRange<CGFloat>? = nil,
+                     spacing: CGFloat = Hatch.spacing) -> Path {
         var path = Path()
-        for stroke in strokes(old, new, least: least, rows: rows) {
+        for stroke in strokes(old, new, least: least, rows: rows, spacing: spacing) {
             path.move(to: stroke.from)
             path.addLine(to: stroke.to)
         }
@@ -144,12 +146,13 @@ enum Hatch {
 
     /// Höhe, in der schraffiert würde; `nil` = nirgends.
     static func rows(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat) -> ClosedRange<CGFloat>? {
-        let all = strokes(old, new, least: least, rows: nil)
+        let all = strokes(old, new, least: least, rows: nil, spacing: spacing)
         guard let first = all.first, let last = all.last else { return nil }
         return first.from.y...(last.to.y + 0.5)
     }
 
-    private static func strokes(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat, rows: ClosedRange<CGFloat>?) -> [Stroke] {
+    private static func strokes(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat, rows: ClosedRange<CGFloat>?,
+                                spacing: CGFloat) -> [Stroke] {
         guard let first = old.first, let last = old.last else { return [] }
         var result: [Stroke] = []
         var y: CGFloat = max(first.y, rows?.lowerBound ?? first.y)
@@ -180,6 +183,7 @@ private struct HatchShape: Shape {
     let sides: LineGap.Sides
     let place: FigurePlace
     var least: CGFloat = 1.2
+    var spacing: CGFloat = Hatch.spacing
     var part: CGFloat = 1
 
     var animatableData: CGFloat {
@@ -208,7 +212,7 @@ private struct HatchShape: Shape {
             let other = index ^ 1
             let partner = all.count % 2 == 0 && all.indices.contains(other) ? all[other].rows : nil
             let shared = Self.shared(all[index].rows, partner)
-            path.addPath(Hatch.path(all[index].old, all[index].new, least: least, rows: shared))
+            path.addPath(Hatch.path(all[index].old, all[index].new, least: least, rows: shared, spacing: spacing))
         }
         return path
     }
@@ -231,6 +235,7 @@ struct GapFigure: View {
     /// Die erste Linie auch dann zeigen, wenn sich nichts messbar verändert hat.
     var showsFirst = false
     /// Die erste Linie nur an einem schraffierten Spalt zeigen, nicht um den ganzen Körper: Sonst steht überall eine graue Linie ohne Erklärung.
+    /// Der Spalt ist dort in `oldColor` gefüllt und hell gestreift (`hatchColor`).
     var firstOnlyAtHatch = false
     let place: FigurePlace
     var lineWidth: CGFloat = 2.6
@@ -244,6 +249,9 @@ struct GapFigure: View {
     var leastGap: CGFloat = 1.2
     /// Stärke der Schraffur.
     var hatchWidth: CGFloat = Hatch.width
+    var hatchSpacing: CGFloat = Hatch.spacing
+    /// `nil` = Farbe der Linie.
+    var hatchColor: Color?
     var bodyColor: Color = Ink.body
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
@@ -254,8 +262,9 @@ struct GapFigure: View {
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
                 if firstOnlyAtHatch {
-                    GapShape(from: first, to: newest, sides: sides.only(.narrower), place: place, part: part)
-                        .stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
+                    let lost = GapShape(from: first, to: newest, sides: sides.only(.narrower), place: place, part: part)
+                    lost.fill(oldColor)
+                    lost.stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
                 } else if fillsBody {
                     FigureShape(to: first, place: place).stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
                 } else {
@@ -263,8 +272,8 @@ struct GapFigure: View {
                     GapShape(from: first, to: newest, sides: sides, place: place, part: part)
                         .stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
                 }
-                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, part: part)
-                    .stroke(lineColor, lineWidth: hatchWidth)
+                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, spacing: hatchSpacing, part: part)
+                    .stroke(hatchColor ?? lineColor, lineWidth: hatchWidth)
             }
             FigureShape(from: first, to: newest, place: place, part: part)
                 .stroke(lineColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))

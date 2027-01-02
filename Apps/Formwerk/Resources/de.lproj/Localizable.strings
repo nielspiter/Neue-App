@@ -349,6 +349,7 @@
 "welcome.text" = "Alle paar Wochen ein Foto. Dein iPhone zeichnet deine Körperlinie und legt sie über die erste.";
 "legend.wider" = "Blau: breiter";
 "legend.narrower" = "Schraffiert: schmaler";
+"home.legend.narrower" = "Gestreift: schmaler";
 "welcome.continue" = "Weiter";
 "welcome.foot" = "Beispielpersonen, mit KI erzeugt. Ab 18, ohne Konto.";
 "home.next" = "Nächstes Foto in\U00A0%d\U00A0Tagen.";

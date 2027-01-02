@@ -349,6 +349,7 @@
 "welcome.text" = "Una foto cada pocas semanas. Tu iPhone dibuja tu línea y la pone sobre la primera.";
 "legend.wider" = "Azul: más ancho";
 "legend.narrower" = "Rayado: más estrecho";
+"home.legend.narrower" = "A rayas: más estrecho";
 "welcome.continue" = "Continuar";
 "welcome.foot" = "Dos personas de ejemplo, creadas con IA. Desde 18 años, sin cuenta.";
 "home.next" = "Próxima foto en\U00A0%d\U00A0días.";

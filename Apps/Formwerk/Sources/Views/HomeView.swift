@@ -165,7 +165,7 @@ struct HomeView: View {
             if let waist = reading.waist {
                 waistRow(waist).padding(.horizontal, FormLayout.margin).foldGap(0).stageRole(.extra)
             }
-            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(14).stageRole(.extra)
+            boldTraining.padding(.horizontal, FormLayout.margin).foldGap(12).stageRole(.extra)
             if showsExercises, hasExercises {
                 boldDetails.padding(.horizontal, FormLayout.margin).padding(.bottom, 12).id(Self.detailsID).stageRole(.unfolded)
             }
@@ -173,7 +173,7 @@ struct HomeView: View {
             // Taille und Training gehören zusammen; der Hinweis steht ruhig für sich über den Knöpfen und immer im ersten Bild.
             boldDisclaimer(namesExample: facts.namesValue && ScreenshotSupport.showsExamples)
                 .padding(.horizontal, FormLayout.margin)
-                .foldGap(14)
+                .foldGap(18)
         }
         .padding(.top, top)
     }
@@ -198,7 +198,7 @@ struct HomeView: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             planOver
-            disclaimer
+            boldDisclaimer(namesExample: false)
         }
         .padding(.horizontal, FormLayout.margin)
         .padding(.top, 9)
@@ -276,32 +276,9 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var boldWeek: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                boldWeekText.lineLimit(1)
-                Spacer(minLength: 0)
-                TrainingRings(done: week.count, goal: weekGoal)
-            }
-            if typeSize <= .large {
-                HStack(spacing: 12) {
-                    boldWeekText.frame(maxWidth: .infinity, alignment: .leading)
-                    TrainingRings(done: week.count, goal: weekGoal)
-                }
-            } else {
-                // Große Schrift: Neben den Ringen bräche ein langes Wort mitten durch.
-                VStack(alignment: .leading, spacing: 8) {
-                    boldWeekText
-                    TrainingRings(done: week.count, goal: weekGoal).padding(.bottom, 8)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    /// Mit Übungen klappt ein Tipp sie auf.
+    /// Mit Übungen klappt ein Tipp irgendwo in die Zeile sie auf.
     @ViewBuilder
-    private var boldWeekText: some View {
+    private var boldWeek: some View {
         let spoken: String = [T("home.week"), weekCount, focusNames].filter { !$0.isEmpty }.joined(separator: ", ")
         if hasExercises {
             Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { boldWeekLabel }
@@ -315,27 +292,44 @@ struct HomeView: View {
         }
     }
 
-    /// Die Zahl steht immer in Worten neben den Kreisen: „2 von 4 Einheiten“. Welche Stellen dran sind, steht aufgeklappt über den Übungen;
-    /// nur ohne Übungen gibt es nichts aufzuklappen, dann stehen sie hier.
+    /// Oben, worum es geht, und rechts der Pfeil unter dem der Taille; darunter die Zahl in Worten und die Kreise. Welche Stellen dran sind, steht
+    /// aufgeklappt über den Übungen; nur ohne Übungen gibt es nichts aufzuklappen, dann stehen sie hier.
     private var boldWeekLabel: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T("home.week")).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-            HStack(spacing: 8) {
-                Text(weekCount).font(.body).foregroundStyle(Ink.text).monospacedDigit()
-                if hasExercises {
-                    // Auf derselben stillen Fläche wie der Foto-Knopf: So ist der Pfeil als Knopf zu erkennen.
-                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Ink.text)
-                        .rotationEffect(.degrees(showsExercises ? 180 : 0))
-                        .frame(width: 28, height: 28)
-                        .background(Ink.soft, in: Circle())
-                        .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                Text(T("home.week")).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if hasExercises { boldUnfoldSign }
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    boldWeekCount.lineLimit(1)
+                    Spacer(minLength: 0)
+                    TrainingRings(done: week.count, goal: weekGoal)
+                }
+                // Große Schrift: Neben den Ringen bräche ein langes Wort mitten durch.
+                VStack(alignment: .leading, spacing: 8) {
+                    boldWeekCount
+                    TrainingRings(done: week.count, goal: weekGoal).padding(.bottom, 8)
                 }
             }
             if !hasExercises, !focusNames.isEmpty { Text(focusNames).font(.subheadline).foregroundStyle(Ink.sub) }
         }
         .multilineTextAlignment(.leading)
-        .frame(minHeight: 48)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    private var boldWeekCount: some View { Text(weekCount).font(.body).foregroundStyle(Ink.text).monospacedDigit() }
+
+    /// Auf derselben stillen Fläche wie der Foto-Knopf: So ist der Pfeil als Knopf zu erkennen. Tippen lässt sich die ganze Zeile.
+    private var boldUnfoldSign: some View {
+        Image(systemName: "chevron.down").font(.system(size: 15, weight: .bold)).foregroundStyle(Ink.text)
+            .rotationEffect(.degrees(showsExercises ? 180 : 0))
+            .frame(width: 32, height: 32)
+            .background(Ink.soft, in: Circle())
+            .accessibilityHidden(true)
     }
 
     /// Aufgeklappt: die Übungen bis zum nächsten Foto.
@@ -395,7 +389,7 @@ struct HomeView: View {
     /// Derselbe Hinweis; in Bildschirmfotos mit Zahlen steht davor, dass es Beispielwerte sind.
     private func boldDisclaimer(namesExample: Bool) -> some View {
         let text: String = (namesExample ? T("example.values") + ". " : "") + T("home.disclaimer")
-        return Text(text).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+        return Text(text).font(.subheadline).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
     }
 
     private var disclaimer: some View {

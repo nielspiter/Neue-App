@@ -349,6 +349,7 @@
 "welcome.text" = "Om de paar weken een foto. Je iPhone tekent je lichaamslijn en legt die over de eerste.";
 "legend.wider" = "Blauw: breder";
 "legend.narrower" = "Gearceerd: smaller";
+"home.legend.narrower" = "Gestreept: smaller";
 "welcome.continue" = "Verder";
 "welcome.foot" = "Twee voorbeeldpersonen, gemaakt met AI. Vanaf 18, geen account nodig.";
 "home.next" = "Volgende foto over\U00A0%d\U00A0dagen.";

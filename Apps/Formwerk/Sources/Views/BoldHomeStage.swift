@@ -104,7 +104,8 @@ enum BoldHomeTitle: Equatable {
 struct BoldHomeFacts: Equatable {
     /// Wert der Schultern, wenn die Überschrift ihn nicht nennt: „gleich“, „noch unsicher“ oder eine Zahl am Tag des nächsten Fotos.
     var change: OutlineComparison.Change?
-    /// Erklärung zum Zeichen im Spalt, wenn kein Wert mit seinem Wort daneben steht (auch bei ausgeblendeten Zahlen).
+    /// Erklärung zum Zeichen im Spalt, wenn kein Wert mit seinem Wort daneben steht (auch bei ausgeblendeten Zahlen); bei „schmaler“ immer,
+    /// denn Streifen erklären sich nicht selbst.
     var legend = LineGap.Direction.same
     /// „+4 %“ über der Erklärung zum Blau, wenn die Überschrift die Veränderung der Schultern nennt.
     var amount: OutlineComparison.Change?
@@ -117,7 +118,7 @@ struct BoldHomeFacts: Equatable {
         change = title.namesChange ? nil : reading.shoulders
         amount = title.namesChange ? reading.shoulders : nil
         // Das Blau ist auch dann an der Figur erklärt, wenn die Überschrift die Zahl nennt: Sonst bleibt offen, was die Farbe heißt.
-        legend = change == nil ? sides.shoulders : .same
+        legend = change == nil || sides.shoulders == .narrower ? sides.shoulders : .same
         namesValue = reading.shoulders?.isOpen == false || reading.waist != nil
         namesSince = namesValue || sides.shoulders != .same
     }
@@ -138,8 +139,10 @@ enum BoldHomeMath {
     static let gapRow: Double = 0.212
     /// So viel dicker als der Umriss ist das Blau in seiner Mitte.
     static let bandExtra: CGFloat = 3
-    /// Schraffur und ihr Rand: so kräftig, dass „schmaler“ genauso zu sehen ist wie das Blau. Der Abstand selbst bleibt der gemessene.
-    static let hatchWidth: CGFloat = 2
+    /// „Schmaler“ ist ein Band in Schriftfarbe mit hellen Streifen, so kräftig wie das Blau. Es füllt genau den gemessenen Abstand.
+    static let hatchWidth: CGFloat = 2.2
+    static let hatchSpacing: CGFloat = 5.5
+    static let hatchEdge: CGFloat = 1.2
     /// Diese Breite braucht ein langes Datum neben dem Kopf.
     private static let dayWidth: CGFloat = 112
 
@@ -252,8 +255,9 @@ struct BoldHomeStage: View {
             GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: sides.shoulders != .same) { part in
                 ZStack {
                     GapFigure(first: story.first, newest: story.newest, sides: sides, firstOnlyAtHatch: true,
-                              place: place, lineWidth: width, oldWidth: BoldHomeMath.hatchWidth, oldColor: Ink.sub,
-                              hatchWidth: BoldHomeMath.hatchWidth, bodyColor: Ink.figure, part: part)
+                              place: place, lineWidth: width, oldWidth: BoldHomeMath.hatchEdge, oldColor: Ink.text,
+                              hatchWidth: BoldHomeMath.hatchWidth, hatchSpacing: BoldHomeMath.hatchSpacing, hatchColor: Ink.ground,
+                              bodyColor: Ink.figure, part: part)
                     FigureBase(line: story.newest, place: place, width: width)
                     if sides.shoulders == .wider { widerLine(story, place, width: width).opacity(Double(part)) }
                 }
@@ -309,8 +313,11 @@ struct BoldHomeStage: View {
         // Bei „schmaler“ liegt die Schraffur außen an der neuen Linie; der Strich endet an ihrem Rand, der ersten Linie.
         let outer: [CGPoint] = story.sides.shoulders == .narrower ? story.first : story.newest
         let anchor: CGPoint = BoldHomeMath.anchor(outer, at: row, place: place)
-        // Der Strich endet außen am Blau, statt es zu durchschneiden.
-        let edge: CGFloat = showsGap ? (BoldHomeMath.lineWidth(place) + BoldHomeMath.bandExtra) / 2 : 0
+        // Der Strich endet außen am Blau oder an den Streifen, statt sie zu durchschneiden.
+        let isNarrower: Bool = story.sides.shoulders == .narrower
+        let blue: CGFloat = (BoldHomeMath.lineWidth(place) + BoldHomeMath.bandExtra) / 2
+        let marked: CGFloat = isNarrower ? BoldHomeMath.hatchEdge / 2 : blue
+        let edge: CGFloat = showsGap ? marked : 0
         let top: CGFloat = BoldHomeMath.arc(story.newest, place: place).y - BoldHomeMath.stroke(place)
         let lines: [[CGPoint]] = [story.newest, story.first]
         let left: CGFloat = BoldHomeMath.labelLeft(lines: lines, place: place, anchor: anchor)
@@ -403,7 +410,13 @@ struct BoldHomeLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let change {
+            if let change, legend == .narrower {
+                // „Schultern 5 %“, darunter wie beim Blau, was die Streifen heißen.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) { narrowerAmount(change) }.fixedSize()
+                    VStack(alignment: .leading, spacing: 0) { narrowerAmount(change) }
+                }
+            } else if let change {
                 Text(T("measure.shoulders")).font(.subheadline)
                 // Breiter und schmaler gleich groß, beides ohne Wertung.
                 strong(change.phrase(.shoulders), isLarge: !change.isSame && !change.isOpen).monospacedDigit()
@@ -411,7 +424,7 @@ struct BoldHomeLabel: View {
             }
             if let amount { strong(amount.text).monospacedDigit().foregroundStyle(amount.percent > 0 ? Ink.gapText : Ink.text) }
             if legend == .wider { strong(T("legend.wider")).foregroundStyle(Ink.gapText) }
-            if legend == .narrower { strong(T("legend.narrower")) }
+            if legend == .narrower { strong(T("home.legend.narrower"), wrapped: .subheadline) }
         }
         .foregroundStyle(Ink.text)
         .multilineTextAlignment(.leading)
@@ -419,14 +432,20 @@ struct BoldHomeLabel: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
+    private func narrowerAmount(_ change: OutlineComparison.Change) -> some View {
+        Text(T("measure.shoulders")).font(.subheadline)
+        Text(change.amount).font(.body.weight(.semibold)).monospacedDigit()
+    }
+
     /// Lieber etwas kleiner in einer Zeile als hoch gestapelt neben dem Kopf; erst danach bricht der Text um.
-    private func strong(_ text: String, isLarge: Bool = false) -> some View {
+    private func strong(_ text: String, isLarge: Bool = false, wrapped: Font = .body) -> some View {
         ViewThatFits(in: .horizontal) {
             if isLarge { Text(text).font(.title3.weight(.bold)).lineLimit(1) }
             Text(text).font(.body.weight(.semibold)).lineLimit(1)
             Text(text).font(.subheadline.weight(.semibold)).lineLimit(1)
             Text(text).font(.footnote.weight(.semibold)).lineLimit(1)
-            Text(text).font(.body.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(wrapped.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

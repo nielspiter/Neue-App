@@ -12,7 +12,7 @@ schwarz, im Dunkeln hell. Bei „gleich“, bei ungleichen Aufnahmen und beim er
 kurze Sätze mit Punkt.
 
 **Neue Startseite** (nur in Testversionen): Die Figur endet an der Hüfte mit ihrer eigenen Linie, darunter Luft und erst dann die Trennlinie.
-Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie und an beiden Enden in sie auslaufend; der Abstand wird nie vergrößert gezeichnet. Wurden sie schmaler, ist die Schraffur ebenso kräftig und der Wert daneben ebenso groß, ohne Wertung und nie als Überschrift. Auf der Figur steht nur, was aus Fotos kommt:
+Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie und an beiden Enden in sie auslaufend; der Abstand wird nie vergrößert gezeichnet. Wurden sie schmaler, füllt ein ebenso kräftiges, hell gestreiftes Band genau den gemessenen Abstand; am Strich steht „Gestreift: schmaler“, darüber der Wert, ohne Wertung und nie als Überschrift. Auf der Figur steht nur, was aus Fotos kommt:
 rechts neben dem Körper mit kurzem Strich, was das Blau heißt („+4 %“, „Blau: breiter“), oder das Ergebnis, links das Datum der Linie oder des Fotos,
 mit dem verglichen wird. Ohne Blau und Schraffur zeigt eine Messlinie von Schulter zu Schulter, wo gemessen wird (gepunktet, solange das Ergebnis unsicher ist). Eine graue Vergleichslinie gibt es nicht. Das Training steht nur in seiner Zeile darunter. Bei einem Schutzhinweis bleibt die Figur ohne alles.
 

@@ -349,6 +349,7 @@
 "welcome.text" = "A photo every few weeks. Your iPhone draws your body line and lays it over the first one.";
 "legend.wider" = "Blue: wider";
 "legend.narrower" = "Hatched: narrower";
+"home.legend.narrower" = "Striped: narrower";
 "welcome.continue" = "Continue";
 "welcome.foot" = "Two example people, made with AI. 18+, no account needed.";
 "home.next" = "Next photo in\U00A0%d\U00A0days.";
