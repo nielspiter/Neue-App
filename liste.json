@@ -1,51 +1,51 @@
 [
  {
-  "app": "Farbsaison",
-  "zweig": "claude/pruef2-farbsaison",
+  "app": "Stilfaden",
+  "zweig": "claude/pruef-stilfaden-end",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-typ-neu,02n-typ-neu-ohne-teile,04n-typ-mehrheit-neu,08n-typ-dunkel-neu"
+  "namen": "80n-heute,80n-heute-drei,80n-heute-getragen,80n-heute-sechs,80n-fr-heute"
  },
  {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-karte-viele-sitze-neu,02-karte-pl-neu,02-karte-dunkel-neu"
+  "namen": "02n-start-neu,48n-start-ueber-budget-neu,48n-start-ueber-budget-neu-dunkel"
  },
  {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
   "fotos": true,
   "tests": "ja",
-  "namen": "1d2-ursache-neu,1d2-ursache-neu-dunkel"
+  "namen": "3n-start-neu,3n-start-neu-voll,3n-start-neu-alles-haelt"
  },
  {
-  "app": "Hausrunde",
-  "zweig": "claude/pruef2-hausrunde",
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
   "fotos": true,
   "tests": "ja",
-  "namen": "40n-heute-neu,40n-heute-neu-weit-zurueck,40n-heute-neu-weit-zurueck-pl,40n-heute-neu-bestzeit,40n-heute-neu-nicht-vergleichbar"
+  "namen": "05-zusammenfassung-neu,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-pl"
  },
  {
-  "app": "SchlafTagebuch",
-  "zweig": "claude/pruef2-schlaftagebuch",
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
   "fotos": true,
   "tests": "ja",
-  "namen": "07-verlauf-unten-neu,07-verlauf-neu,07-verlauf-dunkel-neu"
+  "namen": "3n-depot-neu,3n-depot-neu-dunkel,3n-depot-neu-viele-rest,5n-ertraege-neu,5n-ertraege-neu-dunkel"
  },
  {
-  "app": "Kartenwert",
-  "zweig": "claude/pruef2-kartenwert",
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
   "fotos": true,
   "tests": "ja",
-  "namen": "07-wert-neu,07-wert-neu-gefallen,07-wert-neu-pl"
+  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch"
  },
  {
-  "app": "Handfest",
-  "zweig": "claude/pruef2-handfest",
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
   "fotos": true,
   "tests": "ja",
-  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-dunkel-neu,35-angebote-pl-neu,35-angebote-wenig-neu"
+  "namen": "22-heute-voll-neu,22-heute-voll-neu-dunkel,22-heute-voll-neu-pl,22-heute-letzte-neu,22-heute-ohne-freisteller-neu"
  }
 ]
