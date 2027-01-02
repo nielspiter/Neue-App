@@ -270,6 +270,9 @@ struct TodayView: View {
 /// So stehen auf dem iPhone SE zwei Einträge mit Eiweiß und Fett über den Knöpfen.
 enum CompactBox {
     static func height(header: CGFloat) -> CGFloat { min(max(271 - header, 168), 208) }
+
+    /// Größe der freien Zahl in der niedrigen Dose: Über und unter den vier Zeilen bleiben mindestens 10 Punkte bis zum Rand.
+    static func number(inner: CGFloat) -> CGFloat { min(104, max(inner * 0.62 - 38, 40)) }
 }
 
 /// Die Dose eines Tages mit der freien Menge in der Leere. Was in der Dose keinen Platz hat, steht darunter.
@@ -353,7 +356,7 @@ struct TodayBox: View {
         } else if size.width >= 200 {
             VStack(spacing: 2) {
                 // In einer niedrigeren Dose wird die Zahl kleiner, damit alle Zeilen hineinpassen.
-                freeUnit(value, size: min(104, size.height * 0.47))
+                freeUnit(value, size: height == nil ? min(104, size.height * 0.47) : CompactBox.number(inner: size.height))
                 Text(T("box.net")).font(.body).foregroundStyle(Tone.text)
                 if isEstimate { estimated }
             }

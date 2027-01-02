@@ -14,7 +14,7 @@ Was noch frei ist („23 g frei“), steht immer in Aubergine, Gegessenes nie. F
 **Regeln der Dose** (`BoxLayout`): Innenbreite = Budget, Fläche = Gramm netto, Reihenfolge nach Uhrzeit. Bei Überstand wird die Dose kleiner, nicht das Essen.
 
 **Verlauf in der neuen Gestaltung** (`WeekBars`): je Tag eine flache, einfarbige Dose bis zur beschrifteten Linie mit der Tagesgrenze, der Rest dahinter
-heller abgesetzt (`Tone.over`) mit Betrag. Bei Essstörung und niedrigem Gewicht ohne Linie, mit jedem Schutz-Hinweis ohne Absetzen und Betrag.
+im selben Maßstab heller (`Tone.over`), der Betrag schlicht daneben. Bei Essstörung und niedrigem Gewicht ohne Linie, mit jedem Schutz-Hinweis ohne Absetzen und Betrag.
 
 **Verboten**
 - Ampelfarben, Punktzahlen, Ringe, Balken (außer den Tagesdosen im Verlauf), Prozente, Flammen, Verläufe hinter Text (außer der Beschriftung auf Fotos).

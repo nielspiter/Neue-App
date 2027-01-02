@@ -27,42 +27,44 @@ enum WeekScale {
     struct Bar: Equatable {
         let net: Double
         var limit: Double?
-        /// Platz für „≈ 19 g drüber“; 0 = keine Beschriftung.
+        /// Breite von „≈ 19 g drüber“ hinter dem Balken, in zwei Zeilen; 0 = keine Beschriftung.
         var label: CGFloat = 0
     }
 
-    /// Abstand zwischen der Grenzlinie und den Flächen links und rechts davon.
+    /// Abstand zwischen der Grenzlinie und der Dose davor.
     static let lineGap: CGFloat = 3
+    /// An einem Tag über der Grenze läuft derselbe Balken über die Linie hinaus; daneben bleibt nur ein feiner Spalt.
+    static let overGap: CGFloat = 1.5
     /// Abstand zwischen Balken und einer Beschriftung dahinter.
     static let labelGap: CGFloat = 6
 
-    /// Breite des Teils über der Grenze.
+    /// Breite des Teils über der Grenze, im selben Maßstab wie davor.
     static func overWidth(_ bar: Bar, unit: CGFloat) -> CGFloat {
         guard let limit = bar.limit, bar.net > limit else { return 0 }
-        return max(CGFloat(bar.net - limit) * unit - lineGap, 3)
+        return max(CGFloat(bar.net - limit) * unit - overGap, 3)
     }
 
-    /// Die Beschriftung steht im abgesetzten Teil, wenn sie ganz hineinpasst, sonst dahinter.
-    static func labelIsInside(_ bar: Bar, unit: CGFloat) -> Bool { overWidth(bar, unit: unit) >= bar.label }
+    /// „≈ 19 g“ und darunter „drüber“: So bleibt neben dem Balken mehr Platz für den Maßstab.
+    static func twoLines(_ text: String) -> String {
+        guard let end = text.range(of: "g ") else { return text }
+        return String(text[..<end.lowerBound]) + "g\n" + String(text[end.upperBound...])
+    }
 
-    /// Punkte je Gramm: so groß wie möglich, aber jeder Balken bleibt samt Beschriftung in `room`.
+    /// Punkte je Gramm: so groß wie möglich, aber jeder Balken bleibt samt Beschriftung dahinter in `room`.
     static func unit(_ bars: [Bar], open: Double = 0, room: CGFloat) -> CGFloat {
         let largest: Double = bars.reduce(max(open, 1)) { max($0, $1.net, $1.limit ?? 0) }
         // Ein Punkt Luft, damit die Linie am rechten Rand ganz zu sehen ist.
         var unit: CGFloat = max(room - 1, 1) / CGFloat(largest)
-        // Ein kleinerer Maßstab kann eine andere Beschriftung nach draußen schieben, daher so oft wie Balken.
-        for _ in bars {
-            for bar in bars where bar.label > 0 && !labelIsInside(bar, unit: unit) {
-                let space: CGFloat = max(room - bar.label - labelGap, room * 0.3)
-                unit = min(unit, space / CGFloat(bar.net))
-            }
+        for bar in bars where bar.label > 0 {
+            let space: CGFloat = max(room - bar.label - labelGap, room * 0.3)
+            unit = min(unit, space / CGFloat(max(bar.net, 1)))
         }
         return unit
     }
 }
 
 /// Neue Gestaltung des Verlaufs: je Tag eine flache Dose, einfarbig gefüllt bis zum gegessenen Wert. Eine durchgehende, beschriftete
-/// Linie zeigt die Grenze; was darüber liegt, steht abgesetzt dahinter und nennt seinen Betrag.
+/// Linie zeigt die Grenze; was darüber liegt, läuft im selben Maßstab heller darüber hinaus, der Betrag steht schlicht daneben.
 struct WeekBars: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let days: [DaySummary]
@@ -103,8 +105,12 @@ struct WeekBars: View {
     // MARK: Maßstab
 
     private func scaleBar(_ day: DaySummary) -> WeekScale.Bar {
-        let label: CGFloat = namesOver(day) && !isLarge ? width(of: overText(day)) + 8 : 0
+        let label: CGFloat = namesOver(day) && !isLarge ? overLabelWidth(day) : 0
         return WeekScale.Bar(net: day.netCarbs, limit: shownLimit(day), label: label)
+    }
+
+    private func overLabelWidth(_ day: DaySummary) -> CGFloat {
+        WeekScale.twoLines(overText(day)).split(separator: "\n").map { width(of: String($0)) }.max() ?? 0
     }
 
     private func unit(room: CGFloat) -> CGFloat {
@@ -207,9 +213,10 @@ struct WeekBars: View {
 
     /// Die Dose reicht bis an die Linie und ist so weit gefüllt, wie gegessen wurde.
     private func box(_ day: DaySummary, edge: CGFloat, unit: CGFloat) -> some View {
-        let width: CGFloat = max(edge - WeekScale.lineGap, 8)
+        let gap: CGFloat = isOver(day) ? WeekScale.overGap : WeekScale.lineGap
+        let width: CGFloat = max(edge - gap, 8)
         let filled: CGFloat = day.netCarbs < BoxLayout.smallestMeal ? 0 : min(CGFloat(day.netCarbs) * unit, width)
-        let right: CGFloat = isOver(day) ? 2 : Self.radius
+        let right: CGFloat = isOver(day) ? 0 : Self.radius
         let shape = UnevenRoundedRectangle(topLeadingRadius: Self.radius, bottomLeadingRadius: Self.radius,
                                            bottomTrailingRadius: right, topTrailingRadius: right, style: .continuous)
         return ZStack(alignment: .leading) {
@@ -226,20 +233,20 @@ struct WeekBars: View {
     private func over(_ day: DaySummary, edge: CGFloat, unit: CGFloat) -> some View {
         let bar: WeekScale.Bar = scaleBar(day)
         let width: CGFloat = WeekScale.overWidth(bar, unit: unit)
-        let start: CGFloat = edge + WeekScale.lineGap
+        let start: CGFloat = edge + WeekScale.overGap
         let right: CGFloat = min(Self.radius, width / 2)
-        UnevenRoundedRectangle(topLeadingRadius: 2, bottomLeadingRadius: 2, bottomTrailingRadius: right, topTrailingRadius: right, style: .continuous)
+        UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 0, bottomTrailingRadius: right, topTrailingRadius: right, style: .continuous)
             .fill(rules.marksOver ? Tone.over : Tone.accent)
             .frame(width: width, height: barHeight)
             .offset(x: start)
         if bar.label > 0 {
-            let isInside: Bool = WeekScale.labelIsInside(bar, unit: unit)
-            Text(overText(day))
+            Text(WeekScale.twoLines(overText(day)))
                 .font(.system(size: labelSize, weight: .semibold))
-                .foregroundStyle(isInside ? Food.ink : Tone.text)
-                .lineLimit(1)
-                .frame(width: bar.label)
-                .offset(x: isInside ? start + (width - bar.label) / 2 : start + width)
+                .foregroundStyle(Tone.text)
+                .lineLimit(2)
+                .fixedSize()
+                .frame(width: bar.label, alignment: .leading)
+                .offset(x: start + width + WeekScale.labelGap)
         }
     }
 

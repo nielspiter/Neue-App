@@ -78,9 +78,29 @@ final class WeakStatesTests: XCTestCase {
             XCTAssertLessThanOrEqual(30 * unit, room)
             for bar in bars {
                 let end: CGFloat = CGFloat(bar.net) * unit
-                let label: CGFloat = bar.label > 0 && !WeekScale.labelIsInside(bar, unit: unit) ? bar.label + WeekScale.labelGap : 0
+                let label: CGFloat = bar.label > 0 ? bar.label + WeekScale.labelGap : 0
                 XCTAssertLessThanOrEqual(end + label, room + 0.01, "\(nets)")
             }
+        }
+    }
+
+    /// Der Teil über der Grenze hat denselben Maßstab wie der davor, die Zahl steht in zwei kurzen Zeilen daneben.
+    func testOverPartIsDrawnToScale() {
+        let bar = WeekScale.Bar(net: 49, limit: 30, label: 50)
+        let unit: CGFloat = WeekScale.unit([bar], room: 267)
+        XCTAssertEqual(WeekScale.overWidth(bar, unit: unit) + WeekScale.overGap, 19 * unit, accuracy: 0.01)
+        XCTAssertEqual(WeekScale.overWidth(WeekScale.Bar(net: 20, limit: 30), unit: unit), 0)
+        XCTAssertEqual(WeekScale.twoLines("≈ 19\u{00A0}g de plus"), "≈ 19\u{00A0}g\nde plus")
+        XCTAssertEqual(WeekScale.twoLines("19 g drüber"), "19 g\ndrüber")
+    }
+
+    /// iPhone SE: Die vier Zeilen in der Dose kleben nicht am Rand (Zeilenhöhen: Zahl 1,14, „frei“ 0,33 oder 21, dann 22 und 18, Abstände 4).
+    func testCompactNumberLeavesAir() {
+        for height in [CGFloat(208), 181, 168] {
+            let inner: CGFloat = height - 26
+            let size: CGFloat = CompactBox.number(inner: inner)
+            let lines: CGFloat = size * 1.14 + max(size * 0.33, 21) + 22 + 18 + 4
+            XCTAssertLessThanOrEqual(lines + 20, inner, "\(height)")
         }
     }
 
