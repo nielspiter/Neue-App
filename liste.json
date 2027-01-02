@@ -1,58 +1,16 @@
 [
  {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "1d2-ursache-neu"
+  "namen": "05-verlauf-neu,05-verlauf-wenig-neu,05-verlauf-30-tage-neu,05-verlauf-kein-ziel-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-polnisch-neu,05-verlauf-dunkel-neu"
  },
  {
-  "app": "Pfotencheck",
-  "zweig": "claude/pruef2-pfotencheck",
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "ergebnis-neu,ergebnis-sofort-neu,ergebnis-unsicher-neu"
- },
- {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-nicht-dran,02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,08n-heute-dunkel-neu-nach-foto"
- },
- {
-  "app": "Ketoblick",
-  "zweig": "claude/pruef2-ketoblick",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-pl,05n-verlauf-neu,05n-verlauf-neu-pl,05n-verlauf-neu-dunkel"
- },
- {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "3n-depot-neu,3n-depot-neu-viele-rest,3n-depot-neu-dunkel,5n-ertraege-neu,5n-ertraege-neu-pl"
- },
- {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-start-neu,02n-start-fehlt-neu,dunkel-start-fehlt-neu,pl-start-fehlt-neu,fr-start-fehlt-neu"
- },
- {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04-rueckmeldung,22-falsch-gewaehlt,05-schildfrage"
- },
- {
-  "app": "Wiederwert",
-  "zweig": "claude/pruef2-wiederwert",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "privat-w01n-start-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w01n-start-12-teile-polnisch-neu,privat-w03n-entwurf-neu"
+  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-zwei-fragen,19-foto-neu-pl,19-foto-neu-dunkel,19-foto-neu-schon-da-groesste-schrift"
  }
 ]
