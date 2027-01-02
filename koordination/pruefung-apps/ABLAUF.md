@@ -697,6 +697,15 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Ohne Fehler getestet und übernommen: Wandklar 170, Notenpult 261, GainPlate 3.054, Pulsbuch 190, Formwerk 205. Damit 117 Stände seit dem 1.1.
 - GitHub verwarf die Testversion von Menuewahl nach drei Stunden Warten; neu erst mit der neuen Hauptseite.
 
+### Nachtrag 2.1.2027, 18:20 Uhr Wien
+
+- **Blindvergleich r101 am Gerät (neu gegen alt, drei Prüfer):** fünf von fünf gewonnen: Pictolex Frage 3:0 (7,7:7,4) und „geschafft“ 3:0, Margino 3:0 (7,7:6,4), Lächelcheck 3:0 (7,6:6,9), Menüwahl 2:1. Übernommen: Menuewahl 159, Laechelcheck 119, Rotstift 226, Vorfahrt 121, Handfest 323, Haarbild 195 Tests ohne Fehler, zusammen 140 Stände.
+- **Strenge Noten (note10, zwei Prüfer):** Pictolex 7,9 (vorher 7,4), Margino 7,55 (6,6), Lächelcheck 7,35 (7,2), Etavo 7,2 (7,35), Menüwahl 7,1 (7,1). Schnitt aller 59: 7,45.
+- **Nachgebessert (Runde 169):** Etavo: nur Falsches und Übersehenes trägt Farbe und offene Begründung, Zahl an der Straße, Regel als volle Zeile. Margino: leere Seite mit einer Aussage, Blatt endet an ganzer Zeile, gefragte Stelle umrandet. Lächelcheck: Schild „Weißes Blatt“, eine Erklärung, ein Rat. Pictolex: „3 Wörter“ statt nackter Zahl, feste Reihenfolge, Verlauf nur so stark wie nötig. Menüwahl: Teller ganz frei, „Zuletzt“ als fester Block.
+- **Entwurf r102 verloren (0:3), nicht gebaut:** Menüwahl mit der markierten Speisekarte als Hauptbild. Lehre: Ein volles Dokument mit mehreren Marken ist auf der Startseite zu dicht, auch wenn es die Leistung zeigt. Die Startseite braucht Ruhe, das Dokument gehört ins Ergebnis.
+- **Testlehre (Nachgefragt):** Beispieltexte in Kürzungstests müssen länger sein als die größte geprüfte Zeilenzahl, sonst wird zu Recht nicht gekürzt und der Test scheitert (Runde 168).
+- Runde 168: von GitHub verworfene Läufe neu gestartet (Habgut, Zeilenweise, Zutatenklar, MedizinWissen, Rezeptheft, Nachgefragt).
+
 ### Nachtrag 2.1.2027, 16:20 Uhr Wien
 
 - **Blindvergleich r100 am Gerät (neu gegen alt, drei Prüfer):** gewonnen Pfotencheck „Sofort“ 3:0 (7,6:7,0) und „Bald“ 3:0 (7,5:6,9), Trinota „Lieber nicht“ 3:0 (7,7:7,0) und „Passt, wenn“ 3:0 (7,6:6,6), Rasenrat Moos 2:1, Haarbild „lichter“ 2:1. Knapp verloren Haarbild „kein Unterschied“ 1:2 und Rasenrat Giftpflanze 1:2; dort steht die Giftwarnung jetzt direkt unter der Arbeit, die doppelte Zeile ist weg (Runde 166).
