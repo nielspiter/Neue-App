@@ -69,8 +69,8 @@ struct HistoryView: View {
                         emptyState
                     } else {
                         if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 16) }
-                        if isBold { summary(shown) }
-                        list(shown)
+                        if isBold { summary(shown, isTight: urgent != nil) }
+                        list(shown, isTight: urgent != nil)
                     }
                     // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
                     if hasFoot, isLarge { legend.padding(.top, 28) }
@@ -86,8 +86,9 @@ struct HistoryView: View {
     }
 
     /// „10 von 12 im Ziel“, darunter, was der rote Punkt heißt. Ohne Ziel steht hier nichts, ohne Abweichung nur die Überschrift.
+    /// - Parameter isTight: Darüber steht der Hinweis auf einen sehr hohen Wert: etwas weniger Luft, und keine Zeile endet halb an der Menüleiste.
     @ViewBuilder
-    private func summary(_ shown: [ReadingValue]) -> some View {
+    private func summary(_ shown: [ReadingValue], isTight: Bool) -> some View {
         if let title = HistoryDay.headline(HistoryDay.days(shown), target: target) {
             VStack(alignment: .leading, spacing: 6) {
                 if !isLarge, let target, let trend = HistoryTrend.of(shown, period: period) {
@@ -102,9 +103,9 @@ struct HistoryView: View {
                 } else {
                     headline(title)
                 }
-                if needsLegend(shown) { legend }
+                if needsLegend(shown) { legend.endsWhole(isTight && !isLarge) }
             }
-            .padding(.top, 18)
+            .padding(.top, isTight ? 12 : 18)
         }
     }
 
@@ -121,7 +122,7 @@ struct HistoryView: View {
         VeryHighNotice(value: "\(urgent.pressure), \(TodayView.when(urgent.date, now: AppClock.now))",
                        onClose: { notes.close(readings.map(\.value), person: people.activeID) },
                        hasButton: true)
-            .padding(.top, 16)
+            .padding(.top, 10)
     }
 
     /// Was der rote Punkt heißt, mit beiden Grenzen; nur wenn ein Mittel sie nicht einhält.
@@ -197,13 +198,13 @@ struct HistoryView: View {
     // MARK: Liste
 
     @ViewBuilder
-    private func list(_ shown: [ReadingValue]) -> some View {
+    private func list(_ shown: [ReadingValue], isTight: Bool) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let days = HistoryDay.days(shown)
-        head(shown, isLarge: isLarge)
+        head(shown, isLarge: isLarge, isTight: isTight)
         ForEach(days) { item in
             Button { opened = OpenDay(day: item.day) } label: {
-                HistoryRow(item: item, target: target, isFiltered: isFiltered, isLarge: isLarge, isBold: isBold)
+                HistoryRow(item: item, target: target, isFiltered: isFiltered, isLarge: isLarge, isBold: isBold, isTight: isTight)
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("history.open"))
@@ -211,7 +212,7 @@ struct HistoryView: View {
     }
 
     /// Mittel dieser Auswahl, morgens und abends. Bei einem Filter auch die Zahl der Messungen und das Mittel aller.
-    private func head(_ shown: [ReadingValue], isLarge: Bool) -> some View {
+    private func head(_ shown: [ReadingValue], isLarge: Bool, isTight: Bool) -> some View {
         let morning = Insights.average(shown, .morning)
         let evening = Insights.average(shown, .evening)
         return VStack(alignment: .leading, spacing: 12) {
@@ -236,8 +237,8 @@ struct HistoryView: View {
             // Bei normaler Schrift steht die Zählung unter ihrem Mittel.
             if isLarge, target != nil { WeekSentences(readings: shown, target: target) }
         }
-        .padding(.top, 18)
-        .padding(.bottom, 16)
+        .padding(.top, isTight ? 12 : 18)
+        .padding(.bottom, isTight ? 10 : 16)
     }
 
     /// Breite für ein Mittel. Neue Gestaltung, schmales iPhone: etwas weniger, damit die zwei Zahlen Abstand voneinander und vom Rand haben.
@@ -403,19 +404,19 @@ struct HistoryTrend: Equatable {
     }
 }
 
-/// Die kleine Linie: Farben wie die Punkte vor „Morgens“ und „Abends“, Zielfläche und Grenze wie im Bericht, ohne Rahmen.
+/// Die kleine Linie: Farben wie die Punkte vor „Morgens“ und „Abends“, Zielfläche und Grenze wie im Bericht, ohne Rahmen und ohne Zahlen:
+/// Die Grenze steht in Worten gleich darunter („oben ab 135“).
 private struct TrendLine: View {
     let trend: HistoryTrend
     let target: TargetRange
-    private static let height: CGFloat = 36
-    private static let text: CGFloat = 12
+    private static let height: CGFloat = 44
 
     var body: some View {
         Canvas { context, size in
             let everything: [Average] = trend.means.flatMap { $0 }.compactMap { $0 }
-            let plot: CGFloat = size.width - TrackSide.width(Self.text)
+            let plot: CGFloat = size.width
             let band = BandLayout(everything, target: target, count: trend.count, width: plot, height: Self.height, dot: 2.4)
-            context.trackGround(.upper, layout: band.tracks, target: target, plot: plot, width: size.width, text: Self.text)
+            context.goalZone(from: 0, to: plot, top: band.tracks.line, bottom: Self.height + TrackLayout.tail, color: Praxis.zone)
             for (index, means) in trend.means.enumerated() {
                 let color: Color = HistoryTrend.parts[index].color
                 let dots: [TrackLayout.Dot?] = means.map { mean in
@@ -429,9 +430,38 @@ private struct TrendLine: View {
             }
         }
         .frame(height: Self.height + TrackLayout.tail)
-        // Nicht höher als die Überschrift daneben.
-        .padding(.vertical, -6)
+        // Sie ragt in die Luft über der Überschrift; die Tabelle rückt für sie nicht nach unten.
+        .padding(.top, -14)
+        .padding(.bottom, -6)
         .accessibilityHidden(true)
+    }
+}
+
+/// Am unteren Rand endet die Seite an einer ganzen Zeile: Was dort nur halb hineinpasst, erscheint erst, wenn es ganz da ist.
+enum WholeLine {
+    /// - Parameters:
+    ///   - height: Höhe des Textes.
+    ///   - edge: unterer Rand des sichtbaren Ausschnitts, vom oberen Rand des Textes gemessen; `nil` = nicht in einer rollenden Seite.
+    ///   - page: Höhe des Ausschnitts. Ein Text, der nie ganz hineinpasst, bleibt immer sichtbar.
+    nonisolated static func opacity(height: CGFloat, edge: CGFloat?, page: CGFloat) -> Double {
+        guard let edge, height < page / 2 else { return 1 }
+        // Zwei Punkt Luft unter der Schrift dürfen fehlen; danach blendet sie auf vier Punkten aus.
+        let missing: CGFloat = height - edge - 2
+        return Double(min(1, max(0, 1 - missing / 4)))
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func endsWhole(_ isOn: Bool) -> some View {
+        if isOn {
+            visualEffect { content, proxy in
+                let page: CGRect? = proxy.bounds(of: .scrollView)
+                return content.opacity(WholeLine.opacity(height: proxy.size.height, edge: page?.maxY, page: page?.height ?? 0))
+            }
+        } else {
+            self
+        }
     }
 }
 
@@ -451,6 +481,8 @@ struct HistoryRow: View {
     let isLarge: Bool
     /// Neue Gestaltung: sagt unter der Zeile, wenn eine sehr hohe Messung in einem Mittel steckt.
     var isBold = false
+    /// Über der Liste steht der Hinweis auf einen sehr hohen Wert.
+    var isTight = false
 
     private var isToday: Bool { Calendar.current.isDate(item.day, inSameDayAs: AppClock.now) }
 
@@ -506,6 +538,7 @@ struct HistoryRow: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .endsWhole(isTight && !isLarge)
                 }
             }
         }

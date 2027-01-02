@@ -1132,6 +1132,17 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(HistoryTrend.of([], period: .week, now: now, calendar: calendar))
     }
 
+    /// Keine Zeile endet halb an der Menüleiste: ganz da oder noch gar nicht. Sehr lange Texte bleiben immer sichtbar.
+    func testALineIsNeverCutAtTheEdge() {
+        XCTAssertEqual(WholeLine.opacity(height: 40, edge: 300, page: 600), 1)
+        XCTAssertEqual(WholeLine.opacity(height: 40, edge: 40, page: 600), 1)
+        XCTAssertEqual(WholeLine.opacity(height: 40, edge: 38, page: 600), 1, "nur Luft unter der Schrift fehlt")
+        XCTAssertEqual(WholeLine.opacity(height: 40, edge: 30, page: 600), 0)
+        XCTAssertEqual(WholeLine.opacity(height: 40, edge: -100, page: 600), 0)
+        XCTAssertEqual(WholeLine.opacity(height: 400, edge: 100, page: 600), 1, "passt nie ganz hinein")
+        XCTAssertEqual(WholeLine.opacity(height: 40, edge: nil, page: 0), 1)
+    }
+
     /// „Im Ziel: 5 von 7“ bleibt in einer Zeile: erst voll, dann etwas kleiner, zuletzt nur die Zahlen in voller Größe.
     @MainActor
     func testTheCountStaysOnOneLine() {
