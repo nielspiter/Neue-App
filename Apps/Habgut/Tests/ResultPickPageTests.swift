@@ -57,15 +57,17 @@ final class ResultPickPageTests: XCTestCase {
             return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
         }
         let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
-        for (width, room, count) in [(420, 556, 7), (375, 380, 4)] as [(CGFloat, CGFloat, Int)] {
+        for (width, room, count) in [(420, 600, 7), (375, 424, 4)] as [(CGFloat, CGFloat, Int)] {
             let one: CGFloat = ResultRow(width: width, typeSize: .large).height
-            let rows: [CGFloat] = Array(repeating: one, count: 7)
+            // Zuerst die Zeile mit der Auswahl und „Alle auswählen“.
+            let choice: CGFloat = 44
+            let rows: [CGFloat] = [choice] + Array(repeating: one, count: 7)
             let least: CGFloat = ResultFold.least([shape], width: width)
             let first = ResultFold.first(room: room, question: nil, rows: rows, least: least, most: ResultFold.most(width: width))
             XCTAssertEqual(first.isCut, count < 7)
             XCTAssertGreaterThanOrEqual(first.photo, least)
             let free: CGFloat = room - first.photo - (first.isCut ? ResultFold.hint : 0)
-            XCTAssertGreaterThanOrEqual(free + 0.5, one * CGFloat(count))
+            XCTAssertGreaterThanOrEqual(free + 0.5, choice + one * CGFloat(count))
         }
     }
 
@@ -100,9 +102,9 @@ final class ResultPickPageTests: XCTestCase {
 
     /// Die zwei Bilder zum Vergleichen sind groß, und Frage samt Antworten passt auch auf dem SE ganz unter das Foto.
     func testComparisonFitsTheFirstScreen() {
-        for (page, above) in [(CGSize(width: 420, height: 646), 86), (CGSize(width: 375, height: 486), 84)] as [(CGSize, CGFloat)] {
+        for (page, above) in [(CGSize(width: 420, height: 646), 42), (CGSize(width: 375, height: 486), 42)] as [(CGSize, CGFloat)] {
             let picture: CGFloat = ResultFold.twinPicture(page: page)
-            XCTAssertGreaterThanOrEqual(picture, 72)
+            XCTAssertGreaterThanOrEqual(picture, 90)
             // Überschrift, Beschriftung, Name, Preis, Antworten und Abstände.
             let question: CGFloat = picture + 186
             let least: CGFloat = ResultFold.leastAsking(width: page.width)
@@ -195,6 +197,18 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ResultFold.drawn(ResultFold.Shape(image: .zero, spots: []), in: CGSize(width: 10, height: 10)), .zero)
     }
 
+    /// Bei der Frage steht die Nummer über dem Sofa, nicht darauf, und bleibt im Bild.
+    func testNumberStandsAboveTheSofa() throws {
+        let sofa: DetectedItem = try demo().items[0]
+        let image = CGSize(width: 1_600, height: 1_280)
+        let at = CGPoint(x: CGFloat(try XCTUnwrap(sofa.spotX)) / 1000, y: CGFloat(try XCTUnwrap(sofa.spotY)) / 1000)
+        let drawn: CGRect = ResultFold.drawn(ResultFold.Shape(image: image, spots: [at]), in: CGSize(width: 420, height: 210))
+        let lift: CGFloat = ResultFold.lift(share: sofa.twinShare(photo: image), drawn: drawn.size)
+        let y: CGFloat = drawn.minY + at.y * drawn.height - lift
+        XCTAssertGreaterThanOrEqual(lift, 40, "halbes Sofa und halbe Nummer")
+        XCTAssertGreaterThanOrEqual(y, 20)
+    }
+
     // MARK: Beispiele für die Bildschirmfotos
 
     func testShotVariants() throws {
@@ -205,6 +219,8 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ScreenshotSupport.varied(found, as: "many").items.count, 25)
         let photos: [DetectedItem] = ScreenshotSupport.varied(found, as: "photos").items
         XCTAssertEqual(ResultPick.findTwins(photos, listed: [], photos: 2)[7], .suggested(0))
+        XCTAssertTrue(PhotoFiling.isAlone(photos[7], in: photos, photos: 2), "das zweite Foto zeigt nur das Sofa")
+        XCTAssertFalse(PhotoFiling.isAlone(photos[0], in: photos, photos: 2))
         XCTAssertEqual(ScreenshotSupport.varied(found, as: "sonst"), found)
     }
 }

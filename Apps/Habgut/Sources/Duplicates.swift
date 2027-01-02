@@ -208,6 +208,12 @@ enum PhotoFiling {
         return (1...max(photos, 1)).contains(number) && photos > 0 ? number - 1 : nil
     }
 
+    /// Steht auf dem Foto dieser Sache keine andere? Dann ist das ganze Foto ihr Bild.
+    static func isAlone(_ entry: DetectedItem, in items: [DetectedItem], photos: Int) -> Bool {
+        guard let photo = spot(of: entry, photos: photos) else { return false }
+        return items.filter { spot(of: $0, photos: photos) == photo }.count == 1
+    }
+
     /// Foto (ab 0) mit Typenschild oder Etikett dieser Sache.
     static func label(of entry: DetectedItem, photos: Int) -> Int? {
         guard let number = entry.labelPhoto, number >= 1, number <= photos else { return nil }

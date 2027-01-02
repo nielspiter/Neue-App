@@ -107,39 +107,38 @@ struct RoomResultView: View {
         }
     }
 
-    /// Eine Entscheidung: Das Foto darüber zeigt nur diese Nummer, hier stehen beide Sachen groß nebeneinander, darunter zwei gleichwertige
-    /// Antworten.
+    /// Eine Entscheidung: oben die Frage mit dem Namen der Sache, darunter beide Aufnahmen groß nebeneinander, darunter zwei gleichwertige
+    /// Antworten. Unter jedem Bild steht, woher es kommt, nicht die Nummer.
     /// - Parameter height: Höhe der beiden Bilder.
     private func boldOpen(_ index: Int, _ twin: Twin, _ height: CGFloat) -> some View {
         let answers = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("twin.ask.n", "\(index + 1)")).font(.headline).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
-                if let own = boldOwn(index, twin) { Text(own).font(.subheadline).foregroundStyle(Tone.ink) }
-            }
+        let own: String = title(item(index), index)
+        return VStack(alignment: .leading, spacing: 12) {
             switch twin {
             case .listed(let id):
                 if let known = roomItems.first(where: { $0.id == id }) {
                     let name: String = known.titleWithCount(known.displayName)
+                    let isOneName: Bool = own == name && isOnPhoto(index)
                     let right = TwinPicture(data: known.photo, piece: Furniture.of(known), color: PieceColor.of(name, kind: Furniture.of(known)),
                                             height: height, title: T("twin.listed"))
-                    boldPair(left(index, height, T("twin.photo", "\(index + 1)")), right)
-                    boldKnown(T("twin.listed"), name: name, value: known.valueLine, isNamed: boldOwn(index, twin) != nil)
+                    boldAsk(name: isOneName ? name : nil, value: known.valueLine)
+                    boldPair(cutout(index, height, T("twin.new")), right)
+                    if !isOneName { boldNames((T("twin.new"), own), (T("twin.listed"), name), value: known.valueLine) }
                 }
             case .suggested(let first):
                 let other: DetectedItem = item(first)
                 let name: String = title(other, first)
-                let number: String = T("twin.above", "\(first + 1)")
-                let right = TwinPicture(data: cutouts[first], piece: other.piece, color: PieceColor.of(name, kind: other.piece),
-                                        height: height, number: cutouts[first] == nil ? nil : first + 1, title: number)
-                boldPair(left(index, height, T("twin.above", "\(index + 1)")), right)
-                boldKnown(number, name: name, value: value(other), isNamed: boldOwn(index, twin) != nil)
+                let isOneName: Bool = own == name && isOnPhoto(index)
+                let right = TwinPicture(data: cutouts[index], piece: item(index).piece, color: PieceColor.of(own, kind: item(index).piece),
+                                        height: height, title: photoName(index))
+                boldAsk(name: isOneName ? name : nil, value: value(other))
+                boldPair(cutout(first, height, photoName(first)), right)
+                if !isOneName { boldNames((photoName(first), name), (photoName(index), own), value: value(other)) }
             }
             answers {
                 boldAnswer(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
                 boldAnswer(index, isSame: false).accessibilityIdentifier("twin.extra.\(index + 1)")
             }
-            .padding(.top, 2)
         }
         .multilineTextAlignment(.leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -147,50 +146,64 @@ struct RoomResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Name der neuen Sache, wenn er anders lautet als der bekannte oder ihre Nummer auf keinem Foto steht; sonst stünde er zweimal da.
-    private func boldOwn(_ index: Int, _ twin: Twin) -> String? {
-        let entry: DetectedItem = item(index)
-        let own: String = title(entry, index)
-        let known: String?
-        switch twin {
-        case .listed(let id): known = roomItems.first { $0.id == id }.map { $0.titleWithCount($0.displayName) }
-        case .suggested(let first): known = title(item(first), first)
+    /// Die Frage; heißen beide gleich, steht der Name gleich darunter, sonst jeder einzeln unter den Bildern.
+    private func boldAsk(name: String?, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("twin.ask.twice")).font(.headline).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+            if let name {
+                Text(name).font(.callout).foregroundStyle(Tone.ink)
+                Text(value).font(.subheadline).foregroundStyle(Tone.mute)
+            }
         }
-        let isOnPhoto: Bool = entry.spotX != nil && entry.spotY != nil && PhotoFiling.spot(of: entry, photos: images.count) != nil
-        return own == known && isOnPhoto ? nil : "\(T("twin.above", "\(index + 1)")): \(own)"
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Der Ausschnitt der neuen Sache. Ohne sicheren Ort auf dem Foto (`picture`) fehlt er; dann nennt `boldOwn` die neue Sache mit Namen.
-    private func left(_ index: Int, _ height: CGFloat, _ title: String) -> TwinPicture? {
+    private func isOnPhoto(_ index: Int) -> Bool { PhotoFiling.spot(of: item(index), photos: images.count) != nil }
+
+    /// „Foto 2“: die Aufnahme, auf der die Sache steht. Ohne sicheren Ort hilft nur ihre Nummer in der Liste.
+    private func photoName(_ index: Int) -> String {
+        guard let photo = PhotoFiling.spot(of: item(index), photos: images.count) else { return T("twin.above", "\(index + 1)") }
+        return T("twin.photo.n", "\(photo + 1)")
+    }
+
+    /// Der Ausschnitt einer Sache vom Foto. Ohne sicheren Ort (`picture`) fehlt er; dann nennt `boldNames` sie mit Namen.
+    private func cutout(_ index: Int, _ height: CGFloat, _ title: String) -> TwinPicture? {
         guard let cut = cutouts[index] else { return nil }
-        return TwinPicture(data: cut, piece: item(index).piece, color: .neutral, height: height, number: index + 1, title: title)
+        return TwinPicture(data: cut, piece: item(index).piece, color: .neutral, height: height, title: title)
     }
 
-    /// Links die neue Sache, rechts die bekannte, je über die halbe Breite; unter jedem Bild steht, was es zeigt.
-    private func boldPair(_ new: TwinPicture?, _ known: TwinPicture) -> some View {
+    /// Beide Aufnahmen, die frühere oder neue links, je über die halbe Breite; unter jedem Bild steht, was es zeigt.
+    private func boldPair(_ one: TwinPicture?, _ two: TwinPicture) -> some View {
         HStack(alignment: .top, spacing: ResultFold.twinGap) {
-            if let new { new }
-            known
+            if let one { one }
+            two
             // Ein einzelnes Bild bleibt halb so breit wie die Seite.
-            if new == nil { Color.clear.frame(maxWidth: .infinity).frame(height: 0) }
+            if one == nil { Color.clear.frame(maxWidth: .infinity).frame(height: 0) }
         }
         .accessibilityElement(children: .combine)
     }
 
-    /// Name und Preis der bekannten Sache. Steht darüber auch der Name der neuen (`isNamed`), ist dabei, zu welcher er gehört.
-    private func boldKnown(_ head: String, name: String, value: String, isNamed: Bool) -> some View {
+    /// Zwei verschiedene Namen: je eine Zeile, die sagt, zu welchem Bild er gehört.
+    private func boldNames(_ one: (head: String, name: String), _ two: (head: String, name: String), value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(isNamed ? "\(head): \(name)" : name).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink)
+            Text("\(one.head): \(one.name)").font(.subheadline).foregroundStyle(Tone.ink)
+            Text("\(two.head): \(two.name)").font(.subheadline).foregroundStyle(Tone.ink)
             Text(value).font(.subheadline).foregroundStyle(Tone.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
+    /// „Nein, zwei Stück“; gehören zur Sache schon mehrere, stimmt die Zahl nicht: dann „Zusätzlich“.
+    private func answerTitle(_ index: Int, isSame: Bool) -> String {
+        if isSame { return T("twin.yes") }
+        return item(index).count > 1 ? T("twin.extra") : T("twin.no")
+    }
+
     private func boldAnswer(_ index: Int, isSame: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: 23, style: .continuous)
         return Button { answer(index, isSame: isSame) } label: {
-            Text(isSame ? T("twin.same") : T("twin.extra")).font(.callout.weight(.semibold)).foregroundStyle(Tone.line)
+            Text(answerTitle(index, isSame: isSame)).font(.callout.weight(.semibold)).foregroundStyle(Tone.line)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 46)
@@ -211,7 +224,7 @@ struct RoomResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button { answer(index, isSame: !isSame) } label: {
-                Text(isSame ? T("twin.extra") : T("twin.same")).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
+                Text(answerTitle(index, isSame: !isSame)).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -566,6 +579,11 @@ struct RoomResultView: View {
     /// Bild zum Vergleichen. Nur in der neuen Gestaltung enger als das Bild, das in die Liste kommt (`Furniture.twinShare`).
     private func twinPicture(_ entry: DetectedItem) -> Data? {
         guard LookVariant.shown(lookRaw) == .bold else { return picture(entry) }
+        // Steht sie allein auf einem von mehreren Fotos, ist das ganze Foto ihr Bild: Ein Ausschnitt zeigte nur noch Stoff.
+        if images.count > 1, PhotoFiling.isAlone(entry, in: analysis.items, photos: images.count),
+           let photo = PhotoFiling.spot(of: entry, photos: images.count) {
+            return Photo.small(images[photo])
+        }
         return picture(entry, isTwin: true)
     }
 
@@ -666,8 +684,6 @@ struct TwinPicture: View {
     let piece: Furniture
     let color: PieceColor
     let height: CGFloat
-    /// Nummer auf dem Foto.
-    var number: Int?
     let title: String
 
     /// Halbe Seitenbreite in voller Schärfe.
@@ -680,9 +696,6 @@ struct TwinPicture: View {
                 .frame(height: height)
                 .overlay { picture }
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(alignment: .topLeading) {
-                    if let number { NumberMark(number: number, isOn: false, onPhoto: true, fixed: 26).padding(6) }
-                }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             Text(title).font(.subheadline).foregroundStyle(Tone.mute)

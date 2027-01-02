@@ -512,7 +512,11 @@
 "edit.receipt.currency.yes" = "Ja, euro’s";
 "edit.receipt.currency.no" = "Nee, bedrag weglaten";
 "twin.ask" = "Is dit hetzelfde ding?";
-"twin.ask.n" = "Is nummer %@ hetzelfde ding?";
+"twin.ask.twice" = "Is dit twee keer hetzelfde ding?";
+"twin.new" = "Nieuwe foto";
+"twin.photo.n" = "Foto %@";
+"twin.yes" = "Ja, hetzelfde";
+"twin.no" = "Nee, twee stuks";
 "twin.listed" = "Al op de lijst";
 "twin.above" = "Nummer %@";
 "twin.photo" = "Op de foto: %@";

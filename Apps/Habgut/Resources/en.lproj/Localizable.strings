@@ -512,7 +512,11 @@
 "edit.receipt.currency.yes" = "Yes, euros";
 "edit.receipt.currency.no" = "No, leave the amount out";
 "twin.ask" = "Is this the same item?";
-"twin.ask.n" = "Is number %@ the same item?";
+"twin.ask.twice" = "Is this the same item twice?";
+"twin.new" = "New photo";
+"twin.photo.n" = "Photo %@";
+"twin.yes" = "Yes, the same";
+"twin.no" = "No, two of them";
 "twin.listed" = "Already on your list";
 "twin.above" = "Number %@";
 "twin.photo" = "In the photo: %@";

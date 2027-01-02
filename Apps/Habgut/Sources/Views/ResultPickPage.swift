@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis nach dem Foto in der neuen Gestaltung (`LookVariant.bold`): oben, was ausgewählt ist und was es neu kostet, dann das Foto mit
-/// Nummern, darunter dieselben Nummern als Liste zum Anhaken. Ist eine Sache vielleicht schon in der Liste, kommt zuerst diese eine Frage:
-/// niedriges Foto nur mit ihrer Nummer, darunter beide Sachen groß nebeneinander und die zwei Antworten; die Liste folgt darunter. Nach Anzahl oder Größe fragt Habgut erst,
+/// Ergebnis nach dem Foto in der neuen Gestaltung (`LookVariant.bold`): oben der Raum und was die ausgewählten Sachen neu
+/// kosten, dann das Foto mit Nummern, darunter Auswahl und dieselben Nummern als Liste zum Anhaken. Ist eine Sache vielleicht schon in der Liste, kommt zuerst diese eine Frage:
+/// niedriges Foto, darunter beide Sachen groß nebeneinander und die zwei Antworten; die Liste folgt darunter. Nach Anzahl oder Größe fragt Habgut erst,
 /// wenn die Sache ausgewählt ist. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -18,7 +18,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @Binding var counts: [Int: Int]
     @Binding var detail: ResultDetail?
     let roomMenu: RoomMenu
-    /// Frage „Ist das dieselbe Sache?“ zu einer Nummer oder die Antwort darauf, über die ganze Breite.
+    /// Frage „Ist das zweimal dieselbe Sache?“ zu einer Nummer oder die Antwort darauf, über die ganze Breite.
     /// Dazu die Höhe der zwei Bilder zum Vergleichen.
     let question: (Int, CGFloat) -> Question
     let onSave: () -> Void
@@ -54,7 +54,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     }
                     .overlay(alignment: .bottom) {
                         if !big, let next = below.first {
-                            moreButton { change { reader.scrollTo(Self.rowPlace(next), anchor: .top) } }
+                            moreButton { change { reader.scrollTo(below.count == all.count ? Self.listPlace : Self.rowPlace(next), anchor: .top) } }
                         }
                     }
                     .onChange(of: geo.size.width, initial: true) { _, width in pageWidth = width }
@@ -82,6 +82,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
 
     private static var space: String { "result.scroll" }
     private static var photoPlace: String { "result.photo" }
+    private static var listPlace: String { "result.list" }
     private static func rowPlace(_ index: Int) -> String { "result.row.\(index)" }
 
     /// „Noch 3 Sachen“; steht bei einer offenen Frage noch keine Sache im Bild, zählt „Noch 7“ falsch: dann „Alle 7 Sachen zeigen“.
@@ -123,6 +124,9 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     .padding(.bottom, 10)
                     .layoutValue(key: ResultPartKey.self, value: .question)
             }
+            listHead
+                .id(Self.listPlace)
+                .layoutValue(key: ResultPartKey.self, value: .row)
             ForEach(answeredTwins, id: \.self) { index in
                 question(index, 0)
                     .padding(.horizontal, PageGrid.side)
@@ -172,25 +176,31 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     private var sum: ResultSum { ResultSum(all.map { item($0) }, selected: pick.selected) }
 
     private var head: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
-        let picked: Int = pick.selected.count
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             // In sehr großer Schrift verdeckte das Schild das Foto.
             if isDemo, big { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true) }
-            layout {
-                Text(picked == 0 ? T("result.title", analysis.items.count) : T("result.picked", picked))
-                    .font(.subheadline).foregroundStyle(Tone.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !big { Spacer(minLength: 0) }
-                if analysis.items.count > 1 { allButton }
-            }
-            .frame(minHeight: 44)
             sumLine
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PageGrid.side)
         .padding(.bottom, 6)
+    }
+
+    /// Über der Liste, zu der beides gehört: wie viele ausgewählt sind und „Alle auswählen“.
+    private var listHead: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        let picked: Int = pick.selected.count
+        return layout {
+            Text(picked == 0 ? T("result.title", analysis.items.count) : T("result.picked", picked))
+                .font(.subheadline).foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if !big { Spacer(minLength: 0) }
+            if analysis.items.count > 1 { allButton }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.horizontal, PageGrid.side)
     }
 
     private var allButton: some View {
@@ -287,14 +297,11 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     onePhoto(0, proxy.size)
                 }
             }
-            .overlay(alignment: tagIsOnTop ? .topTrailing : .bottomTrailing) { if isDemo, !big { demoTag(proxy.size.height) } }
+            .overlay(alignment: .topTrailing) { if isDemo, !big { demoTag(proxy.size.height) } }
         }
     }
 
-    /// Bei einer offenen Frage ist das Foto flach: Über den Seitenpunkten läge das Schild auf der Nummer.
-    private var tagIsOnTop: Bool { images.count > 1 && shownTwin != nil }
-
-    /// Unten rechts auf dem freien Boden: Oben verdeckte das Schild das Regal. Bei mehreren Fotos steht es über den Seitenpunkten.
+    /// Immer oben rechts: Unten stehen bei mehreren Fotos die Seitenpunkte.
     /// Auf einem flachen Foto (iPhone SE) verdeckte der ganze Satz die Sachen: Dort steht nur „Beispiel“.
     private func demoTag(_ height: CGFloat) -> some View {
         Text(ResultFold.isShortTag(height) ? T("result.demo.short") : T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
@@ -302,8 +309,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
             .padding(.vertical, 2)
             .background(Tone.page, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .padding(.horizontal, 12)
-            .padding(.bottom, images.count > 1 ? 36 : 4)
-            .padding(.top, 4)
+            .padding(.vertical, 4)
             .allowsHitTesting(false)
             .accessibilityLabel(T("result.demo"))
     }
@@ -339,15 +345,21 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     /// Auf dem kleinen iPhone ist das Foto flach: Kleinere Nummern verdecken weniger davon. Die Tippfläche bleibt 44 Punkt.
     private func markSize(_ width: CGFloat) -> CGFloat {
         let isSmall: Bool = width < 390
-        if shownTwin != nil { return isSmall ? 28 : 38 }
         return isSmall ? 23 : 28
     }
 
     private func place(_ index: Int, photo: Int, drawn: CGRect, area: CGSize) -> CGPoint? {
         guard let found = spot(index, photo: photo), area.width > 40, area.height > 40 else { return nil }
         let x: CGFloat = drawn.minX + found.x * drawn.width
-        let y: CGFloat = drawn.minY + found.y * drawn.height
+        var y: CGFloat = drawn.minY + found.y * drawn.height
         guard x >= 0, y >= 0, x <= area.width, y <= area.height else { return nil }
+        if shownTwin != nil {
+            // Bei der Frage zeigt die Nummer nur, wo die Sache steht: darüber, damit sie frei zu sehen ist. Steht sie allein auf einem von
+            // mehreren Fotos, braucht sie keine.
+            let entry: DetectedItem = analysis.items[index]
+            if images.count > 1, PhotoFiling.isAlone(entry, in: analysis.items, photos: images.count) { return nil }
+            y -= ResultFold.lift(share: entry.twinShare(photo: images[photo].size), drawn: drawn.size)
+        }
         // Am Rand bleibt die Nummer ganz im Bild.
         return CGPoint(x: min(max(x, 20), area.width - 20), y: min(max(y, 20), area.height - 20))
     }
@@ -904,18 +916,21 @@ enum ResultFold {
     static func leastAsking(width: CGFloat) -> CGFloat { width * 0.22 }
     static func mostAsking(width: CGFloat) -> CGFloat { width * 0.5 }
 
+    /// So weit steht die Nummer bei der Frage über der Mitte der Sache: eine halbe Höhe des Ausschnitts, der die Sache ganz zeigt.
+    static func lift(share: CGFloat, drawn: CGSize) -> CGFloat { min(drawn.width, drawn.height) * share / 2 }
+
     /// So flach ist das Foto, dass auf dem Schild darin nur „Beispiel“ steht.
     static func isShortTag(_ height: CGFloat) -> Bool { height < 150 }
 
     /// Zwischen den zwei Bildern; genauso weit stehen die Antworten darunter auseinander.
     static let twinGap: CGFloat = 10
 
-    /// Höhe der zwei Bilder zum Vergleichen: auf hohen iPhones quer im Verhältnis 1 zu 0,62, auf kleinen flacher, damit beide Antworten
+    /// Höhe der zwei Bilder zum Vergleichen: auf hohen iPhones quer im Verhältnis 1 zu 0,7, auf kleinen flacher, damit beide Antworten
     /// ins erste Bild passen.
     static func twinPicture(page: CGSize) -> CGFloat {
         let half: CGFloat = max(0, page.width - 2 * PageGrid.side - twinGap) / 2
-        let free: CGFloat = page.height * 0.25 - 46
-        return min(half * 0.62, max(72, free))
+        let free: CGFloat = page.height * 0.25 - 22
+        return min(half * 0.7, max(72, free))
     }
 
     /// Höhe der Zeile „Noch 3 Sachen“ am unteren Rand.

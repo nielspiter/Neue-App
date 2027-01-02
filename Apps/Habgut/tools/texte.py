@@ -587,7 +587,11 @@ edit.receipt.currency.ask | Sind das Euro? Die Währung war nicht sicher zu lese
 edit.receipt.currency.yes | Ja, Euro | Yes, euros | Oui, euros | Sí, euros | Sì, euro | Sim, euros | Ja, euro’s | Tak, euro
 edit.receipt.currency.no | Nein, Betrag weglassen | No, leave the amount out | Non, sans le montant | No, omitir el importe | No, ometti l’importo | Não, omitir o valor | Nee, bedrag weglaten | Nie, pomiń kwotę
 twin.ask | Ist das dieselbe Sache? | Is this the same item? | Est-ce le même objet ? | ¿Es la misma cosa? | È lo stesso oggetto? | É o mesmo objeto? | Is dit hetzelfde ding? | Czy to ta sama rzecz?
-twin.ask.n | Ist Nummer %@ dieselbe Sache? | Is number %@ the same item? | Le numéro %@ est-il le même objet ? | ¿El número %@ es la misma cosa? | Il numero %@ è lo stesso oggetto? | O número %@ é o mesmo objeto? | Is nummer %@ hetzelfde ding? | Czy numer %@ to ta sama rzecz?
+twin.ask.twice | Ist das zweimal dieselbe Sache? | Is this the same item twice? | Est-ce deux fois le même objet ? | ¿Es la misma cosa dos veces? | È due volte lo stesso oggetto? | É duas vezes o mesmo objeto? | Is dit twee keer hetzelfde ding? | Czy to dwa razy ta sama rzecz?
+twin.new | Neues Foto | New photo | Nouvelle photo | Foto nueva | Nuova foto | Foto nova | Nieuwe foto | Nowe zdjęcie
+twin.photo.n | Foto %@ | Photo %@ | Photo %@ | Foto %@ | Foto %@ | Foto %@ | Foto %@ | Zdjęcie %@
+twin.yes | Ja, dieselbe | Yes, the same | Oui, le même | Sí, la misma | Sì, lo stesso | Sim, o mesmo | Ja, hetzelfde | Tak, ta sama
+twin.no | Nein, zwei Stück | No, two of them | Non, il y en a deux | No, son dos | No, sono due | Não, são dois | Nee, twee stuks | Nie, dwie sztuki
 twin.listed | Schon in der Liste | Already on your list | Déjà dans la liste | Ya en la lista | Già in elenco | Já na lista | Al op de lijst | Już na liście
 twin.above | Nummer %@ | Number %@ | Numéro %@ | Número %@ | Numero %@ | Número %@ | Nummer %@ | Numer %@
 twin.photo | Auf dem Foto: %@ | In the photo: %@ | Sur la photo : %@ | En la foto: %@ | Nella foto: %@ | Na foto: %@ | Op de foto: %@ | Na zdjęciu: %@

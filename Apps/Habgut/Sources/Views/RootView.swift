@@ -267,10 +267,12 @@ enum ScreenshotSupport {
             let names = ["Geschirrspülmaschinenbesteckkorb", "Hochleistungsstandmixer mit Glasbehälter und Zubehör", "Kaffeevollautomat mit Milchaufschäumer"]
             for index in out.items.indices where index < names.count { out.items[index].name = names[index] }
         case "photos":
-            // Zweites Foto: drei Sachen, darunter noch einmal das Sofa.
-            for index in out.items.indices { out.items[index].spotPhoto = index < 4 ? 1 : 2 }
+            // Zweites Foto (`shown`): das Sofa noch einmal, aus der Nähe.
+            for index in out.items.indices { out.items[index].spotPhoto = 1 }
             if var sofa = found.items.first {
                 sofa.spotPhoto = 2
+                sofa.spotX = 500
+                sofa.spotY = 430
                 out.items.append(sofa)
             }
         default:
@@ -291,7 +293,10 @@ enum ScreenshotSupport {
 
     /// Dazu passt nur ein Bild ohne Sachen: ein Stück Wand aus dem Beispielzimmer.
     static func shown(_ taken: [UIImage]) -> [UIImage] {
-        if shotFound == "photos", let first = taken.first { return [first, first] }
+        if shotFound == "photos", let first = taken.first {
+            let near: UIImage? = Bundle.main.path(forResource: "demo-sofa", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
+            return [first, near ?? first]
+        }
         guard showsNothing, let room = file(), let wall = Photo.crop(room, spotX: 520, spotY: 290, share: 0.26).flatMap(UIImage.init(data:)) else {
             return taken
         }
