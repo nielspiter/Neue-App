@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Cinturón";
 "lamp.name.steering" = "Dirección";
 "tile.breaks" = "Abolla|dura Carro|cería Cuenta|kiló|metros Neu|mático compro|bado";
+"garage.askFirst" = "Pregunta antes al vendedor";
 "garage.quote" = "«%@»";
 "garage.room" = "Ofrece %@ menos";
 "garage.room.together" = "Por %d daños en total";

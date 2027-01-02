@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Cinto";
 "lamp.name.steering" = "Direção";
 "tile.breaks" = "Carro|çaria Compar|timento Consta|tação quiló|metros verifi|cado Ferru|gem";
+"garage.askFirst" = "Pergunte primeiro ao vendedor";
 "garage.quote" = "“%@”";
 "garage.room" = "Ofereça %@ a menos";
 "garage.room.together" = "Por %d danos no total";

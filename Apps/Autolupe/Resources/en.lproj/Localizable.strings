@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Seat belt";
 "lamp.name.steering" = "Steering";
 "tile.breaks" = "Odo|meter";
+"garage.askFirst" = "Ask the seller first";
 "garage.quote" = "“%@”";
 "garage.room" = "Offer %@ less";
 "garage.room.together" = "For %d damages together";

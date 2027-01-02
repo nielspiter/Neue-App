@@ -626,8 +626,8 @@ struct StopSteps: View {
     }
 }
 
-/// Mehrere Schäden: jede Nummer vom Auto mit ihrem Namen, gut lesbar. Ein Tipp zeigt das Foto dazu. Passen die Namen nicht nebeneinander,
-/// stehen sie untereinander.
+/// Mehrere Schäden: jeder mit Nummer und Namen direkt unter dem Foto. Ein Tipp zeigt das Foto dazu. Passen die Namen nicht nebeneinander,
+/// werden sie erst etwas kleiner, dann stehen sie untereinander.
 struct DamageList: View {
     /// Nummer wie am Auto und Name.
     let items: [LensItem]
@@ -637,31 +637,33 @@ struct DamageList: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) { entries(isOneLine: true) }
+            HStack(spacing: 6) { entries(isOneLine: true, isTight: true) }
             VStack(spacing: 6) { entries(isOneLine: false) }
         }
     }
 
-    private func entries(isOneLine: Bool) -> some View {
+    private func entries(isOneLine: Bool, isTight: Bool = false) -> some View {
         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-            entry(index + 1, item, isOneLine: isOneLine)
+            entry(index + 1, item, isOneLine: isOneLine, isTight: isTight)
         }
     }
 
-    private func entry(_ number: Int, _ item: LensItem, isOneLine: Bool) -> some View {
+    private func entry(_ number: Int, _ item: LensItem, isOneLine: Bool, isTight: Bool) -> some View {
         let isSelected: Bool = item.id == selected
+        let font: Font = isTight ? .footnote : .subheadline
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button {
             Haptics.tick()
             onSelect(item.id)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: isTight ? 4 : 8) {
                 FindingNumber(number: number)
-                Text(item.name).font(.body.weight(isSelected ? .semibold : .regular)).foregroundStyle(Lupe.fg)
+                Text(item.name).font(font.weight(isSelected ? .semibold : .regular)).foregroundStyle(Lupe.fg)
                     .lineLimit(isOneLine ? 1 : 2)
                     .fixedSize(horizontal: isOneLine, vertical: true)
                 if !isOneLine { Spacer(minLength: 0) }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, isTight ? 6 : 10)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Lupe.soft, in: shape)
             .overlay(shape.strokeBorder(isSelected ? Lupe.warn : Color.clear, lineWidth: 2))

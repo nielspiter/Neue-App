@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Ceinture";
 "lamp.name.steering" = "Direction";
 "tile.breaks" = "Compar|timent carros|serie Comp|teur Habi|tacle Struc|ture";
+"garage.askFirst" = "Demandez d'abord au vendeur";
 "garage.quote" = "« %@ »";
 "garage.room" = "Proposez %@ de moins";
 "garage.room.together" = "Pour %d dommages au total";

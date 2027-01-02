@@ -145,23 +145,37 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Der wichtigste Schaden groß
 
-    /// SE, gängige Größe, Air: Bild und Taste passen in den ersten Blick; sehr lange Hinweise stellen die Taste vor das Bild.
-    func testPictureLeavesRoomForWordsAndButton() {
-        for (screen, texts) in [(CGFloat(590), CGFloat(170)), (700, 190), (753, 190)] {
-            let fit = GarageFit(screen: screen, texts: texts)
+    /// SE, gängige Größe, Air: Tafel oder Karte passen mit dem Text in den ersten Blick; sehr lange Hinweise schieben sie darunter.
+    func testPictureLeavesRoomForWords() {
+        for (viewport, texts) in [(CGFloat(516), CGFloat(170)), (620, 190), (671, 190)] {
+            let fit = GarageFit(viewport: viewport, texts: texts)
             XCTAssertTrue(fit.isWhole)
             XCTAssertGreaterThanOrEqual(fit.height, GarageFit.lowest)
-            XCTAssertLessThanOrEqual(fit.height + texts + GarageFit.rest, screen)
+            XCTAssertLessThanOrEqual(fit.height + texts + GarageFit.rest, viewport)
         }
-        XCTAssertGreaterThan(GarageFit(screen: 753, texts: 190).height, 330)
-        let long = GarageFit(screen: 590, texts: 420)
+        XCTAssertGreaterThan(GarageFit(viewport: 671, texts: 190).height, 330)
+        let long = GarageFit(viewport: 516, texts: 420)
         XCTAssertFalse(long.isWhole)
         XCTAssertGreaterThanOrEqual(long.height, GarageFit.lowest)
-        // iPhone SE: Frage mit Anrede, große Beträge, lange Zeile darunter. Auto und Schadenfoto bleiben ganz im ersten Blick.
-        let flat = GarageFit(screen: 590, texts: 262, least: GarageFit.lowestDamage)
-        XCTAssertTrue(flat.isWhole)
-        XCTAssertEqual(flat.height, 174)
-        XCTAssertFalse(GarageFit(screen: 590, texts: 262).isWhole, "die Tafel braucht mehr Höhe")
+    }
+
+    /// Das randlose Foto füllt genau den Rest über dem Text, auch auf dem SE mit drei Schäden; zusammen nie mehr als der erste Blick.
+    func testDamagePhotoTakesTheRest() {
+        // Sichtbare Höhe über dem Knopf samt Streifen hinter der Uhr, Text, Breite, Höhe hinter der Uhr.
+        let cases: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(536, 250, 375, 20), (536, 300, 375, 20), (679, 245, 393, 59), (679, 340, 393, 59), (740, 245, 440, 62)]
+        for (viewport, texts, width, clock) in cases {
+            let fit = DamageFit(viewport: viewport, texts: texts, width: width, clock: clock)
+            XCTAssertTrue(fit.isWhole, "\(viewport), \(texts)")
+            XCTAssertGreaterThanOrEqual(fit.height, DamageFit.lowest + clock)
+            XCTAssertLessThanOrEqual(fit.height, width * DamageFit.tallest)
+            XCTAssertLessThanOrEqual(fit.height + texts, viewport)
+            // Kapseln, Ring und Schild liegen übereinander, nicht aufeinander.
+            XCTAssertGreaterThanOrEqual(fit.height - clock - DamageHero.head - 40, SpotFrame.ring)
+        }
+        XCTAssertEqual(DamageFit(viewport: 536, texts: 300, width: 375, clock: 20).height, 236)
+        let long = DamageFit(viewport: 536, texts: 480, width: 375, clock: 20)
+        XCTAssertFalse(long.isWhole)
+        XCTAssertEqual(long.height, DamageFit.lowest + 20)
     }
 
     /// „Nicht weiterfahren“: Tafel oder Karte stehen unter Taste und Warnungen und nehmen nur, was übrig ist; sonst beginnen sie tiefer.
@@ -259,14 +273,12 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Zeile unter der Taste nur mit Luft zur Menüleiste.
-    func testRowBelowTheButtonKeepsItsDistance() {
-        for texts in stride(from: CGFloat(150), through: 420, by: 5) {
-            let fit = GarageFit(screen: 753, texts: texts, least: GarageFit.lowestDamage)
-            guard fit.isWhole else { continue }
-            let below: CGFloat = 753 - GarageFit.rest - texts - fit.height
-            XCTAssertTrue(below < 45 || below >= 64, "\(texts): \(below)")
-        }
+    /// Dreht jemand die Breite oder fehlt ein Maß noch, bleibt jede Höhe brauchbar.
+    func testHeightsStayUsableWithoutMeasurements() {
+        XCTAssertEqual(DamageFit(viewport: 200, texts: 0, width: 0, clock: 0).height, DamageFit.lowest)
+        XCTAssertGreaterThanOrEqual(GarageFit(viewport: 0, texts: 0).height, GarageFit.lowest)
+        let empty = SpotFrame(image: .zero, box: .zero, spot: CGPoint(x: 0.5, y: 0.5), top: 79, bottom: 40)
+        XCTAssertNil(empty.ring)
     }
 
     /// Warnungen in zwei Stufen verlieren kein Wort, in keiner Sprache.
@@ -290,70 +302,48 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Auto und Foto überdecken sich nie, der Ring steht ganz im Foto und über dem Schild, die Linie endet am Ring.
-    func testCarPhotoAndRingNeverCollide() throws {
-        let image = CGSize(width: 1040, height: 780)
-        // Breite zwischen den Seitenrändern.
-        let sizes: [(CGFloat, CGFloat)] = [(335, GarageFit.lowestDamage), (335, 232), (335, 290), (380, 363), (400, 424)]
-        let areas: [CGSize] = sizes.map { CGSize(width: $0.0, height: $0.1) }
-        let maps: [CGPoint] = StationID.allCases.map(\.mapPoint)
-        for area in areas {
-            for map in maps {
-                let layout = DamageLayout(area: area, map: map)
-                let half: CGFloat = layout.carHeight * CarPlace.aspect / 2
-                XCTAssertEqual(layout.isMirrored, map.x < 50)
-                if layout.isMirrored {
-                    XCTAssertLessThan(layout.panel.maxX, layout.car.x - half)
-                    XCTAssertEqual(layout.car.x + half, area.width, accuracy: 0.01, "bündig mit dem Seitenrand")
-                    XCTAssertEqual(layout.panel.minX, 0, accuracy: 0.01)
-                } else {
-                    XCTAssertGreaterThan(layout.panel.minX, layout.car.x + half)
-                    XCTAssertEqual(layout.car.x - half, 0, accuracy: 0.01, "bündig mit dem Seitenrand")
-                    XCTAssertEqual(layout.panel.maxX, area.width, accuracy: 0.01)
-                }
-                XCTAssertGreaterThan(layout.panel.width, area.width * 0.4)
-                XCTAssertLessThanOrEqual(layout.carHeight, area.height)
-                for spot in [CGPoint(x: 0.02, y: 0.02), CGPoint(x: 0.354, y: 0.554), CGPoint(x: 0.98, y: 0.98)] {
-                    let tag: CGFloat = 96
-                    let target = layout.target(image: image, spot: spot, tag: tag)
-                    let ring: CGPoint = try XCTUnwrap(target.ring)
-                    let radius: CGFloat = DamageLayout.ring / 2
-                    XCTAssertGreaterThanOrEqual(ring.x - radius, layout.panel.minX)
-                    XCTAssertLessThanOrEqual(ring.x + radius, layout.panel.maxX)
-                    XCTAssertGreaterThanOrEqual(ring.y - radius, 0)
-                    XCTAssertLessThanOrEqual(ring.y + radius, area.height - tag)
-                    XCTAssertEqual(hypot(target.end.x - ring.x, target.end.y - ring.y), radius, accuracy: 0.5)
-                    XCTAssertLessThanOrEqual(target.photo.minX, 0.5)
-                    XCTAssertGreaterThanOrEqual(target.photo.maxX, layout.panel.width - 0.5, "kein leerer Rand")
-                    XCTAssertGreaterThanOrEqual(target.photo.maxY, area.height - 0.5, "kein leerer Rand")
+    /// Das Foto füllt die ganze Fläche, und die Stelle liegt immer im Ring, auch am Rand eines Hoch- oder Querformats.
+    func testRingAlwaysHoldsTheSpot() throws {
+        let images: [CGSize] = [CGSize(width: 1040, height: 780), CGSize(width: 780, height: 1040)]
+        let boxes: [(CGSize, CGFloat)] = [(CGSize(width: 375, height: 194), 76), (CGSize(width: 375, height: 280), 76), (CGSize(width: 393, height: 393), 115)]
+        let places: [CGFloat] = [0.02, 0.2, 0.354, 0.554, 0.8, 0.98]
+        for image in images {
+            for (box, top) in boxes {
+                for x in places {
+                    for y in places {
+                        let frame = SpotFrame(image: image, box: box, spot: CGPoint(x: x, y: y), top: top, bottom: 40)
+                        XCTAssertLessThanOrEqual(frame.photo.minX, 0.5, "kein leerer Rand")
+                        XCTAssertLessThanOrEqual(frame.photo.minY, 0.5, "kein leerer Rand")
+                        XCTAssertGreaterThanOrEqual(frame.photo.maxX, box.width - 0.5, "kein leerer Rand")
+                        XCTAssertGreaterThanOrEqual(frame.photo.maxY, box.height - 0.5, "kein leerer Rand")
+                        let ring: CGPoint = try XCTUnwrap(frame.ring)
+                        let spotX: CGFloat = frame.photo.minX + x * frame.photo.width
+                        let spotY: CGFloat = frame.photo.minY + y * frame.photo.height
+                        XCTAssertLessThanOrEqual(hypot(ring.x - spotX, ring.y - spotY), SpotFrame.ring / 2, "\(x), \(y)")
+                    }
                 }
             }
         }
     }
 
-    /// Ein anderer Schaden wird gezeigt: Auto und Foto bleiben stehen, nur der Punkt wandert.
-    func testChoosingAnotherDamageKeepsTheCarInPlace() {
-        let area = CGSize(width: 380, height: 300)
-        let first = CGPoint(x: 80, y: 10), other = CGPoint(x: 20, y: 60)
-        let before = DamageLayout(area: area, map: first)
-        let after = DamageLayout(area: area, map: other, side: first)
-        XCTAssertEqual(before.car, after.car)
-        XCTAssertEqual(before.panel, after.panel)
-        XCTAssertFalse(after.isMirrored)
-        XCTAssertEqual(after.dot, after.point(other))
-        XCTAssertTrue(DamageLayout(area: area, map: other).isMirrored)
+    /// Stelle in der Bildmitte: Der Ring steht frei zwischen den Kapseln und dem Schild, auf kleinem und gängigem iPhone.
+    func testRingStaysClearOfPillsAndLabel() throws {
+        let image = CGSize(width: 1040, height: 780)
+        for (box, top) in [(CGSize(width: 375, height: 236), CGFloat(76)), (CGSize(width: 393, height: 393), 115)] {
+            for y in [CGFloat(0.4), 0.554, 0.7] {
+                let frame = SpotFrame(image: image, box: box, spot: CGPoint(x: 0.354, y: y), top: top, bottom: 40)
+                let ring: CGPoint = try XCTUnwrap(frame.ring)
+                XCTAssertGreaterThanOrEqual(ring.y - SpotFrame.ring / 2, top, "\(box.height), \(y)")
+                XCTAssertLessThanOrEqual(ring.y + SpotFrame.ring / 2, box.height - 40, "\(box.height), \(y)")
+            }
+        }
     }
 
-    /// Ohne Foto oder ohne bekannte Stelle: kein Ring, die Linie endet am Rand des Fotos.
-    func testWithoutPhotoOrSpotThereIsNoRing() {
-        let area = CGSize(width: 380, height: 363)
-        let layout = DamageLayout(area: area, map: StationID.fenderFR.mapPoint)
-        for target in [layout.target(image: nil, spot: CGPoint(x: 0.5, y: 0.5), tag: 58),
-                       layout.target(image: CGSize(width: 780, height: 1040), spot: nil, tag: 58)] {
-            XCTAssertNil(target.ring)
-            XCTAssertEqual(target.end.x, layout.panel.minX)
-            XCTAssertLessThan(target.end.y, area.height - 58)
-        }
+    /// Ohne bekannte Stelle: kein Ring, das Foto liegt mittig.
+    func testWithoutSpotThereIsNoRing() {
+        let frame = SpotFrame(image: CGSize(width: 1040, height: 780), box: CGSize(width: 393, height: 393), spot: nil, top: 115, bottom: 40)
+        XCTAssertNil(frame.ring)
+        XCTAssertEqual(frame.photo.midX, 196.5, accuracy: 0.5)
     }
 
     func testLabelNamesDoubtAndFurtherDamage() throws {

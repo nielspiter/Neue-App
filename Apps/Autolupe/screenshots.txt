@@ -52,6 +52,7 @@ light
 02en-garage-mehrere-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase many
 02fn-garage-links-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase left
 02gn-garage-ohne-foto-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase nophoto
+05n-bericht-mehrere-neu -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -lookVariant bold -shotCase many
 02hn-garage-langer-name-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase longname
 08bn-garage-angefangen-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotPartial YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 08cn-garage-stopp-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotDoubt YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

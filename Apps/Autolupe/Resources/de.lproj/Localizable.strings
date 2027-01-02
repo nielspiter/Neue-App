@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Gurt";
 "lamp.name.steering" = "Lenkung";
 "tile.breaks" = "Innen|raum Karos|serie Warn|leuchte nach|sehen Spalt|maß";
+"garage.askFirst" = "Frag vorher den Verkäufer";
 "garage.quote" = "„%@“";
 "garage.room" = "Biete %@ weniger";
 "garage.room.together" = "Für %d Schäden zusammen";

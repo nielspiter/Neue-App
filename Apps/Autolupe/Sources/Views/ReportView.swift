@@ -24,6 +24,7 @@ struct ReportView: View {
         }
     }
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var sheet: Sheet?
     @State private var pdfFailed = false
     @State private var showsStations = false
@@ -143,6 +144,12 @@ struct ReportView: View {
                         .padding(.top, 8)
                 }
                 amounts(sums, isSample: inspection.hasSample).padding(.top, 12)
+            }
+            // Neue Gestaltung: Die Garage zeigt das Foto, das Auto mit den Stellen steht hier.
+            if LookVariant.shown(lookRaw) == .bold, !inspection.counted.isEmpty {
+                DamageMap(findings: inspection.counted, paint: car.paint, form: car.form,
+                          items: LensItem.items(inspection, form: car.form) { _ in nil })
+                    .padding(.top, 20)
             }
             stations(inspection).padding(.top, 14)
             openStations(inspection)

@@ -44,7 +44,8 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                GarageView(sheet: $sheet, openWalk: openWalk, resumeWalk: resumeWalk, newWalk: newWalk, openReport: openReport)
+                GarageView(sheet: $sheet, openWalk: openWalk, resumeWalk: resumeWalk, newWalk: newWalk, openReport: openReport,
+                           isCovered: tab != "garage" || walk != nil || core.isPaywallPresented)
                     .tag("garage")
                     .toolbar(.hidden, for: .tabBar)
                 ReportsView(path: $reportPath, resumeWalk: resumeWalk, start: startFromReports)

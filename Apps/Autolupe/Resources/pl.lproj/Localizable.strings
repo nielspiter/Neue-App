@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Pas";
 "lamp.name.steering" = "Układ kierowniczy";
 "tile.breaks" = "Kon|trolka Nad|wozie Pęk|nięcie Szcze|lina Wgnie|cenie nie|spraw|dzone spraw|dzić";
+"garage.askFirst" = "Najpierw zapytaj sprzedawcę";
 "garage.quote" = "„%@”";
 "garage.room" = "Zaproponuj o %@ mniej";
 "garage.room.together" = "Łącznie, uszkodzenia: %d";

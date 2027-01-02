@@ -566,6 +566,7 @@
 "lamp.name.seat_belt" = "Cintura";
 "lamp.name.steering" = "Sterzo";
 "tile.breaks" = "Ammac|ca|tura Conta|chilo|metri Pneu|matico control|lato segna|lare verifi|care";
+"garage.askFirst" = "Prima chiedi al venditore";
 "garage.quote" = "«%@»";
 "garage.room" = "Offri %@ in meno";
 "garage.room.together" = "Per %d danni in totale";
