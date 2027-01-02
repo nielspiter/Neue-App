@@ -139,12 +139,12 @@ struct Z2BoldMeals: View {
         }
     }
 
-    /// Öffnet das Eintragen-Blatt für diese Tageszeit von heute. Leise, damit vier davon die Seite nicht füllen.
+    /// Öffnet das Eintragen-Blatt für diese Tageszeit von heute. In der Farbe alles Antippbaren, grau wirkte es abgeschaltet.
     private func addButton(_ kind: TodayTimeGroups.Kind) -> some View {
         Button { onAdd(kind) } label: {
             Text(T("gp355b.meals.add"))
                 .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
+                .foregroundColor(style.accentTint.color)
                 .fixedSize()
                 .frame(minWidth: 44, minHeight: 44, alignment: isLarge ? .leading : .trailing)
                 .contentShape(Rectangle())
